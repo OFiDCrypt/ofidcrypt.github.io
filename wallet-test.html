@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Wallet test</title>
+    <style>
+        :root { color-scheme: dark; }
+        body { margin: 0; padding: 20px; background: #0b0614; color: #eee; font: 15px/1.5 system-ui, -apple-system, sans-serif; }
+        main { max-width: 520px; margin: 0 auto; }
+        h1 { font-size: 22px; margin: 0 0 4px; }
+        h2 { font-size: 16px; margin: 24px 0 8px; color: #c4b5fd; }
+        p.small { color: #a1a1aa; font-size: 13px; margin: 4px 0 10px; }
+        section { background: #1a0f2e; border: 1px solid #3b2566; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; }
+        button, a.btn, select, input { font: inherit; border-radius: 12px; border: 1px solid #6d28d9; background: #2e1065; color: #fff; padding: 10px 14px; margin: 4px 4px 4px 0; text-decoration: none; display: inline-block; }
+        button.danger { border-color: #b91c1c; background: #450a0a; }
+        input { width: 110px; }
+        #log { white-space: pre-wrap; font: 12px/1.45 ui-monospace, monospace; color: #d4d4d8; max-height: 320px; overflow: auto; }
+        .ok { color: #34d399; } .bad { color: #f87171; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Wallet test</h1>
+    <p class="small">Hidden page for checking the new wallet connection before it goes live. Checks 1 to 3 are free. Check 4 spends a small real amount.</p>
+
+    <section>
+        <h2>1. Connect</h2>
+        <div id="status">Not connected</div>
+        <div id="wallets"></div>
+        <button class="danger" id="disconnect">Disconnect</button>
+        <p class="small">No wallet listed? On a phone, open this page inside your wallet app:</p>
+        <div id="open-in"></div>
+        <div id="get"></div>
+    </section>
+
+    <section>
+        <h2>2. Sign a test message (free)</h2>
+        <button id="sign">Sign message</button>
+    </section>
+
+    <section>
+        <h2>3. Check swap routes (free, nothing is signed)</h2>
+        <button id="routes">Check every wallet token against SOL</button>
+    </section>
+
+    <section>
+        <h2>4. Tiny real swap</h2>
+        <p class="small">Your wallet shows the exact amounts before anything is sent.</p>
+        <select id="from"></select> to <select id="to"></select>
+        <input id="amount" type="number" step="any" min="0" value="0.01">
+        <button id="quote">Quote</button>
+        <button id="swap">Swap</button>
+    </section>
+
+    <section>
+        <h2>Log</h2>
+        <div id="log"></div>
+    </section>
+</main>
+
+<script src="https://unpkg.com/@solana/web3.js@1.95.8/lib/index.iife.min.js"></script>
+<script src="/assets/js/webapp/swap-engine.js"></script>
+<script type="module">
+    import { ofidWallet } from '/assets/js/wallet/ofid-wallet.js';
+
+    const $ = (id) => document.getElementById(id);
+    const log = (msg, cls = '') => {
+        const line = document.createElement('div');
+        if (cls) line.className = cls;
+        line.textContent = `${new Date().toLocaleTimeString()}  ${msg}`;
+        $('log').prepend(line);
+    };
+    const run = (fn) => async () => { try { await fn(); } catch (e) { log(e.message, 'bad'); } };
+
+    function showStatus() {
+        $('status').textContent = ofidWallet.address
+            ? `Connected: ${ofidWallet.walletName} ${ofidWallet.address}`
+            : 'Not connected';
+    }
+
+    function showWallets() {
+        $('wallets').innerHTML = '';
+        const list = ofidWallet.listWallets();
+        if (!list.length) $('wallets').textContent = 'No wallet found in this browser yet.';
+        list.forEach((w) => {
+            const b = document.createElement('button');
+            b.textContent = `Connect ${w.name} (${w.source})`;
+            b.onclick = run(async () => log(`Connected ${await ofidWallet.connect(w.name)}`, 'ok'));
+            $('wallets').append(b);
+        });
+    }
+
+    function links(target, items, label) {
+        items.forEach((i) => {
+            const a = document.createElement('a');
+            a.className = 'btn'; a.href = i.url; a.textContent = label(i);
+            if (target === 'get') { a.target = '_blank'; a.rel = 'noopener'; }
+            $(target).append(a);
+        });
+    }
+
+    ofidWallet.on('change', showStatus);
+    ofidWallet.on('wallets', showWallets);
+    showWallets();
+    showStatus();
+    links('open-in', ofidWallet.openInAppLinks(), (i) => `Open in ${i.name}`);
+    links('get', ofidWallet.getAWalletLinks(), (i) => `Get ${i.name}`);
+    ofidWallet.restore().then((a) => a && log(`Reconnected quietly: ${a}`, 'ok'));
+
+    $('disconnect').onclick = run(async () => { await ofidWallet.disconnect(); log('Disconnected'); });
+
+    $('sign').onclick = run(async () => {
+        const msg = new TextEncoder().encode(`OFiDCrypt wallet test ${new Date().toISOString()}`);
+        const sig = await ofidWallet.signMessage(msg);
+        log(`Message signed (${sig.length} bytes)`, 'ok');
+    });
+
+    const symbols = Object.keys(window.OFID_TOKENS);
+    symbols.forEach((s) => { $('from').add(new Option(s, s)); $('to').add(new Option(s, s)); });
+    $('from').value = 'SOL'; $('to').value = 'USDC';
+
+    const raw = (sym, ui) => Math.floor(ui * 10 ** window.OFID_TOKENS[sym].decimals);
+
+    $('routes').onclick = run(async () => {
+        const T = window.OFID_TOKENS;
+        for (const s of symbols.filter((x) => x !== 'SOL')) {
+            for (const [a, b, amt] of [['SOL', s, 0.01], [s, 'SOL', null]]) {
+                try {
+                    // Selling direction: quote a SOL-sized amount by asking for the reverse first
+                    let amount = amt ? raw(a, amt) : null;
+                    if (!amount) {
+                        const back = await window.getSwapQuote(T.SOL.mint, T[a].mint, raw('SOL', 0.01), null);
+                        amount = Number(back.outAmount);
+                    }
+                    const q = await window.getSwapQuote(T[a].mint, T[b].mint, amount, null);
+                    const out = Number(q.outAmount) / 10 ** T[b].decimals;
+                    log(`${a} to ${b}: route found, about ${out.toPrecision(4)} ${b}`, 'ok');
+                } catch (e) {
+                    log(`${a} to ${b}: ${e.message}`, 'bad');
+                }
+                await new Promise((r) => setTimeout(r, 1100)); // stay under Jupiter's free limit
+            }
+        }
+        log('Route check finished');
+    });
+
+    $('quote').onclick = run(async () => {
+        const T = window.OFID_TOKENS, f = $('from').value, t = $('to').value;
+        const q = await window.getSwapQuote(T[f].mint, T[t].mint, raw(f, Number($('amount').value)), null);
+        log(`Quote ${$('amount').value} ${f} = ${(Number(q.outAmount) / 10 ** T[t].decimals).toPrecision(6)} ${t}`, 'ok');
+    });
+
+    $('swap').onclick = run(async () => {
+        const f = $('from').value, t = $('to').value, amt = Number($('amount').value);
+        if (!confirm(`Swap ${amt} ${f} for ${t}? This is a real transaction.`)) return;
+        const r = await window.swapTokens(f, t, amt);
+        log(`Swap sent: ${r.txid} (${r.router || r.version})`, 'ok');
+    });
+</script>
+</body>
+</html>
