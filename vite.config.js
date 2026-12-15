@@ -31,7 +31,6 @@ export default defineConfig(({ command }) => {
                     wallet: resolve(__dirname, 'wallet.html'),
                     shop: resolve(__dirname, 'shop.html'),
                     callback: resolve(__dirname, 'callback.html'),
-                    'wallet-test': resolve(__dirname, 'wallet-test.html'),
                     'swap-test': resolve(__dirname, 'swap-test.html'),
                 }
             }
@@ -90,7 +89,8 @@ export default defineConfig(({ command }) => {
                             'redeem.html',
                             'redeem-backup.html',
                             'swap-test.html',
-                            'test-sdk.html'
+                            'test-sdk.html',
+                            'wallet-test.html'
                         ],
                         dest: '.'
                     },
