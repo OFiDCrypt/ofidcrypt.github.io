@@ -19,7 +19,7 @@ export default defineConfig(({ command }) => {
         },
 
         optimizeDeps: {
-            include: ['@phantom/browser-sdk', 'buffer'],
+            include: ['buffer'],
             force: true
         },
 
@@ -31,7 +31,7 @@ export default defineConfig(({ command }) => {
                     wallet: resolve(__dirname, 'wallet.html'),
                     shop: resolve(__dirname, 'shop.html'),
                     callback: resolve(__dirname, 'callback.html'),
-                    'swap-test': resolve(__dirname, 'swap-test.html'),
+                    'wallet-test': resolve(__dirname, 'wallet-test.html'),
                 }
             }
         },
@@ -87,9 +87,7 @@ export default defineConfig(({ command }) => {
                             'posts-page2.html',
                             'promote.html',
                             'redeem.html',
-                            'redeem-backup.html',
-                            'swap-test.html',
-                            'test-sdk.html'
+                            'redeem-backup.html'
                         ],
                         dest: '.'
                     },

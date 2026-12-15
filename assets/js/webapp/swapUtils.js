@@ -1,138 +1,116 @@
 // assets/js/webapp/swapUtils.js
+// Swap engine shared by the wallet page and the wallet test page.
+// Quotes come from Jupiter; every signature goes through the site's wallet module (window.ofidWallet).
 
-// Helper to handle user cancellations
-const handleCancel = (err) => {
-    const msg = err?.message || "";
-    if (msg.includes("rejected") || msg.includes("cancelled") || msg.includes("user declined") || msg.includes("403")) {
-        console.log("[Swap] Cancelled or 403 Forbidden");
-        throw new Error("USER_REJECTED");
-    }
-    return false;
+// ==================== TOKENS IN THE WALLET TABLE ====================
+// One list for every page. Mints and decimals as used on the site; check a new token's
+// decimals before adding it, because a wrong value swaps the wrong amount.
+const OFID_TOKENS = {
+    SOL:   { mint: 'So11111111111111111111111111111111111111112', decimals: 9 },
+    USDC:  { mint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', decimals: 6 },
+    EXPB:  { mint: 'GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump', decimals: 6 },
+    GIDDY: { mint: '8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z', decimals: 6 },
+    ONE:   { mint: '9Fdne837tZp97nDZTUqxv9t8Gwp2BwRf8EF7PGAAfoNe', decimals: 6 },
+    KIN:   { mint: 'kinXdEcpDQeHPEuQnqmUgtYykqKGVFq6CeVX5iAHJq6', decimals: 5 },
+    DOBBY: { mint: 'CPcf58MNikQw2G23kTVWQevRDeFDpdxMH7KkR7Lhpump', decimals: 6 },
+    MYLO:  { mint: 'G37R1ppRgRiMAhk5a3YMRpcfyLNs5mgJij5j7JJ4Yshn', decimals: 6 },
+    DUNO:  { mint: '7F8oGQ565GYgV4XtaMVG5NP9vevcKQhsRCaHHPNpvg4e', decimals: 5 },
+    CPT:   { mint: '2umQqRyexgfHcndkULDKStmJJ8xgDz7oBL3EfDJNmoon', decimals: 6 },
+    SINU:  { mint: 'DXi3Uu7TC2tzJYmnFAgDKnU3p8t6qSafPcLgGaQipump', decimals: 6 },
 };
 
+// Jupiter's keyless endpoint. It is being phased out; when the Railway backend holds an
+// API key, point this at the backend instead and nothing else here has to change.
+const JUPITER_ORDER_URL = 'https://lite-api.jup.ag/ultra/v1/order';
+const SWAP_PROXY_URL = 'https://giddy-key-swaps-production.up.railway.app/api/swap/v1';
+const MIN_RAW_AMOUNT = 100000;
+
+function getSigner() {
+    if (!window.ofidWallet) throw new Error('Wallet module did not load. Please refresh the page.');
+    return window.ofidWallet;
+}
+
+function walletAddress() {
+    const w = window.ofidWallet;
+    return w?.address || w?.saved?.address || window.connectedWallet || null;
+}
+
+// Turn a wallet's "user said no" into one error the pages can recognise
+function rethrowIfCancelled(err) {
+    const msg = (err?.message || '').toLowerCase();
+    if (msg.includes('reject') || msg.includes('cancel') || msg.includes('declined') || err?.code === 4001) {
+        throw new Error('USER_REJECTED');
+    }
+}
+
+function toRaw(symbol, uiAmount) {
+    const t = OFID_TOKENS[symbol];
+    if (!t) throw new Error(`Unknown token ${symbol}`);
+    return Math.floor(uiAmount * 10 ** t.decimals);
+}
+
+// ==================== MAIN ENTRY: swap by symbol ====================
+async function swapTokens(fromSymbol, toSymbol, uiAmount) {
+    const from = OFID_TOKENS[fromSymbol];
+    const to = OFID_TOKENS[toSymbol];
+    if (!from || !to) throw new Error(`Unknown pair ${fromSymbol} to ${toSymbol}`);
+    if (fromSymbol === toSymbol) throw new Error('Pick two different tokens');
+    return performUltraSwap(from.mint, to.mint, toRaw(fromSymbol, uiAmount));
+}
+
+// Ask Jupiter for a quote without signing anything (used by the test page)
+async function getSwapQuote(inputMint, outputMint, rawAmount, taker = walletAddress()) {
+    const params = new URLSearchParams({ inputMint, outputMint, amount: String(rawAmount) });
+    if (taker) params.set('taker', taker);
+    const res = await fetch(`${JUPITER_ORDER_URL}?${params}`);
+    if (!res.ok) throw new Error(`Quote failed ${res.status}: ${await res.text().catch(() => '')}`);
+    const quote = await res.json();
+    if (quote.error) throw new Error(`Quote Error: ${JSON.stringify(quote.error)}`);
+    return quote;
+}
+
 // ==================== ULTRA SWAP (Primary) ====================
-async function performUltraSwap(inputMint, outputMint, rawAmount, provider, connectedWallet) {
-    if (rawAmount < 100000) {
-        console.warn("[Ultra] Amount too small");
-        throw new Error("Amount too small — try a larger swap");
-    }
+// Extra arguments from older callers (provider, wallet) are ignored.
+async function performUltraSwap(inputMint, outputMint, rawAmount) {
+    if (rawAmount < MIN_RAW_AMOUNT) throw new Error('Amount too small, try a larger swap');
+    const taker = walletAddress();
+    if (!taker) throw new Error('Please connect your wallet first');
+
+    const quote = await getSwapQuote(inputMint, outputMint, rawAmount, taker);
+    if (!quote.transaction) throw new Error('No transaction in Ultra response');
 
     try {
-        console.log(`[Ultra] Quote request: ${rawAmount} ${inputMint} → ${outputMint}`);
-        const ultraRes = await fetch(
-            `https://lite-api.jup.ag/ultra/v1/order?inputMint=${inputMint}&outputMint=${outputMint}&amount=${rawAmount}&taker=${connectedWallet}`
-        );
-
-        if (!ultraRes.ok) {
-            const errText = await ultraRes.text().catch(() => '');
-            throw new Error(`Ultra Quote Failed ${ultraRes.status}: ${errText}`);
-        }
-
-        const quote = await ultraRes.json();
-        if (quote.error) throw new Error(`Quote Error: ${JSON.stringify(quote.error)}`);
-        if (!quote.transaction) throw new Error("No transaction in Ultra response");
-
-        return await executeUltraTransaction(quote, provider);
+        const signature = await getSigner().signAndSendTransaction(quote.transaction);
+        console.log(`✅ Ultra swap sent: ${signature}`);
+        return { success: true, txid: signature, router: 'Ultra' };
     } catch (error) {
-        if (!handleCancel(error)) console.error("[Ultra] Failed:", error.message);
+        rethrowIfCancelled(error);
+        console.warn('[Ultra] Send failed, trying the backend route', error.message);
+        return performV1Swap(inputMint, outputMint, rawAmount);
+    }
+}
+
+// ==================== V1 PROXY FALLBACK (Railway backend) ====================
+async function performV1Swap(inputMint, outputMint, rawAmount) {
+    const res = await fetch(SWAP_PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ inputMint, outputMint, rawAmount, connectedWallet: walletAddress() }),
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || 'Proxy failed');
+    const tx = typeof data.swapTransaction === 'string' ? data.swapTransaction : data.swapTransaction.data;
+    try {
+        const signature = await getSigner().signAndSendTransaction(tx);
+        return { success: true, txid: signature, version: 'v1' };
+    } catch (error) {
+        rethrowIfCancelled(error);
         throw error;
     }
 }
 
-// ==================== SMART SIGNING (Phantom SDK Best Practices) ====================
-async function executeUltraTransaction(quote, providerParam) {
-    const connectionMethod = window.connectionMethod || localStorage.getItem('connection_method') || 'injected';
-    console.log(`[Ultra] Connection: ${connectionMethod} | Wallet: ${window.connectedWallet?.slice(0,8)}...`);
-
-    let signer = null;
-
-    if (connectionMethod === 'google' || connectionMethod === 'apple') {
-        const sdk = await window.getPhantomSDK?.();
-        signer = sdk?.solana;
-    } else {
-        if (providerParam && typeof providerParam.signTransaction === 'function') {
-            signer = providerParam;
-        } else if (window.solana?.isPhantom) {
-            signer = window.solana;
-        } else {
-            const sdk = await window.getPhantomSDK?.();
-            signer = sdk?.solana;
-        }
-    }
-
-    if (!signer) throw new Error("No valid signer found for this wallet type");
-
-    try {
-        // FIX: Extract base64 string safely. If it's an object, try to find the transaction key
-        const txData = typeof quote.transaction === 'string' 
-            ? quote.transaction 
-            : (quote.transaction.swapTransaction || quote.transaction.data);
-            
-        if (!txData) throw new Error("Invalid transaction data format");
-
-        console.log("[Ultra] Deserializing transaction...");
-        const vtx = solanaWeb3.VersionedTransaction.deserialize(Buffer.from(txData, 'base64'));
-
-        console.log("[Ultra] Signing & sending...");
-        const result = await signer.signAndSendTransaction(vtx);
-
-        console.log(`✅ Ultra Success! TX: ${result.signature || result.hash}`);
-        return { success: true, txid: result.signature || result.hash, router: "Ultra" };
-
-    } catch (error) {
-        console.warn("[Ultra] Direct execute failed, falling back to v1 proxy...", error.message);
-        if (!handleCancel(error)) {
-            return await performV1Swap(
-                quote.inputMint || "So11111111111111111111111111111111111111112",
-                quote.outputMint,
-                quote.inAmount || quote.amount,
-                providerParam,
-                window.connectedWallet
-            );
-        }
-        throw error;
-    }
-}
-
-// ==================== V1 PROXY FALLBACK ====================
-async function performV1Swap(inputMint, outputMint, rawAmount, provider, connectedWallet) {
-    try {
-        console.log("[V1 Proxy] Using backend proxy");
-        const proxyRes = await fetch('https://giddy-key-swaps-production.up.railway.app/api/swap/v1', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ inputMint, outputMint, rawAmount, connectedWallet })
-        });
-
-        const data = await proxyRes.json();
-        if (!data.success) throw new Error(data.error || "Proxy failed");
-
-        // FIX: Safe extraction for V1 proxy as well
-        const txData = typeof data.swapTransaction === 'string' ? data.swapTransaction : data.swapTransaction.data;
-        const tx = solanaWeb3.VersionedTransaction.deserialize(Buffer.from(txData, "base64"));
-
-        const connectionMethod = window.connectionMethod || localStorage.getItem('connection_method') || 'injected';
-        let signer = null;
-
-        if (connectionMethod === 'google' || connectionMethod === 'apple') {
-            const sdk = await window.getPhantomSDK?.();
-            signer = sdk?.solana;
-        } else {
-            signer = provider || window.phantom?.solana || window.solana || (await window.getPhantomSDK?.())?.solana;
-        }
-
-        if (!signer) throw new Error("No signer available for v1 fallback");
-
-        const result = await signer.signAndSendTransaction(tx);
-        console.log(`✅ v1 Proxy Success! TX: ${result.signature || result.hash}`);
-        return { success: true, txid: result.signature || result.hash, version: "v1" };
-
-    } catch (error) {
-        if (!handleCancel(error)) console.error("[V1 Proxy] Failed:", error.message);
-        throw error;
-    }
-}
-
+window.OFID_TOKENS = OFID_TOKENS;
+window.swapTokens = swapTokens;
+window.getSwapQuote = getSwapQuote;
 window.performUltraSwap = performUltraSwap;
 window.performV1Swap = performV1Swap;
-console.log("✅ swapUtils.js loaded (Fixed Serialization Error)");
