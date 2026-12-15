@@ -94,7 +94,8 @@ p { margin: 0; }
   transition: transform 200ms ease, background 200ms ease;
 }
 .btn:hover { transform: translateY(-1px); }
-.btn-primary { background: var(--gradient); border-color: transparent; color: #fff; }
+.btn-primary { background: var(--brand); border-color: transparent; color: #fff; }
+.btn-primary:hover { background: var(--brand-strong); }
 .link { color: var(--brand-strong); font-weight: 600; text-decoration: none; }
 .link:hover { text-decoration: underline; }
 
