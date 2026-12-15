@@ -1,0 +1,32 @@
+/* OFiDCrypt brand pack: the look only.
+   Liquidity core reads these variables; swap this file to reskin a site. */
+:root {
+  color-scheme: dark;
+
+  /* Space ground */
+  --bg: #0b0616;
+  --bg-image: url("media/space.webp");
+  --surface: rgba(28, 16, 52, 0.72);
+  --surface-strong: #1a0f33;
+  --line: rgba(190, 160, 255, 0.16);
+
+  /* Ink */
+  --ink: #f3eeff;
+  --ink-soft: #c9bde6;
+  --ink-muted: #9a8cbd;
+
+  /* Nebula colours: dominant purple, support blue, accent magenta */
+  --brand: #8b5cf6;
+  --brand-strong: #a78bfa;
+  --support: #3b82f6;
+  --accent: #e879f9;
+  --glow: rgba(167, 139, 250, 0.35);
+  --gradient: linear-gradient(120deg, #3b82f6 0%, #8b5cf6 50%, #e879f9 100%);
+
+  /* Status */
+  --live: #5eead4;
+  --soon: #f5c66b;
+
+  /* Type */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
