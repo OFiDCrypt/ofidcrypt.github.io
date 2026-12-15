@@ -14,7 +14,7 @@
 //   ofidWallet.signer                 old-style signer for code that calls signer.signAndSendTransaction(vtx)
 //   ofidWallet.getAWalletLinks() / openInAppLinks()
 //
-// It is also on window.ofidWallet for plain scripts such as swapUtils.js.
+// It is also on window.ofidWallet for plain scripts such as swap-engine.js.
 
 import { PROVIDERS, STORAGE_KEY, GET_A_WALLET, OPEN_IN_APP } from './config.js';
 import { toBytes } from './shared.js';

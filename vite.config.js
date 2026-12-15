@@ -61,7 +61,7 @@ export default defineConfig(({ command }) => {
                         ignore: [
                             'js/webapp/wallet.js',
                             'js/webapp/shop.js',
-                            'js/webapp/swapUtils.js'
+                            'js/webapp/swap-engine.js'
                         ]
                     },
                     { src: 'docs', dest: '.' },

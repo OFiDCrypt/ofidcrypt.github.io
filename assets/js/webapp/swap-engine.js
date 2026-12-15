@@ -1,4 +1,4 @@
-// assets/js/webapp/swapUtils.js
+// assets/js/webapp/swap-engine.js (replaces swapUtils.js)
 // Swap engine shared by the wallet page and the wallet test page.
 // Quotes come from Jupiter; every signature goes through the site's wallet module (window.ofidWallet).
 
