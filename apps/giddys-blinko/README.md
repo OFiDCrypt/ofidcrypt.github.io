@@ -30,7 +30,7 @@ The rules live in a **simulation** (`src/sim/`) that has no Phaser and no browse
 
 ```html
 <div id="slot" style="width:360px;height:640px"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
+<script src="/apps/giddys-blinko/vendor/phaser/phaser.min.js"></script>  <!-- the copy kept in this folder -->
 <!-- then every script from index.html in the same order, except src/main.js -->
 <script>
   const game = GiddysBlinko.mount(document.getElementById('slot'), {
@@ -220,3 +220,7 @@ Checked by reading the code and by tests (134 pass):
 - **The simulation stays separate.** `src/sim` never touches Phaser or the browser and avoids device-dependent maths (checked by `tests/structure.test.js`), so a server replays rounds exactly.
 - **Host plug-in surface unchanged:** `mount(element, {theme, themes, level, assetBase, seed, storage, profile, platform, splash, sponsors, onAction, leaderboard, onEvent})` returns `{game, on, pause, resume, destroy}`. Points, accounts and leaderboards reach the host only through events, `platform` and `storage`, as in Trip Sheet's `kcPlat`.
 - **Known gaps (nothing lost, but not swappable yet):** sound effects are made in code (`sound.js`), so a theme cannot swap them yet. Recorded files are reserved in `assets/audio/sfx/` but not wired. The Settings rows are a fixed list in `settingsScreen.js`, and a new art slot needs adding to the `SLOTS` list in `validate.js` and a placeholder in `textureFactory.js`.
+
+## Phaser is kept in this folder (Dec 16, 2026)
+
+Phaser 3.80.1 is stored in `vendor/phaser/phaser.min.js`, with its MIT licence in `vendor/phaser/LICENSE.md`, instead of loading from cdnjs. The game then loads even when that site is down, and no outside site sees a player's IP address. The file is the unchanged `dist/phaser.min.js` from the official npm package `phaser@3.80.1` (package integrity checked against the npm registry). Phaser is the game's only library and is used only by `src/view/` and the scene; `src/sim/` stays Phaser-free. To upgrade, replace both files with the same files from a newer official release and run the tests.
