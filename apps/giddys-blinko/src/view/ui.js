@@ -1,0 +1,117 @@
+/**
+ * Shared interface pieces: sharp text, the predetermined button styles and the Button class.
+ * Every screen (menu, card collection, ...) builds its buttons from here so they always match.
+ */
+(function (GB) {
+  'use strict';
+
+  /** The predetermined styles. Change a look here and every button follows. */
+  GB.UI = {
+    buttons: {
+      // Filled in the character's colour (START, BACK).
+      primary: { w: 190, h: 52, font: '28px', color: '#ffffff', stroke: '#000000', strokeWidth: 3, texture: 'ui/pill-solid', tinted: true },
+      // Dark with a gold edge (CARDS).
+      // Small, for rows inside screens (ON / OFF switches).
+      small: { w: 76, h: 36, font: '16px', color: '#ffffff', stroke: '#000000', strokeWidth: 2, texture: 'ui/pill-solid', tinted: true },
+      // Tabs and filter chips (leaderboard).
+      tab: { w: 150, h: 34, font: '15px', color: '#ffffff', stroke: '#000000', strokeWidth: 2, texture: 'ui/pill-solid', tinted: true },
+      chip: { w: 96, h: 28, font: '13px', color: '#ffffff', stroke: '#000000', strokeWidth: 2, texture: 'ui/pill-solid', tinted: true },
+      secondary: { w: 230, h: 50, font: '21px', color: '#ffe9a8', stroke: '#2a1a00', strokeWidth: 3, texture: 'ui/pill-dark', tinted: false },
+    },
+    iconSize: { w: 24, h: 32 },
+  };
+
+  GB.ui = {
+    /** Text that stays sharp when the canvas is drawn at a higher resolution than the game's own units. */
+    text(scene, x, y, message, style) {
+      return scene.add.text(x, y, message, Object.assign({ resolution: GB.RES || 1 }, style));
+    },
+
+    /** '#d81b9a' -> 0xd81b9a */
+    hex(color) { return typeof color === 'number' ? color : parseInt(String(color).replace('#', '').slice(0, 6), 16); },
+
+    /** Draw the shared interface textures once (pills, card icon, portrait ring). */
+    ensureTextures(scene) {
+      if (scene.textures.exists('ui/pill-solid')) return;
+      const g = scene.make.graphics({ x: 0, y: 0, add: false });
+      g.lineStyle(8, 0xffffff, 1).strokeCircle(100, 100, 94);
+      g.generateTexture('ui/ring', 200, 200);
+      g.clear();
+      // Pills are 460 x 100 so they stay sharp when shrunk. One flat colour: no darker lower half (no two-tone buttons).
+      g.fillStyle(0xffffff, 1).fillRoundedRect(4, 4, 452, 92, 46);
+      g.lineStyle(5, 0xffffff, 0.6).strokeRoundedRect(4, 4, 452, 92, 46);
+      g.generateTexture('ui/pill-solid', 460, 100);
+      g.clear();
+      g.fillStyle(0x1a0f33, 0.82).fillRoundedRect(4, 4, 452, 92, 46);
+      g.lineStyle(6, 0xf5c542, 1).strokeRoundedRect(4, 4, 452, 92, 46);
+      g.lineStyle(2, 0xffffff, 0.25).strokeRoundedRect(12, 12, 436, 76, 38);
+      g.generateTexture('ui/pill-dark', 460, 100);
+      g.clear();
+      g.fillStyle(0xf5c542, 1).fillRoundedRect(2, 2, 60, 84, 10);
+      g.fillStyle(0x3a1f6e, 1).fillRoundedRect(10, 10, 44, 68, 6);
+      g.fillStyle(0xf5c542, 1).fillCircle(32, 44, 12);
+      g.generateTexture('ui/cardicon', 64, 88);
+      g.clear();
+      // Round icon buttons and their pictures (96 px, drawn big so they stay sharp)
+      g.fillStyle(0x1a0f33, 0.82).fillCircle(48, 48, 44);
+      g.lineStyle(5, 0xf5c542, 1).strokeCircle(48, 48, 44);
+      g.generateTexture('ui/icon-bg', 96, 96);
+      g.clear();
+      g.fillStyle(0xf5c542, 1).fillCircle(48, 48, 22);                       // gear: body, teeth, hole
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        g.fillCircle(48 + Math.cos(a) * 28, 48 + Math.sin(a) * 28, 8);
+      }
+      g.fillStyle(0x1a0f33, 1).fillCircle(48, 48, 10);
+      g.generateTexture('ui/icon-gear', 96, 96);
+      g.clear();
+      g.fillStyle(0xf5c542, 1).fillRoundedRect(30, 22, 36, 34, { tl: 4, tr: 4, bl: 18, br: 18 });   // trophy: cup, handles, stem, base
+      g.lineStyle(6, 0xf5c542, 1).strokeCircle(26, 34, 8).strokeCircle(70, 34, 8);
+      g.fillRect(44, 54, 8, 14).fillRoundedRect(32, 68, 32, 8, 3);
+      g.generateTexture('ui/icon-trophy', 96, 96);
+      g.clear();
+      g.fillStyle(0x3a2a66, 1).fillCircle(48, 48, 46);                       // guest portrait: head and shoulders
+      g.fillStyle(0xb9a9e8, 1).fillCircle(48, 38, 16).fillEllipse(48, 88, 56, 40);
+      g.generateTexture('ui/avatar-guest', 96, 96);
+      g.destroy();
+    },
+  };
+
+  /** A rounded pill button: background, optional icon, label. Tapping the pill or the label calls onClick. */
+  class Button {
+    /** variant: 'primary' | 'secondary' (see GB.UI.buttons). tint: character colour for primary buttons. */
+    constructor(scene, { x, y, label, variant = 'primary', tint, icon, onClick }) {
+      const s = GB.UI.buttons[variant];
+      this.style = s;
+      this.pill = scene.add.image(x, y, s.texture).setDisplaySize(s.w, s.h).setInteractive({ useHandCursor: true });
+      if (s.tinted && tint !== undefined) this.pill.setTint(GB.ui.hex(tint));
+      this.icon = icon ? scene.add.image(x - s.w / 2 + 30, y, icon).setDisplaySize(GB.UI.iconSize.w, GB.UI.iconSize.h).setAngle(-8) : null;
+      this.label = GB.ui.text(scene, x + (icon ? 14 : 0), y, label, {
+        fontFamily: 'sans-serif', fontSize: s.font, fontStyle: 'bold', color: s.color, stroke: s.stroke, strokeThickness: s.strokeWidth,
+      }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      const tap = () => { if (scene.sfx) scene.sfx.click(); if (onClick) onClick(); };
+      this.pill.on('pointerdown', tap);
+      this.label.on('pointerdown', tap);
+    }
+
+    /** The pieces to add to a container, back to front. */
+    get parts() { return [this.pill, this.icon, this.label].filter(Boolean); }
+
+    setLabel(text) { this.label.setText(text); return this; }
+    setTint(color) { if (this.style.tinted) this.pill.setTint(GB.ui.hex(color)); return this; }
+  }
+
+  /** A round button with a picture inside (settings gear, leaderboard trophy). */
+  class IconButton {
+    constructor(scene, { x, y, icon, size = 36, onClick }) {
+      this.bg = scene.add.image(x, y, 'ui/icon-bg').setDisplaySize(size, size).setInteractive({ useHandCursor: true });
+      this.icon = scene.add.image(x, y, icon).setDisplaySize(size, size);
+      this.bg.on('pointerdown', () => { if (scene.sfx) scene.sfx.click(); if (onClick) onClick(); });
+    }
+
+    get parts() { return [this.bg, this.icon]; }
+  }
+
+  GB.Button = Button;
+  GB.IconButton = IconButton;
+})(globalThis.GB = globalThis.GB || {});

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Giddy's Blinko | OFiDCrypt</title>
+  <meta name="claude:search" content="Giddy's Blinko, a tap game from Giddy's by OFiDCrypt, shown inside the OFiDCrypt website. Tap the sky to drop balls past spinning bars and spikes so the character at the bottom can catch them; crates give coins, cards and sheep. Dark purple space theme with the site's top bar. A casual arcade drop game like pachinko or plinko.">
+  <meta name="description" content="Play Giddy's Blinko, the drop-and-catch game from Giddy's by OFiDCrypt.">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" href="../favicon.png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="../liquidity/core.css">
+</head>
+<body class="app-screen">
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="OFiDCrypt home">
+        <img src="../brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        OFiDCrypt
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="../index.html#business">Business</a>
+        <a href="../index.html#giddys">Giddy's</a>
+        <a href="../index.html#tokens">Tokens</a>
+        <a href="../index.html#partners">Partners</a>
+        <a href="../index.html#learn">Learn</a>
+        <a href="../index.html#about">About</a>
+      </nav>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
+    </div>
+  </header>
+  <nav class="sheet" id="menu" aria-label="Menu">
+    <a href="../index.html#business">Business</a>
+    <a href="../index.html#giddys">Giddy's</a>
+    <a href="../index.html#tokens">Tokens</a>
+    <a href="../index.html#partners">Partners</a>
+    <a href="../index.html#learn">Learn</a>
+    <a href="../index.html#about">About</a>
+  </nav>
+
+  <!-- The game is its own page (apps/giddys-blinko/), shown here in a frame so it keeps one script list and runs the
+       same as in Kinnected's web view. ?embed makes its page see-through, so the site's space ground shows beside it. -->
+  <iframe class="app-frame" src="giddys-blinko/index.html?embed" title="Giddy's Blinko game" allow="autoplay; fullscreen"></iframe>
+
+  <script src="../liquidity/core.js"></script>
+</body>
+</html>

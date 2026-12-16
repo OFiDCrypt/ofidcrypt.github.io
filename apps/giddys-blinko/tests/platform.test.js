@@ -1,0 +1,100 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { install } = require('./phaserMock');
+
+install();
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+[...html.matchAll(/<script src="(src\/[^"]+)"/g)].map(m => m[1]).filter(f => f !== 'src/main.js')
+  .forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+const GB = globalThis.GB;
+
+// A tiny in-memory localStorage so the storage tests can see what was written.
+function withStorage(fn) {
+  const data = {};
+  globalThis.localStorage = { getItem: k => (k in data ? data[k] : null), setItem: (k, v) => { data[k] = String(v); }, removeItem: k => { delete data[k]; } };
+  try { fn(data); } finally { delete globalThis.localStorage; }
+}
+
+test('each account on one device keeps its own cards, times and settings', () => {
+  withStorage(() => {
+    const a = GB.Storage.create({ account: 'ann' }), b = GB.Storage.create({ account: 'bob' }), g = GB.Storage.create();
+    a.addCard('bahbreh'); a.setBestTime(12.5);
+    assert.deepEqual(a.getCards(), { bahbreh: 1 });
+    assert.deepEqual(b.getCards(), {});
+    assert.equal(b.getBestTime(), 0);
+    assert.equal(g.getBestTime(), 0, 'the guest does not see a signed-in account');
+    g.setBestTime(30);
+    assert.equal(g.getBestTime(), 30);
+    assert.equal(a.getBestTime(), 12.5);
+  });
+});
+
+test('local first: a save that cannot reach the host waits in the outbox, then syncs', async () => {
+  await withStorage.call(null, () => {});
+  const data = {};
+  globalThis.localStorage = { getItem: k => (k in data ? data[k] : null), setItem: (k, v) => { data[k] = String(v); }, removeItem: k => { delete data[k]; } };
+  try {
+    let online = false; const sent = [];
+    const platform = {
+      use: () => Promise.resolve({ doc: p => ({ set: v => (online ? (sent.push([p, v.value]), Promise.resolve()) : Promise.reject(new Error('offline'))) }) }),
+      refused: () => false,
+    };
+    const s = GB.Storage.create({ account: 'ann', platform });
+    s.setBestTime(9.5);
+    assert.equal(s.getBestTime(), 9.5, 'saved on the device straight away');
+    await new Promise(r => setImmediate(r));
+    assert.equal(s.pending(), 1, 'waiting to sync');
+    online = true;
+    await s.flush();
+    assert.equal(s.pending(), 0);
+    assert.deepEqual(sent, [['data/users/ann/game/bestTime', 9.5]]);
+  } finally { delete globalThis.localStorage; }
+});
+
+test('a view-only host refusal is not retried forever', async () => {
+  const platform = { use: () => Promise.resolve({ doc: () => ({ set: () => Promise.reject({ code: 'permission-denied' }) }) }), refused: e => e.code === 'permission-denied' };
+  const s = GB.Storage.create({ account: 'ann', platform });
+  s.setBestTime(5);
+  await new Promise(r => setImmediate(r));
+  assert.equal(s.pending(), 0);
+});
+
+test('the local platform adapter gives user, db and downloads', async () => {
+  withStorage(() => {});
+  const p = GB.HostPlatform.local({ userId: 'u1' });
+  assert.equal(await (await p.use('user')).id(), 'u1');
+  assert.equal(await p.use('nope'), null);
+  const db = await p.use('db');
+  await db.doc('x/y').set({ a: 1 });
+  assert.deepEqual(await db.doc('x/y').get(), { a: 1 });
+  await db.doc('x/y').delete();
+  assert.equal(await db.doc('x/y').get(), null);
+});
+
+test('motion switch: off by setting, on by default', () => {
+  assert.equal(GB.Motion.enabled({ motionEffects: true }), true);
+  assert.equal(GB.Motion.enabled({ motionEffects: false }), false);
+  const scene = { tweens: { timeScale: 1 } };
+  GB.Motion.apply(scene, { motionEffects: false });
+  assert.ok(scene.tweens.timeScale > 1);
+  GB.Motion.apply(scene, { motionEffects: true });
+  assert.equal(scene.tweens.timeScale, 1);
+});
+
+test('splash plan: Liquidity UX Games first, then sponsors; can be switched off', () => {
+  const cfg = GB.CONFIG.splash;
+  assert.equal(cfg.brand.word, 'LIQUIDITY');
+  assert.equal(cfg.brand.sub, 'UX GAMES');
+  assert.deepEqual(GB.Splash.plan({}, cfg).map(s => s.type), ['brand']);
+  const withSponsors = GB.Splash.plan({ sponsors: [{ name: 'Acme' }, { image: 'a.png' }, {}] }, cfg);
+  assert.deepEqual(withSponsors.map(s => s.type), ['brand', 'sponsor', 'sponsor']);
+  assert.deepEqual(GB.Splash.plan({ splash: false }, cfg), []);
+  let done = false;
+  GB.Splash.play(null, withSponsors, () => { done = true; });
+  assert.equal(done, true, 'outside a browser it just finishes');
+});
