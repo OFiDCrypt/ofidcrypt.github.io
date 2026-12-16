@@ -152,6 +152,7 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .steps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--ink); font-weight: 600; }
 .steps span + span::before { content: "→"; color: var(--accent); margin-right: 8px; }
 .note { font-size: 13px; color: var(--ink-muted); }
+.actions + .note { margin-top: 16px; }
 
 /* Numbered steps: a card with a small picture or number beside its text */
 .step { grid-template-columns: 56px minmax(0, 1fr); align-items: start; column-gap: 14px; }
