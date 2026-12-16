@@ -1,0 +1,322 @@
+/**
+ * The one Phaser scene. It runs the fixed-step loop, turns taps into world
+ * drops, and moves between menu, play and end screens. The rules themselves
+ * live in the World (src/sim/), the drawing in WorldView (src/view/).
+ */
+(function (GB) {
+  'use strict';
+
+  const { STATE } = GB;
+
+  class GameScene extends Phaser.Scene {
+    /** themes = every character theme (the select screen cycles them); theme = the one to start on. */
+    constructor({ themes, theme, level, bridge }) {
+      super({ key: 'Game' });
+      this.themes = themes && themes.length ? themes : [theme];
+      this.theme = theme || this.themes[0];
+      this.level = level;
+      this.bridge = bridge;
+      this.res = GB.RES || 1;   // the canvas is drawn at this multiple of the game's own units, so art stays sharp
+    }
+
+    // ---- setup ---------------------------------------------------------
+
+    preload() {
+      if (this.bridge.assetBase) this.load.setBaseURL(this.bridge.assetBase);
+      const queued = new Set();
+      queued.add(GB.CONFIG.art.shadow.path);
+      this.load.image(GB.CONFIG.art.shadow.path, GB.CONFIG.art.shadow.path);   // shared by every character
+      this.themes.forEach(theme => {
+        Object.values(theme.images).forEach(path => {
+          if (path && !queued.has(path)) { queued.add(path); this.load.image(path, path); }
+        });
+        const a = theme.animations && theme.animations.hero;
+        if (a) {
+          this.load.spritesheet(GB.heroAnimKey(theme), a.path, { frameWidth: a.frameWidth, frameHeight: a.frameHeight });
+        }
+      });
+    }
+
+    create() {
+      const { width, height } = GB.CONFIG;
+      this.cameras.main.setZoom(this.res).centerOn(width / 2, height / 2);
+      GB.ui.ensureTextures(this);
+      this.themes.forEach(theme => GB.TextureFactory.ensure(this, theme));
+      this.themes.forEach(theme => {
+        const a = theme.animations && theme.animations.hero;
+        const key = a && GB.heroAnimKey(theme);
+        if (a && !this.anims.exists(`${key}/idle`)) {
+          Object.keys(a.clips).forEach(name => {
+            const c = a.clips[name];
+            this.anims.create({ key: `${key}/${name}`, frames: this.anims.generateFrameNumbers(key, { start: c.start, end: c.end }), frameRate: c.fps, repeat: c.repeat });
+          });
+        }
+      });
+
+      // Sound: starts on the first touch (phones keep audio locked until then) and follows the live settings.
+      this.sfx = new GB.Sound(() => this.settings || {});
+      if (this.input && this.input.on) this.input.on('pointerdown', () => this.sfx.unlock());
+      if (this.events && this.events.once) this.events.once('shutdown', () => this.sfx.destroy());
+
+      this.world = new GB.World(this.level, evt => this.onWorldEvent(evt));
+      this.stepper = new GB.FixedStepper();
+      this.hud = new GB.Hud(this, this.theme);
+      this.banner = new GB.Banner(this);
+      this.outro = new GB.LoseOutro(this);
+      this.gameOver = new GB.GameOverOverlay(this);
+      this.applyTheme(this.theme, true);
+      this.menu = new GB.MenuOverlay(this, {
+        themes: this.themes,
+        index: Math.max(0, this.themes.indexOf(this.theme)),
+        onStart: () => this.startRound(),
+        onChange: theme => this.applyTheme(theme),
+        onCards: () => this.openCards(),
+        profile: this.bridge.profile,
+        onProfile: () => this.openHomeAction('profile'),
+        onLeaderboard: () => this.openHomeAction('leaderboard'),
+        onSettings: () => this.openHomeAction('settings'),
+      });
+      this.cardBook = new GB.CardBook(this, { onClose: () => this.showMenu() });
+      this.settings = this.bridge.getSettings();
+      GB.Motion.apply(this, this.settings);
+      this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); }, onClose: () => this.showMenu() });
+      this.notice = new GB.NoticeScreen(this, { onClose: () => this.showMenu() });
+      this.leaderboard = new GB.LeaderboardScreen(this, { fetch: q => this.bridge.fetchLeaderboard(q), onClose: () => this.showMenu() });
+
+      this.startedAt = -1000;
+      this.endedAt = 0;
+      this.autoSummaryAt = null;   // when the zoomed game-over moves on by itself
+      this.autoMenuAt = null;      // when the results return to the menu by themselves
+      this.input.on('pointerdown', pointer => this.onPointerDown(pointer));
+      this.input.on('pointerup', pointer => this.onPointerUp(pointer));
+
+      this.world.reset(this.bridge.peekSeed());   // scenery is visible behind the menu
+      this.showMenu();
+    }
+
+    /** Switch every themed visual to another character. Only allowed from the menu. */
+    applyTheme(theme, first) {
+      if (this.worldView) {
+        this.worldView.clearDynamic();
+        this.worldView.destroy();
+        this.backdrop.destroy();
+      }
+      this.theme = theme;
+      this.bridge.theme = theme;
+      this.backdrop = new GB.Backdrop(this, theme);
+      this.worldView = new GB.WorldView(this, this.world, theme);
+      this.hud.setTheme(theme);
+      if (!first) this.world.reset(this.bridge.peekSeed());
+    }
+
+    // ---- round state ---------------------------------------------------
+
+    openCards() {
+      this.menu.hide();
+      this.cardBook.show(this.theme, this.bridge.getCards());
+    }
+
+    /** True while any screen opened from the home screen is covering it. */
+    get overlayOpen() { return this.cardBook.isOpen || this.settingsScreen.isOpen || this.notice.isOpen || this.leaderboard.isOpen; }
+
+    /**
+     * A tap on the profile picture, leaderboard or settings. The host app may handle it (return true
+     * from onAction); otherwise the game shows its own screen.
+     */
+    openHomeAction(name) {
+      if (this.state !== STATE.MENU || this.overlayOpen) return;
+      if (name !== 'settings' && this.bridge.action(name)) return;
+      this.menu.hide();
+      if (name === 'settings') this.settingsScreen.open(this.theme);
+      else if (name === 'leaderboard') this.leaderboard.show(this.theme);
+      else this.notice.show(this.theme, { title: 'Profile', message: 'You are playing as a guest.\n\nSign in with your account to keep your points, cards and best times.' });
+    }
+
+    showMenu() {
+      this.state = STATE.MENU;
+      this.leaveGameOver();
+      this.hud.setVisible(false);
+      const owned = this.bridge.getCards(), kinds = GB.CONFIG.card.kinds;
+      this.menu.setCardCount(kinds.filter(k => owned[k.id] > 0).length, kinds.length);
+      this.menu.show(this.bridge.storage.getBestTime());
+    }
+
+    startRound() {
+      if (this.state !== STATE.MENU) return;
+
+      this.leaveGameOver();
+      const seed = this.bridge.newRound();
+      this.worldView.clearDynamic();
+      this.world.reset(seed);
+      this.stepper.reset();
+      this.refreshHud();
+
+      this.menu.hide();
+      this.banner.hide();
+      this.hud.setVisible(true);
+      this.hud.showHint();
+      this.startedAt = this.time.now;
+      this.state = STATE.PLAY;
+      this.bridge.emit('round_started', 0, { seed, levelId: this.level.id, levelVersion: this.level.version, themeId: this.theme.id, ballName: this.theme.ballName || 'ball' });
+    }
+
+    finishRound() {
+      const won = this.world.status === 'won';
+      if (won) this.sfx.win(); else this.sfx.lose();
+
+      const w = this.world;
+      const result = this.buildResult(won);
+      this.bridge.addResult({ points: w.points(), elapsed: w.elapsed, won, themeId: this.theme.id, at: Date.now() });
+      const text = result;
+      const animated = this.settings.animatedGameOver && GB.Motion.enabled(this.settings);
+      if (!won && !animated) { this.showResult(text, false); return; }   // plain results screen
+      if (won) {   // she holds the ball up while rainbow confetti falls
+        this.showResult(text, true);
+        if (GB.Motion.enabled(this.settings)) GB.Effects.confetti(this);
+        return;
+      }
+      // Losing: pause, zoom in on her facing forward, then fade the game-over panel in over her.
+      this.state = STATE.OUTRO;
+      this.hud.hideHint();
+      this.outro.play(this.world.hero.x, focus => {
+        this.state = STATE.END;
+        this.endedAt = this.time.now;
+        this.endPage = 'zoom';
+        this.autoSummaryAt = this.time.now + GB.CONFIG.gameOver.autoSummarySeconds * 1000;
+        this.pendingSummary = text;
+        this.gameOver.show(focus, { points: w.points(), caught: w.caught, lost: w.lost, coins: w.coinCount, elapsed: w.elapsed });
+      });
+    }
+
+    /** The results screen's content: one COINS category (gold, silver, bouncy balls), cards, bonus and the total. */
+    buildResult(won) {
+      const w = this.world, cfg = GB.CONFIG;
+      let subtitle = '';
+      if (won) {
+        const elapsed = w.elapsed;
+        subtitle = `Time ${elapsed.toFixed(2)}s`;
+        const best = this.bridge.storage.getBestTime();
+        if (!best || elapsed < best) { this.bridge.storage.setBestTime(elapsed); subtitle += '  ·  New best time!'; }
+      }
+      const colors = { cadg: '#ffd34d', giddy: '#e3ebf5', balls: '#ff9ae6' };   // gold, silver, bouncy balls
+      const sections = [];
+      const coinRows = cfg.coin.kinds.filter(k => w.coinsByKind[k.symbol]).map(k => {
+        const n = w.coinsByKind[k.symbol];
+        return { label: `${n === 1 ? k.name : k.plural} × ${n}`, value: n * k.points, color: colors[k.id], icon: GB.texKey(this.theme, k.slot) };
+      });
+      // Every ball caught is a bouncy ball (EXPB), named after this world's item (balls, bulbs, gloves).
+      if (w.caught) coinRows.push({ label: `${this.theme.ballPlural || 'Balls'} × ${w.caught}`, value: w.ballPoints(), color: colors.balls, icon: GB.texKey(this.theme, 'ball') });
+      if (coinRows.length) sections.push({ heading: 'COINS', rows: coinRows });
+      if (w.cardsCollected.length) {
+        const rows = cfg.card.kinds.filter(k => w.cardsCollected.includes(k.id)).map(k => {
+          const n = w.cardsCollected.filter(id => id === k.id).length;
+          return { label: `${k.name} × ${n}`, value: n * k.points, color: '#ffe9a8', icon: GB.texKey(this.theme, k.slot) };
+        });
+        sections.push({ heading: 'CARDS', rows });
+      }
+      if (w.timeBonus() > 0) sections.push({ heading: 'BONUS', rows: [{ label: 'Time bonus', value: w.timeBonus() }] });
+      return { title: won ? 'You win!' : 'Game over', subtitle, sections, total: w.points(), prompt: 'Tap to continue' };
+    }
+
+    /** Remove every end-of-round screen and put the camera back. */
+    leaveGameOver() {
+      this.autoSummaryAt = this.autoMenuAt = null;
+      this.gameOver.hide();
+      this.banner.hide();
+      this.outro.cancel();
+      this.endPage = null;
+    }
+
+    /** A tap on the end screen: zoomed game-over -> (optionally) the full summary -> menu. */
+    advanceEnd() {
+      this.autoSummaryAt = null;
+      if (this.endPage === 'zoom' && GB.CONFIG.gameOver.summaryAfterZoom) {
+        // Transition: the overlay fades, the camera zooms back out, then the full results fade in.
+        this.state = STATE.OUTRO;
+        this.gameOver.fadeOut(300);
+        this.outro.release(() => { this.endPage = 'summary'; this.showResult(this.pendingSummary, true); });
+        return;
+      }
+      this.showMenu();
+    }
+
+    showResult(text, fancy) {
+      this.state = STATE.END;
+      this.endedAt = this.time.now;
+      this.banner.show(text, { dim: fancy, fade: fancy });
+      this.autoMenuAt = this.time.now + GB.CONFIG.gameOver.autoMenuSeconds * 1000;
+      this.banner.setCountdown(GB.CONFIG.gameOver.autoMenuSeconds);
+    }
+
+    // ---- input ---------------------------------------------------------
+
+    /** Pointer positions arrive in canvas pixels; the game works in its own units. */
+    toGame(v) { return v / this.res; }
+
+    onPointerUp(pointer) {
+      if (this.state === STATE.MENU && !this.overlayOpen) this.menu.swipeEnd(this.toGame(pointer.x));
+    }
+
+    onPointerDown(pointer) {
+      const { input } = GB.CONFIG;
+      const now = this.time.now;
+
+      if (this.overlayOpen) return;
+      if (this.state === STATE.MENU) { this.menu.swipeStart(this.toGame(pointer.x)); return; }
+
+      if (this.state === STATE.END) {
+        if (now - this.endedAt > input.endGuardMs) this.advanceEnd();
+        return;
+      }
+      // The guard stops the Start tap from also dropping a ball.
+      if (this.state !== STATE.PLAY || now - this.startedAt < input.startGuardMs) return;
+
+      const gx = this.toGame(pointer.x), gy = this.toGame(pointer.y);
+      if (this.world.drop(gx, gy)) { this.hud.hideHint(); this.sfx.tap(); }
+      else this.worldView.touchSheep(gx, gy);   // a tap on a sheep makes it bleat
+    }
+
+    // ---- frame loop ----------------------------------------------------
+
+    update(_time, delta) {
+      this.stepper.advance(delta / 1000, dt => {
+        this.worldView.capture();
+        if (this.state === STATE.PLAY) {
+          this.world.step(dt);
+          if (this.world.status !== 'playing') { this.finishRound(); return false; }
+        } else if (this.state !== STATE.OUTRO) {   // the action stays paused during the zoom
+          this.world.stepScenery(dt);
+        }
+        return true;
+      });
+
+      if (this.state === STATE.END) this.tickEndTimers(this.time.now);
+
+      this.worldView.sync(this.stepper.alpha());
+      if (this.state === STATE.PLAY) this.refreshHud();
+    }
+
+    /** Hands-off timing for the end screens: zoomed overlay -> results -> menu, with a visible countdown. */
+    tickEndTimers(now) {
+      if (this.autoSummaryAt !== null && now >= this.autoSummaryAt) { this.advanceEnd(); return; }
+      if (this.autoMenuAt !== null) {
+        const left = Math.ceil((this.autoMenuAt - now) / 1000);
+        if (left <= 0) this.showMenu();
+        else this.banner.setCountdown(left);
+      }
+    }
+
+    onWorldEvent(evt) {
+      if (evt.type === 'card_collected') this.bridge.addCard(evt.data.card);   // kept straight away, even if the round is lost
+      this.worldView.onEvent(evt);
+      this.bridge.emit(evt.type, evt.tick, evt.data);
+    }
+
+    refreshHud() {
+      const w = this.world;
+      this.hud.update({ caught: w.caught, lost: w.lost, elapsed: w.elapsed, points: w.points() });
+    }
+  }
+
+  GB.GameScene = GameScene;
+})(globalThis.GB = globalThis.GB || {});

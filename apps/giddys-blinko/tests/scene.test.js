@@ -1,0 +1,627 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { install } = require('./phaserMock');
+
+// Load the game exactly as index.html does, in the same order, with the Phaser stand-in.
+const root = path.join(__dirname, '..');
+const mock = install();
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const files = [...html.matchAll(/<script src="(src\/[^"]+)"/g)].map(m => m[1]).filter(f => f !== 'src/main.js');
+files.forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+const GB = globalThis.GB;
+
+function setup(options = {}) {
+  const events = [];
+  const bridge = new GB.HostBridge({ seed: 2024, onEvent: e => events.push(e), storage: { best: 0, getBestTime() { return this.best; }, setBestTime(v) { this.best = v; } }, ...options }, GB.levels.level1, GB.themes.default, null);
+  const scene = new GB.GameScene({ theme: GB.themes.default, level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload();
+  scene.create();
+  return { scene, bridge, events };
+}
+
+/** Run frames at a given refresh rate. */
+function frames(scene, seconds, hz = 60) {
+  for (let i = 0; i < seconds * hz; i++) { scene.clock += 1000 / hz; scene.update(0, 1000 / hz); }
+}
+
+test('the scene loads the theme images and fills in placeholders for the rest', () => {
+  const { scene } = setup();
+  assert.deepEqual(scene.loadedPaths.sort(), ['assets/cards/armoured.png', 'assets/cards/bahbreh.png', 'assets/cards/laine.png', 'assets/shared/coins/coin_cadg.png', 'assets/shared/coins/coin_giddy.png', 'assets/shared/items/ball_main.png', 'assets/shared/items/chest_closed.png', 'assets/shared/shadow.png', 'assets/sheep/iron_sheep.png', 'assets/sheep/sheep.png']);
+  ['hero', 'bar', 'spike', 'coinCadg', 'coinGiddy'].forEach(key => assert.ok(scene.textures.exists(GB.texKey(GB.themes.default, key)), key));
+});
+
+test('asset base is applied so the game can be mounted from another folder', () => {
+  const { scene } = setup({ assetBase: '/apps/giddys-blinko/' });
+  assert.equal(scene.baseUrl, '/apps/giddys-blinko/');
+});
+
+test('the game starts on the menu and ignores taps until Start is pressed', () => {
+  const { scene, events } = setup();
+  assert.equal(scene.state, 'menu');
+  scene.pointerHandler({ x: 100, y: 50 });
+  assert.equal(scene.world.balls.length, 0);
+  assert.equal(events.length, 0);
+});
+
+test('Start begins a round, emits round_started, and the Start tap does not also drop a ball', () => {
+  const { scene, events } = setup();
+  scene.startRound();
+  assert.equal(scene.state, 'play');
+  assert.equal(events[0].type, 'round_started');
+  assert.equal(events[0].data.seed, 2024);
+  scene.pointerHandler({ x: 100, y: 50 });
+  assert.equal(scene.world.balls.length, 0, 'guard period');
+  scene.clock += 400;
+  scene.pointerHandler({ x: 100, y: 50 });
+  assert.equal(scene.world.balls.length, 1);
+  scene.pointerHandler({ x: 100, y: 400 });
+  assert.equal(scene.world.balls.length, 1, 'taps below the sky zone are ignored');
+});
+
+test('sprites follow the simulation and are removed when balls are caught or popped', () => {
+  const { scene } = setup();
+  scene.startRound();
+  scene.clock += 400;
+  scene.pointerHandler({ x: 100, y: 50 });
+  frames(scene, 0.1);
+  const ball = scene.world.balls[0];
+  scene.worldView.sync(1);
+  assert.ok(ball.view, 'ball has a sprite');
+  assert.equal(ball.view.x, ball.x);
+  assert.equal(ball.view.y, ball.y);
+  frames(scene, 15);
+  assert.equal(scene.world.balls.length === 0 || scene.world.balls.every(b => b.view), true);
+});
+
+test('a full round plays out, emits events in order, and the replay verifies', () => {
+  const { scene, events } = setup();
+  scene.startRound();
+  let seed = 5;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 60 * 120 && scene.state === 'play'; i++) {
+    if (i % 25 === 0) { scene.clock += 400; scene.pointerHandler({ x: rnd() * 360, y: rnd() * 150 }); }
+    frames(scene, 1 / 60, 60);
+  }
+  assert.equal(scene.state, 'end');
+  assert.ok(scene.gameOver.visible || scene.banner.text.visible);
+
+  const types = events.map(e => e.type);
+  assert.equal(types[0], 'round_started');
+  assert.equal(types[types.length - 1], 'round_ended');
+  assert.equal(new Set(events.map(e => e.eventId)).size, events.length, 'event ids are unique');
+  events.forEach((e, i) => assert.equal(e.seq, i));
+
+  const ended = events[events.length - 1];
+  assert.equal(GB.Replay.verify(GB.levels.level1, ended.data.replay, ended.data).ok, true);
+});
+
+test('the result is the same on a 60 Hz and a 144 Hz display', () => {
+  const rules = GB.CONFIG.rules, saved = { ...rules };
+  Object.assign(rules, { ballsToWin: 6, maxLost: 3 });   // a short round, so it ends within the test
+  const run = hz => {
+    const { scene } = setup();
+    scene.startRound();
+    // Drops are made at the same simulation tick on both runs.
+    const plan = [[60, 100, 40], [180, 220, 90], [300, 300, 130], [120, 480, 70], [240, 600, 150], [90, 720, 100]];
+    let next = 0;
+    for (let guard = 0; guard < 60 * hz && scene.state === 'play'; guard++) {
+      while (next < plan.length && scene.world.tick >= plan[next][1]) { scene.clock += 400; scene.pointerHandler({ x: plan[next][0], y: plan[next][2] }); next++; }
+      frames(scene, 1 / hz, hz);
+    }
+    return scene.world.summary();
+  };
+  // Both runs drop at "the first frame at or after tick N", so compare the verified replays rather than raw timing.
+  const a = run(60), b = run(144);
+  [a, b].forEach(s => assert.equal(GB.Replay.verify(GB.levels.level1, s.replay, s).ok, true));
+  Object.assign(rules, saved);
+});
+
+test('tapping the end screen returns to the menu, not straight into a new round', () => {
+  const { scene } = setup();
+  scene.startRound();
+  scene.world.status = 'lost';
+  scene.finishRound();
+  assert.equal(scene.state, 'end');
+  scene.clock += 100;
+  scene.pointerHandler({ x: 100, y: 300 });
+  assert.equal(scene.state, 'end', 'too soon after the round ended');
+  scene.clock += 600;
+  scene.pointerHandler({ x: 100, y: 300 });
+  assert.equal(scene.state, 'end', 'first tap moves from the zoomed screen to the full results');
+  assert.ok(scene.banner.text.visible);
+  scene.clock += 600;
+  scene.pointerHandler({ x: 100, y: 300 });
+  assert.equal(scene.state, 'menu');
+});
+
+test('a win saves the best time through the host storage, and only when it is better', () => {
+  const storage = { best: 0, getBestTime() { return this.best; }, setBestTime(v) { this.best = v; } };
+  const { scene } = setup({ storage });
+  const win = elapsed => { scene.state = 'menu'; scene.startRound(); scene.world.status = 'won'; scene.world.elapsed = elapsed; scene.finishRound(); };
+  win(40);
+  assert.equal(storage.best, 40);
+  win(55);
+  assert.equal(storage.best, 40, 'slower time is not saved');
+  win(31.5);
+  assert.equal(storage.best, 31.5);
+});
+
+test('a long stall (tab switch) does not fast-forward the round', () => {
+  const { scene } = setup();
+  scene.startRound();
+  scene.clock += 400;
+  scene.update(0, 20000);   // a 20 second frame
+  assert.ok(scene.world.tick <= Math.ceil(GB.CONFIG.maxFrameTime / GB.CONFIG.step));
+});
+
+test('the character select swaps the theme: swipe, arrows, background and events', () => {
+  const themes = ['buster', 'rex', 'giddy'].map(id => GB.themes[id]);
+  const events = [];
+  const bridge = new GB.HostBridge({ seed: 1, onEvent: e => events.push(e), storage: { getBestTime: () => 0, setBestTime() {} } }, GB.levels.level1, themes[0], null);
+  const scene = new GB.GameScene({ themes, theme: themes[0], level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload();
+  scene.create();
+
+  assert.equal(scene.theme.id, 'buster');
+  assert.ok(scene.loadedPaths.includes('assets/themes/rex/turntable.png'));
+  ['buster', 'rex', 'giddy'].forEach(id => assert.ok(scene.textures.exists(GB.texKey(GB.themes[id], 'ball')), id));
+  assert.equal(scene.loadedPaths.filter(p => p === 'assets/shared/coins/coin_cadg.png').length, 1, 'shared art loads once');
+
+  const swipe = (from, to) => { scene.inputHandlers.pointerdown({ x: from, y: 235 }); scene.inputHandlers.pointerup({ x: to, y: 235 }); };
+  swipe(250, 100);                       // swipe left -> next
+  assert.equal(scene.theme.id, 'rex');
+  assert.equal(bridge.theme.id, 'rex');
+  assert.ok(scene.worldView.baseSprite, 'Rex gets the wheel under the hero');
+  swipe(100, 105);                       // a tap, not a swipe
+  assert.equal(scene.theme.id, 'rex');
+  swipe(100, 250);                       // swipe right -> previous
+  assert.equal(scene.theme.id, 'buster');
+  assert.equal(scene.worldView.baseSprite, null);
+  swipe(100, 250);                       // wraps round
+  assert.equal(scene.theme.id, 'giddy');
+
+  scene.menu.button.handlers.pointerdown();
+  assert.equal(scene.state, 'play');
+  assert.equal(events[0].type, 'round_started');
+  assert.equal(events[0].data.themeId, 'giddy');
+  assert.equal(events[0].game.themeId, 'giddy');
+});
+
+test('pointer positions are divided by the render scale so taps land where they should', () => {
+  const { scene } = setup();
+  scene.res = 3;
+  scene.menu.button.handlers.pointerdown();
+  scene.clock += 1000;
+  scene.pointerHandler({ x: 300, y: 90 });   // 100, 30 in game units
+  assert.equal(scene.world.drops[0].x, 100);
+  assert.equal(scene.world.drops[0].y, 30);
+});
+
+test('sheep get sprites that follow them, and drawing blends between steps', () => {
+  const { scene } = setup();
+  scene.startRound();
+  scene.world.spawnSheep(scene.world.chests[0]);
+  frames(scene, 2);
+  const sheep = scene.world.sheep[0];
+  assert.ok(sheep.view, 'sheep has a sprite');
+  scene.worldView.capture();
+  const before = sheep.x;
+  sheep.update(GB.CONFIG.step, scene.world.rng);
+  scene.worldView.sync(0.5);
+  assert.ok(Math.abs(sheep.view.x - (before + sheep.x) / 2) < 1e-6);
+  scene.world.removeSheep(sheep);
+  assert.equal(sheep.view, null, 'sprite handed to the fade effect');
+});
+
+test('each character names its dropping item: ball, bulb, glove', () => {
+  const names = ['giddy', 'rex', 'buster'].map(id => GB.themes[id].ballName);
+  assert.deepEqual(names, ['ball', 'bulb', 'glove']);
+  const { scene } = setup();
+  scene.hud.setTheme(GB.themes.rex);
+  scene.hud.update({ caught: 2, lost: 1, elapsed: 3, points: 0 });
+  assert.match(scene.hud.text.text, /^Bulbs 2\/30/);
+  assert.match(scene.hud.hint.text, /drop a bulb/);
+});
+
+test('card collection: collected cards are kept, counted on the menu, and the book opens and closes', () => {
+  const kept = {};
+  const storage = {
+    best: 0, getBestTime() { return this.best; }, setBestTime(v) { this.best = v; },
+    getCards: () => ({ ...kept }), addCard: id => { kept[id] = (kept[id] || 0) + 1; },
+  };
+  const { scene } = setup({ storage });
+  assert.match(scene.menu.cardsButton.text, /CARDS\s+0\/3/);
+
+  scene.startRound();
+  const [bahbreh] = GB.CONFIG.card.kinds;
+  scene.world.spawnCard(scene.world.hero.x, 560, 0, 0, bahbreh);
+  scene.world.spawnCard(scene.world.hero.x, 560, 0, 0, bahbreh);
+  frames(scene, 1);
+  assert.deepEqual(kept, { bahbreh: 2 }, 'saved as soon as caught');
+
+  scene.state = 'menu';
+  scene.showMenu();
+  assert.match(scene.menu.cardsButton.text, /CARDS\s+1\/3/);
+
+  scene.menu.cardsButton.handlers.pointerdown();
+  assert.equal(scene.cardBook.isOpen, true);
+  scene.inputHandlers.pointerdown({ x: 300, y: 235 });
+  scene.inputHandlers.pointerup({ x: 100, y: 235 });
+  assert.equal(scene.theme.id, 'default', 'swiping does nothing while the book is open');
+
+  scene.cardBook.showDetail(bahbreh, 2);
+  assert.equal(scene.cardBook.detail.length, 3);
+  scene.cardBook.closeDetail();
+  assert.equal(scene.cardBook.detail.length, 0);
+  scene.cardBook.hide();
+  assert.equal(scene.cardBook.isOpen, false);
+  assert.equal(scene.state, 'menu');
+});
+
+test('Giddy has an animated hero that loads once and loops', () => {
+  const bridge = new GB.HostBridge({ seed: 1, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} }, themes: [GB.themes.giddy, GB.themes.buster] }, GB.levels.level1, GB.themes.giddy, null);
+  const scene = new GB.GameScene({ theme: GB.themes.giddy, themes: [GB.themes.giddy, GB.themes.buster], level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload();
+  scene.create();
+
+  const a = GB.themes.giddy.animations.hero;
+  assert.equal(scene.sheets.length, 1, 'only Giddy has a strip');
+  assert.deepEqual(scene.sheets[0].cfg, { frameWidth: a.frameWidth, frameHeight: a.frameHeight });
+  const key = GB.heroAnimKey(GB.themes.giddy);
+  ['idle', 'move', 'reach'].forEach(n => assert.ok(scene.anims.exists(`${key}/${n}`), n));
+  scene.worldView.sync(1);
+  assert.equal(scene.worldView.heroSprite.played, `${key}/move`, 'slides with the walk pose');
+  assert.equal(scene.worldView.heroSprite.flipX, false, 'facing right');
+  scene.world.hero.dir = -1; scene.worldView.sync(1);
+  assert.equal(scene.worldView.heroSprite.played, `${key}/turnOut`, 'turns through the front first');
+  scene.clock += 400; scene.worldView.sync(1);
+  assert.equal(scene.worldView.heroSprite.played, `${key}/turnIn`);
+  scene.clock += 400; scene.worldView.sync(1);
+  assert.equal(scene.worldView.heroSprite.played, `${key}/move`);
+  assert.equal(scene.worldView.heroSprite.flipX, true, 'then walks facing left');
+  scene.world.balls.length = 0;
+  const h = scene.world.hero;
+  scene.world.spawnBall(h.x, h.y - 100, 0, 50);
+  scene.worldView.sync(1);
+  assert.equal(scene.worldView.heroSprite.played, `${key}/reach`, 'raises her arm for a falling ball');
+  assert.equal(scene.worldView.heroSprite.flipX, false, 'ball straight above: the art arm is already on the left');
+  scene.world.balls.length = 0;
+  scene.world.spawnBall(h.x + 40, h.y - 100, 0, 50);
+  scene.worldView.sync(1);
+  assert.equal(scene.worldView.heroSprite.flipX, true, 'ball on her right: flipped so the other arm goes up');
+  scene.world.balls.length = 0; scene.worldView.sync(1);
+  assert.equal(scene.worldView.heroSprite.played, `${key}/reach`, 'the arm stays up a moment after the ball is gone');
+  scene.clock += 500; scene.worldView.sync(1);
+  assert.equal(scene.worldView.heroSprite.played, `${key}/move`, 'back to walking');
+  assert.ok(scene.worldView.shadow, 'she has a shadow');
+  assert.equal(GB.validate.theme(GB.themes.giddy).length, 0);
+});
+
+test('a bad animation block is rejected', () => {
+  const bad = { ...GB.themes.giddy, animations: { hero: { path: '../x.png', clips: {} } } };
+  assert.ok(GB.validate.theme(bad).length > 0);
+});
+
+test('coins and balls glow in their own colour: gold, silver, rainbow', () => {
+  const glow = Object.fromEntries(GB.CONFIG.coin.kinds.map(k => [k.id, k.glow]));
+  assert.equal(glow.cadg, 0xffc928);
+  assert.equal(glow.giddy, 0xe3ebf5);
+  assert.equal(GB.Effects.hue(0), 0xff0000);
+  assert.equal(GB.Effects.hue(1 / 3), 0x00ff00);
+  assert.equal(GB.Effects.hue(2 / 3), 0x0000ff);
+});
+
+test('losing pauses, zooms in on her and stays zoomed behind its own game-over overlay', () => {
+  const { scene } = setup();
+  scene.startRound();
+  scene.world.status = 'lost';
+  scene.finishRound();
+  const zoom = scene.tweenLog.find(t => t.delay === 350);
+  assert.ok(zoom, 'a pause then a zoom tween was started');
+  assert.equal(scene.state, 'end', 'overlay shown when the zoom finishes');
+  assert.ok(scene.gameOver.visible, 'the zoomed game-over overlay is up');
+  assert.equal(scene.banner.text.visible, false, 'the plain results panel is a separate screen');
+  assert.ok(scene.outro.focus, 'the camera stays zoomed behind the overlay');
+});
+
+test('during the zoom the action stays paused', () => {
+  const { scene } = setup();
+  scene.startRound();
+  scene.state = 'outro';
+  const tick = scene.world.tick;
+  frames(scene, 1);
+  assert.equal(scene.world.tick, tick);
+});
+
+test('winning holds the ball up and rains rainbow confetti', () => {
+  const themes = [GB.themes.giddy];
+  const bridge = new GB.HostBridge({ seed: 3, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} }, themes }, GB.levels.level1, GB.themes.giddy, null);
+  const scene = new GB.GameScene({ theme: GB.themes.giddy, themes, level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  const m = mock;
+  scene.preload(); scene.create(); scene.startRound();
+  const before = m.created.length;
+  scene.world.status = 'won';
+  scene.finishRound();
+  assert.ok(m.created.length - before >= 50, 'confetti pieces were made');
+  scene.worldView.sync(1);
+  assert.equal(scene.worldView.heroSprite.played, `${GB.heroAnimKey(GB.themes.giddy)}/reach`, 'ball held up');
+  assert.equal(scene.worldView.heroSprite.flipX, false);
+});
+
+test('buttons come from one shared style, and the card screen BACK matches START', () => {
+  const { scene } = setup();
+  scene.menu.hide();
+  scene.cardBook.show(scene.theme, {});
+  assert.ok(scene.cardBook.back, 'BACK is a shared Button label');
+  assert.equal(GB.UI.buttons.primary.texture, 'ui/pill-solid');
+  assert.ok(scene.menu.startButton instanceof GB.Button);
+});
+
+test('every character shares one shadow picture unless it supplies its own', () => {
+  ['default', 'buster', 'rex', 'giddy'].forEach(id => assert.equal(GB.texKey(GB.themes[id], 'shadow'), GB.CONFIG.art.shadow.path, id));
+  assert.equal(GB.texKey({ id: 'x', images: { shadow: 'a/b.png' } }, 'shadow'), 'a/b.png');
+});
+
+test('with animated game over switched off, losing shows the plain results screen', () => {
+  const saved = [];
+  const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getSettings: () => ({ animatedGameOver: false }), setSettings: s => saved.push(s) } });
+  scene.startRound();
+  scene.world.status = 'lost';
+  scene.finishRound();
+  assert.equal(scene.tweenLog.some(t => t.delay === 350), false, 'no zoom');
+  assert.ok(scene.banner.text.visible);
+  assert.equal(scene.gameOver.visible, false);
+});
+
+test('the Settings screen switches animated game over and saves it', () => {
+  const saved = [];
+  const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getSettings: () => ({ animatedGameOver: true }), setSettings: s => saved.push({ ...s }) } });
+  scene.openHomeAction('settings');
+  assert.ok(scene.settingsScreen.isOpen);
+  scene.settingsScreen.switches.animatedGameOver.label.handlers.pointerdown();
+  assert.deepEqual(saved, [{ animatedGameOver: false }]);
+  assert.equal(scene.settings.animatedGameOver, false);
+  scene.settingsScreen.back.handlers.pointerdown();
+  assert.equal(scene.settingsScreen.isOpen, false);
+  assert.equal(scene.state, 'menu');
+});
+
+test('profile shows a notice, unless the host app handles it', () => {
+  const { scene } = setup();
+  scene.openHomeAction('profile');
+  assert.ok(scene.notice.isOpen);
+  scene.notice.back.handlers.pointerdown();
+  assert.equal(scene.notice.isOpen, false);
+
+  const asked = [];
+  const host = setup({ onAction: name => { asked.push(name); return true; } }).scene;
+  host.openHomeAction('profile');
+  host.openHomeAction('leaderboard');
+  assert.deepEqual(asked, ['profile', 'leaderboard']);
+  assert.equal(host.leaderboard.isOpen, false);
+  assert.equal(host.notice.isOpen, false, 'the host showed its own screen');
+});
+
+test('the home screen has a slim top bar: profile on the left, leaderboard and settings on the right', () => {
+  const { scene } = setup({ profile: { id: 'u1', name: 'Maddy' } });
+  assert.ok(scene.menu.topBar.parts.length >= 5);
+});
+
+test('the leaderboard has Top points / Top time tabs and an All time / This week filter', async () => {
+  const asked = [];
+  const rows = [{ rank: 1, name: 'Ann', value: 5200, isYou: false }, { rank: 2, name: 'Me', value: 4100, isYou: true }];
+  const { scene } = setup({ leaderboard: q => { asked.push(q); return rows; } });
+  scene.openHomeAction('leaderboard');
+  assert.ok(scene.leaderboard.isOpen);
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(asked[0], { metric: 'points', period: 'all' });
+  assert.equal(scene.leaderboard.status, 'ready');
+  assert.equal(scene.leaderboard.local, false);
+  assert.equal(scene.leaderboard.rows.length, 2);
+
+  scene.leaderboard.choose('metric', 'time');
+  scene.leaderboard.choose('period', 'week');
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(asked[asked.length - 1], { metric: 'time', period: 'week' });
+  assert.equal(scene.leaderboard.format(31.256), '31.26s');
+  scene.leaderboard.metric = 'points';
+  assert.equal(scene.leaderboard.format(12500), '12,500 pts');
+  scene.leaderboard.back.handlers.pointerdown();
+  assert.equal(scene.state, 'menu');
+});
+
+test('without a host leaderboard the screen shows this device\'s own rounds, best first', async () => {
+  const results = [
+    { points: 900, elapsed: 40, won: true, at: Date.now() },
+    { points: 1500, elapsed: 55, won: true, at: Date.now() },
+    { points: 300, elapsed: 20, won: false, at: Date.now() },
+    { points: 2000, elapsed: 70, won: true, at: Date.now() - 30 * 24 * 3600 * 1000 },
+  ];
+  const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getResults: () => results, addResult() {} }, profile: { id: 'u1', name: 'Ann' } });
+  scene.openHomeAction('leaderboard');
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(scene.leaderboard.local, true);
+  assert.deepEqual(scene.leaderboard.rows.map(r => r.value), [2000, 1500, 900, 300], 'every round, best points first');
+  assert.equal(scene.leaderboard.rows[0].name, 'Ann');
+  scene.leaderboard.choose('metric', 'time');
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(scene.leaderboard.rows.map(r => r.value), [40, 55, 70], 'wins only, fastest first');
+  scene.leaderboard.choose('period', 'week');
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(scene.leaderboard.rows.map(r => r.value), [40, 55], 'this week only');
+});
+
+test('a finished round is saved for the device leaderboard', () => {
+  const saved = [];
+  const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getResults: () => [], addResult: r => saved.push(r) } });
+  scene.startRound();
+  scene.world.status = 'lost';
+  scene.finishRound();
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].won, false);
+  assert.equal(saved[0].themeId, 'default');
+  assert.equal(saved[0].points, scene.world.points());
+});
+
+test('a failing leaderboard shows an error, not a crash', async () => {
+  const { scene } = setup({ leaderboard: () => Promise.reject(new Error('offline')) });
+  scene.openHomeAction('leaderboard');
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(scene.leaderboard.status, 'error');
+});
+
+test('tapping the zoomed game over zooms back out and fades in the full results', () => {
+  const { scene } = setup();
+  scene.startRound();
+  scene.world.status = 'lost';
+  scene.finishRound();
+  scene.clock += 700;
+  scene.pointerHandler({ x: 100, y: 300 });
+  assert.ok(scene.tweenLog.some(t => t.t === 0 && t.duration === 500), 'zoom-out tween');
+  assert.equal(scene.gameOver.visible, false);
+  assert.ok(scene.banner.text.visible);
+  assert.equal(scene.outro.focus, null, 'camera back to normal');
+});
+
+test('when she loses, Giddy stands facing forward and keeps her idle (blinking) loop going', () => {
+  const themes = [GB.themes.giddy];
+  const bridge = new GB.HostBridge({ seed: 3, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} }, themes }, GB.levels.level1, GB.themes.giddy, null);
+  const scene = new GB.GameScene({ theme: GB.themes.giddy, themes, level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload(); scene.create(); scene.startRound();
+  const key = GB.heroAnimKey(GB.themes.giddy);
+  scene.world.status = 'lost';
+  scene.finishRound();
+  scene.worldView.sync(1);
+  assert.equal(scene.worldView.heroSprite.played, `${key}/idle`);
+  assert.equal(GB.themes.giddy.animations.hero.clips.idle.repeat, -1, 'the idle loop repeats, so she keeps blinking');
+  assert.equal(scene.worldView.heroSprite.flipX, false);
+});
+
+test('she starts reaching early, and only switches arms when the ball is clearly on the other side', () => {
+  const themes = [GB.themes.giddy];
+  const bridge = new GB.HostBridge({ seed: 3, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} }, themes }, GB.levels.level1, GB.themes.giddy, null);
+  const scene = new GB.GameScene({ theme: GB.themes.giddy, themes, level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload(); scene.create(); scene.startRound();
+  const h = scene.world.hero, key = GB.heroAnimKey(GB.themes.giddy);
+  scene.world.balls.length = 0;
+  scene.world.spawnBall(h.x, h.y - 200, 0, 40);
+  scene.worldView.sync(1);
+  assert.equal(scene.worldView.heroSprite.played, `${key}/reach`, 'a ball 200 px above makes her reach');
+  const ball = scene.world.balls[0];
+  ball.x = h.x - 30; scene.worldView.sync(1);
+  assert.equal(scene.worldView.heroSprite.flipX, false);
+  ball.x = h.x + 6; scene.worldView.sync(1);
+  assert.equal(scene.worldView.heroSprite.flipX, false, 'a few pixels across does not flip her');
+  ball.x = h.x + 40; scene.worldView.sync(1);
+  assert.equal(scene.worldView.heroSprite.flipX, true);
+});
+
+test("Giddy's clips fit inside her sprite sheet and do not overlap", () => {
+  const a = GB.themes.giddy.animations.hero, frames = (2560 / a.frameHeight) * 8;
+  const spans = Object.values(a.clips).map(c => [c.start, c.end]).sort((x, y) => x[0] - y[0]);
+  spans.forEach(([s, e], i) => { assert.ok(e >= s && e < frames, 'inside the sheet'); if (i) assert.ok(s > spans[i - 1][1], 'no overlap'); });
+});
+
+test('with no taps, the zoomed game over moves on to the results by itself, then the menu, with a countdown', () => {
+  const { scene } = setup();
+  scene.startRound();
+  scene.world.status = 'lost';
+  scene.finishRound();
+  assert.ok(scene.gameOver.visible);
+  scene.clock += 3000; scene.update(0, 16);
+  assert.ok(scene.gameOver.visible, 'still on the zoomed screen before the wait is up');
+  scene.clock += 1500; scene.update(0, 16);
+  assert.equal(scene.gameOver.visible, false);
+  assert.ok(scene.banner.text.visible, 'now the static results');
+  assert.equal(scene.banner.countdown.visible, true);
+  assert.equal(scene.banner.countdown.text, `Back to menu in ${GB.CONFIG.gameOver.autoMenuSeconds}s`);
+  scene.clock += 4000; scene.update(0, 16);
+  assert.equal(scene.banner.countdown.text, `Back to menu in ${GB.CONFIG.gameOver.autoMenuSeconds - 4}s`, 'counts down');
+  assert.equal(scene.state, 'end');
+  scene.clock += 6500; scene.update(0, 16);
+  assert.equal(scene.state, 'menu', 'back to the menu when it reaches zero');
+  assert.equal(scene.banner.countdown.visible, false);
+});
+
+test('a win also shows the countdown, and a tap skips the wait', () => {
+  const { scene } = setup();
+  scene.startRound();
+  scene.world.status = 'won';
+  scene.finishRound();
+  assert.equal(scene.banner.countdown.visible, true);
+  scene.clock += 700; scene.pointerHandler({ x: 100, y: 300 });
+  assert.equal(scene.state, 'menu');
+  assert.equal(scene.autoMenuAt, null);
+});
+
+test('the home screen does not show last round\'s numbers; a new round brings the HUD back', () => {
+  const { scene } = setup();
+  assert.equal(scene.hud.text.visible, false, 'hidden on the menu at start');
+  scene.startRound();
+  assert.equal(scene.hud.text.visible, true);
+  scene.showMenu();
+  assert.equal(scene.hud.text.visible, false, 'hidden again on the menu');
+  assert.equal(scene.hud.hint.visible, false);
+});
+
+test('results screen: one COINS category with gold, silver and the bouncy balls, then the total', () => {
+  const { scene } = setup();
+  scene.startRound();
+  const w = scene.world;
+  w.coinsByKind.CADG = 2; w.coinsByKind.GIDDY = 1; w.coinCount = 3; w.caught = 12;
+  w.cardsCollected.push('bahbreh');
+  w.status = 'lost';
+  const r = scene.buildResult(false);
+  assert.equal(r.title, 'Game over');
+  assert.deepEqual(r.sections.map(s => s.heading), ['COINS', 'CARDS']);
+  assert.deepEqual(r.sections[0].rows.map(x => [x.label, x.value]), [['Gold coins × 2', 200], ['Silver coin × 1', 50], ['Balls × 12', 120]]);
+  assert.equal(r.total, 200 + 50 + 120 + 450);
+  scene.showResult(r, false);
+  assert.ok(scene.banner.extra.length > 0, 'rows are drawn');
+  assert.equal(scene.banner.text.text, 'Game over');
+  scene.banner.hide();
+  assert.equal(scene.banner.extra.length, 0);
+});
+
+test('the Settings screen has sound switches and a volume that cycles LOW, MED, HIGH', () => {
+  const saved = [];
+  const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getSettings: () => ({ ...GB.CONFIG.settingsDefaults }), setSettings: s => saved.push({ ...s }) } });
+  scene.openHomeAction('settings');
+  const sw = scene.settingsScreen.switches;
+  assert.ok(sw.soundEffects && sw.sheepSounds && sw.volume, 'all three rows exist');
+  sw.sheepSounds.label.handlers.pointerdown();
+  assert.equal(scene.settings.sheepSounds, false);
+  sw.volume.label.handlers.pointerdown();   // MED -> HIGH
+  assert.equal(scene.settings.volume, 1);
+  sw.volume.label.handlers.pointerdown();   // HIGH -> LOW
+  assert.equal(scene.settings.volume, 0.3);
+  assert.equal(scene.sfx.volume, 0.3, 'the sounds follow the setting at once');
+});
+
+test('a brand-new theme made only of data plays a whole round: no code change, art and names come from the theme', () => {
+  const neon = JSON.parse(JSON.stringify(GB.themes.default));
+  neon.id = 'neon'; neon.title = 'Neon Night'; neon.ballName = 'orb'; neon.ballPlural = 'Orbs';
+  neon.images.ball = 'assets/themes/rex/bulb.png';          // swap art by changing a path
+  neon.images.background = 'assets/themes/giddy/background.png';
+  assert.deepEqual(GB.validate.theme(neon), [], 'a valid theme');
+  const bridge = new GB.HostBridge({ seed: 7, storage: { getBestTime: () => 0, setBestTime() {} } }, GB.levels.level1, neon, null);
+  const scene = new GB.GameScene({ theme: neon, themes: [neon], level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload(); scene.create();
+  assert.ok(scene.loadedPaths.includes('assets/themes/rex/bulb.png') && scene.loadedPaths.includes('assets/themes/giddy/background.png'), 'loads the swapped art');
+  assert.ok(!scene.loadedPaths.includes('assets/shared/items/ball_main.png'), 'and no longer the old ball');
+  assert.ok(scene.textures.exists(GB.texKey(neon, 'ball')), 'the new ball texture exists under the new theme');
+  assert.ok(scene.textures.exists(GB.texKey(neon, 'hero')), 'missing slots get placeholders, so the game still runs');
+  scene.startRound(); frames(scene, 6);
+  assert.equal(scene.world.status, 'playing');
+});

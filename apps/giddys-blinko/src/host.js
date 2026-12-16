@@ -1,0 +1,212 @@
+/**
+ * Public API for apps that embed the game (Trip Sheet, Kinnected, the website).
+ *
+ *   const game = GiddysBlinko.mount(document.getElementById('slot'), {
+ *     theme: 'buster',                // name or theme object to start on
+ *     themes: ['buster', 'rex', 'giddy'], // characters offered on the select screen (omit for just `theme`)
+ *     level: 'level1',                // name, or a level object
+ *     assetBase: '/apps/giddys-blinko/', // where assets/ lives, when the page is elsewhere
+ *     seed: undefined,                // fix the seed for testing; default is random per round
+ *     storage: { getBestTime, setBestTime, getCards, addCard, getSettings, setSettings },  // optional: keep these on your server
+ *     platform: { name, available(), use(name) },   // optional: the host's adapter ('user', 'db', 'downloads'); see core/platform.js
+ *     splash: false,                    // optional: skip the Liquidity UX Games intro; sponsors: [{ name, image }] adds sponsor slides
+ *     profile: { id, name, avatarUrl }, // optional: who is playing (shown on the home screen; omit for "Guest")
+ *     leaderboard: query => rows,      // optional: query = { metric: 'points'|'time', period: 'all'|'week' };
+ *                                       // return (or resolve) rows [{ rank, name, value, isYou }]. Without it the game shows this device's own best rounds.
+ *     onAction: (name, data) => true,   // optional: 'profile' | 'leaderboard' | 'settings' taps on the home screen.
+ *                                       // Return true to show your own screen; return nothing and the game shows its own
+ *     onEvent: evt => { ... },        // every game event (see README)
+ *   });
+ *   game.on(fn);
+ *   game.pause(); game.resume();   // while the slide that shows the game is off screen
+ *   game.destroy();                // when it is removed: stops the game, the intro and the listeners
+ *
+ * The game never talks to a points server itself. The host decides what to do
+ * with each event, so any app can connect it to its own backend.
+ */
+(function (GB) {
+  'use strict';
+
+  const EVENT_SCHEMA = 1;
+
+  function newRoundId() {
+    if (globalThis.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function randomSeed() {
+    if (globalThis.crypto && typeof crypto.getRandomValues === 'function') return crypto.getRandomValues(new Uint32Array(1))[0];
+    return Math.floor(Math.random() * 4294967296) >>> 0;
+  }
+
+  /** Wraps the options a host passes in: stamps events with ids, hands them out, and owns seeds and storage. */
+  class HostBridge {
+    constructor(options, level, theme, element) {
+      this.options = options || {};
+      this.level = level;
+      this.theme = theme;
+      this.element = element || null;
+      // The platform adapter is the only way the game reaches its host (accounts, database, downloads).
+      this.platform = this.options.platform || null;
+      const profile = this.options.profile;
+      const account = profile && profile.id ? String(profile.id) : 'guest';
+      this.local = GB.Storage.create({ account, platform: this.platform });   // this player's own copy, kept apart per account
+      this.storage = this.options.storage || this.local;
+      this.assetBase = this.options.assetBase || '';
+      this.listeners = new Set();
+      if (typeof this.options.onEvent === 'function') this.listeners.add(this.options.onEvent);
+      this.roundId = null;
+      this.seq = 0;
+      this.pendingSeed = null;
+    }
+
+    /** Seed shown behind the menu (does not start a round). */
+    peekSeed() {
+      if (this.pendingSeed === null) this.pendingSeed = this.options.seed !== undefined ? this.options.seed >>> 0 : randomSeed();
+      return this.pendingSeed;
+    }
+
+    /** Begin a new round: fresh round id, sequence reset, returns its seed. */
+    newRound() {
+      const seed = this.peekSeed();
+      this.pendingSeed = null;
+      this.roundId = newRoundId();
+      this.seq = 0;
+      return seed;
+    }
+
+    /** The player's card collection { cardId: count }, from the host's storage if it has one. */
+    getCards() { return typeof this.storage.getCards === 'function' ? this.storage.getCards() : this.local.getCards(); }
+
+    /** Player settings, from the host's storage if it keeps them. */
+    getSettings() { return typeof this.storage.getSettings === 'function' ? this.storage.getSettings() : this.local.getSettings(); }
+
+    setSettings(settings) { (typeof this.storage.setSettings === 'function' ? this.storage : this.local).setSettings(settings); }
+
+    /** Who is playing: { id, name, avatarUrl } from the host, or null for a guest. */
+    get profile() { return this.options.profile || null; }
+
+    /** Rankings for the leaderboard screen: resolves { rows, local }. The host supplies the real ones; without them the
+     *  screen shows this device's own best rounds (local: true). */
+    fetchLeaderboard(query) {
+      if (typeof this.options.leaderboard !== 'function') {
+        const name = (this.profile && this.profile.name) || 'You';
+        return Promise.resolve({ rows: GB.localLeaderboard(this.getResults(), query, name), local: true });
+      }
+      return Promise.resolve(this.options.leaderboard(query)).then(r => ({ rows: Array.isArray(r) ? r : (r && r.rows) || [], local: false }));
+    }
+
+    /** Rounds played on this device, from the host's storage if it keeps them. */
+    getResults() { return typeof this.storage.getResults === 'function' ? this.storage.getResults() : this.local.getResults(); }
+
+    /** Remember a finished round { points, elapsed, won, themeId, at } for the leaderboard. */
+    addResult(result) { (typeof this.storage.addResult === 'function' ? this.storage : this.local).addResult(result); }
+
+    /** A home-screen tap the host may want to handle itself. Returns true if the host handled it. */
+    action(name, data) {
+      if (typeof this.options.onAction !== 'function') return false;
+      try { return this.options.onAction(name, data || {}) === true; } catch (err) { console.error('giddys-blinko: onAction handler failed', err); return false; }
+    }
+
+    addCard(id) { (typeof this.storage.addCard === 'function' ? this.storage : this.local).addCard(id); }
+
+    on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
+
+    /** eventId is unique per event, so a host that retries a send can tell the server to ignore duplicates. */
+    emit(type, tick, data) {
+      if (!this.roundId) return;
+      const evt = {
+        schema: EVENT_SCHEMA,
+        eventId: `${this.roundId}:${this.seq}`,
+        roundId: this.roundId,
+        seq: this.seq++,
+        type,
+        tick,
+        at: Date.now(),
+        game: { name: 'giddys-blinko', version: GB.VERSION, levelId: this.level.id, levelVersion: this.level.version, themeId: this.theme.id },
+        data: data || {},
+      };
+      this.listeners.forEach(fn => { try { fn(evt); } catch (err) { console.error('giddys-blinko: onEvent handler failed', err); } });
+      if (this.element && typeof this.element.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        this.element.dispatchEvent(new CustomEvent('giddys-blinko', { detail: evt }));
+      }
+    }
+  }
+
+  function resolve(registry, ref, kind) {
+    const found = typeof ref === 'string' ? registry[ref] : ref;
+    if (!found) throw new Error(`giddys-blinko: unknown ${kind} "${ref}"`);
+    return found;
+  }
+
+  function mount(element, options = {}) {
+    if (!element) throw new Error('giddys-blinko: mount needs an element');
+
+    // options.themes = characters for the select screen; options.theme = the one to start on.
+    const themes = (options.themes || [options.theme === undefined ? 'default' : options.theme]).map(ref => resolve(GB.themes, ref, 'theme'));
+    const theme = options.theme === undefined ? themes[0] : resolve(GB.themes, options.theme, 'theme');
+    if (!themes.includes(theme)) themes.unshift(theme);
+    const level = resolve(GB.levels, options.level === undefined ? 'level1' : options.level, 'level');
+    const problems = themes.reduce((list, t) => list.concat(GB.validate.theme(t)), GB.validate.level(level));
+    if (problems.length) throw new Error('giddys-blinko: invalid theme or level:\n- ' + problems.join('\n- '));
+
+    const bridge = new HostBridge(options, level, theme, element);
+
+    // Draw the canvas at the screen's pixel density (up to 3x) so art and text are crisp, not upscaled.
+    GB.RES = Math.min(3, Math.max(1, Math.ceil(globalThis.devicePixelRatio || 1)));
+    const game = new Phaser.Game({
+      type: Phaser.AUTO,
+      parent: element,
+      width: GB.CONFIG.width * GB.RES,
+      height: GB.CONFIG.height * GB.RES,
+      backgroundColor: theme.colors.background,
+      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+      scene: new GB.GameScene({ themes, theme, level, bridge }),
+    });
+
+    // Intro over the game: Liquidity UX Games, then sponsors. Phaser keeps loading underneath.
+    const settings = bridge.getSettings();
+    const splash = GB.Splash.play(element, GB.Splash.plan(options, GB.CONFIG.splash), null, { motion: GB.Motion.enabled(settings), brand: GB.CONFIG.splash.brand });
+
+    // Re-measure when the visible area changes (Android's address bar sliding, rotating, a host resizing its slide), so the picture
+    // always keeps its own proportions and is only ever scaled evenly, never stretched.
+    const remeasure = () => { if (game.scale && game.scale.refresh) game.scale.refresh(); };
+    const vv = globalThis.visualViewport;
+    if (vv && vv.addEventListener) vv.addEventListener('resize', remeasure);
+    if (typeof addEventListener === 'function') addEventListener('orientationchange', remeasure);
+
+    // Saves that could not reach the host are retried when the phone comes back online.
+    const retrySaves = () => bridge.local.flush();
+    if (typeof addEventListener === 'function') addEventListener('online', retrySaves);
+
+    return {
+      game,
+      on: fn => bridge.on(fn),
+      /** For a host that shows the game in a slide: stop it while the slide is off screen, and carry on when it returns. */
+      pause: () => { if (game.loop && game.loop.sleep) game.loop.sleep(); },
+      resume: () => { if (game.loop && game.loop.wake) game.loop.wake(); },
+      /** Shuts everything down: the game, the intro, and the online listener. Safe to call twice. */
+      destroy: () => {
+        if (typeof removeEventListener === 'function') removeEventListener('online', retrySaves);
+        if (typeof removeEventListener === 'function') removeEventListener('orientationchange', remeasure);
+        if (vv && vv.removeEventListener) vv.removeEventListener('resize', remeasure);
+        if (splash) splash.remove();
+        game.destroy(true);
+      },
+    };
+  }
+
+  GB.HostBridge = HostBridge;
+  GB.mount = mount;
+
+  globalThis.GiddysBlinko = {
+    version: GB.VERSION,
+    mount,
+    themes: GB.themes,
+    levels: GB.levels,
+    validate: GB.validate,
+    Replay: GB.Replay,
+    HostPlatform: GB.HostPlatform,
+    Storage: GB.Storage,
+  };
+})(globalThis.GB = globalThis.GB || {});

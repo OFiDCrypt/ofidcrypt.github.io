@@ -1,0 +1,93 @@
+/**
+ * The Settings screen: a list of switches. To add one, add a line to ROWS and a default in
+ * CONFIG.settingsDefaults; the screen saves through the host's storage.
+ */
+(function (GB) {
+  'use strict';
+
+  const ROWS = [
+    {
+      key: 'animatedGameOver', label: 'Animated game over',
+      note: 'Zoom in on your character when you lose. Off shows the plain results screen.',
+    },
+    {
+      key: 'motionEffects', label: 'Motion effects',
+      note: 'Fades, zooms, confetti and the intro. Off makes everything happen at once.',
+    },
+    {
+      key: 'soundEffects', label: 'Sound effects',
+      note: 'Coins, bouncy balls, pops and cards. Starts after your first tap.',
+    },
+    {
+      key: 'menuSounds', label: 'Menu sounds',
+      note: 'Button taps, swiping between characters and card flips.',
+    },
+    {
+      key: 'sheepSounds', label: 'Sheep sounds',
+      note: 'Bahbreh bleats now and then while it is on the shelf.',
+    },
+    {
+      key: 'volume', label: 'Volume', choices: [['LOW', 0.3], ['MED', 0.65], ['HIGH', 1]],
+      note: 'How loud the sound effects are.',
+    },
+  ];
+
+  class SettingsScreen extends GB.OverlayScreen {
+    /** settings = the live settings object; save(settings) stores it. */
+    constructor(scene, { settings, save, onClose }) {
+      super(scene, { onClose });
+      this.settings = settings;
+      this.save = save;
+      this.switches = {};
+    }
+
+    build(theme) {
+      const { width } = GB.CONFIG;
+      const parts = [this.text(width / 2, 52, 'Settings', { fontSize: '32px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 })];
+      ROWS.forEach((row, i) => {
+        const y = 108 + i * 80;
+        parts.push(this.text(24, y, row.label, { fontSize: '18px', fontStyle: 'bold', align: 'left' }).setOrigin(0, 0.5));
+        parts.push(this.text(24, y + 36, row.note, { fontSize: '13px', align: 'left', wordWrap: { width: 250 }, color: '#d8d0ee' }).setOrigin(0, 0.5));
+        const sw = new GB.Button(this.scene, { x: width - 62, y, label: '', variant: 'small', onClick: () => (row.choices ? this.cycle(row) : this.toggle(row.key)) });
+        this.switches[row.key] = sw;
+        this.paint(row.key);
+        parts.push(...sw.parts);
+      });
+      return parts;
+    }
+
+    paint(key) {
+      const row = ROWS.find(r => r.key === key);
+      if (row.choices) {
+        const [label] = this.choiceOf(row);
+        this.switches[key].setLabel(label).setTint(0x3a78c9);
+        return;
+      }
+      const on = !!this.settings[key];
+      this.switches[key].setLabel(on ? 'ON' : 'OFF').setTint(on ? 0x2e9e4f : 0x6b6b7a);
+    }
+
+    /** The [label, value] pair nearest the saved value. */
+    choiceOf(row) {
+      const v = typeof this.settings[row.key] === 'number' ? this.settings[row.key] : row.choices[1][1];
+      return row.choices.reduce((best, c) => (Math.abs(c[1] - v) < Math.abs(best[1] - v) ? c : best));
+    }
+
+    /** Each tap moves to the next choice (LOW, MED, HIGH, then round again). */
+    cycle(row) {
+      const at = row.choices.indexOf(this.choiceOf(row));
+      this.settings[row.key] = row.choices[(at + 1) % row.choices.length][1];
+      this.save(this.settings);
+      this.paint(row.key);
+      if (this.scene.sfx) this.scene.sfx.ball();   // so you can hear how loud it is now
+    }
+
+    toggle(key) {
+      this.settings[key] = !this.settings[key];
+      this.save(this.settings);
+      this.paint(key);
+    }
+  }
+
+  GB.SettingsScreen = SettingsScreen;
+})(globalThis.GB = globalThis.GB || {});

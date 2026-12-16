@@ -1,0 +1,129 @@
+/**
+ * Centre-screen win / lose panel. show() takes either a plain string (simple message) or a results object:
+ *   { title, subtitle?, sections: [{ heading, rows: [{ label, value, color?, icon? }] }], total, prompt? }
+ * Results are laid out like the rest of the app: a dark rounded panel with the character's colour on its edge,
+ * one heading per category (COINS, CARDS, BONUS), a coin icon in front of each row, and the total underneath.
+ */
+(function (GB) {
+  'use strict';
+
+  const PANEL_W = 316, PAD = 22, ROW_H = 30, HEAD_H = 26;
+
+  class Banner {
+    constructor(scene) {
+      const { width, height } = GB.CONFIG;
+      this.scene = scene;
+      this.cx = width / 2; this.cy = height / 2;
+      this.dim = scene.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.45).setDepth(3).setVisible(false);
+      this.panel = scene.add.graphics().setDepth(4).setVisible(false);
+      // `text` is the title line (the whole message for a plain string).
+      this.text = GB.ui.text(scene, this.cx, this.cy, '', {
+        fontFamily: 'sans-serif', fontSize: '30px', fontStyle: 'bold', color: '#ffffff', align: 'center', lineSpacing: 6, stroke: '#000000', strokeThickness: 3,
+      }).setOrigin(0.5).setDepth(5).setVisible(false);
+      this.countdown = GB.ui.text(scene, this.cx, this.cy, '', {
+        fontFamily: 'sans-serif', fontSize: '15px', color: '#e9e2ff', align: 'center', stroke: '#000000', strokeThickness: 3,
+      }).setOrigin(0.5).setDepth(5).setVisible(false);
+      this.extra = [];   // rows, icons and lines of a results layout
+      this.panelBottom = this.cy;
+    }
+
+    /** "Back to menu in 8s" under the panel. */
+    setCountdown(seconds) {
+      this.countdown.setText(`Back to menu in ${seconds}s`).setPosition(this.cx, this.panelBottom + 26).setVisible(true);
+    }
+
+    add(obj) { this.extra.push(obj); return obj; }
+
+    label(x, y, msg, style, originX = 0.5) {
+      return this.add(GB.ui.text(this.scene, x, y, msg, { fontFamily: 'sans-serif', stroke: '#000000', strokeThickness: 2, ...style }).setOrigin(originX, 0.5).setDepth(5));
+    }
+
+    drawFrame(w, h, accent) {
+      this.panel.clear()
+        .fillStyle(0x140a28, 0.92).fillRoundedRect(this.cx - w / 2, this.cy - h / 2, w, h, 28)
+        .lineStyle(3, accent, 0.95).strokeRoundedRect(this.cx - w / 2, this.cy - h / 2, w, h, 28)
+        .setVisible(true);
+      this.panelBottom = this.cy + h / 2;
+    }
+
+    layoutResults(r) {
+      const scene = this.scene, theme = scene.theme;
+      const accent = GB.ui.hex((theme && theme.colors && theme.colors.menuButton) || '#f5c542');
+      const left = this.cx - PANEL_W / 2 + PAD, right = this.cx + PANEL_W / 2 - PAD;
+
+      // Work out the height first so the panel can be centred on the screen.
+      let h = PAD + 40 + (r.subtitle ? 22 : 0);
+      r.sections.forEach(s => { h += HEAD_H + s.rows.length * ROW_H + 6; });
+      h += 14 + 52 + (r.prompt ? 34 : 0) + PAD - 8;
+      let y = this.cy - h / 2 + PAD;
+
+      this.drawFrame(PANEL_W, h, accent);
+      this.text.setText(r.title).setPosition(this.cx, y + 20);
+      y += 40;
+      if (r.subtitle) { this.label(this.cx, y + 8, r.subtitle, { fontSize: '14px', color: '#ffe9a8' }); y += 22; }
+
+      r.sections.forEach(s => {
+        this.label(left, y + 12, s.heading, { fontSize: '12px', fontStyle: 'bold', color: '#b9a8e8', strokeThickness: 0 }, 0);
+        this.add(scene.add.rectangle(this.cx + 14, y + 12, PANEL_W - PAD * 2 - 60, 1, accent, 0.6).setDepth(5));
+        y += HEAD_H;
+        s.rows.forEach(row => {
+          const color = row.color || '#ffffff';
+          let x = left;
+          if (row.icon) { this.add(scene.add.image(left + 11, y + ROW_H / 2, row.icon).setDisplaySize(22, 22).setDepth(5)); x = left + 30; }
+          this.label(x, y + ROW_H / 2, row.label, { fontSize: '17px', color }, 0);
+          this.label(right, y + ROW_H / 2, String(row.value), { fontSize: '17px', fontStyle: 'bold', color }, 1);
+          y += ROW_H;
+        });
+        y += 6;
+      });
+
+      y += 14;
+      this.add(scene.add.rectangle(this.cx, y - 8, PANEL_W - PAD * 2, 2, accent, 0.9).setDepth(5));
+      this.label(left, y + 24, 'TOTAL', { fontSize: '16px', fontStyle: 'bold', color: '#b9a8e8', strokeThickness: 0 }, 0);
+      this.label(right, y + 24, `${r.total} pts`, { fontSize: '34px', fontStyle: 'bold', color: '#ffe9a8', strokeThickness: 4 }, 1);
+      if (r.prompt) this.label(this.cx, y + 66, r.prompt, { fontSize: '14px', color: '#e9e2ff' });
+    }
+
+    /** options: dim = darken the scene behind the panel; fade = fade the panel in. */
+    show(message, { dim = false, fade = false } = {}) {
+      const scene = this.scene;
+      this.clearExtra();
+      this.text.setVisible(true);
+      if (typeof message === 'string') {
+        this.text.setText(message).setFontSize(26);
+        const maxW = GB.CONFIG.width - 24 - 64, maxH = GB.CONFIG.height - 200;
+        this.text.setScale(Math.min(1, maxW / (this.text.width || 1), maxH / (this.text.height || 1)));
+        const f = this.text.scaleX || 1;
+        this.drawFrame(Math.min(GB.CONFIG.width - 24, (this.text.width || 0) * f + 64), (this.text.height || 0) * f + 48, 0xf5c542);
+        this.text.setPosition(this.cx, this.cy);
+      } else {
+        this.text.setScale(1).setFontSize(34);
+        this.layoutResults(message);
+      }
+      this.dim.setVisible(dim).setAlpha(dim ? 1 : 0);
+      const fadeTargets = [this.text, this.panel, this.countdown, ...this.extra];
+      fadeTargets.forEach(p => scene.tweens.killTweensOf(p));
+      this.dim.setAlpha(dim ? 1 : 0);
+      if (fade) {
+        fadeTargets.forEach(p => p.setAlpha(0));
+        scene.tweens.add({ targets: fadeTargets, alpha: 1, duration: 450, ease: 'Quad.easeOut' });
+        if (dim) { this.dim.setAlpha(0); scene.tweens.add({ targets: this.dim, alpha: 1, duration: 450 }); }
+      } else fadeTargets.forEach(p => p.setAlpha(1));
+    }
+
+    clearExtra() {
+      this.extra.forEach(o => { this.scene.tweens.killTweensOf(o); o.destroy(); });
+      this.extra = [];
+    }
+
+    hide() {
+      this.clearExtra();
+      this.text.setText('').setVisible(false);
+      this.panel.clear().setVisible(false);
+      this.dim.setVisible(false);
+      this.countdown.setText('').setVisible(false);
+    }
+  }
+
+  GB.Banner = Banner;
+})(globalThis.GB = globalThis.GB || {});

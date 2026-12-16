@@ -1,0 +1,248 @@
+/**
+ * Sound effects, made on the spot with the browser's Web Audio (no sound files to load or swap).
+ * It only listens: the game's rules never depend on it. Every call does nothing when sound is off,
+ * the browser has no Web Audio, or the phone has not been touched yet (phones keep audio locked until a tap).
+ *
+ * Sounds: coin (a rising ladder that rolls over when coins come quickly, gold rings brighter than silver),
+ * ball (a fun sparkly chime), pop (a pluck and a puff), baa (a sheep bleat), card.
+ * Settings used: soundEffects (on/off), sheepSounds (on/off), volume (0..1).
+ */
+(function (GB) {
+  'use strict';
+
+  const PENTATONIC = [0, 2, 4, 7, 9];   // notes that always sound happy together
+
+  /** Semitones above the base note for the nth coin in a quick run. After two octaves it rolls over to the bottom again. */
+  function comboSemitones(index) {
+    const n = ((index % 10) + 10) % 10;
+    return PENTATONIC[n % 5] + 12 * Math.floor(n / 5);
+  }
+
+  class Sound {
+    /** getSettings() returns the live settings object, so changes in the Settings screen apply at once. */
+    constructor(getSettings) {
+      this.getSettings = getSettings || (() => ({}));
+      this.ctx = null;
+      this.master = null;
+      this.coinRun = 0;          // how many coins in the current quick run
+      this.lastCoinAt = -99;     // audio-clock time of the last coin
+      this.lastBallAt = -99;
+      this.ballRun = 0;
+      this.lastBaaAt = -99;
+    }
+
+    get supported() { return typeof globalThis.AudioContext === 'function' || typeof globalThis.webkitAudioContext === 'function'; }
+
+    get enabled() { return this.getSettings().soundEffects !== false; }
+
+    /** Menu sounds (button taps, swipes, card flips) have their own switch on top of the main one. */
+    get menuEnabled() { return this.getSettings().menuSounds !== false; }
+
+    get volume() { const v = this.getSettings().volume; return typeof v === 'number' ? Math.max(0, Math.min(1, v)) : 0.65; }
+
+    /** Call from a tap or touch: browsers only allow sound to start after one. Safe to call again and again. */
+    unlock() {
+      if (!this.supported) return;
+      try {
+        if (!this.ctx) {
+          const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
+          this.ctx = new Ctx();
+          this.master = this.ctx.createGain();
+          this.master.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended' && this.ctx.resume) this.ctx.resume();
+      } catch (e) { this.ctx = null; }
+    }
+
+    /** The audio clock when sound can play now, or null when it cannot. */
+    now() {
+      if (!this.enabled || !this.ctx || this.ctx.state === 'closed') return null;
+      this.master.gain.value = this.volume;
+      return this.ctx.currentTime;
+    }
+
+    // ---- building blocks --------------------------------------------------
+
+    tone({ type = 'sine', freq, to, at, dur, gain = 0.3, attack = 0.005 }) {
+      const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, at);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, at + dur);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(gain, at + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g); g.connect(this.master);
+      o.start(at); o.stop(at + dur + 0.02);
+    }
+
+    noise({ at, dur, gain = 0.25, from = 3000, to = 600 }) {
+      const c = this.ctx, len = Math.max(1, Math.floor(c.sampleRate * dur)), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.2;
+      f.frequency.setValueAtTime(from, at); f.frequency.exponentialRampToValueAtTime(to, at + dur);
+      g.gain.setValueAtTime(gain, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      src.connect(f); f.connect(g); g.connect(this.master);
+      src.start(at);
+    }
+
+    // ---- the sounds -------------------------------------------------------
+
+    /**
+     * A coin: "cha-ching!" like a till. The first coin of a run gets the "cha" (a short metallic clack) and every coin gets the
+     * "ching" (a bright bell). Coins that come within 0.8 s climb a happy ladder, rolling over after two octaves, and skip the
+     * clack so a handful sounds like a shower of bells, not a wall of noise. Gold rings longer and brighter than silver.
+     */
+    coin(gold) {
+      const t = this.now(); if (t === null) return;
+      const first = t - this.lastCoinAt >= 0.8;
+      this.coinRun = first ? 0 : this.coinRun + 1;
+      this.lastCoinAt = t;
+      const f = (gold ? 1760 : 1480) * Math.pow(2, comboSemitones(this.coinRun) / 12) / 2;
+      const at = first ? t + 0.07 : t;
+      if (first) {
+        this.noise({ at: t, dur: 0.05, gain: 0.22, from: 6000, to: 2500 });
+        this.tone({ type: 'square', freq: 330, to: 220, at: t, dur: 0.06, gain: 0.1, attack: 0.002 });
+      }
+      const ring = gold ? 0.7 : 0.4;
+      this.tone({ type: 'sine', freq: f, at, dur: ring, gain: 0.26, attack: 0.002 });          // the bell
+      this.tone({ type: 'sine', freq: f * 2.76, at, dur: ring * 0.45, gain: 0.12, attack: 0.002 });   // bell overtones are not whole multiples
+      this.tone({ type: 'sine', freq: f * 5.4, at, dur: ring * 0.2, gain: 0.05, attack: 0.002 });
+      if (gold) this.tone({ type: 'triangle', freq: f * 1.5, at: at + 0.06, dur: 0.5, gain: 0.1 });   // a second bell for gold
+    }
+
+    /** A bouncy ball (EXPB): a bright two-step chime with a sparkle, a little higher for each quick catch in a row. */
+    ball() {
+      const t = this.now(); if (t === null) return;
+      this.ballRun = t - this.lastBallAt < 1.2 ? Math.min(this.ballRun + 1, 6) : 0;
+      this.lastBallAt = t;
+      const f = 523 * Math.pow(2, (this.ballRun * 2) / 12);
+      this.tone({ type: 'sine', freq: f, to: f * 1.5, at: t, dur: 0.14, gain: 0.3 });
+      this.tone({ type: 'triangle', freq: f * 2, at: t + 0.07, dur: 0.22, gain: 0.22 });
+      this.tone({ type: 'sine', freq: f * 3, at: t + 0.13, dur: 0.2, gain: 0.1 });
+    }
+
+    /** A popped ball: a short falling pluck and a puff of air. */
+    pop() {
+      const t = this.now(); if (t === null) return;
+      this.tone({ type: 'sine', freq: 520, to: 90, at: t, dur: 0.16, gain: 0.4 });
+      this.noise({ at: t, dur: 0.12, gain: 0.3, from: 4000, to: 800 });
+    }
+
+    /** A card flip: a soft rising shimmer. */
+    card() {
+      const t = this.now(); if (t === null) return;
+      [0, 4, 7, 12].forEach((s, i) => this.tone({ type: 'sine', freq: 660 * Math.pow(2, s / 12), at: t + i * 0.07, dur: 0.3, gain: 0.18 }));
+    }
+
+    /**
+     * A sheep bleat, a nasal "meh-eh-eh-eh": a buzzy voice that starts high and slides down, with a fast wobble in both pitch and
+     * loudness (the bleat's stutter), shaped by three narrow vowel filters, with a tiny "b" puff at the start.
+     * pitch < 1 is deeper (armoured). minGap = least seconds since the last bleat. Returns true when it played.
+     */
+    baa(pitch = 1, minGap = 0.6) {
+      if (this.getSettings().sheepSounds === false) return false;
+      const t = this.now(); if (t === null) return false;
+      if (t - this.lastBaaAt < minGap) return false;   // two sheep (or a fast tapper) never bleat on top of each other
+      this.lastBaaAt = t;
+      const c = this.ctx, f0 = 330 * pitch, dur = 0.8;
+      const o = c.createOscillator(), vib = c.createOscillator(), vibDepth = c.createGain();
+      const trem = c.createOscillator(), tremDepth = c.createGain(), voice = c.createGain(), out = c.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f0 * 1.3, t);
+      o.frequency.exponentialRampToValueAtTime(f0, t + 0.09);
+      o.frequency.linearRampToValueAtTime(f0 * 0.86, t + dur);
+      vib.frequency.value = 31; vibDepth.gain.value = f0 * 0.07;   // pitch wobble
+      vib.connect(vibDepth); vibDepth.connect(o.frequency);
+      voice.gain.value = 0.55;                                      // loudness wobble: the gain swings 0.55 +- 0.4
+      trem.frequency.value = 31; tremDepth.gain.value = 0.4;
+      trem.connect(tremDepth); tremDepth.connect(voice.gain);
+      out.gain.setValueAtTime(0.0001, t);
+      out.gain.exponentialRampToValueAtTime(0.9, t + 0.04);
+      out.gain.setValueAtTime(0.9, t + dur * 0.55);
+      out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(voice);
+      [[650, 1, 9], [1200, 0.7, 9], [2500, 0.3, 10]].forEach(([freq, level, q]) => {
+        const f = c.createBiquadFilter(), lv = c.createGain();
+        f.type = 'bandpass'; f.frequency.value = freq * (0.92 + pitch * 0.08); f.Q.value = q; lv.gain.value = level;
+        voice.connect(f); f.connect(lv); lv.connect(out);
+      });
+      out.connect(this.master);
+      o.start(t); vib.start(t); trem.start(t);
+      [o, vib, trem].forEach(n => n.stop(t + dur + 0.05));
+      this.noise({ at: t, dur: 0.04, gain: 0.12, from: 900, to: 300 });
+      return true;
+    }
+
+    /** A chest with something good in it: a magical harp sweep up, then a twinkle that hangs in the air. */
+    magic() {
+      const t = this.now(); if (t === null) return;
+      [0, 4, 7, 11, 14, 19, 23].forEach((s, i) => this.tone({ type: 'sine', freq: 440 * Math.pow(2, s / 12), at: t + i * 0.055, dur: 0.45, gain: 0.17 }));
+      [24, 28, 31].forEach((s, i) => this.tone({ type: 'triangle', freq: 440 * Math.pow(2, s / 12), at: t + 0.4 + i * 0.09, dur: 0.5, gain: 0.1 }));
+      this.noise({ at: t + 0.3, dur: 0.5, gain: 0.05, from: 9000, to: 5000 });   // a glittery breath
+    }
+
+    /** A chest with a bad guy in it: a silly "dun-dun-DUUUN", low and wobbly, with a crash on the last note. */
+    doom() {
+      const t = this.now(); if (t === null) return;
+      [[110, 0, 0.22], [98, 0.28, 0.22], [82.4, 0.56, 0.9]].forEach(([f, at, dur], i) => {
+        this.tone({ type: 'sawtooth', freq: f, to: i === 2 ? f * 0.92 : undefined, at: t + at, dur, gain: i === 2 ? 0.34 : 0.26, attack: 0.02 });
+        this.tone({ type: 'square', freq: f * 2.005, at: t + at, dur, gain: 0.06, attack: 0.02 });
+      });
+      this.noise({ at: t + 0.56, dur: 0.7, gain: 0.2, from: 6000, to: 1500 });
+    }
+
+    /** A button press in a menu: a small, clean tick. */
+    click() {
+      if (!this.menuEnabled) return;
+      this.unlock();
+      const t = this.now(); if (t === null) return;
+      this.tone({ type: 'triangle', freq: 880, to: 660, at: t, dur: 0.05, gain: 0.14, attack: 0.002 });
+    }
+
+    /** Swiping to another character: a soft airy swish with a note at the end. */
+    swipe() {
+      if (!this.menuEnabled) return;
+      const t = this.now(); if (t === null) return;
+      this.noise({ at: t, dur: 0.14, gain: 0.1, from: 1200, to: 3500 });
+      this.tone({ type: 'sine', freq: 660, to: 880, at: t + 0.06, dur: 0.12, gain: 0.1 });
+    }
+
+    /** A card turning over: a papery swish, then a tap as it lands face up. */
+    flip() {
+      if (!this.menuEnabled) return;
+      const t = this.now(); if (t === null) return;
+      this.noise({ at: t, dur: 0.12, gain: 0.14, from: 5000, to: 1800 });
+      this.noise({ at: t + 0.13, dur: 0.05, gain: 0.12, from: 2500, to: 900 });
+      this.tone({ type: 'sine', freq: 520, to: 700, at: t + 0.13, dur: 0.08, gain: 0.08 });
+    }
+
+    /** A round won: a quick rising fanfare. */
+    win() {
+      const t = this.now(); if (t === null) return;
+      [0, 4, 7, 12, 16].forEach((s, i) => this.tone({ type: 'triangle', freq: 523 * Math.pow(2, s / 12), at: t + i * 0.1, dur: i === 4 ? 0.7 : 0.2, gain: 0.22 }));
+      this.tone({ type: 'sine', freq: 1046, at: t + 0.4, dur: 0.7, gain: 0.12 });
+    }
+
+    /** A round lost: a gentle, slightly comical sad slide down ("wah wah wah"). */
+    lose() {
+      const t = this.now(); if (t === null) return;
+      [[392, 0], [349, 0.28], [330, 0.56]].forEach(([f, at]) => this.tone({ type: 'sawtooth', freq: f, to: f * 0.97, at: t + at, dur: 0.26, gain: 0.14, attack: 0.02 }));
+      this.tone({ type: 'sawtooth', freq: 294, to: 220, at: t + 0.84, dur: 0.7, gain: 0.16, attack: 0.03 });
+    }
+
+    /** A soft tap on the sky: a short, quiet blip so a drop feels answered without getting in the way. */
+    tap() {
+      const t = this.now(); if (t === null) return;
+      this.tone({ type: 'sine', freq: 760, to: 520, at: t, dur: 0.06, gain: 0.1, attack: 0.002 });
+    }
+
+    destroy() {
+      if (this.ctx && this.ctx.close) { try { this.ctx.close(); } catch (e) { /* already closed */ } }
+      this.ctx = null; this.master = null;
+    }
+  }
+
+  Sound.comboSemitones = comboSemitones;
+  GB.Sound = Sound;
+})(globalThis.GB = globalThis.GB || {});

@@ -1,0 +1,88 @@
+/**
+ * Player data on this device: best time, cards and settings.
+ *
+ * Same ideas as Trip Sheet's storage:
+ *  - ACCOUNTS ON ONE DEVICE: each signed-in player's data is kept under their own id, so two accounts on one phone
+ *    never see each other's cards or times. A guest uses the original plain keys.
+ *  - LOCAL FIRST, THEN SYNC: every save is written on the device first, then copied to the host's database through the
+ *    platform adapter. If the copy fails it waits in an outbox and is retried (flush), so nothing is lost offline.
+ * A host can still pass its own `storage` object with the same methods to keep all of this on its server instead.
+ */
+(function (GB) {
+  'use strict';
+
+  const OUTBOX = 'gb_outbox';
+  const RESULTS_KEPT = 50;
+
+  function create({ account = 'guest', platform = null } = {}) {
+    const guest = account === 'guest';
+    const k = base => (guest ? base : `${base}~${account}`);
+    const keys = () => GB.CONFIG.storage;
+    const get = key => { try { return localStorage.getItem(k(key)); } catch (e) { return null; } };
+    const set = (key, v) => { try { localStorage.setItem(k(key), v); } catch (e) { /* ignore */ } };
+
+    let queue = [];
+    try { queue = JSON.parse(get(OUTBOX)) || []; } catch (e) { queue = []; }
+    const saveQueue = () => set(OUTBOX, JSON.stringify(queue));
+    const path = name => `data/users/${account}/game/${name}`;
+
+    const store = {
+      account,
+
+      /** Copy to the host database; on failure keep it in the outbox (latest value per name wins). */
+      push(name, value) {
+        if (!platform || guest) return Promise.resolve(false);
+        return Promise.resolve(platform.use('db')).then(db => {
+          if (!db) throw new Error('db unavailable');
+          return db.doc(path(name)).set({ value, at: Date.now() });
+        }).then(() => { queue = queue.filter(q => q.name !== name); saveQueue(); return true; }, err => {
+          if (platform.refused && platform.refused(err)) return false;   // view-only: do not keep retrying
+          queue = queue.filter(q => q.name !== name).concat({ name, value });
+          saveQueue();
+          return false;
+        });
+      },
+
+      /** Retry everything waiting in the outbox (call when the app comes back online). */
+      flush() { return Promise.all(queue.slice().map(q => store.push(q.name, q.value))); },
+      /** How many saves are still "waiting to sync". */
+      pending() { return queue.length; },
+
+      getCards() { try { return JSON.parse(get(keys().cardsKey)) || {}; } catch (e) { return {}; } },
+      addCard(id) {
+        const cards = store.getCards();
+        cards[id] = (cards[id] || 0) + 1;
+        set(keys().cardsKey, JSON.stringify(cards));
+        store.push('cards', cards);
+      },
+
+      getSettings() {
+        let saved = {};
+        try { saved = JSON.parse(get(keys().settingsKey)) || {}; } catch (e) { /* ignore */ }
+        return Object.assign({}, GB.CONFIG.settingsDefaults, saved);
+      },
+      setSettings(settings) {
+        set(keys().settingsKey, JSON.stringify(settings));
+        store.push('settings', settings);
+      },
+
+      /** The last rounds played on this device (newest last), for the guest leaderboard. */
+      getResults() { try { return JSON.parse(get(keys().resultsKey)) || []; } catch (e) { return []; } },
+      addResult(result) {
+        const list = store.getResults().concat(result).slice(-RESULTS_KEPT);
+        set(keys().resultsKey, JSON.stringify(list));
+        store.push('results', list);
+      },
+
+      getBestTime() { return Number(get(keys().bestTimeKey)) || 0; },
+      setBestTime(seconds) {
+        set(keys().bestTimeKey, String(seconds));
+        store.push('bestTime', seconds);
+      },
+    };
+    return store;
+  }
+
+  GB.Storage = create();          // the guest's storage, as before
+  GB.Storage.create = create;     // a player's own storage: GB.Storage.create({ account, platform })
+})(globalThis.GB = globalThis.GB || {});

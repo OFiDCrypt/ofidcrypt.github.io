@@ -68,6 +68,7 @@ export default defineConfig(({ command }) => {
                     { src: 'pages', dest: '.' },
                     { src: 'explore', dest: '.' },
                     { src: 'game', dest: '.' },
+                    { src: 'apps', dest: '.' },
                     { src: 'promote', dest: '.' },
 
                     {

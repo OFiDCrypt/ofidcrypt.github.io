@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Giddy’s Blinko Game | OFiDCrypt</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0616">
+<script>if (/[?&]embed\b/.test(location.search)) document.documentElement.setAttribute('data-embed', '');</script>
+<meta name="claude:search" content="Giddy's Blinko: a 2D tap game. Tap the sky zone to drop a ball; the character at the bottom slides left and right on its own. Balls bounce off spinning bars and platforms, spiked blocks pop them, treasure chests release bonus balls or coins. Catch 30 to win, lose after 10 are popped. Phaser, theme-driven, deterministic and replayable.">
+<style>
+/* The space-dark ground of the OFiDCrypt site behind the game's own picture (the bars beside it on wide screens).
+   ?embed: a host page shows the game in a frame over its own background, so the page here is see-through. */
+:root{--bg:#0b0616;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-embed]{--bg:transparent}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action:none}
+#game{width:100%;height:100%;height:100dvh}   /* dvh: follows Android's moving address bar, so the game is measured against what you can actually see */
+#game canvas{display:block}
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
+
+<!-- Load order matters: config, data, simulation (no Phaser), view, scene, host API, then main. -->
+<script src="src/config.js"></script>
+<script src="src/levels/level1.js"></script>
+<script src="src/themes/default.js"></script>
+<script src="src/themes/buster.js"></script>
+<script src="src/themes/rex.js"></script>
+<script src="src/themes/giddy.js"></script>
+<script src="src/core/validate.js"></script>
+<script src="src/core/platform.js"></script>
+<script src="src/core/motion.js"></script>
+<script src="src/core/storage.js"></script>
+<script src="src/core/localLeaderboard.js"></script>
+<script src="src/sim/util.js"></script>
+<script src="src/sim/rng.js"></script>
+<script src="src/sim/stepper.js"></script>
+<script src="src/sim/ball.js"></script>
+<script src="src/sim/coin.js"></script>
+<script src="src/sim/card.js"></script>
+<script src="src/sim/collectibles.js"></script>
+<script src="src/sim/hero.js"></script>
+<script src="src/sim/ground.js"></script>
+<script src="src/sim/platform.js"></script>
+<script src="src/sim/spinningBar.js"></script>
+<script src="src/sim/spikeHazard.js"></script>
+<script src="src/sim/chest.js"></script>
+<script src="src/sim/sheep.js"></script>
+<script src="src/sim/ballCollisions.js"></script>
+<script src="src/sim/rewards.js"></script>
+<script src="src/sim/scoring.js"></script>
+<script src="src/sim/difficulty.js"></script>
+<script src="src/sim/world.js"></script>
+<script src="src/sim/replay.js"></script>
+<script src="src/view/ui.js"></script>
+<script src="src/view/sound.js"></script>
+<script src="src/view/textureFactory.js"></script>
+<script src="src/view/backdrop.js"></script>
+<script src="src/view/hud.js"></script>
+<script src="src/view/menuOverlay.js"></script>
+<script src="src/view/overlayScreen.js"></script>
+<script src="src/view/settingsScreen.js"></script>
+<script src="src/view/noticeScreen.js"></script>
+<script src="src/view/leaderboardScreen.js"></script>
+<script src="src/view/menuTopBar.js"></script>
+<script src="src/view/cardBook.js"></script>
+<script src="src/view/banner.js"></script>
+<script src="src/view/splash.js"></script>
+<script src="src/view/effects.js"></script>
+<script src="src/view/heroShadow.js"></script>
+<script src="src/view/heroAnimator.js"></script>
+<script src="src/view/heroView.js"></script>
+<script src="src/view/loseOutro.js"></script>
+<script src="src/view/gameOverOverlay.js"></script>
+<script src="src/view/worldView.js"></script>
+<script src="src/scenes/gameScene.js"></script>
+<script src="src/host.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
