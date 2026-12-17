@@ -196,6 +196,8 @@
       this.menu.setCardCount(kinds.filter(k => owned[k.id] > 0).length, kinds.length);
       if (this.bridge.getRecord) this.menu.setRecord(this.bridge.getRecord());
       this.menu.show(this.bridge.storage.getBestTime(), this.bridge.bestScore());
+      const gain = this.cardGain; this.cardGain = null;
+      if (gain) this.menu.flashCards(gain);
     }
 
     startRound() {
@@ -292,6 +294,7 @@
         });
         sections.push({ heading: 'STREAK', headingValue: `Best: ${w.bestStreak} in a row`, rows });
       }
+      this.cardGain = w.cardsCollected.length ? { count: w.cardsCollected.length, isNew: GB.CardShowcase.entries(w.cardsCollected, this.ownedAtStart || {}).some(e => e.isNew) } : null;   // the badge the home screen shows on CARDS
       if (w.cardsCollected.length) {   // shown as small cards; the showcase grows them (see view/cardShowcase.js)
         const entries = GB.CardShowcase.entries(w.cardsCollected);
         sections.push({ heading: 'CARDS', headingValue: `+${w.cardPoints()}`, thumbs: entries.map(e => ({ key: GB.texKey(this.theme, e.kind.slot), kind: e.kind.id, count: e.count })) });

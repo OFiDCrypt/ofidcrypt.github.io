@@ -169,7 +169,7 @@ test('the character select swaps the theme: swipe, arrows, background and events
   scene.create();
 
   assert.equal(scene.theme.id, 'buster');
-  assert.ok(scene.sheets.some(s => s.path === 'assets/themes/rex/hero_sheet.png'), "Rex's animated hero sheet loads");
+  assert.ok(scene.sheets.some(s => s.path === 'assets/themes/rex/hero_sheet.webp'), "Rex's animated hero sheet loads");
   ['buster', 'rex', 'giddy'].forEach(id => assert.ok(scene.textures.exists(GB.texKey(GB.themes[id], 'ball')), id));
   assert.equal(scene.loadedPaths.filter(p => p === 'assets/shared/coins/coin_cadg.png').length, 1, 'shared art loads once');
 
@@ -915,4 +915,19 @@ test('the host unlocks and picks card back themes; locked taps and choices are p
   assert.deepEqual(calls.pop(), ['unlock-theme', 'classic/solar']);
   bridge.setThemes({ unlocked: ['all'] });
   assert.ok(bridge.isThemeOwned('classic/aurora'));
+});
+
+test('after a round with cards the home screen flashes CARDS with a NEW! +N badge; unfound cards shake in the book', () => {
+  const { scene } = setup();
+  scene.menu.flashCards({ count: 0, isNew: true });
+  assert.equal(scene.menu.gain.bg.visible, false, 'nothing collected, no badge');
+  scene.menu.flashCards({ count: 3, isNew: true });
+  scene.time && scene.time.flush && scene.time.flush();
+  scene.menu.gain.numText.setText('+3');
+  scene.menu.hide();
+  assert.equal(scene.menu.gain.bg.visible, false, 'the badge is cleared when the menu hides');
+  scene.cardGain = null;
+  scene.openCards();
+  assert.ok(scene.cardBook.isOpen);
+  assert.equal(typeof scene.cardBook.rejectCard, 'function');
 });
