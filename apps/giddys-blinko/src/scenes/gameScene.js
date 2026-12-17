@@ -38,8 +38,11 @@
     }
 
     create() {
-      const { width, height } = GB.CONFIG;
-      this.cameras.main.setZoom(this.res).centerOn(width / 2, height / 2);
+      this.layoutCamera();
+      if (this.scale && this.scale.on) {   // the screen changed shape (rotation, address bar): show the right amount above the playfield
+        this.scale.on('resize', this.layoutCamera, this);
+        this.events.once('shutdown', () => this.scale.off('resize', this.layoutCamera, this));
+      }
       GB.ui.ensureTextures(this);
       this.themes.forEach(theme => GB.TextureFactory.ensure(this, theme));
       this.themes.forEach(theme => {
@@ -62,6 +65,7 @@
       this.stepper = new GB.FixedStepper();
       this.hud = new GB.Hud(this, this.theme);
       this.banner = new GB.Banner(this);
+      this.showcase = new GB.CardShowcase(this);   // the end-of-game card animation (view/cardShowcase.js)
       this.outro = new GB.LoseOutro(this);
       this.gameOver = new GB.GameOverOverlay(this);
       this.applyTheme(this.theme, true);
@@ -75,12 +79,14 @@
         onProfile: () => this.openHomeAction('profile'),
         onLeaderboard: () => this.openHomeAction('leaderboard'),
         onSettings: () => this.openHomeAction('settings'),
+        onHelp: () => this.openHomeAction('help'),
       });
       this.cardBook = new GB.CardBook(this, { onClose: () => this.showMenu() });
       this.settings = this.bridge.getSettings();
       GB.Motion.apply(this, this.settings);
       this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); }, onClose: () => this.showMenu() });
       this.notice = new GB.NoticeScreen(this, { onClose: () => this.showMenu() });
+      this.helpScreen = new GB.HelpScreen(this, { onClose: () => this.showMenu() });   // the ? guide
       this.leaderboard = new GB.LeaderboardScreen(this, { fetch: q => this.bridge.fetchLeaderboard(q), onClose: () => this.showMenu() });
 
       this.startedAt = -1000;
@@ -92,6 +98,20 @@
 
       this.world.reset(this.bridge.peekSeed());   // scenery is visible behind the menu
       this.showMenu();
+      this.bridge.markReady();   // the intro may lift now: the pictures are loaded and the home screen is drawn
+    }
+
+    /**
+     * Frame the playfield: the camera centres so the 360 x 640 playfield sits at the bottom and any extra height of a tall screen shows above it
+     * (GB.View). Left alone during the zoomed game-over, which moves the camera itself.
+     */
+    layoutCamera() {
+      if (this.state === STATE.OUTRO || (this.state === STATE.END && this.outro && this.outro.focus)) return;
+      this.cameras.main.setZoom(this.res).centerOn(GB.CONFIG.width / 2, GB.View.centerY());
+      if (this.hud && this.hud.place) this.hud.place();
+      const lift = GB.View.shift();   // screens built for the 640-high playfield sit in the middle of a taller picture
+      if (this.menu && this.menu.fit) this.menu.fit();
+      [this.cardBook, this.settingsScreen, this.notice, this.leaderboard, this.helpScreen].forEach(s => { if (s && s.layer && s.layer.setY) s.layer.setY(lift); });
     }
 
     /** Switch every themed visual to another character. Only allowed from the menu. */
@@ -117,7 +137,7 @@
     }
 
     /** True while any screen opened from the home screen is covering it. */
-    get overlayOpen() { return this.cardBook.isOpen || this.settingsScreen.isOpen || this.notice.isOpen || this.leaderboard.isOpen; }
+    get overlayOpen() { return this.cardBook.isOpen || this.settingsScreen.isOpen || this.notice.isOpen || this.leaderboard.isOpen || this.helpScreen.isOpen; }
 
     /**
      * A tap on the profile picture, leaderboard or settings. The host app may handle it (return true
@@ -125,9 +145,10 @@
      */
     openHomeAction(name) {
       if (this.state !== STATE.MENU || this.overlayOpen) return;
-      if (name !== 'settings' && this.bridge.action(name)) return;
+      if (name !== 'settings' && name !== 'help' && this.bridge.action(name)) return;
       this.menu.hide();
       if (name === 'settings') this.settingsScreen.open(this.theme);
+      else if (name === 'help') this.helpScreen.open(this.theme);
       else if (name === 'leaderboard') this.leaderboard.show(this.theme);
       else this.notice.show(this.theme, { title: 'Profile', message: 'You are playing as a guest.\n\nSign in with your account to keep your points, cards and best times.' });
     }
@@ -138,11 +159,11 @@
       this.hud.setVisible(false);
       const owned = this.bridge.getCards(), kinds = GB.CONFIG.card.kinds;
       this.menu.setCardCount(kinds.filter(k => owned[k.id] > 0).length, kinds.length);
-      this.menu.show(this.bridge.storage.getBestTime());
+      this.menu.show(this.bridge.storage.getBestTime(), this.bridge.bestScore());
     }
 
     startRound() {
-      if (this.state !== STATE.MENU) return;
+      if (this.state !== STATE.MENU || this.theme.locked) return;   // a locked (coming soon) character cannot start
 
       this.leaveGameOver();
       const seed = this.bridge.newRound();
@@ -154,6 +175,9 @@
       this.menu.hide();
       this.banner.hide();
       this.hud.setVisible(true);
+      this.ownedAtStart = Object.assign({}, this.bridge.getCards());   // which cards are new this round
+      this.bestScoreAtStart = this.bridge.bestScore();
+      this.hud.setBest(this.bridge.storage.getBestTime(), this.bestScoreAtStart);
       this.hud.showHint();
       this.startedAt = this.time.now;
       this.state = STATE.PLAY;
@@ -165,6 +189,11 @@
       if (won) this.sfx.win(); else this.sfx.lose();
 
       const w = this.world;
+      this.refreshHud(w.status);   // the last step ended the round before the counters were redrawn: show the final 15/15 or 30/30, both numbers in the result's colour
+      this.hud.stopGlow();
+      this.hud.hideHint();
+      this.newBest = false;
+      this.newBestScore = w.points() > 0 && w.points() > (this.bestScoreAtStart || 0);
       const result = this.buildResult(won);
       this.bridge.addResult({ points: w.points(), elapsed: w.elapsed, won, themeId: this.theme.id, at: Date.now() });
       const text = result;
@@ -172,6 +201,8 @@
       if (!won && !animated) { this.showResult(text, false); return; }   // plain results screen
       if (won) {   // she holds the ball up while rainbow confetti falls
         this.showResult(text, true);
+        if (this.newBest) this.hud.newBest('time');
+        if (this.newBestScore) this.hud.newBest('score');
         if (GB.Motion.enabled(this.settings)) GB.Effects.confetti(this);
         return;
       }
@@ -192,12 +223,14 @@
     buildResult(won) {
       const w = this.world, cfg = GB.CONFIG;
       let subtitle = '';
+      const scoreNote = this.newBestScore ? 'New best score!' : '';
       if (won) {
         const elapsed = w.elapsed;
         subtitle = `Time ${elapsed.toFixed(2)}s`;
         const best = this.bridge.storage.getBestTime();
-        if (!best || elapsed < best) { this.bridge.storage.setBestTime(elapsed); subtitle += '  ·  New best time!'; }
-      }
+        if (!best || elapsed < best) { this.bridge.storage.setBestTime(elapsed); subtitle += '  ·  New best time!'; this.newBest = true; }
+        if (scoreNote) subtitle += '  ·  ' + scoreNote;
+      } else subtitle = scoreNote;
       const colors = { cadg: '#ffd34d', giddy: '#e3ebf5', balls: '#ff9ae6' };   // gold, silver, bouncy balls
       const sections = [];
       const coinRows = cfg.coin.kinds.filter(k => w.coinsByKind[k.symbol]).map(k => {
@@ -205,14 +238,24 @@
         return { label: `${n === 1 ? k.name : k.plural} × ${n}`, value: n * k.points, color: colors[k.id], icon: GB.texKey(this.theme, k.slot) };
       });
       // Every ball caught is a bouncy ball (EXPB), named after this world's item (balls, bulbs, gloves).
-      if (w.caught) coinRows.push({ label: `${this.theme.ballPlural || 'Balls'} × ${w.caught}`, value: w.ballPoints(), color: colors.balls, icon: GB.texKey(this.theme, 'ball') });
+      if (w.caught) {
+        const bp = cfg.scoring.ballPoints, plain = w.ballsByMultiplier[1] || 0;
+        if (plain) coinRows.push({ label: `${this.theme.ballPlural || 'Balls'} × ${plain}`, value: plain * bp, color: colors.balls, icon: GB.texKey(this.theme, 'ball') });
+      }
       if (coinRows.length) sections.push({ heading: 'COINS', rows: coinRows });
-      if (w.cardsCollected.length) {
-        const rows = cfg.card.kinds.filter(k => w.cardsCollected.includes(k.id)).map(k => {
-          const n = w.cardsCollected.filter(id => id === k.id).length;
-          return { label: `${k.name} × ${n}`, value: n * k.points, color: '#ffe9a8', icon: GB.texKey(this.theme, k.slot) };
+      // STREAK: the longest run, then what each step of the climbing multiple earned (balls caught at 2x, 3x ...), so it is clear what paid what.
+      if (w.bestStreak >= cfg.streak.min) {
+        const bp = cfg.scoring.ballPoints, rows = [];
+        Object.keys(w.ballsByMultiplier).map(Number).filter(m => m > 1).sort((a, b) => a - b).forEach(m => {
+          const n = w.ballsByMultiplier[m];
+          // Colours mirror the game: the multiple in cyan like "2x POINTS" and a little bigger with each step (2x 17, 3x 19, 4x 21, 5x 23), the words and points in the streak's yellow, the quantity plain white.
+          rows.push({ parts: [{ text: `${m}x`, color: cfg.hud.streakBonus.color, bold: true, size: 17 + 2 * (m - 2) }, { text: 'streak balls', color: '#ffe36a' }], label: `${m}x streak balls`, qty: `× ${n}`, value: n * bp * m, color: '#ffe36a', icon: GB.texKey(this.theme, 'ball') });
         });
-        sections.push({ heading: 'CARDS', rows });
+        sections.push({ heading: 'STREAK', headingValue: `Best: ${w.bestStreak} in a row`, rows });
+      }
+      if (w.cardsCollected.length) {   // shown as small cards; the showcase grows them (see view/cardShowcase.js)
+        const entries = GB.CardShowcase.entries(w.cardsCollected);
+        sections.push({ heading: 'CARDS', headingValue: `+${w.cardPoints()}`, thumbs: entries.map(e => ({ key: GB.texKey(this.theme, e.kind.slot), kind: e.kind.id, count: e.count })) });
       }
       if (w.timeBonus() > 0) sections.push({ heading: 'BONUS', rows: [{ label: 'Time bonus', value: w.timeBonus() }] });
       return { title: won ? 'You win!' : 'Game over', subtitle, sections, total: w.points(), prompt: 'Tap to continue' };
@@ -221,6 +264,7 @@
     /** Remove every end-of-round screen and put the camera back. */
     leaveGameOver() {
       this.autoSummaryAt = this.autoMenuAt = null;
+      if (this.showcase) this.showcase.cancel();
       this.gameOver.hide();
       this.banner.hide();
       this.outro.cancel();
@@ -240,12 +284,19 @@
       this.showMenu();
     }
 
-    showResult(text, fancy) {
+    /** The results panel. With cards collected (and `showcase` not false) it holds for a few seconds, then the card showcase plays; a tap there brings the panel back. */
+    showResult(text, fancy, { showcase = true } = {}) {
       this.state = STATE.END;
       this.endedAt = this.time.now;
+      this.resultText = text; this.resultFancy = fancy;
       this.banner.show(text, { dim: fancy, fade: fancy });
       this.autoMenuAt = this.time.now + GB.CONFIG.gameOver.autoMenuSeconds * 1000;
       this.banner.setCountdown(GB.CONFIG.gameOver.autoMenuSeconds);
+      if (showcase && this.showcase && text.sections.some(s => s.thumbs)) {
+        this.autoMenuAt = null;   // the countdown waits while the cards are shown, and starts again when the panel comes back
+        this.banner.countdown.setVisible(false);
+        this.showcase.start(GB.CardShowcase.entries(this.world.cardsCollected, this.ownedAtStart || {}), () => { this.showResult(this.resultText, true, { showcase: false }); });
+      }
     }
 
     // ---- input ---------------------------------------------------------
@@ -253,25 +304,31 @@
     /** Pointer positions arrive in canvas pixels; the game works in its own units. */
     toGame(v) { return v / this.res; }
 
+    /** A canvas y as a world y: the canvas starts at the top of the extra height above the playfield. */
+    toGameY(v) { return GB.View.toWorldY(v, this.res); }
+
     onPointerUp(pointer) {
       if (this.state === STATE.MENU && !this.overlayOpen) this.menu.swipeEnd(this.toGame(pointer.x));
+      if (this.state === STATE.MENU && this.helpScreen.isOpen) this.helpScreen.swipeEnd(this.toGame(pointer.x));
+      if (this.state === STATE.END && this.showcase && this.showcase.active) this.showcase.pointerUp(pointer);
     }
 
     onPointerDown(pointer) {
       const { input } = GB.CONFIG;
       const now = this.time.now;
 
-      if (this.overlayOpen) return;
+      if (this.overlayOpen) { if (this.helpScreen.isOpen) this.helpScreen.swipeStart(this.toGame(pointer.x)); return; }
       if (this.state === STATE.MENU) { this.menu.swipeStart(this.toGame(pointer.x)); return; }
 
       if (this.state === STATE.END) {
+        if (this.showcase && this.showcase.active) { this.showcase.pointerDown(pointer); return; }   // swipes and taps belong to the card showcase
         if (now - this.endedAt > input.endGuardMs) this.advanceEnd();
         return;
       }
       // The guard stops the Start tap from also dropping a ball.
       if (this.state !== STATE.PLAY || now - this.startedAt < input.startGuardMs) return;
 
-      const gx = this.toGame(pointer.x), gy = this.toGame(pointer.y);
+      const gx = this.toGame(pointer.x), gy = Math.max(GB.CONFIG.layout.dropMargin - GB.View.extra, this.toGameY(pointer.y));   // the sky reaches up into the extra height of a tall screen; keep the ball on screen
       if (this.world.drop(gx, gy)) { this.hud.hideHint(); this.sfx.tap(); }
       else this.worldView.touchSheep(gx, gy);   // a tap on a sheep makes it bleat
     }
@@ -299,6 +356,7 @@
     /** Hands-off timing for the end screens: zoomed overlay -> results -> menu, with a visible countdown. */
     tickEndTimers(now) {
       if (this.autoSummaryAt !== null && now >= this.autoSummaryAt) { this.advanceEnd(); return; }
+      if (this.showcase && this.showcase.active) { this.showcase.tick(now); return; }   // the card showcase has the screen (and its own countdown)
       if (this.autoMenuAt !== null) {
         const left = Math.ceil((this.autoMenuAt - now) / 1000);
         if (left <= 0) this.showMenu();
@@ -312,9 +370,10 @@
       this.bridge.emit(evt.type, evt.tick, evt.data);
     }
 
-    refreshHud() {
+    /** `end` is 'won' or 'lost' for the final display after the round, otherwise nothing. */
+    refreshHud(end = null) {
       const w = this.world;
-      this.hud.update({ caught: w.caught, lost: w.lost, elapsed: w.elapsed, points: w.points() });
+      this.hud.update({ caught: w.caught, lost: w.lost, elapsed: w.elapsed, points: w.points(), ballsToWin: w.ballsToWin, maxLost: w.maxLost, end });
     }
   }
 

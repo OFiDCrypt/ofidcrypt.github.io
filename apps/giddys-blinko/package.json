@@ -1,6 +1,6 @@
 {
   "name": "giddys-blinko",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Giddy's Blinko: a 2D Phaser game with a deterministic, replayable simulation",
   "scripts": {

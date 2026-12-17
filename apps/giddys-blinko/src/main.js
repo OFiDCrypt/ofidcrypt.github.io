@@ -2,5 +2,5 @@
 (function () {
   'use strict';
 
-  GiddysBlinko.mount(document.getElementById('game'), { themes: ['buster', 'rex', 'giddy'], theme: 'buster', level: 'level1' });
+  GiddysBlinko.mount(document.getElementById('game'), { themes: ['buster', 'rex', 'giddy'], theme: 'giddy', level: 'level1' });
 })();

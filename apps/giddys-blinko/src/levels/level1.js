@@ -10,7 +10,7 @@
 
   GB.levels.level1 = {
     id: 'level1',
-    version: 3,
+    version: 14,
 
     // Static horizontal planes the balls bounce off. Ones touching a side wall roll balls toward the free end.
     platforms: [
@@ -23,6 +23,13 @@
     chests: [
       { platform: 0, offsetX: 30 },
       { platform: 1, offsetX: 5 },
+    ],
+
+    // Spare spots (optional): a BACKUP only. When a chest's time is up and its own spot is blocked (a Bahbreh of any kind is on that platform,
+    // or another chest is there) it appears on the first free spare spot instead, so it still returns on time. `releases` names what a sheep chest
+    // lets out there: the lower-left shelf releases a Bahteh, the flying kind.
+    spareChests: [
+      { platform: 2, offsetX: 20, releases: 'bahteh' },
     ],
 
     // Pivoting bars that bounce balls. spin = radians per second (sign = direction).

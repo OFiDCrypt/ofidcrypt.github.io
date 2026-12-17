@@ -12,6 +12,8 @@
   const CSS = `
 .gbsp{position:absolute;inset:0;z-index:50;background:#000;display:flex;align-items:center;justify-content:center;font-family:Jost,"Helvetica Neue",Arial,sans-serif;color:#d9cfb4;transition:opacity .45s ease}
 .gbsp.gbsp-out{opacity:0}
+.gbsp-load{position:absolute;left:0;right:0;bottom:11%;text-align:center;letter-spacing:.3em;padding-left:.3em;font-size:12px;color:#b9ae92;opacity:0;animation:gbsp-pulse 1.6s ease-in-out infinite;z-index:2}
+@keyframes gbsp-pulse{0%,100%{opacity:.25}50%{opacity:.9}}
 .gbsp *{box-sizing:border-box}
 .gbsp-stage{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,rgba(70,44,10,.32) 0%,rgba(0,0,0,0) 38%),radial-gradient(120% 80% at 50% 55%,#120e05 0%,#000 70%)}
 .gbsp canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;image-rendering:pixelated}
@@ -74,7 +76,7 @@
     },
 
     /** Plays the slides over `element`, then calls done(). Does nothing outside a browser. */
-    play(element, slides, done, { motion = true, brand = {} } = {}) {
+    play(element, slides, done, { motion = true, brand = {}, waitFor = null, maxWaitMs = 20000 } = {}) {
       const finish = typeof done === 'function' ? done : () => {};
       if (typeof document === 'undefined' || !element || !slides.length || GB.Splash.played) { finish(); return null; }
       GB.Splash.played = true;
@@ -94,8 +96,20 @@
       const end = () => {
         if (ended) return; ended = true;
         clearTimeout(timer); cancelAnimationFrame(raf);
-        root.classList.add('gbsp-out');
-        setTimeout(() => { root.remove(); finish(); }, 450);
+        // Do not lift the intro until the game behind it is ready (its pictures loaded and the home screen drawn); otherwise a slow
+        // phone shows a plain purple screen. While it waits, a small "Loading" pulses; then the intro fades out over the home screen.
+        let lifted = false;
+        const lift = () => {
+          if (lifted) return; lifted = true;
+          root.classList.add('gbsp-out');
+          setTimeout(() => { root.remove(); finish(); }, 450);
+        };
+        if (!waitFor) { lift(); return; }
+        const loader = document.createElement('div'); loader.className = 'gbsp-load'; loader.textContent = 'LOADING';
+        const showLoader = setTimeout(() => { if (!lifted) root.appendChild(loader); }, 250);
+        const go = () => { clearTimeout(showLoader); lift(); };
+        Promise.resolve(waitFor).then(go, go);
+        setTimeout(go, maxWaitMs);   // never stuck for good
       };
       const next = () => {
         clearTimeout(timer); cancelAnimationFrame(raf);

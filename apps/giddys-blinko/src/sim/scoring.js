@@ -7,10 +7,10 @@
   'use strict';
 
   GB.Scoring = {
-    /** Every ball caught (from the sky or a crate) is a bouncy ball, EXPB: ballPoints each. */
-    ballPoints(world) { return world.caught * GB.CONFIG.scoring.ballPoints; },
+    /** Every ball caught (from the sky or a crate) is a bouncy ball, EXPB: ballPoints each, times the streak multiplier while a streak runs. */
+    ballPoints(world) { return world.ballScore; },
 
-    /** Each coin kind pays its own points (gold CADG 100, silver GIDDY 50). */
+    /** Each coin kind pays its own points (gold CADG 500, silver GIDDY 50). */
     coinPoints(world) {
       return GB.CONFIG.coin.kinds.reduce((sum, k) => sum + (world.coinsByKind[k.symbol] || 0) * k.points, 0);
     },

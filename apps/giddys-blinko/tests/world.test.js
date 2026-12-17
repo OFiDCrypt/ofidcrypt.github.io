@@ -18,8 +18,17 @@ test('a tap in the sky zone drops a ball, kept inside the margin', () => {
   assert.ok(ball);
   const m = GB.CONFIG.layout.dropMargin;
   assert.equal(ball.x, m);
-  assert.equal(ball.y, m);
+  assert.equal(ball.y, 0, 'the playfield top is a normal place to drop from (the scene keeps it on screen)');
   assert.deepEqual(world.drops, [{ tick: 0, x: 0, y: 0 }]);
+});
+
+test('on a tall screen the sky reaches above the playfield: the ball starts higher, down to one fixed limit on every device', () => {
+  const { world } = recordEvents(emptyLevel());
+  world.reset(1);
+  const m = GB.CONFIG.layout.dropMargin, limit = m - GB.CONFIG.view.maxExtra;
+  assert.equal(world.drop(100, -60).y, -60);
+  assert.equal(world.drop(100, -5000).y, limit, 'never higher than the same limit for everyone');
+  assert.equal(world.drops.length, 2);
 });
 
 test('non-numeric taps are ignored', () => {
@@ -200,7 +209,7 @@ test('a crate of balls releases ballCount balls that all count when caught', () 
   GB.rewards.balls.apply(world, chest);
   assert.equal(world.balls.length, GB.CONFIG.chest.ballCount);
   assert.equal(events.filter(e => e.type === 'ball_spawned' && e.data.source === 'chest').length, GB.CONFIG.chest.ballCount);
-  world.caught = 3;
+  world.caught = 3; world.ballScore = 30;   // (set directly: the real count comes from catchBall)
   assert.equal(world.ballPoints(), 3 * GB.CONFIG.scoring.ballPoints, 'every caught ball is a bouncy ball worth ballPoints');
   assert.equal(world.points(), 30);
 });

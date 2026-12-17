@@ -119,3 +119,27 @@ test('the volume setting follows the settings object and stays between 0 and 1',
   assert.equal(s.volume, 0.3); v = 9; assert.equal(s.volume, 1); v = -2; assert.equal(s.volume, 0);
   assert.equal(new GB.Sound(() => ({})).volume, 0.65);
 });
+
+test('ball notes climb with quick catches, roll over, and start low again after a pause', () => {
+  const GB2 = globalThis.GB, Sound = GB2.Sound;
+  const freqs = [];
+  const s = new Sound(() => ({}));
+  let clock = 0;
+  s.now = () => clock;
+  s.tone = o => { if (o.type === 'sine' && o.to) freqs.push(o.freq); };   // the first chime of each catch
+  for (let i = 0; i < 12; i++) { clock += 0.3; s.ball(); }
+  assert.ok(freqs[1] > freqs[0] && freqs[4] > freqs[1], 'climbs');
+  assert.ok(freqs[10] < freqs[9], 'rolls over to the bottom after two octaves, not ever higher');
+  clock += Sound.BALL_GAP + 0.1; s.ball();
+  assert.equal(freqs[freqs.length - 1], freqs[0], 'a pause starts again from the lowest note');
+});
+
+test('extra-life and lost-life sounds play, and stay silent when sound is off', () => {
+  const Sound = globalThis.GB.Sound;
+  const on = new Sound(() => ({})), off = new Sound(() => ({ soundEffects: false }));
+  let n = 0; [on, off].forEach(s => { s.now = () => (s === on ? 0 : null); s.tone = () => { n++; }; s.noise = () => { n++; }; });
+  on.lifeUp(); const up = n; on.lifeLoss(); const down = n - up;
+  assert.ok(up >= 6 && down >= 3);
+  n = 0; off.lifeUp(); off.lifeLoss();
+  assert.equal(n, 0);
+});

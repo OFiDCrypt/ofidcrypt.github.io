@@ -1,6 +1,6 @@
 # Giddy's Blinko
 
-A 2D tap game in plain HTML, CSS and JavaScript on Phaser. No build step. Tap the sky zone to drop a ball; the character at the bottom slides left and right on its own. Catch 30 balls to win; lose after 10 are popped by spiked blocks or the Armoured Bahbreh. Crates release a burst of balls (they count too), coins, a card or a sheep. The two numbers are placeholders in `CONFIG.rules`; `CONFIG.difficulty` makes the bars spin faster and sheep likelier as the catch count rises.
+A 2D tap game in plain HTML, CSS and JavaScript on Phaser. No build step. Tap the sky zone to drop a ball; the character at the bottom slides left and right on its own. Catch 30 balls to win; lose after 15 are popped by spiked blocks or the Armoured Bahbreh (both numbers move during a round, see "Swings, streaks and saves" below). Crates release a burst of balls (they count too), coins, a card or a sheep. The two numbers are placeholders in `CONFIG.rules`; `CONFIG.difficulty` makes the bars spin faster and sheep likelier as the catch count rises.
 
 Run the tests with `npm test` (Node 18 or newer, no packages to install).
 
@@ -14,13 +14,13 @@ The rules live in a **simulation** (`src/sim/`) that has no Phaser and no browse
 | --- | --- |
 | `index.html` | Standalone page and script load order |
 | `src/config.js` | Rules, physics tuning, layout numbers, fixed step |
-| `src/levels/level1.js` | Where platforms, bars, spikes and chests sit (versioned) |
+| `src/levels/level1.js` | Where platforms, bars, spikes, chests and backup chest spots sit (versioned) |
 | `src/themes/` | One file per character (`buster`, `rex`, `giddy`) plus `default`: colours, title and the image for each named slot (versioned) |
 | `src/sim/scoring.js` | Points: balls, coins, cards and the time bonus (pure, so the server gets the same answer) |
 | `src/sim/difficulty.js` | How hard the round is at a given catch count (pure) |
 | `src/core/` | `validate` (checks themes and levels), `platform` (the host adapter), `storage` (best time, cards, settings and this device's rounds, kept per account), `localLeaderboard`, `motion` (the motion switch) |
-| `src/sim/` | `World` (the rules), entity classes, `Rng`, `FixedStepper`, `rewards`, `Replay`. **No Phaser.** |
-| `src/view/` | Drawing only, one class per file: `WorldView` (scenery, balls, coins, chests), `HeroView` (the character sprite, turntable, shadow), `HeroAnimator` (which clip she plays), `HeroShadow`, `LoseOutro` (the zoom after losing), `Backdrop`, `Hud`, `MenuOverlay`, `CardBook`, `Banner`, `Effects` (glow, confetti, flips), `ui.js` (sharp text, `Button` and the shared button styles), `TextureFactory` (placeholders) |
+| `src/sim/` | `World` (the rules), entity classes (`Sheep` walkers, `Bahteh` hopper, `Chest`, ...), `Rng`, `FixedStepper`, `rewards`, `Replay`. **No Phaser.** |
+| `src/view/` | Drawing only, one class per file: `WorldView` (scenery, balls, coins, chests), `HeroView` (the character sprite, turntable, shadow), `HeroAnimator` (which clip she plays), `HeroShadow`, `LoseOutro` (the zoom after losing), `Backdrop`, `Hud` (the counters, timer and points), `ScoreFx` (the animated numbers on the HUD), `LifeFx` (heart and skull), `StreakTracker`, `MenuOverlay`, `CardBook`, `Banner`, `Effects` (general one-shots: glow, confetti, flips, shake, smoke), `ui.js` (sharp text, `Button` and the shared button styles), `TextureFactory` (placeholders) |
 | `src/scenes/gameScene.js` | Menu / play / end screens and the frame loop |
 | `src/host.js` | `GiddysBlinko.mount()`: the API other apps use |
 | `tests/` | Unit and scene tests (`node --test`) |
@@ -56,13 +56,18 @@ Every event has: `schema`, `eventId` (unique: `roundId:seq`, safe to use for de-
 | --- | --- |
 | `round_started` | `seed`, `levelId`, `levelVersion`, `themeId`, `ballName` (`ball`, `bulb` or `glove`) |
 | `ball_spawned` | `ballId`, `source` (`player` or `chest`), `x`, `y` |
-| `ball_caught` | `ballId`, `caught` |
+| `ball_caught` | `ballId`, `caught`, `streak` (run length), `multiplier` (1, or 2 to 5 while a streak pays more, see `CONFIG.streak.tiers`), `points` (what this ball paid) |
 | `ball_popped` | `ballId`, `lost` |
-| `chest_opening` | `chestId` |
+| `chest_opening` | `chestId`, `shaking` (true when a sheep is inside) |
 | `chest_revealed` | `chestId`, `outcome` |
 | `coin_collected` | `coinId`, `kind`, `symbol` (CADG gold or GIDDY silver), `points` (that kind's value) |
+| `chest_bonus` | `chestId`, `toWin` (negative), `lives`, `ballsToWin`, `maxLost` (the new targets) |
+| `sheep_shaking` | `sheepId`, `seconds` (a Bahteh starts vibrating before it hops) |
+| `sheep_hopped` | `sheepId` (a Bahteh leaves the ground: to another platform, or straight up and down) |
+| `bahbreh_hit` | `ballId`, `sheepId`, `toWin`, `lives` (negative), `ballsToWin`, `maxLost` (the first touch on each regular Bahbreh) |
+| `ball_saved` | `ballId`, `by` (`iron`: an Armoured Bahbreh flung the ball away instead of popping it; `chest`: the ball bounced up off a chest with a sheep in it) |
 | `chest_respawned` | `chestId` (an opened chest returns after `CONFIG.chest.respawnSeconds`) |
-| `round_ended` | `status` (`won`/`lost`), `caught`, `lost`, `coins`, `coinPoints`, `timeBonus`, `points`, `ticks`, `elapsed`, `replay` |
+| `round_ended` | `status` (`won`/`lost`), `caught`, `lost`, `ballsToWin`, `maxLost` (the final targets after swings), `coins`, `coinPoints`, `timeBonus`, `points`, `ticks`, `elapsed`, `replay` |
 
 ## Checking a round on the server
 
@@ -111,7 +116,7 @@ Slots: `background`, `skyZone`, `ground`, `hero`, `avatar` (menu portrait), `her
 
 ## Points
 
-Every ball caught, from the sky or from a crate, is a **bouncy ball** (EXPB, the multicolour ball) worth `CONFIG.scoring.ballPoints` (10). Coins pay their own points in `CONFIG.coin.kinds`: gold coin (CADG) 100 and silver coin (GIDDY) 50, with gold the rare one. Each coin a crate gives is rolled on its own, so a crate can give gold and silver together. The gold chance (`CONFIG.coin.mix`, default 15%, kept between 5% and 40%) rises when the player is behind (more popped than caught, as a share of the targets) and falls when they are ahead, which is the lever for tuning the win/loss ratio (`World.goldChance()`). A caught card adds its own value (`CONFIG.card.kinds[].points`), so card points are the total of the cards' values. A win also pays a time bonus (`CONFIG.scoring.timeBonus`). `summary().points` = ball points + coin points + card points + time bonus; the server's `Replay.verify` rejects a different claimed `points`. All values are placeholders.
+Every ball caught, from the sky or from a crate, is a **bouncy ball** (EXPB, the multicolour ball) worth `CONFIG.scoring.ballPoints` (10). Coins pay their own points in `CONFIG.coin.kinds`: gold coin (CADG) 500 and silver coin (GIDDY) 50, with gold the rare one. Each coin a crate gives is rolled on its own, so a crate can give gold and silver together. The gold chance (`CONFIG.coin.mix`, default 15%, kept between 5% and 40%) rises when the player is behind (more popped than caught, as a share of the targets) and falls when they are ahead, which is the lever for tuning the win/loss ratio (`World.goldChance()`). A caught card adds its attack (power) and defense **added together** (`CONFIG.card.kinds[].points`, computed from `power + defense`): Bahbreh 825, Armoured Bahbreh 1650, King Laine 2000, the biggest prizes in the game (a gold coin is 500). Card points are the total of the cards' values. A win also pays a time bonus (`CONFIG.scoring.timeBonus`). `summary().points` = ball points + coin points + card points + time bonus; the server's `Replay.verify` rejects a different claimed `points`. All values are placeholders.
 
 ## Difficulty
 
@@ -148,14 +153,14 @@ A theme can add `animations.hero`: one sprite sheet of equal square frames (`pat
 ## Round endings
 
 - **Lose, animated (default):** the action pauses, the camera zooms in on her (facing forward) and stays there while the game-over overlay (`GameOverOverlay`: title, points, short stats) fades in over her. One tap fades the overlay, zooms the camera back out and fades in the full results panel (the plain summary); the next tap goes to the menu. `CONFIG.gameOver.summaryAfterZoom = false` skips the summary. With no taps the zoomed screen moves on to the results by itself after `autoSummarySeconds` (4), and the results show "Back to menu in Ns" underneath and return to the menu after `autoMenuSeconds` (10). A tap skips any wait. The countdown also shows after a win.
-- **Lose, plain:** with "Animated game over" switched off in Settings, losing goes straight to the full results panel (`Banner`) with no zoom.
+- **Lose, plain:** with "End game animation" switched off in Settings, losing goes straight to the full results panel (`Banner`) with no zoom.
 - **Win:** she holds the ball up while rainbow (EXPB colour) confetti falls (`Effects.confetti`).
 - **Shadow:** every character shares `assets/shared/shadow.png`; a theme can override it with its own `images.shadow`.
 
 ## Home screen, settings, profile and leaderboard
 
 - The home screen has a slim top bar (`MenuTopBar`): the player's picture and name on the left (a guest silhouette and "Guest" until an account is connected), a leaderboard button and a settings gear on the right.
-- **Settings** (`SettingsScreen`): a list of switches. For now one: *Animated game over*. Add a switch with one line in `ROWS` plus a default in `CONFIG.settingsDefaults`. Saved through the host's `storage.getSettings / setSettings`, or the browser if the host gives none.
+- **Settings** (`SettingsScreen`): a list of switches. For now one: *End game animation*. Add a switch with one line in `ROWS` plus a default in `CONFIG.settingsDefaults`. Saved through the host's `storage.getSettings / setSettings`, or the browser if the host gives none.
 - **Leaderboard** (`LeaderboardScreen`): tabs *Top points* and *Top time*, a filter *All time* / *This week*, and up to 8 rows with rank, picture, name and value; the player's own row is highlighted. The host supplies the rankings with `leaderboard: ({ metric: 'points' | 'time', period: 'all' | 'week' }) => rows` (rows are `{ rank, name, value, isYou }`, fastest time first for `time`; a Promise is fine). Without it the screen shows this device's own best rounds (`GB.localLeaderboard`, from the last 50 rounds saved in local storage; Top time counts wins only), labelled as such, so a guest still sees their progress. Loading, empty and error states are built in. The rankings themselves must come from a server that replays rounds (see *Checking a round on the server*).
 - **Profile:** until an account system exists it opens a short notice (`NoticeScreen`). A host app can take them over: pass `profile: { id, name, avatarUrl }` and `onAction: (name) => true` (`name` is `'profile'` or `'leaderboard'`); returning `true` means the host is showing its own screen and the game stays out of the way. The leaderboard itself belongs on the server; the game only needs to ask the host to open it.
 - Buttons and round icon buttons come from `src/view/ui.js`, so every screen matches.
@@ -198,11 +203,11 @@ A ball can be pinched between two sheep, or between a sheep, a shelf and a side 
 | Sheep | a tap on a sheep (it hops), and on its own every 14 to 26 s | A nasal "meh-eh-eh" bleat, deeper for Armoured Bahbreh, a slightly different pitch per sheep. A sheep answers at most every 1.2 s, any two bleats are 0.45 s apart (so multi-touch cannot make a wall of noise), and the idle bleat waits 5 s after any other. |
 | Chest, good | a chest gives balls, coins or a card | A magical harp sweep and twinkle. |
 | Chest, bad guy | a chest releases a sheep | A silly low "dun-dun-DUUUN" with a crash. |
-| Menu | button taps, swiping characters, a card turning in the card book | Tick, swish and paper flip. Own switch (`menuSounds`). |
+| Menu | button taps, swiping characters, a card turning in the card book | Tick, swish and paper flip. Follows the one Sound effects switch. |
 | Round over | win or lose | A rising fanfare, or a gentle comical "wah wah wah". |
 | Sky tap | a ball is dropped | A soft, quiet blip. |
 
-Settings (Settings screen, saved with the other settings): `soundEffects` (on/off), `menuSounds` (on/off), `sheepSounds` (on/off), `volume` (LOW 0.3, MED 0.65, HIGH 1). A host can pass its own values through `getSettings`. To change a sound, edit its method in `sound.js`; to add one, add a method and call it from `WorldView.onEvent`.
+Settings (Settings screen, saved with the other settings): `soundEffects` (on/off: the one switch for every effect; turning it on or off also sets `menuSounds` and `sheepSounds`), `volume` (LOW 0.3, MED 0.65, HIGH 1). A host can pass its own values through `getSettings`. To change a sound, edit its method in `sound.js`; to add one, add a method and call it from `WorldView.onEvent`.
 
 ## Clean-up pass (0.9.0)
 
@@ -224,3 +229,72 @@ Checked by reading the code and by tests (134 pass):
 ## Phaser is kept in this folder (Dec 16, 2026)
 
 Phaser 3.80.1 is stored in `vendor/phaser/phaser.min.js`, with its MIT licence in `vendor/phaser/LICENSE.md`, instead of loading from cdnjs. The game then loads even when that site is down, and no outside site sees a player's IP address. The file is the unchanged `dist/phaser.min.js` from the official npm package `phaser@3.80.1` (package integrity checked against the npm registry). Phaser is the game's only library and is used only by `src/view/` and the scene; `src/sim/` stays Phaser-free. To upgrade, replace both files with the same files from a newer official release and run the tests.
+
+## Rotation and portrait lock (Dec 16, 2026)
+
+`src/core/viewport.js` fixes the game staying small after rotating to landscape and back: a phone reports its new size a moment after it turns, so the game now measures again on every resize and several times just after a rotation, and whenever its own box changes size. The game is portrait only: it asks the phone to lock to portrait (Android allows this only in full screen or an installed app; iPhone never does). Where that is refused, a touch screen held sideways shows "Turn your phone upright to play" and the game waits underneath, then carries on and re-measures when turned back. Computers and mouse screens are never blocked. The host's `pause()`/`resume()` and this hold use separate flags so they cannot undo each other.
+
+## Version 1.0.0 (Dec 16, 2026)
+
+First full release. `GB.VERSION` and `package.json` are 1.0.0; level1 stays at version 14 (no rules changed in this step).
+
+- **Coming-soon characters:** `locked: true` on the Buster and Rex themes (`src/themes/`). On the character select they are still swipeable, so players can see them, but the portrait is dimmed with a cream outline padlock on a round badge (the same padlock style as Trip Sheet's locked colour themes: rounded body, arched shackle, keyhole dot; drawn in code as `ui/lock`). The blurb reads "Coming soon". A tap on the portrait, or on START (also dimmed), shakes the portrait, badge and START (left 7, right 6, left 4, right 3, back, over 0.4 s: the Trip Sheet shake) with a rattle sound and a "Coming soon" pop. `GameScene.startRound` also refuses a locked theme. To unlock a character, delete its `locked: true` line.
+- **Help guide (?):** a question-mark button at the top of the home screen (left of the trophy) opens `HelpScreen` (`src/view/helpScreen.js`): four swipeable pages (How to play, Watch out, Streaks!, Points) with dots and arrows, pictures from the current world, a gentle bob, staggered slide-in and glowing streak tiles. The numbers (balls to win, lives, streak steps, points) are read from `CONFIG`, so the guide follows any tuning. BACK returns to the home screen. With Motion effects off the pages just appear.
+
+## Swings, streaks and saves (0.10.0, Dec 16, 2026)
+
+Level 1 is now **version 4**: these change how a round plays out, so older replays no longer match.
+
+- **Giddy is the character shown on load** (`src/main.js`); the select screen still swipes through Buster, Rex and Giddy.
+- **Gold coin (CADG) is worth 500** (was 100); silver (GIDDY) stays 50. In the score area a gold coin shows a gold **+500** that grows like a "Pow!" and settles; a silver coin shows a plain silver **+50** that does not grow. Points are added to the total as before (`ScoreFx.points`).
+- **Chest swing:** when a chest opens, a heart floats up and fades, while a glowing bouncy ball (EXPB) swells to normal size and is sucked into the Balls target number with a fade of glow and a puff of magic sparkles (`LifeFx.gain`, `Effects.sparkle`), with a "1-up" jingle (`Sound.lifeUp`), and the round moves in the player's favour: `CONFIG.rules.chestSwing` = `{ toWin: 1, lives: 1 }`, so 30 to win becomes 29 and 15 lives becomes 16. A chest that gives **coins** helps twice as much (`CONFIG.rules.coinChestSwing` = `{ toWin: 2, lives: 2 }`: 28 and 12). A Bahbreh touch costs one step and a Bahteh touch two. Opening many chests keeps helping.
+- **Sheep chests:** when a ball opens a chest with a sheep in it, the ball is bounced up off the lid (so it is not dropped onto the sheep; event `ball_saved` with `by: 'chest'`), the chest shakes for `CONFIG.chest.sheepRevealDelay` (0.9 s; the sheep is trying to get out) with rattling sounds, then bursts open in a cartoon puff of smoke (`Effects.shake`, `Effects.smoke`) and the sheep appears. A chest with a sheep gives no chest bonus.
+- **Bahbreh swing:** the first touch on a regular (small) Bahbreh, after a chest has released it, costs the player: `CONFIG.rules.bahbrehSwing` = `{ toWin: 1, lives: 1 }` means one more ball to win and one life fewer. This happens **once per spawned sheep** (`World.hitBahbreh`, event `bahbreh_hit`); later touches just bounce. The view shows a skull (not a heart, so it cannot be mistaken for an extra life) that squeezes in, swells and splits from the bottom along a Z-shaped crack, the halves swinging open, falling and fading (`LifeFx.loss`), with a cracking sound (`Sound.lifeLoss`). The icons are drawn in code into small canvas textures (`LifeFx.ensureIcons`). A sheep can never end a round by itself: lives never drop to the ones already used, and the target never drops to what is already caught (`World.shiftRules`). The live numbers are `world.ballsToWin` and `world.maxLost`; the HUD, the difficulty curve, the gold-coin assist and the round summary all use them instead of `CONFIG.rules`.
+- **Chest spots and the backup spot (level1 version 7):** a chest that burst open comes back after 10 s at its own spot. If that time is up and the spot is blocked (a walking Bahbreh of any kind is on that platform, so never two on one platform, or another chest is there), it appears on the first free **backup spot** (`level.spareChests`; level1 has one on the lower-left shelf) instead. If every spot is taken it waits. It still tries its own spot first next time (`Chest.home`). The `chest_respawned` event carries `spare: true/false`.
+- **Sheep categories:** every sheep kind has a `category` in `CONFIG.sheep.kinds`. **Walkers** (Bahbreh, Armoured Bahbreh; `src/sim/sheep.js`) walk and jump on their platform. **Hoppers** (the **Bahteh**; `src/sim/bahteh.js`, which extends the walker body so balls bounce off it the same way) float a little above their platform and glide along it, then at random moments stop and **sway and crouch** (event `sheep_shaking`, with the chest's rattle sound) and **hop** (event `sheep_hopped`): in an arc to another platform that no other sheep is on (60% of the time, `platformHop`; it lands clear of a closed chest, and `hopToChestPlatforms: false` keeps it off chest platforms altogether), otherwise straight up and down by `upDownPx` (never into the sky zone). It has no wings. Tuning is all in its config line (`walk`, `hover`, `bob`, `glideMs`, `shakeMs`, `hopSpeed`, `platformHop`, `upDownPx`). The backup chest spot releases a Bahteh (`releases: 'bahteh'` on the spot); a Bahteh is never drawn from the random mix (`weight: 0`). The first touch costs once, like a Bahbreh. It uses the Bahbreh picture, with a soft blue glow behind it (`kind.glow`), until it has art of its own. Before a hop it sways smoothly side to side while crouching a little, as if about to spring (`WorldView.windUp`); chests keep their own sharper rattle. While it is on (or hopping to) a platform, no chest respawns there.
+- **Bars and spikes are brushed metal:** light steel with a bright top edge and rivets (bars), and a steel star with a glowing red hub (spikes), drawn in code from `CONFIG.art.metal` so they stand out on every dark world. Supply `images.bar` / `images.spike` in a theme to use your own art instead.
+- **Card rarity flare:** how a card shows when collected depends on its rarity (`CONFIG.card.rarity`; drawn by `Effects.cardReveal`, with `Sound.cardFlare`). Common: a quiet silver COMMON tag. Uncommon: a bigger card (1.2x), green UNCOMMON tag, a green aura behind it and a sparkle burst, plus a two-note shimmer. Rare: the biggest card (1.55x), a gold pop-in RARE tag, a pulsing rainbow aura, a large sparkle burst, a rain of confetti, a rising fanfare, and it stays longest. The card book colours each rarity label the same way and shows a big tag over the large card.
+- **Card rarity:** every card kind has a `rarity` in `CONFIG.card.kinds`: Bahbreh **Common**, Armoured Bahbreh **Uncommon**, King Laine **Rare**. It shows in the card book (grid and detail) and on the reveal when a card is collected. It goes with the drop weight (5 : 2 : 1 of the cards a chest drops). Points are power plus defense: 825, 1,650 and 2,000.
+- **Balance (level1 version 8):** the gold-coin catch-up is kept (`CONFIG.coin.mix.assist`, so a player who is behind sees more gold) but capped: `goldMax` is now 25% (was 40%). Cards drop half as often (chest outcome weight 0.5 instead of 1, about 1 chest in 17). Chest swing is one step, two for a chest that gives coins (rounds were too easy to win at two for every chest). All three are single numbers in `src/config.js` to retune.
+- **HUD:** the Balls and Lost counters are spread along the top, the timer is top right, and points sit underneath on the left. The number after the slash in each counter (balls to win, lives allowed) is bigger, green when the round has moved in the player's favour and red when against, and a "-1" / "+1" pops to the right of it (`ScoreFx.deltas`) together with the heart or skull effect. The counters glide smoothly through colours as the round goes (`CONFIG.hud`, blended by `GB.Color.ramp`): Lost goes green, amber at 40% of the lives used, red at 70%; Balls goes from the normal colour, amber at 40% of the target, green at 80%. The left-hand number flashes and pops when it goes up: green for a ball caught, red for a life lost (`ScoreFx.flash`). A target number shows how far the round has been swung from its start value: tinted green for each step in the player's favour, red against, full colour at `hud.swingSteps` (3) steps, and back to the normal colour when the swing is undone (so 29 turns normal again if a sheep puts it back to 30).
+- **Armoured Bahbreh save:** a touch used to always pop the ball. Now `CONFIG.sheep.saveChance` (35%) of touches fling the ball high (`saveLaunch` 420 px/s) and it is safe from the sheep for `saveSeconds` (0.5 s), shown as a blue "Saved!". The roll uses the round's seeded random numbers, so replays still agree.
+- **Streak (counted by the rules, level1 version 14):** catching balls close together (gap at most `CONFIG.streak.gapSeconds`, 1 s) counts a streak (`src/sim/streak.js`, owned by the World so replays agree). From `CONFIG.streak.min` (8) in a row a "STREAK xN" banner shows with "2x POINTS" under it, bigger with every ball (`ScoreFx.streak`). **The multiple climbs with the run** (`CONFIG.streak.tiers`): 2x from the 8th catch, 3x from the 12th, 4x from the 16th, 5x from the 20th, applied to each ball's 10 points (balls only; coins and cards are not multiplied). A pause longer than the gap ends it. A 14-run pays 4 balls at 2x and 3 at 3x: +40 +60 = 100 extra instead of the old flat 70. The World keeps `bestStreak` and `ballsByMultiplier` (balls caught per multiple); the results screen has a STREAK section: "Best: N in a row" and one line per multiple ("2x streak balls × 4 = 80"; the multiple is cyan like the in-game "2x POINTS" and grows a little with each step, the words and points are the streak's yellow, and the quantity is plain white), so each point can be traced. The ball rows under COINS list only the balls caught at 1x.
+- **Streak fire:** while a streak runs, every ball on screen gets a flickering fiery aura (a wide halo, hotter colour at each multiple, and a yellow core) that fades in as the streak starts and fades out when it ends (`WorldView.stepFire` / `fireGlow`, tuned in `CONFIG.streak.fire`).
+- **Final counters:** the round can end on the very step that changes a counter, before the HUD was redrawn, so it used to freeze one short (14/15). `finishRound` now redraws once more with `end` = 'won' or 'lost' (`Hud.update({ end })`): the full 15/15 (loss) shows both numbers red, the full 30/30 (win) both green.
+- **Lost-ball effect:** a ball popped by a spike or the Armoured Bahbreh flashes red and swells, a soft red glow blooms where it was, a red ring shoots out from the ball's edge and shards fly outward from its rim (`Effects.pop`, tuned in `CONFIG.pop`). The first pop of a run also gives a soft 100 ms screen shake; a pop shakes when the previous pop was at least `shakeQuietMs` (1.8 s) ago, and in a long fast chain there is still one shake every `shakeEveryMs` (3 s) at most, so a string of pops stays calm. With Motion effects off only the red flash and glow remain.
+- **Ball chime ladder:** quick catches climb a happy ladder and roll over to the bottom after two octaves, instead of staying on the top note; a pause of `Sound.BALL_GAP` (0.7 s) starts again low.
+- **Portrait only and rotation fix:** see the previous section.
+
+## Screen shapes (View, Dec 16, 2026)
+
+The picture adapts to any screen without stretching anything. The playfield is always 360 x 640 and stays anchored to the bottom. On a taller phone the picture grows taller instead, and the extra room is added at the top.
+
+- `src/core/view.js` (`GB.View`) works out the extra height (`extra`, capped by `CONFIG.view.maxExtra`, 260). Wide screens get 0 and keep side bars.
+- The backdrop repeats a mirrored copy of the picture above the playfield, so there is no empty band.
+- The sky tap area reaches up into that extra room. Balls can be dropped higher there, but the rules and the replay limit are the same on every device (`world.drop` uses `view.maxExtra`).
+- Full-screen shades use `GB.ui.coverRect`. Menu, card book and settings are lifted to the middle with `View.shift()`.
+- The old iPhone safe-area padding on the page was the cause of the gap at the top (and the offset splash). It is removed. The page and `#game` now fill the whole screen.
+- The score bar (`Hud.place()`) starts at `View.top()`, just under the phone's notch (`View.inset`, measured from the browser's safe-area value in host.js). Balls, Lost and the timer each get a fixed slot sized for their widest value, with equal gaps between them, so nothing overlaps on any screen. The "Tap the sky" message fades out over 0.4 s.
+- Personal best: the timer glows gold, softly and slowly, in the last 10 s before the best winning time (`CONFIG.hud.bestGlow`, `Hud.setBest/startGlow/stopGlow`). A new best slams "New Best Time!" into the timer area (`ScoreFx.newBest`).
+- The "2x POINTS" line is its own text centred under the streak in a cool colour (`CONFIG.hud.streakBonus`), so only the streak grows. In the card reveal the name hangs from the rarity tag with equal 3-unit gaps (card to tag, tag to name) and the whole thing is kept 8 units inside the screen edge.
+- Card showcase (`view/cardShowcase.js`, `CONFIG.showcase`): when cards were collected the results hold 3 s with the cards shown small under the balls and coins (a tap skips the wait), then a glowing line drags up and hides the balls and coins while the first card grows and flips; each different card zooms in and slams down (shake, ring, its rarity label and flare). Swipe left or right to browse, tap to go back to the results. The "Back to menu" countdown waits while the cards are shown. The CARDS section of the results is `{ heading, headingValue, thumbs }` (Banner draws the small cards and lists them in `banner.thumbs`).\n- The intro (`Splash`) now waits for the game behind it (`bridge.whenReady`, resolved at the end of `GameScene.create`) before it fades out, with a small pulsing LOADING if the phone is slow. That was the cause of the plain purple screen that sometimes showed after the intro: the pictures were still loading. It gives up waiting after 20 s.
+- The home screen shows BEST TIME and BEST SCORE in two columns: a small label over a bigger gold number with a slow glow (`CONFIG.menu`). Best score = the highest points of any round on this device (`HostBridge.bestScore()`). In a round the points glow gold from 85% of the best score, and a new best score slams "New Best Score!" under the points (like "New Best Time!" under the timer).
+- Card showcase extras: a card the player did not have before this round slams "NEW CARD!" in from the camera above it (for the first card, while the back is still showing, before the flip). The card screen has its own 10 s "Continuing in" countdown (`CONFIG.showcase.autoContinueSeconds`); swiping restarts it.
+- Settings: one Sound effects switch (it also sets `menuSounds` and `sheepSounds`), and "End game animation" (was "Animated game over").
+- Level 1 is now version 13 because the drop limit changed.
+
+## Where the effects live (code pass, 0.10.0)
+
+Animations are grouped by what they are about, so each has one obvious home:
+
+| What | File | Entry points |
+| --- | --- | --- |
+| General one-shots (glow, absorb into the hand, pop, squash, shake, smoke, card flip, confetti, floating text) | `src/view/effects.js` | `Effects.*` |
+| Score animations on the HUD: points pop (gold grows, silver plain), +1/-1 beside the counters, streak banner | `src/view/scoreFx.js` | `hud.fx.points()`, `.deltas()`, `.streak()` |
+| Life animations: heart and glowing ball (gain), skull cracks apart (loss), icons drawn in code | `src/view/lifeFx.js` | `LifeFx.gain()`, `LifeFx.loss()` |
+| Streak counting and bonus (no drawing) | `src/sim/streak.js` | `StreakTracker`, used by `World.catchBall` |
+| Sounds (all made in code) | `src/view/sound.js` | `scene.sfx.*` |
+| Which event triggers which effect and sound | `src/view/worldView.js` | `onBallEvent`, `onCollectEvent`, `onChestEvent`, `onSheepEvent`, `onLifeEvent`, via the `EVENT_HANDLERS` table |
+| Colours of the score counters and +1/-1 | `src/config.js` | `CONFIG.hud` |
+
+The simulation (`src/sim/`) never touches any of these: it only emits events. To add an effect, handle its event in the matching `on...Event` group (or add a group and a line in `EVENT_HANDLERS`), and put the drawing in the file for its category.

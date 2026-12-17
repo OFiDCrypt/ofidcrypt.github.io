@@ -33,7 +33,7 @@
 
       const have = kinds.filter(k => owned[k.id] > 0).length;
       const parts = [
-        this.scene.add.rectangle(width / 2, height / 2, width, height, theme.colors.menuDim, 0.97),
+        GB.ui.coverRect(this.scene, theme.colors.menuDim, 0.97),
         this.text(width / 2, 44, 'Card collection', { fontSize: '30px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 }),
         this.text(width / 2, 80, `${have} / ${kinds.length} collected`, { fontSize: '16px' }),
         this.text(width / 2, 108, 'Cards drop from chests. Tap one you own to look closer.', { fontSize: '12px', wordWrap: { width: 300 } }),
@@ -48,7 +48,7 @@
         else card.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.showDetail(kind, count));
         parts.push(card);
         parts.push(this.text(x, y + CARD_H / 2 + 16, count ? kind.name : '???', { fontSize: '13px', fontStyle: 'bold' }));
-        parts.push(this.text(x, y + CARD_H / 2 + 34, count ? `Power ${kind.power}${count > 1 ? `  ·  x${count}` : ''}` : 'Not found yet', { fontSize: '12px' }));
+        parts.push(this.text(x, y + CARD_H / 2 + 34, count ? `${kind.rarityLabel}${count > 1 ? `  ·  x${count}` : ''}` : 'Not found yet', { fontSize: '12px', fontStyle: count ? 'bold' : 'normal', color: count ? GB.CONFIG.card.rarity[kind.rarity].color : '#ffffff' }));
       });
 
       const back = new GB.Button(this.scene, { x: width / 2, y: 604, label: 'BACK', variant: 'primary', tint: theme.colors.menuButton, onClick: () => this.hide() });
@@ -56,22 +56,24 @@
       parts.push(...back.parts);
 
       parts.forEach(p => this.layer.add(p));
-      this.layer.setVisible(true);
+      this.layer.setY(GB.View.shift()).setVisible(true);
       this.isOpen = true;
     }
 
     /** One card large: it flips face up and shows its numbers. Tap anywhere to put it back. */
     showDetail(kind, count) {
       const { width, height } = GB.CONFIG;
-      const scene = this.scene, theme = this.theme, w = 200, h = 300, cx = width / 2, cy = 290;
+      const scene = this.scene, theme = this.theme, w = 200, h = 300, cx = width / 2, cy = 290 + GB.View.shift();
       this.closeDetail();
       if (scene.sfx) scene.sfx.flip();
 
-      const shade = scene.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.8).setDepth(13).setInteractive();
+      const shade = GB.ui.coverRect(scene, 0x000000, 0.8).setDepth(13).setInteractive();
       const card = scene.add.image(cx, cy, GB.texKey(theme, 'cardBack')).setDisplaySize(w, h).setDepth(14);
       const info = this.text(cx, cy + h / 2 + 34, `${kind.name}${count > 1 ? `  x${count}` : ''}\nPower ${kind.power}  ·  Defense ${kind.defense}  ·  ${kind.points} pts`, { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 })
         .setDepth(14).setAlpha(0);
-      this.detail = [shade, card, info];
+      const st = GB.CONFIG.card.rarity[kind.rarity];
+      const tag = this.text(cx, cy - h / 2 - 24, st.tag, { fontSize: Math.round(st.tagSize * 1.2) + 'px', fontStyle: 'bold', color: st.color, stroke: st.stroke, strokeThickness: 4 }).setDepth(14).setAlpha(0);
+      this.detail = [shade, card, info, tag];
       shade.on('pointerdown', () => this.closeDetail());
 
       scene.tweens.add({ targets: card, scaleX: 0, duration: 120, ease: 'Sine.easeIn', onComplete: () => {
@@ -79,7 +81,7 @@
         card.setTexture(GB.texKey(theme, kind.slot)).setDisplaySize(w, h);
         const full = card.scaleX;
         card.scaleX = 0;
-        info.setAlpha(1);
+        info.setAlpha(1); tag.setAlpha(1);
         scene.tweens.add({ targets: card, scaleX: full, duration: 160, ease: 'Sine.easeOut' });
       } });
     }

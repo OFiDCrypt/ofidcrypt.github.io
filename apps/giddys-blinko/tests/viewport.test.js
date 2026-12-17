@@ -1,0 +1,49 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+require('../src/core/viewport.js');
+const { Viewport } = globalThis.GB;
+
+function fakeWin(w, h, touch) {
+  const l = {}, made = [];
+  const win = {
+    innerWidth: w, innerHeight: h,
+    matchMedia: () => ({ matches: touch }),
+    addEventListener: (n, f) => { (l[n] = l[n] || []).push(f); },
+    removeEventListener: (n, f) => { l[n] = (l[n] || []).filter(x => x !== f); },
+    setTimeout: (f) => { return 0; }, clearTimeout() {},
+    screen: { orientation: { lock: () => Promise.reject(new Error('refused')) } },
+    document: { body: { appendChild: e => made.push(e), }, createElement: () => ({ style: {}, parentNode: null }) },
+    fire: n => (l[n] || []).slice().forEach(f => f()), made,
+  };
+  win.document.body.removeChild = () => {};
+  return win;
+}
+
+test('a touch phone held sideways is held; upright it is released and re-measured', () => {
+  const win = fakeWin(360, 640, true), calls = [];
+  const v = Viewport.watch({}, { win, refresh: () => calls.push('refresh'), pause: () => calls.push('pause'), resume: () => calls.push('resume') });
+  assert.strictEqual(v.held, false);
+  win.innerWidth = 640; win.innerHeight = 360; win.fire('orientationchange');
+  assert.strictEqual(v.held, true);
+  assert.ok(calls.includes('pause'));
+  win.innerWidth = 360; win.innerHeight = 640; calls.length = 0; win.fire('orientationchange');
+  assert.strictEqual(v.held, false);
+  assert.ok(calls.includes('resume') && calls.includes('refresh'), 'it measures again after coming back upright');
+  v.destroy();
+});
+
+test('computers and mouse screens are never blocked, however wide', () => {
+  const win = fakeWin(1280, 720, false), calls = [];
+  const v = Viewport.watch({}, { win, refresh() {}, pause: () => calls.push('pause') });
+  assert.strictEqual(v.held, false);
+  assert.deepStrictEqual(calls, []);
+});
+
+test('a refused portrait lock does not break anything, and destroy stops listening', () => {
+  const win = fakeWin(360, 640, true);
+  const v = Viewport.watch({}, { win, refresh() {} });
+  v.destroy();
+  win.innerWidth = 640; win.innerHeight = 360; win.fire('resize');
+  assert.strictEqual(v.held, false);
+});

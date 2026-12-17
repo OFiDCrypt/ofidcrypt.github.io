@@ -26,11 +26,13 @@
       if (p.y - p.h / 2 < layout.skyHeight || p.y + p.h / 2 > height - layout.groundHeight) e.push(`${at}: must sit between the sky zone and the ground`);
     });
 
-    list('chests', (c, at) => {
+    const chestSpot = (c, at) => {
       const plat = Array.isArray(lv.platforms) ? lv.platforms[c && c.platform] : null;
       if (!plat) { e.push(`${at}: platform index does not exist`); return; }
       if (!num(c.offsetX) || Math.abs(c.offsetX) > plat.w / 2) e.push(`${at}: offsetX must be a number within the platform width`);
-    });
+    };
+    list('chests', chestSpot);
+    if (lv.spareChests !== undefined) list('spareChests', chestSpot);   // optional: extra spots a chest can come back at
 
     list('bars', (b, at) => { if (![b && b.x, b && b.y, b && b.spin].every(num)) e.push(`${at}: x, y, spin must be numbers`); });
     list('spikes', (s, at) => { if (![s && s.x, s && s.y, s && s.speed].every(num)) e.push(`${at}: x, y, speed must be numbers`); });

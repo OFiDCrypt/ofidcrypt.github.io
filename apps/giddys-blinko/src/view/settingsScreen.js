@@ -7,24 +7,16 @@
 
   const ROWS = [
     {
-      key: 'animatedGameOver', label: 'Animated game over',
-      note: 'Zoom in on your character when you lose. Off shows the plain results screen.',
+      key: 'animatedGameOver', label: 'End game animation',
+      note: 'Zoom in on your character at the end of a game. Off shows the plain results screen.',
     },
     {
       key: 'motionEffects', label: 'Motion effects',
       note: 'Fades, zooms, confetti and the intro. Off makes everything happen at once.',
     },
     {
-      key: 'soundEffects', label: 'Sound effects',
-      note: 'Coins, bouncy balls, pops and cards. Starts after your first tap.',
-    },
-    {
-      key: 'menuSounds', label: 'Menu sounds',
-      note: 'Button taps, swiping between characters and card flips.',
-    },
-    {
-      key: 'sheepSounds', label: 'Sheep sounds',
-      note: 'Bahbreh bleats now and then while it is on the shelf.',
+      key: 'soundEffects', label: 'Sound effects', also: ['menuSounds', 'sheepSounds'],   // one switch for every effect: game, menus and sheep
+      note: 'Coins, balls, pops, cards, menu taps and sheep. Starts after your first tap.',
     },
     {
       key: 'volume', label: 'Volume', choices: [['LOW', 0.3], ['MED', 0.65], ['HIGH', 1]],
@@ -84,6 +76,7 @@
 
     toggle(key) {
       this.settings[key] = !this.settings[key];
+      (ROWS.find(r => r.key === key).also || []).forEach(k => { this.settings[k] = this.settings[key]; });   // the other sound switches follow
       this.save(this.settings);
       this.paint(key);
     }

@@ -12,10 +12,10 @@ test('gold and silver coins keep their labels and pay their own points', () => {
   run(world, 20);
   assert.equal(world.coinCount, 3);
   assert.deepEqual(world.coinsByKind, { CADG: 2, GIDDY: 1 });
-  assert.equal(world.coinPoints(), 2 * 100 + 50, 'gold 100, silver 50');
+  assert.equal(world.coinPoints(), 2 * 500 + 50, 'gold 500, silver 50');
   const first = events.find(e => e.type === 'coin_collected');
   assert.equal(first.data.symbol, 'CADG');
-  assert.equal(first.data.points, 100);
+  assert.equal(first.data.points, 500);
 });
 
 test('weighted coin art pick is deterministic and covers all kinds', () => {
@@ -37,12 +37,12 @@ test('time bonus is paid on a win only and added to the points', () => {
   world.coinCount = 3; world.coinsByKind.CADG = 3;
   world.status = 'won'; world.elapsed = 20;
   assert.equal(world.timeBonus(), 400);
-  assert.equal(world.points(), 700);
+  assert.equal(world.points(), 1900);
   world.elapsed = 90;
   assert.equal(world.timeBonus(), 0);
   world.status = 'lost'; world.elapsed = 5;
   assert.equal(world.timeBonus(), 0);
-  assert.equal(world.points(), 300);
+  assert.equal(world.points(), 1500);
 });
 
 test('replay rejects an inflated points claim', () => {
@@ -72,6 +72,42 @@ test('an opened chest comes back after the respawn time, in the same place', () 
   const back = world.chests.find(c => c.x === x && c.y === y);
   assert.ok(back && back !== chest && back.state === 'closed');
   assert.equal(events.filter(e => e.type === 'chest_respawned').length, 1);
+});
+
+test('a chest never respawns on an armoured sheep: it uses a free spare spot, or waits if there is none', () => {
+  const level = JSON.parse(JSON.stringify(GB.levels.level1));
+  const run = (lvl) => {
+    const { world, events } = recordEvents(lvl);
+    world.reset(5);
+    const chest = world.chests[0], dt = GB.CONFIG.step;
+    world.openChest(chest);
+    const sheep = world.spawnSheep(chest);
+    Object.assign(sheep, { kind: GB.CONFIG.sheep.kinds.find(k => k.pops), x: chest.x });
+    sheep.update = () => {};   // hold the armoured sheep still on the chest's home spot
+    for (let i = 0; i < Math.ceil((GB.CONFIG.chest.respawnSeconds + 1.5) / dt); i++) world.step(dt);
+    return { world, events, chest, sheep, dt };
+  };
+  // With a spare spot on the lower shelf the chest still comes back on time, there.
+  const a = run(level);
+  const back = a.world.chests.find(c => c.id !== a.chest.id && c.def === level.spareChests[0]);
+  assert.ok(back, 'the chest came back on the spare spot');
+  assert.equal(a.events.find(e => e.type === 'chest_respawned').data.spare, true);
+  assert.equal(back.home, a.chest.home, 'its home is still the original spot');
+  // Without a spare it waits, then returns home once the sheep leaves.
+  const noSpare = JSON.parse(JSON.stringify(level)); delete noSpare.spareChests;
+  const b = run(noSpare);
+  assert.equal(b.world.chests.some(c => c.home === b.chest.home), false, 'still waiting');
+  b.world.removeSheep(b.sheep);
+  b.world.step(b.dt);
+  assert.equal(b.world.chests.some(c => c.def === b.chest.home), true, 'comes back home once clear');
+});
+
+test('a spare spot that already holds a chest is not used twice', () => {
+  const level = JSON.parse(JSON.stringify(GB.levels.level1));
+  level.spareChests = [{ platform: 1, offsetX: 5 }];   // the same spot as chest #2, which is closed and sitting there
+  const { world } = recordEvents(level);
+  world.reset(5);
+  assert.equal(world.spotTaken(level.spareChests[0]), true);
 });
 
 test('all three characters are valid themes and their art files exist', () => {
@@ -108,8 +144,8 @@ test('collecting a card scores its points and flips it', () => {
   world.spawnCard(300, 500, 0, 0, armoured);
   run(world, 20);
   assert.deepEqual(world.cardsCollected.slice().sort(), ['armoured', 'bahbreh']);
-  assert.equal(world.cardPoints(), 450 + 900);
-  assert.equal(world.points(), 1350);
+  assert.equal(world.cardPoints(), (450 + 375) + (900 + 750));
+  assert.equal(world.points(), 2475);
   const e = events.find(x => x.type === 'card_collected');
   assert.ok(e.data.name && e.data.points > 0);
 });
@@ -158,4 +194,28 @@ test('the gold chance rises when the player is behind, falls when ahead, and sta
   w.lost = 0; w.caught = GB2.CONFIG.rules.ballsToWin - 1; const ahead = w.goldChance();
   assert.ok(behind > base && ahead < base);
   assert.ok(behind <= m.goldMax && ahead >= m.goldMin);
+});
+
+test('a card is worth its power and defense added together, and cards are the biggest prizes', () => {
+  GB.CONFIG.card.kinds.forEach(k => assert.equal(k.points, k.power + k.defense));
+  assert.deepEqual(GB.CONFIG.card.kinds.map(k => k.points), [825, 1650, 2000]);
+  const gold = GB.CONFIG.coin.kinds.find(k => k.rare).points;
+  assert.ok(GB.CONFIG.card.kinds.every(k => k.points > gold), 'every card pays more than a gold coin');
+});
+
+test('cards are labelled common, uncommon and rare, in step with how often they drop', () => {
+  const kinds = GB.CONFIG.card.kinds;
+  assert.deepEqual(kinds.map(k => [k.id, k.rarityLabel, k.points]), [['bahbreh', 'Common', 825], ['armoured', 'Uncommon', 1650], ['laine', 'Rare', 2000]]);
+  assert.ok(kinds[0].weight > kinds[1].weight && kinds[1].weight > kinds[2].weight, 'rarer cards drop less often');
+});
+
+test('rarity styles: every card kind has a style, and the rarer the card the bigger, longer and fancier its reveal', () => {
+  const st = GB.CONFIG.card.rarity, order = ['common', 'uncommon', 'rare'];
+  GB.CONFIG.card.kinds.forEach(k => assert.ok(st[k.rarity], `${k.id} has a style`));
+  for (let i = 1; i < order.length; i++) {
+    const lo = st[order[i - 1]], hi = st[order[i]];
+    ['scale', 'hold', 'tagSize', 'sparkles', 'confetti'].forEach(key => assert.ok(hi[key] >= lo[key], `${order[i]} ${key}`));
+  }
+  assert.equal(st.rare.aura, 'rainbow');
+  assert.ok(st.rare.confetti > 0 && st.common.confetti === 0);
 });

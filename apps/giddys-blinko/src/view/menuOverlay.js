@@ -10,7 +10,7 @@
 
   class MenuOverlay {
     /** themes = list of theme objects, index = first one shown, onStart(), onChange(theme). */
-    constructor(scene, { themes, index, onStart, onChange, onCards, profile, onProfile, onLeaderboard, onSettings }) {
+    constructor(scene, { themes, index, onStart, onChange, onCards, profile, onProfile, onLeaderboard, onSettings, onHelp }) {
       const { width, height } = GB.CONFIG;
       this.scene = scene;
       this.themes = themes;
@@ -21,11 +21,15 @@
       const theme = themes[index];
       const multi = themes.length > 1;
 
-      this.dim = scene.add.rectangle(width / 2, height / 2, width, height, theme.colors.menuDim, 0.66);
+      this.dim = GB.ui.coverRect(scene, theme.colors.menuDim, 0.66);
       this.title = text(width / 2, 78, theme.title, { fontSize: '36px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
 
       this.avatar = scene.add.image(width / 2, 215, this.avatarKey(theme)).setDisplaySize(160, 160);
       this.ring = scene.add.image(width / 2, 215, 'ui/ring').setDisplaySize(184, 184).setTint(this.accent(theme));
+      // A locked character (theme.locked) shows dimmed with a padlock on it; START and a tap on it shake and say "Coming soon".
+      this.lockBadge = scene.add.image(width / 2, 215, 'ui/icon-bg').setDisplaySize(76, 76).setVisible(false);
+      this.lockIcon = scene.add.image(width / 2, 215, 'ui/lock').setDisplaySize(50, 50).setVisible(false);
+      this.avatar.setInteractive({ useHandCursor: true }).on('pointerdown', () => { if (this.theme.locked) this.rejectLocked(); });
       this.name = text(width / 2, 364, theme.character ? theme.character.name : '', { fontSize: '32px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
       this.blurb = text(width / 2, 402, theme.character ? theme.character.blurb : '', { fontSize: '15px', wordWrap: { width: 260 } });
       this.dots = text(width / 2, 328, '', { fontSize: '20px' });
@@ -35,17 +39,21 @@
       this.left.on('pointerdown', () => this.step(-1));
       this.right.on('pointerdown', () => this.step(1));
 
-      // START and CARDS come from the shared button styles, with a gap between them.
-      this.startButton = new GB.Button(scene, { x: width / 2, y: 466, label: 'START', variant: 'primary', tint: theme.colors.menuButton, onClick: onStart });
-      this.cardsButtonUi = new GB.Button(scene, { x: width / 2, y: 538, label: 'CARDS', variant: 'secondary', icon: 'ui/cardicon', onClick: () => onCards && onCards() });
+      // Equal 17-unit gaps from the blurb down: START (52 high), CARDS (50), the best time/score block (38) and the hint line.
+      this.startButton = new GB.Button(scene, { x: width / 2, y: 455, label: 'START', variant: 'primary', tint: theme.colors.menuButton, onClick: () => (this.theme.locked ? this.rejectLocked(true) : onStart()) });
+      this.cardsButtonUi = new GB.Button(scene, { x: width / 2, y: 523, label: 'CARDS', variant: 'secondary', icon: 'ui/cardicon', onClick: () => onCards && onCards() });
       this.button = this.startButton.label;
       this.cardsButton = this.cardsButtonUi.label;
-      this.best = text(width / 2, 586, '', { fontSize: '16px' });
-      this.hintText = text(width / 2, 616, multi ? 'Swipe to choose a character' : '', { fontSize: '13px' });
+      // Best time and best score: two columns, a small label over a bigger gold number that glows softly.
+      const label = (x, s) => text(x, 571, s, { fontSize: '12px', color: '#c9bdf0' });
+      const value = x => text(x, 591, '', { fontSize: '24px', fontStyle: 'bold', color: GB.CONFIG.menu.bestColor, stroke: '#3a1d00', strokeThickness: 4 });
+      this.bestTimeLabel = label(100, 'BEST TIME'); this.bestTime = value(100);
+      this.bestScoreLabel = label(260, 'BEST SCORE'); this.bestScore = value(260);
+      this.hintText = text(width / 2, 626, multi ? 'Swipe to choose a character' : '', { fontSize: '13px' });
 
-      this.topBar = new GB.MenuTopBar(scene, { profile, onProfile, onLeaderboard, onSettings });
+      this.topBar = new GB.MenuTopBar(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp });
 
-      const parts = [this.dim, this.title, this.avatar, this.ring, this.name, this.blurb, ...this.startButton.parts, ...this.cardsButtonUi.parts, this.best, this.hintText, ...this.topBar.parts];
+      const parts = [this.dim, this.title, this.avatar, this.ring, this.lockBadge, this.lockIcon, this.name, this.blurb, ...this.startButton.parts, ...this.cardsButtonUi.parts, this.bestTimeLabel, this.bestTime, this.bestScoreLabel, this.bestScore, this.hintText, ...this.topBar.parts];
       if (multi) parts.push(this.dots, this.left, this.right);
       this.container = scene.add.container(0, 0, parts).setDepth(10);
       this.refreshText();
@@ -59,7 +67,11 @@
     refreshText() {
       const theme = this.theme;
       this.name.setText(theme.character ? theme.character.name : '');
-      this.blurb.setText(theme.character ? theme.character.blurb : '');
+      this.blurb.setText(theme.locked ? 'Coming soon' : theme.character ? theme.character.blurb : '').setColor(theme.locked ? '#f6e7a8' : '#ffffff');
+      this.avatar.setAlpha(theme.locked ? 0.5 : 1);
+      if (theme.locked) this.avatar.setTint(0x9a90bd); else this.avatar.clearTint();
+      this.lockBadge.setVisible(!!theme.locked); this.lockIcon.setVisible(!!theme.locked);
+      this.startButton.parts.forEach(o => o.setAlpha(theme.locked ? 0.5 : 1));
       this.dots.setText(this.themes.map((_, i) => (i === this.index ? '●' : '○')).join('  '));
       this.dim.setFillStyle(theme.colors.menuDim, 0.66);
       this.startButton.setTint(theme.colors.menuButton);
@@ -77,15 +89,53 @@
       this.refreshText();
       this.onChange(theme);
 
-      const pair = [this.avatar, this.ring];
+      this.stopShake();
+      const pair = [this.avatar, this.ring, this.lockBadge, this.lockIcon];
       this.scene.tweens.add({
         targets: pair, x: cx - dir * 110, alpha: 0, duration: 110,
         onComplete: () => {
           this.avatar.setTexture(this.avatarKey(theme)).setDisplaySize(160, 160);
           pair.forEach(o => { o.x = cx + dir * 110; });
-          this.scene.tweens.add({ targets: pair, x: cx, alpha: 1, duration: 140, ease: 'Quad.easeOut' });
+          this.scene.tweens.add({ targets: pair, x: cx, duration: 140, ease: 'Quad.easeOut' });
+          this.scene.tweens.add({ targets: [this.ring, this.lockBadge, this.lockIcon], alpha: 1, duration: 140 });
+          this.scene.tweens.add({ targets: this.avatar, alpha: theme.locked ? 0.5 : 1, duration: 140 });   // a locked portrait stays dim
         },
       });
+    }
+
+    /**
+     * A locked character was tapped (or START on it): the portrait and padlock shake side to side the way Trip Sheet's locked themes do
+     * (left 7, right 6, left 4, right 3, back, over 0.4 s) and "Coming soon" pops. `button` also shakes the START button.
+     */
+    rejectLocked(button = false) {
+      const scene = this.scene;
+      if (scene.sfx && scene.sfx.rattle) scene.sfx.rattle(0.35);
+      this.shake([this.avatar, this.ring, this.lockBadge, this.lockIcon, ...(button ? this.startButton.parts : [])]);
+      scene.tweens.killTweensOf(this.blurb);
+      this.blurb.setScale(1.25);
+      scene.tweens.add({ targets: this.blurb, scale: 1, duration: 300, ease: 'Back.easeOut' });
+    }
+
+    shake(targets) {
+      this.stopShake();
+      const scene = this.scene, base = targets.map(t => t.x), kf = [0, -7, 6, -4, 3, 0];
+      if (!scene.tweens.addCounter) return;   // (no animation engine: nothing to show)
+      this.shaking = { targets, base };
+      this.shakeTween = scene.tweens.addCounter({
+        from: 0, to: 1, duration: 400,
+        onUpdate: tw => {
+          const i = tw.getValue() * (kf.length - 1), a = Math.min(kf.length - 2, Math.floor(i)), off = kf[a] + (kf[a + 1] - kf[a]) * (i - a);
+          targets.forEach((t, n) => { t.x = base[n] + off; });
+        },
+        onComplete: () => this.stopShake(),
+      });
+    }
+
+    /** End a shake and put everything back where it belongs. */
+    stopShake() {
+      if (this.shakeTween && this.shakeTween.stop) this.shakeTween.stop();
+      this.shakeTween = null;
+      if (this.shaking) { this.shaking.targets.forEach((t, n) => { t.x = this.shaking.base[n]; }); this.shaking = null; }
     }
 
     swipeStart(x) { this.startX = x; }
@@ -100,12 +150,30 @@
     /** Shows how many different cards the player has, e.g. CARDS 2/3. */
     setCardCount(have, total) { this.cardsButtonUi.setLabel(`CARDS  ${have}/${total}`); }
 
-    show(bestTime) {
-      this.best.setText(bestTime ? `Best time: ${bestTime.toFixed(2)}s` : 'No best time yet');
+    show(bestTime, bestScore) {
+      const style = (t, has) => { t.setColor(has ? GB.CONFIG.menu.bestColor : '#8f84b5'); if (t.setShadow) t.setShadow(0, 0, GB.CONFIG.menu.bestColor, has ? 8 : 0, false, has); };
+      this.bestTime.setText(bestTime ? `${bestTime.toFixed(2)}s` : '\u2014'); style(this.bestTime, !!bestTime);
+      this.bestScore.setText(bestScore ? String(bestScore) : '\u2014'); style(this.bestScore, !!bestScore);
+      this.pulse([this.bestTime, bestTime], [this.bestScore, bestScore]);
+      this.fit();
       this.container.setVisible(true);
     }
 
-    hide() { this.container.setVisible(false); }
+    /** A slow, soft glow breathing on the best numbers (only the ones that have a value; off when motion is off). */
+    pulse(...pairs) {
+      const scene = this.scene;
+      if (this.glow && this.glow.stop) this.glow.stop();
+      this.glow = null;
+      const lit = pairs.filter(p => p[1]).map(p => p[0]);
+      if (!lit.length || !scene.tweens.addCounter || !GB.Motion.enabled(scene.settings || {})) return;
+      this.glow = scene.tweens.addCounter({ from: 0, to: 1, duration: GB.CONFIG.menu.pulseMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+        onUpdate: tw => lit.forEach(t => t.scene && t.setShadow(0, 0, GB.CONFIG.menu.bestColor, 4 + tw.getValue() * 12, false, true)) });
+    }
+
+    /** Lift the menu to the middle of a tall picture (the dimmer behind it reaches past both edges). */
+    fit() { this.container.setY(GB.View.shift()); }
+
+    hide() { this.container.setVisible(false); if (this.glow && this.glow.stop) this.glow.stop(); this.glow = null; }
   }
 
   GB.MenuOverlay = MenuOverlay;

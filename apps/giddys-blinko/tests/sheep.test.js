@@ -66,6 +66,8 @@ test('Bahbreh and Armoured Bahbreh: the armoured one is slower, and it pops ball
   assert.ok(iron.radius > plain.radius && iron.walk < plain.walk);
   assert.ok(iron.pops && !plain.pops);
 
+  const keepChance = GB.CONFIG.sheep.saveChance;
+  GB.CONFIG.sheep.saveChance = 0;   // this test is about the pop itself; the save chance has its own test
   const { world, events } = recordEvents(level());
   world.reset(4);
   const big = new GB.Sheep(50, world.platforms[0], 180, iron, world.rng);
@@ -76,6 +78,7 @@ test('Bahbreh and Armoured Bahbreh: the armoured one is slower, and it pops ball
   const popped = events.find(e => e.type === 'ball_popped');
   assert.ok(popped && popped.data.by === 'iron', 'the ball is lost');
   assert.equal(world.lost, 1);
+  GB.CONFIG.sheep.saveChance = keepChance;
 
   // the plain sheep only bounces
   const { world: w2 } = recordEvents(level());

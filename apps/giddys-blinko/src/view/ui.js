@@ -21,7 +21,17 @@
     iconSize: { w: 24, h: 32 },
   };
 
+  /**
+   * A rectangle that covers the whole visible picture however tall the screen is (the playfield plus any extra height above it), even when the panel it belongs to is lifted to the middle of a tall picture.
+   * Use it for dimmers and full-screen panels instead of a 360 x 640 rectangle.
+   */
+  function coverRect(scene, color, alpha) {
+    const { width, height, view } = GB.CONFIG;
+    return scene.add.rectangle(width / 2, height / 2, width, height + 2 * view.maxExtra, color, alpha);   // reaches past the top and bottom, so a panel lifted by GB.View.shift() still covers the picture
+  }
+
   GB.ui = {
+    coverRect,
     /** Text that stays sharp when the canvas is drawn at a higher resolution than the game's own units. */
     text(scene, x, y, message, style) {
       return scene.add.text(x, y, message, Object.assign({ resolution: GB.RES || 1 }, style));
@@ -69,6 +79,18 @@
       g.lineStyle(6, 0xf5c542, 1).strokeCircle(26, 34, 8).strokeCircle(70, 34, 8);
       g.fillRect(44, 54, 8, 14).fillRoundedRect(32, 68, 32, 8, 3);
       g.generateTexture('ui/icon-trophy', 96, 96);
+      g.clear();
+      // Padlock, the same outline style as Trip Sheet's locked colour themes: a cream (#f6e7a8) rounded body and an arched shackle, plus a keyhole dot.
+      g.lineStyle(8, 0xf6e7a8, 1).strokeRoundedRect(20, 44, 56, 40, 8);
+      g.beginPath(); g.moveTo(32, 44); g.lineTo(32, 30); g.arc(48, 30, 16, Math.PI, 0, false); g.lineTo(64, 44); g.strokePath();
+      g.fillStyle(0xf6e7a8, 1).fillCircle(48, 64, 5);
+      g.generateTexture('ui/lock', 96, 96);
+      g.clear();
+      // Question mark for the help button
+      g.lineStyle(10, 0xf5c542, 1);
+      g.beginPath(); g.arc(48, 36, 15, Math.PI, Math.PI * 0.22, false); g.lineTo(48, 56); g.lineTo(48, 60); g.strokePath();
+      g.fillStyle(0xf5c542, 1).fillCircle(48, 76, 6);
+      g.generateTexture('ui/icon-help', 96, 96);
       g.clear();
       g.fillStyle(0x3a2a66, 1).fillCircle(48, 48, 46);                       // guest portrait: head and shoulders
       g.fillStyle(0xb9a9e8, 1).fillCircle(48, 38, 16).fillEllipse(48, 88, 56, 40);
