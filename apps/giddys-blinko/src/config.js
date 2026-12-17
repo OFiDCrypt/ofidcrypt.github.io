@@ -190,7 +190,8 @@
       message: 'Accounts and leaderboards are coming soon to Liquidity apps and games.' },
 
     // The best time and best score on the home screen: a gold that matches the in-game best-time glow, and how slowly the glow breathes.
-    menu: { bestColor: '#ffd34d', pulseMs: 1600, recordMinRounds: 5, charStatsMs: 4500 },   // charStatsMs: how long a tap on a character's portrait shows that character's own records before the all-time ones return
+    menu: { bestColor: '#ffd34d', pulseMs: 1600, recordMinRounds: 5, charStatsMs: 4500, logoZone: 140 },   // logoZone: the logo is centred as if the tap area were this tall (the MED setting), whatever the player chose, so changing the tap area never moves it
+      // charStatsMs: how long a tap on a character's portrait shows that character's own records before the all-time ones return
       // the win percentage shows after recordMinRounds finished rounds (earlier it jumps around too much)
 
     // End-of-game card showcase (view/cardShowcase.js): the results hold for holdMs with the cards shown small, then the line drags up, the first
