@@ -43,6 +43,9 @@
     /** How far the home screen's top strip moves from where the centred menu puts it, so it hugs the top of the usable screen (just below a notch). */
     topEdgeShift() { return View.inset - View.extra / 2; },
 
+    /** The title lifts a little (most of the way the top strip moves, at most 16 units) in a full-screen or installed app, so it sits clear above the sky line. A browser tab is unchanged. */
+    titleLift() { return View.inset > 0 || View.insetBottom > 0 ? Math.max(-16, Math.round(View.topEdgeShift() * 0.6)) : 0; },
+
     /** The same for the bottom block (best time and score): it stays on the playfield, just above the ground line, as on a normal screen. */
     bottomEdgeShift() { return View.extra / 2; },
 
