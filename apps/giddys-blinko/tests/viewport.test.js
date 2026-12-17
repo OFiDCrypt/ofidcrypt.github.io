@@ -47,3 +47,11 @@ test('a refused portrait lock does not break anything, and destroy stops listeni
   win.innerWidth = 640; win.innerHeight = 360; win.fire('resize');
   assert.strictEqual(v.held, false);
 });
+
+test('a turn, or coming back to the app, tells the host the screen may have changed (so the next touch re-measures)', () => {
+  const win = fakeWin(360, 640, true); let changed = 0;
+  const v = Viewport.watch({}, { win, refresh() {}, changed: () => { changed++; } });
+  win.fire('orientationchange'); assert.strictEqual(changed, 1);
+  win.fire('pageshow'); assert.strictEqual(changed, 2);
+  v.destroy();
+});
