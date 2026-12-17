@@ -31,7 +31,7 @@ function frames(scene, seconds, hz = 60) {
 
 test('the scene loads the theme images and fills in placeholders for the rest', () => {
   const { scene } = setup();
-  assert.deepEqual(scene.loadedPaths.sort(), ['assets/cards/armoured.png', 'assets/cards/bahbreh.png', 'assets/cards/laine.png', 'assets/shared/coins/coin_cadg.png', 'assets/shared/coins/coin_giddy.png', 'assets/shared/items/ball_main.png', 'assets/shared/items/chest_closed.png', 'assets/shared/ofidcrypt.png', 'assets/shared/shadow.png', 'assets/sheep/iron_sheep.png', 'assets/sheep/sheep.png']);
+  assert.deepEqual(scene.loadedPaths.sort(), ['assets/cards/armoured.png', 'assets/cards/bahbreh.png', 'assets/cards/laine.png', 'assets/shared/coins/coin_cadg.png', 'assets/shared/coins/coin_giddy.png', 'assets/shared/items/ball_main.png', 'assets/shared/items/chest_closed.png', 'assets/shared/ofidcrypt.png', 'assets/shared/shadow.png', 'assets/shared/title_logo.png', 'assets/sheep/iron_sheep.png', 'assets/sheep/sheep.png']);
   ['hero', 'bar', 'spike', 'coinCadg', 'coinGiddy'].forEach(key => assert.ok(scene.textures.exists(GB.texKey(GB.themes.default, key)), key));
 });
 

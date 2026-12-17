@@ -21,7 +21,14 @@
       this.text = (x, y, msg, extra) => GB.ui.text(scene, x, y, msg, { ...style, ...extra }).setOrigin(0.5);   // centred, white by default
 
       this.dim = GB.ui.coverRect(scene, theme.colors.menuDim, 0.66);
-      this.title = this.text(GB.CONFIG.width / 2, 78, theme.title, { fontSize: '36px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
+      const logo = GB.CONFIG.art.titleLogo;
+      if (logo && scene.textures.exists(logo.path)) {
+        // The logo picture takes the title's place; the same spot, so it lifts and hugs the edges like the text did.
+        this.title = scene.add.image(GB.CONFIG.width / 2, 78, logo.path);
+        this.title.setScale(logo.width / this.title.width);
+      } else {
+        this.title = this.text(GB.CONFIG.width / 2, 78, theme.title, { fontSize: '36px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
+      }
       this.buildPortrait(theme);
       this.buildButtons(theme, onStart, onCards);
       this.buildBest();

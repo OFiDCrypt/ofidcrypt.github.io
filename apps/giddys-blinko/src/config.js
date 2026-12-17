@@ -73,6 +73,8 @@
       // Bars and spikes are drawn as brushed metal in these colours, the same in every world, so they stay visible on dark backgrounds.
       metal: { body: 0xb9c3d3, light: 0xf2f6fc, shade: 0x6f7b91, edge: 0x2c3345, danger: 0xff4d3d },
       shadow: { path: 'assets/shared/shadow.png', width: 46, height: 14, alpha: 0.35, groundOffset: 3 },
+      // The Giddy's Blinko logo on the home screen, drawn instead of the title text (the text is the fallback if the picture is missing).
+      titleLogo: { path: 'assets/shared/title_logo.png', width: 210 },
     },
 
     // After the zoomed game-over screen, a tap can show the full results panel (true) or go straight to the menu (false).
@@ -161,8 +163,8 @@
     // points = the card's Power + Defense combined, filled in below from those two numbers (placeholders; the server owns the real values).
     // rarity (common / uncommon / rare) is shown on the card; it goes with `weight`, the chance this card is the one a chest drops (5 : 2 : 1).
     card: {
-      radius: 20, displayW: 30, displayH: 45, restingFriction: 0.9487, bounce: { minSpeed: 80, damping: 0.3, friction: 0.7 },
-      reveal: { x: 305, y: 100, w: 76, h: 114 },
+      radius: 20, displayW: 32, displayH: 45, restingFriction: 0.9487, bounce: { minSpeed: 80, damping: 0.3, friction: 0.7 },
+      reveal: { x: 305, y: 100, w: 81, h: 114 },
       // How each rarity shows when the card is collected: the colour of its tag, how big the card appears (`scale`), how long it stays (`hold`
       // ms), its glow behind the card (`aura`, a colour or 'rainbow'), a burst of sparkles and a rain of confetti. Common is a quiet silver
       // label; uncommon is bigger, green and sparkly; rare is the biggest and gold, with a rainbow aura, a sparkle burst, confetti and a fanfare.
@@ -189,7 +191,7 @@
 
     // End-of-game card showcase (view/cardShowcase.js): the results hold for holdMs with the cards shown small, then the line drags up, the first
     // card grows and flips, each other card zooms in and slams down; swipe to browse, tap to go back to the results.
-    showcase: { holdMs: 3000, cardW: 200, cardH: 300, tilt: 4, gap: 6, autoContinueSeconds: 10 },
+    showcase: { holdMs: 3000, cardW: 214, cardH: 300, tilt: 4, gap: 6, autoContinueSeconds: 10 },
 
     // Splash before the game: the Liquidity brand, then sponsors. Add { name, image } to sponsors later.
     splash: { enabled: true, seconds: 6, sponsorSeconds: 2.5, sponsors: [], brand: { word: 'LIQUIDITY', sub: 'UX GAMES' } },

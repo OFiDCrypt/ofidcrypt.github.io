@@ -6,7 +6,7 @@
 (function (GB) {
   'use strict';
 
-  const CARD_W = 96, CARD_H = 144, COLS = 3, TOP = 175, ROW_GAP = 215;
+  const CARD_W = 103, CARD_H = 144, COLS = 3, TOP = 175, ROW_GAP = 215;
 
   class CardBook {
     constructor(scene, { onClose }) {
@@ -63,7 +63,7 @@
     /** One card large: it flips face up and shows its numbers. Tap anywhere to put it back. */
     showDetail(kind, count) {
       const { width, height } = GB.CONFIG;
-      const scene = this.scene, theme = this.theme, w = 200, h = 300, cx = width / 2, cy = 290 + GB.View.shift();
+      const scene = this.scene, theme = this.theme, w = 214, h = 300, cx = width / 2, cy = 290 + GB.View.shift();
       this.closeDetail();
       if (scene.sfx) scene.sfx.flip();
 
