@@ -343,12 +343,20 @@
     }
 
     /** A card turning over: a papery swish, then a tap as it lands face up. */
-    flip() {
-      if (!this.menuEnabled) return;
+    flip(inGame = false) {   // inGame: a card turning over during a round, which the menu-sounds switch does not silence
+      if (!inGame && !this.menuEnabled) return;
       const t = this.now(); if (t === null) return;
       this.noise({ at: t, dur: 0.12, gain: 0.14, from: 5000, to: 1800 });
       this.noise({ at: t + 0.13, dur: 0.05, gain: 0.12, from: 2500, to: 900 });
       this.tone({ type: 'sine', freq: 520, to: 700, at: t + 0.13, dur: 0.08, gain: 0.08 });
+    }
+
+    /** A card dropping flat onto the pile: a soft low thump with a short papery slap. */
+    slam(inGame = false, weight = 1) {   // in the round (inGame) it plays whatever the menu-sounds switch says; weight 1 = a card, bigger = a heavier hit
+      if (!inGame && !this.menuEnabled) return;
+      const t = this.now(); if (t === null) return;
+      this.noise({ at: t, dur: 0.07 * weight, gain: 0.16 * weight, from: 2200, to: 500 });
+      this.tone({ type: 'sine', freq: 150 / Math.sqrt(weight), to: 55, at: t, dur: 0.16 * weight, gain: 0.22 * weight });
     }
 
     destroy() {

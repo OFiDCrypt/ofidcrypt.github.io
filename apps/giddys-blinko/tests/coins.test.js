@@ -220,3 +220,11 @@ test('rarity styles: every card kind has a style, and the rarer the card the big
   assert.equal(st.rare.aura, 'rainbow');
   assert.ok(st.rare.confetti > 0 && st.common.confetti === 0);
 });
+
+test('card points slam: common is light blue, and the rarer the card the bigger the number, the longer it falls and the harder it shakes', () => {
+  const r = GB.CONFIG.card.rarity;
+  assert.equal(r.common.pts, '#7fd4ff');
+  assert.ok(r.common.slam.size < r.uncommon.slam.size && r.uncommon.slam.size < r.rare.slam.size);
+  assert.ok(r.common.slam.from < r.uncommon.slam.from && r.uncommon.slam.from < r.rare.slam.from);
+  assert.ok(r.common.slam.shake === 0 && r.uncommon.slam.shake > 0 && r.rare.slam.shake > r.uncommon.slam.shake);
+});

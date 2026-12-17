@@ -117,6 +117,12 @@
     /** Count a finished round: { won, bestStreak }. */
     addRecord(round) { (typeof this.storage.addRecord === 'function' ? this.storage : this.local).addRecord(round); }
 
+    /** One character's own records { wins, losses, bestScore, bestTime }, from the host's storage if it keeps them (getChar / addCharRound), otherwise this device's own. */
+    getCharRecord(themeId) { return (typeof this.storage.getChar === 'function' ? this.storage : this.local).getChar(themeId); }
+
+    /** Count a finished round for the character who played it: { themeId, won, points, elapsed }. */
+    addCharRound(round) { (typeof this.storage.addCharRound === 'function' ? this.storage : this.local).addCharRound(round); }
+
     /** A home-screen tap the host may want to handle itself. Returns true if the host handled it. */
     action(name, data) {
       if (typeof this.onAction === 'function') this.onAction(name, data || {});   // an iframe host is told about the tap (it cannot answer in time to cancel it)

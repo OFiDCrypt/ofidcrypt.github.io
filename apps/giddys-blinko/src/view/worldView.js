@@ -81,7 +81,11 @@
         place(c, c.view).setRotation(lerpAngle(c.pa, c.angle));
       });
       w.cards.forEach(c => {
-        if (!c.view) c.view = scene.add.image(c.x, c.y, this.key(c.kind.slot)).setDisplaySize(cfg.card.displayW, cfg.card.displayH);
+        if (!c.view) {   // a card falls face down, glistening like the card collection's backs until it is caught and flips
+          c.view = scene.add.image(c.x, c.y, this.key('cardBack')).setDisplaySize(cfg.card.displayW, cfg.card.displayH);
+          c.backGlow = GB.CardBack.glisten(scene, c.view, { w: 214, h: 300 });
+          c.view.setDisplaySize(cfg.card.displayW, cfg.card.displayH);
+        }
         place(c, c.view);
       });
       w.sheep.forEach(sh => {
@@ -198,6 +202,7 @@
     clearDynamic() {
       [this.world.balls, this.world.coins, this.world.cards, this.world.sheep, this.world.chests].forEach(list => list.forEach(e => {
         this.dropGlow(e);
+        if (e.backGlow) { e.backGlow.release(); e.backGlow = null; }
         if (!e.view) return;
         this.scene.tweens.killTweensOf(e.view);
         e.view.destroy();
@@ -210,6 +215,11 @@
       if (entity) this.dropGlow(entity);   // a ball's flame ends with the ball
       const view = entity && entity.view;
       if (!view) return null;
+      if (entity.backGlow) {   // a card's glisten ends too: its plain back goes back on before the picture is thrown away
+        const w = view.displayWidth, h = view.displayHeight;
+        view.setTexture(this.key('cardBack')).setDisplaySize(w, h);
+        entity.backGlow.release(); entity.backGlow = null;
+      }
       view.setPosition(entity.x, entity.y);
       entity.view = null;
       return view;

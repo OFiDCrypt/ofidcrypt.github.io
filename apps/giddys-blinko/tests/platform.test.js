@@ -115,3 +115,19 @@ test('the win percentage waits for a few rounds, then rounds to a whole number',
   assert.equal(GB.recordSummary({ wins: 2, losses: 4 }, 5).percent, 33, 'rounded');
   assert.equal(GB.recordSummary(null, 5).played, 0);
 });
+
+test('each character keeps its own wins, losses, best score and fastest win, apart from the all-time records and per account', () => {
+  withStorage(() => {
+    const a = GB.Storage.create({ account: 'ann' }), g = GB.Storage.create();
+    assert.deepEqual(a.getChar('rex'), { wins: 0, losses: 0, bestScore: 0, bestTime: 0 });
+    a.addCharRound({ themeId: 'rex', won: true, points: 1800, elapsed: 62.5 });
+    a.addCharRound({ themeId: 'rex', won: true, points: 2500, elapsed: 55.1 });
+    a.addCharRound({ themeId: 'rex', won: true, points: 900, elapsed: 70 });
+    a.addCharRound({ themeId: 'rex', won: false, points: 3100, elapsed: 20 });   // a loss counts for the score, never for the time
+    a.addCharRound({ themeId: 'giddy', won: false, points: 100, elapsed: 9 });
+    assert.deepEqual(a.getChar('rex'), { wins: 3, losses: 1, bestScore: 3100, bestTime: 55.1 });
+    assert.deepEqual(a.getChar('giddy'), { wins: 0, losses: 1, bestScore: 100, bestTime: 0 });
+    assert.deepEqual(g.getChar('rex'), { wins: 0, losses: 0, bestScore: 0, bestTime: 0 }, 'another account is separate');
+    assert.deepEqual(a.getRecord(), { wins: 0, losses: 0, bestStreak: 0 }, 'the all-time record is untouched');
+  });
+});

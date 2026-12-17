@@ -66,6 +66,7 @@
       this.label = this.text(f.x, f.y + f.h / 2 + 34, 'Swipe to turn the card over', { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 }, 1);
       this.timer = this.text(f.x, f.y + f.h / 2 + 58, '', { fontSize: '13px', color: '#cfc4f0', stroke: '#000000', strokeThickness: 3 }, 1);
       this.objects = [this.shade, this.card, this.info, this.tag, this.label, this.timer];
+      this.strip = GB.HoloStrip.attach(scene, this.card, null, { faceKey: this.keyFor('face'), y: kind.holoY, depth: 15 });   // the panel's light pass, whenever the face shows (small and full screen)
 
       this.shade.on('pointerdown', p => this.down(p));
       this.shade.on('pointermove', p => this.move(p));
@@ -342,6 +343,7 @@
     fly(dir = -1) {   // -1 off the top of the screen, 1 off the bottom
       if (this.busy || this.over) return;
       this.busy = true;
+      this.flown = true;   // gone off the screen: close() slams it back onto its pile in the collection
       const scene = this.scene, card = this.card;
       if (scene.sfx) scene.sfx.flip();
       if (GB.Motion.on(scene)) GB.Effects.sparkle(scene, card.x, card.y, { count: 12, radius: card.displayWidth * 0.5, duration: 500, color: 0xffe27a, depth: 16 });
@@ -379,6 +381,7 @@
       if (this.over) return;
       this.over = true;
       const scene = this.scene;
+      if (this.strip) { this.strip.release(); this.strip = null; }
       if (this.show) { this.show.release(); this.show = null; }
       if (this.fadeShow) { this.fadeShow.release(); this.fadeShow = null; }
       this.stopGlisten();
@@ -386,8 +389,33 @@
       [this.state, this.timerClock, this.idleClock, ...this.hintTweens].forEach(o => { if (o) scene.tweens.killTweensOf(o); });
       this.objects.forEach(o => { if (o && o.scene !== undefined) { scene.tweens.killTweensOf(o); o.destroy(); } });
       this.objects = []; this.texts = [];
-      if (this.origin && this.origin.tile && this.origin.tile.scene) this.origin.tile.setAlpha(1);
+      const tile = this.origin && this.origin.tile;
+      if (tile && tile.scene) { if (this.flown && this.onClose && GB.Motion.on(scene)) this.slamBack(tile); else tile.setAlpha(1); }
       if (this.onClose) this.onClose();
+    }
+
+    /**
+     * A card that flew off the screen comes back to its place in the collection the way the results cards land on their pile: a big copy rushes in from the
+     * camera, drops flat onto the tile with a thud, a small shake and a few sparkles, and the tile gives one little bounce. (A pile of several shows the cards
+     * underneath all along; a single card's tile appears when the copy lands.)
+     */
+    slamBack(tile) {
+      const scene = this.scene, o = this.origin, key = tile.texture && tile.texture.key;
+      if (!key || !scene.textures || !scene.textures.exists(key)) { tile.setAlpha(1); return; }
+      if (this.count <= 1) tile.setAlpha(0);
+      const ghost = scene.add.image(o.x, o.y, key).setDisplaySize(o.w * 2.6, o.h * 2.6).setDepth(15).setAlpha(0);
+      scene.tweens.add({ targets: ghost, displayWidth: o.w, displayHeight: o.h, duration: 230, ease: 'Quad.easeIn' });
+      scene.tweens.add({ targets: ghost, alpha: 1, duration: 110 });
+      scene.tweens.add({ targets: ghost, angle: 0, duration: 230, onStart: () => ghost.setAngle(-6), onComplete: () => {
+        ghost.destroy();
+        if (scene.sfx && scene.sfx.slam) scene.sfx.slam();
+        if (scene.cameras && scene.cameras.main && scene.cameras.main.shake) scene.cameras.main.shake(140, 0.005);
+        if (!tile.scene) return;
+        tile.setAlpha(1);
+        const sx = tile.scaleX, sy = tile.scaleY;
+        scene.tweens.add({ targets: tile, scaleX: sx * 1.07, scaleY: sy * 0.93, duration: 70, yoyo: true, ease: 'Sine.easeOut', onComplete: () => { if (tile.scene) tile.setScale(sx, sy); } });
+        if (GB.Effects) GB.Effects.sparkle(scene, o.x, o.y, { count: 6, radius: o.w * 0.6, duration: 360, color: 0xffe27a, depth: 16 });
+      } });
     }
 
     // ---- fingers ------------------------------------------------------------------------------------------------------------------

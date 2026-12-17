@@ -41,7 +41,7 @@
     },
 
     input: { startGuardMs: 300, endGuardMs: 500 },
-    storage: { bestTimeKey: 'bd_best', cardsKey: 'gb_cards', settingsKey: 'gb_settings', resultsKey: 'gb_results', recordKey: 'gb_record' },
+    storage: { bestTimeKey: 'bd_best', cardsKey: 'gb_cards', settingsKey: 'gb_settings', resultsKey: 'gb_results', recordKey: 'gb_record', charsKey: 'gb_chars' },
 
     physics: {
       gravity: 500,
@@ -168,18 +168,18 @@
       radius: 20, displayW: 32, displayH: 45, restingFriction: 0.9487, bounce: { minSpeed: 80, damping: 0.3, friction: 0.7 },
       backShowMs: 1100,   // the light show on a card's back (sheen, logo fade-in, sparkles) before it turns over
       reveal: { x: 305, top: 56, w: 81, h: 114 },   // top = where the card's top edge sits, below the top of the score bar (clear of the timer, with a margin under it), whatever its size
-      // How each rarity shows when the card is collected: the colour of its tag, how big the card appears (`scale`), how long it stays (`hold`
+      // How each rarity shows when the card is collected (`pts` = the colour of the name and the points; `slam` = how the points slam down: font size, how far above they start, the screen shake as they land and how long the drop takes; the rarer, the bigger): the colour of its tag, how big the card appears (`scale`), how long it stays (`hold`
       // ms), its glow behind the card (`aura`, a colour or 'rainbow'), a burst of sparkles and a rain of confetti. Common is a quiet silver
       // label; uncommon is bigger, green and sparkly; rare is the biggest and gold, with a rainbow aura, a sparkle burst, confetti and a fanfare.
       rarity: {
-        common:   { tag: 'COMMON',     color: '#dfe8f5', stroke: '#2a3140', tagSize: 13, scale: 1,    hold: 1100, aura: null,      auraAlpha: 0,    sparkles: 0,  sparkleColor: null,     confetti: 0 },
-        uncommon: { tag: 'UNCOMMON',   color: '#5dff8a', stroke: '#0b4a1f', tagSize: 16, scale: 1.2,  hold: 1500, aura: 0x5dff8a,  auraAlpha: 0.55, sparkles: 10, sparkleColor: 0x9dffb8, confetti: 0 },
-        rare:     { tag: '\u2605 RARE! \u2605', color: '#ffd23a', stroke: '#6b3a00', tagSize: 22, scale: 1.55, hold: 2600, aura: 'rainbow', auraAlpha: 0.9,  sparkles: 26, sparkleColor: null,     confetti: 60 },
+        common:   { tag: 'COMMON',     color: '#dfe8f5', stroke: '#2a3140', pts: '#7fd4ff', slam: { size: 22, from: 70,  shake: 0,     dropMs: 170 }, tagSize: 13, scale: 1,    hold: 1100, aura: null,      auraAlpha: 0,    sparkles: 0,  sparkleColor: null,     confetti: 0 },
+        uncommon: { tag: 'UNCOMMON',   color: '#5dff8a', stroke: '#0b4a1f', pts: '#5dff8a', slam: { size: 32, from: 120, shake: 0.004, dropMs: 150 }, tagSize: 16, scale: 1.2,  hold: 1500, aura: 0x5dff8a,  auraAlpha: 0.55, sparkles: 10, sparkleColor: 0x9dffb8, confetti: 0 },
+        rare:     { tag: '\u2605 RARE! \u2605', color: '#ffd23a', stroke: '#6b3a00', pts: '#ffd23a', slam: { size: 46, from: 190, shake: 0.011, dropMs: 130 }, tagSize: 22, scale: 1.55, hold: 2600, aura: 'rainbow', auraAlpha: 0.9,  sparkles: 26, sparkleColor: null,     confetti: 60 },
       },
       kinds: [
-        { id: 'bahbreh', name: 'Bahbreh', slot: 'cardBahbreh', rarity: 'common', power: 450, defense: 375, weight: 5 },
-        { id: 'armoured', name: 'Armoured Bahbreh', slot: 'cardArmoured', rarity: 'uncommon', power: 900, defense: 750, weight: 2 },
-        { id: 'laine', name: 'King Laine', slot: 'cardLaine', rarity: 'rare', power: 1000, defense: 1000, weight: 1 },
+        { id: 'bahbreh', name: 'Bahbreh', slot: 'cardBahbreh', rarity: 'common', power: 450, defense: 375, weight: 5, holoY: 888 },
+        { id: 'armoured', name: 'Armoured Bahbreh', slot: 'cardArmoured', rarity: 'uncommon', power: 900, defense: 750, weight: 2, holoY: 924 },
+        { id: 'laine', name: 'King Laine', slot: 'cardLaine', rarity: 'rare', power: 1000, defense: 1000, weight: 1, holoY: 888 },   // holoY: where the holographic panel sits on the 750 x 1050 face art (view/holoStrip.js)
       ],
     },
 
@@ -190,7 +190,8 @@
       message: 'Accounts and leaderboards are coming soon to Liquidity apps and games.' },
 
     // The best time and best score on the home screen: a gold that matches the in-game best-time glow, and how slowly the glow breathes.
-    menu: { bestColor: '#ffd34d', pulseMs: 1600, recordMinRounds: 5 },   // the win percentage shows after recordMinRounds finished rounds (earlier it jumps around too much)
+    menu: { bestColor: '#ffd34d', pulseMs: 1600, recordMinRounds: 5, charStatsMs: 4500 },   // charStatsMs: how long a tap on a character's portrait shows that character's own records before the all-time ones return
+      // the win percentage shows after recordMinRounds finished rounds (earlier it jumps around too much)
 
     // End-of-game card showcase (view/cardShowcase.js): the results hold for holdMs with the cards shown small, then the line drags up, the first
     // card grows and flips, each other card zooms in and slams down; swipe to browse, tap to go back to the results.

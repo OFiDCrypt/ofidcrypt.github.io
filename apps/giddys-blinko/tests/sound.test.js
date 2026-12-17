@@ -102,6 +102,8 @@ test('menu sounds (click, swipe, flip) have their own switch; win and lose follo
     s.click(); s.swipe(); s.flip();
     assert.equal(log.oscillators.length, menu, 'menu sounds off');
     s.win(); s.lose(); assert.ok(log.oscillators.length > menu, 'results still sound');
+    const before = log.oscillators.length; s.flip(true); assert.ok(log.oscillators.length > before, 'a card flipping during a round is a game sound: the menu switch does not silence it');
+    const b2 = log.oscillators.length; s.slam(); assert.equal(log.oscillators.length, b2, 'the card slam in the collection is a menu sound');
     const n = log.oscillators.length; st = { soundEffects: false, menuSounds: true }; log.clock = 6;
     s.win(); s.lose(); s.click(); assert.equal(log.oscillators.length, n, 'main switch silences everything');
   } finally { cleanup(); }

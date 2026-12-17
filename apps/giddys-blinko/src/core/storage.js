@@ -88,6 +88,25 @@
         store.push('record', r);
       },
 
+      /**
+       * Each character's own records, kept apart from the all-time ones (the last-50 results above would forget old rounds):
+       * { [themeId]: { wins, losses, bestScore, bestTime } }. bestTime is the fastest WIN in seconds (0 = none yet).
+       */
+      getChars() { try { return JSON.parse(get(keys().charsKey)) || {}; } catch (e) { return {}; } },
+      getChar(themeId) {
+        const c = store.getChars()[themeId] || {};
+        return { wins: +c.wins || 0, losses: +c.losses || 0, bestScore: +c.bestScore || 0, bestTime: +c.bestTime || 0 };
+      },
+      addCharRound({ themeId, won, points = 0, elapsed = 0 }) {
+        if (!themeId) return;
+        const all = store.getChars(), c = store.getChar(themeId);
+        if (won) { c.wins += 1; if (elapsed > 0 && (!c.bestTime || elapsed < c.bestTime)) c.bestTime = elapsed; } else c.losses += 1;
+        c.bestScore = Math.max(c.bestScore, +points || 0);
+        all[themeId] = c;
+        set(keys().charsKey, JSON.stringify(all));
+        store.push('chars', all);
+      },
+
       getBestTime() { return Number(get(keys().bestTimeKey)) || 0; },
       setBestTime(seconds) {
         set(keys().bestTimeKey, String(seconds));

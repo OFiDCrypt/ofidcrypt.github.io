@@ -20,11 +20,11 @@
 
     get colors() { return GB.CONFIG.hud.colors; }
 
-    points(points, { gold = false } = {}) {
+    points(points, { gold = false, color = null, size = null } = {}) {
       const scene = this.scene;
       const t = GB.ui.text(scene, 14, this.hud.dy + 66, `+${points}`, {
-        fontSize: gold ? '30px' : '20px', fontStyle: 'bold',
-        color: gold ? this.colors.average : '#dfe8f5', stroke: gold ? '#6b3a00' : '#2a3140', strokeThickness: gold ? 5 : 3,
+        fontSize: size ? size + 'px' : gold ? '30px' : '20px', fontStyle: 'bold',
+        color: color || (gold ? this.colors.average : '#dfe8f5'), stroke: color ? '#000000' : gold ? '#6b3a00' : '#2a3140', strokeThickness: gold || color ? 5 : 3,
       }).setOrigin(0, 0).setDepth(7);
       if (gold) {
         t.setScale(0.4);
