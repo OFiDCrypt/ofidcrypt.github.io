@@ -5,22 +5,22 @@
  *      a tap, or the end of the countdown turns the card over.
  *   2. The card's face shows with its name and points, and two fingers pinching apart show how to go full screen.
  *   3. Spread two fingers (or scroll the wheel, or double-tap) and the card grows smoothly to fill the screen with nothing drawn on top of it. Pinch
- *      back in to return to the small card. Swipe left or right to turn it over (face, back, face...). Swipe up and the card flies off the top of
- *      the screen, back to the collection.
+ *      back in to return to the small card. Swipe left or right to turn it over (face, back, face...).
+ *   4. Leaving: a small card swipes or taps back to the tile it came from; a full-screen card flies off the top or bottom. Five untouched seconds
+ *      after the card has turned over does the same by itself. The screen behind is only dimmed.
  * Cleaning up is one call, close(), so the collection can drop the viewer at any moment.
  */
 (function (GB) {
   'use strict';
 
-  const SMALL = { w: 214, h: 300 }, COUNTDOWN = 5, IDLE_MS = 5000, SWIPE_PX = 45, UP_PX = 60, TAP_PX = 12;
+  const SMALL = { w: 214, h: 300 }, COUNTDOWN = 5, SHADE = 0.8, IDLE_MS = 5000, SWIPE_PX = 45, UP_PX = 60, TAP_PX = 12;
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp01 = v => Math.min(1, Math.max(0, v));
 
   class CardViewer {
     /** `onClose` runs once the viewer has gone (the collection screen is underneath). */
-    constructor(scene, theme, kind, count, { onClose, layer, origin } = {}) {
+    constructor(scene, theme, kind, count, { onClose, origin } = {}) {
       this.origin = origin || null;   // where the tapped tile sits ({ x, y, w, h } in world units): the card grows out of it
-      this.layer = layer || null;   // the collection screen underneath: it is blurred while the viewer is open (Trip Sheet's backdrop blur)
       this.scene = scene; this.theme = theme; this.kind = kind; this.count = count; this.onClose = onClose;
       this.objects = [];   // everything on screen, in the collection's `detail` list
       this.texts = [];     // text that belongs to the small card and fades away when it goes full screen
@@ -57,10 +57,9 @@
       if (scene.sfx) scene.sfx.flip();
       if (scene.input && scene.input.addPointer && !scene.input.pointer2) scene.input.addPointer(1);   // a second finger, for the pinch
 
-      this.shade = GB.ui.coverRect(scene, 0x000000, 0.5).setDepth(13).setInteractive();
+      this.shade = GB.ui.coverRect(scene, 0x000000, SHADE).setDepth(13).setInteractive();
       this.card = scene.add.image(f.x, f.y, GB.texKey(this.theme, 'cardBack')).setDisplaySize(f.w, f.h).setDepth(14);
       this.show = GB.CardBack.attach(scene, this.card);
-      if (!(this.origin && GB.Motion.on(scene))) this.startBlur();   // when the card grows out of a tile the blur waits until it has turned over (it was glazing over the turn)
 
       this.tag = this.text(f.x, f.y - f.h / 2 - 24, st.tag, { fontSize: Math.round(st.tagSize * 1.2) + 'px', fontStyle: 'bold', color: st.color, stroke: st.stroke, strokeThickness: 4 }, 0);
       this.info = this.text(f.x, f.y + f.h / 2 + 34, `${kind.name}${this.count > 1 ? `  x${this.count}` : ''}\nPower ${kind.power}  \u00b7  Defense ${kind.defense}  \u00b7  ${kind.points} pts`, { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 }, 0);
@@ -89,14 +88,12 @@
       if (intro) {
         this.busy = true;
         const k = { t: 0 }, from = { x: o.x, y: o.y, w: o.w, h: o.h };
-        let blurred = false;
         // The tile shows the card's face: the card first turns over to its back where the tile is, then grows out to the middle already showing the back.
         const backKey = this.card.texture.key, faceKey = this.keyFor('face');
         let showing = null;
         const put = t => {
           const s0 = Math.min(1, t / 0.4), s = 0.5 - 0.5 * Math.cos(Math.PI * s0), z = 1 - Math.pow(1 - Math.min(1, Math.max(0, (t - 0.4) / 0.6)), 3);   // turn over first (the first 40%), then zoom
           const face = s < 0.5, m = Math.max(0.03, Math.abs(Math.cos(Math.PI * s))), lift = 0.94 + 0.14 * s;   // it lifts off the tile as it turns, so the turn shows against the tile underneath
-          if (s0 >= 1 && !blurred) { blurred = true; this.startBlur(); }
           if (o.tile && o.tile.scene && this.count > 1) o.tile.setAlpha(1 - 0.45 * s * (1 - z));   // the pile underneath dims a little while the top card turns, then comes back
           if (showing !== face) { showing = face; this.card.setTexture(face ? faceKey : backKey); }
           this.card.setPosition(lerp(from.x, f.x, z), lerp(from.y, f.y, z)).setDisplaySize(lerp(from.w * lift, f.w, z) * m, lerp(from.h * lift, f.h, z));
@@ -107,8 +104,8 @@
         if (o.tile && o.tile.scene && this.count <= 1) o.tile.setAlpha(0);
         this.shade.setAlpha(0);
         this.texts.forEach(t => t.setAlpha(0));
-        scene.tweens.add({ targets: k, t: 1, duration: 720, ease: 'Linear', onUpdate: () => { if (this.over || !this.card.scene) return; const z = put(k.t); this.shade.setAlpha(0.5 * Math.min(1, z * 1.6)); },
-          onComplete: () => { if (this.over || !this.card.scene) return; put(1); this.shade.setAlpha(0.5); if (!blurred) { blurred = true; this.startBlur(); } if (o.tile && o.tile.scene && this.count > 1) o.tile.setAlpha(1); begin(); } });
+        scene.tweens.add({ targets: k, t: 1, duration: 720, ease: 'Linear', onUpdate: () => { if (this.over || !this.card.scene) return; const z = put(k.t); this.shade.setAlpha(SHADE * Math.min(1, z * 1.6)); },
+          onComplete: () => { if (this.over || !this.card.scene) return; put(1); this.shade.setAlpha(SHADE); if (o.tile && o.tile.scene && this.count > 1) o.tile.setAlpha(1); begin(); } });
       } else begin();
       return this.objects;
     }
@@ -184,51 +181,7 @@
       this.hintTweens.forEach(t => this.scene.tweens.killTweensOf(t)); this.hintTweens = [];
     }
 
-    // ---- backdrop blur and the glisten -----------------------------------------------------------------------------------------------
-
-    /** Trip Sheet's backdrop blur: the screen behind softens (a light blur plus the dark shade) as the card comes up, a little more at full screen. */
-    /**
-     * Trip Sheet's backdrop blur, made cheap: the collection screen is drawn ONCE into a small picture (a third of the size) which is stretched back up
-     * (smoothly, so it looks blurred) and faded in over the live screen. The old way blurred the live screen on every frame, which made the zoom stutter,
-     * above all on phones with a lot of pixels. Where a small picture cannot be made, there is simply no blur.
-     */
-    startBlur() {
-      const scene = this.scene, L = this.layer;
-      this.blurState = { b: 0 };
-      try {
-        if (!L || !GB.Motion.on(scene) || !scene.add || !scene.add.renderTexture || !scene.cameras || !scene.cameras.main || !scene.cameras.main.worldView) return;
-        const wv = scene.cameras.main.worldView, s = 0.5, w = Math.max(8, Math.ceil(wv.width * s)), h = Math.max(8, Math.ceil(wv.height * s));
-        let plate = scene.add.renderTexture(wv.x, wv.y, w, h);
-        plate.setOrigin(0, 0);
-        const sx = L.scaleX, sy = L.scaleY;
-        L.setScale(s);
-        plate.draw(L, -wv.x * s, (L.y - wv.y) * s);   // the whole collection screen, small
-        L.setScale(sx, sy);
-        // Shrunk twice more, smoothly, so the writing melts into a soft blur instead of staying readable and blocky.
-        for (let i = 0; i < 3; i++) {
-          const next = scene.add.renderTexture(wv.x, wv.y, Math.max(8, Math.ceil(plate.width / 2)), Math.max(8, Math.ceil(plate.height / 2)));
-          next.setOrigin(0, 0);
-          if (plate.texture && plate.texture.setFilter && globalThis.Phaser) plate.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
-          plate.setOrigin(0, 0).setScale(0.5);
-          next.draw(plate, 0, 0);
-          plate.destroy(); plate = next;
-        }
-        if (plate.texture && plate.texture.setFilter && globalThis.Phaser) plate.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);   // smooth when stretched, so it reads as a blur and not as blocks
-        plate.setDisplaySize(wv.width, wv.height).setDepth(12.5).setAlpha(0);
-        this.plate = plate;
-        scene.tweens.add({ targets: this.blurState, b: 1, duration: 380, ease: 'Cubic.easeOut', onUpdate: () => this.setBlur(this.state.u) });
-      } catch (e) { this.stopBlur(); }
-    }
-
-    setBlur(u = 0) {
-      if (!this.plate || !this.plate.scene || !this.blurState) return;
-      this.plate.setAlpha(Math.min(1, this.blurState.b * (1 + 0.15 * u)));
-    }
-
-    stopBlur() {
-      if (this.blurState) this.scene.tweens.killTweensOf(this.blurState);
-      if (this.plate) { try { this.plate.destroy(); } catch (e) { /* already gone */ } this.plate = null; }
-    }
+    // ---- the glisten ------------------------------------------------------------------------------------------------------------------
 
     /** The back glistens (Trip Sheet's profile-tile sheen) whenever it is the side showing. */
     startGlisten() {
@@ -366,8 +319,7 @@
       if (!this.card || !this.card.scene) return;
       if (!this.busy) this.card.setPosition(f.x, f.y).setDisplaySize(f.w, f.h);
       else this.card.setPosition(f.x, f.y);
-      this.shade.setAlpha(lerp(0.5, 0.9, u));
-      this.setBlur(u);
+      this.shade.setAlpha(lerp(SHADE, 0.92, u));
       const small = this.frame(0), rest = 1 - clamp01(u * 2.2);   // the text is gone before the card is half way
       this.texts.forEach(t => { if (t.scene) t.setAlpha(t.gbShow ? rest : 0); });
       this.tag.setPosition(small.x, small.y - small.h / 2 - 24);
@@ -395,7 +347,6 @@
       if (GB.Motion.on(scene)) GB.Effects.sparkle(scene, card.x, card.y, { count: 12, radius: card.displayWidth * 0.5, duration: 500, color: 0xffe27a, depth: 16 });
       this.texts.forEach(t => t.setAlpha(0));
       this.clearHints();
-      if (this.blurState) scene.tweens.add({ targets: this.blurState, b: 0, duration: 420, ease: 'Quad.easeIn', onUpdate: () => this.setBlur(this.state.u) });
       scene.tweens.add({ targets: card, y: dir < 0 ? -GB.View.extra - card.displayHeight : GB.CONFIG.height + GB.View.shift() + GB.View.extra + card.displayHeight, angle: (Math.random() < 0.5 ? -1 : 1) * 7, duration: 420, ease: 'Cubic.easeIn' });
       scene.tweens.add({ targets: this.shade, alpha: 0, duration: 420, ease: 'Quad.easeIn', onComplete: () => this.close() });
     }
@@ -412,7 +363,6 @@
       this.texts.forEach(t => t.setAlpha(0));
       this.clearHints();
       let swapped = false;
-      if (this.blurState) scene.tweens.add({ targets: this.blurState, b: 0, duration: 560, ease: 'Quad.easeIn', onUpdate: () => this.setBlur(this.state.u) });
       scene.tweens.add({ targets: k, t: 1, duration: 560, ease: 'Linear',
         onUpdate: () => {
           if (this.over || !card.scene) return;
@@ -431,7 +381,7 @@
       const scene = this.scene;
       if (this.show) { this.show.release(); this.show = null; }
       if (this.fadeShow) { this.fadeShow.release(); this.fadeShow = null; }
-      this.stopGlisten(); this.stopBlur();
+      this.stopGlisten();
       if (scene.input && scene.input.off && this.wheelHandler) scene.input.off('wheel', this.wheelHandler);
       [this.state, this.timerClock, this.idleClock, ...this.hintTweens].forEach(o => { if (o) scene.tweens.killTweensOf(o); });
       this.objects.forEach(o => { if (o && o.scene !== undefined) { scene.tweens.killTweensOf(o); o.destroy(); } });

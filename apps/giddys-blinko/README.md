@@ -367,8 +367,9 @@ The simulation (`src/sim/`) never touches any of these: it only emits events. To
 
 ### Card viewer: later touch-ups
 - The sheen that passes over the card as it lands no longer blanks the card (the "hexagons doubled" step inside the sheen was removed).
-- The defocused backdrop is a one-off small picture of the collection screen, not a live blur (much lighter on phones).
+- The screen behind a card is now only dimmed (no blur or defocus), so nothing behind it is distorted. The card edge (lip and gold rim) stays on through the zoom.
 - Five quiet seconds with the face showing: a small card goes back to its place; a full-screen card sweeps off the top. Any touch restarts the five seconds.
 - The temporary `?testcards` test aid has been removed.
 - Tapping an unlocked character's portrait now plays a short two-note "yes" (`sfx.affirm`) as the START button pulses.
-- The defocused backdrop is shrunk three times (smoothly) so it reads as a soft blur; the card's outer lip and gold rim now stay on the card through the whole zoom.
+- The screen behind a card is now only dimmed (no blur or defocus), so nothing behind it is distorted. The card edge (lip and gold rim) stays on through the zoom.
+- The full-screen glare now starts straight away (within about a quarter of a second) instead of resting first. Dead blur code and unused helpers were removed.
