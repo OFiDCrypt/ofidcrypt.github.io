@@ -5,7 +5,7 @@
   /** Texture names: a slot with an image file is keyed by the file's path (shared files load once);
    * a slot without one gets a per-theme placeholder, so every character can be loaded at once and swapped instantly. */
   GB.heroAnimKey = theme => `${theme.id}/heroAnim`;
-  GB.texKey = (theme, slot) => theme.images[slot] || (slot === 'shadow' ? GB.CONFIG.art.shadow.path : `${theme.id}/${slot}`);   // a real file is loaded once under its path, however many themes use it
+  GB.texKey = (theme, slot) => (slot === 'cardBack' && GB.CardBack && GB.CardBack.smallKey) || theme.images[slot] || (slot === 'shadow' ? GB.CONFIG.art.shadow.path : `${theme.id}/${slot}`);   // a real file is loaded once under its path, however many themes use it
 
   GB.TextureFactory = {
     ensure(scene, theme) {

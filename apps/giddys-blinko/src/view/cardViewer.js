@@ -13,7 +13,7 @@
 (function (GB) {
   'use strict';
 
-  const SMALL = { w: 214, h: 300 }, COUNTDOWN = 5, SHADE = 0.8, IDLE_MS = 5000, SWIPE_PX = 45, UP_PX = 60, TAP_PX = 12;
+  const SMALL = { w: 214, h: 300 }, COUNTDOWN = 5, SHADE = 0.8, IDLE_MS = 5000, SWIPE_PX = 45, UP_PX = 60, TAP_PX = 12, PLAY_MS = 900;   // PLAY_MS: a finger down longer than this is playing with the tilt and the light, not swiping
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp01 = v => Math.min(1, Math.max(0, v));
 
@@ -61,12 +61,15 @@
       this.card = scene.add.image(f.x, f.y, GB.texKey(this.theme, 'cardBack')).setDisplaySize(f.w, f.h).setDepth(14);
       this.show = GB.CardBack.attach(scene, this.card);
 
-      this.tag = this.text(f.x, f.y - f.h / 2 - 24, st.tag, { fontSize: Math.round(st.tagSize * 1.2) + 'px', fontStyle: 'bold', color: st.color, stroke: st.stroke, strokeThickness: 4 }, 0);
+      this.tag = this.text(f.x, f.y - f.h / 2 - 24, st.tag, { fontSize: Math.round(st.tagSize * 1.2) + 'px', fontStyle: 'bold', color: st.pts, stroke: st.stroke, strokeThickness: 4 }, 0);
       this.info = this.text(f.x, f.y + f.h / 2 + 34, `${kind.name}${this.count > 1 ? `  x${this.count}` : ''}\nPower ${kind.power}  \u00b7  Defense ${kind.defense}  \u00b7  ${kind.points} pts`, { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 }, 0);
       this.label = this.text(f.x, f.y + f.h / 2 + 34, 'Swipe to turn the card over', { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 }, 1);
       this.timer = this.text(f.x, f.y + f.h / 2 + 58, '', { fontSize: '13px', color: '#cfc4f0', stroke: '#000000', strokeThickness: 3 }, 1);
       this.objects = [this.shade, this.card, this.info, this.tag, this.label, this.timer];
       this.strip = GB.HoloStrip.attach(scene, this.card, null, { faceKey: this.keyFor('face'), y: kind.holoY, depth: 15 });   // the panel's light pass, whenever the face shows (small and full screen)
+      // Under a finger the card leans in 3D (both sides), and its face shines; the panel's light leans with it.
+      this.tilt = GB.CardTilt ? GB.CardTilt.attach(scene, this.card) : null;
+      if (this.tilt) { if (this.strip.image) this.tilt.wrap(this.strip.image); this.objects.push(this.tilt.shine(this.keyFor('face'), kind.holoY), ...this.tilt.rainbow(this.keyFor('face'))); }
 
       this.shade.on('pointerdown', p => this.down(p));
       this.shade.on('pointermove', p => this.move(p));
@@ -197,12 +200,43 @@
       if (!this.glow.active) { this.glow = null; if (ghost) ghost.destroy(); return; }
       this.show = null; this.fadeShow = show;
       if (ghost) {
+        this.ghost = ghost;
+        if (this.tilt) this.tilt.wrap(ghost);
         this.objects.push(ghost);
         scene.tweens.add({ targets: ghost, alpha: 0, duration: 1600, ease: 'Sine.easeInOut', onComplete: () => {
-          this.objects = this.objects.filter(o => o !== ghost); ghost.destroy(); show.release(); this.fadeShow = null;
+          this.clearGhost();
         } });
       } else if (show) show.release();
       if (!this.busy) this.layout();
+      this.followLight();   // a finger that was already down
+    }
+
+    /**
+     * One finger on the card: it leans in 3D with the finger (GB.CardTilt), the rainbow on the back follows it (GB.CardBack.glisten's follow) and the face shines.
+     * No finger, or a pinch, and all of it settles back. It only changes how the picture is drawn: swipes, taps, flicks and the turn work exactly as without it.
+     */
+    followLight() {
+      const tilt = this.tilt, glow = this.glow && this.glow.follow && !(tilt && tilt.hasRainbow) ? this.glow : null,   // (the tilt draws the rainbow itself; the glisten's own is for phones without WebGL)
+        on = this.fingers(), card = this.card;
+      if (!glow && !tilt) return;
+      if (on.length !== 1 || this.pinch || this.busy || !Number.isFinite(on[0].wx) || !card.displayWidth) { if (glow) glow.follow(null); if (tilt) tilt.rest(this.busy); return; }
+      const x = (on[0].wx - card.x) / (card.displayWidth / 2), y = (on[0].wy - card.y) / (card.displayHeight / 2);
+      if (tilt) tilt.follow(x, y);
+      if (!glow) return;
+      glow.follow(x, y);
+      // The copy of the old picture may still be melting away on top: let it go quickly, so it does not hide the colours.
+      const g = this.ghost;
+      if (g && g.scene && !g.hurried) { g.hurried = true; this.scene.tweens.killTweensOf(g); this.scene.tweens.add({ targets: g, alpha: 0, duration: 200, ease: 'Sine.easeOut', onComplete: () => this.clearGhost() }); }
+    }
+
+    /**
+     * Throw away the copy of the old picture that melts over the new glisten. It is a fixed-size picture on top of the card, so if the card turns,
+     * zooms or leaves while it is still there it hides the movement and the card seems only to fade. Always called before the card moves.
+     */
+    clearGhost() {
+      const g = this.ghost;
+      if (g) { this.scene.tweens.killTweensOf(g); this.objects = this.objects.filter(o => o !== g); if (g.scene) g.destroy(); this.ghost = null; }
+      if (this.fadeShow) { this.fadeShow.release(); this.fadeShow = null; }
     }
 
     stopGlisten() { if (this.glow) { this.glow.release(); this.glow = null; } }
@@ -220,7 +254,11 @@
           const left = Math.max(1, Math.ceil(COUNTDOWN * (1 - clock.t)));
           if (left !== shown) { shown = left; this.timer.setText(`Turning over in ${left}s`); }
         },
-        onComplete: () => { if (!this.over && this.side === 'back' && !this.busy) this.flip(1); } });
+        onComplete: () => {
+          if (this.over || this.side !== 'back' || this.busy) return;
+          if (this.fingers().length) { this.turnDue = true; return; }   // a finger is playing with the light: turn over when it lifts (see up())
+          this.flip(1);
+        } });
     }
 
     // ---- turning, zooming and leaving -------------------------------------------------------------------------------------------
@@ -228,11 +266,13 @@
     /** Turn the card over (dir = which way it tilts). Keeps the current size, and the card's own size when it lands. */
     flip(dir = 1) {
       if (this.busy || this.over) return;
+      if (this.tilt) this.tilt.rest(true);
+      this.clearGhost();
       const scene = this.scene, card = this.card, firstFlip = !this.turned;
       this.busy = true; this.turned = true;
       scene.tweens.killTweensOf(this.timerClock || {});
       if (scene.sfx) scene.sfx.flip();
-      scene.tweens.add({ targets: card, scaleX: 0, angle: dir * 6, duration: 150, ease: 'Sine.easeIn', onComplete: () => {
+      const half = () => {
         if (this.over || !card.scene) return;
         if (this.show) { if (firstFlip && GB.Motion.on(scene)) this.show.turn(); this.show.release(); this.show = null; }
         this.stopGlisten();
@@ -240,14 +280,22 @@
         card.setTexture(this.keyFor(this.side));
         const f = this.frame(this.state.u);
         card.setDisplaySize(f.w, f.h);
-        const full = card.scaleX; card.scaleX = 0;
-        scene.tweens.add({ targets: card, scaleX: full, angle: 0, duration: 210, ease: 'Back.easeOut', onComplete: () => {
-          this.busy = false;
-          this.layout();
-          this.startGlisten();
-          this.armIdle();
-        } });
         if (firstFlip) this.afterFirstFlip();
+      };
+      const land = () => {
+        if (this.over || !card.scene) return;
+        this.busy = false;
+        this.layout();
+        this.startGlisten();
+        this.armIdle();
+      };
+      if (this.tilt) { this.tilt.turnOver({ ms: 360, dir, half, done: land, settle: 0.25 }); return; }
+      // Without WebGL: the flat turn (squeezed to nothing, then opened out again).
+      scene.tweens.add({ targets: card, scaleX: 0, angle: dir * 6, duration: 150, ease: 'Sine.easeIn', onComplete: () => {
+        if (this.over || !card.scene) return;
+        half();
+        const full = card.scaleX; card.scaleX = 0;
+        scene.tweens.add({ targets: card, scaleX: full, angle: 0, duration: 210, ease: 'Back.easeOut', onComplete: land });
       } });
     }
 
@@ -279,6 +327,8 @@
      */
     spin(dir = 1) {
       if (this.busy || this.over) return;
+      if (this.tilt) this.tilt.rest(true);
+      this.clearGhost();
       const scene = this.scene, card = this.card, first = !this.turned, start = this.side, other = start === 'back' ? 'face' : 'back';
       this.busy = true; this.turned = true;
       scene.tweens.killTweensOf(this.timerClock || {});
@@ -332,6 +382,7 @@
     zoomTo(to) {
       if (this.busy || this.over || this.side === 'back' && !this.turned) return;
       if (to === this.target) return;
+      this.clearGhost();
       this.target = to;
       const scene = this.scene, from = this.state.u, ms = 150 + 330 * Math.abs(to - from);
       if (to === 1 && this.hint) { this.clearHints(); this.objects = this.objects.filter(o => o !== this.hint); this.texts = this.texts.filter(t => t !== this.hint); this.hint.destroy(); this.hint = null; }
@@ -342,6 +393,8 @@
     /** The card flies off the top of the screen and the viewer closes. */
     fly(dir = -1) {   // -1 off the top of the screen, 1 off the bottom
       if (this.busy || this.over) return;
+      if (this.tilt) this.tilt.rest(true);
+      this.clearGhost();
       this.busy = true;
       this.flown = true;   // gone off the screen: close() slams it back onto its pile in the collection
       const scene = this.scene, card = this.card;
@@ -357,6 +410,8 @@
     putBack() {
       const o = this.origin, scene = this.scene;
       if (this.busy || this.over) return;
+      if (this.tilt) this.tilt.rest(true);
+      this.clearGhost();
       if (!o || !GB.Motion.on(scene) || !this.card.scene) { this.fly(-1); return; }
       this.busy = true;
       if (scene.sfx) scene.sfx.flip();
@@ -385,6 +440,7 @@
       if (this.show) { this.show.release(); this.show = null; }
       if (this.fadeShow) { this.fadeShow.release(); this.fadeShow = null; }
       this.stopGlisten();
+      if (this.tilt) { this.tilt.release(); this.tilt = null; }
       if (scene.input && scene.input.off && this.wheelHandler) scene.input.off('wheel', this.wheelHandler);
       [this.state, this.timerClock, this.idleClock, ...this.hintTweens].forEach(o => { if (o) scene.tweens.killTweensOf(o); });
       this.objects.forEach(o => { if (o && o.scene !== undefined) { scene.tweens.killTweensOf(o); o.destroy(); } });
@@ -430,31 +486,34 @@
     down(p) {
       if (this.over) return;
       this.armIdle();
-      this.pts[p.id] = { sx: p.x, sy: p.y, x: p.x, y: p.y, t: Date.now(), noSwipe: false };
+      this.pts[p.id] = { sx: p.x, sy: p.y, x: p.x, y: p.y, wx: p.worldX, wy: p.worldY, t: Date.now(), noSwipe: false };
       if (this.fingers().length === 2 && !this.busy && (this.turned || this.side === 'face')) {
         this.fingers().forEach(f => { f.noSwipe = true; });
         this.scene.tweens.killTweensOf(this.state);
         this.pinch = { d0: Math.max(10, this.spread()), u0: this.state.u };
         this.target = undefined;
       }
+      this.followLight();
     }
 
     move(p) {
       const f = this.pts[p.id];
       if (!f) return;
-      f.x = p.x; f.y = p.y;
+      f.x = p.x; f.y = p.y; f.wx = p.worldX; f.wy = p.worldY;
       const nowT = Date.now(); (f.h = f.h || []).push([p.x, nowT]); while (f.h.length > 2 && nowT - f.h[0][1] > 120) f.h.shift();   // the last ~100 ms of the finger, for the flick speed
       if (this.pinch && this.fingers().length >= 2) {
         const ratio = this.spread() / this.pinch.d0, k = this.pinch.u0 >= 0.5 ? 2 : 1;
         this.state.u = clamp01(this.pinch.u0 + (ratio - 1) * k);
         this.layout();
       }
+      this.followLight();
     }
 
     up(p) {
       const f = this.pts[p.id];
       if (!f) return;
       delete this.pts[p.id];
+      this.followLight();
       this.armIdle();
       if (this.pinch) {   // a pinch ends when the first finger lifts: it settles on whichever end is nearer to where it was heading
         const { u0 } = this.pinch; this.pinch = null;
@@ -464,6 +523,10 @@
         return;
       }
       if (f.noSwipe || this.busy) return;
+      if (this.tilt && Date.now() - f.t > PLAY_MS) {   // it was playing with the card: let it settle, and only turn it if the countdown ran out meanwhile
+        if (this.turnDue && this.side === 'back' && !this.turned) this.flip(1);
+        return;
+      }
       const dx = (p.x - f.sx) / this.res, dy = (p.y - f.sy) / this.res;
       const now = Date.now(), dt = Math.max(1, now - f.t), px = Math.abs(dx) * 1.09;   // game units to roughly screen pixels
       // Flick speed is the average over the swipe, or the speed of its last ~100 ms (phones report touches at different rates, and a thumb speeds up at the end).
@@ -476,6 +539,7 @@
       }
       if (Math.abs(dy) >= UP_PX && Math.abs(dy) > Math.abs(dx)) { if (this.state.u < 0.5) this.putBack(); else this.fly(dy < 0 ? -1 : 1); return; }   // small card: back where it came from; full screen: off the screen
       if (Math.abs(dx) < TAP_PX && Math.abs(dy) < TAP_PX) this.tap();
+      else if (this.turnDue && this.side === 'back' && !this.turned) this.flip(1);   // the countdown ran out while the finger was down
     }
 
     /** A tap: turns the back over right away; on the small card it closes the viewer (a double tap zooms). Full screen ignores it. */

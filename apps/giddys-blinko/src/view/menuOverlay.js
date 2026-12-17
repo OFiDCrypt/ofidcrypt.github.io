@@ -75,7 +75,7 @@
     buildButtons(theme, onStart, onCards) {
       const scene = this.scene, { width } = GB.CONFIG;
       this.startButton = new GB.Button(scene, { x: width / 2, y: 455, label: 'START', variant: 'primary', tint: theme.colors.menuButton, onClick: () => (this.theme.locked ? this.rejectLocked(true) : onStart()) });
-      this.cardsButtonUi = new GB.Button(scene, { x: width / 2, y: 523, label: 'CARDS', variant: 'secondary', icon: 'ui/cardicon', onClick: () => onCards && onCards() });
+      this.cardsButtonUi = new GB.SlideButton(scene, { x: width / 2, y: 523, label: 'CARDS', icon: 'ui/cardicon', onClick: () => onCards && onCards() });
       this.button = this.startButton.label;
       this.cardsButton = this.cardsButtonUi.label;
     }
@@ -87,6 +87,44 @@
       const newText = this.text(0, y, 'NEW!', { fontSize: '14px', fontStyle: 'bold', color: '#ff6ad5', stroke: '#2a0030', strokeThickness: 3 }).setVisible(false);
       const numText = this.text(0, y, '+1', { fontSize: '16px', fontStyle: 'bold', color: '#ffd34d', stroke: '#3a1d00', strokeThickness: 3 }).setVisible(false);
       this.gain = { bg, newText, numText, parts: [bg, newText, numText] };
+      this.cardsBase = this.cardsButtonUi.parts.map(o => ({ o, sx: o.scaleX, sy: o.scaleY }));   // the CARDS button's resting sizes
+    }
+
+    /**
+     * The home screen is a door hinged on its left edge. captureDoor(cb) takes one picture of the whole home screen as it is now (scenery, characters and
+     * all) and hands cb its texture key (or null when the screen cannot be photographed, in which case there is no door and things just switch).
+     * swingOpen(key, done) squeezes that picture towards the left edge and so uncovers what is under it; swingShut(key, done) is the exact reverse. The picture
+     * never changes while it swings. A thin lip in the character's own ground colour (deep purple for Giddy) shows the door's thickness; it blends in and is gone when the door is shut. With Motion effects off, both are instant.
+     */
+    captureDoor(cb) {
+      const scene = this.scene, r = scene.renderer;
+      if (!GB.Motion.on(scene) || !r || !r.snapshot || !scene.textures || !scene.textures.addImage) { cb(null); return; }
+      let done = false;
+      const finish = key => { if (done) return; done = true; cb(key); };
+      if (scene.time && scene.time.delayedCall) scene.time.delayedCall(500, () => finish(null));   // never leave the player waiting on a picture
+      r.snapshot(img => {
+        const key = `door/${this.doorSerial = (this.doorSerial || 0) + 1}`;
+        if (this.doorKey && scene.textures.exists(this.doorKey)) scene.textures.remove(this.doorKey);
+        scene.textures.addImage(key, img);
+        this.doorKey = key;
+        finish(done ? null : key);
+      });
+    }
+
+    swingOpen(key, done) { this.swing(key, 1, 0, 'Cubic.easeIn', 380, done); }
+    swingShut(key, done) { this.swing(key, 0, 1, 'Cubic.easeOut', 340, done); }
+    swing(key, from, to, ease, ms, done) {
+      const scene = this.scene, main = scene.cameras && scene.cameras.main;
+      if (!key || !GB.Motion.on(scene) || !scene.tweens || !scene.textures.exists(key) || !main || !main.worldView) { if (done) done(); return; }
+      const wv = main.worldView;
+      const face = scene.add.image(wv.x, wv.y, key).setOrigin(0, 0).setDisplaySize(wv.width, wv.height).setDepth(13);
+      const base = face.scaleX;
+      const edge = scene.add.rectangle(0, wv.y + wv.height / 2, 4, wv.height, this.theme.colors.ground).setDepth(14);
+      const state = { s: from };
+      const place = () => { const s = Math.max(state.s, 0.001); face.setScale(base * s, face.scaleY); edge.x = wv.x + wv.width * s; edge.setVisible(s > 0.002).setAlpha(GB.clamp((1 - s) * 8, 0, 1)); };
+      const end = () => { face.destroy(); edge.destroy(); if (done) done(); };
+      place();
+      scene.tweens.add({ targets: state, s: to, duration: ms, ease, onUpdate: place, onComplete: end });
     }
 
     clearGain() {
@@ -94,7 +132,7 @@
       if (this.gainTimer && this.gainTimer.remove) this.gainTimer.remove();
       this.gainTimer = null;
       g.parts.forEach(o => { this.scene.tweens.killTweensOf(o); o.setVisible(false).setScale(1); });
-      this.cardsButtonUi.parts.forEach(o => { this.scene.tweens.killTweensOf(o); o.setScale(o === this.cardsButtonUi.pill ? o.scaleX : 1); });
+      (this.cardsBase || []).forEach(({ o, sx, sy }) => { this.scene.tweens.killTweensOf(o); o.setScale(sx, sy); });   // back to the button's own size (the icon is small, so never plain 1)
     }
 
     /**
@@ -234,10 +272,13 @@
       if (this.shaking) { this.shaking.targets.forEach((t, n) => { t.x = this.shaking.base[n]; }); this.shaking = null; }
     }
 
-    swipeStart(x) { this.swipe.start(x); }
+    swipeStart(x, y) {
+      this.swipeOff = y !== undefined && this.cardsButtonUi.covers(x, y);   // a touch that starts on the CARDS slider never swipes the character
+      if (!this.swipeOff) this.swipe.start(x);
+    }
 
     /** A swipe left shows the next character, right the previous one. */
-    swipeEnd(x) { const dir = this.swipe.end(x); if (dir) this.step(dir); }
+    swipeEnd(x) { if (this.swipeOff) { this.swipeOff = false; return; } const dir = this.swipe.end(x); if (dir) this.step(dir); }
 
     /** The colour of the three numbers: gold for the all-time records, the character's own colour while a tapped character's records show. */
     statColor() { return this.charStats ? this.charStats.color : GB.CONFIG.menu.bestColor; }
@@ -261,6 +302,7 @@
 
     show(bestTime, bestScore) {
       this.clearGain();
+      this.cardsButtonUi.reset();
       this.endCharStats(true);
       this.allTime = Object.assign(this.allTime || {}, { bestTime, bestScore });
       this.paintBest(bestTime, bestScore);

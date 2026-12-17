@@ -32,7 +32,7 @@
 
     // How much taller than the 360 x 640 playfield the picture may grow on a tall phone (game units, see src/core/view.js). More than this and the
     // sides of a very tall screen get thin bars instead, so nothing is ever stretched.
-    view: { maxExtra: 260, sky: { autoExtra: 40, min: 70, grabX: 316, grabHalfW: 28, grabReach: 16 } },   // sky: the tap area is its normal 160 plus at most `autoExtra` of a tall screen's extra height (so a full-screen phone is not mostly sky); the player can drag it as short as `min`
+    view: { maxExtra: 260, sky: { autoExtra: 40, min: 70, grabX: 316, grabHalfW: 28, grabReach: 16, gripColor: 0x9b7cf0 } },   // sky: the tap area is its normal 160 plus at most `autoExtra` of a tall screen's extra height (so a full-screen phone is not mostly sky); the player can drag it as short as `min`
 
     layout: {
       skyHeight: height / 4,   // top quarter: the touch area that drops balls
@@ -41,7 +41,7 @@
     },
 
     input: { startGuardMs: 300, endGuardMs: 500 },
-    storage: { bestTimeKey: 'bd_best', cardsKey: 'gb_cards', settingsKey: 'gb_settings', resultsKey: 'gb_results', recordKey: 'gb_record', charsKey: 'gb_chars' },
+    storage: { bestTimeKey: 'bd_best', cardsKey: 'gb_cards', unseenKey: 'gb_cards_unseen', settingsKey: 'gb_settings', resultsKey: 'gb_results', recordKey: 'gb_record', charsKey: 'gb_chars' },
 
     physics: {
       gravity: 500,

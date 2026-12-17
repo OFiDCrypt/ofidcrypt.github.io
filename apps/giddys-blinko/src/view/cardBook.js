@@ -23,8 +23,8 @@
       return GB.ui.text(this.scene, x, y, message, { color: '#ffffff', align: 'center', ...style }).setOrigin(0.5);
     }
 
-    /** owned = { cardId: count }. Rebuilds the screen each time it opens so counts are current. */
-    show(theme, owned) {
+    /** owned = { cardId: count }; unseen = { cardId: how many of them are new since the last visit }. Rebuilds the screen each time it opens so counts are current. */
+    show(theme, owned, unseen = {}) {
       const { width, height } = GB.CONFIG;
       const kinds = GB.CONFIG.card.kinds;
       const key = slot => GB.texKey(theme, slot);
@@ -42,20 +42,26 @@
       ];
 
       const tiles = {};
+      this.clearBadges();
       kinds.forEach((kind, i) => {
         const col = i % COLS, row = Math.floor(i / COLS);
         const x = width / (COLS * 2) + col * (width / COLS), y = TOP + row * ROW_GAP + CARD_H / 2;
         const count = owned[kind.id] || 0;
         const card = this.scene.add.image(x, y, key(count ? kind.slot : 'cardBack')).setDisplaySize(CARD_W, CARD_H);
         let nameText, foundText;
-        if (!count) card.setTint(0x555555).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.rejectCard([card, nameText, foundText], foundText));
-        else card.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.pressCard(card, kind, count));
+        if (!count) card.setTint(0x555555).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.rejectCard([card, nameText], foundText));
+        else card.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.clearBadges(kind.id); this.pressCard(card, kind, count); });
         parts.push(card);
         if (count) tiles[kind.id] = card;
         nameText = this.text(x, y + CARD_H / 2 + 16, count ? kind.name : '???', { fontSize: '13px', fontStyle: 'bold' });
         parts.push(nameText);
-        foundText = this.text(x, y + CARD_H / 2 + 34, count ? `${kind.rarityLabel}${count > 1 ? `  ·  x${count}` : ''}` : 'Not found yet', { fontSize: '12px', fontStyle: count ? 'bold' : 'normal', color: count ? GB.CONFIG.card.rarity[kind.rarity].color : '#ffffff' });
+        foundText = this.text(x, y + CARD_H / 2 + 34, count ? `${kind.rarityLabel}${count > 1 ? `  ·  x${count}` : ''}` : 'Not found yet', { fontSize: '12px', fontStyle: count ? 'bold' : 'normal', color: count ? GB.CONFIG.card.rarity[kind.rarity].pts : '#ffffff' });
         parts.push(foundText);
+      });
+
+      kinds.forEach((kind, i) => {
+        const n = Math.min(unseen[kind.id] || 0, owned[kind.id] || 0);
+        if (n > 0) parts.push(...this.badge(kind.id, width / (COLS * 2) + (i % COLS) * (width / COLS), TOP + Math.floor(i / COLS) * ROW_GAP - 6, n, n >= owned[kind.id]));
       });
 
       const back = new GB.Button(this.scene, { x: width / 2, y: 604, label: 'BACK', variant: 'primary', tint: theme.colors.menuButton, onClick: () => this.hide() });
@@ -84,7 +90,7 @@
         onUpdate: tv => { const i = tv.getValue() * (kf.length - 1), a = Math.min(kf.length - 2, Math.floor(i)), off = kf[a] + (kf[a + 1] - kf[a]) * (i - a); targets.forEach((t, n) => { t.x = base[n] + off; }); },
         onComplete: () => { targets.forEach((t, n) => { t.x = base[n]; t.shakeTween = null; }); } });
       targets.forEach(t => { t.shakeTween = tw; });
-      if (words) {
+      if (words) {   // straight up and down: the words do not shake sideways, they only lift and drop back
         const y = words.y;
         scene.tweens.killTweensOf(words);
         words.setY(y);
@@ -120,14 +126,43 @@
       this.detail = [];
     }
 
+    /**
+     * The notice the CARDS button shows after a round, carried over to the card itself: "NEW! +1" for a card the player did not have, "+2" for more copies.
+     * It pops on the card's top edge once the door is open, and goes when the card is tapped or the collection is left.
+     */
+    badge(id, x, y, n, isNew) {
+      const scene = this.scene, gap = 5;
+      const bg = scene.add.image(x, y, 'ui/pill-dark');
+      const word = isNew ? this.text(0, y, 'NEW!', { fontSize: '13px', fontStyle: 'bold', color: '#ff6ad5', stroke: '#2a0030', strokeThickness: 3 }) : null;
+      const num = this.text(0, y, `+${n}`, { fontSize: '15px', fontStyle: 'bold', color: '#ffd34d', stroke: '#3a1d00', strokeThickness: 3 });
+      const w = (word ? word.width + gap : 0) + num.width;
+      bg.setDisplaySize(w + 20, 26);
+      if (word) word.setX(x - w / 2 + word.width / 2);
+      num.setX(x + w / 2 - num.width / 2);
+      const parts = [bg, word, num].filter(Boolean);
+      this.badges.push({ id, parts });
+      if (GB.Motion.on(scene)) parts.forEach(o => {
+        const sx = o.scaleX, sy = o.scaleY, home = o.x;
+        o.setScale(0).setX(x);
+        scene.tweens.add({ targets: o, scaleX: sx, scaleY: sy, x: home, delay: 480, duration: 320, ease: 'Back.easeOut' });
+      });
+      return parts;
+    }
+
+    /** Take the notice off one card (or all of them). */
+    clearBadges(id) {
+      (this.badges || []).forEach(b => { if (!id || b.id === id) b.parts.forEach(o => { this.scene.tweens.killTweensOf(o); o.setVisible(false); }); });
+      this.badges = id ? (this.badges || []).filter(b => b.id !== id) : [];
+    }
+
     releaseStrips() { this.strips.forEach(s => s.release()); this.strips = []; }
 
     hide() {
       this.closeDetail();
       this.releaseStrips();
-      this.layer.setVisible(false);
       this.isOpen = false;
-      if (this.onClose) this.onClose();
+      const finish = () => this.layer.setVisible(false);
+      if (this.onClose) this.onClose(finish); else finish();
     }
   }
 

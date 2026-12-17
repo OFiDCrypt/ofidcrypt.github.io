@@ -56,6 +56,11 @@
         store.push('cards', cards);
       },
 
+      /** Cards collected since the collection was last opened, { cardId: how many }: the collection marks them, then they count as seen. Kept on this device only. */
+      getUnseenCards() { try { return JSON.parse(get(keys().unseenKey)) || {}; } catch (e) { return {}; } },
+      addUnseenCard(id) { const u = store.getUnseenCards(); u[id] = (u[id] || 0) + 1; set(keys().unseenKey, JSON.stringify(u)); },
+      clearUnseenCards() { set(keys().unseenKey, '{}'); },
+
       getSettings() {
         let saved = {};
         try { saved = JSON.parse(get(keys().settingsKey)) || {}; } catch (e) { /* ignore */ }

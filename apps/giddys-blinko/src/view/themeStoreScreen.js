@@ -4,12 +4,14 @@
  * every other tile is locked behind a padlock and says "Coming soon" until the host unlocks it (bridge.isThemeOwned, fed by the host's
  * `unlockedThemes` option, game.setThemes() or an iframe 'themes' message). Tapping an owned tile chooses it and tells the host
  * (onAction 'theme-selected'); tapping a locked one tells the host (onAction 'unlock-theme'), which may open its own screen.
- * Tiles come from GB.CONFIG.themeStore. Choosing a theme records the choice; the card pictures do not repaint yet.
+ * Tiles come from GB.CONFIG.themeStore. Choosing a theme records the choice and every card back repaints in it (GB.CardBack.change, run from bridge.onThemeApplied).
  */
 (function (GB) {
   'use strict';
 
-  const COLS = 3, TILE_W = 78, TILE_H = 109, GAP_X = 14, GAP_Y = 14, TOP = 232;
+  const TOAST_Y = 554;   // halfway between the last row of tiles and the BACK button
+  const TILE_GAP_MS = 45;   // the tiles glide in a little closer together than rows do: there are nine of them
+  const COLS = 3, TILE_W = 78, TILE_H = 109, GAP_X = 14, GAP_Y = 14, TOP = 215;   // TOP: the tiles start as far below the caption as the caption is below the tabs
 
   class ThemeStoreScreen extends GB.OverlayScreen {
     open(theme) {
@@ -17,6 +19,7 @@
       this.scene.bridge.onThemesChanged = () => this.refresh();
       super.open(theme);
       this.showTab(0);
+      this.sweep({ title: this.titleText, groups: [this.tabs.flatMap(t => [t.bg, t.label]), [this.caption], ...this.pages[0].map(box => [box])], gap: TILE_GAP_MS });
     }
 
     /** Redraw after the host changed what the player owns or after a choice, staying on the same tab. */
@@ -31,13 +34,14 @@
       const { width } = GB.CONFIG, scene = this.scene, cols = GB.CONFIG.themeStore.collections;
       this.pages = [];
       this.tabs = [];
-      const parts = [this.text(width / 2, 44, 'THEME STORE', { fontSize: '30px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 })];
+      this.titleText = this.text(width / 2, 44, 'Theme store', { fontSize: '32px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
+      const parts = [this.titleText];
       const tabW = 160, left = width / 2 - tabW / 2 - 6;
       cols.forEach((c, i) => {
         const x = left + i * (tabW + 12), y = 98;
         const bg = scene.add.image(x, y, 'ui/pill-dark').setDisplaySize(tabW, 46).setInteractive({ useHandCursor: true });
         const label = this.text(x, y, c.tab.join('\n'), { fontSize: c.tab.length > 1 ? '11px' : '14px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 2, lineSpacing: 1 });
-        bg.on('pointerdown', () => { if (scene.sfx) scene.sfx.click(); this.showTab(i); });
+        bg.on('pointerdown', () => { if (scene.sfx) scene.sfx.click(); this.turnTo(i); });
         this.tabs.push({ bg, label });
         parts.push(bg, label);
         const page = [];
@@ -46,7 +50,7 @@
         parts.push(...page);
       });
       this.caption = this.text(width / 2, 148, '', { fontSize: '13px', color: '#f6e7a8', stroke: '#000000', strokeThickness: 2 });
-      this.toast = this.text(width / 2, 560, 'Coming soon', { fontSize: '18px', fontStyle: 'bold', color: '#f6e7a8', stroke: '#000000', strokeThickness: 3 }).setAlpha(0);
+      this.toast = this.text(width / 2, TOAST_Y, 'Coming soon', { fontSize: '18px', fontStyle: 'bold', color: '#f6e7a8', stroke: '#000000', strokeThickness: 3 }).setAlpha(0);
       parts.push(this.caption, this.toast);
       return parts;
     }
@@ -67,6 +71,7 @@
       if (!owned) { box.add(scene.add.image(0, -8, 'ui/icon-bg').setDisplaySize(34, 34)); box.add(scene.add.image(0, -8, 'ui/lock').setDisplaySize(24, 24)); }
       box.home = { x, y };
       img.on('pointerdown', () => {
+        this.stopSweep();   // a tile tapped while the page is still gliding in: everything is in its place first
         if (scene.sfx) scene.sfx.click();
         const data = { id, collection: c.id, name: it.name };
         if (!owned) { if (!bridge.action('unlock-theme', data)) this.soon(box); return; }
@@ -102,9 +107,18 @@
         }, onComplete: () => { box.x = x; } });
       }
       scene.tweens.killTweensOf(this.toast);
-      this.toast.setAlpha(1).setScale(1).setY(560);
-      scene.tweens.add({ targets: this.toast, y: 548, scale: 1.2, duration: 160, ease: 'Quad.easeOut', yoyo: true, hold: 500 });
+      this.toast.setAlpha(1).setScale(1).setY(TOAST_Y);
+      scene.tweens.add({ targets: this.toast, y: TOAST_Y - 10, scale: 1.2, duration: 160, ease: 'Quad.easeOut', yoyo: true, hold: 500 });
       scene.tweens.add({ targets: this.toast, alpha: 0, delay: 1100, duration: 400 });
+    }
+
+    /** A tap on a tab: its tiles glide in from the side it is on, like turning a page of the help guide. */
+    turnTo(i) {
+      const before = this.tab;
+      if (i === before) return;
+      this.stopSweep();
+      this.showTab(i);
+      this.sweep({ groups: [[this.caption], ...this.pages[i].map(box => [box])], dir: i > before ? 1 : -1, gap: TILE_GAP_MS });
     }
 
     showTab(i) {

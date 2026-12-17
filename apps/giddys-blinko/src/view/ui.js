@@ -128,6 +128,12 @@
       g.fillStyle(0x3a2a66, 1).fillCircle(48, 48, 46);                       // guest portrait: head and shoulders
       g.fillStyle(0xb9a9e8, 1).fillCircle(48, 38, 16).fillEllipse(48, 88, 56, 40);
       g.generateTexture('ui/avatar-guest', 96, 96);
+      g.clear();
+      // The slide knob: a solid purple disc with a complete gold ring and a faint inner ring, like the pill's own edge.
+      g.fillStyle(0x2d1b5a, 1).fillCircle(48, 48, 44);
+      g.lineStyle(6, 0xf5c542, 1).strokeCircle(48, 48, 43);
+      g.lineStyle(2, 0xffffff, 0.25).strokeCircle(48, 48, 36);
+      g.generateTexture('ui/knob', 96, 96);
       g.destroy();
     },
   };
@@ -167,6 +173,166 @@
     get parts() { return [this.bg, this.icon]; }
   }
 
+  /**
+   * A "slide to open" button: a dark gold-edged track with a round knob (a pin in a slot) at its left end carrying a picture. Drag the knob to the right end to
+   * trigger onClick; let go early and it springs back. The picture rolls as the knob travels and the words slide away under the button's edge. A tap on the track or the knob only nudges the knob towards the right as a hint. A soft light
+   * pass (the same slow diagonal glint as the card backs, drawn on the knob only) shows the button is live. slideOpen() does what a full slide does.
+   */
+  class SlideButton {
+    constructor(scene, { x, y, label, icon, onClick }) {
+      const s = GB.UI.buttons.secondary, d = 40, inset = 25;
+      this.scene = scene; this.onClick = onClick;
+      this.x0 = x - s.w / 2 + inset; this.x1 = x + s.w / 2 - inset; this.y = y;
+      this.pill = scene.add.image(x, y, s.texture).setDisplaySize(s.w, s.h).setInteractive({ useHandCursor: true });
+      this.label = GB.ui.text(scene, x + 14, y, label, { fontSize: s.font, fontStyle: 'bold', color: s.color, stroke: s.stroke, strokeThickness: s.strokeWidth }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      this.labelX = x + 14;
+      this.knob = scene.add.image(this.x0, y, 'ui/knob').setDisplaySize(d, d).setInteractive({ useHandCursor: true, draggable: true });
+      this.icon = icon ? scene.add.image(this.x0, y, icon).setDisplaySize(15, 20).setAngle(-8) : null;
+      this.sheen = this.makeSheen(d);
+      this.clipLabel(x, y, s);
+      this.pressBase = [this.knob, this.icon, this.sheen].filter(Boolean).map(o => ({ o, sx: o.scaleX, sy: o.scaleY }));
+      const hint = () => { this.tick(); this.nudge(); };
+      this.pill.on('pointerdown', hint);
+      this.label.on('pointerdown', hint);
+      this.knob.on('pointerdown', () => { this.dragged = false; this.tick(); this.press(true); });
+      const lift = () => { this.press(false); };
+      this.knob.on('pointerup', () => { lift(); if (!this.dragged && !this.opening) this.nudge(); });
+      this.knob.on('pointerupoutside', lift);
+      if (scene.input && scene.input.setDraggable) scene.input.setDraggable(this.knob);
+      this.knob.on('drag', (pointer, dragX) => { this.dragged = true; if (!this.opening) this.moveTo(Math.min(this.x1, Math.max(this.x0, dragX))); });
+      this.knob.on('dragend', () => { lift(); if (this.dragged) this.release(); });
+    }
+
+    /**
+     * The words are clipped to the inside of the button's gold edge, so as they are pushed to the right they go under the rim like a panel sliding behind a frame.
+     * The clip is a rounded rectangle that is kept on top of the button wherever its container is (the home screen is lifted on tall screens and squeezes while the door swings).
+     */
+    clipLabel(x, y, s) {
+      const scene = this.scene;
+      if (!scene.make || !scene.make.graphics || !this.label.setMask) return;
+      const g = scene.make.graphics({ x: 0, y: 0, add: false });
+      g.fillStyle(0xffffff, 1).fillRoundedRect(x - s.w / 2 + 4, y - s.h / 2 + 4, s.w - 8, s.h - 8, (s.h - 8) / 2);
+      this.clip = g;
+      this.label.setMask(g.createGeometryMask());
+      this.followClip = () => {
+        const p = this.pill.parentContainer;
+        if (!this.clip || !this.clip.scene) return;
+        if (p && p.getWorldTransformMatrix) { const m = p.getWorldTransformMatrix(); this.clip.setPosition(m.tx, m.ty).setScale(m.scaleX, m.scaleY); } else this.clip.setPosition(0, 0).setScale(1, 1);
+      };
+      if (scene.events && scene.events.on) { scene.events.on('postupdate', this.followClip); scene.events.once('shutdown', () => scene.events.off('postupdate', this.followClip)); }
+    }
+
+    get parts() { return [this.pill, this.label, this.knob, this.sheen, this.icon].filter(Boolean); }
+    setLabel(text) { this.label.setText(text); return this; }
+
+    moveTo(px) {
+      const dx = px - this.x0, p = dx / (this.x1 - this.x0);
+      this.knob.x = px;
+      if (this.icon) { this.icon.x = px; this.icon.setAngle(-8 + dx / 20 * 57.2958); }   // the picture rolls like a wheel: the knob is 20 units in radius, so it turns exactly as far as it travels
+      if (this.sheen) this.sheen.x = px;
+      this.label.x = this.labelX + dx;                                                  // the words are pushed along by the knob and slide out of sight under the button's edge
+    }
+
+    /** Let go: past four fifths of the way it opens, otherwise it springs back to the left. */
+    release() {
+      const done = (this.knob.x - this.x0) / (this.x1 - this.x0) >= 0.8;
+      if (done) this.slideOpen(); else this.springBack();
+    }
+
+    /** The knob runs to the end, the click sounds and the action runs. If the action opens a screen it calls lock(), and the knob stays at the end until unlock(); otherwise it goes back by itself. */
+    slideOpen() {
+      if (this.opening) return;
+      this.opening = true;
+      const scene = this.scene;
+      this.moveTo(this.x1);
+      if (scene.sfx) { if (scene.sfx.latch) scene.sfx.latch(); else if (scene.sfx.click) scene.sfx.click(); }
+      if (this.onClick) this.onClick();
+      const back = () => { if (this.locked) return; this.opening = false; this.moveTo(this.x0); };
+      if (scene.time && scene.time.delayedCall) scene.time.delayedCall(450, back); else back();
+    }
+
+    /** Keep the knob locked at the right end (the screen it opened is showing). */
+    lock() { this.locked = this.opening = true; this.moveTo(this.x1); }
+
+    /** The screen has closed: after a short beat the knob slides back to the start. */
+    unlock() {
+      const scene = this.scene;
+      if (!this.locked) return;
+      this.locked = false;
+      const rest = () => { if (this.locked) return; this.opening = false; this.moveTo(this.x0); };
+      if (!GB.Motion.on(scene) || !scene.tweens.addCounter) { rest(); return; }
+      const from = this.knob.x;
+      scene.tweens.addCounter({ from: 0, to: 1, delay: 110, duration: 420, ease: 'Cubic.easeInOut', onUpdate: tw => { if (this.opening && !this.locked) this.moveTo(from + (this.x0 - from) * tw.getValue()); }, onComplete: rest });
+    }
+
+    springBack() {
+      const scene = this.scene, from = this.knob.x;
+      if (!GB.Motion.on(scene) || !scene.tweens.addCounter) { this.moveTo(this.x0); return; }
+      scene.tweens.addCounter({ from: 0, to: 1, duration: 260, ease: 'Back.easeOut', onUpdate: tw => this.moveTo(from + (this.x0 - from) * tw.getValue()), onComplete: () => this.moveTo(this.x0) });
+    }
+
+    /** A faint tap sound for a touch on the button, so it feels like it answers. */
+    tick() { const sfx = this.scene.sfx; if (sfx && sfx.click) sfx.click(0.5); }
+
+    /** The knob dips a little under a finger and springs back when it is let go. */
+    press(down) {
+      const scene = this.scene;
+      this.pressBase.forEach(({ o, sx, sy }) => {
+        if (scene.tweens) scene.tweens.killTweensOf(o);
+        if (!GB.Motion.on(scene) || !scene.tweens) { o.setScale(down ? sx * 0.9 : sx, down ? sy * 0.9 : sy); return; }
+        scene.tweens.add({ targets: o, scaleX: down ? sx * 0.9 : sx, scaleY: down ? sy * 0.9 : sy, duration: down ? 70 : 150, ease: down ? 'Sine.easeOut' : 'Back.easeOut' });
+      });
+    }
+
+    /** True when the point (in game units, on screen) is anywhere on the button, knob included: a swipe that starts here must not change the character. */
+    covers(x, y) {
+      if (!this.pill.getBounds) return false;
+      const b = this.pill.getBounds(), m = 6;
+      return x >= b.x - m && x <= b.right + m && y >= b.y - m && y <= b.bottom + m;
+    }
+
+    /** A tap shows what to do: the knob hops part of the way to the right and back. */
+    nudge() {
+      const scene = this.scene;
+      if (this.opening || !GB.Motion.on(scene) || !scene.tweens.addCounter) return;
+      const reach = (this.x1 - this.x0) * 0.35;
+      scene.tweens.addCounter({ from: 0, to: 1, duration: 360, ease: 'Sine.easeInOut', yoyo: false, onUpdate: tw => { const v = tw.getValue(); this.moveTo(this.x0 + reach * Math.sin(v * Math.PI)); }, onComplete: () => this.moveTo(this.x0) });
+    }
+
+    /** Back at the start without sound or motion (when the home screen is shown again). */
+    reset() { this.opening = this.locked = false; if (this.scene.tweens) this.scene.tweens.killTweensOf(this.knob); this.moveTo(this.x0); }
+
+    /** The light pass: a slim diagonal band travelling across the knob, clipped to its circle, resting for a third of each 3.4 s cycle. Needs a canvas. */
+    makeSheen(d) {
+      const scene = this.scene;
+      if (!scene.textures || !scene.textures.createCanvas || typeof document === 'undefined' || !GB.Motion.on(scene) || !scene.tweens.addCounter) return null;
+      const N = 96, name = `slidesheen/${SlideButton.serial = (SlideButton.serial || 0) + 1}`;
+      const tex = scene.textures.createCanvas(name, N, N), ctx = tex.getContext();
+      const draw = f => {
+        ctx.clearRect(0, 0, N, N);
+        if (f === null) { tex.refresh(); return; }
+        ctx.save();
+        ctx.beginPath(); ctx.arc(N / 2, N / 2, 42, 0, 6.283); ctx.clip();
+        const c = -N * 0.4 + f * N * 1.8;   // the band's centre along the diagonal
+        const gr = ctx.createLinearGradient(c - 22, c - 22, c + 22, c + 22);
+        gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,248,214,0.38)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gr; ctx.fillRect(0, 0, N, N);
+        ctx.restore();
+        tex.refresh();
+      };
+      const img = scene.add.image(this.x0, this.y, name).setDisplaySize(d, d).setBlendMode(1);   // 1 = ADD
+      scene.tweens.addCounter({ from: 0, to: 1, duration: 3400, repeat: -1, onUpdate: tw => {
+        if (!img.scene) return;
+        const p = img.parentContainer;
+        if (p && !p.visible) return;
+        const v = tw.getValue();
+        draw(v < 0.66 ? v / 0.66 : null);
+      } });
+      return img;
+    }
+  }
+
   GB.Button = Button;
+  GB.SlideButton = SlideButton;
   GB.IconButton = IconButton;
 })(globalThis.GBlinko = globalThis.GBlinko || {});

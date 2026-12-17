@@ -170,13 +170,11 @@
       const show = GB.CardBack.attach(scene, card);   // the back's light show: a sheen lights the hexagons and the logo fades in, then the card turns
       dec.push({ destroy: () => show.release(), scene });
       scene.tweens.add({ targets: card, alpha: 1, duration: 120, onComplete: () => show.play({ mode: 'build', ms: GB.CONFIG.card.backShowMs, onDone: () => {
-        scene.tweens.add({ targets: card, scaleX: 0, duration: 140, ease: 'Sine.easeIn', onComplete: () => {
+        const half = () => {
           show.turn();
           if (scene.sfx && scene.sfx.flip) scene.sfx.flip(true);   // the same flip sound as in the card collection
           card.setTexture(faceKey).setDisplaySize(w, h);
           show.release();
-          const full = card.scaleX;
-          card.scaleX = 0;
           tag.setAlpha(1); info.setAlpha(1);
           if (badge) { badge.setAlpha(1); badge.setScale(0.3); scene.tweens.add({ targets: badge, scale: 1, duration: 300, ease: 'Back.easeOut' }); }
           // The flip lands: the tag pops, and the fuss starts.
@@ -188,13 +186,22 @@
           }
           if (st.sparkles) fx.sparkle(scene, x, y, { count: st.sparkles, radius: Math.max(w, h) * 0.8, duration: 650, color: st.sparkleColor });
           if (st.confetti) fx.confetti(scene, { count: st.confetti, duration: 2000 });
-          scene.tweens.add({ targets: card, scaleX: full, duration: 180, ease: 'Sine.easeOut', onComplete: () => {
+        };
+        const land = () => {
             fx.pointsSlam(scene, { kind, st, x, y: info.y + info.height + 4 });
             scene.tweens.add({
               targets: [card, tag, info, aura, badge].filter(Boolean), alpha: 0, delay: st.hold, duration: 300,
               onComplete: () => { dec.forEach(o => { scene.tweens.killTweensOf(o); o.destroy(); }); },
             });
-          } });
+        };
+        // It turns over in 3D, the same way as in the collection and at the end of a game. Without WebGL: squeezed to nothing, then opened out again.
+        const tilt = GB.CardTilt ? GB.CardTilt.attach(scene, card) : null;
+        if (tilt) { tilt.turnOver({ ms: 320, half, done: land }); return; }
+        scene.tweens.add({ targets: card, scaleX: 0, duration: 140, ease: 'Sine.easeIn', onComplete: () => {
+          half();
+          const full = card.scaleX;
+          card.scaleX = 0;
+          scene.tweens.add({ targets: card, scaleX: full, duration: 180, ease: 'Sine.easeOut', onComplete: land });
         } });
       } }) });
     },

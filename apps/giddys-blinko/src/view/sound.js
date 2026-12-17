@@ -318,11 +318,22 @@
     // ---- Menus (their own switch) ---------------------------------
 
     /** A button press in a menu: a small, clean tick. */
-    click() {
+    click(soft = 1) {   // soft: 1 = the normal tick, lower = fainter (a finger resting on a slide knob)
       if (!this.menuEnabled) return;
       this.unlock();
       const t = this.now(); if (t === null) return;
-      this.tone({ type: 'triangle', freq: 880, to: 660, at: t, dur: 0.05, gain: 0.14, attack: 0.002 });
+      this.tone({ type: 'triangle', freq: 880, to: 660, at: t, dur: 0.05, gain: 0.14 * soft, attack: 0.002 });
+    }
+
+    /** The CARDS knob reaching the end: a small mechanical latch, a crisp double tick with a low clunk under it. */
+    latch() {
+      if (!this.menuEnabled) return;
+      this.unlock();
+      const t = this.now(); if (t === null) return;
+      this.noise({ at: t, dur: 0.02, gain: 0.16, from: 6000, to: 3000 });
+      this.tone({ type: 'square', freq: 1500, to: 1100, at: t, dur: 0.03, gain: 0.07, attack: 0.001 });
+      this.noise({ at: t + 0.07, dur: 0.03, gain: 0.14, from: 4500, to: 1500 });
+      this.tone({ type: 'triangle', freq: 220, to: 120, at: t + 0.07, dur: 0.09, gain: 0.2, attack: 0.002 });
     }
 
     /** Tapping an unlocked character: a short, bright two-note "yes" that goes with the START button's pulse. */

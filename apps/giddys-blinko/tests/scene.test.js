@@ -264,14 +264,22 @@ test('card collection: collected cards are kept, counted on the menu, and the bo
   scene.showMenu();
   assert.match(scene.menu.cardsButton.text, /CARDS\s+1\/3/);
 
-  scene.menu.cardsButton.handlers.pointerdown();
-  assert.equal(scene.cardBook.isOpen, true);
+  scene.menu.cardsButtonUi.nudge();
+  assert.equal(scene.cardBook.isOpen, false, 'a tap only nudges the knob');
+  scene.menu.cardsButtonUi.knob.x = scene.menu.cardsButtonUi.x1 - 5;
+  scene.menu.cardsButtonUi.dragged = true;
+  scene.menu.cardsButtonUi.release();
+  assert.equal(scene.cardBook.isOpen, true, 'sliding the knob to the end opens the collection');
   scene.inputHandlers.pointerdown({ x: 300, y: 235 });
   scene.inputHandlers.pointerup({ x: 100, y: 235 });
   assert.equal(scene.theme.id, 'default', 'swiping does nothing while the book is open');
 
+  // The test's animations finish at once, which would run the countdown, the turn and the five quiet seconds straight through to closed: hold them.
+  const run = scene.tweens.add; scene.tweens.add = () => ({ stop() {} });
   scene.cardBook.showDetail(bahbreh, 2);
+  assert.ok(scene.cardBook.viewer && !scene.cardBook.viewer.over, 'the card is open');
   assert.ok(scene.cardBook.detail.length >= 4, "shade, card, rarity tag, info and the hints");
+  scene.tweens.add = run;
   scene.cardBook.closeDetail();
   assert.equal(scene.cardBook.detail.length, 0);
   scene.cardBook.hide();
@@ -930,4 +938,64 @@ test('after a round with cards the home screen flashes CARDS with a NEW! +N badg
   scene.openCards();
   assert.ok(scene.cardBook.isOpen);
   assert.equal(typeof scene.cardBook.rejectCard, 'function');
+});
+
+test('the viewer drops the melting copy of the old picture before the card turns, so the first flip is seen and not just a fade', () => {
+  const { scene } = setup();
+  const kind = GB.CONFIG.card.kinds[0];
+  const v = new GB.CardViewer(scene, scene.theme, kind, 1, {});
+  const ghost = scene.add.image(0, 0, 'x');
+  v.ghost = ghost; v.objects = [ghost, { not: 'ghost' }];
+  v.clearGhost();
+  assert.equal(v.ghost, null);
+  assert.equal(v.objects.length, 1);
+});
+
+test('choosing a colour theme points every card back at that theme\'s pictures, and Blinko Original puts them back', () => {
+  const have = new Set(), removed = [];
+  const fake = { textures: { exists: k => have.has(k), remove: k => { have.delete(k); removed.push(k); } } };
+  const k = GB.CardBack.themeKeys('trip-sheet/ocean');
+  assert.equal(GB.CardBack.apply(fake, 'trip-sheet/ocean'), false, 'nothing changes until its pictures are loaded');
+  ['base', 'holo', 'logo', 'full', 'small'].forEach(n => have.add(k[n]));
+  assert.equal(GB.CardBack.apply(fake, 'trip-sheet/ocean'), true);
+  assert.equal(GB.CardBack.fullKey, k.full);
+  assert.equal(GB.CardBack.keys.holo, k.holo);
+  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.png' }, id: 'x' }, 'cardBack'), 'store/trip-sheet/ocean', 'the small back follows the theme too');
+  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.png' }, id: 'x' }, 'ball'), 'x/ball');
+  assert.equal(GB.CardBack.apply(fake, 'classic/original'), true);
+  assert.equal(GB.CardBack.fullKey, 'cardback/full');
+  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.png' }, id: 'x' }, 'cardBack'), 'assets/cards/back.png');
+  assert.ok(removed.includes(k.full), 'the old theme\'s pictures are dropped');
+});
+
+test('cards collected since the last visit are marked in the collection once, NEW! only on a first copy', () => {
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage'), kept = new Map();
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: k => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => kept.set(k, String(v)) } });
+  try {
+    const { scene, bridge } = setup();
+    const [a, b] = GB.CONFIG.card.kinds, marks = () => scene.cardBook.badges.map(x => [x.id, x.parts.length]);   // 2 pieces: the pill and "+N"; 3: with NEW!
+    scene.cardBook.show(scene.theme, { [a.id]: 4, [b.id]: 1 }, { [a.id]: 2, [b.id]: 1 });
+    assert.deepEqual(marks(), [[a.id, 2], [b.id, 3]]);
+    scene.cardBook.clearBadges(a.id);
+    assert.deepEqual(marks(), [[b.id, 3]], 'a tapped card loses its notice');
+    bridge.addCard(a.id);
+    assert.deepEqual({ ...bridge.takeUnseenCards() }, { [a.id]: 1 });
+    assert.deepEqual({ ...bridge.takeUnseenCards() }, {}, 'asking marks them as seen');
+  } finally { if (had) Object.defineProperty(globalThis, 'localStorage', had); else delete globalThis.localStorage; }
+});
+
+test('the CARDS knob stays locked at the right end until it is unlocked', () => {
+  const { scene } = setup(), knob = scene.menu.cardsButtonUi;
+  knob.lock();
+  assert.equal(knob.knob.x, knob.x1);
+  knob.release();
+  assert.equal(knob.knob.x, knob.x1, 'letting go does not move it');
+  knob.unlock();
+  assert.equal(knob.opening, false);
+  assert.equal(knob.locked, false);
+});
+
+test('without WebGL there is no card tilt, and the flat flip is used', () => {
+  const { scene } = setup();
+  assert.equal(GB.CardTilt.attach(scene, scene.add.image(0, 0, 'x')), null);
 });
