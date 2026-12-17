@@ -84,4 +84,4 @@
   }
 
   GB.Viewport = { watch, sideways };
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

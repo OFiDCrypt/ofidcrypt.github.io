@@ -154,4 +154,4 @@
   }
 
   GB.Hud = Hud;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

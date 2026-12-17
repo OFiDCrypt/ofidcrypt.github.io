@@ -45,7 +45,7 @@
         const count = owned[kind.id] || 0;
         const card = this.scene.add.image(x, y, key(count ? kind.slot : 'cardBack')).setDisplaySize(CARD_W, CARD_H);
         if (!count) card.setTint(0x555555);
-        else card.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.showDetail(kind, count));
+        else card.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.pressCard(card, kind, count));
         parts.push(card);
         parts.push(this.text(x, y + CARD_H / 2 + 16, count ? kind.name : '???', { fontSize: '13px', fontStyle: 'bold' }));
         parts.push(this.text(x, y + CARD_H / 2 + 34, count ? `${kind.rarityLabel}${count > 1 ? `  ·  x${count}` : ''}` : 'Not found yet', { fontSize: '12px', fontStyle: count ? 'bold' : 'normal', color: count ? GB.CONFIG.card.rarity[kind.rarity].color : '#ffffff' }));
@@ -60,33 +60,30 @@
       this.isOpen = true;
     }
 
-    /** One card large: it flips face up and shows its numbers. Tap anywhere to put it back. */
-    showDetail(kind, count) {
-      const { width, height } = GB.CONFIG;
-      const scene = this.scene, theme = this.theme, w = 214, h = 300, cx = width / 2, cy = 290 + GB.View.shift();
-      this.closeDetail();
-      if (scene.sfx) scene.sfx.flip();
-
-      const shade = GB.ui.coverRect(scene, 0x000000, 0.8).setDepth(13).setInteractive();
-      const card = scene.add.image(cx, cy, GB.texKey(theme, 'cardBack')).setDisplaySize(w, h).setDepth(14);
-      const info = this.text(cx, cy + h / 2 + 34, `${kind.name}${count > 1 ? `  x${count}` : ''}\nPower ${kind.power}  ·  Defense ${kind.defense}  ·  ${kind.points} pts`, { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 })
-        .setDepth(14).setAlpha(0);
-      const st = GB.CONFIG.card.rarity[kind.rarity];
-      const tag = this.text(cx, cy - h / 2 - 24, st.tag, { fontSize: Math.round(st.tagSize * 1.2) + 'px', fontStyle: 'bold', color: st.color, stroke: st.stroke, strokeThickness: 4 }).setDepth(14).setAlpha(0);
-      this.detail = [shade, card, info, tag];
-      shade.on('pointerdown', () => this.closeDetail());
-
-      scene.tweens.add({ targets: card, scaleX: 0, duration: 120, ease: 'Sine.easeIn', onComplete: () => {
-        if (!card.scene) return;   // closed meanwhile
-        card.setTexture(GB.texKey(theme, kind.slot)).setDisplaySize(w, h);
-        const full = card.scaleX;
-        card.scaleX = 0;
-        info.setAlpha(1); tag.setAlpha(1);
-        scene.tweens.add({ targets: card, scaleX: full, duration: 160, ease: 'Sine.easeOut' });
+    /** One card large, in the card viewer (view/cardViewer.js): its back waits with a countdown, then it turns over; spread two fingers for full screen. */
+    /** A tapped tile dips like a pressed button, then the card grows out of it to the middle of the screen. */
+    pressCard(tile, kind, count) {
+      if (this.viewer || this.pressing) return;
+      const scene = this.scene, origin = { x: tile.x, y: tile.y + this.layer.y, w: tile.displayWidth, h: tile.displayHeight, tile };
+      if (!GB.Motion.on(scene)) { this.showDetail(kind, count); return; }
+      this.pressing = true;
+      const sx = tile.scaleX, sy = tile.scaleY;
+      scene.tweens.add({ targets: tile, scaleX: sx * 0.9, scaleY: sy * 0.9, duration: 100, ease: 'Sine.easeOut', onComplete: () => {
+        this.pressing = false;
+        if (!this.isOpen || !tile.scene) return;
+        scene.tweens.add({ targets: tile, scaleX: sx, scaleY: sy, duration: 140, ease: 'Back.easeOut' });
+        this.showDetail(kind, count, origin);
       } });
     }
 
+    showDetail(kind, count, origin) {
+      this.closeDetail();
+      this.viewer = new GB.CardViewer(this.scene, this.theme, kind, count, { origin, layer: this.layer, onClose: () => { this.detail = []; this.viewer = null; } });
+      this.detail = this.viewer.open();
+    }
+
     closeDetail() {
+      if (this.viewer) { const v = this.viewer; this.viewer = null; v.onClose = null; v.close(); }
       this.detail.forEach(o => { this.scene.tweens.killTweensOf(o); o.destroy(); });
       this.detail = [];
     }
@@ -100,4 +97,4 @@
   }
 
   GB.CardBook = CardBook;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

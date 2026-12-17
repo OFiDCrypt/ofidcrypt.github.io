@@ -80,4 +80,4 @@
   }
 
   GB.validate = { level, theme, SLOTS };
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

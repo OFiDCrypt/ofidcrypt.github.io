@@ -27,4 +27,4 @@
   }
 
   GB.Rng = Rng;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

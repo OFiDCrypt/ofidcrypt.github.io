@@ -192,4 +192,4 @@
   }
 
   GB.ScoreFx = ScoreFx;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

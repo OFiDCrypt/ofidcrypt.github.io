@@ -78,9 +78,18 @@
       }
 
       // Turning round: side-on -> front-on -> side-on the other way, instead of snapping across.
-      if (!this.turn && dir !== this.facing && clips.turnOut && clips.turnIn) {
-        this.turn = { stage: 'out', until: now + this.clipMs('turnOut'), newDir: dir };
-        this.setClip('turnOut', true);
+      // It starts a little before the edge, so he is facing front just as he reaches it and then pushes off the ropes, instead of turning after he has already left.
+      if (!this.turn && clips.turnOut && clips.turnIn) {
+        const { speed, edgeMargin } = GB.CONFIG.hero, h = this.hero;
+        const toEdge = dir > 0 ? GB.CONFIG.width - edgeMargin - h.x : h.x - edgeMargin;
+        const lead = speed * this.clipMs('turnOut') / 1000 * 0.9;
+        if (dir !== this.facing) {
+          this.turn = { stage: 'out', until: now + this.clipMs('turnOut'), newDir: dir };
+          this.setClip('turnOut', true);
+        } else if (toEdge <= lead) {
+          this.turn = { stage: 'out', until: now + this.clipMs('turnOut'), newDir: -dir };
+          this.setClip('turnOut', true);
+        }
       }
       if (this.turn) {
         if (this.turn.stage === 'out') {
@@ -110,4 +119,4 @@
   }
 
   GB.HeroAnimator = HeroAnimator;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

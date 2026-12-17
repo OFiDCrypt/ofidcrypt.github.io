@@ -18,4 +18,4 @@
     else list = list.sort((a, b) => b.points - a.points);
     return list.map((r, i) => ({ rank: i + 1, name, value: metric === 'time' ? r.elapsed : r.points, isYou: true }));
   };
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

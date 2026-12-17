@@ -43,4 +43,4 @@
   }
 
   GB.SpikeHazard = SpikeHazard;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

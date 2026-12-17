@@ -20,4 +20,4 @@
       if (scene && scene.tweens) scene.tweens.timeScale = GB.Motion.enabled(settings) ? 1 : FAST;
     },
   };
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

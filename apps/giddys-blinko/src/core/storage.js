@@ -105,4 +105,4 @@
 
   GB.Storage = create();          // the guest's storage, as before
   GB.Storage.create = create;     // a player's own storage: GB.Storage.create({ account, platform })
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

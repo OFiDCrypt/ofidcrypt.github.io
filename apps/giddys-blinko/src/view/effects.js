@@ -38,11 +38,11 @@
     },
 
     /** A burst of tiny rainbow sparkles that fly out from a point and fade (magic dust). */
-    sparkle(scene, x, y, { count = 10, radius = 26, duration = 420, color = null } = {}) {
+    sparkle(scene, x, y, { count = 10, radius = 26, duration = 420, color = null, depth = 9 } = {}) {
       GB.Effects.ensureGlow(scene);
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2 + Math.random() * 0.6, r = radius * (0.5 + Math.random() * 0.5);
-        const dot = scene.add.image(x, y, 'fx/glow').setDepth(9).setBlendMode('ADD').setScale(0.07 + Math.random() * 0.05).setTint(color === null ? GB.Effects.hue(i / count) : color);
+        const dot = scene.add.image(x, y, 'fx/glow').setDepth(depth).setBlendMode('ADD').setScale(0.07 + Math.random() * 0.05).setTint(color === null ? GB.Effects.hue(i / count) : color);
         scene.tweens.add({ targets: dot, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, alpha: 0, scale: 0.02, duration: duration * (0.7 + Math.random() * 0.5), ease: 'Quad.easeOut', onComplete: () => dot.destroy() });
       }
     },
@@ -167,9 +167,13 @@
       }
       dec.push(card, tag, info);
 
-      scene.tweens.add({ targets: card, alpha: 1, duration: 120, onComplete: () => {
+      const show = GB.CardBack.attach(scene, card);   // the back's light show: a sheen lights the hexagons and the logo fades in, then the card turns
+      dec.push({ destroy: () => show.release(), scene });
+      scene.tweens.add({ targets: card, alpha: 1, duration: 120, onComplete: () => show.play({ mode: 'build', ms: GB.CONFIG.card.backShowMs, onDone: () => {
         scene.tweens.add({ targets: card, scaleX: 0, duration: 140, ease: 'Sine.easeIn', onComplete: () => {
+          show.turn();
           card.setTexture(faceKey).setDisplaySize(w, h);
+          show.release();
           const full = card.scaleX;
           card.scaleX = 0;
           tag.setAlpha(1); info.setAlpha(1);
@@ -190,7 +194,7 @@
             });
           } });
         } });
-      } });
+      } }) });
     },
 
     /**
@@ -228,4 +232,4 @@
       });
     },
   };
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

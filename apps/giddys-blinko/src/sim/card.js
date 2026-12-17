@@ -8,4 +8,4 @@
   }
 
   GB.Card = Card;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

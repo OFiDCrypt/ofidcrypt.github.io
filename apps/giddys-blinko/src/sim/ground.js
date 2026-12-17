@@ -26,4 +26,4 @@
   }
 
   GB.Ground = Ground;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

@@ -28,4 +28,4 @@
   };
 
   GB.Color = Color;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

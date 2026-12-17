@@ -20,4 +20,4 @@
   }
 
   GB.Swipe = Swipe;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

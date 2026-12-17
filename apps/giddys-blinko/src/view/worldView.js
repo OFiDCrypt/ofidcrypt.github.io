@@ -324,4 +324,4 @@
   };
 
   GB.WorldView = WorldView;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

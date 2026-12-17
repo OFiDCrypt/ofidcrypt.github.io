@@ -73,4 +73,4 @@
   }
 
   GB.FrameBridge = { profileFromUrl, connect, SOURCE };
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

@@ -109,6 +109,8 @@
       card.setDisplaySize(thumb.w, thumb.h);
       thumb.image.setVisible(false);
       const sx = card.scaleX, sy = card.scaleY, tx = cfg.cardW / card.width, ty = cfg.cardH / card.height;
+      const show = this.show = GB.CardBack.attach(scene, card);   // a sheen sweeps over the back as it grows, with sparkles; it turns over after
+      if (this.motion()) show.play({ mode: 'glint', ms: 950 });
       const grow = { t: 0 };
       this.tween({ targets: grow, t: 1, duration: 950, ease: 'Quad.easeInOut',
         onUpdate: () => card.setPosition(thumb.x + (this.cx - thumb.x) * grow.t, thumb.y + (this.cy - thumb.y) * grow.t).setScale(sx + (tx - sx) * grow.t, sy + (ty - sy) * grow.t),
@@ -153,6 +155,7 @@
       const scene = this.scene, full = card.scaleX;
       if (scene.sfx) scene.sfx.flip();
       this.tween({ targets: card, scaleX: 0, duration: 200, ease: 'Sine.easeIn', onComplete: () => {
+        if (this.show) { if (this.motion()) this.show.turn(); this.show.release(); this.show = null; }   // gold sparkles as it turns; the back's canvas is thrown away
         card.setTexture(this.key(entry.kind.slot));
         card.setDisplaySize(GB.CONFIG.showcase.cardW, GB.CONFIG.showcase.cardH);
         const to = card.scaleX; card.scaleX = 0;
@@ -300,4 +303,4 @@
   }
 
   GB.CardShowcase = CardShowcase;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

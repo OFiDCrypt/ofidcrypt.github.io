@@ -106,4 +106,4 @@
   }
 
   GB.Bahteh = Bahteh;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});
