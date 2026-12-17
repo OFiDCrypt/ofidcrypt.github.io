@@ -118,7 +118,8 @@ test('all three characters are valid themes and their art files exist', () => {
     assert.deepEqual(GB.validate.theme(t), [], id);
     Object.values(t.images).filter(Boolean).forEach(f => assert.ok(fs.existsSync(path.join(__dirname, '..', f)), `${id}: ${f}`));
   });
-  assert.ok(GB.themes.rex.images.heroBase, 'Rex has the turning platform');
+  const rexSheet = GB.themes.rex.animations.hero.path;
+  assert.ok(fs.existsSync(path.join(__dirname, '..', rexSheet)), 'Rex has his animated hero (turntable included)');
 });
 
 test('a coin tossed along the ground rolls, turns as it travels, then settles', () => {
