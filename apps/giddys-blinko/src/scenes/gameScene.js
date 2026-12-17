@@ -26,6 +26,7 @@
       const queued = new Set();
       queued.add(GB.CONFIG.art.shadow.path);
       this.load.image(GB.CONFIG.art.shadow.path, GB.CONFIG.art.shadow.path);   // shared by every character
+      GB.CONFIG.themeStore.collections.forEach(c => c.items.forEach(it => this.load.image('store/' + c.id + '/' + it.id, 'assets/cards/' + it.thumb)));   // theme store tiles
       GB.CardBack.preload(this);   // the card back's three layers (base, hexagons, logo)
       this.load.image(GB.CONFIG.art.titleLogo.path, GB.CONFIG.art.titleLogo.path);   // the home screen logo
       this.load.image(GB.CONFIG.player.avatar, GB.CONFIG.player.avatar);       // the player's picture on the home screen
@@ -118,6 +119,7 @@
         onLeaderboard: () => this.openHomeAction('leaderboard'),
         onSettings: () => this.openHomeAction('settings'),
         onHelp: () => this.openHomeAction('help'),
+        onThemes: () => this.openHomeAction('themes'),
       });
       const back = { onClose: () => this.showMenu() };
       this.cardBook = new GB.CardBook(this, back);
@@ -127,6 +129,7 @@
       GB.View.sky = this.settings.skyZone > 0 ? this.settings.skyZone : 0;
       this.notice = new GB.NoticeScreen(this, back);
       this.helpScreen = new GB.HelpScreen(this, back);   // the ? guide
+      this.themeStore = new GB.ThemeStoreScreen(this, back);   // the easel: card back colour themes
       this.leaderboard = new GB.LeaderboardScreen(this, { fetch: q => this.bridge.fetchLeaderboard(q), ...back });
     }
 
@@ -141,7 +144,7 @@
       if (this.backdrop) this.backdrop.fitSky();   // a different screen shape means a different tap-area height
       const lift = GB.View.shift();   // screens built for the 640-high playfield sit in the middle of a taller picture
       if (this.menu && this.menu.fit) this.menu.fit();
-      [this.cardBook, this.settingsScreen, this.notice, this.leaderboard, this.helpScreen].forEach(s => { if (s && s.layer && s.layer.setY) s.layer.setY(lift); });
+      [this.cardBook, this.settingsScreen, this.notice, this.leaderboard, this.helpScreen, this.themeStore].forEach(s => { if (s && s.layer && s.layer.setY) s.layer.setY(lift); });
     }
 
     /** Switch every themed visual to another character. Only allowed from the menu. */
@@ -168,7 +171,7 @@
     }
 
     /** True while any screen opened from the home screen is covering it. */
-    get overlayOpen() { return this.cardBook.isOpen || this.settingsScreen.isOpen || this.notice.isOpen || this.leaderboard.isOpen || this.helpScreen.isOpen; }
+    get overlayOpen() { return this.cardBook.isOpen || this.settingsScreen.isOpen || this.notice.isOpen || this.leaderboard.isOpen || this.helpScreen.isOpen || this.themeStore.isOpen; }
 
     /**
      * A tap on the profile picture, leaderboard or settings. The host app may handle it (return true
@@ -176,10 +179,11 @@
      */
     openHomeAction(name) {
       if (this.state !== STATE.MENU || this.overlayOpen) return;
-      if (name !== 'settings' && name !== 'help' && this.bridge.action(name)) return;
+      if (name !== 'settings' && name !== 'help' && name !== 'themes' && this.bridge.action(name)) return;
       this.menu.hide();
       if (name === 'settings') this.settingsScreen.open(this.theme);
       else if (name === 'help') this.helpScreen.open(this.theme);
+      else if (name === 'themes') this.themeStore.open(this.theme);
       else if (name === 'leaderboard' && (!GB.CONFIG.player.comingSoon || this.bridge.hasLeaderboard)) this.leaderboard.show(this.theme);
       else this.notice.show(this.theme, { title: name === 'leaderboard' ? 'Leaderboards' : 'Accounts', message: GB.CONFIG.player.message });
     }
@@ -325,7 +329,11 @@
       if (!cam || !cam.fadeOut || !this.time || !this.time.delayedCall || !GB.Motion.on(this) || this.state === STATE.MENU) { this.showMenu(); return; }
       this.state = STATE.OUTRO;   // taps are ignored while it fades
       this.autoSummaryAt = this.autoMenuAt = null;
-      if (this.showcase) this.showcase.cancel();
+      if (this.showcase) {
+        const settled = !this.showcase.active;   // the results are showing (not the card showcase): the pile of cards pushes off to the right as they go
+        if (settled) this.showcase.pileExit();
+        this.showcase.cancel(settled);   // a pile still on screen is removed by showMenu below, once the picture has faded
+      }
       cam.fadeOut(ms, 20, 10, 40);
       this.time.delayedCall(ms + 30, () => { this.showMenu(); cam.fadeIn(ms, 20, 10, 40); });
     }

@@ -16,6 +16,7 @@
       this.scene = scene;
       this.active = false;
       this.waiting = false;
+      this.pile = [];       // the small pile of card backs in the lower right; it outlives the showcase, so it stays while the results come back
       this.reset();
     }
 
@@ -54,11 +55,17 @@
     }
 
     /** Stop and remove everything (leaving the end screen early). */
-    cancel() {
+    cancel(keepPile = false) {
       this.timers.forEach(t => t.remove && t.remove(false));
       this.objs.forEach(o => { if (o.scene) { this.scene.tweens.killTweensOf(o); o.destroy(); } });
+      if (!keepPile) this.clearPile();
       this.active = false;
       this.reset();
+    }
+
+    clearPile() {
+      (this.pile || []).forEach(o => { if (o.scene) { this.scene.tweens.killTweensOf(o); o.destroy(); } });
+      this.pile = [];
     }
 
     // ---- 2 and 3: the line, the first card grows, the flip --------------------------------------------------------------------------
@@ -293,12 +300,92 @@
       } });
     }
 
-    /** Tap: everything fades away and the results come back. */
+    /**
+     * Tap (or the countdown): the labels fade, then each card in turn pulses towards the camera in a burst of sparkles and pushes off with
+     * acceleration into the distance, shrinking onto a small pile in the lower right (CONFIG.showcase.pile). The results come back with the pile
+     * still there; it pushes off to the right when they go back to the menu (pileExit). With motion off the cards just fade onto the pile.
+     */
     finish() {
       if (this.busy) return;
       this.busy = true;
-      const objs = this.objs.filter(o => o.scene);
-      this.tween({ targets: objs, alpha: 0, duration: 300, onComplete: () => { const done = this.done; this.cancel(); if (done) done(); } });
+      const scene = this.scene, cfg = GB.CONFIG.showcase.pile, flying = this.cards.slice().sort((a, b) => (b === this.cards[this.index]) - (a === this.cards[this.index]));
+      const keep = new Set(flying.map(c => c.image));
+      this.objs.filter(o => o.scene && !keep.has(o)).forEach(o => this.tween({ targets: o, alpha: 0, duration: 260 }));
+      this.leftAt = undefined;
+      const end = () => { const done = this.done; this.cancel(true); if (done) done(); };
+      if (!flying.length) { end(); return; }
+      let landed = 0;
+      flying.forEach((c, i) => {
+        c.image.setAlpha(1).setDepth(20 - i).setAngle(i === 0 ? 0 : c.tilt);
+        const go = () => this.sendToPile(c, () => { landed++; if (landed === flying.length) this.later(this.motion() ? 260 : 0, end); });
+        if (i === 0) go(); else this.later(i * cfg.stagger, go);
+      });
+    }
+
+    /** Where the pile sits: the empty space in the lower right, just under the results panel (kept on screen). */
+    pilePos() {
+      const cfg = GB.CONFIG.showcase, p = cfg.pile, b = this.scene.banner, bottom = b && b.frame ? b.frame.y + b.frame.h : this.cy + cfg.cardH / 2;
+      const w = cfg.cardW * p.scale, h = cfg.cardH * p.scale;
+      return { x: GB.CONFIG.width - 16 - w / 2 - 6, y: Math.min(GB.CONFIG.height - 10 - h / 2, bottom + 18 + h / 2 + 10), w, h };
+    }
+
+    /** A card back lands on the pile (a little offset and tilt for each one). */
+    addToPile(at) {
+      const scene = this.scene, n = this.pile.length, k = ((n * 37) % 11) / 11 - 0.5;
+      const img = scene.add.image(at.x + k * at.w * 0.3, at.y - Math.min(n, 8) * 2.2, this.key('cardBack')).setDisplaySize(at.w, at.h).setDepth(6 + n).setAngle(k * 14).setAlpha(0);
+      this.pile.push(img);
+      this.tween({ targets: img, alpha: 1, duration: 90 });
+      if (this.motion()) { const sx = img.scaleX, sy = img.scaleY; img.setScale(sx * 1.25, sy * 1.25); this.tween({ targets: img, scaleX: sx, scaleY: sy, duration: 200, ease: 'Back.easeOut' }); }
+      return img;
+    }
+
+    /** One card: pulse, then accelerate away in perspective (a straight line in perspective space, with a gentle drift to the side) onto the pile. */
+    sendToPile(c, then) {
+      const scene = this.scene, img = c.image, cfg = GB.CONFIG.showcase.pile, at = this.pilePos();
+      const land = () => {
+        if (img.scene) img.destroy();
+        const copies = Math.min(c.entry.count, 3);
+        for (let i = 0; i < copies; i++) this.addToPile(at);
+        if (this.motion()) {
+          const ring = scene.add.ellipse(at.x, at.y + at.h * 0.2, at.w * 1.2, at.w * 0.45).setStrokeStyle(2, 0xffe08a, 0.9).setFillStyle(0, 0).setDepth(7).setBlendMode('ADD');
+          this.add(ring);
+          this.tween({ targets: ring, scale: 2.6, alpha: 0, duration: 520, ease: 'Cubic.easeOut', onComplete: () => ring.destroy() });
+          GB.Effects.sparkle(scene, at.x, at.y, { count: 14, radius: 30, duration: 520, color: 0xffe08a, depth: 8 });
+          if (scene.sfx && scene.sfx.slam) scene.sfx.slam(true, 0.7);
+        }
+        if (then) then();
+      };
+      if (!this.motion()) { this.tween({ targets: img, alpha: 0, duration: 200, onComplete: land }); return; }
+      const x0 = img.x, y0 = img.y, sx0 = img.scaleX, sy0 = img.scaleY, a0 = img.angle, ps = at.w / (GB.CONFIG.showcase.cardW);
+      const pulse = 1.14, kk = pulse / ps - 1;
+      if (scene.sfx && scene.sfx.swipe) scene.sfx.swipe();
+      GB.Effects.sparkle(scene, x0, y0, { count: 26, radius: 120, duration: 600, color: null, depth: 22 });
+      this.tween({ targets: img, scaleX: sx0 * pulse, scaleY: sy0 * pulse, angle: 0, duration: cfg.pulseMs, ease: 'Sine.easeOut', onComplete: () => {
+        const t = { v: 0 };
+        let last = 0;
+        this.tween({ targets: t, v: 1, duration: cfg.pushMs, ease: 'Linear', onUpdate: () => {
+          const acc = Math.pow(t.v, 2.3), f = 1 / (1 + acc * kk);
+          img.setScale(sx0 * pulse * f, sy0 * pulse * f * (1 - 0.1 * acc));
+          img.setPosition(x0 + (at.x - x0) * acc + Math.sin(acc * Math.PI) * 26, y0 + (at.y - y0) * acc);
+          img.setAngle(8 * Math.sin(acc * Math.PI) - 6 * acc);
+          img.setAlpha(1 - Math.max(0, (t.v - 0.86) / 0.14));
+          const now = scene.time.now;
+          if (now - last > 40 && t.v < 0.95) { last = now; GB.Effects.sparkle(scene, img.x + (Math.random() - 0.5) * img.displayWidth, img.y + (Math.random() - 0.5) * img.displayHeight, { count: 2, radius: 14, duration: 420, color: Math.random() < 0.5 ? 0xffe08a : null, depth: 21 }); }
+        }, onComplete: land });
+      } });
+    }
+
+    /** The pile pushes off to the right with acceleration (the results are going back to the menu). Does nothing without a pile or with motion off. */
+    pileExit() {
+      if (!this.pile.length || !this.motion()) return;
+      const cfg = GB.CONFIG.showcase.pile, scene = this.scene, w = GB.CONFIG.width;
+      if (scene.sfx && scene.sfx.swipe) scene.sfx.swipe();
+      this.pile.slice().reverse().forEach((img, i) => {
+        if (!img.scene) return;
+        scene.tweens.killTweensOf(img);
+        this.tween({ targets: img, x: w + 90, y: img.y - 14, angle: img.angle + 16, scaleX: img.scaleX * 1.12, scaleY: img.scaleY * 1.12, duration: cfg.exitMs, delay: i * 45, ease: 'Quad.easeIn' });
+      });
+      GB.Effects.sparkle(scene, this.pile[this.pile.length - 1].x, this.pile[this.pile.length - 1].y, { count: 12, radius: 40, duration: 450, color: 0xffe08a, depth: 8 });
     }
   }
 

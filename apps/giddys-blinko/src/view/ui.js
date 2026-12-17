@@ -102,6 +102,17 @@
       g.fillStyle(0xf6e7a8, 1).fillCircle(48, 64, 5);
       g.generateTexture('ui/lock', 96, 96);
       g.clear();
+      // Easel for the theme store button: an A-frame with a canvas, a tray and a bright brush stroke
+      g.lineStyle(7, 0xf5c542, 1);
+      g.beginPath(); g.moveTo(48, 12); g.lineTo(26, 86); g.moveTo(48, 12); g.lineTo(70, 86); g.moveTo(48, 12); g.lineTo(48, 24); g.strokePath();
+      g.fillStyle(0xf5c542, 1).fillRoundedRect(20, 24, 56, 40, 5);
+      g.fillStyle(0x1a0f33, 1).fillRoundedRect(26, 30, 44, 28, 3);
+      g.lineStyle(5, 0xff6aa8, 1).beginPath(); g.moveTo(31, 52); g.lineTo(44, 38); g.strokePath();
+      g.lineStyle(5, 0x5dd8ff, 1).beginPath(); g.moveTo(42, 53); g.lineTo(56, 37); g.strokePath();
+      g.lineStyle(5, 0x7dff9a, 1).beginPath(); g.moveTo(53, 53); g.lineTo(65, 40); g.strokePath();
+      g.fillStyle(0xf5c542, 1).fillRoundedRect(30, 66, 36, 6, 3);
+      g.generateTexture('ui/icon-easel', 96, 96);
+      g.clear();
       // Question mark for the help button
       g.lineStyle(10, 0xf5c542, 1);
       g.beginPath(); g.arc(48, 36, 15, Math.PI, Math.PI * 0.22, false); g.lineTo(48, 56); g.lineTo(48, 60); g.strokePath();

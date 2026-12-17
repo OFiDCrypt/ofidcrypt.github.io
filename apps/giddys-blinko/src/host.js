@@ -13,7 +13,11 @@
  *     profile: { id, name, avatarUrl }, // optional: who is playing (shown on the home screen; omit for "Guest")
  *     leaderboard: query => rows,      // optional: query = { metric: 'points'|'time', period: 'all'|'week' };
  *                                       // return (or resolve) rows [{ rank, name, value, isYou }]. Without it the game shows this device's own best rounds.
- *     onAction: (name, data) => true,   // optional: 'profile' | 'leaderboard' | 'settings' taps on the home screen.
+ *     unlockedThemes: ['classic/royal-violet', 'trip-sheet/ocean'],  // optional: card back colour themes the player owns (the theme store's tile ids; 'all' opens every tile).
+ *                                       // 'classic/original' (Blinko Original) is always open. Update later with game.setThemes({ unlocked, selected }).
+ *     cardBackTheme: 'classic/original',   // optional: the colour theme in use (the host remembers the player's choice and passes it back)
+ *     onAction: (name, data) => true,   // optional: 'profile' | 'leaderboard' | 'settings' taps on the home screen, plus the theme store:
+ *                                       // 'theme-selected' {id, collection} when an owned tile is chosen, 'unlock-theme' {id, collection} when a locked tile is tapped.
  *                                       // Return true to show your own screen; return nothing and the game shows its own
  *     onEvent: evt => { ... },        // every game event (see README)
  *   });
@@ -123,6 +127,21 @@
     /** Count a finished round for the character who played it: { themeId, won, points, elapsed }. */
     addCharRound(round) { (typeof this.storage.addCharRound === 'function' ? this.storage : this.local).addCharRound(round); }
 
+    /** Card back colour themes (the theme store). Ids look like 'classic/royal-violet'; the host owns who has what, the game only shows it. */
+    get themeState() { return this._themes || (this._themes = { unlocked: [].concat(this.options.unlockedThemes || []), selected: this.options.cardBackTheme || 'classic/original' }); }
+
+    isThemeOwned(id) { const u = this.themeState.unlocked; return id === 'classic/original' || u.includes(id) || u.includes('all'); }
+
+    selectedTheme() { const s = this.themeState.selected; return this.isThemeOwned(s) ? s : 'classic/original'; }
+
+    /** The host (direct mount or iframe message) says what the player owns now and which is in use; an open theme store redraws. */
+    setThemes({ unlocked, selected } = {}) {
+      const t = this.themeState;
+      if (Array.isArray(unlocked)) t.unlocked = unlocked.map(String);
+      if (typeof selected === 'string') t.selected = selected;
+      if (this.onThemesChanged) this.onThemesChanged();
+    }
+
     /** A home-screen tap the host may want to handle itself. Returns true if the host handled it. */
     action(name, data) {
       if (typeof this.onAction === 'function') this.onAction(name, data || {});   // an iframe host is told about the tap (it cannot answer in time to cancel it)
@@ -226,15 +245,16 @@
   function mount(element, options = {}) {
     if (!element) throw new Error('giddys-blinko: mount needs an element');
     options = { ...options };   // never change the caller's object
-    const frame = GB.FrameBridge.connect(globalThis, caps => { if (caps.leaderboard) options.leaderboard = query => frame.leaderboard(query); });   // null unless the page is in an iframe
+    let bridge;
+    const frame = GB.FrameBridge.connect(globalThis, caps => { if (caps.leaderboard) options.leaderboard = query => frame.leaderboard(query); }, m => { if (bridge) bridge.setThemes(m); else { options.unlockedThemes = m.unlocked; options.cardBackTheme = m.selected; } });   // null unless the page is in an iframe
     if (frame || /[?&](id|name)=/.test(globalThis.location ? globalThis.location.search : '')) {   // who is playing may come from the address: ?id=..&name=..
       options = { profile: GB.FrameBridge.profileFromUrl(globalThis.location && globalThis.location.search), ...options };
     }
     const { themes, theme, level } = resolveSetup(options);
-    const bridge = new HostBridge(options, level, theme, element);
+    bridge = new HostBridge(options, level, theme, element);
     if (frame) {
       bridge.on(event => frame.send('event', { event }));
-      bridge.onAction = name => frame.send('action', { name });
+      bridge.onAction = (name, data) => frame.send('action', { name, data });
       frame.send('ready');
     }
 
@@ -265,6 +285,8 @@
       game,
       on: fn => bridge.on(fn),
       /** For a host that shows the game in a slide: stop it while the slide is off screen, and carry on when it returns. */
+      /** Tell the game which card back colour themes the player owns and which is in use: { unlocked: ['trip-sheet/ocean'], selected: 'trip-sheet/ocean' }. */
+      setThemes: state => bridge.setThemes(state),
       pause: screen.pause,
       resume: screen.resume,
       /** Shuts everything down: the game, the intro, and the online listener. Safe to call twice. */

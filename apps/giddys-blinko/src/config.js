@@ -190,13 +190,38 @@
       message: 'Accounts and leaderboards are coming soon to Liquidity apps and games.' },
 
     // The best time and best score on the home screen: a gold that matches the in-game best-time glow, and how slowly the glow breathes.
+    themeStore: {   // card back colour themes shown by the easel button; all but Blinko Original are locked (coming soon)
+      collections: [
+      { id: 'classic', tab: ["CLASSIC"], caption: "Giddy's Blinko", items: [
+        { id: 'original', name: 'Blinko Original', thumb: 'collections/thumbs/classic-original.webp' },
+        { id: 'royal-violet', name: 'Royal violet', thumb: 'collections/thumbs/classic-royal-violet.webp' },
+        { id: 'lagoon', name: 'Lagoon', thumb: 'collections/thumbs/classic-lagoon.webp' },
+        { id: 'sunset', name: 'Sunset', thumb: 'collections/thumbs/classic-sunset.webp' },
+        { id: 'emerald', name: 'Emerald', thumb: 'collections/thumbs/classic-emerald.webp' },
+        { id: 'candy', name: 'Candy', thumb: 'collections/thumbs/classic-candy.webp' },
+        { id: 'rose-gold', name: 'Rose gold', thumb: 'collections/thumbs/classic-rose-gold.webp' },
+        { id: 'aurora', name: 'Aurora', thumb: 'collections/thumbs/classic-aurora.webp' },
+        { id: 'solar', name: 'Solar', thumb: 'collections/thumbs/classic-solar.webp' },
+      ] },
+      { id: 'trip-sheet', tab: ["LIQUIDITY UI", "PARTNER PALETTE"], caption: "From Trip Sheet", items: [
+        { id: 'original', name: 'Original gold', thumb: 'collections/thumbs/trip-sheet-original.webp' },
+        { id: 'ocean', name: 'Ocean', thumb: 'collections/thumbs/trip-sheet-ocean.webp' },
+        { id: 'emerald', name: 'Emerald', thumb: 'collections/thumbs/trip-sheet-emerald.webp' },
+        { id: 'rose', name: 'Rose', thumb: 'collections/thumbs/trip-sheet-rose.webp' },
+        { id: 'violet', name: 'Violet', thumb: 'collections/thumbs/trip-sheet-violet.webp' },
+        { id: 'ember', name: 'Ember', thumb: 'collections/thumbs/trip-sheet-ember.webp' },
+        { id: 'graphite', name: 'Graphite', thumb: 'collections/thumbs/trip-sheet-graphite.webp' },
+      ] },
+      ],
+    },
     menu: { bestColor: '#ffd34d', pulseMs: 1600, recordMinRounds: 5, charStatsMs: 4500, logoZone: 140 },   // logoZone: the logo is centred as if the tap area were this tall (the MED setting), whatever the player chose, so changing the tap area never moves it
       // charStatsMs: how long a tap on a character's portrait shows that character's own records before the all-time ones return
       // the win percentage shows after recordMinRounds finished rounds (earlier it jumps around too much)
 
     // End-of-game card showcase (view/cardShowcase.js): the results hold for holdMs with the cards shown small, then the line drags up, the first
     // card grows and flips, each other card zooms in and slams down; swipe to browse, tap to go back to the results.
-    showcase: { holdMs: 3000, cardW: 214, cardH: 300, tilt: 4, gap: 6, autoContinueSeconds: 10,
+    showcase: { pile: { scale: 0.2, pulseMs: 230, pushMs: 620, stagger: 170, exitMs: 420 },   // pile: where the cards go when you continue: a small pile in the lower right under the results panel (card size = scale of the big card); each card pulses (pulseMs), then pushes off into the distance (pushMs), the next follows `stagger` later; when the results go back to the menu the pile pushes off to the right (exitMs)
+      holdMs: 3000, cardW: 214, cardH: 300, tilt: 4, gap: 6, autoContinueSeconds: 10,
       paceShort: 200, paceTall: 390, paceMin: 0.4 },   // the rising and dropping lines: normal pace at a panel height of paceTall or more, quickest (paceMin of the normal time) at paceShort or less
 
     // Splash before the game: the Liquidity brand, then sponsors. Add { name, image } to sponsors later.
