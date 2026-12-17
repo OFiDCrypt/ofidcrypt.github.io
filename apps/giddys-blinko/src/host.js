@@ -109,6 +109,12 @@
     /** Remember a finished round { points, elapsed, won, themeId, at } for the leaderboard. */
     addResult(result) { (typeof this.storage.addResult === 'function' ? this.storage : this.local).addResult(result); }
 
+    /** The win / loss record { wins, losses, bestStreak } from the host's storage if it keeps one, otherwise this device's own. */
+    getRecord() { return (typeof this.storage.getRecord === 'function' ? this.storage : this.local).getRecord(); }
+
+    /** Count a finished round: { won, bestStreak }. */
+    addRecord(round) { (typeof this.storage.addRecord === 'function' ? this.storage : this.local).addRecord(round); }
+
     /** A home-screen tap the host may want to handle itself. Returns true if the host handled it. */
     action(name, data) {
       if (typeof this.onAction === 'function') this.onAction(name, data || {});   // an iframe host is told about the tap (it cannot answer in time to cancel it)

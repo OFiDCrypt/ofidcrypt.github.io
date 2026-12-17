@@ -124,7 +124,7 @@
   /** A rounded pill button: background, optional icon, label. Tapping the pill or the label calls onClick. */
   class Button {
     /** variant: 'primary' | 'secondary' (see GB.UI.buttons). tint: character colour for primary buttons. */
-    constructor(scene, { x, y, label, variant = 'primary', tint, icon, onClick }) {
+    constructor(scene, { x, y, label, variant = 'primary', tint, icon, onClick, silent = false }) {
       const s = GB.UI.buttons[variant];
       this.style = s;
       this.pill = scene.add.image(x, y, s.texture).setDisplaySize(s.w, s.h).setInteractive({ useHandCursor: true });
@@ -133,7 +133,7 @@
       this.label = GB.ui.text(scene, x + (icon ? 14 : 0), y, label, {
         fontSize: s.font, fontStyle: 'bold', color: s.color, stroke: s.stroke, strokeThickness: s.strokeWidth,
       }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-      const tap = () => { if (scene.sfx) scene.sfx.click(); if (onClick) onClick(); };
+      const tap = () => { if (scene.sfx && !silent) scene.sfx.click(); if (onClick) onClick(); };   // silent: the caller decides whether a click is heard
       this.pill.on('pointerdown', tap);
       this.label.on('pointerdown', tap);
     }

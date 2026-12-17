@@ -189,6 +189,7 @@
       this.hud.setVisible(false);
       const owned = this.bridge.getCards(), kinds = GB.CONFIG.card.kinds;
       this.menu.setCardCount(kinds.filter(k => owned[k.id] > 0).length, kinds.length);
+      if (this.bridge.getRecord) this.menu.setRecord(this.bridge.getRecord());
       this.menu.show(this.bridge.storage.getBestTime(), this.bridge.bestScore());
     }
 
@@ -225,7 +226,8 @@
       this.newBest = false;
       this.newBestScore = w.points() > 0 && w.points() > (this.bestScoreAtStart || 0);
       const result = this.buildResult(won);
-      this.bridge.addResult({ points: w.points(), elapsed: w.elapsed, won, themeId: this.theme.id, at: Date.now() });
+      this.bridge.addResult({ points: w.points(), elapsed: w.elapsed, won, bestStreak: w.bestStreak, themeId: this.theme.id, at: Date.now() });
+      if (this.bridge.addRecord) this.bridge.addRecord({ won, bestStreak: w.bestStreak });
       const text = result;
       const animated = this.settings.animatedGameOver && GB.Motion.on(this);
       if (!won && !animated) { this.showResult(text, false); return; }   // plain results screen
@@ -311,7 +313,18 @@
         this.outro.release(() => { this.endPage = 'summary'; this.showResult(this.pendingSummary, true); });
         return;
       }
-      this.showMenu();
+      this.fadeToMenu();
+    }
+
+    /** From an end screen back to the main menu: the picture fades to the dark of the menu, the menu is put up, and it fades back in (a plain switch with motion off). */
+    fadeToMenu() {
+      const cam = this.cameras && this.cameras.main, ms = GB.CONFIG.gameOver.menuFadeMs;
+      if (!cam || !cam.fadeOut || !this.time || !this.time.delayedCall || !GB.Motion.on(this) || this.state === STATE.MENU) { this.showMenu(); return; }
+      this.state = STATE.OUTRO;   // taps are ignored while it fades
+      this.autoSummaryAt = this.autoMenuAt = null;
+      if (this.showcase) this.showcase.cancel();
+      cam.fadeOut(ms, 20, 10, 40);
+      this.time.delayedCall(ms + 30, () => { this.showMenu(); cam.fadeIn(ms, 20, 10, 40); });
     }
 
     /** The results panel. With cards collected (and `showcase` not false) it holds for a few seconds, then the card showcase plays; a tap there brings the panel back. */
@@ -419,13 +432,16 @@
       if (this.showcase && this.showcase.active) { this.showcase.tick(now); return; }   // the card showcase has the screen (and its own countdown)
       if (this.autoMenuAt !== null) {
         const left = Math.ceil((this.autoMenuAt - now) / 1000);
-        if (left <= 0) this.showMenu();
+        if (left <= 0) this.fadeToMenu();
         else this.banner.setCountdown(left);
       }
     }
 
     onWorldEvent(evt) {
-      if (evt.type === 'card_collected') this.bridge.addCard(evt.data.card);   // kept straight away, even if the round is lost
+      if (evt.type === 'card_collected') {
+        evt.isNew = !(this.bridge.getCards()[evt.data.card] > 0);   // a first copy: the view cheers for it (kept off evt.data, so the event the host gets is unchanged)
+        this.bridge.addCard(evt.data.card);
+      }   // kept straight away, even if the round is lost
       this.worldView.onEvent(evt);
       this.bridge.emit(evt.type, evt.tick, evt.data);
     }

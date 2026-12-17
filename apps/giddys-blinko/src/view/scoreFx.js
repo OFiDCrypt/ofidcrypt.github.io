@@ -91,6 +91,8 @@
       scene.tweens.add({ targets: t, scale, duration: 140, ease: 'Back.easeOut' });
       const flames = this.flames(t, scale, heat, multiplier, sc.tiers.some(x => x.from === n));
       if (n === sc.min) this.streakStart(t, scale);
+      const tierAt = sc.tiers.findIndex(x => x.from === n);   // the start of a streak and each new multiple is heard (a deeper, crackling-er whoosh as it climbs)
+      if (tierAt >= 0 && scene.sfx && scene.sfx.streakStart) scene.sfx.streakStart(tierAt);
       this.streakTimer = scene.time.delayedCall(hideMs, () => scene.tweens.add({ targets: [t, bonus, ...flames], alpha: 0, duration: 250, onComplete: () => {
         t.setVisible(false); bonus.setVisible(false);
         flames.forEach(f => { scene.tweens.killTweensOf(f); f.setVisible(false); });

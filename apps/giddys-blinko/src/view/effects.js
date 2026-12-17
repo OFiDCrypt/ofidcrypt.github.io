@@ -133,9 +133,10 @@
      * (CONFIG.card.rarity): a common card shows a quiet silver tag; an uncommon one is bigger with a green aura and sparkles; a rare one is
      * the biggest, with a gold tag, a rainbow aura, a burst of sparkles and confetti.
      */
-    cardReveal(scene, { backKey, faceKey, kind, x, y, w, h }) {
+    cardReveal(scene, { backKey, faceKey, kind, isNew = false, x, top, w, h }) {
       const st = GB.CONFIG.card.rarity[kind.rarity], fx = GB.Effects;
       w *= st.scale; h *= st.scale;
+      let y = top + h / 2;   // the top edge stays put (under the timer) however big the rarity makes the card
       const dec = [];   // everything that must be cleaned up at the end
       let aura = null;
       if (st.aura !== null) {
@@ -157,6 +158,13 @@
       // Keep everything inside the screen with a margin: a big card beside the right edge slides left.
       const half = Math.max(w, tag.width, info.width) / 2, over = x + half - (GB.CONFIG.width - 8);
       if (over > 0) { x -= over; [aura, card, tag, info].forEach(o => { if (o) o.x -= over; }); }
+      // A card the player did not have before wears a gold NEW! badge on its top corner.
+      let badge = null;
+      if (isNew) {
+        badge = GB.ui.text(scene, x - w / 2 + 6, y - h / 2 + 8, 'NEW!', { fontSize: '13px', color: '#ffe36a', fontStyle: 'bold', stroke: '#7a1d00', strokeThickness: 4 }).setOrigin(0, 0.5).setDepth(22).setAlpha(0);
+        badge.angle = -12;   // a little tilt
+        dec.push(badge);
+      }
       dec.push(card, tag, info);
 
       scene.tweens.add({ targets: card, alpha: 1, duration: 120, onComplete: () => {
@@ -165,6 +173,7 @@
           const full = card.scaleX;
           card.scaleX = 0;
           tag.setAlpha(1); info.setAlpha(1);
+          if (badge) { badge.setAlpha(1); badge.setScale(0.3); scene.tweens.add({ targets: badge, scale: 1, duration: 300, ease: 'Back.easeOut' }); }
           // The flip lands: the tag pops, and the fuss starts.
           tag.setScale(0.4); scene.tweens.add({ targets: tag, scale: 1, duration: 260, ease: 'Back.easeOut' });
           if (aura) {
@@ -176,7 +185,7 @@
           if (st.confetti) fx.confetti(scene, { count: st.confetti, duration: 2000 });
           scene.tweens.add({ targets: card, scaleX: full, duration: 180, ease: 'Sine.easeOut', onComplete: () => {
             scene.tweens.add({
-              targets: [card, tag, info, aura].filter(Boolean), alpha: 0, delay: st.hold, duration: 300,
+              targets: [card, tag, info, aura, badge].filter(Boolean), alpha: 0, delay: st.hold, duration: 300,
               onComplete: () => { dec.forEach(o => { scene.tweens.killTweensOf(o); o.destroy(); }); },
             });
           } });

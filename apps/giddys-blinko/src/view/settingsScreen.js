@@ -44,7 +44,7 @@
         const y = 108 + i * 80;
         parts.push(this.text(24, y, row.label, { fontSize: '18px', fontStyle: 'bold', align: 'left' }).setOrigin(0, 0.5));
         parts.push(this.text(24, y + 36, row.note, { fontSize: '13px', align: 'left', wordWrap: { width: 250 }, color: '#d8d0ee' }).setOrigin(0, 0.5));
-        const sw = new GB.Button(this.scene, { x: width - 62, y, label: '', variant: 'small', onClick: () => (row.choices ? this.cycle(row) : this.toggle(row.key)) });
+        const sw = new GB.Button(this.scene, { x: width - 62, y, label: '', variant: 'small', silent: !!row.also, onClick: () => (row.choices ? this.cycle(row) : this.toggle(row.key)) });
         this.switches[row.key] = sw;
         this.paint(row.key);
         parts.push(...sw.parts);
@@ -83,6 +83,8 @@
       (ROWS.find(r => r.key === key).also || []).forEach(k => { this.settings[k] = this.settings[key]; });   // the other sound switches follow
       this.save(this.settings);
       this.paint(key);
+      // The sound switch is silent when it turns the sound off and clicks when it turns it on (the button's own click would do the opposite).
+      if ((ROWS.find(r => r.key === key).also) && this.settings[key] && this.scene.sfx) this.scene.sfx.click();
     }
   }
 

@@ -98,3 +98,20 @@ test('splash plan: Liquidity UX Games first, then sponsors; can be switched off'
   GB.Splash.play(null, withSponsors, () => { done = true; });
   assert.equal(done, true, 'outside a browser it just finishes');
 });
+
+test('the win / loss record counts wins, losses and the best streak per account, past the last-50 results', () => {
+  withStorage(() => {
+    const a = GB.Storage.create({ account: 'ann' }), g = GB.Storage.create();
+    assert.deepEqual(a.getRecord(), { wins: 0, losses: 0, bestStreak: 0 });
+    for (let i = 0; i < 60; i++) a.addRecord({ won: i % 3 === 0, bestStreak: i === 7 ? 14 : 3 });
+    assert.deepEqual(a.getRecord(), { wins: 20, losses: 40, bestStreak: 14 }, 'all 60 rounds count, not just the last 50');
+    assert.deepEqual(g.getRecord(), { wins: 0, losses: 0, bestStreak: 0 }, 'another account is separate');
+  });
+});
+
+test('the win percentage waits for a few rounds, then rounds to a whole number', () => {
+  assert.deepEqual(GB.recordSummary({ wins: 0, losses: 1 }, 5), { wins: 0, losses: 1, played: 1, percent: null });
+  assert.equal(GB.recordSummary({ wins: 3, losses: 2 }, 5).percent, 60);
+  assert.equal(GB.recordSummary({ wins: 2, losses: 4 }, 5).percent, 33, 'rounded');
+  assert.equal(GB.recordSummary(null, 5).played, 0);
+});

@@ -55,6 +55,7 @@ addEventListener('message', e => {
 
 ## 3. Direct mount (own page)
 Options: `theme, themes, level, assetBase, seed, storage, platform, splash, profile {id,name,avatarUrl}, leaderboard(query)->rows, onAction(name,data)->true to handle, onEvent(evt)`. Returns `{ game, on, pause, resume, destroy }`. Events also fire as DOM `giddys-blinko` events on the mount element.
+`storage` is optional and may hold any of: `getBestTime/setBestTime`, `getCards/addCard`, `getSettings/setSettings`, `getResults/addResult`, and the win / loss record `getRecord()` -> `{ wins, losses, bestStreak }` / `addRecord({ won, bestStreak })`. Anything you leave out is kept on the device.
 Stable hooks (will not be renamed in 1.x): `profile`, `leaderboard`, `onAction`, `onEvent`, `storage`, `platform`, plus event `schema: 1`. Everything else is internal.
 
 ## 4. Who owns what (points and trust)

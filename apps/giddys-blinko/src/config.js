@@ -41,7 +41,7 @@
     },
 
     input: { startGuardMs: 300, endGuardMs: 500 },
-    storage: { bestTimeKey: 'bd_best', cardsKey: 'gb_cards', settingsKey: 'gb_settings', resultsKey: 'gb_results' },
+    storage: { bestTimeKey: 'bd_best', cardsKey: 'gb_cards', settingsKey: 'gb_settings', resultsKey: 'gb_results', recordKey: 'gb_record' },
 
     physics: {
       gravity: 500,
@@ -74,12 +74,12 @@
       metal: { body: 0xb9c3d3, light: 0xf2f6fc, shade: 0x6f7b91, edge: 0x2c3345, danger: 0xff4d3d },
       shadow: { path: 'assets/shared/shadow.png', width: 46, height: 14, alpha: 0.35, groundOffset: 3 },
       // The Giddy's Blinko logo on the home screen, drawn instead of the title text (the text is the fallback if the picture is missing).
-      titleLogo: { path: 'assets/shared/title_logo.png', width: 189 },
+      titleLogo: { path: 'assets/shared/title_logo.png', width: 170 },
     },
 
     // After the zoomed game-over screen, a tap can show the full results panel (true) or go straight to the menu (false).
     // Hands-off timing: the zoomed screen moves on to the results by itself, then the results return to the menu.
-    gameOver: { summaryAfterZoom: true, autoSummarySeconds: 4, autoMenuSeconds: 10 },
+    gameOver: { summaryAfterZoom: true, autoSummarySeconds: 4, autoMenuSeconds: 10, menuFadeMs: 320 },
 
     // Player settings (the Settings screen edits these; a host can keep them on a server).
     settingsDefaults: { skyZone: 0, animatedGameOver: true, motionEffects: true, soundEffects: true, menuSounds: true, sheepSounds: true, volume: 0.65 },
@@ -166,7 +166,7 @@
     // rarity (common / uncommon / rare) is shown on the card; it goes with `weight`, the chance this card is the one a chest drops (5 : 2 : 1).
     card: {
       radius: 20, displayW: 32, displayH: 45, restingFriction: 0.9487, bounce: { minSpeed: 80, damping: 0.3, friction: 0.7 },
-      reveal: { x: 305, y: 100, w: 81, h: 114 },
+      reveal: { x: 305, top: 56, w: 81, h: 114 },   // top = where the card's top edge sits, below the top of the score bar (clear of the timer, with a margin under it), whatever its size
       // How each rarity shows when the card is collected: the colour of its tag, how big the card appears (`scale`), how long it stays (`hold`
       // ms), its glow behind the card (`aura`, a colour or 'rainbow'), a burst of sparkles and a rain of confetti. Common is a quiet silver
       // label; uncommon is bigger, green and sparkly; rare is the biggest and gold, with a rainbow aura, a sparkle burst, confetti and a fanfare.
@@ -189,7 +189,7 @@
       message: 'Accounts and leaderboards are coming soon to Liquidity apps and games.' },
 
     // The best time and best score on the home screen: a gold that matches the in-game best-time glow, and how slowly the glow breathes.
-    menu: { bestColor: '#ffd34d', pulseMs: 1600 },
+    menu: { bestColor: '#ffd34d', pulseMs: 1600, recordMinRounds: 5 },   // the win percentage shows after recordMinRounds finished rounds (earlier it jumps around too much)
 
     // End-of-game card showcase (view/cardShowcase.js): the results hold for holdMs with the cards shown small, then the line drags up, the first
     // card grows and flips, each other card zooms in and slams down; swipe to browse, tap to go back to the results.

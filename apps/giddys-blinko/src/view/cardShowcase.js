@@ -90,11 +90,15 @@
       banner.headings.forEach(h => this.tween({ targets: h, x: h.x - 110, alpha: 0, duration: 420, ease: 'Quad.easeIn' }));
       banner.cardParts.filter(o => o.type === 'Rectangle' || (o.type === 'Text' && o.originX === 1)).forEach(o => this.tween({ targets: o, alpha: 0, duration: 380 }));
 
-      // The rows, the rules and the title rise with it and merge into the top edge, where the edge flares as they arrive.
-      const rise = banner.extra.filter(o => !banner.cardParts.includes(o) && !banner.headings.includes(o)).concat([banner.text, banner.countdown]);
-      rise.forEach((o, i) => this.tween({ targets: o, y: fr.y + 2, duration: 760, delay: 120 + (o.y > banner.cardsLineY ? 0 : 60), ease: 'Quad.easeIn' }));
-      rise.forEach(o => this.tween({ targets: o, alpha: 0, duration: 520, delay: 300, ease: 'Quad.easeIn' }));
-      this.tween({ targets: glows, alpha: 0, y: fr.y + 2, duration: 760, delay: 120, ease: 'Quad.easeIn' });
+      // Everything above the CARDS line (the title, the rows, the rules) rises and merges into the top edge. Everything below it (the bottom line, the total
+      // and the rest) drops and merges into the bottom edge, so the cards are left clear in the middle. The edge flares as they arrive.
+      const lineY = banner.cardsLineY, bottom = fr.y + fr.h - 2, top = fr.y + 2;
+      const loose = banner.extra.filter(o => !banner.cardParts.includes(o) && !banner.headings.includes(o)).concat([banner.text, banner.countdown]);
+      const down = loose.filter(o => o.y > lineY), up = loose.filter(o => o.y <= lineY);
+      up.forEach(o => this.tween({ targets: o, y: top, duration: 760, delay: 180, ease: 'Quad.easeIn' }));
+      down.forEach(o => this.tween({ targets: o, y: bottom, duration: 760, delay: 120, ease: 'Quad.easeIn' }));
+      loose.forEach(o => this.tween({ targets: o, alpha: 0, duration: 520, delay: 300, ease: 'Quad.easeIn' }));
+      glows.forEach((g, i) => this.tween({ targets: g, alpha: 0, y: rules[i].y > lineY ? bottom : top, duration: 760, delay: 150, ease: 'Quad.easeIn' }));
       this.tween({ targets: border, alpha: 0.55, yoyo: true, duration: 150, delay: 640 });   // the edge flares as the rows arrive; done before the panel fades
 
       // The first card's small picture grows into the middle of the space.
@@ -210,7 +214,7 @@
         if (st.sparkles) GB.Effects.sparkle(scene, this.cx, this.cy, { count: st.sparkles, radius: 190, duration: 700, color: st.sparkleColor });
         if (st.confetti) GB.Effects.confetti(scene, { count: st.confetti, duration: 2000 });
       }
-      if (scene.sfx && scene.sfx.cardFlare) scene.sfx.cardFlare(kind.rarity);
+      if (scene.sfx && scene.sfx.cardFlare) scene.sfx.cardFlare(kind.rarity, entry.isNew && keepNew);   // applause for a new card, on its first reveal only (not each time you swipe back to it)
     }
 
     // ---- 5: swipe to browse, tap to continue -------------------------------------------------------------------------------
