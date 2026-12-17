@@ -52,6 +52,7 @@
       this.autoMenuAt = null;      // when the results return to the menu by themselves
       this.input.on('pointerdown', pointer => this.onPointerDown(pointer));
       this.input.on('pointerup', pointer => this.onPointerUp(pointer));
+      this.input.on('pointermove', pointer => this.onPointerMove(pointer));
 
       this.world.reset(this.bridge.peekSeed());   // scenery is visible behind the menu
       this.showMenu();
@@ -120,7 +121,8 @@
       this.cardBook = new GB.CardBook(this, back);
       this.settings = this.bridge.getSettings();
       GB.Motion.apply(this, this.settings);
-      this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); }, ...back });
+      this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); this.applySky(s.skyZone); }, ...back });
+      GB.View.sky = this.settings.skyZone > 0 ? this.settings.skyZone : 0;
       this.notice = new GB.NoticeScreen(this, back);
       this.helpScreen = new GB.HelpScreen(this, back);   // the ? guide
       this.leaderboard = new GB.LeaderboardScreen(this, { fetch: q => this.bridge.fetchLeaderboard(q), ...back });
@@ -134,6 +136,7 @@
       if (this.state === STATE.OUTRO || (this.state === STATE.END && this.outro && this.outro.focus)) return;
       this.cameras.main.setZoom(this.res).centerOn(GB.CONFIG.width / 2, GB.View.centerY());
       if (this.hud && this.hud.place) this.hud.place();
+      if (this.backdrop) this.backdrop.fitSky();   // a different screen shape means a different tap-area height
       const lift = GB.View.shift();   // screens built for the 640-high playfield sit in the middle of a taller picture
       if (this.menu && this.menu.fit) this.menu.fit();
       [this.cardBook, this.settingsScreen, this.notice, this.leaderboard, this.helpScreen].forEach(s => { if (s && s.layer && s.layer.setY) s.layer.setY(lift); });
@@ -149,6 +152,7 @@
       this.theme = theme;
       this.bridge.theme = theme;
       this.backdrop = new GB.Backdrop(this, theme);
+      this.backdrop.fitSky();
       this.worldView = new GB.WorldView(this, this.world, theme);
       this.hud.setTheme(theme);
       if (!first) this.world.reset(this.bridge.peekSeed());
@@ -273,8 +277,8 @@
         const bp = cfg.scoring.ballPoints, rows = [];
         Object.keys(w.ballsByMultiplier).map(Number).filter(m => m > 1).sort((a, b) => a - b).forEach(m => {
           const n = w.ballsByMultiplier[m];
-          // Colours mirror the game: the multiple in cyan like "2x POINTS" and a little bigger with each step (2x 17, 3x 19, 4x 21, 5x 23), the words and points in the streak's yellow, the quantity plain white.
-          rows.push({ parts: [{ text: `${m}x`, color: cfg.hud.streakBonus.color, bold: true, size: 17 + 2 * (m - 2) }, { text: 'streak balls', color: '#ffe36a' }], label: `${m}x streak balls`, qty: `× ${n}`, value: n * bp * m, color: '#ffe36a', icon: GB.texKey(this.theme, 'ball') });
+          // Colours mirror the game: the multiple in cyan like "2x POINTS" and a little bigger with each step (2x 17, 3x 19, 4x 21, 5x 23), the words and points in the streak's yellow, the quantity plain white, straight after the words with a normal space like the rows above.
+          rows.push({ parts: [{ text: `${m}x`, color: cfg.hud.streakBonus.color, bold: true, size: 17 + 2 * (m - 2) }, { text: 'streak balls', color: '#ffe36a' }, { text: `× ${n}`, color: '#ffffff' }], label: `${m}x streak balls × ${n}`, value: n * bp * m, color: '#ffe36a', icon: GB.texKey(this.theme, 'ball') });
         });
         sections.push({ heading: 'STREAK', headingValue: `Best: ${w.bestStreak} in a row`, rows });
       }
@@ -332,7 +336,35 @@
     /** A canvas y as a world y: the canvas starts at the top of the extra height above the playfield. */
     toGameY(v) { return GB.View.toWorldY(v, this.res); }
 
+    /** Use a new tap-area height (0 = automatic) from Settings or a drag. */
+    applySky(zone) {
+      GB.View.sky = zone > 0 ? zone : 0;
+      if (this.backdrop) this.backdrop.fitSky();
+    }
+
+    /** True when a touch at game point (gx, gy) is on the drag handle of the tap-area line. */
+    onSkyGrip(gx, gy) {
+      const { grabX, grabHalfW, grabReach } = GB.CONFIG.view.sky;
+      return Math.abs(gx - grabX) <= grabHalfW && Math.abs(gy - GB.View.line()) <= grabReach;
+    }
+
+    /** Dragging the handle moves the line (and so the tap area's height) as the finger moves. */
+    onPointerMove(pointer) {
+      if (!this.dragSky) return;
+      const zone = Math.round(this.toGameY(pointer.y) + GB.View.extra);
+      GB.View.sky = zone;               // View.zone() keeps it between the shortest allowed and the tallest possible
+      this.backdrop.fitSky();
+    }
+
     onPointerUp(pointer) {
+      if (this.dragSky) {   // let go: keep this height, on this device
+        this.dragSky = false;
+        this.settings.skyZone = GB.View.zone();
+        GB.View.sky = this.settings.skyZone;
+        this.bridge.setSettings(this.settings);
+        this.backdrop.fitSky();
+        return;
+      }
       if (this.state === STATE.MENU && !this.overlayOpen) this.menu.swipeEnd(this.toGame(pointer.x));
       if (this.state === STATE.MENU && this.helpScreen.isOpen) this.helpScreen.swipeEnd(this.toGame(pointer.x));
       if (this.state === STATE.END && this.showcase && this.showcase.active) this.showcase.pointerUp(pointer);
@@ -353,14 +385,16 @@
       // The guard stops the Start tap from also dropping a ball.
       if (this.state !== STATE.PLAY || now - this.startedAt < input.startGuardMs) return;
 
+      if (this.onSkyGrip(this.toGame(pointer.x), this.toGameY(pointer.y))) { this.dragSky = true; return; }   // the handle on the line, not a drop
       const gx = this.toGame(pointer.x), gy = Math.max(GB.CONFIG.layout.dropMargin - GB.View.extra, this.toGameY(pointer.y));   // the sky reaches up into the extra height of a tall screen; keep the ball on screen
-      if (this.world.drop(gx, gy)) { this.hud.hideHint(); this.sfx.tap(); }
+      if (gy <= GB.View.line() && this.world.drop(gx, gy)) { this.hud.hideHint(); this.sfx.tap(); }
       else this.worldView.touchSheep(gx, gy);   // a tap on a sheep makes it bleat
     }
 
     // ---- frame loop ----------------------------------------------------
 
     update(_time, delta) {
+      if (this.backdrop) this.backdrop.showGrip(this.state === STATE.PLAY);
       this.stepper.advance(delta / 1000, dt => {
         this.worldView.capture();
         if (this.state === STATE.PLAY) {

@@ -19,6 +19,10 @@
       note: 'Coins, balls, pops, cards, menu taps and sheep. Starts after your first tap.',
     },
     {
+      key: 'skyZone', label: 'Tap area', choices: [['AUTO', 0], ['SMALL', 90], ['MED', 140], ['LARGE', 200]],
+      note: 'How tall the sky you tap to drop balls is. You can also drag its line while you play.',
+    },
+    {
       key: 'volume', label: 'Volume', choices: [['LOW', 0.3], ['MED', 0.65], ['HIGH', 1]],
       note: 'How loud the sound effects are.',
     },

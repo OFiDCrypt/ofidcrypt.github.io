@@ -32,7 +32,7 @@
 
     // How much taller than the 360 x 640 playfield the picture may grow on a tall phone (game units, see src/core/view.js). More than this and the
     // sides of a very tall screen get thin bars instead, so nothing is ever stretched.
-    view: { maxExtra: 260 },
+    view: { maxExtra: 260, sky: { autoExtra: 40, min: 70, grabX: 316, grabHalfW: 28, grabReach: 16 } },   // sky: the tap area is its normal 160 plus at most `autoExtra` of a tall screen's extra height (so a full-screen phone is not mostly sky); the player can drag it as short as `min`
 
     layout: {
       skyHeight: height / 4,   // top quarter: the touch area that drops balls
@@ -80,7 +80,7 @@
     gameOver: { summaryAfterZoom: true, autoSummarySeconds: 4, autoMenuSeconds: 10 },
 
     // Player settings (the Settings screen edits these; a host can keep them on a server).
-    settingsDefaults: { animatedGameOver: true, motionEffects: true, soundEffects: true, menuSounds: true, sheepSounds: true, volume: 0.65 },
+    settingsDefaults: { skyZone: 0, animatedGameOver: true, motionEffects: true, soundEffects: true, menuSounds: true, sheepSounds: true, volume: 0.65 },
 
     // How the character's pose changes are paced (view only).
     pose: {
