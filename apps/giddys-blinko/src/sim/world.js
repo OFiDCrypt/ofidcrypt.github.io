@@ -54,7 +54,7 @@
       this.chests = this.level.chests.map(def => new GB.Chest(this.nextId++, this.platforms[def.platform], def));
 
       this.bars.forEach(bar => bar.reset(this.rng.next()));
-      this.spikes.forEach(spike => spike.reset());
+      this.spikes.forEach(spike => (spike.randomStart ? spike.reset(this.rng.next(), this.rng.next()) : spike.reset()));   // a random-start spike takes two seeded numbers
       this.hero.reset();
     }
 

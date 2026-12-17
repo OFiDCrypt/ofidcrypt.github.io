@@ -10,7 +10,7 @@
 
   GB.levels.level1 = {
     id: 'level1',
-    version: 14,
+    version: 15,
 
     // Static horizontal planes the balls bounce off. Ones touching a side wall roll balls toward the free end.
     platforms: [
@@ -39,10 +39,10 @@
       { x: 230, y: 470, spin: 1.8 },
     ],
 
-    // Moving hazards that pop any ball they touch. speed = pixels per second (sign = start direction).
+    // Moving hazards that pop any ball they touch. speed = pixels per second (sign = start direction). randomStart: true starts each round at a random spot along the path (x is then only a fallback), seeded so a replay agrees.
     spikes: [
-      { x: 40, y: 215, speed: 70 },
-      { x: 320, y: 420, speed: -55 },
+      { x: 40, y: 215, speed: 70, randomStart: true },
+      { x: 320, y: 420, speed: -55, randomStart: true },
     ],
   };
 })(globalThis.GB = globalThis.GB || {});

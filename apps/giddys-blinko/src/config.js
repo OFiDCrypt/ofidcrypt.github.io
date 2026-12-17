@@ -193,7 +193,8 @@
 
     // End-of-game card showcase (view/cardShowcase.js): the results hold for holdMs with the cards shown small, then the line drags up, the first
     // card grows and flips, each other card zooms in and slams down; swipe to browse, tap to go back to the results.
-    showcase: { holdMs: 3000, cardW: 214, cardH: 300, tilt: 4, gap: 6, autoContinueSeconds: 10 },
+    showcase: { holdMs: 3000, cardW: 214, cardH: 300, tilt: 4, gap: 6, autoContinueSeconds: 10,
+      paceShort: 200, paceTall: 390, paceMin: 0.4 },   // the rising and dropping lines: normal pace at a panel height of paceTall or more, quickest (paceMin of the normal time) at paceShort or less
 
     // Splash before the game: the Liquidity brand, then sponsors. Add { name, image } to sponsors later.
     splash: { enabled: true, seconds: 6, sponsorSeconds: 2.5, sponsors: [], brand: { word: 'LIQUIDITY', sub: 'UX GAMES' } },
