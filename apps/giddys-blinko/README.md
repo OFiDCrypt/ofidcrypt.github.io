@@ -33,7 +33,7 @@ For developers connecting this to another app: see **INTEGRATION.md** (who owns 
 The easiest way: show the game's address in an iframe. No game code on the host's side.
 
 ```html
-<iframe id="game" src="https://GiddysBlinko.app/?embed&id=USER_ID&name=USER_NAME" allow="autoplay"></iframe>
+<iframe id="game" src="https://GiddysBlinko.com/?embed&id=USER_ID&name=USER_NAME" allow="autoplay"></iframe>
 ```
 
 - `id` keeps that player's saves apart; `name` is shown on the home screen and leaderboard. Anyone can edit an address, so a server must never trust it as proof: it checks scores from the replayable events (see "Checking a round on the server").

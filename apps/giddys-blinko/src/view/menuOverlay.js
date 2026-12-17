@@ -207,7 +207,14 @@
     }
 
     /** Lift the menu to the middle of a tall picture (the dimmer behind it reaches past both edges). */
-    fit() { this.container.setY(GB.View.shift()); }
+    fit() {
+      this.container.setY(GB.View.shift());
+      // The top strip and the best-score text hug the real top and bottom of the screen (below a notch, above the home indicator) instead of
+      // floating with the centred menu: in a full-screen or installed app there are no browser bars to leave room for.
+      const top = GB.View.topEdgeShift(), bottom = GB.View.bottomEdgeShift();
+      this.topBar.parts.forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + top); });
+      [this.bestTimeLabel, this.bestTime, this.bestScoreLabel, this.bestScore, this.hintText].forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + bottom); });
+    }
 
     hide() { this.container.setVisible(false); if (this.glow && this.glow.stop) this.glow.stop(); this.glow = null; }
   }
