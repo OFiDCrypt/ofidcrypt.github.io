@@ -27,7 +27,7 @@
       queued.add(GB.CONFIG.art.shadow.path);
       this.load.image(GB.CONFIG.art.shadow.path, GB.CONFIG.art.shadow.path);   // shared by every character
       GB.CONFIG.themeStore.collections.forEach(c => c.items.forEach(it => this.load.image('store/' + c.id + '/' + it.id, 'assets/cards/' + it.thumb)));   // theme store tiles
-      GB.CardBack.preload(this);   // the card back's three layers (base, hexagons, logo)
+      GB.CardBack.preload(this, this.bridge.selectedTheme ? this.bridge.selectedTheme() : null);   // the card back's three layers (base, hexagons, logo)
       this.load.image(GB.CONFIG.art.titleLogo.path, GB.CONFIG.art.titleLogo.path);   // the home screen logo
       this.load.image(GB.CONFIG.player.avatar, GB.CONFIG.player.avatar);       // the player's picture on the home screen
       this.themes.forEach(theme => {
@@ -43,6 +43,8 @@
 
     /** Build everything: textures and animations, sound, the round's views, the home screen and its overlay screens, then show the menu. */
     create() {
+      if (this.bridge.selectedTheme) GB.CardBack.apply(this, this.bridge.selectedTheme());   // the colour theme the player chose in the theme store
+      this.bridge.onThemeApplied = id => GB.CardBack.change(this, id);
       this.followScreenShape();
       this.buildArt();
       this.buildSound();
@@ -122,7 +124,12 @@
         onThemes: () => this.openHomeAction('themes'),
       });
       const back = { onClose: () => this.showMenu() };
-      this.cardBook = new GB.CardBook(this, back);
+      this.cardBook = new GB.CardBook(this, { onClose: finish => {
+        const knob = this.menu.cardsButtonUi, motion = GB.Motion.on(this);
+        this.showMenu();
+        if (motion) knob.lock();   // still locked at the right, as in the door's picture, until the door has closed; then it slides back
+        this.menu.swingShut(this.doorKey, () => { finish(); knob.unlock(); });
+      } });   // the exact reverse of openCards: the home screen swings shut over the collection, which goes once it is closed
       this.settings = this.bridge.getSettings();
       GB.Motion.apply(this, this.settings);
       this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); this.applySky(s.skyZone); }, ...back });
@@ -165,13 +172,28 @@
 
     // ---- round state ---------------------------------------------------
 
+    /**
+     * The home screen swings open on its left hinge and uncovers the collection, which waits underneath. The knob stays locked at the end (the latch has clicked),
+     * a picture of the home screen is taken and becomes the door (instant when Motion effects are off or there is no picture).
+     */
     openCards() {
-      this.menu.hide();
-      this.cardBook.show(this.theme, this.bridge.getCards());
+      const show = () => this.cardBook.show(this.theme, this.bridge.getCards(), this.bridge.takeUnseenCards());
+      if (!GB.Motion.on(this) || !(this.renderer && this.renderer.snapshot)) { show(); this.menu.hide(); return; }
+      this.cardsOpening = true;
+      this.menu.cardsButtonUi.lock();   // the knob has clicked: it stays at the right end while the door opens, and is still there when it closes
+      this.time.delayedCall(160, () => {
+        this.menu.captureDoor(key => {
+          this.cardsOpening = false;
+          this.doorKey = key;
+          show();
+          this.menu.swingOpen(key, () => this.menu.hide());
+          if (!key) this.menu.hide();
+        });
+      });
     }
 
     /** True while any screen opened from the home screen is covering it. */
-    get overlayOpen() { return this.cardBook.isOpen || this.settingsScreen.isOpen || this.notice.isOpen || this.leaderboard.isOpen || this.helpScreen.isOpen || this.themeStore.isOpen; }
+    get overlayOpen() { return this.cardsOpening || this.cardBook.isOpen || this.settingsScreen.isOpen || this.notice.isOpen || this.leaderboard.isOpen || this.helpScreen.isOpen || this.themeStore.isOpen; }
 
     /**
      * A tap on the profile picture, leaderboard or settings. The host app may handle it (return true
@@ -403,7 +425,7 @@
       const now = this.time.now;
 
       if (this.overlayOpen) { if (this.helpScreen.isOpen) this.helpScreen.swipeStart(this.toGame(pointer.x)); return; }
-      if (this.state === STATE.MENU) { this.menu.swipeStart(this.toGame(pointer.x)); return; }
+      if (this.state === STATE.MENU) { this.menu.swipeStart(this.toGame(pointer.x), this.toGameY(pointer.y)); return; }
 
       if (this.state === STATE.END) {
         if (this.showcase && this.showcase.active) { this.showcase.pointerDown(pointer); return; }   // swipes and taps belong to the card showcase

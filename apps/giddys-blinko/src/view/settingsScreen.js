@@ -37,17 +37,26 @@
       this.switches = {};
     }
 
+    open(theme) {
+      super.open(theme);
+      this.sweep({ title: this.titleText, groups: this.rowParts });   // the options glide in one row after another
+    }
+
     build(theme) {
       const { width } = GB.CONFIG;
-      const parts = [this.text(width / 2, 52, 'Settings', { fontSize: '32px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 })];
+      this.titleText = this.text(width / 2, 52, 'Settings', { fontSize: '32px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
+      this.rowParts = [];
+      const parts = [this.titleText];
       ROWS.forEach((row, i) => {
-        const y = 108 + i * 80;
-        parts.push(this.text(24, y, row.label, { fontSize: '18px', fontStyle: 'bold', align: 'left' }).setOrigin(0, 0.5));
-        parts.push(this.text(24, y + 36, row.note, { fontSize: '13px', align: 'left', wordWrap: { width: 250 }, color: '#d8d0ee' }).setOrigin(0, 0.5));
+        const y = 108 + i * 80, own = [];
+        own.push(this.text(24, y, row.label, { fontSize: '18px', fontStyle: 'bold', align: 'left' }).setOrigin(0, 0.5));
+        own.push(this.text(24, y + 36, row.note, { fontSize: '13px', align: 'left', wordWrap: { width: 250 }, color: '#d8d0ee' }).setOrigin(0, 0.5));
         const sw = new GB.Button(this.scene, { x: width - 62, y, label: '', variant: 'small', silent: !!row.also, onClick: () => (row.choices ? this.cycle(row) : this.toggle(row.key)) });
         this.switches[row.key] = sw;
         this.paint(row.key);
-        parts.push(...sw.parts);
+        own.push(...sw.parts);
+        this.rowParts.push(own);
+        parts.push(...own);
       });
       return parts;
     }

@@ -139,6 +139,7 @@
       const t = this.themeState;
       if (Array.isArray(unlocked)) t.unlocked = unlocked.map(String);
       if (typeof selected === 'string') t.selected = selected;
+      if (this.onThemeApplied) this.onThemeApplied(this.selectedTheme());   // the card backs repaint
       if (this.onThemesChanged) this.onThemesChanged();
     }
 
@@ -149,7 +150,9 @@
       try { return this.options.onAction(name, data || {}) === true; } catch (err) { console.error('giddys-blinko: onAction handler failed', err); return false; }
     }
 
-    addCard(id) { (typeof this.storage.addCard === 'function' ? this.storage : this.local).addCard(id); }
+    addCard(id) { (typeof this.storage.addCard === 'function' ? this.storage : this.local).addCard(id); this.local.addUnseenCard(id); }
+    /** What was collected since the collection was last opened ({ cardId: how many }); asking for it marks it as seen. */
+    takeUnseenCards() { const u = this.local.getUnseenCards(); this.local.clearUnseenCards(); return u; }
 
     on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
 

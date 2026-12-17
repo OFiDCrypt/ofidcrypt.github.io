@@ -157,14 +157,19 @@
       } });
     }
 
-    /** Turn the card over: edge-on, swap to the face, open again with a small overshoot. */
+    /** Turn the card over in 3D (GB.CardTilt.turnOver), with a small overshoot. Without WebGL: edge-on, swap to the face, open again. */
     flip(card, entry, then) {
-      const scene = this.scene, full = card.scaleX;
+      const scene = this.scene;
       if (scene.sfx) scene.sfx.flip();
-      this.tween({ targets: card, scaleX: 0, duration: 200, ease: 'Sine.easeIn', onComplete: () => {
+      const half = () => {
         if (this.show) { if (this.motion()) this.show.turn(); this.show.release(); this.show = null; }   // gold sparkles as it turns; the back's canvas is thrown away
         card.setTexture(this.key(entry.kind.slot));
         card.setDisplaySize(GB.CONFIG.showcase.cardW, GB.CONFIG.showcase.cardH);
+      };
+      const tilt = GB.CardTilt ? GB.CardTilt.attach(scene, card) : null;
+      if (tilt) { tilt.turnOver({ ms: 580, half, done: then, settle: 0.2 }); return; }
+      this.tween({ targets: card, scaleX: 0, duration: 200, ease: 'Sine.easeIn', onComplete: () => {
+        half();
         const to = card.scaleX; card.scaleX = 0;
         this.tween({ targets: card, scaleX: to * 1.06, duration: 260, ease: 'Sine.easeOut', onComplete: () => this.tween({ targets: card, scaleX: to, duration: 120, onComplete: then }) });
       } });
