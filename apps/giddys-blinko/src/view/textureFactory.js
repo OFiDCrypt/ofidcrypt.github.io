@@ -61,11 +61,11 @@
       GB.CONFIG.card.kinds.forEach(k => make(k.slot, 60, 90, g => g
         .fillStyle(0x111111).fillRoundedRect(0, 0, 60, 90, 6)
         .fillStyle(cardColors[k.slot] || 0xcccccc).fillRoundedRect(6, 6, 48, 60, 4)));
-      make('cardBack', 200, 300, g => g
-        .fillStyle(0x111111).fillRoundedRect(0, 0, 200, 300, 16)
-        .lineStyle(5, 0xd4af37, 1).strokeRoundedRect(10, 10, 180, 280, 12)
-        .fillStyle(0xd4af37).fillCircle(100, 150, 42)
-        .fillStyle(0x111111).fillCircle(100, 150, 32));
+      make('cardBack', 214, 300, g => g
+        .fillStyle(0x111111).fillRoundedRect(0, 0, 214, 300, 16)
+        .lineStyle(5, 0xd4af37, 1).strokeRoundedRect(10, 10, 194, 280, 12)
+        .fillStyle(0xd4af37).fillCircle(107, 150, 42)
+        .fillStyle(0x111111).fillCircle(107, 150, 32));
 
       make('sheep', 64, 64, g => g.fillStyle(0xf5e6c8).fillCircle(32, 32, 32).fillStyle(0x3e2723).fillCircle(32, 36, 17));
       make('ironSheep', 64, 64, g => g.fillStyle(0x78909c).fillCircle(32, 32, 32).fillStyle(0x263238).fillCircle(32, 36, 17));
