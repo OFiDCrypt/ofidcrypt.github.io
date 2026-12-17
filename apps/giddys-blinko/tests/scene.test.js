@@ -169,7 +169,7 @@ test('the character select swaps the theme: swipe, arrows, background and events
   scene.create();
 
   assert.equal(scene.theme.id, 'buster');
-  assert.ok(scene.loadedPaths.includes('assets/themes/rex/turntable.png'));
+  assert.ok(scene.sheets.some(s => s.path === 'assets/themes/rex/hero_sheet.png'), "Rex's animated hero sheet loads");
   ['buster', 'rex', 'giddy'].forEach(id => assert.ok(scene.textures.exists(GB.texKey(GB.themes[id], 'ball')), id));
   assert.equal(scene.loadedPaths.filter(p => p === 'assets/shared/coins/coin_cadg.png').length, 1, 'shared art loads once');
 
@@ -177,7 +177,7 @@ test('the character select swaps the theme: swipe, arrows, background and events
   swipe(250, 100);                       // swipe left -> next
   assert.equal(scene.theme.id, 'rex');
   assert.equal(bridge.theme.id, 'rex');
-  assert.ok(scene.worldView.baseSprite, 'Rex gets the wheel under the hero');
+  assert.ok(scene.worldView.hero.animator, 'Rex gets his animated hero (wheel included)');
   swipe(100, 105);                       // a tap, not a swipe
   assert.equal(scene.theme.id, 'rex');
   swipe(100, 250);                       // swipe right -> previous
@@ -718,8 +718,10 @@ test('the final display shows the full count, both numbers in the result colour'
   assert.equal(scene.hud.lostTarget.color, GB.CONFIG.hud.colors.danger);
 });
 
-test('Buster and Rex are locked: Start shakes instead of starting, the portrait stays scrollable, Giddy starts normally', () => {
-  assert.ok(GB.themes.buster.locked && GB.themes.rex.locked && !GB.themes.giddy.locked);
+test('a locked character: Start shakes instead of starting, the portrait stays scrollable, Giddy starts normally', (t) => {
+  // Buster and Rex are open in the live game; the lock still works on any theme that sets `locked`, so lock Buster for this test.
+  GB.themes.buster.locked = true; t.after(() => { delete GB.themes.buster.locked; });
+  assert.ok(GB.themes.buster.locked && !GB.themes.giddy.locked);
   const bridge = new GB.HostBridge({ seed: 2024, onEvent() {}, storage: { best: 0, getBestTime() { return 0; }, setBestTime() {} } }, GB.levels.level1, GB.themes.giddy, null);
   const scene = new GB.GameScene({ themes: [GB.themes.giddy, GB.themes.buster], theme: GB.themes.giddy, level: GB.levels.level1, bridge });
   mock.attach(scene, []);
@@ -736,7 +738,8 @@ test('Buster and Rex are locked: Start shakes instead of starting, the portrait 
   assert.equal(scene.state, GB.STATE.MENU, 'not even through startRound');
 });
 
-test('the portrait reacts to a tap only: a swipe on a locked character does not shake it, and a tap on an open one pulses START', () => {
+test('the portrait reacts to a tap only: a swipe on a locked character does not shake it, and a tap on an open one pulses START', (t) => {
+  GB.themes.buster.locked = true; t.after(() => { delete GB.themes.buster.locked; });
   const bridge = new GB.HostBridge({ seed: 2024, onEvent() {}, storage: { best: 0, getBestTime() { return 0; }, setBestTime() {} } }, GB.levels.level1, GB.themes.giddy, null);
   const scene = new GB.GameScene({ themes: [GB.themes.giddy, GB.themes.buster], theme: GB.themes.giddy, level: GB.levels.level1, bridge });
   mock.attach(scene, []);

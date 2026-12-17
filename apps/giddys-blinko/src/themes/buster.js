@@ -11,7 +11,6 @@
   GB.themes.buster = {
     id: 'buster',
     version: 1,
-    locked: true,   // coming soon: shown with a lock on the character select, cannot be started yet (remove this line to unlock)
     title: "Giddy's Blinko",
     stageHeight: 62,   // the boxing ring behind Buster, bottom-aligned to the ground
     ballName: 'glove',   // what the dropping item is called in this world (HUD, hint, events)

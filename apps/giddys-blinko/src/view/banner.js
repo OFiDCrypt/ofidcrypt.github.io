@@ -1,6 +1,6 @@
 /**
  * Centre-screen win / lose panel. show() takes either a plain string (simple message) or a results object:
- *   { title, subtitle?, sections: [{ heading, rows: [{ label, value, color?, icon? }] }], total, prompt? }
+ *   { title, subtitle?, records?: [{ text, color }], sections: [{ heading, rows: [{ label, value, color?, icon? }] }], total, prompt? }
  * Results are laid out like the rest of the app: a dark rounded panel with the character's colour on its edge,
  * one heading per category (COINS, CARDS, BONUS), a coin icon in front of each row, and the total underneath.
  */
@@ -61,7 +61,8 @@
       const left = this.cx - PANEL_W / 2 + PAD, right = this.cx + PANEL_W / 2 - PAD;
 
       // Work out the height first so the panel can be centred on the screen.
-      let h = PAD + 40 + (r.subtitle ? 22 : 0);
+      const recs = r.records || [];
+      let h = PAD + 40 + (r.subtitle ? 22 : 0) + (recs.length ? 22 : 0);
       r.sections.forEach(s => { h += HEAD_H + (s.thumbs ? THUMBS_H : s.rows.length * ROW_H) + 6; });
       h += 14 + 52 + (r.prompt ? 34 : 0) + PAD - 8;
       let y = this.cy - h / 2 + PAD;
@@ -70,6 +71,7 @@
       this.text.setText(r.title).setPosition(this.cx, y + 20);
       y += 40;
       if (r.subtitle) { this.label(this.cx, y + 8, r.subtitle, { fontSize: '14px', color: '#ffe9a8' }); y += 22; }
+      if (recs.length) { this.drawRecords(recs, y + 8); y += 22; }
 
       r.sections.forEach(s => {
         const head = this.label(left, y + 12, s.heading, { fontSize: '12px', fontStyle: 'bold', color: '#b9a8e8', strokeThickness: 0 }, 0);
@@ -94,6 +96,15 @@
       this.label(left, y + 24, 'TOTAL', { fontSize: '16px', fontStyle: 'bold', color: '#b9a8e8', strokeThickness: 0 }, 0);
       this.label(right, y + 24, `${r.total} pts`, { fontSize: '34px', fontStyle: 'bold', color: '#ffe9a8', strokeThickness: 4 }, 1);
       if (r.prompt) this.label(this.cx, y + 66, r.prompt, { fontSize: '14px', color: '#e9e2ff' });
+    }
+
+    /** "New: Best time! Best score!" centred on one line: "New:" in white, each record bold in its own colour. */
+    drawRecords(recs, y) {
+      const parts = [{ text: 'New:', color: '#ffffff' }, ...recs];
+      const items = parts.map(p => this.label(0, y, p.text, { fontSize: '15px', fontStyle: 'bold', color: p.color }, 0));
+      const total = items.reduce((n, t) => n + t.width, 0) + SPACE * (items.length - 1);
+      let x = this.cx - total / 2;
+      items.forEach(t => { t.setX(x); x += t.width + SPACE; });
     }
 
     /** The small card pictures of a results section, side by side from `left` at row `y`. Returns y unchanged: the caller adds the height. */

@@ -255,15 +255,16 @@
     /** The results screen's content: one COINS category (gold, silver, bouncy balls), cards, bonus and the total. */
     buildResult(won) {
       const w = this.world, cfg = GB.CONFIG;
+      // Line one is the time (wins only). Line two names the records set, as "New: Best time! Best score!", each in its own colour.
       let subtitle = '';
-      const scoreNote = this.newBestScore ? 'New best score!' : '';
+      const records = [];
       if (won) {
         const elapsed = w.elapsed;
         subtitle = `Time ${elapsed.toFixed(2)}s`;
         const best = this.bridge.storage.getBestTime();
-        if (!best || elapsed < best) { this.bridge.storage.setBestTime(elapsed); subtitle += '  ·  New best time!'; this.newBest = true; }
-        if (scoreNote) subtitle += '  ·  ' + scoreNote;
-      } else subtitle = scoreNote;
+        if (!best || elapsed < best) { this.bridge.storage.setBestTime(elapsed); records.push({ text: 'Best time!', color: '#7fe8ff' }); this.newBest = true; }
+      }
+      if (this.newBestScore) records.push({ text: 'Best score!', color: '#ffd34d' });
       const colors = { cadg: '#ffd34d', giddy: '#e3ebf5', balls: '#ff9ae6' };   // gold, silver, bouncy balls
       const sections = [];
       const coinRows = cfg.coin.kinds.filter(k => w.coinsByKind[k.symbol]).map(k => {
@@ -291,7 +292,7 @@
         sections.push({ heading: 'CARDS', headingValue: `+${w.cardPoints()}`, thumbs: entries.map(e => ({ key: GB.texKey(this.theme, e.kind.slot), kind: e.kind.id, count: e.count })) });
       }
       if (w.timeBonus() > 0) sections.push({ heading: 'BONUS', rows: [{ label: 'Time bonus', value: w.timeBonus() }] });
-      return { title: won ? 'You win!' : 'Game over', subtitle, sections, total: w.points(), prompt: 'Tap to continue' };
+      return { title: won ? 'You win!' : 'Game over', subtitle, records, sections, total: w.points(), prompt: 'Tap to continue' };
     }
 
     /** Remove every end-of-round screen and put the camera back. */
