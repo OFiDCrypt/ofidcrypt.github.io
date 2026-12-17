@@ -212,6 +212,8 @@
       // The top strip hugs the real top of the screen (below a notch), and the best-score block and hint line stay anchored to the bottom (the hint under the
       // ground line), instead of floating with the centred menu: in a full-screen or installed app there are no browser bars to leave room for.
       const top = GB.View.topEdgeShift(), bottom = GB.View.bottomEdgeShift();
+      if (!Number.isFinite(this.title.baseY)) this.title.baseY = this.title.y;
+      this.title.setY(this.title.baseY + GB.View.titleLift());
       this.topBar.parts.forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + top); });
       [this.bestTimeLabel, this.bestTime, this.bestScoreLabel, this.bestScore].forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + bottom); });
       if (!Number.isFinite(this.hintText.baseY)) this.hintText.baseY = this.hintText.y;

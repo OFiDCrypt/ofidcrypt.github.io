@@ -803,6 +803,9 @@ test('the home screen hugs the top and bottom of a tall full-screen picture (bel
   assert.equal(26 + GB.View.shift() + top, GB.View.top() + 26);
   assert.equal(591 + GB.View.shift() + bottom, 591);             // the best block stays where it is on the plain picture, above the ground line
   assert.equal(626 + GB.View.shift() + bottom + GB.View.hintLift(), 618);   // the hint stays under the ground line (y 600), lifted 8 for a 20-unit home indicator
+  assert.equal(GB.View.titleLift(), -16);   // a notch or home indicator means full screen: the title lifts most of the top strip move, at most 16
+  GB.View.inset = 0; GB.View.insetBottom = 0;
+  assert.equal(GB.View.titleLift(), 0);     // a browser tab leaves the title alone
   [GB.View.extra, GB.View.inset, GB.View.insetBottom] = was;
 });
 
