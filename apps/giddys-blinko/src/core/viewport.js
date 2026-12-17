@@ -11,7 +11,7 @@
 (function (GB) {
   'use strict';
 
-  const SETTLE_MS = [60, 160, 320, 650, 1200];   // follow-up measurements after a rotation
+  const SETTLE_MS = [60, 160, 320, 650, 1200, 2200, 3600];   // follow-up measurements after a rotation (an iPhone shortcut app can report its new size more than a second late)
 
   /** True when a touch screen is held sideways (wider than tall). `win` is the window (a stand-in in tests). */
   function sideways(win) {
@@ -23,7 +23,8 @@
    * watch(element, { win, refresh, pause, resume }) -> { remeasure, update, destroy }
    *   refresh: re-measures the game.  pause / resume: hold the game while the "turn upright" card shows.
    */
-  function watch(element, { win = globalThis, refresh, pause, resume, lock = true } = {}) {
+  function watch(element, { win = globalThis, refresh, pause, resume, lock = true, changed } = {}) {
+    const watchHooks = { changed };
     const doc = win.document;
     const timers = [];
     let card = null, held = false, gone = false;
@@ -53,11 +54,13 @@
       else if (!side && held) { held = false; hideCard(); if (resume) resume(); settle(); }
     }
 
-    const onChange = () => { settle(); update(); };
+    const onChange = () => { if (win.requestAnimationFrame) { /* the first touch after a turn re-checks too (see host.js) */ } settle(); update(); if (watchHooks.changed) watchHooks.changed(); };
     const listen = (t, n, f) => { if (t && t.addEventListener) t.addEventListener(n, f); };
     const unlisten = (t, n, f) => { if (t && t.removeEventListener) t.removeEventListener(n, f); };
     listen(win, 'resize', onChange);
     listen(win, 'orientationchange', onChange);
+    listen(win, 'pageshow', onChange);   // coming back to the app
+    listen(doc, 'visibilitychange', () => { if (!doc.hidden) onChange(); });
     const vv = win.visualViewport;
     listen(vv, 'resize', onChange);
     let ro = null;

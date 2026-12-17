@@ -210,6 +210,11 @@
     } catch (e) { return 0; }
   }
 
+  /** True when the game runs as an installed app / home-screen shortcut (iPhone or Android). */
+  function standalone() {
+    try { return !!(globalThis.navigator && globalThis.navigator.standalone) || !!(globalThis.matchMedia && globalThis.matchMedia('(display-mode: standalone)').matches); } catch (e) { return false; }
+  }
+
   /** Fit the picture to the container's shape (a taller screen gets more height above the playfield, see src/core/view.js). True when it changed. */
   function measure(element) {
     const w = element.clientWidth || globalThis.innerWidth || 0;
@@ -229,19 +234,29 @@
     // no canvas yet, so it waits for the 'ready' event instead.
     const refit = () => {
       if (!game.scale || !game.isBooted || !game.scale.canvas) return;
+      try { if (globalThis.scrollX || globalThis.scrollY) globalThis.scrollTo(0, 0); } catch (e) { /* not allowed */ }   // a turned phone can leave the page scrolled a little
+      if (standalone() && globalThis.innerHeight) { element.style.width = globalThis.innerWidth + 'px'; element.style.height = globalThis.innerHeight + 'px'; }   // an iPhone shortcut app can keep the old 100dvh for a while after a turn
       if (measure(element) && game.scale.setGameSize) game.scale.setGameSize(GB.CONFIG.width * GB.RES, GB.View.height * GB.RES);
       if (game.scale.refresh) game.scale.refresh();
+      if (game.scale.updateBounds) game.scale.updateBounds();
     };
+    // Touches are mapped using the canvas's position, which Phaser only re-reads on a resize. If the picture moved without one (a notch or title bar changing
+    // size, a window nudged, a late rotation report) taps would land away from what is drawn. So the first touch after anything changes re-measures, and
+    // every touch starts from fresh bounds.
+    let dirty = false;
+    const heal = () => { if (!game.scale || !game.isBooted || !game.scale.canvas) return; if (dirty) { dirty = false; refit(); } else if (game.scale.updateBounds) game.scale.updateBounds(); };
+    ['touchstart', 'pointerdown', 'mousedown'].forEach(n => { if (typeof addEventListener === 'function') addEventListener(n, heal, true); });
     if (game.events && game.events.once) game.events.once('ready', refit);
     const viewport = GB.Viewport.watch(element, {
       refresh: () => refit(),
+      changed: () => { dirty = true; },
       pause: () => { turnHeld = true; sync(); },
       resume: () => { turnHeld = false; sync(); },
     });
     return {
       pause: () => { hostPaused = true; sync(); },
       resume: () => { hostPaused = false; sync(); },
-      destroy: () => viewport.destroy(),
+      destroy: () => { viewport.destroy(); ['touchstart', 'pointerdown', 'mousedown'].forEach(n => { if (typeof removeEventListener === 'function') removeEventListener(n, heal, true); }); },
     };
   }
 

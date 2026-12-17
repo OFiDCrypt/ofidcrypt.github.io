@@ -145,7 +145,8 @@
      * (GB.View). Left alone during the zoomed game-over, which moves the camera itself.
      */
     layoutCamera() {
-      if (this.state === STATE.OUTRO || (this.state === STATE.END && this.outro && this.outro.focus)) return;
+      if (this.state === STATE.OUTRO || (this.state === STATE.END && this.outro && this.outro.focus)) { this.layoutLate = true; return; }   // the close-up owns the camera: frame it again afterwards
+      this.layoutLate = false;
       this.cameras.main.setZoom(this.res).centerOn(GB.CONFIG.width / 2, GB.View.centerY());
       if (this.hud && this.hud.place) this.hud.place();
       if (this.backdrop) this.backdrop.fitSky();   // a different screen shape means a different tap-area height
@@ -213,6 +214,7 @@
     showMenu() {
       this.state = STATE.MENU;
       this.leaveGameOver();
+      if (this.layoutLate) this.layoutCamera();   // the screen changed shape while a close-up held the camera
       this.hud.setVisible(false);
       const owned = this.bridge.getCards(), kinds = GB.CONFIG.card.kinds;
       this.menu.setCardCount(kinds.filter(k => owned[k.id] > 0).length, kinds.length);
