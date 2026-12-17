@@ -277,7 +277,7 @@
       if (evt.type === 'chest_opening') {
         const delay = GB.CONFIG.chest.sheepRevealDelay;
         if (evt.data.shaking) { if (evt.entity.view) fx.shake(scene, evt.entity.view, delay); if (scene.sfx) scene.sfx.rattle(delay); }   // the sheep is trying to get out
-        else if (evt.entity.view) fx.squash(scene, evt.entity.view, { x: 1.25, y: 0.78, duration: 90, repeat: 1 });
+        else if (evt.entity.view) fx.swell(scene, evt.entity.view, { scale: GB.CONFIG.chest.hitScale });   // it rests 20% smaller than its full size, swells up to the full size on the hit, then settles back as it bursts
         return;
       }
       const view = this.take(evt.entity);   // chest_revealed

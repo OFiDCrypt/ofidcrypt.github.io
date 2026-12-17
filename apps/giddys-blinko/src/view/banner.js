@@ -7,7 +7,7 @@
 (function (GB) {
   'use strict';
 
-  const PANEL_W = 316, PAD = 22, ROW_H = 30, HEAD_H = 26, THUMB_W = 32, THUMB_H = 48, THUMBS_H = 60, SPACE = 5;
+  const PANEL_W = 316, PAD = 22, ROW_H = 30, HEAD_H = 26, THUMB_W = 34, THUMB_H = 48, THUMBS_H = 60, SPACE = 5;
 
   class Banner {
     constructor(scene) {
@@ -27,6 +27,8 @@
       this.thumbs = [];      // the small cards of a CARDS section: { image, kind, x, y, w, h }
       this.cardParts = [];   // everything that belongs to the CARDS section (the showcase keeps these while it fades the rest)
       this.cardsLineY = 0;   // where the CARDS heading sits
+      this.headings = [];    // the section heading labels (COINS, CARDS ...): the showcase slides them out to the left
+      this.frame = null;     // the panel's rectangle and edge colour: { x, y, w, h, accent }, for the glow the showcase draws on its border
       this.panelBottom = this.cy;
     }
 
@@ -50,6 +52,7 @@
         .lineStyle(3, accent, 0.95).strokeRoundedRect(this.cx - w / 2, this.cy - h / 2, w, h, 28)
         .setVisible(true);
       this.panelBottom = this.cy + h / 2;
+      this.frame = { x: this.cx - w / 2, y: this.cy - h / 2, w, h, accent };
     }
 
     layoutResults(r) {
@@ -70,6 +73,7 @@
 
       r.sections.forEach(s => {
         const head = this.label(left, y + 12, s.heading, { fontSize: '12px', fontStyle: 'bold', color: '#b9a8e8', strokeThickness: 0 }, 0);
+        this.headings.push(head);
         // The heading's own value (best streak, card points) sits at the right; the rule runs between the two texts.
         const hv = s.headingValue !== undefined ? this.label(right, y + 12, String(s.headingValue), { fontSize: '14px', fontStyle: 'bold', color: '#ffe9a8' }, 1) : null;
         const ruleL = left + head.width + 10, ruleR = hv ? right - hv.width - 10 : right;
@@ -149,7 +153,7 @@
     }
 
     clearExtra() {
-      this.thumbs = []; this.cardParts = [];
+      this.thumbs = []; this.cardParts = []; this.headings = [];
       this.extra.forEach(o => { this.scene.tweens.killTweensOf(o); o.destroy(); });
       this.extra = [];
     }

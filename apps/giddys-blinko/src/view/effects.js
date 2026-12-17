@@ -200,6 +200,17 @@
       });
     },
 
+    /** A quick swell, then back to the resting size with a little overshoot (a chest that has just been hit). */
+    swell(scene, sprite, { scale = 1.28, up = 110, down = 260 } = {}) {
+      scene.tweens.killTweensOf(sprite);
+      if (!sprite.gbRest) sprite.gbRest = { x: sprite.scaleX, y: sprite.scaleY };
+      const rest = sprite.gbRest;
+      sprite.setScale(rest.x, rest.y);
+      scene.tweens.add({ targets: sprite, scaleX: rest.x * scale, scaleY: rest.y * scale, duration: up, ease: 'Quad.easeOut',
+        onComplete: () => scene.tweens.add({ targets: sprite, scaleX: rest.x, scaleY: rest.y, duration: down, ease: 'Back.easeOut', onStop: () => sprite.setScale(rest.x, rest.y), onComplete: () => sprite.setScale(rest.x, rest.y) }),
+        onStop: () => sprite.setScale(rest.x, rest.y) });
+    },
+
     /** Lift, grow and fade a sprite, then remove it. */
     fadeAway(scene, sprite) {
       scene.tweens.add({

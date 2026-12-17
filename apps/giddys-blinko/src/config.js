@@ -59,7 +59,7 @@
       groundBounce: { minSpeed: 90, damping: 0.4, friction: 0.8, spinBlend: 0.5 },
     },
 
-    bar: { length: 90, thickness: 12, halfReach: 39, restitution: 1.8 },
+    bar: { length: 99, thickness: 13, halfReach: 43, restitution: 1.8 },
 
     // edgeAccel / centerAccel are in pixels per second squared.
     platform: { fastRestitution: 1.55, settleRestitution: 1, settleSpeed: 50, restVy: 40, edgeAccel: 54, centerAccel: 1.8 },
@@ -74,7 +74,7 @@
       metal: { body: 0xb9c3d3, light: 0xf2f6fc, shade: 0x6f7b91, edge: 0x2c3345, danger: 0xff4d3d },
       shadow: { path: 'assets/shared/shadow.png', width: 46, height: 14, alpha: 0.35, groundOffset: 3 },
       // The Giddy's Blinko logo on the home screen, drawn instead of the title text (the text is the fallback if the picture is missing).
-      titleLogo: { path: 'assets/shared/title_logo.png', width: 210 },
+      titleLogo: { path: 'assets/shared/title_logo.png', width: 189 },
     },
 
     // After the zoomed game-over screen, a tap can show the full results panel (true) or go straight to the menu (false).
@@ -94,7 +94,7 @@
 
     hero: { y: height - 60, speed: 120, edgeMargin: 30, catchRange: 36, catchTopOffset: 10, coinTopOffset: 25 },
 
-    chest: { width: 44, height: 35, triggerX: 34, triggerY: 29, revealDelay: 0.36, sheepRevealDelay: 0.9,   // a chest with a sheep in it shakes for the longer one before it bursts
+    chest: { width: 35.2, height: 28, hitScale: 1.25, triggerX: 34, triggerY: 29, revealDelay: 0.36, sheepRevealDelay: 0.9,   // a chest with a sheep in it shakes for the longer one before it bursts
       respawnSeconds: 10,
       // What a crate gives, and how likely. balls = a burst of the same balls that fall from the sky (they count toward the win).
       outcomes: [{ id: 'balls', weight: 3 }, { id: 'coins', weight: 3 }, { id: 'card', weight: 0.5 }, { id: 'sheep', weight: 2 }],
@@ -117,7 +117,7 @@
       ],
     },
     // Sheep: released by a chest. Two categories: WALKERS (Bahbreh, Armoured Bahbreh: src/sim/sheep.js) walk their platform, and HOPPERS (Bahteh: src/sim/bahteh.js) float and hop between platforms. A walker
-    // walks its platform, jumps at random and spins in the air; balls bounce off it.
+    // walks its platform, jumps at random and rolls over once in the air (`turns` = whole rolls per jump, so she lands on her feet); balls bounce off it.
     // jumpEveryMs is the random wait between jumps. pops: a ball touching it is lost, like a spike (Armoured Bahbreh).
     // Placeholder numbers.
     sheep: {
@@ -126,14 +126,14 @@
       // it is safe from that sheep for `saveSeconds` so it clears the wool. Rolled with the round's seeded random numbers.
       saveChance: 0.35, saveLaunch: 420, saveSeconds: 0.5,   // knockMax: the fastest a sheep can send a ball (px/s)
       kinds: [
-        { id: 'sheep', name: 'Bahbreh', category: 'walker', slot: 'sheep', radius: 15, walk: 30, jumpVy: -250, jumpEveryMs: [1200, 3200], spin: 7, bounce: 1.15, weight: 3 },
-        { id: 'iron', name: 'Armoured Bahbreh', category: 'walker', slot: 'ironSheep', radius: 19, walk: 20, jumpVy: -200, jumpEveryMs: [2000, 4500], spin: 4, bounce: 1.35, pops: true, weight: 1 },
+        { id: 'sheep', name: 'Bahbreh', category: 'walker', slot: 'sheep', radius: 16.5, walk: 30, jumpVy: -250, jumpEveryMs: [1200, 3200], turns: 1, bounce: 1.15, weight: 3 },
+        { id: 'iron', name: 'Armoured Bahbreh', category: 'walker', slot: 'ironSheep', radius: 24.3, walk: 20, jumpVy: -200, jumpEveryMs: [2000, 4500], turns: 1, bounce: 1.35, pops: true, weight: 1 },
         // Bahteh: the HOPPING, FLOATING Bahbreh (category 'hopper', no wings). Not drawn from the random mix (weight 0): a chest spot with
         // `releases: 'bahteh'` (level1's lower-left backup spot) always lets one out. It glides along its platform at `walk` px/s hovering
         // `hover` px above it (bobbing `bob` px); after `glideMs` it vibrates for `shakeMs`, then hops (at `hopSpeed` px/s): `platformHop` of the
         // time in an arc to a free platform, otherwise straight up and down by `upDownPx` (never into the sky zone). `hopToChestPlatforms: false` would keep it off any platform that has a chest. A ball touching it bounces
         // off and costs once, like a Bahbreh. Uses the Bahbreh picture with a soft `glow` behind it (no tint, so it is not darker), until it has art of its own.
-        { id: 'bahteh', name: 'Bahteh', category: 'hopper', slot: 'sheep', glow: 0x9fd8ff, radius: 14, walk: 26, hover: 6, bob: 4, glideMs: [1800, 4200], shakeMs: 800, hopSpeed: 260, platformHop: 0.6, hopToChestPlatforms: true, swing: { toWin: 2, lives: 2 }, upDownPx: [60, 170], bounce: 1.15, weight: 0 },
+        { id: 'bahteh', name: 'Bahteh', category: 'hopper', slot: 'sheep', glow: 0x9fd8ff, radius: 16.5, walk: 26, hover: 6, bob: 4, glideMs: [1800, 4200], shakeMs: 800, hopSpeed: 260, platformHop: 0.6, hopToChestPlatforms: true, swing: { toWin: 2, lives: 2 }, upDownPx: [60, 170], bounce: 1.15, weight: 0 },
       ],
     },
 
@@ -155,7 +155,9 @@
 
     // Streak: balls caught close together (gap <= gapSeconds between catches). From `min` in a row a STREAK banner shows, bigger with every catch,
     // and each ball caught from then on is worth a multiple of its points that climbs with the run: `tiers` = from this run length, this multiple (2x from 8, 3x from 12, 4x from 16, 5x from 20). Balls only: not coins or cards. The first min-1 balls pay normally.
-    streak: { min: 8, tiers: [{ from: 8, x: 2 }, { from: 12, x: 3 }, { from: 16, x: 4 }, { from: 20, x: 5 }], gapSeconds: 1.0, baseScale: 1, growPerBall: 0.1, maxScale: 2.4,
+    // banner: the STREAK xN text is never wider than maxWidth (so a long run stays on screen) and instead gets thicker and hotter up to run length flameMax, with flames that
+    // burst at each new multiple and puff on every catch (more of them the longer the run).
+    streak: { banner: { maxWidth: 330, flameMax: 30, strokeExtra: 6, startShakeMs: 190, startShakeStrength: 0.006, startGlow: 0xffd34d }, min: 8, tiers: [{ from: 8, x: 2 }, { from: 12, x: 3 }, { from: 16, x: 4 }, { from: 20, x: 5 }], gapSeconds: 1.0, baseScale: 1, growPerBall: 0.1, maxScale: 2.4,
       // Fire on every ball while a streak runs: a wide halo (hotter colour with each multiple) and a yellow core, fading in/out (share per frame).
       fire: { colors: [0xff8a1f, 0xff5a14, 0xff3a1f, 0xff2a55], core: 0xffe27a, haloScale: 3.2, haloAlpha: 0.85, coreScale: 1.8, coreAlpha: 0.7, fadeIn: 0.06, fadeOut: 0.1 } },
 
