@@ -229,6 +229,7 @@
       const result = this.buildResult(won);
       this.bridge.addResult({ points: w.points(), elapsed: w.elapsed, won, bestStreak: w.bestStreak, themeId: this.theme.id, at: Date.now() });
       if (this.bridge.addRecord) this.bridge.addRecord({ won, bestStreak: w.bestStreak });
+      if (this.bridge.addCharRound) this.bridge.addCharRound({ themeId: this.theme.id, won, points: w.points(), elapsed: w.elapsed });
       const text = result;
       const animated = this.settings.animatedGameOver && GB.Motion.on(this);
       if (!won && !animated) { this.showResult(text, false); return; }   // plain results screen

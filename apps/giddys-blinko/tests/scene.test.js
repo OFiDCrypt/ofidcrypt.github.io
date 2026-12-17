@@ -842,3 +842,42 @@ test('the tap area is shorter on a tall screen by default, can be set, and can b
   assert.equal(scene.settings.skyZone, GB.View.zone());
   [GB.View.extra, GB.View.sky] = was;
 });
+
+test('tapping an open character shows that character\'s own records in its colour, then the all-time ones come back', () => {
+  const bridge = new GB.HostBridge({ seed: 2024, onEvent() {}, storage: { best: 0, getBestTime() { return 40; }, setBestTime() {}, getResults() { return [{ points: 5000 }]; },
+    getChar(id) { return id === GB.themes.giddy.id ? { wins: 7, losses: 3, bestScore: 4210, bestTime: 51.37 } : { wins: 0, losses: 0, bestScore: 0, bestTime: 0 }; }, addCharRound() {} } }, GB.levels.level1, GB.themes.giddy, null);
+  const scene = new GB.GameScene({ themes: [GB.themes.giddy, GB.themes.buster], theme: GB.themes.giddy, level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload();
+  scene.create();
+  const menu = scene.menu, h = menu.avatar.handlers;
+  const timers = []; scene.tweens.add = c => { scene.tweenLog.push(c); if (c.duration === GB.CONFIG.menu.charStatsMs) timers.push(c); };   // the mock finishes tweens at once: hold the revert timer back
+  scene.showMenu();
+  assert.equal(menu.bestScore.text, '5000', 'all-time best score to start with');
+  h.pointerdown({ x: 100, y: 100 }); h.pointerup({ x: 101, y: 100 });
+  assert.equal(menu.bestScore.text, '4210');
+  assert.equal(menu.bestTime.text, '51.37s');
+  assert.equal(menu.recordValue.text, '7\u20133');
+  assert.equal(menu.statColor(), GB.themes.giddy.colors.menuButton, 'in the character\'s own colour, not the gold');
+  assert.equal(timers.length, 1, 'it goes back by itself after a few seconds');
+  timers[0].onComplete();
+  assert.equal(menu.bestScore.text, '5000');
+  assert.equal(menu.bestTime.text, '40.00s');
+  assert.equal(menu.statColor(), GB.CONFIG.menu.bestColor);
+  h.pointerdown({ x: 100, y: 100 }); h.pointerup({ x: 101, y: 100 });
+  menu.step(1);   // another character: back to the all-time numbers at once
+  assert.equal(menu.bestScore.text, '5000');
+  assert.equal(menu.charStats, null);
+});
+
+test('a finished round is counted for the character who played it', () => {
+  const rounds = [];
+  const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getResults: () => [], addResult() {}, addCharRound: r => rounds.push(r), getChar: () => ({}) } });
+  scene.startRound();
+  scene.world.status = 'lost';
+  scene.finishRound();
+  assert.equal(rounds.length, 1);
+  assert.equal(rounds[0].themeId, 'default');
+  assert.equal(rounds[0].won, false);
+  assert.equal(rounds[0].points, scene.world.points());
+});

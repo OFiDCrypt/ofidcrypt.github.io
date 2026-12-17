@@ -152,8 +152,8 @@
         fontSize: st.tagSize + 'px', color: st.color, fontStyle: 'bold', align: 'center', stroke: st.stroke, strokeThickness: 4,
       }).setOrigin(0.5, 0).setDepth(21).setAlpha(0);
       // The name and points hang from the tag's bottom edge (top-aligned, with a margin), so the two never overlap however big the tag is.
-      const info = GB.ui.text(scene, x, tag.y + tag.height + gap, `${kind.name}\n+${kind.points}`, {
-        fontSize: '12px', color: '#ffe9a8', fontStyle: 'bold', align: 'center', stroke: '#000000', strokeThickness: 3,
+      const info = GB.ui.text(scene, x, tag.y + tag.height + gap, kind.name, {
+        fontSize: '12px', color: st.pts, fontStyle: 'bold', align: 'center', stroke: '#000000', strokeThickness: 3,
       }).setOrigin(0.5, 0).setDepth(21).setAlpha(0);
       // Keep everything inside the screen with a margin: a big card beside the right edge slides left.
       const half = Math.max(w, tag.width, info.width) / 2, over = x + half - (GB.CONFIG.width - 8);
@@ -172,6 +172,7 @@
       scene.tweens.add({ targets: card, alpha: 1, duration: 120, onComplete: () => show.play({ mode: 'build', ms: GB.CONFIG.card.backShowMs, onDone: () => {
         scene.tweens.add({ targets: card, scaleX: 0, duration: 140, ease: 'Sine.easeIn', onComplete: () => {
           show.turn();
+          if (scene.sfx && scene.sfx.flip) scene.sfx.flip(true);   // the same flip sound as in the card collection
           card.setTexture(faceKey).setDisplaySize(w, h);
           show.release();
           const full = card.scaleX;
@@ -188,6 +189,7 @@
           if (st.sparkles) fx.sparkle(scene, x, y, { count: st.sparkles, radius: Math.max(w, h) * 0.8, duration: 650, color: st.sparkleColor });
           if (st.confetti) fx.confetti(scene, { count: st.confetti, duration: 2000 });
           scene.tweens.add({ targets: card, scaleX: full, duration: 180, ease: 'Sine.easeOut', onComplete: () => {
+            fx.pointsSlam(scene, { kind, st, x, y: info.y + info.height + 4 });
             scene.tweens.add({
               targets: [card, tag, info, aura, badge].filter(Boolean), alpha: 0, delay: st.hold, duration: 300,
               onComplete: () => { dec.forEach(o => { scene.tweens.killTweensOf(o); o.destroy(); }); },
@@ -195,6 +197,32 @@
           } });
         } });
       } }) });
+    },
+
+    /**
+     * The card's points slam down from the top of the screen onto the spot under its name, in the rarity's colour (CONFIG.card.rarity[..].slam:
+     * the rarer the card the bigger the number, the longer the drop and the harder the screen shakes as it lands). Then "+points" glides over to
+     * the score and pops in the score area, in the same colour.
+     */
+    pointsSlam(scene, { kind, st, x, y }) {
+      const sl = st.slam, text = `+${kind.points}`, motion = GB.Motion.on(scene), top = GB.View.top();
+      const num = GB.ui.text(scene, x, top - 40, text, {
+        fontSize: sl.size + 'px', color: st.pts, fontStyle: 'bold', align: 'center', stroke: '#000000', strokeThickness: Math.max(4, Math.round(sl.size / 6)),
+      }).setOrigin(0.5, 0).setDepth(23).setScale(1.3);
+      x = Math.min(x, GB.CONFIG.width - 8 - num.width / 2); num.x = x;   // a big number beside the right edge slides left to stay on screen
+      const toScore = () => {
+        const hud = scene.hud;
+        const done = () => { num.destroy(); if (hud) hud.fx.points(kind.points, { color: st.pts, size: 22 }); };
+        if (!hud) { scene.tweens.add({ targets: num, alpha: 0, duration: 250, onComplete: done }); return; }
+        scene.tweens.add({ targets: num, x: 14 + num.width * 0.22, y: hud.dy + 66, scale: 0.55, duration: 480, delay: 380, ease: 'Cubic.easeInOut', onComplete: done });
+      };
+      scene.tweens.add({ targets: num, y, scale: 1, duration: sl.dropMs, ease: 'Quad.easeIn', onComplete: () => {
+        if (scene.sfx && scene.sfx.slam) scene.sfx.slam(true, 0.8 + sl.size / 40);
+        if (motion && sl.shake && scene.cameras && scene.cameras.main) scene.cameras.main.shake(120 + sl.size * 3, sl.shake);
+        const bump = 1 + sl.size / 140;   // lands with a squash
+        scene.tweens.add({ targets: num, scaleX: bump * 1.18, scaleY: 1 / bump, duration: 70, yoyo: true, ease: 'Quad.easeOut', onComplete: toScore });
+        if (GB.Effects.sparkle) GB.Effects.sparkle(scene, x, y + sl.size / 2, { count: Math.round(sl.size / 6), radius: sl.size, duration: 450, color: st.sparkleColor || 0xffffff, depth: 24 });
+      } });
     },
 
     /**

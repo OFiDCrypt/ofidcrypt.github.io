@@ -16,6 +16,7 @@
       this.theme = null;
       this.layer = scene.add.container(0, 0).setDepth(12).setVisible(false);
       this.detail = [];
+      this.strips = [];   // the light passes on the small cards' holographic panels
     }
 
     text(x, y, message, style) {
@@ -29,6 +30,7 @@
       const key = slot => GB.texKey(theme, slot);
       this.theme = theme;
       this.closeDetail();
+      this.releaseStrips();
       this.layer.removeAll(true);
 
       const have = kinds.filter(k => owned[k.id] > 0).length;
@@ -39,6 +41,7 @@
         this.text(width / 2, 108, 'Cards drop from chests. Tap one you own to look closer.', { fontSize: '12px', wordWrap: { width: 300 } }),
       ];
 
+      const tiles = {};
       kinds.forEach((kind, i) => {
         const col = i % COLS, row = Math.floor(i / COLS);
         const x = width / (COLS * 2) + col * (width / COLS), y = TOP + row * ROW_GAP + CARD_H / 2;
@@ -47,6 +50,7 @@
         if (!count) card.setTint(0x555555);
         else card.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.pressCard(card, kind, count));
         parts.push(card);
+        if (count) tiles[kind.id] = card;
         parts.push(this.text(x, y + CARD_H / 2 + 16, count ? kind.name : '???', { fontSize: '13px', fontStyle: 'bold' }));
         parts.push(this.text(x, y + CARD_H / 2 + 34, count ? `${kind.rarityLabel}${count > 1 ? `  ·  x${count}` : ''}` : 'Not found yet', { fontSize: '12px', fontStyle: count ? 'bold' : 'normal', color: count ? GB.CONFIG.card.rarity[kind.rarity].color : '#ffffff' }));
       });
@@ -56,6 +60,9 @@
       parts.push(...back.parts);
 
       parts.forEach(p => this.layer.add(p));
+      // Each owned card's holographic panel gets the back's light pass, every one on its own beat.
+      let n = 0;
+      kinds.forEach((kind, i) => { const t = tiles[kind.id]; if (t) this.strips.push(GB.HoloStrip.attach(this.scene, t, this.layer, { phase: (n++ * 0.37) % 1, y: kind.holoY })); });
       this.layer.setY(GB.View.shift()).setVisible(true);
       this.isOpen = true;
     }
@@ -88,8 +95,11 @@
       this.detail = [];
     }
 
+    releaseStrips() { this.strips.forEach(s => s.release()); this.strips = []; }
+
     hide() {
       this.closeDetail();
+      this.releaseStrips();
       this.layer.setVisible(false);
       this.isOpen = false;
       if (this.onClose) this.onClose();

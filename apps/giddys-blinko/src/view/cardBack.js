@@ -44,6 +44,7 @@
 
   GB.CardBack = {
     paths: PATHS,
+    sweep: sweepGradient,   // the slanted corner-to-corner gradient the light passes use (also used by view/holoStrip.js)
     fullPath: 'assets/cards/back_full.png',   // the finished back at 750 x 1050, sharp enough to fill a phone screen
     fullKey: 'cardback/full',
     keys: KEYS,

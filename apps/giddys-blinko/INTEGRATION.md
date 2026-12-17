@@ -67,5 +67,6 @@ Stable hooks (will not be renamed in 1.x): `profile`, `leaderboard`, `onAction`,
 ## 5. Status
 - Leaderboards and accounts: "coming soon" notice until a host sends `capabilities` (iframe) or passes `leaderboard` (mount).
 - All three characters (Giddy, Buster, Rex) are playable. A theme can still be locked ("Coming soon") with `locked: true`.
+- Per-character records: the host's `storage` may also supply `getChar(themeId)` and `addCharRound({ themeId, won, points, elapsed })`; without them this device's own are used (synced under `chars`).
 - Tests: `node --test` in the project folder (184 passing). `tests/host.test.js` locks the host contract.
 - Not yet reflected in the shared spec docs: streak multiplier (2x-5x on balls), locked worlds, help guide, profile "coming soon", the iframe bridge. This file and the README are the current truth.

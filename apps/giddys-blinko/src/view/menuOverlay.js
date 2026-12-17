@@ -58,7 +58,7 @@
           this.tapFrom = null;
           if (!from || from.index !== this.index) return;   // no matching touch start, or the character changed meanwhile
           if (p && Math.hypot(p.x - from.x, p.y - from.y) > TAP_PX * (GB.RES || 1)) return;   // it moved: a swipe, not a tap
-          if (this.theme.locked) this.rejectLocked(); else this.pulseStart();
+          if (this.theme.locked) this.rejectLocked(); else { this.pulseStart(); this.showCharStats(); }
         })
         .on('pointerupoutside', () => { this.tapFrom = null; });
       this.name = this.text(width / 2, 364, theme.character ? theme.character.name : '', { fontSize: '32px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
@@ -113,6 +113,7 @@
     step(dir) {
       const n = this.themes.length;
       if (n < 2) return;
+      this.endCharStats();   // another character: the all-time numbers come back
       if (this.scene.sfx) this.scene.sfx.swipe();
       this.index = (this.index + dir + n) % n;
       const theme = this.theme, cx = GB.CONFIG.width / 2;
@@ -194,25 +195,71 @@
     /** A swipe left shows the next character, right the previous one. */
     swipeEnd(x) { const dir = this.swipe.end(x); if (dir) this.step(dir); }
 
+    /** The colour of the three numbers: gold for the all-time records, the character's own colour while a tapped character's records show. */
+    statColor() { return this.charStats ? this.charStats.color : GB.CONFIG.menu.bestColor; }
+
     /** The win / loss record, e.g. "12-8" under RECORD, with the win percentage in the label once enough rounds are played ("RECORD  60%"). */
     setRecord(rec) {
-      const s = GB.recordSummary(rec, GB.CONFIG.menu.recordMinRounds);
+      this.allTime = Object.assign(this.allTime || {}, { rec });
+      if (!this.charStats) this.paintRecord(rec);
+    }
+
+    paintRecord(rec) {
+      const s = GB.recordSummary(rec, GB.CONFIG.menu.recordMinRounds), color = this.statColor();
       this.recordLabel.setText(s.percent === null ? 'RECORD' : `RECORD \u00b7 ${s.percent}%`);
       this.recordValue.setText(s.played ? `${s.wins}\u2013${s.losses}` : '\u2014');
-      this.recordValue.setColor(s.played ? GB.CONFIG.menu.bestColor : '#8f84b5');
-      if (this.recordValue.setShadow) this.recordValue.setShadow(0, 0, GB.CONFIG.menu.bestColor, s.played ? 8 : 0, false, s.played);
+      this.recordValue.setColor(s.played ? color : '#8f84b5');
+      if (this.recordValue.setShadow) this.recordValue.setShadow(0, 0, color, s.played ? 8 : 0, false, s.played);
     }
 
     /** Shows how many different cards the player has, e.g. CARDS 2/3. */
     setCardCount(have, total) { this.cardsButtonUi.setLabel(`CARDS  ${have}/${total}`); }
 
     show(bestTime, bestScore) {
-      const style = (t, has) => { t.setColor(has ? GB.CONFIG.menu.bestColor : '#8f84b5'); if (t.setShadow) t.setShadow(0, 0, GB.CONFIG.menu.bestColor, has ? 8 : 0, false, has); };
+      this.endCharStats(true);
+      this.allTime = Object.assign(this.allTime || {}, { bestTime, bestScore });
+      this.paintBest(bestTime, bestScore);
+      this.fit();
+      this.container.setVisible(true);
+    }
+
+    paintBest(bestTime, bestScore) {
+      const color = this.statColor();
+      const style = (t, has) => { t.setColor(has ? color : '#8f84b5'); if (t.setShadow) t.setShadow(0, 0, color, has ? 8 : 0, false, has); };
       this.bestTime.setText(bestTime ? `${bestTime.toFixed(2)}s` : '\u2014'); style(this.bestTime, !!bestTime);
       this.bestScore.setText(bestScore ? String(bestScore) : '\u2014'); style(this.bestScore, !!bestScore);
       this.pulse([this.bestTime, bestTime], [this.bestScore, bestScore]);
-      this.fit();
-      this.container.setVisible(true);
+    }
+
+    /**
+     * A tap on an open character's portrait: the three numbers at the bottom swap to THAT character's own records (best time, wins-losses, best score)
+     * in the character's colour, then go back to the all-time ones after CONFIG.menu.charStatsMs (or at once when another character is chosen).
+     */
+    showCharStats() {
+      const scene = this.scene, bridge = scene.bridge;
+      if (!bridge || !bridge.getCharRecord || !this.allTime) return;
+      this.endCharStats(true);
+      const c = bridge.getCharRecord(this.theme.id), color = this.theme.colors.menuButton;
+      this.charStats = { color, clock: { t: 0 } };
+      [this.bestTimeLabel, this.recordLabel, this.bestScoreLabel].forEach(l => l.setColor(color));
+      this.paintBest(c.bestTime, c.bestScore);
+      this.paintRecord({ wins: c.wins, losses: c.losses });
+      if (scene.tweens && scene.tweens.add) {
+        const clock = this.charStats.clock;
+        scene.tweens.add({ targets: clock, t: 1, duration: GB.CONFIG.menu.charStatsMs, onComplete: () => { if (this.charStats && this.charStats.clock === clock) this.endCharStats(); } });
+      }
+    }
+
+    /** Put the all-time records back (`quiet`: the caller is about to repaint, so only the state is cleared). */
+    endCharStats(quiet = false) {
+      if (!this.charStats) return;
+      if (this.scene.tweens) this.scene.tweens.killTweensOf(this.charStats.clock);
+      this.charStats = null;
+      [this.bestTimeLabel, this.recordLabel, this.bestScoreLabel].forEach(l => l.setColor('#c9bdf0'));
+      if (quiet || !this.allTime) return;
+      const t = this.allTime;
+      this.paintBest(t.bestTime, t.bestScore);
+      if (t.rec) this.paintRecord(t.rec);
     }
 
     /** A slow, soft glow breathing on the best numbers (only the ones that have a value; off when motion is off). */
@@ -220,10 +267,10 @@
       const scene = this.scene;
       if (this.glow && this.glow.stop) this.glow.stop();
       this.glow = null;
-      const lit = pairs.filter(p => p[1]).map(p => p[0]);
+      const lit = pairs.filter(p => p[1]).map(p => p[0]), color = this.statColor();
       if (!lit.length || !scene.tweens.addCounter || !GB.Motion.on(scene)) return;
       this.glow = scene.tweens.addCounter({ from: 0, to: 1, duration: GB.CONFIG.menu.pulseMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
-        onUpdate: tw => lit.forEach(t => t.scene && t.setShadow(0, 0, GB.CONFIG.menu.bestColor, 4 + tw.getValue() * 12, false, true)) });
+        onUpdate: tw => lit.forEach(t => t.scene && t.setShadow(0, 0, color, 4 + tw.getValue() * 12, false, true)) });
     }
 
     /** Lift the menu to the middle of a tall picture (the dimmer behind it reaches past both edges). */
