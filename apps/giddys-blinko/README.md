@@ -383,7 +383,7 @@ The simulation (`src/sim/`) never touches any of these: it only emits events. To
 - The full-screen glare now starts straight away (within about a quarter of a second) instead of resting first. Dead blur code and unused helpers were removed.
 
 ### Rex's animation
-Rex and his wooden turntable are one animated picture (`assets/themes/rex/hero_sheet.png`, 94 cells of 224 x 368 (12 per row, 2688 x 2944), cut from the turntable videos). The turntable turns one way while Rex walks side-on on it holding his bulb (the walk loops, flipped for the other direction like Giddy and Buster), and he faces the camera with the bulb lifted when a bulb is falling.  He turns through the front at each end. His total height sits between Giddy's and Buster's. 
+Rex and his wooden turntable are one animated picture (`assets/themes/rex/hero_sheet.webp`, 94 cells of 224 x 368 (12 per row, 2688 x 2944), cut from the turntable videos). The turntable turns one way while Rex walks side-on on it holding his bulb (the walk loops, flipped for the other direction like Giddy and Buster), and he faces the camera with the bulb lifted when a bulb is falling.  He turns through the front at each end. His total height sits between Giddy's and Buster's. 
 
 ## Card back collections
 
@@ -397,6 +397,14 @@ They are not wired into the game yet; the game still uses `assets/cards/back.png
 ### Theme store (easel button)
 
 The easel button in the home screen's top bar (left of the ?) opens the theme store (`src/view/themeStoreScreen.js`): two tabs, **Classic** and **Liquidity UI Partner Palette** (Trip Sheet's colours), each a grid of card back preview tiles taken from `CONFIG.themeStore` (`src/config.js`, small previews in `assets/cards/collections/thumbs/`). Blinko Original is always open and shows "IN USE". Every other tile has a padlock until the host unlocks it: a tap lifts the tile toward the player, grows it, shakes it with the "not yet" rattle and says "Coming soon" (with Motion effects off, just the sound and the message). What the player owns comes from the host (`unlockedThemes`, `cardBackTheme`, `game.setThemes()`, or an iframe `themes` message) and the game reports `theme-selected` and `unlock-theme` through `onAction`; see INTEGRATION.md section 6 and `docs/Theme-unlocks-handoff.md`. Choosing a theme only records the choice for now: the card pictures do not repaint yet.
+
+Rex's sheet is a WebP (quality 92, alpha kept lossless) so it is about 2.3 MB instead of 10.3 MB with no visible loss at the game-over zoom. The sheets were also cleaned of leftover white background (slivers between his arm and body, gaps between the legs; Buster's gap between the legs) and of the whitish rim around the fur; eye whites, glasses glints, Buster's shirt and sneakers and the gold cuffs are untouched. Phaser loads WebP like PNG on every current phone browser.
+
+### Cards: not found yet, and the CARDS badge
+
+- **Not found yet:** tapping a dark, not-yet-collected card in the Card collection plays the same "not yet" rattle and side-to-side shake as a locked character, and its "Not found yet" words lift a little and drop back (`CardBook.rejectCard`). With Motion effects off only the sound plays.
+- **CARDS badge:** when the player returns to the home screen after a round that collected cards, the CARDS button pulses with a shimmer sound and a badge pops on its corner: `+N` (N = cards collected in that game) and a pink `NEW!` in front when at least one was a card they did not own before (`MenuOverlay.flashCards`, fed by `scene.cardGain`). The badge stays until they leave the home screen.
+- The Theme store's "Coming soon" words also lift and drop back when a locked tile is tapped.
 
 ### Link preview covers
 

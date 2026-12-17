@@ -102,8 +102,8 @@
         }, onComplete: () => { box.x = x; } });
       }
       scene.tweens.killTweensOf(this.toast);
-      this.toast.setAlpha(1).setScale(1.25);
-      scene.tweens.add({ targets: this.toast, scale: 1, duration: 300, ease: 'Back.easeOut' });
+      this.toast.setAlpha(1).setScale(1).setY(560);
+      scene.tweens.add({ targets: this.toast, y: 548, scale: 1.2, duration: 160, ease: 'Quad.easeOut', yoyo: true, hold: 500 });
       scene.tweens.add({ targets: this.toast, alpha: 0, delay: 1100, duration: 400 });
     }
 

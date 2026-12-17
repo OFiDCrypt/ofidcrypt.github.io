@@ -33,9 +33,10 @@
       this.buildPortrait(theme);
       this.buildButtons(theme, onStart, onCards);
       this.buildBest();
+      this.buildGain();
       this.topBar = new GB.MenuTopBar(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes });
 
-      const parts = [this.dim, this.title, this.avatar, this.ring, this.lockBadge, this.lockIcon, this.name, this.blurb, ...this.startButton.parts, ...this.cardsButtonUi.parts, this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.hintText, ...this.topBar.parts];
+      const parts = [this.dim, this.title, this.avatar, this.ring, this.lockBadge, this.lockIcon, this.name, this.blurb, ...this.startButton.parts, ...this.cardsButtonUi.parts, ...this.gain.parts, this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.hintText, ...this.topBar.parts];
       if (themes.length > 1) parts.push(...this.dots.parts, this.left, this.right);
       this.container = scene.add.container(0, 0, parts).setDepth(10);
       this.refreshText();
@@ -77,6 +78,49 @@
       this.cardsButtonUi = new GB.Button(scene, { x: width / 2, y: 523, label: 'CARDS', variant: 'secondary', icon: 'ui/cardicon', onClick: () => onCards && onCards() });
       this.button = this.startButton.label;
       this.cardsButton = this.cardsButtonUi.label;
+    }
+
+    /** The little badge on the CARDS button after a round: "NEW!" (only when a card was added that the player did not have) and "+N" for the cards collected. Hidden until flashCards(). */
+    buildGain() {
+      const scene = this.scene, y = 500;
+      const bg = scene.add.image(0, y, 'ui/pill-dark').setVisible(false);
+      const newText = this.text(0, y, 'NEW!', { fontSize: '14px', fontStyle: 'bold', color: '#ff6ad5', stroke: '#2a0030', strokeThickness: 3 }).setVisible(false);
+      const numText = this.text(0, y, '+1', { fontSize: '16px', fontStyle: 'bold', color: '#ffd34d', stroke: '#3a1d00', strokeThickness: 3 }).setVisible(false);
+      this.gain = { bg, newText, numText, parts: [bg, newText, numText] };
+    }
+
+    clearGain() {
+      const g = this.gain;
+      if (this.gainTimer && this.gainTimer.remove) this.gainTimer.remove();
+      this.gainTimer = null;
+      g.parts.forEach(o => { this.scene.tweens.killTweensOf(o); o.setVisible(false).setScale(1); });
+      this.cardsButtonUi.parts.forEach(o => { this.scene.tweens.killTweensOf(o); o.setScale(o === this.cardsButtonUi.pill ? o.scaleX : 1); });
+    }
+
+    /**
+     * After a round that collected cards: the CARDS button pulses with a sound and a badge pops on its corner, "NEW! +1" when one of them is
+     * a card the player did not have before, otherwise just "+2" and so on (count = how many were collected in that game). The badge stays
+     * until the player leaves the home screen.
+     */
+    flashCards({ count, isNew }) {
+      if (!(count > 0)) return;
+      const scene = this.scene, g = this.gain, btn = this.cardsButtonUi;
+      const go = () => {
+        if (!this.container.visible) return;
+        const showNew = !!isNew;
+        g.numText.setText(`+${count}`);
+        const gap = 6, w = (showNew ? g.newText.width + gap : 0) + g.numText.width, pad = 22, cx = 276, left = cx - w / 2;
+        g.bg.setPosition(cx, 500).setDisplaySize(w + pad, 28);
+        g.newText.setVisible(showNew).setPosition(left + g.newText.width / 2, 500);
+        g.numText.setPosition(left + (showNew ? g.newText.width + gap : 0) + g.numText.width / 2, 500);
+        g.parts.forEach(o => o.setVisible(true));
+        g.newText.setVisible(showNew);
+        if (scene.sfx) { if (scene.sfx.card) scene.sfx.card(); if (scene.sfx.affirm) scene.sfx.affirm(); }
+        if (!scene.tweens || !GB.Motion.on(scene)) return;
+        btn.parts.forEach(o => { const sx = o.scaleX, sy = o.scaleY; scene.tweens.add({ targets: o, scaleX: sx * 1.12, scaleY: sy * 1.12, duration: 150, yoyo: true, repeat: 1, ease: 'Sine.easeInOut', onComplete: () => o.setScale(sx, sy) }); });
+        [g.bg, g.newText, g.numText].forEach(o => { const sx = o.scaleX, sy = o.scaleY; o.setScale(0); scene.tweens.add({ targets: o, scaleX: sx, scaleY: sy, duration: 320, ease: 'Back.easeOut' }); });
+      };
+      if (scene.time && scene.time.delayedCall && GB.Motion.on(scene)) this.gainTimer = scene.time.delayedCall(450, go); else go();
     }
 
     /** Best time and best score: two columns, a small label over a bigger gold number that glows softly, and the hint line under them. */
@@ -216,6 +260,7 @@
     setCardCount(have, total) { this.cardsButtonUi.setLabel(`CARDS  ${have}/${total}`); }
 
     show(bestTime, bestScore) {
+      this.clearGain();
       this.endCharStats(true);
       this.allTime = Object.assign(this.allTime || {}, { bestTime, bestScore });
       this.paintBest(bestTime, bestScore);
@@ -311,7 +356,7 @@
       [this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore].forEach(o => o.setY(o.y - lift));
     }
 
-    hide() { this.container.setVisible(false); if (this.glow && this.glow.stop) this.glow.stop(); this.glow = null; }
+    hide() { this.clearGain(); this.container.setVisible(false); if (this.glow && this.glow.stop) this.glow.stop(); this.glow = null; }
   }
 
   GB.MenuOverlay = MenuOverlay;

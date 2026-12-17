@@ -47,12 +47,15 @@
         const x = width / (COLS * 2) + col * (width / COLS), y = TOP + row * ROW_GAP + CARD_H / 2;
         const count = owned[kind.id] || 0;
         const card = this.scene.add.image(x, y, key(count ? kind.slot : 'cardBack')).setDisplaySize(CARD_W, CARD_H);
-        if (!count) card.setTint(0x555555);
+        let nameText, foundText;
+        if (!count) card.setTint(0x555555).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.rejectCard([card, nameText, foundText], foundText));
         else card.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.pressCard(card, kind, count));
         parts.push(card);
         if (count) tiles[kind.id] = card;
-        parts.push(this.text(x, y + CARD_H / 2 + 16, count ? kind.name : '???', { fontSize: '13px', fontStyle: 'bold' }));
-        parts.push(this.text(x, y + CARD_H / 2 + 34, count ? `${kind.rarityLabel}${count > 1 ? `  ·  x${count}` : ''}` : 'Not found yet', { fontSize: '12px', fontStyle: count ? 'bold' : 'normal', color: count ? GB.CONFIG.card.rarity[kind.rarity].color : '#ffffff' }));
+        nameText = this.text(x, y + CARD_H / 2 + 16, count ? kind.name : '???', { fontSize: '13px', fontStyle: 'bold' });
+        parts.push(nameText);
+        foundText = this.text(x, y + CARD_H / 2 + 34, count ? `${kind.rarityLabel}${count > 1 ? `  ·  x${count}` : ''}` : 'Not found yet', { fontSize: '12px', fontStyle: count ? 'bold' : 'normal', color: count ? GB.CONFIG.card.rarity[kind.rarity].color : '#ffffff' });
+        parts.push(foundText);
       });
 
       const back = new GB.Button(this.scene, { x: width / 2, y: 604, label: 'BACK', variant: 'primary', tint: theme.colors.menuButton, onClick: () => this.hide() });
@@ -65,6 +68,28 @@
       kinds.forEach((kind, i) => { const t = tiles[kind.id]; if (t) this.strips.push(GB.HoloStrip.attach(this.scene, t, this.layer, { phase: (n++ * 0.37) % 1, y: kind.holoY })); });
       this.layer.setY(GB.View.shift()).setVisible(true);
       this.isOpen = true;
+    }
+
+    /**
+     * A tap on a card that has not been found yet: the same "not yet" rattle and side-to-side shake as a locked character, and the
+     * "Not found yet" words lift a little and drop back. With Motion effects off only the sound plays.
+     */
+    rejectCard(targets, words) {
+      const scene = this.scene;
+      if (scene.sfx && scene.sfx.rattle) scene.sfx.rattle(0.35);
+      if (!GB.Motion.on(scene) || !scene.tweens.addCounter) return;
+      const base = targets.map(t => t.x), kf = [0, -7, 6, -4, 3, 0];
+      targets.forEach((t, n) => { if (t.shakeTween) { t.shakeTween.stop(); t.x = t.shakeBase; } t.shakeBase = base[n]; });
+      const tw = scene.tweens.addCounter({ from: 0, to: 1, duration: 400,
+        onUpdate: tv => { const i = tv.getValue() * (kf.length - 1), a = Math.min(kf.length - 2, Math.floor(i)), off = kf[a] + (kf[a + 1] - kf[a]) * (i - a); targets.forEach((t, n) => { t.x = base[n] + off; }); },
+        onComplete: () => { targets.forEach((t, n) => { t.x = base[n]; t.shakeTween = null; }); } });
+      targets.forEach(t => { t.shakeTween = tw; });
+      if (words) {
+        const y = words.y;
+        scene.tweens.killTweensOf(words);
+        words.setY(y);
+        scene.tweens.add({ targets: words, y: y - 6, scale: 1.12, duration: 160, ease: 'Quad.easeOut', yoyo: true, hold: 260, onComplete: () => { words.setY(y).setScale(1); } });
+      }
     }
 
     /** One card large, in the card viewer (view/cardViewer.js): its back waits with a countdown, then it turns over; spread two fingers for full screen. */
