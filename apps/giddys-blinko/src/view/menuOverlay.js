@@ -285,6 +285,30 @@
       [this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore].forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + bottom); });
       if (!Number.isFinite(this.hintText.baseY)) this.hintText.baseY = this.hintText.y;
       this.hintText.setY(this.hintText.baseY + bottom + GB.View.hintLift());   // under the ground line, above the home indicator
+      this.centre();
+    }
+
+    /**
+     * Two small touches that depend on how the game is shown (the same menu is placed by two rules, see GB.View):
+     *  - In a browser tab (no notch, no home indicator) the logo sits in the strip between the top bar and the sky line. On a short window that strip is
+     *    the same height as ever but the logo is placed for a taller screen, so it rides high: it is lowered to the middle of the strip (never raised).
+     *  - In a full-screen or installed app the menu is lifted to the middle of a taller picture while the best-score block stays anchored to the ground,
+     *    which leaves a bigger gap above it: the block is raised to the middle of the space between the CARDS button and the ground line (never lowered).
+     */
+    centre() {
+      const sh = GB.View.shift(), installed = GB.View.inset > 0 || GB.View.insetBottom > 0;
+      const span = o => ({ top: o.y - o.displayHeight * o.originY, bottom: o.y + o.displayHeight * (1 - o.originY) });
+      if (!installed) {
+        const barBottom = Math.max(...this.topBar.parts.map(o => span(o).bottom)) + sh, t = span(this.title);
+        const want = (barBottom + GB.View.line()) / 2, now = (t.top + t.bottom) / 2 + sh;
+        this.title.setY(this.title.y + GB.clamp(want - now, 0, 40));
+        return;
+      }
+      const block = [this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore].map(span);
+      const top = Math.min(...block.map(b => b.top)), bot = Math.max(...block.map(b => b.bottom));
+      const gapTop = 523 + 25 + sh, gapBottom = GB.CONFIG.height - GB.CONFIG.layout.groundHeight;   // under the CARDS button (its middle 523, 50 tall) to the ground line
+      const lift = GB.clamp((top + bot) / 2 + sh - (gapTop + gapBottom) / 2, 0, 60);
+      [this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore].forEach(o => o.setY(o.y - lift));
     }
 
     hide() { this.container.setVisible(false); if (this.glow && this.glow.stop) this.glow.stop(); this.glow = null; }
