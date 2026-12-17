@@ -35,7 +35,7 @@
       this.buildBest();
       this.topBar = new GB.MenuTopBar(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp });
 
-      const parts = [this.dim, this.title, this.avatar, this.ring, this.lockBadge, this.lockIcon, this.name, this.blurb, ...this.startButton.parts, ...this.cardsButtonUi.parts, this.bestTimeLabel, this.bestTime, this.bestScoreLabel, this.bestScore, this.hintText, ...this.topBar.parts];
+      const parts = [this.dim, this.title, this.avatar, this.ring, this.lockBadge, this.lockIcon, this.name, this.blurb, ...this.startButton.parts, ...this.cardsButtonUi.parts, this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.hintText, ...this.topBar.parts];
       if (themes.length > 1) parts.push(...this.dots.parts, this.left, this.right);
       this.container = scene.add.container(0, 0, parts).setDepth(10);
       this.refreshText();
@@ -83,8 +83,10 @@
     buildBest() {
       const label = (x, s) => this.text(x, 571, s, { fontSize: '12px', color: '#c9bdf0' });
       const value = x => this.text(x, 591, '', { fontSize: '24px', fontStyle: 'bold', color: GB.CONFIG.menu.bestColor, stroke: '#3a1d00', strokeThickness: 4 });
-      this.bestTimeLabel = label(100, 'BEST TIME'); this.bestTime = value(100);
-      this.bestScoreLabel = label(260, 'BEST SCORE'); this.bestScore = value(260);
+      // Three columns: best time, the win / loss record, best score.
+      this.bestTimeLabel = label(62, 'BEST TIME'); this.bestTime = value(62);
+      this.recordLabel = label(180, 'RECORD'); this.recordValue = value(180);
+      this.bestScoreLabel = label(298, 'BEST SCORE'); this.bestScore = value(298);
       this.hintText = this.text(GB.CONFIG.width / 2, 626, this.themes.length > 1 ? 'Swipe to choose a character' : '', { fontSize: '13px' });
     }
 
@@ -191,6 +193,15 @@
     /** A swipe left shows the next character, right the previous one. */
     swipeEnd(x) { const dir = this.swipe.end(x); if (dir) this.step(dir); }
 
+    /** The win / loss record, e.g. "12-8" under RECORD, with the win percentage in the label once enough rounds are played ("RECORD  60%"). */
+    setRecord(rec) {
+      const s = GB.recordSummary(rec, GB.CONFIG.menu.recordMinRounds);
+      this.recordLabel.setText(s.percent === null ? 'RECORD' : `RECORD \u00b7 ${s.percent}%`);
+      this.recordValue.setText(s.played ? `${s.wins}\u2013${s.losses}` : '\u2014');
+      this.recordValue.setColor(s.played ? GB.CONFIG.menu.bestColor : '#8f84b5');
+      if (this.recordValue.setShadow) this.recordValue.setShadow(0, 0, GB.CONFIG.menu.bestColor, s.played ? 8 : 0, false, s.played);
+    }
+
     /** Shows how many different cards the player has, e.g. CARDS 2/3. */
     setCardCount(have, total) { this.cardsButtonUi.setLabel(`CARDS  ${have}/${total}`); }
 
@@ -223,7 +234,7 @@
       if (!Number.isFinite(this.title.baseY)) this.title.baseY = this.title.y;
       this.title.setY(this.title.baseY + (this.title.noLift ? 0 : GB.View.titleLift()));
       this.topBar.parts.forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + top); });
-      [this.bestTimeLabel, this.bestTime, this.bestScoreLabel, this.bestScore].forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + bottom); });
+      [this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore].forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + bottom); });
       if (!Number.isFinite(this.hintText.baseY)) this.hintText.baseY = this.hintText.y;
       this.hintText.setY(this.hintText.baseY + bottom + GB.View.hintLift());   // under the ground line, above the home indicator
     }

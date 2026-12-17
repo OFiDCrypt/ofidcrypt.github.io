@@ -143,3 +143,31 @@ test('extra-life and lost-life sounds play, and stay silent when sound is off', 
   n = 0; off.lifeUp(); off.lifeLoss();
   assert.equal(n, 0);
 });
+
+test('the streak start is a whoosh with a crackle and a chime, and it grows with each new multiple', () => {
+  const log = fakeAudio();
+  try {
+    const s = new GB.Sound(() => ({ soundEffects: true })); s.unlock();
+    s.streakStart(0); const first = log.noises;
+    assert.ok(first >= 18, 'a whoosh and a crackle of ticks');
+    log.noises = 0; s.streakStart(3);
+    assert.ok(log.noises > first, 'more crackle at 5x');
+    const off = new GB.Sound(() => ({ soundEffects: false })); off.unlock(); log.noises = 0; off.streakStart(0);
+    assert.equal(log.noises, 0, 'silent with sound effects off');
+  } finally { cleanup(); }
+});
+
+test('card reveals get louder and fancier with rarity: common pings, uncommon has a trumpet fanfare, rare more, and a new card is applauded', () => {
+  const log = fakeAudio();
+  try {
+    const s = new GB.Sound(() => ({ soundEffects: true })); s.unlock();
+    const count = (rarity, isNew) => { log.oscillators.length = 0; log.noises = 0; s.cardFlare(rarity, isNew); return { osc: log.oscillators.length, noises: log.noises }; };
+    const common = count('common'), uncommon = count('uncommon'), rare = count('rare');
+    assert.ok(common.osc >= 2, 'common is a two-note ping');
+    assert.ok(uncommon.osc > common.osc && rare.osc > uncommon.osc, 'each rarity adds more');
+    const sawsUncommon = (() => { log.oscillators.length = 0; s.cardFlare('uncommon'); return log.oscillators.filter(o => o.type === 'sawtooth').length; })();
+    assert.ok(sawsUncommon >= 6, 'uncommon plays a three-note trumpet fanfare (two saws each)');
+    assert.ok(count('uncommon', true).noises > uncommon.noises + 30, 'a new card is applauded (lots of clap pops)');
+    assert.ok(count('rare', true).noises > count('common', true).noises, 'longer applause for a rarer card');
+  } finally { cleanup(); }
+});

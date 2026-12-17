@@ -74,6 +74,20 @@
         store.push('results', list);
       },
 
+      /** The win / loss record on this device: { wins, losses, bestStreak }. Counted separately from the last-50 results, so it never loses old rounds. */
+      getRecord() {
+        let r = {};
+        try { r = JSON.parse(get(keys().recordKey)) || {}; } catch (e) { /* ignore */ }
+        return { wins: +r.wins || 0, losses: +r.losses || 0, bestStreak: +r.bestStreak || 0 };
+      },
+      addRecord({ won, bestStreak = 0 }) {
+        const r = store.getRecord();
+        if (won) r.wins += 1; else r.losses += 1;
+        r.bestStreak = Math.max(r.bestStreak, +bestStreak || 0);
+        set(keys().recordKey, JSON.stringify(r));
+        store.push('record', r);
+      },
+
       getBestTime() { return Number(get(keys().bestTimeKey)) || 0; },
       setBestTime(seconds) {
         set(keys().bestTimeKey, String(seconds));
@@ -82,6 +96,12 @@
     };
     return store;
   }
+
+  /** Wins, losses, rounds played and the win percentage (null until `minRounds` rounds, so one early loss does not read as 0%). */
+  GB.recordSummary = (rec, minRounds = 0) => {
+    const wins = (rec && +rec.wins) || 0, losses = (rec && +rec.losses) || 0, played = wins + losses;
+    return { wins, losses, played, percent: played >= Math.max(1, minRounds) ? Math.round((wins / played) * 100) : null };
+  };
 
   GB.Storage = create();          // the guest's storage, as before
   GB.Storage.create = create;     // a player's own storage: GB.Storage.create({ account, platform })
