@@ -15,12 +15,7 @@
      * A soft coloured flash where something is collected. color is a number, or 'rainbow' to cycle through every hue.
      */
     glow(scene, x, y, color = 0xffffff) {
-      if (!scene.textures.exists('fx/glow')) {
-        const g = scene.make.graphics({ x: 0, y: 0, add: false });
-        for (let i = 0; i < 24; i++) g.fillStyle(0xffffff, 0.07).fillCircle(64, 64, 64 - i * 2.5);
-        g.generateTexture('fx/glow', 128, 128);
-        g.destroy();
-      }
+      GB.Effects.ensureGlow(scene);
       const rainbow = color === 'rainbow';
       const tint = c => c;
       const sprite = scene.add.image(x, y, 'fx/glow').setDepth(7).setBlendMode('ADD').setAlpha(0.95).setScale(0.12);
@@ -33,12 +28,31 @@
       });
     },
 
+    /** Draws the soft round glow texture once (used by glow, sparkle and the glowing life ball). */
+    ensureGlow(scene) {
+      if (scene.textures.exists('fx/glow')) return;
+      const g = scene.make.graphics({ x: 0, y: 0, add: false });
+      for (let i = 0; i < 24; i++) g.fillStyle(0xffffff, 0.07).fillCircle(64, 64, 64 - i * 2.5);
+      g.generateTexture('fx/glow', 128, 128);
+      g.destroy();
+    },
+
+    /** A burst of tiny rainbow sparkles that fly out from a point and fade (magic dust). */
+    sparkle(scene, x, y, { count = 10, radius = 26, duration = 420, color = null } = {}) {
+      GB.Effects.ensureGlow(scene);
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2 + Math.random() * 0.6, r = radius * (0.5 + Math.random() * 0.5);
+        const dot = scene.add.image(x, y, 'fx/glow').setDepth(9).setBlendMode('ADD').setScale(0.07 + Math.random() * 0.05).setTint(color === null ? GB.Effects.hue(i / count) : color);
+        scene.tweens.add({ targets: dot, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, alpha: 0, scale: 0.02, duration: duration * (0.7 + Math.random() * 0.5), ease: 'Quad.easeOut', onComplete: () => dot.destroy() });
+      }
+    },
+
     /** Rainbow confetti (the EXPB colours) raining down the screen. */
     confetti(scene, { count = 70, duration = 2600 } = {}) {
       const { width, height } = GB.CONFIG;
       for (let i = 0; i < count; i++) {
         const x = Math.random() * width, w = 5 + Math.random() * 5, h = 8 + Math.random() * 7;
-        const piece = scene.add.rectangle(x, -20 - Math.random() * 120, w, h, GB.Effects.hue(Math.random())).setDepth(9).setRotation(Math.random() * 6.28);
+        const piece = scene.add.rectangle(x, -GB.View.extra - 20 - Math.random() * 120, w, h, GB.Effects.hue(Math.random())).setDepth(9).setRotation(Math.random() * 6.28);
         scene.tweens.add({
           targets: piece, x: x + (Math.random() - 0.5) * 120, y: height + 30, rotation: piece.rotation + (Math.random() - 0.5) * 12,
           duration: duration * (0.7 + Math.random() * 0.6), delay: Math.random() * 500, ease: 'Sine.easeIn',
@@ -53,41 +67,117 @@
       return (f(5) << 16) | (f(3) << 8) | f(1);
     },
 
-    /** Swell and fade, used when a hazard pops a ball. */
-    pop(scene, sprite) {
+    /**
+     * A ball lost to a hazard (spike or Armoured Bahbreh), made easy to spot: the ball flashes red and swells, a soft red glow blooms where it
+     * was, a red ring shoots out from its edge and shards fly outward from the rim. `motion` false keeps just the flash and the glow.
+     */
+    pop(scene, sprite, motion = true) {
+      const x = sprite.x, y = sprite.y, r = Math.max(8, sprite.displayWidth / 2), cfg = GB.CONFIG.pop;
+      GB.Effects.ensureGlow(scene);
+      sprite.setTintFill(cfg.flash);
+      scene.tweens.add({ targets: sprite, scale: sprite.scale * 1.8, alpha: 0, duration: 220, onComplete: () => sprite.destroy() });
+      const glow = scene.add.image(x, y, 'fx/glow').setDepth(7).setBlendMode('ADD').setTint(cfg.glow).setAlpha(cfg.glowAlpha).setScale(0.2);
+      scene.tweens.add({ targets: glow, scale: (r * cfg.glowScale) / 128, alpha: 0, duration: cfg.glowMs, ease: 'Quad.easeOut', onComplete: () => glow.destroy() });
+      if (!motion) return;
+      const ring = scene.add.graphics().setDepth(8).setPosition(x, y);
+      const grow = { t: 0 };
       scene.tweens.add({
-        targets: sprite, scale: sprite.scale * 1.8, alpha: 0, duration: 180,
-        onComplete: () => sprite.destroy(),
+        targets: grow, t: 1, duration: cfg.ringMs, ease: 'Cubic.easeOut', onComplete: () => ring.destroy(),
+        onUpdate: () => { ring.clear().lineStyle(4 * (1 - grow.t) + 1, cfg.ring, 1 - grow.t).strokeCircle(0, 0, r + grow.t * cfg.ringReach); },
       });
+      for (let i = 0; i < cfg.shards; i++) {   // from the edge of the ball, straight outwards
+        const a = (i / cfg.shards) * Math.PI * 2 + Math.random() * 0.4, d = cfg.shardReach * (0.7 + Math.random() * 0.6);
+        const shard = scene.add.rectangle(x + Math.cos(a) * r, y + Math.sin(a) * r, 9, 3, i % 2 ? cfg.shard : cfg.shardHot).setDepth(8).setRotation(a);
+        scene.tweens.add({
+          targets: shard, x: x + Math.cos(a) * (r + d), y: y + Math.sin(a) * (r + d), alpha: 0, scaleX: 0.3, duration: cfg.shardMs, ease: 'Quad.easeOut',
+          onComplete: () => shard.destroy(),
+        });
+      }
     },
 
     /** Short text that floats up and fades, e.g. "+ Ball". */
-    floatText(scene, x, y, message) {
+    floatText(scene, x, y, message, { color = '#ffffff', size = 16, delay = 0 } = {}) {
       const label = GB.ui.text(scene, x, y, message, {
-        fontFamily: 'sans-serif', fontSize: '16px', color: '#ffffff', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3,
+        fontFamily: 'sans-serif', fontSize: size + 'px', color, fontStyle: 'bold', stroke: '#000000', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(6);
       const half = (label.width || 0) / 2 + 6;
       label.x = GB.clamp(x, half, GB.CONFIG.width - half);   // never cut off at the screen edge
-      scene.tweens.add({ targets: label, y: y - 34, alpha: 0, duration: 800, onComplete: () => label.destroy() });
+      scene.tweens.add({ targets: label, y: y - 34, alpha: 0, duration: 800, delay, onComplete: () => label.destroy() });
     },
 
-    /** A card appears face down, flips over to show its face, holds, then fades. */
-    cardReveal(scene, { backKey, faceKey, label, x, y, w, h }) {
+    /** A sprite wobbles side to side for `seconds`, as if something inside is trying to get out. Settles back upright. */
+    shake(scene, sprite, seconds) {
+      const step = 55, n = Math.max(2, Math.round(seconds * 1000 / step));
+      sprite.setAngle(0);
+      scene.tweens.add({ targets: sprite, angle: 7, duration: step, yoyo: true, repeat: n, ease: 'Sine.easeInOut', onStop: () => sprite.setAngle(0), onComplete: () => sprite.setAngle(0) });
+    },
+
+    /** A cartoon puff of smoke: a handful of soft white-grey clouds swell outwards and fade. */
+    smoke(scene, x, y) {
+      if (!scene.textures.exists('fx/puff')) {
+        const g = scene.make.graphics({ x: 0, y: 0, add: false });
+        for (let i = 0; i < 6; i++) g.fillStyle(0xffffff, 0.2).fillCircle(32, 32, 30 - i * 4);
+        g.generateTexture('fx/puff', 64, 64);
+        g.destroy();
+      }
+      const tints = [0xffffff, 0xe8e8f0, 0xd2d2dd];
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * 6.283 + Math.random() * 0.5, d = 6 + Math.random() * 10;
+        const puff = scene.add.image(x, y, 'fx/puff').setDepth(9).setScale(0.25).setAlpha(0.9).setTint(tints[i % 3]);
+        scene.tweens.add({ targets: puff, x: x + Math.cos(a) * (d + 14), y: y + Math.sin(a) * (d + 8) - 10, scale: 0.7 + Math.random() * 0.4, alpha: 0, duration: 520 + Math.random() * 200, ease: 'Quad.easeOut', onComplete: () => puff.destroy() });
+      }
+    },
+
+    /**
+     * A collected card appears face down, flips over, holds, then fades. How much fuss it makes depends on its rarity
+     * (CONFIG.card.rarity): a common card shows a quiet silver tag; an uncommon one is bigger with a green aura and sparkles; a rare one is
+     * the biggest, with a gold tag, a rainbow aura, a burst of sparkles and confetti.
+     */
+    cardReveal(scene, { backKey, faceKey, kind, x, y, w, h }) {
+      const st = GB.CONFIG.card.rarity[kind.rarity], fx = GB.Effects;
+      w *= st.scale; h *= st.scale;
+      const dec = [];   // everything that must be cleaned up at the end
+      let aura = null;
+      if (st.aura !== null) {
+        fx.ensureGlow(scene);
+        aura = scene.add.image(x, y, 'fx/glow').setDepth(19).setBlendMode('ADD').setAlpha(0).setScale((w * 2.4) / 128);
+        aura.setTint(st.aura === 'rainbow' ? fx.hue(0) : st.aura);
+        dec.push(aura);
+      }
       const card = scene.add.image(x, y, backKey).setDisplaySize(w, h).setDepth(20).setAlpha(0);
-      const text = GB.ui.text(scene, x, y + h / 2 + 14, label, {
+      // Two equal gaps: card edge to tag, and tag to name (both measured on the text's own box, `gap` game units).
+      const gap = 3;
+      const tag = GB.ui.text(scene, x, y + h / 2 + gap, st.tag, {
+        fontFamily: 'sans-serif', fontSize: st.tagSize + 'px', color: st.color, fontStyle: 'bold', align: 'center', stroke: st.stroke, strokeThickness: 4,
+      }).setOrigin(0.5, 0).setDepth(21).setAlpha(0);
+      // The name and points hang from the tag's bottom edge (top-aligned, with a margin), so the two never overlap however big the tag is.
+      const info = GB.ui.text(scene, x, tag.y + tag.height + gap, `${kind.name}\n+${kind.points}`, {
         fontFamily: 'sans-serif', fontSize: '12px', color: '#ffe9a8', fontStyle: 'bold', align: 'center', stroke: '#000000', strokeThickness: 3,
-      }).setOrigin(0.5).setDepth(21).setAlpha(0);
+      }).setOrigin(0.5, 0).setDepth(21).setAlpha(0);
+      // Keep everything inside the screen with a margin: a big card beside the right edge slides left.
+      const half = Math.max(w, tag.width, info.width) / 2, over = x + half - (GB.CONFIG.width - 8);
+      if (over > 0) { x -= over; [aura, card, tag, info].forEach(o => { if (o) o.x -= over; }); }
+      dec.push(card, tag, info);
 
       scene.tweens.add({ targets: card, alpha: 1, duration: 120, onComplete: () => {
         scene.tweens.add({ targets: card, scaleX: 0, duration: 140, ease: 'Sine.easeIn', onComplete: () => {
           card.setTexture(faceKey).setDisplaySize(w, h);
           const full = card.scaleX;
           card.scaleX = 0;
-          text.setAlpha(1);
+          tag.setAlpha(1); info.setAlpha(1);
+          // The flip lands: the tag pops, and the fuss starts.
+          tag.setScale(0.4); scene.tweens.add({ targets: tag, scale: 1, duration: 260, ease: 'Back.easeOut' });
+          if (aura) {
+            aura.setAlpha(st.auraAlpha);
+            scene.tweens.add({ targets: aura, alpha: st.auraAlpha * 0.6, scale: aura.scale * 1.15, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+            if (st.aura === 'rainbow') { const hue = { t: 0 }; scene.tweens.add({ targets: hue, t: 40, duration: st.hold + 900, onUpdate: () => aura.setTint(fx.hue(hue.t * 0.15)) }); }
+          }
+          if (st.sparkles) fx.sparkle(scene, x, y, { count: st.sparkles, radius: Math.max(w, h) * 0.8, duration: 650, color: st.sparkleColor });
+          if (st.confetti) fx.confetti(scene, { count: st.confetti, duration: 2000 });
           scene.tweens.add({ targets: card, scaleX: full, duration: 180, ease: 'Sine.easeOut', onComplete: () => {
             scene.tweens.add({
-              targets: [card, text], alpha: 0, delay: 1100, duration: 300,
-              onComplete: () => { card.destroy(); text.destroy(); },
+              targets: [card, tag, info, aura].filter(Boolean), alpha: 0, delay: st.hold, duration: 300,
+              onComplete: () => { dec.forEach(o => { scene.tweens.killTweensOf(o); o.destroy(); }); },
             });
           } });
         } });

@@ -7,7 +7,7 @@
 
   GB.Difficulty = {
     /** 0 at the start of the round, 1 when the next catch would win. */
-    progress(world) { return GB.clamp(world.caught / GB.CONFIG.rules.ballsToWin, 0, 1); },
+    progress(world) { return GB.clamp(world.caught / world.ballsToWin, 0, 1); },
 
     /** { barSpeed, sheepWeight } for this round so far. */
     at(world) {

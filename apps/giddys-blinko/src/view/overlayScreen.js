@@ -26,9 +26,9 @@
       this.layer.removeAll(true);
       const back = new GB.Button(this.scene, { x: width / 2, y: 604, label: 'BACK', variant: 'primary', tint: theme.colors.menuButton, onClick: () => this.close() });
       this.back = back.label;
-      const parts = [this.scene.add.rectangle(width / 2, height / 2, width, height, theme.colors.menuDim, 0.97), ...this.build(theme), ...back.parts];
+      const parts = [GB.ui.coverRect(this.scene, theme.colors.menuDim, 0.97), ...this.build(theme), ...back.parts];
       parts.forEach(p => this.layer.add(p));
-      this.layer.setVisible(true);
+      this.layer.setY(GB.View.shift()).setVisible(true);
       this.isOpen = true;
     }
 

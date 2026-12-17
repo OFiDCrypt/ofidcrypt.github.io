@@ -1,0 +1,268 @@
+/**
+ * CARD SHOWCASE: what happens on the end-of-game screen when cards were collected.
+ *   1. The results hold for a few seconds with the cards shown small under the balls and coins.
+ *   2. A glowing line drags up the panel and hides the balls and coins while the first card grows to the middle of the space.
+ *   3. The card flips over to show its face and its rarity label.
+ *   4. Every different card in turn zooms in toward the camera and slams down onto the pile (a shake, a ring, its own rarity label).
+ *   5. Swipe left or right to browse the cards; tap to go back to the results (balls and coins, with the small cards underneath).
+ * The scene starts it from showResult() and passes what to do when it is done. Sizes and timing: CONFIG.showcase.
+ */
+(function (GB) {
+  'use strict';
+
+  class CardShowcase {
+    constructor(scene) {
+      this.scene = scene;
+      this.active = false;
+      this.waiting = false;
+      this.reset();
+    }
+
+    reset() {
+      this.objs = [];       // everything the showcase drew, so cancel() can remove it
+      this.timers = [];
+      this.cards = [];      // the pile: { image, entry, tilt }
+      this.index = 0;       // the card on top
+      this.busy = true;     // true while an animation owns the screen (taps and swipes are ignored)
+      this.tag = this.info = this.aura = null;
+      this.down = null;
+    }
+
+    /** What was collected, as [{ kind, count, isNew }] in the order of CONFIG.card.kinds (one entry per different card). `owned` is the collection
+     *  { cardId: count } from before the round: a card not in it is new. */
+    static entries(ids, owned = {}) {
+      return GB.CONFIG.card.kinds.map(kind => ({ kind, count: ids.filter(id => id === kind.id).length, isNew: !(owned[kind.id] > 0) })).filter(e => e.count > 0);
+    }
+
+    get cx() { return GB.CONFIG.width / 2; }
+    get cy() { return GB.View.centerY() - 14; }
+
+    add(obj) { this.objs.push(obj); return obj; }
+    later(ms, fn) { const t = this.scene.time.delayedCall(ms, fn); this.timers.push(t); return t; }
+    motion() { return GB.Motion.enabled(this.scene.settings || {}); }
+    tween(config) { return this.scene.tweens.add(config); }
+
+    /** Begin: `entries` from CardShowcase.entries, `done` runs when the player taps to go back to the results. */
+    start(entries, done) {
+      this.cancel();
+      this.entries = entries; this.done = done; this.active = true;
+      const banner = this.scene.banner;
+      if (!entries.length || !banner.thumbs.length || !this.scene.time || !this.scene.time.delayedCall) { this.active = false; return; }
+      this.waiting = true;   // a tap during the hold skips the wait
+      this.holdTimer = this.later(GB.CONFIG.showcase.holdMs, () => this.intro());
+    }
+
+    /** Stop and remove everything (leaving the end screen early). */
+    cancel() {
+      this.timers.forEach(t => t.remove && t.remove(false));
+      this.objs.forEach(o => { if (o.scene) { this.scene.tweens.killTweensOf(o); o.destroy(); } });
+      this.active = false;
+      this.reset();
+    }
+
+    // ---- 2 and 3: the line, the first card grows, the flip --------------------------------------------------------------------------
+
+    intro() {
+      if (!this.waiting) return;
+      this.waiting = false;
+      const scene = this.scene, banner = scene.banner, cfg = GB.CONFIG.showcase, { width } = GB.CONFIG, first = this.entries[0];
+      this.busy = true;
+      GB.Effects.ensureGlow(scene);
+      const shade = this.add(GB.ui.coverRect(scene, 0x000000, 0).setDepth(11));
+      this.tween({ targets: shade, alpha: 0.55, duration: 900 });
+
+      // The line rides up from the CARDS heading to the top, and the balls and coins fade as it passes.
+      const y0 = banner.cardsLineY, y1 = GB.View.top() + 26;
+      const line = this.add(scene.add.rectangle(width / 2, y0, width, 3, 0xffd23a).setDepth(12));
+      const glow = this.add(scene.add.image(width / 2, y0, 'fx/glow').setDepth(12).setBlendMode('ADD').setTint(0xe2399f).setDisplaySize(width * 1.3, 46));
+      this.tween({ targets: [line, glow], y: y1, duration: 1000, ease: 'Quad.easeInOut', onComplete: () => this.tween({ targets: [line, glow], alpha: 0, duration: 300 }) });
+      const stats = banner.extra.filter(o => !banner.cardParts.includes(o)).concat([banner.text, banner.countdown]);
+      this.tween({ targets: stats, alpha: 0, duration: 650, delay: 150 });
+
+      // The first card's small picture grows into the middle of the space.
+      const thumb = banner.thumbs.find(t => t.kind === first.kind.id) || banner.thumbs[0];
+      const card = this.add(scene.add.image(thumb.x, thumb.y, this.key('cardBack')).setDepth(14));
+      card.setDisplaySize(thumb.w, thumb.h);
+      thumb.image.setVisible(false);
+      const sx = card.scaleX, sy = card.scaleY, tx = cfg.cardW / card.width, ty = cfg.cardH / card.height;
+      const grow = { t: 0 };
+      this.tween({ targets: grow, t: 1, duration: 950, ease: 'Quad.easeInOut',
+        onUpdate: () => card.setPosition(thumb.x + (this.cx - thumb.x) * grow.t, thumb.y + (this.cy - thumb.y) * grow.t).setScale(sx + (tx - sx) * grow.t, sy + (ty - sy) * grow.t),
+        onComplete: () => {
+          this.tween({ targets: [banner.panel, ...banner.cardParts.filter(o => o !== thumb.image)], alpha: 0, duration: 400 });
+          this.later(250, () => this.slamNew(first, () => this.later(first.isNew ? 350 : 0, () => this.flip(card, first, () => this.begin(card, first)))));
+        } });
+    }
+
+    key(slot) { return GB.texKey(this.scene.theme, slot); }
+
+    /**
+     * "NEW CARD!" slams in from the camera in the space above the card (before the reveal), with a shake. `done` runs once it has landed.
+     * Does nothing for a card the player already had.
+     */
+    slamNew(entry, done) {
+      if (this.newText) { this.scene.tweens.killTweensOf(this.newText); this.newText.destroy(); this.newText = null; }
+      if (!entry.isNew) { if (done) done(); return; }
+      const scene = this.scene, y = this.cy - GB.CONFIG.showcase.cardH / 2 - 44;
+      const t = this.newText = this.add(GB.ui.text(scene, this.cx, y, 'NEW CARD!', { fontFamily: 'sans-serif', fontSize: '34px', fontStyle: 'bold', color: '#ffe36a', stroke: '#7a1d00', strokeThickness: 6 }).setOrigin(0.5).setDepth(31));
+      if (t.setShadow) t.setShadow(0, 0, '#ff9a1f', 12, false, true);
+      t.setScale(4).setAlpha(0);
+      this.tween({ targets: t, alpha: 1, scale: 1.15, duration: 300, ease: 'Quad.easeIn', onComplete: () => {   // rush in from the camera, then slam down
+        if (this.motion()) scene.cameras.main.shake(150, 0.005);
+        this.tween({ targets: t, scale: 1, duration: 140, ease: 'Bounce.easeOut', onComplete: () => { if (done) done(); } });
+      } });
+    }
+
+    /** Turn the card over: edge-on, swap to the face, open again with a small overshoot. */
+    flip(card, entry, then) {
+      const scene = this.scene, full = card.scaleX;
+      if (scene.sfx) scene.sfx.flip();
+      this.tween({ targets: card, scaleX: 0, duration: 200, ease: 'Sine.easeIn', onComplete: () => {
+        card.setTexture(this.key(entry.kind.slot));
+        card.setDisplaySize(GB.CONFIG.showcase.cardW, GB.CONFIG.showcase.cardH);
+        const to = card.scaleX; card.scaleX = 0;
+        this.tween({ targets: card, scaleX: to * 1.06, duration: 260, ease: 'Sine.easeOut', onComplete: () => this.tween({ targets: card, scaleX: to, duration: 120, onComplete: then }) });
+      } });
+    }
+
+    begin(card, first) {
+      this.cards = [{ image: card, entry: first, tilt: 0 }];
+      this.index = 0;
+      this.reveal(first, { keepNew: true });
+      this.later(900, () => this.next(1));
+    }
+
+    // ---- 4: each different card zooms in and slams down ----------------------------------------------------------------------
+
+    next(i) {
+      if (i >= this.entries.length) { this.ready(); return; }
+      const scene = this.scene, cfg = GB.CONFIG.showcase, entry = this.entries[i];
+      const tilt = (i % 2 ? 1 : -1) * (cfg.tilt - 1 + i);
+      if (this.tag) this.tween({ targets: [this.tag, this.info, this.aura, this.newText].filter(Boolean), alpha: 0, duration: 160 });
+      const img = this.add(scene.add.image(this.cx, this.cy - 70, this.key(entry.kind.slot)).setDepth(14 + i).setAlpha(0));
+      img.setDisplaySize(cfg.cardW, cfg.cardH);
+      const base = img.scaleX, baseY = img.scaleY;
+      img.setScale(base * 2.5, baseY * 2.5).setAngle(-tilt * 3);
+      // Rush toward the camera, hover for a beat, then slam down.
+      this.tween({ targets: img, alpha: 1, scaleX: base * 1.7, scaleY: baseY * 1.7, y: this.cy - 20, angle: -tilt * 1.5, duration: 420, ease: 'Quad.easeOut', onComplete: () => {
+        this.tween({ targets: img, scaleX: base * 0.94, scaleY: baseY * 0.94, y: this.cy, angle: tilt, duration: 260, ease: 'Quad.easeIn', onComplete: () => {
+          this.cards.push({ image: img, entry, tilt });
+          this.index = this.cards.length - 1;
+          if (this.motion()) scene.cameras.main.shake(170, 0.006);
+          this.ring(entry.kind);
+          this.tween({ targets: img, scaleX: base * 1.03, scaleY: baseY * 1.03, duration: 70, yoyo: true, onComplete: () => img.setScale(base, baseY) });
+          this.later(260, () => this.slamNew(entry, () => {
+            this.reveal(entry, { keepNew: true });
+            this.later(900, () => this.next(i + 1));
+          }));
+        } });
+      } });
+    }
+
+    ring(kind) {
+      const st = GB.CONFIG.card.rarity[kind.rarity], ring = this.add(this.scene.add.circle(this.cx, this.cy, 24).setStrokeStyle(5, GB.ui.hex(st.color), 1).setDepth(13));
+      ring.setFillStyle(0x000000, 0);
+      this.tween({ targets: ring, scale: 9, alpha: 0, duration: 520, ease: 'Cubic.easeOut', onComplete: () => ring.destroy() });
+    }
+
+    /** The rarity label and the name under the card (equal gaps), plus that rarity's glow, sparkles and fanfare. */
+    reveal(entry, { keepNew = false } = {}) {
+      const scene = this.scene, cfg = GB.CONFIG.showcase, kind = entry.kind, st = GB.CONFIG.card.rarity[kind.rarity], gap = cfg.gap;
+      [this.tag, this.info, this.aura].forEach(o => { if (o) { scene.tweens.killTweensOf(o); o.destroy(); } });
+      if (!keepNew) {   // browsing to a card: its NEW CARD! label is shown without the slam (or removed for a card the player already had)
+        if (this.newText) { scene.tweens.killTweensOf(this.newText); this.newText.destroy(); this.newText = null; }
+        if (entry.isNew) {
+          this.newText = this.add(GB.ui.text(scene, this.cx, this.cy - cfg.cardH / 2 - 44, 'NEW CARD!', { fontFamily: 'sans-serif', fontSize: '34px', fontStyle: 'bold', color: '#ffe36a', stroke: '#7a1d00', strokeThickness: 6 }).setOrigin(0.5).setDepth(31));
+          if (this.newText.setShadow) this.newText.setShadow(0, 0, '#ff9a1f', 12, false, true);
+          this.newText.setScale(0.6); this.tween({ targets: this.newText, scale: 1, duration: 240, ease: 'Back.easeOut' });
+        }
+      }
+      const top = this.cy + cfg.cardH / 2 + gap;
+      this.tag = this.add(GB.ui.text(scene, this.cx, top, st.tag, { fontFamily: 'sans-serif', fontSize: Math.round(st.tagSize * 1.3) + 'px', fontStyle: 'bold', color: st.color, stroke: st.stroke, strokeThickness: 4 }).setOrigin(0.5, 0).setDepth(30));
+      this.info = this.add(GB.ui.text(scene, this.cx, top + this.tag.height + gap, `${kind.name}${entry.count > 1 ? `  x${entry.count}` : ''}\n+${kind.points}`, { fontFamily: 'sans-serif', fontSize: '15px', fontStyle: 'bold', color: '#ffe9a8', align: 'center', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(30));
+      this.tag.setScale(0.4); this.tween({ targets: this.tag, scale: 1, duration: 280, ease: 'Back.easeOut' });
+      if (st.aura !== null) {
+        this.aura = this.add(scene.add.image(this.cx, this.cy, 'fx/glow').setDepth(10.5).setBlendMode('ADD').setScale(cfg.cardW * 2.6 / 128).setAlpha(st.auraAlpha));
+        this.aura.setTint(st.aura === 'rainbow' ? GB.Effects.hue(0) : st.aura);
+        this.tween({ targets: this.aura, alpha: st.auraAlpha * 0.55, scale: this.aura.scale * 1.15, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        if (st.aura === 'rainbow') { const h = { t: 0 }; this.tween({ targets: h, t: 40, duration: 12000, onUpdate: () => this.aura && this.aura.scene && this.aura.setTint(GB.Effects.hue(h.t * 0.15)) }); }
+      }
+      if (this.motion()) {
+        if (st.sparkles) GB.Effects.sparkle(scene, this.cx, this.cy, { count: st.sparkles, radius: 190, duration: 700, color: st.sparkleColor });
+        if (st.confetti) GB.Effects.confetti(scene, { count: st.confetti, duration: 2000 });
+      }
+      if (scene.sfx && scene.sfx.cardFlare) scene.sfx.cardFlare(kind.rarity);
+    }
+
+    // ---- 5: swipe to browse, tap to continue -------------------------------------------------------------------------------
+
+    ready() {
+      const scene = this.scene, n = this.entries.length;
+      this.busy = false;
+      const h = GB.View.top() + 0;
+      this.hint = this.add(GB.ui.text(scene, this.cx, GB.CONFIG.height - 26, n > 1 ? 'Swipe to browse  \u00b7  Tap to continue' : 'Tap to continue', { fontFamily: 'sans-serif', fontSize: '14px', color: '#e9e2ff', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5).setDepth(30).setAlpha(0));
+      this.tween({ targets: this.hint, alpha: 1, duration: 400 });
+      // Its own countdown: with no tap the cards move on to the results by themselves.
+      const secs = GB.CONFIG.showcase.autoContinueSeconds;
+      this.leftAt = scene.time.now + secs * 1000;
+      this.count = this.add(GB.ui.text(scene, this.cx, GB.CONFIG.height - 8, '', { fontFamily: 'sans-serif', fontSize: '13px', color: '#cfc4f0', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(30));
+      this.hint.setY(GB.CONFIG.height - 38);
+      if (n > 1) {
+        this.dots = this.entries.map((_, i) => this.add(scene.add.circle(this.cx + (i - (n - 1) / 2) * 14, this.cy - GB.CONFIG.showcase.cardH / 2 - 14, 4, 0xffffff, 0.35).setDepth(30)));
+        this.markDot();
+      }
+    }
+
+    /** Called every frame by the scene while the cards are open: counts down to the automatic continue. */
+    tick(now) {
+      if (!this.count || !this.count.scene || this.leftAt === undefined || this.busy) return;
+      const left = Math.ceil((this.leftAt - now) / 1000);
+      if (left <= 0) { this.leftAt = undefined; this.finish(); return; }
+      this.count.setText(`Continuing in ${left}s`);
+    }
+
+    markDot() { if (this.dots) this.dots.forEach((d, i) => d.setFillStyle(i === this.index ? 0xf5c542 : 0xffffff, i === this.index ? 1 : 0.35)); }
+
+    /** Pointer down / up on the end screen while the showcase is open: a swipe browses, a tap goes back to the results. */
+    pointerDown(pointer) { this.down = { x: pointer.x, y: pointer.y }; }
+
+    pointerUp(pointer) {
+      if (this.waiting && this.down) { this.down = null; if (this.holdTimer) this.holdTimer.remove(false); this.intro(); return; }
+      if (!this.down || this.busy) { this.down = null; return; }
+      const dx = (pointer.x - this.down.x) / (this.scene.res || 1); this.down = null;
+      if (Math.abs(dx) > 35) this.browse(dx < 0 ? 1 : -1);
+      else if (Math.abs(dx) < 15) this.finish();
+    }
+
+    /** Slide to the next (dir 1) or previous (dir -1) card: the top one leaves one side, the other arrives from the other. */
+    browse(dir) {
+      const n = this.cards.length;
+      if (n < 2) return;
+      const scene = this.scene, cfg = GB.CONFIG.showcase, from = this.cards[this.index], to = this.cards[(this.index + dir + n) % n];
+      this.busy = true;
+      this.leftAt = this.scene.time.now + GB.CONFIG.showcase.autoContinueSeconds * 1000;   // browsing restarts the countdown
+      this.cards.forEach(c => { if (c !== from && c !== to) c.image.setAlpha(0); });
+      if (this.tag) this.tween({ targets: [this.tag, this.info, this.aura, this.newText].filter(Boolean), alpha: 0, duration: 120 });
+      const out = -dir * 260, rest = to.image.scaleX, restY = to.image.scaleY;
+      this.tween({ targets: from.image, x: this.cx + out, angle: -dir * 14, alpha: 0, duration: 260, ease: 'Quad.easeIn' });
+      to.image.setPosition(this.cx - out, this.cy).setAngle(dir * 14).setScale(rest, restY).setAlpha(0).setDepth(25);
+      this.tween({ targets: to.image, x: this.cx, angle: 0, alpha: 1, duration: 300, delay: 80, ease: 'Quad.easeOut', onComplete: () => {
+        this.index = this.cards.indexOf(to);
+        this.markDot();
+        this.reveal(to.entry);
+        this.busy = false;
+        from.image.setDepth(14).setAngle(from.tilt);
+      } });
+    }
+
+    /** Tap: everything fades away and the results come back. */
+    finish() {
+      if (this.busy) return;
+      this.busy = true;
+      const objs = this.objs.filter(o => o.scene);
+      this.tween({ targets: objs, alpha: 0, duration: 300, onComplete: () => { const done = this.done; this.cancel(); if (done) done(); } });
+    }
+  }
+
+  GB.CardShowcase = CardShowcase;
+})(globalThis.GB = globalThis.GB || {});

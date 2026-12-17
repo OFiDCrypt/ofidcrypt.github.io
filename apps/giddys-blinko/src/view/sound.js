@@ -5,7 +5,7 @@
  *
  * Sounds: coin (a rising ladder that rolls over when coins come quickly, gold rings brighter than silver),
  * ball (a fun sparkly chime), pop (a pluck and a puff), baa (a sheep bleat), card.
- * Settings used: soundEffects (on/off), sheepSounds (on/off), volume (0..1).
+ * Settings used: soundEffects (on/off; the Settings screen's one switch for every effect, which also sets menuSounds and sheepSounds), volume (0..1).
  */
 (function (GB) {
   'use strict';
@@ -86,7 +86,25 @@
       src.start(at);
     }
 
-    // ---- the sounds -------------------------------------------------------
+    // ---- Playing: dropping and catching ---------------------------
+
+    /** A soft tap on the sky: a short, quiet blip so a drop feels answered without getting in the way. */
+    tap() {
+      const t = this.now(); if (t === null) return;
+      this.tone({ type: 'sine', freq: 760, to: 520, at: t, dur: 0.06, gain: 0.1, attack: 0.002 });
+    }
+
+    /** A bouncy ball (EXPB): a bright two-step chime with a sparkle, a little higher for each quick catch in a row. */
+    ball() {
+      const t = this.now(); if (t === null) return;
+      // Quick catches climb a happy ladder and roll over to the bottom after two octaves; a pause of BALL_GAP seconds starts again low.
+      this.ballRun = t - this.lastBallAt < Sound.BALL_GAP ? this.ballRun + 1 : 0;
+      this.lastBallAt = t;
+      const f = 523 * Math.pow(2, comboSemitones(this.ballRun) / 12);
+      this.tone({ type: 'sine', freq: f, to: f * 1.5, at: t, dur: 0.14, gain: 0.3 });
+      this.tone({ type: 'triangle', freq: f * 2, at: t + 0.07, dur: 0.22, gain: 0.22 });
+      this.tone({ type: 'sine', freq: f * 3, at: t + 0.13, dur: 0.2, gain: 0.1 });
+    }
 
     /**
      * A coin: "cha-ching!" like a till. The first coin of a run gets the "cha" (a short metallic clack) and every coin gets the
@@ -111,15 +129,23 @@
       if (gold) this.tone({ type: 'triangle', freq: f * 1.5, at: at + 0.06, dur: 0.5, gain: 0.1 });   // a second bell for gold
     }
 
-    /** A bouncy ball (EXPB): a bright two-step chime with a sparkle, a little higher for each quick catch in a row. */
-    ball() {
+    /** A card flip: a soft rising shimmer. */
+    card() {
       const t = this.now(); if (t === null) return;
-      this.ballRun = t - this.lastBallAt < 1.2 ? Math.min(this.ballRun + 1, 6) : 0;
-      this.lastBallAt = t;
-      const f = 523 * Math.pow(2, (this.ballRun * 2) / 12);
-      this.tone({ type: 'sine', freq: f, to: f * 1.5, at: t, dur: 0.14, gain: 0.3 });
-      this.tone({ type: 'triangle', freq: f * 2, at: t + 0.07, dur: 0.22, gain: 0.22 });
-      this.tone({ type: 'sine', freq: f * 3, at: t + 0.13, dur: 0.2, gain: 0.1 });
+      [0, 4, 7, 12].forEach((s, i) => this.tone({ type: 'sine', freq: 660 * Math.pow(2, s / 12), at: t + i * 0.07, dur: 0.3, gain: 0.18 }));
+    }
+
+    /** On top of card(): a rarer card gets more. Uncommon: a bright two-note shimmer. Rare: a rising fanfare with a long glittering tail. Common: nothing extra. */
+    cardFlare(rarity) {
+      const t = this.now(); if (t === null || rarity === 'common') return;
+      if (rarity === 'uncommon') {
+        [19, 24].forEach((s, i) => this.tone({ type: 'triangle', freq: 440 * Math.pow(2, s / 12), at: t + 0.3 + i * 0.1, dur: 0.5, gain: 0.14 }));
+        this.noise({ at: t + 0.3, dur: 0.4, gain: 0.04, from: 9000, to: 5000 });
+        return;
+      }
+      [0, 4, 7, 12, 16, 19, 24, 28, 31, 36].forEach((s, i) => this.tone({ type: 'triangle', freq: 330 * Math.pow(2, s / 12), at: t + 0.3 + i * 0.07, dur: 0.7, gain: 0.15 }));
+      [0, 7, 12].forEach(s => this.tone({ type: 'sine', freq: 165 * Math.pow(2, s / 12), at: t + 0.3, dur: 1.4, gain: 0.16, attack: 0.08 }));   // a warm swell underneath
+      this.noise({ at: t + 0.5, dur: 1.2, gain: 0.07, from: 10000, to: 4000 });   // a long glitter
     }
 
     /** A popped ball: a short falling pluck and a puff of air. */
@@ -129,11 +155,40 @@
       this.noise({ at: t, dur: 0.12, gain: 0.3, from: 4000, to: 800 });
     }
 
-    /** A card flip: a soft rising shimmer. */
-    card() {
+    // ---- Chests ---------------------------------------------------
+
+    /** A chest rattling with a sheep trying to get out: quick knocks for `seconds`. */
+    rattle(seconds = 0.9) {
       const t = this.now(); if (t === null) return;
-      [0, 4, 7, 12].forEach((s, i) => this.tone({ type: 'sine', freq: 660 * Math.pow(2, s / 12), at: t + i * 0.07, dur: 0.3, gain: 0.18 }));
+      for (let i = 0; i * 0.11 < seconds; i++) this.tone({ type: 'square', freq: i % 2 ? 150 : 190, to: 90, at: t + i * 0.11, dur: 0.07, gain: 0.09, attack: 0.002 });
     }
+
+    /** A cartoon puff of smoke: a soft burst of air with a little pop. */
+    poof() {
+      const t = this.now(); if (t === null) return;
+      this.noise({ at: t, dur: 0.28, gain: 0.3, from: 2500, to: 500 });
+      this.tone({ type: 'sine', freq: 300, to: 120, at: t, dur: 0.12, gain: 0.2 });
+    }
+
+    /** A chest with something good in it: a magical harp sweep up, then a twinkle that hangs in the air. */
+    magic() {
+      const t = this.now(); if (t === null) return;
+      [0, 4, 7, 11, 14, 19, 23].forEach((s, i) => this.tone({ type: 'sine', freq: 440 * Math.pow(2, s / 12), at: t + i * 0.055, dur: 0.45, gain: 0.17 }));
+      [24, 28, 31].forEach((s, i) => this.tone({ type: 'triangle', freq: 440 * Math.pow(2, s / 12), at: t + 0.4 + i * 0.09, dur: 0.5, gain: 0.1 }));
+      this.noise({ at: t + 0.3, dur: 0.5, gain: 0.05, from: 9000, to: 5000 });   // a glittery breath
+    }
+
+    /** A chest with a bad guy in it: a silly "dun-dun-DUUUN", low and wobbly, with a crash on the last note. */
+    doom() {
+      const t = this.now(); if (t === null) return;
+      [[110, 0, 0.22], [98, 0.28, 0.22], [82.4, 0.56, 0.9]].forEach(([f, at, dur], i) => {
+        this.tone({ type: 'sawtooth', freq: f, to: i === 2 ? f * 0.92 : undefined, at: t + at, dur, gain: i === 2 ? 0.34 : 0.26, attack: 0.02 });
+        this.tone({ type: 'square', freq: f * 2.005, at: t + at, dur, gain: 0.06, attack: 0.02 });
+      });
+      this.noise({ at: t + 0.56, dur: 0.7, gain: 0.2, from: 6000, to: 1500 });
+    }
+
+    // ---- Sheep ----------------------------------------------------
 
     /**
      * A sheep bleat, a nasal "meh-eh-eh-eh": a buzzy voice that starts high and slides down, with a fast wobble in both pitch and
@@ -174,23 +229,40 @@
       return true;
     }
 
-    /** A chest with something good in it: a magical harp sweep up, then a twinkle that hangs in the air. */
-    magic() {
+    // ---- Lives ----------------------------------------------------
+
+    /** An extra life: the little rising "1-up" jingle (bright, square-ish), then a sparkle. */
+    lifeUp() {
       const t = this.now(); if (t === null) return;
-      [0, 4, 7, 11, 14, 19, 23].forEach((s, i) => this.tone({ type: 'sine', freq: 440 * Math.pow(2, s / 12), at: t + i * 0.055, dur: 0.45, gain: 0.17 }));
-      [24, 28, 31].forEach((s, i) => this.tone({ type: 'triangle', freq: 440 * Math.pow(2, s / 12), at: t + 0.4 + i * 0.09, dur: 0.5, gain: 0.1 }));
-      this.noise({ at: t + 0.3, dur: 0.5, gain: 0.05, from: 9000, to: 5000 });   // a glittery breath
+      [0, 4, 7, 12, 16, 19].forEach((n, i) => this.tone({ type: 'square', freq: 659 * Math.pow(2, n / 12), at: t + i * 0.075, dur: 0.11, gain: 0.1, attack: 0.003 }));
+      this.tone({ type: 'sine', freq: 2637, at: t + 0.45, dur: 0.35, gain: 0.1 });
     }
 
-    /** A chest with a bad guy in it: a silly "dun-dun-DUUUN", low and wobbly, with a crash on the last note. */
-    doom() {
+    /** A lost life: a glassy crack, then a heavy falling "bwomp". */
+    lifeLoss() {
       const t = this.now(); if (t === null) return;
-      [[110, 0, 0.22], [98, 0.28, 0.22], [82.4, 0.56, 0.9]].forEach(([f, at, dur], i) => {
-        this.tone({ type: 'sawtooth', freq: f, to: i === 2 ? f * 0.92 : undefined, at: t + at, dur, gain: i === 2 ? 0.34 : 0.26, attack: 0.02 });
-        this.tone({ type: 'square', freq: f * 2.005, at: t + at, dur, gain: 0.06, attack: 0.02 });
-      });
-      this.noise({ at: t + 0.56, dur: 0.7, gain: 0.2, from: 6000, to: 1500 });
+      this.noise({ at: t, dur: 0.07, gain: 0.25, from: 7000, to: 3000 });   // the crack
+      this.tone({ type: 'sawtooth', freq: 330, to: 70, at: t + 0.04, dur: 0.45, gain: 0.22, attack: 0.01 });
+      this.tone({ type: 'sine', freq: 165, to: 50, at: t + 0.1, dur: 0.4, gain: 0.25 });
     }
+
+    // ---- End of a round -------------------------------------------
+
+    /** A round won: a quick rising fanfare. */
+    win() {
+      const t = this.now(); if (t === null) return;
+      [0, 4, 7, 12, 16].forEach((s, i) => this.tone({ type: 'triangle', freq: 523 * Math.pow(2, s / 12), at: t + i * 0.1, dur: i === 4 ? 0.7 : 0.2, gain: 0.22 }));
+      this.tone({ type: 'sine', freq: 1046, at: t + 0.4, dur: 0.7, gain: 0.12 });
+    }
+
+    /** A round lost: a gentle, slightly comical sad slide down ("wah wah wah"). */
+    lose() {
+      const t = this.now(); if (t === null) return;
+      [[392, 0], [349, 0.28], [330, 0.56]].forEach(([f, at]) => this.tone({ type: 'sawtooth', freq: f, to: f * 0.97, at: t + at, dur: 0.26, gain: 0.14, attack: 0.02 }));
+      this.tone({ type: 'sawtooth', freq: 294, to: 220, at: t + 0.84, dur: 0.7, gain: 0.16, attack: 0.03 });
+    }
+
+    // ---- Menus (their own switch) ---------------------------------
 
     /** A button press in a menu: a small, clean tick. */
     click() {
@@ -217,26 +289,6 @@
       this.tone({ type: 'sine', freq: 520, to: 700, at: t + 0.13, dur: 0.08, gain: 0.08 });
     }
 
-    /** A round won: a quick rising fanfare. */
-    win() {
-      const t = this.now(); if (t === null) return;
-      [0, 4, 7, 12, 16].forEach((s, i) => this.tone({ type: 'triangle', freq: 523 * Math.pow(2, s / 12), at: t + i * 0.1, dur: i === 4 ? 0.7 : 0.2, gain: 0.22 }));
-      this.tone({ type: 'sine', freq: 1046, at: t + 0.4, dur: 0.7, gain: 0.12 });
-    }
-
-    /** A round lost: a gentle, slightly comical sad slide down ("wah wah wah"). */
-    lose() {
-      const t = this.now(); if (t === null) return;
-      [[392, 0], [349, 0.28], [330, 0.56]].forEach(([f, at]) => this.tone({ type: 'sawtooth', freq: f, to: f * 0.97, at: t + at, dur: 0.26, gain: 0.14, attack: 0.02 }));
-      this.tone({ type: 'sawtooth', freq: 294, to: 220, at: t + 0.84, dur: 0.7, gain: 0.16, attack: 0.03 });
-    }
-
-    /** A soft tap on the sky: a short, quiet blip so a drop feels answered without getting in the way. */
-    tap() {
-      const t = this.now(); if (t === null) return;
-      this.tone({ type: 'sine', freq: 760, to: 520, at: t, dur: 0.06, gain: 0.1, attack: 0.002 });
-    }
-
     destroy() {
       if (this.ctx && this.ctx.close) { try { this.ctx.close(); } catch (e) { /* already closed */ } }
       this.ctx = null; this.master = null;
@@ -244,5 +296,6 @@
   }
 
   Sound.comboSemitones = comboSemitones;
+  Sound.BALL_GAP = 0.7;   // seconds without a catch before the ball notes start again from the bottom
   GB.Sound = Sound;
 })(globalThis.GB = globalThis.GB || {});

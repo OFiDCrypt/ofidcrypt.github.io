@@ -13,8 +13,10 @@ function makeObject(extra) {
       switch (key) {
         case 'setPosition': return (x, y) => { t.x = x; t.y = y; return proxy; };
         case 'setRotation': return r => { t.rotation = r; return proxy; };
-        case 'setScale': return s => { t.scale = t.scaleX = t.scaleY = s; return proxy; };
+        case 'setScale': return (sx, sy = sx) => { t.scale = t.scaleX = sx; t.scaleY = sy; return proxy; };
         case 'setVisible': return v => { t.visible = v; return proxy; };
+        case 'setColor': return c => { t.color = c; return proxy; };
+        case 'setX': return x => { t.x = x; return proxy; };
         case 'setText': return s => { t.text = s; return proxy; };
         case 'on': return (e, cb) => { t.handlers[e] = cb; return proxy; };
         case 'destroy': return () => { t.destroyed = true; };

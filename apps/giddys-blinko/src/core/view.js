@@ -1,0 +1,48 @@
+/**
+ * VIEW SIZE: how tall the picture is on this screen. The playfield is always GB.CONFIG.width x GB.CONFIG.height game units (360 x 640), and
+ * nothing in it is ever stretched. A taller screen (most phones now are 19.5:9) gets EXTRA height above the playfield, filled with more of the
+ * backdrop and more sky to tap in; a wider screen simply gets bars at the sides. The playfield stays anchored to the bottom, so the ground
+ * is always at the bottom of the screen. World y = 0 is the top of the playfield; the visible top is at world y = -extra.
+ * Pure arithmetic (no Phaser, no DOM), so it is easy to test.
+ */
+(function (GB) {
+  'use strict';
+
+  const View = {
+    extra: 0,   // game units added above the playfield (0 .. CONFIG.view.maxExtra)
+    inset: 0,   // game units at the very top the phone's notch or status bar covers (the score bar sits below it)
+
+    /** Total visible height in game units. */
+    get height() { return GB.CONFIG.height + View.extra; },
+
+    /** Work out the extra height for a container `pixelWidth` x `pixelHeight` pixels. Returns true when it changed. */
+    fit(pixelWidth, pixelHeight) {
+      const { width, height, view } = GB.CONFIG;
+      const before = View.extra;
+      const want = pixelWidth > 0 && pixelHeight > 0 ? (width * pixelHeight) / pixelWidth : height;   // the height that fills this container exactly
+      View.extra = Math.max(0, Math.min(view.maxExtra, Math.round(want - height)));
+      return View.extra !== before;
+    },
+
+    /** Remember the notch height: `px` screen pixels on a container `pixelWidth` wide. Returns true when it changed. */
+    setInset(px, pixelWidth) {
+      const before = View.inset;
+      View.inset = px > 0 && pixelWidth > 0 ? Math.round((px * GB.CONFIG.width) / pixelWidth) : 0;
+      return View.inset !== before;
+    },
+
+    /** The world y of the top of the usable screen (below the notch): where the score bar starts. */
+    top() { return -View.extra + View.inset; },
+
+    /** The world y the camera centres on, so the playfield sits at the bottom and the extra shows above it. */
+    centerY() { return GB.CONFIG.height - View.height / 2; },
+
+    /** How far screens built for the 640-high playfield (menu, panels) are lifted so they sit in the middle of a taller picture. */
+    shift() { return -View.extra / 2; },
+
+    /** A tap at canvas pixel y (at `res` pixels per game unit) as a world y. */
+    toWorldY(canvasY, res = 1) { return canvasY / res - View.extra; },
+  };
+
+  GB.View = View;
+})(globalThis.GB = globalThis.GB || {});

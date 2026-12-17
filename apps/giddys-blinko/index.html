@@ -10,10 +10,12 @@
 <style>
 /* The space-dark ground of the OFiDCrypt site behind the game's own picture (the bars beside it on wide screens).
    ?embed: a host page shows the game in a frame over its own background, so the page here is see-through. */
-:root{--bg:#0b0616;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#0b0616;color-scheme:dark}
 :root[data-embed]{--bg:transparent}
 html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action:none}
-#game{width:100%;height:100%;height:100dvh}   /* dvh: follows Android's moving address bar, so the game is measured against what you can actually see */
+/* The game fills the whole screen edge to edge (viewport-fit=cover), notch and all: the picture adapts to the screen's shape (src/core/view.js), the
+   HUD sits well below the notch, and there is no padding to leave a gap at the top. dvh follows the moving address bar. */
+#game{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh}
 #game canvas{display:block}
 </style>
 </head>
@@ -32,6 +34,9 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script src="src/core/validate.js"></script>
 <script src="src/core/platform.js"></script>
 <script src="src/core/motion.js"></script>
+<script src="src/core/viewport.js"></script>
+<script src="src/core/view.js"></script>
+<script src="src/core/color.js"></script>
 <script src="src/core/storage.js"></script>
 <script src="src/core/localLeaderboard.js"></script>
 <script src="src/sim/util.js"></script>
@@ -47,7 +52,9 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script src="src/sim/spinningBar.js"></script>
 <script src="src/sim/spikeHazard.js"></script>
 <script src="src/sim/chest.js"></script>
+<script src="src/sim/streak.js"></script>
 <script src="src/sim/sheep.js"></script>
+<script src="src/sim/bahteh.js"></script>
 <script src="src/sim/ballCollisions.js"></script>
 <script src="src/sim/rewards.js"></script>
 <script src="src/sim/scoring.js"></script>
@@ -56,6 +63,8 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script src="src/sim/replay.js"></script>
 <script src="src/view/ui.js"></script>
 <script src="src/view/sound.js"></script>
+<script src="src/view/scoreFx.js"></script>
+<script src="src/view/lifeFx.js"></script>
 <script src="src/view/textureFactory.js"></script>
 <script src="src/view/backdrop.js"></script>
 <script src="src/view/hud.js"></script>
@@ -63,10 +72,12 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script src="src/view/overlayScreen.js"></script>
 <script src="src/view/settingsScreen.js"></script>
 <script src="src/view/noticeScreen.js"></script>
+<script src="src/view/helpScreen.js"></script>
 <script src="src/view/leaderboardScreen.js"></script>
 <script src="src/view/menuTopBar.js"></script>
 <script src="src/view/cardBook.js"></script>
 <script src="src/view/banner.js"></script>
+<script src="src/view/cardShowcase.js"></script>
 <script src="src/view/splash.js"></script>
 <script src="src/view/effects.js"></script>
 <script src="src/view/heroShadow.js"></script>

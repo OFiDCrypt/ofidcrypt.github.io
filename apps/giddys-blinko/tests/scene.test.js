@@ -225,8 +225,23 @@ test('each character names its dropping item: ball, bulb, glove', () => {
   const { scene } = setup();
   scene.hud.setTheme(GB.themes.rex);
   scene.hud.update({ caught: 2, lost: 1, elapsed: 3, points: 0 });
-  assert.match(scene.hud.text.text, /^Bulbs 2\/30/);
+  assert.equal(scene.hud.text.text, 'Bulbs 2/');
+  assert.equal(scene.hud.ballsTarget.text, '30');
+  assert.equal(scene.hud.lostTarget.text, String(GB.CONFIG.rules.maxLost));
   assert.match(scene.hud.hint.text, /drop a bulb/);
+});
+
+test('HUD: the target numbers are green when the round moved in the player\'s favour and red when against, and the timer sits top right', () => {
+  const { scene } = setup();
+  const h = scene.hud, base = GB.CONFIG.rules;
+  h.update({ caught: 1, lost: 1, elapsed: 5, points: 0, ballsToWin: base.ballsToWin - 1, maxLost: base.maxLost + 1 });
+  assert.equal(h.ballsTarget.text, String(base.ballsToWin - 1));
+  assert.equal(h.lostTarget.text, String(base.maxLost + 1));
+  assert.equal(h.ballsTarget.color.slice(3, 5) > h.ballsTarget.color.slice(1, 3), true, 'tinted green');
+  h.update({ caught: 1, lost: 1, elapsed: 6, points: 0, ballsToWin: base.ballsToWin + 1, maxLost: base.maxLost - 1 });
+  assert.ok(parseInt(h.ballsTarget.color.slice(1, 3), 16) > parseInt(h.ballsTarget.color.slice(3, 5), 16), 'tinted red');
+  assert.equal(h.timer.text, '6.0s');
+  assert.ok(h.timer.x > GB.CONFIG.width / 2, 'timer is on the right');
 });
 
 test('card collection: collected cards are kept, counted on the menu, and the book opens and closes', () => {
@@ -256,7 +271,7 @@ test('card collection: collected cards are kept, counted on the menu, and the bo
   assert.equal(scene.theme.id, 'default', 'swiping does nothing while the book is open');
 
   scene.cardBook.showDetail(bahbreh, 2);
-  assert.equal(scene.cardBook.detail.length, 3);
+  assert.equal(scene.cardBook.detail.length, 4, "shade, card, rarity tag, info");
   scene.cardBook.closeDetail();
   assert.equal(scene.cardBook.detail.length, 0);
   scene.cardBook.hide();
@@ -370,7 +385,7 @@ test('every character shares one shadow picture unless it supplies its own', () 
   assert.equal(GB.texKey({ id: 'x', images: { shadow: 'a/b.png' } }, 'shadow'), 'a/b.png');
 });
 
-test('with animated game over switched off, losing shows the plain results screen', () => {
+test('with the end game animation switched off, losing shows the plain results screen', () => {
   const saved = [];
   const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getSettings: () => ({ animatedGameOver: false }), setSettings: s => saved.push(s) } });
   scene.startRound();
@@ -381,7 +396,7 @@ test('with animated game over switched off, losing shows the plain results scree
   assert.equal(scene.gameOver.visible, false);
 });
 
-test('the Settings screen switches animated game over and saves it', () => {
+test('the Settings screen switches the end game animation and saves it', () => {
   const saved = [];
   const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getSettings: () => ({ animatedGameOver: true }), setSettings: s => saved.push({ ...s }) } });
   scene.openHomeAction('settings');
@@ -578,14 +593,14 @@ test('results screen: one COINS category with gold, silver and the bouncy balls,
   const { scene } = setup();
   scene.startRound();
   const w = scene.world;
-  w.coinsByKind.CADG = 2; w.coinsByKind.GIDDY = 1; w.coinCount = 3; w.caught = 12;
+  w.coinsByKind.CADG = 2; w.coinsByKind.GIDDY = 1; w.coinCount = 3; w.caught = 12; w.ballScore = 120; w.ballsByMultiplier = { 1: 12 };
   w.cardsCollected.push('bahbreh');
   w.status = 'lost';
   const r = scene.buildResult(false);
   assert.equal(r.title, 'Game over');
   assert.deepEqual(r.sections.map(s => s.heading), ['COINS', 'CARDS']);
-  assert.deepEqual(r.sections[0].rows.map(x => [x.label, x.value]), [['Gold coins × 2', 200], ['Silver coin × 1', 50], ['Balls × 12', 120]]);
-  assert.equal(r.total, 200 + 50 + 120 + 450);
+  assert.deepEqual(r.sections[0].rows.map(x => [x.label, x.value]), [['Gold coins × 2', 1000], ['Silver coin × 1', 50], ['Balls × 12', 120]]);
+  assert.equal(r.total, 1000 + 50 + 120 + (450 + 375));
   scene.showResult(r, false);
   assert.ok(scene.banner.extra.length > 0, 'rows are drawn');
   assert.equal(scene.banner.text.text, 'Game over');
@@ -598,9 +613,12 @@ test('the Settings screen has sound switches and a volume that cycles LOW, MED, 
   const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getSettings: () => ({ ...GB.CONFIG.settingsDefaults }), setSettings: s => saved.push({ ...s }) } });
   scene.openHomeAction('settings');
   const sw = scene.settingsScreen.switches;
-  assert.ok(sw.soundEffects && sw.sheepSounds && sw.volume, 'all three rows exist');
-  sw.sheepSounds.label.handlers.pointerdown();
-  assert.equal(scene.settings.sheepSounds, false);
+  assert.ok(sw.soundEffects && sw.volume, 'one sound switch and the volume');
+  assert.ok(!sw.sheepSounds && !sw.menuSounds, 'menu and sheep sounds are folded into the one switch');
+  sw.soundEffects.label.handlers.pointerdown();
+  assert.equal(scene.settings.soundEffects, false);
+  assert.equal(scene.settings.sheepSounds, false, 'the other sound switches follow');
+  assert.equal(scene.settings.menuSounds, false);
   sw.volume.label.handlers.pointerdown();   // MED -> HIGH
   assert.equal(scene.settings.volume, 1);
   sw.volume.label.handlers.pointerdown();   // HIGH -> LOW
@@ -624,4 +642,109 @@ test('a brand-new theme made only of data plays a whole round: no code change, a
   assert.ok(scene.textures.exists(GB.texKey(neon, 'hero')), 'missing slots get placeholders, so the game still runs');
   scene.startRound(); frames(scene, 6);
   assert.equal(scene.world.status, 'playing');
+});
+
+test('HUD: the counters glide through good, average and danger as the round goes', () => {
+  const { scene } = setup();
+  const h = scene.hud, z = GB.CONFIG.hud.colors, R = GB.CONFIG.rules;
+  const at = (caught, lost) => h.update({ caught, lost, elapsed: 1, points: 0, ballsToWin: R.ballsToWin, maxLost: R.maxLost });
+  at(0, 0);
+  assert.equal(h.lostText.color, z.good, 'lives plentiful');
+  assert.notEqual(h.text.color, z.good, 'balls: just started, not green');
+  at(6, 6);
+  assert.equal(h.lostText.color, z.average, 'amber at 40% used');
+  at(7, 8);
+  assert.notEqual(h.lostText.color, z.average, 'between zones it is a blend, not a jump');
+  assert.notEqual(h.lostText.color, z.danger);
+  at(26, 12);
+  assert.equal(h.lostText.color, z.danger, 'lives running low: red');
+  assert.equal(h.text.color, z.good, 'balls nearly collected: green');
+});
+
+test('HUD: a target that was moved goes back to normal when the swing is undone', () => {
+  const { scene } = setup();
+  const h = scene.hud, z = GB.CONFIG.hud.colors, R = GB.CONFIG.rules;
+  const at = (toWin, lives) => h.update({ caught: 29, lost: 0, elapsed: 1, points: 0, ballsToWin: toWin, maxLost: lives });
+  at(R.ballsToWin, R.maxLost);
+  const normal = h.ballsTarget.color;
+  at(R.ballsToWin - 1, R.maxLost);
+  assert.notEqual(h.ballsTarget.color, normal, 'tinted green');
+  at(R.ballsToWin, R.maxLost);
+  assert.equal(h.ballsTarget.color, normal, 'the sheep put it back: no longer green');
+  assert.notEqual(normal, z.good, 'start value is the normal colour, even when nearly done');
+  at(R.ballsToWin + 3, R.maxLost);
+  assert.equal(h.ballsTarget.color, z.danger, 'fully red after three steps against');
+});
+
+test('HUD: the left-hand number flashes when a ball is caught or a life is lost', () => {
+  const { scene } = setup();
+  const h = scene.hud, R = GB.CONFIG.rules, flashes = [];
+  h.fx.flash = (t, color) => flashes.push([t, color]);
+  const at = (caught, lost) => h.update({ caught, lost, elapsed: 1, points: 0, ballsToWin: R.ballsToWin, maxLost: R.maxLost });
+  at(0, 0); at(1, 0); at(1, 1); at(1, 1);
+  assert.deepEqual(flashes.map(f => [f[0] === h.text ? 'balls' : 'lost', f[1]]), [['balls', '#5dff8a'], ['lost', '#ff5a5a']]);
+});
+
+test('a Bahteh is drawn with a soft glow, sways and crouches before it hops, and its glow goes when it leaves', () => {
+  const { scene } = setup();
+  scene.startRound();
+  const w = scene.world, kind = GB.CONFIG.sheep.kinds.find(k => k.id === 'bahteh');
+  const b = new GB.Bahteh(77, w.platforms[2], 60, 440, kind, w.rng);
+  w.sheep.push(b);
+  frames(scene, 0.2);
+  assert.ok(b.glow, 'glow made');
+  b.state = 'shake'; b.timer = kind.shakeMs / 1000 / 2; b.update = () => {};
+  frames(scene, 0.05);
+  assert.ok(b.crouched, 'crouching while it sways');
+  assert.ok(b.view.scaleY < b.view.gbRest.y, 'a little shorter');
+  b.state = 'glide';
+  frames(scene, 0.05);
+  assert.equal(b.view.scaleY, b.view.gbRest.y, 'back to normal size');
+  w.removeSheep(b);
+  assert.equal(b.glow, null, 'glow removed with it');
+});
+
+test('the final display shows the full count, both numbers in the result colour', () => {
+  const { scene } = setup();
+  scene.startRound();
+  const w = scene.world;
+  w.lost = w.maxLost; w.status = 'lost';
+  scene.finishRound();
+  assert.equal(scene.hud.lostText.text, `Lost ${w.maxLost}/`, 'the full 15/15, not 14/15');
+  assert.equal(scene.hud.lostTarget.text, String(w.maxLost));
+  assert.equal(scene.hud.lostText.color, GB.CONFIG.hud.colors.danger);
+  assert.equal(scene.hud.lostTarget.color, GB.CONFIG.hud.colors.danger);
+});
+
+test('Buster and Rex are locked: Start shakes instead of starting, the portrait stays scrollable, Giddy starts normally', () => {
+  assert.ok(GB.themes.buster.locked && GB.themes.rex.locked && !GB.themes.giddy.locked);
+  const bridge = new GB.HostBridge({ seed: 2024, onEvent() {}, storage: { best: 0, getBestTime() { return 0; }, setBestTime() {} } }, GB.levels.level1, GB.themes.giddy, null);
+  const scene = new GB.GameScene({ themes: [GB.themes.giddy, GB.themes.buster], theme: GB.themes.giddy, level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload();
+  scene.create();
+  assert.ok(!scene.menu.theme.locked, 'Giddy is open');
+  scene.menu.step(1);   // swipe to a locked character
+  assert.ok(scene.menu.theme.locked, 'the portrait can still be browsed');
+  assert.equal(scene.menu.lockIcon.visible, true);
+  assert.equal(scene.menu.blurb.text, 'Coming soon');
+  scene.menu.startButton.pill.handlers.pointerdown();
+  assert.equal(scene.state, GB.STATE.MENU, 'a locked character cannot start');
+  scene.startRound();
+  assert.equal(scene.state, GB.STATE.MENU, 'not even through startRound');
+});
+
+test('the ? help guide opens from the home screen with four pages that follow the rules in CONFIG', () => {
+  const { scene } = setup();
+  scene.openHomeAction('help');
+  assert.ok(scene.helpScreen.isOpen && scene.overlayOpen);
+  const pages = scene.helpScreen.data;
+  assert.deepEqual(pages.map(p => p.title), ['HOW TO PLAY', 'WATCH OUT', 'STREAKS!', 'POINTS']);
+  const all = JSON.stringify(pages);
+  assert.ok(all.includes(`Catch ${GB.CONFIG.rules.ballsToWin} to WIN`) && all.includes(`Lose ${GB.CONFIG.rules.maxLost}`));
+  GB.CONFIG.streak.tiers.forEach(t => assert.ok(pages[2].tiers.some(x => x.x === t.x && x.from === t.from)));
+  scene.helpScreen.turn(1); assert.equal(scene.helpScreen.page, 1);
+  scene.helpScreen.turn(-1); scene.helpScreen.turn(-1); assert.equal(scene.helpScreen.page, 3, 'wraps round');
+  scene.helpScreen.close();
+  assert.equal(scene.overlayOpen, false);
 });

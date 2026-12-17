@@ -58,6 +58,7 @@
       this.roundId = null;
       this.seq = 0;
       this.pendingSeed = null;
+      this.whenReady = new Promise(resolve => { this.markReady = resolve; });   // resolved by the scene once the home screen is drawn (the intro waits for it)
     }
 
     /** Seed shown behind the menu (does not start a round). */
@@ -98,6 +99,9 @@
 
     /** Rounds played on this device, from the host's storage if it keeps them. */
     getResults() { return typeof this.storage.getResults === 'function' ? this.storage.getResults() : this.local.getResults(); }
+
+    /** The highest points of any round on this device (0 if none yet): the best score. */
+    bestScore() { return this.getResults().reduce((best, r) => Math.max(best, +r.points || 0), 0); }
 
     /** Remember a finished round { points, elapsed, won, themeId, at } for the leaderboard. */
     addResult(result) { (typeof this.storage.addResult === 'function' ? this.storage : this.local).addResult(result); }
@@ -154,11 +158,28 @@
 
     // Draw the canvas at the screen's pixel density (up to 3x) so art and text are crisp, not upscaled.
     GB.RES = Math.min(3, Math.max(1, Math.ceil(globalThis.devicePixelRatio || 1)));
+    // The picture adapts to the screen's shape: a taller screen gets more height above the playfield (see src/core/view.js), so there are no bars.
+    const notchPx = () => {   // how far the phone's notch / status bar reaches down (0 where there is none)
+      try {
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;left:0;top:0;width:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';
+        document.body.appendChild(probe);
+        const px = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+        probe.remove();
+        return px;
+      } catch (e) { return 0; }
+    };
+    const measure = () => {
+      const w = element.clientWidth || globalThis.innerWidth || 0;
+      const a = GB.View.fit(w, element.clientHeight || globalThis.innerHeight || 0), b = GB.View.setInset(notchPx(), w);
+      return a || b;
+    };
+    measure();
     const game = new Phaser.Game({
       type: Phaser.AUTO,
       parent: element,
       width: GB.CONFIG.width * GB.RES,
-      height: GB.CONFIG.height * GB.RES,
+      height: GB.View.height * GB.RES,
       backgroundColor: theme.colors.background,
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
       scene: new GB.GameScene({ themes, theme, level, bridge }),
@@ -166,14 +187,25 @@
 
     // Intro over the game: Liquidity UX Games, then sponsors. Phaser keeps loading underneath.
     const settings = bridge.getSettings();
-    const splash = GB.Splash.play(element, GB.Splash.plan(options, GB.CONFIG.splash), null, { motion: GB.Motion.enabled(settings), brand: GB.CONFIG.splash.brand });
+    const splash = GB.Splash.play(element, GB.Splash.plan(options, GB.CONFIG.splash), null, { motion: GB.Motion.enabled(settings), brand: GB.CONFIG.splash.brand, waitFor: bridge.whenReady });
 
-    // Re-measure when the visible area changes (Android's address bar sliding, rotating, a host resizing its slide), so the picture
-    // always keeps its own proportions and is only ever scaled evenly, never stretched.
-    const remeasure = () => { if (game.scale && game.scale.refresh) game.scale.refresh(); };
-    const vv = globalThis.visualViewport;
-    if (vv && vv.addEventListener) vv.addEventListener('resize', remeasure);
-    if (typeof addEventListener === 'function') addEventListener('orientationchange', remeasure);
+    // Keep the picture the right size after rotating or an address bar moving, and hold the game when a touch screen is sideways
+    // (portrait only). Own flag so a host's pause()/resume() and the rotation hold don't undo each other.
+    let hostPaused = false, turnHeld = false;
+    const sync = () => { if (!game.loop) return; const stop = hostPaused || turnHeld; if (stop && game.loop.sleep) game.loop.sleep(); else if (!stop && game.loop.wake) game.loop.wake(); };
+    // Re-measure the container and, when its shape changed, resize the picture to match (the scene re-centres its camera on the resize).
+    // Before Phaser has booted there is no canvas yet, so it waits for the 'ready' event instead.
+    const refit = () => {
+      if (!game.scale || !game.isBooted || !game.scale.canvas) return;
+      if (measure() && game.scale.setGameSize) game.scale.setGameSize(GB.CONFIG.width * GB.RES, GB.View.height * GB.RES);
+      if (game.scale.refresh) game.scale.refresh();
+    };
+    if (game.events && game.events.once) game.events.once('ready', refit);
+    const viewport = GB.Viewport.watch(element, {
+      refresh: () => refit(),
+      pause: () => { turnHeld = true; sync(); },
+      resume: () => { turnHeld = false; sync(); },
+    });
 
     // Saves that could not reach the host are retried when the phone comes back online.
     const retrySaves = () => bridge.local.flush();
@@ -183,13 +215,12 @@
       game,
       on: fn => bridge.on(fn),
       /** For a host that shows the game in a slide: stop it while the slide is off screen, and carry on when it returns. */
-      pause: () => { if (game.loop && game.loop.sleep) game.loop.sleep(); },
-      resume: () => { if (game.loop && game.loop.wake) game.loop.wake(); },
+      pause: () => { hostPaused = true; sync(); },
+      resume: () => { hostPaused = false; sync(); },
       /** Shuts everything down: the game, the intro, and the online listener. Safe to call twice. */
       destroy: () => {
         if (typeof removeEventListener === 'function') removeEventListener('online', retrySaves);
-        if (typeof removeEventListener === 'function') removeEventListener('orientationchange', remeasure);
-        if (vv && vv.removeEventListener) vv.removeEventListener('resize', remeasure);
+        viewport.destroy();
         if (splash) splash.remove();
         game.destroy(true);
       },

@@ -27,14 +27,28 @@
         .fillStyle(c.hero).fillRoundedRect(0, 10, 60, 30, 6)
         .fillStyle(0xffffff).fillCircle(18, 24, 4).fillCircle(42, 24, 4));
 
-      make('bar', cfg.bar.length, cfg.bar.thickness, g => g
-        .fillStyle(c.solid).fillRoundedRect(0, 0, cfg.bar.length, cfg.bar.thickness, cfg.bar.thickness / 2));
+      // Bars and spikes are brushed metal (CONFIG.art.metal) so they stand out against any dark world: light steel with a bright top edge,
+      // a darker underside and a thin dark outline. The spike's hub glows red as a danger cue.
+      const m = GB.CONFIG.art.metal, L = cfg.bar.length, T = cfg.bar.thickness;
+      make('bar', L, T, g => g
+        .fillStyle(m.edge).fillRoundedRect(0, 0, L, T, T / 2)
+        .fillStyle(m.shade).fillRoundedRect(1.5, 1.5, L - 3, T - 3, (T - 3) / 2)
+        .fillStyle(m.body).fillRoundedRect(1.5, 1.5, L - 3, (T - 3) * 0.7, (T - 3) / 2)
+        .fillStyle(m.light).fillRoundedRect(T / 2, 2.5, L - T, 2.5, 1)
+        .fillStyle(m.edge).fillCircle(T / 2 + 1, T / 2, 1.6).fillCircle(L - T / 2 - 1, T / 2, 1.6));   // rivets
 
-      make('spike', 32, 32, g => g
-        .fillStyle(c.solid).fillRoundedRect(6, 6, 20, 20, 4)
-        .fillTriangle(16, 0, 11, 7, 21, 7).fillTriangle(16, 32, 11, 25, 21, 25)
-        .fillTriangle(0, 16, 7, 11, 7, 21).fillTriangle(32, 16, 25, 11, 25, 21)
-        .fillStyle(0x555555).fillRoundedRect(11, 11, 10, 10, 2));
+      make('spike', 32, 32, g => {
+        const tips = [[16, 0, 10, 8, 22, 8], [16, 32, 10, 24, 22, 24], [0, 16, 8, 10, 8, 22], [32, 16, 24, 10, 24, 22]];
+        g.fillStyle(m.edge);
+        tips.forEach(t => g.fillTriangle(...t));
+        g.fillRoundedRect(5, 5, 22, 22, 5);
+        g.fillStyle(m.body);
+        tips.forEach(t => g.fillTriangle(t[0] + (16 - t[0]) * 0.12, t[1] + (16 - t[1]) * 0.12, t[2] + (16 - t[2]) * 0.05, t[3] + (16 - t[3]) * 0.05, t[4] + (16 - t[4]) * 0.05, t[5] + (16 - t[5]) * 0.05));
+        g.fillStyle(m.shade).fillRoundedRect(7, 7, 18, 18, 4);
+        g.fillStyle(m.light).fillRoundedRect(8, 8, 16, 7, 3);
+        g.fillStyle(m.danger).fillCircle(16, 17, 4.5);
+        g.fillStyle(0xffffff, 0.7).fillCircle(14.5, 15.5, 1.4);
+      });
 
       const coinColors = { coinCadg: 0xffc107, coinGiddy: 0xcfd8dc };
       GB.CONFIG.coin.kinds.forEach(k => make(k.slot, 32, 32, g => g

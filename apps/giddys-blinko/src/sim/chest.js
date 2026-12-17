@@ -6,10 +6,13 @@
   'use strict';
 
   class Chest {
-    constructor(id, platform, def) {
+    /** `def` is the spot it sits on. `home` is the level's own spot for this chest (it differs when the chest is on a spare spot), so it returns there next time. */
+    constructor(id, platform, def, home = def) {
       const cfg = GB.CONFIG.chest;
       this.id = id;
       this.def = def;
+      this.home = home;
+      this.platform = platform;
       this.x = platform.x + def.offsetX;
       this.y = platform.top - cfg.height / 2;
       this.state = 'closed';   // closed -> opening -> revealed

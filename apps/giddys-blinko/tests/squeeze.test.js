@@ -97,7 +97,7 @@ test('a ball never jumps more than a few pixels in one step near a jumping sheep
   try {
     let worst = 0, fastest = 0;
     for (let seed = 1; seed <= 40; seed++) {
-      const world = new GB.World(GB.levels.level1); world.reset(seed); world.sheep = [];
+      const world = new GB.World(GB.levels.level1); world.reset(seed); world.sheep = []; world.chests = [];   // no chests: a chest can legitimately fling a ball up, which is not what this checks
       const p = world.platforms[1];
       const sheep = new GB.Sheep(900, p, p.x, GB.CONFIG.sheep.kinds[0], world.rng); sheep.timer = 0.3; world.sheep.push(sheep);
       const ball = world.spawnBall(p.x + ((seed % 7) - 3) * 6, p.top - 12, 0, 0, 'test');

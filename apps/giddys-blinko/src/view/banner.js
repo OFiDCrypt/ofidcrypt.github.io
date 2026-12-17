@@ -7,14 +7,14 @@
 (function (GB) {
   'use strict';
 
-  const PANEL_W = 316, PAD = 22, ROW_H = 30, HEAD_H = 26;
+  const PANEL_W = 316, PAD = 22, ROW_H = 30, HEAD_H = 26, THUMB_W = 32, THUMB_H = 48, THUMBS_H = 60, QTY_GAP = 74, SPACE = 5;   // QTY_GAP: how far left of the points the quantity column ends
 
   class Banner {
     constructor(scene) {
       const { width, height } = GB.CONFIG;
       this.scene = scene;
-      this.cx = width / 2; this.cy = height / 2;
-      this.dim = scene.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.45).setDepth(3).setVisible(false);
+      this.cx = width / 2;
+      this.dim = GB.ui.coverRect(scene, 0x000000, 0.45).setDepth(3).setVisible(false);
       this.panel = scene.add.graphics().setDepth(4).setVisible(false);
       // `text` is the title line (the whole message for a plain string).
       this.text = GB.ui.text(scene, this.cx, this.cy, '', {
@@ -24,8 +24,14 @@
         fontFamily: 'sans-serif', fontSize: '15px', color: '#e9e2ff', align: 'center', stroke: '#000000', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(5).setVisible(false);
       this.extra = [];   // rows, icons and lines of a results layout
+      this.thumbs = [];      // the small cards of a CARDS section: { image, kind, x, y, w, h }
+      this.cardParts = [];   // everything that belongs to the CARDS section (the showcase keeps these while it fades the rest)
+      this.cardsLineY = 0;   // where the CARDS heading sits
       this.panelBottom = this.cy;
     }
+
+    /** The middle of the visible picture (higher up on a tall screen). */
+    get cy() { return (GB.CONFIG.height - GB.View.extra) / 2; }
 
     /** "Back to menu in 8s" under the panel. */
     setCountdown(seconds) {
@@ -53,7 +59,7 @@
 
       // Work out the height first so the panel can be centred on the screen.
       let h = PAD + 40 + (r.subtitle ? 22 : 0);
-      r.sections.forEach(s => { h += HEAD_H + s.rows.length * ROW_H + 6; });
+      r.sections.forEach(s => { h += HEAD_H + (s.thumbs ? THUMBS_H : s.rows.length * ROW_H) + 6; });
       h += 14 + 52 + (r.prompt ? 34 : 0) + PAD - 8;
       let y = this.cy - h / 2 + PAD;
 
@@ -63,14 +69,36 @@
       if (r.subtitle) { this.label(this.cx, y + 8, r.subtitle, { fontSize: '14px', color: '#ffe9a8' }); y += 22; }
 
       r.sections.forEach(s => {
-        this.label(left, y + 12, s.heading, { fontSize: '12px', fontStyle: 'bold', color: '#b9a8e8', strokeThickness: 0 }, 0);
-        this.add(scene.add.rectangle(this.cx + 14, y + 12, PANEL_W - PAD * 2 - 60, 1, accent, 0.6).setDepth(5));
+        const head = this.label(left, y + 12, s.heading, { fontSize: '12px', fontStyle: 'bold', color: '#b9a8e8', strokeThickness: 0 }, 0);
+        // The heading's own value (best streak, card points) sits at the right; the rule runs between the two texts.
+        const hv = s.headingValue !== undefined ? this.label(right, y + 12, String(s.headingValue), { fontSize: '14px', fontStyle: 'bold', color: '#ffe9a8' }, 1) : null;
+        const ruleL = left + head.width + 10, ruleR = hv ? right - hv.width - 10 : right;
+        const rule = this.add(scene.add.rectangle((ruleL + ruleR) / 2, y + 12, Math.max(0, ruleR - ruleL), 1, accent, 0.6).setDepth(5));
+        if (hv && s.thumbs) this.cardParts.push(hv);
+        if (s.thumbs) {   // small cards: they are what the showcase grows from
+          this.cardsLineY = y + 12;
+          this.cardParts.push(head, rule);
+          y += HEAD_H;
+          s.thumbs.forEach((t, i) => {
+            const x = left + THUMB_W / 2 + i * (THUMB_W + 12), cy = y + THUMB_H / 2 + 2;
+            const image = this.add(scene.add.image(x, cy, t.key).setDisplaySize(THUMB_W, THUMB_H).setDepth(5));
+            this.cardParts.push(image);
+            this.thumbs.push({ image, kind: t.kind, x, y: cy, w: THUMB_W, h: THUMB_H });
+            if (t.count > 1) this.cardParts.push(this.label(x + THUMB_W / 2, cy + THUMB_H / 2, `x${t.count}`, { fontSize: '12px', fontStyle: 'bold', color: '#ffe9a8' }, 0.5));
+          });
+          y += THUMBS_H + 6;
+          return;
+        }
         y += HEAD_H;
         s.rows.forEach(row => {
           const color = row.color || '#ffffff';
           let x = left;
           if (row.icon) { this.add(scene.add.image(left + 11, y + ROW_H / 2, row.icon).setDisplaySize(22, 22).setDepth(5)); x = left + 30; }
-          this.label(x, y + ROW_H / 2, row.label, { fontSize: '17px', color }, 0);
+          if (row.parts) {   // a label in pieces with their own colours (the streak rows: the multiple in one colour, the words in another)
+            row.parts.forEach(p => { const t = this.label(x, y + ROW_H / 2, p.text, { fontSize: (p.size || 17) + 'px', fontStyle: p.bold ? 'bold' : 'normal', color: p.color }, 0); x += t.width + SPACE; });   // each piece follows the one before it with a regular space
+          } else this.label(x, y + ROW_H / 2, row.label, { fontSize: '17px', color }, 0);
+          // A quantity (x 4) sits on its own in plain white, between the label and the points.
+          if (row.qty) this.label(right - QTY_GAP, y + ROW_H / 2, row.qty, { fontSize: '17px', fontStyle: 'normal', color: '#ffffff' }, 1);
           this.label(right, y + ROW_H / 2, String(row.value), { fontSize: '17px', fontStyle: 'bold', color }, 1);
           y += ROW_H;
         });
@@ -112,6 +140,7 @@
     }
 
     clearExtra() {
+      this.thumbs = []; this.cardParts = [];
       this.extra.forEach(o => { this.scene.tweens.killTweensOf(o); o.destroy(); });
       this.extra = [];
     }

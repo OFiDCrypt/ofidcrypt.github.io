@@ -10,6 +10,7 @@
 
   GB.themes.rex = {
     id: 'rex',
+    locked: true,   // coming soon: shown with a lock on the character select, cannot be started yet (remove this line to unlock)
     version: 1,
     title: "Giddy's Blinko",
     stageHeight: 100,  // the bronze rail behind Rex

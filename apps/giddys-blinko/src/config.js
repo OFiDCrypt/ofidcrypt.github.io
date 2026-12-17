@@ -12,7 +12,7 @@
   const width = 360;
   const height = 640;
 
-  GB.VERSION = '0.9.0';
+  GB.VERSION = '1.0.0';
 
   GB.CONFIG = {
     width,
@@ -22,7 +22,17 @@
     maxFrameTime: 0.1,       // longest frame the loop will catch up on (tab switch, lag spike)
     replay: { maxDrops: 2000, maxSeconds: 600 },
 
-    rules: { ballsToWin: 30, maxLost: 10 },   // balls from the sky and from crates all count; placeholders, see difficulty
+    rules: {
+      ballsToWin: 30, maxLost: 15,
+      // Swings during a round: a chest hit helps (fewer balls to win, one more life), a Bahbreh (small sheep) hit hurts the same way.
+      // It is charged once per sheep, at the first touch after a chest has released it (the ball that opened such a chest is bounced up off the lid). A sheep can never end the round by itself: lives never drop to the ones already used.
+      chestSwing: { toWin: 1, lives: 1 }, coinChestSwing: { toWin: 2, lives: 2 }, bahbrehSwing: { toWin: 1, lives: 1 },
+      minToWin: 1,
+    },   // balls from the sky and from crates all count; placeholders, see difficulty
+
+    // How much taller than the 360 x 640 playfield the picture may grow on a tall phone (game units, see src/core/view.js). More than this and the
+    // sides of a very tall screen get thin bars instead, so nothing is ever stretched.
+    view: { maxExtra: 260 },
 
     layout: {
       skyHeight: height / 4,   // top quarter: the touch area that drops balls
@@ -60,6 +70,8 @@
     art: {
       platformScaleX: 480 / 440, platformScaleY: 96 / 56, heroSize: 52, baseSize: 40,
       // One soft shadow shared by every character; a theme can override it with its own images.shadow.
+      // Bars and spikes are drawn as brushed metal in these colours, the same in every world, so they stay visible on dark backgrounds.
+      metal: { body: 0xb9c3d3, light: 0xf2f6fc, shade: 0x6f7b91, edge: 0x2c3345, danger: 0xff4d3d },
       shadow: { path: 'assets/shared/shadow.png', width: 46, height: 14, alpha: 0.35, groundOffset: 3 },
     },
 
@@ -80,9 +92,10 @@
 
     hero: { y: height - 60, speed: 120, edgeMargin: 30, catchRange: 36, catchTopOffset: 10, coinTopOffset: 25 },
 
-    chest: { width: 44, height: 35, triggerX: 34, triggerY: 29, revealDelay: 0.36, respawnSeconds: 10,
+    chest: { width: 44, height: 35, triggerX: 34, triggerY: 29, revealDelay: 0.36, sheepRevealDelay: 0.9,   // a chest with a sheep in it shakes for the longer one before it bursts
+      respawnSeconds: 10,
       // What a crate gives, and how likely. balls = a burst of the same balls that fall from the sky (they count toward the win).
-      outcomes: [{ id: 'balls', weight: 3 }, { id: 'coins', weight: 3 }, { id: 'card', weight: 1 }, { id: 'sheep', weight: 2 }],
+      outcomes: [{ id: 'balls', weight: 3 }, { id: 'coins', weight: 3 }, { id: 'card', weight: 0.5 }, { id: 'sheep', weight: 2 }],
       coinCount: 5, ballCount: 10,
     },
 
@@ -94,35 +107,82 @@
       // Each coin from a chest is rolled on its own, so one chest can give gold and silver together. The gold chance (the `rare` kind)
       // starts at goldBase and moves with how the round is going: up to `assist` per full lead of losses over catches (a struggling
       // player sees more gold), down when they are ahead, always kept between goldMin and goldMax. Tune these to balance win/loss.
-      mix: { goldBase: 0.15, goldMin: 0.05, goldMax: 0.4, assist: 0.5 },
+      mix: { goldBase: 0.15, goldMin: 0.05, goldMax: 0.25, assist: 0.5 },
       // weight = how often a non-rare kind drops. The multicolour EXPB is the ball itself (scoring.ballPoints), not a coin.
       kinds: [
-        { id: 'cadg', symbol: 'CADG', name: 'Gold coin', plural: 'Gold coins', slot: 'coinCadg', glow: 0xffc928, points: 100, rare: true },
+        { id: 'cadg', symbol: 'CADG', name: 'Gold coin', plural: 'Gold coins', slot: 'coinCadg', glow: 0xffc928, points: 500, rare: true },
         { id: 'giddy', symbol: 'GIDDY', name: 'Silver coin', plural: 'Silver coins', slot: 'coinGiddy', glow: 0xe3ebf5, points: 50, weight: 1 },
       ],
     },
-    // Sheep: released by a chest. Walks its platform, jumps at random and spins in the air; balls bounce off it.
+    // Sheep: released by a chest. Two categories: WALKERS (Bahbreh, Armoured Bahbreh: src/sim/sheep.js) walk their platform, and HOPPERS (Bahteh: src/sim/bahteh.js) float and hop between platforms. A walker
+    // walks its platform, jumps at random and spins in the air; balls bounce off it.
     // jumpEveryMs is the random wait between jumps. pops: a ball touching it is lost, like a spike (Armoured Bahbreh).
     // Placeholder numbers.
     sheep: {
-      max: 3, lifeSeconds: 25, displayScale: 2.3, knockMax: 340,   // knockMax: the fastest a sheep can send a ball (px/s)
+      max: 3, lifeSeconds: 25, displayScale: 2.3, knockMax: 340,
+      // Armoured Bahbreh: a ball touching it is popped, unless it is saved: `saveChance` of contacts bounce the ball high (saveLaunch px/s up) and
+      // it is safe from that sheep for `saveSeconds` so it clears the wool. Rolled with the round's seeded random numbers.
+      saveChance: 0.35, saveLaunch: 420, saveSeconds: 0.5,   // knockMax: the fastest a sheep can send a ball (px/s)
       kinds: [
-        { id: 'sheep', name: 'Bahbreh', slot: 'sheep', radius: 15, walk: 30, jumpVy: -250, jumpEveryMs: [1200, 3200], spin: 7, bounce: 1.15, weight: 3 },
-        { id: 'iron', name: 'Armoured Bahbreh', slot: 'ironSheep', radius: 19, walk: 20, jumpVy: -200, jumpEveryMs: [2000, 4500], spin: 4, bounce: 1.35, pops: true, weight: 1 },
+        { id: 'sheep', name: 'Bahbreh', category: 'walker', slot: 'sheep', radius: 15, walk: 30, jumpVy: -250, jumpEveryMs: [1200, 3200], spin: 7, bounce: 1.15, weight: 3 },
+        { id: 'iron', name: 'Armoured Bahbreh', category: 'walker', slot: 'ironSheep', radius: 19, walk: 20, jumpVy: -200, jumpEveryMs: [2000, 4500], spin: 4, bounce: 1.35, pops: true, weight: 1 },
+        // Bahteh: the HOPPING, FLOATING Bahbreh (category 'hopper', no wings). Not drawn from the random mix (weight 0): a chest spot with
+        // `releases: 'bahteh'` (level1's lower-left backup spot) always lets one out. It glides along its platform at `walk` px/s hovering
+        // `hover` px above it (bobbing `bob` px); after `glideMs` it vibrates for `shakeMs`, then hops (at `hopSpeed` px/s): `platformHop` of the
+        // time in an arc to a free platform, otherwise straight up and down by `upDownPx` (never into the sky zone). `hopToChestPlatforms: false` would keep it off any platform that has a chest. A ball touching it bounces
+        // off and costs once, like a Bahbreh. Uses the Bahbreh picture with a soft `glow` behind it (no tint, so it is not darker), until it has art of its own.
+        { id: 'bahteh', name: 'Bahteh', category: 'hopper', slot: 'sheep', glow: 0x9fd8ff, radius: 14, walk: 26, hover: 6, bob: 4, glideMs: [1800, 4200], shakeMs: 800, hopSpeed: 260, platformHop: 0.6, hopToChestPlatforms: true, swing: { toWin: 2, lives: 2 }, upDownPx: [60, 170], bounce: 1.15, weight: 0 },
       ],
     },
 
+    // Score colours: each counter changes colour as the round moves through good, average and danger. Lost = share of the lives used;
+    // Balls = share of the target caught (white at the start, amber part way, green when nearly there). Change the numbers to retune.
+    hud: {
+      colors: { good: '#5dff8a', average: '#ffd23a', danger: '#ff5a5a' },
+      lives: { average: 0.4, danger: 0.7 },   // lost / lives allowed: amber at 0.4, red at 0.7, blended smoothly in between
+      balls: { average: 0.4, good: 0.8 },     // caught / target: amber at 0.4, green at 0.8, blended in between
+      swingSteps: 3,                          // the targets reach full green / red when moved this far from the start value
+      bestGlow: { seconds: 10, scoreShare: 0.85, color: '#ffd34d', pulseMs: 1300 },   // the timer glows gold, softly and slowly, this many seconds before the personal best time; the points glow the same way from `scoreShare` of the best score
+      streakBonus: { color: '#7df9ff', stroke: '#00364d', size: 17 },   // the "2x POINTS" line under the streak: smaller, a cool colour against the warm streak
+    },
+
+    // A ball lost to a hazard: red flash, a soft red glow, a ring from the ball's edge and shards flying outward (view/effects.js pop).
+    pop: { flash: 0xff3b3b, glow: 0xff2a2a, glowAlpha: 0.9, glowScale: 5, glowMs: 520, ring: 0xff5a4a, ringMs: 380, ringReach: 34, shards: 12, shardReach: 34, shardMs: 420, shard: 0xff3b3b, shardHot: 0xffd0a0,
+      shakeMs: 100, shakeStrength: 0.003, shakeQuietMs: 1800, shakeEveryMs: 3000 },   // a soft screen shake on a pop if the last pop was 1.8 s ago or more; in a long chain of pops, at most one shake every 3 s
+
+    // Streak: balls caught close together (gap <= gapSeconds between catches). From `min` in a row a STREAK banner shows, bigger with every catch,
+    // and each ball caught from then on is worth a multiple of its points that climbs with the run: `tiers` = from this run length, this multiple (2x from 8, 3x from 12, 4x from 16, 5x from 20). Balls only: not coins or cards. The first min-1 balls pay normally.
+    streak: { min: 8, tiers: [{ from: 8, x: 2 }, { from: 12, x: 3 }, { from: 16, x: 4 }, { from: 20, x: 5 }], gapSeconds: 1.0, baseScale: 1, growPerBall: 0.1, maxScale: 2.4,
+      // Fire on every ball while a streak runs: a wide halo (hotter colour with each multiple) and a yellow core, fading in/out (share per frame).
+      fire: { colors: [0xff8a1f, 0xff5a14, 0xff3a1f, 0xff2a55], core: 0xffe27a, haloScale: 3.2, haloAlpha: 0.85, coreScale: 1.8, coreAlpha: 0.7, fadeIn: 0.06, fadeOut: 0.1 } },
+
     // Collectable cards: a chest can drop one. It falls like a coin; collecting it flips the card face up.
-    // points = the card's Power for now (placeholder; the server owns the real values).
+    // points = the card's Power + Defense combined, filled in below from those two numbers (placeholders; the server owns the real values).
+    // rarity (common / uncommon / rare) is shown on the card; it goes with `weight`, the chance this card is the one a chest drops (5 : 2 : 1).
     card: {
       radius: 20, displayW: 30, displayH: 45, restingFriction: 0.9487, bounce: { minSpeed: 80, damping: 0.3, friction: 0.7 },
       reveal: { x: 305, y: 100, w: 76, h: 114 },
+      // How each rarity shows when the card is collected: the colour of its tag, how big the card appears (`scale`), how long it stays (`hold`
+      // ms), its glow behind the card (`aura`, a colour or 'rainbow'), a burst of sparkles and a rain of confetti. Common is a quiet silver
+      // label; uncommon is bigger, green and sparkly; rare is the biggest and gold, with a rainbow aura, a sparkle burst, confetti and a fanfare.
+      rarity: {
+        common:   { tag: 'COMMON',     color: '#dfe8f5', stroke: '#2a3140', tagSize: 13, scale: 1,    hold: 1100, aura: null,      auraAlpha: 0,    sparkles: 0,  sparkleColor: null,     confetti: 0 },
+        uncommon: { tag: 'UNCOMMON',   color: '#5dff8a', stroke: '#0b4a1f', tagSize: 16, scale: 1.2,  hold: 1500, aura: 0x5dff8a,  auraAlpha: 0.55, sparkles: 10, sparkleColor: 0x9dffb8, confetti: 0 },
+        rare:     { tag: '\u2605 RARE! \u2605', color: '#ffd23a', stroke: '#6b3a00', tagSize: 22, scale: 1.55, hold: 2600, aura: 'rainbow', auraAlpha: 0.9,  sparkles: 26, sparkleColor: null,     confetti: 60 },
+      },
       kinds: [
-        { id: 'bahbreh', name: 'Bahbreh', slot: 'cardBahbreh', power: 450, defense: 375, points: 450, weight: 5 },
-        { id: 'armoured', name: 'Armoured Bahbreh', slot: 'cardArmoured', power: 900, defense: 750, points: 900, weight: 2 },
-        { id: 'laine', name: 'King Laine', slot: 'cardLaine', power: 1000, defense: 1000, points: 1000, weight: 1 },
+        { id: 'bahbreh', name: 'Bahbreh', slot: 'cardBahbreh', rarity: 'common', power: 450, defense: 375, weight: 5 },
+        { id: 'armoured', name: 'Armoured Bahbreh', slot: 'cardArmoured', rarity: 'uncommon', power: 900, defense: 750, weight: 2 },
+        { id: 'laine', name: 'King Laine', slot: 'cardLaine', rarity: 'rare', power: 1000, defense: 1000, weight: 1 },
       ],
     },
+
+    // The best time and best score on the home screen: a gold that matches the in-game best-time glow, and how slowly the glow breathes.
+    menu: { bestColor: '#ffd34d', pulseMs: 1600 },
+
+    // End-of-game card showcase (view/cardShowcase.js): the results hold for holdMs with the cards shown small, then the line drags up, the first
+    // card grows and flips, each other card zooms in and slams down; swipe to browse, tap to go back to the results.
+    showcase: { holdMs: 3000, cardW: 200, cardH: 300, tilt: 4, gap: 6, autoContinueSeconds: 10 },
 
     // Splash before the game: the Liquidity brand, then sponsors. Add { name, image } to sponsors later.
     splash: { enabled: true, seconds: 6, sponsorSeconds: 2.5, sponsors: [], brand: { word: 'LIQUIDITY', sub: 'UX GAMES' } },
@@ -151,6 +211,9 @@
     ironSheep: 'assets/sheep/iron_sheep.png',
     chest: 'assets/shared/items/chest_closed.png',
   });
+
+  // A collected card is worth its attack (power) and defense added together: 825, 1650 and 2000, the biggest prizes in the game.
+  GB.CONFIG.card.kinds.forEach(k => { k.points = k.power + k.defense; k.rarityLabel = k.rarity.charAt(0).toUpperCase() + k.rarity.slice(1); });
 
   GB.STATE = Object.freeze({ MENU: 'menu', PLAY: 'play', OUTRO: 'outro', END: 'end' });   // OUTRO: the zoom-in after losing
 })(globalThis.GB = globalThis.GB || {});
