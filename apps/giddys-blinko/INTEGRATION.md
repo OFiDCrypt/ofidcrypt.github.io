@@ -1,7 +1,7 @@
 # Giddy's Blinko: developer integration guide (1.0.0)
 
 For the Kinnected developer, Trip Sheet, and the OFiDCrypt website/app rebuild. The game is a static web app: no server of its own, no secrets in it.
-Live: https://GiddysBlinko.app . Source: `apps/giddys-blinko/` in OFiDCrypt/ofidcrypt.github.io, branch `redesign` (`main` is the old Unity site: never overwrite it).
+Live at https://GiddysBlinko.com (also GiddysBlinko.ca). Use `https://GiddysBlinko.com` as the origin when checking `postMessage` origins. Source: `apps/giddys-blinko/` in OFiDCrypt/ofidcrypt.github.io, branch `redesign` (`main` is the old Unity site: never overwrite it).
 
 ## 1. Pick how to plug it in
 
@@ -9,12 +9,12 @@ Live: https://GiddysBlinko.app . Source: `apps/giddys-blinko/` in OFiDCrypt/ofid
 | --- | --- | --- |
 | A page or app that can show a URL | **iframe** (section 2) | one line, plus optional listener |
 | A page of your own that loads our scripts | **`GiddysBlinko.mount`** (README "Embedding in another app") | a few lines |
-| Nothing yet | link to GiddysBlinko.app | none |
+| Nothing yet | link to https://GiddysBlinko.com | none |
 
 ## 2. iframe (the likely Kinnected case)
 
 ```html
-<iframe src="https://GiddysBlinko.app/?embed&id=USER_ID&name=USER_NAME" allow="autoplay" style="border:0;width:100%;height:100%"></iframe>
+<iframe src="https://GiddysBlinko.com/?embed&id=USER_ID&name=USER_NAME" allow="autoplay" style="border:0;width:100%;height:100%"></iframe>
 ```
 
 - `?embed` makes the page background transparent. `id` separates saves per player on a device; `name` is shown on the home screen and leaderboard.
@@ -30,7 +30,7 @@ All have `source: 'giddys-blinko'`.
 | `leaderboard_request` | `id`, `query {metric:'points'\|'time', period:'all'\|'week'}` | the player opened the trophy |
 | `action` | `name` ('profile' or 'leaderboard') | the player tapped that button |
 
-### Messages your page sends to the game (`iframe.contentWindow.postMessage(msg, 'https://GiddysBlinko.app')`)
+### Messages your page sends to the game (`iframe.contentWindow.postMessage(msg, 'https://GiddysBlinko.com')`)
 All have `target: 'giddys-blinko'`.
 
 | `type` | fields | meaning |
@@ -43,7 +43,7 @@ The game believes only messages from its parent window. Check `e.origin` on your
 ### Minimal host listener
 ```js
 addEventListener('message', e => {
-  if (e.origin !== 'https://GiddysBlinko.app') return;
+  if (e.origin !== 'https://GiddysBlinko.com') return;
   const m = e.data;
   if (!m || m.source !== 'giddys-blinko') return;
   const reply = msg => e.source.postMessage({ target: 'giddys-blinko', ...msg }, e.origin);

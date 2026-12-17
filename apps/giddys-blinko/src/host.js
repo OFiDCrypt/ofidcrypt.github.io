@@ -158,11 +158,11 @@
     return { themes, theme, level };
   }
 
-  /** How far the phone's notch / status bar reaches down in px (0 where there is none). */
-  function notchPx() {
+  /** How far the phone's notch / status bar ('top') or home indicator ('bottom') reaches in px (0 where there is none). */
+  function notchPx(side = 'top') {
     try {
       const probe = document.createElement('div');
-      probe.style.cssText = 'position:fixed;left:0;top:0;width:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';
+      probe.style.cssText = 'position:fixed;left:0;top:0;width:0;visibility:hidden;padding-top:env(safe-area-inset-' + side + ',0px)';
       document.body.appendChild(probe);
       const px = parseFloat(getComputedStyle(probe).paddingTop) || 0;
       probe.remove();
@@ -173,8 +173,9 @@
   /** Fit the picture to the container's shape (a taller screen gets more height above the playfield, see src/core/view.js). True when it changed. */
   function measure(element) {
     const w = element.clientWidth || globalThis.innerWidth || 0;
-    const fitted = GB.View.fit(w, element.clientHeight || globalThis.innerHeight || 0), inset = GB.View.setInset(notchPx(), w);
-    return fitted || inset;
+    const fitted = GB.View.fit(w, element.clientHeight || globalThis.innerHeight || 0), inset = GB.View.setInset(notchPx('top'), w);
+    const below = GB.View.setInsetBottom(notchPx('bottom'), w);
+    return fitted || inset || below;
   }
 
   /**

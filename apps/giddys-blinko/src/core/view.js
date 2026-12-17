@@ -11,6 +11,7 @@
   const View = {
     extra: 0,   // game units added above the playfield (0 .. CONFIG.view.maxExtra)
     inset: 0,   // game units at the very top the phone's notch or status bar covers (the score bar sits below it)
+    insetBottom: 0,   // game units at the very bottom the home indicator covers (installed app / full screen only; 0 in a browser)
 
     /** Total visible height in game units. */
     get height() { return GB.CONFIG.height + View.extra; },
@@ -30,6 +31,19 @@
       View.inset = px > 0 && pixelWidth > 0 ? Math.round((px * GB.CONFIG.width) / pixelWidth) : 0;
       return View.inset !== before;
     },
+
+    /** Remember the home-indicator height the same way. Returns true when it changed. */
+    setInsetBottom(px, pixelWidth) {
+      const before = View.insetBottom;
+      View.insetBottom = px > 0 && pixelWidth > 0 ? Math.round((px * GB.CONFIG.width) / pixelWidth) : 0;
+      return View.insetBottom !== before;
+    },
+
+    /** How far the home screen's top strip moves from where the centred menu puts it, so it hugs the top of the usable screen (just below a notch). */
+    topEdgeShift() { return View.inset - View.extra / 2; },
+
+    /** The same for the bottom text: it hugs the bottom of the usable screen (just above the home indicator). */
+    bottomEdgeShift() { return View.extra / 2 - View.insetBottom; },
 
     /** The world y of the top of the usable screen (below the notch): where the score bar starts. */
     top() { return -View.extra + View.inset; },

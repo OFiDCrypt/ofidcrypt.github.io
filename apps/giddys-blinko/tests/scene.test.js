@@ -791,3 +791,16 @@ test('the profile picture and the trophy say accounts and leaderboards are comin
   assert.equal(scene.notice.isOpen, true, 'the trophy shows the same message while comingSoon is on');
   assert.equal(scene.leaderboard.isOpen, false);
 });
+
+test('the home screen hugs the top and bottom of a tall full-screen picture (below the notch, above the home indicator)', () => {
+  const was = [GB.View.extra, GB.View.inset, GB.View.insetBottom];
+  GB.View.extra = 0; GB.View.inset = 0; GB.View.insetBottom = 0;
+  assert.equal(GB.View.topEdgeShift(), 0);       // the plain 360 x 640 picture is unchanged
+  assert.equal(GB.View.bottomEdgeShift(), 0);
+  GB.View.extra = 120; GB.View.inset = 30; GB.View.insetBottom = 20;
+  const top = GB.View.topEdgeShift(), bottom = GB.View.bottomEdgeShift();
+  // menu container sits at shift() = -60; the strip's world top is then 26 - 60 + top: just under the notch (top() = -120 + 30)
+  assert.equal(26 + GB.View.shift() + top, GB.View.top() + 26);
+  assert.equal(626 + GB.View.shift() + bottom, 640 - 20 - 14);   // the hint line keeps its 14-unit margin above the home indicator
+  [GB.View.extra, GB.View.inset, GB.View.insetBottom] = was;
+});
