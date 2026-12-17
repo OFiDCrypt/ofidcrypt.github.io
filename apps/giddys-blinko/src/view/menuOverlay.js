@@ -300,7 +300,7 @@
       const span = o => ({ top: o.y - o.displayHeight * o.originY, bottom: o.y + o.displayHeight * (1 - o.originY) });
       if (!installed) {
         const barBottom = Math.max(...this.topBar.parts.map(o => span(o).bottom)) + sh, t = span(this.title);
-        const want = (barBottom + GB.View.line()) / 2, now = (t.top + t.bottom) / 2 + sh;
+        const want = (barBottom + (GB.CONFIG.menu.logoZone - GB.View.extra)) / 2, now = (t.top + t.bottom) / 2 + sh;
         this.title.setY(this.title.y + GB.clamp((want - now) / 2, 0, 20));   // halfway: centring it fully looked a touch low in Chrome
         return;
       }
