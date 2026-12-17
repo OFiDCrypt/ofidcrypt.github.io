@@ -84,19 +84,12 @@
       }
     }
 
-    /** A trumpet-like note: two slightly detuned saw waves through a low-pass filter that opens up on the attack (the "blat") and closes as it fades. */
-    brass({ freq, at, dur, gain = 0.16 }) {
-      const c = this.ctx, g = c.createGain(), f = c.createBiquadFilter();
-      f.type = 'lowpass'; f.Q.value = 2;
-      f.frequency.setValueAtTime(freq * 1.5, at);
-      f.frequency.exponentialRampToValueAtTime(freq * 6, at + 0.06);
-      f.frequency.exponentialRampToValueAtTime(freq * 3, at + dur);
-      g.gain.setValueAtTime(0.0001, at);
-      g.gain.exponentialRampToValueAtTime(gain, at + 0.03);
-      g.gain.setValueAtTime(gain, at + Math.max(0.03, dur - 0.08));
-      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-      f.connect(g); g.connect(this.master);
-      [0.996, 1.004].forEach(m => { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(freq * m, at); o.connect(f); o.start(at); o.stop(at + dur + 0.02); });
+    /** One hit of a wooden xylophone bar: a short ringing note with its bar overtones (about 3x and 6x the pitch) that die away quickly, and a tiny mallet click. */
+    xylo({ freq, at, gain = 0.26 }) {
+      this.tone({ type: 'sine', freq, at, dur: 0.42, gain, attack: 0.002 });
+      this.tone({ type: 'sine', freq: freq * 3, at, dur: 0.14, gain: gain * 0.45, attack: 0.002 });
+      this.tone({ type: 'sine', freq: freq * 6, at, dur: 0.06, gain: gain * 0.16, attack: 0.002 });
+      this.noise({ at, dur: 0.012, gain: gain * 0.25, from: 4500, to: 2500 });
     }
 
     noise({ at, dur, gain = 0.25, from = 3000, to = 600 }) {
@@ -181,26 +174,31 @@
     }
 
     /**
-     * On top of card(): a rarer card gets more, and all of it is loud enough to hear over the game. A card you did not own before (`isNew`) also gets applause after its fanfare, longer for a rarer card.
-     * Common: a bright two-note ping. Uncommon: a short trumpet fanfare ("ta-ta-TAA") with a shimmer. Rare: a longer five-note trumpet fanfare, a warm swell and a long glitter.
+     * The reveal fanfare on the end-of-game card screen (not for the small reveal in the corner during a round): a run of wooden xylophone notes that goes up
+     * and lands on a chord. Common: three notes. Uncommon: a seven-note run and a two-note finish. Rare: an eleven-note run, a four-note chord, a warm swell and a
+     * long glitter. A card you did not own before (`isNew`) also gets applause after the run, longer for a rarer card.
      */
     cardFlare(rarity, isNew = false) {
       const t = this.now(); if (t === null) return;
-      if (isNew) this.applause(t + (rarity === 'common' ? 0.55 : rarity === 'uncommon' ? 0.8 : 1.15), rarity === 'rare' ? 1.9 : rarity === 'uncommon' ? 1.4 : 1.1);   // a new card also gets applause, after its fanfare
+      const hz = semis => 523.25 * Math.pow(2, semis / 12);   // C5 and up
+      const run = (steps, gap, from, gain) => steps.forEach((s, i) => this.xylo({ freq: hz(s), at: t + from + i * gap, gain }));
+      let end;
       if (rarity === 'common') {
-        [12, 19].forEach((s, i) => this.tone({ type: 'triangle', freq: 440 * Math.pow(2, s / 12), at: t + 0.28 + i * 0.09, dur: 0.3, gain: 0.16 }));
-        return;
+        run([0, 4, 7], 0.09, 0.25, 0.28);
+        end = 0.25 + 0.27 + 0.3;
+      } else if (rarity === 'uncommon') {
+        run([0, 2, 4, 7, 9, 12, 16], 0.085, 0.25, 0.3);
+        run([19, 24], 0.1, 0.25 + 7 * 0.085 + 0.05, 0.3);   // the finish
+        this.noise({ at: t + 0.95, dur: 0.45, gain: 0.05, from: 9000, to: 5000 });
+        end = 1.2;
+      } else {
+        run([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24], 0.065, 0.25, 0.32);
+        [12, 16, 19, 24].forEach(s => this.xylo({ freq: hz(s), at: t + 0.25 + 11 * 0.065 + 0.08, gain: 0.3 }));   // the chord
+        [0, 7, 12].forEach(s => this.tone({ type: 'sine', freq: 165 * Math.pow(2, s / 12), at: t + 0.9, dur: 1.4, gain: 0.16, attack: 0.08 }));   // a warm swell underneath
+        this.noise({ at: t + 1.1, dur: 1.2, gain: 0.08, from: 10000, to: 4000 });   // a long glitter
+        end = 1.3;
       }
-      if (rarity === 'uncommon') {
-        [[392, 0, 0.11], [523.25, 0.13, 0.11], [659.25, 0.26, 0.55]].forEach(([freq, d, dur]) => this.brass({ freq, at: t + 0.25 + d, dur, gain: 0.2 }));
-        [19, 24].forEach((s, i) => this.tone({ type: 'triangle', freq: 440 * Math.pow(2, s / 12), at: t + 0.5 + i * 0.1, dur: 0.5, gain: 0.16 }));
-        this.noise({ at: t + 0.5, dur: 0.45, gain: 0.06, from: 9000, to: 5000 });
-        return;
-      }
-      [[261.63, 0, 0.1], [392, 0.1, 0.1], [523.25, 0.2, 0.1], [659.25, 0.3, 0.12], [783.99, 0.43, 0.95]].forEach(([freq, d, dur]) => this.brass({ freq, at: t + 0.25 + d, dur, gain: 0.24 }));
-      [0, 4, 7, 12, 16, 19, 24, 28, 31, 36].forEach((s, i) => this.tone({ type: 'triangle', freq: 330 * Math.pow(2, s / 12), at: t + 0.7 + i * 0.07, dur: 0.7, gain: 0.17 }));
-      [0, 7, 12].forEach(s => this.tone({ type: 'sine', freq: 165 * Math.pow(2, s / 12), at: t + 0.68, dur: 1.4, gain: 0.18, attack: 0.08 }));   // a warm swell underneath
-      this.noise({ at: t + 0.9, dur: 1.2, gain: 0.08, from: 10000, to: 4000 });   // a long glitter
+      if (isNew) this.applause(t + end - 0.1, rarity === 'rare' ? 1.9 : rarity === 'uncommon' ? 1.4 : 1.1);
     }
 
     /** A popped ball: a short falling pluck and a puff of air. */

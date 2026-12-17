@@ -157,17 +157,17 @@ test('the streak start is a whoosh with a crackle and a chime, and it grows with
   } finally { cleanup(); }
 });
 
-test('card reveals get louder and fancier with rarity: common pings, uncommon has a trumpet fanfare, rare more, and a new card is applauded', () => {
+test('the card fanfare is a wooden xylophone run that grows with rarity, and a new card is applauded', () => {
   const log = fakeAudio();
   try {
     const s = new GB.Sound(() => ({ soundEffects: true })); s.unlock();
-    const count = (rarity, isNew) => { log.oscillators.length = 0; log.noises = 0; s.cardFlare(rarity, isNew); return { osc: log.oscillators.length, noises: log.noises }; };
-    const common = count('common'), uncommon = count('uncommon'), rare = count('rare');
-    assert.ok(common.osc >= 2, 'common is a two-note ping');
-    assert.ok(uncommon.osc > common.osc && rare.osc > uncommon.osc, 'each rarity adds more');
-    const sawsUncommon = (() => { log.oscillators.length = 0; s.cardFlare('uncommon'); return log.oscillators.filter(o => o.type === 'sawtooth').length; })();
-    assert.ok(sawsUncommon >= 6, 'uncommon plays a three-note trumpet fanfare (two saws each)');
-    assert.ok(count('uncommon', true).noises > uncommon.noises + 30, 'a new card is applauded (lots of clap pops)');
-    assert.ok(count('rare', true).noises > count('common', true).noises, 'longer applause for a rarer card');
+    const run = (rarity, isNew) => { log.oscillators.length = 0; log.noises = 0; s.cardFlare(rarity, isNew); return { osc: log.oscillators.length, noises: log.noises, saws: log.oscillators.filter(o => o.type === 'sawtooth').length }; };
+    const common = run('common'), uncommon = run('uncommon'), rare = run('rare');
+    assert.equal(common.saws + uncommon.saws + rare.saws, 0, 'wooden bars, no brass');
+    assert.ok(common.osc >= 9, 'common: three notes, three tones each');
+    assert.ok(uncommon.osc >= 27 && uncommon.osc > common.osc, 'uncommon: nine notes');
+    assert.ok(rare.osc >= 45 && rare.osc > uncommon.osc, 'rare: fifteen notes and a swell');
+    assert.ok(run('uncommon', true).noises > uncommon.noises + 30, 'a new card is applauded (lots of clap pops)');
+    assert.ok(run('rare', true).noises > run('common', true).noises, 'longer applause for a rarer card');
   } finally { cleanup(); }
 });

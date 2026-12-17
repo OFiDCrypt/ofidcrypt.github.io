@@ -1,7 +1,7 @@
 /**
  * CARD SHOWCASE: what happens on the end-of-game screen when cards were collected.
  *   1. The results hold for a few seconds with the cards shown small under the balls and coins.
- *   2. The panel's rules and edge glow; the headings slide out to the left, the rows
+ *   2. The panel's edge glows; the headings slide out to the left, the rows
  *      and rules rise with it and merge into that edge, while the first card grows to the middle of the space.
  *   3. The card flips over to show its face and its rarity label.
  *   4. Every different card in turn zooms in toward the camera and slams down onto the pile (a shake, a ring, its own rarity label).
@@ -72,12 +72,12 @@
       const shade = this.add(GB.ui.coverRect(scene, 0x000000, 0).setDepth(11));
       this.tween({ targets: shade, alpha: 0.55, duration: 900 });
 
-      // First the panel lights up: a soft glow on its edge and on every rule inside it (it stays until the panel fades away).
+      // First the panel's edge lights up with a soft glow (it stays until the panel fades away). The rules inside it do not glow.
       const fr = banner.frame, rules = banner.extra.filter(o => o.type === 'Rectangle' && o.height <= 3 && !banner.cardParts.includes(o));
       const border = this.add(scene.add.graphics().setDepth(4.5).setBlendMode('ADD').setAlpha(0));
       border.lineStyle(10, fr.accent, 0.35).strokeRoundedRect(fr.x, fr.y, fr.w, fr.h, 28);
       border.lineStyle(4, fr.accent, 0.9).strokeRoundedRect(fr.x, fr.y, fr.w, fr.h, 28);
-      const glows = rules.map(r => this.add(scene.add.image(r.x, r.y, 'fx/glow').setDepth(5.5).setBlendMode('ADD').setTint(fr.accent).setDisplaySize(r.width * 1.1, 22).setAlpha(0)));
+      const glows = [];   // only the panel's edge glows; the thin rules inside it stay plain
       this.tween({ targets: [border, ...glows], alpha: 1, duration: 320, ease: 'Sine.easeOut' });
       this.later(380, () => this.sweep(fr, rules, glows, border, first));
     }
@@ -92,17 +92,19 @@
 
       // Everything above the CARDS line (the title, the rows, the rules) rises and merges into the top edge. Everything below it (the bottom line, the total
       // and the rest) drops and merges into the bottom edge, so the cards are left clear in the middle. The edge flares as they arrive.
+      // How fast they go depends on the panel's height: in a short panel the growing card reaches them sooner, so they must be quicker (see pace()).
       const lineY = banner.cardsLineY, bottom = fr.y + fr.h - 2, top = fr.y + 2;
+      const thumb = banner.thumbs.find(t => t.kind === first.kind.id) || banner.thumbs[0];
       const loose = banner.extra.filter(o => !banner.cardParts.includes(o) && !banner.headings.includes(o)).concat([banner.text, banner.countdown]);
       const down = loose.filter(o => o.y > lineY), up = loose.filter(o => o.y <= lineY);
-      up.forEach(o => this.tween({ targets: o, y: top, duration: 760, delay: 180, ease: 'Quad.easeIn' }));
-      down.forEach(o => this.tween({ targets: o, y: bottom, duration: 760, delay: 120, ease: 'Quad.easeIn' }));
-      loose.forEach(o => this.tween({ targets: o, alpha: 0, duration: 520, delay: 300, ease: 'Quad.easeIn' }));
-      glows.forEach((g, i) => this.tween({ targets: g, alpha: 0, y: rules[i].y > lineY ? bottom : top, duration: 760, delay: 150, ease: 'Quad.easeIn' }));
+      const k = this.pace(fr.h);
+      up.forEach(o => this.tween({ targets: o, y: top, duration: 760 * k, delay: 180 * k, ease: 'Quad.easeIn' }));
+      down.forEach(o => this.tween({ targets: o, y: bottom, duration: 760 * k, delay: 120 * k, ease: 'Quad.easeIn' }));
+      loose.forEach(o => this.tween({ targets: o, alpha: 0, duration: 520 * k, delay: 300 * k, ease: 'Quad.easeIn' }));
+      glows.forEach((g, i) => this.tween({ targets: g, alpha: 0, y: rules[i].y > lineY ? bottom : top, duration: 760 * k, delay: 150 * k, ease: 'Quad.easeIn' }));
       this.tween({ targets: border, alpha: 0.55, yoyo: true, duration: 150, delay: 640 });   // the edge flares as the rows arrive; done before the panel fades
 
       // The first card's small picture grows into the middle of the space.
-      const thumb = banner.thumbs.find(t => t.kind === first.kind.id) || banner.thumbs[0];
       const card = this.add(scene.add.image(thumb.x, thumb.y, this.key('cardBack')).setDepth(14));
       card.setDisplaySize(thumb.w, thumb.h);
       thumb.image.setVisible(false);
@@ -115,6 +117,16 @@
           this.tween({ targets: [banner.panel, border, ...banner.cardParts.filter(o => o !== thumb.image)], alpha: 0, duration: 400 });
           this.later(250, () => this.slamNew(first, () => this.later(first.isNew ? 350 : 0, () => this.flip(card, first, () => this.begin(card, first)))));
         } });
+    }
+
+    /**
+     * How fast the rising and dropping lines go (1 = the normal pace, smaller = quicker), from the panel's height. A tall panel (many rows, about 390 high)
+     * has plenty of room, so the lines keep the normal pace and stay clear of the growing card. A short one (cards only, about 270) has the card reach the lines
+     * sooner, so they go quicker, up to 2.5 times as fast, and are away before the card gets to them.
+     */
+    pace(frameH) {
+      const cfg = GB.CONFIG.showcase;
+      return GB.clamp((frameH - cfg.paceShort) / (cfg.paceTall - cfg.paceShort), cfg.paceMin, 1);
     }
 
     key(slot) { return GB.texKey(this.scene.theme, slot); }

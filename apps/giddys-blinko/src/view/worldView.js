@@ -266,7 +266,7 @@
         if (scene.hud) scene.hud.fx.points(evt.data.points, { gold: !!kind.rare });   // gold grows like a Pow!, silver just shows
       } else {   // card_collected
         fx.glow(scene, at.x, at.y - 10, 0xf5c542);
-        if (scene.sfx) { scene.sfx.card(); scene.sfx.cardFlare(kind.rarity, !!evt.isNew); }
+        if (scene.sfx) scene.sfx.card();   // the corner reveal during a round is just the flip shimmer; the fanfare is saved for the end-of-game card screen
         fx.cardReveal(scene, { backKey: this.key('cardBack'), faceKey: this.key(kind.slot), kind, isNew: !!evt.isNew, ...GB.CONFIG.card.reveal, top: GB.View.top() + GB.CONFIG.card.reveal.top });   // the card hangs below the timer: its top edge 56 below the top of the score bar, wherever that is on this screen
       }
     }

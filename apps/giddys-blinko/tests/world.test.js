@@ -213,3 +213,17 @@ test('a crate of balls releases ballCount balls that all count when caught', () 
   assert.equal(world.ballPoints(), 3 * GB.CONFIG.scoring.ballPoints, 'every caught ball is a bouncy ball worth ballPoints');
   assert.equal(world.points(), 30);
 });
+
+test('a random-start spike begins each round somewhere along its path, the same for the same seed', () => {
+  const level = emptyLevel({ spikes: [{ x: 40, y: 200, speed: 70, randomStart: true }, { x: 100, y: 300, speed: 0 }] });
+  const starts = new Set();
+  for (let seed = 1; seed <= 40; seed++) {
+    const a = new GB.World(level, () => {}); a.reset(seed);
+    const b = new GB.World(level, () => {}); b.reset(seed);
+    assert.equal(a.spikes[0].x, b.spikes[0].x, 'same seed, same start');
+    assert.ok(a.spikes[0].x >= GB.CONFIG.spike.edgeMargin && a.spikes[0].x <= GB.CONFIG.width - GB.CONFIG.spike.edgeMargin, 'inside its path');
+    assert.equal(a.spikes[1].x, 100, 'a spike without randomStart keeps its fixed start');
+    starts.add(Math.round(a.spikes[0].x / 10));
+  }
+  assert.ok(starts.size > 10, 'the start varies from round to round');
+});
