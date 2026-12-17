@@ -25,6 +25,7 @@
       if (logo && scene.textures.exists(logo.path)) {
         // The logo picture takes the title's place; the same spot, so it lifts and hugs the edges like the text did.
         this.title = scene.add.image(GB.CONFIG.width / 2, 78, logo.path);
+        this.title.noLift = true;   // the picture stays where it sits in a browser tab: full screen does not lift it
         this.title.setScale(logo.width / this.title.width);
       } else {
         this.title = this.text(GB.CONFIG.width / 2, 78, theme.title, { fontSize: '36px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
@@ -220,7 +221,7 @@
       // ground line), instead of floating with the centred menu: in a full-screen or installed app there are no browser bars to leave room for.
       const top = GB.View.topEdgeShift(), bottom = GB.View.bottomEdgeShift();
       if (!Number.isFinite(this.title.baseY)) this.title.baseY = this.title.y;
-      this.title.setY(this.title.baseY + GB.View.titleLift());
+      this.title.setY(this.title.baseY + (this.title.noLift ? 0 : GB.View.titleLift()));
       this.topBar.parts.forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + top); });
       [this.bestTimeLabel, this.bestTime, this.bestScoreLabel, this.bestScore].forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + bottom); });
       if (!Number.isFinite(this.hintText.baseY)) this.hintText.baseY = this.hintText.y;

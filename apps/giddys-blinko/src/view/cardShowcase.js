@@ -1,7 +1,8 @@
 /**
  * CARD SHOWCASE: what happens on the end-of-game screen when cards were collected.
  *   1. The results hold for a few seconds with the cards shown small under the balls and coins.
- *   2. A glowing line drags up the panel and hides the balls and coins while the first card grows to the middle of the space.
+ *   2. The panel's rules and edge glow; the headings slide out to the left, the rows
+ *      and rules rise with it and merge into that edge, while the first card grows to the middle of the space.
  *   3. The card flips over to show its face and its rarity label.
  *   4. Every different card in turn zooms in toward the camera and slams down onto the pile (a shake, a ring, its own rarity label).
  *   5. Swipe left or right to browse the cards; tap to go back to the results (balls and coins, with the small cards underneath).
@@ -71,13 +72,30 @@
       const shade = this.add(GB.ui.coverRect(scene, 0x000000, 0).setDepth(11));
       this.tween({ targets: shade, alpha: 0.55, duration: 900 });
 
-      // The line rides up from the CARDS heading to the top, and the balls and coins fade as it passes.
-      const y0 = banner.cardsLineY, y1 = GB.View.top() + 26;
-      const line = this.add(scene.add.rectangle(width / 2, y0, width, 3, 0xffd23a).setDepth(12));
-      const glow = this.add(scene.add.image(width / 2, y0, 'fx/glow').setDepth(12).setBlendMode('ADD').setTint(0xe2399f).setDisplaySize(width * 1.3, 46));
-      this.tween({ targets: [line, glow], y: y1, duration: 1000, ease: 'Quad.easeInOut', onComplete: () => this.tween({ targets: [line, glow], alpha: 0, duration: 300 }) });
-      const stats = banner.extra.filter(o => !banner.cardParts.includes(o)).concat([banner.text, banner.countdown]);
-      this.tween({ targets: stats, alpha: 0, duration: 650, delay: 150 });
+      // First the panel lights up: a soft glow on its edge and on every rule inside it (it stays until the panel fades away).
+      const fr = banner.frame, rules = banner.extra.filter(o => o.type === 'Rectangle' && o.height <= 3 && !banner.cardParts.includes(o));
+      const border = this.add(scene.add.graphics().setDepth(4.5).setBlendMode('ADD').setAlpha(0));
+      border.lineStyle(10, fr.accent, 0.35).strokeRoundedRect(fr.x, fr.y, fr.w, fr.h, 28);
+      border.lineStyle(4, fr.accent, 0.9).strokeRoundedRect(fr.x, fr.y, fr.w, fr.h, 28);
+      const glows = rules.map(r => this.add(scene.add.image(r.x, r.y, 'fx/glow').setDepth(5.5).setBlendMode('ADD').setTint(fr.accent).setDisplaySize(r.width * 1.1, 22).setAlpha(0)));
+      this.tween({ targets: [border, ...glows], alpha: 1, duration: 320, ease: 'Sine.easeOut' });
+      this.later(380, () => this.sweep(fr, rules, glows, border, first));
+    }
+
+    /** Step 2 proper: headings slide out left, rules and rows rise into the top edge, the first card grows. */
+    sweep(fr, rules, glows, border, first) {
+      const scene = this.scene, banner = scene.banner, cfg = GB.CONFIG.showcase;
+
+      // The COINS / CARDS headings (and the card points at the right) slide out of the panel, fading.
+      banner.headings.forEach(h => this.tween({ targets: h, x: h.x - 110, alpha: 0, duration: 420, ease: 'Quad.easeIn' }));
+      banner.cardParts.filter(o => o.type === 'Rectangle' || (o.type === 'Text' && o.originX === 1)).forEach(o => this.tween({ targets: o, alpha: 0, duration: 380 }));
+
+      // The rows, the rules and the title rise with it and merge into the top edge, where the edge flares as they arrive.
+      const rise = banner.extra.filter(o => !banner.cardParts.includes(o) && !banner.headings.includes(o)).concat([banner.text, banner.countdown]);
+      rise.forEach((o, i) => this.tween({ targets: o, y: fr.y + 2, duration: 760, delay: 120 + (o.y > banner.cardsLineY ? 0 : 60), ease: 'Quad.easeIn' }));
+      rise.forEach(o => this.tween({ targets: o, alpha: 0, duration: 520, delay: 300, ease: 'Quad.easeIn' }));
+      this.tween({ targets: glows, alpha: 0, y: fr.y + 2, duration: 760, delay: 120, ease: 'Quad.easeIn' });
+      this.tween({ targets: border, alpha: 0.55, yoyo: true, duration: 150, delay: 640 });   // the edge flares as the rows arrive; done before the panel fades
 
       // The first card's small picture grows into the middle of the space.
       const thumb = banner.thumbs.find(t => t.kind === first.kind.id) || banner.thumbs[0];
@@ -89,7 +107,8 @@
       this.tween({ targets: grow, t: 1, duration: 950, ease: 'Quad.easeInOut',
         onUpdate: () => card.setPosition(thumb.x + (this.cx - thumb.x) * grow.t, thumb.y + (this.cy - thumb.y) * grow.t).setScale(sx + (tx - sx) * grow.t, sy + (ty - sy) * grow.t),
         onComplete: () => {
-          this.tween({ targets: [banner.panel, ...banner.cardParts.filter(o => o !== thumb.image)], alpha: 0, duration: 400 });
+          scene.tweens.killTweensOf(border);
+          this.tween({ targets: [banner.panel, border, ...banner.cardParts.filter(o => o !== thumb.image)], alpha: 0, duration: 400 });
           this.later(250, () => this.slamNew(first, () => this.later(first.isNew ? 350 : 0, () => this.flip(card, first, () => this.begin(card, first)))));
         } });
     }

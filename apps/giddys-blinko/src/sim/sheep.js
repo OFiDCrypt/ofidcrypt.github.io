@@ -52,7 +52,9 @@
         if (this.timer <= 0) {
           this.airborne = true;
           this.vy = k.jumpVy;
-          this.spin = (rng.next() < 0.5 ? -1 : 1) * k.spin;
+          // One whole roll per jump, paced to the time in the air, so she is back on her feet exactly as she lands (never on her head part way round).
+          const airtime = 2 * Math.abs(k.jumpVy) / GB.CONFIG.physics.gravity;
+          this.spin = (rng.next() < 0.5 ? -1 : 1) * (2 * Math.PI * (k.turns || 1)) / airtime;
         }
         return;
       }

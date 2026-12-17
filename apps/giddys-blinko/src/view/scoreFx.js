@@ -69,7 +69,7 @@
           fontSize: '30px', fontStyle: 'bold', color: '#ffe36a', stroke: '#7a1d00', strokeThickness: 6,
         }).setOrigin(0.5).setDepth(7);
       }
-      const t = this.streakText, b = GB.CONFIG.hud.streakBonus;
+      const t = this.streakText, b = GB.CONFIG.hud.streakBonus, sc = GB.CONFIG.streak, bn = sc.banner;
       if (!this.bonusText) {   // the "2x POINTS" line: its own text, centred under the streak, so only the streak grows
         this.bonusText = GB.ui.text(scene, GB.CONFIG.width / 2, 0, '', {
           fontSize: b.size + 'px', fontStyle: 'bold', color: b.color, stroke: b.stroke, strokeThickness: 4,
@@ -79,15 +79,74 @@
       scene.tweens.killTweensOf(t); scene.tweens.killTweensOf(bonus);
       if (this.streakTimer) this.streakTimer.remove(false);
       t.setY(this.hud.dy + 150);   // 150 below the top of the score bar, wherever that is on this screen
-      t.setText(`STREAK x${n}`).setVisible(true).setAlpha(1).setScale(scale * 0.7);
+      t.setText(`STREAK x${n}`).setVisible(true).setAlpha(1);
+      // It never grows wider than the screen: past that it gets thicker, hotter and more on fire instead.
+      scale = Math.min(scale, bn.maxWidth / Math.max(1, t.width));
+      const heat = GB.clamp((n - sc.min) / Math.max(1, bn.flameMax - sc.min), 0, 1);
+      if (t.setStroke) t.setStroke('#7a1d00', 6 + Math.round(bn.strokeExtra * heat));
+      t.setColor(GB.Color.mix('#ffe36a', '#ffb347', heat));
+      t.setScale(scale * 0.7).setAngle(0);
       // Sits just under the streak at its full size (the streak grows from its centre, so leave room for that).
       bonus.setText(`${multiplier}x POINTS`).setVisible(multiplier > 1).setAlpha(1).setY(t.y + (t.height * scale) / 2 + 2);
       scene.tweens.add({ targets: t, scale, duration: 140, ease: 'Back.easeOut' });
-      this.streakTimer = scene.time.delayedCall(hideMs, () => scene.tweens.add({ targets: [t, bonus], alpha: 0, duration: 250, onComplete: () => { t.setVisible(false); bonus.setVisible(false); } }));
+      const flames = this.flames(t, scale, heat, multiplier, sc.tiers.some(x => x.from === n));
+      if (n === sc.min) this.streakStart(t, scale);
+      this.streakTimer = scene.time.delayedCall(hideMs, () => scene.tweens.add({ targets: [t, bonus, ...flames], alpha: 0, duration: 250, onComplete: () => {
+        t.setVisible(false); bonus.setVisible(false);
+        flames.forEach(f => { scene.tweens.killTweensOf(f); f.setVisible(false); });
+      } }));
+    }
+
+    /**
+     * The streak just began: a happy kick, like the pop shake but a celebration. The screen jolts, the text wobbles and a gold glow ring of
+     * gold sparks flies out from it.
+     */
+    streakStart(t, scale) {
+      const scene = this.scene, bn = GB.CONFIG.streak.banner;
+      if (!GB.Motion.on(scene)) return;
+      scene.cameras.main.shake(bn.startShakeMs, bn.startShakeStrength);
+      scene.tweens.add({ targets: t, angle: { from: -7, to: 0 }, duration: 380, ease: 'Elastic.easeOut' });
+      GB.Effects.ensureGlow(scene);
+      const ring = scene.add.image(t.x, t.y, 'fx/glow').setDepth(6.4).setBlendMode('ADD').setTint(bn.startGlow).setAlpha(0.85).setScale(0.3);
+      scene.tweens.add({ targets: ring, scale: 2.4, alpha: 0, duration: 520, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
+      GB.Effects.sparkle(scene, t.x, t.y, { count: 16, radius: Math.min(120, t.width * scale * 0.5), duration: 560, color: bn.startGlow });
+    }
+
+    /**
+     * Fire behind the STREAK text: a wide red halo and a hot yellow core that flicker, taller and wider the longer the run (`heat` 0..1), in the colour of the
+     * current multiple. A new multiple (`burst`) sends a big burst of flames up from the text; every other catch puffs a few (more with the heat).
+     * Returns the two flame layers so the banner can fade them with the text.
+     */
+    flames(t, scale, heat, multiplier, burst) {
+      const scene = this.scene, cf = GB.CONFIG.streak.fire, tiers = GB.CONFIG.streak.tiers;
+      GB.Effects.ensureGlow(scene);
+      if (!this.flameHalo) {
+        this.flameHalo = scene.add.image(0, 0, 'fx/glow').setDepth(6.5).setBlendMode('ADD');
+        this.flameCore = scene.add.image(0, 0, 'fx/glow').setDepth(6.6).setBlendMode('ADD');
+      }
+      const tier = GB.clamp(tiers.findIndex(x => x.x === multiplier), 0, cf.colors.length - 1), halo = this.flameHalo, core = this.flameCore;
+      const w = t.width * scale, h = t.height * scale;
+      [halo, core].forEach(f => { scene.tweens.killTweensOf(f); f.setVisible(true).setPosition(t.x, t.y - h * 0.1); });
+      halo.setTint(cf.colors[tier]).setDisplaySize(w * (1.15 + 0.2 * heat), h * (1.7 + 0.8 * heat)).setAlpha(burst ? 0.95 : 0.5 + 0.15 * heat);
+      core.setTint(cf.core).setDisplaySize(w * 0.95, h * (1.2 + 0.7 * heat)).setAlpha(0.5);
+      [halo, core].forEach(f => scene.tweens.add({ targets: f, scaleY: f.scaleY * 1.14, scaleX: f.scaleX * 1.04, duration: 130 + Math.random() * 60, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }));
+      if (burst) scene.tweens.add({ targets: halo, alpha: 0.6 + 0.15 * heat, duration: 500, ease: 'Quad.easeOut' });
+      // Flames rising off the text: a burst at each new multiple, a few puffs on every other catch.
+      const count = burst ? 16 + Math.round(10 * heat) : 2 + Math.round(6 * heat), colors = [cf.colors[tier], 0xffb02e, cf.core];
+      for (let i = 0; i < count; i++) {
+        const x = t.x + (Math.random() - 0.5) * w * 0.95, y = t.y + h * 0.15, rise = (burst ? 60 : 36) + Math.random() * (burst ? 70 : 44) + 30 * heat;
+        const puff = scene.add.image(x, y, 'fx/glow').setDepth(6.7).setBlendMode('ADD').setTint(colors[i % 3]).setAlpha(0.9).setScale((burst ? 0.22 : 0.15) + Math.random() * 0.1);
+        scene.tweens.add({ targets: puff, x: x + (Math.random() - 0.5) * 26, y: y - rise, alpha: 0, scale: 0.03, duration: 420 + Math.random() * 380, ease: 'Quad.easeOut', onComplete: () => puff.destroy() });
+      }
+      return [halo, core];
     }
 
     /** Hides what is left on screen (when the HUD is hidden on the home screen). */
-    hide() { if (this.streakText) this.streakText.setVisible(false); if (this.bonusText) this.bonusText.setVisible(false); }
+    hide() {
+      if (this.streakText) this.streakText.setVisible(false);
+      if (this.bonusText) this.bonusText.setVisible(false);
+      [this.flameHalo, this.flameCore].forEach(f => { if (f) { this.scene.tweens.killTweensOf(f); f.setVisible(false); } });
+    }
 
     /** "New Best Time!" (kind 'time') or "New Best Score!" (kind 'score') slides in from the right edge, holds, and slides back out. They share the
      *  row of the points: the score one sits right after the points text, the time one is right-aligned under the clock, so each fits its own
