@@ -15,7 +15,7 @@
       const { width } = GB.CONFIG;
       this.scene = scene;
       this.ballName = theme.ballName || 'ball';
-      const base = { fontFamily: 'sans-serif', fontStyle: 'bold', stroke: '#00000066', strokeThickness: 3 };
+      const base = { fontStyle: 'bold', stroke: '#00000066', strokeThickness: 3 };
       const mk = (x, y, size, origin) => GB.ui.text(scene, x, y, '', Object.assign({ fontSize: size + 'px', color: theme.colors.hudText }, base)).setOrigin(origin[0], origin[1]).setDepth(6);
       this.text = mk(0, 0, 17, [0, 0]);                    // "Balls 2/"
       this.ballsTarget = mk(0, 0, 28, [0, 0]);             // "30"
@@ -25,9 +25,12 @@
       this.points = mk(0, 0, 17, [0, 0]);                  // "Points: 0"
       this.fx = new GB.ScoreFx(scene, this);   // the animated numbers and banners (points, +1/-1, streak)
       this.parts = [this.text, this.ballsTarget, this.lostText, this.lostTarget, this.timer, this.points];
-      this.hint = GB.ui.text(scene, width / 2, 90, `Tap the sky to drop a ${this.ballName}`, { fontFamily: 'sans-serif', fontSize: '18px', color: theme.colors.hintText }).setOrigin(0.5).setDepth(6);
+      this.hint = GB.ui.text(scene, width / 2, 90, `Tap the sky to drop a ${this.ballName}`, { fontSize: '18px', color: theme.colors.hintText }).setOrigin(0.5).setDepth(6);
       this.place();
     }
+
+    /** The counter's name: the dropping item in plural with a capital, e.g. "Balls", "Gloves". */
+    label() { return this.ballName.charAt(0).toUpperCase() + this.ballName.slice(1) + 's'; }
 
     /**
      * Put the score bar at the top of the screen (below the notch, whatever shape the phone is) and space its three blocks evenly: Balls,
@@ -37,7 +40,7 @@
     place() {
       const { width } = GB.CONFIG, margin = 12;
       const top = this.dy = GB.View.top();
-      const label = this.ballName.charAt(0).toUpperCase() + this.ballName.slice(1) + 's';
+      const label = this.label();
       const measure = (t, s) => { t.setText(s); return t.width; };
       const widest = { balls: measure(this.text, `${label} 88/`) + measure(this.ballsTarget, '88'), lost: measure(this.lostText, 'Lost 88/') + measure(this.lostTarget, '88'), timer: measure(this.timer, '88.8s') };
       this.last = null;   // the next update() draws the real text again
@@ -77,7 +80,7 @@
       });
     }
 
-    /** "New Best Time!" (kind 'time', in the timer area) or "New Best Score!" (kind 'score', under the points) slams in. */
+    /** "New Best Time!" (under the clock) or "New Best Score!" (right of the points) slides in from the right, one after the other. */
     newBest(kind = 'time') { this.stopGlow(kind === 'score' ? 'points' : 'timer'); return this.fx.newBest(kind); }
 
     /** Recolour for another character. */
@@ -99,7 +102,7 @@
      */
     update({ caught, lost, elapsed, points, ballsToWin = GB.CONFIG.rules.ballsToWin, maxLost = GB.CONFIG.rules.maxLost, end = null }) {
       const rules = GB.CONFIG.rules;
-      const label = this.ballName.charAt(0).toUpperCase() + this.ballName.slice(1) + 's';
+      const label = this.label();
       const key = [label, caught, lost, elapsed.toFixed(1), points, ballsToWin, maxLost, end].join('|');
       if (key === this.last) return;
       this.last = key;
@@ -109,7 +112,7 @@
       const ballsColor = ramp([[0, home], [z.balls.average, c.average], [z.balls.good, c.good]], share(caught, ballsToWin));
       const swing = (now, start, goodWhenLower) => {   // -1..1: how far (in steps of 3) the value has moved, positive = in the player's favour
         const moved = goodWhenLower ? start - now : now - start;
-        return Math.max(-1, Math.min(1, moved / z.swingSteps));
+        return GB.clamp(moved / z.swingSteps, -1, 1);
       };
       const target = s => (s >= 0 ? GB.Color.mix(home, c.good, s) : GB.Color.mix(home, c.danger, -s));
       // The final display (end = 'won' | 'lost'): both numbers of the counter that decided the round take its colour, green for a win, red for a loss.

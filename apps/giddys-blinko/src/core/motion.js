@@ -13,6 +13,8 @@
       try { return !!(globalThis.matchMedia && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
     },
     enabled(settings) { return !(settings && settings.motionEffects === false) && !GB.Motion.phoneReducesMotion(); },
+    /** The same check for a scene (reads the scene's settings): the one-liner views use before starting an optional animation. */
+    on(scene) { return GB.Motion.enabled((scene && scene.settings) || {}); },
     /** Apply the current choice to a scene. Call again when the setting changes. */
     apply(scene, settings) {
       if (scene && scene.tweens) scene.tweens.timeScale = GB.Motion.enabled(settings) ? 1 : FAST;

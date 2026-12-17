@@ -53,12 +53,12 @@
           if (!chests.some(c => Math.abs(c.x - x) < GB.CONFIG.chest.width / 2 + r)) target = { p, x };
         }
       }
-      const up = Math.max(0, Math.min(apexLimit, rng.between(...k.upDownPx)));
+      const up = GB.clamp(rng.between(...k.upDownPx), 0, apexLimit);
       if (target) {
         const y1 = this.restY(target.p), dist = GB.len(target.x - this.x, y1 - this.y);
         const rise = Math.max(0, this.y - y1);
         this.platform = target.p;
-        this.hop = { t: 0, d: Math.max(0.6, dist / k.hopSpeed), x0: this.x, y0: this.y, x1: target.x, y1, h: Math.max(0, Math.min(apexLimit, Math.max(40, rise + 36))) };
+        this.hop = { t: 0, d: Math.max(0.6, dist / k.hopSpeed), x0: this.x, y0: this.y, x1: target.x, y1, h: GB.clamp(Math.max(40, rise + 36), 0, apexLimit) };
       } else {
         this.hop = { t: 0, d: 0.45 + up / k.hopSpeed, x0: this.x, y0: this.y, x1: this.x, y1: this.y, h: up };
       }

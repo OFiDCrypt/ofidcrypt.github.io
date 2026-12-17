@@ -39,7 +39,7 @@
 
     add(obj) { this.objs.push(obj); return obj; }
     later(ms, fn) { const t = this.scene.time.delayedCall(ms, fn); this.timers.push(t); return t; }
-    motion() { return GB.Motion.enabled(this.scene.settings || {}); }
+    motion() { return GB.Motion.on(this.scene); }
     tween(config) { return this.scene.tweens.add(config); }
 
     /** Begin: `entries` from CardShowcase.entries, `done` runs when the player taps to go back to the results. */
@@ -104,7 +104,7 @@
       if (this.newText) { this.scene.tweens.killTweensOf(this.newText); this.newText.destroy(); this.newText = null; }
       if (!entry.isNew) { if (done) done(); return; }
       const scene = this.scene, y = this.cy - GB.CONFIG.showcase.cardH / 2 - 44;
-      const t = this.newText = this.add(GB.ui.text(scene, this.cx, y, 'NEW CARD!', { fontFamily: 'sans-serif', fontSize: '34px', fontStyle: 'bold', color: '#ffe36a', stroke: '#7a1d00', strokeThickness: 6 }).setOrigin(0.5).setDepth(31));
+      const t = this.newText = this.add(GB.ui.text(scene, this.cx, y, 'NEW CARD!', { fontSize: '34px', fontStyle: 'bold', color: '#ffe36a', stroke: '#7a1d00', strokeThickness: 6 }).setOrigin(0.5).setDepth(31));
       if (t.setShadow) t.setShadow(0, 0, '#ff9a1f', 12, false, true);
       t.setScale(4).setAlpha(0);
       this.tween({ targets: t, alpha: 1, scale: 1.15, duration: 300, ease: 'Quad.easeIn', onComplete: () => {   // rush in from the camera, then slam down
@@ -172,14 +172,14 @@
       if (!keepNew) {   // browsing to a card: its NEW CARD! label is shown without the slam (or removed for a card the player already had)
         if (this.newText) { scene.tweens.killTweensOf(this.newText); this.newText.destroy(); this.newText = null; }
         if (entry.isNew) {
-          this.newText = this.add(GB.ui.text(scene, this.cx, this.cy - cfg.cardH / 2 - 44, 'NEW CARD!', { fontFamily: 'sans-serif', fontSize: '34px', fontStyle: 'bold', color: '#ffe36a', stroke: '#7a1d00', strokeThickness: 6 }).setOrigin(0.5).setDepth(31));
+          this.newText = this.add(GB.ui.text(scene, this.cx, this.cy - cfg.cardH / 2 - 44, 'NEW CARD!', { fontSize: '34px', fontStyle: 'bold', color: '#ffe36a', stroke: '#7a1d00', strokeThickness: 6 }).setOrigin(0.5).setDepth(31));
           if (this.newText.setShadow) this.newText.setShadow(0, 0, '#ff9a1f', 12, false, true);
           this.newText.setScale(0.6); this.tween({ targets: this.newText, scale: 1, duration: 240, ease: 'Back.easeOut' });
         }
       }
       const top = this.cy + cfg.cardH / 2 + gap;
-      this.tag = this.add(GB.ui.text(scene, this.cx, top, st.tag, { fontFamily: 'sans-serif', fontSize: Math.round(st.tagSize * 1.3) + 'px', fontStyle: 'bold', color: st.color, stroke: st.stroke, strokeThickness: 4 }).setOrigin(0.5, 0).setDepth(30));
-      this.info = this.add(GB.ui.text(scene, this.cx, top + this.tag.height + gap, `${kind.name}${entry.count > 1 ? `  x${entry.count}` : ''}\n+${kind.points}`, { fontFamily: 'sans-serif', fontSize: '15px', fontStyle: 'bold', color: '#ffe9a8', align: 'center', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(30));
+      this.tag = this.add(GB.ui.text(scene, this.cx, top, st.tag, { fontSize: Math.round(st.tagSize * 1.3) + 'px', fontStyle: 'bold', color: st.color, stroke: st.stroke, strokeThickness: 4 }).setOrigin(0.5, 0).setDepth(30));
+      this.info = this.add(GB.ui.text(scene, this.cx, top + this.tag.height + gap, `${kind.name}${entry.count > 1 ? `  x${entry.count}` : ''}\n+${kind.points}`, { fontSize: '15px', fontStyle: 'bold', color: '#ffe9a8', align: 'center', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(30));
       this.tag.setScale(0.4); this.tween({ targets: this.tag, scale: 1, duration: 280, ease: 'Back.easeOut' });
       if (st.aura !== null) {
         this.aura = this.add(scene.add.image(this.cx, this.cy, 'fx/glow').setDepth(10.5).setBlendMode('ADD').setScale(cfg.cardW * 2.6 / 128).setAlpha(st.auraAlpha));
@@ -200,12 +200,12 @@
       const scene = this.scene, n = this.entries.length;
       this.busy = false;
       const h = GB.View.top() + 0;
-      this.hint = this.add(GB.ui.text(scene, this.cx, GB.CONFIG.height - 26, n > 1 ? 'Swipe to browse  \u00b7  Tap to continue' : 'Tap to continue', { fontFamily: 'sans-serif', fontSize: '14px', color: '#e9e2ff', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5).setDepth(30).setAlpha(0));
+      this.hint = this.add(GB.ui.text(scene, this.cx, GB.CONFIG.height - 26, n > 1 ? 'Swipe to browse  \u00b7  Tap to continue' : 'Tap to continue', { fontSize: '14px', color: '#e9e2ff', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5).setDepth(30).setAlpha(0));
       this.tween({ targets: this.hint, alpha: 1, duration: 400 });
       // Its own countdown: with no tap the cards move on to the results by themselves.
       const secs = GB.CONFIG.showcase.autoContinueSeconds;
       this.leftAt = scene.time.now + secs * 1000;
-      this.count = this.add(GB.ui.text(scene, this.cx, GB.CONFIG.height - 8, '', { fontFamily: 'sans-serif', fontSize: '13px', color: '#cfc4f0', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(30));
+      this.count = this.add(GB.ui.text(scene, this.cx, GB.CONFIG.height - 8, '', { fontSize: '13px', color: '#cfc4f0', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(30));
       this.hint.setY(GB.CONFIG.height - 38);
       if (n > 1) {
         this.dots = this.entries.map((_, i) => this.add(scene.add.circle(this.cx + (i - (n - 1) / 2) * 14, this.cy - GB.CONFIG.showcase.cardH / 2 - 14, 4, 0xffffff, 0.35).setDepth(30)));

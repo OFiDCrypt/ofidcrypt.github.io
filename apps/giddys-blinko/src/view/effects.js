@@ -98,7 +98,7 @@
     /** Short text that floats up and fades, e.g. "+ Ball". */
     floatText(scene, x, y, message, { color = '#ffffff', size = 16, delay = 0 } = {}) {
       const label = GB.ui.text(scene, x, y, message, {
-        fontFamily: 'sans-serif', fontSize: size + 'px', color, fontStyle: 'bold', stroke: '#000000', strokeThickness: 3,
+        fontSize: size + 'px', color, fontStyle: 'bold', stroke: '#000000', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(6);
       const half = (label.width || 0) / 2 + 6;
       label.x = GB.clamp(x, half, GB.CONFIG.width - half);   // never cut off at the screen edge
@@ -148,11 +148,11 @@
       // Two equal gaps: card edge to tag, and tag to name (both measured on the text's own box, `gap` game units).
       const gap = 3;
       const tag = GB.ui.text(scene, x, y + h / 2 + gap, st.tag, {
-        fontFamily: 'sans-serif', fontSize: st.tagSize + 'px', color: st.color, fontStyle: 'bold', align: 'center', stroke: st.stroke, strokeThickness: 4,
+        fontSize: st.tagSize + 'px', color: st.color, fontStyle: 'bold', align: 'center', stroke: st.stroke, strokeThickness: 4,
       }).setOrigin(0.5, 0).setDepth(21).setAlpha(0);
       // The name and points hang from the tag's bottom edge (top-aligned, with a margin), so the two never overlap however big the tag is.
       const info = GB.ui.text(scene, x, tag.y + tag.height + gap, `${kind.name}\n+${kind.points}`, {
-        fontFamily: 'sans-serif', fontSize: '12px', color: '#ffe9a8', fontStyle: 'bold', align: 'center', stroke: '#000000', strokeThickness: 3,
+        fontSize: '12px', color: '#ffe9a8', fontStyle: 'bold', align: 'center', stroke: '#000000', strokeThickness: 3,
       }).setOrigin(0.5, 0).setDepth(21).setAlpha(0);
       // Keep everything inside the screen with a margin: a big card beside the right edge slides left.
       const half = Math.max(w, tag.width, info.width) / 2, over = x + half - (GB.CONFIG.width - 8);

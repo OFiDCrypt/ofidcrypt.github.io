@@ -18,10 +18,10 @@
       this.panel = scene.add.graphics().setDepth(4).setVisible(false);
       // `text` is the title line (the whole message for a plain string).
       this.text = GB.ui.text(scene, this.cx, this.cy, '', {
-        fontFamily: 'sans-serif', fontSize: '30px', fontStyle: 'bold', color: '#ffffff', align: 'center', lineSpacing: 6, stroke: '#000000', strokeThickness: 3,
+        fontSize: '30px', fontStyle: 'bold', color: '#ffffff', align: 'center', lineSpacing: 6, stroke: '#000000', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(5).setVisible(false);
       this.countdown = GB.ui.text(scene, this.cx, this.cy, '', {
-        fontFamily: 'sans-serif', fontSize: '15px', color: '#e9e2ff', align: 'center', stroke: '#000000', strokeThickness: 3,
+        fontSize: '15px', color: '#e9e2ff', align: 'center', stroke: '#000000', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(5).setVisible(false);
       this.extra = [];   // rows, icons and lines of a results layout
       this.thumbs = [];      // the small cards of a CARDS section: { image, kind, x, y, w, h }
@@ -41,7 +41,7 @@
     add(obj) { this.extra.push(obj); return obj; }
 
     label(x, y, msg, style, originX = 0.5) {
-      return this.add(GB.ui.text(this.scene, x, y, msg, { fontFamily: 'sans-serif', stroke: '#000000', strokeThickness: 2, ...style }).setOrigin(originX, 0.5).setDepth(5));
+      return this.add(GB.ui.text(this.scene, x, y, msg, { stroke: '#000000', strokeThickness: 2, ...style }).setOrigin(originX, 0.5).setDepth(5));
     }
 
     drawFrame(w, h, accent) {
@@ -78,30 +78,10 @@
         if (s.thumbs) {   // small cards: they are what the showcase grows from
           this.cardsLineY = y + 12;
           this.cardParts.push(head, rule);
-          y += HEAD_H;
-          s.thumbs.forEach((t, i) => {
-            const x = left + THUMB_W / 2 + i * (THUMB_W + 12), cy = y + THUMB_H / 2 + 2;
-            const image = this.add(scene.add.image(x, cy, t.key).setDisplaySize(THUMB_W, THUMB_H).setDepth(5));
-            this.cardParts.push(image);
-            this.thumbs.push({ image, kind: t.kind, x, y: cy, w: THUMB_W, h: THUMB_H });
-            if (t.count > 1) this.cardParts.push(this.label(x + THUMB_W / 2, cy + THUMB_H / 2, `x${t.count}`, { fontSize: '12px', fontStyle: 'bold', color: '#ffe9a8' }, 0.5));
-          });
-          y += THUMBS_H + 6;
+          y = this.drawThumbs(s.thumbs, y + HEAD_H, left) + THUMBS_H + 6;
           return;
         }
-        y += HEAD_H;
-        s.rows.forEach(row => {
-          const color = row.color || '#ffffff';
-          let x = left;
-          if (row.icon) { this.add(scene.add.image(left + 11, y + ROW_H / 2, row.icon).setDisplaySize(22, 22).setDepth(5)); x = left + 30; }
-          if (row.parts) {   // a label in pieces with their own colours (the streak rows: the multiple in one colour, the words in another)
-            row.parts.forEach(p => { const t = this.label(x, y + ROW_H / 2, p.text, { fontSize: (p.size || 17) + 'px', fontStyle: p.bold ? 'bold' : 'normal', color: p.color }, 0); x += t.width + SPACE; });   // each piece follows the one before it with a regular space
-          } else this.label(x, y + ROW_H / 2, row.label, { fontSize: '17px', color }, 0);
-          // A quantity (x 4) sits on its own in plain white, between the label and the points.
-          if (row.qty) this.label(right - QTY_GAP, y + ROW_H / 2, row.qty, { fontSize: '17px', fontStyle: 'normal', color: '#ffffff' }, 1);
-          this.label(right, y + ROW_H / 2, String(row.value), { fontSize: '17px', fontStyle: 'bold', color }, 1);
-          y += ROW_H;
-        });
+        y = this.drawRows(s.rows, y + HEAD_H, left, right);
         y += 6;
       });
 
@@ -110,6 +90,37 @@
       this.label(left, y + 24, 'TOTAL', { fontSize: '16px', fontStyle: 'bold', color: '#b9a8e8', strokeThickness: 0 }, 0);
       this.label(right, y + 24, `${r.total} pts`, { fontSize: '34px', fontStyle: 'bold', color: '#ffe9a8', strokeThickness: 4 }, 1);
       if (r.prompt) this.label(this.cx, y + 66, r.prompt, { fontSize: '14px', color: '#e9e2ff' });
+    }
+
+    /** The small card pictures of a results section, side by side from `left` at row `y`. Returns y unchanged: the caller adds the height. */
+    drawThumbs(thumbs, y, left) {
+      const scene = this.scene;
+      thumbs.forEach((t, i) => {
+        const x = left + THUMB_W / 2 + i * (THUMB_W + 12), cy = y + THUMB_H / 2 + 2;
+        const image = this.add(scene.add.image(x, cy, t.key).setDisplaySize(THUMB_W, THUMB_H).setDepth(5));
+        this.cardParts.push(image);
+        this.thumbs.push({ image, kind: t.kind, x, y: cy, w: THUMB_W, h: THUMB_H });
+        if (t.count > 1) this.cardParts.push(this.label(x + THUMB_W / 2, cy + THUMB_H / 2, `x${t.count}`, { fontSize: '12px', fontStyle: 'bold', color: '#ffe9a8' }, 0.5));
+      });
+      return y;
+    }
+
+    /** The rows of a results section: icon, label (or coloured pieces), an optional quantity and the points. Returns the y below the last row. */
+    drawRows(rows, y, left, right) {
+      const scene = this.scene;
+      rows.forEach(row => {
+        const color = row.color || '#ffffff', mid = y + ROW_H / 2;
+        let x = left;
+        if (row.icon) { this.add(scene.add.image(left + 11, mid, row.icon).setDisplaySize(22, 22).setDepth(5)); x = left + 30; }
+        if (row.parts) {   // a label in pieces with their own colours (the streak rows: the multiple in one colour, the words in another)
+          row.parts.forEach(p => { const t = this.label(x, mid, p.text, { fontSize: (p.size || 17) + 'px', fontStyle: p.bold ? 'bold' : 'normal', color: p.color }, 0); x += t.width + SPACE; });   // each piece follows the one before it with a regular space
+        } else this.label(x, mid, row.label, { fontSize: '17px', color }, 0);
+        // A quantity (x 4) sits on its own in plain white, between the label and the points.
+        if (row.qty) this.label(right - QTY_GAP, mid, row.qty, { fontSize: '17px', fontStyle: 'normal', color: '#ffffff' }, 1);
+        this.label(right, mid, String(row.value), { fontSize: '17px', fontStyle: 'bold', color }, 1);
+        y += ROW_H;
+      });
+      return y;
     }
 
     /** options: dim = darken the scene behind the panel; fade = fade the panel in. */

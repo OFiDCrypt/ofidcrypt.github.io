@@ -26,6 +26,36 @@ The rules live in a **simulation** (`src/sim/`) that has no Phaser and no browse
 | `tests/` | Unit and scene tests (`node --test`) |
 | `assets/` | `shared/items` (ball, chest), `shared/coins`, `shared/shadow.png`: used by every theme. `cards/` and `sheep/`: collectable cards and the sheep. `themes/<id>/`: one folder per character. `audio/music` and `audio/sfx`: reserved for later (each has a README). Art every theme shares is listed once in `GB.sharedImages` (`src/config.js`); a theme only names its own art |
 
+For developers connecting this to another app: see **INTEGRATION.md** (who owns what, messages, checklist).
+
+## Plug it in: iframe quick start (Kinnected, any website)
+
+The easiest way: show the game's address in an iframe. No game code on the host's side.
+
+```html
+<iframe id="game" src="https://GiddysBlinko.app/?embed&id=USER_ID&name=USER_NAME" allow="autoplay"></iframe>
+```
+
+- `id` keeps that player's saves apart; `name` is shown on the home screen and leaderboard. Anyone can edit an address, so a server must never trust it as proof: it checks scores from the replayable events (see "Checking a round on the server").
+- Everything else is optional. To receive events and show a real leaderboard, add this listener to the host page:
+
+```js
+addEventListener('message', e => {
+  const m = e.data;
+  if (!m || m.source !== 'giddys-blinko') return;
+  if (m.type === 'ready') e.source.postMessage({ target: 'giddys-blinko', type: 'capabilities', leaderboard: true }, '*');
+  if (m.type === 'event') sendToYourServer(m.event);             // same objects as onEvent below
+  if (m.type === 'leaderboard_request') {                         // m.query = { metric: 'points'|'time', period: 'all'|'week' }
+    fetchRows(m.query).then(rows =>                               // rows = [{ rank, name, value, isYou }]
+      e.source.postMessage({ target: 'giddys-blinko', type: 'leaderboard_rows', id: m.id, rows }, '*'));
+  }
+});
+```
+
+Until the host sends `capabilities`, the trophy shows "coming soon". Messages out of the game: `ready`, `event`, `leaderboard_request`, `action` (`profile` / `leaderboard` taps). Only messages from the parent page are believed; if the host does not answer a request within 6 seconds the leaderboard is simply empty. The code is `src/core/frameBridge.js`, locked by tests in `tests/host.test.js`.
+
+Stable hooks for a page that calls `GiddysBlinko.mount` directly: `profile`, `leaderboard`, `onAction`, `onEvent`, `storage`, `platform`. Everything else is internal.
+
 ## Embedding in another app (Trip Sheet, Kinnected, the website)
 
 ```html
@@ -236,10 +266,19 @@ Phaser 3.80.1 is stored in `vendor/phaser/phaser.min.js`, with its MIT licence i
 
 ## Version 1.0.0 (Dec 16, 2026)
 
+Plug-in: new `src/core/frameBridge.js` (iframe messages, identity from the address) and the quick start above.
+
+
+- **Final tidy (code layout):** shared helpers are now used everywhere instead of copies. `GB.clamp` replaces the hand-written min/max clamps (core, view and the hopping sheep), `GB.Motion.on(scene)` replaces the repeated motion checks, `GB.ui.text` supplies the sans-serif font so styles no longer repeat it, `GB.Swipe` (`src/core/swipe.js`) is the one swipe-versus-tap detector for the character select and the help guide, and `Hud.label()` builds the counter's name once. Long functions were split into named steps: `mount` (`resolveSetup`, `measure`, `watchScreen`), `GameScene.create` (`buildArt`, `buildSound`, `buildRound`, `buildScreens`), the menu constructor (`buildPortrait`, `buildButtons`, `buildBest`) and the results layout (`drawThumbs`, `drawRows`). Leaderboards stay plug-in: the screen only asks `bridge.fetchLeaderboard`, which uses the host's `leaderboard` function or this device's rounds (`core/localLeaderboard.js`), and `CONFIG.player.comingSoon` decides whether the screen is offered.
+
+- **Portrait taps:** the character portrait reacts only to a real tap (finger down and up in the same place, under 10 px of movement, on the same character). A swipe that starts on it just scrolls the characters. A tap on a locked character shakes it with "Coming soon"; a tap on an open character pulses the START button twice (`MenuOverlay.pulseStart`; nothing with Motion effects off).
+
+- **Player picture and name:** the home screen shows the OFiDCrypt picture (`assets/shared/ofidcrypt.png`) and the name OFiDCrypt in place of the grey guest figure (`CONFIG.player`; a host that passes a profile name keeps its own name). While `CONFIG.player.comingSoon` is true, a tap on the picture or the trophy shows "Accounts and leaderboards are coming soon to Liquidity apps and games." A host that handles the tap itself (`onAction`) or supplies real rankings (`leaderboard`) is unaffected. Set `comingSoon` to false to bring back the device's own best rounds screen.
+
 First full release. `GB.VERSION` and `package.json` are 1.0.0; level1 stays at version 14 (no rules changed in this step).
 
 - **Coming-soon characters:** `locked: true` on the Buster and Rex themes (`src/themes/`). On the character select they are still swipeable, so players can see them, but the portrait is dimmed with a cream outline padlock on a round badge (the same padlock style as Trip Sheet's locked colour themes: rounded body, arched shackle, keyhole dot; drawn in code as `ui/lock`). The blurb reads "Coming soon". A tap on the portrait, or on START (also dimmed), shakes the portrait, badge and START (left 7, right 6, left 4, right 3, back, over 0.4 s: the Trip Sheet shake) with a rattle sound and a "Coming soon" pop. `GameScene.startRound` also refuses a locked theme. To unlock a character, delete its `locked: true` line.
-- **Help guide (?):** a question-mark button at the top of the home screen (left of the trophy) opens `HelpScreen` (`src/view/helpScreen.js`): four swipeable pages (How to play, Watch out, Streaks!, Points) with dots and arrows, pictures from the current world, a gentle bob, staggered slide-in and glowing streak tiles. The numbers (balls to win, lives, streak steps, points) are read from `CONFIG`, so the guide follows any tuning. BACK returns to the home screen. With Motion effects off the pages just appear.
+- **Help guide (?):** a question-mark button at the top of the home screen (left of the trophy) opens `HelpScreen` (`src/view/helpScreen.js`): four swipeable pages (How to play, Watch out, Streaks!, Points) with dots and arrows, pictures from the current world, a gentle bob, staggered slide-in and glowing streak tiles. The numbers (balls to win, lives, streak steps, points) are read from `CONFIG`, so the guide follows any tuning. BACK returns to the home screen. Page dots (here and on the character select) are drawn pictures of a dot and a ring made at 128 px and shrunk (`GB.ui.dots`, textures `ui/dot-solid` and `ui/dot-ring`), not the dot text characters, which came from different fonts on iPhone and Android and showed at different sizes. On the Streaks page the two ball pictures burn with the same flickering flame as in the game (`HelpScreen.flames`, colours from `CONFIG.streak.fire`). Title, content, dots and arrows sit a little high (`TITLE_Y`, `TOP`, `FOOT_Y`, `DOTS_Y` at the top of the file) so the dots have even room above the BACK button. With Motion effects off the pages just appear.
 
 ## Swings, streaks and saves (0.10.0, Dec 16, 2026)
 
@@ -275,10 +314,10 @@ The picture adapts to any screen without stretching anything. The playfield is a
 - Full-screen shades use `GB.ui.coverRect`. Menu, card book and settings are lifted to the middle with `View.shift()`.
 - The old iPhone safe-area padding on the page was the cause of the gap at the top (and the offset splash). It is removed. The page and `#game` now fill the whole screen.
 - The score bar (`Hud.place()`) starts at `View.top()`, just under the phone's notch (`View.inset`, measured from the browser's safe-area value in host.js). Balls, Lost and the timer each get a fixed slot sized for their widest value, with equal gaps between them, so nothing overlaps on any screen. The "Tap the sky" message fades out over 0.4 s.
-- Personal best: the timer glows gold, softly and slowly, in the last 10 s before the best winning time (`CONFIG.hud.bestGlow`, `Hud.setBest/startGlow/stopGlow`). A new best slams "New Best Time!" into the timer area (`ScoreFx.newBest`).
+- Personal best: the timer glows gold, softly and slowly, in the last 10 s before the best winning time (`CONFIG.hud.bestGlow`, `Hud.setBest/startGlow/stopGlow`). A new best slides "New Best Time!" in from the right edge, right-aligned under the clock (`ScoreFx.newBest`, `CONFIG.hud.bestNotice`).
 - The "2x POINTS" line is its own text centred under the streak in a cool colour (`CONFIG.hud.streakBonus`), so only the streak grows. In the card reveal the name hangs from the rarity tag with equal 3-unit gaps (card to tag, tag to name) and the whole thing is kept 8 units inside the screen edge.
 - Card showcase (`view/cardShowcase.js`, `CONFIG.showcase`): when cards were collected the results hold 3 s with the cards shown small under the balls and coins (a tap skips the wait), then a glowing line drags up and hides the balls and coins while the first card grows and flips; each different card zooms in and slams down (shake, ring, its rarity label and flare). Swipe left or right to browse, tap to go back to the results. The "Back to menu" countdown waits while the cards are shown. The CARDS section of the results is `{ heading, headingValue, thumbs }` (Banner draws the small cards and lists them in `banner.thumbs`).\n- The intro (`Splash`) now waits for the game behind it (`bridge.whenReady`, resolved at the end of `GameScene.create`) before it fades out, with a small pulsing LOADING if the phone is slow. That was the cause of the plain purple screen that sometimes showed after the intro: the pictures were still loading. It gives up waiting after 20 s.
-- The home screen shows BEST TIME and BEST SCORE in two columns: a small label over a bigger gold number with a slow glow (`CONFIG.menu`). Best score = the highest points of any round on this device (`HostBridge.bestScore()`). In a round the points glow gold from 85% of the best score, and a new best score slams "New Best Score!" under the points (like "New Best Time!" under the timer).
+- The home screen shows BEST TIME and BEST SCORE in two columns: a small label over a bigger gold number with a slow glow (`CONFIG.menu`). Best score = the highest points of any round on this device (`HostBridge.bestScore()`). In a round the points glow gold from 85% of the best score, and a new best score slides "New Best Score!" in on the points line, right after the points. If both are earned they play one after the other (time first), each sliding in, holding and sliding out.
 - Card showcase extras: a card the player did not have before this round slams "NEW CARD!" in from the camera above it (for the first card, while the back is still showing, before the flip). The card screen has its own 10 s "Continuing in" countdown (`CONFIG.showcase.autoContinueSeconds`); swiping restarts it.
 - Settings: one Sound effects switch (it also sets `menuSounds` and `sheepSounds`), and "End game animation" (was "Animated game over").
 - Level 1 is now version 13 because the drop limit changed.

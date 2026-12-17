@@ -31,7 +31,7 @@ function frames(scene, seconds, hz = 60) {
 
 test('the scene loads the theme images and fills in placeholders for the rest', () => {
   const { scene } = setup();
-  assert.deepEqual(scene.loadedPaths.sort(), ['assets/cards/armoured.png', 'assets/cards/bahbreh.png', 'assets/cards/laine.png', 'assets/shared/coins/coin_cadg.png', 'assets/shared/coins/coin_giddy.png', 'assets/shared/items/ball_main.png', 'assets/shared/items/chest_closed.png', 'assets/shared/shadow.png', 'assets/sheep/iron_sheep.png', 'assets/sheep/sheep.png']);
+  assert.deepEqual(scene.loadedPaths.sort(), ['assets/cards/armoured.png', 'assets/cards/bahbreh.png', 'assets/cards/laine.png', 'assets/shared/coins/coin_cadg.png', 'assets/shared/coins/coin_giddy.png', 'assets/shared/items/ball_main.png', 'assets/shared/items/chest_closed.png', 'assets/shared/ofidcrypt.png', 'assets/shared/shadow.png', 'assets/sheep/iron_sheep.png', 'assets/sheep/sheep.png']);
   ['hero', 'bar', 'spike', 'coinCadg', 'coinGiddy'].forEach(key => assert.ok(scene.textures.exists(GB.texKey(GB.themes.default, key)), key));
 });
 
@@ -460,6 +460,7 @@ test('without a host leaderboard the screen shows this device\'s own rounds, bes
     { points: 300, elapsed: 20, won: false, at: Date.now() },
     { points: 2000, elapsed: 70, won: true, at: Date.now() - 30 * 24 * 3600 * 1000 },
   ];
+  GB.CONFIG.player.comingSoon = false;   // the screen itself still works; it is only hidden behind "coming soon" for now
   const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getResults: () => results, addResult() {} }, profile: { id: 'u1', name: 'Ann' } });
   scene.openHomeAction('leaderboard');
   await new Promise(r => setTimeout(r, 0));
@@ -472,6 +473,7 @@ test('without a host leaderboard the screen shows this device\'s own rounds, bes
   scene.leaderboard.choose('period', 'week');
   await new Promise(r => setTimeout(r, 0));
   assert.deepEqual(scene.leaderboard.rows.map(r => r.value), [40, 55], 'this week only');
+  GB.CONFIG.player.comingSoon = true;
 });
 
 test('a finished round is saved for the device leaderboard', () => {
@@ -734,6 +736,35 @@ test('Buster and Rex are locked: Start shakes instead of starting, the portrait 
   assert.equal(scene.state, GB.STATE.MENU, 'not even through startRound');
 });
 
+test('the portrait reacts to a tap only: a swipe on a locked character does not shake it, and a tap on an open one pulses START', () => {
+  const bridge = new GB.HostBridge({ seed: 2024, onEvent() {}, storage: { best: 0, getBestTime() { return 0; }, setBestTime() {} } }, GB.levels.level1, GB.themes.giddy, null);
+  const scene = new GB.GameScene({ themes: [GB.themes.giddy, GB.themes.buster], theme: GB.themes.giddy, level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload();
+  scene.create();
+  const menu = scene.menu, h = menu.avatar.handlers;
+  let rattles = 0;
+  scene.sfx = { rattle() { rattles++; }, swipe() {}, click() {} };
+  const pulses = () => scene.tweenLog.filter(t => t.scaleX !== undefined).length;
+  // Open character: a tap pulses START, a drag does not.
+  h.pointerdown({ x: 100, y: 100 }); h.pointerup({ x: 102, y: 101 });
+  assert.ok(pulses() > 0, 'a tap on the open portrait pulses START');
+  const before = pulses();
+  h.pointerdown({ x: 100, y: 100 }); h.pointerup({ x: 190, y: 104 });
+  assert.equal(pulses(), before, 'a drag across the portrait does not');
+  // Locked character: a swipe starting on the portrait scrolls without shaking; a tap shakes.
+  menu.step(1);
+  assert.ok(menu.theme.locked);
+  h.pointerdown({ x: 100, y: 100 }); h.pointerup({ x: 190, y: 104 });
+  assert.equal(rattles, 0, 'a scroll on a locked portrait does not trigger the lock');
+  h.pointerdown({ x: 100, y: 100 }); menu.step(1);   // the character changes under the finger
+  h.pointerup({ x: 100, y: 100 });
+  assert.equal(rattles, 0, 'a touch that began on another character does not count');
+  menu.step(1);
+  h.pointerdown({ x: 100, y: 100 }); h.pointerup({ x: 101, y: 100 });
+  assert.equal(rattles, 1, 'a real tap on the locked portrait shakes it');
+});
+
 test('the ? help guide opens from the home screen with four pages that follow the rules in CONFIG', () => {
   const { scene } = setup();
   scene.openHomeAction('help');
@@ -747,4 +778,16 @@ test('the ? help guide opens from the home screen with four pages that follow th
   scene.helpScreen.turn(-1); scene.helpScreen.turn(-1); assert.equal(scene.helpScreen.page, 3, 'wraps round');
   scene.helpScreen.close();
   assert.equal(scene.overlayOpen, false);
+});
+
+test('the profile picture and the trophy say accounts and leaderboards are coming soon, and the player is OFiDCrypt', () => {
+  const { scene } = setup({});
+  assert.equal(GB.CONFIG.player.name, 'OFiDCrypt');
+  scene.openHomeAction('profile');
+  assert.equal(scene.notice.isOpen, true);
+  assert.match(scene.notice.content.message, /coming soon to Liquidity apps and games/);
+  scene.notice.close();
+  scene.openHomeAction('leaderboard');
+  assert.equal(scene.notice.isOpen, true, 'the trophy shows the same message while comingSoon is on');
+  assert.equal(scene.leaderboard.isOpen, false);
 });

@@ -38,7 +38,7 @@
     /** Menu sounds (button taps, swipes, card flips) have their own switch on top of the main one. */
     get menuEnabled() { return this.getSettings().menuSounds !== false; }
 
-    get volume() { const v = this.getSettings().volume; return typeof v === 'number' ? Math.max(0, Math.min(1, v)) : 0.65; }
+    get volume() { const v = this.getSettings().volume; return typeof v === 'number' ? GB.clamp(v, 0, 1) : 0.65; }
 
     /** Call from a tap or touch: browsers only allow sound to start after one. Safe to call again and again. */
     unlock() {

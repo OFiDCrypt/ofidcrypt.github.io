@@ -142,6 +142,7 @@
       lives: { average: 0.4, danger: 0.7 },   // lost / lives allowed: amber at 0.4, red at 0.7, blended smoothly in between
       balls: { average: 0.4, good: 0.8 },     // caught / target: amber at 0.4, green at 0.8, blended in between
       swingSteps: 3,                          // the targets reach full green / red when moved this far from the start value
+      bestNotice: { size: 19, gap: 12, slideMs: 260, holdMs: 1700 },   // "New Best Time!" / "New Best Score!": slide in from the right on the points line, hold, slide out; two at once play one after the other
       bestGlow: { seconds: 10, scoreShare: 0.85, color: '#ffd34d', pulseMs: 1300 },   // the timer glows gold, softly and slowly, this many seconds before the personal best time; the points glow the same way from `scoreShare` of the best score
       streakBonus: { color: '#7df9ff', stroke: '#00364d', size: 17 },   // the "2x POINTS" line under the streak: smaller, a cool colour against the warm streak
     },
@@ -176,6 +177,12 @@
         { id: 'laine', name: 'King Laine', slot: 'cardLaine', rarity: 'rare', power: 1000, defense: 1000, weight: 1 },
       ],
     },
+
+    // The player on the home screen until real accounts exist: this picture and name (a host that passes a profile name keeps its own name).
+    // While `comingSoon` is true, a tap on the picture or the trophy shows `message` instead of a profile or the leaderboard (a host that supplies
+    // real rankings, or handles the tap itself, still gets its own). Set comingSoon to false to show the device's own best rounds again.
+    player: { name: 'OFiDCrypt', avatar: 'assets/shared/ofidcrypt.png', comingSoon: true,
+      message: 'Accounts and leaderboards are coming soon to Liquidity apps and games.' },
 
     // The best time and best score on the home screen: a gold that matches the in-game best-time glow, and how slowly the glow breathes.
     menu: { bestColor: '#ffd34d', pulseMs: 1600 },

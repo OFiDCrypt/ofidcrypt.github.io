@@ -84,6 +84,9 @@
 
     setSettings(settings) { (typeof this.storage.setSettings === 'function' ? this.storage : this.local).setSettings(settings); }
 
+    /** True when the host supplies real rankings (otherwise the leaderboard screen would only show this device's own rounds). */
+    get hasLeaderboard() { return typeof this.options.leaderboard === 'function'; }
+
     /** Who is playing: { id, name, avatarUrl } from the host, or null for a guest. */
     get profile() { return this.options.profile || null; }
 
@@ -108,6 +111,7 @@
 
     /** A home-screen tap the host may want to handle itself. Returns true if the host handled it. */
     action(name, data) {
+      if (typeof this.onAction === 'function') this.onAction(name, data || {});   // an iframe host is told about the tap (it cannot answer in time to cancel it)
       if (typeof this.options.onAction !== 'function') return false;
       try { return this.options.onAction(name, data || {}) === true; } catch (err) { console.error('giddys-blinko: onAction handler failed', err); return false; }
     }
@@ -143,38 +147,81 @@
     return found;
   }
 
-  function mount(element, options = {}) {
-    if (!element) throw new Error('giddys-blinko: mount needs an element');
-
-    // options.themes = characters for the select screen; options.theme = the one to start on.
+  /** The themes (characters for the select screen), the theme to start on and the level, looked up by name and checked. */
+  function resolveSetup(options) {
     const themes = (options.themes || [options.theme === undefined ? 'default' : options.theme]).map(ref => resolve(GB.themes, ref, 'theme'));
     const theme = options.theme === undefined ? themes[0] : resolve(GB.themes, options.theme, 'theme');
     if (!themes.includes(theme)) themes.unshift(theme);
     const level = resolve(GB.levels, options.level === undefined ? 'level1' : options.level, 'level');
     const problems = themes.reduce((list, t) => list.concat(GB.validate.theme(t)), GB.validate.level(level));
     if (problems.length) throw new Error('giddys-blinko: invalid theme or level:\n- ' + problems.join('\n- '));
+    return { themes, theme, level };
+  }
 
+  /** How far the phone's notch / status bar reaches down in px (0 where there is none). */
+  function notchPx() {
+    try {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;left:0;top:0;width:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';
+      document.body.appendChild(probe);
+      const px = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+      probe.remove();
+      return px;
+    } catch (e) { return 0; }
+  }
+
+  /** Fit the picture to the container's shape (a taller screen gets more height above the playfield, see src/core/view.js). True when it changed. */
+  function measure(element) {
+    const w = element.clientWidth || globalThis.innerWidth || 0;
+    const fitted = GB.View.fit(w, element.clientHeight || globalThis.innerHeight || 0), inset = GB.View.setInset(notchPx(), w);
+    return fitted || inset;
+  }
+
+  /**
+   * Keep the picture the right size after rotating or an address bar moving, and hold the game when a touch screen is sideways (portrait only).
+   * The host's pause() and the rotation hold have their own flags so neither undoes the other. Returns { pause, resume, destroy }.
+   */
+  function watchScreen(game, element) {
+    let hostPaused = false, turnHeld = false;
+    const sync = () => { if (!game.loop) return; const stop = hostPaused || turnHeld; if (stop && game.loop.sleep) game.loop.sleep(); else if (!stop && game.loop.wake) game.loop.wake(); };
+    // Re-measure and, when the shape changed, resize the picture (the scene re-centres its camera on the resize). Before Phaser has booted there is
+    // no canvas yet, so it waits for the 'ready' event instead.
+    const refit = () => {
+      if (!game.scale || !game.isBooted || !game.scale.canvas) return;
+      if (measure(element) && game.scale.setGameSize) game.scale.setGameSize(GB.CONFIG.width * GB.RES, GB.View.height * GB.RES);
+      if (game.scale.refresh) game.scale.refresh();
+    };
+    if (game.events && game.events.once) game.events.once('ready', refit);
+    const viewport = GB.Viewport.watch(element, {
+      refresh: () => refit(),
+      pause: () => { turnHeld = true; sync(); },
+      resume: () => { turnHeld = false; sync(); },
+    });
+    return {
+      pause: () => { hostPaused = true; sync(); },
+      resume: () => { hostPaused = false; sync(); },
+      destroy: () => viewport.destroy(),
+    };
+  }
+
+  function mount(element, options = {}) {
+    if (!element) throw new Error('giddys-blinko: mount needs an element');
+    options = { ...options };   // never change the caller's object
+    const frame = GB.FrameBridge.connect(globalThis, caps => { if (caps.leaderboard) options.leaderboard = query => frame.leaderboard(query); });   // null unless the page is in an iframe
+    if (frame || /[?&](id|name)=/.test(globalThis.location ? globalThis.location.search : '')) {   // who is playing may come from the address: ?id=..&name=..
+      options = { profile: GB.FrameBridge.profileFromUrl(globalThis.location && globalThis.location.search), ...options };
+    }
+    const { themes, theme, level } = resolveSetup(options);
     const bridge = new HostBridge(options, level, theme, element);
+    if (frame) {
+      bridge.on(event => frame.send('event', { event }));
+      bridge.onAction = name => frame.send('action', { name });
+      frame.send('ready');
+    }
 
     // Draw the canvas at the screen's pixel density (up to 3x) so art and text are crisp, not upscaled.
-    GB.RES = Math.min(3, Math.max(1, Math.ceil(globalThis.devicePixelRatio || 1)));
-    // The picture adapts to the screen's shape: a taller screen gets more height above the playfield (see src/core/view.js), so there are no bars.
-    const notchPx = () => {   // how far the phone's notch / status bar reaches down (0 where there is none)
-      try {
-        const probe = document.createElement('div');
-        probe.style.cssText = 'position:fixed;left:0;top:0;width:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';
-        document.body.appendChild(probe);
-        const px = parseFloat(getComputedStyle(probe).paddingTop) || 0;
-        probe.remove();
-        return px;
-      } catch (e) { return 0; }
-    };
-    const measure = () => {
-      const w = element.clientWidth || globalThis.innerWidth || 0;
-      const a = GB.View.fit(w, element.clientHeight || globalThis.innerHeight || 0), b = GB.View.setInset(notchPx(), w);
-      return a || b;
-    };
-    measure();
+    GB.RES = GB.clamp(Math.ceil(globalThis.devicePixelRatio || 1), 1, 3);
+    measure(element);
     const game = new Phaser.Game({
       type: Phaser.AUTO,
       parent: element,
@@ -188,24 +235,7 @@
     // Intro over the game: Liquidity UX Games, then sponsors. Phaser keeps loading underneath.
     const settings = bridge.getSettings();
     const splash = GB.Splash.play(element, GB.Splash.plan(options, GB.CONFIG.splash), null, { motion: GB.Motion.enabled(settings), brand: GB.CONFIG.splash.brand, waitFor: bridge.whenReady });
-
-    // Keep the picture the right size after rotating or an address bar moving, and hold the game when a touch screen is sideways
-    // (portrait only). Own flag so a host's pause()/resume() and the rotation hold don't undo each other.
-    let hostPaused = false, turnHeld = false;
-    const sync = () => { if (!game.loop) return; const stop = hostPaused || turnHeld; if (stop && game.loop.sleep) game.loop.sleep(); else if (!stop && game.loop.wake) game.loop.wake(); };
-    // Re-measure the container and, when its shape changed, resize the picture to match (the scene re-centres its camera on the resize).
-    // Before Phaser has booted there is no canvas yet, so it waits for the 'ready' event instead.
-    const refit = () => {
-      if (!game.scale || !game.isBooted || !game.scale.canvas) return;
-      if (measure() && game.scale.setGameSize) game.scale.setGameSize(GB.CONFIG.width * GB.RES, GB.View.height * GB.RES);
-      if (game.scale.refresh) game.scale.refresh();
-    };
-    if (game.events && game.events.once) game.events.once('ready', refit);
-    const viewport = GB.Viewport.watch(element, {
-      refresh: () => refit(),
-      pause: () => { turnHeld = true; sync(); },
-      resume: () => { turnHeld = false; sync(); },
-    });
+    const screen = watchScreen(game, element);
 
     // Saves that could not reach the host are retried when the phone comes back online.
     const retrySaves = () => bridge.local.flush();
@@ -215,12 +245,13 @@
       game,
       on: fn => bridge.on(fn),
       /** For a host that shows the game in a slide: stop it while the slide is off screen, and carry on when it returns. */
-      pause: () => { hostPaused = true; sync(); },
-      resume: () => { hostPaused = false; sync(); },
+      pause: screen.pause,
+      resume: screen.resume,
       /** Shuts everything down: the game, the intro, and the online listener. Safe to call twice. */
       destroy: () => {
         if (typeof removeEventListener === 'function') removeEventListener('online', retrySaves);
-        viewport.destroy();
+        screen.destroy();
+        if (frame) frame.detach();
         if (splash) splash.remove();
         game.destroy(true);
       },

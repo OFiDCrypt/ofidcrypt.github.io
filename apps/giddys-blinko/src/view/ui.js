@@ -32,9 +32,25 @@
 
   GB.ui = {
     coverRect,
-    /** Text that stays sharp when the canvas is drawn at a higher resolution than the game's own units. */
+    /** Text that stays sharp when the canvas is drawn at a higher resolution than the game's own units. Sans-serif unless the style says otherwise. */
     text(scene, x, y, message, style) {
-      return scene.add.text(x, y, message, Object.assign({ resolution: GB.RES || 1 }, style));
+      return scene.add.text(x, y, message, Object.assign({ resolution: GB.RES || 1, fontFamily: 'sans-serif' }, style));
+    },
+
+    /**
+     * Page dots drawn as shapes, not as the text characters (the filled and hollow dot characters come from different fonts on iPhone and
+     * Android and end up different sizes). The chosen page is a solid dot, the others are rings, all the same size on every device.
+     * Returns { parts, set(index) }: add `parts` to a container, call set() when the page changes.
+     */
+    dots(scene, x, y, count, { radius = 6, gap = 20, color = 0xffffff } = {}) {
+      // Pictures of a dot and a ring drawn big (128 px) and shrunk, like the portrait ring, so the edges stay smooth and sharp on any screen.
+      const parts = [];
+      for (let i = 0; i < count; i++) {
+        parts.push(scene.add.image(x + (i - (count - 1) / 2) * gap, y, 'ui/dot-ring').setDisplaySize(radius * 2, radius * 2).setTint(color));
+      }
+      const set = index => parts.forEach((d, i) => d.setTexture(i === index ? 'ui/dot-solid' : 'ui/dot-ring'));
+      set(0);
+      return { parts, set };
     },
 
     /** '#d81b9a' -> 0xd81b9a */
@@ -92,6 +108,12 @@
       g.fillStyle(0xf5c542, 1).fillCircle(48, 76, 6);
       g.generateTexture('ui/icon-help', 96, 96);
       g.clear();
+      g.fillStyle(0xffffff, 1).fillCircle(64, 64, 56);                        // page dots: a solid one and a ring
+      g.generateTexture('ui/dot-solid', 128, 128);
+      g.clear();
+      g.lineStyle(12, 0xffffff, 1).strokeCircle(64, 64, 52);
+      g.generateTexture('ui/dot-ring', 128, 128);
+      g.clear();
       g.fillStyle(0x3a2a66, 1).fillCircle(48, 48, 46);                       // guest portrait: head and shoulders
       g.fillStyle(0xb9a9e8, 1).fillCircle(48, 38, 16).fillEllipse(48, 88, 56, 40);
       g.generateTexture('ui/avatar-guest', 96, 96);
@@ -109,7 +131,7 @@
       if (s.tinted && tint !== undefined) this.pill.setTint(GB.ui.hex(tint));
       this.icon = icon ? scene.add.image(x - s.w / 2 + 30, y, icon).setDisplaySize(GB.UI.iconSize.w, GB.UI.iconSize.h).setAngle(-8) : null;
       this.label = GB.ui.text(scene, x + (icon ? 14 : 0), y, label, {
-        fontFamily: 'sans-serif', fontSize: s.font, fontStyle: 'bold', color: s.color, stroke: s.stroke, strokeThickness: s.strokeWidth,
+        fontSize: s.font, fontStyle: 'bold', color: s.color, stroke: s.stroke, strokeThickness: s.strokeWidth,
       }).setOrigin(0.5).setInteractive({ useHandCursor: true });
       const tap = () => { if (scene.sfx) scene.sfx.click(); if (onClick) onClick(); };
       this.pill.on('pointerdown', tap);

@@ -1,0 +1,70 @@
+# Giddy's Blinko: developer integration guide (1.0.0)
+
+For the Kinnected developer, Trip Sheet, and the OFiDCrypt website/app rebuild. The game is a static web app: no server of its own, no secrets in it.
+Live: https://GiddysBlinko.app . Source: `apps/giddys-blinko/` in OFiDCrypt/ofidcrypt.github.io, branch `redesign` (`main` is the old Unity site: never overwrite it).
+
+## 1. Pick how to plug it in
+
+| You have | Use | Effort |
+| --- | --- | --- |
+| A page or app that can show a URL | **iframe** (section 2) | one line, plus optional listener |
+| A page of your own that loads our scripts | **`GiddysBlinko.mount`** (README "Embedding in another app") | a few lines |
+| Nothing yet | link to GiddysBlinko.app | none |
+
+## 2. iframe (the likely Kinnected case)
+
+```html
+<iframe src="https://GiddysBlinko.app/?embed&id=USER_ID&name=USER_NAME" allow="autoplay" style="border:0;width:100%;height:100%"></iframe>
+```
+
+- `?embed` makes the page background transparent. `id` separates saves per player on a device; `name` is shown on the home screen and leaderboard.
+- The address can be edited by the player, so treat `id` and `name` as labels, never proof (section 4).
+
+### Messages the game sends to your page (`window.parent.postMessage`)
+All have `source: 'giddys-blinko'`.
+
+| `type` | extra fields | meaning |
+| --- | --- | --- |
+| `ready` | | the game started; reply with `capabilities` if you offer a leaderboard |
+| `event` | `event` | every game event (round_started, ball_caught, round_ended ...); same object as `onEvent` (README "Events") |
+| `leaderboard_request` | `id`, `query {metric:'points'\|'time', period:'all'\|'week'}` | the player opened the trophy |
+| `action` | `name` ('profile' or 'leaderboard') | the player tapped that button |
+
+### Messages your page sends to the game (`iframe.contentWindow.postMessage(msg, 'https://GiddysBlinko.app')`)
+All have `target: 'giddys-blinko'`.
+
+| `type` | fields | meaning |
+| --- | --- | --- |
+| `capabilities` | `leaderboard: true` | turns the trophy from "coming soon" into the real leaderboard |
+| `leaderboard_rows` | `id` (from the request), `rows [{rank, name, value, isYou}]` | the answer; no answer in 6 s shows an empty board |
+
+The game believes only messages from its parent window. Check `e.origin` on your side too.
+
+### Minimal host listener
+```js
+addEventListener('message', e => {
+  if (e.origin !== 'https://GiddysBlinko.app') return;
+  const m = e.data;
+  if (!m || m.source !== 'giddys-blinko') return;
+  const reply = msg => e.source.postMessage({ target: 'giddys-blinko', ...msg }, e.origin);
+  if (m.type === 'ready') reply({ type: 'capabilities', leaderboard: true });
+  if (m.type === 'event') sendToYourServer(m.event);
+  if (m.type === 'leaderboard_request') fetchRows(m.query).then(rows => reply({ type: 'leaderboard_rows', id: m.id, rows }));
+});
+```
+
+## 3. Direct mount (own page)
+Options: `theme, themes, level, assetBase, seed, storage, platform, splash, profile {id,name,avatarUrl}, leaderboard(query)->rows, onAction(name,data)->true to handle, onEvent(evt)`. Returns `{ game, on, pause, resume, destroy }`. Events also fire as DOM `giddys-blinko` events on the mount element.
+Stable hooks (will not be renamed in 1.x): `profile`, `leaderboard`, `onAction`, `onEvent`, `storage`, `platform`, plus event `schema: 1`. Everything else is internal.
+
+## 4. Who owns what (points and trust)
+- **The game owns:** play, animation, the event stream, a replayable log in `round_ended.replay`.
+- **The server owns:** the real point values, accounts, leaderboards, anti-cheat. Every point number in the game is a placeholder.
+- Never trust a score a phone reports. Replay it on the server: `GB.Replay.verify(level, evt.data.replay, evt.data)` (README "Checking a round on the server"). Also: de-duplicate by `eventId`, issue rounds/seeds server-side, cap per day, reject impossible times.
+- Account identity comes from your login, not the URL: have your server decide who a round belongs to.
+
+## 5. Status
+- Leaderboards and accounts: "coming soon" notice until a host sends `capabilities` (iframe) or passes `leaderboard` (mount).
+- Buster and Rex characters are locked ("Coming soon"); Giddy is playable.
+- Tests: `node --test` in the project folder (184 passing). `tests/host.test.js` locks the host contract.
+- Not yet reflected in the shared spec docs: streak multiplier (2x-5x on balls), locked worlds, help guide, profile "coming soon", the iframe bridge. This file and the README are the current truth.

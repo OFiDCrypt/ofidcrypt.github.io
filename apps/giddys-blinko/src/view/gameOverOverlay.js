@@ -22,7 +22,7 @@
       this.hide();
       const k = 1 / focus.zoom;
       const text = (x, y, msg, style) => GB.ui.text(scene, x - width / 2, y - height / 2, msg, {
-        fontFamily: 'sans-serif', color: '#ffffff', align: 'center', stroke: '#000000', strokeThickness: 4, ...style,
+        color: '#ffffff', align: 'center', stroke: '#000000', strokeThickness: 4, ...style,
       }).setOrigin(0.5);
 
       const parts = [
