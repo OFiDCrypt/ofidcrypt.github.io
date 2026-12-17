@@ -11,6 +11,7 @@
   const View = {
     extra: 0,   // game units added above the playfield (0 .. CONFIG.view.maxExtra)
     inset: 0,   // game units at the very top the phone's notch or status bar covers (the score bar sits below it)
+    sky: 0,   // the tap area's height in game units from the top of the screen: 0 = automatic, otherwise a preset or where the player dragged the line
     insetBottom: 0,   // game units at the very bottom the home indicator covers (installed app / full screen only; 0 in a browser)
 
     /** Total visible height in game units. */
@@ -42,8 +43,21 @@
     /** How far the home screen's top strip moves from where the centred menu puts it, so it hugs the top of the usable screen (just below a notch). */
     topEdgeShift() { return View.inset - View.extra / 2; },
 
-    /** The same for the bottom text: it hugs the bottom of the usable screen (just above the home indicator). */
-    bottomEdgeShift() { return View.extra / 2 - View.insetBottom; },
+    /** The same for the bottom block (best time and score): it stays on the playfield, just above the ground line, as on a normal screen. */
+    bottomEdgeShift() { return View.extra / 2; },
+
+    /** The hint line sits under the ground line. Over a home indicator it moves up a little (at most 12 units) so it stays inside the ground strip, clear of the indicator. */
+    hintLift() { return -Math.min(Math.round(View.insetBottom * 0.4), 12); },
+
+    /** Height of the tap-to-drop area on this screen: the saved choice, or automatic (the normal height plus a little of a tall screen's extra). */
+    zone() {
+      const { layout, view } = GB.CONFIG, most = layout.skyHeight + View.extra;
+      const want = View.sky > 0 ? View.sky : layout.skyHeight + Math.min(View.extra, view.sky.autoExtra);
+      return GB.clamp(want, Math.min(view.sky.min, most), most);
+    },
+
+    /** The world y of the line under the tap area (never lower than the game's own limit, so a drop is always valid in the simulation). */
+    line() { return -View.extra + View.zone(); },
 
     /** The world y of the top of the usable screen (below the notch): where the score bar starts. */
     top() { return -View.extra + View.inset; },

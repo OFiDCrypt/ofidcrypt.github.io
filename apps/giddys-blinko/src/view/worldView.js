@@ -267,7 +267,7 @@
       } else {   // card_collected
         fx.glow(scene, at.x, at.y - 10, 0xf5c542);
         if (scene.sfx) { scene.sfx.card(); scene.sfx.cardFlare(kind.rarity); }
-        fx.cardReveal(scene, { backKey: this.key('cardBack'), faceKey: this.key(kind.slot), kind, ...GB.CONFIG.card.reveal });
+        fx.cardReveal(scene, { backKey: this.key('cardBack'), faceKey: this.key(kind.slot), kind, ...GB.CONFIG.card.reveal, y: GB.View.top() + GB.CONFIG.card.reveal.y });   // 100 below the top of the score bar, wherever that is on this screen
       }
     }
 

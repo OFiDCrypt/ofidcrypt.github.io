@@ -65,7 +65,7 @@
     streak(n, scale, hideMs, multiplier = 1) {
       const scene = this.scene;
       if (!this.streakText) {
-        this.streakText = GB.ui.text(scene, GB.CONFIG.width / 2, 150, '', {
+        this.streakText = GB.ui.text(scene, GB.CONFIG.width / 2, this.hud.dy + 150, '', {
           fontSize: '30px', fontStyle: 'bold', color: '#ffe36a', stroke: '#7a1d00', strokeThickness: 6,
         }).setOrigin(0.5).setDepth(7);
       }
@@ -78,6 +78,7 @@
       const bonus = this.bonusText;
       scene.tweens.killTweensOf(t); scene.tweens.killTweensOf(bonus);
       if (this.streakTimer) this.streakTimer.remove(false);
+      t.setY(this.hud.dy + 150);   // 150 below the top of the score bar, wherever that is on this screen
       t.setText(`STREAK x${n}`).setVisible(true).setAlpha(1).setScale(scale * 0.7);
       // Sits just under the streak at its full size (the streak grows from its centre, so leave room for that).
       bonus.setText(`${multiplier}x POINTS`).setVisible(multiplier > 1).setAlpha(1).setY(t.y + (t.height * scale) / 2 + 2);

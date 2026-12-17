@@ -7,7 +7,7 @@
 (function (GB) {
   'use strict';
 
-  const PANEL_W = 316, PAD = 22, ROW_H = 30, HEAD_H = 26, THUMB_W = 32, THUMB_H = 48, THUMBS_H = 60, QTY_GAP = 74, SPACE = 5;   // QTY_GAP: how far left of the points the quantity column ends
+  const PANEL_W = 316, PAD = 22, ROW_H = 30, HEAD_H = 26, THUMB_W = 32, THUMB_H = 48, THUMBS_H = 60, SPACE = 5;
 
   class Banner {
     constructor(scene) {
@@ -115,8 +115,6 @@
         if (row.parts) {   // a label in pieces with their own colours (the streak rows: the multiple in one colour, the words in another)
           row.parts.forEach(p => { const t = this.label(x, mid, p.text, { fontSize: (p.size || 17) + 'px', fontStyle: p.bold ? 'bold' : 'normal', color: p.color }, 0); x += t.width + SPACE; });   // each piece follows the one before it with a regular space
         } else this.label(x, mid, row.label, { fontSize: '17px', color }, 0);
-        // A quantity (x 4) sits on its own in plain white, between the label and the points.
-        if (row.qty) this.label(right - QTY_GAP, mid, row.qty, { fontSize: '17px', fontStyle: 'normal', color: '#ffffff' }, 1);
         this.label(right, mid, String(row.value), { fontSize: '17px', fontStyle: 'bold', color }, 1);
         y += ROW_H;
       });

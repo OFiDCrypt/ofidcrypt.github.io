@@ -337,3 +337,9 @@ Animations are grouped by what they are about, so each has one obvious home:
 | Colours of the score counters and +1/-1 | `src/config.js` | `CONFIG.hud` |
 
 The simulation (`src/sim/`) never touches any of these: it only emits events. To add an effect, handle its event in the matching `on...Event` group (or add a group and a line in `EVENT_HANDLERS`), and put the drawing in the file for its category.
+
+## Tap area (sky) on tall screens
+- The tap-to-drop area is its normal 160 units plus at most 40 of a tall screen's extra height (`CONFIG.view.sky.autoExtra`), so a full-screen phone is not mostly sky. A normal or browser-sized screen is unchanged.
+- The player can drag the handle on the line while playing, or pick AUTO / SMALL / MED / LARGE in Settings ("Tap area"). The height is saved on the device (`settings.skyZone`, 0 = automatic). The shortest allowed is `CONFIG.view.sky.min`.
+- It only changes where taps are accepted (the view), never the simulation, so replays and scores are unaffected.
+- Things that animate in the sky (the streak text, "+points", the card preview, the hint) are placed relative to the top of the score bar (`GB.View.top()` / `hud.dy`), not at a fixed height.

@@ -801,6 +801,38 @@ test('the home screen hugs the top and bottom of a tall full-screen picture (bel
   const top = GB.View.topEdgeShift(), bottom = GB.View.bottomEdgeShift();
   // menu container sits at shift() = -60; the strip's world top is then 26 - 60 + top: just under the notch (top() = -120 + 30)
   assert.equal(26 + GB.View.shift() + top, GB.View.top() + 26);
-  assert.equal(626 + GB.View.shift() + bottom, 640 - 20 - 14);   // the hint line keeps its 14-unit margin above the home indicator
+  assert.equal(591 + GB.View.shift() + bottom, 591);             // the best block stays where it is on the plain picture, above the ground line
+  assert.equal(626 + GB.View.shift() + bottom + GB.View.hintLift(), 618);   // the hint stays under the ground line (y 600), lifted 8 for a 20-unit home indicator
   [GB.View.extra, GB.View.inset, GB.View.insetBottom] = was;
+});
+
+test('the tap area is shorter on a tall screen by default, can be set, and can be dragged by its handle', () => {
+  const was = [GB.View.extra, GB.View.sky];
+  const { scene } = setup();
+  GB.View.extra = 0; GB.View.sky = 0;
+  assert.equal(GB.View.line(), 160);                          // a normal screen is unchanged
+  GB.View.extra = 140;
+  assert.equal(GB.View.zone(), 200);                          // 160 plus at most 40 of the extra height
+  assert.equal(GB.View.line(), 60);
+  GB.View.sky = 90; assert.equal(GB.View.line(), -50);        // the Small preset
+  GB.View.sky = 5; assert.equal(GB.View.zone(), 70);          // never shorter than the minimum
+  GB.View.sky = 999; assert.equal(GB.View.zone(), 300);       // never taller than the whole sky
+  GB.View.sky = 0;
+
+  scene.res = 1; GB.RES = 1;
+  scene.startRound();
+  scene.clock += 400;
+  const line = GB.View.line(), cfg = GB.CONFIG.view.sky;
+  scene.pointerHandler({ x: 100, y: line + 30 + GB.View.extra });   // below the line: no drop
+  assert.equal(scene.world.balls.length, 0);
+  scene.pointerHandler({ x: 100, y: line - 30 + GB.View.extra });   // above it: drops
+  assert.equal(scene.world.balls.length, 1);
+  // grab the handle, drag it 40 units up, let go: the height is kept in the settings
+  scene.pointerHandler({ x: cfg.grabX, y: line + GB.View.extra });
+  assert.equal(scene.world.balls.length, 1, 'grabbing the handle does not drop a ball');
+  scene.inputHandlers.pointermove({ x: cfg.grabX, y: line - 40 + GB.View.extra });
+  assert.equal(GB.View.line(), line - 40);
+  scene.inputHandlers.pointerup({ x: cfg.grabX, y: line - 40 + GB.View.extra });
+  assert.equal(scene.settings.skyZone, GB.View.zone());
+  [GB.View.extra, GB.View.sky] = was;
 });

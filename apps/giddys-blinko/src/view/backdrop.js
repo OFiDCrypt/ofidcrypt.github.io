@@ -34,9 +34,24 @@
         keep(add.image(width / 2, layout.skyHeight / 2, key('skyZone')).setDisplaySize(width, layout.skyHeight));
         keep(add.rectangle(width / 2, -extra / 2, width, extra, c.skyZone, alpha));
       }
-      else keep(add.rectangle(width / 2, (layout.skyHeight - extra) / 2, width, layout.skyHeight + extra, c.skyZone, alpha));   // the extra sky is tap area too
-      keep(add.rectangle(width / 2, layout.skyHeight, width, 3, c.skyZoneLine));
+      else this.sky = keep(add.rectangle(width / 2, 0, width, 1, c.skyZone, alpha));   // the tinted tap area, from the top of any screen down to the line (see fitSky)
+      this.line = keep(add.rectangle(width / 2, layout.skyHeight, width, 3, c.skyZoneLine));
+      // The handle on the line: drag it to make the tap area shorter or taller (only shown while playing).
+      this.grip = [add.rectangle(0, 0, 2 * GB.CONFIG.view.sky.grabHalfW, 14, c.skyZoneLine, 0.95), add.rectangle(0, 0, 2 * GB.CONFIG.view.sky.grabHalfW - 20, 2, 0x000000, 0.45)];
+      this.grip.forEach(o => { o.setDepth(4).setVisible(false); this.objects.push(o); });
+      this.fitSky();
     }
+
+    /** Put the tinted area, its line and the handle where View says the tap area ends. Call again when the screen shape or the setting changes. */
+    fitSky() {
+      const { width } = GB.CONFIG, top = -GB.CONFIG.view.maxExtra, y = GB.View.line();
+      if (this.sky) { this.sky.setSize(width, y - top); this.sky.setPosition(width / 2, (y + top) / 2); }
+      if (this.line) this.line.setY(y);
+      if (this.grip) this.grip.forEach(o => o.setPosition(GB.CONFIG.view.sky.grabX, y));
+    }
+
+    /** Show or hide the drag handle. */
+    showGrip(on) { if (this.grip && this.gripOn !== on) { this.gripOn = on; this.grip.forEach(o => o.setVisible(on)); } }
 
     destroy() { this.objects.forEach(o => o.destroy()); this.objects = []; }
   }
