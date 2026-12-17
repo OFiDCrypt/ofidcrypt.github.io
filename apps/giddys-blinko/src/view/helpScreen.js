@@ -148,4 +148,4 @@
   }
 
   GB.HelpScreen = HelpScreen;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

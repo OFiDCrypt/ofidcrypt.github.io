@@ -77,7 +77,9 @@
     }
 
     /** The player's card collection { cardId: count }, from the host's storage if it has one. */
-    getCards() { return typeof this.storage.getCards === 'function' ? this.storage.getCards() : this.local.getCards(); }
+    getCards() {
+      return typeof this.storage.getCards === 'function' ? this.storage.getCards() : this.local.getCards();
+    }
 
     /** Player settings, from the host's storage if it keeps them. */
     getSettings() { return typeof this.storage.getSettings === 'function' ? this.storage.getSettings() : this.local.getSettings(); }
@@ -158,6 +160,10 @@
     const themes = (options.themes || [options.theme === undefined ? 'default' : options.theme]).map(ref => resolve(GB.themes, ref, 'theme'));
     const theme = options.theme === undefined ? themes[0] : resolve(GB.themes, options.theme, 'theme');
     if (!themes.includes(theme)) themes.unshift(theme);
+    // Unlocking a "coming soon" character: the host (or a test address like ?unlock=buster) names the ids that are open. Nothing is earned or spent in the game itself.
+    const search = globalThis.location ? globalThis.location.search : '';
+    const open = [].concat(options.unlocked || [], (new URLSearchParams(search).get('unlock') || '').split(',')).filter(Boolean);
+    themes.forEach(t => { if (open.includes(t.id) || open.includes('all')) delete t.locked; });
     const level = resolve(GB.levels, options.level === undefined ? 'level1' : options.level, 'level');
     const problems = themes.reduce((list, t) => list.concat(GB.validate.theme(t)), GB.validate.level(level));
     if (problems.length) throw new Error('giddys-blinko: invalid theme or level:\n- ' + problems.join('\n- '));
@@ -236,6 +242,7 @@
       height: GB.View.height * GB.RES,
       backgroundColor: theme.colors.background,
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+      input: { activePointers: 3 },   // a second finger for the card viewer's pinch
       scene: new GB.GameScene({ themes, theme, level, bridge }),
     });
 
@@ -278,4 +285,4 @@
     HostPlatform: GB.HostPlatform,
     Storage: GB.Storage,
   };
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

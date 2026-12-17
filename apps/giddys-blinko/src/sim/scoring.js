@@ -30,4 +30,4 @@
 
     total(world) { return GB.Scoring.ballPoints(world) + GB.Scoring.coinPoints(world) + GB.Scoring.cardPoints(world) + GB.Scoring.timeBonus(world); },
   };
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

@@ -26,4 +26,4 @@
   }
 
   GB.MenuTopBar = MenuTopBar;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

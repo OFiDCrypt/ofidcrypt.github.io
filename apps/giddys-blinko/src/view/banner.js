@@ -168,4 +168,4 @@
   }
 
   GB.Banner = Banner;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

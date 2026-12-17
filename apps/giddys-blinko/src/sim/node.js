@@ -9,7 +9,7 @@
 
 const path = require('path');
 
-globalThis.GB = globalThis.GB || {};
+globalThis.GBlinko = globalThis.GBlinko || {};
 
 [
   'config.js',
@@ -39,4 +39,4 @@ globalThis.GB = globalThis.GB || {};
   'sim/replay.js',
 ].forEach(file => require(path.join(__dirname, '..', file)));
 
-module.exports = globalThis.GB;
+module.exports = globalThis.GBlinko;

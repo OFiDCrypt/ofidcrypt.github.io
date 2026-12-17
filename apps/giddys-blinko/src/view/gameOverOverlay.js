@@ -50,4 +50,4 @@
   }
 
   GB.GameOverOverlay = GameOverOverlay;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

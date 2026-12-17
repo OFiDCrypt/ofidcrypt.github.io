@@ -89,4 +89,4 @@
   }
 
   GB.SettingsScreen = SettingsScreen;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

@@ -21,4 +21,4 @@
   }
 
   GB.NoticeScreen = NoticeScreen;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

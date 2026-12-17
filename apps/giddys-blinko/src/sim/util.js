@@ -50,4 +50,4 @@
   GB.wrapAngle = wrapAngle;
   GB.detSin = detSin;
   GB.detCos = detCos;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

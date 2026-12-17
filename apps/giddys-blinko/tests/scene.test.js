@@ -12,7 +12,7 @@ const mock = install();
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const files = [...html.matchAll(/<script src="(src\/[^"]+)"/g)].map(m => m[1]).filter(f => f !== 'src/main.js');
 files.forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
-const GB = globalThis.GB;
+const GB = globalThis.GBlinko;
 
 function setup(options = {}) {
   const events = [];
@@ -31,7 +31,7 @@ function frames(scene, seconds, hz = 60) {
 
 test('the scene loads the theme images and fills in placeholders for the rest', () => {
   const { scene } = setup();
-  assert.deepEqual(scene.loadedPaths.sort(), ['assets/cards/armoured.png', 'assets/cards/bahbreh.png', 'assets/cards/laine.png', 'assets/shared/coins/coin_cadg.png', 'assets/shared/coins/coin_giddy.png', 'assets/shared/items/ball_main.png', 'assets/shared/items/chest_closed.png', 'assets/shared/ofidcrypt.png', 'assets/shared/shadow.png', 'assets/shared/title_logo.png', 'assets/sheep/iron_sheep.png', 'assets/sheep/sheep.png']);
+  assert.deepEqual(scene.loadedPaths.sort(), ['assets/cards/armoured.png', 'assets/cards/back.png', 'assets/cards/back_base.png', 'assets/cards/back_full.png', 'assets/cards/back_holo.png', 'assets/cards/back_logo.png', 'assets/cards/bahbreh.png', 'assets/cards/laine.png', 'assets/shared/coins/coin_cadg.png', 'assets/shared/coins/coin_giddy.png', 'assets/shared/items/ball_main.png', 'assets/shared/items/chest_closed.png', 'assets/shared/ofidcrypt.png', 'assets/shared/shadow.png', 'assets/shared/title_logo.png', 'assets/sheep/iron_sheep.png', 'assets/sheep/sheep.png']);
   ['hero', 'bar', 'spike', 'coinCadg', 'coinGiddy'].forEach(key => assert.ok(scene.textures.exists(GB.texKey(GB.themes.default, key)), key));
 });
 
@@ -271,7 +271,7 @@ test('card collection: collected cards are kept, counted on the menu, and the bo
   assert.equal(scene.theme.id, 'default', 'swiping does nothing while the book is open');
 
   scene.cardBook.showDetail(bahbreh, 2);
-  assert.equal(scene.cardBook.detail.length, 4, "shade, card, rarity tag, info");
+  assert.ok(scene.cardBook.detail.length >= 4, "shade, card, rarity tag, info and the hints");
   scene.cardBook.closeDetail();
   assert.equal(scene.cardBook.detail.length, 0);
   scene.cardBook.hide();
@@ -279,7 +279,7 @@ test('card collection: collected cards are kept, counted on the menu, and the bo
   assert.equal(scene.state, 'menu');
 });
 
-test('Giddy has an animated hero that loads once and loops', () => {
+test('Giddy and Buster have an animated hero that loads once and loops', () => {
   const bridge = new GB.HostBridge({ seed: 1, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} }, themes: [GB.themes.giddy, GB.themes.buster] }, GB.levels.level1, GB.themes.giddy, null);
   const scene = new GB.GameScene({ theme: GB.themes.giddy, themes: [GB.themes.giddy, GB.themes.buster], level: GB.levels.level1, bridge });
   mock.attach(scene, []);
@@ -287,7 +287,7 @@ test('Giddy has an animated hero that loads once and loops', () => {
   scene.create();
 
   const a = GB.themes.giddy.animations.hero;
-  assert.equal(scene.sheets.length, 1, 'only Giddy has a strip');
+  assert.equal(scene.sheets.length, 2, 'Giddy and Buster each have a strip');
   assert.deepEqual(scene.sheets[0].cfg, { frameWidth: a.frameWidth, frameHeight: a.frameHeight });
   const key = GB.heroAnimKey(GB.themes.giddy);
   ['idle', 'move', 'reach'].forEach(n => assert.ok(scene.anims.exists(`${key}/${n}`), n));

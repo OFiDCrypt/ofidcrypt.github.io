@@ -63,4 +63,4 @@
   }
 
   GB.Replay = { check, run, verify };
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

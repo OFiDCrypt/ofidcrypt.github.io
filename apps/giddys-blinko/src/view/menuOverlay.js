@@ -150,6 +150,7 @@
     /** The START button swells and settles twice (a gentle nudge to press it). Does nothing with Motion effects off. */
     pulseStart() {
       const scene = this.scene, parts = this.startButton.parts;
+      if (scene.sfx && scene.sfx.affirm) scene.sfx.affirm();
       if (!scene.tweens || !GB.Motion.on(scene)) return;
       this.stopPulse();
       this.pulsing = parts.map(o => ({ o, sx: o.scaleX, sy: o.scaleY }));
@@ -243,4 +244,4 @@
   }
 
   GB.MenuOverlay = MenuOverlay;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

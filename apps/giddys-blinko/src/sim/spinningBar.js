@@ -57,4 +57,4 @@
   }
 
   GB.SpinningBar = SpinningBar;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

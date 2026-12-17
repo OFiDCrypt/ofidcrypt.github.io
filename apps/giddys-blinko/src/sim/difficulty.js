@@ -16,4 +16,4 @@
       return { barSpeed: lerp(cfg.barSpeed), sheepWeight: lerp(cfg.sheepWeight) };
     },
   };
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

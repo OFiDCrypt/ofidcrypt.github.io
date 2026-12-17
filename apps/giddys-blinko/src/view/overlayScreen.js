@@ -40,4 +40,4 @@
   }
 
   GB.OverlayScreen = OverlayScreen;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 require('../src/core/viewport.js');
-const { Viewport } = globalThis.GB;
+const { Viewport } = globalThis.GBlinko;
 
 function fakeWin(w, h, touch) {
   const l = {}, made = [];

@@ -92,4 +92,4 @@
   }
 
   GB.LeaderboardScreen = LeaderboardScreen;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

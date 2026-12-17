@@ -45,4 +45,4 @@
       { x: 320, y: 420, speed: -55, randomStart: true },
     ],
   };
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

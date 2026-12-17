@@ -76,4 +76,4 @@
   };
 
   GB.View = View;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

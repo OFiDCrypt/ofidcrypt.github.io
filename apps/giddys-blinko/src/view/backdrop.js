@@ -57,4 +57,4 @@
   }
 
   GB.Backdrop = Backdrop;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

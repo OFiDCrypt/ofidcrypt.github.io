@@ -14,4 +14,4 @@
   }
 
   GB.HeroShadow = HeroShadow;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

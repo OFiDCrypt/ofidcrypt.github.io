@@ -325,6 +325,15 @@
       this.tone({ type: 'triangle', freq: 880, to: 660, at: t, dur: 0.05, gain: 0.14, attack: 0.002 });
     }
 
+    /** Tapping an unlocked character: a short, bright two-note "yes" that goes with the START button's pulse. */
+    affirm() {
+      if (!this.menuEnabled) return;
+      this.unlock();
+      const t = this.now(); if (t === null) return;
+      this.tone({ type: 'triangle', freq: 660, at: t, dur: 0.09, gain: 0.14, attack: 0.003 });
+      this.tone({ type: 'triangle', freq: 990, at: t + 0.08, dur: 0.16, gain: 0.14, attack: 0.003 });
+    }
+
     /** Swiping to another character: a soft airy swish with a note at the end. */
     swipe() {
       if (!this.menuEnabled) return;
@@ -351,4 +360,4 @@
   Sound.comboSemitones = comboSemitones;
   Sound.BALL_GAP = 0.7;   // seconds without a catch before the ball notes start again from the bottom
   GB.Sound = Sound;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

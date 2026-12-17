@@ -51,4 +51,4 @@
       shadow: null,        // null = the shared shadow in assets/shared/
     },
   };
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

@@ -121,7 +121,7 @@ test('the volume setting follows the settings object and stays between 0 and 1',
 });
 
 test('ball notes climb with quick catches, roll over, and start low again after a pause', () => {
-  const GB2 = globalThis.GB, Sound = GB2.Sound;
+  const GB2 = globalThis.GBlinko, Sound = GB2.Sound;
   const freqs = [];
   const s = new Sound(() => ({}));
   let clock = 0;
@@ -135,7 +135,7 @@ test('ball notes climb with quick catches, roll over, and start low again after 
 });
 
 test('extra-life and lost-life sounds play, and stay silent when sound is off', () => {
-  const Sound = globalThis.GB.Sound;
+  const Sound = globalThis.GBlinko.Sound;
   const on = new Sound(() => ({})), off = new Sound(() => ({ soundEffects: false }));
   let n = 0; [on, off].forEach(s => { s.now = () => (s === on ? 0 : null); s.tone = () => { n++; }; s.noise = () => { n++; }; });
   on.lifeUp(); const up = n; on.lifeLoss(); const down = n - up;

@@ -158,4 +158,4 @@
 
   GB.Button = Button;
   GB.IconButton = IconButton;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

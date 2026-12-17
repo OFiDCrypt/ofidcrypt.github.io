@@ -166,6 +166,7 @@
     // rarity (common / uncommon / rare) is shown on the card; it goes with `weight`, the chance this card is the one a chest drops (5 : 2 : 1).
     card: {
       radius: 20, displayW: 32, displayH: 45, restingFriction: 0.9487, bounce: { minSpeed: 80, damping: 0.3, friction: 0.7 },
+      backShowMs: 1100,   // the light show on a card's back (sheen, logo fade-in, sparkles) before it turns over
       reveal: { x: 305, top: 56, w: 81, h: 114 },   // top = where the card's top edge sits, below the top of the score bar (clear of the timer, with a margin under it), whatever its size
       // How each rarity shows when the card is collected: the colour of its tag, how big the card appears (`scale`), how long it stays (`hold`
       // ms), its glow behind the card (`aura`, a colour or 'rainbow'), a burst of sparkles and a rain of confetti. Common is a quiet silver
@@ -219,6 +220,7 @@
     cardBahbreh: 'assets/cards/bahbreh.png',
     cardArmoured: 'assets/cards/armoured.png',
     cardLaine: 'assets/cards/laine.png',
+    cardBack: 'assets/cards/back.png',
     sheep: 'assets/sheep/sheep.png',
     ironSheep: 'assets/sheep/iron_sheep.png',
     chest: 'assets/shared/items/chest_closed.png',
@@ -228,4 +230,4 @@
   GB.CONFIG.card.kinds.forEach(k => { k.points = k.power + k.defense; k.rarityLabel = k.rarity.charAt(0).toUpperCase() + k.rarity.slice(1); });
 
   GB.STATE = Object.freeze({ MENU: 'menu', PLAY: 'play', OUTRO: 'outro', END: 'end' });   // OUTRO: the zoom-in after losing
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

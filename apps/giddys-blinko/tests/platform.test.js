@@ -11,7 +11,7 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 [...html.matchAll(/<script src="(src\/[^"]+)"/g)].map(m => m[1]).filter(f => f !== 'src/main.js')
   .forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
-const GB = globalThis.GB;
+const GB = globalThis.GBlinko;
 
 // A tiny in-memory localStorage so the storage tests can see what was written.
 function withStorage(fn) {

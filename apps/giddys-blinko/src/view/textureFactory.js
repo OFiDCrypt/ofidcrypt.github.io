@@ -75,4 +75,4 @@
         .fillStyle(0xffc107).fillRect(0, 14, 44, 5).fillRect(19, 10, 6, 12));
     },
   };
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});

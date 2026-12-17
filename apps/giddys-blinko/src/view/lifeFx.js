@@ -113,4 +113,4 @@
   };
 
   GB.LifeFx = LifeFx;
-})(globalThis.GB = globalThis.GB || {});
+})(globalThis.GBlinko = globalThis.GBlinko || {});
