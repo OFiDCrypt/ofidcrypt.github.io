@@ -1,0 +1,214 @@
+{
+  "collections": [
+    {
+      "id": "classic",
+      "name": "Giddy's Blinko Classic",
+      "source": "Giddy's Blinko",
+      "size": "750x1050",
+      "backs": [
+        {
+          "id": "original",
+          "name": "Blinko Original",
+          "description": "The original near-black back.",
+          "file": "collections/classic/classic-original.png",
+          "colors": {
+            "top": "#151515",
+            "bottom": "#151515",
+            "logo": "#cfc4a0"
+          },
+          "thumb": "collections/thumbs/classic-original.webp"
+        },
+        {
+          "id": "royal-violet",
+          "name": "Royal violet",
+          "description": "Deep purple like the game menu, with pink, lilac and blue hexagons.",
+          "file": "collections/classic/classic-royal-violet.png",
+          "colors": {
+            "top": "#5a2bb0",
+            "bottom": "#1c0a45",
+            "logo": "#ffe9a8"
+          },
+          "thumb": "collections/thumbs/classic-royal-violet.webp"
+        },
+        {
+          "id": "lagoon",
+          "name": "Lagoon",
+          "description": "Bright aqua and teal, cool and clear.",
+          "file": "collections/classic/classic-lagoon.png",
+          "colors": {
+            "top": "#0f7f9c",
+            "bottom": "#052c4a",
+            "logo": "#fff4cf"
+          },
+          "thumb": "collections/thumbs/classic-lagoon.webp"
+        },
+        {
+          "id": "sunset",
+          "name": "Sunset",
+          "description": "Coral and hot pink melting into plum, with orange and gold hexagons.",
+          "file": "collections/classic/classic-sunset.png",
+          "colors": {
+            "top": "#c43d6b",
+            "bottom": "#3a0f3f",
+            "logo": "#fff0c2"
+          },
+          "thumb": "collections/thumbs/classic-sunset.webp"
+        },
+        {
+          "id": "emerald",
+          "name": "Emerald",
+          "description": "Rich green with lime and mint hexagons.",
+          "file": "collections/classic/classic-emerald.png",
+          "colors": {
+            "top": "#0e8a5f",
+            "bottom": "#04301f",
+            "logo": "#f7ffd8"
+          },
+          "thumb": "collections/thumbs/classic-emerald.webp"
+        },
+        {
+          "id": "candy",
+          "name": "Candy",
+          "description": "Bubblegum pink into grape, with the full rainbow in the hexagons.",
+          "file": "collections/classic/classic-candy.png",
+          "colors": {
+            "top": "#e0509a",
+            "bottom": "#6d2aa6",
+            "logo": "#ffffff"
+          },
+          "thumb": "collections/thumbs/classic-candy.webp"
+        },
+        {
+          "id": "rose-gold",
+          "name": "Rose gold",
+          "description": "Warm rose with peach and champagne hexagons.",
+          "file": "collections/classic/classic-rose-gold.png",
+          "colors": {
+            "top": "#b4627a",
+            "bottom": "#4a1f33",
+            "logo": "#fff3dc"
+          },
+          "thumb": "collections/thumbs/classic-rose-gold.webp"
+        },
+        {
+          "id": "aurora",
+          "name": "Aurora",
+          "description": "Midnight blue with northern-light green, cyan and violet.",
+          "file": "collections/classic/classic-aurora.png",
+          "colors": {
+            "top": "#143e8f",
+            "bottom": "#0a1230",
+            "logo": "#e8fff4"
+          },
+          "thumb": "collections/thumbs/classic-aurora.webp"
+        },
+        {
+          "id": "solar",
+          "name": "Solar",
+          "description": "Gold and amber with a warm fire glow.",
+          "file": "collections/classic/classic-solar.png",
+          "colors": {
+            "top": "#e8a21c",
+            "bottom": "#6b2a07",
+            "logo": "#fffbe8"
+          },
+          "thumb": "collections/thumbs/classic-solar.webp"
+        }
+      ]
+    },
+    {
+      "id": "trip-sheet",
+      "name": "Liquidity UI Partner Palette",
+      "source": "Trip Sheet (trip-sheet.com): the seven colour families of its Theme store",
+      "partner": true,
+      "size": "750x1050",
+      "backs": [
+        {
+          "id": "original",
+          "name": "Original gold",
+          "description": "Trip Sheet's original gold, light and warm.",
+          "file": "collections/trip-sheet/trip-sheet-original.png",
+          "colors": {
+            "top": "#e2b83c",
+            "bottom": "#5a3a05",
+            "logo": "#4a3206"
+          },
+          "thumb": "collections/thumbs/trip-sheet-original.webp"
+        },
+        {
+          "id": "ocean",
+          "name": "Ocean",
+          "description": "Trip Sheet Ocean: clear blue.",
+          "file": "collections/trip-sheet/trip-sheet-ocean.png",
+          "colors": {
+            "top": "#4aa3e8",
+            "bottom": "#0d3a66",
+            "logo": "#fffbe8"
+          },
+          "thumb": "collections/thumbs/trip-sheet-ocean.webp"
+        },
+        {
+          "id": "emerald",
+          "name": "Emerald",
+          "description": "Trip Sheet Emerald: fresh green.",
+          "file": "collections/trip-sheet/trip-sheet-emerald.png",
+          "colors": {
+            "top": "#3dc98a",
+            "bottom": "#0a4a33",
+            "logo": "#fffbe8"
+          },
+          "thumb": "collections/thumbs/trip-sheet-emerald.webp"
+        },
+        {
+          "id": "rose",
+          "name": "Rose",
+          "description": "Trip Sheet Rose: soft pink.",
+          "file": "collections/trip-sheet/trip-sheet-rose.png",
+          "colors": {
+            "top": "#f06fa0",
+            "bottom": "#6a1a40",
+            "logo": "#fff6ea"
+          },
+          "thumb": "collections/thumbs/trip-sheet-rose.webp"
+        },
+        {
+          "id": "violet",
+          "name": "Violet",
+          "description": "Trip Sheet Violet: lilac.",
+          "file": "collections/trip-sheet/trip-sheet-violet.png",
+          "colors": {
+            "top": "#9b7cf0",
+            "bottom": "#2f1a6a",
+            "logo": "#fffbe8"
+          },
+          "thumb": "collections/thumbs/trip-sheet-violet.webp"
+        },
+        {
+          "id": "ember",
+          "name": "Ember",
+          "description": "Trip Sheet Ember: warm orange.",
+          "file": "collections/trip-sheet/trip-sheet-ember.png",
+          "colors": {
+            "top": "#f39a4a",
+            "bottom": "#6a2a08",
+            "logo": "#fffbe8"
+          },
+          "thumb": "collections/thumbs/trip-sheet-ember.webp"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "description": "Trip Sheet Graphite: cool grey.",
+          "file": "collections/trip-sheet/trip-sheet-graphite.png",
+          "colors": {
+            "top": "#a9adb3",
+            "bottom": "#2b2f36",
+            "logo": "#ffffff"
+          },
+          "thumb": "collections/thumbs/trip-sheet-graphite.webp"
+        }
+      ],
+      "subtitle": "From Trip Sheet"
+    }
+  ]
+}

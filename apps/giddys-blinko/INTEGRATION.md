@@ -54,7 +54,7 @@ addEventListener('message', e => {
 ```
 
 ## 3. Direct mount (own page)
-Options: `theme, themes, level, assetBase, seed, storage, platform, splash, profile {id,name,avatarUrl}, leaderboard(query)->rows, onAction(name,data)->true to handle, onEvent(evt)`. Returns `{ game, on, pause, resume, destroy }`. Events also fire as DOM `giddys-blinko` events on the mount element.
+Options: `theme, themes, level, assetBase, seed, storage, platform, splash, profile {id,name,avatarUrl}, leaderboard(query)->rows, onAction(name,data)->true to handle, onEvent(evt), unlockedThemes, cardBackTheme`. Returns `{ game, on, pause, resume, destroy }`. Events also fire as DOM `giddys-blinko` events on the mount element.
 `storage` is optional and may hold any of: `getBestTime/setBestTime`, `getCards/addCard`, `getSettings/setSettings`, `getResults/addResult`, and the win / loss record `getRecord()` -> `{ wins, losses, bestStreak }` / `addRecord({ won, bestStreak })`. Anything you leave out is kept on the device.
 Stable hooks (will not be renamed in 1.x): `profile`, `leaderboard`, `onAction`, `onEvent`, `storage`, `platform`, plus event `schema: 1`. Everything else is internal.
 
@@ -70,3 +70,13 @@ Stable hooks (will not be renamed in 1.x): `profile`, `leaderboard`, `onAction`,
 - Per-character records: the host's `storage` may also supply `getChar(themeId)` and `addCharRound({ themeId, won, points, elapsed })`; without them this device's own are used (synced under `chars`).
 - Tests: `node --test` in the project folder (184 passing). `tests/host.test.js` locks the host contract.
 - Not yet reflected in the shared spec docs: streak multiplier (2x-5x on balls), locked worlds, help guide, profile "coming soon", the iframe bridge. This file and the README are the current truth.
+
+## 6. Card back colour themes (theme store)
+The easel button on the home screen opens the theme store: card back colours in two collections, **Classic** and **Liquidity UI Partner Palette** (Trip Sheet's seven colour families). Tile ids are `collection/name`, for example `classic/royal-violet` or `trip-sheet/ocean` (full list: `assets/cards/collections/collections.json`).
+
+**The host owns who has what; the game only shows it.** Nothing is bought or earned inside the game. `classic/original` (Blinko Original) is always open.
+- Tell the game what the player owns: mount option `unlockedThemes: ['trip-sheet/ocean']` (`'all'` opens every tile) and `cardBackTheme: 'trip-sheet/ocean'` for the one in use. Change them later with `game.setThemes({ unlocked, selected })`, or from an iframe parent: `postMessage({ target: 'giddys-blinko', type: 'themes', unlocked: [...], selected: '...' }, origin)`. An open store redraws at once.
+- The game tells the host through `onAction(name, { id, collection, name })` (or the iframe `action` message with `data`): `theme-selected` when the player picks an owned tile (save it, pass it back as `cardBackTheme` next time), `unlock-theme` when they tap a locked one (return `true` to show your own screen, for example Trip Sheet's theme store; otherwise the tile lifts, shakes and says "Coming soon").
+- Not done yet: choosing a theme only records the choice and tells the host. The card pictures in the game do not repaint in the chosen colours yet.
+
+See `docs/Theme-unlocks-handoff.md` for the proposal for the Trip Sheet / points engine side.

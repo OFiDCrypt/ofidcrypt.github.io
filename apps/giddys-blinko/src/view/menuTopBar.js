@@ -1,5 +1,5 @@
 /**
- * The slim strip along the top of the home screen: who is playing on the left, the help (?), leaderboard
+ * The slim strip along the top of the home screen: who is playing on the left, the theme store (easel), help (?), leaderboard
  * and settings buttons on the right. Kept small so the character stays the focus.
  */
 (function (GB) {
@@ -7,7 +7,7 @@
 
   class MenuTopBar {
     /** profile = { id, name, avatarUrl } or null for a guest. */
-    constructor(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp }) {
+    constructor(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes }) {
       const { width } = GB.CONFIG, y = 26;
       const pic = GB.CONFIG.player.avatar;   // the OFiDCrypt picture (falls back to the plain guest figure if it did not load)
       this.portrait = scene.add.image(26, y, scene.textures.exists(pic) ? pic : 'ui/avatar-guest').setDisplaySize(32, 32).setInteractive({ useHandCursor: true });
@@ -17,12 +17,13 @@
       }).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
       this.portrait.on('pointerdown', () => onProfile && onProfile());
       this.nameText.on('pointerdown', () => onProfile && onProfile());
+      this.themes = new GB.IconButton(scene, { x: width - 166, y, icon: 'ui/icon-easel', onClick: onThemes });   // easel: the theme store
       this.help = new GB.IconButton(scene, { x: width - 118, y, icon: 'ui/icon-help', onClick: onHelp });   // ? : how to play
       this.leaderboard = new GB.IconButton(scene, { x: width - 70, y, icon: 'ui/icon-trophy', onClick: onLeaderboard });
       this.settings = new GB.IconButton(scene, { x: width - 22, y, icon: 'ui/icon-gear', onClick: onSettings });
     }
 
-    get parts() { return [this.portrait, this.ring, this.nameText, ...this.help.parts, ...this.leaderboard.parts, ...this.settings.parts]; }
+    get parts() { return [this.portrait, this.ring, this.nameText, ...this.themes.parts, ...this.help.parts, ...this.leaderboard.parts, ...this.settings.parts]; }
   }
 
   GB.MenuTopBar = MenuTopBar;

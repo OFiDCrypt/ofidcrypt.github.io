@@ -10,7 +10,7 @@
 
   class MenuOverlay {
     /** themes = list of theme objects, index = first one shown, onStart(), onChange(theme). */
-    constructor(scene, { themes, index, onStart, onChange, onCards, profile, onProfile, onLeaderboard, onSettings, onHelp }) {
+    constructor(scene, { themes, index, onStart, onChange, onCards, profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes }) {
       this.scene = scene;
       this.themes = themes;
       this.index = index;
@@ -33,7 +33,7 @@
       this.buildPortrait(theme);
       this.buildButtons(theme, onStart, onCards);
       this.buildBest();
-      this.topBar = new GB.MenuTopBar(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp });
+      this.topBar = new GB.MenuTopBar(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes });
 
       const parts = [this.dim, this.title, this.avatar, this.ring, this.lockBadge, this.lockIcon, this.name, this.blurb, ...this.startButton.parts, ...this.cardsButtonUi.parts, this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.hintText, ...this.topBar.parts];
       if (themes.length > 1) parts.push(...this.dots.parts, this.left, this.right);

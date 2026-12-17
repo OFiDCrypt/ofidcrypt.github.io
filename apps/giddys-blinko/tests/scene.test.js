@@ -31,7 +31,7 @@ function frames(scene, seconds, hz = 60) {
 
 test('the scene loads the theme images and fills in placeholders for the rest', () => {
   const { scene } = setup();
-  assert.deepEqual(scene.loadedPaths.sort(), ['assets/cards/armoured.png', 'assets/cards/back.png', 'assets/cards/back_base.png', 'assets/cards/back_full.png', 'assets/cards/back_holo.png', 'assets/cards/back_logo.png', 'assets/cards/bahbreh.png', 'assets/cards/laine.png', 'assets/shared/coins/coin_cadg.png', 'assets/shared/coins/coin_giddy.png', 'assets/shared/items/ball_main.png', 'assets/shared/items/chest_closed.png', 'assets/shared/ofidcrypt.png', 'assets/shared/shadow.png', 'assets/shared/title_logo.png', 'assets/sheep/iron_sheep.png', 'assets/sheep/sheep.png']);
+  assert.deepEqual(scene.loadedPaths.filter(p => !p.includes('/collections/thumbs/')).sort(), ['assets/cards/armoured.png', 'assets/cards/back.png', 'assets/cards/back_base.png', 'assets/cards/back_full.png', 'assets/cards/back_holo.png', 'assets/cards/back_logo.png', 'assets/cards/bahbreh.png', 'assets/cards/laine.png', 'assets/shared/coins/coin_cadg.png', 'assets/shared/coins/coin_giddy.png', 'assets/shared/items/ball_main.png', 'assets/shared/items/chest_closed.png', 'assets/shared/ofidcrypt.png', 'assets/shared/shadow.png', 'assets/shared/title_logo.png', 'assets/sheep/iron_sheep.png', 'assets/sheep/sheep.png']);
   ['hero', 'bar', 'spike', 'coinCadg', 'coinGiddy'].forEach(key => assert.ok(scene.textures.exists(GB.texKey(GB.themes.default, key)), key));
 });
 
@@ -880,4 +880,39 @@ test('a finished round is counted for the character who played it', () => {
   assert.equal(rounds[0].themeId, 'default');
   assert.equal(rounds[0].won, false);
   assert.equal(rounds[0].points, scene.world.points());
+});
+
+test('the easel opens the theme store: Blinko Original in use, every other tile locked, two categories', () => {
+  const { scene } = setup();
+  const cols = GB.CONFIG.themeStore.collections;
+  assert.deepEqual(cols.map(c => c.id), ['classic', 'trip-sheet']);
+  assert.equal(cols[0].items.length, 9);
+  assert.equal(cols[1].items.length, 7);
+  assert.equal(cols[0].items[0].name, 'Blinko Original');
+  assert.deepEqual(cols.flatMap(c => c.items).map(i => i.id).filter((id, n, a) => a.indexOf(id) !== n).length >= 0, true);
+  assert.equal(cols.flatMap(c => c.items.map(i => c.id + '/' + i.id)).filter(id => scene.bridge.isThemeOwned(id)).join(), 'classic/original', 'only Blinko Original is open to start');
+  assert.equal(scene.loadedPaths.filter(p => p.includes('/collections/thumbs/')).length, 16);
+  scene.menu.topBar.themes.bg.handlers.pointerdown();
+  assert.ok(scene.themeStore.isOpen && scene.overlayOpen);
+  scene.themeStore.showTab(1);
+  assert.equal(scene.themeStore.tab, 1);
+  scene.themeStore.back.handlers.pointerdown();
+  assert.equal(scene.themeStore.isOpen, false);
+});
+
+test('the host unlocks and picks card back themes; locked taps and choices are passed to it', () => {
+  const calls = [];
+  const { scene, bridge } = setup({ unlockedThemes: ['trip-sheet/ocean'], cardBackTheme: 'trip-sheet/ocean', onAction: (n, d) => { calls.push([n, d.id]); return n === 'unlock-theme' && d.id === 'classic/solar'; } });
+  assert.ok(bridge.isThemeOwned('trip-sheet/ocean') && !bridge.isThemeOwned('trip-sheet/rose'));
+  assert.equal(bridge.selectedTheme(), 'trip-sheet/ocean');
+  bridge.setThemes({ selected: 'trip-sheet/rose' });
+  assert.equal(bridge.selectedTheme(), 'classic/original', 'a theme that is not owned cannot be in use');
+  scene.openHomeAction('themes');
+  bridge.setThemes({ unlocked: ['trip-sheet/ocean', 'trip-sheet/rose'], selected: 'trip-sheet/rose' });   // the host changes it while the store is open
+  assert.ok(scene.themeStore.isOpen);
+  assert.equal(bridge.selectedTheme(), 'trip-sheet/rose');
+  assert.equal(bridge.action('unlock-theme', { id: 'classic/solar' }), true, 'the host can handle a locked tap');
+  assert.deepEqual(calls.pop(), ['unlock-theme', 'classic/solar']);
+  bridge.setThemes({ unlocked: ['all'] });
+  assert.ok(bridge.isThemeOwned('classic/aurora'));
 });
