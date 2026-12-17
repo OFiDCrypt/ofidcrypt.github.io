@@ -8,11 +8,11 @@
   'use strict';
 
   const parse = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-  const hex2 = n => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0');
+  const hex2 = n => Math.round(GB.clamp(n, 0, 255)).toString(16).padStart(2, '0');
 
   const Color = {
     mix(a, b, t) {
-      const k = Math.max(0, Math.min(1, t)), pa = parse(a), pb = parse(b);
+      const k = GB.clamp(t, 0, 1), pa = parse(a), pb = parse(b);
       return '#' + pa.map((v, i) => hex2(v + (pb[i] - v) * k)).join('');
     },
     ramp(stops, t) {

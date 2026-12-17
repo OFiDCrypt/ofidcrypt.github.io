@@ -152,7 +152,7 @@
           const t = (now - t0) / 1000; ctx.clearRect(0, 0, W, H);
           dots.forEach(p => {
             p.y -= p.v * .016; if (p.y < 0) p.y = 1;
-            const edge = 1 - Math.abs(p.x - .62) * 1.2, a = Math.max(0, Math.min(1, edge)) * (.25 + .75 * Math.abs(Math.sin(t * 2.2 + p.p))) * (.3 + p.b * .7);
+            const edge = 1 - Math.abs(p.x - .62) * 1.2, a = GB.clamp(edge, 0, 1) * (.25 + .75 * Math.abs(Math.sin(t * 2.2 + p.p))) * (.3 + p.b * .7);
             ctx.fillStyle = `rgba(255,${Math.floor(150 + p.b * 90)},${Math.floor(60 + p.b * 70)},${a})`;
             const px = Math.max(2, Math.round(3 * d)), sz = p.r > 1.4 ? px * 2 : px; ctx.fillRect(Math.round(p.x * W / px) * px, Math.round(p.y * H / px) * px, sz, sz);
           });

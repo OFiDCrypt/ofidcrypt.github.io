@@ -241,7 +241,7 @@
         this.countStreak(evt);
       } else if (evt.type === 'ball_popped') {
         const view = this.take(evt.entity);
-        const motion = GB.Motion.enabled(scene.settings || {});
+        const motion = GB.Motion.on(scene);
         if (view) fx.pop(scene, view, motion);
         // A soft shake, but a string of quick pops must not rattle the screen: it shakes when the last pop was at least shakeQuietMs ago, and
         // a long chain still gets one every shakeEveryMs at most.

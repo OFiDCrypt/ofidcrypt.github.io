@@ -45,6 +45,7 @@ function install() {
       image: (x, y, key) => track(makeObject({ x, y, key })),
       sprite: (x, y, key) => track(makeObject({ x, y, key, played: null, flipX: false, play(k) { this.played = k; return this; }, setFlipX(v) { this.flipX = v; return this; } })),
       rectangle: (x, y) => track(makeObject({ x, y })),
+      circle: (x, y) => track(makeObject({ x, y })),
       text: (x, y) => track(makeObject({ x, y })),
       graphics: () => track(makeObject()),
       container: () => track(makeObject()),

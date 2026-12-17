@@ -26,6 +26,7 @@
       const queued = new Set();
       queued.add(GB.CONFIG.art.shadow.path);
       this.load.image(GB.CONFIG.art.shadow.path, GB.CONFIG.art.shadow.path);   // shared by every character
+      this.load.image(GB.CONFIG.player.avatar, GB.CONFIG.player.avatar);       // the player's picture on the home screen
       this.themes.forEach(theme => {
         Object.values(theme.images).forEach(path => {
           if (path && !queued.has(path)) { queued.add(path); this.load.image(path, path); }
@@ -37,12 +38,37 @@
       });
     }
 
+    /** Build everything: textures and animations, sound, the round's views, the home screen and its overlay screens, then show the menu. */
     create() {
+      this.followScreenShape();
+      this.buildArt();
+      this.buildSound();
+      this.buildRound();
+      this.buildScreens();
+
+      this.startedAt = -1000;
+      this.endedAt = 0;
+      this.autoSummaryAt = null;   // when the zoomed game-over moves on by itself
+      this.autoMenuAt = null;      // when the results return to the menu by themselves
+      this.input.on('pointerdown', pointer => this.onPointerDown(pointer));
+      this.input.on('pointerup', pointer => this.onPointerUp(pointer));
+
+      this.world.reset(this.bridge.peekSeed());   // scenery is visible behind the menu
+      this.showMenu();
+      this.bridge.markReady();   // the intro may lift now: the pictures are loaded and the home screen is drawn
+    }
+
+    /** Frame the camera now, and again whenever the screen changes shape (rotation, address bar). */
+    followScreenShape() {
       this.layoutCamera();
-      if (this.scale && this.scale.on) {   // the screen changed shape (rotation, address bar): show the right amount above the playfield
+      if (this.scale && this.scale.on) {
         this.scale.on('resize', this.layoutCamera, this);
         this.events.once('shutdown', () => this.scale.off('resize', this.layoutCamera, this));
       }
+    }
+
+    /** The shared interface textures, every character's textures, and each character's hero animations. */
+    buildArt() {
       GB.ui.ensureTextures(this);
       this.themes.forEach(theme => GB.TextureFactory.ensure(this, theme));
       this.themes.forEach(theme => {
@@ -55,12 +81,17 @@
           });
         }
       });
+    }
 
-      // Sound: starts on the first touch (phones keep audio locked until then) and follows the live settings.
+    /** Sound starts on the first touch (phones keep audio locked until then) and follows the live settings. */
+    buildSound() {
       this.sfx = new GB.Sound(() => this.settings || {});
       if (this.input && this.input.on) this.input.on('pointerdown', () => this.sfx.unlock());
       if (this.events && this.events.once) this.events.once('shutdown', () => this.sfx.destroy());
+    }
 
+    /** The simulation and the views that draw a round (HUD, banners, end-of-round animations, themed scenery). */
+    buildRound() {
       this.world = new GB.World(this.level, evt => this.onWorldEvent(evt));
       this.stepper = new GB.FixedStepper();
       this.hud = new GB.Hud(this, this.theme);
@@ -69,6 +100,10 @@
       this.outro = new GB.LoseOutro(this);
       this.gameOver = new GB.GameOverOverlay(this);
       this.applyTheme(this.theme, true);
+    }
+
+    /** The home screen and the screens it opens (cards, settings, notice, help, leaderboard). Each returns to the menu when closed. */
+    buildScreens() {
       this.menu = new GB.MenuOverlay(this, {
         themes: this.themes,
         index: Math.max(0, this.themes.indexOf(this.theme)),
@@ -81,24 +116,14 @@
         onSettings: () => this.openHomeAction('settings'),
         onHelp: () => this.openHomeAction('help'),
       });
-      this.cardBook = new GB.CardBook(this, { onClose: () => this.showMenu() });
+      const back = { onClose: () => this.showMenu() };
+      this.cardBook = new GB.CardBook(this, back);
       this.settings = this.bridge.getSettings();
       GB.Motion.apply(this, this.settings);
-      this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); }, onClose: () => this.showMenu() });
-      this.notice = new GB.NoticeScreen(this, { onClose: () => this.showMenu() });
-      this.helpScreen = new GB.HelpScreen(this, { onClose: () => this.showMenu() });   // the ? guide
-      this.leaderboard = new GB.LeaderboardScreen(this, { fetch: q => this.bridge.fetchLeaderboard(q), onClose: () => this.showMenu() });
-
-      this.startedAt = -1000;
-      this.endedAt = 0;
-      this.autoSummaryAt = null;   // when the zoomed game-over moves on by itself
-      this.autoMenuAt = null;      // when the results return to the menu by themselves
-      this.input.on('pointerdown', pointer => this.onPointerDown(pointer));
-      this.input.on('pointerup', pointer => this.onPointerUp(pointer));
-
-      this.world.reset(this.bridge.peekSeed());   // scenery is visible behind the menu
-      this.showMenu();
-      this.bridge.markReady();   // the intro may lift now: the pictures are loaded and the home screen is drawn
+      this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); }, ...back });
+      this.notice = new GB.NoticeScreen(this, back);
+      this.helpScreen = new GB.HelpScreen(this, back);   // the ? guide
+      this.leaderboard = new GB.LeaderboardScreen(this, { fetch: q => this.bridge.fetchLeaderboard(q), ...back });
     }
 
     /**
@@ -149,8 +174,8 @@
       this.menu.hide();
       if (name === 'settings') this.settingsScreen.open(this.theme);
       else if (name === 'help') this.helpScreen.open(this.theme);
-      else if (name === 'leaderboard') this.leaderboard.show(this.theme);
-      else this.notice.show(this.theme, { title: 'Profile', message: 'You are playing as a guest.\n\nSign in with your account to keep your points, cards and best times.' });
+      else if (name === 'leaderboard' && (!GB.CONFIG.player.comingSoon || this.bridge.hasLeaderboard)) this.leaderboard.show(this.theme);
+      else this.notice.show(this.theme, { title: name === 'leaderboard' ? 'Leaderboards' : 'Accounts', message: GB.CONFIG.player.message });
     }
 
     showMenu() {
@@ -197,13 +222,13 @@
       const result = this.buildResult(won);
       this.bridge.addResult({ points: w.points(), elapsed: w.elapsed, won, themeId: this.theme.id, at: Date.now() });
       const text = result;
-      const animated = this.settings.animatedGameOver && GB.Motion.enabled(this.settings);
+      const animated = this.settings.animatedGameOver && GB.Motion.on(this);
       if (!won && !animated) { this.showResult(text, false); return; }   // plain results screen
       if (won) {   // she holds the ball up while rainbow confetti falls
         this.showResult(text, true);
         if (this.newBest) this.hud.newBest('time');
         if (this.newBestScore) this.hud.newBest('score');
-        if (GB.Motion.enabled(this.settings)) GB.Effects.confetti(this);
+        if (GB.Motion.on(this)) GB.Effects.confetti(this);
         return;
       }
       // Losing: pause, zoom in on her facing forward, then fade the game-over panel in over her.

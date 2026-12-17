@@ -7,12 +7,13 @@
   'use strict';
 
   const GOLD = '#ffe36a', CYAN = '#7df9ff', RED = '#ff8a8a', GREEN = '#7dffa0', SOFT = '#e9e2ff';
-  const SWIPE_PX = 40, ROW_H = 98, TOP = 118;
+  const ROW_H = 98, TOP = 104;   // content starts at TOP; the title, dots and arrows sit a little higher than before so the dots have room above the BACK button
+  const TITLE_Y = 50, FOOT_Y = 506, DOTS_Y = 548;
 
   class HelpScreen extends GB.OverlayScreen {
-    constructor(scene, opts) { super(scene, opts); this.page = 0; }
+    constructor(scene, opts) { super(scene, opts); this.page = 0; this.swipe = new GB.Swipe(); }
 
-    motion() { return GB.Motion.enabled(this.scene.settings || {}); }
+    motion() { return GB.Motion.on(this.scene); }
 
     /** The pages for a character's world (what the dropping item is called, and its pictures). */
     pages(theme) {
@@ -33,8 +34,8 @@
           { icon: key('chest'), lead: 'Hit the crates!', color: GREEN, body: `Crates burst with ${balls}, coins and cards. Good ones give an extra life and fewer to win. Some hide a sheep!` },
         ] },
         { title: 'STREAKS!', streak: true, tiers, rows: [
-          { icon: key('ball'), lead: 'Catch fast!', color: GOLD, body: `Catch ${balls} less than ${cfg.streak.gapSeconds} second apart to build a streak.` },
-          { icon: key('ball'), lead: 'Balls on fire', color: CYAN, body: `Keep it going: every ${ball} burns brighter and pays more. Your best streak shows at the end.` },
+          { icon: key('ball'), fire: 0, lead: 'Catch fast!', color: GOLD, body: `Catch ${balls} less than ${cfg.streak.gapSeconds} second apart to build a streak.` },
+          { icon: key('ball'), fire: 2, lead: 'Balls on fire', color: CYAN, body: `Keep it going: every ${ball} burns brighter and pays more. Your best streak shows at the end.` },
         ] },
         { title: 'POINTS', rows: [
           { icon: key('ball'), lead: `Each ${ball}: ${sc.ballPoints}`, color: SOFT, body: `Streak ${balls} pay ${tiers[0].x}x up to ${tiers[tiers.length - 1].x}x.` },
@@ -49,14 +50,14 @@
       const { width } = GB.CONFIG;
       this.data = this.pages(theme);
       this.page = 0;
-      this.titleText = this.text(width / 2, 62, '', { fontSize: '34px', fontStyle: 'bold', color: GOLD, stroke: '#3a1d00', strokeThickness: 6 });
+      this.titleText = this.text(width / 2, TITLE_Y, '', { fontSize: '34px', fontStyle: 'bold', color: GOLD, stroke: '#3a1d00', strokeThickness: 6 });
       this.pageLayer = this.scene.add.container(0, 0);
-      this.dotsText = this.text(width / 2, 566, '', { fontSize: '20px' });
-      const arrow = (x, glyph, dir) => this.text(x, 564, glyph, { fontSize: '40px', color: GOLD, stroke: '#000000', strokeThickness: 4 }).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.turn(dir));
+      this.dots = GB.ui.dots(this.scene, width / 2, DOTS_Y, this.data.length);   // drawn shapes, so they look the same on iPhone and Android
+      const arrow = (x, glyph, dir) => this.text(x, DOTS_Y - 2, glyph, { fontSize: '40px', color: GOLD, stroke: '#000000', strokeThickness: 4 }).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.turn(dir));
       this.left = arrow(width / 2 - 78, '\u2039', -1);
       this.right = arrow(width / 2 + 78, '\u203a', 1);
       this.show(0, 0);
-      return [this.titleText, this.pageLayer, this.dotsText, this.left, this.right];
+      return [this.titleText, this.pageLayer, ...this.dots.parts, this.left, this.right];
     }
 
     /** Next (dir 1) or previous (dir -1) page, wrapping round. */
@@ -66,20 +67,16 @@
       this.show((this.page + dir + n) % n, dir);
     }
 
-    swipeStart(x) { this.startX = x; }
+    swipeStart(x) { this.swipe.start(x); }
 
-    swipeEnd(x) {
-      if (this.startX === undefined) return;
-      const dx = x - this.startX;
-      this.startX = undefined;
-      if (Math.abs(dx) >= SWIPE_PX) this.turn(dx < 0 ? 1 : -1);   // swipe left = next
-    }
+    /** A swipe left turns to the next page, right to the previous one. */
+    swipeEnd(x) { const dir = this.swipe.end(x); if (dir) this.turn(dir); }
 
     show(index, dir) {
       const scene = this.scene, page = this.data[index], { width } = GB.CONFIG, anim = this.motion();
       this.page = index;
       this.titleText.setText(page.title);
-      this.dotsText.setText(this.data.map((_, i) => (i === index ? '\u25cf' : '\u25cb')).join('  '));
+      this.dots.set(index);
       scene.tweens.killTweensOf(this.titleText);
       if (anim) { this.titleText.setScale(0.6); scene.tweens.add({ targets: this.titleText, scale: 1, duration: 320, ease: 'Back.easeOut' }); }
       this.pageLayer.removeAll(true);
@@ -88,23 +85,45 @@
       page.rows.forEach((row, i) => {
         const r = scene.add.container(0, y + (page.streak && i > 0 ? 182 : 0));
         const icon = scene.add.image(54, ROW_H / 2 - 8, row.icon).setDisplaySize(42, 42);
-        const lead = GB.ui.text(scene, 88, 6, row.lead, { fontFamily: 'sans-serif', fontSize: '19px', fontStyle: 'bold', color: row.color, stroke: '#000000', strokeThickness: 3 });
-        const body = GB.ui.text(scene, 88, 32, row.body, { fontFamily: 'sans-serif', fontSize: '14px', color: SOFT, wordWrap: { width: width - 88 - 26 }, lineSpacing: 3, stroke: '#000000', strokeThickness: 2 });
+        const flames = row.fire === undefined ? [] : this.flames(r, icon, row.fire, anim);   // a burning ball, like in the game
+        const lead = GB.ui.text(scene, 88, 6, row.lead, { fontSize: '19px', fontStyle: 'bold', color: row.color, stroke: '#000000', strokeThickness: 3 });
+        const body = GB.ui.text(scene, 88, 32, row.body, { fontSize: '14px', color: SOFT, wordWrap: { width: width - 88 - 26 }, lineSpacing: 3, stroke: '#000000', strokeThickness: 2 });
         r.add([icon, lead, body]);
         this.pageLayer.add(r);
         pieces.push(r);
-        if (anim) scene.tweens.add({ targets: icon, y: icon.y - 4, duration: 900 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });   // a gentle bob
+        if (anim) scene.tweens.add({ targets: [icon, ...flames], y: icon.y - 4, duration: 900 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });   // a gentle bob
         y += page.streak ? 0 : ROW_H + (body.height > 40 ? body.height - 40 : 0);
       });
       if (page.streak) pieces.push(...this.streakLadder(page.tiers, anim));
       if (page.foot) {
-        const foot = this.text(width / 2, 520, page.foot, { fontSize: '17px', fontStyle: 'bold', color: GOLD, stroke: '#000000', strokeThickness: 3 });
+        const foot = this.text(width / 2, FOOT_Y, page.foot, { fontSize: '17px', fontStyle: 'bold', color: GOLD, stroke: '#000000', strokeThickness: 3 });
         this.pageLayer.add(foot); pieces.push(foot);
       }
       if (anim) pieces.forEach((p, i) => {   // glide in one after another, from the side the page is turning
         const x = p.x; p.setAlpha(0).setX(x + (dir || 1) * 40);
         scene.tweens.add({ targets: p, alpha: 1, x, duration: 260, delay: 60 + i * 80, ease: 'Quad.easeOut' });
       });
+    }
+
+    /** The same two-layer flame a ball gets in a streak (CONFIG.streak.fire): a wide hot halo and a yellow core behind the icon, flickering. */
+    flames(row, icon, tier, anim) {
+      const scene = this.scene, cf = GB.CONFIG.streak.fire, size = 42;
+      GB.Effects.ensureGlow(scene);
+      const halo = scene.add.image(icon.x, icon.y, 'fx/glow').setBlendMode('ADD').setTint(cf.colors[Math.min(tier, cf.colors.length - 1)]);
+      const core = scene.add.image(icon.x, icon.y, 'fx/glow').setBlendMode('ADD').setTint(cf.core);
+      const set = (img, k, a) => img.setScale(size * k / 128).setAlpha(a);
+      set(halo, cf.haloScale, cf.haloAlpha); set(core, cf.coreScale, cf.coreAlpha);
+      row.add([halo, core]);   // behind the ball: the icon is added after
+      row.bringToTop(icon);
+      if (anim && scene.tweens.addCounter) {   // flicker: two out-of-step sine waves, as in the game
+        scene.tweens.addCounter({ from: 0, to: 1000, duration: 100000, repeat: -1, onUpdate: tw => {
+          if (!halo.scene) return;
+          const sec = scene.time.now / 1000;   // same speed as in the game (about 10.8 and 27.6 radians a second)
+          const flick = 1 + 0.14 * Math.sin(sec * 10.8 + tier) + 0.07 * Math.sin(sec * 27.6);
+          set(halo, cf.haloScale * flick, cf.haloAlpha); set(core, cf.coreScale * flick, cf.coreAlpha);
+        } });
+      }
+      return [halo, core];
     }
 
     /** The streak steps (2x from 8 in a row ...) as hot little tiles that grow, glowing in the fire colours. */
@@ -117,8 +136,8 @@
         const tile = scene.add.container(cx, y + 40);
         const glow = scene.add.image(0, 0, 'fx/glow').setBlendMode('ADD').setTint(color).setDisplaySize(w * 1.9, 120).setAlpha(0.5);
         const box = scene.add.graphics().fillStyle(0x1a0f33, 0.92).fillRoundedRect(-w / 2, -40, w, 80, 14).lineStyle(3, color, 1).strokeRoundedRect(-w / 2, -40, w, 80, 14);
-        const mult = GB.ui.text(scene, 0, -8, `${t.x}x`, { fontFamily: 'sans-serif', fontSize: (26 + i * 4) + 'px', fontStyle: 'bold', color: CYAN, stroke: '#00364d', strokeThickness: 4 }).setOrigin(0.5);
-        const from = GB.ui.text(scene, 0, 24, `${t.from} in a row`, { fontFamily: 'sans-serif', fontSize: '12px', color: GOLD, stroke: '#000000', strokeThickness: 2 }).setOrigin(0.5);
+        const mult = GB.ui.text(scene, 0, -8, `${t.x}x`, { fontSize: (26 + i * 4) + 'px', fontStyle: 'bold', color: CYAN, stroke: '#00364d', strokeThickness: 4 }).setOrigin(0.5);
+        const from = GB.ui.text(scene, 0, 24, `${t.from} in a row`, { fontSize: '12px', color: GOLD, stroke: '#000000', strokeThickness: 2 }).setOrigin(0.5);
         tile.add([glow, box, mult, from]);
         this.pageLayer.add(tile);
         out.push(tile);

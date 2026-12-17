@@ -19,7 +19,7 @@
     }
 
     text(x, y, message, style) {
-      return GB.ui.text(this.scene, x, y, message, { fontFamily: 'sans-serif', color: '#ffffff', align: 'center', ...style }).setOrigin(0.5);
+      return GB.ui.text(this.scene, x, y, message, { color: '#ffffff', align: 'center', ...style }).setOrigin(0.5);
     }
 
     /** owned = { cardId: count }. Rebuilds the screen each time it opens so counts are current. */

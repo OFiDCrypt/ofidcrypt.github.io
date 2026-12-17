@@ -14,7 +14,7 @@
     }
 
     text(x, y, message, style) {
-      return GB.ui.text(this.scene, x, y, message, { fontFamily: 'sans-serif', color: '#ffffff', align: 'center', ...style }).setOrigin(0.5);
+      return GB.ui.text(this.scene, x, y, message, { color: '#ffffff', align: 'center', ...style }).setOrigin(0.5);
     }
 
     /** Subclasses return the pieces (besides the background and BACK button) to show. */

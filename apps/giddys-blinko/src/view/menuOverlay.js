@@ -6,57 +6,78 @@
 (function (GB) {
   'use strict';
 
-  const SWIPE_PX = 40;
+  const TAP_PX = 10;   // a touch that moves less than TAP_PX (screen pixels) is a tap; a swipe never counts as one
 
   class MenuOverlay {
     /** themes = list of theme objects, index = first one shown, onStart(), onChange(theme). */
     constructor(scene, { themes, index, onStart, onChange, onCards, profile, onProfile, onLeaderboard, onSettings, onHelp }) {
-      const { width, height } = GB.CONFIG;
       this.scene = scene;
       this.themes = themes;
       this.index = index;
       this.onChange = onChange;
-      const style = { fontFamily: 'sans-serif', color: '#ffffff', align: 'center' };
-      const text = (x, y, msg, extra) => GB.ui.text(scene, x, y, msg, { ...style, ...extra }).setOrigin(0.5);
+      this.swipe = new GB.Swipe();
       const theme = themes[index];
-      const multi = themes.length > 1;
+      const style = { color: '#ffffff', align: 'center' };
+      this.text = (x, y, msg, extra) => GB.ui.text(scene, x, y, msg, { ...style, ...extra }).setOrigin(0.5);   // centred, white by default
 
       this.dim = GB.ui.coverRect(scene, theme.colors.menuDim, 0.66);
-      this.title = text(width / 2, 78, theme.title, { fontSize: '36px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
+      this.title = this.text(GB.CONFIG.width / 2, 78, theme.title, { fontSize: '36px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
+      this.buildPortrait(theme);
+      this.buildButtons(theme, onStart, onCards);
+      this.buildBest();
+      this.topBar = new GB.MenuTopBar(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp });
 
+      const parts = [this.dim, this.title, this.avatar, this.ring, this.lockBadge, this.lockIcon, this.name, this.blurb, ...this.startButton.parts, ...this.cardsButtonUi.parts, this.bestTimeLabel, this.bestTime, this.bestScoreLabel, this.bestScore, this.hintText, ...this.topBar.parts];
+      if (themes.length > 1) parts.push(...this.dots.parts, this.left, this.right);
+      this.container = scene.add.container(0, 0, parts).setDepth(10);
+      this.refreshText();
+    }
+
+    /** The character portrait with its ring and padlock, the name and blurb, the page dots and the two arrows. */
+    buildPortrait(theme) {
+      const scene = this.scene, { width } = GB.CONFIG;
       this.avatar = scene.add.image(width / 2, 215, this.avatarKey(theme)).setDisplaySize(160, 160);
       this.ring = scene.add.image(width / 2, 215, 'ui/ring').setDisplaySize(184, 184).setTint(this.accent(theme));
       // A locked character (theme.locked) shows dimmed with a padlock on it; START and a tap on it shake and say "Coming soon".
       this.lockBadge = scene.add.image(width / 2, 215, 'ui/icon-bg').setDisplaySize(76, 76).setVisible(false);
       this.lockIcon = scene.add.image(width / 2, 215, 'ui/lock').setDisplaySize(50, 50).setVisible(false);
-      this.avatar.setInteractive({ useHandCursor: true }).on('pointerdown', () => { if (this.theme.locked) this.rejectLocked(); });
-      this.name = text(width / 2, 364, theme.character ? theme.character.name : '', { fontSize: '32px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
-      this.blurb = text(width / 2, 402, theme.character ? theme.character.blurb : '', { fontSize: '15px', wordWrap: { width: 260 } });
-      this.dots = text(width / 2, 328, '', { fontSize: '20px' });
-
-      this.left = text(30, 215, '‹', { fontSize: '64px' }).setInteractive({ useHandCursor: true });
-      this.right = text(width - 30, 215, '›', { fontSize: '64px' }).setInteractive({ useHandCursor: true });
+      // The portrait reacts to a TAP only (down and up in the same place, on the same character): a swipe that starts on it just scrolls.
+      // Locked: shake and "Coming soon". Open: the START button pulses, pointing the way.
+      this.avatar.setInteractive({ useHandCursor: true })
+        .on('pointerdown', p => { this.tapFrom = { x: p ? p.x : 0, y: p ? p.y : 0, index: this.index }; })
+        .on('pointerup', p => {
+          const from = this.tapFrom;
+          this.tapFrom = null;
+          if (!from || from.index !== this.index) return;   // no matching touch start, or the character changed meanwhile
+          if (p && Math.hypot(p.x - from.x, p.y - from.y) > TAP_PX * (GB.RES || 1)) return;   // it moved: a swipe, not a tap
+          if (this.theme.locked) this.rejectLocked(); else this.pulseStart();
+        })
+        .on('pointerupoutside', () => { this.tapFrom = null; });
+      this.name = this.text(width / 2, 364, theme.character ? theme.character.name : '', { fontSize: '32px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
+      this.blurb = this.text(width / 2, 402, theme.character ? theme.character.blurb : '', { fontSize: '15px', wordWrap: { width: 260 } });
+      this.dots = GB.ui.dots(scene, width / 2, 328, this.themes.length);   // drawn pictures, so they look the same on iPhone and Android
+      this.left = this.text(30, 215, '\u2039', { fontSize: '64px' }).setInteractive({ useHandCursor: true });
+      this.right = this.text(width - 30, 215, '\u203a', { fontSize: '64px' }).setInteractive({ useHandCursor: true });
       this.left.on('pointerdown', () => this.step(-1));
       this.right.on('pointerdown', () => this.step(1));
+    }
 
-      // Equal 17-unit gaps from the blurb down: START (52 high), CARDS (50), the best time/score block (38) and the hint line.
+    /** START (shakes instead of starting on a locked character) and CARDS. Equal 17-unit gaps from the blurb down: START (52 high), CARDS (50), the best block (38) and the hint. */
+    buildButtons(theme, onStart, onCards) {
+      const scene = this.scene, { width } = GB.CONFIG;
       this.startButton = new GB.Button(scene, { x: width / 2, y: 455, label: 'START', variant: 'primary', tint: theme.colors.menuButton, onClick: () => (this.theme.locked ? this.rejectLocked(true) : onStart()) });
       this.cardsButtonUi = new GB.Button(scene, { x: width / 2, y: 523, label: 'CARDS', variant: 'secondary', icon: 'ui/cardicon', onClick: () => onCards && onCards() });
       this.button = this.startButton.label;
       this.cardsButton = this.cardsButtonUi.label;
-      // Best time and best score: two columns, a small label over a bigger gold number that glows softly.
-      const label = (x, s) => text(x, 571, s, { fontSize: '12px', color: '#c9bdf0' });
-      const value = x => text(x, 591, '', { fontSize: '24px', fontStyle: 'bold', color: GB.CONFIG.menu.bestColor, stroke: '#3a1d00', strokeThickness: 4 });
+    }
+
+    /** Best time and best score: two columns, a small label over a bigger gold number that glows softly, and the hint line under them. */
+    buildBest() {
+      const label = (x, s) => this.text(x, 571, s, { fontSize: '12px', color: '#c9bdf0' });
+      const value = x => this.text(x, 591, '', { fontSize: '24px', fontStyle: 'bold', color: GB.CONFIG.menu.bestColor, stroke: '#3a1d00', strokeThickness: 4 });
       this.bestTimeLabel = label(100, 'BEST TIME'); this.bestTime = value(100);
       this.bestScoreLabel = label(260, 'BEST SCORE'); this.bestScore = value(260);
-      this.hintText = text(width / 2, 626, multi ? 'Swipe to choose a character' : '', { fontSize: '13px' });
-
-      this.topBar = new GB.MenuTopBar(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp });
-
-      const parts = [this.dim, this.title, this.avatar, this.ring, this.lockBadge, this.lockIcon, this.name, this.blurb, ...this.startButton.parts, ...this.cardsButtonUi.parts, this.bestTimeLabel, this.bestTime, this.bestScoreLabel, this.bestScore, this.hintText, ...this.topBar.parts];
-      if (multi) parts.push(this.dots, this.left, this.right);
-      this.container = scene.add.container(0, 0, parts).setDepth(10);
-      this.refreshText();
+      this.hintText = this.text(GB.CONFIG.width / 2, 626, this.themes.length > 1 ? 'Swipe to choose a character' : '', { fontSize: '13px' });
     }
 
     get theme() { return this.themes[this.index]; }
@@ -72,7 +93,7 @@
       if (theme.locked) this.avatar.setTint(0x9a90bd); else this.avatar.clearTint();
       this.lockBadge.setVisible(!!theme.locked); this.lockIcon.setVisible(!!theme.locked);
       this.startButton.parts.forEach(o => o.setAlpha(theme.locked ? 0.5 : 1));
-      this.dots.setText(this.themes.map((_, i) => (i === this.index ? '●' : '○')).join('  '));
+      this.dots.set(this.index);
       this.dim.setFillStyle(theme.colors.menuDim, 0.66);
       this.startButton.setTint(theme.colors.menuButton);
       this.ring.setTint(this.accent(theme));
@@ -116,6 +137,25 @@
       scene.tweens.add({ targets: this.blurb, scale: 1, duration: 300, ease: 'Back.easeOut' });
     }
 
+    /** The START button swells and settles twice (a gentle nudge to press it). Does nothing with Motion effects off. */
+    pulseStart() {
+      const scene = this.scene, parts = this.startButton.parts;
+      if (!scene.tweens || !GB.Motion.on(scene)) return;
+      this.stopPulse();
+      this.pulsing = parts.map(o => ({ o, sx: o.scaleX, sy: o.scaleY }));
+      this.pulsing.forEach(({ o, sx, sy }) => {
+        scene.tweens.add({ targets: o, scaleX: sx * 1.14, scaleY: sy * 1.14, duration: 150, yoyo: true, repeat: 1, ease: 'Sine.easeInOut',
+          onComplete: () => { o.setScale(sx, sy); } });
+      });
+    }
+
+    /** Cancel a pulse part way and put the button back at its normal size. */
+    stopPulse() {
+      if (!this.pulsing) return;
+      this.pulsing.forEach(({ o, sx, sy }) => { this.scene.tweens.killTweensOf(o); o.setScale(sx, sy); });
+      this.pulsing = null;
+    }
+
     shake(targets) {
       this.stopShake();
       const scene = this.scene, base = targets.map(t => t.x), kf = [0, -7, 6, -4, 3, 0];
@@ -138,14 +178,10 @@
       if (this.shaking) { this.shaking.targets.forEach((t, n) => { t.x = this.shaking.base[n]; }); this.shaking = null; }
     }
 
-    swipeStart(x) { this.startX = x; }
+    swipeStart(x) { this.swipe.start(x); }
 
-    swipeEnd(x) {
-      if (this.startX === undefined) return;
-      const dx = x - this.startX;
-      this.startX = undefined;
-      if (Math.abs(dx) >= SWIPE_PX) this.step(dx < 0 ? 1 : -1);   // swipe left = next
-    }
+    /** A swipe left shows the next character, right the previous one. */
+    swipeEnd(x) { const dir = this.swipe.end(x); if (dir) this.step(dir); }
 
     /** Shows how many different cards the player has, e.g. CARDS 2/3. */
     setCardCount(have, total) { this.cardsButtonUi.setLabel(`CARDS  ${have}/${total}`); }
@@ -165,7 +201,7 @@
       if (this.glow && this.glow.stop) this.glow.stop();
       this.glow = null;
       const lit = pairs.filter(p => p[1]).map(p => p[0]);
-      if (!lit.length || !scene.tweens.addCounter || !GB.Motion.enabled(scene.settings || {})) return;
+      if (!lit.length || !scene.tweens.addCounter || !GB.Motion.on(scene)) return;
       this.glow = scene.tweens.addCounter({ from: 0, to: 1, duration: GB.CONFIG.menu.pulseMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
         onUpdate: tw => lit.forEach(t => t.scene && t.setShadow(0, 0, GB.CONFIG.menu.bestColor, 4 + tw.getValue() * 12, false, true)) });
     }

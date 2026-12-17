@@ -9,10 +9,11 @@
     /** profile = { id, name, avatarUrl } or null for a guest. */
     constructor(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp }) {
       const { width } = GB.CONFIG, y = 26;
-      this.portrait = scene.add.image(26, y, 'ui/avatar-guest').setDisplaySize(32, 32).setInteractive({ useHandCursor: true });
+      const pic = GB.CONFIG.player.avatar;   // the OFiDCrypt picture (falls back to the plain guest figure if it did not load)
+      this.portrait = scene.add.image(26, y, scene.textures.exists(pic) ? pic : 'ui/avatar-guest').setDisplaySize(32, 32).setInteractive({ useHandCursor: true });
       this.ring = scene.add.image(26, y, 'ui/ring').setDisplaySize(36, 36).setTint(0xf5c542);
-      this.nameText = GB.ui.text(scene, 48, y, profile && profile.name ? profile.name : 'Guest', {
-        fontFamily: 'sans-serif', fontSize: '14px', fontStyle: 'bold', color: '#ffffff', stroke: '#000000', strokeThickness: 3,
+      this.nameText = GB.ui.text(scene, 48, y, profile && profile.name ? profile.name : GB.CONFIG.player.name, {
+        fontSize: '14px', fontStyle: 'bold', color: '#ffffff', stroke: '#000000', strokeThickness: 3,
       }).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
       this.portrait.on('pointerdown', () => onProfile && onProfile());
       this.nameText.on('pointerdown', () => onProfile && onProfile());

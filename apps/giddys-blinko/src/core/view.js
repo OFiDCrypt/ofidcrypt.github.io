@@ -20,7 +20,7 @@
       const { width, height, view } = GB.CONFIG;
       const before = View.extra;
       const want = pixelWidth > 0 && pixelHeight > 0 ? (width * pixelHeight) / pixelWidth : height;   // the height that fills this container exactly
-      View.extra = Math.max(0, Math.min(view.maxExtra, Math.round(want - height)));
+      View.extra = GB.clamp(Math.round(want - height), 0, view.maxExtra);
       return View.extra !== before;
     },
 

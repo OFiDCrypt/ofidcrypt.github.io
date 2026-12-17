@@ -5,7 +5,7 @@ const path = require('path');
 const { GB } = require('./helpers');
 
 // The host bridge does not need Phaser until mount() is called.
-['themes/default.js', 'core/storage.js', 'host.js'].forEach(f => require(path.join('..', 'src', f)));
+['themes/default.js', 'core/storage.js', 'core/frameBridge.js', 'host.js'].forEach(f => require(path.join('..', 'src', f)));
 
 const make = (options = {}) => new GB.HostBridge(options, GB.levels.level1, GB.themes.default, null);
 
@@ -94,4 +94,56 @@ test('the public global exposes the API hosts need', () => {
   assert.equal(typeof globalThis.GiddysBlinko.mount, 'function');
   assert.equal(typeof globalThis.GiddysBlinko.Replay.verify, 'function');
   assert.equal(globalThis.GiddysBlinko.version, GB.VERSION);
+});
+
+// ---- iframe plug-in bridge ----
+// A stand-in window whose parent records what the game posts and can send messages back.
+function framePair() {
+  const posted = [], listeners = [];
+  const parent = { postMessage: m => posted.push(m) };
+  const win = { parent, addEventListener: (t, f) => listeners.push(f), removeEventListener: (t, f) => listeners.splice(listeners.indexOf(f), 1) };
+  const deliver = (data, source = parent) => listeners.slice().forEach(f => f({ data, source }));
+  return { win, parent, posted, deliver, listeners };
+}
+
+test('the address says who is playing: ?id=..&name=..', () => {
+  assert.deepEqual(GB.FrameBridge.profileFromUrl('?embed&id=u1&name=Ann'), { id: 'u1', name: 'Ann' });
+  assert.equal(GB.FrameBridge.profileFromUrl('?embed'), null);
+});
+
+test('outside a frame the bridge does nothing', () => {
+  const top = { addEventListener() {} }; top.parent = top;
+  assert.equal(GB.FrameBridge.connect(top, () => {}), null);
+});
+
+test('the leaderboard goes to the parent page and its answer comes back; a stranger is ignored', async () => {
+  const f = framePair();
+  let caps = null;
+  const bridge = GB.FrameBridge.connect(f.win, c => { caps = c; });
+  const rows = bridge.leaderboard({ metric: 'points', period: 'all' });
+  const req = f.posted[0];
+  assert.equal(req.source, 'giddys-blinko');
+  assert.equal(req.type, 'leaderboard_request');
+  assert.deepEqual(req.query, { metric: 'points', period: 'all' });
+  f.deliver({ target: 'giddys-blinko', type: 'leaderboard_rows', id: req.id, rows: [{ rank: 9 }] }, {});   // not the parent: ignored
+  f.deliver({ target: 'giddys-blinko', type: 'leaderboard_rows', id: req.id, rows: [{ rank: 1, name: 'Ann', value: 5 }] });
+  assert.deepEqual(await rows, [{ rank: 1, name: 'Ann', value: 5 }]);
+  f.deliver({ target: 'giddys-blinko', type: 'capabilities', leaderboard: true });
+  assert.equal(caps.leaderboard, true);
+  bridge.detach();
+  assert.equal(f.listeners.length, 0);
+});
+
+test('the message shapes a host page relies on are stable', () => {
+  const f = framePair();
+  const bridge = GB.FrameBridge.connect(f.win, () => {});
+  bridge.send('ready');
+  bridge.send('event', { event: { type: 'ball_caught' } });
+  bridge.send('action', { name: 'profile' });
+  assert.deepEqual(f.posted, [
+    { source: 'giddys-blinko', type: 'ready' },
+    { source: 'giddys-blinko', type: 'event', event: { type: 'ball_caught' } },
+    { source: 'giddys-blinko', type: 'action', name: 'profile' },
+  ]);
+  bridge.detach();
 });
