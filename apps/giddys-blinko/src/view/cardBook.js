@@ -78,7 +78,7 @@
 
     showDetail(kind, count, origin) {
       this.closeDetail();
-      this.viewer = new GB.CardViewer(this.scene, this.theme, kind, count, { origin, layer: this.layer, onClose: () => { this.detail = []; this.viewer = null; } });
+      this.viewer = new GB.CardViewer(this.scene, this.theme, kind, count, { origin, onClose: () => { this.detail = []; this.viewer = null; } });
       this.detail = this.viewer.open();
     }
 

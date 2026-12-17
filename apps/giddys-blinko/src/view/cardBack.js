@@ -34,8 +34,8 @@
     if (begin) c.beginPath();
     c.moveTo(x0 + r, y0); c.arcTo(x1, y0, x1, y1, r); c.arcTo(x1, y1, x0, y1, r); c.arcTo(x0, y1, x0, y0, r); c.arcTo(x0, y0, x1, y0, r); c.closePath();
   };
-  /** Put the plain edge of the card back over everything drawn on it (scratch is a second canvas the same size). */
-  const keepLip = (ctx, scratch, base, w, h) => {
+  /** Put the plain edge of the card back over everything drawn on it . */
+  const keepLip = (ctx, base, w, h) => {
     ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     ctx.beginPath(); ctx.rect(0, 0, w, h); innerPath(ctx, w, h, false); ctx.clip('evenodd');   // everything outside the inner area
     ctx.clearRect(0, 0, w, h); ctx.drawImage(base, 0, 0, w, h);                                 // gets the card's own plain edge back
@@ -89,7 +89,7 @@
           ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
           // The band used to wash the letters out to near white as it crossed them; the logo is laid back over it so it only gleams a little.
           ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.8; ctx.drawImage(logoImg, 0, 0, w, h); ctx.globalAlpha = 1;
-          keepLip(ctx, t2, full, w, h);
+          keepLip(ctx, full, w, h);
           ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(full, 0, 0, w, h);   // nothing outside the rounded corners
           ctx.globalCompositeOperation = 'source-over';
         }
@@ -97,7 +97,7 @@
       };
       draw(null);
       image.setTexture(name);
-      const clock = { t: 0 };
+      const clock = { t: 0.2 };   // starts straight into the sweep: no waiting for the first one
       let sparked = [false, false];
       scene.tweens.add({ targets: clock, t: 1, duration: 4400, repeat: -1, ease: 'Linear', onUpdate: () => {
         if (released) return;
@@ -105,8 +105,8 @@
         if (t < 0.2) { if (!rest) { draw(null); rest = true; } sparked = [false, false]; return; }
         rest = false;
         const now = Date.now(); if (now - last < 30) return; last = now;
-        const e = (t - 0.2) / 0.8, k = e * e * (3 - 2 * e);
-        draw(-0.25 + 1.5 * k);
+        const e = (t - 0.2) / 0.8, k = e * (2 - e);   // eases out: the band is in view almost at once and settles at the far corner
+        draw(-0.08 + 1.38 * k);
         [0.55, 0.72].forEach((at, i) => { if (!sparked[i] && t >= at && image.scene && GB.Effects) { sparked[i] = true; GB.Effects.sparkle(scene, image.x + (Math.random() - 0.5) * image.displayWidth * 0.7, image.y + (Math.random() - 0.5) * image.displayHeight * 0.7, { count: 5, radius: 16, duration: 560, color: 0xfff0be, depth: (image.depth || 0) + 1 }); } });
       } });
       return {
@@ -135,7 +135,7 @@
 
       /**
        * One picture of the back. s.reveal: how far the sheen has lit the hexagons (0 none, 1 half-way, >1.2 all); s.flash: where the bright line
-       * is (same scale, below 0 or above 1.2 means none); s.logo: logo opacity; s.shine: where the glint is on the logo (0..1, outside = none).
+       * is (same scale, below 0 or above 1.2 means none); s.logo: logo opacity.
        */
       const draw = s => {
         ctx.globalCompositeOperation = 'source-over';
@@ -187,7 +187,7 @@
           ctx.drawImage(src('logo'), 0, 0, W, H);
           ctx.restore();
         }
-        keepLip(ctx, t2, src('base'), W, H);
+        keepLip(ctx, src('base'), W, H);
         ctx.globalCompositeOperation = 'destination-in'; ctx.globalAlpha = 1;   // nothing may glow outside the card's rounded corners
         ctx.drawImage(src('base'), 0, 0, W, H);
         ctx.globalCompositeOperation = 'source-over';
@@ -202,8 +202,8 @@
       };
 
       // Start the canvas on the first picture and let the card show it.
-      const lit = { restHolo: 1, reveal: 2, flash: -1, logo: 1, shine: -1 };
-      const dark = { restHolo: 0.14, reveal: -0.3, flash: -1, logo: 0, shine: -1 };
+      const lit = { restHolo: 1, reveal: 2, flash: -1, logo: 1 };
+      const dark = { restHolo: 0.14, reveal: -0.3, flash: -1, logo: 0 };
       let started = false;
       const begin = mode => { started = true; draw(mode === 'build' ? dark : lit); image.setTexture(name); };
       if (image.texture && image.texture.key !== name) begin('glint');   // until play() says otherwise, the card shows the finished back
@@ -225,8 +225,8 @@
               const sweep = ease(clamp01(t / 0.62));                     // the sheen takes the first ~60% of the time
               const front = -0.2 + sweep * 1.55;
               const s = build
-                ? { restHolo: 0.14, reveal: front, flash: front, logo: ease(clamp01((t - 0.42) / 0.36)), shine: clamp01((t - 0.62) / 0.34) }
-                : { restHolo: 1, reveal: 2, flash: front, logo: 1, shine: clamp01((t - 0.3) / 0.5) };
+                ? { restHolo: 0.14, reveal: front, flash: front, logo: ease(clamp01((t - 0.42) / 0.36)) }
+                : { restHolo: 1, reveal: 2, flash: front, logo: 1 };
               draw(s);
               // Sparkles ride the sheen: each burst appears where the bright line is at that moment.
               bursts.forEach(b => {
