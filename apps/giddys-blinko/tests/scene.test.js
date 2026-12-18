@@ -13,6 +13,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const files = [...html.matchAll(/<script src="(src\/[^"]+)"/g)].map(m => m[1]).filter(f => f !== 'src/main.js');
 files.forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 const GB = globalThis.GBlinko;
+const press = o => { o.handlers.pointerdown(); if (o.handlers.pointerup) o.handlers.pointerup(); };   // a tap: touch down, then up where it began
 
 function setup(options = {}) {
   const events = [];
@@ -186,7 +187,7 @@ test('the character select swaps the theme: swipe, arrows, background and events
   swipe(100, 250);                       // wraps round
   assert.equal(scene.theme.id, 'giddy');
 
-  scene.menu.button.handlers.pointerdown();
+  press(scene.menu.button);
   assert.equal(scene.state, 'play');
   assert.equal(events[0].type, 'round_started');
   assert.equal(events[0].data.themeId, 'giddy');
@@ -196,7 +197,7 @@ test('the character select swaps the theme: swipe, arrows, background and events
 test('pointer positions are divided by the render scale so taps land where they should', () => {
   const { scene } = setup();
   scene.res = 3;
-  scene.menu.button.handlers.pointerdown();
+  press(scene.menu.button);
   scene.clock += 1000;
   scene.pointerHandler({ x: 300, y: 90 });   // 100, 30 in game units
   assert.equal(scene.world.drops[0].x, 100);
@@ -409,10 +410,10 @@ test('the Settings screen switches the end game animation and saves it', () => {
   const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getSettings: () => ({ animatedGameOver: true }), setSettings: s => saved.push({ ...s }) } });
   scene.openHomeAction('settings');
   assert.ok(scene.settingsScreen.isOpen);
-  scene.settingsScreen.switches.animatedGameOver.label.handlers.pointerdown();
+  press(scene.settingsScreen.switches.animatedGameOver.label);
   assert.deepEqual(saved, [{ animatedGameOver: false }]);
   assert.equal(scene.settings.animatedGameOver, false);
-  scene.settingsScreen.back.handlers.pointerdown();
+  press(scene.settingsScreen.back);
   assert.equal(scene.settingsScreen.isOpen, false);
   assert.equal(scene.state, 'menu');
 });
@@ -421,7 +422,7 @@ test('profile shows a notice, unless the host app handles it', () => {
   const { scene } = setup();
   scene.openHomeAction('profile');
   assert.ok(scene.notice.isOpen);
-  scene.notice.back.handlers.pointerdown();
+  press(scene.notice.back);
   assert.equal(scene.notice.isOpen, false);
 
   const asked = [];
@@ -457,7 +458,7 @@ test('the leaderboard has Top points / Top time tabs and an All time / This week
   assert.equal(scene.leaderboard.format(31.256), '31.26s');
   scene.leaderboard.metric = 'points';
   assert.equal(scene.leaderboard.format(12500), '12,500 pts');
-  scene.leaderboard.back.handlers.pointerdown();
+  press(scene.leaderboard.back);
   assert.equal(scene.state, 'menu');
 });
 
@@ -625,13 +626,13 @@ test('the Settings screen has sound switches and a volume that cycles LOW, MED, 
   const sw = scene.settingsScreen.switches;
   assert.ok(sw.soundEffects && sw.volume, 'one sound switch and the volume');
   assert.ok(!sw.sheepSounds && !sw.menuSounds, 'menu and sheep sounds are folded into the one switch');
-  sw.soundEffects.label.handlers.pointerdown();
+  press(sw.soundEffects.label);
   assert.equal(scene.settings.soundEffects, false);
   assert.equal(scene.settings.sheepSounds, false, 'the other sound switches follow');
   assert.equal(scene.settings.menuSounds, false);
-  sw.volume.label.handlers.pointerdown();   // MED -> HIGH
+  press(sw.volume.label);   // MED -> HIGH
   assert.equal(scene.settings.volume, 1);
-  sw.volume.label.handlers.pointerdown();   // HIGH -> LOW
+  press(sw.volume.label);   // HIGH -> LOW
   assert.equal(scene.settings.volume, 0.3);
   assert.equal(scene.sfx.volume, 0.3, 'the sounds follow the setting at once');
 });
@@ -740,7 +741,7 @@ test('a locked character: Start shakes instead of starting, the portrait stays s
   assert.ok(scene.menu.theme.locked, 'the portrait can still be browsed');
   assert.equal(scene.menu.lockIcon.visible, true);
   assert.equal(scene.menu.blurb.text, 'Coming soon');
-  scene.menu.startButton.pill.handlers.pointerdown();
+  press(scene.menu.startButton.pill);
   assert.equal(scene.state, GB.STATE.MENU, 'a locked character cannot start');
   scene.startRound();
   assert.equal(scene.state, GB.STATE.MENU, 'not even through startRound');
@@ -901,11 +902,11 @@ test('the easel opens the theme store: Blinko Original in use, every card back b
   assert.deepEqual(cols.flatMap(c => c.items).map(i => i.id).filter((id, n, a) => a.indexOf(id) !== n).length >= 0, true);
   assert.equal(cols.flatMap(c => c.items.map(i => c.id + '/' + i.id)).filter(id => scene.bridge.isThemeOwned(id)).join(), 'classic/original,blinko/legacy', 'only Blinko Original and the menu look are open to start');
   assert.equal(scene.loadedPaths.filter(p => p.includes('/collections/thumbs/')).length, 17);
-  scene.menu.topBar.themes.bg.handlers.pointerdown();
+  press(scene.menu.topBar.themes.bg);
   assert.ok(scene.themeStore.isOpen && scene.overlayOpen);
   scene.themeStore.showTab(2);
   assert.equal(scene.themeStore.tab, 2);
-  scene.themeStore.back.handlers.pointerdown();
+  press(scene.themeStore.back);
   assert.equal(scene.themeStore.isOpen, false);
 });
 

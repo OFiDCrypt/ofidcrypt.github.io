@@ -17,8 +17,7 @@
   const KEYS = { base: 'cardback/base', holo: 'cardback/holo', logo: 'cardback/logo' };
   let serial = 0;
 
-  const clamp01 = v => Math.min(1, Math.max(0, v));
-  const ease = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);   // quad in-out
+  const { clamp01, easeInOut: ease } = GB;
 
   // The art's strips run from the bottom right up to the top left, so the sheen's lines do too: the corner-to-corner diagonal (35.5 degrees below the
   // horizontal) turned clockwise by 18 degrees. The sheen travels from the bottom (left) up to the top (right).

@@ -12,6 +12,7 @@
     constructor(scene, opts) { super(scene, opts); this.page = 0; this.swipe = new GB.Swipe(); this.swipeToClose = false; }   // sideways swipes turn the pages: only the header or the pull tab drags the drawer shut
 
     get title() { return 'Help'; }
+    get icon() { return 'ui/icon-help'; }
 
     begin(theme) { this.page = 0; super.begin(theme); }
 
@@ -52,20 +53,11 @@
       const cw = this.cw, u = px => this.u(px), tk = this.tk;
       this.data = this.pages(theme);
       this.drawn = false;
-      // The arrows are chevrons drawn with lines (not text glyphs, which sit low), so they are exactly in the middle of their buttons.
-      const arrow = (x, dir) => {
-        const c = this.chip(x, u(18), u(40), u(34), '', { size: 22, silent: true, onClick: () => this.turn(-dir) });
-        const g = this.scene.add.graphics(), k = -dir;   // k: which way the chevron points (-1 left, 1 right)
-        g.lineStyle(u(2.5), GB.Tokens.num(tk.ink), 1).beginPath().moveTo(x - k * u(3), u(18) - u(7)).lineTo(x + k * u(3), u(18)).lineTo(x - k * u(3), u(18) + u(7)).strokePath();
-        c.parts.push(g);
-        return c;
-      };
-      const lc = arrow(u(20), 1), rc = arrow(cw - u(20), -1);
-      this.left = lc.label; this.right = rc.label;
+      // No arrow buttons: pages turn with a sideways swipe in the body (the dots show where you are).
       this.titleText = this.say(cw / 2, u(18), '', { size: 16, bold: true, upper: false, ox: 0.5, oy: 0.5, align: 'center' });
       this.dots = GB.ui.dots(this.scene, cw / 2, u(50), this.data.length, { radius: u(5), gap: u(16), color: GB.Tokens.num(tk.ink) });   // drawn shapes, so they look the same on iPhone and Android
       this.pageLayer = this.scene.add.container(0, u(70));
-      const parts = [...lc.parts, ...rc.parts, this.titleText, ...this.dots.parts, this.pageLayer];
+      const parts = [this.titleText, ...this.dots.parts, this.pageLayer];
       this.show(this.page, 0);
       this.drawn = true;
       return parts;

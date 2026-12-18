@@ -192,7 +192,7 @@
     // The best time and best score on the home screen: a gold that matches the in-game best-time glow, and how slowly the glow breathes.
     themeStore: {   // card back colour themes shown by the easel button; all but Blinko Original are locked (coming soon)
       collections: [
-      { id: 'classic', tab: ["CLASSIC"], caption: "Giddy's Blinko", items: [
+      { id: 'classic', tab: ["CLASSIC"], label: 'Card backs', note: "Giddy's Blinko", items: [
         { id: 'original', name: 'Blinko Original', thumb: 'collections/thumbs/classic-original.webp' },
         { id: 'royal-violet', name: 'Royal violet', thumb: 'collections/thumbs/classic-royal-violet.webp' },
         { id: 'lagoon', name: 'Lagoon', thumb: 'collections/thumbs/classic-lagoon.webp' },
@@ -203,7 +203,7 @@
         { id: 'aurora', name: 'Aurora', thumb: 'collections/thumbs/classic-aurora.webp' },
         { id: 'solar', name: 'Solar', thumb: 'collections/thumbs/classic-solar.webp' },
       ] },
-      { id: 'trip-sheet', tab: ["PARTNER"], caption: "From Trip Sheet", items: [
+      { id: 'trip-sheet', tab: ["PARTNER"], label: 'Card backs', note: 'From Trip Sheet', items: [
         { id: 'original', name: 'Original gold', thumb: 'collections/thumbs/trip-sheet-original.webp' },
         { id: 'ocean', name: 'Ocean', thumb: 'collections/thumbs/trip-sheet-ocean.webp' },
         { id: 'emerald', name: 'Emerald', thumb: 'collections/thumbs/trip-sheet-emerald.webp' },
@@ -213,7 +213,7 @@
         { id: 'graphite', name: 'Graphite', thumb: 'collections/thumbs/trip-sheet-graphite.webp' },
       ] },
       // Menu looks (not card backs): choosing a tile changes how the drawers look. Always available for now; the points engine may lock some later.
-      { id: 'blinko', tab: ["BLINKO"], kind: 'menu', caption: "Menu looks \u00b7 tap again to go back", items: [
+      { id: 'blinko', tab: ["BLINKO"], kind: 'menu', label: 'Menu looks', note: 'Tap again to go back', items: [
         { id: 'legacy', name: 'Blinko Legacy', thumb: 'collections/thumbs/blinko-legacy.webp' },
       ] },
       ],
@@ -233,6 +233,7 @@
     //  lockedCharacters: ids that start locked until the host unlocks them (mount option `unlocked`, game.setUnlocked([...]), or the iframe 'unlocked' message).
     //    Giddy is always free. Buster and Rex are locked for now (dev, Dec 17 2026); empty the list, or have the host unlock them, to open them
     //  productionHosts: on these sites the address trick ?unlock=all / ?unlock=rex is ignored (it only works on localhost and test addresses, such as site-beta).
+    stamp: '\u00a9 2026 OFiDCrypt',   // the copyright line centred under the BACK button in every drawer, in every theme, in the style of Trip Sheet's menu footer ('' hides it); the core's official copyright text will replace it
     menuTheme: 'legacy',   // the look of the drawers when nothing else is chosen: 'legacy' (Blinko Legacy: the original purple menus and pill buttons, the default for now) or 'liquidity' (core Gold). Players switch with the BLINKO tile; a mount option menuTheme or a saved choice overrides it
     access: { lockedCharacters: ['buster', 'rex'], productionHosts: ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'www.giddysblinko.ca'] },
 
@@ -249,7 +250,6 @@
 
   // Reserved for music later: assets/audio/music/ is ready. Off, and nothing reads it yet. A theme names its track with `music`.
   GB.CONFIG.music = { enabled: false, dir: 'assets/audio/music/', volume: 0.4 };
-  GB.CONFIG.audio = { sfxDir: 'assets/audio/sfx/' };   // reserved for recorded effects that replace the made-in-code ones
 
   // Art every theme uses as it is (a theme may override any of these slots in its own images block).
   GB.sharedImages = Object.freeze({

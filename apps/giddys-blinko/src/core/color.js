@@ -27,5 +27,6 @@
     },
   };
 
+  Color.hex2 = hex2;   // one channel (0 to 255) as two hex digits; Tokens uses it too
   GB.Color = Color;
 })(globalThis.GBlinko = globalThis.GBlinko || {});

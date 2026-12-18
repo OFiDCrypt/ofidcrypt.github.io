@@ -403,6 +403,9 @@
       [this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore].forEach(o => o.setY(o.y - lift));
     }
 
+    /** The four top buttons pop (see MenuTopBar.pop). */
+    popIcons() { this.topBar.pop(this.scene, this.container); }
+
     hide() { this.clearGain(); this.container.setVisible(false); if (this.glow && this.glow.stop) this.glow.stop(); this.glow = null; }
   }
 

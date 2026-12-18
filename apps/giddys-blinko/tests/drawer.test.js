@@ -24,6 +24,7 @@ function setup(options = {}) {
   scene.create();
   return { scene, bridge, L: scene.drawers.left, R: scene.drawers.right };
 }
+const press = o => { o.handlers.pointerdown(); if (o.handlers.pointerup) o.handlers.pointerup(); };   // a tap: touch down, then up where it began
 const finger = (x, y = 300) => ({ x, y, isDown: true });
 
 // ---- the colours ----------------------------------------------------------------------------------------------------------------------------------
@@ -125,14 +126,14 @@ test('with Motion effects off every open and close is instant', () => {
   assert.equal(L.p, 0); assert.ok(!L.root.visible);
 });
 
-// ---- closing: shade, BACK, close button, Escape, swipe ------------------------------------------------------------------------------------------
+// ---- closing: shade, BACK, Escape, swipe ------------------------------------------------------------------------------------------
 
-test('the shade, BACK, the close button and Escape all close it', () => {
+test('the shade, BACK and Escape all close it (there is no close button)', () => {
   const { scene, L } = setup();
   const reopen = () => { scene.helpScreen.open(scene.theme); assert.ok(L.isOpen); };
-  reopen(); L.shade.handlers.pointerdown(); assert.ok(!L.isOpen, 'the shade');
-  reopen(); scene.helpScreen.back.handlers.pointerdown(); assert.ok(!L.isOpen, 'BACK');
-  reopen(); L.closeHit.handlers.pointerdown(); assert.ok(!L.isOpen, 'the close button');
+  reopen(); press(L.shade); assert.ok(!L.isOpen, 'the shade');
+  reopen(); press(scene.helpScreen.back); assert.ok(!L.isOpen, 'BACK');
+  assert.equal(L.closeHit, undefined, 'no close button any more');
   reopen(); scene.drawers.escape(); assert.ok(!L.isOpen, 'Escape');
 });
 
@@ -229,11 +230,11 @@ test('the header pads for the notch, and the footer for the home indicator', () 
   const { scene, L } = setup();
   GB.View.inset = 30; GB.View.insetBottom = 24;
   scene.drawers.relayout();
-  assert.equal(L.g.headH, 30 + 48);
-  assert.equal(L.g.footH, 24 + 66);
+  assert.equal(L.g.headH, 30 + 52, 'a 36-unit icon with 8 units above and below');
+  assert.equal(L.g.footH, 24 + 70 + 22, 'the BACK button, then the studio stamp');
   assert.equal(L.g.viewTop, L.g.headH, 'the body starts under the header');
   assert.equal(L.g.viewH, L.g.H - L.g.headH - L.g.footH);
-  assert.ok(L.btn.y + L.btn.h <= L.g.H - 24, 'the BACK button clears the home indicator');
+  assert.ok(L.btn.y + L.btn.h <= L.g.H - 24, 'the BACK button and the stamp clear the home indicator');
 });
 
 // ---- the pull tabs --------------------------------------------------------------------------------------------------------------------------------
@@ -394,12 +395,12 @@ test('Blinko Legacy is a Theme store tile (blinko/legacy): available, in use by 
   assert.equal(bridge.menuLook(), 'legacy', 'on by default');
   scene.openHomeAction('themes');
   const store = scene.themeStore, tile = store.pages[2][0];
-  tile.pic.handlers.pointerdown();   // tap to switch it off
+  press(tile.pic);   // tap to switch it off
   assert.equal(bridge.menuLook(), 'liquidity');
   assert.equal(GB.Tokens.current(scene).legacy, undefined, 'the drawers now use the core Gold look');
   assert.deepEqual(calls.pop(), ['theme-selected', 'blinko/legacy', 'menu', false]);
   assert.equal(saved.menuTheme, 'liquidity', 'the choice to go back is remembered over the default');
-  store.pages[2][0].pic.handlers.pointerdown();   // the tile was drawn again: tap the new one
+  press(store.pages[2][0].pic);   // the tile was drawn again: tap the new one
   assert.equal(bridge.menuLook(), 'legacy');
   assert.equal(GB.Tokens.current(scene).legacy, true);
   assert.deepEqual(calls.pop(), ['theme-selected', 'blinko/legacy', 'menu', true]);
@@ -498,4 +499,96 @@ test('each screen edge has one visible tab strip: the touch area beside it draws
   const before = [L.tab.alpha, R.tab.alpha];
   for (let i = 0; i < 5; i++) scene.update(0, 16);
   assert.deepEqual([L.tab.alpha, R.tab.alpha], before, 'steady frames change nothing');
+});
+
+test('the drawer header shows the screen\'s own round icon left of the title, with the same 8 units below it as the home screen leaves above its icons', () => {
+  const { scene, L, R } = setup();
+  GB.View.inset = 0;
+  [['settings', R, 'ui/icon-gear'], ['help', L, 'ui/icon-help'], ['themes', L, 'ui/icon-easel'], ['leaderboard', L, 'ui/icon-trophy']].forEach(([action, d, tex]) => {
+    let shown = null; const set = d.iconImg.setTexture; d.iconImg.setTexture = k => { shown = k; return set.call(d.iconImg, k); };
+    scene.openHomeAction(action);
+    const icon = d.iconImg;
+    assert.equal(icon.visible, true, action + ' shows its icon');
+    assert.equal(shown, tex);
+    assert.ok(icon.x < d.title.x, action + ': the icon is left of the heading');
+    const top = icon.y - 18, bottom = d.g.headH - (icon.y + 18);
+    assert.equal(top, 8, 'the same gap as the home screen icons have to the top of the page');
+    assert.equal(bottom, 8, 'and the same below');
+    d.close();
+  });
+});
+
+test('choosing a tile in the Classic or Blinko tab pops outward, kept inside the tile; other tabs and Motion off do not', () => {
+  const dots = [];
+  const { scene, bridge } = setup({ unlockedThemes: ['classic/lagoon', 'trip-sheet/ocean'] });
+  const make = scene.add.circle;
+  scene.add.circle = (...a) => { const o = make(...a); dots.push(o); return o; };
+  scene.openHomeAction('themes');
+  const store = scene.themeStore;
+  press(store.pages[0][2].pic);   // Lagoon, in the Classic tab
+  assert.ok(dots.length >= 10, 'a ring of sparks');
+  dots.length = 0;
+  press(store.pages[2][0].pic);   // Blinko Legacy (on by default: this turns it off, no pop)
+  assert.equal(dots.length, 0, 'switching a look off does not pop');
+  press(store.pages[2][0].pic);   // and on again
+  assert.ok(dots.length >= 10, 'switching it on pops');
+  dots.length = 0;
+  press(store.pages[1][0].pic);   // the Partner tab
+  assert.equal(dots.length, 0, 'no pop outside Classic and Blinko');
+});
+
+test('switching Blinko Legacy on makes the four top buttons pop, once the drawer has closed so they can be seen; switching it off does not', () => {
+  const { scene } = setup();
+  let pops = 0; scene.menu.popIcons = () => { pops++; };
+  scene.openHomeAction('themes');
+  const store = scene.themeStore;
+  press(store.pages[2][0].pic);   // on by default: this switches it off
+  assert.ok(!scene.pendingIconPop, 'no pop for switching off');
+  press(store.pages[2][0].pic);   // and on
+  assert.ok(scene.pendingIconPop);
+  scene.drawers.update(); assert.equal(pops, 0, 'the drawer is still over them');
+  scene.drawers.escape(); scene.drawers.update();
+  assert.equal(pops, 1); assert.ok(!scene.pendingIconPop);
+  scene.drawers.update(); assert.equal(pops, 1, 'only once');
+});
+
+test('the OFiDCrypt 2026 stamp sits centred under the BACK button in every drawer and every theme, and the Help guide has no arrow buttons', () => {
+  [{}, { menuTheme: 'liquidity' }, { menuTheme: 'liquidity', unlockedThemes: ['trip-sheet/ocean'], cardBackTheme: 'trip-sheet/ocean' }].forEach(opts => {
+    const { scene, L, R } = setup(opts);
+    scene.openHomeAction('settings'); scene.openHomeAction('help');
+    [L, R].forEach(d => {
+      if (!d.g.W) return;
+      assert.equal(GB.CONFIG.stamp, '\u00a9 2026 OFiDCrypt');
+      assert.equal(d.stamp.x, d.btn.x + d.btn.w / 2, 'centred under BACK');
+      assert.ok(d.stamp.y > d.btn.y + d.btn.h, 'underneath it');
+    });
+  });
+  const { scene } = setup();
+  scene.helpScreen.open(scene.theme);
+  assert.equal(scene.helpScreen.left, undefined); assert.equal(scene.helpScreen.right, undefined);
+});
+
+test('a touch that starts on a tile or button scrolls the drawer when it drags, and only a tap that stays put presses it', () => {
+  const { scene, bridge } = setup();
+  scene.openHomeAction('themes');
+  const store = scene.themeStore, pic = store.pages[2][0].pic, before = bridge.menuLook();
+  pic.handlers.pointerdown({ x: 100, y: 400 }); pic.handlers.pointerup({ x: 100, y: 330 });   // dragged 70 px: a scroll, not a press
+  assert.equal(bridge.menuLook(), before, 'the tile was not chosen');
+  store.pages[2][0].pic.handlers.pointerdown({ x: 100, y: 400 }); store.pages[2][0].pic.handlers.pointerup({ x: 103, y: 402 });   // a small wobble is still a tap
+  assert.notEqual(bridge.menuLook(), before, 'the tap chose it');
+  // and the drawer itself starts a scroll from a touch that begins on a control
+  const L = scene.drawers.left;
+  scene.input.hitTestPointer = () => [{ input: {} }];
+  L.maxScroll = 500; L.scroll = 0;
+  L.down({ x: 100, y: 300 });
+  assert.ok(L.touch && L.touch.noSwipe, 'a touch on a control is tracked for scrolling, and never swipes the drawer shut');
+  L.move({ x: 100, y: 240, isDown: true });
+  assert.equal(L.touch.mode, 'scroll'); assert.ok(L.scroll > 0, 'the body moved');
+});
+
+test('the gap under the footer line to BACK equals the gap under the header line to the first control (12)', () => {
+  const { scene, L } = setup();
+  scene.helpScreen.open(scene.theme);
+  assert.equal(L.btn.y - (L.g.H - L.g.footH + L.g.bw), L.g.pad, 'footer line to BACK');
+  assert.equal(L.screen.layer.y, L.g.pad, 'header line to the first item (at the top of the scroll)');
 });
