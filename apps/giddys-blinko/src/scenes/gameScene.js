@@ -150,6 +150,7 @@
       GB.View.sky = this.settings.skyZone > 0 ? this.settings.skyZone : 0;
       this.notice = new GB.NoticeScreen(this, back);
       this.account = new GB.AccountScreen(this, back);   // the profile button: who is playing, their record, cards and characters
+      this.bridge.onStatusChanged = () => { if (this.account.isOpen) this.account.render(); };   // connection or server status changed: redraw the status card
       this.helpScreen = new GB.HelpScreen(this, back);   // the ? guide
       this.themeStore = new GB.ThemeStoreScreen(this, back);   // the easel: card back colour themes
       this.leaderboard = new GB.LeaderboardScreen(this, { fetch: q => this.bridge.fetchLeaderboard(q), ...back });

@@ -1130,3 +1130,22 @@ test('the load watcher shows the error once: on a timeout, going offline, or fai
   assert.deepEqual((await run(async c => { c.resolveReady(); await new Promise(r => setImmediate(r)); c.fire(); c.handlers.offline && c.handlers.offline(); })).shown, []);   // ready first: nothing shows
   assert.equal((await run(async c => { c.fire(); c.handlers.offline(); })).shown.length, 1);   // only once
 });
+
+test('Account status card: connection, server and account rows follow the live state', () => {
+  const { scene, bridge } = setup();
+  scene.openDrawerScreen('profile');
+  let rows = scene.account.statusRows(false);
+  assert.deepEqual(rows.map(r => r.name), ['Connection', 'Account', 'Server'].sort((a, b) => ['Connection', 'Server', 'Account'].indexOf(a) - ['Connection', 'Server', 'Account'].indexOf(b)));
+  assert.equal(rows[1].text, 'Not connected yet');
+  assert.equal(rows[2].text, 'This device only');
+  bridge.setOnline(false);
+  rows = scene.account.statusRows(false);
+  assert.equal(rows[0].tone, 'warn'); assert.match(rows[0].text, /Offline/);
+  bridge.setServerStatus('online'); bridge.setOnline(true);
+  rows = scene.account.statusRows(true);
+  assert.deepEqual([rows[0].text, rows[1].text, rows[2].text], ['Online', 'Connected', 'Signed in']);
+  bridge.setServerStatus('offline');
+  assert.equal(scene.account.statusRows(true)[1].text, 'Cannot be reached');
+  bridge.setServerStatus('nonsense');
+  assert.equal(bridge.server, 'unknown');
+});
