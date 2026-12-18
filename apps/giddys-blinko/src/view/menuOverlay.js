@@ -223,6 +223,7 @@
      */
     rejectLocked(button = false) {
       const scene = this.scene;
+      if (scene.bridge && scene.bridge.action && scene.bridge.action('unlock-character', { id: this.theme.id })) return;   // the host shows its own screen (a store, a price)
       if (scene.sfx && scene.sfx.rattle) scene.sfx.rattle(0.35);
       this.shake([this.avatar, this.ring, this.lockBadge, this.lockIcon, ...(button ? this.startButton.parts : [])]);
       scene.tweens.killTweensOf(this.blurb);

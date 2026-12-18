@@ -10,11 +10,13 @@
  *   ready                          the game has started; answer with `capabilities` if you offer a leaderboard
  *   event          { event }       every game event (round_started, ball_caught, round_won ...), the same objects as onEvent
  *   leaderboard_request { id, query }   the trophy was opened; query = { metric: 'points'|'time', period: 'all'|'week' }
- *   action         { name, data }  the player tapped 'profile' or 'leaderboard' (open your own screen if you like); from the theme store: 'theme-selected' / 'unlock-theme' with data { id, collection }
+ *   action         { name, data }  the player tapped 'profile' or 'leaderboard' (open your own screen if you like); from the theme store: 'theme-selected' / 'unlock-theme' with data { id, collection }; a tap on a locked character: 'unlock-character' with data { id }
  * MESSAGES TO THE GAME (from the parent page), shaped { target: 'giddys-blinko', type, ... }:
  *   capabilities   { leaderboard: true }        switches the trophy from "coming soon" to the real leaderboard
  *   leaderboard_rows { id, rows }               the answer to a request: rows = [{ rank, name, value, isYou }]
  *   themes         { unlocked: ['classic/royal-violet'], selected: 'classic/royal-violet' }   the card back colour themes the player owns and the one in use (theme store)
+ *   unlocked       { unlocked: ['buster', 'rex'] }              the characters that are open now ('all' opens everyone); send again whenever it changes
+ *   round          { roundId, seed }                            the server's round for the next START (one use); without one the round is a practice round
  * Only messages that come from the parent window are believed.
  */
 (function (GB) {
@@ -38,7 +40,7 @@
    * Start listening. Returns { send(type, data), live, leaderboard(query), detach() } or null when not in a frame.
    * `onCapabilities(caps)` is called when the host says what it offers.
    */
-  function connect(win, onCapabilities, onThemes) {
+  function connect(win, onCapabilities, onThemes, more = {}) {
     const parent = parentOf(win);
     if (!parent) return null;
     const waiting = new Map();   // leaderboard request id -> { resolve, timer }
@@ -51,6 +53,8 @@
       if (!m || e.source !== parent || m.target !== SOURCE) return;   // only the parent page, only messages meant for the game
       if (m.type === 'capabilities') onCapabilities(m);
       if (m.type === 'themes' && onThemes) onThemes({ unlocked: m.unlocked, selected: m.selected });
+      if (m.type === 'unlocked' && more.unlocked) more.unlocked(Array.isArray(m.unlocked) ? m.unlocked.map(String) : m.unlocked === 'all' ? ['all'] : []);
+      if (m.type === 'round' && more.round) more.round({ roundId: m.roundId, seed: m.seed });
       if (m.type === 'leaderboard_rows' && waiting.has(m.id)) {
         const w = waiting.get(m.id);
         waiting.delete(m.id);

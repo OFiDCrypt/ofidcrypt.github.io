@@ -123,6 +123,7 @@
         onHelp: () => this.openHomeAction('help'),
         onThemes: () => this.openHomeAction('themes'),
       });
+      this.bridge.onCharactersChanged = () => { if (this.menu && this.menu.refreshText) this.menu.refreshText(); };   // the host unlocked (or locked) a character while the game is open
       const back = { onClose: () => this.showMenu() };
       this.cardBook = new GB.CardBook(this, { onClose: finish => {
         const knob = this.menu.cardsButtonUi, motion = GB.Motion.on(this);
@@ -243,7 +244,7 @@
       this.hud.showHint();
       this.startedAt = this.time.now;
       this.state = STATE.PLAY;
-      this.bridge.emit('round_started', 0, { seed, levelId: this.level.id, levelVersion: this.level.version, themeId: this.theme.id, ballName: this.theme.ballName || 'ball' });
+      this.bridge.emit('round_started', 0, { seed, levelId: this.level.id, levelVersion: this.level.version, themeId: this.theme.id, ballName: this.theme.ballName || 'ball', practice: !!this.bridge.practice });
     }
 
     finishRound() {

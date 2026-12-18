@@ -16,8 +16,10 @@
  *     unlockedThemes: ['classic/royal-violet', 'trip-sheet/ocean'],  // optional: card back colour themes the player owns (the theme store's tile ids; 'all' opens every tile).
  *                                       // 'classic/original' (Blinko Original) is always open. Update later with game.setThemes({ unlocked, selected }).
  *     cardBackTheme: 'classic/original',   // optional: the colour theme in use (the host remembers the player's choice and passes it back)
+ *     unlocked: ['buster'],             // optional: characters that are open (Giddy is always free; 'all' opens everyone). Update later with game.setUnlocked([...]).
+ *     nextRound: () => ({ roundId, seed }), // optional: the server's round for the next START (or game.setNextRound(...)). Without one the round is practice.
  *     onAction: (name, data) => true,   // optional: 'profile' | 'leaderboard' | 'settings' taps on the home screen, plus the theme store:
- *                                       // 'theme-selected' {id, collection} when an owned tile is chosen, 'unlock-theme' {id, collection} when a locked tile is tapped.
+ *                                       // 'theme-selected' {id, collection} when an owned tile is chosen, 'unlock-theme' {id, collection} when a locked tile is tapped, 'unlock-character' {id} when a locked character is tapped.
  *                                       // Return true to show your own screen; return nothing and the game shows its own
  *     onEvent: evt => { ... },        // every game event (see README)
  *   });
@@ -65,17 +67,32 @@
       this.whenReady = new Promise(resolve => { this.markReady = resolve; });   // resolved by the scene once the home screen is drawn (the intro waits for it)
     }
 
+    /**
+     * A round the host issued: { roundId, seed }. Pass it ahead of the player pressing START (game.setNextRound, the iframe 'round' message, or the mount
+     * option `nextRound: () => ({ roundId, seed })`). It is used once. A round with no issued seed is a practice round: the phone picks its own seed
+     * and `round_started` says `practice: true`, so the server knows not to count it.
+     */
+    setNextRound(round) { this.issued = validRound(round) ? { roundId: String(round.roundId), seed: round.seed >>> 0 } : null; }
+
+    takeIssued() {
+      if (!this.issued && typeof this.options.nextRound === 'function') { try { this.setNextRound(this.options.nextRound()); } catch (err) { console.error('giddys-blinko: nextRound handler failed', err); } }
+      const r = this.issued; this.issued = null; return r;
+    }
+
     /** Seed shown behind the menu (does not start a round). */
     peekSeed() {
+      if (this.issued) return this.issued.seed;
       if (this.pendingSeed === null) this.pendingSeed = this.options.seed !== undefined ? this.options.seed >>> 0 : randomSeed();
       return this.pendingSeed;
     }
 
     /** Begin a new round: fresh round id, sequence reset, returns its seed. */
     newRound() {
-      const seed = this.peekSeed();
+      const issued = this.takeIssued();
+      const seed = issued ? issued.seed : this.peekSeed();
       this.pendingSeed = null;
-      this.roundId = newRoundId();
+      this.practice = !issued;
+      this.roundId = issued ? issued.roundId : newRoundId();
       this.seq = 0;
       return seed;
     }
@@ -143,6 +160,13 @@
       if (this.onThemesChanged) this.onThemesChanged();
     }
 
+    /** The host says which characters are open now (a list of ids, or 'all'); locked ones show their padlock again if they are left out. */
+    setUnlocked(ids) {
+      this.options.unlocked = [].concat(ids || []).map(String);
+      applyAccess(this.themes || [], this.options.unlocked);
+      if (this.onCharactersChanged) this.onCharactersChanged();
+    }
+
     /** A home-screen tap the host may want to handle itself. Returns true if the host handled it. */
     action(name, data) {
       if (typeof this.onAction === 'function') this.onAction(name, data || {});   // an iframe host is told about the tap (it cannot answer in time to cancel it)
@@ -177,10 +201,31 @@
     }
   }
 
+  function validRound(r) { return !!r && typeof r.roundId === 'string' && r.roundId !== '' && Number.isFinite(+r.seed) && r.seed !== null && r.seed !== ''; }
+
   function resolve(registry, ref, kind) {
     const found = typeof ref === 'string' ? registry[ref] : ref;
     if (!found) throw new Error(`giddys-blinko: unknown ${kind} "${ref}"`);
     return found;
+  }
+
+  /** True on the live game sites, where ?unlock= in the address must not open anything. */
+  function onProductionHost() {
+    const host = String((globalThis.location && globalThis.location.hostname) || '').toLowerCase();
+    return GB.CONFIG.access.productionHosts.includes(host);
+  }
+
+  /**
+   * Lock or open each character: a character starts locked if its theme says `locked: true` or CONFIG.access.lockedCharacters names it, and stays
+   * locked unless `open` names it (or 'all'). Calling it again with a new list locks or opens characters while the game is running.
+   */
+  function applyAccess(themes, open) {
+    const listed = GB.CONFIG.access.lockedCharacters;
+    themes.forEach(t => {
+      if (t.lockedInFile === undefined) t.lockedInFile = !!t.locked;
+      const locked = (t.lockedInFile || listed.includes(t.id)) && !open.includes(t.id) && !open.includes('all');
+      if (locked) t.locked = true; else delete t.locked;
+    });
   }
 
   /** The themes (characters for the select screen), the theme to start on and the level, looked up by name and checked. */
@@ -188,10 +233,11 @@
     const themes = (options.themes || [options.theme === undefined ? 'default' : options.theme]).map(ref => resolve(GB.themes, ref, 'theme'));
     const theme = options.theme === undefined ? themes[0] : resolve(GB.themes, options.theme, 'theme');
     if (!themes.includes(theme)) themes.unshift(theme);
-    // Unlocking a "coming soon" character: the host (or a test address like ?unlock=buster) names the ids that are open. Nothing is earned or spent in the game itself.
+    // Which characters are open. The host decides (mount option `unlocked`, later game.setUnlocked or the iframe 'unlocked' message). The address trick
+    // ?unlock=rex / ?unlock=all is for testing only: it is ignored on the live sites (CONFIG.access.productionHosts).
     const search = globalThis.location ? globalThis.location.search : '';
-    const open = [].concat(options.unlocked || [], (new URLSearchParams(search).get('unlock') || '').split(',')).filter(Boolean);
-    themes.forEach(t => { if (open.includes(t.id) || open.includes('all')) delete t.locked; });
+    const fromAddress = onProductionHost() ? [] : (new URLSearchParams(search).get('unlock') || '').split(',');
+    applyAccess(themes, [].concat(options.unlocked || [], fromAddress).filter(Boolean));
     const level = resolve(GB.levels, options.level === undefined ? 'level1' : options.level, 'level');
     const problems = themes.reduce((list, t) => list.concat(GB.validate.theme(t)), GB.validate.level(level));
     if (problems.length) throw new Error('giddys-blinko: invalid theme or level:\n- ' + problems.join('\n- '));
@@ -264,12 +310,16 @@
     if (!element) throw new Error('giddys-blinko: mount needs an element');
     options = { ...options };   // never change the caller's object
     let bridge;
-    const frame = GB.FrameBridge.connect(globalThis, caps => { if (caps.leaderboard) options.leaderboard = query => frame.leaderboard(query); }, m => { if (bridge) bridge.setThemes(m); else { options.unlockedThemes = m.unlocked; options.cardBackTheme = m.selected; } });   // null unless the page is in an iframe
+    const frame = GB.FrameBridge.connect(globalThis, caps => { if (caps.leaderboard) options.leaderboard = query => frame.leaderboard(query); },
+      m => { if (bridge) bridge.setThemes(m); else { options.unlockedThemes = m.unlocked; options.cardBackTheme = m.selected; } },
+      { unlocked: ids => { if (bridge) bridge.setUnlocked(ids); else options.unlocked = [].concat(options.unlocked || [], ids || []); },
+        round: r => { if (bridge) bridge.setNextRound(r); else options.nextRound = () => r; } });   // null unless the page is in an iframe
     if (frame || /[?&](id|name)=/.test(globalThis.location ? globalThis.location.search : '')) {   // who is playing may come from the address: ?id=..&name=..
       options = { profile: GB.FrameBridge.profileFromUrl(globalThis.location && globalThis.location.search), ...options };
     }
     const { themes, theme, level } = resolveSetup(options);
     bridge = new HostBridge(options, level, theme, element);
+    bridge.themes = themes;   // so setUnlocked can lock and open them later
     if (frame) {
       bridge.on(event => frame.send('event', { event }));
       bridge.onAction = (name, data) => frame.send('action', { name, data });
@@ -305,6 +355,10 @@
       /** For a host that shows the game in a slide: stop it while the slide is off screen, and carry on when it returns. */
       /** Tell the game which card back colour themes the player owns and which is in use: { unlocked: ['trip-sheet/ocean'], selected: 'trip-sheet/ocean' }. */
       setThemes: state => bridge.setThemes(state),
+      /** The characters that are open now: a list of ids ('buster', 'rex'; 'giddy' is always free) or 'all'. Call again any time (for example after the player's points unlock one). */
+      setUnlocked: ids => bridge.setUnlocked(ids),
+      /** A round the server issued: { roundId, seed }, used for the next START only. Rounds without one are practice rounds. */
+      setNextRound: round => bridge.setNextRound(round),
       pause: screen.pause,
       resume: screen.resume,
       /** Shuts everything down: the game, the intro, and the online listener. Safe to call twice. */
@@ -319,6 +373,7 @@
   }
 
   GB.HostBridge = HostBridge;
+  GB.resolveSetup = resolveSetup;   // exposed for the tests
   GB.mount = mount;
 
   globalThis.GiddysBlinko = {

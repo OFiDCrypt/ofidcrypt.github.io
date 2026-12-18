@@ -61,6 +61,18 @@
         return;
       }
 
+      // A character with a front-facing start (Rex): on the home screen he stands level, facing front and blinking, instead of walking on the spot.
+      // When the round starts he slides off still facing front, and turns into his walk only when he reaches the first rope, so there is no
+      // half-finished walk or early turn at the start.
+      if (this.def.frontStart && this.scene.state !== undefined) {
+        if (this.scene.state !== GB.STATE.PLAY) {
+          this.turn = null; this.facing = dir; this.standing = true;
+          this.setClip('idle'); this.sprite.setFlipX(false);
+          return;
+        }
+        if (this.standing) { this.standing = false; this.turn = { stage: 'front', newDir: dir }; this.facing = dir; }
+      }
+
       const ball = this.fallingBall(world.balls), pose = GB.CONFIG.pose;
       if (ball) this.lastBallAt = now;
       if (ball || (this.clip === 'reach' && now - this.lastBallAt < pose.reachLingerMs)) {
@@ -92,7 +104,10 @@
         }
       }
       if (this.turn) {
-        if (this.turn.stage === 'out') {
+        if (this.turn.stage === 'front') {
+          this.setClip('idle'); this.sprite.setFlipX(false);
+          if (dir !== this.turn.newDir) { this.turn = { stage: 'in', until: now + this.clipMs('turnIn'), newDir: dir }; this.setClip('turnIn', true); }
+        } else if (this.turn.stage === 'out') {
           this.sprite.setFlipX(this.facing < 0);
           if (now >= this.turn.until) {
             this.turn = { stage: 'in', until: now + this.clipMs('turnIn'), newDir: dir };

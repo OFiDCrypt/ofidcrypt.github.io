@@ -28,7 +28,7 @@ All have `source: 'giddys-blinko'`.
 | `ready` | | the game started; reply with `capabilities` if you offer a leaderboard |
 | `event` | `event` | every game event (round_started, ball_caught, round_ended ...); same object as `onEvent` (README "Events") |
 | `leaderboard_request` | `id`, `query {metric:'points'\|'time', period:'all'\|'week'}` | the player opened the trophy |
-| `action` | `name` ('profile' or 'leaderboard') | the player tapped that button |
+| `action` | `name`, `data` | the player tapped a home-screen button (`profile`, `leaderboard`, `settings`), picked or tapped a locked card back (`theme-selected`, `unlock-theme`), or tapped a locked character (`unlock-character`, `data.id`) |
 
 ### Messages your page sends to the game (`iframe.contentWindow.postMessage(msg, 'https://GiddysBlinko.com')`)
 All have `target: 'giddys-blinko'`.
@@ -37,6 +37,9 @@ All have `target: 'giddys-blinko'`.
 | --- | --- | --- |
 | `capabilities` | `leaderboard: true` | turns the trophy from "coming soon" into the real leaderboard |
 | `leaderboard_rows` | `id` (from the request), `rows [{rank, name, value, isYou}]` | the answer; no answer in 6 s shows an empty board |
+| `themes` | `unlocked [...]`, `selected` | the card back colours the player owns and the one in use (section 6) |
+| `unlocked` | `unlocked ['buster','rex']` (or `['all']`) | the characters that are open now; send again whenever it changes (section 7) |
+| `round` | `roundId`, `seed` | the server's round for the next START (one use); without one the round is a practice round (section 7) |
 
 The game believes only messages from its parent window. Check `e.origin` on your side too.
 
@@ -68,7 +71,7 @@ Stable hooks (will not be renamed in 1.x): `profile`, `leaderboard`, `onAction`,
 - Leaderboards and accounts: "coming soon" notice until a host sends `capabilities` (iframe) or passes `leaderboard` (mount).
 - All three characters (Giddy, Buster, Rex) are playable. A theme can still be locked ("Coming soon") with `locked: true`.
 - Per-character records: the host's `storage` may also supply `getChar(themeId)` and `addCharRound({ themeId, won, points, elapsed })`; without them this device's own are used (synced under `chars`).
-- Tests: `node --test` in the project folder (184 passing). `tests/host.test.js` locks the host contract.
+- Tests: `node --test` in the project folder (214 passing). `tests/host.test.js` locks the host contract.
 - Not yet reflected in the shared spec docs: streak multiplier (2x-5x on balls), locked worlds, help guide, profile "coming soon", the iframe bridge. This file and the README are the current truth.
 
 ## 6. Card back colour themes (theme store)
@@ -77,6 +80,13 @@ The easel button on the home screen opens the theme store: card back colours in 
 **The host owns who has what; the game only shows it.** Nothing is bought or earned inside the game. `classic/original` (Blinko Original) is always open.
 - Tell the game what the player owns: mount option `unlockedThemes: ['trip-sheet/ocean']` (`'all'` opens every tile) and `cardBackTheme: 'trip-sheet/ocean'` for the one in use. Change them later with `game.setThemes({ unlocked, selected })`, or from an iframe parent: `postMessage({ target: 'giddys-blinko', type: 'themes', unlocked: [...], selected: '...' }, origin)`. An open store redraws at once.
 - The game tells the host through `onAction(name, { id, collection, name })` (or the iframe `action` message with `data`): `theme-selected` when the player picks an owned tile (save it, pass it back as `cardBackTheme` next time), `unlock-theme` when they tap a locked one (return `true` to show your own screen, for example Trip Sheet's theme store; otherwise the tile lifts, shakes and says "Coming soon").
-- Not done yet: choosing a theme only records the choice and tells the host. The card pictures in the game do not repaint in the chosen colours yet.
+- Choosing a theme repaints every card back in the game (falling card, collection, viewer, end-screen pile) in the chosen colour straight away.
 
-See `docs/Theme-unlocks-handoff.md` for the proposal for the Trip Sheet / points engine side.
+See `docs/Theme-unlocks-handoff.md` for the proposal for the Trip Sheet / points engine side, and `docs/Points-and-plugin-handoff.md` for points, leaderboard and plug-in hooks.
+
+## 7. Characters, practice rounds and stable ids
+- **Stable ids (will not be renamed in 1.x):** characters `giddy`, `buster`, `rex`; card backs `collection/name` such as `classic/royal-violet` and `trip-sheet/ocean` (the same ids Trip Sheet uses).
+- **Who is free:** Giddy always. `CONFIG.access.lockedCharacters` (in `src/config.js`) lists the characters that start locked; it is `[]` today (Buster and Rex open). **When the points engine is live, change it to `['buster', 'rex']`.** The host then opens them with the mount option `unlocked: ['buster']`, `game.setUnlocked([...])` at any time (`'all'` opens everyone, leaving one out locks it again), or the iframe `unlocked` message.
+- **A tap on a locked character** (or START on it) calls `onAction('unlock-character', { id })`. Return `true` to show your own screen (a store, a price); otherwise the portrait shakes and says "Coming soon".
+- **`?unlock=all` / `?unlock=rex` in the address** only works on localhost and test addresses (site-beta and so on). It is ignored on GiddysBlinko.com and .ca (`CONFIG.access.productionHosts`). The host's own `unlocked` list always counts.
+- **Counted rounds:** the server issues `{ roundId, seed }` and hands it over before the player presses START: `game.setNextRound({ roundId, seed })`, the iframe `round` message, or the mount option `nextRound: () => ({ roundId, seed })` (asked at START). It is used once and the game then plays that exact seed, so the server can replay it with `Replay.verify`. A round with no issued seed is a **practice round**: the phone picks its own seed and `round_started.data.practice` is `true`, so the server should not count it. `roundId` and `seed` ride on every event as before.

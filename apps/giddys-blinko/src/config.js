@@ -225,6 +225,12 @@
       paceShort: 200, paceTall: 390, paceMin: 0.4 },   // the rising and dropping lines: normal pace at a panel height of paceTall or more, quickest (paceMin of the normal time) at paceShort or less
 
     // Splash before the game: the Liquidity brand, then sponsors. Add { name, image } to sponsors later.
+    // Who may play which character, and where a test address may open everything.
+    //  lockedCharacters: ids that start locked until the host unlocks them (mount option `unlocked`, game.setUnlocked([...]), or the iframe 'unlocked' message).
+    //    Giddy is always free. FLIP when the points engine is live:  lockedCharacters: ['buster', 'rex']
+    //  productionHosts: on these sites the address trick ?unlock=all / ?unlock=rex is ignored (it only works on localhost and test addresses, such as site-beta).
+    access: { lockedCharacters: [], productionHosts: ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'www.giddysblinko.ca'] },
+
     splash: { enabled: true, seconds: 6, sponsorSeconds: 2.5, sponsors: [], brand: { word: 'LIQUIDITY', sub: 'UX GAMES' } },
 
     // Difficulty: one number per feature, rising evenly from the first value (start of the round) to the second (one catch
