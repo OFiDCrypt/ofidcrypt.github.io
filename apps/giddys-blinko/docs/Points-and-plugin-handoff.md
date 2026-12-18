@@ -127,4 +127,4 @@ Questions for the Trip Sheet side: which sign-in does a Trip Sheet account use, 
 
 ### Pulse box: what we need to call the Server "up"
 
-The Account drawer has a Pulse box (Connection, GitHub, Server, Solana). Connection, GitHub and Solana the game checks itself. The **Server** row (your points/leaderboard engine) shows "Not connected yet" until the host reports it with `game.setServerStatus('online' | 'offline')`. Please tell us what counts as "up": the result of the last save or leaderboard request, or a health-check address we can ping? If you give us a health-check URL we can have the game check it directly.
+The Account drawer has a Pulse box (Connection, GitHub, Server, Solana). Connection, GitHub and Solana the game checks itself. The **Server** row pings the Railway server's address (`CONFIG.pulse.serverUrl`; any answer counts as up). A host can overrule it with `game.setServerStatus('online' | 'offline')`. If the points engine lives somewhere else, or "up" should mean more than "answers" (for example the last save or leaderboard request worked), tell us the health-check address and we will point the game at it.
