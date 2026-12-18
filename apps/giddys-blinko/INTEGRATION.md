@@ -26,7 +26,7 @@ All have `source: 'giddys-blinko'`.
 | `type` | extra fields | meaning |
 | --- | --- | --- |
 | `ready` | | the game started; reply with `capabilities` if you offer a leaderboard |
-| `event` | `event` | every game event (round_started, ball_caught, round_ended ...); same object as `onEvent` (README "Events") |
+| `event` | `event` | every game event (round_started, ball_caught, card_claim, round_ended ...); same object as `onEvent` (README "Events"). `card_claim` is a placeholder for a future server (nothing is sent; see `docs/Card-claims.md`) |
 | `leaderboard_request` | `id`, `query {metric:'points'\|'time', period:'all'\|'week'}` | the player opened the trophy |
 | `action` | `name`, `data` | the player tapped a home-screen button (`profile`, `leaderboard`, `settings`), picked or tapped a locked card back (`theme-selected`, `unlock-theme`), or tapped a locked character (`unlock-character`, `data.id`) |
 

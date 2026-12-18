@@ -91,3 +91,21 @@ Kinnected has its own user IDs that are not tied to Trip Sheet, so pass whicheve
 
 ## 9. Where things live
 Source of truth: GitHub `OFiDCrypt/ofidcrypt.github.io`, folder `apps/giddys-blinko/`, branches `redesign` (work) and `site-beta` (staging). **`main` is the old Unity site and must never be overwritten.** Live at GiddysBlinko.com and GiddysBlinko.ca. Tests: `node --test` in the folder.
+
+## 6. Cards and the blockchain (not built yet)
+
+Nothing in the game touches a wallet or a chain. It only fixes the shape of what a server would receive. Full detail: `docs/Card-claims.md`.
+
+- **What the game does today:** when a round ends with at least one card caught, it raises one `card_claim` event (`bridge.emit('card_claim', tick, claim)`; also an `event` message in the iframe). Nothing is sent anywhere.
+- **The claim** carries `claimId` (account + level + seed + ticks, so a resend cannot claim twice), `account`, the `replay`, the `claimedResult` and `cards[]` (`kind`, `rarity`, `serial: null`, `mint: null`, `status: 'pending'`).
+- **What the server side would do:** replay the round with `GB.Replay.verify` before handing out anything; de-duplicate by `claimId`; refuse guests; fill in `serial` (this copy's number within a fixed supply) and `mint` (the Solana mint address); move `status` from `pending` to `claimed` to `minted`.
+- **Card kinds are permanent ids** (`bahbreh`, `armoured`, `laine`) and rarities live in one table (`docs/Rarities.md`), so supply can be set per rarity later without changing the game.
+- **Points values and card points are placeholders**, as above.
+
+Questions for the engine team:
+1. Supply per rarity?
+2. Who runs the claim server (Railway, with the points engine)?
+3. Can guests claim, or only signed-in accounts?
+4. How does a claim wait while the player is offline?
+5. Is a card minted automatically, or only when the player asks?
+
