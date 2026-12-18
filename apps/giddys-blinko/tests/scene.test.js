@@ -418,12 +418,12 @@ test('the Settings screen switches the end game animation and saves it', () => {
   assert.equal(scene.state, 'menu');
 });
 
-test('profile shows a notice, unless the host app handles it', () => {
+test('profile shows the Account drawer, unless the host app handles it', () => {
   const { scene } = setup();
   scene.openHomeAction('profile');
-  assert.ok(scene.notice.isOpen);
-  press(scene.notice.back);
-  assert.equal(scene.notice.isOpen, false);
+  assert.ok(scene.account.isOpen);
+  press(scene.account.back);
+  assert.equal(scene.account.isOpen, false);
 
   const asked = [];
   const host = setup({ onAction: name => { asked.push(name); return true; } }).scene;
@@ -432,6 +432,7 @@ test('profile shows a notice, unless the host app handles it', () => {
   assert.deepEqual(asked, ['profile', 'leaderboard']);
   assert.equal(host.leaderboard.isOpen, false);
   assert.equal(host.notice.isOpen, false, 'the host showed its own screen');
+  assert.equal(host.account.isOpen, false, 'the host showed its own screen');
 });
 
 test('the home screen has a slim top bar: profile on the left, leaderboard and settings on the right', () => {
@@ -792,13 +793,13 @@ test('the ? help guide opens from the home screen with four pages that follow th
   assert.equal(scene.overlayOpen, false);
 });
 
-test('the profile picture and the trophy say accounts and leaderboards are coming soon, and the player is OFiDCrypt', () => {
+test('the profile picture opens the Account drawer, the trophy says leaderboards are coming soon, and the player is OFiDCrypt', () => {
   const { scene } = setup({});
   assert.equal(GB.CONFIG.player.name, 'OFiDCrypt');
   scene.openHomeAction('profile');
-  assert.equal(scene.notice.isOpen, true);
-  assert.match(scene.notice.content.message, /coming soon to Liquidity apps and games/);
-  scene.notice.close();
+  assert.equal(scene.account.isOpen, true);
+  assert.equal(scene.notice.isOpen, false);
+  scene.account.close();
   scene.openHomeAction('leaderboard');
   assert.equal(scene.notice.isOpen, true, 'the trophy shows the same message while comingSoon is on');
   assert.equal(scene.leaderboard.isOpen, false);
@@ -1000,4 +1001,75 @@ test('the CARDS knob stays locked at the right end until it is unlocked', () => 
 test('without WebGL there is no card tilt, and the flat flip is used', () => {
   const { scene } = setup();
   assert.equal(GB.CardTilt.attach(scene, scene.add.image(0, 0, 'x')), null);
+});
+
+
+test('Account drawer: a guest sees sign-in buttons, the record, cards and characters; a button asks the host and otherwise says COMING SOON', () => {
+  const asked = [];
+  const { scene } = setup({ onAction: (name, data) => { asked.push([name, data && data.provider]); return false; } });
+  scene.bridge.storage.setBestTime && scene.bridge.storage.setBestTime(48.2);
+  scene.account.show(scene.theme);
+  assert.ok(scene.account.isOpen);
+  assert.ok(scene.account.contentH > 0);
+  assert.equal(scene.account.figures().time, '48.20s');
+  assert.deepEqual(scene.account.cardsFound(), { found: 0, total: GB.CONFIG.card.kinds.length });
+  assert.equal(scene.account.cardBackName(), 'Blinko Original');
+  const chips = [];
+  const orig = scene.account.chip.bind(scene.account);
+  scene.account.chip = (...a) => { const c = orig(...a); chips.push(c); return c; };
+  scene.account.render();
+  assert.equal(chips.length, 5, 'two sign-in buttons, then the leaderboard, collection and theme store buttons');
+  const trip = chips[0];
+  scene.account.signIn('trip-sheet', trip);
+  assert.deepEqual(asked.pop(), ['sign-in', 'trip-sheet']);
+  assert.equal(trip.label.text, 'COMING SOON');
+});
+
+test('Account drawer: signed in, there are no sign-in buttons and the host level and points show', () => {
+  const { scene } = setup({ profile: { id: 'u1', name: 'Pat', level: 7, points: 4820 } });
+  scene.account.show(scene.theme);
+  const chips = [];
+  const orig = scene.account.chip.bind(scene.account);
+  scene.account.chip = (...a) => { const c = orig(...a); chips.push(c); return c; };
+  scene.account.render();
+  assert.equal(chips.length, 3, 'no sign-in buttons: just the leaderboard, collection and theme store buttons');
+  assert.ok(scene.account.contentH > 0);
+});
+
+test('Drawer: the header arrow shows only for a screen opened from the Account drawer, goes back to it, and the footer button says CLOSE', () => {
+  const { scene } = setup();
+  const L = scene.drawers.left;
+  scene.openHomeAction('leaderboard');
+  assert.equal(L.returnTo, null);
+  assert.equal(L.upHit.visible, false, 'a screen opened from the home screen has no arrow');
+  L.close();
+  scene.openHomeAction('profile');
+  assert.equal(L.returnTo, null);
+  scene.account.openLeaderboardFor && scene.account.openLeaderboardFor();
+  scene.openDrawerScreen('leaderboard', { from: 'profile' });
+  assert.equal(L.returnTo, 'profile');
+  assert.equal(L.upHit.visible, true, 'opened from Account: the arrow shows');
+  press(L.upHit);
+  assert.ok(scene.account.isOpen, 'the arrow goes back to Account, in the same drawer');
+  assert.equal(L.returnTo, null);
+  assert.equal(L.upHit.visible, false);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'view', 'drawer.js'), 'utf8'), /GB\.ui\.text\(scene, 0, 0, 'CLOSE'/, 'the footer button closes the drawer, so it says CLOSE');
+});
+
+test('Account drawer: tapping an open character switches the home screen to them and closes; a locked one says Coming soon unless the host answers', () => {
+  const asked = [];
+  const bridge = new GB.HostBridge({ seed: 1, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} }, onAction: (n, d) => { asked.push([n, d.id]); return false; }, themes: [GB.themes.giddy, GB.themes.buster, GB.themes.rex] }, GB.levels.level1, GB.themes.giddy, null);
+  const scene = new GB.GameScene({ theme: GB.themes.giddy, themes: [GB.themes.giddy, GB.themes.buster, GB.themes.rex], level: GB.levels.level1, bridge });
+  mock.attach(scene, []); scene.preload(); scene.create();
+  scene.account.show(scene.theme);
+  const buster = scene.themes.find(t => t.id === 'buster'), rex = scene.themes.find(t => t.id === 'rex');
+  rex.locked = true;
+  const status = { text: 'Locked', setText(t) { this.text = t; return this; }, scene: {} };
+  scene.account.pickCharacter(rex, [], status);
+  assert.deepEqual(asked.pop(), ['unlock-character', 'rex']);
+  assert.equal(status.text, 'Coming soon');
+  delete buster.locked;
+  scene.account.pickCharacter(buster, [], status);
+  assert.equal(scene.menu.theme.id, 'buster', 'the home screen now shows Buster');
+  assert.equal(scene.account.isOpen, false);
 });

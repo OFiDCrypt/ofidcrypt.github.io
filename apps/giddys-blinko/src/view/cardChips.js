@@ -62,10 +62,11 @@
       const cam = this.scene.cameras && this.scene.cameras.main;
       if (!cam || !cam.zoom || this.docking || !this.root) return;
       const k = (this.scene.res || 1) / cam.zoom, c = cam.midPoint || { x: GB.CONFIG.width / 2, y: GB.View.centerY() };
-      if (Math.abs(k - 1) < 1e-4 && !this.pinned) return;
+      if (Math.abs(k - 1) < 1e-4 && !this.raised) return;
       this.pinned = Math.abs(k - 1) > 1e-4;
       // In the close-up it also slides up and right into the very corner, so the game-over message under it is clear (t: 0 not zoomed, 1 fully zoomed).
-      const t = GB.clamp01((1 / k - 1) / 1.4), up = (TOP - CORNER) * t, right = (RIGHT - CORNER) * t;   // in the corner the gap above and the gap to the right are the same (CORNER)
+      // It stays up there while the camera zooms back out, and glides from there straight into the results (dock), so it never slides back first.
+      const t = this.raised = Math.max(this.raised || 0, GB.clamp01((1 / k - 1) / 1.4)), up = (TOP - CORNER) * t, right = (RIGHT - CORNER) * t;   // in the corner the gap above and the gap to the right are the same (CORNER)
       this.root.setScale(k).setPosition(c.x - GB.CONFIG.width / 2 * k + right * k, c.y - GB.View.centerY() * k - up * k);
     }
 
@@ -117,7 +118,7 @@
     gather(slotOf, done) {
       const scene = this.scene, n = this.items.length, first = Math.max(0, n - MAX);
       const chips = this.items.slice(first).map((it, k) => ({ it, from: MAX - (n - first) + k })).filter(c => !c.it.hidden);   // left to right, as they sit (fewer than four sit at the right)
-      if (!slotOf || chips.length < 2) { done(); return; }
+      if (!slotOf || !chips.length) { done(); return; }
       this.sorting = true;   // a card landing late must not snap the chips back (layout waits)
       const end = done; done = () => { this.sorting = false; end(); };
       const seen = {}, moves = [];
@@ -247,7 +248,7 @@
       this.sorting = false; this.sliding = false; this.trayIn = false; this.pending = 0;
       if (this.scene.tweens && this.tray) this.scene.tweens.killTweensOf(this.tray);
       this.root.setAlpha(1).setScale(1).setPosition(0, 0).setVisible(false);
-      this.docking = false; this.pinned = false; this.epoch = (this.epoch || 0) + 1;
+      this.docking = false; this.pinned = false; this.raised = 0; this.epoch = (this.epoch || 0) + 1;
       this.items.forEach(it => { if (this.scene.tweens) this.scene.tweens.killTweensOf(it.box); it.box.destroy(); });
       this.items = [];
       if (this.more) { this.more.destroy(); this.more = null; }

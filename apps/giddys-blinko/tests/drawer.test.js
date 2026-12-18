@@ -232,7 +232,7 @@ test('the header pads for the notch, and the footer for the home indicator', () 
   GB.View.inset = 30; GB.View.insetBottom = 24;
   scene.drawers.relayout();
   assert.equal(L.g.headH, 30 + 52, 'a 36-unit icon with 8 units above and below');
-  assert.equal(L.g.footH, 24 + 70 + 22, 'the BACK button, then the studio stamp');
+  assert.equal(L.g.footH, 24 + 70 + 22 + 49, 'the CLOSE button, the brand line, then the studio stamp');
   assert.equal(L.g.viewTop, L.g.headH, 'the body starts under the header');
   assert.equal(L.g.viewH, L.g.H - L.g.headH - L.g.footH);
   assert.ok(L.btn.y + L.btn.h <= L.g.H - 24, 'the BACK button and the stamp clear the home indicator');
@@ -801,4 +801,15 @@ test('the card tray is off the screen when a round starts and slides in when the
   scene.showMenu();
   scene.startRound();
   assert.equal(scene.cardChips.tray.visible, false, 'and a new round starts without it');
+});
+
+test('every drawer footer: CLOSE, then the LQ mark with the game name and version/build, then the OFiDCrypt stamp, centred; Settings no longer carries its own brand line', () => {
+  const { scene, L, R } = setup();
+  [L, R].forEach(d => {
+    assert.ok(d.brandBox.y >= d.btn.y + d.btn.h, 'the brand line is under the button');
+    assert.ok(d.stamp.y > d.brandBox.y + d.brandBox.M, 'the stamp is under the brand line');
+    assert.equal(d.brandName.y < d.brandVer.y, true, 'the name sits over the version');
+  });
+  assert.equal(typeof scene.settingsScreen.brandMark, 'undefined');
+  assert.match(GB.BUILD + '', /^\d+$/);
 });

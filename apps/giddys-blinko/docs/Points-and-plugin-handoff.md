@@ -109,3 +109,17 @@ Questions for the engine team:
 4. How does a claim wait while the player is offline?
 5. Is a card minted automatically, or only when the player asks?
 
+## 7. The Account drawer: what it needs from the account side (built Dec 18, 2026)
+The profile picture on the home screen opens an Account drawer (`src/view/accountScreen.js`). It already shows what the game can know on its own (this device's best time, record and best score, cards found, the chosen card back, which characters are open). Everything else it takes from the host, so these are the account details Trip Sheet / the engine would need to give it:
+
+| Needed | How it arrives | What the drawer does with it |
+|---|---|---|
+| Who is playing | `profile: { id, name, avatarUrl }` (iframe: `?id=&name=`) | Signed in or guest; the name |
+| Level and points | `profile.level`, `profile.points` (new, optional). The engine owns these numbers | Level ribbon and the points total. Hidden when absent |
+| Sign in | The game calls `onAction('sign-in', { provider: 'trip-sheet' \| 'kinnected' })`; return `true` to show your own sign-in | Two buttons for guests. Without a host they say COMING SOON |
+| Rankings | `leaderboard(query)`; a row with `isYou: true` gives "You are #n this week" | Shortcut to the leaderboard |
+| Unlocked characters and card backs | `unlocked`, `unlockedThemes`, `cardBackTheme` (see sections 6 and 6a) | Open / Locked, and the card back name |
+| Saved progress | `platform.use('user')` and `use('db')` (section 5) | Best time, record and cards follow the account |
+
+Questions for the Trip Sheet side: which sign-in does a Trip Sheet account use, and what does it return? Are points and level one number each, or a balance plus a lifetime total? Does a Kinnected player get the same profile shape? Should the drawer show anything else (a handle, a wallet address, a join date)? The mockup is the artifact "Giddy's Blinko account drawer".
+
