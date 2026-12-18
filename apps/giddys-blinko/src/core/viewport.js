@@ -41,10 +41,13 @@
       if (!doc) return;
       if (leaveTimer !== null) { (win.clearTimeout || clearTimeout).call(win, leaveTimer); leaveTimer = null; }
       if (card) { card.style.transition = 'none'; card.style.opacity = '1'; return; }   // turned sideways again while it was still fading out
+      // The Liquidity UI look (core note, Dec 18, 2026): the Gold palette in light or dark to match the phone, Arial, a bold first line then the detail.
+      const dark = !!(win.matchMedia && win.matchMedia('(prefers-color-scheme: dark)').matches);
+      const c = dark ? { bg: '#17160f', ink: '#f6e7a8', mut: '#b9ac6a', line: '#6b6130' } : { bg: '#f9e9a5', ink: '#161616', mut: '#5b5320', line: '#2b2b2b' };
       card = doc.createElement('div');
       card.className = 'gb-turn';
-      card.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0616;color:#f3eeff;font:600 18px/1.3 system-ui,sans-serif;text-align:center;padding:24px;opacity:0;transition:opacity 160ms ease-out';
-      card.innerHTML = '<div style="font-size:54px;transform:rotate(-90deg)">&#128241;</div><div>Turn your phone upright to play</div>';
+      card.style.cssText = `position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:${c.bg};color:${c.ink};font:16px/1.35 Arial,Helvetica,sans-serif;text-align:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));opacity:0;transition:opacity 160ms ease-out`;
+      card.innerHTML = `<div style="font-size:54px;transform:rotate(-90deg);margin-bottom:6px">&#128241;</div><div style="font-size:20px;font-weight:700">Turn your phone upright</div><div style="color:${c.mut};max-width:260px">Giddy's Blinko plays in portrait. Turn it back and your game carries on.</div>`;
       (doc.body || element).appendChild(card);
       later(() => { if (card) card.style.opacity = '1'; }, 16);
     }

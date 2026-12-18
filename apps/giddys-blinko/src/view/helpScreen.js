@@ -1,17 +1,19 @@
 /**
- * The ? help guide: four short swipeable pages (How to play, Watch out, Streaks, Points), opened from the question-mark button on the home screen.
+ * The ? help guide: four short pages (How to play, Watch out, Streaks, Points), in the left drawer, opened from the question-mark button on the home screen.
  * Every number comes from CONFIG (balls to win, lives, streak steps, points), so the guide never drifts from the rules.
- * Swipe or tap the arrows to turn the page; BACK (from OverlayScreen) returns to the home screen. With Motion effects off the pages simply appear.
+ * Tap the arrows to turn the page (sideways swipes turn pages too; only the header or the pull tab drags the drawer shut). BACK returns to the home screen. With Motion effects off the pages simply appear.
  */
 (function (GB) {
   'use strict';
 
-  const GOLD = '#ffe36a', CYAN = '#7df9ff', RED = '#ff8a8a', GREEN = '#7dffa0', SOFT = '#e9e2ff';
-  const ROW_H = 98, TOP = 104;   // content starts at TOP; the title, dots and arrows sit a little higher than before so the dots have room above the BACK button
-  const TITLE_Y = 50, FOOT_Y = 506, DOTS_Y = 548;
+  const GOLD = '#ffe36a', CYAN = '#7df9ff', RED = '#ff8a8a', GREEN = '#7dffa0', SOFT = '#e9e2ff';   // the streak tiles keep their fiery colours; the rows' colours are not used any more (the text follows the tokens)
 
   class HelpScreen extends GB.OverlayScreen {
-    constructor(scene, opts) { super(scene, opts); this.page = 0; this.swipe = new GB.Swipe(); }
+    constructor(scene, opts) { super(scene, opts); this.page = 0; this.swipe = new GB.Swipe(); this.swipeToClose = false; }   // sideways swipes turn the pages: only the header or the pull tab drags the drawer shut
+
+    get title() { return 'Help'; }
+
+    begin(theme) { this.page = 0; super.begin(theme); }
 
     motion() { return GB.Motion.on(this.scene); }
 
@@ -47,17 +49,19 @@
     }
 
     build(theme) {
-      const { width } = GB.CONFIG;
+      const cw = this.cw, u = px => this.u(px), tk = this.tk;
       this.data = this.pages(theme);
-      this.page = 0;
-      this.titleText = this.text(width / 2, TITLE_Y, '', { fontSize: '34px', fontStyle: 'bold', color: GOLD, stroke: '#3a1d00', strokeThickness: 6 });
-      this.pageLayer = this.scene.add.container(0, 0);
-      this.dots = GB.ui.dots(this.scene, width / 2, DOTS_Y, this.data.length);   // drawn shapes, so they look the same on iPhone and Android
-      const arrow = (x, glyph, dir) => this.text(x, DOTS_Y - 2, glyph, { fontSize: '40px', color: GOLD, stroke: '#000000', strokeThickness: 4 }).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.turn(dir));
-      this.left = arrow(width / 2 - 78, '\u2039', -1);
-      this.right = arrow(width / 2 + 78, '\u203a', 1);
-      this.show(0, 0);
-      return [this.titleText, this.pageLayer, ...this.dots.parts, this.left, this.right];
+      this.drawn = false;
+      const arrow = (x, glyph, dir) => this.chip(x, u(18), u(40), u(34), glyph, { size: 22, silent: true, onClick: () => this.turn(dir) });
+      const lc = arrow(u(20), '\u2039', -1), rc = arrow(cw - u(20), '\u203a', 1);
+      this.left = lc.label; this.right = rc.label;
+      this.titleText = this.say(cw / 2, u(18), '', { size: 16, bold: true, upper: false, ox: 0.5, oy: 0.5, align: 'center' });
+      this.dots = GB.ui.dots(this.scene, cw / 2, u(50), this.data.length, { radius: u(5), gap: u(16), color: GB.Tokens.num(tk.ink) });   // drawn shapes, so they look the same on iPhone and Android
+      this.pageLayer = this.scene.add.container(0, u(70));
+      const parts = [...lc.parts, ...rc.parts, this.titleText, ...this.dots.parts, this.pageLayer];
+      this.show(this.page, 0);
+      this.drawn = true;
+      return parts;
     }
 
     /** Next (dir 1) or previous (dir -1) page, wrapping round. */
@@ -73,48 +77,55 @@
     swipeEnd(x) { const dir = this.swipe.end(x); if (dir) this.turn(dir); }
 
     show(index, dir) {
-      const scene = this.scene, page = this.data[index], { width } = GB.CONFIG, anim = this.motion();
+      const scene = this.scene, page = this.data[index], cw = this.cw, anim = this.motion(), u = px => this.u(px), pad = u(12);
       this.page = index;
       this.titleText.setText(page.title);
       this.dots.set(index);
-      scene.tweens.killTweensOf(this.titleText);
-      if (anim) { this.titleText.setScale(0.6); scene.tweens.add({ targets: this.titleText, scale: 1, duration: 320, ease: 'Back.easeOut' }); }
       this.pageLayer.removeAll(true);
       const pieces = [];   // each thing that glides in, in order
-      let y = TOP;
-      page.rows.forEach((row, i) => {
-        const r = scene.add.container(0, y + (page.streak && i > 0 ? 182 : 0));
-        const icon = scene.add.image(54, ROW_H / 2 - 8, row.icon).setDisplaySize(42, 42);
-        const flames = row.fire === undefined ? [] : this.flames(r, icon, row.fire, anim);   // a burning ball, like in the game
-        const lead = GB.ui.text(scene, 88, 6, row.lead, { fontSize: '19px', fontStyle: 'bold', color: row.color, stroke: '#000000', strokeThickness: 3 });
-        const body = GB.ui.text(scene, 88, 32, row.body, { fontSize: '14px', color: SOFT, wordWrap: { width: width - 88 - 26 }, lineSpacing: 3, stroke: '#000000', strokeThickness: 2 });
-        r.add([icon, lead, body]);
-        this.pageLayer.add(r);
-        pieces.push(r);
-        if (anim) scene.tweens.add({ targets: [icon, ...flames], y: icon.y - 4, duration: 900 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });   // a gentle bob
-        y += page.streak ? 0 : ROW_H + (body.height > 40 ? body.height - 40 : 0);
+      let y = 0;
+      const row = (r, i) => {
+        const textX = pad + u(40), wrap = cw - textX - pad;
+        const lead = this.say(textX, y + pad, r.lead, { size: 16, bold: true, wrap });
+        const lh = typeof lead.height === 'number' ? lead.height : u(20);
+        const body = this.say(textX, y + pad + lh + u(2), r.body, { size: 13, color: 'mut', wrap });
+        const bh = typeof body.height === 'number' ? body.height : u(34);
+        const h = Math.max(pad * 2 + lh + u(2) + bh, pad * 2 + u(36));
+        const card = this.card(0, y, cw, h);
+        const icon = scene.add.image(pad + u(16), y + pad + u(18), r.icon).setDisplaySize(u(34), u(34));
+        const flames = r.fire === undefined ? [] : this.flames(this.pageLayer, icon, r.fire, anim);   // a burning ball, like in the game
+        const group = scene.add.container(0, 0);
+        group.add([card, ...flames, icon, lead, body]);
+        this.pageLayer.add(group);
+        pieces.push(group);
+        if (anim) scene.tweens.add({ targets: [icon, ...flames], y: icon.y - 3, duration: 900 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });   // a gentle bob
+        y += h + u(10);
+      };
+      page.rows.forEach((r, i) => {
+        row(r, i);
+        if (page.streak && i === 0) { const ladder = this.streakLadder(page.tiers, anim, y); pieces.push(...ladder); y += u(78) + u(10); }
       });
-      if (page.streak) pieces.push(...this.streakLadder(page.tiers, anim));
       if (page.foot) {
-        const foot = this.text(width / 2, FOOT_Y, page.foot, { fontSize: '17px', fontStyle: 'bold', color: GOLD, stroke: '#000000', strokeThickness: 3 });
+        const foot = this.say(cw / 2, y + u(4), page.foot, { size: 15, bold: true, ox: 0.5, align: 'center', wrap: cw - 2 * pad });
         this.pageLayer.add(foot); pieces.push(foot);
+        y += u(4) + (typeof foot.height === 'number' ? foot.height : u(20));
       }
-      if (anim) pieces.forEach((p, i) => {   // glide in one after another, from the side the page is turning
-        const x = p.x; p.setAlpha(0).setX(x + (dir || 1) * 40);
+      this.contentH = u(70) + y;
+      if (this.drawn && this.drawer.screen === this) this.drawer.contentChanged();
+      if (anim && dir) pieces.forEach((p, i) => {   // glide in one after another, from the side the page is turning
+        const x = p.x; p.setAlpha(0).setX(x + dir * 40);
         scene.tweens.add({ targets: p, alpha: 1, x, duration: 260, delay: 60 + i * 80, ease: 'Quad.easeOut' });
       });
     }
 
     /** The same two-layer flame a ball gets in a streak (CONFIG.streak.fire): a wide hot halo and a yellow core behind the icon, flickering. */
     flames(row, icon, tier, anim) {
-      const scene = this.scene, cf = GB.CONFIG.streak.fire, size = 42;
+      const scene = this.scene, cf = GB.CONFIG.streak.fire, size = this.u(34);
       GB.Effects.ensureGlow(scene);
       const halo = scene.add.image(icon.x, icon.y, 'fx/glow').setBlendMode('ADD').setTint(cf.colors[Math.min(tier, cf.colors.length - 1)]);
       const core = scene.add.image(icon.x, icon.y, 'fx/glow').setBlendMode('ADD').setTint(cf.core);
       const set = (img, k, a) => img.setScale(size * k / 128).setAlpha(a);
       set(halo, cf.haloScale, cf.haloAlpha); set(core, cf.coreScale, cf.coreAlpha);
-      row.add([halo, core]);   // behind the ball: the icon is added after
-      row.bringToTop(icon);
       if (anim && scene.tweens.addCounter) {   // flicker: two out-of-step sine waves, as in the game
         scene.tweens.addCounter({ from: 0, to: 1000, duration: 100000, repeat: -1, onUpdate: tw => {
           if (!halo.scene) return;
@@ -127,17 +138,17 @@
     }
 
     /** The streak steps (2x from 8 in a row ...) as hot little tiles that grow, glowing in the fire colours. */
-    streakLadder(tiers, anim) {
-      const scene = this.scene, { width } = GB.CONFIG, fire = GB.CONFIG.streak.fire.colors;
-      const w = 74, gap = 8, x0 = (width - (tiers.length * w + (tiers.length - 1) * gap)) / 2, y = TOP + 82, out = [];
+    streakLadder(tiers, anim, top) {
+      const scene = this.scene, cw = this.cw, fire = GB.CONFIG.streak.fire.colors, u = px => this.u(px);
+      const gap = u(6), w = Math.min(u(74), (cw - gap * (tiers.length - 1)) / tiers.length), x0 = (cw - (tiers.length * w + (tiers.length - 1) * gap)) / 2, y = top, out = [], h = u(78);
       GB.Effects.ensureGlow(scene);
       tiers.forEach((t, i) => {
         const cx = x0 + i * (w + gap) + w / 2, color = fire[Math.min(i, fire.length - 1)];
-        const tile = scene.add.container(cx, y + 40);
-        const glow = scene.add.image(0, 0, 'fx/glow').setBlendMode('ADD').setTint(color).setDisplaySize(w * 1.9, 120).setAlpha(0.5);
-        const box = scene.add.graphics().fillStyle(0x1a0f33, 0.92).fillRoundedRect(-w / 2, -40, w, 80, 14).lineStyle(3, color, 1).strokeRoundedRect(-w / 2, -40, w, 80, 14);
-        const mult = GB.ui.text(scene, 0, -8, `${t.x}x`, { fontSize: (26 + i * 4) + 'px', fontStyle: 'bold', color: CYAN, stroke: '#00364d', strokeThickness: 4 }).setOrigin(0.5);
-        const from = GB.ui.text(scene, 0, 24, `${t.from} in a row`, { fontSize: '12px', color: GOLD, stroke: '#000000', strokeThickness: 2 }).setOrigin(0.5);
+        const tile = scene.add.container(cx, y + h / 2);
+        const glow = scene.add.image(0, 0, 'fx/glow').setBlendMode('ADD').setTint(color).setDisplaySize(w * 1.9, h * 1.5).setAlpha(0.5);
+        const box = scene.add.graphics().fillStyle(0x1a0f33, 0.92).fillRoundedRect(-w / 2, -h / 2, w, h, 14).lineStyle(3, color, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, 14);
+        const mult = GB.ui.text(scene, 0, -h * 0.1, `${t.x}x`, { fontSize: u(22 + i * 3) + 'px', fontStyle: 'bold', color: CYAN, stroke: '#00364d', strokeThickness: 4 }).setOrigin(0.5);
+        const from = GB.ui.text(scene, 0, h * 0.3, `${t.from} in a row`, { fontSize: u(11) + 'px', color: GOLD, stroke: '#000000', strokeThickness: 2 }).setOrigin(0.5);
         tile.add([glow, box, mult, from]);
         this.pageLayer.add(tile);
         out.push(tile);

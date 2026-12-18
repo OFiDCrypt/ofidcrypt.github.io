@@ -20,12 +20,13 @@ The game never decides who owns what and never talks to a server itself.
 Tile ids are `collection/name`:
 - `classic/original` (always open), `classic/royal-violet`, `classic/lagoon`, `classic/sunset`, `classic/emerald`, `classic/candy`, `classic/rose-gold`, `classic/aurora`, `classic/solar`
 - `trip-sheet/original`, `trip-sheet/ocean`, `trip-sheet/emerald`, `trip-sheet/rose`, `trip-sheet/violet`, `trip-sheet/ember`, `trip-sheet/graphite`
+- `blinko/legacy` (a menu look, not a card back: the original purple menus; on the BLINKO tab; available to everyone for now, whether it is free or unlocked with points comes later with the points engine)
 
 Proposal: Trip Sheet's own theme ids use the same names, so `trip-sheet/ocean` means the same thing in both apps.
 
 ## What the host sends and receives (built and tested)
-- To the game: `unlockedThemes` and `cardBackTheme` at mount; `game.setThemes({ unlocked, selected })` later; or an iframe `themes` message.
-- From the game: `onAction('theme-selected', { id })` and `onAction('unlock-theme', { id })` (iframe: `action` messages with `data`).
+- To the game: `unlockedThemes` and `cardBackTheme` (and `menuTheme: 'legacy'` for `blinko/legacy`) at mount; `game.setThemes({ unlocked, selected })` later; or an iframe `themes` message.
+- From the game: `onAction('theme-selected', { id })` (for `blinko/legacy` also `kind: 'menu'` and `selected: true|false`) and `onAction('unlock-theme', { id })` (iframe: `action` messages with `data`).
 - Details and examples: INTEGRATION.md, section 6.
 
 ## Open questions for the team

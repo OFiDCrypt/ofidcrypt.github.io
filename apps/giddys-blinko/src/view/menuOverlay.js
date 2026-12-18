@@ -121,8 +121,12 @@
       const base = face.scaleX;
       const edge = scene.add.rectangle(0, wv.y + wv.height / 2, 4, wv.height, this.theme.colors.ground).setDepth(14);
       const state = { s: from };
-      const place = () => { const s = Math.max(state.s, 0.001); face.setScale(base * s, face.scaleY); edge.x = wv.x + wv.width * s; edge.setVisible(s > 0.002).setAlpha(GB.clamp((1 - s) * 8, 0, 1)); };
-      const end = () => { face.destroy(); edge.destroy(); if (done) done(); };
+      const place = () => {
+        const s = Math.max(state.s, 0.001); face.setScale(base * s, face.scaleY); edge.x = wv.x + wv.width * s; edge.setVisible(s > 0.002).setAlpha(GB.clamp((1 - s) * 8, 0, 1));
+      };
+      scene.doorMoving = true;   // the live pull tabs step aside: the swinging picture has them in it
+      const end = () => { scene.doorMoving = false; face.destroy(); edge.destroy(); if (scene.drawers) scene.drawers.update(); if (done) done(); };
+      if (scene.drawers) scene.drawers.update();
       place();
       scene.tweens.add({ targets: state, s: to, duration: ms, ease, onUpdate: place, onComplete: end });
     }

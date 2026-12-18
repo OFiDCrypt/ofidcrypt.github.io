@@ -45,6 +45,7 @@
     create() {
       if (this.bridge.selectedTheme) GB.CardBack.apply(this, this.bridge.selectedTheme());   // the colour theme the player chose in the theme store
       this.bridge.onThemeApplied = id => GB.CardBack.change(this, id);
+      this.bridge.onMenuLookChanged = () => { if (this.drawers) this.drawers.recolour(); };   // Blinko Legacy on or off: the drawers repaint
       this.followScreenShape();
       this.buildArt();
       this.buildSound();
@@ -58,6 +59,8 @@
       this.input.on('pointerdown', pointer => this.onPointerDown(pointer));
       this.input.on('pointerup', pointer => this.onPointerUp(pointer));
       this.input.on('pointermove', pointer => this.onPointerMove(pointer));
+      this.input.on('wheel', (_p, _o, _dx, dy) => this.drawers.wheel(dy));   // a mouse wheel scrolls the open drawer
+      if (this.input.keyboard && this.input.keyboard.on) this.input.keyboard.on('keydown-ESC', () => this.drawers.escape());
 
       this.world.reset(this.bridge.peekSeed());   // scenery is visible behind the menu
       this.showMenu();
@@ -124,7 +127,8 @@
         onThemes: () => this.openHomeAction('themes'),
       });
       this.bridge.onCharactersChanged = () => { if (this.menu && this.menu.refreshText) this.menu.refreshText(); };   // the host unlocked (or locked) a character while the game is open
-      const back = { onClose: () => this.showMenu() };
+      this.drawers = new GB.Drawers(this);   // the left and right side windows every menu opens in (settings on the right, the rest on the left)
+      const back = { onClose: () => {} };   // the home screen never went away (it sits under the shade), so there is nothing to bring back
       this.cardBook = new GB.CardBook(this, { onClose: finish => {
         const knob = this.menu.cardsButtonUi, motion = GB.Motion.on(this);
         this.showMenu();
@@ -153,7 +157,8 @@
       if (this.backdrop) this.backdrop.fitSky();   // a different screen shape means a different tap-area height
       const lift = GB.View.shift();   // screens built for the 640-high playfield sit in the middle of a taller picture
       if (this.menu && this.menu.fit) this.menu.fit();
-      [this.cardBook, this.settingsScreen, this.notice, this.leaderboard, this.helpScreen, this.themeStore].forEach(s => { if (s && s.layer && s.layer.setY) s.layer.setY(lift); });
+      if (this.cardBook && this.cardBook.layer && this.cardBook.layer.setY) this.cardBook.layer.setY(lift);
+      if (this.drawers) this.drawers.relayout();   // the drawers cover the whole height of this screen
     }
 
     /** Switch every themed visual to another character. Only allowed from the menu. */
@@ -195,7 +200,7 @@
     }
 
     /** True while any screen opened from the home screen is covering it. */
-    get overlayOpen() { return this.cardsOpening || this.cardBook.isOpen || this.settingsScreen.isOpen || this.notice.isOpen || this.leaderboard.isOpen || this.helpScreen.isOpen || this.themeStore.isOpen; }
+    get overlayOpen() { return this.cardsOpening || this.cardBook.isOpen || this.drawers.engaged; }
 
     /**
      * A tap on the profile picture, leaderboard or settings. The host app may handle it (return true
@@ -204,12 +209,24 @@
     openHomeAction(name) {
       if (this.state !== STATE.MENU || this.overlayOpen) return;
       if (name !== 'settings' && name !== 'help' && name !== 'themes' && this.bridge.action(name)) return;
-      this.menu.hide();
-      if (name === 'settings') this.settingsScreen.open(this.theme);
-      else if (name === 'help') this.helpScreen.open(this.theme);
-      else if (name === 'themes') this.themeStore.open(this.theme);
-      else if (name === 'leaderboard' && (!GB.CONFIG.player.comingSoon || this.bridge.hasLeaderboard)) this.leaderboard.show(this.theme);
-      else this.notice.show(this.theme, { title: name === 'leaderboard' ? 'Leaderboards' : 'Accounts', message: GB.CONFIG.player.message });
+      this.openDrawerScreen(name);
+    }
+
+    /** Open one of the game's own screens in its drawer: settings on the right, everything else on the left. `slide` false = wait at the edge for a finger to pull it. */
+    openDrawerScreen(name, opts) {
+      if (name === 'settings') return this.settingsScreen.open(this.theme, opts);
+      this.lastLeft = name === 'themes' || name === 'help' || name === 'leaderboard' ? name : this.lastLeft;
+      if (name === 'help') this.helpScreen.open(this.theme, opts);
+      else if (name === 'themes') this.themeStore.open(this.theme, opts);
+      else if (name === 'leaderboard' && (!GB.CONFIG.player.comingSoon || this.bridge.hasLeaderboard)) this.leaderboard.show(this.theme, opts);
+      else this.notice.show(this.theme, { title: name === 'leaderboard' ? 'Leaderboards' : 'Accounts', message: GB.CONFIG.player.message, headline: 'Coming soon' }, opts);
+    }
+
+    /** What a pull tab opens: Settings on the right; on the left the guide you used last (the Help guide the first time). */
+    beginDrawer(side) {
+      if (this.state !== STATE.MENU || this.overlayOpen) return false;
+      this.openDrawerScreen(side === 'right' ? 'settings' : this.lastLeft || 'help', { slide: false });
+      return true;
     }
 
     showMenu() {
@@ -403,6 +420,7 @@
 
     /** Dragging the handle moves the line (and so the tap area's height) as the finger moves. */
     onPointerMove(pointer) {
+      if (this.drawers.pointerMove(pointer)) return;
       if (!this.dragSky) return;
       const zone = Math.round(this.toGameY(pointer.y) + GB.View.extra);
       GB.View.sky = zone;               // View.zone() keeps it between the shortest allowed and the tallest possible
@@ -410,6 +428,7 @@
     }
 
     onPointerUp(pointer) {
+      if (this.drawers.pointerUp(pointer)) return;
       if (this.dragSky) {   // let go: keep this height, on this device
         this.dragSky = false;
         this.settings.skyZone = GB.View.zone();
@@ -419,7 +438,6 @@
         return;
       }
       if (this.state === STATE.MENU && !this.overlayOpen) this.menu.swipeEnd(this.toGame(pointer.x));
-      if (this.state === STATE.MENU && this.helpScreen.isOpen) this.helpScreen.swipeEnd(this.toGame(pointer.x));
       if (this.state === STATE.END && this.showcase && this.showcase.active) this.showcase.pointerUp(pointer);
     }
 
@@ -427,7 +445,7 @@
       const { input } = GB.CONFIG;
       const now = this.time.now;
 
-      if (this.overlayOpen) { if (this.helpScreen.isOpen) this.helpScreen.swipeStart(this.toGame(pointer.x)); return; }
+      if (this.drawers.pointerDown(pointer) || this.overlayOpen) return;   // a drawer (or a finger on its pull tab) keeps the touch
       if (this.state === STATE.MENU) { this.menu.swipeStart(this.toGame(pointer.x), this.toGameY(pointer.y)); return; }
 
       if (this.state === STATE.END) {
@@ -447,13 +465,14 @@
     // ---- frame loop ----------------------------------------------------
 
     update(_time, delta) {
+      if (this.drawers) this.drawers.update();
       if (this.backdrop) this.backdrop.showGrip(this.state === STATE.PLAY);
       this.stepper.advance(delta / 1000, dt => {
         this.worldView.capture();
         if (this.state === STATE.PLAY) {
           this.world.step(dt);
           if (this.world.status !== 'playing') { this.finishRound(); return false; }
-        } else if (this.state !== STATE.OUTRO) {   // the action stays paused during the zoom
+        } else if (this.state !== STATE.OUTRO && !this.drawers.engaged) {   // the action stays paused during the zoom, and while a drawer is open
           this.world.stepScenery(dt);
         }
         return true;

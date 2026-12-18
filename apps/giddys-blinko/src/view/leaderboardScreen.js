@@ -8,10 +8,10 @@
 
   const METRICS = [{ id: 'points', label: 'Top points' }, { id: 'time', label: 'Top time' }];
   const PERIODS = [{ id: 'all', label: 'All time' }, { id: 'week', label: 'This week' }];
-  const ROW_Y = 178, ROW_H = 44, MAX_ROWS = 8, ROW_GAP_MS = 60;
+  const MAX_ROWS = 8;
 
   class LeaderboardScreen extends GB.OverlayScreen {
-    /** fetch(query) -> Promise<{ rows, local }> */
+    /** fetch(query) -> Promise<{ rows, local }>. Opens in the left drawer. */
     constructor(scene, { fetch, onClose }) {
       super(scene, { onClose });
       this.fetch = fetch;
@@ -23,23 +23,12 @@
       this.request = 0;
     }
 
-    show(theme) {
-      this.status = 'loading';
-      this.shownAt = Date.now();
-      this.open(theme);
-      this.load();
-    }
+    get title() { return 'Leaderboard'; }
 
-    /**
-     * Opened, or drawn again when the rankings arrive or a tab is chosen. The title and the tabs make their entrance once, when the screen is shown (and carry on
-     * if it is drawn again meanwhile); the rows glide in whenever a new list arrives, after the tabs.
-     */
-    open(theme) {
-      super.open(theme);
-      const head = this.headParts.length * ROW_GAP_MS, rowsAt = Math.max(Date.now(), this.shownAt + head);
-      const wait = Math.round((rowsAt - this.shownAt) / ROW_GAP_MS) - this.headParts.length;   // empty places, so the rows start at rowsAt
-      const idle = Array.from({ length: Math.max(0, wait) }, () => []);
-      this.sweep({ title: this.titleText, groups: [...this.headParts, ...idle, ...(this.status === 'loading' ? [] : this.rowParts)], gap: ROW_GAP_MS, from: this.shownAt });
+    show(theme, opts) {
+      this.status = 'loading';
+      this.open(theme, opts);
+      this.load();
     }
 
     load() {
@@ -48,18 +37,18 @@
       return this.fetch({ metric: this.metric, period: this.period }).then(res => {
         if (id !== this.request || !this.isOpen) return;
         this.rows = res.rows.slice(0, MAX_ROWS); this.local = !!res.local; this.status = 'ready';
-        this.open(this.theme);
+        this.render();
       }).catch(() => {
         if (id !== this.request || !this.isOpen) return;
         this.status = 'error';
-        this.open(this.theme);
+        this.render();
       });
     }
 
     choose(kind, id) {
       if (this[kind] === id) return;
       this[kind] = id;
-      this.open(this.theme);
+      this.render();
       this.load();
     }
 
@@ -67,46 +56,46 @@
       return this.metric === 'time' ? `${Number(value).toFixed(2)}s` : `${Number(value).toLocaleString('en-US')} pts`;
     }
 
-    build(theme) {
-      const { width } = GB.CONFIG, accent = theme.colors.menuButton;
-      this.titleText = this.text(width / 2, 36, 'Leaderboard', { fontSize: '30px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
-      this.headParts = [];   // the two rows of tabs
-      this.rowParts = [];    // the list, one group a row
-      const parts = [this.titleText];
+    /** The name, cut with an ellipsis if it would run into the score. */
+    short(name, max) { const n = String(name); return n.length > max ? n.slice(0, max - 1) + '\u2026' : n; }
 
-      const group = (items, kind, y, variant, w, gap) => {
-        const total = items.length * w + (items.length - 1) * gap, own = [];
+    build() {
+      const cw = this.cw, u = px => this.u(px), parts = [];
+      const group = (items, kind, y, h, size) => {
+        const gap = u(8), w = (cw - gap * (items.length - 1)) / items.length;
         items.forEach((it, i) => {
-          const on = this[kind] === it.id;
-          const b = new GB.Button(this.scene, { x: width / 2 - total / 2 + w / 2 + i * (w + gap), y, label: it.label, variant, onClick: () => this.choose(kind, it.id) });
-          b.setTint(on ? accent : 0x4a4560);
-          own.push(...b.parts);
+          const c = this.chip(w / 2 + i * (w + gap), y + h / 2, w, h, it.label, { on: this[kind] === it.id, size, onClick: () => this.choose(kind, it.id) });
+          parts.push(...c.parts);
         });
-        this.headParts.push(own);
-        parts.push(...own);
       };
-      group(METRICS, 'metric', 84, 'tab', 150, 10);
-      group(PERIODS, 'period', 126, 'chip', 96, 8);
+      group(METRICS, 'metric', 0, u(38), 15);
+      group(PERIODS, 'period', u(46), u(30), 13);
+      let y = u(92);
 
-      if (this.status !== 'ready') {
-        this.rowParts.push([this.text(width / 2, 300, this.status === 'error' ? "Couldn't load the rankings.\nTry again in a moment." : 'Loading…', { fontSize: '17px' })]);
-        return [...parts, ...this.rowParts.flat()];
+      if (this.status !== 'ready' || !this.rows.length) {
+        const msg = this.status === 'loading' ? ['Loading\u2026', '']
+          : this.status === 'error' ? ["Couldn't load the rankings.", 'Try again in a moment.']
+          : this.local ? ['No rounds yet.', 'Play one and it shows up here!'] : ['No scores yet.', 'Be the first on the board!'];
+        const m = this.message(u(12), y + u(12), msg[0], msg[1], cw - u(24));
+        parts.push(this.card(0, y, cw, m.height + u(24)), ...m.parts);
+        this.contentH = y + m.height + u(24);
+        return parts;
       }
-      if (!this.rows.length) {
-        this.rowParts.push([this.text(width / 2, 300, this.local ? 'No rounds yet.\nPlay one and it shows up here!' : 'No scores yet.\nBe the first on the board!', { fontSize: '17px', lineSpacing: 6 })]);
-        return [...parts, ...this.rowParts.flat()];
-      }
+      const rowH = u(40);
       this.rows.forEach((r, i) => {
-        const y = ROW_Y + i * ROW_H, own = [];
-        this.rowParts.push(own);
-        own.push(this.scene.add.rectangle(width / 2, y, width - 24, ROW_H - 6, r.isYou ? 0xf5c542 : 0xffffff, r.isYou ? 0.28 : 0.08));
-        own.push(this.text(32, y, String(r.rank), { fontSize: '18px', fontStyle: 'bold', color: r.rank <= 3 ? '#ffe9a8' : '#ffffff' }));
-        own.push(this.scene.add.image(66, y, 'ui/avatar-guest').setDisplaySize(26, 26));
-        own.push(this.text(86, y, r.isYou ? `${r.name} (you)` : r.name, { fontSize: '16px', fontStyle: 'bold', align: 'left' }).setOrigin(0, 0.5));
-        own.push(this.text(width - 24, y, this.format(r.value), { fontSize: '16px', align: 'right', color: '#ffe9a8' }).setOrigin(1, 0.5));
+        const cy = y + i * (rowH + u(6)) + rowH / 2, me = !!r.isYou;
+        const g = this.card(0, cy - rowH / 2, cw, rowH, me ? this.tk.tan : this.tk.card);
+        parts.push(g);
+        parts.push(this.say(u(12), cy, String(r.rank), { size: 16, bold: true, oy: 0.5, color: r.rank <= 3 ? 'acc' : 'ink' }));
+        const avatar = this.scene.add.image(u(52), cy, 'ui/avatar-guest').setDisplaySize(u(26), u(26));
+        parts.push(avatar);
+        parts.push(this.say(u(72), cy, this.short(r.isYou ? `${r.name} (you)` : r.name, 16), { size: 15, bold: true, oy: 0.5 }));
+        parts.push(this.say(cw - u(12), cy, this.format(r.value), { size: 14, oy: 0.5, ox: 1, color: 'mut', align: 'right' }));
       });
-      if (this.local) this.rowParts.push([this.text(width / 2, 560, 'Your best rounds on this phone.', { fontSize: '13px', color: '#d8d0ee' })]);
-      return [...parts, ...this.rowParts.flat()];
+      y += this.rows.length * (rowH + u(6));
+      if (this.local) { parts.push(this.say(cw / 2, y + u(4), 'Your best rounds on this phone.', { size: 12, color: 'mut', ox: 0.5, align: 'center' })); y += u(26); }
+      this.contentH = y;
+      return parts;
     }
   }
 

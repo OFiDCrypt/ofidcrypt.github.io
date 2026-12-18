@@ -1,0 +1,475 @@
+/**
+ * DRAWERS: the one shared side window every menu of the game opens in (Liquidity UI core note, section 7).
+ *
+ *   right drawer = Settings only.   left drawer = everything else (Help, Theme store, Leaderboard, Profile).
+ *   One drawer per side, one open at a time. A 7 x 150 px pull tab in --gz sits on each drawer's inner edge (tap or drag it to open).
+ *
+ * A drawer is a window with three parts, top to bottom: a header (title, close button), a scroll body and a footer (the BACK button). A menu screen
+ * (GB.OverlayScreen) only fills in the body: it builds its pieces into `screen.layer` and the drawer does the rest (sliding, the shade behind, swipe to close,
+ * scrolling, safe areas, colours from the Liquidity UI tokens).
+ *
+ * Motion (all on cubic-bezier(.2, .8, .2, 1)): the drawer slides 0.4 s, left from -100 %, right from +100 %, and closes the same way back. The shade
+ * (black at 55 %) fades 0.34 s on `ease` and follows a drag. A closed drawer is hidden, so it cannot be tapped while away. Swipe to close: the drawer follows the
+ * finger toward its own edge; on release it closes past min(120 px, 25 % of its width) or on a flick of more than 30 px at over 0.5 px per ms, otherwise it
+ * springs back on the same curve. Up-and-down scrolling never starts a swipe. With Motion effects off every open and close is instant.
+ *
+ * Sizes in the spec are CSS pixels; the game draws in game units (360 wide), so `u(px)` converts: a pixel is `360 / screen width` units.
+ */
+(function (GB) {
+  'use strict';
+
+  // ---- the numbers from the core note ---------------------------------------------------------------------------------------------------------------
+  const OPEN_MS = 400, SHADE_MS = 340, SHADE_ALPHA = 0.55, MIN_FRACTION = 0.15;
+  const MAX_PX = 420, WIDTH_FRACTION = 0.88, BORDER_PX = 2, PAD_PX = 12;
+  const TAB_REST_ALPHA = 0.45, TAB_FADE_MS = 300, TAB_RADIUS_PX = 6, TAB_RING_ALPHA = 0.55;   // a closed drawer's pull tab is 45% opaque and fades to/from solid over 0.3 s (core note)
+  const TAB_W_PX = 7, TAB_H_PX = 150, TAB_HIT_PX = 30, TAB_HIT_H_PX = 190;
+  const CLOSE_PX = 120, CLOSE_FRACTION = 0.25, FLICK_PX = 30, FLICK_PX_PER_MS = 0.5, START_PX = 8, TAP_PX = 6;
+  const HEAD_PX = 48, FOOT_PX = 66, BUTTON_PX = 44, TITLE_PX = 17;
+  const FONT = 'Arial, Helvetica, sans-serif';
+  const DEPTH = 13, TAB_DEPTH = 14;
+
+  /** CSS cubic-bezier(x1, y1, x2, y2) as an easing function (progress 0..1 in, eased 0..1 out). */
+  function bezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const X = t => ((ax * t + bx) * t + cx) * t, Y = t => ((ay * t + by) * t + cy) * t, dX = t => (3 * ax * t + 2 * bx) * t + cx;
+    return x => {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) { const e = X(t) - x; if (Math.abs(e) < 1e-5) break; const d = dX(t); if (Math.abs(d) < 1e-6) break; t -= e / d; }
+      return Y(Math.min(1, Math.max(0, t)));
+    };
+  }
+  const PANEL_EASE = bezier(0.2, 0.8, 0.2, 1);    // the core curve, for everything that slides
+  const SHADE_EASE = bezier(0.25, 0.1, 0.25, 1);  // CSS `ease`, for the shade
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const hexNum = c => GB.Tokens.num(c);
+
+  class Drawer {
+    constructor(scene, side, manager) {
+      this.scene = scene; this.side = side; this.manager = manager;
+      this.isOpen = false;     // true from the moment it starts to open until it starts to close
+      this.p = 0; this.sp = 0; // how far the panel / the shade have come (0 = away, 1 = open)
+      this.screen = null; this.scroll = 0; this.scrolls = new Map(); this.contentH = 0; this.touch = null; this.dragging = false;
+      this.g = { W: 0, H: 0 };
+      const add = scene.add, left = side === 'left';
+
+      this.root = add.container(0, 0).setDepth(DEPTH).setVisible(false);
+      this.shade = add.rectangle(GB.CONFIG.width / 2, GB.CONFIG.height / 2, GB.CONFIG.width * 4, GB.CONFIG.height + 2 * GB.CONFIG.view.maxExtra, 0x000000, 0).setInteractive();
+      this.shade.isDrawerSurface = true;
+      this.shade.on('pointerdown', () => { if (this.isOpen && !this.dragging) this.close(); });
+      this.panel = add.container(0, 0);
+      this.root.add([this.shade, this.panel]);
+
+      this.bg = add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setInteractive();   // swallows taps meant for the screen behind
+      this.body = add.container(0, 0);
+      this.headBg = add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setInteractive();
+      this.headLine = add.rectangle(0, 0, 10, 2, 0xffffff).setOrigin(0, 0);
+      this.title = GB.ui.text(scene, 0, 0, '', { fontFamily: FONT, fontStyle: 'bold', color: '#ffffff' }).setOrigin(0, 0.5);
+      this.closeIcon = add.graphics();
+      this.closeHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+      this.footBg = add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setInteractive();
+      this.footLine = add.rectangle(0, 0, 10, 2, 0xffffff).setOrigin(0, 0);
+      this.backShape = add.graphics();
+      this.backHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+      this.backLabel = GB.ui.text(scene, 0, 0, 'BACK', { fontFamily: FONT, fontStyle: 'bold', color: '#000000' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      this.edge = add.rectangle(0, 0, 2, 10, 0xffffff).setOrigin(0, 0);   // the 2 px line on the inner edge only
+      [this.bg, this.headBg, this.footBg, this.closeHit, this.backHit, this.backLabel].forEach(o => { o.isDrawerSurface = true; });
+      this.panel.add([this.bg, this.body, this.headBg, this.headLine, this.title, this.closeIcon, this.closeHit, this.footBg, this.footLine, this.backShape, this.backHit, this.backLabel, this.edge]);
+
+      const tap = () => { if (scene.sfx) scene.sfx.click(); this.close(); };
+      this.closeHit.on('pointerdown', tap);
+      this.backHit.on('pointerdown', tap);
+      this.backLabel.on('pointerdown', tap);
+
+      // The scrolling body is clipped to its window. (The mask is kept at the panel's position by setProgress.)
+      this.maskShape = scene.make && scene.make.graphics ? scene.make.graphics({ add: false }) : null;
+      if (this.maskShape && this.maskShape.createGeometryMask) {
+        const mask = this.maskShape.createGeometryMask();
+        if (this.body.setMask) this.body.setMask(mask);
+      }
+
+      // The pull tab: a 7 x 150 px strip in --gz on the inner edge, with a wider invisible touch area on the screen side of it.
+      this.tab = add.graphics().setDepth(TAB_DEPTH).setVisible(false);   // drawn by drawTab(): rounded on the two corners away from the screen edge, with a thin ring
+      this.tabHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0).setDepth(TAB_DEPTH)   // fill alpha exactly 0: it takes touches but draws nothing, so there is only ever the one visible strip
+        .setInteractive({ useHandCursor: true }).setVisible(false);
+      this.tabHit.isDrawerSurface = true;
+      this.tabHit.on('pointerdown', p => manager.tabDown(this, p));
+      this.layout();
+    }
+
+    // ---- sizes ---------------------------------------------------------------------------------------------------------------------------------------
+
+    /** Game units per CSS pixel on this screen. */
+    get upp() {
+      const size = this.scene.scale && this.scene.scale.displaySize;
+      return size && size.width > 0 ? GB.CONFIG.width / size.width : 1;
+    }
+    u(px) { return px * this.upp; }
+
+    /** Work out every size and place every part (the width, the height of a taller screen, the notch and home indicator). */
+    layout() {
+      const scene = this.scene, u = px => this.u(px), left = this.side === 'left', view = GB.View, cfg = GB.CONFIG;
+      const W = Math.min(u(MAX_PX), cfg.width * WIDTH_FRACTION), H = cfg.height + view.extra, bw = u(BORDER_PX), pad = u(PAD_PX);
+      const headH = view.inset + u(HEAD_PX), footH = view.insetBottom + u(FOOT_PX);
+      const before = this.g.W;
+      this.g = { W, H, bw, pad, headH, footH, viewTop: headH, viewH: Math.max(1, H - headH - footH), x0: left ? pad : bw + pad, cw: W - bw - 2 * pad };
+      const g = this.g;
+      this.panel.y = -view.extra;
+      this.bg.setSize(W, H); this.fit(this.bg, W, H);
+      this.edge.setSize(bw, H).setPosition(left ? W - bw : 0, 0);
+      this.headBg.setSize(W, headH); this.fit(this.headBg, W, headH);
+      this.headLine.setSize(W, bw).setPosition(0, headH - bw);
+      this.footBg.setSize(W, footH).setPosition(0, H - footH); this.fit(this.footBg, W, footH);
+      this.footLine.setSize(W, bw).setPosition(0, H - footH);
+      this.body.setPosition(0, headH);
+      this.title.setFontSize(this.u(TITLE_PX) + 'px');
+      const midY = view.inset + u(HEAD_PX) / 2, closeX = left ? u(26) : W - u(26);
+      this.title.setPosition(left ? u(52) : bw + u(14), midY);
+      this.closeHit.setSize(u(44), u(44)).setPosition(closeX, midY); this.fit(this.closeHit, u(44), u(44));
+      this.closeCentre = { x: closeX, y: midY };
+      const btnW = g.cw, btnH = u(BUTTON_PX), btnX = g.x0, btnY = H - footH + bw + (footH - bw - view.insetBottom - btnH) / 2;
+      this.btn = { x: btnX, y: btnY, w: btnW, h: btnH };
+      this.backHit.setSize(btnW, btnH).setPosition(btnX + btnW / 2, btnY + btnH / 2); this.fit(this.backHit, btnW, btnH);
+      this.backLabel.setFontSize(u(16) + 'px').setPosition(btnX + btnW / 2, btnY + btnH / 2);
+      if (this.maskShape && this.maskShape.clear) { this.maskShape.clear(); this.maskShape.fillStyle(0xffffff, 1); this.maskShape.fillRect(0, g.viewTop, W, g.viewH); }
+      const tabH = u(TAB_H_PX);
+      this.tabHit.setSize(u(TAB_HIT_PX), u(TAB_HIT_H_PX)); this.fit(this.tabHit, u(TAB_HIT_PX), u(TAB_HIT_H_PX));
+      this.paint();
+      this.setProgress(this.p, this.sp);
+      return before !== W;
+    }
+
+    /** Keep an interactive rectangle's touch area the same size as the rectangle. */
+    fit(obj, w, h) {
+      const area = obj.input && obj.input.hitArea;
+      if (area && typeof area.setSize === 'function') area.setSize(w, h);
+    }
+
+    /** The colours: the Liquidity UI tokens for this phone's light/dark setting and the card back theme in use. */
+    paint() {
+      const tk = this.tokens = GB.Tokens.current(this.scene), n = hexNum;
+      const g = this.g;
+      this.bg.setFillStyle(n(tk.card)); this.headBg.setFillStyle(n(tk.card)); this.footBg.setFillStyle(n(tk.card));
+      this.headLine.setFillStyle(n(tk.line)); this.footLine.setFillStyle(n(tk.line)); this.edge.setFillStyle(n(tk.line));
+      this.title.setColor(tk.ink); this.backLabel.setColor(tk.accInk);
+      this.drawTab();
+      if (this.closeIcon.clear) {
+        const { x, y } = this.closeCentre || { x: 0, y: 0 }, r = this.u(7);
+        this.closeIcon.clear().lineStyle(this.u(2.5), n(tk.ink), 1).beginPath().moveTo(x - r, y - r).lineTo(x + r, y + r).moveTo(x + r, y - r).lineTo(x - r, y + r).strokePath();
+      }
+      if (this.backShape.clear && this.btn) {
+        const b = this.btn;
+        this.backShape.clear().fillStyle(n(tk.acc), 1).fillRoundedRect(b.x, b.y, b.w, b.h, tk.legacy ? b.h / 2 : this.u(10));
+        if (tk.legacy) this.backShape.lineStyle(this.u(3), n(tk.line), 1).strokeRoundedRect(b.x, b.y, b.w, b.h, b.h / 2);
+      }
+      return g;
+    }
+
+    // ---- content -------------------------------------------------------------------------------------------------------------------------------------
+
+    /** Put a screen in this drawer (its pieces go in the scrolling body); the drawer it replaces, if any, is released. */
+    attach(screen) {
+      if (this.screen && this.screen !== screen) {
+        this.scrolls.set(this.screen, this.scroll);
+        this.body.remove(this.screen.layer);
+        if (this.screen.isOpen) this.screen.isOpen = false;
+        this.screen.release();
+      }
+      if (this.screen !== screen) {
+        this.screen = screen;
+        this.body.add(screen.layer);
+        this.scroll = this.scrolls.get(screen) || 0;
+      }
+      this.layout();
+      this.root.setVisible(true);
+      screen.tk = this.tokens; screen.cw = this.g.cw; screen.unit = this.upp;
+      this.title.setText(screen.title || '');
+    }
+
+    /** The screen drew itself again (or for the first time): work out how far it scrolls and keep the scroll position inside it. */
+    contentChanged() {
+      const s = this.screen, g = this.g;
+      this.contentH = s ? s.contentHeight() : 0;
+      this.maxScroll = Math.max(0, this.contentH + 2 * g.pad - g.viewH);
+      this.scrollTo(this.scroll);
+      if (s) s.layer.x = g.x0;
+    }
+
+    scrollTo(v) {
+      this.scroll = clamp(v, 0, this.maxScroll || 0);
+      if (this.screen) { this.screen.layer.y = this.g.pad - this.scroll; this.scrolls.set(this.screen, this.scroll); }
+    }
+
+    wheel(dy) { if (this.isOpen && this.maxScroll > 0) this.scrollTo(this.scroll + dy); }
+
+    // ---- opening and closing ---------------------------------------------------------------------------------------------------------------------------
+
+    /** Move the panel (and the shade, which follows it unless told otherwise) to these progress values and place everything that depends on them. */
+    setProgress(p, sp = p) {
+      const W = this.g.W, left = this.side === 'left';
+      this.p = p; this.sp = sp;
+      this.panel.x = left ? W * (p - 1) : GB.CONFIG.width - W * p;
+      this.shade.setFillStyle(0x000000, SHADE_ALPHA * sp);
+      if (this.maskShape) this.maskShape.setPosition(this.panel.x, this.panel.y);
+      const edge = left ? this.panel.x + W : this.panel.x, tw = this.u(TAB_W_PX), hw = this.u(TAB_HIT_PX), cy = GB.View.centerY();
+      this.tab.setPosition(left ? edge + tw / 2 : edge - tw / 2, cy);
+      this.tabHit.setPosition(left ? edge + hw / 2 : edge - hw / 2, cy);
+    }
+
+    /**
+     * The pull tab, as in the core note / Trip Sheet: a 7 x 150 px strip in --gz, rounded 6 px on its two corners away from the screen edge, with a 1 px ring
+     * of --gzt (the theme's dark tint) at 55%. Drawn around its own centre; setProgress places it.
+     */
+    drawTab() {
+      const g = this.tab, tk = this.tokens, u = px => this.u(px);
+      if (!g || !tk || !g.clear) return;
+      const w = u(TAB_W_PX), h = u(TAB_H_PX), r = u(TAB_RADIUS_PX), left = this.side === 'left';
+      const radius = left ? { tl: 0, bl: 0, tr: r, br: r } : { tl: r, bl: r, tr: 0, br: 0 };
+      g.clear();
+      g.fillStyle(hexNum(tk.gz), 1).fillRoundedRect(-w / 2, -h / 2, w, h, radius);
+      g.lineStyle(u(1), hexNum(tk.gzt), TAB_RING_ALPHA).strokeRoundedRect(-w / 2, -h / 2, w, h, radius);
+    }
+
+    /** Move the tab's opacity to `target` over 0.3 s on the `ease` curve (instant with Motion effects off, or when the tab is not showing). */
+    fadeTab(target) {
+      const scene = this.scene, tab = this.tab;
+      if (this.tabTarget === target) return;
+      const from = this.tabTarget === undefined ? target : tab.alpha;
+      this.tabTarget = target;
+      if (this.tabRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.tabRun);
+      this.tabRun = null;
+      if (from === target || !tab.visible || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { tab.setAlpha(target); return; }
+      const run = this.tabRun = { t: 0 };
+      scene.tweens.add({
+        targets: run, t: 1, duration: TAB_FADE_MS, ease: 'Linear',
+        onUpdate: () => tab.setAlpha(from + (target - from) * SHADE_EASE(run.t)),
+        onComplete: () => { if (this.tabRun === run) this.tabRun = null; tab.setAlpha(target); },
+      });
+    }
+
+    /** Animate to open (1) or away (0) on the core curve; `done` runs on arrival. Instant with Motion effects off. */
+    slideTo(target, done) {
+      const scene = this.scene;
+      if (this.run && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.run);
+      this.run = null;
+      const p0 = this.p, s0 = this.sp;
+      const finish = () => { this.run = null; this.setProgress(target, target); if (target === 0 && !this.isOpen) this.hide(); if (done) done(); };
+      if (!GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add || (p0 === target && s0 === target)) { finish(); return; }
+      const dp = OPEN_MS * Math.max(MIN_FRACTION, Math.abs(target - p0)), ds = SHADE_MS * Math.max(MIN_FRACTION, Math.abs(target - s0)), total = Math.max(dp, ds);
+      const run = this.run = { t: 0 };
+      scene.tweens.add({
+        targets: run, t: 1, duration: total, ease: 'Linear',
+        onUpdate: () => { const ms = run.t * total; this.setProgress(p0 + (target - p0) * PANEL_EASE(Math.min(1, ms / dp)), s0 + (target - s0) * SHADE_EASE(Math.min(1, ms / ds))); },
+        onComplete: () => { if (this.run === run) finish(); },
+      });
+    }
+
+    /** Called by the screen once it is attached and drawn. Slides in unless a finger is already dragging it. */
+    present() { this.root.setVisible(true); this.slideTo(1); }
+
+    close() {
+      const s = this.screen;
+      if (!this.isOpen && this.p === 0) return;
+      this.isOpen = false;
+      this.dragging = false; this.touch = null;
+      if (s) { s.stopSweep(); if (s.isOpen) { s.isOpen = false; if (s.onClose) s.onClose(); } }
+      this.slideTo(0);
+    }
+
+    /** Fully away: hide it (so nothing can tap it), and let the screen drop its pieces. */
+    hide() {
+      this.root.setVisible(false);
+      if (this.screen) this.screen.release();
+    }
+
+    get engaged() { return this.isOpen || this.p > 0 || this.sp > 0; }
+
+    // ---- fingers ------------------------------------------------------------------------------------------------------------------------------------
+
+    /** Is the pointer on a control of the screen (a button, a switch, a tile)? Those keep their touches. */
+    onControl(p) {
+      const input = this.scene.input, list = input && input.hitTestPointer ? input.hitTestPointer(p) : null;
+      return Array.isArray(list) && list.some(o => o && o.input && !o.isDrawerSurface);
+    }
+
+    down(p) {
+      this.touch = null; this.pageTouch = false;
+      if (!this.isOpen || this.run || this.dragging) return;
+      const x = this.scene.toGame(p.x), y = this.scene.toGameY(p.y), g = this.g;
+      const inBody = y >= this.panel.y + g.viewTop && y <= this.panel.y + g.viewTop + g.viewH;
+      const s = this.screen, own = s && s.swipeToClose === false;   // a screen that turns pages with sideways swipes (Help) keeps them
+      if (own && inBody && s.swipeStart) { s.swipeStart(x); this.pageTouch = true; }
+      if (this.onControl(p)) return;
+      if (own && inBody) { this.touch = { x, y, t: Date.now(), mode: null, noSwipe: true, inBody, scroll0: this.scroll, samples: [] }; return; }   // only the header (or the pull tab) closes it
+      this.touch = { x, y, t: Date.now(), mode: null, inBody, scroll0: this.scroll, samples: [[Date.now(), x]] };
+    }
+
+    move(p) {
+      const t = this.touch;
+      if (!t || !p.isDown) return;
+      const x = this.scene.toGame(p.x), y = this.scene.toGameY(p.y), dx = x - t.x, dy = y - t.y, start = this.u(START_PX);
+      if (!t.mode) {
+        if (Math.abs(dx) < start && Math.abs(dy) < start) return;
+        const toward = this.side === 'left' ? dx < 0 : dx > 0;   // toward the drawer's own edge
+        if (toward && !t.noSwipe && Math.abs(dx) > Math.abs(dy) * 1.2) { t.mode = 'swipe'; this.dragging = true; if (this.screen) this.screen.stopSweep(); }
+        else if (Math.abs(dy) >= Math.abs(dx) && t.inBody && this.maxScroll > 0) t.mode = 'scroll';
+        else { t.mode = 'none'; return; }
+      }
+      if (t.mode === 'scroll') { this.scrollTo(t.scroll0 - dy); return; }
+      if (t.mode !== 'swipe') return;
+      const dist = Math.max(0, this.side === 'left' ? -dx : dx);
+      t.samples.push([Date.now(), x]);
+      if (t.samples.length > 8) t.samples.shift();
+      this.setProgress(clamp(1 - dist / this.g.W, 0, 1));   // follows the finger exactly; the shade fades with it
+    }
+
+    up(p) {
+      if (this.pageTouch) { this.pageTouch = false; if (this.screen && this.screen.swipeEnd) this.screen.swipeEnd(this.scene.toGame(p.x)); }
+      const t = this.touch;
+      this.touch = null;
+      if (!t || t.mode !== 'swipe') return;
+      this.dragging = false;
+      this.finishDrag(0, t.samples);
+    }
+
+    /**
+     * A drag ended: `want` = 1 if the finger was opening it, 0 if it was closing it (that is where it goes if the drag was far enough or a flick);
+     * otherwise it springs back to where it was.
+     */
+    finishDrag(want, samples, from = want ? 0 : 1) {
+      const k = 1 / this.upp, W = this.g.W, moved = Math.abs(this.p - from) * W * k;   // pixels travelled
+      const first = samples[0] || [0, 0], last = samples[samples.length - 1] || [0, 0];
+      const ms = Math.max(1, last[0] - first[0]), speed = Math.abs(last[1] - first[1]) * k / ms;
+      const far = moved > Math.min(CLOSE_PX, W * k * CLOSE_FRACTION), flick = moved > FLICK_PX && speed > FLICK_PX_PER_MS;
+      const go = far || flick ? want : from;   // otherwise it springs back
+      if (go) { this.isOpen = true; this.slideTo(1); } else this.close();
+    }
+  }
+
+  // ---- the two drawers and the tabs --------------------------------------------------------------------------------------------------------------------
+
+  class Drawers {
+    constructor(scene) {
+      this.scene = scene;
+      this.left = new Drawer(scene, 'left', this);
+      this.right = new Drawer(scene, 'right', this);
+      this.tabDrag = null;
+      this.consumed = false;
+    }
+
+    get list() { return [this.left, this.right]; }
+    /** Is any drawer open (or being opened)? */
+    get open() { return this.left.isOpen || this.right.isOpen; }
+    /** A drawer is open, moving, or a finger is on a pull tab: the game behind pays no attention to touches. */
+    get engaged() { return this.left.engaged || this.right.engaged || !!this.tabDrag; }
+    other(d) { return d === this.left ? this.right : this.left; }
+
+    /** Opening one closes the other. */
+    closeOthers(d) { const o = this.other(d); if (o.engaged) o.close(); }
+
+    /** Tabs show on the home screen (and while paused), never while a round is live or another screen has the stage. */
+    tabsAllowed() {
+      const s = this.scene;
+      // While the home screen swings like a door (card collection) the picture of the home screen that swings already has both tabs in it (they were
+      // on screen when it was taken), so the live ones step aside for the swing, with no blink; they are hidden while the collection is open.
+      return s.state === 'menu' && !s.doorMoving && !(s.cardBook && s.cardBook.isOpen) && !s.introActive;
+    }
+
+    /** Tabs may be touched: shown, and the door is not opening, closing or about to. */
+    tabsLive() { const s = this.scene; return this.tabsAllowed() && !s.cardsOpening && !s.doorMoving; }
+
+    update() {
+      const allowed = this.tabsAllowed(), live = this.tabsLive(), drag = this.tabDrag && this.tabDrag.drawer;
+      this.list.forEach(d => {
+        const open = d.isOpen || d.p > 0, show = open ? true : allowed;   // the other side's drawer being open does not hide this tab
+        const target = open || drag === d ? 1 : TAB_REST_ALPHA;   // solid only while its own drawer is open or being dragged
+        d.tab.setVisible(show);
+        d.tabHit.setVisible(show && (open || live));
+        if (show) d.fadeTab(target); else { d.tabTarget = target; if (d.tabRun && d.scene.tweens && d.scene.tweens.killTweensOf) d.scene.tweens.killTweensOf(d.tabRun); d.tabRun = null; d.tab.setAlpha(target); }
+      });
+    }
+
+    /** The menu look changed: every drawer takes the new colours, and the screen in an open one draws itself again. */
+    recolour() { this.list.forEach(d => { if (!d.g.W) return; d.paint(); if (d.screen) { d.screen.tk = d.tokens; if (d.isOpen) d.screen.render(); } }); }
+
+    relayout() { this.list.forEach(d => { if (d.g.W) { const wider = d.layout(); if (wider && d.isOpen && d.screen) d.screen.render(); } }); }
+
+    // ---- touches (called by the scene) -----------------------------------------------------------------------------------------------------------------
+
+    /** A finger went down. True if the drawers keep it (the game ignores it). */
+    pointerDown(p) {
+      this.consumed = this.engaged;
+      if (!this.consumed) return false;
+      this.list.forEach(d => d.down(p));
+      return true;
+    }
+
+    pointerMove(p) {
+      const t = this.tabDrag;
+      if (t) {
+        const d = t.drawer, x = this.scene.toGame(p.x), inward = (d.side === 'left' ? x - t.x0 : t.x0 - x), W = d.g.W;
+        if (!t.moved && Math.abs(inward) > d.u(TAP_PX)) t.moved = true;
+        t.samples.push([Date.now(), x]); if (t.samples.length > 8) t.samples.shift();
+        if (t.moved) d.setProgress(clamp(t.p0 + inward / W, 0, 1));
+        return true;
+      }
+      if (!this.consumed) return false;
+      this.list.forEach(d => d.move(p));
+      return true;
+    }
+
+    pointerUp(p) {
+      const t = this.tabDrag;
+      if (t) {
+        this.tabDrag = null;
+        const d = t.drawer;
+        d.dragging = false;
+        if (!t.moved) { if (t.wasOpen) d.close(); else { d.isOpen = true; d.slideTo(1); } }   // a tap (however long) toggles
+        else if (d.p > t.p0) { d.isOpen = true; d.finishDrag(1, t.samples, t.p0); }
+        else if (d.p < t.p0) { d.finishDrag(0, t.samples, t.p0); }
+        else d.slideTo(t.p0);
+        this.consumed = false;
+        return true;
+      }
+      if (!this.consumed) return false;
+      this.consumed = false;
+      this.list.forEach(d => d.up(p));
+      return true;
+    }
+
+    wheel(dy) { this.list.forEach(d => d.wheel(dy)); }
+    escape() { this.list.forEach(d => { if (d.isOpen) d.close(); }); }
+
+    /** The tab's own pointer-down: a tap opens/closes it, a drag pulls it. */
+    tabDown(d, p) {
+      if (this.tabDrag || !(d.isOpen || d.p > 0 || this.tabsLive())) return;   // (pulling the other side's tab closes the open one: opening one closes the other)
+      const scene = this.scene, x = scene.toGame(p.x), wasOpen = d.isOpen && d.p >= 0.5;
+      if (!d.isOpen && d.p === 0) {
+        if (!scene.beginDrawer || !scene.beginDrawer(d.side)) return;   // opens the drawer's content, at rest at the edge (the finger moves it from there)
+        d.isOpen = true;
+      }
+      d.dragging = true;
+      if (d.run && scene.tweens && scene.tweens.killTweensOf) { scene.tweens.killTweensOf(d.run); d.run = null; }
+      this.tabDrag = { drawer: d, x0: x, p0: d.p, wasOpen, t0: Date.now(), moved: false, samples: [[Date.now(), x]] };
+    }
+
+  }
+
+  // ---- small drawing helpers the screens share (cards, chips, messages) -----------------------------------------------------------------------------------
+
+  /** A card (--card fill, 2 px --line border, radius 12) at x, y (top-left) of size w x h, drawn into `g`. */
+  function drawCard(scene, g, tk, u, x, y, w, h, fill) {
+    g.fillStyle(hexNum(fill || tk.card), 1).fillRoundedRect(x, y, w, h, u(12));
+    g.lineStyle(u(2), hexNum(tk.line), 1).strokeRoundedRect(x + u(1), y + u(1), w - u(2), h - u(2), u(12));
+    return g;
+  }
+
+  GB.Drawer = Drawer;
+  GB.Drawers = Drawers;
+  GB.Drawer.bezier = bezier;
+  GB.Drawer.ease = PANEL_EASE;
+  GB.Drawer.drawCard = drawCard;
+  GB.Drawer.FONT = FONT;
+  GB.Drawer.SPEC = { TAB_REST_ALPHA, OPEN_MS, SHADE_MS, SHADE_ALPHA, MAX_PX, WIDTH_FRACTION, BORDER_PX, PAD_PX, TAB_W_PX, TAB_H_PX, CLOSE_PX, CLOSE_FRACTION, FLICK_PX, FLICK_PX_PER_MS };
+})(globalThis.GBlinko = globalThis.GBlinko || {});
