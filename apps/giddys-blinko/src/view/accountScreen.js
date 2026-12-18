@@ -25,6 +25,7 @@
       this.rank = null;
       this.open(theme, opts);
       this.loadRank();
+      this.startPulse();
     }
 
     get title() { return 'Account'; }
@@ -83,13 +84,13 @@
     build() {
       const u = n => this.u(n), parts = [], bridge = this.scene.bridge, profile = bridge.profile, signed = !!(profile && profile.id), gap = u(10);
       let y = this.profileCard(parts, 0, profile, signed);
-      y = this.statusCard(parts, y + gap, signed);
       if (!signed) { y = this.signInCard(parts, y + gap); y = this.benefitsCard(parts, y + gap); }
       y = this.recordCard(parts, y + gap, signed);
       y = this.rankCard(parts, y + gap);
       y = this.cardsCard(parts, y + gap, signed);
       y = this.backCard(parts, y + gap);
       y = this.charactersCard(parts, y + gap);
+      y = this.pulseCard(parts, y + gap);
       this.contentH = y;
       return parts;
     }
@@ -117,29 +118,43 @@
       });
     }
 
-    /** Three live rows: the phone's connection, the game's server (the host reports it), and the account. A dot shows each at a glance. */
-    statusRows(signed) {
-      const b = this.scene.bridge, ok = 'ok', warn = 'warn', idle = 'idle';
+    /** The Pulse box's rows: the phone's connection, GitHub (where the game is served from), the host's own server (the points engine; reported by the host) and Solana. tone: ok | warn | idle. */
+    pulseRows() {
+      const b = this.scene.bridge, p = b.pulse, word = (v, good, bad) => v === 'ok' ? { text: good, tone: 'ok' } : v === 'down' ? { text: bad, tone: 'warn' } : v === 'checking' ? { text: 'Checking...', tone: 'idle' } : { text: b.online ? 'Not checked yet' : 'Waiting for a connection', tone: 'idle' };
       return [
-        b.online ? { name: 'Connection', text: 'Online', tone: ok } : { name: 'Connection', text: 'Offline (saved copy)', tone: warn },
-        b.server === 'online' ? { name: 'Server', text: 'Connected', tone: ok } : b.server === 'offline' ? { name: 'Server', text: 'Cannot be reached', tone: warn } : { name: 'Server', text: 'Not connected yet', tone: idle },
-        signed ? { name: 'Account', text: 'Signed in', tone: ok } : { name: 'Account', text: 'This device only', tone: idle },
+        b.online ? { name: 'Connection', text: 'Online', tone: 'ok' } : { name: 'Connection', text: 'Offline', tone: 'warn' },
+        Object.assign({ name: 'GitHub' }, word(p.get('github'), 'Reachable', 'Cannot be reached')),
+        p.get('server') === 'unknown' ? { name: 'Server', text: 'Not connected yet', tone: 'idle' } : Object.assign({ name: 'Server' }, word(p.get('server'), 'Connected', 'Cannot be reached')),
+        Object.assign({ name: 'Solana' }, word(p.get('solana'), 'Healthy', 'Cannot be reached')),
       ];
     }
 
-    statusCard(parts, y, signed) {
-      const u = n => this.u(n), rows = this.statusRows(signed), step = u(24), tk = this.tk;
+    pulseCard(parts, y) {
+      const u = n => this.u(n), rows = this.pulseRows(), step = u(24), tk = this.tk;
       const color = tone => tone === 'ok' ? '#4ade80' : tone === 'warn' ? this.gold() : tk.mut;
       return this.block(parts, y, (top, out) => {
-        out.push(this.label(u(12), top, 'Status'));
+        out.push(this.label(u(12), top, 'Pulse'));
         rows.forEach((r, i) => {
           const at = top + u(24) + i * step + step / 2;
           const g = this.scene.add.graphics(); g.fillStyle(GB.Tokens.num(color(r.tone)), 1); g.fillCircle(u(18), at, u(5)); out.push(g);
           out.push(this.say(u(32), at - u(8), r.name, { size: 13, color: 'mut' }));
-          out.push(this.say(this.cw * 0.4, at - u(8), r.text, { size: 13, bold: true, wrap: this.cw * 0.6 - u(20) }));
+          out.push(this.say(this.cw * 0.48, at - u(8), r.text, { size: 13, bold: true, wrap: this.cw * 0.52 - u(20) }));
         });
         return u(24) + rows.length * step;
       });
+    }
+
+    /** Check now, and again every few seconds while the drawer stays open. */
+    startPulse() {
+      const bridge = this.scene.bridge, every = (GB.CONFIG.pulse && GB.CONFIG.pulse.everyMs) || 20000, open = this.pulseRun = (this.pulseRun || 0) + 1;
+      if (!bridge.pulse) return;
+      bridge.pulse.refresh(bridge.online);
+      const again = () => {
+        if (open !== this.pulseRun || !this.isOpen) return;
+        bridge.pulse.refresh(bridge.online);
+        if (this.scene.time && this.scene.time.delayedCall) this.scene.time.delayedCall(every, again);
+      };
+      if (this.scene.time && this.scene.time.delayedCall) this.scene.time.delayedCall(every, again);
     }
 
     signInCard(parts, y) {

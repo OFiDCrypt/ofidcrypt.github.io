@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const path = require('path');
 const { GB } = require('./helpers');
 
-['themes/default.js', 'themes/buster.js', 'themes/rex.js', 'themes/giddy.js', 'core/storage.js', 'core/frameBridge.js', 'host.js'].forEach(f => require(path.join('..', 'src', f)));
+['themes/default.js', 'themes/buster.js', 'themes/rex.js', 'themes/giddy.js', 'core/storage.js', 'core/frameBridge.js', 'core/pulse.js', 'host.js'].forEach(f => require(path.join('..', 'src', f)));
 
 const at = (host, search = '') => { globalThis.location = { hostname: host, search }; };
 const reset = t => { const old = globalThis.location, list = GB.CONFIG.access.lockedCharacters.slice(); t.after(() => { globalThis.location = old; GB.CONFIG.access.lockedCharacters = list; Object.values(GB.themes).forEach(th => { delete th.locked; delete th.lockedInFile; }); }); };

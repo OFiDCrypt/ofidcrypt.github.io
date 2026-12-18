@@ -5,7 +5,7 @@ const path = require('path');
 const { GB } = require('./helpers');
 
 // The host bridge does not need Phaser until mount() is called.
-['themes/default.js', 'core/storage.js', 'core/frameBridge.js', 'host.js'].forEach(f => require(path.join('..', 'src', f)));
+['themes/default.js', 'core/storage.js', 'core/frameBridge.js', 'core/pulse.js', 'host.js'].forEach(f => require(path.join('..', 'src', f)));
 
 const make = (options = {}) => new GB.HostBridge(options, GB.levels.level1, GB.themes.default, null);
 

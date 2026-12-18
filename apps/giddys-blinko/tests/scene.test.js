@@ -1131,21 +1131,29 @@ test('the load watcher shows the error once: on a timeout, going offline, or fai
   assert.equal((await run(async c => { c.fire(); c.handlers.offline(); })).shown.length, 1);   // only once
 });
 
-test('Account status card: connection, server and account rows follow the live state', () => {
+test('Account Pulse box: connection, GitHub, server and Solana follow the live state', async () => {
   const { scene, bridge } = setup();
+  const calls = [];
+  bridge.pulse.fetch = async url => { calls.push(url); if (/solana/.test(url)) return { ok: true, json: async () => ({ result: 'ok' }) }; return { ok: true }; };
   scene.openDrawerScreen('profile');
-  let rows = scene.account.statusRows(false);
-  assert.deepEqual(rows.map(r => r.name), ['Connection', 'Account', 'Server'].sort((a, b) => ['Connection', 'Server', 'Account'].indexOf(a) - ['Connection', 'Server', 'Account'].indexOf(b)));
-  assert.equal(rows[1].text, 'Not connected yet');
-  assert.equal(rows[2].text, 'This device only');
+  await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
+  let rows = scene.account.pulseRows();
+  assert.deepEqual(rows.map(r => r.name), ['Connection', 'GitHub', 'Server', 'Solana']);
+  assert.deepEqual(rows.map(r => r.text), ['Online', 'Reachable', 'Not connected yet', 'Healthy']);
+  assert.ok(calls.some(u => /manifest\.webmanifest\?ping=/.test(u)), 'the site check skips the saved copy');
   bridge.setOnline(false);
-  rows = scene.account.statusRows(false);
-  assert.equal(rows[0].tone, 'warn'); assert.match(rows[0].text, /Offline/);
-  bridge.setServerStatus('online'); bridge.setOnline(true);
-  rows = scene.account.statusRows(true);
-  assert.deepEqual([rows[0].text, rows[1].text, rows[2].text], ['Online', 'Connected', 'Signed in']);
+  rows = scene.account.pulseRows();
+  assert.equal(rows[0].text, 'Offline'); assert.equal(rows[0].tone, 'warn');
+  assert.equal(rows[1].text, 'Waiting for a connection');
+  bridge.pulse.fetch = async () => { throw new Error('network'); };
+  bridge.setOnline(true);
+  await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
+  rows = scene.account.pulseRows();
+  assert.deepEqual([rows[1].text, rows[3].text], ['Cannot be reached', 'Cannot be reached']);
+  bridge.setServerStatus('online');   // only the host knows its own server
+  assert.equal(scene.account.pulseRows()[2].text, 'Connected');
   bridge.setServerStatus('offline');
-  assert.equal(scene.account.statusRows(true)[1].text, 'Cannot be reached');
-  bridge.setServerStatus('nonsense');
-  assert.equal(bridge.server, 'unknown');
+  assert.equal(scene.account.pulseRows()[2].text, 'Cannot be reached');
+  bridge.setServerStatus(null);
+  assert.equal(scene.account.pulseRows()[2].text, 'Not connected yet');
 });
