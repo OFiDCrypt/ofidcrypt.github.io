@@ -23,13 +23,14 @@
    * watch(element, { win, refresh, pause, resume }) -> { remeasure, update, destroy }
    *   refresh: re-measures the game.  pause / resume: hold the game while the "turn upright" card shows.
    */
-  function watch(element, { win = globalThis, refresh, pause, resume, lock = true, changed } = {}) {
+  function watch(element, { win = globalThis, refresh, pause, resume, lock = true, changed, look } = {}) {
     const watchHooks = { changed };
     const doc = win.document;
     const timers = [];
     let card = null, held = false, gone = false, leaveTimer = null;
 
-    const remeasure = () => { if (!gone && refresh) refresh(); };
+    // While the "turn upright" card is up nothing is re-measured: resizing the big sideways picture under the card made the turn stutter on a phone.
+    const remeasure = () => { if (!gone && !held && refresh) refresh(); };
     const settle = () => {
       remeasure();
       if (win.requestAnimationFrame) win.requestAnimationFrame(remeasure);
@@ -43,7 +44,9 @@
       if (card) { card.style.transition = 'none'; card.style.opacity = '1'; return; }   // turned sideways again while it was still fading out
       // The Liquidity UI look (core note, Dec 18, 2026): the Gold palette in light or dark to match the phone, Arial, a bold first line then the detail.
       const dark = !!(win.matchMedia && win.matchMedia('(prefers-color-scheme: dark)').matches);
-      const c = dark ? { bg: '#17160f', ink: '#f6e7a8', mut: '#b9ac6a', line: '#6b6130' } : { bg: '#f9e9a5', ink: '#161616', mut: '#5b5320', line: '#2b2b2b' };
+      const legacy = typeof look === 'function' && look() === 'legacy';   // Blinko Legacy: the original purple menus
+      const c = legacy ? { bg: '#120a24', ink: '#ffffff', mut: '#d8d0ee', line: '#f5c542' }
+        : dark ? { bg: '#17160f', ink: '#f6e7a8', mut: '#b9ac6a', line: '#6b6130' } : { bg: '#f9e9a5', ink: '#161616', mut: '#5b5320', line: '#2b2b2b' };
       card = doc.createElement('div');
       card.className = 'gb-turn';
       card.style.cssText = `position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:${c.bg};color:${c.ink};font:16px/1.35 Arial,Helvetica,sans-serif;text-align:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));opacity:0;transition:opacity 160ms ease-out`;
@@ -72,7 +75,7 @@
       else if (!side && held) { held = false; hideCard(); if (resume) resume(); settle(); }
     }
 
-    const onChange = () => { if (win.requestAnimationFrame) { /* the first touch after a turn re-checks too (see host.js) */ } settle(); update(); if (watchHooks.changed) watchHooks.changed(); };
+    const onChange = () => { update(); settle(); if (watchHooks.changed) watchHooks.changed(); };   // decide held or not first, so a sideways turn never re-measures the game
     const listen = (t, n, f) => { if (t && t.addEventListener) t.addEventListener(n, f); };
     const unlisten = (t, n, f) => { if (t && t.removeEventListener) t.removeEventListener(n, f); };
     listen(win, 'resize', onChange);

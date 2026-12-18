@@ -32,7 +32,7 @@ Everything else in the code is internal and may change.
 | `storage {...}` | Optional methods that move saves to your server (section 5). |
 | `platform` | The adapter for accounts / database / downloads (section 5). |
 | `unlockedThemes`, `cardBackTheme`, `menuTheme`, `game.setThemes({unlocked,selected,menuTheme})` | Card-back colour unlocks (section 6); `menuTheme: 'legacy'` is the `blinko/legacy` menu look. |
-| `unlocked`, `game.setUnlocked([...])`, iframe `unlocked`; `onAction('unlock-character', {id})` | Which characters are open now, and the tap on a locked one. Giddy is free; Buster and Rex lock once `CONFIG.access.lockedCharacters` is flipped (section 6a). |
+| `unlocked`, `game.setUnlocked([...])`, iframe `unlocked`; `onAction('unlock-character', {id})` | Which characters are open now, and the tap on a locked one. Giddy is free; Buster and Rex start locked via `CONFIG.access.lockedCharacters` (section 6a). |
 | `nextRound`, `game.setNextRound({roundId, seed})`, iframe `round` | The server's round for a counted game; rounds without one are practice (`round_started.data.practice`). |
 
 ## 4. Points and events
@@ -68,7 +68,7 @@ Kinnected has its own user IDs that are not tied to Trip Sheet, so pass whicheve
 
 ## 6a. Characters, practice rounds and stable ids (built Dec 17, 2026)
 - **Stable ids:** `giddy`, `buster`, `rex`; card backs `collection/name` (`trip-sheet/ocean`). Not renamed in 1.x.
-- **Free:** only Giddy once the engine is live. Today Buster and Rex are open; the switch is one line, `CONFIG.access.lockedCharacters = ['buster', 'rex']` in `src/config.js`.
+- **Free:** only Giddy once the engine is live. Buster and Rex are locked for now (`CONFIG.access.lockedCharacters = ['buster', 'rex']` in `src/config.js`); the host opens them with `unlocked`.
 - **Unlocking while the game is open:** `game.setUnlocked(['buster'])` (or `'all'`; leaving an id out locks it again), the iframe `unlocked` message, or the mount option `unlocked`. A tap on a locked character calls `onAction('unlock-character', { id })`; return `true` to show your own screen.
 - **`?unlock=` in the address** works only on localhost and test addresses, never on GiddysBlinko.com / .ca.
 - **Seeds:** the server issues `{ roundId, seed }` ahead of START (`game.setNextRound`, iframe `round`, or the `nextRound` option). Used once; the game plays that seed so the round can be replayed. No issued seed means a practice round (`practice: true` in `round_started`), which the server should not count.

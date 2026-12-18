@@ -55,3 +55,19 @@ test('a turn, or coming back to the app, tells the host the screen may have chan
   win.fire('pageshow'); assert.strictEqual(changed, 2);
   v.destroy();
 });
+
+test('while the "turn upright" card is up the game is not re-measured, so the turn stays smooth', () => {
+  const win = fakeWin(360, 640, true), calls = [];
+  const v = Viewport.watch({}, { win, refresh: () => calls.push('refresh') });
+  calls.length = 0;
+  win.innerWidth = 640; win.innerHeight = 360; win.fire('orientationchange'); win.fire('resize'); v.remeasure();
+  assert.strictEqual(v.held, true);
+  assert.deepStrictEqual(calls, [], 'no resizing of the picture under the card');
+  v.destroy();
+});
+
+test('the "turn upright" card wears the Blinko Legacy purple when that look is on, and the Liquidity colours otherwise', () => {
+  const card = look => { const win = fakeWin(640, 360, true); const v = Viewport.watch({}, { win, refresh() {}, look: () => look }); const css = win.made[0].style.cssText; v.destroy(); return css; };
+  assert.match(card('legacy'), /background:#120a24;color:#ffffff/);
+  assert.doesNotMatch(card('liquidity'), /#120a24/);
+});

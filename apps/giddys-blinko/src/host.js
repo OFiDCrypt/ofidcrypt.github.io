@@ -294,7 +294,7 @@
    * Keep the picture the right size after rotating or an address bar moving, and hold the game when a touch screen is sideways (portrait only).
    * The host's pause() and the rotation hold have their own flags so neither undoes the other. Returns { pause, resume, destroy }.
    */
-  function watchScreen(game, element) {
+  function watchScreen(game, element, look) {
     let hostPaused = false, turnHeld = false;
     const sync = () => { if (!game.loop) return; const stop = hostPaused || turnHeld; if (stop && game.loop.sleep) game.loop.sleep(); else if (!stop && game.loop.wake) game.loop.wake(); };
     // Re-measure and, when the shape changed, resize the picture (the scene re-centres its camera on the resize). Before Phaser has booted there is
@@ -317,6 +317,7 @@
     const viewport = GB.Viewport.watch(element, {
       refresh: () => refit(),
       changed: () => { dirty = true; },
+      look,
       pause: () => { turnHeld = true; sync(); },
       resume: () => { turnHeld = false; sync(); },
     });
@@ -364,7 +365,7 @@
     // Intro over the game: Liquidity UX Games, then sponsors. Phaser keeps loading underneath.
     const settings = bridge.getSettings();
     const splash = GB.Splash.play(element, GB.Splash.plan(options, GB.CONFIG.splash), null, { motion: GB.Motion.enabled(settings), brand: GB.CONFIG.splash.brand, waitFor: bridge.whenReady });
-    const screen = watchScreen(game, element);
+    const screen = watchScreen(game, element, () => bridge.menuLook());
 
     // Saves that could not reach the host are retried when the phone comes back online.
     const retrySaves = () => bridge.local.flush();
