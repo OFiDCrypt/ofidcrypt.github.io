@@ -1,6 +1,6 @@
 /**
  * The theme store, opened from the easel button on the home screen. It shows card back colour themes as preview tiles in two
- * categories (the Classic collection and the Liquidity UI Partner Palette from Trip Sheet). Blinko Original is the one in use;
+ * categories (the Classic collection, the Liquidity UI Partner Palette from Trip Sheet, and Blinko's own menu looks: Blinko Legacy, id blinko/legacy, which changes how the drawers look; available to everyone for now). Blinko Original is the one in use;
  * every other tile is locked behind a padlock and says "Coming soon" until the host unlocks it (bridge.isThemeOwned, fed by the host's
  * `unlockedThemes` option, game.setThemes() or an iframe 'themes' message). Tapping an owned tile chooses it and tells the host
  * (onAction 'theme-selected'); tapping a locked one tells the host (onAction 'unlock-theme'), which may open its own screen.
@@ -9,73 +9,75 @@
 (function (GB) {
   'use strict';
 
-  const TOAST_Y = 554;   // halfway between the last row of tiles and the BACK button
   const TILE_GAP_MS = 45;   // the tiles glide in a little closer together than rows do: there are nine of them
-  const COLS = 3, TILE_W = 78, TILE_H = 109, GAP_X = 14, GAP_Y = 14, TOP = 215;   // TOP: the tiles start as far below the caption as the caption is below the tabs
+  const COLS = 3, RATIO = 109 / 78;   // a tile is as tall as a card back
 
   class ThemeStoreScreen extends GB.OverlayScreen {
-    open(theme) {
+    get title() { return 'Theme store'; }
+
+    begin(theme) {
       this.tab = 0;
       this.scene.bridge.onThemesChanged = () => this.refresh();
-      super.open(theme);
-      this.showTab(0);
-      this.sweep({ title: this.titleText, groups: [this.tabs.flatMap(t => [t.bg, t.label]), [this.caption], ...this.pages[0].map(box => [box])], gap: TILE_GAP_MS });
+      super.begin(theme);
     }
 
     /** Redraw after the host changed what the player owns or after a choice, staying on the same tab. */
-    refresh() {
-      if (!this.isOpen) return;
-      const tab = this.tab;
-      super.open(this.theme);
-      this.showTab(tab);
-    }
+    refresh() { if (this.isOpen) this.render(); }
 
     build() {
-      const { width } = GB.CONFIG, scene = this.scene, cols = GB.CONFIG.themeStore.collections;
+      const cw = this.cw, scene = this.scene, cols = GB.CONFIG.themeStore.collections, u = px => this.u(px);
       this.pages = [];
       this.tabs = [];
-      this.titleText = this.text(width / 2, 44, 'Theme store', { fontSize: '32px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
-      const parts = [this.titleText];
-      const tabW = 160, left = width / 2 - tabW / 2 - 6;
+      this.gap = u(10);
+      this.tw = (cw - 2 * this.gap) / COLS;
+      this.th = this.tw * RATIO;
+      const parts = [], tabGap = u(8), tabW = (cw - tabGap * (cols.length - 1)) / cols.length, tabH = u(44);
       cols.forEach((c, i) => {
-        const x = left + i * (tabW + 12), y = 98;
-        const bg = scene.add.image(x, y, 'ui/pill-dark').setDisplaySize(tabW, 46).setInteractive({ useHandCursor: true });
-        const label = this.text(x, y, c.tab.join('\n'), { fontSize: c.tab.length > 1 ? '11px' : '14px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 2, lineSpacing: 1 });
-        bg.on('pointerdown', () => { if (scene.sfx) scene.sfx.click(); this.turnTo(i); });
-        this.tabs.push({ bg, label });
-        parts.push(bg, label);
-        const page = [];
-        c.items.forEach((it, n) => page.push(...this.tile(c, it, n)));
-        this.pages.push(page);
-        parts.push(...page);
+        const chip = this.chip(tabW / 2 + i * (tabW + tabGap), tabH / 2, tabW, tabH, c.tab.join('\n'), { size: c.tab.length > 1 ? 11 : 14, onClick: () => this.turnTo(i) });
+        this.tabs.push(chip);
+        parts.push(...chip.parts);
       });
-      this.caption = this.text(width / 2, 148, '', { fontSize: '13px', color: '#f6e7a8', stroke: '#000000', strokeThickness: 2 });
-      this.toast = this.text(width / 2, TOAST_Y, 'Coming soon', { fontSize: '18px', fontStyle: 'bold', color: '#f6e7a8', stroke: '#000000', strokeThickness: 3 }).setAlpha(0);
-      parts.push(this.caption, this.toast);
+      const top = tabH + u(36);
+      this.caption = this.say(0, tabH + u(12), '', { size: 11, bold: true, color: 'mut', upper: true });
+      parts.push(this.caption);
+      cols.forEach(c => { const page = []; c.items.forEach((it, n) => page.push(...this.tile(c, it, n, top))); this.pages.push(page); parts.push(...page); });
+      const rows = Math.ceil(Math.max(...cols.map(c => c.items.length)) / COLS), gridBottom = top + rows * this.th + (rows - 1) * this.gap;
+      this.toastY = gridBottom + u(22);
+      this.toast = this.say(cw / 2, this.toastY, 'Coming soon', { size: 17, bold: true, color: 'ink', ox: 0.5, oy: 0.5, align: 'center' }).setAlpha(0);
+      parts.push(this.toast);
+      this.contentH = gridBottom + u(44);
+      this.showTab(this.tab);
       return parts;
     }
 
     /** One tile is a container (picture, frame, name strip, padlock), so it can lift, grow and shake as one piece. Returns [container]. */
-    tile(c, it, n) {
-      const scene = this.scene, { width } = GB.CONFIG;
-      const x = width / 2 + ((n % COLS) - (COLS - 1) / 2) * (TILE_W + GAP_X);
-      const y = TOP + Math.floor(n / COLS) * (TILE_H + GAP_Y) + TILE_H / 2 - 40;
-      const bridge = scene.bridge, id = c.id + '/' + it.id, owned = bridge.isThemeOwned(id), used = bridge.selectedTheme() === id;
+    tile(c, it, n, top) {
+      const scene = this.scene, TILE_W = this.tw, TILE_H = this.th, tk = this.tk, n0 = GB.Tokens.num;
+      const x = TILE_W / 2 + (n % COLS) * (TILE_W + this.gap);
+      const y = top + Math.floor(n / COLS) * (TILE_H + this.gap) + TILE_H / 2;
+      const bridge = scene.bridge, id = c.id + '/' + it.id, owned = bridge.isThemeOwned(id), menu = c.kind === 'menu', used = menu ? bridge.menuLook() === it.id : bridge.selectedTheme() === id;
       const box = scene.add.container(x, y);
       const img = scene.add.image(0, 0, 'store/' + c.id + '/' + it.id).setDisplaySize(TILE_W, TILE_H).setAlpha(owned ? 1 : 0.55).setInteractive({ useHandCursor: true });
       const frame = scene.add.graphics();
-      frame.lineStyle(used ? 3 : owned ? 2 : 1.5, used ? 0xf5c542 : 0xf6e7a8, used ? 1 : owned ? 0.8 : 0.45).strokeRoundedRect(-TILE_W / 2, -TILE_H / 2, TILE_W, TILE_H, 7);
+      frame.lineStyle(used ? this.u(3.5) : this.u(2), used ? n0(tk.acc) : n0(tk.line), used ? 1 : owned ? 0.9 : 0.55).strokeRoundedRect(-TILE_W / 2, -TILE_H / 2, TILE_W, TILE_H, 7);
       const strip = scene.add.rectangle(0, TILE_H / 2 - 12, TILE_W - 2, 22, 0x120a24, 0.78);
-      const name = this.text(0, TILE_H / 2 - 12, used ? 'IN USE' : it.name, { fontSize: '10px', fontStyle: 'bold', color: used ? '#ffd34d' : '#ffffff', align: 'center', wordWrap: { width: TILE_W - 6 } });
+      const name = this.say(0, TILE_H / 2 - 12, used ? 'IN USE' : it.name, { size: 10, bold: true, color: used ? '#ffd34d' : '#ffffff', align: 'center', ox: 0.5, oy: 0.5, wrap: TILE_W - 6 });
       [img, frame, strip, name].forEach(p => box.add(p));
       if (!owned) { box.add(scene.add.image(0, -8, 'ui/icon-bg').setDisplaySize(34, 34)); box.add(scene.add.image(0, -8, 'ui/lock').setDisplaySize(24, 24)); }
       box.home = { x, y };
+      box.pic = img;   // the tappable picture
       img.on('pointerdown', () => {
         this.stopSweep();   // a tile tapped while the page is still gliding in: everything is in its place first
         if (scene.sfx) scene.sfx.click();
         const data = { id, collection: c.id, name: it.name };
         if (!owned) { if (!bridge.action('unlock-theme', data)) this.soon(box); return; }
-        if (used) { this.lift(box, false); return; }
+        if (used && !menu) { this.lift(box, false); return; }
+        if (menu) {   // a menu look: tap to use it, tap again to go back to the Liquidity look
+          const on = !used;
+          bridge.setMenuLook(on ? it.id : 'liquidity');
+          bridge.action('theme-selected', { ...data, kind: 'menu', selected: on });
+          return;
+        }
         bridge.setThemes({ selected: id });
         bridge.action('theme-selected', data);
       });
@@ -107,8 +109,8 @@
         }, onComplete: () => { box.x = x; } });
       }
       scene.tweens.killTweensOf(this.toast);
-      this.toast.setAlpha(1).setScale(1).setY(TOAST_Y);
-      scene.tweens.add({ targets: this.toast, y: TOAST_Y - 10, scale: 1.2, duration: 160, ease: 'Quad.easeOut', yoyo: true, hold: 500 });
+      this.toast.setAlpha(1).setScale(1).setY(this.toastY);
+      scene.tweens.add({ targets: this.toast, y: this.toastY - 10, scale: 1.2, duration: 160, ease: 'Quad.easeOut', yoyo: true, hold: 500 });
       scene.tweens.add({ targets: this.toast, alpha: 0, delay: 1100, duration: 400 });
     }
 
@@ -124,9 +126,8 @@
     showTab(i) {
       this.tab = i;
       this.pages.forEach((p, k) => p.forEach(o => o.setVisible(k === i)));
-      this.tabs.forEach((t, k) => { t.bg.setTint(k === i ? 0xffffff : 0x8a7fa8).setAlpha(k === i ? 1 : 0.7); t.label.setAlpha(k === i ? 1 : 0.7); });
-      const c = GB.CONFIG.themeStore.collections[i];
-      this.caption.setText(i === 0 ? 'Card back colours  ·  more coming soon' : 'Colours from Trip Sheet  ·  coming soon');
+      this.tabs.forEach((t, k) => t.setOn(k === i));
+      this.caption.setText(i === 0 ? 'Card back colours \u00b7 more coming soon' : i === 1 ? 'Colours from Trip Sheet \u00b7 coming soon' : GB.CONFIG.themeStore.collections[i].caption);
     }
   }
 

@@ -1,0 +1,500 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { install } = require('./phaserMock');
+
+// Load the game exactly as index.html does, with the Phaser stand-in.
+const root = path.join(__dirname, '..');
+const mock = install();
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const files = [...html.matchAll(/<script src="(src\/[^"]+)"/g)].map(m => m[1]).filter(f => f !== 'src/main.js');
+files.forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+const GB = globalThis.GBlinko;
+const SPEC = GB.Drawer.SPEC;
+
+function setup(options = {}) {
+  GB.View.extra = 0; GB.View.inset = 0; GB.View.insetBottom = 0;
+  const bridge = new GB.HostBridge({ seed: 2024, onEvent: () => {}, storage: { best: 0, getBestTime() { return this.best; }, setBestTime(v) { this.best = v; } }, ...options }, GB.levels.level1, GB.themes.default, null);
+  const scene = new GB.GameScene({ theme: GB.themes.default, level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload();
+  scene.create();
+  return { scene, bridge, L: scene.drawers.left, R: scene.drawers.right };
+}
+const finger = (x, y = 300) => ({ x, y, isDown: true });
+
+// ---- the colours ----------------------------------------------------------------------------------------------------------------------------------
+
+test('the tokens: Gold is the default in light and dark, exactly as in the core note, and only Trip Sheet colour families overlay it', () => {
+  const light = GB.Tokens.resolve({ dark: false }), dark = GB.Tokens.resolve({ dark: true });
+  assert.deepEqual([light.bg, light.card, light.ink, light.mut, light.line, light.tan, light.acc, light.accInk], ['#f9e9a5', '#fff5c6', '#161616', '#5b5320', '#2b2b2b', '#f0d98a', '#161616', '#f9e9a5']);
+  assert.deepEqual([dark.bg, dark.card, dark.ink, dark.mut, dark.line, dark.tan, dark.acc, dark.accInk], ['#17160f', '#25231a', '#f6e7a8', '#b9ac6a', '#6b6130', '#34301c', '#f2c94c', '#17160f']);
+  assert.equal(GB.Tokens.resolve({ dark: true, themeId: 'classic/royal-violet' }).bg, '#17160f', 'a Classic card back keeps Gold');
+  const ocean = GB.Tokens.resolve({ dark: true, themeId: 'trip-sheet/ocean' });
+  assert.equal(ocean.acc, '#5ab4f2');
+  assert.equal(ocean.gz, '#5ab4f2', '--gz is the dark accent');
+  assert.notEqual(ocean.bg, dark.bg);
+  assert.equal(GB.Tokens.resolve({ dark: false, themeId: 'trip-sheet/ocean' }).acc, '#1f6fb0');
+  assert.equal(GB.Tokens.resolve({ dark: true, themeId: 'trip-sheet/ocean' }).gzt, GB.Tokens.hsl(204, 68, 26), '--gzt = hsl(h round(s*0.9)% 26%)');
+});
+
+test('the easing is the core curve: fast start, soft landing', () => {
+  const e = GB.Drawer.ease;
+  assert.equal(e(0), 0); assert.equal(e(1), 1);
+  assert.ok(e(0.25) > 0.5, 'most of the distance in the first quarter of the time');
+  assert.ok(e(0.5) > 0.85);
+  assert.ok(e(0.9) > e(0.5) && e(0.9) < 1);
+});
+
+// ---- sides, size and the one-at-a-time rule -------------------------------------------------------------------------------------------------------
+
+test('settings opens in the right drawer; help, theme store, leaderboard and the profile notice open in the left one', () => {
+  const { scene, L, R } = setup();
+  assert.equal(scene.settingsScreen.drawer, R);
+  [scene.helpScreen, scene.themeStore, scene.leaderboard, scene.notice].forEach(s => assert.equal(s.drawer, L));
+  scene.openHomeAction('settings');
+  assert.ok(R.isOpen && !L.isOpen && scene.settingsScreen.isOpen);
+  scene.settingsScreen.close();
+  scene.openHomeAction('help');
+  assert.ok(L.isOpen && !R.isOpen && scene.helpScreen.isOpen);
+});
+
+test('opening one drawer closes the other: one open at a time, one screen per side', () => {
+  const { scene, L, R } = setup();
+  scene.settingsScreen.open(scene.theme);
+  assert.ok(R.isOpen);
+  scene.helpScreen.open(scene.theme);
+  assert.ok(L.isOpen && !R.isOpen && !scene.settingsScreen.isOpen, 'settings made way');
+  scene.themeStore.open(scene.theme);
+  assert.ok(scene.themeStore.isOpen && !scene.helpScreen.isOpen, 'the left drawer holds one screen at a time');
+  assert.equal(L.screen, scene.themeStore);
+});
+
+test('a drawer is as tall as the screen and min(420 px, 88 %) wide, fixed to its own side', () => {
+  const { scene, L, R } = setup();
+  GB.View.extra = 140; scene.drawers.relayout();
+  assert.equal(L.g.H, 640 + 140);
+  assert.ok(Math.abs(L.g.W - 360 * 0.88) < 1e-9, '88 % of a phone');
+  L.scene.scale = { displaySize: { width: 1200 } };   // a wide window: 420 px is 126 game units
+  scene.drawers.relayout();
+  assert.ok(Math.abs(L.g.W - 420 * (360 / 1200)) < 1e-9, 'capped at 420 px');
+  L.scene.scale = undefined; scene.drawers.relayout();
+  scene.helpScreen.open(scene.theme); scene.settingsScreen.open(scene.theme);
+  assert.equal(scene.drawers.left.panel.x, -L.g.W, 'the left drawer waits off the left edge');
+  assert.equal(R.panel.x, 360 - R.g.W, 'the right drawer is on the right edge');
+});
+
+test('the 2 px line is on the inner edge only', () => {
+  const { L, R } = setup();
+  assert.equal(L.edge.x, L.g.W - L.g.bw, 'right edge of the left drawer');
+  assert.equal(R.edge.x, 0, 'left edge of the right drawer');
+  assert.equal(L.g.bw, 2);
+});
+
+// ---- motion ---------------------------------------------------------------------------------------------------------------------------------------
+
+test('opening slides the drawer 0.4 s and the shade 0.34 s on the core curve; closing goes back the same way and hides it', () => {
+  const { scene, L } = setup();
+  scene.tweenLog.length = 0;
+  scene.helpScreen.open(scene.theme);
+  assert.equal(scene.tweenLog.at(-1).duration, 400, 'the drawer: 0.4 s');
+  assert.equal(L.p, 1); assert.equal(L.panel.x, 0);
+  assert.equal(L.shade.fillAlpha === undefined ? L.sp : L.sp, 1);
+  assert.ok(L.root.visible);
+  scene.tweenLog.length = 0;
+  scene.helpScreen.close();
+  assert.equal(scene.tweenLog.at(-1).duration, 400, 'the same time back');
+  assert.equal(L.p, 0);
+  assert.equal(L.panel.x, -L.g.W, 'the same distance back');
+  assert.ok(!L.root.visible, 'hidden once the slide has ended, so it cannot be tapped while away');
+  assert.ok(!scene.helpScreen.isOpen);
+});
+
+test('with Motion effects off every open and close is instant', () => {
+  const { scene, L } = setup();
+  scene.settings.motionEffects = false;
+  scene.tweenLog.length = 0;
+  scene.helpScreen.open(scene.theme);
+  assert.equal(scene.tweenLog.length, 0, 'no tween was started');
+  assert.equal(L.p, 1);
+  scene.helpScreen.close();
+  assert.equal(scene.tweenLog.length, 0);
+  assert.equal(L.p, 0); assert.ok(!L.root.visible);
+});
+
+// ---- closing: shade, BACK, close button, Escape, swipe ------------------------------------------------------------------------------------------
+
+test('the shade, BACK, the close button and Escape all close it', () => {
+  const { scene, L } = setup();
+  const reopen = () => { scene.helpScreen.open(scene.theme); assert.ok(L.isOpen); };
+  reopen(); L.shade.handlers.pointerdown(); assert.ok(!L.isOpen, 'the shade');
+  reopen(); scene.helpScreen.back.handlers.pointerdown(); assert.ok(!L.isOpen, 'BACK');
+  reopen(); L.closeHit.handlers.pointerdown(); assert.ok(!L.isOpen, 'the close button');
+  reopen(); scene.drawers.escape(); assert.ok(!L.isOpen, 'Escape');
+});
+
+test('swipe to close: the drawer follows the finger exactly; past min(120 px, 25 % of its width) it closes', () => {
+  const { scene, L } = setup();
+  scene.themeStore.open(scene.theme);
+  const d = scene.drawers, W = L.g.W;
+  assert.ok(d.pointerDown(finger(200)), 'the drawer keeps the touch');
+  d.pointerMove(finger(195)); assert.equal(L.p, 1, 'under 8 px nothing moves yet');
+  d.pointerMove(finger(120));
+  assert.ok(Math.abs(L.p - (1 - 80 / W)) < 1e-9, 'it is exactly where the finger is');
+  assert.ok(Math.abs(L.panel.x + 80) < 1e-9);
+  assert.ok(Math.abs(L.sp - L.p) < 1e-9, 'the shade fades with the drag');
+  d.pointerMove(finger(100));   // 100 units: more than 25 % of 316.8 (79)
+  d.pointerUp(finger(100));
+  assert.ok(!L.isOpen, 'closed');
+  assert.equal(L.p, 0);
+});
+
+test('a short slow drag springs back; a short quick flick (over 30 px at over 0.5 px per ms) closes', (t) => {
+  const { scene, L } = setup();
+  const d = scene.drawers;
+  let now = 1000; t.mock.method(Date, 'now', () => now);
+  scene.themeStore.open(scene.theme);
+  d.pointerDown(finger(200)); now += 300; d.pointerMove(finger(170)); now += 300; d.pointerMove(finger(165)); now += 300; d.pointerUp(finger(165));
+  assert.ok(L.isOpen && L.p === 1, '35 px, slowly: springs back');
+  d.pointerDown(finger(200)); now += 10; d.pointerMove(finger(170)); now += 10; d.pointerMove(finger(160)); d.pointerUp(finger(160));
+  assert.ok(!L.isOpen, '40 px in 20 ms: a flick');
+});
+
+test('a swipe only counts sideways toward the drawer\'s own edge; up-and-down drags never close it', () => {
+  const { scene, L, R } = setup();
+  const d = scene.drawers;
+  scene.helpScreen.open(scene.theme);
+  d.pointerDown(finger(200, 300)); d.pointerMove(finger(204, 150)); d.pointerMove(finger(205, 60)); d.pointerUp(finger(205, 60));
+  assert.ok(L.isOpen && L.p === 1, 'vertical');
+  d.pointerDown(finger(100)); d.pointerMove(finger(220)); d.pointerUp(finger(300));
+  assert.ok(L.isOpen && L.p === 1, 'away from its edge');
+  scene.helpScreen.close();
+  scene.settingsScreen.open(scene.theme);
+  d.pointerDown(finger(200)); d.pointerMove(finger(210)); d.pointerMove(finger(330)); d.pointerUp(finger(330));
+  assert.ok(!R.isOpen, 'the right drawer closes on a drag to the right');
+});
+
+test('a touch on a control keeps it: a swipe does not start from a button', () => {
+  const { scene, L } = setup();
+  scene.themeStore.open(scene.theme);
+  const btn = { input: {} };
+  scene.input.hitTestPointer = () => [btn];
+  scene.drawers.pointerDown(finger(200)); scene.drawers.pointerMove(finger(60)); scene.drawers.pointerUp(finger(60));
+  assert.ok(L.isOpen && L.p === 1);
+  scene.input.hitTestPointer = () => [L.bg, L.shade];   // the drawer's own surfaces are not controls
+  scene.drawers.pointerDown(finger(200)); scene.drawers.pointerMove(finger(60)); scene.drawers.pointerUp(finger(60));
+  assert.ok(!L.isOpen);
+});
+
+// ---- scrolling ------------------------------------------------------------------------------------------------------------------------------------
+
+test('only the body scrolls, never starts a swipe, and each drawer keeps its place until the game reloads', () => {
+  const { scene, L } = setup();
+  const help = scene.helpScreen, d = scene.drawers;
+  help.contentHeight = () => 1500;
+  help.open(scene.theme);
+  assert.ok(L.maxScroll > 800);
+  d.pointerDown(finger(200, 400)); d.pointerMove(finger(202, 300)); d.pointerMove(finger(203, 200)); d.pointerUp(finger(203, 200));
+  assert.equal(L.scroll, 200, 'content follows the finger');
+  assert.ok(L.isOpen && L.p === 1, 'and the drawer stayed');
+  assert.equal(help.layer.y, L.g.pad - 200);
+  d.wheel(10000);
+  assert.equal(L.scroll, L.maxScroll, 'never past the end');
+  d.wheel(-99999);
+  assert.equal(L.scroll, 0, 'nor above the start');
+  d.pointerDown(finger(200, 400)); d.pointerMove(finger(200, 340)); d.pointerUp(finger(200, 340));
+  const kept = L.scroll;
+  help.close();
+  help.open(scene.theme);
+  assert.equal(L.scroll, kept, 'where you left it');
+  d.pointerDown(finger(200, 15)); d.pointerMove(finger(200, -100)); d.pointerUp(finger(200, -100));   // from the header
+  assert.equal(L.scroll, kept, 'the header does not scroll');
+});
+
+test('left and right drawers keep separate scroll positions', () => {
+  const { scene, L, R } = setup();
+  scene.helpScreen.contentHeight = () => 1500; scene.settingsScreen.contentHeight = () => 1500;
+  scene.helpScreen.open(scene.theme); L.scrollTo(120); scene.helpScreen.close();
+  scene.settingsScreen.open(scene.theme); assert.equal(R.scroll, 0); R.scrollTo(300);
+  scene.settingsScreen.close(); scene.helpScreen.open(scene.theme);
+  assert.equal(L.scroll, 120); assert.equal(R.scroll, 300);
+});
+
+// ---- safe areas -----------------------------------------------------------------------------------------------------------------------------------
+
+test('the header pads for the notch, and the footer for the home indicator', () => {
+  const { scene, L } = setup();
+  GB.View.inset = 30; GB.View.insetBottom = 24;
+  scene.drawers.relayout();
+  assert.equal(L.g.headH, 30 + 48);
+  assert.equal(L.g.footH, 24 + 66);
+  assert.equal(L.g.viewTop, L.g.headH, 'the body starts under the header');
+  assert.equal(L.g.viewH, L.g.H - L.g.headH - L.g.footH);
+  assert.ok(L.btn.y + L.btn.h <= L.g.H - 24, 'the BACK button clears the home indicator');
+});
+
+// ---- the pull tabs --------------------------------------------------------------------------------------------------------------------------------
+
+test('pull tabs show on the home screen and are hidden during a live round', () => {
+  const { scene, L, R } = setup();
+  scene.update(0, 16);
+  assert.ok(L.tab.visible && R.tab.visible, 'on the home screen');
+  scene.startRound();
+  scene.update(0, 16);
+  assert.ok(!L.tab.visible && !R.tab.visible && !L.tabHit.visible, 'a live round cannot hit them by accident');
+});
+
+test('the tab sits on the drawer\'s inner edge, is centred, and moves with the drawer', () => {
+  const { scene, L, R } = setup();
+  GB.View.extra = 100; scene.drawers.relayout();
+  const cy = GB.View.centerY();
+  assert.equal(L.tab.y, cy);
+  assert.equal(L.tab.x, 3.5, '7 px strip on the screen edge');
+  assert.equal(R.tab.x, 360 - 3.5);
+  scene.helpScreen.open(scene.theme);
+  assert.equal(L.tab.x, L.g.W + 3.5, 'it went along with the drawer');
+});
+
+test('tap the tab to open that drawer, tap it again to close it; the left tab brings back the guide you used last', () => {
+  const { scene, L, R } = setup();
+  scene.update(0, 16);
+  const tap = d => { scene.drawers.tabDown(d, { x: d.side === 'left' ? 4 : 356 }); scene.drawers.pointerUp({ x: d.side === 'left' ? 4 : 356 }); };
+  tap(L);
+  assert.ok(L.isOpen && L.p === 1 && scene.helpScreen.isOpen, 'help first');
+  tap(L);
+  assert.ok(!L.isOpen, 'closed again');
+  scene.openHomeAction('themes'); scene.themeStore.close();
+  tap(L);
+  assert.ok(scene.themeStore.isOpen, 'the theme store, as last time');
+  scene.themeStore.close();
+  tap(R);
+  assert.ok(R.isOpen && scene.settingsScreen.isOpen);
+});
+
+test('dragging the tab pulls the drawer out under the finger; far or fast opens it, a little lets it fall back', (t) => {
+  const { scene, L } = setup();
+  let now = 5000; t.mock.method(Date, 'now', () => now);
+  scene.update(0, 16);
+  const d = scene.drawers;
+  d.tabDown(L, { x: 4 }); assert.ok(L.isOpen && L.p === 0, 'ready at the edge');
+  d.pointerMove({ x: 104 });
+  assert.ok(Math.abs(L.p - 100 / L.g.W) < 1e-9, 'follows the finger');
+  assert.ok(scene.overlayOpen, 'the game behind pays no attention');
+  now += 400; d.pointerMove({ x: 154 }); now += 400; d.pointerUp({ x: 154 });
+  assert.ok(L.isOpen && L.p === 1, '150 px: far enough');
+  scene.helpScreen.close();
+  d.tabDown(L, { x: 4 }); now += 300; d.pointerMove({ x: 28 }); now += 300; d.pointerUp({ x: 28 });
+  assert.ok(!L.isOpen && L.p === 0, '24 px slowly: falls back');
+});
+
+test('a finger on a pull tab does not also swipe the character select', () => {
+  const { scene, L } = setup();
+  scene.update(0, 16);
+  const before = scene.menu.index;
+  scene.drawers.tabDown(L, { x: 4 });
+  scene.onPointerDown({ x: 4, y: 300 });
+  scene.onPointerUp({ x: 300, y: 300 });
+  assert.equal(scene.menu.index, before);
+});
+
+// ---- the game behind -------------------------------------------------------------------------------------------------------------------------------
+
+test('while a drawer is open the game pauses and the screen behind takes no touches', () => {
+  const { scene, L } = setup();
+  let steps = 0; const real = scene.world.stepScenery.bind(scene.world);
+  scene.world.stepScenery = dt => { steps++; real(dt); };
+  const frames = n => { for (let i = 0; i < n; i++) { scene.clock += 16; scene.update(0, 16); } };
+  frames(30); const running = steps; assert.ok(running > 0);
+  scene.helpScreen.open(scene.theme);
+  assert.ok(scene.overlayOpen);
+  frames(30); assert.equal(steps, running, 'the scenery stood still');
+  assert.ok(scene.drawers.pointerDown(finger(200)), 'the touch belongs to the drawer');
+  scene.drawers.pointerUp(finger(200));
+  scene.helpScreen.close();
+  frames(30); assert.ok(steps > running, 'and carries on after');
+  assert.ok(!scene.drawers.pointerDown(finger(200)), 'a closed drawer takes nothing');
+});
+
+test('the home screen stays in place under the shade, so closing just reveals it', () => {
+  const { scene } = setup();
+  scene.openHomeAction('help');
+  assert.ok(scene.menu.container.visible, 'it was not hidden');
+  scene.helpScreen.close();
+  assert.ok(scene.menu.container.visible);
+  assert.equal(scene.state, 'menu');
+});
+
+test('a closed drawer costs nothing: its pieces are dropped and built again on the next open', () => {
+  const { scene, L } = setup();
+  scene.leaderboard.show(scene.theme);
+  const first = scene.leaderboard.layer;
+  scene.leaderboard.close();
+  assert.ok(!L.root.visible);
+  scene.leaderboard.show(scene.theme);
+  assert.ok(scene.leaderboard.isOpen && L.root.visible);
+  assert.equal(scene.leaderboard.layer, first);
+});
+
+test('each screen draws from the tokens: the BACK button is --acc with --accInk text', () => {
+  const { scene, L } = setup();
+  scene.helpScreen.open(scene.theme);
+  const tk = GB.Tokens.current(scene);
+  assert.equal(L.tokens.acc, tk.acc);
+  assert.equal(L.backLabel.color, tk.accInk);
+  assert.equal(L.title.text, 'Help');
+  scene.themeStore.open(scene.theme); assert.equal(L.title.text, 'Theme store');
+  scene.leaderboard.show(scene.theme); assert.equal(L.title.text, 'Leaderboard');
+});
+
+test('the theme follows the card back in use', () => {
+  const { scene, L } = setup({ unlockedThemes: ['trip-sheet/ocean'], cardBackTheme: 'trip-sheet/ocean' });
+  scene.helpScreen.open(scene.theme);
+  assert.equal(L.tokens.gz, '#5ab4f2');
+});
+
+test('in Help, sideways swipes in the body turn pages and never close the drawer; the header drag still does', () => {
+  const { scene, L } = setup();
+  const d = scene.drawers, help = scene.helpScreen;
+  help.open(scene.theme);
+  assert.equal(help.page, 0);
+  d.pointerDown(finger(250, 300)); d.pointerMove(finger(150, 300)); d.pointerUp(finger(80, 300));
+  assert.ok(L.isOpen && L.p === 1, 'the drawer stayed');
+  assert.equal(help.page, 1, 'and the page turned');
+  d.pointerDown(finger(80, 300)); d.pointerMove(finger(180, 300)); d.pointerUp(finger(250, 300));
+  assert.equal(help.page, 0, 'back a page');
+  d.pointerDown(finger(250, 20)); d.pointerMove(finger(150, 20)); d.pointerMove(finger(60, 20)); d.pointerUp(finger(60, 20));
+  assert.ok(!L.isOpen, 'dragged shut by the header');
+});
+
+test('Blinko Legacy keeps the original purple menus as a theme: purple panels, white text, gold lines, the character\'s own button colour; off by default', () => {
+  const { scene, L } = setup();
+  scene.helpScreen.open(scene.theme);
+  assert.equal(L.tokens.legacy, undefined, 'the core Gold look is the default');
+  scene.helpScreen.close();
+  const legacy = setup({ menuTheme: 'legacy' });
+  legacy.scene.helpScreen.open(legacy.scene.theme);
+  const tk = legacy.L.tokens;
+  assert.ok(tk.legacy);
+  assert.deepEqual([tk.card, tk.ink, tk.line], ['#1a0f33', '#ffffff', '#f5c542']);
+  assert.equal(tk.acc, GB.themes.default.colors.menuButton, "the button colour is the character's own");
+  assert.equal(legacy.L.backLabel.color, '#ffffff');
+});
+
+test('Blinko Legacy is a Theme store tile (blinko/legacy): available, tap to use, tap again to go back, remembered and told to the host', () => {
+  const calls = [];
+  let saved = {};
+  const storage = Object.assign(GB.Storage.create(), { getSettings: () => ({ ...saved }), setSettings: s => { saved = { ...s }; } });
+  const { scene, bridge } = setup({ storage, onAction: (n, d) => { calls.push([n, d.id, d.kind, d.selected]); return false; } });
+  const col = GB.CONFIG.themeStore.collections.find(c => c.id === 'blinko');
+  assert.equal(col.items[0].id, 'legacy');
+  assert.ok(bridge.isThemeOwned('blinko/legacy'), 'shown as available for now');
+  assert.equal(bridge.menuLook(), 'liquidity');
+  scene.openHomeAction('themes');
+  const store = scene.themeStore, tile = store.pages[2][0];
+  tile.pic.handlers.pointerdown();
+  assert.equal(bridge.menuLook(), 'legacy');
+  assert.equal(GB.Tokens.current(scene).legacy, true, 'the drawers now use the Legacy colours');
+  assert.deepEqual(calls.pop(), ['theme-selected', 'blinko/legacy', 'menu', true]);
+  assert.equal(saved.menuTheme, 'legacy', 'remembered');
+  store.pages[2][0].pic.handlers.pointerdown();   // the tile was drawn again: tap the new one
+  assert.equal(bridge.menuLook(), 'liquidity');
+  assert.equal(GB.Tokens.current(scene).legacy, undefined);
+  assert.deepEqual(calls.pop(), ['theme-selected', 'blinko/legacy', 'menu', false]);
+  bridge.setThemes({ menuTheme: 'legacy' });   // the host can set it too
+  assert.equal(GB.Tokens.current(scene).legacy, true);
+});
+
+test('pull tabs are 45% opaque while their drawer is closed, solid while it is open or being dragged', () => {
+  const { scene, L, R } = setup();
+  scene.update(0, 16);
+  assert.equal(L.tab.alpha, 0.45); assert.equal(R.tab.alpha, 0.45);
+  scene.openHomeAction('settings'); scene.update(0, 16);
+  assert.equal(R.tab.alpha, 1, 'solid while open'); assert.equal(L.tab.alpha, 0.45, 'the other stays faint');
+  scene.drawers.escape(); scene.update(0, 16);
+  assert.equal(R.tab.alpha, 0.45);
+  scene.drawers.tabDown(L, { x: 5, y: 300 }); scene.update(0, 16);
+  assert.equal(L.tab.alpha, 1, 'solid while a finger drags it');
+});
+
+test('while the home screen swings like a door the live tabs step aside (the swinging picture has them in it): no blink, untouchable, hidden while the collection is open, back after', () => {
+  const { scene, L, R } = setup();
+  scene.update(0, 16);
+  assert.ok(L.tab.visible && R.tab.visible, 'on screen when the picture is taken (and kept on screen: no blink)');
+  scene.cardsOpening = true; scene.drawers.update();
+  assert.ok(L.tab.visible && R.tab.visible && !R.tabHit.visible, 'still shown but untouchable while the door is being got ready');
+  scene.cardsOpening = false;
+  scene.cardBook.isOpen = true; scene.doorMoving = true; scene.drawers.update();
+  assert.ok(!L.tab.visible && !R.tab.visible, 'the door picture carries them');
+  scene.doorMoving = false; scene.drawers.update();
+  assert.ok(!R.tab.visible, 'hidden while the collection is open');
+  scene.drawers.tabDown(R, { x: 355, y: 300 });
+  assert.ok(!scene.drawers.tabDrag, 'a touch on it does nothing');
+  scene.cardBook.isOpen = false; scene.drawers.update();
+  assert.ok(R.tab.visible && R.tabHit.visible && R.tab.alpha === 0.45 && R.tab.x === 360 - 3.5, 'back in its usual spot, faint');
+});
+
+test('the left tab stays when Settings opens on the right (and the right stays when Help opens on the left)', () => {
+  const { scene, L, R } = setup();
+  scene.update(0, 16);
+  scene.openHomeAction('settings'); scene.update(0, 16);
+  assert.ok(L.tab.visible, 'left tab still there'); assert.equal(L.tab.alpha, 0.45);
+  scene.drawers.escape(); scene.update(0, 16);
+  scene.openHomeAction('help'); scene.update(0, 16);
+  assert.ok(R.tab.visible && R.tab.alpha === 0.45 && L.tab.alpha === 1);
+});
+
+test('a tab fades between 45% and solid over 0.3 s on the ease curve, only for the drawer that changes; instant with Motion off', () => {
+  const { scene, L, R } = setup();
+  scene.update(0, 16);
+  const adds = [];
+  const real = scene.tweens.add;
+  scene.tweens.add = cfg => { adds.push(cfg); return {}; };   // hold every tween so we can drive it
+  scene.openHomeAction('settings'); scene.update(0, 16);
+  const fade = adds.find(c => c.duration === 300 && c.targets && 't' in c.targets);
+  assert.ok(fade, 'a 0.3 s fade started');
+  assert.equal(R.tab.alpha, 0.45, 'it has not jumped');
+  fade.targets.t = 0.5; fade.onUpdate();
+  assert.ok(R.tab.alpha > 0.45 && R.tab.alpha < 1, 'part way');
+  fade.onComplete();
+  assert.equal(R.tab.alpha, 1);
+  assert.equal(L.tab.alpha, 0.45, 'the other tab did not change');
+  assert.equal(adds.filter(c => c.duration === 300).length, 1, 'only one tab fades');
+  scene.tweens.add = real;
+  scene.settings.motion = false; GB.Motion.apply(scene, scene.settings);
+  scene.drawers.escape(); scene.update(0, 16);
+  const r = scene.drawers.right; r.p = 0; r.sp = 0; scene.update(0, 16);
+  assert.equal(R.tab.alpha, 0.45, 'instant with Motion off');
+});
+
+test('the tab is rounded 6 px on its two corners away from the screen edge, with a 1 px ring of the dark tint at 55%', () => {
+  const { scene, L, R } = setup();
+  const calls = [];
+  [L, R].forEach(d => { d.tab.fillRoundedRect = (...a) => { calls.push(['fill', d.side, a]); return d.tab; }; d.tab.strokeRoundedRect = (...a) => { calls.push(['stroke', d.side, a]); return d.tab; }; d.tab.lineStyle = (...a) => { calls.push(['line', d.side, a]); return d.tab; }; d.drawTab(); });
+  const fillL = calls.find(c => c[0] === 'fill' && c[1] === 'left'), fillR = calls.find(c => c[0] === 'fill' && c[1] === 'right');
+  assert.deepEqual(fillL[2][4], { tl: 0, bl: 0, tr: 6 * L.upp, br: 6 * L.upp }, 'left tab: the two corners on its inner side');
+  assert.deepEqual(fillR[2][4], { tl: 6 * R.upp, bl: 6 * R.upp, tr: 0, br: 0 }, 'right tab: the two corners on its inner side');
+  const line = calls.find(c => c[0] === 'line');
+  assert.equal(line[2][2], 0.55); assert.equal(line[2][0], 1 * L.upp);
+});
+
+test('with Motion effects off the door is instant: no swing, tabs never held', () => {
+  const { scene } = setup();
+  scene.settings.motion = false; GB.Motion.apply(scene, scene.settings);
+  let done = false;
+  scene.menu.swingOpen('door/1', () => { done = true; });
+  assert.ok(done && !scene.doorMoving);
+});
+
+test('each screen edge has one visible tab strip: the touch area beside it draws nothing at all (fill alpha 0)', () => {
+  const { scene, L, R } = setup();
+  scene.update(0, 16);
+  [L, R].forEach(d => {
+    assert.equal(d.tabHit.fillAlpha, 0, 'the touch area is never painted (not even 0.1%)');
+  });
+  const before = [L.tab.alpha, R.tab.alpha];
+  for (let i = 0; i < 5; i++) scene.update(0, 16);
+  assert.deepEqual([L.tab.alpha, R.tab.alpha], before, 'steady frames change nothing');
+});

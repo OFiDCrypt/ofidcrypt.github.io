@@ -29,35 +29,33 @@
   ];
 
   class SettingsScreen extends GB.OverlayScreen {
-    /** settings = the live settings object; save(settings) stores it. */
+    /** settings = the live settings object; save(settings) stores it. This is the right-hand drawer. */
     constructor(scene, { settings, save, onClose }) {
-      super(scene, { onClose });
+      super(scene, { onClose, side: 'right' });
       this.settings = settings;
       this.save = save;
       this.switches = {};
     }
 
-    open(theme) {
-      super.open(theme);
-      this.sweep({ title: this.titleText, groups: this.rowParts });   // the options glide in one row after another
-    }
+    get title() { return 'Settings'; }
 
-    build(theme) {
-      const { width } = GB.CONFIG;
-      this.titleText = this.text(width / 2, 52, 'Settings', { fontSize: '32px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
-      this.rowParts = [];
-      const parts = [this.titleText];
-      ROWS.forEach((row, i) => {
-        const y = 108 + i * 80, own = [];
-        own.push(this.text(24, y, row.label, { fontSize: '18px', fontStyle: 'bold', align: 'left' }).setOrigin(0, 0.5));
-        own.push(this.text(24, y + 36, row.note, { fontSize: '13px', align: 'left', wordWrap: { width: 250 }, color: '#d8d0ee' }).setOrigin(0, 0.5));
-        const sw = new GB.Button(this.scene, { x: width - 62, y, label: '', variant: 'small', silent: !!row.also, onClick: () => (row.choices ? this.cycle(row) : this.toggle(row.key)) });
+    /** One card per option: its name and what it does on the left, the switch on the right. */
+    build() {
+      const cw = this.cw, pad = this.u(12), chipW = this.u(64), chipH = this.u(32), gap = this.u(10);
+      const parts = [];
+      let y = 0;
+      ROWS.forEach(row => {
+        const name = this.say(pad, y + pad, row.label, { size: 16, bold: true, wrap: cw - 2 * pad - chipW - gap });
+        const noteY = y + pad + (typeof name.height === 'number' ? name.height : this.u(20)) + this.u(4);
+        const note = this.say(pad, noteY, row.note, { size: 13, color: 'mut', wrap: cw - 2 * pad - chipW - gap });
+        const h = Math.max(noteY + (typeof note.height === 'number' ? note.height : this.u(34)) + pad - y, chipH + 2 * pad);
+        const sw = this.chip(cw - pad - chipW / 2, y + pad + chipH / 2, chipW, chipH, '', { silent: !!row.also, size: 14, onClick: () => (row.choices ? this.cycle(row) : this.toggle(row.key)) });
         this.switches[row.key] = sw;
+        parts.push(this.card(0, y, cw, h), name, note, ...sw.parts);
         this.paint(row.key);
-        own.push(...sw.parts);
-        this.rowParts.push(own);
-        parts.push(...own);
+        y += h + this.u(10);
       });
+      this.contentH = y - this.u(10);
       return parts;
     }
 
@@ -65,11 +63,11 @@
       const row = ROWS.find(r => r.key === key);
       if (row.choices) {
         const [label] = this.choiceOf(row);
-        this.switches[key].setLabel(label).setTint(0x3a78c9);
+        this.switches[key].setLabel(label).setOn(true);
         return;
       }
       const on = !!this.settings[key];
-      this.switches[key].setLabel(on ? 'ON' : 'OFF').setTint(on ? 0x2e9e4f : 0x6b6b7a);
+      this.switches[key].setLabel(on ? 'ON' : 'OFF').setOn(on);
     }
 
     /** The [label, value] pair nearest the saved value. */

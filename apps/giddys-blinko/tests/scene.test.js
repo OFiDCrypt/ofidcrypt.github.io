@@ -890,20 +890,21 @@ test('a finished round is counted for the character who played it', () => {
   assert.equal(rounds[0].points, scene.world.points());
 });
 
-test('the easel opens the theme store: Blinko Original in use, every other tile locked, two categories', () => {
+test('the easel opens the theme store: Blinko Original in use, every card back but it locked, three categories (the third holds Blinko Legacy)', () => {
   const { scene } = setup();
   const cols = GB.CONFIG.themeStore.collections;
-  assert.deepEqual(cols.map(c => c.id), ['classic', 'trip-sheet']);
+  assert.deepEqual(cols.map(c => c.id), ['classic', 'trip-sheet', 'blinko']);
   assert.equal(cols[0].items.length, 9);
   assert.equal(cols[1].items.length, 7);
+  assert.equal(cols[2].items.length, 1);
   assert.equal(cols[0].items[0].name, 'Blinko Original');
   assert.deepEqual(cols.flatMap(c => c.items).map(i => i.id).filter((id, n, a) => a.indexOf(id) !== n).length >= 0, true);
-  assert.equal(cols.flatMap(c => c.items.map(i => c.id + '/' + i.id)).filter(id => scene.bridge.isThemeOwned(id)).join(), 'classic/original', 'only Blinko Original is open to start');
-  assert.equal(scene.loadedPaths.filter(p => p.includes('/collections/thumbs/')).length, 16);
+  assert.equal(cols.flatMap(c => c.items.map(i => c.id + '/' + i.id)).filter(id => scene.bridge.isThemeOwned(id)).join(), 'classic/original,blinko/legacy', 'only Blinko Original and the menu look are open to start');
+  assert.equal(scene.loadedPaths.filter(p => p.includes('/collections/thumbs/')).length, 17);
   scene.menu.topBar.themes.bg.handlers.pointerdown();
   assert.ok(scene.themeStore.isOpen && scene.overlayOpen);
-  scene.themeStore.showTab(1);
-  assert.equal(scene.themeStore.tab, 1);
+  scene.themeStore.showTab(2);
+  assert.equal(scene.themeStore.tab, 2);
   scene.themeStore.back.handlers.pointerdown();
   assert.equal(scene.themeStore.isOpen, false);
 });

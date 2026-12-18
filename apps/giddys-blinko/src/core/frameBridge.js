@@ -14,7 +14,7 @@
  * MESSAGES TO THE GAME (from the parent page), shaped { target: 'giddys-blinko', type, ... }:
  *   capabilities   { leaderboard: true }        switches the trophy from "coming soon" to the real leaderboard
  *   leaderboard_rows { id, rows }               the answer to a request: rows = [{ rank, name, value, isYou }]
- *   themes         { unlocked: ['classic/royal-violet'], selected: 'classic/royal-violet' }   the card back colour themes the player owns and the one in use (theme store)
+ *   themes         { unlocked: ['classic/royal-violet'], selected: 'classic/royal-violet', menuTheme: 'legacy' }   the card back colour themes the player owns and the one in use (theme store); menuTheme (optional) = the menu look, 'legacy' or 'liquidity'
  *   unlocked       { unlocked: ['buster', 'rex'] }              the characters that are open now ('all' opens everyone); send again whenever it changes
  *   round          { roundId, seed }                            the server's round for the next START (one use); without one the round is a practice round
  * Only messages that come from the parent window are believed.
@@ -52,7 +52,7 @@
       const m = e && e.data;
       if (!m || e.source !== parent || m.target !== SOURCE) return;   // only the parent page, only messages meant for the game
       if (m.type === 'capabilities') onCapabilities(m);
-      if (m.type === 'themes' && onThemes) onThemes({ unlocked: m.unlocked, selected: m.selected });
+      if (m.type === 'themes' && onThemes) onThemes({ unlocked: m.unlocked, selected: m.selected, menuTheme: m.menuTheme });
       if (m.type === 'unlocked' && more.unlocked) more.unlocked(Array.isArray(m.unlocked) ? m.unlocked.map(String) : m.unlocked === 'all' ? ['all'] : []);
       if (m.type === 'round' && more.round) more.round({ roundId: m.roundId, seed: m.seed });
       if (m.type === 'leaderboard_rows' && waiting.has(m.id)) {

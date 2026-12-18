@@ -15,6 +15,7 @@ function makeObject(extra) {
         case 'setRotation': return r => { t.rotation = r; return proxy; };
         case 'setScale': return (sx, sy = sx) => { t.scale = t.scaleX = sx; t.scaleY = sy; return proxy; };
         case 'setVisible': return v => { t.visible = v; return proxy; };
+        case 'setAlpha': return a => { t.alpha = a === undefined ? 1 : a; return proxy; };
         case 'setColor': return c => { t.color = c; return proxy; };
         case 'setX': return x => { t.x = x; return proxy; };
         case 'setText': return s => { t.text = s; return proxy; };
@@ -44,7 +45,7 @@ function install() {
     scene.add = {
       image: (x, y, key) => track(makeObject({ x, y, key })),
       sprite: (x, y, key) => track(makeObject({ x, y, key, played: null, flipX: false, play(k) { this.played = k; return this; }, setFlipX(v) { this.flipX = v; return this; } })),
-      rectangle: (x, y) => track(makeObject({ x, y })),
+      rectangle: (x, y, w, h, color, alpha) => track(makeObject({ x, y, fillAlpha: alpha === undefined ? 1 : alpha })),
       circle: (x, y) => track(makeObject({ x, y })),
       text: (x, y) => track(makeObject({ x, y })),
       graphics: () => track(makeObject()),

@@ -203,7 +203,7 @@
         { id: 'aurora', name: 'Aurora', thumb: 'collections/thumbs/classic-aurora.webp' },
         { id: 'solar', name: 'Solar', thumb: 'collections/thumbs/classic-solar.webp' },
       ] },
-      { id: 'trip-sheet', tab: ["LIQUIDITY UI", "PARTNER PALETTE"], caption: "From Trip Sheet", items: [
+      { id: 'trip-sheet', tab: ["PARTNER"], caption: "From Trip Sheet", items: [
         { id: 'original', name: 'Original gold', thumb: 'collections/thumbs/trip-sheet-original.webp' },
         { id: 'ocean', name: 'Ocean', thumb: 'collections/thumbs/trip-sheet-ocean.webp' },
         { id: 'emerald', name: 'Emerald', thumb: 'collections/thumbs/trip-sheet-emerald.webp' },
@@ -211,6 +211,10 @@
         { id: 'violet', name: 'Violet', thumb: 'collections/thumbs/trip-sheet-violet.webp' },
         { id: 'ember', name: 'Ember', thumb: 'collections/thumbs/trip-sheet-ember.webp' },
         { id: 'graphite', name: 'Graphite', thumb: 'collections/thumbs/trip-sheet-graphite.webp' },
+      ] },
+      // Menu looks (not card backs): choosing a tile changes how the drawers look. Always available for now; the points engine may lock some later.
+      { id: 'blinko', tab: ["BLINKO"], kind: 'menu', caption: "Menu looks \u00b7 tap again to go back", items: [
+        { id: 'legacy', name: 'Blinko Legacy', thumb: 'collections/thumbs/blinko-legacy.webp' },
       ] },
       ],
     },
@@ -229,6 +233,7 @@
     //  lockedCharacters: ids that start locked until the host unlocks them (mount option `unlocked`, game.setUnlocked([...]), or the iframe 'unlocked' message).
     //    Giddy is always free. FLIP when the points engine is live:  lockedCharacters: ['buster', 'rex']
     //  productionHosts: on these sites the address trick ?unlock=all / ?unlock=rex is ignored (it only works on localhost and test addresses, such as site-beta).
+    menuTheme: 'liquidity',   // the look of the drawers: 'liquidity' (core Gold, default) or 'legacy' (Blinko Legacy: the original purple menus and pill buttons); a mount option menuTheme overrides it
     access: { lockedCharacters: [], productionHosts: ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'www.giddysblinko.ca'] },
 
     splash: { enabled: true, seconds: 6, sponsorSeconds: 2.5, sponsors: [], brand: { word: 'LIQUIDITY', sub: 'UX GAMES' } },

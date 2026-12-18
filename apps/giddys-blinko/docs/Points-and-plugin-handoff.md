@@ -31,7 +31,7 @@ Everything else in the code is internal and may change.
 | `onAction(name, data) -> true` | Taps on the home screen the host may want to handle itself: `profile`, `leaderboard`, `settings`, `theme-selected`, `unlock-theme`. Return `true` to show your own screen; return nothing and the game shows its own. |
 | `storage {...}` | Optional methods that move saves to your server (section 5). |
 | `platform` | The adapter for accounts / database / downloads (section 5). |
-| `unlockedThemes`, `cardBackTheme`, `game.setThemes({unlocked,selected})` | Card-back colour unlocks (section 6). |
+| `unlockedThemes`, `cardBackTheme`, `menuTheme`, `game.setThemes({unlocked,selected,menuTheme})` | Card-back colour unlocks (section 6); `menuTheme: 'legacy'` is the `blinko/legacy` menu look. |
 | `unlocked`, `game.setUnlocked([...])`, iframe `unlocked`; `onAction('unlock-character', {id})` | Which characters are open now, and the tap on a locked one. Giddy is free; Buster and Rex lock once `CONFIG.access.lockedCharacters` is flipped (section 6a). |
 | `nextRound`, `game.setNextRound({roundId, seed})`, iframe `round` | The server's round for a counted game; rounds without one are practice (`round_started.data.practice`). |
 
