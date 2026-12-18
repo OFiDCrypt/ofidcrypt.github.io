@@ -130,10 +130,10 @@
 
     /**
      * A collected card appears face down, flips over, holds, then fades. How much fuss it makes depends on its rarity
-     * (CONFIG.card.rarity): a common card shows a quiet silver tag; an uncommon one is bigger with a green aura and sparkles; a rare one is
+     * (CONFIG.card.rarity): a common card shows a quiet white tag; an uncommon one is bigger with a pearl-blue aura and sparkles; a rare one is
      * the biggest, with a gold tag, a rainbow aura, a burst of sparkles and confetti.
      */
-    cardReveal(scene, { backKey, faceKey, kind, isNew = false, x, top, w, h }) {
+    cardReveal(scene, { backKey, faceKey, kind, isNew = false, x, top, w, h, dock = null }) {
       const st = GB.CONFIG.card.rarity[kind.rarity], fx = GB.Effects;
       w *= st.scale; h *= st.scale;
       let y = top + h / 2;   // the top edge stays put (under the timer) however big the rarity makes the card
@@ -169,7 +169,7 @@
 
       const show = GB.CardBack.attach(scene, card);   // the back's light show: a sheen lights the hexagons and the logo fades in, then the card turns
       dec.push({ destroy: () => show.release(), scene });
-      scene.tweens.add({ targets: card, alpha: 1, duration: 120, onComplete: () => show.play({ mode: 'build', ms: GB.CONFIG.card.backShowMs, onDone: () => {
+      scene.tweens.add({ targets: card, alpha: 1, duration: 120, onComplete: () => show.play({ mode: 'glint', ms: GB.CONFIG.card.backShowMs, onDone: () => {   // 'glint': the finished back is on show from the first frame, the sheen sweeps over it (as in the collection); 'build' started dark and hid the logo
         const half = () => {
           show.turn();
           if (scene.sfx && scene.sfx.flip) scene.sfx.flip(true);   // the same flip sound as in the card collection
@@ -189,9 +189,15 @@
         };
         const land = () => {
             fx.pointsSlam(scene, { kind, st, x, y: info.y + info.height + 4 });
+            const cleanup = () => { dec.forEach(o => { scene.tweens.killTweensOf(o); o.destroy(); }); if (dock) { if (dock.prepare) dock.prepare(); if (dock.done) dock.done(); } };
+            if (dock && dock.to && GB.Motion.on(scene)) {   // suspense: the card shrinks and flies to its chip by the timer while the rest fades
+              scene.tweens.add({ targets: [tag, info, aura, badge].filter(Boolean), alpha: 0, delay: st.hold, duration: 260 });
+              fx.flyTo(scene, card, { to: dock.to, onStart: dock.prepare, delay: st.hold + 120, duration: 480, onComplete: cleanup });   // the target is read at every frame: the slot moves when newer cards arrive
+              return;
+            }
             scene.tweens.add({
               targets: [card, tag, info, aura, badge].filter(Boolean), alpha: 0, delay: st.hold, duration: 300,
-              onComplete: () => { dec.forEach(o => { scene.tweens.killTweensOf(o); o.destroy(); }); },
+              onComplete: cleanup,
             });
         };
         // It turns over in 3D, the same way as in the collection and at the end of a game. Without WebGL: squeezed to nothing, then opened out again.
@@ -204,6 +210,43 @@
           scene.tweens.add({ targets: card, scaleX: full, duration: 180, ease: 'Sine.easeOut', onComplete: land });
         } });
       } }) });
+    },
+
+    /**
+     * Suspense: an uncommon or rare card is caught. Its back hangs where a common card's reveal does, in a gold-and-pearl edge, glints once,
+     * and then, without turning over, shrinks into its slot in the tray (`dock.to()` is the slot, `dock.done()` runs when it lands).
+     */
+    heldPreview(scene, { backKey, x, top, w, h, dock = null }) {
+      const y = top + h / 2, motion = GB.Motion.on(scene);
+      const card = scene.add.image(x, y, backKey).setDisplaySize(w, h).setDepth(20).setAlpha(0);
+      const edge = scene.add.graphics().setDepth(20.5).setAlpha(0);
+      const keep = GB.heldEdge.attach(scene, edge, () => ({ x: card.x, y: card.y, w: card.displayWidth, h: card.displayHeight }), { lw: 3, r: 6, pad: 1.5 });
+      const show = GB.CardBack.attach(scene, card);
+      const end = () => { keep.stop(); show.release(); [card, edge].forEach(o => { scene.tweens.killTweensOf(o); o.destroy(); }); if (dock) { if (dock.prepare) dock.prepare(); if (dock.done) dock.done(); } };
+      if (!motion) { end(); return; }
+      scene.tweens.add({ targets: [card, edge], alpha: 1, duration: 140, onComplete: () => show.play({ mode: 'glint', ms: GB.CONFIG.card.backShowMs * 0.5, onDone: () => {
+        if (!dock || !dock.to) { scene.tweens.add({ targets: [card, edge], alpha: 0, duration: 260, onComplete: end }); return; }
+        GB.Effects.flyTo(scene, card, { to: dock.to, onStart: dock.prepare, delay: 100, duration: 480, onFrame: () => keep.draw(), onComplete: end });   // the ring is redrawn on the card at every frame, so it never trails behind
+      } }) });
+    },
+
+    /**
+     * Fly `obj` (an image) to a place that is asked for again at every frame: `to()` gives { x, y, w, h }. A card heading for its slot in the tray therefore
+     * follows the slot when it moves because newer cards have arrived. `onFrame` runs after each step (to redraw anything that has to stay on the card).
+     */
+    flyTo(scene, obj, { to, delay = 0, duration = 480, ease = 'Cubic.easeIn', onStart = null, onFrame = null, onComplete = null }) {
+      const from = { x: obj.x, y: obj.y, w: obj.displayWidth, h: obj.displayHeight }, clock = { p: 0 };
+      return scene.tweens.add({
+        targets: clock, p: 1, delay, duration, ease,
+        onStart: () => { if (onStart) onStart(); },   // the slot is taken only now, when the flight begins, so the tray fills in the order the cards arrive
+        onUpdate: () => {
+          if (!obj.scene) return;
+          const t = to(), p = clock.p;
+          obj.setPosition(from.x + (t.x - from.x) * p, from.y + (t.y - from.y) * p).setDisplaySize(from.w + (t.w - from.w) * p, from.h + (t.h - from.h) * p);
+          if (onFrame) onFrame();
+        },
+        onComplete,
+      });
     },
 
     /**

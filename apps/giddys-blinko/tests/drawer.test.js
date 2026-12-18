@@ -637,3 +637,168 @@ test('a finished round adds its balls and coins to the lifetime record, shown as
     { icon: 'card', value: '3', label: 'Cards collected' },
   ]);
 });
+
+// ---- the card reveal modes ---------------------------------------------------------------------------------------------------------------------------
+
+const cardKind = rarity => GB.CONFIG.card.kinds.find(k => k.rarity === rarity);
+const catchCard = (scene, rarity) => {
+  const kind = cardKind(rarity);
+  scene.world.cardsCollected.push(kind.id);
+  scene.worldView.onEvent({ type: 'card_collected', entity: { kind, x: 180, y: 560 }, data: { card: kind.id }, tick: 1 });
+};
+
+test('suspense reveal: a common card gets a face-up chip, an uncommon or rare card a face-down held chip; "instant" keeps the old behaviour with no chips', () => {
+  assert.equal(GB.CONFIG.card.revealMode, 'suspense');
+  const { scene } = setup();
+  scene.startRound();
+  catchCard(scene, 'common'); catchCard(scene, 'uncommon'); catchCard(scene, 'rare');
+  assert.deepEqual(scene.cardChips.items.map(c => c.held), [false, true, true]);
+  assert.equal(GB.cardHeld(cardKind('common')), false);
+  assert.equal(GB.cardHeld(cardKind('rare')), true);
+  scene.cardChips.reset();
+  assert.equal(scene.cardChips.items.length, 0);
+  GB.CONFIG.card.revealMode = 'instant';
+  try {
+    catchCard(scene, 'rare');
+    assert.equal(scene.cardChips.items.length, 0, 'know what you get: no chips');
+    assert.equal(GB.cardHeld(cardKind('rare')), false, 'every card is revealed at the catch');
+  } finally { GB.CONFIG.card.revealMode = 'suspense'; }
+});
+
+test('suspense reveal: the live points leave out the cards that are kept face down; the end screen has them all', () => {
+  const { scene } = setup();
+  scene.startRound();
+  const rare = cardKind('rare'), common = cardKind('common');
+  scene.world.cardsCollected.push(rare.id, common.id);
+  assert.equal(scene.heldCardPoints(), rare.points);
+  GB.CONFIG.card.revealMode = 'instant';
+  try { assert.equal(scene.heldCardPoints(), 0); } finally { GB.CONFIG.card.revealMode = 'suspense'; }
+  scene.world.status = 'won';
+  scene.finishRound();
+  const sec = scene.resultText.sections.find(s => s.thumbs);
+  assert.deepEqual(sec.thumbs.map(t => [t.kind, t.held]), [[common.id, false], [rare.id, true]], 'the results start with the held cards face down');
+  assert.equal(scene.resultText.total, scene.world.points(), 'the total has every card');
+});
+
+test('card claim: a round with cards makes a claim with empty serial and mint; no cards, no claim; the id is the same for the same round', () => {
+  const summary = { cards: ['bahbreh', 'laine'], status: 'won', points: 100, caught: 30, ticks: 900, replay: { gameVersion: '1', levelId: 'l1', levelVersion: 1, seed: 7, drops: [] } };
+  const c = GB.CardClaim.build(summary, 'abc');
+  assert.equal(c.schema, GB.CardClaim.SCHEMA);
+  assert.deepEqual(c.cards.map(x => [x.kind, x.rarity, x.serial, x.mint, x.status]), [['bahbreh', 'common', null, null, 'pending'], ['laine', 'rare', null, null, 'pending']]);
+  assert.equal(c.claimId, GB.CardClaim.build(summary, 'abc').claimId);
+  assert.equal(GB.CardClaim.build({ ...summary, cards: [] }, 'abc'), null);
+});
+
+test('test crate: each tap gives the next card (common, uncommon, rare), adds it to the round, and is off on the live sites', () => {
+  GB.CONFIG.debug.testCrate = true;   // the tools are off for launch; these tests turn them on
+  const { scene } = setup();
+  scene.startRound();
+  assert.equal(scene.testCrate.shown, true);
+  const r = scene.testCrate.rect();
+  [1, 2, 3].forEach(() => assert.equal(scene.testCrate.hit(r.x + 5, r.y + 5), true));
+  assert.deepEqual(scene.world.cardsCollected.map(id => GB.CONFIG.card.kinds.find(k => k.id === id).rarity), ['common', 'uncommon', 'rare']);
+  assert.equal(scene.cardChips.items.length, 3);
+  assert.equal(scene.testCrate.hit(200, 10), false);
+  const loc = globalThis.location;
+  globalThis.location = { hostname: 'giddysblinko.com', search: '' };
+  try { assert.equal(GB.testCrateOn(), false); } finally { globalThis.location = loc; }
+});
+
+test('new card strip: spells NEW CARD! on 8 letter tiles (the space stays empty), turns in, and removes itself when it leaves', () => {
+  const { scene } = setup();
+  const strip = new GB.NewCardStrip(scene, 180, 120, { motion: true });
+  assert.equal(strip.tiles.length, 8, 'N E W C A R D ! are the tiles; the space is an empty cut-out');
+  let landed = 0, left = 0;
+  strip.play(() => landed++);
+  assert.equal(landed, 1);
+  strip.leave(() => left++);
+  assert.equal(left, 1);
+  assert.equal(strip.gone, true);
+  const still = new GB.NewCardStrip(scene, 180, 120, { motion: false });
+  let n = 0; still.play(() => n++); still.leave(() => n++);
+  assert.equal(n, 2, 'without motion it still reports when it is done');
+});
+
+test('pretend every card is new: only on test sites, by ?newcards=1 or the ALL NEW button; never on the live sites', () => {
+  GB.CONFIG.debug.testCrate = true;   // the tools are off for launch; these tests turn them on
+  const { scene } = setup();
+  scene.startRound();
+  const loc = globalThis.location;
+  try {
+    globalThis.location = { hostname: 'localhost', search: '' };
+    assert.equal(GB.testNewOn(), false);
+    globalThis.location = { hostname: 'localhost', search: '?newcards=1' };
+    assert.equal(GB.testNewOn(), true);
+    assert.equal(GB.CardShowcase.entries(['bahbreh'], { bahbreh: 4 })[0].isNew, true, 'a card you own is shown as new');
+    globalThis.location = { hostname: 'giddysblinko.com', search: '?newcards=1' };
+    assert.equal(GB.testNewOn(), false);
+    assert.equal(GB.CardShowcase.entries(['bahbreh'], { bahbreh: 4 })[0].isNew, false);
+    globalThis.location = { hostname: 'localhost', search: '' };
+    const b = scene.testCrate.rectNew();
+    assert.equal(scene.testCrate.hit(b.x + 3, b.y + 3), true);
+    assert.equal(GB.testNewOn(), true, 'the button turns it on');
+    assert.equal(scene.testCrate.hit(b.x + 3, b.y + 3), true);
+    assert.equal(GB.testNewOn(), false, 'and off again');
+  } finally { globalThis.location = loc; }
+});
+
+test('the corner tray gathers cards of one kind into one stack when it lands on the results, and finishes by itself', () => {
+  const { scene } = setup();
+  scene.startRound();
+  ['common', 'uncommon', 'common'].forEach(r => catchCard(scene, r));
+  let done = 0;
+  scene.cardChips.gather(id => (id === cardKind('common').id ? 0 : 1), () => done++);
+  assert.equal(done, 1);
+  scene.cardChips.gather(null, () => done++);
+  assert.equal(done, 2, 'with nothing to gather it just finishes');
+});
+
+test('gathering the corner cards: a swap goes at the same moment, a card never slides under one still in its place, piles wait for their first card', () => {
+  const { scene } = setup();
+  scene.startRound();
+  const plan = order => {
+    scene.cardChips.reset(); scene.cardChips.setVisible(true);
+    order.forEach(r => scene.cardChips.add(cardKind(r), { held: r !== 'common' }));
+    const seen = [];
+    scene.cardChips.hop = (m, y, delay) => seen.push([m.kind, m.at, m.j, delay]);
+    const slots = { [cardKind('common').id]: 0, [cardKind('uncommon').id]: 1, [cardKind('rare').id]: 2 };
+    scene.cardChips.gather(id => slots[id], () => {});
+    return seen;
+  };
+  const swap = plan(['uncommon', 'common']);   // sit at slots 2 and 3 (right-aligned); common -> 0, uncommon -> 1
+  assert.equal(swap.length, 2);
+  const [a, b] = [swap[0], swap[1]];
+  assert.equal(a[3], b[3], 'the two that change places start together');
+  const mixed = plan(['uncommon', 'common', 'common', 'rare']);   // slots 0..3
+  const byKind = k => mixed.filter(m => m[0] === cardKind(k).id);
+  const lateCommon = Math.max(...byKind('common').map(m => m[3]));
+  const rare = byKind('rare')[0];
+  const stackerAtTwo = byKind('common').find(m => m[1] === 2);
+  assert.ok(stackerAtTwo[3] <= rare[3], 'the card sitting where the rare is heading leaves first (or together)');
+  assert.ok(lateCommon >= Math.min(...byKind('common').map(m => m[3])));
+});
+
+test('the rarity table is the one source: every card has a row, the old names are filled in from it, and the colours are white, pearl and gold', () => {
+  const c = GB.CONFIG.card;
+  assert.deepEqual(c.rarityOrder, ['common', 'uncommon', 'rare']);
+  GB.CONFIG.card.kinds.forEach(k => assert.ok(c.rarities[k.rarity], `${k.id} has a rarity row`));
+  assert.equal(c.rarity.common.pts, '#ffffff');
+  assert.equal(c.frame.uncommon.color, 0xc4dcf5);
+  assert.equal(c.frame.rare.color, 0xf5c542);
+  assert.equal(GB.CONFIG.showcase.suspenseMs.rare, c.rarities.rare.suspenseMs);
+  assert.equal(GB.cardHeld(c.kinds.find(k => k.rarity === 'common')), false);
+  assert.equal(GB.heldEdge.color(1), 0xc4dcf5, 'the held edge ends on the uncommon pearl');
+  assert.equal(c.kinds.find(k => k.rarity === 'uncommon').rarityLabel, 'Uncommon');
+});
+
+test('the card tray is off the screen when a round starts and slides in when the first card is caught', () => {
+  const { scene } = setup();
+  scene.startRound();
+  assert.equal(scene.cardChips.tray.visible, false);
+  catchCard(scene, 'common');
+  assert.equal(scene.cardChips.trayIn, true);
+  assert.equal(scene.cardChips.tray.visible, true);
+  scene.showMenu();
+  scene.startRound();
+  assert.equal(scene.cardChips.tray.visible, false, 'and a new round starts without it');
+});

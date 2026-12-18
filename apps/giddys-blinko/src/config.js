@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.0.0';
-  GB.BUILD = 29;   // counts up by one with every push to GitHub (28 had gone out before this one) (shown in Settings beside the version)
+  GB.BUILD = 30;   // counts up by one with every push to GitHub (29 had gone out before this one) (shown in Settings beside the version)
 
   GB.CONFIG = {
     width,
@@ -167,15 +167,27 @@
     // rarity (common / uncommon / rare) is shown on the card; it goes with `weight`, the chance this card is the one a chest drops (5 : 2 : 1).
     card: {
       radius: 20, displayW: 32, displayH: 45, restingFriction: 0.9487, bounce: { minSpeed: 80, damping: 0.3, friction: 0.7 },
+      // The reveal: 'suspense' = a common card flips at the catch (as before); an uncommon or rare one is kept face down in a chip by the timer until the end-of-game reveal. 'instant' = "know what you get": every card flips face up the moment it is caught (build 29's behaviour).
+      revealMode: 'suspense',
       backShowMs: 1100,   // the light show on a card's back (sheen, logo fade-in, sparkles) before it turns over
-      reveal: { x: 305, top: 56, w: 81, h: 114 },   // top = where the card's top edge sits, below the top of the score bar (clear of the timer, with a margin under it), whatever its size
-      // How each rarity shows when the card is collected (`pts` = the colour of the name and the points; `slam` = how the points slam down: font size, how far above they start, the screen shake as they land and how long the drop takes; the rarer, the bigger): the colour of its tag, how big the card appears (`scale`), how long it stays (`hold`
-      // ms), its glow behind the card (`aura`, a colour or 'rainbow'), a burst of sparkles and a rain of confetti. Common is a quiet silver
-      // label; uncommon is bigger, green and sparkly; rare is the biggest and gold, with a rainbow aura, a sparkle burst, confetti and a fanfare.
-      rarity: {
-        common:   { tag: 'COMMON',     color: '#dfe8f5', stroke: '#2a3140', pts: '#7fd4ff', slam: { size: 22, from: 70,  shake: 0,     dropMs: 170 }, tagSize: 13, scale: 1,    hold: 1100, aura: null,      auraAlpha: 0,    sparkles: 0,  sparkleColor: null,     confetti: 0 },
-        uncommon: { tag: 'UNCOMMON',   color: '#5dff8a', stroke: '#0b4a1f', pts: '#5dff8a', slam: { size: 32, from: 120, shake: 0.004, dropMs: 150 }, tagSize: 16, scale: 1.2,  hold: 1500, aura: 0x5dff8a,  auraAlpha: 0.55, sparkles: 10, sparkleColor: 0x9dffb8, confetti: 0 },
-        rare:     { tag: '\u2605 RARE! \u2605', color: '#ffd23a', stroke: '#6b3a00', pts: '#ffd23a', slam: { size: 46, from: 190, shake: 0.011, dropMs: 130 }, tagSize: 22, scale: 1.55, hold: 2600, aura: 'rainbow', auraAlpha: 0.9,  sparkles: 26, sparkleColor: null,     confetti: 60 },
+      reveal: { x: 305, top: 56, w: 81, h: 114, drop: 56 },   // top = where the card's top edge sits, below the top of the score bar (clear of the timer, with a margin under it), whatever its size
+      // THE RARITY TABLE: one row per rarity, in order from the most common to the rarest. Everything that depends on a card's rarity reads from here
+      // (the frame in the results tray, the tag and points colours, the reveal's size, glow, sparkles and confetti, how long a held card hangs face down).
+      // To add a rarity (say "epic"): add a row here, give some card in `kinds` that `rarity`, and nothing else needs to change. The colours are the ones
+      // the collection drawer, the text animations and the held-card edge use, so a colour is changed in one place.
+      //   label        the word shown in the collection drawer
+      //   held         true: the card is kept face down in the corner tray until the end reveal (suspense mode); false: it flips at the catch
+      //   frame        the frame round a revealed card in the results tray (colour and line width)
+      //   tag, color, stroke, pts, tagSize   the tag shown with the card, its colours, and the colour of the points slammed down
+      //   slam         how the points slam down: font size, how far above they start, the screen shake as they land, and how long the drop takes
+      //   scale, hold, aura, auraAlpha, sparkles, sparkleColor, confetti   how big the card appears, how long it stays (ms), its glow ('rainbow' or a colour),
+      //                a burst of sparkles and a rain of confetti
+      //   suspenseMs   how long a held card hangs face down, glowing and trembling, before it turns over
+      //   (the chance a card drops is `weight` on each card in `kinds`, 5 : 2 : 1)
+      rarities: {
+        common:   { order: 0, label: 'Common',   held: false, frame: { color: 0xffffff, lw: 1.5 }, tag: 'COMMON',     color: '#ffffff', stroke: '#2a3140', pts: '#ffffff', slam: { size: 22, from: 70,  shake: 0,     dropMs: 170 }, tagSize: 13, scale: 1,    hold: 1100, aura: null,      auraAlpha: 0,    sparkles: 0,  sparkleColor: null,     confetti: 0,  suspenseMs: 0 },
+        uncommon: { order: 1, label: 'Uncommon', held: true,  frame: { color: 0xc4dcf5, lw: 2.5 }, tag: 'UNCOMMON',   color: '#cfe4ff', stroke: '#1c3552', pts: '#cfe4ff', slam: { size: 32, from: 120, shake: 0.004, dropMs: 150 }, tagSize: 16, scale: 1.2,  hold: 1500, aura: 0xa9cdf2,  auraAlpha: 0.55, sparkles: 10, sparkleColor: 0xdcecff, confetti: 0,  suspenseMs: 650 },
+        rare:     { order: 2, label: 'Rare',     held: true,  frame: { color: 0xf5c542, lw: 2.5 }, tag: '\u2605 RARE! \u2605', color: '#ffd23a', stroke: '#6b3a00', pts: '#ffd23a', slam: { size: 46, from: 190, shake: 0.011, dropMs: 130 }, tagSize: 22, scale: 1.55, hold: 2600, aura: 'rainbow', auraAlpha: 0.9,  sparkles: 26, sparkleColor: null,     confetti: 60, suspenseMs: 1100 },
       },
       kinds: [
         { id: 'bahbreh', name: 'Bahbreh', slot: 'cardBahbreh', rarity: 'common', power: 450, defense: 375, weight: 5, holoY: 888 },
@@ -223,9 +235,12 @@
       // charStatsMs: how long a tap on a character's portrait shows that character's own records before the all-time ones return
       // the win percentage shows after recordMinRounds finished rounds (earlier it jumps around too much)
 
+    debug: { testCrate: false },   // test tools: true adds a TEST CARD crate and an ALL NEW switch to test sites only (never the live sites; also ?testcrate=0 hides them). Off for launch.
     // End-of-game card showcase (view/cardShowcase.js): the results hold for holdMs with the cards shown small, then the line drags up, the first
     // card grows and flips, each other card zooms in and slams down; swipe to browse, tap to go back to the results.
-    showcase: { pile: { scale: 0.2, pulseMs: 230, pushMs: 620, stagger: 170, exitMs: 420 },   // pile: where the cards go when you continue: a small pile in the lower right under the results panel (card size = scale of the big card); each card pulses (pulseMs), then pushes off into the distance (pushMs), the next follows `stagger` later; when the results go back to the menu the pile pushes off to the right (exitMs)
+    showcase: {
+      newCardStrip: true,   // suspense reveal: a first-time card spells NEW CARD! on letter tiles in a foam strip (false: the words slam in as plain text)
+      pile: { scale: 0.2, pulseMs: 230, pushMs: 620, stagger: 170, exitMs: 420 },   // pile: where the cards go when you continue: a small pile in the lower right under the results panel (card size = scale of the big card); each card pulses (pulseMs), then pushes off into the distance (pushMs), the next follows `stagger` later; when the results go back to the menu the pile pushes off to the right (exitMs)
       holdMs: 3000, cardW: 214, cardH: 300, tilt: 4, gap: 6, autoContinueSeconds: 10,
       paceShort: 200, paceTall: 390, paceMin: 0.4 },   // the rising and dropping lines: normal pace at a panel height of paceTall or more, quickest (paceMin of the normal time) at paceShort or less
 
@@ -266,7 +281,17 @@
   });
 
   // A collected card is worth its attack (power) and defense added together: 825, 1650 and 2000, the biggest prizes in the game.
-  GB.CONFIG.card.kinds.forEach(k => { k.points = k.power + k.defense; k.rarityLabel = k.rarity.charAt(0).toUpperCase() + k.rarity.slice(1); });
+  // The older names other files read are filled in from the rarity table: card.rarity (the reveal's look), card.frame, showcase.suspenseMs.
+  (() => {
+    const c = GB.CONFIG.card, ids = Object.keys(c.rarities);
+    c.rarity = {}; c.frame = {}; GB.CONFIG.showcase.suspenseMs = {};
+    ids.forEach(id => {
+      const r = c.rarities[id], { order, label, held, frame, suspenseMs, ...look } = r;
+      c.rarity[id] = look; c.frame[id] = frame; GB.CONFIG.showcase.suspenseMs[id] = suspenseMs;
+    });
+    c.rarityOrder = ids.sort((a, b) => c.rarities[a].order - c.rarities[b].order);
+  })();
+  GB.CONFIG.card.kinds.forEach(k => { k.points = k.power + k.defense; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
 
   GB.STATE = Object.freeze({ MENU: 'menu', PLAY: 'play', OUTRO: 'outro', END: 'end' });   // OUTRO: the zoom-in after losing
 })(globalThis.GBlinko = globalThis.GBlinko || {});

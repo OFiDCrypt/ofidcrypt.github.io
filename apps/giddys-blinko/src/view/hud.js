@@ -50,7 +50,7 @@
       this.lostText.setPosition(lostX, top + 14); this.lostTarget.setPosition(lostX, top + 6);
       this.timer.setPosition(width - margin, top + 12);
       this.points.setPosition(margin, top + 42);
-      this.hint.setY(top + 90);
+      this.hint.setY(top + (GB.cardSuspense() ? 120 : 90));   // suspense: under the card tray, with the same gap as the one between the points and the row above
     }
 
     /** The player's best winning time (seconds) and best score (points), or null / 0. The timer glows gold as the round nears the best time, and
