@@ -16,7 +16,7 @@
 (function (GB) {
   'use strict';
 
-  const CHIP_W = 23, CHIP_H = 32, MAX = 4, RIGHT = 8, TOP = 47, CORNER = 7;   // RIGHT: the tray's gap to the right edge; TOP: its top below the top of the score bar; CORNER: both gaps once it is slid into the corner for the game-over close-up
+  const CHIP_W = 23, CHIP_H = 32, MAX = 4, RIGHT = 8, TOP = 47, CORNER = 7, WAIT_MS = 3600;   // RIGHT: the tray's gap to the right edge; TOP: its top below the top of the score bar; CORNER: both gaps once it is slid into the corner for the game-over close-up
 
   GB.cardSuspense = () => GB.CONFIG.card.revealMode === 'suspense';
   GB.cardHeld = kind => GB.cardSuspense() && !!GB.CONFIG.card.rarities[kind.rarity].held;   // from the rarity table
@@ -34,7 +34,7 @@
 
   class CardChips {
     constructor(scene) {
-      this.scene = scene; this.items = []; this.more = null; this.shown = false; this.docking = false; this.pinned = false; this.epoch = 0; this.trayIn = false; this.sliding = false;
+      this.scene = scene; this.items = []; this.more = null; this.shown = false; this.docking = false; this.pinned = false; this.epoch = 0; this.trayIn = false; this.sliding = false; this.pending = 0;
       // Everything lives in one container, so the whole tray can be kept still on the screen while the camera zooms (pin) and can glide into the results (dockInto).
       this.root = scene.add.container(0, 0).setDepth(16.5);
       const key = GB.CardTray.ensure(scene);
@@ -74,6 +74,23 @@
      * then lets go, `landed` runs as it arrives. With nothing to dock to (or nothing caught) it just fades away.
      */
     dockInto(board, landed) {
+      // A card caught in the last moments is still being revealed below the timer: the glide waits (at most WAIT_MS) until it has landed in its slot.
+      const scene = this.scene, epoch = this.epoch, started = scene.time ? scene.time.now : 0;
+      if (this.pending > 0 && scene.time && scene.time.now - started < WAIT_MS) {
+        const tick = () => {
+          if (this.epoch !== epoch) return;   // a new round has begun
+          if (this.pending > 0 && scene.time.now - started < WAIT_MS) scene.time.delayedCall(100, tick); else this.dock(board, landed);
+        };
+        scene.time.delayedCall(100, tick);
+        return;
+      }
+      this.dock(board, landed);
+    }
+
+    /** One card is on its way (a reveal has begun) / has landed or was dropped. The glide to the results waits for the count to reach zero. */
+    expect(n) { this.pending = Math.max(0, this.pending + n); }
+
+    dock(board, landed) {
       const scene = this.scene, root = this.root, b = this.trayBox();
       const finish = () => { this.root.setVisible(false); this.docking = false; if (landed) landed(); };
       if (!this.shown || !board || !this.items.length || !scene.tweens || !GB.Motion.on(scene)) { this.docking = true; finish(); return; }
@@ -227,7 +244,7 @@
     /** Forget every chip (a new round, or back on the home screen). */
     reset() {
       if (this.scene.tweens) this.scene.tweens.killTweensOf(this.root);
-      this.sorting = false; this.sliding = false; this.trayIn = false;
+      this.sorting = false; this.sliding = false; this.trayIn = false; this.pending = 0;
       if (this.scene.tweens && this.tray) this.scene.tweens.killTweensOf(this.tray);
       this.root.setAlpha(1).setScale(1).setPosition(0, 0).setVisible(false);
       this.docking = false; this.pinned = false; this.epoch = (this.epoch || 0) + 1;

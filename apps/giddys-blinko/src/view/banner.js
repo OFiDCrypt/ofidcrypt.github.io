@@ -135,7 +135,7 @@
         }
         const rec = { image, edge, held, kind: t.kind, x, y: cy, w: THUMB_W, h: THUMB_H, key: t.key, backKey: t.backKey, count: null };
         this.thumbs.push(rec);
-        if (t.count > 1) { const n = this.label(x + THUMB_W / 2, cy + THUMB_H / 2, `x${t.count}`, { fontSize: '12px', fontStyle: 'bold', color: '#ffe9a8' }, 0.5); this.cardParts.push(n); this.thumbParts.push(n); rec.count = n; }
+        if (t.count > 1) { const n = this.label(x + THUMB_W / 2, cy + THUMB_H / 2, `x${t.count}`, { fontSize: '12px', fontStyle: 'bold', color: '#ffe9a8' }, 0.5); this.cardParts.push(n); this.thumbParts.push(n); rec.count = n; }   // the x2 count sits on the card's bottom-right corner
       });
       return y;
     }

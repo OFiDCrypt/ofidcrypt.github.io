@@ -296,10 +296,12 @@
     dockFor(kind, held) {
       const chips = this.scene.cardChips;
       chips.revealTray();   // the first card caught: the empty tray slides in from the right
-      let slot = null;
-      const epoch = chips.epoch, stale = () => chips.epoch !== epoch;   // a new round (or the menu) has begun: a card still flying from the old one takes no slot
+      let slot = null, landed = false;
+      chips.expect(1);   // the glide to the results waits for this card to land
+      const epoch = chips.epoch, stale = () => chips.epoch !== epoch;
+      const land = () => { if (!landed) { landed = true; if (!stale()) chips.expect(-1); } };   // a new round (or the menu) has begun: a card still flying from the old one takes no slot
       const prepare = () => { if (!slot && !stale()) slot = chips.add(kind, { held, hidden: true }); };
-      return { prepare, to: () => { prepare(); return slot ? chips.where(slot) : { x: GB.CONFIG.width, y: 0, w: 1, h: 1 }; }, done: () => { prepare(); if (slot) chips.show(slot); } };
+      return { prepare, to: () => { prepare(); return slot ? chips.where(slot) : { x: GB.CONFIG.width, y: 0, w: 1, h: 1 }; }, done: () => { prepare(); if (slot) chips.show(slot); land(); } };
     }
 
     /** Chests: a hit squashes it (a sheep inside makes it shake), then it bursts open (in a puff of smoke if a sheep comes out). */
