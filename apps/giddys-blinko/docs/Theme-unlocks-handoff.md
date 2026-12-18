@@ -36,5 +36,4 @@ Proposal: Trip Sheet's own theme ids use the same names, so `trip-sheet/ocean` m
 5. Partner collections: is "Liquidity UI Partner Palette" the first of several (one per partner app)? If so, each partner gets its own tab and id prefix.
 
 ## Still to build on the Blinko side
-- Repaint the card pictures (falling card, card book, viewer, end-screen pile) in the chosen colours.
 - Show a price or unlock hint on locked tiles once the engine defines one.

@@ -27,7 +27,7 @@
     const watchHooks = { changed };
     const doc = win.document;
     const timers = [];
-    let card = null, held = false, gone = false;
+    let card = null, held = false, gone = false, leaveTimer = null;
 
     const remeasure = () => { if (!gone && refresh) refresh(); };
     const settle = () => {
@@ -36,15 +36,30 @@
       SETTLE_MS.forEach(ms => timers.push((win.setTimeout || setTimeout).call(win, () => { remeasure(); update(); }, ms)));
     };
 
+    const later = (f, ms) => (win.setTimeout || setTimeout).call(win, f, ms);
     function showCard() {
-      if (card || !doc) return;
+      if (!doc) return;
+      if (leaveTimer !== null) { (win.clearTimeout || clearTimeout).call(win, leaveTimer); leaveTimer = null; }
+      if (card) { card.style.transition = 'none'; card.style.opacity = '1'; return; }   // turned sideways again while it was still fading out
       card = doc.createElement('div');
       card.className = 'gb-turn';
-      card.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0616;color:#f3eeff;font:600 18px/1.3 system-ui,sans-serif;text-align:center;padding:24px';
+      card.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0616;color:#f3eeff;font:600 18px/1.3 system-ui,sans-serif;text-align:center;padding:24px;opacity:0;transition:opacity 160ms ease-out';
       card.innerHTML = '<div style="font-size:54px;transform:rotate(-90deg)">&#128241;</div><div>Turn your phone upright to play</div>';
       (doc.body || element).appendChild(card);
+      later(() => { if (card) card.style.opacity = '1'; }, 16);
     }
-    function hideCard() { if (card && card.parentNode) card.parentNode.removeChild(card); card = null; }
+    function removeCard() { if (card && card.parentNode) card.parentNode.removeChild(card); card = null; leaveTimer = null; }
+    /** Upright again: the card keeps covering the game while it re-measures (a phone reports its new size late), then fades away, so the game never shows half-fitted. */
+    function hideCard(instant) {
+      if (!card) return;
+      if (instant || !win.requestAnimationFrame) { removeCard(); return; }
+      if (leaveTimer !== null) return;
+      leaveTimer = later(() => {
+        if (!card) return;
+        card.style.transition = 'opacity 320ms ease-in-out'; card.style.opacity = '0';
+        leaveTimer = later(removeCard, 360);
+      }, 520);
+    }
 
     /** Shows or hides the card and holds or releases the game, to match how the phone is held right now. */
     function update() {
@@ -81,7 +96,7 @@
         unlisten(win, 'orientationchange', onChange);
         unlisten(vv, 'resize', onChange);
         if (ro) ro.disconnect();
-        hideCard();
+        hideCard(true);
       },
     };
   }

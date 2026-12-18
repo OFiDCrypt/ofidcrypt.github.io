@@ -23,6 +23,7 @@
     animations: {
       hero: {
         path: 'assets/themes/rex/hero_sheet.webp', frameWidth: 224, frameHeight: 368, displaySize: 61, yOffset: -17,
+        frontStart: true,   // stands front-on on the home screen and slides off facing front, turning into his walk at the first rope
         hand: { x: -81, y: -106 },   // the raised bulb, in sheet pixels from the frame centre (arm-up side faces left)
         clips: {
           idle: { start: 0, end: 17, fps: 10, repeat: -1 },      // facing front, blinking (played forward then back)
