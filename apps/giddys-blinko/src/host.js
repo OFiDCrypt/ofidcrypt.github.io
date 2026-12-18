@@ -57,6 +57,7 @@
       this.platform = this.options.platform || null;
       const profile = this.options.profile;
       const account = profile && profile.id ? String(profile.id) : 'guest';
+      this.account = account;   // the player's id (or 'guest'), put on card claims
       this.local = GB.Storage.create({ account, platform: this.platform });   // this player's own copy, kept apart per account
       this.storage = this.options.storage || this.local;
       this.assetBase = this.options.assetBase || '';

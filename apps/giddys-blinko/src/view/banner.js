@@ -7,7 +7,8 @@
 (function (GB) {
   'use strict';
 
-  const PANEL_W = 316, PAD = 22, ROW_H = 30, HEAD_H = 26, THUMB_W = 34, THUMB_H = 48, THUMBS_H = 60, SPACE = 5;
+  const PANEL_W = 316, PAD = 22, ROW_H = 30, HEAD_H = 26, THUMB_W = 34, THUMB_H = 48, THUMBS_H = 80, BOARD_SCALE = 1.5;   // the results' tray is the one by the timer, 1.5 times as big
+  const SPACE = 5;
 
   class Banner {
     constructor(scene) {
@@ -25,6 +26,7 @@
       }).setOrigin(0.5).setDepth(5).setVisible(false);
       this.extra = [];   // rows, icons and lines of a results layout
       this.thumbs = [];      // the small cards of a CARDS section: { image, kind, x, y, w, h }
+      this.thumbParts = [];  // the tray and the small cards in it (they can be held back while the card tray from the corner glides in)
       this.cardParts = [];   // everything that belongs to the CARDS section (the showcase keeps these while it fades the rest)
       this.cardsLineY = 0;   // where the CARDS heading sits
       this.headings = [];    // the section heading labels (COINS, CARDS ...): the showcase slides them out to the left
@@ -109,13 +111,31 @@
 
     /** The small card pictures of a results section, side by side from `left` at row `y`. Returns y unchanged: the caller adds the height. */
     drawThumbs(thumbs, y, left) {
-      const scene = this.scene;
+      const scene = this.scene, ts = GB.cardSuspense();
+      // Suspense: the cards sit in a foam tray like the one by the timer, one cut-out each.
+      const g0 = GB.CardTray.GEOM, S = BOARD_SCALE, G = GB.CardTray.geom(Math.max(g0.slots, thumbs.length), g0.slotW * S, g0.slotH * S, g0.gap * S, g0.pad * S);
+      if (ts) {
+        const tray = this.add(scene.add.image(left + G.w / 2, y + 2 + G.h / 2, GB.CardTray.ensure(scene, G)).setDisplaySize(G.w + G.margin * 2, G.h + G.margin * 2).setDepth(4.5));
+        this.cardParts.push(tray); this.thumbParts.push(tray);
+        this.tray = tray;
+      }
       thumbs.forEach((t, i) => {
-        const x = left + THUMB_W / 2 + i * (THUMB_W + 12), cy = y + THUMB_H / 2 + 2;
-        const image = this.add(scene.add.image(x, cy, t.key).setDisplaySize(THUMB_W, THUMB_H).setDepth(5));
-        this.cardParts.push(image);
-        this.thumbs.push({ image, kind: t.kind, x, y: cy, w: THUMB_W, h: THUMB_H });
-        if (t.count > 1) this.cardParts.push(this.label(x + THUMB_W / 2, cy + THUMB_H / 2, `x${t.count}`, { fontSize: '12px', fontStyle: 'bold', color: '#ffe9a8' }, 0.5));
+        const x = ts ? left + G.pad + G.slotW / 2 + i * (G.slotW + G.gap) : left + THUMB_W / 2 + i * (THUMB_W + 12), cy = ts ? y + 2 + G.pad + G.slotH / 2 : y + THUMB_H / 2 + 2;
+        const held = !!t.held && !!t.backKey;   // a card kept face down until the reveal (suspense mode): its back and a gold-and-pearl edge, like its chip by the timer
+        const image = this.add(scene.add.image(x, cy, held ? t.backKey : t.key).setDisplaySize(THUMB_W, THUMB_H).setDepth(5));
+        this.cardParts.push(image); this.thumbParts.push(image);
+        // Suspense: a face-down card has no frame. Once the cards have been revealed they are slammed back into their cut-outs, one after another, and each
+        // gets the frame of its rarity (CONFIG.card.frame) as it lands.
+        let edge = null;
+        const fr = ts && !held && GB.CONFIG.card.frame[t.rarity];
+        if (fr) {
+          edge = this.add(scene.add.graphics().setDepth(5.1));
+          edge.lineStyle(fr.lw, fr.color, 1).strokeRoundedRect(x - THUMB_W / 2 - 1, cy - THUMB_H / 2 - 1, THUMB_W + 2, THUMB_H + 2, 4);
+          this.cardParts.push(edge); this.thumbParts.push(edge);
+        }
+        const rec = { image, edge, held, kind: t.kind, x, y: cy, w: THUMB_W, h: THUMB_H, key: t.key, backKey: t.backKey, count: null };
+        this.thumbs.push(rec);
+        if (t.count > 1) { const n = this.label(x + THUMB_W / 2, cy + THUMB_H / 2, `x${t.count}`, { fontSize: '12px', fontStyle: 'bold', color: '#ffe9a8' }, 0.5); this.cardParts.push(n); this.thumbParts.push(n); rec.count = n; }
       });
       return y;
     }
@@ -137,7 +157,7 @@
     }
 
     /** options: dim = darken the scene behind the panel; fade = fade the panel in. */
-    show(message, { dim = false, fade = false } = {}) {
+    show(message, { dim = false, fade = false, holdCards = false } = {}) {
       const scene = this.scene;
       this.clearExtra();
       this.text.setVisible(true);
@@ -153,7 +173,9 @@
         this.layoutResults(message);
       }
       this.dim.setVisible(dim).setAlpha(dim ? 1 : 0);
-      const fadeTargets = [this.text, this.panel, this.countdown, ...this.extra];
+      const held = holdCards ? this.thumbParts : [];   // the cards wait, unseen, for the tray from the corner (revealCards)
+      const fadeTargets = [this.text, this.panel, this.countdown, ...this.extra].filter(o => !held.includes(o));
+      held.forEach(o => { scene.tweens.killTweensOf(o); o.setAlpha(0); });
       fadeTargets.forEach(p => scene.tweens.killTweensOf(p));
       this.dim.setAlpha(dim ? 1 : 0);
       if (fade) {
@@ -163,8 +185,48 @@
       } else fadeTargets.forEach(p => p.setAlpha(1));
     }
 
+    /** The held-back tray and cards fade in (the tray from the corner has landed on them). */
+    revealCards(ms = 300) {
+      const parts = this.thumbParts.filter(o => o.scene);
+      if (!parts.length) return;
+      if (GB.Motion.on(this.scene) && this.scene.tweens) this.scene.tweens.add({ targets: parts, alpha: 1, duration: ms });
+      else parts.forEach(o => o.setAlpha(1));
+    }
+
+    /**
+     * The second results: the empty tray, which was left at the top of the screen, slams down into its place in the CARDS section, and then the cards
+     * turn over in their cut-outs one after another from left to right, each getting the frame of its rarity as it lands. Needs show(..., { holdCards: true }).
+     */
+    slamCardsIn() {
+      const scene = this.scene, tray = this.tray, motion = GB.Motion.on(scene) && scene.tweens;
+      const all = this.thumbParts.filter(o => o.scene);
+      if (!tray || !motion) { all.forEach(o => o.setAlpha(1)); return; }
+      const to = { x: tray.x, y: tray.y }, from = { x: this.cx, y: scene.showcase && scene.showcase.trayY ? scene.showcase.trayY() : GB.View.top() + 100 };   // where the showcase left it
+      const cards = this.thumbs.filter(t => t.image.scene);
+      all.forEach(o => { if (o !== tray) o.setAlpha(0); });
+      tray.setPosition(from.x, from.y).setAlpha(1).setDepth(12);
+      scene.tweens.add({ targets: tray, x: to.x, y: to.y, duration: 380, ease: 'Quad.easeIn', onComplete: () => {
+        tray.setDepth(4.5);
+        if (scene.cameras && scene.cameras.main && scene.cameras.main.shake) scene.cameras.main.shake(110, 0.004);
+        if (scene.sfx && scene.sfx.thud) scene.sfx.thud();
+        cards.forEach((c, i) => {
+          const img = c.image, delay = 160 + i * 190;
+          img.setTexture(c.backKey || c.key).setDisplaySize(c.w, c.h).setAlpha(1).setScale(img.scaleX, img.scaleY);   // it lies face down in its cut-out first
+          scene.tweens.add({ targets: img, scaleX: 0, delay, duration: 130, ease: 'Sine.easeIn', onComplete: () => {
+            if (scene.sfx && scene.sfx.flip) scene.sfx.flip();
+            img.setTexture(c.key).setDisplaySize(c.w, c.h); const w = img.scaleX; img.scaleX = 0;
+            scene.tweens.add({ targets: img, scaleX: w, duration: 170, ease: 'Sine.easeOut', onComplete: () => {
+              const more = [c.edge, c.count].filter(Boolean);
+              more.forEach(o => o.setAlpha(0));
+              if (more.length) scene.tweens.add({ targets: more, alpha: 1, duration: 220 });
+            } });
+          } });
+        });
+      } });
+    }
+
     clearExtra() {
-      this.thumbs = []; this.cardParts = []; this.headings = [];
+      this.thumbs = []; this.cardParts = []; this.thumbParts = []; this.tray = null; this.headings = [];
       this.extra.forEach(o => { this.scene.tweens.killTweensOf(o); o.destroy(); });
       this.extra = [];
     }
@@ -179,4 +241,5 @@
   }
 
   GB.Banner = Banner;
+  GB.Banner.BOARD_SCALE = BOARD_SCALE;
 })(globalThis.GBlinko = globalThis.GBlinko || {});

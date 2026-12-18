@@ -277,8 +277,29 @@
       } else {   // card_collected
         fx.glow(scene, at.x, at.y - 10, 0xf5c542);
         if (scene.sfx) scene.sfx.card();   // the corner reveal during a round is just the flip shimmer; the fanfare is saved for the end-of-game card screen
-        fx.cardReveal(scene, { backKey: this.key('cardBack'), faceKey: this.key(kind.slot), kind, isNew: !!evt.isNew, ...GB.CONFIG.card.reveal, top: GB.View.top() + GB.CONFIG.card.reveal.top });   // the card hangs below the timer: its top edge 56 below the top of the score bar, wherever that is on this screen
+        const chips = scene.cardChips, suspense = GB.cardSuspense();
+        if (GB.cardHeld(kind)) {   // uncommon and rare (suspense): no reveal now, a sparkle, then it flies to its chip face down
+          fx.sparkle(scene, at.x, at.y - 10, { count: 10, radius: 28, duration: 500, color: 0xf5c542, depth: 19 });
+          const r = GB.CONFIG.card.reveal;
+          fx.heldPreview(scene, { backKey: this.key('cardBack'), x: r.x, top: GB.View.top() + r.top + (suspense ? r.drop : 0), w: r.w, h: r.h, dock: chips ? this.dockFor(kind, true) : null });
+          return;
+        }
+        fx.cardReveal(scene, { backKey: this.key('cardBack'), faceKey: this.key(kind.slot), kind, isNew: !!evt.isNew, ...GB.CONFIG.card.reveal, top: GB.View.top() + GB.CONFIG.card.reveal.top + (suspense ? GB.CONFIG.card.reveal.drop : 0),
+          dock: suspense && chips ? this.dockFor(kind, false) : null });   // the card hangs below the timer: its top edge 56 below the top of the score bar, wherever that is on this screen
       }
+    }
+
+    /**
+     * How a caught card gets into the tray: it takes its slot (an empty chip, `prepare`) only when it starts to fly there, so the tray fills in the order the
+     * cards arrive, not the order they were caught (a common takes longer to show than an uncommon or rare). `to` is asked for again at every frame.
+     */
+    dockFor(kind, held) {
+      const chips = this.scene.cardChips;
+      chips.revealTray();   // the first card caught: the empty tray slides in from the right
+      let slot = null;
+      const epoch = chips.epoch, stale = () => chips.epoch !== epoch;   // a new round (or the menu) has begun: a card still flying from the old one takes no slot
+      const prepare = () => { if (!slot && !stale()) slot = chips.add(kind, { held, hidden: true }); };
+      return { prepare, to: () => { prepare(); return slot ? chips.where(slot) : { x: GB.CONFIG.width, y: 0, w: 1, h: 1 }; }, done: () => { prepare(); if (slot) chips.show(slot); } };
     }
 
     /** Chests: a hit squashes it (a sheep inside makes it shake), then it bursts open (in a puff of smoke if a sheep comes out). */

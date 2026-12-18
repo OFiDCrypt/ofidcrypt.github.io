@@ -28,12 +28,13 @@
       this.busy = true;     // true while an animation owns the screen (taps and swipes are ignored)
       this.tag = this.info = this.aura = null;
       this.down = null;
+      this.trayOut = false; this.trayBase = null; this.strip = null;
     }
 
     /** What was collected, as [{ kind, count, isNew }] in the order of CONFIG.card.kinds (one entry per different card). `owned` is the collection
      *  { cardId: count } from before the round: a card not in it is new. */
     static entries(ids, owned = {}) {
-      return GB.CONFIG.card.kinds.map(kind => ({ kind, count: ids.filter(id => id === kind.id).length, isNew: !(owned[kind.id] > 0) })).filter(e => e.count > 0);
+      return GB.CONFIG.card.kinds.map(kind => ({ kind, count: ids.filter(id => id === kind.id).length, isNew: !!(GB.testNewOn && GB.testNewOn()) || !(owned[kind.id] > 0) })).filter(e => e.count > 0);
     }
 
     get cx() { return GB.CONFIG.width / 2; }
@@ -111,20 +112,41 @@
       glows.forEach((g, i) => this.tween({ targets: g, alpha: 0, y: rules[i].y > lineY ? bottom : top, duration: 760 * k, delay: 150 * k, ease: 'Quad.easeIn' }));
       this.tween({ targets: border, alpha: 0.55, yoyo: true, duration: 150, delay: 640 });   // the edge flares as the rows arrive; done before the panel fades
 
+      // Suspense: every card, the first too, is drawn up out of its cut-out in the tray and slammed down in its turn (next). The panel fades away behind them,
+      // the tray and the cards still in it staying until each has left.
+      if (GB.cardSuspense()) {
+        const stay = banner.thumbParts;
+        banner.thumbs.forEach(t => { if (t.count) this.tween({ targets: t.count, alpha: 0, duration: 260 }); });   // the numbers are on show under the big card, so they leave the tray
+        this.later(420, () => {
+          scene.tweens.killTweensOf(border);
+          this.tween({ targets: [banner.panel, border, ...banner.cardParts.filter(o => !stay.includes(o))], alpha: 0, duration: 400 });
+        });
+        // The tray, with the cards still in it, rises to the top third of the screen, under the score bar (in front of the dimmed picture), so the cards come out of it and forward.
+        if (banner.tray) {
+          const dx = this.cx - banner.tray.x, dy = this.trayY() - banner.tray.y;   // under the score bar, about where "Tap the sky to drop a ball" sits
+          stay.forEach(o => { o.setDepth(12 + (o === banner.tray ? 0 : 0.1)); this.tween({ targets: o, x: o.x + dx, y: o.y + dy, duration: 560, delay: 120, ease: 'Cubic.easeInOut' }); });
+          banner.thumbs.forEach(t => { t.x += dx; t.y += dy; });
+        }
+        this.later(760, () => this.next(0));
+        return;
+      }
+
       // The first card's small picture grows into the middle of the space.
-      const card = this.add(scene.add.image(thumb.x, thumb.y, this.key('cardBack')).setDepth(14));
+      const faceUp = GB.cardSuspense() && !thumb.held;   // a common card already face up on the results (suspense): it grows face up, with no flip
+      const card = this.add(scene.add.image(thumb.x, thumb.y, faceUp ? this.key(first.kind.slot) : this.key('cardBack')).setDepth(14));
       card.setDisplaySize(thumb.w, thumb.h);
-      thumb.image.setVisible(false);
+      thumb.image.setVisible(false); if (thumb.edge) thumb.edge.setVisible(false);
       const sx = card.scaleX, sy = card.scaleY, tx = cfg.cardW / card.width, ty = cfg.cardH / card.height;
-      const show = this.show = GB.CardBack.attach(scene, card);   // a sheen sweeps over the back as it grows, with sparkles; it turns over after
-      if (this.motion()) show.play({ mode: 'glint', ms: 950 });
+      const show = this.show = faceUp ? null : GB.CardBack.attach(scene, card);   // a sheen sweeps over the back as it grows, with sparkles; it turns over after
+      if (show && this.motion()) show.play({ mode: 'glint', ms: 950 });
       const grow = { t: 0 };
       this.tween({ targets: grow, t: 1, duration: 950, ease: 'Quad.easeInOut',
         onUpdate: () => card.setPosition(thumb.x + (this.cx - thumb.x) * grow.t, thumb.y + (this.cy - thumb.y) * grow.t).setScale(sx + (tx - sx) * grow.t, sy + (ty - sy) * grow.t),
         onComplete: () => {
           scene.tweens.killTweensOf(border);
-          this.tween({ targets: [banner.panel, border, ...banner.cardParts.filter(o => o !== thumb.image)], alpha: 0, duration: 400 });
-          this.later(250, () => this.slamNew(first, () => this.later(first.isNew ? 350 : 0, () => this.flip(card, first, () => this.begin(card, first)))));
+          const stay = GB.cardSuspense() ? [thumb.image, banner.tray, ...banner.thumbs.reduce((l, t) => l.concat(t.image, t.edge || []), [])] : [thumb.image];   // suspense: the foam tray and the cards still in it stay, each is drawn up in its turn
+          this.tween({ targets: [banner.panel, border, ...banner.cardParts.filter(o => !stay.includes(o))], alpha: 0, duration: 400 });
+          this.later(250, () => this.slamNew(first, () => this.later(first.isNew ? (this.useStrip() ? 120 : 350) : 0, () => (faceUp ? this.begin(card, first) : this.flip(card, first, () => this.begin(card, first))))));
         } });
     }
 
@@ -138,6 +160,16 @@
       return GB.clamp((frameH - cfg.paceShort) / (cfg.paceTall - cfg.paceShort), cfg.paceMin, 1);
     }
 
+    /**
+     * Where the tray (its middle) rests while the cards come out of it: exactly halfway between the score bar above it (the points line) and the three dots
+     * above the big card, so the space over it and under it is the same.
+     */
+    trayY() {
+      const hud = this.scene.hud, above = hud && hud.points ? hud.points.y + hud.points.height : GB.View.top() + 62;
+      const below = this.cy - GB.CONFIG.showcase.cardH / 2 - 14 - 4;   // the top of the dots
+      return (above + below) / 2;
+    }
+
     key(slot) { return GB.texKey(this.scene.theme, slot); }
 
     /**
@@ -147,6 +179,29 @@
     slamNew(entry, done) {
       if (this.newText) { this.scene.tweens.killTweensOf(this.newText); this.newText.destroy(); this.newText = null; }
       if (!entry.isNew) { if (done) done(); return; }
+      if (GB.cardSuspense() && !this.trayOut) { this.flipTray(true, () => this.slamNewText(entry, done)); return; }   // the tray turns out of the way first
+      this.slamNewText(entry, done);
+    }
+
+    useStrip() { return GB.cardSuspense() && !!GB.CONFIG.showcase.newCardStrip && !!GB.NewCardStrip; }
+
+    /** NEW CARD! on letter tiles in a foam strip where the tray was (the tray is turned out): it turns in and the tiles turn over left to right. */
+    playStrip(done) {
+      if (this.strip) this.strip.destroy();
+      this.strip = new GB.NewCardStrip(this.scene, this.cx, this.trayY(), { motion: this.motion() });
+      this.add(this.strip.root);
+      this.strip.play(done);
+    }
+
+    /** The strip's tiles turn back and the strip turns out (then `then`), so the tray can turn back in the same place. */
+    leaveStrip(then) {
+      const strip = this.strip;
+      this.strip = null;
+      if (strip) strip.leave(then); else if (then) then();
+    }
+
+    slamNewText(entry, done) {
+      if (this.useStrip()) { this.playStrip(done); return; }
       const scene = this.scene, y = this.cy - GB.CONFIG.showcase.cardH / 2 - 44;
       const t = this.newText = this.add(GB.ui.text(scene, this.cx, y, 'NEW CARD!', { fontSize: '34px', fontStyle: 'bold', color: '#ffe36a', stroke: '#7a1d00', strokeThickness: 6 }).setOrigin(0.5).setDepth(31));
       if (t.setShadow) t.setShadow(0, 0, '#ff9a1f', 12, false, true);
@@ -186,15 +241,43 @@
 
     next(i) {
       if (i >= this.entries.length) { this.ready(); return; }
-      const scene = this.scene, cfg = GB.CONFIG.showcase, entry = this.entries[i];
-      const tilt = (i % 2 ? 1 : -1) * (cfg.tilt - 1 + i);
+      this.leaveStrip(() => {
+        if (this.trayOut) this.flipTray(false, () => this.nextCard(i));   // the tray turns back in, in exactly the same place, before the next card comes out of it
+        else this.nextCard(i);
+      });
+    }
+
+    /**
+     * Turn the foam tray (and the cards still in it) edge-on and out of sight, or back in, about its own middle. It is turned out while "NEW CARD!" is
+     * on the screen so the two do not collide, and it comes back in the same place. `then` runs when it has turned.
+     */
+    flipTray(out, then) {
+      const banner = this.scene.banner, tray = banner && banner.tray;
+      if (!tray || !tray.scene || !GB.cardSuspense()) { this.trayOut = false; if (then) then(); return; }
+      const parts = banner.thumbParts.filter(o => o.scene);
+      if (!this.trayBase) this.trayBase = new Map(parts.map(o => [o, { sx: o.scaleX, x: o.x }]));
+      const mid = this.trayBase.get(tray).x;
+      this.trayOut = out;
+      if (!this.motion()) { parts.forEach(o => { const b = this.trayBase.get(o); if (b) o.setScale(out ? 0 : b.sx, o.scaleY).setX(b.x); }); if (then) then(); return; }
+      const clock = { p: out ? 1 : 0 };
+      this.tween({ targets: clock, p: out ? 0 : 1, duration: 190, ease: 'Sine.easeInOut',
+        onUpdate: () => parts.forEach(o => { const b = this.trayBase.get(o); if (b && o.scene) o.setScale(b.sx * clock.p, o.scaleY).setX(mid + (b.x - mid) * clock.p); }),
+        onComplete: () => { if (!out) this.trayBase = null; if (then) then(); } });
+    }
+
+    nextCard(i) {
+      const scene = this.scene, cfg = GB.CONFIG.showcase, entry = this.entries[i], suspense = GB.cardSuspense();
+      const tilt = suspense && i === 0 ? 0 : (i % 2 ? 1 : -1) * (cfg.tilt - 1 + i);
+      const held = suspense && GB.cardHeld(entry.kind);
       if (this.tag) this.tween({ targets: [this.tag, this.info, this.aura, this.newText].filter(Boolean), alpha: 0, duration: 160 });
-      const img = this.add(scene.add.image(this.cx, this.cy - 70, this.key(entry.kind.slot)).setDepth(14 + i).setAlpha(0));
+      // Suspense: the card is drawn up out of its cut-out in the tray (face down if it was held, face up if it was a common); otherwise it rushes in from the camera.
+      const thumb = suspense && scene.banner ? scene.banner.thumbs.find(t => t.kind === entry.kind.id) : null;
+      const img = this.add(scene.add.image(thumb ? thumb.x : this.cx, thumb ? thumb.y : this.cy - 70, this.key(suspense && held ? 'cardBack' : entry.kind.slot)).setDepth(14 + i).setAlpha(thumb ? 1 : 0));   // suspense: an uncommon or rare card is turned over before it lands
       img.setDisplaySize(cfg.cardW, cfg.cardH);
-      const base = img.scaleX, baseY = img.scaleY;
-      img.setScale(base * 2.5, baseY * 2.5).setAngle(-tilt * 3);
-      // Rush toward the camera, hover for a beat, then slam down.
-      this.tween({ targets: img, alpha: 1, scaleX: base * 1.7, scaleY: baseY * 1.7, y: this.cy - 20, angle: -tilt * 1.5, duration: 420, ease: 'Quad.easeOut', onComplete: () => {
+      let base = img.scaleX, baseY = img.scaleY;
+      if (thumb) { img.setScale(thumb.w / img.width, thumb.h / img.height).setAngle(0); thumb.image.setVisible(false); if (thumb.edge) thumb.edge.setVisible(false); }
+      else img.setScale(base * 2.5, baseY * 2.5).setAngle(-tilt * 3);
+      const slam = () => {   // the card drops onto the pile, the ring, the label
         this.tween({ targets: img, scaleX: base * 0.94, scaleY: baseY * 0.94, y: this.cy, angle: tilt, duration: 260, ease: 'Quad.easeIn', onComplete: () => {
           this.cards.push({ image: img, entry, tilt });
           this.index = this.cards.length - 1;
@@ -206,7 +289,44 @@
             this.later(900, () => this.next(i + 1));
           }));
         } });
+      };
+      // Rise toward the camera and hover for a beat (a common is already face up; an uncommon or rare hangs there in its gold-and-pearl edge, glowing, trembling, before it turns), then slam down.
+      const rise = thumb ? { duration: held ? 760 : 560, ease: 'Cubic.easeOut' } : { duration: 420, ease: 'Quad.easeOut' };
+      // Out of the tray at the top: the card hangs a little smaller and lower than a card rushing in from the camera, so the tray above it stays in view.
+      const hs = thumb ? 1.5 : 1.7, hy = thumb ? this.cy + 34 : this.cy - 20;
+      this.hover = { s: hs, y: hy };
+      this.tween({ targets: img, alpha: 1, x: this.cx, scaleX: base * hs, scaleY: baseY * hs, y: hy, angle: -tilt * 1.5, ...rise, onComplete: () => {
+        if (!suspense || !held) { slam(); return; }
+        this.turnOnPile(img, entry, () => { base = cfg.cardW / img.width; baseY = cfg.cardH / img.height; img.setScale(base * hs, baseY * hs); slam(); });
       } });
+    }
+
+    /**
+     * Suspense: turn a card that is hovering face down. A common turns straight away; an uncommon or rare first hangs there with a pulsing glow and a
+     * tremble (UNCOMMON 650 ms, RARE 1100 ms), then turns. `done` runs once the face is showing.
+     */
+    turnOnPile(img, entry, done, onTurn) {
+      const scene = this.scene, rarity = entry.kind.rarity, st = GB.CONFIG.card.rarity[rarity], wait = GB.CONFIG.showcase.suspenseMs[rarity] || 0;
+      const turn = () => {
+        if (onTurn) onTurn();
+        if (scene.sfx) scene.sfx.flip();
+        const swap = () => { img.setTexture(this.key(entry.kind.slot)); };
+        if (!this.motion()) { swap(); done(); return; }
+        const sx = img.scaleX;
+        this.tween({ targets: img, scaleX: 0, duration: 150, ease: 'Sine.easeIn', onComplete: () => {
+          swap(); img.setDisplaySize(GB.CONFIG.showcase.cardW * this.hover.s, GB.CONFIG.showcase.cardH * this.hover.s);
+          const to = img.scaleX; img.scaleX = 0;
+          this.tween({ targets: img, scaleX: to, duration: 190, ease: 'Sine.easeOut', onComplete: done });
+        } });
+      };
+      if (!wait) { turn(); return; }
+      GB.Effects.ensureGlow(scene);
+      const glow = this.add(scene.add.image(this.cx, this.hover.y, 'fx/glow').setDepth(img.depth - 0.5).setBlendMode('ADD').setScale(GB.CONFIG.showcase.cardW * 3 / 128).setAlpha(0));
+      glow.setTint(st.aura === 'rainbow' ? 0xffd23a : (st.aura || 0xf5c542));
+      this.tween({ targets: glow, alpha: 0.8, duration: wait * 0.45, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' });
+      if (this.motion()) this.tween({ targets: img, x: img.x + 3, duration: 55, yoyo: true, repeat: Math.round(wait / 110), ease: 'Sine.easeInOut', onComplete: () => { img.x = this.cx; } });
+      if (scene.sfx && scene.sfx.rattle) scene.sfx.rattle(wait / 1000);
+      this.later(wait, () => { this.tween({ targets: glow, alpha: 0, duration: 160, onComplete: () => glow.destroy() }); turn(); });
     }
 
     ring(kind) {
@@ -248,6 +368,7 @@
 
     ready() {
       const scene = this.scene, n = this.entries.length;
+      this.leaveStrip(() => { if (this.trayOut) this.flipTray(false); });   // the strip turns out, then the (empty) tray turns back in
       this.busy = false;
       const h = GB.View.top() + 0;
       this.hint = this.add(GB.ui.text(scene, this.cx, GB.CONFIG.height - 26, n > 1 ? 'Swipe to browse  \u00b7  Tap to continue' : 'Tap to continue', { fontSize: '14px', color: '#e9e2ff', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5).setDepth(30).setAlpha(0));
@@ -260,6 +381,8 @@
       if (n > 1) {
         this.dots = this.entries.map((_, i) => this.add(scene.add.circle(this.cx + (i - (n - 1) / 2) * 14, this.cy - GB.CONFIG.showcase.cardH / 2 - 14, 4, 0xffffff, 0.35).setDepth(30)));
         this.markDot();
+        this.dots.forEach(d => d.setAlpha(0));   // they fade in, now that the cards are large on screen (and out again as the cards leave)
+        this.tween({ targets: this.dots, alpha: 1, duration: 500, ease: 'Sine.easeOut' });
       }
     }
 

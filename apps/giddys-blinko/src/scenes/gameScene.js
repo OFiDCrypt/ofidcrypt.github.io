@@ -104,6 +104,8 @@
       this.world = new GB.World(this.level, evt => this.onWorldEvent(evt));
       this.stepper = new GB.FixedStepper();
       this.hud = new GB.Hud(this, this.theme);
+      this.testCrate = new GB.TestCrate(this);   // temporary: a crate that gives a test card on each tap (view/testCrate.js)
+      this.cardChips = new GB.CardChips(this);   // the cards caught this round, by the timer (view/cardChips.js)
       this.banner = new GB.Banner(this);
       this.showcase = new GB.CardShowcase(this);   // the end-of-game card animation (view/cardShowcase.js)
       this.outro = new GB.LoseOutro(this);
@@ -245,6 +247,9 @@
       this.leaveGameOver();
       if (this.layoutLate) this.layoutCamera();   // the screen changed shape while a close-up held the camera
       this.hud.setVisible(false);
+      this.cardChips.reset();
+      this.cardChips.setVisible(false);
+      if (this.testCrate) this.testCrate.setVisible(false);
       const owned = this.bridge.getCards(), kinds = GB.CONFIG.card.kinds;
       this.menu.setCardCount(kinds.filter(k => owned[k.id] > 0).length, kinds.length);
       if (this.bridge.getRecord) this.menu.setRecord(this.bridge.getRecord());
@@ -259,6 +264,7 @@
       this.leaveGameOver();
       const seed = this.bridge.newRound();
       this.worldView.clearDynamic();
+      this.cardChips.reset();
       this.world.reset(seed);
       this.stepper.reset();
       this.refreshHud();
@@ -270,6 +276,8 @@
       this.bestScoreAtStart = this.bridge.bestScore();
       this.hud.setBest(this.bridge.storage.getBestTime(), this.bestScoreAtStart);
       this.hud.showHint();
+      this.testCrate.setVisible(true);
+      this.cardChips.setVisible(true);   // the foam tray the caught cards drop into
       this.startedAt = this.time.now;
       this.state = STATE.PLAY;
       this.bridge.emit('round_started', 0, { seed, levelId: this.level.id, levelVersion: this.level.version, themeId: this.theme.id, ballName: this.theme.ballName || 'ball', practice: !!this.bridge.practice });
@@ -283,12 +291,15 @@
       this.refreshHud(w.status);   // the last step ended the round before the counters were redrawn: show the final 15/15 or 30/30, both numbers in the result's colour
       this.hud.stopGlow();
       this.hud.hideHint();
+      this.testCrate.setVisible(false);   // (the card tray stays, kept still on the screen through the close-up, until the results take it in)
       this.newBest = false;
       this.newBestScore = w.points() > 0 && w.points() > (this.bestScoreAtStart || 0);
       const result = this.buildResult(won);
       this.bridge.addResult({ points: w.points(), elapsed: w.elapsed, won, bestStreak: w.bestStreak, themeId: this.theme.id, at: Date.now() });
       if (this.bridge.addRecord) this.bridge.addRecord({ won, bestStreak: w.bestStreak });
       if (this.bridge.addLifetime) this.bridge.addLifetime({ balls: w.caught, coins: w.coinsByKind });
+      const claim = GB.CardClaim.build(w.summary(), this.bridge.account || 'guest');   // placeholder for the server: handed to the host, nothing is sent
+      if (claim) this.bridge.emit('card_claim', w.tick, claim);
       if (this.bridge.addCharRound) this.bridge.addCharRound({ themeId: this.theme.id, won, points: w.points(), elapsed: w.elapsed });
       const text = result;
       const animated = this.settings.animatedGameOver && GB.Motion.on(this);
@@ -351,7 +362,7 @@
       this.cardGain = w.cardsCollected.length ? { count: w.cardsCollected.length, isNew: GB.CardShowcase.entries(w.cardsCollected, this.ownedAtStart || {}).some(e => e.isNew) } : null;   // the badge the home screen shows on CARDS
       if (w.cardsCollected.length) {   // shown as small cards; the showcase grows them (see view/cardShowcase.js)
         const entries = GB.CardShowcase.entries(w.cardsCollected);
-        sections.push({ heading: 'CARDS', headingValue: `+${w.cardPoints()}`, thumbs: entries.map(e => ({ key: GB.texKey(this.theme, e.kind.slot), kind: e.kind.id, count: e.count })) });
+        sections.push({ heading: 'CARDS', headingValue: `+${w.cardPoints()}`, thumbs: entries.map(e => ({ key: GB.texKey(this.theme, e.kind.slot), backKey: GB.texKey(this.theme, 'cardBack'), held: GB.cardHeld(e.kind), rarity: e.kind.rarity, kind: e.kind.id, count: e.count })) });
       }
       if (w.timeBonus() > 0) sections.push({ heading: 'BONUS', rows: [{ label: 'Time bonus', value: w.timeBonus() }] });
       return { title: won ? 'You win!' : 'Game over', subtitle, records, sections, total: w.points(), prompt: 'Tap to continue' };
@@ -400,13 +411,21 @@
       this.state = STATE.END;
       this.endedAt = this.time.now;
       this.resultText = text; this.resultFancy = fancy;
-      this.banner.show(text, { dim: fancy, fade: fancy });
+      const dock = showcase && GB.cardSuspense() && text.sections.some(s => s.thumbs) && this.cardChips.items.length > 0;   // the first results: the card tray from the corner glides into the CARDS section
+      const slamIn = !showcase && GB.cardSuspense() && GB.Motion.on(this) && text.sections.some(s => s.thumbs);   // the second results: the empty tray slams down from the top, then the cards turn over in it
+      this.banner.show(text, { dim: fancy, fade: fancy, holdCards: dock || slamIn });
+      if (slamIn) this.banner.slamCardsIn();
+      if (dock) this.cardChips.dockInto(this.banner.tray ? { x: this.banner.tray.x, y: this.banner.tray.y, s: GB.Banner.BOARD_SCALE, slotOf: id => this.banner.thumbs.findIndex(t => t.kind === id) } : null, () => this.banner.revealCards(200));
+      else if (showcase) this.cardChips.dockInto(null);
       this.autoMenuAt = this.time.now + GB.CONFIG.gameOver.autoMenuSeconds * 1000;
       this.banner.setCountdown(GB.CONFIG.gameOver.autoMenuSeconds);
       if (showcase && this.showcase && text.sections.some(s => s.thumbs)) {
         this.autoMenuAt = null;   // the countdown waits while the cards are shown, and starts again when the panel comes back
         this.banner.countdown.setVisible(false);
-        this.showcase.start(GB.CardShowcase.entries(this.world.cardsCollected, this.ownedAtStart || {}), () => { this.showResult(this.resultText, true, { showcase: false }); });
+        this.showcase.start(GB.CardShowcase.entries(this.world.cardsCollected, this.ownedAtStart || {}), () => {
+          this.resultText.sections.forEach(s => (s.thumbs || []).forEach(t => { t.held = false; }));   // the cards have all been turned over: the results come back with every card face up
+          this.showResult(this.resultText, true, { showcase: false });
+        });
       }
     }
 
@@ -468,6 +487,7 @@
       // The guard stops the Start tap from also dropping a ball.
       if (this.state !== STATE.PLAY || now - this.startedAt < input.startGuardMs) return;
 
+      if (this.testCrate && this.testCrate.hit(this.toGame(pointer.x), this.toGameY(pointer.y))) return;   // the test crate takes the tap
       if (this.onSkyGrip(this.toGame(pointer.x), this.toGameY(pointer.y))) { this.dragSky = true; return; }   // the handle on the line, not a drop
       const gx = this.toGame(pointer.x), gy = Math.max(GB.CONFIG.layout.dropMargin - GB.View.extra, this.toGameY(pointer.y));   // the sky reaches up into the extra height of a tall screen; keep the ball on screen
       if (gy <= GB.View.line() && this.world.drop(gx, gy)) { this.hud.hideHint(); this.sfx.tap(); }
@@ -477,6 +497,7 @@
     // ---- frame loop ----------------------------------------------------
 
     update(_time, delta) {
+      if (this.cardChips) this.cardChips.pin();
       if (this.drawers) this.drawers.update();
       if (this.backdrop) this.backdrop.showGrip(this.state === STATE.PLAY);
       this.stepper.advance(delta / 1000, dt => {
@@ -509,17 +530,24 @@
 
     onWorldEvent(evt) {
       if (evt.type === 'card_collected') {
-        evt.isNew = !(this.bridge.getCards()[evt.data.card] > 0);   // a first copy: the view cheers for it (kept off evt.data, so the event the host gets is unchanged)
+        evt.isNew = !!(GB.testNewOn && GB.testNewOn()) || !(this.bridge.getCards()[evt.data.card] > 0);   // a first copy: the view cheers for it (kept off evt.data, so the event the host gets is unchanged)
         this.bridge.addCard(evt.data.card);
       }   // kept straight away, even if the round is lost
       this.worldView.onEvent(evt);
       this.bridge.emit(evt.type, evt.tick, evt.data);
     }
 
+    /** The points of the cards kept face down this round (suspense reveal). The live points left them out; the end screen adds them with the reveal. */
+    heldCardPoints() {
+      if (!GB.cardSuspense() || this.state === STATE.END) return 0;
+      const byId = {}; GB.CONFIG.card.kinds.forEach(k => { byId[k.id] = k; });
+      return this.world.cardsCollected.reduce((sum, id) => sum + (GB.cardHeld(byId[id]) ? byId[id].points : 0), 0);
+    }
+
     /** `end` is 'won' or 'lost' for the final display after the round, otherwise nothing. */
     refreshHud(end = null) {
       const w = this.world;
-      this.hud.update({ caught: w.caught, lost: w.lost, elapsed: w.elapsed, points: w.points(), ballsToWin: w.ballsToWin, maxLost: w.maxLost, end });
+      this.hud.update({ caught: w.caught, lost: w.lost, elapsed: w.elapsed, points: w.points() - this.heldCardPoints(), ballsToWin: w.ballsToWin, maxLost: w.maxLost, end });
     }
   }
 
