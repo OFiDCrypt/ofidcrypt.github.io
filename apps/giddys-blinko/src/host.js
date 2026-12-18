@@ -139,6 +139,12 @@
     /** Count a finished round: { won, bestStreak }. */
     addRecord(round) { (typeof this.storage.addRecord === 'function' ? this.storage : this.local).addRecord(round); }
 
+    /** Every ball caught and coin collected so far { balls, coins: { CADG, GIDDY } }, from the host's storage if it keeps them (getLifetime / addLifetime), otherwise this device's own. */
+    getLifetime() { return (typeof this.storage.getLifetime === 'function' ? this.storage : this.local).getLifetime(); }
+
+    /** Add a finished round's collection: { balls, coins: { CADG: n, GIDDY: n } }. */
+    addLifetime(round) { (typeof this.storage.addLifetime === 'function' ? this.storage : this.local).addLifetime(round); }
+
     /** One character's own records { wins, losses, bestScore, bestTime }, from the host's storage if it keeps them (getChar / addCharRound), otherwise this device's own. */
     getCharRecord(themeId) { return (typeof this.storage.getChar === 'function' ? this.storage : this.local).getChar(themeId); }
 

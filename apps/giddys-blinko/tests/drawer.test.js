@@ -22,6 +22,7 @@ function setup(options = {}) {
   mock.attach(scene, []);
   scene.preload();
   scene.create();
+  scene.settings.showTabs = 3;   // the tab tests below want both pull tabs showing (the shipped default is off)
   return { scene, bridge, L: scene.drawers.left, R: scene.drawers.right };
 }
 const press = o => { o.handlers.pointerdown(); if (o.handlers.pointerup) o.handlers.pointerup(); };   // a tap: touch down, then up where it began
@@ -591,4 +592,48 @@ test('the gap under the footer line to BACK equals the gap under the header line
   scene.helpScreen.open(scene.theme);
   assert.equal(L.btn.y - (L.g.H - L.g.footH + L.g.bw), L.g.pad, 'footer line to BACK');
   assert.equal(L.screen.layer.y, L.g.pad, 'header line to the first item (at the top of the scroll)');
+});
+
+test('the Leaderboards notice shows a COMING SOON heading, then one card with the level ribbon on the left and the text on the right', () => {
+  const { scene } = setup();
+  scene.openHomeAction('leaderboard');
+  const n = scene.notice, c = n.content;
+  assert.equal(c.level, 1);
+  assert.equal(c.headline, 'Coming soon');
+  assert.equal(c.lead, 'Points that carry over');
+  assert.ok(n.contentH > 0);
+});
+
+test('Settings > Show side tabs: off (the default), left, right or both; the home buttons still open the drawers', () => {
+  const { scene, L, R } = setup();
+  scene.update(0, 16);
+  const shown = () => [L.tab.visible, R.tab.visible];
+  const mode = v => { scene.settings.showTabs = v; scene.drawers.update(); return shown(); };
+  assert.equal(GB.CONFIG.settingsDefaults.showTabs, 0);
+  assert.deepEqual(mode(0), [false, false]);
+  assert.deepEqual(mode(3), [true, true]);
+  assert.deepEqual(mode(1), [true, false]);
+  assert.deepEqual(mode(2), [false, true]);
+  assert.deepEqual(mode(0), [false, false]);
+  scene.openHomeAction('help');
+  scene.drawers.update();
+  assert.equal(L.tab.visible, true, 'an open drawer keeps its tab');
+  scene.drawers.escape(); scene.settings.showTabs = 0;
+});
+
+test('a finished round adds its balls and coins to the lifetime record, shown as a tile on the Leaderboards notice', () => {
+  const { scene, bridge } = setup();
+  const kept = { balls: 5, coins: { CADG: 1 } }, added = [];
+  bridge.getLifetime = () => kept;
+  bridge.addLifetime = round => added.push(round);
+  scene.startRound();
+  const w = scene.world; w.caught = 7; w.coinsByKind = { CADG: 2, GIDDY: 3 }; w.status = 'won';
+  scene.finishRound();
+  assert.deepEqual(added, [{ balls: 7, coins: { CADG: 2, GIDDY: 3 } }]);
+  bridge.getCards = () => ({ bahbreh: 2, laine: 1 });
+  assert.deepEqual(scene.lifetimeStats(), [
+    { icon: 'ball', value: '5', label: 'Balls caught' },
+    { icon: 'coin', value: '1', label: 'Coins collected' },
+    { icon: 'card', value: '3', label: 'Cards collected' },
+  ]);
 });

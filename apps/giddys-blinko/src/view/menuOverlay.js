@@ -181,13 +181,19 @@
     avatarKey(theme) { return GB.texKey(theme, theme.images.avatar ? 'avatar' : 'hero'); }
     accent(theme) { return Number.isFinite(theme.colors.skyZone) ? theme.colors.skyZone : 0xffffff; }
 
-    refreshText() {
+    /** The portrait's own state: dimmed and tinted with the padlock on a locked character. It changes together with the picture, never before it. `alpha: false` leaves the opacity to a fade the caller runs. */
+    paintPortrait(theme, alpha = true) {
+      if (alpha) this.avatar.setAlpha(theme.locked ? 0.5 : 1);
+      if (theme.locked) this.avatar.setTint(0x9a90bd); else this.avatar.clearTint();
+      this.lockBadge.setVisible(!!theme.locked); this.lockIcon.setVisible(!!theme.locked);
+    }
+
+    /** The name, blurb, buttons and dots for the current character. `portrait: false` leaves the picture (and its padlock) alone: a slide to another character changes it when the new picture arrives. */
+    refreshText(portrait = true) {
       const theme = this.theme;
       this.name.setText(theme.character ? theme.character.name : '');
       this.blurb.setText(theme.locked ? 'Coming soon' : theme.character ? theme.character.blurb : '').setColor(theme.locked ? '#f6e7a8' : '#ffffff');
-      this.avatar.setAlpha(theme.locked ? 0.5 : 1);
-      if (theme.locked) this.avatar.setTint(0x9a90bd); else this.avatar.clearTint();
-      this.lockBadge.setVisible(!!theme.locked); this.lockIcon.setVisible(!!theme.locked);
+      if (portrait) this.paintPortrait(theme);
       this.startButton.parts.forEach(o => o.setAlpha(theme.locked ? 0.5 : 1));
       this.dots.set(this.index);
       this.dim.setFillStyle(theme.colors.menuDim, 0.66);
@@ -204,7 +210,7 @@
       this.index = (this.index + dir + n) % n;
       const theme = this.theme, cx = GB.CONFIG.width / 2;
 
-      this.refreshText();
+      this.refreshText(false);   // the picture on screen keeps its own look (dim, padlock) until it has slid away
       this.onChange(theme);
 
       this.stopShake();
@@ -213,6 +219,7 @@
         targets: pair, x: cx - dir * 110, alpha: 0, duration: 110,
         onComplete: () => {
           this.avatar.setTexture(this.avatarKey(theme)).setDisplaySize(160, 160);
+          this.paintPortrait(theme, false);   // the new picture arrives with its own look: tint and padlock now, opacity in the fade below
           pair.forEach(o => { o.x = cx + dir * 110; });
           this.scene.tweens.add({ targets: pair, x: cx, duration: 140, ease: 'Quad.easeOut' });
           this.scene.tweens.add({ targets: [this.ring, this.lockBadge, this.lockIcon], alpha: 1, duration: 140 });

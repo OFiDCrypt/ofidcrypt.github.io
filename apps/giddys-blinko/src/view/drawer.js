@@ -24,7 +24,7 @@
   const TAB_REST_ALPHA = 0.45, TAB_FADE_MS = 300, TAB_RADIUS_PX = 6, TAB_RING_ALPHA = 0.55;   // a closed drawer's pull tab is 45% opaque and fades to/from solid over 0.3 s (core note)
   const TAB_W_PX = 7, TAB_H_PX = 150, TAB_HIT_PX = 30, TAB_HIT_H_PX = 190;
   const CLOSE_PX = 120, CLOSE_FRACTION = 0.25, FLICK_PX = 30, FLICK_PX_PER_MS = 0.5, START_PX = 8, TAP_PX = 6;
-  const FOOT_PX = 70, STAMP_PX = 22, BUTTON_PX = 44, TITLE_PX = 17;   // the footer: the BACK button, then the studio stamp centred underneath it
+  const FOOT_PX = 70, STAMP_PX = 22, BUTTON_PX = 44, TITLE_PX = 17, STAMP_LINE_PX = 14;   // the footer: the BACK button, then the studio stamp centred underneath it
   // The header holds the screen's round icon (the same 36-unit button as on the home screen, whose top edge sits 8 units from the top of the page) to the left of the title,
   // with the same 8 units below it as above, so it is 52 units deep. Game units, not screen pixels, so it matches the home screen exactly.
   const ICON_U = 36, ICON_MARGIN_U = 8, ICON_GAP_U = 10, HEAD_U = ICON_U + 2 * ICON_MARGIN_U;
@@ -138,7 +138,7 @@
       const btnW = g.cw, btnH = u(BUTTON_PX), btnX = g.x0, btnY = H - footH + bw + u(PAD_PX);   // 12 above the button, the same as the body's padding under the header line
       this.btn = { x: btnX, y: btnY, w: btnW, h: btnH };
       this.backHit.setSize(btnW, btnH).setPosition(btnX + btnW / 2, btnY + btnH / 2); this.fit(this.backHit, btnW, btnH);
-      this.stamp.setFontSize(u(12) + 'px').setPosition(g.x0 + g.cw / 2, H - view.insetBottom - u(STAMP_PX) / 2);   // centred under the BACK button
+      this.stamp.setFontSize(u(12) + 'px').setPosition(g.x0 + g.cw / 2, btnY + btnH + u(PAD_PX) + u(STAMP_LINE_PX) / 2);   // centred under the BACK button, the same 12 below the button as above it
       this.backLabel.setFontSize(u(16) + 'px').setPosition(btnX + btnW / 2, btnY + btnH / 2);
       if (this.maskShape && this.maskShape.clear) { this.maskShape.clear(); this.maskShape.fillStyle(0xffffff, 1); this.maskShape.fillRect(0, g.viewTop, W, g.viewH); }
       this.tabHit.setSize(u(TAB_HIT_PX), u(TAB_HIT_H_PX)); this.fit(this.tabHit, u(TAB_HIT_PX), u(TAB_HIT_H_PX));
@@ -382,6 +382,12 @@
       return s.state === 'menu' && !s.doorMoving && !(s.cardBook && s.cardBook.isOpen) && !s.introActive;
     }
 
+    /** Has the player hidden this drawer's pull tab (Settings > Show side tabs: 0 none, the default, 1 left, 2 right, 3 both)? A drawer that is open keeps its tab. */
+    tabHidden(d) {
+      const s = this.scene.settings, v = s && typeof s.showTabs === 'number' ? s.showTabs : 0;
+      return !(v === 3 || (v === 1 && d.side === 'left') || (v === 2 && d.side === 'right'));
+    }
+
     /** Tabs may be touched: shown, and the door is not opening, closing or about to. */
     tabsLive() { const s = this.scene; return this.tabsAllowed() && !s.cardsOpening && !s.doorMoving; }
 
@@ -390,7 +396,7 @@
       if (sc.pendingIconPop && sc.state === 'menu' && !this.list.some(d => d.engaged) && !sc.doorMoving && !sc.introActive && sc.menu && sc.menu.popIcons) { sc.pendingIconPop = false; sc.menu.popIcons(); }
       const allowed = this.tabsAllowed(), live = this.tabsLive(), drag = this.tabDrag && this.tabDrag.drawer;
       this.list.forEach(d => {
-        const open = d.isOpen || d.p > 0, show = open ? true : allowed;   // the other side's drawer being open does not hide this tab
+        const open = d.isOpen || d.p > 0, show = open ? true : allowed && !this.tabHidden(d);   // the other side's drawer being open does not hide this tab
         const target = open || drag === d ? 1 : TAB_REST_ALPHA;   // solid only while its own drawer is open or being dragged
         d.tab.setVisible(show);
         d.tabHit.setVisible(show && (open || live));

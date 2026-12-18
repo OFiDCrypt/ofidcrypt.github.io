@@ -13,6 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.0.0';
+  GB.BUILD = 29;   // counts up by one with every push to GitHub (28 had gone out before this one) (shown in Settings beside the version)
 
   GB.CONFIG = {
     width,
@@ -41,7 +42,7 @@
     },
 
     input: { startGuardMs: 300, endGuardMs: 500 },
-    storage: { bestTimeKey: 'bd_best', cardsKey: 'gb_cards', unseenKey: 'gb_cards_unseen', settingsKey: 'gb_settings', resultsKey: 'gb_results', recordKey: 'gb_record', charsKey: 'gb_chars' },
+    storage: { bestTimeKey: 'bd_best', cardsKey: 'gb_cards', unseenKey: 'gb_cards_unseen', settingsKey: 'gb_settings', resultsKey: 'gb_results', recordKey: 'gb_record', charsKey: 'gb_chars', lifetimeKey: 'gb_lifetime' },
 
     physics: {
       gravity: 500,
@@ -82,7 +83,7 @@
     gameOver: { summaryAfterZoom: true, autoSummarySeconds: 4, autoMenuSeconds: 10, menuFadeMs: 320 },
 
     // Player settings (the Settings screen edits these; a host can keep them on a server).
-    settingsDefaults: { skyZone: 0, animatedGameOver: true, motionEffects: true, soundEffects: true, menuSounds: true, sheepSounds: true, volume: 0.65 },
+    settingsDefaults: { skyZone: 0, showTabs: 0, animatedGameOver: true, motionEffects: true, soundEffects: true, menuSounds: true, sheepSounds: true, volume: 0.65 },
 
     // How the character's pose changes are paced (view only).
     pose: {

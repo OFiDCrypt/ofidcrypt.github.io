@@ -93,6 +93,22 @@
         store.push('record', r);
       },
 
+      /** Everything ever collected on this device: { balls, coins: { [symbol]: how many } }. Counted when a round ends (a round left half way is not counted). */
+      getLifetime() {
+        let r = {};
+        try { r = JSON.parse(get(keys().lifetimeKey)) || {}; } catch (e) { /* ignore */ }
+        const coins = {};
+        Object.keys(r.coins || {}).forEach(s => { coins[s] = +r.coins[s] || 0; });
+        return { balls: +r.balls || 0, coins };
+      },
+      addLifetime({ balls = 0, coins = {} }) {
+        const r = store.getLifetime();
+        r.balls += +balls || 0;
+        Object.keys(coins).forEach(s => { r.coins[s] = (r.coins[s] || 0) + (+coins[s] || 0); });
+        set(keys().lifetimeKey, JSON.stringify(r));
+        store.push('lifetime', r);
+      },
+
       /**
        * Each character's own records, kept apart from the all-time ones (the last-50 results above would forget old rounds):
        * { [themeId]: { wins, losses, bestScore, bestTime } }. bestTime is the fastest WIN in seconds (0 = none yet).
