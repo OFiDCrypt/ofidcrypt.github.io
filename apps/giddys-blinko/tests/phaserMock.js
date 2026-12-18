@@ -55,7 +55,7 @@ function install() {
     scene.cameras = { main: makeObject() };
     scene.textures = { exists: key => textures.has(key) || loaded.includes(key) };
     scene.anims = { made: [], exists(k) { return this.made.includes(k); }, create(c) { this.made.push(c.key); }, generateFrameNumbers: (k, r) => ({ key: k, ...r }) };
-    scene.load = { spritesheet: (key, path, cfg) => { loaded.push(key); scene.sheets = (scene.sheets || []).concat({ key, path, cfg }); }, setBaseURL: base => { scene.baseUrl = base; }, image: (key, path) => { loaded.push(key); scene.loadedPaths = (scene.loadedPaths || []).concat(path); } };
+    scene.load = { on: (name, fn) => { scene.loadHandlers = Object.assign(scene.loadHandlers || {}, { [name]: fn }); }, spritesheet: (key, path, cfg) => { loaded.push(key); scene.sheets = (scene.sheets || []).concat({ key, path, cfg }); }, setBaseURL: base => { scene.baseUrl = base; }, image: (key, path) => { loaded.push(key); scene.loadedPaths = (scene.loadedPaths || []).concat(path); } };
     scene.inputHandlers = {};
     scene.input = { on: (event, cb) => { scene.inputHandlers[event] = cb; if (event === 'pointerdown') scene.pointerHandler = cb; } };
     scene.clock = 0;

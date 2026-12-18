@@ -1073,3 +1073,60 @@ test('Account drawer: tapping an open character switches the home screen to them
   assert.equal(scene.menu.theme.id, 'buster', 'the home screen now shows Buster');
   assert.equal(scene.account.isOpen, false);
 });
+
+// ---- loading failures (build 34) ----
+
+test('a picture that fails to load stops the game from starting and reports the file', async () => {
+  const events = [];
+  const bridge = new GB.HostBridge({ seed: 1, onEvent: e => events.push(e), storage: { getBestTime: () => 0, setBestTime() {} } }, GB.levels.level1, GB.themes.default, null);
+  const scene = new GB.GameScene({ theme: GB.themes.default, level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload();
+  scene.loadHandlers.loaderror({ src: 'assets/cards/a.webp', key: 'a' });
+  scene.create();
+  assert.equal(scene.failed, true);
+  const info = await bridge.whenFailed;
+  assert.deepEqual(info.files, ['assets/cards/a.webp']);
+  assert.doesNotThrow(() => scene.update(0, 16));   // a stopped scene never runs the round
+  let ready = false; bridge.whenReady.then(() => { ready = true; });
+  await new Promise(r => setImmediate(r));
+  assert.equal(ready, false);   // the intro is not told the game is ready
+});
+
+test('with every picture loaded the game starts as before and nothing is reported', async () => {
+  const { scene, bridge } = setup();
+  assert.equal(scene.failed, undefined);
+  let failed = false; bridge.whenFailed.then(() => { failed = true; });
+  await bridge.whenReady;
+  await new Promise(r => setImmediate(r));
+  assert.equal(failed, false);
+});
+
+test('load error words: offline, slow, or files missing, with the file names', () => {
+  const d = GB.LoadError.describe;
+  assert.equal(d({ reason: 'offline' }).title, "YOU'RE OFFLINE");
+  assert.equal(d({ reason: 'files' }, false).title, "YOU'RE OFFLINE");   // no signal wins over the reason
+  assert.equal(d({ reason: 'slow' }, true).title, 'TAKING TOO LONG');
+  const f = d({ reason: 'files', files: ['a.png', 'b.png', 'c.png', 'd.png'] }, true);
+  assert.equal(f.title, "CAN'T REACH THE GAME");
+  assert.match(f.detail, /4 files: a\.png, b\.png, c\.png, \.\.\./);
+  assert.equal(d({ reason: 'files', files: ['a.png'] }, true).detail, 'Could not load 1 file: a.png');
+});
+
+test('the load watcher shows the error once: on a timeout, going offline, or failed files, and never after the game is ready', async () => {
+  const run = async (setupFn) => {
+    const shown = []; let fire = null; const handlers = {};
+    let resolveReady, resolveFailed;
+    const bridge = { whenReady: new Promise(r => { resolveReady = r; }), whenFailed: new Promise(r => { resolveFailed = r; }) };
+    const w = GB.LoadError.watch(bridge, { timeoutMs: 1000, isOnline: () => true, setTimer: fn => { fire = fn; return 1; }, clearTimer: () => { fire = null; }, listen: (n, fn) => { handlers[n] = fn; return () => {}; }, show: i => shown.push(i) });
+    await setupFn({ fire: () => fire && fire(), handlers, resolveReady, resolveFailed });
+    await new Promise(r => setImmediate(r));
+    return { shown, w };
+  };
+  assert.deepEqual((await run(async c => c.fire())).shown, [{ reason: 'slow' }]);
+  assert.deepEqual((await run(async c => c.handlers.offline())).shown, [{ reason: 'offline' }]);
+  const files = (await run(async c => c.resolveFailed({ files: ['x.png'] }))).shown;
+  assert.equal(files.length, 1); assert.equal(files[0].reason, 'files'); assert.deepEqual(files[0].files, ['x.png']);
+  assert.deepEqual((await run(async c => { c.resolveReady(); await new Promise(r => setImmediate(r)); c.fire(); c.handlers.offline && c.handlers.offline(); })).shown, []);   // ready first: nothing shows
+  assert.equal((await run(async c => { c.fire(); c.handlers.offline(); })).shown.length, 1);   // only once
+});
