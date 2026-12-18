@@ -131,3 +131,14 @@ test('each character keeps its own wins, losses, best score and fastest win, apa
     assert.deepEqual(a.getRecord(), { wins: 0, losses: 0, bestStreak: 0 }, 'the all-time record is untouched');
   });
 });
+
+test('the lifetime record adds up every ball caught and every coin collected, per account', () => {
+  withStorage(() => {
+    const a = GB.Storage.create({ account: 'ann' }), g = GB.Storage.create();
+    assert.deepEqual(a.getLifetime(), { balls: 0, coins: {} });
+    a.addLifetime({ balls: 30, coins: { CADG: 1, GIDDY: 4 } });
+    a.addLifetime({ balls: 12, coins: { GIDDY: 2 } });
+    assert.deepEqual(a.getLifetime(), { balls: 42, coins: { CADG: 1, GIDDY: 6 } });
+    assert.deepEqual(g.getLifetime(), { balls: 0, coins: {} }, 'another account is separate');
+  });
+});

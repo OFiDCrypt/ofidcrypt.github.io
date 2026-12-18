@@ -219,7 +219,18 @@
       if (name === 'help') this.helpScreen.open(this.theme, opts);
       else if (name === 'themes') this.themeStore.open(this.theme, opts);
       else if (name === 'leaderboard' && (!GB.CONFIG.player.comingSoon || this.bridge.hasLeaderboard)) this.leaderboard.show(this.theme, opts);
-      else this.notice.show(this.theme, { title: name === 'leaderboard' ? 'Leaderboards' : 'Accounts', icon: name === 'leaderboard' ? 'ui/icon-trophy' : '', message: GB.CONFIG.player.message, headline: 'Coming soon' }, opts);
+      else this.notice.show(this.theme, { title: name === 'leaderboard' ? 'Leaderboards' : 'Accounts', icon: name === 'leaderboard' ? 'ui/icon-trophy' : '', message: GB.CONFIG.player.message, headline: 'Coming soon', ...(name === 'leaderboard' ? { level: 1, lead: 'Points that carry over', entries: [{ icon: 'friends', lead: 'Challenge friends', body: 'Send a friend your best round and see who beats it.' }], stats: this.lifetimeStats() } : {}) }, opts);
+    }
+
+    /** The lifetime record for the Leaderboards notice: balls caught, coins collected (every kind) and cards collected, as ready-to-show numbers. */
+    lifetimeStats() {
+      const fmt = n => Number(n || 0).toLocaleString('en-US'), t = (this.bridge.getLifetime && this.bridge.getLifetime()) || { balls: 0, coins: {} };
+      const cards = this.bridge.getCards ? Object.values(this.bridge.getCards() || {}).reduce((sum, n) => sum + (+n || 0), 0) : 0;
+      return [
+        { icon: 'ball', value: fmt(t.balls), label: 'Balls caught' },
+        { icon: 'coin', value: fmt(Object.values(t.coins || {}).reduce((sum, n) => sum + (+n || 0), 0)), label: 'Coins collected' },
+        { icon: 'card', value: fmt(cards), label: 'Cards collected' },
+      ];
     }
 
     /** What a pull tab opens: Settings on the right; on the left the guide you used last (the Help guide the first time). */
@@ -277,6 +288,7 @@
       const result = this.buildResult(won);
       this.bridge.addResult({ points: w.points(), elapsed: w.elapsed, won, bestStreak: w.bestStreak, themeId: this.theme.id, at: Date.now() });
       if (this.bridge.addRecord) this.bridge.addRecord({ won, bestStreak: w.bestStreak });
+      if (this.bridge.addLifetime) this.bridge.addLifetime({ balls: w.caught, coins: w.coinsByKind });
       if (this.bridge.addCharRound) this.bridge.addCharRound({ themeId: this.theme.id, won, points: w.points(), elapsed: w.elapsed });
       const text = result;
       const animated = this.settings.animatedGameOver && GB.Motion.on(this);
