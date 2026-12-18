@@ -24,6 +24,7 @@
     }
 
     get title() { return 'Leaderboard'; }
+    get icon() { return 'ui/icon-trophy'; }
 
     show(theme, opts) {
       this.status = 'loading';

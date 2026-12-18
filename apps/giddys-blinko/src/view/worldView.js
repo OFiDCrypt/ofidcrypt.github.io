@@ -181,7 +181,7 @@
       this.fire = this.fire || 0;
       this.fire += ((on ? 1 : 0) - this.fire) * (on ? c.fire.fadeIn : c.fire.fadeOut);
       if (!on && this.fire < 0.02) { this.fire = 0; this.world.balls.forEach(b => this.dropGlow(b)); return; }
-      const tiers = c.tiers.length, tier = Math.max(0, c.tiers.findIndex(t => t.x === w.streak.multiplier(w.streak.count)));
+      const tier = Math.max(0, c.tiers.findIndex(t => t.x === w.streak.multiplier(w.streak.count)));
       this.fireTier = Math.min(tier, c.fire.colors.length - 1);
     }
 

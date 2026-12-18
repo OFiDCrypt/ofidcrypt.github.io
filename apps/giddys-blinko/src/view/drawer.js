@@ -4,7 +4,7 @@
  *   right drawer = Settings only.   left drawer = everything else (Help, Theme store, Leaderboard, Profile).
  *   One drawer per side, one open at a time. A 7 x 150 px pull tab in --gz sits on each drawer's inner edge (tap or drag it to open).
  *
- * A drawer is a window with three parts, top to bottom: a header (title, close button), a scroll body and a footer (the BACK button). A menu screen
+ * A drawer is a window with three parts, top to bottom: a header (the screen's icon and title), a scroll body and a footer (the BACK button). A menu screen
  * (GB.OverlayScreen) only fills in the body: it builds its pieces into `screen.layer` and the drawer does the rest (sliding, the shade behind, swipe to close,
  * scrolling, safe areas, colours from the Liquidity UI tokens).
  *
@@ -24,7 +24,10 @@
   const TAB_REST_ALPHA = 0.45, TAB_FADE_MS = 300, TAB_RADIUS_PX = 6, TAB_RING_ALPHA = 0.55;   // a closed drawer's pull tab is 45% opaque and fades to/from solid over 0.3 s (core note)
   const TAB_W_PX = 7, TAB_H_PX = 150, TAB_HIT_PX = 30, TAB_HIT_H_PX = 190;
   const CLOSE_PX = 120, CLOSE_FRACTION = 0.25, FLICK_PX = 30, FLICK_PX_PER_MS = 0.5, START_PX = 8, TAP_PX = 6;
-  const HEAD_PX = 48, FOOT_PX = 66, BUTTON_PX = 44, TITLE_PX = 17;
+  const FOOT_PX = 70, STAMP_PX = 22, BUTTON_PX = 44, TITLE_PX = 17;   // the footer: the BACK button, then the studio stamp centred underneath it
+  // The header holds the screen's round icon (the same 36-unit button as on the home screen, whose top edge sits 8 units from the top of the page) to the left of the title,
+  // with the same 8 units below it as above, so it is 52 units deep. Game units, not screen pixels, so it matches the home screen exactly.
+  const ICON_U = 36, ICON_MARGIN_U = 8, ICON_GAP_U = 10, HEAD_U = ICON_U + 2 * ICON_MARGIN_U;
   const FONT = 'Arial, Helvetica, sans-serif';
   const DEPTH = 13, TAB_DEPTH = 14;
 
@@ -42,8 +45,8 @@
   }
   const PANEL_EASE = bezier(0.2, 0.8, 0.2, 1);    // the core curve, for everything that slides
   const SHADE_EASE = bezier(0.25, 0.1, 0.25, 1);  // CSS `ease`, for the shade
-  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-  const hexNum = c => GB.Tokens.num(c);
+  const { clamp } = GB;
+  const hexNum = GB.Tokens.num;
 
   class Drawer {
     constructor(scene, side, manager) {
@@ -66,19 +69,18 @@
       this.headBg = add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setInteractive();
       this.headLine = add.rectangle(0, 0, 10, 2, 0xffffff).setOrigin(0, 0);
       this.title = GB.ui.text(scene, 0, 0, '', { fontFamily: FONT, fontStyle: 'bold', color: '#ffffff' }).setOrigin(0, 0.5);
-      this.closeIcon = add.graphics();
-      this.closeHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+      this.iconImg = add.image(0, 0, 'ui/icon-gear').setDisplaySize(ICON_U, ICON_U).setVisible(false);
       this.footBg = add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setInteractive();
       this.footLine = add.rectangle(0, 0, 10, 2, 0xffffff).setOrigin(0, 0);
       this.backShape = add.graphics();
       this.backHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+      this.stamp = GB.ui.text(scene, 0, 0, GB.CONFIG.stamp || '', { fontFamily: FONT, color: '#d8d0ee' }).setOrigin(0.5);   // the copyright line, regular weight and muted like Trip Sheet's, in every theme
       this.backLabel = GB.ui.text(scene, 0, 0, 'BACK', { fontFamily: FONT, fontStyle: 'bold', color: '#000000' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
       this.edge = add.rectangle(0, 0, 2, 10, 0xffffff).setOrigin(0, 0);   // the 2 px line on the inner edge only
-      [this.bg, this.headBg, this.footBg, this.closeHit, this.backHit, this.backLabel].forEach(o => { o.isDrawerSurface = true; });
-      this.panel.add([this.bg, this.body, this.headBg, this.headLine, this.title, this.closeIcon, this.closeHit, this.footBg, this.footLine, this.backShape, this.backHit, this.backLabel, this.edge]);
+      [this.bg, this.headBg, this.footBg, this.backHit, this.backLabel].forEach(o => { o.isDrawerSurface = true; });
+      this.panel.add([this.bg, this.body, this.headBg, this.headLine, this.iconImg, this.title, this.footBg, this.footLine, this.backShape, this.backHit, this.backLabel, this.stamp, this.edge]);
 
       const tap = () => { if (scene.sfx) scene.sfx.click(); this.close(); };
-      this.closeHit.on('pointerdown', tap);
       this.backHit.on('pointerdown', tap);
       this.backLabel.on('pointerdown', tap);
 
@@ -111,7 +113,7 @@
     layout() {
       const scene = this.scene, u = px => this.u(px), left = this.side === 'left', view = GB.View, cfg = GB.CONFIG;
       const W = Math.min(u(MAX_PX), cfg.width * WIDTH_FRACTION), H = cfg.height + view.extra, bw = u(BORDER_PX), pad = u(PAD_PX);
-      const headH = view.inset + u(HEAD_PX), footH = view.insetBottom + u(FOOT_PX);
+      const headH = view.inset + HEAD_U, footH = view.insetBottom + u(FOOT_PX) + u(STAMP_PX);
       const before = this.g.W;
       this.g = { W, H, bw, pad, headH, footH, viewTop: headH, viewH: Math.max(1, H - headH - footH), x0: left ? pad : bw + pad, cw: W - bw - 2 * pad };
       const g = this.g;
@@ -124,16 +126,21 @@
       this.footLine.setSize(W, bw).setPosition(0, H - footH);
       this.body.setPosition(0, headH);
       this.title.setFontSize(this.u(TITLE_PX) + 'px');
-      const midY = view.inset + u(HEAD_PX) / 2, closeX = left ? u(26) : W - u(26);
-      this.title.setPosition(left ? u(52) : bw + u(14), midY);
-      this.closeHit.setSize(u(44), u(44)).setPosition(closeX, midY); this.fit(this.closeHit, u(44), u(44));
-      this.closeCentre = { x: closeX, y: midY };
-      const btnW = g.cw, btnH = u(BUTTON_PX), btnX = g.x0, btnY = H - footH + bw + (footH - bw - view.insetBottom - btnH) / 2;
+      const midY = view.inset + HEAD_U / 2;
+      const icon = this.screen && this.screen.icon, textX = (left ? 0 : bw) + u(14);   // icon and title start the same distance in from the screen-side edge on both sides (no close button: BACK, the shade, Escape and dragging close it)
+      this.iconImg.setVisible(!!icon);   // the picture alone, without the home screen button's round plate
+      if (icon) {
+        const ix = textX + ICON_U / 2;
+        if (this.iconImg.setTexture) this.iconImg.setTexture(icon);
+        this.iconImg.setPosition(ix, midY);
+        this.title.setPosition(ix + ICON_U / 2 + ICON_GAP_U, midY);
+      } else this.title.setPosition(textX, midY);
+      const btnW = g.cw, btnH = u(BUTTON_PX), btnX = g.x0, btnY = H - footH + bw + u(PAD_PX);   // 12 above the button, the same as the body's padding under the header line
       this.btn = { x: btnX, y: btnY, w: btnW, h: btnH };
       this.backHit.setSize(btnW, btnH).setPosition(btnX + btnW / 2, btnY + btnH / 2); this.fit(this.backHit, btnW, btnH);
+      this.stamp.setFontSize(u(12) + 'px').setPosition(g.x0 + g.cw / 2, H - view.insetBottom - u(STAMP_PX) / 2);   // centred under the BACK button
       this.backLabel.setFontSize(u(16) + 'px').setPosition(btnX + btnW / 2, btnY + btnH / 2);
       if (this.maskShape && this.maskShape.clear) { this.maskShape.clear(); this.maskShape.fillStyle(0xffffff, 1); this.maskShape.fillRect(0, g.viewTop, W, g.viewH); }
-      const tabH = u(TAB_H_PX);
       this.tabHit.setSize(u(TAB_HIT_PX), u(TAB_HIT_H_PX)); this.fit(this.tabHit, u(TAB_HIT_PX), u(TAB_HIT_H_PX));
       this.paint();
       this.setProgress(this.p, this.sp);
@@ -152,12 +159,8 @@
       const g = this.g;
       this.bg.setFillStyle(n(tk.card)); this.headBg.setFillStyle(n(tk.card)); this.footBg.setFillStyle(n(tk.card));
       this.headLine.setFillStyle(n(tk.line)); this.footLine.setFillStyle(n(tk.line)); this.edge.setFillStyle(n(tk.line));
-      this.title.setColor(tk.ink); this.backLabel.setColor(tk.accInk);
+      this.title.setColor(tk.ink); this.backLabel.setColor(tk.accInk); this.stamp.setColor(tk.mut);
       this.drawTab();
-      if (this.closeIcon.clear) {
-        const { x, y } = this.closeCentre || { x: 0, y: 0 }, r = this.u(7);
-        this.closeIcon.clear().lineStyle(this.u(2.5), n(tk.ink), 1).beginPath().moveTo(x - r, y - r).lineTo(x + r, y + r).moveTo(x + r, y - r).lineTo(x - r, y + r).strokePath();
-      }
       if (this.backShape.clear && this.btn) {
         const b = this.btn;
         this.backShape.clear().fillStyle(n(tk.acc), 1).fillRoundedRect(b.x, b.y, b.w, b.h, tk.legacy ? b.h / 2 : this.u(10));
@@ -300,7 +303,10 @@
       const inBody = y >= this.panel.y + g.viewTop && y <= this.panel.y + g.viewTop + g.viewH;
       const s = this.screen, own = s && s.swipeToClose === false;   // a screen that turns pages with sideways swipes (Help) keeps them
       if (own && inBody && s.swipeStart) { s.swipeStart(x); this.pageTouch = true; }
-      if (this.onControl(p)) return;
+      if (this.onControl(p)) {   // a control keeps a plain tap (it acts on release), but a drag that starts on it scrolls the body
+        if (inBody) this.touch = { x, y, t: Date.now(), mode: null, noSwipe: true, inBody, scroll0: this.scroll, samples: [] };
+        return;
+      }
       if (own && inBody) { this.touch = { x, y, t: Date.now(), mode: null, noSwipe: true, inBody, scroll0: this.scroll, samples: [] }; return; }   // only the header (or the pull tab) closes it
       this.touch = { x, y, t: Date.now(), mode: null, inBody, scroll0: this.scroll, samples: [[Date.now(), x]] };
     }
@@ -380,6 +386,8 @@
     tabsLive() { const s = this.scene; return this.tabsAllowed() && !s.cardsOpening && !s.doorMoving; }
 
     update() {
+      const sc = this.scene;
+      if (sc.pendingIconPop && sc.state === 'menu' && !this.list.some(d => d.engaged) && !sc.doorMoving && !sc.introActive && sc.menu && sc.menu.popIcons) { sc.pendingIconPop = false; sc.menu.popIcons(); }
       const allowed = this.tabsAllowed(), live = this.tabsLive(), drag = this.tabDrag && this.tabDrag.drawer;
       this.list.forEach(d => {
         const open = d.isOpen || d.p > 0, show = open ? true : allowed;   // the other side's drawer being open does not hide this tab

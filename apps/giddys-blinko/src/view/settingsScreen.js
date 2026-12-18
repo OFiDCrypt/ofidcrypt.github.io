@@ -38,6 +38,7 @@
     }
 
     get title() { return 'Settings'; }
+    get icon() { return 'ui/icon-gear'; }
 
     /** One card per option: its name and what it does on the left, the switch on the right. */
     build() {

@@ -1,7 +1,7 @@
 /**
  * The theme store, opened from the easel button on the home screen. It shows card back colour themes as preview tiles in two
  * categories (the Classic collection, the Liquidity UI Partner Palette from Trip Sheet, and Blinko's own menu looks: Blinko Legacy, id blinko/legacy, which changes how the drawers look; available to everyone for now). Blinko Original is the one in use;
- * every other tile is locked behind a padlock and says "Coming soon" until the host unlocks it (bridge.isThemeOwned, fed by the host's
+ * every other tile is locked behind a padlock (a tap makes it lift and shake) until the host unlocks it (bridge.isThemeOwned, fed by the host's
  * `unlockedThemes` option, game.setThemes() or an iframe 'themes' message). Tapping an owned tile chooses it and tells the host
  * (onAction 'theme-selected'); tapping a locked one tells the host (onAction 'unlock-theme'), which may open its own screen.
  * Tiles come from GB.CONFIG.themeStore. Choosing a theme records the choice and every card back repaints in it (GB.CardBack.change, run from bridge.onThemeApplied).
@@ -11,9 +11,12 @@
 
   const TILE_GAP_MS = 45;   // the tiles glide in a little closer together than rows do: there are nine of them
   const COLS = 3, RATIO = 109 / 78;   // a tile is as tall as a card back
+  const BURST_IN = ['classic', 'blinko'];   // the pop when a tile is chosen plays in the Classic and Blinko tabs only
+  const BURST_MS = 480, BURST_SPARKS = 14;
 
   class ThemeStoreScreen extends GB.OverlayScreen {
     get title() { return 'Theme store'; }
+    get icon() { return 'ui/icon-easel'; }
 
     begin(theme) {
       this.tab = 0;
@@ -38,14 +41,15 @@
         parts.push(...chip.parts);
       });
       const top = tabH + u(36);
-      this.caption = this.say(0, tabH + u(12), '', { size: 11, bold: true, color: 'mut', upper: true });
+      // The line under the tabs, in Trip Sheet's section-label style: a small bold upper-case label in muted gold, a bullet, then the note in --ink.
+      this.capLabel = this.say(0, 0, '', { size: 11, bold: true, color: this.tk.legacy ? this.tk.gzs : 'mut', upper: true });
+      this.capDot = this.say(0, 0, '\u2022', { size: 11, bold: true, color: this.tk.legacy ? this.tk.gzs : 'mut' });
+      this.capNote = this.say(0, 0, '', { size: 11, bold: true, color: 'ink' });
+      this.caption = scene.add.container(0, tabH + u(12), [this.capLabel, this.capDot, this.capNote]);
       parts.push(this.caption);
       cols.forEach(c => { const page = []; c.items.forEach((it, n) => page.push(...this.tile(c, it, n, top))); this.pages.push(page); parts.push(...page); });
       const rows = Math.ceil(Math.max(...cols.map(c => c.items.length)) / COLS), gridBottom = top + rows * this.th + (rows - 1) * this.gap;
-      this.toastY = gridBottom + u(22);
-      this.toast = this.say(cw / 2, this.toastY, 'Coming soon', { size: 17, bold: true, color: 'ink', ox: 0.5, oy: 0.5, align: 'center' }).setAlpha(0);
-      parts.push(this.toast);
-      this.contentH = gridBottom + u(44);
+      this.contentH = gridBottom;
       this.showTab(this.tab);
       return parts;
     }
@@ -66,7 +70,8 @@
       if (!owned) { box.add(scene.add.image(0, -8, 'ui/icon-bg').setDisplaySize(34, 34)); box.add(scene.add.image(0, -8, 'ui/lock').setDisplaySize(24, 24)); }
       box.home = { x, y };
       box.pic = img;   // the tappable picture
-      img.on('pointerdown', () => {
+      box.tid = id;
+      this.onTap([img], () => {
         this.stopSweep();   // a tile tapped while the page is still gliding in: everything is in its place first
         if (scene.sfx) scene.sfx.click();
         const data = { id, collection: c.id, name: it.name };
@@ -76,12 +81,42 @@
           const on = !used;
           bridge.setMenuLook(on ? it.id : 'liquidity');
           bridge.action('theme-selected', { ...data, kind: 'menu', selected: on });
+          if (on) { this.pop(id, c.id); scene.pendingIconPop = true; }   // the four top buttons pop too, once the drawer has slid away and they can be seen
           return;
         }
         bridge.setThemes({ selected: id });
         bridge.action('theme-selected', data);
+        this.pop(id, c.id);
       });
       return [box];
+    }
+
+    /** A tile was just chosen: once the store has redrawn (a choice redraws every tile, maybe more than once), the tile now in use pops. Classic and Blinko tabs only. */
+    pop(id, collection) {
+      if (!BURST_IN.includes(collection)) return;
+      const box = this.pages.flat().find(b => b.tid === id);
+      if (box && box.pic) this.burst(box, this.tw, this.th);
+    }
+
+    /**
+     * The pop: a flash fills the chosen tile and a ring of sparks flies outward from its centre, every spark stopping at the tile's own edge (nothing leaves
+     * the button) while it fades. Skipped with Motion effects off.
+     */
+    burst(box, w, h) {
+      const scene = this.scene;
+      if (!GB.Motion.enabled(scene.settings)) return;
+      const hw = w / 2 - 5, hh = h / 2 - 5, colours = [0xffd34d, 0xffffff];   // gold and white, so the sparks stand out from the pink buttons
+      const flash = scene.add.rectangle(0, 0, w - 2, h - 2, 0xffffff, 0.45);
+      box.add(flash);
+      scene.tweens.add({ targets: flash, alpha: 0, duration: 260, ease: 'Quad.easeOut', onComplete: () => flash.destroy() });
+      for (let i = 0; i < BURST_SPARKS; i++) {
+        const a = (i / BURST_SPARKS) * Math.PI * 2 + (i % 2 ? 0.12 : 0), cx = Math.cos(a), sy = Math.sin(a);
+        const reach = Math.min(hw / Math.max(Math.abs(cx), 1e-6), hh / Math.max(Math.abs(sy), 1e-6)) * (i % 2 ? 0.7 : 1);   // the straight-line distance to the tile's edge, so a spark ends inside it
+        const dot = scene.add.circle(0, 0, i % 2 ? 3 : 4.5, colours[i % 3 === 0 ? 0 : 1]);
+        box.add(dot);
+        scene.tweens.add({ targets: dot, x: cx * reach, y: sy * reach, scale: 0.4, duration: BURST_MS, ease: 'Cubic.easeOut', onComplete: () => dot.destroy() });
+        scene.tweens.add({ targets: dot, alpha: 0, delay: BURST_MS * 0.45, duration: BURST_MS * 0.55 });   // bright until near the edge, then gone
+      }
     }
 
     /** The tile rises toward the player, grows and settles back (a happy bounce for an owned tile, the first half of the "not yet" reply for a locked one). */
@@ -96,7 +131,7 @@
       scene.tweens.add({ targets: box, scale: 1.32, y: y - 14, duration: 170, ease: 'Quad.easeOut', yoyo: true, hold: locked ? 420 : 60, onComplete: () => box.setPosition(x, y).setScale(1) });
     }
 
-    /** A tap on a locked tile: the "not yet" rattle, the tile lifts and grows, shakes sideways while it is up, and "Coming soon" shows for a moment. */
+    /** A tap on a locked tile: the "not yet" rattle, the tile lifts and grows and shakes sideways while it is up. */
     soon(box) {
       const scene = this.scene, { x, y } = box.home;
       if (scene.sfx && scene.sfx.rattle) scene.sfx.rattle(0.35);
@@ -108,10 +143,6 @@
           box.x = x + kf[a] + (kf[a + 1] - kf[a]) * (i - a);
         }, onComplete: () => { box.x = x; } });
       }
-      scene.tweens.killTweensOf(this.toast);
-      this.toast.setAlpha(1).setScale(1).setY(this.toastY);
-      scene.tweens.add({ targets: this.toast, y: this.toastY - 10, scale: 1.2, duration: 160, ease: 'Quad.easeOut', yoyo: true, hold: 500 });
-      scene.tweens.add({ targets: this.toast, alpha: 0, delay: 1100, duration: 400 });
     }
 
     /** A tap on a tab: its tiles glide in from the side it is on, like turning a page of the help guide. */
@@ -127,7 +158,15 @@
       this.tab = i;
       this.pages.forEach((p, k) => p.forEach(o => o.setVisible(k === i)));
       this.tabs.forEach((t, k) => t.setOn(k === i));
-      this.caption.setText(i === 0 ? 'Card back colours \u00b7 more coming soon' : i === 1 ? 'Colours from Trip Sheet \u00b7 coming soon' : GB.CONFIG.themeStore.collections[i].caption);
+      const c = GB.CONFIG.themeStore.collections[i], label = c.label || 'Card backs', note = c.note || '';
+      this.capLabel.setText(label.toUpperCase());
+      this.capNote.setText(note);   // sentence case, as written
+      const w = typeof this.capLabel.width === 'number' ? this.capLabel.width : 0;
+      const gap = this.u(7), dw = typeof this.capDot.width === 'number' ? this.capDot.width : 0;   // the same gap each side of the bullet
+      this.capDot.setX(w + gap);
+      this.capNote.setX(w + gap + dw + gap);
+      const room = this.cw - (w + 2 * gap + dw), nw = typeof this.capNote.width === 'number' ? this.capNote.width : 0;   // a long note shrinks a little rather than run off the edge
+      if (this.capNote.setFontSize) this.capNote.setFontSize(this.u(11) * (nw > room && room > 0 ? room / nw : 1) + 'px');
     }
   }
 

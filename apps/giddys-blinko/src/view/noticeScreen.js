@@ -6,12 +6,13 @@
   'use strict';
 
   class NoticeScreen extends GB.OverlayScreen {
-    show(theme, { title, message, headline }, opts) {
-      this.content = { title, message, headline };
+    show(theme, { title, message, headline, icon }, opts) {
+      this.content = { title, message, headline, icon };
       this.open(theme, opts);
     }
 
     get title() { return this.content ? this.content.title : ''; }
+    get icon() { return (this.content && this.content.icon) || ''; }
 
     build() {
       const c = this.content, text = String(c.message || ''), cut = text.search(/[.!?\n]\s/);   // without a headline, the first sentence is the bold line

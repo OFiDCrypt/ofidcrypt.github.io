@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const GB = require('../src/sim/node.js');
+require('../src/core/math.js');
 require('../src/core/view.js');
 require('../src/view/cardBack.js');
 

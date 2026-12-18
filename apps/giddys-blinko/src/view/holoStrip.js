@@ -34,7 +34,7 @@
       const k = src.width / ART.w;
       const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
       const t2 = tmp.getContext('2d');
-      const clamp01 = v => Math.min(1, Math.max(0, v));
+      const { clamp01 } = GB;
       // The light travels from the top left corner down towards the bottom right (a gentle slant along the strip).
       const ang = 60 * Math.PI / 180, dx = Math.cos(ang), dy = Math.sin(ang), cx = W / 2, cy = H / 2;
       const proj = [[0, 0], [W, 0], [0, H], [W, H]].map(q => (q[0] - cx) * dx + (q[1] - cy) * dy), lo = Math.min(...proj), hi = Math.max(...proj);

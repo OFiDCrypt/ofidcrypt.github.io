@@ -23,7 +23,7 @@
   };
   const CLASSIC_W = 30;   // the Classic style's default strength
 
-  const hex2 = n => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, '0');
+  const hex2 = GB.Color.hex2;
   /** hsl (h in degrees, s and l in percent) -> '#rrggbb'. */
   function hsl(h, s, l) {
     s /= 100; l /= 100;

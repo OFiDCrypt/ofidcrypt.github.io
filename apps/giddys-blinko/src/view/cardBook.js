@@ -25,7 +25,7 @@
 
     /** owned = { cardId: count }; unseen = { cardId: how many of them are new since the last visit }. Rebuilds the screen each time it opens so counts are current. */
     show(theme, owned, unseen = {}) {
-      const { width, height } = GB.CONFIG;
+      const { width } = GB.CONFIG;
       const kinds = GB.CONFIG.card.kinds;
       const key = slot => GB.texKey(theme, slot);
       this.theme = theme;

@@ -14,8 +14,7 @@
   'use strict';
 
   const SMALL = { w: 214, h: 300 }, COUNTDOWN = 5, SHADE = 0.8, IDLE_MS = 5000, SWIPE_PX = 45, UP_PX = 60, TAP_PX = 12, PLAY_MS = 900;   // PLAY_MS: a finger down longer than this is playing with the tilt and the light, not swiping
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const clamp01 = v => Math.min(1, Math.max(0, v));
+  const { lerp, clamp01 } = GB;
 
   class CardViewer {
     /** `onClose` runs once the viewer has gone (the collection screen is underneath). */

@@ -8,10 +8,11 @@
 (function (GB) {
   'use strict';
 
+  const TAP_SLOP = 10;   // how far (screen pixels) a finger may wander and still be a tap
+
   // The glide each piece makes when a page turns: 40 units in 260 ms, the next one 80 ms later.
   const GLIDE_MS = 260, GLIDE_PX = 40, FIRST_MS = 60, GAP_MS = 80;
-  const clamp01 = v => Math.min(1, Math.max(0, v));
-  const quadOut = t => t * (2 - t);
+  const { clamp01, easeOut: quadOut } = GB;
 
   class OverlayScreen {
     /** side: 'left' (the default) or 'right'. */
@@ -26,6 +27,8 @@
 
     /** The title in the drawer's header. */
     get title() { return ''; }
+    /** The picture beside the title in the drawer's header: the same round icon as the home screen button that opens it ('' for none). */
+    get icon() { return ''; }
     /** CSS pixels -> game units. */
     u(px) { return px * (this.unit || 1); }
 
@@ -135,10 +138,28 @@
       self.setOn = v => { self.on = !!v; paint(); return self; };
       self.setTint = () => self;
       const tap = () => { if (scene.sfx && !silent) scene.sfx.click(); if (onClick) onClick(); };
-      hit.on('pointerdown', tap);
-      label.on('pointerdown', tap);
+      this.onTap([hit, label], tap);
       paint();
       return self;
+    }
+
+    /**
+     * Run `fn` when a touch on one of `objs` ends as a tap. A control acts on release, not on touch-down, and only if the finger has stayed put
+     * (within TAP_SLOP screen pixels): a touch that starts on a tile or button and drags is a scroll of the drawer, never a press. The drawer starts
+     * that scroll itself (see Drawer.down).
+     */
+    onTap(objs, fn) {
+      objs.forEach(o => {
+        o.on('pointerdown', p => { o.tapFrom = p ? { x: p.x, y: p.y } : null; o.tapLive = true; });
+        o.on('pointerup', p => {
+          if (!o.tapLive) return;
+          o.tapLive = false;
+          const s = o.tapFrom;
+          if (s && p && Math.hypot(p.x - s.x, p.y - s.y) > TAP_SLOP) return;
+          fn(p);
+        });
+        o.on('pointerupoutside', () => { o.tapLive = false; });
+      });
     }
 
     // ---- the glide a page makes when it turns -------------------------------------------------------------------------------------------------------
