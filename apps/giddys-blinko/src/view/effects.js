@@ -262,7 +262,7 @@
       x = Math.min(x, GB.CONFIG.width - 8 - num.width / 2); num.x = x;   // a big number beside the right edge slides left to stay on screen
       const toScore = () => {
         const hud = scene.hud;
-        const done = () => { num.destroy(); if (hud) hud.fx.points(kind.points, { color: st.pts, size: 22 }); };
+        const done = () => { num.destroy(); if (hud) hud.fx.points(kind.points, { color: st.pts }); };
         if (!hud) { scene.tweens.add({ targets: num, alpha: 0, duration: 250, onComplete: done }); return; }
         scene.tweens.add({ targets: num, x: 14 + num.width * 0.22, y: hud.dy + 66, scale: 0.55, duration: 480, delay: 380, ease: 'Cubic.easeInOut', onComplete: done });
       };

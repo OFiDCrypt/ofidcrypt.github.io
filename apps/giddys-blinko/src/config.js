@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.0.0';
-  GB.BUILD = 30;   // counts up by one with every push to GitHub (29 had gone out before this one) (shown in Settings beside the version)
+  GB.BUILD = 31;   // counts up by one with every push to GitHub (30 had gone out before this one) (shown in Settings beside the version)
 
   GB.CONFIG = {
     width,
@@ -147,6 +147,8 @@
       swingSteps: 3,                          // the targets reach full green / red when moved this far from the start value
       bestNotice: { size: 19, gap: 12, slideMs: 260, holdMs: 1700 },   // "New Best Time!" / "New Best Score!": slide in from the right on the points line, hold, slide out; two at once play one after the other
       bestGlow: { seconds: 10, scoreShare: 0.85, color: '#ffd34d', pulseMs: 1300 },   // the timer glows gold, softly and slowly, this many seconds before the personal best time; the points glow the same way from `scoreShare` of the best score
+      // The +points pop-up beside the score grows with what it is worth: the biggest tier whose `from` the points reach. size: its text size; grow: how big it pops (0: it just rises and fades).
+      pointsPop: [{ from: 0, size: 20, grow: 0 }, { from: 100, size: 30, grow: 1.7 }, { from: 1000, size: 40, grow: 1.9 }],
       streakBonus: { color: '#7df9ff', stroke: '#00364d', size: 17 },   // the "2x POINTS" line under the streak: smaller, a cool colour against the warm streak
     },
 
