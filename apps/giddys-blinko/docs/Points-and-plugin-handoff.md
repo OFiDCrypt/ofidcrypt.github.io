@@ -92,7 +92,7 @@ Kinnected has its own user IDs that are not tied to Trip Sheet, so pass whicheve
 ## 9. Where things live
 Source of truth: GitHub `OFiDCrypt/ofidcrypt.github.io`, folder `apps/giddys-blinko/`, branches `redesign` (work) and `site-beta` (staging). **`main` is the old Unity site and must never be overwritten.** Live at GiddysBlinko.com and GiddysBlinko.ca. Tests: `node --test` in the folder.
 
-## 6. Cards and the blockchain (not built yet)
+## 10. Cards and the blockchain (not built yet)
 
 Nothing in the game touches a wallet or a chain. It only fixes the shape of what a server would receive. Full detail: `docs/Card-claims.md`.
 
@@ -109,7 +109,7 @@ Questions for the engine team:
 4. How does a claim wait while the player is offline?
 5. Is a card minted automatically, or only when the player asks?
 
-## 7. The Account drawer: what it needs from the account side (built Dec 18, 2026)
+## 11. The Account drawer: what it needs from the account side (built Dec 18, 2026)
 The profile picture on the home screen opens an Account drawer (`src/view/accountScreen.js`). It already shows what the game can know on its own (this device's best time, record and best score, cards found, the chosen card back, which characters are open). Everything else it takes from the host, so these are the account details Trip Sheet / the engine would need to give it:
 
 | Needed | How it arrives | What the drawer does with it |
@@ -125,6 +125,6 @@ Questions for the Trip Sheet side: which sign-in does a Trip Sheet account use, 
 
 
 
-### Pulse box: what we need to call the Server "up"
+### 11a. Pulse box: what we need to call the Server "up"
 
 The Account drawer has a Pulse box (Connection, GitHub, Server, Solana). Connection, GitHub and Solana the game checks itself. The **Server** row pings the Railway server's address (`CONFIG.pulse.serverUrl`; any answer counts as up). A host can overrule it with `game.setServerStatus('online' | 'offline')`. If the points engine lives somewhere else, or "up" should mean more than "answers" (for example the last save or leaderboard request worked), tell us the health-check address and we will point the game at it.
