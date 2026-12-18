@@ -1134,13 +1134,14 @@ test('the load watcher shows the error once: on a timeout, going offline, or fai
 test('Account Pulse box: connection, GitHub, server and Solana follow the live state', async () => {
   const { scene, bridge } = setup();
   const calls = [];
-  bridge.pulse.fetch = async url => { calls.push(url); if (/solana/.test(url)) return { ok: true, json: async () => ({ result: 'ok' }) }; return { ok: true }; };
+  bridge.pulse.fetch = async (url, o) => { calls.push([url, o]); if (/solana/.test(url)) return { ok: true, json: async () => ({ result: 'ok' }) }; return { ok: true }; };
   scene.openDrawerScreen('profile');
   await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
   let rows = scene.account.pulseRows();
   assert.deepEqual(rows.map(r => r.name), ['Connection', 'GitHub', 'Server', 'Solana']);
-  assert.deepEqual(rows.map(r => r.text), ['Online', 'Reachable', 'Not connected yet', 'Healthy']);
-  assert.ok(calls.some(u => /manifest\.webmanifest\?ping=/.test(u)), 'the site check skips the saved copy');
+  assert.deepEqual(rows.map(r => r.text), ['Online', 'Reachable', 'Connected', 'Healthy']);
+  assert.ok(calls.some(([u]) => /manifest\.webmanifest\?ping=/.test(u)), 'the site check skips the saved copy');
+  assert.ok(calls.some(([u, o]) => /railway\.app/.test(u) && o.mode === 'no-cors'), 'the server is pinged without needing its permission (no-cors)');
   bridge.setOnline(false);
   rows = scene.account.pulseRows();
   assert.equal(rows[0].text, 'Offline'); assert.equal(rows[0].tone, 'warn');
@@ -1149,11 +1150,21 @@ test('Account Pulse box: connection, GitHub, server and Solana follow the live s
   bridge.setOnline(true);
   await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
   rows = scene.account.pulseRows();
-  assert.deepEqual([rows[1].text, rows[3].text], ['Cannot be reached', 'Cannot be reached']);
-  bridge.setServerStatus('online');   // only the host knows its own server
+  assert.deepEqual([rows[1].text, rows[2].text, rows[3].text], ['Cannot be reached', 'Cannot be reached', 'Cannot be reached']);
+  assert.equal(rows[2].text, 'Cannot be reached');
+  bridge.setServerStatus('online');   // a host that knows better wins
   assert.equal(scene.account.pulseRows()[2].text, 'Connected');
-  bridge.setServerStatus('offline');
-  assert.equal(scene.account.pulseRows()[2].text, 'Cannot be reached');
   bridge.setServerStatus(null);
-  assert.equal(scene.account.pulseRows()[2].text, 'Not connected yet');
+  assert.equal(scene.account.pulseRows()[2].text, 'Cannot be reached');
+});
+
+test('Pulse: Solana asks the server first (private RPC), then falls back to the public RPC', async () => {
+  const { bridge } = setup();
+  const p = bridge.pulse, urls = [];
+  p.fetch = async url => { urls.push(url); if (/solana-health/.test(url)) return { ok: true, json: async () => ({ status: 'down' }) }; return { ok: true, json: async () => ({ result: 'ok' }) }; };
+  assert.equal(await p.checkSolana(), 'down');   // the server says Solana is down: believed, no second opinion
+  assert.equal(urls.length, 1);
+  p.fetch = async url => { urls.push(url); if (/solana-health/.test(url)) throw new Error('cors'); return { ok: true, json: async () => ({ result: 'ok' }) }; };
+  assert.equal(await p.checkSolana(), 'ok');     // server unreachable: the public RPC answers
+  assert.ok(urls.some(u => /mainnet-beta/.test(u)));
 });

@@ -118,7 +118,7 @@
       });
     }
 
-    /** The Pulse box's rows: the phone's connection, GitHub (where the game is served from), the host's own server (the points engine; reported by the host) and Solana. tone: ok | warn | idle. */
+    /** The Pulse box's rows: the phone's connection, GitHub (where the game is served from), the points/redeem server (pinged; a host can overrule it) and Solana. tone: ok | warn | idle. */
     pulseRows() {
       const b = this.scene.bridge, p = b.pulse, word = (v, good, bad) => v === 'ok' ? { text: good, tone: 'ok' } : v === 'down' ? { text: bad, tone: 'warn' } : v === 'checking' ? { text: 'Checking...', tone: 'idle' } : { text: b.online ? 'Not checked yet' : 'Waiting for a connection', tone: 'idle' };
       return [

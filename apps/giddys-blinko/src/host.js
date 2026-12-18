@@ -9,6 +9,7 @@
  *     seed: undefined,                // fix the seed for testing; default is random per round
  *     storage: { getBestTime, setBestTime, getCards, addCard, getSettings, setSettings },  // optional: keep these on your server
  *     platform: { name, available(), use(name) },   // optional: the host's adapter ('user', 'db', 'downloads'); see core/platform.js
+ *     serverUrl: 'https://...',         // optional: your own server's address for the Pulse box to ping (default: the Giddy price/redeem server on Railway)
  *     solanaRpc: 'https://...',         // optional: the Solana RPC the Pulse box asks (default: the public mainnet-beta one)
  *     onLoadFail: info => true,         // optional: the game could not finish loading ({ reason: 'offline'|'slow'|'files', files }); return true to show your own screen, else the game shows TRY AGAIN
  *     splash: false,                    // optional: skip the Liquidity UX Games intro; sponsors: [{ name, image }] adds sponsor slides
@@ -70,7 +71,7 @@
       this.pendingSeed = null;
       this.whenReady = new Promise(resolve => { this.markReady = resolve; });
       this.online = typeof navigator === 'undefined' || navigator.onLine !== false;   // does the phone have a connection (kept up to date by mount)
-      this.pulse = new GB.Pulse({ assetBase: this.assetBase, solanaRpc: this.options.solanaRpc });   // is the site, and Solana, reachable (Account drawer's Pulse box)
+      this.pulse = new GB.Pulse({ assetBase: this.assetBase, solanaRpc: this.options.solanaRpc, serverUrl: this.options.serverUrl });   // is the site, and Solana, reachable (Account drawer's Pulse box)
       this.onStatusChanged = null;   // the scene redraws the Account Pulse box when this fires
       this.pulse.onChange = () => { if (this.onStatusChanged) this.onStatusChanged(); };
       this.whenFailed = new Promise(resolve => { this.markFailed = resolve; });   // resolved by the scene when pictures did not load: { files: [...] } (the load error screen shows)   // resolved by the scene once the home screen is drawn (the intro waits for it)

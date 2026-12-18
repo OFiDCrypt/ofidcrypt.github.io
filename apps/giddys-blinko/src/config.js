@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.0.0';
-  GB.BUILD = 36;   // counts up by one with every push to GitHub (35 had gone out before this one) (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 38;   // counts up by one with every push to GitHub (37 had gone out before this one) (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -255,7 +255,7 @@
     menuTheme: 'legacy',   // the look of the drawers when nothing else is chosen: 'legacy' (Blinko Legacy: the original purple menus and pill buttons, the default for now) or 'liquidity' (core Gold). Players switch with the BLINKO tile; a mount option menuTheme or a saved choice overrides it
     access: { lockedCharacters: ['buster', 'rex'], productionHosts: ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'www.giddysblinko.ca'] },
 
-    pulse: { serverFile: 'manifest.webmanifest', solanaRpc: 'https://api.mainnet-beta.solana.com', timeoutMs: 6000, everyMs: 20000 },   // the Account drawer's Pulse box: which file proves the site is up, which Solana RPC to ask, how long to wait, how often to re-check while open
+    pulse: { serverFile: 'manifest.webmanifest', serverUrl: 'https://giddy-key-swaps-production.up.railway.app/', solanaHealthUrl: 'https://giddy-key-swaps-production.up.railway.app/api/solana-health', solanaRpc: 'https://api.mainnet-beta.solana.com', timeoutMs: 6000, everyMs: 20000 },   // the Account drawer's Pulse box: which file proves the site is up, which Solana RPC to ask, how long to wait, how often to re-check while open
     loadTimeoutMs: 25000,   // the game must finish loading within this long, else the load error screen (TRY AGAIN) shows
     splash: { enabled: true, seconds: 6, sponsorSeconds: 2.5, sponsors: [], brand: { word: 'LIQUIDITY', sub: 'UX GAMES' } },
 
