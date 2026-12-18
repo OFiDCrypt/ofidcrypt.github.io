@@ -1,0 +1,261 @@
+/**
+ * The Account drawer (opened by the picture and name on the home screen): who is playing and what they have, on one scrolling page.
+ *
+ *   Profile    picture and name; "Signed in" or "Playing on this device only". A host that passes `profile.level` (and `profile.points`) gets the level
+ *              ribbon and the points; the engine owns those numbers, so the game never makes them up.
+ *   Sign in    guests only: one button per partner app. A tap goes to the host as onAction('sign-in', { provider }); without a host it says COMING SOON.
+ *   Record     best time, wins-losses and best score (this device, or the account once a host stores them there).
+ *   Rank       a shortcut to the leaderboard, with "You are #n" when the host's rankings include the player.
+ *   Cards      how many are found, and a button for the collection.
+ *   Card back  the colour chosen in the theme store, and a button for the store.
+ *   Characters who is open and who is locked.
+ *
+ * It reuses the notice screen's drawing helpers (level ribbon) and follows the Liquidity UI tokens like every drawer, so a theme change recolours it.
+ */
+(function (GB) {
+  'use strict';
+
+  const SIGN_IN = [{ id: 'trip-sheet', label: 'SIGN IN WITH TRIP SHEET', on: true }, { id: 'kinnected', label: 'SIGN IN WITH KINNECTED', on: false }];
+  const BENEFITS = ['Your scores on the leaderboard', 'Cards and best times follow you to any device', 'Trip Sheet colours open as card backs', 'Points that unlock more themes'];
+  const SOON_MS = 1600;
+
+  class AccountScreen extends GB.NoticeScreen {
+    /** back = { onClose }. Opens in the left drawer. */
+    show(theme, opts) {
+      this.rank = null;
+      this.open(theme, opts);
+      this.loadRank();
+    }
+
+    get title() { return 'Account'; }
+    get icon() { return 'ui/icon-person'; }
+
+    /** Where the player stands this week, if the host has rankings that include them. Draws again when it arrives. */
+    loadRank() {
+      const bridge = this.scene.bridge;
+      if (!bridge || !bridge.hasLeaderboard || !bridge.fetchLeaderboard) return;
+      const open = this.opened = (this.opened || 0) + 1;
+      Promise.resolve(bridge.fetchLeaderboard({ metric: 'points', period: 'week' })).then(res => {
+        if (open !== this.opened || !this.isOpen) return;
+        const me = ((res && res.rows) || []).find(r => r.isYou);
+        if (me) { this.rank = { rank: me.rank, of: res.rows.length }; this.render(); }
+      }).catch(() => {});
+    }
+
+    // ---- the numbers, as ready-to-show text -------------------------------------------------------------------------------------------------------
+
+    figures() {
+      const b = this.scene.bridge, time = b.storage.getBestTime && b.storage.getBestTime(), score = b.bestScore ? b.bestScore() : 0;
+      const rec = (b.getRecord && b.getRecord()) || { wins: 0, losses: 0 }, rounds = rec.wins + rec.losses;
+      return {
+        time: time ? `${Number(time).toFixed(2)}s` : '\u2014',
+        record: rounds ? `${rec.wins}\u2013${rec.losses}` : '\u2014',
+        score: score ? Number(score).toLocaleString('en-US') : '\u2014',
+        note: rounds ? `${Math.round(100 * rec.wins / rounds)}% of ${rounds} round${rounds === 1 ? '' : 's'} won` : 'No rounds yet. Play one!',
+      };
+    }
+
+    cardsFound() {
+      const have = this.scene.bridge.getCards ? this.scene.bridge.getCards() || {} : {};
+      return { found: Object.keys(have).filter(id => +have[id] > 0).length, total: GB.CONFIG.card.kinds.length };
+    }
+
+    /** The name of the card back chosen in the theme store ('Royal violet'), from the store's own list. */
+    cardBackName() {
+      const id = this.scene.bridge.selectedTheme ? this.scene.bridge.selectedTheme() : 'classic/original';
+      let name = null;
+      GB.CONFIG.themeStore.collections.forEach(c => (c.items || []).forEach(it => { if (`${c.id}/${it.id}` === id) name = it.name; }));
+      return name || 'Blinko Original';
+    }
+
+    // ---- drawing --------------------------------------------------------------------------------------------------------------------------------
+
+    gold() { return this.tk.legacy ? this.tk.line : this.tk.acc; }
+
+    /** A card with its parts appended; returns its bottom edge. `fill(y)` adds the contents and returns their height (without the padding). */
+    block(parts, y, fill) {
+      const u = n => this.u(n), pad = u(12), inner = [];
+      const h = fill(y + pad, inner) + 2 * pad;
+      parts.push(this.card(0, y, this.cw, h), ...inner);
+      return y + h;
+    }
+
+    build() {
+      const u = n => this.u(n), parts = [], bridge = this.scene.bridge, profile = bridge.profile, signed = !!(profile && profile.id), gap = u(10);
+      let y = this.profileCard(parts, 0, profile, signed);
+      if (!signed) { y = this.signInCard(parts, y + gap); y = this.benefitsCard(parts, y + gap); }
+      y = this.recordCard(parts, y + gap, signed);
+      y = this.rankCard(parts, y + gap);
+      y = this.cardsCard(parts, y + gap, signed);
+      y = this.backCard(parts, y + gap);
+      y = this.charactersCard(parts, y + gap);
+      this.contentH = y;
+      return parts;
+    }
+
+    profileCard(parts, y, profile, signed) {
+      const u = n => this.u(n), S = u(56), scene = this.scene, tk = this.tk, hasLevel = signed && typeof profile.level === 'number';
+      return this.block(parts, y, (top, out) => {
+        const pic = GB.CONFIG.player.avatar, key = scene.textures && scene.textures.exists(pic) ? pic : 'ui/avatar-guest';
+        let x = 0;
+        if (hasLevel) out.push(...this.ribbon(u(12), top, S, profile.level));
+        else {
+          out.push(scene.add.image(u(12) + S / 2, top + S / 2, key).setDisplaySize(S, S));
+          out.push(scene.add.image(u(12) + S / 2, top + S / 2, 'ui/ring').setDisplaySize(S, S).setTint(GB.Tokens.num(this.gold())));
+        }
+        x = u(12) + S + u(12);
+        const name = profile && profile.name ? profile.name : signed ? GB.CONFIG.player.name : 'Guest';
+        out.push(this.say(x, top + u(8), name, { size: 18, bold: true, wrap: this.cw - x - u(24) }));
+        out.push(this.say(x, top + u(32), signed ? 'Signed in' : 'Playing on this device only', { size: 12, color: 'mut', wrap: this.cw - x - u(24) }));
+        let h = S;
+        if (signed && typeof profile.points === 'number') {
+          out.push(this.say(u(12), top + S + u(10), `${Number(profile.points).toLocaleString('en-US')} points`, { size: 22, bold: true, color: this.gold() }));
+          h = S + u(40);
+        }
+        return h;
+      });
+    }
+
+    signInCard(parts, y) {
+      const u = n => this.u(n), pad = u(12), w = this.cw - 2 * pad, bh = u(40);
+      return this.block(parts, y, (top, out) => {
+        SIGN_IN.forEach((p, i) => {
+          const c = this.chip(this.cw / 2, top + bh / 2 + i * (bh + u(8)), w, bh, p.label, { on: p.on, size: 13, onClick: () => this.signIn(p.id, c) });
+          out.push(...c.parts);
+        });
+        return 2 * bh + u(8);
+      });
+    }
+
+    /** The host may take the tap (its own sign-in screen); without one, the button says COMING SOON for a moment. */
+    signIn(provider, chip) {
+      if (this.scene.bridge.action('sign-in', { provider })) return;
+      const was = chip.label.text;
+      chip.setLabel('COMING SOON');
+      if (this.scene.time && this.scene.time.delayedCall) this.scene.time.delayedCall(SOON_MS, () => { if (this.isOpen && chip.label.scene) chip.setLabel(was); });
+    }
+
+    benefitsCard(parts, y) {
+      const u = n => this.u(n), g = this.scene.add.graphics(), tk = this.tk;
+      return this.block(parts, y, (top, out) => {
+        out.push(this.label(u(12), top, 'Coming with accounts'));
+        let at = top + u(22);
+        BENEFITS.forEach(t => {
+          const line = this.say(u(34), at, t, { size: 13, wrap: this.cw - u(34) - u(24) });
+          g.lineStyle(u(2), GB.Tokens.num(tk.good), 1).beginPath().moveTo(u(14), at + u(8)).lineTo(u(18), at + u(12)).lineTo(u(25), at + u(4)).strokePath();
+          out.push(line);
+          at += (typeof line.height === 'number' ? line.height : u(18)) + u(8);
+        });
+        out.push(g);
+        return at - top - u(8);
+      });
+    }
+
+    recordCard(parts, y, signed) {
+      const u = n => this.u(n), f = this.figures();
+      return this.block(parts, y, (top, out) => {
+        let at = top;
+        if (!signed) { out.push(this.label(u(12), at, 'This device')); at += u(22); }
+        const colW = (this.cw - u(24)) / 3;
+        [['Best time', f.time], ['Record', f.record], ['Best score', f.score]].forEach(([l, v], i) => {
+          const cx = u(12) + colW * (i + 0.5);
+          out.push(this.say(cx, at, l, { size: 11, bold: true, color: 'mut', upper: true, ox: 0.5, align: 'center' }));
+          out.push(this.say(cx, at + u(18), v, { size: 20, bold: true, color: this.gold(), ox: 0.5, align: 'center' }));
+        });
+        out.push(this.say(u(12), at + u(50), f.note, { size: 12, color: 'mut' }));
+        return at + u(68) - top;
+      });
+    }
+
+    rankCard(parts, y) {
+      const u = n => this.u(n), scene = this.scene, bh = u(36), bw = u(76);
+      return this.block(parts, y, (top, out) => {
+        const h = u(42);
+        out.push(scene.add.image(u(12) + u(14), top + h / 2, 'ui/icon-trophy').setDisplaySize(u(26), u(26)));
+        out.push(this.say(u(54), top + u(2), 'Leaderboard', { size: 14, bold: true }));
+        out.push(this.say(u(54), top + u(22), this.rank ? `You are #${this.rank.rank} this week` : 'Top points and times', { size: 12, color: 'mut' }));
+        const c = this.chip(this.cw - u(12) - bw / 2, top + h / 2, bw, bh, 'OPEN', { size: 13, onClick: () => scene.openDrawerScreen('leaderboard', { from: 'profile' }) });
+        out.push(...c.parts);
+        return h;
+      });
+    }
+
+    cardsCard(parts, y, signed) {
+      const u = n => this.u(n), c = this.cardsFound(), w = this.cw - u(24), bh = u(40);
+      return this.block(parts, y, (top, out) => {
+        out.push(this.label(u(12), top, 'Cards'));
+        out.push(this.say(this.cw - u(12), top - u(1), `${c.found} of ${c.total} found${signed ? '' : ' (this device)'}`, { size: 12, bold: true, ox: 1, align: 'right' }));
+        out.push(this.say(u(12), top + u(22), c.found >= c.total ? 'Every card found!' : 'Cards you have not found yet are waiting in the crates.', { size: 12, color: 'mut', wrap: w }));
+        const b = this.chip(this.cw / 2, top + u(48) + bh / 2, w, bh, 'OPEN COLLECTION', { size: 13, onClick: () => this.openCollection() });
+        out.push(...b.parts);
+        return u(48) + bh;
+      });
+    }
+
+    /** The collection is a screen of its own: the drawer slides away first, then it opens as it does from the home screen. */
+    openCollection() {
+      const scene = this.scene;
+      this.close();
+      if (scene.time && scene.time.delayedCall) scene.time.delayedCall(450, () => { if (scene.state === 'menu' && !scene.drawers.engaged) scene.openCards(); });
+    }
+
+    backCard(parts, y) {
+      const u = n => this.u(n), scene = this.scene, bh = u(36), bw = u(116);
+      return this.block(parts, y, (top, out) => {
+        const h = u(42);
+        out.push(this.label(u(12), top, 'Card back'));
+        out.push(this.say(u(12), top + u(18), this.cardBackName(), { size: 16, bold: true, wrap: this.cw - bw - u(36) }));
+        const c = this.chip(this.cw - u(12) - bw / 2, top + h / 2, bw, bh, 'THEME STORE', { size: 12, onClick: () => scene.openDrawerScreen('themes', { from: 'profile' }) });
+        out.push(...c.parts);
+        return h;
+      });
+    }
+
+    charactersCard(parts, y) {
+      const u = n => this.u(n), scene = this.scene, themes = (scene.themes || []).slice().sort((a, b) => (b.id === 'giddy') - (a.id === 'giddy'));   // Giddy first
+      return this.block(parts, y, (top, out) => {
+        out.push(this.label(u(12), top, 'Characters'));
+        const colW = (this.cw - u(24)) / Math.max(1, themes.length), R = u(26), cy = top + u(24) + R;
+        themes.forEach((t, i) => {
+          const cx = u(12) + colW * (i + 0.5), name = (t.character && t.character.name) || t.id, locked = !!t.locked;
+          const pic = scene.add.image(cx, cy, GB.texKey(t, t.images && t.images.avatar ? 'avatar' : 'hero')).setDisplaySize(2 * R, 2 * R);
+          const ring = scene.add.image(cx, cy, 'ui/ring').setDisplaySize(2 * R + u(8), 2 * R + u(8)).setTint(scene.menu && scene.menu.accent ? scene.menu.accent(t) : GB.Tokens.num(this.gold()));
+          const parts2 = [pic, ring];
+          if (locked) {   // dimmed with a padlock, as on the home screen
+            pic.setAlpha(0.5).setTint(0x9a90bd);
+            parts2.push(scene.add.image(cx, cy, 'ui/icon-bg').setDisplaySize(R, R), scene.add.image(cx, cy, 'ui/lock').setDisplaySize(R * 0.66, R * 0.66));
+          }
+          const nm = this.say(cx, cy + R + u(10), name, { size: 13, bold: true, ox: 0.5, align: 'center' });
+          const st = this.say(cx, cy + R + u(28), locked ? 'Locked' : t.id === scene.theme.id ? 'Playing' : 'Open', { size: 11, color: t.id === scene.theme.id ? this.gold() : 'mut', ox: 0.5, align: 'center' });
+          const hit = scene.add.rectangle(cx, cy + u(8), colW - u(6), 2 * R + u(52), 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+          this.onTap([hit], () => this.pickCharacter(t, parts2, st));
+          out.push(...parts2, nm, st, hit);
+        });
+        const note = this.say(u(12), cy + R + u(52), 'Tap a character to play as them. Locked ones open when your account unlocks them.', { size: 12, color: 'mut', wrap: this.cw - u(24) });
+        out.push(note);
+        return cy + R + u(52) - top + (typeof note.height === 'number' ? note.height : u(16));
+      });
+    }
+
+    /**
+     * A tap on a character. Open: the home screen switches to them and the drawer closes. Locked: the host may show its own unlock screen
+     * (onAction('unlock-character')); otherwise the picture shakes and the line under it says Coming soon for a moment, like the home screen.
+     */
+    pickCharacter(theme, pieces, status) {
+      const scene = this.scene;
+      if (!theme.locked) {
+        if (scene.sfx) scene.sfx.click();
+        if (scene.menu && scene.menu.select) scene.menu.select(theme);
+        this.close();
+        return;
+      }
+      if (scene.bridge.action('unlock-character', { id: theme.id })) return;
+      if (scene.sfx && scene.sfx.rattle) scene.sfx.rattle(0.35);
+      if (scene.menu && scene.menu.shake) scene.menu.shake(pieces);
+      status.setText('Coming soon');
+      if (scene.time && scene.time.delayedCall) scene.time.delayedCall(SOON_MS, () => { if (this.isOpen && status.scene) status.setText('Locked'); });
+    }
+  }
+
+  GB.AccountScreen = AccountScreen;
+})(globalThis.GBlinko = globalThis.GBlinko || {});

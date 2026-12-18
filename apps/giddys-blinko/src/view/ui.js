@@ -96,6 +96,10 @@
       g.fillRect(44, 54, 8, 14).fillRoundedRect(32, 68, 32, 8, 3);
       g.generateTexture('ui/icon-trophy', 96, 96);
       g.clear();
+      g.fillStyle(0xf5c542, 1).fillCircle(48, 32, 17);                        // person: a head and rounded shoulders (the Account drawer's icon)
+      g.fillRoundedRect(20, 56, 56, 30, { tl: 26, tr: 26, bl: 5, br: 5 });
+      g.generateTexture('ui/icon-person', 96, 96);
+      g.clear();
       // Padlock, the same outline style as Trip Sheet's locked colour themes: a cream (#f6e7a8) rounded body and an arched shackle, plus a keyhole dot.
       g.lineStyle(8, 0xf6e7a8, 1).strokeRoundedRect(20, 44, 56, 40, 8);
       g.beginPath(); g.moveTo(32, 44); g.lineTo(32, 30); g.arc(48, 30, 16, Math.PI, 0, false); g.lineTo(64, 44); g.strokePath();

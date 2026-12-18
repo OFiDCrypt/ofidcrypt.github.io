@@ -61,29 +61,7 @@
         y += h + this.u(10);
       });
       this.contentH = y - this.u(10);
-      parts.push(...this.brandMark());
       return parts;
-    }
-
-    /**
-     * The small brand line at the very end of the settings, centred: the LQ mark on the left, "Giddy's Blinko" on the right with the version and build
-     * under it. It sits at the bottom of the drawer when the cards leave room, otherwise just under the last card (the drawer scrolls to it).
-     */
-    brandMark() {
-      const u = n => this.u(n), tk = this.tk, n0 = GB.Tokens.num, M = u(32), gap = u(10), line = u(15);
-      const name = this.say(0, 0, "Giddy's Blinko", { size: 13, bold: true, oy: 0.5 });
-      const ver = this.say(0, 0, `v${GB.VERSION} \u00b7 build ${GB.BUILD}`, { size: 11, color: 'mut', oy: 0.5 });
-      const w = o => (typeof o.width === 'number' ? o.width : u(90)), textW = Math.max(w(name), w(ver)), total = M + gap + textW;
-      const g = this.drawer && this.drawer.g, viewH = g ? g.viewH - 2 * g.pad : 0;
-      const top = Math.max(this.contentH + u(18), viewH - M);   // the bottom of the drawer, or just under the cards
-      const x = (this.cw - total) / 2, mark = this.scene.add.graphics();
-      mark.fillStyle(0x2d2a20, 1).fillRoundedRect(x, top, M, M, M * 0.28);
-      mark.lineStyle(u(1.5), 0xc9a24a, 1).strokeRoundedRect(x, top, M, M, M * 0.28);
-      const lq = this.say(x + M / 2, top + M / 2 + u(0.5), 'LQ', { size: M * 0.46 / u(1), bold: true, color: '#e8c767', ox: 0.5, oy: 0.5, align: 'center' });
-      const mid = x + M + gap + textW / 2;   // both lines are centred on each other
-      name.setOrigin(0.5, 0.5).setPosition(mid, top + M / 2 - line / 2); ver.setOrigin(0.5, 0.5).setPosition(mid, top + M / 2 + line / 2);
-      this.contentH = top + M;
-      return [mark, lq, name, ver];
     }
 
     paint(key) {

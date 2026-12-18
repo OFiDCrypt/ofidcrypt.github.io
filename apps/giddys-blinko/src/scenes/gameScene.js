@@ -142,6 +142,7 @@
       this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); this.applySky(s.skyZone); }, ...back });
       GB.View.sky = this.settings.skyZone > 0 ? this.settings.skyZone : 0;
       this.notice = new GB.NoticeScreen(this, back);
+      this.account = new GB.AccountScreen(this, back);   // the profile button: who is playing, their record, cards and characters
       this.helpScreen = new GB.HelpScreen(this, back);   // the ? guide
       this.themeStore = new GB.ThemeStoreScreen(this, back);   // the easel: card back colour themes
       this.leaderboard = new GB.LeaderboardScreen(this, { fetch: q => this.bridge.fetchLeaderboard(q), ...back });
@@ -217,9 +218,11 @@
     /** Open one of the game's own screens in its drawer: settings on the right, everything else on the left. `slide` false = wait at the edge for a finger to pull it. */
     openDrawerScreen(name, opts) {
       if (name === 'settings') return this.settingsScreen.open(this.theme, opts);
+      this.drawers.left.setReturn(opts && opts.from);   // a screen opened from another screen of this drawer (Account > Leaderboard) gets an arrow back to it
       this.lastLeft = name === 'themes' || name === 'help' || name === 'leaderboard' ? name : this.lastLeft;
       if (name === 'help') this.helpScreen.open(this.theme, opts);
       else if (name === 'themes') this.themeStore.open(this.theme, opts);
+      else if (name === 'profile') this.account.show(this.theme, opts);
       else if (name === 'leaderboard' && (!GB.CONFIG.player.comingSoon || this.bridge.hasLeaderboard)) this.leaderboard.show(this.theme, opts);
       else this.notice.show(this.theme, { title: name === 'leaderboard' ? 'Leaderboards' : 'Accounts', icon: name === 'leaderboard' ? 'ui/icon-trophy' : '', message: GB.CONFIG.player.message, headline: 'Coming soon', ...(name === 'leaderboard' ? { level: 1, lead: 'Points that carry over', entries: [{ icon: 'friends', lead: 'Challenge friends', body: 'Send a friend your best round and see who beats it.' }], stats: this.lifetimeStats() } : {}) }, opts);
     }

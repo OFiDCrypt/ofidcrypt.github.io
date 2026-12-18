@@ -4,7 +4,7 @@
  *   right drawer = Settings only.   left drawer = everything else (Help, Theme store, Leaderboard, Profile).
  *   One drawer per side, one open at a time. A 7 x 150 px pull tab in --gz sits on each drawer's inner edge (tap or drag it to open).
  *
- * A drawer is a window with three parts, top to bottom: a header (the screen's icon and title), a scroll body and a footer (the BACK button). A menu screen
+ * A drawer is a window with three parts, top to bottom: a header (the screen's icon and title), a scroll body and a footer (the CLOSE button). A menu screen
  * (GB.OverlayScreen) only fills in the body: it builds its pieces into `screen.layer` and the drawer does the rest (sliding, the shade behind, swipe to close,
  * scrolling, safe areas, colours from the Liquidity UI tokens).
  *
@@ -24,11 +24,13 @@
   const TAB_REST_ALPHA = 0.45, TAB_FADE_MS = 300, TAB_RADIUS_PX = 6, TAB_RING_ALPHA = 0.55;   // a closed drawer's pull tab is 45% opaque and fades to/from solid over 0.3 s (core note)
   const TAB_W_PX = 7, TAB_H_PX = 150, TAB_HIT_PX = 30, TAB_HIT_H_PX = 190;
   const CLOSE_PX = 120, CLOSE_FRACTION = 0.25, FLICK_PX = 30, FLICK_PX_PER_MS = 0.5, START_PX = 8, TAP_PX = 6;
-  const FOOT_PX = 70, STAMP_PX = 22, BUTTON_PX = 44, TITLE_PX = 17, STAMP_LINE_PX = 14;   // the footer: the BACK button, then the studio stamp centred underneath it
+  const FOOT_PX = 70, STAMP_PX = 22, BRAND_PX = 49, BUTTON_PX = 44, TITLE_PX = 17, STAMP_LINE_PX = 14;   // the footer: the CLOSE button, then the game's brand line (LQ mark, name, version and build), then the studio stamp, all centred
   // The header holds the screen's round icon (the same 36-unit button as on the home screen, whose top edge sits 8 units from the top of the page) to the left of the title,
   // with the same 8 units below it as above, so it is 52 units deep. Game units, not screen pixels, so it matches the home screen exactly.
   const ICON_U = 36, ICON_MARGIN_U = 8, ICON_GAP_U = 10, HEAD_U = ICON_U + 2 * ICON_MARGIN_U;
   const FONT = 'Arial, Helvetica, sans-serif';
+  const STAMP_TOP_PX = 5;   // the stamp's centre is this far below the top of its capital letters
+  const UP_PX = 24;   // the header's back arrow (shown only when a screen was opened from another screen of the same drawer)
   const DEPTH = 13, TAB_DEPTH = 14;
 
   /** CSS cubic-bezier(x1, y1, x2, y2) as an easing function (progress 0..1 in, eased 0..1 out). */
@@ -69,18 +71,28 @@
       this.headBg = add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setInteractive();
       this.headLine = add.rectangle(0, 0, 10, 2, 0xffffff).setOrigin(0, 0);
       this.title = GB.ui.text(scene, 0, 0, '', { fontFamily: FONT, fontStyle: 'bold', color: '#ffffff' }).setOrigin(0, 0.5);
+      this.returnTo = null;   // the screen (by name) this one was opened from inside this drawer: while set, a left arrow in the header goes back to it
+      this.upShape = add.graphics().setVisible(false);
+      this.upHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true }).setVisible(false);
+      this.upHit.isDrawerSurface = true;
       this.iconImg = add.image(0, 0, 'ui/icon-gear').setDisplaySize(ICON_U, ICON_U).setVisible(false);
       this.footBg = add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setInteractive();
       this.footLine = add.rectangle(0, 0, 10, 2, 0xffffff).setOrigin(0, 0);
       this.backShape = add.graphics();
       this.backHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
       this.stamp = GB.ui.text(scene, 0, 0, GB.CONFIG.stamp || '', { fontFamily: FONT, color: '#d8d0ee' }).setOrigin(0.5);   // the copyright line, regular weight and muted like Trip Sheet's, in every theme
-      this.backLabel = GB.ui.text(scene, 0, 0, 'BACK', { fontFamily: FONT, fontStyle: 'bold', color: '#000000' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      this.backLabel = GB.ui.text(scene, 0, 0, 'CLOSE', { fontFamily: FONT, fontStyle: 'bold', color: '#000000' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      // The brand line under CLOSE: the LQ mark on the left, the game's name with its version and build under it on the right. The same in every drawer.
+      this.markShape = add.graphics();
+      this.markText = GB.ui.text(scene, 0, 0, 'LQ', { fontFamily: FONT, fontStyle: 'bold', color: '#e8c767' }).setOrigin(0.5);
+      this.brandName = GB.ui.text(scene, 0, 0, "Giddy's Blinko", { fontFamily: FONT, fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5);
+      this.brandVer = GB.ui.text(scene, 0, 0, `v${GB.VERSION} \u00b7 build ${GB.BUILD}`, { fontFamily: FONT, color: '#d8d0ee' }).setOrigin(0.5);
       this.edge = add.rectangle(0, 0, 2, 10, 0xffffff).setOrigin(0, 0);   // the 2 px line on the inner edge only
       [this.bg, this.headBg, this.footBg, this.backHit, this.backLabel].forEach(o => { o.isDrawerSurface = true; });
-      this.panel.add([this.bg, this.body, this.headBg, this.headLine, this.iconImg, this.title, this.footBg, this.footLine, this.backShape, this.backHit, this.backLabel, this.stamp, this.edge]);
+      this.panel.add([this.bg, this.body, this.headBg, this.headLine, this.iconImg, this.title, this.upShape, this.upHit, this.footBg, this.footLine, this.backShape, this.backHit, this.backLabel, this.markShape, this.markText, this.brandName, this.brandVer, this.stamp, this.edge]);
 
       const tap = () => { if (scene.sfx) scene.sfx.click(); this.close(); };
+      this.upHit.on('pointerdown', () => { const to = this.returnTo; if (to && this.isOpen) { if (scene.sfx) scene.sfx.click(); scene.openDrawerScreen(to); } });
       this.backHit.on('pointerdown', tap);
       this.backLabel.on('pointerdown', tap);
 
@@ -113,7 +125,7 @@
     layout() {
       const scene = this.scene, u = px => this.u(px), left = this.side === 'left', view = GB.View, cfg = GB.CONFIG;
       const W = Math.min(u(MAX_PX), cfg.width * WIDTH_FRACTION), H = cfg.height + view.extra, bw = u(BORDER_PX), pad = u(PAD_PX);
-      const headH = view.inset + HEAD_U, footH = view.insetBottom + u(FOOT_PX) + u(STAMP_PX);
+      const headH = view.inset + HEAD_U, footH = view.insetBottom + u(FOOT_PX) + u(STAMP_PX) + u(BRAND_PX);
       const before = this.g.W;
       this.g = { W, H, bw, pad, headH, footH, viewTop: headH, viewH: Math.max(1, H - headH - footH), x0: left ? pad : bw + pad, cw: W - bw - 2 * pad };
       const g = this.g;
@@ -135,10 +147,22 @@
         this.iconImg.setPosition(ix, midY);
         this.title.setPosition(ix + ICON_U / 2 + ICON_GAP_U, midY);
       } else this.title.setPosition(textX, midY);
+      const UP = u(UP_PX), ux = left ? W - bw - u(14) - UP / 2 : bw + u(14) + UP / 2;   // the arrow sits where the header's right end is (the drawer's inner edge)
+      this.arrow = { x: ux, y: midY, s: UP };
+      this.upHit.setSize(UP + u(16), HEAD_U).setPosition(ux, midY); this.fit(this.upHit, UP + u(16), HEAD_U);
       const btnW = g.cw, btnH = u(BUTTON_PX), btnX = g.x0, btnY = H - footH + bw + u(PAD_PX);   // 12 above the button, the same as the body's padding under the header line
       this.btn = { x: btnX, y: btnY, w: btnW, h: btnH };
       this.backHit.setSize(btnW, btnH).setPosition(btnX + btnW / 2, btnY + btnH / 2); this.fit(this.backHit, btnW, btnH);
-      this.stamp.setFontSize(u(12) + 'px').setPosition(g.x0 + g.cw / 2, btnY + btnH + u(PAD_PX) + u(STAMP_LINE_PX) / 2);   // centred under the BACK button, the same 12 below the button as above it
+      // The brand line (32 high, 10 under the button), then the stamp 10 under it.
+      const M = u(32), G = u(12), markTop = btnY + btnH + G + u(5), line = u(15);   // G: the gap under the mark to the top of the stamp's letters; the mark sits a little further from the button (5 more) so the block breathes under CLOSE
+      this.brandName.setFontSize(u(13) + 'px'); this.brandVer.setFontSize(u(11) + 'px'); this.markText.setFontSize(M * 0.46 + 'px');
+      const w = o => (typeof o.width === 'number' && o.width > 0 ? o.width : u(90)), textW = Math.max(w(this.brandName), w(this.brandVer)), gapM = u(10);
+      const bx = g.x0 + (g.cw - (M + gapM + textW)) / 2, mid = bx + M + gapM + textW / 2;
+      this.brandBox = { x: bx, y: markTop, M };
+      this.markText.setPosition(bx + M / 2, markTop + M / 2 + u(0.5));
+      const tx = bx + M + gapM;   // the name and the version share one left edge, beside the mark
+      this.brandName.setOrigin(0, 0.5).setPosition(tx, markTop + M / 2 - line / 2); this.brandVer.setOrigin(0, 0.5).setPosition(tx, markTop + M / 2 + line / 2);
+      this.stamp.setFontSize(u(12) + 'px').setPosition(g.x0 + g.cw / 2, markTop + M + G + u(STAMP_TOP_PX) - u(1));   // centred under the brand line
       this.backLabel.setFontSize(u(16) + 'px').setPosition(btnX + btnW / 2, btnY + btnH / 2);
       if (this.maskShape && this.maskShape.clear) { this.maskShape.clear(); this.maskShape.fillStyle(0xffffff, 1); this.maskShape.fillRect(0, g.viewTop, W, g.viewH); }
       this.tabHit.setSize(u(TAB_HIT_PX), u(TAB_HIT_H_PX)); this.fit(this.tabHit, u(TAB_HIT_PX), u(TAB_HIT_H_PX));
@@ -159,14 +183,33 @@
       const g = this.g;
       this.bg.setFillStyle(n(tk.card)); this.headBg.setFillStyle(n(tk.card)); this.footBg.setFillStyle(n(tk.card));
       this.headLine.setFillStyle(n(tk.line)); this.footLine.setFillStyle(n(tk.line)); this.edge.setFillStyle(n(tk.line));
-      this.title.setColor(tk.ink); this.backLabel.setColor(tk.accInk); this.stamp.setColor(tk.mut);
+      this.title.setColor(tk.ink); this.backLabel.setColor(tk.accInk); this.stamp.setColor(tk.mut); this.brandName.setColor(tk.ink); this.brandVer.setColor(tk.mut);
+      if (this.markShape.clear && this.brandBox) {
+        const m = this.brandBox;
+        this.markShape.clear().fillStyle(0x2d2a20, 1).fillRoundedRect(m.x, m.y, m.M, m.M, m.M * 0.28).lineStyle(this.u(1.5), 0xc9a24a, 1).strokeRoundedRect(m.x, m.y, m.M, m.M, m.M * 0.28);
+      }
       this.drawTab();
+      this.drawUp();
       if (this.backShape.clear && this.btn) {
         const b = this.btn;
         this.backShape.clear().fillStyle(n(tk.acc), 1).fillRoundedRect(b.x, b.y, b.w, b.h, tk.legacy ? b.h / 2 : this.u(10));
         if (tk.legacy) this.backShape.lineStyle(this.u(3), n(tk.line), 1).strokeRoundedRect(b.x, b.y, b.w, b.h, b.h / 2);
       }
       return g;
+    }
+
+    /** Say which screen this one was opened from (by name), or null: the arrow in the header shows only while there is one. */
+    setReturn(name) { this.returnTo = name || null; this.drawUp(); }
+
+    /** The header's back arrow, a left-pointing arrow in the theme's accent (gold in Blinko Legacy), or nothing. */
+    drawUp() {
+      const on = !!this.returnTo, g = this.upShape;
+      g.setVisible(on); this.upHit.setVisible(on);
+      if (!on || !g.clear || !this.arrow) return;
+      const tk = this.tokens || GB.Tokens.current(this.scene), c = hexNum(tk.legacy ? tk.line : tk.acc), { x, y, s } = this.arrow, h = s * 0.42;
+      g.clear().lineStyle(this.u(3), c, 1);
+      g.beginPath().moveTo(x + s / 2, y).lineTo(x - s / 2, y).strokePath();                                     // the shaft
+      g.beginPath().moveTo(x - s / 2 + h, y - h).lineTo(x - s / 2, y).lineTo(x - s / 2 + h, y + h).strokePath(); // the head
     }
 
     // ---- content -------------------------------------------------------------------------------------------------------------------------------------
@@ -283,6 +326,7 @@
     /** Fully away: hide it (so nothing can tap it), and let the screen drop its pieces. */
     hide() {
       this.root.setVisible(false);
+      this.setReturn(null);
       if (this.screen) this.screen.release();
     }
 

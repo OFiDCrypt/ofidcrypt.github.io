@@ -201,6 +201,18 @@
       this.ring.setTint(this.accent(theme));
     }
 
+    /** Show this character at once (chosen in the Account drawer), as if the player had swiped to it; the home screen is behind the drawer, so no slide is needed. */
+    select(theme) {
+      const i = this.themes.indexOf(theme);
+      if (i < 0 || i === this.index) return;
+      this.endCharStats();
+      this.index = i;
+      this.refreshText(false);
+      this.avatar.setTexture(this.avatarKey(theme)).setDisplaySize(160, 160);
+      this.paintPortrait(theme);
+      this.onChange(theme);
+    }
+
     /** Move to the next (dir 1) or previous (dir -1) character with a short slide. */
     step(dir) {
       const n = this.themes.length;
