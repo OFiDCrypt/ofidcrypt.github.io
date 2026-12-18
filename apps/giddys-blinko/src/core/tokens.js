@@ -71,7 +71,7 @@
     prefersDark() { try { return !!(globalThis.matchMedia && globalThis.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; } },
     legacy,
     /** Which look the menus use: 'liquidity' (the core Gold look, the default) or 'legacy' (Blinko Legacy, the original purple menus). Set by the mount option `menuTheme`. */
-    menuTheme(scene) { const b = scene && scene.bridge; if (b && typeof b.menuLook === 'function') return b.menuLook(); const o = b && b.options; return (o && o.menuTheme) || GB.CONFIG.menuTheme || 'liquidity'; },
+    menuTheme(scene) { const b = scene && scene.bridge; if (b && typeof b.menuLook === 'function') return b.menuLook(); const o = b && b.options; return (o && o.menuTheme) || GB.CONFIG.menuTheme || 'legacy'; },
     current(scene) {
       if (Tokens.menuTheme(scene) === 'legacy') return legacy(scene && scene.theme && scene.theme.colors && scene.theme.colors.menuButton);
       const id = scene && scene.bridge && scene.bridge.selectedTheme ? scene.bridge.selectedTheme() : '';

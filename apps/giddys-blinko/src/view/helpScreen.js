@@ -52,8 +52,15 @@
       const cw = this.cw, u = px => this.u(px), tk = this.tk;
       this.data = this.pages(theme);
       this.drawn = false;
-      const arrow = (x, glyph, dir) => this.chip(x, u(18), u(40), u(34), glyph, { size: 22, silent: true, onClick: () => this.turn(dir) });
-      const lc = arrow(u(20), '\u2039', -1), rc = arrow(cw - u(20), '\u203a', 1);
+      // The arrows are chevrons drawn with lines (not text glyphs, which sit low), so they are exactly in the middle of their buttons.
+      const arrow = (x, dir) => {
+        const c = this.chip(x, u(18), u(40), u(34), '', { size: 22, silent: true, onClick: () => this.turn(-dir) });
+        const g = this.scene.add.graphics(), k = -dir;   // k: which way the chevron points (-1 left, 1 right)
+        g.lineStyle(u(2.5), GB.Tokens.num(tk.ink), 1).beginPath().moveTo(x - k * u(3), u(18) - u(7)).lineTo(x + k * u(3), u(18)).lineTo(x - k * u(3), u(18) + u(7)).strokePath();
+        c.parts.push(g);
+        return c;
+      };
+      const lc = arrow(u(20), 1), rc = arrow(cw - u(20), -1);
       this.left = lc.label; this.right = rc.label;
       this.titleText = this.say(cw / 2, u(18), '', { size: 16, bold: true, upper: false, ox: 0.5, oy: 0.5, align: 'center' });
       this.dots = GB.ui.dots(this.scene, cw / 2, u(50), this.data.length, { radius: u(5), gap: u(16), color: GB.Tokens.num(tk.ink) });   // drawn shapes, so they look the same on iPhone and Android
@@ -105,10 +112,24 @@
         row(r, i);
         if (page.streak && i === 0) { const ladder = this.streakLadder(page.tiers, anim, y); pieces.push(...ladder); y += u(78) + u(10); }
       });
-      if (page.foot) {
-        const foot = this.say(cw / 2, y + u(4), page.foot, { size: 15, bold: true, ox: 0.5, align: 'center', wrap: cw - 2 * pad });
-        this.pageLayer.add(foot); pieces.push(foot);
-        y += u(4) + (typeof foot.height === 'number' ? foot.height : u(20));
+      if (page.foot) {   // the closing line shares one card with a little podium (1st, 2nd, 3rd), so it is not a lone box
+        const tk = this.tk, n0 = GB.Tokens.num, bw = u(46), gap = u(4), base = y + pad + u(60);   // base: the podium's floor
+        const blocks = [{ label: '2nd', h: u(30), at: -1 }, { label: '1st', h: u(44), at: 0 }, { label: '3rd', h: u(22), at: 1 }];
+        const g = scene.add.graphics(), parts = [];
+        blocks.forEach(b => {
+          const bx = cw / 2 + b.at * (bw + gap) - bw / 2;
+          g.fillStyle(n0(tk.acc), 1).fillRoundedRect(bx, base - b.h, bw, b.h, { tl: u(6), tr: u(6), bl: 0, br: 0 });
+          parts.push(this.say(bx + bw / 2, base - b.h + u(4), b.label, { size: 11, bold: true, color: 'accInk', ox: 0.5, align: 'center' }));
+        });
+        const sx = cw / 2, sy = base - u(44) - u(11), R = u(8), r = u(3.4), pts = [];   // a star over 1st
+        for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R; pts.push({ x: sx + Math.cos(a) * rad, y: sy + Math.sin(a) * rad }); }
+        g.fillStyle(n0(tk.legacy ? tk.line : tk.acc), 1).fillPoints(pts, true);
+        const foot = this.say(cw / 2, base + u(10), page.foot, { size: 15, bold: true, ox: 0.5, align: 'center', wrap: cw - 4 * pad });
+        const fh = typeof foot.height === 'number' ? foot.height : u(20), h = base + u(10) + fh + pad - y;
+        const group = scene.add.container(0, 0);
+        group.add([this.card(0, y, cw, h), g, ...parts, foot]);
+        this.pageLayer.add(group); pieces.push(group);
+        y += h;
       }
       this.contentH = u(70) + y;
       if (this.drawn && this.drawer.screen === this) this.drawer.contentChanged();

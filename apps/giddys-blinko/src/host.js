@@ -15,7 +15,7 @@
  *                                       // return (or resolve) rows [{ rank, name, value, isYou }]. Without it the game shows this device's own best rounds.
  *     unlockedThemes: ['classic/royal-violet', 'trip-sheet/ocean'],  // optional: card back colour themes the player owns (the theme store's tile ids; 'all' opens every tile).
  *                                       // 'classic/original' (Blinko Original) is always open. Update later with game.setThemes({ unlocked, selected }).
- *     menuTheme: 'liquidity',   // optional: 'legacy' = Blinko Legacy, the original purple menus with gold outlines and pill buttons (default 'liquidity', the core Gold look)
+ *     menuTheme: 'liquidity',   // optional: 'legacy' = Blinko Legacy, the original purple menus with gold outlines and pill buttons (default for now 'legacy'; 'liquidity' = the core Gold look)
  *     cardBackTheme: 'classic/original',   // optional: the colour theme in use (the host remembers the player's choice and passes it back)
  *     unlocked: ['buster'],             // optional: characters that are open (Giddy is always free; 'all' opens everyone). Update later with game.setUnlocked([...]).
  *     nextRound: () => ({ roundId, seed }), // optional: the server's round for the next START (or game.setNextRound(...)). Without one the round is practice.
@@ -150,12 +150,12 @@
 
     isThemeOwned(id) { const u = this.themeState.unlocked; return id === 'classic/original' || /^blinko\//.test(id) || u.includes(id) || u.includes('all'); }   // Blinko's own menu looks are available for now
 
-    /** The look of the menus: 'liquidity' (the core look, default) or 'legacy' (theme id blinko/legacy). Order: what the player chose here, the host/address, the config. */
+    /** The look of the menus: 'liquidity' (the core Gold look) or 'legacy' (the default for now) (theme id blinko/legacy). Order: what the player chose here, the host/address, the config. */
     menuLook() {
       if (this._menuLook) return this._menuLook;
       let saved = '';
       try { saved = this.getSettings().menuTheme || ''; } catch (e) { saved = ''; }
-      return this.options.menuTheme || saved || GB.CONFIG.menuTheme || 'liquidity';
+      return this.options.menuTheme || saved || GB.CONFIG.menuTheme || 'legacy';
     }
 
     /** Use a menu look ('legacy' or 'liquidity'): remembered on this device, the menus repaint, an open theme store redraws. */
