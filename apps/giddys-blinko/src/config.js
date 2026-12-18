@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.0.0';
-  GB.BUILD = 31;   // counts up by one with every push to GitHub (30 had gone out before this one) (shown in Settings beside the version)
+  GB.BUILD = 32;   // counts up by one with every push to GitHub (31 had gone out before this one) (shown in Settings beside the version)
 
   GB.CONFIG = {
     width,
