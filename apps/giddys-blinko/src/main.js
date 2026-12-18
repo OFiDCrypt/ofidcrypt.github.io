@@ -3,4 +3,17 @@
   'use strict';
 
   GiddysBlinko.mount(document.getElementById('game'), { themes: ['buster', 'rex', 'giddy'], theme: 'giddy', level: 'level1' });
+
+  // Offline play: keep the game on the phone (sw.js). Only on the standalone page over http(s); a host app that embeds the game does its own thing.
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(reg => {
+        // Once the game has drawn, hand the worker the list of files this page used so the next visit works with no signal.
+        setTimeout(() => {
+          const urls = [location.href.split('#')[0]].concat(performance.getEntriesByType('resource').map(e => e.name));
+          if (reg.active) reg.active.postMessage({ type: 'keep', urls: Array.from(new Set(urls)) });
+        }, 8000);
+      }).catch(() => {});   // no service worker (private mode, old browser): the game simply needs a connection as before
+    });
+  }
 })();

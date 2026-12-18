@@ -9,6 +9,7 @@
  *     seed: undefined,                // fix the seed for testing; default is random per round
  *     storage: { getBestTime, setBestTime, getCards, addCard, getSettings, setSettings },  // optional: keep these on your server
  *     platform: { name, available(), use(name) },   // optional: the host's adapter ('user', 'db', 'downloads'); see core/platform.js
+ *     serverStatus: 'unknown',          // optional: 'online' | 'offline' to start with; update later with game.setServerStatus(...)
  *     onLoadFail: info => true,         // optional: the game could not finish loading ({ reason: 'offline'|'slow'|'files', files }); return true to show your own screen, else the game shows TRY AGAIN
  *     splash: false,                    // optional: skip the Liquidity UX Games intro; sponsors: [{ name, image }] adds sponsor slides
  *     profile: { id, name, avatarUrl }, // optional: who is playing (shown on the home screen; omit for "Guest")
@@ -68,6 +69,9 @@
       this.seq = 0;
       this.pendingSeed = null;
       this.whenReady = new Promise(resolve => { this.markReady = resolve; });
+      this.online = typeof navigator === 'undefined' || navigator.onLine !== false;   // does the phone have a connection (kept up to date by mount)
+      this.server = ['online', 'offline'].includes(this.options.serverStatus) ? this.options.serverStatus : 'unknown';   // the host's own server: 'online' | 'offline' | 'unknown' (the game never talks to it)
+      this.onStatusChanged = null;   // the scene redraws the Account status card when this fires
       this.whenFailed = new Promise(resolve => { this.markFailed = resolve; });   // resolved by the scene when pictures did not load: { files: [...] } (the load error screen shows)   // resolved by the scene once the home screen is drawn (the intro waits for it)
     }
 
@@ -388,8 +392,9 @@
     watcher.retryWhenOnline(() => setTimeout(reload, 800));   // the signal came back: try again by itself
 
     // Saves that could not reach the host are retried when the phone comes back online.
-    const retrySaves = () => bridge.local.flush();
-    if (typeof addEventListener === 'function') addEventListener('online', retrySaves);
+    const retrySaves = () => { bridge.setOnline(true); bridge.local.flush(); };
+    const wentOffline = () => bridge.setOnline(false);
+    if (typeof addEventListener === 'function') { addEventListener('online', retrySaves); addEventListener('offline', wentOffline); }
 
     return {
       game,
@@ -401,11 +406,13 @@
       setUnlocked: ids => bridge.setUnlocked(ids),
       /** A round the server issued: { roundId, seed }, used for the next START only. Rounds without one are practice rounds. */
       setNextRound: round => bridge.setNextRound(round),
+      /** Tell the game whether your server is reachable: 'online' | 'offline' (anything else = unknown). Shown in the Account drawer's status card. */
+      setServerStatus: status => bridge.setServerStatus(status),
       pause: screen.pause,
       resume: screen.resume,
       /** Shuts everything down: the game, the intro, and the online listener. Safe to call twice. */
       destroy: () => {
-        if (typeof removeEventListener === 'function') removeEventListener('online', retrySaves);
+        if (typeof removeEventListener === 'function') { removeEventListener('online', retrySaves); removeEventListener('offline', wentOffline); }
         screen.destroy();
         if (frame) frame.detach();
         watcher.stop();
@@ -415,6 +422,9 @@
       },
     };
   }
+
+  HostBridge.prototype.setOnline = function (on) { this.online = !!on; if (this.onStatusChanged) this.onStatusChanged(); };
+  HostBridge.prototype.setServerStatus = function (status) { this.server = status === 'online' || status === 'offline' ? status : 'unknown'; if (this.onStatusChanged) this.onStatusChanged(); };
 
   GB.HostBridge = HostBridge;
   GB.resolveSetup = resolveSetup;   // exposed for the tests
