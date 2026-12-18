@@ -350,7 +350,7 @@ test('each screen draws from the tokens: the BACK button is --acc with --accInk 
 });
 
 test('the theme follows the card back in use', () => {
-  const { scene, L } = setup({ unlockedThemes: ['trip-sheet/ocean'], cardBackTheme: 'trip-sheet/ocean' });
+  const { scene, L } = setup({ menuTheme: 'liquidity', unlockedThemes: ['trip-sheet/ocean'], cardBackTheme: 'trip-sheet/ocean' });
   scene.helpScreen.open(scene.theme);
   assert.equal(L.tokens.gz, '#5ab4f2');
 });
@@ -369,21 +369,21 @@ test('in Help, sideways swipes in the body turn pages and never close the drawer
   assert.ok(!L.isOpen, 'dragged shut by the header');
 });
 
-test('Blinko Legacy keeps the original purple menus as a theme: purple panels, white text, gold lines, the character\'s own button colour; off by default', () => {
+test('Blinko Legacy keeps the original purple menus as a theme: purple panels, white text, gold lines, the character\'s own button colour; on by default for now, the core Gold look one tap away', () => {
   const { scene, L } = setup();
   scene.helpScreen.open(scene.theme);
-  assert.equal(L.tokens.legacy, undefined, 'the core Gold look is the default');
-  scene.helpScreen.close();
-  const legacy = setup({ menuTheme: 'legacy' });
-  legacy.scene.helpScreen.open(legacy.scene.theme);
-  const tk = legacy.L.tokens;
-  assert.ok(tk.legacy);
+  const tk = L.tokens;
+  assert.ok(tk.legacy, 'Legacy is the default look for now');
   assert.deepEqual([tk.card, tk.ink, tk.line], ['#1a0f33', '#ffffff', '#f5c542']);
   assert.equal(tk.acc, GB.themes.default.colors.menuButton, "the button colour is the character's own");
-  assert.equal(legacy.L.backLabel.color, '#ffffff');
+  assert.equal(L.backLabel.color, '#ffffff');
+  scene.helpScreen.close();
+  const gold = setup({ menuTheme: 'liquidity' });
+  gold.scene.helpScreen.open(gold.scene.theme);
+  assert.equal(gold.L.tokens.legacy, undefined, 'a host can still ask for the core Gold look');
 });
 
-test('Blinko Legacy is a Theme store tile (blinko/legacy): available, tap to use, tap again to go back, remembered and told to the host', () => {
+test('Blinko Legacy is a Theme store tile (blinko/legacy): available, in use by default, tap to go back to Gold, tap again to return, remembered and told to the host', () => {
   const calls = [];
   let saved = {};
   const storage = Object.assign(GB.Storage.create(), { getSettings: () => ({ ...saved }), setSettings: s => { saved = { ...s }; } });
@@ -391,20 +391,21 @@ test('Blinko Legacy is a Theme store tile (blinko/legacy): available, tap to use
   const col = GB.CONFIG.themeStore.collections.find(c => c.id === 'blinko');
   assert.equal(col.items[0].id, 'legacy');
   assert.ok(bridge.isThemeOwned('blinko/legacy'), 'shown as available for now');
-  assert.equal(bridge.menuLook(), 'liquidity');
+  assert.equal(bridge.menuLook(), 'legacy', 'on by default');
   scene.openHomeAction('themes');
   const store = scene.themeStore, tile = store.pages[2][0];
-  tile.pic.handlers.pointerdown();
-  assert.equal(bridge.menuLook(), 'legacy');
-  assert.equal(GB.Tokens.current(scene).legacy, true, 'the drawers now use the Legacy colours');
-  assert.deepEqual(calls.pop(), ['theme-selected', 'blinko/legacy', 'menu', true]);
-  assert.equal(saved.menuTheme, 'legacy', 'remembered');
-  store.pages[2][0].pic.handlers.pointerdown();   // the tile was drawn again: tap the new one
+  tile.pic.handlers.pointerdown();   // tap to switch it off
   assert.equal(bridge.menuLook(), 'liquidity');
-  assert.equal(GB.Tokens.current(scene).legacy, undefined);
+  assert.equal(GB.Tokens.current(scene).legacy, undefined, 'the drawers now use the core Gold look');
   assert.deepEqual(calls.pop(), ['theme-selected', 'blinko/legacy', 'menu', false]);
-  bridge.setThemes({ menuTheme: 'legacy' });   // the host can set it too
+  assert.equal(saved.menuTheme, 'liquidity', 'the choice to go back is remembered over the default');
+  store.pages[2][0].pic.handlers.pointerdown();   // the tile was drawn again: tap the new one
+  assert.equal(bridge.menuLook(), 'legacy');
   assert.equal(GB.Tokens.current(scene).legacy, true);
+  assert.deepEqual(calls.pop(), ['theme-selected', 'blinko/legacy', 'menu', true]);
+  assert.equal(saved.menuTheme, 'legacy');
+  bridge.setThemes({ menuTheme: 'liquidity' });   // the host can set it too
+  assert.equal(GB.Tokens.current(scene).legacy, undefined);
 });
 
 test('pull tabs are 45% opaque while their drawer is closed, solid while it is open or being dragged', () => {
