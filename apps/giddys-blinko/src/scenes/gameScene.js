@@ -23,6 +23,8 @@
 
     preload() {
       if (this.bridge.assetBase) this.load.setBaseURL(this.bridge.assetBase);
+      this.loadFailures = [];
+      this.load.on('loaderror', file => this.loadFailures.push(String((file && (file.src || file.key)) || 'a file')));   // any picture that does not arrive is reported, not ignored
       const queued = new Set();
       queued.add(GB.CONFIG.art.shadow.path);
       this.load.image(GB.CONFIG.art.shadow.path, GB.CONFIG.art.shadow.path);   // shared by every character
@@ -43,6 +45,11 @@
 
     /** Build everything: textures and animations, sound, the round's views, the home screen and its overlay screens, then show the menu. */
     create() {
+      if (this.loadFailures && this.loadFailures.length) {   // pieces are missing: do not build a half-drawn game; the load error screen offers TRY AGAIN
+        this.failed = true;
+        if (this.bridge.markFailed) this.bridge.markFailed({ files: this.loadFailures.slice() });
+        return;
+      }
       if (this.bridge.selectedTheme) GB.CardBack.apply(this, this.bridge.selectedTheme());   // the colour theme the player chose in the theme store
       this.bridge.onThemeApplied = id => GB.CardBack.change(this, id);
       this.bridge.onMenuLookChanged = () => { if (this.drawers) this.drawers.recolour(); };   // Blinko Legacy on or off: the drawers repaint
@@ -500,6 +507,7 @@
     // ---- frame loop ----------------------------------------------------
 
     update(_time, delta) {
+      if (this.failed) return;
       if (this.cardChips) this.cardChips.pin();
       if (this.drawers) this.drawers.update();
       if (this.backdrop) this.backdrop.showGrip(this.state === STATE.PLAY);

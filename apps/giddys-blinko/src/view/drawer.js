@@ -85,7 +85,7 @@
       // The brand line under CLOSE: the LQ mark on the left, the game's name with its version and build under it on the right. The same in every drawer.
       this.markShape = add.graphics();
       this.markText = GB.ui.text(scene, 0, 0, 'LQ', { fontFamily: FONT, fontStyle: 'bold', color: '#e8c767' }).setOrigin(0.5);
-      this.brandName = GB.ui.text(scene, 0, 0, "Giddy's Blinko", { fontFamily: FONT, fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5);
+      this.brandName = GB.ui.text(scene, 0, 0, "Giddy's Blinko", { fontFamily: FONT, fontStyle: 'bold', color: '#d8d0ee' }).setOrigin(0.5);
       this.brandVer = GB.ui.text(scene, 0, 0, `v${GB.VERSION} \u00b7 build ${GB.BUILD}`, { fontFamily: FONT, color: '#d8d0ee' }).setOrigin(0.5);
       this.edge = add.rectangle(0, 0, 2, 10, 0xffffff).setOrigin(0, 0);   // the 2 px line on the inner edge only
       [this.bg, this.headBg, this.footBg, this.backHit, this.backLabel].forEach(o => { o.isDrawerSurface = true; });
@@ -183,7 +183,7 @@
       const g = this.g;
       this.bg.setFillStyle(n(tk.card)); this.headBg.setFillStyle(n(tk.card)); this.footBg.setFillStyle(n(tk.card));
       this.headLine.setFillStyle(n(tk.line)); this.footLine.setFillStyle(n(tk.line)); this.edge.setFillStyle(n(tk.line));
-      this.title.setColor(tk.ink); this.backLabel.setColor(tk.accInk); this.stamp.setColor(tk.mut); this.brandName.setColor(tk.ink); this.brandVer.setColor(tk.mut);
+      this.title.setColor(tk.ink); this.backLabel.setColor(tk.accInk); this.stamp.setColor(tk.mut); this.brandName.setColor(tk.mut); this.brandVer.setColor(tk.mut);
       if (this.markShape.clear && this.brandBox) {
         const m = this.brandBox;
         this.markShape.clear().fillStyle(0x2d2a20, 1).fillRoundedRect(m.x, m.y, m.M, m.M, m.M * 0.28).lineStyle(this.u(1.5), 0xc9a24a, 1).strokeRoundedRect(m.x, m.y, m.M, m.M, m.M * 0.28);

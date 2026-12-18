@@ -9,6 +9,7 @@
  *     seed: undefined,                // fix the seed for testing; default is random per round
  *     storage: { getBestTime, setBestTime, getCards, addCard, getSettings, setSettings },  // optional: keep these on your server
  *     platform: { name, available(), use(name) },   // optional: the host's adapter ('user', 'db', 'downloads'); see core/platform.js
+ *     onLoadFail: info => true,         // optional: the game could not finish loading ({ reason: 'offline'|'slow'|'files', files }); return true to show your own screen, else the game shows TRY AGAIN
  *     splash: false,                    // optional: skip the Liquidity UX Games intro; sponsors: [{ name, image }] adds sponsor slides
  *     profile: { id, name, avatarUrl }, // optional: who is playing (shown on the home screen; omit for "Guest")
  *     leaderboard: query => rows,      // optional: query = { metric: 'points'|'time', period: 'all'|'week' };
@@ -66,7 +67,8 @@
       this.roundId = null;
       this.seq = 0;
       this.pendingSeed = null;
-      this.whenReady = new Promise(resolve => { this.markReady = resolve; });   // resolved by the scene once the home screen is drawn (the intro waits for it)
+      this.whenReady = new Promise(resolve => { this.markReady = resolve; });
+      this.whenFailed = new Promise(resolve => { this.markFailed = resolve; });   // resolved by the scene when pictures did not load: { files: [...] } (the load error screen shows)   // resolved by the scene once the home screen is drawn (the intro waits for it)
     }
 
     /**
@@ -374,6 +376,17 @@
     const splash = GB.Splash.play(element, GB.Splash.plan(options, GB.CONFIG.splash), null, { motion: GB.Motion.enabled(settings), brand: GB.CONFIG.splash.brand, waitFor: bridge.whenReady });
     const screen = watchScreen(game, element, () => bridge.menuLook());
 
+    // If the game cannot finish loading (no signal, too slow, pieces missing) show a clean message with TRY AGAIN instead of a half-built screen.
+    // A host can take this over with the onLoadFail option (return true).
+    let loadError = null;
+    const reload = () => { if (typeof location !== 'undefined' && location.reload) location.reload(); };
+    const watcher = GB.LoadError.watch(bridge, { show: info => {
+      let handled = false;
+      if (typeof options.onLoadFail === 'function') { try { handled = options.onLoadFail(info) === true; } catch (err) { console.error('giddys-blinko: onLoadFail handler failed', err); } }
+      if (!handled) loadError = GB.LoadError.show(element, info, reload);
+    } });
+    watcher.retryWhenOnline(() => setTimeout(reload, 800));   // the signal came back: try again by itself
+
     // Saves that could not reach the host are retried when the phone comes back online.
     const retrySaves = () => bridge.local.flush();
     if (typeof addEventListener === 'function') addEventListener('online', retrySaves);
@@ -395,6 +408,8 @@
         if (typeof removeEventListener === 'function') removeEventListener('online', retrySaves);
         screen.destroy();
         if (frame) frame.detach();
+        watcher.stop();
+        if (loadError) loadError.remove();
         if (splash) splash.remove();
         game.destroy(true);
       },

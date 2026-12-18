@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.0.0';
-  GB.BUILD = 33;   // counts up by one with every push to GitHub (32 had gone out before this one) (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 34;   // counts up by one with every push to GitHub (33 had gone out before this one) (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -255,6 +255,7 @@
     menuTheme: 'legacy',   // the look of the drawers when nothing else is chosen: 'legacy' (Blinko Legacy: the original purple menus and pill buttons, the default for now) or 'liquidity' (core Gold). Players switch with the BLINKO tile; a mount option menuTheme or a saved choice overrides it
     access: { lockedCharacters: ['buster', 'rex'], productionHosts: ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'www.giddysblinko.ca'] },
 
+    loadTimeoutMs: 25000,   // the game must finish loading within this long, else the load error screen (TRY AGAIN) shows
     splash: { enabled: true, seconds: 6, sponsorSeconds: 2.5, sponsors: [], brand: { word: 'LIQUIDITY', sub: 'UX GAMES' } },
 
     // Difficulty: one number per feature, rising evenly from the first value (start of the round) to the second (one catch

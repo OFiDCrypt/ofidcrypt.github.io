@@ -109,7 +109,7 @@
         const showLoader = setTimeout(() => { if (!lifted) root.appendChild(loader); }, 250);
         const go = () => { clearTimeout(showLoader); lift(); };
         Promise.resolve(waitFor).then(go, go);
-        setTimeout(go, maxWaitMs);   // never stuck for good
+        // No timer lifts the intro any more: a game that never finished loading must not be shown half-built. The load error screen (loadError.js) takes over instead.
       };
       const next = () => {
         clearTimeout(timer); cancelAnimationFrame(raf);

@@ -469,3 +469,9 @@ The profile picture on the home screen opens `AccountScreen` (`src/view/accountS
 
 
 **Drawer footer and back arrow (build 33).** Every drawer ends with a CLOSE button, then the LQ mark with "Giddy's Blinko" and "v1.0.0 · build N" beside it (left-aligned lines), then the © OFiDCrypt stamp (`Drawer`, `brandName`/`brandVer`; Settings no longer has its own brand line). A screen opened from another screen of the same drawer (Account > Leaderboard or Theme store: `openDrawerScreen(name, { from: 'profile' })`) gets a left arrow at the right end of the header that goes back to it (`Drawer.setReturn`). A single card on the results now slides across to its slot like several cards do, and after a loss the corner tray glides to the results straight from its raised spot.
+
+## When the game cannot load (build 34, Dec 18, 2026)
+
+If the game cannot finish loading (no signal, a slow connection, or a picture that never arrives) it no longer starts half-built. After the Liquidity intro it shows a screen with the reason (YOU'RE OFFLINE / TAKING TOO LONG / CAN'T REACH THE GAME), the names of up to three files that failed, and a **TRY AGAIN** button that reloads the page. When the signal comes back by itself the page retries on its own. The limit is `CONFIG.loadTimeoutMs` (25 s from mount). The intro no longer lifts after a fixed wait; it lifts only when the home screen is really drawn.
+
+Code: `src/view/loadError.js` (`GB.LoadError.describe / show / watch`), `loaderror` handling in `GameScene.preload/create`, `bridge.whenFailed / markFailed`, and the mount option `onLoadFail(info)` (return `true` to show your own screen; `info = { reason: 'offline'|'slow'|'files', files }`). Not covered yet: working offline after a first visit (a service worker could keep the game on the phone).
