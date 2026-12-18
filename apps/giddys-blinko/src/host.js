@@ -9,7 +9,7 @@
  *     seed: undefined,                // fix the seed for testing; default is random per round
  *     storage: { getBestTime, setBestTime, getCards, addCard, getSettings, setSettings },  // optional: keep these on your server
  *     platform: { name, available(), use(name) },   // optional: the host's adapter ('user', 'db', 'downloads'); see core/platform.js
- *     serverStatus: 'unknown',          // optional: 'online' | 'offline' to start with; update later with game.setServerStatus(...)
+ *     solanaRpc: 'https://...',         // optional: the Solana RPC the Pulse box asks (default: the public mainnet-beta one)
  *     onLoadFail: info => true,         // optional: the game could not finish loading ({ reason: 'offline'|'slow'|'files', files }); return true to show your own screen, else the game shows TRY AGAIN
  *     splash: false,                    // optional: skip the Liquidity UX Games intro; sponsors: [{ name, image }] adds sponsor slides
  *     profile: { id, name, avatarUrl }, // optional: who is playing (shown on the home screen; omit for "Guest")
@@ -70,8 +70,9 @@
       this.pendingSeed = null;
       this.whenReady = new Promise(resolve => { this.markReady = resolve; });
       this.online = typeof navigator === 'undefined' || navigator.onLine !== false;   // does the phone have a connection (kept up to date by mount)
-      this.server = ['online', 'offline'].includes(this.options.serverStatus) ? this.options.serverStatus : 'unknown';   // the host's own server: 'online' | 'offline' | 'unknown' (the game never talks to it)
-      this.onStatusChanged = null;   // the scene redraws the Account status card when this fires
+      this.pulse = new GB.Pulse({ assetBase: this.assetBase, solanaRpc: this.options.solanaRpc });   // is the site, and Solana, reachable (Account drawer's Pulse box)
+      this.onStatusChanged = null;   // the scene redraws the Account Pulse box when this fires
+      this.pulse.onChange = () => { if (this.onStatusChanged) this.onStatusChanged(); };
       this.whenFailed = new Promise(resolve => { this.markFailed = resolve; });   // resolved by the scene when pictures did not load: { files: [...] } (the load error screen shows)   // resolved by the scene once the home screen is drawn (the intro waits for it)
     }
 
@@ -406,7 +407,7 @@
       setUnlocked: ids => bridge.setUnlocked(ids),
       /** A round the server issued: { roundId, seed }, used for the next START only. Rounds without one are practice rounds. */
       setNextRound: round => bridge.setNextRound(round),
-      /** Tell the game whether your server is reachable: 'online' | 'offline' (anything else = unknown). Shown in the Account drawer's status card. */
+      /** Report your own server (the points engine) to the Pulse box: 'online' | 'offline' (anything else clears it back to "Not connected yet"). */
       setServerStatus: status => bridge.setServerStatus(status),
       pause: screen.pause,
       resume: screen.resume,
@@ -423,8 +424,8 @@
     };
   }
 
-  HostBridge.prototype.setOnline = function (on) { this.online = !!on; if (this.onStatusChanged) this.onStatusChanged(); };
-  HostBridge.prototype.setServerStatus = function (status) { this.server = status === 'online' || status === 'offline' ? status : 'unknown'; if (this.onStatusChanged) this.onStatusChanged(); };
+  HostBridge.prototype.setOnline = function (on) { this.online = !!on; this.pulse.refresh(this.online); if (this.onStatusChanged) this.onStatusChanged(); };
+  HostBridge.prototype.setServerStatus = function (status) { this.pulse.set('server', status === 'online' ? 'ok' : status === 'offline' ? 'down' : null); };
 
   GB.HostBridge = HostBridge;
   GB.resolveSetup = resolveSetup;   // exposed for the tests

@@ -7,7 +7,7 @@
  */
 'use strict';
 
-const CACHE = 'giddys-blinko-build-35';
+const CACHE = 'giddys-blinko-build-36';
 const NETWORK_WAIT_MS = 4000;   // on a weak signal give the network this long, then show the saved copy if there is one
 
 self.addEventListener('install', () => { self.skipWaiting(); });
@@ -36,6 +36,7 @@ self.addEventListener('message', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || !ours(req.url)) return;
+  if (new URL(req.url).searchParams.has('ping')) return;   // the Pulse box's "is the site up" check: straight to the network, never the saved copy
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const network = fetch(req).then(res => { if (res && res.ok && res.type === 'basic') cache.put(req, res.clone()).catch(() => {}); return res; });
