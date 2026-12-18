@@ -231,10 +231,10 @@
     // Splash before the game: the Liquidity brand, then sponsors. Add { name, image } to sponsors later.
     // Who may play which character, and where a test address may open everything.
     //  lockedCharacters: ids that start locked until the host unlocks them (mount option `unlocked`, game.setUnlocked([...]), or the iframe 'unlocked' message).
-    //    Giddy is always free. FLIP when the points engine is live:  lockedCharacters: ['buster', 'rex']
+    //    Giddy is always free. Buster and Rex are locked for now (dev, Dec 17 2026); empty the list, or have the host unlock them, to open them
     //  productionHosts: on these sites the address trick ?unlock=all / ?unlock=rex is ignored (it only works on localhost and test addresses, such as site-beta).
     menuTheme: 'legacy',   // the look of the drawers when nothing else is chosen: 'legacy' (Blinko Legacy: the original purple menus and pill buttons, the default for now) or 'liquidity' (core Gold). Players switch with the BLINKO tile; a mount option menuTheme or a saved choice overrides it
-    access: { lockedCharacters: [], productionHosts: ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'www.giddysblinko.ca'] },
+    access: { lockedCharacters: ['buster', 'rex'], productionHosts: ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'www.giddysblinko.ca'] },
 
     splash: { enabled: true, seconds: 6, sponsorSeconds: 2.5, sponsors: [], brand: { word: 'LIQUIDITY', sub: 'UX GAMES' } },
 

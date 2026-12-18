@@ -11,11 +11,12 @@ const reset = t => { const old = globalThis.location, list = GB.CONFIG.access.lo
 const setup = (options = {}) => GB.resolveSetup({ themes: ['giddy', 'buster', 'rex'], theme: 'giddy', ...options });
 const lockedIds = themes => themes.filter(t => t.locked).map(t => t.id);
 
-test('Buster and Rex are open by default; one line in the config locks them until the host opens them', t => {
+test('Buster and Rex start locked for now; the host opens them, or an empty config list does', t => {
   reset(t); at('localhost');
+  assert.deepEqual(lockedIds(setup().themes), ['buster', 'rex'], 'Giddy stays free');
+  GB.CONFIG.access.lockedCharacters = [];
   assert.deepEqual(lockedIds(setup().themes), []);
   GB.CONFIG.access.lockedCharacters = ['buster', 'rex'];
-  assert.deepEqual(lockedIds(setup().themes), ['buster', 'rex'], 'Giddy stays free');
   assert.deepEqual(lockedIds(setup({ unlocked: ['rex'] }).themes), ['buster']);
 });
 
