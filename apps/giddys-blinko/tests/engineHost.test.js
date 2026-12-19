@@ -16,7 +16,7 @@ function fakeEngine() {
   const E = { calls: [], players: {}, sessions: {}, tickets: [], codes: {}, n: 0, down: false, results: [], catalog: { items: [{ id: 'trip-sheet/ocean', price: 5000 }, { id: 'rex', price: 15000 }] }, fail: {} };
   const reply = (status, body) => ({ ok: status < 400, status, json: async () => body });
   const err = (status, code, extra) => reply(status, { error: Object.assign({ code, message: code }, extra || {}) });
-  const meOf = p => ({ profile: { id: p.id, name: p.name, avatarUrl: null, level: 2, points: p.points }, unlocked: p.unlocked, unlockedThemes: p.themes, cardBackTheme: p.cardBack, menuTheme: p.menu,
+  const meOf = p => ({ profile: { id: p.id, name: p.name, avatarUrl: null, level: 2, points: p.points, onLeaderboards: p.onLeaderboards === true }, owned: p.owned, unlocked: p.unlocked, unlockedThemes: p.themes, cardBackTheme: p.cardBack, menuTheme: p.menu,
     apps: p.apps, games: { blinko: { rounds: p.rounds, wins: p.wins, losses: 0, bestTime: 40, bestScore: 999, cards: p.cards } } });
   const session = p => { const a = 'acc' + (++E.n), r = 'ref' + E.n; E.sessions[a] = { p, kind: 'access' }; E.sessions[r] = { p, kind: 'refresh' }; return { accessToken: a, refreshToken: r, expiresIn: 900 }; };
   const newPlayer = name => { const id = 'pl' + (++E.n); return (E.players[id] = { id, name: name || 'Player' + E.n, points: 0, unlocked: ['giddy'], themes: ['classic/original'], cardBack: 'classic/original', menu: null, apps: [{ app: 'blinko' }], rounds: 0, wins: 0, cards: {}, key: 'key' + E.n }); };
@@ -35,7 +35,7 @@ function fakeEngine() {
     if (!p) return err(401, 'not_signed_in');
     if (route === 'GET /v1/me') return reply(200, meOf(p));
     if (route === 'DELETE /v1/me') { delete E.players[p.id]; return reply(200, { ok: true }); }
-    if (route === 'PATCH /v1/me') { if (body.cardBackTheme) p.cardBack = body.cardBackTheme; if ('menuTheme' in body) p.menu = body.menuTheme; return reply(200, meOf(p)); }
+    if (route === 'PATCH /v1/me') { if (body.cardBackTheme) p.cardBack = body.cardBackTheme; if ('menuTheme' in body) p.menu = body.menuTheme; if ('onLeaderboards' in body) p.onLeaderboards = body.onLeaderboards; if (body.name) { if (/bad/i.test(body.name)) return err(400, 'bad_name'); p.name = body.name; } return reply(200, meOf(p)); }
     if (route === 'POST /v1/link/code') return reply(200, { code: 'ABC234', expiresAt: new Date(Date.now() + 600000).toISOString() });
     if (route === 'POST /v1/link/redeem') { if (body.code !== 'XYZ789') return err(404, 'bad_code'); const q = newPlayer('Linked'); q.points = 8000; q.apps = [{ app: 'blinko' }, { app: 'trip-sheet' }]; return reply(200, Object.assign({ playerKey: q.key }, session(q), { me: meOf(q) })); }
     if (route === 'POST /v1/rounds') { while (E.tickets.length < body.count) E.tickets.push({ roundId: 'r' + (++E.n), seed: 1000 + E.n, expiresAt: new Date(Date.now() + 86400000).toISOString() }); return reply(200, { tickets: E.tickets.slice() }); }
@@ -340,4 +340,107 @@ test('findPrice finds an item price in a list or a map', () => {
   assert.equal(GB.EngineHost.findPrice({ items: [{ id: 'a', price: 5 }] }, 'a'), 5);
   assert.equal(GB.EngineHost.findPrice({ prices: { rex: 15000 } }, 'rex'), 15000);
   assert.equal(GB.EngineHost.findPrice({ items: [] }, 'x'), null);
+});
+
+const NEW_CATALOG = () => ({ items: [
+  { id: 'trip-sheet/original', kind: 'card-back', collection: 'trip-sheet', name: 'Original gold', price: 5000, owned: false },
+  { id: 'classic/lagoon', kind: 'card-back', collection: 'classic', name: 'Lagoon', price: 0, owned: true },
+  { id: 'buster', kind: 'character', collection: null, name: 'Buster', price: 15000, owned: false },
+  { id: 'sticker-1', kind: 'sticker', collection: null, name: 'Star', price: 10, owned: false },
+  { id: 'blinko/legacy', kind: 'menu', collection: 'blinko', name: 'Blinko Legacy', price: 0, owned: true },
+], aliases: { 'trip-sheet/gold': 'trip-sheet/original' }, points: 800 });
+
+test('catalog: prices go to the game for locked card backs, free and owned ones open, unknown kinds are skipped, old ids follow the aliases', async () => {
+  const E = fakeEngine(); E.catalog = NEW_CATALOG();
+  const { game, host } = make({ E });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  assert.deepEqual(game.themes.prices, { 'trip-sheet/original': 5000 });
+  assert.ok(game.themes.unlocked.includes('classic/lagoon'), 'free is open');
+  assert.ok(!game.themes.unlocked.includes('trip-sheet/original'));
+  assert.ok(!game.themes.unlocked.includes('sticker-1') && !game.unlocked.includes('sticker-1'));
+  assert.ok(!game.unlocked.includes('buster'));
+  const read = GB.EngineHost.readCatalog(E.catalog);
+  assert.equal(Object.keys(read.items).length, 4);
+  assert.equal(read.aliases['trip-sheet/gold'], 'trip-sheet/original'); assert.equal(read.points, 800);
+});
+
+test('unlocking Trip Sheet gold: the price comes from items[].price, the old id is mapped, too few points says how many more, and a 402 is plain', async () => {
+  const E = fakeEngine(); E.catalog = NEW_CATALOG();
+  const ui = fakeUi([true]);
+  const { host, api } = make({ E, ui });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  host.options.onAction('unlock-theme', { id: 'trip-sheet/gold', name: 'Original gold' }); await settle();
+  assert.match(ui.shown.pop().body, /costs 5,000 points\. You have 800: 4,200 more/);
+  assert.ok(!E.calls.some(c => c.route === 'POST /v1/unlocks'));
+  E.catalog.points = 9000; Object.values(E.players)[0].points = 9000;
+  E.fail['POST /v1/unlocks'] = () => ({ ok: false, status: 402, json: async () => ({ error: { code: 'not_enough_points', price: 5000, points: 100 } }) });
+  host.options.onAction('unlock-theme', { id: 'trip-sheet/gold', name: 'Original gold' }); await settle();
+  assert.match(ui.shown.find(s => /Unlock Original gold/.test(s.title)).body, /spends 5,000 points/);
+  assert.equal(E.calls.filter(c => c.route === 'POST /v1/unlocks').pop().body.id, 'trip-sheet/original');
+  assert.match(ui.shown.pop().body, /costs 5,000 points\. You have 100/);
+});
+
+test('unlocking something already owned (200 alreadyOwned, or owned in the catalog) is a success, not an error', async () => {
+  const E = fakeEngine(); E.catalog = NEW_CATALOG(); E.catalog.points = 9000;
+  const ui = fakeUi([true]);
+  const { host, E: eng } = make({ E, ui });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  Object.values(E.players)[0].points = 9000;
+  E.fail['POST /v1/unlocks'] = () => ({ ok: true, status: 200, json: async () => ({ alreadyOwned: true }) });
+  host.options.onAction('unlock-theme', { id: 'trip-sheet/original' }); await settle();
+  assert.ok(!ui.shown.some(s => /Not unlocked/.test(s.title)), 'no error message');
+  // owned in the catalog: no confirm, no spend
+  E.catalog.items[0].owned = true; const before = E.calls.filter(c => c.route === 'POST /v1/unlocks').length;
+  host.options.onAction('unlock-theme', { id: 'trip-sheet/original' }); await settle();
+  assert.equal(E.calls.filter(c => c.route === 'POST /v1/unlocks').length, before);
+  assert.equal(eng, E);
+});
+
+test('leaderboard switch: asks for a name, sends onLeaderboards with it, reads it back; switching off sends only false; a refused name says so', async () => {
+  const E = fakeEngine();
+  const ui = fakeUi(['Pat P', 'bad name', 'Pat P']);
+  const { game, host } = make({ E, ui });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  assert.equal(game.profile.onLeaderboards, false); assert.equal(game.profile.canShare, true);
+  host.options.onAction('leaderboards-toggle', {}); await settle();
+  assert.deepEqual(E.calls.filter(c => c.route === 'PATCH /v1/me').pop().body, { onLeaderboards: true, name: 'Pat P' });
+  assert.equal(game.profile.onLeaderboards, true); assert.equal(game.profile.name, 'Pat P');
+  host.options.onAction('change-name', {}); await settle();
+  assert.equal(game.profile.name, 'Pat P'); assert.match(ui.shown.pop().body, /cannot be used/);
+  host.options.onAction('leaderboards-toggle', {}); await settle();
+  assert.deepEqual(E.calls.filter(c => c.route === 'PATCH /v1/me').pop().body, { onLeaderboards: false });
+  assert.equal(game.profile.onLeaderboards, false);
+});
+
+test('a held round (202) leaves the outbox, pays nothing, and tells the player once that points come after the next update', async () => {
+  const E = fakeEngine(); const ui = fakeUi([]);
+  const { game, host, api, store } = make({ E, ui });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const t = host.options.nextRound();
+  E.fail[`POST /v1/rounds/${t.roundId}/result`] = () => ({ ok: true, status: 202, json: async () => ({ held: true, pointsPaid: 0 }) });
+  host.options.onEvent(roundEnd(t.roundId)); await settle();
+  assert.equal(api.state().outbox.length, 0);
+  assert.equal(game.profile.points, 0);
+  assert.equal(ui.shown.filter(s => /Points on the way/.test(s.title)).length, 1);
+  assert.ok(store.raw);
+});
+
+test('link wording and nudge: LINK ANOTHER APP, and any other app stops the nudge', async () => {
+  const { E, game, host, api } = make();
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  Object.values(E.players)[0].points = 1500; await api.refreshMe();
+  assert.equal(game.profile.nudge, true);
+  Object.values(E.players)[0].apps = [{ app: 'blinko' }, { app: 'kinnected' }]; await api.refreshMe();
+  assert.equal(game.profile.nudge, false);
+});
+
+test('no counted rounds left (the engine hands back no tickets): a plain note on the profile, and it clears when tickets return', async () => {
+  const E = fakeEngine(); const { game, host, api } = make({ E });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  assert.ok(!game.profile.note);
+  E.fail['POST /v1/rounds'] = () => ({ ok: true, status: 200, json: async () => ({ tickets: [] }) });
+  await api.fetchTickets(); await settle();
+  assert.match(game.profile.note, /No counted rounds left/);
+  delete E.fail['POST /v1/rounds']; await api.fetchTickets(); await settle();
+  assert.ok(!game.profile.note);
 });

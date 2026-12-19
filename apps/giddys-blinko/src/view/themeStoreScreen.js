@@ -67,7 +67,11 @@
       const strip = scene.add.rectangle(0, TILE_H / 2 - 12, TILE_W - 2, 22, 0x120a24, 0.78);
       const name = this.say(0, TILE_H / 2 - 12, used ? 'IN USE' : it.name, { size: 10, bold: true, color: used ? '#ffd34d' : '#ffffff', align: 'center', ox: 0.5, oy: 0.5, wrap: TILE_W - 6 });
       [img, frame, strip, name].forEach(p => box.add(p));
-      if (!owned) { box.add(scene.add.image(0, -8, 'ui/icon-bg').setDisplaySize(34, 34)); box.add(scene.add.image(0, -8, 'ui/lock').setDisplaySize(24, 24)); }
+      if (!owned) {
+        box.add(scene.add.image(0, -8, 'ui/icon-bg').setDisplaySize(34, 34)); box.add(scene.add.image(0, -8, 'ui/lock').setDisplaySize(24, 24));
+        const cost = bridge.themePrice ? bridge.themePrice(id) : null;   // the host's price for this one, in points
+        if (cost) box.add(this.say(0, 18, cost.toLocaleString('en-US') + ' pts', { size: 11, bold: true, color: '#ffd34d', align: 'center', ox: 0.5, oy: 0.5, wrap: TILE_W - 6 }));
+      }
       box.home = { x, y };
       box.pic = img;   // the tappable picture
       box.tid = id;
