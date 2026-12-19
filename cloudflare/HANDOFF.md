@@ -69,9 +69,36 @@ The giddy-key-swaps server must accept requests from the new addresses: `https:/
 
 ## Domains and DNS
 
-- **giddys.ca:** zone added on Cloudflare, DNS records copied in, including the Forward Email MX records. Nameservers are **not** switched at GoDaddy yet, so Cloudflare does not serve giddys.ca until that's done.
-- **ofidcrypt.com:** stays on GitHub Pages. Switch it last, after the merge and testing.
+Status on Dec 19, 2026:
+
+- **giddys.ca:** active on Cloudflare (nameservers switched at GoDaddy). Custom domains on the Pages project are verified; certificates were still pending. DNS records were copied in, including the Forward Email MX records.
+- **ofidcrypt.com:** stays on GitHub Pages for now. The move waits until after the merge and testing.
+- **docs.ofidcrypt.com:** being rebuilt on `cloudflare-domains`; stays on Mintlify until Madden says to switch.
+- **Token domains** (cadgold.ca, expb.ca, expb.fun, giddydollar.com, giddydollar.ca): planned to point to sections of a combined tokens page on giddys.ca, being built on a `tokens-page` branch. Not switched yet.
+- **trip-sheet.com and trip-sheet.ca:** belong to the Trip Sheet project (OFiDCrypt/trip-sheet), not this repo.
 - **Search Console:** verify each domain with a DNS TXT record in Cloudflare and submit its sitemap.
+
+### Domain list (registered at GoDaddy)
+
+From Madden's account on Dec 19, 2026, as relayed from the main chat.
+
+| Domain | Renewal | Use |
+| --- | --- | --- |
+| giddysblinko.com | Auto-renew off, ends Jan 5, 2027 | Old Blinko address |
+| giddysblinko.ca | Auto-renew off, ends Jan 5, 2027 | Old Blinko address |
+| giddysblinko.app | Renews Jan 5, 2027 | Old Unity Blinko site |
+| expb.ca | Feb 8, 2027 | Tokens page (planned) |
+| expb.fun | May 9, 2027 | Tokens page (planned) |
+| giddydollar.com | May 11, 2027 | Tokens page (planned) |
+| giddydollar.ca | May 11, 2027 | Tokens page (planned) |
+| giddys.ca | Jul 28, 2027 | Giddy's home, blinko. and shop. subdomains (on Cloudflare) |
+| ofidcrypt.com | Oct 14, 2027 | Main OFiDCrypt site (GitHub Pages for now) |
+| ofidcrypt.ca | Oct 14, 2027 | |
+| cadgold.ca | Nov 2, 2027 | Tokens page (planned) |
+| trip-sheet.com | Dec 5, 2027 | Trip Sheet project |
+| trip-sheet.ca | Dec 5, 2027 | Trip Sheet project |
+
+Auto-renew on giddysblinko.com and giddysblinko.ca was turned off on purpose: Giddy's Blinko now lives at blinko.giddys.ca and in the Giddy's Blinko app. Before Jan 5, 2027, update anything that still points at GiddysBlinko.com, such as the game's own share tags, `INTEGRATION.md` (iframe address and `postMessage` origin) and `CONFIG.access.productionHosts` in `apps/giddys-blinko/src/config.js`.
 
 ## Known side effects
 
