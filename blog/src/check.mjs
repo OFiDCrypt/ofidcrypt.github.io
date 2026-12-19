@@ -70,7 +70,7 @@ assert.equal(body('### Sub').html, '<h3 id="sub">Sub</h3>');
 assert.equal(body('> a *b*\n> c').html, '<blockquote><p>a <em>b</em><br>\nc</p></blockquote>');
 assert.equal(body('- a\n- **b**').html, '<ul><li>a</li><li><strong>b</strong></li></ul>');
 assert.equal(body('3. a\n4. b').html, '<ol start="3"><li>a</li><li>b</li></ol>');
-assert.equal(body('![A cat](https://media.giddys.ca/ofidcrypt/blog/cat.webp)').html, '<figure class="post-media"><img src="https://media.giddys.ca/ofidcrypt/blog/cat.webp" alt="A cat" loading="lazy" decoding="async"><figcaption>A cat</figcaption></figure>');
+assert.equal(body('![A cat](https://media.giddys.ca/ofidcrypt/blog/cat.webp)').html, '<figure class="post-media post-picture"><a href="https://media.giddys.ca/ofidcrypt/blog/cat.webp" target="_blank" rel="noopener" aria-label="Open the picture full size"><img src="https://media.giddys.ca/ofidcrypt/blog/cat.webp" alt="A cat" loading="lazy" decoding="async"></a><figcaption>A cat</figcaption></figure>');
 assert.match(body('![](https://media.giddys.ca/ofidcrypt/blog/v.mp4 "https://media.giddys.ca/ofidcrypt/blog/v.webp")').html, /<video controls playsinline preload="none" poster="https:\/\/media\.giddys\.ca\/ofidcrypt\/blog\/v\.webp"><source src="https:\/\/media\.giddys\.ca\/ofidcrypt\/blog\/v\.mp4" type="video\/mp4"><\/video>/);
 assert.match(body('![Trailer](https://youtu.be/dQw4w9WgXcQ)').html, /src="https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ"/);
 assert.match(body('![x](https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3)').html, /embed\/dQw4w9WgXcQ"/);

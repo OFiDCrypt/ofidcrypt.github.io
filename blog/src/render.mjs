@@ -67,7 +67,10 @@ export function media(caption, src, poster) {
     const pic = poster && safeSrc(poster) ? ` poster="${esc(poster)}"` : '';
     return `<figure class="post-media"><video controls playsinline preload="none"${pic}><source src="${esc(src)}" type="${type}"></video>${cap}</figure>`;
   }
-  return `<figure class="post-media"><img src="${esc(src)}" alt="${esc(caption)}" loading="lazy" decoding="async"></figure>`.replace('</figure>', `${cap}</figure>`);
+  // Pictures keep their own shape (wide, tall or square); a tall one is held to most of the screen's height,
+  // and a tap opens it full size.
+  const href = /^media\//.test(src) ? src : esc(src);
+  return `<figure class="post-media post-picture"><a href="${href}" target="_blank" rel="noopener" aria-label="Open the picture full size"><img src="${esc(src)}" alt="${esc(caption)}" loading="lazy" decoding="async"></a>${cap}</figure>`;
 }
 
 export function body(md, ctx = { prefix: '' }) {
@@ -263,7 +266,9 @@ export function postPage(p, n, list) {
     newer ? `<a class="pn pn-prev" href="${esc(newer.slug)}"><span>Newer</span>${esc(newer.meta.title)}</a>` : '<span></span>',
     older ? `<a class="pn pn-next" href="${esc(older.slug)}"><span>Older</span>${esc(older.meta.title)}</a>` : '<span></span>',
   ].join('');
-  const hero = p.meta.image ? `<figure class="post-hero"><img src="${esc(p.meta.image)}" alt="" width="1200" height="1200" decoding="async"></figure>` : '';
+  // Covers from the blog editor are 16:9 (1600 x 900); the old blog's pictures are square.
+  const wide = /^https?:/i.test(p.meta.image || '');
+  const hero = p.meta.image ? `<figure class="post-hero${wide ? ' post-hero-wide' : ''}"><img src="${esc(p.meta.image)}" alt="" width="${wide ? 1600 : 1200}" height="${wide ? 900 : 1200}" decoding="async"></figure>` : '';
   const when = stamp(p.meta);
   const gallery = p.gallery.length ? `<div class="post-gallery">${p.gallery.map((g) => `<figure><img src="${esc(g)}" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div>` : '';
   const main = `      <p class="crumb"><a href="./">Blog</a></p>
@@ -284,7 +289,7 @@ export function indexPage(list, exists = () => true) {
   const cards = list.map((p) => {
     const thumb = p.meta.thumb || (p.meta.image ? p.meta.image.replace(/\.webp$/, '-sm.webp') : null);
     const pic = thumb && (p.meta.thumb || exists(thumb))
-      ? `<img src="${esc(thumb)}" alt="" loading="lazy" decoding="async" width="640" height="640">`
+      ? `<img src="${esc(thumb)}" alt="" loading="lazy" decoding="async" width="640" height="360">`
       : `<span class="post-card-blank" aria-hidden="true">${esc(p.meta.title.replace(/[^\p{L}\p{N}]/gu, '').charAt(0) || 'O')}</span>`;
     return `<a class="card post-card" href="${esc(p.slug)}">${pic}<span class="post-card-date"><time datetime="${p.meta.date}">${showDate(p.meta.date)}</time></span><h2>${blogInline(p.meta.title)}</h2><p>${esc(p.meta.description)}</p></a>`;
   }).join('\n');

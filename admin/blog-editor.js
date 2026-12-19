@@ -108,6 +108,67 @@ export async function shrinkPicture(file) {
   return { full, small };
 }
 
+// A cover picture cropped to 16:9. Shows the picture in a 16:9 frame: drag to move it, the slider zooms in.
+// Gives two files: 1600 x 900 for the post and 640 x 360 for the card.
+export async function cropCover(file, root = document) {
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch { throw new Error("This picture can't be read here. Try a JPEG, PNG or WebP picture."); }
+  const box = root.getElementById('crop');
+  const canvas = root.getElementById('crop-canvas');
+  const zoomIn = root.getElementById('crop-zoom');
+  const ctx = canvas.getContext('2d');
+  const bw = bmp.width; const bh = bmp.height;
+  let zoom = 1; let cx = bw / 2; let cy = bh / 2;
+  // The part of the picture inside the frame, in the picture's own pixels.
+  const rect = () => {
+    const base = Math.min(bw, bh * 16 / 9); // widest 16:9 piece that fits
+    const sw = base / zoom; const sh = sw * 9 / 16;
+    const x = Math.min(Math.max(cx - sw / 2, 0), bw - sw); const y = Math.min(Math.max(cy - sh / 2, 0), bh - sh);
+    cx = x + sw / 2; cy = y + sh / 2;
+    return { x, y, sw, sh };
+  };
+  const draw = () => {
+    const w = Math.round(canvas.clientWidth * (window.devicePixelRatio || 1)) || 800;
+    canvas.width = w; canvas.height = Math.round(w * 9 / 16);
+    const r = rect();
+    ctx.drawImage(bmp, r.x, r.y, r.sw, r.sh, 0, 0, canvas.width, canvas.height);
+  };
+  zoomIn.value = '1';
+  box.hidden = false;
+  draw();
+  let drag = null;
+  canvas.onpointerdown = (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture?.(e.pointerId); };
+  canvas.onpointermove = (e) => {
+    if (!drag) return;
+    const per = rect().sw / canvas.clientWidth; // picture pixels per screen pixel
+    cx -= (e.clientX - drag.x) * per; cy -= (e.clientY - drag.y) * per;
+    drag = { x: e.clientX, y: e.clientY };
+    draw();
+  };
+  canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
+  zoomIn.oninput = () => { zoom = Number(zoomIn.value) || 1; draw(); };
+  const ok = await new Promise((resolve) => {
+    root.getElementById('crop-ok').onclick = () => resolve(true);
+    root.getElementById('crop-cancel').onclick = () => resolve(false);
+  });
+  box.hidden = true;
+  if (!ok) { bmp.close?.(); return null; }
+  const r = rect();
+  const out = async (w, h) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+    // Never blow a small picture up past its own size.
+    const scale = Math.min(1, r.sw / w);
+    if (scale < 1) { c.width = Math.round(r.sw); c.height = Math.round(r.sh); }
+    x.drawImage(bmp, r.x, r.y, r.sw, r.sh, 0, 0, c.width, c.height);
+    return encodeCanvas(c);
+  };
+  const full = await out(1600, 900);
+  const small = await out(640, 360);
+  bmp.close?.();
+  return { full, small };
+}
+
 // A cover picture from about a quarter second into the video (or a quarter of the way in, for short clips).
 async function videoCover(blob) {
   const url = URL.createObjectURL(blob);
@@ -207,6 +268,7 @@ export function start(api, root = document) {
     publish: el('b-publish'), unpublish: el('b-unpublish'), previewBtn: el('b-preview'), back: el('b-back'), status: el('status'), state: el('post-state'),
     progress: el('progress'), progressBar: el('progress-bar'), progressText: el('progress-text'),
     file: el('file-input'), sheet: el('preview'), frame: el('preview-frame'), closePreview: el('b-close-preview'),
+    dock: el('dock'), drawer: el('drawer'), scrim: el('scrim'), drawerState: el('drawer-state'), view: el('b-view'),
   };
   const ask = makeAsk(root);
   let post = null; // { slug, sha, meta, published, slugTouched }
@@ -261,6 +323,8 @@ export function start(api, root = document) {
     ui.unpublish.hidden = !(p.sha && p.published);
     ui.publish.textContent = !p.sha ? 'Publish' : p.published ? 'Save changes' : 'Publish again';
     ui.state.textContent = !p.sha ? 'New post' : p.published ? 'Published' : 'Not published';
+    if (ui.drawerState) ui.drawerState.textContent = !p.sha ? 'Not published yet.' : p.published ? `Published at blog.ofidcrypt.com/${p.slug}` : 'Not on the blog right now.';
+    if (ui.view) { ui.view.hidden = !(p.sha && p.published); ui.view.href = `https://blog.ofidcrypt.com/${p.slug}`; }
     const today = new Date();
     ui.date.max = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
     updateZone();
@@ -486,15 +550,16 @@ export function start(api, root = document) {
   }
   async function uploadCover(file) {
     try {
-      showProgress('Shrinking the picture…', 0.2);
-      const { full, small } = await shrinkPicture(file);
-      if (!small) throw new Error('Use a JPEG, PNG or WebP picture for the cover.');
+      if (file.type === 'image/gif') throw new Error('Use a JPEG, PNG or WebP picture for the cover.');
+      const picked = await cropCover(file, root);
+      if (!picked) return;
+      const { full, small } = picked;
       showProgress('Uploading the cover picture…', 0);
       const up = await api.upload(full, file.name, {}, (p) => showProgress(`Uploading the cover picture… ${Math.round(p * 100)}%`, p));
       await api.upload(small, file.name, { baseKey: up.key });
       setCover(up.url);
       saveDraft();
-      say('Cover picture added. It shows at the top of the post and on its card.', 'ok');
+      say('Cover picture added at 16:9. It shows at the top of the post and on its card.', 'ok');
     } catch (err) { say(err.message, 'bad'); } finally { showProgress(null); }
   }
 
@@ -524,8 +589,32 @@ export function start(api, root = document) {
   // ----- wiring -----
   el('b-new').onclick = newPost;
   ui.back.onclick = () => { saveDraft(); showList(); };
+
+  // The bottom bar's drawer (More, or the tab on top of the bar)
+  const openers = [el('b-more'), el('b-tab')].filter(Boolean);
+  function drawer(open) {
+    if (!ui.drawer) return;
+    ui.drawer.classList.toggle('is-open', open);
+    ui.scrim.classList.toggle('is-open', open);
+    for (const b of openers) b.setAttribute('aria-expanded', String(open));
+    if (open) (ui.drawer.querySelector('a:not([hidden]), button:not([hidden])') || ui.drawer).focus?.();
+  }
+  for (const b of openers) b.onclick = () => drawer(!ui.drawer.classList.contains('is-open'));
+  if (ui.scrim) ui.scrim.onclick = () => drawer(false);
+  if (el('b-close-drawer')) el('b-close-drawer').onclick = () => drawer(false);
+  if (el('b-back2')) el('b-back2').onclick = () => { drawer(false); saveDraft(); showList(); };
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ui.drawer?.classList.contains('is-open')) drawer(false); });
+  // While the phone keyboard is up, the bar steps out of the way so it never covers the field you're typing in.
+  const vv = window.visualViewport;
+  if (vv && ui.dock) {
+    const typing = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'file' && !ui.drawer?.contains(a) && !root.getElementById?.('ask')?.contains(a); };
+    const check = () => ui.dock.classList.toggle('away', typing() && vv.height < window.innerHeight * 0.8);
+    vv.addEventListener('resize', check);
+    document.addEventListener('focusin', check);
+    document.addEventListener('focusout', () => setTimeout(check, 50));
+  }
   ui.publish.onclick = () => publish(false);
-  ui.unpublish.onclick = () => publish(true);
+  ui.unpublish.onclick = () => { drawer(false); publish(true); };
   ui.previewBtn.onclick = showPreview;
   ui.closePreview.onclick = () => { ui.sheet.hidden = true; document.body.classList.remove('previewing'); ui.frame.srcdoc = ''; };
   ui.coverAdd.onclick = () => addMedia('cover');

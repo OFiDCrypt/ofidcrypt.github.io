@@ -121,14 +121,14 @@ assert.equal(one.data.meta.date, '2026-06-11');
 assert.equal((await call('posts/no-such-post')).status, 404);
 
 // ---------- a new post ----------
-const meta = { title: 'Test post <b>from</b> the editor', description: 'A test.', date: '2026-12-19', time: '14:05', zone: '-07:00', zonename: 'MST', thumb: 'https://media.giddys.ca/ofidcrypt/blog/2026/12/0123456789-pic-sm.webp' };
+const meta = { title: 'Test post <b>from</b> the editor', description: 'A test.', date: '2026-12-19', time: '23:58', zone: '-07:00', zonename: 'MST', thumb: 'https://media.giddys.ca/ofidcrypt/blog/2026/12/0123456789-pic-sm.webp' };
 const md = '## Heading\nFirst line\n\n> A quote\n\n- one\n- **two**\n\n![A picture](https://media.giddys.ca/ofidcrypt/blog/2026/12/0123456789-pic.webp)\n\n![](https://media.giddys.ca/ofidcrypt/blog/2026/12/0123456789-clip.mp4 "https://media.giddys.ca/ofidcrypt/blog/2026/12/0123456789-clip-cover.webp")';
 const saved = await call('posts/test-post-from-the-editor', { method: 'PUT', body: { meta, md, sha: null } });
 assert.equal(saved.status, 200, JSON.stringify(saved.data));
 const file = files.get('blog/content/test-post-from-the-editor.md');
 const parsed = parsePost(file.text, 'test-post-from-the-editor');
 assert.equal(parsed.meta.title, meta.title);
-assert.equal(parsed.meta.time, '14:05');
+assert.equal(parsed.meta.time, '23:58');
 assert.equal(parsed.md, md);
 assert.equal(saved.data.rev, rev(parsed), 'the editor gets the fingerprint the page will carry');
 assert.match(commits.at(-1).message, /^Blog: new post "Test post <b>from<\/b> the editor" \(test-post-from-the-editor\)/);
@@ -161,14 +161,14 @@ const withPost = sortPosts([...on, parsePost(files.get('blog/content/test-post-f
 const built = site(withPost);
 const page = built['test-post-from-the-editor.html'];
 assert.ok(withPost[0].slug === 'test-post-from-the-editor', 'a post from today comes first');
-assert.match(page, /<time datetime="2026-12-19T14:05-07:00">Dec 19, 2026 at 2:05 PM MST<\/time>/);
+assert.match(page, /<time datetime="2026-12-19T23:58-07:00">Dec 19, 2026 at 11:58 PM MST<\/time>/);
 assert.match(page, /<h1>Test post &lt;b&gt;from&lt;\/b&gt; the editor<\/h1>/, 'the title is escaped');
 assert.match(page, /<blockquote>/);
 assert.match(page, /<video controls playsinline preload="none" poster="https:\/\/media\.giddys\.ca\/ofidcrypt\/blog\/2026\/12\/0123456789-clip-cover\.webp">/);
-assert.match(page, /"datePublished":"2026-12-19T14:05-07:00"/);
+assert.match(page, /"datePublished":"2026-12-19T23:58-07:00"/);
 assert.match(page, /<meta property="og:image" content="https:\/\/media\.giddys\.ca\/ofidcrypt\/blog\/2026\/12\/0123456789-pic-sm\.webp">/);
 assert.match(built['index.html'], /href="test-post-from-the-editor"><img src="https:\/\/media\.giddys\.ca\/ofidcrypt\/blog\/2026\/12\/0123456789-pic-sm\.webp"/);
-assert.match(built['feed.xml'], /<pubDate>Sat, 19 Dec 2026 21:05:00 GMT<\/pubDate>/);
+assert.match(built['feed.xml'], /<pubDate>Sun, 20 Dec 2026 06:58:00 GMT<\/pubDate>/);
 
 // ---------- preview ----------
 const pv = await call('preview', { method: 'POST', body: { slug: 'test-post-from-the-editor', meta, md } });

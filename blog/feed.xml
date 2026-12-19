@@ -6,6 +6,13 @@
   <description>News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy's.</description>
   <language>en-ca</language>
   <item>
+    <title>Test</title>
+    <link>https://blog.ofidcrypt.com/test</link>
+    <guid>https://blog.ofidcrypt.com/test</guid>
+    <pubDate>Sat, 19 Dec 2026 21:44:00 GMT</pubDate>
+    <description>Test</description>
+  </item>
+  <item>
     <title>Easy Token Swaps! Our Liquidity Pairs</title>
     <link>https://blog.ofidcrypt.com/easy-token-swaps-our-liquidity-pairs</link>
     <guid>https://blog.ofidcrypt.com/easy-token-swaps-our-liquidity-pairs</guid>
