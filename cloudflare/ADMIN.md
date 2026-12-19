@@ -5,6 +5,7 @@ Every admin, config and test page lives in the `admin/` folder and opens only at
 | Address | File |
 | --- | --- |
 | admin.giddys.ca/ | `admin/index.html` (list of tools) |
+| admin.giddys.ca/blog | `admin/blog.html` + `admin/blog-editor.js` (blog editor; server side `functions/admin/api/blog`, see BLOG.md) |
 | admin.giddys.ca/cashlinks | `admin/cashlinks.html` (cash links updater, was `cashlinks-updater.html`) |
 | admin.giddys.ca/test/swap | `admin/test/swap.html` (was `swap-test.html`, built by Vite) |
 | admin.giddys.ca/test/redeem | `admin/test/redeem.html` (was `redeem-backup.html`) |

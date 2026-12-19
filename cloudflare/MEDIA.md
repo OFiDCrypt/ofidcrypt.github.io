@@ -23,6 +23,7 @@ Large media (videos and big images) for Giddy's, OFiDCrypt, Kinnected and Trip S
 | `ofidcrypt/concierge/` | OFiDCrypt Concierge |
 | `ofidcrypt/merchant-services/` | Digitized Merchant Services |
 | `ofidcrypt/docs/` | Media for the docs (docs.ofidcrypt.com) |
+| `ofidcrypt/blog/` | Pictures and videos for blog posts, uploaded by the blog editor (admin.giddys.ca/blog) into `ofidcrypt/blog/YYYY/MM/`. Pages Functions write here through the `MEDIA` binding; see BLOG.md. |
 | `kinnected/` | Kinnected |
 | `trip-sheet/` | Trip Sheet |
 
@@ -48,4 +49,4 @@ Posters and small images stay in the repo (`media/giddys/`, `brands/ofidcrypt/me
 - Dashboard: R2 Object Storage, `giddys-media`, open the folder, Upload. Add the Cache-Control above under the object's metadata.
 - Compress first: video as WebM (VP9) plus MP4 (H.264, faststart) at about 960 px wide, images as WebP.
 - Link it as `https://media.giddys.ca/FOLDER/FILE`, with `preload="none"` or `"metadata"` on videos.
-- No R2 keys or tokens go in this repo or in any page.
+- No R2 keys or tokens go in this repo or in any page. The blog editor uploads through the Pages project's `MEDIA` R2 binding, behind Cloudflare Access.

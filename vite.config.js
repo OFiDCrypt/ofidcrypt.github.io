@@ -82,7 +82,7 @@ export default defineConfig(({ command }) => {
                     { src: 'promote', dest: '.' },
                     // Admin and test pages: served only on admin.giddys.ca, behind Cloudflare Access (see functions/_middleware.js).
                     // admin/test/swap.html is built by Vite (input above), so it is not copied here.
-                    { src: ['admin/*.html', 'admin/test/redeem.html', 'admin/test/sdk.html'], dest: '.' }, // folders kept: dist/admin/...
+                    { src: ['admin/*.html', 'admin/*.js', 'admin/vendor/*', 'admin/test/redeem.html', 'admin/test/sdk.html'], dest: '.' }, // folders kept: dist/admin/... (admin/*.js and admin/vendor/: the blog editor)
 
                     {
                         src: [
