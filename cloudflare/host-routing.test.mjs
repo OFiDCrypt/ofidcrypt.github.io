@@ -8,7 +8,7 @@ import { join } from 'node:path';
 // The repo's package.json says CommonJS, but Pages Functions are ES modules: load a copy as .mjs.
 const copy = join(mkdtempSync(join(tmpdir(), 'hosts-')), 'middleware.mjs');
 writeFileSync(copy, readFileSync(new URL('../functions/_middleware.js', import.meta.url)));
-const { onRequest, plan, siteFor } = await import(copy);
+const { onRequest, plan, siteFor, tagsFor, robotsFor, sitemapFor, SITES } = await import(copy);
 
 // Pretend build: a few files, and Pages' habit of redirecting /x/index.html to /x/ and serving /shop for shop.html.
 const FILES = new Set(['/', '/shop', '/brands/ofidcrypt/brand.css', '/apps/giddys-blinko/', '/apps/giddys-blinko/src/main.js', '/apps/giddys-blinko/sw.js', '/favicon.png']);
@@ -37,7 +37,9 @@ const checks = [
   ['https://SHOP.giddys.ca/', 200, 'file /shop'],
   ['https://giddys.ca/', 200, 'file /'],
   ['https://commerce.ofidcrypt.com/', 200, 'file /'],
-  ['https://ofidcrypt.com/', 200, 'file /'],
+  ['https://ofidcrypt.com/', 301, null],
+  ['https://www.giddys.ca/', 301, null],
+  ['https://www.ofidcrypt.com/', 200, 'file /'],
   ['https://www.ofidcrypt.com/shop', 200, 'file /shop'],
   ['https://ofidcrypt-github-io.pages.dev/', 200, 'file /'],
   ['https://blinko.giddys.ca/nothing-here', 404, null],
@@ -59,4 +61,25 @@ assert.equal(await post.text(), 'next');
 
 assert.equal(siteFor('blinko.giddys.ca.').folder, '/apps/giddys-blinko/');
 assert.equal(plan(null, '/'), null);
-console.log(`host routing: ${checks.length + 3} checks passed`);
+// Redirects keep the path
+assert.equal((await run('https://ofidcrypt.com/shop?x=1')).location, 'https://www.ofidcrypt.com/shop?x=1');
+assert.equal((await run('https://www.giddys.ca/')).location, 'https://giddys.ca/');
+
+// robots.txt and sitemap.xml per domain
+assert.match((await run('https://blinko.giddys.ca/robots.txt')).body, /Sitemap: https:\/\/blinko\.giddys\.ca\/sitemap\.xml/);
+assert.match((await run('https://shop.giddys.ca/sitemap.xml')).body, /<loc>https:\/\/shop\.giddys\.ca\/<\/loc>/);
+assert.doesNotMatch((await run('https://giddys.ca/robots.txt')).body, /Sitemap/);
+assert.equal(sitemapFor(SITES['commerce.ofidcrypt.com'], 'commerce.ofidcrypt.com'), null);
+
+// Share and search tags
+const shop = tagsFor(SITES['shop.giddys.ca'], 'shop.giddys.ca', '/');
+assert.equal(shop.canonical, 'https://shop.giddys.ca/');
+assert.equal(shop.swap('https://www.ofidcrypt.com/assets/images/webp/digital-gift-toy-poster.webp'), 'https://shop.giddys.ca/assets/images/webp/digital-gift-toy-poster.webp');
+assert.equal(tagsFor(SITES['shop.giddys.ca'], 'shop.giddys.ca', '/bouncyball').canonical, 'https://www.ofidcrypt.com/bouncyball');
+const blinko = tagsFor(SITES['blinko.giddys.ca'], 'blinko.giddys.ca', '/');
+assert.equal(blinko.canonical, 'https://blinko.giddys.ca/');
+assert.equal(blinko.swap('https://GiddysBlinko.com/assets/share/giddys-blinko-share.png'), 'https://blinko.giddys.ca/assets/share/giddys-blinko-share.png');
+assert.equal(tagsFor(SITES['giddys.ca'], 'giddys.ca', '/').canonical, 'https://www.ofidcrypt.com/');
+assert.equal(robotsFor(SITES['giddys.ca'], 'giddys.ca'), 'User-agent: *\nAllow: /\n');
+
+console.log(`host routing: ${checks.length + 16} checks passed`);

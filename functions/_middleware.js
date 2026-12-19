@@ -8,29 +8,39 @@
 //   1. add one line to SITES below,
 //   2. add the domain under Custom domains on the Pages project.
 //
-// Two kinds of line:
-//   page:   '/shop'                 the domain's front page is this page; every other address is the
-//                                   normal site, so shared files (brands/, liquidity/, stores/...) just work.
-//                                   Write pages without .html (Pages serves /shop for shop.html).
-//   folder: '/apps/giddys-blinko/'  the domain is this folder: /src/main.js is served from
-//                                   /apps/giddys-blinko/src/main.js. Anything the folder doesn't have
-//                                   falls back to the normal site.
-// A domain that isn't listed (ofidcrypt.com, www.ofidcrypt.com, the pages.dev address) gets the
-// normal site, starting at the main OFiDCrypt home.
+// Kinds of line:
+//   page:     '/shop'                 the domain's front page is this page; every other address is the
+//                                     normal site, so shared files (brands/, liquidity/, stores/...) just work.
+//                                     Write pages without .html (Pages serves /shop for shop.html).
+//   folder:   '/apps/giddys-blinko/'  the domain is this folder: /src/main.js is served from
+//                                     /apps/giddys-blinko/src/main.js. Anything the folder doesn't have
+//                                     falls back to the normal site.
+//   redirect: 'www.ofidcrypt.com'     send visitors to that domain, same path (301).
+// Optional on page and folder lines:
+//   canonical: 'https://...'          the address search engines should treat as the real one. Leave it out
+//                                     and the domain's own address is used. Use it for a domain that only
+//                                     shows another site's page for now, so search engines don't count it twice.
+//   from:      ['https://...']        addresses written into the page's share tags that should be swapped
+//                                     for this domain (so a shared link shows this domain).
+// A domain that isn't listed (www.ofidcrypt.com, the pages.dev address) gets the normal site as it is.
+
+// The main site's own address: pages that a listed domain merely passes through point here as the real copy.
+export const MAIN = 'https://www.ofidcrypt.com';
 
 export const SITES = {
-  'blinko.giddys.ca':        { folder: '/apps/giddys-blinko/' },   // the Giddy's Blinko game
-  'shop.giddys.ca':          { page: '/shop' },                    // Giddy's Shop
-  'giddys.ca':               { page: '/' },                        // Giddy's home: not built yet, shows the main home for now
-  'www.giddys.ca':           { page: '/' },                        // same as giddys.ca
-  'commerce.ofidcrypt.com':  { page: '/' },                        // OFiDCrypt Commerce: not built yet, shows the main home for now
+  'ofidcrypt.com':           { redirect: 'www.ofidcrypt.com' },
+  'blinko.giddys.ca':        { folder: '/apps/giddys-blinko/', from: ['https://GiddysBlinko.com', 'https://giddysblinko.com'] }, // Giddy's Blinko game
+  'shop.giddys.ca':          { page: '/shop', from: ['https://www.ofidcrypt.com'] },          // Giddy's Shop
+  'giddys.ca':               { page: '/', canonical: 'https://www.ofidcrypt.com/' },          // Giddy's home: not built yet, shows the main home
+  'www.giddys.ca':           { redirect: 'giddys.ca' },
+  'commerce.ofidcrypt.com':  { page: '/', canonical: 'https://www.ofidcrypt.com/' },          // OFiDCrypt Commerce: not built yet, shows the main home
 };
 
 export function siteFor(hostname) {
   return SITES[String(hostname || '').toLowerCase().replace(/\.$/, '')] || null;
 }
 
-// Where to look for the request on this domain, in order. null means: serve it as the normal site.
+// Where to look for the request on this domain. null means: serve it as the normal site.
 export function plan(site, pathname) {
   if (!site) return null;
   if (site.page) {
@@ -45,12 +55,66 @@ export function plan(site, pathname) {
   return null;
 }
 
+// Search and share tags for a page served on a listed domain.
+export function tagsFor(site, host, pathname) {
+  const path = pathname === '/index.html' ? '/' : pathname;
+  // A page domain owns only its front page; the rest of the site it passes through belongs to the main site.
+  const own = site.page && path !== '/' ? MAIN + path : `https://${host}${path}`;
+  return {
+    canonical: site.canonical || own,
+    swap: (value) => {
+      for (const from of site.from || []) {
+        if (value && value.toLowerCase().startsWith(from.toLowerCase())) return `https://${host}` + value.slice(from.length);
+      }
+      return value;
+    },
+  };
+}
+
+// robots.txt and sitemap.xml for a listed domain (the normal site keeps its own files).
+export function robotsFor(site, host) {
+  if (site.canonical) return 'User-agent: *\nAllow: /\n';
+  return `User-agent: *\nAllow: /\nSitemap: https://${host}/sitemap.xml\n`;
+}
+export function sitemapFor(site, host) {
+  if (site.canonical) return null;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://${host}/</loc></url>\n</urlset>\n`;
+}
+
+function retag(res, site, host, pathname) {
+  const type = res.headers.get('Content-Type') || '';
+  if (!type.includes('text/html') || typeof HTMLRewriter === 'undefined') return res;
+  const t = tagsFor(site, host, pathname);
+  let hasCanonical = false;
+  return new HTMLRewriter()
+    .on('link[rel="canonical"]', { element(el) { hasCanonical = true; el.setAttribute('href', t.canonical); } })
+    .on('meta[property="og:url"]', { element(el) { el.setAttribute('content', t.canonical); } })
+    .on('meta[property="og:image"], meta[name="twitter:image"]', { element(el) { el.setAttribute('content', t.swap(el.getAttribute('content'))); } })
+    .on('head', { element(el) { el.onEndTag((end) => { if (!hasCanonical) end.before(`<link rel="canonical" href="${t.canonical}">`, { html: true }); }); } })
+    .transform(res);
+}
+
 export async function onRequest({ request, env, next }) {
-  if (request.method !== 'GET' && request.method !== 'HEAD') return next();
   const url = new URL(request.url);
-  const site = siteFor(url.hostname);
+  const host = url.hostname.toLowerCase().replace(/\.$/, '');
+  const site = siteFor(host);
+  if (!site) return next();
+
+  if (site.redirect) {
+    return Response.redirect(`https://${site.redirect}${url.pathname}${url.search}`, 301);
+  }
+  if (request.method !== 'GET' && request.method !== 'HEAD') return next();
+
+  if (url.pathname === '/robots.txt') {
+    return new Response(robotsFor(site, host), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  }
+  if (url.pathname === '/sitemap.xml') {
+    const xml = sitemapFor(site, host);
+    if (xml) return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
+  }
+
   const tries = plan(site, url.pathname);
-  if (!tries) return next();
+  if (!tries) return retag(await next(), site, host, url.pathname);
 
   for (const path of tries) {
     const target = new URL(path + url.search, url);
@@ -69,7 +133,7 @@ export async function onRequest({ request, env, next }) {
         }
       }
     }
-    return res;
+    return retag(res, site, host, url.pathname);
   }
-  return next();
+  return retag(await next(), site, host, url.pathname);
 }

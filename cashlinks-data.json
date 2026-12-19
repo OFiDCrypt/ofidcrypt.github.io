@@ -12,7 +12,7 @@
     "id": "giddy",
     "ticker": "GIDDY",
     "title": "GIDDY DOLLAR",
-    "imageSrc": "/assets/images/dgcl-giddy.jpg",
+    "imageSrc": "/assets/images/dgcl-giddy.webp",
     "imageHref": "/onegiddy.html#swap-giddy",
     "cashLink": "https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html?id=1777151285457",
     "extraClass": ""
@@ -57,7 +57,7 @@
     "id": "duno",
     "ticker": "DUNO",
     "title": "DUNO",
-    "imageSrc": "/assets/images/dgcl-duno.JPG",
+    "imageSrc": "/assets/images/dgcl-duno.webp",
     "imageHref": "https://x.com/dunoglobal?s=20",
     "cashLink": "https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html?id=1766790854415",
     "extraClass": ""
