@@ -4,7 +4,7 @@
     "ticker": "eXPB",
     "title": "BOUNCY BALL",
     "imageSrc": "/assets/images/dgcl-expb.JPG",
-    "imageHref": "/bouncyball.html#buy-expb",
+    "imageHref": "/tokens#expb",
     "cashLink": "https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html?id=1779573932327",
     "extraClass": ""
   },
@@ -13,7 +13,7 @@
     "ticker": "GIDDY",
     "title": "GIDDY DOLLAR",
     "imageSrc": "/assets/images/dgcl-giddy.webp",
-    "imageHref": "/onegiddy.html#swap-giddy",
+    "imageHref": "/tokens#giddy",
     "cashLink": "https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html?id=1777151285457",
     "extraClass": ""
   },
