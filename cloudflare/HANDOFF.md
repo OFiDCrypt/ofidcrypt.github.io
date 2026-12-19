@@ -156,6 +156,11 @@ From Madden's account on Dec 19, 2026, as relayed from the main chat.
 
 Auto-renew on giddysblinko.com and giddysblinko.ca was turned off on purpose: Giddy's Blinko now lives at blinko.giddys.ca and in the Giddy's Blinko app. Before Jan 5, 2027, update anything that still points at GiddysBlinko.com, such as the game's own share tags, `INTEGRATION.md` (iframe address and `postMessage` origin) and `CONFIG.access.productionHosts` in `apps/giddys-blinko/src/config.js`.
 
+## Other things on the same Cloudflare account
+
+- **TURN relay for Cabin Link audio:** the account also runs a Cloudflare Realtime TURN key named "cabin-link" (created Dec 19, 2026), used by the Cabin Link pairing relay on Railway. It is separate from the Pages project; changing the website does not touch it. Its credentials live in Railway, never in this repo.
+- **R2 media bucket (planned, not on yet):** a Cloudflare R2 bucket for large videos and media (Giddy's, Kinnected and Commerce), so they stay out of the repo and the 25 MiB Pages file limit no longer applies to them. Madden needs to switch R2 on in the Cloudflare dashboard first. Once it exists, pages link to the bucket's address instead of `assets/videos/`.
+
 ## Known side effects
 
 - Links from outside the site (old social posts, other sites) straight to a removed or renamed image or video won't open on the Cloudflare copy. Every file is still on `main` and `site-beta`.
