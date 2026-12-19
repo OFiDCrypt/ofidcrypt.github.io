@@ -44,7 +44,7 @@
       { "path": "community/partner-tokens", "label": "Partner tokens" },
       { "path": "community/affiliates", "label": "Affiliates" },
       { "path": "resources/faq", "label": "FAQ" },
-      { "path": "resources/white-papers", "label": "White papers" },
+      { "path": "resources/white-papers", "label": "White papers and documents" },
       { "path": "resources/privacy-policy", "label": "Privacy summary" }
     ] }
   ]

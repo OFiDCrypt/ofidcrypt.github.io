@@ -53,7 +53,7 @@
 - [ONE Kin partner tokens](https://docs.ofidcrypt.com/community/partner-tokens.md): Meet the seven ONE Kin partner tokens on Solana, ONE, KIN, DOBBY, DUNO, MYLO, CPT and SINU, each with its own community.
 - [Affiliates and partners](https://docs.ofidcrypt.com/community/affiliates.md): OFiDCrypt's affiliate partners, technology partners and collab communities, including Kraken, Ledger, GFDevSoft and HVR Technologies.
 - [FAQ](https://docs.ofidcrypt.com/resources/faq.md): Answers to common questions about OFiDCrypt, Giddy's, digital gifts, the e𝕏PB, GIDDY and CADG tokens, wallets and the businesses.
-- [White papers](https://docs.ofidcrypt.com/resources/white-papers.md): Every OFiDCrypt white paper, from the founding vision and the MicroEconomies model to the Perfect Loop and stablecoin research.
+- [White papers and documents](https://docs.ofidcrypt.com/resources/white-papers.md): Every OFiDCrypt white paper and public document, from the founding vision and the MicroEconomies model to the Perfect Loop, GIDDY's technical details and partner announcements.
 - [Privacy summary](https://docs.ofidcrypt.com/resources/privacy-policy.md): A plain summary of how OFiDCrypt collects, uses and protects your personal information, and where to find the full privacy policy.
 
 ## Optional
