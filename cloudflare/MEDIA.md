@@ -36,6 +36,10 @@ Each folder has an empty `.keep` file so it shows in the dashboard.
 | `giddys/tokens/giddys-tokens.mp4` | 4.0 MB | tokens.html |
 | `giddys/tales/king-laine-intro.webm` | 2.7 MB | giddys/index.html (Giddy's TV) |
 | `giddys/tales/king-laine-intro.mp4` | 3.0 MB | giddys/index.html |
+| `ofidcrypt/commerce/commerce-trailer.webm` | 4.5 MB | pages/about.html (OFiDCrypt Commerce trailer, 48 s) |
+| `ofidcrypt/commerce/commerce-trailer.mp4` | 4.0 MB | pages/about.html |
+| `kinnected/kinnected-engine.webm` | 3.8 MB | pages/kinnected.html (Kinnected, 30 s) |
+| `kinnected/kinnected-engine.mp4` | 3.3 MB | pages/kinnected.html |
 
 Posters and small images stay in the repo (`media/giddys/`, `brands/ofidcrypt/media/`), so the page shows them straight away.
 
