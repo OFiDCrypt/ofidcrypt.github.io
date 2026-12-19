@@ -7,7 +7,7 @@
  */
 'use strict';
 
-const CACHE = 'giddys-blinko-build-39';
+const CACHE = 'giddys-blinko-build-40';
 const NETWORK_WAIT_MS = 4000;   // on a weak signal give the network this long, then show the saved copy if there is one
 
 self.addEventListener('install', () => { self.skipWaiting(); });

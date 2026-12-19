@@ -11,6 +11,7 @@
  *     platform: { name, available(), use(name) },   // optional: the host's adapter ('user', 'db', 'downloads'); see core/platform.js
  *     serverUrl: 'https://...',         // optional: your own server's address for the Pulse box to ping (default: the Giddy price/redeem server on Railway)
  *     solanaRpc: 'https://...',         // optional: the Solana RPC the Pulse box asks (default: the public mainnet-beta one)
+ *     updateCheck: false,               // optional: turn off the NEW VERSION banner (a host that updates the game itself)
  *     onLoadFail: info => true,         // optional: the game could not finish loading ({ reason: 'offline'|'slow'|'files', files }); return true to show your own screen, else the game shows TRY AGAIN
  *     splash: false,                    // optional: skip the Liquidity UX Games intro; sponsors: [{ name, image }] adds sponsor slides
  *     profile: { id, name, avatarUrl }, // optional: who is playing (shown on the home screen; omit for "Guest")
@@ -393,6 +394,11 @@
     } });
     watcher.retryWhenOnline(() => setTimeout(reload, 800));   // the signal came back: try again by itself
 
+    // A newer build is out: a small NEW VERSION / UPDATE banner (never during a round), so nobody has to remove and re-add the shortcut.
+    let updateBanner = null;
+    const roundBusy = () => { const sc = game.scene && game.scene.getScene && game.scene.getScene('Game'); return !!(sc && (sc.state === GB.STATE.PLAY || sc.state === GB.STATE.OUTRO)); };
+    const updates = options.updateCheck === false ? null : GB.UpdateCheck.watch({ base: bridge.assetBase, isBusy: roundBusy, show: latest => (updateBanner = GB.UpdateCheck.show(element, latest, reload)) });
+
     // Saves that could not reach the host are retried when the phone comes back online.
     const retrySaves = () => { bridge.setOnline(true); bridge.local.flush(); };
     const wentOffline = () => bridge.setOnline(false);
@@ -418,6 +424,7 @@
         screen.destroy();
         if (frame) frame.detach();
         watcher.stop();
+        if (updates) updates.stop();
         if (loadError) loadError.remove();
         if (splash) splash.remove();
         game.destroy(true);
