@@ -159,7 +159,7 @@ Auto-renew on giddysblinko.com and giddysblinko.ca was turned off on purpose: Gi
 ## Other things on the same Cloudflare account
 
 - **TURN relay for Cabin Link audio:** the account also runs a Cloudflare Realtime TURN key named "cabin-link" (created Dec 19, 2026), used by the Cabin Link pairing relay on Railway. It is separate from the Pages project; changing the website does not touch it. Its credentials live in Railway, never in this repo.
-- **R2 media bucket (planned, not on yet):** a Cloudflare R2 bucket for large videos and media (Giddy's, Kinnected and Commerce), so they stay out of the repo and the 25 MiB Pages file limit no longer applies to them. Madden needs to switch R2 on in the Cloudflare dashboard first. Once it exists, pages link to the bucket's address instead of `assets/videos/`.
+- **R2 media bucket (live since Dec 19, 2026):** bucket `giddys-media` at https://media.giddys.ca/, read only to the public, with folders for giddys (blinko, shop, tales, tokens), ofidcrypt (commerce, concierge, merchant-services, docs), kinnected and trip-sheet. Big videos go there, not in `assets/videos/` or `media/`. Layout, caching and how to add files: `cloudflare/MEDIA.md`.
 
 ## Known side effects
 
