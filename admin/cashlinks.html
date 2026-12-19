@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/liquidity/core.css">
   <style>
     /* Admin tool only. The script at the end is unchanged from the old page, so these rules style
-       the ids and classes it uses (#gate-overlay, .token-card, .delete-btn, .status, .success, .error ...). */
+       the ids and classes it uses (.token-card, .delete-btn, .status, .success, .error ...). */
     label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 13px; color: var(--ink-soft); }
     input {
       width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 12px; font: 500 16px/1.3 var(--font);
@@ -32,19 +32,6 @@
     button:disabled, button.disabled { background: var(--surface) !important; color: var(--ink-muted) !important; border-color: var(--line) !important; cursor: not-allowed !important; }
     .btn-secondary { background: var(--surface); border-color: var(--line); color: var(--ink); }
     .btn-secondary:hover { background: var(--surface-strong); }
-
-    /* Password gate */
-    #gate-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--bg); }
-    #gate-overlay::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 20%, var(--glow), transparent 60%); }
-    .gate-card { width: min(100%, 380px); padding: 28px 22px; border-radius: 22px; text-align: center; background: var(--surface-strong); border: 1px solid var(--line); box-shadow: 0 0 60px var(--glow); }
-    .gate-card img { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 12px; }
-    .gate-card h2 { font-size: 24px; }
-    .pass-wrapper { position: relative; margin: 20px 0 14px; display: flex; align-items: center; }
-    #gate-pass-input { padding-right: 52px; }
-    .toggle-pass { position: absolute; right: 4px; width: 44px; min-height: 38px; padding: 0; background: none; border: 0; font-size: 18px; color: var(--ink-soft); }
-    .toggle-pass:hover { background: var(--surface); }
-    .remember { display: flex !important; align-items: center; justify-content: center; gap: 10px; margin: 0 0 18px !important; cursor: pointer; }
-    #gate-error { color: #fca5a5; font-size: 14px; display: none; margin-top: 14px; font-weight: 600; }
 
     /* Tool layout */
     .tool-head { padding-block: 28px 4px; }
@@ -80,38 +67,22 @@
   </style>
 </head>
 <body>
-  <div id="gate-overlay">
-    <div class="gate-card">
-      <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="64" height="64">
-      <h2>Update Cash Links</h2>
-      <div class="pass-wrapper">
-        <input type="password" id="gate-pass-input" placeholder="Enter Access Password" aria-label="Access password" onkeydown="if(event.key==='Enter')checkGate()">
-        <button type="button" class="toggle-pass" onclick="togglePass()" aria-label="Show or hide password">👁️</button>
-      </div>
-      <label class="remember">
-        <input type="checkbox" id="remember-gate"> Remember Me
-      </label>
-      <button type="button" onclick="checkGate()" style="width:100%; min-height:50px;">Unlock Portal</button>
-      <p id="gate-error">Incorrect Password</p>
-    </div>
-  </div>
-
   <header class="header">
     <div class="wrap">
-      <a class="brand" href="/cashlinks.html" aria-label="Cash links page">
+      <a class="brand" href="/" aria-label="Admin home">
         <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
         OFiDCrypt
       </a>
       <nav class="nav" aria-label="Main">
-        <a href="/cashlinks.html">Cash links</a>
-        <a href="/redeem.html">Redeem</a>
+        <a href="/">Admin home</a>
+        <a href="https://giddys.ca/cashlinks">Cash links page</a>
       </nav>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
     </div>
   </header>
   <nav class="sheet" id="menu" aria-label="Menu">
-    <a href="/cashlinks.html">Cash links page</a>
-    <a href="/redeem.html">Redeem page</a>
+    <a href="https://giddys.ca/cashlinks">Cash links page</a>
+    <a href="https://giddys.ca/redeem">Redeem page</a>
   </nav>
 
   <section class="tool-head">
@@ -159,37 +130,10 @@
 
   <!-- Updater script: the old page's script, except that Submit now saves to the branch in the box and to cloudflare-domains. -->
   <script>
-        // 1. SECURITY CONFIGURATION
-        const GATE_KEY = "Q2FzaGxpbmtzLXVwZGF0ZXIyMDI2QUA=";
+        // Who can open this page: Cloudflare Access on admin.giddys.ca (your email only), checked again by functions/_middleware.js.
+        // The old in-page password is gone; clear any copy a browser still keeps from it.
         const STORAGE_KEY = 'ofid_updater_config';
-        const PASS_STORAGE_KEY = 'ofid_gate_pass';
-
-        // 2. THE PASSWORD GATE
-        function togglePass() {
-            const x = document.getElementById("gate-pass-input");
-            x.type = x.type === "password" ? "text" : "password";
-        }
-
-        function checkGate() {
-            const input = document.getElementById('gate-pass-input').value;
-            const remember = document.getElementById('remember-gate').checked;
-            if (btoa(input) === GATE_KEY) {
-                if (remember) localStorage.setItem(PASS_STORAGE_KEY, btoa(input));
-                document.getElementById('gate-overlay').style.display = 'none';
-            } else {
-                document.getElementById('gate-error').style.display = 'block';
-            }
-        }
-
-        (function autoGateCheck() {
-            const savedPass = localStorage.getItem(PASS_STORAGE_KEY);
-            if (savedPass === GATE_KEY) {
-                const checkExist = setInterval(() => {
-                    const overlay = document.getElementById('gate-overlay');
-                    if (overlay) { overlay.style.display = 'none'; clearInterval(checkExist); }
-                }, 5);
-            }
-        })();
+        try { localStorage.removeItem('ofid_gate_pass'); } catch (e) {}
 
         let tokensData = [];
         let dataLoaded = false;

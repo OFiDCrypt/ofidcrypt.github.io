@@ -8,11 +8,11 @@ import { join } from 'node:path';
 // The repo's package.json says CommonJS, but Pages Functions are ES modules: load a copy as .mjs.
 const copy = join(mkdtempSync(join(tmpdir(), 'hosts-')), 'middleware.mjs');
 writeFileSync(copy, readFileSync(new URL('../functions/_middleware.js', import.meta.url)));
-const { onRequest, plan, siteFor, tagsFor, robotsFor, sitemapFor, SITES } = await import(copy);
+const { onRequest, plan, siteFor, tagsFor, robotsFor, sitemapFor, SITES, isAdminPath, accessCheck, resetAccessKeyCache } = await import(copy);
 
 // Pretend build: a few files, and Pages' habit of redirecting /x/index.html to /x/ and serving /shop for shop.html.
 const FILES = new Set(['/', '/shop', '/tokens', '/brands/ofidcrypt/brand.css', '/apps/giddys-blinko/', '/apps/giddys-blinko/src/main.js', '/apps/giddys-blinko/sw.js', '/favicon.png', '/giddys/',
-  '/learn/', '/learn/tokens/overview', '/learn/tokens/overview.md', '/learn/llms.txt', '/learn/sitemap.xml', '/learn/search-index.json']);
+  '/admin/', '/admin/cashlinks', '/admin/test/swap', '/learn/', '/learn/tokens/overview', '/learn/tokens/overview.md', '/learn/llms.txt', '/learn/sitemap.xml', '/learn/search-index.json']);
 const ASSETS = {
   async fetch(req) {
     const u = new URL(req.url);
@@ -113,4 +113,62 @@ const ld = JSON.parse(shopHtml.match(/<script type="application\/ld\+json">(.*?)
 const listed = ld['@graph'].find((n) => n['@type'] === 'ItemList').itemListElement.map((e) => [e.item.name, Number(e.item.offers.price)]);
 assert.deepEqual(listed, store.products.map((p) => [p.title, p.price]), 'shop.html schema.org prices differ from stores/giddys/store.json');
 
-console.log(`host routing: ${checks.length + 24} checks passed`);
+// ---------- admin address ----------
+// Hidden everywhere except admin.giddys.ca, whatever the spelling
+for (const address of ['https://giddys.ca/admin/cashlinks', 'https://giddys.ca/admin/', 'https://giddys.ca/admin', 'https://shop.giddys.ca/admin/test/swap',
+  'https://expb.ca/admin/cashlinks', 'https://blinko.giddys.ca/admin/cashlinks', 'https://giddys-ofidcrypt.pages.dev/admin/cashlinks',
+  'https://www.ofidcrypt.com/admin/cashlinks', 'https://giddys.ca/ADMIN/cashlinks', 'https://giddys.ca/%61dmin/cashlinks', 'https://giddys.ca//admin/cashlinks',
+  'https://www.giddys.ca/admin/cashlinks']) {
+  assert.equal((await run(address)).status, 404, address);
+}
+assert.equal(isAdminPath('/administer'), false);
+assert.equal((await run('https://giddys.ca/cashlinks-updater.html')).location, 'https://admin.giddys.ca/cashlinks');
+assert.equal((await run('https://giddys-ofidcrypt.pages.dev/cashlinks-updater')).location, 'https://admin.giddys.ca/cashlinks');
+assert.equal(isAdminPath('/cashlinks'), false);
+
+// A stand-in Cloudflare Access: one RSA key, its certs address, and signed tokens
+const TEAM = 'giddys.cloudflareaccess.com', AUD = 'aud-test-123';
+const { publicKey, privateKey } = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+const jwk = { ...(await crypto.subtle.exportKey('jwk', publicKey)), kid: 'k1', alg: 'RS256' };
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (u) => String(u) === `https://${TEAM}/cdn-cgi/access/certs` ? new Response(JSON.stringify({ keys: [jwk] }), { status: 200 }) : new Response('no', { status: 404 });
+const b64u = (b) => Buffer.from(b).toString('base64url');
+const sign = async (claims, kid = 'k1', key = privateKey) => {
+  const head = b64u(JSON.stringify({ alg: 'RS256', kid })), body = b64u(JSON.stringify(claims));
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(head + '.' + body));
+  return head + '.' + body + '.' + b64u(new Uint8Array(sig));
+};
+const now = Math.floor(Date.now() / 1000);
+const good = { aud: [AUD], iss: `https://${TEAM}`, exp: now + 3600, iat: now, email: 'owner@example.com' };
+const ENV = { ASSETS, ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD };
+const admin = async (address, env, token, viaCookie = false) => {
+  const headers = token ? (viaCookie ? { Cookie: `a=1; CF_Authorization=${token}` } : { 'Cf-Access-Jwt-Assertion': token }) : {};
+  const request = new Request(address, { headers });
+  const res = await onRequest({ request, env, next: async () => ASSETS.fetch(request) });
+  return { status: res.status, body: await res.text(), robots: res.headers.get('X-Robots-Tag') };
+};
+// Shut until Access is set up, and shut without a valid sign-in
+assert.equal((await admin('https://admin.giddys.ca/cashlinks', { ASSETS }, await sign(good))).status, 503);
+assert.equal((await admin('https://admin.giddys.ca/cashlinks', ENV, null)).status, 403);
+assert.equal((await admin('https://admin.giddys.ca/cashlinks', ENV, 'not.a.token')).status, 403);
+assert.equal((await admin('https://admin.giddys.ca/cashlinks', ENV, await sign({ ...good, aud: ['other-app'] }))).status, 403);
+assert.equal((await admin('https://admin.giddys.ca/cashlinks', ENV, await sign({ ...good, iss: 'https://evil.cloudflareaccess.com' }))).status, 403);
+assert.equal((await admin('https://admin.giddys.ca/cashlinks', ENV, await sign({ ...good, exp: now - 10 }))).status, 403);
+assert.equal((await admin('https://admin.giddys.ca/cashlinks', ENV, await sign(good, 'unknown'))).status, 403);
+const other = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+assert.equal((await admin('https://admin.giddys.ca/cashlinks', ENV, await sign(good, 'k1', other.privateKey))).status, 403);
+assert.equal((await admin('https://admin.giddys.ca/cashlinks', { ...ENV, ADMIN_EMAILS: 'someone@example.com' }, await sign(good))).status, 403);
+// Open with a valid sign-in, from the header or the cookie, and never indexed
+let ok = await admin('https://admin.giddys.ca/cashlinks', ENV, await sign(good));
+assert.equal(ok.status, 200); assert.equal(ok.body, 'file /admin/cashlinks'); assert.match(ok.robots, /noindex/);
+ok = await admin('https://admin.giddys.ca/', { ...ENV, ADMIN_EMAILS: 'Owner@Example.com' }, await sign(good), true);
+assert.equal(ok.status, 200); assert.equal(ok.body, 'file /admin/');
+assert.equal((await admin('https://admin.giddys.ca/test/swap', ENV, await sign(good))).body, 'file /admin/test/swap');
+assert.equal((await admin('https://admin.giddys.ca/brands/ofidcrypt/brand.css', ENV, await sign(good))).body, 'file /brands/ofidcrypt/brand.css');
+assert.match((await admin('https://admin.giddys.ca/robots.txt', ENV, await sign(good))).body, /Disallow: \//);
+assert.equal((await admin('https://admin.giddys.ca/robots.txt', ENV, null)).status, 403);
+assert.equal((await accessCheck(new Request('https://admin.giddys.ca/'), { ACCESS_TEAM_DOMAIN: 'https://' + TEAM + '/', ACCESS_AUD: 'x,' + AUD }, globalThis.fetch)).reason, 'no sign-in');
+resetAccessKeyCache();
+globalThis.fetch = realFetch;
+
+console.log(`host routing: ${checks.length + 52} checks passed`);
