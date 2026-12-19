@@ -41,7 +41,10 @@ export async function verifyToken(token, env = {}, ip = '', fetcher = fetch, now
   } catch {
     return { ok: false, status: 502, reason: 'google unreachable' };
   }
-  if (!result || result.success !== true) return { ok: false, status: 403, reason: 'failed check', codes: result?.['error-codes'] || [] };
+  const codes = Array.isArray(result?.['error-codes']) ? result['error-codes'] : [];
+  // Google turned down the secret itself: the server is set up wrong, not the visitor's answer.
+  if (codes.includes('invalid-input-secret') || codes.includes('missing-input-secret')) return { ok: false, status: 503, reason: 'bad secret' };
+  if (!result || result.success !== true) return { ok: false, status: 403, reason: 'failed check', codes };
   const host = String(result.hostname || '').toLowerCase();
   if (!allowedHostnames(env).includes(host)) return { ok: false, status: 403, reason: 'wrong site' };
   const solved = Date.parse(result.challenge_ts || '');

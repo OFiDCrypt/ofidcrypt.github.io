@@ -67,6 +67,10 @@ await ok('Google says no: refused', async () => {
   const r = await claim.verifyToken('tok', SECRET, '', g.fetcher);
   assert.equal(r.ok, false); assert.equal(r.status, 403);
 });
+await ok('Google turns down the secret: answers "not set up", not "tick the box again"', async () => {
+  const r = await claim.verifyToken('tok', SECRET, '', google({ success: false, 'error-codes': ['invalid-input-secret'] }).fetcher);
+  assert.equal(r.ok, false); assert.equal(r.status, 503); assert.equal(r.reason, 'bad secret');
+});
 await ok('solved on another site: refused', async () => {
   for (const hostname of ['ofidcrypt.com', 'evil.example', 'giddys.ca.evil.example', '', 'localhost']) {
     const g = google({ success: true, hostname, challenge_ts: fresh() });
