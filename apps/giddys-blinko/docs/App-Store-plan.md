@@ -40,7 +40,8 @@ Store apps update through the store. The game's own "NEW VERSION" banner reads t
 New personal developer accounts must run a closed test with at least 12 testers opted in for 14 days in a row before they can apply for production access. Plan: create the Play account early, recruit 12 testers (family and friends with Android phones, each needs the Google account email added to the test list), ship a first build to the closed track as soon as Android builds, and keep them opted in for the full 14 days. Confirmed on Google's own help page. You are registering a personal account, so it applies. Start this account first.
 
 ## Order of work
-1. Push this scaffold (build 41).
-2. You: Apple Developer enrolment and Play developer account (start the 14 days as early as possible), App Store Connect API key into Codemagic.
-3. Me: install Capacitor in `mobile/`, add iOS and Android projects, GitHub Actions workflow for Android, Codemagic file for iOS, then Game Center, haptics and share.
-4. Privacy policy page, store listings, screenshots, TestFlight, review.
+1. Push the scaffold (done: builds 41 and 42).
+2. You, at the same time: enrol in the Apple Developer Program as an individual, and create the Google Play account and recruit the 12 testers (the 14 days start once a build is in the closed test, so start early).
+3. You, after Apple approves the enrolment: create the App Store Connect record to hold "Giddy's Blinko" (it cannot be created before approval), then the App Store Connect API key into Codemagic.
+4. Me, in a new chat with package installs on: install Capacitor in `mobile/`, add the iOS and Android projects, the GitHub Actions workflow for Android, the Codemagic file for iOS, then Game Center, haptics and share.
+5. Privacy policy page, store listings, screenshots, TestFlight, review.
