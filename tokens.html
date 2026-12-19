@@ -78,6 +78,10 @@
     .more > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 200ms ease; }
     .more[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
     .more-body { display: grid; gap: 12px; }
+    .redeem { margin-top: 14px; }
+    .redeem .card-top div { display: grid; gap: 4px; }
+    .redeem .btn { justify-self: start; }
+    @media (min-width: 640px) { .redeem { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
     .end-note { margin-top: 28px; text-align: center; }
     @media (min-width: 900px) {
       .panel { padding: 36px; gap: 28px; }
@@ -154,6 +158,16 @@
           <strong>The Giddy's loop</strong>
           <div class="steps"><span>Buy a Giddy's product</span><span>Receive a digital gift</span><span>Part of each sale supports the token pools</span></div>
         </div>
+        <a class="card redeem reveal" href="/redeem.html">
+          <div class="card-top">
+            <img src="/brands/ofidcrypt/media/giddy-key.webp" alt="" width="56" height="56" loading="lazy">
+            <div>
+              <h3>Redeem a gift</h3>
+              <p>Got a code with your Giddy's toy or book? Redeem your digital gift here.</p>
+            </div>
+          </div>
+          <span class="btn btn-primary">Redeem a gift</span>
+        </a>
       </div>
     </section>
 
