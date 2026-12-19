@@ -1,4 +1,4 @@
-# Giddy's Blinko: summary for hand-over (Dec 18, 2026, latest build 43)
+# Giddy's Blinko: summary for hand-over (Dec 18, 2026, latest build 44)
 
 ## What it is
 Giddy's Blinko is a 2D tap game: tap the sky to drop balls, the character at the bottom slides left and right, catch 30 to win, lose after 10 are popped, collect holo cards. The owner (creator of OFiDCrypt, Trixie and Trip Sheet; not a game developer, so explain things plainly) had it as a Unity game. It was rebuilt as HTML5/CSS/JS on **Phaser 3.80.1**. Giddy is female. Characters: Giddy (free), Buster and Rex (locked until the points engine unlocks them).
@@ -15,7 +15,7 @@ Giddy's Blinko is a 2D tap game: tap the sky to drop balls, the character at the
 - **Source of truth:** GitHub `OFiDCrypt/ofidcrypt.github.io`, folder `apps/giddys-blinko/`.
 - **Branches:** `redesign` (work), `site-beta` (staging). **`main` is the old Unity site and must NEVER be overwritten.**
 - **Push rules:** push to GitHub only when the owner asks; say what is being pushed and to which branches (`redesign` + `site-beta` only). A push to `main` or `site-beta` runs the Pages deploy (`.github/workflows/static.yml`).
-- **Current tips (build 42; build 43 only adds this summary, read the newest with `git ls-remote`):** `redesign` `484069d050192dc10b3ddaa0b360a89f953c3a41`, `site-beta` `bdd3bc6a1fcec36c320f95ad4823d85fdcca8f83`, `main` `5f48c9b3bc4f9299c079a3aeb071b4d5536e70cb` (untouched).
+- **Current tips (build 42; builds 43 and 44 add only this summary and a cache-name fix, read the newest with `git ls-remote`):** `redesign` `484069d050192dc10b3ddaa0b360a89f953c3a41`, `site-beta` `bdd3bc6a1fcec36c320f95ad4823d85fdcca8f83`, `main` `5f48c9b3bc4f9299c079a3aeb071b4d5536e70cb` (untouched).
 - **Live addresses:** GiddysBlinko.com and .ca; `CNAME` in the repo says `www.ofidcrypt.com`. GiddysBlinko.app is the old Unity game.
 - **Preview artifact:** https://claude.ai/artifact/JBrgFpWL9mjxWsKZHtsrVN (matches build 42). Account drawer mockup (out of date): https://claude.ai/artifact/K2FcxTeXdPgMHSAzPW33vC
 - **Docs to read first** (in the folder): `README.md`, `INTEGRATION.md`, `docs/Points-and-plugin-handoff.md` (sections 8 to 11a list what is needed from the engine side), `docs/Note-to-points-and-trip-sheet-agent.md` (paste-ready note, hook spec, cards/NFT section, shared Classic theme proposal), `docs/Card-claims.md`, `docs/Rarities.md`, `docs/Theme-unlocks-handoff.md`, two user guides (`docs/Giddys Blinko User Guide - Colourful|Light .html/.pdf`).
