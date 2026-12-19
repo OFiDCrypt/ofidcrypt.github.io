@@ -10,6 +10,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "vite",
     "build": "vite build",
+    "build:cloudflare": "vite build && node cloudflare/trim-large-files.mjs",
     "preview": "vite preview"
   },
   "repository": {
