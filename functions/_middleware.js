@@ -56,7 +56,8 @@ export const SITES = {
   'www.giddys.ca':           { redirect: 'giddys.ca' },
   'commerce.ofidcrypt.com':  { page: '/', canonical: 'https://www.ofidcrypt.com/' },          // OFiDCrypt Commerce: not built yet, shows the main home
   'docs.ofidcrypt.com':      { folder: '/learn/', sitemap: 'own' },                           // OFiDCrypt docs (learn/, built by learn/src/build.mjs)
-  'blog.ofidcrypt.com':      { folder: '/blog/', sitemap: 'own' },                            // OFiDCrypt blog (blog/, built by blog/src/build.mjs). Not attached yet: the address still points to HVR
+  'blog.ofidcrypt.com':      { folder: '/blog/', sitemap: 'own' },                            // OFiDCrypt blog (blog/, built by blog/src/build.mjs); same post addresses as the old HVR blog
+  'www.blog.ofidcrypt.com':  { redirect: 'blog.ofidcrypt.com' },
   // Coin domains: each shows the Giddy's tokens page (tokens.html), which opens that coin's section by itself.
   'cadgold.ca':              { page: '/tokens', canonical: 'https://giddys.ca/tokens', // CADG section
     head: { title: "GIDDY Gold (CADG) | Giddy's tokens", description: "CADG, GIDDY Gold, is the partner token that works alongside GIDDY to power gifting, redemption, loyalty and community flows at Giddy's.", siteName: "Giddy's" } },

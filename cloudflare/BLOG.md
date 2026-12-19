@@ -1,6 +1,6 @@
 # OFiDCrypt blog (blog.ofidcrypt.com) on the rebuild
 
-The 32 posts on the old blog at blog.ofidcrypt.com (an HVR site) are rebuilt here in `blog/`, in the same Liquidity look as the docs. **blog.ofidcrypt.com still points at HVR.** Nothing changes for visitors until Madden says to move the address. Last updated Dec 19, 2026.
+The 32 posts on the old blog at blog.ofidcrypt.com (an HVR site) are rebuilt here in `blog/`, in the same Liquidity look as the docs. Madden said yes to moving blog.ofidcrypt.com on Dec 19, 2026: blog.ofidcrypt.com and www.blog.ofidcrypt.com are custom domains on the giddys-ofidcrypt Pages project, and switch over once their GoDaddy CNAME records point to `giddys-ofidcrypt.pages.dev`. The posts are also at giddys.ca/blog. Last updated Dec 19, 2026.
 
 ## Where things are
 

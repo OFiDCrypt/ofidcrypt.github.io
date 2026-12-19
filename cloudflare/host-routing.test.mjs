@@ -96,6 +96,7 @@ assert.equal(sitemapFor(SITES['commerce.ofidcrypt.com'], 'commerce.ofidcrypt.com
 // The docs keep their own full sitemap (learn/sitemap.xml)
 assert.equal((await run('https://docs.ofidcrypt.com/sitemap.xml')).body, 'file /learn/sitemap.xml');
 assert.equal((await run('https://blog.ofidcrypt.com/sitemap.xml')).body, 'file /blog/sitemap.xml');
+assert.equal((await run('https://www.blog.ofidcrypt.com/readme-welcome')).location, 'https://blog.ofidcrypt.com/readme-welcome');
 assert.match((await run('https://docs.ofidcrypt.com/robots.txt')).body, /Sitemap: https:\/\/docs\.ofidcrypt\.com\/sitemap\.xml/);
 assert.equal(tagsFor(SITES['docs.ofidcrypt.com'], 'docs.ofidcrypt.com', '/tokens/overview').canonical, 'https://docs.ofidcrypt.com/tokens/overview');
 
