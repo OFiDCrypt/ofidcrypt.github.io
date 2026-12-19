@@ -24,17 +24,66 @@
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
   <style>
-    /* Tokens page only: the contract address box. Everything else comes from Liquidity core and the brand pack. */
+    /* Tokens page only. Layout pieces the Liquidity core doesn't have yet; colours come from the brand pack,
+       plus one tint per token (blue-magenta for e𝕏PB, silver-violet for GIDDY, gold for CADG). */
+    .video { max-width: 860px; margin-inline: auto; }
+    .jump { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 22px; max-width: 520px; }
+    .jump a {
+      display: grid; justify-items: center; gap: 6px; padding: 12px 8px; border-radius: 16px; text-decoration: none;
+      color: var(--ink); font-weight: 700; background: var(--surface); border: 1px solid var(--line);
+      transition: transform 200ms ease, border-color 200ms ease;
+    }
+    .jump a:hover { transform: translateY(-2px); border-color: var(--brand); }
+    .jump img { width: 52px; height: 52px; }
+    .jump small { color: var(--ink-muted); font-weight: 500; font-size: 13px; }
+
+    .t-expb { --tint-a: rgba(59, 130, 246, 0.26); --tint-b: rgba(232, 121, 249, 0.22); --tone: #7dd3fc; }
+    .t-giddy { --tint-a: rgba(203, 213, 225, 0.18); --tint-b: rgba(167, 139, 250, 0.26); --tone: #ddd6fe; }
+    .t-cadg { --tint-a: rgba(245, 198, 107, 0.26); --tint-b: rgba(180, 110, 30, 0.14); --tone: #f5c66b; }
+    .panel {
+      position: relative; overflow: hidden; border-radius: 26px; border: 1px solid var(--line);
+      background: linear-gradient(140deg, var(--tint-a), transparent 55%), linear-gradient(320deg, var(--tint-b), transparent 60%), var(--surface);
+      padding: 22px 18px; display: grid; gap: 22px;
+    }
+    .panel-head { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; align-items: center; }
+    .panel-head img { width: 84px; height: 84px; filter: drop-shadow(0 10px 24px var(--tint-a)); }
+    .panel-head .badge { color: var(--tone); }
+    .panel-head h2 { font-size: clamp(30px, 8vw, 46px); margin-top: 8px; }
+    .panel-head .sub { color: var(--tone); font-weight: 600; margin-top: 4px; }
+    .lede-lg { font-size: 18px; color: var(--ink); max-width: 640px; }
+    .panel-body { display: grid; gap: 18px; }
+    .copy { display: grid; gap: 12px; color: var(--ink-soft); }
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+    .stats div { padding: 12px 14px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); }
+    .stats dt { font-size: 13px; color: var(--ink-muted); }
+    .stats dd { margin: 2px 0 0; font-weight: 700; font-size: 17px; color: var(--ink); }
+    .stats .hi dd { color: var(--tone); }
+    .rows { display: grid; gap: 18px; padding: 18px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); }
+    .rows h3 { font-size: 15px; font-weight: 600; color: var(--ink-muted); margin-bottom: 8px; }
     .address { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .address code {
-      flex: 1 1 260px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
-      background: var(--surface-strong); color: var(--ink); font: 600 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      flex: 1 1 240px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--surface-strong); color: var(--ink); font: 600 14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       word-break: break-all;
     }
-    .facts { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; color: var(--ink-soft); }
-    .facts b { color: var(--ink); font-weight: 600; }
-    .spaced { margin-top: 14px; }
-    .video { max-width: 860px; margin-inline: auto; }
+    .address .btn { min-width: 96px; }
+    .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+    .links .btn { width: 100%; font-size: 15px; }
+    .end-note { margin-top: 28px; text-align: center; }
+    @media (min-width: 900px) {
+      .panel { padding: 36px; gap: 28px; }
+      .panel-head { grid-template-columns: 150px minmax(0, 1fr); gap: 28px; }
+      .panel-head img { width: 150px; height: 150px; }
+      .panel-body { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+      .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .rows { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+      /* Every other token puts its logo and picture on the right */
+      .flip .panel-head { grid-template-columns: minmax(0, 1fr) 150px; text-align: right; }
+      .flip .panel-head img { order: 2; }
+      .flip .panel-head .badge { justify-self: end; }
+      .flip .lede-lg { margin-left: auto; text-align: right; }
+      .flip .panel-body .media { order: -1; }
+    }
   </style>
 </head>
 <body>
@@ -73,11 +122,11 @@
           <span class="badge badge-live">On Solana</span>
           <h1>The tokens behind every <span class="highlight">digital gift</span>.</h1>
           <p class="lede">Three tokens power Giddy's: e𝕏PB, the Bouncy Ball that grows as we grow; GIDDY, our digital dollar; and CADG, GIDDY Gold, the partner token that sits beside GIDDY.</p>
-          <div class="chips actions">
-            <a class="chip" href="#expb"><img src="/brands/ofidcrypt/media/token-expb.webp" alt="" width="30" height="30">e𝕏PB</a>
-            <a class="chip" href="#giddy"><img src="/brands/ofidcrypt/media/token-giddy.webp" alt="" width="30" height="30">GIDDY</a>
-            <a class="chip" href="#cadg"><img src="/brands/ofidcrypt/media/token-cadg.webp" alt="" width="30" height="30">CADG</a>
-          </div>
+          <nav class="jump" aria-label="The three tokens">
+            <a href="#expb"><img src="/brands/ofidcrypt/media/token-expb-480.webp" alt="" width="52" height="52">e𝕏PB<small>Bouncy Ball</small></a>
+            <a href="#giddy"><img src="/brands/ofidcrypt/media/token-giddy-480.webp" alt="" width="52" height="52">GIDDY<small>GIDDY Dollar</small></a>
+            <a href="#cadg"><img src="/brands/ofidcrypt/media/token-cadg-480.webp" alt="" width="52" height="52">CADG<small>GIDDY Gold</small></a>
+          </nav>
         </div>
       </div>
     </section>
@@ -97,151 +146,181 @@
       </div>
     </section>
 
-    <!-- e𝕏PB: Bouncy Ball -->
-    <section class="section" id="expb">
+    <section class="section t-expb" id="expb">
       <div class="wrap">
-        <div class="section-head reveal">
-          <span class="badge badge-live">Dynamic growth token</span>
-          <h2>e𝕏PB, Bouncy Ball</h2>
-          <p>Grow value as we grow. Giddy's Bouncy Ball is a fun, secure and rewarding token with real-world value.</p>
-        </div>
-        <div class="grid grid-2">
-          <div class="card reveal">
-            <h3>What is Bouncy Ball?</h3>
-            <p>e𝕏PB is designed to be used as a form of payment for products and services from OFiDCrypt Marketing and Giddy's Shop. It drives both business and consumer growth, lowers spending through digital asset payments, encourages Web3 adoption and adds to the fun.</p>
-            <p>Easy to get and safe to hold, Bouncy Ball grows in many ways: through the Giddy Tales series as it gains popularity, and through the redistribution of tokens within our ecosystem from every sale. The more businesses that adopt <a href="https://ofidcrypt.ca/microeconomies-growing-wealth-without-the-crypto-trading-magic-trick">#MicroEconomies</a>, the faster we all grow.</p>
-            <ul class="facts">
-              <li><b>Network:</b> Solana</li>
-              <li><b>Verified:</b> on Solscan, listed on CoinGecko and CoinRanking</li>
-              <li><b>In Giddy's Blinko:</b> every bouncy ball caught is worth 10 points</li>
-            </ul>
+        <article class="panel reveal">
+          <header class="panel-head">
+            <img src="/brands/ofidcrypt/media/token-expb-480.webp" alt="e𝕏PB Bouncy Ball logo" width="150" height="150" loading="lazy">
+            <div>
+              <span class="badge badge-live">Dynamic growth token</span>
+              <h2>e𝕏PB</h2>
+              <p class="sub">Bouncy Ball</p>
+            </div>
+          </header>
+          <p class="lede-lg">Grow value as we grow. Giddy's Bouncy Ball is a fun, secure and rewarding token with real-world value.</p>
+          <div class="panel-body">
+            <div class="copy">
+              <p>e𝕏PB is designed to be used as a form of payment for products and services from OFiDCrypt Marketing and Giddy's Shop. It drives both business and consumer growth, lowers spending through digital asset payments, encourages Web3 adoption and adds to the fun.</p>
+              <p>Easy to get and safe to hold, Bouncy Ball grows in many ways: through the Giddy Tales series as it gains popularity, and through the redistribution of tokens within our ecosystem from every sale. The more businesses that adopt <a href="https://ofidcrypt.ca/microeconomies-growing-wealth-without-the-crypto-trading-magic-trick">#MicroEconomies</a>, the faster we all grow.</p>
+            </div>
+            <div class="media">
+              <img src="/assets/images/expb-ca-02.webp" alt="e𝕏PB on Solana, Bouncy Ball. Contract address GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump. Fill your ball bag." width="1440" height="720" loading="lazy">
+            </div>
           </div>
-          <div class="media reveal">
-            <img src="/assets/images/expb-ca-02.webp" alt="e𝕏PB on Solana, Bouncy Ball. Contract address GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump. Fill your ball bag." width="1440" height="720" loading="lazy">
+          <dl class="stats">
+            <div><dt>Network</dt><dd>Solana</dd></div>
+            <div><dt>Launched on</dt><dd>pump.fun</dd></div>
+            <div><dt>Listed on</dt><dd>CoinGecko</dd></div>
+            <div class="hi"><dt>Blinko points</dt><dd>10 a ball</dd></div>
+          </dl>
+          <div class="rows">
+            <div>
+              <h3>Contract address</h3>
+              <div class="address">
+                <code id="ca-expb">GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump</code>
+                <button class="btn" type="button" data-copy="ca-expb">Copy</button>
+              </div>
+            </div>
+            <div>
+              <h3>Get e𝕏PB</h3>
+              <div class="links">
+                <a class="btn btn-primary" href="https://phantom.com/tokens/solana/GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump?referralId=3hjgncz9qx4">Phantom</a>
+                <a class="btn" href="https://jup.ag/tokens/GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump">Jupiter</a>
+                <a class="btn" href="https://raydium.io/swap/?inputMint=sol&amp;outputMint=GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump">Raydium</a>
+                <a class="btn" href="https://pump.fun/coin/GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump">pump.fun</a>
+                <a class="btn" href="https://moonshot.com/GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump?ref=NnJDmKfzpM">Moonshot</a>
+              </div>
+            </div>
+            <div>
+              <h3>Check it</h3>
+              <div class="links">
+                <a class="btn" href="https://solscan.io/token/GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump">Solscan</a>
+                <a class="btn" href="https://www.coingecko.com/en/coins/bouncy-ball-of-ofid-fun">CoinGecko</a>
+                <a class="btn" href="https://coinranking.com/coin/h0ynh5w7U+bouncyballofofidfun-epb">CoinRanking</a>
+                <a class="btn" href="https://t.me/OFiDBall">Telegram</a>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="card reveal spaced">
-          <h3>Contract address</h3>
-          <div class="address">
-            <code id="ca-expb">GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump</code>
-            <button class="btn" type="button" data-copy="ca-expb">Copy</button>
-          </div>
-          <h3>Get e𝕏PB</h3>
-          <div class="chips">
-            <a class="chip" href="https://phantom.com/tokens/solana/GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump?referralId=3hjgncz9qx4">Phantom</a>
-            <a class="chip" href="https://jup.ag/tokens/GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump">Jupiter</a>
-            <a class="chip" href="https://raydium.io/swap/?inputMint=sol&amp;outputMint=GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump">Raydium</a>
-            <a class="chip" href="https://pump.fun/coin/GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump">pump.fun</a>
-            <a class="chip" href="https://moonshot.com/GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump?ref=NnJDmKfzpM">Moonshot</a>
-          </div>
-          <h3>Check it</h3>
-          <div class="chips">
-            <a class="chip" href="https://solscan.io/token/GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump">Solscan</a>
-            <a class="chip" href="https://www.coingecko.com/en/coins/bouncy-ball-of-ofid-fun">CoinGecko</a>
-            <a class="chip" href="https://coinranking.com/coin/h0ynh5w7U+bouncyballofofidfun-epb">CoinRanking</a>
-            <a class="chip" href="https://t.me/OFiDBall">Telegram</a>
-          </div>
-        </div>
+        </article>
       </div>
     </section>
-
-    <!-- GIDDY: the GIDDY Dollar -->
-    <section class="section band" id="giddy">
+    <section class="section t-giddy flip" id="giddy">
       <div class="wrap">
-        <div class="band-art reveal">
-          <img src="/assets/images/giddy-ca.webp" alt="This is ONE GIDDY Stable Token: a Canadian two-dollar style coin with Giddy holding the number 1" width="2059" height="1044" loading="lazy">
-        </div>
-        <div class="section-head reveal">
-          <span class="badge badge-live">Our digital dollar</span>
-          <h2>GIDDY, the GIDDY Dollar</h2>
-          <p>Explore brand new ways to shop and gift with GIDDY. It's designed to reflect the value of one Canadian dollar through real-time commerce, and it carries the spirit of Giddy: playful, trustworthy and full of heart.</p>
-        </div>
+        <article class="panel reveal">
+          <header class="panel-head">
+            <img src="/brands/ofidcrypt/media/token-giddy-480.webp" alt="GIDDY Dollar coin" width="150" height="150" loading="lazy">
+            <div>
+              <span class="badge badge-live">Our digital dollar</span>
+              <h2>GIDDY</h2>
+              <p class="sub">The GIDDY Dollar</p>
+            </div>
+          </header>
+          <p class="lede-lg">Explore brand new ways to shop and gift with GIDDY. It's designed to reflect the value of one Canadian dollar through real-time commerce, and it carries the spirit of Giddy: playful, trustworthy and full of heart.</p>
+          <div class="panel-body">
+            <div class="copy">
+              <p>GIDDY paves the way for organic growth through new ways to spend, building and exchanging real-world value through products at Giddy's Shop. Pay with Bouncy Ball for lower prices on store goods and receive cash back in digital gifts, with savings to keep, grow or spend on your next purchase.</p>
+              <p>Every sale fuels growth. Swap between e𝕏PB, the dynamic token, and lock in the profit with GIDDY. You earn just by shopping, with no cost and no catch.</p>
+              <p><a class="link" href="/docs/giddy-data.html">GIDDY token data</a></p>
+              <p class="note">Not legal tender.</p>
+            </div>
+            <div class="media">
+              <img src="/assets/images/giddy-ca.webp" alt="This is ONE GIDDY Stable Token: a Canadian two-dollar style coin with Giddy holding the number 1" width="2059" height="1044" loading="lazy">
+            </div>
+          </div>
+          <dl class="stats">
+            <div><dt>Network</dt><dd>Solana</dd></div>
+            <div><dt>Program</dt><dd>Token-2022</dd></div>
+            <div><dt>Decimals</dt><dd>6</dd></div>
+            <div class="hi"><dt>Blinko points</dt><dd>50 a silver coin</dd></div>
+          </dl>
+          <div class="rows">
+            <div>
+              <h3>Contract address</h3>
+              <div class="address">
+                <code id="ca-giddy">8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z</code>
+                <button class="btn" type="button" data-copy="ca-giddy">Copy</button>
+              </div>
+            </div>
+            <div>
+              <h3>Get GIDDY</h3>
+              <div class="links">
+                <a class="btn btn-primary" href="https://phantom.com/tokens/solana/8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z?referralId=aniufb6dzjp">Phantom</a>
+                <a class="btn" href="https://jup.ag/tokens/8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z">Jupiter</a>
+                <a class="btn" href="https://raydium.io/swap/?inputMint=sol&amp;outputMint=8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z">Raydium</a>
+                <a class="btn" href="https://www.meteora.ag/dlmm/8pJonw6WVjQkDndb6HGuCMdxb4sXiDfeFumxconoKB5">Meteora</a>
+              </div>
+            </div>
+            <div>
+              <h3>Check it</h3>
+              <div class="links">
+                <a class="btn" href="https://solscan.io/token/8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z">Solscan</a>
+                <a class="btn" href="https://www.geckoterminal.com/solana/pools/8pJonw6WVjQkDndb6HGuCMdxb4sXiDfeFumxconoKB5">GeckoTerminal</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="section t-cadg" id="cadg">
+      <div class="wrap">
+        <article class="panel reveal">
+          <header class="panel-head">
+            <img src="/brands/ofidcrypt/media/token-cadg-480.webp" alt="GIDDY Gold coin" width="150" height="150" loading="lazy">
+            <div>
+              <span class="badge badge-soon">Partner token</span>
+              <h2>CADG</h2>
+              <p class="sub">GIDDY Gold</p>
+            </div>
+          </header>
+          <p class="lede-lg">Explore brand new ways to support liquidity and growth across Giddy's. CADG is the partner token that works alongside GIDDY to power gifting, redemption, loyalty and community flows.</p>
+          <div class="panel-body">
+            <div class="copy">
+              <p>CADG is the elastic partner token for the Giddy's ecosystem: an unlimited-supply support token that helps maintain liquidity, incentives and growth across Giddy's micro-economies. It's scalable supply capacity, not a price-elastic asset. As demand for GIDDY and e𝕏PB grows, CADG provides the reserved layer that can expand with the loop while GIDDY remains the immutable core.</p>
+              <p>CADG is built to permanently co-exist with GIDDY through shared routing and liquidity paths (ONE). Reserved capacity and Token-2022 extensions, including permanent delegate and transfer-hook readiness, keep the door open for future automated programs without touching GIDDY's immutability.</p>
+              <p>Supply intent: a large allocation reserved for GIDDY pairing, with a smaller allocation for initial one-sided USDC liquidity to support price discovery.</p>
+              <p class="note">Decimals: 6. Not legal tender.</p>
+            </div>
+            <div class="media">
+              <img src="/assets/images/cadg-info-tile.webp" alt="This is GIDDY Gold: a gold coin marked One CAD Canada with a large G" width="1424" height="720" loading="lazy">
+            </div>
+          </div>
+          <dl class="stats">
+            <div><dt>Network</dt><dd>Solana</dd></div>
+            <div><dt>Program</dt><dd>Token-2022</dd></div>
+            <div><dt>Supply</dt><dd>Unlimited</dd></div>
+            <div class="hi"><dt>Blinko points</dt><dd>500 a gold coin</dd></div>
+          </dl>
+          <div class="rows">
+            <div>
+              <h3>Contract address</h3>
+              <div class="address">
+                <code id="ca-cadg">CADGKVBTfVqcTaTAFko4P6Vd5ZMMr7tXYs5Sn1GyLoyu</code>
+                <button class="btn" type="button" data-copy="ca-cadg">Copy</button>
+              </div>
+            </div>
+            <div>
+              <h3>Get CADG</h3>
+              <div class="links">
+                <a class="btn btn-primary" href="https://jup.ag/tokens/CADGKVBTfVqcTaTAFko4P6Vd5ZMMr7tXYs5Sn1GyLoyu">Jupiter</a>
+                <a class="btn" href="https://raydium.io/swap/?inputMint=sol&amp;outputMint=CADGKVBTfVqcTaTAFko4P6Vd5ZMMr7tXYs5Sn1GyLoyu">Raydium</a>
+              </div>
+            </div>
+            <div>
+              <h3>Check it</h3>
+              <div class="links">
+                <a class="btn" href="https://solscan.io/token/CADGKVBTfVqcTaTAFko4P6Vd5ZMMr7tXYs5Sn1GyLoyu">Solscan</a>
+                <a class="btn" href="https://www.geckoterminal.com/solana/pools/5XU17JQ1jMrxEFcuYing9DozL4F9k7aQwpHxQeywLxC9">GeckoTerminal</a>
+                <a class="btn" href="/cadg.json">Metadata</a>
+                <a class="btn" href="https://x.com/i/communities/1882320194288373975">X community</a>
+              </div>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
     <section class="section">
       <div class="wrap">
-        <div class="grid grid-2">
-          <div class="card reveal">
-            <h3>What is a GIDDY Dollar?</h3>
-            <p>GIDDY paves the way for organic growth through new ways to spend, building and exchanging real-world value through products at Giddy's Shop. Pay with Bouncy Ball for lower prices on store goods and receive cash back in digital gifts, with savings to keep, grow or spend on your next purchase.</p>
-            <p>Every sale fuels growth. Swap between e𝕏PB, the dynamic token, and lock in the profit with GIDDY. You earn just by shopping, with no cost and no catch.</p>
-            <ul class="facts">
-              <li><b>Network:</b> Solana, Token-2022 program</li>
-              <li><b>Decimals:</b> 6</li>
-              <li><b>Not legal tender.</b></li>
-              <li><b>In Giddy's Blinko:</b> a silver coin is worth 50 points</li>
-            </ul>
-            <a class="link" href="/docs/giddy-data.html">GIDDY token data</a>
-          </div>
-          <div class="card reveal">
-            <h3>Contract address</h3>
-            <div class="address">
-              <code id="ca-giddy">8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z</code>
-              <button class="btn" type="button" data-copy="ca-giddy">Copy</button>
-            </div>
-            <h3>Get GIDDY</h3>
-            <div class="chips">
-              <a class="chip" href="https://phantom.com/tokens/solana/8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z?referralId=aniufb6dzjp">Phantom</a>
-              <a class="chip" href="https://jup.ag/tokens/8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z">Jupiter</a>
-              <a class="chip" href="https://raydium.io/swap/?inputMint=sol&amp;outputMint=8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z">Raydium</a>
-              <a class="chip" href="https://www.meteora.ag/dlmm/8pJonw6WVjQkDndb6HGuCMdxb4sXiDfeFumxconoKB5">Meteora</a>
-            </div>
-            <h3>Check it</h3>
-            <div class="chips">
-              <a class="chip" href="https://solscan.io/token/8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z">Solscan</a>
-              <a class="chip" href="https://www.geckoterminal.com/solana/pools/8pJonw6WVjQkDndb6HGuCMdxb4sXiDfeFumxconoKB5">GeckoTerminal</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CADG: GIDDY Gold -->
-    <section class="section" id="cadg">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <span class="badge badge-soon">Partner token</span>
-          <h2>GIDDY Gold (CADG)</h2>
-          <p>Explore brand new ways to support liquidity and growth across Giddy's. CADG is the partner token that works alongside GIDDY to power gifting, redemption, loyalty and community flows.</p>
-        </div>
-        <div class="grid grid-2">
-          <div class="card reveal">
-            <h3>What is GIDDY Gold?</h3>
-            <p>CADG is the elastic partner token for the Giddy's ecosystem: an unlimited-supply support token that helps maintain liquidity, incentives and growth across Giddy's micro-economies. It's scalable supply capacity, not a price-elastic asset. As demand for GIDDY and e𝕏PB grows, CADG provides the reserved layer that can expand with the loop while GIDDY remains the immutable core.</p>
-            <p>CADG is built to permanently co-exist with GIDDY through shared routing and liquidity paths (ONE). Reserved capacity and Token-2022 extensions, including permanent delegate and transfer-hook readiness, keep the door open for future automated programs without touching GIDDY's immutability.</p>
-            <p>Supply intent: a large allocation reserved for GIDDY pairing, with a smaller allocation for initial one-sided USDC liquidity to support price discovery.</p>
-            <ul class="facts">
-              <li><b>Network:</b> Solana, Token-2022 program</li>
-              <li><b>Decimals:</b> 6</li>
-              <li><b>Supply:</b> unlimited</li>
-              <li><b>Not legal tender.</b></li>
-              <li><b>In Giddy's Blinko:</b> a gold coin is worth 500 points</li>
-            </ul>
-          </div>
-          <div class="media reveal">
-            <img src="/assets/images/cadg-info-tile.webp" alt="This is GIDDY Gold: a gold coin marked One CAD Canada with a large G" width="1424" height="720" loading="lazy">
-          </div>
-        </div>
-        <div class="card reveal spaced">
-          <h3>Contract address</h3>
-          <div class="address">
-            <code id="ca-cadg">CADGKVBTfVqcTaTAFko4P6Vd5ZMMr7tXYs5Sn1GyLoyu</code>
-            <button class="btn" type="button" data-copy="ca-cadg">Copy</button>
-          </div>
-          <h3>Get CADG</h3>
-          <div class="chips">
-            <a class="chip" href="https://jup.ag/tokens/CADGKVBTfVqcTaTAFko4P6Vd5ZMMr7tXYs5Sn1GyLoyu">Jupiter</a>
-            <a class="chip" href="https://raydium.io/swap/?inputMint=sol&amp;outputMint=CADGKVBTfVqcTaTAFko4P6Vd5ZMMr7tXYs5Sn1GyLoyu">Raydium</a>
-          </div>
-          <h3>Check it</h3>
-          <div class="chips">
-            <a class="chip" href="https://solscan.io/token/CADGKVBTfVqcTaTAFko4P6Vd5ZMMr7tXYs5Sn1GyLoyu">Solscan</a>
-            <a class="chip" href="https://www.geckoterminal.com/solana/pools/5XU17JQ1jMrxEFcuYing9DozL4F9k7aQwpHxQeywLxC9">GeckoTerminal</a>
-            <a class="chip" href="/cadg.json">Metadata</a>
-            <a class="chip" href="https://x.com/i/communities/1882320194288373975">X community</a>
-          </div>
-        </div>
-        <p class="note reveal spaced">These are digital tokens on the Solana network. Their prices can go up and down, and nothing on this page is financial advice.</p>
+        <p class="note end-note">These are digital tokens on the Solana network. Their prices can go up and down, and nothing on this page is financial advice.</p>
       </div>
     </section>
   </main>
