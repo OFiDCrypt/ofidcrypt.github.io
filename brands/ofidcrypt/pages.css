@@ -1,0 +1,55 @@
+/* Extras shared by the OFiDCrypt info pages (ONE Kin, About, Kinnected, Partners).
+   Layout only; every colour comes from brand.css. Loaded after liquidity/core.css. */
+.nav a[aria-current="page"] { color: var(--ink); background: var(--surface); }
+.sheet a[aria-current="page"] { color: var(--brand-strong); }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand-strong); }
+.eyebrow + h1 { margin-top: 10px; }
+.prose { display: grid; gap: 14px; }
+.prose p { color: var(--ink-soft); }
+.prose b, .prose strong { color: var(--ink); }
+
+/* Two columns from desktop up: a picture or post beside its text */
+.split { display: grid; gap: 20px; align-items: center; }
+@media (min-width: 900px) {
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+  .split.flip > :first-child { order: 2; }
+}
+
+/* Embedded X posts (the blockquote shows as text until X's script turns it into a post) */
+.posts { display: grid; gap: 14px; align-items: start; }
+@media (min-width: 900px) { .posts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.post { justify-items: center; overflow: hidden; }
+.post .twitter-tweet { margin: 0 !important; width: 100%; }
+.post blockquote { margin: 0; color: var(--ink-soft); font-size: 15px; }
+.post blockquote p { margin-bottom: 8px; }
+
+/* ONE Kin community card */
+.community .banner { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+.socials { display: grid; gap: 8px; }
+.socials a {
+  display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px;
+  background: var(--glass); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600;
+}
+.socials a span { color: var(--ink-muted); font-weight: 500; }
+
+/* Partner and project cards */
+.project .card-top a { flex: none; }
+.project .actions { margin-top: 6px; }
+.card-top img.logo-square { border-radius: 14px; object-fit: cover; }
+.partners-group + .partners-group { margin-top: 40px; }
+.partners-group h2 { font-size: clamp(22px, 4vw, 28px); margin-bottom: 14px; }
+
+/* Notice card (an announcement at the top of a page) */
+.notice { border-color: var(--soon); }
+.notice p { color: var(--ink); }
+
+/* Form (Kinnected early access) */
+.form { display: grid; gap: 12px; max-width: 560px; }
+.form label { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand-strong); }
+.form input, .form textarea {
+  width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 12px; font: 500 16px/1.4 var(--font);
+  color: var(--ink); background: var(--glass); border: 1px solid var(--line);
+}
+.form textarea { min-height: 110px; resize: vertical; }
+.form input:focus, .form textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--glow); }
+.form .g-recaptcha { min-height: 78px; }
