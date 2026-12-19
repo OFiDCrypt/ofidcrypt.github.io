@@ -1,0 +1,51 @@
+{
+  "summary": "Learn how OFiDCrypt works: its businesses, Giddy's, digital gifts, the e𝕏PB, GIDDY and CADG tokens, wallets, partner apps and MicroEconomies.",
+  "groups": [
+    { "title": "Start", "pages": [
+      { "path": "introduction", "label": "Introduction" },
+      { "path": "what-is-ofidcrypt", "label": "What is OFiDCrypt" },
+      { "path": "getting-started", "label": "Get started" }
+    ] },
+    { "title": "Businesses", "pages": [
+      { "path": "businesses/overview", "label": "Overview" },
+      { "path": "businesses/commerce", "label": "OFiDCrypt Commerce" },
+      { "path": "businesses/concierge", "label": "OFiDCrypt Concierge" },
+      { "path": "businesses/digitized-merchant-services", "label": "Digitized Merchant Services" }
+    ] },
+    { "title": "Giddy's", "pages": [
+      { "path": "giddys/overview", "label": "Giddy's" },
+      { "path": "giddys/shop", "label": "Giddy's Shop" },
+      { "path": "giddys/blinko", "label": "Giddy's Blinko" },
+      { "path": "microeconomies/digital-gifts", "label": "Redeem a digital gift" }
+    ] },
+    { "title": "Tokens", "pages": [
+      { "path": "tokens/overview", "label": "Overview" },
+      { "path": "tokens/bouncy-ball", "label": "e𝕏PB Bouncy Ball" },
+      { "path": "tokens/giddy-dollar", "label": "GIDDY" },
+      { "path": "tokens/cadg", "label": "CADG GIDDY Gold" },
+      { "path": "tokens/the-perfect-loop", "label": "The Perfect Loop" }
+    ] },
+    { "title": "Wallets", "pages": [
+      { "path": "wallets/overview", "label": "Overview" },
+      { "path": "wallets/phantom", "label": "Phantom" },
+      { "path": "wallets/getting-tokens", "label": "Getting tokens" }
+    ] },
+    { "title": "Partner apps", "pages": [
+      { "path": "partner-apps/overview", "label": "Overview" },
+      { "path": "wallets/kinnected", "label": "Kinnected: Chat & Wallet" },
+      { "path": "partner-apps/trip-sheet", "label": "Trip Sheet" }
+    ] },
+    { "title": "MicroEconomies", "pages": [
+      { "path": "microeconomies/overview", "label": "Overview" },
+      { "path": "microeconomies/how-it-works", "label": "How it works" }
+    ] },
+    { "title": "Community and resources", "pages": [
+      { "path": "community/one-kin", "label": "ONE Kin" },
+      { "path": "community/partner-tokens", "label": "Partner tokens" },
+      { "path": "community/affiliates", "label": "Affiliates" },
+      { "path": "resources/faq", "label": "FAQ" },
+      { "path": "resources/white-papers", "label": "White papers" },
+      { "path": "resources/privacy-policy", "label": "Privacy summary" }
+    ] }
+  ]
+}

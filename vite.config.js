@@ -71,6 +71,8 @@ export default defineConfig(({ command }) => {
                     { src: 'liquidity', dest: '.' },
                     { src: 'stores', dest: '.' },
                     { src: 'giddys', dest: '.' },
+                    // OFiDCrypt docs (docs.ofidcrypt.com): pages built by learn/src/build.mjs
+                    { src: 'learn', dest: '.' },
                     // Giddy's Blinko and other Liquidity apps (the phone app projects in mobile/ and the tests stay out)
                     { src: ['apps/**', '!apps/**/mobile/**', '!apps/**/tests/**', '!apps/**/node_modules/**'], dest: '.' },
                     { src: 'promote', dest: '.' },

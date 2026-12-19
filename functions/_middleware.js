@@ -28,6 +28,8 @@
 //                                     schema.org data) without changing the page's own files.
 //   verify:    'code'                 Google Search Console's HTML tag code for this domain, if you verify
 //                                     that way. Verifying with a DNS TXT record in Cloudflare needs nothing here.
+//   sitemap:   'own'                  (folder lines) the folder has its own sitemap.xml listing every page; serve that
+//                                     instead of the one-line sitemap made here.
 // A domain that isn't listed (www.ofidcrypt.com, the pages.dev address) gets the normal site as it is.
 
 // The main site's own address: pages that a listed domain merely passes through point here as the real copy.
@@ -46,6 +48,7 @@ export const SITES = {
   'giddys.ca':               { page: '/giddys/' },                                             // Giddy's home (giddys/index.html)
   'www.giddys.ca':           { redirect: 'giddys.ca' },
   'commerce.ofidcrypt.com':  { page: '/', canonical: 'https://www.ofidcrypt.com/' },          // OFiDCrypt Commerce: not built yet, shows the main home
+  'docs.ofidcrypt.com':      { folder: '/learn/', sitemap: 'own' },                           // OFiDCrypt docs (learn/, built by learn/src/build.mjs)
 };
 
 export function siteFor(hostname) {
@@ -89,7 +92,7 @@ export function robotsFor(site, host) {
   return `User-agent: *\nAllow: /\nSitemap: https://${host}/sitemap.xml\n`;
 }
 export function sitemapFor(site, host) {
-  if (site.canonical) return null;
+  if (site.canonical || site.sitemap === 'own') return null;
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://${host}/</loc></url>\n</urlset>\n`;
 }
 

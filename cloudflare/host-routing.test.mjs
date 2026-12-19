@@ -11,7 +11,8 @@ writeFileSync(copy, readFileSync(new URL('../functions/_middleware.js', import.m
 const { onRequest, plan, siteFor, tagsFor, robotsFor, sitemapFor, SITES } = await import(copy);
 
 // Pretend build: a few files, and Pages' habit of redirecting /x/index.html to /x/ and serving /shop for shop.html.
-const FILES = new Set(['/', '/shop', '/brands/ofidcrypt/brand.css', '/apps/giddys-blinko/', '/apps/giddys-blinko/src/main.js', '/apps/giddys-blinko/sw.js', '/favicon.png', '/giddys/']);
+const FILES = new Set(['/', '/shop', '/brands/ofidcrypt/brand.css', '/apps/giddys-blinko/', '/apps/giddys-blinko/src/main.js', '/apps/giddys-blinko/sw.js', '/favicon.png', '/giddys/',
+  '/learn/', '/learn/tokens/overview', '/learn/tokens/overview.md', '/learn/llms.txt', '/learn/sitemap.xml', '/learn/search-index.json']);
 const ASSETS = {
   async fetch(req) {
     const u = new URL(req.url);
@@ -43,6 +44,12 @@ const checks = [
   ['https://www.ofidcrypt.com/shop', 200, 'file /shop'],
   ['https://ofidcrypt-github-io.pages.dev/', 200, 'file /'],
   ['https://blinko.giddys.ca/nothing-here', 404, null],
+  ['https://docs.ofidcrypt.com/', 200, 'file /learn/'],
+  ['https://docs.ofidcrypt.com/tokens/overview', 200, 'file /learn/tokens/overview'],   // same address as on Mintlify
+  ['https://docs.ofidcrypt.com/tokens/overview.md', 200, 'file /learn/tokens/overview.md'],
+  ['https://docs.ofidcrypt.com/llms.txt', 200, 'file /learn/llms.txt'],
+  ['https://docs.ofidcrypt.com/search-index.json', 200, 'file /learn/search-index.json'],
+  ['https://docs.ofidcrypt.com/brands/ofidcrypt/brand.css', 200, 'file /brands/ofidcrypt/brand.css'], // shared Liquidity files
 ];
 for (const [address, status, body] of checks) {
   const r = await run(address);
@@ -71,6 +78,10 @@ assert.match((await run('https://shop.giddys.ca/sitemap.xml')).body, /<loc>https
 assert.doesNotMatch((await run('https://commerce.ofidcrypt.com/robots.txt')).body, /Sitemap/);
 assert.match((await run('https://giddys.ca/sitemap.xml')).body, /<loc>https:\/\/giddys\.ca\/<\/loc>/);
 assert.equal(sitemapFor(SITES['commerce.ofidcrypt.com'], 'commerce.ofidcrypt.com'), null);
+// The docs keep their own full sitemap (learn/sitemap.xml)
+assert.equal((await run('https://docs.ofidcrypt.com/sitemap.xml')).body, 'file /learn/sitemap.xml');
+assert.match((await run('https://docs.ofidcrypt.com/robots.txt')).body, /Sitemap: https:\/\/docs\.ofidcrypt\.com\/sitemap\.xml/);
+assert.equal(tagsFor(SITES['docs.ofidcrypt.com'], 'docs.ofidcrypt.com', '/tokens/overview').canonical, 'https://docs.ofidcrypt.com/tokens/overview');
 
 // Share and search tags
 const shop = tagsFor(SITES['shop.giddys.ca'], 'shop.giddys.ca', '/');
@@ -92,4 +103,4 @@ const ld = JSON.parse(shopHtml.match(/<script type="application\/ld\+json">(.*?)
 const listed = ld['@graph'].find((n) => n['@type'] === 'ItemList').itemListElement.map((e) => [e.item.name, Number(e.item.offers.price)]);
 assert.deepEqual(listed, store.products.map((p) => [p.title, p.price]), 'shop.html schema.org prices differ from stores/giddys/store.json');
 
-console.log(`host routing: ${checks.length + 21} checks passed`);
+console.log(`host routing: ${checks.length + 24} checks passed`);
