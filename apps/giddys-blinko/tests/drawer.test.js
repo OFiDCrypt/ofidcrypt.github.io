@@ -232,7 +232,7 @@ test('the header pads for the notch, and the footer for the home indicator', () 
   GB.View.inset = 30; GB.View.insetBottom = 24;
   scene.drawers.relayout();
   assert.equal(L.g.headH, 30 + 52, 'a 36-unit icon with 8 units above and below');
-  assert.equal(L.g.footH, 24 + 70 + 22 + 49, 'the CLOSE button, the brand line, then the studio stamp');
+  assert.equal(L.g.footH, 24 + 70 + 22 + 12 + 55, 'the CLOSE button, the footer card (10 inside a 1.5 border round a 32 badge), then the studio stamp');
   assert.equal(L.g.viewTop, L.g.headH, 'the body starts under the header');
   assert.equal(L.g.viewH, L.g.H - L.g.headH - L.g.footH);
   assert.ok(L.btn.y + L.btn.h <= L.g.H - 24, 'the BACK button and the stamp clear the home indicator');
@@ -803,13 +803,34 @@ test('the card tray is off the screen when a round starts and slides in when the
   assert.equal(scene.cardChips.tray.visible, false, 'and a new round starts without it');
 });
 
-test('every drawer footer: CLOSE, then the LQ mark with the game name and version/build, then the OFiDCrypt stamp, centred; Settings no longer carries its own brand line', () => {
+test('every drawer footer: CLOSE, then the footer card (LQ badge, name over version/build, update arrows), then the OFiDCrypt stamp', () => {
   const { scene, L, R } = setup();
   [L, R].forEach(d => {
-    assert.ok(d.brandBox.y >= d.btn.y + d.btn.h, 'the brand line is under the button');
-    assert.ok(d.stamp.y > d.brandBox.y + d.brandBox.M, 'the stamp is under the brand line');
-    assert.equal(d.brandName.y < d.brandVer.y, true, 'the name sits over the version');
+    const c = d.card, m = c.box;
+    assert.ok(m.y >= d.btn.y + d.btn.h, 'the card is under the button');
+    assert.equal(m.x, d.btn.x); assert.equal(m.w, d.btn.w, 'as wide as the button');
+    assert.ok(d.stamp.y > m.y + m.h, 'the stamp is under the card');
+    assert.equal(GB.CONFIG.footer.name, "Giddy's Blinko");
+    assert.equal(c.version, `v${GB.VERSION} \u00b7 build ${GB.BUILD}`);
+    assert.ok(c.name.y < c.ver.y, 'the name sits over the version');
+    assert.ok(c.arrows.x > c.name.x, 'the arrows on the right');
   });
   assert.equal(typeof scene.settingsScreen.brandMark, 'undefined');
   assert.match(GB.BUILD + '', /^\d+$/);
+});
+
+test('the update check shows on every footer card (no floating banner), and the arrows load the newest build', () => {
+  const { scene, L, R } = setup();
+  let reloads = 0;
+  scene.bridge.reloadGame = () => { reloads++; };
+  scene.bridge.setUpdateReady(GB.BUILD + 1);
+  [L, R].forEach(d => assert.equal(d.card.ver.text, `New version \u00b7 build ${GB.BUILD + 1}`));
+  L.card.hit.handlers.pointerdown();
+  assert.equal(reloads, 1, 'the arrows turn once, then reload');
+  assert.equal(typeof GB.UpdateCheck.show, 'undefined', 'the NEW VERSION pill is gone');
+});
+
+test('a host that updates the game itself (updateCheck: false) gets a footer card with no update arrows', () => {
+  const b = new GB.HostBridge({ updateCheck: false }, GB.levels.level1, GB.themes.default, null);
+  assert.equal(b.updatesOn, false);
 });

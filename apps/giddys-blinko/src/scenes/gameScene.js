@@ -139,10 +139,12 @@
       this.bridge.onProfileChanged = profile => {   // sign-in, link, payout, delete, a round sent or confirmed, offline
         if (this.menu && this.menu.topBar && this.menu.topBar.setProfile) this.menu.topBar.setProfile(profile);
         if (this.account && this.account.isOpen) this.account.render();
+        if (this.settingsScreen && this.settingsScreen.isOpen) this.settingsScreen.render();   // the account line
         if (this.state === STATE.MENU && this.menu) { const h = this.paintHomeStats(); this.menu.setBest(h.bestTime, h.bestScore); }
       };
       this.bridge.onCharactersChanged = () => { if (this.menu && this.menu.refreshText) this.menu.refreshText(); };   // the host unlocked (or locked) a character while the game is open
       this.drawers = new GB.Drawers(this);   // the left and right side windows every menu opens in (settings on the right, the rest on the left)
+      this.bridge.onUpdateChanged = build => this.drawers.list.forEach(d => d.card.setUpdate(build));   // a newer build is out: every drawer's footer card says so
       const back = { onClose: () => {} };   // the home screen never went away (it sits under the shade), so there is nothing to bring back
       this.cardBook = new GB.CardBook(this, { onClose: finish => {
         const knob = this.menu.cardsButtonUi, motion = GB.Motion.on(this);
