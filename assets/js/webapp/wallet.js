@@ -1,62 +1,17 @@
 // ================================================
-// assets/js/webapp/wallet.js - FULL PRODUCTION VERSION
+// assets/js/webapp/wallet.js
+// Wallet page and shop wallet UI. All wallet work goes through the wallet module
+// (assets/js/wallet/ofid-wallet.js); this file never talks to a wallet app directly.
 // ================================================
 
-// 1. Buffer polyfill for swap transactions
-if (typeof Buffer === 'undefined') {
-    window.Buffer = {
-        from: function (value, encoding) {
-            if (value instanceof Uint8Array || (value && value.buffer instanceof ArrayBuffer)) {
-                return new Uint8Array(value.buffer || value);
-            }
-            if (typeof value === 'string' && encoding === 'base64') {
-                const binary = atob(value);
-                const bytes = new Uint8Array(binary.length);
-                for (let i = 0; i < binary.length; i++) {
-                    bytes[i] = binary.charCodeAt(i);
-                }
-                return bytes;
-            }
-            return value;
-        }
-    };
-}
+import { ofidWallet } from '../wallet/ofid-wallet.js';
 
-// Dynamic SDK Import
-let BrowserSDK, AddressType;
-
-async function loadPhantomSDKModule() {
-    if (BrowserSDK) return;
-    try {
-        const module = await import("@phantom/browser-sdk");
-        BrowserSDK = module.BrowserSDK;
-        AddressType = module.AddressType;
-        console.log("✅ Phantom SDK module loaded dynamically");
-    } catch (e) {
-        console.error("❌ Failed to load Phantom SDK module:", e);
-    }
-}
-
-// 2. Global Variables
-let phantomSDK = null;
+// Global Variables
 let connectedWallet = null;
 window.connectedWallet = null;
 let connectionMethod = null;
-let provider = null;
 let latestPrices = {};
 let currentLockBaseQuantity = 0;
-
-// ====================== CLEAR EMBEDDED MEMORY ======================
-function clearEmbeddedMemory(avoidSDKDisconnect = false) {
-    console.log("🧹 Clearing Google/Apple embedded memory (injected priority)");
-    localStorage.removeItem('giddy_embedded_session');
-
-    if (!avoidSDKDisconnect && phantomSDK) {
-        try {
-            phantomSDK.disconnect();
-        } catch (e) { }
-    }
-}
 
 // ====================== UI HELPERS ======================
 function setWalletState(isConnected, publicKey = null, method = null) {
@@ -125,18 +80,7 @@ function setWalletState(isConnected, publicKey = null, method = null) {
             connectBtn.style.color = "#ef4444";
         }
 
-        // Manage Button Injection
-        if (actionsContainer) {
-            actionsContainer.innerHTML = '';
-            if (method === "google" || method === "apple") {
-                const manageBtn = document.createElement('button');
-                manageBtn.type = 'button';
-                manageBtn.textContent = "Manage";
-                manageBtn.style.cssText = "background:transparent; border:1px solid #10b981; color:#10b981; padding:2px 8px; border-radius:6px; font-size:0.7rem; font-weight:700; cursor:pointer; height:22px; display:flex; align-items:center; justify-content:center; line-height:1; margin-bottom:0; margin-right:6px;";
-                manageBtn.onclick = () => window.open('https://phantom.app', '_blank');
-                actionsContainer.appendChild(manageBtn);
-            }
-        }
+        if (actionsContainer) actionsContainer.innerHTML = '';
         if (typeof updateWalletBalances === 'function') updateWalletBalances();
 
     } else {
@@ -160,7 +104,7 @@ function setWalletState(isConnected, publicKey = null, method = null) {
         // Shop Button Toggle to Connect
         if (connectBtn) {
             connectBtn.innerText = "Connect";
-            connectBtn.onclick = handlePhantomConnect;
+            connectBtn.onclick = connectWallet;
             connectBtn.style.borderColor = "#8b5cf6";
             connectBtn.style.color = "#8b5cf6";
         }
@@ -200,141 +144,43 @@ function toggleWorldwideCurrencies() {
     }
 }
 
-// Save exact embedded session (Google/Apple address + provider)
-function saveEmbeddedSession(addr, method) {
-    const sessionData = {
-        address: addr,
-        method: method,
-        timestamp: Date.now(),
-        expiresIn: 7 * 24 * 60 * 60 * 1000
-    };
-    localStorage.setItem('giddy_embedded_session', JSON.stringify(sessionData));
-    console.log(`💾 Saved embedded session: ${method} → ${addr.slice(0, 8)}...`);
-}
+// ====================== WALLET MODULE WIRING ======================
+// Keep the page in step with the wallet module (connect, disconnect, account switch)
+ofidWallet.on('change', ({ address, walletName }) => {
+    if (address) setWalletState(true, address, walletName);
+    else if (connectedWallet) setWalletState(false);
+});
 
-// Get valid stored embedded session
-function getValidEmbeddedSession() {
-    const stored = localStorage.getItem('giddy_embedded_session');
-    if (!stored) return null;
+// Re-draw the wallet list if the chooser is open when a wallet appears
+ofidWallet.on('wallets', () => {
+    const modal = document.getElementById('create-signin-modal');
+    if (modal && modal.style.display === 'flex') renderWalletChoices();
+});
 
-    try {
-        const session = JSON.parse(stored);
-        if (Date.now() - session.timestamp > session.expiresIn) {
-            localStorage.removeItem('giddy_embedded_session');
-            return null;
-        }
-        return session;
-    } catch (e) {
-        localStorage.removeItem('giddy_embedded_session');
-        return null;
+// Clear data left by the old Phantom Connect sign-in (Google/Apple), which no longer works
+function clearOldPhantomConnectData() {
+    localStorage.removeItem('giddy_embedded_session');
+    const oldMethod = localStorage.getItem('connection_method');
+    if (oldMethod === 'google' || oldMethod === 'apple') {
+        localStorage.removeItem('wallet_address');
+        localStorage.removeItem('connection_method');
     }
+    Object.keys(localStorage).forEach((key) => {
+        if (key.toLowerCase().includes('phantom')) localStorage.removeItem(key);
+    });
 }
 
-// ====================== PHANTOM SDK & API CONFIG ======================
-
-// Helper for unified session storage
-function saveSession(addr, method) {
-    localStorage.setItem('wallet_address', addr);
-    localStorage.setItem('connection_method', method);
-    if (method === "google" || method === "apple") {
-        saveEmbeddedSession(addr, method);
-    }
-}
-
-// GLOBAL SINGLE INITIALIZER
-async function getPhantomSDK() {
-    if (!phantomSDK) {
-        console.log("🔧 Initializing Phantom BrowserSDK (once globally)");
-        await loadPhantomSDKModule();
-
-        phantomSDK = new BrowserSDK({
-            providers: ["injected", "google", "apple"],
-            addressTypes: [AddressType.solana],
-            appId: "62ccac9b-8746-42db-8a6d-45e2c97f7f58",
-            embeddedWalletType: "user-wallet",
-            authOptions: {
-                redirectUrl: `${window.location.origin}/callback.html`,
-            },
-            autoConnect: false,
-        });
-
-        phantomSDK.on("connect", (data) => {
-            console.log("✅ Phantom SDK Connected via", data.provider, data.addresses);
-            const addr = data.addresses?.[0]?.address;
-            if (addr) {
-                const method = (data.provider || "injected").toLowerCase();
-                localStorage.setItem('wallet_address', addr);
-                localStorage.setItem('connection_method', method);
-                saveSession(addr, method);
-                setWalletState(true, addr, method);
-            }
-        });
-
-        phantomSDK.on("disconnect", () => {
-            console.log("🔌 Phantom SDK Disconnected event");
-            const isExplicit = sessionStorage.getItem('user_explicitly_disconnected') === 'true';
-            if (!isExplicit) {
-                setWalletState(false);
-            }
-        });
-    }
-    return phantomSDK;
-}
-
-window.getPhantomSDK = getPhantomSDK;
-
-// ====================== LOAD LISTENER - SINGLE SOURCE OF TRUTH ======================
+// On load: show the saved address straight away, then reconnect quietly (no popup)
 window.addEventListener('load', async () => {
-    const urlParams = new URLSearchParams(window.location.search);
+    clearOldPhantomConnectData();
 
-    await getPhantomSDK();
+    const saved = ofidWallet.saved;
+    const savedAddr = saved?.address || localStorage.getItem('wallet_address');
+    if (savedAddr) setWalletState(true, savedAddr, saved?.walletName || 'saved');
+    else setWalletState(false);
 
-    // 1. Handle OAuth Handshake
-    if (urlParams.get('code')) {
-        console.log("⚠️ OAuth callback detected — Initializing SDK handshake");
-        return;
-    }
-
-    // 2. Memory Recall: Check Local Storage FIRST
-    const savedAddr = localStorage.getItem('wallet_address');
-    const savedMethod = localStorage.getItem('connection_method');
-
-    if (savedAddr) {
-        console.log(`🔄 Memory Recall: Restoring session for ${savedMethod}: ${savedAddr.slice(0, 6)}...`);
-
-        setWalletState(true, savedAddr, savedMethod);
-
-        getPhantomSDK().then(sdk => {
-            if (savedMethod === 'injected') {
-                const injected = window.phantom?.solana || window.solana;
-                injected?.connect({ onlyIfTrusted: true }).catch(() => { });
-            } else {
-                sdk.autoConnect().catch(() => { });
-            }
-        });
-        return;
-    }
-
-    // 3. First-time connection attempt (Injected)
-    const injected = window.phantom?.solana || window.solana;
-    if (injected?.isPhantom) {
-        try {
-            const resp = await injected.connect({ onlyIfTrusted: false });
-            const addr = resp.publicKey.toString();
-
-            clearEmbeddedMemory(true);
-            setWalletState(true, addr, "injected");
-            localStorage.setItem('wallet_address', addr);
-            localStorage.setItem('connection_method', 'injected');
-            console.log("✅ First-time injected connection established");
-            return;
-        } catch (e) {
-            console.log("Injected connect attempt failed or dismissed");
-        }
-    }
-
-    // 4. Final Fallback: Default to Disconnected
-    setWalletState(false);
+    const addr = await ofidWallet.restore();
+    if (!addr && savedAddr) console.log('[wallet] Saved wallet will reconnect on the next tap');
 });
 
 // ====================== CURRENCY SYSTEM (CAD + USD + MXN + NGN) ======================
@@ -620,28 +466,6 @@ function isMobileDevice() {
     return /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 }
 
-// Get the best available signer for swaps (prioritizes window.solana for injected)
-function getBestSigner() {
-    // 1. Legacy injected (best for Phantom mobile app + extension)
-    if (window.phantom?.solana) {
-        console.log("✅ Using window.phantom.solana (injected priority)");
-        return window.phantom.solana;
-    }
-    if (window.solana?.isPhantom) {
-        console.log("✅ Using window.solana");
-        return window.solana;
-    }
-
-    // 2. SDK fallback
-    if (phantomSDK && phantomSDK.solana) {
-        console.log("✅ Using SDK signer as fallback");
-        return phantomSDK.solana;
-    }
-
-    console.warn("⚠️ No signer found");
-    return null;
-}
-
 // ====================== UNIVERSAL WALLET TOGGLE ======================
 window.toggleWalletDropdown = function () {
     const dropdown = document.getElementById('walletDropdown');
@@ -687,29 +511,74 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log("Wallet buttons bound and visibility synced.");
 });
 
-// ====================== CREATE / SIGN IN MODAL ======================
+// ====================== CONNECT / GET A WALLET MODAL ======================
+// Uses the modal that used to hold Google/Apple sign-in. Lists wallets found in this
+// browser, links to get a wallet, and on a phone offers to open this page in a wallet app.
+
+function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const choiceBtnClass = 'w-full flex items-center justify-center gap-3 px-6 py-4 mb-3 text-white font-semibold rounded-2xl transition-all text-lg';
+
+function renderWalletChoices() {
+    const list = document.getElementById('wallet-choice-list');
+    const getList = document.getElementById('get-wallet-list');
+    const wallets = ofidWallet.listWallets();
+
+    if (list) {
+        list.innerHTML = '';
+        wallets.forEach((w) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `${choiceBtnClass} bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700`;
+            const icon = w.icon && w.icon.startsWith('data:image/') ? `<img src="${w.icon}" alt="" class="w-7 h-7 rounded-lg">` : '<i class="fas fa-wallet text-xl"></i>';
+            btn.innerHTML = `${icon}<span>${escapeHtml(w.name)}</span>`;
+            btn.onclick = () => connectWallet(w.name);
+            list.appendChild(btn);
+        });
+        if (!wallets.length) {
+            list.innerHTML = '<p class="text-zinc-400 text-sm mb-4">No wallet app found in this browser.</p>';
+            if (isMobileDevice()) {
+                ofidWallet.openInAppLinks().forEach((a) => {
+                    const link = document.createElement('a');
+                    link.href = a.url;
+                    link.className = `${choiceBtnClass} bg-gradient-to-r from-purple-600 to-pink-600`;
+                    link.textContent = `Open this page in ${a.name}`;
+                    list.appendChild(link);
+                });
+            }
+        }
+    }
+
+    if (getList) {
+        getList.innerHTML = '';
+        ofidWallet.getAWalletLinks().forEach((w) => {
+            const link = document.createElement('a');
+            link.href = w.url;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.className = `${choiceBtnClass} bg-gradient-to-r from-zinc-700 to-zinc-800 hover:from-zinc-800 hover:to-zinc-900`;
+            link.innerHTML = `<span>${escapeHtml(w.name)}</span><span class="text-xs text-zinc-300">${escapeHtml(w.note)}</span>`;
+            getList.appendChild(link);
+        });
+    }
+}
 
 function openCreateSignInModal() {
     const dropdown = document.getElementById('walletDropdown');
     if (dropdown) dropdown.classList.add('hidden');
 
     const modal = document.getElementById('create-signin-modal');
-    if (modal) modal.style.display = 'flex';
+    if (!modal) return false;
+    renderWalletChoices();
+    modal.style.display = 'flex';
+    return true;
 }
 
 function closeCreateSignInModal() {
     const modal = document.getElementById('create-signin-modal');
     if (modal) modal.style.display = 'none';
-}
-
-function handleCreateWalletFromModal() {
-    closeCreateSignInModal();
-    handleCreateWallet();
-}
-
-function handleAppleSignInFromModal() {
-    closeCreateSignInModal();
-    handleAppleSignIn();
 }
 
 // ====================== CLICK OUTSIDE HANDLER ======================
@@ -782,114 +651,41 @@ function initShareWalletButton() {
 // ====================== STATE PROTECTION ======================
 let lastFetchWallet = null;
 
-// ====================== CONNECT BUTTON (Injected Priority + Embedded Toggle) ======================
-async function handlePhantomConnect() {
+// ====================== CONNECT BUTTON ======================
+// With a name: connect that wallet. Without: connect the only wallet found, or open the chooser.
+async function connectWallet(walletName) {
     const dropdown = document.getElementById('walletDropdown');
     if (dropdown) dropdown.classList.add('hidden');
 
-    const totalValueEl = document.getElementById('totalValue');
-    if (totalValueEl) totalValueEl.textContent = 'Connecting...';
+    // The same button disconnects when a wallet is live
+    if (!walletName && ofidWallet.address) return disconnectWallet();
 
     if (window.__isConnecting) return;
+
+    const wallets = ofidWallet.listWallets();
+    if (!walletName) {
+        if (wallets.length === 1) walletName = wallets[0].name;
+        else if (openCreateSignInModal()) return;
+        else if (wallets.length) walletName = wallets[0].name; // pages without the chooser (shop)
+        else { window.location.href = '/wallet.html'; return; }
+    }
+
     window.__isConnecting = true;
-
     try {
-        // If already connected → treat as Disconnect (works for injected + Google/Apple)
-        if (connectedWallet) {
-            console.log("🔄 Already connected → Disconnecting");
-            disconnectWallet();
-            return;
-        }
-
-        // === INJECTED PRIORITY ===
-        const injectedProvider = window.phantom?.solana || window.solana;
-        if (injectedProvider && injectedProvider.isPhantom) {
-            console.log("🔌 Using injected only");
-            const resp = await injectedProvider.connect({ onlyIfTrusted: false });
-            const publicKey = resp.publicKey.toString();
-
-            clearEmbeddedMemory(true); // ← avoidSDKDisconnect = true (prevents unwanted "SDK Disconnected")
-            setWalletState(true, publicKey, "injected");
-            console.log("✅ Connected via injected");
-            return;
-        }
-
-        // === FALLBACK: Mobile deep link or embedded reconnect from storage ===
-        const stored = getValidEmbeddedSession();
-        if (stored && (stored.method === "google" || stored.method === "apple")) {
-            console.log(`🔄 Reconnecting stored ${stored.method} session`);
-            const sdk = await getPhantomSDK();
-            const result = await sdk.connect({ provider: stored.method });
-            const addr = result.addresses?.[0]?.address;
-            if (addr) {
-                setWalletState(true, addr, stored.method);
-                saveEmbeddedSession(addr, stored.method);
-                return;
-            }
-        }
-
-        // Final mobile deep link fallback
-        if (isMobileDevice()) {
-            console.log("📱 Deep link fallback");
-            const encoded = encodeURIComponent(window.location.href);
-            window.location.href = `https://phantom.app/ul/browse/${encoded}?ref=${encoded}`;
-            return;
-        }
-
-        throw new Error("No Phantom provider found");
-
+        closeCreateSignInModal();
+        await ofidWallet.connect(walletName);
     } catch (err) {
-        console.error("Connect failed:", err);
-        alert(isMobileDevice()
-            ? "Could not open Phantom. Make sure it is installed."
-            : "Phantom connection failed.");
+        console.error('Connect failed:', err);
+        const msg = (err?.message || '').toLowerCase();
+        if (!msg.includes('reject') && !msg.includes('cancel')) alert(`Could not connect ${walletName}. Please open your wallet app and try again.`);
         showAddWalletPrompt();
     } finally {
-        setTimeout(() => { window.__isConnecting = false; }, 1000);
+        setTimeout(() => { window.__isConnecting = false; }, 500);
     }
 }
 
-// ====================== HELPER: Clear URL Parameters ======================
-function clearUrlParams() {
-    const url = new URL(window.location.href);
-    url.searchParams.delete('code');
-    url.searchParams.delete('scope');
-    url.searchParams.delete('state');
-    url.searchParams.delete('phantom_callback');
-    window.history.replaceState({}, document.title, url.toString());
-}
-
-// ====================== DEEP CLEAN FOR GOOGLE/APPLE ====================
-function deepCleanEmbeddedSession() {
-    console.log("🧹 Deep cleaning Google/Apple session...");
-
-    const keysToClear = [
-        'wallet_address',
-        'connection_method',
-        'phantom_auth_code',
-        'google_auth',
-        'apple_auth',
-        'last_provider'
-    ];
-
-    keysToClear.forEach(key => localStorage.removeItem(key));
-
-    Object.keys(localStorage).forEach(key => {
-        if (key.toLowerCase().includes('phantom') ||
-            key.toLowerCase().includes('oauth') ||
-            key.toLowerCase().includes('auth') ||
-            key.toLowerCase().includes('google') ||
-            key.toLowerCase().includes('apple')) {
-            localStorage.removeItem(key);
-        }
-    });
-}
-
-// ====================== DISCONNECT WALLET (Aggressive) ======================
+// ====================== DISCONNECT WALLET ======================
 function disconnectWallet() {
-    // CRITICAL: Prevent the load listener from auto-reconnecting
-    sessionStorage.setItem('user_explicitly_disconnected', 'true');
-
     const dropdown = document.getElementById('walletDropdown');
     if (dropdown) dropdown.classList.add('hidden');
 
@@ -899,46 +695,8 @@ function disconnectWallet() {
     const addrEl = document.getElementById('connectedAddress');
     if (addrEl) addrEl.innerText = '';
 
-    const shopDot = document.getElementById('status-dot');
-    const shopText = document.getElementById('status-text');
-    if (shopDot) shopDot.style.backgroundColor = "#71717a";
-    if (shopText) shopText.innerText = "Wallet Disconnected";
-
-    // Force disconnect ALL providers
-    if (phantomSDK) {
-        try { phantomSDK.disconnect(); } catch (e) { }
-    }
-    if (window.phantom?.solana) {
-        window.phantom.solana.disconnect().catch(() => { });
-    }
-    if (window.solana) {
-        try { window.solana.disconnect(); } catch (e) { }
-    }
-
-    // Very aggressive localStorage cleanup
-    try {
-        localStorage.removeItem('wallet_address');
-        localStorage.removeItem('connection_method');
-        localStorage.removeItem('phantom_auth_code');
-
-        Object.keys(localStorage).forEach(key => {
-            const lower = key.toLowerCase();
-            if (lower.includes('phantom') ||
-                lower.includes('auth') ||
-                lower.includes('google') ||
-                lower.includes('apple') ||
-                lower.includes('solana') ||
-                lower.includes('oauth')) {
-                localStorage.removeItem(key);
-            }
-        });
-    } catch (e) { }
-
+    ofidWallet.disconnect();
     setWalletState(false);
-    connectionMethod = null;
-    window.connectionMethod = null;
-
-    console.log("✅ Disconnected — ALL state cleared (aggressive)");
 }
 
 // ====================== GLOBAL STATE LOCKS ======================
@@ -951,80 +709,6 @@ function updateStatus(text, colorClass = "text-purple-400") {
     const isShowingBalance = /[\$\€\£]/.test(el.textContent);
     if (!isShowingBalance) {
         el.innerHTML = `<span class="${colorClass}">${text}</span>`;
-    }
-}
-
-// ====================== CREATE WALLET (Google) ======================
-async function handleCreateWallet() {
-    if (window.__isConnecting) return;
-    const dropdown = document.getElementById('walletDropdown');
-    if (dropdown) dropdown.classList.add('hidden');
-
-    window.__isConnecting = true;
-    updateStatus("Connecting to Google...");
-
-    try {
-        await disconnectWallet();
-        await new Promise(r => setTimeout(r, 700));
-
-        const sdk = await getPhantomSDK();
-        deepCleanEmbeddedSession();
-
-        const { addresses } = await sdk.connect({ provider: "google", authOptions: { force: true } });
-        const publicKey = addresses?.[0]?.address;
-
-        if (publicKey) {
-            clearUrlParams();
-            localStorage.setItem('wallet_address', publicKey);
-            localStorage.setItem('connection_method', 'google');
-            saveEmbeddedSession(publicKey, 'google');
-            setWalletState(true, publicKey, "google");
-
-            await updateWalletBalances(); // Performs initial fetch with "Calculating"
-        }
-    } catch (err) {
-        console.error("❌ [Google] Error:", err);
-        if (typeof showAddWalletPrompt === 'function') showAddWalletPrompt();
-    } finally {
-        window.__isConnecting = false;
-        if (!connectedWallet) updateStatus("Sign-In with Google", "text-zinc-500 text-[22px]");
-    }
-}
-
-// ====================== CREATE WALLET (Apple) ======================
-async function handleAppleSignIn() {
-    if (window.__isConnecting) return;
-    const dropdown = document.getElementById('walletDropdown');
-    if (dropdown) dropdown.classList.add('hidden');
-
-    window.__isConnecting = true;
-    updateStatus("Connecting to Apple...");
-
-    try {
-        await disconnectWallet();
-        await new Promise(r => setTimeout(r, 700));
-
-        const sdk = await getPhantomSDK();
-        deepCleanEmbeddedSession();
-
-        const { addresses } = await sdk.connect({ provider: "apple", authOptions: { force: true } });
-        const publicKey = addresses?.[0]?.address;
-
-        if (publicKey) {
-            clearUrlParams();
-            localStorage.setItem('wallet_address', publicKey);
-            localStorage.setItem('connection_method', 'apple');
-            saveEmbeddedSession(publicKey, 'apple');
-            setWalletState(true, publicKey, "apple");
-
-            await updateWalletBalances();
-        }
-    } catch (err) {
-        console.error("❌ [Apple] Error:", err);
-        if (typeof showAddWalletPrompt === 'function') showAddWalletPrompt();
-    } finally {
-        window.__isConnecting = false;
-        if (!connectedWallet) updateStatus("Sign-In with Apple", "text-zinc-500 text-[22px]");
     }
 }
 
@@ -1234,9 +918,24 @@ function selectPercent(btn, group) {
 // ====================== GIDDY SWAP MODAL ======================
 let currentSwapMode = 'buy';
 let currentSwapBaseQty = 0;
+// Community mode: swap a wallet-table token (ONE Kin tokens and others) with SOL.
+// Upper section buys the token with SOL, lower section sells it for SOL.
+let currentSwapToken = null;
+let currentSwapDirection = 'sell';
 
-function openGiddySwapModal(mode = 'buy') {
+const balanceOf = (symbol) => parseFloat(document.getElementById(`qty-${symbol}`)?.textContent?.replace(/[^0-9.]/g, '') || 0);
+
+function setCommunitySwapDirection(direction) {
+    currentSwapDirection = direction;
+    const buy = direction === 'buy';
+    currentSwapBaseQty = balanceOf(buy ? 'SOL' : currentSwapToken);
+    document.getElementById('buy-section')?.classList.toggle('dimmed', !buy);
+    document.getElementById('sell-section')?.classList.toggle('dimmed', buy);
+}
+
+function openGiddySwapModal(mode = 'buy', token = null) {
     currentSwapMode = mode;
+    currentSwapToken = token;
     const modal = document.getElementById('giddy-swap-modal');
     if (!modal) return;
 
@@ -1248,7 +947,19 @@ function openGiddySwapModal(mode = 'buy') {
 
     document.querySelectorAll('.buy-percent-btn, .sell-percent-btn').forEach(b => b.classList.remove('active'));
 
-    if (mode === 'buy' || mode === 'expb-buy' || mode === 'sell-sol') {
+    const buyHeading = document.getElementById('buy-heading');
+    const sellHeading = document.getElementById('sell-heading');
+    if (buyHeading) buyHeading.textContent = mode === 'community' ? `Buy ${token}` : 'Swap Solana';
+    if (sellHeading) sellHeading.textContent = mode === 'community' ? `Sell ${token}` : 'Swap Giddy';
+
+    if (mode === 'community') {
+        document.getElementById('swap-modal-title').innerHTML =
+            `Swap <span class="text-teal-400">${token}</span> and <span class="text-purple-400">SOLANA</span>`;
+        setCommunitySwapDirection('sell');
+        const fiftyBtn = document.querySelector('.sell-percent-btn:nth-child(2)');
+        if (fiftyBtn) fiftyBtn.classList.add('active');
+
+    } else if (mode === 'buy' || mode === 'expb-buy' || mode === 'sell-sol') {
         currentSwapBaseQty = parseFloat(document.getElementById('qty-SOL')?.textContent?.replace(/[^0-9.]/g, '') || 0);
         buySection.classList.remove('dimmed');
         sellSection.classList.add('dimmed');
@@ -1286,7 +997,7 @@ function updateSelectedSwapQuantity(percent) {
     const calculatedQty = currentSwapBaseQty * (percent / 100);
 
     if (qtyDisplay) {
-        if (currentSwapMode === 'usdc-buy') {
+        if (currentSwapMode === 'usdc-buy' || (currentSwapMode === 'community' && currentSwapDirection === 'sell')) {
             qtyDisplay.textContent = calculatedQty.toFixed(2);
         } else {
             qtyDisplay.textContent = calculatedQty.toFixed(4);
@@ -1294,7 +1005,8 @@ function updateSelectedSwapQuantity(percent) {
     }
 
     let calculatedValue = calculatedQty;
-    const tokenSymbol = (currentSwapMode === 'usdc-buy') ? 'GIDDY' : 'SOL';
+    let tokenSymbol = (currentSwapMode === 'usdc-buy') ? 'GIDDY' : 'SOL';
+    if (currentSwapMode === 'community' && currentSwapDirection === 'sell') tokenSymbol = currentSwapToken;
 
     if (latestPrices[tokenSymbol]) {
         calculatedValue = calculatedQty * latestPrices[tokenSymbol];
@@ -1316,6 +1028,7 @@ function closeGiddySwapModal() {
 }
 
 function selectSwapPercent(btn, group) {
+    if (currentSwapMode === 'community') setCommunitySwapDirection(group);
     document.querySelectorAll('.buy-percent-btn, .sell-percent-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
 
@@ -1474,7 +1187,7 @@ async function confirmValueLock() {
             ? "GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump"
             : "8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z";
 
-        const result = await performUltraSwap(inputMint, outputMint, rawAmount, getBestSigner(), connectedWallet);
+        const result = await performUltraSwap(inputMint, outputMint, rawAmount);
         showTxSuccess(result);
 
         setTimeout(() => { if (connectedWallet) updateWalletBalances(); }, 1500);
@@ -1501,6 +1214,8 @@ async function confirmGiddySwap() {
 
     const activeBtn = document.querySelector('.buy-percent-btn.active, .sell-percent-btn.active');
     const percent = activeBtn ? parseInt(activeBtn.textContent) : 50;
+
+    if (currentSwapMode === 'community') return confirmCommunitySwap(percent);
 
     let baseQty = currentSwapBaseQty || parseFloat(document.getElementById('qty-SOL')?.textContent?.replace(/[^0-9.]/g, '') || 0);
     let swapAmount = baseQty * (percent / 100);
@@ -1535,7 +1250,7 @@ async function confirmGiddySwap() {
             outputMint = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
         }
 
-        const result = await performUltraSwap(inputMint, outputMint, rawAmount, getBestSigner(), connectedWallet);
+        const result = await performUltraSwap(inputMint, outputMint, rawAmount);
         showTxSuccess(result);
 
         setTimeout(() => { if (connectedWallet) updateWalletBalances(); }, 2500);
@@ -1546,6 +1261,31 @@ async function confirmGiddySwap() {
         if (e.message.includes("Market not found") || e.message.includes("No route") || e.message.includes("Quote Error")) {
             alert("This swap direction currently has no good route on Jupiter. Try a different pair or smaller amount.");
         } else if (e.message !== "USER_REJECTED") {
+            console.error(e);
+            alert(`❌ Swap failed: ${e.message}`);
+        }
+    }
+}
+
+async function confirmCommunitySwap(percent) {
+    const buy = currentSwapDirection === 'buy';
+    const from = buy ? 'SOL' : currentSwapToken;
+    const to = buy ? currentSwapToken : 'SOL';
+    let amount = balanceOf(from) * (percent / 100);
+    if (from === 'SOL' && percent === 100) amount = Math.max(0, amount - 0.0085); // leave SOL for fees
+
+    closeGiddySwapModal();
+    if (amount <= 0) { alert('There is nothing to swap at that percentage.'); return; }
+
+    try {
+        const result = await swapTokens(from, to, amount);
+        showTxSuccess(result);
+        setTimeout(() => { if (connectedWallet) updateWalletBalances(); }, 2500);
+    } catch (e) {
+        if (e.message === 'USER_REJECTED') return;
+        if (/Market not found|No route|Quote Error|too small/i.test(e.message)) {
+            alert(`No good route for ${from} to ${to} right now. Try a larger amount or another percentage.`);
+        } else {
             console.error(e);
             alert(`❌ Swap failed: ${e.message}`);
         }
@@ -1590,45 +1330,8 @@ function initPullToRefresh() {
 document.addEventListener('DOMContentLoaded', () => {
     const isWalletPage = window.location.pathname.includes('wallet');
 
-    // ====================== AUTO-RESUME OAUTH ======================
-    async function initOAuthListener() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const hasCode = urlParams.has('code');
-
-        if (hasCode) {
-            console.log("🔄 Callback detected, auto-triggering login...");
-            await handleCreateWallet();
-            return;
-        }
-
-        const sdk = await getPhantomSDK();
-
-        sdk.on("connect", (data) => {
-            console.log("✅ OAuth Handshake Complete");
-            const addr = data.addresses?.[0]?.address;
-            if (addr) setWalletState(true, addr, data.provider || "google");
-        });
-
-        if (sdk.isLoggedIn) {
-            const addr = sdk.publicKey?.toBase58();
-            const method = localStorage.getItem('connection_method') || 'injected';
-            if (addr) {
-                setWalletState(true, addr, method);
-                return;
-            }
-        }
-    }
-    initOAuthListener();
-
     // ====================== SHARE WALLET BUTTON ======================
     initShareWalletButton();
-
-    // 3. Keep cross-window communication
-    window.addEventListener('message', async (event) => {
-        if (event.data?.type === 'phantom-callback') {
-            console.log("✅ Received phantom-callback message");
-        }
-    });
 
     // ====================== REDEEM FORM ======================
     const redeemForm = document.getElementById('redeem-form');
@@ -1844,36 +1547,6 @@ document.addEventListener('DOMContentLoaded', () => {
         getStartedBtn.addEventListener('click', toggleWalletDropdown);
     }
 
-    // ====================== LEGACY PHANTOM INIT ======================
-    if (provider && provider.isPhantom) {
-        const wasDisconnected = localStorage.getItem('phantomWasDisconnected') === 'true';
-        const hasConnectedBefore = sessionStorage.getItem('phantomHasConnected') === 'true';
-
-        if (provider.isConnected && provider.publicKey) {
-            setWalletState(true, provider.publicKey.toString(), "injected");
-        }
-
-        provider.on('connect', (publicKey) => {
-            setWalletState(true, publicKey.toString(), "injected");
-            sessionStorage.setItem('phantomHasConnected', 'true');
-            localStorage.removeItem('phantomWasDisconnected');
-        });
-
-        provider.on('disconnect', () => {
-            setWalletState(false);
-            localStorage.setItem('phantomWasDisconnected', 'true');
-        });
-
-        if (!provider.isConnected) {
-            if (!hasConnectedBefore && !wasDisconnected) {
-                provider.connect({ onlyIfTrusted: false }).catch(() => { });
-                sessionStorage.setItem('phantomHasConnected', 'true');
-            } else {
-                provider.connect({ onlyIfTrusted: true }).catch(() => { });
-            }
-        }
-    }
-
     if (isWalletPage) {
         fetchExchangeRates();
         fetchTokenPrices();
@@ -1942,9 +1615,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ====================== EXPOSE ALL FUNCTIONS TO WINDOW ======================
-window.handlePhantomConnect = handlePhantomConnect;
-window.handleCreateWallet = handleCreateWallet;
-window.handleAppleSignIn = handleAppleSignIn;
+window.connectWallet = connectWallet;
+window.handlePhantomConnect = connectWallet; // old name, kept so any missed button still works
 window.disconnectWallet = disconnectWallet;
 
 window.openModal = openModal;
@@ -1960,8 +1632,6 @@ window.toggleWorldwideCurrencies = toggleWorldwideCurrencies;
 
 window.openCreateSignInModal = openCreateSignInModal;
 window.closeCreateSignInModal = closeCreateSignInModal;
-window.handleCreateWalletFromModal = handleCreateWalletFromModal;
-window.handleAppleSignInFromModal = handleAppleSignInFromModal;
 
 window.openValueLockModal = openValueLockModal;
 window.closeValueLockModal = closeValueLockModal;
@@ -1979,7 +1649,6 @@ window.closeTxSuccessModal = closeTxSuccessModal;
 window.closeRedeemSuccessModal = closeRedeemSuccessModal;
 window.scanQRCode = scanQRCode;
 
-window.getPhantomSDK = getPhantomSDK;
 window.isMobileDevice = isMobileDevice;
 
 // On-Off Ramp
