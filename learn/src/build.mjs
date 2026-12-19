@@ -243,6 +243,7 @@ function template(page, html, toc, { prefix, url, prevNext }) {
         <button class="search-btn" type="button" aria-haspopup="dialog" aria-controls="search"><span aria-hidden="true">⌕</span> Search</button>
         <nav class="nav" aria-label="Main">
           <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>
+          <a href="https://blog.ofidcrypt.com/">Blog</a>
           <a href="https://giddys.ca/">Giddy's</a>
         </nav>
         <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
@@ -253,6 +254,7 @@ function template(page, html, toc, { prefix, url, prevNext }) {
     ${sidebar(page.path, prefix)}
     <p class="side-group">More</p>
     <a href="https://www.ofidcrypt.com/">OFiDCrypt home</a>
+    <a href="https://blog.ofidcrypt.com/">OFiDCrypt Blog</a>
     <a href="https://giddys.ca/">Giddy's</a>
   </nav>
   <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
@@ -281,6 +283,7 @@ ${html}
       <nav aria-label="Footer">
         <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>
         <a href="https://giddys.ca/">Giddy's</a>
+        <a href="https://blog.ofidcrypt.com/">Blog</a>
         <a href="https://www.ofidcrypt.com/docs/privacy-policy.html">Privacy policy</a>
         <a href="https://t.me/OFiDBall">Telegram</a>
         <a href="https://x.com/OFiDCrypt">X @OFiDCrypt</a>
