@@ -16,6 +16,10 @@
 //                                     /apps/giddys-blinko/src/main.js. Anything the folder doesn't have
 //                                     falls back to the normal site.
 //   redirect: 'www.ofidcrypt.com'     send visitors to that domain, same path (301).
+//   admin:    true                    (with folder: '/admin/') the admin address. Every request needs a valid Cloudflare Access
+//                                     sign-in (checked below with ACCESS_TEAM_DOMAIN and ACCESS_AUD, Pages environment
+//                                     variables), and /admin/ is hidden (404) on every other domain, pages.dev included.
+//                                     To add an admin or config page, put it in admin/ and it opens at admin.giddys.ca/<name>.
 // Optional on page and folder lines:
 //   canonical: 'https://...'          the address search engines should treat as the real one. Leave it out
 //                                     and the domain's own address is used. Use it for a domain that only
@@ -65,7 +69,91 @@ export const SITES = {
   'giddydollar.ca':          { page: '/tokens', canonical: 'https://giddys.ca/tokens', // GIDDY section
     head: { title: "GIDDY, the GIDDY Dollar | Giddy's tokens", description: 'GIDDY is designed to reflect the value of one Canadian dollar through real-time commerce. Explore new ways to shop and gift with GIDDY.', siteName: "Giddy's" } },
   'www.giddydollar.ca':      { redirect: 'giddydollar.ca' },
+  // Admin and test pages (admin/ folder), only here, only after a Cloudflare Access sign-in.
+  'admin.giddys.ca':         { folder: '/admin/', admin: true },
 };
+
+// ---------- admin address ----------
+export const ADMIN_HOST = 'admin.giddys.ca';
+// /admin/... on any address that isn't the admin one. Decoded and with doubled slashes folded, so /%61dmin/ or //admin/ can't slip past.
+export function isAdminPath(pathname) {
+  let p = String(pathname || '');
+  try { p = decodeURIComponent(p); } catch { /* keep as is */ }
+  p = p.replace(/\/{2,}/g, '/').toLowerCase();
+  return p === '/admin' || p.startsWith('/admin/') || p === '/admin.html';
+}
+
+const b64urlBytes = (s) => {
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+};
+const b64urlJson = (s) => JSON.parse(new TextDecoder().decode(b64urlBytes(s)));
+
+let certCache = { team: '', at: 0, keys: [] };
+async function accessKeys(team, fetcher) {
+  if (certCache.team === team && Date.now() - certCache.at < 60 * 60 * 1000 && certCache.keys.length) return certCache.keys;
+  const res = await fetcher(`https://${team}/cdn-cgi/access/certs`);
+  if (!res.ok) throw new Error('certs ' + res.status);
+  const keys = (await res.json()).keys || [];
+  certCache = { team, at: Date.now(), keys };
+  return keys;
+}
+export function resetAccessKeyCache() { certCache = { team: '', at: 0, keys: [] }; }
+
+function tokenFrom(request) {
+  const h = request.headers.get('Cf-Access-Jwt-Assertion');
+  if (h) return h.trim();
+  const m = /(?:^|;\s*)CF_Authorization=([^;]+)/.exec(request.headers.get('Cookie') || '');
+  return m ? m[1] : '';
+}
+
+// Checks the sign-in that Cloudflare Access attaches to each request it lets through. Fails closed: with no
+// ACCESS_TEAM_DOMAIN / ACCESS_AUD set, or any doubt about the token, the admin pages stay shut.
+// Optional ADMIN_EMAILS (comma-separated) narrows it further to those emails.
+export async function accessCheck(request, env = {}, fetcher = fetch) {
+  const team = String(env.ACCESS_TEAM_DOMAIN || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '').toLowerCase();
+  const auds = String(env.ACCESS_AUD || '').split(',').map((a) => a.trim()).filter(Boolean);
+  if (!team || !auds.length) return { ok: false, status: 503, reason: 'not set up' };
+  const token = tokenFrom(request);
+  const parts = token.split('.');
+  if (parts.length !== 3) return { ok: false, status: 403, reason: 'no sign-in' };
+  try {
+    const head = b64urlJson(parts[0]);
+    const claims = b64urlJson(parts[1]);
+    if (head.alg !== 'RS256') return { ok: false, status: 403, reason: 'bad token' };
+    const now = Math.floor(Date.now() / 1000);
+    const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+    if (!aud.some((a) => auds.includes(a))) return { ok: false, status: 403, reason: 'wrong app' };
+    if (claims.iss !== `https://${team}`) return { ok: false, status: 403, reason: 'wrong issuer' };
+    if (typeof claims.exp !== 'number' || claims.exp < now) return { ok: false, status: 403, reason: 'expired' };
+    if (typeof claims.nbf === 'number' && claims.nbf > now + 60) return { ok: false, status: 403, reason: 'not yet valid' };
+    const emails = String(env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+    if (emails.length && !emails.includes(String(claims.email || '').toLowerCase())) return { ok: false, status: 403, reason: 'not an admin' };
+    const keys = await accessKeys(team, fetcher);
+    const jwk = keys.find((k) => k.kid === head.kid);
+    if (!jwk) return { ok: false, status: 403, reason: 'unknown key' };
+    const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    const signed = new TextEncoder().encode(parts[0] + '.' + parts[1]);
+    const good = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64urlBytes(parts[2]), signed);
+    return good ? { ok: true, email: claims.email || '' } : { ok: false, status: 403, reason: 'bad signature' };
+  } catch {
+    return { ok: false, status: 403, reason: 'bad token' };
+  }
+}
+
+const ADMIN_HEADERS = { 'X-Robots-Tag': 'noindex, nofollow, noarchive', 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' };
+function adminHeaders(res) {
+  const out = new Response(res.body, res);
+  for (const [k, v] of Object.entries(ADMIN_HEADERS)) out.headers.set(k, v);
+  return out;
+}
+async function notFound(request, env, url) {
+  try {
+    const page = await env.ASSETS.fetch(new Request(new URL('/404', url), { method: 'GET', headers: request.headers }));
+    if (page.ok) return new Response(page.body, { status: 404, headers: { 'Content-Type': page.headers.get('Content-Type') || 'text/html; charset=utf-8' } });
+  } catch { /* fall through */ }
+  return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+}
 
 export function siteFor(hostname) {
   return SITES[String(hostname || '').toLowerCase().replace(/\.$/, '')] || null;
@@ -143,7 +231,25 @@ export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
   const host = url.hostname.toLowerCase().replace(/\.$/, '');
   const site = siteFor(host);
+  // The old address of the cash links admin tool now lives on the admin address.
+  if (/^\/cashlinks-updater(\.html)?\/?$/i.test(url.pathname)) return Response.redirect(`https://${ADMIN_HOST}/cashlinks`, 301);
+  // Admin pages exist only on the admin address. Everywhere else (other domains, pages.dev, www) they don't.
+  if (!site?.admin && isAdminPath(url.pathname)) return notFound(request, env, url);
   if (!site) return next();
+  if (site.admin) {
+    const check = await accessCheck(request, env);
+    if (!check.ok) {
+      const msg = check.status === 503 ? 'Admin sign-in is not set up yet.' : 'Sign in through Cloudflare Access to open the admin pages.';
+      return new Response(msg, { status: check.status, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...ADMIN_HEADERS } });
+    }
+    if (url.pathname === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', ...ADMIN_HEADERS } });
+    if (url.pathname === '/sitemap.xml') return notFound(request, env, url);
+    return adminHeaders(await serveSite(request, env, next, url, site, host));
+  }
+  return serveSite(request, env, next, url, site, host);
+}
+
+async function serveSite(request, env, next, url, site, host) {
 
   if (site.redirect) {
     return Response.redirect(`https://${site.redirect}${url.pathname}${url.search}`, 301);
