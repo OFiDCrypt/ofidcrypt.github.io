@@ -103,6 +103,37 @@ Status on Dec 19, 2026:
 
 Each new row in "After the move" that isn't in the host map yet (ofidcrypt.ca, the token domains) is one line in `SITES` plus the domain on the Pages project.
 
+### Hosting before and after
+
+What was checked from this branch: the `CNAME` file in the repo (every branch says `www.ofidcrypt.com`), the GitHub Pages build workflow (`.github/workflows/static.yml` deploys `main` and `site-beta`), and the Cloudflare Pages check on GitHub (project `giddys-ofidcrypt`, deploying `cloudflare-domains` successfully). The GitHub Pages settings page, DNS records and the Cloudflare dashboard could not be read from here and are marked *unchecked*.
+
+| Domain | Before: GitHub Pages or other host | After: Cloudflare |
+| --- | --- | --- |
+| www.ofidcrypt.com | Repo `ofidcrypt.github.io`, built from `main` by `static.yml`, custom domain from the `CNAME` file; DNS at GoDaddy pointing to GitHub *unchecked* | Pages project `giddys-ofidcrypt`, custom domain www.ofidcrypt.com, proxied CNAME to the project in the ofidcrypt.com zone; no host route (normal site) |
+| ofidcrypt.com | Apex records to GitHub Pages or a GoDaddy forward *unchecked* | Custom domain on the same project; host route `redirect` to www.ofidcrypt.com |
+| ofidcrypt.ca | *Unchecked* | Needs an ofidcrypt.ca zone, a custom domain and one `SITES` line (redirect) |
+| docs.ofidcrypt.com | Mintlify; CNAME at GoDaddy to Mintlify *unchecked* | Custom domain on the project and a `SITES` line for the rebuilt docs, once Madden says switch |
+| commerce.ofidcrypt.com | No hosting | Custom domain on the project; host route `page: '/'` with canonical www.ofidcrypt.com |
+| giddys.ca | No site; zone now on Cloudflare (reported) | Custom domain (verified, certificate pending, reported); host route `page: '/giddys/'`; Forward Email MX and TXT records kept in the zone |
+| www.giddys.ca | No site | Custom domain; host route `redirect` to giddys.ca |
+| blinko.giddys.ca | No site | Custom domain (verified, reported); host route `folder: '/apps/giddys-blinko/'` |
+| shop.giddys.ca | No site | Custom domain (verified, reported); host route `page: '/shop'` |
+| giddysblinko.com, giddysblinko.ca | Open the new game; GitHub Pages can hold only one custom domain per repo and it is www.ofidcrypt.com, so these are likely GoDaddy forwards *unchecked* | Not moved. Could get a 301 to blinko.giddys.ca until Jan 5, 2027 by adding the zones and one `SITES` line each, if wanted |
+| giddysblinko.app | Old Unity game *unchecked* how | No change planned |
+| expb.ca, expb.fun, giddydollar.com, giddydollar.ca, cadgold.ca | *Unchecked* | Each needs a zone (or GoDaddy forward), a custom domain and a `SITES` line pointing to its section of the tokens page |
+| trip-sheet.com, trip-sheet.ca | Repo `OFiDCrypt/trip-sheet`, `main`; host *unchecked* | Not part of this project |
+
+### Commerce: customer storefronts on the same setup
+
+Madden's plan: Liquidity UI across all the apps and websites, so customers can build their own storefront on Commerce (commerce.ofidcrypt.com), like a new-generation Shopify. Giddy's Shop is already a Liquidity store: a page, a `stores/NAME/store.json` data file and a media folder (`liquidity/store/README.md`). The host routing here can grow into that. These are open questions for Madden, not decisions:
+
+1. **Store addresses:** a subdomain per store (`NAME.commerce.ofidcrypt.com` or `NAME.ofidcrypt.com`), a path (`commerce.ofidcrypt.com/NAME`), or both?
+2. **Customers' own domains:** should a store owner be able to bring their own domain? On Cloudflare that is "Custom Hostnames" (Cloudflare for SaaS) on a zone, which issues certificates for customer domains automatically and has its own limits and pricing.
+3. **Where store data lives:** today a store is files in this repo. Many customer stores would need a database and a way for owners to edit their store without a code change (for example Cloudflare D1/KV or the giddy-key-swaps server on Railway).
+4. **Routing:** the `SITES` list is fine for a handful of domains. For many stores, the middleware would look a hostname up in that store database instead of a fixed list.
+5. **Checkout per store:** does each store take payments to its own wallet, with giddy-key-swaps allowing each store's address as an origin?
+6. **One project or many:** keep every store on the one `giddys-ofidcrypt` Pages project, or give Commerce its own project so customer stores are kept apart from OFiDCrypt's own sites?
+
 ### Domain list (registered at GoDaddy)
 
 From Madden's account on Dec 19, 2026, as relayed from the main chat.
