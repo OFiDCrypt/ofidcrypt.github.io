@@ -25,8 +25,11 @@
     const low = fold(text);
     let at = -1;
     for (const w of words) { at = low.indexOf(w); if (at >= 0) break; }
-    const start = Math.max(0, at - 60);
-    let s = (start ? '… ' : '') + text.slice(start, start + 170) + (start + 170 < text.length ? ' …' : '');
+    let start = Math.max(0, at - 60);
+    if (start) { const sp = text.indexOf(' ', start); if (sp > -1 && sp < at) start = sp + 1; }
+    let end = Math.min(text.length, start + 170);
+    if (end < text.length) { const sp = text.lastIndexOf(' ', end); if (sp > start + 80) end = sp; }
+    let s = (start ? '… ' : '') + text.slice(start, end) + (end < text.length ? ' …' : '');
     s = esc(s);
     for (const w of words) {
       if (w.length < 2) continue;
