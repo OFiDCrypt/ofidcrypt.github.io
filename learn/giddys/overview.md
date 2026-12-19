@@ -21,7 +21,7 @@ Kids' toys, books and collectibles, each with a digital gift inside. Open at [sh
 ### [Giddy's Blinko](/giddys/blinko) {live: Play free}
 A free tap-and-drop game. Drop balls past spinning bars and spikes, catch 30 and collect the holo cards.
 
-### [Giddy Tales](https://www.ofidcrypt.com/ofidtales.html)
+### [Giddy Tales](https://giddys.ca/#giddys-tv)
 Giddy's magical adventures, in chapter books for young readers and in animated shorts.
 
 ### [Redeem a gift](/microeconomies/digital-gifts)
