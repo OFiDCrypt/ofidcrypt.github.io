@@ -69,6 +69,15 @@
     .address .btn { min-width: 96px; }
     .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
     .links .btn { width: 100%; font-size: 15px; }
+    .more { display: grid; gap: 12px; }
+    .more > summary {
+      list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+      color: var(--tone); font-weight: 600; width: fit-content;
+    }
+    .more > summary::-webkit-details-marker { display: none; }
+    .more > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 200ms ease; }
+    .more[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+    .more-body { display: grid; gap: 12px; }
     .end-note { margin-top: 28px; text-align: center; }
     @media (min-width: 900px) {
       .panel { padding: 36px; gap: 28px; }
@@ -83,6 +92,8 @@
       .flip .panel-head .badge { justify-self: end; }
       .flip .lede-lg { margin-left: auto; text-align: right; }
       .flip .panel-body .media { order: -1; }
+      /* Wide screens have room beside the picture, so the details start open there */
+      .more[open] > summary { display: none; }
     }
   </style>
 </head>
@@ -160,8 +171,13 @@
           <p class="lede-lg">Grow value as we grow. Giddy's Bouncy Ball is a fun, secure and rewarding token with real-world value.</p>
           <div class="panel-body">
             <div class="copy">
-              <p>e𝕏PB is designed to be used as a form of payment for products and services from OFiDCrypt Marketing and Giddy's Shop. It drives both business and consumer growth, lowers spending through digital asset payments, encourages Web3 adoption and adds to the fun.</p>
-              <p>Easy to get and safe to hold, Bouncy Ball grows in many ways: through the Giddy Tales series as it gains popularity, and through the redistribution of tokens within our ecosystem from every sale. The more businesses that adopt <a href="https://ofidcrypt.ca/microeconomies-growing-wealth-without-the-crypto-trading-magic-trick">#MicroEconomies</a>, the faster we all grow.</p>
+              <details class="more">
+                <summary>Learn more about e𝕏PB</summary>
+                <div class="more-body">
+                <p>e𝕏PB is designed to be used as a form of payment for products and services from OFiDCrypt Marketing and Giddy's Shop. It drives both business and consumer growth, lowers spending through digital asset payments, encourages Web3 adoption and adds to the fun.</p>
+                <p>Easy to get and safe to hold, Bouncy Ball grows in many ways: through the Giddy Tales series as it gains popularity, and through the redistribution of tokens within our ecosystem from every sale. The more businesses that adopt <a href="https://ofidcrypt.ca/microeconomies-growing-wealth-without-the-crypto-trading-magic-trick">#MicroEconomies</a>, the faster we all grow.</p>
+                </div>
+              </details>
             </div>
             <div class="media">
               <img src="/assets/images/expb-ca-02.webp" alt="e𝕏PB on Solana, Bouncy Ball. Contract address GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump. Fill your ball bag." width="1440" height="720" loading="lazy">
@@ -218,9 +234,14 @@
           <p class="lede-lg">Explore brand new ways to shop and gift with GIDDY. It's designed to reflect the value of one Canadian dollar through real-time commerce, and it carries the spirit of Giddy: playful, trustworthy and full of heart.</p>
           <div class="panel-body">
             <div class="copy">
-              <p>GIDDY paves the way for organic growth through new ways to spend, building and exchanging real-world value through products at Giddy's Shop. Pay with Bouncy Ball for lower prices on store goods and receive cash back in digital gifts, with savings to keep, grow or spend on your next purchase.</p>
-              <p>Every sale fuels growth. Swap between e𝕏PB, the dynamic token, and lock in the profit with GIDDY. You earn just by shopping, with no cost and no catch.</p>
-              <p><a class="link" href="/docs/giddy-data.html">GIDDY token data</a></p>
+              <details class="more">
+                <summary>Learn more about GIDDY</summary>
+                <div class="more-body">
+                <p>GIDDY paves the way for organic growth through new ways to spend, building and exchanging real-world value through products at Giddy's Shop. Pay with Bouncy Ball for lower prices on store goods and receive cash back in digital gifts, with savings to keep, grow or spend on your next purchase.</p>
+                <p>Every sale fuels growth. Swap between e𝕏PB, the dynamic token, and lock in the profit with GIDDY. You earn just by shopping, with no cost and no catch.</p>
+                <p><a class="link" href="/docs/giddy-data.html">GIDDY token data</a></p>
+                </div>
+              </details>
               <p class="note">Not legal tender.</p>
             </div>
             <div class="media">
@@ -275,9 +296,14 @@
           <p class="lede-lg">Explore brand new ways to support liquidity and growth across Giddy's. CADG is the partner token that works alongside GIDDY to power gifting, redemption, loyalty and community flows.</p>
           <div class="panel-body">
             <div class="copy">
-              <p>CADG is the elastic partner token for the Giddy's ecosystem: an unlimited-supply support token that helps maintain liquidity, incentives and growth across Giddy's micro-economies. It's scalable supply capacity, not a price-elastic asset. As demand for GIDDY and e𝕏PB grows, CADG provides the reserved layer that can expand with the loop while GIDDY remains the immutable core.</p>
-              <p>CADG is built to permanently co-exist with GIDDY through shared routing and liquidity paths (ONE). Reserved capacity and Token-2022 extensions, including permanent delegate and transfer-hook readiness, keep the door open for future automated programs without touching GIDDY's immutability.</p>
-              <p>Supply intent: a large allocation reserved for GIDDY pairing, with a smaller allocation for initial one-sided USDC liquidity to support price discovery.</p>
+              <details class="more">
+                <summary>Learn more about CADG</summary>
+                <div class="more-body">
+                <p>CADG is the elastic partner token for the Giddy's ecosystem: an unlimited-supply support token that helps maintain liquidity, incentives and growth across Giddy's micro-economies. It's scalable supply capacity, not a price-elastic asset. As demand for GIDDY and e𝕏PB grows, CADG provides the reserved layer that can expand with the loop while GIDDY remains the immutable core.</p>
+                <p>CADG is built to permanently co-exist with GIDDY through shared routing and liquidity paths (ONE). Reserved capacity and Token-2022 extensions, including permanent delegate and transfer-hook readiness, keep the door open for future automated programs without touching GIDDY's immutability.</p>
+                <p>Supply intent: a large allocation reserved for GIDDY pairing, with a smaller allocation for initial one-sided USDC liquidity to support price discovery.</p>
+                </div>
+              </details>
               <p class="note">Decimals: 6. Not legal tender.</p>
             </div>
             <div class="media">
@@ -355,6 +381,11 @@
           setTimeout(() => { btn.textContent = "Copy"; }, 1800);
         });
       }
+      // "Learn more" starts closed on phones and open on wide screens, where the text sits beside the picture.
+      const wide = matchMedia("(min-width: 900px)");
+      const setMore = () => { for (const d of document.querySelectorAll("details.more")) d.open = wide.matches; };
+      setMore();
+      wide.addEventListener("change", setMore);
       // When cadgold.ca, expb.ca/.fun or giddydollar.com/.ca show this page, open that coin's section.
       const SECTION_FOR_HOST = {
         "cadgold.ca": "cadg",

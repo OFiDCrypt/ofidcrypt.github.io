@@ -49,6 +49,22 @@ export const SITES = {
   'www.giddys.ca':           { redirect: 'giddys.ca' },
   'commerce.ofidcrypt.com':  { page: '/', canonical: 'https://www.ofidcrypt.com/' },          // OFiDCrypt Commerce: not built yet, shows the main home
   'docs.ofidcrypt.com':      { folder: '/learn/', sitemap: 'own' },                           // OFiDCrypt docs (learn/, built by learn/src/build.mjs)
+  // Coin domains: each shows the Giddy's tokens page (tokens.html), which opens that coin's section by itself.
+  'cadgold.ca':              { page: '/tokens', canonical: 'https://giddys.ca/tokens', // CADG section
+    head: { title: "GIDDY Gold (CADG) | Giddy's tokens", description: "CADG, GIDDY Gold, is the partner token that works alongside GIDDY to power gifting, redemption, loyalty and community flows at Giddy's.", siteName: "Giddy's" } },
+  'www.cadgold.ca':          { redirect: 'cadgold.ca' },
+  'expb.ca':                 { page: '/tokens', canonical: 'https://giddys.ca/tokens', // e𝕏PB section
+    head: { title: "e𝕏PB Bouncy Ball | Giddy's tokens", description: "Grow value as we grow. Giddy's Bouncy Ball (e𝕏PB) is a fun, secure and rewarding token with real-world value.", siteName: "Giddy's" } },
+  'www.expb.ca':             { redirect: 'expb.ca' },
+  'expb.fun':                { page: '/tokens', canonical: 'https://giddys.ca/tokens', // e𝕏PB section
+    head: { title: "e𝕏PB Bouncy Ball | Giddy's tokens", description: "Grow value as we grow. Giddy's Bouncy Ball (e𝕏PB) is a fun, secure and rewarding token with real-world value.", siteName: "Giddy's" } },
+  'www.expb.fun':            { redirect: 'expb.fun' },
+  'giddydollar.com':         { page: '/tokens', canonical: 'https://giddys.ca/tokens', // GIDDY section
+    head: { title: "GIDDY, the GIDDY Dollar | Giddy's tokens", description: 'GIDDY is designed to reflect the value of one Canadian dollar through real-time commerce. Explore new ways to shop and gift with GIDDY.', siteName: "Giddy's" } },
+  'www.giddydollar.com':     { redirect: 'giddydollar.com' },
+  'giddydollar.ca':          { page: '/tokens', canonical: 'https://giddys.ca/tokens', // GIDDY section
+    head: { title: "GIDDY, the GIDDY Dollar | Giddy's tokens", description: 'GIDDY is designed to reflect the value of one Canadian dollar through real-time commerce. Explore new ways to shop and gift with GIDDY.', siteName: "Giddy's" } },
+  'www.giddydollar.ca':      { redirect: 'giddydollar.ca' },
 };
 
 export function siteFor(hostname) {

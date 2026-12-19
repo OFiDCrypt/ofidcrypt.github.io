@@ -11,7 +11,7 @@ writeFileSync(copy, readFileSync(new URL('../functions/_middleware.js', import.m
 const { onRequest, plan, siteFor, tagsFor, robotsFor, sitemapFor, SITES } = await import(copy);
 
 // Pretend build: a few files, and Pages' habit of redirecting /x/index.html to /x/ and serving /shop for shop.html.
-const FILES = new Set(['/', '/shop', '/brands/ofidcrypt/brand.css', '/apps/giddys-blinko/', '/apps/giddys-blinko/src/main.js', '/apps/giddys-blinko/sw.js', '/favicon.png', '/giddys/',
+const FILES = new Set(['/', '/shop', '/tokens', '/brands/ofidcrypt/brand.css', '/apps/giddys-blinko/', '/apps/giddys-blinko/src/main.js', '/apps/giddys-blinko/sw.js', '/favicon.png', '/giddys/',
   '/learn/', '/learn/tokens/overview', '/learn/tokens/overview.md', '/learn/llms.txt', '/learn/sitemap.xml', '/learn/search-index.json']);
 const ASSETS = {
   async fetch(req) {
@@ -40,6 +40,13 @@ const checks = [
   ['https://commerce.ofidcrypt.com/', 200, 'file /'],
   ['https://ofidcrypt.com/', 301, null],
   ['https://www.giddys.ca/', 301, null],
+  ['https://cadgold.ca/', 200, 'file /tokens'],
+  ['https://expb.ca/', 200, 'file /tokens'],
+  ['https://expb.fun/', 200, 'file /tokens'],
+  ['https://giddydollar.com/', 200, 'file /tokens'],
+  ['https://giddydollar.ca/', 200, 'file /tokens'],
+  ['https://cadgold.ca/brands/ofidcrypt/brand.css', 200, 'file /brands/ofidcrypt/brand.css'],
+  ['https://www.cadgold.ca/', 301, null],
   ['https://www.ofidcrypt.com/', 200, 'file /'],
   ['https://www.ofidcrypt.com/shop', 200, 'file /shop'],
   ['https://ofidcrypt-github-io.pages.dev/', 200, 'file /'],
@@ -71,6 +78,9 @@ assert.equal(plan(null, '/'), null);
 // Redirects keep the path
 assert.equal((await run('https://ofidcrypt.com/shop?x=1')).location, 'https://www.ofidcrypt.com/shop?x=1');
 assert.equal((await run('https://www.giddys.ca/')).location, 'https://giddys.ca/');
+assert.equal((await run('https://www.giddydollar.ca/')).location, 'https://giddydollar.ca/');
+assert.equal(tagsFor(SITES['cadgold.ca'], 'cadgold.ca', '/').canonical, 'https://giddys.ca/tokens');
+assert.doesNotMatch((await run('https://expb.fun/robots.txt')).body, /Sitemap/);
 
 // robots.txt and sitemap.xml per domain
 assert.match((await run('https://blinko.giddys.ca/robots.txt')).body, /Sitemap: https:\/\/blinko\.giddys\.ca\/sitemap\.xml/);
