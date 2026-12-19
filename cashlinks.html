@@ -1,484 +1,218 @@
-<!DOCTYPE HTML>
-<html lang="en-GB">
-<!--Massively by HTML5 UP | html5up.net | @ajlkn
-    Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)-->
-
+<!DOCTYPE html>
+<html lang="en-CA">
 <head>
-	<!-- Google tag (gtag.js) -->
-	<script async src="https://www.googletagmanager.com/gtag/js?id=G-3KX9VK5CCH"></script>
-	<script>
-		window.dataLayer = window.dataLayer || [];
-		function gtag() { dataLayer.push(arguments); }
-		gtag('js', new Date());
-		gtag('config', 'G-3KX9VK5CCH');
-	</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Digital Gift Cash Links | OFiDCrypt</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="claude:search" content="Cash links page with the Cash Wheel: spin the wheel to land on a token, then claim a digital gift cash link for e𝕏PB, GIDDY or a partner token (ONE, KIN, DOBBY, MYLO, DUNO, CPT, SINU), redeemable in Kinnected. Each claim needs a reCAPTCHA check. Dark purple space theme.">
+  <meta name="description" content="Receiving digital gifts is easier than ever, thanks to Kinnected Wallet. Claim your tokens today!">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="canonical" href="https://www.ofidcrypt.com/cashlinks">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Giddy's">
+  <meta property="og:title" content="Digital Gift Cash Links | OFiDCrypt">
+  <meta property="og:description" content="Receiving digital gifts is easier than ever, thanks to Kinnected Wallet. Claim your tokens today!">
+  <meta property="og:image" content="https://www.ofidcrypt.com/assets/images/webp/bg-kinnected-cashlinks.webp">
+  <meta property="og:url" content="https://www.ofidcrypt.com/cashlinks">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="48x48" href="/brands/ofidcrypt/media/giddys-favicon.png">
+  <link rel="apple-touch-icon" href="/brands/ofidcrypt/media/giddys-apple-touch-icon.png">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
 
-	<!-- JSON-LD Structured Data -->
-	<script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "OFiDCrypt",
-      "url": "https://www.ofidcrypt.com",
-      "logo": [
-        "https://www.ofidcrypt.com/assets/images/webp/ofidcrypt-digitized-logo.webp",
-        "https://www.ofidcrypt.com/assets/images/webp/bg-ofid-giddys.webp"
-      ],
-      "sameAs": [
-        "https://x.com/OFiDCrypt",
-        "https://x.com/Giddys_CA",
-        "https://youtube.com/@OFiDCrypt",
-        "https://www.tiktok.com/@Giddys_CA",
-        "https://www.facebook.com/OFiDCrypt",
-        "https://linkedin.com/company/OFiDCrypt",
-        "https://www.instagram.com/OFiDCrypt"
-      ]
+  <!-- reCAPTCHA, rendered by /assets/js/webapp/cashlinks.js (unchanged) -->
+  <script src="https://www.google.com/recaptcha/api.js?onload=onloadCallback&render=explicit" async defer></script>
+
+  <style>
+    /* Cash links page only. /assets/js/webapp/cashlinks.js is unchanged, so these rules style
+       the markup it writes (.cashlinks-items, .cashlinks-item, .cashlinks-content, .round-button)
+       and the wheel, modal and reCAPTCHA ids it uses. */
+    .wheel-hero { padding-block: 24px 8px; text-align: center; }
+    .wheel-hero h1 { font-size: clamp(32px, 7.4vw, 52px); }
+    .wheel-hero .lede { color: var(--ink-soft); margin: 10px auto 0; max-width: 520px; }
+    .wheel-hero .badge { margin-bottom: 12px; }
+
+    /* Cash Wheel (same sizes as the old page so the needle and sectors line up) */
+    .spin-wheel-header { position: relative; display: flex; justify-content: center; align-items: center; width: 100%; max-width: 280px; margin: 28px auto 8px; padding: 20px 0 0; }
+    .wheel-wrapper { position: relative; width: 100%; aspect-ratio: 1 / 1; }
+    .wheel { position: relative; width: 100%; height: 100%; will-change: transform; }
+    .wheel-image { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 25px var(--glow)); }
+    .spin-button { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 26%; cursor: pointer; z-index: 10; transition: transform 0.15s ease; }
+    .spin-button:hover { transform: translate(-50%, -50%) scale(1.08); }
+    .spin-button:active { transform: translate(-50%, -50%) scale(0.92); }
+    .needle { position: absolute; top: -12px; left: 50%; transform-origin: top center; transform: translateX(-50%) rotate(0deg); width: 18%; z-index: 20; pointer-events: none; filter: drop-shadow(2px 6px 10px rgba(0, 0, 0, 0.5)); }
+    .spin-hint { color: var(--ink-muted); font-size: 14px; margin-top: 6px; }
+    @media (min-width: 601px) { .spin-wheel-header { max-width: 420px; } }
+
+    /* Cash link cards written by cashlinks.js: rows of three become one grid */
+    #cashlinks-container { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+    #cashlinks-container > p { grid-column: 1 / -1; }
+    .cashlinks-items { display: contents; }
+    @media (min-width: 640px) { #cashlinks-container { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 980px) { #cashlinks-container { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .cashlinks-item {
+      display: grid; gap: 14px; align-content: start; padding: 14px; border-radius: 20px;
+      background: var(--surface); border: 1px solid var(--line); scroll-margin-top: 90px;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     }
-    </script>
+    .cashlinks-item .image { display: block; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+    .cashlinks-item .image img { width: 100%; aspect-ratio: 1344 / 768; object-fit: cover; }
+    .cashlinks-content { display: grid; gap: 12px; text-align: center; padding: 0 4px 6px; }
+    .cashlinks-content h3 { font-size: 20px; letter-spacing: 0.02em; }
+    .cashlinks-content .align-center { margin-top: 0 !important; color: var(--ink-soft); }
+    .cashlinks-content .status-link { color: var(--brand-strong); }
+    .round-button {
+      width: 100%; min-height: 50px; border-radius: 12px; border: 0; cursor: pointer;
+      font: 700 17px/1 var(--font); color: #fff; background: var(--brand); transition: transform 200ms ease, background 200ms ease;
+    }
+    .round-button:hover { background: var(--brand-strong); transform: translateY(-1px); }
 
-	<!-- Meta Description (for SEO) -->
-	<title>Digital Gift Cash Links | OFiDCrypt</title>
-	<!-- Exclude Indexing (for SEO) -->
-	<meta name="robots" content="noindex, nofollow">
+    /* reCAPTCHA and the links under it */
+    #recaptcha-links-section { display: grid; justify-items: center; gap: 14px; margin-top: 28px; scroll-margin-top: 90px; }
+    #recaptchaForLinks { min-height: 78px; }
+    .under-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-	<meta name="description"
-		content="Receiving digital gifts is easier than ever, thanks to Kinnected Wallet. Claim your tokens today!">
-	<meta name="keywords"
-		content="cryptocurrency, blockchain, digital assets, OFiDCrypt, crypto community, cash links, kin, cash, members, vip">
-	<meta name="author" content="Tokin ⬢">
-
-	<!-- Open Graph Meta Tags -->
-	<meta property="og:title" content="Digital Gift Cash Links | OFiDCrypt">
-	<meta property="og:description"
-		content="Receiving digital gifts is easier than ever, thanks to Kinnected Wallet. Claim your tokens today!">
-	<meta property="og:image" content="https://www.ofidcrypt.com/assets/images/webp/bg-kinnected-cashlinks.webp">
-	<meta property="og:url" content="https://www.ofidcrypt.com/cashlinks">
-	<meta property="og:type" content="website">
-
-	<!-- Twitter Card Meta Tags -->
-	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:title" content="Digital Gift Cash Links | OFiDCrypt">
-	<meta name="twitter:description"
-		content="Receiving digital gifts is easier than ever, thanks to Kinnected Wallet. Claim your tokens today!">
-	<meta name="twitter:image" content="https://www.ofidcrypt.com/assets/images/webp/bg-kinnected-cashlinks.webp">
-	<meta name="twitter:url" content="https://www.ofidcrypt.com/cashlinks">
-
-	<!-- Default ICO file with multiple sizes -->
-	<link rel="icon" type="image/x-icon" href="/favicon.ico">
-
-	<!-- Specific PNG sizes for modern browsers -->
-	<link rel="icon" type="image/png" sizes="1280x1280" href="/favicon.png">
-
-	<!-- Canonical Preferred URL -->
-	<link rel="canonical" href="https://www.ofidcrypt.com/cashlinks">
-
-	<!-- Stylesheets -->
-	<link rel="stylesheet" href="/assets/css/main.css">
-	<noscript>
-		<link rel="stylesheet" href="/assets/css/noscript.css">
-	</noscript>
-
-	<!-- JavaScript Libraries -->
-	<script src="https://www.google.com/recaptcha/api.js?onload=onloadCallback&render=explicit" async defer></script>
-
-	<!-- Tailwind CSS - Scoped to banner only -->
-	<script src="https://cdn.tailwindcss.com"></script>
-	<script>
-		tailwind.config = {
-			important: '.tailwind-banner',
-			corePlugins: { preflight: false }
-		};
-	</script>
-
-	<!-- Custom Styles -->
-	<meta http-equiv='content-language' content='en-gb'>
-
-	<style>
-		/* Apply to ALL screen sizes */
-		#token-select,
-		#token-select option {
-			background-color: var(--main-bg-color) !important;
-			color: var(--text-color) !important;
-		}
-
-		/* WebKit fix */
-		#token-select option {
-			-webkit-text-fill-color: var(--text-color) !important;
-		}
-
-		/* Modal base styles */
-		.modal {
-			display: none;
-			position: fixed;
-			top: 0;
-			left: 0;
-			width: 100%;
-			height: 100%;
-			background-color: rgba(0, 0, 0, 0.5);
-			align-items: center;
-			justify-content: center;
-			z-index: 1000;
-		}
-
-		.modal-content {
-			background-color: var(--main-bg-color);
-			padding: 30px 20px 35px;
-			border-radius: 10px;
-			width: 90%;
-			max-width: 550px;
-			text-align: center;
-			animation: slideIn 0.3s ease-out;
-			border: 2px solid var(--quick-start-border-color);
-			position: relative;
-			box-sizing: border-box;
-		}
-
-		@keyframes slideIn {
-			from {
-				transform: translateY(-50px);
-				opacity: 0;
-			}
-
-			to {
-				transform: translateY(0);
-				opacity: 1;
-			}
-		}
-
-		/* Desktop & Tablet: Original 3×3 grid */
-		.token-grid {
-			display: grid;
-			grid-template-columns: repeat(3, 1fr);
-			gap: 18px;
-			margin-top: 25px;
-			justify-items: center;
-		}
-
-		/* Mobile: Hide grid, show dropdown */
-		@media (max-width: 600px) {
-			.token-grid {
-				display: none;
-			}
-
-			.token-dropdown-container {
-				margin-top: 25px;
-				width: 100%;
-			}
-
-			#token-select {
-				width: 100%;
-				padding: 16px 36px 16px 16px;
-				font-size: 1.1em;
-				font-family: inherit;
-				border-radius: 12px;
-				border: 2px solid var(--quick-start-border-color);
-				background-color: var(--main-bg-color);
-				color: var(--text-color);
-				cursor: pointer;
-				appearance: none;
-				-webkit-appearance: none;
-				-moz-appearance: none;
-				transition: background-color 0.3s ease, border-color 0.3s ease;
-
-				background-image:
-					linear-gradient(45deg, transparent 60%, var(--text-color) 60%),
-					linear-gradient(-45deg, transparent 60%, var(--text-color) 60%);
-				background-position:
-					calc(100% - 18px) 50%,
-					calc(100% - 13px) 50%;
-				background-size: 8px 8px, 8px 8px;
-				background-repeat: no-repeat;
-			}
-
-			#token-select:hover,
-			#token-select:active {
-				background-color: rgba(160, 0, 255, 0.1);
-				border-color: var(--link-hover-color);
-			}
-
-			#token-select:focus {
-				outline: none;
-				border-color: var(--link-hover-color);
-				box-shadow: 0 0 0 4px rgba(160, 0, 255, 0.2);
-			}
-
-			#token-select option:checked {
-				background-color: var(--link-hover-color) !important;
-				color: #ffffff !important;
-			}
-		}
-
-		/* Help browsers respect dark mode for native controls */
-		#token-directory-modal {
-			color-scheme: light dark;
-		}
-	</style>
-
+    /* Token directory modal (opened by the wheel's mystery sector and "Return to token") */
+    .modal { display: none; position: fixed; inset: 0; z-index: 50; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 2, 12, 0.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .modal-content { position: relative; width: min(100%, 520px); padding: 28px 20px 24px; border-radius: 24px; text-align: center; background: var(--surface-strong); border: 1px solid var(--line); animation: slideIn 0.3s ease-out; }
+    .modal-content h2 { font-size: 24px; }
+    .modal-content .close { position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; font-size: 26px; line-height: 1; color: var(--ink-soft); cursor: pointer; border-radius: 12px; }
+    .modal-content .close:hover { color: var(--ink); background: var(--surface); }
+    @keyframes slideIn { from { transform: translateY(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .token-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+    .token-grid .btn { width: 100%; padding: 0 8px; }
+    .token-dropdown-container { display: none; margin-top: 20px; }
+    #token-select {
+      width: 100%; min-height: 52px; padding: 0 40px 0 16px; border-radius: 12px; font: 600 16px/1 var(--font); cursor: pointer;
+      color: var(--ink); background-color: var(--glass); border: 1px solid var(--line); appearance: none; -webkit-appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--ink-soft) 50%), linear-gradient(-45deg, transparent 50%, var(--ink-soft) 50%);
+      background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat;
+    }
+    #token-select option { background: var(--surface-strong); color: var(--ink); }
+    @media (max-width: 600px) {
+      .token-grid { display: none; }
+      .token-dropdown-container { display: block; }
+    }
+    .admin-link { opacity: 0.7; }
+  </style>
 </head>
-
 <body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="https://giddys.ca/" aria-label="Giddy's home">
+        <img src="/brands/ofidcrypt/media/giddys-logo.webp" alt="" width="36" height="36">
+        Giddy's
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="https://giddys.ca/">Home</a>
+        <a href="https://shop.giddys.ca/">Shop</a>
+        <a href="https://blinko.giddys.ca/">Blinko</a>
+        <a href="https://giddys.ca/tokens">Tokens</a>
+        <a href="/redeem.html">Redeem</a>
+      </nav>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
+    </div>
+  </header>
+  <nav class="sheet" id="menu" aria-label="Menu">
+    <a href="https://giddys.ca/">Giddy's home</a>
+    <a href="https://shop.giddys.ca/">Shop</a>
+    <a href="https://blinko.giddys.ca/">Blinko</a>
+    <a href="https://giddys.ca/tokens">Tokens</a>
+    <a href="/redeem.html">Redeem a gift</a>
+    <a href="/wallet.html">My wallet</a>
+  </nav>
 
-	<!-- ANTI-FLICKER SCRIPT - Put this as high as possible -->
-	<script>
-		(function () {
-			// Apply dark mode BEFORE the page paints
-			if (localStorage.getItem('dark-mode') === 'true') {
-				document.documentElement.classList.add('dark-mode');
-				document.body.classList.add('dark-mode');
-			}
-		})();
-	</script>
+  <main id="top">
+    <section class="wheel-hero">
+      <div class="wrap">
+        <span class="badge badge-live">Powered by Kinnected Wallet</span>
+        <h1>Cash Wheel</h1>
+        <p class="lede">Never miss an opportunity to claim your digital gifts, redeemable in Kinnected!</p>
 
-	<!-- Content Container -->
-	<div id="wrapper">
+        <div class="spin-wheel-header" id="spin-wheel-container">
+          <div class="wheel-wrapper">
+            <img src="/assets/images/wheel/wheel-asset-3.webp" alt="Cash Wheel Needle" class="needle" id="needle">
+            <div class="wheel" id="wheel">
+              <img src="/assets/images/wheel/wheel-asset-main-1.webp" alt="Cash Wheel" class="wheel-image" width="1024" height="1024">
+            </div>
+            <img src="/assets/images/wheel/wheel-asset-2.webp" alt="Spin Button" class="spin-button" id="spin-btn">
+          </div>
+        </div>
+        <p class="spin-hint">Tap the middle to spin.</p>
+      </div>
+    </section>
 
-		<!-- Background Layer - Restored -->
-		<div class="bg fixed"></div>
+    <section class="section" id="cashlinks">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Digital gift cash links</h2>
+          <p>Claim a gift for any token below. Check the box under the cards first.</p>
+        </div>
 
-		<!-- Background -->
-		<div class="bg fixed"></div>
+        <div id="cashlinks-container"></div>
 
-		<header class="header-subpage">
-			<div class="spin-wheel-header" id="spin-wheel-container">
-				<div class="wheel-wrapper">
-					<img src="/assets/images/wheel/wheel-asset-3.webp" alt="Cash Wheel Needle" class="needle"
-						id="needle">
+        <div id="recaptcha-links-section">
+          <div id="recaptchaForLinks" class="g-recaptcha" data-sitekey="6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa"></div>
+          <div class="under-links">
+            <a class="btn" href="javascript:void(0);" onclick="openModal('token-directory')">Return to Token</a>
+            <a class="btn" href="/pages/kinnected.html">Learn More</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-					<div class="wheel" id="wheel">
-						<img src="/assets/images/wheel/wheel-asset-main-1.webp" alt="Cash Wheel" class="wheel-image">
-					</div>
+  <!-- Token Directory Modal -->
+  <div id="token-directory-modal" class="modal">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="token-directory-title">
+      <span class="close" onclick="closeModal('token-directory')" role="button" tabindex="0" aria-label="Close">&times;</span>
+      <h2 id="token-directory-title">Select a Token</h2>
 
-					<img src="/assets/images/wheel/wheel-asset-2.webp" alt="Spin Button" class="spin-button"
-						id="spin-btn">
-				</div>
-			</div>
-		</header>
+      <div class="token-grid">
+        <a href="javascript:void(0);" onclick="scrollToToken('expb')" class="btn">eXPB</a>
+        <a href="javascript:void(0);" onclick="scrollToToken('giddy')" class="btn">GIDDY</a>
+        <a href="javascript:void(0);" onclick="scrollToToken('one')" class="btn">ONE</a>
+        <a href="javascript:void(0);" onclick="scrollToToken('kin')" class="btn">KIN</a>
+        <a href="javascript:void(0);" onclick="scrollToToken('dobby')" class="btn">DOBBY</a>
+        <a href="javascript:void(0);" onclick="scrollToToken('mylo')" class="btn">MYLO</a>
+        <a href="javascript:void(0);" onclick="scrollToToken('duno')" class="btn">DUNO</a>
+        <a href="javascript:void(0);" onclick="scrollToToken('cpt')" class="btn">CPT</a>
+        <a href="javascript:void(0);" onclick="scrollToToken('sinu')" class="btn">SINU</a>
+      </div>
 
-		<a href="#" id="darkModeToggle" class="alt">
-			<i class="fas fa-sun"></i>
-		</a>
+      <div class="token-dropdown-container">
+        <select id="token-select" aria-label="Jump to a token" onchange="if(this.value){scrollToToken(this.value); this.selectedIndex=0;}">
+          <option value="" selected disabled>Select a token to jump to...</option>
+          <option value="expb">eXPB</option>
+          <option value="giddy">GIDDY</option>
+          <option value="one">ONE</option>
+          <option value="kin">KIN</option>
+          <option value="dobby">DOBBY</option>
+          <option value="mylo">MYLO</option>
+          <option value="duno">DUNO</option>
+          <option value="cpt">CPT</option>
+          <option value="sinu">SINU</option>
+        </select>
+      </div>
+    </div>
+  </div>
 
-		<!-- MAIN NAVIGATION -->
-		<nav id="nav">
-			<ul class="links">
-				<li style="text-align: center; margin-bottom: 20px; display: block;">
-					<style>
-						@media (min-width: 768px) {
-							.mobile-browse-only {
-								display: none !important;
-							}
-						}
-					</style>
-					<a href="/index.html" class="mobile-browse-only"
-						style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 400; color: #a855f7; text-decoration: none;">
-						<i class="fas fa-globe"></i> Browse OFiDCrypt.com
-					</a>
-				</li>
+  <footer class="footer">
+    <div class="wrap">
+      <nav aria-label="Giddy's">
+        <a href="https://giddys.ca/">Giddy's home</a>
+        <a href="/redeem.html">Redeem a gift</a>
+        <a href="/wallet.html">My wallet</a>
+        <a href="/docs/privacy-policy.html">Privacy</a>
+        <a class="admin-link" href="/cashlinks-updater.html">Admin</a>
+      </nav>
+      <p>Questions: <a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>
+      <p>© <span id="year">2026</span> Giddy's by <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>. Made in Canada.</p>
+    </div>
+  </footer>
 
-				<li><a href="index.html">Home</a></li>
-				<li><a href="ofidtales.html">Giddy's TV & Toys</a></li>
-				<li><a href="explore.html">More Apps</a></li>
-				<li><a href="bouncyball.html">Tokens</a></li>
-				<li><a href="/pages/about.html">About Us</a></li>
-			</ul>
-
-			<ul class="icons top-icons">
-				<li class="top-toggle"><a href="#" aria-label="Dark-Light Toggle"><img
-							src="/assets/images/darklight-toggle01.svg" alt="Toggle" class="custom-site-icon"></a></li>
-				<li class="top-hvr"><a href="https://blog.ofidcrypt.com"><img src="/assets/images/hvr-logo01.svg"
-							alt="Hvr" class="custom-site-icon"></a></li>
-			</ul>
-
-			<ul class="icons">
-				<li><a href="https://x.com/OFiDCrypt" class="icon brands fa-x-twitter"><span class="label">X</span></a>
-				</li>
-				<li><a href="https://youtube.com/@OFiDCrypt" class="icon brands fa-youtube"><span
-							class="label">YouTube</span></a></li>
-				<li><a href="https://www.tiktok.com/@Giddys_CA" class="icon brands alt fa-tiktok"><span
-							class="label">TikTok</span></a></li>
-				<li><a href="https://www.facebook.com/OFiDCrypt" class="icon brands alt fa-facebook-f"><span
-							class="label">Facebook</span></a></li>
-				<li><a href="https://linkedin.com/company/OFiDCrypt" class="icon brands alt fa-linkedin"><span
-							class="label">LinkedIn</span></a></li>
-			</ul>
-
-			<ul class="footer-links">
-				<li class="footer-info-link">
-					<a href="/pages/about.html#copyright">Docs | News & PR | Partners |
-						Privacy</a>
-				</li>
-			</ul>
-		</nav>
-
-		<div id="main">
-
-			<!-- Tailwind Banner -->
-			<div class="tailwind-banner">
-				<div
-					class="relative flex items-center justify-between px-6 pt-5 pb-4 border-b border-purple-700 bg-gradient-to-r from-purple-950 to-black min-h-[68px]">
-					<div class="flex items-center gap-4 z-10">
-						<div onclick="window.location.href='/cashlinks-updater.html'"
-							class="flex bg-gradient-to-r from-purple-600 to-pink-500 text-white text-sm font-bold px-5 py-2.5 rounded-3xl items-center gap-2 cursor-pointer shadow-lg hover:shadow-xl transition-all">
-							<span class="text-xl">🔐</span> Admin Panel
-						</div>
-					</div>
-
-					<h1
-						class="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-bold tracking-tight text-white pointer-events-none">
-						Digital Gifts
-					</h1>
-
-					<div class="flex items-center gap-5 z-10">
-						<i
-							class="fa-solid fa-bell text-2xl text-white/80 hover:text-white cursor-pointer transition-colors hidden md:block"></i>
-						<i id="navPanelTrigger"
-							class="fa-solid fa-bars text-2xl text-white/80 hover:text-white cursor-pointer transition-colors md:hidden"></i>
-						<div onclick="showProfile()"
-							class="w-10 h-10 bg-purple-300 rounded-full flex items-center justify-center cursor-pointer hover:bg-purple-200 transition-colors overflow-hidden">
-							<img src="/assets/images/webp/ofidcrypt-digitized-logo.webp" alt="OFIDCrypt Logo"
-								class="w-full h-full object-cover" />
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<!-- Scrolling Ad Banner -->
-			<div id="expb-ball" class="ad-banner-wrapper">
-				<div class="ad-scroll-container">
-					<a href="https://shop.ledger.com/pages/ledger-nano-s-plus/?r=aa8d4fce2d9a&tracker=ofid_banner_index"
-						class="ad-slide" style="border-bottom: none;">
-						<img src="/assets/images/ledger-nano-s-plus.png" alt="Ad Banner 1"
-							style="max-width: 100%; height: auto;">
-					</a>
-					<a href="https://kraken.pxf.io/xLox1A" class="ad-slide" style="border-bottom: none;">
-						<img src="/assets/images/kraken-banner-01.PNG" alt="Ad Banner 2"
-							style="max-width: 100%; height: auto;">
-					</a>
-					<a href="https://freeproducer.ca/" class="ad-slide" style="border-bottom: none;">
-						<img src="/assets/images/banner-free-producer.PNG" alt="Ad Banner 3"
-							style="max-width: 100%; height: auto;">
-					</a>
-					<a href="/bouncyball.html#buy-expb" class="ad-slide" style="border-bottom: none;">
-						<img src="/assets/images/expb-banner-01.png" alt="Ad Banner 4"
-							style="max-width: 100%; height: auto;">
-					</a>
-					<a href="https://t.co/gQBLmw20Qp" class="ad-slide" style="border-bottom: none;">
-						<img src="/assets/images/dobby-banner-01.png" alt="Ad Banner 5"
-							style="max-width: 100%; height: auto;">
-					</a>
-				</div>
-			</div>
-
-			<!-- Cash Links Content -->
-			<article id="cashlinks-header" class="post">
-				<header class="major">
-					<h1 class="center-aligned header-tight classy-font">
-						<span class="smaller-heading-bw">Powered by Kinnected Wallet</span>
-					</h1>
-
-					<div id="statusMessage" class="status-message">
-						<div class="status-inner">
-							<button id="statusClose" class="status-close">×</button>
-							<p class="status-text">
-								Welcome! We're new — and Giddy’s Shop is in development. Meanwhile, watch our
-								<a href="/ofidtales.html#giddys-tv" class="status-link">animated adventures</a> and meet
-								Giddy!
-								We encourage you to read our
-								<a href="/discover.html#article-featured" class="status-link">Solana article</a>
-								for a sneak peek at the future of money — thanks for your patience!
-							</p>
-							<label class="status-optout">
-								<input type="checkbox" id="statusOptOut">
-								<span>Do not show again</span>
-							</label>
-						</div>
-					</div>
-
-					<section id="cashlinks" class="cashlinks-section">
-						<header class="major">
-							<h2>Cash Wheel</h2>
-							<p><a href="../explore.html">Wallets & Apps</a> > <a href="../pages/kinnected.html">Get
-									Kinnected!</a> > <b>K-Links</b></p>
-							<p>Never miss an opportunity to claim your digital gifts, redeemable in Kinnected!</p>
-						</header>
-
-						<div id="cashlinks-container"></div>
-
-						<div id="recaptcha-links-section">
-							<div id="recaptchaForLinks" class="g-recaptcha"
-								data-sitekey="6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa"></div>
-							<p class="align-center">
-								<a href="javascript:void(0);" onclick="openModal('token-directory')">Return to Token</a>
-							</p>
-							<ul class="actions special">
-								<li><button class="button" onclick="window.location.href='/pages/kinnected.html';">Learn
-										More</button></li>
-							</ul>
-						</div>
-					</section>
-				</header>
-			</article>
-		</div>
-
-		<!-- Token Directory Modal -->
-		<div id="token-directory-modal" class="modal">
-			<div class="modal-content">
-				<span class="close" onclick="closeModal('token-directory')">&times;</span>
-				<h2>Select a Token</h2>
-
-				<div class="token-grid">
-					<a href="javascript:void(0);" onclick="scrollToToken('expb')" class="button">eXPB</a>
-					<a href="javascript:void(0);" onclick="scrollToToken('giddy')" class="button">GIDDY</a>
-					<a href="javascript:void(0);" onclick="scrollToToken('one')" class="button">ONE</a>
-					<a href="javascript:void(0);" onclick="scrollToToken('kin')" class="button">KIN</a>
-					<a href="javascript:void(0);" onclick="scrollToToken('dobby')" class="button">DOBBY</a>
-					<a href="javascript:void(0);" onclick="scrollToToken('mylo')" class="button">MYLO</a>
-					<a href="javascript:void(0);" onclick="scrollToToken('duno')" class="button">DUNO</a>
-					<a href="javascript:void(0);" onclick="scrollToToken('cpt')" class="button">CPT</a>
-					<a href="javascript:void(0);" onclick="scrollToToken('sinu')" class="button">SINU</a>
-				</div>
-
-				<div class="token-dropdown-container">
-					<select id="token-select"
-						onchange="if(this.value){scrollToToken(this.value); this.selectedIndex=0;}">
-						<option value="" selected disabled>Select a token to jump to...</option>
-						<option value="expb">eXPB</option>
-						<option value="giddy">GIDDY</option>
-						<option value="one">ONE</option>
-						<option value="kin">KIN</option>
-						<option value="dobby">DOBBY</option>
-						<option value="mylo">MYLO</option>
-						<option value="duno">DUNO</option>
-						<option value="cpt">CPT</option>
-						<option value="sinu">SINU</option>
-					</select>
-				</div>
-			</div>
-		</div>
-	</div> <!-- End #wrapper -->
-
-	<!-- Bottom Nav -->
-	<nav class="bottom-nav">
-		<div class="nav-item" onclick="window.location.href='https://docs.ofidcrypt.com'">
-			<i class="fas fa-question-circle"></i>
-			<span>Ask Giddy</span>
-		</div>
-		<div class="nav-item" onclick="window.location.href='/shop.html'"><i class="fas fa-shopping-bag"></i>Shop
-		</div>
-		<div class="nav-item" onclick="window.location.href='/game/app-play.html'"><i class="fas fa-gamepad"></i>Play
-			Blinko!</div>
-		<div class="nav-item" onclick="window.location.href='/wallet.html'"><i class="fas fa-wallet"></i>Wallet
-		</div>
-		<div class="nav-item active" onclick="window.location.href='/cashlinks.html'"><i
-				class="fas fa-circle-notch"></i>Wheel</div>
-	</nav>
-
-	<!-- Scripts - Matching your index.html setup -->
-	<script src="/assets/js/ofid-main.js"></script>
-	<script src="/assets/js/webapp/cashlinks.js"></script>
-
+  <script src="/liquidity/core.js"></script>
+  <script src="/assets/js/webapp/cashlinks.js"></script>
 </body>
-
 </html>

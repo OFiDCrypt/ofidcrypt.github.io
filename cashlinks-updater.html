@@ -1,415 +1,164 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cash Links Updater • OFiDCrypt</title>
+  <!-- Admin tool: kept out of search results and link previews -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/admin-apple-touch-icon.png">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <style>
+    /* Admin tool only. The script at the end is unchanged from the old page, so these rules style
+       the ids and classes it uses (#gate-overlay, .token-card, .delete-btn, .status, .success, .error ...). */
+    label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 13px; color: var(--ink-soft); }
+    input {
+      width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 12px; font: 500 16px/1.3 var(--font);
+      color: var(--ink); background: var(--glass); border: 1px solid var(--line);
+    }
+    input::placeholder { color: var(--ink-muted); }
+    input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--glow); }
+    input[type="checkbox"] { width: 18px !important; min-height: 0; height: 18px; accent-color: var(--brand); }
+    button {
+      min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent; cursor: pointer;
+      font: 600 15px/1 var(--font); color: #fff; background: var(--brand); transition: background 200ms ease, transform 200ms ease;
+    }
+    button:hover { background: var(--brand-strong); }
+    button:active { transform: scale(0.98); }
+    button:disabled, button.disabled { background: var(--surface) !important; color: var(--ink-muted) !important; border-color: var(--line) !important; cursor: not-allowed !important; }
+    .btn-secondary { background: var(--surface); border-color: var(--line); color: var(--ink); }
+    .btn-secondary:hover { background: var(--surface-strong); }
 
-    <!-- Wallet Page Icons -->
-    <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
-    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/admin-apple-touch-icon.png">
+    /* Password gate */
+    #gate-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--bg); }
+    #gate-overlay::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 20%, var(--glow), transparent 60%); }
+    .gate-card { width: min(100%, 380px); padding: 28px 22px; border-radius: 22px; text-align: center; background: var(--surface-strong); border: 1px solid var(--line); box-shadow: 0 0 60px var(--glow); }
+    .gate-card img { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 12px; }
+    .gate-card h2 { font-size: 24px; }
+    .pass-wrapper { position: relative; margin: 20px 0 14px; display: flex; align-items: center; }
+    #gate-pass-input { padding-right: 52px; }
+    .toggle-pass { position: absolute; right: 4px; width: 44px; min-height: 38px; padding: 0; background: none; border: 0; font-size: 18px; color: var(--ink-soft); }
+    .toggle-pass:hover { background: var(--surface); }
+    .remember { display: flex !important; align-items: center; justify-content: center; gap: 10px; margin: 0 0 18px !important; cursor: pointer; }
+    #gate-error { color: #fca5a5; font-size: 14px; display: none; margin-top: 14px; font-weight: 600; }
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            important: '.tailwind-banner',   // ← Isolates everything
-            corePlugins: {
-                preflight: false               // Prevents margin/padding resets
-            }
-        }
-    </script>
-    <title>Cash Links Updater • OFiDCrypt</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
-
-        :root {
-            --bg: #0f0f12;
-            --card: #1a1a22;
-            --text: #e0e0ff;
-            --accent: #a000ff;
-            --border: #3a3a44;
-        }
-
-        body {
-            margin: 0;
-            padding: 0;
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'Inter', system-ui, sans-serif;
-            line-height: 1.6;
-        }
-
-        /* --- AUTH MODAL (FIXED) --- */
-        #gate-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: var(--bg);
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .gate-card {
-            background: var(--card);
-            padding: 2rem;
-            border-radius: 16px;
-            border: 1px solid var(--accent);
-            width: calc(100% - 30px);
-            max-width: 380px;
-            text-align: center;
-            box-shadow: 0 0 50px rgba(160, 0, 255, 0.2);
-            box-sizing: border-box;
-        }
-
-        .pass-wrapper {
-            position: relative;
-            margin: 20px 0;
-            display: flex;
-            align-items: center;
-        }
-
-        #gate-pass-input {
-            padding-right: 45px;
-        }
-
-        .toggle-pass {
-            position: absolute;
-            right: 12px;
-            background: none;
-            border: none;
-            font-size: 1.2rem;
-            cursor: pointer;
-            color: var(--text);
-            padding: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* --- MAIN UI --- */
-        header {
-            background: linear-gradient(90deg, #1a1a22, #2a0033);
-            padding: 0;
-            /* Clear container spacing for full-bleed banner background tracking */
-            text-align: center;
-            border-bottom: 4px solid var(--accent);
-        }
-
-        h1 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 2.2rem;
-            margin: 0;
-            background: linear-gradient(90deg, #fff, #a000ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 2rem auto;
-            padding: 0 20px;
-            box-sizing: border-box;
-            /* Secures edge margin limits across fluid viewports */
-        }
-
-        .card {
-            background: var(--card);
-            border-radius: 16px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 10px 30px rgba(160, 0, 255, 0.1);
-            overflow: hidden;
-            box-sizing: border-box;
-            /* Forces layout tracking inside structural edges safely */
-        }
-
-        .section-header {
-            font-size: 1.4rem;
-            margin-bottom: 1.5rem;
-            color: #a000ff;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        @media (max-width:680px) {
-            .section-header {
-                justify-content: center;
-                text-align: center;
-            }
-
-            .section-header>div {
-                margin-left: 0 !important;
-                margin-top: 10px;
-                width: 100%;
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-            }
-
-            h1 {
-                font-size: 1.9rem;
-            }
-
-            .card {
-                padding: 1.5rem 1rem;
-            }
-
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .token-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.25rem;
-        }
-
-        .token-card {
-            background: #25252e;
-            border-radius: 12px;
-            padding: 1.5rem;
-            border: 1px solid var(--border);
-            position: relative;
-            box-sizing: border-box;
-        }
-
-        .delete-btn {
-            position: absolute;
-            top: 14px;
-            right: 14px;
-            background: #ff0066;
-            color: white;
-            border: none;
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            font-size: 1.3rem;
-            font-weight: bold;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 8px rgba(255, 0, 102, 0.4);
-            transition: all 0.2s;
-            z-index: 10;
-        }
-
-        .delete-btn:hover {
-            background: #ff3366;
-            transform: scale(1.1);
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-
-        label {
-            display: block;
-            margin: 12px 0 4px;
-            font-weight: 500;
-            font-size: 0.85rem;
-            color: #ccc;
-        }
-
-        input {
-            width: 100%;
-            border: 2px solid var(--border);
-            border-radius: 8px;
-            background: #1f1f28;
-            color: #e0e0ff;
-            padding: 10px;
-            box-sizing: border-box;
-            font-size: 1rem;
-        }
-
-        input:focus {
-            border-color: #a000ff;
-            outline: none;
-        }
-
-        .github-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1rem;
-        }
-
-        button {
-            background: #a000ff;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        button:active {
-            transform: scale(0.98);
-        }
-
-        button:disabled,
-        button.disabled {
-            background: #3a3a44 !important;
-            color: #777 !important;
-            cursor: not-allowed !important;
-            opacity: 0.6;
-        }
-
-        .btn-secondary {
-            background: #3a3a44;
-        }
-
-        .status {
-            padding: 1rem;
-            border-radius: 12px;
-            margin-top: 1rem;
-            font-weight: 500;
-            display: none;
-            text-align: center;
-        }
-
-        .success {
-            background: rgba(0, 255, 100, 0.1);
-            color: #00ff66;
-            border: 1px solid #00ff66;
-        }
-
-        .error {
-            background: rgba(255, 0, 100, 0.1);
-            color: #ff0066;
-            border: 1px solid #ff0066;
-        }
-
-        .id-input-wrapper {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        .copy-link-btn {
-            position: absolute;
-            right: 8px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: 4px;
-            font-size: 1rem;
-            opacity: 0.6;
-            transition: 0.2s;
-        }
-
-        .copy-link-btn:hover {
-            opacity: 1;
-            transform: scale(1.1);
-        }
-    </style>
+    /* Tool layout */
+    .tool-head { padding-block: 28px 4px; }
+    .tool-head h1 { font-size: clamp(28px, 6vw, 40px); }
+    .tool-head p { color: var(--ink-muted); margin-top: 6px; }
+    .container { width: min(1180px, 100% - 32px); margin: 20px auto 48px; display: grid; gap: 18px; }
+    .container > .card { padding: 20px 16px; }
+    .section-header { font-size: 20px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .section-header > div { display: flex; flex-wrap: wrap; gap: 10px; }
+    .token-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+    .token-card { position: relative; padding: 18px 16px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); }
+    .token-card strong { font-size: 18px; }
+    .delete-btn { position: absolute; top: 12px; right: 12px; width: 36px; min-height: 36px; padding: 0; font-size: 22px; background: rgba(190, 18, 60, 0.85); }
+    .delete-btn:hover { background: #e11d48; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .id-input-wrapper { position: relative; display: flex; align-items: center; }
+    .id-input-wrapper input { padding-right: 46px; }
+    .copy-link-btn { position: absolute; right: 4px; width: 40px; min-height: 36px; padding: 0; background: none; font-size: 16px; }
+    .copy-link-btn:hover { background: var(--surface); }
+    .github-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 4px 14px; }
+    .github-grid label span { font-weight: 500; }
+    .push-actions { display: grid; gap: 10px; margin-top: 22px; }
+    .push-actions button { width: 100%; min-height: 52px; }
+    .status { display: none; margin-top: 14px; padding: 14px; border-radius: 12px; text-align: center; font-weight: 600; border: 1px solid var(--line); background: var(--glass); }
+    .status.success { color: var(--live); background: rgba(20, 83, 45, 0.45); border-color: rgba(94, 234, 212, 0.5); }
+    .status.error { color: #fecaca; background: rgba(127, 29, 29, 0.45); border-color: rgba(248, 113, 113, 0.6); }
+    @media (max-width: 680px) {
+      .form-row { grid-template-columns: 1fr; }
+      .section-header > div { width: 100%; }
+      .section-header > div button { flex: 1; }
+    }
+    @media (min-width: 900px) { .container > .card { padding: 28px; } }
+  </style>
 </head>
-
 <body>
-    <div id="gate-overlay">
-        <div class="gate-card">
-            <h2 style="font-family:'Space Grotesk'; margin-top:0;">Update Cash Links</h2>
-            <div class="pass-wrapper">
-                <input type="password" id="gate-pass-input" placeholder="Enter Access Password">
-                <button type="button" class="toggle-pass" onclick="togglePass()">👁️</button>
-            </div>
-            <label
-                style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:20px; font-size: 0.9rem; cursor: pointer;">
-                <input type="checkbox" id="remember-gate" style="width:auto; margin:0;"> Remember Me
-            </label>
-            <button onclick="checkGate()" style="width:100%; padding: 15px; border-radius: 12px;">Unlock Portal</button>
-            <p id="gate-error"
-                style="color:#ff0066; font-size:0.85rem; display:none; margin-top:15px; font-weight: 600;">Incorrect
-                Password</p>
+  <div id="gate-overlay">
+    <div class="gate-card">
+      <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="64" height="64">
+      <h2>Update Cash Links</h2>
+      <div class="pass-wrapper">
+        <input type="password" id="gate-pass-input" placeholder="Enter Access Password" aria-label="Access password" onkeydown="if(event.key==='Enter')checkGate()">
+        <button type="button" class="toggle-pass" onclick="togglePass()" aria-label="Show or hide password">👁️</button>
+      </div>
+      <label class="remember">
+        <input type="checkbox" id="remember-gate"> Remember Me
+      </label>
+      <button type="button" onclick="checkGate()" style="width:100%; min-height:50px;">Unlock Portal</button>
+      <p id="gate-error">Incorrect Password</p>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/cashlinks.html" aria-label="Cash links page">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        OFiDCrypt
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/cashlinks.html">Cash links</a>
+        <a href="/redeem.html">Redeem</a>
+      </nav>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
+    </div>
+  </header>
+  <nav class="sheet" id="menu" aria-label="Menu">
+    <a href="/cashlinks.html">Cash links page</a>
+    <a href="/redeem.html">Redeem page</a>
+  </nav>
+
+  <section class="tool-head">
+    <div class="wrap">
+      <h1>Cash Links Updater</h1>
+      <p>Secure Admin Portal</p>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="card">
+      <div class="section-header">
+        <span>📋</span> Manage Tokens
+        <div style="margin-left:auto;">
+          <button onclick="loadLiveData()" class="btn-secondary">🔄 Load Live</button>
+          <button id="add-token-btn" onclick="addNewToken()">+ Add Token</button>
         </div>
+      </div>
+      <div id="tokens-container" class="token-grid"></div>
     </div>
 
-    <header style="padding: 0; background: none;">
-        <div class="tailwind-banner">
-            <div
-                class="relative flex items-center justify-between px-6 pt-5 pb-4 border-b border-purple-700 bg-gradient-to-r from-purple-950 to-black">
-
-                <div class="flex items-center gap-4 z-10">
-                    <div onclick="window.location.href='/redeem.html'"
-                        class="flex bg-gradient-to-r from-purple-600 to-pink-500 text-white text-sm font-bold px-5 py-2.5 rounded-3xl items-center gap-2 cursor-pointer shadow-lg hover:shadow-xl transition-all">
-                        <span class="text-xl">🔐</span>
-                        iOS Redeem
-                    </div>
-                </div>
-
-                <h1 class="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-bold tracking-tight text-white pointer-events-none"
-                    style="margin: 0; padding: 0; border: none; background: none; letter-spacing: normal;">
-                    Cash Links Updater
-                </h1>
-
-                <div class="flex items-center gap-5 z-10">
-                    <i
-                        class="fa-solid fa-bell text-2xl text-white/80 hover:text-white cursor-pointer transition-colors"></i>
-                    <div onclick="showProfile()"
-                        class="w-10 h-10 bg-purple-300 rounded-full flex items-center justify-center cursor-pointer hover:bg-purple-200 transition-colors overflow-hidden">
-                        <img src="/assets/images/webp/ofidcrypt-digitized-logo.webp" alt="OFIDCrypt Logo"
-                            class="w-full h-full object-cover" />
-                    </div>
-                </div>
-
-            </div>
+    <div class="card">
+      <div class="section-header"><span>🚀</span> Push to GitHub</div>
+      <div class="github-grid">
+        <div><label for="owner">Owner</label><input id="owner" type="text" value="OFiDCrypt"></div>
+        <div><label for="repo">Repo</label><input id="repo" type="text" value="ofidcrypt.github.io"></div>
+        <div><label for="branch">Branch</label><input id="branch" type="text" value="main"></div>
+        <div><label for="path">Path</label><input id="path" type="text" value="cashlinks-data.json"></div>
+        <div style="grid-column:1/-1;">
+          <label for="pat">GitHub Personal Access Token</label>
+          <input id="pat" type="password" placeholder="github_pat_..." autocomplete="off">
+          <label style="display:flex; align-items:center; gap:8px; margin-top:10px; cursor:pointer;">
+            <input type="checkbox" id="save-pat">
+            <span>Save PAT to this device</span>
+          </label>
         </div>
-
-        <div class="md:hidden" style="padding: 15px 20px 0; text-align: center;">
-            <h1 style="font-size: 1.8rem; margin: 0;">Cash Links Updater</h1>
-        </div>
-        <p style="margin: 10px 0 20px; opacity: 0.8; font-size: 0.9rem; text-align: center;">Secure Admin Portal</p>
-    </header>
-
-    <div class="container">
-        <div class="card">
-            <div class="section-header">
-                <span>📋</span> Manage Tokens
-                <div style="margin-left:auto; display:flex; gap:10px;">
-                    <button onclick="loadLiveData()" class="btn-secondary">🔄 Load Live</button>
-                    <button id="add-token-btn" onclick="addNewToken()">+ Add Token</button>
-                </div>
-            </div>
-            <div id="tokens-container" class="token-grid"></div>
-        </div>
-
-        <div class="card">
-            <div class="section-header"><span>🚀</span> Push to GitHub</div>
-            <div class="github-grid">
-                <div><label>Owner</label><input id="owner" type="text" value="OFiDCrypt"></div>
-                <div><label>Repo</label><input id="repo" type="text" value="ofidcrypt.github.io"></div>
-                <div><label>Branch</label><input id="branch" type="text" value="main"></div>
-                <div><label>Path</label><input id="path" type="text" value="cashlinks-data.json"></div>
-                <div style="grid-column:1/-1;">
-                    <label>GitHub Personal Access Token</label>
-                    <input id="pat" type="password" placeholder="github_pat_...">
-                    <label
-                        style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.85rem; cursor: pointer;">
-                        <input type="checkbox" id="save-pat" style="width: auto; margin:0;">
-                        <span>Save PAT to this device</span>
-                    </label>
-                </div>
-            </div>
-            <button onclick="pushToGitHub()"
-                style="width:100%; margin-top:2rem; padding:18px; font-size:1.1rem;">SUBMIT</button>
-            <button onclick="testConnection()" class="btn-secondary" style="width:100%; margin-top:1rem;">🔍 Test
-                Connection</button>
-            <div id="push-status" class="status"></div>
-        </div>
+      </div>
+      <div class="push-actions">
+        <button onclick="pushToGitHub()">SUBMIT</button>
+        <button onclick="testConnection()" class="btn-secondary">🔍 Test Connection</button>
+      </div>
+      <div id="push-status" class="status"></div>
     </div>
+  </div>
 
-    <script>
+  <!-- Updater script: unchanged from the old page. -->
+  <script>
         // 1. SECURITY CONFIGURATION
         const GATE_KEY = "Q2FzaGxpbmtzLXVwZGF0ZXIyMDI2QUA=";
         const STORAGE_KEY = 'ofid_updater_config';
@@ -670,10 +419,6 @@
             updateAddButtonState();
         };
     </script>
-
-    <!-- Scripts -->
-    <script src="/assets/js/ofid-main.js"></script>
-
+  <script src="/liquidity/core.js"></script>
 </body>
-
 </html>
