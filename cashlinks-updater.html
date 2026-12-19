@@ -138,7 +138,7 @@
       <div class="github-grid">
         <div><label for="owner">Owner</label><input id="owner" type="text" value="OFiDCrypt"></div>
         <div><label for="repo">Repo</label><input id="repo" type="text" value="ofidcrypt.github.io"></div>
-        <div><label for="branch">Branch</label><input id="branch" type="text" value="main"></div>
+        <div><label for="branch">Branch</label><input id="branch" type="text" value="main"><p class="note" style="margin-top:6px">Each save also goes to cloudflare-domains, the branch giddys.ca is built from.</p></div>
         <div><label for="path">Path</label><input id="path" type="text" value="cashlinks-data.json"></div>
         <div style="grid-column:1/-1;">
           <label for="pat">GitHub Personal Access Token</label>
@@ -157,7 +157,7 @@
     </div>
   </div>
 
-  <!-- Updater script: unchanged from the old page. -->
+  <!-- Updater script: the old page's script, except that Submit now saves to the branch in the box and to cloudflare-domains. -->
   <script>
         // 1. SECURITY CONFIGURATION
         const GATE_KEY = "Q2FzaGxpbmtzLXVwZGF0ZXIyMDI2QUA=";
@@ -369,6 +369,42 @@
             }
         }
 
+        // The new site (giddys.ca and the other Cloudflare addresses) builds from this branch,
+        // so every save also goes there. The old site on GitHub Pages builds from main.
+        const SITE_BRANCH = 'cloudflare-domains';
+
+        // On the new site the old eXPB and GIDDY pages are sections of the tokens page.
+        function forNewSite(list) {
+            const moved = { bouncyball: 'expb', onegiddy: 'giddy', cadg: 'cadg' };
+            return list.map(t => {
+                const m = /^(?:\.\.\/|\/)?(bouncyball|onegiddy|cadg)(?:\.html)?(?:#.*)?$/.exec(t.imageHref || '');
+                return m ? { ...t, imageHref: '/tokens#' + moved[m[1]] } : t;
+            });
+        }
+
+        async function pushToBranch(owner, repo, path, pat, branch, list) {
+            const getRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`, {
+                headers: { 'Authorization': `token ${pat}` }
+            });
+            let sha = null;
+            if (getRes.ok) {
+                const data = await getRes.json();
+                sha = data.sha;
+            }
+            const content = btoa(unescape(encodeURIComponent(JSON.stringify(list, null, 2))));
+            const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+                method: 'PUT',
+                headers: { 'Authorization': `token ${pat}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: "Update via CashLinks Manager",
+                    content: content,
+                    branch: branch,
+                    sha: sha
+                })
+            });
+            return putRes.ok;
+        }
+
         async function pushToGitHub() {
             saveConfig();
             const owner = document.getElementById('owner').value;
@@ -378,32 +414,21 @@
             const pat = document.getElementById('pat').value;
             if (!pat) return showStatus('❌ Token required', 'error');
 
+            const targets = [{ branch, list: tokensData }];
+            if (branch !== SITE_BRANCH) targets.push({ branch: SITE_BRANCH, list: forNewSite(tokensData) });
+
             showStatus('⏳ Communicating with GitHub...', '');
-            try {
-                const getRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${branch}`, {
-                    headers: { 'Authorization': `token ${pat}` }
-                });
-                let sha = null;
-                if (getRes.ok) {
-                    const data = await getRes.json();
-                    sha = data.sha;
+            const saved = [], failed = [];
+            for (const t of targets) {
+                try {
+                    (await pushToBranch(owner, repo, path, pat, t.branch, t.list) ? saved : failed).push(t.branch);
+                } catch (e) {
+                    failed.push(t.branch);
                 }
-                const content = btoa(unescape(encodeURIComponent(JSON.stringify(tokensData, null, 2))));
-                const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-                    method: 'PUT',
-                    headers: { 'Authorization': `token ${pat}`, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        message: "Update via CashLinks Manager",
-                        content: content,
-                        branch: branch,
-                        sha: sha
-                    })
-                });
-                if (putRes.ok) showStatus('✅ SUCCESS! Content pushed to GitHub.', 'success');
-                else throw new Error();
-            } catch (e) {
-                showStatus('❌ Push failed. Check your token permissions.', 'error');
             }
+            if (!failed.length) showStatus(`✅ SUCCESS! Content pushed to GitHub (${saved.join(' and ')}).`, 'success');
+            else if (saved.length) showStatus(`⚠️ Saved to ${saved.join(' and ')}, but not to ${failed.join(' and ')}. Check your token can write to that branch, then press Submit again.`, 'error');
+            else showStatus('❌ Push failed. Check your token permissions.', 'error');
         }
 
         function showStatus(msg, type) {
