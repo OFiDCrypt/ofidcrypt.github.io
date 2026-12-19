@@ -71,8 +71,8 @@ globalThis.fetch = async (input, init = {}) => {
     }
     return reply(404, {});
   }
-  if (url.host === 'giddys.ca' && url.pathname.startsWith('/blog/')) {
-    const html = live.get(url.pathname.slice(6));
+  if (url.host === 'blog.ofidcrypt.com') {
+    const html = live.get(url.pathname.slice(1));
     return html ? new Response(html, { status: 200, headers: { 'Content-Type': 'text/html' } }) : new Response('nf', { status: 404 });
   }
   return realFetch(input, init);
@@ -173,7 +173,7 @@ assert.match(built['feed.xml'], /<pubDate>Sat, 19 Dec 2026 21:05:00 GMT<\/pubDat
 // ---------- preview ----------
 const pv = await call('preview', { method: 'POST', body: { slug: 'test-post-from-the-editor', meta, md } });
 assert.equal(pv.status, 200);
-assert.match(pv.data, /<base href="https:\/\/giddys\.ca\/blog\/" target="_blank">/);
+assert.match(pv.data, /<base href="https:\/\/blog\.ofidcrypt\.com\/" target="_blank">/);
 assert.match(pv.data, /Test post &lt;b&gt;from&lt;\/b&gt; the editor/);
 assert.match(pv.data, /<a href="readme-welcome"/, 'the preview has the other posts in its menu');
 assert.equal((await call('preview', { method: 'POST', body: { meta: {}, md: 'Just text' } })).status, 200, 'a preview needs no title yet');

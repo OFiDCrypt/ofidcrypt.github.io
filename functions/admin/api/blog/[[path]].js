@@ -20,7 +20,7 @@
 //   PUT    posts/<slug>        save (new post: sha null). Body { meta, md, sha }. Returns { sha, rev }
 //   POST   preview             the post's page as it will look. Body { slug, meta, md }. Returns HTML
 //   POST   media               upload one file (raw body; X-File-Name, Content-Type). Returns { url }
-//   GET    live/<slug>         { status, rev } of the live page at giddys.ca/blog/<slug>, to tell when a save is live
+//   GET    live/<slug>         { status, rev } of the live page at blog.ofidcrypt.com/<slug>, to tell when a save is live
 
 import { accessCheck, ADMIN_HOST } from '../../../_middleware.js';
 import { parsePost, toMarkdown, preview, rev, sortPosts } from '../../../../blog/src/render.mjs';
@@ -134,7 +134,7 @@ async function upload(request, env) {
 }
 
 async function live(env, slug) {
-  const base = (env.BLOG_LIVE_BASE || 'https://giddys.ca/blog').replace(/\/$/, '');
+  const base = (env.BLOG_LIVE_BASE || 'https://blog.ofidcrypt.com').replace(/\/$/, '');
   const res = await fetch(`${base}/${slug}?v=${Date.now()}`, { headers: { 'Cache-Control': 'no-cache' }, redirect: 'manual' });
   const text = res.status === 200 ? await res.text() : '';
   const m = text.match(/<meta name="post-rev" content="([0-9a-f]+)">/);
@@ -178,7 +178,7 @@ export async function onRequest({ request, env, params }) {
       let others = [];
       try { others = (await listPosts(g)).filter((p) => String(p.meta.published ?? 'true') !== 'false'); } catch { /* preview without the list */ }
       // Relative picture paths of the old posts point at the live blog.
-      const html = preview(post, others).replace('<head>', '<head>\n  <base href="https://giddys.ca/blog/" target="_blank">');
+      const html = preview(post, others).replace('<head>', '<head>\n  <base href="https://blog.ofidcrypt.com/" target="_blank">');
       return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', ...NO_STORE } });
     }
     return fail(404, 'Not found');

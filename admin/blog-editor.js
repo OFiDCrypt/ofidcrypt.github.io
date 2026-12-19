@@ -166,6 +166,37 @@ export async function shrinkVideo(file, onProgress = () => {}, loadLib = () => i
   }
 }
 
+// A small dialog in the page (the browser's own prompt and confirm are clumsy on phones and blocked in some frames).
+function makeAsk(root) {
+  const box = root.getElementById('ask');
+  const form = box.querySelector('form');
+  const title = box.querySelector('[data-ask-title]');
+  const text = box.querySelector('[data-ask-text]');
+  const fields = box.querySelector('[data-ask-fields]');
+  const ok = box.querySelector('[data-ask-ok]');
+  const cancel = box.querySelector('[data-ask-cancel]');
+  return ({ heading, body = '', inputs = [], yes = 'OK', no = 'Cancel' }) => new Promise((resolve) => {
+    title.textContent = heading;
+    text.textContent = body; text.hidden = !body;
+    fields.innerHTML = '';
+    for (const f of inputs) {
+      const label = document.createElement('label');
+      label.className = 'field';
+      const span = document.createElement('span'); span.textContent = f.label;
+      const input = document.createElement('input');
+      input.name = f.name; input.type = f.type || 'text'; input.value = f.value || ''; input.placeholder = f.placeholder || '';
+      input.autocomplete = 'off'; if (f.type === 'url') input.autocapitalize = 'off';
+      label.append(span, input); fields.append(label);
+    }
+    ok.textContent = yes; cancel.textContent = no;
+    box.hidden = false;
+    (fields.querySelector('input') || ok).focus();
+    const done = (value) => { box.hidden = true; form.onsubmit = null; cancel.onclick = null; resolve(value); };
+    form.onsubmit = (e) => { e.preventDefault(); done(Object.fromEntries(inputs.map((f) => [f.name, form.elements[f.name].value.trim()]))); };
+    cancel.onclick = () => done(null);
+  });
+}
+
 // ---------- the editor ----------
 export function start(api, root = document) {
   const el = (id) => root.getElementById ? root.getElementById(id) : $(`#${id}`, root);
@@ -177,6 +208,7 @@ export function start(api, root = document) {
     progress: el('progress'), progressBar: el('progress-bar'), progressText: el('progress-text'),
     file: el('file-input'), sheet: el('preview'), frame: el('preview-frame'), closePreview: el('b-close-preview'),
   };
+  const ask = makeAsk(root);
   let post = null; // { slug, sha, meta, published, slugTouched }
   let busy = false;
   let pollTimer = null;
@@ -242,7 +274,7 @@ export function start(api, root = document) {
     oldCover = keepOld;
     ui.cover.dataset.url = url;
     ui.coverImg.hidden = !(url || keepOld);
-    ui.coverImg.src = url || (keepOld ? `https://giddys.ca/blog/${keepOld}` : '');
+    ui.coverImg.src = url || (keepOld ? `https://blog.ofidcrypt.com/${keepOld}` : '');
     ui.coverRemove.hidden = !(url || keepOld);
     ui.coverAdd.textContent = url || keepOld ? 'Change cover picture' : 'Add cover picture';
   }
@@ -303,7 +335,7 @@ export function start(api, root = document) {
     if (busy) return;
     const problem = unpublish ? '' : check();
     if (problem) { say(problem, 'bad'); return; }
-    if (unpublish && !confirm('Take this post off the blog? You can publish it again later. Its text stays in the site repo, which is public.')) return;
+    if (unpublish && !(await ask({ heading: 'Take this post off the blog?', body: 'You can publish it again later. Its text stays in the site repo, which anyone can read on GitHub.', yes: 'Unpublish' }))) return;
     busy = true; ui.publish.disabled = ui.unpublish.disabled = true;
     const slug = currentSlug();
     const { meta, md } = collect();
@@ -322,7 +354,7 @@ export function start(api, root = document) {
   // Checks the live page every 15 seconds until the change shows (the site build takes a few minutes).
   function watchLive(slug, rev) {
     clearInterval(pollTimer);
-    const address = `https://giddys.ca/blog/${slug}`;
+    const address = `https://blog.ofidcrypt.com/${slug}`;
     const started = Date.now();
     say(rev ? 'Saved. The site is building it now, which takes a few minutes. This page will say when it is live.' : 'Saved. It will be off the blog in a few minutes.', 'ok');
     const tick = async () => {
@@ -387,22 +419,28 @@ export function start(api, root = document) {
     replace(a, b, before + text + after, a + before.length + text.length);
     return a + before.length;
   }
-  function link() {
+  async function link() {
     const { a, b, v } = selection();
-    const label = v.slice(a, b).trim() || prompt('Words to show for the link', '') || '';
-    if (!label) return;
-    let url = prompt('Link address (https://…), or /post-address for another post', 'https://');
-    if (!url || url === 'https://') return;
-    url = url.trim();
+    const picked = v.slice(a, b).trim();
+    const got = await ask({ heading: 'Add a link', yes: 'Add link', inputs: [
+      { name: 'label', label: 'Words to show', value: picked, placeholder: 'e.g. our token page' },
+      { name: 'url', label: 'Link address', type: 'url', placeholder: 'https://… or /post-address' },
+    ] });
+    if (!got || !got.label || !got.url) return;
+    let url = got.url;
+    const label = got.label.replace(/[[\]]/g, '');
     if (!/^(https?:\/\/|mailto:|\/[a-z0-9-]+$)/i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
     replace(a, b, `[${label}](${url.replace(/\s/g, '%20').replace(/\)/g, '%29')})`);
   }
-  function videoLink() {
-    const url = (prompt('Paste a YouTube or Vimeo link', 'https://') || '').trim();
-    if (!url || url === 'https://') return;
+  async function videoLink() {
+    const got = await ask({ heading: 'Add a YouTube or Vimeo video', yes: 'Add video', inputs: [
+      { name: 'url', label: 'Video link', type: 'url', placeholder: 'https://youtu.be/…' },
+      { name: 'caption', label: 'Caption (you can leave it empty)' },
+    ] });
+    if (!got || !got.url) return;
+    const url = got.url;
     if (!/^https:\/\/((www\.|m\.)?youtube\.com\/|youtu\.be\/|(www\.|player\.)?vimeo\.com\/)/i.test(url)) { say('Only YouTube and Vimeo links can be shown as a video. To add your own video file, use Video.', 'bad'); return; }
-    const caption = (prompt('Caption under the video (you can leave it empty)', '') || '').replace(/[[\]]/g, '');
-    insertBlock(`![${caption}](${url})`);
+    insertBlock(`![${got.caption.replace(/[[\]]/g, '')}](${url})`);
   }
 
   // Uploads a picture or video and puts it into the text where the cursor is.
@@ -466,13 +504,13 @@ export function start(api, root = document) {
     const data = { slug: ui.slug.value, title: ui.title.value, date: ui.date.value, time: ui.time.value, desc: ui.desc.value, body: ui.body.value, cover: ui.cover.dataset.url || '', at: Date.now() };
     try { localStorage.setItem(draftKey(), JSON.stringify(data)); } catch { /* storage full */ }
   }
-  function offerDraft() {
+  async function offerDraft() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(draftKey()) || 'null'); } catch { /* ignore */ }
     if (!d || (d.body === ui.body.value && d.title === ui.title.value)) return;
     if (!d.body && !d.title) return;
-    const when = new Date(d.at).toLocaleString();
-    if (confirm(`You have unsaved changes to this post from ${when}. Bring them back?`)) {
+    const when = new Date(d.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    if (await ask({ heading: 'Bring back your unsaved changes?', body: `This device kept changes to this post from ${when} that weren't published.`, yes: 'Bring them back', no: 'Throw them away' })) {
       ui.title.value = d.title; ui.desc.value = d.desc; ui.body.value = d.body;
       if (d.date) ui.date.value = d.date;
       ui.time.value = d.time || '';
