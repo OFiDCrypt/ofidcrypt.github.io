@@ -46,6 +46,9 @@
       });
     }
 
+    /** Who is playing changed: the name beside the picture. */
+    setProfile(profile) { this.nameText.setText(profile && profile.name ? profile.name : GB.CONFIG.player.name); }
+
     get parts() { return [this.portrait, this.ring, this.nameText, ...this.help.parts, ...this.themes.parts, ...this.leaderboard.parts, ...this.settings.parts]; }
   }
 

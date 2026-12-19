@@ -1,0 +1,365 @@
+/**
+ * The points engine host for the standalone page and the store apps: the one place that talks to the points engine (team 2's server).
+ * The game files stay engine-free ("the game plays; the host decides"): this file only uses the game's public hooks
+ * (mount options profile / onEvent / onAction / leaderboard / nextRound / serverUrl, and game.setProfile / setUnlocked / setThemes).
+ * Spec: HOOKS.md and BLINKO-ENGINE-PLAN.md in OFiDCrypt/trip-sheet (branch duet-notes). The engine's routes live under /v1.
+ *
+ *   const engine = GB.EngineHost.create({ client: 'web' | 'ios' | 'android', onAction: previous hook (optional), storage, fetch, ui });
+ *   const game = GiddysBlinko.mount(el, { ...options, ...engine.options });
+ *   engine.attach(game);
+ *
+ * What it keeps: the player key (the account itself), the refresh token, the round tickets, and the outbox of finished rounds waiting to be
+ * sent. All of it sits in one storage entry (localStorage by default; a store app can pass `storage` with getItem / setItem). The short-lived
+ * access token stays in memory only. Nothing secret ever goes into a web address, a log line or the game.
+ */
+(function (GB) {
+  'use strict';
+
+  const KEY = 'giddys-blinko.engine.v1';
+  const LINK_CODE_LEN = 6;
+
+  class EngineError extends Error {
+    constructor(status, code, message, body) {
+      super(message || code || 'request failed');
+      this.status = status; this.code = code || 'error'; this.body = body || null;
+      this.retryAfter = body && body.error && Number(body.error.retryAfter) || (body && Number(body.retryAfter)) || 0;
+    }
+  }
+
+  const cleanClient = c => (c === 'ios' || c === 'android' ? c : 'web');
+  const cleanCode = text => String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const prettyCode = code => (code && code.length === LINK_CODE_LEN ? `${code.slice(0, 3)}-${code.slice(3)}` : String(code || ''));
+  const num = n => Number(n || 0).toLocaleString('en-US');
+
+  /** Find the price of an item id anywhere inside a catalog answer (its exact shape is the engine's; this accepts lists and maps). */
+  function findPrice(node, id, depth) {
+    if (!node || typeof node !== 'object' || (depth || 0) > 6) return null;
+    if (!Array.isArray(node) && node.id === id) { const p = node.price !== undefined ? node.price : node.cost; if (typeof p === 'number') return p; }
+    const kids = Array.isArray(node) ? node : Object.keys(node).map(k => node[k]);
+    for (const k of kids) { const r = findPrice(k, id, (depth || 0) + 1); if (r !== null) return r; }
+    if (!Array.isArray(node) && typeof node[id] === 'number') return node[id];
+    return null;
+  }
+
+  // ---- the small dialogs (confirm, type a code, show a code), drawn over the game in the Liquidity UI colours ---------------------------------------------
+
+  function domUi() {
+    const doc = globalThis.document;
+    if (!doc || !doc.body) return null;
+    const style = (el, css) => { Object.assign(el.style, css); return el; };
+    function open(spec) {
+      return new Promise(resolve => {
+        const shade = style(doc.createElement('div'), { position: 'fixed', inset: '0', zIndex: '40', background: 'rgba(11,6,22,0.78)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: 'max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))' });
+        shade.setAttribute('role', 'dialog'); shade.setAttribute('aria-modal', 'true');
+        const card = style(doc.createElement('div'), { width: '100%', maxWidth: '320px', boxSizing: 'border-box', background: '#1a0f33', border: '2px solid #f5c542', borderRadius: '14px',
+          padding: '18px 16px 16px', color: '#d8d0ee', font: '14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', textAlign: 'center' });
+        card.appendChild(style(doc.createElement('div'), { color: '#f5c542', font: 'bold 17px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', marginBottom: '8px' })).textContent = spec.title || '';
+        if (spec.body) card.appendChild(style(doc.createElement('div'), { marginBottom: '12px' })).textContent = spec.body;
+        if (spec.big) card.appendChild(style(doc.createElement('div'), { color: '#ffffff', font: 'bold 34px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 14px' })).textContent = spec.big;
+        let input = null;
+        if (spec.input) {
+          input = style(doc.createElement('input'), { width: '100%', boxSizing: 'border-box', padding: '10px', margin: '0 0 14px', textAlign: 'center', background: '#0b0616', color: '#ffffff',
+            border: '2px solid #f5c542', borderRadius: '10px', font: 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', textTransform: 'uppercase' });
+          input.type = 'text'; input.maxLength = 12; input.placeholder = spec.input; input.autocomplete = 'off'; input.autocapitalize = 'characters'; input.spellcheck = false;
+          input.setAttribute('aria-label', spec.title || 'Code');
+          card.appendChild(input);
+        }
+        const row = style(doc.createElement('div'), { display: 'flex', gap: '10px', justifyContent: 'center' });
+        const done = (ok) => { shade.remove(); resolve({ ok, value: input ? input.value : '' }); };
+        (spec.buttons || [{ label: 'OK', ok: true }]).forEach((b, i) => {
+          const btn = style(doc.createElement('button'), { flex: '1', padding: '11px 8px', borderRadius: '999px', cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent',
+            font: 'bold 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.06em',
+            border: '2px solid #f5c542', background: b.ok && i === (spec.buttons || [0]).length - 1 ? '#f5c542' : 'transparent', color: b.ok && i === (spec.buttons || [0]).length - 1 ? '#1a0f33' : '#f5c542' });
+          btn.type = 'button'; btn.textContent = b.label;
+          btn.addEventListener('click', e => { e.stopPropagation(); done(!!b.ok); });
+          row.appendChild(btn);
+        });
+        card.appendChild(row); shade.appendChild(card);
+        ['pointerdown', 'touchstart', 'mousedown'].forEach(t => shade.addEventListener(t, e => e.stopPropagation()));
+        doc.body.appendChild(shade);
+        if (input) input.focus();
+      });
+    }
+    return {
+      confirm: ({ title, body, ok, cancel }) => open({ title, body, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
+      prompt: ({ title, body, placeholder, ok, cancel }) => open({ title, body, input: placeholder || 'CODE', buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
+      show: ({ title, body, big, ok }) => open({ title, body, big, buttons: [{ label: ok || 'OK', ok: true }] }).then(() => true),
+    };
+  }
+
+  // ---- the host -----------------------------------------------------------------------------------------------------------------------------------
+
+  function create(opts) {
+    opts = opts || {};
+    const cfg = GB.CONFIG.engine || {};
+    const base = String(opts.url || cfg.url || '').replace(/\/+$/, '');
+    const client = cleanClient(opts.client);
+    const doFetch = opts.fetch || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
+    const now = opts.now || (() => Date.now());
+    const chained = typeof opts.onAction === 'function' ? opts.onAction : null;
+    const ui = opts.ui || domUi() || { confirm: async () => false, prompt: async () => null, show: async () => true };
+    const setTimer = opts.setTimeout || (typeof setTimeout === 'function' ? setTimeout.bind(globalThis) : () => 0);
+    const backing = opts.storage || (() => { try { return globalThis.localStorage || null; } catch (e) { return null; } })();
+
+    let state = { playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [] };
+    try { const raw = backing && backing.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) { /* unreadable: start clean */ }
+    const save = () => { try { if (backing) backing.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked: the account still works this visit */ } };
+
+    let access = null;           // the short-lived access token: memory only
+    let game = null;
+    let me = null;               // the engine's last "me"
+    let refreshing = null;
+    let flushing = false;
+    let stopped = false;
+    let catalogCache = null;
+    const signedIn = () => !!(me && me.profile && me.profile.id);
+
+    // ---- talking to the engine ----
+
+    async function request(method, path, body, o) {
+      o = o || {};
+      if (!doFetch || !base) throw new EngineError(0, 'network', 'No connection');
+      const headers = { 'Content-Type': 'application/json', 'X-App': 'blinko', 'X-Client': client };
+      if (o.auth !== false && access) headers.Authorization = 'Bearer ' + access;
+      let res;
+      try { res = await doFetch(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); }
+      catch (e) { throw new EngineError(0, 'network', 'No connection'); }
+      let json = null;
+      try { json = await res.json(); } catch (e) { /* no body */ }
+      if (res.ok) return json || {};
+      const err = (json && json.error) || {};
+      const fail = new EngineError(res.status, err.code, err.message, json);
+      if (res.status === 401 && fail.code === 'not_signed_in' && o.auth !== false && !o.retried && state.refreshToken) {
+        try { await refresh(); } catch (e) { throw fail; }
+        return request(method, path, body, Object.assign({}, o, { retried: true }));
+      }
+      throw fail;
+    }
+
+    function takeSession(ans) {
+      if (ans.accessToken) access = ans.accessToken;
+      if (ans.refreshToken) state.refreshToken = ans.refreshToken;
+      if (ans.playerKey) state.playerKey = ans.playerKey;
+      save();
+      if (ans.me) apply(ans.me);
+      return ans;
+    }
+
+    function refresh() {
+      if (!state.refreshToken) return Promise.reject(new EngineError(401, 'bad_refresh_token', 'No refresh token'));
+      if (!refreshing) refreshing = request('POST', '/v1/auth/refresh', { refreshToken: state.refreshToken }, { auth: false }).then(takeSession).finally(() => { refreshing = null; });
+      return refreshing;
+    }
+
+    const keyLogin = () => request('POST', '/v1/auth/player-key', { playerKey: state.playerKey }, { auth: false }).then(takeSession);
+
+    /** Forget this phone's account (a deleted account, or a key the engine no longer knows): back to a guest. */
+    function forget() {
+      state = { playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [] };
+      access = null; me = null; save();
+      if (game) { game.setProfile(null); game.setUnlocked([]); game.setThemes({ unlocked: [], selected: 'classic/original' }); }
+    }
+
+    // ---- what the engine says goes into the game ----
+
+    // me.apps is a list of objects, one per app the player signed in with: { app: 'blinko' }, { app: 'trip-sheet' } (team 2's engine note).
+    const linkedToTripSheet = m => Array.isArray(m.apps) && m.apps.some(a => a && a.app === 'trip-sheet');
+
+    function apply(m) {
+      if (!m || !m.profile) return;
+      me = m;
+      const p = m.profile, g = m.games && m.games.blinko;
+      const profile = { id: p.id, name: p.name, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true };
+      if (g) {
+        profile.stats = { rounds: g.rounds, wins: g.wins, losses: g.losses, bestTime: g.bestTime, bestScore: g.bestScore };
+        profile.cards = g.cards && typeof g.cards === 'object' ? g.cards : {};
+      }
+      profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToTripSheet(m);
+      if (game) {
+        game.setProfile(profile);
+        game.setUnlocked(Array.isArray(m.unlocked) ? m.unlocked : []);
+        game.setThemes({ unlocked: Array.isArray(m.unlockedThemes) ? m.unlockedThemes : [], selected: typeof m.cardBackTheme === 'string' ? m.cardBackTheme : undefined,
+          menuTheme: m.menuTheme === 'blinko/legacy' ? 'legacy' : undefined });
+      }
+    }
+
+    async function refreshMe() { const m = await request('GET', '/v1/me'); apply(m.me || m); return me; }
+
+    // ---- signing in ----
+
+    /** Start of every visit (and when the phone is back online): sign in with what this phone kept. Never throws. */
+    async function restore() {
+      if (signedIn() && access) return true;
+      try {
+        if (state.refreshToken) {
+          try { await refresh(); }
+          catch (e) { if (e.status === 401 && state.playerKey) await keyLogin(); else throw e; }
+        } else if (state.playerKey) await keyLogin();
+        else return false;
+      } catch (e) {
+        if (e.code === 'bad_player_key') forget();   // the engine does not know this key any more: play as a guest
+        return false;                                 // no connection or the engine is down: try again later; the saved key stays
+      }
+      if (!me) { try { await refreshMe(); } catch (e) { /* the sign-in answer had no "me": the next call fills it */ } }
+      afterSignIn();
+      return true;
+    }
+
+    function afterSignIn() { fetchTickets(); flush(); }
+
+    async function startAccount() {
+      try { takeSession(await request('POST', '/v1/players', {}, { auth: false })); afterSignIn(); }
+      catch (e) { await ui.show({ title: 'Could not start', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'The points server did not answer. Try again in a moment.' }); }
+    }
+
+    async function enterCode() {
+      const typed = await ui.prompt({ title: 'Sign in with Trip Sheet', body: 'Type the 6-character code from Trip Sheet.', placeholder: 'ABC-123', ok: 'SIGN IN' });
+      if (typed === null) return;
+      const code = cleanCode(typed);
+      if (code.length !== LINK_CODE_LEN) { await ui.show({ title: 'Check the code', body: 'The code has 6 letters and numbers.' }); return; }
+      try { takeSession(await request('POST', '/v1/link/redeem', { code })); afterSignIn(); await ui.show({ title: 'Signed in', body: 'Your Trip Sheet points are here now.' }); }
+      catch (e) { await ui.show({ title: 'Code not accepted', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Codes last 10 minutes and work once. Make a new one in Trip Sheet.' }); }
+    }
+
+    async function showLinkCode() {
+      try { const r = await request('POST', '/v1/link/code', {}); await ui.show({ title: 'Link Trip Sheet', body: 'Type this code in Trip Sheet within 10 minutes.', big: prettyCode(r.code) }); }
+      catch (e) { await ui.show({ title: 'Could not make a code', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' }); }
+    }
+
+    async function deleteAccount() {
+      const yes = await ui.confirm({ title: 'Delete your account?', body: 'This removes your points, unlocks and place on the leaderboard from our server. It cannot be undone.', ok: 'DELETE', cancel: 'KEEP IT' });
+      if (!yes) return;
+      try { await request('DELETE', '/v1/me'); forget(); await ui.show({ title: 'Account deleted', body: 'You are playing as a guest again.' }); }
+      catch (e) { await ui.show({ title: 'Not deleted', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' }); }
+    }
+
+    // ---- unlocks and the chosen look ----
+
+    async function unlock(data) {
+      const id = data && data.id;
+      if (!id) return;
+      if (!signedIn()) {
+        if (await ui.confirm({ title: 'Play for points first', body: 'Points unlock characters and card backs. Start an account on this phone?', ok: 'PLAY FOR POINTS', cancel: 'LATER' })) await startAccount();
+        return;
+      }
+      let price = null;
+      try { catalogCache = catalogCache && now() - catalogCache.at < 60000 ? catalogCache : { at: now(), data: await request('GET', '/v1/catalog') }; price = findPrice(catalogCache.data, id); } catch (e) { /* ask without a price */ }
+      const have = me && me.profile ? me.profile.points : null;
+      const name = (data && data.name) || id;
+      if (price !== null && typeof have === 'number' && have < price) { await ui.show({ title: 'Not enough points yet', body: `${name} costs ${num(price)} points. You have ${num(have)}: ${num(price - have)} more to go.` }); return; }
+      if (!(await ui.confirm({ title: `Unlock ${name}?`, body: price !== null ? `This spends ${num(price)} points.` : 'This spends points.', ok: 'UNLOCK', cancel: 'NOT NOW' }))) return;
+      try { const r = await request('POST', '/v1/unlocks', { id }); apply(r.me || r); }
+      catch (e) {
+        if (e.status === 402) { const b = (e.body && e.body.error) || e.body || {}; await ui.show({ title: 'Not enough points yet', body: b.price && b.points !== undefined ? `${name} costs ${num(b.price)} points. You have ${num(b.points)}.` : 'Keep playing to earn more points.' }); }
+        else await ui.show({ title: 'Not unlocked', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' });
+      }
+    }
+
+    function chosen(data) {
+      if (!signedIn() || !data || !data.id) return;
+      const body = data.kind === 'menu' ? { menuTheme: data.selected ? data.id : null } : { cardBackTheme: data.id };
+      request('PATCH', '/v1/me', body).catch(() => {});   // the game already shows the choice; the engine copy catches up next time
+    }
+
+    // ---- counted rounds ----
+
+    const parseTime = t => { const n = typeof t === 'number' ? t : Date.parse(t); return Number.isFinite(n) ? n : 0; };
+
+    async function fetchTickets() {
+      if (!signedIn() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+      try {
+        const r = await request('POST', '/v1/rounds', { game: 'blinko', count: cfg.ticketCount || 5 });
+        const list = Array.isArray(r) ? r : r.tickets || [];
+        const t = now();
+        Object.keys(state.issued).forEach(id => { if (parseTime(state.issued[id]) < t - 86400000) delete state.issued[id]; });
+        state.tickets = list.filter(x => x && x.roundId && Number.isInteger(x.seed >>> 0) && parseTime(x.expiresAt) > t && !state.issued[x.roundId])
+          .sort((a, b) => parseTime(a.expiresAt) - parseTime(b.expiresAt));
+        save();
+      } catch (e) { /* offline or busy: the tickets already on the phone keep working */ }
+    }
+
+    /** Asked by the game at START: the oldest ticket that has not expired, used once. None = a practice round (never counts). */
+    function nextRound() {
+      const t = now();
+      state.tickets = state.tickets.filter(x => parseTime(x.expiresAt) > t);
+      const ticket = state.tickets.shift();
+      if (!ticket) { save(); return null; }
+      state.issued[ticket.roundId] = ticket.expiresAt;
+      save();
+      return { roundId: ticket.roundId, seed: ticket.seed };
+    }
+
+    function onEvent(evt) {
+      if (!evt || evt.type !== 'round_ended' || !evt.roundId || !state.issued[evt.roundId]) return;   // practice rounds and other events: nothing to send
+      if (state.outbox.some(o => o.roundId === evt.roundId)) return;
+      state.outbox.push({ roundId: evt.roundId, event: evt, addedAt: now() });
+      save();
+      flush().then(fetchTickets);
+    }
+
+    async function flush() {
+      if (flushing || !signedIn() || !state.outbox.length) return;
+      flushing = true;
+      let paid = false;
+      try {
+        while (state.outbox.length && !stopped) {
+          const item = state.outbox[0];
+          try {
+            const r = await request('POST', `/v1/rounds/${encodeURIComponent(item.roundId)}/result`, { event: item.event });
+            state.outbox.shift(); save(); paid = true;
+            if (me && me.profile && typeof r.points === 'number') { me.profile.points = r.points; apply(me); }
+          } catch (e) {
+            if ([400, 404, 409, 410, 422].includes(e.status)) { state.outbox.shift(); save(); continue; }   // this round will never count: stop retrying it
+            if (e.status === 429) setTimer(() => flush(), Math.max(5, e.retryAfter || 30) * 1000);
+            break;   // no connection, the server is busy, or the session ended: the round stays in the outbox
+          }
+        }
+      } finally { flushing = false; }
+      if (paid) { try { await refreshMe(); } catch (e) { /* the points above are already shown */ } }
+    }
+
+    // ---- the hooks the game calls ----
+
+    function onAction(name, data) {
+      data = data || {};
+      if (name === 'sign-in') {
+        if (data.provider === 'new') { startAccount(); return true; }
+        if (data.provider === 'trip-sheet') { enterCode(); return true; }
+      } else if (name === 'link-code') { showLinkCode(); return true; }
+      else if (name === 'delete-account') { deleteAccount(); return true; }
+      else if (name === 'unlock-theme' || name === 'unlock-character') { unlock(data); return true; }
+      else if (name === 'theme-selected') chosen(data);
+      return chained ? chained(name, data) === true : false;
+    }
+
+    async function leaderboard(query) {
+      query = query || {};
+      const metric = query.metric === 'time' ? 'time' : 'points', period = query.period === 'week' ? 'week' : 'all';
+      const r = await request('GET', `/v1/leaderboards/blinko?metric=${metric}&period=${period}`);
+      const rows = Array.isArray(r) ? r.slice() : (r.rows || []).slice();
+      if (r && r.you && !rows.some(x => x.isYou)) rows.push(Object.assign({}, r.you, { isYou: true }));
+      return rows;
+    }
+
+    // ---- wiring ----
+
+    const onOnline = () => { if (!signedIn()) restore(); else { flush(); fetchTickets(); } };
+    function attach(g) {
+      game = g; stopped = false;
+      if (typeof addEventListener === 'function') { addEventListener('online', onOnline); }
+      restore();
+      return { stop };
+    }
+    function stop() { stopped = true; if (typeof removeEventListener === 'function') removeEventListener('online', onOnline); }
+
+    return {
+      options: { profile: null, onAction, onEvent, leaderboard, nextRound, serverUrl: base ? base + '/health' : undefined },
+      attach, stop,
+      // exposed for the tests and for a store app's own wrapper
+      api: { request, restore, startAccount, enterCode, showLinkCode, deleteAccount, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client },
+    };
+  }
+
+  GB.EngineHost = { create, EngineError, findPrice, cleanCode, prettyCode };
+})(globalThis.GBlinko = globalThis.GBlinko || {});

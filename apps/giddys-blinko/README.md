@@ -495,3 +495,6 @@ So a Home Screen shortcut never has to be removed and re-added: `src/core/update
 
 ### App Store (not built yet)
 Plan: wrap the game with Capacitor (the game's files go inside the app). iOS needs Apple's build tools, which only run on macOS; from Windows or Linux a cloud Mac build service (for example Capawesome Cloud, Capgo Build, or GitHub Actions' macOS runners) builds, signs and uploads to TestFlight. An Apple Developer Program membership is needed. Apple's guideline 4.2 rejects apps that are just a website in a frame, so the app should bundle the game's files, work offline, and add something native (for example Game Center leaderboards). Full plan, steps, risks and decisions: `docs/App-Store-plan.md`; the scaffold is in `mobile/`.
+
+## Points engine (build 45)
+`src/engineHost.js` connects the standalone page to the points engine: accounts, counted rounds, unlocks and the real leaderboard. What it does and what is still open: `docs/Engine-wiring-notes.md`.

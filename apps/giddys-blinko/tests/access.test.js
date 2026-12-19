@@ -23,7 +23,7 @@ test('Buster and Rex start locked for now; the host opens them, or an empty conf
 test('?unlock= in the address is ignored on GiddysBlinko.com and .ca, for one character or all, and works on localhost and test addresses', t => {
   reset(t);
   GB.CONFIG.access.lockedCharacters = ['buster', 'rex'];
-  ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'GiddysBlinko.CA'].forEach(host => {
+  ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'GiddysBlinko.CA', 'blinko.giddys.ca'].forEach(host => {
     at(host, '?unlock=all'); assert.deepEqual(lockedIds(setup().themes), ['buster', 'rex'], host);
     at(host, '?unlock=rex'); assert.deepEqual(lockedIds(setup().themes), ['buster', 'rex'], host);
   });
