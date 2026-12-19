@@ -12,7 +12,8 @@ const { onRequest, plan, siteFor, tagsFor, robotsFor, sitemapFor, SITES, isAdmin
 
 // Pretend build: a few files, and Pages' habit of redirecting /x/index.html to /x/ and serving /shop for shop.html.
 const FILES = new Set(['/', '/shop', '/tokens', '/brands/ofidcrypt/brand.css', '/apps/giddys-blinko/', '/apps/giddys-blinko/src/main.js', '/apps/giddys-blinko/sw.js', '/favicon.png', '/giddys/',
-  '/admin/', '/admin/cashlinks', '/admin/test/swap', '/learn/', '/learn/tokens/overview', '/learn/tokens/overview.md', '/learn/llms.txt', '/learn/sitemap.xml', '/learn/search-index.json']);
+  '/admin/', '/admin/cashlinks', '/admin/test/swap', '/learn/', '/learn/tokens/overview', '/learn/tokens/overview.md', '/learn/llms.txt', '/learn/sitemap.xml', '/learn/search-index.json',
+  '/blog/', '/blog/readme-welcome', '/blog/sitemap.xml', '/blog/feed.xml', '/blog/media/readme-welcome-1.webp']);
 const ASSETS = {
   async fetch(req) {
     const u = new URL(req.url);
@@ -56,6 +57,10 @@ const checks = [
   ['https://docs.ofidcrypt.com/tokens/overview.md', 200, 'file /learn/tokens/overview.md'],
   ['https://docs.ofidcrypt.com/llms.txt', 200, 'file /learn/llms.txt'],
   ['https://docs.ofidcrypt.com/search-index.json', 200, 'file /learn/search-index.json'],
+  ['https://blog.ofidcrypt.com/', 200, 'file /blog/'],
+  ['https://blog.ofidcrypt.com/readme-welcome', 200, 'file /blog/readme-welcome'],   // same address as on the old HVR blog
+  ['https://blog.ofidcrypt.com/feed.xml', 200, 'file /blog/feed.xml'],
+  ['https://blog.ofidcrypt.com/media/readme-welcome-1.webp', 200, 'file /blog/media/readme-welcome-1.webp'],
   ['https://docs.ofidcrypt.com/brands/ofidcrypt/brand.css', 200, 'file /brands/ofidcrypt/brand.css'], // shared Liquidity files
 ];
 for (const [address, status, body] of checks) {
@@ -90,6 +95,7 @@ assert.match((await run('https://giddys.ca/sitemap.xml')).body, /<loc>https:\/\/
 assert.equal(sitemapFor(SITES['commerce.ofidcrypt.com'], 'commerce.ofidcrypt.com'), null);
 // The docs keep their own full sitemap (learn/sitemap.xml)
 assert.equal((await run('https://docs.ofidcrypt.com/sitemap.xml')).body, 'file /learn/sitemap.xml');
+assert.equal((await run('https://blog.ofidcrypt.com/sitemap.xml')).body, 'file /blog/sitemap.xml');
 assert.match((await run('https://docs.ofidcrypt.com/robots.txt')).body, /Sitemap: https:\/\/docs\.ofidcrypt\.com\/sitemap\.xml/);
 assert.equal(tagsFor(SITES['docs.ofidcrypt.com'], 'docs.ofidcrypt.com', '/tokens/overview').canonical, 'https://docs.ofidcrypt.com/tokens/overview');
 

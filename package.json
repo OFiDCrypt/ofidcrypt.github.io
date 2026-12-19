@@ -10,8 +10,9 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "vite",
     "build": "vite build",
-    "build:cloudflare": "node learn/src/build.mjs && vite build && node cloudflare/trim-large-files.mjs && node cloudflare/leave-out.mjs",
+    "build:cloudflare": "node learn/src/build.mjs && node blog/src/build.mjs && vite build && node cloudflare/trim-large-files.mjs && node cloudflare/leave-out.mjs",
     "build:docs": "node learn/src/build.mjs",
+    "build:blog": "node blog/src/build.mjs",
     "preview": "vite preview"
   },
   "repository": {
