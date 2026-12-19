@@ -1,0 +1,328 @@
+// The blog's pages, built from posts in memory. No Node here: blog/src/build.mjs (the site build) and the blog
+// editor's Pages Function (functions/admin/api/blog, for previews) both use this file, so a preview looks exactly
+// like the published page.
+//
+// A post is { slug, meta, gallery, md }. meta comes from the front matter:
+//   title, description, date (YYYY-MM-DD), and optional time (HH:MM, 24-hour), zone (UTC offset like -07:00) and
+//   zonename (MST), order (breaks ties on the same day), image (top picture; also the card and share picture),
+//   thumb (smaller card picture), gallery (more pictures, comma separated), source, video, published (false hides it).
+// Body: paragraphs (every new line is a line break, as on the old blog), "## " heading, "### " subheading,
+// "> " quote, "- " or "1. " list, and a line with only ![caption](address) for a picture, a video
+// (.mp4/.webm, with ![caption](video.mp4 "poster.webp")) or a YouTube or Vimeo link.
+// Inline: **bold**, *italic*, ~~struck~~, `code`, [links](...). A link to "/<slug>" goes to another post.
+// A backslash keeps a character as typed: \* \` \[ \].
+
+import { inline, slug as headingId } from '../../learn/src/markdown.mjs';
+
+export const SITE = 'https://blog.ofidcrypt.com';
+const DOCS = 'https://docs.ofidcrypt.com';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const showDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${MONTHS[m - 1]} ${d}, ${y}`; };
+export const showTime = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+// A picture given as a path inside blog/ (media/x.webp) or as a full address (https://media.giddys.ca/...).
+export const absUrl = (src) => (/^https?:\/\//i.test(src) ? src : `${SITE}/${src}`);
+// The full publish time when the post has one (2026-12-19T14:05-07:00), otherwise the day.
+export const isoStamp = (meta) => (meta.time ? `${meta.date}T${meta.time}${meta.zone || ''}` : meta.date);
+// The date (and time) as shown on a post.
+export function stamp(meta) {
+  if (!meta.time) return `<time datetime="${meta.date}">${showDate(meta.date)}</time>`;
+  return `<time datetime="${esc(isoStamp(meta))}">${showDate(meta.date)} at ${showTime(meta.time)}${meta.zonename ? ' ' + esc(meta.zonename) : ''}</time>`;
+}
+// A short fingerprint of a post (FNV-1a), written into its page so the editor can tell when a change is live.
+export function rev(p) {
+  const text = JSON.stringify([p.meta, p.md]);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, '0');
+}
+
+// ---------- Markdown ----------
+const KEEP = { '*': '\u0001', '`': '\u0002', '[': '\u0003', ']': '\u0004', '\\': '\u0005' };
+export function blogInline(text, ctx = { prefix: '' }) {
+  let s = String(text).replace(/\\([*`\[\]\\])/g, (_, c) => KEEP[c]);
+  const dels = [];
+  s = s.replace(/~~(.+?)~~/g, (_, t) => { dels.push(t); return `\u0006${dels.length - 1}\u0006`; });
+  s = inline(s, ctx);
+  s = s.replace(/\u0006(\d+)\u0006/g, (_, i) => `<del>${blogInline(dels[+i], ctx)}</del>`);
+  for (const [c, k] of Object.entries(KEEP)) s = s.split(k).join(c === '\\' ? '\\' : c);
+  return s;
+}
+
+const MEDIA = /^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)$/;
+const safeSrc = (src) => /^(https:\/\/|media\/)/i.test(src) && !/["<>\s]/.test(src);
+// A picture, video or YouTube/Vimeo video on a line of its own.
+export function media(caption, src, poster) {
+  if (!safeSrc(src)) return `<p>${esc(caption || src)}</p>`;
+  const cap = caption ? `<figcaption>${blogInline(caption)}</figcaption>` : '';
+  const yt = src.match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i);
+  const vimeo = src.match(/^https:\/\/(?:www\.)?(?:player\.)?vimeo\.com\/(?:video\/)?(\d+)/i);
+  if (yt || vimeo) {
+    const frame = yt ? `https://www.youtube-nocookie.com/embed/${yt[1]}` : `https://player.vimeo.com/video/${vimeo[1]}`;
+    return `<figure class="post-media post-embed"><div class="post-embed-frame"><iframe src="${frame}" title="${esc(caption || 'Video')}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>${cap}</figure>`;
+  }
+  if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(src)) {
+    const type = /\.webm(\?|$)/i.test(src) ? 'video/webm' : 'video/mp4';
+    const pic = poster && safeSrc(poster) ? ` poster="${esc(poster)}"` : '';
+    return `<figure class="post-media"><video controls playsinline preload="none"${pic}><source src="${esc(src)}" type="${type}"></video>${cap}</figure>`;
+  }
+  // Pictures keep their own shape (wide, tall or square); a tall one is held to most of the screen's height,
+  // and a tap opens it full size.
+  const href = /^media\//.test(src) ? src : esc(src);
+  return `<figure class="post-media post-picture"><a href="${href}" target="_blank" rel="noopener" aria-label="Open the picture full size"><img src="${esc(src)}" alt="${esc(caption)}" loading="lazy" decoding="async"></a>${cap}</figure>`;
+}
+
+export function body(md, ctx = { prefix: '' }) {
+  const out = [];
+  const toc = [];
+  const blocks = [];
+  // A heading or a picture line starts its own block even with no blank line around it.
+  for (const block of md.split(/\n\s*\n/)) {
+    let cur = [];
+    for (const line of block.split('\n')) {
+      const own = /^#{2,4}\s+\S/.test(line.trim()) || MEDIA.test(line.trim());
+      if (own) { if (cur.length) blocks.push(cur.join('\n')); blocks.push(line); cur = []; } else cur.push(line);
+    }
+    if (cur.length) blocks.push(cur.join('\n'));
+  }
+  for (const block of blocks) {
+    const b = block.trim();
+    if (!b) continue;
+    const lines = b.split('\n').map((l) => l.trim());
+    const h = b.match(/^(#{2,4})\s+(.*)$/);
+    if (h && !b.includes('\n')) {
+      const id = headingId(h[2].replace(/\\(.)/g, '$1'));
+      if (h[1].length === 2) toc.push({ id, text: h[2].replace(/\\(.)/g, '$1') });
+      out.push(`<h${h[1].length} id="${id}">${blogInline(h[2], ctx)}</h${h[1].length}>`);
+      continue;
+    }
+    const m = lines.length === 1 && lines[0].match(MEDIA);
+    if (m) { out.push(media(m[1], m[2], m[3])); continue; }
+    if (lines.every((l) => /^>/.test(l))) {
+      out.push(`<blockquote><p>${lines.map((l) => blogInline(l.replace(/^>\s?/, ''), ctx)).join('<br>\n')}</p></blockquote>`);
+      continue;
+    }
+    if (lines.every((l) => /^[-*•]\s+\S/.test(l)) && /^[-*]/.test(lines[0])) {
+      out.push(`<ul>${lines.map((l) => `<li>${blogInline(l.replace(/^[-*•]\s+/, ''), ctx)}</li>`).join('')}</ul>`);
+      continue;
+    }
+    if (lines.every((l) => /^\d+[.)]\s+\S/.test(l))) {
+      const first = parseInt(lines[0], 10);
+      out.push(`<ol${first !== 1 ? ` start="${first}"` : ''}>${lines.map((l) => `<li>${blogInline(l.replace(/^\d+[.)]\s+/, ''), ctx)}</li>`).join('')}</ol>`);
+      continue;
+    }
+    out.push(`<p>${lines.map((l) => blogInline(l, ctx)).join('<br>\n')}</p>`);
+  }
+  return { html: out.join('\n'), toc };
+}
+
+export function plainText(md) {
+  return md.replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\\([*`\[\]\\])/g, '$1').replace(/\*\*|~~|`|^#+\s*|^>\s?/gm, '').replace(/\s+/g, ' ').trim();
+}
+
+// ---------- Posts ----------
+// Reads one post's Markdown file. Throws with a plain message when something required is missing.
+export function parsePost(src, slug) {
+  src = String(src).replace(/\r\n/g, '\n');
+  const m = src.match(/^---\n([\s\S]*?)\n---\n?/);
+  if (!m) throw new Error(`blog/content/${slug}.md needs a front matter block`);
+  const meta = {};
+  for (const line of m[1].split('\n')) {
+    const kv = line.match(/^(\w+):\s*(.*)$/);
+    if (kv) meta[kv[1]] = /^"/.test(kv[2]) ? JSON.parse(kv[2]) : kv[2];
+  }
+  for (const k of ['title', 'description', 'date']) if (!meta[k]) throw new Error(`blog/content/${slug}.md is missing "${k}"`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.date)) throw new Error(`blog/content/${slug}.md: date must be YYYY-MM-DD`);
+  if (meta.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(meta.time)) throw new Error(`blog/content/${slug}.md: time must be HH:MM`);
+  if (meta.zone && !/^[+-]\d{2}:\d{2}$/.test(meta.zone)) throw new Error(`blog/content/${slug}.md: zone must look like -07:00`);
+  const gallery = meta.gallery ? meta.gallery.split(',').map((s) => s.trim()).filter(Boolean) : [];
+  return { slug, meta, gallery, md: src.slice(m[0].length).trim() };
+}
+
+export const isPublished = (p) => String(p.meta.published ?? 'true').toLowerCase() !== 'false';
+
+// Newest first. Same day: the later time first, then the old blog's order.
+export function sortPosts(list) {
+  return list.slice().sort((a, b) => b.meta.date.localeCompare(a.meta.date) || (b.meta.time || '').localeCompare(a.meta.time || '') || (+a.meta.order || 0) - (+b.meta.order || 0) || a.slug.localeCompare(b.slug));
+}
+
+// Writes a post back to Markdown (the editor saves through this). Values are quoted so any character is safe.
+const FIELDS = ['title', 'description', 'date', 'time', 'zone', 'zonename', 'order', 'image', 'thumb', 'gallery', 'source', 'video', 'published'];
+export function toMarkdown(meta, md) {
+  const keys = [...FIELDS.filter((k) => k in meta), ...Object.keys(meta).filter((k) => !FIELDS.includes(k))];
+  const lines = keys.filter((k) => /^\w+$/.test(k) && meta[k] !== undefined && meta[k] !== null && meta[k] !== '').map((k) => {
+    const v = String(meta[k]).replace(/[\r\n]+/g, ' ');
+    return /^(date|time|zone|order|published)$/.test(k) || (/^[\w./:-]+$/.test(v) && !/^"/.test(v)) ? `${k}: ${v}` : `${k}: ${JSON.stringify(v)}`;
+  });
+  return `---\n${lines.join('\n')}\n---\n\n${String(md).replace(/\r\n/g, '\n').trim()}\n`;
+}
+
+function sidebar(list, current) {
+  const years = [];
+  for (const p of list) {
+    const y = p.meta.date.slice(0, 4);
+    if (!years.length || years[years.length - 1].y !== y) years.push({ y, items: [] });
+    years[years.length - 1].items.push(p);
+  }
+  return `<a href="./"${current === '' ? ' aria-current="page"' : ''}>All posts</a>` + years.map(({ y, items }) => `<p class="side-group">${y}</p>${items.map((p) => `<a href="${esc(p.slug)}"${p.slug === current ? ' aria-current="page"' : ''}>${esc(p.meta.title)}</a>`).join('')}`).join('');
+}
+
+function shell({ title, description, url, image, thumb, type, jsonld, current, list, main, toc = [], extraHead = '' }) {
+  const tocHtml = toc.length > 1 ? `<nav class="toc" aria-label="On this page"><p class="side-group">On this page</p>${toc.map((x) => `<a href="#${x.id}">${esc(x.text)}</a>`).join('')}</nav>` : '';
+  const share = image ? absUrl(image) : thumb ? absUrl(thumb) : 'https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-logo.webp';
+  return `<!DOCTYPE html>
+<html lang="en-CA" data-base="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="canonical" href="${esc(url)}">
+  <link rel="alternate" type="application/rss+xml" title="OFiDCrypt Blog" href="feed.xml">
+  <meta property="og:type" content="${type}">
+  <meta property="og:site_name" content="OFiDCrypt Blog">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${esc(url)}">
+  <meta property="og:image" content="${esc(share)}">
+  <meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/liquidity/docs.css">
+  <link rel="stylesheet" href="/liquidity/blog.css">
+  <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>${extraHead}
+</head>
+<body class="docs blog">
+  <a class="skip" href="#content">Skip to the page</a>
+  <header class="header">
+    <div class="wrap wrap-wide">
+      <a class="brand" href="./" aria-label="OFiDCrypt Blog home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        OFiDCrypt <span class="brand-sub">Blog</span>
+      </a>
+      <div class="header-tools">
+        <button class="search-btn" type="button" aria-haspopup="dialog" aria-controls="search"><span aria-hidden="true">⌕</span> Search</button>
+        <nav class="nav" aria-label="Main">
+          <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>
+          <a href="${DOCS}/">Docs</a>
+          <a href="https://giddys.ca/">Giddy's</a>
+        </nav>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
+      </div>
+    </div>
+  </header>
+  <nav class="sheet docs-sheet" id="menu" aria-label="Blog posts">
+    ${sidebar(list, current)}
+    <p class="side-group">More</p>
+    <a href="https://www.ofidcrypt.com/">OFiDCrypt home</a>
+    <a href="${DOCS}/">OFiDCrypt Docs</a>
+    <a href="https://giddys.ca/">Giddy's</a>
+  </nav>
+  <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the blog" hidden>
+    <div class="search-box">
+      <input type="search" id="search-input" placeholder="Search the blog" autocomplete="off" aria-label="Search the blog">
+      <button class="search-close" type="button" aria-label="Close search">Esc</button>
+    </div>
+    <div class="search-results" id="search-results" aria-live="polite"></div>
+  </div>
+  <div class="wrap wrap-wide docs-layout">
+    <nav class="side" aria-label="Blog posts">${sidebar(list, current)}</nav>
+    <main id="content" class="doc">
+${main}
+    </main>
+    ${tocHtml}
+  </div>
+  <footer class="footer">
+    <div class="wrap wrap-wide">
+      <nav aria-label="Footer">
+        <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>
+        <a href="${DOCS}/">Docs</a>
+        <a href="https://giddys.ca/">Giddy's</a>
+        <a href="feed.xml">RSS feed</a>
+        <a href="https://t.me/OFiDBall">Telegram</a>
+        <a href="https://x.com/OFiDCrypt">X @OFiDCrypt</a>
+      </nav>
+      <p>© <span id="year">2026</span> OFiDCrypt. Made in Canada. Nothing on this blog is financial advice.</p>
+    </div>
+  </footer>
+  <script src="/liquidity/core.js" defer></script>
+  <script src="/liquidity/docs.js" defer></script>
+</body>
+</html>
+`;
+}
+
+const author = { '@type': 'Organization', name: 'OFiDCrypt', url: 'https://www.ofidcrypt.com/' };
+
+export function postPage(p, n, list) {
+  const { html, toc } = body(p.md, { prefix: '', toc: [] });
+  const url = `${SITE}/${p.slug}`;
+  const newer = list[n - 1];
+  const older = list[n + 1];
+  const pn = [
+    newer ? `<a class="pn pn-prev" href="${esc(newer.slug)}"><span>Newer</span>${esc(newer.meta.title)}</a>` : '<span></span>',
+    older ? `<a class="pn pn-next" href="${esc(older.slug)}"><span>Older</span>${esc(older.meta.title)}</a>` : '<span></span>',
+  ].join('');
+  // Covers from the blog editor are 16:9 (1600 x 900); the old blog's pictures are square.
+  const wide = /^https?:/i.test(p.meta.image || '');
+  const hero = p.meta.image ? `<figure class="post-hero${wide ? ' post-hero-wide' : ''}"><img src="${esc(p.meta.image)}" alt="" width="${wide ? 1600 : 1200}" height="${wide ? 900 : 1200}" decoding="async"></figure>` : '';
+  const when = stamp(p.meta);
+  const gallery = p.gallery.length ? `<div class="post-gallery">${p.gallery.map((g) => `<figure><img src="${esc(g)}" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div>` : '';
+  const main = `      <p class="crumb"><a href="./">Blog</a></p>
+      <h1>${blogInline(p.meta.title)}</h1>
+      <p class="byline">By OFiDCrypt · ${when}</p>
+      ${hero}
+      <div class="doc-body post-body">
+${html}
+      </div>
+      ${gallery}
+      <nav class="prev-next" aria-label="More posts">${pn}</nav>
+      <p class="doc-meta">First posted ${when} on the OFiDCrypt blog · Questions: <a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>`;
+  const jsonld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.meta.title, description: p.meta.description, datePublished: isoStamp(p.meta), author, publisher: author, mainEntityOfPage: url, url, ...(p.meta.image ? { image: absUrl(p.meta.image) } : {}) };
+  return { html: shell({ title: `${p.meta.title} | OFiDCrypt Blog`, description: p.meta.description, url, image: p.meta.image, thumb: p.meta.thumb, type: 'article', jsonld, current: p.slug, list, main, toc, extraHead: `\n  <meta name="post-rev" content="${rev(p)}">` }), toc };
+}
+
+export function indexPage(list, exists = () => true) {
+  const cards = list.map((p) => {
+    const thumb = p.meta.thumb || (p.meta.image ? p.meta.image.replace(/\.webp$/, '-sm.webp') : null);
+    const pic = thumb && (p.meta.thumb || exists(thumb))
+      ? `<img src="${esc(thumb)}" alt="" loading="lazy" decoding="async" width="640" height="360">`
+      : `<span class="post-card-blank" aria-hidden="true">${esc(p.meta.title.replace(/[^\p{L}\p{N}]/gu, '').charAt(0) || 'O')}</span>`;
+    return `<a class="card post-card" href="${esc(p.slug)}">${pic}<span class="post-card-date"><time datetime="${p.meta.date}">${showDate(p.meta.date)}</time></span><h2>${blogInline(p.meta.title)}</h2><p>${esc(p.meta.description)}</p></a>`;
+  }).join('\n');
+  const main = `      <p class="crumb">OFiDCrypt</p>
+      <h1>Blog</h1>
+      <p class="lede">News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy's. ${list.length} posts, newest first.</p>
+      <div class="post-grid">
+${cards}
+      </div>`;
+  const jsonld = { '@context': 'https://schema.org', '@type': 'Blog', name: 'OFiDCrypt Blog', url: `${SITE}/`, publisher: author, blogPost: list.map((p) => ({ '@type': 'BlogPosting', headline: p.meta.title, datePublished: isoStamp(p.meta), url: `${SITE}/${p.slug}` })) };
+  return shell({ title: 'Blog | OFiDCrypt', description: 'News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy\'s.', url: `${SITE}/`, image: null, type: 'website', jsonld, current: '', list, main });
+}
+
+
+// Every built file of the blog, from the published posts. exists(path) says whether a picture path inside blog/ exists.
+export function site(list, exists = () => true) {
+  const files = {};
+  const index = [];
+  list.forEach((p, n) => {
+    const { html, toc } = postPage(p, n, list);
+    files[p.slug + '.html'] = html;
+    index.push({ url: p.slug, title: p.meta.title, group: showDate(p.meta.date), description: p.meta.description, headings: toc, text: plainText(p.md) });
+  });
+  files['index.html'] = indexPage(list, exists);
+  files['search-index.json'] = JSON.stringify(index);
+  files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE}/</loc></url>\n${list.map((p) => `  <url><loc>${SITE}/${p.slug}</loc><lastmod>${p.meta.date}</lastmod></url>`).join('\n')}\n</urlset>\n`;
+  const rfc = (meta) => new Date(meta.time ? isoStamp(meta) : meta.date + 'T12:00:00Z').toUTCString();
+  files['feed.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n  <title>OFiDCrypt Blog</title>\n  <link>${SITE}/</link>\n  <description>News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy's.</description>\n  <language>en-ca</language>\n${list.map((p) => `  <item>\n    <title>${esc(p.meta.title)}</title>\n    <link>${SITE}/${p.slug}</link>\n    <guid>${SITE}/${p.slug}</guid>\n    <pubDate>${rfc(p.meta)}</pubDate>\n    <description>${esc(p.meta.description)}</description>\n  </item>`).join('\n')}\n</channel>\n</rss>\n`;
+  return files;
+}
+
+// One post as it will look once published, with the other posts around it (for the editor's preview).
+export function preview(post, others) {
+  const list = sortPosts([...others.filter((p) => p.slug !== post.slug), post]);
+  return postPage(post, list.indexOf(post), list).html;
+}

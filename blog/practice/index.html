@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Blog editor practice copy</title>
+  <meta name="claude:search" content="A practice copy of the OFiDCrypt blog editor. Write a post with headings, bold, italic, links, quotes, lists, pictures and videos, set its date and time, preview it in the blog look and pretend to publish it. Nothing is saved or sent.">
+  <!-- admin.giddys.ca/blog: write and publish OFiDCrypt blog posts. Behind Cloudflare Access like every admin page.
+       The editor is admin/blog-editor.js; the server side is functions/admin/api/blog. See cloudflare/BLOG.md. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+    <link rel="stylesheet" href="brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="liquidity/core.css">
+  <style>
+    .ed { max-width: 760px; padding-block: 20px 120px; }
+    .ed h1 { font-size: clamp(26px, 6vw, 36px); }
+    .ed-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+    .muted { color: var(--ink-muted); font-size: 14px; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ed button, .ed .btnlike {
+      font: inherit; font-size: 15px; font-weight: 600; padding: 11px 16px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--line); background: var(--surface-strong); color: var(--ink); min-height: 44px;
+    }
+    .ed button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .ed button.danger { color: #ff8a8a; }
+    .ed button:disabled { opacity: .5; cursor: default; }
+    .post-list { display: grid; gap: 10px; margin-top: 16px; }
+    .post-row { display: grid !important; gap: 4px; text-align: left; border-radius: 16px !important; padding: 14px 16px !important; font-weight: 400 !important; }
+    .post-row .row-title { font-weight: 600; font-size: 16px; }
+    .post-row .row-meta { color: var(--ink-muted); font-size: 13px; }
+    .post-row.is-hidden { opacity: .6; }
+    .field { display: grid; gap: 6px; margin-top: 18px; }
+    .field > span { font-weight: 600; font-size: 14px; }
+    .field input, .field textarea {
+      font: inherit; font-size: 16px; width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 14px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    }
+    .field input:focus, .field textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+    .field small { color: var(--ink-muted); font-size: 13px; }
+    #f-title { font-size: 20px; font-weight: 600; }
+    #f-slug[readonly] { opacity: .7; }
+    .when { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .when input { min-width: 0; display: block; -webkit-appearance: none; appearance: none; min-height: 48px; text-align: left; }
+    .when input::-webkit-date-and-time-value { text-align: left; }
+    #f-body { min-height: 320px; line-height: 1.55; resize: vertical; font-size: 16px; }
+    /* Formatting buttons: one row you can swipe, held just under the header while you write */
+    .toolbar {
+      position: sticky; top: calc(60px + env(safe-area-inset-top)); z-index: 5; display: flex; flex-wrap: nowrap; gap: 6px;
+      padding: 8px 2px; margin-inline: -2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      background: var(--glass, var(--bg)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .toolbar::-webkit-scrollbar { display: none; }
+    .toolbar button { flex: none; }
+    .toolbar button { padding: 8px 12px !important; min-height: 40px !important; min-width: 44px; font-size: 14px !important; }
+    .toolbar .t-b { font-weight: 800 !important; }
+    .toolbar .t-i { font-style: italic; }
+    .cover { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .cover img { width: 120px; height: 75px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+    /* Bottom bar and its drawer, in the Liquidity bottom-sheet style (liquidity/store/store.css .bsheet) */
+    .ed { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
+    .dock {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; width: min(560px, 100%); margin-inline: auto;
+      box-sizing: border-box; padding: 14px 16px calc(12px + env(safe-area-inset-bottom));
+      background: var(--surface-strong); border: 1px solid var(--line); border-bottom: 0; border-radius: 24px 24px 0 0;
+      box-shadow: 0 -12px 34px rgb(0 0 0 / .35); display: grid; gap: 8px;
+      transform: translateZ(0); transition: transform .3s cubic-bezier(.2,.8,.2,1);
+    }
+    .dock.away { transform: translateY(110%); }
+    .dock-tab { position: absolute; top: 0; left: 50%; width: 88px; height: 22px; margin-left: -44px; padding: 0 !important; min-height: 0 !important; border: 0 !important; background: none !important; cursor: pointer; }
+    .dock-tab::before, .grab { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 8px auto 0; }
+    .dock-row { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; }
+    .dock-row button { width: 100%; }
+    .dock .more { padding-inline: 14px !important; }
+    .dock .status { margin: 0; font-size: 14px; min-height: 0; }
+    .dock .status:empty { display: none; }
+    .scrim { position: fixed; inset: 0; z-index: 30; background: rgb(5 2 12 / .6); opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility 0s linear .28s; }
+    .scrim.is-open { opacity: 1; visibility: visible; transition: opacity .28s ease, visibility 0s; }
+    .drawer {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; width: min(560px, 100%); margin-inline: auto; box-sizing: border-box;
+      max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; padding: 6px 18px calc(20px + env(safe-area-inset-bottom));
+      background: var(--surface-strong); border: 1px solid var(--line); border-bottom: 0; border-radius: 24px 24px 0 0;
+      display: grid; gap: 12px; transform: translateY(104%); visibility: hidden;
+      transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s linear .3s;
+    }
+    .drawer.is-open { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s; }
+    .drawer h2 { font-size: 20px; margin-top: 6px; }
+    .drawer .btnlike, .drawer button {
+      width: 100%; text-align: center; text-decoration: none; box-sizing: border-box; display: block; cursor: pointer;
+      font: inherit; font-size: 16px; font-weight: 600; padding: 12px 16px; min-height: 48px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    }
+    .drawer .danger { color: #ff8a8a; }
+    .drawer .close-link { background: none !important; border: 0 !important; color: var(--ink-soft) !important; text-decoration: underline; font-weight: 500 !important; }
+    @media (prefers-reduced-motion: reduce) { .dock, .drawer, .scrim { transition: none !important; } }
+    .status { min-height: 1.4em; font-size: 15px; overflow-wrap: anywhere; }
+    .status[data-kind="bad"] { color: #ff9a9a; }
+    .status[data-kind="ok"] { color: var(--brand-strong); }
+    .progress { display: grid; gap: 6px; }
+    .progress-track { height: 6px; border-radius: 6px; background: var(--surface-strong); overflow: hidden; }
+    .progress-bar { height: 100%; width: 0; background: var(--brand); transition: width .2s; }
+    .help { margin-top: 10px; font-size: 13px; color: var(--ink-muted); }
+    .help summary { cursor: pointer; }
+    .help code { font-size: 12px; }
+    .preview { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; grid-template-rows: auto 1fr; }
+    .preview[hidden] { display: none; }
+    .preview-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+    .preview iframe { width: 100%; height: 100%; border: 0; background: #0b0616; }
+    body.previewing { overflow: hidden; }
+    .ask { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / .55); }
+    .ask-box { width: min(440px, 100%); padding: 20px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); display: grid; gap: 4px; }
+    .ask-box h2 { font-size: 20px; }
+    .ask-box .btn-row { margin-top: 18px; }
+    .ask-box button { font: inherit; font-size: 15px; font-weight: 600; padding: 11px 16px; border-radius: 999px; cursor: pointer; border: 1px solid var(--line); background: var(--surface-strong); color: var(--ink); min-height: 44px; }
+    .ask-box button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .crop-box canvas { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; margin-top: 10px; touch-action: none; cursor: grab; background: #000; display: block; }
+    .crop-box .zoom { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; margin-top: 12px; }
+    .crop-box input[type=range] { width: 100%; min-height: 44px; accent-color: var(--brand); }
+    .cover img { aspect-ratio: 16 / 9; height: auto !important; }
+    .ask .field input { font: inherit; font-size: 16px; width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+    [hidden] { display: none !important; }
+    .demo-note { margin: 0 0 8px; padding: 10px 14px; border-radius: 14px; background: var(--surface-strong); color: var(--ink-soft); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="#" aria-label="Blog editor">
+        <img src="brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="https://blog.ofidcrypt.com/" target="_blank" rel="noopener">Blog</a>
+        <span class="muted">Practice copy</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap ed">
+    <p class="demo-note">Practice copy: nothing here is saved or published. Pictures and videos stay on this device. The real editor is at admin.giddys.ca/blog.</p>
+    <section id="list-view">
+      <div class="ed-top">
+        <h1>Blog posts</h1>
+        <button type="button" class="primary" id="b-new">New post</button>
+      </div>
+      <p class="muted" id="list-note"></p>
+      <div class="post-list" id="post-list"></div>
+    </section>
+
+    <section id="edit-view" hidden>
+      <div class="ed-top">
+        <button type="button" id="b-back">← All posts</button>
+        <span class="muted" id="post-state"></span>
+      </div>
+
+      <label class="field"><span>Title</span><input id="f-title" type="text" maxlength="160" autocomplete="off" placeholder="Post title"></label>
+
+      <label class="field"><span>Address</span>
+        <input id="f-slug" type="text" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="made-from-the-title">
+        <small id="slug-note"></small>
+      </label>
+
+      <div class="field"><span>Date and time</span>
+        <div class="when">
+          <input id="f-date" type="date" aria-label="Date">
+          <input id="f-time" type="time" aria-label="Time">
+        </div>
+        <small id="zone-note"></small>
+      </div>
+
+      <div class="field"><span>Cover picture</span>
+        <div class="cover" id="cover">
+          <img id="cover-img" alt="" hidden>
+          <button type="button" id="cover-add">Add cover picture</button>
+          <button type="button" id="cover-remove" hidden>Remove</button>
+        </div>
+        <small>A wide 16:9 picture. It shows at the top of the post, on its card and when the post is shared. Without one, the card uses the first picture in the post.</small>
+      </div>
+
+      <label class="field"><span>Short description</span>
+        <textarea id="f-desc" rows="2" maxlength="300" placeholder="One or two lines for the post card and search"></textarea>
+        <small>Leave it empty and the first lines of the post are used.</small>
+      </label>
+
+      <div class="field"><span>Post</span>
+        <div class="toolbar" role="toolbar" aria-label="Formatting">
+          <button type="button" data-tool="h2" title="Heading">Heading</button>
+          <button type="button" data-tool="h3" title="Subheading">Subheading</button>
+          <button type="button" data-tool="bold" class="t-b" title="Bold">B</button>
+          <button type="button" data-tool="italic" class="t-i" title="Italic">I</button>
+          <button type="button" data-tool="link" title="Link">Link</button>
+          <button type="button" data-tool="quote" title="Quote">“ Quote</button>
+          <button type="button" data-tool="list" title="List">• List</button>
+          <button type="button" data-tool="numbers" title="Numbered list">1. List</button>
+          <button type="button" data-tool="picture" title="Add a picture">Picture</button>
+          <button type="button" data-tool="video" title="Upload a video">Video</button>
+          <button type="button" data-tool="videolink" title="YouTube or Vimeo link">Video link</button>
+        </div>
+        <textarea id="f-body" spellcheck="true" placeholder="Write the post here. An empty line starts a new paragraph."></textarea>
+        <details class="help">
+          <summary>How the formatting works</summary>
+          <p>The buttons add these marks, and you can type them too: <code>## Heading</code>, <code>### Subheading</code>, <code>**bold**</code>, <code>*italic*</code>, <code>[words](https://…)</code> for a link, <code>&gt; </code> for a quote, <code>- </code> or <code>1. </code> for a list. An empty line starts a new paragraph. Pictures and videos sit on their own line as <code>![caption](address)</code>; type a caption between the [ ] if you like.</p>
+        </details>
+      </div>
+
+      <div class="dock" id="dock">
+        <button type="button" class="dock-tab" id="b-tab" aria-label="More options" aria-controls="drawer" aria-expanded="false"></button>
+        <div class="progress" id="progress" hidden>
+          <span class="muted" id="progress-text"></span>
+          <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <div class="dock-row">
+          <button type="button" id="b-preview">Preview</button>
+          <button type="button" class="primary" id="b-publish">Publish</button>
+          <button type="button" class="more" id="b-more" aria-label="More options" aria-controls="drawer" aria-expanded="false">More</button>
+        </div>
+      </div>
+    </section>
+    <input type="file" id="file-input" hidden>
+  </main>
+
+  <div class="ask" id="crop" hidden>
+    <div class="ask-box crop-box" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+      <h2 id="crop-title">Fit the cover picture</h2>
+      <p class="muted">Covers are wide, 16:9. Drag the picture to move it, and use the slider to zoom in.</p>
+      <canvas id="crop-canvas" aria-label="Cover picture, 16:9"></canvas>
+      <label class="zoom"><span class="muted">Zoom</span><input type="range" id="crop-zoom" min="1" max="3" step="0.01" value="1"></label>
+      <div class="btn-row">
+        <button type="button" class="primary" id="crop-ok">Use this</button>
+        <button type="button" id="crop-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="grab" aria-hidden="true"></div>
+    <h2 id="drawer-title">Post options</h2>
+    <p class="muted" id="drawer-state"></p>
+    <a class="btnlike" id="b-view" href="https://blog.ofidcrypt.com/" target="_blank" rel="noopener" hidden>Open on the blog</a>
+    <button type="button" class="danger" id="b-unpublish" hidden>Unpublish</button>
+    <button type="button" id="b-back2">All posts</button>
+    <button type="button" class="close-link" id="b-close-drawer">Close</button>
+  </div>
+
+  <div class="preview" id="preview" hidden>
+    <div class="preview-bar">
+      <strong>Preview</strong>
+      <button type="button" id="b-close-preview">Close preview</button>
+    </div>
+    <iframe id="preview-frame" title="Preview of the post" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </div>
+
+  <div class="ask" id="ask" hidden>
+    <form class="ask-box" role="dialog" aria-modal="true" aria-labelledby="ask-title">
+      <h2 id="ask-title" data-ask-title></h2>
+      <p class="muted" data-ask-text></p>
+      <div data-ask-fields></div>
+      <div class="btn-row">
+        <button type="submit" class="primary" data-ask-ok>OK</button>
+        <button type="button" data-ask-cancel>Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="liquidity/core.js"></script>
+  <script type="module">
+    import { start } from './blog-editor.js';
+    import { demoApi } from './demo-api.js';
+    start(demoApi);
+  </script>
+</body>
+</html>
