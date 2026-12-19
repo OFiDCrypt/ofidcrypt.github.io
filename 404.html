@@ -85,6 +85,8 @@
     (function () {
       var host = location.hostname.toLowerCase().replace(/^www\./, '');
       var OFID = 'https://www.ofidcrypt.com';
+      /* Giddy's addresses take Giddy's email; OFiDCrypt addresses keep OFiDCrypt's */
+      var GMAIL = 'hello@giddys.ca', OMAIL = 'me@ofidcrypt.com';
       var GIDDYS = [
         ["Giddy's home", 'https://giddys.ca/'],
         ['Shop', 'https://shop.giddys.ca/'],
@@ -93,17 +95,17 @@
         ['Redeem a gift', 'https://giddys.ca/redeem.html']
       ];
       var sites = {
-        'giddys.ca':        { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's home", owner: "Giddy's by OFiDCrypt", links: GIDDYS },
-        'shop.giddys.ca':   { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's Shop", owner: "Giddy's by OFiDCrypt", links: GIDDYS },
-        'blinko.giddys.ca': { name: "Giddy's Blinko", logo: '/brands/ofidcrypt/media/blinko-logo.webp', home: "Back to Giddy's Blinko", owner: "Giddy's by OFiDCrypt", links: GIDDYS },
-        'docs.ofidcrypt.com': { name: 'OFiDCrypt Docs', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'Back to the docs', owner: 'OFiDCrypt',
+        'giddys.ca':        { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's home", owner: "Giddy's by OFiDCrypt", email: GMAIL, links: GIDDYS },
+        'shop.giddys.ca':   { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's Shop", owner: "Giddy's by OFiDCrypt", email: GMAIL, links: GIDDYS },
+        'blinko.giddys.ca': { name: "Giddy's Blinko", logo: '/brands/ofidcrypt/media/blinko-logo.webp', home: "Back to Giddy's Blinko", owner: "Giddy's by OFiDCrypt", email: GMAIL, links: GIDDYS },
+        'docs.ofidcrypt.com': { name: 'OFiDCrypt Docs', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'Back to the docs', owner: 'OFiDCrypt', email: OMAIL,
           links: [['Docs home', '/'], ['OFiDCrypt home', OFID + '/'], ["Giddy's", 'https://giddys.ca/'], ['Privacy policy', OFID + '/docs/privacy-policy.html']] }
       };
       /* The coin domains open the tokens page on giddys.ca */
       ['cadgold.ca', 'expb.ca', 'expb.fun', 'giddydollar.com', 'giddydollar.ca'].forEach(function (d) {
-        sites[d] = { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's tokens", owner: "Giddy's by OFiDCrypt", links: GIDDYS };
+        sites[d] = { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's tokens", owner: "Giddy's by OFiDCrypt", email: GMAIL, links: GIDDYS };
       });
-      var site = sites[host] || { name: 'OFiDCrypt', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'Back to OFiDCrypt home', owner: 'OFiDCrypt',
+      var site = sites[host] || { name: 'OFiDCrypt', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'Back to OFiDCrypt home', owner: 'OFiDCrypt', email: OMAIL,
         links: [["Giddy's", 'https://giddys.ca/'], ['Shop', 'https://shop.giddys.ca/'], ['Blinko', 'https://blinko.giddys.ca/'], ['Tokens', 'https://giddys.ca/tokens'], ['Redeem a gift', '/redeem.html'], ['Privacy policy', '/docs/privacy-policy.html']] };
 
       document.getElementById('brand-name').textContent = site.name;
@@ -113,7 +115,9 @@
       document.getElementById('owner').textContent = site.owner;
       document.title = 'Page not found | ' + site.name;
       document.getElementById('path').textContent = location.host + location.pathname;
-      document.getElementById('report').href = 'mailto:me@ofidcrypt.com?subject=' + encodeURIComponent('Broken link: ' + location.host + location.pathname);
+      var report = document.getElementById('report');
+      report.href = 'mailto:' + site.email + '?subject=' + encodeURIComponent('Broken link: ' + location.host + location.pathname);
+      report.textContent = 'Tell us at ' + site.email;
 
       document.querySelectorAll('[data-links]').forEach(function (nav) {
         site.links.forEach(function (l) {
