@@ -31,18 +31,14 @@
 <body>
     <div class="container">
         <div class="spinner"></div>
-        <h2>Completing connection</h2>
-        <p>Please wait while we sync your wallet...</p>
+        <h2>Back to your wallet</h2>
+        <p>One moment...</p>
     </div>
 
     <script>
-        // The SDK will automatically detect the 'code' parameter in the URL
-        // when it initializes on your main page. We simply redirect back
-        // to the wallet page immediately.
-        window.addEventListener('load', () => {
-            const searchParams = window.location.search;
-            window.location.replace('/wallet.html' + searchParams);
-        });
+        // Old sign-in return page. Sign-in now happens inside the wallet app,
+        // so this only sends people back to the wallet page.
+        window.location.replace('/wallet.html');
     </script>
 </body>
 </html>

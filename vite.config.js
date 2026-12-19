@@ -19,7 +19,7 @@ export default defineConfig(({ command }) => {
         },
 
         optimizeDeps: {
-            include: ['@phantom/browser-sdk', 'buffer'],
+            include: ['buffer'],
             force: true
         },
 
@@ -60,7 +60,7 @@ export default defineConfig(({ command }) => {
                         ignore: [
                             'js/webapp/wallet.js',
                             'js/webapp/shop.js',
-                            'js/webapp/swapUtils.js'
+                            'js/webapp/swap-engine.js'
                         ]
                     },
                     { src: 'docs', dest: '.' },
