@@ -199,15 +199,17 @@ test('the gold chance rises when the player is behind, falls when ahead, and sta
 
 test('a card is worth its power and defense added together, and cards are the biggest prizes', () => {
   GB.CONFIG.card.kinds.forEach(k => assert.equal(k.points, k.power + k.defense));
-  assert.deepEqual(GB.CONFIG.card.kinds.map(k => k.points), [825, 1650, 2000]);
+  assert.deepEqual(GB.CONFIG.card.kinds.map(k => k.points), [825, 1650, 2000, 2000, 1650, 1500, 950, 825]);   // the same numbers as the points engine catalog
   const gold = GB.CONFIG.coin.kinds.find(k => k.rare).points;
   assert.ok(GB.CONFIG.card.kinds.every(k => k.points > gold), 'every card pays more than a gold coin');
 });
 
 test('cards are labelled common, uncommon and rare, in step with how often they drop', () => {
   const kinds = GB.CONFIG.card.kinds;
-  assert.deepEqual(kinds.map(k => [k.id, k.rarityLabel, k.points]), [['bahbreh', 'Common', 825], ['armoured', 'Uncommon', 1650], ['laine', 'Rare', 2000]]);
-  assert.ok(kinds[0].weight > kinds[1].weight && kinds[1].weight > kinds[2].weight, 'rarer cards drop less often');
+  assert.deepEqual(kinds.map(k => [k.id, k.rarityLabel, k.points]), [['bahbreh', 'Common', 825], ['armoured', 'Uncommon', 1650], ['laine', 'Rare', 2000],
+    ['hero-giddy', 'Rare', 2000], ['hero-buster', 'Uncommon', 1650], ['hero-rex', 'Uncommon', 1500], ['hero-grampa', 'Common', 950], ['hero-tokin-junior', 'Common', 825]]);
+  const weight = { common: 5, uncommon: 2, rare: 1 };   // every card of a rarity drops as often as the others of that rarity (5 : 2 : 1)
+  kinds.forEach(k => assert.equal(k.weight, weight[k.rarity], k.id));
 });
 
 test('rarity styles: every card kind has a style, and the rarer the card the bigger, longer and fancier its reveal', () => {

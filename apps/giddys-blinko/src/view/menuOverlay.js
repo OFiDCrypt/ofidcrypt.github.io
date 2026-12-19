@@ -10,11 +10,12 @@
 
   class MenuOverlay {
     /** themes = list of theme objects, index = first one shown, onStart(), onChange(theme). */
-    constructor(scene, { themes, index, onStart, onChange, onCards, profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes }) {
+    constructor(scene, { themes, index, onStart, onChange, onCards, profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes, onSyncInfo }) {
       this.scene = scene;
       this.themes = themes;
       this.index = index;
       this.onChange = onChange;
+      this.onSyncInfo = onSyncInfo;
       this.swipe = new GB.Swipe();
       const theme = themes[index];
       const style = { color: '#ffffff', align: 'center' };
@@ -36,7 +37,7 @@
       this.buildGain();
       this.topBar = new GB.MenuTopBar(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes });
 
-      const parts = [this.dim, this.title, this.avatar, this.ring, this.lockBadge, this.lockIcon, this.name, this.blurb, ...this.startButton.parts, ...this.cardsButtonUi.parts, ...this.gain.parts, this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.hintText, ...this.topBar.parts];
+      const parts = [this.dim, this.title, this.avatar, this.ring, this.lockBadge, this.lockIcon, this.name, this.blurb, ...this.startButton.parts, ...this.cardsButtonUi.parts, ...this.gain.parts, this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.noteText, ...this.noteInfo.parts, this.hintText, ...this.topBar.parts];
       if (themes.length > 1) parts.push(...this.dots.parts, this.left, this.right);
       this.container = scene.add.container(0, 0, parts).setDepth(10);
       this.refreshText();
@@ -167,12 +168,16 @@
 
     /** Best time and best score: two columns, a small label over a bigger gold number that glows softly, and the hint line under them. */
     buildBest() {
-      const label = (x, s) => this.text(x, 571, s, { fontSize: '12px', color: '#c9bdf0' });
-      const value = x => this.text(x, 591, '', { fontSize: '24px', fontStyle: 'bold', color: GB.CONFIG.menu.bestColor, stroke: '#3a1d00', strokeThickness: 4 });
+      const label = (x, s) => this.text(x, 569, s, { fontSize: '12px', color: '#c9bdf0' });
+      const value = x => this.text(x, 589, '', { fontSize: '24px', fontStyle: 'bold', color: GB.CONFIG.menu.bestColor, stroke: '#3a1d00', strokeThickness: 4 });
       // Three columns: best time, the win / loss record, best score.
       this.bestTimeLabel = label(62, 'BEST TIME'); this.bestTime = value(62);
       this.recordLabel = label(180, 'RECORD'); this.recordValue = value(180);
       this.bestScoreLabel = label(298, 'BEST SCORE'); this.bestScore = value(298);
+      // The sync note under them (core/syncNote.js): whose numbers these are, in the labels' style, with the shared "?" beside it.
+      this.noteText = label(GB.CONFIG.width / 2, '');
+      this.noteInfo = GB.ui.infoButton(this.scene, GB.CONFIG.width / 2, 610, { size: 18, onClick: () => { if (this.note && this.onSyncInfo) this.onSyncInfo(this.note); } });
+      this.noteText.setY(610);
       this.hintText = this.text(GB.CONFIG.width / 2, 626, this.themes.length > 1 ? 'Swipe to choose a character' : '', { fontSize: '13px' });
     }
 
@@ -321,6 +326,40 @@
       if (this.recordValue.setShadow) this.recordValue.setShadow(0, 0, color, s.played ? 8 : 0, false, s.played);
     }
 
+    /** New all-time best time and score while the home screen is showing (the account's figures arrived, or went back to this phone's). */
+    setBest(bestTime, bestScore) {
+      this.allTime = Object.assign(this.allTime || {}, { bestTime, bestScore });
+      if (!this.charStats) this.paintBest(bestTime, bestScore);
+    }
+
+    /** Whose numbers these are: `stats` from bridge.homeStats(). A tapped character's records are always this phone's, so they show the phone note. */
+    setSyncNote(stats) {
+      this.allTime = Object.assign(this.allTime || {}, { note: GB.SyncNote.describe(stats) });
+      this.paintNote(this.charStats ? this.charNote() : this.allTime.note);
+    }
+
+    charNote() { return GB.SyncNote.describe({ source: 'phone', hasAccounts: !!(this.scene.bridge && this.scene.bridge.hasAccounts) }); }
+
+    /** The label centred with its "?" just after it; nothing at all when there is nothing to say. The "?" takes the menu look's colours. */
+    paintNote(note) {
+      this.note = note || null;
+      const on = !!(note && note.label);
+      this.noteText.setText(on ? note.label : '').setVisible(on);
+      this.noteInfo.setVisible(on);
+      if (!on) return;
+      const size = 18, gap = 6, w = typeof this.noteText.width === 'number' ? this.noteText.width : 0, cx = GB.CONFIG.width / 2;
+      this.noteText.setX(cx - (w + gap + size) / 2 + w / 2);
+      this.noteInfo.setPosition(cx + (w + gap + size) / 2 - size / 2, this.noteText.y);
+      this.noteInfo.paint(this.noteTokens());
+    }
+
+    /** Dark tokens of the chosen card back theme (the home screen is always dark), or Blinko Legacy's when that menu look is on. */
+    noteTokens() {
+      const scene = this.scene, b = scene.bridge;
+      if (GB.Tokens.menuTheme(scene) === 'legacy') return GB.Tokens.legacy(this.theme.colors.menuButton);
+      return GB.Tokens.resolve({ dark: true, themeId: b && b.selectedTheme ? b.selectedTheme() : '' });
+    }
+
     /** Shows how many different cards the player has, e.g. CARDS 2/3. */
     setCardCount(have, total) { this.cardsButtonUi.setLabel(`CARDS  ${have}/${total}`); }
 
@@ -355,6 +394,7 @@
       [this.bestTimeLabel, this.recordLabel, this.bestScoreLabel].forEach(l => l.setColor(color));
       this.paintBest(c.bestTime, c.bestScore);
       this.paintRecord({ wins: c.wins, losses: c.losses });
+      this.paintNote(this.charNote());
       if (scene.tweens && scene.tweens.add) {
         const clock = this.charStats.clock;
         scene.tweens.add({ targets: clock, t: 1, duration: GB.CONFIG.menu.charStatsMs, onComplete: () => { if (this.charStats && this.charStats.clock === clock) this.endCharStats(); } });
@@ -371,6 +411,7 @@
       const t = this.allTime;
       this.paintBest(t.bestTime, t.bestScore);
       if (t.rec) this.paintRecord(t.rec);
+      if ('note' in t) this.paintNote(t.note);
     }
 
     /** A slow, soft glow breathing on the best numbers (only the ones that have a value; off when motion is off). */
@@ -393,10 +434,11 @@
       if (!Number.isFinite(this.title.baseY)) this.title.baseY = this.title.y;
       this.title.setY(this.title.baseY + (this.title.noLift ? 0 : GB.View.titleLift()));
       this.topBar.parts.forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + top); });
-      [this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore].forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + bottom); });
+      [this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.noteText].forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + bottom); });
       if (!Number.isFinite(this.hintText.baseY)) this.hintText.baseY = this.hintText.y;
       this.hintText.setY(this.hintText.baseY + bottom + GB.View.hintLift());   // under the ground line, above the home indicator
       this.centre();
+      this.noteInfo.setPosition(this.noteInfo.x, this.noteText.y);   // the "?" stays on the note's line
     }
 
     /**
@@ -419,7 +461,7 @@
       const top = Math.min(...block.map(b => b.top)), bot = Math.max(...block.map(b => b.bottom));
       const gapTop = 523 + 25 + sh, gapBottom = span(this.hintText).top + sh;   // from under the CARDS button (its middle 523, 50 tall) to the top of the hint line ("Swipe to choose a character")
       const lift = GB.clamp((top + bot) / 2 + sh - (gapTop + gapBottom) / 2, 0, 60);
-      [this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore].forEach(o => o.setY(o.y - lift));
+      [this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.noteText].forEach(o => o.setY(o.y - lift));
     }
 
     /** The four top buttons pop (see MenuTopBar.pop). */

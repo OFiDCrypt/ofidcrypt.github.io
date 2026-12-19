@@ -15,10 +15,12 @@
  *     updateCheck: false,               // optional: turn off the NEW VERSION banner (a host that updates the game itself)
  *     onLoadFail: info => true,         // optional: the game could not finish loading ({ reason: 'offline'|'slow'|'files', files }); return true to show your own screen, else the game shows TRY AGAIN
  *     splash: false,                    // optional: skip the Liquidity UX Games intro; sponsors: [{ name, image }] adds sponsor slides
- *     profile: { id, name, avatarUrl, level, points, stats, cards, canLink, canDelete, nudge }, // optional: who is playing (shown on the home screen; omit for "Guest").
+ *     profile: { id, name, avatarUrl, level, points, stats, cards, canLink, canDelete, nudge, offline, syncedAt, pending }, // optional: who is playing (shown on the home screen; omit for "Guest").
  *                                       // Later: game.setProfile(profile) (null = back to guest). stats { wins, losses, bestTime, bestScore } and cards { cardId: count } are the account's
  *                                       // figures (the Account drawer shows them in place of this device's); canLink / canDelete / canShare show the LINK ANOTHER APP, DELETE ACCOUNT and leaderboard-switch buttons (onLeaderboards says if it is on; note adds a plain line);
- *                                       // nudge: true adds the line asking the player to link Trip Sheet.
+ *                                       // nudge: true adds the line asking the player to link Trip Sheet. offline: true + syncedAt (ms) = these are the last synced figures (no
+ *                                       // connection now); pending = counted rounds not yet confirmed. The home screen's sync note (core/syncNote.js) shows them.
+ *     accounts: true,                   // optional: the host offers accounts (a points module is plugged in); the "This phone only" note then offers to sign in
  *     client: 'web',                    // optional: 'web' (default) | 'ios' | 'android': which kind of app this is. The standalone page reads it from its own mount options and tells the points engine (X-Client)
  *     leaderboard: query => rows,      // optional: query = { metric: 'points'|'time', period: 'all'|'week' };
  *                                       // return (or resolve) rows [{ rank, name, value, isYou }]. Without it the game shows this device's own best rounds.
@@ -153,6 +155,23 @@
 
     /** Rounds played on this device, from the host's storage if it keeps them. */
     getResults() { return typeof this.storage.getResults === 'function' ? this.storage.getResults() : this.local.getResults(); }
+
+    /** True when the host offers accounts (the points module is plugged in: mount option `accounts: true`). Without it there is nothing to sign in to. */
+    get hasAccounts() { return this.options.accounts === true; }
+
+    /**
+     * The three home-screen numbers and where they come from, for the home screen, the Account drawer and the sync note (core/syncNote.js).
+     * Signed in with the account's figures (profile.stats): the account's, also offline (the host passes the last synced profile with offline: true and
+     * syncedAt). Otherwise this phone's own. The two are never added together. pending = counted rounds the host has not had confirmed yet.
+     * -> { source: 'account' | 'phone', bestTime, bestScore, record: { wins, losses }, offline, syncedAt, pending, hasAccounts }
+     */
+    homeStats() {
+      const p = this.profile, st = p && p.id && p.stats && typeof p.stats === 'object' ? p.stats : null;
+      const base = { pending: p && +p.pending > 0 ? +p.pending : 0, hasAccounts: this.hasAccounts };
+      if (st) return { ...base, source: 'account', bestTime: +st.bestTime || 0, bestScore: +st.bestScore || 0, record: { wins: +st.wins || 0, losses: +st.losses || 0 }, offline: p.offline === true, syncedAt: +p.syncedAt || 0 };
+      const rec = this.getRecord() || {};
+      return { ...base, source: 'phone', bestTime: +this.storage.getBestTime() || 0, bestScore: this.bestScore(), record: { wins: +rec.wins || 0, losses: +rec.losses || 0 }, offline: false, syncedAt: 0 };
+    }
 
     /** The highest points of any round on this device (0 if none yet): the best score. */
     bestScore() { return this.getResults().reduce((best, r) => Math.max(best, +r.points || 0), 0); }

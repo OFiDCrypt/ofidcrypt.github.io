@@ -47,21 +47,13 @@
     // ---- the numbers, as ready-to-show text -------------------------------------------------------------------------------------------------------
 
     figures() {
-      const b = this.scene.bridge, st = this.accountStats();
-      const time = st ? st.bestTime : b.storage.getBestTime && b.storage.getBestTime(), score = st ? st.bestScore : b.bestScore ? b.bestScore() : 0;
-      const rec = st ? { wins: +st.wins || 0, losses: +st.losses || 0 } : (b.getRecord && b.getRecord()) || { wins: 0, losses: 0 }, rounds = rec.wins + rec.losses;
+      const h = this.scene.bridge.homeStats(), time = h.bestTime, score = h.bestScore, rec = h.record, rounds = rec.wins + rec.losses;   // the same numbers as the home screen
       return {
         time: time ? `${Number(time).toFixed(2)}s` : '\u2014',
         record: rounds ? `${rec.wins}\u2013${rec.losses}` : '\u2014',
         score: score ? Number(score).toLocaleString('en-US') : '\u2014',
         note: rounds ? `${Math.round(100 * rec.wins / rounds)}% of ${rounds} round${rounds === 1 ? '' : 's'} won` : 'No rounds yet. Play one!',
       };
-    }
-
-    /** The account's own figures (counted, replay-checked rounds) when a signed-in host passes them as profile.stats; otherwise null and this device's are shown. */
-    accountStats() {
-      const p = this.scene.bridge.profile;
-      return p && p.id && p.stats && typeof p.stats === 'object' ? p.stats : null;
     }
 
     cardsFound() {
@@ -94,7 +86,7 @@
       let y = this.profileCard(parts, 0, profile, signed);
       if (signed && profile && (profile.canLink || profile.canDelete || profile.canShare)) y = this.accountCard(parts, y + gap, profile);
       if (!signed) { y = this.signInCard(parts, y + gap); y = this.benefitsCard(parts, y + gap); }
-      y = this.recordCard(parts, y + gap, signed);
+      y = this.recordCard(parts, y + gap);
       y = this.rankCard(parts, y + gap);
       y = this.cardsCard(parts, y + gap, signed);
       y = this.backCard(parts, y + gap);
@@ -238,11 +230,12 @@
       });
     }
 
-    recordCard(parts, y, signed) {
+    recordCard(parts, y) {
       const u = n => this.u(n), f = this.figures();
       return this.block(parts, y, (top, out) => {
         let at = top;
-        if (!(signed && this.accountStats())) { out.push(this.label(u(12), at, 'This device')); at += u(22); }
+        const note = GB.SyncNote.describe(this.scene.bridge.homeStats());   // whose numbers these are, in the home screen's words ("This phone only", "Last synced 4:20 PM", "Points pending")
+        if (note) { out.push(this.label(u(12), at, note.label)); at += u(22); }
         const colW = (this.cw - u(24)) / 3;
         [['Best time', f.time], ['Record', f.record], ['Best score', f.score]].forEach(([l, v], i) => {
           const cx = u(12) + colW * (i + 0.5);

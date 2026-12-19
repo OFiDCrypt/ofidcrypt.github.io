@@ -6,9 +6,10 @@
   'use strict';
 
   class NoticeScreen extends GB.OverlayScreen {
+    /** action: { label, onClick } adds one button under a plain message (the sync note's CREATE ACCOUNT OR SIGN IN). */
     /** level: a number shows the player's level ribbon on the left of the card, with `headline` as the heading above it and `lead` as the card's bold line. */
-    show(theme, { title, message, headline, icon, level, lead, stats, entries }, opts) {
-      this.content = { title, message, headline, icon, level, lead, stats, entries };
+    show(theme, { title, message, headline, icon, level, lead, stats, entries, action }, opts) {
+      this.content = { title, message, headline, icon, level, lead, stats, entries, action };
       this.open(theme, opts);
     }
 
@@ -126,7 +127,14 @@
       const h = msg.height + 2 * pad;
       this.messageText = msg.parts[0];
       this.contentH = h;
-      return [this.card(0, 0, this.cw, h), ...msg.parts];
+      const parts = [this.card(0, 0, this.cw, h), ...msg.parts];
+      if (c.action && c.action.label) {   // one button under the card, the drawers' own chip
+        const bh = this.u(44);
+        this.actionChip = this.chip(this.cw / 2, h + this.u(12) + bh / 2, this.cw, bh, c.action.label, { on: true, size: 13, onClick: c.action.onClick });
+        parts.push(...this.actionChip.parts);
+        this.contentH = h + this.u(12) + bh;
+      } else this.actionChip = null;
+      return parts;
     }
   }
 
