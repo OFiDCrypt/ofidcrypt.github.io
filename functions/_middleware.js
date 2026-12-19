@@ -22,6 +22,12 @@
 //                                     shows another site's page for now, so search engines don't count it twice.
 //   from:      ['https://...']        addresses written into the page's share tags that should be swapped
 //                                     for this domain (so a shared link shows this domain).
+//   head:      { title, description, siteName, jsonld }
+//                                     the domain's own name and description for search engines and AI answers,
+//                                     written into the front page's head (title, description, share tags and
+//                                     schema.org data) without changing the page's own files.
+//   verify:    'code'                 Google Search Console's HTML tag code for this domain, if you verify
+//                                     that way. Verifying with a DNS TXT record in Cloudflare needs nothing here.
 // A domain that isn't listed (www.ofidcrypt.com, the pages.dev address) gets the normal site as it is.
 
 // The main site's own address: pages that a listed domain merely passes through point here as the real copy.
@@ -29,9 +35,15 @@ export const MAIN = 'https://www.ofidcrypt.com';
 
 export const SITES = {
   'ofidcrypt.com':           { redirect: 'www.ofidcrypt.com' },
-  'blinko.giddys.ca':        { folder: '/apps/giddys-blinko/', from: ['https://GiddysBlinko.com', 'https://giddysblinko.com'] }, // Giddy's Blinko game
+  'blinko.giddys.ca':        { folder: '/apps/giddys-blinko/', from: ['https://GiddysBlinko.com', 'https://giddysblinko.com'], // Giddy's Blinko game
+    head: {
+      title: "Giddy's Blinko | Free tap-and-drop game from Giddy's",
+      description: "Giddy's Blinko is a free tap-and-drop game from Giddy's. Drop balls past spinning bars and spikes, catch 30 and collect the holo cards.",
+      siteName: "Giddy's",
+      jsonld: {"@context": "https://schema.org", "@type": "VideoGame", "name": "Giddy's Blinko", "url": "https://blinko.giddys.ca/", "description": "A free tap-and-drop game from Giddy's. Drop balls past spinning bars and spikes, catch 30 and collect the holo cards.", "image": "https://blinko.giddys.ca/assets/share/giddys-blinko-share.png", "genre": "Casual", "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "playMode": "SinglePlayer", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}, "publisher": {"@type": "Organization", "name": "Giddy's", "url": "https://giddys.ca/"}, "sameAs": ["https://x.com/giddysblinko"]},
+    } },
   'shop.giddys.ca':          { page: '/shop', from: ['https://www.ofidcrypt.com'] },          // Giddy's Shop
-  'giddys.ca':               { page: '/', canonical: 'https://www.ofidcrypt.com/' },          // Giddy's home: not built yet, shows the main home
+  'giddys.ca':               { page: '/giddys/' },                                             // Giddy's home (giddys/index.html)
   'www.giddys.ca':           { redirect: 'giddys.ca' },
   'commerce.ofidcrypt.com':  { page: '/', canonical: 'https://www.ofidcrypt.com/' },          // OFiDCrypt Commerce: not built yet, shows the main home
 };
@@ -86,11 +98,25 @@ function retag(res, site, host, pathname) {
   if (!type.includes('text/html') || typeof HTMLRewriter === 'undefined') return res;
   const t = tagsFor(site, host, pathname);
   let hasCanonical = false;
+  const front = pathname === '/' || pathname === '/index.html';
+  const h = front ? site.head : null;
+  const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const set = (value) => ({ element(el) { if (value) el.setAttribute('content', value); } });
+  const extra = [];
+  if (h?.jsonld) extra.push(`<script type="application/ld+json">${JSON.stringify(h.jsonld).replace(/</g, '\\u003c')}</script>`);
+  if (site.verify && front) extra.push(`<meta name="google-site-verification" content="${esc(site.verify)}">`);
   return new HTMLRewriter()
+    .on('title', { element(el) { if (h?.title) el.setInnerContent(h.title); } })
+    .on('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]', set(h?.description))
+    .on('meta[property="og:title"], meta[name="twitter:title"]', set(h?.title))
+    .on('meta[property="og:site_name"]', set(h?.siteName))
     .on('link[rel="canonical"]', { element(el) { hasCanonical = true; el.setAttribute('href', t.canonical); } })
     .on('meta[property="og:url"]', { element(el) { el.setAttribute('content', t.canonical); } })
     .on('meta[property="og:image"], meta[name="twitter:image"]', { element(el) { el.setAttribute('content', t.swap(el.getAttribute('content'))); } })
-    .on('head', { element(el) { el.onEndTag((end) => { if (!hasCanonical) end.before(`<link rel="canonical" href="${t.canonical}">`, { html: true }); }); } })
+    .on('head', { element(el) { el.onEndTag((end) => {
+      if (!hasCanonical) end.before(`<link rel="canonical" href="${esc(t.canonical)}">`, { html: true });
+      for (const x of extra) end.before(x, { html: true });
+    }); } })
     .transform(res);
 }
 

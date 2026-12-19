@@ -70,6 +70,7 @@ export default defineConfig(({ command }) => {
                     { src: 'brands', dest: '.' },
                     { src: 'liquidity', dest: '.' },
                     { src: 'stores', dest: '.' },
+                    { src: 'giddys', dest: '.' },
                     // Giddy's Blinko and other Liquidity apps (the phone app projects in mobile/ and the tests stay out)
                     { src: ['apps/**', '!apps/**/mobile/**', '!apps/**/tests/**', '!apps/**/node_modules/**'], dest: '.' },
                     { src: 'promote', dest: '.' },

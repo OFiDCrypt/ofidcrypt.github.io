@@ -11,7 +11,7 @@ writeFileSync(copy, readFileSync(new URL('../functions/_middleware.js', import.m
 const { onRequest, plan, siteFor, tagsFor, robotsFor, sitemapFor, SITES } = await import(copy);
 
 // Pretend build: a few files, and Pages' habit of redirecting /x/index.html to /x/ and serving /shop for shop.html.
-const FILES = new Set(['/', '/shop', '/brands/ofidcrypt/brand.css', '/apps/giddys-blinko/', '/apps/giddys-blinko/src/main.js', '/apps/giddys-blinko/sw.js', '/favicon.png']);
+const FILES = new Set(['/', '/shop', '/brands/ofidcrypt/brand.css', '/apps/giddys-blinko/', '/apps/giddys-blinko/src/main.js', '/apps/giddys-blinko/sw.js', '/favicon.png', '/giddys/']);
 const ASSETS = {
   async fetch(req) {
     const u = new URL(req.url);
@@ -35,7 +35,7 @@ const checks = [
   ['https://shop.giddys.ca/', 200, 'file /shop'],
   ['https://shop.giddys.ca/brands/ofidcrypt/brand.css', 200, 'file /brands/ofidcrypt/brand.css'],
   ['https://SHOP.giddys.ca/', 200, 'file /shop'],
-  ['https://giddys.ca/', 200, 'file /'],
+  ['https://giddys.ca/', 200, 'file /giddys/'],
   ['https://commerce.ofidcrypt.com/', 200, 'file /'],
   ['https://ofidcrypt.com/', 301, null],
   ['https://www.giddys.ca/', 301, null],
@@ -68,7 +68,8 @@ assert.equal((await run('https://www.giddys.ca/')).location, 'https://giddys.ca/
 // robots.txt and sitemap.xml per domain
 assert.match((await run('https://blinko.giddys.ca/robots.txt')).body, /Sitemap: https:\/\/blinko\.giddys\.ca\/sitemap\.xml/);
 assert.match((await run('https://shop.giddys.ca/sitemap.xml')).body, /<loc>https:\/\/shop\.giddys\.ca\/<\/loc>/);
-assert.doesNotMatch((await run('https://giddys.ca/robots.txt')).body, /Sitemap/);
+assert.doesNotMatch((await run('https://commerce.ofidcrypt.com/robots.txt')).body, /Sitemap/);
+assert.match((await run('https://giddys.ca/sitemap.xml')).body, /<loc>https:\/\/giddys\.ca\/<\/loc>/);
 assert.equal(sitemapFor(SITES['commerce.ofidcrypt.com'], 'commerce.ofidcrypt.com'), null);
 
 // Share and search tags
@@ -79,7 +80,16 @@ assert.equal(tagsFor(SITES['shop.giddys.ca'], 'shop.giddys.ca', '/bouncyball').c
 const blinko = tagsFor(SITES['blinko.giddys.ca'], 'blinko.giddys.ca', '/');
 assert.equal(blinko.canonical, 'https://blinko.giddys.ca/');
 assert.equal(blinko.swap('https://GiddysBlinko.com/assets/share/giddys-blinko-share.png'), 'https://blinko.giddys.ca/assets/share/giddys-blinko-share.png');
-assert.equal(tagsFor(SITES['giddys.ca'], 'giddys.ca', '/').canonical, 'https://www.ofidcrypt.com/');
-assert.equal(robotsFor(SITES['giddys.ca'], 'giddys.ca'), 'User-agent: *\nAllow: /\n');
+assert.equal(tagsFor(SITES['giddys.ca'], 'giddys.ca', '/').canonical, 'https://giddys.ca/');
+assert.equal(tagsFor(SITES['commerce.ofidcrypt.com'], 'commerce.ofidcrypt.com', '/').canonical, 'https://www.ofidcrypt.com/');
+assert.equal(robotsFor(SITES['commerce.ofidcrypt.com'], 'commerce.ofidcrypt.com'), 'User-agent: *\nAllow: /\n');
+assert.equal(SITES['blinko.giddys.ca'].head.siteName, "Giddy's");
 
-console.log(`host routing: ${checks.length + 16} checks passed`);
+// The shop's schema.org prices must match the store data, or search results show old prices
+const store = JSON.parse(readFileSync(new URL('../stores/giddys/store.json', import.meta.url)));
+const shopHtml = readFileSync(new URL('../shop.html', import.meta.url), 'utf8');
+const ld = JSON.parse(shopHtml.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+const listed = ld['@graph'].find((n) => n['@type'] === 'ItemList').itemListElement.map((e) => [e.item.name, Number(e.item.offers.price)]);
+assert.deepEqual(listed, store.products.map((p) => [p.title, p.price]), 'shop.html schema.org prices differ from stores/giddys/store.json');
+
+console.log(`host routing: ${checks.length + 21} checks passed`);
