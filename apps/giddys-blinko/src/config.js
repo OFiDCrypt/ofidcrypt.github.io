@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.0.0';
-  GB.BUILD = 44;   // counts up by one with every push to GitHub (43 had gone out before this one) (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 45;   // counts up by one with every push to GitHub (44 had gone out before this one) (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -253,8 +253,11 @@
     //  productionHosts: on these sites the address trick ?unlock=all / ?unlock=rex is ignored (it only works on localhost and test addresses, such as site-beta).
     stamp: '\u00a9 2026 OFiDCrypt',   // the copyright line centred under the BACK button in every drawer, in every theme, in the style of Trip Sheet's menu footer ('' hides it); the core's official copyright text will replace it
     menuTheme: 'legacy',   // the look of the drawers when nothing else is chosen: 'legacy' (Blinko Legacy: the original purple menus and pill buttons, the default for now) or 'liquidity' (core Gold). Players switch with the BLINKO tile; a mount option menuTheme or a saved choice overrides it
-    access: { lockedCharacters: ['buster', 'rex'], productionHosts: ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'www.giddysblinko.ca'] },
+    access: { lockedCharacters: ['buster', 'rex'], productionHosts: ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'www.giddysblinko.ca', 'blinko.giddys.ca'] },
 
+    // The points engine (team 2's server). Only src/engineHost.js talks to it; the game itself never does. ticketCount = counted-round tickets kept on the phone.
+    // nudgePoints = from this many points on, the Account drawer gently suggests linking Trip Sheet (a cleared phone would otherwise lose the account).
+    engine: { url: 'https://points-engine-production-7298f7d8.up.railway.app', ticketCount: 5, nudgePoints: 1000 },
     pulse: { serverFile: 'manifest.webmanifest', serverUrl: 'https://giddy-key-swaps-production.up.railway.app/', solanaHealthUrl: 'https://giddy-key-swaps-production.up.railway.app/api/solana-health', solanaRpc: 'https://api.mainnet-beta.solana.com', timeoutMs: 6000, everyMs: 20000 },   // the Account drawer's Pulse box: which file proves the site is up, which Solana RPC to ask, how long to wait, how often to re-check while open
     update: { everyMs: 300000 },   // how often the game looks for a newer build while it is open (the NEW VERSION banner); also on open, on coming to the front and when back online
     loadTimeoutMs: 25000,   // the game must finish loading within this long, else the load error screen (TRY AGAIN) shows

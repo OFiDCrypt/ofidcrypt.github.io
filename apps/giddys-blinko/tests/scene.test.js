@@ -1016,13 +1016,63 @@ test('Account drawer: a guest sees sign-in buttons, the record, cards and charac
   assert.equal(scene.account.cardBackName(), 'Blinko Original');
   const chips = [];
   const orig = scene.account.chip.bind(scene.account);
-  scene.account.chip = (...a) => { const c = orig(...a); chips.push(c); return c; };
+  scene.account.chip = (...a) => { const c = orig(...a); c.firstLabel = a[4]; chips.push(c); return c; };
   scene.account.render();
-  assert.equal(chips.length, 5, 'two sign-in buttons, then the leaderboard, collection and theme store buttons');
-  const trip = chips[0];
+  assert.equal(chips.length, 6, 'PLAY FOR POINTS and two partner buttons, then the leaderboard, collection and theme store buttons');
+  assert.equal(chips[0].firstLabel, 'PLAY FOR POINTS');
+  scene.account.signIn('new', chips[0]);
+  assert.deepEqual(asked.pop(), ['sign-in', 'new']);
+  assert.equal(chips[0].label.text, 'COMING SOON');
+  const trip = chips[1];
   scene.account.signIn('trip-sheet', trip);
   assert.deepEqual(asked.pop(), ['sign-in', 'trip-sheet']);
   assert.equal(trip.label.text, 'COMING SOON');
+});
+
+test('Account drawer: a signed-in player gets LINK TRIP SHEET and DELETE ACCOUNT only when the host allows them, the nudge line, and the account record and cards', () => {
+  const asked = [];
+  const profile = { id: 'p1', name: 'Pat', level: 3, points: 2500, canLink: true, canDelete: true, nudge: true,
+    stats: { rounds: 10, wins: 6, losses: 4, bestTime: 41.5, bestScore: 12345 }, cards: { bahbreh: 2 } };
+  const { scene } = setup({ profile, onAction: (name) => { asked.push(name); return true; } });
+  scene.account.show(scene.theme);
+  const chips = [];
+  const orig = scene.account.chip.bind(scene.account);
+  scene.account.chip = (...a) => { const c = orig(...a); c.firstLabel = a[4]; chips.push(c); return c; };
+  scene.account.render();
+  assert.deepEqual(chips.slice(0, 2).map(c => c.firstLabel), ['LINK TRIP SHEET', 'DELETE ACCOUNT']);
+  assert.equal(chips.length, 5, 'link, delete, then the leaderboard, collection and theme store buttons');
+  scene.account.accountAction('link-code', chips[0]); scene.account.accountAction('delete-account', chips[1]);
+  assert.deepEqual(asked, ['link-code', 'delete-account']);
+  const f = scene.account.figures();
+  assert.deepEqual([f.time, f.record, f.score], ['41.50s', '6\u20134', '12,345'], 'the account figures, not this device');
+  assert.equal(scene.account.cardsFound().found, 1);
+  assert.equal(scene.bridge.getCards().bahbreh, 2);
+  // a host that allows neither gets no buttons
+  const plain = setup({ profile: { id: 'p2', name: 'Sam' } }).scene;
+  plain.account.show(plain.theme);
+  const chips2 = [];
+  const orig2 = plain.account.chip.bind(plain.account);
+  plain.account.chip = (...a) => { const c = orig2(...a); chips2.push(c); return c; };
+  plain.account.render();
+  assert.equal(chips2.length, 3);
+});
+
+test('setProfile: the home screen name, the drawer and the card counts follow the host; null goes back to a guest', () => {
+  const kept = {};
+  const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getCards: () => ({ ...kept }), addCard: id => { kept[id] = (kept[id] || 0) + 1; } } });
+  const own = GB.CONFIG.card.kinds[1].id;
+  scene.bridge.addCard(own);
+  scene.account.show(scene.theme);
+  assert.equal(scene.bridge.profile, null);
+  scene.bridge.setProfile({ id: 'p9', name: 'Kit', points: 50, cards: { bahbreh: 3, [own]: 0 } });
+  assert.equal(scene.bridge.profile.name, 'Kit');
+  assert.equal(scene.menu.topBar.nameText.text, 'Kit');
+  const cards = scene.bridge.getCards();
+  assert.equal(cards.bahbreh, 3);
+  assert.ok(cards[own] >= 1, 'a card found on this device still counts when the account lists none');
+  scene.bridge.setProfile(null);
+  assert.equal(scene.bridge.profile, null);
+  assert.equal(scene.menu.topBar.nameText.text, GB.CONFIG.player.name);
 });
 
 test('Account drawer: signed in, there are no sign-in buttons and the host level and points show', () => {

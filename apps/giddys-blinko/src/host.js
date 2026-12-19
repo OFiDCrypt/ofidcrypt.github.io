@@ -15,7 +15,11 @@
  *     updateCheck: false,               // optional: turn off the NEW VERSION banner (a host that updates the game itself)
  *     onLoadFail: info => true,         // optional: the game could not finish loading ({ reason: 'offline'|'slow'|'files', files }); return true to show your own screen, else the game shows TRY AGAIN
  *     splash: false,                    // optional: skip the Liquidity UX Games intro; sponsors: [{ name, image }] adds sponsor slides
- *     profile: { id, name, avatarUrl }, // optional: who is playing (shown on the home screen; omit for "Guest")
+ *     profile: { id, name, avatarUrl, level, points, stats, cards, canLink, canDelete, nudge }, // optional: who is playing (shown on the home screen; omit for "Guest").
+ *                                       // Later: game.setProfile(profile) (null = back to guest). stats { wins, losses, bestTime, bestScore } and cards { cardId: count } are the account's
+ *                                       // figures (the Account drawer shows them in place of this device's); canLink / canDelete show the LINK TRIP SHEET and DELETE ACCOUNT buttons;
+ *                                       // nudge: true adds the line asking the player to link Trip Sheet.
+ *     client: 'web',                    // optional: 'web' (default) | 'ios' | 'android': which kind of app this is. The standalone page reads it from its own mount options and tells the points engine (X-Client)
  *     leaderboard: query => rows,      // optional: query = { metric: 'points'|'time', period: 'all'|'week' };
  *                                       // return (or resolve) rows [{ rank, name, value, isYou }]. Without it the game shows this device's own best rounds.
  *     unlockedThemes: ['classic/royal-violet', 'trip-sheet/ocean'],  // optional: card back colour themes the player owns (the theme store's tile ids; 'all' opens every tile).
@@ -111,7 +115,12 @@
 
     /** The player's card collection { cardId: count }, from the host's storage if it has one. */
     getCards() {
-      return typeof this.storage.getCards === 'function' ? this.storage.getCards() : this.local.getCards();
+      const own = (typeof this.storage.getCards === 'function' ? this.storage.getCards() : this.local.getCards()) || {};
+      const account = this.profile && this.profile.cards;   // the account's cards (counted rounds): each card shows the larger of the account's and this device's count
+      if (!account || typeof account !== 'object') return own;
+      const out = Object.assign({}, own);
+      Object.keys(account).forEach(id => { out[id] = Math.max(+out[id] || 0, +account[id] || 0); });
+      return out;
     }
 
     /** Player settings, from the host's storage if it keeps them. */
@@ -122,8 +131,14 @@
     /** True when the host supplies real rankings (otherwise the leaderboard screen would only show this device's own rounds). */
     get hasLeaderboard() { return typeof this.options.leaderboard === 'function'; }
 
-    /** Who is playing: { id, name, avatarUrl } from the host, or null for a guest. */
+    /** Who is playing: { id, name, avatarUrl, level, points, ... } from the host, or null for a guest. */
     get profile() { return this.options.profile || null; }
+
+    /** The host says who is playing now (after a sign-in, a link, a round that paid, a delete). null = guest again. The home screen name and an open Account drawer redraw. */
+    setProfile(profile) {
+      this.options.profile = profile && typeof profile === 'object' ? profile : null;
+      if (this.onProfileChanged) this.onProfileChanged(this.options.profile);
+    }
 
     /** Rankings for the leaderboard screen: resolves { rows, local }. The host supplies the real ones; without them the
      *  screen shows this device's own best rounds (local: true). */
@@ -411,6 +426,8 @@
       /** For a host that shows the game in a slide: stop it while the slide is off screen, and carry on when it returns. */
       /** Tell the game which card back colour themes the player owns and which is in use: { unlocked: ['trip-sheet/ocean'], selected: 'trip-sheet/ocean' }. */
       setThemes: state => bridge.setThemes(state),
+      /** Who is playing now: { id, name, avatarUrl, level, points, stats, cards, canLink, canDelete, nudge } (null = a guest). Call again any time. */
+      setProfile: profile => bridge.setProfile(profile),
       /** The characters that are open now: a list of ids ('buster', 'rex'; 'giddy' is always free) or 'all'. Call again any time (for example after the player's points unlock one). */
       setUnlocked: ids => bridge.setUnlocked(ids),
       /** A round the server issued: { roundId, seed }, used for the next START only. Rounds without one are practice rounds. */

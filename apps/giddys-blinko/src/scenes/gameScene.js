@@ -135,6 +135,7 @@
         onHelp: () => this.openHomeAction('help'),
         onThemes: () => this.openHomeAction('themes'),
       });
+      this.bridge.onProfileChanged = profile => { if (this.menu && this.menu.topBar && this.menu.topBar.setProfile) this.menu.topBar.setProfile(profile); if (this.account && this.account.isOpen) this.account.render(); };   // sign-in, link, payout or delete
       this.bridge.onCharactersChanged = () => { if (this.menu && this.menu.refreshText) this.menu.refreshText(); };   // the host unlocked (or locked) a character while the game is open
       this.drawers = new GB.Drawers(this);   // the left and right side windows every menu opens in (settings on the right, the rest on the left)
       const back = { onClose: () => {} };   // the home screen never went away (it sits under the shade), so there is nothing to bring back
