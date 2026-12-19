@@ -27,7 +27,7 @@ KEEP.forEach(n => { const from = path.join(root, n); if (!fs.existsSync(from)) t
 // Inside a store app the "NEW VERSION" banner must be off: a store app changes only through a new reviewed version, never by loading newer game files.
 const mainPath = path.join(out, 'src', 'main.js');
 const mainText = fs.readFileSync(mainPath, 'utf8');
-const patched = mainText.replace("level: 'level1' }", "level: 'level1', updateCheck: false }");
+const patched = mainText.replace("level: 'level1' }", "level: 'level1', updateCheck: false, hideSolana: true }");
 if (patched === mainText) throw new Error("could not turn the update banner off: src/main.js changed shape, update mobile/build-www.js");
 fs.writeFileSync(mainPath, patched);
 

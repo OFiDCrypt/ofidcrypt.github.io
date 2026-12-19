@@ -1168,3 +1168,14 @@ test('Pulse: Solana asks the server first (private RPC), then falls back to the 
   assert.equal(await p.checkSolana(), 'ok');     // server unreachable: the public RPC answers
   assert.ok(urls.some(u => /mainnet-beta/.test(u)));
 });
+
+test('Account Pulse box in the points-only store apps: no Solana row and no request to any Solana address', async () => {
+  const { scene, bridge } = setup();
+  const urls = [];
+  bridge.pulse.skipSolana = true;
+  bridge.pulse.fetch = async url => { urls.push(url); return { ok: true, json: async () => ({ result: 'ok' }) }; };
+  scene.openDrawerScreen('profile');
+  await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
+  assert.deepEqual(scene.account.pulseRows().map(r => r.name), ['Connection', 'GitHub', 'Server']);
+  assert.ok(urls.length > 0 && !urls.some(u => /solana/i.test(u)), urls.join(' '));
+});

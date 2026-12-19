@@ -20,6 +20,7 @@
       this.base = opts.assetBase || '';
       this.file = cfg.serverFile || 'manifest.webmanifest';
       this.rpcOverride = !!opts.solanaRpc;
+      this.skipSolana = !!opts.skipSolana;   // the points-only store apps: no Solana row, and no request to any Solana address
       this.healthUrl = opts.solanaHealthUrl || cfg.solanaHealthUrl || '';
       this.rpc = opts.solanaRpc || cfg.solanaRpc || 'https://api.mainnet-beta.solana.com';
       this.timeoutMs = opts.timeoutMs || cfg.timeoutMs || 6000;
@@ -71,9 +72,9 @@
     async refresh(online) {
       const run = ++this.run;
       if (!online || !this.fetch) { this.state = { github: 'unknown', server: 'unknown', solana: 'unknown' }; this.changed(); return; }
-      this.state = { github: 'checking', server: this.serverUrl ? 'checking' : 'unknown', solana: 'checking' }; this.changed();
+      this.state = { github: 'checking', server: this.serverUrl ? 'checking' : 'unknown', solana: this.skipSolana ? 'unknown' : 'checking' }; this.changed();
       const one = (name, fn) => fn.call(this).catch(() => 'down').then(v => { if (run === this.run) { this.state[name] = v; this.changed(); } });
-      await Promise.all([one('github', this.checkGithub), one('server', this.checkServer), one('solana', this.checkSolana)]);
+      await Promise.all([one('github', this.checkGithub), one('server', this.checkServer), ...(this.skipSolana ? [] : [one('solana', this.checkSolana)])]);
     }
   }
 
