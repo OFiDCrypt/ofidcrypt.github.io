@@ -1,0 +1,9 @@
+{
+  "appId": "com.ofidcrypt.giddysblinko",
+  "appName": "Giddy's Blinko",
+  "webDir": "www",
+  "backgroundColor": "#0b0616",
+  "ios": { "contentInset": "never", "backgroundColor": "#0b0616" },
+  "android": { "backgroundColor": "#0b0616" },
+  "server": { "androidScheme": "https" }
+}
