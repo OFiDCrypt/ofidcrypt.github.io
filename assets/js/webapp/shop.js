@@ -590,7 +590,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <div style="margin-bottom: 16px;">
                 <label for="token-select" style="display: block; font-size: 13px; color: #a78bfa; margin-bottom: 6px; font-weight: 500;">Settlement Currency Token Type Selector:</label>
                 <select id="token-select" style="width: 100%; background: #1e1b4b; border: 1px solid #4c1d95; color: #fff; padding: 10px 8px !important; border-radius: 6px; line-height: 1.4; height: auto; min-height: 38px; box-sizing: border-box; outline: none; font-size: 14px; cursor: pointer; vertical-align: middle;">
-                    <option value="eXPB" ${currentSelectedToken === 'eXPB' ? 'selected' : ''}>$eXPB / Dynamic Discount / 15%</option>
+                    <option value="eXPB" ${currentSelectedToken === 'eXPB' ? 'selected' : ''}>$eXPB / Dynamic Discount / 10%</option>
                     <option value="GIDDY" ${currentSelectedToken === 'GIDDY' ? 'selected' : ''}>$GIDDY / Stable Dollar + Raffle</option>
                     <option value="SOL" ${currentSelectedToken === 'SOL' ? 'selected' : ''}>$SOL / Native Network Currency</option>
                     <option value="ONE" ${currentSelectedToken === 'ONE' ? 'selected' : ''}>$ONE</option>
