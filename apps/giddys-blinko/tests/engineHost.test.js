@@ -118,11 +118,38 @@ test('no connection at start: the saved key stays and the player signs in when t
   const { E, store } = first;
   E.down = true;
   const second = make({ E, store }); await settle();
-  assert.equal(second.game.profile, undefined, 'nothing changed while offline');
+  assert.equal(second.game.profile.id, first.game.profile.id, 'the account as last synced still shows offline');
+  assert.equal(second.game.profile.offline, true, 'marked as last synced');
+  assert.ok(second.game.profile.syncedAt > 0 && second.game.profile.stats.bestScore === 999, 'with the time it synced and its numbers');
   assert.ok(JSON.parse(store.raw['giddys-blinko.engine.v1']).playerKey, 'the key is kept');
   E.down = false;
   await second.api.restore();
   assert.equal(second.game.profile.id, first.game.profile.id);
+  assert.equal(second.game.profile.offline, false, 'fresh from the engine again');
+});
+
+test('sync note data: the host says it offers accounts, and counted rounds show as pending until the engine confirms them', async () => {
+  const { E, game, host } = make();
+  assert.equal(host.options.accounts, true, 'the points module is plugged in');
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  assert.equal(game.profile.pending, 0);
+  const t = host.options.nextRound();
+  E.down = true;
+  host.options.onEvent(roundEnd(t.roundId)); await settle();
+  assert.equal(game.profile.pending, 1, 'waiting in the outbox: "Points pending"');
+  E.down = false;
+  await host.api.flush(); await settle();
+  assert.equal(game.profile.pending, 0, 'confirmed: the note goes');
+});
+
+test('a deleted or unknown account forgets the last synced profile too', async () => {
+  const first = make(); first.host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const { E, store } = first;
+  E.players = {};   // the engine no longer knows this key
+  E.sessions = {};
+  const second = make({ E, store }); await settle();
+  assert.equal(second.game.profile, null, 'back to a guest');
+  assert.equal(JSON.parse(store.raw['giddys-blinko.engine.v1']).lastProfile, null);
 });
 
 test('tickets: the oldest unexpired one is handed out once; no ticket means a practice round; a refetch never hands the same one out again', async () => {

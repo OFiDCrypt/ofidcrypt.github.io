@@ -32,7 +32,7 @@ function frames(scene, seconds, hz = 60) {
 
 test('the scene loads the theme images and fills in placeholders for the rest', () => {
   const { scene } = setup();
-  assert.deepEqual(scene.loadedPaths.filter(p => !p.includes('/collections/thumbs/')).sort(), ['assets/cards/armoured.png', 'assets/cards/back.png', 'assets/cards/back_base.png', 'assets/cards/back_full.png', 'assets/cards/back_holo.png', 'assets/cards/back_logo.png', 'assets/cards/bahbreh.png', 'assets/cards/laine.png', 'assets/shared/coins/coin_cadg.png', 'assets/shared/coins/coin_giddy.png', 'assets/shared/items/ball_main.png', 'assets/shared/items/chest_closed.png', 'assets/shared/ofidcrypt.png', 'assets/shared/shadow.png', 'assets/shared/title_logo.png', 'assets/sheep/iron_sheep.png', 'assets/sheep/sheep.png']);
+  assert.deepEqual(scene.loadedPaths.filter(p => !p.includes('/collections/thumbs/')).sort(), ['assets/cards/armoured.png', 'assets/cards/back.png', 'assets/cards/back_base.png', 'assets/cards/back_full.png', 'assets/cards/back_holo.png', 'assets/cards/back_logo.png', 'assets/cards/bahbreh.png', 'assets/cards/heroes/buster.png', 'assets/cards/heroes/giddy.png', 'assets/cards/heroes/grampa.png', 'assets/cards/heroes/rex.png', 'assets/cards/heroes/tokin.png', 'assets/cards/laine.png', 'assets/shared/coins/coin_cadg.png', 'assets/shared/coins/coin_giddy.png', 'assets/shared/items/ball_main.png', 'assets/shared/items/chest_closed.png', 'assets/shared/ofidcrypt.png', 'assets/shared/shadow.png', 'assets/shared/title_logo.png', 'assets/sheep/iron_sheep.png', 'assets/sheep/sheep.png']);
   ['hero', 'bar', 'spike', 'coinCadg', 'coinGiddy'].forEach(key => assert.ok(scene.textures.exists(GB.texKey(GB.themes.default, key)), key));
 });
 
@@ -252,7 +252,7 @@ test('card collection: collected cards are kept, counted on the menu, and the bo
     getCards: () => ({ ...kept }), addCard: id => { kept[id] = (kept[id] || 0) + 1; },
   };
   const { scene } = setup({ storage });
-  assert.match(scene.menu.cardsButton.text, /CARDS\s+0\/3/);
+  assert.match(scene.menu.cardsButton.text, /CARDS\s+0\/8/);
 
   scene.startRound();
   const [bahbreh] = GB.CONFIG.card.kinds;
@@ -263,7 +263,7 @@ test('card collection: collected cards are kept, counted on the menu, and the bo
 
   scene.state = 'menu';
   scene.showMenu();
-  assert.match(scene.menu.cardsButton.text, /CARDS\s+1\/3/);
+  assert.match(scene.menu.cardsButton.text, /CARDS\s+1\/8/);
 
   scene.menu.cardsButtonUi.nudge();
   assert.equal(scene.cardBook.isOpen, false, 'a tap only nudges the knob');
@@ -273,7 +273,11 @@ test('card collection: collected cards are kept, counted on the menu, and the bo
   assert.equal(scene.cardBook.isOpen, true, 'sliding the knob to the end opens the collection');
   scene.inputHandlers.pointerdown({ x: 300, y: 235 });
   scene.inputHandlers.pointerup({ x: 100, y: 235 });
-  assert.equal(scene.theme.id, 'default', 'swiping does nothing while the book is open');
+  assert.equal(scene.theme.id, 'default', 'swiping does not change the character while the book is open');
+  assert.equal(scene.cardBook.page, 1, 'a swipe turns the collection to its next page (Heroes)');
+  scene.inputHandlers.pointerdown({ x: 100, y: 235 });
+  scene.inputHandlers.pointerup({ x: 300, y: 235 });
+  assert.equal(scene.cardBook.page, 0, 'and back to Challengers');
 
   // The test's animations finish at once, which would run the countdown, the turn and the five quiet seconds straight through to closed: hold them.
   const run = scene.tweens.add; scene.tweens.add = () => ({ stop() {} });
@@ -1257,4 +1261,80 @@ test('Theme store: a locked tile shows the points it costs when the host passes 
   assert.equal(scene.bridge.themePrice('trip-sheet/ocean'), null);
   scene.bridge.setThemes({ unlocked: ['trip-sheet/original'] });
   assert.equal(scene.bridge.isThemeOwned('trip-sheet/original'), true);
+});
+
+test('card collection pages: one per collection, in order, every card on exactly one page', () => {
+  const pages = GB.cardPages();
+  assert.deepEqual(pages.map(p => [p.id, p.kinds.map(k => k.id)]), [
+    ['challengers', ['bahbreh', 'armoured', 'laine']],
+    ['heroes', ['hero-giddy', 'hero-buster', 'hero-rex', 'hero-grampa', 'hero-tokin-junior']],
+  ]);
+  assert.equal(pages.reduce((n, p) => n + p.kinds.length, 0), GB.CONFIG.card.kinds.length);
+  GB.CONFIG.card.kinds.forEach(k => assert.ok(fs.existsSync(path.join(__dirname, '..', GB.sharedImages[k.slot])), `${k.id} has its art`));
+  const { scene } = setup();
+  scene.cardBook.show(scene.theme, { 'hero-rex': 1 }, { 'hero-rex': 1 });
+  assert.equal(scene.cardBook.page, 1, 'the collection opens on the page with a new card');
+  scene.cardBook.hide();
+});
+
+// ---- the sync note under the home numbers (core/syncNote.js) ----
+
+const phoneStore = () => ({ getBestTime: () => 31.5, setBestTime() {}, getResults: () => [{ points: 777 }], addResult() {}, getRecord: () => ({ wins: 3, losses: 1 }), addRecord() {} });
+
+test('home numbers, guest with no points module: this phone\'s own, "This phone only", and the ? only explains', () => {
+  const { scene } = setup({ storage: phoneStore() });
+  scene.showMenu();
+  const m = scene.menu;
+  assert.equal(m.bestScore.text, '777');
+  assert.equal(m.recordValue.text, '3\u20131');
+  assert.equal(m.noteText.text, GB.CONFIG.syncNote.phone);
+  press(m.noteInfo.parts[2]);
+  assert.ok(scene.notice.isOpen, 'the ? opens the explanation in the notice drawer');
+  assert.equal(scene.notice.content.headline, 'This phone only');
+  assert.equal(scene.notice.content.action, null, 'nothing to sign in to without a points module');
+});
+
+test('home numbers, guest with the points module: the ? offers to create an account or sign in, which opens the Account drawer', () => {
+  const { scene } = setup({ storage: phoneStore(), accounts: true });
+  scene.showMenu();
+  press(scene.menu.noteInfo.parts[2]);
+  assert.ok(scene.notice.content.action, 'CREATE ACCOUNT OR SIGN IN');
+  assert.match(scene.notice.content.message, /Create an account or sign in to sync/);
+  scene.notice.content.action.onClick();
+  assert.ok(scene.account.isOpen);
+});
+
+test('home numbers, signed in: the account\'s figures only (never added to this phone\'s), then "Last synced" offline and "Points pending"', () => {
+  const { scene } = setup({ storage: phoneStore(), accounts: true });
+  scene.showMenu();
+  scene.bridge.setProfile({ id: 'p1', name: 'Kit', stats: { wins: 9, losses: 2, bestTime: 22.25, bestScore: 5000 } });
+  const m = scene.menu;
+  assert.equal(m.bestScore.text, '5000', 'the account\'s best score, repainted when the profile arrives');
+  assert.equal(m.bestTime.text, '22.25s');
+  assert.equal(m.recordValue.text, '9\u20132', 'the account\'s record, not 12-3');
+  assert.equal(m.noteText.visible, false, 'online and nothing waiting: no note');
+  const at = new Date(2026, 11, 19, 16, 20).getTime();
+  scene.bridge.setProfile({ id: 'p1', name: 'Kit', stats: { wins: 9, losses: 2, bestTime: 22.25, bestScore: 5000 }, offline: true, syncedAt: at });
+  assert.match(m.noteText.text, /^Last synced /);
+  assert.equal(m.bestScore.text, '5000', 'still the account\'s numbers offline');
+  scene.bridge.setProfile({ id: 'p1', name: 'Kit', stats: { wins: 9, losses: 2, bestTime: 22.25, bestScore: 5000 }, pending: 2 });
+  assert.equal(m.noteText.text, 'Points pending');
+  scene.bridge.setProfile(null);
+  assert.equal(m.bestScore.text, '777', 'signed out: this phone\'s own again');
+  assert.equal(m.noteText.text, 'This phone only');
+});
+
+test('sync note words: phone, last synced with its time, pending, and nothing when there is nothing to say', () => {
+  const W = GB.CONFIG.syncNote, now = new Date(2026, 11, 19, 18, 0).getTime();
+  assert.equal(GB.SyncNote.describe({ source: 'phone' }).label, 'This phone only');
+  assert.equal(GB.SyncNote.describe({ source: 'phone' }).help.signIn, null);
+  assert.equal(GB.SyncNote.describe({ source: 'phone', hasAccounts: true }).help.signIn.button, W.help.signInButton);
+  assert.equal(GB.SyncNote.describe({ source: 'account' }), null);
+  assert.equal(GB.SyncNote.describe({ source: 'account', offline: true }).label, 'Last synced');
+  assert.match(GB.SyncNote.describe({ source: 'account', offline: true, syncedAt: new Date(2026, 11, 19, 16, 20).getTime(), now }).label, /^Last synced 4:20/);
+  assert.match(GB.SyncNote.describe({ source: 'account', offline: true, syncedAt: new Date(2026, 11, 18, 16, 20).getTime(), now }).label, /Dec 18/);
+  const both = GB.SyncNote.describe({ source: 'account', offline: true, pending: 1 });
+  assert.equal(both.label, 'Last synced  \u00b7  Points pending');
+  assert.ok(both.help.message.includes(W.help.synced) && both.help.message.includes(W.help.pending));
+  assert.equal(GB.SyncNote.describe({ source: 'phone' }, { phone: 'Solo este tel\u00e9fono', help: {} }).label, 'Solo este tel\u00e9fono', 'another app passes its own words');
 });

@@ -119,7 +119,7 @@
     const setTimer = opts.setTimeout || (typeof setTimeout === 'function' ? setTimeout.bind(globalThis) : () => 0);
     const backing = opts.storage || (() => { try { return globalThis.localStorage || null; } catch (e) { return null; } })();
 
-    let state = { playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [] };
+    let state = { playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null };   // lastProfile: the account as last synced, shown while offline
     try { const raw = backing && backing.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) { /* unreadable: start clean */ }
     const save = () => { try { if (backing) backing.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked: the account still works this visit */ } };
 
@@ -132,7 +132,14 @@
     let catalogCache = null;     // { at, data, read }: the engine's catalog, read once a minute at most
     let heldTold = false;        // the "points arrive after the next update" note is shown once a visit
     let capNote = '';            // set when the engine has no counted rounds to give today
+    let shown = null;            // the profile the game shows (fresh from the engine, or the last synced one)
+    let offline = false;         // true while the shown profile is the last synced one (no answer from the engine)
     const signedIn = () => !!(me && me.profile && me.profile.id);
+
+    /** Give the game the profile with what this phone knows now: offline (last synced) and how many counted rounds wait to be confirmed. */
+    function pushProfile() {
+      if (game && shown) game.setProfile(Object.assign({}, shown, { offline, pending: state.outbox.length }));
+    }
 
     // ---- talking to the engine ----
 
@@ -175,8 +182,8 @@
 
     /** Forget this phone's account (a deleted account, or a key the engine no longer knows): back to a guest. */
     function forget() {
-      state = { playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [] };
-      access = null; me = null; save();
+      state = { playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null };
+      access = null; me = null; shown = null; offline = false; save();
       if (game) { game.setProfile(null); game.setUnlocked([]); game.setThemes({ unlocked: [], selected: 'classic/original', prices: {} }); }
     }
 
@@ -218,9 +225,12 @@
         profile.cards = g.cards && typeof g.cards === 'object' ? g.cards : {};
       }
       profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToAnotherApp(m);
+      profile.syncedAt = now();
+      shown = profile; offline = false;
+      state.lastProfile = profile; save();   // kept on the phone, so the account's numbers still show offline ("Last synced")
       if (game) {
         const open = openLists(m);
-        game.setProfile(profile);
+        pushProfile();
         game.setUnlocked(open.characters);
         game.setThemes({ unlocked: open.themes, selected: typeof m.cardBackTheme === 'string' ? resolveId(m.cardBackTheme) : undefined,
           menuTheme: m.menuTheme === 'blinko/legacy' ? 'legacy' : undefined, prices: priceList() });
@@ -389,6 +399,7 @@
       if (state.outbox.some(o => o.roundId === evt.roundId)) return;
       state.outbox.push({ roundId: evt.roundId, event: evt, addedAt: now() });
       save();
+      pushProfile();   // "Points pending" until the engine confirms it
       flush().then(fetchTickets);
     }
 
@@ -401,7 +412,7 @@
           const item = state.outbox[0];
           try {
             const r = await request('POST', `/v1/rounds/${encodeURIComponent(item.roundId)}/result`, { event: item.event });
-            state.outbox.shift(); save();
+            state.outbox.shift(); save(); pushProfile();
             if (r && r.held === true) {   // 202: this game version is new to the engine. It keeps the round and pays when it adds the version, so it leaves the outbox now
               if (!heldTold) { heldTold = true; ui.show({ title: 'Points on the way', body: 'This round is saved. Its points arrive after the next update.' }); }
               continue;
@@ -409,7 +420,7 @@
             paid = true;
             if (me && me.profile && typeof r.points === 'number') { me.profile.points = r.points; apply(me); }
           } catch (e) {
-            if ([400, 404, 409, 410, 422].includes(e.status)) { state.outbox.shift(); save(); continue; }   // this round will never count: stop retrying it
+            if ([400, 404, 409, 410, 422].includes(e.status)) { state.outbox.shift(); save(); pushProfile(); continue; }   // this round will never count: stop retrying it
             if (e.status === 429) setTimer(() => flush(), Math.max(5, e.retryAfter || 30) * 1000);
             break;   // no connection, the server is busy, or the session ended: the round stays in the outbox
           }
@@ -445,17 +456,19 @@
 
     // ---- wiring ----
 
-    const onOnline = () => { if (!signedIn()) restore(); else { flush(); fetchTickets(); } };
+    const onOnline = () => { if (!signedIn()) restore(); else { flush(); fetchTickets(); refreshMe().catch(() => {}); } };   // refreshMe takes off "Last synced"
+    const onOffline = () => { if (shown) { offline = true; pushProfile(); } };
     function attach(g) {
       game = g; stopped = false;
-      if (typeof addEventListener === 'function') { addEventListener('online', onOnline); }
-      restore();
+      if (typeof addEventListener === 'function') { addEventListener('online', onOnline); addEventListener('offline', onOffline); }
+      if (!signedIn() && state.lastProfile && (state.playerKey || state.refreshToken)) { shown = state.lastProfile; pushProfile(); }   // the account as last synced, until the engine answers
+      restore().then(ok => { if (!ok && shown) { offline = true; pushProfile(); } });   // no answer: the last synced numbers stay, marked "Last synced"
       return { stop };
     }
-    function stop() { stopped = true; if (typeof removeEventListener === 'function') removeEventListener('online', onOnline); }
+    function stop() { stopped = true; if (typeof removeEventListener === 'function') { removeEventListener('online', onOnline); removeEventListener('offline', onOffline); } }
 
     return {
-      options: { profile: null, onAction, onEvent, leaderboard, nextRound, serverUrl: base ? base + '/health' : undefined },
+      options: { profile: null, accounts: true, onAction, onEvent, leaderboard, nextRound, serverUrl: base ? base + '/health' : undefined },
       attach, stop,
       // exposed for the tests and for a store app's own wrapper
       api: { request, restore, loadCatalog, toggleBoards, changeName, startAccount, enterCode, showLinkCode, deleteAccount, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client },

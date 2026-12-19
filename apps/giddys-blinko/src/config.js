@@ -12,8 +12,8 @@
   const width = 360;
   const height = 640;
 
-  GB.VERSION = '1.0.0';
-  GB.BUILD = 47;   // counts up by one with every push to GitHub (46 had gone out before this one) (shown in the footer of every menu, under CLOSE)
+  GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
+  GB.BUILD = 48;   // counts up by one with every push to GitHub (47 had gone out before this one) (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -191,10 +191,24 @@
         uncommon: { order: 1, label: 'Uncommon', held: true,  frame: { color: 0xc4dcf5, lw: 2.5 }, tag: 'UNCOMMON',   color: '#cfe4ff', stroke: '#1c3552', pts: '#cfe4ff', slam: { size: 32, from: 120, shake: 0.004, dropMs: 150 }, tagSize: 16, scale: 1.2,  hold: 1500, aura: 0xa9cdf2,  auraAlpha: 0.55, sparkles: 10, sparkleColor: 0xdcecff, confetti: 0,  suspenseMs: 650 },
         rare:     { order: 2, label: 'Rare',     held: true,  frame: { color: 0xf5c542, lw: 2.5 }, tag: '\u2605 RARE! \u2605', color: '#ffd23a', stroke: '#6b3a00', pts: '#ffd23a', slam: { size: 46, from: 190, shake: 0.011, dropMs: 130 }, tagSize: 22, scale: 1.55, hold: 2600, aura: 'rainbow', auraAlpha: 0.9,  sparkles: 26, sparkleColor: null,     confetti: 60, suspenseMs: 1100 },
       },
+      // The collections the cards belong to, in the order the collection drawer shows them (one page each, swipe to turn).
+      // Same ids as the points engine catalog's `collection` field. A new series = a row here plus its cards in `kinds`.
+      collections: [
+        { id: 'challengers', name: 'Challengers' },
+        { id: 'heroes', name: 'Heroes' },
+      ],
+      // Card ids are permanent (the points engine, the site's collectibles page and saved collections use them). The numbers match the engine's
+      // catalog (points = power + defense); the hero numbers and weights are team 2's proposals (HERO-CARDS.md, Dec 19 2026) until Madden confirms them.
+      // Changing an id, a weight or the order here changes which card a chest drops, so it needs a new GB.VERSION pinned by the engine first.
       kinds: [
-        { id: 'bahbreh', name: 'Bahbreh', slot: 'cardBahbreh', rarity: 'common', power: 450, defense: 375, weight: 5, holoY: 888 },
-        { id: 'armoured', name: 'Armoured Bahbreh', slot: 'cardArmoured', rarity: 'uncommon', power: 900, defense: 750, weight: 2, holoY: 924 },
-        { id: 'laine', name: 'King Laine', slot: 'cardLaine', rarity: 'rare', power: 1000, defense: 1000, weight: 1, holoY: 888 },   // holoY: where the holographic panel sits on the 750 x 1050 face art (view/holoStrip.js)
+        { id: 'bahbreh', collection: 'challengers', name: 'Bahbreh', slot: 'cardBahbreh', rarity: 'common', power: 450, defense: 375, weight: 5, holoY: 888 },
+        { id: 'armoured', collection: 'challengers', name: 'Armoured Bahbreh', slot: 'cardArmoured', rarity: 'uncommon', power: 900, defense: 750, weight: 2, holoY: 924 },
+        { id: 'laine', collection: 'challengers', name: 'King Laine', slot: 'cardLaine', rarity: 'rare', power: 1000, defense: 1000, weight: 1, holoY: 888 },   // holoY: where the holographic panel sits on the 750 x 1050 face art (view/holoStrip.js)
+        { id: 'hero-giddy', collection: 'heroes', name: 'Giddy', slot: 'cardHeroGiddy', rarity: 'rare', power: 1000, defense: 1000, weight: 1, holoY: 888 },
+        { id: 'hero-buster', collection: 'heroes', name: 'Buster', slot: 'cardHeroBuster', rarity: 'uncommon', power: 750, defense: 900, weight: 2, holoY: 888 },
+        { id: 'hero-rex', collection: 'heroes', name: 'Rex', slot: 'cardHeroRex', rarity: 'uncommon', power: 850, defense: 650, weight: 2, holoY: 888 },
+        { id: 'hero-grampa', collection: 'heroes', name: 'Grampa', slot: 'cardHeroGrampa', rarity: 'common', power: 500, defense: 450, weight: 5, holoY: 888 },
+        { id: 'hero-tokin-junior', collection: 'heroes', name: 'Tokin Junior', slot: 'cardHeroTokin', rarity: 'common', power: 375, defense: 450, weight: 5, holoY: 888 },
       ],
     },
 
@@ -236,6 +250,23 @@
     menu: { bestColor: '#ffd34d', pulseMs: 1600, recordMinRounds: 5, charStatsMs: 4500, logoZone: 140 },   // logoZone: the logo is centred as if the tap area were this tall (the MED setting), whatever the player chose, so changing the tap area never moves it
       // charStatsMs: how long a tap on a character's portrait shows that character's own records before the all-time ones return
       // the win percentage shows after recordMinRounds finished rounds (earlier it jumps around too much)
+
+    // THE SYNC NOTE (core/syncNote.js), shared with Trip Sheet and any partner app on the points engine: the short line that says whose numbers are
+    // shown (under the three home-screen numbers here), and what its ? button explains. Same words in every app; change them here only.
+    //   phone    a guest, or the points module unplugged: the numbers are this phone's own and never join an account
+    //   synced   signed in but offline: the account's numbers from the last sync (the time is added: "Last synced 4:20 PM")
+    //   pending  counted rounds played but not yet confirmed by the points engine
+    //   help     the ? drawer: a bold first line (the label), then the explanation; signIn only shows when the host offers accounts
+    syncNote: {
+      phone: 'This phone only', synced: 'Last synced', pending: 'Points pending',
+      help: {
+        title: 'Your scores',
+        phone: 'These scores are kept on this phone. They do not count toward an account.',
+        signIn: 'Create an account or sign in to sync.', signInButton: 'CREATE ACCOUNT OR SIGN IN',
+        synced: 'These are your account\u2019s numbers from the last time it was online. They update when the phone is back online.',
+        pending: 'Rounds played offline are sent when the phone is back online. Their points show once the server confirms them.',
+      },
+    },
 
     debug: { testCrate: false },   // test tools: true adds a TEST CARD crate and an ALL NEW switch to test sites only (never the live sites; also ?testcrate=0 hides them). Off for launch.
     // End-of-game card showcase (view/cardShowcase.js): the results hold for holdMs with the cards shown small, then the line drags up, the first
@@ -282,6 +313,11 @@
     cardBahbreh: 'assets/cards/bahbreh.png',
     cardArmoured: 'assets/cards/armoured.png',
     cardLaine: 'assets/cards/laine.png',
+    cardHeroGiddy: 'assets/cards/heroes/giddy.png',
+    cardHeroBuster: 'assets/cards/heroes/buster.png',
+    cardHeroRex: 'assets/cards/heroes/rex.png',
+    cardHeroGrampa: 'assets/cards/heroes/grampa.png',
+    cardHeroTokin: 'assets/cards/heroes/tokin.png',
     cardBack: 'assets/cards/back.png',
     sheep: 'assets/sheep/sheep.png',
     ironSheep: 'assets/sheep/iron_sheep.png',
