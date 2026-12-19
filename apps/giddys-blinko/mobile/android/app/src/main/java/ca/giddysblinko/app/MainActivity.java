@@ -1,4 +1,4 @@
-package com.ofidcrypt.giddysblinko;
+package ca.giddysblinko.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

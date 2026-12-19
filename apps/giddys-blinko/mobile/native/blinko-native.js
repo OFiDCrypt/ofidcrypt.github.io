@@ -13,7 +13,7 @@
   'use strict';
 
   // The leaderboard id must match the one created in App Store Connect (Features > Game Center > Leaderboards).
-  const LEADERBOARD_ID = 'com.ofidcrypt.giddysblinko.points';
+  const LEADERBOARD_ID = 'ca.giddysblinko.app.points';
   const SHARE_URL = 'https://GiddysBlinko.com';
 
   const cap = root.Capacitor;

@@ -8,7 +8,7 @@ The store apps wrap the same game files as the website. Decisions are in `../doc
   passes the app's `onAction` hook, and loads `native/capacitor.js` and `native/blinko-native.js` before `src/main.js`.
 - `native/blinko-native.js`: the app's extras, listening only to the game's public events. A light haptic tap on each ball the player drops
   (and a firmer one at the end of a round), a SHARE SCORE button on the game-over panel, and Game Center on iPhone and iPad
-  (quiet sign-in, each round's points sent to leaderboard `com.ofidcrypt.giddysblinko.points`, the home-screen trophy opens Game Center).
+  (quiet sign-in, each round's points sent to leaderboard `ca.giddysblinko.app.points`, the home-screen trophy opens Game Center).
   In a plain browser it does nothing.
 - `ios/`: the Xcode project (Swift Package Manager, no CocoaPods). `ios/App/App/GameCenterPlugin.swift` is the app's own small Game Center
   plugin, registered by `BlinkoBridgeViewController.swift`; `App.entitlements` turns on Game Center. Portrait only.
