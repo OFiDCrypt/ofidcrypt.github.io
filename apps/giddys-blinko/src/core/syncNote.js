@@ -10,6 +10,8 @@
  *   -> null (nothing to say: an account, online, nothing waiting) or
  *      { label, kind, help: { title, headline, message, signIn: { line, button } | null } }
  *
+ *   GB.SyncNote.account(profile, words) -> { title: 'Account ending 7F3A', body: 'Signed in and synced.' }   (the Settings account line)
+ *
  * Phone-only numbers are never added to an account: the note only says where the numbers come from.
  */
 (function (GB) {
@@ -37,5 +39,20 @@
     return { kind: s.offline ? 'synced' : 'pending', label: labels.join('  \u00b7  '), help: { title: h.title, headline: labels[0], message: lines.join(' '), signIn: null } };
   }
 
-  GB.SyncNote = { describe, when };
+  /** The last 4 characters of a public account id, upper case, after any "kind:" prefix (Trip Sheet's kcAcct.short), so two apps can be compared. */
+  const short = id => { const a = String(id || ''), b = a.slice(a.indexOf(':') + 1); return b ? b.slice(-4).toUpperCase() : ''; };
+
+  /**
+   * The account line for a Settings screen (Trip Sheet's "This device" row): { title, body }.
+   *   profile      what the host passes (null = a guest): its public id, offline, syncedAt, pending. Never a key or a token.
+   */
+  function account(profile, words, now) {
+    const w = (words || (GB.CONFIG && GB.CONFIG.syncNote) || {}).account || {}, p = profile && profile.id ? profile : null;
+    if (!p) return { title: w.none, body: w.guest };
+    const body = [p.offline ? String(w.offline || '').replace('{at}', p.syncedAt ? ` ${when(p.syncedAt, now)}` : '') : w.signedIn];
+    if (+p.pending > 0) body.push(w.pending);
+    return { title: String(w.title || '').replace('{id}', short(p.id)), body: body.join(' ') };
+  }
+
+  GB.SyncNote = { describe, account, short, when };
 })(globalThis.GBlinko = globalThis.GBlinko || {});

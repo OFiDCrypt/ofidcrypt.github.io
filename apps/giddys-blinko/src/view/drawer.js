@@ -24,7 +24,7 @@
   const TAB_REST_ALPHA = 0.45, TAB_FADE_MS = 300, TAB_RADIUS_PX = 6, TAB_RING_ALPHA = 0.55;   // a closed drawer's pull tab is 45% opaque and fades to/from solid over 0.3 s (core note)
   const TAB_W_PX = 7, TAB_H_PX = 150, TAB_HIT_PX = 30, TAB_HIT_H_PX = 190;
   const CLOSE_PX = 120, CLOSE_FRACTION = 0.25, FLICK_PX = 30, FLICK_PX_PER_MS = 0.5, START_PX = 8, TAP_PX = 6;
-  const FOOT_PX = 70, STAMP_PX = 22, BRAND_PX = 49, BUTTON_PX = 44, TITLE_PX = 17, STAMP_LINE_PX = 14;   // the footer: the CLOSE button, then the game's brand line (LQ mark, name, version and build), then the studio stamp, all centred
+  const FOOT_PX = 70, STAMP_PX = 22, CARD_GAP_PX = 12, BUTTON_PX = 44, TITLE_PX = 17;   // the footer: the CLOSE button, then the footer card (view/footerCard.js: LQ badge, name, version and build, update arrows), then the studio stamp
   // The header holds the screen's round icon (the same 36-unit button as on the home screen, whose top edge sits 8 units from the top of the page) to the left of the title,
   // with the same 8 units below it as above, so it is 52 units deep. Game units, not screen pixels, so it matches the home screen exactly.
   const ICON_U = 36, ICON_MARGIN_U = 8, ICON_GAP_U = 10, HEAD_U = ICON_U + 2 * ICON_MARGIN_U;
@@ -82,14 +82,15 @@
       this.backHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
       this.stamp = GB.ui.text(scene, 0, 0, GB.CONFIG.stamp || '', { fontFamily: FONT, color: '#d8d0ee' }).setOrigin(0.5);   // the copyright line, regular weight and muted like Trip Sheet's, in every theme
       this.backLabel = GB.ui.text(scene, 0, 0, 'CLOSE', { fontFamily: FONT, fontStyle: 'bold', color: '#000000' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-      // The brand line under CLOSE: the LQ mark on the left, the game's name with its version and build under it on the right. The same in every drawer.
-      this.markShape = add.graphics();
-      this.markText = GB.ui.text(scene, 0, 0, 'LQ', { fontFamily: FONT, fontStyle: 'bold', color: '#e8c767' }).setOrigin(0.5);
-      this.brandName = GB.ui.text(scene, 0, 0, "Giddy's Blinko", { fontFamily: FONT, fontStyle: 'bold', color: '#d8d0ee' }).setOrigin(0.5);
-      this.brandVer = GB.ui.text(scene, 0, 0, `v${GB.VERSION} \u00b7 build ${GB.BUILD}`, { fontFamily: FONT, color: '#d8d0ee' }).setOrigin(0.5);
+      // The footer card under CLOSE (Trip Sheet's): the LQ badge, the game's name over its version and build, and the arrows that load the newest
+      // build. When the update check finds a newer one, the card says so (this replaced the floating NEW VERSION pill). The same in every drawer.
+      const b = scene.bridge, F = GB.CONFIG.footer || {};
+      this.card = new GB.FooterCard(scene, { name: F.name, version: `v${GB.VERSION} \u00b7 build ${GB.BUILD}`, updateText: n => String(F.updateReady || '').replace('{build}', n),
+        arrows: !(b && b.updatesOn === false), onRefresh: () => { if (b && b.reloadGame) b.reloadGame(); } });
+      if (b && b.updateReady) this.card.setUpdate(b.updateReady);
       this.edge = add.rectangle(0, 0, 2, 10, 0xffffff).setOrigin(0, 0);   // the 2 px line on the inner edge only
       [this.bg, this.headBg, this.footBg, this.backHit, this.backLabel].forEach(o => { o.isDrawerSurface = true; });
-      this.panel.add([this.bg, this.body, this.headBg, this.headLine, this.iconImg, this.title, this.upShape, this.upHit, this.footBg, this.footLine, this.backShape, this.backHit, this.backLabel, this.markShape, this.markText, this.brandName, this.brandVer, this.stamp, this.edge]);
+      this.panel.add([this.bg, this.body, this.headBg, this.headLine, this.iconImg, this.title, this.upShape, this.upHit, this.footBg, this.footLine, this.backShape, this.backHit, this.backLabel, ...this.card.parts, this.stamp, this.edge]);
 
       const tap = () => { if (scene.sfx) scene.sfx.click(); this.close(); };
       this.upHit.on('pointerdown', () => { const to = this.returnTo; if (to && this.isOpen) { if (scene.sfx) scene.sfx.click(); scene.openDrawerScreen(to); } });
@@ -125,7 +126,7 @@
     layout() {
       const scene = this.scene, u = px => this.u(px), left = this.side === 'left', view = GB.View, cfg = GB.CONFIG;
       const W = Math.min(u(MAX_PX), cfg.width * WIDTH_FRACTION), H = cfg.height + view.extra, bw = u(BORDER_PX), pad = u(PAD_PX);
-      const headH = view.inset + HEAD_U, footH = view.insetBottom + u(FOOT_PX) + u(STAMP_PX) + u(BRAND_PX);
+      const headH = view.inset + HEAD_U, footH = view.insetBottom + u(FOOT_PX) + u(STAMP_PX) + u(CARD_GAP_PX) + this.card.height(u);
       const before = this.g.W;
       this.g = { W, H, bw, pad, headH, footH, viewTop: headH, viewH: Math.max(1, H - headH - footH), x0: left ? pad : bw + pad, cw: W - bw - 2 * pad };
       const g = this.g;
@@ -153,16 +154,10 @@
       const btnW = g.cw, btnH = u(BUTTON_PX), btnX = g.x0, btnY = H - footH + bw + u(PAD_PX);   // 12 above the button, the same as the body's padding under the header line
       this.btn = { x: btnX, y: btnY, w: btnW, h: btnH };
       this.backHit.setSize(btnW, btnH).setPosition(btnX + btnW / 2, btnY + btnH / 2); this.fit(this.backHit, btnW, btnH);
-      // The brand line (32 high, 10 under the button), then the stamp 10 under it.
-      const M = u(32), G = u(12), markTop = btnY + btnH + G + u(5), line = u(15);   // G: the gap under the mark to the top of the stamp's letters; the mark sits a little further from the button (5 more) so the block breathes under CLOSE
-      this.brandName.setFontSize(u(13) + 'px'); this.brandVer.setFontSize(u(11) + 'px'); this.markText.setFontSize(M * 0.46 + 'px');
-      const w = o => (typeof o.width === 'number' && o.width > 0 ? o.width : u(90)), textW = Math.max(w(this.brandName), w(this.brandVer)), gapM = u(10);
-      const bx = g.x0 + (g.cw - (M + gapM + textW)) / 2, mid = bx + M + gapM + textW / 2;
-      this.brandBox = { x: bx, y: markTop, M };
-      this.markText.setPosition(bx + M / 2, markTop + M / 2 + u(0.5));
-      const tx = bx + M + gapM;   // the name and the version share one left edge, beside the mark
-      this.brandName.setOrigin(0, 0.5).setPosition(tx, markTop + M / 2 - line / 2); this.brandVer.setOrigin(0, 0.5).setPosition(tx, markTop + M / 2 + line / 2);
-      this.stamp.setFontSize(u(12) + 'px').setPosition(g.x0 + g.cw / 2, markTop + M + G + u(STAMP_TOP_PX) - u(1));   // centred under the brand line
+      // The footer card, 12 under the button and as wide as it, then the stamp 10 under the card (Trip Sheet's spacing).
+      const cardTop = btnY + btnH + u(CARD_GAP_PX);
+      this.card.layout(g.x0, cardTop, g.cw, u);
+      this.stamp.setFontSize(u(12) + 'px').setPosition(g.x0 + g.cw / 2, cardTop + this.card.height(u) + u(10) + u(STAMP_TOP_PX));   // centred under the card
       this.backLabel.setFontSize(u(16) + 'px').setPosition(btnX + btnW / 2, btnY + btnH / 2);
       if (this.maskShape && this.maskShape.clear) { this.maskShape.clear(); this.maskShape.fillStyle(0xffffff, 1); this.maskShape.fillRect(0, g.viewTop, W, g.viewH); }
       this.tabHit.setSize(u(TAB_HIT_PX), u(TAB_HIT_H_PX)); this.fit(this.tabHit, u(TAB_HIT_PX), u(TAB_HIT_H_PX));
@@ -183,11 +178,8 @@
       const g = this.g;
       this.bg.setFillStyle(n(tk.card)); this.headBg.setFillStyle(n(tk.card)); this.footBg.setFillStyle(n(tk.card));
       this.headLine.setFillStyle(n(tk.line)); this.footLine.setFillStyle(n(tk.line)); this.edge.setFillStyle(n(tk.line));
-      this.title.setColor(tk.ink); this.backLabel.setColor(tk.accInk); this.stamp.setColor(tk.mut); this.brandName.setColor(tk.mut); this.brandVer.setColor(tk.mut);
-      if (this.markShape.clear && this.brandBox) {
-        const m = this.brandBox;
-        this.markShape.clear().fillStyle(0x2d2a20, 1).fillRoundedRect(m.x, m.y, m.M, m.M, m.M * 0.28).lineStyle(this.u(1.5), 0xc9a24a, 1).strokeRoundedRect(m.x, m.y, m.M, m.M, m.M * 0.28);
-      }
+      this.title.setColor(tk.ink); this.backLabel.setColor(tk.accInk); this.stamp.setColor(tk.mut);
+      this.card.paint(tk);
       this.drawTab();
       this.drawUp();
       if (this.backShape.clear && this.btn) {

@@ -12,7 +12,7 @@
  *     serverUrl: 'https://...',         // optional: your own server's address for the Pulse box to ping (default: the Giddy price/redeem server on Railway)
  *     solanaRpc: 'https://...',         // optional: the Solana RPC the Pulse box asks (default: the public mainnet-beta one)
  *     hideSolana: true,                 // optional: no Solana row in the Pulse box and no Solana request (the points-only store apps)
- *     updateCheck: false,               // optional: turn off the NEW VERSION banner (a host that updates the game itself)
+ *     updateCheck: false,               // optional: turn off the update check and the footer card's update arrows (a host that updates the game itself)
  *     onLoadFail: info => true,         // optional: the game could not finish loading ({ reason: 'offline'|'slow'|'files', files }); return true to show your own screen, else the game shows TRY AGAIN
  *     splash: false,                    // optional: skip the Liquidity UX Games intro; sponsors: [{ name, image }] adds sponsor slides
  *     profile: { id, name, avatarUrl, level, points, stats, cards, canLink, canDelete, nudge, offline, syncedAt, pending }, // optional: who is playing (shown on the home screen; omit for "Guest").
@@ -155,6 +155,18 @@
 
     /** Rounds played on this device, from the host's storage if it keeps them. */
     getResults() { return typeof this.storage.getResults === 'function' ? this.storage.getResults() : this.local.getResults(); }
+
+    /** False when the host updates the game itself (mount option updateCheck: false, the store apps): the footer card then has no update arrows. */
+    get updatesOn() { return this.options.updateCheck !== false; }
+
+    /** The update check found a newer build: the footer card in every drawer says so (onUpdateChanged repaints it). */
+    setUpdateReady(build) {
+      this.updateReady = build || null;
+      if (this.onUpdateChanged) this.onUpdateChanged(this.updateReady);
+    }
+
+    /** The footer card's arrows: load the newest build (the page reloads; the offline worker asks the network first). */
+    reloadGame() { if (typeof location !== 'undefined' && location.reload) location.reload(); }
 
     /** True when the host offers accounts (the points module is plugged in: mount option `accounts: true`). Without it there is nothing to sign in to. */
     get hasAccounts() { return this.options.accounts === true; }
@@ -426,7 +438,7 @@
     // If the game cannot finish loading (no signal, too slow, pieces missing) show a clean message with TRY AGAIN instead of a half-built screen.
     // A host can take this over with the onLoadFail option (return true).
     let loadError = null;
-    const reload = () => { if (typeof location !== 'undefined' && location.reload) location.reload(); };
+    const reload = () => bridge.reloadGame();
     const watcher = GB.LoadError.watch(bridge, { show: info => {
       let handled = false;
       if (typeof options.onLoadFail === 'function') { try { handled = options.onLoadFail(info) === true; } catch (err) { console.error('giddys-blinko: onLoadFail handler failed', err); } }
@@ -434,10 +446,9 @@
     } });
     watcher.retryWhenOnline(() => setTimeout(reload, 800));   // the signal came back: try again by itself
 
-    // A newer build is out: a small NEW VERSION / UPDATE banner (never during a round), so nobody has to remove and re-add the shortcut.
-    let updateBanner = null;
+    // A newer build is out: the drawers' footer card says so and its arrows load it (never during a round), so nobody has to remove and re-add the shortcut.
     const roundBusy = () => { const sc = game.scene && game.scene.getScene && game.scene.getScene('Game'); return !!(sc && (sc.state === GB.STATE.PLAY || sc.state === GB.STATE.OUTRO)); };
-    const updates = options.updateCheck === false ? null : GB.UpdateCheck.watch({ base: bridge.assetBase, isBusy: roundBusy, show: latest => (updateBanner = GB.UpdateCheck.show(element, latest, reload)) });
+    const updates = options.updateCheck === false ? null : GB.UpdateCheck.watch({ base: bridge.assetBase, isBusy: roundBusy, show: latest => { bridge.setUpdateReady(latest); return { remove() {} }; } });
 
     // Saves that could not reach the host are retried when the phone comes back online.
     const retrySaves = () => { bridge.setOnline(true); bridge.local.flush(); };

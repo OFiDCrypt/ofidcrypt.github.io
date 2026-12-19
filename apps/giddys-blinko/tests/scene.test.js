@@ -1338,3 +1338,22 @@ test('sync note words: phone, last synced with its time, pending, and nothing wh
   assert.ok(both.help.message.includes(W.help.synced) && both.help.message.includes(W.help.pending));
   assert.equal(GB.SyncNote.describe({ source: 'phone' }, { phone: 'Solo este tel\u00e9fono', help: {} }).label, 'Solo este tel\u00e9fono', 'another app passes its own words');
 });
+
+test('Settings account line: only with a points module; guest, signed in and synced, offline, pending; the id is the public id\'s last 4, never a key', () => {
+  const A = p => GB.SyncNote.account(p);
+  assert.deepEqual(A(null), { title: 'No account yet', body: GB.CONFIG.syncNote.account.guest });
+  assert.deepEqual(A({ id: 'pl_9x7f3a', playerKey: 'secret-key' }), { title: 'Account ending 7F3A', body: 'Signed in and synced.' });
+  assert.match(A({ id: 'pl_9x7f3a', offline: true }).body, /^Offline\. This is the account as last synced\. /);
+  assert.match(A({ id: 'pl_9x7f3a', pending: 1 }).body, /Points pending\.$/);
+  assert.equal(GB.SyncNote.short('claude:abcd1234'), '1234', 'the same short form as Trip Sheet');
+
+  const plain = setup();   // no points module: Settings is as before
+  plain.scene.openHomeAction('settings');
+  assert.equal(plain.scene.settingsScreen.accountText, undefined);
+
+  const { scene } = setup({ accounts: true });
+  scene.openHomeAction('settings');
+  assert.ok(scene.settingsScreen.accountText, 'the account card is there');
+  scene.bridge.setProfile({ id: 'pl_9x7f3a', name: 'Kit' });
+  assert.ok(scene.settingsScreen.isOpen, 'still open, redrawn with the account');
+});
