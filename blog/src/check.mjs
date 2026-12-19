@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build, posts, blogInline, body, showDate } from './build.mjs';
+import { build, posts, allPosts, blogInline, body, stamp, isoStamp, parsePost, toMarkdown } from './build.mjs';
 
 const BLOG = join(dirname(fileURLToPath(import.meta.url)), '..');
 const n = build();
@@ -28,7 +28,11 @@ const OLD = {
 };
 const list = posts();
 const slugs = new Set(list.map((p) => p.slug));
+// A post unpublished in the blog editor (published: false) is left out on purpose.
+const hidden = new Set(allPosts().filter((p) => !slugs.has(p.slug)).map((p) => p.slug));
+for (const s of hidden) console.log(`blog: /${s} is unpublished, so it is not on the blog`);
 for (const [s, d] of Object.entries(OLD)) {
+  if (hidden.has(s)) continue;
   assert.ok(slugs.has(s), `old blog post /${s} is missing`);
   assert.equal(list.find((p) => p.slug === s).meta.date, d, `/${s} should keep its original date ${d}`);
 }
@@ -53,16 +57,33 @@ for (const page of ['index', ...slugs]) {
 }
 for (const p of list) {
   const html = readFileSync(join(BLOG, p.slug + '.html'), 'utf8');
-  assert.match(html, new RegExp(`<time datetime="${p.meta.date}">${showDate(p.meta.date)}</time>`), `${p.slug}: date not shown`);
-  assert.match(html, new RegExp(`"datePublished":"${p.meta.date}"`), `${p.slug}: datePublished missing`);
+  assert.ok(html.includes(stamp(p.meta)), `${p.slug}: date not shown`);
+  assert.ok(html.includes(`"datePublished":"${isoStamp(p.meta)}"`), `${p.slug}: datePublished missing`);
 }
 
 // The Markdown reader
 assert.equal(blogInline('a \\*b\\* ~~c~~ **d** [e](/x)'), 'a *b* <del>c</del> <strong>d</strong> <a href="x">e</a>');
 assert.equal(body('one\ntwo\n\n## Three').html, '<p>one<br>\ntwo</p>\n<h2 id="three">Three</h2>');
+// What the blog editor writes: subheadings, quotes, lists, pictures, videos and video links
+assert.equal(body('## Head\nText right under').html, '<h2 id="head">Head</h2>\n<p>Text right under</p>');
+assert.equal(body('### Sub').html, '<h3 id="sub">Sub</h3>');
+assert.equal(body('> a *b*\n> c').html, '<blockquote><p>a <em>b</em><br>\nc</p></blockquote>');
+assert.equal(body('- a\n- **b**').html, '<ul><li>a</li><li><strong>b</strong></li></ul>');
+assert.equal(body('3. a\n4. b').html, '<ol start="3"><li>a</li><li>b</li></ol>');
+assert.equal(body('![A cat](https://media.giddys.ca/ofidcrypt/blog/cat.webp)').html, '<figure class="post-media"><img src="https://media.giddys.ca/ofidcrypt/blog/cat.webp" alt="A cat" loading="lazy" decoding="async"><figcaption>A cat</figcaption></figure>');
+assert.match(body('![](https://media.giddys.ca/ofidcrypt/blog/v.mp4 "https://media.giddys.ca/ofidcrypt/blog/v.webp")').html, /<video controls playsinline preload="none" poster="https:\/\/media\.giddys\.ca\/ofidcrypt\/blog\/v\.webp"><source src="https:\/\/media\.giddys\.ca\/ofidcrypt\/blog\/v\.mp4" type="video\/mp4"><\/video>/);
+assert.match(body('![Trailer](https://youtu.be/dQw4w9WgXcQ)').html, /src="https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ"/);
+assert.match(body('![x](https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3)').html, /embed\/dQw4w9WgXcQ"/);
+assert.match(body('![x](https://vimeo.com/76979871)').html, /player\.vimeo\.com\/video\/76979871/);
+assert.doesNotMatch(body('![x](javascript:alert(1))').html, /<img|<video|<iframe/);
+assert.doesNotMatch(body('![x](https://a.b/c.webp" onerror="x)').html, /onerror="/);
+// Front matter round trip, with a time
+const tp = parsePost(toMarkdown({ title: 'A "quoted": title', description: 'd', date: '2026-12-19', time: '14:05', zone: '-07:00', zonename: 'MST' }, 'Hi'), 't');
+assert.equal(tp.meta.title, 'A "quoted": title');
+assert.equal(stamp(tp.meta), '<time datetime="2026-12-19T14:05-07:00">Dec 19, 2026 at 2:05 PM MST</time>');
 
 const idx = JSON.parse(readFileSync(join(BLOG, 'search-index.json'), 'utf8'));
 assert.equal(idx.length, n);
 assert.match(readFileSync(join(BLOG, 'sitemap.xml'), 'utf8'), /<loc>https:\/\/blog\.ofidcrypt\.com\/readme-welcome<\/loc><lastmod>2026-06-11<\/lastmod>/);
 assert.match(readFileSync(join(BLOG, 'feed.xml'), 'utf8'), /<pubDate>Sat, 01 Aug 2026 12:00:00 GMT<\/pubDate>/);
-console.log(`blog: ${n} posts built, all ${Object.keys(OLD).length} old addresses and dates kept, ${links} links and pictures checked`);
+console.log(`blog: ${n} posts built, all ${Object.keys(OLD).length - [...hidden].filter((s) => s in OLD).length} old addresses and dates kept, ${links} links and pictures checked`);
