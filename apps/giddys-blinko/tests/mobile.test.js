@@ -11,8 +11,8 @@ test('the app copy turns the update banner off, leaves the website source alone,
   try {
     execFileSync(process.execPath, [path.join(mobile, 'build-www.js')], { stdio: 'pipe' });
     const www = path.join(mobile, 'www');
-    assert.match(fs.readFileSync(path.join(www, 'src', 'main.js'), 'utf8'), /updateCheck: false/);
-    assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8'), /updateCheck: false/);
+    assert.match(fs.readFileSync(path.join(www, 'src', 'main.js'), 'utf8'), /updateCheck: false, hideSolana: true/);
+    assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8'), /hideSolana/);
     ['docs', 'tests', 'mobile', 'sw.js', 'node_modules'].forEach(n => assert.equal(fs.existsSync(path.join(www, n)), false, n));
     ['index.html', 'src', 'assets', 'vendor', 'app-build.txt'].forEach(n => assert.equal(fs.existsSync(path.join(www, n)), true, n));
     const cfg = fs.readFileSync(path.join(__dirname, '..', 'src', 'config.js'), 'utf8').match(/GB\.BUILD = (\d+)/)[1];

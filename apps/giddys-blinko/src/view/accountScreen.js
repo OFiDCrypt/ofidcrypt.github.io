@@ -125,7 +125,7 @@
         b.online ? { name: 'Connection', text: 'Online', tone: 'ok' } : { name: 'Connection', text: 'Offline', tone: 'warn' },
         Object.assign({ name: 'GitHub' }, word(p.get('github'), 'Reachable', 'Cannot be reached')),
         p.get('server') === 'unknown' ? { name: 'Server', text: 'Not connected yet', tone: 'idle' } : Object.assign({ name: 'Server' }, word(p.get('server'), 'Connected', 'Cannot be reached')),
-        Object.assign({ name: 'Solana' }, word(p.get('solana'), 'Healthy', 'Cannot be reached')),
+        ...(p.skipSolana ? [] : [Object.assign({ name: 'Solana' }, word(p.get('solana'), 'Healthy', 'Cannot be reached'))]),
       ];
     }
 
