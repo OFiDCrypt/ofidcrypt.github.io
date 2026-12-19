@@ -22,7 +22,7 @@ The 32 posts on the old blog at blog.ofidcrypt.com (an HVR site) are rebuilt her
 
 ## Dates
 
-Each post keeps the date the old blog showed for it (Madden, Dec 19: keep the original dates). It shows on the post, on its card, in the sitemap, the RSS feed and the page's `datePublished`. The list is newest first; posts from the same day keep the old blog's order.
+Each post keeps the date the old blog showed for it (Madden, Dec 19: keep the original dates). It shows on the post, on its card, in the sitemap, the RSS feed and the page's `datePublished`. One exception, on Madden's word: the KIN announcement is dated Mar 29, 2025, the date its own text gives as first published (the old blog showed Jul 8, 2025). The list is newest first; posts from the same day keep the old blog's order.
 
 ## Addresses
 

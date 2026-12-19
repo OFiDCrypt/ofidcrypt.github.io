@@ -1,7 +1,7 @@
 ---
 title: "Speaking for a Community Partner: A KIN Announcement"
 description: "ℹ️ NOTE | Before Reading: Following this announcement, Kin reformed under ONE Kin Community 👇…"
-date: 2025-07-08
+date: 2025-03-29
 order: 23
 image: media/speaking-for-a-community-partner-a-kin-announcement-1.webp
 source: https://blog.ofidcrypt.com/speaking-for-a-community-partner-a-kin-announcement
