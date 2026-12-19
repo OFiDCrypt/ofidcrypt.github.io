@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Kinnected! Wallet | OFiDCrypt</title>
-  <meta name="claude:search" content="The Kinnected! Wallet page on the OFiDCrypt website: Kinnected, a messenger and social wallet by GFDevSoft for sending digital cash and gifts to friends, with an intro video, a Claim Cash link to cash links, KinnectedLinks, and an early access sign-up form. Dark purple space theme.">
+  <meta name="claude:search" content="The Kinnected! Wallet page on the OFiDCrypt website: Kinnected, a messenger and social wallet by GFDevSoft for sending digital cash and gifts to friends, with an intro video, a Claim Cash link to cash links, KinnectedLinks, and how to get the app on Google Play. Dark purple space theme.">
   <meta name="description" content="Explore a whole new level of access, interaction and crypto sharing between you, your friends and the internet.">
   <meta name="theme-color" content="#0b0616">
   <link rel="canonical" href="https://www.ofidcrypt.com/pages/kinnected">
@@ -20,7 +20,6 @@
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
   <link rel="stylesheet" href="/brands/ofidcrypt/pages.css">
-  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
 <body>
   <header class="header">
@@ -60,7 +59,7 @@
           <h1>Kinnected <span class="highlight">Wallet</span></h1>
           <p class="lede">Engage with friends and join communities, all in one place.</p>
           <div class="card notice" id="statusMessageGreen" style="margin-top: 22px;">
-            <p>Available Now: Kinnected! Messenger / Wallet Early Access Beta. Unlock Digital Gifting in two simple steps — 1) <a href="#early-access">Submit</a> your Google Play Email to enroll as a tester. 2) Click <a href="https://play.google.com/apps/internaltest/4700831657731436961">here</a> to download.</p>
+            <p>Kinnected: Chat &amp; Wallet is <b>live on Google Play</b>. Search for <b>Kinnected</b> on the Google Play Store on your Android phone and install it.</p>
           </div>
         </div>
       </div>
@@ -86,7 +85,7 @@
       <div class="wrap">
         <div class="section-head reveal">
           <h2>Start Exploring</h2>
-          <p>Download the app and unlock digital gifting, powered by K-Links. Share cash between your friends and across the web — available on Google Play Early Access.</p>
+          <p>Download the app and unlock digital gifting, powered by K-Links. Share cash between your friends and across the web — available on Google Play.</p>
         </div>
         <article class="card reveal split" style="max-width: 760px;">
           <img src="/brands/ofidcrypt/media/kinnected-gift.webp" alt="Digital gift" width="480" height="640" loading="lazy" style="border-radius: 14px; max-width: 280px; justify-self: center;">
@@ -101,34 +100,6 @@
       </div>
     </section>
 
-    <section class="section" id="early-access">
-      <div class="wrap">
-        <div class="card reveal" style="max-width: 640px;">
-          <h2>Join Early Access</h2>
-          <form class="form" method="post" action="https://formspree.io/f/mzzbzojq" onsubmit="return verifyRecaptcha()">
-            <label for="name">Name</label>
-            <input type="text" name="name" id="name" autocomplete="name" required>
-            <label for="email">Email</label>
-            <input type="email" name="email" id="email" autocomplete="email" required>
-            <label for="message">Message</label>
-            <textarea name="message" id="message" rows="3" required></textarea>
-            <div class="g-recaptcha" data-sitekey="6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa" data-theme="dark"></div>
-            <button class="btn btn-primary" type="submit">Send Message</button>
-          </form>
-          <script>
-            function verifyRecaptcha() {
-              var response = grecaptcha.getResponse();
-              if (response.length == 0) {
-                alert("Please complete the reCAPTCHA.");
-                return false;
-              } else {
-                return true;
-              }
-            }
-          </script>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="footer">
