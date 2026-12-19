@@ -37,8 +37,7 @@
     .jump small { color: var(--ink-muted); font-weight: 500; font-size: 13px; }
     .hero-art img.card-back { border-radius: 22px; width: min(300px, 70vw); margin-inline: auto; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); transform: rotate(-4deg); }
 
-    .set-heroes { --tint-a: rgba(203, 213, 225, 0.16); --tint-b: rgba(167, 139, 250, 0.26); --tone: #ddd6fe; }
-    .set-challengers { --tint-a: rgba(245, 198, 107, 0.2); --tint-b: rgba(180, 110, 30, 0.12); --tone: #f5c66b; }
+
     .set {
       border-radius: 26px; border: 1px solid var(--line); padding: 22px 16px;
       background: linear-gradient(140deg, var(--tint-a), transparent 55%), linear-gradient(320deg, var(--tint-b), transparent 60%), var(--surface);
@@ -83,7 +82,7 @@
       .set { padding: 34px; }
       .set-head { grid-template-columns: 96px minmax(0, 1fr); gap: 22px; }
       .set-head img { width: 96px; height: 96px; }
-      .set-heroes .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .cards.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
       .how { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
   </style>
@@ -96,8 +95,7 @@
         Giddy's
       </a>
       <nav class="nav" aria-label="Main">
-        <a href="#heroes">Heroes</a>
-        <a href="#challengers">Challengers</a>
+        <a href="#sets">Cards</a>
         <a href="https://blinko.giddys.ca/">Blinko</a>
         <a href="https://shop.giddys.ca/">Shop</a>
         <a href="/tokens">Tokens</a>
@@ -106,8 +104,7 @@
     </div>
   </header>
   <nav class="sheet" id="menu" aria-label="Menu">
-    <a href="#heroes">Heroes</a>
-    <a href="#challengers">Challengers</a>
+    <a href="#sets">Cards</a>
     <a href="https://blinko.giddys.ca/">Blinko</a>
     <a href="https://shop.giddys.ca/">Shop</a>
     <a href="/tokens">Tokens</a>
@@ -124,132 +121,14 @@
           <span class="badge badge-live">Holo cards</span>
           <h1>Collect the <span class="highlight">Giddy's cards</span>.</h1>
           <p class="lede">Every card has its own power and defense, a holo strip and a rarity. Catch them in Giddy's Blinko and build your set.</p>
-          <nav class="jump" aria-label="The card sets">
-            <a href="#heroes"><img src="/media/giddys/collectibles/hero-badge.webp" alt="" width="52" height="52">Heroes<small>5 cards</small></a>
-            <a href="#challengers"><img src="/brands/ofidcrypt/media/giddys-logo.webp" alt="" width="52" height="52">Challengers<small>3 cards</small></a>
-          </nav>
+          <nav class="jump" id="jump" aria-label="The card sets"></nav>
         </div>
       </div>
     </section>
 
-    <section class="section set-heroes" id="heroes">
-      <div class="wrap">
-        <div class="set reveal">
-          <header class="set-head">
-            <img src="/media/giddys/collectibles/hero-badge.webp" alt="The Heroes badge: Giddy's bouncy ball" width="96" height="96" loading="lazy">
-            <div>
-              <span class="badge badge-soon">Coming to Blinko</span>
-              <h2>Heroes</h2>
-              <p>Giddy and the crew, in deep violet with silver holo trim and the bouncy ball badge.</p>
-            </div>
-          </header>
-          <div class="cards">
-          <article class="cc r-rare reveal" id="card-giddy">
-            <button class="cc-art" type="button" data-full="/media/giddys/collectibles/heroes/giddy.webp" data-name="Giddy" aria-label="See the Giddy card larger">
-              <img src="/media/giddys/collectibles/heroes/giddy.webp" alt="The Giddy card: rare, power 1000, defense 1000" width="750" height="1050" loading="lazy">
-            </button>
-            <div class="cc-body">
-              <span class="rar">Rare</span>
-              <h3>Giddy</h3>
-              <p class="blurb">The fun-loving heart of the crew, never without her bouncy ball.</p>
-              <dl class="pd"><div><dt>Power</dt><dd>1000</dd></div><div><dt>Defense</dt><dd>1000</dd></div></dl>
-            </div>
-          </article>
-          <article class="cc r-uncommon reveal" id="card-buster">
-            <button class="cc-art" type="button" data-full="/media/giddys/collectibles/heroes/buster.webp" data-name="Buster" aria-label="See the Buster card larger">
-              <img src="/media/giddys/collectibles/heroes/buster.webp" alt="The Buster card: uncommon, power 750, defense 900" width="750" height="1050" loading="lazy">
-            </button>
-            <div class="cc-body">
-              <span class="rar">Uncommon</span>
-              <h3>Buster</h3>
-              <p class="blurb">Tough on the outside, loyal to the core.</p>
-              <dl class="pd"><div><dt>Power</dt><dd>750</dd></div><div><dt>Defense</dt><dd>900</dd></div></dl>
-            </div>
-          </article>
-          <article class="cc r-uncommon reveal" id="card-rex">
-            <button class="cc-art" type="button" data-full="/media/giddys/collectibles/heroes/rex.webp" data-name="Rex" aria-label="See the Rex card larger">
-              <img src="/media/giddys/collectibles/heroes/rex.webp" alt="The Rex card: uncommon, power 850, defense 650" width="750" height="1050" loading="lazy">
-            </button>
-            <div class="cc-body">
-              <span class="rar">Uncommon</span>
-              <h3>Rex</h3>
-              <p class="blurb">The crew's tech whiz, always at the keyboard.</p>
-              <dl class="pd"><div><dt>Power</dt><dd>850</dd></div><div><dt>Defense</dt><dd>650</dd></div></dl>
-            </div>
-          </article>
-          <article class="cc r-common reveal" id="card-grampa">
-            <button class="cc-art" type="button" data-full="/media/giddys/collectibles/heroes/grampa.webp" data-name="Grampa" aria-label="See the Grampa card larger">
-              <img src="/media/giddys/collectibles/heroes/grampa.webp" alt="The Grampa card: common, power 500, defense 450" width="750" height="1050" loading="lazy">
-            </button>
-            <div class="cc-body">
-              <span class="rar">Common</span>
-              <h3>Grampa</h3>
-              <p class="blurb">Big smile, bigger stories.</p>
-              <dl class="pd"><div><dt>Power</dt><dd>500</dd></div><div><dt>Defense</dt><dd>450</dd></div></dl>
-            </div>
-          </article>
-          <article class="cc r-common reveal" id="card-tokin">
-            <button class="cc-art" type="button" data-full="/media/giddys/collectibles/heroes/tokin.webp" data-name="Tokin Junior" aria-label="See the Tokin Junior card larger">
-              <img src="/media/giddys/collectibles/heroes/tokin.webp" alt="The Tokin Junior card: common, power 375, defense 450" width="750" height="1050" loading="lazy">
-            </button>
-            <div class="cc-body">
-              <span class="rar">Common</span>
-              <h3>Tokin Junior</h3>
-              <p class="blurb">The youngest of the crew, and the coolest hoodie.</p>
-              <dl class="pd"><div><dt>Power</dt><dd>375</dd></div><div><dt>Defense</dt><dd>450</dd></div></dl>
-            </div>
-          </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section set-challengers" id="challengers">
-      <div class="wrap">
-        <div class="set reveal">
-          <header class="set-head">
-            <img src="/brands/ofidcrypt/media/giddys-logo.webp" alt="" width="96" height="96" loading="lazy">
-            <div>
-              <span class="badge badge-live">In Blinko now</span>
-              <h2>Challengers</h2>
-              <p>Big Bahbreh's herd and King Laine, in black with gold. They drop as you play Giddy's Blinko.</p>
-            </div>
-          </header>
-          <div class="cards">
-          <article class="cc r-common reveal" id="card-bahbreh">
-            <button class="cc-art" type="button" data-full="/media/giddys/collectibles/challengers/bahbreh.webp" data-name="Bahbreh" aria-label="See the Bahbreh card larger">
-              <img src="/media/giddys/collectibles/challengers/bahbreh.webp" alt="The Bahbreh card: common, power 450, defense 375" width="750" height="1050" loading="lazy">
-            </button>
-            <div class="cc-body">
-              <span class="rar">Common</span>
-              <h3>Bahbreh</h3>
-              <dl class="pd"><div><dt>Power</dt><dd>450</dd></div><div><dt>Defense</dt><dd>375</dd></div></dl>
-            </div>
-          </article>
-          <article class="cc r-uncommon reveal" id="card-armoured">
-            <button class="cc-art" type="button" data-full="/media/giddys/collectibles/challengers/armoured.webp" data-name="Armoured Bahbreh" aria-label="See the Armoured Bahbreh card larger">
-              <img src="/media/giddys/collectibles/challengers/armoured.webp" alt="The Armoured Bahbreh card: uncommon, power 900, defense 750" width="750" height="1050" loading="lazy">
-            </button>
-            <div class="cc-body">
-              <span class="rar">Uncommon</span>
-              <h3>Armoured Bahbreh</h3>
-              <dl class="pd"><div><dt>Power</dt><dd>900</dd></div><div><dt>Defense</dt><dd>750</dd></div></dl>
-            </div>
-          </article>
-          <article class="cc r-rare reveal" id="card-laine">
-            <button class="cc-art" type="button" data-full="/media/giddys/collectibles/challengers/laine.webp" data-name="King Laine" aria-label="See the King Laine card larger">
-              <img src="/media/giddys/collectibles/challengers/laine.webp" alt="The King Laine card: rare, power 1000, defense 1000" width="750" height="1050" loading="lazy">
-            </button>
-            <div class="cc-body">
-              <span class="rar">Rare</span>
-              <h3>King Laine</h3>
-              <dl class="pd"><div><dt>Power</dt><dd>1000</dd></div><div><dt>Defense</dt><dd>1000</dd></div></dl>
-            </div>
-          </article>
-          </div>
-        </div>
-      </div>
-    </section>
+    <div id="sets">
+      <noscript><section class="section"><div class="wrap"><p class="lede">Turn on JavaScript to see the cards.</p></div></section></noscript>
+    </div>
 
     <section class="section">
       <div class="wrap">
@@ -295,18 +174,69 @@
 
   <script src="/liquidity/core.js"></script>
   <script>
-    /* Collectibles page only: tap a card to see it larger. */
+    /* Collectibles page only. The sets and cards come from /collectibles.json (one entry per collection and card),
+       so a new card series is a data change. Tap a card to see it larger. */
     {
+      const RAR = { common: "Common", uncommon: "Uncommon", rare: "Rare" };
+      const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      const sets = document.getElementById("sets");
+      const jump = document.getElementById("jump");
       const viewer = document.getElementById("viewer");
-      const img = document.getElementById("viewer-img");
-      for (const btn of document.querySelectorAll("[data-full]")) {
-        btn.addEventListener("click", () => {
-          img.src = btn.dataset.full;
-          img.alt = "The " + btn.dataset.name + " card";
-          if (viewer.showModal) viewer.showModal();
-          else window.open(btn.dataset.full, "_blank");
-        });
-      }
+      const big = document.getElementById("viewer-img");
+
+      const cardHtml = (c, base, col) => `
+        <article class="cc r-${esc(c.rarity)}" id="card-${esc(c.id)}">
+          <button class="cc-art" type="button" data-full="${esc(base + col.id + "/" + c.image)}" data-name="${esc(c.name)}" aria-label="See the ${esc(c.name)} card larger">
+            <img src="${esc(base + col.id + "/" + c.image)}" alt="The ${esc(c.name)} card: ${esc((RAR[c.rarity] || "").toLowerCase())}, power ${esc(c.power)}, defense ${esc(c.defense)}" width="750" height="1050" loading="lazy">
+          </button>
+          <div class="cc-body">
+            <span class="rar">${esc(RAR[c.rarity] || c.rarity)}</span>
+            <h3>${esc(c.name)}</h3>
+            ${c.blurb ? `<p class="blurb">${esc(c.blurb)}</p>` : ""}
+            <dl class="pd"><div><dt>Power</dt><dd>${esc(c.power)}</dd></div><div><dt>Defense</dt><dd>${esc(c.defense)}</dd></div></dl>
+          </div>
+        </article>`;
+
+      const setHtml = (col, base) => {
+        const badge = col.badge ? base + col.id + "/" + col.badge : "/brands/ofidcrypt/media/giddys-logo.webp";
+        const [a, b, tone] = col.tint || [];
+        return `
+        <section class="section" id="${esc(col.id)}" style="--tint-a: ${esc(a)}; --tint-b: ${esc(b)}; --tone: ${esc(tone)};">
+          <div class="wrap">
+            <div class="set">
+              <header class="set-head">
+                <img src="${esc(badge)}" alt="" width="96" height="96" loading="lazy">
+                <div>
+                  <span class="badge ${col.status === "live" ? "badge-live" : "badge-soon"}">${esc(col.statusLabel)}</span>
+                  <h2>${esc(col.name)}</h2>
+                  <p>${esc(col.blurb)}</p>
+                </div>
+              </header>
+              <div class="cards${col.cards.length === 5 ? " five" : ""}">${col.cards.map(c => cardHtml(c, base, col)).join("")}</div>
+            </div>
+          </div>
+        </section>`;
+      };
+
+      fetch("/collectibles.json").then(r => r.json()).then(data => {
+        const base = data.imageBase || "/media/giddys/collectibles/";
+        sets.innerHTML = data.collections.map(col => setHtml(col, base)).join("");
+        jump.innerHTML = data.collections.map(col => {
+          const icon = col.badge ? base + col.id + "/" + col.badge : "/brands/ofidcrypt/media/giddys-logo.webp";
+          return `<a href="#${esc(col.id)}"><img src="${esc(icon)}" alt="" width="52" height="52">${esc(col.name)}<small>${col.cards.length} cards</small></a>`;
+        }).join("");
+        if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      }).catch(() => {
+        sets.innerHTML = '<section class="section"><div class="wrap"><p class="lede">The cards could not load just now. Please try again in a moment.</p></div></section>';
+      });
+
+      sets.addEventListener("click", e => {
+        const btn = e.target.closest("[data-full]");
+        if (!btn) return;
+        big.src = btn.dataset.full;
+        big.alt = "The " + btn.dataset.name + " card";
+        if (viewer.showModal) viewer.showModal(); else window.open(btn.dataset.full, "_blank");
+      });
       viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); });
     }
   </script>
