@@ -1,68 +1,84 @@
-# Hand-off: cloudflare-domains branch
+# Merge plan: cloudflare-domains, redesign and the work in other chats
 
-For any agent working on this repo. This branch gets the site ready for Cloudflare Pages, so several domains serve one build and each opens its own part of the site. Nothing is merged: main, site-beta and redesign are unchanged.
+For every chat and agent working on OFiDCrypt/ofidcrypt.github.io (the Blinko dev chat, the Privy checkout chat, the Trip Sheet and site agents). Read this before you push. Last updated Dec 19, 2026.
 
-Started from redesign at `bdde010` (Dec 19, merge of PR #779).
+## Two copies of the site exist now
 
-| Commit | What it does |
+| Copy | Builds from | Address | Status |
+| --- | --- | --- | --- |
+| GitHub Pages | `main` (live) and `site-beta` | www.ofidcrypt.com, giddysblinko.com/.ca | Unchanged. Still the live site. |
+| Cloudflare Pages project `giddys-ofidcrypt` | `cloudflare-domains` | giddys-ofidcrypt.pages.dev | Test copy. Reported as set up from the main chat; not checked from this branch. |
+
+`redesign` is where the new Liquidity site is built. It is **not** on Cloudflare yet. **Work pushed to `redesign` does not reach Cloudflare until `cloudflare-domains` is merged into it and the Pages production branch is switched** (step 3 below).
+
+At the time of writing, `redesign` has no commits after `bdde010`, the point `cloudflare-domains` started from, so the merge is clean today. Every new push to `redesign` makes it a little bigger.
+
+## What cloudflare-domains changes
+
+| Commit | Change |
 | --- | --- |
-| `877becf` | Host routing in `functions/_middleware.js`; the build copies `apps/` (without `mobile/` and `tests/`); `npm run build:cloudflare` |
-| `05a31d5` | Share and search tags per domain, robots.txt and sitemap per domain, image and video clean-up |
-| `5dabe49` | Giddy's own identity: `giddys/index.html`, Giddy's head and schema.org data on the shop and Blinko |
+| `877becf` | `functions/_middleware.js`: host routing (one site, many domains). Build copies `apps/` (without `mobile/` and `tests/`). New script `npm run build:cloudflare`. |
+| `05a31d5` | Per-domain canonical, share tags, robots.txt and sitemap. 168 unused images and videos removed, 41 images converted to WebP, 3 videos re-encoded under Cloudflare's 25 MiB limit. List: `cloudflare/CLEANUP.md`. |
+| `5dabe49` | Giddy's own identity: new `giddys/index.html`, Giddy's head tags and schema.org data on `shop.html` and (through the middleware) on Blinko. |
+| `7e03574` and later | This file. |
 
-## Host map (`SITES` at the top of `functions/_middleware.js`)
+Host map (`SITES` at the top of `functions/_middleware.js`):
 
-| Domain | Serves | Canonical |
-| --- | --- | --- |
-| www.ofidcrypt.com | The normal site | Each page's own |
-| ofidcrypt.com | 301 to www.ofidcrypt.com | |
-| giddys.ca | `giddys/index.html` | https://giddys.ca/ |
-| www.giddys.ca | 301 to giddys.ca | |
-| blinko.giddys.ca | `apps/giddys-blinko/` as the site root | https://blinko.giddys.ca/ |
-| shop.giddys.ca | `shop.html` at `/`, the rest of the site behind it | https://shop.giddys.ca/ |
-| commerce.ofidcrypt.com | The OFiDCrypt home for now (no Commerce page yet) | https://www.ofidcrypt.com/ |
+| Domain | Serves |
+| --- | --- |
+| www.ofidcrypt.com | The normal site |
+| ofidcrypt.com | 301 to www.ofidcrypt.com |
+| giddys.ca | `giddys/index.html` |
+| www.giddys.ca | 301 to giddys.ca |
+| blinko.giddys.ca | `apps/giddys-blinko/` as the site root |
+| shop.giddys.ca | `shop.html` at `/`, rest of the site behind it |
+| commerce.ofidcrypt.com | OFiDCrypt home for now (no Commerce page yet) |
 
-A `page` domain serves one page at `/` and passes every other path to the normal site, so shared files load. A `folder` domain looks in its folder first and falls back to the normal site. Listed domains get their own robots.txt and sitemap.xml. GitHub Pages never runs the middleware (`functions/` is not copied into `dist`). Adding a domain: one line in `SITES`, plus the domain under Custom domains on the Pages project.
+## Merge order
 
-## Head tags and structured data
+1. **Test** the Cloudflare copy at giddys-ofidcrypt.pages.dev, and blinko.giddys.ca / shop.giddys.ca once they're added as custom domains.
+2. **Merge `cloudflare-domains` into `redesign`** (a normal merge or PR, no force push). Resolve the overlapping files listed below. Run `node cloudflare/host-routing.test.mjs` and `npm run build:cloudflare` after the merge.
+3. **Switch the Pages production branch** of `giddys-ofidcrypt` from `cloudflare-domains` to `redesign`. From then on, pushes to `redesign` deploy to Cloudflare.
+4. **Later, `redesign` into `main`**, when the new site replaces the old one. Until then `main` stays the old Unity/GitHub Pages site and must not be overwritten.
 
-- Giddy's is its own brand: giddys.ca, shop.giddys.ca and blinko.giddys.ca carry Giddy's titles, descriptions, `og:site_name` Giddy's and `twitter:site` @Giddys_CA. OFiDCrypt appears only as the parent organization in schema.org data.
-- giddys.ca: Organization and WebSite in `giddys/index.html`.
-- shop.giddys.ca: Store, Organization and an ItemList of the four Products with CAD prices, in the head of `shop.html`. `cloudflare/host-routing.test.mjs` fails if those prices drift from `stores/giddys/store.json`.
-- blinko.giddys.ca: title, description, site name and a VideoGame block are written into the game's head by the middleware (`head` on its `SITES` line); the game's files are untouched.
-- www.ofidcrypt.com: the home page has a real title, canonical and share tags.
-- Search Console: verify each domain with a DNS TXT record in Cloudflare. For the HTML-tag method, put the code in `verify` on that domain's `SITES` line.
+Do the unpushed Privy checkout and Blinko builds **after** step 2: rebase or merge them onto the new `redesign`, then push.
 
-## Images, videos and removed files
+## Rules until the merge is done
 
-168 unused images and videos removed, 41 large images converted to WebP (references updated in 17 pages and 2 stylesheets; share-image meta tags and icons left as they were), 3 videos re-encoded under Cloudflare's 25 MiB file limit. 476 MB smaller. Full list: `cloudflare/CLEANUP.md`. `apps/` and `game/` were not touched. Every file is still on main and site-beta.
+- **Where to push:** keep pushing to `redesign` as normal (it still works on GitHub). Push to `cloudflare-domains` only for Cloudflare or domain changes. Never push to `main` or `site-beta` for this work, and never force-push any shared branch.
+- **Don't re-add removed media.** The files listed in `cloudflare/CLEANUP.md` were unused. If a new page needs one, take it from `main`, convert it to WebP, and keep it under 25 MiB.
+- **Use the WebP paths.** 41 images are now `.webp` (same name, new extension). New references should point to the `.webp`. Any single file over 25 MiB fails the Cloudflare deploy (`trim-large-files.mjs` drops it and warns).
+- **Keep the host map and head tags.** Don't remove or rewrite `functions/_middleware.js`, the `<head>` of `shop.html`, `giddys/index.html`, or the home page's canonical and share tags. Giddy's pages say Giddy's (site name, titles, descriptions); OFiDCrypt appears only as the parent organization in the schema.org data.
+- **New domain or subdomain:** add one line to `SITES` and the domain on the Pages project. Nothing else.
 
-## Working alongside the Privy checkout
+## Files most likely to overlap
 
-This branch does not touch `wallet.html`, `assets/js/`, `liquidity/store/` or `stores/giddys/store.json`. Where checkout work is likely to meet it:
+| File | This branch | Likely other work | How to merge |
+| --- | --- | --- | --- |
+| `shop.html` | Head only: title, description, canonical, share tags, one JSON-LD script | Privy checkout: body, scripts | Keep both. Head lines from here, body and script tags from the checkout. |
+| `package.json` / `package-lock.json` | One script: `build:cloudflare` | Privy SDK dependencies | Keep both, then run `npm install` to regenerate the lock file. |
+| `vite.config.js` | Two copy targets: `apps/**` (with exclusions) and `giddys` | Privy build input or alias | Keep both; they sit in different parts of the file. |
+| `stores/giddys/store.json` | Not changed | Prices, checkout settings | If prices change, update the matching prices in the JSON-LD in `shop.html`. The test fails if they differ. |
+| `apps/giddys-blinko/**` | Not changed (served through the middleware) | Blinko builds | No conflict. Blinko's own `og:url`/share image are swapped to blinko.giddys.ca at serve time, so its files can keep GiddysBlinko.com. |
+| `wallet.html`, `assets/js/`, `liquidity/store/` | Not changed | Wallet and checkout | No conflict. |
+| HTML pages with images (`ofidtales.html`, `bouncyball.html`, `kincommunity.html`, `404.html` and others) | Image paths changed to `.webp` | Any edit near those lines | Keep the `.webp` path. |
 
-- `shop.html`: only the head changed (title, description, canonical, share tags, one JSON-LD script). Keep both sides' head lines; the body is unchanged.
-- `package.json` / `package-lock.json`: this branch adds one script, `build:cloudflare`. New Privy dependencies fit beside it; regenerate the lock file with `npm install` after merging.
-- `vite.config.js`: this branch adds two copy targets (`apps/**` with exclusions, and `giddys`). A Privy build input or alias goes elsewhere in the file.
-- Prices in `stores/giddys/store.json`: if they change, update the JSON-LD prices in `shop.html` (the test catches a mismatch).
-- Once checkout is on, the giddy-key-swaps server needs to accept requests from `https://shop.giddys.ca`.
+## Before checkout goes live on shop.giddys.ca
 
-Merging this branch into redesign first, then rebasing the checkout work on top, keeps conflicts to the files above.
+The giddy-key-swaps server must accept requests from the new addresses: `https://shop.giddys.ca` (and `https://giddys.ca` if the home page ever calls it). Add them to its allowed origins before `checkout.enabled` is switched on in `stores/giddys/store.json`.
+
+## Domains and DNS
+
+- **giddys.ca:** zone added on Cloudflare, DNS records copied in, including the Forward Email MX records. Nameservers are **not** switched at GoDaddy yet, so Cloudflare does not serve giddys.ca until that's done.
+- **ofidcrypt.com:** stays on GitHub Pages. Switch it last, after the merge and testing.
+- **Search Console:** verify each domain with a DNS TXT record in Cloudflare and submit its sitemap.
+
+## Known side effects
+
+- Links from outside the site (old social posts, other sites) straight to a removed or renamed image or video won't open on the Cloudflare copy. Every file is still on `main` and `site-beta`.
+- `giddys.ca` and `commerce.ofidcrypt.com` are new pages or placeholders; commerce shows the OFiDCrypt home and tells search engines www.ofidcrypt.com is the real copy.
 
 ## Checks
 
-- `node cloudflare/host-routing.test.mjs` (37 checks).
-- `npm run build:cloudflare`, then `npx wrangler pages dev dist` with each domain as the Host header: each served the right page with its own title, canonical and structured data.
-
-## Cloudflare state
-
-As last reported (not checked from this branch): the giddys.ca zone is added and pending, with DNS records copied in, including the Forward Email MX records. Nameservers not switched yet. No Pages project yet.
-
-## Next steps
-
-1. Switch giddys.ca's nameservers to Cloudflare's; add the ofidcrypt.com zone the same way.
-2. Create the Pages project from this branch: build command `npm run build:cloudflare`, output `dist`, `NODE_VERSION` 22.
-3. Add blinko.giddys.ca and shop.giddys.ca first and test them, then giddys.ca, www.giddys.ca and commerce.ofidcrypt.com.
-4. Switch www.ofidcrypt.com and ofidcrypt.com last.
-5. Verify each domain in Search Console with a DNS TXT record and submit its sitemap.
-6. Build a Commerce page and point commerce.ofidcrypt.com at it.
+- `node cloudflare/host-routing.test.mjs` (37 checks: routing, redirects, robots, sitemaps, tags, shop prices).
+- `npm run build:cloudflare`, then `npx wrangler pages dev dist`, opening each domain as the Host header.
