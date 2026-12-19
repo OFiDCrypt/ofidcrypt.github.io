@@ -4,7 +4,7 @@ Status: **scaffold only.** `mobile/` holds the Capacitor settings and a script t
 
 ## What is already in the repo (`apps/giddys-blinko/mobile/`)
 - `build-www.js`: copies the game's own files (index.html, manifest, `src/`, `assets/`, `vendor/`) into `mobile/www/` (about 216 files, 41 MB) and writes `app-build.txt` with the build number. Checked: the copy runs the game from a plain web server with no error screen.
-- `capacitor.config.json`: app id **`com.ofidcrypt.giddysblinko`** (a proposal, see decisions), name "Giddy's Blinko", the game's dark background colour, web folder `www`.
+- `capacitor.config.json`: app id **`ca.giddysblinko.app`** (see decisions), name "Giddy's Blinko", the game's dark background colour, web folder `www`.
 - `package.json`: the three commands (`build:www`, `sync`, `add:ios` / `add:android`). Capacitor itself is installed when the project is first built (`npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/android`); my workspace has no package access, so that has not been run.
 
 ## How a build works without a Mac
@@ -28,7 +28,7 @@ Android: a Google Play developer account (one-time fee), the same Capacitor proj
 Store apps update through the store. The game's own "NEW VERSION" banner reads the files inside the app, so it never fires there (it only helps the website and Home Screen shortcut). If you want faster updates without a new review, a live-update service for Capacitor exists, but Apple limits what may change that way; decide later.
 
 ## Decisions (Dec 18, 2026)
-1. **App id and name:** keep `com.ofidcrypt.giddysblinko` and "Giddy's Blinko". Searching both stores found no listing with that name, but a name is only held once its record exists, so create the App Store Connect record early. The unrelated developer Giddyonics, LLC (binary converter, checklist, racing game) does not clash. An id cannot be changed after release.
+1. **App id and name:** `ca.giddysblinko.app` and "Giddy's Blinko" (Madden changed the id from `com.ofidcrypt.giddysblinko` on Dec 19, before any upload). Searching both stores found no listing with that name, but a name is only held once its record exists, so create the App Store Connect record early. The unrelated developer Giddyonics, LLC (binary converter, checklist, racing game) does not clash. An id cannot be changed after release.
 2. **Apple account:** individual. OFiDCrypt is a registered sole proprietorship, which Apple treats as an individual (it does not accept trade names or sole proprietorships as organisations). No D-U-N-S number is needed. The seller name on the App Store is your legal name. To show a company name later you would need to incorporate and enrol as an organisation.
 3. **Builds:** Codemagic for iOS, GitHub Actions for Android. Keys and certificates live only in those services' private settings, never in this repo (a test in `tests/mobile.test.js` fails if a key file or key text appears in `mobile/`).
 4. **Native features (for guideline 4.2):** Game Center leaderboards, haptics on each ball drop, and a share button for scores. Not built yet: they need the Capacitor project first.

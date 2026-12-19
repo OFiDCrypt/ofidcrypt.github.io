@@ -1,0 +1,66 @@
+# Giddy's Blinko: Android debug build (unsigned for the store; signed only with Android's standard debug key) and the game's tests.
+# Runs on pull requests that touch the game, and by hand (Actions > Giddy's Blinko Android build > Run workflow).
+# A signed release build (.aab for Google Play) comes later, once the upload key is stored as repository secrets.
+name: Giddy's Blinko Android build
+
+on:
+  pull_request:
+    paths:
+      - 'apps/giddys-blinko/**'
+      - '.github/workflows/giddys-blinko-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: giddys-blinko-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/giddys-blinko
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/giddys-blinko/mobile/package-lock.json
+
+      - name: Game tests
+        run: node --test
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Install Capacitor
+        working-directory: apps/giddys-blinko/mobile
+        run: npm ci
+
+      - name: Copy the game into the Android project
+        working-directory: apps/giddys-blinko/mobile
+        run: npm run sync:android
+
+      - name: Build the debug APK
+        working-directory: apps/giddys-blinko/mobile/android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Keep the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: giddys-blinko-debug-apk
+          path: apps/giddys-blinko/mobile/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
