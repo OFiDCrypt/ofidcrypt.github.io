@@ -99,6 +99,10 @@
         'docs.ofidcrypt.com': { name: 'OFiDCrypt Docs', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'Back to the docs', owner: 'OFiDCrypt',
           links: [['Docs home', '/'], ['OFiDCrypt home', OFID + '/'], ["Giddy's", 'https://giddys.ca/'], ['Privacy policy', OFID + '/docs/privacy-policy.html']] }
       };
+      /* The coin domains open the tokens page on giddys.ca */
+      ['cadgold.ca', 'expb.ca', 'expb.fun', 'giddydollar.com', 'giddydollar.ca'].forEach(function (d) {
+        sites[d] = { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's tokens", owner: "Giddy's by OFiDCrypt", links: GIDDYS };
+      });
       var site = sites[host] || { name: 'OFiDCrypt', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'Back to OFiDCrypt home', owner: 'OFiDCrypt',
         links: [["Giddy's", 'https://giddys.ca/'], ['Shop', 'https://shop.giddys.ca/'], ['Blinko', 'https://blinko.giddys.ca/'], ['Tokens', 'https://giddys.ca/tokens'], ['Redeem a gift', '/redeem.html'], ['Privacy policy', '/docs/privacy-policy.html']] };
 
