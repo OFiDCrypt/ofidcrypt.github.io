@@ -42,7 +42,8 @@ async function renderCashLinks() {
                         <div class="cashlinks-content">
                             <h3>${token.title}</h3>
                             <button class="button round-button"
-                                data-link="${token.cashLink}"
+                                data-id="${token.id}"
+                                ${token.cashLink ? `data-link="${token.cashLink}"` : ''}
                                 onclick="return verifyRecaptchaForLinks(this);">
                                 Claim Cash
                             </button>
@@ -152,10 +153,39 @@ window.onloadCallback = function () {
         'callback': onLinksRecaptchaSuccess
     });
 
-    grecaptchaForFormWidgetId = grecaptcha.render('recaptchaForForm', {
-        'sitekey': '6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa'
-    });
+    // Only pages that have a contact form have this second box.
+    if (document.getElementById('recaptchaForForm')) {
+        grecaptchaForFormWidgetId = grecaptcha.render('recaptchaForForm', {
+            'sitekey': '6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa'
+        });
+    }
 };
+
+// === SERVER CHECK ===
+// On giddys.ca the cards come without their links. The page sends the reCAPTCHA answer to
+// /api/cashlinks/claim, which checks it with Google and sends back that card's link.
+// Where a card still carries its link (www.ofidcrypt.com on GitHub Pages, no server), it is used as before.
+async function getClaimLink(button, token) {
+    var link = button.getAttribute('data-link');
+    if (link) return link;
+    var res, body = {};
+    try {
+        res = await fetch('/api/cashlinks/claim', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: button.getAttribute('data-id') || '', token: token })
+        });
+        body = await res.json().catch(function () { return {}; });
+    } catch (e) {
+        body = { error: 'The check could not be reached. Please try again.' };
+    }
+    if (res && res.ok && body.link) return body.link;
+    throw new Error(body.error || 'The reCAPTCHA check did not go through. Please tick the box again.');
+}
+
+function resetLinksRecaptcha() {
+    try { grecaptcha.reset(grecaptchaForLinksWidgetId); } catch (e) { /* not loaded */ }
+}
 
 // Function to verify reCAPTCHA before allowing link click
 function verifyRecaptchaForLinks(button) {
@@ -181,7 +211,7 @@ function verifyRecaptchaForLinks(button) {
         return false;
     } else {
         // reCAPTCHA is already checked, execute immediate payout action
-        executeTokenClaimRedirect(button);
+        executeTokenClaimRedirect(button, response);
         return true;
     }
 }
@@ -197,10 +227,15 @@ function onLinksRecaptchaSuccess(tokenResponse) {
 
         // 1. Process the redirection payout link immediately in a safe external context
         if (associatedButton) {
-            var claimLink = associatedButton.getAttribute('data-link');
-            if (claimLink) {
-                window.open(claimLink, '_blank', 'noopener,noreferrer');
-            }
+            getClaimLink(associatedButton, tokenResponse).then(function (claimLink) {
+                var opened = window.open(claimLink, '_blank');
+                if (opened) { try { opened.opener = null; } catch (e) { /* cross-origin */ } }
+                else { window.location.href = claimLink; } // pop-up blocked: open it here instead
+            }).catch(function (err) {
+                alert(err.message);
+                pendingScrollTokenId = null;
+                resetLinksRecaptcha();
+            });
         }
 
         // 2. Fly them right back up or down to the token section they interacted with
@@ -219,23 +254,23 @@ function onLinksRecaptchaSuccess(tokenResponse) {
 
                 // Reset global verification track states
                 pendingScrollTokenId = null;
-                grecaptcha.reset(grecaptchaForLinksWidgetId);
+                resetLinksRecaptcha();
             }, 2500);
         }, 350); // Small timeout allows user to see the green checkmark before flying
     }
 }
 
 // Helper process to execute immediate redirection if already cleared
-function executeTokenClaimRedirect(button) {
-    var link = button.getAttribute('data-link');
-    if (link) {
+function executeTokenClaimRedirect(button, token) {
+    getClaimLink(button, token).then(function (link) {
         window.location.href = link;
-    } else {
-        alert("Error: No link found.");
-    }
-    // Reset state
-    pendingScrollTokenId = null;
-    grecaptcha.reset(grecaptchaForLinksWidgetId);
+    }).catch(function (err) {
+        alert(err.message);
+    }).finally(function () {
+        // Reset state: each answer works for one claim only
+        pendingScrollTokenId = null;
+        resetLinksRecaptcha();
+    });
 }
 
 // Function to verify reCAPTCHA for form submission

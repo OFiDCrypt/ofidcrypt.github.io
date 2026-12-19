@@ -232,10 +232,41 @@ function retag(res, site, host, pathname) {
     .transform(res);
 }
 
+// ---------- cash links ----------
+// The public copy of cashlinks-data.json goes out without the cash links themselves. The page gets a card's link
+// from /api/cashlinks/claim (functions/api/cashlinks/claim.js) only after Google confirms the reCAPTCHA answer.
+export function isCashLinksData(pathname) {
+  let p = String(pathname || '');
+  try { p = decodeURIComponent(p); } catch { /* keep as is */ }
+  return p.replace(/\/{2,}/g, '/').toLowerCase() === '/cashlinks-data.json';
+}
+export function withoutCashLinks(cards) {
+  if (!Array.isArray(cards)) return [];
+  return cards.map((card) => {
+    if (!card || typeof card !== 'object') return card;
+    const { cashLink, ...rest } = card;
+    return { ...rest, claim: 'server' };
+  });
+}
+async function publicCashLinksData(request, next) {
+  const res = await next();
+  if (!res.ok) return res;
+  try {
+    const cards = withoutCashLinks(await res.json());
+    return new Response(request.method === 'HEAD' ? null : JSON.stringify(cards, null, 2), {
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
+  } catch {
+    return new Response('[]', { status: 502, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+  }
+}
+
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
   const host = url.hostname.toLowerCase().replace(/\.$/, '');
   const site = siteFor(host);
+  // Every domain, pages.dev included: the cash links file never carries the links.
+  if (isCashLinksData(url.pathname) && (request.method === 'GET' || request.method === 'HEAD')) return publicCashLinksData(request, next);
   // The old address of the cash links admin tool now lives on the admin address.
   if (/^\/cashlinks-updater(\.html)?\/?$/i.test(url.pathname)) return Response.redirect(`https://${ADMIN_HOST}/cashlinks`, 301);
   // Admin pages exist only on the admin address. Everywhere else (other domains, pages.dev, www) they don't.
