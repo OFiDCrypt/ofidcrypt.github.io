@@ -31,7 +31,6 @@ export default defineConfig(({ command }) => {
                     wallet: resolve(__dirname, 'wallet.html'),
                     shop: resolve(__dirname, 'shop.html'),
                     callback: resolve(__dirname, 'callback.html'),
-                    'swap-test': resolve(__dirname, 'swap-test.html'),
                 }
             }
         },
@@ -78,7 +77,6 @@ export default defineConfig(({ command }) => {
                             'bouncyball.html',
                             'cadg.html',
                             'cashlinks.html',
-                            'cashlinks-updater.html',
                             'discover.html',
                             'explore.html',
                             'kincommunity.html',
@@ -88,9 +86,6 @@ export default defineConfig(({ command }) => {
                             'posts-page2.html',
                             'promote.html',
                             'redeem.html',
-                            'redeem-backup.html',
-                            'swap-test.html',
-                            'test-sdk.html',
                             'wallet-test.html'
                         ],
                         dest: '.'

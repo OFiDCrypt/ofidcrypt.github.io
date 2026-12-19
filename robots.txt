@@ -1,16 +1,12 @@
 User-agent: *
 Disallow: /wallet
-Disallow: /cashlinks-updater
 Disallow: /redeem
-Disallow: /redeem-backup
 Disallow: /explore/app-featured-hvr
 Disallow: /pages/vipwithcode
 Disallow: /404
 Disallow: /promote
 Disallow: /promote/client-directory
 Disallow: /game/app-play-backup
-Disallow: /swap-test
-Disallow: /test-sdk
 Disallow: /wallet-test
 Disallow: /callback
 Sitemap: https://www.ofidcrypt.com/sitemap.xml
