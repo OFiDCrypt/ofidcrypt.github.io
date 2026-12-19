@@ -78,6 +78,31 @@ Status on Dec 19, 2026:
 - **trip-sheet.com and trip-sheet.ca:** belong to the Trip Sheet project (OFiDCrypt/trip-sheet), not this repo.
 - **Search Console:** verify each domain with a DNS TXT record in Cloudflare and submit its sitemap.
 
+### Old and new, domain by domain
+
+"Now" is how each domain works today, "After the move" is what it does once it is on Cloudflare Pages. This session could not run DNS lookups or open the Cloudflare dashboard, so each "Now" says where it comes from; anything marked *unchecked* was not confirmed.
+
+| Domain | Now | After the move | Status |
+| --- | --- | --- | --- |
+| www.ofidcrypt.com | GitHub Pages from `main` (`CNAME` file in the repo); DNS at GoDaddy *unchecked* | Cloudflare Pages, the normal site | Waiting until after the merge |
+| ofidcrypt.com | Points to the GitHub Pages site *unchecked* | 301 to www.ofidcrypt.com | Waiting |
+| ofidcrypt.ca | *Unchecked* | Not in the host map yet; one `SITES` line can send it to www.ofidcrypt.com | No plan yet |
+| docs.ofidcrypt.com | Mintlify (as stated by Madden) | Rebuilt docs on `cloudflare-domains` | Waiting until Madden says switch |
+| commerce.ofidcrypt.com | Nothing set up *unchecked* | OFiDCrypt home as a placeholder | Waiting for a Commerce page |
+| giddys.ca | Cloudflare nameservers, Pages custom domain verified, certificate pending (reported by the main chat); email through Forward Email (MX records copied) | `giddys/index.html`, Giddy's home | Going live |
+| www.giddys.ca | Same zone as giddys.ca | 301 to giddys.ca | Going live |
+| blinko.giddys.ca | Pages custom domain verified, certificate pending (reported) | `apps/giddys-blinko/`, the game | Going live |
+| shop.giddys.ca | Pages custom domain verified, certificate pending (reported) | `shop.html`, Giddy's Shop | Going live |
+| giddysblinko.com | Opens the new Blinko game (the game's `INTEGRATION.md` says so); how it is pointed is *unchecked*, likely GoDaddy | Not moved; replaced by blinko.giddys.ca | Ending Jan 5, 2027 (auto-renew off) |
+| giddysblinko.ca | Same as giddysblinko.com | Not moved; replaced by blinko.giddys.ca | Ending Jan 5, 2027 (auto-renew off) |
+| giddysblinko.app | The old Unity game (as stated by Madden) | No change planned | Renews Jan 5, 2027 |
+| expb.ca, expb.fun | *Unchecked* | A section of the combined tokens page on giddys.ca (`tokens-page` branch) | Waiting |
+| giddydollar.com, giddydollar.ca | *Unchecked* | A section of the tokens page on giddys.ca | Waiting |
+| cadgold.ca | *Unchecked* | A section of the tokens page on giddys.ca | Waiting |
+| trip-sheet.com, trip-sheet.ca | The Trip Sheet site, from `main` of OFiDCrypt/trip-sheet | Stays with the Trip Sheet project | No change |
+
+Each new row in "After the move" that isn't in the host map yet (ofidcrypt.ca, the token domains) is one line in `SITES` plus the domain on the Pages project.
+
 ### Domain list (registered at GoDaddy)
 
 From Madden's account on Dec 19, 2026, as relayed from the main chat.
