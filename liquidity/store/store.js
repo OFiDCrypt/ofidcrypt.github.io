@@ -1,0 +1,145 @@
+// Liquidity store: the storefront. One file of store data (products, tokens, copy, server) drives it:
+//   <main data-store="stores/giddys/store.json">  on the page, then this module.
+// Layout lives in store.css, colours in the brand pack, checkout in checkout.js.
+// checkout.mode "live" uses checkout-live.js (server + wallet module); "demo" uses checkout-demo.js.
+
+import { esc, money, keep } from './format.js';
+import { createCart } from './cart.js';
+import { initSheets, openSheet, closeSheet, openSheetId, onSheetChange } from './sheets.js';
+import { createCheckout } from './checkout.js';
+
+const $ = (id) => document.getElementById(id);
+const root = document.querySelector('[data-store]');
+const store = await (await fetch(root.dataset.store)).json();
+const co = store.checkout;
+const fmt = (v) => money(v, store.currency, store.locale);
+
+// Owner test mode: ?testcode=CODE from the shop bot's /testcode opens checkout in this tab for the hidden test item
+const testCode = new URLSearchParams(location.search).get('testcode');
+const demo = co.mode === 'demo';
+const open = Boolean(co.enabled || demo || testCode);
+
+const products = [...store.products];
+if (testCode && co.testItem) products.push({ ...co.testItem, kind: 'Owner test', pics: [[store.products[0].pics[0][0], '']], hidden: true });
+const byId = new Map(products.map((p) => [p.id, p]));
+const priceOf = (id) => byId.get(id)?.price ?? null;
+const cart = createCart(store.id, priceOf);
+
+// ---------- static parts from the store file ----------
+$('heroImg').src = store.hero.image;
+$('heroImg').alt = store.hero.alt;
+$('heroTitle').textContent = store.hero.title;
+$('heroText').textContent = store.hero.text;
+$('priceNote').textContent = store.priceNote || '';
+
+const NOTICE_KEY = `lq-notice-${store.id}`;
+if (store.notice && !open && keep('local', NOTICE_KEY) !== 'off') {
+    $('noticeTitle').textContent = store.notice.title;
+    $('noticeText').textContent = store.notice.text;
+    $('notice').hidden = false;
+}
+
+// Optional promo strip: a store without promos shows none
+if ($('promos')) $('promos').innerHTML = (store.promos || []).map((p) =>
+    `<a class="promo" href="${esc(p.href)}"${/^https?:/.test(p.href) ? ' target="_blank" rel="noopener sponsored"' : ''}><img src="${esc(p.img)}" alt="${esc(p.alt)}" width="800" height="99" loading="lazy"></a>`).join('');
+if ($('promoGroup')) $('promoGroup').hidden = !(store.promos || []).length;
+
+$('products').innerHTML = products.filter((p) => !p.hidden).map((p) => `
+    <article class="card pcard">
+      <button class="pic" type="button" data-product="${p.id}" aria-label="See ${esc(p.title)}"><img src="${esc(p.pics[0][0])}" alt="" width="640" height="640" loading="lazy"></button>
+      <span class="kind">${esc(p.kind)}</span>
+      <h3>${esc(p.title)}</h3>
+      <div class="price">${fmt(p.price)}</div>
+      <button class="btn btn-primary" type="button" data-add="${p.id}">Add to cart</button>
+    </article>`).join('');
+
+// ---------- toast ----------
+let toastTimer;
+function say(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('is-on'), 2200);
+}
+
+// ---------- product sheet ----------
+let shownId = null;
+function showProduct(id) {
+    const p = byId.get(id);
+    shownId = id;
+    $('gallery').innerHTML = p.pics.map(([src, cap]) => `<figure><img src="${esc(src)}" alt="" width="640" height="640"><figcaption>${esc(cap)}</figcaption></figure>`).join('');
+    $('gallery').scrollLeft = 0;
+    $('dots').innerHTML = p.pics.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('');
+    $('pH').textContent = p.title;
+    $('pPrice').textContent = fmt(p.price);
+    $('pDesc').textContent = p.desc;
+    openSheet('product');
+}
+$('gallery').addEventListener('scroll', (e) => {
+    const g = e.target, i = Math.round(g.scrollLeft / g.clientWidth);
+    [...$('dots').children].forEach((d, k) => d.classList.toggle('on', k === i));
+}, { passive: true });
+
+// ---------- cart sheet ----------
+const BUBBLE_KEY = `lq-bubble-${store.id}`;
+let bubbleOff = keep('session', BUBBLE_KEY) === 'off';
+let checkout = null;
+
+function renderCart() {
+    const n = cart.count();
+    $('count').textContent = n || '';
+    $('bubbleCount').textContent = n || '';
+    $('bubble').classList.toggle('is-on', n > 0 && !bubbleOff && !openSheetId());
+    const lines = cart.lines;
+    $('lines').innerHTML = n ? lines.map((l) => { const p = byId.get(l.id); return `
+        <div class="line">
+          <img src="${esc(p.pics[0][0])}" alt="">
+          <div><h4>${esc(p.title)}</h4><div class="sub">${fmt(p.price * l.q)}</div></div>
+          <div class="qty"><button type="button" data-q="${p.id}" data-d="-1" aria-label="One less ${esc(p.title)}">−</button><b>${l.q}</b><button type="button" data-q="${p.id}" data-d="1" aria-label="One more ${esc(p.title)}">+</button></div>
+        </div>`; }).join('') : '<p class="empty">Your cart is empty.</p>';
+    $('cartMore').hidden = !n;
+    const disc = co.tokens.find((t) => t.discountPct);
+    $('cartSum').innerHTML = `<div><span>Subtotal</span><b>${fmt(cart.subtotal())}</b></div>`
+        + (disc ? `<div><span>Pay with ${esc(disc.label)}</span><b>${disc.discountPct}% off</b></div>` : '');
+    const p = checkout?.pending();
+    $('pendingBox').hidden = !p?.signature;
+    $('coClosed').hidden = open;
+    $('toCheckout').disabled = !open;
+    $('toCheckout').textContent = open ? 'Checkout' : 'Checkout opens soon';
+    $('addTest').hidden = !(testCode && co.testItem);
+}
+cart.onChange(renderCart);
+onSheetChange(renderCart);
+
+// ---------- clicks ----------
+document.addEventListener('click', (e) => {
+    const t = e.target;
+    let el;
+    if ((el = t.closest('[data-add]'))) { cart.add(+el.dataset.add); bubbleOff = false; keep('session', BUBBLE_KEY, null); return say(`${byId.get(+el.dataset.add).title} added`); }
+    if ((el = t.closest('[data-product]'))) return showProduct(+el.dataset.product);
+    if (t.closest('#pAdd')) { cart.add(shownId); say(`${byId.get(shownId).title} added`); return closeSheet(); }
+    if ((el = t.closest('[data-q]'))) return cart.change(+el.dataset.q, +el.dataset.d);
+    if (t.closest('#clear')) { cart.clear(); return say('Cart cleared'); }
+    if (t.closest('#bubbleX')) { bubbleOff = true; keep('session', BUBBLE_KEY, 'off'); return renderCart(); }
+    if (t.closest('#noticeX')) { $('notice').hidden = true; if ($('noticeOpt').checked) keep('local', NOTICE_KEY, 'off'); return; }
+    if (t.closest('#toCheckout') && open && cart.count()) return checkout.start();
+    if (t.closest('#pendingCheck')) return checkout.resume();
+    if (t.closest('#addTest')) { cart.add(co.testItem.id); return say('Test item added'); }
+});
+
+initSheets($('scrim'));
+
+// ---------- checkout (loaded only when it can open) ----------
+if (open) {
+    const conn = demo ? await import('./checkout-demo.js') : await import('./checkout-live.js');
+    checkout = createCheckout({
+        store, cart, say, testCode, demo,
+        api: conn.createApi(co.api, store),
+        wallet: conn.createWallet(),
+        priceOf,
+        titleOf: (id) => byId.get(id)?.title || `Item ${id}`,
+        imgOf: (id) => byId.get(id)?.pics[0][0] || '',
+    });
+}
+renderCart();

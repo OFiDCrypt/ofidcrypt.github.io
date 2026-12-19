@@ -29,7 +29,6 @@ export default defineConfig(({ command }) => {
             rollupOptions: {
                 input: {
                     wallet: resolve(__dirname, 'wallet.html'),
-                    shop: resolve(__dirname, 'shop.html'),
                     callback: resolve(__dirname, 'callback.html'),
                     'swap-test': resolve(__dirname, 'swap-test.html'),
                 }
@@ -68,6 +67,9 @@ export default defineConfig(({ command }) => {
                     { src: 'pages', dest: '.' },
                     { src: 'explore', dest: '.' },
                     { src: 'game', dest: '.' },
+                    { src: 'brands', dest: '.' },
+                    { src: 'liquidity', dest: '.' },
+                    { src: 'stores', dest: '.' },
                     { src: 'promote', dest: '.' },
 
                     {
@@ -87,6 +89,7 @@ export default defineConfig(({ command }) => {
                             'posts-page2.html',
                             'promote.html',
                             'redeem.html',
+                            'shop.html',
                             'redeem-backup.html',
                             'swap-test.html',
                             'test-sdk.html'

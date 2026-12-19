@@ -1,0 +1,371 @@
+// Liquidity store: the checkout flow, in one bottom sheet.
+//   1 Delivery   where the order ships (kept in this tab only)
+//   2 Payment    connect a wallet, pick a token, see an estimate
+//   3 Pay        the server prices the cart and builds the payment; the buyer's wallet signs it;
+//                the server checks it on Solana and marks the order paid
+// Store data, the server and the wallet are passed in, so any Liquidity store can reuse this.
+
+import { esc, money, amount, round2, fromRaw, shortId, keep } from './format.js';
+import { openSheet, onSheetChange } from './sheets.js';
+
+export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, imgOf, say, testCode, demo }) {
+    const co = store.checkout;
+    const cur = store.currency;
+    const fmt = (v) => money(v, cur, store.locale);
+    const ship = store.shipping;
+    const tokens = co.tokens;
+    const bySym = Object.fromEntries(tokens.map((t) => [t.sym, t]));
+    const shipKey = `lq-ship-${store.id}`;
+    const pendingKey = `lq-pending-${store.id}`;
+    const body = document.getElementById('coBody');
+
+    const s = {
+        step: 'ship',
+        shipping: readJson('session', shipKey) || { region: ship.defaultRegion },
+        token: tokens[0].sym,
+        prices: null, balances: null,
+        order: null, signature: null,
+        busy: false, msg: null, errors: {},
+    };
+    let timer = null;
+
+    // ---------- money maths for the estimate (the server's numbers always win) ----------
+    function quote(sym = s.token) {
+        const t = bySym[sym];
+        const subtotal = cart.subtotal();
+        const discount = round2(subtotal * (t.discountPct || 0) / 100);
+        const total = round2(subtotal - discount);
+        const usd = round2(total * co.cadUsd);
+        let est = null;
+        if (t.fixedCad) est = total / t.fixedCad;
+        else if (t.fixedUsd) est = usd / t.fixedUsd;
+        else if (s.prices?.[sym]?.price) est = usd / s.prices[sym].price;
+        return { subtotal, discount, total, usd, est };
+    }
+
+    // ---------- rendering ----------
+    const STEPS = [['ship', 'Delivery'], ['pay', 'Payment'], ['review', 'Pay']];
+    function stepper() {
+        const at = { ship: 0, pay: 1, review: 2, paying: 2, done: 3 }[s.step] ?? 0;
+        return `<ol class="costeps" aria-label="Checkout steps">${STEPS.map(([, label], i) =>
+            `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"${i === at ? ' aria-current="step"' : ''}>${label}</li>`).join('')}</ol>`;
+    }
+    const info = (title, text, tone = '') => `<div class="dev ${tone}"><b>${esc(title)}</b>${text ? esc(text) : ''}</div>`;
+    const msgBox = () => (s.msg ? info(s.msg.title, s.msg.text, s.msg.tone) : '');
+    const demoBox = () => (demo ? info('Demo checkout', 'Nothing is charged and no wallet is used. The real shop uses the same steps.') : '');
+    const testBox = () => (testCode ? info('Owner test mode', 'Checkout is open in this tab only, for the hidden test item.') : '');
+
+    function render() {
+        const views = { ship: viewShip, pay: viewPay, review: viewReview, paying: viewPaying, done: viewDone };
+        body.innerHTML = `<h2 id="coH">${s.step === 'done' ? 'Thank you' : 'Checkout'}</h2>${s.step === 'done' ? '' : stepper()}${demoBox()}${testBox()}${views[s.step]()}`;
+    }
+
+    function field(name, label, opts = {}) {
+        const v = s.shipping[name] || '';
+        const err = s.errors[name];
+        return `<label class="field${opts.wide ? ' wide-field' : ''}">${esc(label)}${opts.optional ? ' <span class="opt">optional</span>' : ''}
+            <input name="${name}" value="${esc(v)}" autocomplete="${opts.ac || 'on'}" ${opts.type ? `type="${opts.type}"` : ''} ${opts.mode ? `inputmode="${opts.mode}"` : ''} aria-invalid="${err ? 'true' : 'false'}">
+            ${err ? `<span class="ferr">${esc(err)}</span>` : ''}</label>`;
+    }
+
+    function viewShip() {
+        return `<form class="coform" id="shipForm" novalidate>
+            ${field('name', 'Full name', { ac: 'name', wide: true })}
+            ${field('email', 'Email', { ac: 'email', type: 'email', mode: 'email', wide: true })}
+            ${field('address1', 'Street address', { ac: 'address-line1', wide: true })}
+            ${field('address2', 'Apartment or unit', { ac: 'address-line2', optional: true, wide: true })}
+            ${field('city', 'City', { ac: 'address-level2' })}
+            <label class="field">${esc(ship.regionLabel)}<select name="region" autocomplete="address-level1">${ship.regions.map(([c, n]) =>
+                `<option value="${c}"${c === s.shipping.region ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+            ${field('postal', ship.postalLabel, { ac: 'postal-code' })}
+            <label class="field">Country<input value="${esc(ship.countryName)}" disabled></label>
+            <p class="note wide-field">We use these details only to ship this order and send its receipt.</p>
+            <button class="btn btn-primary wide-field" type="submit">Continue to payment</button>
+        </form>
+        <button class="cancel" type="button" data-co="cart">Back to cart</button>`;
+    }
+
+    function walletBlock() {
+        if (wallet.address) {
+            const a = wallet.address;
+            return `<div class="wstate on"><i></i><span>${esc(wallet.name || 'Wallet')} connected · ${esc(a.slice(0, 4))}…${esc(a.slice(-4))}</span>
+                <button class="linkbtn" type="button" data-co="disconnect">Disconnect</button></div>`;
+        }
+        const found = wallet.list();
+        if (found.length) {
+            return `<div class="wallets">${found.map((w) => `<button class="choice" type="button" data-co="connect" data-wallet="${esc(w.name)}">
+                ${w.icon ? `<img src="${esc(w.icon)}" alt="">` : `<span class="tile">${esc(w.name[0])}</span>`}
+                <div><b>Connect ${esc(w.name)}</b><span>You keep your own keys</span></div></button>`).join('')}</div>`;
+        }
+        const open = wallet.openInApp();
+        const get = wallet.getLinks();
+        return `${info('No Solana wallet in this browser', 'Open this page in your wallet app, or get a wallet first.')}
+            <div class="wallets">${open.map((w) => `<a class="choice" href="${esc(w.url)}"><span class="tile">${esc(w.name[0])}</span><div><b>Open in ${esc(w.name)}</b><span>Continue checkout inside the app</span></div></a>`).join('')}
+            ${get.map((w) => `<a class="choice" href="${esc(w.url)}"><span class="tile">${esc(w.name[0])}</span><div><b>Get ${esc(w.name)}</b><span>${esc(w.note || '')}</span></div></a>`).join('')}</div>
+            <p class="note">Write your recovery phrase on paper, keep it offline, then come back and connect.</p>`;
+    }
+
+    function tokenRows() {
+        return `<div class="list tlist" role="group" aria-label="Pay with">${tokens.map((t) => {
+            const q = quote(t.sym);
+            const bal = s.balances?.[t.sym];
+            const short = bal != null && q.est != null && bal < q.est;
+            return `<button class="trow" type="button" data-co="token" data-sym="${t.sym}" aria-pressed="${t.sym === s.token}">
+                <img src="${esc(t.img)}" alt="">
+                <div><h4>${esc(t.label)} ${t.badge ? `<span class="badge ${t.discountPct ? 'badge-live' : 'badge-soon'}">${esc(t.badge)}</span>` : ''}</h4><div class="sub">${esc(t.name)}</div></div>
+                <div class="val">${q.est != null ? `<b>${amount(q.est)}</b>` : '<b>Live price</b>'}${bal != null ? `<span class="${short ? 'short' : ''}">You have ${amount(bal)}</span>` : ''}</div>
+            </button>`;
+        }).join('')}</div>`;
+    }
+
+    function totals(o) {
+        const t = bySym[o?.payToken || s.token];
+        const q = o ? { subtotal: o.subtotalCad, discount: round2(o.subtotalCad - o.totalCad), total: o.totalCad, usd: o.totalUsd } : quote();
+        const rows = [['Subtotal', fmt(q.subtotal)]];
+        if (q.discount > 0) rows.push([`${t.label} discount`, '−' + fmt(q.discount)]);
+        rows.push(['Total', `<b>${fmt(q.total)}</b>`], ['About in USD', money(q.usd, 'USD', store.locale)]);
+        if (!o && q.est != null) rows.push([`About in ${t.label}`, `${amount(q.est)} ${esc(t.label)}`]);
+        return `<div class="list sum">${rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+    }
+
+    function viewPay() {
+        const c = co.card || {};
+        return `<div class="pay">
+                <button class="ptile" type="button" aria-pressed="true"><b>Tokens</b><span>Solana tokens, with perks</span></button>
+                <button class="ptile" type="button" disabled aria-disabled="true"><b>${esc(c.label || 'Card')}</b><span>${esc(c.note || '')}</span>${c.soon ? '<span class="badge badge-soon">Coming soon</span>' : ''}</button>
+            </div>
+            <span class="label">Your wallet</span>
+            ${walletBlock()}
+            <span class="label">Pay with</span>
+            ${tokenRows()}
+            ${totals()}
+            <p class="note">${esc(store.priceNote || '')} Estimates use live prices; you see the exact amount before you pay.</p>
+            ${msgBox()}
+            <button class="btn btn-primary" type="button" data-co="toReview"${wallet.address ? '' : ' disabled'}>${wallet.address ? 'Review order' : 'Connect a wallet to continue'}</button>
+            <button class="cancel" type="button" data-co="ship">Back to delivery</button>`;
+    }
+
+    function linesList(lines) {
+        return `<div class="lines">${lines.map((l) => `<div class="line"><img src="${esc(imgOf(l.id))}" alt="">
+            <div><h4>${esc(l.title || titleOf(l.id))}</h4><div class="sub">${l.quantity} × ${fmt(l.cad ?? priceOf(l.id))}</div></div>
+            <b class="lt">${fmt((l.cad ?? priceOf(l.id)) * l.quantity)}</b></div>`).join('')}</div>`;
+    }
+
+    function shipSummary() {
+        const a = s.shipping;
+        const region = ship.regions.find(([c]) => c === a.region)?.[1] || a.region;
+        return `<div class="side"><div><b>Ship to</b><span>${esc(a.name)}, ${esc(a.address1)}${a.address2 ? ', ' + esc(a.address2) : ''}, ${esc(a.city)}, ${esc(region)} ${esc(a.postal)}</span><span>${esc(a.email)}</span></div>
+            <button class="linkbtn" type="button" data-co="ship">Edit</button></div>`;
+    }
+
+    function payBox() {
+        const o = s.order;
+        const t = bySym[o.payToken] || bySym[s.token];
+        const swap = o.payUi == null;
+        const pay = swap ? fromRaw(o.payRaw, t.decimals) : o.payUi;
+        const left = Math.max(0, Date.parse(o.expiresAt) - Date.now());
+        const mm = Math.floor(left / 60000), ss = String(Math.floor(left / 1000) % 60).padStart(2, '0');
+        return `<div class="paybox">
+            <span class="label">You pay</span>
+            <div class="big">${swap ? 'Up to ' : ''}${amount(pay)} ${esc(t.label)}</div>
+            <span class="note">${swap ? `Your ${esc(t.label)} is swapped to USDC on the way. Your wallet shows the exact amount, usually a little less.` : 'Sent straight to the shop.'}</span>
+            <span class="hold" id="coHold">Price held for ${mm}:${ss}</span>
+        </div>`;
+    }
+
+    function viewReview() {
+        const o = s.order;
+        return `${shipSummary()}
+            <div class="side"><div><b>Pay with</b><span>${esc(bySym[s.token].label)} from ${esc(wallet.name || 'your wallet')}</span></div><button class="linkbtn" type="button" data-co="pay">Edit</button></div>
+            ${linesList(o ? o.lines : cart.lines.map((l) => ({ id: l.id, quantity: l.q, cad: priceOf(l.id) })))}
+            ${totals(o)}
+            ${o ? payBox() : ''}
+            ${msgBox()}
+            ${o ? `<button class="btn btn-primary" type="button" data-co="sign"${s.busy ? ' disabled' : ''}>Pay in ${esc(wallet.name || 'wallet')}</button>`
+                : `<button class="btn btn-primary" type="button" data-co="order"${s.busy ? ' disabled' : ''}>${s.busy ? 'Getting the exact amount…' : 'Get exact amount'}</button>`}
+            <p class="note">Questions about an order: <a href="mailto:${esc(store.contact)}">${esc(store.contact)}</a></p>
+            <button class="cancel" type="button" data-co="pay">Back to payment</button>`;
+    }
+
+    function viewPaying() {
+        const sig = s.signature;
+        return `<div class="paybox center">
+                <span class="spinner" aria-hidden="true"></span>
+                <div class="big">${sig ? 'Checking the payment' : 'Approve in your wallet'}</div>
+                <span class="note">${sig ? 'Solana usually confirms in a few seconds. Please keep this page open.' : `Open ${esc(wallet.name || 'your wallet')} and approve the payment.`}</span>
+            </div>
+            ${msgBox()}
+            ${s.order ? `<p class="note">Order ${esc(shortId(s.order.orderId))}</p>` : ''}
+            ${sig && !s.busy ? `<button class="btn btn-primary" type="button" data-co="recheck">Check again</button>` : ''}
+            ${sig ? `<a class="cancel" href="${esc(co.explorer + sig)}" target="_blank" rel="noopener">View the payment on Solscan</a>` : ''}`;
+    }
+
+    function viewDone() {
+        const o = s.order || {};
+        return `<div class="paybox center ok"><div class="big">Your order is paid</div><span class="note">Order ${esc(shortId(o.orderId))}</span></div>
+            ${o.lines ? linesList(o.lines) : ''}
+            ${o.totalCad != null ? totals(o) : ''}
+            <p class="note">Keep your order number. Questions: <a href="mailto:${esc(store.contact)}">${esc(store.contact)}</a></p>
+            ${s.signature && !demo ? `<a class="btn" href="${esc(co.explorer + s.signature)}" target="_blank" rel="noopener">View the payment on Solscan</a>` : ''}
+            <button class="btn btn-primary" type="button" data-close>Back to the shop</button>`;
+    }
+
+    // ---------- steps ----------
+    function go(step) {
+        s.step = step; s.msg = null;
+        render();
+        body.scrollTop = 0;
+        if (step === 'pay') loadPricesAndBalances();
+    }
+
+    async function loadPricesAndBalances() {
+        if (!s.prices) {
+            try { s.prices = await api.prices(); } catch { s.prices = null; }
+        }
+        if (wallet.address) {
+            try { s.balances = await api.balances(wallet.address); } catch { s.balances = null; }
+        }
+        if (s.step === 'pay') render();
+    }
+
+    function validateShipping(form) {
+        const data = Object.fromEntries(new FormData(form).entries());
+        const e = {};
+        if (!data.name?.trim()) e.name = 'Please add your name';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email || '')) e.email = 'Please check your email';
+        if (!data.address1?.trim()) e.address1 = 'Please add your street address';
+        if (!data.city?.trim()) e.city = 'Please add your city';
+        if (!new RegExp(ship.postalPattern).test((data.postal || '').trim())) e.postal = `Please check your ${ship.postalLabel.toLowerCase()}`;
+        s.shipping = { ...data, country: ship.country, postal: (data.postal || '').trim().toUpperCase() };
+        keep('session', shipKey, JSON.stringify(s.shipping));
+        s.errors = e;
+        return !Object.keys(e).length;
+    }
+
+    function startHoldTimer() {
+        clearInterval(timer);
+        timer = setInterval(() => {
+            if (!s.order || s.step !== 'review') return clearInterval(timer);
+            const left = Date.parse(s.order.expiresAt) - Date.now();
+            const el = document.getElementById('coHold');
+            if (left <= 0) {
+                clearInterval(timer);
+                s.order = null;
+                s.msg = { title: 'The price hold ended', text: 'Prices move, so each amount is held for a few minutes. Get a new amount to carry on.' };
+                return render();
+            }
+            if (el) el.textContent = `Price held for ${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`;
+        }, 1000);
+    }
+
+    async function placeOrder() {
+        s.busy = true; s.msg = null; render();
+        try {
+            s.order = await api.createOrder({ items: cart.items(), payToken: s.token, buyerWallet: wallet.address, testCode: testCode || undefined, shipping: s.shipping });
+            startHoldTimer();
+        } catch (err) {
+            s.msg = err.status === 503
+                ? { title: 'Checkout isn\'t open yet', text: 'Card and token payments open when the shop launches.' }
+                : { title: 'We couldn\'t start this order', text: err.message, tone: 'bad' };
+        }
+        s.busy = false; render();
+    }
+
+    async function signAndPay() {
+        s.busy = true; s.step = 'paying'; s.msg = null; render();
+        try {
+            s.signature = await wallet.signAndSend(s.order.transaction);
+        } catch (err) {
+            s.busy = false; s.step = 'review';
+            s.msg = { title: 'Payment not sent', text: /reject|cancel|denied/i.test(err?.message || '') ? 'You closed the request in your wallet. Nothing was paid.' : (err?.message || 'Your wallet could not send the payment.'), tone: 'bad' };
+            return render();
+        }
+        writePending();
+        await confirmLoop();
+    }
+
+    async function confirmLoop(tries = 20) {
+        s.busy = true; s.step = 'paying'; s.msg = null; render();
+        for (let i = 0; i < tries; i++) {
+            try {
+                const r = await api.confirm({ orderId: s.order.orderId, signature: s.signature });
+                if (r.status === 'paid') return finish();
+            } catch (err) {
+                s.busy = false;
+                s.msg = err.status === 0
+                    ? { title: 'Still checking', text: 'We lost the connection. Your payment is safe on Solana; tap Check again.' }
+                    : { title: 'We couldn\'t confirm this payment', text: `${err.message} Please email ${store.contact} with order ${shortId(s.order.orderId)}.`, tone: 'bad' };
+                return render();
+            }
+            await new Promise((r) => setTimeout(r, 3000));
+        }
+        s.busy = false;
+        s.msg = { title: 'Still waiting for Solana', text: 'The payment was sent but isn\'t confirmed yet. Tap Check again in a moment.' };
+        render();
+    }
+
+    function finish() {
+        s.busy = false; s.step = 'done';
+        clearPending();
+        cart.clear();
+        render();
+    }
+
+    // A payment sent before the page closed is checked again next time
+    function writePending() {
+        keep('local', pendingKey, JSON.stringify({ order: s.order && { ...s.order, transaction: undefined }, signature: s.signature }));
+    }
+    function clearPending() { keep('local', pendingKey, null); }
+    const pending = () => readJson('local', pendingKey);
+
+    // ---------- events ----------
+    body.addEventListener('submit', (e) => {
+        if (e.target.id !== 'shipForm') return;
+        e.preventDefault();
+        if (validateShipping(e.target)) go('pay'); else render();
+    });
+
+    body.addEventListener('click', async (e) => {
+        const el = e.target.closest('[data-co]');
+        if (!el || s.busy && !['recheck'].includes(el.dataset.co)) return;
+        const act = el.dataset.co;
+        if (act === 'cart') return openSheet('cart');
+        if (act === 'ship' || act === 'pay') { s.order = null; return go(act); }
+        if (act === 'token') { s.token = el.dataset.sym; s.order = null; return render(); }
+        if (act === 'connect') {
+            try { await wallet.connect(el.dataset.wallet); s.msg = null; say?.(`${wallet.name} connected`); }
+            catch (err) { s.msg = { title: 'Wallet not connected', text: err?.message || 'The wallet did not connect.', tone: 'bad' }; }
+            return loadPricesAndBalances().then(render);
+        }
+        if (act === 'disconnect') { await wallet.disconnect(); s.balances = null; return render(); }
+        if (act === 'toReview') { if (wallet.address) go('review'); return; }
+        if (act === 'order') return placeOrder();
+        if (act === 'sign') return signAndPay();
+        if (act === 'recheck') return confirmLoop(5);
+    });
+
+    wallet.onChange(() => { if (s.step === 'pay') render(); });
+    onSheetChange((id) => { if (id !== 'checkout') clearInterval(timer); else if (s.step === 'review' && s.order) startHoldTimer(); });
+
+    return {
+        start() {
+            if (s.step === 'done') s.step = 'ship';
+            if (!['paying'].includes(s.step)) { s.order = null; s.step = 'ship'; }
+            render();
+            openSheet('checkout');
+            wallet.restore?.().catch(() => {});
+        },
+        pending,
+        resume() {
+            const p = pending();
+            if (!p?.order || !p.signature) return;
+            s.order = p.order; s.signature = p.signature;
+            openSheet('checkout');
+            confirmLoop(5);
+        },
+    };
+}
+
+function readJson(kind, key) {
+    try { return JSON.parse(keep(kind, key)); } catch { return null; }
+}

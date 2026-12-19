@@ -1,0 +1,244 @@
+{
+  "id": "giddys",
+  "name": "Giddy's Shop",
+  "currency": "CAD",
+  "locale": "en-CA",
+  "contact": "me@ofidcrypt.com",
+  "hero": {
+    "title": "Giddy's Magical Gifts and Toys",
+    "text": "Kids' toys, books and collectibles, each with a digital gift inside. Pay with community tokens on Solana for perks.",
+    "image": "stores/giddys/media/shop-poster.webp",
+    "alt": "Giddy standing outside Giddy's Shop holding a thanks for the follow sign"
+  },
+  "notice": {
+    "title": "Giddy's Shop is still being built",
+    "text": "You can look around and fill a cart. Checkout opens soon."
+  },
+  "priceNote": "Prices in CAD. GIDDY is priced in CAD from USDC.",
+  "products": [
+    {
+      "id": 1,
+      "title": "Chapter Book: Giddy Tales",
+      "kind": "Ages 8 to 10",
+      "price": 25,
+      "pics": [
+        [
+          "stores/giddys/media/p1a.webp",
+          "Front cover"
+        ],
+        [
+          "stores/giddys/media/p1b.webp",
+          "Back cover with summary"
+        ],
+        [
+          "stores/giddys/media/p1c.webp",
+          "Includes a collectible card"
+        ]
+      ],
+      "desc": "A youth chapter book full of Giddy's magical adventures, printed with illustrations. Comes with a collectible card and a secret code for a digital gift."
+    },
+    {
+      "id": 2,
+      "title": "Bouncy Balls: Space First Edition",
+      "kind": "Limited edition",
+      "price": 15,
+      "pics": [
+        [
+          "stores/giddys/media/p2a.webp",
+          "Space First Edition pack"
+        ]
+      ],
+      "desc": "Signature bouncy balls inspired by the planets. Durable, high bounce and glow in the dark. Collect every design."
+    },
+    {
+      "id": 3,
+      "title": "Giddy Tee: Teleport",
+      "kind": "Adult T-shirt",
+      "price": 30,
+      "pics": [
+        [
+          "stores/giddys/media/p3a.webp",
+          "Teleport design"
+        ]
+      ],
+      "desc": "A soft adult T-shirt with the Teleport design in a bright print."
+    },
+    {
+      "id": 4,
+      "title": "Colouring Book: Dinner Time",
+      "kind": "Ages 2 to 5",
+      "price": 10,
+      "pics": [
+        [
+          "stores/giddys/media/p4a.webp",
+          "Front cover"
+        ]
+      ],
+      "desc": "A colouring book that comes with crayons and hidden codes for digital gifts."
+    }
+  ],
+  "shipping": {
+    "country": "CA",
+    "countryName": "Canada",
+    "regionLabel": "Province or territory",
+    "postalLabel": "Postal code",
+    "postalPattern": "^[A-Za-z]\\d[A-Za-z][ -]?\\d[A-Za-z]\\d$",
+    "defaultRegion": "BC",
+    "regions": [
+      [
+        "AB",
+        "Alberta"
+      ],
+      [
+        "BC",
+        "British Columbia"
+      ],
+      [
+        "MB",
+        "Manitoba"
+      ],
+      [
+        "NB",
+        "New Brunswick"
+      ],
+      [
+        "NL",
+        "Newfoundland and Labrador"
+      ],
+      [
+        "NS",
+        "Nova Scotia"
+      ],
+      [
+        "NT",
+        "Northwest Territories"
+      ],
+      [
+        "NU",
+        "Nunavut"
+      ],
+      [
+        "ON",
+        "Ontario"
+      ],
+      [
+        "PE",
+        "Prince Edward Island"
+      ],
+      [
+        "QC",
+        "Quebec"
+      ],
+      [
+        "SK",
+        "Saskatchewan"
+      ],
+      [
+        "YT",
+        "Yukon"
+      ]
+    ]
+  },
+  "checkout": {
+    "enabled": false,
+    "mode": "live",
+    "api": "https://giddy-key-swaps-production.up.railway.app",
+    "cadUsd": 0.73,
+    "orderMinutes": 10,
+    "explorer": "https://solscan.io/tx/",
+    "card": {
+      "label": "Card",
+      "note": "Visa, Mastercard or debit",
+      "soon": true
+    },
+    "testItem": {
+      "id": 900,
+      "title": "Checkout test item (owner only)",
+      "price": 0.1
+    },
+    "tokens": [
+      {
+        "sym": "EXPB",
+        "label": "e𝕏PB",
+        "name": "Bouncy Ball",
+        "img": "stores/giddys/media/token-expb.webp",
+        "decimals": 6,
+        "discountPct": 10,
+        "badge": "10% off"
+      },
+      {
+        "sym": "GIDDY",
+        "label": "GIDDY",
+        "name": "Giddy Dollar, 1 GIDDY = $1 CAD",
+        "img": "stores/giddys/media/token-giddy.webp",
+        "decimals": 6,
+        "fixedCad": 1,
+        "badge": "Raffle draw"
+      },
+      {
+        "sym": "USDC",
+        "label": "USDC",
+        "name": "US dollar coin",
+        "img": "stores/giddys/media/usdc.webp",
+        "decimals": 6,
+        "fixedUsd": 1
+      },
+      {
+        "sym": "SOL",
+        "label": "SOL",
+        "name": "Solana",
+        "img": "stores/giddys/media/sol.webp",
+        "decimals": 9
+      },
+      {
+        "sym": "ONE",
+        "label": "ONE",
+        "name": "ONE KIN",
+        "img": "stores/giddys/media/coin-one.webp",
+        "decimals": 6
+      },
+      {
+        "sym": "KIN",
+        "label": "KIN",
+        "name": "Kin",
+        "img": "stores/giddys/media/coin-kin.webp",
+        "decimals": 5
+      },
+      {
+        "sym": "DOBBY",
+        "label": "DOBBY",
+        "name": "Dobby",
+        "img": "stores/giddys/media/coin-dobby.webp",
+        "decimals": 6
+      },
+      {
+        "sym": "DUNO",
+        "label": "DUNO",
+        "name": "Duno",
+        "img": "stores/giddys/media/coin-duno.webp",
+        "decimals": 5
+      },
+      {
+        "sym": "MYLO",
+        "label": "MYLO",
+        "name": "Mylocat",
+        "img": "stores/giddys/media/coin-mylo.webp",
+        "decimals": 6
+      },
+      {
+        "sym": "CPT",
+        "label": "CPT",
+        "name": "Captain Trench",
+        "img": "stores/giddys/media/coin-cpt.webp",
+        "decimals": 6
+      },
+      {
+        "sym": "SINU",
+        "label": "SINU",
+        "name": "Sock Inu",
+        "img": "stores/giddys/media/coin-sinu.webp",
+        "decimals": 6
+      }
+    ]
+  }
+}
