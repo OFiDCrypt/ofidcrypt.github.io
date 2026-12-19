@@ -93,6 +93,16 @@ assert.equal((await run('https://docs.ofidcrypt.com/sitemap.xml')).body, 'file /
 assert.match((await run('https://docs.ofidcrypt.com/robots.txt')).body, /Sitemap: https:\/\/docs\.ofidcrypt\.com\/sitemap\.xml/);
 assert.equal(tagsFor(SITES['docs.ofidcrypt.com'], 'docs.ofidcrypt.com', '/tokens/overview').canonical, 'https://docs.ofidcrypt.com/tokens/overview');
 
+// Giddy's Universe (ofidtales) moved onto the giddys.ca home; old #section links land on the same ids there
+for (const old of ['/ofidtales', '/ofidtales.html', '/OFiDTales.html', '/ofidtales/']) {
+  const m = await run('https://giddys.ca' + old);
+  assert.equal(m.status, 301, old);
+  assert.equal(m.location, 'https://giddys.ca/', old);
+}
+assert.equal((await run('https://giddys.ca/ofidtales-more')).status, 404);
+assert.equal((await run('https://giddys.ca/constructor')).status, 404);
+assert.equal((await run('https://giddys.ca/')).status, 200);
+
 // Share and search tags
 const shop = tagsFor(SITES['shop.giddys.ca'], 'shop.giddys.ca', '/');
 assert.equal(shop.canonical, 'https://shop.giddys.ca/');

@@ -34,6 +34,9 @@
 //                                     that way. Verifying with a DNS TXT record in Cloudflare needs nothing here.
 //   sitemap:   'own'                  (folder lines) the folder has its own sitemap.xml listing every page; serve that
 //                                     instead of the one-line sitemap made here.
+//   moved:     { '/old': '/new' }     old addresses on this domain that now live somewhere else: a 301 to the new
+//                                     address. Write the old address without .html or a closing slash; /old,
+//                                     /old.html and /old/ all match. The browser keeps a #section from the old link.
 // A domain that isn't listed (www.ofidcrypt.com, the pages.dev address) gets the normal site as it is.
 
 // The main site's own address: pages that a listed domain merely passes through point here as the real copy.
@@ -49,7 +52,7 @@ export const SITES = {
       jsonld: {"@context": "https://schema.org", "@type": "VideoGame", "name": "Giddy's Blinko", "url": "https://blinko.giddys.ca/", "description": "A free tap-and-drop game from Giddy's. Drop balls past spinning bars and spikes, catch 30 and collect the holo cards.", "image": "https://blinko.giddys.ca/assets/share/giddys-blinko-share.png", "genre": "Casual", "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "playMode": "SinglePlayer", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}, "publisher": {"@type": "Organization", "name": "Giddy's", "url": "https://giddys.ca/"}, "sameAs": ["https://x.com/giddysblinko"]},
     } },
   'shop.giddys.ca':          { page: '/shop', from: ['https://www.ofidcrypt.com'] },          // Giddy's Shop
-  'giddys.ca':               { page: '/giddys/' },                                             // Giddy's home (giddys/index.html)
+  'giddys.ca':               { page: '/giddys/', moved: { '/ofidtales': '/' } },              // Giddy's home (giddys/index.html); Giddy's Universe (ofidtales) now lives on it
   'www.giddys.ca':           { redirect: 'giddys.ca' },
   'commerce.ofidcrypt.com':  { page: '/', canonical: 'https://www.ofidcrypt.com/' },          // OFiDCrypt Commerce: not built yet, shows the main home
   'docs.ofidcrypt.com':      { folder: '/learn/', sitemap: 'own' },                           // OFiDCrypt docs (learn/, built by learn/src/build.mjs)
@@ -254,6 +257,10 @@ async function serveSite(request, env, next, url, site, host) {
   if (site.redirect) {
     return Response.redirect(`https://${site.redirect}${url.pathname}${url.search}`, 301);
   }
+
+  const old = url.pathname.toLowerCase().replace(/\.html$/, '').replace(/\/+$/, '');
+  const moved = site.moved && Object.hasOwn(site.moved, old) ? site.moved[old] : null;
+  if (moved) return Response.redirect(new URL(moved, url).toString(), 301);
   if (request.method !== 'GET' && request.method !== 'HEAD') return next();
 
   if (url.pathname === '/robots.txt') {
