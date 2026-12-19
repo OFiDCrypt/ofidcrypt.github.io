@@ -1029,7 +1029,7 @@ test('Account drawer: a guest sees sign-in buttons, the record, cards and charac
   assert.equal(trip.label.text, 'COMING SOON');
 });
 
-test('Account drawer: a signed-in player gets LINK TRIP SHEET and DELETE ACCOUNT only when the host allows them, the nudge line, and the account record and cards', () => {
+test('Account drawer: a signed-in player gets LINK ANOTHER APP and DELETE ACCOUNT only when the host allows them, the nudge line, and the account record and cards', () => {
   const asked = [];
   const profile = { id: 'p1', name: 'Pat', level: 3, points: 2500, canLink: true, canDelete: true, nudge: true,
     stats: { rounds: 10, wins: 6, losses: 4, bestTime: 41.5, bestScore: 12345 }, cards: { bahbreh: 2 } };
@@ -1039,7 +1039,7 @@ test('Account drawer: a signed-in player gets LINK TRIP SHEET and DELETE ACCOUNT
   const orig = scene.account.chip.bind(scene.account);
   scene.account.chip = (...a) => { const c = orig(...a); c.firstLabel = a[4]; chips.push(c); return c; };
   scene.account.render();
-  assert.deepEqual(chips.slice(0, 2).map(c => c.firstLabel), ['LINK TRIP SHEET', 'DELETE ACCOUNT']);
+  assert.deepEqual(chips.slice(0, 2).map(c => c.firstLabel), ['LINK ANOTHER APP', 'DELETE ACCOUNT']);
   assert.equal(chips.length, 5, 'link, delete, then the leaderboard, collection and theme store buttons');
   scene.account.accountAction('link-code', chips[0]); scene.account.accountAction('delete-account', chips[1]);
   assert.deepEqual(asked, ['link-code', 'delete-account']);
@@ -1228,4 +1228,33 @@ test('Account Pulse box in the points-only store apps: no Solana row and no requ
   await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
   assert.deepEqual(scene.account.pulseRows().map(r => r.name), ['Connection', 'GitHub', 'Server']);
   assert.ok(urls.length > 0 && !urls.some(u => /solana/i.test(u)), urls.join(' '));
+});
+
+test('Account drawer: the leaderboard switch comes first, shows ON or OFF, and CHANGE MY NAME only while it is on', () => {
+  const run = onLeaderboards => {
+    const asked = [];
+    const profile = { id: 'p1', name: 'Pat', level: 1, points: 10, canLink: true, canDelete: true, canShare: true, onLeaderboards, note: 'No counted rounds left today.' };
+    const { scene } = setup({ profile, onAction: (name) => { asked.push(name); return true; } });
+    scene.account.show(scene.theme);
+    const chips = [];
+    const orig = scene.account.chip.bind(scene.account);
+    scene.account.chip = (...a) => { const c = orig(...a); c.firstLabel = a[4]; chips.push(c); return c; };
+    scene.account.render();
+    return { labels: chips.map(c => c.firstLabel), chips, scene, asked };
+  };
+  const off = run(false);
+  assert.deepEqual(off.labels.slice(0, 3), ['SHOW ME ON LEADERBOARDS: OFF', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
+  off.scene.account.accountAction('leaderboards-toggle', off.chips[0]);
+  assert.deepEqual(off.asked, ['leaderboards-toggle']);
+  const on = run(true);
+  assert.deepEqual(on.labels.slice(0, 4), ['SHOW ME ON LEADERBOARDS: ON', 'CHANGE MY NAME', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
+});
+
+test('Theme store: a locked tile shows the points it costs when the host passes prices, and an owned one shows nothing', () => {
+  const { scene } = setup({ unlockedThemes: ['classic/royal-violet'] });
+  scene.bridge.setThemes({ prices: { 'trip-sheet/original': 5000, 'classic/royal-violet': 100 } });
+  assert.equal(scene.bridge.themePrice('trip-sheet/original'), 5000);
+  assert.equal(scene.bridge.themePrice('trip-sheet/ocean'), null);
+  scene.bridge.setThemes({ unlocked: ['trip-sheet/original'] });
+  assert.equal(scene.bridge.isThemeOwned('trip-sheet/original'), true);
 });

@@ -41,6 +41,20 @@
     return null;
   }
 
+  const KNOWN_KINDS = ['character', 'card-back', 'menu'];   // what the game can show; any other kind in the catalog is skipped
+
+  /** Read a GET /v1/catalog answer: { items: [{ id, kind, name, price, owned }], aliases: { oldId: newId }, points }. Unknown kinds and malformed items are skipped. */
+  function readCatalog(data) {
+    const out = { items: {}, aliases: {}, points: null };
+    if (!data || typeof data !== 'object') return out;
+    (Array.isArray(data.items) ? data.items : []).forEach(it => {
+      if (it && typeof it.id === 'string' && KNOWN_KINDS.includes(it.kind)) out.items[it.id] = { id: it.id, kind: it.kind, name: it.name, price: typeof it.price === 'number' ? it.price : null, owned: it.owned === true };
+    });
+    if (data.aliases && typeof data.aliases === 'object') Object.keys(data.aliases).forEach(k => { if (typeof data.aliases[k] === 'string') out.aliases[k] = data.aliases[k]; });
+    if (typeof data.points === 'number') out.points = data.points;
+    return out;
+  }
+
   // ---- the small dialogs (confirm, type a code, show a code), drawn over the game in the Liquidity UI colours ---------------------------------------------
 
   function domUi() {
@@ -59,9 +73,12 @@
         if (spec.big) card.appendChild(style(doc.createElement('div'), { color: '#ffffff', font: 'bold 34px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 14px' })).textContent = spec.big;
         let input = null;
         if (spec.input) {
+          const plain = !!spec.text;   // a name, not a code: normal letters and a plainer face
           input = style(doc.createElement('input'), { width: '100%', boxSizing: 'border-box', padding: '10px', margin: '0 0 14px', textAlign: 'center', background: '#0b0616', color: '#ffffff',
-            border: '2px solid #f5c542', borderRadius: '10px', font: 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', textTransform: 'uppercase' });
-          input.type = 'text'; input.maxLength = 12; input.placeholder = spec.input; input.autocomplete = 'off'; input.autocapitalize = 'characters'; input.spellcheck = false;
+            border: '2px solid #f5c542', borderRadius: '10px', font: plain ? 'bold 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
+            letterSpacing: plain ? '0' : '0.12em', textTransform: plain ? 'none' : 'uppercase' });
+          input.type = 'text'; input.maxLength = plain ? 20 : 12; input.placeholder = spec.input; input.autocomplete = 'off'; input.autocapitalize = plain ? 'words' : 'characters'; input.spellcheck = false;
+          if (spec.value) input.value = spec.value;
           input.setAttribute('aria-label', spec.title || 'Code');
           card.appendChild(input);
         }
@@ -83,7 +100,7 @@
     }
     return {
       confirm: ({ title, body, ok, cancel }) => open({ title, body, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
-      prompt: ({ title, body, placeholder, ok, cancel }) => open({ title, body, input: placeholder || 'CODE', buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
+      prompt: ({ title, body, placeholder, ok, cancel, text, value }) => open({ title, body, input: placeholder || 'CODE', text, value, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
       show: ({ title, body, big, ok }) => open({ title, body, big, buttons: [{ label: ok || 'OK', ok: true }] }).then(() => true),
     };
   }
@@ -112,7 +129,9 @@
     let refreshing = null;
     let flushing = false;
     let stopped = false;
-    let catalogCache = null;
+    let catalogCache = null;     // { at, data, read }: the engine's catalog, read once a minute at most
+    let heldTold = false;        // the "points arrive after the next update" note is shown once a visit
+    let capNote = '';            // set when the engine has no counted rounds to give today
     const signedIn = () => !!(me && me.profile && me.profile.id);
 
     // ---- talking to the engine ----
@@ -158,29 +177,53 @@
     function forget() {
       state = { playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [] };
       access = null; me = null; save();
-      if (game) { game.setProfile(null); game.setUnlocked([]); game.setThemes({ unlocked: [], selected: 'classic/original' }); }
+      if (game) { game.setProfile(null); game.setUnlocked([]); game.setThemes({ unlocked: [], selected: 'classic/original', prices: {} }); }
     }
 
     // ---- what the engine says goes into the game ----
 
     // me.apps is a list of objects, one per app the player signed in with: { app: 'blinko' }, { app: 'trip-sheet' } (team 2's engine note).
-    const linkedToTripSheet = m => Array.isArray(m.apps) && m.apps.some(a => a && a.app === 'trip-sheet');
+    // Any other app counts (Trip Sheet today, more later): the link note stops once the player has joined one.
+    const linkedToAnotherApp = m => Array.isArray(m.apps) && m.apps.some(a => a && a.app && a.app !== 'blinko');
+    const uniq = list => list.filter((x, i) => list.indexOf(x) === i);
+    const ownedKind = (m, kind) => (m.owned && Array.isArray(m.owned[kind]) ? m.owned[kind] : []).map(String);
+
+    /** The catalog's own names for things, in the game's: an old id becomes its new one ('trip-sheet/gold' is 'trip-sheet/original'). */
+    const resolveId = id => { const a = catalogCache && catalogCache.read ? catalogCache.read.aliases : {}; return Object.prototype.hasOwnProperty.call(a, id) ? a[id] : id; };
+
+    /** What is open: the engine's lists (me.unlockedThemes, me.unlocked, me.owned) plus anything the catalog marks owned or free. */
+    function openLists(m) {
+      const cat = catalogCache && catalogCache.read ? catalogCache.read.items : {};
+      const fromCat = kind => Object.keys(cat).filter(id => cat[id].kind === kind && (cat[id].owned || cat[id].price === 0));
+      return {
+        themes: uniq([].concat(Array.isArray(m.unlockedThemes) ? m.unlockedThemes : [], ownedKind(m, 'card-back'), fromCat('card-back')).map(resolveId)),
+        characters: uniq([].concat(Array.isArray(m.unlocked) ? m.unlocked : [], ownedKind(m, 'character'), fromCat('character'))),
+      };
+    }
+    /** Points to spend on each locked card back, from the catalog: the game shows them under the padlock. */
+    function priceList() {
+      const cat = catalogCache && catalogCache.read ? catalogCache.read.items : {}, out = {};
+      Object.keys(cat).forEach(id => { if (cat[id].kind === 'card-back' && !cat[id].owned && cat[id].price > 0) out[id] = cat[id].price; });
+      return out;
+    }
 
     function apply(m) {
       if (!m || !m.profile) return;
       me = m;
       const p = m.profile, g = m.games && m.games.blinko;
-      const profile = { id: p.id, name: p.name, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true };
+      const profile = { id: p.id, name: p.name, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true, canShare: true, onLeaderboards: p.onLeaderboards === true };
+      if (capNote) profile.note = capNote;
       if (g) {
         profile.stats = { rounds: g.rounds, wins: g.wins, losses: g.losses, bestTime: g.bestTime, bestScore: g.bestScore };
         profile.cards = g.cards && typeof g.cards === 'object' ? g.cards : {};
       }
-      profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToTripSheet(m);
+      profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToAnotherApp(m);
       if (game) {
+        const open = openLists(m);
         game.setProfile(profile);
-        game.setUnlocked(Array.isArray(m.unlocked) ? m.unlocked : []);
-        game.setThemes({ unlocked: Array.isArray(m.unlockedThemes) ? m.unlockedThemes : [], selected: typeof m.cardBackTheme === 'string' ? m.cardBackTheme : undefined,
-          menuTheme: m.menuTheme === 'blinko/legacy' ? 'legacy' : undefined });
+        game.setUnlocked(open.characters);
+        game.setThemes({ unlocked: open.themes, selected: typeof m.cardBackTheme === 'string' ? resolveId(m.cardBackTheme) : undefined,
+          menuTheme: m.menuTheme === 'blinko/legacy' ? 'legacy' : undefined, prices: priceList() });
       }
     }
 
@@ -206,7 +249,15 @@
       return true;
     }
 
-    function afterSignIn() { fetchTickets(); flush(); }
+    function afterSignIn() { loadCatalog().then(() => { if (me) apply(me); }); fetchTickets(); flush(); }
+
+    /** The catalog (prices and what is owned), read at most once a minute; a failed read keeps the last good one. */
+    async function loadCatalog(force) {
+      if (!force && catalogCache && now() - catalogCache.at < 60000) return catalogCache;
+      try { const data = await request('GET', '/v1/catalog'); catalogCache = { at: now(), data, read: readCatalog(data) }; }
+      catch (e) { /* no connection: the game keeps what it has */ }
+      return catalogCache;
+    }
 
     async function startAccount() {
       try { takeSession(await request('POST', '/v1/players', {}, { auth: false })); afterSignIn(); }
@@ -223,7 +274,7 @@
     }
 
     async function showLinkCode() {
-      try { const r = await request('POST', '/v1/link/code', {}); await ui.show({ title: 'Link Trip Sheet', body: 'Type this code in Trip Sheet within 10 minutes.', big: prettyCode(r.code) }); }
+      try { const r = await request('POST', '/v1/link/code', {}); await ui.show({ title: 'Link another app', body: 'Type this code in the other app within 10 minutes.', big: prettyCode(r.code) }); }
       catch (e) { await ui.show({ title: 'Could not make a code', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' }); }
     }
 
@@ -237,23 +288,64 @@
     // ---- unlocks and the chosen look ----
 
     async function unlock(data) {
-      const id = data && data.id;
-      if (!id) return;
+      const asked = data && data.id;
+      if (!asked) return;
       if (!signedIn()) {
         if (await ui.confirm({ title: 'Play for points first', body: 'Points unlock characters and card backs. Start an account on this phone?', ok: 'PLAY FOR POINTS', cancel: 'LATER' })) await startAccount();
         return;
       }
-      let price = null;
-      try { catalogCache = catalogCache && now() - catalogCache.at < 60000 ? catalogCache : { at: now(), data: await request('GET', '/v1/catalog') }; price = findPrice(catalogCache.data, id); } catch (e) { /* ask without a price */ }
-      const have = me && me.profile ? me.profile.points : null;
-      const name = (data && data.name) || id;
+      await loadCatalog(true);
+      const id = resolveId(asked), read = catalogCache && catalogCache.read, item = read && read.items[id];
+      let price = item ? item.price : null;
+      if (price === null && catalogCache) price = findPrice(catalogCache.data, id);   // a catalog shape this build does not know: look for the price anywhere in it
+      const name = (data && data.name) || (item && item.name) || id;
+      if (item && item.owned) { await refreshMe().catch(() => {}); return; }   // already open (another app or phone got there first): the game just catches up
+      const have = read && typeof read.points === 'number' ? read.points : me && me.profile ? me.profile.points : null;
       if (price !== null && typeof have === 'number' && have < price) { await ui.show({ title: 'Not enough points yet', body: `${name} costs ${num(price)} points. You have ${num(have)}: ${num(price - have)} more to go.` }); return; }
-      if (!(await ui.confirm({ title: `Unlock ${name}?`, body: price !== null ? `This spends ${num(price)} points.` : 'This spends points.', ok: 'UNLOCK', cancel: 'NOT NOW' }))) return;
-      try { const r = await request('POST', '/v1/unlocks', { id }); apply(r.me || r); }
-      catch (e) {
+      if (!(await ui.confirm({ title: `Unlock ${name}?`, body: price ? `This spends ${num(price)} points.` : price === 0 ? 'This one is free.' : 'This spends points.', ok: 'UNLOCK', cancel: 'NOT NOW' }))) return;
+      try {
+        const r = await request('POST', '/v1/unlocks', { id });   // 201 = unlocked now; 200 with alreadyOwned = it was open already: both are a success
+        catalogCache = null;
+        if (r && r.me) apply(r.me); else await refreshMe();
+        loadCatalog(true).then(() => { if (me) apply(me); });
+      } catch (e) {
         if (e.status === 402) { const b = (e.body && e.body.error) || e.body || {}; await ui.show({ title: 'Not enough points yet', body: b.price && b.points !== undefined ? `${name} costs ${num(b.price)} points. You have ${num(b.points)}.` : 'Keep playing to earn more points.' }); }
         else await ui.show({ title: 'Not unlocked', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' });
       }
+    }
+
+    // ---- the leaderboard switch and the name shown on boards ----
+
+    async function saveBoardChoice(patch, failTitle) {
+      try { const r = await request('PATCH', '/v1/me', patch); if (r && (r.me || r.profile)) apply(r.me || r); else await refreshMe(); return true; }
+      catch (e) {
+        const bad = e.status === 400 || e.status === 422;
+        await ui.show({ title: failTitle, body: e.status === 0 ? 'No connection. Try again when you are online.' : bad ? 'That name cannot be used. Try a different one.' : 'Try again in a moment.' });
+        return false;
+      }
+    }
+
+    async function askName(current) {
+      const typed = await ui.prompt({ title: 'Your name on leaderboards', body: 'Other players see this name. Do not use your real name or contact details.', placeholder: 'Name', text: true, value: current || '', ok: 'SAVE' });
+      if (typed === null) return null;
+      const name = String(typed).trim().replace(/\s+/g, ' ');
+      return name || null;
+    }
+
+    async function toggleBoards() {
+      if (!signedIn()) return;
+      const on = me.profile.onLeaderboards === true;
+      if (on) { await saveBoardChoice({ onLeaderboards: false }, 'Not changed'); return; }
+      const name = await askName(me.profile.name);
+      if (name === null) return;
+      await saveBoardChoice({ onLeaderboards: true, name }, 'Not changed');
+    }
+
+    async function changeName() {
+      if (!signedIn()) return;
+      const name = await askName(me.profile.name);
+      if (name === null || name === me.profile.name) return;
+      await saveBoardChoice({ name }, 'Name not changed');
     }
 
     function chosen(data) {
@@ -275,6 +367,8 @@
         Object.keys(state.issued).forEach(id => { if (parseTime(state.issued[id]) < t - 86400000) delete state.issued[id]; });
         state.tickets = list.filter(x => x && x.roundId && Number.isInteger(x.seed >>> 0) && parseTime(x.expiresAt) > t && !state.issued[x.roundId])
           .sort((a, b) => parseTime(a.expiresAt) - parseTime(b.expiresAt));
+        const note = !state.tickets.length && !state.outbox.length ? 'No counted rounds left for today. You can still play; points count again tomorrow.' : '';
+        if (note !== capNote) { capNote = note; if (me) apply(me); }
         save();
       } catch (e) { /* offline or busy: the tickets already on the phone keep working */ }
     }
@@ -307,7 +401,12 @@
           const item = state.outbox[0];
           try {
             const r = await request('POST', `/v1/rounds/${encodeURIComponent(item.roundId)}/result`, { event: item.event });
-            state.outbox.shift(); save(); paid = true;
+            state.outbox.shift(); save();
+            if (r && r.held === true) {   // 202: this game version is new to the engine. It keeps the round and pays when it adds the version, so it leaves the outbox now
+              if (!heldTold) { heldTold = true; ui.show({ title: 'Points on the way', body: 'This round is saved. Its points arrive after the next update.' }); }
+              continue;
+            }
+            paid = true;
             if (me && me.profile && typeof r.points === 'number') { me.profile.points = r.points; apply(me); }
           } catch (e) {
             if ([400, 404, 409, 410, 422].includes(e.status)) { state.outbox.shift(); save(); continue; }   // this round will never count: stop retrying it
@@ -328,6 +427,8 @@
         if (data.provider === 'trip-sheet') { enterCode(); return true; }
       } else if (name === 'link-code') { showLinkCode(); return true; }
       else if (name === 'delete-account') { deleteAccount(); return true; }
+      else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
+      else if (name === 'change-name') { changeName(); return true; }
       else if (name === 'unlock-theme' || name === 'unlock-character') { unlock(data); return true; }
       else if (name === 'theme-selected') chosen(data);
       return chained ? chained(name, data) === true : false;
@@ -357,9 +458,9 @@
       options: { profile: null, onAction, onEvent, leaderboard, nextRound, serverUrl: base ? base + '/health' : undefined },
       attach, stop,
       // exposed for the tests and for a store app's own wrapper
-      api: { request, restore, startAccount, enterCode, showLinkCode, deleteAccount, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client },
+      api: { request, restore, loadCatalog, toggleBoards, changeName, startAccount, enterCode, showLinkCode, deleteAccount, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client },
     };
   }
 
-  GB.EngineHost = { create, EngineError, findPrice, cleanCode, prettyCode };
+  GB.EngineHost = { create, EngineError, findPrice, readCatalog, cleanCode, prettyCode };
 })(globalThis.GBlinko = globalThis.GBlinko || {});

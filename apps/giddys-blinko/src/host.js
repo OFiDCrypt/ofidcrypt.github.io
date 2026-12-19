@@ -17,13 +17,14 @@
  *     splash: false,                    // optional: skip the Liquidity UX Games intro; sponsors: [{ name, image }] adds sponsor slides
  *     profile: { id, name, avatarUrl, level, points, stats, cards, canLink, canDelete, nudge }, // optional: who is playing (shown on the home screen; omit for "Guest").
  *                                       // Later: game.setProfile(profile) (null = back to guest). stats { wins, losses, bestTime, bestScore } and cards { cardId: count } are the account's
- *                                       // figures (the Account drawer shows them in place of this device's); canLink / canDelete show the LINK TRIP SHEET and DELETE ACCOUNT buttons;
+ *                                       // figures (the Account drawer shows them in place of this device's); canLink / canDelete / canShare show the LINK ANOTHER APP, DELETE ACCOUNT and leaderboard-switch buttons (onLeaderboards says if it is on; note adds a plain line);
  *                                       // nudge: true adds the line asking the player to link Trip Sheet.
  *     client: 'web',                    // optional: 'web' (default) | 'ios' | 'android': which kind of app this is. The standalone page reads it from its own mount options and tells the points engine (X-Client)
  *     leaderboard: query => rows,      // optional: query = { metric: 'points'|'time', period: 'all'|'week' };
  *                                       // return (or resolve) rows [{ rank, name, value, isYou }]. Without it the game shows this device's own best rounds.
  *     unlockedThemes: ['classic/royal-violet', 'trip-sheet/ocean'],  // optional: card back colour themes the player owns (the theme store's tile ids; 'all' opens every tile).
- *                                       // 'classic/original' (Blinko Original) is always open. Update later with game.setThemes({ unlocked, selected }).
+ *                                       // 'classic/original' (Blinko Original) is always open. Update later with game.setThemes({ unlocked, selected, prices }).
+ *                                       // prices: { 'trip-sheet/original': 5000 } = what a locked tile costs in points; the theme store prints it under the padlock.
  *     menuTheme: 'liquidity',   // optional: 'legacy' = Blinko Legacy, the original purple menus with gold outlines and pill buttons (default for now 'legacy'; 'liquidity' = the core Gold look)
  *     cardBackTheme: 'classic/original',   // optional: the colour theme in use (the host remembers the player's choice and passes it back)
  *     unlocked: ['buster'],             // optional: characters that are open (Giddy is always free; 'all' opens everyone). Update later with game.setUnlocked([...]).
@@ -199,11 +200,15 @@
       if (this.onThemesChanged) this.onThemesChanged();
     }
 
+    /** Points a locked card back costs (the host's catalog), or null when the host did not say: the theme store prints it under the padlock. */
+    themePrice(id) { const p = this.themeState.prices && this.themeState.prices[id]; return typeof p === 'number' && p > 0 ? p : null; }
+
     selectedTheme() { const s = this.themeState.selected; return this.isThemeOwned(s) ? s : 'classic/original'; }
 
     /** The host (direct mount or iframe message) says what the player owns now and which is in use; an open theme store redraws. */
-    setThemes({ unlocked, selected, menuTheme } = {}) {
+    setThemes({ unlocked, selected, menuTheme, prices } = {}) {
       const t = this.themeState;
+      if (prices && typeof prices === 'object') t.prices = prices;
       if (menuTheme === 'legacy' || menuTheme === 'liquidity') { this._menuLook = menuTheme; if (this.onMenuLookChanged) this.onMenuLookChanged(menuTheme); }
       if (Array.isArray(unlocked)) t.unlocked = unlocked.map(String);
       if (typeof selected === 'string') t.selected = selected;

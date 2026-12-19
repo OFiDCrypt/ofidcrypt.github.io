@@ -4,7 +4,7 @@
  *   Profile    picture and name; "Signed in" or "Playing on this device only". A host that passes `profile.level` (and `profile.points`) gets the level
  *              ribbon and the points; the engine owns those numbers, so the game never makes them up.
  *   Sign in    guests only: PLAY FOR POINTS (start an account) and one button per partner app. A tap goes to the host as onAction('sign-in', { provider }); without a host it says COMING SOON.
- *   Account    signed in, when the host allows it: LINK TRIP SHEET (onAction('link-code')) and DELETE ACCOUNT (onAction('delete-account')), and a gentle line asking to link when profile.nudge is set.
+ *   Account    signed in, when the host allows it: the leaderboard switch and CHANGE MY NAME (profile.canShare, profile.onLeaderboards), LINK ANOTHER APP (onAction('link-code')) and DELETE ACCOUNT (onAction('delete-account')), and a gentle line asking to link when profile.nudge is set.
  *   Record     best time, wins-losses and best score (this device, or the account's when the host passes profile.stats).
  *   Rank       a shortcut to the leaderboard, with "You are #n" when the host's rankings include the player.
  *   Cards      how many are found, and a button for the collection.
@@ -92,7 +92,7 @@
     build() {
       const u = n => this.u(n), parts = [], bridge = this.scene.bridge, profile = bridge.profile, signed = !!(profile && profile.id), gap = u(10);
       let y = this.profileCard(parts, 0, profile, signed);
-      if (signed && profile && (profile.canLink || profile.canDelete)) y = this.accountCard(parts, y + gap, profile);
+      if (signed && profile && (profile.canLink || profile.canDelete || profile.canShare)) y = this.accountCard(parts, y + gap, profile);
       if (!signed) { y = this.signInCard(parts, y + gap); y = this.benefitsCard(parts, y + gap); }
       y = this.recordCard(parts, y + gap, signed);
       y = this.rankCard(parts, y + gap);
@@ -182,13 +182,22 @@
       const u = n => this.u(n), pad = u(12), w = this.cw - 2 * pad, bh = u(40);
       return this.block(parts, y, (top, out) => {
         let at = top;
+        if (profile.note) {   // a plain message from the host (for example: no counted rounds left today)
+          const msg = this.say(pad, at, String(profile.note), { size: 12, color: 'mut', wrap: w });
+          out.push(msg);
+          at += (typeof msg.height === 'number' ? msg.height : u(32)) + u(10);
+        }
         if (profile.nudge && profile.canLink) {
-          const note = this.say(pad, at, 'Link Trip Sheet to keep your points safe: if this phone is ever cleared, the link brings them back.', { size: 12, color: 'mut', wrap: w });
+          const note = this.say(pad, at, 'Link another app to keep your points safe: if this phone is ever cleared, the link brings them back.', { size: 12, color: 'mut', wrap: w });
           out.push(note);
           at += (typeof note.height === 'number' ? note.height : u(32)) + u(10);
         }
         const buttons = [];
-        if (profile.canLink) buttons.push({ name: 'link-code', label: 'LINK TRIP SHEET', on: true });
+        if (profile.canShare) {   // first: the leaderboard switch (off until the player turns it on), then the name shown there
+          buttons.push({ name: 'leaderboards-toggle', label: profile.onLeaderboards ? 'SHOW ME ON LEADERBOARDS: ON' : 'SHOW ME ON LEADERBOARDS: OFF', on: profile.onLeaderboards === true });
+          if (profile.onLeaderboards) buttons.push({ name: 'change-name', label: 'CHANGE MY NAME', on: false });
+        }
+        if (profile.canLink) buttons.push({ name: 'link-code', label: 'LINK ANOTHER APP', on: true });
         if (profile.canDelete) buttons.push({ name: 'delete-account', label: 'DELETE ACCOUNT', on: false });
         buttons.forEach((b, i) => {
           const c = this.chip(this.cw / 2, at + bh / 2 + i * (bh + u(8)), w, bh, b.label, { on: b.on, size: 13, onClick: () => this.accountAction(b.name, c) });
