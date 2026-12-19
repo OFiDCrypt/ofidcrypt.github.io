@@ -1,0 +1,12 @@
+{
+  "name": "giddys-blinko-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Capacitor wrapper for Giddy's Blinko (iOS and Android). See ../docs/App-Store-plan.md.",
+  "scripts": {
+    "build:www": "node build-www.js",
+    "sync": "node build-www.js && npx cap sync",
+    "add:ios": "npx cap add ios",
+    "add:android": "npx cap add android"
+  }
+}

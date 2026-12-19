@@ -1,0 +1,36 @@
+'use strict';
+/**
+ * Copies the game's own files into mobile/www, which Capacitor puts inside the iOS and Android apps.
+ * Run from this folder: node build-www.js   (npm run build:www)
+ * Only what the game needs is copied: index.html, the manifest, src/, assets/, vendor/. Not copied: docs, tests, mobile itself,
+ * node_modules, and sw.js (the offline helper is for the website; inside an app every file is already on the phone).
+ * In mobile/www/src/main.js the mount option updateCheck: false is added (the source file is not changed).
+ * Writes mobile/www/app-build.txt with the build number so you can tell which build an app contains.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const root = path.join(__dirname, '..');
+const out = path.join(__dirname, 'www');
+const KEEP = ['index.html', 'manifest.webmanifest', 'src', 'assets', 'vendor'];
+
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out, { recursive: true });
+let files = 0, bytes = 0;
+const copy = (from, to) => {
+  const st = fs.statSync(from);
+  if (st.isDirectory()) { fs.mkdirSync(to, { recursive: true }); fs.readdirSync(from).forEach(n => copy(path.join(from, n), path.join(to, n))); return; }
+  fs.copyFileSync(from, to); files++; bytes += st.size;
+};
+KEEP.forEach(n => { const from = path.join(root, n); if (!fs.existsSync(from)) throw new Error(`missing ${n}`); copy(from, path.join(out, n)); });
+
+// Inside a store app the "NEW VERSION" banner must be off: a store app changes only through a new reviewed version, never by loading newer game files.
+const mainPath = path.join(out, 'src', 'main.js');
+const mainText = fs.readFileSync(mainPath, 'utf8');
+const patched = mainText.replace("level: 'level1' }", "level: 'level1', updateCheck: false }");
+if (patched === mainText) throw new Error("could not turn the update banner off: src/main.js changed shape, update mobile/build-www.js");
+fs.writeFileSync(mainPath, patched);
+
+const build = (fs.readFileSync(path.join(root, 'src', 'config.js'), 'utf8').match(/GB\.BUILD\s*=\s*(\d+)/) || [])[1];
+fs.writeFileSync(path.join(out, 'app-build.txt'), `Giddy's Blinko build ${build}\n`);
+console.log(`mobile/www ready: ${files} files, ${(bytes / 1048576).toFixed(1)} MB, build ${build}`);
