@@ -24,6 +24,9 @@
   const TAB_REST_ALPHA = 0.45, TAB_FADE_MS = 300, TAB_RADIUS_PX = 6, TAB_RING_ALPHA = 0.55;   // a closed drawer's pull tab is 45% opaque and fades to/from solid over 0.3 s (core note)
   const TAB_W_PX = 7, TAB_H_PX = 150, TAB_HIT_PX = 30, TAB_HIT_H_PX = 190;
   const CLOSE_PX = 120, CLOSE_FRACTION = 0.25, FLICK_PX = 30, FLICK_PX_PER_MS = 0.5, START_PX = 8, TAP_PX = 6;
+  // Scrolling inside a drawer keeps going after the finger lifts and slows down the way a phone's own list does (Trip Sheet's drawers scroll natively):
+  // the speed of the last FLING_WINDOW_MS of the drag, multiplied by FLING_DECAY every millisecond (iOS's normal rate), until under FLING_STOP px/ms.
+  const FLING_WINDOW_MS = 100, FLING_DECAY = 0.998, FLING_STOP = 0.02;
   const FOOT_PX = 70, STAMP_PX = 22, CARD_GAP_PX = 12, BUTTON_PX = 44, TITLE_PX = 17;   // the footer: the CLOSE button, then the footer card (view/footerCard.js: LQ badge, name, version and build, update arrows), then the studio stamp
   // The header holds the screen's round icon (the same 36-unit button as on the home screen, whose top edge sits 8 units from the top of the page) to the left of the title,
   // with the same 8 units below it as above, so it is 52 units deep. Game units, not screen pixels, so it matches the home screen exactly.
@@ -334,17 +337,15 @@
 
     down(p) {
       this.touch = null; this.pageTouch = false;
+      this.flingV = 0;   // a finger on a scrolling list stops it, as on a phone
       if (!this.isOpen || this.run || this.dragging) return;
       const x = this.scene.toGame(p.x), y = this.scene.toGameY(p.y), g = this.g;
       const inBody = y >= this.panel.y + g.viewTop && y <= this.panel.y + g.viewTop + g.viewH;
       const s = this.screen, own = s && s.swipeToClose === false;   // a screen that turns pages with sideways swipes (Help) keeps them
       if (own && inBody && s.swipeStart) { s.swipeStart(x); this.pageTouch = true; }
-      if (this.onControl(p)) {   // a control keeps a plain tap (it acts on release), but a drag that starts on it scrolls the body
-        if (inBody) this.touch = { x, y, t: Date.now(), mode: null, noSwipe: true, inBody, scroll0: this.scroll, samples: [] };
-        return;
-      }
-      if (own && inBody) { this.touch = { x, y, t: Date.now(), mode: null, noSwipe: true, inBody, scroll0: this.scroll, samples: [] }; return; }   // only the header (or the pull tab) closes it
-      this.touch = { x, y, t: Date.now(), mode: null, inBody, scroll0: this.scroll, samples: [[Date.now(), x]] };
+      // A control keeps a plain tap (it acts on release, only if the finger stayed put), so a drag may start anywhere, on a control too, as in
+      // Trip Sheet: sideways toward the edge closes, up and down scrolls. A screen that turns pages with sideways swipes (Help) keeps them in its body.
+      this.touch = { x, y, t: Date.now(), mode: null, noSwipe: own && inBody, inBody, scroll0: this.scroll, samples: [] };
     }
 
     move(p) {
@@ -357,19 +358,46 @@
         if (toward && !t.noSwipe && Math.abs(dx) > Math.abs(dy) * 1.2) { t.mode = 'swipe'; this.dragging = true; if (this.screen) this.screen.stopSweep(); }
         else if (Math.abs(dy) >= Math.abs(dx) && t.inBody && this.maxScroll > 0) t.mode = 'scroll';
         else { t.mode = 'none'; return; }
+        t.x = x; t.y = y; t.scroll0 = this.scroll;   // the drag starts from where the finger is now, so nothing jumps by the 8 px it took to tell (as Trip Sheet)
+        t.samples = [[Date.now(), t.mode === 'scroll' ? y : x]];
+        return;
       }
-      if (t.mode === 'scroll') { this.scrollTo(t.scroll0 - dy); return; }
+      const now = Date.now();
+      if (t.mode === 'scroll') {
+        this.scrollTo(t.scroll0 - (y - t.y));
+        t.samples.push([now, y]);
+        while (t.samples.length > 2 && now - t.samples[0][0] > FLING_WINDOW_MS) t.samples.shift();
+        return;
+      }
       if (t.mode !== 'swipe') return;
-      const dist = Math.max(0, this.side === 'left' ? -dx : dx);
-      t.samples.push([Date.now(), x]);
+      const dist = Math.max(0, this.side === 'left' ? -(x - t.x) : x - t.x);
+      t.samples.push([now, x]);
       if (t.samples.length > 8) t.samples.shift();
       this.setProgress(clamp(1 - dist / this.g.W, 0, 1));   // follows the finger exactly; the shade fades with it
+    }
+
+    /** The list keeps the finger's speed when it lifts (game units per ms, positive = scrolling down the list). */
+    fling(samples) {
+      const a = samples[0], b = samples[samples.length - 1];
+      if (!a || !b || b[0] - a[0] <= 0 || Date.now() - b[0] > FLING_WINDOW_MS) return;   // the finger had stopped before it lifted: the list stays
+      this.flingV = -(b[1] - a[1]) / (b[0] - a[0]);
+    }
+
+    /** One frame of a fling: move on, slow down, stop at either end or when slow. Called every frame with the time since the last one. */
+    stepFling(ms) {
+      if (!this.flingV) return;
+      if (!this.isOpen || !(ms > 0)) { this.flingV = 0; return; }
+      const before = this.scroll;
+      this.scrollTo(this.scroll + this.flingV * ms);
+      this.flingV *= Math.pow(FLING_DECAY, ms);
+      if (this.scroll === before || Math.abs(this.flingV) < this.u(FLING_STOP)) this.flingV = 0;
     }
 
     up(p) {
       if (this.pageTouch) { this.pageTouch = false; if (this.screen && this.screen.swipeEnd) this.screen.swipeEnd(this.scene.toGame(p.x)); }
       const t = this.touch;
       this.touch = null;
+      if (t && t.mode === 'scroll') { this.fling(t.samples); return; }
       if (!t || t.mode !== 'swipe') return;
       this.dragging = false;
       this.finishDrag(0, t.samples);
@@ -427,8 +455,10 @@
     /** Tabs may be touched: shown, and the door is not opening, closing or about to. */
     tabsLive() { const s = this.scene; return this.tabsAllowed() && !s.cardsOpening && !s.doorMoving; }
 
-    update() {
+    /** Every frame (ms = time since the last one): the pull tabs, and a list still scrolling after the finger lifted. */
+    update(ms) {
       const sc = this.scene;
+      this.list.forEach(d => d.stepFling(ms));
       if (sc.pendingIconPop && sc.state === 'menu' && !this.list.some(d => d.engaged) && !sc.doorMoving && !sc.introActive && sc.menu && sc.menu.popIcons) { sc.pendingIconPop = false; sc.menu.popIcons(); }
       const allowed = this.tabsAllowed(), live = this.tabsLive(), drag = this.tabDrag && this.tabDrag.drawer;
       this.list.forEach(d => {
@@ -459,9 +489,13 @@
       const t = this.tabDrag;
       if (t) {
         const d = t.drawer, x = this.scene.toGame(p.x), inward = (d.side === 'left' ? x - t.x0 : t.x0 - x), W = d.g.W;
-        if (!t.moved && Math.abs(inward) > d.u(TAP_PX)) t.moved = true;
+        if (!t.moved) {
+          if (Math.abs(inward) <= d.u(TAP_PX)) return true;
+          t.moved = true; t.x0 = x; t.samples = [[Date.now(), x]];   // from here on, with no jump by the few px it took to tell a drag from a tap
+          return true;
+        }
         t.samples.push([Date.now(), x]); if (t.samples.length > 8) t.samples.shift();
-        if (t.moved) d.setProgress(clamp(t.p0 + inward / W, 0, 1));
+        d.setProgress(clamp(t.p0 + inward / W, 0, 1));
         return true;
       }
       if (!this.consumed) return false;
@@ -478,6 +512,7 @@
         if (!t.moved) { if (t.wasOpen) d.close(); else { d.isOpen = true; d.slideTo(1); } }   // a tap (however long) toggles
         else if (d.p > t.p0) { d.isOpen = true; d.finishDrag(1, t.samples, t.p0); }
         else if (d.p < t.p0) { d.finishDrag(0, t.samples, t.p0); }
+        else if (t.p0 === 0) d.close();   // dragged and brought back to the edge: it stays shut
         else d.slideTo(t.p0);
         this.consumed = false;
         return true;
@@ -521,5 +556,5 @@
   GB.Drawer.ease = PANEL_EASE;
   GB.Drawer.drawCard = drawCard;
   GB.Drawer.FONT = FONT;
-  GB.Drawer.SPEC = { TAB_REST_ALPHA, OPEN_MS, SHADE_MS, SHADE_ALPHA, MAX_PX, WIDTH_FRACTION, BORDER_PX, PAD_PX, TAB_W_PX, TAB_H_PX, CLOSE_PX, CLOSE_FRACTION, FLICK_PX, FLICK_PX_PER_MS };
+  GB.Drawer.SPEC = { FLING_DECAY, TAB_REST_ALPHA, OPEN_MS, SHADE_MS, SHADE_ALPHA, MAX_PX, WIDTH_FRACTION, BORDER_PX, PAD_PX, TAB_W_PX, TAB_H_PX, CLOSE_PX, CLOSE_FRACTION, FLICK_PX, FLICK_PX_PER_MS };
 })(globalThis.GBlinko = globalThis.GBlinko || {});
