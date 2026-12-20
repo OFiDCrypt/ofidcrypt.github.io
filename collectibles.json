@@ -5,8 +5,8 @@
     {
       "id": "heroes",
       "name": "Heroes",
-      "status": "soon",
-      "statusLabel": "Coming to Blinko",
+      "status": "live",
+      "statusLabel": "In Blinko now",
       "blurb": "Giddy and the crew, in deep violet with silver holo trim and the bouncy ball badge.",
       "badge": "hero-badge.webp",
       "tint": [
