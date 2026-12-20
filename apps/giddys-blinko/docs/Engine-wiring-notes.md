@@ -57,4 +57,8 @@ Follows `BLINKO-ENGINE-PLAN.md` and `HOOKS.md` (OFiDCrypt/trip-sheet, branch `du
 - Tapping the profile picture plays the same click as the other buttons.
 - The engine's own dialogs (PLAY FOR POINTS, link codes, unlock confirm) take their colours from the current menu look via `mount().tokens()`, so they follow the card back theme (e.g. Trip Sheet gold). Without tokens they keep the old Blinko purple and gold.
 - New host hooks on the mount handle: `setCharacterPrices(map)` and `tokens()`. `GB.EngineHost.domUi` is exported for tests.
-- Exit button (build 53): while a round is being played, a round door-and-arrow button sits under the timer (`src/view/exitButton.js`). It opens "Leave this round?" with Keep playing / Leave round; the round is paused behind the box. Leaving fades back to the home screen and sends no result and no new event (the engine's ticket for that round just stays unfinished until it times out), so nothing changes for the points engine.
+- Exit button (build 53): while a round is being played, a round door-and-arrow button sits on the left under the points (`src/view/exitButton.js`). It opens "Leave this round?" with Keep playing / Leave round; the round is paused behind the box. Leaving fades back to the home screen and sends no result and no new event (the engine's ticket for that round just stays unfinished until it times out), so nothing changes for the points engine.
+
+## Build 54: exit button moved
+
+The exit button first sat under the timer, on top of the card tray where caught cards land. It now stands on the left under the points, clear of the timer and the tray (checked at four screen shapes).

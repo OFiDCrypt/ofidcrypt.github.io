@@ -1,5 +1,5 @@
 /**
- * The way out of a round: a small round button (a door with an arrow) under the timer while playing, and an "are you sure?" box. While the box is up the
+ * The way out of a round: a small round button (a door with an arrow) on the left, under the points, while playing, and an "are you sure?" box. While the box is up the
  * round is paused (the scene checks `open`). "Leave round" fades back to the home screen; nothing is scored and no result is sent, so the round simply ends
  * unfinished. "Keep playing" closes the box and play carries on.
  */
@@ -12,7 +12,7 @@
     constructor(scene, { onLeave } = {}) {
       this.scene = scene; this.onLeave = onLeave; this.open = false; this.shown = false;
       const { width } = GB.CONFIG;
-      this.x = width - 22;
+      this.x = 22;   // the left edge, under the points: the top right belongs to the timer and the card tray
       this.bg = scene.add.image(0, 0, 'ui/icon-bg').setDisplaySize(SIZE, SIZE).setDepth(DEPTH - 20).setVisible(false).setInteractive({ useHandCursor: true });
       this.icon = scene.add.image(0, 0, 'ui/icon-exit').setDisplaySize(SIZE, SIZE).setDepth(DEPTH - 19.9).setVisible(false);
       this.bg.on('pointerdown', () => this.ask());
@@ -32,7 +32,7 @@
     /** Put the button under the timer (below the notch) and centre the box on the screen. */
     place() {
       const top = GB.View.top();
-      this.y = top + 60;
+      this.y = top + 84;
       [this.bg, this.icon].forEach(o => o.setPosition(this.x, this.y));
       const cy = top + 250;
       this.panel.clear().fillStyle(0x1a0f33, 0.96).fillRoundedRect(GB.CONFIG.width / 2 - 140, cy - 100, 280, 218, 18).lineStyle(3, 0xf5c542, 1).strokeRoundedRect(GB.CONFIG.width / 2 - 140, cy - 100, 280, 218, 18);
