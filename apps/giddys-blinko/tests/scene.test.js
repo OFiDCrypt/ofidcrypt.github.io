@@ -1361,3 +1361,18 @@ test('Settings account line: only with a points module; guest, signed in and syn
   scene.bridge.setProfile({ id: 'pl_9x7f3a', name: 'Kit' });
   assert.ok(scene.settingsScreen.isOpen, 'still open, redrawn with the account');
 });
+
+test('a theme named after loading began (the account\'s choice arrives while the game loads) is fetched when the scene starts, not left on Blinko Original', () => {
+  GB.CardBack.apply({ textures: { exists: () => true, remove() {} } }, 'classic/original');
+  const have = new Set(), queued = [], once = {};
+  const fake = { textures: { exists: k => have.has(k), remove: k => have.delete(k) }, load: { image: (k) => queued.push(k), once: (n, f) => { once[n] = f; }, start: () => { once.started = true; } } };
+  let applied = null; GB.CardBack.change(fake, 'trip-sheet/ocean', ok => { applied = ok; });
+  const k = GB.CardBack.themeKeys('trip-sheet/ocean');
+  assert.ok(queued.includes(k.full) && once.started, 'its pictures are queued and the loader started');
+  assert.equal(GB.CardBack.themeId, 'classic/original', 'unchanged until they arrive');
+  ['base', 'holo', 'logo', 'full', 'small'].forEach(n => have.add(k[n])); once.complete();
+  assert.equal(applied, true); assert.equal(GB.CardBack.themeId, 'trip-sheet/ocean');
+  GB.CardBack.apply(fake, 'classic/original');
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'scenes', 'gameScene.js'), 'utf8');
+  assert.match(src, /GB\.CardBack\.change\(this, this\.bridge\.selectedTheme\(\)\)/, 'the scene start uses change (fetches what is missing), not apply');
+});
