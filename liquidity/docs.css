@@ -149,3 +149,6 @@
 .search-results .hit-text { font-size: 14px; color: var(--ink-soft); }
 .search-results mark { background: none; color: var(--accent); font-weight: 600; }
 .search-empty { color: var(--ink-muted); padding: 8px 4px; }
+
+/* Room for the lower app bar under the sticky sidebar and table of contents */
+body:has(> .tabs) :is(.side, .toc) { max-height: calc(100vh - 170px); }

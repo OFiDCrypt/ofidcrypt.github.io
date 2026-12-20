@@ -13,6 +13,7 @@
 // A backslash keeps a character as typed: \* \` \[ \].
 
 import { inline, slug as headingId } from '../../learn/src/markdown.mjs';
+import { appBar } from '../../learn/src/appbar.mjs';
 
 export const SITE = 'https://blog.ofidcrypt.com';
 const DOCS = 'https://docs.ofidcrypt.com';
@@ -158,6 +159,9 @@ export function toMarkdown(meta, md) {
   return `---\n${lines.join('\n')}\n---\n\n${String(md).replace(/\r\n/g, '\n').trim()}\n`;
 }
 
+// Main sites: the same links top of the sidebar and the phone menu
+const mainSites = () => `<p class="side-group">Main sites</p><a href="https://www.ofidcrypt.com/">OFiDCrypt home</a><a href="https://giddys.ca/">Giddy's home</a><a href="${DOCS}/">OFiDCrypt Docs</a>`;
+
 function sidebar(list, current) {
   const years = [];
   for (const p of list) {
@@ -191,6 +195,7 @@ function shell({ title, description, url, image, thumb, type, jsonld, current, l
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/liquidity/tabs.css">
   <link rel="stylesheet" href="/liquidity/docs.css">
   <link rel="stylesheet" href="/liquidity/blog.css">
   <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>${extraHead}
@@ -215,11 +220,8 @@ function shell({ title, description, url, image, thumb, type, jsonld, current, l
     </div>
   </header>
   <nav class="sheet docs-sheet" id="menu" aria-label="Blog posts">
+    ${mainSites()}
     ${sidebar(list, current)}
-    <p class="side-group">More</p>
-    <a href="https://www.ofidcrypt.com/">OFiDCrypt home</a>
-    <a href="${DOCS}/">OFiDCrypt Docs</a>
-    <a href="https://giddys.ca/">Giddy's</a>
   </nav>
   <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the blog" hidden>
     <div class="search-box">
@@ -229,7 +231,7 @@ function shell({ title, description, url, image, thumb, type, jsonld, current, l
     <div class="search-results" id="search-results" aria-live="polite"></div>
   </div>
   <div class="wrap wrap-wide docs-layout">
-    <nav class="side" aria-label="Blog posts">${sidebar(list, current)}</nav>
+    <nav class="side" aria-label="Blog posts">${mainSites()}${sidebar(list, current)}</nav>
     <main id="content" class="doc">
 ${main}
     </main>
@@ -248,6 +250,7 @@ ${main}
       <p>© <span id="year">2026</span> OFiDCrypt. Made in Canada. Nothing on this blog is financial advice.</p>
     </div>
   </footer>
+  ${appBar('blog', './')}
   <script src="/liquidity/core.js" defer></script>
   <script src="/liquidity/docs.js" defer></script>
 </body>

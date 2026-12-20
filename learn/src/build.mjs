@@ -32,6 +32,7 @@ const nav = JSON.parse(readFileSync(join(HERE, 'nav.json'), 'utf8'));
 // ---------- Markdown ----------
 // esc, slug, makeHref and inline live in markdown.mjs (no Node there, so the blog editor can use them too).
 import { SITE, esc, slug, makeHref, inline } from './markdown.mjs';
+import { appBar } from './appbar.mjs';
 export { slug, inline };
 
 const LABELS = { note: 'Note', tip: 'Tip', info: 'Good to know', warning: 'Warning' };
@@ -168,6 +169,9 @@ function readPage(path) {
 
 const order = nav.groups.flatMap((g) => g.pages.map((p) => ({ ...p, group: g.title })));
 
+// Main sites: the same links top of the sidebar and the phone menu
+const mainSites = () => '<p class="side-group">Main sites</p><a href="https://www.ofidcrypt.com/">OFiDCrypt home</a><a href="https://giddys.ca/">Giddy\'s home</a><a href="https://blog.ofidcrypt.com/">OFiDCrypt Blog</a>';
+
 function sidebar(current, prefix) {
   return nav.groups.map((g) => `<p class="side-group">${esc(g.title)}</p>${g.pages.map((p) => {
     const here = p.path === current;
@@ -199,6 +203,7 @@ function template(page, html, toc, { prefix, url, prevNext }) {
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/liquidity/tabs.css">
   <link rel="stylesheet" href="/liquidity/docs.css">
 </head>
 <body class="docs">
@@ -221,11 +226,8 @@ function template(page, html, toc, { prefix, url, prevNext }) {
     </div>
   </header>
   <nav class="sheet docs-sheet" id="menu" aria-label="Docs pages">
+    ${mainSites()}
     ${sidebar(page.path, prefix)}
-    <p class="side-group">More</p>
-    <a href="https://www.ofidcrypt.com/">OFiDCrypt home</a>
-    <a href="https://blog.ofidcrypt.com/">OFiDCrypt Blog</a>
-    <a href="https://giddys.ca/">Giddy's</a>
   </nav>
   <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
     <div class="search-box">
@@ -235,7 +237,7 @@ function template(page, html, toc, { prefix, url, prevNext }) {
     <div class="search-results" id="search-results" aria-live="polite"></div>
   </div>
   <div class="wrap wrap-wide docs-layout">
-    <nav class="side" aria-label="Docs pages">${sidebar(page.path, prefix)}</nav>
+    <nav class="side" aria-label="Docs pages">${mainSites()}${sidebar(page.path, prefix)}</nav>
     <main id="content" class="doc">
       <p class="crumb">${esc(page.group || '')}</p>
       <h1>${inline(page.meta.title)}</h1>
@@ -261,6 +263,7 @@ ${html}
       <p>© <span id="year">2026</span> OFiDCrypt. Made in Canada. Nothing in these docs is financial advice.</p>
     </div>
   </footer>
+  ${appBar('docs', prefix || './')}
   <script src="/liquidity/core.js" defer></script>
   <script src="/liquidity/docs.js" defer></script>
 </body>
