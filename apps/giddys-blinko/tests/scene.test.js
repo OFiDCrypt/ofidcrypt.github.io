@@ -749,7 +749,7 @@ test('a locked character: Start shakes instead of starting, the portrait stays s
   scene.menu.step(1);   // swipe to a locked character
   assert.ok(scene.menu.theme.locked, 'the portrait can still be browsed');
   assert.equal(scene.menu.lockIcon.visible, true);
-  assert.equal(scene.menu.blurb.text, 'Coming soon');
+  assert.equal(scene.menu.blurb.text, 'LOCKED');
   press(scene.menu.startButton.pill);
   assert.equal(scene.state, GB.STATE.MENU, 'a locked character cannot start');
   scene.startRound();
@@ -1114,7 +1114,7 @@ test('Drawer: the header arrow shows only for a screen opened from the Account d
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'view', 'drawer.js'), 'utf8'), /GB\.ui\.text\(scene, 0, 0, 'CLOSE'/, 'the footer button closes the drawer, so it says CLOSE');
 });
 
-test('Account drawer: tapping an open character switches the home screen to them and closes; a locked one says Coming soon unless the host answers', () => {
+test('Account drawer: tapping an open character switches the home screen to them and closes; a locked one shakes with its sound, then the host is told', () => {
   const asked = [];
   const bridge = new GB.HostBridge({ seed: 1, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} }, onAction: (n, d) => { asked.push([n, d.id]); return false; }, themes: [GB.themes.giddy, GB.themes.buster, GB.themes.rex] }, GB.levels.level1, GB.themes.giddy, null);
   const scene = new GB.GameScene({ theme: GB.themes.giddy, themes: [GB.themes.giddy, GB.themes.buster, GB.themes.rex], level: GB.levels.level1, bridge });
@@ -1123,9 +1123,14 @@ test('Account drawer: tapping an open character switches the home screen to them
   const buster = scene.themes.find(t => t.id === 'buster'), rex = scene.themes.find(t => t.id === 'rex');
   rex.locked = true;
   const status = { text: 'Locked', setText(t) { this.text = t; return this; }, scene: {} };
+  let rattles = 0; const sfx = scene.sfx; scene.sfx = { rattle() { rattles++; }, click() {}, swipe() {} };
+  const waiting = []; scene.time = { delayedCall: (ms, fn) => waiting.push(fn) };
   scene.account.pickCharacter(rex, [], status);
+  assert.equal(rattles, 1, 'the reject sound plays first, even when the host answers');
+  assert.equal(asked.length, 0, 'the host is told after the shake has been seen');
+  waiting.forEach(fn => fn());
   assert.deepEqual(asked.pop(), ['unlock-character', 'rex']);
-  assert.equal(status.text, 'Coming soon');
+  scene.sfx = sfx;
   delete buster.locked;
   scene.account.pickCharacter(buster, [], status);
   assert.equal(scene.menu.theme.id, 'buster', 'the home screen now shows Buster');
@@ -1375,4 +1380,53 @@ test('a theme named after loading began (the account\'s choice arrives while the
   GB.CardBack.apply(fake, 'classic/original');
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'scenes', 'gameScene.js'), 'utf8');
   assert.match(src, /GB\.CardBack\.change\(this, this\.bridge\.selectedTheme\(\)\)/, 'the scene start uses change (fetches what is missing), not apply');
+});
+
+test('home screen order and layout: Giddy first (left dot), Buster, Rex; top-right buttons in a column help, settings, theme, leaderboard; profile tap clicks', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'main.js'), 'utf8');
+  assert.match(src, /themes: \['giddy', 'buster', 'rex'\], theme: 'giddy'/);
+  const { scene } = setup();
+  const bar = scene.menu.topBar, ys = [bar.help, bar.settings, bar.themes, bar.leaderboard].map(b => b.bg.y), xs = [bar.help, bar.settings, bar.themes, bar.leaderboard].map(b => b.bg.x);
+  assert.ok(ys[0] < ys[1] && ys[1] < ys[2] && ys[2] < ys[3], 'top to bottom: help, settings, theme, leaderboard');
+  assert.equal(new Set(xs).size, 1, 'one column');
+  let clicks = 0; scene.sfx = { click() { clicks++; }, swipe() {}, rattle() {} };
+  scene.menu.topBar.portrait.handlers.pointerdown();
+  assert.equal(clicks, 1, 'the profile picture plays the same tap sound as the other buttons');
+});
+
+test('a locked character shows its price in a gold pill above LOCKED when the host names one, and none without', () => {
+  GB.themes.buster.locked = true;
+  const bridge = new GB.HostBridge({ seed: 2024, onEvent() {}, storage: { best: 0, getBestTime() { return 0; }, setBestTime() {} } }, GB.levels.level1, GB.themes.giddy, null);
+  const scene = new GB.GameScene({ themes: [GB.themes.giddy, GB.themes.buster], theme: GB.themes.giddy, level: GB.levels.level1, bridge });
+  mock.attach(scene, []); scene.preload(); scene.create();
+  try {
+    scene.menu.step(1);
+    assert.equal(scene.menu.price.visible, false, 'no price from the host: only LOCKED');
+    bridge.setCharacterPrices({ buster: 15000 });
+    assert.equal(scene.menu.price.visible, true);
+    assert.equal(scene.menu.priceText.text, '15,000 pts');
+    assert.equal(scene.menu.blurb.text, 'LOCKED');
+    delete GB.themes.buster.locked; bridge.setCharacterPrices({ buster: 15000 });
+    assert.equal(scene.menu.price.visible, false, 'open: no price');
+  } finally { delete GB.themes.buster.locked; }
+});
+
+test('exit button: shown only while playing; asking pauses the round; keep playing resumes; leave goes back to the menu without a result', () => {
+  const { scene, events } = setup();
+  scene.update(0, 16);
+  assert.equal(scene.exit.shown, false, 'not on the home screen');
+  scene.startRound(); scene.update(0, 16);
+  assert.equal(scene.exit.shown, true, 'shown while playing');
+  assert.ok(scene.exit.hit(scene.exit.x, scene.exit.y), 'a tap on it is the button\'s, not a ball drop');
+  scene.exit.ask();
+  assert.equal(scene.exit.open, true);
+  const tick = scene.world.tick; scene.update(0, 500);
+  assert.equal(scene.world.tick, tick, 'the round is paused behind the box');
+  scene.exit.close(); scene.update(0, 500);
+  assert.ok(scene.world.tick > tick, 'keep playing: the round runs again');
+  const before = events.filter(e => e.type === 'round_finished' || e.type === 'round_ended').length;
+  scene.exit.ask(); scene.exit.confirm(); scene.update(0, 16);
+  for (let i = 0; i < 200 && scene.state !== 'menu' && scene.state !== GB.STATE.MENU; i++) scene.update(0, 50);
+  assert.equal(scene.exit.shown, false);
+  assert.equal(events.filter(e => e.type === 'round_finished' || e.type === 'round_ended').length, before, 'leaving sends no result');
 });

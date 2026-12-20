@@ -1,6 +1,6 @@
 /**
- * The slim strip along the top of the home screen: who is playing on the left, help (?), the theme store (easel), leaderboard
- * and settings buttons on the right. Kept small so the character stays the focus.
+ * The top of the home screen: who is playing on the left; down the right edge, top to bottom, help (?), settings (gear), the theme store (easel) and the
+ * leaderboard (trophy). Kept small so the character stays the focus.
  */
 (function (GB) {
   'use strict';
@@ -15,12 +15,15 @@
       this.nameText = GB.ui.text(scene, 48, y, profile && profile.name ? profile.name : GB.CONFIG.player.name, {
         fontSize: '14px', fontStyle: 'bold', color: '#ffffff', stroke: '#000000', strokeThickness: 3,
       }).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
-      this.portrait.on('pointerdown', () => onProfile && onProfile());
-      this.nameText.on('pointerdown', () => onProfile && onProfile());
-      this.help = new GB.IconButton(scene, { x: width - 166, y, icon: 'ui/icon-help', onClick: onHelp });   // ? : how to play
-      this.themes = new GB.IconButton(scene, { x: width - 118, y, icon: 'ui/icon-easel', onClick: onThemes });   // easel: the theme store
-      this.leaderboard = new GB.IconButton(scene, { x: width - 70, y, icon: 'ui/icon-trophy', onClick: onLeaderboard });
-      this.settings = new GB.IconButton(scene, { x: width - 22, y, icon: 'ui/icon-gear', onClick: onSettings });
+      const openProfile = () => { if (scene.sfx && scene.sfx.click) scene.sfx.click(); if (onProfile) onProfile(); };   // the same tap sound as every other button
+      this.portrait.on('pointerdown', openProfile);
+      this.nameText.on('pointerdown', openProfile);
+      // The four round buttons stand in a column down the right edge, top to bottom: help, settings, theme store, leaderboard.
+      const x = width - 22, step = 48;
+      this.help = new GB.IconButton(scene, { x, y, icon: 'ui/icon-help', onClick: onHelp });   // ? : how to play
+      this.settings = new GB.IconButton(scene, { x, y: y + step, icon: 'ui/icon-gear', onClick: onSettings });
+      this.themes = new GB.IconButton(scene, { x, y: y + step * 2, icon: 'ui/icon-easel', onClick: onThemes });   // easel: the theme store
+      this.leaderboard = new GB.IconButton(scene, { x, y: y + step * 3, icon: 'ui/icon-trophy', onClick: onLeaderboard });
     }
 
     /**
@@ -31,7 +34,7 @@
     pop(scene, into) {
       if (!GB.Motion.enabled(scene.settings)) return;
       const R = 18, REACH = 14, N = 10, ms = 460, colours = [0xffd34d, 0xffffff];
-      [this.help, this.themes, this.leaderboard, this.settings].forEach(btn => {
+      [this.help, this.settings, this.themes, this.leaderboard].forEach(btn => {
         const x = btn.bg.x, y = btn.bg.y;
         const flash = scene.add.circle(x, y, R - 1, 0xffffff, 0.5);
         if (into) into.add(flash);
@@ -49,7 +52,10 @@
     /** Who is playing changed: the name beside the picture. */
     setProfile(profile) { this.nameText.setText(profile && profile.name ? profile.name : GB.CONFIG.player.name); }
 
-    get parts() { return [this.portrait, this.ring, this.nameText, ...this.help.parts, ...this.themes.parts, ...this.leaderboard.parts, ...this.settings.parts]; }
+    /** The top row only: the picture, ring and name, and the help button beside the first of the right-hand column (what the logo is centred under). */
+    get rowParts() { return [this.portrait, this.ring, this.nameText, ...this.help.parts]; }
+
+    get parts() { return [this.portrait, this.ring, this.nameText, ...this.help.parts, ...this.settings.parts, ...this.themes.parts, ...this.leaderboard.parts]; }
   }
 
   GB.MenuTopBar = MenuTopBar;

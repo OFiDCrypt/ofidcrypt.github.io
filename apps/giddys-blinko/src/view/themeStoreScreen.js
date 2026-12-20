@@ -79,7 +79,7 @@
         this.stopSweep();   // a tile tapped while the page is still gliding in: everything is in its place first
         if (scene.sfx) scene.sfx.click();
         const data = { id, collection: c.id, name: it.name };
-        if (!owned) { if (!bridge.action('unlock-theme', data)) this.soon(box); return; }
+        if (!owned) { this.soon(box); const ask = () => bridge.action('unlock-theme', data); if (scene.time && scene.time.delayedCall) scene.time.delayedCall(450, ask); else ask(); return; }   // the reject plays first, then the host may offer to unlock
         if (used && !menu) { this.lift(box, false); return; }
         if (menu) {   // a menu look: tap to use it, tap again to go back to the Liquidity look
           const on = !used;

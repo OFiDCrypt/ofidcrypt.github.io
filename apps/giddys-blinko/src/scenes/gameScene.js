@@ -113,6 +113,7 @@
       this.world = new GB.World(this.level, evt => this.onWorldEvent(evt));
       this.stepper = new GB.FixedStepper();
       this.hud = new GB.Hud(this, this.theme);
+      this.exit = new GB.ExitButton(this, { onLeave: () => { this.hud.stopGlow(); this.hud.hideHint(); this.testCrate.setVisible(false); this.fadeToMenu(); } });   // the way out of a round (view/exitButton.js)
       this.testCrate = new GB.TestCrate(this);   // temporary: a crate that gives a test card on each tap (view/testCrate.js)
       this.cardChips = new GB.CardChips(this);   // the cards caught this round, by the timer (view/cardChips.js)
       this.banner = new GB.Banner(this);
@@ -515,6 +516,7 @@
       const now = this.time.now;
 
       if (!this.drawers.engaged && this.cardBook && this.cardBook.isOpen) this.cardBook.swipeStart(this.toGame(pointer.x));
+      if (this.exit && (this.exit.open || (this.state === STATE.PLAY && this.exit.hit(this.toGame(pointer.x), this.toGameY(pointer.y))))) return;   // the exit box has the touch, or the tap is on the exit button
       if (this.drawers.pointerDown(pointer) || this.overlayOpen) return;   // a drawer (or a finger on its pull tab) keeps the touch
       if (this.state === STATE.MENU) { this.menu.swipeStart(this.toGame(pointer.x), this.toGameY(pointer.y)); return; }
 
@@ -540,9 +542,11 @@
       if (this.cardChips) this.cardChips.pin();
       if (this.drawers) this.drawers.update(delta);
       if (this.backdrop) this.backdrop.showGrip(this.state === STATE.PLAY);
+      if (this.exit) this.exit.setShown(this.state === STATE.PLAY);
       this.stepper.advance(delta / 1000, dt => {
         this.worldView.capture();
         if (this.state === STATE.PLAY) {
+          if (this.exit && this.exit.open) return true;   // paused behind the "leave this round?" box
           this.world.step(dt);
           if (this.world.status !== 'playing') { this.finishRound(); return false; }
         } else if (this.state !== STATE.OUTRO && !this.drawers.engaged) {   // the action stays paused during the zoom, and while a drawer is open

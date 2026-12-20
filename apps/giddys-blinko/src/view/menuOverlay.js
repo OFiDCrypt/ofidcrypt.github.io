@@ -37,7 +37,7 @@
       this.buildGain();
       this.topBar = new GB.MenuTopBar(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes });
 
-      const parts = [this.dim, this.title, this.avatar, this.ring, this.lockBadge, this.lockIcon, this.name, this.blurb, ...this.startButton.parts, ...this.cardsButtonUi.parts, ...this.gain.parts, this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.noteText, ...this.noteInfo.parts, this.hintText, ...this.topBar.parts];
+      const parts = [this.dim, this.title, this.avatar, this.ring, this.lockBadge, this.lockIcon, this.name, this.blurb, this.price, ...this.startButton.parts, ...this.cardsButtonUi.parts, ...this.gain.parts, this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.noteText, ...this.noteInfo.parts, this.hintText, ...this.topBar.parts];
       if (themes.length > 1) parts.push(...this.dots.parts, this.left, this.right);
       this.container = scene.add.container(0, 0, parts).setDepth(10);
       this.refreshText();
@@ -48,11 +48,11 @@
       const scene = this.scene, { width } = GB.CONFIG;
       this.avatar = scene.add.image(width / 2, 215, this.avatarKey(theme)).setDisplaySize(160, 160);
       this.ring = scene.add.image(width / 2, 215, 'ui/ring').setDisplaySize(184, 184).setTint(this.accent(theme));
-      // A locked character (theme.locked) shows dimmed with a padlock on it; START and a tap on it shake and say "Coming soon".
+      // A locked character (theme.locked) shows dimmed with a padlock on it, LOCKED under its name and, above that, what it costs in points; START and a tap on it shake it.
       this.lockBadge = scene.add.image(width / 2, 215, 'ui/icon-bg').setDisplaySize(76, 76).setVisible(false);
       this.lockIcon = scene.add.image(width / 2, 215, 'ui/lock').setDisplaySize(50, 50).setVisible(false);
       // The portrait reacts to a TAP only (down and up in the same place, on the same character): a swipe that starts on it just scrolls.
-      // Locked: shake and "Coming soon". Open: the START button pulses, pointing the way.
+      // Locked: shake (always, with its sound), then the host may offer to unlock. Open: the START button pulses, pointing the way.
       this.avatar.setInteractive({ useHandCursor: true })
         .on('pointerdown', p => { this.tapFrom = { x: p ? p.x : 0, y: p ? p.y : 0, index: this.index }; })
         .on('pointerup', p => {
@@ -65,6 +65,10 @@
         .on('pointerupoutside', () => { this.tapFrom = null; });
       this.name = this.text(width / 2, 364, theme.character ? theme.character.name : '', { fontSize: '32px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
       this.blurb = this.text(width / 2, 402, theme.character ? theme.character.blurb : '', { fontSize: '15px', wordWrap: { width: 260 } });
+      // What a locked character costs, above the word LOCKED: a small pill in Blinko's gold (the look of Trip Sheet's badges). Shown only when the host named a price.
+      this.priceBg = scene.add.graphics();
+      this.priceText = GB.ui.text(scene, 0, 0, '', { fontSize: '12px', fontStyle: 'bold', color: '#ffd34d' }).setOrigin(0.5);
+      this.price = scene.add.container(width / 2, 388, [this.priceBg, this.priceText]).setVisible(false);
       this.dots = GB.ui.dots(scene, width / 2, 328, this.themes.length);   // drawn pictures, so they look the same on iPhone and Android
       this.left = this.text(30, 215, '\u2039', { fontSize: '64px' }).setInteractive({ useHandCursor: true });
       this.right = this.text(width - 30, 215, '\u203a', { fontSize: '64px' }).setInteractive({ useHandCursor: true });
@@ -193,11 +197,23 @@
       this.lockBadge.setVisible(!!theme.locked); this.lockIcon.setVisible(!!theme.locked);
     }
 
+    /** The points a locked character costs, in a gold pill above LOCKED (the word moves down a little to make room). Hidden when it is open or the host gave no price. */
+    paintPrice(theme) {
+      const cost = theme.locked && this.scene.bridge && this.scene.bridge.characterPrice ? this.scene.bridge.characterPrice(theme.id) : null;
+      this.price.setVisible(!!cost);
+      this.blurb.setY(cost ? 412 : 402);
+      if (!cost) return;
+      this.priceText.setText(`${cost.toLocaleString('en-US')} pts`);
+      const w = Math.max(64, Math.ceil(this.priceText.width) + 22), h = 20;
+      this.priceBg.clear().fillStyle(0x0b0618, 0.55).fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);   // a soft dark backing only so it reads on the busy picture; the text matches the theme store's price
+    }
+
     /** The name, blurb, buttons and dots for the current character. `portrait: false` leaves the picture (and its padlock) alone: a slide to another character changes it when the new picture arrives. */
     refreshText(portrait = true) {
       const theme = this.theme;
       this.name.setText(theme.character ? theme.character.name : '');
-      this.blurb.setText(theme.locked ? 'Coming soon' : theme.character ? theme.character.blurb : '').setColor(theme.locked ? '#f6e7a8' : '#ffffff');
+      this.blurb.setText(theme.locked ? 'LOCKED' : theme.character ? theme.character.blurb : '').setColor(theme.locked ? '#f6e7a8' : '#ffffff').setFontStyle(theme.locked ? 'bold' : 'normal');
+      this.paintPrice(theme);
       if (portrait) this.paintPortrait(theme);
       this.startButton.parts.forEach(o => o.setAlpha(theme.locked ? 0.5 : 1));
       this.dots.set(this.index);
@@ -247,16 +263,18 @@
 
     /**
      * A locked character was tapped (or START on it): the portrait and padlock shake side to side the way Trip Sheet's locked themes do
-     * (left 7, right 6, left 4, right 3, back, over 0.4 s) and "Coming soon" pops. `button` also shakes the START button.
+     * (left 7, right 6, left 4, right 3, back, over 0.4 s) with the rattle sound, and LOCKED pops. `button` also shakes the START button.
+     * This always happens first, whatever the host does: the host is told afterwards (a moment later, once the shake is seen) and may then offer to unlock.
      */
     rejectLocked(button = false) {
-      const scene = this.scene;
-      if (scene.bridge && scene.bridge.action && scene.bridge.action('unlock-character', { id: this.theme.id })) return;   // the host shows its own screen (a store, a price)
+      const scene = this.scene, id = this.theme.id;
       if (scene.sfx && scene.sfx.rattle) scene.sfx.rattle(0.35);
       this.shake([this.avatar, this.ring, this.lockBadge, this.lockIcon, ...(button ? this.startButton.parts : [])]);
       scene.tweens.killTweensOf(this.blurb);
       this.blurb.setScale(1.25);
       scene.tweens.add({ targets: this.blurb, scale: 1, duration: 300, ease: 'Back.easeOut' });
+      const ask = () => { if (scene.bridge && scene.bridge.action) scene.bridge.action('unlock-character', { id }); };
+      if (scene.time && scene.time.delayedCall) scene.time.delayedCall(450, ask); else ask();
     }
 
     /** The START button swells and settles twice (a gentle nudge to press it). Does nothing with Motion effects off. */
@@ -452,7 +470,7 @@
       const sh = GB.View.shift(), installed = GB.View.inset > 0 || GB.View.insetBottom > 0;
       const span = o => ({ top: o.y - o.displayHeight * o.originY, bottom: o.y + o.displayHeight * (1 - o.originY) });
       if (!installed) {
-        const barBottom = Math.max(...this.topBar.parts.map(o => span(o).bottom)) + sh, t = span(this.title);
+        const barBottom = Math.max(...this.topBar.rowParts.map(o => span(o).bottom)) + sh, t = span(this.title);
         const want = (barBottom + (GB.CONFIG.menu.logoZone - GB.View.extra)) / 2, now = (t.top + t.bottom) / 2 + sh;
         this.title.setY(this.title.y + GB.clamp((want - now) / 2, 0, 20));   // halfway: centring it fully looked a touch low in Chrome
         return;
