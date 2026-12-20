@@ -203,9 +203,11 @@
 
   /**
    * A "slide to open" button: a dark gold-edged track with a round knob (a pin in a slot) at its left end carrying a picture. Drag the knob to the right end to
-   * trigger onClick; let go early and it springs back. The picture rolls as the knob travels and the words slide away under the button's edge. A tap on the track or the knob only nudges the knob towards the right as a hint. A soft light
+   * trigger onClick; let go early and it springs back. The picture rolls as the knob travels and the words slide away under the button's edge. A tap anywhere on the
+   * button does the same: the knob slides to the end by itself, then it opens (build 51: many players could not reach or did not like dragging it). A soft light
    * pass (the same slow diagonal glint as the card backs, drawn on the knob only) shows the button is live. slideOpen() does what a full slide does.
    */
+  const TAP_PX = 10, TAP_SLIDE_MS = 260;   // a touch that moves less than TAP_PX screen pixels is a tap; the knob's run to the end on a tap
   class SlideButton {
     constructor(scene, { x, y, label, icon, onClick }) {
       const s = GB.UI.buttons.secondary, d = 40, inset = 25;
@@ -219,12 +221,14 @@
       this.sheen = this.makeSheen(d);
       this.clipLabel(x, y, s);
       this.pressBase = [this.knob, this.icon, this.sheen].filter(Boolean).map(o => ({ o, sx: o.scaleX, sy: o.scaleY }));
-      const hint = () => { this.tick(); this.nudge(); };
-      this.pill.on('pointerdown', hint);
-      this.label.on('pointerdown', hint);
-      this.knob.on('pointerdown', () => { this.dragged = false; this.tick(); this.press(true); });
+      // A tap anywhere on the button (the track, the words or the knob) opens it: the knob runs to the end on its own, the same slide as a drag.
+      // It acts on release, and only if the finger stayed put (TAP_PX), so a touch that slides off it never opens it. Dragging the knob still works.
+      const down = (o, p) => { o.tapFrom = p ? { x: p.x, y: p.y } : null; this.tick(); };
+      const up = (o, p) => { const f = o.tapFrom; o.tapFrom = null; if (f && p && Math.hypot(p.x - f.x, p.y - f.y) > TAP_PX * (GB.RES || 1)) return; this.tapOpen(); };
+      [this.pill, this.label].forEach(o => { o.on('pointerdown', p => down(o, p)); o.on('pointerup', p => up(o, p)); });
+      this.knob.on('pointerdown', p => { this.dragged = false; this.knob.tapFrom = p ? { x: p.x, y: p.y } : null; this.tick(); this.press(true); });
       const lift = () => { this.press(false); };
-      this.knob.on('pointerup', () => { lift(); if (!this.dragged && !this.opening) this.nudge(); });
+      this.knob.on('pointerup', p => { lift(); if (!this.dragged) up(this.knob, p); });
       this.knob.on('pointerupoutside', lift);
       if (scene.input && scene.input.setDraggable) scene.input.setDraggable(this.knob);
       this.knob.on('drag', (pointer, dragX) => { this.dragged = true; if (!this.opening) this.moveTo(Math.min(this.x1, Math.max(this.x0, dragX))); });
@@ -319,16 +323,19 @@
       return x >= b.x - m && x <= b.right + m && y >= b.y - m && y <= b.bottom + m;
     }
 
-    /** A tap shows what to do: the knob hops part of the way to the right and back. */
-    nudge() {
+    /** A tap: the knob slides to the end by itself (the same slide a drag makes, wheel roll and words included), then it opens as a full slide does. */
+    tapOpen() {
       const scene = this.scene;
-      if (this.opening || !GB.Motion.on(scene) || !scene.tweens.addCounter) return;
-      const reach = (this.x1 - this.x0) * 0.35;
-      scene.tweens.addCounter({ from: 0, to: 1, duration: 360, ease: 'Sine.easeInOut', yoyo: false, onUpdate: tw => { const v = tw.getValue(); this.moveTo(this.x0 + reach * Math.sin(v * Math.PI)); }, onComplete: () => this.moveTo(this.x0) });
+      if (this.opening || this.tapping) return;
+      if (!GB.Motion.on(scene) || !scene.tweens || !scene.tweens.addCounter) { this.slideOpen(); return; }
+      this.tapping = true;
+      const from = this.knob.x;
+      scene.tweens.addCounter({ from: 0, to: 1, duration: TAP_SLIDE_MS, ease: 'Cubic.easeIn', onUpdate: tw => this.moveTo(from + (this.x1 - from) * tw.getValue()),
+        onComplete: () => { this.tapping = false; this.slideOpen(); } });
     }
 
     /** Back at the start without sound or motion (when the home screen is shown again). */
-    reset() { this.opening = this.locked = false; if (this.scene.tweens) this.scene.tweens.killTweensOf(this.knob); this.moveTo(this.x0); }
+    reset() { this.opening = this.locked = this.tapping = false; if (this.scene.tweens) this.scene.tweens.killTweensOf(this.knob); this.moveTo(this.x0); }
 
     /** The light pass: a slim diagonal band travelling across the knob, clipped to its circle, resting for a third of each 3.4 s cycle. Needs a canvas. */
     makeSheen(d) {
