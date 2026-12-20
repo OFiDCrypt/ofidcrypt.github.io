@@ -134,7 +134,9 @@
         }
         label.setColor(self.on ? tk.accInk : tk.ink);
       };
-      self.setLabel = t => { label.setText(t); return self; };
+      const room = w - 2 * u(14);   // a label wider than the button scrolls inside it, a little in from each edge (small screens)
+      self.setLabel = t => { label.setText(t); GB.ui.fit(scene, label, room, { mode: 'scroll' }); return self; };
+      GB.ui.fit(scene, label, room, { mode: 'scroll' });
       self.setOn = v => { self.on = !!v; paint(); return self; };
       self.setTint = () => self;
       const tap = () => { if (scene.sfx && !silent) scene.sfx.click(); if (onClick) onClick(); };

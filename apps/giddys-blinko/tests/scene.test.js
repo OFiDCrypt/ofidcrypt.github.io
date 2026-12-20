@@ -1097,7 +1097,7 @@ test('Account drawer: a signed-in player gets LINK ANOTHER APP and DELETE ACCOUN
   assert.equal(chips2.length, 3);
 });
 
-test('setProfile: the home screen name, the drawer and the card counts follow the host; null goes back to a guest', () => {
+test('setProfile: the drawer and the card counts follow the host, the home screen shows only the picture; null goes back to a guest', () => {
   const kept = {};
   const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getCards: () => ({ ...kept }), addCard: id => { kept[id] = (kept[id] || 0) + 1; } } });
   const own = GB.CONFIG.card.kinds[1].id;
@@ -1106,13 +1106,12 @@ test('setProfile: the home screen name, the drawer and the card counts follow th
   assert.equal(scene.bridge.profile, null);
   scene.bridge.setProfile({ id: 'p9', name: 'Kit', points: 50, cards: { bahbreh: 3, [own]: 0 } });
   assert.equal(scene.bridge.profile.name, 'Kit');
-  assert.equal(scene.menu.topBar.nameText.text, 'Kit');
+  assert.equal(scene.menu.topBar.nameText, undefined, 'no name beside the picture on the home screen (it ran over the logo on small screens)');
   const cards = scene.bridge.getCards();
   assert.equal(cards.bahbreh, 3);
   assert.ok(cards[own] >= 1, 'a card found on this device still counts when the account lists none');
   scene.bridge.setProfile(null);
   assert.equal(scene.bridge.profile, null);
-  assert.equal(scene.menu.topBar.nameText.text, GB.CONFIG.player.name);
 });
 
 test('Account drawer: signed in, there are no sign-in buttons and the host level and points show', () => {

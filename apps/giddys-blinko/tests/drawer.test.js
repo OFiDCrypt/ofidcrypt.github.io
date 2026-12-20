@@ -886,3 +886,24 @@ test('a list keeps scrolling after the finger lifts, slows down like a phone\'s,
   d.pointerDown(finger(200, 400)); now += 16; d.pointerMove(finger(200, 380)); now += 16; d.pointerMove(finger(200, 360)); now += 400; d.pointerUp(finger(200, 360));
   assert.equal(L.flingV || 0, 0);
 });
+
+test('GB.ui.fit: a label that is too wide is cut with an ellipsis, or scrolls inside its space (centred labels stay centred); one that fits is left alone', () => {
+  const label = (text, ox = 0) => ({ text, x: 100, originX: ox, scaleX: 1, height: 20, scene: {}, get width() { return this.text.length * 10; },
+    setText(s) { this.text = s; return this; }, setCrop(...a) { this.crop = a; return this; }, once() {} });
+  const short = GB.ui.fit(null, label('Tiffany'), 100);
+  assert.equal(short.text, 'Tiffany');
+  const cut = GB.ui.fit(null, label('test-bnko-dev-long'), 100);
+  assert.ok(cut.width <= 100 && cut.text.endsWith('\u2026'), cut.text);
+  let tween = null;
+  const scene = { tweens: { addCounter: c => { tween = c; return { stop() {} }; } } };
+  const t = GB.ui.fit(scene, label('SHOW ME ON LEADERBOARDS: ON', 0.5), 200, { mode: 'scroll' });
+  assert.equal(t.text, 'SHOW ME ON LEADERBOARDS: ON', 'every word kept');
+  assert.deepEqual(t.crop, [0, 0, 200, 20], 'only the space inside the button shows');
+  assert.equal(t.x - 0.5 * t.width + 0, 0, 'starts at the left edge of the centred space (100 - 200/2)');
+  assert.equal(tween.to, 270 - 200, 'and slides to the end and back');
+  tween.onUpdate({ getValue: () => 70 });
+  assert.deepEqual(t.crop, [70, 0, 200, 20]);
+  assert.equal(t.x - 0.5 * t.width + 70, 0, 'the visible part stays in the same place');
+  const still = GB.ui.fit({ settings: { motionEffects: false }, tweens: scene.tweens }, label('SHOW ME ON LEADERBOARDS: ON', 0.5), 200, { mode: 'scroll' });
+  assert.ok(still.text.endsWith('\u2026') && still.width <= 200, 'with Motion effects off it is cut instead');
+});

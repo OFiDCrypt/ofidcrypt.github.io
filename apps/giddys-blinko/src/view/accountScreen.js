@@ -308,14 +308,16 @@
             parts2.push(scene.add.image(cx, cy, 'ui/icon-bg').setDisplaySize(R, R), scene.add.image(cx, cy, 'ui/lock').setDisplaySize(R * 0.66, R * 0.66));
           }
           const nm = this.say(cx, cy + R + u(10), name, { size: 13, bold: true, ox: 0.5, align: 'center' });
-          const st = this.say(cx, cy + R + u(28), locked ? (scene.bridge.characterPrice && scene.bridge.characterPrice(t.id) ? 'Locked \u00b7 ' + scene.bridge.characterPrice(t.id).toLocaleString('en-US') + ' pts' : 'Locked') : t.id === scene.theme.id ? 'Playing' : 'Open', { size: 11, color: t.id === scene.theme.id ? this.gold() : 'mut', ox: 0.5, align: 'center' });
-          const hit = scene.add.rectangle(cx, cy + u(8), colW - u(6), 2 * R + u(52), 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+          const price = locked && scene.bridge.characterPrice ? scene.bridge.characterPrice(t.id) : null;   // on its own line, so three columns fit a small screen
+          const st = this.say(cx, cy + R + u(28), locked ? (price ? 'Locked\n' + price.toLocaleString('en-US') + ' pts' : 'Locked') : t.id === scene.theme.id ? 'Playing' : 'Open', { size: 11, color: t.id === scene.theme.id ? this.gold() : 'mut', ox: 0.5, align: 'center', spacing: 1 });
+          GB.ui.fit(scene, st, colW - u(6));
+          const hit = scene.add.rectangle(cx, cy + u(14), colW - u(6), 2 * R + u(64), 0xffffff, 0.001).setInteractive({ useHandCursor: true });
           this.onTap([hit], () => this.pickCharacter(t, parts2, st));
           out.push(...parts2, nm, st, hit);
         });
-        const note = this.say(u(12), cy + R + u(52), 'Tap a character to play as them. Locked ones open when your account unlocks them.', { size: 12, color: 'mut', wrap: this.cw - u(24) });
+        const note = this.say(u(12), cy + R + u(66), 'Tap a character to play as them. Locked ones open when your account unlocks them.', { size: 12, color: 'mut', wrap: this.cw - u(24) });
         out.push(note);
-        return cy + R + u(52) - top + (typeof note.height === 'number' ? note.height : u(16));
+        return cy + R + u(66) - top + (typeof note.height === 'number' ? note.height : u(16));
       });
     }
 
