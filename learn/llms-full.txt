@@ -105,8 +105,8 @@ You don't need any crypto background to get started. You need a phone, an intern
 Your wallet is where your tokens and digital gifts live. Pick one of these:
 
 - **[Kinnected: Chat & Wallet](/wallets/kinnected):** messaging and a wallet in one app, made for sending digital gifts to the people you chat with. It's live on Google Play.
-- **[Phantom](/wallets/phantom):** a widely used Solana wallet for phones and browsers, good if you already hold Solana tokens.
-- **The OFiDCrypt wallet page:** [www.ofidcrypt.com/wallet.html](https://www.ofidcrypt.com/wallet.html) shows your e𝕏PB and GIDDY balances and lets you redeem a code. It connects to a Solana wallet such as Phantom.
+- **[Solflare](/wallets/solflare):** a self-custody Solana wallet for iPhone and desktop browsers.
+- **The OFiDCrypt wallet page:** [www.ofidcrypt.com/wallet.html](https://www.ofidcrypt.com/wallet.html) shows your e𝕏PB and GIDDY balances and lets you redeem a code. It connects to any Solana wallet, such as Kinnected or Solflare.
 
 See the [wallet overview](/wallets/overview) to compare them.
 
@@ -411,7 +411,7 @@ Someone can send you a digital gift as a cash link. Cash links are powered by Ki
 
 ::: steps
 ### Get a Solana wallet ready
-You need a wallet address for the gift to go to. [Kinnected: Chat & Wallet](/wallets/kinnected) or [Phantom](/wallets/phantom) both work. See the [wallet overview](/wallets/overview).
+You need a wallet address for the gift to go to. [Kinnected: Chat & Wallet](/wallets/kinnected) or [Solflare](/wallets/solflare) both work. See the [wallet overview](/wallets/overview).
 
 ### Find your code
 Your code is a 13-digit number. It's on the insert or card in your Giddy's product, or in the cash link you were sent.
@@ -510,9 +510,6 @@ Swap SOL for e𝕏PB directly.
 
 ### [Moonshot](https://moonshot.com/GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump)
 A trading app for Solana tokens.
-
-### [Phantom](https://phantom.com/tokens/solana/GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump)
-Swap inside your Phantom wallet.
 :::
 
 For step-by-step help, see [Getting tokens](/wallets/getting-tokens). You can also get e𝕏PB as a [digital gift](/microeconomies/digital-gifts) with a Giddy's product.
@@ -564,9 +561,6 @@ Swap SOL for GIDDY directly.
 
 ### [Meteora](https://www.meteora.ag/dlmm/8pJonw6WVjQkDndb6HGuCMdxb4sXiDfeFumxconoKB5)
 The GIDDY liquidity pool on Meteora.
-
-### [Phantom](https://phantom.com/tokens/solana/8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z)
-Swap inside your Phantom wallet.
 
 ### [GeckoTerminal](https://www.geckoterminal.com/solana/pools/8pJonw6WVjQkDndb6HGuCMdxb4sXiDfeFumxconoKB5)
 Live price and pool data.
@@ -679,8 +673,8 @@ OFiDCrypt tokens and digital gifts live on the Solana blockchain, so you need a 
 ### [Kinnected: Chat & Wallet](/wallets/kinnected) {live: Live on Google Play}
 Messaging and a wallet in one app, for sending digital gifts to the people you chat with. Built by GFDevSoft.
 
-### [Phantom](/wallets/phantom)
-A widely used Solana wallet for phones and browsers, good for holding and swapping e𝕏PB, GIDDY and CADG.
+### [Solflare](/wallets/solflare)
+A self-custody Solana wallet for iPhone and desktop browsers, good for holding and swapping e𝕏PB, GIDDY and CADG.
 
 ### [OFiDCrypt wallet page](https://www.ofidcrypt.com/wallet.html)
 A page on the OFiDCrypt site that shows your e𝕏PB and GIDDY balances in local currencies, and lets you redeem a code and claim GIDDY. It connects to your Solana wallet.
@@ -689,11 +683,11 @@ A page on the OFiDCrypt site that shows your e𝕏PB and GIDDY balances in local
 ## Which to start with
 
 - **Sending and receiving gifts with family and friends:** start with [Kinnected](/wallets/kinnected).
-- **Buying, holding or swapping tokens:** start with [Phantom](/wallets/phantom), which connects to Jupiter, Raydium and other Solana swap sites.
+- **Buying, holding or swapping tokens on iPhone or a computer:** start with [Solflare](/wallets/solflare), which connects to the wallet page, Jupiter, Raydium and other Solana swap sites.
 - **Checking balances and redeeming on the web:** use the [wallet page](https://www.ofidcrypt.com/wallet.html) with the wallet you already have.
 
 ::: tip
-You don't have to choose just one. Many people keep Phantom for swaps and Kinnected for everyday gifting.
+You don't have to choose just one. Any Solana wallet you already use connects to OFiDCrypt the same way.
 :::
 
 Once your wallet is ready, see [Getting tokens](/wallets/getting-tokens) or [Redeem a digital gift](/microeconomies/digital-gifts).
@@ -702,42 +696,44 @@ Once your wallet is ready, see [Getting tokens](/wallets/getting-tokens) or [Red
 Never share your wallet's secret recovery phrase with anyone. Anyone who has it can take everything in the wallet.
 :::
 
-# Phantom wallet
-Source: https://docs.ofidcrypt.com/wallets/phantom
+# Solflare wallet
+Source: https://docs.ofidcrypt.com/wallets/solflare
 
-Install Phantom, create your Solana wallet, and add e𝕏PB, GIDDY or CADG so you're ready to hold and swap OFiDCrypt tokens.
+Install Solflare, create your own Solana wallet, and connect it to OFiDCrypt to hold, swap and receive e𝕏PB, GIDDY and CADG.
 
-Phantom is one of the most widely used wallets on Solana, made by Phantom Technologies. It comes as a browser extension and as a phone app for iOS and Android. Because e𝕏PB, GIDDY and CADG are Solana tokens, Phantom can hold them, show your balances and connect to swap sites like Jupiter and Raydium.
+Solflare is a self-custody Solana wallet for iPhone, Android and desktop browsers. You hold your own keys, so nobody else can move your tokens. It's the wallet we suggest on iPhone and computers. On Android, [Kinnected: Chat & Wallet](/wallets/kinnected) comes first.
+
+Any Solana wallet you already use connects to OFiDCrypt the same way, so you don't need to switch.
 
 ::: warning
-Only download Phantom from its official site, [phantom.app](https://phantom.app). Fake extensions and apps are common, so check the address before you install anything or type your recovery phrase.
+Only download Solflare from its official site, [solflare.com](https://solflare.com/download). Fake apps and extensions are common, so check the address before you install anything or type your recovery phrase.
 :::
 
-## Set up Phantom
+## Set up Solflare
 
 ::: steps
-### Download Phantom
-Visit [phantom.app](https://phantom.app) on your computer or phone, pick the version for your browser or phone, and install it.
+### Download Solflare
+Visit [solflare.com/download](https://solflare.com/download) and install the app on your phone, or the extension in Chrome, Brave or Edge on your computer.
 
 ### Create or import a wallet
-Open Phantom and choose **Create a new wallet**. Phantom shows you a 12-word secret recovery phrase. Write it on paper and keep it somewhere safe and offline. If you already have a Solana wallet, choose **Import an existing wallet** instead.
+Open Solflare and create a new wallet. It shows you a secret recovery phrase. Write it on paper and keep it somewhere safe and offline. If you already have a Solana wallet, import it instead.
 
 ### Add OFiDCrypt tokens if they don't show
-Phantom finds most Solana tokens by itself. If one of yours doesn't appear, open **Manage token list** and search by its contract address. The addresses are on the [e𝕏PB](/tokens/bouncy-ball), [GIDDY](/tokens/giddy-dollar) and [CADG](/tokens/cadg) pages.
+Solflare finds most Solana tokens by itself. If one of yours doesn't appear, search for it by its contract address. The addresses are on the [e𝕏PB](/tokens/bouncy-ball), [GIDDY](/tokens/giddy-dollar) and [CADG](/tokens/cadg) pages.
 
 ### Check your tokens on Solscan
-Paste your Phantom wallet address into [solscan.io](https://solscan.io) to see every token it holds, with contract details, so you can confirm they're genuine.
+Paste your wallet address into [solscan.io](https://solscan.io) to see every token it holds, with contract details, so you can confirm they're genuine.
 :::
 
 ::: tip
-Your recovery phrase is the master key to your wallet. Never share it, never save it in a cloud note or screenshot, and never type it into a website. Phantom will never ask for it.
+Your recovery phrase is the master key to your wallet. Never share it, never save it in a cloud note or screenshot, and never type it into a website. Solflare will never ask for it.
 :::
 
-## Use Phantom with OFiDCrypt
+## Use Solflare with OFiDCrypt
 
-- **Swap for tokens:** put a little SOL in your wallet for network fees, then connect Phantom to a swap site with **Connect wallet**. See [Getting tokens](/wallets/getting-tokens).
-- **Receive a gift:** use your Phantom wallet address as the destination when you [redeem a digital gift](/microeconomies/digital-gifts).
-- **See your balances on the OFiDCrypt site:** the [wallet page](https://www.ofidcrypt.com/wallet.html) has a **Connect Phantom** button.
+- **See your balances and swap:** open the [wallet page](https://www.ofidcrypt.com/wallet.html) and press **Connect wallet**. On a phone, open the page inside Solflare's own browser first.
+- **Swap on other sites:** put a little SOL in your wallet for network fees, then connect Solflare to a swap site with **Connect wallet**. See [Getting tokens](/wallets/getting-tokens).
+- **Receive a gift:** use your wallet address as the destination when you [redeem a digital gift](/microeconomies/digital-gifts).
 
 ## Need help?
 
@@ -767,13 +763,13 @@ Before any swap, check the token's contract address. Scammers often make tokens 
 
 ::: steps
 ### Set up a Solana wallet
-[Phantom](/wallets/phantom) is the easiest wallet for swaps. If you already have one, skip to the next step.
+[Solflare](/wallets/solflare) works well for swaps on iPhone and computers, and [Kinnected](/wallets/kinnected) on Android. If you already have one, skip to the next step.
 
 ### Add a little SOL for fees
 Every Solana transaction needs a small amount of SOL to pay network fees. Buy SOL on an exchange such as [Kraken](/community/affiliates) and send it to your wallet address. A small amount, around 0.05 to 0.1 SOL, usually covers several swaps.
 
 ### Open a swap site and connect your wallet
-Jupiter and Raydium list all three tokens. e𝕏PB is also on PumpFun and Moonshot, GIDDY on Meteora and the OKX DEX, and you can swap inside Phantom too. Press **Connect wallet** on the site and choose your wallet.
+Jupiter and Raydium list all three tokens. e𝕏PB is also on PumpFun and Moonshot, GIDDY on Meteora and the OKX DEX. Press **Connect wallet** on the site and choose your wallet.
 
 ### Pick the token by its contract address
 Choose SOL or USDC as the token you're swapping **from**. For the token you want, paste its contract address from the table above rather than searching by name.
@@ -968,7 +964,7 @@ Go to [t.me/ONEKinCommunity](https://t.me/ONEKinCommunity) and introduce yoursel
 Follow [@OneKinCommunity](https://x.com/OneKinCommunity) for partner token news, OFiDCrypt updates and community events.
 
 ### Set up a wallet
-[Kinnected: Chat & Wallet](/wallets/kinnected) is the preferred wallet for ONE Kin members. [Phantom](/wallets/phantom) works too.
+[Kinnected: Chat & Wallet](/wallets/kinnected) is the preferred wallet for ONE Kin members. Any other Solana wallet, such as [Solflare](/wallets/solflare), works too.
 
 ### Explore the partner tokens
 Meet the seven [partner tokens](/community/partner-tokens) that make up the network.
@@ -1142,7 +1138,7 @@ OFiDCrypt doesn't give investment advice, and none of its tokens is a guaranteed
 
 ::: faq
 ### Which wallet should I use?
-Any Solana wallet can hold OFiDCrypt tokens. [Kinnected: Chat & Wallet](/wallets/kinnected) is made for gifting, and [Phantom](/wallets/phantom) is good for swaps. See [Wallets](/wallets/overview).
+Any Solana wallet can hold OFiDCrypt tokens. [Kinnected: Chat & Wallet](/wallets/kinnected) is made for gifting, and [Solflare](/wallets/solflare) is good for swaps on iPhone and computers. See [Wallets](/wallets/overview).
 
 ### What is Kinnected?
 Kinnected: Chat & Wallet is messaging and a wallet in one app, for sending digital gifts to the people you chat with. It's built by GFDevSoft and it's live on Google Play.

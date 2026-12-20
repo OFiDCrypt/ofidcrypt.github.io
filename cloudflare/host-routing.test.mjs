@@ -58,6 +58,7 @@ const checks = [
   ['https://docs.ofidcrypt.com/tokens/overview', 200, 'file /learn/tokens/overview'],   // same address as on Mintlify
   ['https://docs.ofidcrypt.com/tokens/overview.md', 200, 'file /learn/tokens/overview.md'],
   ['https://docs.ofidcrypt.com/llms.txt', 200, 'file /learn/llms.txt'],
+  ['https://docs.ofidcrypt.com/wallets/phantom', 301, null],                        // old Mintlify page, now Solflare
   ['https://docs.ofidcrypt.com/search-index.json', 200, 'file /learn/search-index.json'],
   ['https://blog.ofidcrypt.com/', 200, 'file /blog/'],
   ['https://blog.ofidcrypt.com/readme-welcome', 200, 'file /blog/readme-welcome'],   // same address as on the old HVR blog

@@ -12,8 +12,8 @@ You don't need any crypto background to get started. You need a phone, an intern
 Your wallet is where your tokens and digital gifts live. Pick one of these:
 
 - **[Kinnected: Chat & Wallet](/wallets/kinnected):** messaging and a wallet in one app, made for sending digital gifts to the people you chat with. It's live on Google Play.
-- **[Phantom](/wallets/phantom):** a widely used Solana wallet for phones and browsers, good if you already hold Solana tokens.
-- **The OFiDCrypt wallet page:** [www.ofidcrypt.com/wallet.html](https://www.ofidcrypt.com/wallet.html) shows your e𝕏PB and GIDDY balances and lets you redeem a code. It connects to a Solana wallet such as Phantom.
+- **[Solflare](/wallets/solflare):** a self-custody Solana wallet for iPhone and desktop browsers.
+- **The OFiDCrypt wallet page:** [www.ofidcrypt.com/wallet.html](https://www.ofidcrypt.com/wallet.html) shows your e𝕏PB and GIDDY balances and lets you redeem a code. It connects to any Solana wallet, such as Kinnected or Solflare.
 
 See the [wallet overview](/wallets/overview) to compare them.
 

@@ -31,7 +31,7 @@ Go to [t.me/ONEKinCommunity](https://t.me/ONEKinCommunity) and introduce yoursel
 Follow [@OneKinCommunity](https://x.com/OneKinCommunity) for partner token news, OFiDCrypt updates and community events.
 
 ### Set up a wallet
-[Kinnected: Chat & Wallet](/wallets/kinnected) is the preferred wallet for ONE Kin members. [Phantom](/wallets/phantom) works too.
+[Kinnected: Chat & Wallet](/wallets/kinnected) is the preferred wallet for ONE Kin members. Any other Solana wallet, such as [Solflare](/wallets/solflare), works too.
 
 ### Explore the partner tokens
 Meet the seven [partner tokens](/community/partner-tokens) that make up the network.

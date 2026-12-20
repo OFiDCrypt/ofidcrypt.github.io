@@ -56,7 +56,7 @@ export const SITES = {
   'giddys.ca':               { page: '/giddys/', moved: { '/ofidtales': '/' } },              // Giddy's home (giddys/index.html); Giddy's Universe (ofidtales) now lives on it
   'www.giddys.ca':           { redirect: 'giddys.ca' },
   'commerce.ofidcrypt.com':  { page: '/', canonical: 'https://www.ofidcrypt.com/' },          // OFiDCrypt Commerce: not built yet, shows the main home
-  'docs.ofidcrypt.com':      { folder: '/learn/', sitemap: 'own' },                           // OFiDCrypt docs (learn/, built by learn/src/build.mjs)
+  'docs.ofidcrypt.com':      { folder: '/learn/', sitemap: 'own', moved: { '/wallets/phantom': '/wallets/solflare' } },                           // OFiDCrypt docs (learn/, built by learn/src/build.mjs)
   'blog.ofidcrypt.com':      { folder: '/blog/', sitemap: 'own' },                            // OFiDCrypt blog (blog/, built by blog/src/build.mjs); same post addresses as the old HVR blog
   'www.blog.ofidcrypt.com':  { redirect: 'blog.ofidcrypt.com' },
   // Coin domains: each shows the Giddy's tokens page (tokens.html), which opens that coin's section by itself.

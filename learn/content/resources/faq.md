@@ -65,7 +65,7 @@ OFiDCrypt doesn't give investment advice, and none of its tokens is a guaranteed
 
 ::: faq
 ### Which wallet should I use?
-Any Solana wallet can hold OFiDCrypt tokens. [Kinnected: Chat & Wallet](/wallets/kinnected) is made for gifting, and [Phantom](/wallets/phantom) is good for swaps. See [Wallets](/wallets/overview).
+Any Solana wallet can hold OFiDCrypt tokens. [Kinnected: Chat & Wallet](/wallets/kinnected) is made for gifting, and [Solflare](/wallets/solflare) is good for swaps on iPhone and computers. See [Wallets](/wallets/overview).
 
 ### What is Kinnected?
 Kinnected: Chat & Wallet is messaging and a wallet in one app, for sending digital gifts to the people you chat with. It's built by GFDevSoft and it's live on Google Play.

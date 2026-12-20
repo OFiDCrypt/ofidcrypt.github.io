@@ -23,13 +23,13 @@ Before any swap, check the token's contract address. Scammers often make tokens 
 
 ::: steps
 ### Set up a Solana wallet
-[Phantom](/wallets/phantom) is the easiest wallet for swaps. If you already have one, skip to the next step.
+[Solflare](/wallets/solflare) works well for swaps on iPhone and computers, and [Kinnected](/wallets/kinnected) on Android. If you already have one, skip to the next step.
 
 ### Add a little SOL for fees
 Every Solana transaction needs a small amount of SOL to pay network fees. Buy SOL on an exchange such as [Kraken](/community/affiliates) and send it to your wallet address. A small amount, around 0.05 to 0.1 SOL, usually covers several swaps.
 
 ### Open a swap site and connect your wallet
-Jupiter and Raydium list all three tokens. e𝕏PB is also on PumpFun and Moonshot, GIDDY on Meteora and the OKX DEX, and you can swap inside Phantom too. Press **Connect wallet** on the site and choose your wallet.
+Jupiter and Raydium list all three tokens. e𝕏PB is also on PumpFun and Moonshot, GIDDY on Meteora and the OKX DEX. Press **Connect wallet** on the site and choose your wallet.
 
 ### Pick the token by its contract address
 Choose SOL or USDC as the token you're swapping **from**. For the token you want, paste its contract address from the table above rather than searching by name.

@@ -17,7 +17,7 @@ Someone can send you a digital gift as a cash link. Cash links are powered by Ki
 
 ::: steps
 ### Get a Solana wallet ready
-You need a wallet address for the gift to go to. [Kinnected: Chat & Wallet](/wallets/kinnected) or [Phantom](/wallets/phantom) both work. See the [wallet overview](/wallets/overview).
+You need a wallet address for the gift to go to. [Kinnected: Chat & Wallet](/wallets/kinnected) or [Solflare](/wallets/solflare) both work. See the [wallet overview](/wallets/overview).
 
 ### Find your code
 Your code is a 13-digit number. It's on the insert or card in your Giddy's product, or in the cash link you were sent.

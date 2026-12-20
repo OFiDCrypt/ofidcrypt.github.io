@@ -27,7 +27,7 @@
     ] },
     { "title": "Wallets", "pages": [
       { "path": "wallets/overview", "label": "Overview" },
-      { "path": "wallets/phantom", "label": "Phantom" },
+      { "path": "wallets/solflare", "label": "Solflare" },
       { "path": "wallets/getting-tokens", "label": "Getting tokens" }
     ] },
     { "title": "Partner apps", "pages": [

@@ -33,7 +33,7 @@
 ## Wallets
 
 - [Wallets](https://docs.ofidcrypt.com/wallets/overview.md): OFiDCrypt tokens live on Solana, so you need a Solana wallet to receive and hold them. Here are the options and which to start with.
-- [Phantom wallet](https://docs.ofidcrypt.com/wallets/phantom.md): Install Phantom, create your Solana wallet, and add e𝕏PB, GIDDY or CADG so you're ready to hold and swap OFiDCrypt tokens.
+- [Solflare wallet](https://docs.ofidcrypt.com/wallets/solflare.md): Install Solflare, create your own Solana wallet, and connect it to OFiDCrypt to hold, swap and receive e𝕏PB, GIDDY and CADG.
 - [Getting tokens](https://docs.ofidcrypt.com/wallets/getting-tokens.md): Get e𝕏PB, GIDDY or CADG as a digital gift, or buy them on a Solana swap site, safely and with the right contract address.
 
 ## Partner apps

@@ -13,7 +13,9 @@ const pages = nav.groups.flatMap((g) => g.pages.map((p) => p.path));
 
 // Every address that Mintlify served still has a page.
 const MINTLIFY = ['introduction', 'what-is-ofidcrypt', 'getting-started', 'tokens/overview', 'tokens/bouncy-ball', 'tokens/giddy-dollar', 'tokens/the-perfect-loop', 'wallets/overview', 'wallets/kinnected', 'wallets/phantom', 'wallets/getting-tokens', 'microeconomies/overview', 'microeconomies/how-it-works', 'microeconomies/digital-gifts', 'community/one-kin', 'community/partner-tokens', 'community/affiliates', 'resources/faq', 'resources/white-papers', 'resources/privacy-policy'];
-for (const p of MINTLIFY) assert.ok(pages.includes(p), `old Mintlify page /${p} is missing`);
+// A page that was replaced instead keeps its address as a 301 on docs.ofidcrypt.com (functions/_middleware.js).
+const MOVED = { 'wallets/phantom': 'wallets/solflare' };
+for (const p of MINTLIFY) assert.ok(pages.includes(p) || pages.includes(MOVED[p]), `old Mintlify page /${p} is missing`);
 
 let links = 0;
 const ids = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));

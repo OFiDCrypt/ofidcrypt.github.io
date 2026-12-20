@@ -34,9 +34,6 @@ Swap SOL for e𝕏PB directly.
 
 ### [Moonshot](https://moonshot.com/GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump)
 A trading app for Solana tokens.
-
-### [Phantom](https://phantom.com/tokens/solana/GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump)
-Swap inside your Phantom wallet.
 :::
 
 For step-by-step help, see [Getting tokens](/wallets/getting-tokens). You can also get e𝕏PB as a [digital gift](/microeconomies/digital-gifts) with a Giddy's product.

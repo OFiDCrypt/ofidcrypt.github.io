@@ -38,9 +38,6 @@ Swap SOL for GIDDY directly.
 ### [Meteora](https://www.meteora.ag/dlmm/8pJonw6WVjQkDndb6HGuCMdxb4sXiDfeFumxconoKB5)
 The GIDDY liquidity pool on Meteora.
 
-### [Phantom](https://phantom.com/tokens/solana/8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z)
-Swap inside your Phantom wallet.
-
 ### [GeckoTerminal](https://www.geckoterminal.com/solana/pools/8pJonw6WVjQkDndb6HGuCMdxb4sXiDfeFumxconoKB5)
 Live price and pool data.
 
