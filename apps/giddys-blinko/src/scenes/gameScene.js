@@ -536,7 +536,7 @@
     update(_time, delta) {
       if (this.failed) return;
       if (this.cardChips) this.cardChips.pin();
-      if (this.drawers) this.drawers.update();
+      if (this.drawers) this.drawers.update(delta);
       if (this.backdrop) this.backdrop.showGrip(this.state === STATE.PLAY);
       this.stepper.advance(delta / 1000, dt => {
         this.worldView.capture();

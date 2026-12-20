@@ -144,12 +144,13 @@ test('swipe to close: the drawer follows the finger exactly; past min(120 px, 25
   const d = scene.drawers, W = L.g.W;
   assert.ok(d.pointerDown(finger(200)), 'the drawer keeps the touch');
   d.pointerMove(finger(195)); assert.equal(L.p, 1, 'under 8 px nothing moves yet');
-  d.pointerMove(finger(120));
+  d.pointerMove(finger(190)); assert.equal(L.p, 1, 'the drag starts here, with no jump by the 10 px it took to tell (as Trip Sheet)');
+  d.pointerMove(finger(110));
   assert.ok(Math.abs(L.p - (1 - 80 / W)) < 1e-9, 'it is exactly where the finger is');
   assert.ok(Math.abs(L.panel.x + 80) < 1e-9);
   assert.ok(Math.abs(L.sp - L.p) < 1e-9, 'the shade fades with the drag');
-  d.pointerMove(finger(100));   // 100 units: more than 25 % of 316.8 (79)
-  d.pointerUp(finger(100));
+  d.pointerMove(finger(90));   // 100 units: more than 25 % of 316.8 (79)
+  d.pointerUp(finger(90));
   assert.ok(!L.isOpen, 'closed');
   assert.equal(L.p, 0);
 });
@@ -159,9 +160,9 @@ test('a short slow drag springs back; a short quick flick (over 30 px at over 0.
   const d = scene.drawers;
   let now = 1000; t.mock.method(Date, 'now', () => now);
   scene.themeStore.open(scene.theme);
-  d.pointerDown(finger(200)); now += 300; d.pointerMove(finger(170)); now += 300; d.pointerMove(finger(165)); now += 300; d.pointerUp(finger(165));
+  d.pointerDown(finger(200)); now += 300; d.pointerMove(finger(192)); now += 300; d.pointerMove(finger(160)); now += 300; d.pointerMove(finger(157)); now += 300; d.pointerUp(finger(157));
   assert.ok(L.isOpen && L.p === 1, '35 px, slowly: springs back');
-  d.pointerDown(finger(200)); now += 10; d.pointerMove(finger(170)); now += 10; d.pointerMove(finger(160)); d.pointerUp(finger(160));
+  d.pointerDown(finger(200)); now += 10; d.pointerMove(finger(170)); now += 10; d.pointerMove(finger(160)); now += 10; d.pointerMove(finger(130)); d.pointerUp(finger(130));
   assert.ok(!L.isOpen, '40 px in 20 ms: a flick');
 });
 
@@ -179,16 +180,13 @@ test('a swipe only counts sideways toward the drawer\'s own edge; up-and-down dr
   assert.ok(!R.isOpen, 'the right drawer closes on a drag to the right');
 });
 
-test('a touch on a control keeps it: a swipe does not start from a button', () => {
+test('a swipe may start anywhere, on a button too (as Trip Sheet): the button keeps only a tap that stays put', () => {
   const { scene, L } = setup();
   scene.themeStore.open(scene.theme);
   const btn = { input: {} };
   scene.input.hitTestPointer = () => [btn];
-  scene.drawers.pointerDown(finger(200)); scene.drawers.pointerMove(finger(60)); scene.drawers.pointerUp(finger(60));
-  assert.ok(L.isOpen && L.p === 1);
-  scene.input.hitTestPointer = () => [L.bg, L.shade];   // the drawer's own surfaces are not controls
-  scene.drawers.pointerDown(finger(200)); scene.drawers.pointerMove(finger(60)); scene.drawers.pointerUp(finger(60));
-  assert.ok(!L.isOpen);
+  scene.drawers.pointerDown(finger(200)); scene.drawers.pointerMove(finger(190)); scene.drawers.pointerMove(finger(60)); scene.drawers.pointerUp(finger(60));
+  assert.ok(!L.isOpen, 'swiped shut from a button');
 });
 
 // ---- scrolling ------------------------------------------------------------------------------------------------------------------------------------
@@ -199,8 +197,9 @@ test('only the body scrolls, never starts a swipe, and each drawer keeps its pla
   help.contentHeight = () => 1500;
   help.open(scene.theme);
   assert.ok(L.maxScroll > 800);
-  d.pointerDown(finger(200, 400)); d.pointerMove(finger(202, 300)); d.pointerMove(finger(203, 200)); d.pointerUp(finger(203, 200));
-  assert.equal(L.scroll, 200, 'content follows the finger');
+  d.pointerDown(finger(200, 400)); d.pointerMove(finger(202, 390)); d.pointerMove(finger(203, 190)); d.pointerUp(finger(203, 190));
+  assert.equal(L.scroll, 200, 'content follows the finger, from where the scroll was told apart from a tap');
+  L.flingV = 0;
   assert.ok(L.isOpen && L.p === 1, 'and the drawer stayed');
   assert.equal(help.layer.y, L.g.pad - 200);
   d.wheel(10000);
@@ -282,10 +281,11 @@ test('dragging the tab pulls the drawer out under the finger; far or fast opens 
   scene.update(0, 16);
   const d = scene.drawers;
   d.tabDown(L, { x: 4 }); assert.ok(L.isOpen && L.p === 0, 'ready at the edge');
-  d.pointerMove({ x: 104 });
+  d.pointerMove({ x: 14 }); assert.equal(L.p, 0, 'the drag starts here, with no jump');
+  d.pointerMove({ x: 114 });
   assert.ok(Math.abs(L.p - 100 / L.g.W) < 1e-9, 'follows the finger');
   assert.ok(scene.overlayOpen, 'the game behind pays no attention');
-  now += 400; d.pointerMove({ x: 154 }); now += 400; d.pointerUp({ x: 154 });
+  now += 400; d.pointerMove({ x: 164 }); now += 400; d.pointerUp({ x: 164 });
   assert.ok(L.isOpen && L.p === 1, '150 px: far enough');
   scene.helpScreen.close();
   d.tabDown(L, { x: 4 }); now += 300; d.pointerMove({ x: 28 }); now += 300; d.pointerUp({ x: 28 });
@@ -582,9 +582,10 @@ test('a touch that starts on a tile or button scrolls the drawer when it drags, 
   scene.input.hitTestPointer = () => [{ input: {} }];
   L.maxScroll = 500; L.scroll = 0;
   L.down({ x: 100, y: 300 });
-  assert.ok(L.touch && L.touch.noSwipe, 'a touch on a control is tracked for scrolling, and never swipes the drawer shut');
-  L.move({ x: 100, y: 240, isDown: true });
-  assert.equal(L.touch.mode, 'scroll'); assert.ok(L.scroll > 0, 'the body moved');
+  assert.ok(L.touch, 'a touch on a control is tracked for scrolling (and swiping)');
+  L.move({ x: 100, y: 290, isDown: true });
+  L.move({ x: 100, y: 230, isDown: true });
+  assert.equal(L.touch.mode, 'scroll'); assert.equal(L.scroll, 60, 'the body moved with the finger');
 });
 
 test('the gap under the footer line to BACK equals the gap under the header line to the first control (12)', () => {
@@ -833,4 +834,30 @@ test('the update check shows on every footer card (no floating banner), and the 
 test('a host that updates the game itself (updateCheck: false) gets a footer card with no update arrows', () => {
   const b = new GB.HostBridge({ updateCheck: false }, GB.levels.level1, GB.themes.default, null);
   assert.equal(b.updatesOn, false);
+});
+
+test('a list keeps scrolling after the finger lifts, slows down like a phone\'s, stops at the end, and a touch stops it', (t) => {
+  const { scene, L } = setup();
+  const help = scene.helpScreen, d = scene.drawers;
+  let now = 1000; t.mock.method(Date, 'now', () => now);
+  help.contentHeight = () => 3000;
+  help.open(scene.theme);
+  d.pointerDown(finger(200, 400)); now += 16; d.pointerMove(finger(200, 390));
+  for (let i = 0; i < 5; i++) { now += 16; d.pointerMove(finger(200, 390 - (i + 1) * 16)); }   // 1 unit per ms upward
+  d.pointerUp(finger(200, 310));
+  const lifted = L.scroll;
+  assert.ok(L.flingV > 0.9, 'it keeps the finger\'s speed');
+  d.update(16);
+  assert.ok(L.scroll > lifted, 'and keeps going');
+  const v = L.flingV; d.update(16);
+  assert.ok(L.flingV < v, 'slowing down');
+  d.pointerDown(finger(200, 300));
+  assert.equal(L.flingV, 0, 'a touch stops it');
+  L.flingV = 50; d.update(1000);
+  assert.equal(L.scroll, L.maxScroll); d.update(16);
+  assert.equal(L.flingV, 0, 'and it stops at the end');
+  d.pointerUp(finger(200, 300));
+  // a finger that stopped before lifting leaves the list where it is
+  d.pointerDown(finger(200, 400)); now += 16; d.pointerMove(finger(200, 380)); now += 16; d.pointerMove(finger(200, 360)); now += 400; d.pointerUp(finger(200, 360));
+  assert.equal(L.flingV || 0, 0);
 });
