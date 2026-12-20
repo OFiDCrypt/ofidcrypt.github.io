@@ -277,6 +277,22 @@
       if (scene.time && scene.time.delayedCall) scene.time.delayedCall(450, ask); else ask();
     }
 
+    /**
+     * The host has just unlocked the character on screen, the one the player asked for: the padlock pops off the portrait, and the portrait comes up
+     * toward the player and slams back down with a shake and sparks (GB.UnlockFx, the same unlock every collectable plays). False when another character is showing.
+     */
+    celebrate(id) {
+      const theme = this.theme;
+      if (!theme || theme.id !== id || theme.locked) return false;
+      this.stopShake();
+      this.avatar.setAlpha(1).clearTint();
+      this.lockBadge.setVisible(true); this.lockIcon.setVisible(true);   // the padlock is still on for the pop; it ends hidden, as an open character has none
+      const r = this.ring.displayWidth || 184;
+      GB.UnlockFx.play(this.scene, { items: [this.avatar, this.ring], lock: [this.lockBadge, this.lockIcon], spark: { parent: this.avatar.parentContainer || null, x: this.avatar.x, y: this.avatar.y, w: r, h: r, depth: (this.avatar.depth || 0) + 1 },
+        onDone: () => this.paintPortrait(this.theme) });
+      return true;
+    }
+
     /** The START button swells and settles twice (a gentle nudge to press it). Does nothing with Motion effects off. */
     pulseStart() {
       const scene = this.scene, parts = this.startButton.parts;

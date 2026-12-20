@@ -1,5 +1,5 @@
 /**
- * The top of the home screen: who is playing on the left; down the right edge, top to bottom, help (?), settings (gear), the theme store (easel) and the
+ * The top of the home screen: who is playing on the left (their picture only); down the right edge, top to bottom, help (?), settings (gear), the theme store (easel) and the
  * leaderboard (trophy). Kept small so the character stays the focus.
  */
 (function (GB) {
@@ -12,12 +12,8 @@
       const pic = GB.CONFIG.player.avatar;   // the OFiDCrypt picture (falls back to the plain guest figure if it did not load)
       this.portrait = scene.add.image(26, y, scene.textures.exists(pic) ? pic : 'ui/avatar-guest').setDisplaySize(32, 32).setInteractive({ useHandCursor: true });
       this.ring = scene.add.image(26, y, 'ui/ring').setDisplaySize(36, 36).setTint(0xf5c542);
-      this.nameText = GB.ui.text(scene, 48, y, profile && profile.name ? profile.name : GB.CONFIG.player.name, {
-        fontSize: '14px', fontStyle: 'bold', color: '#ffffff', stroke: '#000000', strokeThickness: 3,
-      }).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
       const openProfile = () => { if (scene.sfx && scene.sfx.click) scene.sfx.click(); if (onProfile) onProfile(); };   // the same tap sound as every other button
       this.portrait.on('pointerdown', openProfile);
-      this.nameText.on('pointerdown', openProfile);
       // The four round buttons stand in a column down the right edge, top to bottom: help, settings, theme store, leaderboard.
       const x = width - 22, step = 48;
       this.help = new GB.IconButton(scene, { x, y, icon: 'ui/icon-help', onClick: onHelp });   // ? : how to play
@@ -49,13 +45,13 @@
       });
     }
 
-    /** Who is playing changed: the name beside the picture. */
-    setProfile(profile) { this.nameText.setText(profile && profile.name ? profile.name : GB.CONFIG.player.name); }
+    /** Who is playing changed. The home screen shows only the picture (the name ran over the logo on small screens); the name is in the Account drawer. */
+    setProfile() {}
 
-    /** The top row only: the picture, ring and name, and the help button beside the first of the right-hand column (what the logo is centred under). */
-    get rowParts() { return [this.portrait, this.ring, this.nameText, ...this.help.parts]; }
+    /** The top row only: the picture and ring, and the help button beside the first of the right-hand column (what the logo is centred under). */
+    get rowParts() { return [this.portrait, this.ring, ...this.help.parts]; }
 
-    get parts() { return [this.portrait, this.ring, this.nameText, ...this.help.parts, ...this.settings.parts, ...this.themes.parts, ...this.leaderboard.parts]; }
+    get parts() { return [this.portrait, this.ring, ...this.help.parts, ...this.settings.parts, ...this.themes.parts, ...this.leaderboard.parts]; }
   }
 
   GB.MenuTopBar = MenuTopBar;

@@ -4,6 +4,7 @@
  * every other tile is locked behind a padlock (a tap makes it lift and shake) until the host unlocks it (bridge.isThemeOwned, fed by the host's
  * `unlockedThemes` option, game.setThemes() or an iframe 'themes' message). Tapping an owned tile chooses it and tells the host
  * (onAction 'theme-selected'); tapping a locked one tells the host (onAction 'unlock-theme'), which may open its own screen.
+ * When the host unlocks a tile the player asked for, it goes straight into use and the unlock plays on it (celebrate, GB.UnlockFx).
  * Tiles come from GB.CONFIG.themeStore. Choosing a theme records the choice and every card back repaints in it (GB.CardBack.change, run from bridge.onThemeApplied).
  */
 (function (GB) {
@@ -12,7 +13,6 @@
   const TILE_GAP_MS = 45;   // the tiles glide in a little closer together than rows do: there are nine of them
   const COLS = 3, RATIO = 109 / 78;   // a tile is as tall as a card back
   const BURST_IN = ['classic', 'blinko'];   // the pop when a tile is chosen plays in the Classic and Blinko tabs only
-  const BURST_MS = 480, BURST_SPARKS = 14;
 
   class ThemeStoreScreen extends GB.OverlayScreen {
     get title() { return 'Theme store'; }
@@ -24,8 +24,33 @@
       super.begin(theme);
     }
 
-    /** Redraw after the host changed what the player owns or after a choice, staying on the same tab. */
-    refresh() { if (this.isOpen) this.render(); }
+    /** Redraw after the host changed what the player owns or after a choice, staying on the same tab. Held back while an unlock is playing (it would wipe the tile mid-show), then done once. */
+    refresh() {
+      if (!this.isOpen) return;
+      if (this.celebrating) { this.stale = true; return; }
+      this.render();
+    }
+
+    /**
+     * The host has just unlocked a card back (or look) the player asked for: the store turns to its tab and the unlock plays on its tile (GB.UnlockFx:
+     * the padlock pops, the tile comes forward and slams back with a shake and sparks). The tile already shows IN USE: the unlock put it on.
+     */
+    celebrate(id) {
+      if (!this.isOpen) return false;
+      const cols = GB.CONFIG.themeStore.collections, tab = cols.findIndex(c => id.indexOf(c.id + '/') === 0);
+      if (tab >= 0 && tab !== this.tab) this.showTab(tab);
+      const box = this.pages.flat().find(b => b.tid === id);
+      if (!box) return false;
+      const scene = this.scene, lock = [scene.add.image(0, -8, 'ui/icon-bg').setDisplaySize(34, 34), scene.add.image(0, -8, 'ui/lock').setDisplaySize(24, 24)];
+      lock.forEach(o => box.add(o));
+      if (this.layer && this.layer.bringToTop) this.layer.bringToTop(box);
+      this.celebrating = true;
+      GB.UnlockFx.play(scene, { items: [box], lock, destroyLock: true, spark: { parent: box, x: 0, y: 0, w: this.tw, h: this.th }, onDone: () => {
+        this.celebrating = false;
+        if (this.stale) { this.stale = false; this.refresh(); }
+      } });
+      return true;
+    }
 
     build() {
       const cw = this.cw, scene = this.scene, cols = GB.CONFIG.themeStore.collections, u = px => this.u(px);
@@ -102,26 +127,8 @@
       if (box && box.pic) this.burst(box, this.tw, this.th);
     }
 
-    /**
-     * The pop: a flash fills the chosen tile and a ring of sparks flies outward from its centre, every spark stopping at the tile's own edge (nothing leaves
-     * the button) while it fades. Skipped with Motion effects off.
-     */
-    burst(box, w, h) {
-      const scene = this.scene;
-      if (!GB.Motion.enabled(scene.settings)) return;
-      const hw = w / 2 - 5, hh = h / 2 - 5, colours = [0xffd34d, 0xffffff];   // gold and white, so the sparks stand out from the pink buttons
-      const flash = scene.add.rectangle(0, 0, w - 2, h - 2, 0xffffff, 0.45);
-      box.add(flash);
-      scene.tweens.add({ targets: flash, alpha: 0, duration: 260, ease: 'Quad.easeOut', onComplete: () => flash.destroy() });
-      for (let i = 0; i < BURST_SPARKS; i++) {
-        const a = (i / BURST_SPARKS) * Math.PI * 2 + (i % 2 ? 0.12 : 0), cx = Math.cos(a), sy = Math.sin(a);
-        const reach = Math.min(hw / Math.max(Math.abs(cx), 1e-6), hh / Math.max(Math.abs(sy), 1e-6)) * (i % 2 ? 0.7 : 1);   // the straight-line distance to the tile's edge, so a spark ends inside it
-        const dot = scene.add.circle(0, 0, i % 2 ? 3 : 4.5, colours[i % 3 === 0 ? 0 : 1]);
-        box.add(dot);
-        scene.tweens.add({ targets: dot, x: cx * reach, y: sy * reach, scale: 0.4, duration: BURST_MS, ease: 'Cubic.easeOut', onComplete: () => dot.destroy() });
-        scene.tweens.add({ targets: dot, alpha: 0, delay: BURST_MS * 0.45, duration: BURST_MS * 0.55 });   // bright until near the edge, then gone
-      }
-    }
+    /** The pop: a flash fills the chosen tile and a ring of sparks stops at its edge (shared with the unlock, GB.UnlockFx.burst). Skipped with Motion effects off. */
+    burst(box, w, h) { GB.UnlockFx.burst(this.scene, box, 0, 0, w, h); }
 
     /** The tile rises toward the player, grows and settles back (a happy bounce for an owned tile, the first half of the "not yet" reply for a locked one). */
     lift(box, locked) {
