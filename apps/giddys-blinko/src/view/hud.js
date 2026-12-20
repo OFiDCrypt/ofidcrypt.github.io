@@ -50,7 +50,7 @@
       this.lostText.setPosition(lostX, top + 14); this.lostTarget.setPosition(lostX, top + 6);
       this.timer.setPosition(width - margin, top + 12);
       this.points.setPosition(margin, top + 42);
-      this.hintBase = top + (GB.cardSuspense() ? 120 : 90); this.fitHint();   // suspense: under the card tray, with the same gap as the one between the points and the row above
+      this.hintBase = top + (GB.cardSuspense() ? 120 : 90); this.hint.setY(this.hintBase); this.fitHint();   // suspense: under the card tray, with the same gap as the one between the points and the row above
     }
 
     /** The player's best winning time (seconds) and best score (points), or null / 0. The timer glows gold as the round nears the best time, and
@@ -143,25 +143,26 @@
     }
 
     /**
-     * Keep "Tap the sky to drop a ball" off the sky line, which the player can drag up and down. When the line comes within a text's height of the message, the
-     * message sits just above the line, or just below it when there is no room above (under the points and the card tray row). Called every frame while playing.
+     * "Tap the sky to drop a ball" stays where it is. When the sky line is dragged across it the message fades out, and it fades back in once the line has
+     * moved off it (only while it is on show: once it has been dismissed it stays gone). Called every frame while playing.
      */
     fitHint() {
-      const base = this.hintBase, line = GB.View.line(), clear = 16;
-      let y = base;
-      if (Math.abs(base - line) < clear + 4) {
-        const above = line - clear;
-        y = above >= this.dy + 66 ? above : line + clear;
-      }
-      if (this.hint.y !== y) this.hint.setY(y);
+      const hint = this.hint;
+      if (this.hintGone || !hint.visible) return;
+      const covered = Math.abs(this.hintBase - GB.View.line()) < 16, want = covered ? 0 : 1;
+      if (this.hintWant === want) return;
+      this.hintWant = want;
+      this.scene.tweens.killTweensOf(hint);
+      this.scene.tweens.add({ targets: hint, alpha: want, duration: 180, ease: 'Quad.easeOut' });
     }
 
-    showHint() { this.scene.tweens.killTweensOf(this.hint); this.hint.setAlpha(1).setVisible(true); }
+    showHint() { this.hintGone = false; this.hintWant = 1; this.scene.tweens.killTweensOf(this.hint); this.hint.setAlpha(1).setVisible(true); }
 
     /** The "tap the sky" message fades away (0.4 s) instead of vanishing. */
     hideHint() {
       const hint = this.hint;
       if (!hint.visible) return;
+      this.hintGone = true;
       this.scene.tweens.killTweensOf(hint);
       this.scene.tweens.add({ targets: hint, alpha: 0, duration: 400, ease: 'Quad.easeOut', onComplete: () => hint.setVisible(false) });
     }

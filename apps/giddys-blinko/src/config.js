@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 55;   // counts up by one with every push to GitHub (54 had gone out before this one) (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 56;   // counts up by one with every push to GitHub (55 had gone out before this one) (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -33,7 +33,7 @@
 
     // How much taller than the 360 x 640 playfield the picture may grow on a tall phone (game units, see src/core/view.js). More than this and the
     // sides of a very tall screen get thin bars instead, so nothing is ever stretched.
-    view: { maxExtra: 260, sky: { autoExtra: 40, min: 70, grabX: 316, grabHalfW: 28, grabReach: 16, gripColor: 0x9b7cf0 } },   // sky: the tap area is its normal 160 plus at most `autoExtra` of a tall screen's extra height (so a full-screen phone is not mostly sky); the player can drag it as short as `min`
+    view: { maxExtra: 260, sky: { autoExtra: 40, min: 101, grabX: 316, grabHalfW: 28, grabReach: 16, gripColor: 0x9b7cf0 } },   // sky: the tap area is its normal 160 plus at most `autoExtra` of a tall screen's extra height (so a full-screen phone is not mostly sky); the player can drag it as short as `min`
 
     layout: {
       skyHeight: height / 4,   // top quarter: the touch area that drops balls
