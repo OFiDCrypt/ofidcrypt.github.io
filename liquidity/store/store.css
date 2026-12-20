@@ -14,7 +14,6 @@
 .linkbtn { background: none; border: 0; padding: 8px 4px; color: var(--ink-soft); font: 500 14px/1 var(--font); text-decoration: underline; cursor: pointer; }
 
 /* Header cart button */
-.header .tools { display: flex; align-items: center; gap: 8px; }
 .cartbtn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font: 600 15px/1 var(--font); }
 .cartbtn svg, .bubble svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--brand); color: #fff; font-size: 13px; display: grid; place-items: center; }
@@ -177,6 +176,7 @@ button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow
 
 /* Floating cart bubble */
 .bubble { position: fixed; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 17; display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 14px; border-radius: 999px; background: var(--brand); color: #fff; font: 600 15px/1 var(--font); box-shadow: 0 10px 30px rgba(0,0,0,0.45); transform: translateY(16px); opacity: 0; visibility: hidden; transition: opacity 240ms ease, transform 240ms ease, visibility 0s linear 240ms; }
+body:has(> .tabs) .bubble { bottom: calc(78px + env(safe-area-inset-bottom)); }
 .bubble.is-on { transform: none; opacity: 1; visibility: visible; transition: opacity 240ms ease, transform 240ms ease, visibility 0s; }
 .bubble > button { display: flex; align-items: center; gap: 8px; min-height: 40px; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
 .bubble .icon-btn { color: #fff; width: 40px; height: 40px; font-size: 22px; }
