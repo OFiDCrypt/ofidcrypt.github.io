@@ -48,7 +48,7 @@ function fakeEngine() {
 }
 
 function fakeGame() { const g = { log: [], profile: undefined, unlocked: [], themes: {} };
-  g.setProfile = p => { g.profile = p; g.log.push('profile'); }; g.setUnlocked = u => { g.unlocked = u; }; g.setThemes = t => { Object.assign(g.themes, t); }; return g; }
+  g.setProfile = p => { g.profile = p; g.log.push('profile'); }; g.setUnlocked = u => { g.unlocked = u; }; g.setCharacterPrices = m => { g.characterPrices = m; }; g.setThemes = t => { Object.assign(g.themes, t); }; return g; }
 function fakeStore() { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, raw: m }; }
 /** Scripted dialogs: queue answers for confirm / prompt, and record what was shown. */
 function fakeUi(answers) { const shown = []; const next = () => (answers && answers.length ? answers.shift() : true);
@@ -470,4 +470,26 @@ test('no counted rounds left (the engine hands back no tickets): a plain note on
   assert.match(game.profile.note, /No counted rounds left/);
   delete E.fail['POST /v1/rounds']; await api.fetchTickets(); await settle();
   assert.ok(!game.profile.note);
+});
+
+test('locked characters\' prices come from the catalog and go to the home screen; owned ones drop out', async () => {
+  const E = fakeEngine(); E.catalog = NEW_CATALOG();
+  E.catalog.items.push({ id: 'rex', kind: 'character', collection: null, name: 'Rex', price: 10000, owned: true });
+  const { game, host } = make({ E });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  assert.deepEqual(game.characterPrices, { buster: 15000 });
+});
+
+test('the engine\'s dialogs wear the game\'s menu colours (the card back theme chosen), and Blinko gold on purple without them', () => {
+  const ids = []; const fakeDoc = () => { const mk = tag => ({ tag, style: {}, children: [], appendChild(c) { this.children.push(c); return c; }, setAttribute() {}, addEventListener() {}, remove() {}, focus() {} }); return { body: mk('body'), createElement: mk }; };
+  const find = (n, f) => { const out = []; (function walk(x) { if (f(x)) out.push(x); (x.children || []).forEach(walk); })(n); return out; };
+  const run = tokens => { const doc = fakeDoc(); const had = Object.getOwnPropertyDescriptor(globalThis, 'document'); Object.defineProperty(globalThis, 'document', { configurable: true, value: doc });
+    try { GB.EngineHost.domUi(() => tokens).show({ title: 'Hello', body: 'x' }); return doc.body.children[0].children[0]; }
+    finally { if (had) Object.defineProperty(globalThis, 'document', had); else delete globalThis.document; } };
+  const plain = run(null); assert.equal(plain.style.background, '#1a0f33'); assert.match(plain.style.border, /#f5c542/);
+  const gold = run({ look: 'liquidity', card: '#25231a', mut: '#b9ac6a', ink: '#f6e7a8', bg: '#17160f', acc: '#f2c94c', accInk: '#17160f', gz: '#f2c94c' });
+  assert.equal(gold.style.background, '#25231a'); assert.match(gold.style.border, /#f2c94c/);
+  const ocean = run({ look: 'liquidity', card: '#101820', mut: '#88aacc', ink: '#e0f0ff', bg: '#0a1016', acc: '#5ab4f2', accInk: '#0a1016', gz: '#5ab4f2' });
+  assert.match(ocean.style.border, /#5ab4f2/);
+  void ids;
 });

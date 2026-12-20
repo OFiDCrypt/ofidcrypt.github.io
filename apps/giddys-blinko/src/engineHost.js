@@ -57,25 +57,34 @@
 
   // ---- the small dialogs (confirm, type a code, show a code), drawn over the game in the Liquidity UI colours ---------------------------------------------
 
-  function domUi() {
+  /** The dialog colours from the game's menu colours (tokens(): the look and card back theme the player chose, so Trip Sheet gold, Ocean and the rest recolour them); Blinko's own gold on purple when there are none. */
+  function palette(t) {
+    if (!t) return { shade: 'rgba(11,6,22,0.78)', card: '#1a0f33', body: '#d8d0ee', head: '#f5c542', ink: '#ffffff', field: '#0b0616', accent: '#f5c542', onAccent: '#1a0f33' };
+    const legacy = t.look === 'legacy';
+    return { shade: 'rgba(0,0,0,0.7)', card: t.card, body: t.mut, head: legacy ? t.gz : t.acc, ink: t.ink, field: t.bg, accent: legacy ? t.gz : t.acc, onAccent: legacy ? t.card : t.accInk };
+  }
+
+  function domUi(getTokens) {
     const doc = globalThis.document;
     if (!doc || !doc.body) return null;
     const style = (el, css) => { Object.assign(el.style, css); return el; };
     function open(spec) {
       return new Promise(resolve => {
-        const shade = style(doc.createElement('div'), { position: 'fixed', inset: '0', zIndex: '40', background: 'rgba(11,6,22,0.78)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        let tokens = null; try { tokens = getTokens ? getTokens() : null; } catch (e) { tokens = null; }
+        const P = palette(tokens);
+        const shade = style(doc.createElement('div'), { position: 'fixed', inset: '0', zIndex: '40', background: P.shade, display: 'flex', alignItems: 'center', justifyContent: 'center',
           padding: 'max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))' });
         shade.setAttribute('role', 'dialog'); shade.setAttribute('aria-modal', 'true');
-        const card = style(doc.createElement('div'), { width: '100%', maxWidth: '320px', boxSizing: 'border-box', background: '#1a0f33', border: '2px solid #f5c542', borderRadius: '14px',
-          padding: '18px 16px 16px', color: '#d8d0ee', font: '14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', textAlign: 'center' });
-        card.appendChild(style(doc.createElement('div'), { color: '#f5c542', font: 'bold 17px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', marginBottom: '8px' })).textContent = spec.title || '';
+        const card = style(doc.createElement('div'), { width: '100%', maxWidth: '320px', boxSizing: 'border-box', background: P.card, border: `2px solid ${P.accent}`, borderRadius: '14px',
+          padding: '18px 16px 16px', color: P.body, font: '14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', textAlign: 'center' });
+        card.appendChild(style(doc.createElement('div'), { color: P.head, font: 'bold 17px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', marginBottom: '8px' })).textContent = spec.title || '';
         if (spec.body) card.appendChild(style(doc.createElement('div'), { marginBottom: '12px' })).textContent = spec.body;
-        if (spec.big) card.appendChild(style(doc.createElement('div'), { color: '#ffffff', font: 'bold 34px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 14px' })).textContent = spec.big;
+        if (spec.big) card.appendChild(style(doc.createElement('div'), { color: P.ink, font: 'bold 34px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 14px' })).textContent = spec.big;
         let input = null;
         if (spec.input) {
           const plain = !!spec.text;   // a name, not a code: normal letters and a plainer face
-          input = style(doc.createElement('input'), { width: '100%', boxSizing: 'border-box', padding: '10px', margin: '0 0 14px', textAlign: 'center', background: '#0b0616', color: '#ffffff',
-            border: '2px solid #f5c542', borderRadius: '10px', font: plain ? 'bold 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
+          input = style(doc.createElement('input'), { width: '100%', boxSizing: 'border-box', padding: '10px', margin: '0 0 14px', textAlign: 'center', background: P.field, color: P.ink,
+            border: `2px solid ${P.accent}`, borderRadius: '10px', font: plain ? 'bold 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
             letterSpacing: plain ? '0' : '0.12em', textTransform: plain ? 'none' : 'uppercase' });
           input.type = 'text'; input.maxLength = plain ? 20 : 12; input.placeholder = spec.input; input.autocomplete = 'off'; input.autocapitalize = plain ? 'words' : 'characters'; input.spellcheck = false;
           if (spec.value) input.value = spec.value;
@@ -87,7 +96,7 @@
         (spec.buttons || [{ label: 'OK', ok: true }]).forEach((b, i) => {
           const btn = style(doc.createElement('button'), { flex: '1', padding: '11px 8px', borderRadius: '999px', cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent',
             font: 'bold 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.06em',
-            border: '2px solid #f5c542', background: b.ok && i === (spec.buttons || [0]).length - 1 ? '#f5c542' : 'transparent', color: b.ok && i === (spec.buttons || [0]).length - 1 ? '#1a0f33' : '#f5c542' });
+            border: `2px solid ${P.accent}`, background: b.ok && i === (spec.buttons || [0]).length - 1 ? P.accent : 'transparent', color: b.ok && i === (spec.buttons || [0]).length - 1 ? P.onAccent : P.accent });
           btn.type = 'button'; btn.textContent = b.label;
           btn.addEventListener('click', e => { e.stopPropagation(); done(!!b.ok); });
           row.appendChild(btn);
@@ -115,7 +124,8 @@
     const doFetch = opts.fetch || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
     const now = opts.now || (() => Date.now());
     const chained = typeof opts.onAction === 'function' ? opts.onAction : null;
-    const ui = opts.ui || domUi() || { confirm: async () => false, prompt: async () => null, show: async () => true };
+    let tokensFn = () => null;   // set by attach(): the game's current menu colours
+    const ui = opts.ui || domUi(() => tokensFn()) || { confirm: async () => false, prompt: async () => null, show: async () => true };
     const setTimer = opts.setTimeout || (typeof setTimeout === 'function' ? setTimeout.bind(globalThis) : () => 0);
     const backing = opts.storage || (() => { try { return globalThis.localStorage || null; } catch (e) { return null; } })();
 
@@ -207,6 +217,12 @@
         characters: uniq([].concat(Array.isArray(m.unlocked) ? m.unlocked : [], ownedKind(m, 'character'), fromCat('character'))),
       };
     }
+    /** Points to spend on each locked character, from the catalog: the home screen prints it above LOCKED. */
+    function characterPrices() {
+      const cat = catalogCache && catalogCache.read ? catalogCache.read.items : {}, out = {};
+      Object.keys(cat).forEach(id => { if (cat[id].kind === 'character' && !cat[id].owned && cat[id].price > 0) out[id] = cat[id].price; });
+      return out;
+    }
     /** Points to spend on each locked card back, from the catalog: the game shows them under the padlock. */
     function priceList() {
       const cat = catalogCache && catalogCache.read ? catalogCache.read.items : {}, out = {};
@@ -232,6 +248,7 @@
         const open = openLists(m);
         pushProfile();
         game.setUnlocked(open.characters);
+        if (typeof game.setCharacterPrices === 'function') game.setCharacterPrices(characterPrices());
         game.setThemes({ unlocked: open.themes, selected: typeof m.cardBackTheme === 'string' ? resolveId(m.cardBackTheme) : undefined,
           menuTheme: m.menuTheme === 'blinko/legacy' ? 'legacy' : undefined, prices: priceList() });
       }
@@ -460,6 +477,7 @@
     const onOffline = () => { if (shown) { offline = true; pushProfile(); } };
     function attach(g) {
       game = g; stopped = false;
+      tokensFn = () => (game && typeof game.tokens === 'function' ? game.tokens() : null);
       if (typeof addEventListener === 'function') { addEventListener('online', onOnline); addEventListener('offline', onOffline); }
       if (!signedIn() && state.lastProfile && (state.playerKey || state.refreshToken)) { shown = state.lastProfile; pushProfile(); }   // the account as last synced, until the engine answers
       restore().then(ok => { if (!ok && shown) { offline = true; pushProfile(); } });   // no answer: the last synced numbers stay, marked "Last synced"
@@ -475,5 +493,5 @@
     };
   }
 
-  GB.EngineHost = { create, EngineError, findPrice, readCatalog, cleanCode, prettyCode };
+  GB.EngineHost = { create, domUi, EngineError, findPrice, readCatalog, cleanCode, prettyCode };
 })(globalThis.GBlinko = globalThis.GBlinko || {});

@@ -3,7 +3,7 @@
   'use strict';
 
   // The store apps' build adds more mount options to the line below (an app build edits this exact spot, see mobile/build-www.js): keep `level: 'level1' }` as it is.
-  const options = { themes: ['buster', 'rex', 'giddy'], theme: 'giddy', level: 'level1' };
+  const options = { themes: ['giddy', 'buster', 'rex'], theme: 'giddy', level: 'level1' };
 
   // The points engine (src/engineHost.js): sign-in, counted rounds, unlocks and the real leaderboard. It keeps whatever onAction an app build passed and answers first for its own actions.
   const engine = GBlinko.EngineHost ? GBlinko.EngineHost.create({ client: options.client, onAction: options.onAction }) : null;
