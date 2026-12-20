@@ -11,7 +11,7 @@ writeFileSync(copy, readFileSync(new URL('../functions/_middleware.js', import.m
 const { onRequest, plan, siteFor, tagsFor, robotsFor, sitemapFor, SITES, isAdminPath, accessCheck, resetAccessKeyCache } = await import(copy);
 
 // Pretend build: a few files, and Pages' habit of redirecting /x/index.html to /x/ and serving /shop for shop.html.
-const FILES = new Set(['/', '/shop', '/tokens', '/brands/ofidcrypt/brand.css', '/apps/giddys-blinko/', '/apps/giddys-blinko/src/main.js', '/apps/giddys-blinko/sw.js', '/favicon.png', '/giddys/',
+const FILES = new Set(['/', '/shop', '/wallet', '/assets/js/webapp/wallet.js', '/tokens', '/brands/ofidcrypt/brand.css', '/apps/giddys-blinko/', '/apps/giddys-blinko/src/main.js', '/apps/giddys-blinko/sw.js', '/favicon.png', '/giddys/',
   '/admin/', '/admin/cashlinks', '/admin/test/swap', '/learn/', '/learn/tokens/overview', '/learn/tokens/overview.md', '/learn/llms.txt', '/learn/sitemap.xml', '/learn/search-index.json',
   '/blog/', '/blog/readme-welcome', '/blog/sitemap.xml', '/blog/feed.xml', '/blog/media/readme-welcome-1.webp']);
 const ASSETS = {
@@ -36,6 +36,8 @@ const checks = [
   ['https://blinko.giddys.ca/apps/giddys-blinko/src/main.js', 200, 'file /apps/giddys-blinko/src/main.js'],
   ['https://shop.giddys.ca/', 200, 'file /shop'],
   ['https://shop.giddys.ca/brands/ofidcrypt/brand.css', 200, 'file /brands/ofidcrypt/brand.css'],
+  ['https://wallet.giddys.ca/', 200, 'file /wallet'],
+  ['https://wallet.giddys.ca/assets/js/webapp/wallet.js', 200, 'file /assets/js/webapp/wallet.js'],
   ['https://SHOP.giddys.ca/', 200, 'file /shop'],
   ['https://giddys.ca/', 200, 'file /giddys/'],
   ['https://commerce.ofidcrypt.com/', 200, 'file /'],
@@ -115,6 +117,7 @@ const shop = tagsFor(SITES['shop.giddys.ca'], 'shop.giddys.ca', '/');
 assert.equal(shop.canonical, 'https://shop.giddys.ca/');
 assert.equal(shop.swap('https://www.ofidcrypt.com/assets/images/webp/digital-gift-toy-poster.webp'), 'https://shop.giddys.ca/assets/images/webp/digital-gift-toy-poster.webp');
 assert.equal(tagsFor(SITES['shop.giddys.ca'], 'shop.giddys.ca', '/bouncyball').canonical, 'https://www.ofidcrypt.com/bouncyball');
+assert.equal(tagsFor(SITES['wallet.giddys.ca'], 'wallet.giddys.ca', '/').canonical, 'https://www.ofidcrypt.com/wallet.html');
 const blinko = tagsFor(SITES['blinko.giddys.ca'], 'blinko.giddys.ca', '/');
 assert.equal(blinko.canonical, 'https://blinko.giddys.ca/');
 assert.equal(blinko.swap('https://GiddysBlinko.com/assets/share/giddys-blinko-share.png'), 'https://blinko.giddys.ca/assets/share/giddys-blinko-share.png');
