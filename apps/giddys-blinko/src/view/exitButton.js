@@ -10,6 +10,7 @@
   'use strict';
 
   const DEPTH = 4.2, TAP_PX = 8, BOX_DEPTH = 60;
+  const PILL_W = 230, PILL_H = 44;   // the box's two buttons
   const HINT_GAP_MS = 25000, HINT_MAX = 3, HINT_IN_MS = 280, HINT_HOLD_MS = 1700, HINT_OUT_MS = 500;
 
   const scene_hud = scene => scene.hud || null;
@@ -30,10 +31,11 @@
       const cx = GB.CONFIG.width / 2;
       this.dim = scene.add.rectangle(cx, 320, GB.CONFIG.width + 600, 2400, 0x0b0618, 0.72).setDepth(BOX_DEPTH).setVisible(false).setInteractive();
       this.panel = scene.add.graphics().setDepth(BOX_DEPTH + 1).setVisible(false);
-      this.title = GB.ui.text(scene, cx, 0, 'Leave this round?', { fontSize: '24px', fontStyle: 'bold', color: '#ffd34d', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5).setDepth(BOX_DEPTH + 2).setVisible(false);
+      // In the colours of the menus and the card back theme in use (GB.Tokens.dialog, as the account's own dialogs): painted each time it opens.
+      this.title = GB.ui.text(scene, cx, 0, 'Leave this round?', { fontSize: '22px', fontStyle: 'bold', color: '#ffd34d' }).setOrigin(0.5).setDepth(BOX_DEPTH + 2).setVisible(false);
       this.body = GB.ui.text(scene, cx, 0, 'Your score for this round will not be kept.', { fontSize: '15px', color: '#ffffff', align: 'center', wordWrap: { width: 250 } }).setOrigin(0.5).setDepth(BOX_DEPTH + 2).setVisible(false);
-      this.keep = new GB.Button(scene, { x: cx, y: 0, label: 'Keep playing', variant: 'secondary', onClick: () => this.close() });
-      this.leave = new GB.Button(scene, { x: cx, y: 0, label: 'Leave round', variant: 'secondary', onClick: () => this.confirm() });
+      this.keep = this.pill('KEEP PLAYING', false, () => this.close());
+      this.leave = this.pill('LEAVE ROUND', true, () => this.confirm());
       this.buttons = [this.keep, this.leave];
       this.buttons.forEach(b => b.parts.forEach((o, i) => o.setDepth(BOX_DEPTH + 2 + i * 0.1).setVisible(false)));
     }
@@ -103,12 +105,28 @@
       this.thumb.setX(this.x);
     }
 
-    /** Put the box in the middle of the screen. */
+    /** A pill button like the dialogs' own: an outline in the accent, or filled with it (`filled`, the button that acts). Drawn by place(). */
+    pill(label, filled, onClick) {
+      const scene = this.scene, g = scene.add.graphics();
+      const text = GB.ui.text(scene, GB.CONFIG.width / 2, 0, label, { fontSize: '15px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      const hit = scene.add.rectangle(GB.CONFIG.width / 2, 0, PILL_W, PILL_H, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+      const tap = () => { if (scene.sfx && scene.sfx.click) scene.sfx.click(); onClick(); };
+      hit.on('pointerdown', tap); text.on('pointerdown', tap);
+      return { g, text, hit, filled, parts: [g, hit, text] };
+    }
+
+    /** Put the box in the middle of the screen, in the colours in use now. */
     place() {
-      const top = GB.View.top(), cx = GB.CONFIG.width / 2, cy = top + 250;
-      this.panel.clear().fillStyle(0x1a0f33, 0.96).fillRoundedRect(cx - 140, cy - 100, 280, 218, 18).lineStyle(3, 0xf5c542, 1).strokeRoundedRect(cx - 140, cy - 100, 280, 218, 18);
-      this.title.setY(cy - 66); this.body.setY(cy - 30);
-      this.keep.parts.forEach(o => o.setY(cy + 22)); this.leave.parts.forEach(o => o.setY(cy + 78));
+      const top = GB.View.top(), cx = GB.CONFIG.width / 2, cy = top + 250, P = GB.Tokens.dialogFor(this.scene), n = GB.Tokens.num;
+      const shade = /rgba?\(([^)]+)\)/.exec(P.shade), [r, gr, b, a] = shade ? shade[1].split(',').map(Number) : [0, 0, 0, 0.7];
+      this.dim.setFillStyle((r << 16) | (gr << 8) | b, a === undefined ? 0.7 : a);
+      this.panel.clear().fillStyle(n(P.card), 0.97).fillRoundedRect(cx - 140, cy - 100, 280, 218, 14).lineStyle(2, n(P.accent), 1).strokeRoundedRect(cx - 140, cy - 100, 280, 218, 14);
+      this.title.setY(cy - 66).setColor(P.head); this.body.setY(cy - 30).setColor(P.body);
+      [[this.keep, cy + 22], [this.leave, cy + 78]].forEach(([p, y]) => {
+        p.g.clear().fillStyle(n(p.filled ? P.accent : P.card), 1).fillRoundedRect(cx - PILL_W / 2, y - PILL_H / 2, PILL_W, PILL_H, PILL_H / 2)
+          .lineStyle(2, n(P.accent), 1).strokeRoundedRect(cx - PILL_W / 2, y - PILL_H / 2, PILL_W, PILL_H, PILL_H / 2);
+        p.text.setY(y).setColor(p.filled ? P.onAccent : P.accent); p.hit.setY(y);
+      });
     }
 
     /** The slide reached the right handle: ask. The round is paused behind the box. */

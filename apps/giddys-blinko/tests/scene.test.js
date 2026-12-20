@@ -756,6 +756,38 @@ test('a locked character: Start shakes instead of starting, the portrait stays s
   assert.equal(scene.state, GB.STATE.MENU, 'not even through startRound');
 });
 
+test('unlocking a character the player asked for: the padlock pops off the home portrait and the portrait comes forward (GB.UnlockFx); an unlock nobody asked for plays nothing', (t) => {
+  GB.themes.buster.locked = true; t.after(() => { delete GB.themes.buster.locked; delete GB.themes.buster.lockedInFile; });
+  const bridge = new GB.HostBridge({ seed: 2024, onEvent() {}, onAction: () => true, storage: { best: 0, getBestTime() { return 0; }, setBestTime() {} } }, GB.levels.level1, GB.themes.giddy, null);
+  const scene = new GB.GameScene({ themes: [GB.themes.giddy, GB.themes.buster], theme: GB.themes.giddy, level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload();
+  scene.create();
+  bridge.themes = scene.themes;
+  scene.menu.step(1);
+  assert.ok(scene.menu.theme.locked);
+  let played = null; const play = GB.UnlockFx.play;
+  GB.UnlockFx.play = (sc, spec) => { played = spec; return play(sc, spec); };
+  t.after(() => { GB.UnlockFx.play = play; });
+  bridge.setUnlocked(['buster']); bridge.setUnlocked([]);
+  assert.equal(played, null, 'not asked for here (another phone, sign-in): no show');
+  bridge.action('unlock-character', { id: 'buster' });
+  bridge.setUnlocked(['buster']);
+  assert.ok(played && played.items.includes(scene.menu.avatar), 'the portrait comes forward');
+  assert.ok(played.lock.includes(scene.menu.lockIcon), 'the padlock pops');
+  assert.equal(scene.menu.lockIcon.visible, false, 'and is gone after');
+  assert.ok(!scene.menu.theme.locked);
+  // In the profile drawer the unlock plays on the character's picture there instead, after the list redraws with them open.
+  bridge.setUnlocked([]); played = null;
+  scene.openDrawerScreen('profile');
+  assert.ok(scene.account.isOpen);
+  bridge.action('unlock-character', { id: 'buster' });
+  bridge.setUnlocked(['buster']);
+  assert.ok(played && played.items.includes(scene.account.characterParts.buster.pic), "the drawer's picture comes forward");
+  assert.equal(played.lock.length, 2, 'with its own padlock popping');
+  assert.ok(!scene.account.celebrating);
+});
+
 test('the portrait reacts to a tap only: a swipe on a locked character does not shake it, and a tap on an open one pulses START', (t) => {
   GB.themes.buster.locked = true; t.after(() => { delete GB.themes.buster.locked; });
   const bridge = new GB.HostBridge({ seed: 2024, onEvent() {}, storage: { best: 0, getBestTime() { return 0; }, setBestTime() {} } }, GB.levels.level1, GB.themes.giddy, null);
@@ -1065,7 +1097,7 @@ test('Account drawer: a signed-in player gets LINK ANOTHER APP and DELETE ACCOUN
   assert.equal(chips2.length, 3);
 });
 
-test('setProfile: the home screen name, the drawer and the card counts follow the host; null goes back to a guest', () => {
+test('setProfile: the drawer and the card counts follow the host, the home screen shows only the picture; null goes back to a guest', () => {
   const kept = {};
   const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getCards: () => ({ ...kept }), addCard: id => { kept[id] = (kept[id] || 0) + 1; } } });
   const own = GB.CONFIG.card.kinds[1].id;
@@ -1074,13 +1106,12 @@ test('setProfile: the home screen name, the drawer and the card counts follow th
   assert.equal(scene.bridge.profile, null);
   scene.bridge.setProfile({ id: 'p9', name: 'Kit', points: 50, cards: { bahbreh: 3, [own]: 0 } });
   assert.equal(scene.bridge.profile.name, 'Kit');
-  assert.equal(scene.menu.topBar.nameText.text, 'Kit');
+  assert.equal(scene.menu.topBar.nameText, undefined, 'no name beside the picture on the home screen (it ran over the logo on small screens)');
   const cards = scene.bridge.getCards();
   assert.equal(cards.bahbreh, 3);
   assert.ok(cards[own] >= 1, 'a card found on this device still counts when the account lists none');
   scene.bridge.setProfile(null);
   assert.equal(scene.bridge.profile, null);
-  assert.equal(scene.menu.topBar.nameText.text, GB.CONFIG.player.name);
 });
 
 test('Account drawer: signed in, there are no sign-in buttons and the host level and points show', () => {

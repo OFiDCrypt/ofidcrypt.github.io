@@ -146,6 +146,12 @@
         if (this.state === STATE.MENU && this.menu) { const h = this.paintHomeStats(); this.menu.setBest(h.bestTime, h.bestScore); }
       };
       this.bridge.onCharactersChanged = () => { if (this.menu && this.menu.refreshText) this.menu.refreshText(); };   // the host unlocked (or locked) a character while the game is open
+      // An unlock the player asked for has come through: it plays where they are looking (the theme store, the profile drawer or the home portrait), GB.UnlockFx.
+      this.bridge.onUnlocked = ({ kind, id }) => {
+        if (kind === 'theme') { if (this.themeStore && this.themeStore.celebrate) this.themeStore.celebrate(id); return; }
+        if (this.account && this.account.isOpen && this.account.celebrate(id)) return;
+        if (this.state === STATE.MENU && this.menu && this.menu.celebrate) this.menu.celebrate(id);
+      };
       this.drawers = new GB.Drawers(this);   // the left and right side windows every menu opens in (settings on the right, the rest on the left)
       this.bridge.onUpdateChanged = build => this.drawers.list.forEach(d => d.card.setUpdate(build));   // a newer build is out: every drawer's footer card says so
       const back = { onClose: () => {} };   // the home screen never went away (it sits under the shade), so there is nothing to bring back

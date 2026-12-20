@@ -82,6 +82,7 @@
     }
 
     build() {
+      this.characterParts = {};
       const u = n => this.u(n), parts = [], bridge = this.scene.bridge, profile = bridge.profile, signed = !!(profile && profile.id), gap = u(10);
       let y = this.profileCard(parts, 0, profile, signed);
       if (signed && profile && (profile.canLink || profile.canDelete || profile.canShare)) y = this.accountCard(parts, y + gap, profile);
@@ -301,20 +302,49 @@
           const pic = scene.add.image(cx, cy, GB.texKey(t, t.images && t.images.avatar ? 'avatar' : 'hero')).setDisplaySize(2 * R, 2 * R);
           const ring = scene.add.image(cx, cy, 'ui/ring').setDisplaySize(2 * R + u(8), 2 * R + u(8)).setTint(scene.menu && scene.menu.accent ? scene.menu.accent(t) : GB.Tokens.num(this.gold()));
           const parts2 = [pic, ring];
+          (this.characterParts || (this.characterParts = {}))[t.id] = { pic, ring, R };   // the unlock plays on these (celebrate)
           if (locked) {   // dimmed with a padlock, as on the home screen
             pic.setAlpha(0.5).setTint(0x9a90bd);
             parts2.push(scene.add.image(cx, cy, 'ui/icon-bg').setDisplaySize(R, R), scene.add.image(cx, cy, 'ui/lock').setDisplaySize(R * 0.66, R * 0.66));
           }
           const nm = this.say(cx, cy + R + u(10), name, { size: 13, bold: true, ox: 0.5, align: 'center' });
-          const st = this.say(cx, cy + R + u(28), locked ? (scene.bridge.characterPrice && scene.bridge.characterPrice(t.id) ? 'Locked \u00b7 ' + scene.bridge.characterPrice(t.id).toLocaleString('en-US') + ' pts' : 'Locked') : t.id === scene.theme.id ? 'Playing' : 'Open', { size: 11, color: t.id === scene.theme.id ? this.gold() : 'mut', ox: 0.5, align: 'center' });
-          const hit = scene.add.rectangle(cx, cy + u(8), colW - u(6), 2 * R + u(52), 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+          const price = locked && scene.bridge.characterPrice ? scene.bridge.characterPrice(t.id) : null;   // on its own line, so three columns fit a small screen
+          const st = this.say(cx, cy + R + u(28), locked ? (price ? 'Locked\n' + price.toLocaleString('en-US') + ' pts' : 'Locked') : t.id === scene.theme.id ? 'Playing' : 'Open', { size: 11, color: t.id === scene.theme.id ? this.gold() : 'mut', ox: 0.5, align: 'center', spacing: 1 });
+          GB.ui.fit(scene, st, colW - u(6));
+          const hit = scene.add.rectangle(cx, cy + u(14), colW - u(6), 2 * R + u(64), 0xffffff, 0.001).setInteractive({ useHandCursor: true });
           this.onTap([hit], () => this.pickCharacter(t, parts2, st));
           out.push(...parts2, nm, st, hit);
         });
-        const note = this.say(u(12), cy + R + u(52), 'Tap a character to play as them. Locked ones open when your account unlocks them.', { size: 12, color: 'mut', wrap: this.cw - u(24) });
+        const note = this.say(u(12), cy + R + u(66), 'Tap a character to play as them. Locked ones open when your account unlocks them.', { size: 12, color: 'mut', wrap: this.cw - u(24) });
         out.push(note);
-        return cy + R + u(52) - top + (typeof note.height === 'number' ? note.height : u(16));
+        return cy + R + u(66) - top + (typeof note.height === 'number' ? note.height : u(16));
       });
+    }
+
+    /** Held back while an unlock is playing (a redraw would wipe the portrait mid-show), then done once. */
+    render() {
+      if (this.celebrating) { this.stale = true; return; }
+      super.render();
+    }
+
+    /**
+     * The host has just unlocked a character the player asked for from this drawer: the list redraws with them open, then the padlock pops off their picture
+     * and the picture comes up and slams back with a shake and sparks (GB.UnlockFx, the same unlock every collectable plays).
+     */
+    celebrate(id) {
+      if (!this.isOpen) return false;
+      this.render();
+      const got = this.characterParts && this.characterParts[id];
+      if (!got) return false;
+      const scene = this.scene, { pic, ring, R } = got, home = pic.parentContainer;
+      const lock = [scene.add.image(pic.x, pic.y, 'ui/icon-bg').setDisplaySize(R, R), scene.add.image(pic.x, pic.y, 'ui/lock').setDisplaySize(R * 0.66, R * 0.66)];
+      if (home && home.add) lock.forEach(o => home.add(o));
+      this.celebrating = true;
+      GB.UnlockFx.play(scene, { items: [pic, ring], lock, destroyLock: true, spark: { parent: home || null, x: pic.x, y: pic.y, w: 2 * R + this.u(8), h: 2 * R + this.u(8) }, onDone: () => {
+        this.celebrating = false;
+        if (this.stale) { this.stale = false; this.render(); }
+      } });
+      return true;
     }
 
     /**

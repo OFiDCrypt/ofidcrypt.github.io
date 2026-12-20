@@ -7,7 +7,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.join(__dirname, '..');
-['src/config.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 const GB = globalThis.GBlinko;
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
 
@@ -320,6 +320,20 @@ test('choosing a card back or a menu look is saved on the account', async () => 
   await settle();
   const patches = E.calls.filter(c => c.route === 'PATCH /v1/me').map(c => c.body);
   assert.deepEqual(patches, [{ cardBackTheme: 'trip-sheet/ocean' }, { menuTheme: 'blinko/legacy' }, { menuTheme: null }]);
+});
+
+test('a chosen card back stays chosen: a later round result or catalog reload does not put the old one back, even when saving it failed', async () => {
+  const { E, game, host } = make();
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  Object.values(E.players)[0].themes.push('trip-sheet/original');
+  E.down = true;
+  host.options.onAction('theme-selected', { id: 'trip-sheet/original' }); await settle();
+  E.down = false;
+  const t = host.options.nextRound();
+  host.options.onEvent(roundEnd(t.roundId)); await settle();
+  assert.equal(game.themes.selected, 'trip-sheet/original', 'the round result repaints with the new pick');
+  host.options.onAction('theme-selected', { id: 'classic/original' }); await settle();
+  assert.equal(game.themes.selected, 'classic/original', "the engine's answer to the save carries the pick");
 });
 
 test('the leaderboard works for guests and adds "you" when the player is below the rows sent', async () => {

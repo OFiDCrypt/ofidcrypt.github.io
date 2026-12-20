@@ -90,8 +90,10 @@
         parts.push(this.say(u(12), cy, String(r.rank), { size: 16, bold: true, oy: 0.5, color: r.rank <= 3 ? 'acc' : 'ink' }));
         const avatar = this.scene.add.image(u(52), cy, 'ui/avatar-guest').setDisplaySize(u(26), u(26));
         parts.push(avatar);
-        parts.push(this.say(u(72), cy, this.short(r.isYou ? `${r.name} (you)` : r.name, 16), { size: 15, bold: true, oy: 0.5 }));
-        parts.push(this.say(cw - u(12), cy, this.format(r.value), { size: 14, oy: 0.5, ox: 1, color: 'mut', align: 'right' }));
+        const score = this.say(cw - u(12), cy, this.format(r.value), { size: 14, oy: 0.5, ox: 1, color: 'mut', align: 'right' });
+        const name = this.say(u(72), cy, this.short(r.isYou ? `${r.name} (you)` : r.name, 24), { size: 15, bold: true, oy: 0.5 });
+        GB.ui.fit(this.scene, name, (typeof score.width === 'number' ? cw - u(12) - score.width : cw * 0.6) - u(72) - u(10));   // cut to the room left of the score on any screen
+        parts.push(name, score);
       });
       y += this.rows.length * (rowH + u(6));
       if (this.local) { parts.push(this.say(cw / 2, y + u(4), 'Your best rounds on this phone.', { size: 12, color: 'mut', ox: 0.5, align: 'center' })); y += u(26); }

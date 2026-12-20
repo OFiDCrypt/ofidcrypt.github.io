@@ -538,6 +538,31 @@ test('choosing a tile in the Classic or Blinko tab pops outward, kept inside the
   assert.equal(dots.length, 0, 'no pop outside Classic and Blinko');
 });
 
+test('unlocking a card back from the store: it goes straight into use, the host is told, and the unlock plays on its tile (padlock pops, tile comes forward, sparks)', () => {
+  const calls = [], dots = [], tweens = [];
+  const { scene, bridge } = setup({ onAction: (name, data) => { calls.push([name, data.id]); return name === 'unlock-theme'; } });
+  const make = scene.add.circle;
+  scene.add.circle = (...a) => { const o = make(...a); dots.push(o); return o; };
+  scene.openHomeAction('themes');
+  const store = scene.themeStore, id = store.pages[1][0].tid;
+  assert.ok(!bridge.isThemeOwned(id), 'a locked Partner tile');
+  press(store.pages[1][0].pic);
+  assert.deepEqual(calls.pop(), ['unlock-theme', id], 'the host is asked');
+  const add = scene.tweens.add;
+  scene.tweens.add = c => { tweens.push(c); return add(c); };
+  bridge.setThemes({ unlocked: [id], selected: 'classic/original' });   // what the engine host sends after the unlock (with the account's old pick)
+  assert.equal(bridge.selectedTheme(), id, 'in use at once, not left on the old card back');
+  assert.deepEqual(calls.pop(), ['theme-selected', id], 'and the account is told, so it stays');
+  assert.ok(tweens.some(t => t.alpha === 0 && t.scaleX > 1), 'the padlock swells and fades');
+  assert.ok(tweens.some(t => Array.isArray(t.targets) ? false : t.targets && t.targets.tid === id && t.scaleX > 1), 'the tile comes toward the player');
+  assert.ok(dots.length >= 10, 'and lands with sparks');
+  assert.ok(!store.celebrating, 'done, so the store redraws normally again');
+  tweens.length = 0; dots.length = 0;
+  bridge.setThemes({ unlocked: [id, 'classic/lagoon'], selected: id });   // a later list (another phone, sign-in) plays nothing
+  assert.equal(dots.length, 0);
+  assert.ok(!tweens.some(t => t.alpha === 0 && t.scaleX > 1));
+});
+
 test('switching Blinko Legacy on makes the four top buttons pop, once the drawer has closed so they can be seen; switching it off does not', () => {
   const { scene } = setup();
   let pops = 0; scene.menu.popIcons = () => { pops++; };
@@ -860,4 +885,36 @@ test('a list keeps scrolling after the finger lifts, slows down like a phone\'s,
   // a finger that stopped before lifting leaves the list where it is
   d.pointerDown(finger(200, 400)); now += 16; d.pointerMove(finger(200, 380)); now += 16; d.pointerMove(finger(200, 360)); now += 400; d.pointerUp(finger(200, 360));
   assert.equal(L.flingV || 0, 0);
+});
+
+test('GB.ui.fit: a label that is too wide is cut with an ellipsis, or scrolls inside its space (centred labels stay centred); one that fits is left alone', () => {
+  const label = (text, ox = 0) => ({ text, x: 100, originX: ox, scaleX: 1, height: 20, scene: {}, get width() { return this.text.length * 10; },
+    setText(s) { this.text = s; return this; }, setCrop(...a) { this.crop = a; return this; }, once() {} });
+  const short = GB.ui.fit(null, label('Tiffany'), 100);
+  assert.equal(short.text, 'Tiffany');
+  const cut = GB.ui.fit(null, label('test-bnko-dev-long'), 100);
+  assert.ok(cut.width <= 100 && cut.text.endsWith('\u2026'), cut.text);
+  let tween = null;
+  const scene = { tweens: { addCounter: c => { tween = c; return { stop() {} }; } } };
+  const t = GB.ui.fit(scene, label('SHOW ME ON LEADERBOARDS: ON', 0.5), 200, { mode: 'scroll' });
+  assert.equal(t.text, 'SHOW ME ON LEADERBOARDS: ON', 'every word kept');
+  assert.deepEqual(t.crop, [0, 0, 200, 20], 'only the space inside the button shows');
+  assert.equal(t.x - 0.5 * t.width + 0, 0, 'starts at the left edge of the centred space (100 - 200/2)');
+  assert.equal(tween.to, 270 - 200, 'and slides to the end and back');
+  tween.onUpdate({ getValue: () => 70 });
+  assert.deepEqual(t.crop, [70, 0, 200, 20]);
+  assert.equal(t.x - 0.5 * t.width + 70, 0, 'the visible part stays in the same place');
+  const still = GB.ui.fit({ settings: { motionEffects: false }, tweens: scene.tweens }, label('SHOW ME ON LEADERBOARDS: ON', 0.5), 200, { mode: 'scroll' });
+  assert.ok(still.text.endsWith('\u2026') && still.width <= 200, 'with Motion effects off it is cut instead');
+});
+
+test('the "Leave this round?" box and the account dialogs share one set of colours (GB.Tokens.dialog): Blinko Legacy gold on purple, a Trip Sheet card back its own accent', () => {
+  const legacy = setup().scene, ocean = setup({ menuTheme: 'liquidity', unlockedThemes: ['trip-sheet/ocean'], cardBackTheme: 'trip-sheet/ocean' }).scene;
+  const L = GB.Tokens.dialogFor(legacy), O = GB.Tokens.dialogFor(ocean);
+  assert.equal(L.accent, '#f5c542');
+  assert.equal(L.card, '#1a0f33');
+  assert.equal(O.accent, GB.Tokens.current(ocean).acc);
+  assert.notEqual(O.card, L.card);
+  ocean.exit.shown = true; ocean.exit.ask();   // (as in a round)
+  assert.equal(ocean.exit.open, true, 'the box opens, painted in the theme in use');
 });

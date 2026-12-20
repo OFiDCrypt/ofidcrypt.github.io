@@ -30,8 +30,41 @@
     return scene.add.rectangle(width / 2, height / 2, width, height + 2 * view.maxExtra, color, alpha);   // reaches past the top and bottom, so a panel lifted by GB.View.shift() still covers the picture
   }
 
+  const FIT_HOLD_MS = 1100, FIT_PX_PER_S = 40;   // a scrolling label rests at each end, then glides at this speed
+
+  /**
+   * Keep one line of text inside `maxW` (the text's own units), on any screen width. Does nothing when it already fits.
+   *   mode 'cut':    shortened with an ellipsis (lists, such as leaderboard names);
+   *   mode 'scroll': slides slowly back and forth inside the space, resting at each end (button labels), so every word can still be read.
+   *                  With Motion effects off it is cut instead. The text keeps its origin: a centred label scrolls in the same centred space.
+   * Call again after setText. Returns the text.
+   */
+  function fit(scene, t, maxW, { mode = 'cut' } = {}) {
+    if (!t || typeof t.width !== 'number' || !(maxW > 0)) return t;
+    if (t._fit) { t._fit.stop(); t._fit = null; if (t.setCrop) t.setCrop(); t.x = t._fitX; }
+    if (t.width <= maxW) return t;
+    const motion = !scene || !scene.settings || !GB.Motion || GB.Motion.enabled(scene.settings);
+    if (mode === 'scroll' && motion && t.setCrop && scene.tweens && scene.tweens.addCounter) {
+      const s = t.scaleX || 1, ox = typeof t.originX === 'number' ? t.originX : 0, x0 = t.x, over = t.width - maxW;
+      const left = x0 - ox * maxW * s;   // where the visible window starts on screen
+      const place = c => { t.setCrop(c, 0, maxW, t.height); t.x = left - c * s + ox * t.width * s; };
+      t._fitX = x0;
+      place(0);
+      t._fit = scene.tweens.addCounter({ from: 0, to: over, duration: (over / FIT_PX_PER_S) * 1000, ease: 'Sine.easeInOut', yoyo: true, hold: FIT_HOLD_MS, repeat: -1, repeatDelay: FIT_HOLD_MS,
+        onUpdate: tw => { if (t.scene) place(tw.getValue()); } });
+      if (t.once) t.once('destroy', () => { if (t._fit) t._fit.stop(); t._fit = null; });
+      return t;
+    }
+    const full = String(t.text);
+    let lo = 0, hi = full.length;
+    while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); t.setText(full.slice(0, mid).trimEnd() + '\u2026'); if (t.width <= maxW) lo = mid; else hi = mid - 1; }
+    t.setText(full.slice(0, lo).trimEnd() + '\u2026');
+    return t;
+  }
+
   GB.ui = {
     coverRect,
+    fit,
     /** Text that stays sharp when the canvas is drawn at a higher resolution than the game's own units. Sans-serif unless the style says otherwise. */
     text(scene, x, y, message, style) {
       return scene.add.text(x, y, message, Object.assign({ resolution: GB.RES || 1, fontFamily: 'sans-serif' }, style));

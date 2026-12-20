@@ -47,6 +47,7 @@
   'use strict';
 
   const EVENT_SCHEMA = 1;
+  const UNLOCK_ASK_MS = 120000;   // an unlock the player asked for counts as theirs to celebrate for two minutes (time to read the host's question and say yes)
 
   function newRoundId() {
     if (globalThis.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
@@ -238,13 +239,31 @@
 
     /** The host (direct mount or iframe message) says what the player owns now and which is in use; an open theme store redraws. */
     setThemes({ unlocked, selected, menuTheme, prices } = {}) {
-      const t = this.themeState;
+      const t = this.themeState, asked = this.askedUnlock('theme'), wasOwned = asked ? this.isThemeOwned(asked) : true;
       if (prices && typeof prices === 'object') t.prices = prices;
       if (menuTheme === 'legacy' || menuTheme === 'liquidity') { this._menuLook = menuTheme; if (this.onMenuLookChanged) this.onMenuLookChanged(menuTheme); }
       if (Array.isArray(unlocked)) t.unlocked = unlocked.map(String);
       if (typeof selected === 'string') t.selected = selected;
+      const opened = asked && !wasOwned && this.isThemeOwned(asked) ? asked : null;
+      if (opened) {   // the card back the player just asked to unlock is theirs now: it goes straight into use (and the host is told, so the account keeps it)
+        this._unlockAsk = null;
+        const [collection] = opened.split('/'), menu = collection === 'blinko';
+        if (!menu) { t.selected = opened; this.action('theme-selected', { id: opened, collection, unlocked: true }); }
+      }
       if (this.onThemeApplied) this.onThemeApplied(this.selectedTheme());   // the card backs repaint
       if (this.onThemesChanged) this.onThemesChanged();
+      if (opened && this.onUnlocked) this.onUnlocked({ kind: 'theme', id: opened });   // the unlock plays where the player is looking (GB.UnlockFx)
+    }
+
+    /**
+     * The id the player last asked the host to unlock (a tap on a locked tile or character), while that ask is fresh (UNLOCK_ASK_MS).
+     * Only that item plays the unlock moment, so a list of unlocks arriving at sign-in or from another phone does not set off a show.
+     */
+    askedUnlock(kind) {
+      const a = this._unlockAsk;
+      if (!a || a.kind !== kind) return null;
+      if (Date.now() - a.at > UNLOCK_ASK_MS) { this._unlockAsk = null; return null; }
+      return a.id;
     }
 
     /** What each locked character costs in points: { buster: 15000 }. The home screen prints it in a gold pill above LOCKED. */
@@ -256,13 +275,16 @@
 
     /** The host says which characters are open now (a list of ids, or 'all'); locked ones show their padlock again if they are left out. */
     setUnlocked(ids) {
+      const asked = this.askedUnlock('character'), was = asked ? (this.themes || []).find(t => t.id === asked) : null, wasLocked = !!(was && was.locked);
       this.options.unlocked = [].concat(ids || []).map(String);
       applyAccess(this.themes || [], this.options.unlocked);
       if (this.onCharactersChanged) this.onCharactersChanged();
+      if (wasLocked && !was.locked) { this._unlockAsk = null; if (this.onUnlocked) this.onUnlocked({ kind: 'character', id: asked }); }
     }
 
     /** A home-screen tap the host may want to handle itself. Returns true if the host handled it. */
     action(name, data) {
+      if ((name === 'unlock-theme' || name === 'unlock-character') && data && data.id) this._unlockAsk = { kind: name === 'unlock-theme' ? 'theme' : 'character', id: String(data.id), at: Date.now() };
       if (typeof this.onAction === 'function') this.onAction(name, data || {});   // an iframe host is told about the tap (it cannot answer in time to cancel it)
       if (typeof this.options.onAction !== 'function') return false;
       try { return this.options.onAction(name, data || {}) === true; } catch (err) { console.error('giddys-blinko: onAction handler failed', err); return false; }
