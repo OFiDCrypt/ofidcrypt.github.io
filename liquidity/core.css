@@ -38,6 +38,7 @@ p { margin: 0; }
 .nav { display: none; gap: 4px; }
 .nav a { color: var(--ink-soft); text-decoration: none; padding: 10px 12px; border-radius: 10px; font-size: 15px; }
 .nav a:hover { color: var(--ink); background: var(--surface); }
+.header .tools { display: flex; align-items: center; gap: 8px; }
 .menu-btn {
   width: 44px; height: 44px; display: grid; place-items: center;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer;
