@@ -56,7 +56,7 @@
     zone() {
       const { layout, view } = GB.CONFIG, most = layout.skyHeight + View.extra;
       const want = View.sky > 0 ? View.sky : layout.skyHeight + Math.min(View.extra, view.sky.autoExtra);
-      return GB.clamp(want, Math.min(view.sky.min, most), most);
+      return GB.clamp(want, Math.min(view.sky.min + View.inset, most), most);   // the highest the line goes is under the scoreboard and card tray with the same gap as above them (below a notch if there is one)
     },
 
     /** The world y of the line under the tap area (never lower than the game's own limit, so a drop is always valid in the simulation). */
