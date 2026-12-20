@@ -57,12 +57,8 @@
 
   // ---- the small dialogs (confirm, type a code, show a code), drawn over the game in the Liquidity UI colours ---------------------------------------------
 
-  /** The dialog colours from the game's menu colours (tokens(): the look and card back theme the player chose, so Trip Sheet gold, Ocean and the rest recolour them); Blinko's own gold on purple when there are none. */
-  function palette(t) {
-    if (!t) return { shade: 'rgba(11,6,22,0.78)', card: '#1a0f33', body: '#d8d0ee', head: '#f5c542', ink: '#ffffff', field: '#0b0616', accent: '#f5c542', onAccent: '#1a0f33' };
-    const legacy = t.look === 'legacy';
-    return { shade: 'rgba(0,0,0,0.7)', card: t.card, body: t.mut, head: legacy ? t.gz : t.acc, ink: t.ink, field: t.bg, accent: legacy ? t.gz : t.acc, onAccent: legacy ? t.card : t.accInk };
-  }
+  /** The dialog colours from the game's menu colours (tokens(): the look and card back theme the player chose): shared with the game's own boxes, GB.Tokens.dialog. */
+  const palette = t => GB.Tokens.dialog(t);
 
   // The dialogs' fade: the drawers' shade time (GB.Drawer.SPEC.SHADE_MS) and its curve (CSS ease), the card growing in from a touch smaller.
   const FADE_CURVE = 'ease', CARD_FROM = 0.96;

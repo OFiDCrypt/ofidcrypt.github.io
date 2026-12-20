@@ -907,3 +907,14 @@ test('GB.ui.fit: a label that is too wide is cut with an ellipsis, or scrolls in
   const still = GB.ui.fit({ settings: { motionEffects: false }, tweens: scene.tweens }, label('SHOW ME ON LEADERBOARDS: ON', 0.5), 200, { mode: 'scroll' });
   assert.ok(still.text.endsWith('\u2026') && still.width <= 200, 'with Motion effects off it is cut instead');
 });
+
+test('the "Leave this round?" box and the account dialogs share one set of colours (GB.Tokens.dialog): Blinko Legacy gold on purple, a Trip Sheet card back its own accent', () => {
+  const legacy = setup().scene, ocean = setup({ menuTheme: 'liquidity', unlockedThemes: ['trip-sheet/ocean'], cardBackTheme: 'trip-sheet/ocean' }).scene;
+  const L = GB.Tokens.dialogFor(legacy), O = GB.Tokens.dialogFor(ocean);
+  assert.equal(L.accent, '#f5c542');
+  assert.equal(L.card, '#1a0f33');
+  assert.equal(O.accent, GB.Tokens.current(ocean).acc);
+  assert.notEqual(O.card, L.card);
+  ocean.exit.shown = true; ocean.exit.ask();   // (as in a round)
+  assert.equal(ocean.exit.open, true, 'the box opens, painted in the theme in use');
+});
