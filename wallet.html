@@ -1,2667 +1,308 @@
-<!DOCTYPE HTML>
-<html lang="en-GB">
-<!--Massively by HTML5 UP | html5up.net | @ajlkn
-    Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)-->
-
+<!DOCTYPE html>
+<html lang="en-CA">
 <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3KX9VK5CCH"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-        gtag('config', 'G-3KX9VK5CCH');
-    </script>
-
-    <!-- JSON-LD Schema -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Giddy Key Wallet",
-      "url": "https://www.ofidcrypt.com/wallet.html",
-      "description": "Giddy Key Wallet — your personal Solana wallet for $GIDDY, $eXPB Bouncy Ball, and local currencies.",
-      "applicationCategory": "FinanceApplication",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "CAD"
-      },
-      "sameAs": [
-        "https://x.com/OFiDCrypt",
-        "https://x.com/Giddys_CA",
-        "https://youtube.com/@OFiDCrypt",
-        "https://www.tiktok.com/@Giddys_CA",
-        "https://www.facebook.com/OFiDCrypt",
-        "https://linkedin.com/company/OFiDCrypt"
-      ]
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Giddy Key | Wallet</title>
+  <meta name="claude:search" content="The Giddy Key wallet page on the OFiDCrypt website: a Solana wallet view with the total in CAD, USD, MXN or NGN, quick actions to receive, swap, redeem a gift code and claim GIDDY, eXPB and GIDDY token cards, ONE Kin community tokens, SOL and USDC, and sheets for swaps, lock and unlock value and connecting a wallet app. Dark purple space theme, like a crypto wallet app.">
+  <meta name="description" content="Giddy Key Wallet: your personal Solana wallet for GIDDY, eXPB Bouncy Ball and local currencies.">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="canonical" href="https://www.ofidcrypt.com/wallet.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OFiDCrypt">
+  <meta property="og:title" content="Giddy Key | Wallet">
+  <meta property="og:description" content="Giddy Key Wallet: your personal Solana wallet for GIDDY, eXPB Bouncy Ball and local currencies.">
+  <meta property="og:url" content="https://www.ofidcrypt.com/wallet.html">
+  <meta property="og:image" content="https://www.ofidcrypt.com/assets/images/webp/giddy-key-logo-2.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/wallet-favicon.ico">
+  <link rel="apple-touch-icon" href="/assets/icons/wallet-apple-touch-icon.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Giddy Key Wallet",
+    "url": "https://www.ofidcrypt.com/wallet.html",
+    "description": "Giddy Key Wallet: your personal Solana wallet for GIDDY, eXPB Bouncy Ball and local currencies.",
+    "applicationCategory": "FinanceApplication",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CAD" },
+    "sameAs": ["https://x.com/OFiDCrypt", "https://x.com/Giddys_CA", "https://youtube.com/@OFiDCrypt", "https://www.tiktok.com/@Giddys_CA", "https://www.facebook.com/OFiDCrypt", "https://linkedin.com/company/OFiDCrypt"]
+  }
+  </script>
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/liquidity/wallet/wallet.css">
+  <script>
+    // Swap server address (unchanged): Railway first, local server as the fallback for development.
+    const CONFIG = {
+      PROD_BASE: "https://giddy-key-swaps-production.up.railway.app",
+      LOCAL_BASE: "http://localhost:3000",
+      _base: null,
+      get BASE() { return this._base || this.PROD_BASE; },
+      set BASE(value) { this._base = value; }
+    };
+    function getApiUrl(endpoint) {
+      const clean = endpoint.startsWith('/') ? endpoint : '/' + endpoint;
+      return CONFIG.BASE + clean;
     }
-    </script>
-
-    <title>Giddy Key | Wallet</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="description"
-        content="Giddy Key Wallet — your personal Solana wallet for $GIDDY, $eXPB Bouncy Ball, and local currencies.">
-    <meta name="keywords"
-        content="Giddy Key, Solana wallet, $GIDDY, $eXPB, Bouncy Ball, crypto wallet, OFiDCrypt, Web3 wallet, stablecoin wallet, Solana tokens">
-    <meta name="author" content="Tokin">
-
-    <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="Giddy Key | Wallet">
-    <meta property="og:description"
-        content="Giddy Key Wallet — your personal Solana wallet for $GIDDY, $eXPB Bouncy Ball, and local currencies.">
-    <meta property="og:image" content="https://www.ofidcrypt.com/assets/images/webp/giddy-key-logo-2.webp">
-    <meta property="og:url" content="https://www.ofidcrypt.com/wallet.html">
-    <meta property="og:type" content="website">
-
-    <!-- Twitter Card Meta Tags -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Giddy Key | Wallet">
-    <meta name="twitter:description"
-        content="Giddy Key Wallet — your personal Solana wallet for $GIDDY, $eXPB Bouncy Ball, and local currencies.">
-    <meta name="twitter:image" content="https://www.ofidcrypt.com/assets/images/webp/giddy-key-logo-2.webp">
-    <meta name="twitter:url" content="https://www.ofidcrypt.com/wallet.html">
-
-    <!-- Favicons & Apple Touch Icon - Wallet Page -->
-    <link rel="icon" type="image/x-icon" href="/assets/icons/wallet-favicon.ico">
-    <link rel="icon" type="image/png" sizes="180x180" href="/assets/images/webp/giddy-key-logo-2.webp">
-    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/wallet-apple-touch-icon.png">
-
-    <!-- Canonical -->
-    <link rel="canonical" href="https://www.ofidcrypt.com/wallet.html">
-
-    <!-- Stylesheets & Fonts -->
-    <link class="restore-typography" rel="stylesheet" href="/assets/css/main.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-    <noscript>
-        <link rel="stylesheet" href="/assets/css/noscript.css">
-    </noscript>
-
-    <meta http-equiv='content-language' content='en-gb'>
-
-    <!-- Tailwind - GLOBAL but SAFE -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            corePlugins: {
-                preflight: false   // ← This is the key fix (prevents breaking your custom styles)
-            }
-        }
-    </script>
-
-    <script>
-        // ==================== ENVIRONMENT CONFIG - RAILWAY FIRST (Live Wallet) ====================
-        const CONFIG = {
-            PROD_BASE: "https://giddy-key-swaps-production.up.railway.app",
-            LOCAL_BASE: "http://localhost:3000",
-            _base: null,
-
-            get BASE() {
-                return this._base || this.PROD_BASE;
-            },
-            set BASE(value) {
-                this._base = value;
-            }
-        };
-
-        function getApiUrl(endpoint) {
-            let clean = endpoint.startsWith('/') ? endpoint : '/' + endpoint;
-            const url = CONFIG.BASE + clean;
-            console.log("🔗 [wallet] Fetching:", url);
-            return url;
-        }
-
-        async function testBackendConnection() {
-            console.log("🔍 [wallet] Testing Railway Production...");
-            try {
-                const controller = new AbortController();
-                const timeout = setTimeout(() => controller.abort(), 5000);
-
-                const res = await fetch(CONFIG.PROD_BASE + '/api/prices', {
-                    method: 'GET',
-                    cache: 'no-store',
-                    headers: { 'Accept': 'application/json' },
-                    signal: controller.signal
-                });
-
-                clearTimeout(timeout);
-
-                if (res.ok) {
-                    console.log("✅ [wallet] Railway Production Connected");
-                    CONFIG.BASE = CONFIG.PROD_BASE;
-                    return CONFIG.PROD_BASE;
-                }
-            } catch (e) {
-                console.warn("⚠️ [wallet] Railway unreachable → falling back to localhost");
-            }
-
-            CONFIG.BASE = CONFIG.LOCAL_BASE;
-            return CONFIG.LOCAL_BASE;
-        }
-
-        // Initialize
-        (async () => {
-            window.CONFIG = CONFIG;
-            await testBackendConnection();
-            console.log("🔗 [wallet] Final API Base:", CONFIG.BASE);
-
-            // Refresh prices & balances with correct backend
-            if (typeof fetchTokenPrices === 'function') fetchTokenPrices();
-            if (connectedWallet && typeof updateWalletBalances === 'function') updateWalletBalances();
-        })();
-    </script>
-
+    async function testBackendConnection() {
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch(CONFIG.PROD_BASE + '/api/prices', { method: 'GET', cache: 'no-store', headers: { 'Accept': 'application/json' }, signal: controller.signal });
+        clearTimeout(timeout);
+        if (res.ok) { CONFIG.BASE = CONFIG.PROD_BASE; return CONFIG.PROD_BASE; }
+      } catch (e) {
+        console.warn("[wallet] Railway unreachable, falling back to localhost");
+      }
+      CONFIG.BASE = CONFIG.LOCAL_BASE;
+      return CONFIG.LOCAL_BASE;
+    }
+    (async () => {
+      window.CONFIG = CONFIG;
+      await testBackendConnection();
+      if (typeof fetchTokenPrices === 'function') fetchTokenPrices();
+      if (typeof connectedWallet !== 'undefined' && connectedWallet && typeof updateWalletBalances === 'function') updateWalletBalances();
+    })();
+  </script>
 </head>
-
-<style>
-    /* ================================================
-   === WEBAPP / WALLET STYLES ===
-   ================================================
-   All styles specific to the wallet page 
-   (cards, modals, community tokens, mobile claim bubble, etc.)
-   Last updated: May 2026
-   ================================================ */
-
-    /* ====================== BASE CARD STYLES ====================== */
-    .card {
-        background: var(--card-bg-color, rgba(30, 5, 51, 0.95));
-        border: 1px solid #6b21a8;
-        border-radius: 1.5rem;
-        color: var(--text-color, #ffffff);
-    }
-
-    .token-card {
-        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
-    }
-
-    .token-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
-    }
-
-    .card-content {
-        text-align: left;
-    }
-
-    .card-content.border-t {
-        border-color: rgba(107, 33, 168, 0.25);
-    }
-
-    .token-icon {
-        width: 72px;
-        height: 72px;
-        object-fit: contain;
-    }
-
-    @media (min-width: 768px) {
-        .token-icon {
-            width: 84px;
-            height: 84px;
-        }
-    }
-
-    /* ====================== MOBILE CLAIM BUBBLE ====================== */
-    .mobile-claim {
-        display: none;
-        position: fixed;
-        bottom: 74px;
-        right: 13px;
-        bottom: calc(74px + env(safe-area-inset-bottom));
-        z-index: 9999;
-        background: linear-gradient(to right, #9333ea, #ec4899);
-        color: #ffffff;
-        font-size: 0.875rem;
-        font-weight: 700;
-        padding: 8px 20px;
-        border-radius: 20px;
-        align-items: center;
-        gap: 8px;
-        cursor: pointer;
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    }
-
-    @media (max-width: 767px) {
-        .mobile-claim {
-            display: flex;
-        }
-    }
-
-    .mobile-claim .close-btn {
-        border: none;
-        outline: none;
-        background: transparent;
-        box-shadow: none;
-        margin: 0 0 0 auto;
-        color: rgba(255, 255, 255, 0.9);
-        font-size: 1.6rem;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        height: 1.6rem;
-        width: 1.6rem;
-        padding: 0;
-        line-height: 1;
-        transition: color 0.2s ease;
-        border-radius: 0;
-    }
-
-    .mobile-claim .close-btn:hover {
-        color: #ffffff;
-    }
-
-    /* ====================== COMMUNITY SECTION ====================== */
-    #community-header {
-        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    #community-header:hover {
-        box-shadow: none;
-    }
-
-    #community-content {
-        transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .mini-community-card {
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .mini-community-card:hover {
-        transform: scale(1.03);
-        box-shadow: 0 4px 12px rgb(34 211 238 / 0.15);
-    }
-
-    /* ====================== MODAL STYLES ====================== */
-    .modal {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0, 0, 0, 0.6);
-        align-items: center;
-        justify-content: center;
-        z-index: 1000;
-    }
-
-    .modal-content {
-        background-color: var(--main-bg-color, rgba(30, 5, 51, 0.95));
-        padding: 24px;
-        border-radius: 1.5rem;
-        width: 320px;
-        text-align: center;
-        animation: slideIn 0.3s ease-out;
-        border: 2px solid #6b21a8;
-        position: relative;
-        color: #ffffff;
-    }
-
-    @media (min-width: 768px) {
-        .modal-content {
-            width: 400px;
-        }
-    }
-
-    @keyframes slideIn {
-        from {
-            transform: translateY(-30px);
-            opacity: 0;
-        }
-
-        to {
-            transform: translateY(0);
-            opacity: 1;
-        }
-    }
-
-    .modal-content form {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        margin-top: 16px;
-    }
-
-    .modal-content input {
-        padding: 12px;
-        border: 1px solid #6b21a8;
-        border-radius: 12px;
-        color: var(--text-color);
-        font-size: 1rem;
-        text-align: center;
-    }
-
-    .modal-content input:focus {
-        outline: none;
-        border-color: #a855f7;
-    }
-
-    .modal-content button[type="submit"] {
-        background: linear-gradient(to right, #9333ea, #ec4899);
-        color: white;
-        font-weight: bold;
-        border-radius: 9999px;
-        font-size: 1.1rem;
-        cursor: pointer;
-        border: none;
-        transition: all 0.3s ease;
-    }
-
-    .modal-content button[type="submit"]:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 15px -3px rgb(168 85 247);
-    }
-
-    .modal-content button[type="submit"].failure {
-        background: #ef4444;
-    }
-
-    /* ====================== UTILITIES ====================== */
-    .back-btn {
-        background: linear-gradient(to right, #9333ea, #ec4899);
-        color: white;
-        font-weight: bold;
-        font-size: 2.25rem;
-        padding: 16px;
-        margin-bottom: 0;
-        transition: all 0.3s;
-    }
-
-    .back-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 15px -3px rgb(168 85 247);
-    }
-
-    .scrollbar-hide::-webkit-scrollbar {
-        display: none;
-    }
-
-    /* ====================== PULL TO REFRESH (Inline styles moved here) ====================== */
-    #pullToRefresh {
-        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        opacity: 0;
-        transform: translateY(-40px);
-    }
-
-    #pullToRefresh.active {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    /* Button styling - matches logo width on all screen sizes */
-    .dynamic-lock-btn {
-        width: 100%;
-        max-width: 84px;
-        /* matches desktop token icon */
-        aspect-ratio: 1 / 1;
-        /* makes button square */
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.1rem;
-    }
-
-    @media (max-width: 767px) {
-        .dynamic-lock-btn {
-            max-width: 72px;
-            /* matches mobile token icon size */
-        }
-    }
-
-    /* ====================== MODAL STYLES (Unified - Value Lock + Giddy Swap) ====================== */
-
-    .mode-section {
-        transition: all 0.3s ease;
-        background: var(--card-bg-color, rgba(30, 5, 51, 0.6));
-        border-radius: 16px;
-        padding: 14px 12px;
-        box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.35),
-            inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    .mode-section.dimmed {
-        opacity: 0.45;
-        pointer-events: none;
-    }
-
-    /* Percentage Buttons - Shared across ALL modals */
-    .lock-percent-btn,
-    .switch-percent-btn,
-    .buy-percent-btn,
-    .sell-percent-btn {
-        width: 100%;
-        padding: 9px 6px;
-        font-size: 0.875rem;
-        font-weight: 600;
-        border-radius: 12px;
-        border: 2px solid rgba(139, 92, 246, 0.5);
-        background: rgba(107, 33, 168, 0.3);
-        color: white;
-        transition: all 0.2s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 40px;
-        line-height: 1;
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25),
-            inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    }
-
-    .lock-percent-btn:hover,
-    .switch-percent-btn:hover,
-    .buy-percent-btn:hover,
-    .sell-percent-btn:hover {
-        background: rgba(107, 33, 168, 0.6);
-        border-color: rgba(236, 72, 153, 0.6);
-        transform: scale(1.04);
-        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
-    }
-
-    .lock-percent-btn.active,
-    .switch-percent-btn.active,
-    .buy-percent-btn.active,
-    .sell-percent-btn.active {
-        background: #ec4899 !important;
-        border-color: #ffffff !important;
-        box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.45),
-            0 4px 12px rgba(236, 72, 153, 0.3),
-            inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    }
-
-    /* Right Panel Styling (Shared) */
-    #value-lock-modal .w-36.flex-shrink-0,
-    #giddy-swap-modal .w-36.flex-shrink-0 {
-        box-shadow: 0 6px 20px -4px rgba(0, 0, 0, 0.4),
-            inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    }
-
-    /* Modal Content - Overall Card */
-    .modal-content {
-        background: var(--card-bg-color, #1a0f2e);
-        border: 1px solid rgba(168, 85, 247, 0.25);
-        box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.55),
-            0 2px 8px rgba(168, 85, 247, 0.15);
-        border-radius: 20px;
-    }
-
-    /* Confirm Button */
-    .confirm-btn {
-        padding: 18px 0 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        min-height: 68px;
-        line-height: 1;
-        box-shadow: 0 8px 20px -4px rgba(236, 72, 153, 0.4);
-    }
-
-    /* ====================== RESPONSIVE IMPROVEMENTS ====================== */
-    @media (min-width: 768px) {
-        .modal-content {
-            width: 460px !important;
-            max-width: 480px !important;
-            padding: 24px 28px !important;
-        }
-
-        .flex.gap-4 {
-            gap: 24px;
-        }
-
-        .w-36 {
-            width: 160px !important;
-        }
-
-        .lock-percent-btn,
-        .switch-percent-btn,
-        .buy-percent-btn,
-        .sell-percent-btn {
-            padding: 11px 8px;
-            font-size: 0.95rem;
-            min-height: 46px;
-        }
-    }
-
-    @media (max-width: 640px) {
-        .modal-content {
-            padding: 16px 14px !important;
-        }
-
-        .lock-percent-btn,
-        .switch-percent-btn,
-        .buy-percent-btn,
-        .sell-percent-btn {
-            padding: 8px 4px;
-            font-size: 0.82rem;
-            min-height: 37px;
-        }
-
-        .confirm-btn {
-            min-height: 62px;
-            padding: 16px 0 !important;
-        }
-    }
-
-    /* Button scaling fix */
-    .buy-btn,
-    .dynamic-lock-btn {
-        min-width: 0;
-        box-shadow: none;
-    }
-
-    @media (max-width: 480px) {
-
-        .buy-btn,
-        .dynamic-lock-btn {
-            padding: 10px 6px;
-            font-size: 0.8rem;
-        }
-
-        .dynamic-lock-btn i {
-            font-size: 1.1rem;
-        }
-    }
-
-    @media (max-width: 768px) {
-
-        #dynamic-quantity-display,
-        #swap-quantity-display {
-            font-size: clamp(1.8rem, 6.5vw, 1.4rem) !important;
-        }
-
-        /* Right panel breathing room */
-        .w-36 {
-            width: 118px !important;
-            padding: 12px 6px !important;
-        }
-    }
-</style>
-
-<body>
-
-    <!-- ANTI-FLICKER SCRIPT - Put this as high as possible -->
-    <script>
-        (function () {
-            // Apply dark mode BEFORE the page paints
-            if (localStorage.getItem('dark-mode') === 'true') {
-                document.documentElement.classList.add('dark-mode');
-                document.body.classList.add('dark-mode');
-            }
-        })();
-    </script>
-
-    <div id="wrapper" class="fade-in">
-
-        <!-- Background Layer -->
-        <div class="bg fixed"></div>
-
-        <!-- PAGE HEADER -->
-        <header class="header-subpage">
-            <div class="header-carousel">
-
-                <!-- Left Arrow -->
-                <button class="scroll-btn left" aria-label="Scroll left to receive">
-                    <div class="chevron-container">
-                        <span class="arrow-label">RECEIVE</span>
-                        <div class="chevron-row">
-                            <div class="chevron"></div>
-                            <div class="chevron"></div>
-                            <div class="chevron"></div>
-                        </div>
-                    </div>
-                </button>
-
-                <!-- Horizontal Scroll Container -->
-                <div class="header-scroll" id="headerScroll">
-                    <div class="header-slide" data-slide="receive">
-                        <img src="/assets/images/webp/giddy-receive.webp" alt="Giddy Receive" class="header-image">
-                    </div>
-                    <div class="header-slide active" data-slide="logo">
-                        <a href="https://giddys.ca/">
-                            <img src="/assets/images/webp/giddy-key-logo-2.webp" alt="Giddys Key Logo"
-                                class="header-logo">
-                        </a>
-                    </div>
-                    <div class="header-slide" data-slide="send">
-                        <img src="/assets/images/webp/giddy-send.webp" alt="Giddy Send" class="header-image">
-                    </div>
-                </div>
-
-                <!-- Right Arrow -->
-                <button class="scroll-btn right" aria-label="Scroll right to send">
-                    <div class="chevron-container">
-                        <span class="arrow-label">SEND</span>
-                        <div class="chevron-row">
-                            <div class="chevron"></div>
-                            <div class="chevron"></div>
-                            <div class="chevron"></div>
-                        </div>
-                    </div>
-                </button>
-
-            </div>
-        </header>
-
-        <style>
-            .header-subpage {
-                position: relative;
-                overflow: hidden;
-            }
-
-            .header-carousel {
-                position: relative;
-                width: 100%;
-                display: flex;
-                align-items: center;
-            }
-
-            .header-scroll {
-                flex: 1;
-                display: flex;
-                overflow-x: auto;
-                scrollbar-width: none;
-                scroll-snap-type: x mandatory;
-            }
-
-            .header-scroll::-webkit-scrollbar {
-                display: none;
-            }
-
-            .header-slide {
-                flex: 0 0 100%;
-                min-width: 100%;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                scroll-snap-align: center;
-            }
-
-            .header-logo {
-                visibility: visible;
-                width: 200px;
-                max-width: 100%;
-                height: auto;
-                margin: 1rem auto 0;
-                padding: 10px;
-                transition: opacity .5s, visibility .5s, transform .5s;
-            }
-
-            .header-image {
-                visibility: visible;
-                width: 200px;
-                max-width: 100%;
-                height: auto;
-                padding: 10px;
-                transition: opacity .5s, visibility .5s, transform .5s;
-            }
-
-            /* === BUTTONS - NO BOX SHADOW, NO FOCUS HIGHLIGHT === */
-            .scroll-btn {
-                position: absolute;
-                top: 50%;
-                transform: translateY(-50%);
-                z-index: 30;
-                background: transparent;
-                cursor: pointer;
-                padding: 10px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                transition: opacity 0.3s ease, transform 0.2s ease;
-
-                /* Remove all shadows and borders */
-                box-shadow: none !important;
-                border: none !important;
-                outline: none !important;
-            }
-
-            /* Force removal of any highlight on focus / active */
-            .scroll-btn:focus,
-            .scroll-btn:active,
-            .scroll-btn:focus-visible {
-                outline: none !important;
-                box-shadow: none !important;
-                border: none !important;
-            }
-
-            .scroll-btn.left {
-                left: 5px;
-            }
-
-            .scroll-btn.right {
-                right: 5px;
-            }
-
-            /* === TEXT LABEL === */
-            .chevron-container {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 2px;
-            }
-
-            .arrow-label {
-                font-family: sans-serif;
-                font-size: 10px;
-                font-weight: 800;
-                text-transform: uppercase;
-                letter-spacing: 1px;
-                pointer-events: none;
-                text-shadow: none;
-                box-shadow: none;
-            }
-
-            .scroll-btn.left .arrow-label {
-                color: #00d4ff;
-            }
-
-            .scroll-btn.right .arrow-label {
-                color: #ff85c1;
-            }
-
-            /* === ANIMATED CHEVRONS === */
-            .chevron-row {
-                display: flex;
-                gap: 2px;
-            }
-
-            .chevron {
-                width: 12px;
-                height: 12px;
-                border-right: 3px solid;
-                border-bottom: 3px solid;
-                animation: bounce 1.5s infinite ease-in-out;
-                box-shadow: none;
-            }
-
-            .scroll-btn.left .chevron {
-                border-color: #00d4ff;
-                transform: rotate(135deg);
-                animation-name: bounceLeft;
-            }
-
-            .scroll-btn.right .chevron {
-                border-color: #ff85c1;
-                transform: rotate(-45deg);
-                animation-name: bounceRight;
-            }
-
-            .chevron:nth-child(2) {
-                animation-delay: 0.1s;
-            }
-
-            .chevron:nth-child(3) {
-                animation-delay: 0.2s;
-            }
-
-            @keyframes bounceLeft {
-
-                0%,
-                100% {
-                    transform: rotate(135deg) translateX(0);
-                    opacity: 0.5;
-                }
-
-                50% {
-                    transform: rotate(135deg) translateX(-4px);
-                    opacity: 1;
-                }
-            }
-
-            @keyframes bounceRight {
-
-                0%,
-                100% {
-                    transform: rotate(-45deg) translateX(0);
-                    opacity: 0.5;
-                }
-
-                50% {
-                    transform: rotate(-45deg) translateX(4px);
-                    opacity: 1;
-                }
-            }
-        </style>
-
-        <script>
-            // Load already centered on logo + dynamic arrow visibility
-            document.addEventListener('DOMContentLoaded', () => {
-                const scrollContainer = document.getElementById('headerScroll');
-                const leftBtn = document.querySelector('.scroll-btn.left');
-                const rightBtn = document.querySelector('.scroll-btn.right');
-
-                // Instantly center logo on load
-                function centerLogoInstantly() {
-                    const logoSlide = scrollContainer.querySelector('[data-slide="logo"]');
-                    if (logoSlide) {
-                        const scrollLeftPos = logoSlide.offsetLeft - (scrollContainer.clientWidth / 2) + (logoSlide.clientWidth / 2);
-                        scrollContainer.scrollLeft = scrollLeftPos;
-                    }
-                }
-
-                // Hide/show arrows based on scroll position
-                function updateArrowVisibility() {
-                    const scrollLeft = scrollContainer.scrollLeft;
-                    const maxScroll = scrollContainer.scrollWidth - scrollContainer.clientWidth;
-
-                    // Left arrow
-                    if (scrollLeft < 30) {
-                        leftBtn.style.opacity = '0';
-                        leftBtn.style.pointerEvents = 'none';
-                    } else {
-                        leftBtn.style.opacity = '1';
-                        leftBtn.style.pointerEvents = 'auto';
-                    }
-
-                    // Right arrow
-                    if (scrollLeft > maxScroll - 30) {
-                        rightBtn.style.opacity = '0';
-                        rightBtn.style.pointerEvents = 'none';
-                    } else {
-                        rightBtn.style.opacity = '1';
-                        rightBtn.style.pointerEvents = 'auto';
-                    }
-                }
-
-                // Initial setup
-                requestAnimationFrame(() => {
-                    centerLogoInstantly();
-                    updateArrowVisibility();
-                });
-
-                // Update arrows on scroll
-                scrollContainer.addEventListener('scroll', updateArrowVisibility);
-
-                // Left button
-                leftBtn.addEventListener('click', () => {
-                    const receive = scrollContainer.querySelector('[data-slide="receive"]');
-                    if (receive) receive.scrollIntoView({ behavior: 'smooth', inline: 'center' });
-                });
-
-                // Right button
-                rightBtn.addEventListener('click', () => {
-                    const send = scrollContainer.querySelector('[data-slide="send"]');
-                    if (send) send.scrollIntoView({ behavior: 'smooth', inline: 'center' });
-                });
-            });
-        </script>
-
-        <a href="#darkModePanel" id="darkModeToggle" class="alt">
-            <i class="fas fa-sun"></i>
-        </a>
-
-        <!-- MAIN NAVIGATION -->
-        <nav id="nav">
-            <ul class="links">
-                <li style="text-align: center; margin-bottom: 20px; display: block;">
-                    <style>
-                        @media (min-width: 768px) {
-                            .mobile-browse-only {
-                                display: none !important;
-                            }
-                        }
-                    </style>
-                    <a href="https://giddys.ca/" class="mobile-browse-only"
-                        style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 400; color: #a855f7; text-decoration: none;">
-                        <i class="fas fa-globe"></i> Browse Giddy's
-                    </a>
-                </li>
-
-                <li><a href="https://giddys.ca/">Home</a></li>
-                <li><a href="https://shop.giddys.ca/">Shop</a></li>
-                <li><a href="https://blinko.giddys.ca/">Blinko</a></li>
-                <li><a href="https://giddys.ca/collectibles">Cards</a></li>
-                <li><a href="https://giddys.ca/tokens">Tokens</a></li>
-                <li><a href="https://giddys.ca/redeem.html">Redeem a gift</a></li>
-            </ul>
-
-            <ul class="icons top-icons">
-                <li class="top-toggle">
-                    <a href="#" aria-label="Dark-Light Desktop Toggle Button">
-                        <img src="/assets/images/darklight-toggle01.svg" alt="Dark-Light Desktop Toggle Button"
-                            class="custom-site-icon">
-                    </a>
-                </li>
-
-                <li class="top-hvr">
-                    <a href="https://blog.ofidcrypt.com" aria-label="Hvr">
-                        <img src="/assets/images/hvr-logo01.svg" alt="Hvr Logo" class="custom-site-icon">
-                    </a>
-                </li>
-            </ul>
-
-            <ul class="icons">
-                <li><a href="https://x.com/OFiDCrypt" class="icon brands fa-x-twitter"><span class="label">X</span></a>
-                </li>
-                <li><a href="https://youtube.com/@OFiDCrypt" class="icon brands fa-youtube"><span
-                            class="label">YouTube</span></a></li>
-                <li><a href="https://www.tiktok.com/@Giddys_CA" class="icon brands alt fa-tiktok"><span
-                            class="label">TikTok</span></a></li>
-                <li><a href="https://www.facebook.com/OFiDCrypt" class="icon brands alt fa-facebook-f"><span
-                            class="label">Facebook</span></a></li>
-                <li><a href="https://linkedin.com/company/OFiDCrypt" class="icon brands alt fa-linkedin"><span
-                            class="label">LinkedIn</span></a></li>
-            </ul>
-
-            <ul class="footer-links">
-                <li class="footer-info-link">
-                    <a href="/pages/about.html#copyright">Docs | News & PR | Partners | Privacy</a>
-                </li>
-            </ul>
-        </nav>
-
-        <!-- MAIN CONTENT AREA -->
-        <div id="main">
-
-            <!-- Pull to Refresh Indicator -->
-            <div id="pullToRefresh"
-                class="hidden fixed top-0 left-0 right-0 flex justify-center items-center pt-4 z-[9999] pointer-events-none">
-                <div class="flex flex-col items-center">
-                    <div id="refreshSpinner"
-                        class="w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
-                    <span class="text-xs text-purple-300 mt-2 font-medium tracking-widest">REFRESHING...</span>
-                </div>
-            </div>
-
-            <style>
-                /* Pull to Refresh */
-                #pullToRefresh {
-                    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-                    opacity: 0;
-                    transform: translateY(-40px);
-                }
-
-                #pullToRefresh.active {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            </style>
-
-            <!-- WALLET TOP BAR -->
-            <div
-                class="relative flex items-center justify-between px-6 pt-5 pb-4 border-b border-purple-700 bg-gradient-to-r from-purple-950 to-black mb-6 min-h-[68px]">
-
-                <div class="flex items-center gap-4 z-10">
-                    <button onclick="history.back()" class="back-btn flex items-center justify-center !mb-0">
-                        <i class="fas fa-arrow-left"></i>
-                    </button>
-
-                    <div onclick="claimBonus()"
-                        class="hidden md:flex bg-gradient-to-r from-purple-600 to-pink-500 text-white text-sm font-bold px-5 py-2.5 rounded-3xl items-center gap-2 cursor-pointer shadow-lg hover:shadow-xl transition-all">
-                        <span class="text-xl">🎁</span> Claim $GIDDY
-                    </div>
-                </div>
-
-                <h1
-                    class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-bold tracking-tight text-white pointer-events-none">
-                    MY MONEY
-                </h1>
-
-                <div class="flex items-center gap-5 z-10">
-                    <i
-                        class="fa-solid fa-bell text-2xl text-white/80 hover:text-white cursor-pointer transition-colors hidden md:block"></i>
-
-                    <i id="navPanelTrigger"
-                        class="fa-solid fa-bars text-2xl text-white/80 hover:text-white cursor-pointer transition-colors md:hidden"></i>
-
-                    <div onclick="showProfile()"
-                        class="w-10 h-10 bg-purple-300 rounded-full flex items-center justify-center cursor-pointer hover:bg-purple-200 transition-colors overflow-hidden">
-                        <img src="/assets/images/webp/ofidcrypt-digitized-logo.webp" alt="OFIDCrypt Logo"
-                            class="w-full h-full object-cover" />
-                    </div>
-                </div>
-            </div>
-
-            <div class="px-4 pb-12">
-
-                <!-- ACTION BUTTONS SECTION -->
-                <div class="grid grid-cols-2 gap-4 mb-2 relative">
-
-                    <!-- ADD WALLET with Dropdown -->
-                    <div class="relative">
-                        <button id="addWalletBtn"
-                            class="w-full flex items-center justify-center gap-2 bg-purple-600 hover:bg-purple-700 font-bold py-4 px-6 rounded-3xl text-lg shadow-lg transition-all active:bg-purple-600 text-white"
-                            style="color: #ffffff ;">
-
-                            <span id="walletBtnText" class="text-white" style="color: #ffffff ;">ADD WALLET</span>
-
-                            <i class="fas fa-chevron-down text-base transition-transform" id="chevron"
-                                style="color: #ffffff ;"></i>
-                        </button>
-
-                        <!-- Dropdown Menu -->
-                        <div id="walletDropdown"
-                            class="wallet-dropdown hidden absolute left-0 top-full mt-2 z-50 min-w-[240px] w-full border border-purple-900/50 rounded-xl overflow-hidden">
-
-                            <!-- Connect Wallet Button -->
-                            <button onclick="connectWallet()" id="connectOption"
-                                class="block w-full text-left px-5 py-4 bg-purple-600 hover:bg-purple-700 flex items-center gap-3 text-white font-semibold transition-colors">
-                                <i class="fas fa-plug text-zinc-200"></i>
-                                <div>Connect wallet</div>
-                            </button>
-
-                            <!-- ==================== CREATE / SIGN IN (Now opens Modal) ==================== -->
-                            <div class="relative" id="createSignInContainer">
-                                <button onclick="openCreateSignInModal()"
-                                    class="w-full flex items-center justify-between px-5 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold transition-colors rounded-3xl">
-                                    <div class="flex items-center gap-3">
-                                        <i class="fas fa-user-plus text-zinc-200"></i>
-                                        <div>Get a wallet</div>
-                                    </div>
-                                    <i class="fas fa-chevron-down text-base transition-transform"
-                                        id="createChevron"></i>
-                                </button>
-                            </div>
-                            <!-- ==================== END NEW SECTION ==================== -->
-
-                            <!-- Disconnect Wallet Button -->
-                            <button onclick="disconnectWallet()" id="disconnectOption"
-                                class="hidden w-full text-left px-5 py-4 bg-red-600 hover:bg-red-700 flex items-center gap-3 text-white font-semibold transition-colors">
-                                <i class="fas fa-power-off text-white"></i>
-                                <div>Disconnect Wallet</div>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- REDEEM CODE BUTTON -->
-                    <button onclick="openModal('redeem')"
-                        class="w-full flex items-center justify-center bg-purple-600 hover:bg-purple-700 active:bg-purple-600 font-bold py-4 px-6 rounded-3xl text-lg shadow-lg transition-all text-white">
-                        <span>REDEEM CODE</span>
-                    </button>
-                </div>
-
-                <!-- Wallet Connected Status -->
-                <div id="connectedStatus"
-                    class="hidden mb-6 px-5 py-2 bg-white border border-emerald-500 rounded-3xl flex items-center justify-between gap-3 shadow-sm">
-
-                    <div class="flex items-center gap-3 flex-1 min-w-0">
-                        <span class="w-3 h-3 bg-emerald-500 rounded-full animate-pulse flex-shrink-0"></span>
-                        <span id="connectedAddress"
-                            class="font-mono text-sm text-emerald-700 truncate font-medium"></span>
-                    </div>
-
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                        <button id="shareWalletBtn"
-                            class="flex items-center justify-center p-1.5 m-0 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-300/50 rounded-lg transition-all !w-auto !h-auto !border-none !shadow-none !ring-0"
-                            style="min-width: unset; min-height: unset; line-height: normal;"
-                            title="Share wallet address">
-                            <i class="fas fa-share-alt text-sm"></i>
-                        </button>
-
-                        <div id="status-actions" class="flex items-center gap-2"></div>
-                    </div>
-                </div>
-
-                <style>
-                    /* === CONNECTED STATUS BAR - THEME AWARE === */
-                    #connectedStatus {
-                        background: var(--card-bg-color, #ffffff);
-                        border: 2px solid #10b981;
-                        box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.25),
-                            0 0 0 1px rgba(16, 185, 129, 0.15) inset;
-                    }
-
-                    #connectedStatus #connectedAddress {
-                        color: var(--text-color, #166534) !important;
-                    }
-
-                    /* Dark Mode Override */
-                    .dark-mode #connectedStatus {
-                        background: rgba(16, 185, 129, 0.12);
-                        border-color: rgba(16, 185, 129, 0.5);
-                        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-                    }
-
-                    #shareWalletBtn i {
-                        font-size: 1rem;
-                        /* Same size as text-sm */
-                        width: 1rem;
-                        height: 1rem;
-                        display: inline-flex;
-                        align-items: center;
-                        justify-content: center;
-                    }
-
-                    /* Prevent any shift during icon swap */
-                    #shareWalletBtn {
-                        width: 2.25rem;
-                        height: 2.25rem;
-                    }
-                </style>
-
-                <!-- TOTAL BALANCE CARD SECTION -->
-                <div id="walletTotalCard" class="card p-5 fade-in mb-6">
-                    <div class="flex justify-between items-center">
-                        <div class="flex flex-col items-start">
-                            <div class="text-4xl">💰</div>
-                            <div class="font-bold text-2xl mt-1 leading-tight">TOTAL</div>
-                            <div class="text-sm text-zinc-400 mt-0.5 font-medium uppercase tracking-wider">IN MY WALLET
-                            </div>
-                        </div>
-
-                        <div class="text-right">
-                            <div class="flex items-center justify-end gap-2 mb-1">
-                                <select onchange="changeCurrency(this.value)" class="currency-selector bg-[var(--card-bg-color)] border border-zinc-300 dark:border-zinc-700 
-                   text-xs px-3 py-1.5 rounded-lg focus:outline-none focus:border-purple-500 
-                   transition-colors font-medium" style="color: var(--text-color); width: 110px; min-width: 110px;">
-
-                                    <option value="CAD"
-                                        style="background: var(--card-bg-color); color: var(--text-color);">🇨🇦 CAD
-                                    </option>
-                                    <option value="USD"
-                                        style="background: var(--card-bg-color); color: var(--text-color);">🇺🇸 USD
-                                    </option>
-                                    <option value="MXN"
-                                        style="background: var(--card-bg-color); color: var(--text-color);">🇲🇽 MXN
-                                    </option>
-                                    <option value="NGN"
-                                        style="background: var(--card-bg-color); color: var(--text-color);">🇳🇬 NGN
-                                    </option>
-                                </select>
-                            </div>
-
-                            <div
-                                class="text-4xl font-bold flex flex-col md:flex-row md:justify-end md:items-baseline md:gap-2">
-                                <span id="totalValue" class="text-zinc-400 text-3xl">Calculating...</span>
-                                <span id="totalCurrency" class="text-2xl md:text-4xl text-emerald-400/70">CAD</span>
-                            </div>
-
-                            <div id="totalChange" class="text-green-400 text-sm font-medium">+0.00% Today</div>
-                        </div>
-                    </div>
-
-                    <!-- GET STARTED BUTTON -->
-                    <div class="mt-6" id="getStartedContainer">
-                        <button id="getStartedBtn" class="w-full py-4 px-5 rounded-2xl font-semibold text-lg border-2 border-purple-500 hover:border-purple-400 
-                   bg-transparent hover:bg-purple-500/10 text-purple-400 hover:text-white transition-all duration-200
-                   shadow-[0_0_15px_rgba(168,85,247,0.3)] hover:shadow-[0_0_25px_rgba(168,85,247,0.5)] 
-                   flex items-center justify-center mb-0">
-                            Get Started
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Added normal-case to break any parent styles -->
-                <h1 class="text-4xl sm:text-5xl font-extrabold text-left ml-4 mb-5 tracking-tight normal-case"
-                    style="color: var(--text-color) ;">Local Currencies</h1>
-
-                <!-- MY TOKENS GRID SECTION - FINAL RESPONSIVE -->
-                <div class="grid grid-cols-2 gap-4 mb-6">
-
-                    <!-- ==================== eXPB CARD ==================== -->
-                    <div class="relative">
-                        <div
-                            class="h-11 bg-gradient-to-r from-purple-600 to-violet-600 rounded-t-3xl flex items-center justify-center">
-                            <span class="text-white text-sm font-bold tracking-widest">Dynamic Money</span>
-                        </div>
-
-                        <div id="card-EXPB" class="card p-5 cursor-pointer token-card fade-in -mt-1 rounded-t-none">
-
-                            <!-- Responsive Top Section -->
-                            <div class="flex flex-col md:flex-row md:items-start gap-4 mb-6 md:justify-start">
-                                <div class="flex flex-col flex-1 text-center md:text-left">
-                                    <div class="text-2xl sm:text-3xl font-bold" style="color: var(--text-color);">e𝕏PB
-                                    </div>
-                                    <div
-                                        class="text-base sm:text-lg tracking-wide text-zinc-300 font-semibold uppercase leading-tight mt-1">
-                                        BOUNCY BALL
-                                    </div>
-                                </div>
-
-                                <div class="flex justify-center md:justify-end flex-shrink-0">
-                                    <img src="/assets/images/webp/expb-case.webp" alt="eXPB"
-                                        class="token-icon drop-shadow-lg w-[90px] md:w-auto">
-                                </div>
-                            </div>
-
-                            <!-- Buttons Row -->
-                            <div class="flex gap-2 mt-5">
-                                <button
-                                    onclick="event.stopImmediatePropagation(); openGiddySwapModal('expb-buy'); return false;"
-                                    class="flex-1 py-3 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-2xl transition-all active:scale-95 buy-btn">
-                                    Buy
-                                </button>
-
-                                <button onclick="event.stopPropagation(); openValueLockModal('giddy');"
-                                    class="flex-1 py-3 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white rounded-2xl shadow-lg transition-all active:scale-95 dynamic-lock-btn">
-                                    <i class="fas fa-exchange-alt text-xl"></i>
-                                </button>
-                            </div>
-
-                            <!-- Price Section -->
-                            <div class="mt-[-0.25rem] card-content border-t border-purple-950/40 pt-2">
-                                <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">PRICE PER
-                                    TOKEN</div>
-                                <div id="price-EXPB" class="text-xl text-zinc-400 font-mono leading-tight">Fetching...
-                                </div>
-                                <div class="text-sm text-green-400 font-medium">24 hr: +0.00%</div>
-                            </div>
-
-                            <!-- Quantity & Value -->
-                            <div class="mt-5 card-content">
-                                <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">MY
-                                    QUANTITY</div>
-                                <div id="qty-EXPB" class="text-xl font-bold font-mono mb-2"
-                                    style="color: var(--text-color); opacity: 0.9;">—</div>
-
-                                <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">MY VALUE
-                                </div>
-                                <div id="value-EXPB"
-                                    class="value-amount text-4xl sm:text-5xl font-black tracking-tighter leading-none">
-                                    $0.00
-                                </div>
-                                <div class="text-green-400 text-sm font-medium">+0.00% Today</div>
-                            </div>
-
-                            <div class="mt-6 text-left">
-                                <a href="/bouncyball.html" onclick="event.stopPropagation();"
-                                    class="text-purple-400 hover:text-purple-300 text-sm inline-flex items-center gap-1 font-semibold transition-colors">
-                                    Token Price Details →
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ==================== GIDDY CARD ==================== -->
-                    <div class="relative">
-                        <div
-                            class="h-11 bg-gradient-to-r from-purple-600 to-pink-600 rounded-t-3xl flex items-center justify-center">
-                            <span class="text-white text-sm font-bold tracking-widest">Stable Money</span>
-                        </div>
-
-                        <div id="card-GIDDY" class="card p-5 cursor-pointer token-card fade-in -mt-1 rounded-t-none">
-
-                            <!-- Responsive Top Section -->
-                            <div class="flex flex-col md:flex-row md:items-start gap-4 mb-6 md:justify-start">
-                                <div class="flex flex-col flex-1 text-center md:text-left">
-                                    <div class="text-2xl sm:text-3xl font-bold" style="color: var(--text-color);">GIDDY
-                                    </div>
-                                    <div
-                                        class="text-base sm:text-lg tracking-wide text-zinc-300 font-semibold uppercase leading-tight mt-1">
-                                        GIDDY DOLLAR
-                                    </div>
-                                </div>
-
-                                <div class="flex justify-center md:justify-end flex-shrink-0">
-                                    <img src="/assets/images/webp/giddy-case.webp" alt="GIDDY"
-                                        class="token-icon drop-shadow-lg w-[90px] md:w-auto">
-                                </div>
-                            </div>
-
-                            <!-- Lock Button -->
-                            <div class="flex gap-2 mt-5">
-                                <button onclick="event.stopPropagation(); openValueLockModal('dynamic');"
-                                    class="flex-1 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-2xl shadow-lg transition-all active:scale-95 flex items-center justify-center">
-                                    <i class="fas fa-lock text-xl"></i>
-                                </button>
-                            </div>
-
-                            <!-- Price Section -->
-                            <div class="mt-[-0.25rem] card-content border-t border-purple-950/40 pt-2">
-                                <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">PRICE PER
-                                    TOKEN</div>
-                                <div id="price-GIDDY" class="text-xl text-zinc-400 font-mono leading-tight">Fetching...
-                                </div>
-                                <div class="text-sm text-zinc-500 font-medium">24 hr: 0.00%</div>
-                            </div>
-
-                            <!-- Quantity & Value -->
-                            <div class="mt-5 card-content">
-                                <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">MY
-                                    QUANTITY</div>
-                                <div id="qty-GIDDY" class="text-xl font-bold font-mono mb-2"
-                                    style="color: var(--text-color); opacity: 0.9;">—</div>
-
-                                <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">MY VALUE
-                                </div>
-                                <div id="value-GIDDY"
-                                    class="value-amount text-4xl sm:text-5xl font-black tracking-tighter leading-none">
-                                    $0.00
-                                </div>
-                                <div class="text-zinc-500 text-sm font-medium">0.00% Today</div>
-                            </div>
-
-                            <div class="mt-6 text-left">
-                                <a href="/onegiddy.html" onclick="event.stopPropagation();"
-                                    class="text-purple-400 hover:text-purple-300 text-sm inline-flex items-center gap-1 font-semibold transition-colors">
-                                    Token Price Details →
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <style>
-                    /* MY VALUE - Responsive Auto Scaling */
-                    .value-amount {
-                        font-size: clamp(1.75rem, 5vw, 2.75rem);
-                        /* Scales nicely between mobile and desktop */
-                        line-height: 1;
-                        font-weight: 900;
-                        letter-spacing: -0.03em;
-                        overflow: hidden;
-                        text-overflow: ellipsis;
-                        white-space: nowrap;
-                        max-width: 100%;
-                        transition: font-size 0.2s ease;
-                    }
-
-                    /* Extra shrink for very long numbers (NGN especially) */
-                    #value-EXPB.long,
-                    #value-GIDDY.long {
-                        font-size: clamp(1.4rem, 4.2vw, 2.1rem);
-                    }
-                </style>
-
-                <!-- LOCATION BANNER SECTION -->
-                <div class="card flex items-center justify-between px-6 py-3 text-sm mb-6">
-                    <span class="font-medium" style="color: var(--text-color, #111111) ;">
-                        British Columbia | Canada
-                    </span>
-                    <img src="https://flagcdn.com/w40/ca.png" alt="Canada" class="h-5">
-                </div>
-
-                <!-- ===================================================== -->
-                <!--  HORIZONTAL PROMO SCROLLER - Giddy's + Patrons       -->
-                <!--  Browse Stores now links to client-directory.html    -->
-                <!-- ===================================================== -->
-
-                <div class="relative mb-8">
-
-                    <!-- Scroll Container -->
-                    <div id="promo-scroller" class="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-6 scroll-smooth"
-                        style="scrollbar-width: none; -ms-overflow-style: none;" tabindex="0">
-
-                        <!-- ========== GIDDY'S SHOP ========== -->
-                        <div class="flex-shrink-0 w-full md:w-[calc(50%-12px)] snap-start">
-                            <div onclick="goToShop()" class="fade-in cursor-pointer">
-                                <div class="relative rounded-t-3xl overflow-hidden">
-                                    <img src="/assets/images/webp/giddys-shop-wide-follow.webp" alt="Giddy's Shop"
-                                        class="w-full h-52 object-cover object-center">
-                                    <div
-                                        class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
-                                    </div>
-                                    <div class="absolute bottom-6 left-6 text-white">
-                                        <p class="text-xl font-bold tracking-tight">Giddy's Shop</p>
-                                        <p class="text-sm opacity-90">Toys • Apparel • Collectibles</p>
-                                    </div>
-                                </div>
-                                <button onclick="event.stopPropagation(); goToShop();"
-                                    class="joined-shop-btn w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 font-bold text-lg text-white shadow-lg transition-all active:scale-[0.98]">
-                                    Shop Now
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- ========== PATRONS STORES ========== -->
-                        <div class="flex-shrink-0 w-full md:w-[calc(50%-12px)] snap-start">
-                            <div onclick="goToClientDirectory()" class="fade-in cursor-pointer">
-                                <div class="relative rounded-t-3xl overflow-hidden">
-                                    <img src="/assets/images/webp/patrons-wide.webp" alt="Patrons Stores"
-                                        class="w-full h-52 object-cover object-center">
-                                    <div
-                                        class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
-                                    </div>
-                                    <div class="absolute bottom-6 left-6 text-white">
-                                        <p class="text-xl font-bold tracking-tight">Patrons Stores</p>
-                                        <p class="text-sm opacity-90">Shop Local • Browse Products</p>
-                                    </div>
-                                </div>
-                                <button onclick="event.stopPropagation(); goToClientDirectory();"
-                                    class="joined-shop-btn w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 font-bold text-lg text-white shadow-lg transition-all active:scale-[0.98]">
-                                    Browse Stores
-                                </button>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- Dots Navigation -->
-                    <div class="flex justify-center gap-3 mt-4">
-                        <button onclick="goToPromo(0)"
-                            class="promo-dot w-2.5 h-2.5 rounded-full bg-white/40 hover:bg-white/70 transition-all duration-200"
-                            data-index="0" aria-label="Go to Giddy's Shop"></button>
-                        <button onclick="goToPromo(1)"
-                            class="promo-dot w-2.5 h-2.5 rounded-full bg-white/40 hover:bg-white/70 transition-all duration-200"
-                            data-index="1" aria-label="Go to Patrons Stores"></button>
-                    </div>
-
-                </div>
-
-                <!-- Styles -->
-                <style>
-                    /* Button styles */
-                    .joined-shop-btn {
-                        border-radius: 0 0 20px 20px !important;
-                        padding: 14px 0 !important;
-                        min-height: 52px;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        margin-top: -4px;
-                    }
-
-                    .joined-shop-btn:hover {
-                        filter: brightness(1.08);
-                    }
-
-                    .relative.rounded-t-3xl {
-                        border-bottom-left-radius: 0 !important;
-                        border-bottom-right-radius: 0 !important;
-                    }
-
-                    /* Scroller */
-                    #promo-scroller {
-                        scroll-snap-type: x mandatory;
-                    }
-
-                    .promo-dot.active {
-                        background-color: #fff;
-                        transform: scale(1.15);
-                    }
-                </style>
-
-                <!-- JavaScript -->
-                <script>
-                    const scroller = document.getElementById('promo-scroller');
-                    const dots = document.querySelectorAll('.promo-dot');
-
-                    function goToPromo(index) {
-                        const cards = scroller.querySelectorAll('.snap-start');
-                        if (cards[index]) {
-                            cards[index].scrollIntoView({
-                                behavior: 'smooth',
-                                block: 'nearest',
-                                inline: 'start'
-                            });
-                        }
-                    }
-
-                    // Navigate to Client Directory
-                    function goToClientDirectory() {
-                        window.location.href = '/promote/client-directory.html';
-                    }
-
-                    function updateActiveDot() {
-                        const cards = scroller.querySelectorAll('.snap-start');
-                        const scrollLeft = scroller.scrollLeft;
-                        const cardWidth = cards[0].offsetWidth + 24;
-                        let activeIndex = Math.round(scrollLeft / cardWidth);
-                        activeIndex = Math.max(0, Math.min(activeIndex, cards.length - 1));
-
-                        dots.forEach((dot, i) => {
-                            dot.classList.toggle('active', i === activeIndex);
-                        });
-                    }
-
-                    if (scroller) {
-                        scroller.addEventListener('keydown', (e) => {
-                            const cardWidth = scroller.querySelector('.snap-start').offsetWidth + 24;
-                            if (e.key === 'ArrowRight') {
-                                scroller.scrollBy({ left: cardWidth, behavior: 'smooth' });
-                            }
-                            if (e.key === 'ArrowLeft') {
-                                scroller.scrollBy({ left: -cardWidth, behavior: 'smooth' });
-                            }
-                        });
-
-                        scroller.addEventListener('scroll', () => {
-                            requestAnimationFrame(updateActiveDot);
-                        });
-
-                        setTimeout(updateActiveDot, 150);
-                    }
-                </script>
-
-                <!-- COMMUNITY TOKENS SECTION (Accordion) -->
-                <div class="mb-6">
-                    <div id="community-header" onclick="toggleCommunityTokens()"
-                        class="card p-6 cursor-pointer flex items-center justify-between border-2 border-yellow-400 rounded-3xl"
-                        style="background: var(--card-bg-color, rgba(30, 5, 51, 0.95)) ;">
-
-                        <div class="flex items-center gap-5 w-full justify-start">
-                            <div
-                                class="w-14 h-14 bg-gradient-to-br from-yellow-300 to-cyan-300 rounded-2xl flex items-center justify-center shadow-inner ring-2 ring-offset-2 ring-offset-purple-950 ring-cyan-400 flex-shrink-0 overflow-hidden">
-                                <img src="/assets/images/webp/one-kin-currencies.webp" alt="Community Currencies"
-                                    class="w-full h-full object-cover">
-                            </div>
-
-                            <div class="flex flex-col justify-center items-start text-left">
-                                <span
-                                    class="uppercase text-sm tracking-[3px] font-black bg-gradient-to-r from-yellow-600 to-cyan-600 dark:from-yellow-300 dark:to-cyan-300 bg-clip-text text-transparent">
-                                    ONE KIN
-                                </span>
-                                <h3 class="text-3xl font-black tracking-tighter leading-tight text-zinc-900 dark:text-white normal-case"
-                                    style="color: var(--text-color, #18181b);">
-                                    Community Currencies
-                                </h3>
-                                <p
-                                    class="dark:text-cyan-300 text-sm flex items-center gap-1 mt-0.5 w-full justify-start font-bold">
-                                    <span
-                                        class="inline-block w-2 h-2 bg-zinc-700 dark:bg-cyan-400 rounded-full animate-pulse"></span>
-                                    7 Solana-Powered Tokens
-                                </p>
-                            </div>
-                        </div>
-                        <div id="expand-icon"
-                            class="text-4xl text-yellow-600 dark:text-yellow-300 transition-transform duration-500 flex-shrink-0">
-                            ▼</div>
-                    </div>
-
-                    <!-- EXPANDED WRAPPER WITH DYNAMIC THEME VARIABLE BACKGROUND -->
-                    <div id="community-content"
-                        class="max-h-0 overflow-hidden border border-purple-500/20 rounded-3xl mt-3 mb-8 shadow-xl transition-all duration-300"
-                        style="background: var(--card-bg-color, rgba(30, 5, 51, 0.95)) ;">
-                        <div class="px-6 py-6 overflow-visible">
-                            <div
-                                class="flex gap-6 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-4 pt-4 overflow-visible">
-
-                                <!-- ONE -->
-                                <div id="card-ONE" onclick="window.open('https://x.com/OneKinCommunity?s=20', '_blank')"
-                                    class="mini-community-card flex-shrink-0 w-44 card p-4 rounded-3xl cursor-pointer border border-purple-500/10 shadow-md"
-                                    style="background: var(--card-bg-color, rgba(30, 5, 51, 0.95)) ;">
-                                    <div class="flex flex-col items-center text-center">
-                                        <img src="/assets/images/webp/coin-one.webp" alt="ONE"
-                                            class="token-icon w-16 h-16 rounded-2xl shadow-md mb-4">
-                                        <span
-                                            class="uppercase text-[9px] tracking-widest text-purple-600 dark:text-purple-400 font-bold">ONE
-                                            KIN • COMMUNITY</span>
-                                        <div class="text-2xl font-bold mt-1" style="color: var(--text-color);">ONE</div>
-                                        <div class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">ONE</div>
-
-                                        <!-- Clean Price Section -->
-                                        <div class="mt-6 w-full">
-                                            <div
-                                                class="text-[10px] uppercase text-zinc-400 dark:text-zinc-500 font-bold tracking-wider">
-                                                TOKEN PRICE</div>
-                                            <div id="price-ONE"
-                                                class="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-                                                Fetching...</div>
-                                            <div id="price-currency-ONE"
-                                                class="text-sm font-semibold text-emerald-400/90 mt-0.5">CAD</div>
-                                            <div
-                                                class="text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center justify-center gap-1 mt-1">
-                                                +1.2% <span class="text-[10px] opacity-70">24h</span>
-                                            </div>
-                                        </div>
-
-                                        <!-- SWAP WITH SOL -->
-                                        <button type="button" onclick="event.stopPropagation(); openGiddySwapModal('community', 'ONE')"
-                                            class="mt-4 w-full py-2 rounded-xl border border-purple-500/40 text-xs font-bold uppercase tracking-wider text-purple-300 hover:bg-purple-600/20 transition-colors">
-                                            <i class="fas fa-right-left"></i> Swap
-                                        </button>
-
-                                        <!-- MY BALANCES -->
-                                        <div class="mt-5 pt-3 border-t border-purple-500/30 w-full">
-                                            <div
-                                                class="text-[10px] uppercase text-zinc-400 font-semibold tracking-wider mb-2 text-center">
-                                                MY BALANCES
-                                            </div>
-                                            <div class="grid grid-cols-2 gap-3 text-center items-start">
-                                                <div>
-                                                    <div class="text-[9px] text-zinc-400">QTY</div>
-                                                    <div id="qty-ONE" class="font-bold text-lg leading-tight"
-                                                        style="color: var(--text-color);">0.00</div>
-                                                </div>
-                                                <div>
-                                                    <div class="text-[9px] text-zinc-400">VALUE</div>
-                                                    <div id="value-ONE" class="font-black text-lg leading-tight"
-                                                        style="color: var(--text-color);">$0.00</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- KIN -->
-                                <div id="card-KIN" onclick="window.open('https://x.com/OneKinCommunity?s=20', '_blank')"
-                                    class="mini-community-card flex-shrink-0 w-44 card p-4 rounded-3xl cursor-pointer border border-purple-500/10 shadow-md"
-                                    style="background: var(--card-bg-color, rgba(30, 5, 51, 0.95)) ;">
-                                    <div class="flex flex-col items-center text-center">
-                                        <img src="/assets/images/webp/coin-kin.webp" alt="KIN"
-                                            class="token-icon w-16 h-16 rounded-2xl shadow-md mb-4">
-                                        <span
-                                            class="uppercase text-[9px] tracking-widest text-purple-600 dark:text-purple-400 font-bold">ONE
-                                            KIN • COMMUNITY</span>
-                                        <div class="text-2xl font-bold mt-1" style="color: var(--text-color);">KIN</div>
-                                        <div class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">KIN</div>
-
-                                        <div class="mt-6 w-full">
-                                            <div
-                                                class="text-[10px] uppercase text-zinc-400 dark:text-zinc-500 font-bold tracking-wider">
-                                                TOKEN PRICE</div>
-                                            <div id="price-KIN"
-                                                class="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-                                                Fetching...</div>
-                                            <div id="price-currency-KIN"
-                                                class="text-sm font-semibold text-emerald-400/90 mt-0.5">CAD</div>
-                                            <div
-                                                class="text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center justify-center gap-1 mt-1">
-                                                +0.9% <span class="text-[10px] opacity-70">24h</span>
-                                            </div>
-                                        </div>
-
-                                        <!-- SWAP WITH SOL -->
-                                        <button type="button" onclick="event.stopPropagation(); openGiddySwapModal('community', 'KIN')"
-                                            class="mt-4 w-full py-2 rounded-xl border border-purple-500/40 text-xs font-bold uppercase tracking-wider text-purple-300 hover:bg-purple-600/20 transition-colors">
-                                            <i class="fas fa-right-left"></i> Swap
-                                        </button>
-
-                                        <!-- MY BALANCES -->
-                                        <div class="mt-5 pt-3 border-t border-purple-500/30 w-full">
-                                            <div
-                                                class="text-[10px] uppercase text-zinc-400 font-semibold tracking-wider mb-2 text-center">
-                                                MY BALANCES
-                                            </div>
-                                            <div class="grid grid-cols-2 gap-3 text-center items-start">
-                                                <div>
-                                                    <div class="text-[9px] text-zinc-400">QTY</div>
-                                                    <div id="qty-KIN" class="font-bold text-lg leading-tight"
-                                                        style="color: var(--text-color);">0.00</div>
-                                                </div>
-                                                <div>
-                                                    <div class="text-[9px] text-zinc-400">VALUE</div>
-                                                    <div id="value-KIN" class="font-black text-lg leading-tight"
-                                                        style="color: var(--text-color);">$0.00</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- DOBBY -->
-                                <div id="card-DOBBY" onclick="window.open('https://x.com/Dobby_Coin?s=20', '_blank')"
-                                    class="mini-community-card flex-shrink-0 w-44 card p-4 rounded-3xl cursor-pointer border border-purple-500/10 shadow-md"
-                                    style="background: var(--card-bg-color, rgba(30, 5, 51, 0.95)) ;">
-                                    <div class="flex flex-col items-center text-center">
-                                        <img src="/assets/images/webp/coin-dobby.webp" alt="DOBBY"
-                                            class="token-icon w-16 h-16 rounded-2xl shadow-md mb-4">
-                                        <span
-                                            class="uppercase text-[9px] tracking-widest text-purple-600 dark:text-purple-400 font-bold">ONE
-                                            KIN • COMMUNITY</span>
-                                        <div class="text-2xl font-bold mt-1" style="color: var(--text-color);">DOBBY
-                                        </div>
-                                        <div class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">DOBBY</div>
-
-                                        <div class="mt-6 w-full">
-                                            <div
-                                                class="text-[10px] uppercase text-zinc-400 dark:text-zinc-500 font-bold tracking-wider">
-                                                TOKEN PRICE</div>
-                                            <div id="price-DOBBY" class="text-2xl font-black"
-                                                style="color: var(--text-color);">Fetching...</div>
-                                            <div id="price-currency-DOBBY"
-                                                class="text-sm font-semibold text-emerald-400/90 mt-0.5">CAD</div>
-                                            <div
-                                                class="text-amber-600 dark:text-amber-400 text-xs font-semibold flex items-center justify-center gap-1 mt-1">
-                                                -0.4% <span class="text-[10px] opacity-70">24h</span>
-                                            </div>
-                                        </div>
-
-                                        <!-- SWAP WITH SOL -->
-                                        <button type="button" onclick="event.stopPropagation(); openGiddySwapModal('community', 'DOBBY')"
-                                            class="mt-4 w-full py-2 rounded-xl border border-purple-500/40 text-xs font-bold uppercase tracking-wider text-purple-300 hover:bg-purple-600/20 transition-colors">
-                                            <i class="fas fa-right-left"></i> Swap
-                                        </button>
-
-                                        <!-- MY BALANCES -->
-                                        <div class="mt-5 pt-3 border-t border-purple-500/30 w-full">
-                                            <div
-                                                class="text-[10px] uppercase text-zinc-400 font-semibold tracking-wider mb-2 text-center">
-                                                MY BALANCES
-                                            </div>
-                                            <div class="grid grid-cols-2 gap-3 text-center items-start">
-                                                <div>
-                                                    <div class="text-[9px] text-zinc-400">QTY</div>
-                                                    <div id="qty-DOBBY" class="font-bold text-lg leading-tight"
-                                                        style="color: var(--text-color);">0.00</div>
-                                                </div>
-                                                <div>
-                                                    <div class="text-[9px] text-zinc-400">VALUE</div>
-                                                    <div id="value-DOBBY" class="font-black text-lg leading-tight"
-                                                        style="color: var(--text-color);">$0.00</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- MYLO -->
-                                <div id="card-MYLO" onclick="window.open('https://x.com/MYLOCAT_?s=20', '_blank')"
-                                    class="mini-community-card flex-shrink-0 w-44 card p-4 rounded-3xl cursor-pointer border border-purple-500/10 shadow-md"
-                                    style="background: var(--card-bg-color, rgba(30, 5, 51, 0.95)) ;">
-                                    <div class="flex flex-col items-center text-center">
-                                        <img src="/assets/images/webp/coin-mylo.webp" alt="MYLO"
-                                            class="token-icon w-16 h-16 rounded-2xl shadow-md mb-4">
-                                        <span
-                                            class="uppercase text-[9px] tracking-widest text-purple-600 dark:text-purple-400 font-bold">ONE
-                                            KIN • COMMUNITY</span>
-                                        <div class="text-2xl font-bold mt-1" style="color: var(--text-color);">MYLO
-                                        </div>
-                                        <div class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">MYLOCAT</div>
-
-                                        <div class="mt-6 w-full">
-                                            <div
-                                                class="text-[10px] uppercase text-zinc-400 dark:text-zinc-500 font-bold tracking-wider">
-                                                TOKEN PRICE</div>
-                                            <div id="price-MYLO"
-                                                class="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-                                                Fetching...</div>
-                                            <div id="price-currency-MYLO"
-                                                class="text-sm font-semibold text-emerald-400/90 mt-0.5">CAD</div>
-                                            <div
-                                                class="text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center justify-center gap-1 mt-1">
-                                                +2.3% <span class="text-[10px] opacity-70">24h</span>
-                                            </div>
-                                        </div>
-
-                                        <!-- SWAP WITH SOL -->
-                                        <button type="button" onclick="event.stopPropagation(); openGiddySwapModal('community', 'MYLO')"
-                                            class="mt-4 w-full py-2 rounded-xl border border-purple-500/40 text-xs font-bold uppercase tracking-wider text-purple-300 hover:bg-purple-600/20 transition-colors">
-                                            <i class="fas fa-right-left"></i> Swap
-                                        </button>
-
-                                        <!-- MY BALANCES -->
-                                        <div class="mt-5 pt-3 border-t border-purple-500/30 w-full">
-                                            <div
-                                                class="text-[10px] uppercase text-zinc-400 font-semibold tracking-wider mb-2 text-center">
-                                                MY BALANCES
-                                            </div>
-                                            <div class="grid grid-cols-2 gap-3 text-center items-start">
-                                                <div>
-                                                    <div class="text-[9px] text-zinc-400">QTY</div>
-                                                    <div id="qty-MYLO" class="font-bold text-lg leading-tight"
-                                                        style="color: var(--text-color);">0.00</div>
-                                                </div>
-                                                <div>
-                                                    <div class="text-[9px] text-zinc-400">VALUE</div>
-                                                    <div id="value-MYLO" class="font-black text-lg leading-tight"
-                                                        style="color: var(--text-color);">$0.00</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- DUNO -->
-                                <div id="card-DUNO" onclick="window.open('https://x.com/dunoglobal?s=20', '_blank')"
-                                    class="mini-community-card flex-shrink-0 w-44 card p-4 rounded-3xl cursor-pointer border border-purple-500/10 shadow-md"
-                                    style="background: var(--card-bg-color, rgba(30, 5, 51, 0.95)) ;">
-                                    <div class="flex flex-col items-center text-center">
-                                        <img src="/assets/images/webp/coin-duno.webp" alt="DUNO"
-                                            class="token-icon w-16 h-16 rounded-2xl shadow-md mb-4">
-                                        <span
-                                            class="uppercase text-[9px] tracking-widest text-purple-600 dark:text-purple-400 font-bold">ONE
-                                            KIN • COMMUNITY</span>
-                                        <div class="text-2xl font-bold mt-1" style="color: var(--text-color);">DUNO
-                                        </div>
-                                        <div class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">DUNO</div>
-
-                                        <div class="mt-6 w-full">
-                                            <div
-                                                class="text-[10px] uppercase text-zinc-400 dark:text-zinc-500 font-bold tracking-wider">
-                                                TOKEN PRICE</div>
-                                            <div id="price-DUNO"
-                                                class="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-                                                Fetching...</div>
-                                            <div id="price-currency-DUNO"
-                                                class="text-sm font-semibold text-emerald-400/90 mt-0.5">CAD</div>
-                                            <div
-                                                class="text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center justify-center gap-1 mt-1">
-                                                +4.1% <span class="text-[10px] opacity-70">24h</span>
-                                            </div>
-                                        </div>
-
-                                        <!-- SWAP WITH SOL -->
-                                        <button type="button" onclick="event.stopPropagation(); openGiddySwapModal('community', 'DUNO')"
-                                            class="mt-4 w-full py-2 rounded-xl border border-purple-500/40 text-xs font-bold uppercase tracking-wider text-purple-300 hover:bg-purple-600/20 transition-colors">
-                                            <i class="fas fa-right-left"></i> Swap
-                                        </button>
-
-                                        <!-- MY BALANCES -->
-                                        <div class="mt-5 pt-3 border-t border-purple-500/30 w-full">
-                                            <div
-                                                class="text-[10px] uppercase text-zinc-400 font-semibold tracking-wider mb-2 text-center">
-                                                MY BALANCES
-                                            </div>
-                                            <div class="grid grid-cols-2 gap-3 text-center items-start">
-                                                <div>
-                                                    <div class="text-[9px] text-zinc-400">QTY</div>
-                                                    <div id="qty-DUNO" class="font-bold text-lg leading-tight"
-                                                        style="color: var(--text-color);">0.00</div>
-                                                </div>
-                                                <div>
-                                                    <div class="text-[9px] text-zinc-400">VALUE</div>
-                                                    <div id="value-DUNO" class="font-black text-lg leading-tight"
-                                                        style="color: var(--text-color);">$0.00</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- CPT -->
-                                <div id="card-CPT" onclick="window.open('https://x.com/CaptTrench?s=20', '_blank')"
-                                    class="mini-community-card flex-shrink-0 w-44 card p-4 rounded-3xl cursor-pointer border border-purple-500/10 shadow-md"
-                                    style="background: var(--card-bg-color, rgba(30, 5, 51, 0.95)) ;">
-                                    <div class="flex flex-col items-center text-center">
-                                        <img src="/assets/images/webp/coin-cpt.webp" alt="CPT"
-                                            class="token-icon w-16 h-16 rounded-2xl shadow-md mb-4">
-                                        <span
-                                            class="uppercase text-[9px] tracking-widest text-purple-600 dark:text-purple-400 font-bold">ONE
-                                            KIN • COMMUNITY</span>
-                                        <div class="text-2xl font-bold mt-1" style="color: var(--text-color);">CPT</div>
-                                        <div class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">CAPTAIN TRENCH
-                                        </div>
-
-                                        <div class="mt-6 w-full">
-                                            <div
-                                                class="text-[10px] uppercase text-zinc-400 dark:text-zinc-500 font-bold tracking-wider">
-                                                TOKEN PRICE</div>
-                                            <div id="price-CPT"
-                                                class="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-                                                Fetching...</div>
-                                            <div id="price-currency-CPT"
-                                                class="text-sm font-semibold text-emerald-400/90 mt-0.5">CAD</div>
-                                            <div
-                                                class="text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center justify-center gap-1 mt-1">
-                                                +0.7% <span class="text-[10px] opacity-70">24h</span>
-                                            </div>
-                                        </div>
-
-                                        <!-- SWAP WITH SOL -->
-                                        <button type="button" onclick="event.stopPropagation(); openGiddySwapModal('community', 'CPT')"
-                                            class="mt-4 w-full py-2 rounded-xl border border-purple-500/40 text-xs font-bold uppercase tracking-wider text-purple-300 hover:bg-purple-600/20 transition-colors">
-                                            <i class="fas fa-right-left"></i> Swap
-                                        </button>
-
-                                        <!-- MY BALANCES -->
-                                        <div class="mt-5 pt-3 border-t border-purple-500/30 w-full">
-                                            <div
-                                                class="text-[10px] uppercase text-zinc-400 font-semibold tracking-wider mb-2 text-center">
-                                                MY BALANCES
-                                            </div>
-                                            <div class="grid grid-cols-2 gap-3 text-center items-start">
-                                                <div>
-                                                    <div class="text-[9px] text-zinc-400">QTY</div>
-                                                    <div id="qty-CPT" class="font-bold text-lg leading-tight"
-                                                        style="color: var(--text-color);">0.00</div>
-                                                </div>
-                                                <div>
-                                                    <div class="text-[9px] text-zinc-400">VALUE</div>
-                                                    <div id="value-CPT" class="font-black text-lg leading-tight"
-                                                        style="color: var(--text-color);">$0.00</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- SINU -->
-                                <div id="card-SINU" onclick="window.open('https://x.com/Sock_Inu?s=20', '_blank')"
-                                    class="mini-community-card flex-shrink-0 w-44 card p-4 rounded-3xl cursor-pointer border border-purple-500/10 shadow-md"
-                                    style="background: var(--card-bg-color, rgba(30, 5, 51, 0.95)) ;">
-                                    <div class="flex flex-col items-center text-center">
-                                        <img src="/assets/images/webp/coin-sinu.webp" alt="SINU"
-                                            class="token-icon w-16 h-16 rounded-2xl shadow-md mb-4">
-                                        <span
-                                            class="uppercase text-[9px] tracking-widest text-purple-600 dark:text-purple-400 font-bold">ONE
-                                            KIN • COMMUNITY</span>
-                                        <div class="text-2xl font-bold mt-1" style="color: var(--text-color);">SINU
-                                        </div>
-                                        <div class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">SOCK INU</div>
-
-                                        <div class="mt-6 w-full">
-                                            <div
-                                                class="text-[10px] uppercase text-zinc-400 dark:text-zinc-500 font-bold tracking-wider">
-                                                TOKEN PRICE</div>
-                                            <div id="price-SINU" class="text-2xl font-black"
-                                                style="color: var(--text-color);">Fetching...</div>
-                                            <div id="price-currency-SINU"
-                                                class="text-sm font-semibold text-emerald-400/90 mt-0.5">CAD</div>
-                                            <div
-                                                class="text-amber-600 dark:text-amber-400 text-xs font-semibold flex items-center justify-center gap-1 mt-1">
-                                                0.0% <span class="text-[10px] opacity-70">24h</span>
-                                            </div>
-                                        </div>
-
-                                        <!-- SWAP WITH SOL -->
-                                        <button type="button" onclick="event.stopPropagation(); openGiddySwapModal('community', 'SINU')"
-                                            class="mt-4 w-full py-2 rounded-xl border border-purple-500/40 text-xs font-bold uppercase tracking-wider text-purple-300 hover:bg-purple-600/20 transition-colors">
-                                            <i class="fas fa-right-left"></i> Swap
-                                        </button>
-
-                                        <!-- MY BALANCES -->
-                                        <div class="mt-5 pt-3 border-t border-purple-500/30 w-full">
-                                            <div
-                                                class="text-[10px] uppercase text-zinc-400 font-semibold tracking-wider mb-2 text-center">
-                                                MY BALANCES
-                                            </div>
-                                            <div class="grid grid-cols-2 gap-3 text-center items-start">
-                                                <div>
-                                                    <div class="text-[9px] text-zinc-400">QTY</div>
-                                                    <div id="qty-SINU" class="font-bold text-lg leading-tight"
-                                                        style="color: var(--text-color);">0.00</div>
-                                                </div>
-                                                <div>
-                                                    <div class="text-[9px] text-zinc-400">VALUE</div>
-                                                    <div id="value-SINU" class="font-black text-lg leading-tight"
-                                                        style="color: var(--text-color);">$0.00</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div><!-- End of Community Tokens Accordion -->
-
-                <!-- WORLDWIDE CURRENCIES ACCORDION HEADER -->
-                <div class="mb-6">
-                    <div id="worldwide-header" onclick="toggleWorldwideCurrencies()"
-                        class="card p-6 cursor-pointer flex items-center justify-between border-2 border-cyan-400 rounded-3xl"
-                        style="background: var(--card-bg-color, rgba(30, 5, 51, 0.95));">
-
-                        <div class="flex items-center gap-5 w-full justify-start">
-
-                            <!-- Icon -->
-                            <div
-                                class="w-14 h-14 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-2xl flex items-center justify-center shadow-inner ring-2 ring-offset-2 ring-offset-purple-950 ring-cyan-400 flex-shrink-0 overflow-hidden">
-                                <img src="/assets/images/webp/global-case.webp" alt="Worldwide Currencies"
-                                    class="w-full h-full object-cover">
-                            </div>
-
-                            <!-- Text Content -->
-                            <div class="flex flex-col justify-center items-start text-left">
-
-                                <!-- Changed from yellow to blue/teal gradient -->
-                                <span class="uppercase text-sm tracking-[3px] font-black 
-                             bg-gradient-to-r from-cyan-400 via-teal-400 to-blue-400 
-                             bg-clip-text text-transparent">
-                                    SOLANA
-                                </span>
-
-                                <h3 class="text-3xl font-black tracking-tighter leading-tight text-white normal-case"
-                                    style="color: var(--text-color, #ffffff);">
-                                    Worldwide Currencies
-                                </h3>
-
-                                <p class="text-cyan-300 text-sm flex items-center gap-2 mt-0.5 font-bold">
-                                    <span class="inline-block w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></span>
-                                    Money around the globe
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Expand Icon -->
-                        <div id="worldwide-expand-icon"
-                            class="text-4xl text-cyan-400 transition-transform duration-500 flex-shrink-0">
-                            ▼
-                        </div>
-                    </div>
-
-                    <!-- Content Area (hidden by default) - Updated to match community cards styling -->
-                    <div id="worldwide-content" class="overflow-hidden transition-all duration-500"
-                        style="max-height: 0px;">
-                        <div class="card p-6 mt-2 rounded-3xl border border-cyan-500/30"
-                            style="background: var(--card-bg-color, rgba(30, 5, 51, 0.95));">
-                            <p style="color: var(--text-color);">Your favorite currencies from around the world are
-                                coming soon.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Added normal-case to break any parent styles -->
-                <h1 class="text-4xl sm:text-5xl font-extrabold text-left ml-4 mb-5 tracking-tight normal-case"
-                    style="color: var(--text-color) ;">Top Currencies</h1>
-
-                <!-- SOLANA & USDC SECTION -->
-                <div class="mb-6">
-                    <div class="relative">
-                        <!-- Canopy Header -->
-                        <div
-                            class="h-14 bg-gradient-to-r from-purple-600 via-fuchsia-500 to-cyan-400 rounded-t-3xl flex items-center px-6">
-                            <span class="text-white font-bold text-lg tracking-tight">Get Started with New Money.</span>
-                        </div>
-
-                        <!-- SOL Token Card - Joined to header -->
-                        <div class="card p-5 cursor-pointer token-card -mt-1 rounded-t-none">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="card-content flex-1">
-                                    <span
-                                        class="uppercase text-[10px] sm:text-xs tracking-widest text-purple-300 block font-semibold leading-tight">SOLANA</span>
-                                    <div class="flex items-center gap-3 mt-1">
-                                        <div class="text-3xl sm:text-4xl font-bold" style="color: var(--text-color);">
-                                            SOL</div>
-                                        <div class="flex gap-1.5 ml-2">
-                                            <!-- BUY SOL opens On-Off Ramp -->
-                                            <button onclick="openOnOffRampModal('default'); event.stopPropagation();"
-                                                class="w-14 py-1 flex justify-center items-center bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl transition-all">Buy</button>
-                                            <button onclick="openGiddySwapModal('sell-sol'); event.stopPropagation();"
-                                                class="w-14 py-1 flex justify-center items-center bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-bold rounded-xl transition-all">
-                                                Sell
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="mt-3 card-content border-t border-purple-950/40 pt-2">
-                                        <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
-                                            PRICE PER COIN</div>
-                                        <div id="price-SOL" class="text-xl text-zinc-400 font-mono">Fetching...</div>
-                                        <div class="text-sm text-green-400 font-medium">24 hr: +3.12%</div>
-                                    </div>
-
-                                    <div class="mt-6">
-                                        <div
-                                            class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mt-3">
-                                            MY QUANTITY</div>
-                                        <div id="qty-SOL" class="text-base font-bold font-mono"
-                                            style="color: var(--text-color); opacity: 0.9;">—</div>
-
-                                        <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
-                                            MY VALUE</div>
-                                        <div id="value-SOL"
-                                            class="text-3xl sm:text-4xl font-black tracking-tight mb-0.5"
-                                            style="color: var(--text-color);">$0.00 CAD</div>
-                                    </div>
-                                </div>
-                                <div class="flex-shrink-0">
-                                    <img src="/assets/images/webp/sol-case.webp" alt="SOL" class="token-icon">
-                                </div>
-                            </div>
-                            <div class="mt-6 text-left">
-                                <a href="https://www.coingecko.com/en/coins/solana" target="_blank"
-                                    onclick="event.stopPropagation();"
-                                    class="text-purple-400 hover:text-purple-300 text-sm inline-flex items-center gap-1 font-semibold transition-colors">
-                                    Token Price Details →
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- USDC SECTION -->
-                <div class="mb-10">
-                    <div class="relative">
-                        <!-- Canopy Header -->
-                        <div
-                            class="h-14 bg-gradient-to-r from-purple-600 via-pink-500 to-cyan-400 rounded-t-3xl flex items-center px-6">
-                            <span class="text-white font-bold text-lg tracking-tight">Cash Out to Dollars.</span>
-                        </div>
-
-                        <!-- USDC Token Card - Joined to header -->
-                        <div class="card p-5 cursor-pointer token-card -mt-1 rounded-t-none">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="card-content flex-1">
-                                    <span
-                                        class="uppercase text-[10px] sm:text-xs tracking-widest text-purple-300 block font-semibold leading-tight">US
-                                        DOLLAR COIN</span>
-                                    <div class="flex items-center gap-3 mt-1">
-                                        <div class="text-3xl sm:text-4xl font-bold" style="color: var(--text-color);">
-                                            USDC</div>
-                                        <div class="flex gap-1.5 ml-2">
-                                            <!-- BUY USDC remains the same (swap modal) -->
-                                            <button onclick="openGiddySwapModal('usdc-buy'); event.stopPropagation();"
-                                                class="w-14 py-1 flex justify-center items-center bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl transition-all">
-                                                Buy
-                                            </button>
-                                            <!-- SELL USDC now opens On-Off Ramp Modal with USDC Sell mode -->
-                                            <button onclick="openOnOffRampModal('usdc-sell'); event.stopPropagation();"
-                                                class="w-14 py-1 flex justify-center items-center bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-bold rounded-xl transition-all">Sell</button>
-                                        </div>
-                                    </div>
-                                    <div class="mt-3 card-content border-t border-purple-950/40 pt-2">
-                                        <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
-                                            PRICE PER TOKEN</div>
-                                        <div id="price-USDC" class="text-xl text-zinc-400 font-mono">Fetching...</div>
-                                        <div class="text-sm text-zinc-500 font-medium">24 hr: 0.00%</div>
-                                    </div>
-
-                                    <div class="mt-6">
-                                        <div
-                                            class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mt-3">
-                                            MY QUANTITY</div>
-                                        <div id="qty-USDC" class="text-base font-bold font-mono"
-                                            style="color: var(--text-color); opacity: 0.9;">—</div>
-
-                                        <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
-                                            MY VALUE</div>
-                                        <div id="value-USDC"
-                                            class="text-3xl sm:text-4xl font-black tracking-tight mb-0.5"
-                                            style="color: var(--text-color);">$0.00 CAD</div>
-                                    </div>
-                                </div>
-                                <div class="flex-shrink-0">
-                                    <img src="/assets/images/webp/usdc-case.webp" alt="USDC" class="token-icon">
-                                </div>
-                            </div>
-                            <div class="mt-6 text-left">
-                                <a href="https://www.coingecko.com/en/coins/usd-coin" target="_blank"
-                                    onclick="event.stopPropagation();"
-                                    class="text-purple-400 hover:text-purple-300 text-sm inline-flex items-center gap-1 font-semibold transition-colors">
-                                    Token Price Details →
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div><!-- End of USDC Section -->
-            </div><!-- End of Main Wallet Section -->
-        </div><!-- End of Main Content -->
-    </div> <!-- End of wrapper -->
-
-    <!-- Bottom Nav -->
-    <nav class="bottom-nav">
-        <div class="nav-item" onclick="window.location.href='https://docs.ofidcrypt.com'">
-            <i class="fas fa-question-circle"></i>
-            <span>Ask Giddy</span>
-        </div>
-        <div class="nav-item" onclick="window.location.href='https://shop.giddys.ca/'"><i class="fas fa-shopping-bag"></i>Shop
-        </div>
-        <div class="nav-item" onclick="window.location.href='https://blinko.giddys.ca/'"><i class="fas fa-gamepad"></i>Play
-            Blinko!</div>
-        <div class="nav-item active" onclick="window.location.href='https://wallet.giddys.ca/'"><i class="fas fa-wallet"></i>Wallet
-        </div>
-        <div class="nav-item" onclick="window.location.href='https://giddys.ca/cashlinks.html'"><i class="fas fa-circle-notch"></i>Wheel
-        </div>
-    </nav>
-
-    <!-- REDEEM MODAL -->
-    <div id="redeem-modal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeModal('redeem')">&times;</span>
-
-            <h2 class="text-2xl font-black tracking-tight mb-6">REDEEM CODE</h2>
-
-            <form id="redeem-form">
-
-                <!-- Code Input + QR Button -->
-                <div class="mb-4 text-left">
-                    <div class="flex items-center gap-2">
-                        <input type="text" id="redeem-input" placeholder="Enter 13-digit code" maxlength="13"
-                            pattern="[0-9]{13}" title="Please enter exactly 13 digits"
-                            style="text-align: left !important;"
-                            class="flex-1 px-4 py-3 rounded-2xl border border-[#6b21a8] bg-[#1a0f2e] text-white text-left focus:outline-none focus:border-[#a855f7]">
-
-                        <!-- QR Button -->
-                        <button type="button" id="redeem-qr-btn"
-                            class="w-11 h-11 flex-shrink-0 flex items-center justify-center self-center mb-0 rounded-xl border-none bg-[var(--button-bg-color)] text-[var(--button-text-color)] shadow-md hover:shadow-lg hover:bg-[var(--button-hover-bg-color)] transition-all active:scale-95"
-                            onclick="scanQRCode()">
-                            <i class="fas fa-qrcode text-2xl"></i>
-                        </button>
-                    </div>
-
-                    <!-- Helper message -->
-                    <div id="scan-helper" class="text-xs text-[#a1a1aa] dark:text-zinc-500 mt-1.5 text-center hidden">
-                        Scan &amp; Send Features coming Soon!
-                    </div>
-                </div>
-
-                <!-- Digital Gift Card Image -->
-                <div class="flex justify-center mb-4">
-                    <img src="/assets/images/webp/digital-gift-card-expb.webp" alt="Digital Gift Card - eXPB"
-                        class="max-w-[180px] h-auto rounded-2xl shadow-lg">
-                </div>
-
-                <!-- Wallet Address -->
-                <div class="mb-3 text-left">
-                    <input type="text" id="wallet-address" placeholder="Wallet Address"
-                        style="text-align: left !important;"
-                        class="w-full px-4 py-3 rounded-2xl border border-[#6b21a8] bg-[#1a0f2e] text-white text-left focus:outline-none focus:border-[#a855f7]">
-
-                    <div class="mt-1.5 text-center">
-                        <span id="manual-address-link" onclick="toggleAddressMode()"
-                            class="text-[#a1a1aa] text-xs cursor-pointer hover:text-blue-400 transition-colors flex items-center justify-center gap-1">
-                            <span id="address-mode-text">➕ Use connected wallet</span>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Message Area -->
-                <div id="redeem-message" class="min-h-[20px] text-sm mt-2"></div>
-
-                <!-- Main Redeem Button -->
-                <button type="submit" id="redeem-submit-btn"
-                    class="w-full mt-5 mb-0 py-4 text-lg font-bold text-white rounded-full flex items-center justify-center leading-none transition-all active:scale-[0.985] bg-gradient-to-r from-[#9333ea] to-[#ec4899] hover:opacity-90">
-                    REDEEM
-                </button>
-
-                <!-- OR Divider -->
-                <div class="flex items-center justify-center my-5">
-                    <div class="flex-1 h-px bg-[var(--button-border-color)] opacity-30"></div>
-                    <span class="px-4 text-sm text-[var(--button-text-color)] opacity-70">or</span>
-                    <div class="flex-1 h-px bg-[var(--button-border-color)] opacity-30"></div>
-                </div>
-
-                <!-- Redeem in Kinnected -->
-                <button type="button" onclick="redeemInKinnected()" class="w-full py-3.5 text-base font-semibold rounded-full border-2 border-[var(--button-border-color)] 
-                       bg-[var(--button-bg-color)] text-[var(--button-text-color)] 
-                       hover:bg-[var(--button-hover-bg-color)] transition-all">
-                    Redeem in Kinnected
-                </button>
-
-                <div class="mt-6 flex justify-center">
-                    <a href="#" onclick="refreshRedeemModal(); return false;"
-                        class="no-style-link flex items-center gap-1.5 text-[#a1a1aa] hover:text-blue-400 transition-colors">
-                        <i class="fas fa-sync-alt"></i>
-                        <span>Refresh</span>
-                    </a>
-                </div>
-
-            </form>
-
-            <!-- Powered by Kinnected -->
-            <p class="text-center text-zinc-400 text-xs mt-6 tracking-wide">
-                Powered by
-                <a href="https://kinnected-links.com"
-                    class="font-semibold text-[var(--link-color,#a855f7)] hover:text-[#c026d3] hover:underline transition-colors">
-                    Kinnected</a>
-                • Secure • Instant
-            </p>
-        </div>
-    </div>
-
-    <style>
-        /* === REDEEM MODAL ENHANCEMENTS === */
-        #redeem-modal .modal-content {
-            width: 340px;
-            padding: 28px 24px 24px;
-        }
-
-        @media (min-width: 768px) {
-            #redeem-modal .modal-content {
-                width: 380px;
-            }
-        }
-
-        /* Input focus styling */
-        #redeem-modal input:focus {
-            border-color: #a855f7;
-            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
-        }
-
-        /* QR Button */
-        #redeem-modal .qr-btn {
-            transition: all 0.2s ease;
-        }
-
-        #redeem-modal .qr-btn:hover {
-            transform: scale(1.05);
-        }
-
-        /* Kinnected outlined button */
-        #redeem-modal button.border-2 {
-            transition: all 0.2s ease;
-        }
-
-        #redeem-modal button.border-2:hover {
-            background-color: rgba(107, 33, 168, 0.25);
-            border-color: #7e22ce;
-        }
-    </style>
-
-    <!-- CONNECT / GET A WALLET MODAL (filled by wallet.js) -->
-    <div id="create-signin-modal" class="modal"
-        onclick="if (event.target.id === 'create-signin-modal') closeCreateSignInModal()">
-        <div class="modal-content"
-            style="max-width: 380px; width: 92%; padding: 32px 28px; text-align: center; border-radius: 24px;">
-
-            <!-- Logo -->
-            <div class="flex justify-center mb-6">
-                <div
-                    class="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center shadow-lg">
-                    <img src="/assets/images/webp/giddy-key-logo-2.webp" alt="Giddy Key"
-                        class="w-14 h-14 object-contain">
-                </div>
-            </div>
-
-            <!-- Title & Subtitle -->
-            <h2 class="text-3xl font-bold tracking-tight mb-2" style="color: var(--text-color);">Connect a wallet</h2>
-            <p class="text-zinc-400 text-sm mb-6 px-4">
-                Your Giddy Key Wallet works with the wallet app you already use. You keep your own keys.
-            </p>
-
-            <!-- Wallets found in this browser -->
-            <div id="wallet-choice-list"></div>
-
-            <!-- No wallet yet -->
-            <div class="h-px bg-gradient-to-r from-transparent via-purple-400/30 to-transparent my-5"></div>
-            <p class="text-zinc-300 text-sm font-semibold mb-1">No wallet yet?</p>
-            <p class="text-zinc-400 text-xs mb-4 px-2">
-                Get one of these, write your recovery phrase on paper and keep it offline, then come back and tap Connect.
-            </p>
-            <div id="get-wallet-list"></div>
-
-            <button onclick="closeCreateSignInModal()" class="text-xs text-zinc-500 hover:text-zinc-300 mt-2">Close</button>
-        </div>
-    </div>
-
-    <!-- SMART VALUE LOCK MODAL -->
-    <div id="value-lock-modal" class="modal">
-        <div class="modal-content" style="width: 340px; max-width: 92vw; padding: 18px 16px;">
-
-            <!-- Top Bar -->
-            <div class="flex items-center justify-between mb-6">
-                <div id="modal-top-heading" class="text-lg font-semibold tracking-tight"
-                    style="color: var(--text-color); opacity: 0.85;">
-                    Swap Bouncy Ball <span class="text-purple-400">⟶</span> Giddy
-                </div>
-
-                <span onclick="closeValueLockModal()" class="text-3xl text-zinc-400 hover:text-white cursor-pointer transition-colors 
-                   flex items-center justify-center w-8 h-8 -mt-0.5 leading-none">
-                    ×
-                </span>
-            </div>
-
-            <div class="flex gap-4">
-
-                <!-- LEFT COLUMN -->
-                <div class="flex-1 min-w-0">
-
-                    <!-- LOCK SECTION -->
-                    <div id="lock-section" class="mode-section mb-7">
-                        <div class="flex items-center gap-2 mb-3">
-                            <span class="text-2xl">🔒</span>
-                            <span id="lock-heading" class="font-bold text-lg tracking-tight"
-                                style="color: var(--text-color);">Lock Value</span>
-                        </div>
-                        <div class="grid grid-cols-4 gap-1">
-                            <button onclick="selectPercent(this, 'lock')" class="lock-percent-btn">25</button>
-                            <button onclick="selectPercent(this, 'lock')" class="lock-percent-btn">50</button>
-                            <button onclick="selectPercent(this, 'lock')" class="lock-percent-btn">75</button>
-                            <button onclick="selectPercent(this, 'lock')" class="lock-percent-btn">100</button>
-                        </div>
-                        <div class="text-center -mt-1 mb-1">
-                            <span class="text-[10px] uppercase font-semibold tracking-widest text-zinc-400">PERCENTAGE
-                                (%)</span>
-                        </div>
-                    </div>
-
-                    <!-- DIVIDER -->
-                    <div class="h-px bg-gradient-to-r from-transparent via-purple-400/30 to-transparent my-6"></div>
-
-                    <!-- SWITCH SECTION -->
-                    <div id="switch-section" class="mode-section">
-                        <div class="flex items-center gap-2 mb-3">
-                            <span class="text-2xl">🔓</span>
-                            <span id="switch-heading" class="font-bold text-lg tracking-tight"
-                                style="color: var(--text-color);">Unlock Value</span>
-                        </div>
-                        <div class="grid grid-cols-4 gap-1">
-                            <button onclick="selectPercent(this, 'switch')" class="switch-percent-btn">25</button>
-                            <button onclick="selectPercent(this, 'switch')" class="switch-percent-btn">50</button>
-                            <button onclick="selectPercent(this, 'switch')" class="switch-percent-btn">75</button>
-                            <button onclick="selectPercent(this, 'switch')" class="switch-percent-btn">100</button>
-                        </div>
-                        <div class="text-center -mt-1 mb-1">
-                            <span class="text-[10px] uppercase font-semibold tracking-widest text-zinc-400">PERCENTAGE
-                                (%)</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- RIGHT INFO PANEL -->
-                <div
-                    class="w-36 flex-shrink-0 bg-[var(--card-bg-color,#1e0f33)] border border-purple-500/30 rounded-3xl p-5 flex flex-col justify-center shadow-inner min-h-[280px]">
-                    <div class="text-center">
-                        <!-- DYNAMIC IMAGE -->
-                        <img id="right-panel-image" src=""
-                            style="width: 100%; height: auto; border-radius: 12px; margin-bottom: 12px;"
-                            alt="Mode Icon">
-
-                        <div id="right-panel-label"
-                            class="text-[10px] uppercase font-bold tracking-widest text-purple-300 mb-3">
-                            QUANTITY TO LOCK
-                        </div>
-                        <div id="dynamic-quantity-display" class="text-4xl font-black mb-6"
-                            style="color: var(--text-color);">
-                            1126
-                        </div>
-
-                        <div class="pt-4 border-t border-purple-500/20">
-                            <div class="text-[10px] uppercase font-bold tracking-widest text-zinc-400 mb-1">CURRENT
-                                VALUE</div>
-                            <div id="current-value-display" class="text-3xl font-black text-emerald-400">
-                                $0.00 CAD
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- CONFIRM BUTTON -->
-            <button onclick="confirmValueLock()"
-                class="confirm-btn w-full mt-7 text-2xl font-black tracking-tight rounded-3xl text-white shadow-xl transition-all active:scale-[0.97]"
-                style="background: linear-gradient(to right, #9333ea, #ec4899);">
-                Confirm
-            </button>
-        </div>
-    </div>
-
-    <!-- GIDDY SWAP MODAL - Consistent Headings -->
-    <div id="giddy-swap-modal" class="modal hidden flex items-center justify-center fixed inset-0 bg-black/80 z-50">
-        <div class="modal-content" style="width: 340px; max-width: 92vw; padding: 18px 16px;">
-
-            <!-- Top Bar -->
-            <div class="flex items-center justify-between mb-6">
-                <div id="swap-modal-title" class="text-lg font-semibold tracking-tight"
-                    style="color: var(--text-color); opacity: 0.85;">
-                    Sell SOLANA for BOUNCY BALL
-                </div>
-                <span onclick="closeGiddySwapModal()"
-                    class="text-3xl text-zinc-400 hover:text-white cursor-pointer transition-colors flex items-center justify-center w-8 h-8 -mt-0.5 leading-none">
-                    ×
-                </span>
-            </div>
-
-            <div class="flex gap-4">
-
-                <!-- LEFT COLUMN -->
-                <div class="flex-1 min-w-0">
-
-                    <!-- UPPER SECTION -->
-                    <div id="buy-section" class="mode-section mb-7">
-                        <div class="flex items-center gap-2 mb-3">
-                            <span class="text-2xl">🔄</span>
-                            <span id="buy-heading" class="font-bold text-lg tracking-tight"
-                                style="color: var(--text-color);">
-                                Swap Solana
-                            </span>
-                        </div>
-                        <div class="grid grid-cols-4 gap-1">
-                            <button onclick="selectSwapPercent(this, 'buy')" class="buy-percent-btn">25</button>
-                            <button onclick="selectSwapPercent(this, 'buy')" class="buy-percent-btn">50</button>
-                            <button onclick="selectSwapPercent(this, 'buy')" class="buy-percent-btn">75</button>
-                            <button onclick="selectSwapPercent(this, 'buy')" class="buy-percent-btn">100</button>
-                        </div>
-                        <div class="text-center -mt-1 mb-1">
-                            <span class="text-[10px] uppercase font-semibold tracking-widest text-zinc-400">PERCENTAGE
-                                (%)</span>
-                        </div>
-                    </div>
-
-                    <!-- DIVIDER -->
-                    <div class="h-px bg-gradient-to-r from-transparent via-purple-400/30 to-transparent my-6"></div>
-
-                    <!-- LOWER SECTION -->
-                    <div id="sell-section" class="mode-section">
-                        <div class="flex items-center gap-2 mb-3">
-                            <span class="text-2xl">🔄</span>
-                            <span id="sell-heading" class="font-bold text-lg tracking-tight"
-                                style="color: var(--text-color);">
-                                Swap Giddy
-                            </span>
-                        </div>
-                        <div class="grid grid-cols-4 gap-1">
-                            <button onclick="selectSwapPercent(this, 'sell')" class="sell-percent-btn">25</button>
-                            <button onclick="selectSwapPercent(this, 'sell')" class="sell-percent-btn">50</button>
-                            <button onclick="selectSwapPercent(this, 'sell')" class="sell-percent-btn">75</button>
-                            <button onclick="selectSwapPercent(this, 'sell')" class="sell-percent-btn">100</button>
-                        </div>
-                        <div class="text-center -mt-1 mb-1">
-                            <span class="text-[10px] uppercase font-semibold tracking-widest text-zinc-400">PERCENTAGE
-                                (%)</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- RIGHT INFO PANEL -->
-                <div
-                    class="w-36 flex-shrink-0 bg-[var(--card-bg-color,#1e0f33)] border border-purple-500/30 rounded-3xl p-5 flex flex-col justify-center shadow-inner min-h-[280px]">
-                    <div class="text-center">
-                        <div class="text-[10px] uppercase font-bold tracking-widest text-purple-300 mb-3">
-                            ESTIMATED<br>SWAP AMOUNT
-                        </div>
-                        <div id="swap-quantity-display" class="text-4xl font-black mb-6"
-                            style="color: var(--text-color);">0.00</div>
-
-                        <div class="pt-4 border-t border-purple-500/20">
-                            <div class="text-[10px] uppercase font-bold tracking-widest text-zinc-400 mb-1">CURRENT
-                                VALUE</div>
-                            <div id="swap-value-display" class="text-3xl font-black text-emerald-400">$0.00 CAD</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- CONFIRM BUTTON -->
-            <button onclick="confirmGiddySwap()"
-                class="confirm-btn w-full mt-7 text-2xl font-black tracking-tight rounded-3xl text-white shadow-xl transition-all active:scale-[0.97]"
-                style="background: linear-gradient(to right, #9333ea, #ec4899);">
-                Confirm Swap
-            </button>
-        </div>
-    </div>
-
-    <!-- ON-OFF RAMP MODAL (Get Solana) -->
-    <div id="on-off-ramp-modal" class="modal hidden">
-        <div class="modal-content"
-            style="max-width: 380px; width: 92%; padding: 28px 24px; border-radius: 24px; text-align: center; position: relative;">
-
-            <!-- Logo -->
-            <div class="flex justify-center mb-6">
-                <div
-                    class="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center shadow-lg">
-                    <img src="/assets/images/webp/solana-rnd-300.webp" alt="Giddy Key" class="w-14 h-14 object-contain">
-                </div>
-            </div>
-
-            <!-- Title -->
-            <h2 class="text-3xl font-bold tracking-tight mb-2 text-white">GET SOLANA</h2>
-
-            <p class="text-zinc-400 text-sm mb-8 px-4 leading-relaxed">
-                Solana pays transaction fees on the Solana Network. It is the entry point to our perfect loop.
-            </p>
-
-            <!-- Buy from Exchange -->
-            <button onclick="buyFromExchange()"
-                class="w-full py-4 px-6 mb-4 rounded-2xl font-semibold text-lg bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white transition-all shadow-lg flex items-center justify-center">
-                BUY FROM EXCHANGE
-            </button>
-
-            <!-- Buy with USDC -->
-            <button onclick="buyWithUSDC()"
-                class="w-full py-4 px-6 rounded-2xl font-semibold text-lg border-2 border-zinc-700 hover:border-zinc-600 bg-zinc-800 hover:bg-zinc-700 text-white transition-all flex items-center justify-center gap-3">
-                <div
-                    class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                    $</div>
-                BUY WITH USDC
-            </button>
-
-            <div class="text-xs text-zinc-400 mt-4">
-                Swap your USDC or purchase fresh Solana.
-            </div>
-
-            <!-- Lower link with no-style-link class -->
-            <a href="#" onclick="showExchangeInfo(); return false;"
-                class="no-style-link block text-blue-400 text-sm mt-6">
-                What is an exchange?
-            </a>
-
-            <!-- Close Button with box-shadow none and hover red -->
-            <button onclick="closeOnOffRampModal()" style="box-shadow: none; text-decoration: none;"
-                class="absolute top-4 right-4 text-3xl text-zinc-400 hover:text-red-500 transition-colors">
-                ×
-            </button>
-        </div>
-    </div>
-
-    <!-- TRANSACTION SUCCESS MODAL -->
-    <div id="tx-success-modal" class="modal">
-        <div class="modal-content" style="width: 360px; max-width: 92vw; padding: 24px 20px; text-align: center;">
-            <div class="text-5xl mb-4">✅</div>
-            <h2 class="text-2xl font-bold tracking-tight mb-2" style="color: var(--text-color);">Swap Successful!</h2>
-
-            <div id="tx-router" class="text-purple-400 font-medium mb-4"></div>
-
-            <!-- Clean Link Box - Full consistent border + shadow -->
-            <div
-                class="border border-purple-500/40 hover:border-purple-400/60 rounded-2xl p-4 mb-6 transition-all shadow-md hover:shadow-lg">
-                <a id="tx-solscan-link" href="#" target="_blank"
-                    class="no-style-link text-emerald-400 hover:text-emerald-300 flex items-center gap-2 justify-center font-medium">
-                    <i class="fas fa-external-link-alt"></i>
-                    View Transaction on Solscan
-                </a>
-            </div>
-
-            <button onclick="closeTxSuccessModal()"
-                class="confirm-btn w-full text-2xl font-black tracking-tight rounded-3xl text-white shadow-xl transition-all active:scale-[0.97]"
-                style="background: linear-gradient(to right, #9333ea, #ec4899);">
-                Close
-            </button>
-        </div>
-    </div>
-
-    <!-- REDEEM SUCCESS MODAL (for wallet.html) -->
-    <div id="redeem-success-modal" class="modal">
-        <div class="modal-content"
-            style="width: 360px; max-width: 92vw; padding: 24px 20px; text-align: center; background: var(--card-bg-color, rgba(30, 5, 51, 0.98)); border-radius: 1.5rem;">
-            <div class="text-5xl mb-4">✅</div>
-            <h2 class="text-2xl font-bold tracking-tight mb-2" style="color: var(--text-color);">Redemption Successful!
-            </h2>
-
-            <div id="redeem-result-details"
-                class="text-left rounded-2xl p-5 mb-6 space-y-3 text-sm border border-purple-500/30 shadow-md"
-                style="background: var(--card-bg-color, #1a0f2e);">
-            </div>
-
-            <div
-                class="border border-purple-500/40 hover:border-purple-400/60 rounded-2xl p-4 mb-6 transition-all shadow-md hover:shadow-lg">
-                <a id="redeem-solscan-link" href="#" target="_blank"
-                    class="no-style-link text-emerald-400 hover:text-emerald-300 flex items-center gap-2 justify-center font-medium">
-                    <i class="fas fa-external-link-alt"></i>
-                    View Transaction on Solscan
-                </a>
-            </div>
-
-            <button onclick="closeRedeemSuccessModal()"
-                class="confirm-btn w-full py-4 text-2xl font-black tracking-tight rounded-3xl text-white shadow-xl transition-all active:scale-[0.97] flex items-center justify-center"
-                style="background: linear-gradient(to right, #9333ea, #ec4899); min-height: 68px;">
-                Close
-            </button>
-        </div>
-    </div>
-
-    <!-- MOBILE CLAIM BUBBLE - MATCHES CART BUBBLE PERFECTLY -->
-    <div id="mobileClaimBubble" onclick="claimBonus()" class="mobile-claim">
-        <span class="relative inline-flex">
-            <span class="text-2xl">🎁</span>
-        </span>
-        <span class="font-semibold">Claim $GIDDY</span>
-        <button onclick="event.stopPropagation(); dismissClaimBubble();" class="close-btn">
-            &times;
+<body data-page="wallet">
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="https://giddys.ca/" aria-label="Giddy's home">
+        <img src="/assets/images/webp/giddy-key-logo-2.webp" alt="" width="36" height="36">
+        Giddy Key
+      </a>
+      <div class="acct-wrap">
+        <button class="acct" id="addWalletBtn" type="button" aria-haspopup="true" aria-controls="walletDropdown">
+          <i></i><span id="walletBtnText">ADD WALLET</span>
+          <svg id="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
+        <div class="wdrop hidden" id="walletDropdown">
+          <button type="button" id="connectOption" onclick="connectWallet()">Connect wallet</button>
+          <div id="createSignInContainer"><button type="button" onclick="openCreateSignInModal()">Get a wallet</button></div>
+          <button type="button" id="disconnectOption" class="hidden" onclick="disconnectWallet()">Disconnect</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="w">
+    <div class="left">
+      <section class="total" id="walletTotalCard" aria-label="Total in my wallet">
+        <img class="ring" src="/brands/ofidcrypt/media/giddy-key.webp" alt="" width="64" height="64">
+        <span class="label">In my wallet</span>
+        <div class="amount"><span id="totalValue"></span><small id="totalCurrency">CAD</small></div>
+        <div class="seg" role="group" aria-label="Show in">
+          <button type="button" data-cur="CAD" aria-pressed="true">CAD</button>
+          <button type="button" data-cur="USD" aria-pressed="false">USD</button>
+          <button type="button" data-cur="MXN" aria-pressed="false">MXN</button>
+          <button type="button" data-cur="NGN" aria-pressed="false">NGN</button>
+        </div>
+        <div class="connected hidden" id="connectedStatus">
+          <span class="dot"></span><span id="connectedAddress"></span>
+          <button type="button" id="shareWalletBtn" title="Share wallet address" aria-label="Share wallet address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
+          <div id="status-actions"></div>
+        </div>
+        <div id="getStartedContainer"><button class="btn btn-primary" type="button" id="getStartedBtn">Get started</button></div>
+      </section>
+
+      <div class="quick">
+        <button type="button" data-share><span><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg></span>Receive</button>
+        <button type="button" onclick="openGiddySwapModal('expb-buy')"><span><svg viewBox="0 0 24 24"><path d="M7 7h12l-4-4M17 17H5l4 4"/></svg></span>Swap</button>
+        <button type="button" onclick="openModal('redeem')"><span><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M12 7v12M3 11h18M12 7c-2-4-6-3-5 0m5 0c2-4 6-3 5 0"/></svg></span>Redeem code</button>
+        <button type="button" onclick="claimBonus()"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7"/></svg></span>Claim GIDDY</button>
+      </div>
+
+      <section class="group" aria-labelledby="localH">
+        <div class="ghead"><div><h2 id="localH">Local currencies</h2><p>Priced in CAD from USDC</p></div></div>
+        <div class="grid">
+          <article class="card tcard" id="card-EXPB">
+            <div class="ttop"><img src="/brands/ofidcrypt/media/token-expb.webp" alt=""><div><h3>e𝕏PB</h3><p>Bouncy Ball · dynamic money</p></div></div>
+            <div class="stats">
+              <div><span>Price</span><b id="price-EXPB">…</b></div>
+              <div><span>I hold</span><b id="qty-EXPB">—</b></div>
+              <div><span>Value</span><b id="value-EXPB">$0.00</b></div>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-primary btn-sm" type="button" onclick="openGiddySwapModal('expb-buy')">Buy</button>
+              <button class="btn btn-sm" type="button" onclick="openValueLockModal('expb')">Lock value</button>
+              <a class="btn btn-sm" href="/tokens#expb">Details</a>
+            </div>
+          </article>
+          <article class="card tcard" id="card-GIDDY">
+            <div class="ttop"><img src="/brands/ofidcrypt/media/token-giddy.webp" alt=""><div><h3>GIDDY</h3><p>Giddy Dollar · stable money</p></div></div>
+            <div class="stats">
+              <div><span>Price</span><b id="price-GIDDY">…</b></div>
+              <div><span>I hold</span><b id="qty-GIDDY">—</b></div>
+              <div><span>Value</span><b id="value-GIDDY">$0.00</b></div>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-primary btn-sm" type="button" onclick="openValueLockModal('giddy')">Unlock value</button>
+              <a class="btn btn-sm" href="/tokens#giddy">Details</a>
+            </div>
+          </article>
+        </div>
+      </section>
     </div>
 
-    <!-- 1. Dependencies first -->
-    <script src="https://unpkg.com/@solana/web3.js@1.95.8/lib/index.iife.min.js"></script>
+    <div class="right">
+      <section class="group" aria-label="Shops">
+        <div class="promos">
+          <a class="promo" href="https://shop.giddys.ca/"><img src="/assets/images/webp/giddys-shop-wide-follow.webp" alt="Giddy's Shop" loading="lazy"><div><span><b>Giddy's Shop</b><p>Toys, apparel and collectibles</p></span><span class="btn btn-primary btn-sm">Shop now</span></div></a>
+          <a class="promo" href="/promote/client-directory.html"><img src="/assets/images/webp/patrons-wide.webp" alt="Patrons stores" loading="lazy"><div><span><b>Patrons stores</b><p>Shop local, browse products</p></span><span class="btn btn-sm">Browse stores</span></div></a>
+        </div>
+      </section>
 
-    <!-- 2. Plain scripts that define globals (swap-engine must come before wallet.js) -->
-    <script src="/assets/js/ofid-main.js"></script>
-    <script src="/assets/js/webapp/swap-engine.js"></script>
+      <section class="group">
+        <button class="ghead" type="button" id="community-header" onclick="toggleCommunityTokens()" aria-controls="community-content">
+          <div><h2>ONE KIN community</h2><p>7 Solana community tokens</p></div>
+          <span class="chev" id="expand-icon"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+        <div class="fold" id="community-content" style="max-height: 0px;">
+          <div class="list">
+            <div class="trow" id="card-ONE"><img src="/assets/images/webp/coin-one.webp" alt=""><div><h4>ONE</h4><div class="sub">ONE KIN</div></div><div class="val"><b id="value-ONE">$0.00</b><span id="qty-ONE">—</span></div><div class="go"><span><span id="price-ONE">…</span> <span id="price-currency-ONE">CAD</span></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'ONE')">Swap</button></div></div>
+            <div class="trow" id="card-KIN"><img src="/assets/images/webp/coin-kin.webp" alt=""><div><h4>KIN</h4><div class="sub">Kin</div></div><div class="val"><b id="value-KIN">$0.00</b><span id="qty-KIN">—</span></div><div class="go"><span><span id="price-KIN">…</span> <span id="price-currency-KIN">CAD</span></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'KIN')">Swap</button></div></div>
+            <div class="trow" id="card-DOBBY"><img src="/assets/images/webp/coin-dobby.webp" alt=""><div><h4>DOBBY</h4><div class="sub">Dobby</div></div><div class="val"><b id="value-DOBBY">$0.00</b><span id="qty-DOBBY">—</span></div><div class="go"><span><span id="price-DOBBY">…</span> <span id="price-currency-DOBBY">CAD</span></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'DOBBY')">Swap</button></div></div>
+            <div class="trow" id="card-MYLO"><img src="/assets/images/webp/coin-mylo.webp" alt=""><div><h4>MYLO</h4><div class="sub">MYLO Cat</div></div><div class="val"><b id="value-MYLO">$0.00</b><span id="qty-MYLO">—</span></div><div class="go"><span><span id="price-MYLO">…</span> <span id="price-currency-MYLO">CAD</span></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'MYLO')">Swap</button></div></div>
+            <div class="trow" id="card-DUNO"><img src="/assets/images/webp/coin-duno.webp" alt=""><div><h4>DUNO</h4><div class="sub">DUNO Global</div></div><div class="val"><b id="value-DUNO">$0.00</b><span id="qty-DUNO">—</span></div><div class="go"><span><span id="price-DUNO">…</span> <span id="price-currency-DUNO">CAD</span></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'DUNO')">Swap</button></div></div>
+            <div class="trow" id="card-CPT"><img src="/assets/images/webp/coin-cpt.webp" alt=""><div><h4>CPT</h4><div class="sub">Captain Trench</div></div><div class="val"><b id="value-CPT">$0.00</b><span id="qty-CPT">—</span></div><div class="go"><span><span id="price-CPT">…</span> <span id="price-currency-CPT">CAD</span></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'CPT')">Swap</button></div></div>
+            <div class="trow" id="card-SINU"><img src="/assets/images/webp/coin-sinu.webp" alt=""><div><h4>SINU</h4><div class="sub">Sock Inu</div></div><div class="val"><b id="value-SINU">$0.00</b><span id="qty-SINU">—</span></div><div class="go"><span><span id="price-SINU">…</span> <span id="price-currency-SINU">CAD</span></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'SINU')">Swap</button></div></div>
+          </div>
+        </div>
+      </section>
 
-    <!-- 3. Module last -->
-    <script type="module" src="/assets/js/webapp/wallet.js"></script>
+      <section class="group">
+        <button class="ghead" type="button" id="worldwide-header" onclick="toggleWorldwideCurrencies()" aria-controls="worldwide-content">
+          <div><h2>Worldwide currencies</h2><p>Get started, or cash out to dollars</p></div>
+          <span class="chev" id="worldwide-expand-icon"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+        <div class="fold" id="worldwide-content" data-start-open style="max-height: 0px;">
+          <div class="list">
+            <div class="trow" id="card-SOL"><img src="/assets/images/webp/sol-case.webp" alt=""><div><h4>SOL</h4><div class="sub">Solana · pays network fees</div></div><div class="val"><b id="value-SOL">$0.00</b><span id="qty-SOL">—</span></div><div class="go"><span id="price-SOL">…</span><span class="row-actions"><button class="btn" type="button" onclick="openOnOffRampModal('default')">Buy</button><button class="btn" type="button" onclick="openGiddySwapModal('sell-sol')">Sell</button></span></div></div>
+            <div class="trow" id="card-USDC"><img src="/assets/images/webp/usdc-case.webp" alt=""><div><h4>USDC</h4><div class="sub">US dollar coin · cash out</div></div><div class="val"><b id="value-USDC">$0.00</b><span id="qty-USDC">—</span></div><div class="go"><span id="price-USDC">…</span><span class="row-actions"><button class="btn" type="button" onclick="openGiddySwapModal('usdc-buy')">Buy</button><button class="btn" type="button" onclick="openOnOffRampModal('usdc-sell')">Sell</button></span></div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
 
+  <div class="tabs">
+    <nav aria-label="Apps">
+      <a href="https://docs.ofidcrypt.com"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask Giddy</a>
+      <a href="https://shop.giddys.ca/"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8zm4 0a3 3 0 0 1 6 0"/></svg>Shop</a>
+      <a href="https://wallet.giddys.ca/" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>Wallet</a>
+      <a href="https://blinko.giddys.ca/"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m10 9 5 3-5 3z"/></svg>Play</a>
+      <a href="https://giddys.ca/cashlinks.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7"/></svg>Wheel</a>
+    </nav>
+  </div>
+
+  <!-- Sheets. wallet.js shows each one by setting display to flex and hides it with display none. -->
+  <div class="wsheet" id="redeem-modal" data-close="redeem" role="dialog" aria-modal="true" aria-labelledby="redeemH">
+    <div class="panel">
+      <span class="grab"></span>
+      <h2 id="redeemH">Redeem a Giddy Key code</h2>
+      <form id="redeem-form" class="panel-body">
+        <label class="field">Gift code<input type="text" id="redeem-input" inputmode="numeric" autocomplete="off" placeholder="Enter 13-digit code" maxlength="13" pattern="[0-9]{13}" title="Please enter exactly 13 digits"></label>
+        <label class="field">Wallet address<input type="text" id="wallet-address" autocomplete="off" placeholder="Wallet address"></label>
+        <button type="button" class="textlink" id="manual-address-link" onclick="toggleAddressMode()"><span id="address-mode-text">Use connected wallet</span></button>
+        <div id="redeem-message" class="msg" role="status"></div>
+        <button type="submit" class="btn btn-primary" id="redeem-submit-btn">Redeem</button>
+        <button type="button" class="btn" onclick="redeemInKinnected()">Redeem in Kinnected</button>
+        <a href="#" class="textlink" onclick="refreshRedeemModal(); return false;">Start over</a>
+      </form>
+      <p class="note">Powered by <a href="https://kinnected-links.com">Kinnected</a></p>
+      <button class="cancel" type="button" onclick="closeModal('redeem')">Cancel</button>
+    </div>
+  </div>
+
+  <div class="wsheet" id="create-signin-modal" data-close="signin" role="dialog" aria-modal="true" aria-labelledby="conH">
+    <div class="panel">
+      <span class="grab"></span>
+      <h2 id="conH">Connect a wallet</h2>
+      <p class="lead">Giddy Key works with the wallet app you already use. You keep your own keys.</p>
+      <div id="wallet-choice-list" class="choices"></div>
+      <span class="label">No wallet yet? Get one of these</span>
+      <div id="get-wallet-list" class="choices"></div>
+      <p class="note">Write your recovery phrase on paper, keep it offline, then come back and connect.</p>
+      <button class="cancel" type="button" onclick="closeCreateSignInModal()">Close</button>
+    </div>
+  </div>
+
+  <div class="wsheet" id="value-lock-modal" data-close="lock" role="dialog" aria-modal="true" aria-labelledby="modal-top-heading">
+    <div class="panel">
+      <span class="grab"></span>
+      <h2 id="modal-top-heading">Lock value</h2>
+      <div class="sum"><img id="right-panel-image" src="/assets/images/webp/duality-lock.webp" alt=""><div><span id="right-panel-label">Lock quantity</span><b id="dynamic-quantity-display">0</b></div><div><span>Worth about</span><b id="current-value-display">$0.00 CAD</b></div></div>
+      <div class="mode" id="lock-section">
+        <span id="lock-heading">Lock value</span>
+        <div class="pcts"><button type="button" onclick="selectPercent(this, 'lock')">25%</button><button type="button" onclick="selectPercent(this, 'lock')">50%</button><button type="button" onclick="selectPercent(this, 'lock')">75%</button><button type="button" onclick="selectPercent(this, 'lock')">100%</button></div>
+      </div>
+      <div class="mode" id="switch-section">
+        <span id="switch-heading">Unlock value</span>
+        <div class="pcts"><button type="button" onclick="selectPercent(this, 'switch')">25%</button><button type="button" onclick="selectPercent(this, 'switch')">50%</button><button type="button" onclick="selectPercent(this, 'switch')">75%</button><button type="button" onclick="selectPercent(this, 'switch')">100%</button></div>
+      </div>
+      <button class="btn btn-primary" type="button" onclick="confirmValueLock()">Confirm</button>
+      <button class="cancel" type="button" onclick="closeValueLockModal()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="wsheet hidden" id="giddy-swap-modal" data-close="swap" role="dialog" aria-modal="true" aria-labelledby="swap-modal-title">
+    <div class="panel">
+      <span class="grab"></span>
+      <h2 id="swap-modal-title">Swap</h2>
+      <div class="sum"><div><span>You swap about</span><b id="swap-quantity-display">0.00</b></div><div><span>Worth about</span><b id="swap-value-display">$0.00 CAD</b></div></div>
+      <div class="mode" id="buy-section">
+        <span id="buy-heading">Swap Solana</span>
+        <div class="pcts"><button type="button" onclick="selectSwapPercent(this, 'buy')">25%</button><button type="button" onclick="selectSwapPercent(this, 'buy')">50%</button><button type="button" onclick="selectSwapPercent(this, 'buy')">75%</button><button type="button" onclick="selectSwapPercent(this, 'buy')">100%</button></div>
+      </div>
+      <div class="mode" id="sell-section">
+        <span id="sell-heading">Swap Giddy</span>
+        <div class="pcts"><button type="button" onclick="selectSwapPercent(this, 'sell')">25%</button><button type="button" onclick="selectSwapPercent(this, 'sell')">50%</button><button type="button" onclick="selectSwapPercent(this, 'sell')">75%</button><button type="button" onclick="selectSwapPercent(this, 'sell')">100%</button></div>
+      </div>
+      <button class="btn btn-primary" type="button" onclick="confirmGiddySwap()">Confirm swap</button>
+      <button class="cancel" type="button" onclick="closeGiddySwapModal()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="wsheet hidden" id="on-off-ramp-modal" data-close="ramp" role="dialog" aria-modal="true" aria-labelledby="rampH">
+    <div class="panel">
+      <span class="grab"></span>
+      <img class="coin" src="/assets/images/webp/solana-rnd-300.webp" alt="" width="72" height="72">
+      <h2 id="rampH">Get Solana</h2>
+      <p class="lead">Solana pays transaction fees on the Solana Network. It is the entry point to our perfect loop.</p>
+      <button class="btn btn-primary" type="button" onclick="buyFromExchange()">Buy from exchange</button>
+      <button class="btn" type="button" onclick="buyWithUSDC()">Buy with USDC</button>
+      <a href="#" class="textlink" onclick="showExchangeInfo(); return false;">What is an exchange?</a>
+      <button class="cancel" type="button" onclick="closeOnOffRampModal()">Close</button>
+    </div>
+  </div>
+
+  <div class="wsheet" id="tx-success-modal" data-close="tx" role="dialog" aria-modal="true" aria-labelledby="txH">
+    <div class="panel">
+      <span class="grab"></span>
+      <h2 id="txH">Swap sent</h2>
+      <p class="lead" id="tx-router"></p>
+      <a class="btn" id="tx-solscan-link" href="#" target="_blank" rel="noopener">View on Solscan</a>
+      <button class="btn btn-primary" type="button" onclick="closeTxSuccessModal()">Done</button>
+    </div>
+  </div>
+
+  <div class="wsheet" id="redeem-success-modal" data-close="redeemed" role="dialog" aria-modal="true" aria-labelledby="rsH">
+    <div class="panel">
+      <span class="grab"></span>
+      <h2 id="rsH">Code redeemed</h2>
+      <div class="details" id="redeem-result-details"></div>
+      <a class="btn" id="redeem-solscan-link" href="#" target="_blank" rel="noopener">View on Solscan</a>
+      <button class="btn btn-primary" type="button" onclick="closeRedeemSuccessModal()">Done</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://unpkg.com/@solana/web3.js@1.95.8/lib/index.iife.min.js"></script>
+  <script src="/assets/js/webapp/swap-engine.js"></script>
+  <script type="module" src="/assets/js/webapp/wallet.js"></script>
+  <script type="module" src="/liquidity/wallet/wallet-page.js"></script>
 </body>
-
 </html>

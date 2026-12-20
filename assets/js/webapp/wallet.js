@@ -1328,7 +1328,7 @@ function initPullToRefresh() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const isWalletPage = window.location.pathname.includes('wallet');
+    const isWalletPage = window.location.pathname.includes('wallet') || document.body.dataset.page === 'wallet'; // wallet.giddys.ca serves it at /
 
     // ====================== SHARE WALLET BUTTON ======================
     initShareWalletButton();

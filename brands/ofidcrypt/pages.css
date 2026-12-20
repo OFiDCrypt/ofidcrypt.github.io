@@ -87,3 +87,19 @@
 .ico-store { --i: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16%22/%3E%3Cpath d=%22M9.5 20v-5h5v5%22/%3E%3C/svg%3E"); }
 .ico-loop { --i: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M19.5 12a7.5 7.5 0 0 1-13 5.1M4.5 12a7.5 7.5 0 0 1 13-5.1%22/%3E%3Cpath d=%22M17.5 3v4h-4M6.5 21v-4h4%22/%3E%3C/svg%3E"); }
 .kin .ico { color: var(--kin-sky); }
+
+/* Embedded TikTok videos (same card as the X posts) */
+.post .tiktok-embed { margin: 0 !important; width: 100%; min-width: 0 !important; max-width: 100% !important; }
+.post h3 + .tiktok-embed { margin-top: 4px !important; }
+
+/* Article cards: a cover picture above the title */
+.article { overflow: hidden; padding: 0; gap: 0; }
+.article img { width: 100%; aspect-ratio: 1249 / 662; object-fit: cover; }
+.article .article-body { padding: 16px 18px 18px; display: grid; gap: 8px; }
+.article .article-body .link { margin-top: 2px; }
+
+/* App cards: a square app icon, or a letter tile when there is no icon */
+.card-top .tile { width: 56px; height: 56px; flex: none; border-radius: 14px; display: grid; place-items: center; background: var(--support); color: #fff; font-weight: 700; font-size: 24px; }
+
+/* Coming soon card in a list */
+.empty { text-align: center; justify-items: center; padding-block: 32px; }
