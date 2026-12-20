@@ -50,7 +50,9 @@
         if (this.bridge.markFailed) this.bridge.markFailed({ files: this.loadFailures.slice() });
         return;
       }
-      if (this.bridge.selectedTheme) GB.CardBack.apply(this, this.bridge.selectedTheme());   // the colour theme the player chose in the theme store
+      // The colour theme the player chose in the theme store. `change` (not `apply`) because the host may have named a theme after preload began (the account's choice arrives while the
+      // game is still loading): its pictures are not here yet, so they are fetched now, and the card backs switch when they arrive instead of staying Blinko Original.
+      if (this.bridge.selectedTheme) GB.CardBack.change(this, this.bridge.selectedTheme());
       this.bridge.onThemeApplied = id => GB.CardBack.change(this, id);
       this.bridge.onMenuLookChanged = () => { if (this.drawers) this.drawers.recolour(); };   // Blinko Legacy on or off: the drawers repaint
       this.followScreenShape();

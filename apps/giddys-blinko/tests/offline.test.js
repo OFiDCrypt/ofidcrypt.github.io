@@ -60,3 +60,50 @@ test('the update check survives a failed fetch', async () => {
   assert.equal(await w.check(), null);
   assert.deepEqual(shown, []);
 });
+
+// ---- the worker never mixes builds on one page (the cause of the stuck loading screen after an update) ----
+function runWorker({ saved = {}, network }) {
+  const vm = require('node:vm');
+  const handlers = {};
+  const store = new Map(Object.entries(saved));
+  const cache = { match: async req => store.get(typeof req === 'string' ? req : req.url) || undefined, put: async (req, res) => { store.set(typeof req === 'string' ? req : req.url, res); } };
+  const fetches = [];
+  const ctx = {
+    self: { location: new URL('https://x.test/apps/giddys-blinko/sw.js'), addEventListener: (n, f) => { handlers[n] = f; }, skipWaiting() {}, clients: { claim: async () => {} } },
+    caches: { open: async () => cache, keys: async () => [], delete: async () => true },
+    fetch: (req, init) => { fetches.push({ url: typeof req === 'string' ? req : req.url, init }); return network(typeof req === 'string' ? req : req.url, init); },
+    URL, setTimeout, clearTimeout, Promise, Map, Object,
+  };
+  vm.createContext(ctx); vm.runInContext(sw.replace(/\bconst CACHE\b/, 'var CACHE').replace(/'use strict';/, ''), ctx);
+  const ask = (url, o) => new Promise((resolve, reject) => {
+    const event = Object.assign({ request: { url, method: 'GET', mode: o.mode || 'no-cors' }, respondWith: p => p.then(resolve, reject) }, o.ids);
+    handlers.fetch(event);
+  });
+  return { ask, fetches, store };
+}
+const ok = body => ({ ok: true, type: 'basic', body, clone() { return this; } });
+
+test('worker: every network read revalidates with the server (the host\'s 10-minute cache must not serve an old file)', async () => {
+  const w = runWorker({ network: async url => ok('new ' + url) });
+  const res = await w.ask('https://x.test/apps/giddys-blinko/src/config.js', { ids: { clientId: 'a' } });
+  assert.equal(res.body, 'new https://x.test/apps/giddys-blinko/src/config.js');
+  assert.equal(w.fetches[0].init.cache, 'no-cache');
+});
+
+test('worker: a page that opened from the network never gets an old saved file for one of its scripts, even on a slow signal', async () => {
+  const url = 'https://x.test/apps/giddys-blinko/', file = url + 'src/host.js';
+  const w = runWorker({ saved: { [url]: ok('old page'), [file]: ok('OLD host.js') }, network: async u => { if (u === file) await new Promise(r => setTimeout(r, 300)); return ok('new ' + u.slice(-10)); } });
+  const page = await w.ask(url, { mode: 'navigate', ids: { resultingClientId: 'tab1' } });
+  assert.match(page.body, /^new/);
+  const script = await w.ask(file, { ids: { clientId: 'tab1' } });
+  assert.match(script.body, /^new/, 'the script comes from the network with the new page');
+});
+
+test('worker: a page that opened from the saved copy keeps getting its files from the saved copy, and offline still works', async () => {
+  const url = 'https://x.test/apps/giddys-blinko/', file = url + 'src/host.js';
+  const w = runWorker({ saved: { [url]: ok('old page'), [file]: ok('OLD host.js') }, network: async () => { throw new Error('offline'); } });
+  const page = await w.ask(url, { mode: 'navigate', ids: { resultingClientId: 'tab2' } });
+  assert.equal(page.body, 'old page');
+  const script = await w.ask(file, { ids: { clientId: 'tab2' } });
+  assert.equal(script.body, 'OLD host.js');
+});
