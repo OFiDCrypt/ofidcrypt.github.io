@@ -265,12 +265,16 @@ test('card collection: collected cards are kept, counted on the menu, and the bo
   scene.showMenu();
   assert.match(scene.menu.cardsButton.text, /CARDS\s+1\/8/);
 
-  scene.menu.cardsButtonUi.nudge();
-  assert.equal(scene.cardBook.isOpen, false, 'a tap only nudges the knob');
+  const slide = scene.menu.cardsButtonUi;
+  slide.pill.handlers.pointerdown({ x: 120, y: 523 }); slide.pill.handlers.pointerup({ x: 160, y: 523 });
+  assert.equal(scene.cardBook.isOpen, false, 'a touch that slides along the button is not a tap');
+  slide.pill.handlers.pointerdown({ x: 260, y: 523 }); slide.pill.handlers.pointerup({ x: 262, y: 524 });
+  assert.equal(scene.cardBook.isOpen, true, 'a tap anywhere on the button opens the collection (the knob runs to the end, then the same opening)');
+  scene.cardBook.hide(); slide.reset();
   scene.menu.cardsButtonUi.knob.x = scene.menu.cardsButtonUi.x1 - 5;
   scene.menu.cardsButtonUi.dragged = true;
   scene.menu.cardsButtonUi.release();
-  assert.equal(scene.cardBook.isOpen, true, 'sliding the knob to the end opens the collection');
+  assert.equal(scene.cardBook.isOpen, true, 'sliding the knob to the end still opens it too');
   scene.inputHandlers.pointerdown({ x: 300, y: 235 });
   scene.inputHandlers.pointerup({ x: 100, y: 235 });
   assert.equal(scene.theme.id, 'default', 'swiping does not change the character while the book is open');
