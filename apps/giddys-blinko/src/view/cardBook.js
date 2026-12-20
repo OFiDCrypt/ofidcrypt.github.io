@@ -1,12 +1,21 @@
 /**
  * The card collection screen, opened from the main menu. Cards the player owns show their
  * face and a count; the rest show a dark card back. Tap an owned card to see it large.
+ * One page per collection (CONFIG.card.collections: Challengers, Heroes): a sideways swipe turns the page, the dots show where you are.
  * What a card is for is still to be decided; for now each one just scores its points.
  */
 (function (GB) {
   'use strict';
 
   const CARD_W = 103, CARD_H = 144, COLS = 3, TOP = 175, ROW_GAP = 215;
+  const TAP_PX = 10;   // a touch that moves less than this is a tap on a card; more is a swipe (it never opens a card)
+
+  /** The collections in drawer order, each with its cards: [{ id, name, kinds }]. A card with no (or an unknown) collection goes on the first page. */
+  GB.cardPages = () => {
+    const c = GB.CONFIG.card, list = (c.collections && c.collections.length ? c.collections : [{ id: '', name: '' }]).map(col => ({ ...col, kinds: [] }));
+    c.kinds.forEach(k => (list.find(p => p.id === k.collection) || list[0]).kinds.push(k));
+    return list.filter(p => p.kinds.length);
+  };
 
   class CardBook {
     constructor(scene, { onClose }) {
@@ -17,6 +26,40 @@
       this.layer = scene.add.container(0, 0).setDepth(12).setVisible(false);
       this.detail = [];
       this.strips = [];   // the light passes on the small cards' holographic panels
+      this.page = 0;
+      this.swipe = new GB.Swipe();
+    }
+
+    /** The scene forwards touches while the collection is open: a sideways swipe anywhere turns the page (not while a card is open large). x in game units. */
+    swipeStart(x) {
+      this.swipeOk = this.isOpen && !this.viewer && !!this.pages && this.pages.length > 1;
+      if (this.swipeOk) this.swipe.start(x);
+    }
+
+    swipeEnd(x) {
+      if (!this.swipeOk) return;
+      this.swipeOk = false;
+      const dir = this.swipe.end(x);
+      if (dir && this.isOpen && !this.viewer) this.turn(dir);
+    }
+
+    /** Next (dir 1) or previous (dir -1) collection, wrapping round. */
+    turn(dir) {
+      const n = this.pages.length;
+      if (n < 2) return;
+      if (this.scene.sfx && this.scene.sfx.swipe) this.scene.sfx.swipe();
+      this.page = (this.page + dir + n) % n;
+      this.show(this.theme, this.owned, this.unseen);
+    }
+
+    /** A card reacts to a TAP only (down and up in the same place): a touch that slides is a page turn. */
+    onTap(obj, fn) {
+      obj.on('pointerdown', p => { obj.tapFrom = p ? { x: p.x, y: p.y } : null; });
+      obj.on('pointerup', p => {
+        const s = obj.tapFrom; obj.tapFrom = null;
+        if (s && p && Math.hypot(p.x - s.x, p.y - s.y) > TAP_PX * (GB.RES || 1)) return;
+        fn();
+      });
     }
 
     text(x, y, message, style) {
@@ -26,9 +69,14 @@
     /** owned = { cardId: count }; unseen = { cardId: how many of them are new since the last visit }. Rebuilds the screen each time it opens so counts are current. */
     show(theme, owned, unseen = {}) {
       const { width } = GB.CONFIG;
-      const kinds = GB.CONFIG.card.kinds;
+      this.pages = GB.cardPages();
+      if (!this.isOpen) this.page = this.firstNewPage(owned, unseen);   // opening: the page with new cards on it, else the first
+      this.page = Math.min(this.page, this.pages.length - 1);
+      const pg = this.pages[this.page], kinds = pg.kinds, many = this.pages.length > 1;
       const key = slot => GB.texKey(theme, slot);
       this.theme = theme;
+      this.owned = owned;
+      this.unseen = unseen;
       this.closeDetail();
       this.releaseStrips();
       this.layer.removeAll(true);
@@ -37,9 +85,14 @@
       const parts = [
         GB.ui.coverRect(this.scene, theme.colors.menuDim, 0.97),
         this.text(width / 2, 44, 'Card collection', { fontSize: '30px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 }),
-        this.text(width / 2, 80, `${have} / ${kinds.length} collected`, { fontSize: '16px' }),
-        this.text(width / 2, 108, 'Cards drop from chests. Tap one you own to look closer.', { fontSize: '12px', wordWrap: { width: 300 } }),
+        this.text(width / 2, 80, many ? `${pg.name}  \u00b7  ${have} / ${kinds.length} collected` : `${have} / ${kinds.length} collected`, { fontSize: '16px' }),
+        this.text(width / 2, many ? 126 : 108, many ? 'Cards drop from chests. Swipe for more. Tap one you own to look closer.' : 'Cards drop from chests. Tap one you own to look closer.', { fontSize: '12px', wordWrap: { width: 300 } }),
       ];
+      if (many) {   // the page dots, as in the Help guide
+        const dots = GB.ui.dots(this.scene, width / 2, 102, this.pages.length, { radius: 4, gap: 14 });
+        dots.set(this.page);
+        parts.push(...dots.parts);
+      }
 
       const tiles = {};
       this.clearBadges();
@@ -49,8 +102,9 @@
         const count = owned[kind.id] || 0;
         const card = this.scene.add.image(x, y, key(count ? kind.slot : 'cardBack')).setDisplaySize(CARD_W, CARD_H);
         let nameText, foundText;
-        if (!count) card.setTint(0x555555).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.rejectCard([card, nameText], foundText));
-        else card.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.clearBadges(kind.id); this.pressCard(card, kind, count); });
+        card.setInteractive({ useHandCursor: true });
+        if (!count) { card.setTint(0x555555); this.onTap(card, () => this.rejectCard([card, nameText], foundText)); }
+        else this.onTap(card, () => { this.clearBadges(kind.id); this.pressCard(card, kind, count); });
         parts.push(card);
         if (count) tiles[kind.id] = card;
         nameText = this.text(x, y + CARD_H / 2 + 16, count ? kind.name : '???', { fontSize: '13px', fontStyle: 'bold' });
@@ -74,6 +128,12 @@
       kinds.forEach((kind, i) => { const t = tiles[kind.id]; if (t) this.strips.push(GB.HoloStrip.attach(this.scene, t, this.layer, { phase: (n++ * 0.37) % 1, y: kind.holoY })); });
       this.layer.setY(GB.View.shift()).setVisible(true);
       this.isOpen = true;
+    }
+
+    /** The page to open on: the first collection with a card new since the last visit, else the first page. */
+    firstNewPage(owned, unseen) {
+      const i = this.pages.findIndex(p => p.kinds.some(k => Math.min(unseen[k.id] || 0, owned[k.id] || 0) > 0));
+      return i < 0 ? 0 : i;
     }
 
     /**

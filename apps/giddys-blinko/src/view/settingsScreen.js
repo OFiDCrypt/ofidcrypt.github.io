@@ -1,6 +1,7 @@
 /**
  * The Settings screen: a list of switches. To add one, add a line to ROWS and a default in
- * CONFIG.settingsDefaults; the screen saves through the host's storage.
+ * CONFIG.settingsDefaults; the screen saves through the host's storage. Under them, when the host offers accounts, the account line
+ * (which points account is on this phone, signed in and synced or offline: core/syncNote.js).
  */
 (function (GB) {
   'use strict';
@@ -60,8 +61,22 @@
         this.paint(row.key);
         y += h + this.u(10);
       });
+      y = this.accountCard(parts, y);
       this.contentH = y - this.u(10);
       return parts;
+    }
+
+    /**
+     * Which points account is on this phone and whether it is synced (Trip Sheet's "This device" row), so accounts can be compared between apps.
+     * Only when the host offers accounts (the points module is plugged in); without it Settings is as before. Returns the next card's top.
+     */
+    accountCard(parts, y) {
+      const b = this.scene.bridge;
+      if (!b || !b.hasAccounts) return y;
+      const pad = this.u(12), a = GB.SyncNote.account(b.profile), msg = this.message(pad, y + pad, a.title, a.body, this.cw - 2 * pad);
+      this.accountText = msg.parts[0];
+      parts.push(this.card(0, y, this.cw, msg.height + 2 * pad), ...msg.parts);
+      return y + msg.height + 2 * pad + this.u(10);
     }
 
     paint(key) {

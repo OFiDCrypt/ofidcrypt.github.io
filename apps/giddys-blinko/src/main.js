@@ -2,7 +2,13 @@
 (function () {
   'use strict';
 
-  GiddysBlinko.mount(document.getElementById('game'), { themes: ['buster', 'rex', 'giddy'], theme: 'giddy', level: 'level1' });
+  // The store apps' build adds more mount options to the line below (an app build edits this exact spot, see mobile/build-www.js): keep `level: 'level1' }` as it is.
+  const options = { themes: ['buster', 'rex', 'giddy'], theme: 'giddy', level: 'level1' };
+
+  // The points engine (src/engineHost.js): sign-in, counted rounds, unlocks and the real leaderboard. It keeps whatever onAction an app build passed and answers first for its own actions.
+  const engine = GBlinko.EngineHost ? GBlinko.EngineHost.create({ client: options.client, onAction: options.onAction }) : null;
+  const game = GiddysBlinko.mount(document.getElementById('game'), engine ? Object.assign({}, options, engine.options) : options);
+  if (engine) engine.attach(game);
 
   // Offline play: keep the game on the phone (sw.js). Only on the standalone page over http(s); a host app that embeds the game does its own thing.
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

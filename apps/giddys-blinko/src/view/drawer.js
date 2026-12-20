@@ -24,7 +24,10 @@
   const TAB_REST_ALPHA = 0.45, TAB_FADE_MS = 300, TAB_RADIUS_PX = 6, TAB_RING_ALPHA = 0.55;   // a closed drawer's pull tab is 45% opaque and fades to/from solid over 0.3 s (core note)
   const TAB_W_PX = 7, TAB_H_PX = 150, TAB_HIT_PX = 30, TAB_HIT_H_PX = 190;
   const CLOSE_PX = 120, CLOSE_FRACTION = 0.25, FLICK_PX = 30, FLICK_PX_PER_MS = 0.5, START_PX = 8, TAP_PX = 6;
-  const FOOT_PX = 70, STAMP_PX = 22, BRAND_PX = 49, BUTTON_PX = 44, TITLE_PX = 17, STAMP_LINE_PX = 14;   // the footer: the CLOSE button, then the game's brand line (LQ mark, name, version and build), then the studio stamp, all centred
+  // Scrolling inside a drawer keeps going after the finger lifts and slows down the way a phone's own list does (Trip Sheet's drawers scroll natively):
+  // the speed of the last FLING_WINDOW_MS of the drag, multiplied by FLING_DECAY every millisecond (iOS's normal rate), until under FLING_STOP px/ms.
+  const FLING_WINDOW_MS = 100, FLING_DECAY = 0.998, FLING_STOP = 0.02;
+  const FOOT_PX = 70, STAMP_PX = 22, CARD_GAP_PX = 12, BUTTON_PX = 44, TITLE_PX = 17;   // the footer: the CLOSE button, then the footer card (view/footerCard.js: LQ badge, name, version and build, update arrows), then the studio stamp
   // The header holds the screen's round icon (the same 36-unit button as on the home screen, whose top edge sits 8 units from the top of the page) to the left of the title,
   // with the same 8 units below it as above, so it is 52 units deep. Game units, not screen pixels, so it matches the home screen exactly.
   const ICON_U = 36, ICON_MARGIN_U = 8, ICON_GAP_U = 10, HEAD_U = ICON_U + 2 * ICON_MARGIN_U;
@@ -82,14 +85,15 @@
       this.backHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
       this.stamp = GB.ui.text(scene, 0, 0, GB.CONFIG.stamp || '', { fontFamily: FONT, color: '#d8d0ee' }).setOrigin(0.5);   // the copyright line, regular weight and muted like Trip Sheet's, in every theme
       this.backLabel = GB.ui.text(scene, 0, 0, 'CLOSE', { fontFamily: FONT, fontStyle: 'bold', color: '#000000' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-      // The brand line under CLOSE: the LQ mark on the left, the game's name with its version and build under it on the right. The same in every drawer.
-      this.markShape = add.graphics();
-      this.markText = GB.ui.text(scene, 0, 0, 'LQ', { fontFamily: FONT, fontStyle: 'bold', color: '#e8c767' }).setOrigin(0.5);
-      this.brandName = GB.ui.text(scene, 0, 0, "Giddy's Blinko", { fontFamily: FONT, fontStyle: 'bold', color: '#d8d0ee' }).setOrigin(0.5);
-      this.brandVer = GB.ui.text(scene, 0, 0, `v${GB.VERSION} \u00b7 build ${GB.BUILD}`, { fontFamily: FONT, color: '#d8d0ee' }).setOrigin(0.5);
+      // The footer card under CLOSE (Trip Sheet's): the LQ badge, the game's name over its version and build, and the arrows that load the newest
+      // build. When the update check finds a newer one, the card says so (this replaced the floating NEW VERSION pill). The same in every drawer.
+      const b = scene.bridge, F = GB.CONFIG.footer || {};
+      this.card = new GB.FooterCard(scene, { name: F.name, version: `v${GB.VERSION} \u00b7 build ${GB.BUILD}`, updateText: n => String(F.updateReady || '').replace('{build}', n),
+        arrows: !(b && b.updatesOn === false), onRefresh: () => { if (b && b.reloadGame) b.reloadGame(); } });
+      if (b && b.updateReady) this.card.setUpdate(b.updateReady);
       this.edge = add.rectangle(0, 0, 2, 10, 0xffffff).setOrigin(0, 0);   // the 2 px line on the inner edge only
       [this.bg, this.headBg, this.footBg, this.backHit, this.backLabel].forEach(o => { o.isDrawerSurface = true; });
-      this.panel.add([this.bg, this.body, this.headBg, this.headLine, this.iconImg, this.title, this.upShape, this.upHit, this.footBg, this.footLine, this.backShape, this.backHit, this.backLabel, this.markShape, this.markText, this.brandName, this.brandVer, this.stamp, this.edge]);
+      this.panel.add([this.bg, this.body, this.headBg, this.headLine, this.iconImg, this.title, this.upShape, this.upHit, this.footBg, this.footLine, this.backShape, this.backHit, this.backLabel, ...this.card.parts, this.stamp, this.edge]);
 
       const tap = () => { if (scene.sfx) scene.sfx.click(); this.close(); };
       this.upHit.on('pointerdown', () => { const to = this.returnTo; if (to && this.isOpen) { if (scene.sfx) scene.sfx.click(); scene.openDrawerScreen(to); } });
@@ -125,7 +129,7 @@
     layout() {
       const scene = this.scene, u = px => this.u(px), left = this.side === 'left', view = GB.View, cfg = GB.CONFIG;
       const W = Math.min(u(MAX_PX), cfg.width * WIDTH_FRACTION), H = cfg.height + view.extra, bw = u(BORDER_PX), pad = u(PAD_PX);
-      const headH = view.inset + HEAD_U, footH = view.insetBottom + u(FOOT_PX) + u(STAMP_PX) + u(BRAND_PX);
+      const headH = view.inset + HEAD_U, footH = view.insetBottom + u(FOOT_PX) + u(STAMP_PX) + u(CARD_GAP_PX) + this.card.height(u);
       const before = this.g.W;
       this.g = { W, H, bw, pad, headH, footH, viewTop: headH, viewH: Math.max(1, H - headH - footH), x0: left ? pad : bw + pad, cw: W - bw - 2 * pad };
       const g = this.g;
@@ -153,16 +157,10 @@
       const btnW = g.cw, btnH = u(BUTTON_PX), btnX = g.x0, btnY = H - footH + bw + u(PAD_PX);   // 12 above the button, the same as the body's padding under the header line
       this.btn = { x: btnX, y: btnY, w: btnW, h: btnH };
       this.backHit.setSize(btnW, btnH).setPosition(btnX + btnW / 2, btnY + btnH / 2); this.fit(this.backHit, btnW, btnH);
-      // The brand line (32 high, 10 under the button), then the stamp 10 under it.
-      const M = u(32), G = u(12), markTop = btnY + btnH + G + u(5), line = u(15);   // G: the gap under the mark to the top of the stamp's letters; the mark sits a little further from the button (5 more) so the block breathes under CLOSE
-      this.brandName.setFontSize(u(13) + 'px'); this.brandVer.setFontSize(u(11) + 'px'); this.markText.setFontSize(M * 0.46 + 'px');
-      const w = o => (typeof o.width === 'number' && o.width > 0 ? o.width : u(90)), textW = Math.max(w(this.brandName), w(this.brandVer)), gapM = u(10);
-      const bx = g.x0 + (g.cw - (M + gapM + textW)) / 2, mid = bx + M + gapM + textW / 2;
-      this.brandBox = { x: bx, y: markTop, M };
-      this.markText.setPosition(bx + M / 2, markTop + M / 2 + u(0.5));
-      const tx = bx + M + gapM;   // the name and the version share one left edge, beside the mark
-      this.brandName.setOrigin(0, 0.5).setPosition(tx, markTop + M / 2 - line / 2); this.brandVer.setOrigin(0, 0.5).setPosition(tx, markTop + M / 2 + line / 2);
-      this.stamp.setFontSize(u(12) + 'px').setPosition(g.x0 + g.cw / 2, markTop + M + G + u(STAMP_TOP_PX) - u(1));   // centred under the brand line
+      // The footer card, 12 under the button and as wide as it, then the stamp 10 under the card (Trip Sheet's spacing).
+      const cardTop = btnY + btnH + u(CARD_GAP_PX);
+      this.card.layout(g.x0, cardTop, g.cw, u);
+      this.stamp.setFontSize(u(12) + 'px').setPosition(g.x0 + g.cw / 2, cardTop + this.card.height(u) + u(10) + u(STAMP_TOP_PX));   // centred under the card
       this.backLabel.setFontSize(u(16) + 'px').setPosition(btnX + btnW / 2, btnY + btnH / 2);
       if (this.maskShape && this.maskShape.clear) { this.maskShape.clear(); this.maskShape.fillStyle(0xffffff, 1); this.maskShape.fillRect(0, g.viewTop, W, g.viewH); }
       this.tabHit.setSize(u(TAB_HIT_PX), u(TAB_HIT_H_PX)); this.fit(this.tabHit, u(TAB_HIT_PX), u(TAB_HIT_H_PX));
@@ -183,11 +181,8 @@
       const g = this.g;
       this.bg.setFillStyle(n(tk.card)); this.headBg.setFillStyle(n(tk.card)); this.footBg.setFillStyle(n(tk.card));
       this.headLine.setFillStyle(n(tk.line)); this.footLine.setFillStyle(n(tk.line)); this.edge.setFillStyle(n(tk.line));
-      this.title.setColor(tk.ink); this.backLabel.setColor(tk.accInk); this.stamp.setColor(tk.mut); this.brandName.setColor(tk.mut); this.brandVer.setColor(tk.mut);
-      if (this.markShape.clear && this.brandBox) {
-        const m = this.brandBox;
-        this.markShape.clear().fillStyle(0x2d2a20, 1).fillRoundedRect(m.x, m.y, m.M, m.M, m.M * 0.28).lineStyle(this.u(1.5), 0xc9a24a, 1).strokeRoundedRect(m.x, m.y, m.M, m.M, m.M * 0.28);
-      }
+      this.title.setColor(tk.ink); this.backLabel.setColor(tk.accInk); this.stamp.setColor(tk.mut);
+      this.card.paint(tk);
       this.drawTab();
       this.drawUp();
       if (this.backShape.clear && this.btn) {
@@ -342,17 +337,15 @@
 
     down(p) {
       this.touch = null; this.pageTouch = false;
+      this.flingV = 0;   // a finger on a scrolling list stops it, as on a phone
       if (!this.isOpen || this.run || this.dragging) return;
       const x = this.scene.toGame(p.x), y = this.scene.toGameY(p.y), g = this.g;
       const inBody = y >= this.panel.y + g.viewTop && y <= this.panel.y + g.viewTop + g.viewH;
       const s = this.screen, own = s && s.swipeToClose === false;   // a screen that turns pages with sideways swipes (Help) keeps them
       if (own && inBody && s.swipeStart) { s.swipeStart(x); this.pageTouch = true; }
-      if (this.onControl(p)) {   // a control keeps a plain tap (it acts on release), but a drag that starts on it scrolls the body
-        if (inBody) this.touch = { x, y, t: Date.now(), mode: null, noSwipe: true, inBody, scroll0: this.scroll, samples: [] };
-        return;
-      }
-      if (own && inBody) { this.touch = { x, y, t: Date.now(), mode: null, noSwipe: true, inBody, scroll0: this.scroll, samples: [] }; return; }   // only the header (or the pull tab) closes it
-      this.touch = { x, y, t: Date.now(), mode: null, inBody, scroll0: this.scroll, samples: [[Date.now(), x]] };
+      // A control keeps a plain tap (it acts on release, only if the finger stayed put), so a drag may start anywhere, on a control too, as in
+      // Trip Sheet: sideways toward the edge closes, up and down scrolls. A screen that turns pages with sideways swipes (Help) keeps them in its body.
+      this.touch = { x, y, t: Date.now(), mode: null, noSwipe: own && inBody, inBody, scroll0: this.scroll, samples: [] };
     }
 
     move(p) {
@@ -365,19 +358,46 @@
         if (toward && !t.noSwipe && Math.abs(dx) > Math.abs(dy) * 1.2) { t.mode = 'swipe'; this.dragging = true; if (this.screen) this.screen.stopSweep(); }
         else if (Math.abs(dy) >= Math.abs(dx) && t.inBody && this.maxScroll > 0) t.mode = 'scroll';
         else { t.mode = 'none'; return; }
+        t.x = x; t.y = y; t.scroll0 = this.scroll;   // the drag starts from where the finger is now, so nothing jumps by the 8 px it took to tell (as Trip Sheet)
+        t.samples = [[Date.now(), t.mode === 'scroll' ? y : x]];
+        return;
       }
-      if (t.mode === 'scroll') { this.scrollTo(t.scroll0 - dy); return; }
+      const now = Date.now();
+      if (t.mode === 'scroll') {
+        this.scrollTo(t.scroll0 - (y - t.y));
+        t.samples.push([now, y]);
+        while (t.samples.length > 2 && now - t.samples[0][0] > FLING_WINDOW_MS) t.samples.shift();
+        return;
+      }
       if (t.mode !== 'swipe') return;
-      const dist = Math.max(0, this.side === 'left' ? -dx : dx);
-      t.samples.push([Date.now(), x]);
+      const dist = Math.max(0, this.side === 'left' ? -(x - t.x) : x - t.x);
+      t.samples.push([now, x]);
       if (t.samples.length > 8) t.samples.shift();
       this.setProgress(clamp(1 - dist / this.g.W, 0, 1));   // follows the finger exactly; the shade fades with it
+    }
+
+    /** The list keeps the finger's speed when it lifts (game units per ms, positive = scrolling down the list). */
+    fling(samples) {
+      const a = samples[0], b = samples[samples.length - 1];
+      if (!a || !b || b[0] - a[0] <= 0 || Date.now() - b[0] > FLING_WINDOW_MS) return;   // the finger had stopped before it lifted: the list stays
+      this.flingV = -(b[1] - a[1]) / (b[0] - a[0]);
+    }
+
+    /** One frame of a fling: move on, slow down, stop at either end or when slow. Called every frame with the time since the last one. */
+    stepFling(ms) {
+      if (!this.flingV) return;
+      if (!this.isOpen || !(ms > 0)) { this.flingV = 0; return; }
+      const before = this.scroll;
+      this.scrollTo(this.scroll + this.flingV * ms);
+      this.flingV *= Math.pow(FLING_DECAY, ms);
+      if (this.scroll === before || Math.abs(this.flingV) < this.u(FLING_STOP)) this.flingV = 0;
     }
 
     up(p) {
       if (this.pageTouch) { this.pageTouch = false; if (this.screen && this.screen.swipeEnd) this.screen.swipeEnd(this.scene.toGame(p.x)); }
       const t = this.touch;
       this.touch = null;
+      if (t && t.mode === 'scroll') { this.fling(t.samples); return; }
       if (!t || t.mode !== 'swipe') return;
       this.dragging = false;
       this.finishDrag(0, t.samples);
@@ -435,8 +455,10 @@
     /** Tabs may be touched: shown, and the door is not opening, closing or about to. */
     tabsLive() { const s = this.scene; return this.tabsAllowed() && !s.cardsOpening && !s.doorMoving; }
 
-    update() {
+    /** Every frame (ms = time since the last one): the pull tabs, and a list still scrolling after the finger lifted. */
+    update(ms) {
       const sc = this.scene;
+      this.list.forEach(d => d.stepFling(ms));
       if (sc.pendingIconPop && sc.state === 'menu' && !this.list.some(d => d.engaged) && !sc.doorMoving && !sc.introActive && sc.menu && sc.menu.popIcons) { sc.pendingIconPop = false; sc.menu.popIcons(); }
       const allowed = this.tabsAllowed(), live = this.tabsLive(), drag = this.tabDrag && this.tabDrag.drawer;
       this.list.forEach(d => {
@@ -467,9 +489,13 @@
       const t = this.tabDrag;
       if (t) {
         const d = t.drawer, x = this.scene.toGame(p.x), inward = (d.side === 'left' ? x - t.x0 : t.x0 - x), W = d.g.W;
-        if (!t.moved && Math.abs(inward) > d.u(TAP_PX)) t.moved = true;
+        if (!t.moved) {
+          if (Math.abs(inward) <= d.u(TAP_PX)) return true;
+          t.moved = true; t.x0 = x; t.samples = [[Date.now(), x]];   // from here on, with no jump by the few px it took to tell a drag from a tap
+          return true;
+        }
         t.samples.push([Date.now(), x]); if (t.samples.length > 8) t.samples.shift();
-        if (t.moved) d.setProgress(clamp(t.p0 + inward / W, 0, 1));
+        d.setProgress(clamp(t.p0 + inward / W, 0, 1));
         return true;
       }
       if (!this.consumed) return false;
@@ -486,6 +512,7 @@
         if (!t.moved) { if (t.wasOpen) d.close(); else { d.isOpen = true; d.slideTo(1); } }   // a tap (however long) toggles
         else if (d.p > t.p0) { d.isOpen = true; d.finishDrag(1, t.samples, t.p0); }
         else if (d.p < t.p0) { d.finishDrag(0, t.samples, t.p0); }
+        else if (t.p0 === 0) d.close();   // dragged and brought back to the edge: it stays shut
         else d.slideTo(t.p0);
         this.consumed = false;
         return true;
@@ -529,5 +556,5 @@
   GB.Drawer.ease = PANEL_EASE;
   GB.Drawer.drawCard = drawCard;
   GB.Drawer.FONT = FONT;
-  GB.Drawer.SPEC = { TAB_REST_ALPHA, OPEN_MS, SHADE_MS, SHADE_ALPHA, MAX_PX, WIDTH_FRACTION, BORDER_PX, PAD_PX, TAB_W_PX, TAB_H_PX, CLOSE_PX, CLOSE_FRACTION, FLICK_PX, FLICK_PX_PER_MS };
+  GB.Drawer.SPEC = { FLING_DECAY, TAB_REST_ALPHA, OPEN_MS, SHADE_MS, SHADE_ALPHA, MAX_PX, WIDTH_FRACTION, BORDER_PX, PAD_PX, TAB_W_PX, TAB_H_PX, CLOSE_PX, CLOSE_FRACTION, FLICK_PX, FLICK_PX_PER_MS };
 })(globalThis.GBlinko = globalThis.GBlinko || {});

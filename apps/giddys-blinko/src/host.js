@@ -12,14 +12,21 @@
  *     serverUrl: 'https://...',         // optional: your own server's address for the Pulse box to ping (default: the Giddy price/redeem server on Railway)
  *     solanaRpc: 'https://...',         // optional: the Solana RPC the Pulse box asks (default: the public mainnet-beta one)
  *     hideSolana: true,                 // optional: no Solana row in the Pulse box and no Solana request (the points-only store apps)
- *     updateCheck: false,               // optional: turn off the NEW VERSION banner (a host that updates the game itself)
+ *     updateCheck: false,               // optional: turn off the update check and the footer card's update arrows (a host that updates the game itself)
  *     onLoadFail: info => true,         // optional: the game could not finish loading ({ reason: 'offline'|'slow'|'files', files }); return true to show your own screen, else the game shows TRY AGAIN
  *     splash: false,                    // optional: skip the Liquidity UX Games intro; sponsors: [{ name, image }] adds sponsor slides
- *     profile: { id, name, avatarUrl }, // optional: who is playing (shown on the home screen; omit for "Guest")
+ *     profile: { id, name, avatarUrl, level, points, stats, cards, canLink, canDelete, nudge, offline, syncedAt, pending }, // optional: who is playing (shown on the home screen; omit for "Guest").
+ *                                       // Later: game.setProfile(profile) (null = back to guest). stats { wins, losses, bestTime, bestScore } and cards { cardId: count } are the account's
+ *                                       // figures (the Account drawer shows them in place of this device's); canLink / canDelete / canShare show the LINK ANOTHER APP, DELETE ACCOUNT and leaderboard-switch buttons (onLeaderboards says if it is on; note adds a plain line);
+ *                                       // nudge: true adds the line asking the player to link Trip Sheet. offline: true + syncedAt (ms) = these are the last synced figures (no
+ *                                       // connection now); pending = counted rounds not yet confirmed. The home screen's sync note (core/syncNote.js) shows them.
+ *     accounts: true,                   // optional: the host offers accounts (a points module is plugged in); the "This phone only" note then offers to sign in
+ *     client: 'web',                    // optional: 'web' (default) | 'ios' | 'android': which kind of app this is. The standalone page reads it from its own mount options and tells the points engine (X-Client)
  *     leaderboard: query => rows,      // optional: query = { metric: 'points'|'time', period: 'all'|'week' };
  *                                       // return (or resolve) rows [{ rank, name, value, isYou }]. Without it the game shows this device's own best rounds.
  *     unlockedThemes: ['classic/royal-violet', 'trip-sheet/ocean'],  // optional: card back colour themes the player owns (the theme store's tile ids; 'all' opens every tile).
- *                                       // 'classic/original' (Blinko Original) is always open. Update later with game.setThemes({ unlocked, selected }).
+ *                                       // 'classic/original' (Blinko Original) is always open. Update later with game.setThemes({ unlocked, selected, prices }).
+ *                                       // prices: { 'trip-sheet/original': 5000 } = what a locked tile costs in points; the theme store prints it under the padlock.
  *     menuTheme: 'liquidity',   // optional: 'legacy' = Blinko Legacy, the original purple menus with gold outlines and pill buttons (default for now 'legacy'; 'liquidity' = the core Gold look)
  *     cardBackTheme: 'classic/original',   // optional: the colour theme in use (the host remembers the player's choice and passes it back)
  *     unlocked: ['buster'],             // optional: characters that are open (Giddy is always free; 'all' opens everyone). Update later with game.setUnlocked([...]).
@@ -111,7 +118,12 @@
 
     /** The player's card collection { cardId: count }, from the host's storage if it has one. */
     getCards() {
-      return typeof this.storage.getCards === 'function' ? this.storage.getCards() : this.local.getCards();
+      const own = (typeof this.storage.getCards === 'function' ? this.storage.getCards() : this.local.getCards()) || {};
+      const account = this.profile && this.profile.cards;   // the account's cards (counted rounds): each card shows the larger of the account's and this device's count
+      if (!account || typeof account !== 'object') return own;
+      const out = Object.assign({}, own);
+      Object.keys(account).forEach(id => { out[id] = Math.max(+out[id] || 0, +account[id] || 0); });
+      return out;
     }
 
     /** Player settings, from the host's storage if it keeps them. */
@@ -122,8 +134,14 @@
     /** True when the host supplies real rankings (otherwise the leaderboard screen would only show this device's own rounds). */
     get hasLeaderboard() { return typeof this.options.leaderboard === 'function'; }
 
-    /** Who is playing: { id, name, avatarUrl } from the host, or null for a guest. */
+    /** Who is playing: { id, name, avatarUrl, level, points, ... } from the host, or null for a guest. */
     get profile() { return this.options.profile || null; }
+
+    /** The host says who is playing now (after a sign-in, a link, a round that paid, a delete). null = guest again. The home screen name and an open Account drawer redraw. */
+    setProfile(profile) {
+      this.options.profile = profile && typeof profile === 'object' ? profile : null;
+      if (this.onProfileChanged) this.onProfileChanged(this.options.profile);
+    }
 
     /** Rankings for the leaderboard screen: resolves { rows, local }. The host supplies the real ones; without them the
      *  screen shows this device's own best rounds (local: true). */
@@ -137,6 +155,35 @@
 
     /** Rounds played on this device, from the host's storage if it keeps them. */
     getResults() { return typeof this.storage.getResults === 'function' ? this.storage.getResults() : this.local.getResults(); }
+
+    /** False when the host updates the game itself (mount option updateCheck: false, the store apps): the footer card then has no update arrows. */
+    get updatesOn() { return this.options.updateCheck !== false; }
+
+    /** The update check found a newer build: the footer card in every drawer says so (onUpdateChanged repaints it). */
+    setUpdateReady(build) {
+      this.updateReady = build || null;
+      if (this.onUpdateChanged) this.onUpdateChanged(this.updateReady);
+    }
+
+    /** The footer card's arrows: load the newest build (the page reloads; the offline worker asks the network first). */
+    reloadGame() { if (typeof location !== 'undefined' && location.reload) location.reload(); }
+
+    /** True when the host offers accounts (the points module is plugged in: mount option `accounts: true`). Without it there is nothing to sign in to. */
+    get hasAccounts() { return this.options.accounts === true; }
+
+    /**
+     * The three home-screen numbers and where they come from, for the home screen, the Account drawer and the sync note (core/syncNote.js).
+     * Signed in with the account's figures (profile.stats): the account's, also offline (the host passes the last synced profile with offline: true and
+     * syncedAt). Otherwise this phone's own. The two are never added together. pending = counted rounds the host has not had confirmed yet.
+     * -> { source: 'account' | 'phone', bestTime, bestScore, record: { wins, losses }, offline, syncedAt, pending, hasAccounts }
+     */
+    homeStats() {
+      const p = this.profile, st = p && p.id && p.stats && typeof p.stats === 'object' ? p.stats : null;
+      const base = { pending: p && +p.pending > 0 ? +p.pending : 0, hasAccounts: this.hasAccounts };
+      if (st) return { ...base, source: 'account', bestTime: +st.bestTime || 0, bestScore: +st.bestScore || 0, record: { wins: +st.wins || 0, losses: +st.losses || 0 }, offline: p.offline === true, syncedAt: +p.syncedAt || 0 };
+      const rec = this.getRecord() || {};
+      return { ...base, source: 'phone', bestTime: +this.storage.getBestTime() || 0, bestScore: this.bestScore(), record: { wins: +rec.wins || 0, losses: +rec.losses || 0 }, offline: false, syncedAt: 0 };
+    }
 
     /** The highest points of any round on this device (0 if none yet): the best score. */
     bestScore() { return this.getResults().reduce((best, r) => Math.max(best, +r.points || 0), 0); }
@@ -184,11 +231,15 @@
       if (this.onThemesChanged) this.onThemesChanged();
     }
 
+    /** Points a locked card back costs (the host's catalog), or null when the host did not say: the theme store prints it under the padlock. */
+    themePrice(id) { const p = this.themeState.prices && this.themeState.prices[id]; return typeof p === 'number' && p > 0 ? p : null; }
+
     selectedTheme() { const s = this.themeState.selected; return this.isThemeOwned(s) ? s : 'classic/original'; }
 
     /** The host (direct mount or iframe message) says what the player owns now and which is in use; an open theme store redraws. */
-    setThemes({ unlocked, selected, menuTheme } = {}) {
+    setThemes({ unlocked, selected, menuTheme, prices } = {}) {
       const t = this.themeState;
+      if (prices && typeof prices === 'object') t.prices = prices;
       if (menuTheme === 'legacy' || menuTheme === 'liquidity') { this._menuLook = menuTheme; if (this.onMenuLookChanged) this.onMenuLookChanged(menuTheme); }
       if (Array.isArray(unlocked)) t.unlocked = unlocked.map(String);
       if (typeof selected === 'string') t.selected = selected;
@@ -387,7 +438,7 @@
     // If the game cannot finish loading (no signal, too slow, pieces missing) show a clean message with TRY AGAIN instead of a half-built screen.
     // A host can take this over with the onLoadFail option (return true).
     let loadError = null;
-    const reload = () => { if (typeof location !== 'undefined' && location.reload) location.reload(); };
+    const reload = () => bridge.reloadGame();
     const watcher = GB.LoadError.watch(bridge, { show: info => {
       let handled = false;
       if (typeof options.onLoadFail === 'function') { try { handled = options.onLoadFail(info) === true; } catch (err) { console.error('giddys-blinko: onLoadFail handler failed', err); } }
@@ -395,10 +446,9 @@
     } });
     watcher.retryWhenOnline(() => setTimeout(reload, 800));   // the signal came back: try again by itself
 
-    // A newer build is out: a small NEW VERSION / UPDATE banner (never during a round), so nobody has to remove and re-add the shortcut.
-    let updateBanner = null;
+    // A newer build is out: the drawers' footer card says so and its arrows load it (never during a round), so nobody has to remove and re-add the shortcut.
     const roundBusy = () => { const sc = game.scene && game.scene.getScene && game.scene.getScene('Game'); return !!(sc && (sc.state === GB.STATE.PLAY || sc.state === GB.STATE.OUTRO)); };
-    const updates = options.updateCheck === false ? null : GB.UpdateCheck.watch({ base: bridge.assetBase, isBusy: roundBusy, show: latest => (updateBanner = GB.UpdateCheck.show(element, latest, reload)) });
+    const updates = options.updateCheck === false ? null : GB.UpdateCheck.watch({ base: bridge.assetBase, isBusy: roundBusy, show: latest => { bridge.setUpdateReady(latest); return { remove() {} }; } });
 
     // Saves that could not reach the host are retried when the phone comes back online.
     const retrySaves = () => { bridge.setOnline(true); bridge.local.flush(); };
@@ -411,6 +461,8 @@
       /** For a host that shows the game in a slide: stop it while the slide is off screen, and carry on when it returns. */
       /** Tell the game which card back colour themes the player owns and which is in use: { unlocked: ['trip-sheet/ocean'], selected: 'trip-sheet/ocean' }. */
       setThemes: state => bridge.setThemes(state),
+      /** Who is playing now: { id, name, avatarUrl, level, points, stats, cards, canLink, canDelete, nudge } (null = a guest). Call again any time. */
+      setProfile: profile => bridge.setProfile(profile),
       /** The characters that are open now: a list of ids ('buster', 'rex'; 'giddy' is always free) or 'all'. Call again any time (for example after the player's points unlock one). */
       setUnlocked: ids => bridge.setUnlocked(ids),
       /** A round the server issued: { roundId, seed }, used for the next START only. Rounds without one are practice rounds. */

@@ -3,8 +3,9 @@
  *
  *   Profile    picture and name; "Signed in" or "Playing on this device only". A host that passes `profile.level` (and `profile.points`) gets the level
  *              ribbon and the points; the engine owns those numbers, so the game never makes them up.
- *   Sign in    guests only: one button per partner app. A tap goes to the host as onAction('sign-in', { provider }); without a host it says COMING SOON.
- *   Record     best time, wins-losses and best score (this device, or the account once a host stores them there).
+ *   Sign in    guests only: PLAY FOR POINTS (start an account) and one button per partner app. A tap goes to the host as onAction('sign-in', { provider }); without a host it says COMING SOON.
+ *   Account    signed in, when the host allows it: the leaderboard switch and CHANGE MY NAME (profile.canShare, profile.onLeaderboards), LINK ANOTHER APP (onAction('link-code')) and DELETE ACCOUNT (onAction('delete-account')), and a gentle line asking to link when profile.nudge is set.
+ *   Record     best time, wins-losses and best score (this device, or the account's when the host passes profile.stats).
  *   Rank       a shortcut to the leaderboard, with "You are #n" when the host's rankings include the player.
  *   Cards      how many are found, and a button for the collection.
  *   Card back  the colour chosen in the theme store, and a button for the store.
@@ -15,7 +16,7 @@
 (function (GB) {
   'use strict';
 
-  const SIGN_IN = [{ id: 'trip-sheet', label: 'SIGN IN WITH TRIP SHEET', on: true }, { id: 'kinnected', label: 'SIGN IN WITH KINNECTED', on: false }];
+  const SIGN_IN = [{ id: 'new', label: 'PLAY FOR POINTS', on: true }, { id: 'trip-sheet', label: 'SIGN IN WITH TRIP SHEET', on: true }, { id: 'kinnected', label: 'SIGN IN WITH KINNECTED', on: false }];
   const BENEFITS = ['Your scores on the leaderboard', 'Cards and best times follow you to any device', 'Trip Sheet colours open as card backs', 'Points that unlock more themes'];
   const SOON_MS = 1600;
 
@@ -46,8 +47,7 @@
     // ---- the numbers, as ready-to-show text -------------------------------------------------------------------------------------------------------
 
     figures() {
-      const b = this.scene.bridge, time = b.storage.getBestTime && b.storage.getBestTime(), score = b.bestScore ? b.bestScore() : 0;
-      const rec = (b.getRecord && b.getRecord()) || { wins: 0, losses: 0 }, rounds = rec.wins + rec.losses;
+      const h = this.scene.bridge.homeStats(), time = h.bestTime, score = h.bestScore, rec = h.record, rounds = rec.wins + rec.losses;   // the same numbers as the home screen
       return {
         time: time ? `${Number(time).toFixed(2)}s` : '\u2014',
         record: rounds ? `${rec.wins}\u2013${rec.losses}` : '\u2014',
@@ -84,8 +84,9 @@
     build() {
       const u = n => this.u(n), parts = [], bridge = this.scene.bridge, profile = bridge.profile, signed = !!(profile && profile.id), gap = u(10);
       let y = this.profileCard(parts, 0, profile, signed);
+      if (signed && profile && (profile.canLink || profile.canDelete || profile.canShare)) y = this.accountCard(parts, y + gap, profile);
       if (!signed) { y = this.signInCard(parts, y + gap); y = this.benefitsCard(parts, y + gap); }
-      y = this.recordCard(parts, y + gap, signed);
+      y = this.recordCard(parts, y + gap);
       y = this.rankCard(parts, y + gap);
       y = this.cardsCard(parts, y + gap, signed);
       y = this.backCard(parts, y + gap);
@@ -164,8 +165,45 @@
           const c = this.chip(this.cw / 2, top + bh / 2 + i * (bh + u(8)), w, bh, p.label, { on: p.on, size: 13, onClick: () => this.signIn(p.id, c) });
           out.push(...c.parts);
         });
-        return 2 * bh + u(8);
+        return SIGN_IN.length * bh + (SIGN_IN.length - 1) * u(8);
       });
+    }
+
+    /** Signed in: LINK TRIP SHEET and DELETE ACCOUNT (each only when the host says it can), and the gentle nudge to link before a cleared phone loses the account. */
+    accountCard(parts, y, profile) {
+      const u = n => this.u(n), pad = u(12), w = this.cw - 2 * pad, bh = u(40);
+      return this.block(parts, y, (top, out) => {
+        let at = top;
+        if (profile.note) {   // a plain message from the host (for example: no counted rounds left today)
+          const msg = this.say(pad, at, String(profile.note), { size: 12, color: 'mut', wrap: w });
+          out.push(msg);
+          at += (typeof msg.height === 'number' ? msg.height : u(32)) + u(10);
+        }
+        if (profile.nudge && profile.canLink) {
+          const note = this.say(pad, at, 'Link another app to keep your points safe: if this phone is ever cleared, the link brings them back.', { size: 12, color: 'mut', wrap: w });
+          out.push(note);
+          at += (typeof note.height === 'number' ? note.height : u(32)) + u(10);
+        }
+        const buttons = [];
+        if (profile.canShare) {   // first: the leaderboard switch (off until the player turns it on), then the name shown there
+          buttons.push({ name: 'leaderboards-toggle', label: profile.onLeaderboards ? 'SHOW ME ON LEADERBOARDS: ON' : 'SHOW ME ON LEADERBOARDS: OFF', on: profile.onLeaderboards === true });
+          if (profile.onLeaderboards) buttons.push({ name: 'change-name', label: 'CHANGE MY NAME', on: false });
+        }
+        if (profile.canLink) buttons.push({ name: 'link-code', label: 'LINK ANOTHER APP', on: true });
+        if (profile.canDelete) buttons.push({ name: 'delete-account', label: 'DELETE ACCOUNT', on: false });
+        buttons.forEach((b, i) => {
+          const c = this.chip(this.cw / 2, at + bh / 2 + i * (bh + u(8)), w, bh, b.label, { on: b.on, size: 13, onClick: () => this.accountAction(b.name, c) });
+          out.push(...c.parts);
+        });
+        return at - top + buttons.length * bh + (buttons.length - 1) * u(8);
+      });
+    }
+
+    accountAction(name, chip) {
+      if (this.scene.bridge.action(name, {})) return;
+      const was = chip.label.text;
+      chip.setLabel('COMING SOON');
+      if (this.scene.time && this.scene.time.delayedCall) this.scene.time.delayedCall(SOON_MS, () => { if (this.isOpen && chip.label.scene) chip.setLabel(was); });
     }
 
     /** The host may take the tap (its own sign-in screen); without one, the button says COMING SOON for a moment. */
@@ -192,11 +230,12 @@
       });
     }
 
-    recordCard(parts, y, signed) {
+    recordCard(parts, y) {
       const u = n => this.u(n), f = this.figures();
       return this.block(parts, y, (top, out) => {
         let at = top;
-        if (!signed) { out.push(this.label(u(12), at, 'This device')); at += u(22); }
+        const note = GB.SyncNote.describe(this.scene.bridge.homeStats());   // whose numbers these are, in the home screen's words ("This phone only", "Last synced 4:20 PM", "Points pending")
+        if (note) { out.push(this.label(u(12), at, note.label)); at += u(22); }
         const colW = (this.cw - u(24)) / 3;
         [['Best time', f.time], ['Record', f.record], ['Best score', f.score]].forEach(([l, v], i) => {
           const cx = u(12) + colW * (i + 0.5);
@@ -225,7 +264,7 @@
       const u = n => this.u(n), c = this.cardsFound(), w = this.cw - u(24), bh = u(40);
       return this.block(parts, y, (top, out) => {
         out.push(this.label(u(12), top, 'Cards'));
-        out.push(this.say(this.cw - u(12), top - u(1), `${c.found} of ${c.total} found${signed ? '' : ' (this device)'}`, { size: 12, bold: true, ox: 1, align: 'right' }));
+        out.push(this.say(this.cw - u(12), top - u(1), `${c.found} of ${c.total} found${signed && this.scene.bridge.profile.cards ? '' : ' (this device)'}`, { size: 12, bold: true, ox: 1, align: 'right' }));
         out.push(this.say(u(12), top + u(22), c.found >= c.total ? 'Every card found!' : 'Cards you have not found yet are waiting in the crates.', { size: 12, color: 'mut', wrap: w }));
         const b = this.chip(this.cw / 2, top + u(48) + bh / 2, w, bh, 'OPEN COLLECTION', { size: 13, onClick: () => this.openCollection() });
         out.push(...b.parts);

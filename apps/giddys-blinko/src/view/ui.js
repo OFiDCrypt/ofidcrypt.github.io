@@ -53,6 +53,30 @@
       return { parts, set };
     },
 
+    /**
+     * The small round "?" that explains the line beside it: the look of Trip Sheet's `.rvq` button (a 26 px ring, 2 px --line border, no fill, a
+     * heavy 13 px "?" in --ink), drawn at `size` and coloured from the Liquidity tokens passed to paint() (the chosen theme or menu look), not
+     * Trip Sheet's own colours. Shared: any screen or partner app can use it. Returns { parts, paint(tokens), setPosition(x, y), setVisible(on) }.
+     */
+    infoButton(scene, x, y, { size = 26, onClick } = {}) {
+      const ring = scene.add.graphics(), k = size / 26;
+      const mark = GB.ui.text(scene, x, y, '?', { fontSize: `${Math.round(13 * k)}px`, fontStyle: '900', color: '#ffffff', align: 'center' }).setOrigin(0.5);
+      const hit = scene.add.rectangle(x, y, Math.max(size, 32), Math.max(size, 32), 0xffffff, 0.001).setInteractive({ useHandCursor: true });   // a finger-sized touch area round the small ring
+      const self = { parts: [ring, mark, hit], x, y, tokens: null };
+      const draw = () => {
+        const tk = self.tokens || { line: '#c9bdf0', ink: '#ffffff' };
+        ring.clear();
+        ring.lineStyle(Math.max(1.5, 2 * k), GB.Tokens.num(tk.line), 1).strokeCircle(self.x, self.y, size / 2 - k);
+        mark.setColor(tk.ink);
+      };
+      self.paint = tokens => { self.tokens = tokens; draw(); return self; };
+      self.setPosition = (nx, ny) => { self.x = nx; self.y = ny; mark.setPosition(nx, ny); hit.setPosition(nx, ny); draw(); return self; };
+      self.setVisible = on => { self.parts.forEach(o => o.setVisible(on)); return self; };
+      hit.on('pointerdown', () => { if (scene.sfx) scene.sfx.click(); if (onClick) onClick(); });
+      draw();
+      return self;
+    },
+
     /** '#d81b9a' -> 0xd81b9a */
     hex(color) { return typeof color === 'number' ? color : parseInt(String(color).replace('#', '').slice(0, 6), 16); },
 

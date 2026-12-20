@@ -12,8 +12,8 @@
   const width = 360;
   const height = 640;
 
-  GB.VERSION = '1.0.0';
-  GB.BUILD = 44;   // counts up by one with every push to GitHub (43 had gone out before this one) (shown in the footer of every menu, under CLOSE)
+  GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
+  GB.BUILD = 50;   // counts up by one with every push to GitHub (49 had gone out before this one) (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -191,10 +191,24 @@
         uncommon: { order: 1, label: 'Uncommon', held: true,  frame: { color: 0xc4dcf5, lw: 2.5 }, tag: 'UNCOMMON',   color: '#cfe4ff', stroke: '#1c3552', pts: '#cfe4ff', slam: { size: 32, from: 120, shake: 0.004, dropMs: 150 }, tagSize: 16, scale: 1.2,  hold: 1500, aura: 0xa9cdf2,  auraAlpha: 0.55, sparkles: 10, sparkleColor: 0xdcecff, confetti: 0,  suspenseMs: 650 },
         rare:     { order: 2, label: 'Rare',     held: true,  frame: { color: 0xf5c542, lw: 2.5 }, tag: '\u2605 RARE! \u2605', color: '#ffd23a', stroke: '#6b3a00', pts: '#ffd23a', slam: { size: 46, from: 190, shake: 0.011, dropMs: 130 }, tagSize: 22, scale: 1.55, hold: 2600, aura: 'rainbow', auraAlpha: 0.9,  sparkles: 26, sparkleColor: null,     confetti: 60, suspenseMs: 1100 },
       },
+      // The collections the cards belong to, in the order the collection drawer shows them (one page each, swipe to turn).
+      // Same ids as the points engine catalog's `collection` field. A new series = a row here plus its cards in `kinds`.
+      collections: [
+        { id: 'challengers', name: 'Challengers' },
+        { id: 'heroes', name: 'Heroes' },
+      ],
+      // Card ids are permanent (the points engine, the site's collectibles page and saved collections use them). The numbers match the engine's
+      // catalog (points = power + defense); the hero numbers and weights were team 2's proposals (HERO-CARDS.md), confirmed by Madden on Dec 19, 2026.
+      // Changing an id, a weight or the order here changes which card a chest drops, so it needs a new GB.VERSION pinned by the engine first.
       kinds: [
-        { id: 'bahbreh', name: 'Bahbreh', slot: 'cardBahbreh', rarity: 'common', power: 450, defense: 375, weight: 5, holoY: 888 },
-        { id: 'armoured', name: 'Armoured Bahbreh', slot: 'cardArmoured', rarity: 'uncommon', power: 900, defense: 750, weight: 2, holoY: 924 },
-        { id: 'laine', name: 'King Laine', slot: 'cardLaine', rarity: 'rare', power: 1000, defense: 1000, weight: 1, holoY: 888 },   // holoY: where the holographic panel sits on the 750 x 1050 face art (view/holoStrip.js)
+        { id: 'bahbreh', collection: 'challengers', name: 'Bahbreh', slot: 'cardBahbreh', rarity: 'common', power: 450, defense: 375, weight: 5, holoY: 888 },
+        { id: 'armoured', collection: 'challengers', name: 'Armoured Bahbreh', slot: 'cardArmoured', rarity: 'uncommon', power: 900, defense: 750, weight: 2, holoY: 924 },
+        { id: 'laine', collection: 'challengers', name: 'King Laine', slot: 'cardLaine', rarity: 'rare', power: 1000, defense: 1000, weight: 1, holoY: 888 },   // holoY: where the holographic panel sits on the 750 x 1050 face art (view/holoStrip.js)
+        { id: 'hero-giddy', collection: 'heroes', name: 'Giddy', slot: 'cardHeroGiddy', rarity: 'rare', power: 1000, defense: 1000, weight: 1, holoY: 888 },
+        { id: 'hero-buster', collection: 'heroes', name: 'Buster', slot: 'cardHeroBuster', rarity: 'uncommon', power: 750, defense: 900, weight: 2, holoY: 888 },
+        { id: 'hero-rex', collection: 'heroes', name: 'Rex', slot: 'cardHeroRex', rarity: 'uncommon', power: 850, defense: 650, weight: 2, holoY: 888 },
+        { id: 'hero-grampa', collection: 'heroes', name: 'Grampa', slot: 'cardHeroGrampa', rarity: 'common', power: 500, defense: 450, weight: 5, holoY: 888 },
+        { id: 'hero-tokin-junior', collection: 'heroes', name: 'Tokin Junior', slot: 'cardHeroTokin', rarity: 'common', power: 375, defense: 450, weight: 5, holoY: 888 },
       ],
     },
 
@@ -237,6 +251,30 @@
       // charStatsMs: how long a tap on a character's portrait shows that character's own records before the all-time ones return
       // the win percentage shows after recordMinRounds finished rounds (earlier it jumps around too much)
 
+    // THE SYNC NOTE (core/syncNote.js), shared with Trip Sheet and any partner app on the points engine: the short line that says whose numbers are
+    // shown (under the three home-screen numbers here), and what its ? button explains. Same words in every app; change them here only.
+    //   phone    a guest, or the points module unplugged: the numbers are this phone's own and never join an account
+    //   synced   signed in but offline: the account's numbers from the last sync (the time is added: "Last synced 4:20 PM")
+    //   pending  counted rounds played but not yet confirmed by the points engine
+    //   help     the ? drawer: a bold first line (the label), then the explanation; signIn only shows when the host offers accounts
+    syncNote: {
+      phone: 'This phone only', synced: 'Last synced', pending: 'Points pending',
+      help: {
+        title: 'Your scores',
+        phone: 'These scores are kept on this phone. They do not count toward an account.',
+        signIn: 'Create an account or sign in to sync.', signInButton: 'CREATE ACCOUNT OR SIGN IN',
+        synced: 'These are your account\u2019s numbers from the last time it was online. They update when the phone is back online.',
+        pending: 'Rounds played offline are sent when the phone is back online. Their points show once the server confirms them.',
+      },
+      // The account line in Settings, as Trip Sheet's "This device" row: which points account is on this phone ({id} = the last 4 characters of its
+      // public account id, never a key or token), and whether it is signed in and synced. Shown only when the host offers accounts.
+      account: {
+        title: 'Account ending {id}', none: 'No account yet',
+        signedIn: 'Signed in and synced.', offline: 'Offline. This is the account as last synced{at}. It syncs again when the phone is back online.',
+        pending: 'Points pending.', guest: 'Scores stay on this phone. Play for points or sign in from the Account drawer to sync.',
+      },
+    },
+
     debug: { testCrate: false },   // test tools: true adds a TEST CARD crate and an ALL NEW switch to test sites only (never the live sites; also ?testcrate=0 hides them). Off for launch.
     // End-of-game card showcase (view/cardShowcase.js): the results hold for holdMs with the cards shown small, then the line drags up, the first
     // card grows and flips, each other card zooms in and slams down; swipe to browse, tap to go back to the results.
@@ -251,10 +289,16 @@
     //  lockedCharacters: ids that start locked until the host unlocks them (mount option `unlocked`, game.setUnlocked([...]), or the iframe 'unlocked' message).
     //    Giddy is always free. Buster and Rex are locked for now (dev, Dec 17 2026); empty the list, or have the host unlock them, to open them
     //  productionHosts: on these sites the address trick ?unlock=all / ?unlock=rex is ignored (it only works on localhost and test addresses, such as site-beta).
+    // The card at the foot of every drawer (view/footerCard.js, Trip Sheet's footer card): the app's name over "v1.1.0 · build 49", and the line it
+    // shows instead when the update check finds a newer build ({build} = its number); the arrows beside it load the newest build.
+    footer: { name: "Giddy's Blinko", updateReady: 'New version \u00b7 build {build}' },
     stamp: '\u00a9 2026 OFiDCrypt',   // the copyright line centred under the BACK button in every drawer, in every theme, in the style of Trip Sheet's menu footer ('' hides it); the core's official copyright text will replace it
     menuTheme: 'legacy',   // the look of the drawers when nothing else is chosen: 'legacy' (Blinko Legacy: the original purple menus and pill buttons, the default for now) or 'liquidity' (core Gold). Players switch with the BLINKO tile; a mount option menuTheme or a saved choice overrides it
-    access: { lockedCharacters: ['buster', 'rex'], productionHosts: ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'www.giddysblinko.ca'] },
+    access: { lockedCharacters: ['buster', 'rex'], productionHosts: ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'www.giddysblinko.ca', 'blinko.giddys.ca'] },
 
+    // The points engine (team 2's server). Only src/engineHost.js talks to it; the game itself never does. ticketCount = counted-round tickets kept on the phone.
+    // nudgePoints = from this many points on, the Account drawer gently suggests linking Trip Sheet (a cleared phone would otherwise lose the account).
+    engine: { url: 'https://points-engine-production-7298f7d8.up.railway.app', ticketCount: 5, nudgePoints: 1000 },
     pulse: { serverFile: 'manifest.webmanifest', serverUrl: 'https://giddy-key-swaps-production.up.railway.app/', solanaHealthUrl: 'https://giddy-key-swaps-production.up.railway.app/api/solana-health', solanaRpc: 'https://api.mainnet-beta.solana.com', timeoutMs: 6000, everyMs: 20000 },   // the Account drawer's Pulse box: which file proves the site is up, which Solana RPC to ask, how long to wait, how often to re-check while open
     update: { everyMs: 300000 },   // how often the game looks for a newer build while it is open (the NEW VERSION banner); also on open, on coming to the front and when back online
     loadTimeoutMs: 25000,   // the game must finish loading within this long, else the load error screen (TRY AGAIN) shows
@@ -279,6 +323,11 @@
     cardBahbreh: 'assets/cards/bahbreh.png',
     cardArmoured: 'assets/cards/armoured.png',
     cardLaine: 'assets/cards/laine.png',
+    cardHeroGiddy: 'assets/cards/heroes/giddy.png',
+    cardHeroBuster: 'assets/cards/heroes/buster.png',
+    cardHeroRex: 'assets/cards/heroes/rex.png',
+    cardHeroGrampa: 'assets/cards/heroes/grampa.png',
+    cardHeroTokin: 'assets/cards/heroes/tokin.png',
     cardBack: 'assets/cards/back.png',
     sheep: 'assets/sheep/sheep.png',
     ironSheep: 'assets/sheep/iron_sheep.png',

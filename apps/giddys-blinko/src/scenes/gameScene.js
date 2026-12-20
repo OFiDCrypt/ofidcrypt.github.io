@@ -134,9 +134,17 @@
         onSettings: () => this.openHomeAction('settings'),
         onHelp: () => this.openHomeAction('help'),
         onThemes: () => this.openHomeAction('themes'),
+        onSyncInfo: note => this.openSyncInfo(note),
       });
+      this.bridge.onProfileChanged = profile => {   // sign-in, link, payout, delete, a round sent or confirmed, offline
+        if (this.menu && this.menu.topBar && this.menu.topBar.setProfile) this.menu.topBar.setProfile(profile);
+        if (this.account && this.account.isOpen) this.account.render();
+        if (this.settingsScreen && this.settingsScreen.isOpen) this.settingsScreen.render();   // the account line
+        if (this.state === STATE.MENU && this.menu) { const h = this.paintHomeStats(); this.menu.setBest(h.bestTime, h.bestScore); }
+      };
       this.bridge.onCharactersChanged = () => { if (this.menu && this.menu.refreshText) this.menu.refreshText(); };   // the host unlocked (or locked) a character while the game is open
       this.drawers = new GB.Drawers(this);   // the left and right side windows every menu opens in (settings on the right, the rest on the left)
+      this.bridge.onUpdateChanged = build => this.drawers.list.forEach(d => d.card.setUpdate(build));   // a newer build is out: every drawer's footer card says so
       const back = { onClose: () => {} };   // the home screen never went away (it sits under the shade), so there is nothing to bring back
       this.cardBook = new GB.CardBook(this, { onClose: finish => {
         const knob = this.menu.cardsButtonUi, motion = GB.Motion.on(this);
@@ -263,10 +271,26 @@
       if (this.testCrate) this.testCrate.setVisible(false);
       const owned = this.bridge.getCards(), kinds = GB.CONFIG.card.kinds;
       this.menu.setCardCount(kinds.filter(k => owned[k.id] > 0).length, kinds.length);
-      if (this.bridge.getRecord) this.menu.setRecord(this.bridge.getRecord());
-      this.menu.show(this.bridge.storage.getBestTime(), this.bridge.bestScore());
+      const h = this.paintHomeStats();
+      this.menu.show(h.bestTime, h.bestScore);
       const gain = this.cardGain; this.cardGain = null;
       if (gain) this.menu.flashCards(gain);
+    }
+
+    /** The record and the sync note under the home numbers, from bridge.homeStats() (the account's when signed in, else this phone's). Returns the stats. */
+    paintHomeStats() {
+      const h = this.bridge.homeStats();
+      this.menu.setRecord(h.record);
+      this.menu.setSyncNote(h);
+      return h;
+    }
+
+    /** The "?" beside the sync note: what the note means, in the notice drawer; a guest whose host offers accounts also gets the button to the Account drawer. */
+    openSyncInfo(note) {
+      if (this.state !== STATE.MENU || this.overlayOpen || !note) return;
+      const h = note.help, sign = h.signIn;
+      this.notice.show(this.theme, { title: h.title, headline: h.headline, message: sign ? `${h.message} ${sign.line}` : h.message,
+        action: sign ? { label: sign.button, onClick: () => this.openDrawerScreen('profile') } : null });
     }
 
     startRound() {
@@ -471,6 +495,7 @@
 
     onPointerUp(pointer) {
       if (this.drawers.pointerUp(pointer)) return;
+      if (this.cardBook && this.cardBook.isOpen) this.cardBook.swipeEnd(this.toGame(pointer.x));   // a sideways swipe turns the collection's page
       if (this.dragSky) {   // let go: keep this height, on this device
         this.dragSky = false;
         this.settings.skyZone = GB.View.zone();
@@ -487,6 +512,7 @@
       const { input } = GB.CONFIG;
       const now = this.time.now;
 
+      if (!this.drawers.engaged && this.cardBook && this.cardBook.isOpen) this.cardBook.swipeStart(this.toGame(pointer.x));
       if (this.drawers.pointerDown(pointer) || this.overlayOpen) return;   // a drawer (or a finger on its pull tab) keeps the touch
       if (this.state === STATE.MENU) { this.menu.swipeStart(this.toGame(pointer.x), this.toGameY(pointer.y)); return; }
 
@@ -510,7 +536,7 @@
     update(_time, delta) {
       if (this.failed) return;
       if (this.cardChips) this.cardChips.pin();
-      if (this.drawers) this.drawers.update();
+      if (this.drawers) this.drawers.update(delta);
       if (this.backdrop) this.backdrop.showGrip(this.state === STATE.PLAY);
       this.stepper.advance(delta / 1000, dt => {
         this.worldView.capture();
