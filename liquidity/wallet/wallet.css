@@ -199,5 +199,3 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 /* Keep button words on one line on small phones */
 .tcard .row-actions .btn { padding: 0 10px; white-space: nowrap; }
 .promo .btn { white-space: nowrap; }
-#redeem-submit-btn { text-transform: lowercase; }
-#redeem-submit-btn::first-letter { text-transform: uppercase; }
