@@ -490,6 +490,7 @@
     /** Dragging the handle moves the line (and so the tap area's height) as the finger moves. */
     onPointerMove(pointer) {
       if (this.drawers.pointerMove(pointer)) return;
+      if (this.exit && this.exit.pointerMove(this.toGame(pointer.x))) return;
       if (!this.dragSky) return;
       const zone = Math.round(this.toGameY(pointer.y) + GB.View.extra);
       GB.View.sky = zone;               // View.zone() keeps it between the shortest allowed and the tallest possible
@@ -498,6 +499,7 @@
 
     onPointerUp(pointer) {
       if (this.drawers.pointerUp(pointer)) return;
+      if (this.exit && this.exit.pointerUp()) return;
       if (this.cardBook && this.cardBook.isOpen) this.cardBook.swipeEnd(this.toGame(pointer.x));   // a sideways swipe turns the collection's page
       if (this.dragSky) {   // let go: keep this height, on this device
         this.dragSky = false;
@@ -516,7 +518,8 @@
       const now = this.time.now;
 
       if (!this.drawers.engaged && this.cardBook && this.cardBook.isOpen) this.cardBook.swipeStart(this.toGame(pointer.x));
-      if (this.exit && (this.exit.open || (this.state === STATE.PLAY && this.exit.hit(this.toGame(pointer.x), this.toGameY(pointer.y))))) return;   // the exit box has the touch, or the tap is on the exit button
+      if (this.exit && this.state === STATE.PLAY && !this.exit.open && !this.drawers.engaged) this.exit.pointerDown(this.toGame(pointer.x), this.toGameY(pointer.y));   // a press on the exit grip is still an ordinary tap (a ball drops); only a slide leaves
+      if (this.exit && this.exit.open) return;
       if (this.drawers.pointerDown(pointer) || this.overlayOpen) return;   // a drawer (or a finger on its pull tab) keeps the touch
       if (this.state === STATE.MENU) { this.menu.swipeStart(this.toGame(pointer.x), this.toGameY(pointer.y)); return; }
 
@@ -543,10 +546,11 @@
       if (this.drawers) this.drawers.update(delta);
       if (this.backdrop) this.backdrop.showGrip(this.state === STATE.PLAY);
       if (this.exit) this.exit.setShown(this.state === STATE.PLAY);
+      if (this.hud && this.state === STATE.PLAY) this.hud.fitHint();
       this.stepper.advance(delta / 1000, dt => {
         this.worldView.capture();
         if (this.state === STATE.PLAY) {
-          if (this.exit && this.exit.open) return true;   // paused behind the "leave this round?" box
+          if (this.exit && this.exit.open) return true;   // paused while the exit grip is held
           this.world.step(dt);
           if (this.world.status !== 'playing') { this.finishRound(); return false; }
         } else if (this.state !== STATE.OUTRO && !this.drawers.engaged) {   // the action stays paused during the zoom, and while a drawer is open
