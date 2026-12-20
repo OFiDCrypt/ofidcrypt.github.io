@@ -57,4 +57,12 @@ Follows `BLINKO-ENGINE-PLAN.md` and `HOOKS.md` (OFiDCrypt/trip-sheet, branch `du
 - Tapping the profile picture plays the same click as the other buttons.
 - The engine's own dialogs (PLAY FOR POINTS, link codes, unlock confirm) take their colours from the current menu look via `mount().tokens()`, so they follow the card back theme (e.g. Trip Sheet gold). Without tokens they keep the old Blinko purple and gold.
 - New host hooks on the mount handle: `setCharacterPrices(map)` and `tokens()`. `GB.EngineHost.domUi` is exported for tests.
-- Exit button (build 53): while a round is being played, a round door-and-arrow button sits under the timer (`src/view/exitButton.js`). It opens "Leave this round?" with Keep playing / Leave round; the round is paused behind the box. Leaving fades back to the home screen and sends no result and no new event (the engine's ticket for that round just stays unfinished until it times out), so nothing changes for the points engine.
+- Exit grip (builds 53 to 55): while a round is being played, a slim gold grip sits at the left end of the sky line (`src/view/exitButton.js`), the same size as the sky handle on the right. Press and slide it along the line until it sits over the right handle to leave; the round pauses while it is being slid and the grip springs back if let go early. A plain tap on it is still an ordinary tap in the sky (a ball drops) and gives no feedback on the grip; it only shows "Slide to the right to exit" in the ground band at the bottom, in the same writing as "Tap the sky to drop a ball", at most once every 25 s and three times per page load. Leaving fades back to the home screen and sends no result and no new event (the engine ticket for that round stays unfinished like any abandoned round), so nothing changes for the points engine.
+
+## Build 54: exit button moved
+
+The exit button first sat under the timer, on top of the card tray where caught cards land. It now stands on the left under the points, clear of the timer and the tray (checked at four screen shapes).
+
+## Build 55: exit as a metallic slider
+
+The exit control is a slim gold grip on the left end of the sky line: slide it all the way right to leave. See the "Exit grip" line above. "Tap the sky to drop a ball" now moves just above (or below) the sky line when the player drags the line onto it.

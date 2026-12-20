@@ -147,12 +147,6 @@
       g.fillStyle(0xf5c542, 1).fillCircle(48, 76, 6);
       g.generateTexture('ui/icon-help', 96, 96);
       g.clear();
-      // Door with an arrow going out, for the exit button
-      g.lineStyle(8, 0xf5c542, 1).beginPath(); g.moveTo(52, 22); g.lineTo(26, 22); g.lineTo(26, 74); g.lineTo(52, 74); g.strokePath();
-      g.lineStyle(8, 0xf5c542, 1).beginPath(); g.moveTo(38, 48); g.lineTo(66, 48); g.strokePath();
-      g.fillStyle(0xf5c542, 1).fillTriangle(64, 32, 88, 48, 64, 64);
-      g.generateTexture('ui/icon-exit', 96, 96);
-      g.clear();
       g.fillStyle(0xffffff, 1).fillCircle(64, 64, 56);                        // page dots: a solid one and a ring
       g.generateTexture('ui/dot-solid', 128, 128);
       g.clear();

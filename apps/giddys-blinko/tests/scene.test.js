@@ -1411,22 +1411,64 @@ test('a locked character shows its price in a gold pill above LOCKED when the ho
   } finally { delete GB.themes.buster.locked; }
 });
 
-test('exit button: shown only while playing; asking pauses the round; keep playing resumes; leave goes back to the menu without a result', () => {
+test('exit grip: the size of the sky handle, on the sky line while playing; a tap is still a tap (a ball drops); a slide pauses; early let-go springs back; right to the handle leaves with no result', () => {
   const { scene, events } = setup();
   scene.update(0, 16);
   assert.equal(scene.exit.shown, false, 'not on the home screen');
   scene.startRound(); scene.update(0, 16);
   assert.equal(scene.exit.shown, true, 'shown while playing');
-  assert.ok(scene.exit.hit(scene.exit.x, scene.exit.y), 'a tap on it is the button\'s, not a ball drop');
-  scene.exit.ask();
-  assert.equal(scene.exit.open, true);
-  const tick = scene.world.tick; scene.update(0, 500);
-  assert.equal(scene.world.tick, tick, 'the round is paused behind the box');
-  scene.exit.close(); scene.update(0, 500);
-  assert.ok(scene.world.tick > tick, 'keep playing: the round runs again');
-  const before = events.filter(e => e.type === 'round_finished' || e.type === 'round_ended').length;
-  scene.exit.ask(); scene.exit.confirm(); scene.update(0, 16);
-  for (let i = 0; i < 200 && scene.state !== 'menu' && scene.state !== GB.STATE.MENU; i++) scene.update(0, 50);
-  assert.equal(scene.exit.shown, false);
-  assert.equal(events.filter(e => e.type === 'round_finished' || e.type === 'round_ended').length, before, 'leaving sends no result');
+  const sky = GB.CONFIG.view.sky, e = scene.exit, y = GB.View.line(), x0 = e.x;
+  assert.equal(e.w, 2 * sky.grabHalfW, 'as wide as the sky handle'); assert.equal(e.h, 10, 'as tall as the sky handle'); assert.equal(e.x1, sky.grabX, 'it stops over the right handle');
+  assert.equal(e.hit(x0, y + 80), false, 'only the grip itself');
+  // a press never takes the touch away from the game, and nothing pauses until it slides
+  assert.equal(e.pointerDown(x0, y), false);
+  assert.equal(e.open, false, 'a plain press does not pause');
+  const tick = scene.world.tick; scene.update(0, 500); assert.ok(scene.world.tick > tick, 'the round keeps running');
+  // slide: paused, follows the finger
+  e.pointerMove(x0 + 80);
+  assert.equal(e.open, true); assert.ok(e.x > x0 + 70);
+  const t2 = scene.world.tick; scene.update(0, 500); assert.equal(scene.world.tick, t2, 'paused while sliding');
+  assert.equal(e.pointerUp(), true); scene.update(0, 16);
+  assert.equal(e.open, false); assert.equal(e.shown, true, 'let go early: still playing');
+  scene.update(0, 500); assert.ok(scene.world.tick > t2, 'it runs again after an early let-go');
+  // a tap shows the hint once, and not again straight away; the tap itself is not consumed
+  e.pointerDown(e.x, y); assert.equal(e.pointerUp(), false); assert.equal(e.hints, 1);
+  e.pointerDown(e.x, y); e.pointerUp(); assert.equal(e.hints, 1, 'rate limited: no second hint within the gap');
+  // all the way right: leaves, no result
+  const before = events.filter(ev => ev.type === 'round_finished' || ev.type === 'round_ended').length;
+  e.pointerDown(e.x, y); e.pointerMove(e.x + 600); assert.equal(e.progress, 1); e.pointerUp();
+  for (let i = 0; i < 200 && scene.state !== GB.STATE.MENU; i++) scene.update(0, 50);
+  assert.equal(scene.state, GB.STATE.MENU); scene.update(0, 16);
+  assert.equal(e.shown, false);
+  assert.equal(events.filter(ev => ev.type === 'round_finished' || ev.type === 'round_ended').length, before, 'leaving sends no result');
+});
+
+test('exit grip hint: shown at most three times, not within 25 seconds of the last, and in the ground band', () => {
+  const { scene } = setup();
+  scene.startRound(); scene.update(0, 16);
+  const e = scene.exit, y = GB.View.line();
+  let now = 100000; scene.time = { get now() { return now; }, delayedCall() {} };
+  const tap = () => { e.pointerDown(e.x, y); e.pointerUp(); };
+  tap(); now += 10000; tap(); assert.equal(e.hints, 1, 'too soon');
+  now += 20000; tap(); assert.equal(e.hints, 2);
+  now += 30000; tap(); assert.equal(e.hints, 3);
+  now += 30000; tap(); assert.equal(e.hints, 3, 'never more than three');
+  scene.update(0, 16);
+  assert.ok(e.note.y > GB.CONFIG.height - GB.CONFIG.layout.groundHeight, 'the message sits in the ground band, below where she stands');
+});
+
+test('the "Tap the sky" message keeps off the sky line: just above it, or just below it when there is no room above', () => {
+  const { scene } = setup();
+  scene.startRound(); scene.update(0, 16);
+  const hud = scene.hud, line = () => GB.View.line();
+  const base = hud.hintBase; assert.equal(hud.hint.y, hud.hint.y);
+  const save = GB.View.sky;
+  try {
+    GB.View.sky = Math.round(base + GB.View.extra);   // the line right where the message is
+    hud.fitHint();
+    assert.ok(Math.abs(hud.hint.y - line()) >= 14, 'moved off the line');
+    GB.View.sky = 400;   // a tall sky: the line is far below, the message stays put
+    hud.fitHint();
+    assert.equal(hud.hint.y, base);
+  } finally { GB.View.sky = save; }
 });
