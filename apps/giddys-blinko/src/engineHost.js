@@ -64,6 +64,10 @@
     return { shade: 'rgba(0,0,0,0.7)', card: t.card, body: t.mut, head: legacy ? t.gz : t.acc, ink: t.ink, field: t.bg, accent: legacy ? t.gz : t.acc, onAccent: legacy ? t.card : t.accInk };
   }
 
+  // The dialogs' fade: the drawers' shade time (GB.Drawer.SPEC.SHADE_MS) and its curve (CSS ease), the card growing in from a touch smaller.
+  const FADE_CURVE = 'ease', CARD_FROM = 0.96;
+  const FADE_MS = (GB.Drawer && GB.Drawer.SPEC && GB.Drawer.SPEC.SHADE_MS) || 340;
+
   function domUi(getTokens) {
     const doc = globalThis.document;
     if (!doc || !doc.body) return null;
@@ -92,7 +96,15 @@
           card.appendChild(input);
         }
         const row = style(doc.createElement('div'), { display: 'flex', gap: '10px', justifyContent: 'center' });
-        const done = (ok) => { shade.remove(); resolve({ ok, value: input ? input.value : '' }); };
+        let closed = false;
+        const done = (ok) => {   // the answer counts at once; the dialog fades out the way it came in, then goes
+          if (closed) return;
+          closed = true;
+          shade.style.pointerEvents = 'none';
+          shade.style.opacity = '0'; card.style.transform = `scale(${CARD_FROM})`;
+          setTimeout(() => shade.remove(), FADE_MS + 40);
+          resolve({ ok, value: input ? input.value : '' });
+        };
         (spec.buttons || [{ label: 'OK', ok: true }]).forEach((b, i) => {
           const btn = style(doc.createElement('button'), { flex: '1', padding: '11px 8px', borderRadius: '999px', cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent',
             font: 'bold 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.06em',
@@ -103,7 +115,12 @@
         });
         card.appendChild(row); shade.appendChild(card);
         ['pointerdown', 'touchstart', 'mousedown'].forEach(t => shade.addEventListener(t, e => e.stopPropagation()));
+        // Fades in (and out) with the drawers' shade timing and curve, so it never flashes onto the screen.
+        shade.style.opacity = '0'; shade.style.transition = `opacity ${FADE_MS}ms ${FADE_CURVE}`;
+        card.style.transform = `scale(${CARD_FROM})`; card.style.transition = `transform ${FADE_MS}ms ${FADE_CURVE}`;
         doc.body.appendChild(shade);
+        void shade.offsetWidth;   // the starting look is drawn first, so the change below animates
+        shade.style.opacity = '1'; card.style.transform = 'scale(1)';
         if (input) input.focus();
       });
     }
@@ -129,7 +146,7 @@
     const setTimer = opts.setTimeout || (typeof setTimeout === 'function' ? setTimeout.bind(globalThis) : () => 0);
     const backing = opts.storage || (() => { try { return globalThis.localStorage || null; } catch (e) { return null; } })();
 
-    let state = { playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null };   // lastProfile: the account as last synced, shown while offline
+    let state = { playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null, choice: null };   // lastProfile: the account as last synced, shown while offline; choice: a card back or look picked but not saved on the account yet
     try { const raw = backing && backing.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) { /* unreadable: start clean */ }
     const save = () => { try { if (backing) backing.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked: the account still works this visit */ } };
 
@@ -192,7 +209,7 @@
 
     /** Forget this phone's account (a deleted account, or a key the engine no longer knows): back to a guest. */
     function forget() {
-      state = { playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null };
+      state = { playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null, choice: null };
       access = null; me = null; shown = null; offline = false; save();
       if (game) { game.setProfile(null); game.setUnlocked([]); game.setThemes({ unlocked: [], selected: 'classic/original', prices: {} }); }
     }
@@ -232,6 +249,7 @@
 
     function apply(m) {
       if (!m || !m.profile) return;
+      if (state.choice) Object.assign(m, state.choice);   // a pick the engine has not saved yet still wins
       me = m;
       const p = m.profile, g = m.games && m.games.blinko;
       const profile = { id: p.id, name: p.name, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true, canShare: true, onLeaderboards: p.onLeaderboards === true };
@@ -378,7 +396,24 @@
     function chosen(data) {
       if (!signedIn() || !data || !data.id) return;
       const body = data.kind === 'menu' ? { menuTheme: data.selected ? data.id : null } : { cardBackTheme: data.id };
-      request('PATCH', '/v1/me', body).catch(() => {});   // the game already shows the choice; the engine copy catches up next time
+      if (me) Object.assign(me, body);   // the copy every later apply(me) paints from (after a round, a catalog reload, an unlock) holds the new pick at once
+      state.choice = Object.assign({}, state.choice, body); save();   // kept until the engine has it, so a fresh copy from the engine cannot put the old pick back
+      saveChoice(body);
+    }
+
+    /** Send a pick the engine has not got yet (after a choice; any still unsaved again after sign-in and with every round sent). */
+    function saveChoice(body) {
+      body = body || state.choice;
+      if (!body || !signedIn()) return;
+      request('PATCH', '/v1/me', body).then(r => {
+        if (state.choice) {   // saved: forget each part the player has not changed again since
+          Object.keys(body).forEach(k => { if (state.choice[k] === body[k]) delete state.choice[k]; });
+          if (!Object.keys(state.choice).length) state.choice = null;
+          save();
+        }
+        const m = r && (r.me || (r.profile ? r : null));
+        if (m && m.profile) apply(m);
+      }).catch(() => {});   // the game already shows the choice; on no connection it is sent again later
     }
 
     // ---- counted rounds ----
@@ -421,6 +456,7 @@
     }
 
     async function flush() {
+      if (state.choice && !flushing) saveChoice();   // a pick that could not be saved earlier goes with the rounds
       if (flushing || !signedIn() || !state.outbox.length) return;
       flushing = true;
       let paid = false;

@@ -538,6 +538,31 @@ test('choosing a tile in the Classic or Blinko tab pops outward, kept inside the
   assert.equal(dots.length, 0, 'no pop outside Classic and Blinko');
 });
 
+test('unlocking a card back from the store: it goes straight into use, the host is told, and the unlock plays on its tile (padlock pops, tile comes forward, sparks)', () => {
+  const calls = [], dots = [], tweens = [];
+  const { scene, bridge } = setup({ onAction: (name, data) => { calls.push([name, data.id]); return name === 'unlock-theme'; } });
+  const make = scene.add.circle;
+  scene.add.circle = (...a) => { const o = make(...a); dots.push(o); return o; };
+  scene.openHomeAction('themes');
+  const store = scene.themeStore, id = store.pages[1][0].tid;
+  assert.ok(!bridge.isThemeOwned(id), 'a locked Partner tile');
+  press(store.pages[1][0].pic);
+  assert.deepEqual(calls.pop(), ['unlock-theme', id], 'the host is asked');
+  const add = scene.tweens.add;
+  scene.tweens.add = c => { tweens.push(c); return add(c); };
+  bridge.setThemes({ unlocked: [id], selected: 'classic/original' });   // what the engine host sends after the unlock (with the account's old pick)
+  assert.equal(bridge.selectedTheme(), id, 'in use at once, not left on the old card back');
+  assert.deepEqual(calls.pop(), ['theme-selected', id], 'and the account is told, so it stays');
+  assert.ok(tweens.some(t => t.alpha === 0 && t.scaleX > 1), 'the padlock swells and fades');
+  assert.ok(tweens.some(t => Array.isArray(t.targets) ? false : t.targets && t.targets.tid === id && t.scaleX > 1), 'the tile comes toward the player');
+  assert.ok(dots.length >= 10, 'and lands with sparks');
+  assert.ok(!store.celebrating, 'done, so the store redraws normally again');
+  tweens.length = 0; dots.length = 0;
+  bridge.setThemes({ unlocked: [id, 'classic/lagoon'], selected: id });   // a later list (another phone, sign-in) plays nothing
+  assert.equal(dots.length, 0);
+  assert.ok(!tweens.some(t => t.alpha === 0 && t.scaleX > 1));
+});
+
 test('switching Blinko Legacy on makes the four top buttons pop, once the drawer has closed so they can be seen; switching it off does not', () => {
   const { scene } = setup();
   let pops = 0; scene.menu.popIcons = () => { pops++; };
