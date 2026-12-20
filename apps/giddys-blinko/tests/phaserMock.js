@@ -18,6 +18,7 @@ function makeObject(extra) {
         case 'setAlpha': return a => { t.alpha = a === undefined ? 1 : a; return proxy; };
         case 'setColor': return c => { t.color = c; return proxy; };
         case 'setX': return x => { t.x = x; return proxy; };
+        case 'setY': return y => { t.y = y; return proxy; };
         case 'setText': return s => { t.text = s; return proxy; };
         case 'on': return (e, cb) => { t.handlers[e] = cb; return proxy; };
         case 'destroy': return () => { t.destroyed = true; };

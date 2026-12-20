@@ -50,7 +50,7 @@
       this.lostText.setPosition(lostX, top + 14); this.lostTarget.setPosition(lostX, top + 6);
       this.timer.setPosition(width - margin, top + 12);
       this.points.setPosition(margin, top + 42);
-      this.hint.setY(top + (GB.cardSuspense() ? 120 : 90));   // suspense: under the card tray, with the same gap as the one between the points and the row above
+      this.hintBase = top + (GB.cardSuspense() ? 120 : 90); this.fitHint();   // suspense: under the card tray, with the same gap as the one between the points and the row above
     }
 
     /** The player's best winning time (seconds) and best score (points), or null / 0. The timer glows gold as the round nears the best time, and
@@ -140,6 +140,20 @@
     setVisible(on) {
       this.parts.forEach(t => t.setVisible(on));
       if (!on) { this.stopGlow(); this.fx.hide(); this.scene.tweens.killTweensOf(this.hint); this.hint.setVisible(false); }
+    }
+
+    /**
+     * Keep "Tap the sky to drop a ball" off the sky line, which the player can drag up and down. When the line comes within a text's height of the message, the
+     * message sits just above the line, or just below it when there is no room above (under the points and the card tray row). Called every frame while playing.
+     */
+    fitHint() {
+      const base = this.hintBase, line = GB.View.line(), clear = 16;
+      let y = base;
+      if (Math.abs(base - line) < clear + 4) {
+        const above = line - clear;
+        y = above >= this.dy + 66 ? above : line + clear;
+      }
+      if (this.hint.y !== y) this.hint.setY(y);
     }
 
     showHint() { this.scene.tweens.killTweensOf(this.hint); this.hint.setAlpha(1).setVisible(true); }
