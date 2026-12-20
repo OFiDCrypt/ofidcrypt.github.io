@@ -77,6 +77,17 @@
       const id = scene && scene.bridge && scene.bridge.selectedTheme ? scene.bridge.selectedTheme() : '';
       return Tokens.resolve({ dark: Tokens.prefersDark(), themeId: id });
     },
+    /**
+     * The colours of a dialog box over the game (the engine's dialogs, the "Leave this round?" box): from menu tokens t (with t.look, as host tokens() gives
+     * them), so Blinko Legacy, the Liquidity Gold look and every card back theme recolour it; Blinko's own gold on purple when there are none.
+     */
+    dialog(t) {
+      if (!t) return { shade: 'rgba(11,6,22,0.78)', card: '#1a0f33', body: '#d8d0ee', head: '#f5c542', ink: '#ffffff', field: '#0b0616', accent: '#f5c542', onAccent: '#1a0f33' };
+      const legacy = t.look === 'legacy' || t.legacy === true;
+      return { shade: 'rgba(0,0,0,0.7)', card: t.card, body: t.mut, head: legacy ? t.gz : t.acc, ink: t.ink, field: t.bg, accent: legacy ? t.gz : t.acc, onAccent: legacy ? t.card : t.accInk };
+    },
+    /** dialog() for the game on screen now (its menu look and the card back the player chose). */
+    dialogFor(scene) { return Tokens.dialog(Object.assign({}, Tokens.current(scene), { look: Tokens.menuTheme(scene) })); },
     num(color) { return parseInt(String(color).slice(1), 16); },
     hsl,
   };
