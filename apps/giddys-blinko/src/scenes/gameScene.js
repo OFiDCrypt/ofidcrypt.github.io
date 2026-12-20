@@ -550,7 +550,7 @@
       this.stepper.advance(delta / 1000, dt => {
         this.worldView.capture();
         if (this.state === STATE.PLAY) {
-          if (this.exit && this.exit.open) return true;   // paused while the exit grip is held
+          if (this.exit && this.exit.open) return true;   // paused behind the "Leave this round?" box (the only pause)
           this.world.step(dt);
           if (this.world.status !== 'playing') { this.finishRound(); return false; }
         } else if (this.state !== STATE.OUTRO && !this.drawers.engaged) {   // the action stays paused during the zoom, and while a drawer is open

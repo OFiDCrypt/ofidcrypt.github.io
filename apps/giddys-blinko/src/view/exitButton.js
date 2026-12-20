@@ -1,16 +1,18 @@
 /**
  * The way out of a round: a slim gold grip at the left end of the sky line, the same size as the sky handle on the right. Press it and slide it along the
- * line, all the way to the right handle, to leave. While it is being slid the round is paused; let go early and it springs back. Leaving fades back to the
- * home screen; nothing is scored and no result is sent, so the round simply ends unfinished.
- * A plain tap on the grip gives no feedback on the grip and is still an ordinary tap in the sky (a ball drops). It only shows a soft line in the ground band at
- * the bottom, "Slide to the right to exit", in the same writing as "Tap the sky to drop a ball". That line is rate limited: at most once every HINT_GAP_MS and
- * HINT_MAX times until the page is reloaded.
+ * line, all the way to the right handle: that asks "Leave this round?" (Keep playing / Leave round). Sliding itself never pauses the round; the box is the
+ * only pause. Leaving fades back to the home screen; nothing is scored and no result is sent, so the round simply ends unfinished.
+ * A plain tap on the grip gives no feedback on the grip and is still an ordinary tap in the sky (a ball drops). It only shows a soft line, "Slide to the right
+ * to exit", where "Tap the sky to drop a ball" is, in the same writing. That line is rate limited: at most once every HINT_GAP_MS and HINT_MAX times until the
+ * page is reloaded, and it is not shown while the sky line is across that spot.
  */
 (function (GB) {
   'use strict';
 
-  const DEPTH = 4.2, TAP_PX = 8;
+  const DEPTH = 4.2, TAP_PX = 8, BOX_DEPTH = 60;
   const HINT_GAP_MS = 25000, HINT_MAX = 3, HINT_IN_MS = 280, HINT_HOLD_MS = 1700, HINT_OUT_MS = 500;
+
+  const scene_hud = scene => scene.hud || null;
 
   class ExitButton {
     constructor(scene, { onLeave } = {}) {
@@ -23,7 +25,17 @@
       this.thumb = scene.add.graphics().setDepth(DEPTH).setVisible(false);
       this.paint();
       const hintStyle = scene.theme && scene.theme.colors ? scene.theme.colors.hintText : '#ffffff';
-      this.note = GB.ui.text(scene, GB.CONFIG.width / 2, 0, 'Slide to the right to exit', { fontSize: '18px', color: hintStyle }).setOrigin(0.5).setDepth(6).setAlpha(0).setVisible(false);   // as "Tap the sky to drop a ball"
+      this.note = GB.ui.text(scene, GB.CONFIG.width / 2, 0, 'Slide to the right to exit', { fontSize: '18px', color: hintStyle }).setOrigin(0.5).setDepth(6).setAlpha(0).setVisible(false);   // as "Tap the sky to drop a ball", in the same place
+      // the "Leave this round?" box (the only thing that pauses the round)
+      const cx = GB.CONFIG.width / 2;
+      this.dim = scene.add.rectangle(cx, 320, GB.CONFIG.width + 600, 2400, 0x0b0618, 0.72).setDepth(BOX_DEPTH).setVisible(false).setInteractive();
+      this.panel = scene.add.graphics().setDepth(BOX_DEPTH + 1).setVisible(false);
+      this.title = GB.ui.text(scene, cx, 0, 'Leave this round?', { fontSize: '24px', fontStyle: 'bold', color: '#ffd34d', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5).setDepth(BOX_DEPTH + 2).setVisible(false);
+      this.body = GB.ui.text(scene, cx, 0, 'Your score for this round will not be kept.', { fontSize: '15px', color: '#ffffff', align: 'center', wordWrap: { width: 250 } }).setOrigin(0.5).setDepth(BOX_DEPTH + 2).setVisible(false);
+      this.keep = new GB.Button(scene, { x: cx, y: 0, label: 'Keep playing', variant: 'secondary', onClick: () => this.close() });
+      this.leave = new GB.Button(scene, { x: cx, y: 0, label: 'Leave round', variant: 'secondary', onClick: () => this.confirm() });
+      this.buttons = [this.keep, this.leave];
+      this.buttons.forEach(b => b.parts.forEach((o, i) => o.setDepth(BOX_DEPTH + 2 + i * 0.1).setVisible(false)));
     }
 
     /** Plain and quiet: a gold bar like the sky handle (which is purple at half strength), a little stronger, with the same light line along its middle. */
@@ -40,11 +52,11 @@
       this.y = GB.View.line();
       if (on !== this.shown) {
         this.shown = on; this.thumb.setVisible(on);
-        if (!on) { this.pressed = false; this.releaseDrag(false); this.note.setVisible(false).setAlpha(0); }
+        if (!on) { this.pressed = false; this.releaseDrag(false); this.note.setVisible(false).setAlpha(0); if (this.open) this.close(); }
       }
       if (on && !this.dragging) this.x = Math.min(this.x, this.x0);
       this.thumb.setPosition(this.x, this.y);
-      this.note.setY(GB.CONFIG.height - GB.CONFIG.layout.groundHeight / 2 + (GB.View.hintLift ? GB.View.hintLift() : 0));   // inside the ground band, below where she stands
+      const hud = scene_hud(this.scene); if (hud) this.note.setY(hud.hintBase);   // exactly where "Tap the sky to drop a ball" is
     }
 
     /** True when a touch at game point (x, y) is on the grip (a little generous for a thumb). */
@@ -63,7 +75,7 @@
       if (!this.pressed) return false;
       if (!this.dragging) {
         if (Math.abs(x - this.startX) <= TAP_PX) return false;
-        this.dragging = true; this.open = true;   // a slide has begun: the round pauses
+        this.dragging = true;   // a slide has begun (the round keeps running)
       }
       this.x = Math.max(this.x0, Math.min(this.x1, x + this.grabDx));
       this.progress = (this.x - this.x0) / (this.x1 - this.x0);
@@ -76,14 +88,14 @@
       this.pressed = false;
       if (!this.dragging) { this.tapHint(); return false; }
       const done = this.progress >= 0.97;
-      this.releaseDrag(!done);
-      if (done && this.onLeave) this.onLeave();
+      this.releaseDrag(true);   // either way the grip goes back to the left end
+      if (done) this.ask();
       return true;
     }
 
     /** Let go (or cancel): the round runs again and the grip springs back to the left end. */
     releaseDrag(spring) {
-      this.dragging = false; this.open = false; this.progress = 0;
+      this.dragging = false; this.progress = 0;
       const scene = this.scene, from = this.x;
       if (spring && from > this.x0 && scene.tweens && scene.tweens.addCounter && GB.Motion.on(scene)) {
         scene.tweens.addCounter({ from, to: this.x0, duration: 220, ease: 'Cubic.easeOut', onUpdate: tw => { if (!this.dragging) { this.x = tw.getValue(); this.thumb.setX(this.x); } } });
@@ -91,10 +103,35 @@
       this.thumb.setX(this.x);
     }
 
+    /** Put the box in the middle of the screen. */
+    place() {
+      const top = GB.View.top(), cx = GB.CONFIG.width / 2, cy = top + 250;
+      this.panel.clear().fillStyle(0x1a0f33, 0.96).fillRoundedRect(cx - 140, cy - 100, 280, 218, 18).lineStyle(3, 0xf5c542, 1).strokeRoundedRect(cx - 140, cy - 100, 280, 218, 18);
+      this.title.setY(cy - 66); this.body.setY(cy - 30);
+      this.keep.parts.forEach(o => o.setY(cy + 22)); this.leave.parts.forEach(o => o.setY(cy + 78));
+    }
+
+    /** The slide reached the right handle: ask. The round is paused behind the box. */
+    ask() {
+      if (!this.shown || this.open) return;
+      this.open = true; this.place();
+      [this.dim, this.panel, this.title, this.body].forEach(o => o.setVisible(true));
+      this.buttons.forEach(b => b.parts.forEach(o => o.setVisible(true)));
+    }
+
+    close() {
+      this.open = false;
+      [this.dim, this.panel, this.title, this.body].forEach(o => o.setVisible(false));
+      this.buttons.forEach(b => b.parts.forEach(o => o.setVisible(false)));
+    }
+
+    confirm() { this.close(); if (this.onLeave) this.onLeave(); }
+
     /** A tap that did not slide: the soft line at the bottom saying what to do, fading in and out. Rate limited so it does not nag. */
     tapHint() {
       const scene = this.scene, now = scene.time ? scene.time.now : Date.now();
-      if (this.hints >= HINT_MAX || now - this.lastHint < HINT_GAP_MS) return false;
+      const hud = scene_hud(scene);
+      if (this.hints >= HINT_MAX || now - this.lastHint < HINT_GAP_MS || (hud && Math.abs(hud.hintBase - GB.View.line()) < 16)) return false;   // not while the sky line is across that spot
       this.lastHint = now; this.hints++;
       const n = this.note;
       n.setVisible(true);

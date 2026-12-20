@@ -838,8 +838,8 @@ test('the tap area is shorter on a tall screen by default, can be set, and can b
   GB.View.extra = 140;
   assert.equal(GB.View.zone(), 200);                          // 160 plus at most 40 of the extra height
   assert.equal(GB.View.line(), 60);
-  GB.View.sky = 90; assert.equal(GB.View.line(), -50);        // the Small preset
-  GB.View.sky = 5; assert.equal(GB.View.zone(), 70);          // never shorter than the minimum
+  GB.View.sky = 120; assert.equal(GB.View.line(), -20);        // a short setting
+  GB.View.sky = 5; assert.equal(GB.View.zone(), 101);          // never shorter than the minimum (under the scoreboard and card tray)
   GB.View.sky = 999; assert.equal(GB.View.zone(), 300);       // never taller than the whole sky
   GB.View.sky = 0;
 
@@ -1411,7 +1411,7 @@ test('a locked character shows its price in a gold pill above LOCKED when the ho
   } finally { delete GB.themes.buster.locked; }
 });
 
-test('exit grip: the size of the sky handle, on the sky line while playing; a tap is still a tap (a ball drops); a slide pauses; early let-go springs back; right to the handle leaves with no result', () => {
+test('exit grip: the size of the sky handle; sliding never pauses; right to the handle asks "Leave this round?" (the only pause); keep playing resumes; leave goes home with no result', () => {
   const { scene, events } = setup();
   scene.update(0, 16);
   assert.equal(scene.exit.shown, false, 'not on the home screen');
@@ -1420,30 +1420,33 @@ test('exit grip: the size of the sky handle, on the sky line while playing; a ta
   const sky = GB.CONFIG.view.sky, e = scene.exit, y = GB.View.line(), x0 = e.x;
   assert.equal(e.w, 2 * sky.grabHalfW, 'as wide as the sky handle'); assert.equal(e.h, 10, 'as tall as the sky handle'); assert.equal(e.x1, sky.grabX, 'it stops over the right handle');
   assert.equal(e.hit(x0, y + 80), false, 'only the grip itself');
-  // a press never takes the touch away from the game, and nothing pauses until it slides
+  // a press is never taken from the game, and a slide does not pause it
   assert.equal(e.pointerDown(x0, y), false);
-  assert.equal(e.open, false, 'a plain press does not pause');
-  const tick = scene.world.tick; scene.update(0, 500); assert.ok(scene.world.tick > tick, 'the round keeps running');
-  // slide: paused, follows the finger
-  e.pointerMove(x0 + 80);
-  assert.equal(e.open, true); assert.ok(e.x > x0 + 70);
-  const t2 = scene.world.tick; scene.update(0, 500); assert.equal(scene.world.tick, t2, 'paused while sliding');
-  assert.equal(e.pointerUp(), true); scene.update(0, 16);
-  assert.equal(e.open, false); assert.equal(e.shown, true, 'let go early: still playing');
-  scene.update(0, 500); assert.ok(scene.world.tick > t2, 'it runs again after an early let-go');
+  let tick = scene.world.tick; e.pointerMove(x0 + 80);
+  assert.ok(e.x > x0 + 70, 'it follows the finger');
+  scene.update(0, 500); assert.ok(scene.world.tick > tick, 'sliding does not pause the round');
+  assert.equal(e.open, false);
+  // let go early: back to the left, no box
+  assert.equal(e.pointerUp(), true); assert.equal(e.open, false);
+  scene.update(0, 600); assert.equal(e.x, x0, 'springs back to the left end'); assert.equal(scene.exit.shown, true);
   // a tap shows the hint once, and not again straight away; the tap itself is not consumed
   e.pointerDown(e.x, y); assert.equal(e.pointerUp(), false); assert.equal(e.hints, 1);
   e.pointerDown(e.x, y); e.pointerUp(); assert.equal(e.hints, 1, 'rate limited: no second hint within the gap');
-  // all the way right: leaves, no result
-  const before = events.filter(ev => ev.type === 'round_finished' || ev.type === 'round_ended').length;
+  // all the way to the right handle: the box asks, and only now is the round paused
   e.pointerDown(e.x, y); e.pointerMove(e.x + 600); assert.equal(e.progress, 1); e.pointerUp();
+  assert.equal(e.open, true, 'the box is up'); tick = scene.world.tick; scene.update(0, 500);
+  assert.equal(scene.world.tick, tick, 'paused behind the box');
+  e.close(); scene.update(0, 500); assert.ok(scene.world.tick > tick, 'keep playing: it runs again');
+  // ask again and leave
+  const before = events.filter(ev => ev.type === 'round_finished' || ev.type === 'round_ended').length;
+  e.ask(); e.confirm();
   for (let i = 0; i < 200 && scene.state !== GB.STATE.MENU; i++) scene.update(0, 50);
   assert.equal(scene.state, GB.STATE.MENU); scene.update(0, 16);
   assert.equal(e.shown, false);
   assert.equal(events.filter(ev => ev.type === 'round_finished' || ev.type === 'round_ended').length, before, 'leaving sends no result');
 });
 
-test('exit grip hint: shown at most three times, not within 25 seconds of the last, and in the ground band', () => {
+test('exit grip hint: at most three times, not within 25 seconds of the last, in the same place as "Tap the sky", and not while the line is across it', () => {
   const { scene } = setup();
   scene.startRound(); scene.update(0, 16);
   const e = scene.exit, y = GB.View.line();
@@ -1454,21 +1457,33 @@ test('exit grip hint: shown at most three times, not within 25 seconds of the la
   now += 30000; tap(); assert.equal(e.hints, 3);
   now += 30000; tap(); assert.equal(e.hints, 3, 'never more than three');
   scene.update(0, 16);
-  assert.ok(e.note.y > GB.CONFIG.height - GB.CONFIG.layout.groundHeight, 'the message sits in the ground band, below where she stands');
+  assert.equal(e.note.y, scene.hud.hintBase, 'the same place as "Tap the sky to drop a ball"');
+  assert.equal(e.note.x, scene.hud.hint.x);
+  const save = GB.View.sky;
+  try { GB.View.sky = Math.round(scene.hud.hintBase + GB.View.extra); now += 60000; e.hints = 0; tap(); assert.equal(e.hints, 0, 'not shown while the sky line is across that spot'); }
+  finally { GB.View.sky = save; }
 });
 
-test('the "Tap the sky" message keeps off the sky line: just above it, or just below it when there is no room above', () => {
+test('"Tap the sky" stays put; it fades out when the sky line is across it and fades back when the line has passed, but not once dismissed', () => {
   const { scene } = setup();
   scene.startRound(); scene.update(0, 16);
-  const hud = scene.hud, line = () => GB.View.line();
-  const base = hud.hintBase; assert.equal(hud.hint.y, hud.hint.y);
-  const save = GB.View.sky;
+  const hud = scene.hud, base = hud.hintBase, save = GB.View.sky;
   try {
-    GB.View.sky = Math.round(base + GB.View.extra);   // the line right where the message is
+    GB.View.sky = Math.round(base + GB.View.extra);   // the line right on the message
     hud.fitHint();
-    assert.ok(Math.abs(hud.hint.y - line()) >= 14, 'moved off the line');
-    GB.View.sky = 400;   // a tall sky: the line is far below, the message stays put
-    hud.fitHint();
-    assert.equal(hud.hint.y, base);
+    assert.equal(hud.hint.y, base, 'it does not move');
+    assert.equal(hud.hintWant, 0, 'it fades out');
+    GB.View.sky = 400; hud.fitHint();
+    assert.equal(hud.hintWant, 1, 'and back in once the line has gone by');
+    hud.hideHint(); GB.View.sky = Math.round(base + GB.View.extra); hud.fitHint();
+    assert.equal(hud.hintWant, 1, 'a dismissed message does not come back');
   } finally { GB.View.sky = save; }
+});
+
+test('the sky line cannot go higher than the scoreboard and card tray allow: the same gap below them as above them', () => {
+  const sky = GB.CONFIG.view.sky, tray = GB.CardTray.GEOM;
+  assert.equal(sky.min, 47 + tray.h + 6, 'under the tray (47 below the top, 48 tall) with the 6-unit gap the scoreboard has above it');
+  const save = GB.View.sky;
+  try { GB.View.sky = 1; assert.equal(GB.View.zone(), Math.min(sky.min + GB.View.inset, GB.CONFIG.layout.skyHeight + GB.View.extra)); }
+  finally { GB.View.sky = save; }
 });
