@@ -92,14 +92,5 @@
 .post .tiktok-embed { margin: 0 !important; width: 100%; min-width: 0 !important; max-width: 100% !important; }
 .post h3 + .tiktok-embed { margin-top: 4px !important; }
 
-/* Article cards: a cover picture above the title */
-.article { overflow: hidden; padding: 0; gap: 0; }
-.article img { width: 100%; aspect-ratio: 1249 / 662; object-fit: cover; }
-.article .article-body { padding: 16px 18px 18px; display: grid; gap: 8px; }
-.article .article-body .link { margin-top: 2px; }
-
-/* App cards: a square app icon, or a letter tile when there is no icon */
-.card-top .tile { width: 56px; height: 56px; flex: none; border-radius: 14px; display: grid; place-items: center; background: var(--support); color: #fff; font-weight: 700; font-size: 24px; }
-
 /* Coming soon card in a list */
 .empty { text-align: center; justify-items: center; padding-block: 32px; }
