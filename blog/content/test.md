@@ -1,6 +1,6 @@
 ---
 title: "Giddy’s Blinko 2.0"
-description: "Start collecting cards today!"
+description: "Debut of our brand new look and advanced Giddy’s Blinko game, now with collectibles."
 date: 2026-12-19
 time: 14:44
 zone: -07:00
@@ -9,4 +9,4 @@ image: https://media.giddys.ca/ofidcrypt/blog/2026/12/0b564913e0-banner-blinko-g
 thumb: https://media.giddys.ca/ofidcrypt/blog/2026/12/0b564913e0-banner-blinko-giddys-ca-sm.jpg
 ---
 
-Hi
+OFiDCrypt and Giddy’s got a facelift, and with it — many new experiences!
