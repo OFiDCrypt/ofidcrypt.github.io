@@ -47,3 +47,14 @@ Follows `BLINKO-ENGINE-PLAN.md` and `HOOKS.md` (OFiDCrypt/trip-sheet, branch `du
 ## Build 52: two fixes
 - **Stuck on the loading screen after an update (TRY AGAIN, on giddys.ca and ofidcrypt.com):** the offline worker (`sw.js`) could hand a new page an old file. Two ways: the host's own browser cache (GitHub Pages keeps files 10 minutes) answered the worker's read, and on a slow signal the worker fell back to its saved copy after 4 seconds, file by file. The game needs every file from one build, so old and new files together stopped it drawing, and TRY AGAIN reloaded into the same mix. Now every read asks the server whether the file changed (`cache: 'no-cache'`), a page that opened from the network gets all its files from the network (waits up to 12 s on a weak signal), and a page that opened from the saved copy keeps using the saved copy. Offline still works. The first update that carries this change is still loaded by the old worker, so a stuck phone may need one reload (or close and reopen) after build 52 lands.
 - **Card back colour not showing until a game starts:** when the account's chosen theme arrived while the game was still loading, the scene start tried to switch to it before its pictures were fetched and silently stayed on Blinko Original. It now fetches what is missing (`GB.CardBack.change`) and switches when the pictures arrive.
+
+## Build 53: home screen tidy-up, LOCKED with price, themed engine dialogs
+
+- The three dots under the character are in the same order as the characters: Giddy (left), Buster (middle), Rex (right).
+- The top-right buttons now stack in a column: Help, Settings, Theme, Leaderboard (top to bottom).
+- Locked characters say LOCKED (not "Coming soon"). When the host knows the price (from the engine catalog, `setCharacterPrices`), a gold pill such as `15,000 pts` sits above the word.
+- A locked tap always plays the rattle sound and shakes the picture; the host (engine) is told 450 ms later so the shake is seen first. Same for the Account drawer characters and the theme store tiles.
+- Tapping the profile picture plays the same click as the other buttons.
+- The engine's own dialogs (PLAY FOR POINTS, link codes, unlock confirm) take their colours from the current menu look via `mount().tokens()`, so they follow the card back theme (e.g. Trip Sheet gold). Without tokens they keep the old Blinko purple and gold.
+- New host hooks on the mount handle: `setCharacterPrices(map)` and `tokens()`. `GB.EngineHost.domUi` is exported for tests.
+- Exit button (build 53): while a round is being played, a round door-and-arrow button sits under the timer (`src/view/exitButton.js`). It opens "Leave this round?" with Keep playing / Leave round; the round is paused behind the box. Leaving fades back to the home screen and sends no result and no new event (the engine's ticket for that round just stays unfinished until it times out), so nothing changes for the points engine.

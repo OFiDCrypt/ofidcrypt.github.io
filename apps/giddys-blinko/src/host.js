@@ -247,6 +247,13 @@
       if (this.onThemesChanged) this.onThemesChanged();
     }
 
+    /** What each locked character costs in points: { buster: 15000 }. The home screen prints it in a gold pill above LOCKED. */
+    setCharacterPrices(map) {
+      this.characterPrices = map && typeof map === 'object' ? map : {};
+      if (this.onCharactersChanged) this.onCharactersChanged();
+    }
+    characterPrice(id) { const p = (this.characterPrices || {})[id]; return typeof p === 'number' && p > 0 ? p : null; }
+
     /** The host says which characters are open now (a list of ids, or 'all'); locked ones show their padlock again if they are left out. */
     setUnlocked(ids) {
       this.options.unlocked = [].concat(ids || []).map(String);
@@ -465,6 +472,10 @@
       setProfile: profile => bridge.setProfile(profile),
       /** The characters that are open now: a list of ids ('buster', 'rex'; 'giddy' is always free) or 'all'. Call again any time (for example after the player's points unlock one). */
       setUnlocked: ids => bridge.setUnlocked(ids),
+      /** What each locked character costs in points: { buster: 15000 }. Call again any time (the home screen prints it above LOCKED). */
+      setCharacterPrices: map => bridge.setCharacterPrices(map),
+      /** The menu colours in use now (the card back theme and menu look the player chose), for a host that draws its own dialogs: { bg, card, ink, mut, line, acc, gz, ... }. */
+      tokens: () => { const sc = game.scene && game.scene.getScene && game.scene.getScene('Game'); return sc ? Object.assign({}, GB.Tokens.current(sc), { look: GB.Tokens.menuTheme(sc) }) : null; },
       /** A round the server issued: { roundId, seed }, used for the next START only. Rounds without one are practice rounds. */
       setNextRound: round => bridge.setNextRound(round),
       /** Report your own server (the points engine) to the Pulse box: 'online' | 'offline' (anything else clears it back to "Not connected yet"). */

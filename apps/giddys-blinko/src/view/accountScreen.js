@@ -306,7 +306,7 @@
             parts2.push(scene.add.image(cx, cy, 'ui/icon-bg').setDisplaySize(R, R), scene.add.image(cx, cy, 'ui/lock').setDisplaySize(R * 0.66, R * 0.66));
           }
           const nm = this.say(cx, cy + R + u(10), name, { size: 13, bold: true, ox: 0.5, align: 'center' });
-          const st = this.say(cx, cy + R + u(28), locked ? 'Locked' : t.id === scene.theme.id ? 'Playing' : 'Open', { size: 11, color: t.id === scene.theme.id ? this.gold() : 'mut', ox: 0.5, align: 'center' });
+          const st = this.say(cx, cy + R + u(28), locked ? (scene.bridge.characterPrice && scene.bridge.characterPrice(t.id) ? 'Locked \u00b7 ' + scene.bridge.characterPrice(t.id).toLocaleString('en-US') + ' pts' : 'Locked') : t.id === scene.theme.id ? 'Playing' : 'Open', { size: 11, color: t.id === scene.theme.id ? this.gold() : 'mut', ox: 0.5, align: 'center' });
           const hit = scene.add.rectangle(cx, cy + u(8), colW - u(6), 2 * R + u(52), 0xffffff, 0.001).setInteractive({ useHandCursor: true });
           this.onTap([hit], () => this.pickCharacter(t, parts2, st));
           out.push(...parts2, nm, st, hit);
@@ -319,7 +319,7 @@
 
     /**
      * A tap on a character. Open: the home screen switches to them and the drawer closes. Locked: the host may show its own unlock screen
-     * (onAction('unlock-character')); otherwise the picture shakes and the line under it says Coming soon for a moment, like the home screen.
+     * (onAction('unlock-character')); the picture always shakes first (with its sound), then the host is told.
      */
     pickCharacter(theme, pieces, status) {
       const scene = this.scene;
@@ -329,11 +329,10 @@
         this.close();
         return;
       }
-      if (scene.bridge.action('unlock-character', { id: theme.id })) return;
-      if (scene.sfx && scene.sfx.rattle) scene.sfx.rattle(0.35);
+      if (scene.sfx && scene.sfx.rattle) scene.sfx.rattle(0.35);   // the reject always plays first; the host may then offer to unlock
       if (scene.menu && scene.menu.shake) scene.menu.shake(pieces);
-      status.setText('Coming soon');
-      if (scene.time && scene.time.delayedCall) scene.time.delayedCall(SOON_MS, () => { if (this.isOpen && status.scene) status.setText('Locked'); });
+      const ask = () => scene.bridge.action('unlock-character', { id: theme.id });
+      if (scene.time && scene.time.delayedCall) scene.time.delayedCall(450, ask); else ask();
     }
   }
 
