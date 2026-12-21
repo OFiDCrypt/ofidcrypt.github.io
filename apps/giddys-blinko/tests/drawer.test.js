@@ -917,6 +917,8 @@ test('the "Leave this round?" box and the account dialogs share one set of colou
   assert.equal(L.card, '#1a0f33');
   assert.equal(O.accent, GB.Tokens.current(ocean).acc);
   assert.notEqual(O.card, L.card);
+  assert.equal(L.round, true, 'Blinko Legacy keeps its pill buttons');
+  assert.equal(O.round, false, 'the Liquidity looks use rectangular buttons, like the drawers\' chips');
   ocean.exit.shown = true; ocean.exit.ask();   // (as in a round)
   assert.equal(ocean.exit.open, true, 'the box opens, painted in the theme in use');
 });
