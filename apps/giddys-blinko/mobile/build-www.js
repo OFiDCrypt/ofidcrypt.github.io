@@ -15,7 +15,8 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const out = path.join(__dirname, 'www');
+// BLINKO_WWW_OUT is only for mobile/tests (a copy in a temporary folder, so two tests never build into the same place); Capacitor reads www/.
+const out = process.env.BLINKO_WWW_OUT ? path.resolve(process.env.BLINKO_WWW_OUT) : path.join(__dirname, 'www');
 const KEEP = ['index.html', 'manifest.webmanifest', 'src', 'assets', 'vendor'];
 
 fs.rmSync(out, { recursive: true, force: true });
@@ -32,8 +33,12 @@ KEEP.forEach(n => { const from = path.join(root, n); if (!fs.existsSync(from)) t
 const mainPath = path.join(out, 'src', 'main.js');
 const mainText = fs.readFileSync(mainPath, 'utf8');
 // client tells the points engine which app this is (X-Client: ios or android, not web).
-const patched = mainText.replace("level: 'level1' }", "level: 'level1', updateCheck: false, hideSolana: true, onAction: (name, data) => !!(window.BlinkoNative && window.BlinkoNative.onAction(name, data)), client: (window.BlinkoNative && window.BlinkoNative.platform) || 'web' }");
-if (patched === mainText) throw new Error("could not turn the update banner off: src/main.js changed shape, update mobile/build-www.js");
+// Only the `const options = { ... level: 'level1' };` line is changed: the comment above it in main.js quotes the same words, and a plain
+// replace of the first match would edit the comment and leave the app with the update banner on and the Solana row showing.
+const optionsLine = /^(\s*const options = \{[^\n]*level: 'level1') \};$/m;
+const appOptions = ", updateCheck: false, hideSolana: true, onAction: (name, data) => !!(window.BlinkoNative && window.BlinkoNative.onAction(name, data)), client: (window.BlinkoNative && window.BlinkoNative.platform) || 'web' };";
+if ((mainText.match(new RegExp(optionsLine.source, 'gm')) || []).length !== 1) throw new Error("could not turn the update banner off: src/main.js changed shape, update mobile/build-www.js");
+const patched = mainText.replace(optionsLine, (all, head) => head + appOptions);
 // The account's secrets (player key, refresh token) go to the phone's Keychain / Keystore through native/secure-store.js, not web storage.
 const engineCall = 'EngineHost.create({ client: options.client, onAction: options.onAction })';
 const withStorage = patched.replace(engineCall, 'EngineHost.create({ client: options.client, onAction: options.onAction, storage: (window.BlinkoSecure && window.BlinkoSecure.engineStorage) || undefined })');

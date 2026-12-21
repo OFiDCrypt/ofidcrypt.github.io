@@ -227,3 +227,38 @@ test('the account\'s secrets never reach a log line', () => {
 
 // Keep node from waiting on the fakes' timers.
 test.after(() => tick());
+
+// The phone apps against the web source, file by file: run before every store build (Madden, 21 Dec 2026).
+test('the app copy is the web source file for file, except the two lines build-www.js changes and the app-only native/ files', () => {
+  const { execFileSync } = require('child_process');
+  const os = require('os');
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'blinko-www-'));
+  try {
+    const hasRuntime = fs.existsSync(path.join(mobile, 'node_modules', '@capacitor', 'core', 'dist', 'capacitor.js'));
+    execFileSync(process.execPath, [path.join(mobile, 'build-www.js')], { stdio: 'pipe', env: { ...process.env, BLINKO_WWW_OUT: out, BLINKO_NO_CAP_RUNTIME: hasRuntime ? '' : '1' } });
+    const walk = (root, d = '') => fs.readdirSync(path.join(root, d), { withFileTypes: true })
+      .flatMap(e => (e.isDirectory() ? walk(root, path.join(d, e.name)) : [path.join(d, e.name)]));
+    const KEEP = ['index.html', 'manifest.webmanifest', 'src', 'assets', 'vendor'];
+    const source = KEEP.flatMap(n => (fs.statSync(path.join(game, n)).isDirectory() ? walk(game, n) : [n])).sort();
+    const app = walk(out).sort();
+    const appOnly = app.filter(f => !source.includes(f));
+    const expectedAppOnly = ['app-build.txt', 'native/blinko-native.js', 'native/secure-store.js', 'native/start-game.js'].concat(hasRuntime ? ['native/capacitor.js'] : []).map(f => f.split('/').join(path.sep)).sort();
+    assert.deepEqual(appOnly.sort(), expectedAppOnly);
+    assert.deepEqual(source.filter(f => !app.includes(f)), []);
+    const changed = source.filter(f => !fs.readFileSync(path.join(game, f)).equals(fs.readFileSync(path.join(out, f))));
+    assert.deepEqual(changed, ['index.html', path.join('src', 'main.js')]);
+    // main.js: exactly the options line and the engine host line differ, and the options line (not the comment above it) carries the app's options.
+    const a = read(path.join(game, 'src', 'main.js')).split('\n'), b = read(path.join(out, 'src', 'main.js')).split('\n');
+    assert.equal(a.length, b.length);
+    const lines = a.map((l, i) => (l === b[i] ? null : i)).filter(i => i !== null);
+    assert.equal(lines.length, 2);
+    assert.match(b[lines[0]], /^\s*const options = \{.*updateCheck: false, hideSolana: true, onAction: .*client: /);
+    assert.match(b[lines[1]], /EngineHost\.create\(\{ client: options\.client, onAction: options\.onAction, storage: /);
+    execFileSync(process.execPath, ['--check', path.join(out, 'src', 'main.js')]);
+    // index.html: only the main.js tag is swapped for the app's four scripts.
+    const ia = read(path.join(game, 'index.html')).split('\n'), ib = read(path.join(out, 'index.html')).split('\n');
+    assert.equal(ib.length, ia.length + 3);
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+});
