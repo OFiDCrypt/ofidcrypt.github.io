@@ -105,7 +105,7 @@
       this.thumb.setX(this.x);
     }
 
-    /** A pill button like the dialogs' own: an outline in the accent, or filled with it (`filled`, the button that acts). Drawn by place(). */
+    /** A button like the dialogs' own (a pill in Blinko Legacy, a rectangle in the Liquidity looks): an outline in the accent, or filled with it (`filled`, the button that acts). Drawn by place(). */
     pill(label, filled, onClick) {
       const scene = this.scene, g = scene.add.graphics();
       const text = GB.ui.text(scene, GB.CONFIG.width / 2, 0, label, { fontSize: '15px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
@@ -122,9 +122,10 @@
       this.dim.setFillStyle((r << 16) | (gr << 8) | b, a === undefined ? 0.7 : a);
       this.panel.clear().fillStyle(n(P.card), 0.97).fillRoundedRect(cx - 140, cy - 100, 280, 218, 14).lineStyle(2, n(P.accent), 1).strokeRoundedRect(cx - 140, cy - 100, 280, 218, 14);
       this.title.setY(cy - 66).setColor(P.head); this.body.setY(cy - 30).setColor(P.body);
+      const rr = P.round ? PILL_H / 2 : 10;   // pills in Blinko Legacy, rectangles in the Liquidity looks (GB.Tokens.dialog)
       [[this.keep, cy + 22], [this.leave, cy + 78]].forEach(([p, y]) => {
-        p.g.clear().fillStyle(n(p.filled ? P.accent : P.card), 1).fillRoundedRect(cx - PILL_W / 2, y - PILL_H / 2, PILL_W, PILL_H, PILL_H / 2)
-          .lineStyle(2, n(P.accent), 1).strokeRoundedRect(cx - PILL_W / 2, y - PILL_H / 2, PILL_W, PILL_H, PILL_H / 2);
+        p.g.clear().fillStyle(n(p.filled ? P.accent : P.card), 1).fillRoundedRect(cx - PILL_W / 2, y - PILL_H / 2, PILL_W, PILL_H, rr)
+          .lineStyle(2, n(P.accent), 1).strokeRoundedRect(cx - PILL_W / 2, y - PILL_H / 2, PILL_W, PILL_H, rr);
         p.text.setY(y).setColor(p.filled ? P.onAccent : P.accent); p.hit.setY(y);
       });
     }

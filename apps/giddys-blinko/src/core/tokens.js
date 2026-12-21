@@ -20,6 +20,7 @@
   const FAMILIES = {
     gold: [46, 70, '#f2c94c', '#8c6a10'], ocean: [204, 75, '#5ab4f2', '#1f6fb0'], emerald: [150, 55, '#4cd694', '#1b7a4c'], rose: [342, 70, '#f27aa5', '#b8325f'],
     violet: [256, 80, '#a78bfa', '#6a4bc4'], ember: [26, 90, '#ff9d4d', '#b85a10'], graphite: [210, 6, '#e8ecef', '#23272b'],
+    bronze: [29, 55, '#d99a5b', '#8a4f1c'],   // Bronze (Dec 21, 2026): a deeper, darker gold, hue and accents taken from its card back
   };
   const CLASSIC_W = 30;   // the Classic style's default strength
 
@@ -50,7 +51,7 @@
     };
   }
 
-  /** 'trip-sheet/ocean' is the Ocean family; every other card back (Classic, Blinko Original, Trip Sheet's original gold) is Gold. */
+  /** 'trip-sheet/ocean' is the Ocean family ('trip-sheet/bronze' the Bronze one); every other card back (Classic, Blinko Original, Trip Sheet's original gold) is Gold. */
   function familyOf(themeId) {
     const m = /^trip-sheet\/(.+)$/.exec(themeId || '');
     return m && FAMILIES[m[1]] ? m[1] : 'gold';
@@ -82,9 +83,11 @@
      * them), so Blinko Legacy, the Liquidity Gold look and every card back theme recolour it; Blinko's own gold on purple when there are none.
      */
     dialog(t) {
-      if (!t) return { shade: 'rgba(11,6,22,0.78)', card: '#1a0f33', body: '#d8d0ee', head: '#f5c542', ink: '#ffffff', field: '#0b0616', accent: '#f5c542', onAccent: '#1a0f33' };
+      // round: the buttons are pills in Blinko Legacy (its gold-edged pill buttons, as the drawers' chips draw them); in the Liquidity looks they are
+      // rectangles with 10 px corners, like the drawers' chips and Trip Sheet's buttons.
+      if (!t) return { shade: 'rgba(11,6,22,0.78)', card: '#1a0f33', body: '#d8d0ee', head: '#f5c542', ink: '#ffffff', field: '#0b0616', accent: '#f5c542', onAccent: '#1a0f33', round: true };
       const legacy = t.look === 'legacy' || t.legacy === true;
-      return { shade: 'rgba(0,0,0,0.7)', card: t.card, body: t.mut, head: legacy ? t.gz : t.acc, ink: t.ink, field: t.bg, accent: legacy ? t.gz : t.acc, onAccent: legacy ? t.card : t.accInk };
+      return { shade: 'rgba(0,0,0,0.7)', card: t.card, body: t.mut, head: legacy ? t.gz : t.acc, ink: t.ink, field: t.bg, accent: legacy ? t.gz : t.acc, onAccent: legacy ? t.card : t.accInk, round: legacy };
     },
     /** dialog() for the game on screen now (its menu look and the card back the player chose). */
     dialogFor(scene) { return Tokens.dialog(Object.assign({}, Tokens.current(scene), { look: Tokens.menuTheme(scene) })); },

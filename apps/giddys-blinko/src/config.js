@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 59;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 60;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -234,6 +234,7 @@
       ] },
       { id: 'trip-sheet', tab: ["PARTNER"], label: 'Card backs', note: 'From Trip Sheet', items: [
         { id: 'original', name: 'Original gold', thumb: 'collections/thumbs/trip-sheet-original.webp' },
+        { id: 'bronze', name: 'Bronze', thumb: 'collections/thumbs/trip-sheet-bronze.webp' },
         { id: 'ocean', name: 'Ocean', thumb: 'collections/thumbs/trip-sheet-ocean.webp' },
         { id: 'emerald', name: 'Emerald', thumb: 'collections/thumbs/trip-sheet-emerald.webp' },
         { id: 'rose', name: 'Rose', thumb: 'collections/thumbs/trip-sheet-rose.webp' },

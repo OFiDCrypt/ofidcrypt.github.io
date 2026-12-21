@@ -40,6 +40,8 @@ test('the tokens: Gold is the default in light and dark, exactly as in the core 
   assert.equal(ocean.gz, '#5ab4f2', '--gz is the dark accent');
   assert.notEqual(ocean.bg, dark.bg);
   assert.equal(GB.Tokens.resolve({ dark: false, themeId: 'trip-sheet/ocean' }).acc, '#1f6fb0');
+  assert.equal(GB.Tokens.resolve({ dark: false, themeId: 'trip-sheet/bronze' }).acc, '#8a4f1c', 'Bronze is its own family');
+  assert.equal(GB.Tokens.resolve({ dark: true, themeId: 'trip-sheet/bronze' }).acc, '#d99a5b');
   assert.equal(GB.Tokens.resolve({ dark: true, themeId: 'trip-sheet/ocean' }).gzt, GB.Tokens.hsl(204, 68, 26), '--gzt = hsl(h round(s*0.9)% 26%)');
 });
 
@@ -917,6 +919,8 @@ test('the "Leave this round?" box and the account dialogs share one set of colou
   assert.equal(L.card, '#1a0f33');
   assert.equal(O.accent, GB.Tokens.current(ocean).acc);
   assert.notEqual(O.card, L.card);
+  assert.equal(L.round, true, 'Blinko Legacy keeps its pill buttons');
+  assert.equal(O.round, false, 'the Liquidity looks use rectangular buttons, like the drawers\' chips');
   ocean.exit.shown = true; ocean.exit.ask();   // (as in a round)
   assert.equal(ocean.exit.open, true, 'the box opens, painted in the theme in use');
 });

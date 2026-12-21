@@ -102,7 +102,7 @@
           resolve({ ok, value: input ? input.value : '' });
         };
         (spec.buttons || [{ label: 'OK', ok: true }]).forEach((b, i) => {
-          const btn = style(doc.createElement('button'), { flex: '1', padding: '11px 8px', borderRadius: '999px', cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent',
+          const btn = style(doc.createElement('button'), { flex: '1', padding: '11px 8px', borderRadius: P.round ? '999px' : '10px', cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent',
             font: 'bold 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.06em',
             border: `2px solid ${P.accent}`, background: b.ok && i === (spec.buttons || [0]).length - 1 ? P.accent : 'transparent', color: b.ok && i === (spec.buttons || [0]).length - 1 ? P.onAccent : P.accent });
           btn.type = 'button'; btn.textContent = b.label;
