@@ -1,11 +1,11 @@
 /**
- * The top of the home screen: who is playing on the left (their picture, and their name too on a wide screen, where there is room before the logo); down the right edge, top to bottom, help (?), settings (gear), the theme store (easel) and the
+ * The top of the home screen: who is playing on the left (their picture, and their name beside it wherever it fits before the logo); down the right edge, top to bottom, help (?), settings (gear), the theme store (easel) and the
  * leaderboard (trophy). Kept small so the character stays the focus.
  */
 (function (GB) {
   'use strict';
 
-  const WIDE_PX = 700;   // the browser window is at least this wide (CSS pixels): a tablet or computer window. The game itself stays portrait there, so its own width says nothing; every phone window is narrower, and there the name would run over the logo.
+  const NAME_ROOM = 48;   // the least room (game units) the name needs beside the picture; with less (the logo comes up into the picture's row) it is left out
 
   class MenuTopBar {
     /** profile = { id, name, avatarUrl } or null for a guest. avoid = the logo, which the name must not run into. */
@@ -17,14 +17,16 @@
       this.ring = scene.add.image(26, y, 'ui/ring').setDisplaySize(36, 36).setTint(0xf5c542);
       const openProfile = () => { if (scene.sfx && scene.sfx.click) scene.sfx.click(); if (onProfile) onProfile(); };   // the same tap sound as every other button
       this.portrait.on('pointerdown', openProfile);
-      this.name = GB.ui.text(scene, 8, y + 28, '', { fontSize: '12px', fontStyle: 'bold', color: '#ffffff', stroke: '#000000', strokeThickness: 3 }).setOrigin(0, 0.5).setVisible(false);   // under the picture: beside it there are only about 40 units before the logo, on any screen
-      this.setProfile(profile);
+      // Beside the picture, as before build 57, in the same type; a tap on it opens the Account drawer like the picture. paintName() shows it only where it fits.
+      this.name = GB.ui.text(scene, 48, y, '', { fontSize: '14px', fontStyle: 'bold', color: '#ffffff', stroke: '#000000', strokeThickness: 3 }).setOrigin(0, 0.5).setVisible(false).setInteractive({ useHandCursor: true });
+      this.name.on('pointerdown', openProfile);
       // The four round buttons stand in a column down the right edge, top to bottom: help, settings, theme store, leaderboard.
       const x = width - 22, step = 48;
       this.help = new GB.IconButton(scene, { x, y, icon: 'ui/icon-help', onClick: onHelp });   // ? : how to play
       this.settings = new GB.IconButton(scene, { x, y: y + step, icon: 'ui/icon-gear', onClick: onSettings });
       this.themes = new GB.IconButton(scene, { x, y: y + step * 2, icon: 'ui/icon-easel', onClick: onThemes });   // easel: the theme store
       this.leaderboard = new GB.IconButton(scene, { x, y: y + step * 3, icon: 'ui/icon-trophy', onClick: onLeaderboard });
+      this.setProfile(profile);
     }
 
     /**
@@ -53,20 +55,27 @@
     /** Who is playing changed. */
     setProfile(profile) { this.profile = profile || null; this.paintName(); }
 
-    /** The name beside the picture: only on a wide screen (on a phone it ran over the logo; the Account drawer has it there), and shortened to end before the logo. */
+    /**
+     * The name beside the picture, decided by the room there is, on any screen and however the game is opened (browser, installed web app, phone app):
+     * it may run to the help button, or only to the logo's left edge where the logo comes up into the picture's row. It shrinks, then is cut, to fit,
+     * and is left out where even that leaves less than NAME_ROOM (the Account drawer always has it). Called again whenever the home screen is laid out.
+     */
     paintName() {
-      const scene = this.scene, p = this.profile, wide = (globalThis.innerWidth || 0) >= WIDE_PX || !!(globalThis.matchMedia && globalThis.matchMedia('(hover: hover) and (pointer: fine)').matches);   // a wide window, or a mouse (a computer or the Windows app) even in a narrow one
+      const scene = this.scene, p = this.profile, logo = this.avoid, n = this.name, y = this.portrait.y, f = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d), w = o => f(o.displayWidth, 0), h = o => f(o.displayHeight, 0);
       const name = p && p.name ? String(p.name) : p && p.id ? GB.CONFIG.player.name : 'Guest';   // the same words as the Account drawer
-      const show = wide && !!name;
-      this.name.setText(name).setVisible(show);
-      if (!show) return;
-      const logo = this.avoid, edge = logo && logo.scene ? logo.x - logo.displayWidth / 2 : GB.CONFIG.width / 2;
-      this.name.setScale(1);
-      GB.ui.fit(scene, this.name, edge - this.name.x - 8);
+      n.setText(name).setScale(1).setY(y);
+      let edge = this.help.bg.x - w(this.help.bg) / 2;
+      if (logo && logo.scene) {
+        const top = logo.y - h(logo) * f(logo.originY, 0.5), half = h(n) / 2 + 2;
+        if (top < y + half && top + h(logo) > y - half) edge = Math.min(edge, logo.x - w(logo) * f(logo.originX, 0.5));
+      }
+      const room = edge - n.x - 8, show = !!name && room >= NAME_ROOM;
+      n.setVisible(show);
+      if (show) GB.ui.fit(scene, n, room);
     }
 
-    /** The top row only: the picture and ring, and the help button beside the first of the right-hand column (what the logo is centred under). */
-    get rowParts() { return [this.portrait, this.ring, ...this.help.parts]; }
+    /** The top row only: the picture, ring and name, and the help button beside the first of the right-hand column (what the logo is centred under). */
+    get rowParts() { return [this.portrait, this.ring, this.name, ...this.help.parts]; }
 
     get parts() { return [this.portrait, this.ring, this.name, ...this.help.parts, ...this.settings.parts, ...this.themes.parts, ...this.leaderboard.parts]; }
   }

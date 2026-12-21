@@ -1097,7 +1097,7 @@ test('Account drawer: a signed-in player gets LINK ANOTHER APP and DELETE ACCOUN
   assert.equal(chips2.length, 3);
 });
 
-test('setProfile: the drawer and the card counts follow the host, the home screen shows only the picture; null goes back to a guest', () => {
+test('setProfile: the drawer, the card counts and the name beside the picture follow the host; null goes back to a guest', () => {
   const kept = {};
   const { scene } = setup({ storage: { getBestTime: () => 0, setBestTime() {}, getCards: () => ({ ...kept }), addCard: id => { kept[id] = (kept[id] || 0) + 1; } } });
   const own = GB.CONFIG.card.kinds[1].id;
@@ -1106,7 +1106,19 @@ test('setProfile: the drawer and the card counts follow the host, the home scree
   assert.equal(scene.bridge.profile, null);
   scene.bridge.setProfile({ id: 'p9', name: 'Kit', points: 50, cards: { bahbreh: 3, [own]: 0 } });
   assert.equal(scene.bridge.profile.name, 'Kit');
-  assert.equal(scene.menu.topBar.nameText, undefined, 'no name beside the picture on the home screen (it ran over the logo on small screens)');
+  const bar = scene.menu.topBar, n = bar.name;
+  assert.equal(n.text, 'Kit', 'the name beside the picture follows the host');
+  assert.equal(n.y, bar.portrait.y, 'on the picture\'s row, to its right');
+  assert.ok(n.x > bar.portrait.x);
+  // decided by room, not by the device: with the logo up in the picture's row and close to it, the name is left out; with the logo lower, it shows
+  const logo = bar.avoid, ly = logo.y;
+  logo.setY(bar.portrait.y); bar.paintName();
+  const num = v => (typeof v === 'number' ? v : 0), roomBeside = logo.x - num(logo.displayWidth) / 2 - n.x - 8;
+  assert.equal(n.visible, roomBeside >= 48, 'beside the logo only where there is room');
+  logo.setY(bar.portrait.y + 400); bar.paintName();
+  assert.equal(n.visible, true, 'the logo is below the row: the name shows, up to the help button');
+  assert.ok(n.x + num(n.displayWidth) <= bar.help.bg.x - num(bar.help.bg.displayWidth) / 2, 'it never runs under the help button');
+  logo.setY(ly); bar.paintName();
   const cards = scene.bridge.getCards();
   assert.equal(cards.bahbreh, 3);
   assert.ok(cards[own] >= 1, 'a card found on this device still counts when the account lists none');
