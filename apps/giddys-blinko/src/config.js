@@ -234,6 +234,7 @@
       ] },
       { id: 'trip-sheet', tab: ["PARTNER"], label: 'Card backs', note: 'From Trip Sheet', items: [
         { id: 'original', name: 'Original gold', thumb: 'collections/thumbs/trip-sheet-original.webp' },
+        { id: 'bronze', name: 'Bronze', thumb: 'collections/thumbs/trip-sheet-bronze.webp' },
         { id: 'ocean', name: 'Ocean', thumb: 'collections/thumbs/trip-sheet-ocean.webp' },
         { id: 'emerald', name: 'Emerald', thumb: 'collections/thumbs/trip-sheet-emerald.webp' },
         { id: 'rose', name: 'Rose', thumb: 'collections/thumbs/trip-sheet-rose.webp' },

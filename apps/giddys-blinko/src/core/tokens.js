@@ -20,6 +20,7 @@
   const FAMILIES = {
     gold: [46, 70, '#f2c94c', '#8c6a10'], ocean: [204, 75, '#5ab4f2', '#1f6fb0'], emerald: [150, 55, '#4cd694', '#1b7a4c'], rose: [342, 70, '#f27aa5', '#b8325f'],
     violet: [256, 80, '#a78bfa', '#6a4bc4'], ember: [26, 90, '#ff9d4d', '#b85a10'], graphite: [210, 6, '#e8ecef', '#23272b'],
+    bronze: [29, 55, '#d99a5b', '#8a4f1c'],   // Bronze (Dec 21, 2026): a deeper, darker gold, hue and accents taken from its card back
   };
   const CLASSIC_W = 30;   // the Classic style's default strength
 
@@ -50,7 +51,7 @@
     };
   }
 
-  /** 'trip-sheet/ocean' is the Ocean family; every other card back (Classic, Blinko Original, Trip Sheet's original gold) is Gold. */
+  /** 'trip-sheet/ocean' is the Ocean family ('trip-sheet/bronze' the Bronze one); every other card back (Classic, Blinko Original, Trip Sheet's original gold) is Gold. */
   function familyOf(themeId) {
     const m = /^trip-sheet\/(.+)$/.exec(themeId || '');
     return m && FAMILIES[m[1]] ? m[1] : 'gold';
