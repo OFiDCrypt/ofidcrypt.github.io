@@ -396,7 +396,7 @@ Rex and his wooden turntable are one animated picture (`assets/themes/rex/hero_s
 Finished card backs live in `assets/cards/collections/` (750 x 1050 PNG, list in `collections.json`).
 
 - **Giddy's Blinko Classic collection**: Blinko Original, Royal violet, Lagoon, Sunset, Emerald, Candy, Rose gold, Aurora, Solar. The logo is lower contrast on Rose gold.
-- **Partner collection 1: Trip Sheet**: Original gold, Bronze, Ocean, Emerald, Rose, Violet, Ember, Graphite (the colour families of Trip Sheet's Theme store; Bronze, added Dec 21 2026, is the engine's `trip-sheet/bronze`, where Trip Sheet's old Gold now leads). Original gold uses a dark logo. Bronze is Original gold's layers recoloured deeper and darker (hue 29, lightness x0.72, saturation x0.66 in HSL) with the cream logo the darker backs share.
+- **Partner collection 1: Trip Sheet**: Original gold, Bronze, Ocean, Emerald, Rose, Violet, Ember, Graphite (the colour families of Trip Sheet's Theme store; Bronze, added Dec 21 2026, is the engine's `trip-sheet/bronze`, where Trip Sheet's old Gold now leads). Original gold uses a dark logo. Bronze is Original gold's layers recoloured deeper and darker (hue 29, lightness x0.72, saturation x0.66 in HSL) with the cream logo the darker backs share. Ember's back was made deeper and darker the same day (hue 28 to 18, lightness x0.72) so it no longer looks like Classic Solar; its id and menu colours are unchanged.
 
 They are not wired into the game yet; the game still uses `assets/cards/back.png`. The source layers are 428 x 600, so the 750 x 1050 files are scaled up and no sharper than the layers.
 

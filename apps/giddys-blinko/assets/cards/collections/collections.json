@@ -198,11 +198,11 @@
         {
           "id": "ember",
           "name": "Ember",
-          "description": "Trip Sheet Ember: warm orange.",
+          "description": "Trip Sheet Ember: deep, darker orange.",
           "file": "collections/trip-sheet/trip-sheet-ember.png",
           "colors": {
-            "top": "#f39a4a",
-            "bottom": "#6a2a08",
+            "top": "#db4909",
+            "bottom": "#4e1404",
             "logo": "#fffbe8"
           },
           "thumb": "collections/thumbs/trip-sheet-ember.webp"
