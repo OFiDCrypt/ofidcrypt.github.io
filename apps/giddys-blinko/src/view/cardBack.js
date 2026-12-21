@@ -331,7 +331,8 @@
       const lit = { restHolo: 1, reveal: 2, flash: -1, logo: 1 };
       const dark = { restHolo: 0.14, reveal: -0.3, flash: -1, logo: 0 };
       let started = false;
-      const begin = mode => { started = true; draw(mode === 'build' ? dark : lit); image.setTexture(name); };
+      // The card keeps the size it was given: a coloured theme's small picture is 214 x 300 but this canvas is 428 x 600, so swapping the texture alone made the card twice as big.
+      const begin = mode => { started = true; draw(mode === 'build' ? dark : lit); const dw = image.displayWidth, dh = image.displayHeight; image.setTexture(name); if (dw > 0 && dh > 0) image.setDisplaySize(dw, dh); };
       if (image.texture && image.texture.key !== name) begin('glint');   // until play() says otherwise, the card shows the finished back
 
       return {
