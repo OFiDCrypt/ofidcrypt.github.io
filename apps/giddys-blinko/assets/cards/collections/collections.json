@@ -136,6 +136,18 @@
           "thumb": "collections/thumbs/trip-sheet-original.webp"
         },
         {
+          "id": "bronze",
+          "name": "Bronze",
+          "description": "Trip Sheet Bronze: deep, darker gold.",
+          "file": "collections/trip-sheet/trip-sheet-bronze.png",
+          "colors": {
+            "top": "#996535",
+            "bottom": "#36200e",
+            "logo": "#fffbe8"
+          },
+          "thumb": "collections/thumbs/trip-sheet-bronze.webp"
+        },
+        {
           "id": "ocean",
           "name": "Ocean",
           "description": "Trip Sheet Ocean: clear blue.",

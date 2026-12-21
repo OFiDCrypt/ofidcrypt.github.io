@@ -40,6 +40,8 @@ test('the tokens: Gold is the default in light and dark, exactly as in the core 
   assert.equal(ocean.gz, '#5ab4f2', '--gz is the dark accent');
   assert.notEqual(ocean.bg, dark.bg);
   assert.equal(GB.Tokens.resolve({ dark: false, themeId: 'trip-sheet/ocean' }).acc, '#1f6fb0');
+  assert.equal(GB.Tokens.resolve({ dark: false, themeId: 'trip-sheet/bronze' }).acc, '#8a4f1c', 'Bronze is its own family');
+  assert.equal(GB.Tokens.resolve({ dark: true, themeId: 'trip-sheet/bronze' }).acc, '#d99a5b');
   assert.equal(GB.Tokens.resolve({ dark: true, themeId: 'trip-sheet/ocean' }).gzt, GB.Tokens.hsl(204, 68, 26), '--gzt = hsl(h round(s*0.9)% 26%)');
 });
 
