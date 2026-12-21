@@ -136,6 +136,18 @@
           "thumb": "collections/thumbs/trip-sheet-original.webp"
         },
         {
+          "id": "bronze",
+          "name": "Bronze",
+          "description": "Trip Sheet Bronze: deep, darker gold.",
+          "file": "collections/trip-sheet/trip-sheet-bronze.png",
+          "colors": {
+            "top": "#996535",
+            "bottom": "#36200e",
+            "logo": "#fffbe8"
+          },
+          "thumb": "collections/thumbs/trip-sheet-bronze.webp"
+        },
+        {
           "id": "ocean",
           "name": "Ocean",
           "description": "Trip Sheet Ocean: clear blue.",
@@ -186,11 +198,11 @@
         {
           "id": "ember",
           "name": "Ember",
-          "description": "Trip Sheet Ember: warm orange.",
+          "description": "Trip Sheet Ember: deep, darker orange.",
           "file": "collections/trip-sheet/trip-sheet-ember.png",
           "colors": {
-            "top": "#f39a4a",
-            "bottom": "#6a2a08",
+            "top": "#db4909",
+            "bottom": "#4e1404",
             "logo": "#fffbe8"
           },
           "thumb": "collections/thumbs/trip-sheet-ember.webp"

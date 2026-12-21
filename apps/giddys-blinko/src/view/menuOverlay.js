@@ -497,11 +497,11 @@
       if (!Number.isFinite(this.title.baseY)) this.title.baseY = this.title.y;
       this.title.setY(this.title.baseY + (this.title.noLift ? 0 : GB.View.titleLift()));
       this.topBar.parts.forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + top); });
-      this.topBar.paintName();   // the name beside the picture shows only on a wide screen, and only as far as the logo
       [this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.noteText].forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + bottom); });
       if (!Number.isFinite(this.hintText.baseY)) this.hintText.baseY = this.hintText.y;
       this.hintText.setY(this.hintText.baseY + bottom + GB.View.hintLift());   // under the ground line, above the home indicator
       this.centre();
+      this.topBar.paintName();   // after the logo has its place: the name beside the picture runs only as far as there is room
       this.noteInfo.setPosition(this.noteInfo.x, this.noteText.y);   // the "?" stays on the note's line
     }
 
