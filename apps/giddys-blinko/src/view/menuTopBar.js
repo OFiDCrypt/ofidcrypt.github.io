@@ -1,19 +1,24 @@
 /**
- * The top of the home screen: who is playing on the left (their picture only); down the right edge, top to bottom, help (?), settings (gear), the theme store (easel) and the
+ * The top of the home screen: who is playing on the left (their picture, and their name too on a wide screen, where there is room before the logo); down the right edge, top to bottom, help (?), settings (gear), the theme store (easel) and the
  * leaderboard (trophy). Kept small so the character stays the focus.
  */
 (function (GB) {
   'use strict';
 
+  const WIDE_PX = 700;   // the browser window is at least this wide (CSS pixels): a tablet or computer window. The game itself stays portrait there, so its own width says nothing; every phone window is narrower, and there the name would run over the logo.
+
   class MenuTopBar {
-    /** profile = { id, name, avatarUrl } or null for a guest. */
-    constructor(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes }) {
+    /** profile = { id, name, avatarUrl } or null for a guest. avoid = the logo, which the name must not run into. */
+    constructor(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes, avoid }) {
+      this.scene = scene; this.avoid = avoid || null;
       const { width } = GB.CONFIG, y = 26;
       const pic = GB.CONFIG.player.avatar;   // the OFiDCrypt picture (falls back to the plain guest figure if it did not load)
       this.portrait = scene.add.image(26, y, scene.textures.exists(pic) ? pic : 'ui/avatar-guest').setDisplaySize(32, 32).setInteractive({ useHandCursor: true });
       this.ring = scene.add.image(26, y, 'ui/ring').setDisplaySize(36, 36).setTint(0xf5c542);
       const openProfile = () => { if (scene.sfx && scene.sfx.click) scene.sfx.click(); if (onProfile) onProfile(); };   // the same tap sound as every other button
       this.portrait.on('pointerdown', openProfile);
+      this.name = GB.ui.text(scene, 8, y + 28, '', { fontSize: '12px', fontStyle: 'bold', color: '#ffffff', stroke: '#000000', strokeThickness: 3 }).setOrigin(0, 0.5).setVisible(false);   // under the picture: beside it there are only about 40 units before the logo, on any screen
+      this.setProfile(profile);
       // The four round buttons stand in a column down the right edge, top to bottom: help, settings, theme store, leaderboard.
       const x = width - 22, step = 48;
       this.help = new GB.IconButton(scene, { x, y, icon: 'ui/icon-help', onClick: onHelp });   // ? : how to play
@@ -45,13 +50,25 @@
       });
     }
 
-    /** Who is playing changed. The home screen shows only the picture (the name ran over the logo on small screens); the name is in the Account drawer. */
-    setProfile() {}
+    /** Who is playing changed. */
+    setProfile(profile) { this.profile = profile || null; this.paintName(); }
+
+    /** The name beside the picture: only on a wide screen (on a phone it ran over the logo; the Account drawer has it there), and shortened to end before the logo. */
+    paintName() {
+      const scene = this.scene, p = this.profile, wide = (globalThis.innerWidth || 0) >= WIDE_PX || !!(globalThis.matchMedia && globalThis.matchMedia('(hover: hover) and (pointer: fine)').matches);   // a wide window, or a mouse (a computer or the Windows app) even in a narrow one
+      const name = p && p.name ? String(p.name) : p && p.id ? GB.CONFIG.player.name : 'Guest';   // the same words as the Account drawer
+      const show = wide && !!name;
+      this.name.setText(name).setVisible(show);
+      if (!show) return;
+      const logo = this.avoid, edge = logo && logo.scene ? logo.x - logo.displayWidth / 2 : GB.CONFIG.width / 2;
+      this.name.setScale(1);
+      GB.ui.fit(scene, this.name, edge - this.name.x - 8);
+    }
 
     /** The top row only: the picture and ring, and the help button beside the first of the right-hand column (what the logo is centred under). */
     get rowParts() { return [this.portrait, this.ring, ...this.help.parts]; }
 
-    get parts() { return [this.portrait, this.ring, ...this.help.parts, ...this.settings.parts, ...this.themes.parts, ...this.leaderboard.parts]; }
+    get parts() { return [this.portrait, this.ring, this.name, ...this.help.parts, ...this.settings.parts, ...this.themes.parts, ...this.leaderboard.parts]; }
   }
 
   GB.MenuTopBar = MenuTopBar;

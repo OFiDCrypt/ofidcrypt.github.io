@@ -109,12 +109,16 @@
         }
         x = u(12) + S + u(12);
         const name = profile && profile.name ? profile.name : signed ? GB.CONFIG.player.name : 'Guest';
-        out.push(this.say(x, top + u(8), name, { size: 18, bold: true, wrap: this.cw - x - u(24) }));
-        out.push(this.say(x, top + u(32), signed ? 'Signed in' : 'Playing on this device only', { size: 12, color: 'mut', wrap: this.cw - x - u(24) }));
-        let h = S;
+        const nameText = this.say(x, top + u(8), name, { size: 18, bold: true, wrap: this.cw - x - u(24) });
+        out.push(nameText);
+        const nameH = Math.max(u(22), typeof nameText.height === 'number' ? nameText.height : 0);   // a long name wraps to a second line: the line under it moves down with it
+        const sub = this.say(x, top + u(10) + nameH, signed ? 'Signed in' : 'Playing on this device only', { size: 12, color: 'mut', wrap: this.cw - x - u(24) });
+        out.push(sub);
+        const head = Math.max(S, u(10) + nameH + (typeof sub.height === 'number' ? sub.height : u(16)) + u(4));   // the card grows to hold both lines
+        let h = head;
         if (signed && typeof profile.points === 'number') {
-          out.push(this.say(u(12), top + S + u(10), `${Number(profile.points).toLocaleString('en-US')} points`, { size: 22, bold: true, color: this.gold() }));
-          h = S + u(40);
+          out.push(this.say(u(12), top + head + u(10), `${Number(profile.points).toLocaleString('en-US')} points`, { size: 22, bold: true, color: this.gold() }));
+          h = head + u(40);
         }
         return h;
       });
@@ -253,8 +257,9 @@
       return this.block(parts, y, (top, out) => {
         const h = u(42);
         out.push(scene.add.image(u(12) + u(14), top + h / 2, 'ui/icon-trophy').setDisplaySize(u(26), u(26)));
-        out.push(this.say(u(54), top + u(2), 'Leaderboard', { size: 14, bold: true }));
-        out.push(this.say(u(54), top + u(22), this.rank ? `You are #${this.rank.rank} this week` : 'Top points and times', { size: 12, color: 'mut' }));
+        const room = this.cw - u(54) - bw - u(24);   // between the trophy and the OPEN button; a longer line slides back and forth instead of running under the button
+        out.push(GB.ui.fit(scene, this.say(u(54), top + u(2), 'Leaderboard', { size: 14, bold: true }), room, { mode: 'scroll' }));
+        out.push(GB.ui.fit(scene, this.say(u(54), top + u(22), this.rank ? `You are #${this.rank.rank} this week` : 'Top points and times', { size: 12, color: 'mut' }), room, { mode: 'scroll' }));
         const c = this.chip(this.cw - u(12) - bw / 2, top + h / 2, bw, bh, 'OPEN', { size: 13, onClick: () => scene.openDrawerScreen('leaderboard', { from: 'profile' }) });
         out.push(...c.parts);
         return h;
@@ -283,9 +288,10 @@
     backCard(parts, y) {
       const u = n => this.u(n), scene = this.scene, bh = u(36), bw = u(116);
       return this.block(parts, y, (top, out) => {
-        const h = u(42);
         out.push(this.label(u(12), top, 'Card back'));
-        out.push(this.say(u(12), top + u(18), this.cardBackName(), { size: 16, bold: true, wrap: this.cw - bw - u(36) }));
+        const nm = this.say(u(12), top + u(18), this.cardBackName(), { size: 16, bold: true, wrap: this.cw - bw - u(36) });
+        out.push(nm);
+        const h = Math.max(u(42), u(20) + (typeof nm.height === 'number' ? nm.height : u(20)));   // a name that wraps to two lines gets its own room, so it never touches the card's edge
         const c = this.chip(this.cw - u(12) - bw / 2, top + h / 2, bw, bh, 'THEME STORE', { size: 12, onClick: () => scene.openDrawerScreen('themes', { from: 'profile' }) });
         out.push(...c.parts);
         return h;
