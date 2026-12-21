@@ -109,7 +109,7 @@
       <div class="github-grid">
         <div><label for="owner">Owner</label><input id="owner" type="text" value="OFiDCrypt"></div>
         <div><label for="repo">Repo</label><input id="repo" type="text" value="ofidcrypt.github.io"></div>
-        <div><label for="branch">Branch</label><input id="branch" type="text" value="main"><p class="note" style="margin-top:6px">Each save also goes to cloudflare-domains, the branch giddys.ca is built from.</p></div>
+        <div><label for="branch">Branch</label><input id="branch" type="text" value="redesign"><p class="note" style="margin-top:6px">Each save also goes to cloudflare-domains, the branch giddys.ca is built from until it switches to redesign. main is the archive of the old site and is never saved to.</p></div>
         <div><label for="path">Path</label><input id="path" type="text" value="cashlinks-data.json"></div>
         <div style="grid-column:1/-1;">
           <label for="pat">GitHub Personal Access Token</label>
@@ -128,7 +128,7 @@
     </div>
   </div>
 
-  <!-- Updater script: the old page's script, except that Submit now saves to the branch in the box and to cloudflare-domains. -->
+  <!-- Updater script: the old page's script, except that Submit saves to the branch in the box (redesign) and to cloudflare-domains, never to main. -->
   <script>
         // Who can open this page: Cloudflare Access on admin.giddys.ca (your email only), checked again by functions/_middleware.js.
         // The old in-page password is gone; clear any copy a browser still keeps from it.
@@ -245,7 +245,8 @@
                 const config = JSON.parse(saved);
                 document.getElementById('owner').value = config.owner || "OFiDCrypt";
                 document.getElementById('repo').value = config.repo || "ofidcrypt.github.io";
-                document.getElementById('branch').value = config.branch || "main";
+                // A browser that last saved to main (the archive of the old site) moves to redesign.
+                document.getElementById('branch').value = (config.branch && config.branch !== ARCHIVE_BRANCH) ? config.branch : DEFAULT_BRANCH;
                 document.getElementById('path').value = config.path || "cashlinks-data.json";
                 if (config.pat) {
                     document.getElementById('pat').value = config.pat;
@@ -262,7 +263,9 @@
             showStatus('⏳ Loading...', '');
 
             try {
-                const res = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/main/${path}?t=${Date.now()}`);
+                // Load from the branch in the box (redesign), not main: main holds the old site's copy from May 2026.
+                const branch = document.getElementById('branch').value || DEFAULT_BRANCH;
+                const res = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${path}?t=${Date.now()}`);
                 if (!res.ok) throw new Error('Failed to fetch');
 
                 tokensData = await res.json();
@@ -313,9 +316,14 @@
             }
         }
 
-        // The new site (giddys.ca and the other Cloudflare addresses) builds from this branch,
-        // so every save also goes there. The old site on GitHub Pages builds from main.
+        // Where saves go. redesign is the new site's working branch and the one giddys.ca will build from
+        // once the Pages production branch is switched. Until then giddys.ca and the other Cloudflare
+        // addresses build from cloudflare-domains, so every save goes there too. After the switch,
+        // SITE_BRANCH can be removed. main is the archive of the old site: never saved to, because a push
+        // to main also redeploys the old site on GitHub Pages over www.ofidcrypt.com.
+        const DEFAULT_BRANCH = 'redesign';
         const SITE_BRANCH = 'cloudflare-domains';
+        const ARCHIVE_BRANCH = 'main';
 
         // On the new site the old eXPB and GIDDY pages are sections of the tokens page.
         function forNewSite(list) {
@@ -358,7 +366,10 @@
             const pat = document.getElementById('pat').value;
             if (!pat) return showStatus('❌ Token required', 'error');
 
-            const targets = [{ branch, list: tokensData }];
+            if (branch === ARCHIVE_BRANCH) return showStatus('❌ main is the archive of the old site and is not saved to. Use redesign.', 'error');
+
+            // Both branches carry the new site, so both get the new site's links (tokens page sections).
+            const targets = [{ branch, list: forNewSite(tokensData) }];
             if (branch !== SITE_BRANCH) targets.push({ branch: SITE_BRANCH, list: forNewSite(tokensData) });
 
             showStatus('⏳ Communicating with GitHub...', '');
