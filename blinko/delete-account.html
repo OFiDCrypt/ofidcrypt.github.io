@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Delete your Giddy's Blinko account | Giddy's</title>
+  <meta name="description" content="How to delete your Giddy's Blinko points account and its data: in the app, with your recovery code on this page, or by email. What is deleted and what is kept.">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="canonical" href="https://giddys.ca/blinko/delete-account">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Giddy's">
+  <meta property="og:title" content="Delete your Giddy's Blinko account">
+  <meta property="og:description" content="Delete your Giddy's Blinko points account and its data, with or without the app.">
+  <meta property="og:url" content="https://giddys.ca/blinko/delete-account">
+  <meta property="og:locale" content="en_CA">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <style>
+    /* This page only. Colours come from the brand pack. */
+    .del-hero { padding-block: 40px 8px; }
+    .del-hero h1 { font-size: clamp(30px, 7vw, 48px); }
+    .del-hero .meta { color: var(--ink-soft); margin-top: 10px; }
+    .del { max-width: 760px; margin-inline: auto; }
+    .del-card { padding: 22px 18px; display: block; }
+    .del-card > * + * { margin-top: 14px; }
+    .del h2 { font-size: clamp(21px, 4.6vw, 26px); margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+    .del h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+    .del p, .del li { color: var(--ink-soft); }
+    .del strong { color: var(--ink); }
+    .del ol, .del ul { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+    .del li::marker { color: var(--accent); }
+    .code-form { display: grid; gap: 12px; }
+    .code-form label { color: var(--ink); font-weight: 600; }
+    .code-form input[type="text"] {
+      width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      font: 16px/1.4 ui-monospace, Menlo, Consolas, monospace;
+    }
+    .code-form input[type="text"]:focus { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .check { display: flex; gap: 10px; align-items: flex-start; color: var(--ink-soft); font-weight: 400; }
+    .check input { margin-top: 4px; width: 20px; height: 20px; flex: none; }
+    .result { min-height: 1.4em; color: var(--ink); }
+    .result.bad { color: #ffb4b4; }
+    .result.ok { color: #b7f5c8; }
+    @media (min-width: 900px) {
+      .del-hero { padding-block: 72px 16px; }
+      .del-card { padding: 40px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="https://giddys.ca/" aria-label="Giddy's home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Giddy's
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="https://giddys.ca/">Giddy's</a>
+        <a href="https://blinko.giddys.ca/">Blinko</a>
+        <a href="/docs/privacy-policy.html">Privacy</a>
+      </nav>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
+    </div>
+  </header>
+  <nav class="sheet" id="menu" aria-label="Menu">
+    <a href="https://giddys.ca/">Giddy's home</a>
+    <a href="https://blinko.giddys.ca/">Giddy's Blinko</a>
+    <a href="/docs/privacy-policy.html">Privacy Policy</a>
+  </nav>
+
+  <main id="top">
+    <section class="del-hero">
+      <div class="wrap del">
+        <h1>Delete your Giddy's Blinko account</h1>
+        <p class="meta">Giddy's Blinko, by OFiDCrypt. This page is for the points account in the Giddy's Blinko app for Android and iPhone and on blinko.giddys.ca.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap del">
+        <article class="card del-card">
+          <h2 id="in-app">In the app</h2>
+          <ol>
+            <li>Open Giddy's Blinko and open the Account drawer.</li>
+            <li>Tap <strong>DELETE ACCOUNT</strong>.</li>
+            <li>Tap <strong>DELETE</strong> to confirm. The game goes back to playing as a guest.</li>
+          </ol>
+
+          <h2 id="with-code">Without the app: use your recovery code</h2>
+          <p>If you saved your recovery code (the long code the app showed under "Keep your account"), paste it here. This page uses it once to sign in to your account and delete it. The code is sent only to the Giddy's Blinko points server, over a secure connection, and this page doesn't keep it.</p>
+          <form class="code-form" id="delete-form" autocomplete="off" novalidate>
+            <label for="code">Recovery code</label>
+            <input type="text" id="code" name="code" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="pk_…" required>
+            <label class="check"><input type="checkbox" id="sure"> I understand this deletes my points, unlocks, cards and leaderboard place, and it can't be undone.</label>
+            <div class="actions" style="margin-top: 4px;">
+              <button class="btn btn-primary" type="submit" id="go">Delete my account</button>
+            </div>
+            <p class="result" id="result" role="status" aria-live="polite"></p>
+          </form>
+
+          <h2 id="by-email">Without the app or a code: email us</h2>
+          <p>Email <a href="mailto:me@ofidcrypt.com?subject=Delete%20my%20Giddy%27s%20Blinko%20account">me@ofidcrypt.com</a> with the subject "Delete my Giddy's Blinko account". Include the name on your account and, if you can see it, the last four characters of your account (shown as "Account ending 7F3A" in the game's settings). Never send your recovery code by email. We reply within 30 days, and we may ask a question to make sure the account is yours.</p>
+
+          <h2 id="what-is-deleted">What is deleted</h2>
+          <ul>
+            <li>Your player account and the name you chose.</li>
+            <li>Your points, unlocked characters and card backs, cards found and rounds played.</li>
+            <li>Your place on the leaderboard.</li>
+            <li>Your sign-in sessions and recovery code, so no phone can sign in to the account again.</li>
+            <li>If your account is linked to Trip Sheet, the shared points account is deleted for both apps.</li>
+          </ul>
+
+          <h2 id="what-is-kept">What is kept, and for how long</h2>
+          <ul>
+            <li><strong>Backups:</strong> the points server is copied to encrypted backups every night. A deleted account stays in older backups until they expire, within 12 months, and is never brought back from them.</li>
+            <li><strong>Your phone:</strong> game settings and progress saved on your own phone stay there until you delete the app or its data.</li>
+          </ul>
+
+          <h2 id="privacy">More about your data</h2>
+          <p>See the <a href="/docs/privacy-policy.html#blinko-accounts">Giddy's Blinko section of our Privacy Policy</a>.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <nav aria-label="Giddy's">
+        <a href="https://giddys.ca/">Giddy's</a>
+        <a href="https://blinko.giddys.ca/">Giddy's Blinko</a>
+        <a href="/docs/privacy-policy.html">Privacy</a>
+      </nav>
+      <p>© <span id="year">2026</span> OFiDCrypt. Made in Canada.</p>
+    </div>
+  </footer>
+
+  <script src="/liquidity/core.js"></script>
+  <script>
+  // Deletes a Giddy's Blinko points account with its recovery code (the player key): POST /v1/auth/player-key, then DELETE /v1/me.
+  // The code is used for these two calls only; it is not stored, logged or put in the page's address.
+  (function () {
+    'use strict';
+    var ENGINE = 'https://points-engine-production-7298f7d8.up.railway.app';   // same address as apps/giddys-blinko/src/config.js
+    var form = document.getElementById('delete-form');
+    var code = document.getElementById('code');
+    var sure = document.getElementById('sure');
+    var go = document.getElementById('go');
+    var result = document.getElementById('result');
+    var headers = { 'Content-Type': 'application/json', 'X-App': 'blinko', 'X-Client': 'web' };
+
+    function say(text, kind) { result.textContent = text; result.className = 'result' + (kind ? ' ' + kind : ''); }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var key = String(code.value || '').trim();
+      if (key.length < 16 || /\s/.test(key)) { say('Check the code: it is the long code you saved, not a 6-letter link code.', 'bad'); return; }
+      if (!sure.checked) { say('Tick the box to confirm you want to delete the account.', 'bad'); return; }
+      go.disabled = true;
+      say('Deleting…');
+      fetch(ENGINE + '/v1/auth/player-key', { method: 'POST', headers: headers, body: JSON.stringify({ playerKey: key }) })
+        .then(function (res) {
+          if (res.status === 401 || res.status === 400 || res.status === 404) throw { kind: 'bad' };
+          if (!res.ok) throw { kind: 'server' };
+          return res.json();
+        })
+        .then(function (body) {
+          if (!body || !body.accessToken) throw { kind: 'server' };
+          return fetch(ENGINE + '/v1/me', { method: 'DELETE', headers: Object.assign({ Authorization: 'Bearer ' + body.accessToken }, headers) });
+        })
+        .then(function (res) {
+          if (!res.ok) throw { kind: 'server' };
+          code.value = '';
+          sure.checked = false;
+          say('Your Giddy\'s Blinko account is deleted. If the app is still on a phone, it will play as a guest.', 'ok');
+        })
+        .catch(function (err) {
+          if (err && err.kind === 'bad') say('That code wasn\'t recognised. The account may already be deleted, or the code may be mistyped.', 'bad');
+          else say('The points server didn\'t answer. Try again in a few minutes, or email us.', 'bad');
+        })
+        .then(function () { go.disabled = false; });
+    });
+  })();
+  </script>
+</body>
+</html>
