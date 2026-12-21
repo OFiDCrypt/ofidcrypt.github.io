@@ -136,8 +136,8 @@
       const card = this.add(scene.add.image(thumb.x, thumb.y, faceUp ? this.key(first.kind.slot) : this.key('cardBack')).setDepth(14));
       card.setDisplaySize(thumb.w, thumb.h);
       thumb.image.setVisible(false); if (thumb.edge) thumb.edge.setVisible(false);
-      const sx = card.scaleX, sy = card.scaleY, tx = cfg.cardW / card.width, ty = cfg.cardH / card.height;
       const show = this.show = faceUp ? null : GB.CardBack.attach(scene, card);   // a sheen sweeps over the back as it grows, with sparkles; it turns over after
+      const sx = card.scaleX, sy = card.scaleY, tx = cfg.cardW / card.width, ty = cfg.cardH / card.height;   // after attach: it may have swapped in a taller picture, which changes the scale that gives the same size
       if (show && this.motion()) show.play({ mode: 'glint', ms: 950 });
       const grow = { t: 0 };
       this.tween({ targets: grow, t: 1, duration: 950, ease: 'Quad.easeInOut',

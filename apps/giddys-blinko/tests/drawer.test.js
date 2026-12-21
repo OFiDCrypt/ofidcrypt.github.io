@@ -887,25 +887,27 @@ test('a list keeps scrolling after the finger lifts, slows down like a phone\'s,
   assert.equal(L.flingV || 0, 0);
 });
 
-test('GB.ui.fit: a label that is too wide is cut with an ellipsis, or scrolls inside its space (centred labels stay centred); one that fits is left alone', () => {
-  const label = (text, ox = 0) => ({ text, x: 100, originX: ox, scaleX: 1, height: 20, scene: {}, get width() { return this.text.length * 10; },
-    setText(s) { this.text = s; return this; }, setCrop(...a) { this.crop = a; return this; }, once() {} });
+test('GB.ui.fit: a label that is too wide is cut with an ellipsis, or (scroll mode, button labels) shrinks to fit and is cut only past 72%; one that fits is left alone', () => {
+  const label = (text, ox = 0) => ({ text, x: 100, originX: ox, scaleX: 1, scaleY: 1, height: 20, scene: {}, get width() { return this.text.length * 10; },
+    setText(s) { this.text = s; return this; }, setScale(x, y = x) { this.scaleX = x; this.scaleY = y; return this; }, setCrop(...a) { this.crop = a; return this; }, once() {} });
   const short = GB.ui.fit(null, label('Tiffany'), 100);
   assert.equal(short.text, 'Tiffany');
   const cut = GB.ui.fit(null, label('test-bnko-dev-long'), 100);
   assert.ok(cut.width <= 100 && cut.text.endsWith('\u2026'), cut.text);
-  let tween = null;
-  const scene = { tweens: { addCounter: c => { tween = c; return { stop() {} }; } } };
-  const t = GB.ui.fit(scene, label('SHOW ME ON LEADERBOARDS: ON', 0.5), 200, { mode: 'scroll' });
+  // scroll mode: a label a little too wide shrinks to fit, every word kept, and nothing slides under a crop (that came out huge on sharp screens)
+  const t = GB.ui.fit({}, label('SHOW ME ON LEADERBOARDS: ON', 0.5), 200, { mode: 'scroll' });
   assert.equal(t.text, 'SHOW ME ON LEADERBOARDS: ON', 'every word kept');
-  assert.deepEqual(t.crop, [0, 0, 200, 20], 'only the space inside the button shows');
-  assert.equal(t.x - 0.5 * t.width + 0, 0, 'starts at the left edge of the centred space (100 - 200/2)');
-  assert.equal(tween.to, 270 - 200, 'and slides to the end and back');
-  tween.onUpdate({ getValue: () => 70 });
-  assert.deepEqual(t.crop, [70, 0, 200, 20]);
-  assert.equal(t.x - 0.5 * t.width + 70, 0, 'the visible part stays in the same place');
-  const still = GB.ui.fit({ settings: { motionEffects: false }, tweens: scene.tweens }, label('SHOW ME ON LEADERBOARDS: ON', 0.5), 200, { mode: 'scroll' });
-  assert.ok(still.text.endsWith('\u2026') && still.width <= 200, 'with Motion effects off it is cut instead');
+  assert.ok(Math.abs(t.scaleX - 200 / 270) < 1e-9 && t.scaleY === t.scaleX, 'shrunk to exactly the space');
+  assert.equal(t.crop, undefined, 'no crop');
+  assert.equal(t.x, 100, 'stays where it was placed');
+  // far too wide: shrinks only to 72%, then is cut so the shrunk label fits
+  const long = GB.ui.fit({}, label('SHOW ME ON LEADERBOARDS: ON, PLEASE', 0.5), 200, { mode: 'scroll' });
+  assert.equal(long.scaleX, 0.72);
+  assert.ok(long.text.endsWith('\u2026') && long.width * long.scaleX <= 200, long.text);
+  // a shorter label on the same text grows back to its own size
+  t.setText('ON');
+  GB.ui.fit({}, t, 200, { mode: 'scroll' });
+  assert.equal(t.scaleX, 1);
 });
 
 test('the "Leave this round?" box and the account dialogs share one set of colours (GB.Tokens.dialog): Blinko Legacy gold on purple, a Trip Sheet card back its own accent', () => {
