@@ -41,7 +41,7 @@ Buster and Rex can be unlocked, with details to come.
 ## Cards and card backs
 
 - **Collect the cards:** Common cards flip at the catch. Uncommon and Rare cards wait for the big reveal at the end of a round.
-- **Theme store:** pick a card back. Blinko Original is open, and the rest are coming soon.
+- **Theme store:** pick a card back. Blinko Original and Blinko Legacy are open to everyone. The others unlock with Giddy's points, and a colour unlocked in [Trip Sheet](/partner-apps/trip-sheet) opens the matching card back too. The Liquidity UI Partner Palette has eight backs in Trip Sheet's colours: Original gold, Bronze, Ocean, Emerald, Rose, Violet, Ember and Graphite.
 
 ## Your account and the leaderboard
 
