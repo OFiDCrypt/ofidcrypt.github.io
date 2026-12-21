@@ -1,7 +1,7 @@
 # Giddy's Blinko: developer integration guide (1.0.0)
 
 For the Kinnected developer, Trip Sheet, and the OFiDCrypt website/app rebuild. The game is a static web app: no server of its own, no secrets in it.
-Live at https://GiddysBlinko.com (also GiddysBlinko.ca). Use `https://GiddysBlinko.com` as the origin when checking `postMessage` origins. Source: `apps/giddys-blinko/` in OFiDCrypt/ofidcrypt.github.io, branch `redesign` (`main` is the old Unity site: never overwrite it).
+Live at https://GiddysBlinko.com (also GiddysBlinko.ca). Use `https://GiddysBlinko.com` as the origin when checking `postMessage` origins. Source: `apps/giddys-blinko/` in OFiDCrypt/ofidcrypt.github.io, branch `redesign` (`main` is the archive of the old site: never merge into it or save to it; unreleased work stays on side branches).
 
 ## 1. Pick how to plug it in
 

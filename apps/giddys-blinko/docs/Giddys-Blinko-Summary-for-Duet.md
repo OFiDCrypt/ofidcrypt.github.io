@@ -13,8 +13,8 @@ Giddy's Blinko is a 2D tap game: tap the sky to drop balls, the character at the
 
 ## Where everything lives
 - **Source of truth:** GitHub `OFiDCrypt/ofidcrypt.github.io`, folder `apps/giddys-blinko/`.
-- **Branches:** `redesign` (work), `site-beta` (staging). **`main` is the old Unity site and must NEVER be overwritten.**
-- **Push rules:** push to GitHub only when the owner asks; say what is being pushed and to which branches (`redesign` + `site-beta` only). A push to `main` or `site-beta` runs the Pages deploy (`.github/workflows/static.yml`).
+- **Branches:** `redesign` (work), `site-beta` (staging). **`main` is the archive of the old site: never merge into it or save to it.**
+- **Push rules:** push to GitHub only when the owner asks; say what is being pushed and to which branches (`redesign` + `site-beta` only). A push to `site-beta` runs the Pages deploy (`main` is the archive: never pushed to) (`.github/workflows/static.yml`).
 - **Current tips (build 42; builds 43 and 44 add only this summary and a cache-name fix, read the newest with `git ls-remote`):** `redesign` `484069d050192dc10b3ddaa0b360a89f953c3a41`, `site-beta` `bdd3bc6a1fcec36c320f95ad4823d85fdcca8f83`, `main` `5f48c9b3bc4f9299c079a3aeb071b4d5536e70cb` (untouched).
 - **Live addresses:** GiddysBlinko.com and .ca; `CNAME` in the repo says `www.ofidcrypt.com`. GiddysBlinko.app is the old Unity game.
 - **Preview artifact:** https://claude.ai/artifact/JBrgFpWL9mjxWsKZHtsrVN (matches build 42). Account drawer mockup (out of date): https://claude.ai/artifact/K2FcxTeXdPgMHSAzPW33vC

@@ -1,6 +1,6 @@
 # Note for the points, leaderboard and Trip Sheet agent: Giddy's Blinko as of build 38 (Dec 18, 2026)
 
-Paste-ready message first, then the spec. Full detail lives in the repo under `apps/giddys-blinko/` (branch `redesign`; `site-beta` is staging; **never touch `main`, it is the old Unity site**): `INTEGRATION.md`, `docs/Points-and-plugin-handoff.md` (sections 8 to 11a list what we need back), `docs/Card-claims.md`, `docs/Rarities.md`, `README.md`.
+Paste-ready message first, then the spec. Full detail lives in the repo under `apps/giddys-blinko/` (branch `redesign`; `site-beta` is staging; **`main` is the archive of the old site: never merge into it or save to it**): `INTEGRATION.md`, `docs/Points-and-plugin-handoff.md` (sections 8 to 11a list what we need back), `docs/Card-claims.md`, `docs/Rarities.md`, `README.md`.
 
 ## Message
 

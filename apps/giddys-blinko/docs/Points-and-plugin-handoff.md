@@ -90,7 +90,7 @@ Kinnected has its own user IDs that are not tied to Trip Sheet, so pass whicheve
 7. Is "Liquidity UI Partner Palette" the first of several partner collections (one tab and id prefix each)?
 
 ## 9. Where things live
-Source of truth: GitHub `OFiDCrypt/ofidcrypt.github.io`, folder `apps/giddys-blinko/`, branches `redesign` (work) and `site-beta` (staging). **`main` is the old Unity site and must never be overwritten.** Live at GiddysBlinko.com and GiddysBlinko.ca. Tests: `node --test` in the folder.
+Source of truth: GitHub `OFiDCrypt/ofidcrypt.github.io`, folder `apps/giddys-blinko/`, branches `redesign` (work) and `site-beta` (staging). **`main` is the archive of the old site: never merge into it or save to it.** Unreleased work stays on side branches; nothing goes live without Madden's exact "Publish NNN". Live at GiddysBlinko.com and GiddysBlinko.ca. Tests: `node --test` in the folder.
 
 ## 10. Cards and the blockchain (not built yet)
 
