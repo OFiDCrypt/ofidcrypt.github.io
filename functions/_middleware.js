@@ -1,0 +1,331 @@
+// Cloudflare Pages: one site, many domains.
+//
+// Every domain on the Pages project serves this same build. This file looks at the address
+// someone typed and serves the matching part of the site. The address bar keeps that domain.
+// GitHub Pages never runs this file (it is not copied into dist), so main and site-beta are unchanged.
+//
+// To add a domain or subdomain:
+//   1. add one line to SITES below,
+//   2. add the domain under Custom domains on the Pages project.
+//
+// Kinds of line:
+//   page:     '/shop'                 the domain's front page is this page; every other address is the
+//                                     normal site, so shared files (brands/, liquidity/, stores/...) just work.
+//                                     Write pages without .html (Pages serves /shop for shop.html).
+//   folder:   '/apps/giddys-blinko/'  the domain is this folder: /src/main.js is served from
+//                                     /apps/giddys-blinko/src/main.js. Anything the folder doesn't have
+//                                     falls back to the normal site.
+//   redirect: 'www.ofidcrypt.com'     send visitors to that domain, same path (301).
+//   admin:    true                    (with folder: '/admin/') the admin address. Every request needs a valid Cloudflare Access
+//                                     sign-in (checked below with ACCESS_TEAM_DOMAIN and ACCESS_AUD, Pages environment
+//                                     variables), and /admin/ is hidden (404) on every other domain, pages.dev included.
+//                                     To add an admin or config page, put it in admin/ and it opens at admin.giddys.ca/<name>.
+// Optional on page and folder lines:
+//   canonical: 'https://...'          the address search engines should treat as the real one. Leave it out
+//                                     and the domain's own address is used. Use it for a domain that only
+//                                     shows another site's page for now, so search engines don't count it twice.
+//   from:      ['https://...']        addresses written into the page's share tags that should be swapped
+//                                     for this domain (so a shared link shows this domain).
+//   head:      { title, description, siteName, jsonld }
+//                                     the domain's own name and description for search engines and AI answers,
+//                                     written into the front page's head (title, description, share tags and
+//                                     schema.org data) without changing the page's own files.
+//   verify:    'code'                 Google Search Console's HTML tag code for this domain, if you verify
+//                                     that way. Verifying with a DNS TXT record in Cloudflare needs nothing here.
+//   sitemap:   'own'                  (folder lines) the folder has its own sitemap.xml listing every page; serve that
+//                                     instead of the one-line sitemap made here.
+//   moved:     { '/old': '/new' }     old addresses on this domain that now live somewhere else: a 301 to the new
+//                                     address. Write the old address without .html or a closing slash; /old,
+//                                     /old.html and /old/ all match. The browser keeps a #section from the old link.
+// A domain that isn't listed (www.ofidcrypt.com, the pages.dev address) gets the normal site as it is.
+
+// The main site's own address: pages that a listed domain merely passes through point here as the real copy.
+export const MAIN = 'https://www.ofidcrypt.com';
+
+export const SITES = {
+  'ofidcrypt.com':           { redirect: 'www.ofidcrypt.com' },
+  'blinko.giddys.ca':        { folder: '/apps/giddys-blinko/', from: ['https://GiddysBlinko.com', 'https://giddysblinko.com'], // Giddy's Blinko game
+    head: {
+      title: "Giddy's Blinko | Free tap-and-drop game from Giddy's",
+      description: "Giddy's Blinko is a free tap-and-drop game from Giddy's. Drop balls past spinning bars and spikes, catch 30 and collect the holo cards.",
+      siteName: "Giddy's",
+      jsonld: {"@context": "https://schema.org", "@type": "VideoGame", "name": "Giddy's Blinko", "url": "https://blinko.giddys.ca/", "description": "A free tap-and-drop game from Giddy's. Drop balls past spinning bars and spikes, catch 30 and collect the holo cards.", "image": "https://blinko.giddys.ca/assets/share/giddys-blinko-share.png", "genre": "Casual", "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "playMode": "SinglePlayer", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}, "publisher": {"@type": "Organization", "name": "Giddy's", "url": "https://giddys.ca/"}, "sameAs": ["https://x.com/giddysblinko"]},
+    } },
+  'shop.giddys.ca':          { page: '/shop', from: ['https://www.ofidcrypt.com'] },          // Giddy's Shop
+  'wallet.giddys.ca':        { page: '/wallet', canonical: 'https://www.ofidcrypt.com/wallet.html' }, // Wallet; search credit stays with www.ofidcrypt.com
+  'giddys.ca':               { page: '/giddys/', moved: { '/ofidtales': '/' } },              // Giddy's home (giddys/index.html); Giddy's Universe (ofidtales) now lives on it
+  'www.giddys.ca':           { redirect: 'giddys.ca' },
+  'commerce.ofidcrypt.com':  { page: '/', canonical: 'https://www.ofidcrypt.com/' },          // OFiDCrypt Commerce: not built yet, shows the main home
+  'docs.ofidcrypt.com':      { folder: '/learn/', sitemap: 'own', moved: { '/wallets/phantom': '/wallets/solflare' } },                           // OFiDCrypt docs (learn/, built by learn/src/build.mjs)
+  'blog.ofidcrypt.com':      { folder: '/blog/', sitemap: 'own' },                            // OFiDCrypt blog (blog/, built by blog/src/build.mjs); same post addresses as the old HVR blog
+  'www.blog.ofidcrypt.com':  { redirect: 'blog.ofidcrypt.com' },
+  // Coin domains: each shows the Giddy's tokens page (tokens.html), which opens that coin's section by itself.
+  'cadgold.ca':              { page: '/tokens', canonical: 'https://giddys.ca/tokens', // CADG section
+    head: { title: "GIDDY Gold (CADG) | Giddy's tokens", description: "CADG, GIDDY Gold, is the partner token that works alongside GIDDY to power gifting, redemption, loyalty and community flows at Giddy's.", siteName: "Giddy's" } },
+  'www.cadgold.ca':          { redirect: 'cadgold.ca' },
+  'expb.ca':                 { page: '/tokens', canonical: 'https://giddys.ca/tokens', // e𝕏PB section
+    head: { title: "e𝕏PB Bouncy Ball | Giddy's tokens", description: "Grow value as we grow. Giddy's Bouncy Ball (e𝕏PB) is a fun, secure and rewarding token with real-world value.", siteName: "Giddy's" } },
+  'www.expb.ca':             { redirect: 'expb.ca' },
+  'expb.fun':                { page: '/tokens', canonical: 'https://giddys.ca/tokens', // e𝕏PB section
+    head: { title: "e𝕏PB Bouncy Ball | Giddy's tokens", description: "Grow value as we grow. Giddy's Bouncy Ball (e𝕏PB) is a fun, secure and rewarding token with real-world value.", siteName: "Giddy's" } },
+  'www.expb.fun':            { redirect: 'expb.fun' },
+  'giddydollar.com':         { page: '/tokens', canonical: 'https://giddys.ca/tokens', // GIDDY section
+    head: { title: "GIDDY, the GIDDY Dollar | Giddy's tokens", description: 'GIDDY is designed to reflect the value of one Canadian dollar through real-time commerce. Explore new ways to shop and gift with GIDDY.', siteName: "Giddy's" } },
+  'www.giddydollar.com':     { redirect: 'giddydollar.com' },
+  'giddydollar.ca':          { page: '/tokens', canonical: 'https://giddys.ca/tokens', // GIDDY section
+    head: { title: "GIDDY, the GIDDY Dollar | Giddy's tokens", description: 'GIDDY is designed to reflect the value of one Canadian dollar through real-time commerce. Explore new ways to shop and gift with GIDDY.', siteName: "Giddy's" } },
+  'www.giddydollar.ca':      { redirect: 'giddydollar.ca' },
+  // Admin and test pages (admin/ folder), only here, only after a Cloudflare Access sign-in.
+  'admin.giddys.ca':         { folder: '/admin/', admin: true },
+};
+
+// ---------- admin address ----------
+export const ADMIN_HOST = 'admin.giddys.ca';
+// /admin/... on any address that isn't the admin one. Decoded and with doubled slashes folded, so /%61dmin/ or //admin/ can't slip past.
+export function isAdminPath(pathname) {
+  let p = String(pathname || '');
+  try { p = decodeURIComponent(p); } catch { /* keep as is */ }
+  p = p.replace(/\/{2,}/g, '/').toLowerCase();
+  return p === '/admin' || p.startsWith('/admin/') || p === '/admin.html';
+}
+
+const b64urlBytes = (s) => {
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+};
+const b64urlJson = (s) => JSON.parse(new TextDecoder().decode(b64urlBytes(s)));
+
+let certCache = { team: '', at: 0, keys: [] };
+async function accessKeys(team, fetcher) {
+  if (certCache.team === team && Date.now() - certCache.at < 60 * 60 * 1000 && certCache.keys.length) return certCache.keys;
+  const res = await fetcher(`https://${team}/cdn-cgi/access/certs`);
+  if (!res.ok) throw new Error('certs ' + res.status);
+  const keys = (await res.json()).keys || [];
+  certCache = { team, at: Date.now(), keys };
+  return keys;
+}
+export function resetAccessKeyCache() { certCache = { team: '', at: 0, keys: [] }; }
+
+function tokenFrom(request) {
+  const h = request.headers.get('Cf-Access-Jwt-Assertion');
+  if (h) return h.trim();
+  const m = /(?:^|;\s*)CF_Authorization=([^;]+)/.exec(request.headers.get('Cookie') || '');
+  return m ? m[1] : '';
+}
+
+// Checks the sign-in that Cloudflare Access attaches to each request it lets through. Fails closed: with no
+// ACCESS_TEAM_DOMAIN / ACCESS_AUD set, or any doubt about the token, the admin pages stay shut.
+// Optional ADMIN_EMAILS (comma-separated) narrows it further to those emails.
+export async function accessCheck(request, env = {}, fetcher = fetch) {
+  const team = String(env.ACCESS_TEAM_DOMAIN || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '').toLowerCase();
+  const auds = String(env.ACCESS_AUD || '').split(',').map((a) => a.trim()).filter(Boolean);
+  if (!team || !auds.length) return { ok: false, status: 503, reason: 'not set up' };
+  const token = tokenFrom(request);
+  const parts = token.split('.');
+  if (parts.length !== 3) return { ok: false, status: 403, reason: 'no sign-in' };
+  try {
+    const head = b64urlJson(parts[0]);
+    const claims = b64urlJson(parts[1]);
+    if (head.alg !== 'RS256') return { ok: false, status: 403, reason: 'bad token' };
+    const now = Math.floor(Date.now() / 1000);
+    const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+    if (!aud.some((a) => auds.includes(a))) return { ok: false, status: 403, reason: 'wrong app' };
+    if (claims.iss !== `https://${team}`) return { ok: false, status: 403, reason: 'wrong issuer' };
+    if (typeof claims.exp !== 'number' || claims.exp < now) return { ok: false, status: 403, reason: 'expired' };
+    if (typeof claims.nbf === 'number' && claims.nbf > now + 60) return { ok: false, status: 403, reason: 'not yet valid' };
+    const emails = String(env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+    if (emails.length && !emails.includes(String(claims.email || '').toLowerCase())) return { ok: false, status: 403, reason: 'not an admin' };
+    const keys = await accessKeys(team, fetcher);
+    const jwk = keys.find((k) => k.kid === head.kid);
+    if (!jwk) return { ok: false, status: 403, reason: 'unknown key' };
+    const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    const signed = new TextEncoder().encode(parts[0] + '.' + parts[1]);
+    const good = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64urlBytes(parts[2]), signed);
+    return good ? { ok: true, email: claims.email || '' } : { ok: false, status: 403, reason: 'bad signature' };
+  } catch {
+    return { ok: false, status: 403, reason: 'bad token' };
+  }
+}
+
+const ADMIN_HEADERS = { 'X-Robots-Tag': 'noindex, nofollow, noarchive', 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' };
+function adminHeaders(res) {
+  const out = new Response(res.body, res);
+  for (const [k, v] of Object.entries(ADMIN_HEADERS)) out.headers.set(k, v);
+  return out;
+}
+async function notFound(request, env, url) {
+  try {
+    const page = await env.ASSETS.fetch(new Request(new URL('/404', url), { method: 'GET', headers: request.headers }));
+    if (page.ok) return new Response(page.body, { status: 404, headers: { 'Content-Type': page.headers.get('Content-Type') || 'text/html; charset=utf-8' } });
+  } catch { /* fall through */ }
+  return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+}
+
+export function siteFor(hostname) {
+  return SITES[String(hostname || '').toLowerCase().replace(/\.$/, '')] || null;
+}
+
+// Where to look for the request on this domain. null means: serve it as the normal site.
+export function plan(site, pathname) {
+  if (!site) return null;
+  if (site.page) {
+    if (site.page === '/') return null;
+    return pathname === '/' || pathname === '/index.html' ? [site.page] : null;
+  }
+  if (site.folder) {
+    const base = site.folder.replace(/\/$/, '');
+    if (pathname === base || pathname.startsWith(base + '/')) return null; // already a full address
+    return [base + pathname];
+  }
+  return null;
+}
+
+// Search and share tags for a page served on a listed domain.
+export function tagsFor(site, host, pathname) {
+  const path = pathname === '/index.html' ? '/' : pathname;
+  // A page domain owns only its front page; the rest of the site it passes through belongs to the main site.
+  const own = site.page && path !== '/' ? MAIN + path : `https://${host}${path}`;
+  return {
+    canonical: site.canonical || own,
+    swap: (value) => {
+      for (const from of site.from || []) {
+        if (value && value.toLowerCase().startsWith(from.toLowerCase())) return `https://${host}` + value.slice(from.length);
+      }
+      return value;
+    },
+  };
+}
+
+// robots.txt and sitemap.xml for a listed domain (the normal site keeps its own files).
+export function robotsFor(site, host) {
+  if (site.canonical) return 'User-agent: *\nAllow: /\n';
+  return `User-agent: *\nAllow: /\nSitemap: https://${host}/sitemap.xml\n`;
+}
+export function sitemapFor(site, host) {
+  if (site.canonical || site.sitemap === 'own') return null;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://${host}/</loc></url>\n</urlset>\n`;
+}
+
+function retag(res, site, host, pathname) {
+  const type = res.headers.get('Content-Type') || '';
+  if (!type.includes('text/html') || typeof HTMLRewriter === 'undefined') return res;
+  const t = tagsFor(site, host, pathname);
+  let hasCanonical = false;
+  const front = pathname === '/' || pathname === '/index.html';
+  const h = front ? site.head : null;
+  const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const set = (value) => ({ element(el) { if (value) el.setAttribute('content', value); } });
+  const extra = [];
+  if (h?.jsonld) extra.push(`<script type="application/ld+json">${JSON.stringify(h.jsonld).replace(/</g, '\\u003c')}</script>`);
+  if (site.verify && front) extra.push(`<meta name="google-site-verification" content="${esc(site.verify)}">`);
+  return new HTMLRewriter()
+    .on('title', { element(el) { if (h?.title) el.setInnerContent(h.title); } })
+    .on('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]', set(h?.description))
+    .on('meta[property="og:title"], meta[name="twitter:title"]', set(h?.title))
+    .on('meta[property="og:site_name"]', set(h?.siteName))
+    .on('link[rel="canonical"]', { element(el) { hasCanonical = true; el.setAttribute('href', t.canonical); } })
+    .on('meta[property="og:url"]', { element(el) { el.setAttribute('content', t.canonical); } })
+    .on('meta[property="og:image"], meta[name="twitter:image"]', { element(el) { el.setAttribute('content', t.swap(el.getAttribute('content'))); } })
+    .on('head', { element(el) { el.onEndTag((end) => {
+      if (!hasCanonical) end.before(`<link rel="canonical" href="${esc(t.canonical)}">`, { html: true });
+      for (const x of extra) end.before(x, { html: true });
+    }); } })
+    .transform(res);
+}
+
+// ---------- cash links ----------
+// The public copy of cashlinks-data.json goes out without the cash links themselves. The page gets a card's link
+// from /api/cashlinks/claim (functions/api/cashlinks/claim.js) only after Google confirms the reCAPTCHA answer.
+export function isCashLinksData(pathname) {
+  let p = String(pathname || '');
+  try { p = decodeURIComponent(p); } catch { /* keep as is */ }
+  return p.replace(/\/{2,}/g, '/').toLowerCase() === '/cashlinks-data.json';
+}
+export function withoutCashLinks(cards) {
+  if (!Array.isArray(cards)) return [];
+  return cards.map((card) => {
+    if (!card || typeof card !== 'object') return card;
+    const { cashLink, ...rest } = card;
+    return { ...rest, claim: 'server' };
+  });
+}
+async function publicCashLinksData(request, next) {
+  const res = await next();
+  if (!res.ok) return res;
+  try {
+    const cards = withoutCashLinks(await res.json());
+    return new Response(request.method === 'HEAD' ? null : JSON.stringify(cards, null, 2), {
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
+  } catch {
+    return new Response('[]', { status: 502, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+  }
+}
+
+export async function onRequest({ request, env, next }) {
+  const url = new URL(request.url);
+  const host = url.hostname.toLowerCase().replace(/\.$/, '');
+  const site = siteFor(host);
+  // Every domain, pages.dev included: the cash links file never carries the links.
+  if (isCashLinksData(url.pathname) && (request.method === 'GET' || request.method === 'HEAD')) return publicCashLinksData(request, next);
+  // The old address of the cash links admin tool now lives on the admin address.
+  if (/^\/cashlinks-updater(\.html)?\/?$/i.test(url.pathname)) return Response.redirect(`https://${ADMIN_HOST}/cashlinks`, 301);
+  // Admin pages exist only on the admin address. Everywhere else (other domains, pages.dev, www) they don't.
+  if (!site?.admin && isAdminPath(url.pathname)) return notFound(request, env, url);
+  if (!site) return next();
+  if (site.admin) {
+    const check = await accessCheck(request, env);
+    if (!check.ok) {
+      const msg = check.status === 503 ? 'Admin sign-in is not set up yet.' : 'Sign in through Cloudflare Access to open the admin pages.';
+      return new Response(msg, { status: check.status, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...ADMIN_HEADERS } });
+    }
+    if (url.pathname === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', ...ADMIN_HEADERS } });
+    if (url.pathname === '/sitemap.xml') return notFound(request, env, url);
+    return adminHeaders(await serveSite(request, env, next, url, site, host));
+  }
+  return serveSite(request, env, next, url, site, host);
+}
+
+async function serveSite(request, env, next, url, site, host) {
+
+  if (site.redirect) {
+    return Response.redirect(`https://${site.redirect}${url.pathname}${url.search}`, 301);
+  }
+
+  const old = url.pathname.toLowerCase().replace(/\.html$/, '').replace(/\/+$/, '');
+  const moved = site.moved && Object.hasOwn(site.moved, old) ? site.moved[old] : null;
+  if (moved) return Response.redirect(new URL(moved, url).toString(), 301);
+  if (request.method !== 'GET' && request.method !== 'HEAD') return next();
+
+  if (url.pathname === '/robots.txt') {
+    return new Response(robotsFor(site, host), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  }
+  if (url.pathname === '/sitemap.xml') {
+    const xml = sitemapFor(site, host);
+    if (xml) return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
+  }
+
+  const tries = plan(site, url.pathname);
+  if (!tries) return retag(await next(), site, host, url.pathname);
+
+  for (const path of tries) {
+    const target = new URL(path + url.search, url);
+    const res = await env.ASSETS.fetch(new Request(target, request));
+    if (res.status === 404) continue;
+    // Pages tidies addresses with a redirect (for example /x/index.html to /x/). Keep the visitor
+    // on their own domain's address by taking the folder back out of the redirect.
+    if (res.status >= 300 && res.status < 400 && site.folder) {
+      const loc = res.headers.get('Location');
+      if (loc) {
+        const to = new URL(loc, target);
+        const base = site.folder.replace(/\/$/, '');
+        if (to.host === url.host && (to.pathname === base || to.pathname.startsWith(base + '/'))) {
+          to.pathname = to.pathname.slice(base.length) || '/';
+          return new Response(null, { status: res.status, headers: { Location: to.pathname + to.search } });
+        }
+      }
+    }
+    return retag(res, site, host, url.pathname);
+  }
+  return retag(await next(), site, host, url.pathname);
+}

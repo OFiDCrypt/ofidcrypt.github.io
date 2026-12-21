@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin • Giddy's and OFiDCrypt</title>
+  <!-- Admin home on admin.giddys.ca. Cloudflare Access lets only the owner's email in, and functions/_middleware.js
+       checks the Access sign-in again and hides /admin/ on every other address. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/admin-apple-touch-icon.png">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <style>
+    .admin-head { padding-block: 32px 8px; }
+    .admin-list { display: grid; gap: 14px; padding-block: 16px 40px; }
+    .admin-list a { display: block; padding: 18px 20px; border-radius: 18px; background: var(--surface-strong); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+    .admin-list a:hover { border-color: var(--brand); }
+    .admin-list strong { display: block; font-size: 18px; margin-bottom: 4px; }
+    .admin-list span { color: var(--ink-muted); font-size: 14px; }
+    .admin-group { margin-top: 18px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="https://giddys.ca/">Giddy's</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <h1>Admin</h1>
+      <p>Tools for the Giddy's and OFiDCrypt sites. Add a new admin or config page as a file in the repo's <code>admin/</code> folder and it opens here, behind the same sign-in.</p>
+    </section>
+
+    <div class="admin-list">
+      <a href="/blog"><strong>Blog editor</strong><span>Write, publish and edit OFiDCrypt blog posts, with pictures and videos.</span></a>
+      <a href="/cashlinks"><strong>Cash links</strong><span>Edit the gift cards on the cash links page.</span></a>
+
+      <p class="admin-group">Test pages (they use the live server)</p>
+      <a href="/test/swap"><strong>Swap testbed</strong><span>Prices, balances, swaps and redemptions against giddy-key-swaps. Real transactions.</span></a>
+      <a href="/test/redeem"><strong>Redeem test</strong><span>The old redeem page. Sends real redemptions.</span></a>
+      <a href="/test/sdk"><strong>Phantom SDK test</strong><span>Checks that the Phantom SDK loads.</span></a>
+    </div>
+  </main>
+  <script src="/liquidity/core.js"></script>
+</body>
+</html>

@@ -3,10 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>OFiDCrypt home preview</title>
-  <meta name="claude:search" content="A sample home page for the redesigned OFiDCrypt website, a Canadian family-first commerce platform with digital gifting. Dark purple space theme with a Milky Way background, glass cards for the business lines, the Giddy's toy brand, tokens, partners and learning links. A website landing page mock-up for phones and desktops.">
+  <title>OFiDCrypt | Family-first commerce with digital gifting</title>
+  <meta name="claude:search" content="The home page of the OFiDCrypt website, a Canadian family-first commerce platform with digital gifting. Dark purple space theme with a Milky Way background, glass cards for the business lines, the Giddy's toy brand, tokens, partners and learning links.">
   <meta name="description" content="OFiDCrypt is a Canadian, family-first commerce platform with digital gifting built in. Home of Giddy's by OFiDCrypt.">
   <meta name="theme-color" content="#0b0616">
+  <link rel="canonical" href="https://www.ofidcrypt.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OFiDCrypt">
+  <meta property="og:title" content="OFiDCrypt | Family-first commerce with digital gifting">
+  <meta property="og:description" content="Simple storefronts where every purchase can carry a digital gift. A Canadian, family-first commerce platform and the home of Giddy's by OFiDCrypt.">
+  <meta property="og:url" content="https://www.ofidcrypt.com/">
+  <meta property="og:image" content="https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-logo.webp">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="brands/ofidcrypt/brand.css">
@@ -98,15 +106,15 @@
     <section class="section band" id="giddys">
       <div class="wrap">
         <div class="band-art reveal">
-          <img src="brands/ofidcrypt/media/giddys-crew.webp" alt="Giddy and friends: Grampa, Tokin Junior and the crew" width="900" height="900" loading="lazy">
+          <img src="brands/ofidcrypt/media/giddys-crew-farm.webp" alt="Giddy and friends at the farm: Grampa, Tokin Junior, Buster, Rex and Bahbreh the sheep" width="1400" height="788" loading="lazy">
         </div>
         <div class="section-head reveal">
-          <img class="logo" src="brands/ofidcrypt/media/giddys-universe.webp" alt="Giddy's Universe" width="120" height="120" loading="lazy">
+          <img class="logo" src="brands/ofidcrypt/media/giddys-logo.webp" alt="Giddy's logo" width="120" height="120" loading="lazy">
           <h2>Giddy's by OFiDCrypt</h2>
           <p>A toy shop where we develop our own products, each one with a digital gift inside. Toys and stories that make digital gifts fun and safe for families.</p>
           <span class="badge badge-soon">Shop coming soon</span>
           <div class="chips">
-            <a class="chip" href="ofidtales.html"><img src="brands/ofidcrypt/media/giddy-tales.webp" alt="" width="30" height="30" loading="lazy">Giddy Tales</a>
+            <a class="chip" href="https://giddys.ca/#giddys-tv"><img src="brands/ofidcrypt/media/giddy-tales.webp" alt="" width="30" height="30" loading="lazy">Giddy Tales</a>
             <a class="chip" href="apps/giddys-blinko.html"><img src="brands/ofidcrypt/media/blinko.webp" alt="" width="30" height="30" loading="lazy">Blinko game</a>
             <a class="chip" href="redeem.html"><img src="brands/ofidcrypt/media/giddy-key.webp" alt="" width="30" height="30" loading="lazy">Redeem a gift</a>
           </div>
@@ -121,17 +129,17 @@
           <p>How a purchase becomes a gift, explained plainly. Contract addresses and listings are on each token's page.</p>
         </div>
         <div class="grid grid-3">
-          <a class="card token reveal" href="bouncyball.html">
+          <a class="card token reveal" href="/tokens#expb">
             <img src="brands/ofidcrypt/media/token-expb.webp" alt="" width="96" height="96" loading="lazy">
             <h3>e𝕏PB</h3>
             <p>The Bouncy Ball growth token, used for the digital gifts in Giddy's products.</p>
           </a>
-          <a class="card token reveal" href="onegiddy.html">
+          <a class="card token reveal" href="/tokens#giddy">
             <img src="brands/ofidcrypt/media/token-giddy.webp" alt="" width="96" height="96" loading="lazy">
             <h3>GIDDY</h3>
             <p>A stable token priced in CAD from USDC.</p>
           </a>
-          <a class="card token reveal" href="cadg.html">
+          <a class="card token reveal" href="/tokens#cadg">
             <img src="brands/ofidcrypt/media/token-cadg.webp" alt="" width="96" height="96" loading="lazy">
             <h3>CADG</h3>
             <p>GIDDY Gold, the partner token that sits beside GIDDY.</p>
@@ -150,15 +158,30 @@
           <h2>Partners</h2>
           <p>Communities and apps that carry OFiDCrypt gifts further.</p>
         </div>
-        <div class="grid grid-2">
+        <a class="card reveal" href="game/blinko.html">
+          <div class="card-top">
+            <img src="brands/ofidcrypt/media/blinko.webp" alt="" width="56" height="56" loading="lazy">
+            <h3>Giddy's Blinko plays in our partner apps</h3>
+          </div>
+          <p>The Blinko game is built to run inside partner apps, starting with Trip Sheet and Kinnected, so their users can play without leaving the app. Its Partner Palette card backs use Trip Sheet's colours.</p>
+          <span class="link">About Giddy's Blinko</span>
+        </a>
+        <div class="grid grid-3 partners">
           <article class="card reveal">
             <div class="card-top">
-              <img src="brands/ofidcrypt/media/kinnected.webp" alt="" width="56" height="56" loading="lazy">
+              <img class="app-icon" src="brands/ofidcrypt/media/trip-sheet.webp" alt="" width="56" height="56" loading="lazy">
+              <h3>Trip Sheet</h3>
+            </div>
+            <p>A trip sheet app for taxi drivers, built by OFiDCrypt for a local cab company and the first app in the Liquidity UI look.</p>
+          </article>
+          <a class="card reveal" href="pages/kinnected.html">
+            <div class="card-top">
+              <img class="app-icon" src="brands/ofidcrypt/media/kinnected-logo.webp" alt="" width="56" height="56" loading="lazy">
               <h3>Kinnected: Chat &amp; Wallet</h3>
             </div>
-            <p>Messaging and a wallet in one app, for sending digital gifts to the people you chat with.</p>
+            <p>Messaging and a wallet in one app by GFDevSoft, for sending digital gifts to the people you chat with.</p>
             <span class="badge badge-live">Live on Google Play</span>
-          </article>
+          </a>
           <a class="card reveal" href="kincommunity.html">
             <div class="card-top">
               <img src="brands/ofidcrypt/media/one-kin.webp" alt="" width="56" height="56" loading="lazy">
@@ -167,6 +190,7 @@
             <p>A network of partner token communities that share liquidity with e𝕏PB and GIDDY.</p>
           </a>
         </div>
+        <p class="reveal" style="margin-top: 16px;"><a class="link" href="kincommunity.html#partners">All our partners</a></p>
       </div>
     </section>
 
@@ -197,6 +221,7 @@
           <h2>About OFiDCrypt</h2>
           <p>OFiDCrypt is built by Tokin, founder of OFiDCrypt, as a Canadian family business with one idea at its heart: buying something for someone should be able to carry a little more joy.</p>
           <p>Questions, partnerships or a build for your business: <a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>
+          <a class="link" href="pages/about.html">More about OFiDCrypt and Giddy's</a>
         </div>
       </div>
     </section>

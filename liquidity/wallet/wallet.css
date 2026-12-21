@@ -1,6 +1,6 @@
 /* Wallet plug-in: layout for the Giddy Key wallet page (wallet.html).
    No colours here; all come from the brand pack. Element ids are the ones assets/js/webapp/wallet.js uses. */
-.w { width: min(720px, 100% - 28px); margin-inline: auto; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.w { width: min(720px, 100% - 28px); margin-inline: auto; padding-bottom: 34px; }
 .hidden { display: none !important; }
 
 /* Header wallet chip and its menu */
@@ -107,16 +107,6 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .promo p { font-size: 13px; color: var(--ink-muted); }
 @media (min-width: 640px) { .promo { flex-basis: calc(50% - 6px); } }
 
-/* Bottom tab bar */
-.tabs {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 18;
-  background: rgba(11, 6, 22, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
-}
-.tabs nav { width: min(720px, 100%); margin-inline: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.tabs a { display: grid; justify-items: center; gap: 3px; padding: 8px 0 10px; color: var(--ink-muted); text-decoration: none; font-size: 12px; font-weight: 600; }
-.tabs svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tabs a[aria-current="page"] { color: var(--brand-strong); }
 .stats b span { display: inline; }
 .stats b span + span { font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-left: 4px; letter-spacing: 0; }
 .trow .val b .text-base { font-size: 12px; color: var(--ink-muted); margin-left: 4px; }

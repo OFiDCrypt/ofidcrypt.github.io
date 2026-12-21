@@ -1,0 +1,22 @@
+/* Liquidity lower nav: the app bar at the bottom of the wallet, shop and wheel pages.
+   Same shape as Trip Sheet's lower nav: centred, top corners curved, icon buttons.
+   No colours here; all come from the brand pack. */
+.tabs {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 18;
+  width: 100%; max-width: 560px; display: flex; align-items: center; gap: 2px;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+  background: var(--bar); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 2px solid var(--line); border-radius: 18px 18px 0 0;
+}
+.tabs a {
+  flex: 1; height: 46px; display: flex; align-items: center; justify-content: center; position: relative;
+  border-radius: 14px; color: var(--ink-muted); text-decoration: none;
+}
+.tabs a:active { background: var(--surface); }
+.tabs svg { position: relative; z-index: 1; width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tabs a[aria-current="page"] { color: #fff; }
+.tabs a[aria-current="page"]::before { content: ""; position: absolute; inset: 3px 5px; border-radius: 11px; background: var(--brand); }
+.tabs .sep { flex: 0 0 2px; height: 26px; margin: 0 6px; background: var(--line); opacity: 0.6; }
+.tabs a.logo { flex: 0 0 58px; }
+.tabs a.logo img { position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%; }
+body:has(> .tabs) { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }

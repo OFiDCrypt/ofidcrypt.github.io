@@ -30,7 +30,7 @@ export default defineConfig(({ command }) => {
                 input: {
                     wallet: resolve(__dirname, 'wallet.html'),
                     callback: resolve(__dirname, 'callback.html'),
-                    'swap-test': resolve(__dirname, 'swap-test.html'),
+                    'admin/test/swap': resolve(__dirname, 'admin/test/swap.html'), // admin.giddys.ca/test/swap, behind Cloudflare Access
                 }
             }
         },
@@ -70,7 +70,20 @@ export default defineConfig(({ command }) => {
                     { src: 'brands', dest: '.' },
                     { src: 'liquidity', dest: '.' },
                     { src: 'stores', dest: '.' },
+                    { src: 'giddys', dest: '.' },
+                    // OFiDCrypt docs (docs.ofidcrypt.com): pages built by learn/src/build.mjs
+                    { src: 'learn', dest: '.' },
+                    // OFiDCrypt blog (blog.ofidcrypt.com once moved): posts built by blog/src/build.mjs
+                    { src: 'blog', dest: '.' },
+                    { src: 'tokens.html', dest: '.' }, // Giddy's tokens page (giddys.ca/tokens)
+                    { src: 'collectibles.html', dest: '.' }, // Giddy's collectibles page (giddys.ca/collectibles)
+                    { src: 'media', dest: '.' }, // Giddy's and OFiDCrypt media (videos, posters), e.g. media/giddys/
+                    // Giddy's Blinko and other Liquidity apps (the phone app projects in mobile/ and the tests stay out)
+                    { src: ['apps/**', '!apps/**/mobile/**', '!apps/**/tests/**', '!apps/**/node_modules/**'], dest: '.' },
                     { src: 'promote', dest: '.' },
+                    // Admin and test pages: served only on admin.giddys.ca, behind Cloudflare Access (see functions/_middleware.js).
+                    // admin/test/swap.html is built by Vite (input above), so it is not copied here.
+                    { src: ['admin/*.html', 'admin/*.js', 'admin/vendor/*', 'admin/test/redeem.html', 'admin/test/sdk.html'], dest: '.' }, // folders kept: dist/admin/... (admin/*.js and admin/vendor/: the blog editor)
 
                     {
                         src: [
@@ -79,7 +92,6 @@ export default defineConfig(({ command }) => {
                             'bouncyball.html',
                             'cadg.html',
                             'cashlinks.html',
-                            'cashlinks-updater.html',
                             'discover.html',
                             'explore.html',
                             'kincommunity.html',
@@ -89,10 +101,7 @@ export default defineConfig(({ command }) => {
                             'posts-page2.html',
                             'promote.html',
                             'redeem.html',
-                            'shop.html',
-                            'redeem-backup.html',
-                            'swap-test.html',
-                            'test-sdk.html'
+                            'shop.html'
                         ],
                         dest: '.'
                     },

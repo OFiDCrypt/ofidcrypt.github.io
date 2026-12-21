@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Giddy's | Toys, books and games with a digital gift inside</title>
+  <meta name="claude:search" content="The home page of Giddy's, a toy brand that makes its own toys, books and games, each with a digital gift inside. Character profiles for Giddy, Buster, Rex, Grampa, Tokin Junior, King Laine and Big Bahbreh, Giddy's TV with the animated series and shorts, and links to Giddy's Shop, the Giddy's Blinko game, the tokens and gift redemption. Dark purple space theme with the Giddy's crew at a farm.">
+  <meta name="description" content="Giddy's makes toys, books and games for families, and every purchase comes with a little extra: a digital gift inside. Shop Giddy Tales books, bouncy balls and tees, play the free Giddy's Blinko game, and redeem your gift.">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="canonical" href="https://giddys.ca/">
+  <meta property="og:site_name" content="Giddy's">
+  <meta property="og:title" content="Giddy's | Toys, books and games with a digital gift inside">
+  <meta property="og:description" content="Toys, books and games for families, each with a little extra: a digital gift inside.">
+  <meta property="og:image" content="https://giddys.ca/brands/ofidcrypt/media/giddys-crew-farm.webp">
+  <meta property="og:url" content="https://giddys.ca/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_CA">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Giddys_CA">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://giddys.ca/#org","name":"Giddy's","url":"https://giddys.ca/","logo":"https://giddys.ca/brands/ofidcrypt/media/giddys-logo-512.png","description":"Toys, books and games for families, each with a digital gift inside, so every purchase carries a little extra.","sameAs":["https://x.com/giddys_ca","https://x.com/giddysblinko"],"parentOrganization":{"@type":"Organization","name":"OFiDCrypt","url":"https://www.ofidcrypt.com/"}},{"@type":"WebSite","@id":"https://giddys.ca/#site","name":"Giddy's","url":"https://giddys.ca/","publisher":{"@id":"https://giddys.ca/#org"}}]}</script>
+  <link rel="icon" type="image/png" sizes="48x48" href="/brands/ofidcrypt/media/giddys-favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/brands/ofidcrypt/media/giddys-icon-192.png">
+  <link rel="apple-touch-icon" href="/brands/ofidcrypt/media/giddys-apple-touch-icon.png">
+  <link rel="manifest" href="/giddys/site.webmanifest">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <style>
+    /* Giddy's home only: character profiles and Giddy's TV. Colours come from the brand pack. */
+    .kicker { color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+    .welcome { color: var(--ink); font-weight: 600; }
+    .crew { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 640px) { .crew { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 980px) { .crew { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .profile { padding: 0; overflow: hidden; gap: 0; }
+    .profile > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-bottom: 1px solid var(--line); }
+    .profile-body { display: grid; gap: 10px; padding: 18px 20px 20px; }
+    .profile-body p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+    .profile.is-open .profile-body p { display: block; -webkit-line-clamp: unset; line-clamp: unset; }
+    .more-btn {
+      justify-self: start; min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer;
+      color: var(--brand-strong); font: 600 15px/1 var(--font);
+    }
+    .more-btn:hover { text-decoration: underline; }
+    .tv-feature { max-width: 900px; margin-inline: auto; }
+    .yt { position: relative; aspect-ratio: 16 / 9; }
+    .yt button, .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .yt button { padding: 0; cursor: pointer; background: var(--surface-strong); }
+    .yt button img { width: 100%; height: 100%; object-fit: cover; }
+    .yt .play {
+      position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%;
+      background: var(--brand); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); transition: transform 200ms ease;
+    }
+    .yt .play::after { content: ""; position: absolute; left: 31px; top: 24px; border-style: solid; border-width: 14px 0 14px 22px; border-color: transparent transparent transparent #fff; }
+    .yt button:hover .play { transform: scale(1.06); }
+    .tv-note { color: var(--ink-soft); max-width: 720px; margin: 18px auto 0; text-align: center; }
+    .tv-shows { margin-top: 28px; }
+    .show { padding: 0; overflow: hidden; gap: 0; }
+    .show > img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--line); }
+    .show .profile-body p { display: block; }
+    .show .link { margin-top: 2px; }
+    .intro { display: grid; gap: 22px; align-items: center; margin-top: 44px; }
+    .intro h3 { font-size: clamp(22px, 4.4vw, 30px); }
+    .intro .copy { display: grid; gap: 10px; color: var(--ink-soft); }
+    @media (min-width: 900px) { .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 40px; } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Giddy's home">
+        <img src="/brands/ofidcrypt/media/giddys-logo.webp" alt="" width="36" height="36">
+        Giddy's
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="https://giddys.ca/" aria-current="page">Home</a>
+        <a href="https://shop.giddys.ca/">Shop</a>
+        <a href="https://blinko.giddys.ca/">Blinko</a>
+        <a href="https://giddys.ca/collectibles">Cards</a>
+        <a href="https://giddys.ca/#meet-crew">Characters</a>
+        <a href="https://giddys.ca/tokens">Tokens</a>
+        <a href="https://giddys.ca/redeem.html">Redeem a gift</a>
+      </nav>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
+    </div>
+  </header>
+  <nav class="sheet" id="menu" aria-label="Menu">
+    <a href="https://giddys.ca/" aria-current="page">Home</a>
+    <a href="https://shop.giddys.ca/">Shop</a>
+    <a href="https://blinko.giddys.ca/">Blinko</a>
+    <a href="https://giddys.ca/collectibles">Cards</a>
+    <a href="https://giddys.ca/#meet-crew">Characters</a>
+    <a href="https://giddys.ca/tokens">Tokens</a>
+    <a href="https://giddys.ca/redeem.html">Redeem a gift</a>
+  </nav>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-art">
+          <img src="/brands/ofidcrypt/media/giddys-logo.webp" alt="Giddy's logo" width="400" height="400">
+        </div>
+        <div>
+          <h1>Toys and stories with a <span class="highlight">digital gift</span> inside.</h1>
+          <p class="lede">Giddy's is a toy shop where we develop our own products, each one with a digital gift inside. Toys and stories that make digital gifts fun and safe for families.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://shop.giddys.ca/">Visit the shop</a>
+            <a class="btn" href="https://blinko.giddys.ca/">Play Blinko</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section band">
+      <div class="wrap">
+        <div class="band-art reveal">
+          <img src="/brands/ofidcrypt/media/giddys-crew-farm.webp" alt="Giddy and friends at the farm: Grampa, Tokin Junior, Buster, Rex and Bahbreh the sheep" width="1400" height="788" loading="lazy">
+        </div>
+        <div class="section-head reveal">
+          <h2>Meet the crew</h2>
+          <p>Giddy, Grampa, Tokin Junior, Buster and Rex star in the books, the toys and the Blinko game.</p>
+          <div class="actions">
+            <a class="btn" href="#meet-crew">Meet the characters</a>
+            <a class="btn" href="/collectibles">See their cards</a>
+            <a class="btn" href="#giddys-tv">Watch Giddy's TV</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="meet-crew">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Toys &amp; Tales, Connecting Families</p>
+          <h2>Characters</h2>
+          <p class="welcome">Welcome to her world — the first of its kind, a bright new star where imagination, play, tech, shopping, and family fun come together!</p>
+          <div class="actions"><a class="btn" href="/collectibles">Collect the crew's Blinko cards</a></div>
+        </div>
+        <div class="crew">
+          <article class="card profile reveal" id="giddy">
+            <img src="/brands/ofidcrypt/media/crew-giddy.webp" alt="Giddy, the pink and purple fluffball, holding her bouncy ball" width="480" height="480" loading="lazy">
+            <div class="profile-body">
+              <h3>Giddy</h3>
+              <p id="about-giddy">Giddy is the fun-loving, happy-go-lucky member of the OFiD Crew, bringing joy and excitement wherever she goes. Adorned in vibrant shades of purple, pink, and teal, Giddy is a burst of color and energy. She is never seen without her beloved bouncy ball, which she carries with her on all her adventures. Giddy's infectious enthusiasm and playful nature make her the life of the party, always finding a way to make everyone smile. Whether it's cracking jokes or leading the crew in a spontaneous dance-off, Giddy, also known as "She Giddy," knows how to keep spirits high and create unforgettable memories. Her positive outlook and carefree attitude make her an indispensable member of the OFiD Crew.</p>
+              <button class="more-btn" type="button" aria-expanded="false" aria-controls="about-giddy">Read more</button>
+            </div>
+          </article>
+          <article class="card profile reveal" id="buster">
+            <img src="/brands/ofidcrypt/media/crew-buster.webp" alt="Buster, the blue furry bouncer in his leather jacket, arms crossed" width="480" height="480" loading="lazy">
+            <div class="profile-body">
+              <h3>Buster the Bouncer</h3>
+              <p id="about-buster">Buster is the rugged bouncer of the OFiD Crew, known for his tough exterior and heart of gold. With striking teal and purple colors, Buster stands out in any crowd. He dons a leather jacket that adds to his tough persona, but don't let his appearance fool you—Buster, also known as "Buster Bounce," is fiercely loyal and protective of his friends. As the unofficial guardian of the OFiD Crew on Telegram, Buster ensures that everyone stays safe while having a great time. With his no-nonsense attitude and strong sense of duty, Buster is the backbone of the crew, always ready to step in and lend a hand.</p>
+              <button class="more-btn" type="button" aria-expanded="false" aria-controls="about-buster">Read more</button>
+            </div>
+          </article>
+          <article class="card profile reveal" id="rex">
+            <img src="/brands/ofidcrypt/media/crew-rex.webp" alt="Rex, the red furry friend in glasses and a denim vest, at his computer" width="480" height="480" loading="lazy">
+            <div class="profile-body">
+              <h3>Rex</h3>
+              <p id="about-rex">Rex is the cute and shy member of the OFiD Crew, always wearing his denim vest and glasses. With this look and his short, soft fur and striking red color, he is often seen as a stern and serious figure! Though introverted by nature, Rex is incredibly smart and loves to give people the rundown of the latest tech specs. Speaking of which, Rex's specs, or glasses, are a charming and essential part of his look, enhancing both his vision and his approachable demeanor. Rex, also known as "He-Rex," struts about with growing confidence and leadership. He might be soft-spoken, but his actions speak volumes, making him an invaluable member of the OFiD Crew.</p>
+              <button class="more-btn" type="button" aria-expanded="false" aria-controls="about-rex">Read more</button>
+            </div>
+          </article>
+          <article class="card profile reveal" id="grampa">
+            <img src="/brands/ofidcrypt/media/crew-grampa.webp" alt="Grampa in his flat cap, glasses and bow tie" width="480" height="480" loading="lazy">
+            <div class="profile-body">
+              <h3>Grampa</h3>
+              <p id="about-grampa">Grampa is a wise, warm-hearted elder figure from Earth in the Giddy's Universe lore, often tied to "Grampa’s Attic" origins. He's a supportive, savvy grandpa-type character—think coffee-sipping, storytelling family patriarch—who connects deeply with Tokin Junior and inspires creativity across the community. Despite his grounded, folksy vibe, he's linked to magical elements like the Bouncy Ball that sparks adventures in the Giddyverse. He's portrayed as positive, encouraging, and a bit mysterious, with ties to heroism and Web3 education themes.</p>
+              <button class="more-btn" type="button" aria-expanded="false" aria-controls="about-grampa">Read more</button>
+            </div>
+          </article>
+          <article class="card profile reveal" id="tokin-junior">
+            <img src="/brands/ofidcrypt/media/crew-tokin-junior.webp" alt="Tokin Junior in a black hoodie" width="480" height="480" loading="lazy">
+            <div class="profile-body">
+              <h3>Tokin Junior</h3>
+              <p id="about-tokin-junior">Tokin Junior is the adventurous, joyous heart of the OFiD Crew, spreading happiness with every laugh and milestone. A lover of bananas, peaches, and blueberries, his favorite treats mirror his sweet nature. Tokin’s curiosity knows no bounds—mastering crawling, standing, and even his first steps, he’s always on the move. His infectious giggles, spirited "Mama!" calls, and love for exploring create countless cherished moments. Whether it’s delighting in Buster's hat or scaling new heights, Tokin Junior’s boundless energy and charm light up every room, making him the crew’s cherished little explorer and genuine leader.</p>
+              <button class="more-btn" type="button" aria-expanded="false" aria-controls="about-tokin-junior">Read more</button>
+            </div>
+          </article>
+          <article class="card profile reveal" id="king-laine">
+            <img src="/brands/ofidcrypt/media/crew-king-laine.webp" alt="King Laine, crowned and holding a staff, in front of flames" width="480" height="480" loading="lazy">
+            <div class="profile-body">
+              <h3>King Laine</h3>
+              <p id="about-king-laine">King Laine is the menacing main antagonist in the Giddy's Universe series. Crowned dramatically (first appearing during a Pump.fun "King of the Hill" moment), he's a power-hungry ruler obsessed with seizing the one magical Bouncy Ball to plunge the world into eternal darkness and flames. He commands a herd of Bahbreh sheep minions—including Big Bahbreh, Armoured Bahbreh, and swarms of little ones—who serve as his chaotic enforcers. He's the ultimate villain foil to Giddy and her heroic team (Giddy, Buster, Rex), driving epic clashes in shorts like GIDDYonEarth and tales of conquest vs. protection.</p>
+              <button class="more-btn" type="button" aria-expanded="false" aria-controls="about-king-laine">Read more</button>
+            </div>
+          </article>
+          <article class="card profile reveal" id="big-bahbreh">
+            <img src="/brands/ofidcrypt/media/crew-big-bahbreh.webp" alt="Big Bahbreh, the crowned sheep, beside a little Bahbreh in front of flames" width="480" height="480" loading="lazy">
+            <div class="profile-body">
+              <h3>Big Bahbreh</h3>
+              <p id="about-big-bahbreh">Big Bahbreh is the massive, commanding leader of King Laine's sheep minion herd in Giddy's Universe—a hulking, fluffy enforcer with thick white wool, dark face, curved horns, and beady eyes that mix cute charm with sinister menace. As the king's loyal right-hand ram, he's the powerful, cunning muscle driving every plot to capture Giddy's one magical Bouncy Ball, leading fiery stampedes and ambushes to fuel a world of eternal darkness and flames. Under his rule swarm the Minion Bahbrehs: bouncy lil' scouts in packs, tough Armoured warriors with spikes, and the core fluffy flock—all creamy wool, black faces, tiny horns, and deceptive adorableness that turns ruthless in overwhelming numbers, trap-setting, and portal-spawned chaos. Inspired by quirky family stuffed toys that birthed the lore, they bring humorous villainy to Giddy Tales shorts, collectible cards, Giddy's Blinko game, and upcoming worlds in the epic light-vs-darkness battle.</p>
+              <button class="more-btn" type="button" aria-expanded="false" aria-controls="about-big-bahbreh">Read more</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section band single" id="giddys-tv">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Animated Adventures</p>
+          <h2>Giddy's TV: Series &amp; Shorts</h2>
+          <p>Explore our selection of animated content and meet the crew!</p>
+        </div>
+        <div class="tv-feature reveal">
+          <div class="media yt" id="giddys-tv-player">
+            <button type="button" data-yt="jPERhPYWC7Q" aria-label="Play the Giddy's Vignettes video">
+              <img src="/brands/ofidcrypt/media/tv-featured-poster.webp" alt="Giddy in a cinema seat with popcorn, under the words Giddy's Vignettes" width="1280" height="720" loading="lazy">
+              <span class="play" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="tv-note">Enjoy short videos including our Giddy Tales Series; real world and mythical adventures combine, featuring Tokin Junior — plus branded goods for kids from <a href="https://shop.giddys.ca/">Giddy's Shop</a>!</p>
+        </div>
+        <div class="grid grid-2 tv-shows">
+          <a class="card show reveal" href="https://youtube.com/playlist?list=PL1J59SpewhZZzqA4x_589IlV15aqy_IaZ" target="_blank" rel="noopener">
+            <img src="/brands/ofidcrypt/media/tv-giddy-on-earth.webp" alt="A screen of Giddy Shorts videos with the YouTube logo" width="640" height="640" loading="lazy">
+            <div class="profile-body">
+              <h3>Mini Series</h3>
+              <p>#GiddyOnEarth on YouTube</p>
+              <span class="link">Watch Now →</span>
+            </div>
+          </a>
+          <a class="card show reveal" href="https://youtube.com/playlist?list=PL1J59SpewhZaxjWM1GCjXnGu2dWjDklAi" target="_blank" rel="noopener">
+            <img src="/brands/ofidcrypt/media/tv-giddys-vignettes.webp" alt="Giddy in a cinema seat with popcorn, the Giddy's Vignettes poster" width="640" height="640" loading="lazy">
+            <div class="profile-body">
+              <h3>Mini Series</h3>
+              <p>Giddy's Vignettes on YouTube</p>
+              <span class="link">Watch Now →</span>
+            </div>
+          </a>
+        </div>
+        <div class="intro reveal" id="intro-video">
+          <div class="copy">
+            <p class="kicker">Giddy Tales</p>
+            <h3>Intro: King Laine &amp; Big Bahbreh</h3>
+            <p>As our universe expands, we're bringing you more exciting adventures and stories! Meet our antagonists King Laine and Big Bahbreh in this animated short!</p>
+          </div>
+          <div class="media media-portrait">
+            <video controls playsinline preload="none" poster="/brands/ofidcrypt/media/tv-king-laine-poster.webp" width="540" height="960" aria-label="Intro: King Laine and Big Bahbreh, an animated short">
+              <source src="https://media.giddys.ca/giddys/tales/king-laine-intro.webm" type="video/webm">
+              <source src="https://media.giddys.ca/giddys/tales/king-laine-intro.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>Explore Giddy's</h2>
+        </div>
+        <div class="grid grid-2">
+          <a class="card reveal" href="https://shop.giddys.ca/">
+            <div class="card-top">
+              <img src="/stores/giddys/media/shop-poster.webp" alt="" width="56" height="56" loading="lazy">
+              <h3>Giddy's Shop</h3>
+            </div>
+            <p>Kids' toys, books and collectibles, each with a digital gift inside.</p>
+            <span class="badge badge-soon">Checkout opens soon</span>
+          </a>
+          <a class="card reveal" href="https://blinko.giddys.ca/">
+            <div class="card-top">
+              <img src="/brands/ofidcrypt/media/blinko.webp" alt="" width="56" height="56" loading="lazy">
+              <h3>Giddy's Blinko</h3>
+            </div>
+            <p>A free tap-and-drop game. Drop balls past spinning bars and spikes, catch 30 and collect the holo cards.</p>
+            <span class="badge badge-live">Play free in your browser</span>
+          </a>
+          <a class="card reveal" href="#giddys-tv">
+            <div class="card-top">
+              <img src="/brands/ofidcrypt/media/giddy-tales.webp" alt="" width="56" height="56" loading="lazy">
+              <h3>Giddy Tales</h3>
+            </div>
+            <p>Giddy's magical adventures, in chapter books for young readers.</p>
+          </a>
+          <a class="card reveal" href="/redeem.html">
+            <div class="card-top">
+              <img src="/brands/ofidcrypt/media/giddy-key.webp" alt="" width="56" height="56" loading="lazy">
+              <h3>Redeem a gift</h3>
+            </div>
+            <p>Got a code with your Giddy's toy or book? Redeem your digital gift here.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <nav aria-label="Giddy's">
+        <a href="https://giddys.ca/" aria-current="page">Giddy's home</a>
+        <a href="https://shop.giddys.ca/">Shop</a>
+        <a href="https://blinko.giddys.ca/">Blinko</a>
+        <a href="https://giddys.ca/collectibles">Cards</a>
+        <a href="https://giddys.ca/tokens">Tokens</a>
+        <a href="https://giddys.ca/redeem.html">Redeem a gift</a>
+        <a href="https://giddys.ca/cashlinks.html">Cash links</a>
+        <a href="https://wallet.giddys.ca/">Wallet</a>
+        <a href="https://giddys.ca/docs/privacy-policy.html">Privacy</a>
+      </nav>
+      <nav aria-label="Social">
+        <a href="https://x.com/giddys_ca">X @Giddys_CA</a>
+        <a href="https://x.com/giddysblinko">X @GiddysBlinko</a>
+        <a href="https://www.tiktok.com/@Giddys_CA">TikTok @Giddys_CA</a>
+        <a href="https://youtube.com/@OFiDCrypt">YouTube @OFiDCrypt</a>
+        <a href="https://t.me/oneGIDDY">Telegram: Giddy's by OFiDCrypt</a>
+      </nav>
+      <p>Questions: <a href="mailto:hello@giddys.ca">hello@giddys.ca</a></p>
+      <p>© <span id="year">2026</span> Giddy's by <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>. Made in Canada.</p>
+    </div>
+  </footer>
+
+  <script src="/liquidity/core.js"></script>
+  <script>
+    // Giddy's home only: "Read more" on the character profiles, and the Giddy's TV video loads from YouTube only when played.
+    for (const btn of document.querySelectorAll('.more-btn')) {
+      btn.addEventListener('click', () => {
+        const open = btn.closest('.profile').classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = open ? 'Show less' : 'Read more';
+      });
+    }
+    for (const play of document.querySelectorAll('[data-yt]')) {
+      play.addEventListener('click', () => {
+        const f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(play.dataset.yt) + '?autoplay=1&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3';
+        f.title = "Giddy's Vignettes";
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        play.replaceWith(f);
+        f.focus();
+      });
+    }
+  </script>
+</body>
+</html>

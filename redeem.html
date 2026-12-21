@@ -1,341 +1,182 @@
-<!DOCTYPE HTML>
-<html lang="en-GB">
-
+<!DOCTYPE html>
+<html lang="en-CA">
 <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3KX9VK5CCH"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-        gtag('config', 'G-3KX9VK5CCH');
-    </script>
-
-    <!-- JSON-LD -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Giddy Key Redemption",
-      "url": "https://www.ofidcrypt.com/redeem.html",
-      "description": "Redeem your Kinnected payment links instantly into your Solana wallet.",
-      "applicationCategory": "FinanceApplication"
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Giddy's Gifts | Redeem a digital gift</title>
+  <meta name="claude:search" content="Giddy Key redemption page: paste the link ID from a Giddy's or Kinnected digital gift and a Solana wallet address, press Redeem, and the gift is sent to that wallet with a Solscan link to the transaction. Dark purple space theme.">
+  <meta name="description" content="Redeem your Kinnected payment links instantly into your Solana wallet with Giddy Key.">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="canonical" href="https://www.ofidcrypt.com/redeem">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Giddy's">
+  <meta property="og:title" content="Giddy's Gifts | Redeem a digital gift">
+  <meta property="og:description" content="Redeem your Kinnected payment links instantly into your Solana wallet with Giddy Key.">
+  <meta property="og:url" content="https://www.ofidcrypt.com/redeem">
+  <meta property="og:image" content="https://www.ofidcrypt.com/brands/ofidcrypt/media/giddy-key.webp">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" sizes="48x48" href="/brands/ofidcrypt/media/giddys-favicon.png">
+  <link rel="apple-touch-icon" href="/brands/ofidcrypt/media/giddys-apple-touch-icon.png">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <style>
+    /* Redeem page only. The redeem script below is unchanged from the old page, so these rules
+       style the ids and classes it uses: #linkId, #wallet, #btn, #result (.success / .error),
+       the success modal and the few utility classes in the result rows it writes. */
+    .redeem { padding-block: 28px 56px; }
+    .redeem .wrap { max-width: 560px; }
+    .redeem-head { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 20px; }
+    .redeem-head img { width: 72px; height: 72px; border-radius: 50%; filter: drop-shadow(0 8px 24px var(--glow)); }
+    .redeem-head h1 { font-size: clamp(28px, 7vw, 40px); }
+    .redeem-head p { color: var(--ink-soft); margin-top: 6px; }
+    .redeem-card { padding: 22px 18px; gap: 6px; }
+    .field-label { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand-strong); margin-top: 12px; }
+    .input-field {
+      width: 100%; min-height: 54px; padding: 14px; border-radius: 12px; font: 500 16px/1.4 var(--font);
+      color: var(--ink); background: var(--glass); border: 1px solid var(--line); text-align: center;
     }
-    </script>
+    .input-field::placeholder { color: var(--ink-muted); }
+    .input-field:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--glow); }
+    #btn { width: 100%; margin-top: 18px; text-transform: uppercase; letter-spacing: 0.04em; gap: 10px; }
+    #btn:disabled { opacity: 0.75; cursor: progress; transform: none; }
+    .hidden { display: none; }
+    #result { margin-top: 18px; padding: 16px; border-radius: 14px; font-size: 14px; white-space: pre-wrap; word-break: break-word; max-height: 400px; overflow-y: auto; }
+    #result.error { color: #fecaca; background: rgba(127, 29, 29, 0.45); border: 1px solid rgba(248, 113, 113, 0.6); }
+    #result.success { color: var(--live); background: rgba(20, 83, 45, 0.45); border: 1px solid rgba(94, 234, 212, 0.5); }
+    .help { display: grid; gap: 10px; margin-top: 18px; }
+    .help li { color: var(--ink-soft); }
+    .help ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+    .powered { text-align: center; margin-top: 20px; }
+    .powered a { color: inherit; font-weight: 600; text-decoration: none; }
 
-    <title>Giddy Key | Redemption</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="description"
-        content="Redeem your Kinnected payment links instantly into your Solana wallet with Giddy Key.">
-    <meta name="keywords" content="redemption, Kinnected, Giddy Key, Solana, $GIDDY, $eXPB">
+    /* The spinner the script puts in the button while it works */
+    .fa-spinner { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .fa-spinner { animation: spin 1.6s linear infinite !important; } }
 
-    <!-- Open Graph -->
-    <meta property="og:title" content="Giddy Key | Redemption">
-    <meta property="og:image" content="https://www.ofidcrypt.com/assets/images/webp/giddy-key-logo.webp">
-
-    <!-- Favicons -->
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
-
-    <!-- Stylesheets -->
-    <link rel="stylesheet" href="/assets/css/main.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-    <!-- Tailwind -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = { corePlugins: { preflight: false } };
-    </script>
-
-    <style>
-        body {
-            background: linear-gradient(to bottom, #1e0533, #000000);
-            color: white;
-        }
-
-        .card {
-            background-color: var(--card-bg-color, rgba(30, 5, 51, 0.95));
-            border: 1px solid #6b21a8;
-            border-radius: 1.5rem;
-        }
-
-        .input-field {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid #6b21a8;
-            color: var(--text-color);
-            border-radius: 12px;
-            padding: 14px;
-            width: 100%;
-            font-size: 1rem;
-        }
-
-        .input-field:focus {
-            outline: none;
-            border-color: #a855f7;
-            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.3);
-        }
-
-        button {
-            background: linear-gradient(to right, #9333ea, #ec4899);
-            color: white;
-            font-weight: bold;
-            font-size: 2.25rem;
-            padding: 16px;
-            margin-bottom: 0;
-            transition: all 0.3s;
-        }
-
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 15px -3px rgb(168 85 247);
-        }
-
-        #result {
-            margin-top: 24px;
-            padding: 20px;
-            border-radius: 1rem;
-            font-size: 14px;
-            white-space: pre-wrap;
-            word-break: break-all;
-            max-height: 400px;
-            overflow-y: auto;
-        }
-
-        .success {
-            background: #052e16;
-            border: 1px solid #4ade80;
-            color: #4ade80;
-        }
-
-        .error {
-            background: #450a0a;
-            border: 1px solid #f87171;
-            color: #f87171;
-        }
-
-        .back-btn {
-            color: #ffffff;
-            font-size: 2.25rem;
-            padding: 0 12px;
-        }
-
-        /* Modal Styles */
-        .modal {
-            display: none !important;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.75);
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-        }
-
-        .modal.show {
-            display: flex !important;
-        }
-    </style>
+    /* Success modal (the script shows it with display:flex and the "show" class) */
+    .modal { display: none !important; position: fixed; inset: 0; z-index: 50; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 2, 12, 0.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .modal.show { display: flex !important; }
+    .modal-content { width: min(100%, 380px); padding: 24px 20px; text-align: center; border-radius: 24px; background: var(--surface-strong); border: 1px solid var(--line); display: grid; gap: 14px; }
+    .modal-content .tick { width: 56px; height: 56px; margin-inline: auto; border-radius: 50%; display: grid; place-items: center; font-size: 28px; color: var(--live); border: 2px solid var(--live); }
+    .modal-content h2 { font-size: 24px; }
+    #redeem-result-details { text-align: left; padding: 14px 16px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); display: grid; gap: 10px; font-size: 14px; }
+    #redeem-result-details span:first-child { color: var(--ink-muted) !important; }
+    #redeem-result-details span, #redeem-result-details div { color: var(--ink) !important; }
+    #redeem-result-details a { color: var(--live) !important; }
+    .modal-content .btn { width: 100%; }
+    .flex { display: flex; gap: 12px; }
+    .justify-between { justify-content: space-between; }
+    .items-center { align-items: center; }
+    .font-bold { font-weight: 700; }
+    .font-medium { font-weight: 500; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .text-xs { font-size: 12px; }
+    .break-all { word-break: break-all; }
+    @media (min-width: 900px) {
+      .redeem { padding-block: 64px 80px; }
+      .redeem-card { padding: 32px; }
+    }
+  </style>
 </head>
-
 <body>
-
-   <!-- ANTI-FLICKER SCRIPT - Put this as high as possible -->
-    <script>
-        (function () {
-            // Apply dark mode BEFORE the page paints
-            if (localStorage.getItem('dark-mode') === 'true') {
-                document.documentElement.classList.add('dark-mode');
-                document.body.classList.add('dark-mode');
-            }
-        })();
-    </script>
-
-    <!-- Content Container -->
-    <div id="wrapper">
-
-        <!-- Background Layer - Restored -->
-        <div class="bg fixed"></div>
-
-        <!-- Header -->
-        <header class="header-subpage">
-            <a href="/wallet.html">
-                <img src="/assets/images/webp/giddy-key-logo-2.webp" alt="Giddy Key Logo" class="logo">
-            </a>
-        </header>
-
-        <a href="#darkModePanel" id="darkModeToggle" class="alt">
-            <i class="fas fa-sun"></i>
-        </a>
-
-        <nav id="nav">
-            <ul class="links">
-                <li style="text-align: center; margin-bottom: 20px; display: block;">
-                    <style>
-                        @media (min-width: 768px) {
-                            .mobile-browse-only {
-                                display: none !important;
-                            }
-                        }
-                    </style>
-                    <a href="/index.html" class="mobile-browse-only"
-                        style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 400; color: #a855f7; text-decoration: none;">
-                        <i class="fas fa-globe"></i> Browse OFiDCrypt.com
-                    </a>
-                </li>
-
-                <li><a href="index.html">Home</a></li>
-                <li><a href="ofidtales.html">Giddy's TV & Toys</a></li>
-                <li><a href="explore.html">More Apps</a></li>
-                <li><a href="bouncyball.html">Tokens</a></li>
-                <li><a href="/pages/about.html">About Us</a></li>
-            </ul>
-
-            <ul class="icons top-icons">
-                <li class="top-toggle">
-                    <a href="#" aria-label="Dark-Light Desktop Toggle Button">
-                        <img src="/assets/images/darklight-toggle01.svg" alt="Dark-Light Desktop Toggle Button"
-                            class="custom-site-icon">
-                    </a>
-                </li>
-
-                <li class="top-hvr">
-                    <a href="https://blog.ofidcrypt.com" aria-label="Hvr">
-                        <img src="/assets/images/hvr-logo01.svg" alt="Hvr Logo" class="custom-site-icon">
-                    </a>
-                </li>
-            </ul>
-
- <ul class="icons">
-                <li><a href="https://x.com/OFiDCrypt" class="icon brands fa-x-twitter"><span class="label">X</span></a>
-                </li>
-                <li><a href="https://youtube.com/@OFiDCrypt" class="icon brands fa-youtube"><span
-                            class="label">YouTube</span></a></li>
-                <li><a href="https://www.tiktok.com/@Giddys_CA" class="icon brands alt fa-tiktok"><span
-                            class="label">TikTok</span></a></li>
-                <li><a href="https://www.facebook.com/OFiDCrypt" class="icon brands alt fa-facebook-f"><span
-                            class="label">Facebook</span></a></li>
-                <li><a href="https://linkedin.com/company/OFiDCrypt" class="icon brands alt fa-linkedin"><span
-                            class="label">LinkedIn</span></a></li>
-            </ul>
-
-            <ul class="footer-links">
-                <li class="footer-info-link">
-                    <a href="/pages/about.html#copyright">Docs | News & PR | Partners | Privacy</a>
-                </li>
-            </ul>
-        </nav>
-
-        <div id="main">
-
-            <!-- Top Bar -->
-            <div
-                class="relative flex items-center justify-between px-6 pt-5 pb-4 border-b border-purple-700 bg-gradient-to-r from-purple-950 to-black min-h-[68px]">
-
-                <div class="flex items-center gap-4 z-10">
-                    <button onclick="history.back()" class="back-btn flex items-center justify-center !mb-0">
-                        <i class="fas fa-arrow-left"></i>
-                    </button>
-                </div>
-
-                <h1 class="text-3xl font-bold tracking-tight text-white text-center flex-1 px-4 !mb-0">
-                    CASH LINKS
-                </h1>
-
-                <div class="flex items-center gap-5 z-10">
-                    <i
-                        class="fa-solid fa-bell text-2xl text-white/80 hover:text-white cursor-pointer transition-colors hidden md:block"></i>
-
-                    <i id="navPanelTrigger"
-                        class="fa-solid fa-bars text-2xl text-white/80 hover:text-white cursor-pointer transition-colors md:hidden"></i>
-
-                    <div onclick="showProfile()"
-                        class="w-10 h-10 bg-purple-300 rounded-full flex items-center justify-center cursor-pointer hover:bg-purple-200 transition-colors overflow-hidden">
-                        <img src="/assets/images/webp/ofidcrypt-digitized-logo.webp" alt="OFIDCrypt Logo"
-                            class="w-full h-full object-cover" />
-                    </div>
-                </div>
-            </div>
-
-            <div class="px-6 pb-20 md:pb-20">
-
-                <!-- Redemption Card -->
-                <div class="card p-8 mt-8">
-                    <h2 class="text-3xl font-black tracking-tighter text-center mb-12">REDEEM CODE</h2>
-
-                    <label class="block text-sm font-semibold text-purple-300 mb-3">PAYMENT LINK ID</label>
-                    <input type="text" id="linkId" placeholder="Paste your 13-digit link ID here"
-                        class="input-field text-center rounded-xl"
-                        style="color: var(--text-color) !important; border-radius: 12px !important;">
-
-                    <label class="block text-sm font-semibold text-purple-300 mb-3 mt-6">DESTINATION WALLET</label>
-                    <input type="text" id="wallet" placeholder="Paste your Solana wallet address"
-                        class="input-field text-center rounded-xl"
-                        style="color: var(--text-color) !important; border-radius: 12px !important;">
-
-                    <button id="btn" onclick="redeem()" class="w-full py-4 text-center font-bold text-lg mt-8"
-                        style="height: auto !important; line-height: 1.4 !important; min-height: 56px !important;">
-                        REDEEM
-                    </button>
-
-                    <div id="result" class="hidden mt-8 mb-24"></div>
-                </div>
-
-                <p class="text-center text-zinc-400 text-sm mt-8">
-                    Powered by
-                    <a href="https://kinnected-links.com" class="status-link"
-                        style="text-decoration: none; font-weight: 600; color: inherit;">
-                       Kinnected</a>
-                    • Secure • Instant
-                </p>
-            </div>
-        </div>
-    </div> <!-- End of wrapper -->
-
-    <!-- Bottom Nav -->
-    <nav class="bottom-nav">
-        <div class="nav-item" onclick="window.location.href='https://docs.ofidcrypt.com'">
-            <i class="fas fa-question-circle"></i>
-            <span>Ask Giddy</span>
-        </div>
-       <div class="nav-item" onclick="window.location.href='/shop.html'"><i class="fas fa-shopping-bag"></i>Shop
-        </div>
-        <div class="nav-item" onclick="window.location.href='/game/app-play.html'"><i class="fas fa-gamepad"></i>Play
-            Blinko!</div>
-        <div class="nav-item" onclick="window.location.href='/wallet.html'"><i class="fas fa-wallet"></i>Wallet
-        </div>
-        <div class="nav-item" onclick="window.location.href='/cashlinks.html'"><i class="fas fa-circle-notch"></i>Wheel
-        </div>
-    </nav>
-
-    <!-- REDEEM SUCCESS MODAL -->
-    <div id="redeem-success-modal" class="modal">
-        <div class="modal-content" style="width: 360px; max-width: 92vw; padding: 24px 20px; text-align: center; background: var(--card-bg-color, rgba(30, 5, 51, 0.98)); border-radius: 1.5rem;">
-            <div class="text-5xl mb-4">✅</div>
-            <h2 class="text-2xl font-bold tracking-tight mb-2" style="color: var(--text-color);">Redemption Successful!</h2>
-            
-            <div id="redeem-result-details" class="text-left rounded-2xl p-5 mb-6 space-y-3 text-sm border border-purple-500/30 shadow-md"
-                 style="background: var(--card-bg-color, #1a0f2e);">
-            </div>
-
-            <div class="border border-purple-500/40 hover:border-purple-400/60 rounded-2xl p-4 mb-6 transition-all shadow-md hover:shadow-lg">
-                <a id="redeem-solscan-link" href="#" target="_blank"
-                   class="no-style-link text-emerald-400 hover:text-emerald-300 flex items-center gap-2 justify-center font-medium">
-                    <i class="fas fa-external-link-alt"></i>
-                    View Transaction on Solscan
-                </a>
-            </div>
-
-            <button onclick="closeRedeemSuccessModal()"
-                class="confirm-btn w-full py-4 text-2xl font-black tracking-tight rounded-3xl text-white shadow-xl transition-all active:scale-[0.97] flex items-center justify-center"
-                style="background: linear-gradient(to right, #9333ea, #ec4899); min-height: 68px;">
-                Close
-            </button>
-        </div>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="https://giddys.ca/redeem.html" aria-label="Giddy's Gifts home">
+        <img src="/brands/ofidcrypt/media/giddys-logo.webp" alt="" width="36" height="36">
+        Giddy's Gifts
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="https://giddys.ca/">Home</a>
+        <a href="https://shop.giddys.ca/">Shop</a>
+        <a href="https://blinko.giddys.ca/">Blinko</a>
+        <a href="https://giddys.ca/collectibles">Cards</a>
+        <a href="https://giddys.ca/#meet-crew">Characters</a>
+        <a href="https://giddys.ca/tokens">Tokens</a>
+        <a href="https://giddys.ca/redeem.html" aria-current="page">Redeem a gift</a>
+      </nav>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
     </div>
+  </header>
+  <nav class="sheet" id="menu" aria-label="Menu">
+    <a href="https://giddys.ca/">Home</a>
+    <a href="https://shop.giddys.ca/">Shop</a>
+    <a href="https://blinko.giddys.ca/">Blinko</a>
+    <a href="https://giddys.ca/collectibles">Cards</a>
+    <a href="https://giddys.ca/#meet-crew">Characters</a>
+    <a href="https://giddys.ca/tokens">Tokens</a>
+    <a href="https://giddys.ca/redeem.html" aria-current="page">Redeem a gift</a>
+  </nav>
 
-    <script>
+  <main id="top">
+    <section class="redeem">
+      <div class="wrap">
+        <div class="redeem-head">
+          <img src="/brands/ofidcrypt/media/giddy-key.webp" alt="Giddy Key" width="220" height="220">
+          <div>
+            <h1>Redeem a digital gift</h1>
+            <p>Paste the link ID from your gift and the Solana wallet you want it sent to.</p>
+          </div>
+        </div>
+
+        <div class="card redeem-card">
+          <label class="field-label" for="linkId">Payment link ID</label>
+          <input type="text" id="linkId" placeholder="Paste your 13-digit link ID here" class="input-field" autocomplete="off" spellcheck="false">
+
+          <label class="field-label" for="wallet">Destination wallet</label>
+          <input type="text" id="wallet" placeholder="Paste your Solana wallet address" class="input-field" autocomplete="off" spellcheck="false">
+
+          <button id="btn" type="button" onclick="redeem()" class="btn btn-primary btn-lg">Redeem now</button>
+
+          <div id="result" class="hidden"></div>
+        </div>
+
+        <div class="help">
+          <ol>
+            <li>Find the link ID that came with your gift (13 digits).</li>
+            <li>Paste the Solana wallet address the gift should go to.</li>
+            <li>Press Redeem now. When it works you get a link to the transaction on Solscan.</li>
+          </ol>
+          <p class="note">No wallet yet? <a class="link" href="/learn/wallets/overview">Pick a wallet</a> · <a class="link" href="/learn/microeconomies/digital-gifts">How redeeming works</a></p>
+        </div>
+
+        <p class="note powered">Powered by <a href="https://kinnected-links.com">Kinnected</a> • Secure • Instant</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- REDEEM SUCCESS MODAL (ids used by the redeem script) -->
+  <div id="redeem-success-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="redeem-success-title">
+    <div class="modal-content">
+      <div class="tick" aria-hidden="true">✓</div>
+      <h2 id="redeem-success-title">Redemption Successful!</h2>
+      <div id="redeem-result-details"></div>
+      <a id="redeem-solscan-link" class="btn" href="#" target="_blank" rel="noopener">View Transaction on Solscan</a>
+      <button type="button" onclick="closeRedeemSuccessModal()" class="btn btn-primary">Close</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <nav aria-label="Giddy's">
+        <a href="https://giddys.ca/">Giddy's home</a>
+        <a href="https://shop.giddys.ca/">Shop</a>
+        <a href="https://blinko.giddys.ca/">Blinko</a>
+        <a href="https://giddys.ca/collectibles">Cards</a>
+        <a href="https://giddys.ca/tokens">Tokens</a>
+        <a href="https://giddys.ca/redeem.html" aria-current="page">Redeem a gift</a>
+        <a href="https://giddys.ca/cashlinks.html">Cash links</a>
+        <a href="https://wallet.giddys.ca/">Wallet</a>
+        <a href="https://giddys.ca/docs/privacy-policy.html">Privacy</a>
+      </nav>
+      <p>Questions: <a href="mailto:hello@giddys.ca">hello@giddys.ca</a></p>
+      <p>© <span id="year">2026</span> Giddy's by <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>. Made in Canada.</p>
+    </div>
+  </footer>
+
+  <!-- Redeem script: unchanged from the old page. It posts { linkId, destinationWallet } to the
+       giddy-key-swaps server's /api/secure-redeem and shows the result. -->
+  <script>
         async function redeem() {
             const linkId = document.getElementById("linkId").value.trim();
             const destinationWallet = document.getElementById("wallet").value.trim();
@@ -439,10 +280,6 @@
             modal.classList.remove('show');
         }
     </script>
-
-    <!-- Scripts -->
-    <script src="/assets/js/ofid-main.js"></script>
-
+  <script src="/liquidity/core.js"></script>
 </body>
-
 </html>

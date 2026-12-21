@@ -1,0 +1,63 @@
+# OFiDCrypt
+
+> Learn how OFiDCrypt works: its businesses, Giddy's, digital gifts, the e𝕏PB, GIDDY and CADG tokens, wallets, partner apps and MicroEconomies.
+
+## Start
+
+- [OFiDCrypt docs](https://docs.ofidcrypt.com/introduction.md): OFiDCrypt is a Canadian, family-first commerce platform with digital gifting built in. These docs explain its businesses, Giddy's, digital gifts, the tokens and the apps.
+- [What is OFiDCrypt?](https://docs.ofidcrypt.com/what-is-ofidcrypt.md): A Canadian family business that builds simple storefronts and apps where every purchase can carry a digital gift, and the home of Giddy's.
+- [Get started](https://docs.ofidcrypt.com/getting-started.md): Set up a Solana wallet, find your digital gift code and redeem it, in three steps.
+
+## Businesses
+
+- [OFiDCrypt businesses](https://docs.ofidcrypt.com/businesses/overview.md): Three ways to work with OFiDCrypt, one platform underneath, shaped for sellers, shoppers and businesses that want something new.
+- [OFiDCrypt Commerce](https://docs.ofidcrypt.com/businesses/commerce.md): Shop, Sell, Simple. A simple marketplace where small businesses sell their products, with no technical setup and optional digital gifts.
+- [OFiDCrypt Concierge](https://docs.ofidcrypt.com/businesses/concierge.md): Curated goods, chosen with care. OFiDCrypt's own shop of hand-picked finds, on its own storefront.
+- [Digitized Merchant Services](https://docs.ofidcrypt.com/businesses/digitized-merchant-services.md): Your brand, your look, modern tools underneath. OFiDCrypt builds new apps and sites for businesses, with messaging, payments and navigation built in.
+
+## Giddy's
+
+- [Giddy's by OFiDCrypt](https://docs.ofidcrypt.com/giddys/overview.md): Giddy's is a toy shop where OFiDCrypt develops its own toys, books and games, each one with a digital gift inside.
+- [Giddy's Shop](https://docs.ofidcrypt.com/giddys/shop.md): Giddy's Magical Gifts and Toys. Kids' toys, books and collectibles, each with a digital gift inside, at shop.giddys.ca.
+- [Giddy's Blinko](https://docs.ofidcrypt.com/giddys/blinko.md): A free tap-and-drop game from Giddy's. Drop balls past spinning bars and spikes, catch 30 and collect the holo cards.
+- [Redeem a digital gift](https://docs.ofidcrypt.com/microeconomies/digital-gifts.md): Claim the digital gift that came with your Giddy's toy or book, or with a cash link someone sent you, and have it sent to your Solana wallet.
+
+## Tokens
+
+- [The OFiDCrypt tokens](https://docs.ofidcrypt.com/tokens/overview.md): e𝕏PB, GIDDY and CADG are the three Solana tokens behind every OFiDCrypt digital gift. Here's what each one is for.
+- [e𝕏PB, Bouncy Ball](https://docs.ofidcrypt.com/tokens/bouncy-ball.md): e𝕏PB Bouncy Ball is OFiDCrypt's growth token on Solana, used for the digital gifts in Giddy's products.
+- [GIDDY](https://docs.ofidcrypt.com/tokens/giddy-dollar.md): GIDDY is a stable token on Solana, priced in CAD from USDC, so 1 GIDDY is meant to equal $1 CAD.
+- [CADG, GIDDY Gold](https://docs.ofidcrypt.com/tokens/cadg.md): CADG (GIDDY Gold) is the partner token for the Giddy's ecosystem, a Solana Token-2022 mint with scalable supply that works beside GIDDY.
+- [The Perfect Loop](https://docs.ofidcrypt.com/tokens/the-perfect-loop.md): How a purchase becomes a gift. Buy a Giddy's product, receive a digital gift, and part of each sale supports the token pools.
+
+## Wallets
+
+- [Wallets](https://docs.ofidcrypt.com/wallets/overview.md): OFiDCrypt tokens live on Solana, so you need a Solana wallet to receive and hold them. Here are the options and which to start with.
+- [Solflare wallet](https://docs.ofidcrypt.com/wallets/solflare.md): Install Solflare, create your own Solana wallet, and connect it to OFiDCrypt to hold, swap and receive e𝕏PB, GIDDY and CADG.
+- [Getting tokens](https://docs.ofidcrypt.com/wallets/getting-tokens.md): Get e𝕏PB, GIDDY or CADG as a digital gift, or buy them on a Solana swap site, safely and with the right contract address.
+
+## Partner apps
+
+- [Partner apps](https://docs.ofidcrypt.com/partner-apps/overview.md): Communities and apps that carry OFiDCrypt gifts further, starting with Trip Sheet and Kinnected, which can run Giddy's Blinko inside them.
+- [Kinnected: Chat & Wallet](https://docs.ofidcrypt.com/wallets/kinnected.md): Messaging and a wallet in one app, built by GFDevSoft, for sending digital gifts to the people you chat with. Live on Google Play.
+- [Trip Sheet](https://docs.ofidcrypt.com/partner-apps/trip-sheet.md): A trip sheet app for taxi drivers, built by OFiDCrypt for a local cab company and the first app in the Liquidity UI look.
+
+## MicroEconomies
+
+- [MicroEconomies](https://docs.ofidcrypt.com/microeconomies/overview.md): OFiDCrypt's MicroEconomies turn everyday family shopping into token rewards that belong to you, in a loop where brands and families both win.
+- [How MicroEconomies work](https://docs.ofidcrypt.com/microeconomies/how-it-works.md): Follow a purchase from Giddy's Shop to a digital gift in your wallet, and see how each sale supports the token pools behind the next gift.
+
+## Community and resources
+
+- [ONE Kin](https://docs.ofidcrypt.com/community/one-kin.md): ONE Kin is a network of partner token communities on Solana that share liquidity with e𝕏PB and GIDDY. Here's how to join on Telegram and X.
+- [ONE Kin partner tokens](https://docs.ofidcrypt.com/community/partner-tokens.md): Meet the seven ONE Kin partner tokens on Solana, ONE, KIN, DOBBY, DUNO, MYLO, CPT and SINU, each with its own community.
+- [Affiliates and partners](https://docs.ofidcrypt.com/community/affiliates.md): OFiDCrypt's affiliate partners, technology partners and collab communities, including Kraken, Ledger, GFDevSoft and HVR Technologies.
+- [FAQ](https://docs.ofidcrypt.com/resources/faq.md): Answers to common questions about OFiDCrypt, Giddy's, digital gifts, the e𝕏PB, GIDDY and CADG tokens, wallets and the businesses.
+- [White papers and documents](https://docs.ofidcrypt.com/resources/white-papers.md): Every OFiDCrypt white paper and public document, from the founding vision and the MicroEconomies model to the Perfect Loop, GIDDY's technical details and partner announcements.
+- [Privacy summary](https://docs.ofidcrypt.com/resources/privacy-policy.md): A plain summary of how OFiDCrypt collects, uses and protects your personal information, and where to find the full privacy policy.
+
+## Optional
+
+- [OFiDCrypt home](https://www.ofidcrypt.com/)
+- [Giddy's](https://giddys.ca/)
+- [Community on Telegram](https://t.me/OFiDBall)
