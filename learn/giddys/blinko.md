@@ -47,7 +47,7 @@ Buster and Rex can be unlocked, with details to come.
 
 Tap your picture at the top left to see your record, best time, best score, cards found, card back and friends. The leaderboard shows top points and top times, all time or this week.
 
-Signing in is coming soon. It will put your scores on the leaderboard, keep your cards on any device and let points unlock themes.
+Tap **Play for points** to start earning Giddy's points on this device, or **Sign in with Trip Sheet** with a link code from Trip Sheet, so both apps share your points and unlocks. Your name goes on the leaderboard only if you turn on **Show me on leaderboards**. **Link another app** keeps your points safe: if your phone is ever cleared, the link brings them back. Signing in with Kinnected is coming soon.
 
 ## Blinko in partner apps
 
