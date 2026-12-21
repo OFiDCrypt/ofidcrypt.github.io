@@ -79,6 +79,55 @@ export const SITES = {
   'admin.giddys.ca':         { folder: '/admin/', admin: true },
 };
 
+// ---------- old ofidcrypt.com pages ----------
+// Pages of the original site (main, Sep 2026) that now live somewhere else, from the page inventory in the
+// site merge plan (Claude Doc "Site merge plan: giddys.ca and ofidcrypt.com", section 3). Retired pages are
+// redirected, never deleted: their files stay in the repository. Each line is a 301; the address's query is
+// kept (gift and cash links carry theirs) unless the new address has its own. Old address: lower case,
+// without .html or a closing slash.
+//   decided:   Madden decided it.  suggested: from the plan's table, waiting on his word.
+// They apply on www.ofidcrypt.com (once it is on this Pages project), on page domains (giddys.ca, shop.,
+// wallet., commerce., the coin domains) and on pages.dev; not on folder domains (blinko., docs, blog, admin).
+// A line whose new address is the very address asked for is skipped, so nothing loops.
+// Not here: team 1's pages (/shop, /wallet) and pages that stay where they are (the rebuilt OFiDCrypt pages,
+// the white paper viewers, /callback, and the pages that already forward with their own refresh).
+export const OLD_PAGES = {
+  '/pages/livestream':             { to: 'https://www.ofidcrypt.com/', status: 'decided' },           // retired (Madden, 21 Dec)
+  '/cashlinks':                    { to: 'https://giddys.ca/cashlinks', status: 'decided' },          // waits on team 1's agreement for www
+  '/redeem':                       { to: 'https://giddys.ca/redeem', status: 'suggested' },
+  '/ofidtales':                    { to: 'https://giddys.ca/', status: 'suggested' },
+  '/bouncyball':                   { to: 'https://giddys.ca/tokens#expb', status: 'suggested' },
+  '/cadg':                         { to: 'https://giddys.ca/tokens#cadg', status: 'suggested' },
+  '/onegiddy':                     { to: 'https://giddys.ca/tokens#giddy', status: 'suggested' },
+  '/game/blinko':                  { to: 'https://blinko.giddys.ca/', status: 'suggested' },
+  '/game/play':                    { to: 'https://blinko.giddys.ca/', status: 'suggested' },
+  '/game/app-play':                { to: 'https://blinko.giddys.ca/', status: 'suggested' },
+  '/game/app-play-backup':         { to: 'https://blinko.giddys.ca/', status: 'suggested' },          // retired
+  '/explore/app-featured-phantom': { to: 'https://docs.ofidcrypt.com/wallets/overview', status: 'suggested' },
+  '/docs/main':                    { to: 'https://docs.ofidcrypt.com/introduction', status: 'suggested' },
+  '/docs/ga1':                     { to: 'https://docs.ofidcrypt.com/introduction', status: 'suggested' }, // retired
+  '/docs/la1':                     { to: 'https://docs.ofidcrypt.com/introduction', status: 'suggested' }, // retired
+  '/docs/la2':                     { to: 'https://docs.ofidcrypt.com/introduction', status: 'suggested' }, // retired
+  '/redeem-backup':                { to: 'https://www.ofidcrypt.com/', status: 'suggested' },         // retired
+  '/swap-test':                    { to: 'https://www.ofidcrypt.com/', status: 'suggested' },         // retired
+  '/test-sdk':                     { to: 'https://www.ofidcrypt.com/', status: 'suggested' },         // retired
+};
+
+export function oldPagePath(pathname) {
+  return String(pathname || '').toLowerCase().replace(/\.html$/, '').replace(/\/+$/, '');
+}
+
+// Where an old page now lives, as a full address, or null to serve the request as it is.
+export function oldPageRedirect(url, site) {
+  if (site && !site.page) return null;   // folder, redirect and admin domains keep their own addresses
+  const line = Object.hasOwn(OLD_PAGES, oldPagePath(url.pathname)) ? OLD_PAGES[oldPagePath(url.pathname)] : null;
+  if (!line) return null;
+  const to = new URL(line.to);
+  if (!to.search && url.search) to.search = url.search;
+  if (to.host === url.host && oldPagePath(to.pathname) === oldPagePath(url.pathname)) return null;   // already there
+  return to.toString();
+}
+
 // ---------- admin address ----------
 export const ADMIN_HOST = 'admin.giddys.ca';
 // /admin/... on any address that isn't the admin one. Decoded and with doubled slashes folded, so /%61dmin/ or //admin/ can't slip past.
@@ -272,6 +321,9 @@ export async function onRequest({ request, env, next }) {
   if (/^\/cashlinks-updater(\.html)?\/?$/i.test(url.pathname)) return Response.redirect(`https://${ADMIN_HOST}/cashlinks`, 301);
   // Admin pages exist only on the admin address. Everywhere else (other domains, pages.dev, www) they don't.
   if (!site?.admin && isAdminPath(url.pathname)) return notFound(request, env, url);
+  // Old ofidcrypt.com pages that now live elsewhere (OLD_PAGES above).
+  const oldTo = oldPageRedirect(url, site);
+  if (oldTo) return Response.redirect(oldTo, 301);
   if (!site) return next();
   if (site.admin) {
     const check = await accessCheck(request, env);
@@ -294,7 +346,11 @@ async function serveSite(request, env, next, url, site, host) {
 
   const old = url.pathname.toLowerCase().replace(/\.html$/, '').replace(/\/+$/, '');
   const moved = site.moved && Object.hasOwn(site.moved, old) ? site.moved[old] : null;
-  if (moved) return Response.redirect(new URL(moved, url).toString(), 301);
+  if (moved) {
+    const to = new URL(moved, url);
+    if (!to.search && url.search) to.search = url.search;   // keep the address's query
+    return Response.redirect(to.toString(), 301);
+  }
   if (request.method !== 'GET' && request.method !== 'HEAD') return next();
 
   if (url.pathname === '/robots.txt') {
