@@ -22,6 +22,7 @@
   const OPEN_MS = 400, SHADE_MS = 340, SHADE_ALPHA = 0.55, MIN_FRACTION = 0.15;
   const MAX_PX = 420, WIDTH_FRACTION = 0.88, BORDER_PX = 2, PAD_PX = 12;
   const TAB_REST_ALPHA = 0.45, TAB_FADE_MS = 300, TAB_RADIUS_PX = 6, TAB_RING_ALPHA = 0.55;   // a closed drawer's pull tab is 45% opaque and fades to/from solid over 0.3 s (core note)
+  const TAB_MAX_FRACTION = 0.2;
   const TAB_W_PX = 7, TAB_H_PX = 150, TAB_HIT_PX = 30, TAB_HIT_H_PX = 190;
   const CLOSE_PX = 120, CLOSE_FRACTION = 0.25, FLICK_PX = 30, FLICK_PX_PER_MS = 0.5, START_PX = 8, TAP_PX = 6;
   // Scrolling inside a drawer keeps going after the finger lifts and slows down the way a phone's own list does (Trip Sheet's drawers scroll natively):
@@ -265,7 +266,7 @@
     drawTab() {
       const g = this.tab, tk = this.tokens, u = px => this.u(px);
       if (!g || !tk || !g.clear) return;
-      const w = u(TAB_W_PX), h = u(TAB_H_PX), r = u(TAB_RADIUS_PX), left = this.side === 'left';
+      const w = u(TAB_W_PX), h = Math.min(u(TAB_H_PX), this.g.H * TAB_MAX_FRACTION), r = u(TAB_RADIUS_PX), left = this.side === 'left';   // never more than a fifth of the screen's height: on a small or zoomed screen 150 px was a huge bar
       const radius = left ? { tl: 0, bl: 0, tr: r, br: r } : { tl: r, bl: r, tr: 0, br: 0 };
       g.clear();
       g.fillStyle(hexNum(tk.gz), 1).fillRoundedRect(-w / 2, -h / 2, w, h, radius);

@@ -1,11 +1,11 @@
 /**
- * Main menu with character select. The portrait can be swiped (or the arrows tapped)
- * to move between characters; each character is a theme, so the whole scene behind
+ * Main menu with character select. The portrait can be swiped to move between characters (a finger shows how, once); each character is a theme, so the whole scene behind
  * the menu changes colour with it. The scene forwards pointer events to swipeStart/swipeEnd.
  */
 (function (GB) {
   'use strict';
 
+  const HINT_KEY = 'giddys-blinko-swipe-hint';   // set once the player has been shown the swipe, or has swiped
   const TAP_PX = 10;   // a touch that moves less than TAP_PX (screen pixels) is a tap; a swipe never counts as one
 
   class MenuOverlay {
@@ -35,15 +35,15 @@
       this.buildButtons(theme, onStart, onCards);
       this.buildBest();
       this.buildGain();
-      this.topBar = new GB.MenuTopBar(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes });
+      this.topBar = new GB.MenuTopBar(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes, avoid: this.title });
 
       const parts = [this.dim, this.title, this.avatar, this.ring, this.lockBadge, this.lockIcon, this.name, this.blurb, this.price, ...this.startButton.parts, ...this.cardsButtonUi.parts, ...this.gain.parts, this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.noteText, ...this.noteInfo.parts, this.hintText, ...this.topBar.parts];
-      if (themes.length > 1) parts.push(...this.dots.parts, this.left, this.right);
+      if (themes.length > 1) parts.push(...this.dots.parts);
       this.container = scene.add.container(0, 0, parts).setDepth(10);
       this.refreshText();
     }
 
-    /** The character portrait with its ring and padlock, the name and blurb, the page dots and the two arrows. */
+    /** The character portrait with its ring and padlock, the name and blurb, and the page dots. */
     buildPortrait(theme) {
       const scene = this.scene, { width } = GB.CONFIG;
       this.avatar = scene.add.image(width / 2, 215, this.avatarKey(theme)).setDisplaySize(160, 160);
@@ -70,10 +70,6 @@
       this.priceText = GB.ui.text(scene, 0, 0, '', { fontSize: '12px', fontStyle: 'bold', color: '#ffd34d' }).setOrigin(0.5);
       this.price = scene.add.container(width / 2, 388, [this.priceBg, this.priceText]).setVisible(false);
       this.dots = GB.ui.dots(scene, width / 2, 328, this.themes.length);   // drawn pictures, so they look the same on iPhone and Android
-      this.left = this.text(30, 215, '\u2039', { fontSize: '64px' }).setInteractive({ useHandCursor: true });
-      this.right = this.text(width - 30, 215, '\u203a', { fontSize: '64px' }).setInteractive({ useHandCursor: true });
-      this.left.on('pointerdown', () => this.step(-1));
-      this.right.on('pointerdown', () => this.step(1));
     }
 
     /** START (shakes instead of starting on a locked character) and CARDS. Equal 17-unit gaps from the blurb down: START (52 high), CARDS (50), the best block (38) and the hint. */
@@ -185,6 +181,37 @@
       this.hintText = this.text(GB.CONFIG.width / 2, 626, this.themes.length > 1 ? 'Swipe to choose a character' : '', { fontSize: '13px' });
     }
 
+    // ---- the one-time swipe hint: a finger slides across the portrait twice, then goes and does not come back ---------------------------------------
+
+    /** Has the player already been shown the swipe (or used it)? Remembered on this device; where storage is blocked it simply shows again. */
+    swipeHintSeen() { try { return globalThis.localStorage.getItem(HINT_KEY) === '1'; } catch (e) { return false; } }
+    markSwipeHintSeen() { try { globalThis.localStorage.setItem(HINT_KEY, '1'); } catch (e) { /* storage blocked: it may show again */ } }
+
+    swipeHint() {
+      const scene = this.scene, key = GB.Hand && GB.Hand.texture(scene);
+      if (this.hintRun || !key || this.themes.length < 2 || this.swipeHintSeen() || !GB.Motion.on(scene) || !scene.tweens) return;
+      const cx = GB.CONFIG.width / 2, y = 262;
+      const hand = scene.add.image(0, 0, key).setDisplaySize(34, 34).setFlipX(true).setAngle(45).setAlpha(0);   // the same hand as the card collection's hints
+      const ring = scene.add.circle(0, 0, 9).setFillStyle(0x000000, 0).setStrokeStyle(2, 0xffffff, 0.95).setAlpha(0);
+      this.container.add([ring, hand]);
+      const run = this.hintRun = { t: 0, hand, ring };
+      const tip = (x, a) => { hand.setPosition(x - 9.8, y + 7.4).setAlpha(a); ring.setPosition(x, y).setAlpha(a * 0.9); };
+      tip(cx + 52, 0);
+      scene.tweens.add({ targets: run, t: 1, duration: 1400, delay: 900, repeat: 1, ease: 'Linear',
+        onUpdate: () => { const e = GB.clamp((run.t - 0.15) / 0.7, 0, 1), k = e * e * (3 - 2 * e), fade = Math.min(1, run.t * 8, (1 - run.t) * 8); tip(cx + 52 - 104 * k, fade); },
+        onComplete: () => this.endSwipeHint(true) });
+    }
+
+    /** Take the hint away (it finished, the player swiped, or left the home screen). `mark`: it counts as seen. */
+    endSwipeHint(mark = false) {
+      const run = this.hintRun;
+      if (!run) return;
+      this.hintRun = null;
+      if (this.scene.tweens) this.scene.tweens.killTweensOf(run);
+      [run.hand, run.ring].forEach(o => { if (o && o.scene) o.destroy(); });
+      if (mark) this.markSwipeHintSeen();
+    }
+
     get theme() { return this.themes[this.index]; }
 
     avatarKey(theme) { return GB.texKey(theme, theme.images.avatar ? 'avatar' : 'hero'); }
@@ -239,6 +266,7 @@
       const n = this.themes.length;
       if (n < 2) return;
       this.endCharStats();   // another character: the all-time numbers come back
+      this.endSwipeHint(true);   // they know how now
       if (this.scene.sfx) this.scene.sfx.swipe();
       this.index = (this.index + dir + n) % n;
       const theme = this.theme, cx = GB.CONFIG.width / 2;
@@ -405,6 +433,7 @@
       this.paintBest(bestTime, bestScore);
       this.fit();
       this.container.setVisible(true);
+      this.swipeHint();
     }
 
     paintBest(bestTime, bestScore) {
@@ -468,6 +497,7 @@
       if (!Number.isFinite(this.title.baseY)) this.title.baseY = this.title.y;
       this.title.setY(this.title.baseY + (this.title.noLift ? 0 : GB.View.titleLift()));
       this.topBar.parts.forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + top); });
+      this.topBar.paintName();   // the name beside the picture shows only on a wide screen, and only as far as the logo
       [this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.noteText].forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + bottom); });
       if (!Number.isFinite(this.hintText.baseY)) this.hintText.baseY = this.hintText.y;
       this.hintText.setY(this.hintText.baseY + bottom + GB.View.hintLift());   // under the ground line, above the home indicator
@@ -501,7 +531,7 @@
     /** The four top buttons pop (see MenuTopBar.pop). */
     popIcons() { this.topBar.pop(this.scene, this.container); }
 
-    hide() { this.clearGain(); this.container.setVisible(false); if (this.glow && this.glow.stop) this.glow.stop(); this.glow = null; }
+    hide() { this.clearGain(); this.endSwipeHint(true); this.container.setVisible(false); if (this.glow && this.glow.stop) this.glow.stop(); this.glow = null; }
   }
 
   GB.MenuOverlay = MenuOverlay;
