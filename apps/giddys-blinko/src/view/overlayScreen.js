@@ -91,6 +91,12 @@
       return t.setOrigin(o.ox === undefined ? 0 : o.ox, o.oy === undefined ? 0 : o.oy);
     }
 
+    /**
+     * How tall a piece of text drew (a wrapped line counts all its lines), at least `min`. Every box that puts something under text places it by this,
+     * never at a fixed distance, so a line that wraps on a narrow screen pushes what follows down and the box (block()) grows with it.
+     */
+    textH(t, min = 0) { return Math.max(min, t && typeof t.height === 'number' ? t.height : min); }
+
     /** A section label: 11 px, weight 800, upper case, --mut. */
     label(x, y, message) { return this.say(x, y, message, { size: 11, bold: true, color: 'mut', upper: true }); }
 

@@ -79,7 +79,13 @@
           padding: '18px 16px 16px', color: P.body, font: '14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', textAlign: 'center' });
         card.appendChild(style(doc.createElement('div'), { color: P.head, font: 'bold 17px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', marginBottom: '8px' })).textContent = spec.title || '';
         if (spec.body) card.appendChild(style(doc.createElement('div'), { marginBottom: '12px' })).textContent = spec.body;
-        if (spec.big) card.appendChild(style(doc.createElement('div'), { color: P.ink, font: 'bold 34px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 14px' })).textContent = spec.big;
+        // the code itself: selectable (the page turns selection off for the game), and with a COPY button beside OK (spec.copy)
+        let bigEl = null;
+        if (spec.big) {
+          bigEl = card.appendChild(style(doc.createElement('div'), { color: P.ink, font: 'bold 34px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 14px',
+            userSelect: 'all', WebkitUserSelect: 'all', cursor: 'text' }));
+          bigEl.textContent = spec.big;
+        }
         let input = null;
         if (spec.input) {
           const plain = !!spec.text;   // a name, not a code: normal letters and a plainer face
@@ -106,7 +112,15 @@
             font: 'bold 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.06em',
             border: `2px solid ${P.accent}`, background: b.ok && i === (spec.buttons || [0]).length - 1 ? P.accent : 'transparent', color: b.ok && i === (spec.buttons || [0]).length - 1 ? P.onAccent : P.accent });
           btn.type = 'button'; btn.textContent = b.label;
-          btn.addEventListener('click', e => { e.stopPropagation(); done(!!b.ok); });
+          if (b.copy) {   // copies the code and stays open; where the clipboard is refused, the code is selected for a long press instead
+            btn.addEventListener('click', e => {
+              e.stopPropagation();
+              const text = String(spec.copy || spec.big || ''), picked = () => { try { const r = doc.createRange(); r.selectNodeContents(bigEl); const s = globalThis.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (x) { /* nothing to select */ } };
+              const nav = globalThis.navigator;
+              if (nav && nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(text).then(() => { btn.textContent = 'COPIED'; }, picked);
+              else picked();
+            });
+          } else btn.addEventListener('click', e => { e.stopPropagation(); done(!!b.ok); });
           row.appendChild(btn);
         });
         card.appendChild(row); shade.appendChild(card);
@@ -123,7 +137,7 @@
     return {
       confirm: ({ title, body, ok, cancel }) => open({ title, body, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
       prompt: ({ title, body, placeholder, ok, cancel, text, value }) => open({ title, body, input: placeholder || 'CODE', text, value, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
-      show: ({ title, body, big, ok }) => open({ title, body, big, buttons: [{ label: ok || 'OK', ok: true }] }).then(() => true),
+      show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
     };
   }
 
@@ -315,7 +329,7 @@
     }
 
     async function showLinkCode() {
-      try { const r = await request('POST', '/v1/link/code', {}); await ui.show({ title: 'Link another app', body: 'Type this code in the other app within 10 minutes.', big: prettyCode(r.code) }); }
+      try { const r = await request('POST', '/v1/link/code', {}); await ui.show({ title: 'Link another app', body: 'Type this code in the other app within 10 minutes.', big: prettyCode(r.code), copy: r.code }); }
       catch (e) { await ui.show({ title: 'Could not make a code', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' }); }
     }
 

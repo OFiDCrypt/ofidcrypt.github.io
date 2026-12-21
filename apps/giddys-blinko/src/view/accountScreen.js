@@ -111,10 +111,10 @@
         const name = profile && profile.name ? profile.name : signed ? GB.CONFIG.player.name : 'Guest';
         const nameText = this.say(x, top + u(8), name, { size: 18, bold: true, wrap: this.cw - x - u(24) });
         out.push(nameText);
-        const nameH = Math.max(u(22), typeof nameText.height === 'number' ? nameText.height : 0);   // a long name wraps to a second line: the line under it moves down with it
+        const nameH = this.textH(nameText, u(22));   // a long name wraps to a second line: the line under it moves down with it
         const sub = this.say(x, top + u(10) + nameH, signed ? 'Signed in' : 'Playing on this device only', { size: 12, color: 'mut', wrap: this.cw - x - u(24) });
         out.push(sub);
-        const head = Math.max(S, u(10) + nameH + (typeof sub.height === 'number' ? sub.height : u(16)) + u(4));   // the card grows to hold both lines
+        const head = Math.max(S, u(10) + nameH + this.textH(sub, u(16)) + u(4));   // the card grows to hold both lines
         let h = head;
         if (signed && typeof profile.points === 'number') {
           out.push(this.say(u(12), top + head + u(10), `${Number(profile.points).toLocaleString('en-US')} points`, { size: 22, bold: true, color: this.gold() }));
@@ -140,13 +140,16 @@
       const color = tone => tone === 'ok' ? '#4ade80' : tone === 'warn' ? this.gold() : tk.mut;
       return this.block(parts, y, (top, out) => {
         out.push(this.label(u(12), top, 'Pulse'));
-        rows.forEach((r, i) => {
-          const at = top + u(24) + i * step + step / 2;
+        let y0 = top + u(24);
+        rows.forEach(r => {
+          const at = y0 + step / 2;
           const g = this.scene.add.graphics(); g.fillStyle(GB.Tokens.num(color(r.tone)), 1); g.fillCircle(u(18), at, u(5)); out.push(g);
           out.push(this.say(u(32), at - u(8), r.name, { size: 13, color: 'mut' }));
-          out.push(this.say(this.cw * 0.48, at - u(8), r.text, { size: 13, bold: true, wrap: this.cw * 0.52 - u(20) }));
+          const val = this.say(this.cw * 0.48, at - u(8), r.text, { size: 13, bold: true, wrap: this.cw * 0.52 - u(20) });
+          out.push(val);
+          y0 += Math.max(step, this.textH(val, 0) + u(8));   // a status that wraps on a narrow screen makes its row taller
         });
-        return u(24) + rows.length * step;
+        return y0 - top;
       });
     }
 
@@ -182,12 +185,12 @@
         if (profile.note) {   // a plain message from the host (for example: no counted rounds left today)
           const msg = this.say(pad, at, String(profile.note), { size: 12, color: 'mut', wrap: w });
           out.push(msg);
-          at += (typeof msg.height === 'number' ? msg.height : u(32)) + u(10);
+          at += this.textH(msg, u(32)) + u(10);
         }
         if (profile.nudge && profile.canLink) {
           const note = this.say(pad, at, 'Link another app to keep your points safe: if this phone is ever cleared, the link brings them back.', { size: 12, color: 'mut', wrap: w });
           out.push(note);
-          at += (typeof note.height === 'number' ? note.height : u(32)) + u(10);
+          at += this.textH(note, u(32)) + u(10);
         }
         const buttons = [];
         if (profile.canShare) {   // first: the leaderboard switch (off until the player turns it on), then the name shown there
@@ -228,7 +231,7 @@
           const line = this.say(u(34), at, t, { size: 13, wrap: this.cw - u(34) - u(24) });
           g.lineStyle(u(2), GB.Tokens.num(tk.good), 1).beginPath().moveTo(u(14), at + u(8)).lineTo(u(18), at + u(12)).lineTo(u(25), at + u(4)).strokePath();
           out.push(line);
-          at += (typeof line.height === 'number' ? line.height : u(18)) + u(8);
+          at += this.textH(line, u(18)) + u(8);
         });
         out.push(g);
         return at - top - u(8);
@@ -247,8 +250,9 @@
           out.push(this.say(cx, at, l, { size: 11, bold: true, color: 'mut', upper: true, ox: 0.5, align: 'center' }));
           out.push(this.say(cx, at + u(18), v, { size: 20, bold: true, color: this.gold(), ox: 0.5, align: 'center' }));
         });
-        out.push(this.say(u(12), at + u(50), f.note, { size: 12, color: 'mut' }));
-        return at + u(68) - top;
+        const foot = this.say(u(12), at + u(50), f.note, { size: 12, color: 'mut', wrap: this.cw - u(24) });
+        out.push(foot);
+        return at + u(50) + this.textH(foot, u(16)) + u(2) - top;
       });
     }
 
@@ -271,10 +275,12 @@
       return this.block(parts, y, (top, out) => {
         out.push(this.label(u(12), top, 'Cards'));
         out.push(this.say(this.cw - u(12), top - u(1), `${c.found} of ${c.total} found${signed && this.scene.bridge.profile.cards ? '' : ' (this device)'}`, { size: 12, bold: true, ox: 1, align: 'right' }));
-        out.push(this.say(u(12), top + u(22), c.found >= c.total ? 'Every card found!' : 'Cards you have not found yet are waiting in the crates.', { size: 12, color: 'mut', wrap: w }));
-        const b = this.chip(this.cw / 2, top + u(48) + bh / 2, w, bh, 'OPEN COLLECTION', { size: 13, onClick: () => this.openCollection() });
+        const line = this.say(u(12), top + u(22), c.found >= c.total ? 'Every card found!' : 'Cards you have not found yet are waiting in the crates.', { size: 12, color: 'mut', wrap: w });
+        out.push(line);
+        const at = u(22) + this.textH(line, u(16)) + u(10);   // under the line, however many lines it wrapped to
+        const b = this.chip(this.cw / 2, top + at + bh / 2, w, bh, 'OPEN COLLECTION', { size: 13, onClick: () => this.openCollection() });
         out.push(...b.parts);
-        return u(48) + bh;
+        return at + bh;
       });
     }
 
@@ -291,7 +297,7 @@
         out.push(this.label(u(12), top, 'Card back'));
         const nm = this.say(u(12), top + u(18), this.cardBackName(), { size: 16, bold: true, wrap: this.cw - bw - u(36) });
         out.push(nm);
-        const h = Math.max(u(42), u(20) + (typeof nm.height === 'number' ? nm.height : u(20)));   // a name that wraps to two lines gets its own room, so it never touches the card's edge
+        const h = Math.max(u(42), u(20) + this.textH(nm, u(20)));   // a name that wraps to two lines gets its own room, so it never touches the card's edge
         const c = this.chip(this.cw - u(12) - bw / 2, top + h / 2, bw, bh, 'THEME STORE', { size: 12, onClick: () => scene.openDrawerScreen('themes', { from: 'profile' }) });
         out.push(...c.parts);
         return h;
@@ -323,7 +329,7 @@
         });
         const note = this.say(u(12), cy + R + u(66), 'Tap a character to play as them. Locked ones open when your account unlocks them.', { size: 12, color: 'mut', wrap: this.cw - u(24) });
         out.push(note);
-        return cy + R + u(66) - top + (typeof note.height === 'number' ? note.height : u(16));
+        return cy + R + u(66) - top + this.textH(note, u(16));
       });
     }
 
