@@ -92,25 +92,25 @@ export const SITES = {
 // Not here: team 1's pages (/shop, /wallet) and pages that stay where they are (the rebuilt OFiDCrypt pages,
 // the white paper viewers, /callback, and the pages that already forward with their own refresh).
 export const OLD_PAGES = {
-  '/pages/livestream':             { to: 'https://www.ofidcrypt.com/', status: 'decided' },           // retired (Madden, 21 Dec)
-  '/cashlinks':                    { to: 'https://giddys.ca/cashlinks', status: 'decided' },          // waits on team 1's agreement for www
-  '/redeem':                       { to: 'https://giddys.ca/redeem', status: 'suggested' },
-  '/ofidtales':                    { to: 'https://giddys.ca/', status: 'suggested' },
-  '/bouncyball':                   { to: 'https://giddys.ca/tokens#expb', status: 'suggested' },
-  '/cadg':                         { to: 'https://giddys.ca/tokens#cadg', status: 'suggested' },
-  '/onegiddy':                     { to: 'https://giddys.ca/tokens#giddy', status: 'suggested' },
-  '/game/blinko':                  { to: 'https://blinko.giddys.ca/', status: 'suggested' },
-  '/game/play':                    { to: 'https://blinko.giddys.ca/', status: 'suggested' },
-  '/game/app-play':                { to: 'https://blinko.giddys.ca/', status: 'suggested' },
-  '/game/app-play-backup':         { to: 'https://blinko.giddys.ca/', status: 'suggested' },          // retired
-  '/explore/app-featured-phantom': { to: 'https://docs.ofidcrypt.com/wallets/overview', status: 'suggested' },
-  '/docs/main':                    { to: 'https://docs.ofidcrypt.com/introduction', status: 'suggested' },
-  '/docs/ga1':                     { to: 'https://docs.ofidcrypt.com/introduction', status: 'suggested' }, // retired
-  '/docs/la1':                     { to: 'https://docs.ofidcrypt.com/introduction', status: 'suggested' }, // retired
-  '/docs/la2':                     { to: 'https://docs.ofidcrypt.com/introduction', status: 'suggested' }, // retired
-  '/redeem-backup':                { to: 'https://www.ofidcrypt.com/', status: 'suggested' },         // retired
-  '/swap-test':                    { to: 'https://www.ofidcrypt.com/', status: 'suggested' },         // retired
-  '/test-sdk':                     { to: 'https://www.ofidcrypt.com/', status: 'suggested' },         // retired
+  '/pages/livestream':             { to: 'https://www.ofidcrypt.com/', status: 'decided' },           // retired (Madden, 21 Dec); all 19 approved: "Approve all 19", 21 Dec 23:24 UTC
+  '/cashlinks':                    { to: 'https://giddys.ca/cashlinks', status: 'decided' },          // Madden, 21 Dec 23:24 UTC (team 1 left it to him)
+  '/redeem':                       { to: 'https://giddys.ca/redeem', status: 'decided' },
+  '/ofidtales':                    { to: 'https://giddys.ca/', status: 'decided' },
+  '/bouncyball':                   { to: 'https://giddys.ca/tokens#expb', status: 'decided' },
+  '/cadg':                         { to: 'https://giddys.ca/tokens#cadg', status: 'decided' },
+  '/onegiddy':                     { to: 'https://giddys.ca/tokens#giddy', status: 'decided' },
+  '/game/blinko':                  { to: 'https://blinko.giddys.ca/', status: 'decided' },
+  '/game/play':                    { to: 'https://blinko.giddys.ca/', status: 'decided' },
+  '/game/app-play':                { to: 'https://blinko.giddys.ca/', status: 'decided' },
+  '/game/app-play-backup':         { to: 'https://blinko.giddys.ca/', status: 'decided' },          // retired
+  '/explore/app-featured-phantom': { to: 'https://docs.ofidcrypt.com/wallets/overview', status: 'decided' },
+  '/docs/main':                    { to: 'https://docs.ofidcrypt.com/introduction', status: 'decided' },
+  '/docs/ga1':                     { to: 'https://docs.ofidcrypt.com/introduction', status: 'decided' }, // retired
+  '/docs/la1':                     { to: 'https://docs.ofidcrypt.com/introduction', status: 'decided' }, // retired
+  '/docs/la2':                     { to: 'https://docs.ofidcrypt.com/introduction', status: 'decided' }, // retired
+  '/redeem-backup':                { to: 'https://www.ofidcrypt.com/', status: 'decided' },         // retired
+  '/swap-test':                    { to: 'https://www.ofidcrypt.com/', status: 'decided' },         // retired
+  '/test-sdk':                     { to: 'https://www.ofidcrypt.com/', status: 'decided' },         // retired
 };
 
 export function oldPagePath(pathname) {
