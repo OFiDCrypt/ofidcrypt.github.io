@@ -4,9 +4,11 @@
  * Run from this folder: node build-www.js   (npm run build:www)
  * Only what the game needs is copied: index.html, the manifest, src/, assets/, vendor/. Not copied: docs, tests, mobile itself,
  * node_modules, and sw.js (the offline helper is for the website; inside an app every file is already on the phone).
- * In mobile/www/src/main.js the mount options updateCheck: false, hideSolana: true and the app's onAction hook are added (the source file is not changed).
- * The app's own extras (native/blinko-native.js: haptics, share, Game Center) and Capacitor's runtime are copied into mobile/www/native/
- * and loaded just before src/main.js in mobile/www/index.html only. The website never loads them.
+ * In mobile/www/src/main.js the mount options updateCheck: false, hideSolana: true, client and the app's onAction hook are added, and the engine host
+ * is given native/secure-store.js's storage (the source file is not changed).
+ * The app's own extras (native/secure-store.js: Keychain / Keystore; native/blinko-native.js: haptics, share, Game Center, recovery code;
+ * native/start-game.js) and Capacitor's runtime are copied into mobile/www/native/ and loaded in place of src/main.js's tag in
+ * mobile/www/index.html only; start-game.js then starts src/main.js. The website never loads them.
  * Writes mobile/www/app-build.txt with the build number so you can tell which build an app contains.
  */
 const fs = require('fs');
@@ -29,9 +31,14 @@ KEEP.forEach(n => { const from = path.join(root, n); if (!fs.existsSync(from)) t
 // Inside a store app the "NEW VERSION" banner must be off: a store app changes only through a new reviewed version, never by loading newer game files.
 const mainPath = path.join(out, 'src', 'main.js');
 const mainText = fs.readFileSync(mainPath, 'utf8');
-const patched = mainText.replace("level: 'level1' }", "level: 'level1', updateCheck: false, hideSolana: true, onAction: (name, data) => !!(window.BlinkoNative && window.BlinkoNative.onAction(name, data)) }");
+// client tells the points engine which app this is (X-Client: ios or android, not web).
+const patched = mainText.replace("level: 'level1' }", "level: 'level1', updateCheck: false, hideSolana: true, onAction: (name, data) => !!(window.BlinkoNative && window.BlinkoNative.onAction(name, data)), client: (window.BlinkoNative && window.BlinkoNative.platform) || 'web' }");
 if (patched === mainText) throw new Error("could not turn the update banner off: src/main.js changed shape, update mobile/build-www.js");
-fs.writeFileSync(mainPath, patched);
+// The account's secrets (player key, refresh token) go to the phone's Keychain / Keystore through native/secure-store.js, not web storage.
+const engineCall = 'EngineHost.create({ client: options.client, onAction: options.onAction })';
+const withStorage = patched.replace(engineCall, 'EngineHost.create({ client: options.client, onAction: options.onAction, storage: (window.BlinkoSecure && window.BlinkoSecure.engineStorage) || undefined })');
+if (withStorage === patched) throw new Error('could not hand the engine host its secure storage: src/main.js changed shape, update mobile/build-www.js');
+fs.writeFileSync(mainPath, withStorage);
 
 // The app's own extras: Capacitor's runtime (from node_modules, so `npm install` must have run) and native/blinko-native.js, loaded before main.js.
 const nativeOut = path.join(out, 'native');
@@ -40,13 +47,18 @@ const capRuntime = path.join(__dirname, 'node_modules', '@capacitor', 'core', 'd
 // BLINKO_NO_CAP_RUNTIME=1 is only for the game's tests on a machine without packages (tests/mobile.test.js); a real app build always needs it.
 if (fs.existsSync(capRuntime)) { fs.copyFileSync(capRuntime, path.join(nativeOut, 'capacitor.js')); files++; }
 else if (process.env.BLINKO_NO_CAP_RUNTIME !== '1') throw new Error('missing node_modules/@capacitor/core: run npm install (or npm ci) in mobile/ first');
-fs.copyFileSync(path.join(__dirname, 'native', 'blinko-native.js'), path.join(nativeOut, 'blinko-native.js'));
-files++;
+['secure-store.js', 'blinko-native.js', 'start-game.js'].forEach(n => { fs.copyFileSync(path.join(__dirname, 'native', n), path.join(nativeOut, n)); files++; });
 const indexPath = path.join(out, 'index.html');
 const indexText = fs.readFileSync(indexPath, 'utf8');
 const mainTag = '<script src="src/main.js"></script>';
 if (!indexText.includes(mainTag)) throw new Error('could not find the src/main.js script tag in index.html: update mobile/build-www.js');
-fs.writeFileSync(indexPath, indexText.replace(mainTag, '<script src="native/capacitor.js"></script>\n<script src="native/blinko-native.js"></script>\n' + mainTag));
+// src/main.js is started by native/start-game.js once the secure store has been read, so the engine host sees the saved account.
+fs.writeFileSync(indexPath, indexText.replace(mainTag, [
+  '<script src="native/capacitor.js"></script>',
+  '<script src="native/secure-store.js"></script>',
+  '<script src="native/blinko-native.js"></script>',
+  '<script src="native/start-game.js"></script><!-- starts src/main.js -->',
+].join('\n')));
 
 const build = (fs.readFileSync(path.join(root, 'src', 'config.js'), 'utf8').match(/GB\.BUILD\s*=\s*(\d+)/) || [])[1];
 fs.writeFileSync(path.join(out, 'app-build.txt'), `Giddy's Blinko build ${build}\n`);

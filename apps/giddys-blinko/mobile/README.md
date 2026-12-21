@@ -10,6 +10,11 @@ The store apps wrap the same game files as the website. Decisions are in `../doc
   (and a firmer one at the end of a round), a SHARE SCORE button on the game-over panel, and Game Center on iPhone and iPad
   (quiet sign-in, each round's points sent to leaderboard `ca.giddysblinko.app.points`, the home-screen trophy opens Game Center).
   In a plain browser it does nothing.
+- `native/secure-store.js`: keeps the account's two secrets, the player key and the points engine's refresh token, in the iPhone Keychain or
+  the Android Keystore through `capacitor-secure-storage-plugin` 0.15.0 (MIT, by martinkasa; pinned). Everything else the engine host keeps
+  (round tickets, the outbox, the last synced profile) stays in web storage. The 15-minute access token is only ever in memory. See
+  "Secure storage" below.
+- `native/start-game.js`: starts `src/main.js` once the secure store has been read, so the engine host finds the saved account.
 - `ios/`: the Xcode project (Swift Package Manager, no CocoaPods). `ios/App/App/GameCenterPlugin.swift` is the app's own small Game Center
   plugin, registered by `BlinkoBridgeViewController.swift`; `App.entitlements` turns on Game Center. Portrait only.
 - `android/`: the Android Studio / Gradle project. Portrait only. Game Center is iOS only; Android has no leaderboard yet.
@@ -24,6 +29,49 @@ The store apps wrap the same game files as the website. Decisions are in `../doc
   "install unknown apps" on; it is not the Play Store file (that needs the upload key, added later as repository secrets).
 - **iOS:** `codemagic.yaml` (repository root) builds, signs with the App Store Connect API key stored in Codemagic and sends the build to
   TestFlight. Its header lists the four things to set up first. It only runs when started by hand.
+
+## Secure storage
+- `build-www.js` hands `GBlinko.EngineHost.create` the `storage` object from `native/secure-store.js` and the app's `client` (`ios` or
+  `android`, sent as X-Client). The website is unchanged: there the engine host keeps using localStorage.
+- Moving from older builds: a player key or refresh token still in web storage is copied into the secure store, and removed from web
+  storage only after that copy succeeded. If the secure store fails or doesn't answer within 8 seconds, nothing is deleted and no new
+  secret is written to web storage; the move is tried again at the next start.
+- Android backups: `android/app/src/main/res/xml/backup_rules.xml` (Android 11 and older) and `data_extraction_rules.xml` (Android 12 and
+  newer) leave the plugin's file `cap_sec.xml` out of cloud backups and phone-to-phone copies. Its contents are encrypted with a Keystore
+  key that never leaves the phone, so a restored copy couldn't be read anyway. The game's settings and progress in web storage are still
+  backed up. `@capacitor/preferences` is not used: it isn't encrypted, so it would only ever be for harmless settings.
+- Tests: `tests/secure-store.test.js` (runs with the game's `node --test`) fakes the plugin and checks the move, the failure cases, the
+  real engine host reading and rotating the refresh token, the recovery code rules and the backup rule files.
+
+## Keeping a guest's account
+A player who taps PLAY FOR POINTS gets a points account that exists only as the player key on this phone.
+- **Deleting and reinstalling on an iPhone:** Keychain items usually survive, so the account comes back by itself. Apple doesn't promise this.
+- **New iPhone:** set up from an encrypted backup or iCloud backup, the Keychain items come along (this plugin doesn't mark them
+  "this device only"). Set up as a new phone, they don't.
+- **Android, reinstall or new phone:** the account does not come back by itself. The Keystore key is deleted with the app and the
+  backup rules keep the secrets out of backups. The game's local settings may come back from a backup, but the points, unlocks and
+  leaderboard place stay with the old key.
+- **The way back that always works:** after 3 rounds with an account, the app shows the recovery code once (the player key, selectable,
+  with a COPY button), with LATER asking again 5 rounds on. On a fresh install with no account it offers once to type a saved code; the
+  code is checked with the engine (`POST /v1/auth/player-key`) before it is kept. When email sign-in comes (the account service), the
+  same screen gets a sign-in button.
+
+## Checking on a phone (the fake in the tests can't show these)
+Android test APK from this pull request's Actions run, then:
+1. Fresh install: the "Played before?" card shows once; PLAY dismisses it.
+2. PLAY FOR POINTS, play 3 rounds, close and reopen: the "Keep your account" card shows the code; COPY puts it on the clipboard; the
+   code can also be selected by hand. Close and reopen again: the account is still signed in.
+3. Uninstall, reinstall, "ENTER CODE", paste the code: the points and unlocks come back. A wrong code says "Code not recognised".
+4. Updating over the current build 61 app (not a fresh install): the account carries over and is still signed in.
+TestFlight on an iPhone: steps 1 and 2, then delete and reinstall: the account should come back without the code (Keychain).
+
+## Release signing key for Google Play (yours to make and keep)
+Google holds the key that signs what players download (Play App Signing, on by default for a new app). You make only the upload key.
+1. In Android Studio: Build > Generate Signed Bundle/APK > Android App Bundle > Key store path > Create new. Save the `.jks` file outside
+   any repository, give it a strong password, alias `upload`, and a validity of at least 25 years.
+2. Keep the `.jks` file and both passwords in your password manager, plus one offline copy. Never in this repo, a chat or an email.
+3. When the release workflow is added, put the file (base64) and the passwords in GitHub's repository secrets yourself.
+4. If the upload key is ever lost, Play Console can reset it: Play app signing > Request upload key reset.
 
 ## Not in the repo, ever
 Signing keys, certificates, provisioning profiles, keystores, `google-services.json`, `.env` files. They live only in Codemagic's settings
