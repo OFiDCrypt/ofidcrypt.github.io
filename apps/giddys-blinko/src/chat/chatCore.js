@@ -1,0 +1,139 @@
+/**
+ * Ask Giddy, the shared part: what every Ask Giddy panel needs and nothing about how it looks. No game parts, no page, no libraries.
+ * Each place draws its own panel on top of it, in its own design:
+ *   - Giddy's Blinko: the left side drawer (src/view/chatScreen.js, GB.ChatScreen, the game's drawers and theme).
+ *   - The website: its own panel that slides up out of the lower nav, Trip Sheet style (the site channel's liquidity/chat/site-panel.js),
+ *     which imports this file for its side effect: import "/apps/giddys-blinko/src/chat/chatCore.js"; then new GiddyChatCore.Conversation({ ... }).
+ *
+ *   const talk = new GiddyChatCore.Conversation({ url, enabled, words, onChange });   // onChange(items) after every change
+ *   talk.items;               // [{ who: 'giddy' | 'me', text, links: [{ label, url }], note }] the greeting first; a note is Giddy's own line (thinking, off, failed)
+ *   await talk.send(text);    // shows the question, a thinking line, then the answer; resolves the answer (null when nothing was sent)
+ *
+ * The server (team 2's assistant, POST url): { message (500 characters at most), sessionId } -> { success, reply (plain text), links: [{ label, url }] }.
+ * sessionId is made once per visit and kept in sessionStorage. Replies are plain text (a panel never shows them as HTML); links only when https.
+ * When the chat is switched off (enabled false, no url, or team 2's route is off) or the server does not answer, the conversation says so kindly.
+ * Loaded by a script tag (the game) or as an import for its side effect (the site's module): either way it sets globalThis.GiddyChatCore.
+ */
+(function (root) {
+  'use strict';
+
+  const MAX_CHARS = 500;
+  const SESSION_KEY = 'giddy-chat.session';
+  const WAIT_MS = 20000;   // give the assistant this long, then say it did not answer
+  /** The address of team 2's assistant (giddy-key-swaps). The game passes its own from CONFIG.chat.url; the site can leave it out. */
+  const DEFAULT_URL = 'https://giddy-key-swaps-production.up.railway.app/api/chat';
+
+  /** The words every panel shows (a panel may change any of them with `words`). */
+  const WORDS = {
+    title: 'Ask Giddy',
+    hello: "Hi, I'm Giddy. Ask me about the game, points or your account.",
+    placeholder: 'Ask a question',
+    send: 'ENTER',
+    ask: 'ASK A QUESTION',
+    close: 'Close',
+    thinking: 'Giddy is thinking\u2026',
+    off: "Chat isn't switched on yet. Check back soon. The Help pages have the basics in the meantime.",
+    failed: "Giddy couldn't answer just now. Check your connection and try again in a moment.",
+    tooLong: `Please keep it to ${MAX_CHARS} characters.`,
+  };
+
+  /** A random id for this visit: 24 letters and digits. */
+  function newSessionId(rand) {
+    const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let bytes;
+    if (rand) bytes = rand(24);
+    else if (root.crypto && root.crypto.getRandomValues) bytes = root.crypto.getRandomValues(new Uint8Array(24));
+    else bytes = Array.from({ length: 24 }, () => Math.floor(Math.random() * 256));
+    return Array.from(bytes, b => abc[b % abc.length]).join('');
+  }
+
+  /** The id kept for this visit (sessionStorage), made the first time. */
+  function sessionId(store, rand) {
+    try { const had = store && store.getItem(SESSION_KEY); if (had && /^[A-Za-z0-9_-]{8,64}$/.test(had)) return had; } catch (e) { /* no storage: a new id each time */ }
+    const id = newSessionId(rand);
+    try { if (store) store.setItem(SESSION_KEY, id); } catch (e) { /* kept for this page only */ }
+    return id;
+  }
+
+  /** Only https links with a label, at most 5. */
+  function cleanLinks(links) {
+    return (Array.isArray(links) ? links : []).filter(l => l && typeof l.url === 'string' && /^https:\/\//i.test(l.url))
+      .slice(0, 5).map(l => ({ label: String(l.label || l.url).slice(0, 80), url: l.url }));
+  }
+
+  /**
+   * One question to the server. Resolves { reply, links } or { off: true } (switched off) or rejects (no answer).
+   * The text is trimmed and checked here too, so the server never gets an empty or over-long message.
+   */
+  async function ask({ url, enabled, fetch: doFetch, message, sessionId: sid }) {
+    const text = String(message || '').trim();
+    if (!text) throw Object.assign(new Error('empty'), { code: 'empty' });
+    if (text.length > MAX_CHARS) throw Object.assign(new Error('too long'), { code: 'too_long' });
+    if (!enabled || !url || !doFetch) return { off: true };
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), WAIT_MS) : null;
+    let res;
+    try { res = await doFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, sessionId: sid }), signal: ctrl ? ctrl.signal : undefined }); }
+    finally { if (timer) clearTimeout(timer); }
+    if (res.status === 404 || res.status === 403 || res.status === 503) return { off: true };   // the route is there only once team 2 switches it on
+    let body = null;
+    try { body = await res.json(); } catch (e) { body = null; }
+    if (!res.ok || !body || body.success === false || typeof body.reply !== 'string') {
+      if (body && body.error && /disabled|not enabled|off/i.test(String(body.error.code || body.error.message || body.error))) return { off: true };
+      throw Object.assign(new Error('no answer'), { status: res.status });
+    }
+    return { reply: body.reply, links: cleanLinks(body.links) };
+  }
+
+  /**
+   * One conversation: the greeting, what was asked and answered this visit, and while waiting, Giddy's thinking line. A panel shows `items` and
+   * calls send(); it is told of every change through onChange. One question at a time.
+   */
+  class Conversation {
+    constructor(opts = {}) {
+      this.opts = opts;
+      this.words = Object.assign({}, WORDS, opts.words || {});
+      this.fetch = opts.fetch || (typeof root.fetch === 'function' ? root.fetch.bind(root) : null);
+      try { this.store = opts.storage || root.sessionStorage || null; } catch (e) { this.store = null; }
+      this.said = [];
+      this.busy = false;
+      this.onChange = typeof opts.onChange === 'function' ? opts.onChange : null;
+    }
+
+    /** What a panel shows, top to bottom. */
+    get items() {
+      const list = [{ who: 'giddy', text: this.words.hello }, ...this.said];
+      if (this.busy) list.push({ who: 'giddy', text: this.words.thinking, note: true, thinking: true });
+      return list;
+    }
+
+    changed() { if (this.onChange) this.onChange(this.items); }
+
+    /** Ask one question. Resolves Giddy's answer (or the kind line that replaces it), or null when there was nothing to send or a question is still out. */
+    async send(text) {
+      text = String(text || '').trim();
+      if (this.busy || !text) return null;
+      if (text.length > MAX_CHARS) { const note = { who: 'giddy', text: this.words.tooLong, note: true }; this.said.push(note); this.changed(); return note; }
+      this.busy = true;
+      this.said.push({ who: 'me', text });
+      this.changed();
+      let item;
+      try {
+        const r = await ask({ url: this.opts.url, enabled: this.opts.enabled !== false, fetch: this.fetch, message: text, sessionId: sessionId(this.store, this.opts.rand) });
+        item = r.off ? { who: 'giddy', text: this.words.off, note: true } : { who: 'giddy', text: r.reply, links: r.links };
+      } catch (e) {
+        // No answer at all while the device is online: most likely the route is not switched on yet (it answers nothing until then), so say that kindly.
+        const online = !(root.navigator && root.navigator.onLine === false);
+        item = { who: 'giddy', text: e && e.status === undefined && online ? this.words.off : this.words.failed, note: true };
+      }
+      this.busy = false;
+      this.said.push(item);
+      this.changed();
+      return item;
+    }
+  }
+
+  const GiddyChatCore = { Conversation, ask, cleanLinks, sessionId, newSessionId, WORDS, MAX_CHARS, DEFAULT_URL };
+  root.GiddyChatCore = GiddyChatCore;
+  if (root.GBlinko) root.GBlinko.ChatCore = GiddyChatCore;
+})(globalThis);
