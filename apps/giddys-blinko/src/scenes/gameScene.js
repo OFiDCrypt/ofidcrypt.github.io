@@ -297,9 +297,26 @@
     /** The "?" beside the sync note: what the note means, in the notice drawer; a guest whose host offers accounts also gets the button to the Account drawer. */
     openSyncInfo(note) {
       if (this.state !== STATE.MENU || this.overlayOpen || !note) return;
-      const h = note.help, sign = h.signIn;
+      const h = note.help, sign = h.signIn, chat = this.chatPanel();
       this.notice.show(this.theme, { title: h.title, headline: h.headline, message: sign ? `${h.message} ${sign.line}` : h.message,
-        action: sign ? { label: sign.button, onClick: () => this.openDrawerScreen('profile') } : null });
+        action: sign ? { label: sign.button, onClick: () => this.openDrawerScreen('profile') } : null,
+        actions: chat ? [{ label: GB.CONFIG.chat.button, onClick: () => chat.open() }] : [] });
+    }
+
+    /**
+     * Ask Giddy (GB.GiddyChat, a plug-in): made the first time it is needed, in the colours in use each time it opens (GB.Tokens.dialogFor, as the
+     * account dialogs). null when it is switched off in the config or the file is not loaded.
+     */
+    chatPanel() {
+      const cfg = GB.CONFIG.chat;
+      if (!cfg || !cfg.enabled || !GB.GiddyChat) return null;
+      if (!this.chat) {
+        this.chat = GB.GiddyChat.create({ url: cfg.url, enabled: true, colours: () => {
+          const P = GB.Tokens.dialogFor(this);
+          return { bg: P.field, card: P.card, ink: P.ink, mut: P.body, line: P.accent, acc: P.accent, onAcc: P.onAccent };
+        } });
+      }
+      return this.chat;
     }
 
     startRound() {

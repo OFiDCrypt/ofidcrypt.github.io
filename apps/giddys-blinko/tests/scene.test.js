@@ -1612,3 +1612,23 @@ test('the share picture is drawn from the share card only: rank, board, period, 
   assert.equal(ocean.acc, '#5ab4f2', 'in the theme in use');
   assert.equal(GB.ShareArt.colours(null).acc, '#f5c542', "Blinko's own gold without tokens");
 });
+
+test('Ask Giddy: the "?" on the home sync note offers ASK GIDDY under the sign-in button, which opens the chat in the colours in use; switched off in the config, it is not offered', () => {
+  const { scene } = setup({ accounts: true });
+  let opened = 0, colours = null;
+  const create = GB.GiddyChat.create;
+  GB.GiddyChat.create = o => { colours = o.colours(); return { open: () => { opened++; }, close() {}, isOpen: false }; };
+  try {
+    const note = GB.SyncNote.describe({ source: 'phone', hasAccounts: true });
+    scene.openSyncInfo(note);
+    const chips = scene.notice.actionChips;
+    assert.equal(chips.length, 2, 'sign in, then ASK GIDDY');
+    press(chips[1].hit);
+    assert.equal(opened, 1);
+    assert.equal(colours.acc, GB.Tokens.dialogFor(scene).accent);
+    scene.notice.close();
+    GB.CONFIG.chat.enabled = false;
+    scene.openSyncInfo(note);
+    assert.equal(scene.notice.actionChips.length, 1, 'no chat button');
+  } finally { GB.GiddyChat.create = create; GB.CONFIG.chat.enabled = true; }
+});
