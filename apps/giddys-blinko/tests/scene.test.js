@@ -1613,7 +1613,7 @@ test('the share picture is drawn from the share card only: rank, board, period, 
   assert.equal(GB.ShareArt.colours(null).acc, '#f5c542', "Blinko's own gold without tokens");
 });
 
-test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left drawer, with the ASK GIDDY heading over the purple CHAT button; ASK A QUESTION turns the button into the text box; switched off, it is not offered', async () => {
+test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left drawer with the purple CHAT button; ASK A QUESTION turns the button into the text box with the ASK GIDDY heading over it; switched off, it is not offered', async () => {
   const { scene } = setup({ accounts: true });
   const L = scene.drawers.left, W = globalThis.GiddyChatCore.WORDS;
   const note = GB.SyncNote.describe({ source: 'phone', hasAccounts: true });
@@ -1626,14 +1626,12 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
   assert.ok(chat instanceof GB.ChatScreen);
   assert.ok(chat.isOpen && L.screen === chat, 'in the same left drawer');
   assert.equal(chat.topic, 'sync-note', 'kept for later: the small "?" can become help for its own section');
-  // Madden's design: no title in the header; ASK GIDDY pops up above the footer line, over the purple CHAT button that takes CLOSE's place
-  assert.equal(L.title.text, '');
-  assert.equal(L.headingText.text, 'ASK GIDDY');
-  assert.equal(L.headingT, 1, 'up');
+  // Madden's design: the drawer keeps its title; the purple CHAT button takes CLOSE's place; no heading tab until a question is being typed
+  assert.equal(L.title.text, 'Ask Giddy');
+  assert.equal(L.headingT, 0);
   assert.equal(L.backLabel.text, 'CHAT');
   assert.equal(L.foot.fill, GB.CONFIG.chat.footer.fill, 'purple, the same in every theme');
   assert.equal(L.foot.icon, 'chat');
-  assert.ok(L.heading.y < L.g.H - L.g.footH, 'its bottom on the footer line');
   assert.deepEqual(chat.bubbles.map(b => b.item.text), [W.hello]);
   // ASK A QUESTION (and the CHAT button) turn the button into the text box; sending turns it back and the answer comes in
   let box = null;
@@ -1648,8 +1646,13 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
     assert.equal(L.morphT, 1, 'the button became the box');
     assert.equal(L.backLabel.alpha, 0);
     assert.deepEqual(box.o.rect(), L.footRect(), 'laid over the button');
+    assert.equal(L.headingText.text, 'ASK GIDDY', 'the old question box\'s heading pops up over it');
+    assert.equal(L.headingT, 1);
+    assert.ok(L.heading.y < L.g.H - L.g.footH, 'above the footer line');
+    assert.equal(L.title.text, 'Ask Giddy', 'the drawer title stays');
     box.o.onSend('how do I win?'); box.close();
     assert.equal(L.morphT, 0, 'back to the CHAT button');
+    assert.equal(L.headingT, 0, 'and the heading goes back down');
     await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
     assert.deepEqual(chat.bubbles.map(b => [b.item.text, b.me]), [[W.hello, false], ['how do I win?', true], ['Tap the sky to drop a ball.', false]]);
     assert.equal(chat.linkChips.length, 1);

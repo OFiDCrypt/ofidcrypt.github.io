@@ -36,8 +36,8 @@
   const STAMP_TOP_PX = 5;   // the stamp's centre is this far below the top of its capital letters
   const UP_PX = 24;   // the header's back arrow (shown only when a screen was opened from another screen of the same drawer)
   const DEPTH = 13, TAB_DEPTH = 14;
-  // A screen may put its own button in CLOSE's place (`screen.footer`: Help's and Ask Giddy's purple CHAT) and a heading tab that pops up above the
-  // footer line over it (`screen.heading`: ASK GIDDY), as Trip Sheet's Cabin keypad heading does: 15 px bold, 9 / 22 / 12 px padding, top corners 16,
+  // A screen may put its own button in CLOSE's place (`screen.footer`: Help's and Ask Giddy's purple CHAT) and show a heading tab that pops up above the
+  // footer line over it (setHeading: ASK GIDDY while the player types a question), as Trip Sheet's Cabin keypad heading does: 15 px bold, 9 / 22 / 12 px padding, top corners 16,
   // a 2 px line border with no bottom edge, sliding up from behind the footer in 0.38 s on the core curve and back down the same way.
   const HEADING_PX = 15, HEADING_PAD = { x: 22, top: 9, bottom: 12 }, HEADING_RADIUS_PX = 16, HEADING_MS = 380;
   const MORPH_MS = 220;   // the footer button turning into the text box (Ask Giddy) and back
@@ -331,7 +331,7 @@
       this.root.setVisible(true);
       screen.tk = this.tokens; screen.cw = this.g.cw; screen.unit = this.upp;
       this.title.setText(screen.title || '');
-      this.setHeading(screen.heading || '', this.isOpen || this.p > 0);   // pops up in a drawer that is showing; already up when the drawer slides in with it
+      this.setHeading('', this.isOpen || this.p > 0);   // a heading tab belongs to the screen that raised it: down when another screen takes the drawer
     }
 
     /** The screen drew itself again (or for the first time): work out how far it scrolls and keep the scroll position inside it. */

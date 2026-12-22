@@ -3,10 +3,11 @@
  * What it says and asks comes from the shared core (src/chat/chatCore.js, GiddyChatCore.Conversation), the same one the website draws as a sheet
  * out of its lower nav (the site's own liquidity/chat/site-panel.js). This class only draws: Giddy's lines on the left in a card with the theme's line colour, the
  * player's on the right filled with the accent, each link Giddy sends as a chip under its line, and ASK A QUESTION at the end.
- * Madden's design (Dec 22): the ASK GIDDY heading is not in the drawer's header but a tab that pops up above the footer line (`heading`), over the
- * purple CHAT button that takes CLOSE's place (`footer`, the same button as in Help). ASK A QUESTION, or the button itself, turns the button into the
- * text box (GB.ChatInput over Drawer.footRect, with Drawer.setMorph) and back once the question is sent or put away. The drawer scrolls to the
- * newest line after each change. A host can pass `prompt` (words -> Promise<string|null>) to ask in its own box instead.
+ * Madden's design (Dec 22): the purple CHAT button takes CLOSE's place (`footer`, the same button as in Help). ASK A QUESTION, or the button itself,
+ * turns the button into the text box (GB.ChatInput over Drawer.footRect, with Drawer.setMorph), and the heading the old question box had (ASK GIDDY)
+ * pops up as a tab above the footer line over it (Drawer.setHeading), like Trip Sheet's Cabin keypad heading; both go back once the question is sent
+ * or put away. The drawer's own title stays in its header. The drawer scrolls to the newest line after each change. A host can pass `prompt`
+ * (words -> Promise<string|null>) to ask in its own box instead.
  */
 (function (GB) {
   'use strict';
@@ -25,9 +26,7 @@
       this.words = this.talk.words;
     }
 
-    get title() { return ''; }   // the heading is the tab over the footer button
-    /** The tab that pops up above the footer line: ASK GIDDY. */
-    get heading() { return String(this.words.title).toUpperCase(); }
+    get title() { return this.words.title; }
     /** The footer button: the purple CHAT button; here a tap starts a question. */
     get footer() { return ChatScreen.button(() => this.ask()); }
 
@@ -100,11 +99,12 @@
       const drawer = this.drawer, tk = this.tk || {}, f = ChatScreen.button();
       if (!GB.ChatInput || !drawer || !drawer.footRect) return null;
       drawer.setMorph(1);
+      drawer.setHeading(String(this.words.title).toUpperCase());   // the old question box's heading, now a tab over the text box
       this.box = GB.ChatInput.open({ scene: this.scene, rect: () => drawer.footRect(), placeholder: this.words.placeholder, max: globalThis.GiddyChatCore.MAX_CHARS, send: this.words.send,
         colours: { ink: tk.ink, acc: f.fill, onAcc: f.ink },
         onSend: text => { this.talk.send(text); },
-        onClose: () => { this.box = null; drawer.setMorph(0); } });
-      if (!this.box) drawer.setMorph(0, false);
+        onClose: () => { this.box = null; drawer.setMorph(0); drawer.setHeading(''); } });
+      if (!this.box) { drawer.setMorph(0, false); drawer.setHeading('', false); }
       return null;
     }
 
