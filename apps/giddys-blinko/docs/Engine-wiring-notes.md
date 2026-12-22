@@ -96,7 +96,7 @@ The exit control is a slim gold grip on the left end of the sky line: slide it a
 - On Madden's ask (Dec 22 03:43 UTC): a locked character on the home screen no longer shows the word LOCKED under its name (the dimmed portrait with its padlock already says it). The price pill sits a little lower (`PRICE_Y` 388 to 396 in `src/view/menuOverlay.js`) and pops on a tap the way LOCKED did (scale 1.25 back to 1, Back.easeOut), with the portrait's shake and rattle unchanged. The menu looks (Legacy, Liquidity, card back themes) do not draw this part, so one change covers them all.
 - Giddy's in-round sprite (`assets/themes/giddy/hero_sheet.png` and the fallback `hero.png`) had a light rim left from the white background it was cut from. Each outline pixel now takes the colour of the solid fur just inside it; the shape (alpha) is untouched. Same size and frames, so no code change.
 
-## Points window parity with Trip Sheet, and the copyable account id (side branch `blinko-points-window`, no build number yet)
+## Build 64: points window parity with Trip Sheet, and the copyable account id (side branch `blinko-points-window`)
 
 Team 2's note (on Madden's word, pasted by him Dec 22 04:21 UTC): Blinko keeps its own fun Account drawer, plus the three things Trip Sheet's Giddy's points window has. And Madden's "Add tap-to-copy" (04:25 UTC). All in Blinko's own drawer styles (chips, muted lines, the engine's themed dialogs), so every theme recolours them.
 
