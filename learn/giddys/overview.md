@@ -36,4 +36,4 @@ Giddy Tales is a series of chapter books and animated stories. The first book, *
 
 - X: [@Giddys_CA](https://x.com/giddys_ca) and [@GiddysBlinko](https://x.com/giddysblinko)
 - TikTok: [@Giddys_CA](https://www.tiktok.com/@Giddys_CA)
-- Questions: [me@ofidcrypt.com](mailto:me@ofidcrypt.com)
+- Questions: [hello@giddys.ca](mailto:hello@giddys.ca)

@@ -43,4 +43,4 @@ Giddy's gifts use the [e𝕏PB Bouncy Ball](/tokens/bouncy-ball) token, which is
 
 ## Need help?
 
-If a code doesn't work, email [me@ofidcrypt.com](mailto:me@ofidcrypt.com) with the product you bought. Don't include your code in a public post.
+If a code doesn't work, email [hello@giddys.ca](mailto:hello@giddys.ca) with the product you bought. Don't include your code in a public post.
