@@ -58,7 +58,7 @@
     .cards { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cc { display: grid; gap: 10px; align-content: start; }
     .cc-art { padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 16px; transition: transform 220ms ease; }
-    .cc-art:hover { transform: translateY(-3px) rotate(-1deg); }
+    @media (hover: hover) { .cc-art:hover { transform: translateY(-3px) rotate(-1deg); } } /* mouse only: a tap on a phone left the card tilted */
     .cc-art img { width: 100%; border-radius: 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
     .r-rare .cc-art img { box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.55), 0 14px 40px rgba(245, 197, 66, 0.25); }
     .r-uncommon .cc-art img { box-shadow: 0 0 0 2px rgba(196, 220, 245, 0.45), 0 14px 36px rgba(169, 205, 242, 0.18); }
