@@ -15,6 +15,10 @@
     "text": "You can look around and fill a cart. Checkout opens soon."
   },
   "priceNote": "Prices in CAD. GIDDY is priced in CAD from USDC.",
+  "distributor": {
+    "name": "Amazon",
+    "storeUrl": ""
+  },
   "products": [
     {
       "id": 1,
@@ -35,7 +39,8 @@
           "Includes a collectible card"
         ]
       ],
-      "desc": "A youth chapter book full of Giddy's magical adventures, printed with illustrations. Comes with a collectible card and a secret code for a digital gift."
+      "desc": "A youth chapter book full of Giddy's magical adventures, printed with illustrations. Comes with a collectible card and a secret code for a digital gift.",
+      "distributorUrl": ""
     },
     {
       "id": 2,
@@ -48,7 +53,8 @@
           "Space First Edition pack"
         ]
       ],
-      "desc": "Signature bouncy balls inspired by the planets. Durable, high bounce and glow in the dark. Collect every design."
+      "desc": "Signature bouncy balls inspired by the planets. Durable, high bounce and glow in the dark. Collect every design.",
+      "distributorUrl": ""
     },
     {
       "id": 3,
@@ -61,7 +67,8 @@
           "Teleport design"
         ]
       ],
-      "desc": "A soft adult T-shirt with the Teleport design in a bright print."
+      "desc": "A soft adult T-shirt with the Teleport design in a bright print.",
+      "distributorUrl": ""
     },
     {
       "id": 4,
@@ -74,7 +81,8 @@
           "Front cover"
         ]
       ],
-      "desc": "A colouring book that comes with crayons and hidden codes for digital gifts."
+      "desc": "A colouring book that comes with crayons and hidden codes for digital gifts.",
+      "distributorUrl": ""
     }
   ],
   "shipping": {

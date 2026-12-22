@@ -7,6 +7,7 @@ import { esc, money, keep } from './format.js';
 import { createCart } from './cart.js';
 import { initSheets, openSheet, closeSheet, openSheetId, onSheetChange } from './sheets.js';
 import { createCheckout } from './checkout.js';
+import { createDistributor } from './distributor.js';
 
 const $ = (id) => document.getElementById(id);
 const root = document.querySelector('[data-store]');
@@ -30,7 +31,6 @@ $('heroImg').src = store.hero.image;
 $('heroImg').alt = store.hero.alt;
 $('heroTitle').textContent = store.hero.title;
 $('heroText').textContent = store.hero.text;
-$('priceNote').textContent = store.priceNote || '';
 
 const NOTICE_KEY = `lq-notice-${store.id}`;
 if (store.notice && !open && keep('local', NOTICE_KEY) !== 'off') {
@@ -44,14 +44,39 @@ if ($('promos')) $('promos').innerHTML = (store.promos || []).map((p) =>
     `<a class="promo" href="${esc(p.href)}"${/^https?:/.test(p.href) ? ' target="_blank" rel="noopener sponsored"' : ''}><img src="${esc(p.img)}" alt="${esc(p.alt)}" width="800" height="99" loading="lazy"></a>`).join('');
 if ($('promoGroup')) $('promoGroup').hidden = !(store.promos || []).length;
 
-$('products').innerHTML = products.filter((p) => !p.hidden).map((p) => `
+// ---------- products, and where they are bought (here, or the optional distributor) ----------
+const dist = createDistributor(store, renderBuy);
+// A product with no address there yet (nor a store address) shows Coming soon, switched off
+const awayLink = (p, cls, id = '') => dist.urlOf(p)
+    ? `<a class="${cls}"${id} href="${esc(dist.urlOf(p))}" target="_blank" rel="noopener">Buy on ${esc(dist.name)}</a>`
+    : `<button class="${cls}"${id} type="button" disabled>Coming soon on ${esc(dist.name)}</button>`;
+
+function renderBuy() {
+    const away = dist.away();
+    $('products').innerHTML = products.filter((p) => !p.hidden).map((p) => `
     <article class="card pcard">
       <button class="pic" type="button" data-product="${p.id}" aria-label="See ${esc(p.title)}"><img src="${esc(p.pics[0][0])}" alt="" width="640" height="640" loading="lazy"></button>
       <span class="kind">${esc(p.kind)}</span>
       <h3>${esc(p.title)}</h3>
       <div class="price">${fmt(p.price)}</div>
-      <button class="btn btn-primary" type="button" data-add="${p.id}">Add to cart</button>
+      ${away ? awayLink(p, 'btn') : `<button class="btn btn-primary" type="button" data-add="${p.id}">Add to cart</button>`}
     </article>`).join('');
+    $('buySwitch').hidden = !dist.on;
+    $('buySwitch').textContent = away ? 'Buy here instead' : `Also on ${dist.name}`;
+    $('buySwitch').setAttribute('aria-pressed', String(away));
+    const keepsCart = 'Your cart here stays as it is.';
+    $('priceNote').innerHTML = !away ? esc(store.priceNote || '')
+        : dist.storeUrl
+        ? `These open ${esc(dist.name)} in a new tab, where ${esc(dist.name)} sets the price and delivery. ${keepsCart} <a href="${esc(dist.storeUrl)}" target="_blank" rel="noopener">See all of ${esc(store.name)} on ${esc(dist.name)}</a>`
+        : `${esc(store.name)} on ${esc(dist.name)} <span class="badge badge-soon">Coming soon</span> ${keepsCart}`;
+    if (shownId != null) showBuy(byId.get(shownId));
+}
+function showBuy(p) {
+    const away = dist.away();
+    $('pAdd').hidden = away;
+    $('pAway').hidden = !away;
+    if (away) $('pAway').outerHTML = awayLink(p, 'btn btn-primary', ' id="pAway"');
+}
 
 // ---------- toast ----------
 let toastTimer;
@@ -74,6 +99,7 @@ function showProduct(id) {
     $('pH').textContent = p.title;
     $('pPrice').textContent = fmt(p.price);
     $('pDesc').textContent = p.desc;
+    showBuy(p);
     openSheet('product');
 }
 $('gallery').addEventListener('scroll', (e) => {
@@ -118,6 +144,7 @@ document.addEventListener('click', (e) => {
     let el;
     if ((el = t.closest('[data-add]'))) { cart.add(+el.dataset.add); bubbleOff = false; keep('session', BUBBLE_KEY, null); return say(`${byId.get(+el.dataset.add).title} added`); }
     if ((el = t.closest('[data-product]'))) return showProduct(+el.dataset.product);
+    if (t.closest('#buySwitch')) { dist.set(!dist.away()); return say(!dist.away() ? 'Back to buying here' : dist.storeUrl ? `Buy buttons now open ${dist.name}` : `${dist.name} links are coming soon`); }
     if (t.closest('#pAdd')) { cart.add(shownId); say(`${byId.get(shownId).title} added`); return closeSheet(); }
     if ((el = t.closest('[data-q]'))) return cart.change(+el.dataset.q, +el.dataset.d);
     if (t.closest('#clear')) { cart.clear(); return say('Cart cleared'); }
@@ -129,6 +156,7 @@ document.addEventListener('click', (e) => {
 });
 
 initSheets($('scrim'));
+renderBuy();
 
 // ---------- checkout (loaded only when it can open) ----------
 if (open) {

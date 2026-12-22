@@ -12,6 +12,7 @@
 .label { font-size: 14px; color: var(--ink-soft); font-weight: 600; }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--ink-soft); cursor: pointer; border-radius: 12px; font-size: 24px; line-height: 1; }
 .linkbtn { background: none; border: 0; padding: 8px 4px; color: var(--ink-soft); font: 500 14px/1 var(--font); text-decoration: underline; cursor: pointer; }
+.ghead .linkbtn { flex: none; }
 
 /* Header cart button */
 .cartbtn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font: 600 15px/1 var(--font); }
