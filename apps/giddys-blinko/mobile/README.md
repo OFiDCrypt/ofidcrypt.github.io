@@ -26,7 +26,8 @@ The store apps wrap the same game files as the website. Decisions are in `../doc
 ## Cloud builds (no Mac needed)
 - **Android:** `.github/workflows/giddys-blinko-android.yml` runs the game's tests and builds a debug APK on every pull request that touches
   the game, or by hand from the Actions tab. The APK is kept as a download on the run for 14 days. It installs on a phone with
-  "install unknown apps" on; it is not the Play Store file (that needs the upload key, added later as repository secrets).
+  "install unknown apps" on. The same run also builds the release bundle unsigned, to check it; the signed Play Store bundle
+  comes from Codemagic (see "Google Play internal testing" below).
 - **iOS:** `codemagic.yaml` (repository root) builds, signs with the App Store Connect API key stored in Codemagic and sends the build to
   TestFlight. Its header lists the four things to set up first. It only runs when started by hand.
 
