@@ -26,6 +26,16 @@
     items.forEach((el) => el.classList.add("is-in"));
   }
 
+  // Every footer gets a small Docs link (one place for all pages), before Privacy, unless the page already has one.
+  const fnav = document.querySelector(".footer nav");
+  if (fnav && !fnav.querySelector('a[href^="https://docs.ofidcrypt.com"]')) {
+    const docs = document.createElement("a");
+    docs.href = "https://docs.ofidcrypt.com/";
+    docs.textContent = "Docs";
+    const privacy = [...fnav.querySelectorAll("a")].find((x) => /privacy/i.test(x.textContent));
+    fnav.insertBefore(docs, privacy || null);
+  }
+
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 }
