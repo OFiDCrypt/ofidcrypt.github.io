@@ -4,7 +4,12 @@
  * (mount options profile / onEvent / onAction / leaderboard / nextRound / serverUrl, and game.setProfile / setUnlocked / setThemes).
  * Spec: HOOKS.md and BLINKO-ENGINE-PLAN.md in OFiDCrypt/trip-sheet (branch duet-notes). The engine's routes live under /v1.
  *
- *   const engine = GB.EngineHost.create({ client: 'web' | 'ios' | 'android', onAction: previous hook (optional), storage, fetch, ui });
+ *   const engine = GB.EngineHost.create({ client: 'web' | 'ios' | 'android', onAction: previous hook (optional), storage, fetch, ui, accountsUrl });
+ *
+ * accountsUrl (or GB.CONFIG.engine.accountsUrl): the account service. When set, the Account drawer adds SIGN IN WITH EMAIL: a code emailed to
+ * the player signs in to the account service, which gives a 60-second token the points engine accepts (POST /v1/auth/account), so this phone's
+ * guest points join the account and the same email reaches them from any app. The account session is ended straight away; only the engine's
+ * session is kept, as with the other ways in. Without it nothing changes.
  *   const game = GiddysBlinko.mount(el, { ...options, ...engine.options });
  *   engine.attach(game);
  *
@@ -147,6 +152,7 @@
     opts = opts || {};
     const cfg = GB.CONFIG.engine || {};
     const base = String(opts.url || cfg.url || '').replace(/\/+$/, '');
+    const accountsUrl = String(opts.accountsUrl || cfg.accountsUrl || '').replace(/\/+$/, '');
     const client = cleanClient(opts.client);
     const doFetch = opts.fetch || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
     const now = opts.now || (() => Date.now());
@@ -328,6 +334,61 @@
       catch (e) { await ui.show({ title: 'Code not accepted', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Codes last 10 minutes and work once. Make a new one in Trip Sheet.' }); }
     }
 
+    // ---- sign in with an email account (the account service), joined to the points engine ----
+
+    async function accountCall(method, path, body, token) {
+      if (!doFetch || !accountsUrl) throw new EngineError(0, 'network', 'No connection');
+      const headers = { 'Content-Type': 'application/json', 'X-App': 'blinko', 'X-Client': client };
+      if (token) headers.Authorization = 'Bearer ' + token;
+      let res;
+      try { res = await doFetch(accountsUrl + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); }
+      catch (e) { throw new EngineError(0, 'network', 'No connection'); }
+      let json = null;
+      try { json = await res.json(); } catch (e) { /* no body */ }
+      if (res.ok) return json || {};
+      const err = (json && json.error) || {};
+      throw new EngineError(res.status, err.code, err.message, json);
+    }
+
+    const NO_CONNECTION = 'No connection. Try again when you are online.';
+
+    async function emailSignIn() {
+      const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code.', placeholder: 'you@example.com', ok: 'SEND CODE' });
+      if (typed === null) return;
+      const email = String(typed).trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { await ui.show({ title: 'Check the email', body: 'That does not look like an email address.' }); return; }
+      try { await accountCall('POST', '/v1/auth/email/start', { email }); }
+      catch (e) { await ui.show({ title: 'Could not send the code', body: e.status === 0 ? NO_CONNECTION : (e.message || 'Try again in a moment.') }); return; }
+      let acct = null;
+      for (let tries = 0; tries < 3 && !acct; tries++) {
+        const c = await ui.prompt({ title: 'Check your email', body: `Type the 6-digit code we sent to ${email}.`, placeholder: '123456', ok: 'SIGN IN' });
+        if (c === null) return;
+        try { acct = await accountCall('POST', '/v1/auth/email/verify', { email, code: String(c).replace(/\D/g, '') }); }
+        catch (e) {
+          if (e.code === 'wrong_code' || e.code === 'bad_code') { await ui.show({ title: 'Code not accepted', body: e.message || 'Check the email and try again.' }); continue; }
+          await ui.show({ title: 'Not signed in', body: e.status === 0 ? NO_CONNECTION : (e.message || 'Try again in a moment.') }); return;
+        }
+      }
+      if (!acct) return;
+      try {
+        if (!access && (state.refreshToken || state.playerKey)) await restore();   // a guest with points on this phone: they join the account
+        const t = await accountCall('POST', '/v1/engine/token', {}, acct.accessToken);
+        const ans = await request('POST', '/v1/auth/account', { token: t.token });
+        state.playerKey = ans.playerKey || null;   // the email is the way back in now, not this phone's key
+        takeSession(ans);
+      } catch (e) {
+        await ui.show(e.code === 'account_has_player'
+          ? { title: 'This email already has points', body: 'Your email account has its own points. Sign in with it on a new phone, or use Link another app to join the two.' }
+          : { title: 'Not signed in', body: e.status === 0 ? NO_CONNECTION : 'The points server did not answer. Try again in a moment.' });
+        return;
+      } finally {
+        accountCall('POST', '/v1/auth/signout', {}, acct.accessToken).catch(() => {});   // only the engine's session stays on this phone
+      }
+      if (!me) { try { await refreshMe(); } catch (e) { /* filled by the next call */ } }
+      afterSignIn();
+      await ui.show({ title: 'Signed in', body: 'Your points now follow your email. Sign in with it in any of our apps.' });
+    }
+
     async function showLinkCode() {
       try { const r = await request('POST', '/v1/link/code', {}); await ui.show({ title: 'Link another app', body: 'Type this code in the other app within 10 minutes.', big: prettyCode(r.code), copy: r.code }); }
       catch (e) { await ui.show({ title: 'Could not make a code', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' }); }
@@ -499,6 +560,7 @@
       if (name === 'sign-in') {
         if (data.provider === 'new') { startAccount(); return true; }
         if (data.provider === 'trip-sheet') { enterCode(); return true; }
+        if (data.provider === 'email' && accountsUrl) { emailSignIn(); return true; }
       } else if (name === 'link-code') { showLinkCode(); return true; }
       else if (name === 'delete-account') { deleteAccount(); return true; }
       else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
@@ -532,10 +594,11 @@
     function stop() { stopped = true; if (typeof removeEventListener === 'function') { removeEventListener('online', onOnline); removeEventListener('offline', onOffline); } }
 
     return {
-      options: { profile: null, accounts: true, onAction, onEvent, leaderboard, nextRound, serverUrl: base ? base + '/health' : undefined },
+      options: Object.assign({ profile: null, accounts: true, onAction, onEvent, leaderboard, nextRound, serverUrl: base ? base + '/health' : undefined },
+        accountsUrl ? { signInWith: ['new', 'email', 'trip-sheet'] } : {}),
       attach, stop,
       // exposed for the tests and for a store app's own wrapper
-      api: { request, restore, loadCatalog, toggleBoards, changeName, startAccount, enterCode, showLinkCode, deleteAccount, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client },
+      api: { request, restore, loadCatalog, toggleBoards, changeName, startAccount, enterCode, emailSignIn, showLinkCode, deleteAccount, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client },
     };
   }
 
