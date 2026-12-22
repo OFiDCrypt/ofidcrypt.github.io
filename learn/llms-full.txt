@@ -292,7 +292,7 @@ Giddy Tales is a series of chapter books and animated stories. The first book, *
 
 - X: [@Giddys_CA](https://x.com/giddys_ca) and [@GiddysBlinko](https://x.com/giddysblinko)
 - TikTok: [@Giddys_CA](https://www.tiktok.com/@Giddys_CA)
-- Questions: [me@ofidcrypt.com](mailto:me@ofidcrypt.com)
+- Questions: [hello@giddys.ca](mailto:hello@giddys.ca)
 
 # Giddy's Shop
 Source: https://docs.ofidcrypt.com/giddys/shop
@@ -329,7 +329,7 @@ When checkout opens, Giddy's Shop plans to take community tokens on Solana, with
 Giddy's products come with a digital gift, usually as a code inside. See [Redeem a digital gift](/microeconomies/digital-gifts) for how to claim it.
 
 ::: info
-Questions about an order or a product: [me@ofidcrypt.com](mailto:me@ofidcrypt.com).
+Questions about an order or a product: [hello@giddys.ca](mailto:hello@giddys.ca).
 :::
 
 # Giddy's Blinko
@@ -436,7 +436,7 @@ Giddy's gifts use the [e𝕏PB Bouncy Ball](/tokens/bouncy-ball) token, which is
 
 ## Need help?
 
-If a code doesn't work, email [me@ofidcrypt.com](mailto:me@ofidcrypt.com) with the product you bought. Don't include your code in a public post.
+If a code doesn't work, email [hello@giddys.ca](mailto:hello@giddys.ca) with the product you bought. Don't include your code in a public post.
 
 # The OFiDCrypt tokens
 Source: https://docs.ofidcrypt.com/tokens/overview

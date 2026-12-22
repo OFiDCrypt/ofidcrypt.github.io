@@ -167,7 +167,10 @@ function readPage(path) {
   return { path, file, meta, body: src.slice(m[0].length).trim() };
 }
 
-const order = nav.groups.flatMap((g) => g.pages.map((p) => ({ ...p, group: g.title })));
+// Contact address in each page's footer line: a page's own "contact:" front matter, else its nav group's
+// "contact" (Giddy's pages use hello@giddys.ca), else the OFiDCrypt address.
+const DEFAULT_CONTACT = 'me@ofidcrypt.com';
+const order = nav.groups.flatMap((g) => g.pages.map((p) => ({ ...p, group: g.title, contact: g.contact })));
 
 // Main sites: the same links top of the sidebar and the phone menu
 const mainSites = () => '<p class="side-group">Main sites</p><a href="https://www.ofidcrypt.com/">OFiDCrypt home</a><a href="https://giddys.ca/">Giddy\'s home</a><a href="https://blog.ofidcrypt.com/">OFiDCrypt Blog</a>';
@@ -246,7 +249,7 @@ function template(page, html, toc, { prefix, url, prevNext }) {
 ${html}
       </div>
       <nav class="prev-next" aria-label="More pages">${pn}</nav>
-      <p class="doc-meta"><a href="${esc(prefix + page.path)}.md">View this page as Markdown</a> · Questions: <a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>
+      <p class="doc-meta"><a href="${esc(prefix + page.path)}.md">View this page as Markdown</a> · Questions: <a href="mailto:${esc(page.contact)}">${esc(page.contact)}</a></p>
     </main>
     ${tocHtml}
   </div>
@@ -278,7 +281,10 @@ function write(rel, text) {
 }
 
 export function build() {
-  const pages = order.map((p) => ({ ...readPage(p.path), label: p.label, group: p.group }));
+  const pages = order.map((p) => {
+    const page = readPage(p.path);
+    return { ...page, label: p.label, group: p.group, contact: page.meta.contact || p.contact || DEFAULT_CONTACT };
+  });
   const index = [];
   const full = [];
   const urls = [];
