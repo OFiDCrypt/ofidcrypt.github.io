@@ -1,13 +1,15 @@
 /* Liquidity plug-in slot: the lower nav's Ask Giddy button.
    Off (today): the button stays a plain link to the docs, as it is now.
-   On: a tap opens the shared help chat module (the same one Giddy's Blinko uses) instead.
+   On: a tap opens the site's help chat panel instead. The panel is the site's own presentation (slides out of the
+   lower nav, Trip Sheet style) built on the shared chat core that Giddy's Blinko also uses; the game keeps its own
+   side-drawer presentation on the same core.
    The switch and the module's address live here only, so every page with the lower nav behaves the same.
    Module contract: export function mount({ anchor, page }) returning { open(), close(), isOpen() }.
    anchor is the lower nav: the panel slides up out of its top edge (Trip Sheet style), inset to where the nav's corners curve. */
 (() => {
   const ASK_GIDDY = {
     on: false, // turn on only once the chat module is shared and the chat route is switched on
-    module: "/liquidity/chat/chat.js", // shared help chat module (not built yet)
+    module: "/liquidity/chat/site-panel.js", // the site's panel on the shared chat core (not built yet)
   };
   const link = document.querySelector(".tabs [data-ask-giddy]");
   if (!link || !ASK_GIDDY.on) return;
