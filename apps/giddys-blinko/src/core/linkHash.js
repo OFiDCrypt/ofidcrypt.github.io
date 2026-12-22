@@ -7,8 +7,12 @@
  * any other script, the service worker or a share could see it. It is kept in memory only, never saved.
  *
  *   GB.LinkHash.read(win)       takes a token from win.location.hash (if any) and clears it; done once at load below
- *   GB.LinkHash.offer(token)    a token from the frame bridge
- *   GB.LinkHash.onToken(fn)     the engine host's handler: gets the waiting token now, and any later one
+ *   GB.LinkHash.offer(token, done)   a token from the frame bridge (done(ok) tells Trip Sheet how it went)
+ *   GB.LinkHash.onToken(fn)     the engine host's handler fn(token, done): gets the waiting token now, and any later one
+ *
+ * FOLLOW THE HOST (Blinko inside Trip Sheet): the frame bridge asks GB.LinkHash.host for this game's account when Trip Sheet asks
+ * (account_query), and passes it Trip Sheet's sign-in code (sign_in). src/linkFlow.js fills GB.LinkHash.host while
+ * CONFIG.links.followHost is on; with it off, or before the engine host is ready, host is null and the bridge ignores both.
  */
 (function (GB) {
   'use strict';
@@ -30,16 +34,17 @@
     return TOKEN.test(token || '') ? token : (token ? 'bad' : null);
   }
 
-  function offer(token) {
+  let pendingDone = null;
+  function offer(token, done) {
     if (!token) return;
-    if (handler) { const h = handler; Promise.resolve().then(() => h(token)); } else pending = token;
+    if (handler) { const h = handler; Promise.resolve().then(() => h(token, done)); } else { pending = token; pendingDone = done || null; }
   }
 
   function onToken(fn) {
     handler = typeof fn === 'function' ? fn : null;
-    if (handler && pending) { const t = pending; pending = null; offer(t); }
+    if (handler && pending) { const t = pending, d = pendingDone; pending = null; pendingDone = null; offer(t, d); }
   }
 
-  GB.LinkHash = { read, offer, onToken, isToken: t => TOKEN.test(String(t || '')), TOKEN };
+  GB.LinkHash = { read, offer, onToken, isToken: t => TOKEN.test(String(t || '')), TOKEN, host: null };
   if (typeof window !== 'undefined' && window.location) offer(read(window));   // at load, before any other script
 })(globalThis.GBlinko = globalThis.GBlinko || {});

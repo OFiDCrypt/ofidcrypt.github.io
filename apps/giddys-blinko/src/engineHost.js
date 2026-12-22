@@ -587,8 +587,9 @@
 
     // ---- linking apps (src/linkFlow.js): an incoming link token (#link= or the frame bridge), and the Link apps window ----
 
-    const links = GB.LinkFlow ? GB.LinkFlow.create({ request, takeSession, signedIn, restore, refreshMe, startAccount, showCode: showLinkCode,
-      show: s => ui.show(s), confirm: s => ui.confirm(s), tokens: () => tokensFn(), appsUrl: cfg.links || (GB.CONFIG.links || {}), open: opts.openUrl }) : null;
+    const linkCfg = GB.CONFIG.links || {};
+    const links = GB.LinkFlow ? GB.LinkFlow.create({ request, takeSession, signedIn, restore, refreshMe, startAccount, afterSignIn, me: () => me, followHost: linkCfg.followHost !== false, showCode: showLinkCode,
+      show: s => ui.show(s), confirm: s => ui.confirm(s), tokens: () => tokensFn(), appsUrl: { 'trip-sheet': linkCfg.tripSheet }, open: opts.openUrl }) : null;
 
     // ---- wiring ----
 
@@ -600,7 +601,7 @@
       if (typeof addEventListener === 'function') { addEventListener('online', onOnline); addEventListener('offline', onOffline); }
       if (!signedIn() && state.lastProfile && (state.playerKey || state.refreshToken)) { shown = state.lastProfile; pushProfile(); }   // the account as last synced, until the engine answers
       restore().then(ok => { if (!ok && shown) { offline = true; pushProfile(); } });   // no answer: the last synced numbers stay, marked "Last synced"
-      if (links && GB.LinkHash) GB.LinkHash.onToken(t => links.accept(t));   // a link from Trip Sheet waiting since load (or one that arrives later)
+      if (links && GB.LinkHash) GB.LinkHash.onToken((t, done) => links.accept(t).then(ok => { if (done) done(ok); }));   // a link from Trip Sheet waiting since load (or one that arrives later)
       return { stop };
     }
     function stop() { stopped = true; if (typeof removeEventListener === 'function') { removeEventListener('online', onOnline); removeEventListener('offline', onOffline); } }

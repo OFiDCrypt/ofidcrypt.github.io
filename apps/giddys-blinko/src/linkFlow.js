@@ -15,8 +15,15 @@
  * address; a phone that has a store app which claims that address (an Android App Link or an iOS Universal Link) opens the app instead, and
  * every other phone opens the website. There is no guessing, timer or custom scheme.
  *
- *   const links = GB.LinkFlow.create({ request, takeSession, signedIn, restore, startAccount, refreshMe, showCode, tokens, appsUrl, open });
- *   links.accept(token)  links.sheet()
+ *   Inside Trip Sheet (follow the host, CONFIG.links.followHost): the game in Trip Sheet's drawer keeps its own storage, apart from Blinko's own
+ *   site, so without this a player would link twice. When Trip Sheet asks (frame bridge account_query, only from its own addresses), account()
+ *   says which account this game is on. If that isn't Trip Sheet's, Trip Sheet sends its sign-in code and signIn(code) signs this game in to
+ *   Trip Sheet's account with nothing to type: a guest at once, a game account with nothing in it is swapped (the engine allows that). A game
+ *   account that has points is never swapped: the engine refuses (code_signs_in_only), and Trip Sheet sends a link token instead, which shows
+ *   the confirm above. Set followHost: false to turn this off; links and codes still work.
+ *
+ *   const links = GB.LinkFlow.create({ request, takeSession, signedIn, restore, startAccount, refreshMe, afterSignIn, me, showCode, tokens, appsUrl, open, followHost });
+ *   links.accept(token)  links.sheet()  links.account()  links.signIn(code)
  */
 (function (GB) {
   'use strict';
@@ -245,7 +252,34 @@
       } catch (e) { await o.show({ title: 'Could not link', body: e.status === 0 ? 'No connection. Try again when you are online.' : e.code === 'rate_limited' ? 'Too many links in the last hour. Try again later.' : 'Try again in a moment.' }); }
     }
 
-    return { accept, sheet: sheetNow, linkOut, unlink, _linkError: linkError };
+    // ---- follow the host: Blinko inside Trip Sheet uses Trip Sheet's account ----
+
+    /** Which account this game is on: { id, progress } (id null for a guest), for Trip Sheet's account_query. */
+    async function account() {
+      await o.restore();
+      if (!o.signedIn()) return { id: null, progress: false };
+      const m = (o.me && o.me()) || {}, p = m.profile || {}, g = m.games && m.games.blinko;
+      const progress = (p.points || 0) > 0 || (m.lifetimePoints || 0) > 0 || !!(g && g.rounds) || (Array.isArray(m.unlockedIds) && m.unlockedIds.length > 0);
+      return { id: p.id || null, progress };
+    }
+
+    /** Trip Sheet's sign-in code: this game joins Trip Sheet's account with nothing to type. Never replaces a game account that has points. */
+    async function signIn(code) {
+      code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length !== 6) return { ok: false, reason: 'bad_code' };
+      await o.restore();
+      const before = await account();
+      if (before.progress) return { ok: false, reason: 'has_progress' };   // Trip Sheet then sends a link token: the player confirms
+      try { o.takeSession(await o.request('POST', '/v1/link/redeem', { code })); }
+      catch (e) { return { ok: false, reason: e.code === 'code_signs_in_only' ? 'has_progress' : e.status === 0 ? 'offline' : 'refused' }; }
+      if (o.afterSignIn) o.afterSignIn();
+      await o.refreshMe().catch(() => {});
+      return { ok: true, reason: null };
+    }
+
+    if (o.followHost !== false && GB.LinkHash) GB.LinkHash.host = { account, signIn };
+
+    return { accept, sheet: sheetNow, linkOut, unlink, account, signIn, _linkError: linkError };
   }
 
   GB.LinkFlow = { create, domSheet, linkError };

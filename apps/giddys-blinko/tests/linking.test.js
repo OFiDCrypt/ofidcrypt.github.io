@@ -113,10 +113,18 @@ function fakeEngine() {
   const card = id => { const p = E.players[id]; return { name: p.name, ending: id.slice(-4).toUpperCase(), apps: [...new Set(Object.values(E.ids).filter(i => i.pid === id).map(i => i.app))], points: p.points, hasProgress: p.points > 0 }; };
   E.mint = (pid, forApp, from) => { const t = 'lt_' + String(++E.n).padStart(43, 'x'); E.tokens[t] = { pid, forApp, from, exp: E.now + 300000 }; return t; };
   E.session = { pid: null, identity: null, app: 'blinko' };
+  E.code = pid => { const c = 'C' + String(++E.n).padStart(5, '7'); (E.codes = E.codes || {})[c] = { pid }; return c; };
   E.request = async (method, p, body) => {
     E.calls.push(`${method} ${p}`);
     const s = E.session;
     if (p === '/v1/apps') return { apps: [{ id: 'blinko', name: 'Giddy\u2019s Blinko' }, { id: 'trip-sheet', name: 'Trip Sheet' }] };
+    if (p === '/v1/link/redeem' && body.code) {   // a sign-in code: signs in, never merges; an account with points is refused
+      const c = E.codes && E.codes[body.code];
+      if (!c || c.used) throw err(400, 'bad_link_code');
+      if (s.pid && s.pid !== c.pid && E.players[s.pid].points > 0) throw err(409, 'code_signs_in_only');
+      c.used = true; s.pid = c.pid; s.identity = E.identity(c.pid, 'blinko');
+      return { playerKey: 'code-key', accessToken: 'acc2', refreshToken: 'ref2' };
+    }
     if (!s.pid) throw err(401, 'not_signed_in');
     const open = tk => {
       const t = E.tokens[tk];
@@ -177,7 +185,8 @@ function flow(E, answers, more) {
   const shown = [], opened = [];
   const links = GB.LinkFlow.create(Object.assign({ request: E.request, sheet, signedIn: () => !!E.session.pid, restore: async () => !!E.session.pid,
     startAccount: async () => { E.session.pid = E.player('Guest', 0); E.session.identity = E.identity(E.session.pid, 'blinko'); },
-    takeSession: r => { E.taken = r; }, refreshMe: async () => {}, showCode: () => shown.push({ code: true }),
+    takeSession: r => { E.taken = r; }, refreshMe: async () => {}, showCode: () => shown.push({ code: true }), afterSignIn: () => { E.after = (E.after || 0) + 1; },
+    me: () => (E.session.pid && E.players[E.session.pid] ? { profile: { id: E.session.pid, points: E.players[E.session.pid].points } } : null),
     show: async s => { shown.push(s); }, confirm: async () => true, appsUrl: { 'trip-sheet': 'https://trip-sheet-app.pages.dev/' }, open: u => opened.push(u) }, more || {}));
   return { links, sheet, shown, opened };
 }
@@ -259,4 +268,84 @@ test('Link apps: the list with UNLINK (not this game), LINK TRIP SHEET opens Tri
   assert.equal(f.shown.find(x => x.title === 'Unlinked').body, 'Trip Sheet (web) is no longer on this account.');
   f = flow(E, ['SHOW A SIGN-IN CODE']); await f.links.sheet(); await new Promise(r => setTimeout(r, 10));
   assert.deepEqual(f.shown[0], { code: true });
+});
+
+// ---- follow the host: Blinko inside Trip Sheet uses Trip Sheet's account ----
+
+test('account hand-offs (link, account_query, sign_in) are taken only from Trip Sheet\u2019s own addresses', async () => {
+  const run = async origin => {
+    const f = frame(origin), asked = [], links = [];
+    const host = { account: async () => { asked.push('account'); return { id: 'p9', progress: false }; }, signIn: async c => { asked.push('sign_in ' + c); return { ok: true }; } };
+    GB.FrameBridge.connect(f.win, () => {}, () => {}, { hosts: ['https://app.trip-sheet.com', 'https://*.giddys.ca'], identityHosts: ['https://app.trip-sheet.com'], host, link: t => links.push(t) });
+    f.deliver({ target: 'giddys-blinko', type: 'account_query' }, origin);
+    f.deliver({ target: 'giddys-blinko', type: 'sign_in', code: 'ABC234' }, origin);
+    f.deliver({ target: 'giddys-blinko', type: 'link', token: TOKEN }, origin);
+    await new Promise(r => setTimeout(r, 5));
+    return { asked, links, sent: f.posted.map(p => p[0].type) };
+  };
+  const site = await run('https://shop.giddys.ca');   // may frame the game, but may not hand it an account
+  assert.deepEqual(site, { asked: [], links: [], sent: [] });
+  const ts = await run('https://app.trip-sheet.com');
+  assert.deepEqual(ts.asked, ['account', 'sign_in ABC234']);
+  assert.deepEqual(ts.links, [TOKEN]);
+  assert.deepEqual(ts.sent.sort(), ['account', 'sign_in_result']);
+});
+
+test('inside Trip Sheet: a guest takes Trip Sheet\u2019s sign-in code with nothing to type, and says which account it is on', async () => {
+  const E = fakeEngine();
+  const trip = E.player('Driver Dee', 4000, ['trip-sheet']);
+  const f = flow(E, []);
+  assert.deepEqual(await f.links.account(), { id: null, progress: false });
+  assert.deepEqual(await f.links.signIn(E.code(trip)), { ok: true, reason: null });
+  assert.equal(E.session.pid, trip, 'the game is on Trip Sheet\u2019s account');
+  assert.equal(E.taken.playerKey, 'code-key'); assert.equal(E.after, 1);
+  assert.equal(f.sheet.screens.length + f.shown.length, 0, 'no screen, nothing to type');
+  assert.equal((await f.links.account()).id, trip);
+});
+
+test('inside Trip Sheet: an empty game account is swapped; one with points is never swapped (the link confirm is for that)', async () => {
+  let { E, trip } = twoAccounts(4000, 0);
+  assert.deepEqual(await flow(E, []).links.signIn(E.code(trip)), { ok: true, reason: null });
+  assert.equal(E.session.pid, trip);
+  ({ E, trip } = twoAccounts(4000, 900));
+  const me = E.session.pid, code = E.code(trip);
+  assert.deepEqual(await flow(E, []).links.signIn(code), { ok: false, reason: 'has_progress' });
+  assert.equal(E.session.pid, me, 'still its own account');
+  assert.ok(!E.codes[code].used, 'the code was not even sent');
+  assert.deepEqual(await flow(E, []).links.signIn('nope'), { ok: false, reason: 'bad_code' });
+});
+
+test('followHost off: the game answers no account questions', () => {
+  GB.LinkHash.host = null;
+  const E = fakeEngine();
+  flow(E, [], { followHost: false });
+  assert.equal(GB.LinkHash.host, null);
+  flow(E, []);
+  assert.ok(GB.LinkHash.host && typeof GB.LinkHash.host.signIn === 'function');
+  GB.LinkHash.host = null;
+});
+
+// ---- wired into the engine host, with the game's own settings ----
+
+test('the engine host wires the link screens: LINK TRIP SHEET opens Trip Sheet\u2019s web copy, and the host answers Trip Sheet', async () => {
+  vm.runInThisContext(fs.readFileSync(path.join(root, 'src/engineHost.js'), 'utf8'), { filename: 'src/engineHost.js' });
+  const opened = [], calls = [];
+  const fetch = async (url, init) => {
+    const u = new URL(url), route = `${init.method} ${u.pathname}`; calls.push(route);
+    const ok = b => ({ ok: true, status: 200, json: async () => b });
+    if (route === 'POST /v1/players') return ok({ playerId: 'p1', playerKey: 'k1', accessToken: 'a1', refreshToken: 'r1', me: { profile: { id: 'p1', name: 'Me', points: 0 } } });
+    if (route === 'POST /v1/link/token') return ok({ token: TOKEN, for: 'trip-sheet' });
+    if (route === 'GET /v1/me') return ok({ profile: { id: 'p1', name: 'Me', points: 0 } });
+    return ok({ tickets: [], items: [] });
+  };
+  const store = {}, game = { setProfile() {}, setUnlocked() {}, setThemes() {}, setCharacterPrices() {} };
+  const host = GB.EngineHost.create({ fetch, storage: { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; } }, openUrl: u => opened.push(u),
+    ui: { show: async () => true, confirm: async () => true, prompt: async () => null }, setTimeout: () => 0 });
+  host.attach(game);
+  host.options.onAction('sign-in', { provider: 'new' });
+  for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
+  await host.api.links.linkOut('trip-sheet');
+  assert.deepEqual(opened, ['https://app.trip-sheet.com/#link=' + TOKEN]);
+  assert.deepEqual(await GB.LinkHash.host.account(), { id: 'p1', progress: false });
+  host.stop(); GB.LinkHash.host = null;
 });

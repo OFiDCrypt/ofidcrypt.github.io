@@ -18,8 +18,14 @@
  *   unlocked       { unlocked: ['buster', 'rex'] }              the characters that are open now ('all' opens everyone); send again whenever it changes
  *   round          { roundId, seed }                            the server's round for the next START (one use); without one the round is a practice round
  *   link           { token }                                    a link token from Trip Sheet ("Link Giddy's Blinko"): the game shows which account it
- *                                                               joins and asks before anything changes (src/engineHost.js)
+ *                                                               joins and asks before anything changes (src/linkFlow.js); answered with link_result { ok }
+ *   account_query  {}                                           Trip Sheet asks which account this game is on: answered with account { id, progress }
+ *                                                               (id null for a guest). Only while CONFIG.links.followHost is on.
+ *   sign_in        { code }                                     Trip Sheet's sign-in code: a guest or an account with nothing in it signs in to Trip
+ *                                                               Sheet's account, with no second code to type; answered with sign_in_result { ok, reason }
  *   hello          {}                                           optional: a host that missed `ready` asks for it again
+ * link, account_query and sign_in carry an account, so they are taken only from CONFIG.links.identityHosts (Trip Sheet's own addresses),
+ * a narrower list than frameHosts.
  *
  * WHO MAY BE THE HOST: only a parent page whose origin is on GB.CONFIG.frameHosts (exact origins, or '*.example.com' for its subdomains) is
  * believed, and the game only ever posts to that one origin, never to '*'. The parent's origin comes from location.ancestorOrigins where the
@@ -85,7 +91,16 @@
       if (origin ? e.origin !== origin : !allowed(e.origin, hosts)) return;              // only from an allowed host, and the same one every time
       if (!origin) origin = e.origin;
       if (m.type === 'hello') send('ready');
-      if (m.type === 'link') { const take = more.link || (GB.LinkHash && GB.LinkHash.offer); if (take) take(typeof m.token === 'string' ? m.token : ''); }   // to the link screens (src/linkFlow.js)
+      // Account hand-offs: only from Trip Sheet's own addresses (CONFIG.links.identityHosts), never from the wider frameHosts.
+      const idHosts = more.identityHosts || (GB.CONFIG && GB.CONFIG.links && GB.CONFIG.links.identityHosts) || [];
+      if (m.type === 'link' || m.type === 'account_query' || m.type === 'sign_in') {
+        if (!allowed(e.origin, idHosts)) return;
+        const H = more.host || (GB.LinkHash && GB.LinkHash.host);
+        if (m.type === 'link') { const take = more.link || (GB.LinkHash && GB.LinkHash.offer); if (take) take(typeof m.token === 'string' ? m.token : '', ok => send('link_result', { ok: !!ok })); }   // to the link screens (src/linkFlow.js)
+        if (m.type === 'account_query' && H && H.account) Promise.resolve(H.account()).then(a => { if (a) send('account', { id: a.id || null, progress: !!a.progress }); }, () => {});
+        if (m.type === 'sign_in' && H && H.signIn) Promise.resolve(H.signIn(typeof m.code === 'string' ? m.code : '')).then(r => send('sign_in_result', { ok: !!(r && r.ok), reason: (r && r.reason) || null }), () => send('sign_in_result', { ok: false, reason: null }));
+        return;
+      }
       if (m.type === 'capabilities') onCapabilities(m);
       if (m.type === 'themes' && onThemes) onThemes({ unlocked: m.unlocked, selected: m.selected, menuTheme: m.menuTheme });
       if (m.type === 'unlocked' && more.unlocked) more.unlocked(Array.isArray(m.unlocked) ? m.unlocked.map(String) : m.unlocked === 'all' ? ['all'] : []);
