@@ -4,6 +4,7 @@
  *
  *   const chat = GiddyChat.create({ url, enabled, title, colours });   // colours: optional { bg, card, ink, mut, line, acc, onAcc } (the game passes its theme)
  *   chat.open(); chat.close(); chat.isOpen;
+ *   GiddyChat.mount({ page }).open();   // the website: same panel, team 2's address by default
  *
  * Colours: each part reads --gc-* first, then the page's own Liquidity variables (--card, --ink, --mut, --line, --acc, --accInk, --bg), then
  * Blinko's gold on purple. A site page that already sets the Liquidity variables needs nothing more; the game sets --gc-* from its theme.
@@ -226,7 +227,16 @@
     return { open, close, send, get isOpen() { return state.open; }, get said() { return state.said.slice(); } };
   }
 
-  const GiddyChat = { create, ask, cleanLinks, sessionId, newSessionId, WORDS, MAX_CHARS };
+  /** The address of team 2's assistant (giddy-key-swaps). The game passes its own from CONFIG.chat.url; a site page can leave it out. */
+  const DEFAULT_URL = 'https://giddy-key-swaps-production.up.railway.app/api/chat';
+
+  /**
+   * For the website's "Ask Giddy" button (the shape the site channel asked for): mount(options) -> { open() }, with the default address.
+   * A page loads this file with a script tag or `await import('/apps/giddys-blinko/src/chat/giddyChat.js')`, then GiddyChat.mount({ page }).open().
+   */
+  function mount(opts) { return create(Object.assign({ url: DEFAULT_URL }, opts || {})); }
+
+  const GiddyChat = { create, mount, ask, cleanLinks, sessionId, newSessionId, WORDS, MAX_CHARS, DEFAULT_URL };
   root.GiddyChat = GiddyChat;
   if (root.GBlinko) root.GBlinko.GiddyChat = GiddyChat;
 })(globalThis);

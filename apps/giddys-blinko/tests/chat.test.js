@@ -106,3 +106,15 @@ test('the panel says kindly that chat is not switched on yet, when the route is 
   const off = C.create({ document: page, enabled: false, fetch: fakeServer().fetch, storage: memory() });
   assert.equal((await off.send('hello')).text, C.WORDS.off);
 });
+
+test('mount(): the website\'s shape, the same panel with team 2\'s address unless the page gives its own', async () => {
+  const page = fakePage();
+  const server = fakeServer();
+  const chat = C.mount({ page: 'wallet', document: page, fetch: server.fetch, storage: memory() });
+  assert.equal(typeof chat.open, 'function');
+  chat.open();
+  await chat.send('hello');
+  assert.equal(server.calls[0].url, C.DEFAULT_URL);
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src/config.js'), 'utf8').includes(`url: '${C.DEFAULT_URL}'`), 'the game asks the same address');
+  chat.close();
+});
