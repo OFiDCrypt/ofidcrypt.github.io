@@ -588,7 +588,7 @@
     // ---- linking apps (src/linkFlow.js): an incoming link token (#link= or the frame bridge), and the Link apps window ----
 
     const linkCfg = GB.CONFIG.links || {};
-    const links = GB.LinkFlow ? GB.LinkFlow.create({ request, takeSession, signedIn, restore, refreshMe, startAccount, afterSignIn, me: () => me, followHost: linkCfg.followHost !== false, showCode: showLinkCode,
+    const links = GB.LinkFlow ? GB.LinkFlow.create({ request, takeSession, signedIn, hasKey: () => !!(state.playerKey || state.refreshToken), restore, refreshMe, startAccount, afterSignIn, me: () => me, followHost: linkCfg.followHost !== false, showCode: showLinkCode,
       show: s => ui.show(s), confirm: s => ui.confirm(s), tokens: () => tokensFn(), appsUrl: { 'trip-sheet': linkCfg.tripSheet }, open: opts.openUrl }) : null;
 
     // ---- wiring ----
