@@ -254,10 +254,10 @@
       scene.tweens.add({ targets: run, t: 1, duration: MORPH_MS, ease: 'Linear', onUpdate: () => pose(from + (target - from) * PANEL_EASE(run.t)), onComplete: () => { if (this.morphRun === run) this.morphRun = null; pose(target); } });
     }
 
-    /** Where the footer button is, in the scene's world (for a page element laid over it): { x, y, w, h }. */
+    /** Where the footer button is, in the scene's world (for a page element laid over it): { x, y, w, h, r } (r: its corner radius). */
     footRect() {
-      const b = this.btn || { x: 0, y: 0, w: 0, h: 0 };
-      return { x: this.panel.x + b.x, y: this.panel.y + b.y, w: b.w, h: b.h };
+      const b = this.btn || { x: 0, y: 0, w: 0, h: 0 }, tk = this.tokens || {};
+      return { x: this.panel.x + b.x, y: this.panel.y + b.y, w: b.w, h: b.h, r: tk.legacy ? b.h / 2 : this.u(10) };
     }
 
     /** The heading tab over the footer button: `text` slides it up from behind the footer line ('' slides it back down). */

@@ -29,12 +29,15 @@ test('the box: over the button, focused, sends the trimmed question and goes; em
   const doc = globalThis.document = fakeDoc();
   try {
     const sent = [], closed = [];
-    const box = CI.open({ scene, rect: () => ({ x: 20, y: 500, w: 300, h: 44 }), placeholder: 'Ask a question', max: 500, onSend: t => sent.push(t), onClose: () => closed.push(1) });
+    const box = CI.open({ scene, rect: () => ({ x: 20, y: 500, w: 300, h: 44, r: 10 }), placeholder: 'Ask a question', max: 500, onSend: t => sent.push(t), onClose: () => closed.push(1) });
     const form = doc.body.children[0], input = form.children[0];
     assert.equal(form.style.left, '30px'); assert.equal(form.style.top, '600px'); assert.equal(form.style.width, '300px'); assert.equal(form.style.height, '44px');
     assert.equal(form.style.opacity, '1', 'faded in');
     assert.equal(doc.activeElement, input, 'focused, so the phone shows its keyboard');
     assert.equal(input.maxLength, 500);
+    const go = form.children[1];
+    assert.match(go.innerHTML, /^<svg/, 'the enter-key icon, not a word');
+    assert.equal(go.style.height, '36px'); assert.equal(go.style.borderRadius, '6px', 'the box\'s corners (10) less the 4 px gap: the same shape inside it');
     input.value = '  how do I win?  ';
     form.fire('submit');
     assert.deepEqual(sent, ['how do I win?']);
