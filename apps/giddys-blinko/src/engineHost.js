@@ -94,11 +94,12 @@
         }
         let input = null;
         if (spec.input) {
-          const plain = !!spec.text;   // a name, not a code: normal letters and a plainer face
-          input = style(doc.createElement('input'), { width: '100%', boxSizing: 'border-box', padding: '10px', margin: '0 0 14px', textAlign: 'center', background: P.field, color: P.ink,
-            border: `2px solid ${P.accent}`, borderRadius: '10px', font: plain ? 'bold 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
+          const plain = !!spec.text || !!spec.question;   // a name or a question, not a code: normal letters and a plainer face
+          const q = !!spec.question;   // a question (Ask Giddy): a sentence, left to right, in regular weight, spell-checked
+          input = style(doc.createElement('input'), { width: '100%', boxSizing: 'border-box', padding: '10px', margin: '0 0 14px', textAlign: q ? 'left' : 'center', background: P.field, color: P.ink,
+            border: `2px solid ${P.accent}`, borderRadius: '10px', font: q ? '16px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : plain ? 'bold 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
             letterSpacing: plain ? '0' : '0.12em', textTransform: plain ? 'none' : 'uppercase' });
-          input.type = 'text'; input.maxLength = plain ? 20 : 12; input.placeholder = spec.input; input.autocomplete = 'off'; input.autocapitalize = plain ? 'words' : 'characters'; input.spellcheck = false;
+          input.type = 'text'; input.maxLength = spec.max || (plain ? 20 : 12); input.placeholder = spec.input; input.autocomplete = 'off'; input.autocapitalize = q ? 'sentences' : plain ? 'words' : 'characters'; input.spellcheck = q;
           if (spec.value) input.value = spec.value;
           input.setAttribute('aria-label', spec.title || 'Code');
           card.appendChild(input);
@@ -142,7 +143,7 @@
     }
     return {
       confirm: ({ title, body, ok, cancel }) => open({ title, body, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
-      prompt: ({ title, body, placeholder, ok, cancel, text, value }) => open({ title, body, input: placeholder || 'CODE', text, value, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
+      prompt: ({ title, body, placeholder, ok, cancel, text, value, question, max }) => open({ title, body, input: placeholder || 'CODE', text, value, question, max, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
       share: ({ title, body, image, ok, cancel }) => open({ title, body, image, buttons: [{ label: cancel || 'CLOSE', ok: false }, { label: ok || 'SHARE', ok: true }] }).then(r => r.ok),
       show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
     };

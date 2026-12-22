@@ -248,6 +248,7 @@
       if (name === 'help') this.helpScreen.open(this.theme, opts);
       else if (name === 'themes') this.themeStore.open(this.theme, opts);
       else if (name === 'profile') this.account.show(this.theme, opts);
+      else if (name === 'chat' && this.chatPanel()) this.chat.open(this.theme, opts);   // Ask Giddy, in this same drawer
       else if (name === 'leaderboard' && (!GB.CONFIG.player.comingSoon || this.bridge.hasLeaderboard)) this.leaderboard.show(this.theme, opts);
       else this.notice.show(this.theme, { title: name === 'leaderboard' ? 'Leaderboards' : 'Accounts', icon: name === 'leaderboard' ? 'ui/icon-trophy' : '', message: GB.CONFIG.player.message, headline: 'Coming soon', ...(name === 'leaderboard' ? { level: 1, lead: 'Points that carry over', entries: [{ icon: 'friends', lead: 'Challenge friends', body: 'Send a friend your best round and see who beats it.' }], stats: this.lifetimeStats() } : {}) }, opts);
     }
@@ -300,21 +301,21 @@
       const h = note.help, sign = h.signIn, chat = this.chatPanel();
       this.notice.show(this.theme, { title: h.title, headline: h.headline, message: sign ? `${h.message} ${sign.line}` : h.message,
         action: sign ? { label: sign.button, onClick: () => this.openDrawerScreen('profile') } : null,
-        actions: chat ? [{ label: GB.CONFIG.chat.button, onClick: () => chat.open() }] : [] });
+        actions: chat ? [{ label: GB.CONFIG.chat.button, onClick: () => this.openDrawerScreen('chat', { topic: 'sync-note' }) }] : [] });
     }
 
     /**
-     * Ask Giddy (GB.GiddyChat, a plug-in): made the first time it is needed, in the colours in use each time it opens (GB.Tokens.dialogFor, as the
-     * account dialogs). null when it is switched off in the config or the file is not loaded.
+     * Ask Giddy (a plug-in): the chat in the left drawer, GB.ChatScreen on the shared core (src/chat/chatCore.js). Made the first time it is needed,
+     * so the conversation stays while the game runs. The question box is the account dialogs' box (GB.EngineHost.domUi) in the colours in use.
+     * null when it is switched off in the config or its files are not loaded.
      */
     chatPanel() {
       const cfg = GB.CONFIG.chat;
-      if (!cfg || !cfg.enabled || !GB.GiddyChat) return null;
+      if (!cfg || !cfg.enabled || !GB.ChatScreen || !globalThis.GiddyChatCore) return null;
       if (!this.chat) {
-        this.chat = GB.GiddyChat.create({ url: cfg.url, enabled: true, colours: () => {
-          const P = GB.Tokens.dialogFor(this);
-          return { bg: P.field, card: P.card, ink: P.ink, mut: P.body, line: P.accent, acc: P.accent, onAcc: P.onAccent };
-        } });
+        const ui = GB.EngineHost && GB.EngineHost.domUi(() => Object.assign({}, GB.Tokens.current(this), { look: GB.Tokens.menuTheme(this) }));
+        this.chat = new GB.ChatScreen(this, { url: cfg.url, enabled: true, onClose: () => {},
+          prompt: w => (ui ? ui.prompt({ title: w.title, placeholder: w.placeholder, ok: w.send, cancel: 'CANCEL', question: true, max: globalThis.GiddyChatCore.MAX_CHARS }) : Promise.resolve(null)) });
       }
       return this.chat;
     }

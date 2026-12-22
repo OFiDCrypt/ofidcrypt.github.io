@@ -123,12 +123,41 @@
         this.pageLayer.add(group); pieces.push(group);
         y += h;
       }
-      this.contentH = u(70) + y;
+      if (page.foot) y += u(10);
+      const chat = this.scene.chatPanel ? this.scene.chatPanel() : null;   // Ask Giddy, when the chat is plugged in: the same tile on every page
+      if (chat) { const t = this.chatTile(y); pieces.push(t.group); y += t.height + u(10); }
+      this.contentH = u(70) + y - u(10);
       if (this.drawn && this.drawer.screen === this) this.drawer.contentChanged();
       if (anim && dir) pieces.forEach((p, i) => {   // glide in one after another, from the side the page is turning
         const x = p.x; p.setAlpha(0).setX(x + dir * 40);
         scene.tweens.add({ targets: p, alpha: 1, x, duration: 260, delay: 60 + i * 80, ease: 'Quad.easeOut' });
       });
+    }
+
+    /**
+     * "Chat with Giddy": a row like the others (card, picture, bold line, muted line) that opens Ask Giddy, the same chat drawer as the sync
+     * note's ASK GIDDY (scene.chat, one conversation), with the arrow back to Help. The picture is a speech bubble drawn in the accent colour.
+     */
+    chatTile(y) {
+      const scene = this.scene, cw = this.cw, u = px => this.u(px), pad = u(12), tk = this.tk, textX = pad + u(40), wrap = cw - textX - pad;
+      const lead = this.say(textX, y + pad, 'Chat with Giddy', { size: 16, bold: true, wrap });
+      const lh = typeof lead.height === 'number' ? lead.height : u(20);
+      const body = this.say(textX, y + pad + lh + u(2), 'Stuck? Ask about the game, points or your account.', { size: 13, color: 'mut', wrap });
+      const bh = typeof body.height === 'number' ? body.height : u(34);
+      const h = Math.max(pad * 2 + lh + u(2) + bh, pad * 2 + u(36));
+      const card = this.card(0, y, cw, h);
+      const g = scene.add.graphics(), cx = pad + u(16), cy = y + pad + u(16), acc = GB.Tokens.num(tk.legacy ? tk.line : tk.acc);
+      g.fillStyle(acc, 1).fillRoundedRect(cx - u(16), cy - u(12), u(32), u(22), u(8));
+      g.fillTriangle(cx - u(9), cy + u(9), cx - u(1), cy + u(9), cx - u(11), cy + u(17));   // the bubble's tail
+      g.fillStyle(GB.Tokens.num(tk.card), 1);
+      [-7, 0, 7].forEach(dx => g.fillCircle(cx + u(dx), cy - u(1), u(2.4)));   // the three dots of someone typing
+      const hit = scene.add.rectangle(cw / 2, y + h / 2, cw, h, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+      this.onTap([hit], () => { if (scene.sfx) scene.sfx.click(); scene.openDrawerScreen('chat', { from: 'help', topic: 'giddys' }); });
+      const group = scene.add.container(0, 0);
+      group.add([card, g, lead, body, hit]);
+      this.pageLayer.add(group);
+      this.chatHit = hit;
+      return { group, height: h };
     }
 
     /** The same two-layer flame a ball gets in a streak (CONFIG.streak.fire): a wide hot halo and a yellow core behind the icon, flickering. */

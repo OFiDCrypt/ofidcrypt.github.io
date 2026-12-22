@@ -1,14 +1,15 @@
 'use strict';
-// Ask Giddy (src/chat/giddyChat.js) against a fake chat server and a tiny stand-in page: no network, no browser.
+// Ask Giddy's shared core (src/chat/chatCore.js) and the website's sheet (liquidity/chat/chat.js) against a fake chat server and a tiny stand-in
+// page: no network, no browser. The game's drawer (src/view/chatScreen.js) is tested with the scene (scene.test.js).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'src/chat/giddyChat.js'), 'utf8'), { filename: 'src/chat/giddyChat.js' });
-const C = globalThis.GiddyChat;
-const settle = async () => { for (let i = 0; i < 8; i++) await new Promise(r => setImmediate(r)); };
+vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'src/chat/chatCore.js'), 'utf8'), { filename: 'src/chat/chatCore.js' });
+const C = globalThis.GiddyChatCore;
+const SITE_SHEET = path.join(__dirname, '..', '..', '..', 'liquidity', 'chat', 'chat.js');   // the website's file (only on branches that carry the site)
 
 /** A chat server: answers with a reply and links, or as the switched-off route does. */
 function fakeServer(mode) {
@@ -37,7 +38,7 @@ function fakePage() {
   return page;
 }
 const shown = (page, e) => { for (let n = e; n; n = n.parentNode) if (n === page.body) return true; return false; };   // still on the page
-const texts = page => page.all.filter(e => /gc-b/.test(e.className) && shown(page, e)).map(e => e.textContent);
+const texts = page => page.all.filter(e => /gq-b/.test(e.className) && shown(page, e)).map(e => e.textContent);
 const memory = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); } }; };
 
 test('ask(): sends the message and this visit\'s id, keeps only https links, and refuses empty or over-long messages', async () => {
@@ -63,58 +64,71 @@ test('the visit id is made once, kept in sessionStorage, and only letters, digit
   assert.notEqual(C.sessionId(memory()), a, 'a new visit, a new id');
 });
 
-test('the panel: opens over the page with scrolling locked, greets, shows the question and Giddy\'s answer as bubbles with links, and closes the same way', async () => {
-  const page = fakePage(), s = fakeServer();
-  const chat = C.create({ document: page, url: 'https://chat.test/api/chat', fetch: s.fetch, storage: memory(), colours: { acc: '#5ab4f2', card: '#102030' } });
-  chat.open();
-  assert.equal(chat.isOpen, true);
-  assert.equal(page.body.style.overflow, 'hidden', 'the page behind does not scroll');
-  const shade = page.body.children.find(e => e.className === 'gc-shade');
-  assert.ok(shade && shade.classList.contains('gc-on'), 'faded in');
-  assert.equal(shade.style['--gc-acc'], '#5ab4f2', 'in the theme the host passed');
-  assert.ok(page.getElementById('giddy-chat-css'), 'its own styles, once');
-  assert.deepEqual(texts(page), [C.WORDS.hello]);
-  const item = await chat.send('how do I win?');
+test('the conversation: greets first, shows the question and a thinking line while it waits, then the answer; one question at a time', async () => {
+  const s = fakeServer(), seen = [];
+  const talk = new C.Conversation({ url: 'https://chat.test/api/chat', fetch: s.fetch, storage: memory(), onChange: items => seen.push(items.map(i => i.text)) });
+  assert.deepEqual(talk.items.map(i => i.text), [C.WORDS.hello]);
+  const going = talk.send('how do I win?');
+  assert.equal(await talk.send('second'), null, 'a second question waits for the first');
+  assert.deepEqual(seen[0], [C.WORDS.hello, 'how do I win?', C.WORDS.thinking]);
+  const item = await going;
   assert.equal(item.text, 'Tap the sky to drop a ball.');
-  assert.deepEqual(texts(page), [C.WORDS.hello, 'how do I win?', 'Tap the sky to drop a ball.'], 'the thinking bubble is gone');
-  const link = page.all.find(e => e.tagName === 'A');
-  assert.deepEqual([link.href, link.target, link.rel], ['https://GiddysBlinko.com/', '_blank', 'noopener noreferrer']);
-  chat.close();
-  assert.equal(chat.isOpen, false);
-  assert.notEqual(page.body.style.overflow, 'hidden', 'scrolling back');
-  assert.ok(!shade.classList.contains('gc-on'), 'fades out the way it came in');
-  await new Promise(r => setTimeout(r, 420));
-  assert.ok(!page.body.children.includes(shade), 'and goes once it has faded');
-  chat.open();
-  assert.equal(texts(page).length, 3, 'opens again where it was');
+  assert.deepEqual(talk.items.map(i => i.text), [C.WORDS.hello, 'how do I win?', 'Tap the sky to drop a ball.'], 'the thinking line is gone');
+  assert.deepEqual(talk.items[2].links, [{ label: 'Help', url: 'https://GiddysBlinko.com/' }]);
+  assert.equal(await talk.send('   '), null, 'nothing to send');
+  assert.equal((await talk.send('x'.repeat(501))).text, C.WORDS.tooLong);
+  assert.equal(s.calls.length, 1);
 });
 
-test('the panel says kindly that chat is not switched on yet, when the route is off or does not answer, and that it failed when offline', async () => {
-  const page = fakePage();
+test('the conversation says kindly that chat is not switched on yet, when the route is off or does not answer, and that it failed when offline', async () => {
   for (const mode of ['off', 'down']) {
-    const chat = C.create({ document: page, url: 'https://chat.test/api/chat', fetch: fakeServer(mode).fetch, storage: memory() });
-    chat.open();
-    assert.equal((await chat.send('hello')).text, C.WORDS.off, mode);
-    chat.close();
+    const talk = new C.Conversation({ url: 'https://chat.test/api/chat', fetch: fakeServer(mode).fetch, storage: memory() });
+    assert.equal((await talk.send('hello')).text, C.WORDS.off, mode);
   }
   const was = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { onLine: false } });
   try {
-    const chat = C.create({ document: page, url: 'https://chat.test/api/chat', fetch: fakeServer('down').fetch, storage: memory() });
-    assert.equal((await chat.send('hello')).text, C.WORDS.failed, 'offline: try again');
+    const talk = new C.Conversation({ url: 'https://chat.test/api/chat', fetch: fakeServer('down').fetch, storage: memory() });
+    assert.equal((await talk.send('hello')).text, C.WORDS.failed, 'offline: try again');
   } finally { Object.defineProperty(globalThis, 'navigator', was); }
-  const off = C.create({ document: page, enabled: false, fetch: fakeServer().fetch, storage: memory() });
+  const off = new C.Conversation({ enabled: false, fetch: fakeServer().fetch, storage: memory() });
   assert.equal((await off.send('hello')).text, C.WORDS.off);
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src/config.js'), 'utf8').includes(`url: '${C.DEFAULT_URL}'`), 'the game asks the same address the site does');
 });
 
-test('mount(): the website\'s shape, the same panel with team 2\'s address unless the page gives its own', async () => {
-  const page = fakePage();
-  const server = fakeServer();
-  const chat = C.mount({ page: 'wallet', document: page, fetch: server.fetch, storage: memory() });
-  assert.equal(typeof chat.open, 'function');
+test('the website\'s sheet: comes up out of the lower nav, in by the nav\'s corner radius, with the grab line; locks scrolling; draws the conversation; goes back the same way', { skip: !fs.existsSync(SITE_SHEET) && 'the site file is not on this branch' }, async () => {
+  // The site's file is an ES module in a folder Node reads as CommonJS: import its text (the core it imports for its side effect is loaded above).
+  const code = fs.readFileSync(SITE_SHEET, 'utf8').replace(/^import "[^"]*chatCore\.js";$/m, '');
+  const { mount } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+  const page = fakePage(), s = fakeServer(), listeners = {};
+  const win = { innerHeight: 800, getComputedStyle: () => ({ borderTopLeftRadius: '18px' }), addEventListener: (t, f) => { listeners[t] = f; }, removeEventListener: t => { delete listeners[t]; } };
+  const nav = { getBoundingClientRect: () => ({ top: 740, width: 400 }) };
+  const chat = mount({ anchor: nav, page: '/wallet.html', document: page, window: win, fetch: s.fetch, storage: memory() });
+  assert.equal(chat.isOpen(), false);
   chat.open();
-  await chat.send('hello');
-  assert.equal(server.calls[0].url, C.DEFAULT_URL);
-  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src/config.js'), 'utf8').includes(`url: '${C.DEFAULT_URL}'`), 'the game asks the same address');
+  assert.equal(chat.isOpen(), true);
+  const wrap = page.body.children.find(e => e.className === 'gq-wrap');
+  assert.ok(wrap.classList.contains('gq-on'), 'slid up');
+  assert.equal(wrap.style.bottom, '60px', 'ends at the top edge of the nav');
+  const sheet = wrap.children[0];
+  assert.equal(sheet.style.width, '364px', 'the nav\'s width less its corner radius on each side');
+  assert.equal(sheet.children[0].className, 'gq-grab');
+  assert.ok(listeners.resize, 'kept in place when the window changes');
+  assert.equal(page.body.style.overflow, 'hidden');
+  assert.deepEqual(texts(page), [C.WORDS.hello]);
+  await chat.send('how do I win?');
+  assert.equal(s.calls[0].url, C.DEFAULT_URL, 'team 2\'s address unless the page gives its own');
+  assert.deepEqual(texts(page), [C.WORDS.hello, 'how do I win?', 'Tap the sky to drop a ball.']);
+  const link = page.all.find(e => e.tagName === 'A' && shown(page, e));
+  assert.deepEqual([link.href, link.target, link.rel], ['https://GiddysBlinko.com/', '_blank', 'noopener noreferrer']);
+  chat.close();
+  assert.equal(chat.isOpen(), false);
+  assert.ok(!wrap.classList.contains('gq-on'), 'slides back down');
+  assert.notEqual(page.body.style.overflow, 'hidden');
+  assert.ok(!listeners.resize);
+  await new Promise(r => setTimeout(r, 420));
+  assert.ok(!page.body.children.includes(wrap), 'gone once it is down');
+  chat.open();
+  assert.equal(texts(page).length, 3, 'opens again where it was');
   chat.close();
 });
