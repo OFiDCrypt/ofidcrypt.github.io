@@ -68,7 +68,7 @@
       "status": "live",
       "statusLabel": "In Blinko now",
       "blurb": "Big Bahbreh's herd and King Laine, in black with gold. They drop as you play Giddy's Blinko.",
-      "badge": null,
+      "badge": "challenger-badge.webp",
       "tint": [
         "rgba(245, 198, 107, 0.2)",
         "rgba(180, 110, 30, 0.12)",
