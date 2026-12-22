@@ -18,7 +18,9 @@ test('index.html loads every source file, and every listed file exists', () => {
 });
 
 test('index.html loads files in a safe order (config first, main last, sim before view)', () => {
-  assert.equal(listed[0], 'src/config.js');
+  // The one exception: core/linkHash.js runs first of all, in the head, so a #link= token leaves the address before any other script sees it.
+  assert.equal(listed[0], 'src/core/linkHash.js');
+  assert.equal(listed[1], 'src/config.js');
   assert.equal(listed[listed.length - 1], 'src/main.js');
   const lastSim = Math.max(...listed.map((f, i) => (f.startsWith('src/sim/') ? i : -1)));
   const firstView = listed.findIndex(f => f.startsWith('src/view/'));
