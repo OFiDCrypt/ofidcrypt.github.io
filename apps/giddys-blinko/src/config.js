@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 65;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 66;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
