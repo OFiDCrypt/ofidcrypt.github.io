@@ -1612,3 +1612,51 @@ test('the share picture is drawn from the share card only: rank, board, period, 
   assert.equal(ocean.acc, '#5ab4f2', 'in the theme in use');
   assert.equal(GB.ShareArt.colours(null).acc, '#f5c542', "Blinko's own gold without tokens");
 });
+
+test('Ask Giddy: ASK GIDDY under the sync note\'s "?" turns the left drawer into the chat; ASK A QUESTION asks in the themed box and the answer comes in as a line with its link; switched off, it is not offered', async () => {
+  const { scene } = setup({ accounts: true });
+  const note = GB.SyncNote.describe({ source: 'phone', hasAccounts: true });
+  scene.openSyncInfo(note);
+  const chips = scene.notice.actionChips;
+  assert.equal(chips.length, 2, 'sign in, then ASK GIDDY');
+  press(chips[1].hit);
+  const chat = scene.chat;
+  assert.ok(chat instanceof GB.ChatScreen);
+  assert.ok(chat.isOpen && scene.drawers.left.screen === chat, 'in the same left drawer');
+  assert.ok(!scene.notice.isOpen);
+  assert.equal(chat.topic, 'sync-note', 'kept for later: the small "?" can become help for its own section');
+  assert.deepEqual(chat.bubbles.map(b => b.item.text), [globalThis.GiddyChatCore.WORDS.hello]);
+  let asked = null;
+  chat.opts.prompt = w => { asked = w; return Promise.resolve('how do I win?'); };
+  chat.talk.fetch = async () => ({ ok: true, status: 200, json: async () => ({ success: true, reply: 'Tap the sky to drop a ball.', links: [{ label: 'Help', url: 'https://GiddysBlinko.com/' }] }) });
+  const opened = [];
+  chat.opts.open = url => opened.push(url);
+  const answer = await chat.ask();
+  assert.equal(asked.title, 'Ask Giddy');
+  assert.equal(answer.text, 'Tap the sky to drop a ball.');
+  assert.deepEqual(chat.bubbles.map(b => [b.item.text, b.me]), [[globalThis.GiddyChatCore.WORDS.hello, false], ['how do I win?', true], ['Tap the sky to drop a ball.', false]]);
+  assert.equal(chat.linkChips.length, 1);
+  press(chat.linkChips[0].hit);
+  assert.deepEqual(opened, ['https://GiddysBlinko.com/']);
+  chat.opts.prompt = () => Promise.resolve(null);
+  assert.equal(await chat.ask(), null, 'CANCEL sends nothing');
+  chat.close();
+  // the Help menu's Chat with Giddy tile: the same drawer and the same conversation, with the arrow back to Help
+  scene.openDrawerScreen('help');
+  assert.ok(scene.helpScreen.chatHit, 'the tile is on the page');
+  press(scene.helpScreen.chatHit);
+  assert.ok(scene.chat === chat && chat.isOpen && scene.drawers.left.screen === chat);
+  assert.equal(chat.topic, 'giddys');
+  assert.equal(scene.drawers.left.returnTo, 'help');
+  assert.equal(chat.bubbles.length, 3, 'the conversation is still there');
+  chat.close();
+  GB.CONFIG.chat.enabled = false;
+  try {
+    scene.openSyncInfo(note);
+    assert.equal(scene.notice.actionChips.length, 1, 'no chat button');
+    scene.notice.close();
+    scene.helpScreen.chatHit = null;
+    scene.openDrawerScreen('help');
+    assert.equal(scene.helpScreen.chatHit, null, 'no Chat with Giddy tile either');
+  } finally { GB.CONFIG.chat.enabled = true; }
+});
