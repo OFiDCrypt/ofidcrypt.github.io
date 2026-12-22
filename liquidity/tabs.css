@@ -20,3 +20,15 @@
 .tabs a.logo { flex: 0 0 58px; }
 .tabs a.logo img { position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%; }
 body:has(> .tabs) { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+
+/* Drawer that slides up out of the lower nav at the nav's straight width (inset 18px, where its corners stop curving),
+   with a shade behind. Copied from the Trip Sheet's add-trip drawer (#atDw, .attab, .kcshade). The page sets
+   --tabs-h to the nav's height. Open and close use the same timing and distance. */
+.tabs-shade { position: fixed; inset: 0; z-index: 16; background: rgba(0, 0, 0, 0.45); opacity: 0; visibility: hidden; transition: opacity .34s ease, visibility 0s linear .34s; }
+.tabs-shade.open { opacity: 1; visibility: visible; transition: opacity .34s ease, visibility 0s; }
+.tabs-drawer { position: fixed; left: 50%; bottom: var(--tabs-h, 0px); z-index: 17; width: calc(min(100%, 560px) - 36px); padding: 22px 18px 14px; background: var(--bar); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 2px solid var(--line); border-bottom: 0; border-radius: 18px 18px 0 0; transform: translate(-50%, calc(100% + 2px)); visibility: hidden; outline: 0; transition: transform .36s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .36s; }
+.tabs-drawer.open { transform: translate(-50%, 0); visibility: visible; transition: transform .36s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+/* The small inset line at the top of a drawer that is not swiped (tapping it closes the drawer) */
+.tabs-drawer-line { position: absolute; top: 7px; left: 50%; width: 44px; height: 5px; margin-left: -22px; padding: 0; border: 0; border-radius: 3px; background: var(--line); cursor: pointer; }
+.tabs-drawer-line::after { content: ""; position: absolute; inset: -12px -20px; }
+@media (prefers-reduced-motion: reduce) { .tabs-drawer, .tabs-shade { transition: none; } }
