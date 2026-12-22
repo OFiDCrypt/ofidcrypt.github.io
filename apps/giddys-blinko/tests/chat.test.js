@@ -1,6 +1,6 @@
 'use strict';
-// Ask Giddy's shared core (src/chat/chatCore.js) and the website's sheet (liquidity/chat/chat.js) against a fake chat server and a tiny stand-in
-// page: no network, no browser. The game's drawer (src/view/chatScreen.js) is tested with the scene (scene.test.js).
+// Ask Giddy's shared core (src/chat/chatCore.js) against a fake chat server: no network, no browser. The game's drawer (src/view/chatScreen.js) is
+// tested with the scene (scene.test.js); the website draws its own panel on the same core.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -9,7 +9,6 @@ const vm = require('vm');
 
 vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'src/chat/chatCore.js'), 'utf8'), { filename: 'src/chat/chatCore.js' });
 const C = globalThis.GiddyChatCore;
-const SITE_SHEET = path.join(__dirname, '..', '..', '..', 'liquidity', 'chat', 'chat.js');   // the website's file (only on branches that carry the site)
 
 /** A chat server: answers with a reply and links, or as the switched-off route does. */
 function fakeServer(mode) {
@@ -24,21 +23,6 @@ function fakeServer(mode) {
   return { calls, fetch };
 }
 
-/** Just enough of a page for the panel: elements with children, classes, styles and listeners. */
-function fakePage() {
-  const all = [];
-  const make = tag => {
-    const e = { tagName: tag.toUpperCase(), children: [], style: { setProperty(k, v) { this[k] = v; } }, attrs: {}, listeners: {}, className: '', textContent: '', value: '', parentNode: null,
-      classList: { set: new Set(), add(c) { this.set.add(c); }, remove(c) { this.set.delete(c); }, contains(c) { return this.set.has(c); } },
-      appendChild(c) { c.parentNode = this; this.children.push(c); return c; }, removeChild(c) { this.children = this.children.filter(x => x !== c); c.parentNode = null; },
-      setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(t, f) { (this.listeners[t] = this.listeners[t] || []).push(f); }, focus() { page.activeElement = this; }, offsetWidth: 1 };
-    all.push(e); return e;
-  };
-  const page = { all, activeElement: null, head: make('head'), body: make('body'), createElement: make, getElementById: id => all.find(e => e.id === id) || null };
-  return page;
-}
-const shown = (page, e) => { for (let n = e; n; n = n.parentNode) if (n === page.body) return true; return false; };   // still on the page
-const texts = page => page.all.filter(e => /gq-b/.test(e.className) && shown(page, e)).map(e => e.textContent);
 const memory = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); } }; };
 
 test('ask(): sends the message and this visit\'s id, keeps only https links, and refuses empty or over-long messages', async () => {
@@ -94,41 +78,4 @@ test('the conversation says kindly that chat is not switched on yet, when the ro
   const off = new C.Conversation({ enabled: false, fetch: fakeServer().fetch, storage: memory() });
   assert.equal((await off.send('hello')).text, C.WORDS.off);
   assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src/config.js'), 'utf8').includes(`url: '${C.DEFAULT_URL}'`), 'the game asks the same address the site does');
-});
-
-test('the website\'s sheet: comes up out of the lower nav, in by the nav\'s corner radius, with the grab line; locks scrolling; draws the conversation; goes back the same way', { skip: !fs.existsSync(SITE_SHEET) && 'the site file is not on this branch' }, async () => {
-  // The site's file is an ES module in a folder Node reads as CommonJS: import its text (the core it imports for its side effect is loaded above).
-  const code = fs.readFileSync(SITE_SHEET, 'utf8').replace(/^import "[^"]*chatCore\.js";$/m, '');
-  const { mount } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
-  const page = fakePage(), s = fakeServer(), listeners = {};
-  const win = { innerHeight: 800, getComputedStyle: () => ({ borderTopLeftRadius: '18px' }), addEventListener: (t, f) => { listeners[t] = f; }, removeEventListener: t => { delete listeners[t]; } };
-  const nav = { getBoundingClientRect: () => ({ top: 740, width: 400 }) };
-  const chat = mount({ anchor: nav, page: '/wallet.html', document: page, window: win, fetch: s.fetch, storage: memory() });
-  assert.equal(chat.isOpen(), false);
-  chat.open();
-  assert.equal(chat.isOpen(), true);
-  const wrap = page.body.children.find(e => e.className === 'gq-wrap');
-  assert.ok(wrap.classList.contains('gq-on'), 'slid up');
-  assert.equal(wrap.style.bottom, '60px', 'ends at the top edge of the nav');
-  const sheet = wrap.children[0];
-  assert.equal(sheet.style.width, '364px', 'the nav\'s width less its corner radius on each side');
-  assert.equal(sheet.children[0].className, 'gq-grab');
-  assert.ok(listeners.resize, 'kept in place when the window changes');
-  assert.equal(page.body.style.overflow, 'hidden');
-  assert.deepEqual(texts(page), [C.WORDS.hello]);
-  await chat.send('how do I win?');
-  assert.equal(s.calls[0].url, C.DEFAULT_URL, 'team 2\'s address unless the page gives its own');
-  assert.deepEqual(texts(page), [C.WORDS.hello, 'how do I win?', 'Tap the sky to drop a ball.']);
-  const link = page.all.find(e => e.tagName === 'A' && shown(page, e));
-  assert.deepEqual([link.href, link.target, link.rel], ['https://GiddysBlinko.com/', '_blank', 'noopener noreferrer']);
-  chat.close();
-  assert.equal(chat.isOpen(), false);
-  assert.ok(!wrap.classList.contains('gq-on'), 'slides back down');
-  assert.notEqual(page.body.style.overflow, 'hidden');
-  assert.ok(!listeners.resize);
-  await new Promise(r => setTimeout(r, 420));
-  assert.ok(!page.body.children.includes(wrap), 'gone once it is down');
-  chat.open();
-  assert.equal(texts(page).length, 3, 'opens again where it was');
-  chat.close();
 });

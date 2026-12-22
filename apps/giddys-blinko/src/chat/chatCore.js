@@ -2,7 +2,8 @@
  * Ask Giddy, the shared part: what every Ask Giddy panel needs and nothing about how it looks. No game parts, no page, no libraries.
  * Each place draws its own panel on top of it, in its own design:
  *   - Giddy's Blinko: the left side drawer (src/view/chatScreen.js, GB.ChatScreen, the game's drawers and theme).
- *   - The website: a sheet that slides up out of the lower nav, Trip Sheet style (liquidity/chat/chat.js, the site's look).
+ *   - The website: its own panel that slides up out of the lower nav, Trip Sheet style (the site channel's liquidity/chat/site-panel.js),
+ *     which imports this file for its side effect: import "/apps/giddys-blinko/src/chat/chatCore.js"; then new GiddyChatCore.Conversation({ ... }).
  *
  *   const talk = new GiddyChatCore.Conversation({ url, enabled, words, onChange });   // onChange(items) after every change
  *   talk.items;               // [{ who: 'giddy' | 'me', text, links: [{ label, url }], note }] the greeting first; a note is Giddy's own line (thinking, off, failed)

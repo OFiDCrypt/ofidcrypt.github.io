@@ -1,7 +1,7 @@
 /**
  * Ask Giddy in the game: the help chat in the left side drawer, in the game's own design (the drawer, its chips and the theme's tokens).
  * What it says and asks comes from the shared core (src/chat/chatCore.js, GiddyChatCore.Conversation), the same one the website draws as a sheet
- * out of its lower nav (liquidity/chat/chat.js). This class only draws: Giddy's lines on the left in a card with the theme's line colour, the
+ * out of its lower nav (the site's own liquidity/chat/site-panel.js). This class only draws: Giddy's lines on the left in a card with the theme's line colour, the
  * player's on the right filled with the accent, each link Giddy sends as a chip under its line, and ASK A QUESTION at the end, which opens the
  * game's own themed question box (the account dialogs' box, `prompt`). The drawer scrolls to the newest line after each change.
  */
