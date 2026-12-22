@@ -272,7 +272,8 @@
       account: {
         title: 'Account ending {id}', none: 'No account yet',
         signedIn: 'Signed in and synced.', offline: 'Offline. This is the account as last synced{at}. It syncs again when the phone is back online.',
-        pending: 'Points pending.', guest: 'Scores stay on this phone. Play for points or sign in from the Account drawer to sync.',
+        pending: 'Points pending.', copy: 'Tap to copy the full account ID.', copied: 'Account ID copied', copyFailed: 'Could not copy. Account ID: {full}',
+        guest: 'Scores stay on this phone. Play for points or sign in from the Account drawer to sync.',
       },
     },
 

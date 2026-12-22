@@ -53,9 +53,19 @@
     return t;
   }
 
+  /** Copy text to the clipboard: resolves once copied, rejects where the browser refuses (no clipboard, not a secure page, no tap). */
+  function copyText(text) {
+    const nav = globalThis.navigator;
+    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+      try { return Promise.resolve(nav.clipboard.writeText(String(text))); } catch (e) { return Promise.reject(e); }   // called straight from the tap, so the browser allows it
+    }
+    return Promise.reject(new Error('no clipboard'));
+  }
+
   GB.ui = {
     coverRect,
     fit,
+    copyText,
     /** Text that stays sharp when the canvas is drawn at a higher resolution than the game's own units. Sans-serif unless the style says otherwise. */
     text(scene, x, y, message, style) {
       return scene.add.text(x, y, message, Object.assign({ resolution: GB.RES || 1, fontFamily: 'sans-serif' }, style));

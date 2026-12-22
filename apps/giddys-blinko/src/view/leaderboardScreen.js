@@ -2,12 +2,17 @@
  * The leaderboard: two tabs (Top points, Top time), a period filter (All time, This week) and a list.
  * The rankings come from the host app (options.leaderboard); without one the screen shows this device's own
  * best rounds, labelled as such. The player's own row is highlighted.
+ * With the points engine plugged in (bridge.hasBoards) a third row picks the board: Blinko, or All Giddy's apps (every app's points
+ * together, query.board 'giddys'). That board has points only, so Top time is greyed out and points are shown while it is picked.
  */
 (function (GB) {
   'use strict';
 
   const METRICS = [{ id: 'points', label: 'Top points' }, { id: 'time', label: 'Top time' }];
   const PERIODS = [{ id: 'all', label: 'All time' }, { id: 'week', label: 'This week' }];
+  const BOARDS = [{ id: 'blinko', label: 'Blinko' }, { id: 'giddys', label: "All Giddy's apps" }];
+  const POINTS_ONLY = ['giddys'];   // boards with no Top time
+  const OFF_ALPHA = 0.4;
   const MAX_ROWS = 8;
 
   class LeaderboardScreen extends GB.OverlayScreen {
@@ -17,6 +22,7 @@
       this.fetch = fetch;
       this.metric = 'points';
       this.period = 'all';
+      this.board = 'blinko';
       this.status = 'loading';   // loading | ready | error
       this.rows = [];
       this.local = false;
@@ -35,7 +41,7 @@
     load() {
       const id = ++this.request;
       this.status = 'loading';
-      return this.fetch({ metric: this.metric, period: this.period }).then(res => {
+      return this.fetch({ metric: this.shownMetric, period: this.period, board: this.board }).then(res => {
         if (id !== this.request || !this.isOpen) return;
         this.rows = res.rows.slice(0, MAX_ROWS); this.local = !!res.local; this.status = 'ready';
         this.render();
@@ -53,8 +59,11 @@
       this.load();
     }
 
+    /** The metric on screen: the one picked, or points on a board that has no times. */
+    get shownMetric() { return POINTS_ONLY.includes(this.board) ? 'points' : this.metric; }
+
     format(value) {
-      return this.metric === 'time' ? `${Number(value).toFixed(2)}s` : `${Number(value).toLocaleString('en-US')} pts`;
+      return this.shownMetric === 'time' ? `${Number(value).toFixed(2)}s` : `${Number(value).toLocaleString('en-US')} pts`;
     }
 
     /** The name, cut with an ellipsis if it would run into the score. */
@@ -62,16 +71,20 @@
 
     build() {
       const cw = this.cw, u = px => this.u(px), parts = [];
-      const group = (items, kind, y, h, size) => {
+      const boards = !!this.scene.bridge.hasBoards, pointsOnly = POINTS_ONLY.includes(this.board);
+      const group = (items, kind, y, h, size, off = () => false) => {
         const gap = u(8), w = (cw - gap * (items.length - 1)) / items.length;
         items.forEach((it, i) => {
-          const c = this.chip(w / 2 + i * (w + gap), y + h / 2, w, h, it.label, { on: this[kind] === it.id, size, onClick: () => this.choose(kind, it.id) });
+          const dim = off(it.id);
+          const c = this.chip(w / 2 + i * (w + gap), y + h / 2, w, h, it.label, { on: this[kind === 'metric' ? 'shownMetric' : kind] === it.id, size, silent: dim, onClick: () => { if (!dim) this.choose(kind, it.id); } });
+          if (dim) c.parts.forEach(o => o.setAlpha && o.setAlpha(OFF_ALPHA));   // greyed out: this board has no such list
           parts.push(...c.parts);
         });
       };
-      group(METRICS, 'metric', 0, u(38), 15);
+      group(METRICS, 'metric', 0, u(38), 15, id => pointsOnly && id === 'time');
       group(PERIODS, 'period', u(46), u(30), 13);
-      let y = u(92);
+      if (boards) group(BOARDS, 'board', u(84), u(30), 13);
+      let y = boards ? u(130) : u(92);
 
       if (this.status !== 'ready' || !this.rows.length) {
         const msg = this.status === 'loading' ? ['Loading\u2026', '']

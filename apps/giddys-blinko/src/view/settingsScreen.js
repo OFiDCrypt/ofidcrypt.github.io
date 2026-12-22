@@ -6,6 +6,8 @@
 (function (GB) {
   'use strict';
 
+  const COPIED_MS = 1600;   // how long the account card says it copied (the drawers' COMING SOON time)
+
   const ROWS = [
     {
       key: 'animatedGameOver', label: 'End game animation',
@@ -73,10 +75,27 @@
     accountCard(parts, y) {
       const b = this.scene.bridge;
       if (!b || !b.hasAccounts) return y;
-      const pad = this.u(12), a = GB.SyncNote.account(b.profile), msg = this.message(pad, y + pad, a.title, a.body, this.cw - 2 * pad);
+      const pad = this.u(12), a = GB.SyncNote.account(b.profile), msg = this.message(pad, y + pad, a.title, a.body, this.cw - 2 * pad), h = msg.height + 2 * pad;
       this.accountText = msg.parts[0];
-      parts.push(this.card(0, y, this.cw, msg.height + 2 * pad), ...msg.parts);
-      return y + msg.height + 2 * pad + this.u(10);
+      parts.push(this.card(0, y, this.cw, h), ...msg.parts);
+      if (a.id) {   // signed in: a tap on the card copies the full account id (the public engine player id, never a key or token)
+        const hit = this.scene.add.rectangle(this.cw / 2, y + h / 2, this.cw, h, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+        parts.push(hit);
+        this.accountHit = hit;
+        this.onTap([hit, ...msg.parts], () => this.copyAccountId(a));
+      }
+      return y + h + this.u(10);
+    }
+
+    /** Copy the full account id; the card's title says "Account ID copied" for a moment (as the drawers' COMING SOON does), or shows the id where copying is refused. */
+    copyAccountId(a) {
+      const scene = this.scene, w = GB.CONFIG.syncNote.account, title = this.accountText;
+      if (scene.sfx) scene.sfx.click();
+      const say = t => { if (title && title.scene) title.setText(t); };
+      const back = () => { if (this.isOpen) say(a.title); };
+      GB.ui.copyText(a.id).then(() => say(w.copied), () => say(String(w.copyFailed).replace('{full}', a.id))).then(() => {
+        if (scene.time && scene.time.delayedCall) scene.time.delayedCall(COPIED_MS, back);
+      });
     }
 
     paint(key) {

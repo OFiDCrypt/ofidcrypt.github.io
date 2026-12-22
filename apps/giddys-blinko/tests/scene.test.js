@@ -455,7 +455,7 @@ test('the leaderboard has Top points / Top time tabs and an All time / This week
   scene.openHomeAction('leaderboard');
   assert.ok(scene.leaderboard.isOpen);
   await new Promise(r => setTimeout(r, 0));
-  assert.deepEqual(asked[0], { metric: 'points', period: 'all' });
+  assert.deepEqual(asked[0], { metric: 'points', period: 'all', board: 'blinko' });
   assert.equal(scene.leaderboard.status, 'ready');
   assert.equal(scene.leaderboard.local, false);
   assert.equal(scene.leaderboard.rows.length, 2);
@@ -463,7 +463,7 @@ test('the leaderboard has Top points / Top time tabs and an All time / This week
   scene.leaderboard.choose('metric', 'time');
   scene.leaderboard.choose('period', 'week');
   await new Promise(r => setTimeout(r, 0));
-  assert.deepEqual(asked[asked.length - 1], { metric: 'time', period: 'week' });
+  assert.deepEqual(asked[asked.length - 1], { metric: 'time', period: 'week', board: 'blinko' });
   assert.equal(scene.leaderboard.format(31.256), '31.26s');
   scene.leaderboard.metric = 'points';
   assert.equal(scene.leaderboard.format(12500), '12,500 pts');
@@ -1394,9 +1394,9 @@ test('sync note words: phone, last synced with its time, pending, and nothing wh
 test('Settings account line: only with a points module; guest, signed in and synced, offline, pending; the id is the public id\'s last 4, never a key', () => {
   const A = p => GB.SyncNote.account(p);
   assert.deepEqual(A(null), { title: 'No account yet', body: GB.CONFIG.syncNote.account.guest });
-  assert.deepEqual(A({ id: 'pl_9x7f3a', playerKey: 'secret-key' }), { title: 'Account ending 7F3A', body: 'Signed in and synced.' });
+  assert.deepEqual(A({ id: 'pl_9x7f3a', playerKey: 'secret-key' }), { title: 'Account ending 7F3A', body: 'Signed in and synced. Tap to copy the full account ID.', id: 'pl_9x7f3a' });
   assert.match(A({ id: 'pl_9x7f3a', offline: true }).body, /^Offline\. This is the account as last synced\. /);
-  assert.match(A({ id: 'pl_9x7f3a', pending: 1 }).body, /Points pending\.$/);
+  assert.match(A({ id: 'pl_9x7f3a', pending: 1 }).body, /Points pending\. Tap to copy/);
   assert.equal(GB.SyncNote.short('claude:abcd1234'), '1234', 'the same short form as Trip Sheet');
 
   const plain = setup();   // no points module: Settings is as before
@@ -1533,4 +1533,82 @@ test('the sky line cannot go higher than the scoreboard and card tray allow: the
   const save = GB.View.sky;
   try { GB.View.sky = 1; assert.equal(GB.View.zone(), Math.min(sky.min + GB.View.inset, GB.CONFIG.layout.skyHeight + GB.View.extra)); }
   finally { GB.View.sky = save; }
+});
+
+test('Settings: a tap on the account card copies the full public account id (never a key), says so for a moment, and shows the id where copying is refused', async (t) => {
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  t.after(() => Object.defineProperty(globalThis, 'navigator', was));
+  const copied = [];
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { writeText: async s => { copied.push(s); } } } });
+  const { scene } = setup({ accounts: true });
+  scene.bridge.setProfile({ id: 'pl_9x7f3a', name: 'Kit', playerKey: 'secret-key' });
+  scene.openHomeAction('settings');
+  const s = scene.settingsScreen;
+  assert.ok(s.accountHit, 'signed in: the card can be tapped');
+  press(s.accountHit);
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(copied, ['pl_9x7f3a'], 'the whole public id, nothing else');
+  assert.equal(s.accountText.text, 'Account ID copied');
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
+  press(s.accountHit);
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(s.accountText.text, 'Could not copy. Account ID: pl_9x7f3a');
+  scene.bridge.setProfile(null);
+  assert.equal(s.accountHit && s.accountHit.scene !== undefined && GB.SyncNote.account(null).id, undefined, 'a guest has nothing to copy');
+});
+
+test('leaderboard with the points engine: a Blinko / All Giddy\'s apps board choice; the combined board asks for points and greys out Top time', async () => {
+  const asked = [];
+  const { scene } = setup({ accounts: true, leaderboard: q => { asked.push(q); return [{ rank: 1, name: 'Ann', value: 5200 }]; } });
+  assert.equal(scene.bridge.hasBoards, true);
+  scene.openHomeAction('leaderboard');
+  await new Promise(r => setTimeout(r, 0));
+  const lb = scene.leaderboard;
+  lb.choose('metric', 'time');
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(asked.pop(), { metric: 'time', period: 'all', board: 'blinko' });
+  lb.choose('board', 'giddys');
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(asked.pop(), { metric: 'points', period: 'all', board: 'giddys' }, 'points only on the combined board');
+  assert.equal(lb.format(12500), '12,500 pts');
+  lb.choose('board', 'blinko');
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(asked.pop(), { metric: 'time', period: 'all', board: 'blinko' }, 'back on Blinko the time list comes back');
+  const plain = setup({ leaderboard: () => [] });
+  assert.equal(plain.scene.bridge.hasBoards, false, 'without the points module there is one board, as before');
+});
+
+test('Account drawer: "Linked:" under LINK ANOTHER APP names each linked app once, and SHARE MY RANK is there when the host offers it', () => {
+  const run = profile => {
+    const asked = [];
+    const { scene } = setup({ profile, onAction: (name) => { asked.push(name); return true; } });
+    scene.account.show(scene.theme);
+    const chips = [], said = [];
+    const chip = scene.account.chip.bind(scene.account), say = scene.account.say.bind(scene.account);
+    scene.account.chip = (...a) => { const c = chip(...a); c.firstLabel = a[4]; chips.push(c); return c; };
+    scene.account.say = (...a) => { said.push(String(a[2])); return say(...a); };
+    scene.account.render();
+    return { labels: chips.map(c => c.firstLabel), chips, said, scene, asked };
+  };
+  const on = run({ id: 'p1', name: 'Kit', level: 3, points: 50, canLink: true, canDelete: true, canShareRank: true, linkedApps: ["Giddy's Blinko", 'Trip Sheet'] });
+  assert.deepEqual(on.labels.slice(0, 3), ['LINK ANOTHER APP', 'SHARE MY RANK', 'DELETE ACCOUNT']);
+  assert.ok(on.said.includes("Linked: Giddy's Blinko \u00b7 Trip Sheet"));
+  on.scene.account.accountAction('share-rank', on.chips[1]);
+  assert.deepEqual(on.asked, ['share-rank']);
+  const off = run({ id: 'p1', name: 'Kit', canLink: true, canDelete: true });
+  assert.deepEqual(off.labels.slice(0, 2), ['LINK ANOTHER APP', 'DELETE ACCOUNT'], 'nothing from a host that does not say');
+  assert.ok(!off.said.some(t => /^Linked:/.test(t)));
+});
+
+test('the share picture is drawn from the share card only: rank, board, period, name, points and the level ribbon; level in place of a missing rank', () => {
+  const drawn = [];
+  const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'fillText' ? (s) => drawn.push(String(s)) : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
+  GB.ShareArt.draw(ctx, { name: 'Kit', rank: 4, level: 7, points: 2500, board: "Giddy's Blinko", period: 'week', site: 'GiddysBlinko.com' }, null);
+  assert.deepEqual(drawn, ['LVL', '7', 'GIDDY\u2019S POINTS', '#4', "Giddy's Blinko board", 'This week', 'Kit', '2,500 points', 'GiddysBlinko.com']);
+  drawn.length = 0;
+  GB.ShareArt.draw(ctx, { name: 'Kit', rank: null, level: 7, points: 0, board: "Giddy's Blinko", period: 'week' }, null);
+  assert.deepEqual(drawn, ['LVL', '7', 'GIDDY\u2019S POINTS', 'Level 7', 'In Giddy\u2019s apps', 'Kit', '0 points']);
+  const ocean = GB.ShareArt.colours(Object.assign(GB.Tokens.resolve({ dark: true, themeId: 'trip-sheet/ocean' }), { look: 'liquidity' }));
+  assert.equal(ocean.acc, '#5ab4f2', 'in the theme in use');
+  assert.equal(GB.ShareArt.colours(null).acc, '#f5c542', "Blinko's own gold without tokens");
 });
