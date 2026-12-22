@@ -65,13 +65,26 @@ Android test APK from this pull request's Actions run, then:
 4. Updating over the current build 61 app (not a fresh install): the account carries over and is still signed in.
 TestFlight on an iPhone: steps 1 and 2, then delete and reinstall: the account should come back without the code (Keychain).
 
-## Release signing key for Google Play (yours to make and keep)
-Google holds the key that signs what players download (Play App Signing, on by default for a new app). You make only the upload key.
-1. In Android Studio: Build > Generate Signed Bundle/APK > Android App Bundle > Key store path > Create new. Save the `.jks` file outside
-   any repository, give it a strong password, alias `upload`, and a validity of at least 25 years.
-2. Keep the `.jks` file and both passwords in your password manager, plus one offline copy. Never in this repo, a chat or an email.
-3. When the release workflow is added, put the file (base64) and the passwords in GitHub's repository secrets yourself.
-4. If the upload key is ever lost, Play Console can reset it: Play app signing > Request upload key reset.
+## Google Play internal testing (first upload)
+The app ID is `ca.giddys.blinko`, as set in Play Console. The version code is the game's build number (GB.BUILD), so every upload is
+higher than the last; set BLINKO_VERSION_CODE in Codemagic to upload the same game build twice. The release targets Android API 37.
+
+1. **Make the upload key (once, on a Mac or PC):** Android Studio: Build > Generate Signed Bundle/APK > Android App Bundle > Create new.
+   Or with Java installed:
+   `keytool -genkey -v -keystore blinko-upload.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
+   Use a strong password. Keep the `.jks` file and its password in your password manager plus one offline copy. Never put it in this
+   repository, a chat or an email. Google keeps the separate key that signs what players download (Play App Signing).
+2. **Give it to Codemagic:** Team settings > codemagic.yaml settings > Code signing identities > Android keystores: upload the `.jks`,
+   enter its password, the alias `upload` and the key password, and name the reference `giddys_blinko_upload`.
+3. **Build:** in Codemagic, start the workflow "Giddy's Blinko Android (signed .aab)" on the branch to ship. Download the `.aab`
+   from the finished build.
+4. **Upload:** Play Console > Giddy's Blinko > Testing > Internal testing > Create new release. Accept Play App Signing, upload the
+   `.aab`, then add yourself as a tester under Testers. The first upload has to be done by hand; later ones can be automated.
+5. **Before Play accepts the release:** fill in the store listing, content rating, target audience, Data safety (answers in the
+   project's Play draft) and the privacy policy and account deletion addresses (blinko.giddys.ca/delete-account).
+
+On your own computer instead of Codemagic: put `storeFile`, `storePassword`, `keyAlias`, `keyPassword` in `android/keystore.properties`
+(ignored by git) and run `npm run sync:android`, then `./gradlew bundleRelease` in `android/`.
 
 ## Not in the repo, ever
 Signing keys, certificates, provisioning profiles, keystores, `google-services.json`, `.env` files. They live only in Codemagic's settings

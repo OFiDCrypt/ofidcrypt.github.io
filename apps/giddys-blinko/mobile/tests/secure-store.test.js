@@ -279,3 +279,17 @@ test('the app ID is ca.giddys.blinko everywhere: Capacitor, Android, iOS and Cod
   assert.match(read(path.join(mobile, '..', '..', '..', 'codemagic.yaml')), new RegExp(`bundle_identifier: ${ID.replace(/\./g, '\\.')}\\s`));
   ['capacitor.config.json', path.join('android', 'app', 'build.gradle'), path.join('native', 'blinko-native.js')].forEach(f => assert.doesNotMatch(read(path.join(mobile, f)), /giddysblinko\.app/, f));
 });
+
+test('the release build targets the current Android version, numbers itself from the game build and never holds the upload key', () => {
+  const gradle = read(path.join(mobile, 'android', 'app', 'build.gradle'));
+  assert.match(gradle, /targetSdkVersion rootProject\.ext\.targetSdkVersion/);
+  assert.match(read(path.join(mobile, 'android', 'variables.gradle')), /targetSdkVersion = (3[5-9]|[4-9]\d)/);
+  assert.match(gradle, /versionCode blinkoVersionCode/);
+  assert.match(gradle, /GB\\\.BUILD/);
+  assert.match(gradle, /CM_KEYSTORE_PATH/);
+  assert.doesNotMatch(gradle, /storePassword\s+['"][^'"]+['"]/);   // no password written into the file
+  const ignore = read(path.join(mobile, 'android', '.gitignore'));
+  ['keystore.properties', '*.jks', '*.keystore'].forEach(n => assert.ok(ignore.split('\n').includes(n), n));
+  const cm = read(path.join(mobile, '..', '..', '..', 'codemagic.yaml'));
+  assert.match(cm, /giddys-blinko-android:[\s\S]*android_signing:[\s\S]*bundleRelease/);
+});

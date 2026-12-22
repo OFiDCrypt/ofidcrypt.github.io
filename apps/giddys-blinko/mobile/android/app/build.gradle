@@ -7,14 +7,37 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Version code for Google Play: the game's build number (GB.BUILD in src/config.js), so each store upload is higher than the last.
+// BLINKO_VERSION_CODE overrides it, for a second upload of the same game build.
+def blinkoBuild = { ->
+    def m = (file('../../../src/config.js').text =~ /GB\.BUILD\s*=\s*(\d+)/)
+    return m.find() ? (m.group(1) as Integer) : 1
+}
+def blinkoVersionCode = (System.getenv('BLINKO_VERSION_CODE') ?: blinkoBuild()) as Integer
+
+// Release signing with the upload key. The key never lives in this repository: it comes from Codemagic's Android keystore
+// (CM_KEYSTORE_PATH, CM_KEYSTORE_PASSWORD, CM_KEY_ALIAS, CM_KEY_PASSWORD), or on your own computer from android/keystore.properties
+// (storeFile, storePassword, keyAlias, keyPassword; ignored by git). Without either, the release bundle is built unsigned.
+def uploadKey = [:]
+if (System.getenv('CM_KEYSTORE_PATH')) {
+    uploadKey = [storeFile: System.getenv('CM_KEYSTORE_PATH'), storePassword: System.getenv('CM_KEYSTORE_PASSWORD'),
+                 keyAlias: System.getenv('CM_KEY_ALIAS'), keyPassword: System.getenv('CM_KEY_PASSWORD')]
+} else if (rootProject.file('keystore.properties').exists()) {
+    def props = new Properties()
+    rootProject.file('keystore.properties').withInputStream { props.load(it) }
+    uploadKey = [storeFile: rootProject.file(props['storeFile']).path, storePassword: props['storePassword'],
+                 keyAlias: props['keyAlias'], keyPassword: props['keyPassword']]
+}
+
 android {
     namespace = "ca.giddys.blinko"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "ca.giddys.blinko"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode blinkoVersionCode
+        versionName "1.0.${blinkoVersionCode}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +45,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (uploadKey.storeFile) {
+            release {
+                storeFile file(uploadKey.storeFile)
+                storePassword uploadKey.storePassword
+                keyAlias uploadKey.keyAlias
+                keyPassword uploadKey.keyPassword
+            }
+        }
+    }
     buildTypes {
         release {
+            if (uploadKey.storeFile) signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
