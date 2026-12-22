@@ -46,18 +46,25 @@ if ($('promoGroup')) $('promoGroup').hidden = !(store.promos || []).length;
 
 // ---------- products, and where they are bought (here, or the optional distributor) ----------
 const dist = createDistributor(store, renderBuy);
-// A product with no address there yet (nor a store address) shows Coming soon, switched off
-const awayLink = (p, cls, id = '') => dist.urlOf(p)
-    ? `<a class="${cls}"${id} href="${esc(dist.urlOf(p))}" target="_blank" rel="noopener">Buy on ${esc(dist.name)}</a>`
-    : `<button class="${cls}"${id} type="button" disabled>Coming soon on ${esc(dist.name)}</button>`;
+// The distributor's button. With its logo the words stay short (the logo names the place); a product
+// with no address there yet (nor a store address) shows Coming soon, switched off.
+const awayLink = (p, cls, id = '') => {
+    const url = dist.urlOf(p);
+    const full = url ? `Buy on ${dist.name}` : `Coming soon on ${dist.name}`;
+    const words = dist.logo ? (url ? 'Buy' : 'Coming soon') : full;
+    const inner = `${dist.logo ? `<img src="${esc(dist.logo)}" alt="" width="18" height="18">` : ''}${esc(words)}`;
+    const label = ` aria-label="${esc(full)}" title="${esc(full)}"`;
+    return url
+        ? `<a class="${cls}"${id}${label} href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>`
+        : `<button class="${cls}"${id}${label} type="button" disabled>${inner}</button>`;
+};
 
 function renderBuy() {
     const away = dist.away();
     $('products').innerHTML = products.filter((p) => !p.hidden).map((p) => `
     <article class="card pcard">
       <button class="pic" type="button" data-product="${p.id}" aria-label="See ${esc(p.title)}"><img src="${esc(p.pics[0][0])}" alt="" width="640" height="640" loading="lazy"></button>
-      <span class="kind">${esc(p.kind)}</span>
-      <h3>${esc(p.title)}</h3>
+      <div class="ptxt"><span class="kind">${esc(p.kind)}</span><h3>${esc(p.title)}</h3></div>
       <div class="price">${fmt(p.price)}</div>
       ${away ? awayLink(p, 'btn') : `<button class="btn btn-primary" type="button" data-add="${p.id}">Add to cart</button>`}
     </article>`).join('');
@@ -67,8 +74,8 @@ function renderBuy() {
     const keepsCart = 'Your cart here stays as it is.';
     $('priceNote').innerHTML = !away ? esc(store.priceNote || '')
         : dist.storeUrl
-        ? `These open ${esc(dist.name)} in a new tab, where ${esc(dist.name)} sets the price and delivery. ${keepsCart} <a href="${esc(dist.storeUrl)}" target="_blank" rel="noopener">See all of ${esc(store.name)} on ${esc(dist.name)}</a>`
-        : `${esc(store.name)} on ${esc(dist.name)} <span class="badge badge-soon">Coming soon</span> ${keepsCart}`;
+        ? `<a href="${esc(dist.storeUrl)}" target="_blank" rel="noopener">See all of ${esc(store.name)} on ${esc(dist.name)}</a><br>Opens in a new tab; ${esc(dist.name)} sets the price and delivery. ${keepsCart}`
+        : `${esc(store.name)} on ${esc(dist.name)} <span class="badge badge-soon">Coming soon</span><br>${keepsCart}`;
     if (shownId != null) showBuy(byId.get(shownId));
 }
 function showBuy(p) {

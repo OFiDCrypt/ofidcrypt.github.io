@@ -24,4 +24,5 @@ Second place to buy (optional, `distributor.js`):
 - `distributor.name` in the store file turns on a small "Also on NAME" link above the products. With no `distributor` block it stays hidden and nothing changes.
 - When a shopper picks it, each Add to cart becomes Buy on NAME, opening the product's `distributorUrl`, or `distributor.storeUrl` when the product has none. "Buy here instead" switches back. The cart is kept either way, and the choice lasts for the browser tab.
 - Addresses not known yet: leave them empty. Those buttons show "Coming soon on NAME" switched off, and the store link shows a Coming soon badge. Fill in the addresses to swap them for links; remove the `distributor` block to take the switch away.
+- `distributor.logo` (optional): a small image of the distributor's own mark, shown left of each button's words, which then shorten to "Coming soon" or "Buy". Use the distributor's official logo file.
 - Only https addresses are used.

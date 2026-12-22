@@ -17,7 +17,8 @@
   "priceNote": "Prices in CAD. GIDDY is priced in CAD from USDC.",
   "distributor": {
     "name": "Amazon",
-    "storeUrl": ""
+    "storeUrl": "",
+    "logo": ""
   },
   "products": [
     {

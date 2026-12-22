@@ -1,6 +1,7 @@
 // Liquidity store plug-in: an optional second place to buy (for Giddy's Shop, Amazon).
 // Turned on from the store file only:
-//   "distributor": { "name": "Amazon", "storeUrl": "https://..." }   the store's page there
+//   "distributor": { "name": "Amazon", "storeUrl": "https://...", "logo": "stores/NAME/media/..." }
+//     storeUrl is the store's page there; logo is a small mark shown left of each button's words
 //   "distributorUrl": "https://..."   on a product, its own page there (else it opens storeUrl)
 // No "distributor" block: the switch is hidden and the shop works as before.
 // A name with no addresses yet: the switch shows, and its buttons and store link say Coming soon.
@@ -23,6 +24,7 @@ export function createDistributor(store, onChange) {
         on,
         name,
         storeUrl,
+        logo: String(d.logo || '').trim(),
         away: () => away,
         set(next) {
             away = on && Boolean(next);
