@@ -177,7 +177,7 @@
       });
     }
 
-    /** Signed in: LINK TRIP SHEET and DELETE ACCOUNT (each only when the host says it can), and the gentle nudge to link before a cleared phone loses the account. */
+    /** Signed in: the leaderboard switch and name, LINK ANOTHER APP with the apps already linked under it, SHARE MY RANK and DELETE ACCOUNT (each only when the host says it can), and the gentle nudge to link before a cleared phone loses the account. */
     accountCard(parts, y, profile) {
       const u = n => this.u(n), pad = u(12), w = this.cw - 2 * pad, bh = u(40);
       return this.block(parts, y, (top, out) => {
@@ -197,14 +197,28 @@
           buttons.push({ name: 'leaderboards-toggle', label: profile.onLeaderboards ? 'SHOW ME ON LEADERBOARDS: ON' : 'SHOW ME ON LEADERBOARDS: OFF', on: profile.onLeaderboards === true });
           if (profile.onLeaderboards) buttons.push({ name: 'change-name', label: 'CHANGE MY NAME', on: false });
         }
-        if (profile.canLink) buttons.push({ name: 'link-code', label: 'LINK ANOTHER APP', on: true });
+        if (profile.canLink) buttons.push({ name: 'link-code', label: 'LINK ANOTHER APP', on: true, under: this.linkedLine(profile) });
+        if (profile.canShareRank) buttons.push({ name: 'share-rank', label: 'SHARE MY RANK', on: false });   // the host draws the picture and opens the share sheet
         if (profile.canDelete) buttons.push({ name: 'delete-account', label: 'DELETE ACCOUNT', on: false });
         buttons.forEach((b, i) => {
-          const c = this.chip(this.cw / 2, at + bh / 2 + i * (bh + u(8)), w, bh, b.label, { on: b.on, size: 13, onClick: () => this.accountAction(b.name, c) });
+          if (i) at += u(8);
+          const c = this.chip(this.cw / 2, at + bh / 2, w, bh, b.label, { on: b.on, size: 13, onClick: () => this.accountAction(b.name, c) });
           out.push(...c.parts);
+          at += bh;
+          if (b.under) {   // a small muted line that belongs to the button above it
+            const line = this.say(pad, at + u(6), b.under, { size: 12, color: 'mut', wrap: w });
+            out.push(line);
+            at += u(6) + this.textH(line, u(16)) + u(2);
+          }
         });
-        return at - top + buttons.length * bh + (buttons.length - 1) * u(8);
+        return at - top;
       });
+    }
+
+    /** "Linked: Giddy's Blinko · Trip Sheet": each app on this account once (the host names them, profile.linkedApps), or nothing when the host gives none. */
+    linkedLine(profile) {
+      const names = Array.isArray(profile.linkedApps) ? profile.linkedApps.filter(n => typeof n === 'string' && n) : [];
+      return names.length ? 'Linked: ' + names.join(' \u00b7 ') : '';
     }
 
     accountAction(name, chip) {
