@@ -32,6 +32,19 @@
   const NAMES = { blinko: 'Giddy\u2019s Blinko', 'trip-sheet': 'Trip Sheet' };
   const num = n => Number(n || 0).toLocaleString('en-US');
   const device = row => (row.client === 'ios' ? 'iPhone or iPad' : row.client === 'android' ? 'Android' : 'web');
+  /** When a linked app was last used, in plain words: "used today", "used Dec 21", or "added Dec 21, not used since" (the engine's lastUsedAt / linkedAt). */
+  const DAY = 86400000;
+  const shortDate = ms => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  function usedWhen(row, now) {
+    const used = Date.parse(row.lastUsedAt || ''), added = Date.parse(row.linkedAt || '');
+    const day = ms => Math.floor(ms / DAY);
+    if (!isNaN(used)) return day(used) === day(now) ? 'used today' : `used ${shortDate(used)}`;
+    if (!isNaN(added)) return `added ${shortDate(added)}, not used since`;
+    return '';
+  }
+  /** This game first, then the most recently used: an old browser's link sinks to the bottom, where it is easy to spot and unlink. */
+  const lastSeen = row => { const t = Date.parse(row.lastUsedAt || row.linkedAt || ''); return isNaN(t) ? 0 : t; };
+  const byUse = (a, b) => (b.current ? 1 : 0) - (a.current ? 1 : 0) || lastSeen(b) - lastSeen(a);
 
   /** A plain message for each way a link can be refused (the engine's error codes). */
   function linkError(e) {
@@ -209,10 +222,13 @@
         if (rows && rows.length) {
           ui.p('Linked to this account', { font: `bold 11px/1.2 ${FONT}`, letterSpacing: '0.08em', textTransform: 'uppercase', textAlign: 'left', margin: '0 0 6px' });
           const list = ui.make('ul', { listStyle: 'none', margin: '0 0 12px', padding: '0', textAlign: 'left' });
-          rows.forEach(a => {
+          const now = o.now ? o.now() : Date.now();
+          rows.slice().sort(byUse).forEach(a => {
             const li = ui.make('li', { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '6px 8px', margin: '0 0 6px', borderRadius: '10px', background: 'rgba(255,255,255,0.06)' });
             const label = ui.make('span', { minWidth: '0', overflowWrap: 'anywhere' });
             label.appendChild(ui.make('b', { color: ui.P.ink }, nameOf(a.app))); label.appendChild(ui.make('span', { fontSize: '12px' }, ` ${device(a)}`));
+            const seen = usedWhen(a, now);
+            if (seen) label.appendChild(ui.make('span', { display: 'block', fontSize: '11px', opacity: '0.75' }, seen));
             li.appendChild(label);
             if (a.current) li.appendChild(ui.make('span', { fontSize: '12px', whiteSpace: 'nowrap' }, 'This game'));
             else {
@@ -225,8 +241,11 @@
           });
           card.appendChild(list);
         } else if (rows === null) ui.p('Couldn\u2019t load the linked apps. Check your connection.', { fontSize: '13px' });
-        ui.button('LINK TRIP SHEET', b => { b.disabled = true; linkOut('trip-sheet').then(() => close()); }, true);
-        ui.p('Opens Trip Sheet, where you confirm. Its points and this game\u2019s then add up in one account.', { fontSize: '12px' });
+        if (rows && rows.some(a => a.app === 'trip-sheet')) ui.p('Trip Sheet is linked: its points and this game\u2019s add up in one account.', { fontSize: '12px' });   // linked already: no second LINK TRIP SHEET
+        else {
+          ui.button('LINK TRIP SHEET', b => { b.disabled = true; linkOut('trip-sheet').then(() => close()); }, true);
+          ui.p('Opens Trip Sheet, where you confirm. Its points and this game\u2019s then add up in one account.', { fontSize: '12px' });
+        }
         ui.button('SHOW A SIGN-IN CODE', () => { close(true); o.showCode(); });
         ui.p('The code only signs a new phone, or an app with no points yet, in to this account.', { fontSize: '12px' });
         ui.link('Close', () => close());
@@ -257,7 +276,9 @@
     /** Which account this game is on: { id, progress } (id null for a guest), for Trip Sheet's account_query. */
     async function account() {
       await o.restore();
-      if (!o.signedIn()) return { id: null, progress: false };
+      // Not signed in although this phone keeps a key: the engine didn't answer just now (offline or slow). Not a guest, so Trip Sheet
+      // must not hand over a sign-in code: that would add this game to the account a second time (one more row in Link apps).
+      if (!o.signedIn()) return o.hasKey && o.hasKey() ? { id: null, progress: false, unknown: true } : { id: null, progress: false };
       const m = (o.me && o.me()) || {}, p = m.profile || {}, g = m.games && m.games.blinko;
       const progress = (p.points || 0) > 0 || (m.lifetimePoints || 0) > 0 || !!(g && g.rounds) || (Array.isArray(m.unlockedIds) && m.unlockedIds.length > 0);
       return { id: p.id || null, progress };
@@ -269,6 +290,7 @@
       if (code.length !== 6) return { ok: false, reason: 'bad_code' };
       await o.restore();
       const before = await account();
+      if (before.unknown) return { ok: false, reason: 'offline' };          // a saved key the engine couldn't check: never redeem on top of it
       if (before.progress) return { ok: false, reason: 'has_progress' };   // Trip Sheet then sends a link token: the player confirms
       try { o.takeSession(await o.request('POST', '/v1/link/redeem', { code })); }
       catch (e) { return { ok: false, reason: e.code === 'code_signs_in_only' ? 'has_progress' : e.status === 0 ? 'offline' : 'refused' }; }

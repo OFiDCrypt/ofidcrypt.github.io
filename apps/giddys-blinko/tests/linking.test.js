@@ -148,7 +148,7 @@ function fakeEngine() {
       return { playerKey: 'new-key', accessToken: 'acc', refreshToken: 'ref', merged: { kept: t.pid } };
     }
     if (p === '/v1/link/token') return { token: E.mint(s.pid, body.for, s.app), for: body.for };
-    if (p === '/v1/me/apps') return { apps: Object.values(E.ids).filter(i => i.pid === s.pid).map(i => ({ id: i.id, app: i.app, client: i.client, current: i.id === s.identity })) };
+    if (p === '/v1/me/apps') return { apps: Object.values(E.ids).filter(i => i.pid === s.pid).map(i => ({ id: i.id, app: i.app, client: i.client, linkedAt: i.linkedAt || null, lastUsedAt: i.lastUsedAt || null, current: i.id === s.identity })) };
     if (method === 'DELETE' && p.startsWith('/v1/me/apps/')) {
       const i = E.ids[decodeURIComponent(p.split('/').pop())];
       if (!i || i.pid !== s.pid) throw err(404, 'unknown_app_link');
@@ -253,7 +253,6 @@ test('a guest gets an empty account first, so the link has something to join', a
 
 test('Link apps: the list with UNLINK (not this game), LINK TRIP SHEET opens Trip Sheet with the token after #, SHOW A SIGN-IN CODE', async () => {
   const { E, me } = twoAccounts(0, 500);
-  const web = E.identity(me, 'trip-sheet', 'web');
   let f = flow(E, ['LINK TRIP SHEET']);
   await f.links.sheet(); await new Promise(r => setTimeout(r, 10));
   const s = f.sheet.screens[0];
@@ -263,11 +262,42 @@ test('Link apps: the list with UNLINK (not this game), LINK TRIP SHEET opens Tri
   assert.equal(f.opened.length, 1);
   assert.match(f.opened[0], /^https:\/\/trip-sheet-app\.pages\.dev\/#link=lt_[A-Za-z0-9_-]{43}$/);
   assert.equal(E.tokens[decodeURIComponent(f.opened[0].split('#link=')[1])].forApp, 'trip-sheet');
+  const web = E.identity(me, 'trip-sheet', 'web');
   await f.links.unlink({ id: web, app: 'trip-sheet', client: 'web' });
   assert.notEqual(E.ids[web].pid, me, 'the unlinked app is its own new account');
   assert.equal(f.shown.find(x => x.title === 'Unlinked').body, 'Trip Sheet (web) is no longer on this account.');
   f = flow(E, ['SHOW A SIGN-IN CODE']); await f.links.sheet(); await new Promise(r => setTimeout(r, 10));
   assert.deepEqual(f.shown[0], { code: true });
+});
+
+test('Link apps: this game first, then by last use with the date; no LINK TRIP SHEET once Trip Sheet is linked', async () => {
+  const { E, me } = twoAccounts(0, 500);
+  const at = d => new Date(Date.UTC(2026, 11, d, 15)).toISOString();
+  const old = E.identity(me, 'blinko', 'web'); Object.assign(E.ids[old], { linkedAt: at(20) });                         // added, never used again
+  const mid = E.identity(me, 'blinko', 'web'); Object.assign(E.ids[mid], { linkedAt: at(19), lastUsedAt: at(21) });
+  const ts = E.identity(me, 'trip-sheet', 'web'); Object.assign(E.ids[ts], { linkedAt: at(21), lastUsedAt: at(22) });
+  Object.assign(E.ids[E.session.identity], { linkedAt: at(18), lastUsedAt: at(22) });
+  const f = flow(E, ['Close'], { now: () => Date.parse(at(22)) });
+  await f.links.sheet(); await new Promise(r => setTimeout(r, 10));
+  const s = f.sheet.screens[0];
+  const list = s.text.find(t => /Trip Sheet\s+web/.test(t)) || '';
+  const order = [...list.matchAll(/(Giddy\u2019s Blinko|Trip Sheet)\s+web\s+(used today|used Dec \d+|added Dec \d+, not used since)/g)].map(m => m[1] + ' ' + m[2]);
+  assert.deepEqual(order, ['Giddy\u2019s Blinko used today', 'Trip Sheet used today', 'Giddy\u2019s Blinko used Dec 21', 'Giddy\u2019s Blinko added Dec 20, not used since'], list);
+  assert.ok(!s.buttons['LINK TRIP SHEET'], 'Trip Sheet is linked already');
+  assert.ok(s.text.some(t => /Trip Sheet is linked/.test(t)));
+  assert.ok(s.buttons['SHOW A SIGN-IN CODE']);
+});
+
+test('a saved key the engine could not check just now is not a guest: no account answer, and a sign-in code is never redeemed on top of it', async () => {
+  const { E, trip } = twoAccounts(4000, 0);
+  E.session.pid = null;                                     // the engine didn't answer: not signed in, but this phone keeps its key
+  const f = flow(E, [], { hasKey: () => true });
+  const before = Object.keys(E.ids).length;
+  assert.deepEqual(await f.links.account(), { id: null, progress: false, unknown: true });
+  assert.deepEqual(await f.links.signIn(E.code(trip)), { ok: false, reason: 'offline' });
+  assert.equal(Object.keys(E.ids).length, before, 'no second identity added to the account');
+  const guest = flow(E, [], { hasKey: () => false });       // a real guest (no key) still signs in with the code
+  assert.deepEqual(await guest.links.account(), { id: null, progress: false });
 });
 
 // ---- follow the host: Blinko inside Trip Sheet uses Trip Sheet's account ----
