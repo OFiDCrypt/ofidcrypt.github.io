@@ -88,5 +88,5 @@ The exit control is a slim gold grip on the left end of the sky line: slide it a
 
 ## Card art on one frame (side branch `blinko-cards-frame`, no build number yet)
 
-- On Madden's "Swap all eight in" (Dec 22 03:05 UTC): the eight card faces (`assets/cards/bahbreh.png`, `armoured.png`, `laine.png`, `assets/cards/heroes/*.png`) are the site's rebuilt set from ofidcrypt.github.io `card-armoured-fix` 04ea791 (`media/giddys/collectibles/`), all on one pixel-exact 750 x 1050 frame, the Challengers with the Giddy's Shop badge. Saved as PNG under the same names, so no path changes; each file is about half its old size.
+- On Madden's "Swap all eight in" (Dec 22 03:05 UTC): the eight card faces (`assets/cards/bahbreh.png`, `armoured.png`, `laine.png`, `assets/cards/heroes/*.png`) are the site's rebuilt set from ofidcrypt.github.io `card-armoured-fix` 2184607 (`media/giddys/collectibles/`), all on one pixel-exact 750 x 1050 frame; the Challengers keep their shield badge. Waiting on the site channel's word that this set is final. Saved as PNG under the same names, so no path changes; each file is about half its old size.
 - Armoured Bahbreh's holographic panel now sits where every other card's does: `holoY` 924 to 888 in `CONFIG.card.kinds` (a view setting only, read by holoStrip, cardBook and cardViewer; not part of drops, scoring or the engine's replay).
