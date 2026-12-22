@@ -12,7 +12,7 @@
  *   player confirms), and SHOW A SIGN-IN CODE (the 6-character code that only signs a new phone, or an app with no points, in).
  *
  *   SHOW A CODE FOR TRIP SHEET (a join code, POST /v1/link/join-code): for a Trip Sheet on another phone or computer, or already signed in
- *   with Google. The player types the 8-character code in that Trip Sheet (Link Blinko, Enter a code from Blinko); Trip Sheet shows this
+ *   with Google. The player types the 8-character code in that Trip Sheet (Giddy's points, Enter a code from Giddy's Blinko); Trip Sheet shows this
  *   game's account and confirms; this game's account and points then join the Trip Sheet account, and this phone moves with them, no
  *   second sign-in. The code works once, for 5 minutes; while it shows, the game checks every few seconds whether it was used.
  *
@@ -252,7 +252,7 @@
           ui.p('Opens Trip Sheet, where you confirm. Its points and this game\u2019s then add up in one account.', { fontSize: '12px' });
           if (o.joinCodes !== false) {
             ui.button('SHOW A CODE FOR TRIP SHEET', () => { close(true); joinCode('trip-sheet'); });
-            ui.p('Trip Sheet on another phone or computer? Type this code there, under Link Blinko. This game and its points join that Trip Sheet account.', { fontSize: '12px' });
+            ui.p('Trip Sheet on another phone or computer, or signed in with Google? Type this code there. This game and its points join that Trip Sheet account.', { fontSize: '12px' });
           }
         }
         ui.button('SHOW A SIGN-IN CODE', () => { close(true); o.showCode(); });
@@ -276,7 +276,7 @@
       const stop = () => { if (joinWatch) { clearInterval(joinWatch); joinWatch = null; } };
       stop();
       sheet.open(`Code for ${nameOf(app)}`, (card, ui, close) => {
-        ui.p(`In ${nameOf(app)}, tap Link Blinko, then Enter a code from Blinko, and type:`);
+        ui.p(`In ${nameOf(app)}, open Giddy\u2019s points and tap Enter a code from Giddy\u2019s Blinko, then type:`);
         const big = ui.make('div', { color: ui.P.ink, font: 'bold 30px/1.2 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 6px', userSelect: 'all', WebkitUserSelect: 'all' }, r.code);
         big.setAttribute('aria-label', `Code ${r.code.split('').join(' ')}`);
         card.appendChild(big);

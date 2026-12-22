@@ -308,7 +308,7 @@ test('SHOW A CODE FOR TRIP SHEET: the code and how to use it, then once Trip She
   assert.equal(E.joinCodes, 1);
   const s = f.sheet.screens[1];
   assert.equal(s.title, 'Code for Trip Sheet');
-  assert.ok(s.text.some(t => /tap Link Blinko, then Enter a code from Blinko/.test(t)));
+  assert.ok(s.text.some(t => /open Giddy\u2019s points and tap Enter a code from Giddy\u2019s Blinko/.test(t)));
   assert.ok(s.text.some(t => t === 'ABCD-EF23'), s.text.join(' | '));
   assert.ok(s.text.some(t => /Only type it in your own Trip Sheet/.test(t)));
   assert.ok(s.buttons.COPY && s.buttons.Close);
