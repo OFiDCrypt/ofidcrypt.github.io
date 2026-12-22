@@ -749,7 +749,7 @@ test('a locked character: Start shakes instead of starting, the portrait stays s
   scene.menu.step(1);   // swipe to a locked character
   assert.ok(scene.menu.theme.locked, 'the portrait can still be browsed');
   assert.equal(scene.menu.lockIcon.visible, true);
-  assert.equal(scene.menu.blurb.text, 'LOCKED');
+  assert.equal(scene.menu.blurb.text, '', 'no word under a locked character: the padlock says it');
   press(scene.menu.startButton.pill);
   assert.equal(scene.state, GB.STATE.MENU, 'a locked character cannot start');
   scene.startRound();
@@ -1437,18 +1437,22 @@ test('home screen order and layout: Giddy first (left dot), Buster, Rex; top-rig
   assert.equal(clicks, 1, 'the profile picture plays the same tap sound as the other buttons');
 });
 
-test('a locked character shows its price in a gold pill above LOCKED when the host names one, and none without', () => {
+test('a locked character shows its price in a gold pill under the name when the host names one (no word LOCKED), the pill pops on a tap, and none without', () => {
   GB.themes.buster.locked = true;
   const bridge = new GB.HostBridge({ seed: 2024, onEvent() {}, storage: { best: 0, getBestTime() { return 0; }, setBestTime() {} } }, GB.levels.level1, GB.themes.giddy, null);
   const scene = new GB.GameScene({ themes: [GB.themes.giddy, GB.themes.buster], theme: GB.themes.giddy, level: GB.levels.level1, bridge });
   mock.attach(scene, []); scene.preload(); scene.create();
   try {
     scene.menu.step(1);
-    assert.equal(scene.menu.price.visible, false, 'no price from the host: only LOCKED');
+    assert.equal(scene.menu.price.visible, false, 'no price from the host: only the padlock');
     bridge.setCharacterPrices({ buster: 15000 });
     assert.equal(scene.menu.price.visible, true);
     assert.equal(scene.menu.priceText.text, '15,000 pts');
-    assert.equal(scene.menu.blurb.text, 'LOCKED');
+    assert.equal(scene.menu.blurb.text, '');
+    const pops = []; const add = scene.tweens.add; scene.tweens.add = c => { pops.push(c); return add(c); };
+    scene.menu.rejectLocked();
+    scene.tweens.add = add;
+    assert.ok(pops.some(c => c.targets === scene.menu.price && c.scale === 1 && c.ease === 'Back.easeOut'), 'the pill pops as LOCKED did');
     delete GB.themes.buster.locked; bridge.setCharacterPrices({ buster: 15000 });
     assert.equal(scene.menu.price.visible, false, 'open: no price');
   } finally { delete GB.themes.buster.locked; }

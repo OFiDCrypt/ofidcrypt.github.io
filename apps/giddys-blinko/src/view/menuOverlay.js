@@ -6,6 +6,7 @@
   'use strict';
 
   const HINT_KEY = 'giddys-blinko-swipe-hint';   // set once the player has been shown the swipe, or has swiped
+  const PRICE_Y = 396;   // the locked character's price pill, just under the name (388 while the word LOCKED sat under it)
   const TAP_PX = 10;   // a touch that moves less than TAP_PX (screen pixels) is a tap; a swipe never counts as one
 
   class MenuOverlay {
@@ -48,7 +49,7 @@
       const scene = this.scene, { width } = GB.CONFIG;
       this.avatar = scene.add.image(width / 2, 215, this.avatarKey(theme)).setDisplaySize(160, 160);
       this.ring = scene.add.image(width / 2, 215, 'ui/ring').setDisplaySize(184, 184).setTint(this.accent(theme));
-      // A locked character (theme.locked) shows dimmed with a padlock on it, LOCKED under its name and, above that, what it costs in points; START and a tap on it shake it.
+      // A locked character (theme.locked) shows dimmed with a padlock on it and, under its name, what it costs in points; START and a tap on it shake it.
       this.lockBadge = scene.add.image(width / 2, 215, 'ui/icon-bg').setDisplaySize(76, 76).setVisible(false);
       this.lockIcon = scene.add.image(width / 2, 215, 'ui/lock').setDisplaySize(50, 50).setVisible(false);
       // The portrait reacts to a TAP only (down and up in the same place, on the same character): a swipe that starts on it just scrolls.
@@ -65,10 +66,11 @@
         .on('pointerupoutside', () => { this.tapFrom = null; });
       this.name = this.text(width / 2, 364, theme.character ? theme.character.name : '', { fontSize: '32px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
       this.blurb = this.text(width / 2, 402, theme.character ? theme.character.blurb : '', { fontSize: '15px', wordWrap: { width: 260 } });
-      // What a locked character costs, above the word LOCKED: a small pill in Blinko's gold (the look of Trip Sheet's badges). Shown only when the host named a price.
+      // What a locked character costs, under the name: a small pill in Blinko's gold (the look of Trip Sheet's badges). Shown only when the host named a price. A locked character has no word
+      // under the name: the dimmed portrait with its padlock already says so (Madden, Dec 22), and a tap pops this pill as it shakes the portrait.
       this.priceBg = scene.add.graphics();
       this.priceText = GB.ui.text(scene, 0, 0, '', { fontSize: '12px', fontStyle: 'bold', color: '#ffd34d' }).setOrigin(0.5);
-      this.price = scene.add.container(width / 2, 388, [this.priceBg, this.priceText]).setVisible(false);
+      this.price = scene.add.container(width / 2, PRICE_Y, [this.priceBg, this.priceText]).setVisible(false);
       this.dots = GB.ui.dots(scene, width / 2, 328, this.themes.length);   // drawn pictures, so they look the same on iPhone and Android
     }
 
@@ -224,11 +226,10 @@
       this.lockBadge.setVisible(!!theme.locked); this.lockIcon.setVisible(!!theme.locked);
     }
 
-    /** The points a locked character costs, in a gold pill above LOCKED (the word moves down a little to make room). Hidden when it is open or the host gave no price. */
+    /** The points a locked character costs, in a gold pill under the name. Hidden when it is open or the host gave no price. */
     paintPrice(theme) {
       const cost = theme.locked && this.scene.bridge && this.scene.bridge.characterPrice ? this.scene.bridge.characterPrice(theme.id) : null;
       this.price.setVisible(!!cost);
-      this.blurb.setY(cost ? 412 : 402);
       if (!cost) return;
       this.priceText.setText(`${cost.toLocaleString('en-US')} pts`);
       const w = Math.max(64, Math.ceil(this.priceText.width) + 22), h = 20;
@@ -239,7 +240,7 @@
     refreshText(portrait = true) {
       const theme = this.theme;
       this.name.setText(theme.character ? theme.character.name : '');
-      this.blurb.setText(theme.locked ? 'LOCKED' : theme.character ? theme.character.blurb : '').setColor(theme.locked ? '#f6e7a8' : '#ffffff').setFontStyle(theme.locked ? 'bold' : 'normal');
+      this.blurb.setText(theme.locked ? '' : theme.character ? theme.character.blurb : '');   // a locked character shows its padlock and price, no word
       this.paintPrice(theme);
       if (portrait) this.paintPortrait(theme);
       this.startButton.parts.forEach(o => o.setAlpha(theme.locked ? 0.5 : 1));
@@ -291,16 +292,16 @@
 
     /**
      * A locked character was tapped (or START on it): the portrait and padlock shake side to side the way Trip Sheet's locked themes do
-     * (left 7, right 6, left 4, right 3, back, over 0.4 s) with the rattle sound, and LOCKED pops. `button` also shakes the START button.
+     * (left 7, right 6, left 4, right 3, back, over 0.4 s) with the rattle sound, and the price pill pops. `button` also shakes the START button.
      * This always happens first, whatever the host does: the host is told afterwards (a moment later, once the shake is seen) and may then offer to unlock.
      */
     rejectLocked(button = false) {
       const scene = this.scene, id = this.theme.id;
       if (scene.sfx && scene.sfx.rattle) scene.sfx.rattle(0.35);
       this.shake([this.avatar, this.ring, this.lockBadge, this.lockIcon, ...(button ? this.startButton.parts : [])]);
-      scene.tweens.killTweensOf(this.blurb);
-      this.blurb.setScale(1.25);
-      scene.tweens.add({ targets: this.blurb, scale: 1, duration: 300, ease: 'Back.easeOut' });
+      scene.tweens.killTweensOf(this.price);
+      this.price.setScale(1.25);
+      scene.tweens.add({ targets: this.price, scale: 1, duration: 300, ease: 'Back.easeOut' });   // the price pops as the word LOCKED used to
       const ask = () => { if (scene.bridge && scene.bridge.action) scene.bridge.action('unlock-character', { id }); };
       if (scene.time && scene.time.delayedCall) scene.time.delayedCall(450, ask); else ask();
     }
