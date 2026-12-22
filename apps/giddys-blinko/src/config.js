@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 61;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 62;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -202,7 +202,7 @@
       // Changing an id, a weight or the order here changes which card a chest drops, so it needs a new GB.VERSION pinned by the engine first.
       kinds: [
         { id: 'bahbreh', collection: 'challengers', name: 'Bahbreh', slot: 'cardBahbreh', rarity: 'common', power: 450, defense: 375, weight: 5, holoY: 888 },
-        { id: 'armoured', collection: 'challengers', name: 'Armoured Bahbreh', slot: 'cardArmoured', rarity: 'uncommon', power: 900, defense: 750, weight: 2, holoY: 924 },
+        { id: 'armoured', collection: 'challengers', name: 'Armoured Bahbreh', slot: 'cardArmoured', rarity: 'uncommon', power: 900, defense: 750, weight: 2, holoY: 888 },
         { id: 'laine', collection: 'challengers', name: 'King Laine', slot: 'cardLaine', rarity: 'rare', power: 1000, defense: 1000, weight: 1, holoY: 888 },   // holoY: where the holographic panel sits on the 750 x 1050 face art (view/holoStrip.js)
         { id: 'hero-giddy', collection: 'heroes', name: 'Giddy', slot: 'cardHeroGiddy', rarity: 'rare', power: 1000, defense: 1000, weight: 1, holoY: 888 },
         { id: 'hero-buster', collection: 'heroes', name: 'Buster', slot: 'cardHeroBuster', rarity: 'uncommon', power: 750, defense: 900, weight: 2, holoY: 888 },

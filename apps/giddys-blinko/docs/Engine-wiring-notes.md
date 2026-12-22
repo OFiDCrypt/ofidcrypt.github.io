@@ -85,3 +85,8 @@ The exit control is a slim gold grip on the left end of the sky line: slide it a
 ## Build 58: the "Leave this round?" box follows the theme
 
 - The exit slider's box (build 55-56, `src/view/exitButton.js`, behaviour unchanged) is painted from the colours in use each time it opens: shade, panel, title, text and two pill buttons (outline KEEP PLAYING, filled LEAVE ROUND), the same as the account's own dialogs. Both now take their colours from one shared `GB.Tokens.dialog(tokens)` / `GB.Tokens.dialogFor(scene)` in `src/core/tokens.js` (moved there from `engineHost.js`'s `palette()`), so Blinko Legacy, the Liquidity Gold look and every card back theme recolour them alike.
+
+## Build 62: card art on one frame (side branch `blinko-cards-frame`)
+
+- On Madden's "Swap all eight in" (Dec 22 03:05 UTC): the eight card faces (`assets/cards/bahbreh.png`, `armoured.png`, `laine.png`, `assets/cards/heroes/*.png`) are the site's rebuilt set from ofidcrypt.github.io `card-armoured-fix` 2184607 (`media/giddys/collectibles/`), all on one pixel-exact 750 x 1050 frame; the Challengers keep their shield badge. The site channel confirmed this set final (03:08 UTC); published as build 62 on Madden's "Publish 62" (03:11 UTC Dec 22). Saved as PNG under the same names, so no path changes; each file is about half its old size.
+- Armoured Bahbreh's holographic panel now sits where every other card's does: `holoY` 924 to 888 in `CONFIG.card.kinds` (a view setting only, read by holoStrip, cardBook and cardViewer; not part of drops, scoring or the engine's replay).
