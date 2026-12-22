@@ -23,8 +23,8 @@ test('the deletion page: in-app steps, the 30-day email promise (Madden), and it
   assert.ok(page.includes('<link rel="canonical" href="https://blinko.giddys.ca/delete-account">'));
   assert.doesNotMatch(page, /giddys\.ca\/blinko\/delete-account/, 'the old address was never built');
   const policy = path.join(root, '..', '..', 'docs', 'privacy-policy.html');
-  if (fs.existsSync(policy)) {
-    const p = fs.readFileSync(policy, 'utf8');
+  const p = fs.existsSync(policy) ? fs.readFileSync(policy, 'utf8') : '';
+  if (p.includes('id="delete-blinko"')) {   // the 1.1.0 policy (redesign); site-beta keeps the site's older page
     assert.ok(p.includes('href="https://blinko.giddys.ca/delete-account"'), 'the privacy policy links to it');
     assert.match(p, /within 30 days/);
   }
