@@ -90,3 +90,34 @@ The exit control is a slim gold grip on the left end of the sky line: slide it a
 
 - On Madden's "Swap all eight in" (Dec 22 03:05 UTC): the eight card faces (`assets/cards/bahbreh.png`, `armoured.png`, `laine.png`, `assets/cards/heroes/*.png`) are the site's rebuilt set from ofidcrypt.github.io `card-armoured-fix` 2184607 (`media/giddys/collectibles/`), all on one pixel-exact 750 x 1050 frame; the Challengers keep their shield badge. The site channel confirmed this set final (03:08 UTC); published as build 62 on Madden's "Publish 62" (03:11 UTC Dec 22). Saved as PNG under the same names, so no path changes; each file is about half its old size.
 - Armoured Bahbreh's holographic panel now sits where every other card's does: `holoY` 924 to 888 in `CONFIG.card.kinds` (a view setting only, read by holoStrip, cardBook and cardViewer; not part of drops, scoring or the engine's replay).
+
+## Build 63: home screen locked character and Giddy's trim (side branch `blinko-home-locked`)
+
+- On Madden's ask (Dec 22 03:43 UTC): a locked character on the home screen no longer shows the word LOCKED under its name (the dimmed portrait with its padlock already says it). The price pill sits a little lower (`PRICE_Y` 388 to 396 in `src/view/menuOverlay.js`) and pops on a tap the way LOCKED did (scale 1.25 back to 1, Back.easeOut), with the portrait's shake and rattle unchanged. The menu looks (Legacy, Liquidity, card back themes) do not draw this part, so one change covers them all.
+- Giddy's in-round sprite (`assets/themes/giddy/hero_sheet.png` and the fallback `hero.png`) had a light rim left from the white background it was cut from. Each outline pixel now takes the colour of the solid fur just inside it; the shape (alpha) is untouched. Same size and frames, so no code change.
+
+## Build 64: points window parity with Trip Sheet, and the copyable account id (side branch `blinko-points-window`)
+
+Team 2's note (on Madden's word, pasted by him Dec 22 04:21 UTC): Blinko keeps its own fun Account drawer, plus the three things Trip Sheet's Giddy's points window has. And Madden's "Add tap-to-copy" (04:25 UTC). All in Blinko's own drawer styles (chips, muted lines, the engine's themed dialogs), so every theme recolours them.
+
+1. **All Giddy's apps board.** With the points module plugged in (`bridge.hasBoards`: accounts and a host leaderboard), the leaderboard screen has a third chip row, Blinko / All Giddy's apps. The query gains `board` (`'blinko'` or `'giddys'`); `engineHost.leaderboard` calls `/v1/leaderboards/{board}`. The combined board has points only: Top time is greyed out while it is picked and points are asked for. The Account drawer's "You are #n this week" stays on the Blinko board.
+2. **Linked apps.** `profile.linkedApps` (engineHost, from `me.apps`): each app once (a phone and a computer are two ways into one app), named from `GET /v1/apps` (asked once, public), the app id until the names arrive. The Account card shows "Linked: Giddy's Blinko · Trip Sheet" under LINK ANOTHER APP. No unlinking (Trip Sheet's window has none either).
+3. **Share my rank.** `profile.canShareRank` shows SHARE MY RANK on the Account card; the tap is the host action `share-rank`. engineHost reads `GET /v1/me/share-card?board=blinko&period=week` (only name, level, rank, points, board, period), draws the 1200 x 630 picture with `GB.ShareArt` (`src/core/shareArt.js`, Trip Sheet's layout: level ribbon, rank or "Level n" when there is no rank, board, period, name, points, GiddysBlinko.com) in the colours in use, shows it in the themed dialog (`ui.share`, CLOSE / SHARE), then `navigator.share` with the picture where the browser allows it, else the line alone, else it copies the line (or shows it).
+4. **Copy the account id.** Settings' "Account ending XXXX" card (signed in) says "Tap to copy the full account ID." A tap copies the full public engine player id (`profile.id`, never a key or token) with the shared `GB.ui.copyText`; the card's title reads "Account ID copied" for 1.6 s (the drawers' COMING SOON time), or shows the id where the browser refuses to copy.
+
+## Ask Giddy help chat (side branch `blinko-ask-giddy`, not live)
+
+On Madden's "Build the chat panel" (Dec 22 04:42 UTC), then his "Class them separately but same feature just make sure we stay organized" (04:53), "Add a [chat] with giddy tile too on help menu it uses the exact same drawer" (04:57) and "2 places to trigger same style ... small ? specific to the section later and the other full site giddys chat" (04:58).
+
+One feature, one shared core, one presentation per place:
+
+| File | What it is |
+| --- | --- |
+| `src/chat/chatCore.js` | The shared core (`globalThis.GiddyChatCore`, also `GB.ChatCore`): no game parts, no page. `Conversation` (greeting, question, thinking line, answer, one question at a time, `onChange`), `ask()` (team 2's `POST /api/chat`), the visit id, https-only links, the words, the off and failed lines. Used by the game and by the website. |
+| `src/view/chatScreen.js` | The game's presentation: `GB.ChatScreen`, a screen of the left side drawer (the drawers' own chips, cards and theme tokens). Giddy's lines on the left in a card with the line colour, the player's on the right filled with the accent, a link as a chip under its line, ASK A QUESTION at the end. The question box is the account dialogs' box (`GB.EngineHost.domUi` `prompt` with `question: true, max: 500`: left-aligned regular text, spell-checked). |
+| `liquidity/chat/site-panel.js` (site folder, the site channel's) | The website's presentation, built by the site channel on the same core: a panel that slides up out of the lower nav in Trip Sheet's style, `mount({ anchor, page })` -> `{ open(), close(), isOpen() }`. It loads the core with `import "/apps/giddys-blinko/src/chat/chatCore.js"` (the core sets `globalThis.GiddyChatCore`), then `new GiddyChatCore.Conversation({ url, onChange })`. |
+
+- **Two ways in, one drawer:** ASK GIDDY under "?" on the home sync note (`topic: 'sync-note'`) and the Help menu's "Chat with Giddy" tile on every Help page (`topic: 'giddys'`, with the drawer's arrow back to Help). Both call `openDrawerScreen('chat', ...)`, which opens the one `scene.chat` (made the first time, so the conversation stays). `ChatScreen.topic` is kept but not used yet: later the small "?" can become help for its own section while the Help tile stays the full Giddy's chat.
+- **While the route is switched off** (team 2's `WEB_CHAT_ENABLED`, off today): a 404/403/503, an answer that says disabled, or no answer while online gives "Chat isn't switched on yet. Check back soon." Offline it says to check the connection. Nothing breaks; no points or account data is sent.
+- **Removable:** `CONFIG.chat.enabled = false`, or leaving the two files out of `index.html`, removes ASK GIDDY and the Help tile.
+- No change to `src/sim/`, drops, scoring or GB.VERSION (still 1.1.0).

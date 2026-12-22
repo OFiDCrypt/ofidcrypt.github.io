@@ -455,7 +455,7 @@ test('the leaderboard has Top points / Top time tabs and an All time / This week
   scene.openHomeAction('leaderboard');
   assert.ok(scene.leaderboard.isOpen);
   await new Promise(r => setTimeout(r, 0));
-  assert.deepEqual(asked[0], { metric: 'points', period: 'all' });
+  assert.deepEqual(asked[0], { metric: 'points', period: 'all', board: 'blinko' });
   assert.equal(scene.leaderboard.status, 'ready');
   assert.equal(scene.leaderboard.local, false);
   assert.equal(scene.leaderboard.rows.length, 2);
@@ -463,7 +463,7 @@ test('the leaderboard has Top points / Top time tabs and an All time / This week
   scene.leaderboard.choose('metric', 'time');
   scene.leaderboard.choose('period', 'week');
   await new Promise(r => setTimeout(r, 0));
-  assert.deepEqual(asked[asked.length - 1], { metric: 'time', period: 'week' });
+  assert.deepEqual(asked[asked.length - 1], { metric: 'time', period: 'week', board: 'blinko' });
   assert.equal(scene.leaderboard.format(31.256), '31.26s');
   scene.leaderboard.metric = 'points';
   assert.equal(scene.leaderboard.format(12500), '12,500 pts');
@@ -749,7 +749,7 @@ test('a locked character: Start shakes instead of starting, the portrait stays s
   scene.menu.step(1);   // swipe to a locked character
   assert.ok(scene.menu.theme.locked, 'the portrait can still be browsed');
   assert.equal(scene.menu.lockIcon.visible, true);
-  assert.equal(scene.menu.blurb.text, 'LOCKED');
+  assert.equal(scene.menu.blurb.text, '', 'no word under a locked character: the padlock says it');
   press(scene.menu.startButton.pill);
   assert.equal(scene.state, GB.STATE.MENU, 'a locked character cannot start');
   scene.startRound();
@@ -1394,9 +1394,9 @@ test('sync note words: phone, last synced with its time, pending, and nothing wh
 test('Settings account line: only with a points module; guest, signed in and synced, offline, pending; the id is the public id\'s last 4, never a key', () => {
   const A = p => GB.SyncNote.account(p);
   assert.deepEqual(A(null), { title: 'No account yet', body: GB.CONFIG.syncNote.account.guest });
-  assert.deepEqual(A({ id: 'pl_9x7f3a', playerKey: 'secret-key' }), { title: 'Account ending 7F3A', body: 'Signed in and synced.' });
+  assert.deepEqual(A({ id: 'pl_9x7f3a', playerKey: 'secret-key' }), { title: 'Account ending 7F3A', body: 'Signed in and synced. Tap to copy the full account ID.', id: 'pl_9x7f3a' });
   assert.match(A({ id: 'pl_9x7f3a', offline: true }).body, /^Offline\. This is the account as last synced\. /);
-  assert.match(A({ id: 'pl_9x7f3a', pending: 1 }).body, /Points pending\.$/);
+  assert.match(A({ id: 'pl_9x7f3a', pending: 1 }).body, /Points pending\. Tap to copy/);
   assert.equal(GB.SyncNote.short('claude:abcd1234'), '1234', 'the same short form as Trip Sheet');
 
   const plain = setup();   // no points module: Settings is as before
@@ -1437,18 +1437,22 @@ test('home screen order and layout: Giddy first (left dot), Buster, Rex; top-rig
   assert.equal(clicks, 1, 'the profile picture plays the same tap sound as the other buttons');
 });
 
-test('a locked character shows its price in a gold pill above LOCKED when the host names one, and none without', () => {
+test('a locked character shows its price in a gold pill under the name when the host names one (no word LOCKED), the pill pops on a tap, and none without', () => {
   GB.themes.buster.locked = true;
   const bridge = new GB.HostBridge({ seed: 2024, onEvent() {}, storage: { best: 0, getBestTime() { return 0; }, setBestTime() {} } }, GB.levels.level1, GB.themes.giddy, null);
   const scene = new GB.GameScene({ themes: [GB.themes.giddy, GB.themes.buster], theme: GB.themes.giddy, level: GB.levels.level1, bridge });
   mock.attach(scene, []); scene.preload(); scene.create();
   try {
     scene.menu.step(1);
-    assert.equal(scene.menu.price.visible, false, 'no price from the host: only LOCKED');
+    assert.equal(scene.menu.price.visible, false, 'no price from the host: only the padlock');
     bridge.setCharacterPrices({ buster: 15000 });
     assert.equal(scene.menu.price.visible, true);
     assert.equal(scene.menu.priceText.text, '15,000 pts');
-    assert.equal(scene.menu.blurb.text, 'LOCKED');
+    assert.equal(scene.menu.blurb.text, '');
+    const pops = []; const add = scene.tweens.add; scene.tweens.add = c => { pops.push(c); return add(c); };
+    scene.menu.rejectLocked();
+    scene.tweens.add = add;
+    assert.ok(pops.some(c => c.targets === scene.menu.price && c.scale === 1 && c.ease === 'Back.easeOut'), 'the pill pops as LOCKED did');
     delete GB.themes.buster.locked; bridge.setCharacterPrices({ buster: 15000 });
     assert.equal(scene.menu.price.visible, false, 'open: no price');
   } finally { delete GB.themes.buster.locked; }
@@ -1529,6 +1533,132 @@ test('the sky line cannot go higher than the scoreboard and card tray allow: the
   const save = GB.View.sky;
   try { GB.View.sky = 1; assert.equal(GB.View.zone(), Math.min(sky.min + GB.View.inset, GB.CONFIG.layout.skyHeight + GB.View.extra)); }
   finally { GB.View.sky = save; }
+});
+
+test('Settings: a tap on the account card copies the full public account id (never a key), says so for a moment, and shows the id where copying is refused', async (t) => {
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  t.after(() => Object.defineProperty(globalThis, 'navigator', was));
+  const copied = [];
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { writeText: async s => { copied.push(s); } } } });
+  const { scene } = setup({ accounts: true });
+  scene.bridge.setProfile({ id: 'pl_9x7f3a', name: 'Kit', playerKey: 'secret-key' });
+  scene.openHomeAction('settings');
+  const s = scene.settingsScreen;
+  assert.ok(s.accountHit, 'signed in: the card can be tapped');
+  press(s.accountHit);
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(copied, ['pl_9x7f3a'], 'the whole public id, nothing else');
+  assert.equal(s.accountText.text, 'Account ID copied');
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
+  press(s.accountHit);
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(s.accountText.text, 'Could not copy. Account ID: pl_9x7f3a');
+  scene.bridge.setProfile(null);
+  assert.equal(s.accountHit && s.accountHit.scene !== undefined && GB.SyncNote.account(null).id, undefined, 'a guest has nothing to copy');
+});
+
+test('leaderboard with the points engine: a Blinko / All Giddy\'s apps board choice; the combined board asks for points and greys out Top time', async () => {
+  const asked = [];
+  const { scene } = setup({ accounts: true, leaderboard: q => { asked.push(q); return [{ rank: 1, name: 'Ann', value: 5200 }]; } });
+  assert.equal(scene.bridge.hasBoards, true);
+  scene.openHomeAction('leaderboard');
+  await new Promise(r => setTimeout(r, 0));
+  const lb = scene.leaderboard;
+  lb.choose('metric', 'time');
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(asked.pop(), { metric: 'time', period: 'all', board: 'blinko' });
+  lb.choose('board', 'giddys');
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(asked.pop(), { metric: 'points', period: 'all', board: 'giddys' }, 'points only on the combined board');
+  assert.equal(lb.format(12500), '12,500 pts');
+  lb.choose('board', 'blinko');
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(asked.pop(), { metric: 'time', period: 'all', board: 'blinko' }, 'back on Blinko the time list comes back');
+  const plain = setup({ leaderboard: () => [] });
+  assert.equal(plain.scene.bridge.hasBoards, false, 'without the points module there is one board, as before');
+});
+
+test('Account drawer: "Linked:" under LINK ANOTHER APP names each linked app once, and SHARE MY RANK is there when the host offers it', () => {
+  const run = profile => {
+    const asked = [];
+    const { scene } = setup({ profile, onAction: (name) => { asked.push(name); return true; } });
+    scene.account.show(scene.theme);
+    const chips = [], said = [];
+    const chip = scene.account.chip.bind(scene.account), say = scene.account.say.bind(scene.account);
+    scene.account.chip = (...a) => { const c = chip(...a); c.firstLabel = a[4]; chips.push(c); return c; };
+    scene.account.say = (...a) => { said.push(String(a[2])); return say(...a); };
+    scene.account.render();
+    return { labels: chips.map(c => c.firstLabel), chips, said, scene, asked };
+  };
+  const on = run({ id: 'p1', name: 'Kit', level: 3, points: 50, canLink: true, canDelete: true, canShareRank: true, linkedApps: ["Giddy's Blinko", 'Trip Sheet'] });
+  assert.deepEqual(on.labels.slice(0, 3), ['LINK ANOTHER APP', 'SHARE MY RANK', 'DELETE ACCOUNT']);
+  assert.ok(on.said.includes("Linked: Giddy's Blinko \u00b7 Trip Sheet"));
+  on.scene.account.accountAction('share-rank', on.chips[1]);
+  assert.deepEqual(on.asked, ['share-rank']);
+  const off = run({ id: 'p1', name: 'Kit', canLink: true, canDelete: true });
+  assert.deepEqual(off.labels.slice(0, 2), ['LINK ANOTHER APP', 'DELETE ACCOUNT'], 'nothing from a host that does not say');
+  assert.ok(!off.said.some(t => /^Linked:/.test(t)));
+});
+
+test('the share picture is drawn from the share card only: rank, board, period, name, points and the level ribbon; level in place of a missing rank', () => {
+  const drawn = [];
+  const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'fillText' ? (s) => drawn.push(String(s)) : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
+  GB.ShareArt.draw(ctx, { name: 'Kit', rank: 4, level: 7, points: 2500, board: "Giddy's Blinko", period: 'week', site: 'GiddysBlinko.com' }, null);
+  assert.deepEqual(drawn, ['LVL', '7', 'GIDDY\u2019S POINTS', '#4', "Giddy's Blinko board", 'This week', 'Kit', '2,500 points', 'GiddysBlinko.com']);
+  drawn.length = 0;
+  GB.ShareArt.draw(ctx, { name: 'Kit', rank: null, level: 7, points: 0, board: "Giddy's Blinko", period: 'week' }, null);
+  assert.deepEqual(drawn, ['LVL', '7', 'GIDDY\u2019S POINTS', 'Level 7', 'In Giddy\u2019s apps', 'Kit', '0 points']);
+  const ocean = GB.ShareArt.colours(Object.assign(GB.Tokens.resolve({ dark: true, themeId: 'trip-sheet/ocean' }), { look: 'liquidity' }));
+  assert.equal(ocean.acc, '#5ab4f2', 'in the theme in use');
+  assert.equal(GB.ShareArt.colours(null).acc, '#f5c542', "Blinko's own gold without tokens");
+});
+
+test('Ask Giddy: ASK GIDDY under the sync note\'s "?" turns the left drawer into the chat; ASK A QUESTION asks in the themed box and the answer comes in as a line with its link; switched off, it is not offered', async () => {
+  const { scene } = setup({ accounts: true });
+  const note = GB.SyncNote.describe({ source: 'phone', hasAccounts: true });
+  scene.openSyncInfo(note);
+  const chips = scene.notice.actionChips;
+  assert.equal(chips.length, 2, 'sign in, then ASK GIDDY');
+  press(chips[1].hit);
+  const chat = scene.chat;
+  assert.ok(chat instanceof GB.ChatScreen);
+  assert.ok(chat.isOpen && scene.drawers.left.screen === chat, 'in the same left drawer');
+  assert.ok(!scene.notice.isOpen);
+  assert.equal(chat.topic, 'sync-note', 'kept for later: the small "?" can become help for its own section');
+  assert.deepEqual(chat.bubbles.map(b => b.item.text), [globalThis.GiddyChatCore.WORDS.hello]);
+  let asked = null;
+  chat.opts.prompt = w => { asked = w; return Promise.resolve('how do I win?'); };
+  chat.talk.fetch = async () => ({ ok: true, status: 200, json: async () => ({ success: true, reply: 'Tap the sky to drop a ball.', links: [{ label: 'Help', url: 'https://GiddysBlinko.com/' }] }) });
+  const opened = [];
+  chat.opts.open = url => opened.push(url);
+  const answer = await chat.ask();
+  assert.equal(asked.title, 'Ask Giddy');
+  assert.equal(answer.text, 'Tap the sky to drop a ball.');
+  assert.deepEqual(chat.bubbles.map(b => [b.item.text, b.me]), [[globalThis.GiddyChatCore.WORDS.hello, false], ['how do I win?', true], ['Tap the sky to drop a ball.', false]]);
+  assert.equal(chat.linkChips.length, 1);
+  press(chat.linkChips[0].hit);
+  assert.deepEqual(opened, ['https://GiddysBlinko.com/']);
+  chat.opts.prompt = () => Promise.resolve(null);
+  assert.equal(await chat.ask(), null, 'CANCEL sends nothing');
+  chat.close();
+  // the Help menu's Chat with Giddy tile: the same drawer and the same conversation, with the arrow back to Help
+  scene.openDrawerScreen('help');
+  assert.ok(scene.helpScreen.chatHit, 'the tile is on the page');
+  press(scene.helpScreen.chatHit);
+  assert.ok(scene.chat === chat && chat.isOpen && scene.drawers.left.screen === chat);
+  assert.equal(chat.topic, 'giddys');
+  assert.equal(scene.drawers.left.returnTo, 'help');
+  assert.equal(chat.bubbles.length, 3, 'the conversation is still there');
+  chat.close();
+  GB.CONFIG.chat.enabled = false;
+  try {
+    scene.openSyncInfo(note);
+    assert.equal(scene.notice.actionChips.length, 1, 'no chat button');
+    scene.notice.close();
+    scene.helpScreen.chatHit = null;
+    scene.openDrawerScreen('help');
+    assert.equal(scene.helpScreen.chatHit, null, 'no Chat with Giddy tile either');
+  } finally { GB.CONFIG.chat.enabled = true; }
 });
 
 test('Account drawer: the host can list its own sign-in buttons (signInWith), which can add SIGN IN WITH EMAIL; unknown ids are left out', () => {

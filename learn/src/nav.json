@@ -12,7 +12,7 @@
       { "path": "businesses/concierge", "label": "OFiDCrypt Concierge" },
       { "path": "businesses/digitized-merchant-services", "label": "Digitized Merchant Services" }
     ] },
-    { "title": "Giddy's", "pages": [
+    { "title": "Giddy's", "contact": "hello@giddys.ca", "pages": [
       { "path": "giddys/overview", "label": "Giddy's" },
       { "path": "giddys/shop", "label": "Giddy's Shop" },
       { "path": "giddys/blinko", "label": "Giddy's Blinko" },

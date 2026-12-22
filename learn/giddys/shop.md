@@ -34,5 +34,5 @@ When checkout opens, Giddy's Shop plans to take community tokens on Solana, with
 Giddy's products come with a digital gift, usually as a code inside. See [Redeem a digital gift](/microeconomies/digital-gifts) for how to claim it.
 
 ::: info
-Questions about an order or a product: [me@ofidcrypt.com](mailto:me@ofidcrypt.com).
+Questions about an order or a product: [hello@giddys.ca](mailto:hello@giddys.ca).
 :::

@@ -10,7 +10,7 @@
  *   -> null (nothing to say: an account, online, nothing waiting) or
  *      { label, kind, help: { title, headline, message, signIn: { line, button } | null } }
  *
- *   GB.SyncNote.account(profile, words) -> { title: 'Account ending 7F3A', body: 'Signed in and synced.' }   (the Settings account line)
+ *   GB.SyncNote.account(profile, words) -> { title: 'Account ending 7F3A', body: 'Signed in and synced. Tap to copy the full account ID.', id }   (the Settings account line; id only when signed in)
  *
  * Phone-only numbers are never added to an account: the note only says where the numbers come from.
  */
@@ -51,7 +51,8 @@
     if (!p) return { title: w.none, body: w.guest };
     const body = [p.offline ? String(w.offline || '').replace('{at}', p.syncedAt ? ` ${when(p.syncedAt, now)}` : '') : w.signedIn];
     if (+p.pending > 0) body.push(w.pending);
-    return { title: String(w.title || '').replace('{id}', short(p.id)), body: body.join(' ') };
+    if (w.copy) body.push(w.copy);   // the full id is public (never a key or token): tap the line to copy it, to compare accounts between apps
+    return { title: String(w.title || '').replace('{id}', short(p.id)), body: body.join(' '), id: p.id };
   }
 
   GB.SyncNote = { describe, account, short, when };

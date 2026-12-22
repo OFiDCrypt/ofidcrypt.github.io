@@ -85,6 +85,12 @@
         card.appendChild(style(doc.createElement('div'), { color: P.head, font: 'bold 17px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', marginBottom: '8px' })).textContent = spec.title || '';
         if (spec.body) card.appendChild(style(doc.createElement('div'), { marginBottom: '12px' })).textContent = spec.body;
         // the code itself: selectable (the page turns selection off for the game), and with a COPY button beside OK (spec.copy)
+        if (spec.image) {   // a picture (a Blob) under the title: the share card
+          const img = style(doc.createElement('img'), { display: 'block', width: '100%', height: 'auto', borderRadius: '10px', margin: '0 0 12px', border: `1px solid ${P.accent}` });
+          img.alt = spec.alt || '';
+          try { img.src = URL.createObjectURL(spec.image); } catch (e) { /* no picture: the text still shows */ }
+          card.insertBefore(img, card.children[1] || null);
+        }
         let bigEl = null;
         if (spec.big) {
           bigEl = card.appendChild(style(doc.createElement('div'), { color: P.ink, font: 'bold 34px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 14px',
@@ -93,11 +99,12 @@
         }
         let input = null;
         if (spec.input) {
-          const plain = !!spec.text;   // a name, not a code: normal letters and a plainer face
-          input = style(doc.createElement('input'), { width: '100%', boxSizing: 'border-box', padding: '10px', margin: '0 0 14px', textAlign: 'center', background: P.field, color: P.ink,
-            border: `2px solid ${P.accent}`, borderRadius: '10px', font: plain ? 'bold 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
+          const plain = !!spec.text || !!spec.question;   // a name or a question, not a code: normal letters and a plainer face
+          const q = !!spec.question;   // a question (Ask Giddy): a sentence, left to right, in regular weight, spell-checked
+          input = style(doc.createElement('input'), { width: '100%', boxSizing: 'border-box', padding: '10px', margin: '0 0 14px', textAlign: q ? 'left' : 'center', background: P.field, color: P.ink,
+            border: `2px solid ${P.accent}`, borderRadius: '10px', font: q ? '16px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : plain ? 'bold 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
             letterSpacing: plain ? '0' : '0.12em', textTransform: plain ? 'none' : 'uppercase' });
-          input.type = 'text'; input.maxLength = plain ? 20 : 12; input.placeholder = spec.input; input.autocomplete = 'off'; input.autocapitalize = plain ? 'words' : 'characters'; input.spellcheck = false;
+          input.type = 'text'; input.maxLength = spec.max || (plain ? 20 : 12); input.placeholder = spec.input; input.autocomplete = 'off'; input.autocapitalize = q ? 'sentences' : plain ? 'words' : 'characters'; input.spellcheck = q;
           if (spec.value) input.value = spec.value;
           input.setAttribute('aria-label', spec.title || 'Code');
           card.appendChild(input);
@@ -141,7 +148,8 @@
     }
     return {
       confirm: ({ title, body, ok, cancel }) => open({ title, body, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
-      prompt: ({ title, body, placeholder, ok, cancel, text, value }) => open({ title, body, input: placeholder || 'CODE', text, value, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
+      prompt: ({ title, body, placeholder, ok, cancel, text, value, question, max }) => open({ title, body, input: placeholder || 'CODE', text, value, question, max, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
+      share: ({ title, body, image, ok, cancel }) => open({ title, body, image, buttons: [{ label: cancel || 'CLOSE', ok: false }, { label: ok || 'SHARE', ok: true }] }).then(r => r.ok),
       show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
     };
   }
@@ -235,6 +243,26 @@
     // me.apps is a list of objects, one per app the player signed in with: { app: 'blinko' }, { app: 'trip-sheet' } (team 2's engine note).
     // Any other app counts (Trip Sheet today, more later): the link note stops once the player has joined one.
     const linkedToAnotherApp = m => Array.isArray(m.apps) && m.apps.some(a => a && a.app && a.app !== 'blinko');
+
+    // ---- linked apps: each app on the account once (a phone and a computer are two ways into one app), by the engine's own names ----
+
+    let appNames = null, appNamesAsked = false;   // GET /v1/apps once: { blinko: "Giddy's Blinko", 'trip-sheet': 'Trip Sheet' }
+    function linkedNames(m) {
+      const ids = [];
+      (Array.isArray(m.apps) ? m.apps : []).forEach(a => { const id = a && typeof a.app === 'string' ? a.app : null; if (id && !ids.includes(id)) ids.push(id); });
+      if (ids.length && !appNames) loadAppNames();
+      return ids.map(id => (appNames && appNames[id]) || id);   // the id until the names arrive
+    }
+    function loadAppNames() {
+      if (appNamesAsked) return;
+      appNamesAsked = true;
+      request('GET', '/v1/apps', undefined, { auth: false }).then(r => {
+        const out = {};
+        (r && Array.isArray(r.apps) ? r.apps : []).forEach(a => { if (a && typeof a.id === 'string' && typeof a.name === 'string') out[a.id] = a.name; });
+        appNames = out;
+        if (me) apply(me);   // repaint the line with the names
+      }).catch(() => { appNamesAsked = false; });   // try again next time
+    }
     const uniq = list => list.filter((x, i) => list.indexOf(x) === i);
     const ownedKind = (m, kind) => (m.owned && Array.isArray(m.owned[kind]) ? m.owned[kind] : []).map(String);
 
@@ -275,6 +303,8 @@
         profile.cards = g.cards && typeof g.cards === 'object' ? g.cards : {};
       }
       profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToAnotherApp(m);
+      profile.linkedApps = linkedNames(m);   // "Linked: Giddy's Blinko · Trip Sheet" under LINK ANOTHER APP
+      profile.canShareRank = true;           // SHARE MY RANK (shareRank below)
       profile.syncedAt = now();
       shown = profile; offline = false;
       state.lastProfile = profile; save();   // kept on the phone, so the account's numbers still show offline ("Last synced")
@@ -430,6 +460,39 @@
       }
     }
 
+    // ---- share my rank: a picture with the leaderboard name, rank (or level) and points only, sent to the phone's share sheet ----
+
+    const SHARE_SITE = 'GiddysBlinko.com';
+    function shareText(it) {
+      return (it.rank ? `${it.name} is #${it.rank} on the ${it.board} board ${it.period === 'week' ? 'this week' : 'of all time'} with ${num(it.points)} points.`
+        : `${it.name} is level ${it.level} in Giddy\u2019s apps.`) + ` Giddy's Blinko: https://${SHARE_SITE}`;
+    }
+    async function shareRank(data) {
+      data = data || {};
+      if (!signedIn()) return;
+      const board = data.board === 'giddys' ? 'giddys' : 'blinko', period = data.period === 'all' ? 'all' : 'week';
+      let c;
+      try { c = await request('GET', `/v1/me/share-card?board=${board}&period=${period}`); }
+      catch (e) { await ui.show({ title: 'Share my rank', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Could not get your rank. Try again in a moment.' }); return; }
+      const it = { name: c.name || 'Player', rank: typeof c.rank === 'number' && c.rank > 0 ? c.rank : null, level: typeof c.level === 'number' ? c.level : 1,
+        points: typeof c.points === 'number' ? c.points : 0, board: c.board || "Giddy's Blinko", period: c.period === 'all' ? 'all' : 'week', site: SHARE_SITE };
+      const text = shareText(it);
+      let png = null;
+      try { png = GB.ShareArt ? await GB.ShareArt.png(it, tokensFn()) : null; } catch (e) { png = null; }   // no canvas here: the line goes on its own
+      const ask = ui.share || ui.confirm;
+      const go = await ask({ title: 'Share my rank', image: png, body: it.rank ? 'Your leaderboard name, rank and points.' : 'You are not ranked on this board yet, so the picture shows your level.', ok: 'SHARE', cancel: 'CLOSE' });
+      if (!go) return;
+      const nav = globalThis.navigator || {};
+      const file = png && typeof File === 'function' ? new File([png], 'giddys-blinko-rank.png', { type: 'image/png' }) : null;
+      try { if (file && nav.canShare && nav.canShare({ files: [file] })) { await nav.share({ files: [file], text }); return; } }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+      try { if (nav.share) { await nav.share({ title: 'Giddy\u2019s points', text }); return; } }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+      let copied = false;   // no share sheet here: the line goes to the clipboard
+      try { if (nav.clipboard && nav.clipboard.writeText) { await nav.clipboard.writeText(text); copied = true; } } catch (e) { copied = false; }
+      await ui.show({ title: copied ? 'Copied' : 'Share my rank', body: copied ? 'The line is copied, ready to paste.' : text });
+    }
+
     // ---- the leaderboard switch and the name shown on boards ----
 
     async function saveBoardChoice(patch, failTitle) {
@@ -565,6 +628,7 @@
       else if (name === 'delete-account') { deleteAccount(); return true; }
       else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
       else if (name === 'change-name') { changeName(); return true; }
+      else if (name === 'share-rank') { shareRank(data); return true; }
       else if (name === 'unlock-theme' || name === 'unlock-character') { unlock(data); return true; }
       else if (name === 'theme-selected') chosen(data);
       return chained ? chained(name, data) === true : false;
@@ -572,8 +636,9 @@
 
     async function leaderboard(query) {
       query = query || {};
-      const metric = query.metric === 'time' ? 'time' : 'points', period = query.period === 'week' ? 'week' : 'all';
-      const r = await request('GET', `/v1/leaderboards/blinko?metric=${metric}&period=${period}`);
+      const board = query.board === 'giddys' ? 'giddys' : 'blinko';   // 'giddys': every app's points together (points only)
+      const metric = query.metric === 'time' && board === 'blinko' ? 'time' : 'points', period = query.period === 'week' ? 'week' : 'all';
+      const r = await request('GET', `/v1/leaderboards/${board}?metric=${metric}&period=${period}`);
       const rows = Array.isArray(r) ? r.slice() : (r.rows || []).slice();
       if (r && r.you && !rows.some(x => x.isYou)) rows.push(Object.assign({}, r.you, { isYou: true }));
       return rows;

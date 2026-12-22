@@ -23,7 +23,7 @@
  *     accounts: true,                   // optional: the host offers accounts (a points module is plugged in); the "This phone only" note then offers to sign in
  *     signInWith: ['new', 'email', 'trip-sheet'], // optional: the Account drawer's sign-in buttons, in order (ids: new, email, trip-sheet, kinnected). Omit for the usual three.
  *     client: 'web',                    // optional: 'web' (default) | 'ios' | 'android': which kind of app this is. The standalone page reads it from its own mount options and tells the points engine (X-Client)
- *     leaderboard: query => rows,      // optional: query = { metric: 'points'|'time', period: 'all'|'week' };
+ *     leaderboard: query => rows,      // optional: query = { metric: 'points'|'time', period: 'all'|'week', board: 'blinko'|'giddys' } (board 'giddys' = every app's points, offered when accounts: true);
  *                                       // return (or resolve) rows [{ rank, name, value, isYou }]. Without it the game shows this device's own best rounds.
  *     unlockedThemes: ['classic/royal-violet', 'trip-sheet/ocean'],  // optional: card back colour themes the player owns (the theme store's tile ids; 'all' opens every tile).
  *                                       // 'classic/original' (Blinko Original) is always open. Update later with game.setThemes({ unlocked, selected, prices }).
@@ -33,7 +33,7 @@
  *     unlocked: ['buster'],             // optional: characters that are open (Giddy is always free; 'all' opens everyone). Update later with game.setUnlocked([...]).
  *     nextRound: () => ({ roundId, seed }), // optional: the server's round for the next START (or game.setNextRound(...)). Without one the round is practice.
  *     onAction: (name, data) => true,   // optional: 'profile' | 'leaderboard' | 'settings' taps on the home screen, plus the theme store:
- *                                       // 'theme-selected' {id, collection} when an owned tile is chosen, 'unlock-theme' {id, collection} when a locked tile is tapped, 'unlock-character' {id} when a locked character is tapped.
+ *                                       // 'theme-selected' {id, collection} when an owned tile is chosen, 'unlock-theme' {id, collection} when a locked tile is tapped, 'unlock-character' {id} when a locked character is tapped, 'share-rank' {} for SHARE MY RANK (shown when profile.canShareRank).
  *                                       // Return true to show your own screen; return nothing and the game shows its own
  *     onEvent: evt => { ... },        // every game event (see README)
  *   });
@@ -174,6 +174,8 @@
     get hasAccounts() { return this.options.accounts === true; }
     /** The sign-in buttons the host offers, in order (mount option `signInWith`), or null for the game's usual list. */
     get signInWith() { return Array.isArray(this.options.signInWith) ? this.options.signInWith.slice() : null; }
+    /** True when the host's leaderboard knows more than one board (the points engine: Blinko and All Giddy's apps): the leaderboard screen offers the choice. */
+    get hasBoards() { return this.hasAccounts && typeof this.options.leaderboard === 'function'; }
 
     /**
      * The three home-screen numbers and where they come from, for the home screen, the Account drawer and the sync note (core/syncNote.js).

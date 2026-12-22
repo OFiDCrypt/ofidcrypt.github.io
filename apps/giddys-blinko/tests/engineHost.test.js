@@ -508,6 +508,51 @@ test('the engine\'s dialogs wear the game\'s menu colours (the card back theme c
   void ids;
 });
 
+test('combined board, linked app names and share my rank, against the fake engine', async (t) => {
+  const E = fakeEngine();
+  const base = E.fetch;
+  const shareCard = { board: "Giddy's Blinko", boardId: 'blinko', period: 'week', name: 'Kit', level: 3, rank: 4, points: 2500, onLeaderboards: true };
+  E.fetch = async (url, init) => {
+    const u = new URL(url), route = `${init.method} ${u.pathname}`;
+    if (route === 'GET /v1/leaderboards/giddys') { E.calls.push({ route, url, headers: init.headers || {} }); return { ok: true, status: 200, json: async () => ({ game: 'giddys', rows: [{ rank: 1, name: 'All', value: 1 }], you: null }) }; }
+    if (route === 'GET /v1/apps') { E.calls.push({ route, url, headers: init.headers || {} }); return { ok: true, status: 200, json: async () => ({ apps: [{ id: 'blinko', name: "Giddy's Blinko" }, { id: 'trip-sheet', name: 'Trip Sheet' }] }) }; }
+    if (route === 'GET /v1/me/share-card') { E.calls.push({ route, url, headers: init.headers || {} }); return { ok: true, status: 200, json: async () => shareCard }; }
+    return base(url, init);
+  };
+  const asked = [];
+  const ui = Object.assign(fakeUi([true]), { share: async s => { asked.push(s); return true; } });
+  const { game, host } = make({ E, ui });
+  // 1. the combined board: points only, whatever metric is asked
+  let rows = await host.options.leaderboard({ metric: 'time', period: 'week', board: 'giddys' });
+  assert.equal(rows[0].name, 'All');
+  assert.match(E.calls[E.calls.length - 1].url, /\/v1\/leaderboards\/giddys\?metric=points&period=week$/);
+  await host.options.leaderboard({ metric: 'time', period: 'all' });
+  assert.match(E.calls[E.calls.length - 1].url, /\/v1\/leaderboards\/blinko\?metric=time&period=all$/, 'Blinko by default');
+  // 2. linked apps: each app once, by the engine's names
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const p = Object.values(E.players)[0]; p.apps = [{ id: 'i1', app: 'blinko' }, { id: 'i2', app: 'trip-sheet' }, { id: 'i3', app: 'blinko' }];
+  await host.api.refreshMe(); await settle();
+  assert.deepEqual(game.profile.linkedApps, ["Giddy's Blinko", 'Trip Sheet']);
+  assert.equal(E.calls.filter(c => c.route === 'GET /v1/apps').length, 1, 'the names are asked for once');
+  assert.equal(game.profile.canShareRank, true);
+  // 3. share my rank: the share card only, then the share sheet with the line
+  const shared = [];
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  t.after(() => Object.defineProperty(globalThis, 'navigator', was));
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { share: async d => { shared.push(d); } } });
+  assert.equal(host.options.onAction('share-rank', {}), true); await settle();
+  assert.match(E.calls.filter(c => c.route === 'GET /v1/me/share-card').pop().url, /board=blinko&period=week$/);
+  assert.match(asked[0].body, /rank and points/);
+  assert.match(shared[0].text, /^Kit is #4 on the Giddy's Blinko board this week with 2,500 points\. Giddy's Blinko: https:\/\/GiddysBlinko\.com$/);
+  shareCard.rank = null;
+  host.options.onAction('share-rank', {}); await settle();
+  assert.match(asked[1].body, /shows your level/);
+  assert.match(shared[1].text, /^Kit is level 3 in Giddy\u2019s apps\./);
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
+  host.options.onAction('share-rank', {}); await settle();
+  assert.equal(ui.shown.pop().title, 'Share my rank', 'no share sheet and no clipboard: the line is shown to copy by hand');
+});
+
 // ---- SIGN IN WITH EMAIL: the account service gives a 60-second token, the engine's POST /v1/auth/account turns it into a session ----
 
 const ACCOUNTS = 'https://accounts.example';
