@@ -105,6 +105,7 @@
           card.appendChild(input);
         }
         const row = style(doc.createElement('div'), { display: 'flex', gap: '10px', justifyContent: 'center' });
+        const live = style(doc.createElement('div'), { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' });
         let closed = false;
         const done = (ok) => {   // the answer counts at once; the dialog fades out the way it came in, then goes
           if (closed) return;
@@ -124,13 +125,15 @@
               e.stopPropagation();
               const text = String(spec.copy || spec.big || ''), picked = () => { try { const r = doc.createRange(); r.selectNodeContents(bigEl); const s = globalThis.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (x) { /* nothing to select */ } };
               const nav = globalThis.navigator;
-              if (nav && nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(text).then(() => { btn.textContent = 'COPIED'; }, picked);
+              const heard = t => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };   // screen readers hear it
+              if (nav && nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(text).then(() => { btn.textContent = 'COPIED'; heard('Code copied'); }, () => { picked(); heard('Code selected. Copy it from the menu.'); });
               else picked();
             });
           } else btn.addEventListener('click', e => { e.stopPropagation(); done(!!b.ok); });
           row.appendChild(btn);
         });
         card.appendChild(row); shade.appendChild(card);
+        live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); shade.appendChild(live);
         ['pointerdown', 'touchstart', 'mousedown'].forEach(t => shade.addEventListener(t, e => e.stopPropagation()));
         // Fades in (and out) with the drawers' shade timing and curve, so it never flashes onto the screen.
         shade.style.opacity = '0'; shade.style.transition = `opacity ${FADE_MS}ms ${FADE_CURVE}`;
@@ -562,7 +565,7 @@
       if (name === 'sign-in') {
         if (data.provider === 'new') { startAccount(); return true; }
         if (data.provider === 'trip-sheet') { enterCode(); return true; }
-      } else if (name === 'link-code') { showLinkCode(); return true; }
+      } else if (name === 'link-code') { if (links) links.sheet(); else showLinkCode(); return true; }
       else if (name === 'delete-account') { deleteAccount(); return true; }
       else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
       else if (name === 'change-name') { changeName(); return true; }
@@ -582,6 +585,11 @@
       return rows;
     }
 
+    // ---- linking apps (src/linkFlow.js): an incoming link token (#link= or the frame bridge), and the Link apps window ----
+
+    const links = GB.LinkFlow ? GB.LinkFlow.create({ request, takeSession, signedIn, restore, refreshMe, startAccount, showCode: showLinkCode,
+      show: s => ui.show(s), confirm: s => ui.confirm(s), tokens: () => tokensFn(), appsUrl: cfg.links || (GB.CONFIG.links || {}), open: opts.openUrl }) : null;
+
     // ---- wiring ----
 
     const onOnline = () => { if (!signedIn()) restore(); else { flush(); fetchTickets(); refreshMe().catch(() => {}); } };   // refreshMe takes off "Last synced"
@@ -592,6 +600,7 @@
       if (typeof addEventListener === 'function') { addEventListener('online', onOnline); addEventListener('offline', onOffline); }
       if (!signedIn() && state.lastProfile && (state.playerKey || state.refreshToken)) { shown = state.lastProfile; pushProfile(); }   // the account as last synced, until the engine answers
       restore().then(ok => { if (!ok && shown) { offline = true; pushProfile(); } });   // no answer: the last synced numbers stay, marked "Last synced"
+      if (links && GB.LinkHash) GB.LinkHash.onToken(t => links.accept(t));   // a link from Trip Sheet waiting since load (or one that arrives later)
       return { stop };
     }
     function stop() { stopped = true; if (typeof removeEventListener === 'function') { removeEventListener('online', onOnline); removeEventListener('offline', onOffline); } }
@@ -600,7 +609,7 @@
       options: { profile: null, accounts: true, onAction, onEvent, leaderboard, nextRound, serverUrl: base ? base + '/health' : undefined },
       attach, stop,
       // exposed for the tests and for a store app's own wrapper
-      api: { request, restore, loadCatalog, toggleBoards, changeName, startAccount, enterCode, showLinkCode, deleteAccount, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client },
+      api: { request, restore, loadCatalog, toggleBoards, changeName, startAccount, enterCode, showLinkCode, deleteAccount, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client, links },
     };
   }
 

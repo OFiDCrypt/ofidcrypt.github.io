@@ -301,6 +301,15 @@
     // The points engine (team 2's server). Only src/engineHost.js talks to it; the game itself never does. ticketCount = counted-round tickets kept on the phone.
     // nudgePoints = from this many points on, the Account drawer gently suggests linking Trip Sheet (a cleared phone would otherwise lose the account).
     engine: { url: 'https://points-engine-production-7298f7d8.up.railway.app', ticketCount: 5, nudgePoints: 1000 },
+    // Linking with Trip Sheet (src/engineHost.js, core/linkHash.js). tripSheet = where "Link Trip Sheet" opens Trip Sheet with #link=<token>:
+    // its web copy (app.trip-sheet.com). A page can't tell whether an app is installed: a phone with a Trip Sheet store app opens the app instead only
+    // once that app claims this address (an App Link / Universal Link; no such app yet). There is no guessing, timer or custom scheme.
+    links: { tripSheet: 'https://app.trip-sheet.com/' },
+    // The pages allowed to show the game in a frame and talk to it (core/frameBridge.js): exact origins, or https://*.domain for its
+    // subdomains. The game posts only to the page that holds it, never to '*', and ignores every other page. Trip Sheet's web copy and site,
+    // Giddy's and OFiDCrypt, and an installed Trip Sheet app (capacitor://localhost, https://localhost: only an app on the phone has these).
+    frameHosts: ['https://app.trip-sheet.com', 'https://trip-sheet-app.pages.dev', 'https://trip-sheet.com', 'https://www.trip-sheet.com', 'https://*.trip-sheet.com', 'https://trip-sheet.ca', 'https://*.trip-sheet.ca',
+      'https://giddys.ca', 'https://*.giddys.ca', 'https://ofidcrypt.com', 'https://www.ofidcrypt.com', 'https://*.ofidcrypt.com', 'capacitor://localhost', 'https://localhost'],
     pulse: { serverFile: 'manifest.webmanifest', serverUrl: 'https://giddy-key-swaps-production.up.railway.app/', solanaHealthUrl: 'https://giddy-key-swaps-production.up.railway.app/api/solana-health', solanaRpc: 'https://api.mainnet-beta.solana.com', timeoutMs: 6000, everyMs: 20000 },   // the Account drawer's Pulse box: which file proves the site is up, which Solana RPC to ask, how long to wait, how often to re-check while open
     // Ask Giddy, a plug-in: the shared core (src/chat/chatCore.js, also used by the website's sheet) drawn in the left drawer (src/view/chatScreen.js).
     // Set enabled false, or leave the two files out, and the game has no chat. Opened from ASK GIDDY under "?" on the home screen's sync note. The

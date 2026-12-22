@@ -1,0 +1,262 @@
+'use strict';
+// Linking with Trip Sheet: the #link= reader (core/linkHash.js), the frame bridge's allowed hosts (core/frameBridge.js) and the link screens
+// (src/linkFlow.js) against a fake engine that follows the live link rules. No network, no Phaser, no browser: the screens get a scripted sheet.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const root = path.join(__dirname, '..');
+['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/core/linkHash.js', 'src/core/frameBridge.js', 'src/linkFlow.js']
+  .forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+const GB = globalThis.GBlinko;
+const TOKEN = 'lt_' + 'A'.repeat(20) + '-_' + 'b'.repeat(21);
+
+// ---- #link= reader ----
+
+function fakeWin(href) {
+  const u = new URL(href), calls = [];
+  const loc = { get hash() { return u.hash; }, set hash(v) { u.hash = v; }, get pathname() { return u.pathname; }, get search() { return u.search; } };
+  return { location: loc, history: { state: null, replaceState: (s, t, url) => { calls.push(url); const n = new URL(url, u.origin); u.hash = n.hash; } }, calls, url: () => u.href };
+}
+
+test('#link=<token> is read once and taken out of the address, keeping the rest of it', () => {
+  const w = fakeWin(`https://blinko.giddys.ca/?embed#a=1&link=${TOKEN}&b=2`);
+  assert.equal(GB.LinkHash.read(w), TOKEN);
+  assert.equal(w.url(), 'https://blinko.giddys.ca/?embed#a=1&b=2', 'only the token left the address');
+  assert.equal(w.calls.length, 1, 'replaced in history, not a new entry');
+  assert.equal(GB.LinkHash.read(w), null, 'nothing to read a second time');
+  const bad = fakeWin('https://blinko.giddys.ca/#link=lt_short');
+  assert.equal(GB.LinkHash.read(bad), 'bad', 'a broken token is reported as broken');
+  assert.equal(bad.url(), 'https://blinko.giddys.ca/', 'and still cleared');
+  assert.equal(GB.LinkHash.read(fakeWin('https://blinko.giddys.ca/#help')), null);
+});
+
+test('a token waits for the link screens, then goes to them once', async () => {
+  const got = [];
+  GB.LinkHash.offer(TOKEN);
+  GB.LinkHash.onToken(t => got.push(t));
+  await null; await null;
+  assert.deepEqual(got, [TOKEN]);
+  GB.LinkHash.offer('lt_later');
+  await null; await null;
+  assert.deepEqual(got, [TOKEN, 'lt_later']);
+  GB.LinkHash.onToken(null);
+});
+
+// ---- frame bridge: only allowed hosts, never '*' ----
+
+function frame(ancestor) {
+  const posted = [], listeners = [];
+  const parent = { postMessage: (m, to) => posted.push([m, to]) };
+  const win = { parent, location: { ancestorOrigins: ancestor ? [ancestor] : [] }, addEventListener: (t, f) => listeners.push(f), removeEventListener() {} };
+  const deliver = (data, origin, source = parent) => listeners.slice().forEach(f => f({ data, source, origin }));
+  return { win, parent, posted, deliver };
+}
+const HOSTS = ['https://trip-sheet-app.pages.dev', 'https://*.trip-sheet.com', 'capacitor://localhost'];
+
+test('allowed hosts: exact origins and subdomains only', () => {
+  const ok = o => GB.FrameBridge.allowed(o, HOSTS);
+  assert.ok(ok('https://trip-sheet-app.pages.dev') && ok('https://app.trip-sheet.com') && ok('capacitor://localhost'));
+  ['https://trip-sheet.com.evil.io', 'https://eviltrip-sheet.com', 'http://app.trip-sheet.com', 'https://trip-sheet-app.pages.dev.x.io', 'null', '', undefined]
+    .forEach(o => assert.equal(ok(o), false, String(o)));
+});
+
+test('a page that is not on the list gets nothing and is not believed', () => {
+  const f = frame('https://evil.example');
+  const links = [];
+  const b = GB.FrameBridge.connect(f.win, () => {}, () => {}, { hosts: HOSTS, link: t => links.push(t) });
+  b.send('ready'); b.send('event', { event: { type: 'round_won', points: 900 } });
+  f.deliver({ target: 'giddys-blinko', type: 'link', token: TOKEN }, 'https://evil.example');
+  f.deliver({ target: 'giddys-blinko', type: 'link', token: TOKEN }, 'https://app.trip-sheet.com');   // even a good origin: the frame's parent is the evil page
+  assert.equal(f.posted.length, 0);
+  assert.deepEqual(links, []);
+});
+
+test('the allowed host gets every message at its own origin (never "*"), and its link token reaches the link screens', () => {
+  const f = frame('https://app.trip-sheet.com');
+  const links = [];
+  const b = GB.FrameBridge.connect(f.win, () => {}, () => {}, { hosts: HOSTS, link: t => links.push(t) });
+  b.send('ready'); b.send('action', { name: 'profile' });
+  assert.deepEqual(f.posted.map(p => p[1]), ['https://app.trip-sheet.com', 'https://app.trip-sheet.com']);
+  f.deliver({ target: 'giddys-blinko', type: 'link', token: 'lt_other' }, 'https://trip-sheet-app.pages.dev');   // another allowed site, but not this parent
+  f.deliver({ target: 'giddys-blinko', type: 'link', token: TOKEN }, 'https://app.trip-sheet.com', {});           // right origin, not the parent window
+  f.deliver({ target: 'giddys-blinko', type: 'link', token: TOKEN }, 'https://app.trip-sheet.com');
+  assert.deepEqual(links, [TOKEN]);
+});
+
+test('without ancestorOrigins: ready goes only to exact listed origins, then the first allowed message pins the host', () => {
+  const f = frame(null);
+  const links = [];
+  const b = GB.FrameBridge.connect(f.win, () => {}, () => {}, { hosts: HOSTS, link: t => links.push(t) });
+  b.send('ready'); b.send('event', { event: { type: 'x' } });
+  assert.deepEqual(f.posted.map(p => p[1]), ['https://trip-sheet-app.pages.dev', 'capacitor://localhost'], 'no wildcard, and only ready before the host is known');
+  assert.ok(f.posted.every(p => p[1] !== '*'));
+  f.deliver({ target: 'giddys-blinko', type: 'hello' }, 'https://evil.example');
+  f.deliver({ target: 'giddys-blinko', type: 'hello' }, 'https://trip-sheet-app.pages.dev');
+  f.posted.length = 0;
+  b.send('event', { event: { type: 'y' } });
+  assert.deepEqual(f.posted.map(p => p[1]), ['https://trip-sheet-app.pages.dev']);
+  f.deliver({ target: 'giddys-blinko', type: 'link', token: TOKEN }, 'https://app.trip-sheet.com');   // allowed, but not the pinned host
+  assert.deepEqual(links, []);
+});
+
+// ---- the link screens against a fake engine ----
+
+/** Accounts, link tokens and linked apps, following the live engine's rules (points-engine src/app.js). */
+function fakeEngine() {
+  const E = { players: {}, tokens: {}, ids: {}, n: 0, now: 1000, calls: [] };
+  const err = (status, code, extra) => { const e = new GB.EngineError_(status, code); e.body = { error: Object.assign({ code }, extra || {}) }; return e; };
+  E.player = (name, points, apps) => { const id = 'p' + (++E.n) + 'abcd'; E.players[id] = { id, name, points }; (apps || []).forEach(a => E.identity(id, a)); return id; };
+  E.identity = (pid, app, client) => { const id = 'i' + (++E.n); E.ids[id] = { id, pid, app, client: client || 'web' }; return id; };
+  const card = id => { const p = E.players[id]; return { name: p.name, ending: id.slice(-4).toUpperCase(), apps: [...new Set(Object.values(E.ids).filter(i => i.pid === id).map(i => i.app))], points: p.points, hasProgress: p.points > 0 }; };
+  E.mint = (pid, forApp, from) => { const t = 'lt_' + String(++E.n).padStart(43, 'x'); E.tokens[t] = { pid, forApp, from, exp: E.now + 300000 }; return t; };
+  E.session = { pid: null, identity: null, app: 'blinko' };
+  E.request = async (method, p, body) => {
+    E.calls.push(`${method} ${p}`);
+    const s = E.session;
+    if (p === '/v1/apps') return { apps: [{ id: 'blinko', name: 'Giddy\u2019s Blinko' }, { id: 'trip-sheet', name: 'Trip Sheet' }] };
+    if (!s.pid) throw err(401, 'not_signed_in');
+    const open = tk => {
+      const t = E.tokens[tk];
+      if (!t || t.used || t.exp < E.now) throw err(400, 'bad_link_token');
+      if (t.forApp !== s.app) throw err(403, 'wrong_app');
+      if (t.claimed && t.claimed !== s.pid) throw err(409, 'link_token_claimed');
+      const before = t.claimed; t.claimed = s.pid;   // the first look (preview or redeem) only shows what the token joins
+      const same = t.pid === s.pid, you = card(s.pid), acc = card(t.pid);
+      return { t, before, preview: { account: acc, you, alreadyLinked: same, fromApp: t.from, forApp: t.forApp, pointsMoving: same ? 0 : you.points, needsMergeConfirm: !same && acc.hasProgress && you.hasProgress, otherDevicesSignInAgain: !same } };
+    };
+    if (p === '/v1/link/preview') { const o = open(body.token); return { preview: o.preview }; }
+    if (p === '/v1/link/redeem') {
+      const { t, before, preview } = open(body.token);
+      if (body.confirm !== true || !before) throw err(409, 'confirm_needed', { preview });
+      if (preview.needsMergeConfirm && body.mergeConfirm !== true) throw err(409, 'merge_confirm_needed', { preview });
+      t.used = true;
+      E.players[t.pid].points += E.players[s.pid].points;
+      Object.values(E.ids).forEach(i => { if (i.pid === s.pid) i.pid = t.pid; });
+      delete E.players[s.pid];
+      s.pid = t.pid;
+      return { playerKey: 'new-key', accessToken: 'acc', refreshToken: 'ref', merged: { kept: t.pid } };
+    }
+    if (p === '/v1/link/token') return { token: E.mint(s.pid, body.for, s.app), for: body.for };
+    if (p === '/v1/me/apps') return { apps: Object.values(E.ids).filter(i => i.pid === s.pid).map(i => ({ id: i.id, app: i.app, client: i.client, current: i.id === s.identity })) };
+    if (method === 'DELETE' && p.startsWith('/v1/me/apps/')) {
+      const i = E.ids[decodeURIComponent(p.split('/').pop())];
+      if (!i || i.pid !== s.pid) throw err(404, 'unknown_app_link');
+      if (i.id === s.identity) throw err(409, 'cannot_unlink_this_device');
+      i.pid = E.player('Fresh', 0); return { unlinked: i.id };
+    }
+    throw err(404, 'no_route');
+  };
+  return E;
+}
+GB.EngineError_ = class extends Error { constructor(status, code) { super(code); this.status = status; this.code = code; } };
+
+/** A scripted sheet: each screen's buttons and links are recorded, and `press` picks one by its label. */
+function scriptedSheet() {
+  const S = { screens: [], answers: [] };
+  S.open = (title, build, onClose) => {
+    const screen = { title, text: [], buttons: {}, closed: false };
+    const card = { appendChild: n => { if (n && n.__text) screen.text.push(n.__text); return n; }, querySelector: () => null };
+    const node = (t, css, text) => ({ __text: text || '', appendChild(c) { if (c && c.__text) this.__text += ' ' + c.__text; return c; }, setAttribute() {}, addEventListener() {} });
+    const ui = { P: { accent: '#fff', ink: '#fff' }, make: node, say() {},
+      p: text => { screen.text.push(text); }, button: (label, fn) => { const b = { disabled: false }; screen.buttons[label] = () => fn(b); return b; }, link: (label, fn) => { screen.buttons[label] = fn; } };
+    const close = () => { if (!screen.closed) { screen.closed = true; if (onClose) onClose(); } };
+    build(card, ui, close);
+    S.screens.push(screen);
+    const next = S.answers.shift();
+    if (next) setTimeout(() => screen.buttons[next](), 0);
+    return { close };
+  };
+  return S;
+}
+
+function flow(E, answers, more) {
+  const sheet = scriptedSheet(); sheet.answers = answers.slice();
+  const shown = [], opened = [];
+  const links = GB.LinkFlow.create(Object.assign({ request: E.request, sheet, signedIn: () => !!E.session.pid, restore: async () => !!E.session.pid,
+    startAccount: async () => { E.session.pid = E.player('Guest', 0); E.session.identity = E.identity(E.session.pid, 'blinko'); },
+    takeSession: r => { E.taken = r; }, refreshMe: async () => {}, showCode: () => shown.push({ code: true }),
+    show: async s => { shown.push(s); }, confirm: async () => true, appsUrl: { 'trip-sheet': 'https://trip-sheet-app.pages.dev/' }, open: u => opened.push(u) }, more || {}));
+  return { links, sheet, shown, opened };
+}
+function twoAccounts(tripPoints, blinkoPoints) {
+  const E = fakeEngine();
+  const trip = E.player('Driver Dee', tripPoints, ['trip-sheet']);
+  const me = E.player('Bouncer', blinkoPoints, []);
+  E.session.pid = me; E.session.identity = E.identity(me, 'blinko');
+  return { E, trip, me };
+}
+
+test('a link from Trip Sheet: both accounts on screen, then LINK ACCOUNTS and MOVE N POINTS before anything joins', async () => {
+  const { E, trip } = twoAccounts(4000, 9000);
+  const tok = E.mint(trip, 'blinko', 'trip-sheet');
+  const { links, sheet, shown } = flow(E, ['LINK ACCOUNTS', 'MOVE 9,000 POINTS']);
+  assert.equal(await links.accept(tok), true);
+  const [first, second] = sheet.screens;
+  assert.equal(first.title, 'Link to this account?');
+  assert.ok(first.text.some(t => /Driver Dee/.test(t) && /Account ending/.test(t) && /Trip Sheet/.test(t) && /4,000 points/.test(t)), first.text.join(' | '));
+  assert.ok(first.text.some(t => /Only link if you made this link yourself in your own Trip Sheet/.test(t)));
+  assert.ok(first.buttons.Cancel, 'Cancel is offered');
+  assert.equal(second.title, 'Move 9,000 points?');
+  assert.equal(E.players[trip].points, 13000);
+  assert.equal(E.taken.playerKey, 'new-key', 'this phone keeps the new key');
+  assert.equal(shown.pop().title, 'Linked');
+  assert.equal(E.calls.filter(c => c === 'POST /v1/link/redeem').length, 1, 'one redeem, sent only after both answers');
+});
+
+test('crafted link: Cancel changes nothing, and the same link refused later on another account', async () => {
+  const { E, me } = twoAccounts(0, 12000);
+  const attacker = E.player('Sneaky', 10, ['trip-sheet']);
+  const tok = E.mint(attacker, 'blinko', 'trip-sheet');
+  const { links, sheet, shown } = flow(E, ['Cancel']);
+  assert.equal(await links.accept(tok), false);
+  assert.ok(sheet.screens[0].text.some(t => /Sneaky/.test(t)));
+  assert.equal(E.players[me].points, 12000); assert.equal(E.players[attacker].points, 10);
+  assert.ok(!E.calls.includes('POST /v1/link/redeem'));
+  assert.match(shown.pop().body, /Nothing changed/);
+  E.session.pid = E.player('Other', 5); E.session.identity = E.identity(E.session.pid, 'blinko');
+  assert.equal(await flow(E, []).links.accept(tok), false);
+  const other = flow(E, []); await other.links.accept(tok);
+  assert.match(other.shown.pop().body, /already opened on another account/);
+});
+
+test('expired, reused, wrong-app and broken links get plain words', async () => {
+  const { E, trip } = twoAccounts(4000, 0);
+  const late = E.mint(trip, 'blinko', 'trip-sheet'); E.now += 6 * 60000;
+  let f = flow(E, []); assert.equal(await f.links.accept(late), false); assert.match(f.shown.pop().body, /expired or was already used/);
+  const ok = E.mint(trip, 'blinko', 'trip-sheet');
+  f = flow(E, ['LINK ACCOUNTS']); assert.equal(await f.links.accept(ok), true, 'nothing here yet: one confirm is enough');
+  f = flow(E, ['LINK ACCOUNTS']); assert.equal(await f.links.accept(ok), false); assert.match(f.shown.pop().body, /expired or was already used/);
+  const forTrip = E.mint(trip, 'trip-sheet', 'blinko');
+  f = flow(E, []); assert.equal(await f.links.accept(forTrip), false); assert.match(f.shown.pop().body, /made for another app/);
+  f = flow(E, []); assert.equal(await f.links.accept('bad'), false); assert.match(f.shown.pop().title, /Link not complete/);
+});
+
+test('a guest gets an empty account first, so the link has something to join', async () => {
+  const E = fakeEngine();
+  const trip = E.player('Driver Dee', 4000, ['trip-sheet']);
+  const f = flow(E, ['LINK ACCOUNTS']);
+  assert.equal(await f.links.accept(E.mint(trip, 'blinko', 'trip-sheet')), true);
+  assert.equal(E.session.pid, trip);
+});
+
+test('Link apps: the list with UNLINK (not this game), LINK TRIP SHEET opens Trip Sheet with the token after #, SHOW A SIGN-IN CODE', async () => {
+  const { E, me } = twoAccounts(0, 500);
+  const web = E.identity(me, 'trip-sheet', 'web');
+  let f = flow(E, ['LINK TRIP SHEET']);
+  await f.links.sheet(); await new Promise(r => setTimeout(r, 10));
+  const s = f.sheet.screens[0];
+  assert.equal(s.title, 'Link apps');
+  assert.ok(s.text.some(t => /Linked to this account/.test(t)));
+  assert.ok(s.buttons['SHOW A SIGN-IN CODE'] && s.buttons.Close);
+  assert.equal(f.opened.length, 1);
+  assert.match(f.opened[0], /^https:\/\/trip-sheet-app\.pages\.dev\/#link=lt_[A-Za-z0-9_-]{43}$/);
+  assert.equal(E.tokens[decodeURIComponent(f.opened[0].split('#link=')[1])].forApp, 'trip-sheet');
+  await f.links.unlink({ id: web, app: 'trip-sheet', client: 'web' });
+  assert.notEqual(E.ids[web].pid, me, 'the unlinked app is its own new account');
+  assert.equal(f.shown.find(x => x.title === 'Unlinked').body, 'Trip Sheet (web) is no longer on this account.');
+  f = flow(E, ['SHOW A SIGN-IN CODE']); await f.links.sheet(); await new Promise(r => setTimeout(r, 10));
+  assert.deepEqual(f.shown[0], { code: true });
+});

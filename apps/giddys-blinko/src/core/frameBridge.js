@@ -17,7 +17,14 @@
  *   themes         { unlocked: ['classic/royal-violet'], selected: 'classic/royal-violet', menuTheme: 'legacy' }   the card back colour themes the player owns and the one in use (theme store); menuTheme (optional) = the menu look, 'legacy' or 'liquidity'
  *   unlocked       { unlocked: ['buster', 'rex'] }              the characters that are open now ('all' opens everyone); send again whenever it changes
  *   round          { roundId, seed }                            the server's round for the next START (one use); without one the round is a practice round
- * Only messages that come from the parent window are believed.
+ *   link           { token }                                    a link token from Trip Sheet ("Link Giddy's Blinko"): the game shows which account it
+ *                                                               joins and asks before anything changes (src/engineHost.js)
+ *   hello          {}                                           optional: a host that missed `ready` asks for it again
+ *
+ * WHO MAY BE THE HOST: only a parent page whose origin is on GB.CONFIG.frameHosts (exact origins, or '*.example.com' for its subdomains) is
+ * believed, and the game only ever posts to that one origin, never to '*'. The parent's origin comes from location.ancestorOrigins where the
+ * browser has it, else from the first allowed message the parent sends (a host on such a browser sends `hello` after the frame loads).
+ * Until then `ready` goes to each exact origin on the list, which carries nothing private. Any other page that frames the game gets nothing.
  */
 (function (GB) {
   'use strict';
@@ -29,6 +36,21 @@
     const q = new URLSearchParams(search || '');
     const id = q.get('id'), name = q.get('name');
     return id || name ? { id: id || undefined, name: name || undefined } : null;
+  }
+
+  /** Is this origin one of the allowed hosts? Exact 'https://a.b' entries, or 'https://*.b' for any subdomain of b (not b itself). */
+  function allowed(origin, list) {
+    if (typeof origin !== 'string' || !origin || origin === 'null') return false;
+    return (list || []).some(o => {
+      if (o === origin) return true;
+      const m = /^(\w+:\/\/)\*\.(.+)$/.exec(o);
+      return !!m && origin.indexOf(m[1]) === 0 && origin.length > m[1].length + m[2].length + 1 && origin.slice(-(m[2].length + 1)) === '.' + m[2] && !/[/:@]/.test(origin.slice(m[1].length, -(m[2].length + 1)));
+    });
+  }
+
+  /** The parent page's origin when the browser tells it (Chrome, Safari: location.ancestorOrigins), else null. */
+  function parentOrigin(win) {
+    try { const a = win.location && win.location.ancestorOrigins; return a && a.length ? String(a[0]) : null; } catch (e) { return null; }
   }
 
   /** The page this one sits inside, or null when the game has the whole window. `win` is the window (a stand-in in tests). */
@@ -43,14 +65,27 @@
   function connect(win, onCapabilities, onThemes, more = {}) {
     const parent = parentOf(win);
     if (!parent) return null;
+    const hosts = more.hosts || (GB.CONFIG && GB.CONFIG.frameHosts) || [];
     const waiting = new Map();   // leaderboard request id -> { resolve, timer }
     let next = 1;
+    let origin = parentOrigin(win);
+    if (origin && !allowed(origin, hosts)) origin = false;   // a page that is not ours: nothing is sent to it or believed from it
 
-    const send = (type, data) => { try { parent.postMessage({ source: SOURCE, type, ...data }, '*'); } catch (e) { /* the host page is gone */ } };
+    const post = (msg, to) => { try { parent.postMessage(msg, to); } catch (e) { /* the host page is gone, or another origin */ } };
+    const send = (type, data) => {
+      if (origin === false) return;
+      const msg = { source: SOURCE, type, ...data };
+      if (origin) post(msg, origin);
+      else if (type === 'ready') hosts.filter(o => o.indexOf('*') < 0).forEach(o => post(msg, o));   // the host is not known yet: only to exact allowed origins
+    };
 
     const onMessage = e => {
       const m = e && e.data;
-      if (!m || e.source !== parent || m.target !== SOURCE) return;   // only the parent page, only messages meant for the game
+      if (!m || e.source !== parent || m.target !== SOURCE || origin === false) return;   // only the parent page, only messages meant for the game
+      if (origin ? e.origin !== origin : !allowed(e.origin, hosts)) return;              // only from an allowed host, and the same one every time
+      if (!origin) origin = e.origin;
+      if (m.type === 'hello') send('ready');
+      if (m.type === 'link') { const take = more.link || (GB.LinkHash && GB.LinkHash.offer); if (take) take(typeof m.token === 'string' ? m.token : ''); }   // to the link screens (src/linkFlow.js)
       if (m.type === 'capabilities') onCapabilities(m);
       if (m.type === 'themes' && onThemes) onThemes({ unlocked: m.unlocked, selected: m.selected, menuTheme: m.menuTheme });
       if (m.type === 'unlocked' && more.unlocked) more.unlocked(Array.isArray(m.unlocked) ? m.unlocked.map(String) : m.unlocked === 'all' ? ['all'] : []);
@@ -78,5 +113,5 @@
     };
   }
 
-  GB.FrameBridge = { profileFromUrl, connect, SOURCE };
+  GB.FrameBridge = { profileFromUrl, connect, allowed, SOURCE };
 })(globalThis.GBlinko = globalThis.GBlinko || {});
