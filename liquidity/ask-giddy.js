@@ -13,15 +13,25 @@
   };
   const link = document.querySelector(".tabs [data-ask-giddy]");
   if (!link || !ASK_GIDDY.on) return;
+  // On: the button only opens the panel. Its docs address comes off the link, so no tap, long press or
+  // host page can follow it; the docs open only if the panel can't load.
+  const docs = link.href;
+  link.removeAttribute("href");
+  link.setAttribute("role", "button");
+  link.setAttribute("tabindex", "0");
   link.setAttribute("aria-haspopup", "dialog");
+  link.style.cursor = "pointer";
   let chat = null;
-  link.addEventListener("click", async (e) => {
+  const toggle = async (e) => {
     e.preventDefault();
+    e.stopPropagation();
     try {
       chat ??= (await import(ASK_GIDDY.module)).mount({ anchor: link.closest(".tabs"), page: location.pathname });
       if (chat.isOpen?.()) chat.close?.(); else chat.open();
     } catch {
-      location.href = link.href; // module missing or broken: fall back to the docs link
+      location.href = docs; // panel missing or broken: go to the docs instead
     }
-  });
+  };
+  link.addEventListener("click", toggle, true);
+  link.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") toggle(e); });
 })();
