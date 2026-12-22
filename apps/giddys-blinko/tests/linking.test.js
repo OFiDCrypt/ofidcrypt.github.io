@@ -148,6 +148,7 @@ function fakeEngine() {
       return { playerKey: 'new-key', accessToken: 'acc', refreshToken: 'ref', merged: { kept: t.pid } };
     }
     if (p === '/v1/link/token') return { token: E.mint(s.pid, body.for, s.app), for: body.for };
+    if (p === '/v1/link/join-code') { E.joinCodes = (E.joinCodes || 0) + 1; return { code: 'ABCD-EF23', for: body.for, expiresAt: new Date(Date.now() + 300000).toISOString() }; }
     if (p === '/v1/me/apps') return { apps: Object.values(E.ids).filter(i => i.pid === s.pid).map(i => ({ id: i.id, app: i.app, client: i.client, linkedAt: i.linkedAt || null, lastUsedAt: i.lastUsedAt || null, current: i.id === s.identity })) };
     if (method === 'DELETE' && p.startsWith('/v1/me/apps/')) {
       const i = E.ids[decodeURIComponent(p.split('/').pop())];
@@ -186,7 +187,7 @@ function flow(E, answers, more) {
   const links = GB.LinkFlow.create(Object.assign({ request: E.request, sheet, signedIn: () => !!E.session.pid, restore: async () => !!E.session.pid,
     startAccount: async () => { E.session.pid = E.player('Guest', 0); E.session.identity = E.identity(E.session.pid, 'blinko'); },
     takeSession: r => { E.taken = r; }, refreshMe: async () => {}, showCode: () => shown.push({ code: true }), afterSignIn: () => { E.after = (E.after || 0) + 1; },
-    me: () => (E.session.pid && E.players[E.session.pid] ? { profile: { id: E.session.pid, points: E.players[E.session.pid].points } } : null),
+    me: () => (E.session.pid && E.players[E.session.pid] ? { profile: { id: E.session.pid, name: E.players[E.session.pid].name, points: E.players[E.session.pid].points } } : null),
     show: async s => { shown.push(s); }, confirm: async () => true, appsUrl: { 'trip-sheet': 'https://trip-sheet-app.pages.dev/' }, open: u => opened.push(u) }, more || {}));
   return { links, sheet, shown, opened };
 }
@@ -298,6 +299,36 @@ test('a saved key the engine could not check just now is not a guest: no account
   assert.equal(Object.keys(E.ids).length, before, 'no second identity added to the account');
   const guest = flow(E, [], { hasKey: () => false });       // a real guest (no key) still signs in with the code
   assert.deepEqual(await guest.links.account(), { id: null, progress: false });
+});
+
+test('SHOW A CODE FOR TRIP SHEET: the code and how to use it, then once Trip Sheet takes it the game says where it went', async () => {
+  const { E, trip, me } = twoAccounts(4000, 500);
+  const f = flow(E, ['SHOW A CODE FOR TRIP SHEET'], { joinPollMs: 5 });
+  await f.links.sheet(); await new Promise(r => setTimeout(r, 20));
+  assert.equal(E.joinCodes, 1);
+  const s = f.sheet.screens[1];
+  assert.equal(s.title, 'Code for Trip Sheet');
+  assert.ok(s.text.some(t => /open Giddy\u2019s points and tap Enter a code from Giddy\u2019s Blinko/.test(t)));
+  assert.ok(s.text.some(t => t === 'ABCD-EF23'), s.text.join(' | '));
+  assert.ok(s.text.some(t => /Only type it in your own Trip Sheet/.test(t)));
+  assert.ok(s.buttons.COPY && s.buttons.Close);
+  E.session.pid = trip;                                     // Trip Sheet typed the code: this game's session is on Trip Sheet's account now
+  await new Promise(r => setTimeout(r, 40));
+  const done = f.shown.find(x => x.title === 'Linked to Trip Sheet');
+  assert.ok(done, JSON.stringify(f.shown));
+  assert.match(done.body, /Driver Dee\u2019s account now \(ending /);
+  assert.ok(me);
+});
+
+test('no SHOW A CODE once Trip Sheet is linked, and joinCodes: false turns it off', async () => {
+  const { E, me } = twoAccounts(0, 500);
+  let f = flow(E, ['Close'], { joinCodes: false });
+  await f.links.sheet(); await new Promise(r => setTimeout(r, 10));
+  assert.ok(!f.sheet.screens[0].buttons['SHOW A CODE FOR TRIP SHEET']);
+  E.identity(me, 'trip-sheet', 'web');
+  f = flow(E, ['Close']);
+  await f.links.sheet(); await new Promise(r => setTimeout(r, 10));
+  assert.ok(!f.sheet.screens[0].buttons['SHOW A CODE FOR TRIP SHEET']);
 });
 
 // ---- follow the host: Blinko inside Trip Sheet uses Trip Sheet's account ----

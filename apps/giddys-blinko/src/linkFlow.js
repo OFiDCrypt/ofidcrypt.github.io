@@ -11,6 +11,11 @@
  *   (DELETE /v1/me/apps/:id; not this phone), LINK TRIP SHEET (makes a link token for Trip Sheet and opens it there with #link=, where the
  *   player confirms), and SHOW A SIGN-IN CODE (the 6-character code that only signs a new phone, or an app with no points, in).
  *
+ *   SHOW A CODE FOR TRIP SHEET (a join code, POST /v1/link/join-code): for a Trip Sheet on another phone or computer, or already signed in
+ *   with Google. The player types the 8-character code in that Trip Sheet (Giddy's points, Enter a code from Giddy's Blinko); Trip Sheet shows this
+ *   game's account and confirms; this game's account and points then join the Trip Sheet account, and this phone moves with them, no
+ *   second sign-in. The code works once, for 5 minutes; while it shows, the game checks every few seconds whether it was used.
+ *
  * What a web page can and can't tell: a page can't see whether an app is installed on the phone. LINK TRIP SHEET opens Trip Sheet's web
  * address; a phone that has a store app which claims that address (an Android App Link or an iOS Universal Link) opens the app instead, and
  * every other phone opens the website. There is no guessing, timer or custom scheme.
@@ -23,7 +28,7 @@
  *   the confirm above. Set followHost: false to turn this off; links and codes still work.
  *
  *   const links = GB.LinkFlow.create({ request, takeSession, signedIn, restore, startAccount, refreshMe, afterSignIn, me, showCode, tokens, appsUrl, open, followHost });
- *   links.accept(token)  links.sheet()  links.account()  links.signIn(code)
+ *   links.accept(token)  links.sheet()  links.account()  links.signIn(code)  links.joinCode(app)
  */
 (function (GB) {
   'use strict';
@@ -245,11 +250,61 @@
         else {
           ui.button('LINK TRIP SHEET', b => { b.disabled = true; linkOut('trip-sheet').then(() => close()); }, true);
           ui.p('Opens Trip Sheet, where you confirm. Its points and this game\u2019s then add up in one account.', { fontSize: '12px' });
+          if (o.joinCodes !== false) {
+            ui.button('SHOW A CODE FOR TRIP SHEET', () => { close(true); joinCode('trip-sheet'); });
+            ui.p('Trip Sheet on another phone or computer, or signed in with Google? Type this code there. This game and its points join that Trip Sheet account.', { fontSize: '12px' });
+          }
         }
         ui.button('SHOW A SIGN-IN CODE', () => { close(true); o.showCode(); });
         ui.p('The code only signs a new phone, or an app with no points yet, in to this account.', { fontSize: '12px' });
         ui.link('Close', () => close());
       });
+    }
+
+    // ---- a join code: shown here, typed in Trip Sheet; this game's account joins the account that types it ----
+
+    let joinWatch = null;
+    /** Shows an 8-character code for `app`. While it shows, the game checks every few seconds whether it was used, then says where it went. */
+    async function joinCode(app) {
+      if (!sheet) return;
+      if (!o.signedIn()) { await o.restore(); if (!o.signedIn() && o.startAccount) await o.startAccount(); }
+      let r = null;
+      try { r = await o.request('POST', '/v1/link/join-code', { for: app }); }
+      catch (e) { await o.show({ title: 'Could not make a code', body: e.status === 0 ? 'No connection. Try again when you are online.' : e.code === 'rate_limited' ? 'Too many codes in the last hour. Try again later.' : 'Try again in a moment.' }); return; }
+      const before = ((o.me && o.me()) || {}).profile || {};
+      const until = Date.parse(r.expiresAt) || (Date.now() + 5 * 60000);
+      const stop = () => { if (joinWatch) { clearInterval(joinWatch); joinWatch = null; } };
+      stop();
+      sheet.open(`Code for ${nameOf(app)}`, (card, ui, close) => {
+        ui.p(`In ${nameOf(app)}, open Giddy\u2019s points and tap Enter a code from Giddy\u2019s Blinko, then type:`);
+        const big = ui.make('div', { color: ui.P.ink, font: 'bold 30px/1.2 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 6px', userSelect: 'all', WebkitUserSelect: 'all' }, r.code);
+        big.setAttribute('aria-label', `Code ${r.code.split('').join(' ')}`);
+        card.appendChild(big);
+        const left = ui.p('', { fontSize: '12px' });
+        const tick = () => { const s2 = Math.max(0, Math.round((until - Date.now()) / 1000)); if (left) left.textContent = s2 ? `Works once, for ${Math.floor(s2 / 60)}:${String(s2 % 60).padStart(2, '0')} more.` : 'This code has run out. Close and make a new one.'; return s2; };
+        tick();
+        ui.button('COPY', b => {
+          const nav = globalThis.navigator;
+          if (nav && nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(r.code).then(() => { b.textContent = 'COPIED'; ui.say('Code copied'); }, () => ui.say('Copy it from the menu: the code is selectable.'));
+        });
+        ui.p(`Only type it in your own ${nameOf(app)}. This game and its points then join that account.`, { fontSize: '12px' });
+        ui.link('Close', () => close());
+        let busy = false;
+        joinWatch = setInterval(async () => {
+          if (!tick()) { stop(); return; }
+          if (busy) return; busy = true;
+          try {
+            await o.refreshMe();
+            const now = ((o.me && o.me()) || {}).profile || {};
+            if (now.id && before.id && now.id !== before.id) {
+              stop(); close(true);
+              if (o.afterSignIn) o.afterSignIn();
+              await o.show({ title: `Linked to ${nameOf(app)}`, body: `This game is on ${now.name ? `${now.name}\u2019s` : 'that'} account now (ending ${String(now.id).slice(-4).toUpperCase()}). Points from both add up there.` });
+            }
+          } catch (e) { /* offline for a moment: try again on the next tick */ }
+          busy = false;
+        }, o.joinPollMs || 4000);
+      }, stop);
     }
 
     async function unlink(row) {
@@ -301,7 +356,7 @@
 
     if (o.followHost !== false && GB.LinkHash) GB.LinkHash.host = { account, signIn };
 
-    return { accept, sheet: sheetNow, linkOut, unlink, account, signIn, _linkError: linkError };
+    return { accept, sheet: sheetNow, linkOut, unlink, account, signIn, joinCode, _linkError: linkError };
   }
 
   GB.LinkFlow = { create, domSheet, linkError };
