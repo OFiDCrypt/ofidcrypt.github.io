@@ -649,3 +649,30 @@ test('SIGN IN WITH EMAIL: an email that already has its own points says so and k
   assert.equal(game.profile.id, mine, 'still this phone\u2019s player');
   assert.equal(E.accounts.signedOut.length, 1, 'the account session still ends');
 });
+
+test('SIGN IN WITH EMAIL: the email box takes any normal address (any case, full length); the code box is a 6-digit number box; link codes stay as they were', () => {
+  const mk = tag => ({ tag, style: {}, children: [], appendChild(c) { this.children.push(c); return c; }, setAttribute() {}, addEventListener() {}, remove() {}, focus() {} });
+  const field = spec => {
+    const doc = { body: mk('body'), createElement: mk }, had = Object.getOwnPropertyDescriptor(globalThis, 'document');
+    Object.defineProperty(globalThis, 'document', { configurable: true, value: doc });
+    try { GB.EngineHost.domUi(() => null).prompt(spec); const out = []; (function walk(x) { if (x.tag === 'input') out.push(x); (x.children || []).forEach(walk); })(doc.body); return out[0]; }
+    finally { if (had) Object.defineProperty(globalThis, 'document', had); else delete globalThis.document; }
+  };
+  const e = field({ title: 'Sign in with email', placeholder: 'you@example.com', email: true });
+  assert.equal(e.type, 'email'); assert.equal(e.maxLength, 254); assert.equal(e.style.textTransform, 'none'); assert.equal(e.autocapitalize, 'off');
+  assert.equal(e.autocomplete, 'email'); assert.equal(e.inputMode, 'email');
+  const d = field({ title: 'Check your email', placeholder: '123456', digits: true });
+  assert.equal(d.maxLength, 6); assert.equal(d.inputMode, 'numeric'); assert.equal(d.autocomplete, 'one-time-code');
+  const code = field({ title: 'Sign in with Trip Sheet', placeholder: 'ABC-123' });
+  assert.equal(code.maxLength, 12, 'link codes unchanged'); assert.equal(code.style.textTransform, 'uppercase');
+});
+
+test('SIGN IN WITH EMAIL: a long mixed-case address goes to the account service as typed', async () => {
+  const E = withAccounts();
+  const long = 'Alexandra.Rivera-Montgomery.Driver+blinko@Example-Taxi-Company.co.uk';
+  const { ui, host } = make({ E, answers: [long, '482913'], opts: { accountsUrl: ACCOUNTS } });
+  host.options.onAction('sign-in', { provider: 'email' }); await settle(); await settle();
+  assert.equal(E.accounts.calls[0].body.email, long);
+  assert.equal(ui.shown.find(s => s.title === 'Sign in with email').email, true, 'the email prompt asks for an email box');
+  assert.equal(ui.shown.find(s => s.title === 'Check your email').digits, true, 'the code prompt asks for a number box');
+});

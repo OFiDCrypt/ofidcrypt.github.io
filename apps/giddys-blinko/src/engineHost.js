@@ -99,12 +99,15 @@
         }
         let input = null;
         if (spec.input) {
-          const plain = !!spec.text || !!spec.question;   // a name or a question, not a code: normal letters and a plainer face
+          const email = !!spec.email, digits = !!spec.digits;   // an email address (any case, full length) or a numeric code from an email
+          const plain = !!spec.text || !!spec.question || email;   // a name, a question or an email, not a code: normal letters and a plainer face
           const q = !!spec.question;   // a question (Ask Giddy): a sentence, left to right, in regular weight, spell-checked
           input = style(doc.createElement('input'), { width: '100%', boxSizing: 'border-box', padding: '10px', margin: '0 0 14px', textAlign: q ? 'left' : 'center', background: P.field, color: P.ink,
             border: `2px solid ${P.accent}`, borderRadius: '10px', font: q ? '16px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : plain ? 'bold 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
             letterSpacing: plain ? '0' : '0.12em', textTransform: plain ? 'none' : 'uppercase' });
-          input.type = 'text'; input.maxLength = spec.max || (plain ? 20 : 12); input.placeholder = spec.input; input.autocomplete = 'off'; input.autocapitalize = q ? 'sentences' : plain ? 'words' : 'characters'; input.spellcheck = q;
+          input.type = email ? 'email' : 'text'; input.maxLength = spec.max || (email ? 254 : digits ? 6 : plain ? 20 : 12); input.placeholder = spec.input;
+          input.autocomplete = email ? 'email' : digits ? 'one-time-code' : 'off'; input.autocapitalize = email ? 'off' : q ? 'sentences' : plain ? 'words' : 'characters'; input.spellcheck = q;
+          if (email || digits) input.inputMode = email ? 'email' : 'numeric';
           if (spec.value) input.value = spec.value;
           input.setAttribute('aria-label', spec.title || 'Code');
           card.appendChild(input);
@@ -148,7 +151,7 @@
     }
     return {
       confirm: ({ title, body, ok, cancel }) => open({ title, body, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
-      prompt: ({ title, body, placeholder, ok, cancel, text, value, question, max }) => open({ title, body, input: placeholder || 'CODE', text, value, question, max, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
+      prompt: ({ title, body, placeholder, ok, cancel, text, value, question, max, email, digits }) => open({ title, body, input: placeholder || 'CODE', text, value, question, max, email, digits, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
       share: ({ title, body, image, ok, cancel }) => open({ title, body, image, buttons: [{ label: cancel || 'CLOSE', ok: false }, { label: ok || 'SHARE', ok: true }] }).then(r => r.ok),
       show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
     };
@@ -383,7 +386,7 @@
     const NO_CONNECTION = 'No connection. Try again when you are online.';
 
     async function emailSignIn() {
-      const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code.', placeholder: 'you@example.com', ok: 'SEND CODE' });
+      const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true });
       if (typed === null) return;
       const email = String(typed).trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { await ui.show({ title: 'Check the email', body: 'That does not look like an email address.' }); return; }
@@ -391,7 +394,7 @@
       catch (e) { await ui.show({ title: 'Could not send the code', body: e.status === 0 ? NO_CONNECTION : (e.message || 'Try again in a moment.') }); return; }
       let acct = null;
       for (let tries = 0; tries < 3 && !acct; tries++) {
-        const c = await ui.prompt({ title: 'Check your email', body: `Type the 6-digit code we sent to ${email}.`, placeholder: '123456', ok: 'SIGN IN' });
+        const c = await ui.prompt({ title: 'Check your email', body: `Type the 6-digit code we sent to ${email}.`, placeholder: '123456', ok: 'SIGN IN', digits: true });
         if (c === null) return;
         try { acct = await accountCall('POST', '/v1/auth/email/verify', { email, code: String(c).replace(/\D/g, '') }); }
         catch (e) {
