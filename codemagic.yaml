@@ -4,8 +4,8 @@
 # and sends the build to TestFlight. Nothing here holds a key: keys live only in Codemagic's own settings.
 # No automatic triggers: start a build by hand in Codemagic until it has been checked once.
 # Before the first build (all in Codemagic or App Store Connect):
-#   1. App Store Connect: create the app record (bundle id ca.giddysblinko.app) and the leaderboard
-#      ca.giddysblinko.app.points (Features > Game Center).
+#   1. App Store Connect: create the app record (bundle id ca.giddys.blinko) and the leaderboard
+#      ca.giddys.blinko.points (Features > Game Center).
 #   2. App Store Connect > Users and Access > Integrations: create an API key (App Manager role).
 #   3. Codemagic > Team settings > Integrations > Developer Portal: add that key and name it "Giddys Blinko ASC" (or change the name below).
 #   4. Put the app's Apple ID (the number in App Store Connect > App Information) in APP_STORE_APPLE_ID below.
@@ -19,7 +19,7 @@ workflows:
     environment:
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: ca.giddysblinko.app
+        bundle_identifier: ca.giddys.blinko
       vars:
         APP_DIR: apps/giddys-blinko/mobile
         XCODE_PROJECT: apps/giddys-blinko/mobile/ios/App/App.xcodeproj

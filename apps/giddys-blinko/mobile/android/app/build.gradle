@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "ca.giddysblinko.app"
+    namespace = "ca.giddys.blinko"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "ca.giddysblinko.app"
+        applicationId "ca.giddys.blinko"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

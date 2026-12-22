@@ -262,3 +262,20 @@ test('the app copy is the web source file for file, except the two lines build-w
     fs.rmSync(out, { recursive: true, force: true });
   }
 });
+
+// The app ID set in Google Play Console (Madden, 22 Dec 2026). Every place that names it must agree, or the store refuses the upload.
+test('the app ID is ca.giddys.blinko everywhere: Capacitor, Android, iOS and Codemagic', () => {
+  const ID = 'ca.giddys.blinko';
+  assert.equal(JSON.parse(read(path.join(mobile, 'capacitor.config.json'))).appId, ID);
+  const gradle = read(path.join(mobile, 'android', 'app', 'build.gradle'));
+  assert.match(gradle, new RegExp(`namespace = "${ID.replace(/\./g, '\\.')}"`));
+  assert.match(gradle, new RegExp(`applicationId "${ID.replace(/\./g, '\\.')}"`));
+  const activity = path.join(mobile, 'android', 'app', 'src', 'main', 'java', ...ID.split('.'), 'MainActivity.java');
+  assert.match(read(activity), new RegExp(`^package ${ID.replace(/\./g, '\\.')};`, 'm'));
+  const strings = read(path.join(mobile, 'android', 'app', 'src', 'main', 'res', 'values', 'strings.xml'));
+  assert.match(strings, new RegExp(`<string name="package_name">${ID}</string>`));
+  const pbx = read(path.join(mobile, 'ios', 'App', 'App.xcodeproj', 'project.pbxproj'));
+  assert.equal((pbx.match(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g) || []).every(l => l.endsWith(`= ${ID};`)), true);
+  assert.match(read(path.join(mobile, '..', '..', '..', 'codemagic.yaml')), new RegExp(`bundle_identifier: ${ID.replace(/\./g, '\\.')}\\s`));
+  ['capacitor.config.json', path.join('android', 'app', 'build.gradle'), path.join('native', 'blinko-native.js')].forEach(f => assert.doesNotMatch(read(path.join(mobile, f)), /giddysblinko\.app/, f));
+});
