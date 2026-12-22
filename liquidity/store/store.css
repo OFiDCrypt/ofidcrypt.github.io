@@ -12,6 +12,7 @@
 .label { font-size: 14px; color: var(--ink-soft); font-weight: 600; }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--ink-soft); cursor: pointer; border-radius: 12px; font-size: 24px; line-height: 1; }
 .linkbtn { background: none; border: 0; padding: 8px 4px; color: var(--ink-soft); font: 500 14px/1 var(--font); text-decoration: underline; cursor: pointer; }
+.ghead .linkbtn { flex: none; }
 
 /* Header cart button */
 .cartbtn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font: 600 15px/1 var(--font); }
@@ -49,13 +50,17 @@
 /* Product cards */
 .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 900px) { .products { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.pcard { padding: 10px 10px 12px; gap: 8px; border-radius: 20px; }
+.pcard { padding: 10px 10px 12px; gap: 8px; border-radius: 20px; grid-template-rows: auto 1fr auto auto; }
 .pcard .pic { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 14px; overflow: hidden; }
 .pcard .pic img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform 300ms ease; }
 .pcard .pic:hover img { transform: scale(1.03); }
+/* Kind and title share a block that sits centred beside its neighbour's, so prices and buttons line up */
+.pcard .ptxt { display: grid; gap: 4px; align-self: center; }
 .pcard h3 { font-size: 16px; line-height: 1.25; }
 .pcard .kind { font-size: 13px; color: var(--ink-muted); }
-.pcard .btn { width: 100%; min-height: 44px; font-size: 15px; margin-top: auto; }
+.pcard .btn { width: 100%; min-height: 44px; font-size: 15px; line-height: 1.15; text-align: center; padding: 0 12px; }
+.btn img { width: 18px; height: 18px; object-fit: contain; margin-right: 8px; flex: none; }
+.sample .badge { font-size: 12px; padding: 1px 8px; vertical-align: 1px; }
 .price { font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* How paying works (storefront) */
