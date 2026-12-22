@@ -75,7 +75,7 @@ function renderBuy() {
     $('priceNote').innerHTML = !away ? esc(store.priceNote || '')
         : dist.storeUrl
         ? `<a href="${esc(dist.storeUrl)}" target="_blank" rel="noopener">See all of ${esc(store.name)} on ${esc(dist.name)}</a><br>Opens in a new tab; ${esc(dist.name)} sets the price and delivery. ${keepsCart}`
-        : `${esc(store.name)} on ${esc(dist.name)} <span class="badge badge-soon">Coming soon</span><br>${keepsCart}`;
+        : `<span class="badge badge-soon">Coming soon</span><br>${esc(store.name)} on ${esc(dist.name)}<br>${keepsCart}`;
     if (shownId != null) showBuy(byId.get(shownId));
 }
 function showBuy(p) {
