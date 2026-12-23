@@ -148,6 +148,12 @@ Madden's Android test on 72, Dec 23 02:53 UTC:
 - **ASKING edge:** pinned 4 px under the top of the chat that can be seen, less than the 12 px gap above it, so no line of the bubble above shows.
 - **Why it sat high:** where the page itself shrinks with the keyboard (Android installed apps), nothing is covered, so nothing lifts, and the hidden update card, its gap and the stamp still took their room under the box. Now the footer slides down while a keyboard is up (`Drawer.setCompact`: the card and stamp fade, the footer keeps only the line, the button and a 12 px gap; 220 ms, back the same way) and the body's window grows with it. Where the keyboard lies over the page (iPhone, Chrome), the lift brings that 12 px gap onto the keyboard's top. Both end with the box 12 px above the keyboard.
 
+## Giddy typing and ASKING over the newest line after build 73 (side branch `blinko-chat-typing`, not live)
+
+Madden, Dec 23 03:26 UTC ("This is the best one yet but we need an adjustment"):
+- **ASKING with chat already there:** with a keyboard up, the body now slides so the underside of the newest bubble or link above ASK A QUESTION (`askAbove`, measured on every draw) sits right at the top of the chat that can be seen. ASKING then sits under its own 12 px gap with no line of the bubble showing, empty chat or not. Before, it only pinned an empty chat and went flush.
+- **Giddy typing:** while an answer is coming, Giddy shows a small bubble with the same three jumping dots as ASKING. When the answer comes in, the dots fade (0.2 s) while the bubble grows to the answer's size (0.32 s, the core curve), the words type themselves out, then any link chips fade in. The pace is in the shared core so the site types at the same speed: `GiddyChatCore.typed(text, ms)` and `typingMs(text)`, 45 characters a second, never longer than 3.5 s. Answers carry `at` (when they came in) so a panel types each one once. With Motion effects off it all shows at once.
+
 ## Linking with Trip Sheet in one tap (side branch `blinko-link-apps`, team 2, not live)
 
 On the engine's link tokens (points-engine main: `POST /v1/link/token`, `/v1/link/preview`, `/v1/link/redeem` with `confirm`, `/v1/me/apps`, `DELETE /v1/me/apps/:id`).
