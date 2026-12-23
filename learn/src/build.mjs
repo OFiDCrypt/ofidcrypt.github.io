@@ -33,6 +33,7 @@ const nav = JSON.parse(readFileSync(join(HERE, 'nav.json'), 'utf8'));
 // esc, slug, makeHref and inline live in markdown.mjs (no Node there, so the blog editor can use them too).
 import { SITE, esc, slug, makeHref, inline } from './markdown.mjs';
 import { appBar } from './appbar.mjs';
+import { footerHtml } from '../../brands/ofidcrypt/footer.mjs';
 export { slug, inline };
 
 const LABELS = { note: 'Note', tip: 'Tip', info: 'Good to know', warning: 'Warning' };
@@ -201,8 +202,8 @@ function template(page, html, toc, { prefix, url, prevNext }) {
   <meta property="og:title" content="${esc(t)}">
   <meta property="og:description" content="${esc(page.meta.description)}">
   <meta property="og:url" content="${esc(url)}">
-  <meta property="og:image" content="https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-logo.webp">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-share.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
@@ -253,19 +254,7 @@ ${html}
     </main>
     ${tocHtml}
   </div>
-  <footer class="footer">
-    <div class="wrap wrap-wide">
-      <nav aria-label="Footer">
-        <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>
-        <a href="https://giddys.ca/">Giddy's</a>
-        <a href="https://blog.ofidcrypt.com/">Blog</a>
-        <a href="https://www.ofidcrypt.com/docs/privacy-policy.html">Privacy policy</a>
-        <a href="https://t.me/OFiDBall">Telegram</a>
-        <a href="https://x.com/OFiDCrypt">X @OFiDCrypt</a>
-      </nav>
-      <p>© <span id="year">2026</span> OFiDCrypt. Made in Canada. Nothing in these docs is financial advice.</p>
-    </div>
-  </footer>
+  ${footerHtml('ofidcrypt', { note: 'Nothing in these docs is financial advice.' })}
   ${appBar('docs', prefix || './')}
   <script src="/liquidity/core.js" defer></script>
   <script src="/liquidity/docs.js" defer></script>

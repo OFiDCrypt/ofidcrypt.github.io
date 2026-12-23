@@ -1,5 +1,5 @@
 ---
-title: "e𝕏P Learn™ A Beginners Intro to Cryptocurrency"
+title: "e𝕏P Learn™ A Beginner's Intro to Crypto Tokens"
 description: "This article was introduced on TikTok 👀 📹 Click here if you missed it! Arrived from TikTok? 📚 Read the article below! 👇 What this article covers: 1.…"
 date: 2026-03-30
 order: 6

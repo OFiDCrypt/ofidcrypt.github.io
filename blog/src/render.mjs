@@ -14,6 +14,7 @@
 
 import { inline, slug as headingId } from '../../learn/src/markdown.mjs';
 import { appBar } from '../../learn/src/appbar.mjs';
+import { footerHtml } from '../../brands/ofidcrypt/footer.mjs';
 
 export const SITE = 'https://blog.ofidcrypt.com';
 const DOCS = 'https://docs.ofidcrypt.com';
@@ -174,7 +175,7 @@ function sidebar(list, current) {
 
 function shell({ title, description, url, image, thumb, type, jsonld, current, list, main, toc = [], extraHead = '' }) {
   const tocHtml = toc.length > 1 ? `<nav class="toc" aria-label="On this page"><p class="side-group">On this page</p>${toc.map((x) => `<a href="#${x.id}">${esc(x.text)}</a>`).join('')}</nav>` : '';
-  const share = image ? absUrl(image) : thumb ? absUrl(thumb) : 'https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-logo.webp';
+  const share = image ? absUrl(image) : thumb ? absUrl(thumb) : 'https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-share.png';
   return `<!DOCTYPE html>
 <html lang="en-CA" data-base="./">
 <head>
@@ -191,7 +192,7 @@ function shell({ title, description, url, image, thumb, type, jsonld, current, l
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${esc(url)}">
   <meta property="og:image" content="${esc(share)}">
-  <meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
@@ -237,19 +238,7 @@ ${main}
     </main>
     ${tocHtml}
   </div>
-  <footer class="footer">
-    <div class="wrap wrap-wide">
-      <nav aria-label="Footer">
-        <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>
-        <a href="${DOCS}/">Docs</a>
-        <a href="https://giddys.ca/">Giddy's</a>
-        <a href="feed.xml">RSS feed</a>
-        <a href="https://t.me/OFiDBall">Telegram</a>
-        <a href="https://x.com/OFiDCrypt">X @OFiDCrypt</a>
-      </nav>
-      <p>© <span id="year">2026</span> OFiDCrypt. Made in Canada. Nothing on this blog is financial advice.</p>
-    </div>
-  </footer>
+  ${footerHtml('ofidcrypt', { note: 'Nothing on this blog is financial advice.' })}
   ${appBar('blog', './')}
   <script src="/liquidity/core.js" defer></script>
   <script src="/liquidity/docs.js" defer></script>

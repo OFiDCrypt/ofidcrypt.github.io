@@ -7,7 +7,7 @@ Source: https://docs.ofidcrypt.com/tokens/overview
 Three tokens on the Solana blockchain sit behind every OFiDCrypt digital gift. Contract addresses and listings are on each token's page.
 
 ::: cards
-### [e𝕏PB, Bouncy Ball](/tokens/bouncy-ball)
+### [Bouncy Ball (e𝕏PB)](/tokens/bouncy-ball)
 The Bouncy Ball growth token, used for the digital gifts in Giddy's products.
 
 ### [GIDDY](/tokens/giddy-dollar)
