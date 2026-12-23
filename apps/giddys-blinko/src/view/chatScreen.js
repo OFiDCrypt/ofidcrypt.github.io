@@ -4,9 +4,11 @@
  * out of its lower nav (the site's own liquidity/chat/site-panel.js). This class only draws: Giddy's lines on the left in a card with the theme's line colour, the
  * player's on the right filled with the accent, each link Giddy sends as a chip under its line, and ASK A QUESTION at the end.
  * Madden's design (Dec 22): the purple CHAT button takes CLOSE's place (`footer`, the same button as in Help). ASK A QUESTION, or the button itself,
- * turns the button into the text box (GB.ChatInput over Drawer.footRect, with Drawer.setMorph), and the heading the old question box had (ASK GIDDY)
- * pops up as a tab above the footer line over it (Drawer.setHeading), like Trip Sheet's Cabin keypad heading; both go back once the question is sent
- * or put away. The drawer's own title stays in its header. The drawer scrolls to the newest line after each change. A host can pass `prompt`
+ * turns the button into the text box (GB.ChatInput over Drawer.footRect, with Drawer.setMorph), and the heading the old question box had (Ask Giddy,
+ * with a green online dot on its left) pops up as a tab above the footer line over it (Drawer.setHeading), like Trip Sheet's Cabin keypad heading; both
+ * go back once the question is sent or put away. While the cursor is in the box, ASK A QUESTION turns into ASKING with three dots jumping in a wave
+ * (Trip Sheet's active Ask Claude button), and on an iPhone, whose keyboard lies over the page, the game moves up above it; with nothing said yet,
+ * the ASKING button then slides down into view at the top of what can be seen (Drawer.shiftBody), and back when the keyboard goes. The drawer's own title stays in its header. The drawer scrolls to the newest line after each change. A host can pass `prompt`
  * (words -> Promise<string|null>) to ask in its own box instead.
  */
 (function (GB) {
@@ -14,6 +16,11 @@
 
   const BUBBLE_FRACTION = 0.84;   // a line is at most this much of the drawer's width, so who said it shows by its side
   const PAD_X = 12, PAD_Y = 8, GAP = 8, RADIUS = 14, TAIL = 4, LINK_H = 36, ASK_H = 44;
+  // Asking... (Madden, Dec 23: Trip Sheet's active Ask Claude button): while the cursor is in the text box, ASK A QUESTION fades out (0.7 s, ease) and
+  // ASKING with three dots fades in (0.7 s, 0.2 s later), the dots jumping one after another in a wave, then a rest, over and over. Back the same way.
+  const ASKING_FADE_MS = 700, ASKING_DELAY_MS = 200, DOT_PX = 4, DOT_GAP_PX = 4, DOT_JUMP_PX = 5, DOT_UP_MS = 240, DOT_STEP_MS = 130, DOT_REST_MS = 520;
+  const PIN_MARGIN_PX = 12;   // Asking... pinned this far under the top of what can be seen above an iPhone's keyboard
+  const ONLINE = '#34c759', OFF = '#8e8e93';   // the heading's dot: green while the phone is online, grey when it isn't
 
   class ChatScreen extends GB.OverlayScreen {
     /** opts: onClose; prompt(words) -> Promise<string|null> (the question box); url, enabled, fetch, storage (for the core); open(url) for a link. */
@@ -22,7 +29,7 @@
       this.opts = opts;
       const Core = globalThis.GiddyChatCore;
       this.talk = new Core.Conversation({ url: opts.url, enabled: opts.enabled, fetch: opts.fetch, storage: opts.storage, rand: opts.rand,
-        onChange: () => { if (this.isOpen) { this.render(); this.toEnd(); } } });
+        onChange: () => { if (this.isOpen) { this.render(); this.toEnd(); this.pin(); } } });
       this.words = this.talk.words;
     }
 
@@ -74,11 +81,91 @@
         });
         y += u(GAP);
       });
-      // the question box: one tap, the game's own themed box with ENTER (nothing to type in the drawer itself)
+      // ASK A QUESTION: a tap turns the footer button into the text box; while the cursor is in it, the chip says ASKING with its jumping dots
       this.askChip = this.chip(this.cw / 2, y + u(4) + u(ASK_H) / 2, this.cw, u(ASK_H), this.words.ask, { on: !this.talk.busy, size: 13, onClick: () => this.ask() });
-      parts.push(...this.askChip.parts);
+      this.askTop = y + u(4);
+      parts.push(...this.askChip.parts, ...this.askingParts(this.askChip));
       this.contentH = y + u(4) + u(ASK_H);
       return parts;
+    }
+
+    /** ASKING and its three dots, centred where the ask button's label is, shown in place of it while the cursor is in the text box (setAsking). */
+    askingParts(chip) {
+      const u = n => this.u(n), x = chip.label.x, y = chip.label.y, col = chip.on ? 'accInk' : 'ink';
+      if (this.dotRun && this.scene.tweens && this.scene.tweens.killTweensOf) this.scene.tweens.killTweensOf(this.dotRun);
+      const word = this.say(0, y, this.words.asking || 'ASKING', { size: 13, bold: true, ox: 0, oy: 0.5, color: col });
+      const r = u(DOT_PX) / 2, gap = u(DOT_GAP_PX), ink = GB.Tokens.num((this.tk || {})[col] || '#ffffff');
+      const dots = [0, 1, 2].map(() => { const d = this.scene.add.graphics(); d.fillStyle(ink, 1).fillCircle(0, 0, r); return d; });
+      const ww = typeof word.width === 'number' ? word.width : u(56), left = x - (ww + gap + 3 * 2 * r + 2 * gap) / 2, base = y + u(3);   // the dots sit on the word's baseline
+      word.setPosition(left, y);
+      dots.forEach((d, i) => d.setPosition(left + ww + gap + r + i * (2 * r + gap), base));
+      this.askingRow = { word, dots, y: base, all: [word, ...dots] };
+      const t = this.askingT = this.focused ? 1 : 0;   // a rebuild (a new line came in) keeps where it was, with no fade
+      chip.label.setAlpha(1 - t);
+      this.askingRow.all.forEach(o => o.setAlpha(t));
+      if (t) this.wave(true);
+      return this.askingRow.all;
+    }
+
+    /**
+     * The cursor went into the text box (true) or out of it (false): ASK A QUESTION fades out and ASKING with its dots fades in, 0.2 s later, both over
+     * 0.7 s, and back the same way, as Trip Sheet's Ask Claude button does. Instant with Motion effects off.
+     */
+    setAsking(on) {
+      on = !!on;
+      if (this.focused === on) return;
+      this.focused = on;
+      const scene = this.scene, a = this.askingRow, chip = this.askChip;
+      if (!a || !chip) return;
+      if (on) this.wave(true);
+      const pose = () => { chip.label.setAlpha(Math.min(1, Math.max(0, 1 - this.fadeLabel))); a.all.forEach(o => o.setAlpha(Math.min(1, Math.max(0, this.fadeAsking)))); };
+      const end = () => { this.fadeLabel = this.fadeAsking = on ? 1 : 0; pose(); if (!on) this.wave(false); };
+      if (this.fadeRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.fadeRun);
+      if (!GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { end(); return; }
+      const from = { label: chip.label.alpha === undefined ? (on ? 0 : 1) : 1 - chip.label.alpha, asking: a.word.alpha === undefined ? (on ? 0 : 1) : a.word.alpha };
+      const run = this.fadeRun = { ms: 0 }, total = ASKING_FADE_MS + ASKING_DELAY_MS, ease = GB.Drawer.ease || (v => v), to = on ? 1 : 0;
+      const step = (now, from0, delay) => { const v = Math.min(1, Math.max(0, (now - delay) / ASKING_FADE_MS)); return from0 + (to - from0) * ease(v); };
+      scene.tweens.add({ targets: run, ms: total, duration: total, ease: 'Linear',
+        onUpdate: () => { this.fadeLabel = step(run.ms, from.label, 0); this.fadeAsking = step(run.ms, from.asking, ASKING_DELAY_MS); pose(); },
+        onComplete: () => { if (this.fadeRun === run) this.fadeRun = null; end(); } });
+    }
+
+    /** The three dots jumping one after another (a wave), then a rest, over and over; still with Motion effects off. */
+    wave(on) {
+      const scene = this.scene, a = this.askingRow;
+      if (this.dotRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.dotRun);
+      this.dotRun = null;
+      if (!a) return;
+      const lift = this.u(DOT_JUMP_PX), cycle = 2 * DOT_STEP_MS + 2 * DOT_UP_MS + DOT_REST_MS;
+      const pose = ms => a.dots.forEach((d, i) => {
+        const v = (ms - i * DOT_STEP_MS) / (2 * DOT_UP_MS);   // 0..1 while this dot is up and back
+        d.y = a.y - (v > 0 && v < 1 ? lift * Math.sin(Math.PI * v) : 0);
+      });
+      pose(-1);
+      if (!on || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) return;
+      const run = this.dotRun = { ms: 0 };
+      scene.tweens.add({ targets: run, ms: cycle, duration: cycle, ease: 'Linear', repeat: -1, onUpdate: () => pose(run.ms) });
+    }
+
+    /**
+     * The keyboard changed: the game moved up by `px` page pixels (an iPhone; 0 on Android), view = { seenTop (game units), open }. With a keyboard up
+     * and nothing said yet, the ASKING button would be cut off at the top of the screen, so the drawer's body slides down until it sits just under the
+     * top of what can be seen; once there are lines in the chat, or the keyboard goes, it slides back.
+     */
+    lifted(px, view = {}) {
+      this.lift = px;
+      this.view = view;
+      this.pin();
+    }
+
+    pin() {
+      const drawer = this.drawer, v = this.view || {};
+      if (!drawer || !drawer.shiftBody) return;
+      const empty = !this.talk.said.length;
+      if (!v.open || !empty || this.askTop === undefined) { if (drawer.shift) drawer.shiftBody(0); return; }
+      const g = drawer.g || {}, seenTop = Number(v.seenTop) || 0;
+      const chipTop = (drawer.panel ? drawer.panel.y : 0) + (g.headH || 0) + (g.pad || 0) - (drawer.scroll || 0) + this.askTop;
+      drawer.shiftBody(Math.max(0, Math.round(seenTop + this.u(PIN_MARGIN_PX) - chipTop)));
     }
 
     /** ASK A QUESTION (or the CHAT button): the footer button turns into the text box; the question goes through the core (one at a time). */
@@ -99,11 +186,14 @@
       const drawer = this.drawer, tk = this.tk || {}, f = ChatScreen.button();
       if (!GB.ChatInput || !drawer || !drawer.footRect) return null;
       drawer.setMorph(1);
-      drawer.setHeading(String(this.words.title).toUpperCase());   // the old question box's heading, now a tab over the text box
+      const online = !(globalThis.navigator && globalThis.navigator.onLine === false);
+      drawer.setHeading(this.words.title, true, { dot: online ? ONLINE : OFF });   // the old question box's heading (Ask Giddy), now a tab over the text box
       this.box = GB.ChatInput.open({ scene: this.scene, rect: () => drawer.footRect(), placeholder: this.words.placeholder, max: globalThis.GiddyChatCore.MAX_CHARS, send: this.words.send,
         colours: { ink: tk.ink, acc: f.fill, onAcc: f.ink },
         onSend: text => { this.talk.send(text); },
-        onClose: () => { this.box = null; drawer.setMorph(0); drawer.setHeading(''); } });
+        onFocus: on => this.setAsking(on),
+        onLift: (px, view) => this.lifted(px, view),
+        onClose: () => { this.box = null; this.setAsking(false); drawer.setMorph(0); drawer.setHeading(''); } });
       if (!this.box) { drawer.setMorph(0, false); drawer.setHeading('', false); }
       return null;
     }
