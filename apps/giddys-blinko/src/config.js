@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 77;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 78;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -198,7 +198,7 @@
         { id: 'heroes', name: 'Heroes' },
       ],
       // Card ids are permanent (the points engine, the site's collectibles page and saved collections use them). The numbers match the engine's
-      // catalog (points = power + defense); the hero numbers and weights were team 2's proposals (HERO-CARDS.md), confirmed by Madden on Dec 19, 2026.
+      // catalog (points = power + defense); the hero numbers and weights were team 2's proposals (HERO-CARDS.md), confirmed by Tokin on Dec 19, 2026.
       // Changing an id, a weight or the order here changes which card a chest drops, so it needs a new GB.VERSION pinned by the engine first.
       kinds: [
         { id: 'bahbreh', collection: 'challengers', name: 'Bahbreh', slot: 'cardBahbreh', rarity: 'common', power: 450, defense: 375, weight: 5, holoY: 888 },
@@ -219,6 +219,15 @@
       message: 'Accounts and leaderboards are coming soon to Liquidity apps and games.' },
 
     // The best time and best score on the home screen: a gold that matches the in-game best-time glow, and how slowly the glow breathes.
+    // Character pictures (GB.ThemeAssets). preload is the one value to change for the default (Tokin, Dec 23: the full showy experience is normal;
+    // Lite mode takes features away, and which settings new players get is for later). 'all' = every character at start and an instant
+    // full-resolution switch, as before build 77 (normal); 'idle' = the chosen character at start, the others one by one once the home screen has
+    // been still for idleMs; 'picked' = only the character in play, the others let go (smallest memory). A character already loaded always
+    // switches instantly; one still loading dims the old world (dimAlpha) and crossfades in when it arrives (switchMs, the same both ways).
+    themeAssets: { preload: 'all', idleMs: 1200, switchMs: 320, dimAlpha: 0.55 },
+    // Card fronts in two sizes (GB.CardArt, slim-down step 3): the book, the round's reveal and the results use a half-size copy (375 x 525, made
+    // from the same master); the full 750 x 1050 loads for the card viewer and the end-of-round showcase. full: 'start' loads every full one at start.
+    cardArt: { smallDir: 'assets/cards/small/', full: 'demand' },
     themeStore: {   // card back colour themes shown by the easel button; all but Blinko Original are locked (coming soon)
       collections: [
       { id: 'classic', tab: ["CLASSIC"], label: 'Card backs', note: "Giddy's Blinko", items: [
@@ -319,7 +328,7 @@
     // Set enabled false, or leave the two files out, and the game has no chat. Opened from ASK GIDDY under "?" on the home screen's sync note. The
     // assistant is team 2's (giddy-key-swaps); until it is switched on there, the chat says it isn't on yet.
     chat: { enabled: true, url: 'https://giddy-key-swaps-production.up.railway.app/api/chat', button: 'ASK GIDDY',
-      footer: { label: 'CHAT', fill: '#7b5bd6', ink: '#ffffff' } },   // the purple CHAT button in CLOSE's place in Help and in the chat (Madden, Dec 22), the same in every theme
+      footer: { label: 'CHAT', fill: '#7b5bd6', ink: '#ffffff' } },   // the purple CHAT button in CLOSE's place in Help and in the chat (Tokin, Dec 22), the same in every theme
     update: { everyMs: 300000 },   // how often the game looks for a newer build while it is open (the NEW VERSION banner); also on open, on coming to the front and when back online
     loadTimeoutMs: 25000,   // the game must finish loading within this long, else the load error screen (TRY AGAIN) shows
     splash: { enabled: true, seconds: 6, sponsorSeconds: 2.5, sponsors: [], brand: { word: 'LIQUIDITY', sub: 'UX GAMES' } },

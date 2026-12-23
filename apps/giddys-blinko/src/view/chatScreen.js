@@ -3,7 +3,7 @@
  * What it says and asks comes from the shared core (src/chat/chatCore.js, GiddyChatCore.Conversation), the same one the website draws as a sheet
  * out of its lower nav (the site's own liquidity/chat/site-panel.js). This class only draws: Giddy's lines on the left in a card with the theme's line colour, the
  * player's on the right filled with the accent, each link Giddy sends as a chip under its line, and ASK A QUESTION at the end.
- * Madden's design (Dec 22): the purple CHAT button takes CLOSE's place (`footer`, the same button as in Help). ASK A QUESTION, or the button itself,
+ * Tokin's design (Dec 22): the purple CHAT button takes CLOSE's place (`footer`, the same button as in Help). ASK A QUESTION, or the button itself,
  * turns the button into the text box (GB.ChatInput over Drawer.footRect, with Drawer.setMorph), and the heading the old question box had (Ask Giddy,
  * with a green online dot on its left) pops up as a tab above the footer line over it (Drawer.setHeading), like Trip Sheet's Cabin keypad heading; both
  * go back once the question is sent or put away. While the cursor is in the box, ASK A QUESTION turns into ASKING with three dots jumping in a wave
@@ -16,12 +16,12 @@
 
   const BUBBLE_FRACTION = 0.84;   // a line is at most this much of the drawer's width, so who said it shows by its side
   const PAD_X = 12, PAD_Y = 8, GAP = 8, RADIUS = 14, TAIL = 4, LINK_H = 36, ASK_H = 44;
-  // Asking... (Madden, Dec 23: Trip Sheet's active Ask Claude button): while the cursor is in the text box, ASK A QUESTION fades out (0.7 s, ease) and
+  // Asking... (Tokin, Dec 23: Trip Sheet's active Ask Claude button): while the cursor is in the text box, ASK A QUESTION fades out (0.7 s, ease) and
   // ASKING with three dots fades in (0.7 s, 0.2 s later), the dots jumping one after another in a wave, then a rest, over and over. Back the same way.
   const ASKING_FADE_MS = 700, ASKING_DELAY_MS = 200, DOT_PX = 4, DOT_GAP_PX = 4, DOT_JUMP_PX = 5, DOT_UP_MS = 240, DOT_STEP_MS = 130, DOT_REST_MS = 520;
-  // Giddy's answer (Madden, Dec 23): the dots fade, the bubble grows to the answer, the words type themselves out, then any links fade in
+  // Giddy's answer (Tokin, Dec 23): the dots fade, the bubble grows to the answer, the words type themselves out, then any links fade in
   const REVEAL_DOTS_MS = 200, REVEAL_GROW_MS = 320, REVEAL_CHIPS_MS = 220, REVEAL_WITHIN_MS = 10000;
-  const ONLINE = '#34c759', OFF = '#8e8e93';   // the heading's dot: green while the phone is online, grey when it isn't
+  const ONLINE = '#34c759', OFF = '#8e8e93';   // the heading's dot: green while Giddy's chat service answers, grey when it is off or out of reach
 
   class ChatScreen extends GB.OverlayScreen {
     /** opts: onClose; prompt(words) -> Promise<string|null> (the question box); url, enabled, fetch, storage (for the core); open(url) for a link. */
@@ -30,8 +30,25 @@
       this.opts = opts;
       const Core = globalThis.GiddyChatCore;
       this.talk = new Core.Conversation({ url: opts.url, enabled: opts.enabled, fetch: opts.fetch, storage: opts.storage, rand: opts.rand, minThinkMs: opts.minThinkMs,
-        onChange: () => { if (this.isOpen) { this.render(); this.pin(); } } });
+        onChange: () => { if (this.isOpen) { this.render(); this.pin(); } },
+        onService: () => this.showService() });
       this.words = this.talk.words;
+      // back to the page (another app, another tab) with the chat open: ask the service again
+      const doc = globalThis.document;
+      if (doc && doc.addEventListener) doc.addEventListener('visibilitychange', () => { if (this.isOpen && doc.visibilityState !== 'hidden') this.talk.checkService(); });
+    }
+
+    /** The heading tab's words and dot for Giddy's chat service (Tokin, Dec 23): "Online" with a green dot, "Offline" with a grey one. */
+    serviceLabel() {
+      const on = this.talk.service === 'online' && !(globalThis.navigator && globalThis.navigator.onLine === false);
+      return { text: on ? this.words.online : this.words.offline, dot: on ? ONLINE : OFF };
+    }
+
+    /** The service's state changed: the tab, if it is up, eases to the new words. */
+    showService() {
+      if (!this.box || !this.drawer || !this.drawer.retitleHeading) return;
+      const l = this.serviceLabel();
+      this.drawer.retitleHeading(l.text, { dot: l.dot });
     }
 
     get title() { return this.words.title; }
@@ -50,7 +67,7 @@
      * Chat with Giddy tile). Kept as this.topic and not used yet: both open the full Giddy's chat. Later the small "?" can become help for its
      * own section (a topic sent with the question, or its own first line) while the Help tile stays the full chat, without a second drawer.
      */
-    open(theme, o = {}) { this.topic = o.topic || 'giddys'; super.open(theme, o); this.toEnd(); }
+    open(theme, o = {}) { this.topic = o.topic || 'giddys'; super.open(theme, o); this.toEnd(); this.talk.checkService(); }   // is Giddy's chat service on? (a GET, no question)
 
     toEnd() { if (this.drawer && this.drawer.scrollTo) this.drawer.scrollTo(this.drawer.maxScroll || 0); }
 
@@ -111,7 +128,7 @@
     }
 
     /**
-     * Draw again after a change, smoothly (Madden, Dec 23: "the message bubbles need some sort of smooth transition"): every line that was there
+     * Draw again after a change, smoothly (Tokin, Dec 23: "the message bubbles need some sort of smooth transition"): every line that was there
      * moves from where it was to its new place, and a new line eases in, fading up from a little below, both on the shared core's timing
      * (GiddyChatCore.MOTION) and the core curve. An answer growing out of Giddy's dots does its own thing. With Motion effects off it simply redraws.
      */
@@ -186,7 +203,7 @@
       this.wave(true, row);
       b.text.setText('');
       b.chips.forEach(c => c.parts.forEach(o => o.setAlpha(0)));
-      // the answer laid out in its final lines first (Madden, Dec 23: no word running past the border before it jumps to the next line): typing shows
+      // the answer laid out in its final lines first (Tokin, Dec 23: no word running past the border before it jumps to the next line): typing shows
       // a growing piece of the already-wrapped text, so each word starts on the line where it ends up
       const wrapped = typeof b.text.runWordWrap === 'function' ? b.text.runWordWrap(full) : null, lines = typeof wrapped === 'string' ? wrapped : full;
       const ease = GB.Drawer.ease || (v => v), typeMs = Core && Core.typingMs ? Core.typingMs(lines) : 0;
@@ -278,7 +295,7 @@
     /**
      * The keyboard changed: the game moved up by `px` page pixels (where the keyboard lies over the page), view = { seenTop (game units), open }. With a
      * keyboard up, the body slides so ASKING is in full view: at the top under the newest line while the lines leave room, at the bottom under as many
-     * lines as fit once they fill the chat (Madden, Dec 23); when the keyboard goes, it slides back.
+     * lines as fit once they fill the chat (Tokin, Dec 23); when the keyboard goes, it slides back.
      */
     lifted(px, view = {}) {
       this.lift = px;
@@ -338,8 +355,8 @@
       const drawer = this.drawer, tk = this.tk || {}, f = ChatScreen.button();
       if (!GB.ChatInput || !drawer || !drawer.footRect) return null;
       drawer.setMorph(1);
-      const online = !(globalThis.navigator && globalThis.navigator.onLine === false);
-      drawer.setHeading(this.words.title, true, { dot: online ? ONLINE : OFF });   // the old question box's heading (Ask Giddy), now a tab over the text box
+      const l = this.serviceLabel();
+      drawer.setHeading(l.text, true, { dot: l.dot });   // the old question box's heading, now a tab over the text box: Online or Offline (the drawer's own title still says Ask Giddy)
       this.box = GB.ChatInput.open({ scene: this.scene, rect: () => drawer.footRect(), placeholder: this.words.placeholder, max: globalThis.GiddyChatCore.MAX_CHARS, send: this.words.send, value: this.draft || '',
         colours: { ink: tk.ink, acc: f.fill, onAcc: f.ink },
         onSend: text => { this.draft = ''; this.talk.send(text); },

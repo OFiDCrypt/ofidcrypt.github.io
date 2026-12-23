@@ -10,7 +10,7 @@
  *   Cards      how many are found, and a button for the collection.
  *   Card back  the colour chosen in the theme store, and a button for the store.
  *   Characters who is open and who is locked.
- *   Pulse      is the game reachable: closed at first (Madden, Dec 23), in its card with a heartbeat line and Trip Sheet's profile-section arrow on the right;
+ *   Pulse      is the game reachable: closed at first (Tokin, Dec 23), in its card with a heartbeat line and Trip Sheet's profile-section arrow on the right;
  *              a tap on the row opens the rows smoothly and closes them the same way. The line is green with every service up and turns yellow, orange
  *              and red as one, two, three or more are down (CONFIG.pulse.colors), easing from one colour to the next.
  *
@@ -22,7 +22,7 @@
   const SIGN_IN = [{ id: 'new', label: 'PLAY FOR POINTS', on: true }, { id: 'trip-sheet', label: 'SIGN IN WITH TRIP SHEET', on: true }, { id: 'kinnected', label: 'SIGN IN WITH KINNECTED', on: false }];
   const BENEFITS = ['Your scores on the leaderboard', 'Cards and best times follow you to any device', 'Trip Sheet colours open as card backs', 'Points that unlock more themes'];
   const SOON_MS = 1600;
-  // The Pulse box (Madden, Dec 23): Trip Sheet's profile sections (an up arrow on the right, turned down while closed, 0.25 s ease; the rows slide open
+  // The Pulse box (Tokin, Dec 23): Trip Sheet's profile sections (an up arrow on the right, turned down while closed, 0.25 s ease; the rows slide open
   // over 0.32 s on the core curve, and closed the same way). The heartbeat line sweeps across the closed row; its colour eases over PULSE_TINT_MS.
   const PULSE_HEAD = 22, PULSE_SLIDE_MS = 320, PULSE_ARROW_MS = 250, PULSE_BEAT_MS = 1600, PULSE_TINT_MS = 600, PULSE_ARROW_PX = 9;
   const PULSE_COLORS = ['#4ade80', '#facc15', '#fb923c', '#ef4444'];   // all up, one down, two down, three or more down (CONFIG.pulse.colors overrides)
