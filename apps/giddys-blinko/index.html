@@ -6,18 +6,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0616">
 <meta name="description" content="Giddy's Blinko: tap to drop balls, catch 30 and collect holo cards. A Liquidity UX game by OFiDCrypt.">
+<!-- The game's one home address: every copy (www.ofidcrypt.com/apps/giddys-blinko/, the Claude copy) points search and share previews here.
+     GiddysBlinko.com and .ca only redirect, so share tags name blinko.giddys.ca directly. -->
+<link rel="canonical" href="https://blinko.giddys.ca/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Giddy's Blinko">
 <meta property="og:title" content="Giddy's Blinko | A Liquidity UX game by OFiDCrypt">
 <meta property="og:description" content="Tap. Drop. Catch 30. Collect the holo cards.">
-<meta property="og:url" content="https://GiddysBlinko.com/">
-<meta property="og:image" content="https://GiddysBlinko.com/assets/share/giddys-blinko-share.png">
+<meta property="og:url" content="https://blinko.giddys.ca/">
+<meta property="og:image" content="https://blinko.giddys.ca/assets/share/giddys-blinko-share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Giddy's Blinko | A Liquidity UX game by OFiDCrypt">
 <meta name="twitter:description" content="Tap. Drop. Catch 30. Collect the holo cards.">
-<meta name="twitter:image" content="https://GiddysBlinko.com/assets/share/giddys-blinko-share.png">
+<meta name="twitter:image" content="https://blinko.giddys.ca/assets/share/giddys-blinko-share.png">
 <!-- The Giddy's Blinko circle logo (copied from the original game's TemplateData): browser tab, Add to Home Screen / shortcut, installed app. -->
 <link rel="icon" type="image/x-icon" href="assets/icons/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
@@ -26,6 +29,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Blinko">
 <script>if (/[?&]embed\b/.test(location.search)) document.documentElement.setAttribute('data-embed', '');</script>
+<!-- A link from Trip Sheet (#link=...) is taken out of the address before anything else runs: src/core/linkHash.js. No referrer leaves the page. -->
+<meta name="referrer" content="no-referrer">
+<script src="src/core/linkHash.js"></script>
 <meta name="claude:search" content="Giddy's Blinko: a 2D tap game. Tap the sky zone to drop a ball; the character at the bottom slides left and right on its own. Balls bounce off spinning bars and platforms, spiked blocks pop them, treasure chests release bonus balls or coins. Catch 30 to win, lose after 10 are popped. Phaser, theme-driven, deterministic and replayable.">
 <style>
 /* The space-dark ground of the OFiDCrypt site behind the game's own picture (the bars beside it on wide screens).
@@ -56,6 +62,8 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script src="src/core/pulse.js"></script>
 <script src="src/core/update.js"></script>
 <script src="src/core/motion.js"></script>
+<script src="src/core/liteMode.js"></script>
+<script src="src/liquidity/loading.js"></script>
 <script src="src/core/viewport.js"></script>
 <script src="src/core/view.js"></script>
 <script src="src/core/math.js"></script>
@@ -68,6 +76,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script src="src/core/localLeaderboard.js"></script>
 <script src="src/core/syncNote.js"></script>
 <script src="src/core/shareArt.js"></script>
+<script src="src/chat/chatCore.js"></script>
 <script src="src/sim/util.js"></script>
 <script src="src/sim/rng.js"></script>
 <script src="src/sim/stepper.js"></script>
@@ -95,6 +104,8 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script src="src/view/scoreFx.js"></script>
 <script src="src/view/lifeFx.js"></script>
 <script src="src/view/textureFactory.js"></script>
+<script src="src/view/themeAssets.js"></script>
+<script src="src/view/cardArt.js"></script>
 <script src="src/view/backdrop.js"></script>
 <script src="src/view/hud.js"></script>
 <script src="src/view/menuOverlay.js"></script>
@@ -103,6 +114,8 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script src="src/view/overlayScreen.js"></script>
 <script src="src/view/settingsScreen.js"></script>
 <script src="src/view/noticeScreen.js"></script>
+<script src="src/view/chatInput.js"></script>
+<script src="src/view/chatScreen.js"></script>
 <script src="src/view/accountScreen.js"></script>
 <script src="src/view/helpScreen.js"></script>
 <script src="src/view/unlockFx.js"></script>
@@ -133,6 +146,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script src="src/view/worldView.js"></script>
 <script src="src/scenes/gameScene.js"></script>
 <script src="src/host.js"></script>
+<script src="src/linkFlow.js"></script>
 <script src="src/engineHost.js"></script>
 <script src="src/main.js"></script>
 </body>

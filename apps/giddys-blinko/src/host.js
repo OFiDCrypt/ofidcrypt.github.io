@@ -21,6 +21,7 @@
  *                                       // nudge: true adds the line asking the player to link Trip Sheet. offline: true + syncedAt (ms) = these are the last synced figures (no
  *                                       // connection now); pending = counted rounds not yet confirmed. The home screen's sync note (core/syncNote.js) shows them.
  *     accounts: true,                   // optional: the host offers accounts (a points module is plugged in); the "This phone only" note then offers to sign in
+ *     signInWith: ['new', 'email', 'trip-sheet'], // optional: the Account drawer's sign-in buttons, in order (ids: new, email, trip-sheet, kinnected). Omit for the usual three.
  *     client: 'web',                    // optional: 'web' (default) | 'ios' | 'android': which kind of app this is. The standalone page reads it from its own mount options and tells the points engine (X-Client)
  *     leaderboard: query => rows,      // optional: query = { metric: 'points'|'time', period: 'all'|'week', board: 'blinko'|'giddys' } (board 'giddys' = every app's points, offered when accounts: true);
  *                                       // return (or resolve) rows [{ rank, name, value, isYou }]. Without it the game shows this device's own best rounds.
@@ -144,6 +145,17 @@
       if (this.onProfileChanged) this.onProfileChanged(this.options.profile);
     }
 
+    /**
+     * The host is fetching the account's numbers (a sign-in, the start of a visit, coming back online): true until they arrive. The CARDS button
+     * shows a spinning loading icon in place of its count meanwhile, so an account's collection never reads 0/8 while it loads (Tokin, Dec 23).
+     */
+    setSyncing(on) {
+      const v = !!on;
+      if (v === !!this.syncing) return;
+      this.syncing = v;
+      if (this.onSyncingChanged) this.onSyncingChanged(v);
+    }
+
     /** Rankings for the leaderboard screen: resolves { rows, local }. The host supplies the real ones; without them the
      *  screen shows this device's own best rounds (local: true). */
     fetchLeaderboard(query) {
@@ -171,6 +183,8 @@
 
     /** True when the host offers accounts (the points module is plugged in: mount option `accounts: true`). Without it there is nothing to sign in to. */
     get hasAccounts() { return this.options.accounts === true; }
+    /** The sign-in buttons the host offers, in order (mount option `signInWith`), or null for the game's usual list. */
+    get signInWith() { return Array.isArray(this.options.signInWith) ? this.options.signInWith.slice() : null; }
     /** True when the host's leaderboard knows more than one board (the points engine: Blinko and All Giddy's apps): the leaderboard screen offers the choice. */
     get hasBoards() { return this.hasAccounts && typeof this.options.leaderboard === 'function'; }
 
@@ -448,7 +462,8 @@
     }
 
     // Draw the canvas at the screen's pixel density (up to 3x) so art and text are crisp, not upscaled.
-    GB.RES = GB.clamp(Math.ceil(globalThis.devicePixelRatio || 1), 1, 3);
+    // Lite mode (a plug-in, core/liteMode.js) may cap it and choose which characters preload; without it, as before.
+    GB.RES = GB.LiteMode ? GB.LiteMode.boot(bridge.getSettings(), globalThis.devicePixelRatio) : GB.clamp(Math.ceil(globalThis.devicePixelRatio || 1), 1, 3);
     measure(element);
     const game = new Phaser.Game({
       type: Phaser.AUTO,
@@ -494,6 +509,8 @@
       setThemes: state => bridge.setThemes(state),
       /** Who is playing now: { id, name, avatarUrl, level, points, stats, cards, canLink, canDelete, nudge } (null = a guest). Call again any time. */
       setProfile: profile => bridge.setProfile(profile),
+      /** true while the host is fetching the account's numbers (cards included), false once they are in: the CARDS button spins instead of showing a count. */
+      setSyncing: on => bridge.setSyncing(on),
       /** The characters that are open now: a list of ids ('buster', 'rex'; 'giddy' is always free) or 'all'. Call again any time (for example after the player's points unlock one). */
       setUnlocked: ids => bridge.setUnlocked(ids),
       /** What each locked character costs in points: { buster: 15000 }. Call again any time (the home screen prints it above LOCKED). */

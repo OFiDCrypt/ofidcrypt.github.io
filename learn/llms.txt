@@ -25,7 +25,7 @@
 ## Tokens
 
 - [The OFiDCrypt tokens](https://docs.ofidcrypt.com/tokens/overview.md): e𝕏PB, GIDDY and CADG are the three Solana tokens behind every OFiDCrypt digital gift. Here's what each one is for.
-- [e𝕏PB, Bouncy Ball](https://docs.ofidcrypt.com/tokens/bouncy-ball.md): e𝕏PB Bouncy Ball is OFiDCrypt's growth token on Solana, used for the digital gifts in Giddy's products.
+- [Bouncy Ball (EXPB)](https://docs.ofidcrypt.com/tokens/bouncy-ball.md): Bouncy Ball (EXPB) is OFiDCrypt's growth token on Solana, used for the digital gifts in Giddy's products.
 - [GIDDY](https://docs.ofidcrypt.com/tokens/giddy-dollar.md): GIDDY is a stable token on Solana, priced in CAD from USDC, so 1 GIDDY is meant to equal $1 CAD.
 - [CADG, GIDDY Gold](https://docs.ofidcrypt.com/tokens/cadg.md): CADG (GIDDY Gold) is the partner token for the Giddy's ecosystem, a Solana Token-2022 mint with scalable supply that works beside GIDDY.
 - [The Perfect Loop](https://docs.ofidcrypt.com/tokens/the-perfect-loop.md): How a purchase becomes a gift. Buy a Giddy's product, receive a digital gift, and part of each sale supports the token pools.

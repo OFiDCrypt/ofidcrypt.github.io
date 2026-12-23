@@ -5,6 +5,8 @@
 (function (GB) {
   'use strict';
 
+  const SPIN_ROOM = '\u2007\u2007\u2007';   // three figure spaces: the room "0/8" takes, kept while the CARDS button's arrows spin there
+
   const HINT_KEY = 'giddys-blinko-swipe-hint';   // set once the player has been shown the swipe, or has swiped
   const PRICE_Y = 396;   // the locked character's price pill, just under the name (388 while the word LOCKED sat under it)
   const TAP_PX = 10;   // a touch that moves less than TAP_PX (screen pixels) is a tap; a swipe never counts as one
@@ -67,7 +69,7 @@
       this.name = this.text(width / 2, 364, theme.character ? theme.character.name : '', { fontSize: '32px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
       this.blurb = this.text(width / 2, 402, theme.character ? theme.character.blurb : '', { fontSize: '15px', wordWrap: { width: 260 } });
       // What a locked character costs, under the name: a small pill in Blinko's gold (the look of Trip Sheet's badges). Shown only when the host named a price. A locked character has no word
-      // under the name: the dimmed portrait with its padlock already says so (Madden, Dec 22), and a tap pops this pill as it shakes the portrait.
+      // under the name: the dimmed portrait with its padlock already says so (Tokin, Dec 22), and a tap pops this pill as it shakes the portrait.
       this.priceBg = scene.add.graphics();
       this.priceText = GB.ui.text(scene, 0, 0, '', { fontSize: '12px', fontStyle: 'bold', color: '#ffd34d' }).setOrigin(0.5);
       this.price = scene.add.container(width / 2, PRICE_Y, [this.priceBg, this.priceText]).setVisible(false);
@@ -423,8 +425,43 @@
       return GB.Tokens.resolve({ dark: true, themeId: b && b.selectedTheme ? b.selectedTheme() : '' });
     }
 
-    /** Shows how many different cards the player has, e.g. CARDS 2/3. */
-    setCardCount(have, total) { this.cardsButtonUi.setLabel(`CARDS  ${have}/${total}`); }
+    /**
+     * Shows how many different cards the player has, e.g. CARDS 2/3. syncing: the account's cards are still on their way (bridge.syncing), so the
+     * count would read 0/8 for a moment; the shared refresh arrows (GB.ui.refreshArrows, the footer card's update icon) spin in its place instead,
+     * and the real count fades in once the cards are here (Tokin, Dec 23: "should we make that a spinning loading icon instead so it doesn't scare people").
+     */
+    setCardCount(have, total, syncing = false) {
+      const words = `CARDS  ${have}/${total}`;
+      if (syncing) { this.cardSpinner(true); return; }
+      if (this.spin && this.spin.on) { this.cardSpinner(false, words); return; }
+      this.cardsButtonUi.setLabel(words);
+    }
+
+    /**
+     * The CARDS button's loading look, on the shared Liquidity loading module (src/liquidity/loading.js, a plug-in): the shared refresh arrows
+     * (GB.ui.refreshArrows, the footer card's update icon) turn where the count sits, in the label's own colours (its cream fill over its dark
+     * outline, so they match the button in every theme). on: the count gives way to the arrows; off: the arrows give way to `words`. The words
+     * change half way through the shared crossover (TIMING.swapMs), the same both ways. Without the module: the count shows at once.
+     */
+    cardSpinner(on, words) {
+      const L = globalThis.LiquidityLoading, scene = this.scene, label = this.cardsButtonUi.label, s = GB.UI.buttons.secondary;
+      if (!L) { if (!on) label.setText(words); return; }
+      const SIZE = 22, k = SIZE / 24, n = c => GB.Tokens.num(c), motion = () => GB.Motion.on(scene);
+      if (!this.spin) {
+        this.spin = L.phaser.create('spinner', scene, { parent: this.container, motion,
+          draws: [g => GB.ui.refreshArrows(g, n(s.stroke), k, 5), g => GB.ui.refreshArrows(g, n(s.color), k, 2.4)] });
+      }
+      const sp = this.spin;
+      const spinText = () => {   // CARDS and the room the count takes, so the label stays centred as the count would be; the arrows sit in that room
+        const w = t => { label.setText(t); return typeof label.width === 'number' ? label.width : 0; };
+        const lead = w('CARDS  '), wide = w(`CARDS  ${SPIN_ROOM}`), room = Math.max(1, wide - lead);
+        sp.place(label.x + wide / 2 - room / 2, label.y);
+      };
+      const fadeLabel = m => label.setAlpha(m.swapped ? m.in : m.out);   // the words fade out and back in across the change
+      if (on) { sp.show(true, spinText); L.phaser.crossover(scene, { motion: motion(), apply: fadeLabel }); return; }
+      sp.show(false, () => label.setText(words));
+      L.phaser.crossover(scene, { motion: motion(), apply: fadeLabel });
+    }
 
     show(bestTime, bestScore) {
       this.clearGain();

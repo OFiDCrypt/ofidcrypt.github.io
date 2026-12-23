@@ -1,9 +1,9 @@
 ---
-title: e𝕏PB, Bouncy Ball
-description: e𝕏PB Bouncy Ball is OFiDCrypt's growth token on Solana, used for the digital gifts in Giddy's products.
+title: Bouncy Ball (EXPB)
+description: Bouncy Ball (EXPB) is OFiDCrypt's growth token on Solana, used for the digital gifts in Giddy's products.
 ---
 
-**e𝕏PB**, the Bouncy Ball, is OFiDCrypt's growth token on the Solana blockchain. It's the token used for the digital gifts in Giddy's products, and it's named for the magical bouncy ball at the heart of the Giddy Tales stories.
+**Bouncy Ball** (ticker e𝕏PB, written EXPB) is OFiDCrypt's growth token on the Solana blockchain. It's the token used for the digital gifts in Giddy's products, and it's named for the magical bouncy ball at the heart of the Giddy Tales stories.
 
 ## What it's for
 

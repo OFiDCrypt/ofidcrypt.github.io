@@ -54,7 +54,7 @@
       this.data = this.pages(theme);
       this.drawn = false;
       // No arrow buttons: pages turn with a sideways swipe in the body (the dots show where you are).
-      this.titleText = this.say(cw / 2, u(18), '', { size: 16, bold: true, upper: false, ox: 0.5, oy: 0.5, align: 'center', color: this.tk && this.tk.legacy ? GOLD : 'ink' });   // the game's gold on the dark Legacy look; the theme's own ink on light ones, where gold would not read);
+      this.titleText = this.say(cw / 2, u(18), '', { size: 16, bold: true, upper: false, ox: 0.5, oy: 0.5, align: 'center', color: this.tk && this.tk.legacy ? (this.tk.light ? this.tk.line : GOLD) : 'ink' });   // the game's gold on the dark Legacy look; the theme's own ink on light ones, where gold would not read);
       this.dots = GB.ui.dots(this.scene, cw / 2, u(50), this.data.length, { radius: u(5), gap: u(16), color: GB.Tokens.num(tk.ink) });   // drawn shapes, so they look the same on iPhone and Android
       this.pageLayer = this.scene.add.container(0, u(70));
       const parts = [this.titleText, ...this.dots.parts, this.pageLayer];
@@ -123,12 +123,43 @@
         this.pageLayer.add(group); pieces.push(group);
         y += h;
       }
-      this.contentH = u(70) + y;
+      if (page.foot) y += u(10);
+      // Ask Giddy, when the chat is plugged in: its row on the first page, How to play, only (Tokin, Dec 23); the purple CHAT button is on every page
+      const chat = index === 0 && this.scene.chatPanel ? this.scene.chatPanel() : null;
+      this.chatRow = null;
+      if (chat) { const t = this.chatTile(y); pieces.push(t.group); y += t.height + u(10); }
+      this.contentH = u(70) + y - u(10);
       if (this.drawn && this.drawer.screen === this) this.drawer.contentChanged();
       if (anim && dir) pieces.forEach((p, i) => {   // glide in one after another, from the side the page is turning
         const x = p.x; p.setAlpha(0).setX(x + dir * 40);
         scene.tweens.add({ targets: p, alpha: 1, x, duration: 260, delay: 60 + i * 80, ease: 'Quad.easeOut' });
       });
+    }
+
+    /**
+     * "Chat with Giddy": a row like the others (card, picture, bold line, muted line), not a button, like every Help row (Tokin, Dec 22): the chat
+     * opens from the purple CHAT button that takes CLOSE's place in Help's footer (`footer`, drawn by the drawer). The picture is the chat icon.
+     */
+    chatTile(y) {
+      const scene = this.scene, cw = this.cw, u = px => this.u(px), pad = u(12), tk = this.tk, textX = pad + u(40), wrap = cw - textX - pad;
+      const lead = this.say(textX, y + pad, 'Chat with Giddy', { size: 16, bold: true, wrap });
+      const lh = typeof lead.height === 'number' ? lead.height : u(20);
+      const body = this.say(textX, y + pad + lh + u(2), 'Stuck? Tap CHAT below to ask about the game, points or your account.', { size: 13, color: 'mut', wrap });
+      const bh = typeof body.height === 'number' ? body.height : u(34);
+      const h = Math.max(pad * 2 + lh + u(2) + bh, pad * 2 + u(36));
+      const card = this.card(0, y, cw, h);
+      const g = GB.ui.chatIcon(scene.add.graphics(), pad + u(16), y + pad + u(16), u(32), GB.Tokens.num(tk.legacy ? tk.line : tk.acc), GB.Tokens.num(tk.card));
+      const group = scene.add.container(0, 0);
+      group.add([card, g, lead, body]);
+      this.pageLayer.add(group);
+      this.chatRow = group;
+      return { group, height: h };
+    }
+
+    /** Help's footer button: with the chat plugged in, the purple CHAT button opens Ask Giddy in this drawer (Help closes with a swipe or a tap outside). */
+    get footer() {
+      const scene = this.scene;
+      return scene.chatPanel && scene.chatPanel() && GB.ChatScreen ? GB.ChatScreen.button(() => scene.openDrawerScreen('chat', { from: 'help', topic: 'giddys' })) : null;
     }
 
     /** The same two-layer flame a ball gets in a streak (CONFIG.streak.fire): a wide hot halo and a yellow core behind the icon, flickering. */

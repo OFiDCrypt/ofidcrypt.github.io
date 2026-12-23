@@ -5,7 +5,10 @@
   /** Texture names: a slot with an image file is keyed by the file's path (shared files load once);
    * a slot without one gets a per-theme placeholder, so every character can be loaded at once and swapped instantly. */
   GB.heroAnimKey = theme => `${theme.id}/heroAnim`;
-  GB.texKey = (theme, slot) => (slot === 'cardBack' && GB.CardBack && GB.CardBack.smallKey) || theme.images[slot] || (slot === 'shadow' ? GB.CONFIG.art.shadow.path : `${theme.id}/${slot}`);   // a real file is loaded once under its path, however many themes use it
+  GB.texKey = (theme, slot) => {   // a real file is loaded once under its path, however many themes use it
+    const key = (slot === 'cardBack' && GB.CardBack && GB.CardBack.smallKey) || theme.images[slot] || (slot === 'shadow' ? GB.CONFIG.art.shadow.path : `${theme.id}/${slot}`);
+    return GB.CardArt ? GB.CardArt.key(key) : key;   // a card front: its full size once loaded, else its half-size copy (GB.CardArt)
+  };
 
   GB.TextureFactory = {
     ensure(scene, theme) {

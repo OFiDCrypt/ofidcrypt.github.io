@@ -21,7 +21,7 @@
     // He is the tallest of the three: his standing height is about 1.2 times Giddy's at the same frame size (shown at displaySize 99, 1.35 times the first size I tried, so his head clears the spinning bars).
     animations: {
       hero: {
-        path: 'assets/themes/buster/hero_sheet.png', frameWidth: 256, frameHeight: 256, displaySize: 99, yOffset: -20,
+        path: 'assets/themes/buster/hero_sheet.webp', frameWidth: 256, frameHeight: 256, displaySize: 99, yOffset: -20,
         hand: { x: -64, y: -104 },   // his raised glove, in sheet pixels from the frame centre (the arm-up side faces left)
         clips: {
           idle: { start: 0, end: 27, fps: 12, repeat: -1 },      // standing, breathing; played forward then back so it loops
@@ -49,16 +49,16 @@
 
     images: {
       ...GB.sharedImages,   // coins, cards, sheep and the chest are the same in every theme (see src/config.js)
-      background: 'assets/themes/buster/background.png',
+      background: 'assets/themes/buster/background.webp',
       skyZone: null,
-      ground: 'assets/themes/buster/ground.png',
-      stage: 'assets/themes/buster/stage.png',
-      hero: 'assets/themes/buster/avatar.png',
-      avatar: 'assets/themes/buster/avatar.png',
+      ground: 'assets/themes/buster/ground.webp',
+      stage: 'assets/themes/buster/stage.webp',
+      hero: 'assets/themes/buster/avatar.webp',
+      avatar: 'assets/themes/buster/avatar.webp',
       heroBase: null,
-      ball: 'assets/themes/buster/glove.png',
+      ball: 'assets/themes/buster/glove.webp',
       bar: null,
-      platform: 'assets/themes/buster/platform.png',
+      platform: 'assets/themes/buster/platform.webp',
       spike: null,
     },
   };

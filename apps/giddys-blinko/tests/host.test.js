@@ -101,8 +101,9 @@ test('the public global exposes the API hosts need', () => {
 function framePair() {
   const posted = [], listeners = [];
   const parent = { postMessage: m => posted.push(m) };
-  const win = { parent, addEventListener: (t, f) => listeners.push(f), removeEventListener: (t, f) => listeners.splice(listeners.indexOf(f), 1) };
-  const deliver = (data, source = parent) => listeners.slice().forEach(f => f({ data, source }));
+  // The host is Trip Sheet's site (an allowed origin, GB.CONFIG.frameHosts); the browser names it in location.ancestorOrigins.
+  const win = { parent, location: { ancestorOrigins: ['https://trip-sheet.com'] }, addEventListener: (t, f) => listeners.push(f), removeEventListener: (t, f) => listeners.splice(listeners.indexOf(f), 1) };
+  const deliver = (data, source = parent, origin = 'https://trip-sheet.com') => listeners.slice().forEach(f => f({ data, source, origin }));
   return { win, parent, posted, deliver, listeners };
 }
 

@@ -112,6 +112,36 @@
     },
 
     /** '#d81b9a' -> 0xd81b9a */
+    /**
+     * Ask Giddy's chat icon, a speech bubble with the three dots of someone typing, drawn into graphics `g` around (cx, cy) and `size` wide:
+     * the Help menu's Chat with Giddy tile and the drawer's purple CHAT button share it. fill / dots: colours (numbers).
+     */
+    /**
+     * Trip Sheet's two-arrow refresh icon into g (a 24-unit drawing: two arcs round the middle, each ending in an arrowhead), at scale k, centred on
+     * (0, 0) so it can turn on the spot. One drawing for every place that shows it: the footer card's update arrows and the CARDS button's loading spinner.
+     */
+    refreshArrows(g, color, k, stroke) {
+      const p = (x, y) => [(x - 12) * k, (y - 12) * k], line = pts => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(...p(x, y)) : g.moveTo(...p(x, y)))); g.strokePath(); };
+      const deg = d => (d * Math.PI) / 180;
+      g.clear().lineStyle(stroke, color, 1);
+      line([[23, 4], [23, 10], [17, 10]]);
+      line([[1, 20], [1, 14], [7, 14]]);
+      g.beginPath(); g.arc(0, 0, 9 * k, deg(199.5), deg(315), false); g.strokePath();
+      line([[18.36, 5.64], [23, 10]]);
+      g.beginPath(); g.arc(0, 0, 9 * k, deg(135), deg(19.5), true); g.strokePath();
+      line([[1, 14], [5.64, 18.36]]);
+      return g;
+    },
+
+    chatIcon(g, cx, cy, size, fill, dots) {
+      const k = size / 32;
+      g.fillStyle(fill, 1).fillRoundedRect(cx - 16 * k, cy - 12 * k, 32 * k, 22 * k, 8 * k);
+      g.fillTriangle(cx - 9 * k, cy + 9 * k, cx - 1 * k, cy + 9 * k, cx - 11 * k, cy + 17 * k);   // the tail
+      g.fillStyle(dots, 1);
+      [-7, 0, 7].forEach(dx => g.fillCircle(cx + dx * k, cy - k, 2.4 * k));
+      return g;
+    },
+
     hex(color) { return typeof color === 'number' ? color : parseInt(String(color).replace('#', '').slice(0, 6), 16); },
 
     /** Draw the shared interface textures once (pills, card icon, portrait ring). */

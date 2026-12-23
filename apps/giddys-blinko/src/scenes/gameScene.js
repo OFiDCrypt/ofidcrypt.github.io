@@ -25,22 +25,25 @@
       if (this.bridge.assetBase) this.load.setBaseURL(this.bridge.assetBase);
       this.loadFailures = [];
       this.load.on('loaderror', file => this.loadFailures.push(String((file && (file.src || file.key)) || 'a file')));   // any picture that does not arrive is reported, not ignored
-      const queued = new Set();
+      const queued = new Set(GB.CardArt.preload(this));   // card fronts: the half-size copies now, the full ones when a card is shown large
+      GB.CardArt.bind(this);
       queued.add(GB.CONFIG.art.shadow.path);
       this.load.image(GB.CONFIG.art.shadow.path, GB.CONFIG.art.shadow.path);   // shared by every character
       GB.CONFIG.themeStore.collections.forEach(c => c.items.forEach(it => this.load.image('store/' + c.id + '/' + it.id, 'assets/cards/' + it.thumb)));   // theme store tiles
       GB.CardBack.preload(this, this.bridge.selectedTheme ? this.bridge.selectedTheme() : null);   // the card back's three layers (base, hexagons, logo)
       this.load.image(GB.CONFIG.art.titleLogo.path, GB.CONFIG.art.titleLogo.path);   // the home screen logo
       this.load.image(GB.CONFIG.player.avatar, GB.CONFIG.player.avatar);       // the player's picture on the home screen
+      // Every character's small pictures (the home screen shows them all). With preload 'all' (normal) every character's heavy ones too; otherwise
+      // only the chosen character's sheet, background and set piece (GB.ThemeAssets), and another character's load later (idle, or when picked).
+      const all = GB.ThemeAssets.policy() === 'all';
+      const later = new Set(all ? [] : this.themes.filter(t => t !== this.theme).flatMap(t => GB.ThemeAssets.heavy(t).map(h => h.path)));
+      GB.ThemeAssets.heavy(this.theme).forEach(h => later.delete(h.path));   // a file the chosen character shares is loaded now
       this.themes.forEach(theme => {
         Object.values(theme.images).forEach(path => {
-          if (path && !queued.has(path)) { queued.add(path); this.load.image(path, path); }
+          if (path && !queued.has(path) && !later.has(path)) { queued.add(path); this.load.image(path, path); }
         });
-        const a = theme.animations && theme.animations.hero;
-        if (a) {
-          this.load.spritesheet(GB.heroAnimKey(theme), a.path, { frameWidth: a.frameWidth, frameHeight: a.frameHeight });
-        }
       });
+      (all ? this.themes : [this.theme]).forEach(t => GB.ThemeAssets.queue(this, t));
     }
 
     /** Build everything: textures and animations, sound, the round's views, the home screen and its overlay screens, then show the menu. */
@@ -55,6 +58,8 @@
       if (this.bridge.selectedTheme) GB.CardBack.change(this, this.bridge.selectedTheme());
       this.bridge.onThemeApplied = id => GB.CardBack.change(this, id);
       this.bridge.onMenuLookChanged = () => { if (this.drawers) this.drawers.recolour(); };   // Blinko Legacy on or off: the drawers repaint
+      // Appearance AUTO: the phone switching between light and dark repaints the drawers too
+      try { const mq = globalThis.matchMedia && globalThis.matchMedia('(prefers-color-scheme: dark)'); if (mq) (mq.addEventListener ? mq.addEventListener('change', () => this.followAppearance(true)) : mq.addListener(() => this.followAppearance(true))); } catch (e) { /* no media queries: the choice still applies */ }
       this.followScreenShape();
       this.buildArt();
       this.buildSound();
@@ -73,6 +78,7 @@
 
       this.world.reset(this.bridge.peekSeed());   // scenery is visible behind the menu
       this.showMenu();
+      this.warmLater();   // preload "idle": the other characters load once the home screen is still
       this.bridge.markReady();   // the intro may lift now: the pictures are loaded and the home screen is drawn
     }
 
@@ -89,16 +95,7 @@
     buildArt() {
       GB.ui.ensureTextures(this);
       this.themes.forEach(theme => GB.TextureFactory.ensure(this, theme));
-      this.themes.forEach(theme => {
-        const a = theme.animations && theme.animations.hero;
-        const key = a && GB.heroAnimKey(theme);
-        if (a && !this.anims.exists(`${key}/idle`)) {
-          Object.keys(a.clips).forEach(name => {
-            const c = a.clips[name];
-            this.anims.create({ key: `${key}/${name}`, frames: this.anims.generateFrameNumbers(key, { start: c.start, end: c.end }), frameRate: c.fps, repeat: c.repeat });
-          });
-        }
-      });
+      this.themes.forEach(theme => GB.ThemeAssets.animate(this, theme));   // the characters whose sheets are here (the chosen one at start)
     }
 
     /** Sound starts on the first touch (phones keep audio locked until then) and follows the live settings. */
@@ -129,7 +126,7 @@
         themes: this.themes,
         index: Math.max(0, this.themes.indexOf(this.theme)),
         onStart: () => this.startRound(),
-        onChange: theme => this.applyTheme(theme),
+        onChange: theme => this.chooseTheme(theme),
         onCards: () => this.openCards(),
         profile: this.bridge.profile,
         onProfile: () => this.openHomeAction('profile'),
@@ -143,8 +140,9 @@
         if (this.menu && this.menu.topBar && this.menu.topBar.setProfile) this.menu.topBar.setProfile(profile);
         if (this.account && this.account.isOpen) this.account.render();
         if (this.settingsScreen && this.settingsScreen.isOpen) this.settingsScreen.render();   // the account line
-        if (this.state === STATE.MENU && this.menu) { const h = this.paintHomeStats(); this.menu.setBest(h.bestTime, h.bestScore); }
+        if (this.state === STATE.MENU && this.menu) { const h = this.paintHomeStats(); this.menu.setBest(h.bestTime, h.bestScore); this.paintCardCount(); }   // the account's cards may have arrived
       };
+      this.bridge.onSyncingChanged = () => this.paintCardCount();   // the account's numbers started or finished loading: spinner or count
       this.bridge.onCharactersChanged = () => { if (this.menu && this.menu.refreshText) this.menu.refreshText(); };   // the host unlocked (or locked) a character while the game is open
       // An unlock the player asked for has come through: it plays where they are looking (the theme store, the profile drawer or the home portrait), GB.UnlockFx.
       this.bridge.onUnlocked = ({ kind, id }) => {
@@ -153,6 +151,7 @@
         if (this.state === STATE.MENU && this.menu && this.menu.celebrate) this.menu.celebrate(id);
       };
       this.drawers = new GB.Drawers(this);   // the left and right side windows every menu opens in (settings on the right, the rest on the left)
+      this.lightMenus = GB.Tokens.isLight(this, GB.Tokens.menuTheme(this));   // light or dark menus now (Settings > Appearance)
       this.bridge.onUpdateChanged = build => this.drawers.list.forEach(d => d.card.setUpdate(build));   // a newer build is out: every drawer's footer card says so
       const back = { onClose: () => {} };   // the home screen never went away (it sits under the shade), so there is nothing to bring back
       this.cardBook = new GB.CardBook(this, { onClose: finish => {
@@ -163,7 +162,8 @@
       } });   // the exact reverse of openCards: the home screen swings shut over the collection, which goes once it is closed
       this.settings = this.bridge.getSettings();
       GB.Motion.apply(this, this.settings);
-      this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); this.applySky(s.skyZone); }, ...back });
+      if (GB.LiteMode) { GB.LiteMode.apply(this); this.onLiteSuggest = () => this.suggestLite(); }   // Lite mode (a plug-in): frame rate now, one suggestion if the phone struggles
+      this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); if (GB.LiteMode) GB.LiteMode.apply(this); this.applySky(s.skyZone); this.followAppearance(); }, ...back });
       GB.View.sky = this.settings.skyZone > 0 ? this.settings.skyZone : 0;
       this.notice = new GB.NoticeScreen(this, back);
       this.account = new GB.AccountScreen(this, back);   // the profile button: who is playing, their record, cards and characters
@@ -189,12 +189,58 @@
       if (this.drawers) this.drawers.relayout();   // the drawers cover the whole height of this screen
     }
 
-    /** Switch every themed visual to another character. Only allowed from the menu. */
-    applyTheme(theme, first) {
-      if (this.worldView) {
-        this.worldView.clearDynamic();
-        this.worldView.destroy();
-        this.backdrop.destroy();
+    /**
+     * The player picked another character on the home screen. Its heavy pictures may not be here yet (GB.ThemeAssets): then the world on screen stays
+     * as the placeholder while they load, and the new one fades in over it. START waits for them. The character that is no longer in play lets its
+     * heavy pictures go.
+     */
+    chooseTheme(theme) {
+      const TA = GB.ThemeAssets, before = this.theme;
+      // with preload 'picked' (Lite) the characters no longer in play let their heavy pictures go once the old world is off the screen
+      const after = () => { if (TA.policy() === 'picked') this.themes.filter(t => t !== this.theme).forEach(t => TA.drop(this, t, [this.theme])); this.warmLater(); };
+      if (TA.ready(this, theme)) {   // already here: the instant full-resolution switch, as before build 77
+        this.pendingTheme = null;
+        TA.animate(this, theme);
+        TA.dim(this, false);
+        if (before !== theme) this.applyTheme(theme, false, { after });
+        return;
+      }
+      this.pendingTheme = theme;
+      TA.dim(this, true);   // still loading: the old world dims under the home screen so the wait reads as a transition, not a frozen old world
+      TA.ensure(this, theme, ok => {
+        if (this.pendingTheme !== theme) return;   // another pick since: that one wins
+        this.pendingTheme = null;
+        TA.dim(this, false);
+        if (!ok) { this.themeLoadFailed = theme; return; }   // could not load (offline and not saved): stay as it is; picking it again tries again
+        this.applyTheme(theme, false, { fade: before !== theme, after });
+        if (this.startWhenReady) { this.startWhenReady = false; this.startRound(); }
+      });
+    }
+
+    /**
+     * Preload 'idle': once the home screen has been still for CONFIG.themeAssets.idleMs, load the next character that is not here yet, then the
+     * next, one at a time, so a later pick is usually instant. Only on the home screen (never during a round), and never while a pick is loading.
+     */
+    warmLater() {
+      const TA = GB.ThemeAssets, cfg = GB.CONFIG.themeAssets || {};
+      if (TA.policy() !== 'idle' || !this.time || !this.time.delayedCall) return;
+      if (this.warmTimer && this.warmTimer.remove) this.warmTimer.remove(false);
+      this.warmTimer = this.time.delayedCall(cfg.idleMs || 1200, () => {
+        this.warmTimer = null;
+        if (this.state !== 'menu' || this.pendingTheme || this.warming) { this.warmLater(); return; }
+        const next = TA.nextCold(this, this.themes, this.theme);
+        if (!next) return;
+        this.warming = true;
+        TA.ensure(this, next, () => { this.warming = false; this.warmLater(); });
+      });
+    }
+
+    /** Switch every themed visual to another character. Only allowed from the menu. o.fade: the new world fades in over the old, then the old goes. */
+    applyTheme(theme, first, o = {}) {
+      const old = this.worldView ? { world: this.worldView, back: this.backdrop } : null;
+      if (old) {
+        old.world.clearDynamic();
+        if (!o.fade) { old.world.destroy(); old.back.destroy(); }
       }
       this.theme = theme;
       this.bridge.theme = theme;
@@ -203,6 +249,12 @@
       this.worldView = new GB.WorldView(this, this.world, theme);
       this.hud.setTheme(theme);
       if (!first) this.world.reset(this.bridge.peekSeed());
+      if (old && o.fade) {   // a crossfade at full resolution: the new world fades in while the old one fades out, then the old one goes (nothing pops in)
+        const parts = (back, wv) => [...back.objects, ...wv.statics, ...(wv.hero && wv.hero.parts ? wv.hero.parts() : [])];
+        const ms = (GB.CONFIG.themeAssets && GB.CONFIG.themeAssets.switchMs) || GB.ThemeAssets.FADE_MS;
+        GB.ThemeAssets.fadeIn(this, parts(this.backdrop, this.worldView), ms);
+        GB.ThemeAssets.fadeOut(this, parts(old.back, old.world), ms, () => { old.world.destroy(); old.back.destroy(); if (o.after) o.after(); });
+      } else if (o.after) o.after();
     }
 
     // ---- round state ---------------------------------------------------
@@ -248,6 +300,7 @@
       if (name === 'help') this.helpScreen.open(this.theme, opts);
       else if (name === 'themes') this.themeStore.open(this.theme, opts);
       else if (name === 'profile') this.account.show(this.theme, opts);
+      else if (name === 'chat' && this.chatPanel()) this.chat.open(this.theme, opts);   // Ask Giddy, in this same drawer
       else if (name === 'leaderboard' && (!GB.CONFIG.player.comingSoon || this.bridge.hasLeaderboard)) this.leaderboard.show(this.theme, opts);
       else this.notice.show(this.theme, { title: name === 'leaderboard' ? 'Leaderboards' : 'Accounts', icon: name === 'leaderboard' ? 'ui/icon-trophy' : '', message: GB.CONFIG.player.message, headline: 'Coming soon', ...(name === 'leaderboard' ? { level: 1, lead: 'Points that carry over', entries: [{ icon: 'friends', lead: 'Challenge friends', body: 'Send a friend your best round and see who beats it.' }], stats: this.lifetimeStats() } : {}) }, opts);
     }
@@ -278,12 +331,47 @@
       this.cardChips.reset();
       this.cardChips.setVisible(false);
       if (this.testCrate) this.testCrate.setVisible(false);
-      const owned = this.bridge.getCards(), kinds = GB.CONFIG.card.kinds;
-      this.menu.setCardCount(kinds.filter(k => owned[k.id] > 0).length, kinds.length);
+      this.paintCardCount();
       const h = this.paintHomeStats();
       this.menu.show(h.bestTime, h.bestScore);
       const gain = this.cardGain; this.cardGain = null;
       if (gain) this.menu.flashCards(gain);
+      if (this.liteSuggestPending && this.time && this.time.delayedCall) this.time.delayedCall(700, () => this.showLiteSuggestion());
+    }
+
+    /**
+     * Light or dark menus (Settings > Appearance, GB.Tokens.isLight): when the answer changes, every drawer repaints in the new colours, the open one
+     * included. Also called when the phone itself switches (that matters only for AUTO and the Liquidity look).
+     */
+    followAppearance() {
+      const light = GB.Tokens.isLight(this, GB.Tokens.menuTheme(this));
+      if (light === this.lightMenus) return;
+      this.lightMenus = light;
+      if (this.drawers) this.drawers.recolour();
+    }
+
+    /** Lite mode's one suggestion (the phone kept missing frames in a round, Lite mode off): noted now, shown once the home screen is back. */
+    suggestLite() {
+      this.bridge.setSettings(this.settings);   // settings.liteHint is set: it is never suggested again
+      this.liteSuggestPending = true;
+    }
+
+    /** The suggestion itself, in the notice drawer: a short bold line, then what it does, and TURN ON LITE MODE (closing it is "not now"). */
+    showLiteSuggestion() {
+      if (!this.liteSuggestPending || this.state !== STATE.MENU || this.overlayOpen) return;
+      this.liteSuggestPending = false;
+      const w = GB.CONFIG.liteMode;
+      this.notice.show(this.theme, { title: w.title, message: w.message,
+        action: { label: w.button, onClick: () => {
+          this.settings.liteMode = true; GB.LiteMode.switched(this.settings); this.bridge.setSettings(this.settings); GB.LiteMode.apply(this); this.notice.close();
+        } } });
+    }
+
+    /** The CARDS button's count, or its spinning arrows while the account's cards are still on their way (bridge.syncing). */
+    paintCardCount() {
+      if (!this.menu || !this.menu.setCardCount) return;
+      const owned = this.bridge.getCards(), kinds = GB.CONFIG.card.kinds;
+      this.menu.setCardCount(kinds.filter(k => owned[k.id] > 0).length, kinds.length, !!this.bridge.syncing);
     }
 
     /** The record and the sync note under the home numbers, from bridge.homeStats() (the account's when signed in, else this phone's). Returns the stats. */
@@ -297,13 +385,27 @@
     /** The "?" beside the sync note: what the note means, in the notice drawer; a guest whose host offers accounts also gets the button to the Account drawer. */
     openSyncInfo(note) {
       if (this.state !== STATE.MENU || this.overlayOpen || !note) return;
-      const h = note.help, sign = h.signIn;
+      const h = note.help, sign = h.signIn, chat = this.chatPanel();
       this.notice.show(this.theme, { title: h.title, headline: h.headline, message: sign ? `${h.message} ${sign.line}` : h.message,
-        action: sign ? { label: sign.button, onClick: () => this.openDrawerScreen('profile') } : null });
+        action: sign ? { label: sign.button, onClick: () => this.openDrawerScreen('profile') } : null,
+        actions: chat ? [{ label: GB.CONFIG.chat.button, onClick: () => this.openDrawerScreen('chat', { topic: 'sync-note' }) }] : [] });
+    }
+
+    /**
+     * Ask Giddy (a plug-in): the chat in the left drawer, GB.ChatScreen on the shared core (src/chat/chatCore.js). Made the first time it is needed,
+     * so the conversation stays while the game runs. The question is typed in the drawer's footer: the purple CHAT button turns into the text box
+     * (GB.ChatInput). null when it is switched off in the config or its files are not loaded.
+     */
+    chatPanel() {
+      const cfg = GB.CONFIG.chat;
+      if (!cfg || !cfg.enabled || !GB.ChatScreen || !globalThis.GiddyChatCore) return null;
+      if (!this.chat) this.chat = new GB.ChatScreen(this, { url: cfg.url, place: cfg.place, enabled: true, onClose: () => {} });
+      return this.chat;
     }
 
     startRound() {
       if (this.state !== STATE.MENU || this.theme.locked) return;   // a locked (coming soon) character cannot start
+      if (this.pendingTheme) { this.startWhenReady = true; return; }   // the picked character's pictures are still on their way: it starts when they arrive
 
       this.leaveGameOver();
       const seed = this.bridge.newRound();
@@ -548,6 +650,7 @@
 
     update(_time, delta) {
       if (this.failed) return;
+      if (GB.LiteMode) GB.LiteMode.tick(this, delta, this.time && typeof this.time.now === 'number' ? this.time.now : Date.now());
       if (this.cardChips) this.cardChips.pin();
       if (this.drawers) this.drawers.update(delta);
       if (this.backdrop) this.backdrop.showGrip(this.state === STATE.PLAY);

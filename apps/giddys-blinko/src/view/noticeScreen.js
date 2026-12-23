@@ -6,10 +6,10 @@
   'use strict';
 
   class NoticeScreen extends GB.OverlayScreen {
-    /** action: { label, onClick } adds one button under a plain message (the sync note's CREATE ACCOUNT OR SIGN IN). */
+    /** action: { label, onClick } adds one button under a plain message (the sync note's CREATE ACCOUNT OR SIGN IN); actions: more of them, in the quieter style (ASK GIDDY). */
     /** level: a number shows the player's level ribbon on the left of the card, with `headline` as the heading above it and `lead` as the card's bold line. */
-    show(theme, { title, message, headline, icon, level, lead, stats, entries, action }, opts) {
-      this.content = { title, message, headline, icon, level, lead, stats, entries, action };
+    show(theme, { title, message, headline, icon, level, lead, stats, entries, action, actions }, opts) {
+      this.content = { title, message, headline, icon, level, lead, stats, entries, action, actions };
       this.open(theme, opts);
     }
 
@@ -23,7 +23,7 @@
     /** Heading above (like the Help pages), then one card: the level ribbon on the left, the text on the right (same sizes and colours as a Help row). */
     buildLevel() {
       const c = this.content, tk = this.tk, u = n => this.u(n), pad = u(12), S = u(58);
-      const head = this.say(this.cw / 2, u(18), String(c.headline || '').toUpperCase(), { size: 16, bold: true, ox: 0.5, oy: 0.5, align: 'center', color: tk.legacy ? '#ffe36a' : 'ink' });
+      const head = this.say(this.cw / 2, u(18), String(c.headline || '').toUpperCase(), { size: 16, bold: true, ox: 0.5, oy: 0.5, align: 'center', color: tk.legacy ? (tk.light ? tk.line : '#ffe36a') : 'ink' });
       const top = u(40), textX = pad + S + u(12), wrap = this.cw - textX - pad;
       const lead = this.say(textX, top + pad, c.lead || '', { size: 16, bold: true, wrap });
       const lh = typeof lead.height === 'number' ? lead.height : u(20);
@@ -128,12 +128,16 @@
       this.messageText = msg.parts[0];
       this.contentH = h;
       const parts = [this.card(0, 0, this.cw, h), ...msg.parts];
-      if (c.action && c.action.label) {   // one button under the card, the drawers' own chip
-        const bh = this.u(44);
-        this.actionChip = this.chip(this.cw / 2, h + this.u(12) + bh / 2, this.cw, bh, c.action.label, { on: true, size: 13, onClick: c.action.onClick });
-        parts.push(...this.actionChip.parts);
-        this.contentH = h + this.u(12) + bh;
-      } else this.actionChip = null;
+      // buttons under the card, the drawers' own chips: the main one filled (action), any others outlined (actions)
+      const list = [c.action && c.action.label ? Object.assign({ on: true }, c.action) : null, ...(Array.isArray(c.actions) ? c.actions : []).map(a => Object.assign({ on: false }, a))].filter(a => a && a.label);
+      const bh = this.u(44);
+      this.actionChips = list.map((a, i) => {
+        const chip = this.chip(this.cw / 2, h + this.u(12) + bh / 2 + i * (bh + this.u(8)), this.cw, bh, a.label, { on: a.on, size: 13, onClick: a.onClick });
+        parts.push(...chip.parts);
+        return chip;
+      });
+      this.actionChip = c.action && c.action.label ? this.actionChips[0] : null;
+      if (list.length) this.contentH = h + this.u(12) + list.length * bh + (list.length - 1) * this.u(8);
       return parts;
     }
   }

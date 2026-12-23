@@ -194,6 +194,27 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .footer a { color: var(--ink-soft); text-decoration: none; }
 .footer a:hover { color: var(--ink); }
 
+/* Shared brand footer (brands/ofidcrypt/footer.mjs): brand and icons, three link columns, then the © line */
+.site-footer .wrap { gap: 28px; }
+.sf-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
+.sf-brand { display: inline-flex; align-items: center; gap: 12px; }
+.sf-brand img { width: 40px; height: 40px; border-radius: 50%; flex: none; }
+.sf-brand span { display: grid; gap: 2px; }
+.sf-brand strong { color: var(--ink); font-size: 16px; }
+.sf-brand small { color: var(--ink-muted); font-size: 13px; }
+.sf-social { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.sf-social a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); transition: color 160ms ease, border-color 160ms ease, transform 160ms ease; }
+.sf-social a:hover, .sf-social a:focus-visible { color: var(--ink); border-color: var(--brand-strong); transform: translateY(-1px); }
+.sf-social svg { fill: currentColor; }
+.sf-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 22px 28px; }
+.site-footer .sf-cols nav { display: grid; align-content: start; gap: 8px; }
+.sf-head { margin: 0 0 2px; color: var(--ink); font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.site-footer a[aria-current="page"] { color: var(--ink); }
+.sf-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.sf-bottom p { margin: 0; }
+.sf-note { flex-basis: 100%; font-size: 13px; }
+@media (max-width: 520px) { .sf-cols { grid-template-columns: 1fr 1fr; } .sf-bottom { display: grid; } }
+
 /* Motion: content rises in gently once, nothing loops but the hero art */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity 420ms ease, transform 420ms ease; }
 .reveal.is-in { opacity: 1; transform: none; }
