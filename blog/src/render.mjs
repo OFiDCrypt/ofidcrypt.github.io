@@ -20,6 +20,8 @@ import { footerHtml } from '../../brands/ofidcrypt/footer.mjs';
 import { shareBar, shareJump } from '../../liquidity/share.mjs';
 
 export const SITE = 'https://blog.ofidcrypt.com';
+// Bump when liquidity/docs.css, blog.css, share.css or share.js change, so phones that kept an older copy fetch the new one.
+export const ASSETS_V = '20261223b';
 const DOCS = 'https://docs.ofidcrypt.com';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -230,9 +232,9 @@ function shell({ title, shareTitle = title, description, url, image, thumb, shar
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
   <link rel="stylesheet" href="/liquidity/tabs.css">
-  <link rel="stylesheet" href="/liquidity/docs.css">
-  <link rel="stylesheet" href="/liquidity/blog.css">
-  <link rel="stylesheet" href="/liquidity/share.css">
+  <link rel="stylesheet" href="/liquidity/docs.css?v=${ASSETS_V}">
+  <link rel="stylesheet" href="/liquidity/blog.css?v=${ASSETS_V}">
+  <link rel="stylesheet" href="/liquidity/share.css?v=${ASSETS_V}">
   <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>${extraHead}
 </head>
 <body class="docs blog">
@@ -276,7 +278,7 @@ ${main}
   ${appBar('blog', './')}
   <script src="/liquidity/core.js" defer></script>
   <script src="/liquidity/docs.js" defer></script>
-  <script src="/liquidity/share.js" defer></script>
+  <script src="/liquidity/share.js?v=${ASSETS_V}" defer></script>
 </body>
 </html>
 `;
