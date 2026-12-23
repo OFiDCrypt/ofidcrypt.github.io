@@ -53,10 +53,13 @@ workflows:
         auth: integration
         submit_to_testflight: true
 
-  # Giddy's Blinko for Android: a signed release bundle (.aab) for Google Play's internal testing. Started by hand, from any branch.
-  # Before the first build: Codemagic > Team settings > codemagic.yaml settings > Code signing identities > Android keystores:
-  # upload your upload key (.jks), with its passwords and alias, and name the reference "giddys_blinko_upload" (or change it below).
-  # The first .aab is uploaded by hand in Play Console (Testing > Internal testing > Create new release). Nothing here publishes to Play.
+  # Giddy's Blinko for Android: a signed release bundle (.aab) sent to Google Play's internal testing track. Started by hand, from any branch.
+  # Set up once in Codemagic:
+  #   1. Team settings > codemagic.yaml settings > Code signing identities > Android keystores: the upload key (.jks), its passwords
+  #      and alias, reference "giddys_blinko_upload".
+  #   2. Team settings > Environment variables: GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS = the Play service account's JSON key, marked
+  #      Secret, in the group "google_play" (steps in apps/giddys-blinko/mobile/README.md).
+  # Each build uploads to internal testing as a DRAFT release: it reaches no tester until you press Review and roll out in Play Console.
   giddys-blinko-android:
     name: Giddy's Blinko Android (signed .aab)
     max_build_duration: 60
@@ -64,6 +67,8 @@ workflows:
     environment:
       android_signing:
         - giddys_blinko_upload
+      groups:
+        - google_play
       node: 24
       java: 21
       vars:
@@ -85,3 +90,8 @@ workflows:
           jarsigner -verify "$AAB" | grep -q "jar verified" && echo "signed: $AAB"
     artifacts:
       - apps/giddys-blinko/mobile/android/app/build/outputs/bundle/release/*.aab
+    publishing:
+      google_play:
+        credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true

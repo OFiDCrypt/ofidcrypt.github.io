@@ -292,4 +292,5 @@ test('the release build targets the current Android version, numbers itself from
   ['keystore.properties', '*.jks', '*.keystore'].forEach(n => assert.ok(ignore.split('\n').includes(n), n));
   const cm = read(path.join(mobile, '..', '..', '..', 'codemagic.yaml'));
   assert.match(cm, /giddys-blinko-android:[\s\S]*android_signing:[\s\S]*bundleRelease/);
+  assert.match(cm, /google_play:\s*\n\s*credentials: \$GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS\s*\n\s*track: internal\s*\n\s*submit_as_draft: true/);   // drafts only: nothing reaches testers without Madden's rollout
 });

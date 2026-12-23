@@ -77,10 +77,17 @@ higher than the last; set BLINKO_VERSION_CODE in Codemagic to upload the same ga
    repository, a chat or an email. Google keeps the separate key that signs what players download (Play App Signing).
 2. **Give it to Codemagic:** Team settings > codemagic.yaml settings > Code signing identities > Android keystores: upload the `.jks`,
    enter its password, the alias `upload` and the key password, and name the reference `giddys_blinko_upload`.
-3. **Build:** in Codemagic, start the workflow "Giddy's Blinko Android (signed .aab)" on the branch to ship. Download the `.aab`
-   from the finished build.
-4. **Upload:** Play Console > Giddy's Blinko > Testing > Internal testing > Create new release. Accept Play App Signing, upload the
-   `.aab`, then add yourself as a tester under Testers. The first upload has to be done by hand; later ones can be automated.
+3. **Let Codemagic upload to Play (once):** Codemagic sends each build to internal testing as a draft. It needs a Google Play key:
+   - Google Cloud Console: create a project (or pick one), enable the **Google Play Android Developer API**, then IAM and Admin >
+     Service accounts > Create service account (no role needed). Open it > Keys > Add key > JSON. The file downloads; keep it in your
+     password manager. Never put it in this repository, a chat or an email.
+   - Play Console > Users and permissions > Invite new users: the service account's email. Under App permissions add Giddy's Blinko
+     with **Release apps to testing tracks** only. No account permissions, no Admin.
+   - Codemagic > Team settings > Environment variables: name `GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS`, paste the whole JSON file as
+     the value, tick Secret, group `google_play`.
+4. **Each new version:** in Codemagic, start "Giddy's Blinko Android (signed .aab)" on the branch to ship. When it finishes, Play
+   Console > Testing > Internal testing shows a draft release with that version: open it and press Review release, then Start rollout.
+   Until you do, no tester gets it.
 5. **Before Play accepts the release:** fill in the store listing, content rating, target audience, Data safety (answers in the
    project's Play draft) and the privacy policy and account deletion addresses (blinko.giddys.ca/delete-account).
 
