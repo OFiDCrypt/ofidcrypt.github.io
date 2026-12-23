@@ -8,6 +8,7 @@
  *   const talk = new GiddyChatCore.Conversation({ url, enabled, words, onChange });   // onChange(items) after every change
  *   talk.items;               // [{ who: 'giddy' | 'me', text, links: [{ label, url }], note }] the greeting first; a note is Giddy's own line (thinking, off, failed)
  *   await talk.send(text);    // shows the question, a thinking line, then the answer; resolves the answer (null when nothing was sent)
+ *   GiddyChatCore.typed(text, ms);   // how much of Giddy's answer shows ms after it starts typing (typingMs(text) for all of it)
  *   GiddyChatCore.watchKeyboard({ bottom, onLift });   // a phone keyboard over the page: how far to lift the panel so its text box stays in view
  *
  * The server (team 2's assistant, POST url): { message (500 characters at most), sessionId } -> { success, reply (plain text), links: [{ label, url }] }.
@@ -122,7 +123,7 @@
       let item;
       try {
         const r = await ask({ url: this.opts.url, enabled: this.opts.enabled !== false, fetch: this.fetch, message: text, sessionId: sessionId(this.store, this.opts.rand) });
-        item = r.off ? { who: 'giddy', text: this.words.off, note: true } : { who: 'giddy', text: r.reply, links: r.links };
+        item = r.off ? { who: 'giddy', text: this.words.off, note: true } : { who: 'giddy', text: r.reply, links: r.links, at: Date.now() };   // at: when it came in, so a panel types it out once
       } catch (e) {
         // No answer at all while the device is online: most likely the route is not switched on yet (it answers nothing until then), so say that kindly.
         const online = !(root.navigator && root.navigator.onLine === false);
@@ -175,7 +176,19 @@
     };
   }
 
-  const GiddyChatCore = { Conversation, ask, cleanLinks, sessionId, newSessionId, watchKeyboard, WORDS, MAX_CHARS, DEFAULT_URL };
+  /**
+   * Giddy's answer typing itself out, the same pace on every panel (Madden, Dec 23: "moderate speed like a typewriter"): TYPE_CPS characters a second,
+   * a long answer sped up so it never takes more than TYPE_MAX_MS. typed(text, ms) = how many characters show `ms` after it starts; typingMs(text)
+   * = how long the whole of it takes.
+   */
+  const TYPE_CPS = 45, TYPE_MAX_MS = 3500;
+  function typingMs(text) { return Math.min(TYPE_MAX_MS, Math.round(String(text || '').length / TYPE_CPS * 1000)); }
+  function typed(text, ms) {
+    const n = String(text || '').length, all = typingMs(text);
+    return all <= 0 || ms >= all ? n : Math.max(0, Math.min(n, Math.floor(n * ms / all)));
+  }
+
+  const GiddyChatCore = { Conversation, ask, cleanLinks, sessionId, newSessionId, watchKeyboard, typed, typingMs, TYPE_CPS, TYPE_MAX_MS, WORDS, MAX_CHARS, DEFAULT_URL };
   root.GiddyChatCore = GiddyChatCore;
   if (root.GBlinko) root.GBlinko.ChatCore = GiddyChatCore;
 })(globalThis);
