@@ -11,7 +11,9 @@
  *   GiddyChatCore.typed(text, ms);   // how much of Giddy's answer shows ms after it starts typing (typingMs(text) for all of it)
  *   GiddyChatCore.watchKeyboard({ bottom, onLift });   // a phone keyboard over the page: how far to lift the panel so its text box stays in view
  *
- * The server (team 2's assistant, POST url): { message (500 characters at most), sessionId } -> { success, reply (plain text), links: [{ label, url }] }.
+ * The server (team 2's assistant, POST url): { message (500 characters at most), sessionId, place, turnstileToken? } -> { success, reply (plain text),
+ * links: [{ label, url }] }. When GET <url>/config says turnstile.required, each question first gets a token from the removable human-check plug-in
+ * (src/chat/turnstile.js, globalThis.GiddyTurnstile); without that, nothing about it runs. The chat's address is one value (the game's CONFIG.chat.url).
  * sessionId is made once per visit and kept in sessionStorage. Replies are plain text (a panel never shows them as HTML); links only when https.
  * When the chat is switched off (enabled false, no url, or team 2's route is off) or the server does not answer, the conversation says so kindly.
  * Loaded by a script tag (the game) or as an import for its side effect (the site's module): either way it sets globalThis.GiddyChatCore.
@@ -38,6 +40,9 @@
     thinking: 'Giddy is thinking\u2026',
     off: "Chat isn't switched on yet. Check back soon. The Help pages have the basics in the meantime.",
     resting: "Giddy is resting for today. Check back tomorrow. The Help pages have the basics in the meantime.",   // only when the server's own daily-limit answer has no words of its own
+    busy: "Giddy is still on your last question. One at a time, please.",   // the server is answering another question from this visitor (code busy)
+    slowDown: "That's a lot of questions at once. Slow down a little and try again in a minute.",   // the server's per-minute limit (429 with no code)
+    tryShortly: "Giddy can't check questions just now. Try again shortly.",   // the human check could not run (503 check_unavailable, or no token came)
     failed: "Giddy couldn't answer just now. Check your connection and try again in a moment.",
     tooLong: `Please keep it to ${MAX_CHARS} characters.`,
     online: 'Online',     // the heading tab over the text box: Giddy's chat service is on and answering (green dot)
@@ -73,7 +78,7 @@
    * so it spends no message and counts against no daily limit. 'online' only when it answers open: true; anything else is 'offline' (switched
    * off, not deployed yet, unreachable, too slow, or the phone has no signal). Tokin, Dec 23: the heading's dot becomes this service light.
    */
-  async function serviceStatus({ url, enabled, fetch: doFetch, timeoutMs = 6000 }) {
+  async function serviceStatus({ url, enabled, fetch: doFetch, timeoutMs = 6000, onConfig }) {
     if (!enabled || !url || !doFetch || (root.navigator && root.navigator.onLine === false)) return 'offline';
     let clock = null;
     try {
@@ -81,6 +86,7 @@
       const res = await Promise.race([doFetch(`${String(url).replace(/\/+$/, '')}/config`, { method: 'GET', cache: 'no-store' }), timer]);
       if (!res || !res.ok) return 'offline';
       const body = await res.json();
+      if (onConfig && body) onConfig(body);   // the rest of the answer (turnstile: { required, siteKey, action }) for the conversation
       return body && body.open === true ? 'online' : 'offline';
     } catch (e) { return 'offline'; } finally { if (clock !== null) (root.clearTimeout || clearTimeout)(clock); }
   }
@@ -93,12 +99,17 @@
   }
 
   /**
-   * One question to the server. Resolves { reply, links }, { off: true } (switched off), { limit: true, text } (the server says this visitor or
-   * everyone has reached a limit, e.g. 50 a day each, 300 a day in all, 6 a minute: its own words when it sends some) or rejects (no answer).
+   * One question to the server. Resolves { reply, links }, { off: true } (switched off), { limit: true, kind, text } or rejects (no answer).
+   * Team 2's server (giddy-key-swaps, Dec 23) answers a limit with 429 and { success: false, error, message, code }: code 'daily_limit' (50 a day
+   * per visitor across Blinko and the site, 300 a day in all, the shared spend cap; its message says which, so text = that message) is kind
+   * 'daily'; code 'busy' (one question at a time) is kind 'busy'; no code is the 6-a-minute limit, kind 'pace'. Each panel shows its own words
+   * for busy and pace. Human check (when the config asks for it): 403 code 'check_failed' resolves { check: 'failed' } (the conversation gets a new
+   * token and sends once more), 503 'check_unavailable' { check: 'unavailable' }, 403 'wrong_address' { check: 'wrong_address' } (the chat has
+   * moved: CONFIG.chat.url must change). None of these reads as "switched off".
    * The text is trimmed and checked here too, so the server never gets an empty or over-long message. place says which app asked (the game's, the
    * site's own value), so the server answers about that app; each app's panel supplies it, the core never assumes one.
    */
-  async function ask({ url, enabled, fetch: doFetch, message, sessionId: sid, place }) {
+  async function ask({ url, enabled, fetch: doFetch, message, sessionId: sid, place, turnstileToken }) {
     const text = String(message || '').trim();
     if (!text) throw Object.assign(new Error('empty'), { code: 'empty' });
     if (text.length > MAX_CHARS) throw Object.assign(new Error('too long'), { code: 'too_long' });
@@ -106,13 +117,17 @@
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), WAIT_MS) : null;
     let res;
-    try { res = await doFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ message: text, sessionId: sid }, place ? { place: String(place) } : {})), signal: ctrl ? ctrl.signal : undefined }); }
+    try { res = await doFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ message: text, sessionId: sid }, place ? { place: String(place) } : {}, turnstileToken ? { turnstileToken: String(turnstileToken) } : {})), signal: ctrl ? ctrl.signal : undefined }); }
     finally { if (timer) clearTimeout(timer); }
-    if (res.status === 404 || res.status === 403 || res.status === 503) return { off: true };   // the route is there only once team 2 switches it on
     let body = null;
     try { body = await res.json(); } catch (e) { body = null; }
-    const code = body && body.error && typeof body.error === 'object' ? String(body.error.code || '') : String((body && (body.code || body.error)) || '');
-    if (res.status === 429 || (body && body.limited === true) || /limit|resting|quota|cap/i.test(code)) return { limit: true, text: serverWords(body) };
+    const code = String((body && (body.code || (body.error && typeof body.error === 'object' ? body.error.code : ''))) || '');
+    const check = { check_failed: 'failed', check_unavailable: 'unavailable', wrong_address: 'wrong_address' }[code.toLowerCase()];
+    if (check) return { check };
+    if (res.status === 404 || res.status === 403 || res.status === 503) return { off: true };   // the route is there only once team 2 switches it on
+    if (/^busy$/i.test(code)) return { limit: true, kind: 'busy', text: null };
+    if (/daily|limit|resting|quota|cap/i.test(code) || (body && body.limited === true)) return { limit: true, kind: 'daily', text: serverWords(body) };
+    if (res.status === 429) return { limit: true, kind: 'pace', text: null };
     if (!res.ok || !body || body.success === false || typeof body.reply !== 'string') {
       if (body && body.error && /disabled|not enabled|off/i.test(String(body.error.code || body.error.message || body.error))) return { off: true };
       throw Object.assign(new Error('no answer'), { status: res.status });
@@ -140,7 +155,8 @@
     /** Ask the service whether it is on (no question sent); onService(state) when the answer changes it. Resolves 'online' | 'offline'. */
     async checkService() {
       const run = this.serviceRun = (this.serviceRun || 0) + 1;
-      const state = await serviceStatus({ url: this.opts.url, enabled: this.opts.enabled !== false, fetch: this.fetch, timeoutMs: this.opts.serviceTimeoutMs });
+      const state = await serviceStatus({ url: this.opts.url, enabled: this.opts.enabled !== false, fetch: this.fetch, timeoutMs: this.opts.serviceTimeoutMs,
+        onConfig: body => { this.config = body; } });
       if (run === this.serviceRun) this.setService(state);
       return state;
     }
@@ -161,6 +177,32 @@
 
     changed() { if (this.onChange) this.onChange(this.items); }
 
+    /** The human check the server asks for (its config's turnstile, required true), or null: then no token is sent and the plug-in never loads. */
+    async humanCheck() {
+      // a panel checks the service when it opens; if no answer came yet, read the config once more, quietly (the dot is left as it is)
+      if (this.config === undefined && this.opts.enabled !== false) {
+        await serviceStatus({ url: this.opts.url, enabled: true, fetch: this.fetch, timeoutMs: this.opts.serviceTimeoutMs, onConfig: body => { this.config = body; } });
+      }
+      const t = this.config && this.config.turnstile;
+      return t && t.required === true && t.siteKey ? { siteKey: String(t.siteKey), action: String(t.action || 'ask-giddy') } : null;
+    }
+
+    /** One question, with a fresh token when the server asks for one; a failed check gets one new token and one more try. */
+    async askChecked(text) {
+      const plain = { url: this.opts.url, enabled: this.opts.enabled !== false, fetch: this.fetch, message: text, sessionId: sessionId(this.store, this.opts.rand), place: this.opts.place };
+      const need = await this.humanCheck();
+      if (!need) return ask(plain);
+      const guard = this.opts.turnstile || root.GiddyTurnstile;
+      if (!guard || typeof guard.token !== 'function') return { check: 'unavailable' };   // the plug-in was left out: say so kindly, never "off"
+      let r = { check: 'failed' };
+      for (let tries = 0; tries < 2 && r.check === 'failed'; tries++) {
+        let token;
+        try { token = await guard.token(need); } catch (e) { return { check: 'unavailable' }; }
+        try { r = await ask(Object.assign({ turnstileToken: token }, plain)); } finally { if (guard.reset) guard.reset(); }   // one token per question
+      }
+      return r.check === 'failed' ? { check: 'unavailable' } : r;
+    }
+
     /** Ask one question. Resolves Giddy's answer (or the kind line that replaces it), or null when there was nothing to send or a question is still out. */
     async send(text) {
       text = String(text || '').trim();
@@ -172,8 +214,10 @@
       const started = Date.now();
       let item;
       try {
-        const r = await ask({ url: this.opts.url, enabled: this.opts.enabled !== false, fetch: this.fetch, message: text, sessionId: sessionId(this.store, this.opts.rand), place: this.opts.place });
-        if (r.limit) item = { who: 'giddy', text: r.text || this.words.resting, note: true };   // the service is on, just resting: the dot stays as it is
+        const r = await this.askChecked(text);
+        // the service is on, just pausing: the dot stays as it is
+        if (r.check) item = { who: 'giddy', text: r.check === 'wrong_address' ? this.words.failed : this.words.tryShortly, note: true };
+        else if (r.limit) item = { who: 'giddy', text: r.kind === 'busy' ? this.words.busy : r.kind === 'pace' ? this.words.slowDown : (r.text || this.words.resting), note: true };
         else {
           item = r.off ? { who: 'giddy', text: this.words.off, note: true } : { who: 'giddy', text: r.reply, links: r.links };
           this.setService(r.off ? 'offline' : 'online');   // a question's own answer says it too, at no extra cost
