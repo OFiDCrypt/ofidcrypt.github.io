@@ -30,7 +30,7 @@
       this.opts = opts;
       const Core = globalThis.GiddyChatCore;
       this.talk = new Core.Conversation({ url: opts.url, enabled: opts.enabled, fetch: opts.fetch, storage: opts.storage, rand: opts.rand, minThinkMs: opts.minThinkMs,
-        onChange: () => { if (this.isOpen) { this.render(); this.toEnd(); this.pin(); } } });
+        onChange: () => { if (this.isOpen) { this.render(); this.pin(); } } });
       this.words = this.talk.words;
     }
 
@@ -62,7 +62,10 @@
       this.typingRow = null;
       this.bubbles = [];
       this.linkChips = [];
+      this.groups = [];   // each line and its links, with a key that stays the same from one draw to the next (render moves them smoothly)
+      let n = 0;
       this.talk.items.forEach(item => {
+        const key = item.thinking ? 'typing' : n++ === 0 && item.text === this.talk.words.hello ? 'hello' : item, from = parts.length;
         const me = item.who === 'me', wrap = maxW - 2 * u(PAD_X), g = scene.add.graphics();
         if (item.thinking) {   // Giddy is answering: a small bubble with the three jumping dots (the same wave as ASKING)
           const s = this.typingSize(), ink = GB.Tokens.num(tk.ink || '#ffffff');
@@ -71,6 +74,7 @@
           parts.push(g, ...row.dots);
           this.wave(true, row);
           this.bubbles.push({ item, me: false, typing: true });
+          this.groups.push({ key, parts: parts.slice(from), y });
           y += s.h; above = y + u(2);
           y += u(GAP);
           return;
@@ -91,6 +95,7 @@
           b.chips.push(chip);
           y += u(6) + u(LINK_H); above = y + u(2);
         });
+        this.groups.push({ key, parts: parts.slice(from), y: b.y, grows: !me && item.at && !this.revealed.has(item) });
         y += u(GAP);
         if (!me && item.at && !this.revealed.has(item)) { this.revealed.add(item); if (Date.now() - item.at < REVEAL_WITHIN_MS) this.reveal(b); }
       });
@@ -98,9 +103,48 @@
       this.askChip = this.chip(this.cw / 2, y + u(4) + u(ASK_H) / 2, this.cw, u(ASK_H), this.words.ask, { on: !this.talk.busy, size: 13, onClick: () => this.ask() });
       this.askTop = y + u(4);
       this.askAbove = above;   // the underside of whatever sits just above ASK A QUESTION (the newest bubble or link), its line included
+      const askFrom = parts.length;
       parts.push(...this.askChip.parts, ...this.askingParts(this.askChip));
+      this.groups.push({ key: 'ask', parts: parts.slice(askFrom), y: this.askTop });
       this.contentH = y + u(4) + u(ASK_H);
       return parts;
+    }
+
+    /**
+     * Draw again after a change, smoothly (Madden, Dec 23: "the message bubbles need some sort of smooth transition"): every line that was there
+     * moves from where it was to its new place, and a new line eases in, fading up from a little below, both on the shared core's timing
+     * (GiddyChatCore.MOTION) and the core curve. An answer growing out of Giddy's dots does its own thing. With Motion effects off it simply redraws.
+     */
+    render() {
+      const before = new Map((this.groups || []).map(g => [g.key, g.y - (this.drawer && this.drawer.scroll || 0)]));
+      super.render();
+      if (!before.size) return;
+      this.toEnd();
+      this.settle(before);
+    }
+
+    settle(before) {
+      const scene = this.scene, M = (globalThis.GiddyChatCore && globalThis.GiddyChatCore.MOTION) || { enterMs: 260, risePx: 8, moveMs: 260 };
+      if (this.settleRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.settleRun);
+      this.settleRun = null;
+      if (!GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) return;
+      const scroll = this.drawer && this.drawer.scroll || 0, ease = GB.Drawer.ease || (v => v), rise = this.u(M.risePx);
+      const moves = [];
+      this.groups.forEach(g => {
+        const was = before.get(g.key);
+        if (was !== undefined) { const dy = was - (g.y - scroll); if (Math.abs(dy) > 0.5) moves.push({ g, dy, fade: false }); }
+        else if (!g.grows) moves.push({ g, dy: rise, fade: true });   // a new line: up from a little below, fading in (an answer grows out of the dots instead)
+      });
+      if (!moves.length) return;
+      moves.forEach(m => { m.base = new Map(); m.g.parts.forEach(o => m.base.set(o, { y: o.y, a: o.alpha === undefined ? 1 : o.alpha })); });
+      const run = this.settleRun = { t: 0 }, ms = Math.max(M.enterMs, M.moveMs);
+      const pose = t => moves.forEach(m => m.g.parts.forEach(o => {
+        const b = m.base.get(o), k = ease(Math.min(1, t * ms / (m.fade ? M.enterMs : M.moveMs)));
+        o.y = b.y + m.dy * (1 - k);
+        if (m.fade) o.setAlpha(b.a * k);
+      }));
+      pose(0);
+      scene.tweens.add({ targets: run, t: 1, duration: ms, ease: 'Linear', onUpdate: () => pose(run.t), onComplete: () => { if (this.settleRun === run) this.settleRun = null; pose(1); } });
     }
 
     get revealed() { return this._revealed || (this._revealed = new WeakSet()); }
@@ -230,8 +274,8 @@
 
     /**
      * The keyboard changed: the game moved up by `px` page pixels (where the keyboard lies over the page), view = { seenTop (game units), open }. With a
-     * keyboard up, the body slides until the newest bubble's underside sits at the top of the chat that can be seen, so ASKING is in full view under its
-     * own gap, empty chat or not (Madden, Dec 23); when the keyboard goes, it slides back.
+     * keyboard up, the body slides so ASKING is in full view: at the top under the newest line while the lines leave room, at the bottom under as many
+     * lines as fit once they fill the chat (Madden, Dec 23); when the keyboard goes, it slides back.
      */
     lifted(px, view = {}) {
       this.lift = px;
@@ -244,11 +288,16 @@
       const drawer = this.drawer, v = this.view || {};
       if (!drawer || !drawer.shiftBody) return;
       if (!v.open || this.askAbove === undefined) { if (drawer.shift) drawer.shiftBody(0); return; }
-      // the top of the chat that can be seen: the header line, or the top of the screen once the header has moved up out of sight. The underside of
-      // the newest bubble (or link) above ASK A QUESTION goes right there, so ASKING sits at the top with its own gap above it and no line showing.
-      const g = drawer.g || {}, top = Math.max(Number(v.seenTop) || 0, drawer.viewTop ? drawer.viewTop() : 0);
-      const at = (drawer.panel ? drawer.panel.y : 0) + (g.headH || 0) + (g.pad || 0) - (drawer.scroll || 0) + this.askAbove;
-      drawer.shiftBody(Math.round(top - at));
+      // What can be seen of the chat with a keyboard up: from the header line (or the top of the screen once the header has moved up out of sight)
+      // down to the Ask Giddy tab over the text box.
+      const g = drawer.g || {}, u = n => this.u(n), top = Math.max(Number(v.seenTop) || 0, drawer.viewTop ? drawer.viewTop() : 0);
+      const tab = drawer.headingSize ? drawer.headingSize.h : 0, bottom = (drawer.panel ? drawer.panel.y : 0) + (g.viewTop || 0) + (g.viewH || 0) - tab - u(8);
+      const origin = (drawer.panel ? drawer.panel.y : 0) + (g.headH || 0) + (g.pad || 0) - (drawer.scroll || 0);   // where the pieces' 0 is, unshifted
+      const askBottom = this.askTop + u(ASK_H);
+      // While the lines above leave room (the first few), the newest line's underside goes right to the top, so ASKING sits there under its own
+      // gap with no line showing. Once the lines fill what can be seen, ASKING sits at the bottom of it with as many lines as fit above it.
+      const full = askBottom >= bottom - top;
+      drawer.shiftBody(Math.round(full ? bottom - (origin + askBottom) : top - (origin + this.askAbove)));
     }
 
     /**
@@ -307,7 +356,7 @@
     }
 
     /** The drawer is away or shows another screen: put the text box away with it. */
-    release() { if (this.box) this.box.close(); this.stopReveal(); if (this.typingRow) this.wave(false, this.typingRow); super.release(); }   // nothing keeps moving behind a closed drawer
+    release() { if (this.box) this.box.close(); this.stopReveal(); if (this.typingRow) this.wave(false, this.typingRow); this.groups = null; super.release(); }   // nothing keeps moving behind a closed drawer
     close() { if (this.box) this.box.close(); super.close(); }
 
     /** A link from Giddy (always https; the core drops anything else) opens in a new tab. */

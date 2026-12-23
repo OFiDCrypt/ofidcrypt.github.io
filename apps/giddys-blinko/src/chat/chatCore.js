@@ -189,13 +189,16 @@
    * = how long the whole of it takes.
    */
   const TYPE_CPS = 45, TYPE_MAX_MS = 3500;
+  // How lines move when the chat changes, the same on every panel: a new line eases in (fading up from risePx below over enterMs) and the lines
+  // already there glide to their new places over moveMs.
+  const MOTION = { enterMs: 260, risePx: 8, moveMs: 260 };
   function typingMs(text) { return Math.min(TYPE_MAX_MS, Math.round(String(text || '').length / TYPE_CPS * 1000)); }
   function typed(text, ms) {
     const n = String(text || '').length, all = typingMs(text);
     return all <= 0 || ms >= all ? n : Math.max(0, Math.min(n, Math.floor(n * ms / all)));
   }
 
-  const GiddyChatCore = { Conversation, ask, cleanLinks, sessionId, newSessionId, watchKeyboard, typed, typingMs, TYPE_CPS, TYPE_MAX_MS, WORDS, MAX_CHARS, DEFAULT_URL };
+  const GiddyChatCore = { Conversation, ask, cleanLinks, sessionId, newSessionId, watchKeyboard, typed, typingMs, TYPE_CPS, TYPE_MAX_MS, MOTION, WORDS, MAX_CHARS, DEFAULT_URL };
   root.GiddyChatCore = GiddyChatCore;
   if (root.GBlinko) root.GBlinko.ChatCore = GiddyChatCore;
 })(globalThis);

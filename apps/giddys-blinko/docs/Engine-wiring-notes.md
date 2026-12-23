@@ -155,6 +155,13 @@ Madden, Dec 23 03:26 UTC ("This is the best one yet but we need an adjustment"):
 - **Giddy typing:** while an answer is coming, Giddy shows a small bubble with the same three jumping dots as ASKING. When the answer comes in, the dots fade (0.2 s) while the bubble grows to the answer's size (0.32 s, the core curve), the words type themselves out, then any link chips fade in. The pace is in the shared core so the site types at the same speed: `GiddyChatCore.typed(text, ms)` and `typingMs(text)`, 45 characters a second, never longer than 3.5 s. Answers carry `at` (when they came in) so a panel types each one once. With Motion effects off it all shows at once.
 - **After build 74 (Madden's check, Dec 23 03:40):** the "not switched on yet" and "try again" lines skipped all of this: they had no `at`, and a route that says no at once took the dots away before they could show. Now every reply, those lines included, carries `at` and types out the same way, and the dots show for at least 0.9 s (`minThinkMs`, core default `MIN_THINK_MS`). The "too long" line is not a reply and still shows at once.
 
+## Smooth lines, ASKING by room, Help row after build 75 (side branch `blinko-chat-smooth`, not live)
+
+Madden's screen recording, Dec 23 03:45 UTC (stills from its first 20 seconds):
+- **Smooth lines:** when the chat changes, every line that was there glides to its new place and a new line fades up from 8 px below (`ChatScreen.render` / `settle`, each line keyed so it is found again after a redraw). Timing in the shared core, `GiddyChatCore.MOTION` (260 ms each), on the core curve; Giddy's answer still grows out of the dots instead. Motion effects off: plain redraw.
+- **ASKING by room:** with a keyboard up, while the lines leave room (the first few), the newest line's underside goes to the top of what can be seen and ASKING sits under its gap. Once the lines fill what can be seen, ASKING sits at the bottom of it, just above the Ask Giddy tab, with as many lines as fit above it.
+- **Help:** the "Chat with Giddy" row shows on How to play only; the purple CHAT button stays on every page.
+
 ## Linking with Trip Sheet in one tap (side branch `blinko-link-apps`, team 2, not live)
 
 On the engine's link tokens (points-engine main: `POST /v1/link/token`, `/v1/link/preview`, `/v1/link/redeem` with `confirm`, `/v1/me/apps`, `DELETE /v1/me/apps/:id`).
