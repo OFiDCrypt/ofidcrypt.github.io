@@ -1,0 +1,279 @@
+{
+  "about": "Facts about Giddy's Blinko, written from the game's own files at each build. Plain game facts only: no prices, tokens or money advice.",
+  "game": "Giddy's Blinko",
+  "home": "https://blinko.giddys.ca/",
+  "version": "1.1.0",
+  "build": 87,
+  "characters": {
+    "playable": [
+      {
+        "id": "giddy",
+        "name": "Giddy",
+        "goal": "Get the bouncy balls to Giddy",
+        "drops": "bouncy balls"
+      },
+      {
+        "id": "buster",
+        "name": "Buster",
+        "goal": "Get the punching gloves to Buster",
+        "drops": "gloves"
+      },
+      {
+        "id": "rex",
+        "name": "Rex",
+        "goal": "Get the glowing bulbs to Rex",
+        "drops": "bulbs"
+      }
+    ],
+    "choose": "Swipe on the home screen to choose a character. Each has its own world and its own thing to drop."
+  },
+  "round": {
+    "win": "Catch 30 to win.",
+    "lose": "Lose 15 and the round is over.",
+    "tap": "Tap the sky at the top of the screen to drop one; the character slides along the ground to catch it."
+  },
+  "points": {
+    "perCatch": 10,
+    "timeBonus": "On a win, 10 points for each second under 60 seconds.",
+    "streak": {
+      "gapSeconds": 1,
+      "multipliers": [
+        {
+          "fromCatch": 8,
+          "times": 2
+        },
+        {
+          "fromCatch": 12,
+          "times": 3
+        },
+        {
+          "fromCatch": 16,
+          "times": 4
+        },
+        {
+          "fromCatch": 20,
+          "times": 5
+        }
+      ]
+    },
+    "coins": [
+      {
+        "name": "Gold coin",
+        "points": 500,
+        "rare": true
+      },
+      {
+        "name": "Silver coin",
+        "points": 50,
+        "rare": false
+      }
+    ],
+    "cards": "A card is worth its Power plus its Defense.",
+    "counted": "Only rounds the points engine has checked count toward an account. Without an account, scores stay on that phone (\"This phone only\")."
+  },
+  "cards": {
+    "total": 8,
+    "list": [
+      {
+        "id": "bahbreh",
+        "name": "Bahbreh",
+        "collection": "Challengers",
+        "rarity": "common",
+        "power": 450,
+        "defense": 375,
+        "points": 825
+      },
+      {
+        "id": "armoured",
+        "name": "Armoured Bahbreh",
+        "collection": "Challengers",
+        "rarity": "uncommon",
+        "power": 900,
+        "defense": 750,
+        "points": 1650
+      },
+      {
+        "id": "laine",
+        "name": "King Laine",
+        "collection": "Challengers",
+        "rarity": "rare",
+        "power": 1000,
+        "defense": 1000,
+        "points": 2000
+      },
+      {
+        "id": "hero-giddy",
+        "name": "Giddy",
+        "collection": "Heroes",
+        "rarity": "rare",
+        "power": 1000,
+        "defense": 1000,
+        "points": 2000
+      },
+      {
+        "id": "hero-buster",
+        "name": "Buster",
+        "collection": "Heroes",
+        "rarity": "uncommon",
+        "power": 750,
+        "defense": 900,
+        "points": 1650
+      },
+      {
+        "id": "hero-rex",
+        "name": "Rex",
+        "collection": "Heroes",
+        "rarity": "uncommon",
+        "power": 850,
+        "defense": 650,
+        "points": 1500
+      },
+      {
+        "id": "hero-grampa",
+        "name": "Grampa",
+        "collection": "Heroes",
+        "rarity": "common",
+        "power": 500,
+        "defense": 450,
+        "points": 950
+      },
+      {
+        "id": "hero-tokin-junior",
+        "name": "Tokin Junior",
+        "collection": "Heroes",
+        "rarity": "common",
+        "power": 375,
+        "defense": 450,
+        "points": 825
+      }
+    ],
+    "how": "Cards come out of crates during a round. They are kept in CARDS on the home screen."
+  },
+  "looks": {
+    "where": "The easel button on the home screen.",
+    "tabs": [
+      {
+        "tab": "CLASSIC",
+        "kind": "card back",
+        "from": "Giddy's Blinko",
+        "open": [
+          "Blinko Original"
+        ],
+        "comingSoon": [
+          "Royal violet",
+          "Lagoon",
+          "Sunset",
+          "Emerald",
+          "Candy",
+          "Rose gold",
+          "Aurora",
+          "Solar"
+        ]
+      },
+      {
+        "tab": "PARTNER",
+        "kind": "card back",
+        "from": "From Trip Sheet",
+        "open": [],
+        "comingSoon": [
+          "Original gold",
+          "Bronze",
+          "Ocean",
+          "Emerald",
+          "Rose",
+          "Violet",
+          "Ember",
+          "Graphite"
+        ]
+      },
+      {
+        "tab": "BLINKO",
+        "kind": "menu look",
+        "open": [
+          "Blinko Legacy"
+        ],
+        "comingSoon": []
+      }
+    ]
+  },
+  "settings": [
+    "Appearance: Dark, Light or Auto",
+    "Lite mode: switches off heavier effects on phones that struggle",
+    "Motion effects can be turned off"
+  ],
+  "help": [
+    {
+      "title": "HOW TO PLAY",
+      "rows": [
+        {
+          "lead": "Tap the sky!",
+          "text": "Drop a ball from the top of the screen. Giddy slides along the ground to catch it."
+        },
+        {
+          "lead": "Bounce it down",
+          "text": "Spinning bars and shelves send your balls flying. Aim for Giddy!"
+        },
+        {
+          "lead": "Catch 30 to WIN",
+          "text": "Be quick: a faster win earns a time bonus."
+        },
+        {
+          "lead": "Lose 15 and it's over",
+          "text": "Every popped ball costs a life."
+        }
+      ]
+    },
+    {
+      "title": "WATCH OUT",
+      "rows": [
+        {
+          "lead": "Spikes pop balls",
+          "text": "Spikes and the Armoured Bahbreh burst a ball in a red flash: a life gone!"
+        },
+        {
+          "lead": "Sheep make it harder",
+          "text": "Touch a Bahbreh and you need more balls to win with fewer lives. Tap one to hear it baa!"
+        },
+        {
+          "lead": "Hit the crates!",
+          "text": "Crates burst with balls, coins and cards. Good ones give an extra life and fewer to win. Some hide a sheep!"
+        }
+      ]
+    },
+    {
+      "title": "STREAKS!",
+      "rows": [
+        {
+          "lead": "Catch fast!",
+          "text": "Catch balls less than 1 second apart to build a streak."
+        },
+        {
+          "lead": "Balls on fire",
+          "text": "Keep it going: every ball burns brighter and pays more. Your best streak shows at the end."
+        }
+      ]
+    },
+    {
+      "title": "POINTS",
+      "rows": [
+        {
+          "lead": "Each ball: 10",
+          "text": "Streak balls pay 2x up to 5x."
+        },
+        {
+          "lead": "Silver coin: 50",
+          "text": "Rolls out of crates."
+        },
+        {
+          "lead": "Gold coin: 500",
+          "text": "Rare! The big prize."
+        },
+        {
+          "lead": "Cards: up to 2000",
+          "text": "Collect them all in CARDS."
+        }
+      ],
+      "foot": "Beat your best time and best score!"
+    }
+  ]
+}
