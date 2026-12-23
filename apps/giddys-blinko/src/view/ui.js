@@ -112,6 +112,19 @@
     },
 
     /** '#d81b9a' -> 0xd81b9a */
+    /**
+     * Ask Giddy's chat icon, a speech bubble with the three dots of someone typing, drawn into graphics `g` around (cx, cy) and `size` wide:
+     * the Help menu's Chat with Giddy tile and the drawer's purple CHAT button share it. fill / dots: colours (numbers).
+     */
+    chatIcon(g, cx, cy, size, fill, dots) {
+      const k = size / 32;
+      g.fillStyle(fill, 1).fillRoundedRect(cx - 16 * k, cy - 12 * k, 32 * k, 22 * k, 8 * k);
+      g.fillTriangle(cx - 9 * k, cy + 9 * k, cx - 1 * k, cy + 9 * k, cx - 11 * k, cy + 17 * k);   // the tail
+      g.fillStyle(dots, 1);
+      [-7, 0, 7].forEach(dx => g.fillCircle(cx + dx * k, cy - k, 2.4 * k));
+      return g;
+    },
+
     hex(color) { return typeof color === 'number' ? color : parseInt(String(color).replace('#', '').slice(0, 6), 16); },
 
     /** Draw the shared interface textures once (pills, card icon, portrait ring). */

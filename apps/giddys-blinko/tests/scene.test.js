@@ -1613,50 +1613,79 @@ test('the share picture is drawn from the share card only: rank, board, period, 
   assert.equal(GB.ShareArt.colours(null).acc, '#f5c542', "Blinko's own gold without tokens");
 });
 
-test('Ask Giddy: ASK GIDDY under the sync note\'s "?" turns the left drawer into the chat; ASK A QUESTION asks in the themed box and the answer comes in as a line with its link; switched off, it is not offered', async () => {
+test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left drawer with the purple CHAT button; ASK A QUESTION turns the button into the text box with the ASK GIDDY heading over it; switched off, it is not offered', async () => {
   const { scene } = setup({ accounts: true });
+  const L = scene.drawers.left, W = globalThis.GiddyChatCore.WORDS;
   const note = GB.SyncNote.describe({ source: 'phone', hasAccounts: true });
   scene.openSyncInfo(note);
   const chips = scene.notice.actionChips;
   assert.equal(chips.length, 2, 'sign in, then ASK GIDDY');
+  assert.equal(L.backLabel.text, 'CLOSE', 'the notice keeps CLOSE');
   press(chips[1].hit);
   const chat = scene.chat;
   assert.ok(chat instanceof GB.ChatScreen);
-  assert.ok(chat.isOpen && scene.drawers.left.screen === chat, 'in the same left drawer');
-  assert.ok(!scene.notice.isOpen);
+  assert.ok(chat.isOpen && L.screen === chat, 'in the same left drawer');
   assert.equal(chat.topic, 'sync-note', 'kept for later: the small "?" can become help for its own section');
-  assert.deepEqual(chat.bubbles.map(b => b.item.text), [globalThis.GiddyChatCore.WORDS.hello]);
-  let asked = null;
-  chat.opts.prompt = w => { asked = w; return Promise.resolve('how do I win?'); };
+  // Madden's design: the drawer keeps its title; the purple CHAT button takes CLOSE's place; no heading tab until a question is being typed
+  assert.equal(L.title.text, 'Ask Giddy');
+  assert.equal(L.headingT, 0);
+  assert.equal(L.backLabel.text, 'CHAT');
+  assert.equal(L.foot.fill, GB.CONFIG.chat.footer.fill, 'purple, the same in every theme');
+  assert.equal(L.foot.icon, 'chat');
+  assert.deepEqual(chat.bubbles.map(b => b.item.text), [W.hello]);
+  // ASK A QUESTION (and the CHAT button) turn the button into the text box; sending turns it back and the answer comes in
+  let box = null;
+  const realOpen = GB.ChatInput.open;
+  GB.ChatInput.open = o => { box = Object.assign({ open: true, close() { if (this.open) { this.open = false; o.onClose(); } } }, { o }); return box; };
   chat.talk.fetch = async () => ({ ok: true, status: 200, json: async () => ({ success: true, reply: 'Tap the sky to drop a ball.', links: [{ label: 'Help', url: 'https://GiddysBlinko.com/' }] }) });
   const opened = [];
   chat.opts.open = url => opened.push(url);
-  const answer = await chat.ask();
-  assert.equal(asked.title, 'Ask Giddy');
-  assert.equal(answer.text, 'Tap the sky to drop a ball.');
-  assert.deepEqual(chat.bubbles.map(b => [b.item.text, b.me]), [[globalThis.GiddyChatCore.WORDS.hello, false], ['how do I win?', true], ['Tap the sky to drop a ball.', false]]);
-  assert.equal(chat.linkChips.length, 1);
-  press(chat.linkChips[0].hit);
-  assert.deepEqual(opened, ['https://GiddysBlinko.com/']);
-  chat.opts.prompt = () => Promise.resolve(null);
-  assert.equal(await chat.ask(), null, 'CANCEL sends nothing');
-  chat.close();
-  // the Help menu's Chat with Giddy tile: the same drawer and the same conversation, with the arrow back to Help
+  try {
+    press(chat.askChip.hit);
+    assert.ok(box && box.open, 'the text box is up');
+    assert.equal(L.morphT, 1, 'the button became the box');
+    assert.equal(L.backLabel.alpha, 0);
+    assert.deepEqual(box.o.rect(), L.footRect(), 'laid over the button');
+    assert.equal(L.headingText.text, 'ASK GIDDY', 'the old question box\'s heading pops up over it');
+    assert.equal(L.headingT, 1);
+    assert.ok(L.heading.y < L.g.H - L.g.footH, 'above the footer line');
+    assert.equal(L.title.text, 'Ask Giddy', 'the drawer title stays');
+    box.o.onSend('how do I win?'); box.close();
+    assert.equal(L.morphT, 0, 'back to the CHAT button');
+    assert.equal(L.headingT, 0, 'and the heading goes back down');
+    await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
+    assert.deepEqual(chat.bubbles.map(b => [b.item.text, b.me]), [[W.hello, false], ['how do I win?', true], ['Tap the sky to drop a ball.', false]]);
+    assert.equal(chat.linkChips.length, 1);
+    press(chat.linkChips[0].hit);
+    assert.deepEqual(opened, ['https://GiddysBlinko.com/']);
+    press(L.backHit);
+    assert.ok(box.open, 'the CHAT button starts a question too');
+    chat.close();
+    assert.ok(!box.open, 'closing the drawer puts the box away');
+  } finally { GB.ChatInput.open = realOpen; }
+  // Help: the Chat with Giddy row is not a button; the purple CHAT button in CLOSE's place opens the same chat, with the arrow back to Help
   scene.openDrawerScreen('help');
-  assert.ok(scene.helpScreen.chatHit, 'the tile is on the page');
-  press(scene.helpScreen.chatHit);
-  assert.ok(scene.chat === chat && chat.isOpen && scene.drawers.left.screen === chat);
+  assert.ok(scene.helpScreen.chatRow, 'the row is on the page');
+  assert.equal(scene.helpScreen.chatHit, undefined, 'and not tappable, like the other Help rows');
+  assert.equal(L.backLabel.text, 'CHAT');
+  assert.equal(L.headingT, 0, 'no heading tab in Help');
+  press(L.backHit);
+  assert.ok(scene.chat === chat && chat.isOpen && L.screen === chat);
   assert.equal(chat.topic, 'giddys');
-  assert.equal(scene.drawers.left.returnTo, 'help');
+  assert.equal(L.returnTo, 'help');
   assert.equal(chat.bubbles.length, 3, 'the conversation is still there');
   chat.close();
+  scene.themeStore.open(scene.theme);
+  assert.equal(L.backLabel.text, 'CLOSE', 'every other drawer screen keeps CLOSE');
+  assert.equal(L.headingT, 0, 'and the heading tab went back down');
+  scene.themeStore.close();
   GB.CONFIG.chat.enabled = false;
   try {
     scene.openSyncInfo(note);
     assert.equal(scene.notice.actionChips.length, 1, 'no chat button');
     scene.notice.close();
-    scene.helpScreen.chatHit = null;
     scene.openDrawerScreen('help');
-    assert.equal(scene.helpScreen.chatHit, null, 'no Chat with Giddy tile either');
+    assert.equal(L.backLabel.text, 'CLOSE', 'Help keeps CLOSE');
+    assert.equal(scene.helpScreen.chatRow, null, 'and no Chat with Giddy row');
   } finally { GB.CONFIG.chat.enabled = true; }
 });

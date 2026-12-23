@@ -2,8 +2,12 @@
  * Ask Giddy in the game: the help chat in the left side drawer, in the game's own design (the drawer, its chips and the theme's tokens).
  * What it says and asks comes from the shared core (src/chat/chatCore.js, GiddyChatCore.Conversation), the same one the website draws as a sheet
  * out of its lower nav (the site's own liquidity/chat/site-panel.js). This class only draws: Giddy's lines on the left in a card with the theme's line colour, the
- * player's on the right filled with the accent, each link Giddy sends as a chip under its line, and ASK A QUESTION at the end, which opens the
- * game's own themed question box (the account dialogs' box, `prompt`). The drawer scrolls to the newest line after each change.
+ * player's on the right filled with the accent, each link Giddy sends as a chip under its line, and ASK A QUESTION at the end.
+ * Madden's design (Dec 22): the purple CHAT button takes CLOSE's place (`footer`, the same button as in Help). ASK A QUESTION, or the button itself,
+ * turns the button into the text box (GB.ChatInput over Drawer.footRect, with Drawer.setMorph), and the heading the old question box had (ASK GIDDY)
+ * pops up as a tab above the footer line over it (Drawer.setHeading), like Trip Sheet's Cabin keypad heading; both go back once the question is sent
+ * or put away. The drawer's own title stays in its header. The drawer scrolls to the newest line after each change. A host can pass `prompt`
+ * (words -> Promise<string|null>) to ask in its own box instead.
  */
 (function (GB) {
   'use strict';
@@ -23,6 +27,14 @@
     }
 
     get title() { return this.words.title; }
+    /** The footer button: the purple CHAT button; here a tap starts a question. */
+    get footer() { return ChatScreen.button(() => this.ask()); }
+
+    /** The purple CHAT button with the chat icon (CONFIG.chat.footer), for any drawer screen that offers Ask Giddy: Help and the chat itself. */
+    static button(onTap) {
+      const f = (GB.CONFIG.chat && GB.CONFIG.chat.footer) || {};
+      return { label: f.label || 'CHAT', icon: 'chat', fill: f.fill || '#7b5bd6', ink: f.ink || '#ffffff', onTap };
+    }
     get icon() { return 'ui/icon-help'; }
 
     /**
@@ -69,15 +81,36 @@
       return parts;
     }
 
-    /** ASK A QUESTION: the question box, then the question goes through the core (one at a time). */
+    /** ASK A QUESTION (or the CHAT button): the footer button turns into the text box; the question goes through the core (one at a time). */
     async ask() {
-      if (this.talk.busy || this.asking || typeof this.opts.prompt !== 'function') return null;
-      this.asking = true;
-      let text = null;
-      try { text = await this.opts.prompt(this.words); } finally { this.asking = false; }
-      if (!text || !String(text).trim()) return null;
-      return this.talk.send(text);
+      if (this.talk.busy || this.asking || this.box) return null;
+      if (typeof this.opts.prompt === 'function') {   // a host's own question box
+        this.asking = true;
+        let text = null;
+        try { text = await this.opts.prompt(this.words); } finally { this.asking = false; }
+        if (!text || !String(text).trim()) return null;
+        return this.talk.send(text);
+      }
+      return this.type();
     }
+
+    /** The footer button becomes the text box; it turns back once the question is sent or put away. null without a page (no box to show). */
+    type() {
+      const drawer = this.drawer, tk = this.tk || {}, f = ChatScreen.button();
+      if (!GB.ChatInput || !drawer || !drawer.footRect) return null;
+      drawer.setMorph(1);
+      drawer.setHeading(String(this.words.title).toUpperCase());   // the old question box's heading, now a tab over the text box
+      this.box = GB.ChatInput.open({ scene: this.scene, rect: () => drawer.footRect(), placeholder: this.words.placeholder, max: globalThis.GiddyChatCore.MAX_CHARS, send: this.words.send,
+        colours: { ink: tk.ink, acc: f.fill, onAcc: f.ink },
+        onSend: text => { this.talk.send(text); },
+        onClose: () => { this.box = null; drawer.setMorph(0); drawer.setHeading(''); } });
+      if (!this.box) { drawer.setMorph(0, false); drawer.setHeading('', false); }
+      return null;
+    }
+
+    /** The drawer is away or shows another screen: put the text box away with it. */
+    release() { if (this.box) this.box.close(); super.release(); }
+    close() { if (this.box) this.box.close(); super.close(); }
 
     /** A link from Giddy (always https; the core drops anything else) opens in a new tab. */
     follow(url) {
