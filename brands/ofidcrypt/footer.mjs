@@ -5,7 +5,8 @@
 // if a page is out of date). The docs (learn/src/build.mjs) and the blog (blog/src/render.mjs) call footerHtml()
 // when they build. Styles: .site-footer in liquidity/core.css.
 //
-// Social accounts: Madden's list (Dec 23): X, Facebook and LinkedIn only, one account per brand.
+// Social accounts: Madden's list (Dec 23): X, Facebook and LinkedIn only, one account per brand
+// (LinkedIn company/OFiDCrypt and company/giddys_ca confirmed by Madden, 09:42 UTC Dec 23).
 // An account left as null is not shown.
 
 export const BRANDS = {
@@ -18,7 +19,7 @@ export const BRANDS = {
     social: {
       x: { url: 'https://x.com/Giddys_CA', label: 'X @Giddys_CA' },
       facebook: null,   // no Giddy's Facebook page found yet
-      linkedin: null,   // no Giddy's LinkedIn page found yet
+      linkedin: { url: 'https://www.linkedin.com/company/giddys_ca', label: "LinkedIn Giddy's" },
     },
     columns: [
       ["Giddy's", [["Giddy's home", 'https://giddys.ca/'], ['Shop', 'https://shop.giddys.ca/'], ['Blinko', 'https://blinko.giddys.ca/'], ['Cards', 'https://giddys.ca/collectibles'], ['Tokens', 'https://giddys.ca/tokens']]],
