@@ -68,6 +68,7 @@
   // The dialogs' fade: the drawers' shade time (GB.Drawer.SPEC.SHADE_MS) and its curve (CSS ease), the card growing in from a touch smaller.
   const FADE_CURVE = 'ease', CARD_FROM = 0.96;
   const FADE_MS = (GB.Drawer && GB.Drawer.SPEC && GB.Drawer.SPEC.SHADE_MS) || 340;
+  const BUSY_MIN_MS = 900;   // a progress dialog shows at least this long before its result
 
   function domUi(getTokens) {
     const doc = globalThis.document;
@@ -82,8 +83,10 @@
         shade.setAttribute('role', 'dialog'); shade.setAttribute('aria-modal', 'true');
         const card = style(doc.createElement('div'), { width: '100%', maxWidth: '320px', boxSizing: 'border-box', background: P.card, border: `2px solid ${P.accent}`, borderRadius: '14px',
           padding: '18px 16px 16px', color: P.body, font: '14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', textAlign: 'center' });
-        card.appendChild(style(doc.createElement('div'), { color: P.head, font: 'bold 17px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', marginBottom: '8px' })).textContent = spec.title || '';
-        if (spec.body) card.appendChild(style(doc.createElement('div'), { marginBottom: '12px' })).textContent = spec.body;
+        const titleEl = card.appendChild(style(doc.createElement('div'), { color: P.head, font: 'bold 17px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', marginBottom: '8px' }));
+        titleEl.textContent = spec.title || '';
+        const bodyEl = spec.body || spec.busy ? card.appendChild(style(doc.createElement('div'), { marginBottom: '12px' })) : null;
+        if (bodyEl) bodyEl.textContent = spec.body || '';
         // the code itself: selectable (the page turns selection off for the game), and with a COPY button beside OK (spec.copy)
         if (spec.image) {   // a picture (a Blob) under the title: the share card
           const img = style(doc.createElement('img'), { display: 'block', width: '100%', height: 'auto', borderRadius: '10px', margin: '0 0 12px', border: `1px solid ${P.accent}` });
@@ -122,10 +125,11 @@
           setTimeout(() => shade.remove(), FADE_MS + 40);
           resolve({ ok, value: input ? input.value : '' });
         };
-        (spec.buttons || [{ label: 'OK', ok: true }]).forEach((b, i) => {
+        const addButtons = list => list.forEach((b, i) => {   // the last OK button is the filled one
+          const filled = b.ok && i === list.length - 1;
           const btn = style(doc.createElement('button'), { flex: '1', padding: '11px 8px', borderRadius: P.round ? '999px' : '10px', cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent',
             font: 'bold 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.06em',
-            border: `2px solid ${P.accent}`, background: b.ok && i === (spec.buttons || [0]).length - 1 ? P.accent : 'transparent', color: b.ok && i === (spec.buttons || [0]).length - 1 ? P.onAccent : P.accent });
+            border: `2px solid ${P.accent}`, background: filled ? P.accent : 'transparent', color: filled ? P.onAccent : P.accent });
           btn.type = 'button'; btn.textContent = b.label;
           if (b.copy) {   // copies the code and stays open; where the clipboard is refused, the code is selected for a long press instead
             btn.addEventListener('click', e => {
@@ -139,6 +143,22 @@
           } else btn.addEventListener('click', e => { e.stopPropagation(); done(!!b.ok); });
           row.appendChild(btn);
         });
+        if (spec.busy) {
+          // A progress dialog (ui.progress): a turning ring in place of the buttons until finish() puts the result and an OK button in the same card.
+          const ring = row.appendChild(style(doc.createElement('div'), { width: '26px', height: '26px', margin: '4px auto', boxSizing: 'border-box', borderRadius: '50%',
+            border: `3px solid ${P.accent}`, borderTopColor: 'transparent' }));
+          ring.setAttribute('aria-hidden', 'true');
+          if (typeof ring.animate === 'function') ring.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 900, iterations: Infinity });
+          const openedAt = Date.now();
+          spec.handle.finish = next => {   // shown at least BUSY_MIN_MS, so "Syncing" can be read before the summary replaces it
+            setTimeout(() => {
+              if (closed) return;
+              titleEl.textContent = next.title || ''; bodyEl.textContent = next.body || '';
+              row.textContent = ''; addButtons([{ label: next.ok || 'OK', ok: true }]);
+              live.textContent = `${next.title || ''}. ${next.body || ''}`;   // screen readers hear the result
+            }, Math.max(0, BUSY_MIN_MS - (Date.now() - openedAt)));
+          };
+        } else addButtons(spec.buttons || [{ label: 'OK', ok: true }]);
         card.appendChild(row); shade.appendChild(card);
         live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); shade.appendChild(live);
         ['pointerdown', 'touchstart', 'mousedown'].forEach(t => shade.addEventListener(t, e => e.stopPropagation()));
@@ -152,6 +172,8 @@
       });
     }
     return {
+      /** A dialog that waits (a turning ring, no buttons): -> { finish({ title, body, ok }) } turns it into a plain result with an OK button. */
+      progress: ({ title, body }) => { const handle = { finish() {} }; open({ title, body, busy: true, handle }); return handle; },
       confirm: ({ title, body, ok, cancel }) => open({ title, body, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
       prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits }) => open({ title, body, input: placeholder || 'CODE', text, value, max, email, digits, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
       share: ({ title, body, image, ok, cancel }) => open({ title, body, image, buttons: [{ label: cancel || 'CLOSE', ok: false }, { label: ok || 'SHARE', ok: true }] }).then(r => r.ok),
@@ -175,7 +197,10 @@
     const setTimer = opts.setTimeout || (typeof setTimeout === 'function' ? setTimeout.bind(globalThis) : () => 0);
     const backing = opts.storage || (() => { try { return globalThis.localStorage || null; } catch (e) { return null; } })();
 
-    let state = { playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null, choice: null };   // lastProfile: the account as last synced, shown while offline; choice: a card back or look picked but not saved on the account yet
+    // lastProfile, lastOpen, lastCatalog, boards: the account as last synced (its numbers, what is open, the prices, the leaderboards seen), shown while offline;
+    // choice: a card back or look picked but not saved on the account yet
+    const fresh = () => ({ playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null, lastOpen: null, lastCatalog: null, boards: {}, choice: null });
+    let state = fresh();
     try { const raw = backing && backing.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) { /* unreadable: start clean */ }
     const save = () => { try { if (backing) backing.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked: the account still works this visit */ } };
 
@@ -185,7 +210,7 @@
     let refreshing = null;
     let flushing = false;
     let stopped = false;
-    let catalogCache = null;     // { at, data, read }: the engine's catalog, read once a minute at most
+    let catalogCache = state.lastCatalog ? { at: 0, data: null, read: state.lastCatalog } : null;   // { at, data, read }: the engine's catalog, read once a minute at most (the last read until then)
     let heldTold = false;        // the "points arrive after the next update" note is shown once a visit
     let capNote = '';            // set when the engine has no counted rounds to give today
     let shown = null;            // the profile the game shows (fresh from the engine, or the last synced one)
@@ -205,9 +230,19 @@
       if (game && typeof game.setSyncing === 'function') game.setSyncing(!!on);
     }
 
+    /** True when the phone itself says it has no signal (the engine may also just be out of reach: `offline` then says so). */
+    const noSignal = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+    const hasKey = () => !!(state.playerKey || state.refreshToken);
+
+    /** The points the rounds in the outbox earned on the phone (the engine replays each one and confirms the real number; the daily cap may lower it). */
+    const pendingPoints = () => state.outbox.reduce((n, o) => { const p = o.event && o.event.data ? +o.event.data.points : 0; return n + (p > 0 ? p : 0); }, 0);
+
     function pushProfile() {
-      if (game && shown) game.setProfile(Object.assign({}, shown, { offline, pending: state.outbox.length }));
+      if (game && shown) game.setProfile(Object.assign({}, shown, { offline, pending: state.outbox.length, pendingPoints: pendingPoints() }));
     }
+
+    /** Run fn once the player is on the home screen (now, or after the round and its results): no dialog ever covers a round. */
+    const whenHome = fn => (game && typeof game.whenHome === 'function' ? game.whenHome(fn) : fn());
 
     // ---- talking to the engine ----
 
@@ -251,7 +286,7 @@
 
     /** Forget this phone's account (a deleted account, or a key the engine no longer knows): back to a guest. */
     function forget() {
-      state = { playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null, choice: null };
+      state = fresh();
       access = null; me = null; shown = null; offline = false; save();
       if (game) { game.setProfile(null); game.setUnlocked([]); game.setThemes({ unlocked: [], selected: 'classic/original', prices: {} }); }
     }
@@ -326,15 +361,20 @@
       profile.syncedAt = now();
       shown = profile; offline = false;
       setSyncing(false);   // the account's numbers are here
-      state.lastProfile = profile; save();   // kept on the phone, so the account's numbers still show offline ("Last synced")
-      if (game) {
-        const open = openLists(m);
-        pushProfile();
-        game.setUnlocked(open.characters);
-        if (typeof game.setCharacterPrices === 'function') game.setCharacterPrices(characterPrices());
-        game.setThemes({ unlocked: open.themes, selected: typeof m.cardBackTheme === 'string' ? resolveId(m.cardBackTheme) : undefined,
-          menuTheme: m.menuTheme === 'blinko/legacy' ? 'legacy' : undefined, prices: priceList() });
-      }
+      const open = openLists(m);
+      state.lastProfile = profile;   // kept on the phone with what is open, so the account's numbers still show offline ("Last synced")
+      state.lastOpen = { characters: open.characters, characterPrices: characterPrices(), themes: open.themes, prices: priceList(),
+        selected: typeof m.cardBackTheme === 'string' ? resolveId(m.cardBackTheme) : undefined, menuTheme: m.menuTheme === 'blinko/legacy' ? 'legacy' : undefined };
+      save();
+      if (game) { pushProfile(); paintOpen(state.lastOpen); }
+    }
+
+    /** What is open and what the locked things cost: from the engine now, or as last synced while offline (so owned characters never show a padlock offline). */
+    function paintOpen(o) {
+      if (!game || !o) return;
+      game.setUnlocked(o.characters || []);
+      if (typeof game.setCharacterPrices === 'function') game.setCharacterPrices(o.characterPrices || {});
+      game.setThemes({ unlocked: o.themes || [], selected: o.selected, menuTheme: o.menuTheme, prices: o.prices || {} });
     }
 
     async function refreshMe() { const m = await request('GET', '/v1/me'); apply(m.me || m); return me; }
@@ -371,7 +411,7 @@
     /** The catalog (prices and what is owned), read at most once a minute; a failed read keeps the last good one. */
     async function loadCatalog(force) {
       if (!force && catalogCache && now() - catalogCache.at < 60000) return catalogCache;
-      try { const data = await request('GET', '/v1/catalog'); catalogCache = { at: now(), data, read: readCatalog(data) }; }
+      try { const data = await request('GET', '/v1/catalog'); catalogCache = { at: now(), data, read: readCatalog(data) }; state.lastCatalog = catalogCache.read; save(); }
       catch (e) { /* no connection: the game keeps what it has */ }
       return catalogCache;
     }
@@ -462,7 +502,9 @@
     async function unlock(data) {
       const asked = data && data.id;
       if (!asked) return;
-      if (!signedIn()) {
+      if (!signedIn() && hasKey() && !noSignal()) await restore();   // this phone has an account that is still being fetched: wait for it rather than offering a new one
+      if (!signedIn() || noSignal()) {
+        if (hasKey() || noSignal()) { await ui.show(offlineUnlockNote(data)); return; }   // offline, or the account is out of reach: say so (never "start an account")
         if (await ui.confirm({ title: 'Play for points first', body: 'Points unlock characters and card backs. Start an account on this phone?', ok: 'PLAY FOR POINTS', cancel: 'LATER' })) await startAccount();
         return;
       }
@@ -484,6 +526,24 @@
         if (e.status === 402) { const b = (e.body && e.body.error) || e.body || {}; await ui.show({ title: 'Not enough points yet', body: b.price && b.points !== undefined ? `${name} costs ${num(b.price)} points. You have ${num(b.points)}.` : 'Keep playing to earn more points.' }); }
         else await ui.show({ title: 'Not unlocked', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' });
       }
+    }
+
+    /**
+     * The note for a locked character or card back tapped while the account cannot be reached: offline (no signal) or the points server not answering.
+     * It names the item and, from the last sync, its price and the points the account had, so the player knows where they stand.
+     */
+    function offlineUnlockNote(data) {
+      const id = resolveId(data.id), read = catalogCache && catalogCache.read, item = read && read.items[id];
+      const name = data.name || (item && item.name) || (String(id).split('/').pop().replace(/^./, c => c.toUpperCase()));
+      const price = item && typeof item.price === 'number' ? item.price : null;
+      const have = shown && typeof shown.points === 'number' ? shown.points : null;
+      if (!hasKey()) return { title: 'You\u2019re offline', body: 'Points unlock characters and card backs. Starting an account needs a connection, so try again once the phone is back online.' };
+      const where = price !== null && have !== null
+        ? (have >= price ? ` It costs ${num(price)} points, and your account had ${num(have)} at the last sync.` : ` It costs ${num(price)} points. Your account had ${num(have)} at the last sync, ${num(price - have)} short.`)
+        : '';
+      return noSignal()
+        ? { title: 'You\u2019re offline', body: `Unlocking ${name} spends points from your account, so it needs a connection.${where} Your points are safe. Try again once the phone is back online.` }
+        : { title: 'Can\u2019t reach your account', body: `The points server isn\u2019t answering, so ${name} can\u2019t be unlocked just now.${where} Try again in a moment.` };
     }
 
     // ---- share my rank: a picture with the leaderboard name, rank (or level) and points only, sent to the phone's share sheet ----
@@ -609,7 +669,7 @@
     function onEvent(evt) {
       if (!evt || evt.type !== 'round_ended' || !evt.roundId || !state.issued[evt.roundId]) return;   // practice rounds and other events: nothing to send
       if (state.outbox.some(o => o.roundId === evt.roundId)) return;
-      state.outbox.push({ roundId: evt.roundId, event: evt, addedAt: now() });
+      state.outbox.push({ roundId: evt.roundId, event: evt, addedAt: now(), waited: offline || noSignal() });   // waited: played offline, so its sending is reported
       save();
       pushProfile();   // "Points pending" until the engine confirms it
       flush().then(fetchTickets);
@@ -620,6 +680,8 @@
       if (flushing || !signedIn() || !state.outbox.length) return;
       flushing = true;
       let paid = false;
+      const waited = state.outbox.filter(o => o.waited).length;
+      const report = waited ? syncReport(waited) : null;   // rounds played offline: a syncing dialog, then a short summary (on the home screen)
       try {
         while (state.outbox.length && !stopped) {
           const item = state.outbox[0];
@@ -627,19 +689,58 @@
             const r = await request('POST', `/v1/rounds/${encodeURIComponent(item.roundId)}/result`, { event: item.event });
             state.outbox.shift(); save(); pushProfile();
             if (r && r.held === true) {   // 202: this game version is new to the engine. It keeps the round and pays when it adds the version, so it leaves the outbox now
-              if (!heldTold) { heldTold = true; ui.show({ title: 'Points on the way', body: 'This round is saved. Its points arrive after the next update.' }); }
+              if (report && item.waited) report.held++;
+              else if (!heldTold) { heldTold = true; whenHome(() => ui.show({ title: 'Points on the way', body: 'This round is saved. Its points arrive after the next update.' })); }
               continue;
             }
             paid = true;
+            if (report && item.waited) report.sent++;
             if (me && me.profile && typeof r.points === 'number') { me.profile.points = r.points; apply(me); }
           } catch (e) {
-            if ([400, 404, 409, 410, 422].includes(e.status)) { state.outbox.shift(); save(); pushProfile(); continue; }   // this round will never count: stop retrying it
+            if ([400, 404, 409, 410, 422].includes(e.status)) { if (report && item.waited) report.dropped++; state.outbox.shift(); save(); pushProfile(); continue; }   // this round will never count: stop retrying it
+            state.outbox.forEach(o => { o.waited = true; }); save();   // not sent this time: when they do go, the player hears about it
             if (e.status === 429) setTimer(() => flush(), Math.max(5, e.retryAfter || 30) * 1000);
             break;   // no connection, the server is busy, or the session ended: the round stays in the outbox
           }
         }
       } finally { flushing = false; }
       if (paid) { try { await refreshMe(); } catch (e) { /* the points above are already shown */ } }
+      if (report) report.end(state.outbox.length);
+    }
+
+    // ---- the sync report: what a send of offline rounds did, said once the player is on the home screen ----
+
+    const accountPoints = () => (me && me.profile && typeof me.profile.points === 'number' ? me.profile.points : shown && typeof shown.points === 'number' ? shown.points : null);
+    const roundsWord = n => `${num(n)} round${n === 1 ? '' : 's'}`;
+
+    /**
+     * Begun when a send starts with rounds played offline. On the home screen a "Syncing" dialog shows at once (in a round, it waits for the
+     * home screen), and turns into the summary when the send ends. A dialog layer without progress() shows the summary alone.
+     */
+    function syncReport(count) {
+      const rep = { count, sent: 0, held: 0, dropped: 0, left: 0, before: accountPoints(), done: false, home: false, box: null };
+      whenHome(() => {
+        rep.home = true;
+        if (rep.done) { ui.show(syncSummary(rep)); return; }
+        if (typeof ui.progress === 'function') rep.box = ui.progress({ title: 'Syncing', body: `Sending ${roundsWord(count)} played offline\u2026` });
+      });
+      rep.end = left => {
+        rep.done = true; rep.left = left;
+        if (rep.box) rep.box.finish(syncSummary(rep));
+        else if (rep.home) ui.show(syncSummary(rep));
+      };
+      return rep;
+    }
+
+    /** The summary: what was sent, what the points did, and anything still waiting or not counted. */
+    function syncSummary(rep) {
+      const after = accountPoints(), gained = rep.before !== null && after !== null ? after - rep.before : null, lines = [];
+      if (rep.sent) lines.push(`${roundsWord(rep.sent)} sent${gained > 0 ? `, +${num(gained)} points` : ''}.`);
+      if (rep.held) lines.push(`${roundsWord(rep.held)} saved for the next update. ${rep.held === 1 ? 'Its' : 'Their'} points arrive then.`);
+      if (rep.dropped) lines.push(`${roundsWord(rep.dropped)} could not count (too old or not accepted).`);
+      if (rep.left) lines.push(`${roundsWord(rep.left)} still waiting. ${rep.left === 1 ? 'It goes' : 'They go'} the next time the phone is online.`);
+      if (after !== null) lines.push(`You have ${num(after)} points.`);
+      return { title: rep.left ? 'Partly synced' : 'All synced', body: lines.join(' ') };
     }
 
     // ---- the hooks the game calls ----
@@ -660,13 +761,24 @@
       return chained ? chained(name, data) === true : false;
     }
 
+    const BOARD_ROWS_KEPT = 8;   // the rows the leaderboard screen shows: kept per board, metric and period for offline
+
+    /**
+     * The rows for the leaderboard screen. Each answer is kept on the phone; with no answer (no signal, the engine out of reach) the last one kept
+     * comes back as { rows, offline: true, syncedAt }, and the screen marks it as the standings from the last sync. Never seen on this phone: it throws.
+     */
     async function leaderboard(query) {
       query = query || {};
       const board = query.board === 'giddys' ? 'giddys' : 'blinko';   // 'giddys': every app's points together (points only)
       const metric = query.metric === 'time' && board === 'blinko' ? 'time' : 'points', period = query.period === 'week' ? 'week' : 'all';
-      const r = await request('GET', `/v1/leaderboards/${board}?metric=${metric}&period=${period}`);
+      const key = `${board}/${metric}/${period}`, kept = state.boards && state.boards[key];
+      let r;
+      try { r = await request('GET', `/v1/leaderboards/${board}?metric=${metric}&period=${period}`); }
+      catch (e) { if (e.status === 0 && kept) return { rows: kept.rows.slice(), offline: true, syncedAt: kept.at }; throw e; }
       const rows = Array.isArray(r) ? r.slice() : (r.rows || []).slice();
       if (r && r.you && !rows.some(x => x.isYou)) rows.push(Object.assign({}, r.you, { isYou: true }));
+      state.boards = Object.assign({}, state.boards, { [key]: { at: now(), rows: rows.slice(0, BOARD_ROWS_KEPT).map(x => ({ rank: x.rank, name: x.name, value: x.value, isYou: !!x.isYou })) } });
+      save();
       return rows;
     }
 
@@ -684,7 +796,7 @@
       game = g; stopped = false;
       tokensFn = () => (game && typeof game.tokens === 'function' ? game.tokens() : null);
       if (typeof addEventListener === 'function') { addEventListener('online', onOnline); addEventListener('offline', onOffline); }
-      if (!signedIn() && state.lastProfile && (state.playerKey || state.refreshToken)) { shown = state.lastProfile; pushProfile(); }   // the account as last synced, until the engine answers
+      if (!signedIn() && state.lastProfile && hasKey()) { shown = state.lastProfile; pushProfile(); paintOpen(state.lastOpen); }   // the account as last synced (numbers, unlocks, prices), until the engine answers
       restore().then(ok => { if (!ok && shown) { offline = true; pushProfile(); } });   // no answer: the last synced numbers stay, marked "Last synced"
       if (links && GB.LinkHash) GB.LinkHash.onToken((t, done) => links.accept(t).then(ok => { if (done) done(ok); }));   // a link from Trip Sheet waiting since load (or one that arrives later)
       return { stop };
