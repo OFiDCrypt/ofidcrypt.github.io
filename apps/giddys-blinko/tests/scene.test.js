@@ -1968,3 +1968,31 @@ test('Lite mode in Settings: one switch; on, its advanced rows appear under it w
   assert.equal(scene.settings.liteMode, true, 'one tap turns it on, with the presets');
   assert.equal(scene.settings.liteFps, 0);
 });
+
+test('light colour theme: Settings > Appearance DARK / LIGHT / AUTO; Blinko Legacy light uses Trip Sheet\'s light colours; the dark set never changes', () => {
+  const { scene } = setup();
+  const T = GB.Tokens, dark = T.legacy('#d81b9a');
+  assert.deepEqual(dark, { bg: '#120a24', card: '#1a0f33', ink: '#ffffff', mut: '#d8d0ee', line: '#f5c542', tan: '#3a1f6e', acc: '#d81b9a', accInk: '#ffffff', bad: '#ff8a8a', good: '#7dffa0', gz: '#f5c542', gzt: '#5a4410', gzs: '#f6e7a8', legacy: true }, 'dark unchanged');
+  const light = T.legacy('#d81b9a', true);
+  // Trip Sheet's Blinko Legacy light set (its theme store, build 655)
+  assert.deepEqual({ bg: light.bg, card: light.card, ink: light.ink, mut: light.mut, line: light.line, tan: light.tan }, { bg: '#f4effc', card: '#fbf8ff', ink: '#1a0f33', mut: '#5b4d80', line: '#9c7412', tan: '#e4d9f6' });
+  assert.equal(light.light, true);
+  assert.equal(T.menuTheme(scene), 'legacy');
+  delete scene.settings.appearance;
+  assert.equal(T.isLight(scene, 'legacy'), false, 'never chosen: Blinko Legacy stays dark');
+  scene.settings.appearance = 1;
+  assert.equal(T.current(scene).bg, '#f4effc', 'LIGHT');
+  scene.settings.appearance = 0;
+  assert.equal(T.current(scene).bg, '#120a24', 'DARK');
+  // choosing it in Settings repaints the drawers
+  let repainted = 0; const was = scene.drawers.recolour; scene.drawers.recolour = () => { repainted++; };
+  const ss = scene.settingsScreen; ss.open(scene.theme);
+  const row = ss.rows.find(r => r.key === 'appearance');
+  assert.equal(ss.switches.appearance.label.text, 'DARK');
+  ss.cycle(row);
+  assert.equal(scene.settings.appearance, 1);
+  assert.equal(repainted, 1, 'the drawers repaint in the light colours');
+  ss.cycle(row);
+  assert.equal(scene.settings.appearance, 2, 'AUTO follows the phone');
+  scene.drawers.recolour = was;
+});
