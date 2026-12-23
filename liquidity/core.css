@@ -1,6 +1,9 @@
 /* Liquidity core: layout, components and motion.
    No colours live here; every colour comes from the active brand pack. */
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+/* Page side margin. Matches the lower nav's 18px corner radius, so on a phone the edges of page content line up
+   with panels that slide out of the nav (they start where its corners stop curving, as in the Trip Sheet). */
+:root { --gutter: 18px; }
 html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
@@ -19,7 +22,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 h1, h2, h3 { line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
 p { margin: 0; }
 
-.wrap { width: min(1180px, 100% - 32px); margin-inline: auto; }
+.wrap { width: min(1180px, 100% - 2 * var(--gutter)); margin-inline: auto; }
 .section { padding-block: 56px; }
 .section-head { display: grid; gap: 8px; margin-bottom: 24px; max-width: 640px; }
 .section-head h2 { font-size: clamp(26px, 5vw, 38px); }
