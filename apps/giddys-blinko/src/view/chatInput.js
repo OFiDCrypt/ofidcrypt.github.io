@@ -2,7 +2,7 @@
  * Ask Giddy's text box in the game: the purple CHAT button in the drawer's footer turns into it (Drawer.setMorph) when the player taps ASK A QUESTION
  * or the button, and back again once the question is sent or put away. The canvas can't take typing, so the box is a small page element laid
  * exactly over the button (Drawer.footRect, through the camera and the canvas's place on the page): a text field and the send button, in the
- * theme's colours. The send button shows the enter-key icon (Madden, Dec 22) and has the same corner shape as the box it sits in: its corners
+ * theme's colours. The send button shows the enter-key icon (Tokin, Dec 22) and has the same corner shape as the box it sits in: its corners
  * follow the box's, less the gap between them, so the two curves run side by side.
  * It fades in with the morph and out the same way (MORPH_MS). Enter or ENTER sends; Escape, or leaving it empty, puts it away.
  * An iPhone lays its keyboard over the page (Android pushes the page up by itself): while the box is up, the shared core's watchKeyboard says how far
@@ -43,6 +43,7 @@
     const input = style(doc.createElement('input'), { flex: '1', minWidth: '0', height: '100%', border: '0', outline: 'none', background: 'transparent', color: c.ink || '#ffffff',
       font: '16px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', padding: '0' });
     input.type = 'text'; input.maxLength = opts.max || 500; input.placeholder = opts.placeholder || ''; input.autocomplete = 'off'; input.spellcheck = true; input.autocapitalize = 'sentences';
+    input.value = opts.value || '';   // what was typed before it was put away comes back
     input.setAttribute('aria-label', opts.placeholder || 'Question');
     const go = style(doc.createElement('button'), { flex: 'none', border: '0', padding: '0', display: 'flex', alignItems: 'center', justifyContent: 'center',
       background: c.acc || '#7b5bd6', color: c.onAcc || '#ffffff', cursor: 'pointer' });
@@ -101,8 +102,9 @@
       if (scene.scale && scene.scale.off) scene.scale.off('resize', replace);
       form.style.opacity = '0';   // fades out as the button comes back
       setTimeout(() => { if (form.parentNode) form.parentNode.removeChild(form); }, FADE_MS + 40);
+      const left = String(input.value || '');
       try { input.blur(); } catch (e) { /* gone */ }
-      if (opts.onClose) opts.onClose();
+      if (opts.onClose) opts.onClose(left);
     }
     form.addEventListener('submit', e => {
       e.preventDefault();
@@ -126,7 +128,7 @@
     form.style.opacity = '1';
     input.focus();   // inside the tap that opened it, so the phone shows its keyboard
     if (Core && Core.watchKeyboard) keys = Core.watchKeyboard({ bottom: () => { place(); return bottom; }, onLift: setLift, margin: 0, win });
-    return { close, form, input, place, setLift, get lift() { return lift; }, get open() { return !gone; } };
+    return { close, form, input, place, setLift, refresh: () => { if (!gone) replace(); }, get lift() { return lift; }, get open() { return !gone; } };
   }
 
   GB.ChatInput = { open, toPage, FADE_MS };

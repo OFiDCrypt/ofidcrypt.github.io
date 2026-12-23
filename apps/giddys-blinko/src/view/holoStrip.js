@@ -102,8 +102,10 @@
         if (!shown) return;
         const now = Date.now(), t = now < startAt ? 0 : (((now - startAt) % CYCLE_MS) / CYCLE_MS);
         if (t < REST) { if (!rest) { draw(null); rest = true; } return; }
+        const pace = GB.LiteMode ? GB.LiteMode.pace(scene, 40) : 40;   // Lite mode: CALM redraws less often, OFF leaves the strip at rest
+        if (pace === Infinity) { if (!rest) { draw(null); rest = true; } return; }
         rest = false;
-        if (now - last < 40) return; last = now;
+        if (now - last < pace) return; last = now;
         const e = (t - REST) / (1 - REST);
         draw(-0.08 + 1.38 * e * (2 - e));
       } });

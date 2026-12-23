@@ -60,10 +60,28 @@
   /**
    * BLINKO LEGACY: the game's original menu look, kept as a theme. Deep purple panels, white text, gold outlines and pill buttons in the character's own
    * colour (the look every menu had before the Liquidity UI drawers). `accent` is the character's menuButton colour.
+   * light: its light version (Tokin, Dec 23: "We should absolutely have a light mode ... We already built it for trip sheet"): the same colours Trip Sheet's
+   * Blinko Legacy uses in light mode (its theme store, build 655: lavender page, deep purple text, darker gold lines), so the two apps match. The dark set
+   * is never changed. Only `gzs` differs from Trip Sheet's: here it is text on the page (the theme store's captions), so it is a darker gold to read on lavender.
    */
-  function legacy(accent) {
+  const LEGACY_LIGHT = { bg: '#f4effc', card: '#fbf8ff', ink: '#1a0f33', mut: '#5b4d80', line: '#9c7412', tan: '#e4d9f6', accInk: '#ffffff', bad: '#b3261e', good: '#1b6b2a', gz: '#c9a24a', gzt: '#5a4410', gzs: '#7a5a10' };
+  function legacy(accent, light = false) {
     const acc = accent || '#d81b9a';
+    if (light) return { ...LEGACY_LIGHT, acc, legacy: true, light: true };
     return { bg: '#120a24', card: '#1a0f33', ink: '#ffffff', mut: '#d8d0ee', line: '#f5c542', tan: '#3a1f6e', acc, accInk: '#ffffff', bad: '#ff8a8a', good: '#7dffa0', gz: '#f5c542', gzt: '#5a4410', gzs: '#f6e7a8', legacy: true };
+  }
+
+  /**
+   * APPEARANCE (Settings: DARK, LIGHT or AUTO; settings.appearance 0, 1 or 2, Trip Sheet's Light / Dark / Auto choice): whether the menus and drawers
+   * use the light or the dark colours. Never chosen: Blinko Legacy stays dark (the game's own look) and the Liquidity look follows the phone, as before.
+   * The play area keeps each character's colours either way.
+   */
+  function isLight(scene, look) {
+    const a = scene && scene.settings ? scene.settings.appearance : undefined;
+    if (a === 1) return true;
+    if (a === 0) return false;
+    if (a === 2) return !Tokens.prefersDark();
+    return look === 'legacy' ? false : !Tokens.prefersDark();
   }
 
   const Tokens = {
@@ -73,10 +91,12 @@
     legacy,
     /** Which look the menus use: 'liquidity' (the core Gold look, the default) or 'legacy' (Blinko Legacy, the original purple menus). Set by the mount option `menuTheme`. */
     menuTheme(scene) { const b = scene && scene.bridge; if (b && typeof b.menuLook === 'function') return b.menuLook(); const o = b && b.options; return (o && o.menuTheme) || GB.CONFIG.menuTheme || 'legacy'; },
+    isLight,
     current(scene) {
-      if (Tokens.menuTheme(scene) === 'legacy') return legacy(scene && scene.theme && scene.theme.colors && scene.theme.colors.menuButton);
+      const look = Tokens.menuTheme(scene), light = isLight(scene, look);
+      if (look === 'legacy') return legacy(scene && scene.theme && scene.theme.colors && scene.theme.colors.menuButton, light);
       const id = scene && scene.bridge && scene.bridge.selectedTheme ? scene.bridge.selectedTheme() : '';
-      return Tokens.resolve({ dark: Tokens.prefersDark(), themeId: id });
+      return Tokens.resolve({ dark: !light, themeId: id });
     },
     /**
      * The colours of a dialog box over the game (the engine's dialogs, the "Leave this round?" box): from menu tokens t (with t.look, as host tokens() gives

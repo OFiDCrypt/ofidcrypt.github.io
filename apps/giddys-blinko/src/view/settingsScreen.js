@@ -33,7 +33,15 @@
       key: 'volume', label: 'Volume', choices: [['LOW', 0.3], ['MED', 0.65], ['HIGH', 1]],
       note: 'How loud the sound effects are.',
     },
+    {
+      key: 'appearance', label: 'Appearance', choices: [['DARK', 0], ['LIGHT', 1], ['AUTO', 2]],
+      note: 'Light or dark menus. AUTO follows the phone. The game itself keeps its colours.',
+      fallback: scene => (GB.Tokens.menuTheme(scene) === 'legacy' ? 0 : 2),   // never chosen: as before (Blinko Legacy dark, the Liquidity look follows the phone)
+    },
   ];
+
+  /** The rows to show: the game's own, then Lite mode's switch and (while it is on) its advanced rows, when that plug-in is loaded. */
+  const rowsFor = settings => ROWS.concat(GB.LiteMode ? GB.LiteMode.rows(settings) : []);
 
   class SettingsScreen extends GB.OverlayScreen {
     /** settings = the live settings object; save(settings) stores it. This is the right-hand drawer. */
@@ -52,7 +60,8 @@
       const cw = this.cw, pad = this.u(12), chipW = this.u(64), chipH = this.u(32), gap = this.u(10);
       const parts = [];
       let y = 0;
-      ROWS.forEach(row => {
+      this.rows = rowsFor(this.settings);
+      this.rows.forEach(row => {
         const name = this.say(pad, y + pad, row.label, { size: 16, bold: true, wrap: cw - 2 * pad - chipW - gap });
         const noteY = y + pad + (typeof name.height === 'number' ? name.height : this.u(20)) + this.u(4);
         const note = this.say(pad, noteY, row.note, { size: 13, color: 'mut', wrap: cw - 2 * pad - chipW - gap });
@@ -99,7 +108,7 @@
     }
 
     paint(key) {
-      const row = ROWS.find(r => r.key === key);
+      const row = (this.rows || rowsFor(this.settings)).find(r => r.key === key);
       if (row.choices) {
         const [label] = this.choiceOf(row);
         this.switches[key].setLabel(label).setOn(true);
@@ -109,9 +118,10 @@
       this.switches[key].setLabel(on ? 'ON' : 'OFF').setOn(on);
     }
 
-    /** The [label, value] pair nearest the saved value. */
+    /** The [label, value] pair nearest the saved value (Lite mode's rows start from its presets). */
     choiceOf(row) {
-      const v = typeof this.settings[row.key] === 'number' ? this.settings[row.key] : row.choices[1][1];
+      const fallback = row.fallback ? row.fallback(this.scene) : row.advanced && GB.LiteMode ? GB.LiteMode.PRESET[row.key] : row.choices[1][1];
+      const v = typeof this.settings[row.key] === 'number' ? this.settings[row.key] : fallback;
       return row.choices.reduce((best, c) => (Math.abs(c[1] - v) < Math.abs(best[1] - v) ? c : best));
     }
 
@@ -125,12 +135,15 @@
     }
 
     toggle(key) {
+      const row = (this.rows || rowsFor(this.settings)).find(r => r.key === key);
       this.settings[key] = !this.settings[key];
-      (ROWS.find(r => r.key === key).also || []).forEach(k => { this.settings[k] = this.settings[key]; });   // the other sound switches follow
+      (row.also || []).forEach(k => { this.settings[k] = this.settings[key]; });   // the other sound switches follow
+      if (key === 'liteMode' && GB.LiteMode) GB.LiteMode.switched(this.settings);   // first time on: the presets fill in
       this.save(this.settings);
+      if (key === 'liteMode') { this.render(); return; }   // its advanced rows appear or go
       this.paint(key);
       // The sound switch is silent when it turns the sound off and clicks when it turns it on (the button's own click would do the opposite).
-      if ((ROWS.find(r => r.key === key).also) && this.settings[key] && this.scene.sfx) this.scene.sfx.click();
+      if (row.also && this.settings[key] && this.scene.sfx) this.scene.sfx.click();
     }
   }
 

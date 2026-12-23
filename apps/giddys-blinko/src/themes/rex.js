@@ -51,16 +51,16 @@
 
     images: {
       ...GB.sharedImages,   // coins, cards, sheep and the chest are the same in every theme (see src/config.js)
-      background: 'assets/themes/rex/background.png',
+      background: 'assets/themes/rex/background.webp',
       skyZone: null,
-      ground: 'assets/themes/rex/ground.png',
-      stage: 'assets/themes/rex/stage.png',
-      hero: 'assets/themes/rex/avatar.png',
-      avatar: 'assets/themes/rex/avatar.png',
+      ground: 'assets/themes/rex/ground.webp',
+      stage: 'assets/themes/rex/stage.webp',
+      hero: 'assets/themes/rex/avatar.webp',
+      avatar: 'assets/themes/rex/avatar.webp',
       heroBase: null,   // the turntable is part of the animated hero now (turntable.png stays as the fallback picture)
-      ball: 'assets/themes/rex/bulb.png',
+      ball: 'assets/themes/rex/bulb.webp',
       bar: null,
-      platform: 'assets/themes/rex/platform.png',
+      platform: 'assets/themes/rex/platform.webp',
       spike: null,
     },
   };

@@ -39,7 +39,7 @@
   // A screen may put its own button in CLOSE's place (`screen.footer`: Help's and Ask Giddy's purple CHAT) and show a heading tab that pops up above the
   // footer line over it (setHeading: "Ask Giddy" with its green online dot while the player types a question), as Trip Sheet's Cabin keypad heading does: 15 px Arial at weight 800, 9 / 22 / 12 px padding, top corners 16,
   // a 2 px line border with no bottom edge, sliding up from behind the footer in 0.38 s on the core curve and back down the same way.
-  const HEADING_PX = 15, HEADING_WEIGHT = '800', HEADING_PAD = { x: 22, top: 9, bottom: 12 }, HEADING_RADIUS_PX = 16, HEADING_MS = 380;
+  const HEADING_PX = 15, HEADING_WEIGHT = '800', HEADING_PAD = { x: 22, top: 9, bottom: 12 }, HEADING_RADIUS_PX = 16, HEADING_MS = 380, HEADING_SWAP_MS = 240;   // swap: the words fade out, change, fade back in (half each way)
   const DOT_PX = 8, DOT_GAP_PX = 7;   // a heading's dot (Ask Giddy's green online dot), on the left of its text
   const SHIFT_MS = 320;   // the body sliding a piece into view (Ask Giddy's Asking... above an iPhone keyboard) and back
   const MORPH_MS = 220;   // the footer button turning into the text box (Ask Giddy) and back
@@ -148,7 +148,9 @@
     layout() {
       const scene = this.scene, u = px => this.u(px), left = this.side === 'left', view = GB.View, cfg = GB.CONFIG;
       const W = Math.min(u(MAX_PX), cfg.width * WIDTH_FRACTION), H = cfg.height + view.extra, bw = u(BORDER_PX), pad = u(PAD_PX);
-      const headH = view.inset + HEAD_U, footH = view.insetBottom + u(FOOT_PX) + u(STAMP_PX) + u(CARD_GAP_PX) + this.card.height(u);
+      const headH = view.inset + HEAD_U, fullFoot = view.insetBottom + u(FOOT_PX) + u(STAMP_PX) + u(CARD_GAP_PX) + this.card.height(u);
+      // with a phone keyboard up (setCompact) the footer keeps only the line, the button and the card's gap under it: the rest slides down out of the way
+      const tight = u(BORDER_PX) + u(PAD_PX) + u(BUTTON_PX) + u(CARD_GAP_PX), footH = fullFoot - (fullFoot - tight) * PANEL_EASE(this.compactT || 0);
       const before = this.g.W;
       this.g = { W, H, bw, pad, headH, footH, viewTop: headH, viewH: Math.max(1, H - headH - footH), x0: left ? pad : bw + pad, cw: W - bw - 2 * pad };
       const g = this.g;
@@ -274,8 +276,25 @@
     viewTop() { return this.panel.y + (this.g.headH || 0); }
 
     /**
+     * A phone keyboard is up (true) or gone (false): the footer card and stamp fade out and the footer slides down until only the line, the button and
+     * the card's 12 px gap under it are left, so the button (or the text box it became) sits as low as it can; back the same way, in SHIFT_MS on the
+     * core curve. The body's window grows with it. footWatch, if set, hears every step.
+     */
+    setCompact(on, animate = true) {
+      const scene = this.scene, to = on ? 1 : 0, from = this.compactT || 0;
+      this.setCardShown(!on, animate);
+      if (this.compactRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.compactRun);
+      this.compactRun = null;
+      const pose = v => { this.compactT = v; this.layout(); this.contentChanged(); if (this.footWatch) this.footWatch(); };
+      if (from === to) return;
+      if (!animate || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(to); return; }
+      const run = this.compactRun = { t: 0 };
+      scene.tweens.add({ targets: run, t: 1, duration: SHIFT_MS, ease: 'Linear', onUpdate: () => pose(from + (to - from) * run.t), onComplete: () => { if (this.compactRun === run) this.compactRun = null; pose(to); } });   // SHIFT_MS, the same as the lift and the slide, so a keyboard moves everything as one
+    }
+
+    /**
      * Fade the footer card and the studio stamp out (false) while a phone keyboard is up, and back in (true), in MORPH_MS on the core curve, the
-     * same both ways (Ask Giddy, Madden Dec 23: the text box then sits at the bottom of what can be seen, with the card's gap under it).
+     * same both ways (Ask Giddy, Tokin Dec 23: the text box then sits at the bottom of what can be seen, with the card's gap under it).
      */
     setCardShown(on, animate = true) {
       const scene = this.scene, parts = [...this.card.parts, this.stamp], to = on ? 1 : 0, from = this.cardAlpha === undefined ? 1 : this.cardAlpha;
@@ -301,22 +320,40 @@
       scene.tweens.add({ targets: run, t: 1, duration: HEADING_MS, ease: 'Linear', onUpdate: () => pose(from + (target - from) * PANEL_EASE(run.t)), onComplete: () => { if (this.headingRun === run) this.headingRun = null; pose(target); } });
     }
 
+    /**
+     * New words (and dot colour) for the heading tab while it is up, eased: the words and dot fade out, change, and fade back in over
+     * HEADING_SWAP_MS, half each way (Ask Giddy's Online / Offline, Tokin Dec 23). Instant while the tab is down or Motion effects are off.
+     */
+    retitleHeading(text, o = {}) {
+      text = String(text || '');
+      if (!text || (text === this.headingSpec && (o.dot || null) === this.headingDotColor)) return;
+      const scene = this.scene, parts = [this.headingText, this.headingDot].filter(p => p && p.setAlpha);
+      const apply = () => { this.headingSpec = text; this.headingDotColor = o.dot || null; this.headingText.setText(text); this.drawHeading(); };
+      if (this.retitleRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.retitleRun);
+      if (!(this.headingT > 0) || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { this.retitleRun = null; apply(); parts.forEach(p => p.setAlpha(1)); return; }
+      const run = this.retitleRun = { t: 0, swapped: false };
+      const at = t => { if (t >= 0.5 && !run.swapped) { run.swapped = true; apply(); } const a = PANEL_EASE(t < 0.5 ? 1 - 2 * t : 2 * t - 1); parts.forEach(p => p.setAlpha(a)); };
+      scene.tweens.add({ targets: run, t: 1, duration: HEADING_SWAP_MS, ease: 'Linear', onUpdate: () => at(run.t), onComplete: () => { at(1); if (this.retitleRun === run) this.retitleRun = null; } });
+    }
+
     /** The tab's shape around its own top-left corner: its size follows the heading's text. */
     drawHeading() {
       const g = this.headingShape, tk = this.tokens, u = px => this.u(px);
       if (!g || !g.clear || !tk) return;
       this.headingText.setFontSize(u(HEADING_PX) + 'px').setColor(tk.ink);
       const tw = typeof this.headingText.width === 'number' ? this.headingText.width : u(80), th = typeof this.headingText.height === 'number' ? this.headingText.height : u(18);
-      const dot = this.headingDotColor, dw = dot ? u(DOT_PX) + u(DOT_GAP_PX) : 0;
-      const w = tw + dw + 2 * u(HEADING_PAD.x), h = th + u(HEADING_PAD.top) + u(HEADING_PAD.bottom), r = u(HEADING_RADIUS_PX), bw = u(BORDER_PX);
+      // The words sit in the middle of the tab; a dot sits on its own in the left-hand margin, centred there (Tokin, Dec 23: "put the online offline
+      // status text in the centre and move the dot over right on the left space"). The margins grow by the dot's room on both sides so the words stay centred.
+      const dot = this.headingDotColor, mx = u(HEADING_PAD.x) + (dot ? (u(DOT_PX) + u(DOT_GAP_PX)) / 2 : 0);
+      const w = tw + 2 * mx, h = th + u(HEADING_PAD.top) + u(HEADING_PAD.bottom), r = u(HEADING_RADIUS_PX), bw = u(BORDER_PX);
       this.headingSize = { w, h };
       const radius = { tl: r, tr: r, bl: 0, br: 0 };
       g.clear().fillStyle(hexNum(tk.line), 1).fillRoundedRect(-w / 2, 0, w, h + bw, radius);   // the border, as a slightly bigger shape behind
       g.fillStyle(hexNum(tk.card), 1).fillRoundedRect(-w / 2 + bw, bw, w - 2 * bw, h + bw, { tl: Math.max(0, r - bw), tr: Math.max(0, r - bw), bl: 0, br: 0 });
-      this.headingText.setPosition(dw / 2, u(HEADING_PAD.top));   // the dot and the text centred together
+      this.headingText.setPosition(0, u(HEADING_PAD.top));   // the words centred on the tab
       if (this.headingDot.clear) {
         this.headingDot.clear();
-        if (dot) this.headingDot.fillStyle(hexNum(dot), 1).fillCircle(dw / 2 - tw / 2 - u(DOT_GAP_PX) - u(DOT_PX) / 2, u(HEADING_PAD.top) + th / 2, u(DOT_PX) / 2);
+        if (dot) this.headingDot.fillStyle(hexNum(dot), 1).fillCircle(-w / 2 + mx / 2, u(HEADING_PAD.top) + th / 2, u(DOT_PX) / 2);   // the middle of the left margin
       }
       this.placeHeading();
     }
@@ -360,7 +397,8 @@
       }
       this.setFoot(screen.footer || null);
       this.shiftBody(0, false);
-      this.setCardShown(true, false);
+      this.footWatch = null;
+      if (this.compactT) this.setCompact(false, false); else this.setCardShown(true, false);
       this.layout();
       this.root.setVisible(true);
       screen.tk = this.tokens; screen.cw = this.g.cw; screen.unit = this.upp;
@@ -410,6 +448,7 @@
       const edge = left ? this.panel.x + W : this.panel.x, tw = this.u(TAB_W_PX), hw = this.u(TAB_HIT_PX), cy = GB.View.centerY();
       this.tab.setPosition(left ? edge + tw / 2 : edge - tw / 2, cy);
       this.tabHit.setPosition(left ? edge + hw / 2 : edge - hw / 2, cy);
+      if (this.footWatch) this.footWatch();   // a page element laid over the footer (Ask Giddy's text box) moves with the drawer
     }
 
     /**

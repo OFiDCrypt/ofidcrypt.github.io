@@ -4,7 +4,12 @@
  * (mount options profile / onEvent / onAction / leaderboard / nextRound / serverUrl, and game.setProfile / setUnlocked / setThemes).
  * Spec: HOOKS.md and BLINKO-ENGINE-PLAN.md in OFiDCrypt/trip-sheet (branch duet-notes). The engine's routes live under /v1.
  *
- *   const engine = GB.EngineHost.create({ client: 'web' | 'ios' | 'android', onAction: previous hook (optional), storage, fetch, ui });
+ *   const engine = GB.EngineHost.create({ client: 'web' | 'ios' | 'android', onAction: previous hook (optional), storage, fetch, ui, accountsUrl });
+ *
+ * accountsUrl (or GB.CONFIG.engine.accountsUrl): the account service. When set, the Account drawer adds SIGN IN WITH EMAIL: a code emailed to
+ * the player signs in to the account service, which gives a 60-second token the points engine accepts (POST /v1/auth/account), so this phone's
+ * guest points join the account and the same email reaches them from any app. The account session is ended straight away; only the engine's
+ * session is kept, as with the other ways in. Without it nothing changes.
  *   const game = GiddysBlinko.mount(el, { ...options, ...engine.options });
  *   engine.attach(game);
  *
@@ -94,11 +99,14 @@
         }
         let input = null;
         if (spec.input) {
-          const plain = !!spec.text;   // a name, not a code: normal letters and a plainer face
+          const email = !!spec.email, digits = !!spec.digits;   // an email address (any case, full length) or a numeric code from an email
+          const plain = !!spec.text || email;   // a name or an email, not a code: normal letters and a plainer face
           input = style(doc.createElement('input'), { width: '100%', boxSizing: 'border-box', padding: '10px', margin: '0 0 14px', textAlign: 'center', background: P.field, color: P.ink,
             border: `2px solid ${P.accent}`, borderRadius: '10px', font: plain ? 'bold 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
             letterSpacing: plain ? '0' : '0.12em', textTransform: plain ? 'none' : 'uppercase' });
-          input.type = 'text'; input.maxLength = spec.max || (plain ? 20 : 12); input.placeholder = spec.input; input.autocomplete = 'off'; input.autocapitalize = plain ? 'words' : 'characters'; input.spellcheck = false;
+          input.type = email ? 'email' : 'text'; input.maxLength = spec.max || (email ? 254 : digits ? 6 : plain ? 20 : 12); input.placeholder = spec.input;
+          input.autocomplete = email ? 'email' : digits ? 'one-time-code' : 'off'; input.autocapitalize = email ? 'off' : plain ? 'words' : 'characters'; input.spellcheck = false;
+          if (email || digits) input.inputMode = email ? 'email' : 'numeric';
           if (spec.value) input.value = spec.value;
           input.setAttribute('aria-label', spec.title || 'Code');
           card.appendChild(input);
@@ -145,7 +153,7 @@
     }
     return {
       confirm: ({ title, body, ok, cancel }) => open({ title, body, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
-      prompt: ({ title, body, placeholder, ok, cancel, text, value, max }) => open({ title, body, input: placeholder || 'CODE', text, value, max, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
+      prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits }) => open({ title, body, input: placeholder || 'CODE', text, value, max, email, digits, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
       share: ({ title, body, image, ok, cancel }) => open({ title, body, image, buttons: [{ label: cancel || 'CLOSE', ok: false }, { label: ok || 'SHARE', ok: true }] }).then(r => r.ok),
       show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
     };
@@ -157,6 +165,7 @@
     opts = opts || {};
     const cfg = GB.CONFIG.engine || {};
     const base = String(opts.url || cfg.url || '').replace(/\/+$/, '');
+    const accountsUrl = String(opts.accountsUrl || cfg.accountsUrl || '').replace(/\/+$/, '');
     const client = cleanClient(opts.client);
     const doFetch = opts.fetch || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
     const now = opts.now || (() => Date.now());
@@ -184,6 +193,18 @@
     const signedIn = () => !!(me && me.profile && me.profile.id);
 
     /** Give the game the profile with what this phone knows now: offline (last synced) and how many counted rounds wait to be confirmed. */
+    /**
+     * The account's numbers are on their way (a sign-in, the start of a visit): the game's CARDS button spins instead of showing a count that may
+     * still be 0/8 (game.setSyncing). Ends when they arrive (apply) or the try ends; never longer than SYNC_MAX_MS.
+     */
+    const SYNC_MAX_MS = 15000;
+    let syncTimer = null;
+    function setSyncing(on) {
+      if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+      if (on) syncTimer = setTimeout(() => setSyncing(false), SYNC_MAX_MS);
+      if (game && typeof game.setSyncing === 'function') game.setSyncing(!!on);
+    }
+
     function pushProfile() {
       if (game && shown) game.setProfile(Object.assign({}, shown, { offline, pending: state.outbox.length }));
     }
@@ -211,6 +232,7 @@
     }
 
     function takeSession(ans) {
+      if (!ans.me) setSyncing(true);   // signed in: the account's numbers follow (apply ends the spinning)
       if (ans.accessToken) access = ans.accessToken;
       if (ans.refreshToken) state.refreshToken = ans.refreshToken;
       if (ans.playerKey) state.playerKey = ans.playerKey;
@@ -303,6 +325,7 @@
       profile.canShareRank = true;           // SHARE MY RANK (shareRank below)
       profile.syncedAt = now();
       shown = profile; offline = false;
+      setSyncing(false);   // the account's numbers are here
       state.lastProfile = profile; save();   // kept on the phone, so the account's numbers still show offline ("Last synced")
       if (game) {
         const open = openLists(m);
@@ -321,6 +344,13 @@
     /** Start of every visit (and when the phone is back online): sign in with what this phone kept. Never throws. */
     async function restore() {
       if (signedIn() && access) return true;
+      if (state.refreshToken || state.playerKey) setSyncing(true);   // an account to fetch: the CARDS button spins until its numbers arrive
+      const ok = await restoreNow();
+      if (!ok) setSyncing(false);
+      return ok;
+    }
+
+    async function restoreNow() {
       try {
         if (state.refreshToken) {
           try { await refresh(); }
@@ -358,6 +388,61 @@
       if (code.length !== LINK_CODE_LEN) { await ui.show({ title: 'Check the code', body: 'The code has 6 letters and numbers.' }); return; }
       try { takeSession(await request('POST', '/v1/link/redeem', { code })); afterSignIn(); await ui.show({ title: 'Signed in', body: 'Your Trip Sheet points are here now.' }); }
       catch (e) { await ui.show({ title: 'Code not accepted', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Codes last 10 minutes and work once. Make a new one in Trip Sheet.' }); }
+    }
+
+    // ---- sign in with an email account (the account service), joined to the points engine ----
+
+    async function accountCall(method, path, body, token) {
+      if (!doFetch || !accountsUrl) throw new EngineError(0, 'network', 'No connection');
+      const headers = { 'Content-Type': 'application/json', 'X-App': 'blinko', 'X-Client': client };
+      if (token) headers.Authorization = 'Bearer ' + token;
+      let res;
+      try { res = await doFetch(accountsUrl + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); }
+      catch (e) { throw new EngineError(0, 'network', 'No connection'); }
+      let json = null;
+      try { json = await res.json(); } catch (e) { /* no body */ }
+      if (res.ok) return json || {};
+      const err = (json && json.error) || {};
+      throw new EngineError(res.status, err.code, err.message, json);
+    }
+
+    const NO_CONNECTION = 'No connection. Try again when you are online.';
+
+    async function emailSignIn() {
+      const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true });
+      if (typed === null) return;
+      const email = String(typed).trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { await ui.show({ title: 'Check the email', body: 'That does not look like an email address.' }); return; }
+      try { await accountCall('POST', '/v1/auth/email/start', { email }); }
+      catch (e) { await ui.show({ title: 'Could not send the code', body: e.status === 0 ? NO_CONNECTION : (e.message || 'Try again in a moment.') }); return; }
+      let acct = null;
+      for (let tries = 0; tries < 3 && !acct; tries++) {
+        const c = await ui.prompt({ title: 'Check your email', body: `Type the 6-digit code we sent to ${email}.`, placeholder: '123456', ok: 'SIGN IN', digits: true });
+        if (c === null) return;
+        try { acct = await accountCall('POST', '/v1/auth/email/verify', { email, code: String(c).replace(/\D/g, '') }); }
+        catch (e) {
+          if (e.code === 'wrong_code' || e.code === 'bad_code') { await ui.show({ title: 'Code not accepted', body: e.message || 'Check the email and try again.' }); continue; }
+          await ui.show({ title: 'Not signed in', body: e.status === 0 ? NO_CONNECTION : (e.message || 'Try again in a moment.') }); return;
+        }
+      }
+      if (!acct) return;
+      try {
+        if (!access && (state.refreshToken || state.playerKey)) await restore();   // a guest with points on this phone: they join the account
+        const t = await accountCall('POST', '/v1/engine/token', {}, acct.accessToken);
+        const ans = await request('POST', '/v1/auth/account', { token: t.token });
+        state.playerKey = ans.playerKey || null;   // the email is the way back in now, not this phone's key
+        takeSession(ans);
+      } catch (e) {
+        await ui.show(e.code === 'account_has_player'
+          ? { title: 'This email already has points', body: 'Your email account has its own points. Sign in with it on a new phone, or use Link another app to join the two.' }
+          : { title: 'Not signed in', body: e.status === 0 ? NO_CONNECTION : 'The points server did not answer. Try again in a moment.' });
+        return;
+      } finally {
+        accountCall('POST', '/v1/auth/signout', {}, acct.accessToken).catch(() => {});   // only the engine's session stays on this phone
+      }
+      if (!me) { try { await refreshMe(); } catch (e) { /* filled by the next call */ } }
+      afterSignIn();
+      await ui.show({ title: 'Signed in', body: 'Your points now follow your email. Sign in with it in any of our apps.' });
     }
 
     async function showLinkCode() {
@@ -564,6 +649,7 @@
       if (name === 'sign-in') {
         if (data.provider === 'new') { startAccount(); return true; }
         if (data.provider === 'trip-sheet') { enterCode(); return true; }
+        if (data.provider === 'email' && accountsUrl) { emailSignIn(); return true; }
       } else if (name === 'link-code') { if (links) links.sheet(); else showLinkCode(); return true; }
       else if (name === 'delete-account') { deleteAccount(); return true; }
       else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
@@ -606,10 +692,11 @@
     function stop() { stopped = true; if (typeof removeEventListener === 'function') { removeEventListener('online', onOnline); removeEventListener('offline', onOffline); } }
 
     return {
-      options: { profile: null, accounts: true, onAction, onEvent, leaderboard, nextRound, serverUrl: base ? base + '/health' : undefined },
+      options: Object.assign({ profile: null, accounts: true, onAction, onEvent, leaderboard, nextRound, serverUrl: base ? base + '/health' : undefined },
+        accountsUrl ? { signInWith: ['new', 'email', 'trip-sheet'] } : {}),
       attach, stop,
       // exposed for the tests and for a store app's own wrapper
-      api: { request, restore, loadCatalog, toggleBoards, changeName, startAccount, enterCode, showLinkCode, deleteAccount, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client, links },
+      api: { request, restore, loadCatalog, toggleBoards, changeName, startAccount, enterCode, emailSignIn, showLinkCode, deleteAccount, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client, links },
     };
   }
 

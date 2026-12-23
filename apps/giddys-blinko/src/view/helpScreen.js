@@ -54,7 +54,7 @@
       this.data = this.pages(theme);
       this.drawn = false;
       // No arrow buttons: pages turn with a sideways swipe in the body (the dots show where you are).
-      this.titleText = this.say(cw / 2, u(18), '', { size: 16, bold: true, upper: false, ox: 0.5, oy: 0.5, align: 'center', color: this.tk && this.tk.legacy ? GOLD : 'ink' });   // the game's gold on the dark Legacy look; the theme's own ink on light ones, where gold would not read);
+      this.titleText = this.say(cw / 2, u(18), '', { size: 16, bold: true, upper: false, ox: 0.5, oy: 0.5, align: 'center', color: this.tk && this.tk.legacy ? (this.tk.light ? this.tk.line : GOLD) : 'ink' });   // the game's gold on the dark Legacy look; the theme's own ink on light ones, where gold would not read);
       this.dots = GB.ui.dots(this.scene, cw / 2, u(50), this.data.length, { radius: u(5), gap: u(16), color: GB.Tokens.num(tk.ink) });   // drawn shapes, so they look the same on iPhone and Android
       this.pageLayer = this.scene.add.container(0, u(70));
       const parts = [this.titleText, ...this.dots.parts, this.pageLayer];
@@ -124,7 +124,8 @@
         y += h;
       }
       if (page.foot) y += u(10);
-      const chat = this.scene.chatPanel ? this.scene.chatPanel() : null;   // Ask Giddy, when the chat is plugged in: the same row on every page
+      // Ask Giddy, when the chat is plugged in: its row on the first page, How to play, only (Tokin, Dec 23); the purple CHAT button is on every page
+      const chat = index === 0 && this.scene.chatPanel ? this.scene.chatPanel() : null;
       this.chatRow = null;
       if (chat) { const t = this.chatTile(y); pieces.push(t.group); y += t.height + u(10); }
       this.contentH = u(70) + y - u(10);
@@ -136,7 +137,7 @@
     }
 
     /**
-     * "Chat with Giddy": a row like the others (card, picture, bold line, muted line), not a button, like every Help row (Madden, Dec 22): the chat
+     * "Chat with Giddy": a row like the others (card, picture, bold line, muted line), not a button, like every Help row (Tokin, Dec 22): the chat
      * opens from the purple CHAT button that takes CLOSE's place in Help's footer (`footer`, drawn by the drawer). The picture is the chat icon.
      */
     chatTile(y) {
