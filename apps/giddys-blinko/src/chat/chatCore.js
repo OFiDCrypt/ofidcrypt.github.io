@@ -38,6 +38,8 @@
     thinking: 'Giddy is thinking\u2026',
     off: "Chat isn't switched on yet. Check back soon. The Help pages have the basics in the meantime.",
     resting: "Giddy is resting for today. Check back tomorrow. The Help pages have the basics in the meantime.",   // only when the server's own daily-limit answer has no words of its own
+    busy: "Giddy is still on your last question. One at a time, please.",   // the server is answering another question from this visitor (code busy)
+    slowDown: "That's a lot of questions at once. Slow down a little and try again in a minute.",   // the server's per-minute limit (429 with no code)
     failed: "Giddy couldn't answer just now. Check your connection and try again in a moment.",
     tooLong: `Please keep it to ${MAX_CHARS} characters.`,
     online: 'Online',     // the heading tab over the text box: Giddy's chat service is on and answering (green dot)
@@ -93,8 +95,11 @@
   }
 
   /**
-   * One question to the server. Resolves { reply, links }, { off: true } (switched off), { limit: true, text } (the server says this visitor or
-   * everyone has reached a limit, e.g. 50 a day each, 300 a day in all, 6 a minute: its own words when it sends some) or rejects (no answer).
+   * One question to the server. Resolves { reply, links }, { off: true } (switched off), { limit: true, kind, text } or rejects (no answer).
+   * Team 2's server (giddy-key-swaps, Dec 23) answers a limit with 429 and { success: false, error, message, code }: code 'daily_limit' (50 a day
+   * per visitor across Blinko and the site, 300 a day in all, the shared spend cap; its message says which, so text = that message) is kind
+   * 'daily'; code 'busy' (one question at a time) is kind 'busy'; no code is the 6-a-minute limit, kind 'pace'. Each panel shows its own words
+   * for busy and pace.
    * The text is trimmed and checked here too, so the server never gets an empty or over-long message. place says which app asked (the game's, the
    * site's own value), so the server answers about that app; each app's panel supplies it, the core never assumes one.
    */
@@ -111,8 +116,10 @@
     if (res.status === 404 || res.status === 403 || res.status === 503) return { off: true };   // the route is there only once team 2 switches it on
     let body = null;
     try { body = await res.json(); } catch (e) { body = null; }
-    const code = body && body.error && typeof body.error === 'object' ? String(body.error.code || '') : String((body && (body.code || body.error)) || '');
-    if (res.status === 429 || (body && body.limited === true) || /limit|resting|quota|cap/i.test(code)) return { limit: true, text: serverWords(body) };
+    const code = String((body && (body.code || (body.error && typeof body.error === 'object' ? body.error.code : ''))) || '');
+    if (/^busy$/i.test(code)) return { limit: true, kind: 'busy', text: null };
+    if (/daily|limit|resting|quota|cap/i.test(code) || (body && body.limited === true)) return { limit: true, kind: 'daily', text: serverWords(body) };
+    if (res.status === 429) return { limit: true, kind: 'pace', text: null };
     if (!res.ok || !body || body.success === false || typeof body.reply !== 'string') {
       if (body && body.error && /disabled|not enabled|off/i.test(String(body.error.code || body.error.message || body.error))) return { off: true };
       throw Object.assign(new Error('no answer'), { status: res.status });
@@ -173,7 +180,8 @@
       let item;
       try {
         const r = await ask({ url: this.opts.url, enabled: this.opts.enabled !== false, fetch: this.fetch, message: text, sessionId: sessionId(this.store, this.opts.rand), place: this.opts.place });
-        if (r.limit) item = { who: 'giddy', text: r.text || this.words.resting, note: true };   // the service is on, just resting: the dot stays as it is
+        // the service is on, just pausing: the dot stays as it is
+        if (r.limit) item = { who: 'giddy', text: r.kind === 'busy' ? this.words.busy : r.kind === 'pace' ? this.words.slowDown : (r.text || this.words.resting), note: true };
         else {
           item = r.off ? { who: 'giddy', text: this.words.off, note: true } : { who: 'giddy', text: r.reply, links: r.links };
           this.setService(r.off ? 'offline' : 'online');   // a question's own answer says it too, at no extra cost

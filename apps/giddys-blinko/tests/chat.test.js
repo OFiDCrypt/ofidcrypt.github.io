@@ -152,21 +152,35 @@ test('each question carries the app\'s place when the panel gives one (Blinko: "
 test('at a limit the chat shows the server\'s own "resting" words (or a kind default), never "not switched on", and the dot stays as it was', async () => {
   const limited = body => async () => ({ ok: false, status: 429, json: async () => body });
   const words = 'Giddy is resting for today and back tomorrow.';
-  assert.deepEqual(await C.ask({ url: 'u', enabled: true, fetch: limited({ success: false, error: { code: 'daily_limit', message: words } }), message: 'hi' }), { limit: true, text: words });
-  assert.deepEqual(await C.ask({ url: 'u', enabled: true, fetch: limited({ success: false, message: words }), message: 'hi' }), { limit: true, text: words });
-  assert.deepEqual(await C.ask({ url: 'u', enabled: true, fetch: limited({ success: false, error: 'rate_limited' }), message: 'hi' }), { limit: true, text: null }, 'a bare code is not shown');
+  assert.deepEqual(await C.ask({ url: 'u', enabled: true, fetch: limited({ success: false, error: { code: 'daily_limit', message: words } }), message: 'hi' }), { limit: true, kind: 'daily', text: words });
   const ok200 = async () => ({ ok: true, status: 200, json: async () => ({ success: false, limited: true, reply: words }) });
   assert.equal((await C.ask({ url: 'u', enabled: true, fetch: ok200, message: 'hi' })).text, words, 'a limit said in a 200 answer too');
 
-  const talk = new C.Conversation({ minThinkMs: 0, url: 'u', fetch: limited({ success: false, error: { code: 'daily_limit', message: words } }), storage: memory() });
+  const talk = new C.Conversation({ minThinkMs: 0, url: 'u', fetch: limited({ success: false, error: 'Too many questions', message: words, code: 'daily_limit' }), storage: memory() });
   talk.setService('online');
   const item = await talk.send('hello');
   assert.equal(item.text, words);
   assert.equal(item.note, true);
   assert.equal(talk.service, 'online', 'the service is on, just resting');
-  const bare = new C.Conversation({ minThinkMs: 0, url: 'u', fetch: limited({}), storage: memory() });
-  assert.equal((await bare.send('hello')).text, C.WORDS.resting);
+  const bare = new C.Conversation({ minThinkMs: 0, url: 'u', fetch: limited({ success: false, code: 'daily_limit' }), storage: memory() });
+  assert.equal((await bare.send('hello')).text, C.WORDS.resting, 'no words from the server: the kind default');
   assert.notEqual(C.WORDS.resting, C.WORDS.off);
+});
+
+test('team 2\'s 429 answers: daily_limit shows its message, busy says one at a time, no code (6 a minute) says slow down; none says "off"', async () => {
+  const limited = body => async () => ({ ok: false, status: 429, json: async () => body });
+  const daily = { success: false, error: 'Daily limit reached', message: 'Giddy has answered 50 questions for you today. Back tomorrow!', code: 'daily_limit' };
+  assert.deepEqual(await C.ask({ url: 'u', enabled: true, fetch: limited(daily), message: 'hi' }), { limit: true, kind: 'daily', text: daily.message });
+  assert.deepEqual(await C.ask({ url: 'u', enabled: true, fetch: limited({ success: false, error: 'Busy', message: 'One at a time', code: 'busy' }), message: 'hi' }), { limit: true, kind: 'busy', text: null });
+  assert.deepEqual(await C.ask({ url: 'u', enabled: true, fetch: limited({ success: false, error: 'Too many requests', message: 'Slow down' }), message: 'hi' }), { limit: true, kind: 'pace', text: null });
+  for (const [body, want] of [[daily, daily.message], [{ success: false, code: 'busy' }, C.WORDS.busy], [{ success: false, error: 'Too many requests' }, C.WORDS.slowDown]]) {
+    const talk = new C.Conversation({ minThinkMs: 0, url: 'u', fetch: limited(body), storage: memory() });
+    talk.setService('online');
+    const item = await talk.send('hello');
+    assert.equal(item.text, want);
+    assert.notEqual(item.text, C.WORDS.off);
+    assert.equal(talk.service, 'online');
+  }
 });
 
 test('the Online dot follows the server\'s status check: open true is Online, open false or no answer is Offline', async () => {
