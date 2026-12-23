@@ -92,8 +92,16 @@ test('watchKeyboard: an iPhone keyboard over the text box says how far to lift t
   keys.stop();
   assert.equal(keys.lift, 0, 'stop brings it back down');
   assert.deepEqual(lifts, [0, 328, 288, 0]);
-  assert.deepEqual(views[1], { top: 0, keyboard: 340 }, 'how much the keyboard covers');
-  assert.deepEqual(views[2], { top: 40, keyboard: 340 }, 'and how far iOS scrolled what can be seen');
+  assert.deepEqual(views[1], { top: 0, keyboard: 340, open: true }, 'how much the keyboard covers');
+  assert.deepEqual(views[2], { top: 40, keyboard: 340, open: true }, 'and how far the browser scrolled what can be seen');
+  // an installed app whose page shrinks with the keyboard: nothing covered, but the keyboard is still seen as up (the screen is much taller)
+  const vv2 = { offsetTop: 0, height: 800, on: {}, addEventListener(t, f) { this.on[t] = f; }, removeEventListener(t) { delete this.on[t]; } };
+  const seen2 = [];
+  const win2 = { visualViewport: vv2, innerHeight: 800, screen: { height: 840 } };
+  const k2 = C.watchKeyboard({ bottom: () => 400, onLift: (px, v) => seen2.push([px, v.open]), win: win2 });
+  vv2.height = 470; win2.innerHeight = 470; vv2.on.resize();
+  assert.deepEqual(seen2, [[0, false], [0, true]], 'no lift, keyboard up');
+  k2.stop();
   assert.equal(vv.on.resize, undefined, 'and stops listening');
   const none = C.watchKeyboard({ bottom: () => 780, onLift: () => assert.fail('no lift without visualViewport'), win: {} });
   assert.equal(none.lift, 0); none.stop();

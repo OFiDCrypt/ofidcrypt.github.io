@@ -1699,10 +1699,17 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
     assert.ok(fades.length > 0, 'the fade runs 0.7 s plus the 0.2 s delay, as on Trip Sheet');
     assert.ok(scene.tweenLog.some(t => t.repeat === -1 && t.targets === chat.dotRun), 'the dots keep jumping in a wave');
     // an iPhone keyboard: the game moved up 300 page px; with nothing said yet, ASKING slides down into view
+    assert.ok(box.o.rest, 'the footer card\'s top border is the line that sits on the keyboard');
+    assert.equal(box.o.rest(), L.cardTop());
     chat.lifted(300, { seenTop: 300, open: true });
     assert.ok(L.shift > 0, 'the body slides down so ASKING sits at the top of what can be seen');
+    assert.equal(L.cardAlpha, 0, 'the footer card fades out while the keyboard is up');
+    assert.ok(L.card.parts.every(o => o.alpha === 0) && L.stamp.alpha === 0, 'the card and the stamp');
+    chat.lifted(0, { seenTop: 0, open: true });   // a keyboard up but nothing moved (the header still shows): ASKING already sits under it
+    assert.equal(L.shift, 0, 'no slide needed');
     chat.lifted(0, { seenTop: 0, open: false });
     assert.equal(L.shift, 0, 'and back once the keyboard goes');
+    assert.equal(L.cardAlpha, 1, 'the card comes back');
     box.o.onFocus(false);
     assert.equal(chat.askChip.label.alpha, 1, 'ASK A QUESTION is back');
     assert.ok(chat.askingRow.all.every(o => o.alpha === 0));

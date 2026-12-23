@@ -264,6 +264,29 @@
       return { x: this.panel.x + b.x, y: this.panel.y + b.y, w: b.w, h: b.h, r: tk.legacy ? b.h / 2 : this.u(10) };
     }
 
+    /** Where the footer card's top border is (game units, the same space as footRect), 12 under the button. */
+    cardTop() {
+      const b = this.btn || { y: 0, h: 0 };
+      return this.panel.y + b.y + b.h + this.u(CARD_GAP_PX);
+    }
+
+    /** Where the body's window starts on screen (game units): the header line's bottom. */
+    viewTop() { return this.panel.y + (this.g.headH || 0); }
+
+    /**
+     * Fade the footer card and the studio stamp out (false) while a phone keyboard is up, and back in (true), in MORPH_MS on the core curve, the
+     * same both ways (Ask Giddy, Madden Dec 23: the text box then sits at the bottom of what can be seen, with the card's gap under it).
+     */
+    setCardShown(on, animate = true) {
+      const scene = this.scene, parts = [...this.card.parts, this.stamp], to = on ? 1 : 0, from = this.cardAlpha === undefined ? 1 : this.cardAlpha;
+      if (this.cardRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.cardRun);
+      this.cardRun = null;
+      const pose = v => { this.cardAlpha = v; parts.forEach(o => { o.setAlpha(v); if (o.setVisible) o.setVisible(v > 0); }); };
+      if (!animate || from === to || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(to); return; }
+      const run = this.cardRun = { t: 0 };
+      scene.tweens.add({ targets: run, t: 1, duration: MORPH_MS, ease: 'Linear', onUpdate: () => pose(from + (to - from) * PANEL_EASE(run.t)), onComplete: () => { if (this.cardRun === run) this.cardRun = null; pose(to); } });
+    }
+
     /** The heading tab over the footer button: `text` slides it up from behind the footer line ('' slides it back down). o.dot: a colour for the dot on its left. */
     setHeading(text, animate = true, o = {}) {
       text = String(text || '');
@@ -337,6 +360,7 @@
       }
       this.setFoot(screen.footer || null);
       this.shiftBody(0, false);
+      this.setCardShown(true, false);
       this.layout();
       this.root.setVisible(true);
       screen.tk = this.tokens; screen.cw = this.g.cw; screen.unit = this.upp;
