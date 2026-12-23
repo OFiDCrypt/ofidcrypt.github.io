@@ -73,9 +73,9 @@
       // One soft shadow shared by every character; a theme can override it with its own images.shadow.
       // Bars and spikes are drawn as brushed metal in these colours, the same in every world, so they stay visible on dark backgrounds.
       metal: { body: 0xb9c3d3, light: 0xf2f6fc, shade: 0x6f7b91, edge: 0x2c3345, danger: 0xff4d3d },
-      shadow: { path: 'assets/shared/shadow.png', width: 46, height: 14, alpha: 0.35, groundOffset: 3 },
+      shadow: { path: 'assets/shared/shadow.webp', width: 46, height: 14, alpha: 0.35, groundOffset: 3 },
       // The Giddy's Blinko logo on the home screen, drawn instead of the title text (the text is the fallback if the picture is missing).
-      titleLogo: { path: 'assets/shared/title_logo.png', width: 170 },
+      titleLogo: { path: 'assets/shared/title_logo.webp', width: 170 },
     },
 
     // After the zoomed game-over screen, a tap can show the full results panel (true) or go straight to the menu (false).
@@ -215,7 +215,7 @@
     // The player on the home screen until real accounts exist: this picture and name (a host that passes a profile name keeps its own name).
     // While `comingSoon` is true, a tap on the picture or the trophy shows `message` instead of a profile or the leaderboard (a host that supplies
     // real rankings, or handles the tap itself, still gets its own). Set comingSoon to false to show the device's own best rounds again.
-    player: { name: 'OFiDCrypt', avatar: 'assets/shared/ofidcrypt.png', comingSoon: true,
+    player: { name: 'OFiDCrypt', avatar: 'assets/shared/ofidcrypt.webp', comingSoon: true,
       message: 'Accounts and leaderboards are coming soon to Liquidity apps and games.' },
 
     // The best time and best score on the home screen: a gold that matches the in-game best-time glow, and how slowly the glow breathes.
@@ -338,20 +338,20 @@
 
   // Art every theme uses as it is (a theme may override any of these slots in its own images block).
   GB.sharedImages = Object.freeze({
-    coinCadg: 'assets/shared/coins/coin_cadg.png',
-    coinGiddy: 'assets/shared/coins/coin_giddy.png',
-    cardBahbreh: 'assets/cards/bahbreh.png',
-    cardArmoured: 'assets/cards/armoured.png',
-    cardLaine: 'assets/cards/laine.png',
-    cardHeroGiddy: 'assets/cards/heroes/giddy.png',
-    cardHeroBuster: 'assets/cards/heroes/buster.png',
-    cardHeroRex: 'assets/cards/heroes/rex.png',
-    cardHeroGrampa: 'assets/cards/heroes/grampa.png',
-    cardHeroTokin: 'assets/cards/heroes/tokin.png',
-    cardBack: 'assets/cards/back.png',
-    sheep: 'assets/sheep/sheep.png',
-    ironSheep: 'assets/sheep/iron_sheep.png',
-    chest: 'assets/shared/items/chest_closed.png',
+    coinCadg: 'assets/shared/coins/coin_cadg.webp',
+    coinGiddy: 'assets/shared/coins/coin_giddy.webp',
+    cardBahbreh: 'assets/cards/bahbreh.webp',
+    cardArmoured: 'assets/cards/armoured.webp',
+    cardLaine: 'assets/cards/laine.webp',
+    cardHeroGiddy: 'assets/cards/heroes/giddy.webp',
+    cardHeroBuster: 'assets/cards/heroes/buster.webp',
+    cardHeroRex: 'assets/cards/heroes/rex.webp',
+    cardHeroGrampa: 'assets/cards/heroes/grampa.webp',
+    cardHeroTokin: 'assets/cards/heroes/tokin.webp',
+    cardBack: 'assets/cards/back.webp',
+    sheep: 'assets/sheep/sheep.webp',
+    ironSheep: 'assets/sheep/iron_sheep.webp',
+    chest: 'assets/shared/items/chest_closed.webp',
   });
 
   // A collected card is worth its attack (power) and defense added together: 825, 1650 and 2000, the biggest prizes in the game.

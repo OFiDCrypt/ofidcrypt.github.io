@@ -32,7 +32,7 @@ function frames(scene, seconds, hz = 60) {
 
 test('the scene loads the theme images and fills in placeholders for the rest', () => {
   const { scene } = setup();
-  assert.deepEqual(scene.loadedPaths.filter(p => !p.includes('/collections/thumbs/')).sort(), ['assets/cards/armoured.png', 'assets/cards/back.png', 'assets/cards/back_base.png', 'assets/cards/back_full.png', 'assets/cards/back_holo.png', 'assets/cards/back_logo.png', 'assets/cards/bahbreh.png', 'assets/cards/heroes/buster.png', 'assets/cards/heroes/giddy.png', 'assets/cards/heroes/grampa.png', 'assets/cards/heroes/rex.png', 'assets/cards/heroes/tokin.png', 'assets/cards/laine.png', 'assets/shared/coins/coin_cadg.png', 'assets/shared/coins/coin_giddy.png', 'assets/shared/items/ball_main.png', 'assets/shared/items/chest_closed.png', 'assets/shared/ofidcrypt.png', 'assets/shared/shadow.png', 'assets/shared/title_logo.png', 'assets/sheep/iron_sheep.png', 'assets/sheep/sheep.png']);
+  assert.deepEqual(scene.loadedPaths.filter(p => !p.includes('/collections/thumbs/')).sort(), ['assets/cards/armoured.webp', 'assets/cards/back.webp', 'assets/cards/back_base.webp', 'assets/cards/back_full.webp', 'assets/cards/back_holo.webp', 'assets/cards/back_logo.webp', 'assets/cards/bahbreh.webp', 'assets/cards/heroes/buster.webp', 'assets/cards/heroes/giddy.webp', 'assets/cards/heroes/grampa.webp', 'assets/cards/heroes/rex.webp', 'assets/cards/heroes/tokin.webp', 'assets/cards/laine.webp', 'assets/shared/coins/coin_cadg.webp', 'assets/shared/coins/coin_giddy.webp', 'assets/shared/items/ball_main.webp', 'assets/shared/items/chest_closed.webp', 'assets/shared/ofidcrypt.webp', 'assets/shared/shadow.webp', 'assets/shared/title_logo.webp', 'assets/sheep/iron_sheep.webp', 'assets/sheep/sheep.webp']);
   ['hero', 'bar', 'spike', 'coinCadg', 'coinGiddy'].forEach(key => assert.ok(scene.textures.exists(GB.texKey(GB.themes.default, key)), key));
 });
 
@@ -170,12 +170,19 @@ test('the character select swaps the theme: swipe, arrows, background and events
   scene.create();
 
   assert.equal(scene.theme.id, 'buster');
-  assert.ok(scene.sheets.some(s => s.path === 'assets/themes/rex/hero_sheet.webp'), "Rex's animated hero sheet loads");
+  // slim-down step 1: only the chosen character's heavy pictures (sheet, background, set piece) load at start; the others when picked
+  assert.deepEqual(scene.sheets.map(s => s.path), ['assets/themes/buster/hero_sheet.webp'], "only Buster's sheet at start");
+  assert.ok(!scene.loadedPaths.includes(GB.themes.rex.images.background) && !scene.loadedPaths.includes(GB.themes.rex.images.stage), "not Rex's background or set piece");
+  assert.ok(scene.loadedPaths.includes(GB.themes.rex.images.avatar), "Rex's small pictures do load (the home screen shows every character)");
   ['buster', 'rex', 'giddy'].forEach(id => assert.ok(scene.textures.exists(GB.texKey(GB.themes[id], 'ball')), id));
-  assert.equal(scene.loadedPaths.filter(p => p === 'assets/shared/coins/coin_cadg.png').length, 1, 'shared art loads once');
+  assert.equal(scene.loadedPaths.filter(p => p === 'assets/shared/coins/coin_cadg.webp').length, 1, 'shared art loads once');
 
   const swipe = (from, to) => { scene.inputHandlers.pointerdown({ x: from, y: 235 }); scene.inputHandlers.pointerup({ x: to, y: 235 }); };
   swipe(250, 100);                       // swipe left -> next
+  assert.ok(scene.sheets.some(s => s.path === 'assets/themes/rex/hero_sheet.webp'), "Rex's sheet loads when he is picked");
+  assert.ok(scene.anims.exists(GB.heroAnimKey(GB.themes.rex) + '/idle'), 'and his animations are made');
+  assert.ok(scene.removedTextures.includes(GB.heroAnimKey(GB.themes.buster)), "Buster's sheet is let go");
+  assert.ok(!scene.anims.exists(GB.heroAnimKey(GB.themes.buster) + '/idle'));
   assert.equal(scene.theme.id, 'rex');
   assert.equal(bridge.theme.id, 'rex');
   assert.ok(scene.worldView.hero.animator, 'Rex gets his animated hero (wheel included)');
@@ -296,6 +303,29 @@ test('card collection: collected cards are kept, counted on the menu, and the bo
   assert.equal(scene.state, 'menu');
 });
 
+test('slim-down step 1: a picked character whose pictures are still loading keeps the old world on screen, START waits, then the new world fades in', () => {
+  const themes = ['buster', 'rex', 'giddy'].map(id => GB.themes[id]);
+  const bridge = new GB.HostBridge({ seed: 1, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} } }, GB.levels.level1, themes[0], null);
+  const scene = new GB.GameScene({ themes, theme: themes[0], level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload();
+  scene.create();
+  let arrive = null;
+  const start = scene.load.start;
+  scene.load.start = () => { arrive = start; };   // the pictures are on their way
+  scene.chooseTheme(GB.themes.rex);
+  assert.equal(scene.theme.id, 'buster', 'the world on screen stays as the placeholder');
+  assert.equal(scene.pendingTheme, GB.themes.rex);
+  scene.startRound();
+  assert.equal(scene.state, 'menu', 'START waits for the pictures');
+  const before = scene.tweenLog.length;
+  arrive();   // they arrive
+  assert.equal(scene.theme.id, 'rex');
+  assert.ok(scene.tweenLog.slice(before).some(t => t.duration === GB.ThemeAssets.FADE_MS), 'the new world fades in over the old one');
+  assert.equal(scene.state, 'play', 'and the round starts');
+  assert.deepEqual(GB.ThemeAssets.paths(themes).sort(), ['assets/themes/buster/background.webp', 'assets/themes/buster/hero_sheet.webp', 'assets/themes/buster/stage.webp', 'assets/themes/giddy/background.webp', 'assets/themes/giddy/hero_sheet.webp', 'assets/themes/rex/background.webp', 'assets/themes/rex/hero_sheet.webp', 'assets/themes/rex/stage.webp'], 'every heavy file, for the service worker to keep');
+});
+
 test('Giddy and Buster have an animated hero that loads once and loops', () => {
   const bridge = new GB.HostBridge({ seed: 1, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} }, themes: [GB.themes.giddy, GB.themes.buster] }, GB.levels.level1, GB.themes.giddy, null);
   const scene = new GB.GameScene({ theme: GB.themes.giddy, themes: [GB.themes.giddy, GB.themes.buster], level: GB.levels.level1, bridge });
@@ -304,7 +334,7 @@ test('Giddy and Buster have an animated hero that loads once and loops', () => {
   scene.create();
 
   const a = GB.themes.giddy.animations.hero;
-  assert.equal(scene.sheets.length, 2, 'Giddy and Buster each have a strip');
+  assert.equal(scene.sheets.length, 1, 'only the chosen character\'s strip loads at start (Buster\'s when he is picked)');
   assert.deepEqual(scene.sheets[0].cfg, { frameWidth: a.frameWidth, frameHeight: a.frameHeight });
   const key = GB.heroAnimKey(GB.themes.giddy);
   ['idle', 'move', 'reach'].forEach(n => assert.ok(scene.anims.exists(`${key}/${n}`), n));
@@ -649,15 +679,15 @@ test('the Settings screen has sound switches and a volume that cycles LOW, MED, 
 test('a brand-new theme made only of data plays a whole round: no code change, art and names come from the theme', () => {
   const neon = JSON.parse(JSON.stringify(GB.themes.default));
   neon.id = 'neon'; neon.title = 'Neon Night'; neon.ballName = 'orb'; neon.ballPlural = 'Orbs';
-  neon.images.ball = 'assets/themes/rex/bulb.png';          // swap art by changing a path
-  neon.images.background = 'assets/themes/giddy/background.png';
+  neon.images.ball = 'assets/themes/rex/bulb.webp';          // swap art by changing a path
+  neon.images.background = 'assets/themes/giddy/background.webp';
   assert.deepEqual(GB.validate.theme(neon), [], 'a valid theme');
   const bridge = new GB.HostBridge({ seed: 7, storage: { getBestTime: () => 0, setBestTime() {} } }, GB.levels.level1, neon, null);
   const scene = new GB.GameScene({ theme: neon, themes: [neon], level: GB.levels.level1, bridge });
   mock.attach(scene, []);
   scene.preload(); scene.create();
-  assert.ok(scene.loadedPaths.includes('assets/themes/rex/bulb.png') && scene.loadedPaths.includes('assets/themes/giddy/background.png'), 'loads the swapped art');
-  assert.ok(!scene.loadedPaths.includes('assets/shared/items/ball_main.png'), 'and no longer the old ball');
+  assert.ok(scene.loadedPaths.includes('assets/themes/rex/bulb.webp') && scene.loadedPaths.includes('assets/themes/giddy/background.webp'), 'loads the swapped art');
+  assert.ok(!scene.loadedPaths.includes('assets/shared/items/ball_main.webp'), 'and no longer the old ball');
   assert.ok(scene.textures.exists(GB.texKey(neon, 'ball')), 'the new ball texture exists under the new theme');
   assert.ok(scene.textures.exists(GB.texKey(neon, 'hero')), 'missing slots get placeholders, so the game still runs');
   scene.startRound(); frames(scene, 6);
@@ -1003,11 +1033,11 @@ test('choosing a colour theme points every card back at that theme\'s pictures, 
   assert.equal(GB.CardBack.apply(fake, 'trip-sheet/ocean'), true);
   assert.equal(GB.CardBack.fullKey, k.full);
   assert.equal(GB.CardBack.keys.holo, k.holo);
-  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.png' }, id: 'x' }, 'cardBack'), 'store/trip-sheet/ocean', 'the small back follows the theme too');
-  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.png' }, id: 'x' }, 'ball'), 'x/ball');
+  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.webp' }, id: 'x' }, 'cardBack'), 'store/trip-sheet/ocean', 'the small back follows the theme too');
+  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.webp' }, id: 'x' }, 'ball'), 'x/ball');
   assert.equal(GB.CardBack.apply(fake, 'classic/original'), true);
   assert.equal(GB.CardBack.fullKey, 'cardback/full');
-  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.png' }, id: 'x' }, 'cardBack'), 'assets/cards/back.png');
+  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.webp' }, id: 'x' }, 'cardBack'), 'assets/cards/back.webp');
   assert.ok(removed.includes(k.full), 'the old theme\'s pictures are dropped');
 });
 

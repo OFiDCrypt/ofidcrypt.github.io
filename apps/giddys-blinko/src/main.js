@@ -17,6 +17,8 @@
         // Once the game has drawn, hand the worker the list of files this page used so the next visit works with no signal.
         setTimeout(() => {
           const urls = [location.href.split('#')[0]].concat(performance.getEntriesByType('resource').map(e => e.name));
+          // the other characters' heavy pictures load only when picked (GB.ThemeAssets): keep them too, so a character picked offline still loads
+          if (GBlinko.ThemeAssets && GBlinko.themes) GBlinko.ThemeAssets.paths(options.themes.map(id => GBlinko.themes[id]).filter(Boolean)).forEach(p => urls.push(new URL(p, location.href).href));
           if (reg.active) reg.active.postMessage({ type: 'keep', urls: Array.from(new Set(urls)) });
         }, 8000);
       }).catch(() => {});   // no service worker (private mode, old browser): the game simply needs a connection as before
