@@ -74,3 +74,16 @@ test('an iPhone keyboard: the game and the box move up together by what is cover
     assert.deepEqual(focus, [true, false]);
   } finally { globalThis.document = was; globalThis.visualViewport = wasVv; globalThis.GiddyChatCore = wasCore; globalThis.innerHeight = wasIh; }
 });
+
+test('what was typed comes back: value fills the box, and putting it away hands back what was in it', () => {
+  const was = globalThis.document;
+  globalThis.document = fakeDoc();
+  try {
+    let left = null;
+    const box = CI.open({ scene, rect: () => ({ x: 0, y: 0, w: 10, h: 10 }), value: 'how do I', onSend() {}, onClose: t => { left = t; } });
+    assert.equal(box.input.value, 'how do I');
+    box.input.value = 'how do I win';
+    box.input.fire('keydown', { key: 'Escape' });
+    assert.equal(left, 'how do I win');
+  } finally { globalThis.document = was; }
+});

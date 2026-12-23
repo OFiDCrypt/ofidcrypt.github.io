@@ -140,6 +140,14 @@ Madden's Android test, Dec 23 02:08 UTC (browser and installed app; iPhone not t
 - **ASKING pinned:** with nothing said, it sits 12 px under the top of the chat that can be seen, the header line or the top of the screen, whichever is lower (`Drawer.viewTop()`).
 - Chrome on Android lays its keyboard over the page like an iPhone (it no longer shrinks the page by default), which is why Android saw the lift too.
 
+## Chat touch and resting height after build 72 (side branch `blinko-chat-touch`, not live)
+
+Madden's Android test on 72, Dec 23 02:53 UTC:
+- **Taps:** only the CHAT button (or the text box sitting on it), ASK A QUESTION and the text box itself keep the box up. A tap anywhere else in the game puts it away: the keyboard goes down, the button and ASK A QUESTION come back the way they went, and what was typed comes back next time (`ChatScreen.watchTaps`, `ChatInput` `value` / `onClose(left)`).
+- **Left behind:** the text box is a page element over the canvas. It now follows the drawer while it slides (`Drawer.footWatch`, called from `setProgress` and the footer's own moves), so it closes with the drawer.
+- **ASKING edge:** pinned 4 px under the top of the chat that can be seen, less than the 12 px gap above it, so no line of the bubble above shows.
+- **Why it sat high:** where the page itself shrinks with the keyboard (Android installed apps), nothing is covered, so nothing lifts, and the hidden update card, its gap and the stamp still took their room under the box. Now the footer slides down while a keyboard is up (`Drawer.setCompact`: the card and stamp fade, the footer keeps only the line, the button and a 12 px gap; 220 ms, back the same way) and the body's window grows with it. Where the keyboard lies over the page (iPhone, Chrome), the lift brings that 12 px gap onto the keyboard's top. Both end with the box 12 px above the keyboard.
+
 ## Linking with Trip Sheet in one tap (side branch `blinko-link-apps`, team 2, not live)
 
 On the engine's link tokens (points-engine main: `POST /v1/link/token`, `/v1/link/preview`, `/v1/link/redeem` with `confirm`, `/v1/me/apps`, `DELETE /v1/me/apps/:id`).

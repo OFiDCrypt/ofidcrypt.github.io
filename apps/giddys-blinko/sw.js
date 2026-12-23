@@ -11,7 +11,7 @@
  */
 'use strict';
 
-const CACHE = 'giddys-blinko-build-72';
+const CACHE = 'giddys-blinko-build-73';
 const PAGE_WAIT_MS = 4000;     // the page itself: on a weak signal give the network this long, then open the saved copy if there is one
 const FILE_WAIT_MS = 12000;    // a file of a page that came from the network: wait this long for the network (an old file next to new ones breaks the game)
 
