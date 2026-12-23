@@ -306,17 +306,13 @@
 
     /**
      * Ask Giddy (a plug-in): the chat in the left drawer, GB.ChatScreen on the shared core (src/chat/chatCore.js). Made the first time it is needed,
-     * so the conversation stays while the game runs. The question box is the account dialogs' box (GB.EngineHost.domUi) in the colours in use.
-     * null when it is switched off in the config or its files are not loaded.
+     * so the conversation stays while the game runs. The question is typed in the drawer's footer: the purple CHAT button turns into the text box
+     * (GB.ChatInput). null when it is switched off in the config or its files are not loaded.
      */
     chatPanel() {
       const cfg = GB.CONFIG.chat;
       if (!cfg || !cfg.enabled || !GB.ChatScreen || !globalThis.GiddyChatCore) return null;
-      if (!this.chat) {
-        const ui = GB.EngineHost && GB.EngineHost.domUi(() => Object.assign({}, GB.Tokens.current(this), { look: GB.Tokens.menuTheme(this) }));
-        this.chat = new GB.ChatScreen(this, { url: cfg.url, enabled: true, onClose: () => {},
-          prompt: w => (ui ? ui.prompt({ title: w.title, placeholder: w.placeholder, ok: w.send, cancel: 'CANCEL', question: true, max: globalThis.GiddyChatCore.MAX_CHARS }) : Promise.resolve(null)) });
-      }
+      if (!this.chat) this.chat = new GB.ChatScreen(this, { url: cfg.url, enabled: true, onClose: () => {} });
       return this.chat;
     }
 

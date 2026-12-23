@@ -135,7 +135,7 @@ test('the shade, BACK and Escape all close it (there is no close button)', () =>
   const { scene, L } = setup();
   const reopen = () => { scene.helpScreen.open(scene.theme); assert.ok(L.isOpen); };
   reopen(); press(L.shade); assert.ok(!L.isOpen, 'the shade');
-  reopen(); press(scene.helpScreen.back); assert.ok(!L.isOpen, 'BACK');
+  scene.themeStore.open(scene.theme); press(scene.themeStore.back); assert.ok(!L.isOpen, 'BACK (CLOSE; Help has the CHAT button in its place)');
   assert.equal(L.closeHit, undefined, 'no close button any more');
   reopen(); scene.drawers.escape(); assert.ok(!L.isOpen, 'Escape');
 });

@@ -36,6 +36,12 @@
   const STAMP_TOP_PX = 5;   // the stamp's centre is this far below the top of its capital letters
   const UP_PX = 24;   // the header's back arrow (shown only when a screen was opened from another screen of the same drawer)
   const DEPTH = 13, TAB_DEPTH = 14;
+  // A screen may put its own button in CLOSE's place (`screen.footer`: Help's and Ask Giddy's purple CHAT) and show a heading tab that pops up above the
+  // footer line over it (setHeading: ASK GIDDY while the player types a question), as Trip Sheet's Cabin keypad heading does: 15 px bold, 9 / 22 / 12 px padding, top corners 16,
+  // a 2 px line border with no bottom edge, sliding up from behind the footer in 0.38 s on the core curve and back down the same way.
+  const HEADING_PX = 15, HEADING_PAD = { x: 22, top: 9, bottom: 12 }, HEADING_RADIUS_PX = 16, HEADING_MS = 380;
+  const MORPH_MS = 220;   // the footer button turning into the text box (Ask Giddy) and back
+  const FOOT_ICON_PX = 22, FOOT_ICON_GAP_PX = 8;
 
   /** CSS cubic-bezier(x1, y1, x2, y2) as an easing function (progress 0..1 in, eased 0..1 out). */
   function bezier(x1, y1, x2, y2) {
@@ -80,9 +86,17 @@
       this.upHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true }).setVisible(false);
       this.upHit.isDrawerSurface = true;
       this.iconImg = add.image(0, 0, 'ui/icon-gear').setDisplaySize(ICON_U, ICON_U).setVisible(false);
+      this.heading = add.container(0, 0).setVisible(false);   // behind the footer, so it slides up from behind its line
+      this.headingShape = add.graphics();
+      this.headingText = GB.ui.text(scene, 0, 0, '', { fontFamily: FONT, fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5, 0);
+      this.heading.add([this.headingShape, this.headingText]);
+      this.headingT = 0; this.headingSpec = '';
       this.footBg = add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setInteractive();
       this.footLine = add.rectangle(0, 0, 10, 2, 0xffffff).setOrigin(0, 0);
       this.backShape = add.graphics();
+      this.fieldShape = add.graphics().setAlpha(0);   // the text box look the button turns into while the player types (morph)
+      this.footIcon = add.graphics();   // the icon on the left of a screen's own footer label (the chat icon)
+      this.foot = null; this.morphT = 0;
       this.backHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
       this.stamp = GB.ui.text(scene, 0, 0, GB.CONFIG.stamp || '', { fontFamily: FONT, color: '#d8d0ee' }).setOrigin(0.5);   // the copyright line, regular weight and muted like Trip Sheet's, in every theme
       this.backLabel = GB.ui.text(scene, 0, 0, 'CLOSE', { fontFamily: FONT, fontStyle: 'bold', color: '#000000' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
@@ -94,9 +108,9 @@
       if (b && b.updateReady) this.card.setUpdate(b.updateReady);
       this.edge = add.rectangle(0, 0, 2, 10, 0xffffff).setOrigin(0, 0);   // the 2 px line on the inner edge only
       [this.bg, this.headBg, this.footBg, this.backHit, this.backLabel].forEach(o => { o.isDrawerSurface = true; });
-      this.panel.add([this.bg, this.body, this.headBg, this.headLine, this.iconImg, this.title, this.upShape, this.upHit, this.footBg, this.footLine, this.backShape, this.backHit, this.backLabel, ...this.card.parts, this.stamp, this.edge]);
+      this.panel.add([this.bg, this.body, this.headBg, this.headLine, this.iconImg, this.title, this.upShape, this.upHit, this.heading, this.footBg, this.footLine, this.backShape, this.fieldShape, this.footIcon, this.backHit, this.backLabel, ...this.card.parts, this.stamp, this.edge]);
 
-      const tap = () => { if (scene.sfx) scene.sfx.click(); this.close(); };
+      const tap = () => { if (scene.sfx) scene.sfx.click(); const f = this.foot; if (f && f.onTap) f.onTap(); else this.close(); };   // CLOSE, or the screen's own button
       this.upHit.on('pointerdown', () => { const to = this.returnTo; if (to && this.isOpen) { if (scene.sfx) scene.sfx.click(); scene.openDrawerScreen(to); } });
       this.backHit.on('pointerdown', tap);
       this.backLabel.on('pointerdown', tap);
@@ -163,6 +177,8 @@
       this.card.layout(g.x0, cardTop, g.cw, u);
       this.stamp.setFontSize(u(12) + 'px').setPosition(g.x0 + g.cw / 2, cardTop + this.card.height(u) + u(10) + u(STAMP_TOP_PX));   // centred under the card
       this.backLabel.setFontSize(u(16) + 'px').setPosition(btnX + btnW / 2, btnY + btnH / 2);
+      this.placeFoot();
+      this.placeHeading();
       if (this.maskShape && this.maskShape.clear) { this.maskShape.clear(); this.maskShape.fillStyle(0xffffff, 1); this.maskShape.fillRect(0, g.viewTop, W, g.viewH); }
       this.tabHit.setSize(u(TAB_HIT_PX), u(TAB_HIT_H_PX)); this.fit(this.tabHit, u(TAB_HIT_PX), u(TAB_HIT_H_PX));
       this.paint();
@@ -182,16 +198,103 @@
       const g = this.g;
       this.bg.setFillStyle(n(tk.card)); this.headBg.setFillStyle(n(tk.card)); this.footBg.setFillStyle(n(tk.card));
       this.headLine.setFillStyle(n(tk.line)); this.footLine.setFillStyle(n(tk.line)); this.edge.setFillStyle(n(tk.line));
-      this.title.setColor(tk.ink); this.backLabel.setColor(tk.accInk); this.stamp.setColor(tk.mut);
+      const f = this.foot;
+      this.title.setColor(tk.ink); this.backLabel.setColor(f && f.ink ? f.ink : tk.accInk); this.stamp.setColor(tk.mut);
       this.card.paint(tk);
       this.drawTab();
       this.drawUp();
       if (this.backShape.clear && this.btn) {
         const b = this.btn;
-        this.backShape.clear().fillStyle(n(tk.acc), 1).fillRoundedRect(b.x, b.y, b.w, b.h, tk.legacy ? b.h / 2 : this.u(10));
-        if (tk.legacy) this.backShape.lineStyle(this.u(3), n(tk.line), 1).strokeRoundedRect(b.x, b.y, b.w, b.h, b.h / 2);
+        const r = tk.legacy ? b.h / 2 : this.u(10), fill = f && f.fill ? f.fill : tk.acc;
+        this.backShape.clear().fillStyle(n(fill), 1).fillRoundedRect(b.x, b.y, b.w, b.h, r);
+        if (tk.legacy && !(f && f.fill)) this.backShape.lineStyle(this.u(3), n(tk.line), 1).strokeRoundedRect(b.x, b.y, b.w, b.h, b.h / 2);
+        // the text box it turns into: the page colour inside, a 2 px border in the button's colour, the same corners
+        if (this.fieldShape.clear) this.fieldShape.clear().fillStyle(n(tk.bg), 1).fillRoundedRect(b.x, b.y, b.w, b.h, r).lineStyle(this.u(2), n(fill), 1).strokeRoundedRect(b.x + this.u(1), b.y + this.u(1), b.w - this.u(2), b.h - this.u(2), r);
       }
+      this.placeFoot();
+      this.drawHeading();
       return g;
+    }
+
+    // ---- the footer button and the heading tab a screen can ask for ---------------------------------------------------------------------------------
+
+    /** The screen's own footer button ({ label, icon, fill, ink, onTap }), or null for CLOSE. */
+    setFoot(spec) {
+      this.foot = spec || null;
+      this.backLabel.setText(this.foot && this.foot.label ? this.foot.label : 'CLOSE');
+      this.setMorph(0, false);
+      this.paint();
+    }
+
+    /** The label, with the icon on its left when there is one, centred on the button together. */
+    placeFoot() {
+      const b = this.btn, f = this.foot, g = this.footIcon;
+      if (!b || !g || !g.clear) return;
+      g.clear();
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      if (!f || !f.icon) { this.backLabel.setPosition(cx, cy); return; }
+      const s = this.u(FOOT_ICON_PX), gap = this.u(FOOT_ICON_GAP_PX), lw = typeof this.backLabel.width === 'number' ? this.backLabel.width : 0, x0 = cx - (s + gap + lw) / 2;
+      const ink = hexNum(f.ink || (this.tokens && this.tokens.accInk) || '#ffffff'), fill = hexNum(f.fill || (this.tokens && this.tokens.acc) || '#000000');
+      if (f.icon === 'chat') GB.ui.chatIcon(g, x0 + s / 2, cy, s, ink, fill);
+      this.backLabel.setPosition(x0 + s + gap + lw / 2, cy);
+    }
+
+    /**
+     * Turn the footer button into the text box look (1) or back (0): the label and icon fade out as the box fades in, in MORPH_MS, and back the same
+     * way. The text box itself is the page's (GB.ChatInput), laid over footRect(). Instant with Motion effects off.
+     */
+    setMorph(target, animate = true) {
+      const scene = this.scene;
+      if (this.morphRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.morphRun);
+      this.morphRun = null;
+      const pose = t => { this.morphT = t; this.fieldShape.setAlpha(t); this.backLabel.setAlpha(1 - t); this.footIcon.setAlpha(1 - t); };
+      const from = this.morphT;
+      if (!animate || from === target || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(target); return; }
+      const run = this.morphRun = { t: 0 };
+      scene.tweens.add({ targets: run, t: 1, duration: MORPH_MS, ease: 'Linear', onUpdate: () => pose(from + (target - from) * PANEL_EASE(run.t)), onComplete: () => { if (this.morphRun === run) this.morphRun = null; pose(target); } });
+    }
+
+    /** Where the footer button is, in the scene's world (for a page element laid over it): { x, y, w, h, r } (r: its corner radius). */
+    footRect() {
+      const b = this.btn || { x: 0, y: 0, w: 0, h: 0 }, tk = this.tokens || {};
+      return { x: this.panel.x + b.x, y: this.panel.y + b.y, w: b.w, h: b.h, r: tk.legacy ? b.h / 2 : this.u(10) };
+    }
+
+    /** The heading tab over the footer button: `text` slides it up from behind the footer line ('' slides it back down). */
+    setHeading(text, animate = true) {
+      text = String(text || '');
+      if (text) { this.headingSpec = text; this.headingText.setText(text); this.drawHeading(); }
+      const target = text ? 1 : 0, scene = this.scene;
+      if (this.headingRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.headingRun);
+      this.headingRun = null;
+      const from = this.headingT;
+      const pose = t => { this.headingT = t; this.heading.setVisible(t > 0); this.placeHeading(); };
+      if (!animate || from === target || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(target); return; }
+      const run = this.headingRun = { t: 0 };
+      scene.tweens.add({ targets: run, t: 1, duration: HEADING_MS, ease: 'Linear', onUpdate: () => pose(from + (target - from) * PANEL_EASE(run.t)), onComplete: () => { if (this.headingRun === run) this.headingRun = null; pose(target); } });
+    }
+
+    /** The tab's shape around its own top-left corner: its size follows the heading's text. */
+    drawHeading() {
+      const g = this.headingShape, tk = this.tokens, u = px => this.u(px);
+      if (!g || !g.clear || !tk) return;
+      this.headingText.setFontSize(u(HEADING_PX) + 'px').setColor(tk.ink);
+      const tw = typeof this.headingText.width === 'number' ? this.headingText.width : u(80), th = typeof this.headingText.height === 'number' ? this.headingText.height : u(18);
+      const w = tw + 2 * u(HEADING_PAD.x), h = th + u(HEADING_PAD.top) + u(HEADING_PAD.bottom), r = u(HEADING_RADIUS_PX), bw = u(BORDER_PX);
+      this.headingSize = { w, h };
+      const radius = { tl: r, tr: r, bl: 0, br: 0 };
+      g.clear().fillStyle(hexNum(tk.line), 1).fillRoundedRect(-w / 2, 0, w, h + bw, radius);   // the border, as a slightly bigger shape behind
+      g.fillStyle(hexNum(tk.card), 1).fillRoundedRect(-w / 2 + bw, bw, w - 2 * bw, h + bw, { tl: Math.max(0, r - bw), tr: Math.max(0, r - bw), bl: 0, br: 0 });
+      this.headingText.setPosition(0, u(HEADING_PAD.top));
+      this.placeHeading();
+    }
+
+    /** Up (headingT 1): its bottom on the footer line, over the button; down (0): all of it behind the footer. */
+    placeHeading() {
+      const g = this.g, size = this.headingSize;
+      if (!size || !this.btn) return;
+      const footTop = g.H - g.footH, up = footTop - size.h, down = footTop + this.u(4);
+      this.heading.setPosition(this.btn.x + this.btn.w / 2, down + (up - down) * PANEL_EASE(this.headingT));
     }
 
     /** Say which screen this one was opened from (by name), or null: the arrow in the header shows only while there is one. */
@@ -223,10 +326,12 @@
         this.body.add(screen.layer);
         this.scroll = this.scrolls.get(screen) || 0;
       }
+      this.setFoot(screen.footer || null);
       this.layout();
       this.root.setVisible(true);
       screen.tk = this.tokens; screen.cw = this.g.cw; screen.unit = this.upp;
       this.title.setText(screen.title || '');
+      this.setHeading('', this.isOpen || this.p > 0);   // a heading tab belongs to the screen that raised it: down when another screen takes the drawer
     }
 
     /** The screen drew itself again (or for the first time): work out how far it scrolls and keep the scroll position inside it. */
@@ -322,6 +427,7 @@
     /** Fully away: hide it (so nothing can tap it), and let the screen drop its pieces. */
     hide() {
       this.root.setVisible(false);
+      this.setHeading('', false);
       this.setReturn(null);
       if (this.screen) this.screen.release();
     }
