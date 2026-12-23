@@ -10,6 +10,9 @@
  *   Cards      how many are found, and a button for the collection.
  *   Card back  the colour chosen in the theme store, and a button for the store.
  *   Characters who is open and who is locked.
+ *   Pulse      is the game reachable: closed at first (Madden, Dec 23), in its card with a heartbeat line and Trip Sheet's profile-section arrow on the right;
+ *              a tap on the row opens the rows smoothly and closes them the same way. The line is green with every service up and turns yellow, orange
+ *              and red as one, two, three or more are down (CONFIG.pulse.colors), easing from one colour to the next.
  *
  * It reuses the notice screen's drawing helpers (level ribbon) and follows the Liquidity UI tokens like every drawer, so a theme change recolours it.
  */
@@ -19,6 +22,10 @@
   const SIGN_IN = [{ id: 'new', label: 'PLAY FOR POINTS', on: true }, { id: 'trip-sheet', label: 'SIGN IN WITH TRIP SHEET', on: true }, { id: 'kinnected', label: 'SIGN IN WITH KINNECTED', on: false }];
   const BENEFITS = ['Your scores on the leaderboard', 'Cards and best times follow you to any device', 'Trip Sheet colours open as card backs', 'Points that unlock more themes'];
   const SOON_MS = 1600;
+  // The Pulse box (Madden, Dec 23): Trip Sheet's profile sections (an up arrow on the right, turned down while closed, 0.25 s ease; the rows slide open
+  // over 0.32 s on the core curve, and closed the same way). The heartbeat line sweeps across the closed row; its colour eases over PULSE_TINT_MS.
+  const PULSE_HEAD = 22, PULSE_SLIDE_MS = 320, PULSE_ARROW_MS = 250, PULSE_BEAT_MS = 1600, PULSE_TINT_MS = 600, PULSE_ARROW_PX = 9;
+  const PULSE_COLORS = ['#4ade80', '#facc15', '#fb923c', '#ef4444'];   // all up, one down, two down, three or more down (CONFIG.pulse.colors overrides)
 
   class AccountScreen extends GB.NoticeScreen {
     /** back = { onClose }. Opens in the left drawer. */
@@ -135,22 +142,184 @@
       ];
     }
 
+    /** How many of the Pulse box's services are down right now (rows in the warning colour). */
+    pulseDown(rows = this.pulseRows()) { return rows.filter(r => r.tone === 'warn').length; }
+
+    /** The heartbeat line's colour for that many services down: green, yellow, orange, red (CONFIG.pulse.colors). */
+    pulseColor(down) {
+      const list = (GB.CONFIG.pulse && GB.CONFIG.pulse.colors) || PULSE_COLORS;
+      return list[Math.min(down, list.length - 1)];
+    }
+
+    /**
+     * The Pulse box: closed at first, a row with PULSE, the heartbeat line and the arrow; open, the rows under it. It is drawn again whenever a
+     * status changes, so where it stands (open, the arrow's turn, the line's colour) lives on the screen and carries over to the new pieces.
+     */
     pulseCard(parts, y) {
-      const u = n => this.u(n), rows = this.pulseRows(), step = u(24), tk = this.tk;
+      const u = n => this.u(n), rows = this.pulseRows(), step = u(24), tk = this.tk, pad = u(12), scene = this.scene;
       const color = tone => tone === 'ok' ? '#4ade80' : tone === 'warn' ? this.gold() : tk.mut;
-      return this.block(parts, y, (top, out) => {
-        out.push(this.label(u(12), top, 'Pulse'));
-        let y0 = top + u(24);
-        rows.forEach(r => {
-          const at = y0 + step / 2;
-          const g = this.scene.add.graphics(); g.fillStyle(GB.Tokens.num(color(r.tone)), 1); g.fillCircle(u(18), at, u(5)); out.push(g);
-          out.push(this.say(u(32), at - u(8), r.name, { size: 13, color: 'mut' }));
-          const val = this.say(this.cw * 0.48, at - u(8), r.text, { size: 13, bold: true, wrap: this.cw * 0.52 - u(20) });
-          out.push(val);
-          y0 += Math.max(step, this.textH(val, 0) + u(8));   // a status that wraps on a narrow screen makes its row taller
-        });
-        return y0 - top;
+      if (this.pulseOpen === undefined) this.pulseOpen = false;
+      this.stopPulseRuns();
+      const top = y + pad, head = u(PULSE_HEAD), card = scene.add.graphics(), rowParts = [];
+      const label = this.label(u(12), top, 'Pulse'), cy = top + u(7);
+      let y0 = top + head + u(2);
+      rows.forEach(r => {
+        const at = y0 + step / 2, one = [];
+        const g = scene.add.graphics(); g.fillStyle(GB.Tokens.num(color(r.tone)), 1); g.fillCircle(u(18), at, u(5)); one.push(g);
+        one.push(this.say(u(32), at - u(8), r.name, { size: 13, color: 'mut' }));
+        const val = this.say(this.cw * 0.48, at - u(8), r.text, { size: 13, bold: true, wrap: this.cw * 0.52 - u(20) });
+        one.push(val);
+        const h = Math.max(step, this.textH(val, 0) + u(8));   // a status that wraps on a narrow screen makes its row taller
+        rowParts.push({ parts: one, top: y0 - top, h });
+        y0 += h;
       });
+      const shut = head - u(6), open = y0 - top;   // the inside height closed (one row) and open (every row)
+      // the arrow: Trip Sheet's up chevron, turned upside down while closed
+      const ax = this.cw - pad - u(PULSE_ARROW_PX), arrow = scene.add.graphics().setPosition(ax, cy);
+      const aw = u(PULSE_ARROW_PX) / 2 + u(1);
+      arrow.lineStyle(u(2.2), GB.Tokens.num(tk.acc), 1).beginPath();
+      arrow.moveTo(-aw, aw / 2); arrow.lineTo(0, -aw / 2); arrow.lineTo(aw, aw / 2); arrow.strokePath();
+      arrow.setAngle(this.pulseOpen ? 0 : 180);
+      // the heartbeat line, between PULSE and the arrow
+      const lw = typeof label.width === 'number' && label.width > 0 ? label.width : u(44);
+      const wave = { g: scene.add.graphics(), x0: u(12) + lw + u(12), x1: ax - aw - u(12), cy, amp: u(8) };
+      const down = this.pulseDown(rows), want = this.pulseColor(down);
+      if (!this.pulseTint) this.pulseTint = want;
+      const hit = scene.add.rectangle(this.cw / 2, top + head / 2 - u(4), this.cw, head + u(16), 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+      this.onTap([hit], () => this.togglePulse());
+      this.pulse = { card, y, pad, shut, open, rowParts, arrow, wave, label, top, hit, t: this.pulseOpen ? 1 : 0 };
+      parts.push(card, ...rowParts.flatMap(r => r.parts), wave.g, label, arrow, hit);
+      this.posePulse(this.pulse.t);
+      this.tintPulse(want);
+      this.beat(true);
+      return y + 2 * pad + (this.pulseOpen ? open : shut);
+    }
+
+    /** The drawer is away: the heartbeat and any slide stop with it. */
+    release() { this.stopPulseRuns(); super.release(); }
+
+    /** Lay the Pulse box out at t (0 closed, 1 open): the card's height, each row showing as the card reaches it, the arrow's turn and the line fading. */
+    posePulse(t) {
+      const p = this.pulse;
+      if (!p) return;
+      p.t = t;
+      const e = GB.Drawer.ease(Math.min(1, Math.max(0, t))), inner = p.shut + (p.open - p.shut) * e, h = inner + 2 * p.pad;
+      if (p.card.clear) p.card.clear();
+      GB.Drawer.drawCard(this.scene, p.card, this.tk, n => this.u(n), 0, p.y, this.cw, h);
+      p.rowParts.forEach(r => {
+        const seen = Math.min(1, Math.max(0, (inner - r.top) / r.h));
+        r.parts.forEach(o => o.setAlpha(seen * e));
+      });
+      p.wave.g.setAlpha(1 - e);
+      p.h = h;
+    }
+
+    /** The arrow turns (0.25 s, CSS ease) while the card slides (0.32 s, core curve); closing is the same in reverse. Instant with Motion effects off. */
+    togglePulse() {
+      const p = this.pulse, scene = this.scene;
+      if (!p) return;
+      this.pulseOpen = !this.pulseOpen;
+      const to = this.pulseOpen ? 1 : 0, from = p.t, from0 = p.arrow.angle || (this.pulseOpen ? 180 : 0);
+      if (this.slideRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.slideRun);
+      if (to) this.beat(false);
+      const settle = () => {
+        this.posePulse(to);
+        p.arrow.setAngle(to ? 0 : 180);
+        this.contentH = p.y + p.h;   // where the card ends: the page's new height
+        if (this.drawer && this.drawer.contentChanged) this.drawer.contentChanged();
+        if (!to) this.beat(true);
+      };
+      if (!GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { settle(); return; }
+      this.contentH = p.y + 2 * p.pad + Math.max(p.h - 2 * p.pad, to ? p.open : p.shut);
+      if (to && this.drawer && this.drawer.contentChanged) this.drawer.contentChanged();   // room to scroll to the rows as they open
+      const ease = GB.Drawer.bezier ? GB.Drawer.bezier(0.25, 0.1, 0.25, 1) : (v => v);
+      const run = this.slideRun = { ms: 0 }, total = Math.max(PULSE_SLIDE_MS, PULSE_ARROW_MS);
+      scene.tweens.add({ targets: run, ms: total, duration: total, ease: 'Linear',
+        onUpdate: () => {
+          this.posePulse(from + (to - from) * Math.min(1, run.ms / PULSE_SLIDE_MS));
+          p.arrow.setAngle(from0 + ((to ? 0 : 180) - from0) * ease(Math.min(1, run.ms / PULSE_ARROW_MS)));
+          this.followPulse();
+        },
+        onComplete: () => { if (this.slideRun === run) this.slideRun = null; settle(); this.followPulse(); } });
+    }
+
+    /** While the box opens at the bottom of the page, the page scrolls with it so the rows come into view; while it closes, the page comes back with it. */
+    followPulse() {
+      const d = this.drawer, p = this.pulse;
+      if (!d || !d.g || !p || !d.scrollTo) return;
+      const bottom = p.y + p.h, room = Math.max(0, bottom + 2 * d.g.pad - d.g.viewH);
+      if (this.pulseOpen && bottom - d.scroll > d.g.viewH - 2 * d.g.pad) d.scrollTo(room);
+      else if (!this.pulseOpen && d.scroll > room) d.scrollTo(room);
+    }
+
+    /** The heartbeat line eases to its colour for how many services are down (PULSE_TINT_MS). */
+    tintPulse(want) {
+      const scene = this.scene, from = this.pulseTint || want;
+      if (this.tintRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.tintRun);
+      this.tintRun = null;
+      if (from === want || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { this.pulseTint = want; this.drawBeat(); return; }
+      const run = this.tintRun = { t: 0 };
+      scene.tweens.add({ targets: run, t: 1, duration: PULSE_TINT_MS, ease: 'Linear',
+        onUpdate: () => { this.pulseTint = GB.Color.mix(from, want, GB.Drawer.ease(run.t)); this.drawBeat(); },
+        onComplete: () => { if (this.tintRun === run) this.tintRun = null; this.pulseTint = want; this.drawBeat(); } });
+    }
+
+    /**
+     * The heartbeat line: a flat line with a beat in it (a small bump, a spike up, a dip, a small bump). A bright head sweeps across it every
+     * PULSE_BEAT_MS with the line fading out behind it, like a heart monitor; still (the whole line) with Motion effects off.
+     */
+    beat(on) {
+      const scene = this.scene;
+      if (this.beatRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.beatRun);
+      this.beatRun = null;
+      this.beatAt = null;
+      this.drawBeat();
+      if (!on || !this.pulse || this.pulseOpen || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) return;
+      const run = this.beatRun = { t: 0 };
+      scene.tweens.add({ targets: run, t: 1, duration: PULSE_BEAT_MS, ease: 'Linear', repeat: -1, onUpdate: () => { this.beatAt = run.t; this.drawBeat(); } });
+    }
+
+    /**
+     * The heartbeat's corners, [where across (0 to 1), height (-1 to 1, up is positive)]: a flat line with two beats in it (30 % and 75 % of the way),
+     * each a small bump, a dip, a spike up, a dip below, then a wider bump. The line is drawn through every corner, so the spike is never cut short.
+     */
+    static beatPoints() {
+      const one = c => [[-0.13, 0], [-0.1, 0.15], [-0.07, 0], [-0.03, 0], [-0.015, -0.2], [0, 1], [0.02, -0.55], [0.04, 0], [0.08, 0], [0.12, 0.22], [0.16, 0]].map(([x, y]) => [c + x, y]);
+      return [[0, 0], ...one(0.3), ...one(0.75), [1, 0]];
+    }
+
+    /** The line's height at s (0 to 1 across it), between the corners. */
+    static beatShape(s) {
+      const pts = AccountScreen.beatPoints();
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+        if (s <= x1) return x1 === x0 ? y1 : y0 + (y1 - y0) * (s - x0) / (x1 - x0);
+      }
+      return 0;
+    }
+
+    drawBeat() {
+      const p = this.pulse;
+      if (!p || !p.wave.g.clear) return;
+      const w = p.wave, g = w.g, col = GB.Tokens.num(this.pulseTint || PULSE_COLORS[0]), head = this.beatAt, lw = this.u(2);
+      g.clear();
+      if (w.x1 <= w.x0) return;
+      // the corners plus even steps between them, so the fading trail is smooth along the flat parts too
+      const ss = [...new Set([...AccountScreen.beatPoints().map(q => q[0]), ...Array.from({ length: 49 }, (_, i) => i / 48)])].sort((a, b) => a - b);
+      const pt = v => ({ x: w.x0 + (w.x1 - w.x0) * v, y: w.cy - w.amp * AccountScreen.beatShape(v) });
+      for (let i = 1; i < ss.length; i++) {
+        let a = 1;
+        if (head !== null && head !== undefined) a = Math.max(0.15, 1 - ((((head - ss[i]) % 1) + 1) % 1) / 0.85);   // brightest at the head, fading behind it (the last sweep's trace)
+        const a0 = pt(ss[i - 1]), a1 = pt(ss[i]);
+        g.lineStyle(lw, col, a).beginPath(); g.moveTo(a0.x, a0.y); g.lineTo(a1.x, a1.y); g.strokePath();
+      }
+      if (head !== null && head !== undefined) { const h = pt(head); g.fillStyle(col, 1).fillCircle(h.x, h.y, this.u(2.5)); }
+    }
+
+    stopPulseRuns() {
+      const tw = this.scene.tweens;
+      [this.slideRun, this.beatRun, this.tintRun].forEach(r => { if (r && tw && tw.killTweensOf) tw.killTweensOf(r); });
+      this.slideRun = this.beatRun = this.tintRun = null;
     }
 
     /** Check now, and again every few seconds while the drawer stays open. */

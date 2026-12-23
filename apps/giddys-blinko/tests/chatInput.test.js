@@ -48,3 +48,29 @@ test('the box: over the button, focused, sends the trimmed question and goes; em
     assert.equal(again.open, false); assert.deepEqual(closed, [1, 2]); assert.equal(sent.length, 1, 'nothing sent');
   } finally { globalThis.document = was; }
 });
+
+test('an iPhone keyboard: the game and the box move up together by what is covered, and back down when the box goes; focus tells the chat', () => {
+  const was = globalThis.document, wasVv = globalThis.visualViewport, wasCore = globalThis.GiddyChatCore;
+  const doc = globalThis.document = fakeDoc();
+  vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'src/chat/chatCore.js'), 'utf8'), { filename: 'src/chat/chatCore.js' });
+  const wasIh = globalThis.innerHeight; globalThis.innerHeight = 800;
+  const vv = globalThis.visualViewport = { offsetTop: 0, height: 800, on: {}, addEventListener(t, f) { this.on[t] = f; }, removeEventListener(t) { delete this.on[t]; } };
+  try {
+    const page = { style: {} }, s2 = Object.assign({}, scene, { game: { canvas: { parentElement: page } } });
+    const lifts = [], focus = [];
+    const box = CI.open({ scene: s2, rect: () => ({ x: 20, y: 500, w: 300, h: 44, r: 10 }), onSend() {}, onClose() {}, onLift: (px, k) => lifts.push([px, k]), onFocus: on => focus.push(on) });
+    const form = doc.body.children[0];
+    assert.equal(box.lift, 0, 'a computer or Android: nothing covered');
+    vv.height = 500; vv.on.resize();   // the box's bottom is at 644 page px
+    assert.equal(box.lift, 644 + 8 - 500);
+    assert.equal(page.style.transform, 'translateY(-152px)', 'the game moves up');
+    assert.equal(form.style.transform, 'translateY(-152px)', 'with the box');
+    assert.match(page.style.transition, /transform 320ms/, 'smoothly');
+    assert.deepEqual(lifts.map(l => [l[0], l[1].k, l[1].open]), [[0, 1, false], [152, 1, true]], 'the chat hears the lift and that a keyboard is up');
+    box.input.fire('focus');
+    assert.deepEqual(focus, [true]);
+    box.close();
+    assert.equal(page.style.transform, '', 'back down the same way');
+    assert.deepEqual(focus, [true, false]);
+  } finally { globalThis.document = was; globalThis.visualViewport = wasVv; globalThis.GiddyChatCore = wasCore; globalThis.innerHeight = wasIh; }
+});

@@ -1264,6 +1264,45 @@ test('Account Pulse box: connection, GitHub, server and Solana follow the live s
   assert.equal(scene.account.pulseRows()[2].text, 'Cannot be reached');
 });
 
+test('Account Pulse box (Madden, Dec 23): closed at first with the heartbeat line and the arrow; a tap opens the rows and closes them the same way; the line goes green, yellow, orange, red as services go down', async () => {
+  const { scene, bridge } = setup();
+  bridge.pulse.fetch = async url => { if (/solana/.test(url)) return { ok: true, json: async () => ({ result: 'ok' }) }; return { ok: true }; };
+  scene.openDrawerScreen('profile');
+  await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
+  const A = scene.account, P = () => A.pulse;
+  assert.equal(A.pulseOpen, false, 'closed at first');
+  assert.equal(P().t, 0);
+  assert.ok(P().rowParts.length === 4 && P().rowParts.every(r => r.parts.every(o => o.alpha === 0)), 'the four rows are hidden');
+  assert.equal(P().wave.g.alpha, 1, 'the heartbeat line shows on the closed row');
+  const closedH = A.contentH;
+  assert.equal(A.pulseDown(), 0);
+  assert.equal(A.pulseTint, GB.CONFIG.pulse.colors[0], 'green with every service up');
+  press(P().hit);
+  assert.equal(A.pulseOpen, true);
+  assert.equal(P().t, 1, 'open');
+  assert.ok(P().rowParts.every(r => r.parts.every(o => o.alpha === 1)), 'every row shows');
+  assert.equal(P().wave.g.alpha, 0, 'the line fades as the rows come in');
+  assert.ok(A.contentH > closedH, 'the page grew with it');
+  press(P().hit);
+  assert.equal(A.pulseOpen, false, 'a second tap closes it');
+  assert.equal(A.contentH, closedH, 'back to where it was');
+  // one service down: yellow; two: orange; three or more: red (the colours ease from one to the next)
+  bridge.setOnline(false);   // Connection offline
+  assert.equal(A.pulseDown(), 1); assert.equal(A.pulseTint, GB.CONFIG.pulse.colors[1]);
+  assert.equal(A.pulseOpen, false, 'a redraw keeps it closed');
+  bridge.pulse.fetch = async () => { throw new Error('network'); };
+  bridge.setOnline(true);
+  await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
+  assert.equal(A.pulseDown(), 3, 'GitHub, the server and Solana cannot be reached');
+  assert.equal(A.pulseTint, GB.CONFIG.pulse.colors[3]);
+  assert.equal(A.pulseColor(2), GB.CONFIG.pulse.colors[2], 'two down: orange');
+  assert.equal(A.pulseColor(9), GB.CONFIG.pulse.colors[3]);
+  // the beat: flat at the ends, a spike up in it
+  assert.equal(GB.AccountScreen.beatShape(0), 0);
+  assert.equal(GB.AccountScreen.beatShape(0.3), 1, 'the spike reaches the top');
+  scene.account.close();
+});
+
 test('Pulse: Solana asks the server first (private RPC), then falls back to the public RPC', async () => {
   const { bridge } = setup();
   const p = bridge.pulse, urls = [];
@@ -1646,7 +1685,27 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
     assert.equal(L.morphT, 1, 'the button became the box');
     assert.equal(L.backLabel.alpha, 0);
     assert.deepEqual(box.o.rect(), L.footRect(), 'laid over the button');
-    assert.equal(L.headingText.text, 'ASK GIDDY', 'the old question box\'s heading pops up over it');
+    assert.equal(L.headingText.text, 'Ask Giddy', 'the old question box\'s heading pops up over it, in title case (Madden, Dec 23)');
+    assert.equal(L.headingDotColor, '#34c759', 'with the green online dot on its left');
+    // the cursor in the box: ASK A QUESTION fades out and ASKING with its three dots fades in; out of the box, back the same way
+    assert.equal(chat.askChip.label.alpha, 1);
+    box.o.onFocus(true);
+    assert.equal(chat.askChip.label.alpha, 0, 'ASK A QUESTION faded out');
+    assert.equal(W.asking, 'ASKING');
+    assert.ok(chat.askingRow.word, 'ASKING is drawn in the button');
+    assert.equal(chat.askingRow.dots.length, 3, 'three dots');
+    assert.ok(chat.askingRow.all.every(o => o.alpha === 1), 'ASKING and its dots faded in');
+    const fades = scene.tweenLog.filter(t => t.duration === 900);
+    assert.ok(fades.length > 0, 'the fade runs 0.7 s plus the 0.2 s delay, as on Trip Sheet');
+    assert.ok(scene.tweenLog.some(t => t.repeat === -1 && t.targets === chat.dotRun), 'the dots keep jumping in a wave');
+    // an iPhone keyboard: the game moved up 300 page px; with nothing said yet, ASKING slides down into view
+    chat.lifted(300, { seenTop: 300, open: true });
+    assert.ok(L.shift > 0, 'the body slides down so ASKING sits at the top of what can be seen');
+    chat.lifted(0, { seenTop: 0, open: false });
+    assert.equal(L.shift, 0, 'and back once the keyboard goes');
+    box.o.onFocus(false);
+    assert.equal(chat.askChip.label.alpha, 1, 'ASK A QUESTION is back');
+    assert.ok(chat.askingRow.all.every(o => o.alpha === 0));
     assert.equal(L.headingT, 1);
     assert.ok(L.heading.y < L.g.H - L.g.footH, 'above the footer line');
     assert.equal(L.title.text, 'Ask Giddy', 'the drawer title stays');

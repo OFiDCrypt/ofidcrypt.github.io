@@ -37,9 +37,11 @@
   const UP_PX = 24;   // the header's back arrow (shown only when a screen was opened from another screen of the same drawer)
   const DEPTH = 13, TAB_DEPTH = 14;
   // A screen may put its own button in CLOSE's place (`screen.footer`: Help's and Ask Giddy's purple CHAT) and show a heading tab that pops up above the
-  // footer line over it (setHeading: ASK GIDDY while the player types a question), as Trip Sheet's Cabin keypad heading does: 15 px bold, 9 / 22 / 12 px padding, top corners 16,
+  // footer line over it (setHeading: "Ask Giddy" with its green online dot while the player types a question), as Trip Sheet's Cabin keypad heading does: 15 px Arial at weight 800, 9 / 22 / 12 px padding, top corners 16,
   // a 2 px line border with no bottom edge, sliding up from behind the footer in 0.38 s on the core curve and back down the same way.
-  const HEADING_PX = 15, HEADING_PAD = { x: 22, top: 9, bottom: 12 }, HEADING_RADIUS_PX = 16, HEADING_MS = 380;
+  const HEADING_PX = 15, HEADING_WEIGHT = '800', HEADING_PAD = { x: 22, top: 9, bottom: 12 }, HEADING_RADIUS_PX = 16, HEADING_MS = 380;
+  const DOT_PX = 8, DOT_GAP_PX = 7;   // a heading's dot (Ask Giddy's green online dot), on the left of its text
+  const SHIFT_MS = 320;   // the body sliding a piece into view (Ask Giddy's Asking... above an iPhone keyboard) and back
   const MORPH_MS = 220;   // the footer button turning into the text box (Ask Giddy) and back
   const FOOT_ICON_PX = 22, FOOT_ICON_GAP_PX = 8;
 
@@ -88,9 +90,11 @@
       this.iconImg = add.image(0, 0, 'ui/icon-gear').setDisplaySize(ICON_U, ICON_U).setVisible(false);
       this.heading = add.container(0, 0).setVisible(false);   // behind the footer, so it slides up from behind its line
       this.headingShape = add.graphics();
-      this.headingText = GB.ui.text(scene, 0, 0, '', { fontFamily: FONT, fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5, 0);
-      this.heading.add([this.headingShape, this.headingText]);
-      this.headingT = 0; this.headingSpec = '';
+      this.headingText = GB.ui.text(scene, 0, 0, '', { fontFamily: FONT, fontStyle: HEADING_WEIGHT, color: '#ffffff' }).setOrigin(0.5, 0);
+      this.headingDot = add.graphics();
+      this.heading.add([this.headingShape, this.headingDot, this.headingText]);
+      this.headingT = 0; this.headingSpec = ''; this.headingDotColor = null;
+      this.shift = 0;   // extra distance the body is moved down (shiftBody)
       this.footBg = add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setInteractive();
       this.footLine = add.rectangle(0, 0, 10, 2, 0xffffff).setOrigin(0, 0);
       this.backShape = add.graphics();
@@ -260,10 +264,10 @@
       return { x: this.panel.x + b.x, y: this.panel.y + b.y, w: b.w, h: b.h, r: tk.legacy ? b.h / 2 : this.u(10) };
     }
 
-    /** The heading tab over the footer button: `text` slides it up from behind the footer line ('' slides it back down). */
-    setHeading(text, animate = true) {
+    /** The heading tab over the footer button: `text` slides it up from behind the footer line ('' slides it back down). o.dot: a colour for the dot on its left. */
+    setHeading(text, animate = true, o = {}) {
       text = String(text || '');
-      if (text) { this.headingSpec = text; this.headingText.setText(text); this.drawHeading(); }
+      if (text) { this.headingSpec = text; this.headingDotColor = o.dot || null; this.headingText.setText(text); this.drawHeading(); }
       const target = text ? 1 : 0, scene = this.scene;
       if (this.headingRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.headingRun);
       this.headingRun = null;
@@ -280,12 +284,17 @@
       if (!g || !g.clear || !tk) return;
       this.headingText.setFontSize(u(HEADING_PX) + 'px').setColor(tk.ink);
       const tw = typeof this.headingText.width === 'number' ? this.headingText.width : u(80), th = typeof this.headingText.height === 'number' ? this.headingText.height : u(18);
-      const w = tw + 2 * u(HEADING_PAD.x), h = th + u(HEADING_PAD.top) + u(HEADING_PAD.bottom), r = u(HEADING_RADIUS_PX), bw = u(BORDER_PX);
+      const dot = this.headingDotColor, dw = dot ? u(DOT_PX) + u(DOT_GAP_PX) : 0;
+      const w = tw + dw + 2 * u(HEADING_PAD.x), h = th + u(HEADING_PAD.top) + u(HEADING_PAD.bottom), r = u(HEADING_RADIUS_PX), bw = u(BORDER_PX);
       this.headingSize = { w, h };
       const radius = { tl: r, tr: r, bl: 0, br: 0 };
       g.clear().fillStyle(hexNum(tk.line), 1).fillRoundedRect(-w / 2, 0, w, h + bw, radius);   // the border, as a slightly bigger shape behind
       g.fillStyle(hexNum(tk.card), 1).fillRoundedRect(-w / 2 + bw, bw, w - 2 * bw, h + bw, { tl: Math.max(0, r - bw), tr: Math.max(0, r - bw), bl: 0, br: 0 });
-      this.headingText.setPosition(0, u(HEADING_PAD.top));
+      this.headingText.setPosition(dw / 2, u(HEADING_PAD.top));   // the dot and the text centred together
+      if (this.headingDot.clear) {
+        this.headingDot.clear();
+        if (dot) this.headingDot.fillStyle(hexNum(dot), 1).fillCircle(dw / 2 - tw / 2 - u(DOT_GAP_PX) - u(DOT_PX) / 2, u(HEADING_PAD.top) + th / 2, u(DOT_PX) / 2);
+      }
       this.placeHeading();
     }
 
@@ -327,6 +336,7 @@
         this.scroll = this.scrolls.get(screen) || 0;
       }
       this.setFoot(screen.footer || null);
+      this.shiftBody(0, false);
       this.layout();
       this.root.setVisible(true);
       screen.tk = this.tokens; screen.cw = this.g.cw; screen.unit = this.upp;
@@ -345,7 +355,21 @@
 
     scrollTo(v) {
       this.scroll = clamp(v, 0, this.maxScroll || 0);
-      if (this.screen) { this.screen.layer.y = this.g.pad - this.scroll; this.scrolls.set(this.screen, this.scroll); }
+      if (this.screen) { this.screen.layer.y = this.g.pad - this.scroll + (this.shift || 0); this.scrolls.set(this.screen, this.scroll); }
+    }
+
+    /**
+     * Move the body's pieces down by `dy` units on top of the scroll (0 = back where they belong), sliding in SHIFT_MS on the core curve and back the
+     * same way; instant with Motion effects off. Ask Giddy uses it to bring Asking... into view above an iPhone's keyboard when the chat is empty.
+     */
+    shiftBody(dy, animate = true) {
+      const scene = this.scene, from = this.shift || 0;
+      if (this.shiftRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.shiftRun);
+      this.shiftRun = null;
+      const pose = v => { this.shift = v; this.scrollTo(this.scroll); };
+      if (!animate || from === dy || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(dy); return; }
+      const run = this.shiftRun = { t: 0 };
+      scene.tweens.add({ targets: run, t: 1, duration: SHIFT_MS, ease: 'Linear', onUpdate: () => pose(from + (dy - from) * PANEL_EASE(run.t)), onComplete: () => { if (this.shiftRun === run) this.shiftRun = null; pose(dy); } });
     }
 
     wheel(dy) { if (this.isOpen && this.maxScroll > 0) this.scrollTo(this.scroll + dy); }
