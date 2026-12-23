@@ -681,3 +681,10 @@ test('email sign-in ships switched off (Tokin, Dec 23: "Bring it in off"): no ac
   const GBx = globalThis.GBlinko || require('./helpers').GB;
   assert.ok(!(GBx.CONFIG.engine && GBx.CONFIG.engine.accountsUrl), 'turning it on is a separate one-line change, on his word');
 });
+
+test('the host tells the game while the account\'s numbers are loading (game.setSyncing), so the CARDS count never reads 0/8 meanwhile', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../src/engineHost.js'), 'utf8');
+  assert.ok(/if \(state\.refreshToken \|\| state\.playerKey\) setSyncing\(true\)/.test(src), 'a visit with an account to fetch starts it');
+  assert.ok(/shown = profile; offline = false;\s*\n\s*setSyncing\(false\)/.test(src), 'the numbers arriving ends it');
+  assert.ok(/SYNC_MAX_MS = 15000/.test(src), 'never longer than 15 s');
+});

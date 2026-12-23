@@ -140,8 +140,9 @@
         if (this.menu && this.menu.topBar && this.menu.topBar.setProfile) this.menu.topBar.setProfile(profile);
         if (this.account && this.account.isOpen) this.account.render();
         if (this.settingsScreen && this.settingsScreen.isOpen) this.settingsScreen.render();   // the account line
-        if (this.state === STATE.MENU && this.menu) { const h = this.paintHomeStats(); this.menu.setBest(h.bestTime, h.bestScore); }
+        if (this.state === STATE.MENU && this.menu) { const h = this.paintHomeStats(); this.menu.setBest(h.bestTime, h.bestScore); this.paintCardCount(); }   // the account's cards may have arrived
       };
+      this.bridge.onSyncingChanged = () => this.paintCardCount();   // the account's numbers started or finished loading: spinner or count
       this.bridge.onCharactersChanged = () => { if (this.menu && this.menu.refreshText) this.menu.refreshText(); };   // the host unlocked (or locked) a character while the game is open
       // An unlock the player asked for has come through: it plays where they are looking (the theme store, the profile drawer or the home portrait), GB.UnlockFx.
       this.bridge.onUnlocked = ({ kind, id }) => {
@@ -330,8 +331,7 @@
       this.cardChips.reset();
       this.cardChips.setVisible(false);
       if (this.testCrate) this.testCrate.setVisible(false);
-      const owned = this.bridge.getCards(), kinds = GB.CONFIG.card.kinds;
-      this.menu.setCardCount(kinds.filter(k => owned[k.id] > 0).length, kinds.length);
+      this.paintCardCount();
       const h = this.paintHomeStats();
       this.menu.show(h.bestTime, h.bestScore);
       const gain = this.cardGain; this.cardGain = null;
@@ -365,6 +365,13 @@
         action: { label: w.button, onClick: () => {
           this.settings.liteMode = true; GB.LiteMode.switched(this.settings); this.bridge.setSettings(this.settings); GB.LiteMode.apply(this); this.notice.close();
         } } });
+    }
+
+    /** The CARDS button's count, or its spinning arrows while the account's cards are still on their way (bridge.syncing). */
+    paintCardCount() {
+      if (!this.menu || !this.menu.setCardCount) return;
+      const owned = this.bridge.getCards(), kinds = GB.CONFIG.card.kinds;
+      this.menu.setCardCount(kinds.filter(k => owned[k.id] > 0).length, kinds.length, !!this.bridge.syncing);
     }
 
     /** The record and the sync note under the home numbers, from bridge.homeStats() (the account's when signed in, else this phone's). Returns the stats. */

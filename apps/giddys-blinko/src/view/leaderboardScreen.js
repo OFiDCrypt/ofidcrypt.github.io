@@ -44,6 +44,7 @@
       return this.fetch({ metric: this.shownMetric, period: this.period, board: this.board }).then(res => {
         if (id !== this.request || !this.isOpen) return;
         this.rows = res.rows.slice(0, MAX_ROWS); this.local = !!res.local; this.status = 'ready';
+        this.revealNext = true;   // the rows ease in where the placeholders were
         this.render();
       }).catch(() => {
         if (id !== this.request || !this.isOpen) return;
@@ -69,7 +70,39 @@
     /** The name, cut with an ellipsis if it would run into the score. */
     short(name, max) { const n = String(name); return n.length > max ? n.slice(0, max - 1) + '\u2026' : n; }
 
+    /** Stop the loading look (the layer is about to be rebuilt, or the drawer closed). */
+    endLoading() { if (this.loader) { this.loader.destroy(); this.loader = null; } }
+
+    release() { this.endLoading(); super.release(); }
+
+    /**
+     * While a board loads (Tokin, Dec 23: "a nice Holo reflective pass when the board loads and the results can transition in"): placeholder rows
+     * in the rows' own card shapes, with the shared Liquidity holo pass (src/liquidity/loading.js, type 'holo-pass') sweeping over them. It follows
+     * the theme (the placeholders are drawn from the tokens), rests with Motion effects off or Lite mode's Card shimmer OFF, and moves slower when
+     * CALM. Without the loading module: the plain "Loading..." card, as before. Returns the next free y.
+     */
+    loadingRows(parts, y) {
+      const L = globalThis.LiquidityLoading, cw = this.cw, u = px => this.u(px), rowH = u(40), n = Math.max(3, Math.min(MAX_ROWS, this.rows.length || 5)), tk = this.tk;
+      for (let i = 0; i < n; i++) {
+        const top = y + i * (rowH + u(6)), cy = top + rowH / 2, g = this.card(0, top, cw, rowH);
+        const ph = this.scene.add.graphics(), soft = GB.Tokens.num(tk.mut);
+        ph.fillStyle(soft, 0.18).fillRoundedRect(u(8), cy - u(7), u(14), u(14), u(4))                       // the rank
+          .fillCircle(u(52), cy, u(13))                                                                        // the picture
+          .fillRoundedRect(u(72), cy - u(6), cw * (0.34 - 0.04 * (i % 3)), u(12), u(6))                      // the name
+          .fillRoundedRect(cw - u(12) - cw * 0.18, cy - u(6), cw * 0.18, u(12), u(6));                      // the score
+        parts.push(g, ph);
+      }
+      const h = n * (rowH + u(6)) - u(6);
+      if (L) {
+        const scene = this.scene;
+        this.loader = L.phaser.create('holo-pass', scene, { x: 0, y, w: cw, h, motion: () => GB.Motion.on(scene), pace: () => (GB.LiteMode ? GB.LiteMode.pace(scene, 40) : 40) });
+        if (this.loader.image) parts.push(this.loader.image);
+      }
+      return y + h + u(6);
+    }
+
     build() {
+      this.endLoading();
       const cw = this.cw, u = px => this.u(px), parts = [];
       const boards = !!this.scene.bridge.hasBoards, pointsOnly = POINTS_ONLY.includes(this.board);
       const group = (items, kind, y, h, size, off = () => false) => {
@@ -86,6 +119,7 @@
       if (boards) group(BOARDS, 'board', u(84), u(30), 13);
       let y = boards ? u(130) : u(92);
 
+      if (this.status === 'loading' && globalThis.LiquidityLoading) { this.contentH = this.loadingRows(parts, y); return parts; }
       if (this.status !== 'ready' || !this.rows.length) {
         const msg = this.status === 'loading' ? ['Loading\u2026', '']
           : this.status === 'error' ? ["Couldn't load the rankings.", 'Try again in a moment.']
@@ -95,8 +129,9 @@
         this.contentH = y + m.height + u(24);
         return parts;
       }
-      const rowH = u(40);
+      const rowH = u(40), groups = [];
       this.rows.forEach((r, i) => {
+        const from = parts.length;
         const cy = y + i * (rowH + u(6)) + rowH / 2, me = !!r.isYou;
         const g = this.card(0, cy - rowH / 2, cw, rowH, me ? this.tk.tan : this.tk.card);
         parts.push(g);
@@ -107,7 +142,13 @@
         const name = this.say(u(72), cy, this.short(r.isYou ? `${r.name} (you)` : r.name, 24), { size: 15, bold: true, oy: 0.5 });
         GB.ui.fit(this.scene, name, (typeof score.width === 'number' ? cw - u(12) - score.width : cw * 0.6) - u(72) - u(10));   // cut to the room left of the score on any screen
         parts.push(name, score);
+        groups.push(parts.slice(from));
       });
+      if (this.revealNext && globalThis.LiquidityLoading) {   // the results ease in, one row a little after the other (the shared reveal)
+        this.revealNext = false;
+        const scene = this.scene;
+        globalThis.LiquidityLoading.phaser.reveal(scene, groups.flat(), { groups, motion: GB.Motion.on(scene) });
+      } else this.revealNext = false;
       y += this.rows.length * (rowH + u(6));
       if (this.local) { parts.push(this.say(cw / 2, y + u(4), 'Your best rounds on this phone.', { size: 12, color: 'mut', ox: 0.5, align: 'center' })); y += u(26); }
       this.contentH = y;
