@@ -3,7 +3,8 @@
  *
  *   Profile    picture and name; "Signed in" or "Playing on this device only". A host that passes `profile.level` (and `profile.points`) gets the level
  *              ribbon and the points; the engine owns those numbers, so the game never makes them up.
- *   Sign in    guests only: PLAY FOR POINTS (start an account) and one button per partner app. A tap goes to the host as onAction('sign-in', { provider }); without a host it says COMING SOON.
+ *   Sign in    guests only: PLAY FOR POINTS (start an account) and one button per partner app, or the host's own list (signInWith, which can add SIGN IN WITH EMAIL).
+ *              A tap goes to the host as onAction('sign-in', { provider }); without a host it says COMING SOON.
  *   Account    signed in, when the host allows it: the leaderboard switch and CHANGE MY NAME (profile.canShare, profile.onLeaderboards), LINK ANOTHER APP (onAction('link-code')) and DELETE ACCOUNT (onAction('delete-account')), and a gentle line asking to link when profile.nudge is set.
  *   Record     best time, wins-losses and best score (this device, or the account's when the host passes profile.stats).
  *   Rank       a shortcut to the leaderboard, with "You are #n" when the host's rankings include the player.
@@ -20,6 +21,9 @@
   'use strict';
 
   const SIGN_IN = [{ id: 'new', label: 'PLAY FOR POINTS', on: true }, { id: 'trip-sheet', label: 'SIGN IN WITH TRIP SHEET', on: true }, { id: 'kinnected', label: 'SIGN IN WITH KINNECTED', on: false }];
+  const EMAIL = { id: 'email', label: 'SIGN IN WITH EMAIL', on: true };   // only when the host lists it (mount option signInWith)
+  /** The buttons to show: the host's list in its order (unknown ids left out), or the usual three. */
+  const signInList = offered => (offered ? offered.map(id => SIGN_IN.concat([EMAIL]).find(p => p.id === id)).filter(Boolean) : SIGN_IN);
   const BENEFITS = ['Your scores on the leaderboard', 'Cards and best times follow you to any device', 'Trip Sheet colours open as card backs', 'Points that unlock more themes'];
   const SOON_MS = 1600;
   // The Pulse box (Tokin, Dec 23): Trip Sheet's profile sections (an up arrow on the right, turned down while closed, 0.25 s ease; the rows slide open
@@ -337,12 +341,13 @@
 
     signInCard(parts, y) {
       const u = n => this.u(n), pad = u(12), w = this.cw - 2 * pad, bh = u(40);
+      const list = signInList(this.scene.bridge.signInWith);
       return this.block(parts, y, (top, out) => {
-        SIGN_IN.forEach((p, i) => {
+        list.forEach((p, i) => {
           const c = this.chip(this.cw / 2, top + bh / 2 + i * (bh + u(8)), w, bh, p.label, { on: p.on, size: 13, onClick: () => this.signIn(p.id, c) });
           out.push(...c.parts);
         });
-        return SIGN_IN.length * bh + (SIGN_IN.length - 1) * u(8);
+        return list.length * bh + (list.length - 1) * u(8);
       });
     }
 
