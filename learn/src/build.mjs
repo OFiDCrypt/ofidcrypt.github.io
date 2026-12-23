@@ -250,7 +250,7 @@ function template(page, html, toc, { prefix, url, prevNext }) {
 ${html}
       </div>
       <nav class="prev-next" aria-label="More pages">${pn}</nav>
-      <p class="doc-meta"><a href="${esc(prefix + page.path)}.md">View this page as Markdown</a> · Questions: <a href="mailto:${esc(page.contact)}">${esc(page.contact)}</a></p>
+      <p class="doc-meta">Questions: <a href="mailto:${esc(page.contact)}">${esc(page.contact)}</a></p>
     </main>
     ${tocHtml}
   </div>

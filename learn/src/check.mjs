@@ -24,6 +24,8 @@ for (const page of ['index', ...pages]) {
   assert.ok(existsSync(file), `${page}.html was not built`);
   assert.ok(existsSync(join(LEARN, (page === 'index' ? 'introduction' : page) + '.md')), `${page}.md was not built`);
   const html = readFileSync(file, 'utf8');
+  // No "View this page as Markdown" link on any page (Madden, Dec 23: never needed on any OFiDCrypt site)
+  assert.ok(!/as markdown/i.test(html) && !/<a\b[^>]*href="[^"]*\.md"/.test(html), `${page}: links its Markdown copy`);
   assert.doesNotMatch(html, /:::|\{(live|soon):/, `${page}: a block or badge was not turned into HTML`);
   const here = new URL('https://docs.example/' + page);
   for (const [, raw] of html.matchAll(/href="([^"]+)"/g)) {
