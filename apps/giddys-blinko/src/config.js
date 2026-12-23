@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 78;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 79;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -83,7 +83,7 @@
     gameOver: { summaryAfterZoom: true, autoSummarySeconds: 4, autoMenuSeconds: 10, menuFadeMs: 320 },
 
     // Player settings (the Settings screen edits these; a host can keep them on a server).
-    settingsDefaults: { skyZone: 0, showTabs: 0, animatedGameOver: true, motionEffects: true, soundEffects: true, menuSounds: true, sheepSounds: true, volume: 0.65 },
+    settingsDefaults: { skyZone: 0, showTabs: 0, animatedGameOver: true, motionEffects: true, soundEffects: true, menuSounds: true, sheepSounds: true, volume: 0.65, liteMode: false },
 
     // How the character's pose changes are paced (view only).
     pose: {
@@ -224,6 +224,8 @@
     // full-resolution switch, as before build 77 (normal); 'idle' = the chosen character at start, the others one by one once the home screen has
     // been still for idleMs; 'picked' = only the character in play, the others let go (smallest memory). A character already loaded always
     // switches instantly; one still loading dims the old world (dimAlpha) and crossfades in when it arrives (switchMs, the same both ways).
+    // Lite mode (core/liteMode.js, a plug-in): the one-time suggestion when a phone keeps missing frames in a round with Lite mode off.
+    liteMode: { title: 'Settings', message: 'This phone is working hard. Lite mode makes the game lighter: a steadier frame rate, fewer effects and less memory. Settings has it, with finer choices under it.', button: 'TURN ON LITE MODE' },
     themeAssets: { preload: 'all', idleMs: 1200, switchMs: 320, dimAlpha: 0.55 },
     // Card fronts in two sizes (GB.CardArt, slim-down step 3): the book, the round's reveal and the results use a half-size copy (375 x 525, made
     // from the same master); the full 750 x 1050 loads for the card viewer and the end-of-round showcase. full: 'start' loads every full one at start.
