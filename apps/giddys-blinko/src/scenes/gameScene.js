@@ -58,6 +58,8 @@
       if (this.bridge.selectedTheme) GB.CardBack.change(this, this.bridge.selectedTheme());
       this.bridge.onThemeApplied = id => GB.CardBack.change(this, id);
       this.bridge.onMenuLookChanged = () => { if (this.drawers) this.drawers.recolour(); };   // Blinko Legacy on or off: the drawers repaint
+      // Appearance AUTO: the phone switching between light and dark repaints the drawers too
+      try { const mq = globalThis.matchMedia && globalThis.matchMedia('(prefers-color-scheme: dark)'); if (mq) (mq.addEventListener ? mq.addEventListener('change', () => this.followAppearance(true)) : mq.addListener(() => this.followAppearance(true))); } catch (e) { /* no media queries: the choice still applies */ }
       this.followScreenShape();
       this.buildArt();
       this.buildSound();
@@ -148,6 +150,7 @@
         if (this.state === STATE.MENU && this.menu && this.menu.celebrate) this.menu.celebrate(id);
       };
       this.drawers = new GB.Drawers(this);   // the left and right side windows every menu opens in (settings on the right, the rest on the left)
+      this.lightMenus = GB.Tokens.isLight(this, GB.Tokens.menuTheme(this));   // light or dark menus now (Settings > Appearance)
       this.bridge.onUpdateChanged = build => this.drawers.list.forEach(d => d.card.setUpdate(build));   // a newer build is out: every drawer's footer card says so
       const back = { onClose: () => {} };   // the home screen never went away (it sits under the shade), so there is nothing to bring back
       this.cardBook = new GB.CardBook(this, { onClose: finish => {
@@ -159,7 +162,7 @@
       this.settings = this.bridge.getSettings();
       GB.Motion.apply(this, this.settings);
       if (GB.LiteMode) { GB.LiteMode.apply(this); this.onLiteSuggest = () => this.suggestLite(); }   // Lite mode (a plug-in): frame rate now, one suggestion if the phone struggles
-      this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); if (GB.LiteMode) GB.LiteMode.apply(this); this.applySky(s.skyZone); }, ...back });
+      this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); if (GB.LiteMode) GB.LiteMode.apply(this); this.applySky(s.skyZone); this.followAppearance(); }, ...back });
       GB.View.sky = this.settings.skyZone > 0 ? this.settings.skyZone : 0;
       this.notice = new GB.NoticeScreen(this, back);
       this.account = new GB.AccountScreen(this, back);   // the profile button: who is playing, their record, cards and characters
@@ -334,6 +337,17 @@
       const gain = this.cardGain; this.cardGain = null;
       if (gain) this.menu.flashCards(gain);
       if (this.liteSuggestPending && this.time && this.time.delayedCall) this.time.delayedCall(700, () => this.showLiteSuggestion());
+    }
+
+    /**
+     * Light or dark menus (Settings > Appearance, GB.Tokens.isLight): when the answer changes, every drawer repaints in the new colours, the open one
+     * included. Also called when the phone itself switches (that matters only for AUTO and the Liquidity look).
+     */
+    followAppearance() {
+      const light = GB.Tokens.isLight(this, GB.Tokens.menuTheme(this));
+      if (light === this.lightMenus) return;
+      this.lightMenus = light;
+      if (this.drawers) this.drawers.recolour();
     }
 
     /** Lite mode's one suggestion (the phone kept missing frames in a round, Lite mode off): noted now, shown once the home screen is back. */

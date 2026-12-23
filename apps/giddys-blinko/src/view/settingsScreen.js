@@ -33,6 +33,11 @@
       key: 'volume', label: 'Volume', choices: [['LOW', 0.3], ['MED', 0.65], ['HIGH', 1]],
       note: 'How loud the sound effects are.',
     },
+    {
+      key: 'appearance', label: 'Appearance', choices: [['DARK', 0], ['LIGHT', 1], ['AUTO', 2]],
+      note: 'Light or dark menus. AUTO follows the phone. The game itself keeps its colours.',
+      fallback: scene => (GB.Tokens.menuTheme(scene) === 'legacy' ? 0 : 2),   // never chosen: as before (Blinko Legacy dark, the Liquidity look follows the phone)
+    },
   ];
 
   /** The rows to show: the game's own, then Lite mode's switch and (while it is on) its advanced rows, when that plug-in is loaded. */
@@ -115,7 +120,7 @@
 
     /** The [label, value] pair nearest the saved value (Lite mode's rows start from its presets). */
     choiceOf(row) {
-      const fallback = row.advanced && GB.LiteMode ? GB.LiteMode.PRESET[row.key] : row.choices[1][1];
+      const fallback = row.fallback ? row.fallback(this.scene) : row.advanced && GB.LiteMode ? GB.LiteMode.PRESET[row.key] : row.choices[1][1];
       const v = typeof this.settings[row.key] === 'number' ? this.settings[row.key] : fallback;
       return row.choices.reduce((best, c) => (Math.abs(c[1] - v) < Math.abs(best[1] - v) ? c : best));
     }
