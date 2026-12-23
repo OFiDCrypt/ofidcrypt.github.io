@@ -1,6 +1,6 @@
 // One footer per brand, used by every page of the site.
 //
-// Static pages: run `node brands/ofidcrypt/footer-apply.mjs` after changing anything here; it rewrites the
+// Static pages: run `node brands/ofidcrypt/apply.mjs` after changing anything here; it rewrites the
 // <footer class="footer site-footer" ...> block of each page listed in PAGES (cloudflare/footer.test.mjs fails
 // if a page is out of date). The docs (learn/src/build.mjs) and the blog (blog/src/render.mjs) call footerHtml()
 // when they build. Styles: .site-footer in liquidity/core.css.
@@ -92,18 +92,27 @@ export function footerHtml(brandKey, { current = '', note = '', indent = '  ', h
   const b = BRANDS[brandKey];
   if (!b) throw new Error(`no footer brand "${brandKey}"`);
   const here = (url) => current && url.replace(/\/$/, '') === current.replace(/\/$/, '') ? ' aria-current="page"' : '';
+  // One social account, one column and one link per line, so the written pages stay readable.
   const social = Object.entries(b.social).filter(([, v]) => v).map(([kind, v]) =>
-    `<li><a href="${esc(v.url)}" rel="me noopener" target="_blank" aria-label="${esc(b.name)} on ${SOCIAL_NAMES[kind]}" title="${esc(v.label)}">${icon(kind)}</a></li>`);
-  const cols = b.columns.map(([title, links]) =>
-    `<nav aria-label="${esc(title)}"><p class="sf-head">${esc(title)}</p>${links.map(([label, url]) => `<a href="${esc(url)}"${here(url)}>${esc(label)}</a>`).join('')}</nav>`);
+    `        <li><a href="${esc(v.url)}" rel="me noopener" target="_blank" aria-label="${esc(b.name)} on ${SOCIAL_NAMES[kind]}" title="${esc(v.label)}">${icon(kind)}</a></li>`);
+  const cols = b.columns.flatMap(([title, links]) => [
+    `      <nav aria-label="${esc(title)}">`,
+    `        <p class="sf-head">${esc(title)}</p>`,
+    ...links.map(([label, url]) => `        <a href="${esc(url)}"${here(url)}>${esc(label)}</a>`),
+    '      </nav>',
+  ]);
   const lines = [
     `<footer class="footer site-footer" data-brand="${brandKey}"${hidden ? ' hidden' : ''}>`,
     '  <div class="wrap">',
     '    <div class="sf-top">',
     `      <a class="sf-brand" href="${esc(b.home)}"><img src="${esc(b.logo)}" alt="" width="40" height="40" loading="lazy"><span><strong>${esc(b.name)}</strong><small>${esc(b.tagline)}</small></span></a>`,
-    `      <ul class="sf-social" aria-label="Follow ${esc(b.name)}">${social.join('')}</ul>`,
+    `      <ul class="sf-social" aria-label="Follow ${esc(b.name)}">`,
+    ...social,
+    '      </ul>',
     '    </div>',
-    `    <div class="sf-cols">${cols.join('')}</div>`,
+    '    <div class="sf-cols">',
+    ...cols,
+    '    </div>',
     '    <div class="sf-bottom">',
     `      <p>© <span class="sf-year"${yearId ? ' id="year"' : ''}>2026</span> ${b.owner}. Made in Canada.</p>`,
     `      <p>Questions: <a href="mailto:${esc(b.email)}">${esc(b.email)}</a></p>`,

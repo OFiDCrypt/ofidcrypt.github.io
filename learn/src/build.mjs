@@ -173,14 +173,15 @@ function readPage(path) {
 const DEFAULT_CONTACT = 'me@ofidcrypt.com';
 const order = nav.groups.flatMap((g) => g.pages.map((p) => ({ ...p, group: g.title, contact: g.contact })));
 
-// Main sites: the same links top of the sidebar and the phone menu
-const mainSites = () => '<p class="side-group">Main sites</p><a href="https://www.ofidcrypt.com/">OFiDCrypt home</a><a href="https://giddys.ca/">Giddy\'s home</a><a href="https://blog.ofidcrypt.com/">OFiDCrypt Blog</a>';
+// Main sites: the same links top of the sidebar and the phone menu (one line each).
+const mainSites = () => ['<p class="side-group">Main sites</p>', '<a href="https://www.ofidcrypt.com/">OFiDCrypt home</a>', '<a href="https://giddys.ca/">Giddy\'s home</a>', '<a href="https://blog.ofidcrypt.com/">OFiDCrypt Blog</a>'];
 
+// The docs pages for the sidebar and the phone menu, grouped as in nav.json, one line each.
 function sidebar(current, prefix) {
-  return nav.groups.map((g) => `<p class="side-group">${esc(g.title)}</p>${g.pages.map((p) => {
-    const here = p.path === current;
-    return `<a href="${esc(prefix + p.path)}"${here ? ' aria-current="page"' : ''}>${esc(p.label)}</a>`;
-  }).join('')}`).join('');
+  return nav.groups.flatMap((g) => [
+    `<p class="side-group">${esc(g.title)}</p>`,
+    ...g.pages.map((p) => `<a href="${esc(prefix + p.path)}"${p.path === current ? ' aria-current="page"' : ''}>${esc(p.label)}</a>`),
+  ]);
 }
 
 function template(page, html, toc, { prefix, url, prevNext }) {
@@ -230,8 +231,7 @@ function template(page, html, toc, { prefix, url, prevNext }) {
     </div>
   </header>
   <nav class="sheet docs-sheet" id="menu" aria-label="Docs pages">
-    ${mainSites()}
-    ${sidebar(page.path, prefix)}
+    ${[...mainSites(), ...sidebar(page.path, prefix)].join('\n    ')}
   </nav>
   <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
     <div class="search-box">
@@ -241,7 +241,9 @@ function template(page, html, toc, { prefix, url, prevNext }) {
     <div class="search-results" id="search-results" aria-live="polite"></div>
   </div>
   <div class="wrap wrap-wide docs-layout">
-    <nav class="side" aria-label="Docs pages">${mainSites()}${sidebar(page.path, prefix)}</nav>
+    <nav class="side" aria-label="Docs pages">
+      ${[...mainSites(), ...sidebar(page.path, prefix)].join('\n      ')}
+    </nav>
     <main id="content" class="doc">
       <p class="crumb">${esc(page.group || '')}</p>
       <h1>${inline(page.meta.title)}</h1>

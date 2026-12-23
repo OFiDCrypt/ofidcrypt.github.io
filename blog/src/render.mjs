@@ -168,9 +168,10 @@ export function toMarkdown(meta, md) {
   return `---\n${lines.join('\n')}\n---\n\n${String(md).replace(/\r\n/g, '\n').trim()}\n`;
 }
 
-// Main sites: the same links top of the sidebar and the phone menu
-const mainSites = () => `<p class="side-group">Main sites</p><a href="https://www.ofidcrypt.com/">OFiDCrypt home</a><a href="https://giddys.ca/">Giddy's home</a><a href="${DOCS}/">OFiDCrypt Docs</a>`;
+// Main sites: the same links top of the sidebar and the phone menu (one line each).
+const mainSites = () => ['<p class="side-group">Main sites</p>', '<a href="https://www.ofidcrypt.com/">OFiDCrypt home</a>', '<a href="https://giddys.ca/">Giddy\'s home</a>', `<a href="${DOCS}/">OFiDCrypt Docs</a>`];
 
+// The post list for the sidebar and the phone menu, grouped by year, one line each.
 function sidebar(list, current) {
   const years = [];
   for (const p of list) {
@@ -178,7 +179,13 @@ function sidebar(list, current) {
     if (!years.length || years[years.length - 1].y !== y) years.push({ y, items: [] });
     years[years.length - 1].items.push(p);
   }
-  return `<a href="./"${current === '' ? ' aria-current="page"' : ''}>All posts</a>` + years.map(({ y, items }) => `<p class="side-group">${y}</p>${items.map((p) => `<a href="${esc(p.slug)}"${p.slug === current ? ' aria-current="page"' : ''}>${esc(p.meta.title)}</a>`).join('')}`).join('');
+  return [
+    `<a href="./"${current === '' ? ' aria-current="page"' : ''}>All posts</a>`,
+    ...years.flatMap(({ y, items }) => [
+      `<p class="side-group">${y}</p>`,
+      ...items.map((p) => `<a href="${esc(p.slug)}"${p.slug === current ? ' aria-current="page"' : ''}>${esc(p.meta.title)}</a>`),
+    ]),
+  ];
 }
 
 // The picture a page shows when its link is shared: the post's share card (1200 x 630 JPEG), else its cover or
@@ -257,8 +264,7 @@ function shell({ title, shareTitle = title, description, url, image, thumb, shar
     </div>
   </header>
   <nav class="sheet docs-sheet" id="menu" aria-label="Blog posts">
-    ${mainSites()}
-    ${sidebar(list, current)}
+    ${[...mainSites(), ...sidebar(list, current)].join('\n    ')}
   </nav>
   <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the blog" hidden>
     <div class="search-box">
@@ -268,7 +274,9 @@ function shell({ title, shareTitle = title, description, url, image, thumb, shar
     <div class="search-results" id="search-results" aria-live="polite"></div>
   </div>
   <div class="wrap wrap-wide docs-layout">
-    <nav class="side" aria-label="Blog posts">${mainSites()}${sidebar(list, current)}</nav>
+    <nav class="side" aria-label="Blog posts">
+      ${[...mainSites(), ...sidebar(list, current)].join('\n      ')}
+    </nav>
     <main id="content" class="doc">
 ${main}
     </main>

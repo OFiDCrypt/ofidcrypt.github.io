@@ -39,7 +39,7 @@ export function shareBar({ url, title, text = title, label = 'Share this post', 
   const links = shareLinks({ url, title, text }).map((l) => {
     const out = l.kind === 'email' ? '' : ' target="_blank" rel="noopener"';
     return `<a class="lq-share-btn lq-share-${l.kind}" href="${esc(l.href)}"${out} aria-label="Share on ${l.label}" title="${l.label}">${shareIcon(l.kind)}</a>`;
-  }).join('');
+  }).join('\n          ');   // one button per line in the written page
   return `<section class="lq-share" id="${esc(id)}" aria-label="${esc(label)}" data-share-url="${esc(url)}" data-share-title="${esc(title)}" data-share-text="${esc(text)}">
         <p class="lq-share-label">${esc(label)}</p>
         <div class="lq-share-row">
