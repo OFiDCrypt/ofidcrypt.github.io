@@ -40,6 +40,7 @@
     /** A burst of tiny rainbow sparkles that fly out from a point and fade (magic dust). */
     sparkle(scene, x, y, { count = 10, radius = 26, duration = 420, color = null, depth = 9 } = {}) {
       GB.Effects.ensureGlow(scene);
+      if (GB.LiteMode) count = GB.LiteMode.count(scene, count);   // Lite mode's HALF sparkles
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2 + Math.random() * 0.6, r = radius * (0.5 + Math.random() * 0.5);
         const dot = scene.add.image(x, y, 'fx/glow').setDepth(depth).setBlendMode('ADD').setScale(0.07 + Math.random() * 0.05).setTint(color === null ? GB.Effects.hue(i / count) : color);
@@ -49,6 +50,7 @@
 
     /** Rainbow confetti (the EXPB colours) raining down the screen. */
     confetti(scene, { count = 70, duration = 2600 } = {}) {
+      if (GB.LiteMode) count = GB.LiteMode.count(scene, count);
       const { width, height } = GB.CONFIG;
       for (let i = 0; i < count; i++) {
         const x = Math.random() * width, w = 5 + Math.random() * 5, h = 8 + Math.random() * 7;

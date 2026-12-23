@@ -158,7 +158,8 @@
       } });   // the exact reverse of openCards: the home screen swings shut over the collection, which goes once it is closed
       this.settings = this.bridge.getSettings();
       GB.Motion.apply(this, this.settings);
-      this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); this.applySky(s.skyZone); }, ...back });
+      if (GB.LiteMode) { GB.LiteMode.apply(this); this.onLiteSuggest = () => this.suggestLite(); }   // Lite mode (a plug-in): frame rate now, one suggestion if the phone struggles
+      this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); if (GB.LiteMode) GB.LiteMode.apply(this); this.applySky(s.skyZone); }, ...back });
       GB.View.sky = this.settings.skyZone > 0 ? this.settings.skyZone : 0;
       this.notice = new GB.NoticeScreen(this, back);
       this.account = new GB.AccountScreen(this, back);   // the profile button: who is playing, their record, cards and characters
@@ -332,6 +333,24 @@
       this.menu.show(h.bestTime, h.bestScore);
       const gain = this.cardGain; this.cardGain = null;
       if (gain) this.menu.flashCards(gain);
+      if (this.liteSuggestPending && this.time && this.time.delayedCall) this.time.delayedCall(700, () => this.showLiteSuggestion());
+    }
+
+    /** Lite mode's one suggestion (the phone kept missing frames in a round, Lite mode off): noted now, shown once the home screen is back. */
+    suggestLite() {
+      this.bridge.setSettings(this.settings);   // settings.liteHint is set: it is never suggested again
+      this.liteSuggestPending = true;
+    }
+
+    /** The suggestion itself, in the notice drawer: a short bold line, then what it does, and TURN ON LITE MODE (closing it is "not now"). */
+    showLiteSuggestion() {
+      if (!this.liteSuggestPending || this.state !== STATE.MENU || this.overlayOpen) return;
+      this.liteSuggestPending = false;
+      const w = GB.CONFIG.liteMode;
+      this.notice.show(this.theme, { title: w.title, message: w.message,
+        action: { label: w.button, onClick: () => {
+          this.settings.liteMode = true; GB.LiteMode.switched(this.settings); this.bridge.setSettings(this.settings); GB.LiteMode.apply(this); this.notice.close();
+        } } });
     }
 
     /** The record and the sync note under the home numbers, from bridge.homeStats() (the account's when signed in, else this phone's). Returns the stats. */
@@ -610,6 +629,7 @@
 
     update(_time, delta) {
       if (this.failed) return;
+      if (GB.LiteMode) GB.LiteMode.tick(this, delta, this.time && typeof this.time.now === 'number' ? this.time.now : Date.now());
       if (this.cardChips) this.cardChips.pin();
       if (this.drawers) this.drawers.update(delta);
       if (this.backdrop) this.backdrop.showGrip(this.state === STATE.PLAY);

@@ -1940,3 +1940,31 @@ test('slim-down step 3: card fronts start as half-size copies; the full one load
   assert.equal(GB.texKey(scene.theme, rex.slot), GB.sharedImages[rex.slot]);
   assert.ok(fs.readFileSync(path.join(__dirname, '../src/view/worldView.js'), 'utf8').includes('GB.CardArt.ensureFull(scene, [kind])'), 'card_collected asks for it');
 });
+
+test('Lite mode in Settings: one switch; on, its advanced rows appear under it with the presets; the one-time suggestion opens on the home screen', () => {
+  const { scene } = setup();
+  const ss = scene.settingsScreen;
+  ss.open(scene.theme);
+  assert.ok(ss.rows.some(r => r.key === 'liteMode') && !ss.rows.some(r => r.key === 'liteFps'), 'off: just the switch');
+  assert.equal(ss.switches.liteMode.label.text, 'OFF');
+  ss.toggle('liteMode');
+  assert.equal(scene.settings.liteMode, true);
+  assert.deepEqual(ss.rows.filter(r => r.advanced).map(r => r.key), ['liteFps', 'liteSharp', 'liteShimmer', 'liteSparkles', 'litePreload'], 'on: the advanced rows');
+  assert.equal(ss.switches.liteFps.label.text, 'AUTO', 'with the presets');
+  assert.equal(ss.switches.liteShimmer.label.text, 'CALM');
+  ss.cycle(ss.rows.find(r => r.key === 'liteShimmer'));
+  assert.equal(scene.settings.liteShimmer, 0, 'CALM -> OFF');
+  ss.toggle('liteMode');
+  assert.ok(!ss.rows.some(r => r.advanced), 'off again: the rows go');
+  assert.equal(GB.LiteMode.value(scene.settings, 'liteShimmer'), 2, 'and everything is normal');
+  ss.close && ss.close();
+  // the suggestion: noted during a round, shown once the home screen is back
+  const waiting = []; scene.time = { now: 0, delayedCall: (ms, fn) => waiting.push(fn) };
+  scene.settings.liteHint = true; scene.suggestLite();
+  scene.showMenu();
+  waiting.forEach(fn => fn());
+  assert.equal(scene.notice.content.action.label, 'TURN ON LITE MODE');
+  scene.notice.content.action.onClick();
+  assert.equal(scene.settings.liteMode, true, 'one tap turns it on, with the presets');
+  assert.equal(scene.settings.liteFps, 0);
+});
