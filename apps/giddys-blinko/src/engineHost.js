@@ -193,6 +193,18 @@
     const signedIn = () => !!(me && me.profile && me.profile.id);
 
     /** Give the game the profile with what this phone knows now: offline (last synced) and how many counted rounds wait to be confirmed. */
+    /**
+     * The account's numbers are on their way (a sign-in, the start of a visit): the game's CARDS button spins instead of showing a count that may
+     * still be 0/8 (game.setSyncing). Ends when they arrive (apply) or the try ends; never longer than SYNC_MAX_MS.
+     */
+    const SYNC_MAX_MS = 15000;
+    let syncTimer = null;
+    function setSyncing(on) {
+      if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+      if (on) syncTimer = setTimeout(() => setSyncing(false), SYNC_MAX_MS);
+      if (game && typeof game.setSyncing === 'function') game.setSyncing(!!on);
+    }
+
     function pushProfile() {
       if (game && shown) game.setProfile(Object.assign({}, shown, { offline, pending: state.outbox.length }));
     }
@@ -220,6 +232,7 @@
     }
 
     function takeSession(ans) {
+      if (!ans.me) setSyncing(true);   // signed in: the account's numbers follow (apply ends the spinning)
       if (ans.accessToken) access = ans.accessToken;
       if (ans.refreshToken) state.refreshToken = ans.refreshToken;
       if (ans.playerKey) state.playerKey = ans.playerKey;
@@ -312,6 +325,7 @@
       profile.canShareRank = true;           // SHARE MY RANK (shareRank below)
       profile.syncedAt = now();
       shown = profile; offline = false;
+      setSyncing(false);   // the account's numbers are here
       state.lastProfile = profile; save();   // kept on the phone, so the account's numbers still show offline ("Last synced")
       if (game) {
         const open = openLists(m);
@@ -330,6 +344,13 @@
     /** Start of every visit (and when the phone is back online): sign in with what this phone kept. Never throws. */
     async function restore() {
       if (signedIn() && access) return true;
+      if (state.refreshToken || state.playerKey) setSyncing(true);   // an account to fetch: the CARDS button spins until its numbers arrive
+      const ok = await restoreNow();
+      if (!ok) setSyncing(false);
+      return ok;
+    }
+
+    async function restoreNow() {
       try {
         if (state.refreshToken) {
           try { await refresh(); }

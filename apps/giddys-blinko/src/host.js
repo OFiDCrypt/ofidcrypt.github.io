@@ -145,6 +145,17 @@
       if (this.onProfileChanged) this.onProfileChanged(this.options.profile);
     }
 
+    /**
+     * The host is fetching the account's numbers (a sign-in, the start of a visit, coming back online): true until they arrive. The CARDS button
+     * shows a spinning loading icon in place of its count meanwhile, so an account's collection never reads 0/8 while it loads (Tokin, Dec 23).
+     */
+    setSyncing(on) {
+      const v = !!on;
+      if (v === !!this.syncing) return;
+      this.syncing = v;
+      if (this.onSyncingChanged) this.onSyncingChanged(v);
+    }
+
     /** Rankings for the leaderboard screen: resolves { rows, local }. The host supplies the real ones; without them the
      *  screen shows this device's own best rounds (local: true). */
     fetchLeaderboard(query) {
@@ -498,6 +509,8 @@
       setThemes: state => bridge.setThemes(state),
       /** Who is playing now: { id, name, avatarUrl, level, points, stats, cards, canLink, canDelete, nudge } (null = a guest). Call again any time. */
       setProfile: profile => bridge.setProfile(profile),
+      /** true while the host is fetching the account's numbers (cards included), false once they are in: the CARDS button spins instead of showing a count. */
+      setSyncing: on => bridge.setSyncing(on),
       /** The characters that are open now: a list of ids ('buster', 'rex'; 'giddy' is always free) or 'all'. Call again any time (for example after the player's points unlock one). */
       setUnlocked: ids => bridge.setUnlocked(ids),
       /** What each locked character costs in points: { buster: 15000 }. Call again any time (the home screen prints it above LOCKED). */

@@ -2010,3 +2010,29 @@ test('light colour theme: Settings > Appearance DARK / LIGHT / AUTO; Blinko Lega
   assert.equal(scene.settings.appearance, 2, 'AUTO follows the phone');
   scene.drawers.recolour = was;
 });
+
+test('loading looks: CARDS spins while the account\'s cards load, then the count comes back; a loading leaderboard shows placeholder rows with the holo pass, then the rows ease in', () => {
+  const { scene, bridge } = setup();
+  const label = scene.menu.cardsButtonUi.label;
+  assert.match(label.text, /^CARDS {2}\d+\/8$/);
+  bridge.setSyncing(true);
+  assert.ok(scene.menu.spin && scene.menu.spin.on, 'the shared spinner is on');
+  assert.equal(scene.menu.spin.type, 'spinner');
+  assert.ok(!/\d\/8/.test(label.text), 'no count while the cards are on their way');
+  bridge.setSyncing(false);
+  assert.ok(!scene.menu.spin.on);
+  assert.match(label.text, /^CARDS {2}\d+\/8$/, 'the count is back');
+  // leaderboard
+  let answer = null;
+  const lb = scene.leaderboard || new GB.LeaderboardScreen(scene, { fetch: () => new Promise(r => { answer = r; }) });
+  lb.fetch = () => new Promise(r => { answer = r; });
+  lb.show(scene.theme);
+  assert.ok(lb.loader && lb.loader.type === 'holo-pass', 'the holo pass while it loads');
+  return Promise.resolve().then(() => {
+    answer({ rows: [{ rank: 1, name: 'A', value: 10 }, { rank: 2, name: 'B', value: 5 }], local: false });
+    return new Promise(r => setTimeout(r, 0));
+  }).then(() => {
+    assert.equal(lb.status, 'ready');
+    assert.equal(lb.loader, null, 'the loading look has gone');
+  });
+});

@@ -68,17 +68,7 @@
     }
 
     /** Trip Sheet's two-arrow icon (a 24-unit drawing: two arcs round the middle, each ending in an arrowhead), at scale k, centred on (0, 0). */
-    drawArrows(color, k, stroke) {
-      const g = this.arrows, p = (x, y) => [(x - 12) * k, (y - 12) * k], line = pts => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(...p(x, y)) : g.moveTo(...p(x, y)))); g.strokePath(); };
-      const deg = d => (d * Math.PI) / 180;
-      g.clear().lineStyle(stroke, color, 1);
-      line([[23, 4], [23, 10], [17, 10]]);
-      line([[1, 20], [1, 14], [7, 14]]);
-      g.beginPath(); g.arc(0, 0, 9 * k, deg(199.5), deg(315), false); g.strokePath();
-      line([[18.36, 5.64], [23, 10]]);
-      g.beginPath(); g.arc(0, 0, 9 * k, deg(135), deg(19.5), true); g.strokePath();
-      line([[1, 14], [5.64, 18.36]]);
-    }
+    drawArrows(color, k, stroke) { GB.ui.refreshArrows(this.arrows, color, k, stroke); }   // the shared drawing (GB.ui.refreshArrows)
 
     /** A newer build is out (or null): the second line says so in the accent colour, and the arrows load it. */
     setUpdate(build) {
