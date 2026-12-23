@@ -19,7 +19,7 @@
   // Asking... (Madden, Dec 23: Trip Sheet's active Ask Claude button): while the cursor is in the text box, ASK A QUESTION fades out (0.7 s, ease) and
   // ASKING with three dots fades in (0.7 s, 0.2 s later), the dots jumping one after another in a wave, then a rest, over and over. Back the same way.
   const ASKING_FADE_MS = 700, ASKING_DELAY_MS = 200, DOT_PX = 4, DOT_GAP_PX = 4, DOT_JUMP_PX = 5, DOT_UP_MS = 240, DOT_STEP_MS = 130, DOT_REST_MS = 520;
-  const PIN_MARGIN_PX = 12;   // Asking... pinned this far under the top of what can be seen above an iPhone's keyboard
+  const PIN_MARGIN_PX = 12;   // Asking... pinned this far under the top of the chat that can be seen (the body's own padding) while a keyboard is up
   const ONLINE = '#34c759', OFF = '#8e8e93';   // the heading's dot: green while the phone is online, grey when it isn't
 
   class ChatScreen extends GB.OverlayScreen {
@@ -155,6 +155,7 @@
     lifted(px, view = {}) {
       this.lift = px;
       this.view = view;
+      if (this.drawer && this.drawer.setCardShown) this.drawer.setCardShown(!view.open);   // the footer card goes while a keyboard is up
       this.pin();
     }
 
@@ -163,9 +164,10 @@
       if (!drawer || !drawer.shiftBody) return;
       const empty = !this.talk.said.length;
       if (!v.open || !empty || this.askTop === undefined) { if (drawer.shift) drawer.shiftBody(0); return; }
-      const g = drawer.g || {}, seenTop = Number(v.seenTop) || 0;
+      // the top of the chat that can be seen: the header line, or the top of the screen once the header has moved up out of sight
+      const g = drawer.g || {}, top = Math.max(Number(v.seenTop) || 0, drawer.viewTop ? drawer.viewTop() : 0);
       const chipTop = (drawer.panel ? drawer.panel.y : 0) + (g.headH || 0) + (g.pad || 0) - (drawer.scroll || 0) + this.askTop;
-      drawer.shiftBody(Math.max(0, Math.round(seenTop + this.u(PIN_MARGIN_PX) - chipTop)));
+      drawer.shiftBody(Math.max(0, Math.round(top + this.u(PIN_MARGIN_PX) - chipTop)));
     }
 
     /** ASK A QUESTION (or the CHAT button): the footer button turns into the text box; the question goes through the core (one at a time). */
@@ -193,7 +195,8 @@
         onSend: text => { this.talk.send(text); },
         onFocus: on => this.setAsking(on),
         onLift: (px, view) => this.lifted(px, view),
-        onClose: () => { this.box = null; this.setAsking(false); drawer.setMorph(0); drawer.setHeading(''); } });
+        rest: () => drawer.cardTop(),   // the footer card's top border sits right on the keyboard (the card fades out), so the box keeps the card's gap under it
+        onClose: () => { this.box = null; this.setAsking(false); drawer.setMorph(0); drawer.setHeading(''); drawer.setCardShown(true); } });
       if (!this.box) { drawer.setMorph(0, false); drawer.setHeading('', false); }
       return null;
     }
