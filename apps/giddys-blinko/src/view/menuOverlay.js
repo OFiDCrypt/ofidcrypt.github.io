@@ -67,7 +67,7 @@
       this.name = this.text(width / 2, 364, theme.character ? theme.character.name : '', { fontSize: '32px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
       this.blurb = this.text(width / 2, 402, theme.character ? theme.character.blurb : '', { fontSize: '15px', wordWrap: { width: 260 } });
       // What a locked character costs, under the name: a small pill in Blinko's gold (the look of Trip Sheet's badges). Shown only when the host named a price. A locked character has no word
-      // under the name: the dimmed portrait with its padlock already says so (Madden, Dec 22), and a tap pops this pill as it shakes the portrait.
+      // under the name: the dimmed portrait with its padlock already says so (Tokin, Dec 22), and a tap pops this pill as it shakes the portrait.
       this.priceBg = scene.add.graphics();
       this.priceText = GB.ui.text(scene, 0, 0, '', { fontSize: '12px', fontStyle: 'bold', color: '#ffd34d' }).setOrigin(0.5);
       this.price = scene.add.container(width / 2, PRICE_Y, [this.priceBg, this.priceText]).setVisible(false);

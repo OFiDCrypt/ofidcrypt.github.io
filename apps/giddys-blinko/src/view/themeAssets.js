@@ -7,11 +7,16 @@
  * (`ensure`), then the game switches and lets the previous character's go (`drop`), the same way CardBack.change does for card backs. While they
  * load, the previous world stays on screen as the placeholder, then the new one fades in (GB.ThemeAssets.fadeIn): a picture that arrives later
  * never pops in. To keep this working with no signal, the page asks the service worker to save every character's files (`paths`, see main.js).
+ *
+ * Build 78 (Tokin, Dec 23: the switch looked worse with no transition while the pictures loaded): CONFIG.themeAssets.preload picks how far ahead
+ * pictures load (`policy`). 'idle' warms the other characters once the home screen is still (`warmNext`), so a pick is usually ready and crossfades;
+ * a pick that still has to load dims the old world (`dim`) until the new one crossfades in. 'all' is the old instant full-resolution switch.
  */
 (function (GB) {
   'use strict';
 
   const FADE_MS = 320;   // a picture that arrives later fades in, on the core curve
+  const POLICIES = ['idle', 'picked', 'all'];
 
   const ThemeAssets = {
     FADE_MS,
@@ -27,6 +32,19 @@
     /** Every heavy file of these characters (for the service worker to keep, so a character picked offline still loads). */
     paths(themes) {
       return [...new Set((themes || []).flatMap(t => ThemeAssets.heavy(t).map(h => h.path)))];
+    },
+
+    /** How far ahead character pictures load: 'idle' (default), 'picked' (Lite) or 'all' (High performance). A plug-in may set CONFIG.themeAssets.preload. */
+    policy() {
+      const p = GB.CONFIG.themeAssets && GB.CONFIG.themeAssets.preload;
+      return POLICIES.includes(p) ? p : 'idle';
+    },
+
+    /** The next character whose heavy pictures are not loaded yet, after `from` in the home screen's order (null when all are here). */
+    nextCold(scene, themes, from) {
+      const list = themes || [], i = Math.max(0, list.indexOf(from));
+      for (let k = 1; k <= list.length; k++) { const t = list[(i + k) % list.length]; if (t && !ThemeAssets.ready(scene, t)) return t; }
+      return null;
     },
 
     /** True when this character's heavy pictures are loaded. */
@@ -54,17 +72,24 @@
 
     /** Load the character's heavy pictures if they are not here, then done(ok). Right away when they are. */
     ensure(scene, theme, done) {
-      if (ThemeAssets.ready(scene, theme)) { ThemeAssets.animate(scene, theme); if (done) done(true); return; }
+      ThemeAssets.fetch(scene, ThemeAssets.heavy(theme), ok => { if (ok) ThemeAssets.animate(scene, theme); if (done) done(ok); });
+    },
+
+    /**
+     * Load pictures on demand ([{ key, path, sheet? }]) and call done(ok) once all are here (right away when they already are). Shared by every
+     * picture that loads after start: a character's heavy pictures, the full-size card fronts (GB.CardArt).
+     */
+    fetch(scene, items, done) {
+      const missing = (items || []).filter(h => !(scene.textures && scene.textures.exists(h.key)));
+      if (!missing.length) { if (done) done(true); return; }
       if (!scene.load || !scene.load.once) { if (done) done(false); return; }
       let failed = false;
       const fail = () => { failed = true; };
       if (scene.load.on) scene.load.on('loaderror', fail);
-      ThemeAssets.queue(scene, theme);
+      missing.forEach(h => { if (h.sheet) scene.load.spritesheet(h.key, h.path, h.sheet); else scene.load.image(h.key, h.path); });
       scene.load.once('complete', () => {
         if (scene.load.off) scene.load.off('loaderror', fail);
-        const ok = !failed && ThemeAssets.ready(scene, theme);
-        if (ok) ThemeAssets.animate(scene, theme);
-        if (done) done(ok);
+        if (done) done(!failed && missing.every(h => scene.textures.exists(h.key)));
       });
       scene.load.start();
     },
@@ -82,13 +107,43 @@
      * FADE_MS on the core curve. Instant with Motion effects off. One helper for every picture that arrives after the screen is up.
      */
     fadeIn(scene, objects, ms = FADE_MS) {
+      return ThemeAssets.fade(scene, objects, ms, true);
+    },
+
+    /** The mirror of fadeIn: from their alpha to 0 over the same time and curve, then done(). Instant (then done) with Motion effects off. */
+    fadeOut(scene, objects, ms = FADE_MS, done) {
+      return ThemeAssets.fade(scene, objects, ms, false, done);
+    },
+
+    fade(scene, objects, ms, inward, done) {
       const list = (objects || []).filter(o => o && o.setAlpha);
-      if (!list.length) return;
+      const end = () => { if (done) done(); };
+      if (!list.length) { end(); return; }
       const to = list.map(o => (o.alpha === undefined ? 1 : o.alpha));
-      if (!GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) return;
+      if (!GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { if (!inward) list.forEach(o => o.setAlpha(0)); end(); return; }
       const ease = (GB.Drawer && GB.Drawer.ease) || (v => v), run = { t: 0 };
-      list.forEach(o => o.setAlpha(0));
-      scene.tweens.add({ targets: run, t: 1, duration: ms, ease: 'Linear', onUpdate: () => list.forEach((o, i) => o.setAlpha(to[i] * ease(run.t))), onComplete: () => list.forEach((o, i) => o.setAlpha(to[i])) });
+      const at = v => list.forEach((o, i) => { if (o.scene !== null) o.setAlpha(to[i] * (inward ? v : 1 - v)); });
+      at(0);
+      scene.tweens.add({ targets: run, t: 1, duration: ms, ease: 'Linear', onUpdate: () => at(ease(run.t)), onComplete: () => { at(1); end(); } });
+    },
+
+    /**
+     * A dark veil over the world, under the home screen (depth 9.9; the menu is 10): on = it fades up to CONFIG.themeAssets.dimAlpha while a picked
+     * character's pictures load, off = it fades away again, the same time both ways. One veil per scene, kept on scene.themeVeil.
+     */
+    dim(scene, on) {
+      const cfg = GB.CONFIG.themeAssets || {}, ms = cfg.switchMs || FADE_MS, max = cfg.dimAlpha === undefined ? 0.55 : cfg.dimAlpha;
+      let veil = scene.themeVeil;
+      if (!veil && !on) return;
+      if (!veil) {
+        veil = scene.themeVeil = scene.add.rectangle(GB.CONFIG.width / 2, GB.CONFIG.height / 2, GB.CONFIG.width * 3, GB.CONFIG.height * 3, 0x05030c).setDepth(9.9).setAlpha(0);
+        if (veil.setScrollFactor) veil.setScrollFactor(0);
+      }
+      if (veil.fadeTween && veil.fadeTween.stop) veil.fadeTween.stop();
+      const to = on ? max : 0;
+      if (!GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { veil.setAlpha(to); return; }
+      const from = veil.alpha || 0, span = Math.abs(to - from) / (max || 1);
+      veil.fadeTween = scene.tweens.add({ targets: veil, alpha: to, duration: Math.max(1, Math.round(ms * span)), ease: 'Sine.easeInOut' });
     },
   };
 

@@ -39,7 +39,7 @@
   // A screen may put its own button in CLOSE's place (`screen.footer`: Help's and Ask Giddy's purple CHAT) and show a heading tab that pops up above the
   // footer line over it (setHeading: "Ask Giddy" with its green online dot while the player types a question), as Trip Sheet's Cabin keypad heading does: 15 px Arial at weight 800, 9 / 22 / 12 px padding, top corners 16,
   // a 2 px line border with no bottom edge, sliding up from behind the footer in 0.38 s on the core curve and back down the same way.
-  const HEADING_PX = 15, HEADING_WEIGHT = '800', HEADING_PAD = { x: 22, top: 9, bottom: 12 }, HEADING_RADIUS_PX = 16, HEADING_MS = 380;
+  const HEADING_PX = 15, HEADING_WEIGHT = '800', HEADING_PAD = { x: 22, top: 9, bottom: 12 }, HEADING_RADIUS_PX = 16, HEADING_MS = 380, HEADING_SWAP_MS = 240;   // swap: the words fade out, change, fade back in (half each way)
   const DOT_PX = 8, DOT_GAP_PX = 7;   // a heading's dot (Ask Giddy's green online dot), on the left of its text
   const SHIFT_MS = 320;   // the body sliding a piece into view (Ask Giddy's Asking... above an iPhone keyboard) and back
   const MORPH_MS = 220;   // the footer button turning into the text box (Ask Giddy) and back
@@ -294,7 +294,7 @@
 
     /**
      * Fade the footer card and the studio stamp out (false) while a phone keyboard is up, and back in (true), in MORPH_MS on the core curve, the
-     * same both ways (Ask Giddy, Madden Dec 23: the text box then sits at the bottom of what can be seen, with the card's gap under it).
+     * same both ways (Ask Giddy, Tokin Dec 23: the text box then sits at the bottom of what can be seen, with the card's gap under it).
      */
     setCardShown(on, animate = true) {
       const scene = this.scene, parts = [...this.card.parts, this.stamp], to = on ? 1 : 0, from = this.cardAlpha === undefined ? 1 : this.cardAlpha;
@@ -318,6 +318,22 @@
       if (!animate || from === target || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(target); return; }
       const run = this.headingRun = { t: 0 };
       scene.tweens.add({ targets: run, t: 1, duration: HEADING_MS, ease: 'Linear', onUpdate: () => pose(from + (target - from) * PANEL_EASE(run.t)), onComplete: () => { if (this.headingRun === run) this.headingRun = null; pose(target); } });
+    }
+
+    /**
+     * New words (and dot colour) for the heading tab while it is up, eased: the words and dot fade out, change, and fade back in over
+     * HEADING_SWAP_MS, half each way (Ask Giddy's Online / Offline, Tokin Dec 23). Instant while the tab is down or Motion effects are off.
+     */
+    retitleHeading(text, o = {}) {
+      text = String(text || '');
+      if (!text || (text === this.headingSpec && (o.dot || null) === this.headingDotColor)) return;
+      const scene = this.scene, parts = [this.headingText, this.headingDot].filter(p => p && p.setAlpha);
+      const apply = () => { this.headingSpec = text; this.headingDotColor = o.dot || null; this.headingText.setText(text); this.drawHeading(); };
+      if (this.retitleRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.retitleRun);
+      if (!(this.headingT > 0) || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { this.retitleRun = null; apply(); parts.forEach(p => p.setAlpha(1)); return; }
+      const run = this.retitleRun = { t: 0, swapped: false };
+      const at = t => { if (t >= 0.5 && !run.swapped) { run.swapped = true; apply(); } const a = PANEL_EASE(t < 0.5 ? 1 - 2 * t : 2 * t - 1); parts.forEach(p => p.setAlpha(a)); };
+      scene.tweens.add({ targets: run, t: 1, duration: HEADING_SWAP_MS, ease: 'Linear', onUpdate: () => at(run.t), onComplete: () => { at(1); if (this.retitleRun === run) this.retitleRun = null; } });
     }
 
     /** The tab's shape around its own top-left corner: its size follows the heading's text. */

@@ -124,7 +124,7 @@
         y += h;
       }
       if (page.foot) y += u(10);
-      // Ask Giddy, when the chat is plugged in: its row on the first page, How to play, only (Madden, Dec 23); the purple CHAT button is on every page
+      // Ask Giddy, when the chat is plugged in: its row on the first page, How to play, only (Tokin, Dec 23); the purple CHAT button is on every page
       const chat = index === 0 && this.scene.chatPanel ? this.scene.chatPanel() : null;
       this.chatRow = null;
       if (chat) { const t = this.chatTile(y); pieces.push(t.group); y += t.height + u(10); }
@@ -137,7 +137,7 @@
     }
 
     /**
-     * "Chat with Giddy": a row like the others (card, picture, bold line, muted line), not a button, like every Help row (Madden, Dec 22): the chat
+     * "Chat with Giddy": a row like the others (card, picture, bold line, muted line), not a button, like every Help row (Tokin, Dec 22): the chat
      * opens from the purple CHAT button that takes CLOSE's place in Help's footer (`footer`, drawn by the drawer). The picture is the chat icon.
      */
     chatTile(y) {

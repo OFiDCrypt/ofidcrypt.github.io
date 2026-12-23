@@ -17,7 +17,7 @@ test('the deletion page talks to the same points engine as the game, and the rec
   assert.doesNotMatch(page, /localStorage|sessionStorage|console\.log|location\.(search|hash)\s*=/, 'the code is not kept, logged or put in the address');
 });
 
-test('the deletion page: in-app steps, the 30-day email promise (Madden), and its own address on blinko.giddys.ca', () => {
+test('the deletion page: in-app steps, the 30-day email promise (Tokin), and its own address on blinko.giddys.ca', () => {
   assert.ok(page.includes('<strong>DELETE ACCOUNT</strong>'));
   assert.match(page, /within 30 days of your request/);
   assert.ok(page.includes('<link rel="canonical" href="https://blinko.giddys.ca/delete-account">'));
