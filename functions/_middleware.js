@@ -34,6 +34,7 @@
 //                                     that way. Verifying with a DNS TXT record in Cloudflare needs nothing here.
 //   sitemap:   'own'                  (folder lines) the folder has its own sitemap.xml listing every page; serve that
 //                                     instead of the one-line sitemap made here.
+//   pages:     ['/tokens', ...]       (page lines) more of the domain's own pages to list in its sitemap, after the front page.
 //   moved:     { '/old': '/new' }     old addresses on this domain that now live somewhere else: a 301 to the new
 //                                     address. Write the old address without .html or a closing slash; /old,
 //                                     /old.html and /old/ all match. The browser keeps a #section from the old link.
@@ -41,6 +42,9 @@
 
 // The main site's own address: pages that a listed domain merely passes through point here as the real copy.
 export const MAIN = 'https://www.ofidcrypt.com';
+// Giddy's own pages: wherever they are opened, their real copy is on giddys.ca (not www.ofidcrypt.com).
+export const GIDDYS = 'https://giddys.ca';
+export const GIDDYS_PAGES = ['/tokens', '/collectibles', '/redeem', '/cashlinks'];
 
 export const SITES = {
   'ofidcrypt.com':           { redirect: 'www.ofidcrypt.com' },
@@ -53,11 +57,11 @@ export const SITES = {
     } },
   'shop.giddys.ca':          { page: '/shop', from: ['https://www.ofidcrypt.com'] },          // Giddy's Shop
   'wallet.giddys.ca':        { page: '/wallet', canonical: 'https://www.ofidcrypt.com/wallet.html' }, // Wallet; search credit stays with www.ofidcrypt.com
-  'giddys.ca':               { page: '/giddys/', moved: { '/ofidtales': '/' } },              // Giddy's home (giddys/index.html); Giddy's Universe (ofidtales) now lives on it
+  'giddys.ca':               { page: '/giddys/', moved: { '/ofidtales': '/' }, pages: ['/tokens', '/collectibles', '/redeem'] }, // Giddy's home (giddys/index.html); Giddy's Universe (ofidtales) now lives on it
   'www.giddys.ca':           { redirect: 'giddys.ca' },
   'commerce.ofidcrypt.com':  { page: '/', canonical: 'https://www.ofidcrypt.com/' },          // OFiDCrypt Commerce: not built yet, shows the main home
   'docs.ofidcrypt.com':      { folder: '/learn/', sitemap: 'own', moved: { '/wallets/phantom': '/wallets/solflare' } },                           // OFiDCrypt docs (learn/, built by learn/src/build.mjs)
-  'blog.ofidcrypt.com':      { folder: '/blog/', sitemap: 'own' },                            // OFiDCrypt blog (blog/, built by blog/src/build.mjs); same post addresses as the old HVR blog
+  'blog.ofidcrypt.com':      { folder: '/blog/', sitemap: 'own', moved: { '/test': '/giddys-blinko-2-0' } },                            // OFiDCrypt blog (blog/, built by blog/src/build.mjs); same post addresses as the old HVR blog
   'www.blog.ofidcrypt.com':  { redirect: 'blog.ofidcrypt.com' },
   // Coin domains: each shows the Giddy's tokens page (tokens.html), which opens that coin's section by itself.
   'cadgold.ca':              { page: '/tokens', canonical: 'https://giddys.ca/tokens', // CADG section
@@ -232,8 +236,10 @@ export function plan(site, pathname) {
 // Search and share tags for a page served on a listed domain.
 export function tagsFor(site, host, pathname) {
   const path = pathname === '/index.html' ? '/' : pathname;
-  // A page domain owns only its front page; the rest of the site it passes through belongs to the main site.
-  const own = site.page && path !== '/' ? MAIN + path : `https://${host}${path}`;
+  // A page domain owns only its front page; the rest of the site it passes through belongs to the main site,
+  // except Giddy's own pages (GIDDYS_PAGES), whose real copy is on giddys.ca.
+  const giddys = GIDDYS_PAGES.includes(oldPagePath(path)) ? GIDDYS + oldPagePath(path) : null;
+  const own = site.page && path !== '/' ? (giddys || MAIN + path) : `https://${host}${path}`;
   return {
     canonical: site.canonical || own,
     swap: (value) => {
@@ -252,7 +258,8 @@ export function robotsFor(site, host) {
 }
 export function sitemapFor(site, host) {
   if (site.canonical || site.sitemap === 'own') return null;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://${host}/</loc></url>\n</urlset>\n`;
+  const urls = ['/', ...(site.pages || [])].map((p) => `  <url><loc>https://${host}${p}</loc></url>\n`).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}</urlset>\n`;
 }
 
 function retag(res, site, host, pathname) {
@@ -311,7 +318,46 @@ async function publicCashLinksData(request, next) {
   }
 }
 
-export async function onRequest({ request, env, next }) {
+// ---------- security headers ----------
+// Sent with every response on every domain (www.ofidcrypt.com and pages.dev included). A header the response
+// already has is kept (admin pages keep their stricter Referrer-Policy).
+// Framing: no other site may show these pages inside its own page (clickjacking, copies passed off as ours),
+// except Giddy's Blinko, which Trip Sheet and our own sites show in a frame (apps/giddys-blinko/src/config.js frameHosts).
+export const BLINKO_FRAME_ANCESTORS = [
+  'https://giddys.ca', 'https://*.giddys.ca', 'https://ofidcrypt.com', 'https://*.ofidcrypt.com',
+  'https://trip-sheet.com', 'https://*.trip-sheet.com', 'https://trip-sheet-app.pages.dev', 'https://trip-sheet.ca', 'https://*.trip-sheet.ca',
+  'capacitor://localhost', 'https://localhost',   // store app builds, same list as the game's own
+];
+export function isBlinkoAddress(host, pathname) {
+  return host === 'blinko.giddys.ca' || /^\/apps\/giddys-blinko(\/|\.html$|$)/i.test(String(pathname || ''));
+}
+export function securityHeaders(host, pathname) {
+  const blinko = isBlinkoAddress(host, pathname);
+  const headers = {
+    'Content-Security-Policy': `frame-ancestors 'self'${blinko ? ' ' + BLINKO_FRAME_ANCESTORS.join(' ') : ''}`,
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    // One day to start; raise to a year (max-age=31536000; includeSubDomains) once every subdomain is checked.
+    'Strict-Transport-Security': 'max-age=86400',
+  };
+  if (!blinko) headers['X-Frame-Options'] = 'SAMEORIGIN';   // older browsers; Blinko relies on frame-ancestors alone
+  return headers;
+}
+export function withSecurityHeaders(res, host, pathname) {
+  if (!res || res.status === 101) return res;
+  const out = new Response(res.body, res);
+  for (const [k, v] of Object.entries(securityHeaders(host, pathname))) if (!out.headers.has(k)) out.headers.set(k, v);
+  return out;
+}
+
+export async function onRequest(context) {
+  const url = new URL(context.request.url);
+  const host = url.hostname.toLowerCase().replace(/\.$/, '');
+  return withSecurityHeaders(await route(context), host, url.pathname);
+}
+
+async function route({ request, env, next }) {
   const url = new URL(request.url);
   const host = url.hostname.toLowerCase().replace(/\.$/, '');
   const site = siteFor(host);
