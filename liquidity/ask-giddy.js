@@ -8,8 +8,8 @@
    anchor is the lower nav: the panel slides up out of its top edge (Trip Sheet style), inset to where the nav's corners curve. */
 (() => {
   const ASK_GIDDY = {
-    on: false, // turn on only once the chat module is shared and the chat route is switched on
-    module: "/liquidity/chat/site-panel.js", // the site's panel on the shared chat core (not built yet)
+    on: true, // Madden's "Publish Ask Giddy", 11:34 UTC Dec 23. false = the button goes back to being a link to the docs
+    module: "/liquidity/chat/site-panel.js", // the site's panel on the shared chat core
   };
   const link = document.querySelector(".tabs [data-ask-giddy]");
   if (!link || !ASK_GIDDY.on) return;
