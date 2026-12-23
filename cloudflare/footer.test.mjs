@@ -25,7 +25,7 @@ for (const [key, b] of Object.entries(BRANDS)) {
 for (const [file, brand] of Object.entries(PAGES)) {
   const html = read(file);
   const brands = [].concat(brand);
-  ok(applyFooter(html, file) === html, `${file}: footer up to date (run node brands/ofidcrypt/footer-apply.mjs)`);
+  ok(applyFooter(html, file) === html, `${file}: footer up to date (run node brands/ofidcrypt/apply.mjs)`);
   ok((html.match(/<footer\b/g) || []).length === brands.length, `${file}: one footer per brand`);
   ok(brands.every((b) => html.includes(`data-brand="${b}"`)), `${file}: ${brands.join(' and ')} footer`);
   ok((html.match(/id="year"/g) || []).length === 1, `${file}: one year id`);
