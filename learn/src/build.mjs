@@ -202,8 +202,8 @@ function template(page, html, toc, { prefix, url, prevNext }) {
   <meta property="og:title" content="${esc(t)}">
   <meta property="og:description" content="${esc(page.meta.description)}">
   <meta property="og:url" content="${esc(url)}">
-  <meta property="og:image" content="https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-logo.webp">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-share.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">

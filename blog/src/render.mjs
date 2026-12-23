@@ -175,7 +175,7 @@ function sidebar(list, current) {
 
 function shell({ title, description, url, image, thumb, type, jsonld, current, list, main, toc = [], extraHead = '' }) {
   const tocHtml = toc.length > 1 ? `<nav class="toc" aria-label="On this page"><p class="side-group">On this page</p>${toc.map((x) => `<a href="#${x.id}">${esc(x.text)}</a>`).join('')}</nav>` : '';
-  const share = image ? absUrl(image) : thumb ? absUrl(thumb) : 'https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-logo.webp';
+  const share = image ? absUrl(image) : thumb ? absUrl(thumb) : 'https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-share.png';
   return `<!DOCTYPE html>
 <html lang="en-CA" data-base="./">
 <head>
@@ -192,7 +192,7 @@ function shell({ title, description, url, image, thumb, type, jsonld, current, l
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${esc(url)}">
   <meta property="og:image" content="${esc(share)}">
-  <meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">

@@ -45,6 +45,9 @@ export const MAIN = 'https://www.ofidcrypt.com';
 // Giddy's own pages: wherever they are opened, their real copy is on giddys.ca (not www.ofidcrypt.com).
 export const GIDDYS = 'https://giddys.ca';
 export const GIDDYS_PAGES = ['/tokens', '/collectibles', '/redeem', '/cashlinks'];
+// Giddy's domains answer /favicon.ico with Giddy's bag icon, not the OFiDCrypt planet (browsers and search engines ask for it).
+export const GIDDYS_ICON = '/brands/ofidcrypt/media/giddys-favicon.ico';
+export const GIDDYS_ICON_HOSTS = ['giddys.ca', 'shop.giddys.ca', 'cadgold.ca', 'expb.ca', 'expb.fun', 'giddydollar.com', 'giddydollar.ca'];
 
 export const SITES = {
   'ofidcrypt.com':           { redirect: 'www.ofidcrypt.com' },
@@ -68,10 +71,10 @@ export const SITES = {
     head: { title: "GIDDY Gold (CADG) | Giddy's tokens", description: "CADG, GIDDY Gold, is the partner token that works alongside GIDDY to power gifting, redemption, loyalty and community flows at Giddy's.", siteName: "Giddy's" } },
   'www.cadgold.ca':          { redirect: 'cadgold.ca' },
   'expb.ca':                 { page: '/tokens', canonical: 'https://giddys.ca/tokens', // e𝕏PB section
-    head: { title: "e𝕏PB Bouncy Ball | Giddy's tokens", description: "Grow value as we grow. Giddy's Bouncy Ball (e𝕏PB) is a fun, secure and rewarding token with real-world value.", siteName: "Giddy's" } },
+    head: { title: "Bouncy Ball (EXPB) | Giddy's tokens", description: "Grow value as we grow. Giddy's Bouncy Ball (EXPB) is a fun, secure and rewarding token with real-world value.", siteName: "Giddy's" } },
   'www.expb.ca':             { redirect: 'expb.ca' },
   'expb.fun':                { page: '/tokens', canonical: 'https://giddys.ca/tokens', // e𝕏PB section
-    head: { title: "e𝕏PB Bouncy Ball | Giddy's tokens", description: "Grow value as we grow. Giddy's Bouncy Ball (e𝕏PB) is a fun, secure and rewarding token with real-world value.", siteName: "Giddy's" } },
+    head: { title: "Bouncy Ball (EXPB) | Giddy's tokens", description: "Grow value as we grow. Giddy's Bouncy Ball (EXPB) is a fun, secure and rewarding token with real-world value.", siteName: "Giddy's" } },
   'www.expb.fun':            { redirect: 'expb.fun' },
   'giddydollar.com':         { page: '/tokens', canonical: 'https://giddys.ca/tokens', // GIDDY section
     head: { title: "GIDDY, the GIDDY Dollar | Giddy's tokens", description: 'GIDDY is designed to reflect the value of one Canadian dollar through real-time commerce. Explore new ways to shop and gift with GIDDY.', siteName: "Giddy's" } },
@@ -405,6 +408,10 @@ async function serveSite(request, env, next, url, site, host) {
   if (url.pathname === '/sitemap.xml') {
     const xml = sitemapFor(site, host);
     if (xml) return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
+  }
+
+  if (url.pathname === '/favicon.ico' && GIDDYS_ICON_HOSTS.includes(host)) {
+    return env.ASSETS.fetch(new Request(new URL(GIDDYS_ICON, url), request));
   }
 
   const tries = plan(site, url.pathname);

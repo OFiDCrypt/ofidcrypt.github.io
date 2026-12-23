@@ -20,7 +20,7 @@
     ] },
     { "title": "Tokens", "pages": [
       { "path": "tokens/overview", "label": "Overview" },
-      { "path": "tokens/bouncy-ball", "label": "e𝕏PB Bouncy Ball" },
+      { "path": "tokens/bouncy-ball", "label": "Bouncy Ball (e𝕏PB)" },
       { "path": "tokens/giddy-dollar", "label": "GIDDY" },
       { "path": "tokens/cadg", "label": "CADG GIDDY Gold" },
       { "path": "tokens/the-perfect-loop", "label": "The Perfect Loop" }

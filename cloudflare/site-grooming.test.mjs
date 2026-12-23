@@ -101,4 +101,16 @@ const store = JSON.parse(read('stores/giddys/store.json'));
 const ld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(read('shop.html'))[1];
 if (!store.checkout?.enabled) ok(!/"@type":\s*"(Product|Offer|ItemList)"/.test(ld), 'shop: no Product or Offer markup while checkout is off');
 
+// ---------- icons ----------
+for (const host of M.GIDDYS_ICON_HOSTS) {
+  let asked = null;
+  const r = await M.onRequest({ request: new Request(`https://${host}/favicon.ico`), env: { ASSETS: { fetch: async (req) => { asked = new URL(req.url).pathname; return new Response('ico'); } } }, next: async () => new Response('planet') });
+  eq([r.status, asked], [200, M.GIDDYS_ICON], `${host}: Giddy's favicon.ico`);
+}
+ok(existsSync(new URL(M.GIDDYS_ICON.slice(1), root)), 'Giddy\'s favicon.ico file exists');
+for (const f of ['favicon.png', 'favicon.ico', M.GIDDYS_ICON.slice(1)]) ok(readFileSync(new URL(f, root)).length < 100_000, `${f} under 100 KB`);
+const png = readFileSync(new URL('brands/ofidcrypt/media/ofidcrypt-share.png', root));
+eq([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], 'OFiDCrypt share picture is 1200x630');
+for (const f of ['index.html', 'docs/privacy-policy.html', 'promote.html', 'learn/index.html', 'blog/index.html']) ok(read(f).includes('ofidcrypt-share.png'), `${f}: full-size share picture`);
+
 console.log(`site grooming: ${n} checks passed`);

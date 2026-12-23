@@ -32,7 +32,7 @@ A digital gift is a small amount of a token that comes with a product. You buy a
 
 | Token | What it is |
 | --- | --- |
-| [e𝕏PB, Bouncy Ball](/tokens/bouncy-ball) | The growth token, used for the digital gifts in Giddy's products. |
+| [Bouncy Ball (e𝕏PB)](/tokens/bouncy-ball) | The growth token, used for the digital gifts in Giddy's products. |
 | [GIDDY](/tokens/giddy-dollar) | A stable token priced in CAD from USDC. |
 | [CADG, GIDDY Gold](/tokens/cadg) | The partner token that sits beside GIDDY. |
 
