@@ -71,3 +71,53 @@ test('the "turn upright" card wears the Blinko Legacy purple when that look is o
   assert.match(card('legacy'), /background:#120a24;color:#ffffff/);
   assert.doesNotMatch(card('liquidity'), /#120a24/);
 });
+
+/** A window with a document that reports focus, for the app-keyboard hold. */
+function typingWin(app) {
+  const win = fakeWin(412, 915, true), dl = {};
+  win.setTimeout = f => { f(); return 0; };
+  Object.assign(win.document, {
+    addEventListener: (n, f) => { (dl[n] = dl[n] || []).push(f); }, removeEventListener: (n, f) => { dl[n] = (dl[n] || []).filter(x => x !== f); },
+    activeElement: null,
+  });
+  win.focus = el => { win.document.activeElement = el; (dl.focusin || []).forEach(f => f({ target: el })); };
+  win.blur = () => { const el = win.document.activeElement; win.document.activeElement = null; (dl.focusout || []).forEach(f => f({ target: el })); };
+  if (app) win.Capacitor = { isNativePlatform: () => true };
+  return win;
+}
+
+test('in a store app, typing holds the game box at its size: the keyboard shrinking the page neither re-fits the game nor shows the sideways card', () => {
+  const win = typingWin(true), el = { clientWidth: 412, clientHeight: 915, style: {} }, calls = [];
+  const v = Viewport.watch(el, { win, refresh: () => calls.push('refresh'), pause: () => calls.push('pause') });
+  calls.length = 0;
+  win.focus({ tagName: 'INPUT', type: 'text' });
+  assert.strictEqual(v.typing, true);
+  assert.deepStrictEqual([el.style.width, el.style.height], ['412px', '915px'], 'kept at its size from before the keyboard');
+  win.innerHeight = 380; win.fire('resize');   // the keyboard: the page is now wider than tall
+  assert.deepStrictEqual(calls, [], 'no re-fit, no "turn upright" card');
+  assert.strictEqual(v.held, false);
+  win.innerHeight = 915; win.blur();
+  assert.strictEqual(v.typing, false);
+  assert.deepStrictEqual([el.style.width, el.style.height], ['', ''], 'let go: the page\'s own size again');
+  assert.ok(calls.includes('refresh'), 'and measured again');
+  v.destroy();
+});
+
+test('a browser or home-screen copy, and buttons in an app, never take the typing hold', () => {
+  const web = typingWin(false), el = { clientWidth: 412, clientHeight: 915, style: {} }, calls = [];
+  const v = Viewport.watch(el, { win: web, refresh: () => calls.push('refresh') });
+  web.focus({ tagName: 'INPUT', type: 'text' });
+  assert.strictEqual(v.typing, false);
+  assert.strictEqual(el.style.height, undefined);
+  v.destroy();
+  const app = typingWin(true), el2 = { clientWidth: 412, clientHeight: 915, style: {} };
+  const w = Viewport.watch(el2, { win: app, refresh() {} });
+  app.focus({ tagName: 'BUTTON' });
+  app.focus({ tagName: 'INPUT', type: 'checkbox' });
+  assert.strictEqual(w.typing, false);
+  app.focus({ tagName: 'TEXTAREA' });
+  assert.strictEqual(w.typing, true);
+  w.destroy();
+  assert.strictEqual(Viewport.inApp({}), false);
+  assert.strictEqual(Viewport.inApp({ Capacitor: { isNativePlatform: () => false } }), false);
+});
