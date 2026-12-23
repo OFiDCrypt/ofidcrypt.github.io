@@ -54,7 +54,7 @@
       this.data = this.pages(theme);
       this.drawn = false;
       // No arrow buttons: pages turn with a sideways swipe in the body (the dots show where you are).
-      this.titleText = this.say(cw / 2, u(18), '', { size: 16, bold: true, upper: false, ox: 0.5, oy: 0.5, align: 'center', color: this.tk && this.tk.legacy ? GOLD : 'ink' });   // the game's gold on the dark Legacy look; the theme's own ink on light ones, where gold would not read);
+      this.titleText = this.say(cw / 2, u(18), '', { size: 16, bold: true, upper: false, ox: 0.5, oy: 0.5, align: 'center', color: this.tk && this.tk.legacy ? (this.tk.light ? this.tk.line : GOLD) : 'ink' });   // the game's gold on the dark Legacy look; the theme's own ink on light ones, where gold would not read);
       this.dots = GB.ui.dots(this.scene, cw / 2, u(50), this.data.length, { radius: u(5), gap: u(16), color: GB.Tokens.num(tk.ink) });   // drawn shapes, so they look the same on iPhone and Android
       this.pageLayer = this.scene.add.container(0, u(70));
       const parts = [this.titleText, ...this.dots.parts, this.pageLayer];
