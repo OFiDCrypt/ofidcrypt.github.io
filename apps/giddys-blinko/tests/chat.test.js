@@ -243,7 +243,6 @@ test('check_failed: a new token and one more try; twice, or check_unavailable, o
     [guardedServer(on, [failed, failed]), fakeGuard()],
     [guardedServer(on, [[503, { success: false, error: 'Check unavailable', code: 'check_unavailable' }]]), fakeGuard()],
     [guardedServer(on, []), fakeGuard(true)],
-    [guardedServer(on, []), { }],
   ];
   for (const [srv, guard] of cases) {
     talk = new C.Conversation({ minThinkMs: 0, url: 'u', fetch: srv.fetch, storage: memory(), turnstile: guard });
@@ -253,6 +252,15 @@ test('check_failed: a new token and one more try; twice, or check_unavailable, o
     assert.equal(talk.service, 'online');
   }
   assert.ok(cases[0][0].posts.length === 2, 'one more try only');
+  // no plug-in in this page (the site's panel adds the token in its own fetch): the question goes as it is, a refused check is "try again shortly"
+  const own = guardedServer(on, []);
+  talk = new C.Conversation({ minThinkMs: 0, url: 'u', fetch: own.fetch, storage: memory(), turnstile: {} });
+  assert.equal((await talk.send('hi')).text, 'Hi there.');
+  assert.equal('turnstileToken' in own.posts[0], false, 'left to the panel\'s own fetch');
+  const refused = guardedServer(on, [failed]);
+  talk = new C.Conversation({ minThinkMs: 0, url: 'u', fetch: refused.fetch, storage: memory(), turnstile: {} });
+  assert.equal((await talk.send('hi')).text, C.WORDS.tryShortly);
+  assert.equal(refused.posts.length, 1);
   s = guardedServer(on, [[403, { success: false, error: 'Wrong address', code: 'wrong_address' }]]);
   talk = new C.Conversation({ minThinkMs: 0, url: 'u', fetch: s.fetch, storage: memory(), turnstile: fakeGuard() });
   assert.equal((await talk.send('hi')).text, C.WORDS.failed, 'the chat moved: the address is CONFIG.chat.url');

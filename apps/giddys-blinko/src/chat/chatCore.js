@@ -193,7 +193,9 @@
       const need = await this.humanCheck();
       if (!need) return ask(plain);
       const guard = this.opts.turnstile || root.GiddyTurnstile;
-      if (!guard || typeof guard.token !== 'function') return { check: 'unavailable' };   // the plug-in was left out: say so kindly, never "off"
+      // no plug-in here: a panel may add the token in its own fetch (the site's guardedFetch does), so the question goes as it is; a refused
+      // check then reads as "try again shortly", never "off"
+      if (!guard || typeof guard.token !== 'function') { const r = await ask(plain); return r.check === 'failed' ? { check: 'unavailable' } : r; }
       let r = { check: 'failed' };
       for (let tries = 0; tries < 2 && r.check === 'failed'; tries++) {
         let token;
