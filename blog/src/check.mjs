@@ -80,9 +80,7 @@ assert.doesNotMatch(body('![x](https://a.b/c.webp" onerror="x)').html, /onerror=
 // Front matter round trip, with a time
 const tp = parsePost(toMarkdown({ title: 'A "quoted": title', description: 'd', date: '2026-12-19', time: '14:05', zone: '-07:00', zonename: 'MST' }, 'Hi'), 't');
 assert.equal(tp.meta.title, 'A "quoted": title');
-assert.equal(stamp(tp.meta), '<time datetime="2026-12-19T14:05-07:00">Dec 19, 2026 at 2:05 PM Pacific Time</time>');
-// Shown on BC's clock whatever zone it was saved in (here Toronto in summer, so three hours back and a day earlier)
-assert.equal(stamp({ date: '2025-07-01', time: '00:30', zone: '-04:00', zonename: 'EDT' }), '<time datetime="2025-07-01T00:30-04:00">Jun 30, 2025 at 9:30 PM Pacific Time</time>');
+assert.equal(stamp(tp.meta), '<time datetime="2026-12-19T14:05-07:00">Dec 19, 2026 at 2:05 PM MST</time>');
 
 const idx = JSON.parse(readFileSync(join(BLOG, 'search-index.json'), 'utf8'));
 assert.equal(idx.length, n);

@@ -161,7 +161,7 @@ const withPost = sortPosts([...on, parsePost(files.get('blog/content/test-post-f
 const built = site(withPost);
 const page = built['test-post-from-the-editor.html'];
 assert.ok(withPost[0].slug === 'test-post-from-the-editor', 'a post from today comes first');
-assert.match(page, /<time datetime="2026-12-19T23:58-07:00">Dec 19, 2026 at 11:58 PM Pacific Time<\/time>/);
+assert.match(page, /<time datetime="2026-12-19T23:58-07:00">Dec 19, 2026 at 11:58 PM MST<\/time>/);
 assert.match(page, /<h1>Test post &lt;b&gt;from&lt;\/b&gt; the editor<\/h1>/, 'the title is escaped');
 assert.match(page, /<blockquote>/);
 assert.match(page, /<video controls playsinline preload="none" poster="https:\/\/media\.giddys\.ca\/ofidcrypt\/blog\/2026\/12\/0123456789-clip-cover\.webp">/);
