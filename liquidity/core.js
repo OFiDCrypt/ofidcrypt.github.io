@@ -28,7 +28,7 @@
 
   // Every footer gets a small Docs link (one place for all pages), before Privacy, unless the page already has one.
   const fnav = document.querySelector(".footer nav");
-  if (fnav && !fnav.querySelector('a[href^="https://docs.ofidcrypt.com"]')) {
+  if (fnav && !fnav.closest(".footer").querySelector('a[href^="https://docs.ofidcrypt.com"]')) {
     const docs = document.createElement("a");
     docs.href = "https://docs.ofidcrypt.com/";
     docs.textContent = "Docs";
