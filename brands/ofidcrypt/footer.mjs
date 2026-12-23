@@ -6,7 +6,7 @@
 // when they build. Styles: .site-footer in liquidity/core.css.
 //
 // Social accounts: Madden's list (Dec 23): X, Facebook and LinkedIn only, one account per brand
-// (LinkedIn company/OFiDCrypt and company/giddys_ca confirmed by Madden, 09:42 UTC Dec 23).
+// (LinkedIn company/OFiDCrypt confirmed by Madden, 09:42 UTC Dec 23; Giddy's is company/giddys, Madden's correction 22:22 UTC Dec 23).
 // An account left as null is not shown.
 // No email icon in the social row (Madden, 19:06 UTC Dec 23: it doesn't suit the social buttons, and the email is
 // already on the Questions line at the bottom).
@@ -21,7 +21,7 @@ export const BRANDS = {
     social: {
       x: { url: 'https://x.com/Giddys_CA', label: 'X @Giddys_CA' },
       facebook: null,   // no Giddy's Facebook page found yet
-      linkedin: { url: 'https://www.linkedin.com/company/giddys_ca', label: "LinkedIn Giddy's" },
+      linkedin: { url: 'https://www.linkedin.com/company/giddys', label: "LinkedIn Giddy's" },
     },
     columns: [
       ["Giddy's", [["Giddy's home", 'https://giddys.ca/'], ['Shop', 'https://shop.giddys.ca/'], ['Blinko', 'https://blinko.giddys.ca/'], ['Cards', 'https://giddys.ca/collectibles'], ['Tokens', 'https://giddys.ca/tokens']]],
