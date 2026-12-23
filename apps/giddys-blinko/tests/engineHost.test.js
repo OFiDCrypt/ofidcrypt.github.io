@@ -552,3 +552,132 @@ test('combined board, linked app names and share my rank, against the fake engin
   host.options.onAction('share-rank', {}); await settle();
   assert.equal(ui.shown.pop().title, 'Share my rank', 'no share sheet and no clipboard: the line is shown to copy by hand');
 });
+
+// ---- SIGN IN WITH EMAIL: the account service gives a 60-second token, the engine's POST /v1/auth/account turns it into a session ----
+
+const ACCOUNTS = 'https://accounts.example';
+/** The fake engine plus a fake account service: codes, sessions, engine tokens and the engine's account route (account-signin branch). */
+function withAccounts(E) {
+  E = E || fakeEngine();
+  const A = { calls: [], code: '482913', sessions: {}, tokens: {}, n: 0, accountOf: {}, signedOut: [] };
+  const reply = (status, body) => ({ ok: status < 400, status, json: async () => body });
+  const err = (status, code, message) => reply(status, { error: { code, message: message || code } });
+  const engineFetch = E.fetch;
+  E.accounts = A;
+  E.fetch = async (url, init) => {
+    if (!String(url).startsWith(ACCOUNTS)) {
+      const u = new URL(url), body = init.body ? JSON.parse(init.body) : {}, h = init.headers || {};
+      if (init.method === 'POST' && u.pathname === '/v1/auth/account') {
+        E.calls.push({ route: 'POST /v1/auth/account', url, headers: h, body });
+        const acct = A.tokens[body.token]; if (!acct) return err(401, 'bad_account_token');
+        delete A.tokens[body.token];   // single use
+        const cur = h.Authorization ? E.sessions[h.Authorization.slice(7)] : null, curP = cur && cur.kind === 'access' ? cur.p : null;
+        let p = A.accountOf[acct] && E.players[A.accountOf[acct]];
+        if (p && curP && curP.id !== p.id && curP.points > 0) return err(409, 'account_has_player');
+        if (!p) { p = curP; if (!p) { const id = 'pl' + (++E.n); p = E.players[id] = { id, name: 'Player' + E.n, points: 0, unlocked: ['giddy'], themes: ['classic/original'], owned: { 'card-back': [], character: [] }, apps: [{ app: 'blinko' }], rounds: 0, wins: 0, cards: {} }; } A.accountOf[acct] = p.id; }
+        const a = 'acc' + (++E.n), r = 'ref' + E.n; E.sessions[a] = { p, kind: 'access' }; E.sessions[r] = { p, kind: 'refresh' };
+        return reply(200, { playerId: p.id, accessToken: a, refreshToken: r, expiresIn: 900, account: { joined: !!curP } });
+      }
+      return engineFetch(url, init);
+    }
+    const u = new URL(url), route = `${init.method} ${u.pathname}`, h = init.headers || {}, body = init.body ? JSON.parse(init.body) : {};
+    A.calls.push({ route, headers: h, body });
+    if (route === 'POST /v1/auth/email/start') return /@/.test(body.email || '') ? reply(200, { sent: true, expiresIn: 600 }) : err(400, 'bad_email');
+    if (route === 'POST /v1/auth/email/verify') {
+      if (body.code !== A.code) return err(400, 'wrong_code', 'That code isn’t right. Check the email and try again.');
+      const s = 'as' + (++A.n); A.sessions[s] = 'acct-' + body.email; return reply(200, { accountId: 'acct-' + body.email, accessToken: s, refreshToken: 'ar' + A.n, expiresIn: 900 });
+    }
+    const who = h.Authorization ? A.sessions[h.Authorization.slice(7)] : null;
+    if (!who) return err(401, 'signed_out');
+    if (route === 'POST /v1/engine/token') { const t = 'tok' + (++A.n); A.tokens[t] = who; return reply(200, { token: t, expiresIn: 60 }); }
+    if (route === 'POST /v1/auth/signout') { A.signedOut.push(h.Authorization.slice(7)); delete A.sessions[h.Authorization.slice(7)]; return reply(200, { signedOut: true }); }
+    return err(404, 'no_route');
+  };
+  return E;
+}
+
+test('SIGN IN WITH EMAIL is offered only when the host has the account service', () => {
+  assert.equal(make().host.options.signInWith, undefined, 'no account service: the usual buttons');
+  assert.deepEqual(make({ E: withAccounts(), opts: { accountsUrl: ACCOUNTS } }).host.options.signInWith, ['new', 'email', 'trip-sheet']);
+  assert.notEqual(make().host.options.onAction('sign-in', { provider: 'email' }), true, 'without the service the tap is not taken');
+});
+
+test('SIGN IN WITH EMAIL: the code signs in, the engine gives the session, the account session is ended, no account token is kept', async () => {
+  const E = withAccounts();
+  const { game, store, ui, host } = make({ E, answers: ['driver@example.com', '482913'], opts: { accountsUrl: ACCOUNTS } });
+  assert.equal(host.options.onAction('sign-in', { provider: 'email' }), true);
+  await settle(); await settle();
+  const A = E.accounts;
+  assert.deepEqual(A.calls.map(c => c.route), ['POST /v1/auth/email/start', 'POST /v1/auth/email/verify', 'POST /v1/engine/token', 'POST /v1/auth/signout']);
+  assert.ok(A.calls.every(c => c.headers['X-App'] === 'blinko' && c.headers['X-Client'] === 'web'), 'the account service is told which app asks');
+  const signIn = E.calls.find(c => c.route === 'POST /v1/auth/account');
+  assert.ok(signIn && /^tok\d+$/.test(signIn.body.token), 'the engine gets the 60-second account token');
+  assert.equal(A.signedOut.length, 1, 'the account session ends at once');
+  assert.ok(game.profile && game.profile.id, 'the game shows the signed-in player');
+  assert.equal(ui.shown.pop().title, 'Signed in');
+  const kept = JSON.stringify(store.raw);
+  assert.ok(!/"as\d+"|"ar\d+"|tok\d+/.test(kept), 'no account token or engine token sits in this phone\u2019s storage');
+  assert.ok(JSON.parse(store.raw['giddys-blinko.engine.v1']).refreshToken, 'the engine\u2019s refresh token is kept, as with the other ways in');
+});
+
+test('SIGN IN WITH EMAIL: a wrong code says so and asks again; a guest\u2019s points join the account', async () => {
+  const E = withAccounts();
+  const { game, ui, host } = make({ E, answers: [], opts: { accountsUrl: ACCOUNTS } });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();   // a guest who started playing for points
+  const guest = game.profile.id;
+  ui.shown.length = 0;
+  const answers = ['driver@example.com', '111111', '482913'];
+  ui.prompt = async s => { ui.shown.push(s); return answers.shift(); };
+  host.options.onAction('sign-in', { provider: 'email' }); await settle(); await settle(); await settle();
+  assert.ok(ui.shown.some(s => s.title === 'Code not accepted'), 'the wrong code is named');
+  const signIn = E.calls.find(c => c.route === 'POST /v1/auth/account');
+  assert.ok(signIn.headers.Authorization, 'the guest\u2019s session goes along so its points join the account');
+  assert.equal(E.accounts.accountOf['acct-driver@example.com'], guest, 'the account now owns the guest\u2019s player');
+});
+
+test('SIGN IN WITH EMAIL: an email that already has its own points says so and keeps this phone\u2019s player', async () => {
+  const E = withAccounts();
+  const other = 'plX'; E.players[other] = { id: other, name: 'Other', points: 9000, unlocked: ['giddy'], themes: ['classic/original'], owned: { 'card-back': [], character: [] }, apps: [], rounds: 1, wins: 1, cards: {} };
+  E.accounts.accountOf['acct-driver@example.com'] = other;
+  const { game, ui, host } = make({ E, answers: [], opts: { accountsUrl: ACCOUNTS } });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const mine = game.profile.id; E.players[mine].points = 300;
+  const answers = ['driver@example.com', '482913'];
+  ui.prompt = async s => { ui.shown.push(s); return answers.shift(); };
+  host.options.onAction('sign-in', { provider: 'email' }); await settle(); await settle(); await settle();
+  assert.equal(ui.shown.pop().title, 'This email already has points');
+  assert.equal(game.profile.id, mine, 'still this phone\u2019s player');
+  assert.equal(E.accounts.signedOut.length, 1, 'the account session still ends');
+});
+
+test('SIGN IN WITH EMAIL: the email box takes any normal address (any case, full length); the code box is a 6-digit number box; link codes stay as they were', () => {
+  const mk = tag => ({ tag, style: {}, children: [], appendChild(c) { this.children.push(c); return c; }, setAttribute() {}, addEventListener() {}, remove() {}, focus() {} });
+  const field = spec => {
+    const doc = { body: mk('body'), createElement: mk }, had = Object.getOwnPropertyDescriptor(globalThis, 'document');
+    Object.defineProperty(globalThis, 'document', { configurable: true, value: doc });
+    try { GB.EngineHost.domUi(() => null).prompt(spec); const out = []; (function walk(x) { if (x.tag === 'input') out.push(x); (x.children || []).forEach(walk); })(doc.body); return out[0]; }
+    finally { if (had) Object.defineProperty(globalThis, 'document', had); else delete globalThis.document; }
+  };
+  const e = field({ title: 'Sign in with email', placeholder: 'you@example.com', email: true });
+  assert.equal(e.type, 'email'); assert.equal(e.maxLength, 254); assert.equal(e.style.textTransform, 'none'); assert.equal(e.autocapitalize, 'off');
+  assert.equal(e.autocomplete, 'email'); assert.equal(e.inputMode, 'email');
+  const d = field({ title: 'Check your email', placeholder: '123456', digits: true });
+  assert.equal(d.maxLength, 6); assert.equal(d.inputMode, 'numeric'); assert.equal(d.autocomplete, 'one-time-code');
+  const code = field({ title: 'Sign in with Trip Sheet', placeholder: 'ABC-123' });
+  assert.equal(code.maxLength, 12, 'link codes unchanged'); assert.equal(code.style.textTransform, 'uppercase');
+});
+
+test('SIGN IN WITH EMAIL: a long mixed-case address goes to the account service as typed', async () => {
+  const E = withAccounts();
+  const long = 'Alexandra.Rivera-Montgomery.Driver+blinko@Example-Taxi-Company.co.uk';
+  const { ui, host } = make({ E, answers: [long, '482913'], opts: { accountsUrl: ACCOUNTS } });
+  host.options.onAction('sign-in', { provider: 'email' }); await settle(); await settle();
+  assert.equal(E.accounts.calls[0].body.email, long);
+  assert.equal(ui.shown.find(s => s.title === 'Sign in with email').email, true, 'the email prompt asks for an email box');
+  assert.equal(ui.shown.find(s => s.title === 'Check your email').digits, true, 'the code prompt asks for a number box');
+});
+
+test('email sign-in ships switched off (Tokin, Dec 23: "Bring it in off"): no account service address in the game config, so the drawer keeps its usual buttons', () => {
+  const GBx = globalThis.GBlinko || require('./helpers').GB;
+  assert.ok(!(GBx.CONFIG.engine && GBx.CONFIG.engine.accountsUrl), 'turning it on is a separate one-line change, on his word');
+});

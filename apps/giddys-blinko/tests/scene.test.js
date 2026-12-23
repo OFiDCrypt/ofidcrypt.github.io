@@ -1914,6 +1914,20 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
   } finally { GB.CONFIG.chat.enabled = true; }
 });
 
+test('Account drawer: the host can list its own sign-in buttons (signInWith), which can add SIGN IN WITH EMAIL; unknown ids are left out', () => {
+  const asked = [];
+  const { scene } = setup({ signInWith: ['new', 'email', 'nope', 'trip-sheet'], onAction: (name, data) => { asked.push([name, data && data.provider]); return true; } });
+  scene.account.show(scene.theme);
+  const chips = [];
+  const orig = scene.account.chip.bind(scene.account);
+  scene.account.chip = (...a) => { const c = orig(...a); c.firstLabel = a[4]; chips.push(c); return c; };
+  scene.account.render();
+  assert.deepEqual(chips.slice(0, 3).map(c => c.firstLabel), ['PLAY FOR POINTS', 'SIGN IN WITH EMAIL', 'SIGN IN WITH TRIP SHEET']);
+  assert.equal(chips.length, 6, 'three sign-in buttons, then the leaderboard, collection and theme store buttons');
+  scene.account.signIn('email', chips[1]);
+  assert.deepEqual(asked.pop(), ['sign-in', 'email']);
+});
+
 test('slim-down step 3: card fronts start as half-size copies; the full one loads for the viewer (which waits for it) and once a card is caught', () => {
   const { scene } = setup();
   const kind = GB.CONFIG.card.kinds.find(k => k.id === 'hero-giddy'), full = GB.sharedImages[kind.slot];
