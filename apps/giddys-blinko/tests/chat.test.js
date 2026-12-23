@@ -191,3 +191,96 @@ test('the Online dot follows the server\'s status check: open true is Online, op
   await C.serviceStatus({ url: 'https://x/api/chat/', enabled: true, fetch: async u => { asked = u; return { ok: true, status: 200, json: async () => ({ open: true }) }; } });
   assert.equal(asked, 'https://x/api/chat/config', 'a GET of /config: no question, nothing counted against a limit');
 });
+
+/** A server whose /config says what turnstile wants, and whose questions answer in turn from `answers` (status, body). */
+function guardedServer(turnstile, answers) {
+  const posts = [];
+  const fetch = async (url, init) => {
+    if (/\/config$/.test(url)) return { ok: true, status: 200, json: async () => ({ success: true, open: true, turnstile }) };
+    posts.push(JSON.parse(init.body));
+    const [status, body] = answers.shift() || [200, { success: true, reply: 'Hi there.' }];
+    return { ok: status === 200, status, json: async () => body };
+  };
+  return { posts, fetch };
+}
+/** A stand-in for the human-check plug-in: numbered tokens, counts resets. */
+function fakeGuard(fail) {
+  const g = { made: 0, resets: 0, asked: [] };
+  g.token = async need => { g.asked.push(need); if (fail) throw new Error('no token'); return `tok-${++g.made}`; };
+  g.reset = () => { g.resets++; };
+  return g;
+}
+
+test('human check off (required false or no turnstile): no token, the plug-in is never asked, the question goes as before', async () => {
+  for (const turnstile of [{ required: false, siteKey: 'k', action: 'ask-giddy' }, undefined]) {
+    const s = guardedServer(turnstile, []), g = fakeGuard();
+    const talk = new C.Conversation({ minThinkMs: 0, url: 'https://x/api/chat', place: 'blinko', fetch: s.fetch, storage: memory(), turnstile: g });
+    await talk.checkService();
+    assert.equal((await talk.send('hi')).text, 'Hi there.');
+    assert.equal(g.asked.length, 0);
+    assert.equal('turnstileToken' in s.posts[0], false);
+  }
+});
+
+test('human check on: one fresh token per question as turnstileToken, action ask-giddy, reset after each answer', async () => {
+  const s = guardedServer({ required: true, siteKey: 'site-key', action: 'ask-giddy' }, []), g = fakeGuard();
+  const talk = new C.Conversation({ minThinkMs: 0, url: 'https://x/api/chat', place: 'blinko', fetch: s.fetch, storage: memory(), turnstile: g });
+  await talk.send('one');   // no check yet: the config is read first, quietly
+  await talk.send('two');
+  assert.deepEqual(s.posts.map(p => [p.message, p.place, p.turnstileToken]), [['one', 'blinko', 'tok-1'], ['two', 'blinko', 'tok-2']]);
+  assert.deepEqual(g.asked[0], { siteKey: 'site-key', action: 'ask-giddy' });
+  assert.equal(g.resets, 2);
+});
+
+test('check_failed: a new token and one more try; twice, or check_unavailable, or no token, or no plug-in: "try again shortly", never "off"', async () => {
+  const on = { required: true, siteKey: 'k', action: 'ask-giddy' };
+  const failed = [403, { success: false, error: 'Check failed', code: 'check_failed' }];
+  let s = guardedServer(on, [failed]), g = fakeGuard();
+  let talk = new C.Conversation({ minThinkMs: 0, url: 'u', fetch: s.fetch, storage: memory(), turnstile: g });
+  assert.equal((await talk.send('hi')).text, 'Hi there.', 'the second try, with a new token, gets the answer');
+  assert.deepEqual(s.posts.map(p => p.turnstileToken), ['tok-1', 'tok-2']);
+  const cases = [
+    [guardedServer(on, [failed, failed]), fakeGuard()],
+    [guardedServer(on, [[503, { success: false, error: 'Check unavailable', code: 'check_unavailable' }]]), fakeGuard()],
+    [guardedServer(on, []), fakeGuard(true)],
+    [guardedServer(on, []), { }],
+  ];
+  for (const [srv, guard] of cases) {
+    talk = new C.Conversation({ minThinkMs: 0, url: 'u', fetch: srv.fetch, storage: memory(), turnstile: guard });
+    talk.setService('online');
+    const item = await talk.send('hi');
+    assert.equal(item.text, C.WORDS.tryShortly);
+    assert.equal(talk.service, 'online');
+  }
+  assert.ok(cases[0][0].posts.length === 2, 'one more try only');
+  s = guardedServer(on, [[403, { success: false, error: 'Wrong address', code: 'wrong_address' }]]);
+  talk = new C.Conversation({ minThinkMs: 0, url: 'u', fetch: s.fetch, storage: memory(), turnstile: fakeGuard() });
+  assert.equal((await talk.send('hi')).text, C.WORDS.failed, 'the chat moved: the address is CONFIG.chat.url');
+});
+
+test('the human-check plug-in loads Cloudflare\'s script only when a token is asked for, renders once, and resets per question', async () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src/chat/turnstile.js'), 'utf8');
+  const added = [], calls = [];
+  const fakeTs = {
+    render: (el, o) => { calls.push(['render', o.sitekey, o.action, o.execution, o.appearance]); fakeTs.cb = o.callback; return 'w1'; },
+    execute: () => { calls.push(['execute']); setTimeout(() => fakeTs.cb('token-' + calls.length), 0); },
+    reset: () => calls.push(['reset']), remove: () => calls.push(['remove']),
+  };
+  const sandbox = { setTimeout, clearTimeout, document: {
+    createElement: () => { const el = { style: {}, setAttribute() {} }; return el; },
+    head: { appendChild: s => { added.push(s.src); sandbox.turnstile = fakeTs; s.onload(); } },
+    body: { appendChild() {} },
+  } };
+  vm.runInNewContext(src.replace('typeof globalThis !== \'undefined\' ? globalThis : this', 'sandbox'), { sandbox });
+  const T = sandbox.GiddyTurnstile;
+  assert.equal(added.length, 0, 'nothing loads until a token is needed');
+  const a = await T.token({ siteKey: 'k', action: 'ask-giddy' });
+  T.reset();
+  const b = await T.token({ siteKey: 'k', action: 'ask-giddy' });
+  assert.equal(added.length, 1);
+  assert.match(added[0], /^https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js\?render=explicit$/);
+  assert.notEqual(a, b, 'a fresh token each question');
+  assert.deepEqual(calls[0], ['render', 'k', 'ask-giddy', 'execute', 'interaction-only']);
+  assert.equal(calls.filter(c => c[0] === 'render').length, 1);
+  await assert.rejects(T.token({ siteKey: '' }));
+});
