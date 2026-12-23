@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 66;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 79;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -73,9 +73,9 @@
       // One soft shadow shared by every character; a theme can override it with its own images.shadow.
       // Bars and spikes are drawn as brushed metal in these colours, the same in every world, so they stay visible on dark backgrounds.
       metal: { body: 0xb9c3d3, light: 0xf2f6fc, shade: 0x6f7b91, edge: 0x2c3345, danger: 0xff4d3d },
-      shadow: { path: 'assets/shared/shadow.png', width: 46, height: 14, alpha: 0.35, groundOffset: 3 },
+      shadow: { path: 'assets/shared/shadow.webp', width: 46, height: 14, alpha: 0.35, groundOffset: 3 },
       // The Giddy's Blinko logo on the home screen, drawn instead of the title text (the text is the fallback if the picture is missing).
-      titleLogo: { path: 'assets/shared/title_logo.png', width: 170 },
+      titleLogo: { path: 'assets/shared/title_logo.webp', width: 170 },
     },
 
     // After the zoomed game-over screen, a tap can show the full results panel (true) or go straight to the menu (false).
@@ -83,7 +83,7 @@
     gameOver: { summaryAfterZoom: true, autoSummarySeconds: 4, autoMenuSeconds: 10, menuFadeMs: 320 },
 
     // Player settings (the Settings screen edits these; a host can keep them on a server).
-    settingsDefaults: { skyZone: 0, showTabs: 0, animatedGameOver: true, motionEffects: true, soundEffects: true, menuSounds: true, sheepSounds: true, volume: 0.65 },
+    settingsDefaults: { skyZone: 0, showTabs: 0, animatedGameOver: true, motionEffects: true, soundEffects: true, menuSounds: true, sheepSounds: true, volume: 0.65, liteMode: false },
 
     // How the character's pose changes are paced (view only).
     pose: {
@@ -198,7 +198,7 @@
         { id: 'heroes', name: 'Heroes' },
       ],
       // Card ids are permanent (the points engine, the site's collectibles page and saved collections use them). The numbers match the engine's
-      // catalog (points = power + defense); the hero numbers and weights were team 2's proposals (HERO-CARDS.md), confirmed by Madden on Dec 19, 2026.
+      // catalog (points = power + defense); the hero numbers and weights were team 2's proposals (HERO-CARDS.md), confirmed by Tokin on Dec 19, 2026.
       // Changing an id, a weight or the order here changes which card a chest drops, so it needs a new GB.VERSION pinned by the engine first.
       kinds: [
         { id: 'bahbreh', collection: 'challengers', name: 'Bahbreh', slot: 'cardBahbreh', rarity: 'common', power: 450, defense: 375, weight: 5, holoY: 888 },
@@ -215,10 +215,21 @@
     // The player on the home screen until real accounts exist: this picture and name (a host that passes a profile name keeps its own name).
     // While `comingSoon` is true, a tap on the picture or the trophy shows `message` instead of a profile or the leaderboard (a host that supplies
     // real rankings, or handles the tap itself, still gets its own). Set comingSoon to false to show the device's own best rounds again.
-    player: { name: 'OFiDCrypt', avatar: 'assets/shared/ofidcrypt.png', comingSoon: true,
+    player: { name: 'OFiDCrypt', avatar: 'assets/shared/ofidcrypt.webp', comingSoon: true,
       message: 'Accounts and leaderboards are coming soon to Liquidity apps and games.' },
 
     // The best time and best score on the home screen: a gold that matches the in-game best-time glow, and how slowly the glow breathes.
+    // Character pictures (GB.ThemeAssets). preload is the one value to change for the default (Tokin, Dec 23: the full showy experience is normal;
+    // Lite mode takes features away, and which settings new players get is for later). 'all' = every character at start and an instant
+    // full-resolution switch, as before build 77 (normal); 'idle' = the chosen character at start, the others one by one once the home screen has
+    // been still for idleMs; 'picked' = only the character in play, the others let go (smallest memory). A character already loaded always
+    // switches instantly; one still loading dims the old world (dimAlpha) and crossfades in when it arrives (switchMs, the same both ways).
+    // Lite mode (core/liteMode.js, a plug-in): the one-time suggestion when a phone keeps missing frames in a round with Lite mode off.
+    liteMode: { title: 'Settings', message: 'This phone is working hard. Lite mode makes the game lighter: a steadier frame rate, fewer effects and less memory. Settings has it, with finer choices under it.', button: 'TURN ON LITE MODE' },
+    themeAssets: { preload: 'all', idleMs: 1200, switchMs: 320, dimAlpha: 0.55 },
+    // Card fronts in two sizes (GB.CardArt, slim-down step 3): the book, the round's reveal and the results use a half-size copy (375 x 525, made
+    // from the same master); the full 750 x 1050 loads for the card viewer and the end-of-round showcase. full: 'start' loads every full one at start.
+    cardArt: { smallDir: 'assets/cards/small/', full: 'demand' },
     themeStore: {   // card back colour themes shown by the easel button; all but Blinko Original are locked (coming soon)
       collections: [
       { id: 'classic', tab: ["CLASSIC"], label: 'Card backs', note: "Giddy's Blinko", items: [
@@ -301,11 +312,25 @@
     // The points engine (team 2's server). Only src/engineHost.js talks to it; the game itself never does. ticketCount = counted-round tickets kept on the phone.
     // nudgePoints = from this many points on, the Account drawer gently suggests linking Trip Sheet (a cleared phone would otherwise lose the account).
     engine: { url: 'https://points-engine-production-7298f7d8.up.railway.app', ticketCount: 5, nudgePoints: 1000 },
-    pulse: { serverFile: 'manifest.webmanifest', serverUrl: 'https://giddy-key-swaps-production.up.railway.app/', solanaHealthUrl: 'https://giddy-key-swaps-production.up.railway.app/api/solana-health', solanaRpc: 'https://api.mainnet-beta.solana.com', timeoutMs: 6000, everyMs: 20000 },   // the Account drawer's Pulse box: which file proves the site is up, which Solana RPC to ask, how long to wait, how often to re-check while open
+    // Linking with Trip Sheet (src/engineHost.js, core/linkHash.js). tripSheet = where "Link Trip Sheet" opens Trip Sheet with #link=<token>:
+    // its web copy (app.trip-sheet.com). A page can't tell whether an app is installed: a phone with a Trip Sheet store app opens the app instead only
+    // once that app claims this address (an App Link / Universal Link; no such app yet). There is no guessing, timer or custom scheme.
+    // followHost: Blinko inside Trip Sheet's drawer uses Trip Sheet's points account by itself (Trip Sheet hands over a sign-in code; a game account
+    // that already has points gets the usual link confirm instead), so a player never links twice. false turns that off; links still work.
+    // identityHosts: the only pages that may hand the game an account (link, account_query, sign_in): Trip Sheet's own web addresses.
+    links: { tripSheet: 'https://app.trip-sheet.com/', followHost: true,
+      identityHosts: ['https://app.trip-sheet.com', 'https://trip-sheet-app.pages.dev', 'https://trip-sheet.com', 'https://www.trip-sheet.com'] },
+    // The pages allowed to show the game in a frame and talk to it (core/frameBridge.js): exact origins, or https://*.domain for its
+    // subdomains. The game posts only to the page that holds it, never to '*', and ignores every other page. Trip Sheet's web copy and site,
+    // Giddy's and OFiDCrypt, and an installed Trip Sheet app (capacitor://localhost, https://localhost: only an app on the phone has these).
+    frameHosts: ['https://app.trip-sheet.com', 'https://trip-sheet-app.pages.dev', 'https://trip-sheet.com', 'https://www.trip-sheet.com', 'https://*.trip-sheet.com', 'https://trip-sheet.ca', 'https://*.trip-sheet.ca',
+      'https://giddys.ca', 'https://*.giddys.ca', 'https://ofidcrypt.com', 'https://www.ofidcrypt.com', 'https://*.ofidcrypt.com', 'capacitor://localhost', 'https://localhost'],
+    pulse: { serverFile: 'manifest.webmanifest', serverUrl: 'https://giddy-key-swaps-production.up.railway.app/', solanaHealthUrl: 'https://giddy-key-swaps-production.up.railway.app/api/solana-health', solanaRpc: 'https://api.mainnet-beta.solana.com', timeoutMs: 6000, everyMs: 20000, colors: ['#4ade80', '#facc15', '#fb923c', '#ef4444'] },   // the Account drawer's Pulse box: which file proves the site is up, which Solana RPC to ask, how long to wait, how often to re-check while open; colors = its heartbeat line with every service up, one down, two down, three or more down
     // Ask Giddy, a plug-in: the shared core (src/chat/chatCore.js, also used by the website's sheet) drawn in the left drawer (src/view/chatScreen.js).
     // Set enabled false, or leave the two files out, and the game has no chat. Opened from ASK GIDDY under "?" on the home screen's sync note. The
     // assistant is team 2's (giddy-key-swaps); until it is switched on there, the chat says it isn't on yet.
-    chat: { enabled: true, url: 'https://giddy-key-swaps-production.up.railway.app/api/chat', button: 'ASK GIDDY' },
+    chat: { enabled: true, url: 'https://giddy-key-swaps-production.up.railway.app/api/chat', button: 'ASK GIDDY',
+      footer: { label: 'CHAT', fill: '#7b5bd6', ink: '#ffffff' } },   // the purple CHAT button in CLOSE's place in Help and in the chat (Tokin, Dec 22), the same in every theme
     update: { everyMs: 300000 },   // how often the game looks for a newer build while it is open (the NEW VERSION banner); also on open, on coming to the front and when back online
     loadTimeoutMs: 25000,   // the game must finish loading within this long, else the load error screen (TRY AGAIN) shows
     splash: { enabled: true, seconds: 6, sponsorSeconds: 2.5, sponsors: [], brand: { word: 'LIQUIDITY', sub: 'UX GAMES' } },
@@ -324,20 +349,20 @@
 
   // Art every theme uses as it is (a theme may override any of these slots in its own images block).
   GB.sharedImages = Object.freeze({
-    coinCadg: 'assets/shared/coins/coin_cadg.png',
-    coinGiddy: 'assets/shared/coins/coin_giddy.png',
-    cardBahbreh: 'assets/cards/bahbreh.png',
-    cardArmoured: 'assets/cards/armoured.png',
-    cardLaine: 'assets/cards/laine.png',
-    cardHeroGiddy: 'assets/cards/heroes/giddy.png',
-    cardHeroBuster: 'assets/cards/heroes/buster.png',
-    cardHeroRex: 'assets/cards/heroes/rex.png',
-    cardHeroGrampa: 'assets/cards/heroes/grampa.png',
-    cardHeroTokin: 'assets/cards/heroes/tokin.png',
-    cardBack: 'assets/cards/back.png',
-    sheep: 'assets/sheep/sheep.png',
-    ironSheep: 'assets/sheep/iron_sheep.png',
-    chest: 'assets/shared/items/chest_closed.png',
+    coinCadg: 'assets/shared/coins/coin_cadg.webp',
+    coinGiddy: 'assets/shared/coins/coin_giddy.webp',
+    cardBahbreh: 'assets/cards/bahbreh.webp',
+    cardArmoured: 'assets/cards/armoured.webp',
+    cardLaine: 'assets/cards/laine.webp',
+    cardHeroGiddy: 'assets/cards/heroes/giddy.webp',
+    cardHeroBuster: 'assets/cards/heroes/buster.webp',
+    cardHeroRex: 'assets/cards/heroes/rex.webp',
+    cardHeroGrampa: 'assets/cards/heroes/grampa.webp',
+    cardHeroTokin: 'assets/cards/heroes/tokin.webp',
+    cardBack: 'assets/cards/back.webp',
+    sheep: 'assets/sheep/sheep.webp',
+    ironSheep: 'assets/sheep/iron_sheep.webp',
+    chest: 'assets/shared/items/chest_closed.webp',
   });
 
   // A collected card is worth its attack (power) and defense added together: 825, 1650 and 2000, the biggest prizes in the game.

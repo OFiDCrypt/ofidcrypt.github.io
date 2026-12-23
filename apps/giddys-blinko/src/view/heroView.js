@@ -36,6 +36,9 @@
       this.lastX = hero.x;
     }
 
+    /** The pieces on screen (for a fade): the sprite, the base or shadow. */
+    parts() { return [this.sprite, this.base, this.shadow && this.shadow.sprite].filter(Boolean); }
+
     /** Where collected things fly to: her raised hand while reaching, otherwise her body. Returns {x, y}. */
     catchPoint() { return this.animator ? this.animator.catchPoint() : this.sprite; }
 

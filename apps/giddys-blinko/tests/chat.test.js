@@ -50,7 +50,7 @@ test('the visit id is made once, kept in sessionStorage, and only letters, digit
 
 test('the conversation: greets first, shows the question and a thinking line while it waits, then the answer; one question at a time', async () => {
   const s = fakeServer(), seen = [];
-  const talk = new C.Conversation({ url: 'https://chat.test/api/chat', fetch: s.fetch, storage: memory(), onChange: items => seen.push(items.map(i => i.text)) });
+  const talk = new C.Conversation({ minThinkMs: 0, url: 'https://chat.test/api/chat', fetch: s.fetch, storage: memory(), onChange: items => seen.push(items.map(i => i.text)) });
   assert.deepEqual(talk.items.map(i => i.text), [C.WORDS.hello]);
   const going = talk.send('how do I win?');
   assert.equal(await talk.send('second'), null, 'a second question waits for the first');
@@ -66,16 +66,73 @@ test('the conversation: greets first, shows the question and a thinking line whi
 
 test('the conversation says kindly that chat is not switched on yet, when the route is off or does not answer, and that it failed when offline', async () => {
   for (const mode of ['off', 'down']) {
-    const talk = new C.Conversation({ url: 'https://chat.test/api/chat', fetch: fakeServer(mode).fetch, storage: memory() });
+    const talk = new C.Conversation({ minThinkMs: 0, url: 'https://chat.test/api/chat', fetch: fakeServer(mode).fetch, storage: memory() });
     assert.equal((await talk.send('hello')).text, C.WORDS.off, mode);
   }
   const was = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { onLine: false } });
   try {
-    const talk = new C.Conversation({ url: 'https://chat.test/api/chat', fetch: fakeServer('down').fetch, storage: memory() });
+    const talk = new C.Conversation({ minThinkMs: 0, url: 'https://chat.test/api/chat', fetch: fakeServer('down').fetch, storage: memory() });
     assert.equal((await talk.send('hello')).text, C.WORDS.failed, 'offline: try again');
   } finally { Object.defineProperty(globalThis, 'navigator', was); }
-  const off = new C.Conversation({ enabled: false, fetch: fakeServer().fetch, storage: memory() });
+  const off = new C.Conversation({ minThinkMs: 0, enabled: false, fetch: fakeServer().fetch, storage: memory() });
   assert.equal((await off.send('hello')).text, C.WORDS.off);
   assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src/config.js'), 'utf8').includes(`url: '${C.DEFAULT_URL}'`), 'the game asks the same address the site does');
+});
+
+test('every reply comes in the same way: the dots show for a moment first, and a "not switched on yet" line is typed out like an answer (at set)', async () => {
+  const off = new C.Conversation({ minThinkMs: 60, url: 'https://chat.test/api/chat', fetch: fakeServer('off').fetch, storage: memory() });
+  const t0 = Date.now(), item = await off.send('hello');
+  assert.ok(Date.now() - t0 >= 50, 'the dots had their moment, though the route said no straight away');
+  assert.equal(item.text, C.WORDS.off);
+  assert.equal(typeof item.at, 'number', 'so a panel types it out');
+  const ok = new C.Conversation({ minThinkMs: 0, url: 'https://chat.test/api/chat', fetch: fakeServer().fetch, storage: memory() });
+  assert.equal(typeof (await ok.send('how do I win?')).at, 'number');
+  assert.equal((await ok.send('x'.repeat(501))).at, undefined, 'a too-long note is not a reply: it shows at once');
+});
+
+test('watchKeyboard: an iPhone keyboard over the text box says how far to lift the panel; Android (the page shrinks) and a computer stay at 0', () => {
+  const vv = { offsetTop: 0, height: 800, on: {}, addEventListener(t, f) { this.on[t] = f; }, removeEventListener(t) { delete this.on[t]; } };
+  const lifts = [], views = [];
+  const keys = C.watchKeyboard({ bottom: () => 780, onLift: (px, v) => { lifts.push(px); views.push(v); }, win: { visualViewport: vv, innerHeight: 800 } });
+  assert.equal(keys.lift, 0, 'nothing covered yet');
+  vv.height = 460; vv.on.resize();   // the keyboard comes up over the lower part of the page
+  assert.equal(keys.lift, 780 + 8 - 460, 'lifted until the box sits 8 px above the keyboard');
+  vv.offsetTop = 40; vv.on.scroll();   // iOS also scrolls what can be seen
+  assert.equal(keys.lift, 780 + 8 - 500);
+  keys.stop();
+  assert.equal(keys.lift, 0, 'stop brings it back down');
+  assert.deepEqual(lifts, [0, 328, 288, 0]);
+  assert.deepEqual(views[1], { top: 0, keyboard: 340, open: true }, 'how much the keyboard covers');
+  assert.deepEqual(views[2], { top: 40, keyboard: 340, open: true }, 'and how far the browser scrolled what can be seen');
+  // an installed app whose page shrinks with the keyboard: nothing covered, but the keyboard is still seen as up (the screen is much taller)
+  const vv2 = { offsetTop: 0, height: 800, on: {}, addEventListener(t, f) { this.on[t] = f; }, removeEventListener(t) { delete this.on[t]; } };
+  const seen2 = [];
+  const win2 = { visualViewport: vv2, innerHeight: 800, screen: { height: 840 } };
+  const k2 = C.watchKeyboard({ bottom: () => 400, onLift: (px, v) => seen2.push([px, v.open]), win: win2 });
+  vv2.height = 470; win2.innerHeight = 470; vv2.on.resize();
+  assert.deepEqual(seen2, [[0, false], [0, true]], 'no lift, keyboard up');
+  k2.stop();
+  assert.equal(vv.on.resize, undefined, 'and stops listening');
+  const none = C.watchKeyboard({ bottom: () => 780, onLift: () => assert.fail('no lift without visualViewport'), win: {} });
+  assert.equal(none.lift, 0); none.stop();
+});
+
+test('service light: a GET of the chat route\'s /config says online only when it answers open: true; never a question, so no message is spent', async () => {
+  const Core = globalThis.GiddyChatCore, calls = [];
+  const answer = (status, body) => async (url, init) => { calls.push({ url, method: (init && init.method) || 'GET' }); return { ok: status === 200, status, json: async () => body }; };
+  const url = 'https://example.test/api/chat';
+  assert.equal(await Core.serviceStatus({ url, enabled: true, fetch: answer(200, { success: true, open: true }) }), 'online');
+  assert.deepEqual(calls[0], { url: 'https://example.test/api/chat/config', method: 'GET' });
+  assert.equal(await Core.serviceStatus({ url, enabled: true, fetch: answer(200, { success: true, open: false }) }), 'offline');
+  assert.equal(await Core.serviceStatus({ url, enabled: true, fetch: answer(404, {}) }), 'offline', 'route not deployed yet');
+  assert.equal(await Core.serviceStatus({ url, enabled: true, fetch: async () => { throw new Error('no network'); } }), 'offline');
+  assert.equal(await Core.serviceStatus({ url, enabled: false, fetch: answer(200, { open: true }) }), 'offline', 'switched off in the game');
+  assert.ok(calls.every(c => c.method === 'GET'), 'no POST');
+  const seen = [];
+  const talk = new Core.Conversation({ url, fetch: answer(200, { open: true }), storage: null, onService: s => seen.push(s) });
+  assert.equal(talk.service, 'offline', 'grey until it says otherwise');
+  await talk.checkService();
+  assert.equal(talk.service, 'online');
+  assert.deepEqual(seen, ['online'], 'told once, on the change');
 });

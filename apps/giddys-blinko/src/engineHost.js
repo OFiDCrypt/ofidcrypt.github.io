@@ -100,19 +100,19 @@
         let input = null;
         if (spec.input) {
           const email = !!spec.email, digits = !!spec.digits;   // an email address (any case, full length) or a numeric code from an email
-          const plain = !!spec.text || !!spec.question || email;   // a name, a question or an email, not a code: normal letters and a plainer face
-          const q = !!spec.question;   // a question (Ask Giddy): a sentence, left to right, in regular weight, spell-checked
-          input = style(doc.createElement('input'), { width: '100%', boxSizing: 'border-box', padding: '10px', margin: '0 0 14px', textAlign: q ? 'left' : 'center', background: P.field, color: P.ink,
-            border: `2px solid ${P.accent}`, borderRadius: '10px', font: q ? '16px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : plain ? 'bold 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
+          const plain = !!spec.text || email;   // a name or an email, not a code: normal letters and a plainer face
+          input = style(doc.createElement('input'), { width: '100%', boxSizing: 'border-box', padding: '10px', margin: '0 0 14px', textAlign: 'center', background: P.field, color: P.ink,
+            border: `2px solid ${P.accent}`, borderRadius: '10px', font: plain ? 'bold 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
             letterSpacing: plain ? '0' : '0.12em', textTransform: plain ? 'none' : 'uppercase' });
           input.type = email ? 'email' : 'text'; input.maxLength = spec.max || (email ? 254 : digits ? 6 : plain ? 20 : 12); input.placeholder = spec.input;
-          input.autocomplete = email ? 'email' : digits ? 'one-time-code' : 'off'; input.autocapitalize = email ? 'off' : q ? 'sentences' : plain ? 'words' : 'characters'; input.spellcheck = q;
+          input.autocomplete = email ? 'email' : digits ? 'one-time-code' : 'off'; input.autocapitalize = email ? 'off' : plain ? 'words' : 'characters'; input.spellcheck = false;
           if (email || digits) input.inputMode = email ? 'email' : 'numeric';
           if (spec.value) input.value = spec.value;
           input.setAttribute('aria-label', spec.title || 'Code');
           card.appendChild(input);
         }
         const row = style(doc.createElement('div'), { display: 'flex', gap: '10px', justifyContent: 'center' });
+        const live = style(doc.createElement('div'), { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' });
         let closed = false;
         const done = (ok) => {   // the answer counts at once; the dialog fades out the way it came in, then goes
           if (closed) return;
@@ -132,13 +132,15 @@
               e.stopPropagation();
               const text = String(spec.copy || spec.big || ''), picked = () => { try { const r = doc.createRange(); r.selectNodeContents(bigEl); const s = globalThis.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (x) { /* nothing to select */ } };
               const nav = globalThis.navigator;
-              if (nav && nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(text).then(() => { btn.textContent = 'COPIED'; }, picked);
+              const heard = t => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };   // screen readers hear it
+              if (nav && nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(text).then(() => { btn.textContent = 'COPIED'; heard('Code copied'); }, () => { picked(); heard('Code selected. Copy it from the menu.'); });
               else picked();
             });
           } else btn.addEventListener('click', e => { e.stopPropagation(); done(!!b.ok); });
           row.appendChild(btn);
         });
         card.appendChild(row); shade.appendChild(card);
+        live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); shade.appendChild(live);
         ['pointerdown', 'touchstart', 'mousedown'].forEach(t => shade.addEventListener(t, e => e.stopPropagation()));
         // Fades in (and out) with the drawers' shade timing and curve, so it never flashes onto the screen.
         shade.style.opacity = '0'; shade.style.transition = `opacity ${FADE_MS}ms ${FADE_CURVE}`;
@@ -151,7 +153,7 @@
     }
     return {
       confirm: ({ title, body, ok, cancel }) => open({ title, body, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
-      prompt: ({ title, body, placeholder, ok, cancel, text, value, question, max, email, digits }) => open({ title, body, input: placeholder || 'CODE', text, value, question, max, email, digits, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
+      prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits }) => open({ title, body, input: placeholder || 'CODE', text, value, max, email, digits, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
       share: ({ title, body, image, ok, cancel }) => open({ title, body, image, buttons: [{ label: cancel || 'CLOSE', ok: false }, { label: ok || 'SHARE', ok: true }] }).then(r => r.ok),
       show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
     };
@@ -627,7 +629,7 @@
         if (data.provider === 'new') { startAccount(); return true; }
         if (data.provider === 'trip-sheet') { enterCode(); return true; }
         if (data.provider === 'email' && accountsUrl) { emailSignIn(); return true; }
-      } else if (name === 'link-code') { showLinkCode(); return true; }
+      } else if (name === 'link-code') { if (links) links.sheet(); else showLinkCode(); return true; }
       else if (name === 'delete-account') { deleteAccount(); return true; }
       else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
       else if (name === 'change-name') { changeName(); return true; }
@@ -647,6 +649,12 @@
       return rows;
     }
 
+    // ---- linking apps (src/linkFlow.js): an incoming link token (#link= or the frame bridge), and the Link apps window ----
+
+    const linkCfg = GB.CONFIG.links || {};
+    const links = GB.LinkFlow ? GB.LinkFlow.create({ request, takeSession, signedIn, hasKey: () => !!(state.playerKey || state.refreshToken), restore, refreshMe, startAccount, afterSignIn, me: () => me, followHost: linkCfg.followHost !== false, showCode: showLinkCode,
+      show: s => ui.show(s), confirm: s => ui.confirm(s), tokens: () => tokensFn(), appsUrl: { 'trip-sheet': linkCfg.tripSheet }, open: opts.openUrl }) : null;
+
     // ---- wiring ----
 
     const onOnline = () => { if (!signedIn()) restore(); else { flush(); fetchTickets(); refreshMe().catch(() => {}); } };   // refreshMe takes off "Last synced"
@@ -657,6 +665,7 @@
       if (typeof addEventListener === 'function') { addEventListener('online', onOnline); addEventListener('offline', onOffline); }
       if (!signedIn() && state.lastProfile && (state.playerKey || state.refreshToken)) { shown = state.lastProfile; pushProfile(); }   // the account as last synced, until the engine answers
       restore().then(ok => { if (!ok && shown) { offline = true; pushProfile(); } });   // no answer: the last synced numbers stay, marked "Last synced"
+      if (links && GB.LinkHash) GB.LinkHash.onToken((t, done) => links.accept(t).then(ok => { if (done) done(ok); }));   // a link from Trip Sheet waiting since load (or one that arrives later)
       return { stop };
     }
     function stop() { stopped = true; if (typeof removeEventListener === 'function') { removeEventListener('online', onOnline); removeEventListener('offline', onOffline); } }
@@ -666,7 +675,7 @@
         accountsUrl ? { signInWith: ['new', 'email', 'trip-sheet'] } : {}),
       attach, stop,
       // exposed for the tests and for a store app's own wrapper
-      api: { request, restore, loadCatalog, toggleBoards, changeName, startAccount, enterCode, emailSignIn, showLinkCode, deleteAccount, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client },
+      api: { request, restore, loadCatalog, toggleBoards, changeName, startAccount, enterCode, emailSignIn, showLinkCode, deleteAccount, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client, links },
     };
   }
 

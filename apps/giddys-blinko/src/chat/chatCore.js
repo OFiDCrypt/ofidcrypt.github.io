@@ -8,6 +8,8 @@
  *   const talk = new GiddyChatCore.Conversation({ url, enabled, words, onChange });   // onChange(items) after every change
  *   talk.items;               // [{ who: 'giddy' | 'me', text, links: [{ label, url }], note }] the greeting first; a note is Giddy's own line (thinking, off, failed)
  *   await talk.send(text);    // shows the question, a thinking line, then the answer; resolves the answer (null when nothing was sent)
+ *   GiddyChatCore.typed(text, ms);   // how much of Giddy's answer shows ms after it starts typing (typingMs(text) for all of it)
+ *   GiddyChatCore.watchKeyboard({ bottom, onLift });   // a phone keyboard over the page: how far to lift the panel so its text box stays in view
  *
  * The server (team 2's assistant, POST url): { message (500 characters at most), sessionId } -> { success, reply (plain text), links: [{ label, url }] }.
  * sessionId is made once per visit and kept in sessionStorage. Replies are plain text (a panel never shows them as HTML); links only when https.
@@ -18,6 +20,7 @@
   'use strict';
 
   const MAX_CHARS = 500;
+  const MIN_THINK_MS = 900;   // Giddy's typing dots show at least this long before any reply comes in (opts.minThinkMs to change it)
   const SESSION_KEY = 'giddy-chat.session';
   const WAIT_MS = 20000;   // give the assistant this long, then say it did not answer
   /** The address of team 2's assistant (giddy-key-swaps). The game passes its own from CONFIG.chat.url; the site can leave it out. */
@@ -30,11 +33,14 @@
     placeholder: 'Ask a question',
     send: 'ENTER',
     ask: 'ASK A QUESTION',
+    asking: 'ASKING',   // the ask button while the cursor is in the text box, with three jumping dots after it
     close: 'Close',
     thinking: 'Giddy is thinking\u2026',
     off: "Chat isn't switched on yet. Check back soon. The Help pages have the basics in the meantime.",
     failed: "Giddy couldn't answer just now. Check your connection and try again in a moment.",
     tooLong: `Please keep it to ${MAX_CHARS} characters.`,
+    online: 'Online',     // the heading tab over the text box: Giddy's chat service is on and answering (green dot)
+    offline: 'Offline',   // it is off, cannot be reached, or the phone has no signal (grey dot)
   };
 
   /** A random id for this visit: 24 letters and digits. */
@@ -59,6 +65,23 @@
   function cleanLinks(links) {
     return (Array.isArray(links) ? links : []).filter(l => l && typeof l.url === 'string' && /^https:\/\//i.test(l.url))
       .slice(0, 5).map(l => ({ label: String(l.label || l.url).slice(0, 80), url: l.url }));
+  }
+
+  /**
+   * Is Giddy's chat service on? A GET of the chat route's /config (team 2's server, giddy-key-swaps: { success, open, ... }), never a question,
+   * so it spends no message and counts against no daily limit. 'online' only when it answers open: true; anything else is 'offline' (switched
+   * off, not deployed yet, unreachable, too slow, or the phone has no signal). Tokin, Dec 23: the heading's dot becomes this service light.
+   */
+  async function serviceStatus({ url, enabled, fetch: doFetch, timeoutMs = 6000 }) {
+    if (!enabled || !url || !doFetch || (root.navigator && root.navigator.onLine === false)) return 'offline';
+    let clock = null;
+    try {
+      const timer = new Promise((_, reject) => { clock = (root.setTimeout || setTimeout)(() => reject(new Error('timeout')), timeoutMs); });
+      const res = await Promise.race([doFetch(`${String(url).replace(/\/+$/, '')}/config`, { method: 'GET', cache: 'no-store' }), timer]);
+      if (!res || !res.ok) return 'offline';
+      const body = await res.json();
+      return body && body.open === true ? 'online' : 'offline';
+    } catch (e) { return 'offline'; } finally { if (clock !== null) (root.clearTimeout || clearTimeout)(clock); }
   }
 
   /**
@@ -97,7 +120,24 @@
       try { this.store = opts.storage || root.sessionStorage || null; } catch (e) { this.store = null; }
       this.said = [];
       this.busy = false;
+      this.service = 'offline';   // Giddy's chat service, as last checked (serviceStatus): grey until it says otherwise
       this.onChange = typeof opts.onChange === 'function' ? opts.onChange : null;
+      this.onService = typeof opts.onService === 'function' ? opts.onService : null;
+    }
+
+    /** Ask the service whether it is on (no question sent); onService(state) when the answer changes it. Resolves 'online' | 'offline'. */
+    async checkService() {
+      const run = this.serviceRun = (this.serviceRun || 0) + 1;
+      const state = await serviceStatus({ url: this.opts.url, enabled: this.opts.enabled !== false, fetch: this.fetch, timeoutMs: this.opts.serviceTimeoutMs });
+      if (run === this.serviceRun) this.setService(state);
+      return state;
+    }
+
+    setService(state) {
+      if (state !== 'online' && state !== 'offline') return;
+      const was = this.service;
+      this.service = state;
+      if (was !== state && this.onService) this.onService(state);
     }
 
     /** What a panel shows, top to bottom. */
@@ -117,15 +157,22 @@
       this.busy = true;
       this.said.push({ who: 'me', text });
       this.changed();
+      const started = Date.now();
       let item;
       try {
         const r = await ask({ url: this.opts.url, enabled: this.opts.enabled !== false, fetch: this.fetch, message: text, sessionId: sessionId(this.store, this.opts.rand) });
         item = r.off ? { who: 'giddy', text: this.words.off, note: true } : { who: 'giddy', text: r.reply, links: r.links };
+        this.setService(r.off ? 'offline' : 'online');   // a question's own answer says it too, at no extra cost
       } catch (e) {
         // No answer at all while the device is online: most likely the route is not switched on yet (it answers nothing until then), so say that kindly.
         const online = !(root.navigator && root.navigator.onLine === false);
         item = { who: 'giddy', text: e && e.status === undefined && online ? this.words.off : this.words.failed, note: true };
       }
+      // Giddy's dots show for at least minThinkMs (a quick "not switched on yet" would otherwise flash past), then every reply, a note too, comes in
+      // the same way: `at` says when, so a panel types it out once
+      const wait = (this.opts.minThinkMs === undefined ? MIN_THINK_MS : this.opts.minThinkMs) - (Date.now() - started);
+      if (wait > 0) await new Promise(r => (root.setTimeout || setTimeout)(r, wait));
+      item.at = Date.now();
       this.busy = false;
       this.said.push(item);
       this.changed();
@@ -133,7 +180,73 @@
     }
   }
 
-  const GiddyChatCore = { Conversation, ask, cleanLinks, sessionId, newSessionId, WORDS, MAX_CHARS, DEFAULT_URL };
+  /**
+   * The phone's keyboard, for any Ask Giddy panel with a text box near the bottom of the screen. An iPhone, and Chrome on Android, keep the page
+   * as it is and lay the keyboard over it, so the box would be hidden; some installed apps shrink the page instead. This watches the part of the page
+   * that can be seen (visualViewport: its height and how far the browser has scrolled it, so the browser's own bars count the same in a browser and
+   * an installed app) and says how far the panel has to move up so `bottom()` (page pixels, measured without any lift, read again each time) sits
+   * `margin` above the keyboard: onLift(px, view), 0 when nothing is covered, so a panel can always use it. view = { top, keyboard, open }: how far
+   * the browser has scrolled what can be seen down the page, how much shorter it is than the page, and whether a keyboard is up. It looks again a
+   * moment later too, since the page can move after the keyboard does. stop() ends it and brings the lift back to 0.
+   */
+  const QUIET_MS = 90, SETTLE_MS = 400;   // a keyboard has finished moving once the page has not reported a change for QUIET_MS (or SETTLE_MS has gone by)
+  const KEYBOARD_PX = 120;   // what can be seen is this much shorter than the page: a keyboard is up
+
+  function watchKeyboard({ bottom, onLift, margin = 8, win = root } = {}) {
+    const vv = win && win.visualViewport;
+    let lift = 0, live = true, last = '';
+    const check = () => {
+      if (!live || !vv) return lift;
+      const seen = vv.offsetTop + vv.height, next = Math.max(0, Math.round(bottom() + margin - seen));
+      // a keyboard is up when what can be seen is much shorter than the page (iPhone, most Android browsers), or, where the page itself shrinks with
+      // the keyboard (some installed apps), much shorter than the screen
+      const keyboard = Math.max(0, Math.round((win.innerHeight || vv.height) - vv.height)), sh = (win.screen && win.screen.height) || 0;
+      const view = { top: Math.round(vv.offsetTop), keyboard, open: keyboard > KEYBOARD_PX || (sh > 0 && sh - vv.height > sh * 0.3) }, key = next + ',' + view.top + ',' + view.open;
+      if (key !== last) { last = key; lift = next; if (onLift) onLift(lift, view); }
+      return lift;
+    };
+    // A keyboard opens over a few hundred milliseconds and the page reports each step. Acting on every step moved the panel in jumps (Tokin, Dec 23:
+    // "one motion"), so wait until the reports stop (QUIET_MS, at most SETTLE_MS) and move once; look once more a little later, since the page can
+    // still move after the keyboard has (the browser's bars, the game fitting itself again).
+    let quiet = null, first = 0;
+    const settle = () => {
+      if (!win.setTimeout) { check(); return; }
+      const now = Date.now();
+      if (!quiet) first = now;
+      if (quiet && win.clearTimeout) win.clearTimeout(quiet);
+      const wait = Math.max(0, Math.min(QUIET_MS, SETTLE_MS - (now - first)));
+      quiet = win.setTimeout(() => { quiet = null; check(); win.setTimeout(check, 650); }, wait);
+    };
+    if (vv) { vv.addEventListener('resize', settle); vv.addEventListener('scroll', settle); }
+    check();
+    return {
+      check,
+      get lift() { return lift; },
+      stop() {
+        if (!live) return;
+        live = false;
+        if (vv) { vv.removeEventListener('resize', settle); vv.removeEventListener('scroll', settle); }
+        if (lift) { lift = 0; if (onLift) onLift(0, { top: 0, keyboard: 0, open: false }); }
+      },
+    };
+  }
+
+  /**
+   * Giddy's answer typing itself out, the same pace on every panel (Tokin, Dec 23: "moderate speed like a typewriter"): TYPE_CPS characters a second,
+   * a long answer sped up so it never takes more than TYPE_MAX_MS. typed(text, ms) = how many characters show `ms` after it starts; typingMs(text)
+   * = how long the whole of it takes.
+   */
+  const TYPE_CPS = 45, TYPE_MAX_MS = 3500;
+  // How lines move when the chat changes, the same on every panel: a new line eases in (fading up from risePx below over enterMs) and the lines
+  // already there glide to their new places over moveMs.
+  const MOTION = { enterMs: 260, risePx: 8, moveMs: 260 };
+  function typingMs(text) { return Math.min(TYPE_MAX_MS, Math.round(String(text || '').length / TYPE_CPS * 1000)); }
+  function typed(text, ms) {
+    const n = String(text || '').length, all = typingMs(text);
+    return all <= 0 || ms >= all ? n : Math.max(0, Math.min(n, Math.floor(n * ms / all)));
+  }
+
+  const GiddyChatCore = { Conversation, ask, serviceStatus, cleanLinks, sessionId, newSessionId, watchKeyboard, typed, typingMs, TYPE_CPS, TYPE_MAX_MS, MOTION, WORDS, MAX_CHARS, DEFAULT_URL };
   root.GiddyChatCore = GiddyChatCore;
   if (root.GBlinko) root.GBlinko.ChatCore = GiddyChatCore;
 })(globalThis);

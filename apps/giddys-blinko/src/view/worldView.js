@@ -275,6 +275,7 @@
         if (scene.sfx) scene.sfx.coin(!!kind.rare);
         if (scene.hud) scene.hud.fx.points(evt.data.points, { gold: !!kind.rare });   // gold grows like a Pow!, silver just shows
       } else {   // card_collected
+        if (GB.CardArt) GB.CardArt.ensureFull(scene, [kind]);   // the end-of-round showcase shows it large: its full-size front loads now, while the round goes on
         fx.glow(scene, at.x, at.y - 10, 0xf5c542);
         if (scene.sfx) scene.sfx.card();   // the corner reveal during a round is just the flip shimmer; the fanfare is saved for the end-of-game card screen
         const chips = scene.cardChips, suspense = GB.cardSuspense();

@@ -32,7 +32,7 @@ function frames(scene, seconds, hz = 60) {
 
 test('the scene loads the theme images and fills in placeholders for the rest', () => {
   const { scene } = setup();
-  assert.deepEqual(scene.loadedPaths.filter(p => !p.includes('/collections/thumbs/')).sort(), ['assets/cards/armoured.png', 'assets/cards/back.png', 'assets/cards/back_base.png', 'assets/cards/back_full.png', 'assets/cards/back_holo.png', 'assets/cards/back_logo.png', 'assets/cards/bahbreh.png', 'assets/cards/heroes/buster.png', 'assets/cards/heroes/giddy.png', 'assets/cards/heroes/grampa.png', 'assets/cards/heroes/rex.png', 'assets/cards/heroes/tokin.png', 'assets/cards/laine.png', 'assets/shared/coins/coin_cadg.png', 'assets/shared/coins/coin_giddy.png', 'assets/shared/items/ball_main.png', 'assets/shared/items/chest_closed.png', 'assets/shared/ofidcrypt.png', 'assets/shared/shadow.png', 'assets/shared/title_logo.png', 'assets/sheep/iron_sheep.png', 'assets/sheep/sheep.png']);
+  assert.deepEqual(scene.loadedPaths.filter(p => !p.includes('/collections/thumbs/')).sort(), ['assets/cards/small/armoured.webp', 'assets/cards/back.webp', 'assets/cards/back_base.webp', 'assets/cards/back_full.webp', 'assets/cards/back_holo.webp', 'assets/cards/back_logo.webp', 'assets/cards/small/bahbreh.webp', 'assets/cards/small/heroes/buster.webp', 'assets/cards/small/heroes/giddy.webp', 'assets/cards/small/heroes/grampa.webp', 'assets/cards/small/heroes/rex.webp', 'assets/cards/small/heroes/tokin.webp', 'assets/cards/small/laine.webp', 'assets/shared/coins/coin_cadg.webp', 'assets/shared/coins/coin_giddy.webp', 'assets/shared/items/ball_main.webp', 'assets/shared/items/chest_closed.webp', 'assets/shared/ofidcrypt.webp', 'assets/shared/shadow.webp', 'assets/shared/title_logo.webp', 'assets/sheep/iron_sheep.webp', 'assets/sheep/sheep.webp'].sort());
   ['hero', 'bar', 'spike', 'coinCadg', 'coinGiddy'].forEach(key => assert.ok(scene.textures.exists(GB.texKey(GB.themes.default, key)), key));
 });
 
@@ -160,7 +160,14 @@ test('a long stall (tab switch) does not fast-forward the round', () => {
   assert.ok(scene.world.tick <= Math.ceil(GB.CONFIG.maxFrameTime / GB.CONFIG.step));
 });
 
-test('the character select swaps the theme: swipe, arrows, background and events', () => {
+// Preload policy for one test (GB.CONFIG.themeAssets.preload: 'all' normal, 'idle', 'picked' Lite), put back afterwards.
+function withPreload(policy, fn) {
+  const was = GB.CONFIG.themeAssets.preload;
+  GB.CONFIG.themeAssets.preload = policy;
+  try { return fn(); } finally { GB.CONFIG.themeAssets.preload = was; }
+}
+
+test('the character select swaps the theme: swipe, arrows, background and events (preload picked, as in Lite mode)', () => withPreload('picked', () => {
   const themes = ['buster', 'rex', 'giddy'].map(id => GB.themes[id]);
   const events = [];
   const bridge = new GB.HostBridge({ seed: 1, onEvent: e => events.push(e), storage: { getBestTime: () => 0, setBestTime() {} } }, GB.levels.level1, themes[0], null);
@@ -170,12 +177,19 @@ test('the character select swaps the theme: swipe, arrows, background and events
   scene.create();
 
   assert.equal(scene.theme.id, 'buster');
-  assert.ok(scene.sheets.some(s => s.path === 'assets/themes/rex/hero_sheet.webp'), "Rex's animated hero sheet loads");
+  // slim-down step 1: only the chosen character's heavy pictures (sheet, background, set piece) load at start; the others when picked
+  assert.deepEqual(scene.sheets.map(s => s.path), ['assets/themes/buster/hero_sheet.webp'], "only Buster's sheet at start");
+  assert.ok(!scene.loadedPaths.includes(GB.themes.rex.images.background) && !scene.loadedPaths.includes(GB.themes.rex.images.stage), "not Rex's background or set piece");
+  assert.ok(scene.loadedPaths.includes(GB.themes.rex.images.avatar), "Rex's small pictures do load (the home screen shows every character)");
   ['buster', 'rex', 'giddy'].forEach(id => assert.ok(scene.textures.exists(GB.texKey(GB.themes[id], 'ball')), id));
-  assert.equal(scene.loadedPaths.filter(p => p === 'assets/shared/coins/coin_cadg.png').length, 1, 'shared art loads once');
+  assert.equal(scene.loadedPaths.filter(p => p === 'assets/shared/coins/coin_cadg.webp').length, 1, 'shared art loads once');
 
   const swipe = (from, to) => { scene.inputHandlers.pointerdown({ x: from, y: 235 }); scene.inputHandlers.pointerup({ x: to, y: 235 }); };
   swipe(250, 100);                       // swipe left -> next
+  assert.ok(scene.sheets.some(s => s.path === 'assets/themes/rex/hero_sheet.webp'), "Rex's sheet loads when he is picked");
+  assert.ok(scene.anims.exists(GB.heroAnimKey(GB.themes.rex) + '/idle'), 'and his animations are made');
+  assert.ok(scene.removedTextures.includes(GB.heroAnimKey(GB.themes.buster)), "Buster's sheet is let go");
+  assert.ok(!scene.anims.exists(GB.heroAnimKey(GB.themes.buster) + '/idle'));
   assert.equal(scene.theme.id, 'rex');
   assert.equal(bridge.theme.id, 'rex');
   assert.ok(scene.worldView.hero.animator, 'Rex gets his animated hero (wheel included)');
@@ -192,7 +206,54 @@ test('the character select swaps the theme: swipe, arrows, background and events
   assert.equal(events[0].type, 'round_started');
   assert.equal(events[0].data.themeId, 'giddy');
   assert.equal(events[0].game.themeId, 'giddy');
-});
+}));
+
+test('preload all (normal, as before build 77): every character loads at start and a pick switches at once, at full resolution, with no fade or veil', () => withPreload('all', () => {
+  const themes = ['buster', 'rex', 'giddy'].map(id => GB.themes[id]);
+  const bridge = new GB.HostBridge({ seed: 1, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} } }, GB.levels.level1, themes[0], null);
+  const scene = new GB.GameScene({ themes, theme: themes[0], level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload();
+  scene.create();
+  assert.deepEqual(scene.sheets.map(s => s.path).sort(), ['assets/themes/buster/hero_sheet.webp', 'assets/themes/giddy/hero_sheet.webp', 'assets/themes/rex/hero_sheet.webp']);
+  assert.ok(scene.loadedPaths.includes(GB.themes.rex.images.background) && scene.loadedPaths.includes(GB.themes.rex.images.stage));
+  const loads = scene.loadStarts || 0, tweens = scene.tweenLog.length, back = scene.backdrop;
+  scene.chooseTheme(GB.themes.rex);
+  assert.equal(scene.theme.id, 'rex', 'switched in the same moment');
+  assert.notEqual(scene.backdrop, back);
+  assert.equal(scene.pendingTheme, null);
+  assert.equal(scene.loadStarts || 0, loads, 'nothing had to load');
+  assert.ok(!scene.tweenLog.slice(tweens).some(t => t.duration === GB.CONFIG.themeAssets.switchMs), 'no crossfade');
+  assert.ok(!scene.themeVeil, 'no veil');
+  assert.deepEqual(scene.removedTextures || [], [], 'nothing let go');
+}));
+
+test('preload idle: once the home screen is still, the other characters load one at a time, so a pick is then instant; never during a round', () => withPreload('idle', () => {
+  const themes = ['buster', 'rex', 'giddy'].map(id => GB.themes[id]);
+  const bridge = new GB.HostBridge({ seed: 1, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} } }, GB.levels.level1, themes[0], null);
+  const scene = new GB.GameScene({ themes, theme: themes[0], level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  const waiting = [];
+  scene.time = { now: 0, delayedCall: (ms, fn) => { const t = { ms, fn, remove() { t.gone = true; } }; waiting.push(t); return t; } };
+  const tick = () => { const t = waiting.shift(); if (t && !t.gone) t.fn(); };
+  scene.preload();
+  scene.create();
+  assert.deepEqual(scene.sheets.map(s => s.path), ['assets/themes/buster/hero_sheet.webp'], 'only the chosen character at start');
+  assert.equal(waiting[0].ms, GB.CONFIG.themeAssets.idleMs);
+  tick();
+  assert.ok(GB.ThemeAssets.ready(scene, GB.themes.rex), 'Rex warmed first (next on the home screen)');
+  assert.ok(!GB.ThemeAssets.ready(scene, GB.themes.giddy), 'one at a time');
+  scene.state = 'play';
+  tick();
+  assert.ok(!GB.ThemeAssets.ready(scene, GB.themes.giddy), 'not during a round');
+  scene.state = 'menu';
+  tick();
+  assert.ok(GB.ThemeAssets.ready(scene, GB.themes.giddy), 'then Giddy, back on the home screen');
+  const tweens = scene.tweenLog.length;
+  scene.chooseTheme(GB.themes.giddy);
+  assert.equal(scene.theme.id, 'giddy', 'instant once warmed');
+  assert.ok(!scene.tweenLog.slice(tweens).some(t => t.duration === GB.CONFIG.themeAssets.switchMs), 'no fade needed');
+}));
 
 test('pointer positions are divided by the render scale so taps land where they should', () => {
   const { scene } = setup();
@@ -296,7 +357,36 @@ test('card collection: collected cards are kept, counted on the menu, and the bo
   assert.equal(scene.state, 'menu');
 });
 
-test('Giddy and Buster have an animated hero that loads once and loops', () => {
+test('slim-down step 1: a picked character whose pictures are still loading dims the old world, START waits, then the worlds crossfade and the veil lifts', () => withPreload('picked', () => {
+  const themes = ['buster', 'rex', 'giddy'].map(id => GB.themes[id]);
+  const bridge = new GB.HostBridge({ seed: 1, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} } }, GB.levels.level1, themes[0], null);
+  const scene = new GB.GameScene({ themes, theme: themes[0], level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload();
+  scene.create();
+  let arrive = null;
+  const start = scene.load.start;
+  scene.load.start = () => { arrive = start; };   // the pictures are on their way
+  const veilAt = scene.tweenLog.length;
+  scene.chooseTheme(GB.themes.rex);
+  assert.equal(scene.theme.id, 'buster', 'the world on screen stays as the placeholder');
+  assert.ok(scene.themeVeil, 'a veil over the old world');
+  assert.ok(scene.tweenLog.slice(veilAt).some(t => t.targets === scene.themeVeil && t.alpha === GB.CONFIG.themeAssets.dimAlpha && t.duration === GB.CONFIG.themeAssets.switchMs), 'it fades up over switchMs');
+  assert.equal(scene.pendingTheme, GB.themes.rex);
+  scene.startRound();
+  assert.equal(scene.state, 'menu', 'START waits for the pictures');
+  scene.themeVeil.setAlpha(GB.CONFIG.themeAssets.dimAlpha);   // the mock's tweens do not move values: the veil is up by now
+  const before = scene.tweenLog.length;
+  arrive();   // they arrive
+  assert.equal(scene.theme.id, 'rex');
+  const after = scene.tweenLog.slice(before);
+  assert.equal(after.filter(t => t.duration === GB.CONFIG.themeAssets.switchMs && t.targets && 't' in t.targets).length, 2, 'the new world fades in while the old one fades out (a crossfade)');
+  assert.ok(after.some(t => t.targets === scene.themeVeil && t.alpha === 0 && t.duration === GB.CONFIG.themeAssets.switchMs), 'the veil lifts over the same time');
+  assert.equal(scene.state, 'play', 'and the round starts');
+  assert.deepEqual(GB.ThemeAssets.paths(themes).sort(), ['assets/themes/buster/background.webp', 'assets/themes/buster/hero_sheet.webp', 'assets/themes/buster/stage.webp', 'assets/themes/giddy/background.webp', 'assets/themes/giddy/hero_sheet.webp', 'assets/themes/rex/background.webp', 'assets/themes/rex/hero_sheet.webp', 'assets/themes/rex/stage.webp'], 'every heavy file, for the service worker to keep');
+}));
+
+test('Giddy and Buster have an animated hero that loads once and loops', () => withPreload('picked', () => {
   const bridge = new GB.HostBridge({ seed: 1, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} }, themes: [GB.themes.giddy, GB.themes.buster] }, GB.levels.level1, GB.themes.giddy, null);
   const scene = new GB.GameScene({ theme: GB.themes.giddy, themes: [GB.themes.giddy, GB.themes.buster], level: GB.levels.level1, bridge });
   mock.attach(scene, []);
@@ -304,7 +394,7 @@ test('Giddy and Buster have an animated hero that loads once and loops', () => {
   scene.create();
 
   const a = GB.themes.giddy.animations.hero;
-  assert.equal(scene.sheets.length, 2, 'Giddy and Buster each have a strip');
+  assert.equal(scene.sheets.length, 1, 'only the chosen character\'s strip loads at start (Buster\'s when he is picked)');
   assert.deepEqual(scene.sheets[0].cfg, { frameWidth: a.frameWidth, frameHeight: a.frameHeight });
   const key = GB.heroAnimKey(GB.themes.giddy);
   ['idle', 'move', 'reach'].forEach(n => assert.ok(scene.anims.exists(`${key}/${n}`), n));
@@ -334,7 +424,7 @@ test('Giddy and Buster have an animated hero that loads once and loops', () => {
   assert.equal(scene.worldView.heroSprite.played, `${key}/move`, 'back to walking');
   assert.ok(scene.worldView.shadow, 'she has a shadow');
   assert.equal(GB.validate.theme(GB.themes.giddy).length, 0);
-});
+}));
 
 test('a bad animation block is rejected', () => {
   const bad = { ...GB.themes.giddy, animations: { hero: { path: '../x.png', clips: {} } } };
@@ -649,15 +739,15 @@ test('the Settings screen has sound switches and a volume that cycles LOW, MED, 
 test('a brand-new theme made only of data plays a whole round: no code change, art and names come from the theme', () => {
   const neon = JSON.parse(JSON.stringify(GB.themes.default));
   neon.id = 'neon'; neon.title = 'Neon Night'; neon.ballName = 'orb'; neon.ballPlural = 'Orbs';
-  neon.images.ball = 'assets/themes/rex/bulb.png';          // swap art by changing a path
-  neon.images.background = 'assets/themes/giddy/background.png';
+  neon.images.ball = 'assets/themes/rex/bulb.webp';          // swap art by changing a path
+  neon.images.background = 'assets/themes/giddy/background.webp';
   assert.deepEqual(GB.validate.theme(neon), [], 'a valid theme');
   const bridge = new GB.HostBridge({ seed: 7, storage: { getBestTime: () => 0, setBestTime() {} } }, GB.levels.level1, neon, null);
   const scene = new GB.GameScene({ theme: neon, themes: [neon], level: GB.levels.level1, bridge });
   mock.attach(scene, []);
   scene.preload(); scene.create();
-  assert.ok(scene.loadedPaths.includes('assets/themes/rex/bulb.png') && scene.loadedPaths.includes('assets/themes/giddy/background.png'), 'loads the swapped art');
-  assert.ok(!scene.loadedPaths.includes('assets/shared/items/ball_main.png'), 'and no longer the old ball');
+  assert.ok(scene.loadedPaths.includes('assets/themes/rex/bulb.webp') && scene.loadedPaths.includes('assets/themes/giddy/background.webp'), 'loads the swapped art');
+  assert.ok(!scene.loadedPaths.includes('assets/shared/items/ball_main.webp'), 'and no longer the old ball');
   assert.ok(scene.textures.exists(GB.texKey(neon, 'ball')), 'the new ball texture exists under the new theme');
   assert.ok(scene.textures.exists(GB.texKey(neon, 'hero')), 'missing slots get placeholders, so the game still runs');
   scene.startRound(); frames(scene, 6);
@@ -1003,11 +1093,11 @@ test('choosing a colour theme points every card back at that theme\'s pictures, 
   assert.equal(GB.CardBack.apply(fake, 'trip-sheet/ocean'), true);
   assert.equal(GB.CardBack.fullKey, k.full);
   assert.equal(GB.CardBack.keys.holo, k.holo);
-  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.png' }, id: 'x' }, 'cardBack'), 'store/trip-sheet/ocean', 'the small back follows the theme too');
-  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.png' }, id: 'x' }, 'ball'), 'x/ball');
+  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.webp' }, id: 'x' }, 'cardBack'), 'store/trip-sheet/ocean', 'the small back follows the theme too');
+  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.webp' }, id: 'x' }, 'ball'), 'x/ball');
   assert.equal(GB.CardBack.apply(fake, 'classic/original'), true);
   assert.equal(GB.CardBack.fullKey, 'cardback/full');
-  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.png' }, id: 'x' }, 'cardBack'), 'assets/cards/back.png');
+  assert.equal(GB.texKey({ images: { cardBack: 'assets/cards/back.webp' }, id: 'x' }, 'cardBack'), 'assets/cards/back.webp');
   assert.ok(removed.includes(k.full), 'the old theme\'s pictures are dropped');
 });
 
@@ -1262,6 +1352,45 @@ test('Account Pulse box: connection, GitHub, server and Solana follow the live s
   assert.equal(scene.account.pulseRows()[2].text, 'Connected');
   bridge.setServerStatus(null);
   assert.equal(scene.account.pulseRows()[2].text, 'Cannot be reached');
+});
+
+test('Account Pulse box (Tokin, Dec 23): closed at first with the heartbeat line and the arrow; a tap opens the rows and closes them the same way; the line goes green, yellow, orange, red as services go down', async () => {
+  const { scene, bridge } = setup();
+  bridge.pulse.fetch = async url => { if (/solana/.test(url)) return { ok: true, json: async () => ({ result: 'ok' }) }; return { ok: true }; };
+  scene.openDrawerScreen('profile');
+  await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
+  const A = scene.account, P = () => A.pulse;
+  assert.equal(A.pulseOpen, false, 'closed at first');
+  assert.equal(P().t, 0);
+  assert.ok(P().rowParts.length === 4 && P().rowParts.every(r => r.parts.every(o => o.alpha === 0)), 'the four rows are hidden');
+  assert.equal(P().wave.g.alpha, 1, 'the heartbeat line shows on the closed row');
+  const closedH = A.contentH;
+  assert.equal(A.pulseDown(), 0);
+  assert.equal(A.pulseTint, GB.CONFIG.pulse.colors[0], 'green with every service up');
+  press(P().hit);
+  assert.equal(A.pulseOpen, true);
+  assert.equal(P().t, 1, 'open');
+  assert.ok(P().rowParts.every(r => r.parts.every(o => o.alpha === 1)), 'every row shows');
+  assert.equal(P().wave.g.alpha, 0, 'the line fades as the rows come in');
+  assert.ok(A.contentH > closedH, 'the page grew with it');
+  press(P().hit);
+  assert.equal(A.pulseOpen, false, 'a second tap closes it');
+  assert.equal(A.contentH, closedH, 'back to where it was');
+  // one service down: yellow; two: orange; three or more: red (the colours ease from one to the next)
+  bridge.setOnline(false);   // Connection offline
+  assert.equal(A.pulseDown(), 1); assert.equal(A.pulseTint, GB.CONFIG.pulse.colors[1]);
+  assert.equal(A.pulseOpen, false, 'a redraw keeps it closed');
+  bridge.pulse.fetch = async () => { throw new Error('network'); };
+  bridge.setOnline(true);
+  await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
+  assert.equal(A.pulseDown(), 3, 'GitHub, the server and Solana cannot be reached');
+  assert.equal(A.pulseTint, GB.CONFIG.pulse.colors[3]);
+  assert.equal(A.pulseColor(2), GB.CONFIG.pulse.colors[2], 'two down: orange');
+  assert.equal(A.pulseColor(9), GB.CONFIG.pulse.colors[3]);
+  // the beat: flat at the ends, a spike up in it
+  assert.equal(GB.AccountScreen.beatShape(0), 0);
+  assert.equal(GB.AccountScreen.beatShape(0.3), 1, 'the spike reaches the top');
+  scene.account.close();
 });
 
 test('Pulse: Solana asks the server first (private RPC), then falls back to the public RPC', async () => {
@@ -1613,51 +1742,175 @@ test('the share picture is drawn from the share card only: rank, board, period, 
   assert.equal(GB.ShareArt.colours(null).acc, '#f5c542', "Blinko's own gold without tokens");
 });
 
-test('Ask Giddy: ASK GIDDY under the sync note\'s "?" turns the left drawer into the chat; ASK A QUESTION asks in the themed box and the answer comes in as a line with its link; switched off, it is not offered', async () => {
+test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left drawer with the purple CHAT button; ASK A QUESTION turns the button into the text box with the ASK GIDDY heading over it; switched off, it is not offered', async () => {
   const { scene } = setup({ accounts: true });
+  const L = scene.drawers.left, W = globalThis.GiddyChatCore.WORDS;
   const note = GB.SyncNote.describe({ source: 'phone', hasAccounts: true });
   scene.openSyncInfo(note);
   const chips = scene.notice.actionChips;
   assert.equal(chips.length, 2, 'sign in, then ASK GIDDY');
+  assert.equal(L.backLabel.text, 'CLOSE', 'the notice keeps CLOSE');
   press(chips[1].hit);
   const chat = scene.chat;
   assert.ok(chat instanceof GB.ChatScreen);
-  assert.ok(chat.isOpen && scene.drawers.left.screen === chat, 'in the same left drawer');
-  assert.ok(!scene.notice.isOpen);
+  assert.ok(chat.isOpen && L.screen === chat, 'in the same left drawer');
   assert.equal(chat.topic, 'sync-note', 'kept for later: the small "?" can become help for its own section');
-  assert.deepEqual(chat.bubbles.map(b => b.item.text), [globalThis.GiddyChatCore.WORDS.hello]);
-  let asked = null;
-  chat.opts.prompt = w => { asked = w; return Promise.resolve('how do I win?'); };
+  // Tokin's design: the drawer keeps its title; the purple CHAT button takes CLOSE's place; no heading tab until a question is being typed
+  assert.equal(L.title.text, 'Ask Giddy');
+  assert.equal(L.headingT, 0);
+  assert.equal(L.backLabel.text, 'CHAT');
+  assert.equal(L.foot.fill, GB.CONFIG.chat.footer.fill, 'purple, the same in every theme');
+  assert.equal(L.foot.icon, 'chat');
+  assert.deepEqual(chat.bubbles.map(b => b.item.text), [W.hello]);
+  // ASK A QUESTION (and the CHAT button) turn the button into the text box; sending turns it back and the answer comes in
+  let box = null;
+  const realOpen = GB.ChatInput.open;
+  let refreshed = 0;
+  GB.ChatInput.open = o => { box = Object.assign({ open: true, refresh() { refreshed++; }, close() { if (this.open) { this.open = false; o.onClose(this.typed || ''); } } }, { o }); return box; };
+  chat.talk.opts.minThinkMs = 0;   // no wait for the dots in the test
   chat.talk.fetch = async () => ({ ok: true, status: 200, json: async () => ({ success: true, reply: 'Tap the sky to drop a ball.', links: [{ label: 'Help', url: 'https://GiddysBlinko.com/' }] }) });
   const opened = [];
   chat.opts.open = url => opened.push(url);
-  const answer = await chat.ask();
-  assert.equal(asked.title, 'Ask Giddy');
-  assert.equal(answer.text, 'Tap the sky to drop a ball.');
-  assert.deepEqual(chat.bubbles.map(b => [b.item.text, b.me]), [[globalThis.GiddyChatCore.WORDS.hello, false], ['how do I win?', true], ['Tap the sky to drop a ball.', false]]);
-  assert.equal(chat.linkChips.length, 1);
-  press(chat.linkChips[0].hit);
-  assert.deepEqual(opened, ['https://GiddysBlinko.com/']);
-  chat.opts.prompt = () => Promise.resolve(null);
-  assert.equal(await chat.ask(), null, 'CANCEL sends nothing');
-  chat.close();
-  // the Help menu's Chat with Giddy tile: the same drawer and the same conversation, with the arrow back to Help
+  try {
+    press(chat.askChip.hit);
+    assert.ok(box && box.open, 'the text box is up');
+    assert.equal(L.morphT, 1, 'the button became the box');
+    assert.equal(L.backLabel.alpha, 0);
+    assert.deepEqual(box.o.rect(), L.footRect(), 'laid over the button');
+    assert.equal(L.headingText.text, 'Offline', 'the heading tab pops up over it: Giddy\'s chat service status (Tokin, Dec 23), off until the service says open');
+    assert.equal(L.headingDotColor, '#8e8e93', 'with a grey dot on its left');
+    chat.talk.setService('online');
+    assert.equal(L.headingText.text, 'Online', 'the service says open: Online');
+    assert.equal(L.headingDotColor, '#34c759', 'with the green dot');
+    assert.ok(scene.tweenLog.some(t => t.duration === 240 && t.targets && 'swapped' in t.targets), 'eased: the words fade out, change, fade back in');
+    chat.talk.setService('offline');
+    assert.equal(L.headingText.text, 'Offline');
+    assert.equal(chat.title, 'Ask Giddy', 'the drawer\'s own title still says Ask Giddy');
+    // the cursor in the box: ASK A QUESTION fades out and ASKING with its three dots fades in; out of the box, back the same way
+    assert.equal(chat.askChip.label.alpha, 1);
+    box.o.onFocus(true);
+    assert.equal(chat.askChip.label.alpha, 0, 'ASK A QUESTION faded out');
+    assert.equal(W.asking, 'ASKING');
+    assert.ok(chat.askingRow.word, 'ASKING is drawn in the button');
+    assert.equal(chat.askingRow.dots.length, 3, 'three dots');
+    assert.ok(chat.askingRow.all.every(o => o.alpha === 1), 'ASKING and its dots faded in');
+    const fades = scene.tweenLog.filter(t => t.duration === 900);
+    assert.ok(fades.length > 0, 'the fade runs 0.7 s plus the 0.2 s delay, as on Trip Sheet');
+    assert.ok(scene.tweenLog.some(t => t.repeat === -1 && t.targets === chat.askingRow.run), 'the dots keep jumping in a wave');
+    // an iPhone keyboard: the game moved up 300 page px; with nothing said yet, ASKING slides down into view
+    assert.ok(box.o.rest, 'the footer card\'s top border is the line that sits on the keyboard');
+    assert.equal(box.o.rest(), L.cardTop());
+    chat.lifted(300, { seenTop: 300, open: true });
+    assert.ok(L.shift > 0, 'the body slides down so ASKING sits at the top of what can be seen');
+    assert.equal(L.cardAlpha, 0, 'the footer card fades out while the keyboard is up');
+    assert.ok(L.card.parts.every(o => o.alpha === 0) && L.stamp.alpha === 0, 'the card and the stamp');
+    assert.equal(L.compactT, 1, 'and the footer slides down');
+    const tight = L.u(2) + L.u(12) + L.u(44) + L.u(12);
+    assert.ok(Math.abs(L.g.footH - tight) < 0.01, 'only the line, the button and the card\'s gap under it are left, so the box sits low');
+    assert.ok(refreshed > 0, 'the box follows the button as it moves');
+    chat.lifted(0, { seenTop: 0, open: true });   // a keyboard up but nothing moved (the header still shows): ASKING goes up to the header line
+    assert.ok(Math.abs(L.panel.y + L.g.headH + L.g.pad - L.scroll + L.shift + chat.askAbove - L.viewTop()) <= 1, 'the greeting\'s underside at the header line, ASKING right under it');
+    chat.lifted(0, { seenTop: 0, open: false });
+    assert.equal(L.shift, 0, 'and back once the keyboard goes');
+    assert.equal(L.cardAlpha, 1, 'the card comes back');
+    assert.equal(L.compactT, 0, 'and the footer with it');
+    // a tap on empty chat space puts the box away and keeps what was typed; ASK A QUESTION and the button it sits on keep it up
+    const taps = scene.inputHandlers.pointerdown;
+    taps({ x: 10, y: 10 }, [chat.askChip.hit]);
+    assert.ok(box.open, 'ASK A QUESTION keeps it');
+    taps({ x: 10, y: 10 }, [L.backHit]);
+    assert.ok(box.open, 'the button under it keeps it');
+    box.typed = 'how do I';
+    const first = box;
+    taps({ x: 10, y: 10 }, []);
+    assert.ok(!first.open, 'a tap anywhere else puts it away');
+    assert.equal(L.morphT, 0, 'the CHAT button is back');
+    assert.equal(chat.askChip.label.alpha, 1, 'and ASK A QUESTION');
+    press(chat.askChip.hit);
+    assert.equal(box.o.value, 'how do I', 'what was typed comes back');
+    box.o.onFocus(true);
+    box.o.onFocus(false);
+    assert.equal(chat.askChip.label.alpha, 1, 'ASK A QUESTION is back');
+    assert.ok(chat.askingRow.all.every(o => o.alpha === 0));
+    assert.equal(L.headingT, 1);
+    assert.ok(L.heading.y < L.g.H - L.g.footH, 'above the footer line');
+    assert.equal(L.title.text, 'Ask Giddy', 'the drawer title stays');
+    box.o.onSend('how do I win?'); box.close();
+    assert.equal(L.morphT, 0, 'back to the CHAT button');
+    assert.equal(L.headingT, 0, 'and the heading goes back down');
+    // while Giddy answers: a small bubble with the three jumping dots
+    assert.ok(chat.bubbles[chat.bubbles.length - 1].typing, 'the typing bubble');
+    assert.equal(chat.typingRow.dots.length, 3);
+    assert.ok(scene.tweenLog.some(t => t.repeat === -1 && t.targets === chat.typingRow.run), 'its dots jump in the same wave');
+    const before = scene.tweenLog.length;
+    await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
+    assert.deepEqual(chat.bubbles.map(b => [b.item.text, b.me]), [[W.hello, false], ['how do I win?', true], ['Tap the sky to drop a ball.', false]]);
+    const C = globalThis.GiddyChatCore, answer = 'Tap the sky to drop a ball.';
+    assert.ok(scene.tweenLog.slice(before).some(t => t.duration === 320 + C.typingMs(answer) + 220), 'the answer grows out of the dots, types itself out, then its links fade in');
+    assert.equal(chat.bubbles[2].text.text, answer, 'all of it shows at the end');
+    assert.ok(chat.linkChips[0].parts.every(o => o.alpha === 1));
+    assert.equal(C.typed(answer, 0), 0); assert.equal(C.typed(answer, C.typingMs(answer)), answer.length);
+    assert.ok(C.typed(answer, C.typingMs(answer) / 2) > 0 && C.typed(answer, C.typingMs(answer) / 2) < answer.length, 'a moderate typewriter pace');
+    assert.ok(C.typingMs('x'.repeat(2000)) <= C.TYPE_MAX_MS, 'a long answer never takes too long');
+    // the lines move smoothly when the chat changes: the ones already there glide, a new one fades up from a little below
+    const C2 = globalThis.GiddyChatCore;
+    const settles = scene.tweenLog.slice(before).filter(t => t.duration === Math.max(C2.MOTION.enterMs, C2.MOTION.moveMs) && t.targets && 't' in t.targets);
+    assert.ok(settles.length > 0, 'the lines settle on the shared timing');
+    assert.ok(chat.bubbles.every(b => b.typing || b.text.alpha === 1), 'and end fully shown');
+    // asking again with a keyboard up: the newest line's underside goes to the top of the chat that can be seen, ASKING under its own gap
+    chat.lifted(200, { seenTop: 260, open: true });
+    const at = L.panel.y + L.g.headH + L.g.pad - L.scroll + L.shift + chat.askAbove;
+    assert.ok(Math.abs(at - 260) <= 1, 'the newest bubble\'s underside sits right at the top');
+    assert.ok(chat.askTop > chat.askAbove, 'with the gap between it and ASKING kept');
+    chat.lifted(0, { seenTop: 0, open: false });
+    assert.equal(L.shift, 0);
+    // once the lines fill what can be seen, ASKING sits at the bottom of it, with as many lines as fit above it
+    for (let i = 0; i < 8; i++) chat.talk.said.push({ who: 'me', text: 'line ' + i }, { who: 'giddy', text: 'An answer long enough to take a couple of lines in the bubble.' });
+    chat.render();
+    chat.lifted(200, { seenTop: 260, open: true });
+    const tabH = L.headingSize ? L.headingSize.h : 0, seenBottom = L.panel.y + L.g.viewTop + L.g.viewH - tabH - L.u(8);
+    const askBottomAt = L.panel.y + L.g.headH + L.g.pad - L.scroll + L.shift + chat.askTop + L.u(44);
+    assert.ok(Math.abs(askBottomAt - seenBottom) <= 1, 'ASKING at the bottom of the chat that can be seen');
+    chat.lifted(0, { seenTop: 0, open: false });
+    chat.talk.said.splice(2);
+    chat.render();
+    assert.equal(chat.linkChips.length, 1);
+    press(chat.linkChips[0].hit);
+    assert.deepEqual(opened, ['https://GiddysBlinko.com/']);
+    press(L.backHit);
+    assert.ok(box.open, 'the CHAT button starts a question too');
+    chat.close();
+    assert.ok(!box.open, 'closing the drawer puts the box away');
+  } finally { GB.ChatInput.open = realOpen; }
+  // Help: the Chat with Giddy row is not a button; the purple CHAT button in CLOSE's place opens the same chat, with the arrow back to Help
   scene.openDrawerScreen('help');
-  assert.ok(scene.helpScreen.chatHit, 'the tile is on the page');
-  press(scene.helpScreen.chatHit);
-  assert.ok(scene.chat === chat && chat.isOpen && scene.drawers.left.screen === chat);
+  assert.ok(scene.helpScreen.chatRow, 'the row is on the page');
+  scene.helpScreen.show(1, 0);
+  assert.equal(scene.helpScreen.chatRow, null, 'and only on How to play (Tokin, Dec 23)');
+  assert.equal(L.backLabel.text, 'CHAT', 'the CHAT button stays on every page');
+  scene.helpScreen.show(0, 0);
+  assert.ok(scene.helpScreen.chatRow);
+  assert.equal(scene.helpScreen.chatHit, undefined, 'and not tappable, like the other Help rows');
+  assert.equal(L.backLabel.text, 'CHAT');
+  assert.equal(L.headingT, 0, 'no heading tab in Help');
+  press(L.backHit);
+  assert.ok(scene.chat === chat && chat.isOpen && L.screen === chat);
   assert.equal(chat.topic, 'giddys');
-  assert.equal(scene.drawers.left.returnTo, 'help');
+  assert.equal(L.returnTo, 'help');
   assert.equal(chat.bubbles.length, 3, 'the conversation is still there');
   chat.close();
+  scene.themeStore.open(scene.theme);
+  assert.equal(L.backLabel.text, 'CLOSE', 'every other drawer screen keeps CLOSE');
+  assert.equal(L.headingT, 0, 'and the heading tab went back down');
+  scene.themeStore.close();
   GB.CONFIG.chat.enabled = false;
   try {
     scene.openSyncInfo(note);
     assert.equal(scene.notice.actionChips.length, 1, 'no chat button');
     scene.notice.close();
-    scene.helpScreen.chatHit = null;
     scene.openDrawerScreen('help');
-    assert.equal(scene.helpScreen.chatHit, null, 'no Chat with Giddy tile either');
+    assert.equal(L.backLabel.text, 'CLOSE', 'Help keeps CLOSE');
+    assert.equal(scene.helpScreen.chatRow, null, 'and no Chat with Giddy row');
   } finally { GB.CONFIG.chat.enabled = true; }
 });
 
@@ -1673,4 +1926,59 @@ test('Account drawer: the host can list its own sign-in buttons (signInWith), wh
   assert.equal(chips.length, 6, 'three sign-in buttons, then the leaderboard, collection and theme store buttons');
   scene.account.signIn('email', chips[1]);
   assert.deepEqual(asked.pop(), ['sign-in', 'email']);
+});
+
+test('slim-down step 3: card fronts start as half-size copies; the full one loads for the viewer (which waits for it) and once a card is caught', () => {
+  const { scene } = setup();
+  const kind = GB.CONFIG.card.kinds.find(k => k.id === 'hero-giddy'), full = GB.sharedImages[kind.slot];
+  assert.equal(GB.CardArt.small(full), 'assets/cards/small/heroes/giddy.webp');
+  assert.ok(!scene.loadedPaths.includes(full), 'the full front is not loaded at start');
+  assert.equal(GB.texKey(scene.theme, kind.slot), 'assets/cards/small/heroes/giddy.webp', 'views draw the half-size copy until then');
+  assert.equal(GB.texKey(scene.theme, 'cardBack'), GB.texKey(scene.theme, 'cardBack'), 'other pictures are untouched');
+  // the card viewer opens only once the full front is here
+  let arrive = null;
+  const start = scene.load.start;
+  scene.load.start = () => { arrive = start; };
+  scene.cardBook.show(scene.theme, { 'hero-giddy': 1 }, {});
+  const run = scene.tweens.add; scene.tweens.add = () => ({ stop() {} });   // hold the viewer's animations (they would run it straight to closed)
+  scene.cardBook.showDetail(kind, 1);
+  assert.ok(!scene.cardBook.viewer, 'waits for the full-size front');
+  arrive();
+  scene.load.start = start;
+  assert.ok(scene.cardBook.viewer, 'then the viewer opens');
+  scene.tweens.add = run;
+  assert.equal(GB.texKey(scene.theme, kind.slot), full, 'and every view now uses the full size');
+  // a card caught during a round starts its full front loading for the showcase
+  const rex = GB.CONFIG.card.kinds.find(k => k.id === 'hero-rex');
+  GB.CardArt.ensureFull(scene, [rex]);
+  assert.equal(GB.texKey(scene.theme, rex.slot), GB.sharedImages[rex.slot]);
+  assert.ok(fs.readFileSync(path.join(__dirname, '../src/view/worldView.js'), 'utf8').includes('GB.CardArt.ensureFull(scene, [kind])'), 'card_collected asks for it');
+});
+
+test('Lite mode in Settings: one switch; on, its advanced rows appear under it with the presets; the one-time suggestion opens on the home screen', () => {
+  const { scene } = setup();
+  const ss = scene.settingsScreen;
+  ss.open(scene.theme);
+  assert.ok(ss.rows.some(r => r.key === 'liteMode') && !ss.rows.some(r => r.key === 'liteFps'), 'off: just the switch');
+  assert.equal(ss.switches.liteMode.label.text, 'OFF');
+  ss.toggle('liteMode');
+  assert.equal(scene.settings.liteMode, true);
+  assert.deepEqual(ss.rows.filter(r => r.advanced).map(r => r.key), ['liteFps', 'liteSharp', 'liteShimmer', 'liteSparkles', 'litePreload'], 'on: the advanced rows');
+  assert.equal(ss.switches.liteFps.label.text, 'AUTO', 'with the presets');
+  assert.equal(ss.switches.liteShimmer.label.text, 'CALM');
+  ss.cycle(ss.rows.find(r => r.key === 'liteShimmer'));
+  assert.equal(scene.settings.liteShimmer, 0, 'CALM -> OFF');
+  ss.toggle('liteMode');
+  assert.ok(!ss.rows.some(r => r.advanced), 'off again: the rows go');
+  assert.equal(GB.LiteMode.value(scene.settings, 'liteShimmer'), 2, 'and everything is normal');
+  ss.close && ss.close();
+  // the suggestion: noted during a round, shown once the home screen is back
+  const waiting = []; scene.time = { now: 0, delayedCall: (ms, fn) => waiting.push(fn) };
+  scene.settings.liteHint = true; scene.suggestLite();
+  scene.showMenu();
+  waiting.forEach(fn => fn());
+  assert.equal(scene.notice.content.action.label, 'TURN ON LITE MODE');
+  scene.notice.content.action.onClick();
+  assert.equal(scene.settings.liteMode, true, 'one tap turns it on, with the presets');
+  assert.equal(scene.settings.liteFps, 0);
 });

@@ -451,7 +451,8 @@
     }
 
     // Draw the canvas at the screen's pixel density (up to 3x) so art and text are crisp, not upscaled.
-    GB.RES = GB.clamp(Math.ceil(globalThis.devicePixelRatio || 1), 1, 3);
+    // Lite mode (a plug-in, core/liteMode.js) may cap it and choose which characters preload; without it, as before.
+    GB.RES = GB.LiteMode ? GB.LiteMode.boot(bridge.getSettings(), globalThis.devicePixelRatio) : GB.clamp(Math.ceil(globalThis.devicePixelRatio || 1), 1, 3);
     measure(element);
     const game = new Phaser.Game({
       type: Phaser.AUTO,
