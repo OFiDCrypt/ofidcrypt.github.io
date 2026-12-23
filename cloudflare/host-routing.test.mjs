@@ -131,8 +131,12 @@ assert.equal(SITES['blinko.giddys.ca'].head.siteName, "Giddy's");
 const store = JSON.parse(readFileSync(new URL('../stores/giddys/store.json', import.meta.url)));
 const shopHtml = readFileSync(new URL('../shop.html', import.meta.url), 'utf8');
 const ld = JSON.parse(shopHtml.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
-const listed = ld['@graph'].find((n) => n['@type'] === 'ItemList').itemListElement.map((e) => [e.item.name, Number(e.item.offers.price)]);
-assert.deepEqual(listed, store.products.map((p) => [p.title, p.price]), 'shop.html schema.org prices differ from stores/giddys/store.json');
+// While checkout is off the shop lists no products there (Google's Merchant listings want stock, shipping and returns).
+const itemList = ld['@graph'].find((n) => n['@type'] === 'ItemList');
+if (itemList || store.checkout?.enabled) {
+  const listed = itemList.itemListElement.map((e) => [e.item.name, Number(e.item.offers.price)]);
+  assert.deepEqual(listed, store.products.map((p) => [p.title, p.price]), 'shop.html schema.org prices differ from stores/giddys/store.json');
+}
 
 // ---------- admin address ----------
 // Hidden everywhere except admin.giddys.ca, whatever the spelling
