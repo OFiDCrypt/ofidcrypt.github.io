@@ -1755,6 +1755,11 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
     assert.equal(C.typed(answer, 0), 0); assert.equal(C.typed(answer, C.typingMs(answer)), answer.length);
     assert.ok(C.typed(answer, C.typingMs(answer) / 2) > 0 && C.typed(answer, C.typingMs(answer) / 2) < answer.length, 'a moderate typewriter pace');
     assert.ok(C.typingMs('x'.repeat(2000)) <= C.TYPE_MAX_MS, 'a long answer never takes too long');
+    // the lines move smoothly when the chat changes: the ones already there glide, a new one fades up from a little below
+    const C2 = globalThis.GiddyChatCore;
+    const settles = scene.tweenLog.slice(before).filter(t => t.duration === Math.max(C2.MOTION.enterMs, C2.MOTION.moveMs) && t.targets && 't' in t.targets);
+    assert.ok(settles.length > 0, 'the lines settle on the shared timing');
+    assert.ok(chat.bubbles.every(b => b.typing || b.text.alpha === 1), 'and end fully shown');
     // asking again with a keyboard up: the newest line's underside goes to the top of the chat that can be seen, ASKING under its own gap
     chat.lifted(200, { seenTop: 260, open: true });
     const at = L.panel.y + L.g.headH + L.g.pad - L.scroll + L.shift + chat.askAbove;
@@ -1762,6 +1767,16 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
     assert.ok(chat.askTop > chat.askAbove, 'with the gap between it and ASKING kept');
     chat.lifted(0, { seenTop: 0, open: false });
     assert.equal(L.shift, 0);
+    // once the lines fill what can be seen, ASKING sits at the bottom of it, with as many lines as fit above it
+    for (let i = 0; i < 8; i++) chat.talk.said.push({ who: 'me', text: 'line ' + i }, { who: 'giddy', text: 'An answer long enough to take a couple of lines in the bubble.' });
+    chat.render();
+    chat.lifted(200, { seenTop: 260, open: true });
+    const tabH = L.headingSize ? L.headingSize.h : 0, seenBottom = L.panel.y + L.g.viewTop + L.g.viewH - tabH - L.u(8);
+    const askBottomAt = L.panel.y + L.g.headH + L.g.pad - L.scroll + L.shift + chat.askTop + L.u(44);
+    assert.ok(Math.abs(askBottomAt - seenBottom) <= 1, 'ASKING at the bottom of the chat that can be seen');
+    chat.lifted(0, { seenTop: 0, open: false });
+    chat.talk.said.splice(2);
+    chat.render();
     assert.equal(chat.linkChips.length, 1);
     press(chat.linkChips[0].hit);
     assert.deepEqual(opened, ['https://GiddysBlinko.com/']);
@@ -1773,6 +1788,11 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
   // Help: the Chat with Giddy row is not a button; the purple CHAT button in CLOSE's place opens the same chat, with the arrow back to Help
   scene.openDrawerScreen('help');
   assert.ok(scene.helpScreen.chatRow, 'the row is on the page');
+  scene.helpScreen.show(1, 0);
+  assert.equal(scene.helpScreen.chatRow, null, 'and only on How to play (Madden, Dec 23)');
+  assert.equal(L.backLabel.text, 'CHAT', 'the CHAT button stays on every page');
+  scene.helpScreen.show(0, 0);
+  assert.ok(scene.helpScreen.chatRow);
   assert.equal(scene.helpScreen.chatHit, undefined, 'and not tappable, like the other Help rows');
   assert.equal(L.backLabel.text, 'CHAT');
   assert.equal(L.headingT, 0, 'no heading tab in Help');

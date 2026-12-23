@@ -124,7 +124,8 @@
         y += h;
       }
       if (page.foot) y += u(10);
-      const chat = this.scene.chatPanel ? this.scene.chatPanel() : null;   // Ask Giddy, when the chat is plugged in: the same row on every page
+      // Ask Giddy, when the chat is plugged in: its row on the first page, How to play, only (Madden, Dec 23); the purple CHAT button is on every page
+      const chat = index === 0 && this.scene.chatPanel ? this.scene.chatPanel() : null;
       this.chatRow = null;
       if (chat) { const t = this.chatTile(y); pieces.push(t.group); y += t.height + u(10); }
       this.contentH = u(70) + y - u(10);
