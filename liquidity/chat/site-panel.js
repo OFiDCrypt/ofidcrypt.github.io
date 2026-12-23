@@ -1,0 +1,156 @@
+/* Ask Giddy, the website's panel: slides up out of the lower nav (the shared .tabs-drawer in liquidity/tabs.css,
+   from the Trip Sheet's add-trip drawer), with the drawer's inset top line and shade.
+   Everything about the conversation comes from the shared chat core that Giddy's Blinko also uses
+   (apps/giddys-blinko/src/chat/chatCore.js, the giddys-blinko channel's file; never edited here): the server call,
+   the visit's session id, the greeting and kind lines, limits, the Online check and the typing pace.
+   This file only draws it, in the site's look. The game draws the same core in its own side drawer.
+
+   mount({ anchor, page, fetch }) -> { open(), close(), isOpen() }
+     anchor: the lower nav (.tabs) the drawer slides out of; fetch: optional stand-in for window.fetch (previews, tests). */
+await import(new URL("../../apps/giddys-blinko/src/chat/chatCore.js", import.meta.url).href);
+const Core = globalThis.GiddyChatCore;
+
+const PLACE = "site"; // tells the server this question comes from the website, so it answers as the site's general helper
+const WORDS = {
+  hello: "Hi, I'm Giddy. Ask me about the shop, your wallet, the cards, the Cash Wheel or Blinko.",
+  placeholder: "Ask a question",
+  send: "Send",
+  off: "Chat isn't switched on yet. Check back soon. The docs have the basics in the meantime.",
+  resting: "Giddy is resting for today. Check back tomorrow. The docs have the basics in the meantime.",
+};
+
+let styled = false;
+function addStyles() {
+  if (styled) return;
+  styled = true;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = new URL("site-panel.css", import.meta.url).href;
+  document.head.append(link);
+}
+
+export function mount({ anchor, fetch } = {}) {
+  addStyles();
+  const btn = anchor?.querySelector("[data-ask-giddy]");
+  const shade = document.createElement("div");
+  shade.className = "tabs-shade";
+  const el = document.createElement("section");
+  el.className = "tabs-drawer askg";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  el.setAttribute("aria-labelledby", "askgT");
+  el.tabIndex = -1;
+  el.innerHTML = `<button class="tabs-drawer-line" type="button" aria-label="Close"></button>
+    <header><h2 id="askgT">Ask Giddy</h2><span class="askg-dot" aria-live="polite"><i></i><b>Offline</b></span><button class="askg-close" type="button">Close</button></header>
+    <div class="askg-log" aria-live="polite"></div>
+    <form class="askg-form"><input name="q" maxlength="${Core.MAX_CHARS}" autocomplete="off" enterkeyhint="send" aria-label="Your question"><button type="submit">${WORDS.send}</button></form>`;
+  document.body.append(shade, el);
+  const log = el.querySelector(".askg-log");
+  const form = el.querySelector(".askg-form");
+  const input = form.q;
+  const sendBtn = form.querySelector("button");
+  const dot = el.querySelector(".askg-dot");
+  input.placeholder = WORDS.placeholder;
+
+  const talk = new Core.Conversation({
+    url: Core.DEFAULT_URL,
+    place: PLACE,
+    words: WORDS,
+    fetch,
+    onChange: () => render(),
+    onService: (state) => showService(state),
+  });
+
+  // ---------- drawing the conversation ----------
+  const shown = new WeakSet(); // lines already on screen (new ones ease in, as the core's MOTION says)
+  let typing = 0;
+  function line(item) {
+    const div = document.createElement("div");
+    div.className = "askg-b" + (item.who === "me" ? " me" : "") + (item.note ? " note" : "") + (item.thinking ? " thinking" : "");
+    if (item.thinking) div.innerHTML = '<span class="askg-dots" aria-label="Giddy is thinking"><i></i><i></i><i></i></span>';
+    else div.textContent = item.text; // plain text only, never HTML
+    return div;
+  }
+  function links(item) {
+    if (!item.links?.length) return null;
+    const row = document.createElement("div");
+    row.className = "askg-links";
+    for (const l of item.links) {
+      const a = document.createElement("a");
+      a.href = l.url; a.textContent = l.label; a.target = "_blank"; a.rel = "noopener";
+      row.append(a);
+    }
+    return row;
+  }
+  function render() {
+    cancelAnimationFrame(typing);
+    log.textContent = "";
+    for (const item of talk.items) {
+      const b = line(item);
+      log.append(b);
+      if (!shown.has(item)) { shown.add(item); b.classList.add("in"); }
+      const row = links(item);
+      if (row) log.append(row);
+      if (item.who === "giddy" && item.at && !item.thinking) typeOut(b, item, row);
+    }
+    busy(talk.busy);
+    log.scrollTop = log.scrollHeight;
+  }
+  // Giddy's answer types itself out at the shared pace (the core's typed / typingMs), once
+  function typeOut(b, item, row) {
+    const all = Core.typingMs(item.text);
+    if (Date.now() - item.at >= all || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (row) row.hidden = true;
+    const step = () => {
+      const ms = Date.now() - item.at;
+      b.textContent = item.text.slice(0, Core.typed(item.text, ms));
+      log.scrollTop = log.scrollHeight;
+      if (ms < all) typing = requestAnimationFrame(step);
+      else if (row) row.hidden = false;
+    };
+    step();
+  }
+  function busy(on) { sendBtn.disabled = on; }
+  function showService(state) {
+    dot.classList.toggle("on", state === "online");
+    dot.querySelector("b").textContent = state === "online" ? talk.words.online : talk.words.offline;
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q || talk.busy) return;
+    input.value = "";
+    talk.send(q);
+  });
+
+  // ---------- opening and closing ----------
+  const fit = () => { if (anchor) el.style.setProperty("--tabs-h", Math.round(anchor.getBoundingClientRect().height) + "px"); };
+  let keys = null, open = false;
+  const set = (on) => {
+    if (on === open) return;
+    open = on;
+    fit();
+    el.classList.toggle("open", on);
+    shade.classList.toggle("open", on);
+    document.body.classList.toggle("is-locked", on); // the page behind never scrolls while a panel is open
+    btn?.setAttribute("aria-expanded", String(on));
+    if (on) {
+      talk.checkService(); // a GET, never a question: free, counts against no limit
+      // a phone keyboard over the page: lift the drawer so the text box stays in view (shared core)
+      keys = Core.watchKeyboard({ bottom: () => form.getBoundingClientRect().bottom - (parseFloat(el.style.getPropertyValue("--lift")) || 0), onLift: (px) => el.style.setProperty("--lift", px + "px") });
+      setTimeout(() => input.focus({ preventScroll: true }), 360);
+    } else {
+      keys?.stop(); keys = null;
+      if (el.contains(document.activeElement)) btn?.focus({ preventScroll: true });
+    }
+  };
+  addEventListener("resize", fit);
+  el.querySelector(".tabs-drawer-line").onclick = () => set(false);
+  el.querySelector(".askg-close").onclick = () => set(false);
+  shade.onclick = () => set(false);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) set(false); });
+  render();
+  showService(talk.service);
+  return { open: () => set(true), close: () => set(false), isOpen: () => open };
+}
