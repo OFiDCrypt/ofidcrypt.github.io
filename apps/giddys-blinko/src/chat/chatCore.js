@@ -20,6 +20,7 @@
   'use strict';
 
   const MAX_CHARS = 500;
+  const MIN_THINK_MS = 900;   // Giddy's typing dots show at least this long before any reply comes in (opts.minThinkMs to change it)
   const SESSION_KEY = 'giddy-chat.session';
   const WAIT_MS = 20000;   // give the assistant this long, then say it did not answer
   /** The address of team 2's assistant (giddy-key-swaps). The game passes its own from CONFIG.chat.url; the site can leave it out. */
@@ -120,15 +121,21 @@
       this.busy = true;
       this.said.push({ who: 'me', text });
       this.changed();
+      const started = Date.now();
       let item;
       try {
         const r = await ask({ url: this.opts.url, enabled: this.opts.enabled !== false, fetch: this.fetch, message: text, sessionId: sessionId(this.store, this.opts.rand) });
-        item = r.off ? { who: 'giddy', text: this.words.off, note: true } : { who: 'giddy', text: r.reply, links: r.links, at: Date.now() };   // at: when it came in, so a panel types it out once
+        item = r.off ? { who: 'giddy', text: this.words.off, note: true } : { who: 'giddy', text: r.reply, links: r.links };
       } catch (e) {
         // No answer at all while the device is online: most likely the route is not switched on yet (it answers nothing until then), so say that kindly.
         const online = !(root.navigator && root.navigator.onLine === false);
         item = { who: 'giddy', text: e && e.status === undefined && online ? this.words.off : this.words.failed, note: true };
       }
+      // Giddy's dots show for at least minThinkMs (a quick "not switched on yet" would otherwise flash past), then every reply, a note too, comes in
+      // the same way: `at` says when, so a panel types it out once
+      const wait = (this.opts.minThinkMs === undefined ? MIN_THINK_MS : this.opts.minThinkMs) - (Date.now() - started);
+      if (wait > 0) await new Promise(r => (root.setTimeout || setTimeout)(r, wait));
+      item.at = Date.now();
       this.busy = false;
       this.said.push(item);
       this.changed();

@@ -29,7 +29,7 @@
       super(scene, { onClose: opts.onClose });
       this.opts = opts;
       const Core = globalThis.GiddyChatCore;
-      this.talk = new Core.Conversation({ url: opts.url, enabled: opts.enabled, fetch: opts.fetch, storage: opts.storage, rand: opts.rand,
+      this.talk = new Core.Conversation({ url: opts.url, enabled: opts.enabled, fetch: opts.fetch, storage: opts.storage, rand: opts.rand, minThinkMs: opts.minThinkMs,
         onChange: () => { if (this.isOpen) { this.render(); this.toEnd(); this.pin(); } } });
       this.words = this.talk.words;
     }
