@@ -1677,6 +1677,7 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
   const realOpen = GB.ChatInput.open;
   let refreshed = 0;
   GB.ChatInput.open = o => { box = Object.assign({ open: true, refresh() { refreshed++; }, close() { if (this.open) { this.open = false; o.onClose(this.typed || ''); } } }, { o }); return box; };
+  chat.talk.opts.minThinkMs = 0;   // no wait for the dots in the test
   chat.talk.fetch = async () => ({ ok: true, status: 200, json: async () => ({ success: true, reply: 'Tap the sky to drop a ball.', links: [{ label: 'Help', url: 'https://GiddysBlinko.com/' }] }) });
   const opened = [];
   chat.opts.open = url => opened.push(url);

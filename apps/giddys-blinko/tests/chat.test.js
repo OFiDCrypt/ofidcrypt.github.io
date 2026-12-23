@@ -50,7 +50,7 @@ test('the visit id is made once, kept in sessionStorage, and only letters, digit
 
 test('the conversation: greets first, shows the question and a thinking line while it waits, then the answer; one question at a time', async () => {
   const s = fakeServer(), seen = [];
-  const talk = new C.Conversation({ url: 'https://chat.test/api/chat', fetch: s.fetch, storage: memory(), onChange: items => seen.push(items.map(i => i.text)) });
+  const talk = new C.Conversation({ minThinkMs: 0, url: 'https://chat.test/api/chat', fetch: s.fetch, storage: memory(), onChange: items => seen.push(items.map(i => i.text)) });
   assert.deepEqual(talk.items.map(i => i.text), [C.WORDS.hello]);
   const going = talk.send('how do I win?');
   assert.equal(await talk.send('second'), null, 'a second question waits for the first');
@@ -66,18 +66,29 @@ test('the conversation: greets first, shows the question and a thinking line whi
 
 test('the conversation says kindly that chat is not switched on yet, when the route is off or does not answer, and that it failed when offline', async () => {
   for (const mode of ['off', 'down']) {
-    const talk = new C.Conversation({ url: 'https://chat.test/api/chat', fetch: fakeServer(mode).fetch, storage: memory() });
+    const talk = new C.Conversation({ minThinkMs: 0, url: 'https://chat.test/api/chat', fetch: fakeServer(mode).fetch, storage: memory() });
     assert.equal((await talk.send('hello')).text, C.WORDS.off, mode);
   }
   const was = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { onLine: false } });
   try {
-    const talk = new C.Conversation({ url: 'https://chat.test/api/chat', fetch: fakeServer('down').fetch, storage: memory() });
+    const talk = new C.Conversation({ minThinkMs: 0, url: 'https://chat.test/api/chat', fetch: fakeServer('down').fetch, storage: memory() });
     assert.equal((await talk.send('hello')).text, C.WORDS.failed, 'offline: try again');
   } finally { Object.defineProperty(globalThis, 'navigator', was); }
-  const off = new C.Conversation({ enabled: false, fetch: fakeServer().fetch, storage: memory() });
+  const off = new C.Conversation({ minThinkMs: 0, enabled: false, fetch: fakeServer().fetch, storage: memory() });
   assert.equal((await off.send('hello')).text, C.WORDS.off);
   assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src/config.js'), 'utf8').includes(`url: '${C.DEFAULT_URL}'`), 'the game asks the same address the site does');
+});
+
+test('every reply comes in the same way: the dots show for a moment first, and a "not switched on yet" line is typed out like an answer (at set)', async () => {
+  const off = new C.Conversation({ minThinkMs: 60, url: 'https://chat.test/api/chat', fetch: fakeServer('off').fetch, storage: memory() });
+  const t0 = Date.now(), item = await off.send('hello');
+  assert.ok(Date.now() - t0 >= 50, 'the dots had their moment, though the route said no straight away');
+  assert.equal(item.text, C.WORDS.off);
+  assert.equal(typeof item.at, 'number', 'so a panel types it out');
+  const ok = new C.Conversation({ minThinkMs: 0, url: 'https://chat.test/api/chat', fetch: fakeServer().fetch, storage: memory() });
+  assert.equal(typeof (await ok.send('how do I win?')).at, 'number');
+  assert.equal((await ok.send('x'.repeat(501))).at, undefined, 'a too-long note is not a reply: it shows at once');
 });
 
 test('watchKeyboard: an iPhone keyboard over the text box says how far to lift the panel; Android (the page shrinks) and a computer stay at 0', () => {
