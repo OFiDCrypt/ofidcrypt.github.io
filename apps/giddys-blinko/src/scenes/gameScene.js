@@ -25,23 +25,25 @@
       if (this.bridge.assetBase) this.load.setBaseURL(this.bridge.assetBase);
       this.loadFailures = [];
       this.load.on('loaderror', file => this.loadFailures.push(String((file && (file.src || file.key)) || 'a file')));   // any picture that does not arrive is reported, not ignored
-      const queued = new Set();
+      const queued = new Set(GB.CardArt.preload(this));   // card fronts: the half-size copies now, the full ones when a card is shown large
+      GB.CardArt.bind(this);
       queued.add(GB.CONFIG.art.shadow.path);
       this.load.image(GB.CONFIG.art.shadow.path, GB.CONFIG.art.shadow.path);   // shared by every character
       GB.CONFIG.themeStore.collections.forEach(c => c.items.forEach(it => this.load.image('store/' + c.id + '/' + it.id, 'assets/cards/' + it.thumb)));   // theme store tiles
       GB.CardBack.preload(this, this.bridge.selectedTheme ? this.bridge.selectedTheme() : null);   // the card back's three layers (base, hexagons, logo)
       this.load.image(GB.CONFIG.art.titleLogo.path, GB.CONFIG.art.titleLogo.path);   // the home screen logo
       this.load.image(GB.CONFIG.player.avatar, GB.CONFIG.player.avatar);       // the player's picture on the home screen
-      // Every character's small pictures (the home screen shows them all), but only the chosen character's heavy ones: its sheet, background and
-      // set piece (GB.ThemeAssets). Another character's load when it is picked.
-      const later = new Set(this.themes.filter(t => t !== this.theme).flatMap(t => GB.ThemeAssets.heavy(t).map(h => h.path)));
+      // Every character's small pictures (the home screen shows them all). With preload 'all' (normal) every character's heavy ones too; otherwise
+      // only the chosen character's sheet, background and set piece (GB.ThemeAssets), and another character's load later (idle, or when picked).
+      const all = GB.ThemeAssets.policy() === 'all';
+      const later = new Set(all ? [] : this.themes.filter(t => t !== this.theme).flatMap(t => GB.ThemeAssets.heavy(t).map(h => h.path)));
       GB.ThemeAssets.heavy(this.theme).forEach(h => later.delete(h.path));   // a file the chosen character shares is loaded now
       this.themes.forEach(theme => {
         Object.values(theme.images).forEach(path => {
           if (path && !queued.has(path) && !later.has(path)) { queued.add(path); this.load.image(path, path); }
         });
       });
-      GB.ThemeAssets.queue(this, this.theme);
+      (all ? this.themes : [this.theme]).forEach(t => GB.ThemeAssets.queue(this, t));
     }
 
     /** Build everything: textures and animations, sound, the round's views, the home screen and its overlay screens, then show the menu. */
@@ -74,6 +76,7 @@
 
       this.world.reset(this.bridge.peekSeed());   // scenery is visible behind the menu
       this.showMenu();
+      this.warmLater();   // preload "idle": the other characters load once the home screen is still
       this.bridge.markReady();   // the intro may lift now: the pictures are loaded and the home screen is drawn
     }
 
@@ -187,15 +190,43 @@
      * heavy pictures go.
      */
     chooseTheme(theme) {
-      const before = this.theme;
+      const TA = GB.ThemeAssets, before = this.theme;
+      // with preload 'picked' (Lite) the characters no longer in play let their heavy pictures go once the old world is off the screen
+      const after = () => { if (TA.policy() === 'picked') this.themes.filter(t => t !== this.theme).forEach(t => TA.drop(this, t, [this.theme])); this.warmLater(); };
+      if (TA.ready(this, theme)) {   // already here: the instant full-resolution switch, as before build 77
+        this.pendingTheme = null;
+        TA.animate(this, theme);
+        TA.dim(this, false);
+        if (before !== theme) this.applyTheme(theme, false, { after });
+        return;
+      }
       this.pendingTheme = theme;
-      GB.ThemeAssets.ensure(this, theme, ok => {
+      TA.dim(this, true);   // still loading: the old world dims under the home screen so the wait reads as a transition, not a frozen old world
+      TA.ensure(this, theme, ok => {
         if (this.pendingTheme !== theme) return;   // another pick since: that one wins
         this.pendingTheme = null;
+        TA.dim(this, false);
         if (!ok) { this.themeLoadFailed = theme; return; }   // could not load (offline and not saved): stay as it is; picking it again tries again
-        // the characters no longer in play let their heavy pictures go once the old world is off the screen
-        this.applyTheme(theme, false, { fade: before !== theme, after: () => this.themes.filter(t => t !== this.theme).forEach(t => GB.ThemeAssets.drop(this, t, [this.theme])) });
+        this.applyTheme(theme, false, { fade: before !== theme, after });
         if (this.startWhenReady) { this.startWhenReady = false; this.startRound(); }
+      });
+    }
+
+    /**
+     * Preload 'idle': once the home screen has been still for CONFIG.themeAssets.idleMs, load the next character that is not here yet, then the
+     * next, one at a time, so a later pick is usually instant. Only on the home screen (never during a round), and never while a pick is loading.
+     */
+    warmLater() {
+      const TA = GB.ThemeAssets, cfg = GB.CONFIG.themeAssets || {};
+      if (TA.policy() !== 'idle' || !this.time || !this.time.delayedCall) return;
+      if (this.warmTimer && this.warmTimer.remove) this.warmTimer.remove(false);
+      this.warmTimer = this.time.delayedCall(cfg.idleMs || 1200, () => {
+        this.warmTimer = null;
+        if (this.state !== 'menu' || this.pendingTheme || this.warming) { this.warmLater(); return; }
+        const next = TA.nextCold(this, this.themes, this.theme);
+        if (!next) return;
+        this.warming = true;
+        TA.ensure(this, next, () => { this.warming = false; this.warmLater(); });
       });
     }
 
@@ -213,11 +244,11 @@
       this.worldView = new GB.WorldView(this, this.world, theme);
       this.hud.setTheme(theme);
       if (!first) this.world.reset(this.bridge.peekSeed());
-      if (old && o.fade) {   // the new character's world fades in over the old one, then the old one goes (a picture that arrives later never pops in)
-        const fresh = [...this.backdrop.objects, ...this.worldView.statics, ...this.worldView.hero.parts()];
-        GB.ThemeAssets.fadeIn(this, fresh);
-        const gone = () => { old.world.destroy(); old.back.destroy(); if (o.after) o.after(); };
-        if (GB.Motion.on(this) && this.time && this.time.delayedCall) this.time.delayedCall(GB.ThemeAssets.FADE_MS + 20, gone); else gone();
+      if (old && o.fade) {   // a crossfade at full resolution: the new world fades in while the old one fades out, then the old one goes (nothing pops in)
+        const parts = (back, wv) => [...back.objects, ...wv.statics, ...(wv.hero && wv.hero.parts ? wv.hero.parts() : [])];
+        const ms = (GB.CONFIG.themeAssets && GB.CONFIG.themeAssets.switchMs) || GB.ThemeAssets.FADE_MS;
+        GB.ThemeAssets.fadeIn(this, parts(this.backdrop, this.worldView), ms);
+        GB.ThemeAssets.fadeOut(this, parts(old.back, old.world), ms, () => { old.world.destroy(); old.back.destroy(); if (o.after) o.after(); });
       } else if (o.after) o.after();
     }
 

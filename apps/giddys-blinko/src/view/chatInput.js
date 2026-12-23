@@ -2,7 +2,7 @@
  * Ask Giddy's text box in the game: the purple CHAT button in the drawer's footer turns into it (Drawer.setMorph) when the player taps ASK A QUESTION
  * or the button, and back again once the question is sent or put away. The canvas can't take typing, so the box is a small page element laid
  * exactly over the button (Drawer.footRect, through the camera and the canvas's place on the page): a text field and the send button, in the
- * theme's colours. The send button shows the enter-key icon (Madden, Dec 22) and has the same corner shape as the box it sits in: its corners
+ * theme's colours. The send button shows the enter-key icon (Tokin, Dec 22) and has the same corner shape as the box it sits in: its corners
  * follow the box's, less the gap between them, so the two curves run side by side.
  * It fades in with the morph and out the same way (MORPH_MS). Enter or ENTER sends; Escape, or leaving it empty, puts it away.
  * An iPhone lays its keyboard over the page (Android pushes the page up by itself): while the box is up, the shared core's watchKeyboard says how far

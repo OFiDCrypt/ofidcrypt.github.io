@@ -32,7 +32,7 @@ function frames(scene, seconds, hz = 60) {
 
 test('the scene loads the theme images and fills in placeholders for the rest', () => {
   const { scene } = setup();
-  assert.deepEqual(scene.loadedPaths.filter(p => !p.includes('/collections/thumbs/')).sort(), ['assets/cards/armoured.webp', 'assets/cards/back.webp', 'assets/cards/back_base.webp', 'assets/cards/back_full.webp', 'assets/cards/back_holo.webp', 'assets/cards/back_logo.webp', 'assets/cards/bahbreh.webp', 'assets/cards/heroes/buster.webp', 'assets/cards/heroes/giddy.webp', 'assets/cards/heroes/grampa.webp', 'assets/cards/heroes/rex.webp', 'assets/cards/heroes/tokin.webp', 'assets/cards/laine.webp', 'assets/shared/coins/coin_cadg.webp', 'assets/shared/coins/coin_giddy.webp', 'assets/shared/items/ball_main.webp', 'assets/shared/items/chest_closed.webp', 'assets/shared/ofidcrypt.webp', 'assets/shared/shadow.webp', 'assets/shared/title_logo.webp', 'assets/sheep/iron_sheep.webp', 'assets/sheep/sheep.webp']);
+  assert.deepEqual(scene.loadedPaths.filter(p => !p.includes('/collections/thumbs/')).sort(), ['assets/cards/small/armoured.webp', 'assets/cards/back.webp', 'assets/cards/back_base.webp', 'assets/cards/back_full.webp', 'assets/cards/back_holo.webp', 'assets/cards/back_logo.webp', 'assets/cards/small/bahbreh.webp', 'assets/cards/small/heroes/buster.webp', 'assets/cards/small/heroes/giddy.webp', 'assets/cards/small/heroes/grampa.webp', 'assets/cards/small/heroes/rex.webp', 'assets/cards/small/heroes/tokin.webp', 'assets/cards/small/laine.webp', 'assets/shared/coins/coin_cadg.webp', 'assets/shared/coins/coin_giddy.webp', 'assets/shared/items/ball_main.webp', 'assets/shared/items/chest_closed.webp', 'assets/shared/ofidcrypt.webp', 'assets/shared/shadow.webp', 'assets/shared/title_logo.webp', 'assets/sheep/iron_sheep.webp', 'assets/sheep/sheep.webp'].sort());
   ['hero', 'bar', 'spike', 'coinCadg', 'coinGiddy'].forEach(key => assert.ok(scene.textures.exists(GB.texKey(GB.themes.default, key)), key));
 });
 
@@ -160,7 +160,14 @@ test('a long stall (tab switch) does not fast-forward the round', () => {
   assert.ok(scene.world.tick <= Math.ceil(GB.CONFIG.maxFrameTime / GB.CONFIG.step));
 });
 
-test('the character select swaps the theme: swipe, arrows, background and events', () => {
+// Preload policy for one test (GB.CONFIG.themeAssets.preload: 'all' normal, 'idle', 'picked' Lite), put back afterwards.
+function withPreload(policy, fn) {
+  const was = GB.CONFIG.themeAssets.preload;
+  GB.CONFIG.themeAssets.preload = policy;
+  try { return fn(); } finally { GB.CONFIG.themeAssets.preload = was; }
+}
+
+test('the character select swaps the theme: swipe, arrows, background and events (preload picked, as in Lite mode)', () => withPreload('picked', () => {
   const themes = ['buster', 'rex', 'giddy'].map(id => GB.themes[id]);
   const events = [];
   const bridge = new GB.HostBridge({ seed: 1, onEvent: e => events.push(e), storage: { getBestTime: () => 0, setBestTime() {} } }, GB.levels.level1, themes[0], null);
@@ -199,7 +206,54 @@ test('the character select swaps the theme: swipe, arrows, background and events
   assert.equal(events[0].type, 'round_started');
   assert.equal(events[0].data.themeId, 'giddy');
   assert.equal(events[0].game.themeId, 'giddy');
-});
+}));
+
+test('preload all (normal, as before build 77): every character loads at start and a pick switches at once, at full resolution, with no fade or veil', () => withPreload('all', () => {
+  const themes = ['buster', 'rex', 'giddy'].map(id => GB.themes[id]);
+  const bridge = new GB.HostBridge({ seed: 1, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} } }, GB.levels.level1, themes[0], null);
+  const scene = new GB.GameScene({ themes, theme: themes[0], level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  scene.preload();
+  scene.create();
+  assert.deepEqual(scene.sheets.map(s => s.path).sort(), ['assets/themes/buster/hero_sheet.webp', 'assets/themes/giddy/hero_sheet.webp', 'assets/themes/rex/hero_sheet.webp']);
+  assert.ok(scene.loadedPaths.includes(GB.themes.rex.images.background) && scene.loadedPaths.includes(GB.themes.rex.images.stage));
+  const loads = scene.loadStarts || 0, tweens = scene.tweenLog.length, back = scene.backdrop;
+  scene.chooseTheme(GB.themes.rex);
+  assert.equal(scene.theme.id, 'rex', 'switched in the same moment');
+  assert.notEqual(scene.backdrop, back);
+  assert.equal(scene.pendingTheme, null);
+  assert.equal(scene.loadStarts || 0, loads, 'nothing had to load');
+  assert.ok(!scene.tweenLog.slice(tweens).some(t => t.duration === GB.CONFIG.themeAssets.switchMs), 'no crossfade');
+  assert.ok(!scene.themeVeil, 'no veil');
+  assert.deepEqual(scene.removedTextures || [], [], 'nothing let go');
+}));
+
+test('preload idle: once the home screen is still, the other characters load one at a time, so a pick is then instant; never during a round', () => withPreload('idle', () => {
+  const themes = ['buster', 'rex', 'giddy'].map(id => GB.themes[id]);
+  const bridge = new GB.HostBridge({ seed: 1, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} } }, GB.levels.level1, themes[0], null);
+  const scene = new GB.GameScene({ themes, theme: themes[0], level: GB.levels.level1, bridge });
+  mock.attach(scene, []);
+  const waiting = [];
+  scene.time = { now: 0, delayedCall: (ms, fn) => { const t = { ms, fn, remove() { t.gone = true; } }; waiting.push(t); return t; } };
+  const tick = () => { const t = waiting.shift(); if (t && !t.gone) t.fn(); };
+  scene.preload();
+  scene.create();
+  assert.deepEqual(scene.sheets.map(s => s.path), ['assets/themes/buster/hero_sheet.webp'], 'only the chosen character at start');
+  assert.equal(waiting[0].ms, GB.CONFIG.themeAssets.idleMs);
+  tick();
+  assert.ok(GB.ThemeAssets.ready(scene, GB.themes.rex), 'Rex warmed first (next on the home screen)');
+  assert.ok(!GB.ThemeAssets.ready(scene, GB.themes.giddy), 'one at a time');
+  scene.state = 'play';
+  tick();
+  assert.ok(!GB.ThemeAssets.ready(scene, GB.themes.giddy), 'not during a round');
+  scene.state = 'menu';
+  tick();
+  assert.ok(GB.ThemeAssets.ready(scene, GB.themes.giddy), 'then Giddy, back on the home screen');
+  const tweens = scene.tweenLog.length;
+  scene.chooseTheme(GB.themes.giddy);
+  assert.equal(scene.theme.id, 'giddy', 'instant once warmed');
+  assert.ok(!scene.tweenLog.slice(tweens).some(t => t.duration === GB.CONFIG.themeAssets.switchMs), 'no fade needed');
+}));
 
 test('pointer positions are divided by the render scale so taps land where they should', () => {
   const { scene } = setup();
@@ -303,7 +357,7 @@ test('card collection: collected cards are kept, counted on the menu, and the bo
   assert.equal(scene.state, 'menu');
 });
 
-test('slim-down step 1: a picked character whose pictures are still loading keeps the old world on screen, START waits, then the new world fades in', () => {
+test('slim-down step 1: a picked character whose pictures are still loading dims the old world, START waits, then the worlds crossfade and the veil lifts', () => withPreload('picked', () => {
   const themes = ['buster', 'rex', 'giddy'].map(id => GB.themes[id]);
   const bridge = new GB.HostBridge({ seed: 1, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} } }, GB.levels.level1, themes[0], null);
   const scene = new GB.GameScene({ themes, theme: themes[0], level: GB.levels.level1, bridge });
@@ -313,20 +367,26 @@ test('slim-down step 1: a picked character whose pictures are still loading keep
   let arrive = null;
   const start = scene.load.start;
   scene.load.start = () => { arrive = start; };   // the pictures are on their way
+  const veilAt = scene.tweenLog.length;
   scene.chooseTheme(GB.themes.rex);
   assert.equal(scene.theme.id, 'buster', 'the world on screen stays as the placeholder');
+  assert.ok(scene.themeVeil, 'a veil over the old world');
+  assert.ok(scene.tweenLog.slice(veilAt).some(t => t.targets === scene.themeVeil && t.alpha === GB.CONFIG.themeAssets.dimAlpha && t.duration === GB.CONFIG.themeAssets.switchMs), 'it fades up over switchMs');
   assert.equal(scene.pendingTheme, GB.themes.rex);
   scene.startRound();
   assert.equal(scene.state, 'menu', 'START waits for the pictures');
+  scene.themeVeil.setAlpha(GB.CONFIG.themeAssets.dimAlpha);   // the mock's tweens do not move values: the veil is up by now
   const before = scene.tweenLog.length;
   arrive();   // they arrive
   assert.equal(scene.theme.id, 'rex');
-  assert.ok(scene.tweenLog.slice(before).some(t => t.duration === GB.ThemeAssets.FADE_MS), 'the new world fades in over the old one');
+  const after = scene.tweenLog.slice(before);
+  assert.equal(after.filter(t => t.duration === GB.CONFIG.themeAssets.switchMs && t.targets && 't' in t.targets).length, 2, 'the new world fades in while the old one fades out (a crossfade)');
+  assert.ok(after.some(t => t.targets === scene.themeVeil && t.alpha === 0 && t.duration === GB.CONFIG.themeAssets.switchMs), 'the veil lifts over the same time');
   assert.equal(scene.state, 'play', 'and the round starts');
   assert.deepEqual(GB.ThemeAssets.paths(themes).sort(), ['assets/themes/buster/background.webp', 'assets/themes/buster/hero_sheet.webp', 'assets/themes/buster/stage.webp', 'assets/themes/giddy/background.webp', 'assets/themes/giddy/hero_sheet.webp', 'assets/themes/rex/background.webp', 'assets/themes/rex/hero_sheet.webp', 'assets/themes/rex/stage.webp'], 'every heavy file, for the service worker to keep');
-});
+}));
 
-test('Giddy and Buster have an animated hero that loads once and loops', () => {
+test('Giddy and Buster have an animated hero that loads once and loops', () => withPreload('picked', () => {
   const bridge = new GB.HostBridge({ seed: 1, onEvent() {}, storage: { getBestTime: () => 0, setBestTime() {} }, themes: [GB.themes.giddy, GB.themes.buster] }, GB.levels.level1, GB.themes.giddy, null);
   const scene = new GB.GameScene({ theme: GB.themes.giddy, themes: [GB.themes.giddy, GB.themes.buster], level: GB.levels.level1, bridge });
   mock.attach(scene, []);
@@ -364,7 +424,7 @@ test('Giddy and Buster have an animated hero that loads once and loops', () => {
   assert.equal(scene.worldView.heroSprite.played, `${key}/move`, 'back to walking');
   assert.ok(scene.worldView.shadow, 'she has a shadow');
   assert.equal(GB.validate.theme(GB.themes.giddy).length, 0);
-});
+}));
 
 test('a bad animation block is rejected', () => {
   const bad = { ...GB.themes.giddy, animations: { hero: { path: '../x.png', clips: {} } } };
@@ -1294,7 +1354,7 @@ test('Account Pulse box: connection, GitHub, server and Solana follow the live s
   assert.equal(scene.account.pulseRows()[2].text, 'Cannot be reached');
 });
 
-test('Account Pulse box (Madden, Dec 23): closed at first with the heartbeat line and the arrow; a tap opens the rows and closes them the same way; the line goes green, yellow, orange, red as services go down', async () => {
+test('Account Pulse box (Tokin, Dec 23): closed at first with the heartbeat line and the arrow; a tap opens the rows and closes them the same way; the line goes green, yellow, orange, red as services go down', async () => {
   const { scene, bridge } = setup();
   bridge.pulse.fetch = async url => { if (/solana/.test(url)) return { ok: true, json: async () => ({ result: 'ok' }) }; return { ok: true }; };
   scene.openDrawerScreen('profile');
@@ -1695,7 +1755,7 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
   assert.ok(chat instanceof GB.ChatScreen);
   assert.ok(chat.isOpen && L.screen === chat, 'in the same left drawer');
   assert.equal(chat.topic, 'sync-note', 'kept for later: the small "?" can become help for its own section');
-  // Madden's design: the drawer keeps its title; the purple CHAT button takes CLOSE's place; no heading tab until a question is being typed
+  // Tokin's design: the drawer keeps its title; the purple CHAT button takes CLOSE's place; no heading tab until a question is being typed
   assert.equal(L.title.text, 'Ask Giddy');
   assert.equal(L.headingT, 0);
   assert.equal(L.backLabel.text, 'CHAT');
@@ -1717,8 +1777,15 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
     assert.equal(L.morphT, 1, 'the button became the box');
     assert.equal(L.backLabel.alpha, 0);
     assert.deepEqual(box.o.rect(), L.footRect(), 'laid over the button');
-    assert.equal(L.headingText.text, 'Ask Giddy', 'the old question box\'s heading pops up over it, in title case (Madden, Dec 23)');
-    assert.equal(L.headingDotColor, '#34c759', 'with the green online dot on its left');
+    assert.equal(L.headingText.text, 'Offline', 'the heading tab pops up over it: Giddy\'s chat service status (Tokin, Dec 23), off until the service says open');
+    assert.equal(L.headingDotColor, '#8e8e93', 'with a grey dot on its left');
+    chat.talk.setService('online');
+    assert.equal(L.headingText.text, 'Online', 'the service says open: Online');
+    assert.equal(L.headingDotColor, '#34c759', 'with the green dot');
+    assert.ok(scene.tweenLog.some(t => t.duration === 240 && t.targets && 'swapped' in t.targets), 'eased: the words fade out, change, fade back in');
+    chat.talk.setService('offline');
+    assert.equal(L.headingText.text, 'Offline');
+    assert.equal(chat.title, 'Ask Giddy', 'the drawer\'s own title still says Ask Giddy');
     // the cursor in the box: ASK A QUESTION fades out and ASKING with its three dots fades in; out of the box, back the same way
     assert.equal(chat.askChip.label.alpha, 1);
     box.o.onFocus(true);
@@ -1819,7 +1886,7 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
   scene.openDrawerScreen('help');
   assert.ok(scene.helpScreen.chatRow, 'the row is on the page');
   scene.helpScreen.show(1, 0);
-  assert.equal(scene.helpScreen.chatRow, null, 'and only on How to play (Madden, Dec 23)');
+  assert.equal(scene.helpScreen.chatRow, null, 'and only on How to play (Tokin, Dec 23)');
   assert.equal(L.backLabel.text, 'CHAT', 'the CHAT button stays on every page');
   scene.helpScreen.show(0, 0);
   assert.ok(scene.helpScreen.chatRow);
@@ -1845,4 +1912,31 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
     assert.equal(L.backLabel.text, 'CLOSE', 'Help keeps CLOSE');
     assert.equal(scene.helpScreen.chatRow, null, 'and no Chat with Giddy row');
   } finally { GB.CONFIG.chat.enabled = true; }
+});
+
+test('slim-down step 3: card fronts start as half-size copies; the full one loads for the viewer (which waits for it) and once a card is caught', () => {
+  const { scene } = setup();
+  const kind = GB.CONFIG.card.kinds.find(k => k.id === 'hero-giddy'), full = GB.sharedImages[kind.slot];
+  assert.equal(GB.CardArt.small(full), 'assets/cards/small/heroes/giddy.webp');
+  assert.ok(!scene.loadedPaths.includes(full), 'the full front is not loaded at start');
+  assert.equal(GB.texKey(scene.theme, kind.slot), 'assets/cards/small/heroes/giddy.webp', 'views draw the half-size copy until then');
+  assert.equal(GB.texKey(scene.theme, 'cardBack'), GB.texKey(scene.theme, 'cardBack'), 'other pictures are untouched');
+  // the card viewer opens only once the full front is here
+  let arrive = null;
+  const start = scene.load.start;
+  scene.load.start = () => { arrive = start; };
+  scene.cardBook.show(scene.theme, { 'hero-giddy': 1 }, {});
+  const run = scene.tweens.add; scene.tweens.add = () => ({ stop() {} });   // hold the viewer's animations (they would run it straight to closed)
+  scene.cardBook.showDetail(kind, 1);
+  assert.ok(!scene.cardBook.viewer, 'waits for the full-size front');
+  arrive();
+  scene.load.start = start;
+  assert.ok(scene.cardBook.viewer, 'then the viewer opens');
+  scene.tweens.add = run;
+  assert.equal(GB.texKey(scene.theme, kind.slot), full, 'and every view now uses the full size');
+  // a card caught during a round starts its full front loading for the showcase
+  const rex = GB.CONFIG.card.kinds.find(k => k.id === 'hero-rex');
+  GB.CardArt.ensureFull(scene, [rex]);
+  assert.equal(GB.texKey(scene.theme, rex.slot), GB.sharedImages[rex.slot]);
+  assert.ok(fs.readFileSync(path.join(__dirname, '../src/view/worldView.js'), 'utf8').includes('GB.CardArt.ensureFull(scene, [kind])'), 'card_collected asks for it');
 });

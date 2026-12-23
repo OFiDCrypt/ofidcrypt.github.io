@@ -39,6 +39,8 @@
     off: "Chat isn't switched on yet. Check back soon. The Help pages have the basics in the meantime.",
     failed: "Giddy couldn't answer just now. Check your connection and try again in a moment.",
     tooLong: `Please keep it to ${MAX_CHARS} characters.`,
+    online: 'Online',     // the heading tab over the text box: Giddy's chat service is on and answering (green dot)
+    offline: 'Offline',   // it is off, cannot be reached, or the phone has no signal (grey dot)
   };
 
   /** A random id for this visit: 24 letters and digits. */
@@ -63,6 +65,23 @@
   function cleanLinks(links) {
     return (Array.isArray(links) ? links : []).filter(l => l && typeof l.url === 'string' && /^https:\/\//i.test(l.url))
       .slice(0, 5).map(l => ({ label: String(l.label || l.url).slice(0, 80), url: l.url }));
+  }
+
+  /**
+   * Is Giddy's chat service on? A GET of the chat route's /config (team 2's server, giddy-key-swaps: { success, open, ... }), never a question,
+   * so it spends no message and counts against no daily limit. 'online' only when it answers open: true; anything else is 'offline' (switched
+   * off, not deployed yet, unreachable, too slow, or the phone has no signal). Tokin, Dec 23: the heading's dot becomes this service light.
+   */
+  async function serviceStatus({ url, enabled, fetch: doFetch, timeoutMs = 6000 }) {
+    if (!enabled || !url || !doFetch || (root.navigator && root.navigator.onLine === false)) return 'offline';
+    let clock = null;
+    try {
+      const timer = new Promise((_, reject) => { clock = (root.setTimeout || setTimeout)(() => reject(new Error('timeout')), timeoutMs); });
+      const res = await Promise.race([doFetch(`${String(url).replace(/\/+$/, '')}/config`, { method: 'GET', cache: 'no-store' }), timer]);
+      if (!res || !res.ok) return 'offline';
+      const body = await res.json();
+      return body && body.open === true ? 'online' : 'offline';
+    } catch (e) { return 'offline'; } finally { if (clock !== null) (root.clearTimeout || clearTimeout)(clock); }
   }
 
   /**
@@ -101,7 +120,24 @@
       try { this.store = opts.storage || root.sessionStorage || null; } catch (e) { this.store = null; }
       this.said = [];
       this.busy = false;
+      this.service = 'offline';   // Giddy's chat service, as last checked (serviceStatus): grey until it says otherwise
       this.onChange = typeof opts.onChange === 'function' ? opts.onChange : null;
+      this.onService = typeof opts.onService === 'function' ? opts.onService : null;
+    }
+
+    /** Ask the service whether it is on (no question sent); onService(state) when the answer changes it. Resolves 'online' | 'offline'. */
+    async checkService() {
+      const run = this.serviceRun = (this.serviceRun || 0) + 1;
+      const state = await serviceStatus({ url: this.opts.url, enabled: this.opts.enabled !== false, fetch: this.fetch, timeoutMs: this.opts.serviceTimeoutMs });
+      if (run === this.serviceRun) this.setService(state);
+      return state;
+    }
+
+    setService(state) {
+      if (state !== 'online' && state !== 'offline') return;
+      const was = this.service;
+      this.service = state;
+      if (was !== state && this.onService) this.onService(state);
     }
 
     /** What a panel shows, top to bottom. */
@@ -126,6 +162,7 @@
       try {
         const r = await ask({ url: this.opts.url, enabled: this.opts.enabled !== false, fetch: this.fetch, message: text, sessionId: sessionId(this.store, this.opts.rand) });
         item = r.off ? { who: 'giddy', text: this.words.off, note: true } : { who: 'giddy', text: r.reply, links: r.links };
+        this.setService(r.off ? 'offline' : 'online');   // a question's own answer says it too, at no extra cost
       } catch (e) {
         // No answer at all while the device is online: most likely the route is not switched on yet (it answers nothing until then), so say that kindly.
         const online = !(root.navigator && root.navigator.onLine === false);
@@ -168,7 +205,7 @@
       if (key !== last) { last = key; lift = next; if (onLift) onLift(lift, view); }
       return lift;
     };
-    // A keyboard opens over a few hundred milliseconds and the page reports each step. Acting on every step moved the panel in jumps (Madden, Dec 23:
+    // A keyboard opens over a few hundred milliseconds and the page reports each step. Acting on every step moved the panel in jumps (Tokin, Dec 23:
     // "one motion"), so wait until the reports stop (QUIET_MS, at most SETTLE_MS) and move once; look once more a little later, since the page can
     // still move after the keyboard has (the browser's bars, the game fitting itself again).
     let quiet = null, first = 0;
@@ -195,7 +232,7 @@
   }
 
   /**
-   * Giddy's answer typing itself out, the same pace on every panel (Madden, Dec 23: "moderate speed like a typewriter"): TYPE_CPS characters a second,
+   * Giddy's answer typing itself out, the same pace on every panel (Tokin, Dec 23: "moderate speed like a typewriter"): TYPE_CPS characters a second,
    * a long answer sped up so it never takes more than TYPE_MAX_MS. typed(text, ms) = how many characters show `ms` after it starts; typingMs(text)
    * = how long the whole of it takes.
    */
@@ -209,7 +246,7 @@
     return all <= 0 || ms >= all ? n : Math.max(0, Math.min(n, Math.floor(n * ms / all)));
   }
 
-  const GiddyChatCore = { Conversation, ask, cleanLinks, sessionId, newSessionId, watchKeyboard, typed, typingMs, TYPE_CPS, TYPE_MAX_MS, MOTION, WORDS, MAX_CHARS, DEFAULT_URL };
+  const GiddyChatCore = { Conversation, ask, serviceStatus, cleanLinks, sessionId, newSessionId, watchKeyboard, typed, typingMs, TYPE_CPS, TYPE_MAX_MS, MOTION, WORDS, MAX_CHARS, DEFAULT_URL };
   root.GiddyChatCore = GiddyChatCore;
   if (root.GBlinko) root.GBlinko.ChatCore = GiddyChatCore;
 })(globalThis);

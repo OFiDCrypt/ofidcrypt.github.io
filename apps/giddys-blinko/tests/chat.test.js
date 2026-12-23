@@ -117,3 +117,22 @@ test('watchKeyboard: an iPhone keyboard over the text box says how far to lift t
   const none = C.watchKeyboard({ bottom: () => 780, onLift: () => assert.fail('no lift without visualViewport'), win: {} });
   assert.equal(none.lift, 0); none.stop();
 });
+
+test('service light: a GET of the chat route\'s /config says online only when it answers open: true; never a question, so no message is spent', async () => {
+  const Core = globalThis.GiddyChatCore, calls = [];
+  const answer = (status, body) => async (url, init) => { calls.push({ url, method: (init && init.method) || 'GET' }); return { ok: status === 200, status, json: async () => body }; };
+  const url = 'https://example.test/api/chat';
+  assert.equal(await Core.serviceStatus({ url, enabled: true, fetch: answer(200, { success: true, open: true }) }), 'online');
+  assert.deepEqual(calls[0], { url: 'https://example.test/api/chat/config', method: 'GET' });
+  assert.equal(await Core.serviceStatus({ url, enabled: true, fetch: answer(200, { success: true, open: false }) }), 'offline');
+  assert.equal(await Core.serviceStatus({ url, enabled: true, fetch: answer(404, {}) }), 'offline', 'route not deployed yet');
+  assert.equal(await Core.serviceStatus({ url, enabled: true, fetch: async () => { throw new Error('no network'); } }), 'offline');
+  assert.equal(await Core.serviceStatus({ url, enabled: false, fetch: answer(200, { open: true }) }), 'offline', 'switched off in the game');
+  assert.ok(calls.every(c => c.method === 'GET'), 'no POST');
+  const seen = [];
+  const talk = new Core.Conversation({ url, fetch: answer(200, { open: true }), storage: null, onService: s => seen.push(s) });
+  assert.equal(talk.service, 'offline', 'grey until it says otherwise');
+  await talk.checkService();
+  assert.equal(talk.service, 'online');
+  assert.deepEqual(seen, ['online'], 'told once, on the change');
+});

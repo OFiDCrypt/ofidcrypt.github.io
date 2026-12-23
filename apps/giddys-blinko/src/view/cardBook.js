@@ -163,6 +163,7 @@
     pressCard(tile, kind, count) {
       if (this.viewer || this.pressing) return;
       const scene = this.scene, origin = { x: tile.x, y: tile.y + this.layer.y, w: tile.displayWidth, h: tile.displayHeight, tile };
+      if (count && GB.CardArt) GB.CardArt.ensureFull(scene, [kind]);   // the viewer shows it large: start its full-size front during the press
       if (!GB.Motion.on(scene)) { this.showDetail(kind, count); return; }
       this.pressing = true;
       const sx = tile.scaleX, sy = tile.scaleY;
@@ -175,6 +176,15 @@
     }
 
     showDetail(kind, count, origin) {
+      if (count && GB.CardArt && !this.waitingFull) {   // the viewer opens once the full-size front is here (at once when it already is), so it never shows the small copy large
+        this.waitingFull = true;
+        GB.CardArt.ensureFull(this.scene, [kind], () => { this.waitingFull = false; if (this.isOpen) this.openViewer(kind, count, origin); });
+        return;
+      }
+      this.openViewer(kind, count, origin);
+    }
+
+    openViewer(kind, count, origin) {
       this.closeDetail();
       this.viewer = new GB.CardViewer(this.scene, this.theme, kind, count, { origin, onClose: () => { this.detail = []; this.viewer = null; } });
       this.detail = this.viewer.open();
