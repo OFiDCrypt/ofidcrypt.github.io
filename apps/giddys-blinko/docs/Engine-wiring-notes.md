@@ -123,6 +123,23 @@ One feature, one shared core, one presentation per place:
 - **Removable:** `CONFIG.chat.enabled = false`, or leaving the two files out of `index.html`, removes ASK GIDDY and the Help tile.
 - No change to `src/sim/`, drops, scoring or GB.VERSION (still 1.1.0).
 
+## Ask Giddy polish and the Pulse box (side branch `blinko-ask-giddy-polish`, not live)
+
+Madden's asks, Dec 23 01:21-01:25 UTC (6:21-6:25 PM his time), on top of build 70:
+- **iPhone keyboard.** Android shrinks the page when its keyboard opens, so the text box was pushed up by itself; an iPhone lays its keyboard over the page and covered the box. The shared core now has `GiddyChatCore.watchKeyboard({ bottom, onLift, margin })`: it watches `window.visualViewport` (resize and scroll) and says how far a panel has to move up so its text box sits 8 px above the keyboard (0 where nothing is covered, so Android and computers are untouched). The site's own sheet can use the same call. In the game, `GB.ChatInput` moves the game's page element (`#game`) and the box up together by that much (`translateY`, 320 ms on the core curve) and back down when the box goes.
+- **Asking...** While the cursor is in the text box, ASK A QUESTION fades out and ASKING with three dots fades in, the dots jumping one after another in a wave with a rest, over and over (Trip Sheet's active Ask Claude button: label out over 0.7 s, the new one in over 0.7 s from 0.2 s later; back the same way). `WORDS.asking` in the core; `ChatScreen.setAsking`, `wave`.
+- **Pinned Asking... on an iPhone.** With the keyboard up and nothing said yet, the drawer body slides down (`Drawer.shiftBody`, 320 ms, back the same way) so ASKING sits 12 px under the top of what can be seen. Once there are lines in the chat, or the keyboard goes, it slides back.
+- **Heading.** The pop-up heading reads "Ask Giddy" in title case with a green online dot on its left (grey while the phone is offline), Trip Sheet's Cabin keypad heading font (Arial) at weight 800 (`Drawer.setHeading(text, animate, { dot })`).
+- **Pulse box (Account).** Closed at first, in its card: PULSE, a heartbeat line and Trip Sheet's profile-section arrow on the right (an up chevron turned down while closed, 0.25 s). A tap on the row opens the rows (0.32 s on the core curve, each row showing as the card reaches it, the page scrolling with it) and closes them the same way. The heartbeat line is green with every service up, yellow with one down, orange with two, red with three or more (`CONFIG.pulse.colors`), easing 0.6 s from one colour to the next. It tracks 4 services: Connection, GitHub, Server and Solana (3 in the points-only store apps, which have no Solana row). The open state lasts while the game is open.
+
+## Keyboard fine-tune after build 71 (side branch `blinko-keyboard-tune`, not live)
+
+Madden's Android test, Dec 23 02:08 UTC (browser and installed app; iPhone not tested yet): the browser's bars seemed to throw positions off, ASKING was half cut off at the top, the update card sat between the box and the keyboard, and the placeholder and enter button sat on the box's top border.
+- **Cause of the offset:** build 71 measured the canvas's place on the page once and kept it while lifted. When the page moved under it (the browser's bars, the game fitting itself again) the text box and the lift were placed from an old position. Now `GB.ChatInput` measures the canvas every time, with the lift taken back out as it is that moment (`getComputedStyle(#game).transform`), places the box again on window and game resizes, and the core looks again 150 ms and 650 ms after a keyboard change.
+- **Keyboard up:** `watchKeyboard` reports `open` (what can be seen is much shorter than the page, or than the screen where an installed app shrinks the page). The footer card and stamp fade out (`Drawer.setCardShown`, 220 ms, back the same way) and the card's top border sits right on the keyboard (`rest: drawer.cardTop()`), so the text box keeps the card's 12 px gap under it.
+- **ASKING pinned:** with nothing said, it sits 12 px under the top of the chat that can be seen, the header line or the top of the screen, whichever is lower (`Drawer.viewTop()`).
+- Chrome on Android lays its keyboard over the page like an iPhone (it no longer shrinks the page by default), which is why Android saw the lift too.
+
 ## Linking with Trip Sheet in one tap (side branch `blinko-link-apps`, team 2, not live)
 
 On the engine's link tokens (points-engine main: `POST /v1/link/token`, `/v1/link/preview`, `/v1/link/redeem` with `confirm`, `/v1/me/apps`, `DELETE /v1/me/apps/:id`).

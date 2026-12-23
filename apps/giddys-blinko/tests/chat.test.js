@@ -79,3 +79,30 @@ test('the conversation says kindly that chat is not switched on yet, when the ro
   assert.equal((await off.send('hello')).text, C.WORDS.off);
   assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src/config.js'), 'utf8').includes(`url: '${C.DEFAULT_URL}'`), 'the game asks the same address the site does');
 });
+
+test('watchKeyboard: an iPhone keyboard over the text box says how far to lift the panel; Android (the page shrinks) and a computer stay at 0', () => {
+  const vv = { offsetTop: 0, height: 800, on: {}, addEventListener(t, f) { this.on[t] = f; }, removeEventListener(t) { delete this.on[t]; } };
+  const lifts = [], views = [];
+  const keys = C.watchKeyboard({ bottom: () => 780, onLift: (px, v) => { lifts.push(px); views.push(v); }, win: { visualViewport: vv, innerHeight: 800 } });
+  assert.equal(keys.lift, 0, 'nothing covered yet');
+  vv.height = 460; vv.on.resize();   // the keyboard comes up over the lower part of the page
+  assert.equal(keys.lift, 780 + 8 - 460, 'lifted until the box sits 8 px above the keyboard');
+  vv.offsetTop = 40; vv.on.scroll();   // iOS also scrolls what can be seen
+  assert.equal(keys.lift, 780 + 8 - 500);
+  keys.stop();
+  assert.equal(keys.lift, 0, 'stop brings it back down');
+  assert.deepEqual(lifts, [0, 328, 288, 0]);
+  assert.deepEqual(views[1], { top: 0, keyboard: 340, open: true }, 'how much the keyboard covers');
+  assert.deepEqual(views[2], { top: 40, keyboard: 340, open: true }, 'and how far the browser scrolled what can be seen');
+  // an installed app whose page shrinks with the keyboard: nothing covered, but the keyboard is still seen as up (the screen is much taller)
+  const vv2 = { offsetTop: 0, height: 800, on: {}, addEventListener(t, f) { this.on[t] = f; }, removeEventListener(t) { delete this.on[t]; } };
+  const seen2 = [];
+  const win2 = { visualViewport: vv2, innerHeight: 800, screen: { height: 840 } };
+  const k2 = C.watchKeyboard({ bottom: () => 400, onLift: (px, v) => seen2.push([px, v.open]), win: win2 });
+  vv2.height = 470; win2.innerHeight = 470; vv2.on.resize();
+  assert.deepEqual(seen2, [[0, false], [0, true]], 'no lift, keyboard up');
+  k2.stop();
+  assert.equal(vv.on.resize, undefined, 'and stops listening');
+  const none = C.watchKeyboard({ bottom: () => 780, onLift: () => assert.fail('no lift without visualViewport'), win: {} });
+  assert.equal(none.lift, 0); none.stop();
+});
