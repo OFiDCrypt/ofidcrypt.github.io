@@ -1,0 +1,155 @@
+/* Liquidity wallet: redeeming a Giddy Key gift code. One module for every page that redeems
+   (giddys.ca/redeem and the wallet page), so the rules, the server address and the receipt
+   live in one place. It holds no page layout: each page wires its own form to these calls.
+
+   Two ways to redeem a 13-digit code:
+     1. Here, into a Solana wallet: redeemToWallet() asks the giddy-key-swaps server, which
+        holds the Kinnected API key and checks the code with Kinnected. The browser never
+        sees the key; it only checks the code's and the address's format before sending.
+     2. In the Kinnected app: kinnectedRedeemUrl() is the address of Kinnected's own redeem
+        page for that code (Kinnected is owned and operated by GFDevSoft).
+
+   Safety:
+     - Only the live server is called (no local test addresses), with a time limit.
+     - Everything the server sends back is shown as text, never as HTML (renderReceipt).
+     - The transaction link is used only when it is a real Solana signature.
+
+   Exports: REDEEM_URL, isGiftCode, isSolanaAddress, redeemToWallet, kinnectedRedeemUrl,
+            renderReceipt. */
+
+// ---------- settings ----------
+
+/** The giddy-key-swaps redeem endpoint (Railway). It forwards { linkId, destinationWallet } to Kinnected. */
+export const REDEEM_URL = 'https://giddy-key-swaps-production.up.railway.app/api/secure-redeem';
+
+/** Kinnected's own redeem page; the code is added as ?id=. */
+const KINNECTED_REDEEM_PAGE = 'https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html';
+
+/** How long to wait for the server before giving up (milliseconds). */
+const TIMEOUT_MS = 20000;
+
+// Solana addresses and transaction signatures are base58 (no 0, O, I or l).
+const BASE58 = /^[1-9A-HJ-NP-Za-km-z]+$/;
+
+// ---------- checks ----------
+
+/** True when the gift code is exactly 13 digits. */
+export function isGiftCode(code) {
+  return /^\d{13}$/.test(String(code ?? '').trim());
+}
+
+/** True when the text looks like a Solana wallet address (base58, 32 to 44 characters).
+    Where the page has loaded @solana/web3.js, its PublicKey check is used as well. */
+export function isSolanaAddress(address) {
+  const a = String(address ?? '').trim();
+  if (a.length < 32 || a.length > 44 || !BASE58.test(a)) return false;
+  const web3 = globalThis.solanaWeb3;
+  if (web3?.PublicKey) {
+    try { new web3.PublicKey(a); } catch { return false; }
+  }
+  return true;
+}
+
+/** True when the text is a Solana transaction signature (base58, 64 to 88 characters). */
+function isSignature(sig) {
+  return typeof sig === 'string' && sig.length >= 64 && sig.length <= 88 && BASE58.test(sig);
+}
+
+// ---------- way 1: redeem into a wallet ----------
+
+/**
+ * Redeems a gift code into a Solana wallet through the giddy-key-swaps server.
+ * @param {{ code: string, wallet: string, fetch?: typeof fetch }} input  fetch is for tests
+ * @returns {Promise<{ ok: boolean, message: string, amount?: string, token?: string,
+ *                     model?: string, signature?: string, solscanUrl?: string }>}
+ *          Never throws: a failure comes back as { ok: false, message }.
+ */
+export async function redeemToWallet({ code, wallet, fetch: doFetch = globalThis.fetch }) {
+  const linkId = String(code ?? '').trim();
+  const destinationWallet = String(wallet ?? '').trim();
+
+  if (!linkId) return { ok: false, message: 'Please enter a code.' };
+  if (!isGiftCode(linkId)) return { ok: false, message: 'The code must be exactly 13 digits.' };
+  if (!destinationWallet) return { ok: false, message: 'Please enter or add a wallet address.' };
+  if (!isSolanaAddress(destinationWallet)) return { ok: false, message: 'That Solana address is not valid. Please check it and try again.' };
+
+  let data;
+  try {
+    const res = await doFetch(REDEEM_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ linkId, destinationWallet }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    data = await res.json();
+  } catch {
+    return { ok: false, message: 'The redeem service could not be reached. Please try again in a moment.' };
+  }
+
+  if (!data || data.success !== true) {
+    const said = typeof data?.message === 'string' ? data.message : typeof data?.error === 'string' ? data.error : '';
+    return { ok: false, message: said || 'Invalid, expired or used code. Check it or try another.' };
+  }
+
+  const signature = isSignature(data.transaction_hash) ? data.transaction_hash : '';
+  return {
+    ok: true,
+    message: 'Gift redeemed.',
+    amount: data.amount == null ? '' : String(data.amount),
+    token: data.token_name == null ? '' : String(data.token_name),
+    model: data.model == null ? '' : String(data.model),
+    signature,
+    solscanUrl: signature ? `https://solscan.io/tx/${signature}` : '',
+  };
+}
+
+// ---------- way 2: redeem in the Kinnected app ----------
+
+/** Kinnected's redeem page for a code, or '' when the code is not 13 digits. */
+export function kinnectedRedeemUrl(code) {
+  const c = String(code ?? '').trim();
+  if (!isGiftCode(c)) return '';
+  const url = new URL(KINNECTED_REDEEM_PAGE);
+  url.searchParams.set('id', c);
+  return url.toString();
+}
+
+// ---------- receipt ----------
+
+/**
+ * Fills `container` with the receipt rows (Amount, Model, Transaction) as text.
+ * Rows: <div class="redeem-row"><span>label</span><span or a>value</span></div>.
+ * @param {HTMLElement} container
+ * @param {Awaited<ReturnType<typeof redeemToWallet>>} result  a successful result
+ */
+export function renderReceipt(container, result) {
+  const row = (label, value) => {
+    const line = document.createElement('div');
+    line.className = 'redeem-row';
+    const name = document.createElement('span');
+    name.textContent = label;
+    line.append(name, value);
+    return line;
+  };
+  const text = (s) => {
+    const span = document.createElement('span');
+    span.textContent = s || '—';
+    return span;
+  };
+
+  let tx = text('');
+  if (result.solscanUrl) {
+    tx = document.createElement('a');
+    tx.href = result.solscanUrl;
+    tx.target = '_blank';
+    tx.rel = 'noopener';
+    tx.className = 'redeem-tx';
+    tx.textContent = `${result.signature.slice(0, 8)}…${result.signature.slice(-6)}`;
+  }
+
+  container.replaceChildren(
+    row('Amount', text([result.amount, result.token].filter(Boolean).join(' '))),
+    row('Model', text(result.model || 'escrow')),
+    row('Transaction', tx),
+  );
+}

@@ -237,6 +237,9 @@
   </nav>
 
   <!-- Sheets. wallet.js shows each one by setting display to flex and hides it with display none. -->
+  <!-- Redeem sheet: two ways to redeem a 13-digit Giddy Key code, both from liquidity/wallet/redeem.js
+       (the same module giddys.ca/redeem uses): Redeem sends it to the wallet address through the
+       giddy-key-swaps server; Redeem in Kinnected opens it in the Kinnected app. -->
   <div class="wsheet" id="redeem-modal" data-close="redeem" role="dialog" aria-modal="true" aria-labelledby="redeemH">
     <div class="panel">
       <span class="grab"></span>
@@ -247,7 +250,7 @@
         <button type="button" class="textlink" id="manual-address-link" onclick="toggleAddressMode()"><span id="address-mode-text">Use connected wallet</span></button>
         <div id="redeem-message" class="msg" role="status"></div>
         <button type="submit" class="btn btn-primary" id="redeem-submit-btn">Redeem</button>
-        <button type="button" class="btn" onclick="redeemInKinnected()">Redeem in Kinnected</button>
+        <button type="button" class="btn" id="redeem-kinnected-btn">Redeem in Kinnected</button>
         <a href="#" class="textlink" onclick="refreshRedeemModal(); return false;">Start over</a>
       </form>
       <p class="note">Powered by <a href="https://kinnected-links.com">Kinnected</a></p>
