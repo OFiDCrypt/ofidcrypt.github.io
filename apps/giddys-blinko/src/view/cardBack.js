@@ -221,9 +221,10 @@
           stepLight(now);
           if (t < 0.2) { last = now; draw(null); rest = light.amt === 0; sparked = [false, false]; light.cost += (Date.now() - now - light.cost) * 0.2; return; }
         }
-        if (t < 0.2) { if (!rest) { draw(null); rest = true; } sparked = [false, false]; return; }
+        const pace = GB.LiteMode ? GB.LiteMode.pace(scene, 30) : 30;   // Lite mode: CALM redraws less often, OFF leaves the back at rest (a finger still lights it)
+        if (t < 0.2 || (pace === Infinity && !touched)) { if (!rest) { draw(null); rest = true; } sparked = [false, false]; return; }
         rest = false;
-        if (now - last < (touched ? 0 : 30)) return; last = now;
+        if (now - last < (touched ? 0 : pace)) return; last = now;
         const e = (t - 0.2) / 0.8, k = e * (2 - e);   // eases out: the band is in view almost at once and settles at the far corner
         draw(-0.08 + 1.38 * k);
         if (touched) light.cost += (Date.now() - now - light.cost) * 0.2;
