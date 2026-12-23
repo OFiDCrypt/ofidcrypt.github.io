@@ -179,6 +179,15 @@ export function mount({ anchor, fetch } = {}) {
   });
 
   // ---------- opening and closing ----------
+  // Where the text box's bottom sits once the drawer is open and not lifted: its place on screen, less the keyboard lift and
+  // less how far the drawer still is from open while it slides. The keyboard watch first measures as the drawer starts to
+  // slide up; measured there, a phone with no keyboard up (iPhone, no scroll bar to set off a second look) kept the drawer
+  // lifted by its own height, floating up the page. Madden's recording, Dec 23 19:20 UTC.
+  const restingBottom = () => {
+    const lift = parseFloat(el.style.getPropertyValue("--lift")) || 0;
+    const slide = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 || 0;
+    return form.getBoundingClientRect().bottom - lift - slide;
+  };
   const fit = () => { if (anchor) el.style.setProperty("--tabs-h", Math.round(anchor.getBoundingClientRect().height) + "px"); };
   let keys = null, open = false;
   const set = (on) => {
@@ -192,7 +201,7 @@ export function mount({ anchor, fetch } = {}) {
     if (on) {
       talk.checkService(); // a GET, never a question: free, counts against no limit
       // a phone keyboard over the page: lift the drawer so the text box stays in view (shared core)
-      keys = Core.watchKeyboard({ bottom: () => form.getBoundingClientRect().bottom - (parseFloat(el.style.getPropertyValue("--lift")) || 0), onLift: (px) => el.style.setProperty("--lift", px + "px") });
+      keys = Core.watchKeyboard({ bottom: restingBottom, onLift: (px) => el.style.setProperty("--lift", px + "px") });
       setTimeout(() => input.focus({ preventScroll: true }), 360);
     } else {
       keys?.stop(); keys = null;
