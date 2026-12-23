@@ -31,8 +31,34 @@ export const absUrl = (src) => (/^https?:\/\//i.test(src) ? src : `${SITE}/${src
 // The full publish time when the post has one (2026-12-19T14:05-07:00), otherwise the day.
 export const isoStamp = (meta) => (meta.time ? `${meta.date}T${meta.time}${meta.zone || ''}` : meta.date);
 // The date (and time) as shown on a post.
+// Times show on British Columbia's clock, named "Pacific Time", whatever zone the post was written in (Madden asked
+// for Pacific, Dec 23, 2026). BC has kept the clock at UTC-7 all year since March 2026, so "PST" (UTC-8, still used
+// in the US) would be an hour off, and browsers call BC's clock "PDT" or "MST"; the plain name avoids both.
+// A post keeps the time and zone it was saved with; only the way it is shown changes. Change these two lines to
+// show another zone (an empty SHOW_ZONE_NAME shows the browser-style short name, such as PST).
+export const SHOW_ZONE = 'America/Vancouver';
+export const SHOW_ZONE_NAME = 'Pacific Time';
+// The day, time (HH:MM) and zone name a post with a time shows, in SHOW_ZONE. Null when the post's own zone is
+// unknown, so the time can't be moved; it then shows as it was saved.
+export function shownTime(meta, zone = SHOW_ZONE) {
+  if (!meta.time || !meta.zone) return null;
+  const at = new Date(`${meta.date}T${meta.time}:00${meta.zone}`);
+  if (Number.isNaN(at.getTime())) return null;
+  // From BC's change on (Mar 8, 2026, 2 AM PST) the clock is UTC-7, worked out here so an older time zone table
+  // on a build machine can't put it an hour off. Earlier times use the table's BC rules (PST in winter, PDT in summer).
+  if (zone === SHOW_ZONE && at.getTime() >= Date.UTC(2026, 2, 8, 10)) {
+    const bc = new Date(at.getTime() - 7 * 3600e3).toISOString();
+    return { date: bc.slice(0, 10), time: bc.slice(11, 16), name: SHOW_ZONE_NAME || 'MST' };
+  }
+  try {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short' }).formatToParts(at).map((x) => [x.type, x.value]));
+    return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}`, name: zone === SHOW_ZONE && SHOW_ZONE_NAME ? SHOW_ZONE_NAME : parts.timeZoneName };
+  } catch { return null; }
+}
 export function stamp(meta) {
   if (!meta.time) return `<time datetime="${meta.date}">${showDate(meta.date)}</time>`;
+  const t = shownTime(meta);
+  if (t) return `<time datetime="${esc(isoStamp(meta))}">${showDate(t.date)} at ${showTime(t.time)} ${esc(t.name)}</time>`;
   return `<time datetime="${esc(isoStamp(meta))}">${showDate(meta.date)} at ${showTime(meta.time)}${meta.zonename ? ' ' + esc(meta.zonename) : ''}</time>`;
 }
 // A short fingerprint of a post (FNV-1a), written into its page so the editor can tell when a change is live.
@@ -300,7 +326,7 @@ export function postPage(p, n, list) {
   const gallery = p.gallery.length ? `<div class="post-gallery">${p.gallery.map((g) => `<figure><img src="${esc(g)}" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div>` : '';
   const main = `      <p class="crumb"><a href="./">Blog</a></p>
       <h1>${blogInline(p.meta.title)}</h1>
-      <div class="post-head-row"><p class="byline">By OFiDCrypt · ${when}</p>${shareJump()}</div>
+      <div class="post-head-row"><p class="byline"><span class="byline-by">By OFiDCrypt</span><span class="byline-when">${when}</span></p>${shareJump()}</div>
       ${hero}
       <div class="doc-body post-body">
 ${html}
