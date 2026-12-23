@@ -342,16 +342,18 @@
       if (!g || !g.clear || !tk) return;
       this.headingText.setFontSize(u(HEADING_PX) + 'px').setColor(tk.ink);
       const tw = typeof this.headingText.width === 'number' ? this.headingText.width : u(80), th = typeof this.headingText.height === 'number' ? this.headingText.height : u(18);
-      const dot = this.headingDotColor, dw = dot ? u(DOT_PX) + u(DOT_GAP_PX) : 0;
-      const w = tw + dw + 2 * u(HEADING_PAD.x), h = th + u(HEADING_PAD.top) + u(HEADING_PAD.bottom), r = u(HEADING_RADIUS_PX), bw = u(BORDER_PX);
+      // The words sit in the middle of the tab; a dot sits on its own in the left-hand margin, centred there (Tokin, Dec 23: "put the online offline
+      // status text in the centre and move the dot over right on the left space"). The margins grow by the dot's room on both sides so the words stay centred.
+      const dot = this.headingDotColor, mx = u(HEADING_PAD.x) + (dot ? (u(DOT_PX) + u(DOT_GAP_PX)) / 2 : 0);
+      const w = tw + 2 * mx, h = th + u(HEADING_PAD.top) + u(HEADING_PAD.bottom), r = u(HEADING_RADIUS_PX), bw = u(BORDER_PX);
       this.headingSize = { w, h };
       const radius = { tl: r, tr: r, bl: 0, br: 0 };
       g.clear().fillStyle(hexNum(tk.line), 1).fillRoundedRect(-w / 2, 0, w, h + bw, radius);   // the border, as a slightly bigger shape behind
       g.fillStyle(hexNum(tk.card), 1).fillRoundedRect(-w / 2 + bw, bw, w - 2 * bw, h + bw, { tl: Math.max(0, r - bw), tr: Math.max(0, r - bw), bl: 0, br: 0 });
-      this.headingText.setPosition(dw / 2, u(HEADING_PAD.top));   // the dot and the text centred together
+      this.headingText.setPosition(0, u(HEADING_PAD.top));   // the words centred on the tab
       if (this.headingDot.clear) {
         this.headingDot.clear();
-        if (dot) this.headingDot.fillStyle(hexNum(dot), 1).fillCircle(dw / 2 - tw / 2 - u(DOT_GAP_PX) - u(DOT_PX) / 2, u(HEADING_PAD.top) + th / 2, u(DOT_PX) / 2);
+        if (dot) this.headingDot.fillStyle(hexNum(dot), 1).fillCircle(-w / 2 + mx / 2, u(HEADING_PAD.top) + th / 2, u(DOT_PX) / 2);   // the middle of the left margin
       }
       this.placeHeading();
     }
