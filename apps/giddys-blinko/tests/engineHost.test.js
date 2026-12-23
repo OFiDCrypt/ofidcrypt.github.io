@@ -676,3 +676,8 @@ test('SIGN IN WITH EMAIL: a long mixed-case address goes to the account service 
   assert.equal(ui.shown.find(s => s.title === 'Sign in with email').email, true, 'the email prompt asks for an email box');
   assert.equal(ui.shown.find(s => s.title === 'Check your email').digits, true, 'the code prompt asks for a number box');
 });
+
+test('email sign-in ships switched off (Tokin, Dec 23: "Bring it in off"): no account service address in the game config, so the drawer keeps its usual buttons', () => {
+  const GBx = globalThis.GBlinko || require('./helpers').GB;
+  assert.ok(!(GBx.CONFIG.engine && GBx.CONFIG.engine.accountsUrl), 'turning it on is a separate one-line change, on his word');
+});
