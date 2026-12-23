@@ -19,7 +19,8 @@
   // Asking... (Madden, Dec 23: Trip Sheet's active Ask Claude button): while the cursor is in the text box, ASK A QUESTION fades out (0.7 s, ease) and
   // ASKING with three dots fades in (0.7 s, 0.2 s later), the dots jumping one after another in a wave, then a rest, over and over. Back the same way.
   const ASKING_FADE_MS = 700, ASKING_DELAY_MS = 200, DOT_PX = 4, DOT_GAP_PX = 4, DOT_JUMP_PX = 5, DOT_UP_MS = 240, DOT_STEP_MS = 130, DOT_REST_MS = 520;
-  const PIN_MARGIN_PX = 4;   // Asking... pinned this far under the top of the chat that can be seen while a keyboard is up: less than the gap above it, so no line above shows
+  // Giddy's answer (Madden, Dec 23): the dots fade, the bubble grows to the answer, the words type themselves out, then any links fade in
+  const REVEAL_DOTS_MS = 200, REVEAL_GROW_MS = 320, REVEAL_CHIPS_MS = 220, REVEAL_WITHIN_MS = 10000;
   const ONLINE = '#34c759', OFF = '#8e8e93';   // the heading's dot: green while the phone is online, grey when it isn't
 
   class ChatScreen extends GB.OverlayScreen {
@@ -54,52 +55,132 @@
     toEnd() { if (this.drawer && this.drawer.scrollTo) this.drawer.scrollTo(this.drawer.maxScroll || 0); }
 
     build() {
-      const u = n => this.u(n), tk = this.tk || {}, parts = [], maxW = this.cw * BUBBLE_FRACTION;
-      let y = 0;
+      const u = n => this.u(n), tk = this.tk || {}, parts = [], maxW = this.cw * BUBBLE_FRACTION, scene = this.scene;
+      let y = 0, above = 0;
+      this.stopReveal();
+      if (this.typingRow) this.wave(false, this.typingRow);
+      this.typingRow = null;
       this.bubbles = [];
       this.linkChips = [];
       this.talk.items.forEach(item => {
-        const me = item.who === 'me', wrap = maxW - 2 * u(PAD_X);
+        const me = item.who === 'me', wrap = maxW - 2 * u(PAD_X), g = scene.add.graphics();
+        if (item.thinking) {   // Giddy is answering: a small bubble with the three jumping dots (the same wave as ASKING)
+          const s = this.typingSize(), ink = GB.Tokens.num(tk.ink || '#ffffff');
+          this.bubble(g, false, 0, y, s.w, s.h);
+          const row = this.typingRow = this.dotRow(u(PAD_X), y + s.h / 2, ink);
+          parts.push(g, ...row.dots);
+          this.wave(true, row);
+          this.bubbles.push({ item, me: false, typing: true });
+          y += s.h; above = y + u(2);
+          y += u(GAP);
+          return;
+        }
         const t = this.say(0, 0, item.text, { size: 15, wrap, color: me ? 'accInk' : item.note ? 'mut' : 'ink', spacing: 3 });
         const tw = Math.min(wrap, typeof t.width === 'number' && t.width > 0 ? t.width : wrap), th = this.textH(t, u(20));
         const w = tw + 2 * u(PAD_X), h = th + 2 * u(PAD_Y), x = me ? this.cw - w : 0;
-        const g = this.scene.add.graphics(), r = u(RADIUS), tail = u(TAIL);
-        if (me) g.fillStyle(GB.Tokens.num(tk.acc || '#f5c542'), 1).fillRoundedRect(x, y, w, h, { tl: r, tr: r, bl: r, br: tail });
-        else {
-          g.fillStyle(GB.Tokens.num(tk.card || '#1a0f33'), 1).fillRoundedRect(x, y, w, h, { tl: r, tr: r, bl: tail, br: r });
-          g.lineStyle(u(1.5), GB.Tokens.num(tk.line || '#f5c542'), 1).strokeRoundedRect(x, y, w, h, { tl: r, tr: r, bl: tail, br: r });
-        }
+        this.bubble(g, me, x, y, w, h);
         t.setPosition(x + u(PAD_X), y + u(PAD_Y));
         parts.push(g, t);
-        this.bubbles.push({ item, text: t, me });
-        y += h;
+        const b = { item, text: t, me, g, x, y, w, h, chips: [] };
+        this.bubbles.push(b);
+        y += h; above = y + u(2);   // a little past the edge, so no sliver of its line shows once it is scrolled up to the top
         (item.links || []).forEach(l => {   // each link Giddy sends: an outlined chip under its line
           const chip = this.chip(maxW / 2, y + u(6) + u(LINK_H) / 2, maxW, u(LINK_H), l.label, { size: 13, onClick: () => this.follow(l.url) });
           parts.push(...chip.parts);
           this.linkChips.push(chip);
-          y += u(6) + u(LINK_H);
+          b.chips.push(chip);
+          y += u(6) + u(LINK_H); above = y + u(2);
         });
         y += u(GAP);
+        if (!me && item.at && !this.revealed.has(item)) { this.revealed.add(item); if (Date.now() - item.at < REVEAL_WITHIN_MS) this.reveal(b); }
       });
       // ASK A QUESTION: a tap turns the footer button into the text box; while the cursor is in it, the chip says ASKING with its jumping dots
       this.askChip = this.chip(this.cw / 2, y + u(4) + u(ASK_H) / 2, this.cw, u(ASK_H), this.words.ask, { on: !this.talk.busy, size: 13, onClick: () => this.ask() });
       this.askTop = y + u(4);
+      this.askAbove = above;   // the underside of whatever sits just above ASK A QUESTION (the newest bubble or link), its line included
       parts.push(...this.askChip.parts, ...this.askingParts(this.askChip));
       this.contentH = y + u(4) + u(ASK_H);
       return parts;
     }
 
+    get revealed() { return this._revealed || (this._revealed = new WeakSet()); }
+
+    /** A chat bubble into g: Giddy's on the left (the card colour with the theme's line), the player's on the right in the accent, a small tail at the bottom. */
+    bubble(g, me, x, y, w, h) {
+      const tk = this.tk || {}, r = this.u(RADIUS), tail = this.u(TAIL);
+      if (g.clear) g.clear();
+      if (me) { g.fillStyle(GB.Tokens.num(tk.acc || '#f5c542'), 1).fillRoundedRect(x, y, w, h, { tl: r, tr: r, bl: r, br: tail }); return g; }
+      g.fillStyle(GB.Tokens.num(tk.card || '#1a0f33'), 1).fillRoundedRect(x, y, w, h, { tl: r, tr: r, bl: tail, br: r });
+      g.lineStyle(this.u(1.5), GB.Tokens.num(tk.line || '#f5c542'), 1).strokeRoundedRect(x, y, w, h, { tl: r, tr: r, bl: tail, br: r });
+      return g;
+    }
+
+    /** The small bubble Giddy shows while answering: three dots wide, one line tall. */
+    typingSize() {
+      const u = n => this.u(n), r = u(DOT_PX) / 2, gap = u(DOT_GAP_PX);
+      return { w: 2 * u(PAD_X) + 3 * 2 * r + 2 * gap, h: 2 * u(PAD_Y) + u(20) };
+    }
+
+    /** Three dots in a row, the first centred `r` right of `left`, on the line `base` (the same dots as ASKING's). */
+    dotRow(left, base, ink) {
+      const r = this.u(DOT_PX) / 2, gap = this.u(DOT_GAP_PX);
+      const dots = [0, 1, 2].map(i => { const d = this.scene.add.graphics(); d.fillStyle(ink, 1).fillCircle(0, 0, r); d.setPosition(left + r + i * (2 * r + gap), base); return d; });
+      return { dots, y: base, all: dots };
+    }
+
+    /**
+     * Giddy's answer comes in where the dots were: the dots fade out (0.2 s) while the bubble grows from the dots' size to the answer's (0.32 s, the core
+     * curve), then the words type themselves out at the shared core's pace (GiddyChatCore.typed), then any link chips fade in. With Motion effects off
+     * it is all there at once.
+     */
+    reveal(b) {
+      const scene = this.scene, u = n => this.u(n);
+      if (!GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) return;
+      const Core = globalThis.GiddyChatCore, full = String(b.item.text || ''), s0 = this.typingSize(), ink = GB.Tokens.num((this.tk || {}).ink || '#ffffff');
+      const row = this.dotRow(b.x + u(PAD_X), b.y + s0.h / 2, ink);
+      row.dots.forEach(d => this.layer.add(d));
+      this.wave(true, row);
+      b.text.setText('');
+      b.chips.forEach(c => c.parts.forEach(o => o.setAlpha(0)));
+      const ease = GB.Drawer.ease || (v => v), typeMs = Core && Core.typingMs ? Core.typingMs(full) : 0;
+      const run = this.revealRun = { ms: 0, row, b }, total = REVEAL_GROW_MS + typeMs + REVEAL_CHIPS_MS;
+      const pose = () => {
+        const ms = run.ms, g = ease(Math.min(1, ms / REVEAL_GROW_MS));
+        this.bubble(b.g, false, b.x, b.y, s0.w + (b.w - s0.w) * g, s0.h + (b.h - s0.h) * g);
+        row.dots.forEach(d => d.setAlpha(Math.max(0, 1 - ms / REVEAL_DOTS_MS)));
+        const typed = ms <= REVEAL_GROW_MS ? 0 : Core && Core.typed ? Core.typed(full, ms - REVEAL_GROW_MS) : full.length;
+        b.text.setText(full.slice(0, typed));
+        const c = Math.max(0, Math.min(1, (ms - REVEAL_GROW_MS - typeMs) / REVEAL_CHIPS_MS));
+        b.chips.forEach(ch => ch.parts.forEach(o => o.setAlpha(c)));
+      };
+      pose();
+      scene.tweens.add({ targets: run, ms: total, duration: total, ease: 'Linear', onUpdate: pose, onComplete: () => this.stopReveal() });
+    }
+
+    /** Finish an answer that is still typing: everything shown at once (a rebuild, the drawer going, or the end of the reveal). */
+    stopReveal() {
+      const run = this.revealRun, scene = this.scene;
+      if (!run) return;
+      this.revealRun = null;
+      if (scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(run);
+      this.wave(false, run.row);
+      run.row.dots.forEach(d => { if (d.destroy) d.destroy(); });
+      const b = run.b;
+      this.bubble(b.g, false, b.x, b.y, b.w, b.h);
+      b.text.setText(String(b.item.text || ''));
+      b.chips.forEach(ch => ch.parts.forEach(o => o.setAlpha(1)));
+    }
+
     /** ASKING and its three dots, centred where the ask button's label is, shown in place of it while the cursor is in the text box (setAsking). */
     askingParts(chip) {
       const u = n => this.u(n), x = chip.label.x, y = chip.label.y, col = chip.on ? 'accInk' : 'ink';
-      if (this.dotRun && this.scene.tweens && this.scene.tweens.killTweensOf) this.scene.tweens.killTweensOf(this.dotRun);
+      if (this.askingRow) this.wave(false, this.askingRow);
       const word = this.say(0, y, this.words.asking || 'ASKING', { size: 13, bold: true, ox: 0, oy: 0.5, color: col });
       const r = u(DOT_PX) / 2, gap = u(DOT_GAP_PX), ink = GB.Tokens.num((this.tk || {})[col] || '#ffffff');
-      const dots = [0, 1, 2].map(() => { const d = this.scene.add.graphics(); d.fillStyle(ink, 1).fillCircle(0, 0, r); return d; });
       const ww = typeof word.width === 'number' ? word.width : u(56), left = x - (ww + gap + 3 * 2 * r + 2 * gap) / 2, base = y + u(3);   // the dots sit on the word's baseline
       word.setPosition(left, y);
-      dots.forEach((d, i) => d.setPosition(left + ww + gap + r + i * (2 * r + gap), base));
-      this.askingRow = { word, dots, y: base, all: [word, ...dots] };
+      const row = this.dotRow(left + ww + gap, base, ink);
+      this.askingRow = { word, dots: row.dots, y: base, all: [word, ...row.dots] };
       const t = this.askingT = this.focused ? 1 : 0;   // a rebuild (a new line came in) keeps where it was, with no fade
       chip.label.setAlpha(1 - t);
       this.askingRow.all.forEach(o => o.setAlpha(t));
@@ -130,12 +211,12 @@
         onComplete: () => { if (this.fadeRun === run) this.fadeRun = null; end(); } });
     }
 
-    /** The three dots jumping one after another (a wave), then a rest, over and over; still with Motion effects off. */
-    wave(on) {
-      const scene = this.scene, a = this.askingRow;
-      if (this.dotRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.dotRun);
-      this.dotRun = null;
+    /** A row of three dots jumping one after another (a wave), then a rest, over and over (ASKING's by default); still with Motion effects off. */
+    wave(on, a = this.askingRow) {
+      const scene = this.scene;
       if (!a) return;
+      if (a.run && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(a.run);
+      a.run = null;
       const lift = this.u(DOT_JUMP_PX), cycle = 2 * DOT_STEP_MS + 2 * DOT_UP_MS + DOT_REST_MS;
       const pose = ms => a.dots.forEach((d, i) => {
         const v = (ms - i * DOT_STEP_MS) / (2 * DOT_UP_MS);   // 0..1 while this dot is up and back
@@ -143,14 +224,14 @@
       });
       pose(-1);
       if (!on || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) return;
-      const run = this.dotRun = { ms: 0 };
+      const run = a.run = { ms: 0 };
       scene.tweens.add({ targets: run, ms: cycle, duration: cycle, ease: 'Linear', repeat: -1, onUpdate: () => pose(run.ms) });
     }
 
     /**
-     * The keyboard changed: the game moved up by `px` page pixels (an iPhone; 0 on Android), view = { seenTop (game units), open }. With a keyboard up
-     * and nothing said yet, the ASKING button would be cut off at the top of the screen, so the drawer's body slides down until it sits just under the
-     * top of what can be seen; once there are lines in the chat, or the keyboard goes, it slides back.
+     * The keyboard changed: the game moved up by `px` page pixels (where the keyboard lies over the page), view = { seenTop (game units), open }. With a
+     * keyboard up, the body slides until the newest bubble's underside sits at the top of the chat that can be seen, so ASKING is in full view under its
+     * own gap, empty chat or not (Madden, Dec 23); when the keyboard goes, it slides back.
      */
     lifted(px, view = {}) {
       this.lift = px;
@@ -162,12 +243,12 @@
     pin() {
       const drawer = this.drawer, v = this.view || {};
       if (!drawer || !drawer.shiftBody) return;
-      const empty = !this.talk.said.length;
-      if (!v.open || !empty || this.askTop === undefined) { if (drawer.shift) drawer.shiftBody(0); return; }
-      // the top of the chat that can be seen: the header line, or the top of the screen once the header has moved up out of sight
+      if (!v.open || this.askAbove === undefined) { if (drawer.shift) drawer.shiftBody(0); return; }
+      // the top of the chat that can be seen: the header line, or the top of the screen once the header has moved up out of sight. The underside of
+      // the newest bubble (or link) above ASK A QUESTION goes right there, so ASKING sits at the top with its own gap above it and no line showing.
       const g = drawer.g || {}, top = Math.max(Number(v.seenTop) || 0, drawer.viewTop ? drawer.viewTop() : 0);
-      const chipTop = (drawer.panel ? drawer.panel.y : 0) + (g.headH || 0) + (g.pad || 0) - (drawer.scroll || 0) + this.askTop;
-      drawer.shiftBody(Math.max(0, Math.round(top + this.u(PIN_MARGIN_PX) - chipTop)));
+      const at = (drawer.panel ? drawer.panel.y : 0) + (g.headH || 0) + (g.pad || 0) - (drawer.scroll || 0) + this.askAbove;
+      drawer.shiftBody(Math.round(top - at));
     }
 
     /**
@@ -226,7 +307,7 @@
     }
 
     /** The drawer is away or shows another screen: put the text box away with it. */
-    release() { if (this.box) this.box.close(); super.release(); }
+    release() { if (this.box) this.box.close(); this.stopReveal(); if (this.typingRow) this.wave(false, this.typingRow); super.release(); }   // nothing keeps moving behind a closed drawer
     close() { if (this.box) this.box.close(); super.close(); }
 
     /** A link from Giddy (always https; the core drops anything else) opens in a new tab. */

@@ -1698,7 +1698,7 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
     assert.ok(chat.askingRow.all.every(o => o.alpha === 1), 'ASKING and its dots faded in');
     const fades = scene.tweenLog.filter(t => t.duration === 900);
     assert.ok(fades.length > 0, 'the fade runs 0.7 s plus the 0.2 s delay, as on Trip Sheet');
-    assert.ok(scene.tweenLog.some(t => t.repeat === -1 && t.targets === chat.dotRun), 'the dots keep jumping in a wave');
+    assert.ok(scene.tweenLog.some(t => t.repeat === -1 && t.targets === chat.askingRow.run), 'the dots keep jumping in a wave');
     // an iPhone keyboard: the game moved up 300 page px; with nothing said yet, ASKING slides down into view
     assert.ok(box.o.rest, 'the footer card\'s top border is the line that sits on the keyboard');
     assert.equal(box.o.rest(), L.cardTop());
@@ -1710,8 +1710,8 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
     const tight = L.u(2) + L.u(12) + L.u(44) + L.u(12);
     assert.ok(Math.abs(L.g.footH - tight) < 0.01, 'only the line, the button and the card\'s gap under it are left, so the box sits low');
     assert.ok(refreshed > 0, 'the box follows the button as it moves');
-    chat.lifted(0, { seenTop: 0, open: true });   // a keyboard up but nothing moved (the header still shows): ASKING already sits under it
-    assert.equal(L.shift, 0, 'no slide needed');
+    chat.lifted(0, { seenTop: 0, open: true });   // a keyboard up but nothing moved (the header still shows): ASKING goes up to the header line
+    assert.ok(Math.abs(L.panel.y + L.g.headH + L.g.pad - L.scroll + L.shift + chat.askAbove - L.viewTop()) <= 1, 'the greeting\'s underside at the header line, ASKING right under it');
     chat.lifted(0, { seenTop: 0, open: false });
     assert.equal(L.shift, 0, 'and back once the keyboard goes');
     assert.equal(L.cardAlpha, 1, 'the card comes back');
@@ -1740,8 +1740,27 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
     box.o.onSend('how do I win?'); box.close();
     assert.equal(L.morphT, 0, 'back to the CHAT button');
     assert.equal(L.headingT, 0, 'and the heading goes back down');
+    // while Giddy answers: a small bubble with the three jumping dots
+    assert.ok(chat.bubbles[chat.bubbles.length - 1].typing, 'the typing bubble');
+    assert.equal(chat.typingRow.dots.length, 3);
+    assert.ok(scene.tweenLog.some(t => t.repeat === -1 && t.targets === chat.typingRow.run), 'its dots jump in the same wave');
+    const before = scene.tweenLog.length;
     await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
     assert.deepEqual(chat.bubbles.map(b => [b.item.text, b.me]), [[W.hello, false], ['how do I win?', true], ['Tap the sky to drop a ball.', false]]);
+    const C = globalThis.GiddyChatCore, answer = 'Tap the sky to drop a ball.';
+    assert.ok(scene.tweenLog.slice(before).some(t => t.duration === 320 + C.typingMs(answer) + 220), 'the answer grows out of the dots, types itself out, then its links fade in');
+    assert.equal(chat.bubbles[2].text.text, answer, 'all of it shows at the end');
+    assert.ok(chat.linkChips[0].parts.every(o => o.alpha === 1));
+    assert.equal(C.typed(answer, 0), 0); assert.equal(C.typed(answer, C.typingMs(answer)), answer.length);
+    assert.ok(C.typed(answer, C.typingMs(answer) / 2) > 0 && C.typed(answer, C.typingMs(answer) / 2) < answer.length, 'a moderate typewriter pace');
+    assert.ok(C.typingMs('x'.repeat(2000)) <= C.TYPE_MAX_MS, 'a long answer never takes too long');
+    // asking again with a keyboard up: the newest line's underside goes to the top of the chat that can be seen, ASKING under its own gap
+    chat.lifted(200, { seenTop: 260, open: true });
+    const at = L.panel.y + L.g.headH + L.g.pad - L.scroll + L.shift + chat.askAbove;
+    assert.ok(Math.abs(at - 260) <= 1, 'the newest bubble\'s underside sits right at the top');
+    assert.ok(chat.askTop > chat.askAbove, 'with the gap between it and ASKING kept');
+    chat.lifted(0, { seenTop: 0, open: false });
+    assert.equal(L.shift, 0);
     assert.equal(chat.linkChips.length, 1);
     press(chat.linkChips[0].hit);
     assert.deepEqual(opened, ['https://GiddysBlinko.com/']);
