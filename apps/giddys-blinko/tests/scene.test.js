@@ -1675,7 +1675,8 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
   // ASK A QUESTION (and the CHAT button) turn the button into the text box; sending turns it back and the answer comes in
   let box = null;
   const realOpen = GB.ChatInput.open;
-  GB.ChatInput.open = o => { box = Object.assign({ open: true, close() { if (this.open) { this.open = false; o.onClose(); } } }, { o }); return box; };
+  let refreshed = 0;
+  GB.ChatInput.open = o => { box = Object.assign({ open: true, refresh() { refreshed++; }, close() { if (this.open) { this.open = false; o.onClose(this.typed || ''); } } }, { o }); return box; };
   chat.talk.fetch = async () => ({ ok: true, status: 200, json: async () => ({ success: true, reply: 'Tap the sky to drop a ball.', links: [{ label: 'Help', url: 'https://GiddysBlinko.com/' }] }) });
   const opened = [];
   chat.opts.open = url => opened.push(url);
@@ -1705,11 +1706,31 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
     assert.ok(L.shift > 0, 'the body slides down so ASKING sits at the top of what can be seen');
     assert.equal(L.cardAlpha, 0, 'the footer card fades out while the keyboard is up');
     assert.ok(L.card.parts.every(o => o.alpha === 0) && L.stamp.alpha === 0, 'the card and the stamp');
+    assert.equal(L.compactT, 1, 'and the footer slides down');
+    const tight = L.u(2) + L.u(12) + L.u(44) + L.u(12);
+    assert.ok(Math.abs(L.g.footH - tight) < 0.01, 'only the line, the button and the card\'s gap under it are left, so the box sits low');
+    assert.ok(refreshed > 0, 'the box follows the button as it moves');
     chat.lifted(0, { seenTop: 0, open: true });   // a keyboard up but nothing moved (the header still shows): ASKING already sits under it
     assert.equal(L.shift, 0, 'no slide needed');
     chat.lifted(0, { seenTop: 0, open: false });
     assert.equal(L.shift, 0, 'and back once the keyboard goes');
     assert.equal(L.cardAlpha, 1, 'the card comes back');
+    assert.equal(L.compactT, 0, 'and the footer with it');
+    // a tap on empty chat space puts the box away and keeps what was typed; ASK A QUESTION and the button it sits on keep it up
+    const taps = scene.inputHandlers.pointerdown;
+    taps({ x: 10, y: 10 }, [chat.askChip.hit]);
+    assert.ok(box.open, 'ASK A QUESTION keeps it');
+    taps({ x: 10, y: 10 }, [L.backHit]);
+    assert.ok(box.open, 'the button under it keeps it');
+    box.typed = 'how do I';
+    const first = box;
+    taps({ x: 10, y: 10 }, []);
+    assert.ok(!first.open, 'a tap anywhere else puts it away');
+    assert.equal(L.morphT, 0, 'the CHAT button is back');
+    assert.equal(chat.askChip.label.alpha, 1, 'and ASK A QUESTION');
+    press(chat.askChip.hit);
+    assert.equal(box.o.value, 'how do I', 'what was typed comes back');
+    box.o.onFocus(true);
     box.o.onFocus(false);
     assert.equal(chat.askChip.label.alpha, 1, 'ASK A QUESTION is back');
     assert.ok(chat.askingRow.all.every(o => o.alpha === 0));
