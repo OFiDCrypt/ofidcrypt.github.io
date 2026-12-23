@@ -44,7 +44,7 @@
       hero: null,
       avatar: null,
       heroBase: null,
-      ball: 'assets/shared/items/ball_main.png',
+      ball: 'assets/shared/items/ball_main.webp',
       bar: null,
       platform: null,
       spike: null,

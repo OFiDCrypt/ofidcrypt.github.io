@@ -24,7 +24,7 @@
     // The still hero.png stays as the fallback. yOffset nudges the feet onto the ground line.
     animations: {
       hero: {
-        path: 'assets/themes/giddy/hero_sheet.png', frameWidth: 256, frameHeight: 256, displaySize: 76, yOffset: -9,
+        path: 'assets/themes/giddy/hero_sheet.webp', frameWidth: 256, frameHeight: 256, displaySize: 76, yOffset: -9,
         hand: { x: -106, y: -28 },   // where the raised hand is, in sheet pixels from the frame centre (arm-up side faces left)
         clips: {
           idle: { start: 0, end: 27, fps: 12, repeat: -1 },      // a glance and a blink, played forward then back so it loops with no ball in view
@@ -52,16 +52,16 @@
 
     images: {
       ...GB.sharedImages,   // coins, cards, sheep and the chest are the same in every theme (see src/config.js)
-      background: 'assets/themes/giddy/background.png',
+      background: 'assets/themes/giddy/background.webp',
       skyZone: null,
-      ground: 'assets/themes/giddy/ground.png',
+      ground: 'assets/themes/giddy/ground.webp',
       stage: null,
-      hero: 'assets/themes/giddy/hero.png',
-      avatar: 'assets/themes/giddy/avatar.png',
+      hero: 'assets/themes/giddy/hero.webp',
+      avatar: 'assets/themes/giddy/avatar.webp',
       heroBase: null,
-      ball: 'assets/themes/giddy/ball.png',
+      ball: 'assets/themes/giddy/ball.webp',
       bar: null,
-      platform: 'assets/themes/giddy/platform.png',
+      platform: 'assets/themes/giddy/platform.webp',
       spike: null,
     },
   };

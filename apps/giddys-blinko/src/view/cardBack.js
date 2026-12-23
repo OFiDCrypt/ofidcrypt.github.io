@@ -1,6 +1,6 @@
 /**
- * The back of a card, in three layers drawn from the supplied art: a dark card with a gold edge (back_base.png), the holographic hexagon field
- * (back_holo.png) and the Giddy's logo (back_logo.png). At rest the three sit on top of each other and look like cards/back.png.
+ * The back of a card, in three layers drawn from the supplied art: a dark card with a gold edge (back_base.webp), the holographic hexagon field
+ * (back_holo.webp) and the Giddy's logo (back_logo.webp). At rest the three sit on top of each other and look like cards/back.webp.
  *
  * Just before a card turns over, GB.CardBack plays a light show on its back:
  *   'build'  (a card appearing out of nothing, in the corner): the card starts dark, a bright prism-coloured sheen sweeps corner to corner and
@@ -13,7 +13,7 @@
 (function (GB) {
   'use strict';
 
-  const PATHS = { base: 'assets/cards/back_base.png', holo: 'assets/cards/back_holo.png', logo: 'assets/cards/back_logo.png' };
+  const PATHS = { base: 'assets/cards/back_base.webp', holo: 'assets/cards/back_holo.webp', logo: 'assets/cards/back_logo.webp' };
   const KEYS = { base: 'cardback/base', holo: 'cardback/holo', logo: 'cardback/logo' };
   let serial = 0;
 
@@ -76,7 +76,7 @@
     along(u, v) { const a = LINE_DEG * Math.PI / 180, nx = Math.sin(a) * 428, ny = -Math.cos(a) * 600; return ((u - 0.5) * nx + (v - 0.5) * ny) / (Math.abs(nx) + Math.abs(ny)); },
     paths: PATHS,
     sweep: sweepGradient,   // the slanted corner-to-corner gradient the light passes use (also used by view/holoStrip.js)
-    fullPath: 'assets/cards/back_full.png',   // the finished back at 750 x 1050, sharp enough to fill a phone screen
+    fullPath: 'assets/cards/back_full.webp',   // the finished back at 750 x 1050, sharp enough to fill a phone screen
     fullKey: 'cardback/full',
     keys: KEYS,
 

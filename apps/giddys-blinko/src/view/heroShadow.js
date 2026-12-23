@@ -1,4 +1,4 @@
-/** The soft shadow on the ground under a character. One shared picture (assets/shared/shadow.png) serves every theme. */
+/** The soft shadow on the ground under a character. One shared picture (assets/shared/shadow.webp) serves every theme. */
 (function (GB) {
   'use strict';
 

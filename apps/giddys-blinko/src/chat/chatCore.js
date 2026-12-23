@@ -152,6 +152,7 @@
    * the browser has scrolled what can be seen down the page, how much shorter it is than the page, and whether a keyboard is up. It looks again a
    * moment later too, since the page can move after the keyboard does. stop() ends it and brings the lift back to 0.
    */
+  const QUIET_MS = 90, SETTLE_MS = 400;   // a keyboard has finished moving once the page has not reported a change for QUIET_MS (or SETTLE_MS has gone by)
   const KEYBOARD_PX = 120;   // what can be seen is this much shorter than the page: a keyboard is up
 
   function watchKeyboard({ bottom, onLift, margin = 8, win = root } = {}) {
@@ -167,8 +168,18 @@
       if (key !== last) { last = key; lift = next; if (onLift) onLift(lift, view); }
       return lift;
     };
-    // a page can move a moment after the keyboard does (the browser's bars, the game fitting itself again), so look again a little later too
-    const settle = () => { check(); if (win.setTimeout) { win.setTimeout(check, 150); win.setTimeout(check, 650); } };
+    // A keyboard opens over a few hundred milliseconds and the page reports each step. Acting on every step moved the panel in jumps (Madden, Dec 23:
+    // "one motion"), so wait until the reports stop (QUIET_MS, at most SETTLE_MS) and move once; look once more a little later, since the page can
+    // still move after the keyboard has (the browser's bars, the game fitting itself again).
+    let quiet = null, first = 0;
+    const settle = () => {
+      if (!win.setTimeout) { check(); return; }
+      const now = Date.now();
+      if (!quiet) first = now;
+      if (quiet && win.clearTimeout) win.clearTimeout(quiet);
+      const wait = Math.max(0, Math.min(QUIET_MS, SETTLE_MS - (now - first)));
+      quiet = win.setTimeout(() => { quiet = null; check(); win.setTimeout(check, 650); }, wait);
+    };
     if (vv) { vv.addEventListener('resize', settle); vv.addEventListener('scroll', settle); }
     check();
     return {

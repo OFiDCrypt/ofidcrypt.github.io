@@ -277,7 +277,7 @@
 
     /**
      * A phone keyboard is up (true) or gone (false): the footer card and stamp fade out and the footer slides down until only the line, the button and
-     * the card's 12 px gap under it are left, so the button (or the text box it became) sits as low as it can; back the same way, in MORPH_MS on the
+     * the card's 12 px gap under it are left, so the button (or the text box it became) sits as low as it can; back the same way, in SHIFT_MS on the
      * core curve. The body's window grows with it. footWatch, if set, hears every step.
      */
     setCompact(on, animate = true) {
@@ -289,7 +289,7 @@
       if (from === to) return;
       if (!animate || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(to); return; }
       const run = this.compactRun = { t: 0 };
-      scene.tweens.add({ targets: run, t: 1, duration: MORPH_MS, ease: 'Linear', onUpdate: () => pose(from + (to - from) * run.t), onComplete: () => { if (this.compactRun === run) this.compactRun = null; pose(to); } });
+      scene.tweens.add({ targets: run, t: 1, duration: SHIFT_MS, ease: 'Linear', onUpdate: () => pose(from + (to - from) * run.t), onComplete: () => { if (this.compactRun === run) this.compactRun = null; pose(to); } });   // SHIFT_MS, the same as the lift and the slide, so a keyboard moves everything as one
     }
 
     /**
