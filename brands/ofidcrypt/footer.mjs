@@ -50,7 +50,7 @@ export const BRANDS = {
   },
 };
 
-// Static pages and the footer each one gets. Not here: shop.html and wallet.html (team 1's pages), the document
+// Static pages and the footer each one gets. Not here: shop.html (team 1's page), the document
 // viewers (docs/src/viewers.mjs builds them with footerHtml()), and forwarding pages.
 // A list of brands gives the page one footer per brand, the first shown and the rest hidden: 404.html is shown on
 // every domain and its own script shows the footer whose data-brand matches the domain.
@@ -71,6 +71,8 @@ export const PAGES = {
   'promote/client-directory.html': 'ofidcrypt',
   'docs/privacy-policy.html': 'ofidcrypt',
   '404.html': ['ofidcrypt', 'giddys'],
+  // Team 1's page: footer only, on Madden's word (Dec 23, 19:10 UTC); its wallet code, Phantom and Privy parts untouched.
+  'wallet.html': 'giddys',
 };
 
 const ICONS = {

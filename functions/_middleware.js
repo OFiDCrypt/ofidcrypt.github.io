@@ -111,6 +111,7 @@ export const OLD_PAGES = {
   '/game/app-play':                { to: 'https://blinko.giddys.ca/', status: 'decided' },
   '/game/app-play-backup':         { to: 'https://blinko.giddys.ca/', status: 'decided' },          // retired
   '/explore/app-featured-phantom': { to: 'https://docs.ofidcrypt.com/wallets/overview', status: 'decided' },
+  '/docs':                         { to: 'https://docs.ofidcrypt.com/resources/white-papers', status: 'decided' }, // the folder of document viewers; it had no page (404). Madden, 23 Dec 19:10 UTC: "www.ofidcrypt.com/docs/ returns 404"
   '/docs/main':                    { to: 'https://docs.ofidcrypt.com/introduction', status: 'decided' },
   '/docs/ga1':                     { to: 'https://docs.ofidcrypt.com/introduction', status: 'decided' }, // retired
   '/docs/la1':                     { to: 'https://docs.ofidcrypt.com/introduction', status: 'decided' }, // retired
