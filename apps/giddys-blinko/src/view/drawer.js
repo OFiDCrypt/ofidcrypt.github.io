@@ -148,7 +148,9 @@
     layout() {
       const scene = this.scene, u = px => this.u(px), left = this.side === 'left', view = GB.View, cfg = GB.CONFIG;
       const W = Math.min(u(MAX_PX), cfg.width * WIDTH_FRACTION), H = cfg.height + view.extra, bw = u(BORDER_PX), pad = u(PAD_PX);
-      const headH = view.inset + HEAD_U, footH = view.insetBottom + u(FOOT_PX) + u(STAMP_PX) + u(CARD_GAP_PX) + this.card.height(u);
+      const headH = view.inset + HEAD_U, fullFoot = view.insetBottom + u(FOOT_PX) + u(STAMP_PX) + u(CARD_GAP_PX) + this.card.height(u);
+      // with a phone keyboard up (setCompact) the footer keeps only the line, the button and the card's gap under it: the rest slides down out of the way
+      const tight = u(BORDER_PX) + u(PAD_PX) + u(BUTTON_PX) + u(CARD_GAP_PX), footH = fullFoot - (fullFoot - tight) * PANEL_EASE(this.compactT || 0);
       const before = this.g.W;
       this.g = { W, H, bw, pad, headH, footH, viewTop: headH, viewH: Math.max(1, H - headH - footH), x0: left ? pad : bw + pad, cw: W - bw - 2 * pad };
       const g = this.g;
@@ -274,6 +276,23 @@
     viewTop() { return this.panel.y + (this.g.headH || 0); }
 
     /**
+     * A phone keyboard is up (true) or gone (false): the footer card and stamp fade out and the footer slides down until only the line, the button and
+     * the card's 12 px gap under it are left, so the button (or the text box it became) sits as low as it can; back the same way, in MORPH_MS on the
+     * core curve. The body's window grows with it. footWatch, if set, hears every step.
+     */
+    setCompact(on, animate = true) {
+      const scene = this.scene, to = on ? 1 : 0, from = this.compactT || 0;
+      this.setCardShown(!on, animate);
+      if (this.compactRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.compactRun);
+      this.compactRun = null;
+      const pose = v => { this.compactT = v; this.layout(); this.contentChanged(); if (this.footWatch) this.footWatch(); };
+      if (from === to) return;
+      if (!animate || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(to); return; }
+      const run = this.compactRun = { t: 0 };
+      scene.tweens.add({ targets: run, t: 1, duration: MORPH_MS, ease: 'Linear', onUpdate: () => pose(from + (to - from) * run.t), onComplete: () => { if (this.compactRun === run) this.compactRun = null; pose(to); } });
+    }
+
+    /**
      * Fade the footer card and the studio stamp out (false) while a phone keyboard is up, and back in (true), in MORPH_MS on the core curve, the
      * same both ways (Ask Giddy, Madden Dec 23: the text box then sits at the bottom of what can be seen, with the card's gap under it).
      */
@@ -360,7 +379,8 @@
       }
       this.setFoot(screen.footer || null);
       this.shiftBody(0, false);
-      this.setCardShown(true, false);
+      this.footWatch = null;
+      if (this.compactT) this.setCompact(false, false); else this.setCardShown(true, false);
       this.layout();
       this.root.setVisible(true);
       screen.tk = this.tokens; screen.cw = this.g.cw; screen.unit = this.upp;
@@ -410,6 +430,7 @@
       const edge = left ? this.panel.x + W : this.panel.x, tw = this.u(TAB_W_PX), hw = this.u(TAB_HIT_PX), cy = GB.View.centerY();
       this.tab.setPosition(left ? edge + tw / 2 : edge - tw / 2, cy);
       this.tabHit.setPosition(left ? edge + hw / 2 : edge - hw / 2, cy);
+      if (this.footWatch) this.footWatch();   // a page element laid over the footer (Ask Giddy's text box) moves with the drawer
     }
 
     /**
