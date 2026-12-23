@@ -186,14 +186,17 @@
       this.wave(true, row);
       b.text.setText('');
       b.chips.forEach(c => c.parts.forEach(o => o.setAlpha(0)));
-      const ease = GB.Drawer.ease || (v => v), typeMs = Core && Core.typingMs ? Core.typingMs(full) : 0;
+      // the answer laid out in its final lines first (Madden, Dec 23: no word running past the border before it jumps to the next line): typing shows
+      // a growing piece of the already-wrapped text, so each word starts on the line where it ends up
+      const wrapped = typeof b.text.runWordWrap === 'function' ? b.text.runWordWrap(full) : null, lines = typeof wrapped === 'string' ? wrapped : full;
+      const ease = GB.Drawer.ease || (v => v), typeMs = Core && Core.typingMs ? Core.typingMs(lines) : 0;
       const run = this.revealRun = { ms: 0, row, b }, total = REVEAL_GROW_MS + typeMs + REVEAL_CHIPS_MS;
       const pose = () => {
         const ms = run.ms, g = ease(Math.min(1, ms / REVEAL_GROW_MS));
         this.bubble(b.g, false, b.x, b.y, s0.w + (b.w - s0.w) * g, s0.h + (b.h - s0.h) * g);
         row.dots.forEach(d => d.setAlpha(Math.max(0, 1 - ms / REVEAL_DOTS_MS)));
-        const typed = ms <= REVEAL_GROW_MS ? 0 : Core && Core.typed ? Core.typed(full, ms - REVEAL_GROW_MS) : full.length;
-        b.text.setText(full.slice(0, typed));
+        const typed = ms <= REVEAL_GROW_MS ? 0 : Core && Core.typed ? Core.typed(lines, ms - REVEAL_GROW_MS) : lines.length;
+        b.text.setText(lines.slice(0, typed));
         const c = Math.max(0, Math.min(1, (ms - REVEAL_GROW_MS - typeMs) / REVEAL_CHIPS_MS));
         b.chips.forEach(ch => ch.parts.forEach(o => o.setAlpha(c)));
       };

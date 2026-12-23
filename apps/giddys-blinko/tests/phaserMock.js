@@ -54,9 +54,12 @@ function install() {
     };
     scene.make = { graphics: () => makeObject({ generateTexture: (key) => textures.add(key) }) };
     scene.cameras = { main: makeObject() };
-    scene.textures = { exists: key => textures.has(key) || loaded.includes(key) };
-    scene.anims = { made: [], exists(k) { return this.made.includes(k); }, create(c) { this.made.push(c.key); }, generateFrameNumbers: (k, r) => ({ key: k, ...r }) };
-    scene.load = { on: (name, fn) => { scene.loadHandlers = Object.assign(scene.loadHandlers || {}, { [name]: fn }); }, spritesheet: (key, path, cfg) => { loaded.push(key); scene.sheets = (scene.sheets || []).concat({ key, path, cfg }); }, setBaseURL: base => { scene.baseUrl = base; }, image: (key, path) => { loaded.push(key); scene.loadedPaths = (scene.loadedPaths || []).concat(path); } };
+    scene.removedTextures = [];
+    scene.textures = { exists: key => textures.has(key) || loaded.includes(key), remove: key => { textures.delete(key); for (let i = loaded.indexOf(key); i >= 0; i = loaded.indexOf(key)) loaded.splice(i, 1); scene.removedTextures.push(key); } };
+    scene.anims = { made: [], exists(k) { return this.made.includes(k); }, create(c) { this.made.push(c.key); }, remove(k) { this.made = this.made.filter(m => m !== k); }, generateFrameNumbers: (k, r) => ({ key: k, ...r }) };
+    // a load after preload (load.start) arrives at once: its 'complete' handlers run straight away
+    const once = [];
+    scene.load = { on: (name, fn) => { scene.loadHandlers = Object.assign(scene.loadHandlers || {}, { [name]: fn }); }, off() {}, once: (name, fn) => { if (name === 'complete') once.push(fn); }, start: () => { scene.loadStarts = (scene.loadStarts || 0) + 1; once.splice(0).forEach(f => f()); }, spritesheet: (key, path, cfg) => { loaded.push(key); scene.sheets = (scene.sheets || []).concat({ key, path, cfg }); }, setBaseURL: base => { scene.baseUrl = base; }, image: (key, path) => { loaded.push(key); scene.loadedPaths = (scene.loadedPaths || []).concat(path); } };
     scene.inputHandlers = {};
     // several listeners per event, as in Phaser: inputHandlers[event] calls them all
     const lists = {};

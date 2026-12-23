@@ -157,10 +157,16 @@ Madden, Dec 23 03:26 UTC ("This is the best one yet but we need an adjustment"):
 
 ## Smooth lines, ASKING by room, Help row after build 75 (side branch `blinko-chat-smooth`, not live)
 
-Madden's screen recording, Dec 23 03:45 UTC (stills from its first 20 seconds):
+Tokin's screen recording, Dec 23 03:45 UTC (stills from its first 20 seconds):
 - **Smooth lines:** when the chat changes, every line that was there glides to its new place and a new line fades up from 8 px below (`ChatScreen.render` / `settle`, each line keyed so it is found again after a redraw). Timing in the shared core, `GiddyChatCore.MOTION` (260 ms each), on the core curve; Giddy's answer still grows out of the dots instead. Motion effects off: plain redraw.
 - **ASKING by room:** with a keyboard up, while the lines leave room (the first few), the newest line's underside goes to the top of what can be seen and ASKING sits under its gap. Once the lines fill what can be seen, ASKING sits at the bottom of it, just above the Ask Giddy tab, with as many lines as fit above it.
 - **Help:** the "Chat with Giddy" row shows on How to play only; the purple CHAT button stays on every page.
+
+## Typing wrap, one-motion keyboard, slim-down steps 1 and 2 after build 76 (side branch `blinko-chat-wrap-slim`, not live)
+- Typing: Giddy's answer is wrapped to the bubble first and the typewriter reveals the wrapped text, so a word that will end up on the next line starts there (no letters past the border, no jump).
+- Keyboard: `watchKeyboard` in the shared chat core waits until the keyboard stops moving (90 ms quiet, at most 400 ms) before it reports once; the drawer then lifts, scrolls and moves its footer in one 0.32 s motion (`SHIFT_MS`). Trip Sheet's chat core gets the same if it uses `watchKeyboard`.
+- Slim-down 1 (`src/view/themeAssets.js`, `GB.ThemeAssets`): only the chosen character's heavy pictures (hero sheet, background, stage) load at start. Picking another loads its three, keeps the old world on screen as the placeholder, then crossfades in 0.32 s (Motion off = instant); START waits until they are in. The other characters' heavy pictures are let go once the old world is gone. The service worker still caches all of them for offline. `GB.ThemeAssets.fadeIn` is the shared fade for any picture loaded on demand (his rule: nothing pops in).
+- Slim-down 2: 42 game pictures load as lossless WebP (16.1 MB to 10.1 MB). `tools/png-to-webp-lossless.py` makes them and keeps one only if every pixel decodes the same as the PNG. PNGs stay in the repo; app icons and share pictures stay PNG. `tests/slimdown.test.js` checks no game PNG is named, each WebP exists, is lossless and smaller.
 
 ## Linking with Trip Sheet in one tap (side branch `blinko-link-apps`, team 2, not live)
 
