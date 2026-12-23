@@ -329,7 +329,8 @@
     // Ask Giddy, a plug-in: the shared core (src/chat/chatCore.js, also used by the website's sheet) drawn in the left drawer (src/view/chatScreen.js).
     // Set enabled false, or leave the two files out, and the game has no chat. Opened from ASK GIDDY under "?" on the home screen's sync note. The
     // assistant is team 2's (giddy-key-swaps); until it is switched on there, the chat says it isn't on yet.
-    chat: { enabled: true, url: 'https://giddy-key-swaps-production.up.railway.app/api/chat', button: 'ASK GIDDY',
+    // place: sent with each question so the server answers about this game, its points and accounts (team 2's server, Dec 23).
+    chat: { enabled: true, url: 'https://giddy-key-swaps-production.up.railway.app/api/chat', place: 'blinko', button: 'ASK GIDDY',
       footer: { label: 'CHAT', fill: '#7b5bd6', ink: '#ffffff' } },   // the purple CHAT button in CLOSE's place in Help and in the chat (Tokin, Dec 22), the same in every theme
     update: { everyMs: 300000 },   // how often the game looks for a newer build while it is open (the NEW VERSION banner); also on open, on coming to the front and when back online
     loadTimeoutMs: 25000,   // the game must finish loading within this long, else the load error screen (TRY AGAIN) shows

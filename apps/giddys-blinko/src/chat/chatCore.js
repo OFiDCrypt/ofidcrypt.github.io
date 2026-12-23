@@ -37,6 +37,7 @@
     close: 'Close',
     thinking: 'Giddy is thinking\u2026',
     off: "Chat isn't switched on yet. Check back soon. The Help pages have the basics in the meantime.",
+    resting: "Giddy is resting for today. Check back tomorrow. The Help pages have the basics in the meantime.",   // only when the server's own daily-limit answer has no words of its own
     failed: "Giddy couldn't answer just now. Check your connection and try again in a moment.",
     tooLong: `Please keep it to ${MAX_CHARS} characters.`,
     online: 'Online',     // the heading tab over the text box: Giddy's chat service is on and answering (green dot)
@@ -84,11 +85,20 @@
     } catch (e) { return 'offline'; } finally { if (clock !== null) (root.clearTimeout || clearTimeout)(clock); }
   }
 
+  /** A short plain line from the server (its own "resting for today" words), or null. */
+  function serverWords(body) {
+    const pick = [body && body.reply, body && body.message, body && body.error && body.error.message, body && typeof body.error === 'string' ? body.error : null]
+      .find(v => typeof v === 'string' && v.trim() && !/^[a-z0-9_]+$/.test(v.trim()));
+    return pick ? pick.trim().slice(0, 300) : null;
+  }
+
   /**
-   * One question to the server. Resolves { reply, links } or { off: true } (switched off) or rejects (no answer).
-   * The text is trimmed and checked here too, so the server never gets an empty or over-long message.
+   * One question to the server. Resolves { reply, links }, { off: true } (switched off), { limit: true, text } (the server says this visitor or
+   * everyone has reached a limit, e.g. 50 a day each, 300 a day in all, 6 a minute: its own words when it sends some) or rejects (no answer).
+   * The text is trimmed and checked here too, so the server never gets an empty or over-long message. place says which app asked (the game's, the
+   * site's own value), so the server answers about that app; each app's panel supplies it, the core never assumes one.
    */
-  async function ask({ url, enabled, fetch: doFetch, message, sessionId: sid }) {
+  async function ask({ url, enabled, fetch: doFetch, message, sessionId: sid, place }) {
     const text = String(message || '').trim();
     if (!text) throw Object.assign(new Error('empty'), { code: 'empty' });
     if (text.length > MAX_CHARS) throw Object.assign(new Error('too long'), { code: 'too_long' });
@@ -96,11 +106,13 @@
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), WAIT_MS) : null;
     let res;
-    try { res = await doFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, sessionId: sid }), signal: ctrl ? ctrl.signal : undefined }); }
+    try { res = await doFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ message: text, sessionId: sid }, place ? { place: String(place) } : {})), signal: ctrl ? ctrl.signal : undefined }); }
     finally { if (timer) clearTimeout(timer); }
     if (res.status === 404 || res.status === 403 || res.status === 503) return { off: true };   // the route is there only once team 2 switches it on
     let body = null;
     try { body = await res.json(); } catch (e) { body = null; }
+    const code = body && body.error && typeof body.error === 'object' ? String(body.error.code || '') : String((body && (body.code || body.error)) || '');
+    if (res.status === 429 || (body && body.limited === true) || /limit|resting|quota|cap/i.test(code)) return { limit: true, text: serverWords(body) };
     if (!res.ok || !body || body.success === false || typeof body.reply !== 'string') {
       if (body && body.error && /disabled|not enabled|off/i.test(String(body.error.code || body.error.message || body.error))) return { off: true };
       throw Object.assign(new Error('no answer'), { status: res.status });
@@ -160,9 +172,12 @@
       const started = Date.now();
       let item;
       try {
-        const r = await ask({ url: this.opts.url, enabled: this.opts.enabled !== false, fetch: this.fetch, message: text, sessionId: sessionId(this.store, this.opts.rand) });
-        item = r.off ? { who: 'giddy', text: this.words.off, note: true } : { who: 'giddy', text: r.reply, links: r.links };
-        this.setService(r.off ? 'offline' : 'online');   // a question's own answer says it too, at no extra cost
+        const r = await ask({ url: this.opts.url, enabled: this.opts.enabled !== false, fetch: this.fetch, message: text, sessionId: sessionId(this.store, this.opts.rand), place: this.opts.place });
+        if (r.limit) item = { who: 'giddy', text: r.text || this.words.resting, note: true };   // the service is on, just resting: the dot stays as it is
+        else {
+          item = r.off ? { who: 'giddy', text: this.words.off, note: true } : { who: 'giddy', text: r.reply, links: r.links };
+          this.setService(r.off ? 'offline' : 'online');   // a question's own answer says it too, at no extra cost
+        }
       } catch (e) {
         // No answer at all while the device is online: most likely the route is not switched on yet (it answers nothing until then), so say that kindly.
         const online = !(root.navigator && root.navigator.onLine === false);
@@ -246,7 +261,7 @@
     return all <= 0 || ms >= all ? n : Math.max(0, Math.min(n, Math.floor(n * ms / all)));
   }
 
-  const GiddyChatCore = { Conversation, ask, serviceStatus, cleanLinks, sessionId, newSessionId, watchKeyboard, typed, typingMs, TYPE_CPS, TYPE_MAX_MS, MOTION, WORDS, MAX_CHARS, DEFAULT_URL };
+  const GiddyChatCore = { Conversation, ask, serviceStatus, serverWords, cleanLinks, sessionId, newSessionId, watchKeyboard, typed, typingMs, TYPE_CPS, TYPE_MAX_MS, MOTION, WORDS, MAX_CHARS, DEFAULT_URL };
   root.GiddyChatCore = GiddyChatCore;
   if (root.GBlinko) root.GBlinko.ChatCore = GiddyChatCore;
 })(globalThis);

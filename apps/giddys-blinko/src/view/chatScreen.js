@@ -24,12 +24,12 @@
   const ONLINE = '#34c759', OFF = '#8e8e93';   // the heading's dot: green while Giddy's chat service answers, grey when it is off or out of reach
 
   class ChatScreen extends GB.OverlayScreen {
-    /** opts: onClose; prompt(words) -> Promise<string|null> (the question box); url, enabled, fetch, storage (for the core); open(url) for a link. */
+    /** opts: onClose; prompt(words) -> Promise<string|null> (the question box); url, enabled, place, fetch, storage (for the core); open(url) for a link. */
     constructor(scene, opts = {}) {
       super(scene, { onClose: opts.onClose });
       this.opts = opts;
       const Core = globalThis.GiddyChatCore;
-      this.talk = new Core.Conversation({ url: opts.url, enabled: opts.enabled, fetch: opts.fetch, storage: opts.storage, rand: opts.rand, minThinkMs: opts.minThinkMs,
+      this.talk = new Core.Conversation({ url: opts.url, enabled: opts.enabled, place: opts.place, fetch: opts.fetch, storage: opts.storage, rand: opts.rand, minThinkMs: opts.minThinkMs,
         onChange: () => { if (this.isOpen) { this.render(); this.pin(); } },
         onService: () => this.showService() });
       this.words = this.talk.words;
