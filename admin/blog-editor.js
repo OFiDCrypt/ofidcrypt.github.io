@@ -6,6 +6,8 @@
 // in the browser to MP4 (H.264, at most 1280 px, about 2.5 Mbit/s) with Mediabunny when the phone can, and get a
 // cover picture, so the post loads only the cover until someone presses play.
 
+import { shareCard } from './share-card.js';
+
 const $ = (sel, el = document) => el.querySelector(sel);
 const MAX_UPLOAD = 95 * 1024 * 1024;
 
@@ -109,7 +111,8 @@ export async function shrinkPicture(file) {
 }
 
 // A cover picture cropped to 16:9. Shows the picture in a 16:9 frame: drag to move it, the slider zooms in.
-// Gives two files: 1600 x 900 for the post and 640 x 360 for the card.
+// Gives three files: 1600 x 900 for the post, 640 x 360 for the card, and the 1200 x 630 JPEG share card
+// (admin/share-card.js) shown when the post's link is shared (null if this browser can't make it).
 export async function cropCover(file, root = document) {
   let bmp;
   try { bmp = await createImageBitmap(file); } catch { throw new Error("This picture can't be read here. Try a JPEG, PNG or WebP picture."); }
@@ -165,8 +168,9 @@ export async function cropCover(file, root = document) {
   };
   const full = await out(1600, 900);
   const small = await out(640, 360);
+  const share = await shareCard(bmp, r).catch(() => null);
   bmp.close?.();
-  return { full, small };
+  return { full, small, share };
 }
 
 // A cover picture from about a quarter second into the video (or a quarter of the way in, for short clips).
@@ -319,7 +323,7 @@ export function start(api, root = document) {
     ui.time.value = p.meta.time || '';
     ui.desc.value = p.meta.description || '';
     ui.body.value = p.md || '';
-    setCover(p.meta.image && /^https:/.test(p.meta.image) ? p.meta.image : '', p.meta.image && !/^https:/.test(p.meta.image) ? p.meta.image : '');
+    setCover(p.meta.image && /^https:/.test(p.meta.image) ? p.meta.image : '', p.meta.image && !/^https:/.test(p.meta.image) ? p.meta.image : '', p.meta.share || '');
     ui.unpublish.hidden = !(p.sha && p.published);
     ui.publish.textContent = !p.sha ? 'Publish' : p.published ? 'Save changes' : 'Publish again';
     ui.state.textContent = !p.sha ? 'New post' : p.published ? 'Published' : 'Not published';
@@ -334,9 +338,11 @@ export function start(api, root = document) {
     window.scrollTo(0, 0);
   }
   let oldCover = '';
-  function setCover(url, keepOld = '') {
+  // share: the cover's share card (shown when the post's link is shared), kept with the cover it was made from.
+  function setCover(url, keepOld = '', share = '') {
     oldCover = keepOld;
     ui.cover.dataset.url = url;
+    ui.cover.dataset.share = share;
     ui.coverImg.hidden = !(url || keepOld);
     ui.coverImg.src = url || (keepOld ? `https://blog.ofidcrypt.com/${keepOld}` : '');
     ui.coverRemove.hidden = !(url || keepOld);
@@ -380,6 +386,12 @@ export function start(api, root = document) {
       const first = firstPicture(ui.body.value);
       if (first && !/^blob:/.test(first)) meta.thumb = smOf(first); else delete meta.thumb;
     }
+    // The share card goes with its cover: a new cover brings its own card, no cover means no card.
+    const share = ui.cover.dataset.share || '';
+    if (share && (cover || oldCover)) meta.share = share; else delete meta.share;
+    // An older post's card (blog/media/share/) shows its title, so a changed title leaves it out; the link then
+    // shows the cover picture instead, until a new cover is picked.
+    if (meta.share && /^media\/share\//.test(meta.share) && meta.title !== String(post.meta.title || '').trim()) delete meta.share;
     if (meta.zonename === '') delete meta.zonename;
     return { meta, md: ui.body.value.replace(/\s+$/, '') };
   }
@@ -553,11 +565,14 @@ export function start(api, root = document) {
       if (file.type === 'image/gif') throw new Error('Use a JPEG, PNG or WebP picture for the cover.');
       const picked = await cropCover(file, root);
       if (!picked) return;
-      const { full, small } = picked;
+      const { full, small, share } = picked;
       showProgress('Uploading the cover picture…', 0);
       const up = await api.upload(full, file.name, {}, (p) => showProgress(`Uploading the cover picture… ${Math.round(p * 100)}%`, p));
       await api.upload(small, file.name, { baseKey: up.key });
-      setCover(up.url);
+      // The share card is extra: if it can't be made or sent, the post still shares with its cover picture.
+      let shareUrl = '';
+      if (share) { try { shareUrl = (await api.upload(share, file.name + '-share')).url || ''; } catch { shareUrl = ''; } }
+      setCover(up.url, '', shareUrl);
       saveDraft();
       say('Cover picture added at 16:9. It shows at the top of the post and on its card.', 'ok');
     } catch (err) { say(err.message, 'bad'); } finally { showProgress(null); }
@@ -566,7 +581,7 @@ export function start(api, root = document) {
   // ----- unsaved work stays on this device -----
   function saveDraft() {
     if (!post) return;
-    const data = { slug: ui.slug.value, title: ui.title.value, date: ui.date.value, time: ui.time.value, desc: ui.desc.value, body: ui.body.value, cover: ui.cover.dataset.url || '', at: Date.now() };
+    const data = { slug: ui.slug.value, title: ui.title.value, date: ui.date.value, time: ui.time.value, desc: ui.desc.value, body: ui.body.value, cover: ui.cover.dataset.url || '', share: ui.cover.dataset.share || '', at: Date.now() };
     try { localStorage.setItem(draftKey(), JSON.stringify(data)); } catch { /* storage full */ }
   }
   async function offerDraft() {
@@ -580,7 +595,7 @@ export function start(api, root = document) {
       if (d.date) ui.date.value = d.date;
       ui.time.value = d.time || '';
       if (!post.sha && d.slug) { ui.slug.value = d.slug; post.slugTouched = true; }
-      if (d.cover) setCover(d.cover);
+      if (d.cover) setCover(d.cover, '', d.share || '');
       grow(); updateZone();
     } else localStorage.removeItem(draftKey());
   }

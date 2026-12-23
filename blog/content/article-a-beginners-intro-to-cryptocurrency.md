@@ -4,6 +4,7 @@ description: "This article was introduced on TikTok 👀 📹 Click here if you 
 date: 2026-03-30
 order: 6
 image: media/article-a-beginners-intro-to-cryptocurrency-1.webp
+share: media/share/article-a-beginners-intro-to-cryptocurrency.jpg
 source: https://blog.ofidcrypt.com/article-a-beginners-intro-to-cryptocurrency
 ---
 

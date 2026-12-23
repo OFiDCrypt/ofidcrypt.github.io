@@ -4,6 +4,7 @@ description: "People often ask, “How does the price of crypto go up?” The tr
 date: 2026-03-30
 order: 5
 image: media/why-crypto-prices-go-up-and-why-its-not-magic-1.webp
+share: media/share/why-crypto-prices-go-up-and-why-its-not-magic.jpg
 source: https://blog.ofidcrypt.com/why-crypto-prices-go-up-and-why-its-not-magic
 ---
 

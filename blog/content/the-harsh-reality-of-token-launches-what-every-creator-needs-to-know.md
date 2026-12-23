@@ -4,6 +4,7 @@ description: "Image Credit: @Grampa1950 on X (Community Member & Creator) Articl
 date: 2025-08-24
 order: 21
 image: media/the-harsh-reality-of-token-launches-what-every-creator-needs-to-know-1.webp
+share: media/share/the-harsh-reality-of-token-launches-what-every-creator-needs-to-know.jpg
 source: https://blog.ofidcrypt.com/the-harsh-reality-of-token-launches-what-every-creator-needs-to-know
 ---
 

@@ -5,6 +5,7 @@ date: 2026-01-02
 order: 15
 source: https://blog.ofidcrypt.com/rebuilding-together-the-rebirth-of-kin-in-one-kin-community
 video: not moved yet
+share: media/share/rebuilding-together-the-rebirth-of-kin-in-one-kin-community.jpg
 ---
 
 In moments of uncertainty, a spark of unity can ignite something greater than any one person or project. Today, we’re proud to introduce the rebirth of Kin through ONE Kin Community—a renewed movement guided by collaboration, optimism, and a shared belief in the untapped potential of Kin.

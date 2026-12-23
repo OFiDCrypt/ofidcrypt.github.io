@@ -4,6 +4,7 @@ description: "This article was introduced on TikTok 👀 📹 Click here if you 
 date: 2026-03-28
 order: 9
 image: media/ep-learn-what-is-solana-1.webp
+share: media/share/ep-learn-what-is-solana.jpg
 source: https://blog.ofidcrypt.com/ep-learn-what-is-solana
 ---
 

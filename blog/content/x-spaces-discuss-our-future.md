@@ -4,6 +4,7 @@ description: "Join our X Community 👇 It’s the home of our X Spaces Series�
 date: 2026-01-02
 order: 16
 image: media/x-spaces-discuss-our-future-1.webp
+share: media/share/x-spaces-discuss-our-future.jpg
 source: https://blog.ofidcrypt.com/x-spaces-discuss-our-future
 ---
 

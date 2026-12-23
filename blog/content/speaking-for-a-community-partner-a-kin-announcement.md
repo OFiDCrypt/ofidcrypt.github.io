@@ -4,6 +4,7 @@ description: "ℹ️ NOTE | Before Reading: Following this announcement, Kin ref
 date: 2025-03-29
 order: 23
 image: media/speaking-for-a-community-partner-a-kin-announcement-1.webp
+share: media/share/speaking-for-a-community-partner-a-kin-announcement.jpg
 source: https://blog.ofidcrypt.com/speaking-for-a-community-partner-a-kin-announcement
 ---
 

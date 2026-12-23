@@ -4,6 +4,7 @@ description: "OFiDCrypt presents to the world for the very first time 🙌 Watch
 date: 2025-09-25
 order: 19
 image: media/an-intro-to-ofidcrypt-epb-the-vision-1.webp
+share: media/share/an-intro-to-ofidcrypt-epb-the-vision.jpg
 source: https://blog.ofidcrypt.com/an-intro-to-ofidcrypt-epb-the-vision
 ---
 

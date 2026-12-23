@@ -4,6 +4,7 @@ description: "In this linked post, we touch on something a little different. ðŸ“
 date: 2024-12-11
 order: 32
 image: media/crypto-vs-bank-system-same-but-different-1.webp
+share: media/share/crypto-vs-bank-system-same-but-different.jpg
 source: https://blog.ofidcrypt.com/crypto-vs-bank-system-same-but-different
 ---
 

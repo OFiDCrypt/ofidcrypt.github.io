@@ -4,6 +4,7 @@ description: "Where it Began For many, hearing “Web 3.0” might feel like spo
 date: 2025-03-18
 order: 30
 image: media/ofidcrypt-evolving-with-web3-1.webp
+share: media/share/ofidcrypt-evolving-with-web3.jpg
 source: https://blog.ofidcrypt.com/ofidcrypt-evolving-with-web3
 ---
 

@@ -16,8 +16,13 @@
   color: var(--ink-soft); font: 500 15px/1 var(--font); cursor: pointer;
 }
 .search-btn:hover { color: var(--ink); border-color: var(--brand); }
-.search-btn span { font-size: 18px; }
-@media (max-width: 420px) { .search-btn { font-size: 0; gap: 0; width: 44px; justify-content: center; padding: 0; } .search-btn span { font-size: 20px; } }
+/* Magnifier: a drawn icon the same weight and size as the other header and lower nav icons (24 px on phones) */
+.search-btn .search-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 420px) {
+  .search-btn { gap: 0; width: 44px; justify-content: center; padding: 0; }
+  .search-btn .search-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .search-btn .search-icon { width: 24px; height: 24px; }
+}
 
 /* Menu sheet on phones: holds the docs menu, so it scrolls */
 .docs-sheet { max-height: calc(100dvh - 61px - env(safe-area-inset-top)); overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }

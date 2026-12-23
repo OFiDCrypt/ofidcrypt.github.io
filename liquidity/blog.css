@@ -3,6 +3,9 @@
 .blog .crumb a { color: inherit; text-decoration: none; }
 .blog .crumb a:hover { text-decoration: underline; }
 .byline { margin-top: 12px; color: var(--ink-muted); font-size: 15px; }
+/* Byline with the small Share button beside it (liquidity/share.css) */
+.post-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-top: 12px; }
+.post-head-row .byline { margin: 0; }
 
 .post-hero { margin: 24px 0 0; }
 .post-hero img, .post-gallery img {

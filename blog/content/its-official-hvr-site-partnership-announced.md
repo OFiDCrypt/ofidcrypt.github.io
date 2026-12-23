@@ -4,6 +4,7 @@ description: "As OFiDCrypt settles in at home within our digital world , we to s
 date: 2025-03-25
 order: 29
 image: media/its-official-hvr-site-partnership-announced-1.webp
+share: media/share/its-official-hvr-site-partnership-announced.jpg
 gallery: media/its-official-hvr-site-partnership-announced-2.webp
 source: https://blog.ofidcrypt.com/its-official-hvr-site-partnership-announced
 ---

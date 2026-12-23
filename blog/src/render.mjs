@@ -5,7 +5,9 @@
 // A post is { slug, meta, gallery, md }. meta comes from the front matter:
 //   title, description, date (YYYY-MM-DD), and optional time (HH:MM, 24-hour), zone (UTC offset like -07:00) and
 //   zonename (MST), order (breaks ties on the same day), image (top picture; also the card and share picture),
-//   thumb (smaller card picture), gallery (more pictures, comma separated), source, video, published (false hides it).
+//   thumb (smaller card picture), share (the 1200 x 630 JPEG share card shown when the post's link is shared; the
+//   blog editor makes one from each new cover, and media/share/<slug>.jpg for the older posts), gallery (more
+//   pictures, comma separated), source, video, published (false hides it).
 // Body: paragraphs (every new line is a line break, as on the old blog), "## " heading, "### " subheading,
 // "> " quote, "- " or "1. " list, and a line with only ![caption](address) for a picture, a video
 // (.mp4/.webm, with ![caption](video.mp4 "poster.webp")) or a YouTube or Vimeo link.
@@ -15,6 +17,7 @@
 import { inline, slug as headingId } from '../../learn/src/markdown.mjs';
 import { appBar } from '../../learn/src/appbar.mjs';
 import { footerHtml } from '../../brands/ofidcrypt/footer.mjs';
+import { shareBar, shareJump } from '../../liquidity/share.mjs';
 
 export const SITE = 'https://blog.ofidcrypt.com';
 const DOCS = 'https://docs.ofidcrypt.com';
@@ -119,6 +122,9 @@ export function body(md, ctx = { prefix: '' }) {
   return { html: out.join('\n'), toc };
 }
 
+// A title as plain text for share tags and share links (Markdown marks and backslashes taken out).
+export const plainTitle = (t) => String(t).replace(/\\([*`\[\]\\])/g, '$1').replace(/\*\*|~~|`/g, '').trim();
+
 export function plainText(md) {
   return md.replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\\([*`\[\]\\])/g, '$1').replace(/\*\*|~~|`|^#+\s*|^>\s?/gm, '').replace(/\s+/g, ' ').trim();
 }
@@ -150,7 +156,7 @@ export function sortPosts(list) {
 }
 
 // Writes a post back to Markdown (the editor saves through this). Values are quoted so any character is safe.
-const FIELDS = ['title', 'description', 'date', 'time', 'zone', 'zonename', 'order', 'image', 'thumb', 'gallery', 'source', 'video', 'published'];
+const FIELDS = ['title', 'description', 'date', 'time', 'zone', 'zonename', 'order', 'image', 'thumb', 'share', 'gallery', 'source', 'video', 'published'];
 export function toMarkdown(meta, md) {
   const keys = [...FIELDS.filter((k) => k in meta), ...Object.keys(meta).filter((k) => !FIELDS.includes(k))];
   const lines = keys.filter((k) => /^\w+$/.test(k) && meta[k] !== undefined && meta[k] !== null && meta[k] !== '').map((k) => {
@@ -173,9 +179,42 @@ function sidebar(list, current) {
   return `<a href="./"${current === '' ? ' aria-current="page"' : ''}>All posts</a>` + years.map(({ y, items }) => `<p class="side-group">${y}</p>${items.map((p) => `<a href="${esc(p.slug)}"${p.slug === current ? ' aria-current="page"' : ''}>${esc(p.meta.title)}</a>`).join('')}`).join('');
 }
 
-function shell({ title, description, url, image, thumb, type, jsonld, current, list, main, toc = [], extraHead = '' }) {
+// The picture a page shows when its link is shared: the post's share card (1200 x 630 JPEG), else its cover or
+// card picture, else the OFiDCrypt share picture. Size and type only where they are known.
+export const DEFAULT_SHARE = 'https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-share.png';
+export function sharePicture({ share, image, thumb } = {}) {
+  if (share) return { url: absUrl(share), width: 1200, height: 630, type: 'image/jpeg' };
+  if (image || thumb) return { url: absUrl(image || thumb) };
+  return { url: DEFAULT_SHARE, width: 1200, height: 630, type: 'image/png' };
+}
+
+// Open Graph and X (Twitter) card tags, so a shared link shows the post's own picture, title and description.
+export function shareTags({ title, description, url, type, pic, published }) {
+  const alt = esc(title);
+  return [
+    `<meta property="og:type" content="${type}">`,
+    '<meta property="og:site_name" content="OFiDCrypt Blog">',
+    '<meta property="og:locale" content="en_CA">',
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(description)}">`,
+    `<meta property="og:url" content="${esc(url)}">`,
+    `<meta property="og:image" content="${esc(pic.url)}">`,
+    ...(pic.type ? [`<meta property="og:image:type" content="${pic.type}">`] : []),
+    ...(pic.width ? [`<meta property="og:image:width" content="${pic.width}">`, `<meta property="og:image:height" content="${pic.height}">`] : []),
+    `<meta property="og:image:alt" content="${alt}">`,
+    ...(published ? [`<meta property="article:published_time" content="${esc(published)}">`, '<meta property="article:author" content="OFiDCrypt">'] : []),
+    '<meta name="twitter:card" content="summary_large_image">',
+    '<meta name="twitter:site" content="@OFiDCrypt">',
+    `<meta name="twitter:title" content="${esc(title)}">`,
+    `<meta name="twitter:description" content="${esc(description)}">`,
+    `<meta name="twitter:image" content="${esc(pic.url)}">`,
+    `<meta name="twitter:image:alt" content="${alt}">`,
+  ].join('\n  ');
+}
+
+function shell({ title, shareTitle = title, description, url, image, thumb, share, published, type, jsonld, current, list, main, toc = [], extraHead = '' }) {
   const tocHtml = toc.length > 1 ? `<nav class="toc" aria-label="On this page"><p class="side-group">On this page</p>${toc.map((x) => `<a href="#${x.id}">${esc(x.text)}</a>`).join('')}</nav>` : '';
-  const share = image ? absUrl(image) : thumb ? absUrl(thumb) : 'https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-share.png';
+  const pic = sharePicture({ share, image, thumb });
   return `<!DOCTYPE html>
 <html lang="en-CA" data-base="./">
 <head>
@@ -186,19 +225,14 @@ function shell({ title, description, url, image, thumb, type, jsonld, current, l
   <meta name="theme-color" content="#0b0616">
   <link rel="canonical" href="${esc(url)}">
   <link rel="alternate" type="application/rss+xml" title="OFiDCrypt Blog" href="feed.xml">
-  <meta property="og:type" content="${type}">
-  <meta property="og:site_name" content="OFiDCrypt Blog">
-  <meta property="og:title" content="${esc(title)}">
-  <meta property="og:description" content="${esc(description)}">
-  <meta property="og:url" content="${esc(url)}">
-  <meta property="og:image" content="${esc(share)}">
-  <meta name="twitter:card" content="summary_large_image">
+  ${shareTags({ title: shareTitle, description, url, type, pic, published })}
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
   <link rel="stylesheet" href="/liquidity/tabs.css">
   <link rel="stylesheet" href="/liquidity/docs.css">
   <link rel="stylesheet" href="/liquidity/blog.css">
+  <link rel="stylesheet" href="/liquidity/share.css">
   <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>${extraHead}
 </head>
 <body class="docs blog">
@@ -210,7 +244,7 @@ function shell({ title, description, url, image, thumb, type, jsonld, current, l
         OFiDCrypt <span class="brand-sub">Blog</span>
       </a>
       <div class="header-tools">
-        <button class="search-btn" type="button" aria-haspopup="dialog" aria-controls="search"><span aria-hidden="true">⌕</span> Search</button>
+        <button class="search-btn" type="button" aria-haspopup="dialog" aria-controls="search"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><span class="search-word">Search</span></button>
         <nav class="nav" aria-label="Main">
           <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>
           <a href="${DOCS}/">Docs</a>
@@ -242,6 +276,7 @@ ${main}
   ${appBar('blog', './')}
   <script src="/liquidity/core.js" defer></script>
   <script src="/liquidity/docs.js" defer></script>
+  <script src="/liquidity/share.js" defer></script>
 </body>
 </html>
 `;
@@ -265,16 +300,18 @@ export function postPage(p, n, list) {
   const gallery = p.gallery.length ? `<div class="post-gallery">${p.gallery.map((g) => `<figure><img src="${esc(g)}" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div>` : '';
   const main = `      <p class="crumb"><a href="./">Blog</a></p>
       <h1>${blogInline(p.meta.title)}</h1>
-      <p class="byline">By OFiDCrypt · ${when}</p>
+      <div class="post-head-row"><p class="byline">By OFiDCrypt · ${when}</p>${shareJump()}</div>
       ${hero}
       <div class="doc-body post-body">
 ${html}
       </div>
       ${gallery}
+      ${shareBar({ url, title: plainTitle(p.meta.title), text: plainTitle(p.meta.title) })}
       <nav class="prev-next" aria-label="More posts">${pn}</nav>
       <p class="doc-meta">First posted ${when} on the OFiDCrypt blog · Questions: <a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>`;
-  const jsonld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.meta.title, description: p.meta.description, datePublished: isoStamp(p.meta), author, publisher: author, mainEntityOfPage: url, url, ...(p.meta.image ? { image: absUrl(p.meta.image) } : {}) };
-  return { html: shell({ title: `${p.meta.title} | OFiDCrypt Blog`, description: p.meta.description, url, image: p.meta.image, thumb: p.meta.thumb, type: 'article', jsonld, current: p.slug, list, main, toc, extraHead: `\n  <meta name="post-rev" content="${rev(p)}">` }), toc };
+  const pics = [p.meta.image, p.meta.share].filter(Boolean).map(absUrl);
+  const jsonld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.meta.title, description: p.meta.description, datePublished: isoStamp(p.meta), author, publisher: author, mainEntityOfPage: url, url, ...(pics.length ? { image: pics.length > 1 ? pics : pics[0] } : {}) };
+  return { html: shell({ title: `${p.meta.title} | OFiDCrypt Blog`, shareTitle: plainTitle(p.meta.title), description: p.meta.description, url, image: p.meta.image, thumb: p.meta.thumb, share: p.meta.share, published: isoStamp(p.meta), type: 'article', jsonld, current: p.slug, list, main, toc, extraHead: `\n  <meta name="post-rev" content="${rev(p)}">` }), toc };
 }
 
 export function indexPage(list, exists = () => true) {

@@ -4,6 +4,7 @@ description: "Following up on our last article about crypto price increases not 
 date: 2025-08-07
 order: 22
 image: media/microeconomies-growing-wealth-without-the-crypto-trading-magic-trick-1.webp
+share: media/share/microeconomies-growing-wealth-without-the-crypto-trading-magic-trick.jpg
 source: https://blog.ofidcrypt.com/microeconomies-growing-wealth-without-the-crypto-trading-magic-trick
 ---
 

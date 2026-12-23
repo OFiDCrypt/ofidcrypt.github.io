@@ -4,6 +4,7 @@ description: "Getting Started & Myth Busting 🔎 In this article, we aim to dem
 date: 2026-03-30
 order: 8
 image: media/ep-learntm-crypto-101-fundamentals-breaking-barriers-1.webp
+share: media/share/ep-learntm-crypto-101-fundamentals-breaking-barriers.jpg
 source: https://blog.ofidcrypt.com/ep-learntm-crypto-101-fundamentals-breaking-barriers
 ---
 

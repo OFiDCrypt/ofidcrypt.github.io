@@ -219,7 +219,7 @@ function template(page, html, toc, { prefix, url, prevNext }) {
         OFiDCrypt <span class="brand-sub">Docs</span>
       </a>
       <div class="header-tools">
-        <button class="search-btn" type="button" aria-haspopup="dialog" aria-controls="search"><span aria-hidden="true">⌕</span> Search</button>
+        <button class="search-btn" type="button" aria-haspopup="dialog" aria-controls="search"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><span class="search-word">Search</span></button>
         <nav class="nav" aria-label="Main">
           <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>
           <a href="https://blog.ofidcrypt.com/">Blog</a>

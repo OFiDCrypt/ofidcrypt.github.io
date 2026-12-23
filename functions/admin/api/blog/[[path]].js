@@ -12,7 +12,7 @@
 // Pages settings on giddys-ofidcrypt (Production):
 //   BLOG_GITHUB_TOKEN  secret: a fine-grained GitHub token for OFiDCrypt/ofidcrypt.github.io only, Contents: Read and write
 //   MEDIA              R2 bucket binding to giddys-media
-//   BLOG_BRANCH        optional, the branch to save posts to (default cloudflare-domains, the production branch)
+//   BLOG_BRANCH        optional, the branch to save posts to (default redesign, the production branch since Dec 22, 2026)
 //   BLOG_REPO          optional (default OFiDCrypt/ofidcrypt.github.io)
 //
 //   GET    posts               every post (published or not): slug, title, date, time, published
@@ -43,7 +43,7 @@ const unb64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s
 function gh(env) {
   const token = env.BLOG_GITHUB_TOKEN;
   const repo = env.BLOG_REPO || 'OFiDCrypt/ofidcrypt.github.io';
-  const branch = env.BLOG_BRANCH || 'cloudflare-domains';
+  const branch = env.BLOG_BRANCH || 'redesign';
   const call = async (path, init = {}) => {
     const res = await fetch(`https://api.github.com${path}`, {
       ...init,
@@ -88,7 +88,7 @@ export function cleanPost(slug, meta = {}, md = '') {
   if (!m.title) throw new Error('The post needs a title.');
   if (!m.description) throw new Error('The post needs a short description.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(m.date || '')) throw new Error('The post needs a date.');
-  for (const k of ['image', 'thumb']) if (m[k] && !/^(https:\/\/|media\/)/.test(m[k])) throw new Error('A cover picture must be an uploaded picture.');
+  for (const k of ['image', 'thumb', 'share']) if (m[k] && !/^(https:\/\/|media\/)/.test(m[k])) throw new Error('A cover picture must be an uploaded picture.');
   const text = toMarkdown(m, md);
   const p = parsePost(text, slug);
   return { text, post: p };

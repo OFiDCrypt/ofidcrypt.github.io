@@ -4,6 +4,7 @@ description: "This article was introduced on TikTok 👀 📹 Click here if you 
 date: 2026-03-30
 order: 7
 image: media/exp-learntm-the-risks-of-meme-coins-1.webp
+share: media/share/exp-learntm-the-risks-of-meme-coins.jpg
 source: https://blog.ofidcrypt.com/exp-learntm-the-risks-of-meme-coins
 ---
 

@@ -4,6 +4,7 @@ description: "We're excited to introduce our Founding Members Plaque, an exclusi
 date: 2025-05-20
 order: 25
 image: media/claim-1-of-160-founding-members-plaques-1.webp
+share: media/share/claim-1-of-160-founding-members-plaques.jpg
 gallery: media/claim-1-of-160-founding-members-plaques-2.webp
 source: https://blog.ofidcrypt.com/claim-1-of-160-founding-members-plaques
 ---

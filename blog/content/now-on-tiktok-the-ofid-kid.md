@@ -4,6 +4,7 @@ description: "Just like magic! Tokin Jr. also known as The OFiD Kid, has made hi
 date: 2026-03-27
 order: 10
 image: media/now-on-tiktok-the-ofid-kid-1.webp
+share: media/share/now-on-tiktok-the-ofid-kid.jpg
 source: https://blog.ofidcrypt.com/now-on-tiktok-the-ofid-kid
 ---
 

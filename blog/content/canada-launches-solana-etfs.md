@@ -4,6 +4,7 @@ description: "Big news for Solana in Canada 🇨🇦 Source: CoinTelegraph (Full
 date: 2025-04-15
 order: 27
 image: media/canada-launches-solana-etfs-1.webp
+share: media/share/canada-launches-solana-etfs.jpg
 gallery: media/canada-launches-solana-etfs-2.webp
 source: https://blog.ofidcrypt.com/canada-launches-solana-etfs
 ---
