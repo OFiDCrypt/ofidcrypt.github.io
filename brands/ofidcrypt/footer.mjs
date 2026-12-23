@@ -8,6 +8,8 @@
 // Social accounts: Madden's list (Dec 23): X, Facebook and LinkedIn only, one account per brand
 // (LinkedIn company/OFiDCrypt and company/giddys_ca confirmed by Madden, 09:42 UTC Dec 23).
 // An account left as null is not shown.
+// No email icon in the social row (Madden, 19:06 UTC Dec 23: it doesn't suit the social buttons, and the email is
+// already on the Questions line at the bottom).
 
 export const BRANDS = {
   giddys: {
@@ -48,8 +50,10 @@ export const BRANDS = {
   },
 };
 
-// Static pages and the footer each one gets. Not here: shop.html and wallet.html (team 1's pages), 404.html (it
-// names the domain it is shown on with its own script), the old-style white paper viewers, and forwarding pages.
+// Static pages and the footer each one gets. Not here: shop.html and wallet.html (team 1's pages), the document
+// viewers (docs/src/viewers.mjs builds them with footerHtml()), and forwarding pages.
+// A list of brands gives the page one footer per brand, the first shown and the rest hidden: 404.html is shown on
+// every domain and its own script shows the footer whose data-brand matches the domain.
 export const NOTES = {
   'pages/kinnected.html': 'Kinnected and Kinnected Links are owned and operated by GFDevSoft. OFiDCrypt is a collaborating partner, and this page presents them on that basis.',
 };
@@ -66,31 +70,32 @@ export const PAGES = {
   'promote.html': 'ofidcrypt',
   'promote/client-directory.html': 'ofidcrypt',
   'docs/privacy-policy.html': 'ofidcrypt',
+  '404.html': ['ofidcrypt', 'giddys'],
 };
 
 const ICONS = {
   x: '<path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.4-7.1L4.7 22H1.6l8.2-9.3L1.3 2h7.1l4.9 6.5L18.9 2zm-1.2 18h1.9L7.4 3.9H5.4L17.7 20z"/>',
   facebook: '<path d="M14.2 8.1V6.3c0-.9.2-1.3 1.5-1.3h1.8V2h-2.8c-3.2 0-4.4 1.6-4.4 4.2v1.9H8v3h2.3V22h3.9V11.1h2.9l.4-3h-3.3z"/>',
   linkedin: '<path d="M5 3.5a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zM3 9.5h4V21H3V9.5zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.3 0-2.9-1.8-2.9s-2.1 1.4-2.1 2.8V21h-4V9.5z"/>',
-  email: '<path d="M3 5.5h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zm.9 2 8.1 5.6 8.1-5.6H3.9zM20 9.4l-7.4 5.1a1 1 0 0 1-1.2 0L4 9.4v7.1h16V9.4z"/>',
 };
 const SOCIAL_NAMES = { x: 'X', facebook: 'Facebook', linkedin: 'LinkedIn' };
 
 const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const icon = (kind) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">${ICONS[kind]}</svg>`;
 
-// The footer's HTML. current: the page's own address, marked in the links; note: an extra line under the © line.
-export function footerHtml(brandKey, { current = '', note = '', indent = '  ' } = {}) {
+// The footer's HTML. current: the page's own address, marked in the links; note: an extra line under the © line;
+// hidden: the footer starts hidden; yearId: false leaves the id off the year (only one footer per page may have it,
+// liquidity/core.js updates every .sf-year).
+export function footerHtml(brandKey, { current = '', note = '', indent = '  ', hidden = false, yearId = true } = {}) {
   const b = BRANDS[brandKey];
   if (!b) throw new Error(`no footer brand "${brandKey}"`);
   const here = (url) => current && url.replace(/\/$/, '') === current.replace(/\/$/, '') ? ' aria-current="page"' : '';
   const social = Object.entries(b.social).filter(([, v]) => v).map(([kind, v]) =>
     `<li><a href="${esc(v.url)}" rel="me noopener" target="_blank" aria-label="${esc(b.name)} on ${SOCIAL_NAMES[kind]}" title="${esc(v.label)}">${icon(kind)}</a></li>`);
-  social.push(`<li><a href="mailto:${esc(b.email)}" aria-label="Email ${esc(b.email)}" title="${esc(b.email)}">${icon('email')}</a></li>`);
   const cols = b.columns.map(([title, links]) =>
     `<nav aria-label="${esc(title)}"><p class="sf-head">${esc(title)}</p>${links.map(([label, url]) => `<a href="${esc(url)}"${here(url)}>${esc(label)}</a>`).join('')}</nav>`);
   const lines = [
-    `<footer class="footer site-footer" data-brand="${brandKey}">`,
+    `<footer class="footer site-footer" data-brand="${brandKey}"${hidden ? ' hidden' : ''}>`,
     '  <div class="wrap">',
     '    <div class="sf-top">',
     `      <a class="sf-brand" href="${esc(b.home)}"><img src="${esc(b.logo)}" alt="" width="40" height="40" loading="lazy"><span><strong>${esc(b.name)}</strong><small>${esc(b.tagline)}</small></span></a>`,
@@ -98,7 +103,7 @@ export function footerHtml(brandKey, { current = '', note = '', indent = '  ' } 
     '    </div>',
     `    <div class="sf-cols">${cols.join('')}</div>`,
     '    <div class="sf-bottom">',
-    `      <p>© <span id="year">2026</span> ${b.owner}. Made in Canada.</p>`,
+    `      <p>© <span class="sf-year"${yearId ? ' id="year"' : ''}>2026</span> ${b.owner}. Made in Canada.</p>`,
     `      <p>Questions: <a href="mailto:${esc(b.email)}">${esc(b.email)}</a></p>`,
     ...(note ? [`      <p class="sf-note">${esc(note)}</p>`] : []),
     '    </div>',
@@ -111,16 +116,31 @@ export function footerHtml(brandKey, { current = '', note = '', indent = '  ' } 
 // A page's own address, for marking its link in the footer.
 export function pageAddress(file) {
   const www = 'https://www.ofidcrypt.com/';
+  if (Array.isArray(PAGES[file])) return '';   // shown on every domain: no link is its own
   if (file === 'giddys/index.html') return 'https://giddys.ca/';
   if (PAGES[file] === 'giddys') return 'https://giddys.ca/' + file.replace(/\.html$/, '');
   if (file === 'index.html') return www;
   return www + file.replace(/\.html$/, '');
 }
 
-// Replace the page's footer block with the brand's footer. Returns the new page text.
+// Replace the page's footer block (one footer, or a run of footers one after another) with the brand's footer, or
+// with one footer per brand when PAGES lists several. Returns the new page text.
 export function applyFooter(html, file) {
-  const brand = PAGES[file];
-  const m = /^([ \t]*)<footer\b[^>]*class="footer[^"]*"[^>]*>[\s\S]*?<\/footer>/m.exec(html);
-  if (!m) throw new Error(`${file}: no <footer class="footer"> block`);
-  return html.slice(0, m.index) + m[1] + footerHtml(brand, { current: pageAddress(file), note: NOTES[file] || '', indent: m[1] }) + html.slice(m.index + m[0].length);
+  const brands = [].concat(PAGES[file]);
+  const one = /<footer\b[^>]*class="footer[^"]*"[^>]*>[\s\S]*?<\/footer>/y;
+  const start = /^([ \t]*)(?=<footer\b[^>]*class="footer)/m.exec(html);
+  if (!start) throw new Error(`${file}: no <footer class="footer"> block`);
+  let end = start.index + start[1].length;
+  for (;;) {
+    one.lastIndex = end;
+    if (!one.exec(html)) break;
+    end = one.lastIndex;
+    const gap = /^\s*/.exec(html.slice(end))[0];
+    if (!html.startsWith('<footer', end + gap.length)) break;
+    end += gap.length;
+  }
+  if (end === start.index + start[1].length) throw new Error(`${file}: no <footer class="footer"> block`);
+  const indent = start[1];
+  const footers = brands.map((brand, i) => footerHtml(brand, { current: pageAddress(file), note: NOTES[file] || '', indent, hidden: i > 0, yearId: i === 0 }));
+  return html.slice(0, start.index) + indent + footers.join('\n' + indent) + html.slice(end);
 }

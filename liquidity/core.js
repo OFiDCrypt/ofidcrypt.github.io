@@ -36,6 +36,6 @@
     fnav.insertBefore(docs, privacy || null);
   }
 
-  const year = document.getElementById("year");
-  if (year) year.textContent = new Date().getFullYear();
+  // The © year: #year on older footers, every .sf-year on the shared ones (a page can carry more than one).
+  document.querySelectorAll("#year, .sf-year").forEach((el) => { el.textContent = new Date().getFullYear(); });
 }
