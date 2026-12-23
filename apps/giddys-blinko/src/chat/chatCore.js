@@ -8,6 +8,7 @@
  *   const talk = new GiddyChatCore.Conversation({ url, enabled, words, onChange });   // onChange(items) after every change
  *   talk.items;               // [{ who: 'giddy' | 'me', text, links: [{ label, url }], note }] the greeting first; a note is Giddy's own line (thinking, off, failed)
  *   await talk.send(text);    // shows the question, a thinking line, then the answer; resolves the answer (null when nothing was sent)
+ *   GiddyChatCore.watchKeyboard({ bottom, onLift });   // an iPhone's keyboard: how far to lift the panel so its text box stays in view
  *
  * The server (team 2's assistant, POST url): { message (500 characters at most), sessionId } -> { success, reply (plain text), links: [{ label, url }] }.
  * sessionId is made once per visit and kept in sessionStorage. Replies are plain text (a panel never shows them as HTML); links only when https.
@@ -30,6 +31,7 @@
     placeholder: 'Ask a question',
     send: 'ENTER',
     ask: 'ASK A QUESTION',
+    asking: 'ASKING',   // the ask button while the cursor is in the text box, with three jumping dots after it
     close: 'Close',
     thinking: 'Giddy is thinking\u2026',
     off: "Chat isn't switched on yet. Check back soon. The Help pages have the basics in the meantime.",
@@ -133,7 +135,39 @@
     }
   }
 
-  const GiddyChatCore = { Conversation, ask, cleanLinks, sessionId, newSessionId, WORDS, MAX_CHARS, DEFAULT_URL };
+  /**
+   * The phone's keyboard, for any Ask Giddy panel with a text box near the bottom of the screen. Android shrinks the page when its keyboard opens,
+   * so the box is pushed up by itself; an iPhone keeps the page and lays the keyboard over it, so the box would be hidden. This watches the part of
+   * the page that can be seen (visualViewport) and says how far the panel has to move up so the box's bottom (`bottom()`, in page pixels, measured
+   * without any lift) sits `margin` above the keyboard: onLift(px, view), 0 when nothing is covered. Where nothing is covered (Android, a computer) it
+   * stays 0, so a panel can always use it. view = { top, keyboard }: how far iOS has scrolled what can be seen down the page, and how much shorter
+   * the screen is than the page (a keyboard is up when that is large). stop() ends it and brings the lift back to 0.
+   */
+  function watchKeyboard({ bottom, onLift, margin = 8, win = root } = {}) {
+    const vv = win && win.visualViewport;
+    let lift = 0, live = true, last = '';
+    const check = () => {
+      if (!live || !vv) return lift;
+      const seen = vv.offsetTop + vv.height, next = Math.max(0, Math.round(bottom() + margin - seen));
+      const view = { top: Math.round(vv.offsetTop), keyboard: Math.max(0, Math.round((win.innerHeight || vv.height) - vv.height)) }, key = next + ',' + view.top + ',' + view.keyboard;
+      if (key !== last) { last = key; lift = next; if (onLift) onLift(lift, view); }
+      return lift;
+    };
+    if (vv) { vv.addEventListener('resize', check); vv.addEventListener('scroll', check); }
+    check();
+    return {
+      check,
+      get lift() { return lift; },
+      stop() {
+        if (!live) return;
+        live = false;
+        if (vv) { vv.removeEventListener('resize', check); vv.removeEventListener('scroll', check); }
+        if (lift) { lift = 0; if (onLift) onLift(0, { top: 0, keyboard: 0 }); }
+      },
+    };
+  }
+
+  const GiddyChatCore = { Conversation, ask, cleanLinks, sessionId, newSessionId, watchKeyboard, WORDS, MAX_CHARS, DEFAULT_URL };
   root.GiddyChatCore = GiddyChatCore;
   if (root.GBlinko) root.GBlinko.ChatCore = GiddyChatCore;
 })(globalThis);

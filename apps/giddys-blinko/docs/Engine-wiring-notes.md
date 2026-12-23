@@ -123,6 +123,15 @@ One feature, one shared core, one presentation per place:
 - **Removable:** `CONFIG.chat.enabled = false`, or leaving the two files out of `index.html`, removes ASK GIDDY and the Help tile.
 - No change to `src/sim/`, drops, scoring or GB.VERSION (still 1.1.0).
 
+## Ask Giddy polish and the Pulse box (side branch `blinko-ask-giddy-polish`, not live)
+
+Madden's asks, Dec 23 01:21-01:25 UTC (6:21-6:25 PM his time), on top of build 70:
+- **iPhone keyboard.** Android shrinks the page when its keyboard opens, so the text box was pushed up by itself; an iPhone lays its keyboard over the page and covered the box. The shared core now has `GiddyChatCore.watchKeyboard({ bottom, onLift, margin })`: it watches `window.visualViewport` (resize and scroll) and says how far a panel has to move up so its text box sits 8 px above the keyboard (0 where nothing is covered, so Android and computers are untouched). The site's own sheet can use the same call. In the game, `GB.ChatInput` moves the game's page element (`#game`) and the box up together by that much (`translateY`, 320 ms on the core curve) and back down when the box goes.
+- **Asking...** While the cursor is in the text box, ASK A QUESTION fades out and ASKING with three dots fades in, the dots jumping one after another in a wave with a rest, over and over (Trip Sheet's active Ask Claude button: label out over 0.7 s, the new one in over 0.7 s from 0.2 s later; back the same way). `WORDS.asking` in the core; `ChatScreen.setAsking`, `wave`.
+- **Pinned Asking... on an iPhone.** With the keyboard up and nothing said yet, the drawer body slides down (`Drawer.shiftBody`, 320 ms, back the same way) so ASKING sits 12 px under the top of what can be seen. Once there are lines in the chat, or the keyboard goes, it slides back.
+- **Heading.** The pop-up heading reads "Ask Giddy" in title case with a green online dot on its left (grey while the phone is offline), Trip Sheet's Cabin keypad heading font (Arial) at weight 800 (`Drawer.setHeading(text, animate, { dot })`).
+- **Pulse box (Account).** Closed at first, in its card: PULSE, a heartbeat line and Trip Sheet's profile-section arrow on the right (an up chevron turned down while closed, 0.25 s). A tap on the row opens the rows (0.32 s on the core curve, each row showing as the card reaches it, the page scrolling with it) and closes them the same way. The heartbeat line is green with every service up, yellow with one down, orange with two, red with three or more (`CONFIG.pulse.colors`), easing 0.6 s from one colour to the next. It tracks 4 services: Connection, GitHub, Server and Solana (3 in the points-only store apps, which have no Solana row). The open state lasts while the game is open.
+
 ## Linking with Trip Sheet in one tap (side branch `blinko-link-apps`, team 2, not live)
 
 On the engine's link tokens (points-engine main: `POST /v1/link/token`, `/v1/link/preview`, `/v1/link/redeem` with `confirm`, `/v1/me/apps`, `DELETE /v1/me/apps/:id`).
