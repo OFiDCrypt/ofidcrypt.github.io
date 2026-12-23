@@ -412,7 +412,10 @@
       this.noteText.setText(on ? note.label : '').setVisible(on);
       this.noteInfo.setVisible(on);
       if (!on) return;
-      const size = 18, gap = 6, w = typeof this.noteText.width === 'number' ? this.noteText.width : 0, cx = GB.CONFIG.width / 2;
+      const size = 18, gap = 6, cx = GB.CONFIG.width / 2, room = GB.CONFIG.width - 24 - gap - size;   // a long note ("Last synced Dec 18, 4:20 PM · 1,240 points pending") shrinks to fit the screen
+      const raw = typeof this.noteText.width === 'number' ? this.noteText.width : 0;   // Phaser's width is before any scale
+      if (this.noteText.setScale) this.noteText.setScale(raw > room ? room / raw : 1);
+      const w = raw > room ? room : raw;
       this.noteText.setX(cx - (w + gap + size) / 2 + w / 2);
       this.noteInfo.setPosition(cx + (w + gap + size) / 2 - size / 2, this.noteText.y);
       this.noteInfo.paint(this.noteTokens());

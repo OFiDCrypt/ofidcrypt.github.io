@@ -14,9 +14,10 @@
   const POINTS_ONLY = ['giddys'];   // boards with no Top time
   const OFF_ALPHA = 0.4;
   const MAX_ROWS = 8;
+  const noSignal = () => !!(globalThis.navigator && globalThis.navigator.onLine === false);
 
   class LeaderboardScreen extends GB.OverlayScreen {
-    /** fetch(query) -> Promise<{ rows, local }>. Opens in the left drawer. */
+    /** fetch(query) -> Promise<{ rows, local, offline, syncedAt }>. Opens in the left drawer. offline: the host's standings from the last sync, shown marked as such. */
     constructor(scene, { fetch, onClose }) {
       super(scene, { onClose });
       this.fetch = fetch;
@@ -26,6 +27,8 @@
       this.status = 'loading';   // loading | ready | error
       this.rows = [];
       this.local = false;
+      this.offline = false;   // the rows are the last synced standings (no connection now); syncedAt = when
+      this.syncedAt = 0;
       this.request = 0;
     }
 
@@ -43,7 +46,7 @@
       this.status = 'loading';
       return this.fetch({ metric: this.shownMetric, period: this.period, board: this.board }).then(res => {
         if (id !== this.request || !this.isOpen) return;
-        this.rows = res.rows.slice(0, MAX_ROWS); this.local = !!res.local; this.status = 'ready';
+        this.rows = res.rows.slice(0, MAX_ROWS); this.local = !!res.local; this.offline = !!res.offline; this.syncedAt = +res.syncedAt || 0; this.status = 'ready';
         this.revealNext = true;   // the rows ease in where the placeholders were
         this.render();
       }).catch(() => {
@@ -122,12 +125,17 @@
       if (this.status === 'loading' && globalThis.LiquidityLoading) { this.contentH = this.loadingRows(parts, y); return parts; }
       if (this.status !== 'ready' || !this.rows.length) {
         const msg = this.status === 'loading' ? ['Loading\u2026', '']
-          : this.status === 'error' ? ["Couldn't load the rankings.", 'Try again in a moment.']
+          : this.status === 'error' ? (noSignal() ? ['You\u2019re offline.', 'This board has not been loaded on this phone yet. It shows once the phone is back online.'] : ["Couldn't load the rankings.", 'Try again in a moment.'])
           : this.local ? ['No rounds yet.', 'Play one and it shows up here!'] : ['No scores yet.', 'Be the first on the board!'];
         const m = this.message(u(12), y + u(12), msg[0], msg[1], cw - u(24));
         parts.push(this.card(0, y, cw, m.height + u(24)), ...m.parts);
         this.contentH = y + m.height + u(24);
         return parts;
+      }
+      if (this.offline) {   // the standings kept from the last sync: said plainly above them, in the note's own words ("Offline · Last synced 4:20 PM")
+        const when = this.syncedAt && GB.SyncNote ? ` ${GB.SyncNote.when(this.syncedAt)}` : '';
+        parts.push(this.say(cw / 2, y, `Offline  \u00b7  ${GB.CONFIG.syncNote.synced}${when}`, { size: 12, bold: true, color: 'acc', ox: 0.5, align: 'center' }));
+        y += u(22);
       }
       const rowH = u(40), groups = [];
       this.rows.forEach((r, i) => {
@@ -150,6 +158,10 @@
         globalThis.LiquidityLoading.phaser.reveal(scene, groups.flat(), { groups, motion: GB.Motion.on(scene) });
       } else this.revealNext = false;
       y += this.rows.length * (rowH + u(6));
+      if (this.offline) {
+        const t = this.say(cw / 2, y + u(4), 'Places may have changed since. They update when the phone is back online.', { size: 12, color: 'mut', ox: 0.5, align: 'center', wrap: cw - u(24) });
+        parts.push(t); y += u(8) + this.textH(t, u(16));
+      }
       if (this.local) { parts.push(this.say(cw / 2, y + u(4), 'Your best rounds on this phone.', { size: 12, color: 'mut', ox: 0.5, align: 'center' })); y += u(26); }
       this.contentH = y;
       return parts;

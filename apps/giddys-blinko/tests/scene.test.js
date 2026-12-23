@@ -2036,3 +2036,28 @@ test('loading looks: CARDS spins while the account\'s cards load, then the count
     assert.equal(lb.loader, null, 'the loading look has gone');
   });
 });
+
+// ---- whenHome (Tokin, Dec 23): a host's dialog, such as the sync summary, waits for the home screen and never covers a round ----
+
+test('whenHome runs at once on the home screen; in a round it waits until the menu is back (and waits again if a new round starts first)', () => {
+  const { scene } = setup();
+  const later = [];
+  scene.time.delayedCall = (ms, fn) => later.push(fn);   // the menu's fade-in wait, run by hand below
+  const tick = () => later.splice(0).forEach(fn => fn());
+  const ran = [];
+  scene.whenHome(() => ran.push('home'));
+  assert.deepEqual(ran, ['home'], 'on the home screen: now');
+  scene.startRound();
+  scene.whenHome(() => ran.push('after'));
+  frames(scene, 1);
+  assert.deepEqual(ran, ['home'], 'not during the round');
+  scene.showMenu();
+  scene.startRound();   // a new round starts before the menu's fade-in is over
+  tick();
+  assert.deepEqual(ran, ['home'], 'still waiting');
+  scene.showMenu();
+  tick();
+  assert.deepEqual(ran, ['home', 'after'], 'once, on the next home screen');
+  scene.showMenu(); tick();
+  assert.deepEqual(ran, ['home', 'after'], 'and only once');
+});
