@@ -23,7 +23,7 @@
     /** Heading above (like the Help pages), then one card: the level ribbon on the left, the text on the right (same sizes and colours as a Help row). */
     buildLevel() {
       const c = this.content, tk = this.tk, u = n => this.u(n), pad = u(12), S = u(58);
-      const head = this.say(this.cw / 2, u(18), String(c.headline || '').toUpperCase(), { size: 16, bold: true, ox: 0.5, oy: 0.5, align: 'center', color: tk.legacy ? '#ffe36a' : 'ink' });
+      const head = this.say(this.cw / 2, u(18), String(c.headline || '').toUpperCase(), { size: 16, bold: true, ox: 0.5, oy: 0.5, align: 'center', color: tk.legacy ? (tk.light ? tk.line : '#ffe36a') : 'ink' });
       const top = u(40), textX = pad + S + u(12), wrap = this.cw - textX - pad;
       const lead = this.say(textX, top + pad, c.lead || '', { size: 16, bold: true, wrap });
       const lh = typeof lead.height === 'number' ? lead.height : u(20);
