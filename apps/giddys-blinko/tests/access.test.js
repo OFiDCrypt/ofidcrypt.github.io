@@ -74,10 +74,10 @@ test('the mount option nextRound is asked at START, and the iframe messages unlo
   const got = [];
   const listeners = [];
   const parent = { postMessage() {} };
-  const win = { parent, addEventListener: (n, f) => listeners.push(f), removeEventListener() {} };
+  const win = { parent, location: { ancestorOrigins: ['https://trip-sheet.com'] }, addEventListener: (n, f) => listeners.push(f), removeEventListener() {} };
   GB.FrameBridge.connect(win, () => {}, () => {}, { unlocked: ids => got.push(['unlocked', ids]), round: r => got.push(['round', r]) });
-  listeners[0]({ source: parent, data: { target: 'giddys-blinko', type: 'unlocked', unlocked: ['rex'] } });
-  listeners[0]({ source: parent, data: { target: 'giddys-blinko', type: 'round', roundId: 'a', seed: 3 } });
-  listeners[0]({ source: {}, data: { target: 'giddys-blinko', type: 'unlocked', unlocked: ['rex'] } });
+  listeners[0]({ origin: 'https://trip-sheet.com', source: parent, data: { target: 'giddys-blinko', type: 'unlocked', unlocked: ['rex'] } });
+  listeners[0]({ origin: 'https://trip-sheet.com', source: parent, data: { target: 'giddys-blinko', type: 'round', roundId: 'a', seed: 3 } });
+  listeners[0]({ origin: 'https://trip-sheet.com', source: {}, data: { target: 'giddys-blinko', type: 'unlocked', unlocked: ['rex'] } });
   assert.deepEqual(got, [['unlocked', ['rex']], ['round', { roundId: 'a', seed: 3 }]], 'only the parent page is believed');
 });

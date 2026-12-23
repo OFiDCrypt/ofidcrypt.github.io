@@ -1,471 +1,137 @@
-<!DOCTYPE HTML>
-<html lang="en-GB">
-<!--Massively by HTML5 UP | html5up.net | @ajlkn
-    Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)-->
-
+<!DOCTYPE html>
+<html lang="en-CA">
 <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3KX9VK5CCH"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-        gtag('config', 'G-3KX9VK5CCH');
-    </script>
-
-    <!-- JSON-LD Structured Data -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "OFiDCrypt",
-      "url": "https://www.ofidcrypt.com",
-      "logo": [
-        "https://www.ofidcrypt.com/assets/images/webp/ofidcrypt-digitized-logo.webp",
-        "https://www.ofidcrypt.com/assets/images/webp/bg-ofid-giddys.webp"
-      ],
-      "sameAs": [
-        "https://x.com/OFiDCrypt",
-        "https://x.com/Giddys_CA",
-        "https://youtube.com/@OFiDCrypt",
-        "https://www.tiktok.com/@Giddys_CA",
-        "https://www.facebook.com/OFiDCrypt",
-        "https://linkedin.com/company/OFiDCrypt",
-        "https://www.instagram.com/OFiDCrypt"
-      ]
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Page not found | OFiDCrypt</title>
+  <meta name="claude:search" content="The not-found page shown on every OFiDCrypt and Giddy's address (www.ofidcrypt.com, giddys.ca, shop.giddys.ca, blinko.giddys.ca, docs.ofidcrypt.com). We dropped the ball art, a button back to that address's home page and links to the main pages. Dark purple space theme.">
+  <meta name="description" content="That page isn't here. Head back home or try one of the main pages.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <style>
+    /* 404 page only. Every address on this page starts with / or https:// because it is served
+       for a bad address on every domain, at any depth. */
+    .lost { padding-block: 32px 48px; }
+    .lost .wrap { display: grid; gap: 24px; align-items: center; }
+    .lost-art { width: min(100%, 420px); justify-self: center; border-radius: 26px; }
+    .lost h1 { font-size: clamp(32px, 7.4vw, 52px); }
+    .lost .lede { color: var(--ink-soft); font-size: 17px; margin-top: 12px; max-width: 520px; }
+    .lost .path {
+      margin-top: 14px; font: 600 14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink-muted);
+      word-break: break-all; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass);
     }
-    </script>
-
-    <!-- Meta Description (for SEO) -->
-    <title>e𝕏PB 404 Page Not Found | OFiDCrypt</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="description" content="Whoops! No Bouncy Ball found here!">
-    <meta name="keywords" content="cryptocurrency, Kin, blockchain, digital assets, OFiDCrypt, crypto community">
-    <meta name="author" content="Tokin ⬢">
-
-    <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="e𝕏PB 404 Page Not Found | OFiDCrypt">
-    <meta property="og:description" content="Whoops! No Bouncy Ball found here!">
-    <meta property="og:image" content="https://www.ofidcrypt.com/assets/images/bglogo01.webp">
-    <meta property="og:url" content="https://www.ofidcrypt.com/404">
-    <meta property="og:type" content="website">
-
-    <!-- Twitter Card Meta Tags -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="e𝕏PB 404 Page Not Found | OFiDCrypt">
-    <meta name="twitter:description" content="Whoops! No Bouncy Ball found here!">
-    <meta name="twitter:image" content="https://www.ofidcrypt.com/assets/images/bglogo01.webp">
-    <meta name="twitter:url" content="https://www.ofidcrypt.com/404">
-
-    <!-- Default ICO file with multiple sizes -->
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
-
-    <!-- Specific PNG sizes for modern browsers -->
-    <link rel="icon" type="image/png" sizes="1280x1280" href="/favicon.png">
-
-    <!-- Default Apple-Touch-Icon sizes -->
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-
-    <!-- Canonical Preferred URL -->
-    <link rel="canonical" href="https://www.ofidcrypt.com/404">
-
-    <!-- Stylesheets -->
-    <link rel="stylesheet" href="/assets/css/main.css">
-    <noscript>
-        <link rel="stylesheet" href="/assets/css/noscript.css">
-    </noscript>
-
-    <!-- JavaScript Libraries -->
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-
-    <!-- Meta Language -->
-    <meta http-equiv='content-language' content='en-gb'>
-
+    .lost .path:empty { display: none; }
+    .places { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 24px; }
+    .places a { width: 100%; }
+    @media (min-width: 900px) {
+      .lost { padding-block: 80px; }
+      .lost .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+      .lost-art { order: 2; }
+    }
+  </style>
 </head>
-
 <body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Home" id="brand">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36" id="brand-logo">
+        <span id="brand-name">OFiDCrypt</span>
+      </a>
+      <nav class="nav" aria-label="Main" data-links></nav>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
+    </div>
+  </header>
+  <nav class="sheet" id="menu" aria-label="Menu" data-links></nav>
 
-    <!-- ANTI-FLICKER SCRIPT - Put this as high as possible -->
-    <script>
-        (function () {
-            // Apply dark mode BEFORE the page paints
-            if (localStorage.getItem('dark-mode') === 'true') {
-                document.documentElement.classList.add('dark-mode');
-                document.body.classList.add('dark-mode');
-            }
-        })();
-    </script>
-
-    <!-- Content Container -->
-    <div id="wrapper">
-
-        <!-- Background Layer - Restored -->
-        <div class="bg fixed"></div>
-
-        <!-- Header Subpage-->
-        <header class="header-subpage">
-            <a href="/index.html">
-                <img src="/assets/images/bouncy-ball-500.png" alt="OFiDCrypt Logo" class="logo">
-            </a>
-        </header>
-
-        <!-- Your Dark Mode Toggle Button -->
-        <a href="#darkModePanel" id="darkModeToggle" class="alt">
-            <i class="fas fa-sun"></i>
-        </a>
-
-        <!-- Nav -->
-        <nav id="nav">
-            <ul class="links">
-                <li><a href="/index.html">Home</a></li>
-                <li><a href="/ofidtales.html">Giddy's TV & Toys</a></li>
-                <li><a href="/explore.html">Wallets & Apps</a></li>
-                <li><a href="/bouncyball.html">Tokens</a></li>
-                <li><a href="/pages/about.html">About Us</a></li>
-            </ul>
-
-            <!-- Social Brands (Custom) -->
-            <ul class="icons top-icons">
-                <li class="top-toggle">
-                    <a href="#" aria-label="Dark-Light Desktop Toggle Button">
-                        <img src="/assets/images/darklight-toggle01.svg" alt="Dark-Light Desktop Toggle Button"
-                            class="custom-site-icon">
-                    </a>
-                </li>
-
-                <li class="top-hvr">
-                    <a href="https://blog.ofidcrypt.com" aria-label="Hvr">
-                        <img src="/assets/images/hvr-logo01.svg" alt="Hvr Logo" class="custom-site-icon">
-                    </a>
-                </li>
-
-                <!-- Social Brands (Standard) -->
-            </ul>
-            <ul class="icons">
-                <li><a href="https://x.com/OFiDCrypt" class="icon brands fa-x-twitter"><span class="label">X</span></a>
-                </li>
-                <li><a href="https://youtube.com/@OFiDCrypt" class="icon brands fa-youtube"><span
-                            class="label">YouTube</span></a>
-                </li>
-                <li><a href="https://www.tiktok.com/@Giddys_CA" class="icon brands alt fa-tiktok"><span
-                            class="label">TikTok</span></a></li>
-                <li><a href="https://www.facebook.com/OFiDCrypt" class="icon brands alt fa-facebook-f"><span
-                            class="label">Facebook</span></a></li>
-                <li><a href="https://linkedin.com/company/OFiDCrypt" class="icon brands alt fa-linkedin"><span
-                            class="label">LinkedIn</span></a></li>
-            </ul>
-
-            <!-- Footer Links -->
-            <ul class="footer-links">
-                <li class="footer-info-link">
-                    <a href="#copyright">Docs | News & PR | Partners | Privacy</a>
-                </li>
-            </ul>
-        </nav>
-
-        <!-- Main -->
-        <div id="main">
-
-            <!-- Scrolling Ad Banner -->
-            <div id="expb-ball" class="ad-banner-wrapper">
-                <div class="ad-scroll-container">
-                    <a href="https://shop.ledger.com/pages/ledger-nano-s-plus/?r=aa8d4fce2d9a&tracker=ofid_banner_index"
-                        class="ad-slide" style="border-bottom: none;">
-                        <img src="/assets/images/ledger-nano-s-plus.png" alt="Ad Banner 1"
-                            style="max-width: 100%; height: auto;">
-                    </a>
-                    <a href="https://kraken.pxf.io/xLox1A" class="ad-slide" style="border-bottom: none;">
-                        <img src="/assets/images/kraken-banner-01.PNG" alt="Ad Banner 2"
-                            style="max-width: 100%; height: auto;">
-                    </a>
-                    <a href="https://freeproducer.ca/" class="ad-slide" style="border-bottom: none;">
-                        <img src="/assets/images/banner-free-producer.PNG" alt="Ad Banner 3"
-                            style="max-width: 100%; height: auto;">
-                    </a>
-                    <a href="/bouncyball.html#buy-expb" class="ad-slide" style="border-bottom: none;">
-                        <img src="/assets/images/expb-banner-01.png" alt="Ad Banner 4"
-                            style="max-width: 100%; height: auto;">
-                    </a>
-                    <a href="https://t.co/gQBLmw20Qp" class="ad-slide" style="border-bottom: none;">
-                        <img src="/assets/images/dobby-banner-01.png" alt="Ad Banner 5"
-                            style="max-width: 100%; height: auto;">
-                    </a>
-                </div>
-            </div>
-
-            <section class="post">
-                <header class="major">
-
-                    <!-- Smaller Sub-Heading B-W -->
-                    <h1 class="center-aligned header-tight classy-font">
-                        <span class="smaller-heading-bw">Whoops!</span>
-                    </h1>
-
-                    <!-- Status Message 
-                    <div id="statusMessage" class="status-message">
-                        <div class="status-inner">
-                            <button id="statusClose" class="status-close">×</button>
-
-                            <p class="status-text">
-                                Welcome! We're new — and Giddy’s Shop is in development. Meanwhile, watch our
-                                <a href="/ofidtales.html#giddys-tv" class="status-link">animated adventures</a> and meet
-                                Giddy!
-                                We encourage you to read our
-                                <a href="/discover.html#article-featured" class="status-link">Solana
-                                    article</a>
-                                for a sneak peek at the future of money — thanks for your patience!
-                            </p>
-
-                            <label class="status-optout">
-                                <input type="checkbox" id="statusOptOut">
-                                <span>Do not show again</span>
-                            </label>
-                        </div>
-                    </div>
-                    -->
-
-                    <div class="image-custom">
-                        <a href="/index.html">
-                            <img id="errorImage" src="/assets/images/404-light.PNG" alt="404: Page Not Found Art">
-                        </a>
-                    </div>
-                </header>
-            </section>
+  <main id="top">
+    <section class="lost">
+      <div class="wrap">
+        <div class="media lost-art">
+          <img src="/assets/images/404-dark.webp" alt="404: we dropped the ball. Sorry about that." width="1024" height="1024">
         </div>
-
-        <style>
-            /* Glassy effect for 404 image - Dark mode only */
-            #errorImage {
-                transition: box-shadow 0.4s ease, border 0.3s ease;
-                border-radius: 16px;
-            }
-
-            .dark-mode #errorImage {
-                border: 2px solid rgba(255, 255, 255, 0.12);
-                /* subtle glassy border */
-                box-shadow:
-                    0 8px 32px rgba(0, 0, 0, 0.6),
-                    /* strong dark shadow */
-                    inset 0 2px 8px rgba(255, 255, 255, 0.08),
-                    /* inner highlight */
-                    0 0 0 1px rgba(255, 255, 255, 0.06);
-                /* very faint outer glow */
-                background: rgba(255, 255, 255, 0.03);
-                /* slight glassy fill */
-            }
-
-            /* Optional: Light hover effect in dark mode */
-            .dark-mode #errorImage:hover {
-                box-shadow:
-                    0 12px 40px rgba(0, 0, 0, 0.7),
-                    inset 0 2px 12px rgba(255, 255, 255, 0.12);
-            }
-        </style>
-
-        <!-- Footer -->
-        <footer id="footer">
-            <section>
-                <form method="post" action="https://formspree.io/f/mzzbzojq" onsubmit="return verifyRecaptcha()">
-                    <h2 class="centered-heading">Report Broken Link</h2>
-                    <div class="fields">
-                        <div class="field">
-                            <label for="name">Name</label>
-                            <input type="text" name="name" id="name" required>
-                        </div>
-                        <div class="field">
-                            <label for="email">Email</label>
-                            <input type="email" name="email" id="email" required>
-                        </div>
-                        <div class="field">
-                            <label for="message">Copy & Paste Url</label>
-                            <textarea name="message" id="message" rows="3" required></textarea>
-                        </div>
-                    </div>
-                    <div class="g-recaptcha" data-sitekey="6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa"></div>
-                    <ul class="actions">
-                        <li><input type="submit" value="Send Message"></li>
-                    </ul>
-                </form>
-                <script>
-                    function verifyRecaptcha() {
-                        var response = grecaptcha.getResponse();
-                        if (response.length == 0) {
-                            alert("Please complete the reCAPTCHA.");
-                            return false;
-                        } else {
-                            return true;
-                        }
-                    }
-                </script>
-            </section>
-
-            <!-- Footer Social Location, Links & Other Contact -->
-            <section class="split contact">
-                <section>
-                    <h3>Location</h3>
-                    <p>British Columbia, Canada</p>
-                </section>
-                <section>
-                    <h3>Email</h3>
-                    <p><a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>
-                </section>
-                <section>
-                    <h3>Telegram</h3>
-                    <p><a href="https://t.me/OFiDBall">OFiDCrypt Digitized Retail</a></p>
-                </section>
-                <!-- Hvr -->
-                <section>
-                    <a href="https://blog.ofidcrypt.com" aria-label="Hvr">
-                        <img src="/assets/images/hvr-logo02.svg" alt="Hvr Logo" id="contact-img"
-                            class="custom-site-icon-contact">
-                    </a>
-                    <p><a href="https://blog.ofidcrypt.com">OFiDCrypt Blog</a></p>
-                </section>
-                <section>
-
-                    <ul class="icons alt">
-                        <li><a href="https://x.com/OFiDCrypt" class="icon brands fa-x-twitter"><span
-                                    class="label">X</span></a></li>
-                        <li><a href="https://youtube.com/@OFiDCrypt" class="icon brands fa-youtube"><span
-                                    class="label">YouTube</span></a></li>
-                        <li><a href="https://www.tiktok.com/@Giddys_CA" class="icon brands alt fa-tiktok"><span
-                                    class="label">TikTok</span></a></li>
-                        <li><a href="https://www.facebook.com/OFiDCrypt" class="icon brands alt fa-facebook-f"><span
-                                    class="label">Facebook</span></a></li>
-                        <li><a href="https://linkedin.com/company/OFiDCrypt" class="icon brands alt fa-linkedin"><span
-                                    class="label">LinkedIn</span></a></li>
-                    </ul>
-                </section>
-            </section>
-        </footer>
-
-        <!-- Copyright -->
-        <div id="copyright">
-            <ul>
-                <li><a href="/docs/main.html">Docs</a></li>
-                <li><a href="/discover.html">News & PR</a></li>
-                <li><a href="/pages/affiliate.html">Partners</a></li>
-                <li><a href="/pages/about.html">About</a></li>
-            </ul>
-            <ul>
-                <li>© OF<span class="i">i</span>DCrypt Digitized Retail 2026</li>
-            </ul>
-            <ul>
-                <li>Design: <a href="https://html5up.net">HTML5 UP</a></li>
-            </ul>
-            <ul>
-                <li><a href="/docs/privacy-policy.html">Privacy</a></li>
-            </ul>
+        <div>
+          <span class="badge badge-soon">404</span>
+          <h1>We dropped the ball.</h1>
+          <p class="lede">That page isn't here. It may have moved when the site was rebuilt, or the address has a typo.</p>
+          <p class="path" id="path"></p>
+          <div class="actions">
+            <a class="btn btn-primary btn-lg" href="/" id="home-btn">Back to OFiDCrypt home</a>
+          </div>
+          <nav class="places" aria-label="Main pages" data-links data-buttons></nav>
+          <p class="note" style="margin-top: 20px">Found a broken link? <a id="report" href="mailto:me@ofidcrypt.com?subject=Broken%20link">Tell us at me@ofidcrypt.com</a>.</p>
         </div>
+      </div>
+    </section>
+  </main>
 
-        <!-- Footer Extended Links Container -->
-        <div class="footer-extended-container">
-            <section class="footer-extended">
-                <h1 class="footer-left-aligned">
-                    <span class="footer-small-heading">Partner Token Projects</span><br />
-                </h1>
-                <ul>
-                    <li><a href="/kincommunity.html#one-kin">$ONE</a></li>
-                    <li><a href="/kincommunity.html#one-kin">$KIN</a></li>
-                    <li><a href="/kincommunity.html#token-partners">$DOBBY</a></li>
-                    <li><a href="/kincommunity.html#token-partners">$DUNO</a></li>
-                    <li><a href="/kincommunity.html#token-partners">$MYLO</a></li>
-                    <li><a href="/kincommunity.html#token-partners">$CPT</a></li>
-                    <li><a href="/kincommunity.html#token-partners">$SINU</a></li>
-                </ul>
-            </section>
+  <footer class="footer">
+    <div class="wrap">
+      <nav aria-label="Social">
+        <a href="https://x.com/OFiDCrypt">X @OFiDCrypt</a>
+        <a href="https://x.com/giddys_ca">X @Giddys_CA</a>
+        <a href="https://x.com/giddysblinko">X @GiddysBlinko</a>
+      </nav>
+      <p><a href="https://www.ofidcrypt.com/docs/privacy-policy.html">Privacy policy</a></p>
+      <p>© <span id="year">2026</span> <span id="owner">OFiDCrypt</span>. Made in Canada.</p>
+    </div>
+  </footer>
 
-            <section class="footer-extended">
-                <h1 class="footer-left-aligned">
-                    <span class="footer-small-heading">Affiliate Partnerships</span><br />
-                </h1>
-                <ul>
-                    <li><a href="/pages/affiliate.html#kraken">Kraken</a></li>
-                    <li><a href="/pages/affiliate.html#ledger">Ledger</a></li>
-                </ul>
-            </section>
+  <script>
+    /* Pick the brand, home button and links for the domain this page is shown on. */
+    (function () {
+      var host = location.hostname.toLowerCase().replace(/^www\./, '');
+      var OFID = 'https://www.ofidcrypt.com';
+      /* Giddy's addresses take Giddy's email; OFiDCrypt addresses keep OFiDCrypt's */
+      var GMAIL = 'hello@giddys.ca', OMAIL = 'me@ofidcrypt.com';
+      var GIDDYS = [
+        ["Giddy's home", 'https://giddys.ca/'],
+        ['Shop', 'https://shop.giddys.ca/'],
+        ['Blinko', 'https://blinko.giddys.ca/'],
+        ['Cards', 'https://giddys.ca/collectibles'],
+        ['Characters', 'https://giddys.ca/#meet-crew'],
+        ['Tokens', 'https://giddys.ca/tokens'],
+        ['Redeem a gift', 'https://giddys.ca/redeem.html']
+      ];
+      var sites = {
+        'giddys.ca':        { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's home", owner: "Giddy's by OFiDCrypt", email: GMAIL, links: GIDDYS },
+        'shop.giddys.ca':   { name: "Giddy's Shop", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's Shop", owner: "Giddy's by OFiDCrypt", email: GMAIL, links: GIDDYS },
+        'blinko.giddys.ca': { name: "Giddy's Blinko", logo: '/brands/ofidcrypt/media/blinko-logo.webp', home: "Back to Giddy's Blinko", owner: "Giddy's by OFiDCrypt", email: GMAIL, links: GIDDYS },
+        'docs.ofidcrypt.com': { name: 'OFiDCrypt Docs', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'Back to the docs', owner: 'OFiDCrypt', email: OMAIL,
+          links: [['Docs home', '/'], ['OFiDCrypt home', OFID + '/'], ["Giddy's", 'https://giddys.ca/'], ['Privacy policy', OFID + '/docs/privacy-policy.html']] }
+      };
+      /* The coin domains open the tokens page on giddys.ca */
+      ['cadgold.ca', 'expb.ca', 'expb.fun', 'giddydollar.com', 'giddydollar.ca'].forEach(function (d) {
+        sites[d] = { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's tokens", owner: "Giddy's by OFiDCrypt", email: GMAIL, links: GIDDYS };
+      });
+      var site = sites[host] || { name: 'OFiDCrypt', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'Back to OFiDCrypt home', owner: 'OFiDCrypt', email: OMAIL,
+        links: [["Giddy's", 'https://giddys.ca/'], ['Shop', 'https://shop.giddys.ca/'], ['Blinko', 'https://blinko.giddys.ca/'], ['Tokens', 'https://giddys.ca/tokens'], ['Redeem a gift', '/redeem.html'], ['Privacy policy', '/docs/privacy-policy.html']] };
 
-            <section class="footer-extended">
-                <h1 class="footer-left-aligned">
-                    <span class="footer-small-heading">Tech Collab & Site Partners</span><br />
-                </h1>
-                <ul>
-                    <li><a href="/pages/kinnected.html">GFDevSoft's Kinnected!</a></li>
-                    <li><a href="/pages/affiliate.html#hvr">HVR Technologies</a></li>
-                </ul>
-            </section>
+      document.getElementById('brand-name').textContent = site.name;
+      document.getElementById('brand-logo').src = site.logo;
+      document.getElementById('brand').setAttribute('aria-label', site.name + ' home');
+      document.getElementById('home-btn').textContent = site.home;
+      document.getElementById('owner').textContent = site.owner;
+      document.title = 'Page not found | ' + site.name;
+      document.getElementById('path').textContent = location.host + location.pathname;
+      var report = document.getElementById('report');
+      report.href = 'mailto:' + site.email + '?subject=' + encodeURIComponent('Broken link: ' + location.host + location.pathname);
+      report.textContent = 'Tell us at ' + site.email;
 
-            <section class="footer-extended">
-                <h1 class="footer-left-aligned">
-                    <span class="footer-small-heading">Collab Communities</span><br />
-                </h1>
-                <ul>
-                    <li><a href="/kincommunity.html">ONE Kin</a></li>
-                    <li><a href="https://x.com/_WEB3M_">WEB3M</a></li>
-                    <li><a href="https://x.com/theweb3family">The Web3 Family</a></li>
-                </ul>
-            </section>
-        </div>
-    </div> <!-- End of wrapper -->
-
-    <!-- Bottom Nav -->
-    <nav class="bottom-nav">
-        <div class="nav-item" onclick="window.location.href='https://docs.ofidcrypt.com'">
-            <i class="fas fa-question-circle"></i>
-            <span>Ask Giddy</span>
-        </div>
-        <div class="nav-item" onclick="window.location.href='/shop.html'">
-            <i class="fas fa-shopping-bag"></i>Shop
-        </div>
-        <div class="nav-item" onclick="window.location.href='/game/app-play.html'">
-            <i class="fas fa-gamepad"></i>Play Blinko!
-        </div>
-        <div class="nav-item" onclick="window.location.href='/wallet.html'">
-            <i class="fas fa-wallet"></i>Wallet
-        </div>
-        <div class="nav-item" id="navPanelTrigger">
-            <i class="fas fa-bars"></i> Menu
-        </div>
-    </nav>
-
-    <!-- 404 Page Specific – Dark Mode Image Handler -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            console.log('404-specific dark mode image handler initialized');
-
-            const errorImage = document.getElementById('errorImage');
-            if (!errorImage) return;
-
-            function update404Image(isDark) {
-                errorImage.src = isDark
-                    ? '/assets/images/404-dark.PNG'
-                    : '/assets/images/404-light.PNG';
-            }
-
-            // Initial load
-            const savedDark = localStorage.getItem('dark-mode') === 'true';
-            update404Image(savedDark);
-
-            // Listen for dark mode changes from the central script
-            document.addEventListener('darkModeToggled', (e) => {
-                update404Image(e.detail.isDark);
-            });
-
-            // Also support direct calls (in case someone calls window.toggleDarkMode)
-            if (typeof window.toggleDarkMode === 'function') {
-                const originalToggle = window.toggleDarkMode;
-                window.toggleDarkMode = function () {
-                    originalToggle();
-                    // The custom event will handle the image update
-                };
-            }
+      document.querySelectorAll('[data-links]').forEach(function (nav) {
+        site.links.forEach(function (l) {
+          var a = document.createElement('a');
+          a.href = l[1];
+          a.textContent = l[0];
+          if (nav.hasAttribute('data-buttons')) a.className = 'btn';
+          nav.appendChild(a);
         });
-    </script>
-
-    <!-- Scripts -->
-    <script src="/assets/js/ofid-main.js"></script>
-
+      });
+    })();
+  </script>
+  <script src="/liquidity/core.js"></script>
 </body>
-
 </html>

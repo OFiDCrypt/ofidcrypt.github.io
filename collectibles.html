@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Giddy's Cards | Hero and Challenger collectible cards</title>
+  <meta name="claude:search" content="Giddy's collectibles page: the holo card sets from Giddy's Blinko. The Heroes (Giddy, Buster, Rex, Grampa, Tokin Junior) in deep violet with silver trim, and the Challengers (Bahbreh, Armoured Bahbreh, King Laine) in black with gold. Each card shows its rarity, power and defense. Dark purple space theme.">
+  <meta name="description" content="Collect the Giddy's holo cards: the Heroes, Giddy, Buster, Rex, Grampa and Tokin Junior, and the Challengers, Bahbreh, Armoured Bahbreh and King Laine, from the Giddy's Blinko game.">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="canonical" href="https://giddys.ca/collectibles">
+  <meta property="og:site_name" content="Giddy's">
+  <meta property="og:title" content="Giddy's Cards | Hero and Challenger collectible cards">
+  <meta property="og:description" content="The Giddy's holo cards: the Heroes and the Challengers from Giddy's Blinko.">
+  <meta property="og:image" content="https://giddys.ca/media/giddys/collectibles/heroes/giddy.webp">
+  <meta property="og:url" content="https://giddys.ca/collectibles">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_CA">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Giddys_CA">
+  <link rel="icon" type="image/png" sizes="48x48" href="/brands/ofidcrypt/media/giddys-favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/brands/ofidcrypt/media/giddys-icon-192.png">
+  <link rel="apple-touch-icon" href="/brands/ofidcrypt/media/giddys-apple-touch-icon.png">
+  <link rel="manifest" href="/giddys/site.webmanifest">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <style>
+    /* Collectibles page only. Colours come from the brand pack, plus one tint per set
+       (silver-violet for the Heroes, gold for the Challengers) and one per rarity. */
+    .jump { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; max-width: 420px; }
+    .jump a {
+      display: grid; justify-items: center; gap: 6px; padding: 12px 8px; border-radius: 16px; text-decoration: none;
+      color: var(--ink); font-weight: 700; background: var(--surface); border: 1px solid var(--line);
+      transition: transform 200ms ease, border-color 200ms ease;
+    }
+    .jump a:hover { transform: translateY(-2px); border-color: var(--brand); }
+    .jump img { width: 52px; height: 52px; object-fit: contain; }
+    .jump small { color: var(--ink-muted); font-weight: 500; font-size: 13px; }
+    /* Header banner: tap it to play Blinko; the blog link sits under it */
+    .hero.has-banner { padding-block: 24px 40px; }
+    .hero.has-banner .wrap { grid-template-columns: minmax(0, 1fr); width: min(980px, 100% - 32px); }
+    .banner { display: grid; justify-items: center; gap: 14px; }
+    .banner > a:first-child { display: block; width: 100%; border-radius: 22px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); transition: transform 220ms ease; }
+    .banner > a:first-child:hover { transform: translateY(-3px); }
+    .banner img { width: 100%; }
+    @media (min-width: 900px) { .hero.has-banner { padding-block: 40px 64px; } }
+
+
+    .set {
+      border-radius: 26px; border: 1px solid var(--line); padding: 22px 16px;
+      background: linear-gradient(140deg, var(--tint-a), transparent 55%), linear-gradient(320deg, var(--tint-b), transparent 60%), var(--surface);
+    }
+    .set-head { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; margin-bottom: 20px; }
+    .set-head img { width: 64px; height: 64px; object-fit: contain; }
+    .set-head .badge { color: var(--tone); }
+    .set-head h2 { font-size: clamp(28px, 7vw, 42px); margin-top: 6px; }
+    .set-head p { color: var(--ink-soft); margin-top: 6px; max-width: 620px; }
+
+    .cards { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cc { display: grid; gap: 10px; align-content: start; }
+    .cc-art { padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 16px; transition: transform 220ms ease; }
+    @media (hover: hover) { .cc-art:hover { transform: translateY(-3px) rotate(-1deg); } } /* mouse only: a tap on a phone left the card tilted */
+    .cc-art img { width: 100%; border-radius: 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
+    .r-rare .cc-art img { box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.55), 0 14px 40px rgba(245, 197, 66, 0.25); }
+    .r-uncommon .cc-art img { box-shadow: 0 0 0 2px rgba(196, 220, 245, 0.45), 0 14px 36px rgba(169, 205, 242, 0.18); }
+    .cc-body { display: grid; gap: 4px; padding-inline: 2px; }
+    .cc-body h3 { font-size: 18px; }
+    .rar { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #ffffff; }
+    .r-uncommon .rar { color: #cfe4ff; }
+    .r-rare .rar { color: #ffd23a; }
+    .r-rare .rar::before, .r-rare .rar::after { content: "\2605"; margin-inline: 4px; }
+    .r-rare .rar::before { margin-left: 0; }
+    .blurb { font-size: 14px; color: var(--ink-soft); }
+    .pd { display: flex; gap: 8px; margin: 4px 0 0; }
+    .pd div { flex: 1; padding: 6px 10px; border-radius: 10px; background: var(--glass); border: 1px solid var(--line); }
+    .pd dt { font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .pd dd { margin: 0; font-weight: 700; color: var(--tone); }
+
+    .how { display: grid; gap: 12px; }
+    .how .card p { color: var(--ink-soft); margin-top: 6px; }
+    .end-note { margin-top: 28px; text-align: center; }
+
+    .viewer { border: 0; padding: 0; background: transparent; max-width: min(92vw, 480px); width: 100%; }
+    .viewer::backdrop { background: rgba(6, 3, 14, 0.82); backdrop-filter: blur(6px); }
+    .viewer img { width: 100%; border-radius: 22px; }
+    .viewer form { display: flex; justify-content: center; margin-top: 14px; }
+
+    @media (min-width: 640px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 900px) {
+      .set { padding: 34px; }
+      .set-head { grid-template-columns: 96px minmax(0, 1fr); gap: 22px; }
+      .set-head img { width: 96px; height: 96px; }
+      .cards.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .how { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="https://giddys.ca/collectibles" aria-label="Giddy's Cards home">
+        <img src="/brands/ofidcrypt/media/giddys-logo.webp" alt="" width="36" height="36">
+        Giddy's Cards
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="https://giddys.ca/">Home</a>
+        <a href="https://shop.giddys.ca/">Shop</a>
+        <a href="https://blinko.giddys.ca/">Blinko</a>
+        <a href="https://giddys.ca/collectibles" aria-current="page">Cards</a>
+        <a href="https://giddys.ca/#meet-crew">Characters</a>
+        <a href="https://giddys.ca/tokens">Tokens</a>
+        <a href="https://giddys.ca/redeem.html">Redeem a gift</a>
+      </nav>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
+    </div>
+  </header>
+  <nav class="sheet" id="menu" aria-label="Menu">
+    <a href="https://giddys.ca/">Home</a>
+    <a href="https://shop.giddys.ca/">Shop</a>
+    <a href="https://blinko.giddys.ca/">Blinko</a>
+    <a href="https://giddys.ca/collectibles" aria-current="page">Cards</a>
+    <a href="https://giddys.ca/#meet-crew">Characters</a>
+    <a href="https://giddys.ca/tokens">Tokens</a>
+    <a href="https://giddys.ca/redeem.html">Redeem a gift</a>
+  </nav>
+
+  <main id="top">
+    <section class="hero has-banner">
+      <div class="wrap">
+        <div class="banner">
+          <a href="https://blinko.giddys.ca/" aria-label="Play Giddy's Blinko"><img src="/media/giddys/collectibles/blinko-banner.webp" alt="Giddy's Blinko. Tap. Drop. Catch 30. Collect the holo cards. Play now." width="1200" height="630"></a>
+          <a class="chip" href="https://blog.ofidcrypt.com/test">On the blog: Test</a>
+        </div>
+        <div>
+          <span class="badge badge-live">Holo cards</span>
+          <h1>Collect the <span class="highlight">Giddy's cards</span>.</h1>
+          <p class="lede">Every card has its own power and defense, a holo strip and a rarity. Catch them in Giddy's Blinko and build your set.</p>
+          <nav class="jump" id="jump" aria-label="The card sets"></nav>
+        </div>
+      </div>
+    </section>
+
+    <div id="sets">
+      <noscript><section class="section"><div class="wrap"><p class="lede">Turn on JavaScript to see the cards.</p></div></section></noscript>
+    </div>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>How collecting works</h2>
+        </div>
+        <div class="how">
+          <div class="card reveal"><h3>Play</h3><p>Drop balls in Giddy's Blinko. Cards fall now and then: common ones most often, rare ones hardly ever.</p></div>
+          <div class="card reveal"><h3>Catch</h3><p>Catch a card and it joins your collection, with points for your score.</p></div>
+          <div class="card reveal"><h3>Collect</h3><p>Fill each set. More sets are on the way.</p></div>
+        </div>
+        <div class="actions" style="margin-top: 22px;">
+          <a class="btn btn-primary" href="https://blinko.giddys.ca/">Play Blinko</a>
+          <a class="btn" href="https://giddys.ca/#meet-crew">Meet the characters</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="more">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>More to collect</h2>
+        </div>
+        <div class="how">
+          <a class="card reveal" href="https://giddys.ca/kincommunity.html#token-partners"><h3>ONE Kin community tokens</h3><p>One-of-a-kind tokens from our community partners.</p></a>
+          <a class="card reveal" href="https://giddys.ca/cashlinks.html"><h3>Cash links</h3><p>Spin the cash wheel and see the community tokens in a wallet.</p></a>
+          <a class="card reveal" href="https://shop.giddys.ca/"><h3>Giddy's Shop</h3><p>Toys, books and collectibles, each with a digital gift inside.</p></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="viewer" id="viewer" aria-label="Card">
+    <img id="viewer-img" src="" alt="" width="750" height="1050">
+    <form method="dialog"><button class="btn" type="submit">Close</button></form>
+  </dialog>
+
+  <footer class="footer">
+    <div class="wrap">
+      <nav aria-label="Giddy's">
+        <a href="https://giddys.ca/">Giddy's home</a>
+        <a href="https://shop.giddys.ca/">Shop</a>
+        <a href="https://blinko.giddys.ca/">Blinko</a>
+        <a href="https://giddys.ca/collectibles" aria-current="page">Cards</a>
+        <a href="https://giddys.ca/tokens">Tokens</a>
+        <a href="https://giddys.ca/redeem.html">Redeem a gift</a>
+        <a href="https://giddys.ca/cashlinks.html">Cash links</a>
+        <a href="https://wallet.giddys.ca/">Wallet</a>
+        <a href="https://giddys.ca/docs/privacy-policy.html">Privacy</a>
+      </nav>
+      <nav aria-label="Social">
+        <a href="https://x.com/giddys_ca">X @Giddys_CA</a>
+        <a href="https://x.com/giddysblinko">X @GiddysBlinko</a>
+        <a href="https://t.me/OFiDBall">Telegram</a>
+      </nav>
+      <p>Questions: <a href="mailto:hello@giddys.ca">hello@giddys.ca</a></p>
+      <p>© <span id="year">2026</span> Giddy's by <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>. Made in Canada.</p>
+    </div>
+  </footer>
+
+  <script src="/liquidity/core.js"></script>
+  <script>
+    /* Collectibles page only. The sets and cards come from /collectibles.json (one entry per collection and card),
+       so a new card series is a data change. Tap a card to see it larger. */
+    {
+      const RAR = { common: "Common", uncommon: "Uncommon", rare: "Rare" };
+      const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      const sets = document.getElementById("sets");
+      const jump = document.getElementById("jump");
+      const viewer = document.getElementById("viewer");
+      const big = document.getElementById("viewer-img");
+
+      const cardHtml = (c, base, col) => `
+        <article class="cc r-${esc(c.rarity)}" id="card-${esc(c.id)}">
+          <button class="cc-art" type="button" data-full="${esc(base + col.id + "/" + c.image)}" data-name="${esc(c.name)}" aria-label="See the ${esc(c.name)} card larger">
+            <img src="${esc(base + col.id + "/" + c.image)}" alt="The ${esc(c.name)} card: ${esc((RAR[c.rarity] || "").toLowerCase())}, power ${esc(c.power)}, defense ${esc(c.defense)}" width="750" height="1050" loading="lazy">
+          </button>
+          <div class="cc-body">
+            <span class="rar">${esc(RAR[c.rarity] || c.rarity)}</span>
+            <h3>${esc(c.name)}</h3>
+            ${c.blurb ? `<p class="blurb">${esc(c.blurb)}</p>` : ""}
+            <dl class="pd"><div><dt>Power</dt><dd>${esc(c.power)}</dd></div><div><dt>Defense</dt><dd>${esc(c.defense)}</dd></div></dl>
+          </div>
+        </article>`;
+
+      const setHtml = (col, base) => {
+        const badge = col.badge ? base + col.id + "/" + col.badge : "/brands/ofidcrypt/media/giddys-logo.webp";
+        const [a, b, tone] = col.tint || [];
+        return `
+        <section class="section" id="${esc(col.id)}" style="--tint-a: ${esc(a)}; --tint-b: ${esc(b)}; --tone: ${esc(tone)};">
+          <div class="wrap">
+            <div class="set">
+              <header class="set-head">
+                <img src="${esc(badge)}" alt="" width="96" height="96" loading="lazy">
+                <div>
+                  <span class="badge ${col.status === "live" ? "badge-live" : "badge-soon"}">${esc(col.statusLabel)}</span>
+                  <h2>${esc(col.name)}</h2>
+                  <p>${esc(col.blurb)}</p>
+                </div>
+              </header>
+              <div class="cards${col.cards.length === 5 ? " five" : ""}">${col.cards.map(c => cardHtml(c, base, col)).join("")}</div>
+            </div>
+          </div>
+        </section>`;
+      };
+
+      fetch("/collectibles.json").then(r => r.json()).then(data => {
+        const base = data.imageBase || "/media/giddys/collectibles/";
+        sets.innerHTML = data.collections.map(col => setHtml(col, base)).join("");
+        jump.innerHTML = data.collections.map(col => {
+          const icon = col.badge ? base + col.id + "/" + col.badge : "/brands/ofidcrypt/media/giddys-logo.webp";
+          return `<a href="#${esc(col.id)}"><img src="${esc(icon)}" alt="" width="52" height="52">${esc(col.name)}<small>${col.cards.length} cards</small></a>`;
+        }).join("");
+        if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      }).catch(() => {
+        sets.innerHTML = '<section class="section"><div class="wrap"><p class="lede">The cards could not load just now. Please try again in a moment.</p></div></section>';
+      });
+
+      sets.addEventListener("click", e => {
+        const btn = e.target.closest("[data-full]");
+        if (!btn) return;
+        big.src = btn.dataset.full;
+        big.alt = "The " + btn.dataset.name + " card";
+        if (viewer.showModal) viewer.showModal(); else window.open(btn.dataset.full, "_blank");
+      });
+      viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); });
+    }
+  </script>
+</body>
+</html>

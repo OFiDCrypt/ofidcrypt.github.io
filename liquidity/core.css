@@ -38,6 +38,7 @@ p { margin: 0; }
 .nav { display: none; gap: 4px; }
 .nav a { color: var(--ink-soft); text-decoration: none; padding: 10px 12px; border-radius: 10px; font-size: 15px; }
 .nav a:hover { color: var(--ink); background: var(--surface); }
+.header .tools { display: flex; align-items: center; gap: 8px; }
 .menu-btn {
   width: 44px; height: 44px; display: grid; place-items: center;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer;
@@ -167,6 +168,8 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .shelf img { border-radius: 10px; border: 1px solid var(--line); }
 .shelf-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; }
 .shelf + .more { margin-top: 14px; }
+.card + .partners { margin-top: 14px; }
+.card-top img.app-icon { border-radius: 14px; object-fit: contain; }
 
 /* Play bar: one main action kept in reach at the bottom of a phone screen */
 .btn-lg { min-height: 54px; padding: 0 28px; font-size: 18px; border-radius: 14px; }

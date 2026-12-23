@@ -1,0 +1,14 @@
+{
+  "name": "Giddy's",
+  "short_name": "Giddy's",
+  "description": "Toys, books and games for families, each with a digital gift inside.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0616",
+  "theme_color": "#0b0616",
+  "icons": [
+    { "src": "/brands/ofidcrypt/media/giddys-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brands/ofidcrypt/media/giddys-logo-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

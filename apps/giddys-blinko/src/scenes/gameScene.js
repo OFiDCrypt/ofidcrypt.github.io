@@ -248,6 +248,7 @@
       if (name === 'help') this.helpScreen.open(this.theme, opts);
       else if (name === 'themes') this.themeStore.open(this.theme, opts);
       else if (name === 'profile') this.account.show(this.theme, opts);
+      else if (name === 'chat' && this.chatPanel()) this.chat.open(this.theme, opts);   // Ask Giddy, in this same drawer
       else if (name === 'leaderboard' && (!GB.CONFIG.player.comingSoon || this.bridge.hasLeaderboard)) this.leaderboard.show(this.theme, opts);
       else this.notice.show(this.theme, { title: name === 'leaderboard' ? 'Leaderboards' : 'Accounts', icon: name === 'leaderboard' ? 'ui/icon-trophy' : '', message: GB.CONFIG.player.message, headline: 'Coming soon', ...(name === 'leaderboard' ? { level: 1, lead: 'Points that carry over', entries: [{ icon: 'friends', lead: 'Challenge friends', body: 'Send a friend your best round and see who beats it.' }], stats: this.lifetimeStats() } : {}) }, opts);
     }
@@ -297,9 +298,22 @@
     /** The "?" beside the sync note: what the note means, in the notice drawer; a guest whose host offers accounts also gets the button to the Account drawer. */
     openSyncInfo(note) {
       if (this.state !== STATE.MENU || this.overlayOpen || !note) return;
-      const h = note.help, sign = h.signIn;
+      const h = note.help, sign = h.signIn, chat = this.chatPanel();
       this.notice.show(this.theme, { title: h.title, headline: h.headline, message: sign ? `${h.message} ${sign.line}` : h.message,
-        action: sign ? { label: sign.button, onClick: () => this.openDrawerScreen('profile') } : null });
+        action: sign ? { label: sign.button, onClick: () => this.openDrawerScreen('profile') } : null,
+        actions: chat ? [{ label: GB.CONFIG.chat.button, onClick: () => this.openDrawerScreen('chat', { topic: 'sync-note' }) }] : [] });
+    }
+
+    /**
+     * Ask Giddy (a plug-in): the chat in the left drawer, GB.ChatScreen on the shared core (src/chat/chatCore.js). Made the first time it is needed,
+     * so the conversation stays while the game runs. The question is typed in the drawer's footer: the purple CHAT button turns into the text box
+     * (GB.ChatInput). null when it is switched off in the config or its files are not loaded.
+     */
+    chatPanel() {
+      const cfg = GB.CONFIG.chat;
+      if (!cfg || !cfg.enabled || !GB.ChatScreen || !globalThis.GiddyChatCore) return null;
+      if (!this.chat) this.chat = new GB.ChatScreen(this, { url: cfg.url, enabled: true, onClose: () => {} });
+      return this.chat;
     }
 
     startRound() {

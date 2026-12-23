@@ -53,9 +53,19 @@
     return t;
   }
 
+  /** Copy text to the clipboard: resolves once copied, rejects where the browser refuses (no clipboard, not a secure page, no tap). */
+  function copyText(text) {
+    const nav = globalThis.navigator;
+    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+      try { return Promise.resolve(nav.clipboard.writeText(String(text))); } catch (e) { return Promise.reject(e); }   // called straight from the tap, so the browser allows it
+    }
+    return Promise.reject(new Error('no clipboard'));
+  }
+
   GB.ui = {
     coverRect,
     fit,
+    copyText,
     /** Text that stays sharp when the canvas is drawn at a higher resolution than the game's own units. Sans-serif unless the style says otherwise. */
     text(scene, x, y, message, style) {
       return scene.add.text(x, y, message, Object.assign({ resolution: GB.RES || 1, fontFamily: 'sans-serif' }, style));
@@ -102,6 +112,19 @@
     },
 
     /** '#d81b9a' -> 0xd81b9a */
+    /**
+     * Ask Giddy's chat icon, a speech bubble with the three dots of someone typing, drawn into graphics `g` around (cx, cy) and `size` wide:
+     * the Help menu's Chat with Giddy tile and the drawer's purple CHAT button share it. fill / dots: colours (numbers).
+     */
+    chatIcon(g, cx, cy, size, fill, dots) {
+      const k = size / 32;
+      g.fillStyle(fill, 1).fillRoundedRect(cx - 16 * k, cy - 12 * k, 32 * k, 22 * k, 8 * k);
+      g.fillTriangle(cx - 9 * k, cy + 9 * k, cx - 1 * k, cy + 9 * k, cx - 11 * k, cy + 17 * k);   // the tail
+      g.fillStyle(dots, 1);
+      [-7, 0, 7].forEach(dx => g.fillCircle(cx + dx * k, cy - k, 2.4 * k));
+      return g;
+    },
+
     hex(color) { return typeof color === 'number' ? color : parseInt(String(color).replace('#', '').slice(0, 6), 16); },
 
     /** Draw the shared interface textures once (pills, card icon, portrait ring). */

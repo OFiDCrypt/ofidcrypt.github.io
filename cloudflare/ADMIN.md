@@ -1,0 +1,41 @@
+# Admin pages: admin.giddys.ca behind Cloudflare Access
+
+Every admin, config and test page lives in the `admin/` folder and opens only at **admin.giddys.ca**, after a Cloudflare Access sign-in that only the owner's email passes.
+
+| Address | File |
+| --- | --- |
+| admin.giddys.ca/ | `admin/index.html` (list of tools) |
+| admin.giddys.ca/blog | `admin/blog.html` + `admin/blog-editor.js` (blog editor; server side `functions/admin/api/blog`, see BLOG.md) |
+| admin.giddys.ca/cashlinks | `admin/cashlinks.html` (cash links updater, was `cashlinks-updater.html`) |
+| admin.giddys.ca/test/swap | `admin/test/swap.html` (was `swap-test.html`, built by Vite) |
+| admin.giddys.ca/test/redeem | `admin/test/redeem.html` (was `redeem-backup.html`) |
+| admin.giddys.ca/test/sdk | `admin/test/sdk.html` (was `test-sdk.html`) |
+
+To add a new admin or config page, put it in `admin/`, add it to the copy list in `vite.config.js`, and link it from `admin/index.html`.
+
+## Two locks
+
+1. **Cloudflare Access** (Zero Trust, free plan): a self-hosted application for `admin.giddys.ca` (all paths). Policy: Allow, Include, Emails, the owner's email only. Login method: One-time PIN.
+2. **`functions/_middleware.js`** checks the Access sign-in token on every request to admin.giddys.ca (signature, audience, issuer, expiry), and answers 404 for `/admin/...` on every other domain, pages.dev included. With the environment variables below missing, admin.giddys.ca answers "not set up yet" (fails closed). The old `/cashlinks-updater` address redirects to admin.giddys.ca/cashlinks.
+
+Pages environment variables (Production), on the `giddys-ofidcrypt` project:
+
+| Name | Value |
+| --- | --- |
+| `ACCESS_TEAM_DOMAIN` | the Zero Trust team domain, e.g. `giddys.cloudflareaccess.com` |
+| `ACCESS_AUD` | the Access application's Audience (AUD) tag |
+| `ADMIN_EMAILS` | optional: the owner's email, a second check on top of the Access policy |
+
+## Order of setup
+
+1. Turn on Zero Trust (free plan) and pick the team name. This is done by the account owner.
+2. Create the Access application and its policy for `admin.giddys.ca`.
+3. Set the Pages environment variables above.
+4. Add `admin.giddys.ca` as a custom domain on the Pages project.
+5. Merge `admin-lock` into `cloudflare-domains` (deploys to production).
+6. Check: admin.giddys.ca asks for the email code; giddys.ca/admin/cashlinks and the pages.dev copy answer 404.
+
+## Not covered
+
+- www.ofidcrypt.com and site-beta are served by GitHub Pages from `main` and `site-beta`, which still have the old root copies (`cashlinks-updater.html`, `swap-test.html`, `redeem-backup.html`, `test-sdk.html`). They stay open until removed from those branches.
+- The in-page password of the old cash links tool is in the repo's history (public repo), so treat it as known.

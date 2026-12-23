@@ -1,0 +1,235 @@
+# Branch clean-up: images and videos
+
+Done on the `cloudflare-domains` branch only. main and site-beta still have every file.
+
+A file counts as unused when no page, stylesheet, script or data file in the repo names it. Files the game or the phone apps load by a computed name (apps/, game/) were not touched.
+
+| Change | Files | Saved |
+| --- | --- | --- |
+| Unused images and videos removed | 168 | 349.8 MB |
+| Images converted to WebP (references updated) | 41 | 54.3 MB |
+| Videos re-encoded to H.264, 720 px wide | 3 | 72.0 MB |
+| Total | | 476.1 MB |
+
+## Videos re-encoded
+
+- `assets/videos/bouncy-ball-intro.MP4`: 29.3 MB to 5.6 MB
+- `assets/videos/kinnected-intro.mp4`: 30.6 MB to 2.3 MB
+- `assets/videos/ofid-tales-king-laine-teaser.MP4`: 25.7 MB to 5.7 MB
+
+## Converted to WebP
+
+- `assets/images/404-dark.PNG` to `.webp`: 1.0 MB to 0.1 MB
+- `assets/images/404-light.PNG` to `.webp`: 0.6 MB to 0.0 MB
+- `assets/images/airdrop2-kin.PNG` to `.webp`: 1.8 MB to 0.1 MB
+- `assets/images/article-cover-01-beginners.PNG` to `.webp`: 0.3 MB to 0.0 MB
+- `assets/images/article-cover-coming-soon.PNG` to `.webp`: 0.3 MB to 0.0 MB
+- `assets/images/baby-tokin-logo.PNG` to `.webp`: 0.8 MB to 0.0 MB
+- `assets/images/banner-giddys-social.PNG` to `.webp`: 2.0 MB to 0.1 MB
+- `assets/images/bg-kinnected-wallpaper-play.PNG` to `.webp`: 1.1 MB to 0.0 MB
+- `assets/images/bg.jpg` to `.webp`: 0.7 MB to 0.0 MB
+- `assets/images/cadg-info-tile.PNG` to `.webp`: 0.9 MB to 0.0 MB
+- `assets/images/card-cadg-solscan.png` to `.webp`: 0.9 MB to 0.1 MB
+- `assets/images/card-giddy-solscan.PNG` to `.webp`: 2.0 MB to 0.1 MB
+- `assets/images/crew-buster-new.jpg` to `.webp`: 1.3 MB to 0.1 MB
+- `assets/images/crew-giddy-new.jpg` to `.webp`: 0.7 MB to 0.1 MB
+- `assets/images/crew-rex-new.jpg` to `.webp`: 0.8 MB to 0.1 MB
+- `assets/images/dgcl-duno.JPG` to `.webp`: 0.3 MB to 0.1 MB
+- `assets/images/dgcl-giddy.jpg` to `.webp`: 0.8 MB to 0.1 MB
+- `assets/images/expb-ca-02.PNG` to `.webp`: 1.0 MB to 0.1 MB
+- `assets/images/expb-dream-poster.png` to `.webp`: 2.1 MB to 0.1 MB
+- `assets/images/expb-providers-1.png` to `.webp`: 1.0 MB to 0.0 MB
+- `assets/images/giddy-ca.PNG` to `.webp`: 2.0 MB to 0.1 MB
+- `assets/images/giddy-logo-hd.PNG` to `.webp`: 1.3 MB to 0.1 MB
+- `assets/images/giddy-providers-2.png` to `.webp`: 1.5 MB to 0.1 MB
+- `assets/images/giddy-tales-poster.PNG` to `.webp`: 1.3 MB to 0.1 MB
+- `assets/images/giddys-blinko-logo.PNG` to `.webp`: 0.9 MB to 0.0 MB
+- `assets/images/giddys-intro-rnd-lrg.PNG` to `.webp`: 0.9 MB to 0.1 MB
+- `assets/images/logo-cpt-500.png` to `.webp`: 0.4 MB to 0.0 MB
+- `assets/images/logo-duno.jpeg` to `.webp`: 0.5 MB to 0.1 MB
+- `assets/images/logo-one.png` to `.webp`: 1.0 MB to 0.1 MB
+- `assets/images/logo-sinu-500.png` to `.webp`: 0.3 MB to 0.0 MB
+- `assets/images/ofid-crew-characters.png` to `.webp`: 11.9 MB to 0.2 MB
+- `assets/images/ofid-logo-saturn01.png` to `.webp`: 1.0 MB to 0.0 MB
+- `assets/images/ofidtales-grampa.PNG` to `.webp`: 0.3 MB to 0.1 MB
+- `assets/images/ofidtales-king-laine.PNG` to `.webp`: 1.3 MB to 0.0 MB
+- `assets/images/one-kin-banner.PNG` to `.webp`: 1.0 MB to 0.1 MB
+- `assets/images/one-kin-logo.JPG` to `.webp`: 1.6 MB to 0.1 MB
+- `assets/images/picgif01.gif` to `.webp`: 5.9 MB to 0.6 MB
+- `assets/images/social-logo/IMG_1844.png` to `.webp`: 0.4 MB to 0.0 MB
+- `assets/images/top-tip-02.png` to `.webp`: 1.0 MB to 0.1 MB
+- `assets/images/wheel/wheel-asset-2.PNG` to `.webp`: 1.5 MB to 0.1 MB
+- `assets/images/wheel/wheel-asset-3.PNG` to `.webp`: 1.3 MB to 0.0 MB
+
+## Removed (not used anywhere in the repo)
+
+- `assets/images/300x300-solana-expb.png` (0.0 MB)
+- `assets/images/300x300-solana-expb2.png` (0.0 MB)
+- `assets/images/404-2.PNG` (1.6 MB)
+- `assets/images/404-3.jpg` (0.4 MB)
+- `assets/images/404.PNG` (3.3 MB)
+- `assets/images/IMG_8887.jpeg` (0.4 MB)
+- `assets/images/aprmonthlykin01.png` (1.3 MB)
+- `assets/images/article-cover-04-kin.jpg` (0.1 MB)
+- `assets/images/banner-giddy-tales.PNG` (0.8 MB)
+- `assets/images/banner-ofid-crew.jpg` (0.1 MB)
+- `assets/images/banner-ofid.png` (0.9 MB)
+- `assets/images/banner-socials-bw.png` (0.1 MB)
+- `assets/images/banner-socials.png` (0.1 MB)
+- `assets/images/bg-articles-lowres-square.png` (0.9 MB)
+- `assets/images/bg-kinnected-digital-gifts.PNG` (0.8 MB)
+- `assets/images/bg-learn-01.webp` (1.2 MB)
+- `assets/images/bg-onekin-community.png` (2.2 MB)
+- `assets/images/bg-poster-ofid-colour.JPG` (0.3 MB)
+- `assets/images/bg-poster-ofid-cosmic.JPG` (0.4 MB)
+- `assets/images/bg.png` (0.3 MB)
+- `assets/images/bg2.jpg` (0.0 MB)
+- `assets/images/bgcode01.png` (0.1 MB)
+- `assets/images/bouncy-ball-dispense-2.png` (2.6 MB)
+- `assets/images/bouncy-ball-dispense.jpg` (0.5 MB)
+- `assets/images/bouncy-ball-hd.png` (6.0 MB)
+- `assets/images/button-see-the-docs.png` (0.1 MB)
+- `assets/images/cashlink-placeholder.webp` (0.1 MB)
+- `assets/images/cashlink-test.jpg` (0.1 MB)
+- `assets/images/cashlink-tile.png` (0.3 MB)
+- `assets/images/code-promo01.png` (0.4 MB)
+- `assets/images/dgcl-bouncy.PNG` (1.2 MB)
+- `assets/images/expb-001.png` (0.7 MB)
+- `assets/images/expb-002-1x1.jpg` (0.1 MB)
+- `assets/images/expb-3d-trans.gif` (25.3 MB)
+- `assets/images/expb-3d.GIF` (31.4 MB)
+- `assets/images/expb-ball02.GIF` (3.9 MB)
+- `assets/images/expb-ball03.gif` (67.3 MB)
+- `assets/images/expb-business-promote.jpg` (0.6 MB)
+- `assets/images/expb-business-promote2.jpg` (0.5 MB)
+- `assets/images/expb-dreams.PNG` (0.7 MB)
+- `assets/images/expb-learn-4x3.png` (1.5 MB)
+- `assets/images/expb-learn-card-4x3.png` (0.6 MB)
+- `assets/images/expb-learn.png` (1.5 MB)
+- `assets/images/expb-member-explore.jpg` (0.8 MB)
+- `assets/images/expb-member-explore2.jpg` (0.7 MB)
+- `assets/images/expb-member-explore3.jpeg` (0.5 MB)
+- `assets/images/expb-member-explore4.png` (0.4 MB)
+- `assets/images/expb-member-explore5.png` (0.6 MB)
+- `assets/images/expb-people.PNG` (1.3 MB)
+- `assets/images/expb-trending.jpg` (0.2 MB)
+- `assets/images/expb.png` (0.1 MB)
+- `assets/images/exxpb-providers-2.jpeg` (0.3 MB)
+- `assets/images/febmonthlykin01.png` (1.3 MB)
+- `assets/images/flipchat-logo.png` (0.0 MB)
+- `assets/images/flipchat-partner-ofidcrypt-01.png` (0.1 MB)
+- `assets/images/get-started-partners-4x3.PNG` (0.3 MB)
+- `assets/images/giddy-stablecoin-promo.PNG` (1.0 MB)
+- `assets/images/giddy-tales-logo-02.png` (1.4 MB)
+- `assets/images/giddy-tales-logo.jpg` (0.2 MB)
+- `assets/images/giddys-4x3.png` (0.6 MB)
+- `assets/images/giddys-blinko-banner.PNG` (1.0 MB)
+- `assets/images/giddys-blinko-logo-trans.png` (1.5 MB)
+- `assets/images/giddys-blinko-poster.jpg` (0.2 MB)
+- `assets/images/giddys-card-4x3.jpeg` (0.3 MB)
+- `assets/images/giddys-kinnected.JPG` (0.3 MB)
+- `assets/images/giddys-logo-300.png` (0.0 MB)
+- `assets/images/giddys-logo-border-300.PNG` (0.0 MB)
+- `assets/images/giddys-logo-slant-300.png` (0.0 MB)
+- `assets/images/giddys-shop-logo.png` (0.3 MB)
+- `assets/images/giddys-tv-toys-logo.PNG` (0.9 MB)
+- `assets/images/giddys-tv-toys.PNG` (4.6 MB)
+- `assets/images/giddys-universe-logo-tp.png` (2.5 MB)
+- `assets/images/giddys-universe-logo.PNG` (10.7 MB)
+- `assets/images/giddyts-shop-products.png` (0.9 MB)
+- `assets/images/hvr-sitepartner.png` (0.4 MB)
+- `assets/images/intro-giddys-logo-300.png` (0.1 MB)
+- `assets/images/intro-giddys-logo.png` (0.9 MB)
+- `assets/images/intro-ofid-logo-300.png` (0.1 MB)
+- `assets/images/intro-ofid-logo.png` (2.1 MB)
+- `assets/images/janmonthlykin01.png` (0.9 MB)
+- `assets/images/julmonthlykin01.png` (1.3 MB)
+- `assets/images/junmonthlykin01.png` (1.2 MB)
+- `assets/images/kin-ad-banner.png` (0.3 MB)
+- `assets/images/kincontest01.gif` (5.9 MB)
+- `assets/images/kinnected-pay.PNG` (2.1 MB)
+- `assets/images/logo-dobby-png.png` (0.4 MB)
+- `assets/images/logo01.png` (1.0 MB)
+- `assets/images/logo02.PNG` (0.5 MB)
+- `assets/images/logo03.PNG` (0.6 MB)
+- `assets/images/logo_dobby02.JPG` (0.1 MB)
+- `assets/images/logokingif01.GIF` (0.8 MB)
+- `assets/images/marmonthlykin01.png` (1.3 MB)
+- `assets/images/maymonthlykin01.png` (1.0 MB)
+- `assets/images/monthlykin01.png` (1.8 MB)
+- `assets/images/novmonthlykin01.png` (0.4 MB)
+- `assets/images/octmonthlykin01.png` (4.9 MB)
+- `assets/images/ofid-exp-bg-01.png` (1.5 MB)
+- `assets/images/ofid-exp-discover.jpg` (0.3 MB)
+- `assets/images/ofid-exp-partners.jpg` (0.2 MB)
+- `assets/images/ofid-exp-social-card-01.png` (0.6 MB)
+- `assets/images/ofid-expb-logo-200-png.png` (0.0 MB)
+- `assets/images/ofid-expb-logo.png` (0.7 MB)
+- `assets/images/ofid-kid-logo.jpg` (0.2 MB)
+- `assets/images/ofid-kid-logo.png` (0.8 MB)
+- `assets/images/ofid-kid-rewards.jpg` (0.3 MB)
+- `assets/images/ofid-kid-wht.png` (1.0 MB)
+- `assets/images/ofid-locals.jpg` (0.4 MB)
+- `assets/images/ofid-partners.jpg` (0.2 MB)
+- `assets/images/ofid-poster.PNG` (0.4 MB)
+- `assets/images/ofidcrew-logo-2.jpeg` (0.4 MB)
+- `assets/images/ofidcrew-logo.PNG` (2.0 MB)
+- `assets/images/ofidkid-buster-bouncer-01.jpg` (0.3 MB)
+- `assets/images/ofidkid-buster-bouncer-02.jpg` (0.2 MB)
+- `assets/images/ofidkid-crew-banner-01.jpg` (0.1 MB)
+- `assets/images/ofidkid-giddy-01.jpg` (0.2 MB)
+- `assets/images/ofidkid-giddy-02.JPG` (0.1 MB)
+- `assets/images/ofidkid-hoodie-1x1.jpeg` (0.3 MB)
+- `assets/images/ofidkid-hoodie-banner-socials.png` (0.2 MB)
+- `assets/images/ofidkid-hoodie-banner.png` (0.1 MB)
+- `assets/images/ofidkid-logo.jpg` (0.2 MB)
+- `assets/images/ofidkid-rex-01.jpg` (2.3 MB)
+- `assets/images/onekin-banner01.jpg` (0.5 MB)
+- `assets/images/pic01.png` (1.2 MB)
+- `assets/images/pic02.jpg` (0.2 MB)
+- `assets/images/pic04.jpg` (0.2 MB)
+- `assets/images/pic05.jpg` (0.2 MB)
+- `assets/images/pic06 copy.jpg` (0.2 MB)
+- `assets/images/pic06.jpg` (0.2 MB)
+- `assets/images/pic07.jpg` (0.2 MB)
+- `assets/images/pic10.png` (0.1 MB)
+- `assets/images/pic11.png` (0.3 MB)
+- `assets/images/play-giddys-blinko.PNG` (1.2 MB)
+- `assets/images/sepmonthlykin01.png` (1.4 MB)
+- `assets/images/social-buster-bouncer-01.png` (2.0 MB)
+- `assets/images/social-logo/IMG_1840.PNG` (0.1 MB)
+- `assets/images/social-logo/IMG_1840.jpg` (0.0 MB)
+- `assets/images/social-logo/IMG_1844.jpg` (0.1 MB)
+- `assets/images/social-logo/IMG_1884 (1).png` (0.1 MB)
+- `assets/images/social-logo/kinnected-transparent.PNG` (0.7 MB)
+- `assets/images/webp/bg-articles-lowres.webp` (0.5 MB)
+- `assets/images/webp/bg-cashlink-lowres.webp` (0.3 MB)
+- `assets/images/webp/bg-events-lowres.webp` (0.5 MB)
+- `assets/images/webp/bg-expb-bouncy.webp` (0.7 MB)
+- `assets/images/webp/bg-giddy-blinko.webp` (0.8 MB)
+- `assets/images/webp/bg-home-lowres.webp` (0.5 MB)
+- `assets/images/webp/bg-learn-lowres.webp` (0.5 MB)
+- `assets/images/webp/bg-lounge-lowres.webp` (0.5 MB)
+- `assets/images/webp/bg-onekin-community-lowres.webp` (1.1 MB)
+- `assets/images/webp/bg-onekin-community-lowres2.webp` (1.2 MB)
+- `assets/images/webp/bg-scripts-lowres.webp` (0.5 MB)
+- `assets/images/webp/cash-wheel.webp` (0.3 MB)
+- `assets/images/webp/giddy-key-wallet-digitize-2.webp` (1.0 MB)
+- `assets/images/webp/giddy-key-wallet-digitize.webp` (0.9 MB)
+- `assets/images/webp/giddys-intro-digitize-2.webp` (0.7 MB)
+- `assets/images/webp/giddys-intro-digitize.webp` (0.8 MB)
+- `assets/images/webp/giddys-shop-follow-poster.webp` (0.7 MB)
+- `assets/images/webp/giddys-shop-logo.webp` (0.2 MB)
+- `assets/images/webp/giddys-shop-tile-rnd.webp` (0.2 MB)
+- `assets/images/webp/giddys-uni-intro-rnd-lrg.webp` (1.4 MB)
+- `assets/images/webp/kinnected-pay.webp` (0.9 MB)
+- `assets/images/webp/ofid-logo-colour-3.webp` (8.4 MB)
+- `assets/images/webp/ofidcrypt-digitized-logo-old.webp` (0.3 MB)
+- `assets/images/webp/one-kin-kinnected-poster-dark.webp` (0.7 MB)
+- `assets/images/wheel/wheel-asset-main-1.PNG` (15.6 MB)
+- `assets/images/x-livestream.png` (0.4 MB)
+- `assets/videos/codewallet01.mp4` (10.2 MB)
+- `assets/videos/kinperkart01.mp4` (9.2 MB)
+- `assets/videos/ofidcrypt-intro.mp4` (46.6 MB)
+
+Links from outside the site (old social posts, other sites) to a removed or converted file will not open on the new site. Every file is still in main and site-beta if one is needed back.

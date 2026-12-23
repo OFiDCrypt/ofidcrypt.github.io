@@ -1,0 +1,105 @@
+{
+  "_about": "Giddy's collectibles: one entry per collection and per card. The collectibles page (giddys.ca/collectibles) draws itself from this file. Ids and numbers match the points engine's catalog (settings.json, kind card). imageBase is where the pictures live, one folder per collection.",
+  "imageBase": "/media/giddys/collectibles/",
+  "collections": [
+    {
+      "id": "heroes",
+      "name": "Heroes",
+      "status": "live",
+      "statusLabel": "In Blinko now",
+      "blurb": "Giddy and the crew, in deep violet with silver holo trim and the bouncy ball badge.",
+      "badge": "hero-badge.webp",
+      "tint": [
+        "rgba(203, 213, 225, 0.16)",
+        "rgba(167, 139, 250, 0.26)",
+        "#ddd6fe"
+      ],
+      "cards": [
+        {
+          "id": "hero-giddy",
+          "name": "Giddy",
+          "rarity": "rare",
+          "power": 1000,
+          "defense": 1000,
+          "image": "giddy.webp",
+          "blurb": "The fun-loving heart of the crew, never without her bouncy ball."
+        },
+        {
+          "id": "hero-buster",
+          "name": "Buster",
+          "rarity": "uncommon",
+          "power": 750,
+          "defense": 900,
+          "image": "buster.webp",
+          "blurb": "Tough on the outside, loyal to the core."
+        },
+        {
+          "id": "hero-rex",
+          "name": "Rex",
+          "rarity": "uncommon",
+          "power": 850,
+          "defense": 650,
+          "image": "rex.webp",
+          "blurb": "The crew's tech whiz, always at the keyboard."
+        },
+        {
+          "id": "hero-grampa",
+          "name": "Grampa",
+          "rarity": "common",
+          "power": 500,
+          "defense": 450,
+          "image": "grampa.webp",
+          "blurb": "Big smile, bigger stories."
+        },
+        {
+          "id": "hero-tokin-junior",
+          "name": "Tokin Junior",
+          "rarity": "common",
+          "power": 375,
+          "defense": 450,
+          "image": "tokin.webp",
+          "blurb": "The youngest of the crew, and the coolest hoodie."
+        }
+      ]
+    },
+    {
+      "id": "challengers",
+      "name": "Challengers",
+      "status": "live",
+      "statusLabel": "In Blinko now",
+      "blurb": "Big Bahbreh's herd and King Laine, in black with gold. They drop as you play Giddy's Blinko.",
+      "badge": "challenger-badge.webp",
+      "tint": [
+        "rgba(245, 198, 107, 0.2)",
+        "rgba(180, 110, 30, 0.12)",
+        "#f5c66b"
+      ],
+      "cards": [
+        {
+          "id": "bahbreh",
+          "name": "Bahbreh",
+          "rarity": "common",
+          "power": 450,
+          "defense": 375,
+          "image": "bahbreh.webp"
+        },
+        {
+          "id": "armoured",
+          "name": "Armoured Bahbreh",
+          "rarity": "uncommon",
+          "power": 900,
+          "defense": 750,
+          "image": "armoured.webp"
+        },
+        {
+          "id": "laine",
+          "name": "King Laine",
+          "rarity": "rare",
+          "power": 1000,
+          "defense": 1000,
+          "image": "laine.webp"
+        }
+      ]
+    }
+  ]
+}

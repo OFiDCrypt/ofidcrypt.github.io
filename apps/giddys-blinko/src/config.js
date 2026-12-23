@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 61;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 70;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -202,7 +202,7 @@
       // Changing an id, a weight or the order here changes which card a chest drops, so it needs a new GB.VERSION pinned by the engine first.
       kinds: [
         { id: 'bahbreh', collection: 'challengers', name: 'Bahbreh', slot: 'cardBahbreh', rarity: 'common', power: 450, defense: 375, weight: 5, holoY: 888 },
-        { id: 'armoured', collection: 'challengers', name: 'Armoured Bahbreh', slot: 'cardArmoured', rarity: 'uncommon', power: 900, defense: 750, weight: 2, holoY: 924 },
+        { id: 'armoured', collection: 'challengers', name: 'Armoured Bahbreh', slot: 'cardArmoured', rarity: 'uncommon', power: 900, defense: 750, weight: 2, holoY: 888 },
         { id: 'laine', collection: 'challengers', name: 'King Laine', slot: 'cardLaine', rarity: 'rare', power: 1000, defense: 1000, weight: 1, holoY: 888 },   // holoY: where the holographic panel sits on the 750 x 1050 face art (view/holoStrip.js)
         { id: 'hero-giddy', collection: 'heroes', name: 'Giddy', slot: 'cardHeroGiddy', rarity: 'rare', power: 1000, defense: 1000, weight: 1, holoY: 888 },
         { id: 'hero-buster', collection: 'heroes', name: 'Buster', slot: 'cardHeroBuster', rarity: 'uncommon', power: 750, defense: 900, weight: 2, holoY: 888 },
@@ -272,7 +272,8 @@
       account: {
         title: 'Account ending {id}', none: 'No account yet',
         signedIn: 'Signed in and synced.', offline: 'Offline. This is the account as last synced{at}. It syncs again when the phone is back online.',
-        pending: 'Points pending.', guest: 'Scores stay on this phone. Play for points or sign in from the Account drawer to sync.',
+        pending: 'Points pending.', copy: 'Tap to copy the full account ID.', copied: 'Account ID copied', copyFailed: 'Could not copy. Account ID: {full}',
+        guest: 'Scores stay on this phone. Play for points or sign in from the Account drawer to sync.',
       },
     },
 
@@ -300,7 +301,25 @@
     // The points engine (team 2's server). Only src/engineHost.js talks to it; the game itself never does. ticketCount = counted-round tickets kept on the phone.
     // nudgePoints = from this many points on, the Account drawer gently suggests linking Trip Sheet (a cleared phone would otherwise lose the account).
     engine: { url: 'https://points-engine-production-7298f7d8.up.railway.app', ticketCount: 5, nudgePoints: 1000 },
+    // Linking with Trip Sheet (src/engineHost.js, core/linkHash.js). tripSheet = where "Link Trip Sheet" opens Trip Sheet with #link=<token>:
+    // its web copy (app.trip-sheet.com). A page can't tell whether an app is installed: a phone with a Trip Sheet store app opens the app instead only
+    // once that app claims this address (an App Link / Universal Link; no such app yet). There is no guessing, timer or custom scheme.
+    // followHost: Blinko inside Trip Sheet's drawer uses Trip Sheet's points account by itself (Trip Sheet hands over a sign-in code; a game account
+    // that already has points gets the usual link confirm instead), so a player never links twice. false turns that off; links still work.
+    // identityHosts: the only pages that may hand the game an account (link, account_query, sign_in): Trip Sheet's own web addresses.
+    links: { tripSheet: 'https://app.trip-sheet.com/', followHost: true,
+      identityHosts: ['https://app.trip-sheet.com', 'https://trip-sheet-app.pages.dev', 'https://trip-sheet.com', 'https://www.trip-sheet.com'] },
+    // The pages allowed to show the game in a frame and talk to it (core/frameBridge.js): exact origins, or https://*.domain for its
+    // subdomains. The game posts only to the page that holds it, never to '*', and ignores every other page. Trip Sheet's web copy and site,
+    // Giddy's and OFiDCrypt, and an installed Trip Sheet app (capacitor://localhost, https://localhost: only an app on the phone has these).
+    frameHosts: ['https://app.trip-sheet.com', 'https://trip-sheet-app.pages.dev', 'https://trip-sheet.com', 'https://www.trip-sheet.com', 'https://*.trip-sheet.com', 'https://trip-sheet.ca', 'https://*.trip-sheet.ca',
+      'https://giddys.ca', 'https://*.giddys.ca', 'https://ofidcrypt.com', 'https://www.ofidcrypt.com', 'https://*.ofidcrypt.com', 'capacitor://localhost', 'https://localhost'],
     pulse: { serverFile: 'manifest.webmanifest', serverUrl: 'https://giddy-key-swaps-production.up.railway.app/', solanaHealthUrl: 'https://giddy-key-swaps-production.up.railway.app/api/solana-health', solanaRpc: 'https://api.mainnet-beta.solana.com', timeoutMs: 6000, everyMs: 20000 },   // the Account drawer's Pulse box: which file proves the site is up, which Solana RPC to ask, how long to wait, how often to re-check while open
+    // Ask Giddy, a plug-in: the shared core (src/chat/chatCore.js, also used by the website's sheet) drawn in the left drawer (src/view/chatScreen.js).
+    // Set enabled false, or leave the two files out, and the game has no chat. Opened from ASK GIDDY under "?" on the home screen's sync note. The
+    // assistant is team 2's (giddy-key-swaps); until it is switched on there, the chat says it isn't on yet.
+    chat: { enabled: true, url: 'https://giddy-key-swaps-production.up.railway.app/api/chat', button: 'ASK GIDDY',
+      footer: { label: 'CHAT', fill: '#7b5bd6', ink: '#ffffff' } },   // the purple CHAT button in CLOSE's place in Help and in the chat (Madden, Dec 22), the same in every theme
     update: { everyMs: 300000 },   // how often the game looks for a newer build while it is open (the NEW VERSION banner); also on open, on coming to the front and when back online
     loadTimeoutMs: 25000,   // the game must finish loading within this long, else the load error screen (TRY AGAIN) shows
     splash: { enabled: true, seconds: 6, sponsorSeconds: 2.5, sponsors: [], brand: { word: 'LIQUIDITY', sub: 'UX GAMES' } },
