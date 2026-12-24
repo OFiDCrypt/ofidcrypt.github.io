@@ -61,13 +61,14 @@
     .set-head p { color: var(--ink-soft); margin-top: 6px; max-width: 620px; }
 
     .cards { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .cc { display: grid; gap: 10px; align-content: start; }
+    .cc { display: flex; flex-direction: column; gap: 10px; } /* cards in a row share one height, so their power and defense line up at the bottom */
     .cc-art { padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 16px; transition: transform 220ms ease; }
     @media (hover: hover) { .cc-art:hover { transform: translateY(-3px) rotate(-1deg); } } /* mouse only: a tap on a phone left the card tilted */
     .cc-art img { width: 100%; border-radius: 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
     .r-rare .cc-art img { box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.55), 0 14px 40px rgba(245, 197, 66, 0.25); }
     .r-uncommon .cc-art img { box-shadow: 0 0 0 2px rgba(196, 220, 245, 0.45), 0 14px 36px rgba(169, 205, 242, 0.18); }
-    .cc-body { display: grid; gap: 4px; padding-inline: 2px; }
+    .r-common .cc-art img { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.32), 0 14px 34px rgba(0, 0, 0, 0.4); } /* white, like the Common label */
+    .cc-body { flex: 1; display: flex; flex-direction: column; gap: 4px; padding-inline: 2px; }
     .cc-body h3 { font-size: 18px; }
     .rar { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #ffffff; }
     .r-uncommon .rar { color: #cfe4ff; }
@@ -75,7 +76,7 @@
     .r-rare .rar::before, .r-rare .rar::after { content: "\2605"; margin-inline: 4px; }
     .r-rare .rar::before { margin-left: 0; }
     .blurb { font-size: 14px; color: var(--ink-soft); }
-    .pd { display: flex; gap: 8px; margin: 4px 0 0; }
+    .pd { display: flex; gap: 8px; margin: auto 0 0; padding-top: 4px; } /* pinned to the bottom of the card */
     .pd div { flex: 1; padding: 6px 10px; border-radius: 10px; background: var(--glass); border: 1px solid var(--line); }
     .pd dt { font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
     .pd dd { margin: 0; font-weight: 700; color: var(--tone); }
