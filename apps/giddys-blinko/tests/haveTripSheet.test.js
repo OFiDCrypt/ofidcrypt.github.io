@@ -56,7 +56,7 @@ test('Sign in with email offers "Have Trip Sheet? Use it instead"; a guest picki
   const { E, ui, host } = make({ answers: [ALT, 'ab1-2cd'] });
   host.options.onAction('sign-in', { provider: 'email' }); await settle();
   assert.equal(ui.shown[0].title, 'Sign in with email');
-  assert.equal(ui.shown[0].alt, 'HAVE TRIP SHEET? USE IT INSTEAD');
+  assert.deepEqual(ui.shown[0].alt, { lead: 'HAVE TRIP SHEET?', link: 'USE IT INSTEAD' });
   assert.equal(ui.shown[1].title, 'Sign in with Trip Sheet');
   assert.match(ui.shown[1].body, /open Giddy\u2019s points and tap Show a sign-in code under Linked apps/);
   assert.ok(E.calls.some(c => c.route === 'POST /v1/link/redeem' && c.body.code === 'AB12CD'));
@@ -75,7 +75,7 @@ test('a Blinko that already has points gets a code for Trip Sheet instead, so it
   host.options.onAction('sign-in', { provider: 'new' }); await settle();
   const joins = []; host.api.links.joinCode = app => { joins.push(app); };   // the code box itself needs a page (linkFlow's sheet)
   host.options.onAction('save-progress', {}); await settle();
-  assert.equal(ui.shown.find(s => s.title === 'Sign in with email').alt, 'HAVE TRIP SHEET? USE IT INSTEAD');
+  assert.deepEqual(ui.shown.find(s => s.title === 'Sign in with email').alt, { lead: 'HAVE TRIP SHEET?', link: 'USE IT INSTEAD' });
   assert.deepEqual(joins, ['trip-sheet'], 'a code for Trip Sheet is shown');
   assert.ok(!E.calls.some(c => c.route === 'POST /v1/link/redeem'), 'no sign-in code is used on a Blinko with points');
   assert.ok(!ui.shown.some(s => s.title === 'Sign in with Trip Sheet'));

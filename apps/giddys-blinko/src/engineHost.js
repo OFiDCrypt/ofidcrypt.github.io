@@ -24,7 +24,7 @@
   const LINK_CODE_LEN = 6;
   // Dec 24 (Madden: "Can you implement the Have Trip Sheet? idea"): the email dialogs offer Trip Sheet as a third, quieter choice, so a
   // home-screen or store copy of Blinko, which Trip Sheet's "Open in browser" can't reach, signs in to Trip Sheet's account with a code.
-  const TRIP_SHEET_ALT = 'HAVE TRIP SHEET? USE IT INSTEAD';
+  const TRIP_SHEET_ALT = { lead: 'HAVE TRIP SHEET?', link: 'USE IT INSTEAD' };   // plain line, then the link under it (Madden, Dec 24)
   const ALT_PICKED = '\u0000alt';   // what confirm / prompt answer when that choice is picked (never typed)
 
   class EngineError extends Error {
@@ -164,13 +164,22 @@
           };
         } else addButtons(spec.buttons || [{ label: 'OK', ok: true }]);
         card.appendChild(row);
-        if (spec.alt && !spec.busy) {   // Dec 24: a quieter third choice under the buttons, such as "Have Trip Sheet? Use it instead"
-          const alt = style(doc.createElement('button'), { display: 'block', margin: '14px auto 0', padding: '6px 8px', border: '0', background: 'none', cursor: 'pointer',
+        if (spec.alt && !spec.busy) {   // Dec 24: a quieter third choice under the buttons: a plain line ("HAVE TRIP SHEET?") and the link under it
+          const alt = typeof spec.alt === 'string' ? { lead: '', link: spec.alt } : spec.alt;
+          const box = style(doc.createElement('div'), { margin: '14px auto 0', textAlign: 'center', maxWidth: '100%' });
+          if (alt.lead) {
+            const lead = style(doc.createElement('div'), { color: P.ink, font: 'bold 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.04em' });
+            lead.textContent = alt.lead;
+            box.appendChild(lead);
+          }
+          const link = style(doc.createElement('button'), { display: 'inline-block', margin: '2px 0 0', padding: '4px 8px', border: '0', background: 'none', cursor: 'pointer',
             color: P.accent, font: 'bold 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.04em', textDecoration: 'underline',
             textUnderlineOffset: '3px', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', maxWidth: '100%', whiteSpace: 'normal' });
-          alt.type = 'button'; alt.textContent = spec.alt;
-          alt.addEventListener('click', e => { e.stopPropagation(); done(false, true); });
-          card.appendChild(alt);
+          link.type = 'button'; link.textContent = alt.link;
+          if (alt.lead) link.setAttribute('aria-label', `${alt.lead} ${alt.link}`);
+          link.addEventListener('click', e => { e.stopPropagation(); done(false, true); });
+          box.appendChild(link);
+          card.appendChild(box);
         }
         shade.appendChild(card);
         live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); shade.appendChild(live);

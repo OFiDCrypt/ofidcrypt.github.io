@@ -20,7 +20,7 @@ const [url, out] = process.argv.slice(2);
       const m = await p.evaluate(() => {
         const btns = [...document.querySelectorAll('button')].filter(x => /HAVE TRIP SHEET|^SEND$|^SAVE$|SIGN IN/.test(x.textContent));
         const r = btns.map(x => x.getBoundingClientRect());
-        return { over: r.some(x => x.right > innerWidth + 0.5 || x.left < -0.5), alt: btns.some(x => /HAVE TRIP SHEET/.test(x.textContent)), scroll: document.documentElement.scrollWidth > innerWidth + 1 };
+        return { over: r.some(x => x.right > innerWidth + 0.5 || x.left < -0.5), alt: btns.some(x => /USE IT INSTEAD/.test(x.textContent)), scroll: document.documentElement.scrollWidth > innerWidth + 1 };
       });
       const ok = !m.over && !m.scroll && (which === 'code' || m.alt);
       if (!ok) bad++;
