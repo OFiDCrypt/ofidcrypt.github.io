@@ -148,3 +148,12 @@ test('the message shapes a host page relies on are stable', () => {
   ]);
   bridge.detach();
 });
+
+test('phoneOnlyCards: cards this device has that the signed-in account lacks, in collection order; none for a guest', () => {
+  const store = { getCards: () => ({ laine: 1, bahbreh: 3, armoured: 1, 'hero-tokin-junior': 1 }) };
+  const guest = make({ storage: store });
+  assert.deepEqual(guest.phoneOnlyCards(), [], 'a guest has no account to compare');
+  const signed = make({ storage: store, profile: { id: 'p1', cards: { bahbreh: 1, 'hero-tokin-junior': 2 } } });
+  assert.deepEqual(signed.phoneOnlyCards(), ['armoured', 'laine']);
+  assert.deepEqual(make({ storage: store, profile: { id: 'p1', cards: { bahbreh: 1, armoured: 1, laine: 1, 'hero-tokin-junior': 1 } } }).phoneOnlyCards(), []);
+});

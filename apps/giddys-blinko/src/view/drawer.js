@@ -83,7 +83,7 @@
       this.headBg = add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setInteractive();
       this.headLine = add.rectangle(0, 0, 10, 2, 0xffffff).setOrigin(0, 0);
       this.title = GB.ui.text(scene, 0, 0, '', { fontFamily: FONT, fontStyle: 'bold', color: '#ffffff' }).setOrigin(0, 0.5);
-      this.returnTo = null;   // the screen (by name) this one was opened from inside this drawer: while set, a left arrow in the header goes back to it
+      this.returnTo = null;   // the screen (by name) this one was opened from inside this drawer, or a step back inside the screen (a function): while set, a left arrow in the header goes back
       this.upShape = add.graphics().setVisible(false);
       this.upHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true }).setVisible(false);
       this.upHit.isDrawerSurface = true;
@@ -115,7 +115,7 @@
       this.panel.add([this.bg, this.body, this.headBg, this.headLine, this.iconImg, this.title, this.upShape, this.upHit, this.heading, this.footBg, this.footLine, this.backShape, this.fieldShape, this.footIcon, this.backHit, this.backLabel, ...this.card.parts, this.stamp, this.edge]);
 
       const tap = () => { if (scene.sfx) scene.sfx.click(); const f = this.foot; if (f && f.onTap) f.onTap(); else this.close(); };   // CLOSE, or the screen's own button
-      this.upHit.on('pointerdown', () => { const to = this.returnTo; if (to && this.isOpen) { if (scene.sfx) scene.sfx.click(); scene.openDrawerScreen(to); } });
+      this.upHit.on('pointerdown', () => { const to = this.returnTo; if (to && this.isOpen) { if (scene.sfx) scene.sfx.click(); if (typeof to === 'function') to(); else scene.openDrawerScreen(to); } });   // a screen name, or a step back inside the same screen (the theme store's sections)
       this.backHit.on('pointerdown', tap);
       this.backLabel.on('pointerdown', tap);
 
@@ -366,7 +366,7 @@
       this.heading.setPosition(this.btn.x + this.btn.w / 2, down + (up - down) * PANEL_EASE(this.headingT));
     }
 
-    /** Say which screen this one was opened from (by name), or null: the arrow in the header shows only while there is one. */
+    /** Say which screen this one was opened from (by name), or a function that steps back inside the screen, or null: the arrow in the header shows only while there is one. */
     setReturn(name) { this.returnTo = name || null; this.drawUp(); }
 
     /** The header's back arrow, a left-pointing arrow in the theme's accent (gold in Blinko Legacy), or nothing. */

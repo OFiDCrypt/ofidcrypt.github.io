@@ -3,7 +3,7 @@
   "game": "Giddy's Blinko",
   "home": "https://blinko.giddys.ca/",
   "version": "1.1.0",
-  "build": 90,
+  "build": 92,
   "characters": {
     "playable": [
       {
@@ -153,6 +153,7 @@
     "where": "The easel button on the home screen.",
     "tabs": [
       {
+        "section": "Card backs",
         "tab": "CLASSIC",
         "kind": "card back",
         "from": "Giddy's Blinko",
@@ -171,6 +172,7 @@
         ]
       },
       {
+        "section": "Card backs",
         "tab": "PARTNER",
         "kind": "card back",
         "from": "From Trip Sheet",
@@ -187,10 +189,13 @@
         ]
       },
       {
-        "tab": "BLINKO",
-        "kind": "menu look",
+        "section": "App look",
+        "kind": "app look",
         "open": [
-          "Blinko Legacy"
+          "Blinko"
+        ],
+        "freeWithTripSheet": [
+          "Trip Sheet"
         ],
         "comingSoon": []
       }

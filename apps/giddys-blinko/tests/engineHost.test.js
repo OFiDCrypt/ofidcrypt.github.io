@@ -83,7 +83,7 @@ test('PLAY FOR POINTS: starts a player, saves the key, shows the profile, fetche
   const saved = JSON.parse(store.raw['giddys-blinko.engine.v1']);
   assert.match(saved.playerKey, /^key/);
   assert.match(saved.refreshToken, /^ref/);
-  assert.equal(saved.tickets.length, 5);
+  assert.equal(saved.tickets.length, GB.CONFIG.engine.ticketCount);
   assert.ok(!JSON.stringify(saved).includes('acc'), 'the access token is never written to storage');
   E.calls.forEach(c => assert.ok(!/key|token|acc\d/i.test(new URL(c.url).search), 'no key or token in any web address'));
 });
@@ -326,6 +326,25 @@ test('choosing a card back or a menu look is saved on the account', async () => 
   assert.deepEqual(patches, [{ cardBackTheme: 'trip-sheet/ocean' }, { menuTheme: 'blinko/legacy' }, { menuTheme: null }]);
 });
 
+test('Trip Sheet\u2019s app look comes from the account: open when the engine lists it (a linked Trip Sheet), its pick shown, its price on the padlock', async () => {
+  const { E, game, host } = make();
+  E.catalog.items.push({ id: 'trip-sheet/liquidity', kind: 'menu', price: 5000 });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  assert.ok(!(game.themes.unlocked || []).includes('trip-sheet/liquidity'), 'not linked: not open');
+  const p = Object.values(E.players)[0];
+  p.owned = { menu: ['blinko/legacy', 'trip-sheet/liquidity'], 'card-back': ['classic/original', 'trip-sheet/original'] };
+  p.menu = 'trip-sheet/liquidity';
+  host.options.onAction('theme-selected', { id: 'trip-sheet/liquidity', kind: 'menu', selected: true }); await settle();
+  assert.ok(game.themes.unlocked.includes('trip-sheet/liquidity'), 'linked: open in the game');
+  assert.ok(game.themes.unlocked.includes('trip-sheet/original'), 'with the Original gold card back');
+  assert.equal(game.themes.menuTheme, 'liquidity', 'the account\u2019s pick is shown');
+  const patches = E.calls.filter(c => c.route === 'PATCH /v1/me').map(c => c.body);
+  assert.deepEqual(patches.pop(), { menuTheme: 'trip-sheet/liquidity' });
+  p.menu = 'blinko/legacy';
+  host.options.onAction('theme-selected', { id: 'blinko/legacy', kind: 'menu', selected: true }); await settle();
+  assert.equal(game.themes.menuTheme, 'legacy');
+});
+
 test('a chosen card back stays chosen: a later round result or catalog reload does not put the old one back, even when saving it failed', async () => {
   const { E, game, host } = make();
   host.options.onAction('sign-in', { provider: 'new' }); await settle();
@@ -485,9 +504,26 @@ test('no counted rounds left (the engine hands back no tickets): a plain note on
   assert.ok(!game.profile.note);
   E.fail['POST /v1/rounds'] = () => ({ ok: true, status: 200, json: async () => ({ tickets: [] }) });
   await api.fetchTickets(); await settle();
-  assert.match(game.profile.note, /No counted rounds left/);
+  assert.match(game.profile.note, /No more rounds count today/);
+  assert.match(game.profile.note, /stay on this phone/);
   delete E.fail['POST /v1/rounds']; await api.fetchTickets(); await settle();
   assert.ok(!game.profile.note);
+});
+
+test('past the day\'s points cap: the engine still gives tickets, the round adds cards, and the note says so until tomorrow', async () => {
+  const E = fakeEngine(); const { game, host, api } = make({ E });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  assert.equal(GB.CONFIG.engine.ticketCount, 20, 'the phone keeps 20 counted rounds for offline play');
+  const t = host.options.nextRound();
+  E.fail[`POST /v1/rounds/${t.roundId}/result`] = () => ({ ok: true, status: 200, json: async () => ({ status: 'won', pointsEarned: 300, pointsPaid: 0, overDailyCap: true, points: 0, lifetimePoints: 0 }) });
+  host.options.onEvent(roundEnd(t.roundId)); await settle();
+  assert.match(game.profile.note, /points limit is reached/);
+  assert.match(game.profile.note, /still add the cards/);
+  await api.fetchTickets(); await settle();
+  assert.match(game.profile.note, /points limit is reached/, 'tickets coming back keep the note for the rest of the day');
+  assert.equal(api.state().overCapDay, new Date().toISOString().slice(0, 10));
+  api.state().overCapDay = '2000-01-01'; await api.fetchTickets(); await settle();
+  assert.ok(!game.profile.note, 'a new day: the note goes');
 });
 
 test('locked characters\' prices come from the catalog and go to the home screen; owned ones drop out', async () => {

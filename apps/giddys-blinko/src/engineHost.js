@@ -223,7 +223,7 @@
     // lastProfile, lastOpen, lastCatalog, boards: the account as last synced (its numbers, what is open, the prices, the leaderboards seen), shown while offline;
     // choice: a card back or look picked but not saved on the account yet
     // saveOffered: the one-time "Save your progress" offer was shown on this phone
-    const fresh = () => ({ playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null, lastOpen: null, lastCatalog: null, boards: {}, choice: null, saveOffered: false });
+    const fresh = () => ({ playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null, lastOpen: null, lastCatalog: null, boards: {}, choice: null, saveOffered: false, overCapDay: null });
     let state = fresh();
     try { const raw = backing && backing.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) { /* unreadable: start clean */ }
     const save = () => { try { if (backing) backing.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked: the account still works this visit */ } };
@@ -236,7 +236,13 @@
     let stopped = false;
     let catalogCache = state.lastCatalog ? { at: 0, data: null, read: state.lastCatalog } : null;   // { at, data, read }: the engine's catalog, read once a minute at most (the last read until then)
     let heldTold = false;        // the "points arrive after the next update" note is shown once a visit
-    let capNote = '';            // set when the engine has no counted rounds to give today
+    let capNote = '';            // set when the engine has no counted rounds to give today, or today's rounds add cards but no points
+    // Past the day's points cap (60 rounds) the engine still gives tickets: those rounds are checked and add their cards, with no points.
+    const CAP_NOTES = {
+      cardsOnly: 'Today\u2019s points limit is reached. Rounds today still add the cards you catch to your account.',
+      none: 'No more rounds count today. You can still play: cards and points count again tomorrow. Cards caught until then stay on this phone.',
+    };
+    const utcDay = () => new Date(now()).toISOString().slice(0, 10);   // the engine's day is the UTC day
     let shown = null;            // the profile the game shows (fresh from the engine, or the last synced one)
     let offline = false;         // true while the shown profile is the last synced one (no answer from the engine)
     const signedIn = () => !!(me && me.profile && me.profile.id);
@@ -366,7 +372,8 @@
       const cat = catalogCache && catalogCache.read ? catalogCache.read.items : {};
       const fromCat = kind => Object.keys(cat).filter(id => cat[id].kind === kind && (cat[id].owned || cat[id].price === 0));
       return {
-        themes: uniq([].concat(Array.isArray(m.unlockedThemes) ? m.unlockedThemes : [], ownedKind(m, 'card-back'), fromCat('card-back')).map(resolveId)),
+        themes: uniq([].concat(Array.isArray(m.unlockedThemes) ? m.unlockedThemes : [], ownedKind(m, 'card-back'), fromCat('card-back'),
+          Array.isArray(m.menuThemes) ? m.menuThemes : [], ownedKind(m, 'menu'), fromCat('menu')).map(resolveId)),   // card backs and app looks (Trip Sheet's look comes with a linked Trip Sheet)
         characters: uniq([].concat(Array.isArray(m.unlocked) ? m.unlocked : [], ownedKind(m, 'character'), fromCat('character'))),
       };
     }
@@ -379,7 +386,7 @@
     /** Points to spend on each locked card back, from the catalog: the game shows them under the padlock. */
     function priceList() {
       const cat = catalogCache && catalogCache.read ? catalogCache.read.items : {}, out = {};
-      Object.keys(cat).forEach(id => { if (cat[id].kind === 'card-back' && !cat[id].owned && cat[id].price > 0) out[id] = cat[id].price; });
+      Object.keys(cat).forEach(id => { if ((cat[id].kind === 'card-back' || cat[id].kind === 'menu') && !cat[id].owned && cat[id].price > 0) out[id] = cat[id].price; });
       return out;
     }
 
@@ -390,7 +397,10 @@
       const p = m.profile, g = m.games && m.games.blinko;
       // guest (the engine's Guest change, Dec 24): nobody has named this player or signed it in yet, so it shows as Guest, never its made-up name
       const guest = p.guest === true;
-      const profile = { id: p.id, name: guest ? 'Guest' : p.name, guest, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true, canShare: true, onLeaderboards: p.onLeaderboards === true };
+      // unnamed: nobody picked this account's name, even if it is signed in or linked (the engine's nameChosen, Dec 24): its made-up
+      // "Player1234" is never shown, and the drawer offers PICK A PLAYER NAME
+      const unnamed = isUnnamed(p);
+      const profile = { id: p.id, name: guest ? 'Guest' : unnamed ? 'No name yet' : p.name, guest, unnamed, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true, canShare: true, onLeaderboards: p.onLeaderboards === true };
       profile.canSave = !!accountsUrl && !hasAccountSignIn(m);   // SAVE YOUR PROGRESS in the Account drawer: no email on this account yet
       if (capNote) profile.note = capNote;
       if (g) {
@@ -406,7 +416,7 @@
       const open = openLists(m);
       state.lastProfile = profile;   // kept on the phone with what is open, so the account's numbers still show offline ("Last synced")
       state.lastOpen = { characters: open.characters, characterPrices: characterPrices(), themes: open.themes, prices: priceList(),
-        selected: typeof m.cardBackTheme === 'string' ? resolveId(m.cardBackTheme) : undefined, menuTheme: m.menuTheme === 'blinko/legacy' ? 'legacy' : undefined };
+        selected: typeof m.cardBackTheme === 'string' ? resolveId(m.cardBackTheme) : undefined, menuTheme: GB.ThemeIds.lookOf(m.menuTheme) || undefined };   // the app look: blinko/legacy = Blinko's, trip-sheet/liquidity = Trip Sheet's
       save();
       if (game) { pushProfile(); paintOpen(state.lastOpen); }
       maybeOfferSave(m, profile);
@@ -466,7 +476,18 @@
       return true;
     }
 
-    function afterSignIn() { loadCatalog().then(() => { if (me) apply(me); }); fetchTickets(); flush(); }
+    function afterSignIn() { loadCatalog().then(() => { if (me) apply(me); askNameOnce(); }); fetchTickets(); flush(); }
+
+    /** An engine profile nobody has named: a guest, or a signed-in or linked account still on its made-up name (engine nameChosen false). */
+    function isUnnamed(p) { return !!p && (p.guest === true || p.nameChosen === false); }
+
+    /** NICKNAME FIRST (Madden, Dec 24): the first time this phone has an account with no picked name, it asks for a nickname once
+     *  (PICK A PLAYER NAME in the drawer stays for later). The leaderboards are a separate question after it, off until the player says yes. */
+    function askNameOnce() {
+      if (opts.nicknameFirst === false || !me || !isUnnamed(me.profile) || state.nameAsked) return;   // nicknameFirst false: tests of other flows
+      state.nameAsked = true; save();
+      whenHome(() => pickName());
+    }
 
     /** The catalog (prices and what is owned), read at most once a minute; a failed read keeps the last good one. */
     async function loadCatalog(force) {
@@ -686,16 +707,19 @@
     }
 
     /** The name to start the box with: a guest's made-up name is never offered (the box starts empty). */
-    const ownName = () => (me && me.profile && me.profile.guest === true ? '' : (me && me.profile && me.profile.name) || '');
+    const ownName = () => (me && me.profile && isUnnamed(me.profile) ? '' : (me && me.profile && me.profile.name) || '');
 
     /** A guest picks a player name first (the engine's Guest change): saved with the leaderboards on, which they can turn off any time. */
     async function pickName() {
       if (!signedIn()) return;
-      const typed = await ui.prompt({ title: 'Pick a player name', body: 'A nickname other players see on the leaderboards. Do not use your real name or contact details. You can turn the leaderboards off any time in this drawer.', placeholder: 'Nickname', text: true, value: '', ok: 'SAVE NAME', cancel: 'NOT NOW' });
+      const typed = await ui.prompt({ title: 'Pick a nickname', body: 'The name Giddy\u2019s Blinko and your other Giddy\u2019s apps show for you. Do not use your real name or contact details.', placeholder: 'Nickname', text: true, value: '', ok: 'SAVE NAME', cancel: 'LATER' });
       if (typed === null) return;
       const name = String(typed).trim().replace(/\s+/g, ' ');
       if (!name) return;
-      await saveBoardChoice({ name, onLeaderboards: true }, 'Name not saved');
+      if (!(await saveBoardChoice({ name }, 'Name not saved'))) return;
+      if (me && me.profile && me.profile.onLeaderboards === true) return;
+      const boards = await ui.confirm({ title: 'Show you on the leaderboards?', body: `Other players would see ${name} and your points. You can change this any time in the Account drawer.`, ok: 'YES, SHOW ME', cancel: 'NOT NOW' });
+      if (boards) await saveBoardChoice({ onLeaderboards: true }, 'Not changed');
     }
 
     async function toggleBoards() {
@@ -750,7 +774,7 @@
         Object.keys(state.issued).forEach(id => { if (parseTime(state.issued[id]) < t - 86400000) delete state.issued[id]; });
         state.tickets = list.filter(x => x && x.roundId && Number.isInteger(x.seed >>> 0) && parseTime(x.expiresAt) > t && !state.issued[x.roundId])
           .sort((a, b) => parseTime(a.expiresAt) - parseTime(b.expiresAt));
-        const note = !state.tickets.length && !state.outbox.length ? 'No counted rounds left for today. You can still play; points count again tomorrow.' : '';
+        const note = !state.tickets.length && !state.outbox.length ? CAP_NOTES.none : (state.overCapDay === utcDay() ? CAP_NOTES.cardsOnly : '');
         if (note !== capNote) { capNote = note; if (me) apply(me); }
         save();
       } catch (e) { /* offline or busy: the tickets already on the phone keep working */ }
@@ -796,6 +820,7 @@
             }
             paid = true;
             if (report && item.waited) report.sent++;
+            if (r && r.overDailyCap === true && state.overCapDay !== utcDay()) { state.overCapDay = utcDay(); save(); if (!capNote) capNote = CAP_NOTES.cardsOnly; }   // counted for cards only from here on today
             if (me && me.profile && typeof r.points === 'number') { me.profile.points = r.points; apply(me); }
           } catch (e) {
             if ([400, 404, 409, 410, 422].includes(e.status)) { if (report && item.waited) report.dropped++; state.outbox.shift(); save(); pushProfile(); continue; }   // this round will never count: stop retrying it
@@ -896,10 +921,19 @@
 
     const onOnline = () => { if (!signedIn()) restore(); else { flush(); fetchTickets(); refreshMe().catch(() => {}); } };   // refreshMe takes off "Last synced"
     const onOffline = () => { if (shown) { offline = true; pushProfile(); } };
+    // BACK TO THE FRONT (Dec 24): coming back from another app or tab (Trip Sheet after a link, say) reads the account again, so points
+    // and names changed elsewhere show at once. At most once every 10 seconds.
+    let lastVisible = 0;
+    const onVisible = () => {
+      if (stopped || typeof document === 'undefined' || document.visibilityState !== 'visible') return;
+      const t = now(); if (t - lastVisible < 10000) return; lastVisible = t;
+      onOnline();
+    };
     function attach(g) {
       game = g; stopped = false;
       tokensFn = () => (game && typeof game.tokens === 'function' ? game.tokens() : null);
       if (typeof addEventListener === 'function') { addEventListener('online', onOnline); addEventListener('offline', onOffline); }
+      if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', onVisible);
       if (!signedIn() && state.lastProfile && hasKey()) { shown = state.lastProfile; pushProfile(); paintOpen(state.lastOpen); }   // the account as last synced (numbers, unlocks, prices), until the engine answers
       restore().then(ok => { if (!ok && shown) { offline = true; pushProfile(); } });   // no answer: the last synced numbers stay, marked "Last synced"
       if (links && GB.LinkHash) GB.LinkHash.onToken((t, done) => links.accept(t).then(ok => { if (done) done(ok); }));   // a link from Trip Sheet waiting since load (or one that arrives later)
@@ -924,7 +958,11 @@
       return r;
     }
 
-    function stop() { stopped = true; if (typeof removeEventListener === 'function') { removeEventListener('online', onOnline); removeEventListener('offline', onOffline); } }
+    function stop() {
+      stopped = true;
+      if (typeof removeEventListener === 'function') { removeEventListener('online', onOnline); removeEventListener('offline', onOffline); }
+      if (typeof document !== 'undefined' && document && typeof document.removeEventListener === 'function') document.removeEventListener('visibilitychange', onVisible);
+    }
 
     return {
       options: Object.assign({ profile: null, accounts: true, clearPhone: true, onAction, onEvent, leaderboard, nextRound, serverUrl: base ? base + '/health' : undefined },

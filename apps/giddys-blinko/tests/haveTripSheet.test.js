@@ -47,7 +47,7 @@ function fakeUi(answers) { const shown = []; const next = () => (answers.length 
 function fakeGame() { const g = {}; g.setProfile = p => { g.profile = p; }; g.setUnlocked = () => {}; g.setThemes = () => {}; g.setCharacterPrices = () => {}; return g; }
 function make(o) {
   const E = fakeEngine(o), ui = fakeUi(o.answers || []);
-  const host = GB.EngineHost.create({ fetch: E.fetch, storage: fakeLocal(), deviceStorage: fakeLocal(), ui, reload: () => {}, setTimeout: () => 0, accountsUrl: 'https://accounts.example', saveOffer: false });
+  const host = GB.EngineHost.create({ nicknameFirst: false, fetch: E.fetch, storage: fakeLocal(), deviceStorage: fakeLocal(), ui, reload: () => {}, setTimeout: () => 0, accountsUrl: 'https://accounts.example', saveOffer: false });
   host.attach(fakeGame());
   return { E, ui, host };
 }

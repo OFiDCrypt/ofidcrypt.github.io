@@ -74,11 +74,17 @@
       return { found: Object.keys(have).filter(id => +have[id] > 0).length, total: GB.CONFIG.card.kinds.length };
     }
 
+    /** Names of the cards only this phone has (not on the signed-in account), in collection order. */
+    phoneOnlyNames() {
+      const ids = this.scene.bridge.phoneOnlyCards ? this.scene.bridge.phoneOnlyCards() || [] : [];
+      return ids.map(id => (GB.CONFIG.card.kinds.find(k => k.id === id) || {}).name).filter(Boolean);
+    }
+
     /** The name of the card back chosen in the theme store ('Royal violet'), from the store's own list. */
     cardBackName() {
       const id = this.scene.bridge.selectedTheme ? this.scene.bridge.selectedTheme() : 'classic/original';
       let name = null;
-      GB.CONFIG.themeStore.collections.forEach(c => (c.items || []).forEach(it => { if (`${c.id}/${it.id}` === id) name = it.name; }));
+      GB.CONFIG.themeStore.collections.forEach(c => (c.items || []).forEach(it => { if (GB.ThemeIds.storeId(c, it) === id) name = it.name; }));
       return name || 'Blinko Original';
     }
 
@@ -371,10 +377,10 @@
         }
         const buttons = [];
         if (profile.canSave) buttons.push({ name: 'save-progress', label: 'SAVE YOUR PROGRESS', on: true, under: 'Optional: add your email so your points and cards stay safe. Kids: ask a parent to use their email.' });
-        if (profile.guest && profile.canShare) buttons.push({ name: 'pick-name', label: 'PICK A PLAYER NAME', on: true, under: 'Shows you on the leaderboards with a nickname. You can turn that off any time.' });
-        else if (profile.canShare) {   // the leaderboard switch (off until the player turns it on), then the name shown there
+        if ((profile.guest || profile.unnamed) && profile.canShare) buttons.push({ name: 'pick-name', label: 'PICK A PLAYER NAME', on: true, under: 'A nickname for you in Giddy\u2019s apps. The leaderboards are your choice after.' });
+        else if (profile.canShare) {   // the leaderboard switch (off until the player turns it on), then the player's name
           buttons.push({ name: 'leaderboards-toggle', label: profile.onLeaderboards ? 'SHOW ME ON LEADERBOARDS: ON' : 'SHOW ME ON LEADERBOARDS: OFF', on: profile.onLeaderboards === true });
-          if (profile.onLeaderboards) buttons.push({ name: 'change-name', label: 'CHANGE MY NAME', on: false });
+          buttons.push({ name: 'change-name', label: 'CHANGE MY NAME', on: false });
         }
         if (profile.canLink) buttons.push({ name: 'link-code', label: 'LINK ANOTHER APP', on: true, under: this.linkedLine(profile) });
         if (profile.canShareRank) buttons.push({ name: 'share-rank', label: 'SHARE MY RANK', on: false });   // the host draws the picture and opens the share sheet
@@ -484,7 +490,13 @@
         out.push(this.say(this.cw - u(12), top - u(1), `${c.found} of ${c.total} found${signed && this.scene.bridge.profile.cards ? '' : ' (this device)'}`, { size: 12, bold: true, ox: 1, align: 'right' }));
         const line = this.say(u(12), top + u(22), c.found >= c.total ? 'Every card found!' : 'Cards you have not found yet are waiting in the crates.', { size: 12, color: 'mut', wrap: w });
         out.push(line);
-        const at = u(22) + this.textH(line, u(16)) + u(10);   // under the line, however many lines it wrapped to
+        let at = u(22) + this.textH(line, u(16)) + u(10);   // under the line, however many lines it wrapped to
+        const only = signed ? this.phoneOnlyNames() : [];   // cards this phone has that the account doesn't: marked, so they never look saved
+        if (only.length) {
+          const warn = this.say(u(12), top + at - u(4), `Only on this phone: ${only.join(', ')}. ${only.length === 1 ? 'It joins' : 'They join'} your account when you catch ${only.length === 1 ? 'it' : 'them'} again in a round that counts.`, { size: 12, bold: true, color: this.gold(), wrap: w });
+          out.push(warn);
+          at += this.textH(warn, u(16)) + u(6);
+        }
         const b = this.chip(this.cw / 2, top + at + bh / 2, w, bh, 'OPEN COLLECTION', { size: 13, onClick: () => this.openCollection() });
         out.push(...b.parts);
         return at + bh;

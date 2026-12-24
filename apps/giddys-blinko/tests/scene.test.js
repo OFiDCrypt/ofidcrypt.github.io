@@ -1022,21 +1022,22 @@ test('a finished round is counted for the character who played it', () => {
   assert.equal(rounds[0].points, scene.world.points());
 });
 
-test('the easel opens the theme store: Blinko Original in use, every card back but it locked, three categories (the third holds Blinko Legacy)', () => {
+test('the easel opens the theme store: a first screen, then App look (Blinko and Trip Sheet) and Card backs (CLASSIC, PARTNER); only Blinko Original and Blinko\u2019s look open to start', () => {
   const { scene } = setup();
   const cols = GB.CONFIG.themeStore.collections;
-  assert.deepEqual(cols.map(c => c.id), ['classic', 'trip-sheet', 'blinko']);
+  assert.deepEqual(cols.map(c => c.id), ['classic', 'trip-sheet', 'looks']);
+  assert.deepEqual(cols.map(c => c.section), ['cards', 'cards', 'look']);
   assert.equal(cols[0].items.length, 9);
   assert.equal(cols[1].items.length, 8);
-  assert.equal(cols[2].items.length, 1);
+  assert.deepEqual(cols[2].items.map(i => i.name), ['Blinko', 'Trip Sheet']);
   assert.equal(cols[0].items[0].name, 'Blinko Original');
-  assert.deepEqual(cols.flatMap(c => c.items).map(i => i.id).filter((id, n, a) => a.indexOf(id) !== n).length >= 0, true);
-  assert.equal(cols.flatMap(c => c.items.map(i => c.id + '/' + i.id)).filter(id => scene.bridge.isThemeOwned(id)).join(), 'classic/original,blinko/legacy', 'only Blinko Original and the menu look are open to start');
-  assert.equal(scene.loadedPaths.filter(p => p.includes('/collections/thumbs/')).length, 18);
+  assert.equal(cols.flatMap(c => c.items.map(i => GB.ThemeIds.storeId(c, i))).filter(id => scene.bridge.isThemeOwned(id)).join(), 'classic/original,blinko/legacy', 'only Blinko Original and Blinko\u2019s look are open to start');
+  assert.equal(scene.loadedPaths.filter(p => p.includes('/collections/thumbs/')).length, 19);
   press(scene.menu.topBar.themes.bg);
   assert.ok(scene.themeStore.isOpen && scene.overlayOpen);
-  scene.themeStore.showTab(2);
-  assert.equal(scene.themeStore.tab, 2);
+  assert.equal(scene.themeStore.view, 'home');
+  scene.themeStore.show('cards', 1);
+  assert.equal(scene.themeStore.tab, 1);
   press(scene.themeStore.back);
   assert.equal(scene.themeStore.isOpen, false);
 });
@@ -1415,7 +1416,7 @@ test('Account Pulse box in the points-only store apps: no Solana row and no requ
   assert.ok(urls.length > 0 && !urls.some(u => /solana/i.test(u)), urls.join(' '));
 });
 
-test('Account drawer: the leaderboard switch comes first, shows ON or OFF, and CHANGE MY NAME only while it is on', () => {
+test('Account drawer: the leaderboard switch comes first and shows ON or OFF; a named player can always CHANGE MY NAME', () => {
   const run = onLeaderboards => {
     const asked = [];
     const profile = { id: 'p1', name: 'Pat', level: 1, points: 10, canLink: true, canDelete: true, canShare: true, onLeaderboards, note: 'No counted rounds left today.' };
@@ -1428,7 +1429,7 @@ test('Account drawer: the leaderboard switch comes first, shows ON or OFF, and C
     return { labels: chips.map(c => c.firstLabel), chips, scene, asked };
   };
   const off = run(false);
-  assert.deepEqual(off.labels.slice(0, 3), ['SHOW ME ON LEADERBOARDS: OFF', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
+  assert.deepEqual(off.labels.slice(0, 4), ['SHOW ME ON LEADERBOARDS: OFF', 'CHANGE MY NAME', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
   off.scene.account.accountAction('leaderboards-toggle', off.chips[0]);
   assert.deepEqual(off.asked, ['leaderboards-toggle']);
   const on = run(true);
@@ -2079,10 +2080,29 @@ test('Account drawer (build 89): a Guest player picks a name first, SAVE YOUR PR
   guestPlayer.scene.account.accountAction('pick-name', guestPlayer.chips[1]);
   assert.deepEqual(guestPlayer.asked, ['save-progress', 'pick-name']);
   const named = draw({ profile: { id: 'p1', name: 'Pat', level: 1, points: 0, canLink: true, canDelete: true, canShare: true, onLeaderboards: false } });
-  assert.deepEqual(named.labels.slice(0, 2), ['SHOW ME ON LEADERBOARDS: OFF', 'LINK ANOTHER APP'], 'named, with an email: as before');
+  assert.deepEqual(named.labels.slice(0, 3), ['SHOW ME ON LEADERBOARDS: OFF', 'CHANGE MY NAME', 'LINK ANOTHER APP'], 'named, with an email: the switch, then CHANGE MY NAME (always, Dec 24)');
   const phone = draw({ clearPhone: true });
   assert.ok(phone.labels.includes('CLEAR THIS PHONE'));
   phone.scene.account.accountAction('clear-phone', phone.chips[phone.labels.indexOf('CLEAR THIS PHONE')]);
   assert.deepEqual(phone.asked, ['clear-phone']);
   assert.ok(!draw({}).labels.includes('CLEAR THIS PHONE'), 'only when the host offers it');
+});
+
+test('Account drawer: cards only on this phone are named under Cards, so they never look saved to the account', () => {
+  const said = [];
+  const profile = { id: 'p1', name: 'Pat', level: 1, points: 10, canLink: true, canDelete: true, canShare: true, cards: { bahbreh: 1, 'hero-tokin-junior': 1 } };
+  const storage = { best: 0, getBestTime() { return this.best; }, setBestTime(v) { this.best = v; }, getCards: () => ({ bahbreh: 2, armoured: 1, laine: 1, 'hero-tokin-junior': 1 }) };
+  const { scene } = setup({ profile, storage });
+  scene.account.show(scene.theme);
+  const orig = scene.account.say.bind(scene.account);
+  scene.account.say = (x, y, text, o) => { said.push(String(text)); return orig(x, y, text, o); };
+  scene.account.render();
+  const line = said.find(t => t.startsWith('Only on this phone'));
+  assert.ok(line, said.join(' | '));
+  assert.match(line, /Armoured Bahbreh, King Laine\. They join your account/);
+  // Everything on the account: no line.
+  said.length = 0;
+  scene.bridge.setProfile(Object.assign({}, profile, { cards: { bahbreh: 1, armoured: 1, laine: 1, 'hero-tokin-junior': 1 } }));
+  scene.account.render();
+  assert.ok(!said.some(t => t.startsWith('Only on this phone')));
 });

@@ -7,6 +7,7 @@
   'use strict';
 
   const { STATE } = GB;
+  const HOME_QUEUE_MS = 450;   // what waited for the home screen (a host's sync summary) shows this long after the menu is back, once it has faded in
 
   class GameScene extends Phaser.Scene {
     /** themes = every character theme (the select screen cycles them); theme = the one to start on. */
@@ -337,6 +338,25 @@
       const gain = this.cardGain; this.cardGain = null;
       if (gain) this.menu.flashCards(gain);
       if (this.liteSuggestPending && this.time && this.time.delayedCall) this.time.delayedCall(700, () => this.showLiteSuggestion());
+      this.runHomeQueue();
+    }
+
+    /** Run fn on the home screen (the host's whenHome): now when it is up, else once showMenu puts it back after a round. */
+    whenHome(fn) {
+      if (typeof fn !== 'function') return;
+      if (this.state === STATE.MENU) { fn(); return; }
+      (this.homeQueue = this.homeQueue || []).push(fn);
+    }
+
+    /** What waited for the home screen runs once the menu has faded in (HOME_QUEUE_MS), each once, in the order it came. */
+    runHomeQueue() {
+      if (!this.homeQueue || !this.homeQueue.length) return;
+      const list = this.homeQueue; this.homeQueue = [];
+      const run = () => {
+        if (this.state !== STATE.MENU) { this.homeQueue = list.concat(this.homeQueue); return; }   // a new round started meanwhile: wait for the next home screen
+        list.forEach(fn => { try { fn(); } catch (err) { console.error('giddys-blinko: whenHome handler failed', err); } });
+      };
+      if (this.time && this.time.delayedCall) this.time.delayedCall(HOME_QUEUE_MS, run); else run();
     }
 
     /**

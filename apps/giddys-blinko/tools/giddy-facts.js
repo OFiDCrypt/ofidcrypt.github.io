@@ -44,12 +44,14 @@ function build() {
   });
   const collections = Object.fromEntries(cfg.card.collections.map(c => [c.id, c.name]));
   const cards = cfg.card.kinds.map(k => ({ id: k.id, name: k.name, collection: collections[k.collection] || k.collection, rarity: k.rarity, power: k.power, defense: k.defense, points: k.points }));
-  // the easel button's tabs (view/themeStoreScreen.js): Blinko Original is the card back in use and open to everyone, every other card back is
-  // locked (coming soon) until the player's account unlocks it; menu looks are open to everyone for now
+  // the theme store (view/themeStoreScreen.js): a first screen, then two sections. App look: Blinko's own look is the default and open to everyone;
+  // Trip Sheet's look comes free with a linked Trip Sheet account (or is unlocked with points). Card backs: Blinko Original is open to everyone,
+  // every other card back is locked until the player's account unlocks it
   const looks = (cfg.themeStore.collections || []).map((c, ci) => {
-    const menu = c.kind === 'menu', open = c.items.filter((it, i) => menu || (ci === 0 && i === 0));
-    return { tab: c.tab.join(' '), kind: menu ? 'menu look' : 'card back', ...(menu ? {} : { from: c.note }),
-      open: open.map(it => it.name), comingSoon: c.items.filter(it => !open.includes(it)).map(it => it.name) };
+    const menu = c.kind === 'menu', open = c.items.filter((it, i) => (menu ? !it.linkedFree : ci === 0 && i === 0)), linked = c.items.filter(it => it.linkedFree);
+    return { section: menu ? 'App look' : 'Card backs', ...(c.tab ? { tab: c.tab.join(' ') } : {}), kind: menu ? 'app look' : 'card back', ...(menu ? {} : { from: c.note }),
+      open: open.map(it => it.name), ...(linked.length ? { freeWithTripSheet: linked.map(it => it.name) } : {}),
+      comingSoon: c.items.filter(it => !open.includes(it) && !linked.includes(it)).map(it => it.name) };
   });
   const sc = cfg.scoring, rules = cfg.rules, tiers = cfg.streak.tiers;
   const HelpScreen = GB.HelpScreen;

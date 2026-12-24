@@ -522,3 +522,14 @@ Both drawers (left: Account, leaderboard, theme store, help; right: Settings) no
 
 ## CARDS opens on a tap (build 51, Dec 20, 2026)
 Tokin: "People don't like and can't reach it" / "Same animation just tap not slide". `GB.SlideButton.tapOpen()`: a tap anywhere on the CARDS button (track, words or knob; on release, only if the finger stayed within 10 screen pixels) slides the knob to the end by itself, then `slideOpen()` runs as before (latch, door, knob locked while the collection is open). Dragging still works. The "nudge" hint on a tap is gone. A swipe that starts on the button still never changes the character (`covers()`).
+
+## Offline polish (side branch `blinko-offline-polish`, next build, not live, Dec 23, 2026)
+
+Tokin's ask: clearer offline screens. All in the points host and three small hooks; no engine values, sim, levels or scoring changed (GB.VERSION stays).
+
+- **Pending points:** the outbox's rounds carry the points they earned on the phone (`profile.pendingPoints`), so the sync note reads "1,240 points pending" and its ? says how many rounds wait and that the server checks them (daily limit). `GB.SyncNote` takes the new field optionally; an app that does not pass it keeps "Points pending".
+- **Sync summary:** when rounds played offline are sent (back online, or the next visit), a "Syncing" dialog turns into a short summary in the same card: rounds sent and points added, any held, not counted or still waiting, and the points now. In a round it waits for the home screen (`game.whenHome(fn)`, the scene's `whenHome`/`runHomeQueue`). The held-round note goes through `whenHome` too. The dialog layer gained `progress()`.
+- **Locked items offline:** a tap on a locked character or card back never offers a new account when the phone has one: "You're offline" (or "Can't reach your account" when the signal is on but the engine is not answering), with the price and the points from the last sync. A guest with no signal is told an account needs a connection.
+- **Offline visit:** what the account owns, the prices and the catalog are kept with the last synced profile (`lastOpen`, `lastCatalog`), so an owned character no longer shows a padlock offline.
+- **Leaderboard:** each board's last answer is kept (`boards`); offline it shows marked "Offline · Last synced 4:20 PM" with a line that places may have changed. A board never loaded on the phone still says it is offline.
+- Tests: tests/engineHost.test.js (7 new) and tests/scene.test.js (whenHome).
