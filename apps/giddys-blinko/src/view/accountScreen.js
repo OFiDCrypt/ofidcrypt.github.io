@@ -84,7 +84,7 @@
     cardBackName() {
       const id = this.scene.bridge.selectedTheme ? this.scene.bridge.selectedTheme() : 'classic/original';
       let name = null;
-      GB.CONFIG.themeStore.collections.forEach(c => (c.items || []).forEach(it => { if (`${c.id}/${it.id}` === id) name = it.name; }));
+      GB.CONFIG.themeStore.collections.forEach(c => (c.items || []).forEach(it => { if (GB.ThemeIds.storeId(c, it) === id) name = it.name; }));
       return name || 'Blinko Original';
     }
 
