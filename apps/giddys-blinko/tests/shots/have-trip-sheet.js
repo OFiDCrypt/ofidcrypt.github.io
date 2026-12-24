@@ -18,7 +18,7 @@ const [url, out] = process.argv.slice(2);
       }, which);
       await p.waitForTimeout(700);
       const m = await p.evaluate(() => {
-        const btns = [...document.querySelectorAll('button')].filter(x => /HAVE TRIP SHEET|^SEND$|^SAVE$|SIGN IN/.test(x.textContent));
+        const btns = [...document.querySelectorAll('button')].filter(x => /USE IT INSTEAD|SEND CODE|^SAVE$|SIGN IN/.test(x.textContent));
         const r = btns.map(x => x.getBoundingClientRect());
         return { over: r.some(x => x.right > innerWidth + 0.5 || x.left < -0.5), alt: btns.some(x => /USE IT INSTEAD/.test(x.textContent)), scroll: document.documentElement.scrollWidth > innerWidth + 1 };
       });
