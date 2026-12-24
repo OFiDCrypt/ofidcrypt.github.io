@@ -26,6 +26,7 @@ const SHOTS = [
       await p.goto(url, { waitUntil: 'load' });
       await p.waitForFunction(() => { const g = window.__game; const sc = g && g.scene && g.scene.getScene && g.scene.getScene('Game'); return sc && sc.state === 'menu' && sc.themeStore; }, null, { timeout: 40000 });
       await p.waitForTimeout(1200);
+      await p.evaluate(() => document.querySelectorAll('.gbsp').forEach(n => n.remove()));   // the Liquidity UX Games intro, still over the game
       const m = await p.evaluate(({ s, LINKED }) => {
         const sc = window.__game.scene.getScene('Game'), br = sc.bridge;
         br.setThemes({ unlocked: s.linked ? LINKED : [], prices: { 'trip-sheet/liquidity': 5000, 'trip-sheet/bronze': 5000, 'trip-sheet/ocean': 5000, 'trip-sheet/emerald': 5000, 'trip-sheet/rose': 5000, 'trip-sheet/violet': 5000, 'trip-sheet/ember': 5000, 'trip-sheet/graphite': 5000, 'trip-sheet/original': 5000, 'classic/royal-violet': 5000, 'classic/lagoon': 5000, 'classic/sunset': 5000, 'classic/emerald': 5000, 'classic/candy': 5000, 'classic/rose-gold': 5000, 'classic/aurora': 5000, 'classic/solar': 5000 }, selected: s.selected || 'classic/original' });
