@@ -1415,7 +1415,7 @@ test('Account Pulse box in the points-only store apps: no Solana row and no requ
   assert.ok(urls.length > 0 && !urls.some(u => /solana/i.test(u)), urls.join(' '));
 });
 
-test('Account drawer: the leaderboard switch comes first, shows ON or OFF, and CHANGE MY NAME only while it is on', () => {
+test('Account drawer: the leaderboard switch comes first and shows ON or OFF; a named player can always CHANGE MY NAME', () => {
   const run = onLeaderboards => {
     const asked = [];
     const profile = { id: 'p1', name: 'Pat', level: 1, points: 10, canLink: true, canDelete: true, canShare: true, onLeaderboards, note: 'No counted rounds left today.' };
@@ -1428,7 +1428,7 @@ test('Account drawer: the leaderboard switch comes first, shows ON or OFF, and C
     return { labels: chips.map(c => c.firstLabel), chips, scene, asked };
   };
   const off = run(false);
-  assert.deepEqual(off.labels.slice(0, 3), ['SHOW ME ON LEADERBOARDS: OFF', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
+  assert.deepEqual(off.labels.slice(0, 4), ['SHOW ME ON LEADERBOARDS: OFF', 'CHANGE MY NAME', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
   off.scene.account.accountAction('leaderboards-toggle', off.chips[0]);
   assert.deepEqual(off.asked, ['leaderboards-toggle']);
   const on = run(true);
@@ -2079,7 +2079,7 @@ test('Account drawer (build 89): a Guest player picks a name first, SAVE YOUR PR
   guestPlayer.scene.account.accountAction('pick-name', guestPlayer.chips[1]);
   assert.deepEqual(guestPlayer.asked, ['save-progress', 'pick-name']);
   const named = draw({ profile: { id: 'p1', name: 'Pat', level: 1, points: 0, canLink: true, canDelete: true, canShare: true, onLeaderboards: false } });
-  assert.deepEqual(named.labels.slice(0, 2), ['SHOW ME ON LEADERBOARDS: OFF', 'LINK ANOTHER APP'], 'named, with an email: as before');
+  assert.deepEqual(named.labels.slice(0, 3), ['SHOW ME ON LEADERBOARDS: OFF', 'CHANGE MY NAME', 'LINK ANOTHER APP'], 'named, with an email: the switch, then CHANGE MY NAME (always, Dec 24)');
   const phone = draw({ clearPhone: true });
   assert.ok(phone.labels.includes('CLEAR THIS PHONE'));
   phone.scene.account.accountAction('clear-phone', phone.chips[phone.labels.indexOf('CLEAR THIS PHONE')]);

@@ -371,10 +371,10 @@
         }
         const buttons = [];
         if (profile.canSave) buttons.push({ name: 'save-progress', label: 'SAVE YOUR PROGRESS', on: true, under: 'Optional: add your email so your points and cards stay safe. Kids: ask a parent to use their email.' });
-        if (profile.guest && profile.canShare) buttons.push({ name: 'pick-name', label: 'PICK A PLAYER NAME', on: true, under: 'Shows you on the leaderboards with a nickname. You can turn that off any time.' });
-        else if (profile.canShare) {   // the leaderboard switch (off until the player turns it on), then the name shown there
+        if ((profile.guest || profile.unnamed) && profile.canShare) buttons.push({ name: 'pick-name', label: 'PICK A PLAYER NAME', on: true, under: 'A nickname for you in Giddy\u2019s apps. The leaderboards are your choice after.' });
+        else if (profile.canShare) {   // the leaderboard switch (off until the player turns it on), then the player's name
           buttons.push({ name: 'leaderboards-toggle', label: profile.onLeaderboards ? 'SHOW ME ON LEADERBOARDS: ON' : 'SHOW ME ON LEADERBOARDS: OFF', on: profile.onLeaderboards === true });
-          if (profile.onLeaderboards) buttons.push({ name: 'change-name', label: 'CHANGE MY NAME', on: false });
+          buttons.push({ name: 'change-name', label: 'CHANGE MY NAME', on: false });
         }
         if (profile.canLink) buttons.push({ name: 'link-code', label: 'LINK ANOTHER APP', on: true, under: this.linkedLine(profile) });
         if (profile.canShareRank) buttons.push({ name: 'share-rank', label: 'SHARE MY RANK', on: false });   // the host draws the picture and opens the share sheet

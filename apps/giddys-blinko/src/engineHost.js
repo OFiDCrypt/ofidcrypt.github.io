@@ -390,7 +390,10 @@
       const p = m.profile, g = m.games && m.games.blinko;
       // guest (the engine's Guest change, Dec 24): nobody has named this player or signed it in yet, so it shows as Guest, never its made-up name
       const guest = p.guest === true;
-      const profile = { id: p.id, name: guest ? 'Guest' : p.name, guest, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true, canShare: true, onLeaderboards: p.onLeaderboards === true };
+      // unnamed: nobody picked this account's name, even if it is signed in or linked (the engine's nameChosen, Dec 24): its made-up
+      // "Player1234" is never shown, and the drawer offers PICK A PLAYER NAME
+      const unnamed = isUnnamed(p);
+      const profile = { id: p.id, name: guest ? 'Guest' : unnamed ? 'No name yet' : p.name, guest, unnamed, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true, canShare: true, onLeaderboards: p.onLeaderboards === true };
       profile.canSave = !!accountsUrl && !hasAccountSignIn(m);   // SAVE YOUR PROGRESS in the Account drawer: no email on this account yet
       if (capNote) profile.note = capNote;
       if (g) {
@@ -466,7 +469,18 @@
       return true;
     }
 
-    function afterSignIn() { loadCatalog().then(() => { if (me) apply(me); }); fetchTickets(); flush(); }
+    function afterSignIn() { loadCatalog().then(() => { if (me) apply(me); askNameOnce(); }); fetchTickets(); flush(); }
+
+    /** An engine profile nobody has named: a guest, or a signed-in or linked account still on its made-up name (engine nameChosen false). */
+    function isUnnamed(p) { return !!p && (p.guest === true || p.nameChosen === false); }
+
+    /** NICKNAME FIRST (Madden, Dec 24): the first time this phone has an account with no picked name, it asks for a nickname once
+     *  (PICK A PLAYER NAME in the drawer stays for later). The leaderboards are a separate question after it, off until the player says yes. */
+    function askNameOnce() {
+      if (opts.nicknameFirst === false || !me || !isUnnamed(me.profile) || state.nameAsked) return;   // nicknameFirst false: tests of other flows
+      state.nameAsked = true; save();
+      whenHome(() => pickName());
+    }
 
     /** The catalog (prices and what is owned), read at most once a minute; a failed read keeps the last good one. */
     async function loadCatalog(force) {
@@ -686,16 +700,19 @@
     }
 
     /** The name to start the box with: a guest's made-up name is never offered (the box starts empty). */
-    const ownName = () => (me && me.profile && me.profile.guest === true ? '' : (me && me.profile && me.profile.name) || '');
+    const ownName = () => (me && me.profile && isUnnamed(me.profile) ? '' : (me && me.profile && me.profile.name) || '');
 
     /** A guest picks a player name first (the engine's Guest change): saved with the leaderboards on, which they can turn off any time. */
     async function pickName() {
       if (!signedIn()) return;
-      const typed = await ui.prompt({ title: 'Pick a player name', body: 'A nickname other players see on the leaderboards. Do not use your real name or contact details. You can turn the leaderboards off any time in this drawer.', placeholder: 'Nickname', text: true, value: '', ok: 'SAVE NAME', cancel: 'NOT NOW' });
+      const typed = await ui.prompt({ title: 'Pick a nickname', body: 'The name Giddy\u2019s Blinko and your other Giddy\u2019s apps show for you. Do not use your real name or contact details.', placeholder: 'Nickname', text: true, value: '', ok: 'SAVE NAME', cancel: 'LATER' });
       if (typed === null) return;
       const name = String(typed).trim().replace(/\s+/g, ' ');
       if (!name) return;
-      await saveBoardChoice({ name, onLeaderboards: true }, 'Name not saved');
+      if (!(await saveBoardChoice({ name }, 'Name not saved'))) return;
+      if (me && me.profile && me.profile.onLeaderboards === true) return;
+      const boards = await ui.confirm({ title: 'Show you on the leaderboards?', body: `Other players would see ${name} and your points. You can change this any time in the Account drawer.`, ok: 'YES, SHOW ME', cancel: 'NOT NOW' });
+      if (boards) await saveBoardChoice({ onLeaderboards: true }, 'Not changed');
     }
 
     async function toggleBoards() {
@@ -896,10 +913,19 @@
 
     const onOnline = () => { if (!signedIn()) restore(); else { flush(); fetchTickets(); refreshMe().catch(() => {}); } };   // refreshMe takes off "Last synced"
     const onOffline = () => { if (shown) { offline = true; pushProfile(); } };
+    // BACK TO THE FRONT (Dec 24): coming back from another app or tab (Trip Sheet after a link, say) reads the account again, so points
+    // and names changed elsewhere show at once. At most once every 10 seconds.
+    let lastVisible = 0;
+    const onVisible = () => {
+      if (stopped || typeof document === 'undefined' || document.visibilityState !== 'visible') return;
+      const t = now(); if (t - lastVisible < 10000) return; lastVisible = t;
+      onOnline();
+    };
     function attach(g) {
       game = g; stopped = false;
       tokensFn = () => (game && typeof game.tokens === 'function' ? game.tokens() : null);
       if (typeof addEventListener === 'function') { addEventListener('online', onOnline); addEventListener('offline', onOffline); }
+      if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', onVisible);
       if (!signedIn() && state.lastProfile && hasKey()) { shown = state.lastProfile; pushProfile(); paintOpen(state.lastOpen); }   // the account as last synced (numbers, unlocks, prices), until the engine answers
       restore().then(ok => { if (!ok && shown) { offline = true; pushProfile(); } });   // no answer: the last synced numbers stay, marked "Last synced"
       if (links && GB.LinkHash) GB.LinkHash.onToken((t, done) => links.accept(t).then(ok => { if (done) done(ok); }));   // a link from Trip Sheet waiting since load (or one that arrives later)
@@ -924,7 +950,11 @@
       return r;
     }
 
-    function stop() { stopped = true; if (typeof removeEventListener === 'function') { removeEventListener('online', onOnline); removeEventListener('offline', onOffline); } }
+    function stop() {
+      stopped = true;
+      if (typeof removeEventListener === 'function') { removeEventListener('online', onOnline); removeEventListener('offline', onOffline); }
+      if (typeof document !== 'undefined' && document && typeof document.removeEventListener === 'function') document.removeEventListener('visibilitychange', onVisible);
+    }
 
     return {
       options: Object.assign({ profile: null, accounts: true, clearPhone: true, onAction, onEvent, leaderboard, nextRound, serverUrl: base ? base + '/health' : undefined },

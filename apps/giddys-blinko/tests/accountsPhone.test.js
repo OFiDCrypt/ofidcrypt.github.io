@@ -20,7 +20,7 @@ function fakeEngine() {
   const E = { calls: [], players: {}, sessions: {}, n: 0, deleted: new Set() };
   const reply = (status, body) => ({ ok: status < 400, status, json: async () => body });
   const err = (status, code) => reply(status, { error: { code, message: code } });
-  const meOf = p => ({ profile: { id: p.id, name: p.name, guest: !p.named && !p.onLeaderboards && !(p.apps || []).some(a => a.provider === 'account'), level: 1, points: p.points, onLeaderboards: !!p.onLeaderboards },
+  const meOf = p => ({ profile: { id: p.id, name: p.name, guest: !p.named && !p.onLeaderboards && !(p.apps || []).some(a => a.provider === 'account'), level: 1, points: p.points, onLeaderboards: !!p.onLeaderboards, nameChosen: p.nameChosen },
     lifetimePoints: p.points, apps: p.apps, unlocked: ['giddy'], unlockedThemes: ['classic/original'], games: { blinko: { rounds: 0, wins: 0, losses: 0, cards: p.cards } } });
   const session = p => { const a = 'acc' + (++E.n), r = 'ref' + E.n; E.sessions[a] = { p, kind: 'access' }; E.sessions[r] = { p, kind: 'refresh' }; return { accessToken: a, refreshToken: r }; };
   const newPlayer = () => { const id = 'pl' + (++E.n); return (E.players[id] = { id, name: 'Player' + (1000 + E.n), points: 0, cards: {}, apps: [{ provider: 'key', app: 'blinko' }], key: 'key' + E.n }); };
@@ -58,7 +58,7 @@ function fakeGame() { const g = { profile: undefined }; g.setProfile = p => { g.
 
 function make(o = {}) {
   const E = o.E || fakeEngine(), game = fakeGame(), ui = o.ui || fakeUi(o.answers || []), store = o.store || fakeLocal(), device = o.device || fakeLocal(), reloads = [];
-  const host = GB.EngineHost.create(Object.assign({ fetch: E.fetch, storage: store, deviceStorage: device, ui, reload: () => reloads.push(1), setTimeout: () => 0, accountsUrl: o.accountsUrl === undefined ? '' : o.accountsUrl }, o.opts));
+  const host = GB.EngineHost.create(Object.assign({ nicknameFirst: o.nicknameFirst === true, fetch: E.fetch, storage: store, deviceStorage: device, ui, reload: () => reloads.push(1), setTimeout: () => 0, accountsUrl: o.accountsUrl === undefined ? '' : o.accountsUrl }, o.opts));
   host.attach(game);
   return { E, game, ui, store, device, host, api: host.api, reloads };
 }
@@ -113,19 +113,48 @@ test('a guest\'s CLEAR THIS PHONE: asks first, wipes and starts again; KEEP IT d
   assert.ok('gb_cards' in signed.device.raw, 'a signed-in player deletes the account instead');
 });
 
-test('Guest until a name is picked: the made-up name never shows; PICK A PLAYER NAME saves it with the leaderboards on; the name box starts empty', async () => {
-  const ui = fakeUi(['Rocket Kid']);
+test('Guest until a name is picked: the made-up name never shows; PICK A PLAYER NAME saves the name, then asks about the leaderboards on its own', async () => {
+  const ui = fakeUi(['Rocket Kid', true]);
   const { game, host, E } = make({ ui });
   host.options.onAction('sign-in', { provider: 'new' }); await settle();
   assert.equal(game.profile.name, 'Guest');
   assert.equal(game.profile.guest, true);
   host.options.onAction('pick-name', {}); await settle();
-  const ask = ui.shown.find(s => s.title === 'Pick a player name');
+  const ask = ui.shown.find(s => s.title === 'Pick a nickname');
   assert.equal(ask.value, '', 'the made-up name is never offered');
-  assert.equal(ask.cancel, 'NOT NOW');
-  assert.deepEqual(E.calls.filter(c => c.route === 'PATCH /v1/me').pop().body, { name: 'Rocket Kid', onLeaderboards: true });
+  assert.equal(ask.cancel, 'LATER');
+  const patches = E.calls.filter(c => c.route === 'PATCH /v1/me').map(c => c.body);
+  assert.deepEqual(patches[0], { name: 'Rocket Kid' }, 'the name is saved first, without the leaderboards');
+  const boards = ui.shown.find(s => s.title === 'Show you on the leaderboards?');
+  assert.deepEqual([boards.ok, boards.cancel], ['YES, SHOW ME', 'NOT NOW']);
+  assert.deepEqual(patches[1], { onLeaderboards: true }, 'the leaderboards only on a yes');
   assert.equal(game.profile.name, 'Rocket Kid');
   assert.equal(game.profile.guest, false);
+});
+
+test('Nickname first: a new account on this phone is asked for a nickname once; NOT NOW to the leaderboards leaves them off', async () => {
+  const ui = fakeUi(['Rocket Kid', false]);
+  const { game, host, E, store } = make({ ui, nicknameFirst: true });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  assert.equal(ui.shown.filter(s => s.title === 'Pick a nickname').length, 1, 'asked by itself');
+  assert.deepEqual(E.calls.filter(c => c.route === 'PATCH /v1/me').map(c => c.body), [{ name: 'Rocket Kid' }]);
+  assert.equal(game.profile.name, 'Rocket Kid');
+  assert.equal(JSON.parse(store.raw['giddys-blinko.engine.v1']).nameAsked, true);
+  await host.api.refreshMe(); await settle();
+  assert.equal(ui.shown.filter(s => s.title === 'Pick a nickname').length, 1, 'once on this phone');
+});
+
+test('A signed-in or linked account still on its made-up name shows "No name yet" and PICK A PLAYER NAME, never PlayerNNNN', async () => {
+  const { game, host, E } = make({});
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const p = Object.values(E.players)[0]; p.named = true; p.nameChosen = false; p.name = 'Player8368';
+  await host.api.refreshMe(); await settle();
+  assert.equal(game.profile.name, 'No name yet');
+  assert.equal(game.profile.unnamed, true);
+  p.nameChosen = true; p.name = 'Madden';
+  await host.api.refreshMe(); await settle();
+  assert.equal(game.profile.name, 'Madden');
+  assert.equal(game.profile.unnamed, false);
 });
 
 test('Save your progress: offered once when there is something to keep, with NOT NOW; stays in the drawer; never once the account has an email', async () => {
