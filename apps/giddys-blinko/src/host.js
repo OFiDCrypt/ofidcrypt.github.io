@@ -22,6 +22,7 @@
  *                                       // connection now); pending = counted rounds not yet confirmed, pendingPoints = what they earned on the phone. The home screen's sync note (core/syncNote.js) shows them.
  *     accounts: true,                   // optional: the host offers accounts (a points module is plugged in); the "This phone only" note then offers to sign in
  *     signInWith: ['new', 'email', 'trip-sheet'], // optional: the Account drawer's sign-in buttons, in order (ids: new, email, trip-sheet, kinnected). Omit for the usual three.
+ *     clearPhone: true,                 // optional: guests get CLEAR THIS PHONE in the Account drawer (onAction('clear-phone'); the host wipes and restarts)
  *     client: 'web',                    // optional: 'web' (default) | 'ios' | 'android': which kind of app this is. The standalone page reads it from its own mount options and tells the points engine (X-Client)
  *     leaderboard: query => rows,      // optional: query = { metric: 'points'|'time', period: 'all'|'week', board: 'blinko'|'giddys' } (board 'giddys' = every app's points, offered when accounts: true);
  *                                       // return (or resolve) rows [{ rank, name, value, isYou }], or { rows, offline: true, syncedAt } for standings kept from the last sync (shown marked offline).
@@ -185,6 +186,9 @@
 
     /** True when the host offers accounts (the points module is plugged in: mount option `accounts: true`). Without it there is nothing to sign in to. */
     get hasAccounts() { return this.options.accounts === true; }
+    /** The host clears this phone for a guest (mount option `clearPhone`: the Account drawer shows CLEAR THIS PHONE, sent as onAction('clear-phone')). */
+    get canClearPhone() { return this.options.clearPhone === true; }
+
     /** The sign-in buttons the host offers, in order (mount option `signInWith`), or null for the game's usual list. */
     get signInWith() { return Array.isArray(this.options.signInWith) ? this.options.signInWith.slice() : null; }
     /** True when the host's leaderboard knows more than one board (the points engine: Blinko and All Giddy's apps): the leaderboard screen offers the choice. */

@@ -9,6 +9,10 @@ const vm = require('vm');
 const root = path.join(__dirname, '..');
 ['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 const GB = globalThis.GBlinko;
+// The game ships with email sign-in on (CONFIG.engine.accountsUrl, Dec 24). The older tests here are about a host without the account service, so
+// they run with it taken out; the email tests pass the address themselves.
+const SHIPPED_ACCOUNTS_URL = GB.CONFIG.engine.accountsUrl;
+GB.CONFIG.engine.accountsUrl = '';
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
 
 /** A tiny engine: players, sessions, tickets, results, link codes, unlocks, leaderboard. `control` lets a test break things. */
@@ -677,9 +681,9 @@ test('SIGN IN WITH EMAIL: a long mixed-case address goes to the account service 
   assert.equal(ui.shown.find(s => s.title === 'Check your email').digits, true, 'the code prompt asks for a number box');
 });
 
-test('email sign-in ships switched off (Tokin, Dec 23: "Bring it in off"): no account service address in the game config, so the drawer keeps its usual buttons', () => {
-  const GBx = globalThis.GBlinko || require('./helpers').GB;
-  assert.ok(!(GBx.CONFIG.engine && GBx.CONFIG.engine.accountsUrl), 'turning it on is a separate one-line change, on his word');
+test('email sign-in ships switched on (Tokin, Dec 24: "Get it ready"), at the account service team 3 set up; leave the address out and it is off again', () => {
+  assert.equal(SHIPPED_ACCOUNTS_URL, 'https://accounts.ofidcrypt.com');
+  assert.equal(make().host.options.signInWith, undefined, 'without the address: the usual buttons');
 });
 
 test('the host tells the game while the account\'s numbers are loading (game.setSyncing), so the CARDS count never reads 0/8 meanwhile', () => {
