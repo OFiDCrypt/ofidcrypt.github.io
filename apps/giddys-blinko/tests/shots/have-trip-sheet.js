@@ -12,7 +12,7 @@ const [url, out] = process.argv.slice(2);
       await p.evaluate(which => {
         document.querySelectorAll('[data-shot]').forEach(n => n.remove());
         const ui = GBlinko.EngineHost.domUi(() => null), A = GBlinko.EngineHost.TRIP_SHEET_ALT;
-        if (which === 'email') ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.', placeholder: 'you@example.com', ok: 'SEND', email: true, alt: A });
+        if (which === 'email') ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true, alt: A });
         if (which === 'save') ui.confirm({ alt: A, title: 'Save your progress', body: 'Add your email so your points and cards stay safe if this phone is lost or changed. It is optional, and you can keep playing without it. Kids: ask a parent to use their email.', ok: 'SAVE', cancel: 'NOT NOW' });
         if (which === 'code') ui.prompt({ title: 'Sign in with Trip Sheet', body: 'In Trip Sheet, open Giddy\u2019s points and tap Show a sign-in code under Linked apps. Type that 6-character code here.', placeholder: 'ABC-123', ok: 'SIGN IN' });
       }, which);

@@ -513,7 +513,7 @@
     const NO_CONNECTION = 'No connection. Try again when you are online.';
 
     async function emailSignIn() {
-      const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.', placeholder: 'you@example.com', ok: 'SEND', email: true, alt: TRIP_SHEET_ALT });
+      const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true, alt: TRIP_SHEET_ALT });
       if (typed === ALT_PICKED) { await useTripSheet(); return; }
       if (typed === null) return;
       const email = String(typed).trim();
