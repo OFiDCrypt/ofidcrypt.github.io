@@ -326,6 +326,25 @@ test('choosing a card back or a menu look is saved on the account', async () => 
   assert.deepEqual(patches, [{ cardBackTheme: 'trip-sheet/ocean' }, { menuTheme: 'blinko/legacy' }, { menuTheme: null }]);
 });
 
+test('Trip Sheet\u2019s app look comes from the account: open when the engine lists it (a linked Trip Sheet), its pick shown, its price on the padlock', async () => {
+  const { E, game, host } = make();
+  E.catalog.items.push({ id: 'trip-sheet/liquidity', kind: 'menu', price: 5000 });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  assert.ok(!(game.themes.unlocked || []).includes('trip-sheet/liquidity'), 'not linked: not open');
+  const p = Object.values(E.players)[0];
+  p.owned = { menu: ['blinko/legacy', 'trip-sheet/liquidity'], 'card-back': ['classic/original', 'trip-sheet/original'] };
+  p.menu = 'trip-sheet/liquidity';
+  host.options.onAction('theme-selected', { id: 'trip-sheet/liquidity', kind: 'menu', selected: true }); await settle();
+  assert.ok(game.themes.unlocked.includes('trip-sheet/liquidity'), 'linked: open in the game');
+  assert.ok(game.themes.unlocked.includes('trip-sheet/original'), 'with the Original gold card back');
+  assert.equal(game.themes.menuTheme, 'liquidity', 'the account\u2019s pick is shown');
+  const patches = E.calls.filter(c => c.route === 'PATCH /v1/me').map(c => c.body);
+  assert.deepEqual(patches.pop(), { menuTheme: 'trip-sheet/liquidity' });
+  p.menu = 'blinko/legacy';
+  host.options.onAction('theme-selected', { id: 'blinko/legacy', kind: 'menu', selected: true }); await settle();
+  assert.equal(game.themes.menuTheme, 'legacy');
+});
+
 test('a chosen card back stays chosen: a later round result or catalog reload does not put the old one back, even when saving it failed', async () => {
   const { E, game, host } = make();
   host.options.onAction('sign-in', { provider: 'new' }); await settle();

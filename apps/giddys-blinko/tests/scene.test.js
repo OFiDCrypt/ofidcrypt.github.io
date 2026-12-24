@@ -1022,21 +1022,22 @@ test('a finished round is counted for the character who played it', () => {
   assert.equal(rounds[0].points, scene.world.points());
 });
 
-test('the easel opens the theme store: Blinko Original in use, every card back but it locked, three categories (the third holds Blinko Legacy)', () => {
+test('the easel opens the theme store: a first screen, then App look (Blinko and Trip Sheet) and Card backs (CLASSIC, PARTNER); only Blinko Original and Blinko\u2019s look open to start', () => {
   const { scene } = setup();
   const cols = GB.CONFIG.themeStore.collections;
-  assert.deepEqual(cols.map(c => c.id), ['classic', 'trip-sheet', 'blinko']);
+  assert.deepEqual(cols.map(c => c.id), ['classic', 'trip-sheet', 'looks']);
+  assert.deepEqual(cols.map(c => c.section), ['cards', 'cards', 'look']);
   assert.equal(cols[0].items.length, 9);
   assert.equal(cols[1].items.length, 8);
-  assert.equal(cols[2].items.length, 1);
+  assert.deepEqual(cols[2].items.map(i => i.name), ['Blinko', 'Trip Sheet']);
   assert.equal(cols[0].items[0].name, 'Blinko Original');
-  assert.deepEqual(cols.flatMap(c => c.items).map(i => i.id).filter((id, n, a) => a.indexOf(id) !== n).length >= 0, true);
-  assert.equal(cols.flatMap(c => c.items.map(i => c.id + '/' + i.id)).filter(id => scene.bridge.isThemeOwned(id)).join(), 'classic/original,blinko/legacy', 'only Blinko Original and the menu look are open to start');
-  assert.equal(scene.loadedPaths.filter(p => p.includes('/collections/thumbs/')).length, 18);
+  assert.equal(cols.flatMap(c => c.items.map(i => GB.ThemeIds.storeId(c, i))).filter(id => scene.bridge.isThemeOwned(id)).join(), 'classic/original,blinko/legacy', 'only Blinko Original and Blinko\u2019s look are open to start');
+  assert.equal(scene.loadedPaths.filter(p => p.includes('/collections/thumbs/')).length, 19);
   press(scene.menu.topBar.themes.bg);
   assert.ok(scene.themeStore.isOpen && scene.overlayOpen);
-  scene.themeStore.showTab(2);
-  assert.equal(scene.themeStore.tab, 2);
+  assert.equal(scene.themeStore.view, 'home');
+  scene.themeStore.show('cards', 1);
+  assert.equal(scene.themeStore.tab, 1);
   press(scene.themeStore.back);
   assert.equal(scene.themeStore.isOpen, false);
 });

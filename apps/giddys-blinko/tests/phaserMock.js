@@ -48,7 +48,7 @@ function install() {
       sprite: (x, y, key) => track(makeObject({ x, y, key, played: null, flipX: false, play(k) { this.played = k; return this; }, setFlipX(v) { this.flipX = v; return this; } })),
       rectangle: (x, y, w, h, color, alpha) => track(makeObject({ x, y, fillAlpha: alpha === undefined ? 1 : alpha })),
       circle: (x, y) => track(makeObject({ x, y })),
-      text: (x, y) => track(makeObject({ x, y })),
+      text: (x, y, message) => track(makeObject({ x, y, text: message })),   // keeps its words, so a test can read them
       graphics: () => track(makeObject()),
       container: () => track(makeObject()),
     };

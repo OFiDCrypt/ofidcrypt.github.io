@@ -245,14 +245,21 @@
     /** Card back colour themes (the theme store). Ids look like 'classic/royal-violet'; the host owns who has what, the game only shows it. */
     get themeState() { return this._themes || (this._themes = { unlocked: [].concat(this.options.unlockedThemes || []), selected: this.options.cardBackTheme || 'classic/original' }); }
 
-    isThemeOwned(id) { const u = this.themeState.unlocked; return id === 'classic/original' || /^blinko\//.test(id) || u.includes(id) || u.includes('all'); }   // Blinko's own menu looks are available for now
+    isThemeOwned(id) { const u = this.themeState.unlocked; return id === 'classic/original' || /^blinko\//.test(id) || u.includes(id) || u.includes('all'); }   // Blinko Original and Blinko's own look are open to everyone
 
-    /** The look of the menus: 'liquidity' (the core Gold look) or 'legacy' (the default for now) (theme id blinko/legacy). Order: what the player chose here, the host/address, the config. */
+    /**
+     * The app look (how the menus, buttons and drawers look): 'legacy' (Blinko's own look, id blinko/legacy, the default) or 'liquidity' (Trip Sheet's
+     * look, id trip-sheet/liquidity). Order: what the player or the host set this visit, the host's mount option, what this phone remembers, the config.
+     * Trip Sheet's look is used only while the player has it (their account is linked to Trip Sheet, or they unlocked it): a look remembered on this
+     * phone that they no longer have falls back to Blinko's. A host that asks for a look (mount option or setThemes) always gets it.
+     */
     menuLook() {
       if (this._menuLook) return this._menuLook;
+      if (this.options.menuTheme) return this.options.menuTheme;
       let saved = '';
       try { saved = this.getSettings().menuTheme || ''; } catch (e) { saved = ''; }
-      return this.options.menuTheme || saved || GB.CONFIG.menuTheme || 'legacy';
+      if (saved === 'liquidity' && !this.isThemeOwned(GB.ThemeIds.LOOKS.liquidity)) saved = '';
+      return saved || GB.CONFIG.menuTheme || 'legacy';
     }
 
     /** Use a menu look ('legacy' or 'liquidity'): remembered on this device, the menus repaint, an open theme store redraws. */
@@ -273,15 +280,18 @@
     setThemes({ unlocked, selected, menuTheme, prices } = {}) {
       const t = this.themeState, asked = this.askedUnlock('theme'), wasOwned = asked ? this.isThemeOwned(asked) : true;
       if (prices && typeof prices === 'object') t.prices = prices;
-      if (menuTheme === 'legacy' || menuTheme === 'liquidity') { this._menuLook = menuTheme; if (this.onMenuLookChanged) this.onMenuLookChanged(menuTheme); }
+      const lookBefore = this.menuLook();
+      if (menuTheme === 'legacy' || menuTheme === 'liquidity') this._menuLook = menuTheme;
       if (Array.isArray(unlocked)) t.unlocked = unlocked.map(String);
       if (typeof selected === 'string') t.selected = selected;
       const opened = asked && !wasOwned && this.isThemeOwned(asked) ? asked : null;
-      if (opened) {   // the card back the player just asked to unlock is theirs now: it goes straight into use (and the host is told, so the account keeps it)
+      if (opened) {   // the card back or app look the player just asked to unlock is theirs now: it goes straight into use (and the host is told, so the account keeps it)
         this._unlockAsk = null;
-        const [collection] = opened.split('/'), menu = collection === 'blinko';
-        if (!menu) { t.selected = opened; this.action('theme-selected', { id: opened, collection, unlocked: true }); }
+        const [collection] = opened.split('/'), look = GB.ThemeIds.lookOf(opened);
+        if (look) { this._menuLook = look; try { this.setSettings({ ...this.getSettings(), menuTheme: look }); } catch (e) { /* kept for this visit */ } this.action('theme-selected', { id: opened, collection, kind: 'menu', selected: true, unlocked: true }); }
+        else { t.selected = opened; this.action('theme-selected', { id: opened, collection, unlocked: true }); }
       }
+      if ((menuTheme === 'legacy' || menuTheme === 'liquidity' || this.menuLook() !== lookBefore) && this.onMenuLookChanged) this.onMenuLookChanged(this.menuLook());   // the look changed (or the host set it): the menus repaint
       if (this.onThemeApplied) this.onThemeApplied(this.selectedTheme());   // the card backs repaint
       if (this.onThemesChanged) this.onThemesChanged();
       if (opened && this.onUnlocked) this.onUnlocked({ kind: 'theme', id: opened });   // the unlock plays where the player is looking (GB.UnlockFx)

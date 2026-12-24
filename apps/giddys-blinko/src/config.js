@@ -230,9 +230,20 @@
     // Card fronts in two sizes (GB.CardArt, slim-down step 3): the book, the round's reveal and the results use a half-size copy (375 x 525, made
     // from the same master); the full 750 x 1050 loads for the card viewer and the end-of-round showcase. full: 'start' loads every full one at start.
     cardArt: { smallDir: 'assets/cards/small/', full: 'demand' },
-    themeStore: {   // card back colour themes shown by the easel button; all but Blinko Original are locked (coming soon)
+    // THE THEME STORE (the easel button, view/themeStoreScreen.js). It opens on a first screen with two big cards: the app look (how the menus,
+    // buttons and drawers look) and the card backs. Each card opens its own section; the header's arrow goes back to the first screen.
+    // Every collection says which section it is in (section: 'look' or 'cards'; cards when not said). A tile's id is collection/item unless it
+    // gives its own (theme). App looks (kind 'menu') say which look they turn on (look: 'legacy' or 'liquidity').
+    themeStore: {
+      home: { label: 'Choose', note: 'App look or card backs' },
+      sections: {
+        look: { title: 'App look', body: 'Menus, buttons and colours' },
+        cards: { title: 'Card backs', body: 'The back of every card in the game' },
+      },
+      inUse: 'In use',
+      lookNote: 'Free when your Trip Sheet account is linked.',   // under the Trip Sheet look while it is locked
       collections: [
-      { id: 'classic', tab: ["CLASSIC"], label: 'Card backs', note: "Giddy's Blinko", items: [
+      { id: 'classic', section: 'cards', tab: ["CLASSIC"], label: 'Card backs', note: "Giddy's Blinko", items: [
         { id: 'original', name: 'Blinko Original', thumb: 'collections/thumbs/classic-original.webp' },
         { id: 'royal-violet', name: 'Royal violet', thumb: 'collections/thumbs/classic-royal-violet.webp' },
         { id: 'lagoon', name: 'Lagoon', thumb: 'collections/thumbs/classic-lagoon.webp' },
@@ -243,7 +254,7 @@
         { id: 'aurora', name: 'Aurora', thumb: 'collections/thumbs/classic-aurora.webp' },
         { id: 'solar', name: 'Solar', thumb: 'collections/thumbs/classic-solar.webp' },
       ] },
-      { id: 'trip-sheet', tab: ["PARTNER"], label: 'Card backs', note: 'From Trip Sheet', items: [
+      { id: 'trip-sheet', section: 'cards', tab: ["PARTNER"], label: 'Card backs', note: 'From Trip Sheet', items: [
         { id: 'original', name: 'Original gold', thumb: 'collections/thumbs/trip-sheet-original.webp' },
         { id: 'bronze', name: 'Bronze', thumb: 'collections/thumbs/trip-sheet-bronze.webp' },
         { id: 'ocean', name: 'Ocean', thumb: 'collections/thumbs/trip-sheet-ocean.webp' },
@@ -253,9 +264,12 @@
         { id: 'ember', name: 'Ember', thumb: 'collections/thumbs/trip-sheet-ember.webp' },
         { id: 'graphite', name: 'Graphite', thumb: 'collections/thumbs/trip-sheet-graphite.webp' },
       ] },
-      // Menu looks (not card backs): choosing a tile changes how the drawers look. Always available for now; the points engine may lock some later.
-      { id: 'blinko', tab: ["BLINKO"], kind: 'menu', label: 'Menu looks', note: 'Tap again to go back', items: [
-        { id: 'legacy', name: 'Blinko Legacy', thumb: 'collections/thumbs/blinko-legacy.webp' },
+      // App looks (not card backs): choosing one changes how the menus, buttons and drawers look. Blinko's own look (Blinko Legacy, id blinko/legacy)
+      // is the default and open to everyone. Trip Sheet's look (the Liquidity UI, id trip-sheet/liquidity, colours from the card back in use) is
+      // open to players whose account is linked to Trip Sheet (the points engine's freeWhenLinked, like the Original gold card back), or unlocked with points.
+      { id: 'looks', section: 'look', kind: 'menu', label: 'App look', note: 'Menus and buttons', items: [
+        { id: 'blinko', theme: 'blinko/legacy', look: 'legacy', name: 'Blinko', thumb: 'collections/thumbs/blinko-legacy.webp' },
+        { id: 'trip-sheet', theme: 'trip-sheet/liquidity', look: 'liquidity', name: 'Trip Sheet', title: 'Trip Sheet look', thumb: 'collections/thumbs/trip-sheet-look.webp', linkedFree: true },
       ] },
       ],
     },
@@ -307,7 +321,7 @@
     // shows instead when the update check finds a newer build ({build} = its number); the arrows beside it load the newest build.
     footer: { name: "Giddy's Blinko", updateReady: 'New version \u00b7 build {build}' },
     stamp: '\u00a9 2026 OFiDCrypt',   // the copyright line centred under the BACK button in every drawer, in every theme, in the style of Trip Sheet's menu footer ('' hides it); the core's official copyright text will replace it
-    menuTheme: 'legacy',   // the look of the drawers when nothing else is chosen: 'legacy' (Blinko Legacy: the original purple menus and pill buttons, the default for now) or 'liquidity' (core Gold). Players switch with the BLINKO tile; a mount option menuTheme or a saved choice overrides it
+    menuTheme: 'legacy',   // the app look when nothing else is chosen: 'legacy' (Blinko's own look: purple menus and pill buttons, the default) or 'liquidity' (Trip Sheet's look, for players who have it). Players switch in the theme store's App look section; a mount option menuTheme or a saved choice overrides it
     access: { lockedCharacters: ['buster', 'rex'], productionHosts: ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'www.giddysblinko.ca', 'blinko.giddys.ca'] },
 
     // The points engine (team 2's server). Only src/engineHost.js talks to it; the game itself never does. ticketCount = counted-round tickets kept on the phone (20: a long offline stretch still counts; the engine holds the same number).
@@ -383,6 +397,15 @@
     c.rarityOrder = ids.sort((a, b) => c.rarities[a].order - c.rarities[b].order);
   })();
   GB.CONFIG.card.kinds.forEach(k => { k.points = k.power + k.defense; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
+
+  // The theme store's ids. storeId: a tile's id (its own `theme`, else collection/item). The app looks by id and back: 'blinko/legacy' is
+  // Blinko's own look ('legacy'), 'trip-sheet/liquidity' is Trip Sheet's ('liquidity'). lookOf(id) is null for anything that is not an app look.
+  GB.ThemeIds = Object.freeze({
+    storeId: (c, it) => it.theme || c.id + '/' + it.id,
+    LOOKS: Object.freeze({ legacy: 'blinko/legacy', liquidity: 'trip-sheet/liquidity' }),
+    lookId: look => (look === 'liquidity' ? 'trip-sheet/liquidity' : 'blinko/legacy'),
+    lookOf: id => (id === 'blinko/legacy' ? 'legacy' : id === 'trip-sheet/liquidity' ? 'liquidity' : null),
+  });
 
   GB.STATE = Object.freeze({ MENU: 'menu', PLAY: 'play', OUTRO: 'outro', END: 'end' });   // OUTRO: the zoom-in after losing
 })(globalThis.GBlinko = globalThis.GBlinko || {});

@@ -387,29 +387,95 @@ test('Blinko Legacy keeps the original purple menus as a theme: purple panels, w
   assert.equal(gold.L.tokens.legacy, undefined, 'a host can still ask for the core Gold look');
 });
 
-test('Blinko Legacy is a Theme store tile (blinko/legacy): available, in use by default, tap to go back to Gold, tap again to return, remembered and told to the host', () => {
+test('the theme store opens on a first screen (App look, Card backs); each card opens its section and the header arrow comes back', () => {
+  const { scene, L } = setup();
+  scene.openHomeAction('themes');
+  const store = scene.themeStore;
+  assert.equal(store.view, 'home');
+  assert.deepEqual(store.homeCards.map(g => g[0].view), ['look', 'cards']);
+  assert.equal(store.homeCards[0][0].texts.head.text, 'App look');
+  assert.equal(store.homeCards[1][0].texts.head.text, 'Card backs');
+  assert.match(store.homeCards[0][0].texts.inUse.text, /Blinko$/, 'Blinko\u2019s look is in use by default');
+  assert.match(store.homeCards[1][0].texts.inUse.text, /Blinko Original$/);
+  assert.ok(!L.returnTo, 'no arrow on the first screen when the store was opened from the home screen');
+  press(store.homeCards[0][0].hit);
+  assert.equal(store.view, 'look');
+  assert.equal(store.capLabel.text, 'APP LOOK');
+  assert.equal(typeof L.returnTo, 'function', 'an arrow back to the first screen');
+  L.upHit.handlers.pointerdown();
+  assert.equal(store.view, 'home');
+  press(store.homeCards[1][0].hit);
+  assert.equal(store.view, 'cards');
+  assert.deepEqual(store.tabs.map(t => t.label.text), ['CLASSIC', 'PARTNER'], 'card backs only: the BLINKO tab is gone');
+  store.turnTo(1); assert.equal(store.capNote.text, 'From Trip Sheet');
+  store.close(); scene.drawers.escape && scene.drawers.escape();
+  scene.openDrawerScreen('themes', { from: 'profile' });
+  assert.equal(scene.themeStore.view, 'home', 'every visit starts on the first screen');
+  assert.equal(L.returnTo, 'profile', 'opened from Account: the arrow on the first screen goes back there');
+});
+
+test('App look: Blinko\u2019s look is the default and open to all; Trip Sheet\u2019s look is locked (with a note) until the account has it, then chosen, remembered and told to the host', () => {
   const calls = [];
   let saved = {};
   const storage = Object.assign(GB.Storage.create(), { getSettings: () => ({ ...saved }), setSettings: s => { saved = { ...s }; } });
-  const { scene, bridge } = setup({ storage, onAction: (n, d) => { calls.push([n, d.id, d.kind, d.selected]); return false; } });
-  const col = GB.CONFIG.themeStore.collections.find(c => c.id === 'blinko');
-  assert.equal(col.items[0].id, 'legacy');
-  assert.ok(bridge.isThemeOwned('blinko/legacy'), 'shown as available for now');
-  assert.equal(bridge.menuLook(), 'legacy', 'on by default');
+  const { scene, bridge } = setup({ storage, onAction: (n, d) => { calls.push([n, d.id, d.kind, d.selected]); return n === 'unlock-theme'; } });
+  const col = GB.CONFIG.themeStore.collections.find(c => c.section === 'look');
+  assert.deepEqual(col.items.map(it => GB.ThemeIds.storeId(col, it)), ['blinko/legacy', 'trip-sheet/liquidity']);
+  assert.ok(bridge.isThemeOwned('blinko/legacy'));
+  assert.ok(!bridge.isThemeOwned('trip-sheet/liquidity'), 'Trip Sheet\u2019s look is not open to everyone');
+  assert.equal(bridge.menuLook(), 'legacy', 'Blinko\u2019s look by default');
   scene.openHomeAction('themes');
-  const store = scene.themeStore, tile = store.pages[2][0];
-  press(tile.pic);   // tap to switch it off
+  const store = scene.themeStore; store.show('look');
+  const tiles = () => store.pages.flat();
+  assert.equal(tiles().length, 2);
+  assert.ok(store.lookNote && /Trip Sheet account is linked/.test(store.lookNote.text), 'the note says how to get it for free');
+  press(tiles()[1].pic);   // locked: the host is asked to unlock it
+  assert.deepEqual(calls.pop(), ['unlock-theme', 'trip-sheet/liquidity', 'menu', undefined]);
+  assert.equal(bridge.menuLook(), 'legacy', 'still Blinko\u2019s look');
+  press(tiles()[0].pic);   // the one in use: nothing to switch off
+  assert.equal(bridge.menuLook(), 'legacy'); assert.equal(calls.length, 0);
+  // The account is linked to Trip Sheet: the engine host lists the look as open.
+  bridge.setThemes({ unlocked: ['trip-sheet/original', 'trip-sheet/liquidity'] });
+  assert.ok(bridge.isThemeOwned('trip-sheet/liquidity'));
+  assert.equal(store.view, 'look', 'the store stays where the player is');
+  assert.equal(store.lookNote, null, 'no note once it is open');
+  press(tiles()[1].pic);
   assert.equal(bridge.menuLook(), 'liquidity');
-  assert.equal(GB.Tokens.current(scene).legacy, undefined, 'the drawers now use the core Gold look');
-  assert.deepEqual(calls.pop(), ['theme-selected', 'blinko/legacy', 'menu', false]);
-  assert.equal(saved.menuTheme, 'liquidity', 'the choice to go back is remembered over the default');
-  press(store.pages[2][0].pic);   // the tile was drawn again: tap the new one
+  assert.equal(GB.Tokens.current(scene).legacy, undefined, 'the menus now use Trip Sheet\u2019s look');
+  assert.deepEqual(calls.pop(), ['theme-selected', 'trip-sheet/liquidity', 'menu', true]);
+  assert.equal(saved.menuTheme, 'liquidity', 'remembered on this phone');
+  press(tiles()[0].pic);
   assert.equal(bridge.menuLook(), 'legacy');
-  assert.equal(GB.Tokens.current(scene).legacy, true);
-  assert.deepEqual(calls.pop(), ['theme-selected', 'blinko/legacy', 'menu', true]);
-  assert.equal(saved.menuTheme, 'legacy');
+  assert.deepEqual(calls.pop(), ['theme-selected', 'blinko/legacy', 'menu', true], 'Blinko\u2019s look is chosen by its own id, not by switching the other off');
   bridge.setThemes({ menuTheme: 'liquidity' });   // the host can set it too
   assert.equal(GB.Tokens.current(scene).legacy, undefined);
+});
+
+test('a phone that remembers Trip Sheet\u2019s look goes back to Blinko\u2019s while the account does not have it; a host that asks for it still gets it', () => {
+  const storage = Object.assign(GB.Storage.create(), { getSettings: () => ({ menuTheme: 'liquidity' }), setSettings: () => {} });
+  const plain = setup({ storage });
+  assert.equal(plain.bridge.menuLook(), 'legacy', 'not linked, not unlocked: Blinko\u2019s look');
+  plain.bridge.setThemes({ unlocked: ['trip-sheet/liquidity'] });
+  assert.equal(plain.bridge.menuLook(), 'liquidity', 'linked: the remembered look is back');
+  plain.bridge.setThemes({ unlocked: [] });
+  assert.equal(plain.bridge.menuLook(), 'legacy', 'unlinked again: Blinko\u2019s look');
+  const host = setup({ storage, menuTheme: 'liquidity' });
+  assert.equal(host.bridge.menuLook(), 'liquidity', 'a host\u2019s own choice is kept');
+});
+
+test('unlocking Trip Sheet\u2019s look from the store puts it straight into use and plays the unlock on its tile', () => {
+  const calls = [], dots = [];
+  const { scene, bridge } = setup({ onAction: (n, d) => { calls.push([n, d.id, d.kind]); return n === 'unlock-theme'; } });
+  const make = scene.add.circle;
+  scene.add.circle = (...a) => { const o = make(...a); dots.push(o); return o; };
+  scene.openHomeAction('themes');
+  const store = scene.themeStore; store.show('look');
+  press(store.pages.flat()[1].pic);
+  assert.deepEqual(calls.pop(), ['unlock-theme', 'trip-sheet/liquidity', 'menu']);
+  bridge.setThemes({ unlocked: ['trip-sheet/liquidity'] });
+  assert.equal(bridge.menuLook(), 'liquidity', 'in use at once');
+  assert.deepEqual(calls.pop(), ['theme-selected', 'trip-sheet/liquidity', 'menu'], 'and the account is told');
+  assert.ok(dots.length >= 10, 'the unlock lands with sparks');
 });
 
 test('pull tabs are 45% opaque while their drawer is closed, solid while it is open or being dragged', () => {
@@ -521,23 +587,23 @@ test('the drawer header shows the screen\'s own round icon left of the title, wi
   });
 });
 
-test('choosing a tile in the Classic or Blinko tab pops outward, kept inside the tile; other tabs and Motion off do not', () => {
+test('choosing a Classic card back or an app look pops outward, kept inside the tile; the Partner tab does not', () => {
   const dots = [];
-  const { scene, bridge } = setup({ unlockedThemes: ['classic/lagoon', 'trip-sheet/ocean'] });
+  const { scene } = setup({ unlockedThemes: ['classic/lagoon', 'trip-sheet/ocean', 'trip-sheet/liquidity'] });
   const make = scene.add.circle;
   scene.add.circle = (...a) => { const o = make(...a); dots.push(o); return o; };
   scene.openHomeAction('themes');
-  const store = scene.themeStore;
-  press(store.pages[0][2].pic);   // Lagoon, in the Classic tab
+  const store = scene.themeStore, ci = id => GB.CONFIG.themeStore.collections.findIndex(c => c.id === id);
+  store.show('cards', 0);
+  press(store.pages[ci('classic')][2].pic);   // Lagoon, in the Classic tab
   assert.ok(dots.length >= 10, 'a ring of sparks');
   dots.length = 0;
-  press(store.pages[2][0].pic);   // Blinko Legacy (on by default: this turns it off, no pop)
-  assert.equal(dots.length, 0, 'switching a look off does not pop');
-  press(store.pages[2][0].pic);   // and on again
-  assert.ok(dots.length >= 10, 'switching it on pops');
-  dots.length = 0;
-  press(store.pages[1][0].pic);   // the Partner tab
-  assert.equal(dots.length, 0, 'no pop outside Classic and Blinko');
+  store.turnTo(1);
+  press(store.pages[ci('trip-sheet')][2].pic);   // Ocean, the Partner tab
+  assert.equal(dots.length, 0, 'no pop in the Partner tab');
+  store.show('look');
+  press(store.pages[ci('looks')][1].pic);   // Trip Sheet's look
+  assert.ok(dots.length >= 10, 'choosing a look pops');
 });
 
 test('unlocking a card back from the store: it goes straight into use, the host is told, and the unlock plays on its tile (padlock pops, tile comes forward, sparks)', () => {
@@ -546,7 +612,8 @@ test('unlocking a card back from the store: it goes straight into use, the host 
   const make = scene.add.circle;
   scene.add.circle = (...a) => { const o = make(...a); dots.push(o); return o; };
   scene.openHomeAction('themes');
-  const store = scene.themeStore, id = store.pages[1][0].tid;
+  const store = scene.themeStore; store.show('cards', 1);
+  const id = store.pages[1][0].tid;
   assert.ok(!bridge.isThemeOwned(id), 'a locked Partner tile');
   press(store.pages[1][0].pic);
   assert.deepEqual(calls.pop(), ['unlock-theme', id], 'the host is asked');
@@ -565,14 +632,14 @@ test('unlocking a card back from the store: it goes straight into use, the host 
   assert.ok(!tweens.some(t => t.alpha === 0 && t.scaleX > 1));
 });
 
-test('switching Blinko Legacy on makes the four top buttons pop, once the drawer has closed so they can be seen; switching it off does not', () => {
-  const { scene } = setup();
+test('choosing an app look makes the four top buttons pop, once the drawer has closed so they can be seen; tapping the one in use does not', () => {
+  const { scene } = setup({ unlockedThemes: ['trip-sheet/liquidity'] });
   let pops = 0; scene.menu.popIcons = () => { pops++; };
   scene.openHomeAction('themes');
-  const store = scene.themeStore;
-  press(store.pages[2][0].pic);   // on by default: this switches it off
-  assert.ok(!scene.pendingIconPop, 'no pop for switching off');
-  press(store.pages[2][0].pic);   // and on
+  const store = scene.themeStore; store.show('look');
+  press(store.pages.flat()[0].pic);   // Blinko's look, already in use
+  assert.ok(!scene.pendingIconPop, 'no pop for the look already in use');
+  press(store.pages.flat()[1].pic);   // Trip Sheet's look
   assert.ok(scene.pendingIconPop);
   scene.drawers.update(); assert.equal(pops, 0, 'the drawer is still over them');
   scene.drawers.escape(); scene.drawers.update();
@@ -597,13 +664,14 @@ test('the OFiDCrypt 2026 stamp sits centred under the BACK button in every drawe
 });
 
 test('a touch that starts on a tile or button scrolls the drawer when it drags, and only a tap that stays put presses it', () => {
-  const { scene, bridge } = setup();
+  const { scene, bridge } = setup({ unlockedThemes: ['classic/royal-violet'] });
   scene.openHomeAction('themes');
-  const store = scene.themeStore, pic = store.pages[2][0].pic, before = bridge.menuLook();
+  const store = scene.themeStore; store.show('cards', 0);
+  const pic = store.pages[0][1].pic, before = bridge.selectedTheme();   // Royal violet (open for this test)
   pic.handlers.pointerdown({ x: 100, y: 400 }); pic.handlers.pointerup({ x: 100, y: 330 });   // dragged 70 px: a scroll, not a press
-  assert.equal(bridge.menuLook(), before, 'the tile was not chosen');
-  store.pages[2][0].pic.handlers.pointerdown({ x: 100, y: 400 }); store.pages[2][0].pic.handlers.pointerup({ x: 103, y: 402 });   // a small wobble is still a tap
-  assert.notEqual(bridge.menuLook(), before, 'the tap chose it');
+  assert.equal(bridge.selectedTheme(), before, 'the tile was not chosen');
+  store.pages[0][1].pic.handlers.pointerdown({ x: 100, y: 400 }); store.pages[0][1].pic.handlers.pointerup({ x: 103, y: 402 });   // a small wobble is still a tap
+  assert.notEqual(bridge.selectedTheme(), before, 'the tap chose it');
   // and the drawer itself starts a scroll from a touch that begins on a control
   const L = scene.drawers.left;
   scene.input.hitTestPointer = () => [{ input: {} }];

@@ -372,7 +372,8 @@
       const cat = catalogCache && catalogCache.read ? catalogCache.read.items : {};
       const fromCat = kind => Object.keys(cat).filter(id => cat[id].kind === kind && (cat[id].owned || cat[id].price === 0));
       return {
-        themes: uniq([].concat(Array.isArray(m.unlockedThemes) ? m.unlockedThemes : [], ownedKind(m, 'card-back'), fromCat('card-back')).map(resolveId)),
+        themes: uniq([].concat(Array.isArray(m.unlockedThemes) ? m.unlockedThemes : [], ownedKind(m, 'card-back'), fromCat('card-back'),
+          Array.isArray(m.menuThemes) ? m.menuThemes : [], ownedKind(m, 'menu'), fromCat('menu')).map(resolveId)),   // card backs and app looks (Trip Sheet's look comes with a linked Trip Sheet)
         characters: uniq([].concat(Array.isArray(m.unlocked) ? m.unlocked : [], ownedKind(m, 'character'), fromCat('character'))),
       };
     }
@@ -385,7 +386,7 @@
     /** Points to spend on each locked card back, from the catalog: the game shows them under the padlock. */
     function priceList() {
       const cat = catalogCache && catalogCache.read ? catalogCache.read.items : {}, out = {};
-      Object.keys(cat).forEach(id => { if (cat[id].kind === 'card-back' && !cat[id].owned && cat[id].price > 0) out[id] = cat[id].price; });
+      Object.keys(cat).forEach(id => { if ((cat[id].kind === 'card-back' || cat[id].kind === 'menu') && !cat[id].owned && cat[id].price > 0) out[id] = cat[id].price; });
       return out;
     }
 
@@ -415,7 +416,7 @@
       const open = openLists(m);
       state.lastProfile = profile;   // kept on the phone with what is open, so the account's numbers still show offline ("Last synced")
       state.lastOpen = { characters: open.characters, characterPrices: characterPrices(), themes: open.themes, prices: priceList(),
-        selected: typeof m.cardBackTheme === 'string' ? resolveId(m.cardBackTheme) : undefined, menuTheme: m.menuTheme === 'blinko/legacy' ? 'legacy' : undefined };
+        selected: typeof m.cardBackTheme === 'string' ? resolveId(m.cardBackTheme) : undefined, menuTheme: GB.ThemeIds.lookOf(m.menuTheme) || undefined };   // the app look: blinko/legacy = Blinko's, trip-sheet/liquidity = Trip Sheet's
       save();
       if (game) { pushProfile(); paintOpen(state.lastOpen); }
       maybeOfferSave(m, profile);
