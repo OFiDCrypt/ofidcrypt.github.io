@@ -50,8 +50,9 @@ export const BRANDS = {
   },
 };
 
-// Static pages and the footer each one gets. Not here: shop.html (team 1's page), the document
-// viewers (docs/src/viewers.mjs builds them with footerHtml()), and forwarding pages.
+// Static pages and the footer each one gets. Not here: the document viewers (docs/src/viewers.mjs builds them with
+// footerHtml()), forwarding pages, and the retired pages in functions/_middleware.js OLD_PAGES, which are only ever
+// redirected. cloudflare/footer.test.mjs fails if any other page with a footer is missing from this list.
 // A list of brands gives the page one footer per brand, the first shown and the rest hidden: 404.html is shown on
 // every domain and its own script shows the footer whose data-brand matches the domain.
 export const NOTES = {
@@ -73,6 +74,17 @@ export const PAGES = {
   '404.html': ['ofidcrypt', 'giddys'],
   // Team 1's page: footer only, on Madden's word (Dec 23, 19:10 UTC); its wallet code, Phantom and Privy parts untouched.
   'wallet.html': 'giddys',
+  // Team 1's page: footer only, on Madden's word (Dec 24, 20:32 UTC: "Some pages still have old footer"); the shop
+  // body, cart, tab bar and scripts untouched.
+  'shop.html': 'giddys',
+  // blinko.giddys.ca/delete-account (Google Play's deletion link).
+  'apps/giddys-blinko/delete-account.html': 'giddys',
+};
+
+// Pages whose address isn't giddys.ca/<file> or www.ofidcrypt.com/<file>.
+const ADDRESSES = {
+  'shop.html': 'https://shop.giddys.ca/',
+  'apps/giddys-blinko/delete-account.html': 'https://blinko.giddys.ca/delete-account',
 };
 
 const ICONS = {
@@ -128,6 +140,7 @@ export function footerHtml(brandKey, { current = '', note = '', indent = '  ', h
 export function pageAddress(file) {
   const www = 'https://www.ofidcrypt.com/';
   if (Array.isArray(PAGES[file])) return '';   // shown on every domain: no link is its own
+  if (Object.hasOwn(ADDRESSES, file)) return ADDRESSES[file];
   if (file === 'giddys/index.html') return 'https://giddys.ca/';
   if (PAGES[file] === 'giddys') return 'https://giddys.ca/' + file.replace(/\.html$/, '');
   if (file === 'index.html') return www;

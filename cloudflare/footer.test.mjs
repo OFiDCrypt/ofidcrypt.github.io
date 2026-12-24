@@ -1,10 +1,16 @@
 // Checks the shared brand footers (brands/ofidcrypt/footer.mjs). Run: node cloudflare/footer.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { BRANDS, PAGES, applyFooter, footerHtml } from '../brands/ofidcrypt/footer.mjs';
 import { VIEWERS, viewerHtml } from '../docs/src/viewers.mjs';
 
 const root = new URL('../', import.meta.url);
+// The middleware is written for Pages (an ES module in a .js file); load a copy as .mjs, as old-pages.test.mjs does.
+const mw = join(mkdtempSync(join(tmpdir(), 'footer-')), 'middleware.mjs');
+writeFileSync(mw, readFileSync(new URL('functions/_middleware.js', root)));
+const { OLD_PAGES, oldPagePath } = await import(mw);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -50,4 +56,20 @@ for (const v of VIEWERS) {
 ok(read('pages/kinnected.html').includes('owned and operated by GFDevSoft'), 'Kinnected ownership note kept');
 // Docs and blog builds use it.
 for (const f of ['learn/index.html', 'learn/tokens/bouncy-ball.html', 'blog/index.html', 'blog/readme-welcome.html']) ok(read(f).includes('data-brand="ofidcrypt"'), `${f}: shared footer`);
+// Every page with a site footer gets the shared one, so no page keeps an old hand-written footer
+// (Madden, Dec 24: "Some pages still have old footer"). Covered: PAGES above, the document viewers, the docs and
+// blog builds (learn/, blog/), and retired pages that functions/_middleware.js only ever redirects (OLD_PAGES).
+// The Blinko user guides (apps/giddys-blinko/docs/) are printable documents with a one-line credit, not site pages.
+const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'admin', 'mobile']);
+const htmlFiles = (dir = '') => readdirSync(new URL(dir || './', root), { withFileTypes: true }).flatMap((e) => {
+  const p = dir + e.name;
+  if (e.isDirectory()) return SKIP_DIRS.has(e.name) ? [] : htmlFiles(p + '/');
+  return p.endsWith('.html') ? [p] : [];
+});
+const viewerFiles = new Set(VIEWERS.map((v) => `docs/${v.page}.html`));
+const covered = (f) => Object.hasOwn(PAGES, f) || viewerFiles.has(f) || /^(learn|blog)\//.test(f)
+  || Object.hasOwn(OLD_PAGES, oldPagePath('/' + f)) || f.startsWith('apps/giddys-blinko/docs/');
+const strays = htmlFiles().filter((f) => /<footer\b/.test(read(f)) && !covered(f));
+ok(strays.length === 0, `pages with their own footer, not the shared one (add them to PAGES in brands/ofidcrypt/footer.mjs): ${strays.join(', ')}`);
+for (const f of htmlFiles().filter((f) => /^(learn|blog)\//.test(f) && /<footer\b/.test(read(f)))) ok(/<footer class="footer site-footer" data-brand="ofidcrypt"/.test(read(f)), `${f}: shared footer`);
 console.log(`footer: ${n} checks passed`);
