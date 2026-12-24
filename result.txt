@@ -1,0 +1,22 @@
+ok   1-first-screen 320px: view home, 9 lines
+ok   2-app-look-not-linked 320px: view look, 7 lines
+ok   3-app-look-linked 320px: view look, 5 lines
+ok   4-app-look-trip-sheet-in-use 320px: view look, 5 lines
+ok   5-first-screen-trip-sheet-look 320px: view home, 9 lines
+ok   6-card-backs-classic 320px: view cards, 38 lines
+ok   7-card-backs-partner-linked 320px: view cards, 37 lines
+ok   1-first-screen 360px: view home, 9 lines
+ok   2-app-look-not-linked 360px: view look, 7 lines
+ok   3-app-look-linked 360px: view look, 5 lines
+ok   4-app-look-trip-sheet-in-use 360px: view look, 5 lines
+ok   5-first-screen-trip-sheet-look 360px: view home, 9 lines
+ok   6-card-backs-classic 360px: view cards, 38 lines
+ok   7-card-backs-partner-linked 360px: view cards, 37 lines
+ok   1-first-screen 412px: view home, 9 lines
+ok   2-app-look-not-linked 412px: view look, 7 lines
+ok   3-app-look-linked 412px: view look, 5 lines
+ok   4-app-look-trip-sheet-in-use 412px: view look, 5 lines
+ok   5-first-screen-trip-sheet-look 412px: view home, 9 lines
+ok   6-card-backs-classic 412px: view cards, 38 lines
+ok   7-card-backs-partner-linked 412px: view cards, 37 lines
+bad 0
