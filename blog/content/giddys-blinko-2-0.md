@@ -7,6 +7,7 @@ zone: -07:00
 zonename: MST
 image: https://media.giddys.ca/ofidcrypt/blog/2026/12/0b564913e0-banner-blinko-giddys-ca.jpg
 thumb: https://media.giddys.ca/ofidcrypt/blog/2026/12/0b564913e0-banner-blinko-giddys-ca-sm.jpg
+link: https://giddys.ca/blinko
 ---
 
 OFiDCrypt and Giddy’s got a facelift, and with it — many new experiences!

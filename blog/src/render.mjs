@@ -5,6 +5,7 @@
 // A post is { slug, meta, gallery, md }. meta comes from the front matter:
 //   title, description, date (YYYY-MM-DD), and optional time (HH:MM, 24-hour), zone (UTC offset like -07:00) and
 //   zonename (MST), order (breaks ties on the same day), image (top picture; also the card and share picture),
+//   link (optional, https only: a tap on the top picture opens that page),
 //   thumb (smaller card picture), share (the 1200 x 630 JPEG share card shown when the post's link is shared; the
 //   blog editor makes one from each new cover, and media/share/<slug>.jpg for the older posts), gallery (more
 //   pictures, comma separated), source, video, published (false hides it).
@@ -158,7 +159,7 @@ export function sortPosts(list) {
 }
 
 // Writes a post back to Markdown (the editor saves through this). Values are quoted so any character is safe.
-const FIELDS = ['title', 'description', 'date', 'time', 'zone', 'zonename', 'order', 'image', 'thumb', 'share', 'gallery', 'source', 'video', 'published'];
+const FIELDS = ['title', 'description', 'date', 'time', 'zone', 'zonename', 'order', 'image', 'thumb', 'share', 'link', 'gallery', 'source', 'video', 'published'];
 export function toMarkdown(meta, md) {
   const keys = [...FIELDS.filter((k) => k in meta), ...Object.keys(meta).filter((k) => !FIELDS.includes(k))];
   const lines = keys.filter((k) => /^\w+$/.test(k) && meta[k] !== undefined && meta[k] !== null && meta[k] !== '').map((k) => {
@@ -305,7 +306,10 @@ export function postPage(p, n, list) {
   ].join('');
   // Covers from the blog editor are 16:9 (1600 x 900); the old blog's pictures are square.
   const wide = /^https?:/i.test(p.meta.image || '');
-  const hero = p.meta.image ? `<figure class="post-hero${wide ? ' post-hero-wide' : ''}"><img src="${esc(p.meta.image)}" alt="" width="${wide ? 1600 : 1200}" height="${wide ? 900 : 1200}" decoding="async"></figure>` : '';
+  // link (optional, https only): the top picture opens that page when tapped, e.g. a game's landing page.
+  const heroImg = p.meta.image ? `<img src="${esc(p.meta.image)}" alt="" width="${wide ? 1600 : 1200}" height="${wide ? 900 : 1200}" decoding="async">` : '';
+  const heroLink = /^https:\/\/[^\s"<>]+$/.test(p.meta.link || '') ? p.meta.link : '';
+  const hero = heroImg ? `<figure class="post-hero${wide ? ' post-hero-wide' : ''}">${heroLink ? `<a href="${esc(heroLink)}" aria-label="Open ${esc(heroLink.replace(/^https:\/\//, '').replace(/\/$/, ''))}">${heroImg}</a>` : heroImg}</figure>` : '';
   const when = stamp(p.meta);
   const gallery = p.gallery.length ? `<div class="post-gallery">${p.gallery.map((g) => `<figure><img src="${esc(g)}" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div>` : '';
   const main = `      <p class="crumb"><a href="./">Blog</a></p>

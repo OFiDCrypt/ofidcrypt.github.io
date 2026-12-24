@@ -24,7 +24,7 @@ export const BRANDS = {
       linkedin: { url: 'https://www.linkedin.com/company/giddys', label: "LinkedIn Giddy's" },
     },
     columns: [
-      ["Giddy's", [["Giddy's home", 'https://giddys.ca/'], ['Shop', 'https://shop.giddys.ca/'], ['Blinko', 'https://blinko.giddys.ca/'], ['Cards', 'https://giddys.ca/collectibles'], ['Tokens', 'https://giddys.ca/tokens']]],
+      ["Giddy's", [["Giddy's home", 'https://giddys.ca/'], ['Shop', 'https://shop.giddys.ca/'], ['Blinko', 'https://giddys.ca/blinko'], ['Cards', 'https://giddys.ca/collectibles'], ['Tokens', 'https://giddys.ca/tokens']]],
       ['Help', [['Redeem a gift', 'https://giddys.ca/redeem'], ['Cash links', 'https://giddys.ca/cashlinks'], ['Wallet', 'https://wallet.giddys.ca/'], ["Giddy's docs", 'https://docs.ofidcrypt.com/giddys/overview'], ['Privacy', 'https://www.ofidcrypt.com/docs/privacy-policy']]],
       ['OFiDCrypt', [['About OFiDCrypt', 'https://www.ofidcrypt.com/pages/about'], ['Blog', 'https://blog.ofidcrypt.com/'], ['ONE Kin & partners', 'https://www.ofidcrypt.com/kincommunity']]],
     ],
@@ -44,7 +44,7 @@ export const BRANDS = {
     columns: [
       ['OFiDCrypt', [['Home', 'https://www.ofidcrypt.com/'], ['About', 'https://www.ofidcrypt.com/pages/about'], ['ONE Kin & partners', 'https://www.ofidcrypt.com/kincommunity'], ['Kinnected', 'https://www.ofidcrypt.com/pages/kinnected'], ['Promote', 'https://www.ofidcrypt.com/promote']]],
       ['Learn', [['Docs', 'https://docs.ofidcrypt.com/'], ['Blog', 'https://blog.ofidcrypt.com/'], ['White papers', 'https://docs.ofidcrypt.com/resources/white-papers'], ['Privacy', 'https://www.ofidcrypt.com/docs/privacy-policy']]],
-      ["Giddy's", [["Giddy's home", 'https://giddys.ca/'], ['Shop', 'https://shop.giddys.ca/'], ['Blinko', 'https://blinko.giddys.ca/'], ['Tokens', 'https://giddys.ca/tokens']]],
+      ["Giddy's", [["Giddy's home", 'https://giddys.ca/'], ['Shop', 'https://shop.giddys.ca/'], ['Blinko', 'https://giddys.ca/blinko'], ['Tokens', 'https://giddys.ca/tokens']]],
     ],
     owner: 'OFiDCrypt',
   },
