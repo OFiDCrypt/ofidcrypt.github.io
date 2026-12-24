@@ -199,7 +199,8 @@
 
     // lastProfile, lastOpen, lastCatalog, boards: the account as last synced (its numbers, what is open, the prices, the leaderboards seen), shown while offline;
     // choice: a card back or look picked but not saved on the account yet
-    const fresh = () => ({ playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null, lastOpen: null, lastCatalog: null, boards: {}, choice: null });
+    // saveOffered: the one-time "Save your progress" offer was shown on this phone
+    const fresh = () => ({ playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null, lastOpen: null, lastCatalog: null, boards: {}, choice: null, saveOffered: false });
     let state = fresh();
     try { const raw = backing && backing.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) { /* unreadable: start clean */ }
     const save = () => { try { if (backing) backing.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked: the account still works this visit */ } };
@@ -259,6 +260,7 @@
       if (res.ok) return json || {};
       const err = (json && json.error) || {};
       const fail = new EngineError(res.status, err.code, err.message, json);
+      if (res.status === 410 && fail.code === 'account_deleted') { accountGone(); throw fail; }   // deleted (on another phone, or by request): this phone lets go too
       if (res.status === 401 && fail.code === 'not_signed_in' && o.auth !== false && !o.retried && state.refreshToken) {
         try { await refresh(); } catch (e) { throw fail; }
         return request(method, path, body, Object.assign({}, o, { retried: true }));
@@ -283,6 +285,20 @@
     }
 
     const keyLogin = () => request('POST', '/v1/auth/player-key', { playerKey: state.playerKey }, { auth: false }).then(takeSession);
+
+    /**
+     * This phone's game data goes too (Tokin, Dec 24): points, cards, unlocks, records, the rounds waiting to be sent (the engine can't tell those
+     * from new ones after a delete) and the keys; settings stay. Then the game starts again clean (opts.reload, else the page reloads).
+     */
+    const reload = opts.reload || (() => { try { if (globalThis.location && globalThis.location.reload) globalThis.location.reload(); } catch (e) { /* the clean start comes with the next visit */ } });
+    function wipePhone() {
+      forget();
+      if (GB.Storage && GB.Storage.clearDevice) GB.Storage.clearDevice(opts.deviceStorage);
+    }
+
+    /** The engine says this account was deleted (410 account_deleted): wipe this phone and start clean, once. */
+    let gone = false;
+    function accountGone() { if (gone) return; gone = true; wipePhone(); reload(); }
 
     /** Forget this phone's account (a deleted account, or a key the engine no longer knows): back to a guest. */
     function forget() {
@@ -349,7 +365,10 @@
       if (state.choice) Object.assign(m, state.choice);   // a pick the engine has not saved yet still wins
       me = m;
       const p = m.profile, g = m.games && m.games.blinko;
-      const profile = { id: p.id, name: p.name, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true, canShare: true, onLeaderboards: p.onLeaderboards === true };
+      // guest (the engine's Guest change, Dec 24): nobody has named this player or signed it in yet, so it shows as Guest, never its made-up name
+      const guest = p.guest === true;
+      const profile = { id: p.id, name: guest ? 'Guest' : p.name, guest, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true, canShare: true, onLeaderboards: p.onLeaderboards === true };
+      profile.canSave = !!accountsUrl && !hasAccountSignIn(m);   // SAVE YOUR PROGRESS in the Account drawer: no email on this account yet
       if (capNote) profile.note = capNote;
       if (g) {
         profile.stats = { rounds: g.rounds, wins: g.wins, losses: g.losses, bestTime: g.bestTime, bestScore: g.bestScore };
@@ -367,6 +386,23 @@
         selected: typeof m.cardBackTheme === 'string' ? resolveId(m.cardBackTheme) : undefined, menuTheme: m.menuTheme === 'blinko/legacy' ? 'legacy' : undefined };
       save();
       if (game) { pushProfile(); paintOpen(state.lastOpen); }
+      maybeOfferSave(m, profile);
+    }
+
+    // ---- save your progress (email sign-in, optional): offered once, when there is something to keep ----
+
+    /** The account already has an email (or another account sign-in) on it: the engine lists it as an `account` identity. */
+    const hasAccountSignIn = m => Array.isArray(m.apps) && m.apps.some(a => a && a.provider === 'account');
+    const hasProgress = (m, profile) => (profile.points || 0) > 0 || (m.lifetimePoints || 0) > 0 || Object.keys(profile.cards || {}).length > 0;
+    const SAVE_WORDS = {
+      title: 'Save your progress',
+      body: 'Add your email so your points and cards stay safe if this phone is lost or changed. It is optional, and you can keep playing without it. Kids: ask a parent to use their email.',
+      ok: 'SAVE MY PROGRESS', cancel: 'NOT NOW',
+    };
+    function maybeOfferSave(m, profile) {
+      if (!profile.canSave || cfg.saveOffer === false || state.saveOffered || !hasProgress(m, profile) || !game) return;
+      state.saveOffered = true; save();   // once on this phone: "Not now" leaves it in the Account drawer
+      whenHome(async () => { if (await ui.confirm(SAVE_WORDS)) emailSignIn(); });
     }
 
     /** What is open and what the locked things cost: from the engine now, or as last synced while offline (so owned characters never show a padlock offline). */
@@ -399,6 +435,7 @@
         else return false;
       } catch (e) {
         if (e.code === 'bad_player_key') forget();   // the engine does not know this key any more: play as a guest
+        // (a deleted account, 410 account_deleted, has already wiped this phone in request())
         return false;                                 // no connection or the engine is down: try again later; the saved key stays
       }
       if (!me) { try { await refreshMe(); } catch (e) { /* the sign-in answer had no "me": the next call fills it */ } }
@@ -449,7 +486,7 @@
     const NO_CONNECTION = 'No connection. Try again when you are online.';
 
     async function emailSignIn() {
-      const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true });
+      const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true });
       if (typed === null) return;
       const email = String(typed).trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { await ui.show({ title: 'Check the email', body: 'That does not look like an email address.' }); return; }
@@ -491,10 +528,24 @@
     }
 
     async function deleteAccount() {
-      const yes = await ui.confirm({ title: 'Delete your account?', body: 'This removes your points, unlocks and place on the leaderboard from our server. It cannot be undone.', ok: 'DELETE', cancel: 'KEEP IT' });
+      const yes = await ui.confirm({ title: 'Delete your account?', body: 'This removes your points, unlocks and place on the leaderboard from our server. It cannot be undone. This phone\u2019s points, cards and unlocks are cleared too; your settings stay.', ok: 'DELETE', cancel: 'KEEP IT' });
       if (!yes) return;
-      try { await request('DELETE', '/v1/me'); forget(); await ui.show({ title: 'Account deleted', body: 'You are playing as a guest again.' }); }
-      catch (e) { await ui.show({ title: 'Not deleted', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' }); }
+      try { await request('DELETE', '/v1/me'); }
+      catch (e) { await ui.show({ title: 'Not deleted', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' }); return; }
+      wipePhone(); gone = true;
+      await ui.show({ title: 'Account deleted', body: 'This phone is cleared and you are playing as a guest again.' });
+      reload();
+    }
+
+    /** A guest's CLEAR THIS PHONE (as Trip Sheet's "Clear this device"): this phone's scores, cards and waiting rounds go; settings stay. */
+    async function clearPhone() {
+      if (signedIn()) return;   // an account deletes itself (DELETE ACCOUNT): its points live on the server
+      if (hasKey()) { await ui.show({ title: 'Not cleared', body: 'This phone has an account the points server could not check just now. Try again when you are online.' }); return; }
+      const yes = await ui.confirm({ title: 'Clear this phone?', body: 'This removes this phone\u2019s scores, cards and best times. It cannot be undone. Your settings stay.', ok: 'CLEAR', cancel: 'KEEP IT' });
+      if (!yes) return;
+      wipePhone();
+      await ui.show({ title: 'Phone cleared', body: 'Giddy\u2019s Blinko starts fresh on this phone.' });
+      reload();
     }
 
     // ---- unlocks and the chosen look ----
@@ -597,18 +648,31 @@
       return name || null;
     }
 
+    /** The name to start the box with: a guest's made-up name is never offered (the box starts empty). */
+    const ownName = () => (me && me.profile && me.profile.guest === true ? '' : (me && me.profile && me.profile.name) || '');
+
+    /** A guest picks a player name first (the engine's Guest change): saved with the leaderboards on, which they can turn off any time. */
+    async function pickName() {
+      if (!signedIn()) return;
+      const typed = await ui.prompt({ title: 'Pick a player name', body: 'A nickname other players see on the leaderboards. Do not use your real name or contact details. You can turn the leaderboards off any time in this drawer.', placeholder: 'Nickname', text: true, value: '', ok: 'SAVE NAME', cancel: 'NOT NOW' });
+      if (typed === null) return;
+      const name = String(typed).trim().replace(/\s+/g, ' ');
+      if (!name) return;
+      await saveBoardChoice({ name, onLeaderboards: true }, 'Name not saved');
+    }
+
     async function toggleBoards() {
       if (!signedIn()) return;
       const on = me.profile.onLeaderboards === true;
       if (on) { await saveBoardChoice({ onLeaderboards: false }, 'Not changed'); return; }
-      const name = await askName(me.profile.name);
+      const name = await askName(ownName());
       if (name === null) return;
       await saveBoardChoice({ onLeaderboards: true, name }, 'Not changed');
     }
 
     async function changeName() {
       if (!signedIn()) return;
-      const name = await askName(me.profile.name);
+      const name = await askName(ownName());
       if (name === null || name === me.profile.name) return;
       await saveBoardChoice({ name }, 'Name not changed');
     }
@@ -753,6 +817,9 @@
         if (data.provider === 'email' && accountsUrl) { emailSignIn(); return true; }
       } else if (name === 'link-code') { if (links) links.sheet(); else showLinkCode(); return true; }
       else if (name === 'delete-account') { deleteAccount(); return true; }
+      else if (name === 'clear-phone') { clearPhone(); return true; }
+      else if (name === 'save-progress' && accountsUrl) { emailSignIn(); return true; }
+      else if (name === 'pick-name') { pickName(); return true; }
       else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
       else if (name === 'change-name') { changeName(); return true; }
       else if (name === 'share-rank') { shareRank(data); return true; }
@@ -799,16 +866,35 @@
       if (!signedIn() && state.lastProfile && hasKey()) { shown = state.lastProfile; pushProfile(); paintOpen(state.lastOpen); }   // the account as last synced (numbers, unlocks, prices), until the engine answers
       restore().then(ok => { if (!ok && shown) { offline = true; pushProfile(); } });   // no answer: the last synced numbers stay, marked "Last synced"
       if (links && GB.LinkHash) GB.LinkHash.onToken((t, done) => links.accept(t).then(ok => { if (done) done(ok); }));   // a link from Trip Sheet waiting since load (or one that arrives later)
+      if (links && GB.LinkHash && GB.LinkHash.onSignIn) GB.LinkHash.onSignIn(code => signInFromAddress(code));   // #signin= from Trip Sheet's "Open in browser"
       return { stop };
     }
+    /**
+     * #signin=<code> (core/linkHash.js, Trip Sheet's "Open in browser"): only a sign-in, through the frame bridge's path (links.signIn). A guest or
+     * an empty Blinko joins the code's account; one with its own points keeps it. CONFIG.links.signInHash false: ignored (already off the address).
+     */
+    const SIGN_IN_WORDS = {
+      done: { title: 'Signed in', body: 'Signed in to your Giddy\u2019s points account.' },
+      kept: { title: 'Already has its own points', body: 'This Blinko already has its own points, so it stays on its account. To use your Trip Sheet account here, use Link apps.' },
+      expired: { title: 'Sign-in link expired', body: 'That sign-in link has expired. Open Blinko from Trip Sheet again.' },
+      offline: { title: 'Not signed in', body: 'No connection just now. Open Blinko from Trip Sheet again when you are online.' },
+    };
+    async function signInFromAddress(code) {
+      if (linkCfg.signInHash === false || !links) return null;
+      const r = code === 'bad' ? { ok: false, reason: 'bad_code' } : await links.signIn(code);
+      const words = r.ok ? SIGN_IN_WORDS.done : r.reason === 'has_progress' ? SIGN_IN_WORDS.kept : r.reason === 'offline' ? SIGN_IN_WORDS.offline : SIGN_IN_WORDS.expired;
+      whenHome(() => ui.show(words));
+      return r;
+    }
+
     function stop() { stopped = true; if (typeof removeEventListener === 'function') { removeEventListener('online', onOnline); removeEventListener('offline', onOffline); } }
 
     return {
-      options: Object.assign({ profile: null, accounts: true, onAction, onEvent, leaderboard, nextRound, serverUrl: base ? base + '/health' : undefined },
+      options: Object.assign({ profile: null, accounts: true, clearPhone: true, onAction, onEvent, leaderboard, nextRound, serverUrl: base ? base + '/health' : undefined },
         accountsUrl ? { signInWith: ['new', 'email', 'trip-sheet'] } : {}),
       attach, stop,
       // exposed for the tests and for a store app's own wrapper
-      api: { request, restore, loadCatalog, toggleBoards, changeName, startAccount, enterCode, emailSignIn, showLinkCode, deleteAccount, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client, links },
+      api: { request, restore, loadCatalog, toggleBoards, changeName, pickName, startAccount, enterCode, emailSignIn, showLinkCode, deleteAccount, clearPhone, signInFromAddress, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client, links },
     };
   }
 
