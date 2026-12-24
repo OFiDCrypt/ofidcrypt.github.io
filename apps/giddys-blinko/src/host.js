@@ -130,6 +130,15 @@
       return out;
     }
 
+    /** Cards this device has that the signed-in account does not (caught before the account kept cards, or in a round that didn't count):
+     * ids in collection order. Empty for a guest or when the host keeps no account cards, since then nothing is on an account to compare. */
+    phoneOnlyCards() {
+      const account = this.profile && this.profile.cards;
+      if (!account || typeof account !== 'object') return [];
+      const own = (typeof this.storage.getCards === 'function' ? this.storage.getCards() : this.local.getCards()) || {};
+      return GB.CONFIG.card.kinds.map(k => k.id).filter(id => (+own[id] || 0) > 0 && !((+account[id] || 0) > 0));
+    }
+
     /** Player settings, from the host's storage if it keeps them. */
     getSettings() { return typeof this.storage.getSettings === 'function' ? this.storage.getSettings() : this.local.getSettings(); }
 

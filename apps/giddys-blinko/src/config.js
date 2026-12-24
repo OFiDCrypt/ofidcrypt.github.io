@@ -310,12 +310,12 @@
     menuTheme: 'legacy',   // the look of the drawers when nothing else is chosen: 'legacy' (Blinko Legacy: the original purple menus and pill buttons, the default for now) or 'liquidity' (core Gold). Players switch with the BLINKO tile; a mount option menuTheme or a saved choice overrides it
     access: { lockedCharacters: ['buster', 'rex'], productionHosts: ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'www.giddysblinko.ca', 'blinko.giddys.ca'] },
 
-    // The points engine (team 2's server). Only src/engineHost.js talks to it; the game itself never does. ticketCount = counted-round tickets kept on the phone.
+    // The points engine (team 2's server). Only src/engineHost.js talks to it; the game itself never does. ticketCount = counted-round tickets kept on the phone (20: a long offline stretch still counts; the engine holds the same number).
     // nudgePoints = from this many points on, the Account drawer gently suggests linking Trip Sheet (a cleared phone would otherwise lose the account).
     // accountsUrl: the account service (team 3's email sign-in, #786): SIGN IN WITH EMAIL and the optional "Save your progress" (Tokin: "Get it
     // ready", Dec 24). Leave it out and neither shows. saveOffer: the one-time offer, once a player has points or a card ("Not now" leaves it in
     // the Account drawer).
-    engine: { url: 'https://points-engine-production-7298f7d8.up.railway.app', ticketCount: 5, nudgePoints: 1000, accountsUrl: 'https://accounts.ofidcrypt.com', saveOffer: true },
+    engine: { url: 'https://points-engine-production-7298f7d8.up.railway.app', ticketCount: 20, nudgePoints: 1000, accountsUrl: 'https://accounts.ofidcrypt.com', saveOffer: true },
     // Linking with Trip Sheet (src/engineHost.js, core/linkHash.js). tripSheet = where "Link Trip Sheet" opens Trip Sheet with #link=<token>:
     // its web copy (app.trip-sheet.com). A page can't tell whether an app is installed: a phone with a Trip Sheet store app opens the app instead only
     // once that app claims this address (an App Link / Universal Link; no such app yet). There is no guessing, timer or custom scheme.
