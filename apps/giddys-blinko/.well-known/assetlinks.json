@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "ca.giddys.blinko",
-      "sha256_cert_fingerprints": ["PLAY_APP_SIGNING_SHA256_FROM_PLAY_CONSOLE"]
+      "sha256_cert_fingerprints": ["A9:B6:4A:49:08:F3:18:87:F9:D2:B1:72:DC:1B:AC:28:4C:2A:3F:8F:51:35:51:D8:42:23:D4:A6:DD:57:C6:F0"]
     }
   }
 ]
