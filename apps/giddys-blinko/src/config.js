@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 87;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 89;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -267,23 +267,24 @@
     // shown (under the three home-screen numbers here), and what its ? button explains. Same words in every app; change them here only.
     //   phone    a guest, or the points module unplugged: the numbers are this phone's own and never join an account
     //   synced   signed in but offline: the account's numbers from the last sync (the time is added: "Last synced 4:20 PM")
-    //   pending  counted rounds played but not yet confirmed by the points engine
+    //   pending  counted rounds played but not yet confirmed by the points engine; pendingPoints names the points they earned on the phone ({n})
     //   help     the ? drawer: a bold first line (the label), then the explanation; signIn only shows when the host offers accounts
     syncNote: {
-      phone: 'This phone only', synced: 'Last synced', pending: 'Points pending',
+      phone: 'This phone only', synced: 'Last synced', pending: 'Points pending', pendingPoints: '{n} points pending',
       help: {
         title: 'Your scores',
         phone: 'These scores are kept on this phone. They do not count toward an account.',
         signIn: 'Create an account or sign in to sync.', signInButton: 'CREATE ACCOUNT OR SIGN IN',
         synced: 'These are your account\u2019s numbers from the last time it was online. They update when the phone is back online.',
         pending: 'Rounds played offline are sent when the phone is back online. Their points show once the server confirms them.',
+        pendingPoints: 'You played {rounds} offline. They are sent when the phone is back online, and their points are added once the server checks them. The daily limit can make the total a little lower.',
       },
       // The account line in Settings, as Trip Sheet's "This device" row: which points account is on this phone ({id} = the last 4 characters of its
       // public account id, never a key or token), and whether it is signed in and synced. Shown only when the host offers accounts.
       account: {
         title: 'Account ending {id}', none: 'No account yet',
         signedIn: 'Signed in and synced.', offline: 'Offline. This is the account as last synced{at}. It syncs again when the phone is back online.',
-        pending: 'Points pending.', copy: 'Tap to copy the full account ID.', copied: 'Account ID copied', copyFailed: 'Could not copy. Account ID: {full}',
+        pending: 'Points pending.', pendingPoints: '{n} points pending.', copy: 'Tap to copy the full account ID.', copied: 'Account ID copied', copyFailed: 'Could not copy. Account ID: {full}',
         guest: 'Scores stay on this phone. Play for points or sign in from the Account drawer to sync.',
       },
     },
@@ -311,14 +312,18 @@
 
     // The points engine (team 2's server). Only src/engineHost.js talks to it; the game itself never does. ticketCount = counted-round tickets kept on the phone.
     // nudgePoints = from this many points on, the Account drawer gently suggests linking Trip Sheet (a cleared phone would otherwise lose the account).
-    engine: { url: 'https://points-engine-production-7298f7d8.up.railway.app', ticketCount: 5, nudgePoints: 1000 },
+    // accountsUrl: the account service (team 3's email sign-in, #786): SIGN IN WITH EMAIL and the optional "Save your progress" (Tokin: "Get it
+    // ready", Dec 24). Leave it out and neither shows. saveOffer: the one-time offer, once a player has points or a card ("Not now" leaves it in
+    // the Account drawer).
+    engine: { url: 'https://points-engine-production-7298f7d8.up.railway.app', ticketCount: 5, nudgePoints: 1000, accountsUrl: 'https://accounts.ofidcrypt.com', saveOffer: true },
     // Linking with Trip Sheet (src/engineHost.js, core/linkHash.js). tripSheet = where "Link Trip Sheet" opens Trip Sheet with #link=<token>:
     // its web copy (app.trip-sheet.com). A page can't tell whether an app is installed: a phone with a Trip Sheet store app opens the app instead only
     // once that app claims this address (an App Link / Universal Link; no such app yet). There is no guessing, timer or custom scheme.
     // followHost: Blinko inside Trip Sheet's drawer uses Trip Sheet's points account by itself (Trip Sheet hands over a sign-in code; a game account
     // that already has points gets the usual link confirm instead), so a player never links twice. false turns that off; links still work.
     // identityHosts: the only pages that may hand the game an account (link, account_query, sign_in): Trip Sheet's own web addresses.
-    links: { tripSheet: 'https://app.trip-sheet.com/', followHost: true,
+    // signInHash: read #signin=<code> from Trip Sheet's "Open in browser" (core/linkHash.js): a guest or an empty Blinko signs in to that account
+    links: { tripSheet: 'https://app.trip-sheet.com/', followHost: true, signInHash: true,
       identityHosts: ['https://app.trip-sheet.com', 'https://trip-sheet-app.pages.dev', 'https://trip-sheet.com', 'https://www.trip-sheet.com'] },
     // The pages allowed to show the game in a frame and talk to it (core/frameBridge.js): exact origins, or https://*.domain for its
     // subdomains. The game posts only to the page that holds it, never to '*', and ignores every other page. Trip Sheet's web copy and site,

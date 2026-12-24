@@ -2036,3 +2036,53 @@ test('loading looks: CARDS spins while the account\'s cards load, then the count
     assert.equal(lb.loader, null, 'the loading look has gone');
   });
 });
+
+// ---- whenHome (Tokin, Dec 23): a host's dialog, such as the sync summary, waits for the home screen and never covers a round ----
+
+test('whenHome runs at once on the home screen; in a round it waits until the menu is back (and waits again if a new round starts first)', () => {
+  const { scene } = setup();
+  const later = [];
+  scene.time.delayedCall = (ms, fn) => later.push(fn);   // the menu's fade-in wait, run by hand below
+  const tick = () => later.splice(0).forEach(fn => fn());
+  const ran = [];
+  scene.whenHome(() => ran.push('home'));
+  assert.deepEqual(ran, ['home'], 'on the home screen: now');
+  scene.startRound();
+  scene.whenHome(() => ran.push('after'));
+  frames(scene, 1);
+  assert.deepEqual(ran, ['home'], 'not during the round');
+  scene.showMenu();
+  scene.startRound();   // a new round starts before the menu's fade-in is over
+  tick();
+  assert.deepEqual(ran, ['home'], 'still waiting');
+  scene.showMenu();
+  tick();
+  assert.deepEqual(ran, ['home', 'after'], 'once, on the next home screen');
+  scene.showMenu(); tick();
+  assert.deepEqual(ran, ['home', 'after'], 'and only once');
+});
+
+test('Account drawer (build 89): a Guest player picks a name first, SAVE YOUR PROGRESS shows while the account has no email, and a guest on this phone gets CLEAR THIS PHONE', () => {
+  const draw = (setupOpts, open) => {
+    const asked = [];
+    const { scene } = setup(Object.assign({ onAction: (name) => { asked.push(name); return true; } }, setupOpts));
+    scene.account.show(scene.theme);
+    const chips = [];
+    const orig = scene.account.chip.bind(scene.account);
+    scene.account.chip = (...a) => { const c = orig(...a); c.firstLabel = a[4]; chips.push(c); return c; };
+    scene.account.render();
+    return { labels: chips.map(c => c.firstLabel), chips, scene, asked };
+  };
+  const guestPlayer = draw({ profile: { id: 'p1', name: 'Guest', guest: true, level: 1, points: 0, canLink: true, canDelete: true, canShare: true, canSave: true } });
+  assert.deepEqual(guestPlayer.labels.slice(0, 4), ['SAVE YOUR PROGRESS', 'PICK A PLAYER NAME', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
+  guestPlayer.scene.account.accountAction('save-progress', guestPlayer.chips[0]);
+  guestPlayer.scene.account.accountAction('pick-name', guestPlayer.chips[1]);
+  assert.deepEqual(guestPlayer.asked, ['save-progress', 'pick-name']);
+  const named = draw({ profile: { id: 'p1', name: 'Pat', level: 1, points: 0, canLink: true, canDelete: true, canShare: true, onLeaderboards: false } });
+  assert.deepEqual(named.labels.slice(0, 2), ['SHOW ME ON LEADERBOARDS: OFF', 'LINK ANOTHER APP'], 'named, with an email: as before');
+  const phone = draw({ clearPhone: true });
+  assert.ok(phone.labels.includes('CLEAR THIS PHONE'));
+  phone.scene.account.accountAction('clear-phone', phone.chips[phone.labels.indexOf('CLEAR THIS PHONE')]);
+  assert.deepEqual(phone.asked, ['clear-phone']);
+  assert.ok(!draw({}).labels.includes('CLEAR THIS PHONE'), 'only when the host offers it');
+});

@@ -143,6 +143,27 @@
     return { wins, losses, played, percent: played >= Math.max(1, minRounds) ? Math.round((wins / played) * 100) : null };
   };
 
+  /**
+   * CLEAR THIS PHONE (Tokin, Dec 24): every game record this phone keeps, for the guest and for each account it has seen: best times, cards,
+   * new-card marks, results, records, character stats, lifetime totals, the saves waiting to sync (gb_outbox) and the local database copies
+   * (gb-db:...). Settings stay (sound, appearance, Lite mode and the rest: CONFIG.storage.settingsKey), and so do the small "already seen"
+   * hints. The points engine's own entry (keys, tickets, rounds waiting to send) is cleared by its host (engineHost forget()). Returns how many
+   * entries went. `store` is localStorage (a stand-in in tests).
+   */
+  function clearDevice(store) {
+    let ls = store;
+    if (!ls) { try { ls = globalThis.localStorage; } catch (e) { ls = null; } }
+    if (!ls) return 0;
+    const cfg = GB.CONFIG.storage, keep = cfg.settingsKey;
+    const game = Object.keys(cfg).filter(k => /Key$/.test(k)).map(k => cfg[k]).filter(v => v && v !== keep).concat([OUTBOX]);
+    const mine = name => name.indexOf('gb-db:') === 0 || game.some(g => name === g || name.indexOf(g + '~') === 0);
+    const names = [];
+    try { for (let i = 0; i < ls.length; i++) { const n = ls.key(i); if (n && mine(n)) names.push(n); } } catch (e) { return 0; }
+    names.forEach(n => { try { ls.removeItem(n); } catch (e) { /* blocked: nothing more to do */ } });
+    return names.length;
+  }
+
   GB.Storage = create();          // the guest's storage, as before
   GB.Storage.create = create;     // a player's own storage: GB.Storage.create({ account, platform })
+  GB.Storage.clearDevice = clearDevice;
 })(globalThis.GBlinko = globalThis.GBlinko || {});

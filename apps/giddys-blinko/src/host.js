@@ -15,16 +15,18 @@
  *     updateCheck: false,               // optional: turn off the update check and the footer card's update arrows (a host that updates the game itself)
  *     onLoadFail: info => true,         // optional: the game could not finish loading ({ reason: 'offline'|'slow'|'files', files }); return true to show your own screen, else the game shows TRY AGAIN
  *     splash: false,                    // optional: skip the Liquidity UX Games intro; sponsors: [{ name, image }] adds sponsor slides
- *     profile: { id, name, avatarUrl, level, points, stats, cards, canLink, canDelete, nudge, offline, syncedAt, pending }, // optional: who is playing (shown on the home screen; omit for "Guest").
+ *     profile: { id, name, avatarUrl, level, points, stats, cards, canLink, canDelete, nudge, offline, syncedAt, pending, pendingPoints }, // optional: who is playing (shown on the home screen; omit for "Guest").
  *                                       // Later: game.setProfile(profile) (null = back to guest). stats { wins, losses, bestTime, bestScore } and cards { cardId: count } are the account's
  *                                       // figures (the Account drawer shows them in place of this device's); canLink / canDelete / canShare show the LINK ANOTHER APP, DELETE ACCOUNT and leaderboard-switch buttons (onLeaderboards says if it is on; note adds a plain line);
  *                                       // nudge: true adds the line asking the player to link Trip Sheet. offline: true + syncedAt (ms) = these are the last synced figures (no
- *                                       // connection now); pending = counted rounds not yet confirmed. The home screen's sync note (core/syncNote.js) shows them.
+ *                                       // connection now); pending = counted rounds not yet confirmed, pendingPoints = what they earned on the phone. The home screen's sync note (core/syncNote.js) shows them.
  *     accounts: true,                   // optional: the host offers accounts (a points module is plugged in); the "This phone only" note then offers to sign in
  *     signInWith: ['new', 'email', 'trip-sheet'], // optional: the Account drawer's sign-in buttons, in order (ids: new, email, trip-sheet, kinnected). Omit for the usual three.
+ *     clearPhone: true,                 // optional: guests get CLEAR THIS PHONE in the Account drawer (onAction('clear-phone'); the host wipes and restarts)
  *     client: 'web',                    // optional: 'web' (default) | 'ios' | 'android': which kind of app this is. The standalone page reads it from its own mount options and tells the points engine (X-Client)
  *     leaderboard: query => rows,      // optional: query = { metric: 'points'|'time', period: 'all'|'week', board: 'blinko'|'giddys' } (board 'giddys' = every app's points, offered when accounts: true);
- *                                       // return (or resolve) rows [{ rank, name, value, isYou }]. Without it the game shows this device's own best rounds.
+ *                                       // return (or resolve) rows [{ rank, name, value, isYou }], or { rows, offline: true, syncedAt } for standings kept from the last sync (shown marked offline).
+ *                                       // Without it the game shows this device's own best rounds.
  *     unlockedThemes: ['classic/royal-violet', 'trip-sheet/ocean'],  // optional: card back colour themes the player owns (the theme store's tile ids; 'all' opens every tile).
  *                                       // 'classic/original' (Blinko Original) is always open. Update later with game.setThemes({ unlocked, selected, prices }).
  *                                       // prices: { 'trip-sheet/original': 5000 } = what a locked tile costs in points; the theme store prints it under the padlock.
@@ -156,14 +158,15 @@
       if (this.onSyncingChanged) this.onSyncingChanged(v);
     }
 
-    /** Rankings for the leaderboard screen: resolves { rows, local }. The host supplies the real ones; without them the
+    /** Rankings for the leaderboard screen: resolves { rows, local, offline, syncedAt }. The host supplies the real ones; without them the
      *  screen shows this device's own best rounds (local: true). */
     fetchLeaderboard(query) {
       if (typeof this.options.leaderboard !== 'function') {
         const name = (this.profile && this.profile.name) || 'You';
         return Promise.resolve({ rows: GB.localLeaderboard(this.getResults(), query, name), local: true });
       }
-      return Promise.resolve(this.options.leaderboard(query)).then(r => ({ rows: Array.isArray(r) ? r : (r && r.rows) || [], local: false }));
+      // a host may answer { rows, offline: true, syncedAt }: the standings it kept from the last sync, which the screen marks as such
+      return Promise.resolve(this.options.leaderboard(query)).then(r => ({ rows: Array.isArray(r) ? r : (r && r.rows) || [], local: false, offline: !!(r && r.offline), syncedAt: (r && +r.syncedAt) || 0 }));
     }
 
     /** Rounds played on this device, from the host's storage if it keeps them. */
@@ -183,6 +186,9 @@
 
     /** True when the host offers accounts (the points module is plugged in: mount option `accounts: true`). Without it there is nothing to sign in to. */
     get hasAccounts() { return this.options.accounts === true; }
+    /** The host clears this phone for a guest (mount option `clearPhone`: the Account drawer shows CLEAR THIS PHONE, sent as onAction('clear-phone')). */
+    get canClearPhone() { return this.options.clearPhone === true; }
+
     /** The sign-in buttons the host offers, in order (mount option `signInWith`), or null for the game's usual list. */
     get signInWith() { return Array.isArray(this.options.signInWith) ? this.options.signInWith.slice() : null; }
     /** True when the host's leaderboard knows more than one board (the points engine: Blinko and All Giddy's apps): the leaderboard screen offers the choice. */
@@ -192,11 +198,12 @@
      * The three home-screen numbers and where they come from, for the home screen, the Account drawer and the sync note (core/syncNote.js).
      * Signed in with the account's figures (profile.stats): the account's, also offline (the host passes the last synced profile with offline: true and
      * syncedAt). Otherwise this phone's own. The two are never added together. pending = counted rounds the host has not had confirmed yet.
-     * -> { source: 'account' | 'phone', bestTime, bestScore, record: { wins, losses }, offline, syncedAt, pending, hasAccounts }
+     * pendingPoints = the points those rounds earned on this phone (the engine confirms the real number).
+     * -> { source: 'account' | 'phone', bestTime, bestScore, record: { wins, losses }, offline, syncedAt, pending, pendingPoints, hasAccounts }
      */
     homeStats() {
       const p = this.profile, st = p && p.id && p.stats && typeof p.stats === 'object' ? p.stats : null;
-      const base = { pending: p && +p.pending > 0 ? +p.pending : 0, hasAccounts: this.hasAccounts };
+      const base = { pending: p && +p.pending > 0 ? +p.pending : 0, pendingPoints: p && +p.pendingPoints > 0 ? +p.pendingPoints : 0, hasAccounts: this.hasAccounts };
       if (st) return { ...base, source: 'account', bestTime: +st.bestTime || 0, bestScore: +st.bestScore || 0, record: { wins: +st.wins || 0, losses: +st.losses || 0 }, offline: p.offline === true, syncedAt: +p.syncedAt || 0 };
       const rec = this.getRecord() || {};
       return { ...base, source: 'phone', bestTime: +this.storage.getBestTime() || 0, bestScore: this.bestScore(), record: { wins: +rec.wins || 0, losses: +rec.losses || 0 }, offline: false, syncedAt: 0 };
@@ -517,6 +524,8 @@
       setCharacterPrices: map => bridge.setCharacterPrices(map),
       /** The menu colours in use now (the card back theme and menu look the player chose), for a host that draws its own dialogs: { bg, card, ink, mut, line, acc, gz, ... }. */
       tokens: () => { const sc = game.scene && game.scene.getScene && game.scene.getScene('Game'); return sc ? Object.assign({}, GB.Tokens.current(sc), { look: GB.Tokens.menuTheme(sc) }) : null; },
+      /** Run fn on the home screen: at once when it is showing, otherwise once the round and its results are over (a host's dialog never covers a round). */
+      whenHome: fn => { const sc = game.scene && game.scene.getScene && game.scene.getScene('Game'); if (sc && sc.whenHome) sc.whenHome(fn); else fn(); },
       /** A round the server issued: { roundId, seed }, used for the next START only. Rounds without one are practice rounds. */
       setNextRound: round => bridge.setNextRound(round),
       /** Report your own server (the points engine) to the Pulse box: 'online' | 'offline' (anything else clears it back to "Not connected yet"). */

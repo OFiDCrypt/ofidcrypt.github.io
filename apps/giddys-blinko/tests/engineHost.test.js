@@ -9,6 +9,10 @@ const vm = require('vm');
 const root = path.join(__dirname, '..');
 ['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 const GB = globalThis.GBlinko;
+// The game ships with email sign-in on (CONFIG.engine.accountsUrl, Dec 24). The older tests here are about a host without the account service, so
+// they run with it taken out; the email tests pass the address themselves.
+const SHIPPED_ACCOUNTS_URL = GB.CONFIG.engine.accountsUrl;
+GB.CONFIG.engine.accountsUrl = '';
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
 
 /** A tiny engine: players, sessions, tickets, results, link codes, unlocks, leaderboard. `control` lets a test break things. */
@@ -677,9 +681,9 @@ test('SIGN IN WITH EMAIL: a long mixed-case address goes to the account service 
   assert.equal(ui.shown.find(s => s.title === 'Check your email').digits, true, 'the code prompt asks for a number box');
 });
 
-test('email sign-in ships switched off (Tokin, Dec 23: "Bring it in off"): no account service address in the game config, so the drawer keeps its usual buttons', () => {
-  const GBx = globalThis.GBlinko || require('./helpers').GB;
-  assert.ok(!(GBx.CONFIG.engine && GBx.CONFIG.engine.accountsUrl), 'turning it on is a separate one-line change, on his word');
+test('email sign-in ships switched on (Tokin, Dec 24: "Get it ready"), at the account service team 3 set up; leave the address out and it is off again', () => {
+  assert.equal(SHIPPED_ACCOUNTS_URL, 'https://accounts.ofidcrypt.com');
+  assert.equal(make().host.options.signInWith, undefined, 'without the address: the usual buttons');
 });
 
 test('the host tells the game while the account\'s numbers are loading (game.setSyncing), so the CARDS count never reads 0/8 meanwhile', () => {
@@ -687,4 +691,132 @@ test('the host tells the game while the account\'s numbers are loading (game.set
   assert.ok(/if \(state\.refreshToken \|\| state\.playerKey\) setSyncing\(true\)/.test(src), 'a visit with an account to fetch starts it');
   assert.ok(/shown = profile; offline = false;\s*\n\s*setSyncing\(false\)/.test(src), 'the numbers arriving ends it');
   assert.ok(/SYNC_MAX_MS = 15000/.test(src), 'never longer than 15 s');
+});
+
+// ---- offline flow (Tokin, Dec 23): pending points, the sync summary after a game, locked items offline, the last known leaderboard ----
+
+/** The phone's own signal flag (navigator.onLine), set for one test. */
+function withSignal(on, fn) {
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { value: { onLine: on }, configurable: true, writable: true });
+  return Promise.resolve().then(fn).finally(() => { if (had) Object.defineProperty(globalThis, 'navigator', had); else delete globalThis.navigator; });
+}
+/** A dialog layer that also has progress(): records the "Syncing" dialog and what it turned into. */
+function progressUi() { const ui = fakeUi([]); ui.boxes = []; ui.progress = s => { const b = { spec: s, result: null, finish(r) { b.result = r; } }; ui.boxes.push(b); return b; }; return ui; }
+/** A game that is in a round until home() is called: whenHome waits like the real home screen. */
+function roundGame(game) { const q = []; game.atHome = false; game.whenHome = fn => (game.atHome ? fn() : q.push(fn)); game.home = () => { game.atHome = true; q.splice(0).forEach(fn => fn()); }; return game; }
+
+test('offline: pending rounds carry the points they earned on the phone, and the note names them', async () => {
+  vm.runInThisContext(fs.readFileSync(path.join(root, 'src/core/syncNote.js'), 'utf8'), { filename: 'src/core/syncNote.js' });
+  const { E, game, host } = make();
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const a = host.options.nextRound(), b = host.options.nextRound();
+  E.down = true;
+  host.options.onEvent(roundEnd(a.roundId, { points: 1000 })); host.options.onEvent(roundEnd(b.roundId, { points: 240 })); await settle();
+  assert.equal(game.profile.pending, 2);
+  assert.equal(game.profile.pendingPoints, 1240);
+  const note = GB.SyncNote.describe({ source: 'account', offline: true, syncedAt: Date.now(), pending: 2, pendingPoints: 1240 });
+  assert.match(note.label, /1,240 points pending$/);
+  assert.match(note.help.message, /You played 2 rounds offline/);
+  assert.equal(GB.SyncNote.describe({ source: 'account', pending: 1 }).label, 'Points pending', 'an app that passes no points keeps the old words');
+});
+
+test('offline: a locked character is never offered a new account when this phone has one; it says the phone is offline, with the price from the last sync', async () => {
+  const first = make(); first.host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const { E, store } = first;
+  Object.values(E.players)[0].points = 9000; await first.api.refreshMe(); await first.api.loadCatalog(true);
+  E.catalog = { items: [{ id: 'rex', kind: 'character', name: 'Rex', price: 15000 }] }; await first.api.loadCatalog(true);
+  E.down = true;
+  const ui = fakeUi([true]), callsBefore = E.calls.length;
+  const second = make({ E, store, ui }); await settle();
+  await withSignal(false, async () => { second.host.options.onAction('unlock-character', { id: 'rex' }); await settle(); });
+  assert.equal(ui.shown.length, 1);
+  assert.equal(ui.shown[0].title, 'You\u2019re offline');
+  assert.match(ui.shown[0].body, /Rex/); assert.match(ui.shown[0].body, /15,000 points/); assert.match(ui.shown[0].body, /9,000/);
+  assert.ok(!E.calls.slice(callsBefore).some(c => c.route === 'POST /v1/players'), 'no new account');
+  // signal on but the engine not answering: the same, in its own words
+  second.host.options.onAction('unlock-character', { id: 'rex' }); await settle();
+  assert.equal(ui.shown[1].title, 'Can\u2019t reach your account');
+});
+
+test('offline: a guest with no signal is told an account needs a connection; online, the PLAY FOR POINTS offer is unchanged', async () => {
+  const ui = fakeUi([false]);
+  const { E, host } = make({ ui });
+  await withSignal(false, async () => { host.options.onAction('unlock-character', { id: 'rex' }); await settle(); });
+  assert.equal(ui.shown[0].title, 'You\u2019re offline');
+  assert.match(ui.shown[0].body, /needs a connection/);
+  host.options.onAction('unlock-character', { id: 'rex' }); await settle();
+  assert.match(ui.shown[1].title, /Play for points/);
+  assert.ok(!E.calls.some(c => c.route === 'POST /v1/players'), 'LATER: nothing started');
+});
+
+test('offline: a visit with no connection still shows what the account owns (no padlock on an owned character) and the prices', async () => {
+  const first = make(); first.host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const { E, store } = first;
+  const p = Object.values(E.players)[0]; p.unlocked.push('rex'); await first.api.refreshMe();
+  E.down = true;
+  const second = make({ E, store }); await settle();
+  assert.ok(second.game.unlocked.includes('rex'), 'owned, as last synced');
+});
+
+test('back online after offline play: a "Syncing" dialog, then a summary in the same dialog; during a round both wait for the home screen', async () => {
+  const ui = progressUi();
+  const E = fakeEngine();
+  const r = make({ E, ui });
+  roundGame(r.game); r.game.atHome = true;
+  r.host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const a = r.host.options.nextRound(), b = r.host.options.nextRound();
+  E.down = true;
+  r.host.options.onEvent(roundEnd(a.roundId)); r.host.options.onEvent(roundEnd(b.roundId)); await settle();
+  assert.equal(ui.boxes.length, 0, 'nothing said while the rounds wait');
+  // back online on the home screen: the dialog shows at once and becomes the summary
+  E.down = false;
+  await r.api.flush(); await settle();
+  assert.equal(ui.boxes.length, 1);
+  assert.equal(ui.boxes[0].spec.title, 'Syncing');
+  assert.match(ui.boxes[0].spec.body, /2 rounds played offline/);
+  assert.equal(ui.boxes[0].result.title, 'All synced');
+  assert.match(ui.boxes[0].result.body, /2 rounds sent, \+200 points\./);
+  assert.match(ui.boxes[0].result.body, /You have 200 points\./);
+  // the same in a round: nothing shows until the player is back on the home screen, then the summary alone
+  const c = r.host.options.nextRound();
+  E.down = true; r.host.options.onEvent(roundEnd(c.roundId)); await settle();
+  r.game.atHome = false; E.down = false;
+  await r.api.flush(); await settle();
+  assert.equal(ui.boxes.length, 1, 'no dialog over the round');
+  const before = ui.shown.length;
+  r.game.home();
+  assert.equal(ui.shown.length, before + 1);
+  assert.equal(ui.shown[before].title, 'All synced');
+  assert.match(ui.shown[before].body, /1 round sent/);
+});
+
+test('the sync summary says what is still waiting and what could not count', async () => {
+  const ui = progressUi();
+  const E = fakeEngine();
+  const r = make({ E, ui });
+  r.host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const ids = [0, 1, 2].map(() => r.host.options.nextRound().roundId);
+  E.down = true; ids.forEach(id => r.host.options.onEvent(roundEnd(id))); await settle();
+  E.down = false;
+  E.fail[`POST /v1/rounds/${ids[0]}/result`] = () => ({ ok: false, status: 410, json: async () => ({ error: { code: 'expired' } }) });
+  E.fail[`POST /v1/rounds/${ids[2]}/result`] = () => { throw new TypeError('network'); };
+  await r.api.flush(); await settle();
+  const res = ui.boxes[0].result;
+  assert.equal(res.title, 'Partly synced');
+  assert.match(res.body, /1 round sent/); assert.match(res.body, /1 round could not count/); assert.match(res.body, /1 round still waiting/);
+});
+
+test('the leaderboard keeps its last answer: offline it comes back marked with when it synced; a board never loaded here still fails', async () => {
+  const { E, host, store } = make();
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const live = await host.options.leaderboard({ metric: 'points', period: 'all' });
+  assert.ok(Array.isArray(live) && live.length >= 1);
+  E.down = true;
+  const kept = await host.options.leaderboard({ metric: 'points', period: 'all' });
+  assert.equal(kept.offline, true);
+  assert.ok(kept.syncedAt > 0);
+  assert.deepEqual(kept.rows.map(x => x.name), live.map(x => x.name));
+  assert.ok(JSON.parse(store.raw['giddys-blinko.engine.v1']).boards['blinko/points/all'], 'kept on the phone');
+  await assert.rejects(host.options.leaderboard({ metric: 'points', period: 'week' }), 'never loaded: no standings to show');
 });
