@@ -223,7 +223,7 @@
     // lastProfile, lastOpen, lastCatalog, boards: the account as last synced (its numbers, what is open, the prices, the leaderboards seen), shown while offline;
     // choice: a card back or look picked but not saved on the account yet
     // saveOffered: the one-time "Save your progress" offer was shown on this phone
-    const fresh = () => ({ playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null, lastOpen: null, lastCatalog: null, boards: {}, choice: null, saveOffered: false });
+    const fresh = () => ({ playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null, lastOpen: null, lastCatalog: null, boards: {}, choice: null, saveOffered: false, overCapDay: null });
     let state = fresh();
     try { const raw = backing && backing.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) { /* unreadable: start clean */ }
     const save = () => { try { if (backing) backing.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked: the account still works this visit */ } };
@@ -236,7 +236,13 @@
     let stopped = false;
     let catalogCache = state.lastCatalog ? { at: 0, data: null, read: state.lastCatalog } : null;   // { at, data, read }: the engine's catalog, read once a minute at most (the last read until then)
     let heldTold = false;        // the "points arrive after the next update" note is shown once a visit
-    let capNote = '';            // set when the engine has no counted rounds to give today
+    let capNote = '';            // set when the engine has no counted rounds to give today, or today's rounds add cards but no points
+    // Past the day's points cap (60 rounds) the engine still gives tickets: those rounds are checked and add their cards, with no points.
+    const CAP_NOTES = {
+      cardsOnly: 'Today\u2019s points limit is reached. Rounds today still add the cards you catch to your account.',
+      none: 'No more rounds count today. You can still play: cards and points count again tomorrow. Cards caught until then stay on this phone.',
+    };
+    const utcDay = () => new Date(now()).toISOString().slice(0, 10);   // the engine's day is the UTC day
     let shown = null;            // the profile the game shows (fresh from the engine, or the last synced one)
     let offline = false;         // true while the shown profile is the last synced one (no answer from the engine)
     const signedIn = () => !!(me && me.profile && me.profile.id);
@@ -750,7 +756,7 @@
         Object.keys(state.issued).forEach(id => { if (parseTime(state.issued[id]) < t - 86400000) delete state.issued[id]; });
         state.tickets = list.filter(x => x && x.roundId && Number.isInteger(x.seed >>> 0) && parseTime(x.expiresAt) > t && !state.issued[x.roundId])
           .sort((a, b) => parseTime(a.expiresAt) - parseTime(b.expiresAt));
-        const note = !state.tickets.length && !state.outbox.length ? 'No counted rounds left for today. You can still play; points count again tomorrow.' : '';
+        const note = !state.tickets.length && !state.outbox.length ? CAP_NOTES.none : (state.overCapDay === utcDay() ? CAP_NOTES.cardsOnly : '');
         if (note !== capNote) { capNote = note; if (me) apply(me); }
         save();
       } catch (e) { /* offline or busy: the tickets already on the phone keep working */ }
@@ -796,6 +802,7 @@
             }
             paid = true;
             if (report && item.waited) report.sent++;
+            if (r && r.overDailyCap === true && state.overCapDay !== utcDay()) { state.overCapDay = utcDay(); save(); if (!capNote) capNote = CAP_NOTES.cardsOnly; }   // counted for cards only from here on today
             if (me && me.profile && typeof r.points === 'number') { me.profile.points = r.points; apply(me); }
           } catch (e) {
             if ([400, 404, 409, 410, 422].includes(e.status)) { if (report && item.waited) report.dropped++; state.outbox.shift(); save(); pushProfile(); continue; }   // this round will never count: stop retrying it

@@ -1,0 +1,36 @@
+# Pictures of Giddy's Blinko's "Only on this phone" line at phone widths (side branch blinko-lasting-cards only).
+# Pushes the pictures to the branch blinko-lasting-cards-shots. Nothing here builds or publishes the site.
+name: Blinko phone-only cards pictures
+on:
+  push:
+    branches: [blinko-lasting-cards]
+    paths: ['apps/giddys-blinko/src/view/accountScreen.js', 'apps/giddys-blinko/tests/shots/**', '.github/workflows/blinko-lasting-cards-shots.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures at 320, 360 and 412 px
+        run: |
+          (cd apps/giddys-blinko && python3 -m http.server 8137 >/tmp/serve.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node apps/giddys-blinko/tests/shots/phone-only-cards.js http://localhost:8137/index.html /tmp/shots | tee /tmp/r.txt
+          echo "::notice title=pictures::$(grep -c '^ok' /tmp/r.txt) of 3 fit; $(grep -c '^FAIL' /tmp/r.txt) failed"
+      - name: Push the pictures to blinko-lasting-cards-shots
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b blinko-lasting-cards-shots && cp /tmp/r.txt result.txt
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" blinko-lasting-cards-shots

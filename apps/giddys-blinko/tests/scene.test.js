@@ -2086,3 +2086,22 @@ test('Account drawer (build 89): a Guest player picks a name first, SAVE YOUR PR
   assert.deepEqual(phone.asked, ['clear-phone']);
   assert.ok(!draw({}).labels.includes('CLEAR THIS PHONE'), 'only when the host offers it');
 });
+
+test('Account drawer: cards only on this phone are named under Cards, so they never look saved to the account', () => {
+  const said = [];
+  const profile = { id: 'p1', name: 'Pat', level: 1, points: 10, canLink: true, canDelete: true, canShare: true, cards: { bahbreh: 1, 'hero-tokin-junior': 1 } };
+  const storage = { best: 0, getBestTime() { return this.best; }, setBestTime(v) { this.best = v; }, getCards: () => ({ bahbreh: 2, armoured: 1, laine: 1, 'hero-tokin-junior': 1 }) };
+  const { scene } = setup({ profile, storage });
+  scene.account.show(scene.theme);
+  const orig = scene.account.say.bind(scene.account);
+  scene.account.say = (x, y, text, o) => { said.push(String(text)); return orig(x, y, text, o); };
+  scene.account.render();
+  const line = said.find(t => t.startsWith('Only on this phone'));
+  assert.ok(line, said.join(' | '));
+  assert.match(line, /Armoured Bahbreh, King Laine\. They join your account/);
+  // Everything on the account: no line.
+  said.length = 0;
+  scene.bridge.setProfile(Object.assign({}, profile, { cards: { bahbreh: 1, armoured: 1, laine: 1, 'hero-tokin-junior': 1 } }));
+  scene.account.render();
+  assert.ok(!said.some(t => t.startsWith('Only on this phone')));
+});

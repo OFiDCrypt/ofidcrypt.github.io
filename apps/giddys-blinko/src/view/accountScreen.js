@@ -74,6 +74,12 @@
       return { found: Object.keys(have).filter(id => +have[id] > 0).length, total: GB.CONFIG.card.kinds.length };
     }
 
+    /** Names of the cards only this phone has (not on the signed-in account), in collection order. */
+    phoneOnlyNames() {
+      const ids = this.scene.bridge.phoneOnlyCards ? this.scene.bridge.phoneOnlyCards() || [] : [];
+      return ids.map(id => (GB.CONFIG.card.kinds.find(k => k.id === id) || {}).name).filter(Boolean);
+    }
+
     /** The name of the card back chosen in the theme store ('Royal violet'), from the store's own list. */
     cardBackName() {
       const id = this.scene.bridge.selectedTheme ? this.scene.bridge.selectedTheme() : 'classic/original';
@@ -484,7 +490,13 @@
         out.push(this.say(this.cw - u(12), top - u(1), `${c.found} of ${c.total} found${signed && this.scene.bridge.profile.cards ? '' : ' (this device)'}`, { size: 12, bold: true, ox: 1, align: 'right' }));
         const line = this.say(u(12), top + u(22), c.found >= c.total ? 'Every card found!' : 'Cards you have not found yet are waiting in the crates.', { size: 12, color: 'mut', wrap: w });
         out.push(line);
-        const at = u(22) + this.textH(line, u(16)) + u(10);   // under the line, however many lines it wrapped to
+        let at = u(22) + this.textH(line, u(16)) + u(10);   // under the line, however many lines it wrapped to
+        const only = signed ? this.phoneOnlyNames() : [];   // cards this phone has that the account doesn't: marked, so they never look saved
+        if (only.length) {
+          const warn = this.say(u(12), top + at - u(4), `Only on this phone: ${only.join(', ')}. ${only.length === 1 ? 'It joins' : 'They join'} your account when you catch ${only.length === 1 ? 'it' : 'them'} again in a round that counts.`, { size: 12, bold: true, color: this.gold(), wrap: w });
+          out.push(warn);
+          at += this.textH(warn, u(16)) + u(6);
+        }
         const b = this.chip(this.cw / 2, top + at + bh / 2, w, bh, 'OPEN COLLECTION', { size: 13, onClick: () => this.openCollection() });
         out.push(...b.parts);
         return at + bh;
