@@ -77,6 +77,7 @@ export default defineConfig(({ command }) => {
                     { src: 'blog', dest: '.' },
                     { src: 'tokens.html', dest: '.' }, // Giddy's tokens page (giddys.ca/tokens)
                     { src: 'collectibles.html', dest: '.' }, // Giddy's collectibles page (giddys.ca/collectibles)
+                    { src: 'blinko.html', dest: '.' }, // Giddy's Blinko landing page (giddys.ca/blinko); the game itself is apps/giddys-blinko/ (blinko.giddys.ca)
                     { src: 'media', dest: '.' }, // Giddy's and OFiDCrypt media (videos, posters), e.g. media/giddys/
                     // Giddy's Blinko and other Liquidity apps (the phone app projects in mobile/ and the tests stay out)
                     { src: ['apps/**', '!apps/**/mobile/**', '!apps/**/tests/**', '!apps/**/node_modules/**'], dest: '.' },

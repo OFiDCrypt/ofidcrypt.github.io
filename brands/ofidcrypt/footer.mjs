@@ -64,6 +64,7 @@ export const PAGES = {
   'collectibles.html': 'giddys',
   'redeem.html': 'giddys',
   'cashlinks.html': 'giddys',
+  'blinko.html': 'giddys',   // the Blinko landing page (giddys.ca/blinko)
   'index.html': 'ofidcrypt',
   'pages/about.html': 'ofidcrypt',
   'pages/kinnected.html': 'ofidcrypt',
