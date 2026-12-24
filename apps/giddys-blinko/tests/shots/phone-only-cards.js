@@ -33,7 +33,7 @@ const [url, out] = process.argv.slice(2);
       s.children.list.forEach(walk);
       const hit = t || all[0];
       if (!hit) return { ok: false };
-      if (a.scrollTo) a.scrollTo(Math.max(0, hit.y - 120)); else if (a.scroll) a.scroll.y = Math.max(0, hit.y - 120);
+      if (s.drawers && s.drawers.wheel) s.drawers.wheel(5000);   // to the bottom of the drawer, where the Cards card is
       const bounds = hit.getBounds ? hit.getBounds() : null;
       return { ok: true, text: hit.text, right: bounds ? bounds.right : null, width: s.scale.width };
     });
