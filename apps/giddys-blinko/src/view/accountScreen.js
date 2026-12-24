@@ -5,7 +5,9 @@
  *              ribbon and the points; the engine owns those numbers, so the game never makes them up.
  *   Sign in    guests only: PLAY FOR POINTS (start an account) and one button per partner app, or the host's own list (signInWith, which can add SIGN IN WITH EMAIL).
  *              A tap goes to the host as onAction('sign-in', { provider }); without a host it says COMING SOON.
- *   Account    signed in, when the host allows it: the leaderboard switch and CHANGE MY NAME (profile.canShare, profile.onLeaderboards), LINK ANOTHER APP (onAction('link-code')) and DELETE ACCOUNT (onAction('delete-account')), and a gentle line asking to link when profile.nudge is set.
+ *   This phone guests only, when the host offers it (bridge.canClearPhone): CLEAR THIS PHONE (onAction('clear-phone'); the host confirms first).
+ *   Account    a guest player (profile.guest: nobody has named it yet) gets PICK A PLAYER NAME first (onAction('pick-name')); SAVE YOUR PROGRESS
+ *              (onAction('save-progress'), optional email sign-in) while profile.canSave. Then, signed in, when the host allows it: the leaderboard switch and CHANGE MY NAME (profile.canShare, profile.onLeaderboards), LINK ANOTHER APP (onAction('link-code')) and DELETE ACCOUNT (onAction('delete-account')), and a gentle line asking to link when profile.nudge is set.
  *   Record     best time, wins-losses and best score (this device, or the account's when the host passes profile.stats).
  *   Rank       a shortcut to the leaderboard, with "You are #n" when the host's rankings include the player.
  *   Cards      how many are found, and a button for the collection.
@@ -103,6 +105,7 @@
       y = this.cardsCard(parts, y + gap, signed);
       y = this.backCard(parts, y + gap);
       y = this.charactersCard(parts, y + gap);
+      if (!signed && bridge.canClearPhone) y = this.phoneCard(parts, y + gap);   // near the end, away from the everyday buttons (the Pulse box stays last: it grows)
       y = this.pulseCard(parts, y + gap);
       this.contentH = y;
       return parts;
@@ -123,7 +126,7 @@
         const nameText = this.say(x, top + u(8), name, { size: 18, bold: true, wrap: this.cw - x - u(24) });
         out.push(nameText);
         const nameH = this.textH(nameText, u(22));   // a long name wraps to a second line: the line under it moves down with it
-        const sub = this.say(x, top + u(10) + nameH, signed ? 'Signed in' : 'Playing on this device only', { size: 12, color: 'mut', wrap: this.cw - x - u(24) });
+        const sub = this.say(x, top + u(10) + nameH, signed ? (profile.guest ? 'Playing for points' : 'Signed in') : 'Playing on this device only', { size: 12, color: 'mut', wrap: this.cw - x - u(24) });
         out.push(sub);
         const head = Math.max(S, u(10) + nameH + this.textH(sub, u(16)) + u(4));   // the card grows to hold both lines
         let h = head;
@@ -367,7 +370,9 @@
           at += this.textH(note, u(32)) + u(10);
         }
         const buttons = [];
-        if (profile.canShare) {   // first: the leaderboard switch (off until the player turns it on), then the name shown there
+        if (profile.canSave) buttons.push({ name: 'save-progress', label: 'SAVE YOUR PROGRESS', on: true, under: 'Optional: add your email so your points and cards stay safe. Kids: ask a parent to use their email.' });
+        if (profile.guest && profile.canShare) buttons.push({ name: 'pick-name', label: 'PICK A PLAYER NAME', on: true, under: 'Shows you on the leaderboards with a nickname. You can turn that off any time.' });
+        else if (profile.canShare) {   // the leaderboard switch (off until the player turns it on), then the name shown there
           buttons.push({ name: 'leaderboards-toggle', label: profile.onLeaderboards ? 'SHOW ME ON LEADERBOARDS: ON' : 'SHOW ME ON LEADERBOARDS: OFF', on: profile.onLeaderboards === true });
           if (profile.onLeaderboards) buttons.push({ name: 'change-name', label: 'CHANGE MY NAME', on: false });
         }
@@ -386,6 +391,20 @@
           }
         });
         return at - top;
+      });
+    }
+
+    /** A guest's own phone: CLEAR THIS PHONE, as Trip Sheet's "Clear this device" (the host confirms, wipes this phone's game data and starts again). */
+    phoneCard(parts, y) {
+      const u = n => this.u(n), pad = u(12), w = this.cw - 2 * pad, bh = u(40);
+      return this.block(parts, y, (top, out) => {
+        out.push(this.label(pad, top, 'This phone'));
+        const at = top + u(22);
+        const c = this.chip(this.cw / 2, at + bh / 2, w, bh, 'CLEAR THIS PHONE', { on: false, size: 13, onClick: () => this.accountAction('clear-phone', c) });
+        out.push(...c.parts);
+        const line = this.say(pad, at + bh + u(6), 'Removes this phone\u2019s scores, cards and best times. Settings stay.', { size: 12, color: 'mut', wrap: w });
+        out.push(line);
+        return at + bh + u(6) + this.textH(line, u(16)) + u(2) - top;
       });
     }
 
