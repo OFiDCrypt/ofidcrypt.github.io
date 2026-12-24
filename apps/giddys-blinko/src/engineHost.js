@@ -22,6 +22,10 @@
 
   const KEY = 'giddys-blinko.engine.v1';
   const LINK_CODE_LEN = 6;
+  // Dec 24 (Madden: "Can you implement the Have Trip Sheet? idea"): the email dialogs offer Trip Sheet as a third, quieter choice, so a
+  // home-screen or store copy of Blinko, which Trip Sheet's "Open in browser" can't reach, signs in to Trip Sheet's account with a code.
+  const TRIP_SHEET_ALT = { lead: 'HAVE TRIP SHEET?', link: 'USE IT INSTEAD' };   // plain line, then the link under it (Madden, Dec 24)
+  const ALT_PICKED = '\u0000alt';   // what confirm / prompt answer when that choice is picked (never typed)
 
   class EngineError extends Error {
     constructor(status, code, message, body) {
@@ -117,13 +121,13 @@
         const row = style(doc.createElement('div'), { display: 'flex', gap: '10px', justifyContent: 'center' });
         const live = style(doc.createElement('div'), { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' });
         let closed = false;
-        const done = (ok) => {   // the answer counts at once; the dialog fades out the way it came in, then goes
+        const done = (ok, alt) => {   // the answer counts at once; the dialog fades out the way it came in, then goes
           if (closed) return;
           closed = true;
           shade.style.pointerEvents = 'none';
           shade.style.opacity = '0'; card.style.transform = `scale(${CARD_FROM})`;
           setTimeout(() => shade.remove(), FADE_MS + 40);
-          resolve({ ok, value: input ? input.value : '' });
+          resolve({ ok, alt: !!alt, value: input ? input.value : '' });
         };
         const addButtons = list => list.forEach((b, i) => {   // the last OK button is the filled one
           const filled = b.ok && i === list.length - 1;
@@ -159,7 +163,25 @@
             }, Math.max(0, BUSY_MIN_MS - (Date.now() - openedAt)));
           };
         } else addButtons(spec.buttons || [{ label: 'OK', ok: true }]);
-        card.appendChild(row); shade.appendChild(card);
+        card.appendChild(row);
+        if (spec.alt && !spec.busy) {   // Dec 24: a quieter third choice under the buttons: a plain line ("HAVE TRIP SHEET?") and the link under it
+          const alt = typeof spec.alt === 'string' ? { lead: '', link: spec.alt } : spec.alt;
+          const box = style(doc.createElement('div'), { margin: '14px auto 0', textAlign: 'center', maxWidth: '100%' });
+          if (alt.lead) {
+            const lead = style(doc.createElement('div'), { color: P.ink, font: 'bold 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.04em' });
+            lead.textContent = alt.lead;
+            box.appendChild(lead);
+          }
+          const link = style(doc.createElement('button'), { display: 'inline-block', margin: '2px 0 0', padding: '4px 8px', border: '0', background: 'none', cursor: 'pointer',
+            color: P.accent, font: 'bold 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.04em', textDecoration: 'underline',
+            textUnderlineOffset: '3px', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', maxWidth: '100%', whiteSpace: 'normal' });
+          link.type = 'button'; link.textContent = alt.link;
+          if (alt.lead) link.setAttribute('aria-label', `${alt.lead} ${alt.link}`);
+          link.addEventListener('click', e => { e.stopPropagation(); done(false, true); });
+          box.appendChild(link);
+          card.appendChild(box);
+        }
+        shade.appendChild(card);
         live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); shade.appendChild(live);
         ['pointerdown', 'touchstart', 'mousedown'].forEach(t => shade.addEventListener(t, e => e.stopPropagation()));
         // Fades in (and out) with the drawers' shade timing and curve, so it never flashes onto the screen.
@@ -174,8 +196,9 @@
     return {
       /** A dialog that waits (a turning ring, no buttons): -> { finish({ title, body, ok }) } turns it into a plain result with an OK button. */
       progress: ({ title, body }) => { const handle = { finish() {} }; open({ title, body, busy: true, handle }); return handle; },
-      confirm: ({ title, body, ok, cancel }) => open({ title, body, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
-      prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits }) => open({ title, body, input: placeholder || 'CODE', text, value, max, email, digits, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.ok ? r.value : null)),
+      /** alt (optional): a third, quieter choice under the buttons; picking it answers ALT_PICKED. */
+      confirm: ({ title, body, ok, cancel, alt }) => open({ title, body, alt, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok)),
+      prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits, alt }) => open({ title, body, alt, input: placeholder || 'CODE', text, value, max, email, digits, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok ? r.value : null)),
       share: ({ title, body, image, ok, cancel }) => open({ title, body, image, buttons: [{ label: cancel || 'CLOSE', ok: false }, { label: ok || 'SHARE', ok: true }] }).then(r => r.ok),
       show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
     };
@@ -397,12 +420,12 @@
     const SAVE_WORDS = {
       title: 'Save your progress',
       body: 'Add your email so your points and cards stay safe if this phone is lost or changed. It is optional, and you can keep playing without it. Kids: ask a parent to use their email.',
-      ok: 'SAVE MY PROGRESS', cancel: 'NOT NOW',
+      ok: 'SAVE', cancel: 'NOT NOW',
     };
     function maybeOfferSave(m, profile) {
       if (!profile.canSave || cfg.saveOffer === false || state.saveOffered || !hasProgress(m, profile) || !game) return;
       state.saveOffered = true; save();   // once on this phone: "Not now" leaves it in the Account drawer
-      whenHome(async () => { if (await ui.confirm(SAVE_WORDS)) emailSignIn(); });
+      whenHome(async () => { const r = await ui.confirm(Object.assign({ alt: TRIP_SHEET_ALT }, SAVE_WORDS)); if (r === ALT_PICKED) useTripSheet(); else if (r) emailSignIn(); });
     }
 
     /** What is open and what the locked things cost: from the engine now, or as last synced while offline (so owned characters never show a padlock offline). */
@@ -459,12 +482,25 @@
     }
 
     async function enterCode() {
-      const typed = await ui.prompt({ title: 'Sign in with Trip Sheet', body: 'Type the 6-character code from Trip Sheet.', placeholder: 'ABC-123', ok: 'SIGN IN' });
-      if (typed === null) return;
+      const typed = await ui.prompt({ title: 'Sign in with Trip Sheet', body: 'In Trip Sheet, open Giddy\u2019s points and tap Show a sign-in code under Linked apps. Type that 6-character code here.', placeholder: 'ABC-123', ok: 'SIGN IN' });
+      if (typed === null || typed === ALT_PICKED) return;
       const code = cleanCode(typed);
       if (code.length !== LINK_CODE_LEN) { await ui.show({ title: 'Check the code', body: 'The code has 6 letters and numbers.' }); return; }
       try { takeSession(await request('POST', '/v1/link/redeem', { code })); afterSignIn(); await ui.show({ title: 'Signed in', body: 'Your Trip Sheet points are here now.' }); }
-      catch (e) { await ui.show({ title: 'Code not accepted', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Codes last 10 minutes and work once. Make a new one in Trip Sheet.' }); }
+      catch (e) {
+        await ui.show(e.code === 'code_signs_in_only'
+          ? { title: 'Blinko has its own points', body: 'A sign-in code only works on a Blinko with no points yet. To join the two, tap LINK ANOTHER APP here, then SHOW A CODE FOR TRIP SHEET.' }
+          : { title: 'Code not accepted', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Codes last 10 minutes and work once. Make a new one in Trip Sheet.' });
+      }
+    }
+
+    /** "Have Trip Sheet? Use it instead": a Blinko with no points yet signs in with Trip Sheet's sign-in code; one with points shows a
+     *  code for Trip Sheet (Giddy's points, Enter a code from Giddy's Blinko), so its points join Trip Sheet's account after a confirm there. */
+    async function useTripSheet() {
+      let a = {};
+      try { a = links ? await links.account() : {}; } catch (e) { /* offline: the code box below says so if it fails */ }
+      if (a.progress && links) return links.joinCode('trip-sheet');
+      return enterCode();
     }
 
     // ---- sign in with an email account (the account service), joined to the points engine ----
@@ -486,7 +522,8 @@
     const NO_CONNECTION = 'No connection. Try again when you are online.';
 
     async function emailSignIn() {
-      const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true });
+      const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true, alt: TRIP_SHEET_ALT });
+      if (typed === ALT_PICKED) { await useTripSheet(); return; }
       if (typed === null) return;
       const email = String(typed).trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { await ui.show({ title: 'Check the email', body: 'That does not look like an email address.' }); return; }
@@ -813,7 +850,7 @@
       data = data || {};
       if (name === 'sign-in') {
         if (data.provider === 'new') { startAccount(); return true; }
-        if (data.provider === 'trip-sheet') { enterCode(); return true; }
+        if (data.provider === 'trip-sheet') { useTripSheet(); return true; }
         if (data.provider === 'email' && accountsUrl) { emailSignIn(); return true; }
       } else if (name === 'link-code') { if (links) links.sheet(); else showLinkCode(); return true; }
       else if (name === 'delete-account') { deleteAccount(); return true; }
@@ -898,5 +935,5 @@
     };
   }
 
-  GB.EngineHost = { create, domUi, EngineError, findPrice, readCatalog, cleanCode, prettyCode };
+  GB.EngineHost = { create, domUi, EngineError, findPrice, readCatalog, cleanCode, prettyCode, ALT_PICKED, TRIP_SHEET_ALT };
 })(globalThis.GBlinko = globalThis.GBlinko || {});

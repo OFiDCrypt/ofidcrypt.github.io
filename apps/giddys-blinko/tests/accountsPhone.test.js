@@ -139,7 +139,7 @@ test('Save your progress: offered once when there is something to keep, with NOT
   await host.api.refreshMe(); await settle();
   const offer = ui.shown.filter(s => s.title === 'Save your progress');
   assert.equal(offer.length, 1);
-  assert.deepEqual([offer[0].ok, offer[0].cancel], ['SAVE MY PROGRESS', 'NOT NOW']);
+  assert.deepEqual([offer[0].ok, offer[0].cancel], ['SAVE', 'NOT NOW']);
   assert.match(offer[0].body, /optional/i);
   assert.match(offer[0].body, /Kids: ask a parent to use their email\./);
   await host.api.refreshMe(); await settle();
