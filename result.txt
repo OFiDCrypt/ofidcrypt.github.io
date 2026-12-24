@@ -1,0 +1,10 @@
+ok   email 320px: alt true, outside false, page wider false
+ok   save 320px: alt true, outside false, page wider false
+ok   code 320px: alt false, outside false, page wider false
+ok   email 360px: alt true, outside false, page wider false
+ok   save 360px: alt true, outside false, page wider false
+ok   code 360px: alt false, outside false, page wider false
+ok   email 412px: alt true, outside false, page wider false
+ok   save 412px: alt true, outside false, page wider false
+ok   code 412px: alt false, outside false, page wider false
+bad 0
