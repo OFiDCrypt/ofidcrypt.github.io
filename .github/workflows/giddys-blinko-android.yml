@@ -57,6 +57,16 @@ jobs:
         working-directory: apps/giddys-blinko/mobile/android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
+      - name: Build the release bundle (unsigned here; Codemagic signs it with the upload key)
+        working-directory: apps/giddys-blinko/mobile/android
+        run: ./gradlew bundleRelease --no-daemon --stacktrace
+
+      - name: Check the release targets a current Android version
+        working-directory: apps/giddys-blinko/mobile/android
+        run: |
+          grep -q "targetSdkVersion rootProject.ext.targetSdkVersion" app/build.gradle
+          ls app/build/outputs/bundle/release/*.aab
+
       - name: Keep the APK
         uses: actions/upload-artifact@v4
         with:

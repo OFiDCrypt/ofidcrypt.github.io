@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 11 and older (android:fullBackupContent). Everything the app keeps is backed up as usual (the game's settings and
+  progress in its web storage), except the secure store of capacitor-secure-storage-plugin: cap_sec.xml holds the player key and
+  refresh token, encrypted with a key that lives only in this phone's Android Keystore. That key is never backed up, so a restored
+  copy could not be read; leaving the file out keeps the secrets on this phone only. See mobile/README.md.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="cap_sec.xml" />
+</full-backup-content>

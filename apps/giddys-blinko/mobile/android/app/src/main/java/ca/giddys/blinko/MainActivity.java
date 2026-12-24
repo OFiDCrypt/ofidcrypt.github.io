@@ -1,4 +1,4 @@
-package ca.giddysblinko.app;
+package ca.giddys.blinko;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
