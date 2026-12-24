@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12 and newer (android:dataExtractionRules): the same rule as backup_rules.xml for cloud backups and for copying the app
+  to a new phone. cap_sec.xml (the player key and refresh token, encrypted with this phone's Keystore key) never leaves the phone.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="cap_sec.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="cap_sec.xml" />
+    </device-transfer>
+</data-extraction-rules>
