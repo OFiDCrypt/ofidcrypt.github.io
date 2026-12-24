@@ -1,0 +1,4 @@
+ok   320px: {"ok":true,"text":"Only on this phone: Armoured Bahbreh, King Laine. They join your account when you catch them again in a round that counts.","right":279,"width":720}
+ok   360px: {"ok":true,"text":"Only on this phone: Armoured Bahbreh, King Laine. They join your account when you catch them again in a round that counts.","right":291,"width":720}
+ok   412px: {"ok":true,"text":"Only on this phone: Armoured Bahbreh, King Laine. They join your account when you catch them again in a round that counts.","right":290.97087333271804,"width":720}
+bad 0
