@@ -5,6 +5,7 @@ date: 2026-01-06
 order: 13
 source: https://blog.ofidcrypt.com/new-ofid-bouncy-ball-epb
 video: not moved yet
+share: media/share/new-ofid-bouncy-ball-epb.jpg
 ---
 
 🔎 Looking for our token buy page? Click [here](https://www.ofidcrypt.com/bouncyball.html#buy-expb) to grab a bag of $eXPB Bouncy Ball from your favorite providers!

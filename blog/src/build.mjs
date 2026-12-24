@@ -25,7 +25,7 @@ const CONTENT = join(BLOG, 'content');
 
 function readPost(file) {
   const p = parsePost(readFileSync(join(CONTENT, file), 'utf8'), file.replace(/\.md$/, ''));
-  for (const img of [p.meta.image, p.meta.thumb, ...p.gallery].filter(Boolean)) {
+  for (const img of [p.meta.image, p.meta.thumb, p.meta.share, ...p.gallery].filter(Boolean)) {
     if (!/^https?:\/\//i.test(img) && !existsSync(join(BLOG, img))) throw new Error(`blog/content/${file}: picture ${img} is missing`);
   }
   return p;

@@ -4,6 +4,7 @@ description: "To lead Web3 adoption by empowering everyone—businesses, consume
 date: 2026-07-19
 order: 2
 image: media/the-ofidcrypt-mission-1.webp
+share: media/share/the-ofidcrypt-mission.jpg
 source: https://blog.ofidcrypt.com/the-ofidcrypt-mission
 ---
 

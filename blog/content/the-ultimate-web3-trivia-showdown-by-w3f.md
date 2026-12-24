@@ -4,6 +4,7 @@ description: "Presented by The Web3 Family and hosted by the one and only UpWill
 date: 2025-09-19
 order: 20
 image: media/the-ultimate-web3-trivia-showdown-by-w3f-1.webp
+share: media/share/the-ultimate-web3-trivia-showdown-by-w3f.jpg
 source: https://blog.ofidcrypt.com/the-ultimate-web3-trivia-showdown-by-w3f
 ---
 

@@ -10,7 +10,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // The repo's package.json says CommonJS, but Pages Functions are ES modules: copy them into a folder that says ESM.
 const TMP = mkdtempSync(join(tmpdir(), 'blog-editor-'));
 writeFileSync(join(TMP, 'package.json'), '{"type":"module"}');
-for (const rel of ['functions/_middleware.js', 'functions/admin/api/blog/[[path]].js', 'blog/src/render.mjs', 'learn/src/markdown.mjs', 'admin/blog-editor.js']) {
+for (const rel of ['functions/_middleware.js', 'functions/admin/api/blog/[[path]].js', 'blog/src/render.mjs', 'learn/src/markdown.mjs', 'learn/src/appbar.mjs', 'brands/ofidcrypt/footer.mjs', 'liquidity/share.mjs', 'admin/blog-editor.js', 'admin/share-card.js']) {
   mkdirSync(dirname(join(TMP, rel)), { recursive: true });
   writeFileSync(join(TMP, rel), readFileSync(join(ROOT, rel)));
 }
@@ -47,7 +47,7 @@ globalThis.fetch = async (input, init = {}) => {
     assert.equal(init.headers.Authorization, 'Bearer gh-test-token');
     if (url.pathname === '/graphql') {
       const { variables } = JSON.parse(init.body);
-      assert.equal(variables.expr, 'cloudflare-domains:blog/content');
+      assert.equal(variables.expr, 'redesign:blog/content');
       const entries = [...files].filter(([p]) => p.startsWith('blog/content/')).map(([p, f]) => ({ name: p.slice(13), object: { text: f.text } }));
       return reply(200, { data: { repository: { object: { entries } } } });
     }
@@ -56,11 +56,11 @@ globalThis.fetch = async (input, init = {}) => {
       const path = decodeURIComponent(m[1]);
       const f = files.get(path);
       if ((init.method || 'GET') === 'GET') {
-        assert.equal(url.searchParams.get('ref'), 'cloudflare-domains');
+        assert.equal(url.searchParams.get('ref'), 'redesign');
         return f ? reply(200, { content: Buffer.from(f.text).toString('base64'), sha: f.sha }) : reply(404, { message: 'Not Found' });
       }
       const body = JSON.parse(init.body);
-      assert.equal(body.branch, 'cloudflare-domains');
+      assert.equal(body.branch, 'redesign');
       if (f && body.sha !== f.sha) return reply(f && !body.sha ? 422 : 409, { message: 'sha' });
       if (!f && body.sha) return reply(404, { message: 'Not Found' });
       const text = Buffer.from(body.content, 'base64').toString('utf8');
@@ -112,7 +112,7 @@ assert.match((await call('posts', { env: { ...ENV, BLOG_GITHUB_TOKEN: '' } })).d
 const list = await call('posts');
 assert.equal(list.status, 200);
 assert.equal(list.data.posts.length, files.size);
-assert.equal(list.data.branch, 'cloudflare-domains');
+assert.equal(list.data.branch, 'redesign');
 assert.ok(list.data.posts[0].date >= list.data.posts.at(-1).date, 'newest first');
 const one = await call('posts/readme-welcome');
 assert.equal(one.status, 200);

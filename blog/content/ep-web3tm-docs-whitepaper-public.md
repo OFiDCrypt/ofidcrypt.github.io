@@ -4,6 +4,7 @@ description: "At OFiDCrypt, transparency is key. This is why we make sure: ✅ O
 date: 2025-04-07
 order: 28
 image: media/ep-web3tm-docs-whitepaper-public-1.webp
+share: media/share/ep-web3tm-docs-whitepaper-public.jpg
 source: https://blog.ofidcrypt.com/ep-web3tm-docs-whitepaper-public
 ---
 

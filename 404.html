@@ -54,7 +54,6 @@
           <img src="/assets/images/404-dark.webp" alt="404: we dropped the ball. Sorry about that." width="1024" height="1024">
         </div>
         <div>
-          <span class="badge badge-soon">404</span>
           <h1>We dropped the ball.</h1>
           <p class="lede">That page isn't here. It may have moved when the site was rebuilt, or the address has a typo.</p>
           <p class="path" id="path"></p>
@@ -68,15 +67,83 @@
     </section>
   </main>
 
-  <footer class="footer">
+  <footer class="footer site-footer" data-brand="ofidcrypt">
     <div class="wrap">
-      <nav aria-label="Social">
-        <a href="https://x.com/OFiDCrypt">X @OFiDCrypt</a>
-        <a href="https://x.com/giddys_ca">X @Giddys_CA</a>
-        <a href="https://x.com/giddysblinko">X @GiddysBlinko</a>
-      </nav>
-      <p><a href="https://www.ofidcrypt.com/docs/privacy-policy.html">Privacy policy</a></p>
-      <p>© <span id="year">2026</span> <span id="owner">OFiDCrypt</span>. Made in Canada.</p>
+      <div class="sf-top">
+        <a class="sf-brand" href="https://www.ofidcrypt.com/"><img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="40" height="40" loading="lazy"><span><strong>OFiDCrypt</strong><small>Family-first commerce with digital gifting.</small></span></a>
+        <ul class="sf-social" aria-label="Follow OFiDCrypt">
+          <li><a href="https://x.com/OFiDCrypt" rel="me noopener" target="_blank" aria-label="OFiDCrypt on X" title="X @OFiDCrypt"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.4-7.1L4.7 22H1.6l8.2-9.3L1.3 2h7.1l4.9 6.5L18.9 2zm-1.2 18h1.9L7.4 3.9H5.4L17.7 20z"/></svg></a></li>
+          <li><a href="https://www.facebook.com/OFiDCrypt" rel="me noopener" target="_blank" aria-label="OFiDCrypt on Facebook" title="Facebook OFiDCrypt"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M14.2 8.1V6.3c0-.9.2-1.3 1.5-1.3h1.8V2h-2.8c-3.2 0-4.4 1.6-4.4 4.2v1.9H8v3h2.3V22h3.9V11.1h2.9l.4-3h-3.3z"/></svg></a></li>
+          <li><a href="https://www.linkedin.com/company/OFiDCrypt" rel="me noopener" target="_blank" aria-label="OFiDCrypt on LinkedIn" title="LinkedIn OFiDCrypt"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 3.5a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zM3 9.5h4V21H3V9.5zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.3 0-2.9-1.8-2.9s-2.1 1.4-2.1 2.8V21h-4V9.5z"/></svg></a></li>
+        </ul>
+      </div>
+      <div class="sf-cols">
+        <nav aria-label="OFiDCrypt">
+          <p class="sf-head">OFiDCrypt</p>
+          <a href="https://www.ofidcrypt.com/">Home</a>
+          <a href="https://www.ofidcrypt.com/pages/about">About</a>
+          <a href="https://www.ofidcrypt.com/kincommunity">ONE Kin &amp; partners</a>
+          <a href="https://www.ofidcrypt.com/pages/kinnected">Kinnected</a>
+          <a href="https://www.ofidcrypt.com/promote">Promote</a>
+        </nav>
+        <nav aria-label="Learn">
+          <p class="sf-head">Learn</p>
+          <a href="https://docs.ofidcrypt.com/">Docs</a>
+          <a href="https://blog.ofidcrypt.com/">Blog</a>
+          <a href="https://docs.ofidcrypt.com/resources/white-papers">White papers</a>
+          <a href="https://www.ofidcrypt.com/docs/privacy-policy">Privacy</a>
+        </nav>
+        <nav aria-label="Giddy's">
+          <p class="sf-head">Giddy's</p>
+          <a href="https://giddys.ca/">Giddy's home</a>
+          <a href="https://shop.giddys.ca/">Shop</a>
+          <a href="https://blinko.giddys.ca/">Blinko</a>
+          <a href="https://giddys.ca/tokens">Tokens</a>
+        </nav>
+      </div>
+      <div class="sf-bottom">
+        <p>© <span class="sf-year" id="year">2026</span> OFiDCrypt. Made in Canada.</p>
+        <p>Questions: <a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>
+      </div>
+    </div>
+  </footer>
+  <footer class="footer site-footer" data-brand="giddys" hidden>
+    <div class="wrap">
+      <div class="sf-top">
+        <a class="sf-brand" href="https://giddys.ca/"><img src="/brands/ofidcrypt/media/giddys-icon-192.png" alt="" width="40" height="40" loading="lazy"><span><strong>Giddy's</strong><small>Toys, books and games with a digital gift inside.</small></span></a>
+        <ul class="sf-social" aria-label="Follow Giddy's">
+          <li><a href="https://x.com/Giddys_CA" rel="me noopener" target="_blank" aria-label="Giddy's on X" title="X @Giddys_CA"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.4-7.1L4.7 22H1.6l8.2-9.3L1.3 2h7.1l4.9 6.5L18.9 2zm-1.2 18h1.9L7.4 3.9H5.4L17.7 20z"/></svg></a></li>
+          <li><a href="https://www.linkedin.com/company/giddys" rel="me noopener" target="_blank" aria-label="Giddy's on LinkedIn" title="LinkedIn Giddy's"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 3.5a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zM3 9.5h4V21H3V9.5zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.3 0-2.9-1.8-2.9s-2.1 1.4-2.1 2.8V21h-4V9.5z"/></svg></a></li>
+        </ul>
+      </div>
+      <div class="sf-cols">
+        <nav aria-label="Giddy's">
+          <p class="sf-head">Giddy's</p>
+          <a href="https://giddys.ca/">Giddy's home</a>
+          <a href="https://shop.giddys.ca/">Shop</a>
+          <a href="https://blinko.giddys.ca/">Blinko</a>
+          <a href="https://giddys.ca/collectibles">Cards</a>
+          <a href="https://giddys.ca/tokens">Tokens</a>
+        </nav>
+        <nav aria-label="Help">
+          <p class="sf-head">Help</p>
+          <a href="https://giddys.ca/redeem">Redeem a gift</a>
+          <a href="https://giddys.ca/cashlinks">Cash links</a>
+          <a href="https://wallet.giddys.ca/">Wallet</a>
+          <a href="https://docs.ofidcrypt.com/giddys/overview">Giddy's docs</a>
+          <a href="https://www.ofidcrypt.com/docs/privacy-policy">Privacy</a>
+        </nav>
+        <nav aria-label="OFiDCrypt">
+          <p class="sf-head">OFiDCrypt</p>
+          <a href="https://www.ofidcrypt.com/pages/about">About OFiDCrypt</a>
+          <a href="https://blog.ofidcrypt.com/">Blog</a>
+          <a href="https://www.ofidcrypt.com/kincommunity">ONE Kin &amp; partners</a>
+        </nav>
+      </div>
+      <div class="sf-bottom">
+        <p>© <span class="sf-year">2026</span> Giddy's by <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>. Made in Canada.</p>
+        <p>Questions: <a href="mailto:hello@giddys.ca">hello@giddys.ca</a></p>
+      </div>
     </div>
   </footer>
 
@@ -97,24 +164,25 @@
         ['Redeem a gift', 'https://giddys.ca/redeem.html']
       ];
       var sites = {
-        'giddys.ca':        { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's home", owner: "Giddy's by OFiDCrypt", email: GMAIL, links: GIDDYS },
-        'shop.giddys.ca':   { name: "Giddy's Shop", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's Shop", owner: "Giddy's by OFiDCrypt", email: GMAIL, links: GIDDYS },
-        'blinko.giddys.ca': { name: "Giddy's Blinko", logo: '/brands/ofidcrypt/media/blinko-logo.webp', home: "Back to Giddy's Blinko", owner: "Giddy's by OFiDCrypt", email: GMAIL, links: GIDDYS },
-        'docs.ofidcrypt.com': { name: 'OFiDCrypt Docs', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'Back to the docs', owner: 'OFiDCrypt', email: OMAIL,
+        'giddys.ca':        { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's home", brand: 'giddys', email: GMAIL, links: GIDDYS },
+        'shop.giddys.ca':   { name: "Giddy's Shop", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's Shop", brand: 'giddys', email: GMAIL, links: GIDDYS },
+        'blinko.giddys.ca': { name: "Giddy's Blinko", logo: '/brands/ofidcrypt/media/blinko-logo.webp', home: "Back to Giddy's Blinko", brand: 'giddys', email: GMAIL, links: GIDDYS },
+        'docs.ofidcrypt.com': { name: 'OFiDCrypt Docs', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'Back to the docs', brand: 'ofidcrypt', email: OMAIL,
           links: [['Docs home', '/'], ['OFiDCrypt home', OFID + '/'], ["Giddy's", 'https://giddys.ca/'], ['Privacy policy', OFID + '/docs/privacy-policy.html']] }
       };
       /* The coin domains open the tokens page on giddys.ca */
       ['cadgold.ca', 'expb.ca', 'expb.fun', 'giddydollar.com', 'giddydollar.ca'].forEach(function (d) {
-        sites[d] = { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's tokens", owner: "Giddy's by OFiDCrypt", email: GMAIL, links: GIDDYS };
+        sites[d] = { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's tokens", brand: 'giddys', email: GMAIL, links: GIDDYS };
       });
-      var site = sites[host] || { name: 'OFiDCrypt', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'Back to OFiDCrypt home', owner: 'OFiDCrypt', email: OMAIL,
+      var site = sites[host] || { name: 'OFiDCrypt', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'Back to OFiDCrypt home', brand: 'ofidcrypt', email: OMAIL,
         links: [["Giddy's", 'https://giddys.ca/'], ['Shop', 'https://shop.giddys.ca/'], ['Blinko', 'https://blinko.giddys.ca/'], ['Tokens', 'https://giddys.ca/tokens'], ['Redeem a gift', '/redeem.html'], ['Privacy policy', '/docs/privacy-policy.html']] };
 
       document.getElementById('brand-name').textContent = site.name;
       document.getElementById('brand-logo').src = site.logo;
       document.getElementById('brand').setAttribute('aria-label', site.name + ' home');
       document.getElementById('home-btn').textContent = site.home;
-      document.getElementById('owner').textContent = site.owner;
+      /* One shared footer per brand is on the page (brands/ofidcrypt/footer.mjs); show this domain's */
+      document.querySelectorAll('.site-footer').forEach(function (f) { f.hidden = f.getAttribute('data-brand') !== site.brand; });
       document.title = 'Page not found | ' + site.name;
       document.getElementById('path').textContent = location.host + location.pathname;
       var report = document.getElementById('report');

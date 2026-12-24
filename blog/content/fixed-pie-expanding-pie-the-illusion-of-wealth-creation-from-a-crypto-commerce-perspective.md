@@ -4,6 +4,7 @@ description: "Author’s Note: —Tokin of OFiDCrypt & Giddy’s In Memory of Ch
 date: 2025-10-02
 order: 18
 image: media/fixed-pie-expanding-pie-the-illusion-of-wealth-creation-from-a-crypto-commerce-perspective-1.webp
+share: media/share/fixed-pie-expanding-pie-the-illusion-of-wealth-creation-from-a-crypto-commerce-perspective.jpg
 source: https://blog.ofidcrypt.com/fixed-pie-expanding-pie-the-illusion-of-wealth-creation-from-a-crypto-commerce-perspective
 ---
 

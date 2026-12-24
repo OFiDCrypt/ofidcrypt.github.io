@@ -1,9 +1,10 @@
 ---
-title: "e𝕏P Learn™ A Beginners Intro to Cryptocurrency"
+title: "e𝕏P Learn™ A Beginner's Intro to Crypto Tokens"
 description: "This article was introduced on TikTok 👀 📹 Click here if you missed it! Arrived from TikTok? 📚 Read the article below! 👇 What this article covers: 1.…"
 date: 2026-03-30
 order: 6
 image: media/article-a-beginners-intro-to-cryptocurrency-1.webp
+share: media/share/article-a-beginners-intro-to-cryptocurrency.jpg
 source: https://blog.ofidcrypt.com/article-a-beginners-intro-to-cryptocurrency
 ---
 

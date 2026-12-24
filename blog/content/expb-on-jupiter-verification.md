@@ -4,6 +4,7 @@ description: "Your support means the world to us! A CT Smart Like 💚 goes a lo
 date: 2025-05-08
 order: 26
 image: media/expb-on-jupiter-verification-1.webp
+share: media/share/expb-on-jupiter-verification.jpg
 source: https://blog.ofidcrypt.com/expb-on-jupiter-verification
 ---
 

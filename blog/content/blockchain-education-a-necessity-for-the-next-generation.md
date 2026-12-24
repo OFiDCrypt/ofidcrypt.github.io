@@ -4,6 +4,7 @@ description: "Blog Entry Inspired from 𝕏: 👉 View Post Reply Blockchain tec
 date: 2025-03-17
 order: 31
 image: media/blockchain-education-a-necessity-for-the-next-generation-1.webp
+share: media/share/blockchain-education-a-necessity-for-the-next-generation.jpg
 source: https://blog.ofidcrypt.com/blockchain-education-a-necessity-for-the-next-generation
 ---
 

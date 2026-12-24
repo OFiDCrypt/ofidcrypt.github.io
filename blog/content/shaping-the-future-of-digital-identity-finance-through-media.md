@@ -4,6 +4,7 @@ description: "We are creating an identity for the upcoming evolution of the inte
 date: 2025-05-29
 order: 24
 image: media/shaping-the-future-of-digital-identity-finance-through-media-1.webp
+share: media/share/shaping-the-future-of-digital-identity-finance-through-media.jpg
 source: https://blog.ofidcrypt.com/shaping-the-future-of-digital-identity-finance-through-media
 ---
 

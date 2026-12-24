@@ -1,6 +1,6 @@
 /* Wallet plug-in: layout for the Giddy Key wallet page (wallet.html).
    No colours here; all come from the brand pack. Element ids are the ones assets/js/webapp/wallet.js uses. */
-.w { width: min(720px, 100% - 28px); margin-inline: auto; padding-bottom: 34px; }
+.w { width: min(720px, 100% - 2 * var(--gutter)); margin-inline: auto; padding-bottom: 34px; }
 .hidden { display: none !important; }
 
 /* Header wallet chip and its menu */

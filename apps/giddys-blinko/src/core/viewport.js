@@ -6,12 +6,31 @@
  * 2. Portrait only: asks the phone to lock to portrait (Android allows this in full screen or an installed app; iPhone never does).
  *    Where the lock is refused, a touch device held sideways shows "Turn your phone upright" and the game waits underneath.
  *    Computers and mouse-driven screens are never blocked.
+ * 3. Typing in a phone app: an app's own web view (Capacitor: the Android and iOS store apps) shrinks the whole page when the keyboard opens, where
+ *    a browser lays the keyboard over it. Re-fitting to the short page squeezed the game to about two thirds of its width (Tokin's Android test,
+ *    build 82). So in such an app, while a text box has focus, the game's box keeps its size, nothing is re-measured and the sideways card stays
+ *    away; the text box's own keyboard lift (the chat core's watchKeyboard) moves it above the keyboard, as in a browser. When the box loses focus
+ *    the box is let go and measured again. A browser, a home-screen copy and computers never take this path.
  * Plain DOM, no Phaser: the host passes in what to measure and what to pause.
  */
 (function (GB) {
   'use strict';
 
   const SETTLE_MS = [60, 160, 320, 650, 1200, 2200, 3600];   // follow-up measurements after a rotation (an iPhone shortcut app can report its new size more than a second late)
+
+  /** True inside a store app's own web view (Capacitor), where the keyboard shrinks the page. */
+  function inApp(win) {
+    try { const C = win.Capacitor; return !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()); } catch (e) { return false; }
+  }
+
+  /** True when `el` takes typing (a text box, a text area, or editable text), so focusing it brings up the keyboard. */
+  function typesText(el) {
+    if (!el || !el.tagName) return false;
+    const tag = String(el.tagName).toLowerCase();
+    if (tag === 'textarea') return true;
+    if (tag === 'input') return !/^(button|checkbox|radio|range|color|file|submit|reset|image|hidden)$/i.test(el.type || 'text');
+    return el.isContentEditable === true;
+  }
 
   /** True when a touch screen is held sideways (wider than tall). `win` is the window (a stand-in in tests). */
   function sideways(win) {
@@ -23,14 +42,15 @@
    * watch(element, { win, refresh, pause, resume }) -> { remeasure, update, destroy }
    *   refresh: re-measures the game.  pause / resume: hold the game while the "turn upright" card shows.
    */
-  function watch(element, { win = globalThis, refresh, pause, resume, lock = true, changed, look } = {}) {
+  function watch(element, { win = globalThis, refresh, pause, resume, lock = true, changed, look, app = inApp(win) } = {}) {
     const watchHooks = { changed };
     const doc = win.document;
     const timers = [];
-    let card = null, held = false, gone = false, leaveTimer = null;
+    let card = null, held = false, gone = false, leaveTimer = null, typing = false;
 
     // While the "turn upright" card is up nothing is re-measured: resizing the big sideways picture under the card made the turn stutter on a phone.
-    const remeasure = () => { if (!gone && !held && refresh) refresh(); };
+    // While typing in an app (3. above) nothing is re-measured either.
+    const remeasure = () => { if (!gone && !held && !typing && refresh) refresh(); };
     const settle = () => {
       remeasure();
       if (win.requestAnimationFrame) win.requestAnimationFrame(remeasure);
@@ -69,19 +89,38 @@
 
     /** Shows or hides the card and holds or releases the game, to match how the phone is held right now. */
     function update() {
-      if (gone) return;
+      if (gone || typing) return;
       const side = sideways(win);
       if (side && !held) { held = true; showCard(); if (pause) pause(); }
       else if (!side && held) { held = false; hideCard(); if (resume) resume(); settle(); }
     }
 
-    const onChange = () => { update(); settle(); if (watchHooks.changed) watchHooks.changed(); };   // decide held or not first, so a sideways turn never re-measures the game
+    const onChange = () => { if (typing) return; update(); settle(); if (watchHooks.changed) watchHooks.changed(); };   // decide held or not first, so a sideways turn never re-measures the game
+
+    // 3. Typing in an app: keep the game's box at its size from just before the keyboard, and let it go (and measure again) once typing ends.
+    const box = element && element.style ? element.style : null;
+    const startTyping = e => {
+      if (!app || typing || gone || !typesText(e && e.target)) return;
+      typing = true;
+      if (box) { box.width = (element.clientWidth || win.innerWidth) + 'px'; box.height = (element.clientHeight || win.innerHeight) + 'px'; }
+    };
+    const stopTyping = () => {
+      if (!typing) return;
+      // focus can move from one text box to another: let go only when nothing that types has it a moment later
+      later(() => {
+        if (!typing || gone || typesText(doc && doc.activeElement)) return;
+        typing = false;
+        if (box) { box.width = ''; box.height = ''; }
+        onChange();
+      }, 60);
+    };
     const listen = (t, n, f) => { if (t && t.addEventListener) t.addEventListener(n, f); };
     const unlisten = (t, n, f) => { if (t && t.removeEventListener) t.removeEventListener(n, f); };
     listen(win, 'resize', onChange);
     listen(win, 'orientationchange', onChange);
     listen(win, 'pageshow', onChange);   // coming back to the app
     listen(doc, 'visibilitychange', () => { if (!doc.hidden) onChange(); });
+    if (app) { listen(doc, 'focusin', startTyping); listen(doc, 'focusout', stopTyping); }
     const vv = win.visualViewport;
     listen(vv, 'resize', onChange);
     let ro = null;
@@ -94,18 +133,19 @@
 
     update();
     return {
-      remeasure, update, get held() { return held; },
+      remeasure, update, get held() { return held; }, get typing() { return typing; },
       destroy() {
         gone = true;
         timers.forEach(t => (win.clearTimeout || clearTimeout).call(win, t));
         unlisten(win, 'resize', onChange);
         unlisten(win, 'orientationchange', onChange);
         unlisten(vv, 'resize', onChange);
+        if (app) { unlisten(doc, 'focusin', startTyping); unlisten(doc, 'focusout', stopTyping); }
         if (ro) ro.disconnect();
         hideCard(true);
       },
     };
   }
 
-  GB.Viewport = { watch, sideways };
+  GB.Viewport = { watch, sideways, inApp, typesText };
 })(globalThis.GBlinko = globalThis.GBlinko || {});

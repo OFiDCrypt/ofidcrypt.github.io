@@ -108,7 +108,13 @@ const cases = [
   ['https://www.ofidcrypt.com/pages/livestream.html', 'https://www.ofidcrypt.com/'],
   ['https://www.ofidcrypt.com/bouncyball.html', 'https://giddys.ca/tokens#expb'],
   ['https://giddys.ca/ofidtales?x=1', 'https://giddys.ca/?x=1'],
+  ['https://www.ofidcrypt.com/docs/', 'https://docs.ofidcrypt.com/resources/white-papers'],   // the viewers' folder had no page
+  ['https://www.ofidcrypt.com/docs', 'https://docs.ofidcrypt.com/resources/white-papers'],
 ];
+for (const stays of ['https://www.ofidcrypt.com/docs/whitepaper', 'https://www.ofidcrypt.com/docs/privacy-policy']) {
+  assert.notEqual((await hop1(stays)).status, 301, `${stays} stays where it is`);
+  n++;
+}
 for (const [from, to] of cases) {
   const r = await hop1(from);
   assert.equal(r.status, 301, from);

@@ -4,6 +4,7 @@ description: "We are revolutionizing the Web3 space with our wallet concept and 
 date: 2026-03-27
 order: 11
 image: media/concept-exp-wallet-feat-create-spectate-1.webp
+share: media/share/concept-exp-wallet-feat-create-spectate.jpg
 gallery: media/concept-exp-wallet-feat-create-spectate-2.webp, media/concept-exp-wallet-feat-create-spectate-3.webp
 source: https://blog.ofidcrypt.com/concept-exp-wallet-feat-create-spectate
 ---

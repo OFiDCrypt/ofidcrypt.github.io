@@ -4,6 +4,7 @@ description: "$DOBBY was minted on Pump.Fun AMM on October 9th, 2024, and has fo
 date: 2026-01-02
 order: 14
 image: media/new-partnership-dobby-token-on-spl-1.webp
+share: media/share/new-partnership-dobby-token-on-spl.jpg
 source: https://blog.ofidcrypt.com/new-partnership-dobby-token-on-spl
 ---
 

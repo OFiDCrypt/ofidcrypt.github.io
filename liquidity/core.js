@@ -26,6 +26,16 @@
     items.forEach((el) => el.classList.add("is-in"));
   }
 
-  const year = document.getElementById("year");
-  if (year) year.textContent = new Date().getFullYear();
+  // Every footer gets a small Docs link (one place for all pages), before Privacy, unless the page already has one.
+  const fnav = document.querySelector(".footer nav");
+  if (fnav && !fnav.closest(".footer").querySelector('a[href^="https://docs.ofidcrypt.com"]')) {
+    const docs = document.createElement("a");
+    docs.href = "https://docs.ofidcrypt.com/";
+    docs.textContent = "Docs";
+    const privacy = [...fnav.querySelectorAll("a")].find((x) => /privacy/i.test(x.textContent));
+    fnav.insertBefore(docs, privacy || null);
+  }
+
+  // The © year: #year on older footers, every .sf-year on the shared ones (a page can carry more than one).
+  document.querySelectorAll("#year, .sf-year").forEach((el) => { el.textContent = new Date().getFullYear(); });
 }

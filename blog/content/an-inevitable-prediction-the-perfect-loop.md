@@ -5,6 +5,7 @@ date: 2025-12-29
 order: 17
 source: https://blog.ofidcrypt.com/an-inevitable-prediction-the-perfect-loop
 video: not moved yet
+share: media/share/an-inevitable-prediction-the-perfect-loop.jpg
 ---
 
 A memoir of how one stubborn idea became the quiet revolution nobody saw coming

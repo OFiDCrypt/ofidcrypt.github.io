@@ -33,6 +33,7 @@ const nav = JSON.parse(readFileSync(join(HERE, 'nav.json'), 'utf8'));
 // esc, slug, makeHref and inline live in markdown.mjs (no Node there, so the blog editor can use them too).
 import { SITE, esc, slug, makeHref, inline } from './markdown.mjs';
 import { appBar } from './appbar.mjs';
+import { footerHtml } from '../../brands/ofidcrypt/footer.mjs';
 export { slug, inline };
 
 const LABELS = { note: 'Note', tip: 'Tip', info: 'Good to know', warning: 'Warning' };
@@ -172,14 +173,15 @@ function readPage(path) {
 const DEFAULT_CONTACT = 'me@ofidcrypt.com';
 const order = nav.groups.flatMap((g) => g.pages.map((p) => ({ ...p, group: g.title, contact: g.contact })));
 
-// Main sites: the same links top of the sidebar and the phone menu
-const mainSites = () => '<p class="side-group">Main sites</p><a href="https://www.ofidcrypt.com/">OFiDCrypt home</a><a href="https://giddys.ca/">Giddy\'s home</a><a href="https://blog.ofidcrypt.com/">OFiDCrypt Blog</a>';
+// Main sites: the same links top of the sidebar and the phone menu (one line each).
+const mainSites = () => ['<p class="side-group">Main sites</p>', '<a href="https://www.ofidcrypt.com/">OFiDCrypt home</a>', '<a href="https://giddys.ca/">Giddy\'s home</a>', '<a href="https://blog.ofidcrypt.com/">OFiDCrypt Blog</a>'];
 
+// The docs pages for the sidebar and the phone menu, grouped as in nav.json, one line each.
 function sidebar(current, prefix) {
-  return nav.groups.map((g) => `<p class="side-group">${esc(g.title)}</p>${g.pages.map((p) => {
-    const here = p.path === current;
-    return `<a href="${esc(prefix + p.path)}"${here ? ' aria-current="page"' : ''}>${esc(p.label)}</a>`;
-  }).join('')}`).join('');
+  return nav.groups.flatMap((g) => [
+    `<p class="side-group">${esc(g.title)}</p>`,
+    ...g.pages.map((p) => `<a href="${esc(prefix + p.path)}"${p.path === current ? ' aria-current="page"' : ''}>${esc(p.label)}</a>`),
+  ]);
 }
 
 function template(page, html, toc, { prefix, url, prevNext }) {
@@ -201,13 +203,13 @@ function template(page, html, toc, { prefix, url, prevNext }) {
   <meta property="og:title" content="${esc(t)}">
   <meta property="og:description" content="${esc(page.meta.description)}">
   <meta property="og:url" content="${esc(url)}">
-  <meta property="og:image" content="https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-logo.webp">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-share.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
   <link rel="stylesheet" href="/liquidity/tabs.css">
-  <link rel="stylesheet" href="/liquidity/docs.css">
+  <link rel="stylesheet" href="/liquidity/docs.css?v=20261223b"><!-- bump with blog/src/render.mjs ASSETS_V when docs.css changes -->
 </head>
 <body class="docs">
   <a class="skip" href="#content">Skip to the page</a>
@@ -218,7 +220,7 @@ function template(page, html, toc, { prefix, url, prevNext }) {
         OFiDCrypt <span class="brand-sub">Docs</span>
       </a>
       <div class="header-tools">
-        <button class="search-btn" type="button" aria-haspopup="dialog" aria-controls="search"><span aria-hidden="true">⌕</span> Search</button>
+        <button class="search-btn" type="button" aria-haspopup="dialog" aria-controls="search"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><span class="search-word">Search</span></button>
         <nav class="nav" aria-label="Main">
           <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>
           <a href="https://blog.ofidcrypt.com/">Blog</a>
@@ -229,8 +231,7 @@ function template(page, html, toc, { prefix, url, prevNext }) {
     </div>
   </header>
   <nav class="sheet docs-sheet" id="menu" aria-label="Docs pages">
-    ${mainSites()}
-    ${sidebar(page.path, prefix)}
+    ${[...mainSites(), ...sidebar(page.path, prefix)].join('\n    ')}
   </nav>
   <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
     <div class="search-box">
@@ -240,7 +241,9 @@ function template(page, html, toc, { prefix, url, prevNext }) {
     <div class="search-results" id="search-results" aria-live="polite"></div>
   </div>
   <div class="wrap wrap-wide docs-layout">
-    <nav class="side" aria-label="Docs pages">${mainSites()}${sidebar(page.path, prefix)}</nav>
+    <nav class="side" aria-label="Docs pages">
+      ${[...mainSites(), ...sidebar(page.path, prefix)].join('\n      ')}
+    </nav>
     <main id="content" class="doc">
       <p class="crumb">${esc(page.group || '')}</p>
       <h1>${inline(page.meta.title)}</h1>
@@ -249,23 +252,11 @@ function template(page, html, toc, { prefix, url, prevNext }) {
 ${html}
       </div>
       <nav class="prev-next" aria-label="More pages">${pn}</nav>
-      <p class="doc-meta"><a href="${esc(prefix + page.path)}.md">View this page as Markdown</a> · Questions: <a href="mailto:${esc(page.contact)}">${esc(page.contact)}</a></p>
+      <p class="doc-meta">Questions: <a href="mailto:${esc(page.contact)}">${esc(page.contact)}</a></p>
     </main>
     ${tocHtml}
   </div>
-  <footer class="footer">
-    <div class="wrap wrap-wide">
-      <nav aria-label="Footer">
-        <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>
-        <a href="https://giddys.ca/">Giddy's</a>
-        <a href="https://blog.ofidcrypt.com/">Blog</a>
-        <a href="https://www.ofidcrypt.com/docs/privacy-policy.html">Privacy policy</a>
-        <a href="https://t.me/OFiDBall">Telegram</a>
-        <a href="https://x.com/OFiDCrypt">X @OFiDCrypt</a>
-      </nav>
-      <p>© <span id="year">2026</span> OFiDCrypt. Made in Canada. Nothing in these docs is financial advice.</p>
-    </div>
-  </footer>
+  ${footerHtml('ofidcrypt', { note: 'Nothing in these docs is financial advice.' })}
   ${appBar('docs', prefix || './')}
   <script src="/liquidity/core.js" defer></script>
   <script src="/liquidity/docs.js" defer></script>

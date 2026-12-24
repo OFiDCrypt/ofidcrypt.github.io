@@ -4,6 +4,7 @@ description: "💫 NEW—REBOOT! An ongoing series of animated inspirational sho
 date: 2026-03-27
 order: 12
 image: media/introducing-giddy-tales-1.webp
+share: media/share/introducing-giddy-tales.jpg
 source: https://blog.ofidcrypt.com/introducing-giddy-tales
 ---
 

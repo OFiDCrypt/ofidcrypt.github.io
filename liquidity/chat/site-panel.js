@@ -1,0 +1,219 @@
+/* Ask Giddy, the website's panel: slides up out of the lower nav (the shared .tabs-drawer in liquidity/tabs.css,
+   from the Trip Sheet's add-trip drawer), with the drawer's inset top line and shade.
+   Everything about the conversation comes from the shared chat core that Giddy's Blinko also uses
+   (apps/giddys-blinko/src/chat/chatCore.js, the giddys-blinko channel's file; never edited here): the server call,
+   the visit's session id, the greeting and kind lines, limits, the Online check and the typing pace.
+   This file only draws it, in the site's look. The game draws the same core in its own side drawer.
+
+   Cloudflare Turnstile (team 2's server, when GET /api/chat/config says turnstile.required): the core sends the
+   question, so this panel hands it a fetch that adds turnstileToken to each question (one token each, reset after)
+   and turns the check's own answers into lines the core already shows. Turnstile loads only when required
+   (liquidity/chat/turnstile.js, removable). What should move into the core one day is marked "core:" below.
+
+   mount({ anchor, page, fetch }) -> { open(), close(), isOpen() }
+     anchor: the lower nav (.tabs) the drawer slides out of; fetch: optional stand-in for window.fetch (previews, tests). */
+await import(new URL("../../apps/giddys-blinko/src/chat/chatCore.js", import.meta.url).href);
+const Core = globalThis.GiddyChatCore;
+
+const PLACE = "site"; // tells the server this question comes from the website, so it answers as the site's general helper
+const WORDS = {
+  hello: "Hi, I'm Giddy. Ask me about the shop, your wallet, the cards, the Cash Wheel or Blinko.",
+  placeholder: "Ask a question",
+  send: "Send",
+  off: "Chat isn't switched on yet. Check back soon. The docs have the basics in the meantime.",
+  resting: "Giddy is resting for today. Check back tomorrow. The docs have the basics in the meantime.",
+};
+// Lines for the check's own answers (core: these belong with the core's WORDS once it knows the codes)
+const CHECK_WORDS = {
+  unavailable: "The safety check isn't available just now. Try again in a moment.",
+  failed: "Giddy couldn't check this device just now. Try again in a moment.",
+};
+
+/** The fetch the core uses for this panel: adds a Turnstile token to each question when the server's config asks
+    for one, retries once on check_failed, and turns the check's own answers into lines the core shows as Giddy's words. */
+export function guardedFetch(base, checkBox, loadCheck = () => import("./turnstile.js")) {
+  let check = null, required = false;
+  const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  const codeOf = async (res) => (res.status >= 400 ? res.clone().json().then((b) => b?.code || b?.error?.code || b?.error || "", () => "") : "");
+  return async function guarded(url, init = {}) {
+    if ((init.method || "GET").toUpperCase() !== "POST") {
+      const res = await base(url, init);
+      try { // read the config's turnstile part without using up the core's copy of the answer
+        const cfg = await res.clone().json();
+        required = !!cfg?.turnstile?.required && !!cfg.turnstile.siteKey;
+        if (required && !check) check = (await loadCheck()).createCheck(checkBox, cfg.turnstile);
+      } catch { /* not JSON: the core treats it as offline */ }
+      return res;
+    }
+    if (!required || !check) return base(url, init);
+    const send = async () => {
+      const token = await check.get();
+      const body = Object.assign(JSON.parse(init.body), { turnstileToken: token });
+      return base(url, Object.assign({}, init, { body: JSON.stringify(body) }));
+    };
+    try {
+      let res = await send();
+      let code = await codeOf(res);
+      if (code === "check_failed") { check.reset(); res = await send(); code = await codeOf(res); } // a new token, sent once more
+      // core: it reads 403 and 503 as "switched off"; until it knows these codes, hand it a line it shows as Giddy's own words
+      if (code === "check_unavailable") return reply(429, { success: false, code, message: CHECK_WORDS.unavailable });
+      if (code === "check_failed") return reply(429, { success: false, code, message: CHECK_WORDS.failed });
+      return res; // "wrong_address" comes only after team 2 moves the chat to api.giddys.ca; then the address changes (core: DEFAULT_URL)
+    } catch {
+      return reply(429, { success: false, code: "check_failed", message: CHECK_WORDS.failed });
+    } finally {
+      check.reset(); // one token per question
+    }
+  };
+}
+
+let styled = false;
+function addStyles() {
+  if (styled) return;
+  styled = true;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = new URL("site-panel.css", import.meta.url).href;
+  document.head.append(link);
+}
+
+export function mount({ anchor, fetch } = {}) {
+  addStyles();
+  const btn = anchor?.querySelector("[data-ask-giddy]");
+  const shade = document.createElement("div");
+  shade.className = "tabs-shade";
+  const el = document.createElement("section");
+  el.className = "tabs-drawer askg";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  el.setAttribute("aria-labelledby", "askgT");
+  el.tabIndex = -1;
+  el.innerHTML = `<button class="tabs-drawer-line" type="button" aria-label="Close"></button>
+    <header><h2 id="askgT">Ask Giddy</h2><span class="askg-dot" aria-live="polite"><i></i><b>Offline</b></span><button class="askg-close" type="button">Close</button></header>
+    <div class="askg-log" aria-live="polite"></div>
+    <form class="askg-form"><input name="q" maxlength="${Core.MAX_CHARS}" autocomplete="off" enterkeyhint="send" aria-label="Your question"><button type="submit">${WORDS.send}</button></form>`;
+  document.body.append(shade, el);
+  const log = el.querySelector(".askg-log");
+  const form = el.querySelector(".askg-form");
+  const input = form.q;
+  const sendBtn = form.querySelector("button");
+  const dot = el.querySelector(".askg-dot");
+  input.placeholder = WORDS.placeholder;
+
+  // ---------- Turnstile, only when the server asks for it ----------
+  const checkBox = document.createElement("div");
+  checkBox.className = "askg-check";
+  form.before(checkBox); // Turnstile's box, if it ever has to be ticked, sits just above the text box
+  const guarded = guardedFetch(fetch || globalThis.fetch.bind(globalThis), checkBox);
+
+  const talk = new Core.Conversation({
+    url: Core.DEFAULT_URL,
+    place: PLACE,
+    words: WORDS,
+    fetch: guarded,
+    onChange: () => render(),
+    onService: (state) => showService(state),
+  });
+
+  // ---------- drawing the conversation ----------
+  const shown = new WeakSet(); // lines already on screen (new ones ease in, as the core's MOTION says)
+  let typing = 0;
+  function line(item) {
+    const div = document.createElement("div");
+    div.className = "askg-b" + (item.who === "me" ? " me" : "") + (item.note ? " note" : "") + (item.thinking ? " thinking" : "");
+    if (item.thinking) div.innerHTML = '<span class="askg-dots" aria-label="Giddy is thinking"><i></i><i></i><i></i></span>';
+    else div.textContent = item.text; // plain text only, never HTML
+    return div;
+  }
+  function links(item) {
+    if (!item.links?.length) return null;
+    const row = document.createElement("div");
+    row.className = "askg-links";
+    for (const l of item.links) {
+      const a = document.createElement("a");
+      a.href = l.url; a.textContent = l.label; a.target = "_blank"; a.rel = "noopener";
+      row.append(a);
+    }
+    return row;
+  }
+  function render() {
+    cancelAnimationFrame(typing);
+    log.textContent = "";
+    for (const item of talk.items) {
+      const b = line(item);
+      log.append(b);
+      if (!shown.has(item)) { shown.add(item); b.classList.add("in"); }
+      const row = links(item);
+      if (row) log.append(row);
+      if (item.who === "giddy" && item.at && !item.thinking) typeOut(b, item, row);
+    }
+    busy(talk.busy);
+    log.scrollTop = log.scrollHeight;
+  }
+  // Giddy's answer types itself out at the shared pace (the core's typed / typingMs), once
+  function typeOut(b, item, row) {
+    const all = Core.typingMs(item.text);
+    if (Date.now() - item.at >= all || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (row) row.hidden = true;
+    const step = () => {
+      const ms = Date.now() - item.at;
+      b.textContent = item.text.slice(0, Core.typed(item.text, ms));
+      log.scrollTop = log.scrollHeight;
+      if (ms < all) typing = requestAnimationFrame(step);
+      else if (row) row.hidden = false;
+    };
+    step();
+  }
+  function busy(on) { sendBtn.disabled = on; }
+  function showService(state) {
+    dot.classList.toggle("on", state === "online");
+    dot.querySelector("b").textContent = state === "online" ? talk.words.online : talk.words.offline;
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q || talk.busy) return;
+    input.value = "";
+    talk.send(q);
+  });
+
+  // ---------- opening and closing ----------
+  // Where the text box's bottom sits once the drawer is open and not lifted: its place on screen, less the keyboard lift and
+  // less how far the drawer still is from open while it slides. The keyboard watch first measures as the drawer starts to
+  // slide up; measured there, a phone with no keyboard up (iPhone, no scroll bar to set off a second look) kept the drawer
+  // lifted by its own height, floating up the page. Madden's recording, Dec 23 19:20 UTC.
+  const restingBottom = () => {
+    const lift = parseFloat(el.style.getPropertyValue("--lift")) || 0;
+    const slide = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 || 0;
+    return form.getBoundingClientRect().bottom - lift - slide;
+  };
+  const fit = () => { if (anchor) el.style.setProperty("--tabs-h", Math.round(anchor.getBoundingClientRect().height) + "px"); };
+  let keys = null, open = false;
+  const set = (on) => {
+    if (on === open) return;
+    open = on;
+    fit();
+    el.classList.toggle("open", on);
+    shade.classList.toggle("open", on);
+    document.body.classList.toggle("is-locked", on); // the page behind never scrolls while a panel is open
+    btn?.setAttribute("aria-expanded", String(on));
+    if (on) {
+      talk.checkService(); // a GET, never a question: free, counts against no limit
+      // a phone keyboard over the page: lift the drawer so the text box stays in view (shared core)
+      keys = Core.watchKeyboard({ bottom: restingBottom, onLift: (px) => el.style.setProperty("--lift", px + "px") });
+      setTimeout(() => input.focus({ preventScroll: true }), 360);
+    } else {
+      keys?.stop(); keys = null;
+      if (el.contains(document.activeElement)) btn?.focus({ preventScroll: true });
+    }
+  };
+  addEventListener("resize", fit);
+  el.querySelector(".tabs-drawer-line").onclick = () => set(false);
+  el.querySelector(".askg-close").onclick = () => set(false);
+  shade.onclick = () => set(false);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) set(false); });
+  render();
+  showService(talk.service);
+  return { open: () => set(true), close: () => set(false), isOpen: () => open };
+}

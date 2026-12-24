@@ -5,6 +5,7 @@
 // ================================================
 
 import { ofidWallet } from '../wallet/ofid-wallet.js';
+import { redeemToWallet, kinnectedRedeemUrl, isGiftCode, renderReceipt } from '../../../liquidity/wallet/redeem.js'; // one redeem module for the wallet and giddys.ca/redeem
 
 // Global Variables
 let connectedWallet = null;
@@ -1121,29 +1122,13 @@ function closeTxSuccessModal() {
 }
 
 // ====================== SUCCESS MODAL FUNCTIONS ======================
-function showRedeemSuccessModal(data) {
-    const txHash = data.transaction_hash || "";
-    const shortHash = txHash ? txHash.slice(0, 8) + "..." + txHash.slice(-6) : "";
-    const solscanLink = txHash ? `https://solscan.io/tx/${txHash}` : "#";
+// result: a successful redeemToWallet() result (liquidity/wallet/redeem.js)
+function showRedeemSuccessModal(result) {
+    renderReceipt(document.getElementById('redeem-result-details'), result);
 
-    document.getElementById('redeem-result-details').innerHTML = `
-        <div class="flex justify-between" style="color: var(--text-color);">
-            <span style="color: var(--text-muted, #a1a1aa);">Amount</span>
-            <span class="font-bold" style="color: var(--text-color);">${data.amount || "—"} ${data.token_name || ""}</span>
-        </div>
-        <div class="flex justify-between" style="color: var(--text-color);">
-            <span style="color: var(--text-muted, #a1a1aa);">Model</span>
-            <span class="font-medium" style="color: var(--text-color);">${data.model || "escrow"}</span>
-        </div>
-        <div class="flex justify-between items-center" style="color: var(--text-color);">
-            <span style="color: var(--text-muted, #a1a1aa);">Transaction</span>
-            <a href="${solscanLink}" target="_blank" class="font-mono text-emerald-400 hover:text-emerald-300 text-xs break-all" style="color: var(--accent-color, #4ade80);">
-                ${shortHash || "—"}
-            </a>
-        </div>
-    `;
-
-    document.getElementById('redeem-solscan-link').href = solscanLink;
+    const solscan = document.getElementById('redeem-solscan-link');
+    solscan.href = result.solscanUrl || '#';
+    solscan.hidden = !result.solscanUrl;
 
     const modal = document.getElementById('redeem-success-modal');
     modal.style.display = 'flex';
@@ -1340,160 +1325,56 @@ document.addEventListener('DOMContentLoaded', () => {
         redeemForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
-            const linkId = document.getElementById('redeem-input').value.trim();
-            const destinationWallet = document.getElementById('wallet-address').value.trim();
             const messageDiv = document.getElementById('redeem-message');
             const mainBtn = document.getElementById('redeem-submit-btn');
+            const originalText = mainBtn.textContent;
 
             messageDiv.textContent = '';
-            messageDiv.style.color = '#2ecc71';
+            mainBtn.classList.remove('success', 'failure');
+            mainBtn.textContent = 'Checking...';
+            mainBtn.disabled = true;
 
-            if (mainBtn) mainBtn.classList.remove('success', 'failure');
+            const result = await redeemToWallet({
+                code: document.getElementById('redeem-input').value,
+                wallet: document.getElementById('wallet-address').value,
+            });
 
-            if (!linkId) {
-                messageDiv.textContent = 'Please enter a code.';
-                messageDiv.style.color = '#e74c3c';
-                if (mainBtn) mainBtn.classList.add('failure');
-                return;
-            }
+            mainBtn.textContent = originalText;
+            mainBtn.disabled = false;
 
-            if (!/^\d{13}$/.test(linkId)) {
-                messageDiv.textContent = 'Invalid code: Must be exactly 13 digits.';
-                messageDiv.style.color = '#e74c3c';
-                if (mainBtn) mainBtn.classList.add('failure');
-                if (mainBtn) mainBtn.textContent = 'TRY AGAIN';
-                return;
-            }
-
-            if (!destinationWallet) {
-                messageDiv.textContent = 'Please enter or add a wallet address.';
-                messageDiv.style.color = '#e74c3c';
-                return;
-            }
-
-            if (!isValidSolanaAddress(destinationWallet)) {
-                messageDiv.textContent = '❌ Invalid Solana address. Please check the format and try again.';
-                messageDiv.style.color = '#e74c3c';
-                if (mainBtn) mainBtn.classList.add('failure');
-                return;
-            }
-
-            const originalText = mainBtn ? mainBtn.textContent : 'REDEEM';
-            if (mainBtn) {
-                mainBtn.textContent = 'Checking...';
-                mainBtn.disabled = true;
-            }
-
-            const possibleUrls = [
-                "https://giddy-key-swaps-production.up.railway.app/api/secure-redeem",
-                "http://127.0.0.1:5000/api/secure-redeem",
-                "http://localhost:5000/api/secure-redeem"
-            ];
-
-            let data = null;
-            let lastError = null;
-
-            for (const url of possibleUrls) {
-                try {
-                    console.log("🔄 Trying backend:", url);
-                    const response = await fetch(url, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ linkId, destinationWallet })
-                    });
-
-                    data = await response.json();
-                    console.log("✅ Success with:", url);
-                    break;
-                } catch (e) {
-                    lastError = e;
-                    console.log("❌ Failed:", url);
-                }
-            }
-
-            if (!data) {
-                messageDiv.style.color = '#e74c3c';
-                messageDiv.textContent = "Network error: " + (lastError?.message || "All backends failed");
-                if (mainBtn) {
-                    mainBtn.textContent = originalText;
-                    mainBtn.disabled = false;
-                }
-                return;
-            }
-
-            if (data.success) {
-                showRedeemSuccessModal(data);
-                if (mainBtn) {
-                    mainBtn.textContent = originalText;
-                    mainBtn.disabled = false;
-                }
+            if (result.ok) {
+                showRedeemSuccessModal(result);
             } else {
                 messageDiv.style.color = '#e74c3c';
-                messageDiv.textContent = data.message || "Invalid, expired or used code. Check or try another.";
-                if (mainBtn) {
-                    mainBtn.textContent = originalText;
-                    mainBtn.disabled = false;
-                }
+                messageDiv.textContent = result.message;
+                mainBtn.classList.add('failure');
             }
         });
     }
 
-    function isValidSolanaAddress(address) {
-        if (!address || typeof address !== 'string') return false;
-        if (address.length < 32 || address.length > 44) return false;
-
-        const base58Regex = /^[1-9A-HJ-NP-Za-km-z]+$/;
-        if (!base58Regex.test(address)) return false;
-
-        try {
-            if (typeof solanaWeb3 !== 'undefined' && solanaWeb3.PublicKey) {
-                new solanaWeb3.PublicKey(address);
-                return true;
-            }
-            return true;
-        } catch (e) {
-            return false;
-        }
-    }
-
     // ====================== REDEEM IN KINNECTED BUTTON ======================
-    const kinnectedBtn = document.querySelector('button[onclick="redeemInKinnected()"]');
+    // The second way to redeem: open the code in the Kinnected app (Kinnected checks it there).
+    const kinnectedBtn = document.getElementById('redeem-kinnected-btn');
 
     if (kinnectedBtn) {
-        kinnectedBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-
-            const input = document.getElementById('redeem-input').value.trim();
+        kinnectedBtn.addEventListener('click', () => {
             const messageDiv = document.getElementById('redeem-message');
-            const button = kinnectedBtn;
+            const code = document.getElementById('redeem-input').value;
 
+            kinnectedBtn.classList.remove('success', 'failure');
             messageDiv.textContent = '';
-            messageDiv.style.color = '#2ecc71';
-            button.classList.remove('success', 'failure');
 
-            if (!input) {
-                messageDiv.textContent = 'Please enter a code.';
+            if (!isGiftCode(code)) {
+                messageDiv.textContent = code.trim() ? 'The code must be exactly 13 digits.' : 'Please enter a code.';
                 messageDiv.style.color = '#e74c3c';
-                button.classList.add('failure');
+                kinnectedBtn.classList.add('failure');
                 return;
             }
 
-            if (!/^\d{13}$/.test(input)) {
-                messageDiv.textContent = 'Invalid code: Must be exactly 13 digits.';
-                messageDiv.style.color = '#e74c3c';
-                button.classList.add('failure');
-                button.textContent = 'TRY AGAIN';
-                return;
-            }
-
-            messageDiv.textContent = 'Validating code — redirecting to Kinnected!';
+            messageDiv.textContent = 'Opening Kinnected...';
             messageDiv.style.color = '#2ecc71';
-            button.textContent = 'Checking...';
-            button.disabled = true;
-
-            setTimeout(() => {
-                window.location.href = `https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html?id=${input}`;
-            }, 800);
+            kinnectedBtn.disabled = true;
+            window.location.href = kinnectedRedeemUrl(code);
         });
     }
 
@@ -1512,7 +1393,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 mainBtn.classList.remove('success', 'failure');
             }
 
-            const kinnectedBtn = document.querySelector('button[onclick="redeemInKinnected()"]');
+            const kinnectedBtn = document.getElementById('redeem-kinnected-btn');
             if (kinnectedBtn) {
                 kinnectedBtn.textContent = 'Redeem in Kinnected';
                 kinnectedBtn.disabled = false;
@@ -1528,11 +1409,6 @@ document.addEventListener('DOMContentLoaded', () => {
             openModal('redeem');
             console.log("✅ Both buttons and modal fully reset");
         }, 250);
-    };
-
-    window.redeemInKinnected = function () {
-        const btn = document.querySelector('button[onclick="redeemInKinnected()"]');
-        if (btn) btn.click();
     };
 
     // ====================== ADD WALLET BUTTON LISTENER ======================

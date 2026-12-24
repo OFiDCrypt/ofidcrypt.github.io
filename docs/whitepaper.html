@@ -1,430 +1,125 @@
-<!DOCTYPE HTML>
-<html lang="en-GB">
-<!--Massively by HTML5 UP | html5up.net | @ajlkn
-	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)-->
-<html>
-
+<!DOCTYPE html>
+<html lang="en-CA">
 <head>
-	<!-- Google tag (gtag.js) -->
-	<script async src="https://www.googletagmanager.com/gtag/js?id=G-3KX9VK5CCH"></script>
-	<script>
-		window.dataLayer = window.dataLayer || [];
-		function gtag() { dataLayer.push(arguments); }
-		gtag('js', new Date());
-
-		gtag('config', 'G-3KX9VK5CCH');
-	</script>
-
-	<!-- JSON-LD Structured Data -->
-	<script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "OFiDCrypt",
-      "url": "https://www.ofidcrypt.com",
-      "logo": [
-        "https://www.ofidcrypt.com/assets/images/webp/ofidcrypt-digitized-logo.webp",
-        "https://www.ofidcrypt.com/assets/images/webp/bg-ofid-giddys.webp"
-      ],
-      "sameAs": [
-        "https://x.com/OFiDCrypt",
-        "https://x.com/Giddys_CA",
-        "https://youtube.com/@OFiDCrypt",
-        "https://www.tiktok.com/@Giddys_CA",
-        "https://www.facebook.com/OFiDCrypt",
-        "https://linkedin.com/company/OFiDCrypt",
-        "https://www.instagram.com/OFiDCrypt"
-      ]
-    }
-    </script>
-
-	<!-- Meta Description (for SEO) -->
-	<title>OFiDCrypt Docs | Whitepaper </title>
-	<meta charset="utf-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-	<meta name="description"
-		content="Take a journey with us as we embark on a mission to bring Web3 familiarity and adoption to living rooms all over the globe, one bouncy ball at a time!">
-	<meta name="keywords" content="cryptocurrency, whitepaper, Web3, code wallet, docs, OFiDCrypt, crypto community">
-	<meta name="author" content="Tokin ⬢">
-
-	<!-- Open Graph Meta Tags -->
-	<meta property="og:title" content="OFiDCrypt Docs | Whitepaper">
-	<meta property="og:description"
-		content="Take a journey with us as we embark on a mission to bring Web3 familiarity and adoption to living rooms all over the globe, one bouncy ball at a time!">
-	<meta property="og:image" content="https://www.ofidcrypt.com/assets/images/webp/bg-docs-lowres.webp">
-	<meta property="og:url" content="https://www.ofidcrypt.com/docs/main/whitepaper">
-	<meta property="og:type" content="website">
-
-	<!-- Twitter Card Meta Tags -->
-	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:title" content="OFiDCrypt Docs | Whitepaper">
-	<meta name="twitter:description"
-		content="Take a journey with us as we embark on a mission to bring Web3 familiarity and adoption to living rooms all over the globe, one bouncy ball at a time!">
-	<meta name="twitter:image" content="https://www.ofidcrypt.com/assets/images/webp/bg-docs-lowres.webp">
-	<meta name="twitter:url" content="https://www.ofidcrypt.com/docs/main/whitepaper">
-
-	<!-- Default ICO file with multiple sizes -->
-	<link rel="icon" type="image/x-icon" href="../favicon.ico">
-
-	<!-- Specific PNG sizes for modern browsers -->
-	<link rel="icon" type="image/png" sizes="1280x1280" href="../favicon.png">
-
-	<!-- Default Apple-Touch-Icon sizes -->
-	<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
-
-	<!-- Canonical Preferred URL -->
-	<link rel="canonical" href="https://www.ofidcrypt.com/docs/main/whitepaper">
-
-	<!-- Stylesheets -->
-	<link rel="stylesheet" href="../assets/css/main.css" />
-	<noscript>
-		<link rel="stylesheet" href="../assets/css/noscript.css" />
-	</noscript>
-
-	<!-- Essential JS libraries if used by other scripts -->
-	<script src="https://www.google.com/recaptcha/api.js" async defer></script>
-
-	<!-- Meta Language -->
-	<meta http-equiv='content-language' content='en-gb'>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>White Paper: Founding | OFiDCrypt</title>
+  <meta name="description" content="The original founding paper: OFiDCrypt's mission, its British Columbia roots and the problem it set out to solve.">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="canonical" href="https://www.ofidcrypt.com/docs/whitepaper">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OFiDCrypt">
+  <meta property="og:title" content="White Paper: Founding | OFiDCrypt">
+  <meta property="og:description" content="The original founding paper: OFiDCrypt's mission, its British Columbia roots and the problem it set out to solve.">
+  <meta property="og:url" content="https://www.ofidcrypt.com/docs/whitepaper">
+  <meta property="og:image" content="https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-share.png">
+  <meta property="og:locale" content="en_CA">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <style>
+    /* Document viewer pages only (docs/src/viewers.mjs). Colours come from the brand pack. */
+    .viewer { max-width: 960px; margin-inline: auto; }
+    .viewer-hero { padding-block: 40px 8px; }
+    .viewer-hero h1 { font-size: clamp(30px, 7vw, 48px); }
+    .viewer-hero .meta { color: var(--ink-muted); margin-top: 10px; font-size: 15px; }
+    .viewer-hero .lede { color: var(--ink-soft); margin-top: 12px; max-width: 680px; }
+    .viewer-hero .actions { margin-top: 20px; }
+    .viewer-frame { padding: 0; overflow: hidden; display: block; }
+    .viewer-frame iframe { display: block; width: 100%; height: min(82vh, 1100px); border: 0; background: var(--surface); }
+    .viewer .note { margin-top: 12px; }
+    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } }
+  </style>
 </head>
-
 <body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="https://www.ofidcrypt.com/" aria-label="OFiDCrypt home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        OFiDCrypt
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="https://www.ofidcrypt.com/">Home</a>
+        <a href="https://www.ofidcrypt.com/pages/about">About</a>
+        <a href="https://docs.ofidcrypt.com/resources/white-papers">White papers</a>
+        <a href="https://giddys.ca/">Giddy's</a>
+      </nav>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
+    </div>
+  </header>
+  <nav class="sheet" id="menu" aria-label="Menu">
+    <a href="https://www.ofidcrypt.com/">OFiDCrypt home</a>
+    <a href="https://www.ofidcrypt.com/pages/about">About OFiDCrypt</a>
+    <a href="https://docs.ofidcrypt.com/resources/white-papers">All white papers and documents</a>
+    <a href="https://giddys.ca/">Giddy's</a>
+    <a href="/docs/files/doc-whitepaper-v2-0-0.pdf" download="OFiDCrypt_White_Paper_Founding.pdf">Download this PDF</a>
+  </nav>
 
-	<!-- ANTI-FLICKER SCRIPT - Put this as high as possible -->
-	<script>
-		(function () {
-			// Apply dark mode BEFORE the page paints
-			if (localStorage.getItem('dark-mode') === 'true') {
-				document.documentElement.classList.add('dark-mode');
-				document.body.classList.add('dark-mode');
-			}
-		})();
-	</script>
+  <main id="top">
+    <section class="viewer-hero">
+      <div class="wrap viewer">
+        <p class="eyebrow">White paper</p>
+        <h1>White Paper: Founding</h1>
+        <p class="meta">Published June 2, 2025</p>
+        <p class="lede">The original founding paper: OFiDCrypt's mission, its British Columbia roots and the problem it set out to solve.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/docs/files/doc-whitepaper-v2-0-0.pdf" download="OFiDCrypt_White_Paper_Founding.pdf">Download the PDF</a>
+          <a class="btn" href="/docs/files/doc-whitepaper-v2-0-0.pdf" target="_blank" rel="noopener">Open in a new tab</a>
+          <a class="btn" href="https://docs.ofidcrypt.com/resources/white-papers">All documents</a>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap viewer">
+        <div class="card viewer-frame"><iframe src="/docs/files/doc-whitepaper-v2-0-0.pdf" title="White Paper: Founding (PDF)" loading="lazy"></iframe></div>
+        <p class="note">If the paper doesn't show here, as on some phones, use Download the PDF or Open in a new tab.</p>
+      </div>
+    </section>
+  </main>
 
-	<!-- Content Container -->
-	<div id="wrapper">
+  <footer class="footer site-footer" data-brand="ofidcrypt">
+    <div class="wrap">
+      <div class="sf-top">
+        <a class="sf-brand" href="https://www.ofidcrypt.com/"><img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="40" height="40" loading="lazy"><span><strong>OFiDCrypt</strong><small>Family-first commerce with digital gifting.</small></span></a>
+        <ul class="sf-social" aria-label="Follow OFiDCrypt">
+          <li><a href="https://x.com/OFiDCrypt" rel="me noopener" target="_blank" aria-label="OFiDCrypt on X" title="X @OFiDCrypt"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.4-7.1L4.7 22H1.6l8.2-9.3L1.3 2h7.1l4.9 6.5L18.9 2zm-1.2 18h1.9L7.4 3.9H5.4L17.7 20z"/></svg></a></li>
+          <li><a href="https://www.facebook.com/OFiDCrypt" rel="me noopener" target="_blank" aria-label="OFiDCrypt on Facebook" title="Facebook OFiDCrypt"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M14.2 8.1V6.3c0-.9.2-1.3 1.5-1.3h1.8V2h-2.8c-3.2 0-4.4 1.6-4.4 4.2v1.9H8v3h2.3V22h3.9V11.1h2.9l.4-3h-3.3z"/></svg></a></li>
+          <li><a href="https://www.linkedin.com/company/OFiDCrypt" rel="me noopener" target="_blank" aria-label="OFiDCrypt on LinkedIn" title="LinkedIn OFiDCrypt"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 3.5a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zM3 9.5h4V21H3V9.5zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.3 0-2.9-1.8-2.9s-2.1 1.4-2.1 2.8V21h-4V9.5z"/></svg></a></li>
+        </ul>
+      </div>
+      <div class="sf-cols">
+        <nav aria-label="OFiDCrypt">
+          <p class="sf-head">OFiDCrypt</p>
+          <a href="https://www.ofidcrypt.com/">Home</a>
+          <a href="https://www.ofidcrypt.com/pages/about">About</a>
+          <a href="https://www.ofidcrypt.com/kincommunity">ONE Kin &amp; partners</a>
+          <a href="https://www.ofidcrypt.com/pages/kinnected">Kinnected</a>
+          <a href="https://www.ofidcrypt.com/promote">Promote</a>
+        </nav>
+        <nav aria-label="Learn">
+          <p class="sf-head">Learn</p>
+          <a href="https://docs.ofidcrypt.com/">Docs</a>
+          <a href="https://blog.ofidcrypt.com/">Blog</a>
+          <a href="https://docs.ofidcrypt.com/resources/white-papers">White papers</a>
+          <a href="https://www.ofidcrypt.com/docs/privacy-policy">Privacy</a>
+        </nav>
+        <nav aria-label="Giddy's">
+          <p class="sf-head">Giddy's</p>
+          <a href="https://giddys.ca/">Giddy's home</a>
+          <a href="https://shop.giddys.ca/">Shop</a>
+          <a href="https://blinko.giddys.ca/">Blinko</a>
+          <a href="https://giddys.ca/tokens">Tokens</a>
+        </nav>
+      </div>
+      <div class="sf-bottom">
+        <p>© <span class="sf-year" id="year">2026</span> OFiDCrypt. Made in Canada.</p>
+        <p>Questions: <a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>
+      </div>
+    </div>
+  </footer>
 
-		<!-- Background Layer - Restored -->
-		<div class="bg fixed"></div>
-
-		<!-- Header Subpage-->
-		<header class="header-subpage">
-			<a href="../index">
-				<img src="../assets/images/webp/ofidcrypt-digitized-logo.webp" alt="OFiDCrypt Logo" class="logo">
-			</a>
-		</header>
-
-		<!-- Your Dark Mode Toggle Button -->
-		<a href="#darkModePanel" id="darkModeToggle" class="alt">
-			<i class="fas fa-sun"></i>
-		</a>
-
-		<!-- Nav -->
-		<nav id="nav">
-			<ul class="links">
-				<li><a href="../index.html">Home</a></li>
-				<li class="active"><a href="main.html#docs-heading">Documents</a></li>
-				<li><a href="../pages/about.html">About Us</a></li>
-			</ul>
-
-			<!-- Social Brands (Custom) -->
-			<ul class="icons top-icons">
-				<li class="top-toggle">
-					<a href="#" aria-label="Dark-Light Desktop Toggle Button">
-						<img src="../assets/images/darklight-toggle01.svg" alt="Dark-Light Desktop Toggle Button"
-							class="custom-site-icon">
-					</a>
-				</li>
-
-				<li class="top-hvr">
-					<a href="https://blog.ofidcrypt.com" aria-label="Hvr">
-						<img src="../assets/images/hvr-logo01.svg" alt="Hvr Logo" class="custom-site-icon">
-					</a>
-				</li>
-
-				<!-- Social Brands (Standard) -->
-			</ul>
-			<ul class="icons">
-				<li><a href="https://x.com/OFiDCrypt" class="icon brands fa-x-twitter"><span class="label">X</span></a>
-				</li>
-				<li><a href="https://youtube.com/@OFiDCrypt" class="icon brands fa-youtube"><span
-							class="label">YouTube</span></a>
-				</li>
-				<li><a href="https://www.tiktok.com/@Giddys_CA" class="icon brands alt fa-tiktok"><span
-							class="label">TikTok</span></a></li>
-				<li><a href="https://www.facebook.com/OFiDCrypt" class="icon brands alt fa-facebook-f"><span
-							class="label">Facebook</span></a></li>
-				<li><a href="https://linkedin.com/company/OFiDCrypt" class="icon brands alt fa-linkedin"><span
-							class="label">LinkedIn</span></a></li>
-			</ul>
-
-			<!-- Footer Links -->
-			<ul class="footer-links">
-				<li class="footer-info-link">
-					<a href="#copyright">News & PR | Partners | Privacy</a>
-				</li>
-			</ul>
-		</nav>
-
-		<!-- Main -->
-		<div id="main">
-
-			<!-- Scrolling Ad Banner -->
-			<div id="expb-ball" class="ad-banner-wrapper">
-				<div class="ad-scroll-container">
-					<a href="https://shop.ledger.com/pages/ledger-nano-s-plus/?r=aa8d4fce2d9a&tracker=ofid_banner_index"
-						class="ad-slide" style="border-bottom: none;">
-						<img src="/assets/images/ledger-nano-s-plus.png" alt="Ad Banner 1"
-							style="max-width: 100%; height: auto;">
-					</a>
-					<a href="https://kraken.pxf.io/xLox1A" class="ad-slide" style="border-bottom: none;">
-						<img src="/assets/images/kraken-banner-01.PNG" alt="Ad Banner 2"
-							style="max-width: 100%; height: auto;">
-					</a>
-					<a href="https://freeproducer.ca/" class="ad-slide" style="border-bottom: none;">
-						<img src="/assets/images/banner-free-producer.PNG" alt="Ad Banner 3"
-							style="max-width: 100%; height: auto;">
-					</a>
-					<a href="/tokens#expb" class="ad-slide" style="border-bottom: none;">
-						<img src="/assets/images/expb-banner-01.png" alt="Ad Banner 4"
-							style="max-width: 100%; height: auto;">
-					</a>
-					<a href="https://t.co/gQBLmw20Qp" class="ad-slide" style="border-bottom: none;">
-						<img src="/assets/images/dobby-banner-01.png" alt="Ad Banner 5"
-							style="max-width: 100%; height: auto;">
-					</a>
-				</div>
-			</div>
-
-			<!-- Section Title -->
-			<section id="contents" class="post">
-				<header class="major">
-
-					<!-- Smaller Sub-Heading B-W -->
-					<h1 class="center-aligned header-tight classy-font">
-						<span class="smaller-heading-bw">View / Download PDF Below</span>
-					</h1>
-
-					<!-- Status Message
-					<div id="statusMessage" class="status-message">
-						<div class="status-inner">
-							<button id="statusClose" class="status-close">×</button>
-
-							<p class="status-text">
-								Welcome! We're new — and Giddy’s Shop is in development. Meanwhile, watch our
-								<a href="/ofidtales.html#giddys-tv" class="status-link">animated adventures</a> and meet Giddy!
-								We encourage you to read our
-								<a href="/discover.html#article-featured" class="status-link">Solana
-									article</a>
-								for a sneak peek at the future of money — thanks for your patience!
-							</p>
-
-							<label class="status-optout">
-								<input type="checkbox" id="statusOptOut">
-								<span>Do not show again</span>
-							</label>
-						</div>
-					</div>
-					-->
-
-					<h1>White Paper<br />
-						Preview</h1>
-					<p><a href="../index.html">Home</a> > <a href="main.html#docs-heading">Documents</a> > <b>White
-							Paper
-							(Founding)</b></p>
-				</header>
-
-				<!-- iframe PDF -->
-				<div class="pdf-container">
-					<iframe src="files/doc-whitepaper-v2-0-0.pdf" type="application/pdf"
-						style="width: 100%; height: 600px; border: none;"></iframe>
-					<div class="mobile-download">
-						<a href="files/doc-whitepaper-v2-0-0.pdf" download="OFiDCrypt_Whitepaper_1.pdf">Download PDF</a>
-					</div>
-				</div>
-
-				<!-- Docs Banner -->
-				<section id="expb-ball" class="ad-banner">
-					<div style="text-align: center;">
-						<a href="files/doc-whitepaper-v2-0-0.pdf" style="border-bottom: none;">
-							<img src="/assets/images/banner-docs.png" alt="Docs Banner"
-								style="max-width: 100%; height: auto;">
-						</a>
-					</div>
-				</section>
-			</section>
-		</div>
-
-		<!-- Footer -->
-		<footer id="footer">
-			<section>
-				<form method="post" action="https://formspree.io/f/mzzbzojq" onsubmit="return verifyRecaptcha()">
-					<h2 class="centered-heading">Project Inquiries</h2>
-					<div class="fields">
-						<div class="field">
-							<label for="name">Name</label>
-							<input type="text" name="name" id="name" required>
-						</div>
-						<div class="field">
-							<label for="email">Email</label>
-							<input type="email" name="email" id="email" required>
-						</div>
-						<div class="field">
-							<label for="message">Message</label>
-							<textarea name="message" id="message" rows="3" required></textarea>
-						</div>
-					</div>
-					<div class="g-recaptcha" data-sitekey="6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa"></div>
-					<ul class="actions">
-						<li><input type="submit" value="Send Message"></li>
-					</ul>
-				</form>
-				<script>
-					function verifyRecaptcha() {
-						var response = grecaptcha.getResponse();
-						if (response.length == 0) {
-							alert("Please complete the reCAPTCHA.");
-							return false;
-						} else {
-							return true;
-						}
-					}
-				</script>
-			</section>
-
-			<!-- Footer Social Location, Links & Other Contact -->
-			<section class="split contact">
-				<section>
-					<h3>Location</h3>
-					<p>British Columbia, Canada</p>
-				</section>
-				<section>
-					<h3>Email</h3>
-					<p><a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>
-				</section>
-				<section>
-					<h3>Telegram</h3>
-					<p><a href="https://t.me/OFiDBall">OFiDCrypt Digitized Retail</a></p>
-				</section>
-				<!-- Hvr -->
-				<section>
-					<a href="https://blog.ofidcrypt.com" aria-label="Hvr">
-						<img src="../assets/images/hvr-logo02.svg" alt="Hvr Logo" id="contact-img"
-							class="custom-site-icon-contact">
-					</a>
-					<p><a href="https://blog.ofidcrypt.com">OFiDCrypt Blog</a></p>
-				</section>
-				<section>
-
-					<ul class="icons alt">
-						<li><a href="https://x.com/OFiDCrypt" class="icon brands fa-x-twitter"><span
-									class="label">X</span></a></li>
-						<li><a href="https://youtube.com/@OFiDCrypt" class="icon brands fa-youtube"><span
-									class="label">YouTube</span></a></li>
-						<li><a href="https://www.tiktok.com/@Giddys_CA" class="icon brands alt fa-tiktok"><span
-									class="label">TikTok</span></a></li>
-						<li><a href="https://www.facebook.com/OFiDCrypt" class="icon brands alt fa-facebook-f"><span
-									class="label">Facebook</span></a></li>
-						<li><a href="https://linkedin.com/company/OFiDCrypt" class="icon brands alt fa-linkedin"><span
-									class="label">LinkedIn</span></a></li>
-					</ul>
-				</section>
-			</section>
-		</footer>
-
-		<!-- Copyright -->
-		<div id="copyright">
-			<ul>
-				<li><a href="../docs/main.html#docs-heading">Docs</a></li>
-				<li><a href="../discover.html">News & PR</a></li>
-				<li><a href="../pages/affiliate.html">Partners</a></li>
-				<li><a href="../pages/about.html">About</a></li>
-			</ul>
-			<ul>
-				<li>© OF<span class="i">i</span>DCrypt Digitized Retail 2026</li>
-			</ul>
-			<ul>
-				<li>Design: <a href="https://html5up.net">HTML5 UP</a></li>
-			</ul>
-			<ul>
-				<li><a href="../docs/privacy-policy.html">Privacy</a></li>
-			</ul>
-		</div>
-
-		<!-- Footer Extended Links Container -->
-		<div class="footer-extended-container">
-			<section class="footer-extended">
-				<h1 class="footer-left-aligned">
-					<span class="footer-small-heading">Partner Token Projects</span><br />
-				</h1>
-				<ul>
-					<li><a href="../kincommunity.html#one-kin">$ONE</a></li>
-					<li><a href="../kincommunity.html#one-kin">$KIN</a></li>
-					<li><a href="../kincommunity.html#token-partners">$DOBBY</a></li>
-					<li><a href="../kincommunity.html#token-partners">$DUNO</a></li>
-					<li><a href="../kincommunity.html#token-partners">$MYLO</a></li>
-					<li><a href="../kincommunity.html#token-partners">$CPT</a></li>
-					<li><a href="../kincommunity.html#token-partners">$SINU</a></li>
-				</ul>
-			</section>
-
-			<section class="footer-extended">
-				<h1 class="footer-left-aligned">
-					<span class="footer-small-heading">Affiliate Partnerships</span><br />
-				</h1>
-				<ul>
-					<li><a href="../pages/affiliate.html#kraken">Kraken</a></li>
-					<li><a href="../pages/affiliate.html#ledger">Ledger</a></li>
-				</ul>
-			</section>
-
-			<section class="footer-extended">
-				<h1 class="footer-left-aligned">
-					<span class="footer-small-heading">Tech Collab & Site Partners</span><br />
-				</h1>
-				<ul>
-					<li><a href="../pages/kinnected.html">GFDevSoft's Kinnected!</a></li>
-					<li><a href="../pages/affiliate.html#hvr">HVR Technologies</a></li>
-				</ul>
-			</section>
-
-			<section class="footer-extended">
-				<h1 class="footer-left-aligned">
-					<span class="footer-small-heading">Collab Communities</span><br />
-				</h1>
-				<ul>
-					<li><a href="../kincommunity.html">ONE Kin</a></li>
-					<li><a href="https://x.com/_WEB3M_">WEB3M</a></li>
-					<li><a href="https://x.com/theweb3family">The Web3 Family</a></li>
-				</ul>
-			</section>
-		</div>
-	</div><!-- End of wrapper -->
-
-	<!-- Bottom Nav -->
-	<nav class="bottom-nav">
-		<div class="nav-item" onclick="window.location.href='https://docs.ofidcrypt.com'">
-			<i class="fas fa-question-circle"></i>
-			<span>Ask Giddy</span>
-		</div>
-		<div class="nav-item" onclick="window.location.href='../shop.html'">
-			<i class="fas fa-shopping-bag"></i>Shop
-		</div>
-		<div class="nav-item" onclick="window.location.href='../game/app-play.html'">
-			<i class="fas fa-gamepad"></i>Play Blinko!
-		</div>
-		<div class="nav-item" onclick="window.location.href='../wallet.html'">
-			<i class="fas fa-wallet"></i>Wallet
-		</div>
-		<div class="nav-item" id="navPanelTrigger">
-			<i class="fas fa-bars"></i> Menu
-		</div>
-	</nav>
-
-	<!-- Scripts -->
-	<script src="../assets/js/ofid-main.js"></script>
-
+  <script src="/liquidity/core.js"></script>
 </body>
-
 </html>

@@ -399,7 +399,7 @@
     chatPanel() {
       const cfg = GB.CONFIG.chat;
       if (!cfg || !cfg.enabled || !GB.ChatScreen || !globalThis.GiddyChatCore) return null;
-      if (!this.chat) this.chat = new GB.ChatScreen(this, { url: cfg.url, enabled: true, onClose: () => {} });
+      if (!this.chat) this.chat = new GB.ChatScreen(this, { url: cfg.url, place: cfg.place, enabled: true, onClose: () => {} });
       return this.chat;
     }
 

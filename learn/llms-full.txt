@@ -66,7 +66,7 @@ A digital gift is a small amount of a token that comes with a product. You buy a
 
 | Token | What it is |
 | --- | --- |
-| [e𝕏PB, Bouncy Ball](/tokens/bouncy-ball) | The growth token, used for the digital gifts in Giddy's products. |
+| [Bouncy Ball (e𝕏PB)](/tokens/bouncy-ball) | The growth token, used for the digital gifts in Giddy's products. |
 | [GIDDY](/tokens/giddy-dollar) | A stable token priced in CAD from USDC. |
 | [CADG, GIDDY Gold](/tokens/cadg) | The partner token that sits beside GIDDY. |
 
@@ -446,7 +446,7 @@ e𝕏PB, GIDDY and CADG are the three Solana tokens behind every OFiDCrypt digit
 Three tokens on the Solana blockchain sit behind every OFiDCrypt digital gift. Contract addresses and listings are on each token's page.
 
 ::: cards
-### [e𝕏PB, Bouncy Ball](/tokens/bouncy-ball)
+### [Bouncy Ball (e𝕏PB)](/tokens/bouncy-ball)
 The Bouncy Ball growth token, used for the digital gifts in Giddy's products.
 
 ### [GIDDY](/tokens/giddy-dollar)
@@ -474,12 +474,12 @@ None of these tokens is legal tender, and none is issued or endorsed by the Bank
 
 Copycat tokens often use the same name. Before you swap for any OFiDCrypt token, compare its contract address with the one on its page here and on [Solscan](https://solscan.io).
 
-# e𝕏PB, Bouncy Ball
+# Bouncy Ball (EXPB)
 Source: https://docs.ofidcrypt.com/tokens/bouncy-ball
 
-e𝕏PB Bouncy Ball is OFiDCrypt's growth token on Solana, used for the digital gifts in Giddy's products.
+Bouncy Ball (EXPB) is OFiDCrypt's growth token on Solana, used for the digital gifts in Giddy's products.
 
-**e𝕏PB**, the Bouncy Ball, is OFiDCrypt's growth token on the Solana blockchain. It's the token used for the digital gifts in Giddy's products, and it's named for the magical bouncy ball at the heart of the Giddy Tales stories.
+**Bouncy Ball** (ticker e𝕏PB, written EXPB) is OFiDCrypt's growth token on the Solana blockchain. It's the token used for the digital gifts in Giddy's products, and it's named for the magical bouncy ball at the heart of the Giddy Tales stories.
 
 ## What it's for
 

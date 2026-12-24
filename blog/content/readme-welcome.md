@@ -4,6 +4,7 @@ description: "We connect you to the New Era of Day-to-Day Web3 Apps & Services; 
 date: 2026-06-11
 order: 4
 image: media/readme-welcome-1.webp
+share: media/share/readme-welcome.jpg
 source: https://blog.ofidcrypt.com/readme-welcome
 ---
 
