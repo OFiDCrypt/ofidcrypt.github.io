@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 87;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 88;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -267,23 +267,24 @@
     // shown (under the three home-screen numbers here), and what its ? button explains. Same words in every app; change them here only.
     //   phone    a guest, or the points module unplugged: the numbers are this phone's own and never join an account
     //   synced   signed in but offline: the account's numbers from the last sync (the time is added: "Last synced 4:20 PM")
-    //   pending  counted rounds played but not yet confirmed by the points engine
+    //   pending  counted rounds played but not yet confirmed by the points engine; pendingPoints names the points they earned on the phone ({n})
     //   help     the ? drawer: a bold first line (the label), then the explanation; signIn only shows when the host offers accounts
     syncNote: {
-      phone: 'This phone only', synced: 'Last synced', pending: 'Points pending',
+      phone: 'This phone only', synced: 'Last synced', pending: 'Points pending', pendingPoints: '{n} points pending',
       help: {
         title: 'Your scores',
         phone: 'These scores are kept on this phone. They do not count toward an account.',
         signIn: 'Create an account or sign in to sync.', signInButton: 'CREATE ACCOUNT OR SIGN IN',
         synced: 'These are your account\u2019s numbers from the last time it was online. They update when the phone is back online.',
         pending: 'Rounds played offline are sent when the phone is back online. Their points show once the server confirms them.',
+        pendingPoints: 'You played {rounds} offline. They are sent when the phone is back online, and their points are added once the server checks them. The daily limit can make the total a little lower.',
       },
       // The account line in Settings, as Trip Sheet's "This device" row: which points account is on this phone ({id} = the last 4 characters of its
       // public account id, never a key or token), and whether it is signed in and synced. Shown only when the host offers accounts.
       account: {
         title: 'Account ending {id}', none: 'No account yet',
         signedIn: 'Signed in and synced.', offline: 'Offline. This is the account as last synced{at}. It syncs again when the phone is back online.',
-        pending: 'Points pending.', copy: 'Tap to copy the full account ID.', copied: 'Account ID copied', copyFailed: 'Could not copy. Account ID: {full}',
+        pending: 'Points pending.', pendingPoints: '{n} points pending.', copy: 'Tap to copy the full account ID.', copied: 'Account ID copied', copyFailed: 'Could not copy. Account ID: {full}',
         guest: 'Scores stay on this phone. Play for points or sign in from the Account drawer to sync.',
       },
     },

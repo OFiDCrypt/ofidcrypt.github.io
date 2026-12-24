@@ -2,10 +2,12 @@
  * SYNC NOTE: says whose numbers a screen is showing. Shared with Trip Sheet and any partner app on the points engine, so it knows nothing about
  * Blinko: give it what the host knows and the words (CONFIG.syncNote), and it answers the short label and what its ? button explains.
  *
- *   GB.SyncNote.describe({ source, offline, syncedAt, pending, hasAccounts, now }, words)
+ *   GB.SyncNote.describe({ source, offline, syncedAt, pending, pendingPoints, hasAccounts, now }, words)
  *     source       'account' (the numbers come from a signed-in account) or 'phone' (this phone's own: a guest, or no points module plugged in)
  *     offline      true when an account's numbers are the last ones synced (no connection now); syncedAt = when, in ms
  *     pending      counted rounds played but not yet confirmed by the points engine (any number above 0 shows "Points pending")
+ *     pendingPoints  optional: the points those rounds earned on the phone; above 0 the label names them ("1,240 points pending") and the
+ *                  ? explains that the server confirms the real number. An app that does not pass it keeps "Points pending"
  *     hasAccounts  true when the host offers accounts (the points module is plugged in): the phone note then offers to create one or sign in
  *   -> null (nothing to say: an account, online, nothing waiting) or
  *      { label, kind, help: { title, headline, message, signIn: { line, button } | null } }
@@ -16,6 +18,9 @@
  */
 (function (GB) {
   'use strict';
+
+  const points = n => Math.round(+n).toLocaleString('en-US');
+  const rounds = n => `${n} round${+n === 1 ? '' : 's'}`;
 
   /** "4:20 PM" today, "Dec 18, 4:20 PM" on another day, in the phone's own clock style. */
   function when(at, now) {
@@ -34,7 +39,11 @@
     }
     const labels = [], lines = [];
     if (s.offline) { labels.push(s.syncedAt ? `${w.synced} ${when(s.syncedAt, s.now)}` : w.synced); lines.push(h.synced); }
-    if (+s.pending > 0) { labels.push(w.pending); lines.push(h.pending); }
+    if (+s.pending > 0) {
+      const pts = +s.pendingPoints > 0 && w.pendingPoints;
+      labels.push(pts ? w.pendingPoints.replace('{n}', points(s.pendingPoints)) : w.pending);
+      lines.push(pts && h.pendingPoints ? h.pendingPoints.replace('{rounds}', rounds(s.pending)) : h.pending);
+    }
     if (!labels.length) return null;
     return { kind: s.offline ? 'synced' : 'pending', label: labels.join('  \u00b7  '), help: { title: h.title, headline: labels[0], message: lines.join(' '), signIn: null } };
   }
@@ -50,7 +59,7 @@
     const w = (words || (GB.CONFIG && GB.CONFIG.syncNote) || {}).account || {}, p = profile && profile.id ? profile : null;
     if (!p) return { title: w.none, body: w.guest };
     const body = [p.offline ? String(w.offline || '').replace('{at}', p.syncedAt ? ` ${when(p.syncedAt, now)}` : '') : w.signedIn];
-    if (+p.pending > 0) body.push(w.pending);
+    if (+p.pending > 0) body.push(+p.pendingPoints > 0 && w.pendingPoints ? w.pendingPoints.replace('{n}', points(p.pendingPoints)) : w.pending);
     if (w.copy) body.push(w.copy);   // the full id is public (never a key or token): tap the line to copy it, to compare accounts between apps
     return { title: String(w.title || '').replace('{id}', short(p.id)), body: body.join(' '), id: p.id };
   }
