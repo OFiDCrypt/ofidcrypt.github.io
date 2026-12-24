@@ -52,7 +52,7 @@ const capRuntime = path.join(__dirname, 'node_modules', '@capacitor', 'core', 'd
 // BLINKO_NO_CAP_RUNTIME=1 is only for the game's tests on a machine without packages (tests/mobile.test.js); a real app build always needs it.
 if (fs.existsSync(capRuntime)) { fs.copyFileSync(capRuntime, path.join(nativeOut, 'capacitor.js')); files++; }
 else if (process.env.BLINKO_NO_CAP_RUNTIME !== '1') throw new Error('missing node_modules/@capacitor/core: run npm install (or npm ci) in mobile/ first');
-['secure-store.js', 'blinko-native.js', 'start-game.js'].forEach(n => { fs.copyFileSync(path.join(__dirname, 'native', n), path.join(nativeOut, n)); files++; });
+['secure-store.js', 'blinko-native.js', 'app-links.js', 'start-game.js'].forEach(n => { fs.copyFileSync(path.join(__dirname, 'native', n), path.join(nativeOut, n)); files++; });
 const indexPath = path.join(out, 'index.html');
 const indexText = fs.readFileSync(indexPath, 'utf8');
 const mainTag = '<script src="src/main.js"></script>';
@@ -62,6 +62,7 @@ fs.writeFileSync(indexPath, indexText.replace(mainTag, [
   '<script src="native/capacitor.js"></script>',
   '<script src="native/secure-store.js"></script>',
   '<script src="native/blinko-native.js"></script>',
+  '<script src="native/app-links.js"></script><!-- Dec 24: Android App Link hand-offs from Trip Sheet -->',
   '<script src="native/start-game.js"></script><!-- starts src/main.js -->',
 ].join('\n')));
 

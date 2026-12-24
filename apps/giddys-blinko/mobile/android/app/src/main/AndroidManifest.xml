@@ -25,6 +25,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Dec 24: Android App Link. Trip Sheet's "Open in browser" (https://blinko.giddys.ca/#signin=CODE) and "Link Giddy's Blinko"
+                 (#link=TOKEN) open this app when it is installed; native/app-links.js hands the code or token to the game.
+                 Android checks https://blinko.giddys.ca/.well-known/assetlinks.json (apps/giddys-blinko/.well-known/assetlinks.json)
+                 for this package and the Play app signing key's SHA-256 before it sends links here. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="blinko.giddys.ca" />
+            </intent-filter>
+
         </activity>
 
         <provider

@@ -97,3 +97,14 @@ On your own computer instead of Codemagic: put `storeFile`, `storePassword`, `ke
 ## Not in the repo, ever
 Signing keys, certificates, provisioning profiles, keystores, `google-services.json`, `.env` files. They live only in Codemagic's settings
 or GitHub's repository secrets.
+
+## Opening from Trip Sheet (Android App Link, Dec 24)
+Trip Sheet's "Open in browser" opens `https://blinko.giddys.ca/#signin=<code>` (and "Link Giddy's Blinko" `#link=<token>`). With this
+build installed, Android opens those links in the app, and `native/app-links.js` hands the code or token to the game (only
+`https://blinko.giddys.ca/` addresses, only those two hand-offs). Android only does this once the site vouches for the app:
+1. In Play Console: Test and release > App integrity > App signing, copy the **SHA-256 certificate fingerprint** of the app signing key.
+2. Put it in `apps/giddys-blinko/.well-known/assetlinks.json` in place of `PLAY_APP_SIGNING_SHA256_FROM_PLAY_CONSOLE`
+   (keep the colons; a debug or upload key's fingerprint can be added as a second entry in the list for testing).
+3. Once merged and live, https://blinko.giddys.ca/.well-known/assetlinks.json must answer with that file. Android checks it when the app is
+   installed or updated; Settings > Apps > Giddy's Blinko > Open by default should then show blinko.giddys.ca as verified.
+iOS needs Associated Domains (paid Apple Developer account) and an apple-app-site-association file: not done yet.
