@@ -48,7 +48,7 @@ const PRIVACY_MENU = [
   ['Home', 'https://www.ofidcrypt.com/', 'OFiDCrypt home'],
   ["Giddy's", 'https://giddys.ca/'],
   ['Shop', 'https://shop.giddys.ca/', "Giddy's Shop"],
-  ['Blinko', 'https://blinko.giddys.ca/', "Giddy's Blinko"],
+  ['Blinko', 'https://giddys.ca/blinko', "Giddy's Blinko"],
   ['PDF', '/docs/files/privacy-policy-1-0-0.pdf', 'Download the PDF'],
 ];
 
