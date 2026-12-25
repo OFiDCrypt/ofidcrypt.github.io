@@ -395,7 +395,7 @@
         }
         // test pages only (*.pages.dev): the player id, so it can go on the engine's award list
         const testPage = typeof location !== 'undefined' && /\.pages\.dev$/.test(location.hostname || '');
-        if (testPage && profile.playerId && !profile.guest) buttons.push({ name: 'none', label: `PLAYER ID ${profile.playerId}`, on: false });
+        if (testPage && profile.playerId && !profile.guest) buttons.push({ name: 'player-id', label: `PLAYER ID \u2026${String(profile.playerId).slice(-4)}  (TAP TO COPY)`, on: false });
         if (profile.canShareRank) buttons.push({ name: 'share-rank', label: 'SHARE MY RANK', on: false });   // the host draws the picture and opens the share sheet
         if (profile.canDelete) buttons.push({ name: 'delete-account', label: 'DELETE ACCOUNT', on: false });
         buttons.forEach((b, i) => {
