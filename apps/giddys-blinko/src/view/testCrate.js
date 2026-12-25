@@ -103,7 +103,12 @@
     const q = new URLSearchParams((globalThis.location || {}).search || ''), shot = q.get('shot');
     if (!shot) return;
     const later = (ms, fn) => scene.time.delayedCall(ms, fn);
-    if (shot === 'round') { later(1500, () => scene.startRound()); return; }
+    if (shot === 'round') {   // ?end=<seconds>: the round ends there as lost (a practice round, never sent), so the end screens show
+      later(1500, () => scene.startRound());
+      const end = Number(q.get('end'));
+      if (end > 0) later(1500 + end * 1000, () => { const w = scene.world; if (w.status === 'playing') { w.lost = w.maxLost; w.checkEnd(); } });
+      return;
+    }
     const held = q.get('held') !== '0';
     scene.bridge.setProfile({ id: 'test-shot', name: 'Tester', canAwardWallet: true, canWallet: true,
       awardCards: held ? [{ id: 'test-award', card: 'golden-giddy', network: 'devnet', status: 'sent', edition: 3, of: 10, canReturn: true }] : [],
