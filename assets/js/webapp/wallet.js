@@ -321,10 +321,11 @@ function renderChange(symbol) {
         el.title = 'No 24 h change from the price sources yet';
         return;
     }
-    el.textContent = `${change > 0 ? '+' : ''}${change.toFixed(2)}%`;
+    const shown = Number(change.toFixed(2)) || 0; // so a tiny drop reads 0.00%, not -0.00%
+    el.textContent = `${shown > 0 ? '+' : ''}${shown.toFixed(2)}%`;
     el.title = 'Change in the last 24 hours';
-    if (change > 0) el.classList.add('up');
-    else if (change < 0) el.classList.add('down');
+    if (shown > 0) el.classList.add('up');
+    else if (shown < 0) el.classList.add('down');
 }
 
 // ====================== BASIC PAGE FUNCTIONS ======================
