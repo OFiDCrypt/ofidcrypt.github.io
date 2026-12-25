@@ -1,14 +1,12 @@
 // Checks functions/_middleware.js with a stand-in for Cloudflare's asset server.
 // Run: node cloudflare/host-routing.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 
-// The repo's package.json says CommonJS, but Pages Functions are ES modules: load a copy as .mjs.
-const copy = join(mkdtempSync(join(tmpdir(), 'hosts-')), 'middleware.mjs');
-writeFileSync(copy, readFileSync(new URL('../functions/_middleware.js', import.meta.url)));
-const { onRequest, plan, siteFor, tagsFor, robotsFor, sitemapFor, SITES, isAdminPath, accessCheck, resetAccessKeyCache } = await import(copy);
+import { loadMiddleware } from './load-middleware.mjs';
+
+// The repo's package.json says CommonJS, but Pages Functions are ES modules: load-middleware.mjs loads a copy.
+const { onRequest, plan, siteFor, tagsFor, robotsFor, sitemapFor, SITES, isAdminPath, accessCheck, resetAccessKeyCache } = await loadMiddleware();
 
 // Pretend build: a few files, and Pages' habit of redirecting /x/index.html to /x/ and serving /shop for shop.html.
 const FILES = new Set(['/', '/shop', '/wallet', '/assets/js/webapp/wallet.js', '/tokens', '/brands/ofidcrypt/brand.css', '/apps/giddys-blinko/', '/apps/giddys-blinko/src/main.js', '/apps/giddys-blinko/sw.js', '/favicon.png', '/giddys/',
@@ -51,7 +49,7 @@ const checks = [
   ['https://cadgold.ca/brands/ofidcrypt/brand.css', 200, 'file /brands/ofidcrypt/brand.css'],
   ['https://www.cadgold.ca/', 301, null],
   ['https://www.ofidcrypt.com/', 200, 'file /'],
-  ['https://www.ofidcrypt.com/shop', 200, 'file /shop'],
+  ['https://www.ofidcrypt.com/brands/ofidcrypt/brand.css', 200, 'file /brands/ofidcrypt/brand.css'], // pages opened on the wrong domain: page-homes.test.mjs
   ['https://ofidcrypt-github-io.pages.dev/', 200, 'file /'],
   ['https://blinko.giddys.ca/nothing-here', 404, null],
   ['https://docs.ofidcrypt.com/', 200, 'file /learn/'],
