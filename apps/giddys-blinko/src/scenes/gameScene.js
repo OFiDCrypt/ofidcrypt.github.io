@@ -80,6 +80,7 @@
       this.world.reset(this.bridge.peekSeed());   // scenery is visible behind the menu
       this.showMenu();
       this.warmLater();   // preload "idle": the other characters load once the home screen is still
+      if (GB.testShot) GB.testShot(this);
       this.bridge.markReady();   // the intro may lift now: the pictures are loaded and the home screen is drawn
     }
 
