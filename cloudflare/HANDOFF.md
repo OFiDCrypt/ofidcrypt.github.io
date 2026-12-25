@@ -176,4 +176,5 @@ Auto-renew on giddysblinko.com and giddysblinko.ca was turned off on purpose: Gi
 - `node cloudflare/host-routing.test.mjs` (37 checks: routing, redirects, robots, sitemaps, tags, shop prices).
 - `node cloudflare/page-homes.test.mjs` (every page on every domain lands at its home, tags, noindex headers, sitemaps, robots.txt).
 - Every test here loads the middleware through `cloudflare/load-middleware.mjs`, which copies it with the files it imports.
+- On a pages.dev preview, add `?_as=giddys.ca` (or any domain in SITES, or www.ofidcrypt.com) to see that domain's rules: redirects, tags, sitemap. Only on pages.dev, never for admin.giddys.ca.
 - `npm run build:cloudflare`, then `npx wrangler pages dev dist`, opening each domain as the Host header.

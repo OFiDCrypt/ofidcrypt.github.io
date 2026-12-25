@@ -383,10 +383,27 @@ export function homeFor(request, res, url, sitePath) {
   return homeRedirect(url, sitePath);
 }
 
+// ---------- trying another domain on a preview ----------
+// A pages.dev preview can't be opened as giddys.ca or www.ofidcrypt.com, so the per-domain rules (page homes, tags,
+// sitemaps) can't be seen there. On a pages.dev address only, ?_as=<domain> serves the request as that domain would:
+//   https://seo-page-homes.giddys-ofidcrypt.pages.dev/tokens?_as=www.ofidcrypt.com  ->  301 to https://giddys.ca/tokens
+// A redirect then lands on the real (live) domain. Never for the admin address. Real domains ignore _as.
+export function previewAs(url) {
+  if (!url.hostname.toLowerCase().endsWith('.pages.dev')) return null;
+  const as = String(url.searchParams.get('_as') || '').toLowerCase();
+  if (!as || as === ADMIN_HOST || !(Object.hasOwn(SITES, as) || as === MAIN_HOST)) return null;
+  const to = new URL(url);
+  to.hostname = as;
+  to.searchParams.delete('_as');
+  return to;
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const host = url.hostname.toLowerCase().replace(/\.$/, '');
-  return withSearchHeaders(withSecurityHeaders(await route(context), host, url.pathname), host, url.pathname);
+  const as = previewAs(url);
+  const ctx = as ? { ...context, request: new Request(as.toString(), context.request) } : context;
+  return withSearchHeaders(withSecurityHeaders(await route(ctx), host, url.pathname), host, url.pathname);
 }
 
 async function route({ request, env, next }) {

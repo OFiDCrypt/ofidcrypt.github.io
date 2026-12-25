@@ -153,6 +153,15 @@ for (const host of HOSTS) {
   }
 }
 
+// ---------- previews: ?_as=<domain> on pages.dev only ----------
+eq((await hop('https://seo-page-homes.giddys-ofidcrypt.pages.dev/tokens?_as=www.ofidcrypt.com')).location, 'https://giddys.ca/tokens', 'preview as www sends tokens home');
+eq((await hop('https://seo-page-homes.giddys-ofidcrypt.pages.dev/pages/about?_as=giddys.ca&ref=1')).location, 'https://www.ofidcrypt.com/pages/about?ref=1', 'preview as giddys.ca, other query kept');
+eq((await hop('https://seo-page-homes.giddys-ofidcrypt.pages.dev/tokens?_as=giddys.ca')).status, 200, 'preview as giddys.ca serves its own page');
+eq((await hop('https://seo-page-homes.giddys-ofidcrypt.pages.dev/tokens?_as=giddys.ca')).robots, 'noindex', 'preview keeps noindex');
+eq((await hop('https://seo-page-homes.giddys-ofidcrypt.pages.dev/?_as=admin.giddys.ca')).status, 200, 'never the admin address');
+eq((await hop('https://seo-page-homes.giddys-ofidcrypt.pages.dev/tokens?_as=example.com')).status, 200, 'unknown domain ignored');
+eq((await hop('https://giddys.ca/pages/about?_as=www.ofidcrypt.com')).location, 'https://www.ofidcrypt.com/pages/about?_as=www.ofidcrypt.com', 'real domains ignore _as');
+
 // ---------- canonical tags name the home ----------
 const canon = (host, path, sitePath) => M.tagsFor(M.siteFor(host), host, path, sitePath).canonical;
 eq(canon('giddys.ca', '/blinko'), 'https://giddys.ca/blinko', 'giddys.ca/blinko is Giddy\'s (was www.ofidcrypt.com/blinko)');
