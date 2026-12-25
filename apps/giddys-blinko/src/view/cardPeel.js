@@ -8,8 +8,8 @@
 (function (GB) {
   'use strict';
 
-  const ART = 750, BALL = { x: 107, y: 918, r: 55 }, STRIP = { x0: 60, x1: 692, y0: 858, y1: 982 }, HOLD_MS = 180, DONE_AT = 0.7;
-  const RING = 47, TOP = 886, BOTTOM = 956, FOLD = 0.55;   // the sticker's outline: the ball's ring, then the strip; the flap looks this much shorter than what came off
+  const ART = 750, BALL = { x: 110.5, y: 919.5, r: 55 }, STRIP = { x0: 60, x1: 692, y0: 858, y1: 982 }, HOLD_MS = 180, DONE_AT = 0.7;
+  const RING = 46.5, TOP = 886, BOTTOM = 956, FOLD = 0.55;   // the sticker's outline: the ball's ring, then the strip; the flap looks this much shorter than what came off
 
   /** Top and bottom of the sticker at x (card units), or null outside it: the round end, then the strip. */
   function edge(x) {
