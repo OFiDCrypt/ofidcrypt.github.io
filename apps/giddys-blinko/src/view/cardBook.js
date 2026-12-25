@@ -126,7 +126,7 @@
         GB.ui.coverRect(this.scene, theme.colors.menuDim, 0.97),
         this.text(width / 2, 44, 'Card collection', { fontSize: '30px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 }),
         this.text(width / 2, 80, many ? `${pg.name}  \u00b7  ${have} / ${kinds.length} collected` : `${have} / ${kinds.length} collected`, { fontSize: '16px' }),
-        this.text(width / 2, many ? 126 : 108, pg.wallet ? (kinds.some(k => this.returnable(k)) ? 'Originals are rare and drop now and then in rounds. Tap a card to look closer, or press and hold it to return it to the vault.' : 'Originals are rare and drop now and then in rounds. Tap one you own to look closer.')
+        this.text(width / 2, many ? 126 : 108, pg.wallet ? (kinds.some(k => this.returnable(k)) ? 'Originals are rare and drop now and then in rounds. Press and hold a card to return it to the vault.' : 'Originals are rare and drop now and then in rounds. Tap one you own to look closer.')
           : many ? 'Cards drop from chests. Swipe for more. Tap one you own to look closer.' : 'Cards drop from chests. Tap one you own to look closer.', { fontSize: '12px', wordWrap: { width: 300 } }),
       ];
       if (many) {   // the page dots, as in the Help guide
