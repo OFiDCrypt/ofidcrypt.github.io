@@ -109,7 +109,8 @@ async function performSwap(inputMint, outputMint, rawAmount) {
     } catch (error) {
         throw new Error('The swap may have gone through. Please check your wallet before trying again.');
     }
-    if (!result.success) throw new Error(result.error || 'The swap did not go through');
+    // status is Jupiter's own word, which the server passes on for every router
+    if (result.status !== 'Success') throw new Error(result.error || 'The swap did not go through');
     return { success: true, txid: result.signature, router: order.router === 'okx' ? 'OKX' : 'Jupiter' };
 }
 
