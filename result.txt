@@ -1,0 +1,22 @@
+ok 01-blinko-gift-golden-giddy
+ok 02-blinko-after-collect-test-copy
+ok 03-blinko-gift-hero-320
+ok 04-blinko-after-collect-320
+ok 05-gifts-top
+ok 06-gifts-picker-disc
+ok 07-gifts-form-filled
+ok 08-gifts-preview
+ok 09-gifts-confirm
+ok 10-gifts-list
+gifts page wider than the screen: false
+ok 11-players
+11-players page wider than the screen: false
+ok 12-players-320
+12-players-320 page wider than the screen: false
+copied: p_Dk8sQz2LmV7xRt4C
+ok 13-players-wide-copied
+ok 14-players-search-disc
+ok 15-control-tester-picker
+ok 16-status-websites-folded
+ok 17-status-websites-open
+ok 00-admin-home
