@@ -214,8 +214,14 @@ export function mount({ anchor, fetch } = {}) {
     const tabs = anchor ? anchor.getBoundingClientRect().height : 0;
     // The drawer rests on the nav; the keyboard covers the nav too, so it lifts by what is covered beyond the nav.
     el.style.setProperty("--lift", (keyboard ? Math.max(0, Math.round(covered - tabs)) : 0) + "px");
-    if (keyboard) el.style.setProperty("--room", Math.max(160, room - 12) + "px"); // a little gap under the top of the view
-    else el.style.removeProperty("--room");
+    if (keyboard) {
+      // Fit between the site's header (when it shows at the top of what can be seen) and the keyboard, with a small gap,
+      // so the drawer's own header (Ask Giddy, Online) is never tucked under the site's.
+      const seenTop = innerHeight - covered - room;
+      const head = document.querySelector(".header")?.getBoundingClientRect();
+      const top = Math.max(seenTop, head && head.bottom > seenTop ? head.bottom : seenTop) + 8;
+      el.style.setProperty("--room", Math.max(160, Math.round(innerHeight - covered - top)) + "px");
+    } else el.style.removeProperty("--room");
   };
   const pinKeys = async () => {
     if (pin || !open) return;
