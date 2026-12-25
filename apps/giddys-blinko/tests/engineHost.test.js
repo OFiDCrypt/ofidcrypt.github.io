@@ -879,6 +879,33 @@ test('LINK A WALLET follows the engine\'s NFT card switch: shown where /v1/me ca
   assert.equal(game.profile.cards['golden-giddy'], undefined, 'and no wallet card in the count');
 });
 
+test('a wallet card counts the real one (1.0) and test copies (Testnet) apart, and both show: one of each is 2 (Madden, Dec 25)', async () => {
+  const E = fakeEngine(); let held = { real: ['golden-giddy'], test: 1 };
+  const base = E.fetch;
+  E.fetch = async (url, init) => {
+    const r = await base(url, init);
+    if (!/\/v1\/(me|players|auth\/)/.test(url)) return r;
+    const body = await r.json();
+    const me = body.me || body;
+    if (me && me.profile) {
+      me.wallets = []; me.awardWallet = 'W';
+      me.awardCards = Array.from({ length: held.test }, (_, i) => ({ id: `a${i}`, card: 'golden-giddy', network: 'devnet', status: 'sent', edition: i + 3, of: 10, canReturn: true }));
+      me.realCards = held.real; me.walletCards = held.real.length || held.test ? ['golden-giddy'] : [];
+    }
+    return { ok: r.ok, status: r.status, json: async () => body };
+  };
+  const { game, host } = make({ E, opts: { client: 'web' } });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  await host.api.refreshMe(); await settle();
+  assert.equal(game.profile.cards['golden-giddy'], 2, 'the real one and a test copy');
+  assert.deepEqual(game.profile.walletSplit['golden-giddy'], { real: 1, test: 1 });
+  held = { real: ['golden-giddy'], test: 0 }; await host.api.refreshMe(); await settle();
+  assert.deepEqual(game.profile.walletSplit['golden-giddy'], { real: 1, test: 0 }, 'test copy sent back: the real one stays');
+  assert.equal(game.profile.cards['golden-giddy'], 1);
+  held = { real: [], test: 0 }; await host.api.refreshMe(); await settle();
+  assert.equal(game.profile.cards['golden-giddy'], undefined, 'neither held: gone from the count');
+});
+
 test('an Original on the engine\u2019s ticket goes to the round; the catch goes back with round_ended, and no message pops up after it (Madden, Dec 25)', async () => {
   const E = fakeEngine();
   const { game, host, ui } = make({ E });
