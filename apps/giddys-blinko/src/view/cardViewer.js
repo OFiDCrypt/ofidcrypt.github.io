@@ -69,6 +69,8 @@
       // Under a finger the card leans in 3D (both sides), and its face shines; the panel's light leans with it.
       this.tilt = GB.CardTilt ? GB.CardTilt.attach(scene, this.card) : null;
       if (this.tilt) { if (this.strip.image) this.tilt.wrap(this.strip.image); this.objects.push(this.tilt.shine(this.keyFor('face'), kind.holoY), ...this.tilt.rainbow(this.keyFor('face'))); }
+      // A wallet card's strip peels off (press and hold the round badge, drag right): the printed panel under it (cardPeel.js).
+      this.peel = GB.CardPeel ? GB.CardPeel.attach(scene, this.card, kind, { depth: 16, faceKey: this.keyFor('face') }) : null;
 
       this.shade.on('pointerdown', p => this.down(p));
       this.shade.on('pointermove', p => this.move(p));
@@ -432,6 +434,7 @@
     }
 
     close() {
+      if (this.peel) { this.peel.destroy(); this.peel = null; }
       if (this.over) return;
       this.over = true;
       const scene = this.scene;
@@ -486,6 +489,9 @@
       if (this.over) return;
       this.armIdle();
       this.pts[p.id] = { sx: p.x, sy: p.y, x: p.x, y: p.y, wx: p.worldX, wy: p.worldY, t: Date.now(), noSwipe: false };
+      if (this.peel && this.side === 'face' && !this.busy && !this.pinch && this.fingers().length === 1 && this.peel.grab(p.worldX, p.worldY)) {
+        this.pts[p.id].noSwipe = true; this.pts[p.id].peel = true; if (this.tilt) this.tilt.rest(true); return;   // this finger peels the strip
+      }
       if (this.fingers().length === 2 && !this.busy && (this.turned || this.side === 'face')) {
         this.fingers().forEach(f => { f.noSwipe = true; });
         this.scene.tweens.killTweensOf(this.state);
@@ -499,6 +505,7 @@
       const f = this.pts[p.id];
       if (!f) return;
       f.x = p.x; f.y = p.y; f.wx = p.worldX; f.wy = p.worldY;
+      if (f.peel) { this.peel.drag(p.worldX, p.worldY); return; }
       const nowT = Date.now(); (f.h = f.h || []).push([p.x, nowT]); while (f.h.length > 2 && nowT - f.h[0][1] > 120) f.h.shift();   // the last ~100 ms of the finger, for the flick speed
       if (this.pinch && this.fingers().length >= 2) {
         const ratio = this.spread() / this.pinch.d0, k = this.pinch.u0 >= 0.5 ? 2 : 1;
@@ -512,6 +519,7 @@
       const f = this.pts[p.id];
       if (!f) return;
       delete this.pts[p.id];
+      if (f.peel) { this.peel.release(); this.armIdle(); return; }
       this.followLight();
       this.armIdle();
       if (this.pinch) {   // a pinch ends when the first finger lifts: it settles on whichever end is nearer to where it was heading
