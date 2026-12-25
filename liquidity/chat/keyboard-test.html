@@ -7,10 +7,13 @@
   <title>Ask Giddy keyboard test (preview only)</title>
   <script>
     // Preview-only test page: a stand-in phone keyboard, since a computer browser has none.
+    // no ?kb       the phone's own keyboard (try it on a real phone)
     // ?kb=android  a fake navigator.virtualKeyboard (what Chrome on Android offers)
     // ?kb=iphone   no keyboard API, a fake visualViewport that shrinks (what Safari on an iPhone does)
     (() => {
-      const mode = new URLSearchParams(location.search).get("kb") || "android";
+      const mode = new URLSearchParams(location.search).get("kb") || "real";
+      window.kbMode = mode;
+      if (mode === "real") return;
       const K = 330; // a phone keyboard's height in CSS pixels (Galaxy S25 Gboard, about)
       const T = () => { const l = {}; return { addEventListener(t, f) { (l[t] ||= new Set()).add(f); }, removeEventListener(t, f) { l[t]?.delete(f); }, fire(t) { for (const f of l[t] || []) f(new Event(t)); } }; };
       let up = false;
@@ -28,12 +31,11 @@
       };
       document.addEventListener("focusin", (e) => { if (e.target.matches("input")) setTimeout(() => show(true), 60); });
       document.addEventListener("focusout", (e) => { if (e.target.matches("input")) setTimeout(() => show(false), 60); });
-      window.kbMode = mode;
     })();
   </script>
-  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
-  <link rel="stylesheet" href="/liquidity/core.css">
-  <link rel="stylesheet" href="/liquidity/tabs.css">
+  <link rel="stylesheet" href="../../brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="../core.css">
+  <link rel="stylesheet" href="../tabs.css">
   <style>
     #fakeKb { position: fixed; left: 0; right: 0; bottom: 0; height: 330px; z-index: 99999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #d6d8de; color: #333; font: 600 18px system-ui; }
     #fakeKb b { font-weight: 400; font-size: 13px; }
@@ -61,8 +63,18 @@
     <a href="#" aria-label="Cash Wheel" title="Cash Wheel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7"/></svg></a>
   </nav>
   <div id="fakeKb">Keyboard (stand-in)<b></b></div>
-  <script>document.getElementById("mode").textContent = "Mode: " + (window.kbMode === "android" ? "Chrome on Android (keyboard API)" : "iPhone (visible area)");</script>
-  <script src="/liquidity/core.js"></script>
-  <script src="/liquidity/ask-giddy.js" defer></script>
+  <script>document.getElementById("mode").textContent = "Mode: " + ({ real: "this phone's own keyboard", android: "stand-in Chrome on Android (keyboard API)", iphone: "stand-in iPhone (visible area)" })[window.kbMode];</script>
+  <script src="../core.js"></script>
+  <script type="module">
+    // The same switch as liquidity/ask-giddy.js, with paths that work from any copy of the site
+    const link = document.querySelector(".tabs [data-ask-giddy]");
+    link.removeAttribute("href");
+    let chat = null;
+    link.addEventListener("click", async (e) => {
+      e.preventDefault();
+      chat ??= (await import("./site-panel.js")).mount({ anchor: link.closest(".tabs") });
+      chat.isOpen() ? chat.close() : chat.open();
+    });
+  </script>
 </body>
 </html>
