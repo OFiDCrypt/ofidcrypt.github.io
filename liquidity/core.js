@@ -87,6 +87,29 @@
     }, true);
   }
 
+  // ---------- Page lock: the page behind an open panel never scrolls (all panels, one place) ----------
+  // Every panel that covers the page (the menu, the Ask Giddy chat, the shop's sheets, the wallet's sheets, docs search)
+  // puts body.is-locked on while it is open. overflow: hidden alone doesn't stop an iPhone: Safari still scrolls the page
+  // under a finger, its bars grow and shrink, and fixed panels such as the chat drawer jump and flicker (Madden, Dec 25).
+  // So while the class is on, a finger or wheel only scrolls something inside the page that can itself scroll (the chat's
+  // messages, a sheet's body, a photo strip); everything else is held still. The page keeps its place, nothing is moved
+  // or re-laid out, and panels that toggle the class need no change. core.css adds the html side (overflow, overscroll).
+  {
+    const locked = () => document.body.classList.contains("is-locked");
+    // Is there something between the touch and the page that can scroll on its own?
+    const canScroll = (t) => {
+      for (let el = t instanceof Element ? t : t?.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+        const s = getComputedStyle(el);
+        if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) return true;
+        if (/(auto|scroll)/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 1) return true;
+      }
+      return false;
+    };
+    const hold = (e) => { if (locked() && e.cancelable && !canScroll(e.target)) e.preventDefault(); };
+    document.addEventListener("touchmove", hold, { passive: false });
+    document.addEventListener("wheel", hold, { passive: false });
+  }
+
   const items = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((entries) => {

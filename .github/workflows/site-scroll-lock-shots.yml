@@ -1,0 +1,41 @@
+# Phone pictures of the page lock behind an open panel (side branch site-scroll-lock only).
+# Pushes the pictures to the branch site-scroll-lock-shots. Nothing here builds or publishes the site.
+name: Site page lock pictures
+on:
+  push:
+    branches: [site-scroll-lock]
+    paths: ['liquidity/core.js', 'liquidity/core.css', 'liquidity/chat/**', '.github/shots/site-scroll-lock.js', '.github/workflows/site-scroll-lock-shots.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: redesign
+          path: before
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures at 390 and 320 px
+        run: |
+          (python3 -m http.server 8137 >/tmp/after.log 2>&1 &)
+          (cd before && python3 -m http.server 8138 >/tmp/before.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node .github/shots/site-scroll-lock.js http://localhost:8137 http://localhost:8138 /tmp/shots | tee /tmp/r.txt
+          echo "::notice title=pictures::$(grep -c '^ok' /tmp/r.txt) ok; $(grep -c '^FAIL' /tmp/r.txt) failed"
+      - name: Push the pictures to site-scroll-lock-shots
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b site-scroll-lock-shots && cp /tmp/r.txt result.txt || true
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" site-scroll-lock-shots
