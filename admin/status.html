@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>System status • Admin</title>
+  <!-- admin.giddys.ca/status (Madden, Dec 25): a live check of every service: the websites, Cloudflare (Pages, Workers, R2, D1, KV,
+       domains, the admin sign-in), Railway, Codemagic builds and the outside services the bot leans on. Read-only: it changes
+       nothing. The list of checks is cloudflare/functions-lib/status-checks.js; functions/admin/api/status.js runs them.
+       Code: admin/status.js. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="https://giddys.ca/">Giddy's</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / System status</p>
+      <h1>System status</h1>
+      <p>A live check of every site and service. Looking changes nothing.</p>
+      <div class="admin-summary" id="summary"></div>
+      <div class="admin-row"><button class="btn btn-primary" id="again" type="button">Check again</button><span id="status" class="admin-status" role="status">Checking…</span></div>
+    </section>
+    <div id="groups"></div>
+    <section class="admin-card admin-card-quiet">
+      <h2>Keys for more detail</h2>
+      <p class="admin-sub">Optional. Each one goes in Cloudflare Pages settings for giddys-ofidcrypt (Production, as a secret), never in a chat or the repo. The page shows only whether it is set.</p>
+      <div id="keys" class="admin-keys"></div>
+    </section>
+  </main>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/status.js"></script>
+</body>
+</html>

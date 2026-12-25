@@ -48,3 +48,75 @@
 .admin-dialog h3 { margin: 0 0 8px; }
 .admin-dialog p { color: var(--ink-soft); white-space: pre-line; word-break: break-word; }
 .admin-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+/* ---- Shared by the trivia setup and system status pages (Dec 25) ---- */
+.admin-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.admin-actions { margin: 4px 0 14px; }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--ink-muted); }
+.admin-label { font-size: 13px; color: var(--ink-muted); margin: 12px 0 6px; }
+.admin-field { display: grid; gap: 6px; font-size: 13px; color: var(--ink-muted); }
+.admin-field .admin-input { flex: none; width: 100%; color: var(--ink); }
+.admin-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 10px 0 14px; }
+.admin-textarea { width: 100%; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; margin-bottom: 10px; }
+.admin-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.admin-chip span { display: inline-block; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; cursor: pointer; }
+.admin-chip input:checked + span { background: color-mix(in srgb, var(--brand) 22%, transparent); border-color: var(--brand); }
+.admin-chip input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
+.admin-toggle-sm .admin-switch { width: 36px; height: 22px; }
+.admin-toggle-sm .admin-switch::after { width: 16px; height: 16px; }
+.admin-toggle-sm input:checked + .admin-switch::after { transform: translateX(14px); }
+
+/* trivia: quizzes and questions */
+.admin-quizzes { display: grid; gap: 10px; }
+.admin-quiz { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.admin-quiz.is-off { opacity: .6; }
+.admin-quiz.is-open { opacity: 1; border-color: color-mix(in srgb, var(--brand) 60%, var(--line)); }
+.admin-quiz-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.admin-quiz-name { flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: var(--ink); font: inherit; cursor: pointer; padding: 0; }
+.admin-quiz-name strong { display: block; font-size: 16px; }
+.admin-quiz-name span { font-size: 13px; color: var(--ink-muted); }
+.admin-quiz-body { padding: 0 14px 14px; border-top: 1px solid var(--line); }
+.admin-qs { display: grid; gap: 8px; margin: 12px 0; }
+.admin-q { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-strong); }
+.admin-q.is-off { opacity: .55; }
+.admin-q-top { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.admin-q-top strong { font-size: 15px; line-height: 1.35; }
+.admin-q-answers { margin: 6px 0 0; font-size: 13px; color: var(--ink-muted); }
+.admin-q-answers .is-right { color: #7cf0a8; font-weight: 600; }
+.admin-q-note { margin: 4px 0 0; font-size: 12px; color: var(--ink-muted); }
+.admin-q-btns { margin-top: 6px; gap: 4px; }
+.admin-q-btns .btn { padding: 4px 10px; font-size: 13px; }
+.admin-q-edit { display: grid; gap: 8px; }
+.admin-q-edit .admin-input { flex: none; width: 100%; }
+.admin-draft { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.admin-draft input { margin-top: 4px; }
+.admin-draft .admin-tag { display: inline-block; margin-top: 6px; }
+.admin-points { display: grid; gap: 10px; margin-bottom: 12px; }
+.admin-point { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.admin-point > span { flex: 1 1 100%; font-weight: 600; }
+.admin-point label { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-muted); }
+.admin-point .admin-input-sm { flex: 0 0 76px; width: 76px; }
+.admin-savebar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--surface-strong); border: 1px solid var(--brand); box-shadow: 0 10px 30px rgba(0, 0, 0, .4); max-width: 720px; margin: 0 auto; }
+.admin-savebar span { flex: 1; font-size: 14px; line-height: 1.3; }
+.admin-savebar[hidden], .admin-card[hidden] { display: none; }   /* the hidden attribute must win over display: flex / grid above */
+
+/* system status */
+.admin-checks { display: grid; gap: 8px; }
+.admin-check { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; }
+.admin-check strong { font-size: 15px; }
+.admin-check .admin-check-detail { grid-column: 2 / 4; font-size: 12px; color: var(--ink-muted); word-break: break-word; }
+.admin-check .admin-check-ms { font-size: 12px; color: var(--ink-muted); }
+.admin-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-muted); grid-row: span 2; align-self: start; margin-top: 5px; }
+.admin-dot.up { background: #3ddc84; box-shadow: 0 0 8px #3ddc8480; }
+.admin-dot.slow { background: #ffcc4d; }
+.admin-dot.down { background: #ff5f5f; box-shadow: 0 0 8px #ff5f5f80; }
+.admin-dot.key { background: transparent; border: 2px dashed var(--ink-muted); }
+.admin-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.admin-pill { padding: 6px 12px; border-radius: 999px; font-size: 13px; border: 1px solid var(--line); }
+.admin-pill.up { border-color: #3ddc8466; } .admin-pill.down { border-color: #ff5f5f88; color: #ffb0b0; } .admin-pill.key { border-style: dashed; }
+.admin-keys { display: grid; gap: 10px; }
+.admin-key { padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--line); font-size: 14px; }
+.admin-key strong { display: block; margin-bottom: 4px; }
+.admin-key p { margin: 4px 0 0; color: var(--ink-muted); font-size: 13px; }
+.admin-key.is-set { border-style: solid; border-color: #3ddc8466; }
