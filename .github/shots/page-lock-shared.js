@@ -49,6 +49,21 @@ const ok = (c, s) => note(`${c ? "ok" : "FAIL"} ${s}`);
     // 4. Ask Giddy
     await tap(p, ".tabs [data-ask-giddy]"); ok(await locked(p), "shop: Ask Giddy open locks the page");
     await tap(p, ".tabs [data-ask-giddy]"); ok(!(await locked(p)), "shop: Ask Giddy closed unlocks it");
+    // 4b. picture: a short conversation, your bubbles clear of the scroll bar on the right
+    await tap(p, ".tabs [data-ask-giddy]");
+    await p.evaluate(() => {
+      const log = document.querySelector(".askg-log");
+      for (const [me, t] of [[1, "Hi"], [0, "Hello! How can I help you today?"], [1, "What's OFiDCrypt ?"], [0, "OFiDCrypt is a Canadian family business in British Columbia making simple storefronts, custom apps and digital gifts."], [1, "Tell me about Blinko"], [0, "A free tap-and-drop game: tap to drop, catch 30 and collect the holo cards."]]) {
+        const b = document.createElement("div"); b.className = "askg-b" + (me ? " me" : ""); b.textContent = t; log.append(b);
+      }
+      log.scrollTop = 120;
+    });
+    await p.waitForTimeout(300);
+    const gap = await p.evaluate(() => { const log = document.querySelector(".askg-log"), me = log.querySelector(".askg-b.me"); return Math.round(log.getBoundingClientRect().right - me.getBoundingClientRect().right); });
+    ok(gap >= 12, `your bubbles end ${gap}px before the right edge of the message list (scroll bar lane)`);
+    await p.screenshot({ path: `${OUT}/chat-bubbles-clear-of-scroll-bar.png` });
+    await tap(p, ".tabs [data-ask-giddy]");
+
     // 5. the old trouble: two panels, one closes. A sheet held open from code while the chat opens and closes over it.
     await p.evaluate(() => window.LiquidityPageLock.set("test-sheet", true));
     await tap(p, ".tabs [data-ask-giddy]");
