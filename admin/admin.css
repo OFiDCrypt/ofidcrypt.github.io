@@ -112,8 +112,8 @@
 .admin-dot.slow { background: #ffcc4d; }
 .admin-dot.down { background: #ff5f5f; box-shadow: 0 0 8px #ff5f5f80; }
 .admin-dot.key { background: transparent; border: 2px dashed var(--ink-muted); }
-.admin-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
-.admin-pill { padding: 6px 12px; border-radius: 999px; font-size: 13px; border: 1px solid var(--line); }
+.admin-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 16px; }   /* Dec 25: room under the pills before Check again */
+.admin-pill { padding: 6px 12px; border-radius: 12px;   /* the same corners as .btn (liquidity/core.css) */ font-size: 13px; border: 1px solid var(--line); }
 .admin-pill.up { border-color: #3ddc8466; } .admin-pill.down { border-color: #ff5f5f88; color: #ffb0b0; } .admin-pill.key { border-style: dashed; }
 .admin-keys { display: grid; gap: 10px; }
 .admin-key { padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--line); font-size: 14px; }
@@ -153,3 +153,38 @@
 .admin-gift-list .admin-gift-what { flex: 1 1 200px; }
 .admin-gift-list .admin-gift-what small { display: block; color: var(--ink-muted); white-space: pre-line; overflow-wrap: anywhere; }
 .admin-gift-list .admin-gift-wait { display: block; color: #f5dca0; font-size: 12px; }
+
+/* Folding cards (System status groups, Dec 25): the header is the h2 and the group's count, with the arrow on the right; it turns down when open. */
+.admin-fold > summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
+.admin-fold > summary::-webkit-details-marker { display: none; }
+.admin-fold > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 12px; }
+.admin-fold-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; flex: 1; }
+.admin-fold-title h2 { margin: 0; }
+.admin-fold-count { color: var(--ink-muted); font-size: 13px; }
+.admin-fold-count.bad { color: #ffb0b0; }
+.admin-fold-arrow { flex: none; width: 10px; height: 10px; margin-right: 4px; border-right: 2px solid var(--ink-muted); border-bottom: 2px solid var(--ink-muted); transform: rotate(-45deg); transition: transform .15s; }
+.admin-fold[open] > summary .admin-fold-arrow { transform: rotate(45deg); }
+.admin-fold[open] > summary { margin-bottom: 8px; }
+.admin-fold:not([open]) > .admin-sub { display: none; }
+
+/* The shared player picker (admin/player-picker.js, Dec 25): a list of matching players under the box. */
+.admin-picker { position: relative; flex: 1 1 260px; min-width: 0; }
+.admin-picker > .admin-input { width: 100%; }
+.admin-picker-list { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-strong); box-shadow: 0 12px 30px rgba(0, 0, 0, .4); max-height: 320px; overflow-y: auto; }
+.admin-picker-list[hidden] { display: none; }
+.admin-picker-list li { padding: 9px 10px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+.admin-picker-list li span { color: var(--ink-muted); font-size: 12px; }
+.admin-picker-list li[aria-selected="true"], .admin-picker-list li:hover { background: color-mix(in srgb, var(--brand) 22%, transparent); }
+.admin-picker-list .admin-picker-note { color: var(--ink-muted); cursor: default; }
+.admin-picker-list .admin-picker-note:hover { background: none; }
+
+/* The Players table (admin/players.html, Dec 25): scrolls sideways on a phone; full IDs in monospace with a Copy button beside them. */
+.admin-table-wrap { overflow-x: auto; margin: 14px -4px 10px; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.admin-table th { text-align: left; font-weight: 600; font-size: 12px; color: var(--ink-muted); padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.admin-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.admin-table .num { text-align: right; white-space: nowrap; }
+.admin-table td .btn { min-height: 34px; padding: 0 12px; font-size: 13px; }
+.admin-id { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.admin-notes { color: var(--ink-muted); font-size: 12px; min-width: 140px; }
+.admin-pager { justify-content: center; }

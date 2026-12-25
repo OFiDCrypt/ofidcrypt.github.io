@@ -41,7 +41,7 @@
     <form id="giftForm" class="admin-card" autocomplete="off">
       <h2>New gift</h2>
       <label class="admin-field"><span class="admin-label">Player: a name, or the account ending shown in their app's Settings</span>
-        <span class="admin-row"><input id="find" class="admin-input" placeholder="e.g. discocar or ABCD" spellcheck="false"><button class="btn" id="findBtn" type="button">Find</button></span>
+        <input id="find" class="admin-input" placeholder="Start typing, e.g. disc">
       </label>
       <div id="players" class="admin-gift-players" aria-live="polite"></div>
 
@@ -92,6 +92,7 @@
 
   <script src="/liquidity/core.js"></script>
   <script src="/admin/admin-common.js"></script>
+  <script src="/admin/player-picker.js"></script>
   <script src="/admin/gifts.js"></script>
 </body>
 </html>
