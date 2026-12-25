@@ -1,6 +1,9 @@
-// assets/js/webapp/swap-engine.js (replaces swapUtils.js)
-// Swap engine shared by the wallet page and the wallet test page.
-// Quotes come from Jupiter; every signature goes through the site's wallet module (window.ofidWallet).
+// assets/js/webapp/swap-engine.js
+// Swap engine for the wallet page. One signature per swap, and the swap is sent once:
+//   1. the site's server builds the swap (Jupiter first, OKX as its backup; the keys stay on the server)
+//   2. the visitor's wallet signs it (window.ofidWallet), nothing is sent yet
+//   3. the server sends that signed swap and says how it went
+// If a step fails the swap stops there, so it can't go out twice. The visitor can start again.
 
 // ==================== TOKENS IN THE WALLET TABLE ====================
 // One list for every page. Mints and decimals as used on the site; check a new token's
@@ -10,6 +13,7 @@ const OFID_TOKENS = {
     USDC:  { mint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', decimals: 6 },
     EXPB:  { mint: 'GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump', decimals: 6 },
     GIDDY: { mint: '8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z', decimals: 6 },
+    CADG:  { mint: 'CADGKVBTfVqcTaTAFko4P6Vd5ZMMr7tXYs5Sn1GyLoyu', decimals: 6 }, // decimals from cadg.json
     ONE:   { mint: '9Fdne837tZp97nDZTUqxv9t8Gwp2BwRf8EF7PGAAfoNe', decimals: 6 },
     KIN:   { mint: 'kinXdEcpDQeHPEuQnqmUgtYykqKGVFq6CeVX5iAHJq6', decimals: 5 },
     DOBBY: { mint: 'CPcf58MNikQw2G23kTVWQevRDeFDpdxMH7KkR7Lhpump', decimals: 6 },
@@ -19,11 +23,11 @@ const OFID_TOKENS = {
     SINU:  { mint: 'DXi3Uu7TC2tzJYmnFAgDKnU3p8t6qSafPcLgGaQipump', decimals: 6 },
 };
 
-// Jupiter's keyless endpoint. It is being phased out; when the Railway backend holds an
-// API key, point this at the backend instead and nothing else here has to change.
-const JUPITER_ORDER_URL = 'https://lite-api.jup.ag/ultra/v1/order';
-const SWAP_PROXY_URL = 'https://giddy-key-swaps-production.up.railway.app/api/swap/v1';
-const MIN_RAW_AMOUNT = 100000;
+const SWAP_SERVER = 'https://giddy-key-swaps-production.up.railway.app';
+const MIN_RAW_AMOUNT = 100000n;
+
+// The page's own server address helper (wallet.html) when there is one, so local testing works too
+const swapUrl = (path) => (typeof window.getApiUrl === 'function' ? window.getApiUrl(path) : SWAP_SERVER + path);
 
 function getSigner() {
     if (!window.ofidWallet) throw new Error('Wallet module did not load. Please refresh the page.');
@@ -43,11 +47,24 @@ function rethrowIfCancelled(err) {
     }
 }
 
+// Amount in the token's smallest unit, as a whole-number string. Worked out on the written-out
+// decimal rather than by multiplying, so 2.01 is exactly 2010000 and never one unit short.
 function toRaw(symbol, uiAmount) {
     const t = OFID_TOKENS[symbol];
     if (!t) throw new Error(`Unknown token ${symbol}`);
-    return Math.floor(uiAmount * 10 ** t.decimals);
+    const value = Number(uiAmount);
+    if (!Number.isFinite(value) || value <= 0) return '0';
+    const [whole, frac = ''] = value.toFixed(t.decimals + 2).split('.');
+    return (whole + frac.slice(0, t.decimals)).replace(/^0+(?=\d)/, '');
 }
+
+function bytesToBase64(bytes) {
+    let bin = '';
+    for (const b of bytes) bin += String.fromCharCode(b);
+    return btoa(bin);
+}
+
+const readJson = (res) => res.json().catch(() => ({}));
 
 // ==================== MAIN ENTRY: swap by symbol ====================
 async function swapTokens(fromSymbol, toSymbol, uiAmount) {
@@ -55,62 +72,47 @@ async function swapTokens(fromSymbol, toSymbol, uiAmount) {
     const to = OFID_TOKENS[toSymbol];
     if (!from || !to) throw new Error(`Unknown pair ${fromSymbol} to ${toSymbol}`);
     if (fromSymbol === toSymbol) throw new Error('Pick two different tokens');
-    return performUltraSwap(from.mint, to.mint, toRaw(fromSymbol, uiAmount));
+    return performSwap(from.mint, to.mint, toRaw(fromSymbol, uiAmount));
 }
 
-// Ask Jupiter for a quote without signing anything (used by the test page)
-async function getSwapQuote(inputMint, outputMint, rawAmount, taker = walletAddress()) {
-    const params = new URLSearchParams({ inputMint, outputMint, amount: String(rawAmount) });
-    if (taker) params.set('taker', taker);
-    const res = await fetch(`${JUPITER_ORDER_URL}?${params}`);
-    if (!res.ok) throw new Error(`Quote failed ${res.status}: ${await res.text().catch(() => '')}`);
-    const quote = await res.json();
-    if (quote.error) throw new Error(`Quote Error: ${JSON.stringify(quote.error)}`);
-    return quote;
-}
-
-// ==================== ULTRA SWAP (Primary) ====================
-// Extra arguments from older callers (provider, wallet) are ignored.
-async function performUltraSwap(inputMint, outputMint, rawAmount) {
-    if (rawAmount < MIN_RAW_AMOUNT) throw new Error('Amount too small, try a larger swap');
+// ==================== ONE SWAP ====================
+async function performSwap(inputMint, outputMint, rawAmount) {
+    const amount = String(rawAmount);
+    if (!/^\d+$/.test(amount) || BigInt(amount) < MIN_RAW_AMOUNT) throw new Error('Amount too small, try a larger swap');
     const taker = walletAddress();
     if (!taker) throw new Error('Please connect your wallet first');
 
-    const quote = await getSwapQuote(inputMint, outputMint, rawAmount, taker);
-    if (!quote.transaction) throw new Error('No transaction in Ultra response');
+    // 1. The server builds the swap
+    const params = new URLSearchParams({ inputMint, outputMint, amount, taker });
+    const orderRes = await fetch(swapUrl(`/api/swap/order?${params}`));
+    const order = await readJson(orderRes);
+    if (!orderRes.ok || !order.transaction) throw new Error(order.error || 'No route for this swap right now');
 
+    // 2. The wallet signs it. Nothing has been sent, so saying No here costs nothing.
+    let signed;
     try {
-        const signature = await getSigner().signAndSendTransaction(quote.transaction);
-        console.log(`✅ Ultra swap sent: ${signature}`);
-        return { success: true, txid: signature, router: 'Ultra' };
-    } catch (error) {
-        rethrowIfCancelled(error);
-        console.warn('[Ultra] Send failed, trying the backend route', error.message);
-        return performV1Swap(inputMint, outputMint, rawAmount);
-    }
-}
-
-// ==================== V1 PROXY FALLBACK (Railway backend) ====================
-async function performV1Swap(inputMint, outputMint, rawAmount) {
-    const res = await fetch(SWAP_PROXY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ inputMint, outputMint, rawAmount, connectedWallet: walletAddress() }),
-    });
-    const data = await res.json();
-    if (!data.success) throw new Error(data.error || 'Proxy failed');
-    const tx = typeof data.swapTransaction === 'string' ? data.swapTransaction : data.swapTransaction.data;
-    try {
-        const signature = await getSigner().signAndSendTransaction(tx);
-        return { success: true, txid: signature, version: 'v1' };
+        signed = await getSigner().signTransaction(order.transaction);
     } catch (error) {
         rethrowIfCancelled(error);
         throw error;
     }
+
+    // 3. The server sends it, once
+    let result;
+    try {
+        const execRes = await fetch(swapUrl('/api/swap/execute'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ signedTransaction: bytesToBase64(signed), requestId: order.requestId }),
+        });
+        result = await readJson(execRes);
+    } catch (error) {
+        throw new Error('The swap may have gone through. Please check your wallet before trying again.');
+    }
+    if (!result.success) throw new Error(result.error || 'The swap did not go through');
+    return { success: true, txid: result.signature, router: order.router === 'okx' ? 'OKX' : 'Jupiter' };
 }
 
 window.OFID_TOKENS = OFID_TOKENS;
 window.swapTokens = swapTokens;
-window.getSwapQuote = getSwapQuote;
-window.performUltraSwap = performUltraSwap;
-window.performV1Swap = performV1Swap;
+window.performSwap = performSwap;
