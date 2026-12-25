@@ -95,7 +95,10 @@
      * option `nextRound: () => ({ roundId, seed })`). It is used once. A round with no issued seed is a practice round: the phone picks its own seed
      * and `round_started` says `practice: true`, so the server knows not to count it.
      */
-    setNextRound(round) { this.issued = validRound(round) ? { roundId: String(round.roundId), seed: round.seed >>> 0 } : null; }
+    setNextRound(round) {
+      this.issued = validRound(round) ? { roundId: String(round.roundId), seed: round.seed >>> 0 } : null;
+      if (this.issued && round.original && typeof round.original.card === 'string') this.issued.original = { card: round.original.card };   // the engine's Original for this round (view/originalDrop.js)
+    }
 
     takeIssued() {
       if (!this.issued && typeof this.options.nextRound === 'function') { try { this.setNextRound(this.options.nextRound()); } catch (err) { console.error('giddys-blinko: nextRound handler failed', err); } }
@@ -115,6 +118,7 @@
       const seed = issued ? issued.seed : this.peekSeed();
       this.pendingSeed = null;
       this.practice = !issued;
+      this.original = issued && issued.original ? issued.original : null;
       this.roundId = issued ? issued.roundId : newRoundId();
       this.seq = 0;
       return seed;

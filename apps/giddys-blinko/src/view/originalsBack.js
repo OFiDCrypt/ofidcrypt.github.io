@@ -12,6 +12,21 @@
   let serial = 0;
   const none = { active: false, play(o) { if (o && o.onDone) o.onDone(); }, turn() {}, release() {}, follow() {} };
 
+  /** The back a card shows face down: the Originals back for an Original (once its picture is there), else the world's card back. */
+  GB.cardBackKey = (scene, kind) => (GB.OriginalsBack && GB.OriginalsBack.wears(kind) && GB.OriginalsBack.ready(scene) ? KEY : GB.texKey(scene.theme, 'cardBack'));
+  /** CardBack.attach's light show for a face-down card, or for one on the Originals back its own sheen (same play / turn / release). */
+  GB.backShow = (scene, image) => {
+    if (!(image && image.texture && image.texture.key === KEY)) return GB.CardBack.attach(scene, image);
+    let glow = null;
+    return { active: true,
+      play({ ms = 0, onDone } = {}) {
+        if (!glow) glow = GB.OriginalsBack.glisten(scene, image);
+        if (onDone) { if (ms && scene.time && scene.time.delayedCall) scene.time.delayedCall(ms, onDone); else onDone(); }
+      },
+      turn() {}, follow() {},
+      release() { if (glow) { glow.release(); glow = null; } } };
+  };
+
   GB.OriginalsBack = {
     KEY, PATH,
     /** True for a card that wears the Originals back. */

@@ -800,7 +800,7 @@
       if (!ticket) { save(); return null; }
       state.issued[ticket.roundId] = ticket.expiresAt;
       save();
-      return { roundId: ticket.roundId, seed: ticket.seed };
+      return { roundId: ticket.roundId, seed: ticket.seed, ...(ticket.original && ticket.original.card ? { original: { card: ticket.original.card } } : {}) };
     }
 
     function onEvent(evt) {
@@ -831,7 +831,7 @@
               continue;
             }
             paid = true;
-            if (r && r.nftFound) { const f = r.nftFound; whenHome(() => ui.show({ title: `You found ${f.name || 'an Original'}!`, body: 'It\u2019s one of a kind, and it\u2019s on its way to your award wallet.' })); }   // NFT awards (engine decides, Dec 25)
+            if (r && r.nftFound) refreshMe().catch(() => {});   // an Original caught in the round (view/originalDrop.js): the collection shows it once the engine has it
             if (report && item.waited) report.sent++;
             if (r && r.overDailyCap === true && state.overCapDay !== utcDay()) { state.overCapDay = utcDay(); save(); if (!capNote) capNote = CAP_NOTES.cardsOnly; }   // counted for cards only from here on today
             if (me && me.profile && typeof r.points === 'number') { me.profile.points = r.points; apply(me); }
@@ -909,15 +909,30 @@
       return chained ? chained(name, data) === true : false;
     }
 
-    // ---- link a wallet (web only, src/walletLink.js): the player's own wallet app signs a one-time message; no key ever leaves it ----
+    // ---- link a wallet (src/walletLink.js): the player's own wallet app signs a one-time message; no key ever leaves it ----
+
+    /**
+     * Where a wallet app sends the player back (walletDeeplink.js). On the web, this page. In the store apps (Madden, Dec 25: "Yes build into play
+     * version"), the game's own app link, https://blinko.giddys.ca/, which Android opens in this app (AndroidManifest.xml); native/app-links.js
+     * hands the wallet's answer over. Leaving for the wallet app is the same in both: the page goes to Phantom's or Solflare's own link, and the
+     * app's web view gives any address that isn't its own to the phone, which opens the wallet app.
+     */
+    const inApp = () => client === 'android' && !!(globalThis.Capacitor && typeof globalThis.Capacitor.isNativePlatform === 'function' && globalThis.Capacitor.isNativePlatform());   // Android only: the iOS app has no app link yet
+    const APP_LINK = 'https://blinko.giddys.ca';
+    const walletLoc = (url = null) => {
+      if (!inApp()) return globalThis.location;
+      const u = url ? new URL(url) : null;
+      return { origin: APP_LINK, pathname: '/', search: u ? u.search : '', hash: '', assign: href => { globalThis.location.assign(href); } };
+    };
+    const walletsHere = () => client === 'web' || inApp();
 
     async function linkWallet() {
       const W = GB.WalletLink;
-      if (!W || client !== 'web') return;
-      const list = W.wallets();
+      if (!W || !walletsHere()) return;
+      const list = inApp() ? [] : W.wallets();   // the app's web view has no wallet in it: always the wallet app
       if (!list.length) {
         // No wallet in this browser (a phone's own browser): the wallet app opens only to sign, then brings the player back here (walletDeeplink.js).
-        const D = GB.WalletDeeplink, loc = globalThis.location;
+        const D = GB.WalletDeeplink, loc = walletLoc();
         if (D && D.supported() && backing && loc) {
           const pick = await ui.confirm({ title: 'Link your wallet', body: 'Your wallet app opens to sign a short message, then brings you back here. Signing only proves the wallet is yours: it costs nothing and moves nothing.', ok: 'OPEN PHANTOM', cancel: 'NOT NOW', alt: { lead: 'USE SOLFLARE?', link: 'OPEN SOLFLARE' } });
           const id = pick === ALT_PICKED ? 'solflare' : pick ? 'phantom' : null;
@@ -945,10 +960,10 @@
     }
 
     /** The wallet app came back to this page (walletDeeplink.js): after connecting, one tap opens it again to sign; after signing, the link is done. */
-    async function resumeDeeplink() {
-      const D = GB.WalletDeeplink, loc = globalThis.location;
+    async function resumeDeeplink(url = null) {
+      const D = GB.WalletDeeplink, loc = walletLoc(url);
       let r;
-      try { r = await D.resume({ storage: backing, location: loc, history: globalThis.history, api: (method, path, body) => request(method, path, body) }); }
+      try { r = await D.resume({ storage: backing, location: loc, history: inApp() ? null : globalThis.history, api: (method, path, body) => request(method, path, body) }); }
       catch (e) { await ui.show({ title: 'Not linked', body: e && e.status === 0 ? 'No connection. Try again when you are online.' : 'The wallet could not be linked. Try again in a moment.' }); return; }
       const name = r.wallet && D.wallets[r.wallet] ? D.wallets[r.wallet].name : 'Your wallet';
       if (r.next === 'sign') {
@@ -976,10 +991,11 @@
      * opens Phantom or Solflare by deeplink (connect, then approve), as for linking.
      */
     async function returnToVault(card) {
-      if (client !== 'web' || !card.award) return;
+      if (!card.award) return;
+      if (!walletsHere()) { await ui.show({ title: 'Return to vault', body: 'Returning a card to the vault is done on the web for now, at blinko.giddys.ca.' }); return; }
       const label = `${card.name || 'This card'} #${card.edition || 1} of ${card.of || 1}`;
-      const W = GB.WalletLink, D = GB.WalletDeeplink, loc = globalThis.location;
-      const list = W ? W.wallets().filter(w => w.features && w.features['solana:signAndSendTransaction']) : [];
+      const W = GB.WalletLink, D = GB.WalletDeeplink, loc = walletLoc();
+      const list = W && !inApp() ? W.wallets().filter(w => w.features && w.features['solana:signAndSendTransaction']) : [];
       const body = `Your wallet app opens to approve sending ${label} back to the vault, so someone else can find it. The fee is a little test SOL. Your wallet must be on Solana's test network (Devnet).`;
       if (!list.length) {
         if (!D || !D.supported() || !backing || !loc) { await ui.show({ title: 'No wallet found', body: 'Open Giddy\u2019s Blinko in your Solana wallet app\u2019s browser, then try again.' }); return; }
@@ -1098,6 +1114,12 @@
       restore().then(ok => {
         if (!ok && shown) { offline = true; pushProfile(); }
         if (ok && client === 'web' && GB.WalletDeeplink && backing && globalThis.location && GB.WalletDeeplink.returning(backing, globalThis.location)) whenHome(() => resumeDeeplink());   // back from the wallet app
+        if (inApp() && GB.WalletDeeplink && backing) {   // the store apps: the wallet app came back through the game's app link (native/app-links.js)
+          const take = url => { if (url && GB.WalletDeeplink.returning(backing, walletLoc(url))) whenHome(() => resumeDeeplink(url)); };
+          const links = globalThis.BlinkoAppLinks;
+          if (links && typeof links.takeWalletAnswer === 'function') take(links.takeWalletAnswer());
+          if (typeof globalThis.addEventListener === 'function') globalThis.addEventListener('blinko-wallet-answer', e => take(links && links.takeWalletAnswer ? links.takeWalletAnswer() : e && e.detail));
+        }
       });   // no answer: the last synced numbers stay, marked "Last synced"
       if (links && GB.LinkHash) GB.LinkHash.onToken((t, done) => links.accept(t).then(ok => { if (done) done(ok); }));   // a link from Trip Sheet waiting since load (or one that arrives later)
       if (links && GB.LinkHash && GB.LinkHash.onSignIn) GB.LinkHash.onSignIn(code => signInFromAddress(code));   // #signin= from Trip Sheet's "Open in browser"

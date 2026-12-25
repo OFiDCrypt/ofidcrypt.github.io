@@ -6,6 +6,9 @@
  *   - Trip Sheet's "Link Giddy's Blinko": #link=<token> joins after the player sees both accounts and confirms.
  * Only https://blinko.giddys.ca/ addresses are read, and only the two hand-offs, each checked against the game's own patterns.
  * Nothing is saved. The address that started the app (getLaunchUrl) and later ones while it runs (appUrlOpen) are both read.
+ * Dec 25: a wallet app (Phantom, Solflare) coming back after linking or Return to vault (testers) also arrives here, as
+ * https://blinko.giddys.ca/?<the wallet's answer>; it is kept for the game (takeWalletAnswer) and announced ('blinko-wallet-answer'). The answer
+ * is sealed for the game's one-time key, so only the step the player started can open it (src/walletDeeplink.js).
  */
 (function (root) {
   'use strict';
@@ -28,8 +31,23 @@
     if (token && LH && LH.TOKEN.test(token)) return { link: token };
     return null;
   }
+  /** True for a wallet app's answer: our own address with the wallet's sealed reply (or its error) in the query. Exported for the tests. */
+  function walletAnswer(url) {
+    let u; try { u = new URL(String(url || '')); } catch (e) { return false; }
+    if (u.protocol !== 'https:' || u.hostname !== HOST) return false;
+    const q = u.searchParams;
+    return q.has('phantom_encryption_public_key') || q.has('solflare_encryption_public_key') || (q.has('nonce') && q.has('data')) || q.has('errorCode');
+  }
+  let pendingWallet = null;
   const seen = new Set();
   function take(url) {
+    if (walletAnswer(url)) {
+      if (seen.has(url)) return;
+      seen.add(url);
+      pendingWallet = String(url);
+      try { root.dispatchEvent(new root.CustomEvent('blinko-wallet-answer', { detail: pendingWallet })); } catch (e) { /* the game asks for it when it starts */ }
+      return;
+    }
     const h = handOff(url), LH = root.GBlinko && root.GBlinko.LinkHash;
     if (!h || !LH) return;
     const key = h.signin || h.link;
@@ -39,5 +57,5 @@
   }
   try { App.getLaunchUrl().then(r => take(r && r.url)).catch(() => {}); } catch (e) { /* no App plugin in this build */ }
   try { App.addListener('appUrlOpen', e => take(e && e.url)); } catch (e) { /* no App plugin in this build */ }
-  root.BlinkoAppLinks = { handOff };
+  root.BlinkoAppLinks = { handOff, walletAnswer, takeWalletAnswer() { const u = pendingWallet; pendingWallet = null; return u; } };
 })(window);

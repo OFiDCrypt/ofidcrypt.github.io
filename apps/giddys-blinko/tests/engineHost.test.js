@@ -43,7 +43,7 @@ function fakeEngine() {
     if (route === 'POST /v1/link/code') return reply(200, { code: 'ABC234', expiresAt: new Date(Date.now() + 600000).toISOString() });
     if (route === 'POST /v1/link/redeem') { if (body.code !== 'XYZ789') return err(404, 'bad_code'); const q = newPlayer('Linked'); q.points = 8000; q.apps = [{ app: 'blinko' }, { app: 'trip-sheet' }]; return reply(200, Object.assign({ playerKey: q.key }, session(q), { me: meOf(q) })); }
     if (route === 'POST /v1/rounds') { while (E.tickets.length < body.count) E.tickets.push({ roundId: 'r' + (++E.n), seed: 1000 + E.n, expiresAt: new Date(Date.now() + 86400000).toISOString() }); return reply(200, { tickets: E.tickets.slice() }); }
-    if (/^POST \/v1\/rounds\/[^/]+\/result$/.test(route)) { const id = decodeURIComponent(u.pathname.split('/')[3]); E.results.push(id); E.tickets = E.tickets.filter(t => t.roundId !== id); p.points += 100; p.rounds++; p.wins++; p.cards.bahbreh = 1; return reply(200, { status: 'paid', pointsEarned: 100, pointsPaid: 100, points: p.points, lifetimePoints: p.points }); }
+    if (/^POST \/v1\/rounds\/[^/]+\/result$/.test(route)) { const id = decodeURIComponent(u.pathname.split('/')[3]); E.results.push(id); E.tickets = E.tickets.filter(t => t.roundId !== id); p.points += 100; p.rounds++; p.wins++; p.cards.bahbreh = 1; return reply(200, { status: 'paid', pointsEarned: 100, pointsPaid: 100, points: p.points, lifetimePoints: p.points, ...(E.nft ? { nftFound: E.nft } : {}) }); }
     if (route === 'GET /v1/catalog') return reply(200, E.catalog);
     if (route === 'POST /v1/unlocks') { const price = body.id === 'rex' ? 15000 : 5000; if (p.points < price) return err(402, 'not_enough_points', { price, points: p.points }); p.points -= price; if (body.id === 'rex') p.unlocked.push('rex'); else p.themes.push(body.id); return reply(200, { me: meOf(p) }); }
     return err(404, 'no_route');
@@ -877,4 +877,24 @@ test('LINK A WALLET follows the engine\'s NFT card switch: shown where /v1/me ca
   on = false; await host.api.refreshMe(); await settle();
   assert.equal(game.profile.canWallet, false, 'switch off: no LINK A WALLET');
   assert.equal(game.profile.cards['golden-giddy'], undefined, 'and no wallet card in the count');
+});
+
+test('an Original on the engine\u2019s ticket goes to the round; the catch goes back with round_ended, and no message pops up after it (Madden, Dec 25)', async () => {
+  const E = fakeEngine();
+  const { game, host, ui } = make({ E });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  E.tickets.forEach((t, i) => { if (i === 0) t.original = { card: 'golden-giddy', name: 'Golden Giddy' }; });
+  await host.api.fetchTickets(); await settle();
+  const t = host.options.nextRound();
+  assert.deepEqual(t.original, { card: 'golden-giddy' }, 'the round knows to drop it');
+  assert.equal(host.options.nextRound().original, undefined, 'only that round');
+  const before = ui.shown.length;
+  E.nft = { card: 'golden-giddy', name: 'Golden Giddy', edition: 1, of: 10 };
+  const meCalls = E.calls.filter(c => c.route === 'GET /v1/me').length;
+  host.options.onEvent(roundEnd(t.roundId, { original: { card: 'golden-giddy', caught: true } })); await settle();
+  const post = E.calls.find(c => c.route.endsWith('/result'));
+  assert.deepEqual(post.body.event.data.original, { card: 'golden-giddy', caught: true });
+  assert.ok(!ui.shown.slice(before).some(s => /found/i.test(String(s.title))), 'no "You found" message: it was caught in the round');
+  assert.ok(E.calls.filter(c => c.route === 'GET /v1/me').length > meCalls, 'the collection is fetched again, so the card shows');
+  assert.ok(game.profile);
 });
