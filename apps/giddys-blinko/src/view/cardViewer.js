@@ -43,9 +43,22 @@
       return { w: lerp(small.w, full.w, u), h: lerp(small.h, full.h, u), x: W / 2, y: lerp(small.y, full.y, u) };
     }
 
+    /** The strip came off: the card now shows the printed picture as its face, with the face's own shine and tilt rebuilt for it (the holo stays off). */
+    peeled(key) {
+      if (this.over || !this.card.scene) return;
+      this.peeledKey = key;
+      const w = this.card.displayWidth, h = this.card.displayHeight;
+      this.card.setTexture(key).setDisplaySize(w, h);
+      if (this.tilt) {
+        this.lights.forEach(o => { this.objects = this.objects.filter(x => x !== o); if (o && o.scene) o.destroy(); });
+        this.lights = [this.tilt.shine(key, this.kind.holoY), ...this.tilt.rainbow(key)];
+        this.objects.push(...this.lights);
+      }
+    }
+
     keyFor(side) {
       const scene = this.scene;
-      if (side === 'face') return GB.texKey(this.theme, this.kind.slot);
+      if (side === 'face') return this.peeledKey || GB.texKey(this.theme, this.kind.slot);   // a peeled wallet card's face is its printed picture
       return scene.textures.exists(GB.CardBack.fullKey) ? GB.CardBack.fullKey : GB.texKey(this.theme, 'cardBack');
     }
 
@@ -68,9 +81,10 @@
       this.strip = GB.HoloStrip.attach(scene, this.card, null, { faceKey: this.keyFor('face'), y: kind.holoY, depth: 15 });   // the panel's light pass, whenever the face shows (small and full screen)
       // Under a finger the card leans in 3D (both sides), and its face shines; the panel's light leans with it.
       this.tilt = GB.CardTilt ? GB.CardTilt.attach(scene, this.card) : null;
-      if (this.tilt) { if (this.strip.image) this.tilt.wrap(this.strip.image); this.objects.push(this.tilt.shine(this.keyFor('face'), kind.holoY), ...this.tilt.rainbow(this.keyFor('face'))); }
+      this.lights = [];
+      if (this.tilt) { if (this.strip.image) this.tilt.wrap(this.strip.image); this.lights = [this.tilt.shine(this.keyFor('face'), kind.holoY), ...this.tilt.rainbow(this.keyFor('face'))]; this.objects.push(...this.lights); }
       // A wallet card's strip peels off (press and hold the round badge, drag right): the printed panel under it (cardPeel.js).
-      this.peel = GB.CardPeel ? GB.CardPeel.attach(scene, this.card, kind, { depth: 16, faceKey: this.keyFor('face') }) : null;
+      this.peel = GB.CardPeel ? GB.CardPeel.attach(scene, this.card, kind, { depth: 16, faceKey: this.keyFor('face'), onPeeled: key => this.peeled(key) }) : null;
 
       this.shade.on('pointerdown', p => this.down(p));
       this.shade.on('pointermove', p => this.move(p));
