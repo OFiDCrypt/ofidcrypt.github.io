@@ -1,5 +1,6 @@
 // Phone pictures of the card gift feature and the admin pages it touches (side branch card-gifts-pictures only; nothing here builds or
-// publishes). The admin API is a stand-in with sample data (.github/shots/admin-sample.json); every outside address is refused.
+// publishes). The admin API is a stand-in with sample data (.github/shots/admin-sample.json); every outside address is refused but the
+// card pictures on giddys.ca/media, which the engine's catalog now points to (Dec 25 broken-picture fix).
 // node card-gifts.js <base url> <out dir>
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -22,6 +23,7 @@ async function phone(browser, width = 390, height = 844) {
   page.on('pageerror', e => note('FAIL page error: ' + e.message));
   await page.route('**/*', async r => {
     const u = new URL(r.request().url());
+    if (u.hostname === 'giddys.ca' && u.pathname.startsWith('/media/giddys/collectibles/')) return r.continue();   // the card pictures, from where the engine now points
     if (u.hostname !== 'localhost') return r.abort();
     const send = (body, delay = 0) => new Promise(ok => setTimeout(ok, delay)).then(() => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) }));
     if (u.pathname === '/admin/api/players') {

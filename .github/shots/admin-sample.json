@@ -780,7 +780,7 @@
     "name": "Bahbreh",
     "collection": "challengers",
     "rarity": "common",
-    "image": "/apps/giddys-blinko/assets/cards/bahbreh.webp",
+    "image": "https://giddys.ca/media/giddys/collectibles/challengers/bahbreh.webp",
     "game": "blinko",
     "award": false
    },
@@ -789,7 +789,7 @@
     "name": "Armoured Bahbreh",
     "collection": "challengers",
     "rarity": "rare",
-    "image": "/apps/giddys-blinko/assets/cards/armoured.webp",
+    "image": "https://giddys.ca/media/giddys/collectibles/challengers/armoured.webp",
     "game": "blinko",
     "award": false
    },
@@ -798,7 +798,7 @@
     "name": "King Laine",
     "collection": "challengers",
     "rarity": "epic",
-    "image": "/apps/giddys-blinko/assets/cards/laine.webp",
+    "image": "https://giddys.ca/media/giddys/collectibles/challengers/laine.webp",
     "game": "blinko",
     "award": false
    },
@@ -807,7 +807,7 @@
     "name": "Giddy",
     "collection": "heroes",
     "rarity": "rare",
-    "image": "/apps/giddys-blinko/assets/cards/heroes/giddy.webp",
+    "image": "https://giddys.ca/media/giddys/collectibles/heroes/giddy.webp",
     "game": "blinko",
     "award": false
    },
@@ -816,7 +816,7 @@
     "name": "Buster",
     "collection": "heroes",
     "rarity": "rare",
-    "image": "/apps/giddys-blinko/assets/cards/heroes/buster.webp",
+    "image": "https://giddys.ca/media/giddys/collectibles/heroes/buster.webp",
     "game": "blinko",
     "award": false
    },
@@ -825,7 +825,7 @@
     "name": "Rex",
     "collection": "heroes",
     "rarity": "rare",
-    "image": "/apps/giddys-blinko/assets/cards/heroes/rex.webp",
+    "image": "https://giddys.ca/media/giddys/collectibles/heroes/rex.webp",
     "game": "blinko",
     "award": false
    },
@@ -834,7 +834,7 @@
     "name": "Grampa",
     "collection": "heroes",
     "rarity": "rare",
-    "image": "/apps/giddys-blinko/assets/cards/heroes/grampa.webp",
+    "image": "https://giddys.ca/media/giddys/collectibles/heroes/grampa.webp",
     "game": "blinko",
     "award": false
    },
@@ -843,7 +843,7 @@
     "name": "Tokin Junior",
     "collection": "heroes",
     "rarity": "rare",
-    "image": "/apps/giddys-blinko/assets/cards/heroes/tokin.webp",
+    "image": "https://giddys.ca/media/giddys/collectibles/heroes/tokin.webp",
     "game": "blinko",
     "award": false
    },
@@ -852,7 +852,7 @@
     "name": "Golden Giddy",
     "collection": "originals",
     "rarity": "rare",
-    "image": "/apps/giddys-blinko/assets/cards/originals/golden-giddy.webp",
+    "image": "https://giddys.ca/media/giddys/collectibles/originals/golden-giddy.webp",
     "game": "blinko",
     "award": true
    }
