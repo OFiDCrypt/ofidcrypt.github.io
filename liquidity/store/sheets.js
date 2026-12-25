@@ -15,6 +15,10 @@ export function initSheets(scrim) {
     initSheets.scrim = scrim;
 }
 
+// The site's one page lock (liquidity/core.js, LiquidityPageLock), so closing a sheet can't unlock the page under another
+// panel such as the menu or Ask Giddy. The class by hand only on a page without core.js.
+const pageLock = (on) => (window.LiquidityPageLock ? window.LiquidityPageLock.set('shop-sheet', on) : document.body.classList.toggle('is-locked', on));
+
 export function openSheet(id) {
     const next = document.getElementById(id);
     if (!next) return;
@@ -22,7 +26,7 @@ export function openSheet(id) {
     current = next;
     current.classList.add('is-open');
     initSheets.scrim.classList.add('is-open');
-    document.body.classList.add('is-locked');
+    pageLock(true);
     listeners.forEach((cb) => cb(id));
 }
 
@@ -30,7 +34,7 @@ export function closeSheet() {
     if (!current) return;
     current.classList.remove('is-open');
     initSheets.scrim.classList.remove('is-open');
-    document.body.classList.remove('is-locked');
+    pageLock(false);
     current = null;
     listeners.forEach((cb) => cb(null));
 }
