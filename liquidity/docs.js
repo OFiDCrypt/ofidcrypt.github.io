@@ -73,13 +73,15 @@
     }).join('');
   }
 
+  // The site's one page lock (liquidity/core.js, LiquidityPageLock), so closing search can't unlock the page under another panel
+  const pageLock = (on) => (window.LiquidityPageLock ? LiquidityPageLock.set('docs-search', on) : document.body.classList.toggle('is-locked', on));
   function open() {
     if (!panel) return;
     lastFocus = document.activeElement;
     const menuBtn = document.querySelector('.menu-btn[aria-expanded="true"]');
     if (menuBtn) menuBtn.click();
     panel.hidden = false;
-    document.body.classList.add('is-locked');
+    pageLock(true);
     input.focus();
     input.select();
     load().catch(() => {});
@@ -87,7 +89,7 @@
   function close() {
     if (!panel || panel.hidden) return;
     panel.hidden = true;
-    document.body.classList.remove('is-locked');
+    pageLock(false);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 

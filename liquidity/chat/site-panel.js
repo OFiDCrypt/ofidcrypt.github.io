@@ -203,11 +203,13 @@ export function mount({ anchor, fetch } = {}) {
   });
 
   // ---------- opening and closing ----------
+  // The site's one page lock (liquidity/core.js, LiquidityPageLock); the class by hand only on a page without core.js.
+  const pageLock = (on) => (window.LiquidityPageLock ? LiquidityPageLock.set("ask-giddy", on) : document.body.classList.toggle("is-locked", on));
   // Opening never puts the cursor in the text box, so no keyboard pops up: the drawer slides up out of the lower nav and stays
   // docked on it (Madden, Dec 25). Only while the text box has the cursor does the keyboard pin (./keyboard-pin.js) run: with a
   // keyboard up it keeps the drawer sitting right on top of the keyboard, frame by frame, and shrinks it to fit the space that
   // is left above; with no keyboard the drawer sits on the nav. The page behind is held still the whole time the drawer is
-  // open (body.is-locked, liquidity/core.js), so the view can't slide under the keyboard.
+  // open (the page lock in liquidity/core.js), so the view can't slide under the keyboard.
   const fit = () => { if (anchor) el.style.setProperty("--tabs-h", Math.round(anchor.getBoundingClientRect().height) + "px"); };
   let pin = null, open = false;
   const place = ({ covered, room, open: keyboard }) => {
@@ -239,7 +241,7 @@ export function mount({ anchor, fetch } = {}) {
     fit();
     el.classList.toggle("open", on);
     shade.classList.toggle("open", on);
-    document.body.classList.toggle("is-locked", on); // the page behind never scrolls while a panel is open
+    pageLock(on); // the page behind never scrolls while the drawer is open
     btn?.setAttribute("aria-expanded", String(on)); // the lower nav's chat button shows as on while the chat is open
     if (on) {
       talk.checkService(); // a GET, never a question: free, counts against no limit
