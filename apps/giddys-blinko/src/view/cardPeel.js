@@ -113,7 +113,9 @@
        * the start of the owner's wallet, then "#1 of 1", the card number, held a little longer as the finale; then the card settles back.
        * Off when the phone asks for less motion.
        */
-      const SHOTS = [{ x: 235, y: 905, z: 3.1 }, { x: 596, y: 934, z: 3.6 }];
+      // each shot: where to look, and the part of the printed panel its light runs across (kept inside the panel: Madden)
+      const SHOTS = [{ x: 235, y: 905, z: 3.1, sweep: [164, 492] }, { x: 596, y: 934, z: 3.6, sweep: [510, 668] }];
+      const PANEL_Y = 921, PANEL_H = 54;   // the printed panel's middle and inside height (892 to 950, less a little)
       const SHOT_MS = 650, LAST_MS = 1000, BACK_MS = 450;
       function showcase(done) {
         done = done || (() => {});
@@ -144,7 +146,10 @@
             onUpdate: () => {
               if (!card.scene) return;
               frame(sh.x + 14 * o.t, sh.y, sh.z * (1 + 0.07 * o.t));   // a hard cut in, then a slow push and drift
-              if (glow) { const p = toWorld(sh.x - 70 + 160 * o.t, sh.y); glow.setPosition(p.x, p.y).setDisplaySize(60 / ART * card.displayWidth, 46 / ART * card.displayWidth).setAlpha((last ? 0.7 : 0.5) * Math.sin(Math.PI * o.t)); }
+              if (glow) {   // the whole height of the panel, starting and ending inside it
+                const gw = 44, [x0, x1] = sh.sweep, p = toWorld(x0 + gw / 2 + (x1 - x0 - gw) * o.t, PANEL_Y);
+                glow.setPosition(p.x, p.y).setDisplaySize(gw / ART * card.displayWidth, PANEL_H / ART * card.displayWidth).setAlpha((last ? 0.7 : 0.5) * Math.sin(Math.PI * o.t));
+              }
             },
             onComplete: () => shot(n + 1) });
         };
