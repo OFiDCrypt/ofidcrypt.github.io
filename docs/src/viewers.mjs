@@ -122,7 +122,7 @@ export function viewerHtml(v) {
     .doc-figure figcaption { font-size: 13px; color: var(--ink-muted); margin-top: 6px; }
     .doc-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
     .doc-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    .doc-table th, .doc-table td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    .doc-table th, .doc-table td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: break-word; min-width: 6em; }
     .doc-table tr:last-child td { border-bottom: 0; }
     .doc-table th { background: var(--surface); }
     .doc-code { overflow-x: auto; padding: 12px; border-radius: 10px; background: var(--surface); font-size: 12px; line-height: 1.5; white-space: pre; }
