@@ -8,11 +8,21 @@
 (function (GB) {
   'use strict';
 
-  const ART = 750, BALL = { x: 107, y: 918, r: 55 }, STRIP = { x0: 40, x1: 692, y0: 858, y1: 982 }, HOLD_MS = 180, DONE_AT = 0.7;
+  const ART = 750, BALL = { x: 107, y: 918, r: 55 }, STRIP = { x0: 60, x1: 692, y0: 858, y1: 982 }, HOLD_MS = 180, DONE_AT = 0.7;
+  const RING = 47, TOP = 886, BOTTOM = 956, FOLD = 0.55;   // the sticker's outline: the ball's ring, then the strip; the flap looks this much shorter than what came off
+
+  /** Top and bottom of the sticker at x (card units), or null outside it: the round end, then the strip. */
+  function edge(x) {
+    let t = Infinity, b = -Infinity;
+    const dx = x - BALL.x;
+    if (Math.abs(dx) <= RING) { const h = Math.sqrt(RING * RING - dx * dx); t = BALL.y - h; b = BALL.y + h; }
+    if (x >= BALL.x) { t = Math.min(t, TOP); b = Math.max(b, BOTTOM); }
+    return t === Infinity ? null : [t, b];
+  }
 
   GB.CardPeel = {
     /** Starts the peel for `card` (the viewer's face image) if `kind` has an under picture. Returns null otherwise, or { grab, drag, release, objects, destroy }. */
-    attach(scene, card, kind, { depth = 16, onLoaded, faceKey = null } = {}) {
+    attach(scene, card, kind, { depth = 16, onLoaded, faceKey = null, onPeeled = null } = {}) {
       if (!kind || !kind.underImage || !scene || !scene.add) return null;
       const key = `peel-under/${kind.id}`;
       let under = null, flap = null, shadow = null, reveal = 0, held = null, done = false, gone = false;
@@ -20,8 +30,8 @@
       function build() {
         if (gone || under || !scene.textures.exists(key)) return;
         under = scene.add.image(card.x, card.y, key).setDepth(depth).setVisible(false);
-        shadow = scene.add.rectangle(0, 0, 10, 10, 0x140c02, 0.45).setDepth(depth).setVisible(false);
-        flap = scene.add.rectangle(0, 0, 10, 10, 0xe6e1d4, 1).setDepth(depth + 0.1).setVisible(false);
+        shadow = scene.add.graphics().setDepth(depth).setVisible(false);
+        flap = scene.add.graphics().setDepth(depth + 0.1).setVisible(false);
         api.objects.push(under, shadow, flap);
         if (onLoaded) onLoaded(under);
       }
@@ -42,11 +52,26 @@
         under.setPosition(card.x, card.y).setDisplaySize(card.displayWidth, card.displayHeight);
         const xr = STRIP.x0 + (STRIP.x1 - STRIP.x0) * reveal;
         under.setCrop(0, STRIP.y0 * k, Math.max(0, xr) * k, (STRIP.y1 - STRIP.y0) * k).setVisible(reveal > 0);
-        // the strip folded back on itself: a pale flap past the fold, shorter than what came off, with its shadow
-        const fw = (xr - STRIP.x0) * 0.55, show = reveal > 0 && !done;
-        const a = toWorld(xr, 886), b = toWorld(xr + fw, 956);
-        flap.setPosition((a.x + b.x) / 2, (a.y + b.y) / 2).setSize(Math.max(1, b.x - a.x), b.y - a.y).setDisplaySize(Math.max(1, b.x - a.x), b.y - a.y).setVisible(show && fw > 1);
-        shadow.setPosition((a.x + b.x) / 2 + 5 * s, (a.y + b.y) / 2 + 4 * s).setDisplaySize(Math.max(1, b.x - a.x), b.y - a.y).setVisible(show && fw > 1);
+        // the strip folded back on itself: the part that came off, its round end included, mirrored past the fold (Madden: the real curve)
+        const show = reveal > 0 && !done, top = [], bottom = [];
+        for (let x = xr; x >= STRIP.x0 - 1; x -= 2) {
+          const e = edge(x); if (!e) continue;
+          const fx = xr + (xr - x) * FOLD;
+          top.push(toWorld(fx, e[0])); bottom.push(toWorld(fx, e[1]));
+        }
+        const pts = top.concat(bottom.reverse());
+        [[shadow, 0x140c02, 0.45, 5 * s, 4 * s], [flap, 0xe6e1d4, 1, 0, 0]].forEach(([g, c, al, ox, oy]) => {
+          g.clear(); if (!show || pts.length < 3) { g.setVisible(false); return; }
+          g.fillStyle(c, al); g.fillPoints(pts.map(q => ({ x: q.x + ox, y: q.y + oy })), true); g.setVisible(true);
+        });
+      }
+
+      /** The drag has settled: stuck back, or off. Once off, the card itself becomes the printed picture (Madden: "silently replace with the still"), so its own
+       *  shine and tilt run on it, and the peel's layers go away. */
+      function finish(to) {
+        reveal = to; done = to === 1;
+        if (done && onPeeled) { onPeeled(key); [under, flap, shadow].forEach(o => o && o.setVisible(false)); reveal = 0; return; }
+        paint();
       }
 
       const api = {
@@ -72,8 +97,8 @@
           if (!held) return;
           held = null;
           const to = reveal >= DONE_AT ? 1 : 0, o = { r: reveal };
-          if (scene.tweens) scene.tweens.add({ targets: o, r: to, duration: to ? 220 : 260, ease: to ? 'Quad.easeOut' : 'Back.easeOut', onUpdate: () => { reveal = o.r; paint(); }, onComplete: () => { reveal = to; done = to === 1; paint(); } });
-          else { reveal = to; done = to === 1; paint(); }
+          if (scene.tweens) scene.tweens.add({ targets: o, r: to, duration: to ? 220 : 260, ease: to ? 'Quad.easeOut' : 'Back.easeOut', onUpdate: () => { reveal = o.r; paint(); }, onComplete: () => finish(to) });
+          else finish(to);
         },
         /** Keeps the printed panel on the card while the viewer moves or resizes it. */
         follow() { paint(); },
