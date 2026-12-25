@@ -150,6 +150,8 @@ function toggleWorldwideCurrencies() {
 ofidWallet.on('change', ({ address, walletName }) => {
     if (address) setWalletState(true, address, walletName);
     else if (connectedWallet) setWalletState(false);
+    // Export my key: only for a wallet made by signing in (Google, Apple, email)
+    document.getElementById('exportKeyOption')?.classList.toggle('hidden', !ofidWallet.canExportKey);
 });
 
 // Re-draw the wallet list if the chooser is open when a wallet appears
@@ -552,6 +554,22 @@ function renderWalletChoices() {
         }
     }
 
+    // No wallet app: sign in with Google, Apple or email (SIGN_IN in assets/js/wallet/config.js)
+    const signInBlock = document.getElementById('sign-in-block');
+    const signInList = document.getElementById('sign-in-list');
+    if (signInBlock && signInList) {
+        signInList.innerHTML = '';
+        ofidWallet.signInMethods.forEach((m) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `${choiceBtnClass} bg-gradient-to-r from-zinc-700 to-zinc-800 hover:from-zinc-800 hover:to-zinc-900`;
+            btn.innerHTML = `<i class="${escapeHtml(m.icon)} text-xl"></i><span>${escapeHtml(m.label)}</span>`;
+            btn.onclick = () => signInWallet(m.id);
+            signInList.appendChild(btn);
+        });
+        signInBlock.classList.toggle('hidden', !ofidWallet.signInMethods.length);
+    }
+
     if (getList) {
         getList.innerHTML = '';
         ofidWallet.getAWalletLinks().forEach((w) => {
@@ -661,8 +679,6 @@ async function connectWallet(walletName) {
     // The same button disconnects when a wallet is live
     if (!walletName && ofidWallet.address) return disconnectWallet();
 
-    if (window.__isConnecting) return;
-
     const wallets = ofidWallet.listWallets();
     if (!walletName) {
         if (wallets.length === 1) walletName = wallets[0].name;
@@ -671,14 +687,37 @@ async function connectWallet(walletName) {
         else { window.location.href = '/wallet.html'; return; }
     }
 
+    return runConnect(walletName, () => ofidWallet.connect(walletName));
+}
+
+// ====================== SIGN IN (no wallet app) ======================
+// Google, Apple or email; the sign-in provider makes the person a wallet of their own
+function signInWallet(methodId) {
+    return runConnect('your wallet', () => ofidWallet.signIn(methodId));
+}
+
+async function exportWalletKey() {
+    const dropdown = document.getElementById('walletDropdown');
+    if (dropdown) dropdown.classList.add('hidden');
+    try {
+        await ofidWallet.exportKey();
+    } catch (err) {
+        console.error('Export failed:', err);
+        alert('Could not open the key export. Please sign in again and try once more.');
+    }
+}
+
+// One connect at a time, with the same message when it fails
+async function runConnect(label, start) {
+    if (window.__isConnecting) return;
     window.__isConnecting = true;
     try {
         closeCreateSignInModal();
-        await ofidWallet.connect(walletName);
+        await start();
     } catch (err) {
         console.error('Connect failed:', err);
         const msg = (err?.message || '').toLowerCase();
-        if (!msg.includes('reject') && !msg.includes('cancel')) alert(`Could not connect ${walletName}. Please open your wallet app and try again.`);
+        if (!msg.includes('reject') && !msg.includes('cancel')) alert(`Could not connect ${label}. Please try again.`);
         showAddWalletPrompt();
     } finally {
         setTimeout(() => { window.__isConnecting = false; }, 500);
@@ -1492,6 +1531,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ====================== EXPOSE ALL FUNCTIONS TO WINDOW ======================
 window.connectWallet = connectWallet;
+window.exportWalletKey = exportWalletKey;
 window.disconnectWallet = disconnectWallet;
 
 window.openModal = openModal;

@@ -1,0 +1,161 @@
+// plugins/privy/privy-sign-in.js
+// ======================================================================================
+// Privy sign-in plug-in: Google, Apple or email sign-in for people with no wallet app.
+// Privy makes them a Solana wallet that is theirs; they can export its key at any time.
+//
+// Built by Vite to /assets/js/wallet/sign-in/privy.js and loaded only when someone taps
+// a sign-in button, or comes back already signed in. Pages never talk to Privy: this
+// module registers Privy's Solana wallet with the Wallet Standard, so the site's wallet
+// module (assets/js/wallet/ofid-wallet.js) uses it like any other wallet app.
+//
+// Contract (what ofid-wallet.js calls):
+//   start(settings)        mount Privy once -> api
+//   api.signIn(method)     'google' | 'apple' | 'email' -> wallet name, once its wallet is ready
+//   api.exportKey()        Privy's own key export window (the site never sees the key)
+//   api.signOut()          end the Privy session and take its wallet off the page
+//   api.isSignInWallet(name)
+//
+// To take Privy out (for example at the Kinnected swap): delete this folder, the SIGN_IN
+// entry in assets/js/wallet/config.js, the privy-sign-in input in vite.config.js and the
+// Privy packages in package.json. Ask people to export their key first (Wallet menu).
+// ======================================================================================
+
+import { createElement, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import { PrivyProvider, usePrivy, useLogin } from '@privy-io/react-auth';
+import { useStandardWallets, useExportWallet, useCreateWallet } from '@privy-io/react-auth/solana';
+import { createSolanaRpc, createSolanaRpcSubscriptions } from '@solana/kit';
+
+const WALLET_WAIT_MS = 15000; // after sign-in, how long Privy may take to make or load the wallet
+
+// The latest Privy state, copied out of React on every render
+const live = { privy: null, wallet: null, exportWallet: null, createWallet: null };
+let unregister = null; // takes Privy's wallet off the page again
+let pendingLogin = null; // { resolve, reject } while the Privy window is open
+
+// ---------- waiting on Privy ----------
+const waiters = new Set();
+function settle() {
+    for (const w of [...waiters]) if (w.test()) { waiters.delete(w); clearTimeout(w.timer); w.resolve(); }
+}
+function waitFor(test, ms, message) {
+    if (test()) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+        const w = { test, resolve };
+        w.timer = ms ? setTimeout(() => { waiters.delete(w); reject(new Error(message)); }, ms) : null;
+        waiters.add(w);
+    });
+}
+
+// ---------- the Privy wallet on the page ----------
+const isPrivyWallet = (w) => Boolean(w?.features?.['privy:'] && w.isPrivyWallet);
+
+// The Wallet Standard handshake (as in @wallet-standard/wallet's registerWallet)
+function showWalletOnPage(wallet) {
+    if (live.wallet === wallet) return;
+    unregister?.();
+    live.wallet = wallet;
+    const callback = (api) => { unregister = api.register(wallet); };
+    window.dispatchEvent(new CustomEvent('wallet-standard:register-wallet', { detail: callback }));
+}
+function hideWalletFromPage() {
+    unregister?.();
+    unregister = null;
+    live.wallet = null;
+}
+
+// ---------- React side: one hidden component that reports Privy's state ----------
+function Bridge() {
+    const privy = usePrivy();
+    const { ready, wallets } = useStandardWallets();
+    const { exportWallet } = useExportWallet();
+    const { createWallet } = useCreateWallet();
+    const { login } = useLogin({
+        onComplete: () => { pendingLogin?.resolve(); pendingLogin = null; },
+        onError: (error) => { pendingLogin?.reject(new Error(`Sign-in cancelled (${error})`)); pendingLogin = null; },
+    });
+
+    const wallet = ready && privy.authenticated
+        ? wallets.find((w) => isPrivyWallet(w) && w.accounts.length) || null
+        : null;
+
+    useEffect(() => {
+        Object.assign(live, { privy: { ...privy, login }, exportWallet, createWallet });
+        if (wallet) showWalletOnPage(wallet);
+        else if (live.wallet) hideWalletFromPage();
+        settle();
+    });
+    return null;
+}
+
+// ---------- start (once per page) ----------
+let started = null;
+
+export function start(settings) {
+    started ??= mount(settings);
+    return started;
+}
+
+async function mount({ appId, methods, rpcUrl, rpcSocketUrl }) {
+    const holder = document.createElement('div');
+    holder.id = 'privy-sign-in';
+    document.body.appendChild(holder);
+
+    // Privy's windows take the page's own accent colour (the palette is never changed here)
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || undefined;
+
+    createRoot(holder).render(
+        createElement(PrivyProvider, {
+            appId,
+            config: {
+                loginMethods: methods,
+                appearance: { theme: 'dark', accentColor: accent, walletChainType: 'solana-only' },
+                embeddedWallets: { solana: { createOnLogin: 'users-without-wallets' } },
+                solana: {
+                    rpcs: {
+                        'solana:mainnet': {
+                            rpc: createSolanaRpc(rpcUrl),
+                            rpcSubscriptions: createSolanaRpcSubscriptions(rpcSocketUrl),
+                        },
+                    },
+                },
+            },
+        }, createElement(Bridge)),
+    );
+
+    await waitFor(() => live.privy?.ready, 0);
+    return api;
+}
+
+// ---------- what ofid-wallet.js calls ----------
+const api = {
+    async signIn(method) {
+        if (!live.privy.authenticated) {
+            await new Promise((resolve, reject) => {
+                pendingLogin = { resolve, reject };
+                live.privy.login({ loginMethods: [method] });
+            });
+        }
+        // Privy makes the wallet straight after sign-in; make it here if that didn't happen
+        try {
+            await waitFor(() => live.wallet, WALLET_WAIT_MS, 'no wallet yet');
+        } catch {
+            await live.createWallet();
+            await waitFor(() => live.wallet, WALLET_WAIT_MS, 'Privy could not make your wallet. Please try again.');
+        }
+        return live.wallet.name;
+    },
+
+    async exportKey() {
+        const address = live.wallet?.accounts[0]?.address;
+        if (!address) throw new Error('Sign in first to export your key');
+        await live.exportWallet({ address });
+    },
+
+    async signOut() {
+        hideWalletFromPage();
+        if (live.privy?.authenticated) await live.privy.logout();
+    },
+
+    isSignInWallet: (name) => Boolean(live.wallet && live.wallet.name === name),
+};

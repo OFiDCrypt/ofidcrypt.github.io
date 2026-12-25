@@ -31,7 +31,16 @@ export default defineConfig(({ command }) => {
                     wallet: resolve(__dirname, 'wallet.html'),
                     callback: resolve(__dirname, 'callback.html'),
                     'admin/test/swap': resolve(__dirname, 'admin/test/swap.html'), // admin.giddys.ca/test/swap, behind Cloudflare Access
-                }
+                    // Sign-in plug-in (Privy): one fixed file that the wallet module loads only when someone signs in
+                    'privy-sign-in': resolve(__dirname, 'plugins/privy/privy-sign-in.js'),
+                },
+                // Keeps the plug-in's own exports (start) in its file
+                preserveEntrySignatures: 'exports-only',
+                output: {
+                    entryFileNames: (chunk) => (chunk.name === 'privy-sign-in'
+                        ? 'assets/js/wallet/sign-in/privy.js'
+                        : 'assets/[name]-[hash].js'),
+                },
             }
         },
 

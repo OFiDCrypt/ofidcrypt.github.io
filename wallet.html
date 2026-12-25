@@ -97,6 +97,7 @@
         <div class="wdrop hidden" id="walletDropdown">
           <button type="button" id="connectOption" onclick="connectWallet()">Connect wallet</button>
           <div id="createSignInContainer"><button type="button" onclick="openCreateSignInModal()">Get a wallet</button></div>
+          <button type="button" id="exportKeyOption" class="hidden" onclick="exportWalletKey()">Export my key</button>
           <button type="button" id="disconnectOption" class="hidden" onclick="disconnectWallet()">Disconnect</button>
         </div>
       </div>
@@ -290,7 +291,11 @@
       <h2 id="conH">Connect a wallet</h2>
       <p class="lead">Giddy Key works with the wallet app you already use. You keep your own keys.</p>
       <div id="wallet-choice-list" class="choices"></div>
-      <span class="label">No wallet yet? Get one of these</span>
+      <div id="sign-in-block" class="hidden">
+        <span class="label">No wallet yet? Sign in and we'll make you one</span>
+        <div id="sign-in-list" class="choices"></div>
+      </div>
+      <span class="label">Or get a wallet app</span>
       <div id="get-wallet-list" class="choices"></div>
       <p class="note">Write your recovery phrase on paper, keep it offline, then come back and connect.</p>
       <button class="cancel" type="button" onclick="closeCreateSignInModal()">Close</button>
