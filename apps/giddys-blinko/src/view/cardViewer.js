@@ -82,6 +82,7 @@
     keyFor(side) {
       const scene = this.scene;
       if (side === 'face') return this.peeledKey || GB.texKey(this.theme, this.kind.slot);   // a peeled wallet card's face is its printed picture
+      if (this.originals && GB.OriginalsBack.ready(scene)) return GB.OriginalsBack.KEY;   // NFT cards wear the Originals back (Madden, Dec 25)
       return scene.textures.exists(GB.CardBack.fullKey) ? GB.CardBack.fullKey : GB.texKey(this.theme, 'cardBack');
     }
 
@@ -93,8 +94,10 @@
       if (scene.input && scene.input.addPointer && !scene.input.pointer2) scene.input.addPointer(1);   // a second finger, for the pinch
 
       this.shade = GB.ui.coverRect(scene, 0x000000, SHADE).setDepth(13).setInteractive();
-      this.card = scene.add.image(f.x, f.y, GB.texKey(this.theme, 'cardBack')).setDisplaySize(f.w, f.h).setDepth(14);
-      this.show = GB.CardBack.attach(scene, this.card);
+      this.originals = !!(GB.OriginalsBack && GB.OriginalsBack.wears(kind) && GB.OriginalsBack.ready(scene));
+      if (GB.OriginalsBack && GB.OriginalsBack.wears(kind) && !this.originals) GB.OriginalsBack.load(scene);   // ready for the next time it opens
+      this.card = scene.add.image(f.x, f.y, this.originals ? GB.OriginalsBack.KEY : GB.texKey(this.theme, 'cardBack')).setDisplaySize(f.w, f.h).setDepth(14);
+      this.show = this.originals ? GB.OriginalsBack.show() : GB.CardBack.attach(scene, this.card);
 
       this.tag = this.text(f.x, f.y - f.h / 2 - 24, st.tag, { fontSize: Math.round(st.tagSize * 1.2) + 'px', fontStyle: 'bold', color: st.pts, stroke: st.stroke, strokeThickness: 4 }, 0);
       this.info = this.text(f.x, f.y + f.h / 2 + 34, `${kind.name}${this.count > 1 ? `  x${this.count}` : ''}\n${kind.ticker ? `${kind.ticker}  \u00b7  In your wallet` : `Power ${kind.power}  \u00b7  Defense ${kind.defense}  \u00b7  ${kind.points} pts`}`, { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 }, 0);
@@ -107,7 +110,8 @@
       this.lights = [];
       if (this.tilt) { if (this.strip.image) this.tilt.wrap(this.strip.image); this.lights = [this.tilt.shine(this.keyFor('face'), kind.holoY), ...this.tilt.rainbow(this.keyFor('face'))]; this.objects.push(...this.lights); }
       // A wallet card's strip peels off (press and hold the round badge, drag right): the printed panel under it (cardPeel.js).
-      this.peel = GB.CardPeel ? GB.CardPeel.attach(scene, this.card, kind, { depth: 16, faceKey: this.keyFor('face'), onPeeled: key => this.peeled(key), fullScreen: () => this.state.u > 0.5 }) : null;
+      const prof = scene.bridge && scene.bridge.profile, copies = (prof && Array.isArray(prof.awardCards) ? prof.awardCards : []).filter(a => a.card === kind.id).sort((a, b) => a.edition - b.edition);
+      this.peel = GB.CardPeel ? GB.CardPeel.attach(scene, this.card, kind, { depth: 16, faceKey: this.keyFor('face'), onPeeled: key => this.peeled(key), fullScreen: () => this.state.u > 0.5, edition: copies[0] || null }) : null;
 
       this.shade.on('pointerdown', p => this.down(p));
       this.shade.on('pointermove', p => this.move(p));
@@ -243,7 +247,7 @@
       if (show && show.active && card.texture) {
         ghost = scene.add.image(card.x, card.y, card.texture.key).setDisplaySize(card.displayWidth, card.displayHeight).setAngle(card.angle).setDepth((card.depth || 14) + 0.5);
       }
-      this.glow = GB.CardBack.glisten(scene, card);
+      this.glow = this.originals ? GB.OriginalsBack.glisten(scene, card) : GB.CardBack.glisten(scene, card);
       if (!this.glow.active) { this.glow = null; if (ghost) ghost.destroy(); return; }
       this.show = null; this.fadeShow = show;
       if (ghost) {

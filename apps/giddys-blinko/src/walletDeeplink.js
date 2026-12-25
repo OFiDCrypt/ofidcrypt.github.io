@@ -50,11 +50,11 @@
     returning(st, loc) { return !!(read(st) && answer(loc)); },
 
     /** Opens the wallet app to connect. `go(url)` leaves the page (location.assign). */
-    async start(id, { storage, location, go }) {
+    async start(id, { storage, location, go, purpose = 'link', award = null, label = null, cluster = 'mainnet-beta' }) {
       const w = WALLETS[id]; if (!w) throw new Error('unknown_wallet');
       const pair = await N().keyPair(); if (!pair) throw new Error('no_x25519');
-      write(storage, { wallet: id, stage: 'connect', pk: hexish(pair.publicKey), sk: hexish(pair.secret) });
-      const q = new URLSearchParams({ app_url: location.origin, dapp_encryption_public_key: N().b58encode(pair.publicKey), redirect_link: back(location), cluster: 'mainnet-beta' });
+      write(storage, { wallet: id, stage: 'connect', purpose, award, label, pk: hexish(pair.publicKey), sk: hexish(pair.secret) });
+      const q = new URLSearchParams({ app_url: location.origin, dapp_encryption_public_key: N().b58encode(pair.publicKey), redirect_link: back(location), cluster });
       go(`${w.base}connect?${q}`);
     },
 
@@ -70,6 +70,20 @@
       const q = a.params;
       if (q.has('errorCode')) { clear(storage); return { declined: true, wallet: s.wallet }; }
       try {
+        if (s.purpose === 'return') {   // Return to vault (testers): connect, then approve the engine's transfer, which the wallet sends itself
+          const { json, key } = await unseal(storage, s, q);
+          if (s.stage === 'connect') {
+            const tx = await api('POST', `/v1/me/awards/${encodeURIComponent(s.award)}/return`, {});
+            if (json.public_key !== tx.holder) { clear(storage); return { wrongWallet: true, wallet: s.wallet, holder: tx.holder, label: s.label }; }
+            const nonce = N().randomNonce();
+            const payload = N().seal(new TextEncoder().encode(JSON.stringify({ transaction: tx.transaction, session: json.session })), nonce, key);
+            write(storage, Object.assign(s, { stage: 'send' }));
+            const p = new URLSearchParams({ dapp_encryption_public_key: N().b58encode(toBytes(s.pk)), nonce: N().b58encode(nonce), redirect_link: back(location), payload: N().b58encode(payload) });
+            return { next: 'send', wallet: s.wallet, label: s.label, url: `${WALLETS[s.wallet].base}signAndSendTransaction?${p}` };
+          }
+          clear(storage);
+          return { sent: true, wallet: s.wallet, award: s.award, label: s.label, signature: json.signature };
+        }
         if (s.stage === 'connect') {
           const { json, key } = await unseal(storage, s, q);
           const address = json.public_key, session = json.session;
