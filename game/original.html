@@ -85,7 +85,10 @@
       }).then(function (unityInstance) {
         loadingBar.style.display = "none";
         fullscreenButton.onclick = function () { unityInstance.SetFullscreen(1); };
-      }).catch(function (message) { alert(message); });
+      }).catch(function (message) {
+        loadingBar.style.display = "none";
+        unityShowBanner("Blinko couldn't start in this browser: " + message, "error");
+      });
     };
     document.body.appendChild(script);
   </script>
