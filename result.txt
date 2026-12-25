@@ -1,0 +1,18 @@
+before: text box has the cursor on open: true
+ok chat open: text box has the cursor: false (no keyboard)
+ok drawer bottom 784, nav top 784 (docked)
+ok chat button on: true; Shop button colour rgb(255, 255, 255)
+ok no close button
+ok tap on the text box puts the cursor in
+ok drawer still docked with the cursor in and no keyboard: bottom 784
+ok chat follows the finger: moved 150px of 150
+ok chat closed after the swipe
+flick took 178 ms; move times 
+ok quick flick closes the chat
+ok short slow pull: chat settles back docked
+ok menu button closes the chat
+ok menu follows the finger: moved 110px of 110
+ok menu closed after the swipe
+ok short swipe: menu settles back open
+ok tap outside closes the menu (still on /shop.html)
+ok tap on the Wallet button outside the menu only closes it
