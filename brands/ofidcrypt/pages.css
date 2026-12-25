@@ -114,3 +114,29 @@ img.fade.is-loaded { opacity: 1; }
 @media (min-width: 900px) { .hero-poster { order: 2; } }
 .section-head .badge + h2 { margin-top: 12px; }
 .screens + .grid, .screens + .note { margin-top: 18px; }
+
+/* A wide hero picture (a 16:9 logo rather than a square poster) */
+.hero-wide { width: min(92vw, 560px); }
+
+/* Merchant Services: "choose how you want to sell" cards (a label, then a picture beside its words) */
+.choose-head h1 { font-size: clamp(32px, 7vw, 50px); }
+.choose-head .lede { color: var(--ink-soft); font-size: 18px; }
+.choice { gap: 14px; }
+.choice > .badge { color: var(--ink); }
+.choice-body { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+.choice-body .btn { justify-self: start; }
+.grid + .note { margin-top: 14px; }
+
+/* Concierge: a picture sequence that plays as it scrolls through the view (pages.js sets data-at on the figure).
+   Frames sit on top of each other and cross-fade; the same timing runs forwards and backwards. */
+.sequence { margin: 0; }
+.sequence-stage { display: grid; }
+.sequence-stage img { grid-area: 1 / 1; transition: opacity 700ms ease; }
+.sequence[data-at="1"] [data-step="2"], .sequence[data-at="1"] [data-step="3"],
+.sequence[data-at="2"] [data-step="3"] { opacity: 0; }
+.sequence-steps { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; color: var(--ink-soft); }
+.sequence-steps li { transition: color 400ms ease; }
+.sequence-steps li.is-now { color: var(--ink); }
+.sequence-steps li.is-now b { color: var(--brand-strong); }
+@media (min-width: 900px) { .split .sequence { max-width: 420px; justify-self: center; } }
+@media (prefers-reduced-motion: reduce) { .sequence-stage img { transition: none; } }
