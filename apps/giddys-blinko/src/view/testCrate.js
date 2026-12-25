@@ -92,14 +92,14 @@
 })(globalThis.GBlinko = globalThis.GBlinko || {});
 
 /**
- * TEMPORARY picture switches for the test sites (never the live hosts, same limits as the crate), so the screens can be shown without a tester
+ * TEMPORARY picture switches for preview builds only (*.pages.dev, view/originalDrop.js's GB.testSiteOn; never a live address), so the screens can be shown without a tester
  * account: ?shot=round starts a round (add ?original=1 for Golden Giddy's drop); ?shot=book opens the collection on its last page as a tester;
  * ?shot=viewer opens Golden Giddy large as a tester holding test copy #3 of 10; ?held=0 makes the tester hold none (the locked tile).
  */
 (function (GB) {
   'use strict';
   GB.testShot = scene => {
-    if (!GB.testCrateOn || !GB.testCrateOn()) return;
+    if (!GB.testSiteOn || !GB.testSiteOn()) return;
     const q = new URLSearchParams((globalThis.location || {}).search || ''), shot = q.get('shot');
     if (!shot) return;
     const later = (ms, fn) => scene.time.delayedCall(ms, fn);

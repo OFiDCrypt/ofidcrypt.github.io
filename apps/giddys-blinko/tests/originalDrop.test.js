@@ -67,6 +67,9 @@ test('an unknown card on a ticket drops nothing, and the test switch never works
   const d = new GB.OriginalDrop(scene);
   d.arm({ card: 'not-a-card' });
   assert.equal(d.armed, false);
-  global.location = { hostname: GB.CONFIG.access.productionHosts[0], search: '?original=1' };
-  try { assert.equal(GB.testOriginalOn(), false); } finally { delete global.location; }
+  try {
+    for (const hostname of ['blinko.giddys.ca', 'www.ofidcrypt.com', 'giddys.ca', 'pages.dev.evil.com']) { global.location = { hostname, search: '?original=1' }; assert.equal(GB.testOriginalOn(), false, hostname); }
+    global.location = { hostname: 'golden-giddy-card.giddys-ofidcrypt.pages.dev', search: '?original=1' };
+    assert.equal(GB.testOriginalOn(), true, 'a preview build');
+  } finally { delete global.location; }
 });
