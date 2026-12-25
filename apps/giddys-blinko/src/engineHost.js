@@ -412,7 +412,7 @@
         profile.cards = Object.assign({}, profile.cards || {});
         m.walletCards.forEach(id => { profile.cards[id] = Math.max(+profile.cards[id] || 0, 1); });
       }
-      profile.canWallet = client === 'web' && Array.isArray(m.wallets) && !!GB.WalletLink;   // LINK A WALLET in the Account drawer
+      profile.canWallet = Array.isArray(m.wallets) && !!GB.WalletLink;   // LINK A WALLET in the Account drawer: shown where the engine's NFT card switch is on for this platform (it sends wallets only there)
       profile.wallets = Array.isArray(m.wallets) ? m.wallets.map(w => w.address) : [];
       profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToAnotherApp(m);
       profile.linkedApps = linkedNames(m);   // "Linked: Giddy's Blinko · Trip Sheet" under LINK ANOTHER APP
