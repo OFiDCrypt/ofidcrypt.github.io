@@ -16,6 +16,8 @@ body::before {
               var(--bg-image) center / cover no-repeat, var(--bg);
 }
 body.is-locked { overflow: hidden; }
+/* While a panel is open the page itself can't scroll or bounce either (an iPhone scrolls <html>, not <body>); core.js holds the finger */
+html:has(> body.is-locked) { overflow: hidden; overscroll-behavior: none; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: var(--brand-strong); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }

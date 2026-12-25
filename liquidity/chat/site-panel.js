@@ -10,6 +10,10 @@
    and turns the check's own answers into lines the core already shows. Turnstile loads only when required
    (liquidity/chat/turnstile.js, removable). What should move into the core one day is marked "core:" below.
 
+   Files beside this one: site-panel.css (the look), keyboard-pin.js (keeps the drawer on top of a phone keyboard, loaded
+   only once the text box gets the cursor), turnstile.js (the human check). The page lock behind the open drawer is the
+   site's one lock for every panel, in liquidity/core.js.
+
    mount({ anchor, page, fetch }) -> { open(), close(), isOpen() }
      anchor: the lower nav (.tabs) the drawer slides out of; fetch: optional stand-in for window.fetch (previews, tests). */
 await import(new URL("../../apps/giddys-blinko/src/chat/chatCore.js", import.meta.url).href);
@@ -23,6 +27,18 @@ const WORDS = {
   off: "Chat isn't switched on yet. Check back soon. The docs have the basics in the meantime.",
   resting: "Giddy is resting for today. Check back tomorrow. The docs have the basics in the meantime.",
 };
+// Email addresses an answer may turn into mail buttons (core: these could move into the core's WORDS one day so the game's
+// panel gets them too). Add an address here when Giddy is told about a new one in giddy-key-swaps knowledge.js.
+const EMAILS = ["hello@giddys.ca", "me@ofidcrypt.com"];
+/** The known addresses in a piece of text, each once, in the order they first appear. */
+export function emailsIn(text) {
+  const seen = [];
+  for (const m of String(text || "").toLowerCase().matchAll(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g)) {
+    const addr = m[0].replace(/\.+$/, ""); // a full stop after the address ends the sentence, not the address
+    if (EMAILS.includes(addr) && !seen.includes(addr)) seen.push(addr);
+  }
+  return seen;
+}
 // Lines for the check's own answers (core: these belong with the core's WORDS once it knows the codes)
 const CHECK_WORDS = {
   unavailable: "The safety check isn't available just now. Try again in a moment.",
@@ -125,13 +141,21 @@ export function mount({ anchor, fetch } = {}) {
     else div.textContent = item.text; // plain text only, never HTML
     return div;
   }
+  // The buttons under one of Giddy's answers: the site links the server named (https only, checked by the core), then a
+  // mail button for each known address the answer mentions. Only addresses in EMAILS become buttons, so a made-up
+  // address in an answer stays plain text, the same rule the server keeps for links (giddy-key-swaps links.js).
   function links(item) {
-    if (!item.links?.length) return null;
+    const list = [...(item.links || [])];
+    if (item.who === "giddy" && !item.thinking) {
+      for (const addr of emailsIn(item.text)) list.push({ label: addr, url: "mailto:" + addr });
+    }
+    if (!list.length) return null;
     const row = document.createElement("div");
     row.className = "askg-links";
-    for (const l of item.links) {
+    for (const l of list) {
       const a = document.createElement("a");
-      a.href = l.url; a.textContent = l.label; a.target = "_blank"; a.rel = "noopener";
+      a.href = l.url; a.textContent = l.label;
+      if (!l.url.startsWith("mailto:")) { a.target = "_blank"; a.rel = "noopener"; } // mail opens the mail app in place
       row.append(a);
     }
     return row;
@@ -180,25 +204,35 @@ export function mount({ anchor, fetch } = {}) {
 
   // ---------- opening and closing ----------
   // Opening never puts the cursor in the text box, so no keyboard pops up: the drawer slides up out of the lower nav and stays
-  // docked on it (Madden, Dec 25). The keyboard watch runs only while the text box has the cursor, and lifts the drawer only
-  // while a keyboard is really up; with no keyboard the drawer always sits on the nav.
-  // Where the text box's bottom sits once the drawer is open and not lifted: its place on screen, less the keyboard lift and
-  // less how far the drawer still is from open while it slides (Madden's recording, Dec 23 19:20 UTC).
-  const restingBottom = () => {
-    const lift = parseFloat(el.style.getPropertyValue("--lift")) || 0;
-    const slide = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 || 0;
-    return form.getBoundingClientRect().bottom - lift - slide;
-  };
+  // docked on it (Madden, Dec 25). Only while the text box has the cursor does the keyboard pin (./keyboard-pin.js) run: with a
+  // keyboard up it keeps the drawer sitting right on top of the keyboard, frame by frame, and shrinks it to fit the space that
+  // is left above; with no keyboard the drawer sits on the nav. The page behind is held still the whole time the drawer is
+  // open (body.is-locked, liquidity/core.js), so the view can't slide under the keyboard.
   const fit = () => { if (anchor) el.style.setProperty("--tabs-h", Math.round(anchor.getBoundingClientRect().height) + "px"); };
-  let keys = null, open = false;
-  const setLift = (px) => el.style.setProperty("--lift", px + "px");
-  const watchKeys = () => {
-    if (keys || !open) return;
-    keys = Core.watchKeyboard({ bottom: restingBottom, onLift: (px, view) => setLift(view?.open ? px : 0) });
+  let pin = null, open = false;
+  const place = ({ covered, room, open: keyboard }) => {
+    const tabs = anchor ? anchor.getBoundingClientRect().height : 0;
+    // The drawer rests on the nav; the keyboard covers the nav too, so it lifts by what is covered beyond the nav.
+    el.style.setProperty("--lift", (keyboard ? Math.max(0, Math.round(covered - tabs)) : 0) + "px");
+    if (keyboard) {
+      // Fit between the site's header (when it shows at the top of what can be seen) and the keyboard, with a small gap,
+      // so the drawer's own header (Ask Giddy, Online) is never tucked under the site's.
+      const seenTop = innerHeight - covered - room;
+      const head = document.querySelector(".header")?.getBoundingClientRect();
+      const top = Math.max(seenTop, head && head.bottom > seenTop ? head.bottom : seenTop) + 8;
+      el.style.setProperty("--room", Math.max(160, Math.round(innerHeight - covered - top)) + "px");
+    } else el.style.removeProperty("--room");
   };
-  const stopKeys = () => { keys?.stop(); keys = null; setLift(0); };
-  input.addEventListener("focus", watchKeys);
-  input.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== input) stopKeys(); }, 0));
+  const pinKeys = async () => {
+    if (pin || !open) return;
+    pin = { stop() {} }; // held while the module loads, so a second focus doesn't start a second pin
+    const { pinAboveKeyboard } = await import("./keyboard-pin.js");
+    if (!open || document.activeElement !== input) { pin = null; return; }
+    pin = pinAboveKeyboard({ onChange: place });
+  };
+  const unpinKeys = () => { pin?.stop(); pin = null; place({ covered: 0, room: innerHeight, open: false }); };
+  input.addEventListener("focus", pinKeys);
+  input.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== input) unpinKeys(); }, 0));
   const set = (on) => {
     if (on === open) return;
     open = on;
@@ -212,7 +246,7 @@ export function mount({ anchor, fetch } = {}) {
       el.focus({ preventScroll: true }); // the drawer, not the text box: no keyboard until the text box is tapped
     } else {
       if (document.activeElement === input) input.blur();
-      stopKeys();
+      unpinKeys();
       if (el.contains(document.activeElement)) btn?.focus({ preventScroll: true });
     }
   };
