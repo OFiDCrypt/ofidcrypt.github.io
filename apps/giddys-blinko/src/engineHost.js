@@ -112,7 +112,7 @@
             border: `2px solid ${P.accent}`, borderRadius: '10px', font: plain ? 'bold 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
             letterSpacing: plain ? '0' : '0.12em', textTransform: plain ? 'none' : 'uppercase' });
           input.type = email ? 'email' : 'text'; input.maxLength = spec.max || (email ? 254 : digits ? 6 : plain ? 20 : 12); input.placeholder = spec.input;
-          input.autocomplete = email ? 'email' : digits ? 'one-time-code' : 'off'; input.autocapitalize = email ? 'off' : plain ? 'words' : 'characters'; input.spellcheck = false;
+          input.autocomplete = email ? 'email' : digits ? 'one-time-code' : 'off'; input.autocapitalize = email || spec.raw ? 'off' : plain ? 'words' : 'characters'; input.spellcheck = false; if (spec.raw) input.setAttribute('autocorrect', 'off');   // raw: typed exactly (a wallet address)
           if (email || digits) input.inputMode = email ? 'email' : 'numeric';
           if (spec.value) input.value = spec.value;
           input.setAttribute('aria-label', spec.title || 'Code');
@@ -414,6 +414,9 @@
       }
       profile.canWallet = Array.isArray(m.wallets) && !!GB.WalletLink;   // LINK A WALLET in the Account drawer: shown where the engine's NFT card switch is on for this platform (it sends wallets only there)
       profile.wallets = Array.isArray(m.wallets) ? m.wallets.map(w => w.address) : [];
+      profile.canAwardWallet = 'awardWallet' in m;   // only accounts on the engine's award list get this (Madden and Tiffany for now)
+      profile.awardWallet = m.awardWallet || null;
+      profile.playerId = p.id;
       profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToAnotherApp(m);
       profile.linkedApps = linkedNames(m);   // "Linked: Giddy's Blinko · Trip Sheet" under LINK ANOTHER APP
       profile.canShareRank = true;           // SHARE MY RANK (shareRank below)
@@ -826,6 +829,7 @@
               continue;
             }
             paid = true;
+            if (r && r.nftFound) { const f = r.nftFound; whenHome(() => ui.show({ title: `You found ${f.name || 'an Original'}!`, body: 'It\u2019s one of a kind, and it\u2019s on its way to your award wallet.' })); }   // NFT awards (engine decides, Dec 25)
             if (report && item.waited) report.sent++;
             if (r && r.overDailyCap === true && state.overCapDay !== utcDay()) { state.overCapDay = utcDay(); save(); if (!capNote) capNote = CAP_NOTES.cardsOnly; }   // counted for cards only from here on today
             if (me && me.profile && typeof r.points === 'number') { me.profile.points = r.points; apply(me); }
@@ -891,6 +895,8 @@
       else if (name === 'pick-name') { pickName(); return true; }
       else if (name === 'link-wallet') { linkWallet(); return true; }
       else if (name === 'unlink-wallet') { unlinkWallet(); return true; }
+      else if (name === 'award-wallet') { setAwardWallet(); return true; }
+      else if (name === 'none') return true;   // a line that only shows something (the player id on test pages)
       else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
       else if (name === 'change-name') { changeName(); return true; }
       else if (name === 'share-rank') { shareRank(data); return true; }
@@ -950,6 +956,22 @@
         if (r.done.me) apply(r.done.me);
         const got = r.done.me && Array.isArray(r.done.me.walletCards) ? r.done.me.walletCards.length : 0;
         await ui.show({ title: 'Wallet linked', body: got ? 'Cards from your wallet are in your collection now.' : 'Your wallet is linked. Cards it holds will show in your collection.' });
+      }
+    }
+
+    /** The award wallet (listed accounts only): typed in; Originals found in a round are sent there by themselves. */
+    async function setAwardWallet() {
+      const now = me && me.awardWallet;
+      const typed = await ui.prompt({ title: 'Award wallet', body: 'Paste your Solana wallet address. Originals you find in a round are sent here by themselves. Check it carefully: a wrong address can\u2019t be undone.', placeholder: 'Wallet address', ok: 'SAVE', text: true, raw: true, max: 44, value: now || '' });
+      if (typed === null || typed === undefined) return;
+      const address = String(typed).trim();
+      try {
+        if (!address) { await request('DELETE', '/v1/me/award-wallet'); }
+        else await request('PATCH', '/v1/me/award-wallet', { address });
+        await refreshMe();
+        await ui.show({ title: address ? 'Award wallet saved' : 'Award wallet removed', body: address ? `Originals you find go to ${GB.WalletLink ? GB.WalletLink.short(address) : address}.` : 'Nothing will be sent until you add one again.' });
+      } catch (e) {
+        await ui.show({ title: 'Not saved', body: e && e.status === 400 ? 'That isn\u2019t a Solana wallet address. Check it and try again.' : 'Try again in a moment.' });
       }
     }
 
