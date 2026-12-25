@@ -31,6 +31,9 @@
     .kin .btn-kin { background: linear-gradient(90deg, var(--kin-indigo), #3b82f6) border-box; border-color: transparent; color: #fff; }   /* border-box: the gradient runs under the 1px border, so no stray edge */
     .kin .btn-kin-ghost { color: var(--kin-sky); border-color: rgba(56, 189, 248, 0.45); background: transparent; }
     .kin .hero-art img { border-radius: 28%; }
+    .kin-pair { display: grid; grid-template-columns: repeat(2, max-content); }   /* hero: the two buttons side by side */
+    @media (max-width: 420px) { .kin-pair { grid-template-columns: 1fr 1fr; } .kin-pair .btn { padding: 0 10px; font-size: 15px; white-space: nowrap; } }
+    @media (max-width: 340px) { .kin-pair { grid-template-columns: 1fr; } }   /* too narrow for both labels: stack */
     .kin-play { margin-top: 22px; display: grid; gap: 10px; justify-items: start; }
     .kin-play h2 { font-size: 20px; }
     .kin-play a { display: inline-block; line-height: 0; }
@@ -95,7 +98,7 @@
             <h2>Get Kinnected on Android</h2>
             <a href="https://play.google.com/store/apps/details?id=com.gftzhu.kinnected" rel="noopener" target="_blank"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="186" height="72"></a>
           </div>
-          <div class="actions">
+          <div class="actions kin-pair">
             <a class="btn btn-kin" href="#together">Kinnected × Liquidity</a>
             <a class="btn btn-kin-ghost" href="https://kinnected-links.com">Kinnected Links</a>
           </div>
