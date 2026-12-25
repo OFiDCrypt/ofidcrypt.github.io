@@ -1,0 +1,14 @@
+before: finger moves on the page behind the chat held: 0 of 9
+ok finger moves on the page behind the chat held: 20 of 20
+ok page stayed at 600 (was 600); chat top 264 (was 264)
+ok finger on the chat's text box: page stayed (10 of 10 held)
+ok chat messages scroll under the finger: 1352 -> 927 (0 of 9 held)
+ok page still at 600
+ok wheel over the page behind: page stayed
+ok chat closed: the page scrolls again (600 -> 1035); moves held: 0 of 7
+ok product sheet open: page behind stayed (8 of 8 held)
+ok answer buttons: https://shop.giddys.ca/, mailto:hello@giddys.ca, mailto:me@ofidcrypt.com
+ok keyboard up: drawer bottom 508 on the keyboard's top 508; drawer top 69, under the site header (61)
+FAIL view slid 140 px down the page: drawer followed (bottom 648, top 148)
+ok keyboard down: drawer back on the nav (784 vs 784)
+top of the messages, pulling down: 10 of 10 moves held
