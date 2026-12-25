@@ -116,7 +116,7 @@ const shop = tagsFor(SITES['shop.giddys.ca'], 'shop.giddys.ca', '/');
 assert.equal(shop.canonical, 'https://shop.giddys.ca/');
 assert.equal(shop.swap('https://www.ofidcrypt.com/assets/images/webp/digital-gift-toy-poster.webp'), 'https://shop.giddys.ca/assets/images/webp/digital-gift-toy-poster.webp');
 assert.equal(tagsFor(SITES['shop.giddys.ca'], 'shop.giddys.ca', '/bouncyball').canonical, 'https://www.ofidcrypt.com/bouncyball');
-assert.equal(tagsFor(SITES['wallet.giddys.ca'], 'wallet.giddys.ca', '/').canonical, 'https://www.ofidcrypt.com/wallet.html');
+assert.equal(tagsFor(SITES['wallet.giddys.ca'], 'wallet.giddys.ca', '/').canonical, 'https://wallet.giddys.ca/');   // its own home since 25 Dec
 const blinko = tagsFor(SITES['blinko.giddys.ca'], 'blinko.giddys.ca', '/');
 assert.equal(blinko.canonical, 'https://blinko.giddys.ca/');
 assert.equal(blinko.swap('https://GiddysBlinko.com/assets/share/giddys-blinko-share.png'), 'https://blinko.giddys.ca/assets/share/giddys-blinko-share.png');

@@ -32,6 +32,7 @@ export const HOMES = [
   { path: '/cashlinks', home: 'https://giddys.ca/cashlinks' },
   { path: '/blinko', home: 'https://giddys.ca/blinko' },                 // Blinko landing page (blinko.html, team 1)
   { path: '/shop', home: 'https://shop.giddys.ca/' },                    // Giddy's Shop (shop.html, team 1)
+  { path: '/wallet', home: 'https://wallet.giddys.ca/' },                // Giddy's wallet (wallet.html, team 1); with Giddy's shop (Madden, 25 Dec 16:20 UTC)
   // The game itself. It stays playable where it is: Trip Sheet frames www.ofidcrypt.com/apps/giddys-blinko/,
   // and a game's saves belong to the address it was played on, so moving players would lose them.
   // Also covers apps/giddys-blinko.html, the old www page that frames the game (home: blinko.giddys.ca/).
@@ -45,7 +46,6 @@ export const HOMES = [
 // Pages left exactly as they are on every domain: no move, and their tags stay as they were before this table.
 export const KEEP = [
   '/callback',       // sign-in return page: a sign-in comes back to the domain it started on
-  '/wallet',         // waits on Madden to pick the wallet's home (wallet.giddys.ca or www.ofidcrypt.com)
   '/game/original',  // hidden page, noindex in its own file (left as it is, 25 Dec)
   '/404',            // the not-found page, noindex in its own file
 ];

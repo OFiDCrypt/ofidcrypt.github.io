@@ -61,7 +61,7 @@ export const SITES = {
       jsonld: {"@context": "https://schema.org", "@type": "VideoGame", "name": "Giddy's Blinko", "url": "https://blinko.giddys.ca/", "description": "A free tap-and-drop game from Giddy's. Drop balls past spinning bars and spikes, catch 30 and collect the holo cards.", "image": "https://blinko.giddys.ca/assets/share/giddys-blinko-share.png", "genre": "Casual", "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "playMode": "SinglePlayer", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}, "publisher": {"@type": "Organization", "name": "Giddy's", "url": "https://giddys.ca/"}, "sameAs": ["https://x.com/giddysblinko"]},
     } },
   'shop.giddys.ca':          { page: '/shop', from: ['https://www.ofidcrypt.com'] },          // Giddy's Shop
-  'wallet.giddys.ca':        { page: '/wallet', canonical: 'https://www.ofidcrypt.com/wallet.html' }, // Wallet; search credit stays with www.ofidcrypt.com
+  'wallet.giddys.ca':        { page: '/wallet' },                                               // Giddy's wallet (wallet.html); its home since 25 Dec (page-homes.mjs)
   'giddys.ca':               { page: '/giddys/', moved: { '/ofidtales': '/' }, pages: ['/tokens', '/collectibles', '/redeem', '/blinko'] }, // Giddy's home (giddys/index.html); Giddy's Universe (ofidtales) now lives on it
   'www.giddys.ca':           { redirect: 'giddys.ca' },
   'commerce.ofidcrypt.com':  { page: '/', canonical: 'https://www.ofidcrypt.com/' },          // OFiDCrypt Commerce: not built yet, shows the main home

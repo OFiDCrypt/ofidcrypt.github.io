@@ -4,6 +4,4 @@
 User-agent: *
 # Admin pages exist only on admin.giddys.ca (404 here).
 Disallow: /admin/
-# Wallet: left as it is until its home domain is picked (wallet.giddys.ca or www.ofidcrypt.com).
-Disallow: /wallet
 Sitemap: https://www.ofidcrypt.com/sitemap.xml

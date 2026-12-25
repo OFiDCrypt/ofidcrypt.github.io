@@ -106,6 +106,10 @@ const cases = [
   ['https://shop.giddys.ca/pages/about', 'https://www.ofidcrypt.com/pages/about'],
   ['https://shop.giddys.ca/tokens', 'https://giddys.ca/tokens'],
   ['https://wallet.giddys.ca/tokens', 'https://giddys.ca/tokens'],
+  // The wallet belongs with Giddy's shop: its home is wallet.giddys.ca (Madden, 25 Dec)
+  ['https://www.ofidcrypt.com/wallet', 'https://wallet.giddys.ca/'],
+  ['https://giddys.ca/wallet', 'https://wallet.giddys.ca/'],
+  ['https://shop.giddys.ca/wallet', 'https://wallet.giddys.ca/'],
   ['https://commerce.ofidcrypt.com/pages/about', 'https://www.ofidcrypt.com/pages/about'],
   // Coin domains: their front page shows the tokens page; any other page goes home
   ['https://expb.ca/pages/about', 'https://www.ofidcrypt.com/pages/about'],
@@ -126,7 +130,7 @@ const stays = [
   'https://www.ofidcrypt.com/apps/giddys-blinko/', 'https://giddys.ca/apps/giddys-blinko/', 'https://www.ofidcrypt.com/apps/giddys-blinko',
   // KEEP: sign-in return page, wallet, hidden game page
   'https://www.ofidcrypt.com/callback', 'https://giddys.ca/callback', 'https://shop.giddys.ca/callback', 'https://wallet.giddys.ca/callback',
-  'https://www.ofidcrypt.com/wallet', 'https://giddys.ca/wallet', 'https://www.ofidcrypt.com/game/original', 'https://giddys.ca/game/original',
+  'https://www.ofidcrypt.com/game/original', 'https://giddys.ca/game/original',
   // pages.dev previews show every page as it is, so a branch can be checked whole
   'https://giddys-ofidcrypt.pages.dev/tokens', 'https://giddys-ofidcrypt.pages.dev/giddys/', 'https://seo-page-homes.giddys-ofidcrypt.pages.dev/learn/',
 ];
@@ -172,9 +176,9 @@ eq(canon('docs.ofidcrypt.com', '/introduction'), 'https://docs.ofidcrypt.com/int
 eq(canon('docs.ofidcrypt.com', '/tokens', '/tokens'), 'https://giddys.ca/tokens', 'docs falling back to the tokens page names giddys.ca');
 eq(canon('expb.ca', '/'), 'https://giddys.ca/tokens', 'coin domain front page');
 eq(canon('expb.ca', '/pages/about'), 'https://www.ofidcrypt.com/pages/about', 'coin domain other page (was giddys.ca/tokens)');
-eq(canon('wallet.giddys.ca', '/'), 'https://www.ofidcrypt.com/wallet.html', 'wallet front page unchanged');
+eq(canon('wallet.giddys.ca', '/'), 'https://wallet.giddys.ca/', 'wallet front page is its own home');
 eq(canon('giddys.ca', '/callback'), 'https://www.ofidcrypt.com/callback', 'KEEP page: tags as before');
-eq(canon('wallet.giddys.ca', '/callback'), 'https://www.ofidcrypt.com/wallet.html', 'KEEP page on wallet: tags as before');
+eq(canon('wallet.giddys.ca', '/callback'), 'https://www.ofidcrypt.com/callback', 'KEEP page on wallet: tags as before');
 
 // ---------- noindex headers ----------
 for (const address of ['https://www.ofidcrypt.com/callback', 'https://giddys.ca/callback', 'https://www.ofidcrypt.com/promote', 'https://www.ofidcrypt.com/promote/client-directory',
@@ -192,7 +196,7 @@ for (const loc of [...giddysMap, ...[...read('sitemap.xml').matchAll(/<loc>([^<]
   eq((await hop(loc)).status, 200, `${loc}: sitemap address is served at home`);
 }
 const blocked = read('robots.txt').split('\n').filter((l) => /^Disallow:/i.test(l)).map((l) => l.split(':')[1].trim());
-eq(blocked, ['/admin/', '/wallet'], 'www robots.txt blocks only admin and the wallet (until its home is picked)');
+eq(blocked, ['/admin/'], 'www robots.txt blocks only admin');
 for (const p of H.HIDDEN_PAGES) ok(!blocked.some((d) => p === d || p.startsWith(d)), `${p}: not blocked, so Google reads its noindex`);
 ok(existsSync(join(root, 'cloudflare/page-homes.mjs')), 'table file present');
 
