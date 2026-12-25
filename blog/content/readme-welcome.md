@@ -10,7 +10,7 @@ source: https://blog.ofidcrypt.com/readme-welcome
 
 We connect you to the New Era of Day-to-Day Web3 Apps & Services; presenting opportunities to explore the greatest innovations, built on the latest underlying blockchain technologies.
 
-## Available First on Google Play — Beta
+## Now on Google Play
 
 Start Your Wallet Experience with Kinnected! – A Collab App with Messenger, Wallet & Games.
 
@@ -18,19 +18,11 @@ Start Your Wallet Experience with Kinnected! – A Collab App with Messenger, Wa
 
 Discover a seamless, family-friendly way to enter Web3! Kinnected! (by GFDevSoft and supported by OFiDCrypt community efforts) combines a secure digital wallet, built-in messenger, and fun casual games—all in one app!
 
-## Onboarding Instructions
+## Get the App
 
-**1.**
-Submit request for Kinnected!
-**Early Access** (Google Account Email):
-[ENROLL](https://www.ofidcrypt.com/pages/kinnected.html#footer)
-**2.**
+Kinnected! is public on Google Play. Download it on your Android phone:
 
-Get MAIL Confirmation; then DOWNLOAD the app here — Available on Google Play:
-
-[ACTIVATE](https://play.google.com/apps/internaltest/4700831657731436961)
-
-ENROLL NOW and receive CASH Bonus in Solana Tokens!
+[GET IT ON GOOGLE PLAY](https://play.google.com/store/apps/details?id=com.gftzhu.kinnected)
 
 **More Details:** [LEARN MORE](https://www.ofidcrypt.com/pages/kinnected)
 

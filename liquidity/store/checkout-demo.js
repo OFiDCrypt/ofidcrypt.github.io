@@ -54,7 +54,7 @@ export function createWallet() {
         get address() { return address; },
         get name() { return address ? 'Demo wallet' : null; },
         async signAndSend() { await wait(1400); return 'demo' + Math.random().toString(36).slice(2).padEnd(80, 'x'); },
-        getLinks: () => [{ name: 'Kinnected', note: 'Android early access', url: '#' }, { name: 'Solflare', note: 'iPhone, Android and desktop', url: '#' }],
+        getLinks: () => [{ name: 'Kinnected', note: 'Android, on Google Play', url: '#' }, { name: 'Solflare', note: 'iPhone, Android and desktop', url: '#' }],
         openInApp: () => [],
         onChange: (cb) => listeners.add(cb),
     };

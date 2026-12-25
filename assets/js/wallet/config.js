@@ -16,8 +16,8 @@ export const STORAGE_KEY = 'ofid_wallet';
 // Shown when someone has no wallet app yet. Self-custody wallets only.
 // An entry with no url is hidden until a url is filled in.
 export const GET_A_WALLET = [
-    // Kinnected is an Android early-access beta: people register on this page first
-    { name: 'Kinnected', note: 'Android early access', url: '/pages/kinnected.html' },
+    // Kinnected is public on Google Play (Android); its page has the Get it on Google Play button
+    { name: 'Kinnected', note: 'Android, on Google Play', url: '/pages/kinnected.html' },
     { name: 'Solflare', note: 'iPhone, Android and desktop', url: 'https://solflare.com/download' },
 ];
 
