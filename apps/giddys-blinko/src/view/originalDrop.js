@@ -28,7 +28,7 @@
 
     reset() {
       this.release();
-      this.kind = null; this.card = null; this.t = 0; this.caught = false; this.dropped = false; this.test = false;
+      this.kind = null; this.card = null; this.t = 0; this.caught = false; this.dropped = false; this.test = false; this.hangs = undefined;
     }
 
     /** At START: `original` from the round's ticket ({ card }), or nothing. */
@@ -71,6 +71,8 @@
       const c = this.card;
       if (!c || this.caught) return;
       c.px = c.x; c.py = c.y;
+      if (this.test && this.hangs === undefined && c.y > GB.CONFIG.height * 0.45 && /[?&]hang=1/.test((globalThis.location || {}).search || '')) this.hangs = 5;   // preview pictures only: it hangs in the air for 5 s
+      if (this.hangs > 0) { this.hangs -= dt; return; }
       c.update(dt);
       if (hero.catchesCoin(c)) this.catch();
     }
