@@ -111,7 +111,7 @@
     }
     const held = q.get('held') !== '0';
     scene.bridge.setProfile({ id: 'test-shot', name: 'Tester', canAwardWallet: true, canWallet: true,
-      awardCards: held ? [{ id: 'test-award', card: 'golden-giddy', network: 'devnet', status: 'sent', edition: 3, of: 10, canReturn: true }] : [],
+      awardCards: held ? [{ id: 'test-award', card: 'golden-giddy', network: 'devnet', status: 'sent', edition: 1, of: 10, canReturn: true, mint: 'J63XH7TR1s5dyrFDXVqCETMR6xoNMsTwvFsZck1Lam7k' }] : [],
       cards: Object.assign({ 'hero-giddy': 1, bahbreh: 2 }, held ? { 'golden-giddy': 1 } : {}) });
     later(1200, () => {
       scene.openCards();

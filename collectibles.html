@@ -102,6 +102,29 @@
     @keyframes og-sheen { 0%, 35% { transform: translateX(-120%); } 75%, 100% { transform: translateX(120%); } }
     @media (prefers-reduced-motion: reduce) { .og-sheen::after { animation: none; display: none; } }
 
+    /* Golden Giddy test pilot (Madden, Dec 25): help for the numbered test copies, opened from the ? on Golden Giddy in Blinko
+       (collectibles?copy=<mint>&n=<copy number>&of=<copies>#test-pilot). The status box reads that copy from Solana's test network. */
+    .pilot { margin-top: 22px; border-radius: 20px; border: 1px solid rgba(245, 197, 66, 0.35); background: rgba(10, 6, 20, 0.35); }
+    .pilot > summary { cursor: pointer; list-style: none; padding: 16px 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .pilot > summary::-webkit-details-marker { display: none; }
+    .pilot > summary::after { content: "+"; margin-left: auto; color: #ffd23a; font-size: 22px; line-height: 1; }
+    .pilot[open] > summary::after { content: "\2212"; }
+    .pilot .badge { color: #ffd23a; border-color: rgba(245, 197, 66, 0.5); }
+    .pilot-body { padding: 0 18px 18px; display: grid; gap: 16px; }
+    .pilot-body p, .pilot-body li { color: var(--ink-soft); }
+    .pilot h3 { font-size: 18px; }
+    .pilot ol, .pilot ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+    .pilot ul li::before { content: none; }
+    .pilot ul li { padding-left: 0; }
+    .rows { display: grid; margin-top: 8px; }
+    .row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+    .row dt { color: var(--ink-muted); font-size: 14px; }
+    .row dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; background: var(--ink-muted); vertical-align: middle; }
+    .dot.ok { background: #4ade80; } .dot.gold { background: #ffd23a; } .dot.warn { background: #f87171; }
+    .wallet-steps { display: grid; gap: 14px; }
+    @media (min-width: 800px) { .wallet-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
     .how { display: grid; gap: 12px; }
     .how .card p { color: var(--ink-soft); margin-top: 6px; }
     .end-note { margin-top: 28px; text-align: center; }
@@ -190,6 +213,38 @@
               <figure><button type="button" class="og-back" data-view="/media/giddys/collectibles/originals/originals-back.webp" data-alt="The Originals card back"><span class="og-sheen"><img src="/media/giddys/collectibles/originals/originals-back.webp" alt="The gold Originals card back" width="750" height="1050" loading="lazy"></span></button><figcaption>The Originals back</figcaption></figure>
             </div>
           </div>
+          <details class="pilot" id="test-pilot">
+            <summary><span class="badge">Test pilot</span> Golden Giddy test copies</summary>
+            <div class="pilot-body">
+              <p>While we test Originals in Giddy's Blinko, a few players can find numbered test copies of Golden Giddy. A test copy is a test NFT on Solana's test network (Devnet), so it has no money value.</p>
+              <div aria-live="polite">
+                <h3>Your copy</h3>
+                <p id="st-lead">Open this from the ? on Golden Giddy in Giddy's Blinko to see your copy here.</p>
+                <dl class="rows" id="st-rows" hidden>
+                  <div class="row"><dt>Copy</dt><dd id="st-copy"></dd></div>
+                  <div class="row"><dt>Network</dt><dd>Solana test network (Devnet)</dd></div>
+                  <div class="row"><dt>Where it is</dt><dd id="st-where"><span class="dot"></span>Checking...</dd></div>
+                  <div class="row"><dt>Explorer</dt><dd><a id="st-link" href="#" rel="noopener" target="_blank">See it on Solscan</a></dd></div>
+                </dl>
+              </div>
+              <div>
+                <h3>See it in your wallet</h3>
+                <div class="wallet-steps">
+                  <div><strong>Phantom</strong><ol><li>Tap your profile picture at the top left.</li><li>Open Settings, then Developer Settings.</li><li>Turn on Testnet Mode and pick Solana Devnet.</li></ol></div>
+                  <div><strong>Solflare</strong><ol><li>Open Settings, then Network.</li><li>Pick Devnet and confirm.</li></ol></div>
+                </div>
+                <p>Turn the test network off the same way to go back to your usual wallet.</p>
+              </div>
+              <div>
+                <h3>Good to know</h3>
+                <ul>
+                  <li>Test copies can't be sold or moved to Solana's main network.</li>
+                  <li>To give yours back, tap RETURN TO VAULT on its close-up in Giddy's Blinko. Then someone else can find it.</li>
+                  <li>Nobody from Giddy's will ever ask for your wallet's secret words, or offer to swap test tokens for real ones.</li>
+                </ul>
+              </div>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -272,6 +327,40 @@
 
   <script src="/liquidity/core.js"></script>
   <script>
+    /* Golden Giddy test pilot: ?copy=<mint>&n=<copy number>&of=<copies> (from the ? on Golden Giddy in Blinko) opens the panel and reads that
+       copy from Solana's test network, public facts only: its one token's account (getTokenLargestAccounts), then that account's holder
+       (getAccountInfo). Copies waiting to be found sit in the award vault, the engine's test wallet. */
+    {
+      const RPC = "https://api.devnet.solana.com", VAULT = "DELAtdXJtttg5VcJTXoHSL7seCXFMVscL3Rthx4jhZFQ";
+      const q = new URLSearchParams(location.search), mint = q.get("copy") || "", n = parseInt(q.get("n"), 10), of = parseInt(q.get("of"), 10);
+      const $ = id => document.getElementById(id), pilot = $("test-pilot");
+      const short = a => `${a.slice(0, 4)}\u2026${a.slice(-4)}`;
+      const where = (text, tone) => { $("st-where").innerHTML = `<span class="dot ${tone || ""}"></span>`; $("st-where").append(document.createTextNode(text)); };
+      const rpc = (method, params) => fetch(RPC, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })
+        .then(r => r.json()).then(j => { if (j.error) throw new Error(j.error.message); return j.result; });
+      if (pilot && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) {
+        pilot.open = true;
+        requestAnimationFrame(() => pilot.scrollIntoView({ block: "start" }));
+        $("st-lead").textContent = "Read just now from Solana's test network.";
+        $("st-rows").hidden = false;
+        $("st-copy").textContent = n > 0 && of >= n ? `Golden Giddy #${n} of ${of}` : "Golden Giddy test copy";
+        $("st-link").href = `https://solscan.io/token/${mint}?cluster=devnet`;
+        rpc("getTokenLargestAccounts", [mint, { commitment: "confirmed" }])
+          .then(r => {
+            const acct = (r && r.value || []).find(a => a.amount === "1");
+            if (!acct) { where("Not on the test network any more. It may have been retired.", "warn"); return null; }
+            return rpc("getAccountInfo", [acct.address, { encoding: "jsonParsed", commitment: "confirmed" }]);
+          })
+          .then(r => {
+            if (r === null) return;
+            const owner = r && r.value && r.value.data && r.value.data.parsed && r.value.data.parsed.info && r.value.data.parsed.info.owner;
+            if (!owner) where("Couldn't read where it is just now. Try again in a moment.");
+            else if (owner === VAULT) where("In the vault, waiting to be found in a round", "gold");
+            else where(`In wallet ${short(owner)}`, "ok");
+          })
+          .catch(() => where("Couldn't reach the test network just now. Try again in a moment."));
+      }
+    }
     /* Collectibles page only. The sets and cards come from /collectibles.json (one entry per collection and card),
        so a new card series is a data change. Tap a card to see it larger. */
     {

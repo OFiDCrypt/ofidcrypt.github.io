@@ -899,6 +899,7 @@
       else if (name === 'unlink-wallet') { unlinkWallet(); return true; }
       else if (name === 'award-wallet') { setAwardWallet(); return true; }
       else if (name === 'award-return') { returnToVault(data || {}); return true; }
+      else if (name === 'original-help') { originalHelp(data || {}); return true; }
       else if (name === 'player-id') { showPlayerId(); return true; }
       else if (name === 'none') return true;   // a line that only shows something (the player id on test pages)
       else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
@@ -1030,6 +1031,25 @@
       await ui.show({ title: 'Player ID', body: `${id}${copied ? '\n\nCopied.' : ''}` });
     }
     /** After the wallet sent it: the engine checks the vault holds it again (a few tries, the test network can take a moment). */
+    /**
+     * The ? on a test Original (Madden, Dec 25): what it is and how to see it in a wallet; LEARN MORE opens the Golden Giddy test pilot panel on
+     * giddys.ca/collectibles (Madden: "To the card page where golden giddy section already is? As test pilot"), which shows where this copy is now. Only the copy's public address and number go in the link.
+     */
+    const HELP_PAGE = 'https://giddys.ca/collectibles';   // the Originals section's Golden Giddy test pilot panel (#test-pilot)
+    async function originalHelp(card) {
+      const name = card.name || 'This card';
+      const go = await ui.confirm({ title: `${name} is a test NFT`, body: 'It lives on Solana\u2019s test network (Devnet) and has no money value. To see it in your wallet app, turn on the test network there.', ok: 'LEARN MORE', cancel: 'CLOSE' });
+      if (!go) return;
+      const q = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(card.mint || '') ? `?copy=${encodeURIComponent(card.mint)}${card.edition ? `&n=${card.edition | 0}&of=${card.of | 0}` : ''}` : '';
+      openOut(HELP_PAGE + q + '#test-pilot');
+    }
+    /** A page outside the game: a new tab on the web (this one keeps playing); in the store apps the phone's browser. */
+    function openOut(url) {
+      if (typeof opts.openUrl === 'function') { opts.openUrl(url); return; }
+      const w = globalThis.open ? globalThis.open(url, '_blank') : null;
+      if (w) { try { w.opener = null; } catch (e) { /* another page */ } } else if (globalThis.location) globalThis.location.assign(url);
+    }
+
     async function finishReturn(award, label) {
       let st = 'returning';
       for (let i = 0; i < 6 && st === 'returning'; i++) {
