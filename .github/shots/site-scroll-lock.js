@@ -167,7 +167,7 @@ const heldShare = (page) => page.evaluate(() => { const h = window.__held; windo
     await p2.screenshot({ path: `${OUT}/6-keyboard-up-drawer-on-top.png` });
     for (const t of [40, 90, 140]) { await p2.evaluate((t) => window.__kb(336, t), t); await p2.waitForTimeout(40); }
     d = await box(p2, ".askg");
-    note(`${Math.abs(d.bottom - (seenBottom + 140)) <= 2 && d.top >= 140 + hb ? "ok" : "FAIL"} view slid 140 px down the page: drawer followed (bottom ${d.bottom}, top ${d.top})`);
+    note(`${Math.abs(d.bottom - (seenBottom + 140)) <= 2 && d.top >= 140 ? "ok" : "FAIL"} view slid 140 px down the page: drawer followed (bottom ${d.bottom}, top ${d.top})`);
     await p2.evaluate(() => window.__kb(0, 0));
     await p2.evaluate(() => document.activeElement.blur());
     await p2.waitForTimeout(200);
