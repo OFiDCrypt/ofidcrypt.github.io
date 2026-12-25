@@ -216,6 +216,15 @@
       this.objects.push(this.hint);
     }
 
+    /** The finger hints go away without touching anything else: their own tweens stop, their pictures go, and the card is left alone. */
+    dropHints() {
+      const objs = (this.hintObjects || []).concat(this.pinchObjects || []);
+      objs.forEach(o => { if (o && o.scene) { this.scene.tweens.killTweensOf(o); o.destroy(); } });
+      (this.hintTweens || []).forEach(t => this.scene.tweens.killTweensOf(t));
+      this.hintObjects = []; this.pinchObjects = []; this.hintTweens = [];
+      this.objects = this.objects.filter(o => !objs.includes(o));
+    }
+
     clearHints() {
       (this.hintObjects || []).concat(this.pinchObjects || []).forEach(o => { if (o && o.scene) { this.scene.tweens.killTweensOf(o); o.destroy(); } });
       this.objects = this.objects.filter(o => o.scene);
@@ -304,6 +313,7 @@
     /** Turn the card over (dir = which way it tilts). Keeps the current size, and the card's own size when it lands. */
     flip(dir = 1) {
       if (this.busy || this.over) return;
+      this.dropHints();
       if (this.tilt) this.tilt.rest(true);
       this.clearGhost();
       const scene = this.scene, card = this.card, firstFlip = !this.turned;
@@ -526,6 +536,7 @@
     down(p) {
       if (this.over) return;
       this.armIdle();
+      if ((this.pinchObjects && this.pinchObjects.length) || (this.hintObjects && this.hintObjects.length)) this.dropHints();   // a touch ends the hints at once, so their fade can never catch a turn (Madden's test, Dec 25)
       this.pts[p.id] = { sx: p.x, sy: p.y, x: p.x, y: p.y, wx: p.worldX, wy: p.worldY, t: Date.now(), noSwipe: false };
       if (this.peel && this.side === 'face' && !this.busy && !this.pinch && this.fingers().length === 1 && this.peel.grab(p.worldX, p.worldY)) {
         this.pts[p.id].noSwipe = true; this.pts[p.id].peel = true; if (this.tilt) this.tilt.rest(true); return;   // this finger peels the strip
