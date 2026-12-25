@@ -1,0 +1,36 @@
+# Checks of the shared page lock (side branch page-lock-shared only). Pushes the results to page-lock-shared-shots.
+# Nothing here builds or publishes the site.
+name: Shared page lock checks
+on:
+  push:
+    branches: [page-lock-shared]
+    paths: ['liquidity/**', '.github/shots/page-lock-shared.js', '.github/workflows/page-lock-shared-shots.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Checks at 390 px
+        run: |
+          (python3 -m http.server 8137 >/tmp/serve.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node .github/shots/page-lock-shared.js http://localhost:8137 /tmp/shots | tee /tmp/r.txt
+          echo "::notice title=checks::$(grep -c '^ok' /tmp/r.txt) ok; $(grep -c '^FAIL' /tmp/r.txt) failed"
+      - name: Push the results to page-lock-shared-shots
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b page-lock-shared-shots && cp /tmp/r.txt result.txt || true
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Results for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" page-lock-shared-shots
