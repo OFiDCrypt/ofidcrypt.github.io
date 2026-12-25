@@ -906,6 +906,16 @@
       if (!W || client !== 'web') return;
       const list = W.wallets();
       if (!list.length) {
+        // No wallet in this browser (a phone's own browser): the wallet app opens only to sign, then brings the player back here (walletDeeplink.js).
+        const D = GB.WalletDeeplink, loc = globalThis.location;
+        if (D && D.supported() && backing && loc) {
+          const pick = await ui.confirm({ title: 'Link your wallet', body: 'Your wallet app opens to sign a short message, then brings you back here. Signing only proves the wallet is yours: it costs nothing and moves nothing.', ok: 'OPEN PHANTOM', cancel: 'NOT NOW', alt: { lead: 'USE SOLFLARE?', link: 'OPEN SOLFLARE' } });
+          const id = pick === ALT_PICKED ? 'solflare' : pick ? 'phantom' : null;
+          if (!id) return;
+          try { await D.start(id, { storage: backing, location: loc, go: url => loc.assign(url) }); }
+          catch (e) { await ui.show({ title: 'Not linked', body: 'This browser can\u2019t link a wallet. Open Giddy\u2019s Blinko in your wallet app\u2019s browser instead.' }); }
+          return;
+        }
         await ui.show({ title: 'No wallet found', body: 'Open Giddy\u2019s Blinko in your Solana wallet app\u2019s browser, or add a Solana wallet to this browser, then try again.' });
         return;
       }
@@ -921,6 +931,25 @@
         const declined = e && (e.code === 4001 || /reject|declin|cancel/i.test(String(e.message || '')));
         if (declined) return;
         await ui.show({ title: 'Not linked', body: e && e.status === 0 ? 'No connection. Try again when you are online.' : 'The wallet could not be linked. Try again in a moment.' });
+      }
+    }
+
+    /** The wallet app came back to this page (walletDeeplink.js): after connecting, one tap opens it again to sign; after signing, the link is done. */
+    async function resumeDeeplink() {
+      const D = GB.WalletDeeplink, loc = globalThis.location;
+      let r;
+      try { r = await D.resume({ storage: backing, location: loc, history: globalThis.history, api: (method, path, body) => request(method, path, body) }); }
+      catch (e) { await ui.show({ title: 'Not linked', body: e && e.status === 0 ? 'No connection. Try again when you are online.' : 'The wallet could not be linked. Try again in a moment.' }); return; }
+      const name = r.wallet && D.wallets[r.wallet] ? D.wallets[r.wallet].name : 'Your wallet';
+      if (r.next === 'sign') {
+        if (await ui.confirm({ title: 'One more step', body: `${name} is connected. Tap SIGN to sign the short message in ${name}. It costs nothing and moves nothing.`, ok: 'SIGN', cancel: 'NOT NOW' })) loc.assign(r.url);
+        else D._clear(backing);
+        return;
+      }
+      if (r.done) {
+        if (r.done.me) apply(r.done.me);
+        const got = r.done.me && Array.isArray(r.done.me.walletCards) ? r.done.me.walletCards.length : 0;
+        await ui.show({ title: 'Wallet linked', body: got ? 'Cards from your wallet are in your collection now.' : 'Your wallet is linked. Cards it holds will show in your collection.' });
       }
     }
 
@@ -977,7 +1006,10 @@
       if (typeof addEventListener === 'function') { addEventListener('online', onOnline); addEventListener('offline', onOffline); }
       if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', onVisible);
       if (!signedIn() && state.lastProfile && hasKey()) { shown = state.lastProfile; pushProfile(); paintOpen(state.lastOpen); }   // the account as last synced (numbers, unlocks, prices), until the engine answers
-      restore().then(ok => { if (!ok && shown) { offline = true; pushProfile(); } });   // no answer: the last synced numbers stay, marked "Last synced"
+      restore().then(ok => {
+        if (!ok && shown) { offline = true; pushProfile(); }
+        if (ok && client === 'web' && GB.WalletDeeplink && backing && globalThis.location && GB.WalletDeeplink.returning(backing, globalThis.location)) whenHome(() => resumeDeeplink());   // back from the wallet app
+      });   // no answer: the last synced numbers stay, marked "Last synced"
       if (links && GB.LinkHash) GB.LinkHash.onToken((t, done) => links.accept(t).then(ok => { if (done) done(ok); }));   // a link from Trip Sheet waiting since load (or one that arrives later)
       if (links && GB.LinkHash && GB.LinkHash.onSignIn) GB.LinkHash.onSignIn(code => signInFromAddress(code));   // #signin= from Trip Sheet's "Open in browser"
       return { stop };
