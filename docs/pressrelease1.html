@@ -30,7 +30,43 @@
     .viewer-frame { padding: 0; overflow: hidden; display: block; }
     .viewer-frame iframe { display: block; width: 100%; height: min(82vh, 1100px); border: 0; background: var(--surface); }
     .viewer .note { margin-top: 12px; }
-    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .toc a {
+      font-size: 14px; color: var(--ink-soft); text-decoration: none; padding: 7px 12px; min-height: 36px;
+      display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    }
+    .toc a:hover { color: var(--ink); border-color: var(--brand); }
+    .doc { display: block; padding: 22px 18px; max-width: 800px; margin-inline: auto; overflow-wrap: anywhere; }
+    .doc > * + * { margin-top: 14px; }
+    .doc p, .doc li, .doc td { color: var(--ink-soft); }
+    .doc strong, .doc th { color: var(--ink); }
+    .doc h2 { font-size: clamp(21px, 4.6vw, 26px); margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+    .doc h3 { font-size: 18px; margin-top: 24px; scroll-margin-top: 80px; }
+    .doc ul, .doc ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+    .doc li::marker { color: var(--accent); }
+    .doc .doc-title { font-size: clamp(22px, 5vw, 30px); font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .doc .doc-subtitle { font-size: 18px; color: var(--ink); margin-top: 6px; }
+    .doc .doc-meta { font-size: 14px; color: var(--ink-muted); margin-top: 4px; }
+    .doc .doc-small { font-size: 13px; color: var(--ink-muted); }
+    .doc .doc-callout { padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 8px; background: var(--surface); }
+    .doc-figure { margin-inline: 0; text-align: center; }
+    .doc-figure img { display: inline-block; max-width: 100%; height: auto; border-radius: 12px; }
+    .doc-figure figcaption { font-size: 13px; color: var(--ink-muted); margin-top: 6px; }
+    .doc-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    .doc-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .doc-table th, .doc-table td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    .doc-table tr:last-child td { border-bottom: 0; }
+    .doc-table th { background: var(--surface); }
+    .doc-code { overflow-x: auto; padding: 12px; border-radius: 10px; background: var(--surface); font-size: 12px; line-height: 1.5; white-space: pre; }
+    .doc-sig { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .doc-sig > * + * { margin-top: 2px; }
+    .doc-sig .doc-sig-name { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .doc-sig .doc-sig-role { color: var(--accent); font-weight: 600; }
+    .doc-sig .doc-sig-place { color: var(--ink-muted); font-size: 14px; }
+    .doc-sig dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: 14px; }
+    .doc-sig dt { color: var(--ink-muted); font-weight: 600; }
+    .doc-sig dd { margin: 0; color: var(--ink-soft); }
+    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } .doc { padding: 40px 48px; } }
   </style>
 </head>
 <body>
@@ -73,8 +109,19 @@
     </section>
     <section class="section">
       <div class="wrap viewer">
-        <div class="card viewer-frame"><iframe src="/docs/files/pr-ofidcrypt-giddys_family-safe-produts_bouncy-ball_microeconomies_edition_396.pdf" title="Press Release: Platinum Crypto (PDF)" loading="lazy"></iframe></div>
-        <p class="note">If the paper doesn't show here, as on some phones, use Download the PDF or Open in a new tab.</p>
+        <article class="card doc">
+<p class="doc-meta">PRESS RELEASE  ·  Cryptonaire Weekly | September 16th 2025</p>
+<figure class="doc-figure"><img src="/docs/media/press-release-headline.webp" alt="" loading="lazy"></figure>
+<p class="doc-title">GIDDY’S TO LAUNCH FAMILY-SAFE AMAZON LINE WITH TOKEN-POWERED REWARDS—A NEW CHAPTER BEGINS</p>
+<p>Giddy’s, the imaginative brand behind OFIDCrypt’s magical universe, is kicking off a retail revolution with its first family- and kid-safe product line on Amazon. But this isn’t just about products—it’s about turning everyday purchases into playful, purposeful experiences.</p>
+<p>At the center of this launch is BOUNCY BALL, OFIDCrypt’s native token (eXPB), which lets buyers unlock discounts, apps, and community perks with every purchase. It’s a fresh take on retail: where storytelling meets savings, and fandom fuels future value.</p>
+<p>Giddy’s partnership with One Kin adds a layer of social impact, while upcoming apps and immersive spaces promise deeper engagement. And with Giddy Tales, a new animated series arriving on YouTube, the brand is building a safe, story-rich world for young audiences.</p>
+<p>This summary gives you a taste—but the full PR dives deeper into the vision, partnerships, and token strategy. You can explore it all at:</p>
+<p><a href="https://www.ofidcrypt.com/community.html#PR" rel="noopener">https://www.ofidcrypt.com/community.html#PR</a></p>
+<p>Whether you’re a parent, a Web3 explorer, or just curious about the future of playful commerce, Giddy’s launch is worth bouncing into.</p>
+<figure class="doc-figure"><img src="/docs/media/press-release-giddys.webp" alt="" loading="lazy"></figure>
+        </article>
+        <p class="note">This is Giddy's press release from page 12 of Cryptonaire Weekly's 396th edition. The full 32-page edition is in the PDF.</p>
       </div>
     </section>
   </main>

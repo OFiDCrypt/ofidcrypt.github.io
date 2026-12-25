@@ -30,7 +30,43 @@
     .viewer-frame { padding: 0; overflow: hidden; display: block; }
     .viewer-frame iframe { display: block; width: 100%; height: min(82vh, 1100px); border: 0; background: var(--surface); }
     .viewer .note { margin-top: 12px; }
-    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .toc a {
+      font-size: 14px; color: var(--ink-soft); text-decoration: none; padding: 7px 12px; min-height: 36px;
+      display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    }
+    .toc a:hover { color: var(--ink); border-color: var(--brand); }
+    .doc { display: block; padding: 22px 18px; max-width: 800px; margin-inline: auto; overflow-wrap: anywhere; }
+    .doc > * + * { margin-top: 14px; }
+    .doc p, .doc li, .doc td { color: var(--ink-soft); }
+    .doc strong, .doc th { color: var(--ink); }
+    .doc h2 { font-size: clamp(21px, 4.6vw, 26px); margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+    .doc h3 { font-size: 18px; margin-top: 24px; scroll-margin-top: 80px; }
+    .doc ul, .doc ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+    .doc li::marker { color: var(--accent); }
+    .doc .doc-title { font-size: clamp(22px, 5vw, 30px); font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .doc .doc-subtitle { font-size: 18px; color: var(--ink); margin-top: 6px; }
+    .doc .doc-meta { font-size: 14px; color: var(--ink-muted); margin-top: 4px; }
+    .doc .doc-small { font-size: 13px; color: var(--ink-muted); }
+    .doc .doc-callout { padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 8px; background: var(--surface); }
+    .doc-figure { margin-inline: 0; text-align: center; }
+    .doc-figure img { display: inline-block; max-width: 100%; height: auto; border-radius: 12px; }
+    .doc-figure figcaption { font-size: 13px; color: var(--ink-muted); margin-top: 6px; }
+    .doc-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    .doc-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .doc-table th, .doc-table td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    .doc-table tr:last-child td { border-bottom: 0; }
+    .doc-table th { background: var(--surface); }
+    .doc-code { overflow-x: auto; padding: 12px; border-radius: 10px; background: var(--surface); font-size: 12px; line-height: 1.5; white-space: pre; }
+    .doc-sig { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .doc-sig > * + * { margin-top: 2px; }
+    .doc-sig .doc-sig-name { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .doc-sig .doc-sig-role { color: var(--accent); font-weight: 600; }
+    .doc-sig .doc-sig-place { color: var(--ink-muted); font-size: 14px; }
+    .doc-sig dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: 14px; }
+    .doc-sig dt { color: var(--ink-muted); font-weight: 600; }
+    .doc-sig dd { margin: 0; color: var(--ink-soft); }
+    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } .doc { padding: 40px 48px; } }
   </style>
 </head>
 <body>
@@ -73,8 +109,60 @@
     </section>
     <section class="section">
       <div class="wrap viewer">
-        <div class="card viewer-frame"><iframe src="/docs/files/THEWHITEPaper-%E2%88%9E.pdf" title="THE White Paper (PDF)" loading="lazy"></iframe></div>
-        <p class="note">If the paper doesn't show here, as on some phones, use Download the PDF or Open in a new tab.</p>
+        <nav class="toc" aria-label="Sections">
+          <a href="#abstract">Abstract</a>
+          <a href="#the-two-brands">The Two Brands</a>
+          <a href="#the-three-flagship-launch-products">The Three Flagship Launch Products</a>
+          <a href="#the-money-pair">The Money Pair</a>
+          <a href="#the-closed-loop">The Closed Loop</a>
+          <a href="#the-great-split">The Great Split</a>
+          <a href="#zero-friction-zero-kyc-on-ramp">Zero-Friction, Zero-KYC On-Ramp</a>
+          <a href="#the-90-10-flywheel">The 90/10 Flywheel</a>
+          <a href="#shared-reserves-infinite-scalability">Shared Reserves – Infinite Scalability</a>
+          <a href="#terminology-we-own">Terminology We Own</a>
+          <a href="#closing-statement">Closing Statement</a>
+        </nav>
+        <article class="card doc">
+<figure class="doc-figure"><img src="/docs/media/the-white-paper-cover.webp" alt="" loading="lazy"></figure>
+<p class="doc-meta">November 21, 2025 – Final 2026 Edition</p>
+<p class="doc-meta">(evolution and simplification of whitepaper-v1.0.0 + whitepaper-micro-v1.0.0)</p>
+<figure class="doc-figure"><img src="/docs/media/the-white-paper-giddys.webp" alt="" loading="lazy"></figure>
+<p class="doc-title">#MicroEconomies (with an S):</p>
+<p class="doc-subtitle">The Commerce-Backed Peer-to-Peer Money System</p>
+<p class="doc-meta">OFiDCrypt &amp; Giddy’s Whitepaper – Final 2026 Edition</p>
+<h2 id="abstract">Abstract</h2>
+<p>In 2008, Bitcoin revolutionized money by removing banks from the creation process. Continuing this legacy, a small Canadian family project in 2025–2026 separated gambling from money retention. This initiative distributes real toys, T-shirts and collectibles, each containing free, perpetual internet money that grows in value with every regular purchase made.</p>
+<h2 id="the-two-brands">The Two Brands</h2>
+<ul><li><strong>OFiDCrypt:</strong> The self-marketed identity, media studio, token engine, and shared-reserve network.</li><li><strong>Giddy’s:</strong> The consumer collectables and family-gift brand producing the tangible products people desire.</li></ul>
+<h2 id="the-three-flagship-launch-products">The Three Flagship Launch Products</h2>
+<ul><li><strong>Giddy’s Bouncy Ball Packet (estimated at $10–$20 CAD):</strong> A bag containing an assortment of high-bounce balls (3 of 9 + 1 possible Limited collectible) and one perpetual scratch card with free $e𝕏PB (or partner tokens).</li><li><strong>Giddy’s Hardback Storybook:</strong> Full-colour illustrated adventure in the Giddy &amp; Crew Universe, paired with an animated TikTok/YouTube series detailing the inception journey. Scratch card inside the back cover.</li><li><strong>Giddy’s First T-shirt:</strong> Cute pixel-art Giddy with teleport logo on the front. Hang-tag = perpetual scratch card.</li></ul>
+<p><strong>All future products follow this rule of perpetual digital gift inclusivity.</strong></p>
+<h2 id="the-money-pair">The Money Pair</h2>
+<ul><li><strong>$e𝕏PB:</strong> A dynamic, commerce-inspired meme token—these are the free bouncy balls included in every packet.</li><li><strong>$GIDDY:</strong> A commerce-backed stable token, redeemable 1:1 for USDC now, with a planned path toward partial CAD backing in the future.</li></ul>
+<h2 id="the-closed-loop">The Closed Loop</h2>
+<p>A child receives a bouncy ball packet. Eventually, a parent scratches the included card to reveal a code. When redeemed, this triggers an auto-wallet deposit; delivering free $e𝕏PB with no KYC required. Two options are then presented:</p>
+<ol><li>Swap to $GIDDY immediately for up to a 10% discount (or more) on the next storybook or T-shirt purchase.</li><li>Hold $e𝕏PB and watch it appreciate, as up to 15% (or more) of every packet, book, and T-shirt sold worldwide is used weekly (estinated) to buy back and partially burn $e𝕏PB.</li></ol>
+<h2 id="the-great-split">The Great Split</h2>
+<ul><li><strong>Left-Side Tokens:</strong> Pure gambling meme coins (e.g., Dogecoin, PEPE). These tokens serve as cultural sparks and lottery tickets, and they remain an enduring part of crypto culture.</li><li><strong>Right-Side Tokens:</strong> A blend of 50% memorable character and 50% real revenue. This describes the OFiDCrypt/Giddy’s model.</li></ul>
+<h2 id="zero-friction-zero-kyc-on-ramp">Zero-Friction, Zero-KYC On-Ramp</h2>
+<ul><li>Scratch cards act as bearer instruments, redeemable at any time, even decades later.</li><li>Claiming tokens, swapping between $e𝕏PB and $GIDDY, and spending for discounts are all 100% permissionless activities.</li><li>KYC is only required if users voluntarily opt for fiat through the optional Kraken affiliate link.</li></ul>
+<h2 id="the-90-10-flywheel">The 90/10 Flywheel</h2>
+<p>Roughly 10% of the world’s population is already in crypto today — that’s the left-side crowd: traders, degens, leverage apes, meme chasers. We don’t fight them. <strong>We ride with them.</strong> They bring the liquidity, the volume, and the nonstop hype. The other 90% of humanity — over 7 billion people — still have zero wallets. We onboard them silently and joyfully through right-side commerce: a $10–20 bouncy ball packet, a storybook, a T-shirt… real products with free money inside.</p>
+<p>Some of that new 90% will eventually see the chart bouncing, get curious, and cross over into the 10% — trading, aping, pumping even more energy and fees back in. The 90% quietly funds real growth. The 10% keeps the entire system loud and alive.</p>
+<h2 id="shared-reserves-infinite-scalability">Shared Reserves – Infinite Scalability</h2>
+<p>Any brand, from individual Etsy sellers to national retailers, can purchase $e𝕏PB, print compatible scratch cards, and immediately benefit from the same global liquidity pools. Large partners enhance the strength and resilience of the entire network for all participants.</p>
+<h2 id="terminology-we-own">Terminology We Own</h2>
+<ul><li>#MicroEconomies (with an “s”)</li><li>Digital Gifting</li><li>Dynamic Token + Stable Token (Parity)</li><li>Right-Side System (Optionally Meme-Inspired Commerce Tokens)</li><li>Left-Side System (Speculative Only Memes)</li><li>The Great Split</li><li>Lock in profits (not positions)</li><li>EveryPacketIsMoney</li></ul>
+<figure class="doc-figure"><img src="/docs/media/the-white-paper-terminology.webp" alt="" loading="lazy"></figure>
+<h2 id="closing-statement">Closing Statement</h2>
+<p>Satoshi launched a revolution with a PDF. We continue that revolution with an estimated $10–$20 bouncy ball packet that embodies the next generation of money. The revolution now bounces. OFiDCrypt provides the engine. Giddy’s delivers the joy. Solana is the blockchain. 2026 marks the beginning—forever.</p>
+<p><strong>OFiDCrypt</strong> – the engine</p>
+<p><strong>Giddy’s</strong> – the joy</p>
+<p><strong>Solana</strong> – the launch chain</p>
+<p><strong>2026</strong> – forever</p>
+<p>The revolution now bounces.</p>
+<p>@OFiDCrypt Tokin 🍁</p>
+        </article>
       </div>
     </section>
   </main>

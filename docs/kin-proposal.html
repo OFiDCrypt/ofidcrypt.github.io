@@ -30,7 +30,43 @@
     .viewer-frame { padding: 0; overflow: hidden; display: block; }
     .viewer-frame iframe { display: block; width: 100%; height: min(82vh, 1100px); border: 0; background: var(--surface); }
     .viewer .note { margin-top: 12px; }
-    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .toc a {
+      font-size: 14px; color: var(--ink-soft); text-decoration: none; padding: 7px 12px; min-height: 36px;
+      display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    }
+    .toc a:hover { color: var(--ink); border-color: var(--brand); }
+    .doc { display: block; padding: 22px 18px; max-width: 800px; margin-inline: auto; overflow-wrap: anywhere; }
+    .doc > * + * { margin-top: 14px; }
+    .doc p, .doc li, .doc td { color: var(--ink-soft); }
+    .doc strong, .doc th { color: var(--ink); }
+    .doc h2 { font-size: clamp(21px, 4.6vw, 26px); margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+    .doc h3 { font-size: 18px; margin-top: 24px; scroll-margin-top: 80px; }
+    .doc ul, .doc ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+    .doc li::marker { color: var(--accent); }
+    .doc .doc-title { font-size: clamp(22px, 5vw, 30px); font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .doc .doc-subtitle { font-size: 18px; color: var(--ink); margin-top: 6px; }
+    .doc .doc-meta { font-size: 14px; color: var(--ink-muted); margin-top: 4px; }
+    .doc .doc-small { font-size: 13px; color: var(--ink-muted); }
+    .doc .doc-callout { padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 8px; background: var(--surface); }
+    .doc-figure { margin-inline: 0; text-align: center; }
+    .doc-figure img { display: inline-block; max-width: 100%; height: auto; border-radius: 12px; }
+    .doc-figure figcaption { font-size: 13px; color: var(--ink-muted); margin-top: 6px; }
+    .doc-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    .doc-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .doc-table th, .doc-table td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    .doc-table tr:last-child td { border-bottom: 0; }
+    .doc-table th { background: var(--surface); }
+    .doc-code { overflow-x: auto; padding: 12px; border-radius: 10px; background: var(--surface); font-size: 12px; line-height: 1.5; white-space: pre; }
+    .doc-sig { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .doc-sig > * + * { margin-top: 2px; }
+    .doc-sig .doc-sig-name { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .doc-sig .doc-sig-role { color: var(--accent); font-weight: 600; }
+    .doc-sig .doc-sig-place { color: var(--ink-muted); font-size: 14px; }
+    .doc-sig dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: 14px; }
+    .doc-sig dt { color: var(--ink-muted); font-weight: 600; }
+    .doc-sig dd { margin: 0; color: var(--ink-soft); }
+    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } .doc { padding: 40px 48px; } }
   </style>
 </head>
 <body>
@@ -72,8 +108,45 @@
     </section>
     <section class="section">
       <div class="wrap viewer">
-        <div class="card viewer-frame"><iframe src="/docs/files/Kin-Proposal_Supporting-Kin-with-OFiDCrypt-and-OFiD-Token.pdf" title="The Original Kin Proposal (PDF)" loading="lazy"></iframe></div>
-        <p class="note">If the paper doesn't show here, as on some phones, use Download the PDF or Open in a new tab.</p>
+        <nav class="toc" aria-label="Sections">
+          <a href="#1-introduction">1. Introduction</a>
+          <a href="#2-vision-for-kin-support">2. Vision for Kin Support</a>
+          <a href="#3-how-ofid-supports-kin">3. How OFiD Supports Kin</a>
+          <a href="#4-implementation-strategy">4. Implementation Strategy</a>
+          <a href="#5-expected-outcomes">5. Expected Outcomes</a>
+          <a href="#6-risks-and-mitigation">6. Risks and Mitigation</a>
+          <a href="#7-conclusion">7. Conclusion</a>
+        </nav>
+        <article class="card doc">
+<p class="doc-title">Specific Kin Proposal</p>
+<p class="doc-subtitle">Supporting Kin with OFiDCrypt and OFiD Token</p>
+<h2 id="1-introduction">1. Introduction</h2>
+<p>This proposal details how OFiDCrypt and the OFiD token can strategically support and enhance the Kin ecosystem by creating mutual demand, stabilizing markets, and overcoming whale influence.</p>
+<h2 id="2-vision-for-kin-support">2. Vision for Kin Support</h2>
+<ul><li><strong>Mutual Demand Creation:</strong> Both tokens stimulate demand for each other through strategic tokenomics and user engagement.</li><li><strong>Adoption and Stability:</strong> Increase Kin's utility while using OFiD as a mechanism to stabilize Kin's market dynamics.</li></ul>
+<h2 id="3-how-ofid-supports-kin">3. How OFiD Supports Kin</h2>
+<h3 id="demand-generation">Demand Generation</h3>
+<ul><li><strong>Interlinked Token Demand:</strong> Kin holders acquire OFiD for contests, creating demand for Kin. Conversely, the utility and engagement around OFiD activities drive interest back to Kin.</li><li><strong>One-Way Swaps in Liquidity:</strong> Introduce a liquidity pool where Kin can be swapped for OFiD, but not vice versa, ensuring continuous demand for Kin.</li></ul>
+<h3 id="temporary-store-of-value">Temporary Store of Value</h3>
+<ul><li><strong>Locked Value Mechanism:</strong> Kin holders can swap to OFiD, locking their value and reducing immediate market pressure from sales.</li><li><strong>Progressive Unlock:</strong> OFiD tokens, once acquired with Kin, are locked with a gradual release schedule, only swappable back to Kin. This creates a controlled supply of Kin back into the market, potentially increasing buy pressure.</li></ul>
+<h3 id="market-stabilization">Market Stabilization</h3>
+<ul><li><strong>Controlled Releases:</strong> OFiD's unlock schedule is designed to prevent flooding the market with Kin, thereby supporting a stable price environment.</li><li><strong>Dynamic Tokenomics:</strong> Implement burn and mint mechanisms for OFiD to balance supply, with the aim of stabilizing both tokens' value, particularly protecting Kin from large sell-offs.</li></ul>
+<h3 id="overcoming-whale-influence">Overcoming Whale Influence</h3>
+<ul><li><strong>Lock on New Tokens:</strong> By locking new OFiD tokens and only allowing them to be swapped back to Kin, we create a scenario where whales cannot immediately sell off large amounts of Kin.</li><li><strong>Stimulating OFiD Growth:</strong> The progressive unlocking of OFiD into the market, with the condition that it can only be swapped back to Kin, incentivizes holding and increases buying pressure on Kin, countering potential whale sell-offs.</li></ul>
+<h2 id="4-implementation-strategy">4. Implementation Strategy</h2>
+<h3 id="smart-contracts">Smart Contracts</h3>
+<ul><li><strong>Swap Contracts:</strong> Design to support one-way swaps from Kin to OFiD, ensuring that any OFiD received can only be swapped back to Kin after a lock period.</li><li><strong>Lock and Release:</strong> Use smart contracts to enforce locking periods on OFiD, with controlled mechanisms for gradual unlocking and swapping.</li></ul>
+<h3 id="liquidity-pools">Liquidity Pools</h3>
+<ul><li><strong>Kin-OFiD Pair:</strong> Create a pool where Kin is swapped for OFiD, locking the OFiD for future Kin swaps, thus driving demand for Kin.</li><li><strong>SOL Pairing:</strong> While allowing for OFiD-SOL swaps to attract investment, ensure these OFiD tokens are also subject to the lock and swap-back-to-Kin mechanism.</li></ul>
+<h3 id="community-engagement">Community Engagement</h3>
+<ul><li><strong>Contests and Promotions:</strong> Engage the community with events where Kin is directly or indirectly used, fostering a cycle of mutual demand.</li><li><strong>Transparency:</strong> Regularly communicate the mechanics, benefits, and impact on Kin to maintain community support and trust.</li></ul>
+<h2 id="5-expected-outcomes">5. Expected Outcomes</h2>
+<ul><li><strong>Increased Demand for Both Tokens:</strong> Each token's ecosystem activities drive demand for the other, creating a symbiotic relationship.</li><li><strong>Market Stability:</strong> The lock and unlock strategies help in managing market volatility and whale impacts.</li><li><strong>Community Growth:</strong> Enhanced utility and engagement opportunities for both tokens foster a stronger community.</li></ul>
+<h2 id="6-risks-and-mitigation">6. Risks and Mitigation</h2>
+<ul><li><strong>Market Volatility:</strong> Implement dynamic tokenomics to adapt to market changes, ensuring both tokens remain stable.</li><li><strong>Community Acceptance:</strong> Engage with the Kin community for feedback, ensuring the proposal aligns with community goals.</li><li><strong>Regulatory Compliance:</strong> Adhere to all relevant regulations in implementing these token mechanics.</li></ul>
+<h2 id="7-conclusion">7. Conclusion</h2>
+<p>This proposal outlines a comprehensive strategy where OFiDCrypt and OFiD not only support but also stimulate growth and stability for Kin. By creating a locked store of value and managing token supply, we aim to build a resilient ecosystem that benefits all participants.</p>
+        </article>
       </div>
     </section>
   </main>

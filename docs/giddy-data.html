@@ -30,7 +30,43 @@
     .viewer-frame { padding: 0; overflow: hidden; display: block; }
     .viewer-frame iframe { display: block; width: 100%; height: min(82vh, 1100px); border: 0; background: var(--surface); }
     .viewer .note { margin-top: 12px; }
-    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .toc a {
+      font-size: 14px; color: var(--ink-soft); text-decoration: none; padding: 7px 12px; min-height: 36px;
+      display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    }
+    .toc a:hover { color: var(--ink); border-color: var(--brand); }
+    .doc { display: block; padding: 22px 18px; max-width: 800px; margin-inline: auto; overflow-wrap: anywhere; }
+    .doc > * + * { margin-top: 14px; }
+    .doc p, .doc li, .doc td { color: var(--ink-soft); }
+    .doc strong, .doc th { color: var(--ink); }
+    .doc h2 { font-size: clamp(21px, 4.6vw, 26px); margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+    .doc h3 { font-size: 18px; margin-top: 24px; scroll-margin-top: 80px; }
+    .doc ul, .doc ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+    .doc li::marker { color: var(--accent); }
+    .doc .doc-title { font-size: clamp(22px, 5vw, 30px); font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .doc .doc-subtitle { font-size: 18px; color: var(--ink); margin-top: 6px; }
+    .doc .doc-meta { font-size: 14px; color: var(--ink-muted); margin-top: 4px; }
+    .doc .doc-small { font-size: 13px; color: var(--ink-muted); }
+    .doc .doc-callout { padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 8px; background: var(--surface); }
+    .doc-figure { margin-inline: 0; text-align: center; }
+    .doc-figure img { display: inline-block; max-width: 100%; height: auto; border-radius: 12px; }
+    .doc-figure figcaption { font-size: 13px; color: var(--ink-muted); margin-top: 6px; }
+    .doc-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    .doc-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .doc-table th, .doc-table td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    .doc-table tr:last-child td { border-bottom: 0; }
+    .doc-table th { background: var(--surface); }
+    .doc-code { overflow-x: auto; padding: 12px; border-radius: 10px; background: var(--surface); font-size: 12px; line-height: 1.5; white-space: pre; }
+    .doc-sig { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .doc-sig > * + * { margin-top: 2px; }
+    .doc-sig .doc-sig-name { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .doc-sig .doc-sig-role { color: var(--accent); font-weight: 600; }
+    .doc-sig .doc-sig-place { color: var(--ink-muted); font-size: 14px; }
+    .doc-sig dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: 14px; }
+    .doc-sig dt { color: var(--ink-muted); font-weight: 600; }
+    .doc-sig dd { margin: 0; color: var(--ink-soft); }
+    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } .doc { padding: 40px 48px; } }
   </style>
 </head>
 <body>
@@ -73,8 +109,85 @@
     </section>
     <section class="section">
       <div class="wrap viewer">
-        <div class="card viewer-frame"><iframe src="/docs/files/tds_token-data_giddy.pdf" title="GIDDY Stablecoin: Overview and Technical Details (PDF)" loading="lazy"></iframe></div>
-        <p class="note">If the paper doesn't show here, as on some phones, use Download the PDF or Open in a new tab.</p>
+        <nav class="toc" aria-label="Sections">
+          <a href="#1-overview">1. Overview</a>
+          <a href="#2-stability-backing-mechanism">2. Stability &amp; Backing Mechanism</a>
+          <a href="#3-dlmm-pool-architecture-meteora-technical-breakdown">3. DLMM Pool Architecture (Meteora) – Technical Breakdown</a>
+          <a href="#4-token-metadata-live-json">4. Token Metadata – Live JSON</a>
+          <a href="#5-tokenomics-supply-dynamics">5. Tokenomics &amp; Supply Dynamics</a>
+          <a href="#6-use-cases">6. Use Cases</a>
+          <a href="#7-security-transparency">7. Security &amp; Transparency</a>
+          <a href="#8-contract-pool-references">8. Contract &amp; Pool References</a>
+        </nav>
+        <article class="card doc">
+<p class="doc-title">GIDDY Stablecoin: Overview &amp; Technical Details</p>
+<p class="doc-subtitle">Commerce-backed Canadian Dollar stablecoin on Solana</p>
+<p class="doc-meta">Version 1.0  ·  Oct 18, 2025  ·  OFiDCrypt (BN 701825887), British Columbia, Canada</p>
+<p class="doc-meta">Issuer: OFiDCrypt (Giddy’s)  ·  Token Standard: Solana SPL Token-2022</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>GIDDY is a commerce-backed Canadian Dollar stablecoin engineered to maintain 1:1 parity with CAD. This stability is achieved through the backing of real-world revenue generated from physical product sales under Giddy’s brand.</p>
+<p>GIDDY operates as the stable leg within the ecosystem, working alongside the dynamic utility token e𝕏PB BOUNCY BALL.</p>
+<figure class="doc-figure"><img src="/docs/media/giddy-coin-okx.webp" alt="" loading="lazy"></figure>
+<ul><li><strong>First Mint:</strong> 00:49:18 Oct 08, 2025</li><li><strong>Ticker:</strong> GIDDY</li><li><strong>Blockchain:</strong> Solana</li><li><strong>Primary Token Address:</strong> 8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z</li><li><strong>Purpose:</strong> Stable medium of exchange, store of value, and settlement asset for Giddy’s MicroEconomies.</li></ul>
+<h2 id="2-stability-backing-mechanism">2. Stability &amp; Backing Mechanism</h2>
+<p>GIDDY is revenue-anchored:</p>
+<ul><li>Revenue from product sales is swapped or allocated into stable GIDDY reserves.</li><li>Transparent on-chain flows ensure reserves grow with commerce activity.</li></ul>
+<p class="doc-callout"><strong>GIDDY Stability:</strong> GIDDY is a Canadian-dollar-backed digital asset designed for predictable value, anchored by real-world commerce and transparent reserves.</p>
+<p><strong>Liquidity:</strong> Sponsored by ONE Kin Community, <a href="https://www.ofidcrypt.com/kincommunity.html" rel="noopener">https://www.ofidcrypt.com/kincommunity.html</a></p>
+<p><strong>Markets:</strong> GIDDY Dollar Markets, <a href="https://giddydollar.ca" rel="noopener">https://giddydollar.ca</a></p>
+<h2 id="3-dlmm-pool-architecture-meteora-technical-breakdown">3. DLMM Pool Architecture (Meteora) – Technical Breakdown</h2>
+<p>GIDDY utilizes single-sided DLMM (Dynamic Liquidity Market Maker) pools to provide efficient and protected liquidity.</p>
+<h3 id="core-design-features">Core Design Features</h3>
+<ul><li><strong>Single-Sided Deposit:</strong> Only GIDDY is initially deposited by the LP (project). The counter-asset (such as USDC) enters exclusively via user swaps and OFiDCrypt buybacks and deposits.</li><li><strong>Redemption Integrity:</strong> LP withdrawals are restricted to returning the original GIDDY deposit (minus amounts needed to support active redemptions). User-provided counter-asset remains in the pool and is not withdrawable by the LP.</li><li><strong>Swap Reversibility:</strong> Users swapping counter-asset → GIDDY can reverse the trade (GIDDY → counter-asset) if sufficient counter-liquidity exists in the pool.</li><li><strong>No Honeypot Behavior:</strong> Smart contract is unrestricted (no transfer/sell restrictions on GIDDY). There is no malicious logic preventing exits. Meteora DLMM mechanics naturally protect against full LP withdrawal of traded assets.</li><li><strong>Additional Pools:</strong> GIDDY/USDC, GIDDY/e𝕏PB, and Raydium ONE/e𝕏PB + GIDDY/USDC pools share allocation for deeper liquidity and arbitrage efficiency.</li></ul>
+<p class="doc-callout">BLOCKAID has reviewed and cleared this architecture as benign.</p>
+<h2 id="4-token-metadata-live-json">4. Token Metadata – Live JSON</h2>
+<ul><li><strong>First Mint:</strong> 00:49:18 Oct 08, 2025</li><li><strong>TX / Solscan.io:</strong> <a href="https://solscan.io/tx/2ggygGBahh5FT5TU8ToCi8WScLEdbqm6BR3fYEVSqgspsz5ScDjjdoYtQYp2gnf4pakrMRNkvuyshtvPt1LTK63G" rel="noopener">https://solscan.io/tx/2ggygGBahh5FT5TU8ToCi8WScLEdbqm6BR3fYEVSqgspsz5ScDjjdoYtQYp2gnf4pakrMRNkvuyshtvPt1LTK63G</a></li><li><strong>Solscan URL (Metadata):</strong> <a href="https://solscan.io/token/8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z#metadata_metadata" rel="noopener">https://solscan.io/token/8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z#metadata_metadata</a></li><li><strong>Metadata URI:</strong> <a href="https://ofidcrypt.com/giddy.json" rel="noopener">https://ofidcrypt.com/giddy.json</a></li></ul>
+<figure class="doc-figure"><img src="/docs/media/solscan.webp" alt="" loading="lazy"></figure>
+<p>An offline version of the JSON is pasted below for your convenience. Visit live links above for real-time on chain data.</p>
+<pre class="doc-code"><code>{
+  &quot;name&quot;: &quot;GIDDY&quot;,
+  &quot;symbol&quot;: &quot;GIDDY&quot;,
+  &quot;description&quot;: &quot;Canada’s first commerce-backed Stablecoin (Stabletoken). Minted to mirror
+    $119.247B CAD held in cash as of January 31, 2025 (Source: Bank of Canada – Selected
+    Monetary Aggregates). Anchoring gifting, redemption, and #MicroEconomies by OFiDCrypt,
+    GIDDY models stablecoin/crypto parity with Bouncy Ball’s kinetic flow. Not legal tender
+    at time of mint. Whimsical, practical, and proudly ours.&quot;,
+  &quot;image&quot;: &quot;https://ofidcrypt.github.io/giddy-logo.png&quot;,
+  &quot;external_url&quot;: &quot;https://ofidcrypt.github.io&quot;,
+  &quot;seller_fee_basis_points&quot;: 500,
+  &quot;attributes&quot;: [
+    { &quot;trait_type&quot;: &quot;Type&quot;, &quot;value&quot;: &quot;Stablecoin&quot; },
+    { &quot;trait_type&quot;: &quot;Backing 1:1 Exchange&quot;, &quot;value&quot;: &quot;CAD $119.247B (Bank of Canada, Jan 31, 2025)&quot; },
+    { &quot;trait_type&quot;: &quot;Decimals&quot;, &quot;value&quot;: &quot;6&quot; },
+    { &quot;trait_type&quot;: &quot;Purpose&quot;, &quot;value&quot;: &quot;Gifting, Redemption, #MicroEconomies&quot; }
+  ],
+  &quot;properties&quot;: {
+    &quot;files&quot;: [
+      { &quot;uri&quot;: &quot;https://ofidcrypt.github.io/giddy-logo.png&quot;, &quot;type&quot;: &quot;image/png&quot; }
+    ],
+    &quot;category&quot;: &quot;image&quot;,
+    &quot;creators&quot;: [
+      { &quot;address&quot;: &quot;H5BFAKChmjddYr7GpV2AE7cg4nGWcg2CoVVpecaLFXqc&quot;, &quot;verified&quot;: 1, &quot;share&quot;: 100 }
+    ],
+    &quot;socials&quot;: {
+      &quot;twitter&quot;: [&quot;https://twitter.com/OFiDCrypt&quot;, &quot;https://twitter.com/Giddys_CA&quot;],
+      &quot;tiktok&quot;: &quot;https://tiktok.com/@Giddys_CA&quot;,
+      &quot;youtube&quot;: &quot;https://youtube.com/@OFiDCrypt&quot;,
+      &quot;github&quot;: &quot;https://github.com/OFiDCrypt&quot;
+    }
+  }
+}</code></pre>
+<figure class="doc-figure"><img src="/docs/media/giddy-character.webp" alt="" loading="lazy"></figure>
+<h2 id="5-tokenomics-supply-dynamics">5. Tokenomics &amp; Supply Dynamics</h2>
+<ul><li><strong>Supply Model:</strong> Dynamic, revenue-backed (minted against commerce reserves).</li><li><strong>Current Supply:</strong> ~119.247 billion GIDDY (circulating / total).</li><li><strong>No pre-mine or VC allocation:</strong> growth is directly tied to real commerce revenue.</li><li><strong>Liquidity Provision:</strong> Consistent allocation to GIDDY pools across Meteora DLMM and other platforms.</li></ul>
+<h2 id="6-use-cases">6. Use Cases</h2>
+<ul><li>Stable payments and settlements in the Giddy’s ecosystem.</li><li>Backing for digital gifts and credits.</li><li>Liquidity provision and yield opportunities.</li><li>Potential integration into Canadian fintech applications.</li></ul>
+<h2 id="7-security-transparency">7. Security &amp; Transparency</h2>
+<ul><li>BLOCKAID reviewed and confirmed benign status for the token and DLMM setup.</li><li>On-chain revenue flows and public wallet activity.</li><li>Single-sided DLMM design prevents honeypot risks.</li></ul>
+<h2 id="8-contract-pool-references">8. Contract &amp; Pool References</h2>
+<div class="doc-table"><table><thead><tr><th>Reference</th><th>Address / Link</th></tr></thead><tbody><tr><td>GIDDY Token</td><td>8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z</td></tr><tr><td>Primary DLMM Pool</td><td>8pJonw6WVjQkDndb6HGuCMdxb4sXiDfeFumxconoKB5</td></tr><tr><td>OFiDCrypt Liquidity Pools</td><td><a href="https://www.ofidcrypt.ca/easy-token-swaps-our-liquidity-pairs" rel="noopener">https://www.ofidcrypt.ca/easy-token-swaps-our-liquidity-pairs</a></td></tr></tbody></table></div>
+<div class="doc-sig"><p class="doc-sig-name">Tokin</p><p class="doc-sig-role">Founder, OFiDCrypt</p><p class="doc-sig-place">British Columbia, Canada</p><dl><dt>Email</dt><dd>hello@giddys.ca | me@ofidcrypt.com</dd><dt>X</dt><dd>@OFiDCrypt | @Giddys_CA | @GiddysBlinko | @LordAFinchley (Narrator)</dd><dt>Website</dt><dd><a href="https://giddys.ca" rel="noopener">https://giddys.ca</a> | <a href="https://giddydollar.ca" rel="noopener">https://giddydollar.ca</a> | <a href="https://www.ofidcrypt.com" rel="noopener">https://www.ofidcrypt.com</a></dd><dt>Docs</dt><dd><a href="https://docs.ofidcrypt.com" rel="noopener">https://docs.ofidcrypt.com</a></dd><dt>LinkedIn</dt><dd><a href="https://ca.linkedin.com/company/ofidcrypt" rel="noopener">https://ca.linkedin.com/company/ofidcrypt</a></dd></dl></div>
+        </article>
       </div>
     </section>
   </main>

@@ -30,7 +30,43 @@
     .viewer-frame { padding: 0; overflow: hidden; display: block; }
     .viewer-frame iframe { display: block; width: 100%; height: min(82vh, 1100px); border: 0; background: var(--surface); }
     .viewer .note { margin-top: 12px; }
-    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .toc a {
+      font-size: 14px; color: var(--ink-soft); text-decoration: none; padding: 7px 12px; min-height: 36px;
+      display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    }
+    .toc a:hover { color: var(--ink); border-color: var(--brand); }
+    .doc { display: block; padding: 22px 18px; max-width: 800px; margin-inline: auto; overflow-wrap: anywhere; }
+    .doc > * + * { margin-top: 14px; }
+    .doc p, .doc li, .doc td { color: var(--ink-soft); }
+    .doc strong, .doc th { color: var(--ink); }
+    .doc h2 { font-size: clamp(21px, 4.6vw, 26px); margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+    .doc h3 { font-size: 18px; margin-top: 24px; scroll-margin-top: 80px; }
+    .doc ul, .doc ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+    .doc li::marker { color: var(--accent); }
+    .doc .doc-title { font-size: clamp(22px, 5vw, 30px); font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .doc .doc-subtitle { font-size: 18px; color: var(--ink); margin-top: 6px; }
+    .doc .doc-meta { font-size: 14px; color: var(--ink-muted); margin-top: 4px; }
+    .doc .doc-small { font-size: 13px; color: var(--ink-muted); }
+    .doc .doc-callout { padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 8px; background: var(--surface); }
+    .doc-figure { margin-inline: 0; text-align: center; }
+    .doc-figure img { display: inline-block; max-width: 100%; height: auto; border-radius: 12px; }
+    .doc-figure figcaption { font-size: 13px; color: var(--ink-muted); margin-top: 6px; }
+    .doc-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    .doc-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .doc-table th, .doc-table td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    .doc-table tr:last-child td { border-bottom: 0; }
+    .doc-table th { background: var(--surface); }
+    .doc-code { overflow-x: auto; padding: 12px; border-radius: 10px; background: var(--surface); font-size: 12px; line-height: 1.5; white-space: pre; }
+    .doc-sig { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .doc-sig > * + * { margin-top: 2px; }
+    .doc-sig .doc-sig-name { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .doc-sig .doc-sig-role { color: var(--accent); font-weight: 600; }
+    .doc-sig .doc-sig-place { color: var(--ink-muted); font-size: 14px; }
+    .doc-sig dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: 14px; }
+    .doc-sig dt { color: var(--ink-muted); font-weight: 600; }
+    .doc-sig dd { margin: 0; color: var(--ink-soft); }
+    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } .doc { padding: 40px 48px; } }
   </style>
 </head>
 <body>
@@ -73,8 +109,50 @@
     </section>
     <section class="section">
       <div class="wrap viewer">
-        <div class="card viewer-frame"><iframe src="/docs/files/doc-whitepaper-micro-v1-0-0.pdf" title="White Paper: MicroEconomies (PDF)" loading="lazy"></iframe></div>
-        <p class="note">If the paper doesn't show here, as on some phones, use Download the PDF or Open in a new tab.</p>
+        <nav class="toc" aria-label="Sections">
+          <a href="#abstract">Abstract</a>
+          <a href="#introduction">Introduction</a>
+          <a href="#the-ofidcrypt-commerce-methodology">The OFiDCrypt Commerce Methodology</a>
+          <a href="#real-world-business-adoption">Real-World Business Adoption</a>
+          <a href="#economic-policy-benefits">Economic &amp; Policy Benefits</a>
+          <a href="#conclusion-call-to-action">Conclusion &amp; Call to Action</a>
+          <a href="#links-resources">Links &amp; Resources</a>
+        </nav>
+        <article class="card doc">
+<p class="doc-title">OFiDCrypt Incentivized #MicroEconomies</p>
+<p class="doc-subtitle">A Scalable Process for Digital Commerce</p>
+<p class="doc-meta">White Paper  ·  Presented by: OFiDCrypt  ·  Date: June 2, 2025</p>
+<p class="doc-meta">Version 1.0.0 (06-05-25)</p>
+<h2 id="abstract">Abstract</h2>
+<p>OFiDCrypt is pioneering a new era of commerce, built on Incentivized #MicroEconomies—a scalable, process-driven methodology that businesses can adopt to expand digital transactions, reward engaged audiences, and integrate multi-currency payments seamlessly.</p>
+<p>Unlike traditional digital currency systems that rely solely on technical infrastructure, OFiDCrypt Incentivized #MicroEconomies provides an adaptable framework that allows businesses worldwide to incorporate crypto incentives, offer discounts for digital payments, and distribute native token rewards to newly engaged audiences rather than direct customers—fueling organic economic expansion.</p>
+<p>Additionally, businesses utilizing OFiDCrypt’s model have the flexibility to transact in Bouncy Ball (EXPB) alongside other accepted digital currencies or mint their own native token, provided they meet strict security and fair distribution requirements. This ensures responsible microeconomic growth while maintaining trust and sustainability across industries.</p>
+<p>OFiDCrypt is also laying the foundation for physical Web3 Retail Storefronts, designed as community-driven spaces where individuals can learn about digital finance, receive guidance on crypto wallets, and engage with a network of Web3 innovators. As OFiDCrypt continues its growth, these storefronts will serve as real-world hubs for financial education and adoption, connecting users with resources, industry experts, and opportunities to transition into Web3 seamlessly.</p>
+<p>As nations explore stable digital currencies, OFiDCrypt supports integrating government-backed assets, such as fiat-pegged stablecoins like USDC, or governance-driven alternatives such as CADC (Canadian Digital Dollar Coin), which could operate under a decentralized voting model for inflationary supply control.</p>
+<p>Through OFiDCrypt Incentivized #MicroEconomies, businesses have a repeatable, scalable process for commerce evolution, ensuring digital finance adoption in mainstream industries without technical complexity or infrastructure disruption.</p>
+<h2 id="introduction">Introduction</h2>
+<h3 id="addressing-the-adoption-gap-in-digital-finance">Addressing the Adoption Gap in Digital Finance</h3>
+<p>Despite the increasing prevalence of digital assets, retail adoption remains slow, hindered by unclear use cases, regulatory concerns, and consumer hesitation. Businesses seeking to integrate cryptocurrencies lack accessible frameworks for incorporating digital transactions without disrupting their existing commerce models.</p>
+<p>OFiDCrypt believes that the transition to digital finance should be driven by structured, adaptable processes rather than purely technological solutions. Our methodology provides businesses with a repeatable, scalable model that incorporates crypto incentives, multi-currency flexibility, and targeted engagement strategies to accelerate adoption without disrupting existing financial operations.</p>
+<p>Additionally, as OFiDCrypt grows, the vision includes Web3 Retail Storefronts, providing real-world accessibility to digital finance by offering spaces where individuals can receive hands-on guidance on wallets, security, and crypto adoption strategies—bridging the gap between online commerce and real-world financial education.</p>
+<h2 id="the-ofidcrypt-commerce-methodology">The OFiDCrypt Commerce Methodology</h2>
+<h3 id="key-process-elements">Key Process Elements</h3>
+<ol><li><strong>Multi-Currency Transactions:</strong> Businesses using this framework accept payments in fiat, government-backed digital currencies (CADC, USDC, etc.), Solana (SOL), and Bouncy Ball (EXPB).</li><li><strong>Crypto-Based Discounts:</strong> Customers receive automatic price reductions when transacting in digital assets, reinforcing crypto adoption incentives.</li><li><strong>Targeted Token Redistribution:</strong> When businesses pay OFiDCrypt for marketing services, a fraction of the tokens is redistributed to the new audience engaging with the promotion rather than the purchasing customer. This ensures real-world adoption and exposure growth.</li><li><strong>Scalability Across Industries:</strong> Companies implementing this methodology can choose to transact in Bouncy Ball (EXPB) or mint their own native token, ensuring independent reward-driven commerce structures that meet security and fair distribution standards.</li><li><strong>Potential Role for Government Digital Currencies (CADC):</strong> Businesses could integrate national stablecoins like CADC if governments opt for a smart contract-governed model that expands supply via economic voting rather than fiat reserves.</li><li><strong>Building Toward Web3 Retail Storefronts:</strong> As OFiDCrypt expands, these spaces will act as real-world knowledge hubs, where users can engage with Web3 experts, learn about digital finance, and receive hands-on support for wallets and security.</li></ol>
+<h2 id="real-world-business-adoption">Real-World Business Adoption</h2>
+<h3 id="how-businesses-implement-ofidcrypts-model">How Businesses Implement OFiDCrypt’s Model</h3>
+<ul><li>A company pays OFiDCrypt for marketing services using EXPB or any accepted digital currency.</li><li>OFiDCrypt runs a promotional campaign, attracting a new audience to the company’s product or service.</li><li>The engaged audience (new users interacting with the promotion, downloading an app, trying a service) receives reward tokens to incentivize long-term participation.</li><li>Businesses that adopt OFiDCrypt’s methodology can either utilize Bouncy Ball (EXPB) or mint their own native token, provided they meet responsible tokenomics standards, ensuring security and fair distribution.</li><li>As OFiDCrypt expands, individuals interested in learning more about Web3 adoption can visit future retail storefronts, receiving hands-on education and support in an Internet Café-style environment, ensuring real-world accessibility to digital finance.</li></ul>
+<p>This approach fosters organic engagement rather than simply rewarding direct customers, ensuring wider adoption, brand exposure, and token circulation in emerging digital economies.</p>
+<h2 id="economic-policy-benefits">Economic &amp; Policy Benefits</h2>
+<ul><li><strong>Expanding Microeconomic Growth:</strong> Companies build scalable token economies using EXPB or their own native token, reinforcing localized commerce innovation.</li><li><strong>Stable Transition to Digital Finance:</strong> Countries implementing CADC or similar governance-driven digital currencies could ensure regulated financial stability while allowing businesses to adopt decentralized finance models.</li><li><strong>Accelerated Adoption Without Infrastructure Overhaul:</strong> Businesses implement an intuitive commerce process rather than needing technical software development.</li><li><strong>Consumer Trust Through Third-Party Validation:</strong> Businesses using OFiDCrypt undergo validation and safety compliance, reducing fraud risks and reinforcing customer confidence.</li><li><strong>Future Web3 Education Through Physical Spaces:</strong> As OFiDCrypt grows, its storefronts will provide real-world Web3 education hubs, ensuring financial inclusion and broader adoption beyond purely digital platforms.</li></ul>
+<h2 id="conclusion-call-to-action">Conclusion &amp; Call to Action</h2>
+<p>OFiDCrypt provides a scalable process-driven framework for businesses to adopt digital assets without technical complexity. By integrating multi-currency transactions, incentivized commerce, and targeted reward distribution, companies worldwide can implement a flexible digital finance model while maintaining compliance with government-backed stablecoin systems.</p>
+<p>As global financial models evolve, nations may choose between fiat-backed stablecoins (USDC) or governance-driven supply models (CADC). OFiDCrypt’s methodology ensures that regardless of approach, businesses have a repeatable, scalable process to integrate crypto into commerce.</p>
+<p>To further accelerate Web3 adoption, OFiDCrypt is building toward storefronts that will provide physical locations where individuals can access hands-on education, financial assistance, and industry networking opportunities, ensuring the digital finance revolution remains accessible to all.</p>
+<p>We invite business leaders, financial policymakers, entrepreneurs, and technology experts to collaborate on this initiative, ensuring responsible, incentive-based adoption of digital commerce globally.</p>
+<h2 id="links-resources">Links &amp; Resources</h2>
+<div class="doc-table"><table><thead><tr><th>Resource</th><th>Link</th></tr></thead><tbody><tr><td>Token</td><td><a href="https://expb.fun" rel="noopener">https://expb.fun</a></td></tr><tr><td>Homepage</td><td><a href="https://www.ofidcrypt.com" rel="noopener">https://www.ofidcrypt.com</a>  ·  <a href="https://expb.ca" rel="noopener">https://expb.ca</a></td></tr><tr><td>Linktree &amp; Blog (by HVR)</td><td><a href="https://www.ofidcrypt.ca" rel="noopener">https://www.ofidcrypt.ca</a></td></tr><tr><td>Docs</td><td><a href="https://docs.ofidcrypt.com" rel="noopener">https://docs.ofidcrypt.com</a></td></tr></tbody></table></div>
+<p class="doc-small">Disclaimer: We are not liable for interaction with any tokens—whether hypothetical, pre-existing, or proposed—beyond the contract address that officially represents them. The existence of CADC or similar stablecoins is referenced for conceptual purposes only and does not indicate validation, endorsement, or real-world implementation. OFiDCrypt does not verify, promote, or confirm the legitimacy of CADC or any other mentioned digital asset. This white paper is not an endorsement of third-party tokens suggested for a future economic system.</p>
+        </article>
       </div>
     </section>
   </main>

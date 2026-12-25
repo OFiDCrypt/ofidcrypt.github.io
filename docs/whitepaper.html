@@ -30,7 +30,43 @@
     .viewer-frame { padding: 0; overflow: hidden; display: block; }
     .viewer-frame iframe { display: block; width: 100%; height: min(82vh, 1100px); border: 0; background: var(--surface); }
     .viewer .note { margin-top: 12px; }
-    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .toc a {
+      font-size: 14px; color: var(--ink-soft); text-decoration: none; padding: 7px 12px; min-height: 36px;
+      display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    }
+    .toc a:hover { color: var(--ink); border-color: var(--brand); }
+    .doc { display: block; padding: 22px 18px; max-width: 800px; margin-inline: auto; overflow-wrap: anywhere; }
+    .doc > * + * { margin-top: 14px; }
+    .doc p, .doc li, .doc td { color: var(--ink-soft); }
+    .doc strong, .doc th { color: var(--ink); }
+    .doc h2 { font-size: clamp(21px, 4.6vw, 26px); margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+    .doc h3 { font-size: 18px; margin-top: 24px; scroll-margin-top: 80px; }
+    .doc ul, .doc ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+    .doc li::marker { color: var(--accent); }
+    .doc .doc-title { font-size: clamp(22px, 5vw, 30px); font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .doc .doc-subtitle { font-size: 18px; color: var(--ink); margin-top: 6px; }
+    .doc .doc-meta { font-size: 14px; color: var(--ink-muted); margin-top: 4px; }
+    .doc .doc-small { font-size: 13px; color: var(--ink-muted); }
+    .doc .doc-callout { padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 8px; background: var(--surface); }
+    .doc-figure { margin-inline: 0; text-align: center; }
+    .doc-figure img { display: inline-block; max-width: 100%; height: auto; border-radius: 12px; }
+    .doc-figure figcaption { font-size: 13px; color: var(--ink-muted); margin-top: 6px; }
+    .doc-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    .doc-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .doc-table th, .doc-table td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    .doc-table tr:last-child td { border-bottom: 0; }
+    .doc-table th { background: var(--surface); }
+    .doc-code { overflow-x: auto; padding: 12px; border-radius: 10px; background: var(--surface); font-size: 12px; line-height: 1.5; white-space: pre; }
+    .doc-sig { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .doc-sig > * + * { margin-top: 2px; }
+    .doc-sig .doc-sig-name { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .doc-sig .doc-sig-role { color: var(--accent); font-weight: 600; }
+    .doc-sig .doc-sig-place { color: var(--ink-muted); font-size: 14px; }
+    .doc-sig dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: 14px; }
+    .doc-sig dt { color: var(--ink-muted); font-weight: 600; }
+    .doc-sig dd { margin: 0; color: var(--ink-soft); }
+    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } .doc { padding: 40px 48px; } }
   </style>
 </head>
 <body>
@@ -73,8 +109,70 @@
     </section>
     <section class="section">
       <div class="wrap viewer">
-        <div class="card viewer-frame"><iframe src="/docs/files/doc-whitepaper-v2-0-0.pdf" title="White Paper: Founding (PDF)" loading="lazy"></iframe></div>
-        <p class="note">If the paper doesn't show here, as on some phones, use Download the PDF or Open in a new tab.</p>
+        <nav class="toc" aria-label="Sections">
+          <a href="#1-introduction">1. Introduction</a>
+          <a href="#2-brand-and-identity">2. Brand and Identity</a>
+          <a href="#3-project-overview">3. Project Overview</a>
+          <a href="#4-user-interaction-with-tokens">4. User Interaction with Tokens</a>
+          <a href="#5-token-utility-and-governance">5. Token Utility and Governance</a>
+          <a href="#6-conclusion">6. Conclusion</a>
+          <a href="#7-burn-and-mint-mechanism-preview">7. Burn and Mint Mechanism (Preview)</a>
+        </nav>
+        <article class="card doc">
+<p class="doc-title">OFiDCrypt e𝕏P and e𝕏PB Bouncy Ball Whitepaper</p>
+<p class="doc-subtitle">OFiDCrypt e𝕏P Web3™</p>
+<p class="doc-meta">Founding Whitepaper  ·  Version 2.0.0 (02-06-25)</p>
+<h2 id="1-introduction">1. Introduction</h2>
+<p>OFiDCrypt is conceptualized as a Decentralized Autonomous Organization (DAO) designed by and for the community, aiming to foster mainstream adoption of Web3 technologies. Our mission is to become a recognizable household name in the Web3 space, under the banner of e𝕏P Web3™, in collaboration with e𝕏PB Bouncy Ball (token) and featuring The OFiD Kid—a TikTok social media icon. This paper outlines our vision, objectives, and the mechanisms through which we plan to achieve widespread adoption and functionality within the blockchain ecosystem.</p>
+<figure class="doc-figure"><img src="/docs/media/founding-1.webp" alt="" loading="lazy"></figure>
+<h2 id="2-brand-and-identity">2. Brand and Identity</h2>
+<ul><li><strong>e𝕏P Web3™:</strong> This serves as the public face of OFiDCrypt, presenting an approachable and engaging identity to attract both crypto-savvy individuals and newcomers. It embodies the vision of accessibility and user-friendliness in the complex world of blockchain technology.</li><li><strong>e𝕏PB Bouncy Ball:</strong> Initially launched as a utility token, e𝕏PB is set to evolve into a governance token through a custom smart contract. This transition will not impact its value but rather stimulate it through the growth and maturity of the project, providing holders with decision-making capabilities within the ecosystem.</li><li><strong>e𝕏P (Token):</strong> Proposed as the native token of the protocol, e𝕏P functions similarly to traditional cryptocurrency coins, central to all transactions and interactions within the OFiDCrypt ecosystem.</li></ul>
+<h2 id="3-project-overview">3. Project Overview</h2>
+<h3 id="3-1-vision">3.1 Vision</h3>
+<p>We aim to be a comprehensive brand, identity, and protocol with an integrated app dedicated to enhancing the user experience with Solana and e𝕏P tokens. Our vision is to make blockchain technology as intuitive and useful as conventional digital services.</p>
+<figure class="doc-figure"><img src="/docs/media/founding-2.webp" alt="" loading="lazy"></figure>
+<h3 id="3-2-objectives">3.2 Objectives</h3>
+<p>To support global, mainstream adoption, usability, and simplicity, OFiDCrypt proposes the following:</p>
+<ol><li><strong>Wallet App:</strong> A secure, user-friendly application for storing, swapping, and converting Solana tokens, designed for both novice and experienced users.</li><li><strong>Fiat Exchange Plugin:</strong> Enables seamless conversion from tokens to fiat currency, incorporating single-click KYC and cash deposit functionalities like eTransfer.</li><li><strong>Yield Farming and Staking:</strong> A protocol where users can stake their tokens to earn interest in e𝕏P, promoting long-term investment and stability within the ecosystem.</li><li><strong>Promotion Division:</strong> Showcases third-party Web3 applications, enhancing visibility, engagement, and integration across different blockchain services.</li><li><strong>Marketplace:</strong> An ecosystem where creators can directly monetize their content using e𝕏P tokens, fostering a direct-to-consumer model.</li><li><strong>Creative Competitions:</strong> A platform to encourage creativity where artists and talents compete for prizes, increasing community interaction and content production.</li><li><strong>Spectator Engagement:</strong> An arena allowing users to vote on their favorite creations using e𝕏P tokens, enhancing community involvement and driving token utility.</li></ol>
+<figure class="doc-figure"><img src="/docs/media/founding-3.webp" alt="" loading="lazy"></figure>
+<h2 id="4-user-interaction-with-tokens">4. User Interaction with Tokens</h2>
+<ul><li><strong>Buy and Hold:</strong> Users can manage their Solana and e𝕏P tokens with ease within the secure environment provided by the wallet app.</li><li><strong>Spend:</strong> e𝕏P tokens can be utilized for purchasing marketplace items, voting in competitions, or entering contests, thereby increasing token circulation.</li><li><strong>Earn:</strong> Participants can earn e𝕏P by engaging with third-party developer promotions, such as using the Hvr Social Browser, which offers e𝕏P rewards for user engagement.</li><li><strong>Stake:</strong> Encourages users to stake e𝕏P or other Solana tokens for periods to earn interest, with tokens being returned post-staking with added e𝕏P rewards.</li></ul>
+<h2 id="5-token-utility-and-governance">5. Token Utility and Governance</h2>
+<ul><li><strong>e𝕏PB Bouncy Ball:</strong> Moves from utility to governance, where token holders can influence project direction, ensuring community-driven development and governance.</li><li><strong>e𝕏P:</strong> Central to all platform activities, e𝕏P will not only serve as a medium of exchange but also as a governance tool as the ecosystem matures.</li></ul>
+<figure class="doc-figure"><img src="/docs/media/founding-4.webp" alt="" loading="lazy"></figure>
+<h2 id="6-conclusion">6. Conclusion</h2>
+<p>OFiDCrypt, through e𝕏P Web3™ and e𝕏PB Bouncy Ball, aims to simplify and enhance interaction with Web3 technologies, making them accessible and beneficial for a broad audience. By integrating various functionalities like a wallet, marketplace, and competitive arenas, we envision a vibrant, self-sustaining community where participants can engage, create, and benefit from the blockchain's potential.</p>
+<figure class="doc-figure"><img src="/docs/media/founding-5.webp" alt="" loading="lazy"></figure>
+<h2 id="7-burn-and-mint-mechanism-preview">7. Burn and Mint Mechanism (Preview)</h2>
+<h3 id="self-sustaining-economy-ecosystem">Self-Sustaining Economy &amp; Ecosystem</h3>
+<h3 id="7-1-overview">7.1 Overview</h3>
+<p>The burn and mint mechanism within the OFiDCrypt ecosystem is designed to manage token supply dynamically, ensuring economic stability, incentivizing participation, and supporting project development through a trust fund. This system involves three key processes:</p>
+<ul><li><strong>Burn:</strong> Reducing the total supply of tokens by permanently removing them from circulation.</li><li><strong>Mint:</strong> Creating new tokens to be added to the circulating supply.</li><li><strong>Trust Fund Contributions:</strong> Allocating a portion of transactions to fund ongoing and future project development.</li></ul>
+<h3 id="7-2-implementation">7.2 Implementation</h3>
+<h3 id="7-2-1-burn-mechanism-for-contests">7.2.1 Burn Mechanism for Contests</h3>
+<p><strong>Purpose:</strong></p>
+<ul><li>To control inflation by reducing token supply.</li><li>To increase the value of remaining tokens by decreasing supply when tokens are used.</li></ul>
+<p><strong>Usage:</strong> Contest Entry Fees: Participants must burn a set amount of e𝕏P tokens to enter contests or competitions. This not only serves as an entry barrier but also directly affects the token's scarcity, potentially increasing its value.</p>
+<p><strong>Mechanism:</strong> When a user opts to participate in a contest, the system will burn the required amount of e𝕏P tokens. These tokens are then removed from circulation, effectively reducing the total supply. This process can be automated through smart contracts where the tokens are sent to an unspendable address, making them irretrievable.</p>
+<h3 id="7-2-2-mint-mechanism-for-interest">7.2.2 Mint Mechanism for Interest</h3>
+<p><strong>Purpose:</strong></p>
+<ul><li>To reward stakers and encourage long-term holding of tokens.</li><li>To adjust the token supply to support growth and liquidity within the ecosystem.</li></ul>
+<p><strong>Usage:</strong> Interest on Staked Tokens: Users who stake their e𝕏P or other approved Solana tokens will receive newly minted e𝕏P tokens as interest. The minting is calculated based on the staking duration and the amount staked.</p>
+<p><strong>Mechanism:</strong> After the staking period, a smart contract will mint new e𝕏P tokens proportional to the interest earned. This minting process will be capped based on the current economic needs of the ecosystem, ensuring that inflation is controlled.</p>
+<h3 id="7-2-3-trust-fund-contributions">7.2.3 Trust Fund Contributions</h3>
+<p><strong>Purpose:</strong></p>
+<ul><li>To ensure continuous development and enhancement of the OFiDCrypt ecosystem.</li><li>To fund community-driven initiatives, security audits, and platform upgrades.</li></ul>
+<p><strong>Usage:</strong> Transaction Fees: A small percentage of every transaction (buying, selling, staking, or spending e𝕏P) will be automatically directed into a dedicated trust fund wallet.</p>
+<p><strong>Mechanism:</strong> Each transaction within the app or ecosystem will contribute a predefined percentage to the trust fund. This fund will be managed by the DAO governance, where holders of e𝕏PB Bouncy Ball (once transitioned to governance) can vote on how funds are utilized for project development or community initiatives.</p>
+<h3 id="7-3-balancing-burn-mint-and-trust-fund">7.3 Balancing Burn, Mint, and Trust Fund</h3>
+<p>To maintain economic balance:</p>
+<p><strong>Adjustable Rates:</strong> The rates at which tokens are burned, minted, and contributed to the trust fund will be periodically reviewed by the governance mechanism. This adjustment will consider economic indicators like token velocity, total supply, market demand, and development needs.</p>
+<p><strong>Offsetting Mechanism:</strong></p>
+<ul><li>High contest participation leading to high burn rates could result in lower mint rates for interest, balancing the supply.</li><li>The trust fund contributions will be independent but will affect the overall supply dynamics; if the fund grows significantly, fewer new tokens might need to be minted for interest to maintain economic balance.</li></ul>
+<p><strong>Algorithmic Control:</strong> An algorithm can be implemented to automatically adjust these rates based on real-time data from the ecosystem, ensuring responsiveness to user activity, market conditions, and development requirements.</p>
+<h3 id="7-4-conclusion">7.4 Conclusion</h3>
+<p>The integration of burn, mint, and trust fund contributions in OFiDCrypt not only provides a unique incentive structure for user engagement but also ensures sustainable development funding. By creating this self-regulating system, we aim to promote token scarcity, utility, and project evolution, fostering an active and engaged community.</p>
+        </article>
       </div>
     </section>
   </main>
