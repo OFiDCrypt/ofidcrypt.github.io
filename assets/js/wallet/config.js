@@ -40,9 +40,9 @@ export const SIGN_IN = {
     appId: 'cmxtxlkcg00490gkzc1d2rghc', // Privy App ID (public; the secret stays on the server)
     // on: false hides a method. Apple waits on OFiDCrypt's own Apple developer sign-in keys.
     methods: [
-        { id: 'google', label: 'Continue with Google', on: true },
-        { id: 'apple', label: 'Continue with Apple', on: false },
-        { id: 'email', label: 'Continue with email', on: true },
+        { id: 'google', label: 'Sign in with Google', on: true },
+        { id: 'apple', label: 'Sign in with Apple', on: false },
+        { id: 'email', label: 'Sign in with email', on: true },
     ].filter((m) => m.on),
     returnParam: 'privy_oauth_code', // on the page's address when Google or Apple sends someone back
     rpcUrl: 'https://api.mainnet-beta.solana.com',

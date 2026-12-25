@@ -289,15 +289,12 @@
     <div class="panel">
       <span class="grab"></span>
       <h2 id="conH">Connect a wallet</h2>
-      <p class="lead">Giddy Key works with the wallet app you already use. You keep your own keys.</p>
+      <p class="lead">Sign in and we'll make you a wallet, or connect one you already have.</p>
       <div id="wallet-choice-list" class="choices"></div>
-      <div id="sign-in-block" class="hidden">
-        <span class="label">No wallet yet? Sign in and we'll make you one</span>
-        <div id="sign-in-list" class="choices"></div>
-      </div>
-      <span class="label">Or get a wallet app</span>
-      <div id="get-wallet-list" class="choices"></div>
-      <p class="note">Write your recovery phrase on paper, keep it offline, then come back and connect.</p>
+      <div id="sign-in-list" class="signin-list hidden"></div>
+      <p class="divider"><span>or get a wallet app</span></p>
+      <div id="get-wallet-list" class="choices apps"></div>
+      <p class="note small">With a wallet app, write your recovery phrase on paper and keep it offline.</p>
       <button class="cancel" type="button" onclick="closeCreateSignInModal()">Close</button>
     </div>
   </div>
