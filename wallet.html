@@ -148,7 +148,7 @@
           <article class="card tcard" id="card-EXPB">
             <div class="ttop"><img src="/brands/ofidcrypt/media/token-expb.webp" alt=""><div><h3>e𝕏PB</h3><p>Bouncy Ball · dynamic money</p></div></div>
             <div class="stats">
-              <div><span>Price</span><b id="price-EXPB">…</b></div>
+              <div><span>Price</span><b id="price-EXPB">…</b><em class="chg" id="change-EXPB"></em></div>
               <div><span>I hold</span><b id="qty-EXPB">—</b></div>
               <div><span>Value</span><b id="value-EXPB">$0.00</b></div>
             </div>
@@ -161,13 +161,25 @@
           <article class="card tcard" id="card-GIDDY">
             <div class="ttop"><img src="/brands/ofidcrypt/media/token-giddy.webp" alt=""><div><h3>GIDDY</h3><p>Giddy Dollar · stable money</p></div></div>
             <div class="stats">
-              <div><span>Price</span><b id="price-GIDDY">…</b></div>
+              <div><span>Price</span><b id="price-GIDDY">…</b><em class="chg" id="change-GIDDY"></em></div>
               <div><span>I hold</span><b id="qty-GIDDY">—</b></div>
               <div><span>Value</span><b id="value-GIDDY">$0.00</b></div>
             </div>
             <div class="row-actions">
               <button class="btn btn-primary btn-sm" type="button" onclick="openValueLockModal('giddy')">Unlock value</button>
               <a class="btn btn-sm" href="/tokens#giddy">Details</a>
+            </div>
+          </article>
+          <article class="card tcard" id="card-CADG">
+            <div class="ttop"><img src="/cadg-logo.png" alt=""><div><h3>CADG</h3><p>GIDDY Gold · partner token</p></div></div>
+            <div class="stats">
+              <div><span>Price</span><b id="price-CADG">…</b><em class="chg" id="change-CADG"></em></div>
+              <div><span>I hold</span><b id="qty-CADG">—</b></div>
+              <div><span>Value</span><b id="value-CADG">$0.00</b></div>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-sm" type="button" onclick="openGiddySwapModal('community', 'CADG')">Swap</button>
+              <a class="btn btn-sm" href="/tokens#cadg">Details</a>
             </div>
           </article>
         </div>
@@ -189,13 +201,13 @@
         </button>
         <div class="fold" id="community-content" style="max-height: 0px;">
           <div class="list">
-            <div class="trow" id="card-ONE"><img src="/assets/images/webp/coin-one.webp" alt=""><div><h4>ONE</h4><div class="sub">ONE KIN</div></div><div class="val"><b id="value-ONE">$0.00</b><span id="qty-ONE">—</span></div><div class="go"><span><span id="price-ONE">…</span> <span id="price-currency-ONE">CAD</span></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'ONE')">Swap</button></div></div>
-            <div class="trow" id="card-KIN"><img src="/assets/images/webp/coin-kin.webp" alt=""><div><h4>KIN</h4><div class="sub">Kin</div></div><div class="val"><b id="value-KIN">$0.00</b><span id="qty-KIN">—</span></div><div class="go"><span><span id="price-KIN">…</span> <span id="price-currency-KIN">CAD</span></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'KIN')">Swap</button></div></div>
-            <div class="trow" id="card-DOBBY"><img src="/assets/images/webp/coin-dobby.webp" alt=""><div><h4>DOBBY</h4><div class="sub">Dobby</div></div><div class="val"><b id="value-DOBBY">$0.00</b><span id="qty-DOBBY">—</span></div><div class="go"><span><span id="price-DOBBY">…</span> <span id="price-currency-DOBBY">CAD</span></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'DOBBY')">Swap</button></div></div>
-            <div class="trow" id="card-MYLO"><img src="/assets/images/webp/coin-mylo.webp" alt=""><div><h4>MYLO</h4><div class="sub">MYLO Cat</div></div><div class="val"><b id="value-MYLO">$0.00</b><span id="qty-MYLO">—</span></div><div class="go"><span><span id="price-MYLO">…</span> <span id="price-currency-MYLO">CAD</span></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'MYLO')">Swap</button></div></div>
-            <div class="trow" id="card-DUNO"><img src="/assets/images/webp/coin-duno.webp" alt=""><div><h4>DUNO</h4><div class="sub">DUNO Global</div></div><div class="val"><b id="value-DUNO">$0.00</b><span id="qty-DUNO">—</span></div><div class="go"><span><span id="price-DUNO">…</span> <span id="price-currency-DUNO">CAD</span></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'DUNO')">Swap</button></div></div>
-            <div class="trow" id="card-CPT"><img src="/assets/images/webp/coin-cpt.webp" alt=""><div><h4>CPT</h4><div class="sub">Captain Trench</div></div><div class="val"><b id="value-CPT">$0.00</b><span id="qty-CPT">—</span></div><div class="go"><span><span id="price-CPT">…</span> <span id="price-currency-CPT">CAD</span></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'CPT')">Swap</button></div></div>
-            <div class="trow" id="card-SINU"><img src="/assets/images/webp/coin-sinu.webp" alt=""><div><h4>SINU</h4><div class="sub">Sock Inu</div></div><div class="val"><b id="value-SINU">$0.00</b><span id="qty-SINU">—</span></div><div class="go"><span><span id="price-SINU">…</span> <span id="price-currency-SINU">CAD</span></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'SINU')">Swap</button></div></div>
+            <div class="trow" id="card-ONE"><img src="/assets/images/webp/coin-one.webp" alt=""><div><h4>ONE</h4><div class="sub">ONE KIN</div></div><div class="val"><b id="value-ONE">$0.00</b><span id="qty-ONE">—</span></div><div class="go"><span><span id="price-ONE">…</span> <span id="price-currency-ONE">CAD</span> <em class="chg" id="change-ONE"></em></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'ONE')">Swap</button></div></div>
+            <div class="trow" id="card-KIN"><img src="/assets/images/webp/coin-kin.webp" alt=""><div><h4>KIN</h4><div class="sub">Kin</div></div><div class="val"><b id="value-KIN">$0.00</b><span id="qty-KIN">—</span></div><div class="go"><span><span id="price-KIN">…</span> <span id="price-currency-KIN">CAD</span> <em class="chg" id="change-KIN"></em></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'KIN')">Swap</button></div></div>
+            <div class="trow" id="card-DOBBY"><img src="/assets/images/webp/coin-dobby.webp" alt=""><div><h4>DOBBY</h4><div class="sub">Dobby</div></div><div class="val"><b id="value-DOBBY">$0.00</b><span id="qty-DOBBY">—</span></div><div class="go"><span><span id="price-DOBBY">…</span> <span id="price-currency-DOBBY">CAD</span> <em class="chg" id="change-DOBBY"></em></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'DOBBY')">Swap</button></div></div>
+            <div class="trow" id="card-MYLO"><img src="/assets/images/webp/coin-mylo.webp" alt=""><div><h4>MYLO</h4><div class="sub">MYLO Cat</div></div><div class="val"><b id="value-MYLO">$0.00</b><span id="qty-MYLO">—</span></div><div class="go"><span><span id="price-MYLO">…</span> <span id="price-currency-MYLO">CAD</span> <em class="chg" id="change-MYLO"></em></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'MYLO')">Swap</button></div></div>
+            <div class="trow" id="card-DUNO"><img src="/assets/images/webp/coin-duno.webp" alt=""><div><h4>DUNO</h4><div class="sub">DUNO Global</div></div><div class="val"><b id="value-DUNO">$0.00</b><span id="qty-DUNO">—</span></div><div class="go"><span><span id="price-DUNO">…</span> <span id="price-currency-DUNO">CAD</span> <em class="chg" id="change-DUNO"></em></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'DUNO')">Swap</button></div></div>
+            <div class="trow" id="card-CPT"><img src="/assets/images/webp/coin-cpt.webp" alt=""><div><h4>CPT</h4><div class="sub">Captain Trench</div></div><div class="val"><b id="value-CPT">$0.00</b><span id="qty-CPT">—</span></div><div class="go"><span><span id="price-CPT">…</span> <span id="price-currency-CPT">CAD</span> <em class="chg" id="change-CPT"></em></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'CPT')">Swap</button></div></div>
+            <div class="trow" id="card-SINU"><img src="/assets/images/webp/coin-sinu.webp" alt=""><div><h4>SINU</h4><div class="sub">Sock Inu</div></div><div class="val"><b id="value-SINU">$0.00</b><span id="qty-SINU">—</span></div><div class="go"><span><span id="price-SINU">…</span> <span id="price-currency-SINU">CAD</span> <em class="chg" id="change-SINU"></em></span><button class="btn" type="button" onclick="openGiddySwapModal('community', 'SINU')">Swap</button></div></div>
           </div>
         </div>
       </section>
@@ -207,8 +219,8 @@
         </button>
         <div class="fold" id="worldwide-content" data-start-open style="max-height: 0px;">
           <div class="list">
-            <div class="trow" id="card-SOL"><img src="/assets/images/webp/sol-case.webp" alt=""><div><h4>SOL</h4><div class="sub">Solana · pays network fees</div></div><div class="val"><b id="value-SOL">$0.00</b><span id="qty-SOL">—</span></div><div class="go"><span id="price-SOL">…</span><span class="row-actions"><button class="btn" type="button" onclick="openOnOffRampModal('default')">Buy</button><button class="btn" type="button" onclick="openGiddySwapModal('sell-sol')">Sell</button></span></div></div>
-            <div class="trow" id="card-USDC"><img src="/assets/images/webp/usdc-case.webp" alt=""><div><h4>USDC</h4><div class="sub">US dollar coin · cash out</div></div><div class="val"><b id="value-USDC">$0.00</b><span id="qty-USDC">—</span></div><div class="go"><span id="price-USDC">…</span><span class="row-actions"><button class="btn" type="button" onclick="openGiddySwapModal('usdc-buy')">Buy</button><button class="btn" type="button" onclick="openOnOffRampModal('usdc-sell')">Sell</button></span></div></div>
+            <div class="trow" id="card-SOL"><img src="/assets/images/webp/sol-case.webp" alt=""><div><h4>SOL</h4><div class="sub">Solana · pays network fees</div></div><div class="val"><b id="value-SOL">$0.00</b><span id="qty-SOL">—</span></div><div class="go"><span><span id="price-SOL">…</span> <em class="chg" id="change-SOL"></em></span><span class="row-actions"><button class="btn" type="button" onclick="openOnOffRampModal('default')">Buy</button><button class="btn" type="button" onclick="openGiddySwapModal('sell-sol')">Sell</button></span></div></div>
+            <div class="trow" id="card-USDC"><img src="/assets/images/webp/usdc-case.webp" alt=""><div><h4>USDC</h4><div class="sub">US dollar coin · cash out</div></div><div class="val"><b id="value-USDC">$0.00</b><span id="qty-USDC">—</span></div><div class="go"><span><span id="price-USDC">…</span> <em class="chg" id="change-USDC"></em></span><span class="row-actions"><button class="btn" type="button" onclick="openGiddySwapModal('usdc-buy')">Buy</button><button class="btn" type="button" onclick="openOnOffRampModal('usdc-sell')">Sell</button></span></div></div>
           </div>
         </div>
       </section>
