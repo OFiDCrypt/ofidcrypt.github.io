@@ -210,8 +210,8 @@
         { id: 'hero-grampa', collection: 'heroes', name: 'Grampa', slot: 'cardHeroGrampa', rarity: 'common', power: 500, defense: 450, weight: 5, holoY: 888 },
         { id: 'hero-tokin-junior', collection: 'heroes', name: 'Tokin Junior', slot: 'cardHeroTokin', rarity: 'common', power: 375, defense: 450, weight: 5, holoY: 888 },
       ],
-      // Cards owned through a linked wallet (web only, Dec 25): never dropped in a round and not part of the CARDS count, since only one
-      // player can hold a one-of-one. The book adds their page only for a player who holds one. The face shows the ticker, not power and defense.
+      // Cards owned through a linked wallet (web only, Dec 25): never dropped in a round, and part of the CARDS count only for the
+      // player who holds one (only one player can hold a one-of-one). The book adds their page only for a player who holds one. The face shows the ticker, not power and defense.
       walletCollection: { id: 'originals', name: 'Originals' },
       walletKinds: [
         { id: 'golden-giddy', collection: 'originals', name: 'Golden Giddy', slot: 'cardGoldenGiddy', rarity: 'rare', holoY: 888, wallet: true, frame: 'gold', ticker: '$GGIDDY' },

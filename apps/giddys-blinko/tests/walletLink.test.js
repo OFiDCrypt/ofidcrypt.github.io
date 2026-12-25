@@ -67,3 +67,11 @@ test('the book adds an Originals page only for a player whose wallet holds Golde
   assert.deepEqual(withWallet.map(p => p.id), ['challengers', 'heroes', 'originals']);
   assert.deepEqual(withWallet[2].kinds.map(k => k.id), ['golden-giddy']);
 });
+
+test('the CARDS count adds a wallet card only for a player who holds it (1/9 with Golden Giddy, Madden Dec 25)', () => {
+  const n = GB.CONFIG.card.kinds.length;
+  assert.deepStrictEqual(GB.cardCount({}), { have: 0, total: n });
+  assert.deepStrictEqual(GB.cardCount({ 'hero-giddy': 1 }), { have: 1, total: n });
+  assert.deepStrictEqual(GB.cardCount({ 'golden-giddy': 1 }), { have: 1, total: n + 1 });
+  assert.deepStrictEqual(GB.cardCount({ 'golden-giddy': 1, 'hero-giddy': 2 }), { have: 2, total: n + 1 });
+});

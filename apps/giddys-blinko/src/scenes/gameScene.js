@@ -390,8 +390,8 @@
     /** The CARDS button's count, or its spinning arrows while the account's cards are still on their way (bridge.syncing). */
     paintCardCount() {
       if (!this.menu || !this.menu.setCardCount) return;
-      const owned = this.bridge.getCards(), kinds = GB.CONFIG.card.kinds;
-      this.menu.setCardCount(kinds.filter(k => owned[k.id] > 0).length, kinds.length, !!this.bridge.syncing);
+      const n = GB.cardCount(this.bridge.getCards());   // wallet cards count for a player who holds them (1/9 with Golden Giddy)
+      this.menu.setCardCount(n.have, n.total, !!this.bridge.syncing);
     }
 
     /** The record and the sync note under the home numbers, from bridge.homeStats() (the account's when signed in, else this phone's). Returns the stats. */

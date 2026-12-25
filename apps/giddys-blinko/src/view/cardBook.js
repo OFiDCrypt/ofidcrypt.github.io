@@ -20,6 +20,14 @@
     return list.filter(p => p.kinds.length);
   };
 
+  /** The CARDS button's numbers: { have, total }. Every game card counts; a wallet card counts only for a player whose wallet holds it
+   *  (Madden, Dec 25: holding Golden Giddy reads 1/9, not 1/8), the same cards the book shows, so the count and the pages agree. */
+  GB.cardCount = owned => {
+    const c = GB.CONFIG.card, o = owned || {};
+    const held = (c.walletKinds || []).filter(k => o[k.id] > 0).length;
+    return { have: c.kinds.filter(k => o[k.id] > 0).length + held, total: c.kinds.length + held };
+  };
+
   class CardBook {
     constructor(scene, { onClose }) {
       this.scene = scene;
