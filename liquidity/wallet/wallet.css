@@ -173,6 +173,22 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .choices img { width: 28px; height: 28px; border-radius: 8px; }
 .choices span + span { font-size: 13px; font-weight: 500; color: var(--ink-muted); }
 .choices p { color: var(--ink-soft); font-size: 14px; }
+.choices.apps > a { min-height: 48px; background: transparent; font-size: 15px; }
+
+/* Get a wallet sheet: sign-in buttons. Google's dark sign-in style (Google's branding: #131314 fill,
+   #8E918F border, #E3E3E3 text, its own G); email uses the same look so the two read as a pair. */
+.signin-list { display: grid; gap: 10px; }
+.signin-btn {
+  display: flex; align-items: center; justify-content: center; gap: 12px; height: 48px; width: 100%; padding: 0 16px;
+  border-radius: 999px; border: 1px solid #8e918f; background: #131314; color: #e3e3e3;
+  font: 500 15px/1 Roboto, var(--font); letter-spacing: 0.01em; cursor: pointer;
+}
+.signin-btn:hover { background: #1f1f21; }
+.signin-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.signin-btn svg { width: 20px; height: 20px; flex: none; }
+.divider { display: flex; align-items: center; gap: 12px; margin-top: 6px; color: var(--ink-muted); font-size: 13px; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.panel .note.small { font-size: 13px; color: var(--ink-muted); text-align: center; }
 .details { display: grid; gap: 8px; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
 .details > div { display: flex; justify-content: space-between; gap: 12px; }
 .details span:first-child { color: var(--ink-muted); }
