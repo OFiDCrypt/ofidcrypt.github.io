@@ -113,6 +113,8 @@
       const prof = scene.bridge && scene.bridge.profile, copies = (prof && Array.isArray(prof.awardCards) ? prof.awardCards : []).filter(a => a.card === kind.id).sort((a, b) => a.edition - b.edition);
       this.peel = GB.CardPeel ? GB.CardPeel.attach(scene, this.card, kind, { depth: 16, faceKey: this.keyFor('face'), onPeeled: key => this.peeled(key), fullScreen: () => this.state.u > 0.5, edition: copies[0] || null }) : null;
       this.vaultButton(copies.find(a => a.canReturn) || null);
+      this.help = GB.originalHelp ? GB.originalHelp(scene, kind, 0, 0) : null;   // the ? that explains a test Original (originalsBack.js)
+      if (this.help) { this.help.parts.forEach(o => { o.setDepth(15); o.gbShow = this.info.gbShow; }); this.objects.push(...this.help.parts); this.texts.push(...this.help.parts); this.placeHelp(); }
 
       this.shade.on('pointerdown', p => this.down(p));
       this.shade.on('pointermove', p => this.move(p));
@@ -239,6 +241,13 @@
       this.vaultParts = b.parts;
       this.objects.push(...b.parts);
       this.texts.push(...b.parts);
+    }
+
+    /** The ? sits just right of the widest line of the name and ticker text under the small card. */
+    placeHelp() {
+      if (!this.help || !this.info) return;
+      const w = typeof this.info.width === 'number' ? this.info.width : 200;
+      this.help.setPosition(this.info.x + w / 2 + 20, this.info.y + (typeof this.info.height === 'number' ? this.info.height / 4 : 0));
     }
 
     /** The finger hints go away without touching anything else: their own tweens stop, their pictures go, and the card is left alone. */
@@ -389,6 +398,7 @@
     afterFirstFlip() {
       this.clearHints();
       this.label.gbShow = 0; this.timer.gbShow = 0; this.info.gbShow = 1; this.tag.gbShow = 1;
+      if (this.help) this.help.parts.forEach(o => { o.gbShow = 1; });   // the ? comes with the card's name, not beside the swipe hint
       this.layout();
       this.pinchHint(this.frame(0));
     }
@@ -448,6 +458,7 @@
       this.texts.forEach(t => { if (t.scene) t.setAlpha(t.gbShow ? rest : 0); });
       this.tag.setPosition(small.x, small.y - small.h / 2 - 24);
       this.info.setPosition(small.x, small.y + small.h / 2 + 34);
+      this.placeHelp();
       (this.pinchObjects || []).forEach(o => o.setVisible(u < 0.05));
       (this.vaultParts || []).forEach(o => o.setVisible(u < 0.3));
     }
