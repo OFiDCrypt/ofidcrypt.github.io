@@ -1,0 +1,20 @@
+ok 01-trivia-top
+ok 02-trivia-quiz-open
+ok 03-trivia-question-edit
+ok 04-trivia-grok-settings
+ok 05-trivia-grok-draft
+ok 06-trivia-new-quiz-unsaved
+save bar shown: true
+ok 07-trivia-save-confirm
+ok 08-trivia-game-points
+ok 09-trivia-signup-off
+ok 10-trivia-signup-confirm
+ok 11-status-top
+ok 12-status-cloudflare
+ok 13-status-railway
+ok 14-status-keys
+ok 15-trivia-320
+15-trivia-320: wider than the screen: false
+ok 16-status-320
+16-status-320: wider than the screen: false
+ok 00-admin-home
