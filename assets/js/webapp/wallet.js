@@ -5,6 +5,7 @@
 // ================================================
 
 import { ofidWallet } from '../wallet/ofid-wallet.js';
+import { createSwapSheet } from '../../../liquidity/wallet/swap-sheet.js'; // the one swap sheet (amount box + snapping slider)
 import { redeemToWallet, kinnectedRedeemUrl, isGiftCode, renderReceipt } from '../../../liquidity/wallet/redeem.js'; // one redeem module for the wallet and giddys.ca/redeem
 
 // Global Variables
@@ -13,14 +14,13 @@ window.connectedWallet = null;
 let connectionMethod = null;
 let latestPrices = {};
 let latestChanges = {};   // 24 h change in percent per symbol, or null when no price source has one
-let latestBalances = {};  // token amounts as numbers (the page shows big ones shortened, e.g. 1.20M)
+let latestBalances = {};  // exact token amounts as decimal text, from the server (the page shows big ones shortened, e.g. 1.20M)
 
 // One list of the wallet page's tokens; COMMUNITY_TOKENS are the ONE KIN rows, CARD_TOKENS the large cards
 const COMMUNITY_TOKENS = ['ONE', 'KIN', 'DOBBY', 'MYLO', 'DUNO', 'CPT', 'SINU'];
 const CARD_TOKENS = ['EXPB', 'GIDDY', 'CADG'];
 const WALLET_TOKENS = ['SOL', 'USDC', ...CARD_TOKENS, ...COMMUNITY_TOKENS];
-const balanceOf = (symbol) => latestBalances[symbol] || 0;
-let currentLockBaseQuantity = 0;
+let swapSheet = null;      // the swap sheet, set up at the end of this file
 
 // ====================== UI HELPERS ======================
 function setWalletState(isConnected, publicKey = null, method = null) {
@@ -300,6 +300,7 @@ function updateAllPriceDisplays() {
             priceEl.innerText = `${symbolChar}${priceStr}`;
         }
     });
+    swapSheet?.refresh();
 }
 
 // Whole cents from a cent up; smaller prices with 3 significant digits written out in full
@@ -511,9 +512,8 @@ window.toggleWalletDropdown = function () {
         chevron.classList.toggle('rotate-180');
     }
 
-    // 3. Close other UI components
-    if (typeof closeValueLockModal === 'function') closeValueLockModal();
-    if (typeof closeGiddySwapModal === 'function') closeGiddySwapModal();
+    // 3. Close the swap sheet if it is open
+    swapSheet?.close();
 };
 
 // ====================== BIND BOTH BUTTONS ======================
@@ -841,7 +841,7 @@ async function updateWalletBalances(isSilent = false) {
 
     try {
         console.log(`🔄 [Balances] Fetching balances for: ${connectedWallet}`);
-        const response = await fetch(getApiUrl(`/api/balances/${connectedWallet}`));
+        const response = await fetch(getApiUrl(`/api/balances/${connectedWallet}?exact=1`));
         const balances = await response.json();
 
         if (lastFetchWallet !== fetchId) {
@@ -853,9 +853,10 @@ async function updateWalletBalances(isSilent = false) {
         WALLET_TOKENS.forEach(sym => {
             const qtyEl = document.getElementById(`qty-${sym}`);
             const valueEl = document.getElementById(`value-${sym}`);
-            const rawQty = parseFloat(String(balances[sym] || 0).replace(/,/g, '')) || 0;
+            const exact = String(balances[sym] ?? '0').replace(/,/g, '');
+            const rawQty = parseFloat(exact) || 0;
             const usdValue = rawQty * (latestPrices[sym] || 0);
-            latestBalances[sym] = rawQty;
+            latestBalances[sym] = exact;
 
             if (qtyEl) {
                 qtyEl.textContent = (COMMUNITY_TOKENS.includes(sym) && rawQty >= 1000) ? formatLargeNumber(rawQty) : (rawQty > 0 ? rawQty.toLocaleString() : "0");
@@ -867,6 +868,7 @@ async function updateWalletBalances(isSilent = false) {
         if (totalValueEl) {
             totalValueEl.textContent = `${getCurrencySymbol(currentCurrency)}${(totalValueUSD * getConversionRate(currentCurrency)).toFixed(2)}`;
         }
+        swapSheet?.refresh();
         console.log("✅ [Balances] Update successful.");
     } catch (e) {
         console.error("❌ [Balances] Failed:", e);
@@ -876,93 +878,7 @@ async function updateWalletBalances(isSilent = false) {
     }
 }
 
-// ====================== VALUE LOCK MODAL FUNCTIONS ======================
-let currentLockBaseQty = 0;
-let currentLockBaseValueUSD = 0;
-let currentLockToken = '';
-
-function openValueLockModal(mode = 'expb') {
-    const modal = document.getElementById('value-lock-modal');
-    if (!modal) return;
-    modal.style.display = 'flex';
-
-    const lockSection = document.getElementById('lock-section');
-    const switchSection = document.getElementById('switch-section');
-    const rightLabel = document.getElementById('right-panel-label');
-    const topHeading = document.getElementById('modal-top-heading');
-    const rightImage = document.getElementById('right-panel-image');
-
-    document.querySelectorAll('.lock-percent-btn, .switch-percent-btn').forEach(btn => btn.classList.remove('active'));
-    lockSection.classList.remove('dimmed');
-    switchSection.classList.remove('dimmed');
-
-    if (mode === 'expb' || mode === 'dynamic') {
-        currentLockToken = 'expb';
-        lockSection.classList.remove('dimmed');
-        switchSection.classList.add('dimmed');
-
-        document.getElementById('lock-heading').textContent = "Lock Value";
-        rightLabel.innerHTML = "LOCK QUANTITY";
-
-        if (topHeading) topHeading.innerHTML = `Swap Bouncy Ball <span class="text-purple-400">⟶</span> GIDDY`;
-
-        // Dynamic image for Bouncy Ball (lock)
-        if (rightImage) rightImage.src = "assets/images/webp/duality-lock.webp";
-
-        currentLockBaseQty = balanceOf('EXPB');
-        currentLockBaseValueUSD = parseFloat(document.getElementById('value-EXPB')?.textContent?.replace(/[^0-9.]/g, '') || '0')
-            / getConversionRate(currentCurrency);
-
-    } else if (mode === 'giddy') {
-        currentLockToken = 'giddy';
-        lockSection.classList.add('dimmed');
-        switchSection.classList.remove('dimmed');
-
-        document.getElementById('switch-heading').textContent = "Unlock Value";
-        rightLabel.innerHTML = "UNLOCK QUANTITY";
-
-        if (topHeading) topHeading.innerHTML = `Swap Giddy <span class="text-purple-400">⟶</span> BOUNCY BALL`;
-
-        // Dynamic image for GIDDY (unlock)
-        if (rightImage) rightImage.src = "assets/images/webp/duality-unlock.webp";
-
-        currentLockBaseQty = balanceOf('GIDDY');
-        currentLockBaseValueUSD = parseFloat(document.getElementById('value-GIDDY')?.textContent?.replace(/[^0-9.]/g, '') || '0')
-            / getConversionRate(currentCurrency);
-    }
-
-    const percentBtns = mode === 'giddy' ? '.switch-percent-btn' : '.lock-percent-btn';
-    const fiftyBtn = Array.from(document.querySelectorAll(percentBtns))[1];
-    if (fiftyBtn) {
-        document.querySelectorAll('.lock-percent-btn, .switch-percent-btn').forEach(b => b.classList.remove('active'));
-        fiftyBtn.classList.add('active');
-    }
-
-    updateSelectedQuantity(50);
-}
-
-function updateSelectedQuantity(percent) {
-    const qtyDisplay = document.getElementById('dynamic-quantity-display');
-    const valueDisplay = document.getElementById('current-value-display');
-
-    const calculatedQty = currentLockBaseQty * (percent / 100);
-    const calculatedValueUSD = currentLockBaseValueUSD * (percent / 100);
-
-    if (qtyDisplay) {
-        if (currentLockToken === 'giddy') {
-            qtyDisplay.textContent = calculatedQty.toFixed(2);
-        } else {
-            qtyDisplay.textContent = formatLargeNumber(calculatedQty);
-        }
-    }
-
-    if (valueDisplay) {
-        const displayValue = calculatedValueUSD * getConversionRate(currentCurrency);
-        const symbol = getCurrencySymbol(currentCurrency);
-        valueDisplay.textContent = symbol + displayValue.toFixed(2) + ' ' + currentCurrency;
-    }
-}
-
+// ====================== NUMBER FORMAT ======================
 function formatLargeNumber(num) {
     if (num >= 1_000_000) {
         return (num / 1_000_000).toFixed(2) + "M";
@@ -971,140 +887,6 @@ function formatLargeNumber(num) {
     } else {
         return num.toFixed(0);
     }
-}
-
-function closeValueLockModal() {
-    const modal = document.getElementById('value-lock-modal');
-    if (modal) modal.style.display = 'none';
-}
-
-function selectPercent(btn, group) {
-    const siblings = btn.parentElement.querySelectorAll('button');
-    siblings.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-
-    const percent = parseInt(btn.textContent);
-    updateSelectedQuantity(percent);
-}
-
-// ====================== GIDDY SWAP MODAL ======================
-let currentSwapMode = 'buy';
-let currentSwapBaseQty = 0;
-// Community mode: swap a wallet-table token (ONE Kin tokens and others) with SOL.
-// Upper section buys the token with SOL, lower section sells it for SOL.
-let currentSwapToken = null;
-let currentSwapDirection = 'sell';
-
-
-function setCommunitySwapDirection(direction) {
-    currentSwapDirection = direction;
-    const buy = direction === 'buy';
-    currentSwapBaseQty = balanceOf(buy ? 'SOL' : currentSwapToken);
-    document.getElementById('buy-section')?.classList.toggle('dimmed', !buy);
-    document.getElementById('sell-section')?.classList.toggle('dimmed', buy);
-}
-
-function openGiddySwapModal(mode = 'buy', token = null) {
-    currentSwapMode = mode;
-    currentSwapToken = token;
-    const modal = document.getElementById('giddy-swap-modal');
-    if (!modal) return;
-
-    modal.classList.remove('hidden');
-    modal.style.display = 'flex';
-
-    const buySection = document.getElementById('buy-section');
-    const sellSection = document.getElementById('sell-section');
-
-    document.querySelectorAll('.buy-percent-btn, .sell-percent-btn').forEach(b => b.classList.remove('active'));
-
-    const buyHeading = document.getElementById('buy-heading');
-    const sellHeading = document.getElementById('sell-heading');
-    if (buyHeading) buyHeading.textContent = mode === 'community' ? `Buy ${token}` : 'Swap Solana';
-    if (sellHeading) sellHeading.textContent = mode === 'community' ? `Sell ${token}` : 'Swap Giddy';
-
-    if (mode === 'community') {
-        document.getElementById('swap-modal-title').innerHTML =
-            `Swap <span class="text-teal-400">${token}</span> and <span class="text-purple-400">SOLANA</span>`;
-        setCommunitySwapDirection('sell');
-        const fiftyBtn = document.querySelector('.sell-percent-btn:nth-child(2)');
-        if (fiftyBtn) fiftyBtn.classList.add('active');
-
-    } else if (mode === 'buy' || mode === 'expb-buy' || mode === 'sell-sol') {
-        currentSwapBaseQty = balanceOf('SOL');
-        buySection.classList.remove('dimmed');
-        sellSection.classList.add('dimmed');
-
-        if (mode === 'expb-buy') {
-            document.getElementById('swap-modal-title').innerHTML = `Buy <span class="text-teal-400">BOUNCY BALL</span> with <span class="text-purple-400">SOLANA</span>`;
-        } else if (mode === 'sell-sol') {
-            document.getElementById('swap-modal-title').innerHTML = `Sell <span class="text-purple-400">SOLANA</span> for <span class="text-teal-400">BOUNCY BALL</span>`;
-        } else {
-            document.getElementById('swap-modal-title').innerHTML = `Buy <span class="text-teal-400">BOUNCY BALL</span> with <span class="text-purple-400">SOLANA</span>`;
-        }
-
-        const fiftyBtn = document.querySelector('.buy-percent-btn:nth-child(2)');
-        if (fiftyBtn) fiftyBtn.classList.add('active');
-
-    } else if (mode === 'usdc-buy') {
-        currentSwapBaseQty = balanceOf('GIDDY');
-        buySection.classList.add('dimmed');
-        sellSection.classList.remove('dimmed');
-
-        document.getElementById('swap-modal-title').innerHTML =
-            `Buy <span class="text-blue-400">USDC</span> with <span class="text-pink-400">GIDDY</span>`;
-
-        const fiftyBtn = document.querySelector('.sell-percent-btn:nth-child(2)');
-        if (fiftyBtn) fiftyBtn.classList.add('active');
-    }
-
-    updateSelectedSwapQuantity(50);
-}
-
-function updateSelectedSwapQuantity(percent) {
-    const qtyDisplay = document.getElementById('swap-quantity-display');
-    const valueDisplay = document.getElementById('swap-value-display');
-
-    const calculatedQty = currentSwapBaseQty * (percent / 100);
-
-    if (qtyDisplay) {
-        if (currentSwapMode === 'usdc-buy' || (currentSwapMode === 'community' && currentSwapDirection === 'sell')) {
-            qtyDisplay.textContent = calculatedQty.toFixed(2);
-        } else {
-            qtyDisplay.textContent = calculatedQty.toFixed(4);
-        }
-    }
-
-    let calculatedValue = calculatedQty;
-    let tokenSymbol = (currentSwapMode === 'usdc-buy') ? 'GIDDY' : 'SOL';
-    if (currentSwapMode === 'community' && currentSwapDirection === 'sell') tokenSymbol = currentSwapToken;
-
-    if (latestPrices[tokenSymbol]) {
-        calculatedValue = calculatedQty * latestPrices[tokenSymbol];
-    }
-
-    if (valueDisplay) {
-        const displayValue = calculatedValue * getConversionRate(currentCurrency);
-        const symbol = getCurrencySymbol(currentCurrency);
-        valueDisplay.textContent = symbol + displayValue.toFixed(2) + ' ' + currentCurrency;
-    }
-}
-
-function closeGiddySwapModal() {
-    const modal = document.getElementById('giddy-swap-modal');
-    if (modal) {
-        modal.style.display = 'none';
-        modal.classList.add('hidden');
-    }
-}
-
-function selectSwapPercent(btn, group) {
-    if (currentSwapMode === 'community') setCommunitySwapDirection(group);
-    document.querySelectorAll('.buy-percent-btn, .sell-percent-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-
-    const percent = parseInt(btn.textContent);
-    updateSelectedSwapQuantity(percent);
 }
 
 // ====================== ON-OFF RAMP MODAL (Dynamic Content + Logo) ======================
@@ -1208,127 +990,6 @@ function showRedeemSuccessModal(result) {
 function closeRedeemSuccessModal() {
     const modal = document.getElementById('redeem-success-modal');
     if (modal) modal.style.display = 'none';
-}
-
-// ====================== REAL SWAP FUNCTIONS ======================
-async function confirmValueLock() {
-    const activeLock = document.querySelector('.lock-percent-btn.active');
-    const activeSwitch = document.querySelector('.switch-percent-btn.active');
-
-    let percent = 50;
-    if (activeLock) percent = parseInt(activeLock.textContent);
-    else if (activeSwitch) percent = parseInt(activeSwitch.textContent);
-
-    const baseQty = currentLockBaseQty || balanceOf(currentLockToken.toUpperCase());
-    const amount = baseQty * (percent / 100);
-
-    closeValueLockModal();
-
-    if (!connectedWallet) {
-        alert("Please connect your wallet first");
-        return;
-    }
-
-    if (typeof swapTokens !== 'function') {
-        alert("Swap engine not ready. Please refresh the page.");
-        return;
-    }
-
-    try {
-        // Lock: eXPB to GIDDY. Unlock: GIDDY to eXPB.
-        const [from, to] = currentLockToken === 'giddy' ? ['GIDDY', 'EXPB'] : ['EXPB', 'GIDDY'];
-        const result = await swapTokens(from, to, amount);
-        showTxSuccess(result);
-
-        setTimeout(() => { if (connectedWallet) updateWalletBalances(); }, 1500);
-    } catch (e) {
-        console.log(`[Swap Status] ${e.message === "USER_REJECTED" ? "Swap cancelled" : "Swap failed"}`);
-
-        if (e.message !== "USER_REJECTED") {
-            console.error(e);
-            alert(`❌ Swap failed: ${e.message}`);
-        }
-    }
-}
-
-async function confirmGiddySwap() {
-    if (!connectedWallet) {
-        alert("Please connect your wallet first");
-        return;
-    }
-
-    if (typeof swapTokens !== 'function') {
-        alert("Swap engine not ready. Please refresh the page.");
-        return;
-    }
-
-    const activeBtn = document.querySelector('.buy-percent-btn.active, .sell-percent-btn.active');
-    const percent = activeBtn ? parseInt(activeBtn.textContent) : 50;
-
-    if (currentSwapMode === 'community') return confirmCommunitySwap(percent);
-
-    let baseQty = currentSwapBaseQty || balanceOf('SOL');
-    let swapAmount = baseQty * (percent / 100);
-
-    if (percent === 100) {
-        if (currentSwapMode !== 'usdc-buy') {
-            swapAmount = Math.max(0, swapAmount - 0.0085);
-        } else {
-            const safetyBuffer = 1.0;
-            swapAmount = Math.max(0, swapAmount - safetyBuffer);
-        }
-    }
-
-    if (swapAmount <= 0) {
-        alert("The resulting swap amount is too small. Please try a larger percentage.");
-        return;
-    }
-
-    closeGiddySwapModal();
-
-    try {
-        // USDC buy: GIDDY to USDC. Every other mode here: SOL to eXPB.
-        const [from, to] = currentSwapMode === 'usdc-buy' ? ['GIDDY', 'USDC'] : ['SOL', 'EXPB'];
-        const result = await swapTokens(from, to, swapAmount);
-        showTxSuccess(result);
-
-        setTimeout(() => { if (connectedWallet) updateWalletBalances(); }, 2500);
-
-    } catch (e) {
-        console.log(`[Swap Status] ${e.message === "USER_REJECTED" ? "Swap cancelled" : "Swap failed"}`);
-
-        if (e.message.includes("Market not found") || e.message.includes("No route") || e.message.includes("Quote Error")) {
-            alert("This swap direction currently has no good route on Jupiter. Try a different pair or smaller amount.");
-        } else if (e.message !== "USER_REJECTED") {
-            console.error(e);
-            alert(`❌ Swap failed: ${e.message}`);
-        }
-    }
-}
-
-async function confirmCommunitySwap(percent) {
-    const buy = currentSwapDirection === 'buy';
-    const from = buy ? 'SOL' : currentSwapToken;
-    const to = buy ? currentSwapToken : 'SOL';
-    let amount = balanceOf(from) * (percent / 100);
-    if (from === 'SOL' && percent === 100) amount = Math.max(0, amount - 0.0085); // leave SOL for fees
-
-    closeGiddySwapModal();
-    if (amount <= 0) { alert('There is nothing to swap at that percentage.'); return; }
-
-    try {
-        const result = await swapTokens(from, to, amount);
-        showTxSuccess(result);
-        setTimeout(() => { if (connectedWallet) updateWalletBalances(); }, 2500);
-    } catch (e) {
-        if (e.message === 'USER_REJECTED') return;
-        if (/Market not found|No route|Quote Error|too small/i.test(e.message)) {
-            alert(`No good route for ${from} to ${to} right now. Try a larger amount or another percentage.`);
-        } else {
-            console.error(e);
-            alert(`❌ Swap failed: ${e.message}`);
-        }
-    }
 }
 
 // ====================== PULL TO REFRESH & INITIALIZE ======================
@@ -1544,6 +1205,26 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log('✅ Wallet.js FULLY LOADED (Hybrid + Google Resume Fixed)');
 });
 
+// ====================== SWAP SHEET ======================
+// liquidity/wallet/swap-sheet.js; swap-engine.js (loaded before this file) does the swap itself
+const tokenLabel = (sym) => (sym === 'EXPB' ? 'eXPB' : sym);
+swapSheet = createSwapSheet({
+    root: document.getElementById('swap-sheet'),
+    tokens: window.OFID_TOKENS,
+    symbols: WALLET_TOKENS,
+    label: tokenLabel,
+    balanceText: (sym) => (connectedWallet && sym in latestBalances ? latestBalances[sym] : null),
+    priceUsd: (sym) => latestPrices[sym] || 0,
+    money: (usd) => `${getCurrencySymbol(currentCurrency)}${(usd * getConversionRate(currentCurrency)).toFixed(2)} ${currentCurrency}`,
+    connected: () => Boolean(connectedWallet),
+    connect: () => connectWallet(),
+    swap: (inputMint, outputMint, raw) => window.performSwap(inputMint, outputMint, raw),
+    onSwapped: (result) => {
+        showTxSuccess(result);
+        setTimeout(() => { if (connectedWallet) updateWalletBalances(); }, 2500);
+    },
+});
+
 // ====================== EXPOSE ALL FUNCTIONS TO WINDOW ======================
 window.connectWallet = connectWallet;
 window.exportWalletKey = exportWalletKey;
@@ -1563,16 +1244,10 @@ window.toggleWorldwideCurrencies = toggleWorldwideCurrencies;
 window.openCreateSignInModal = openCreateSignInModal;
 window.closeCreateSignInModal = closeCreateSignInModal;
 
-window.openValueLockModal = openValueLockModal;
-window.closeValueLockModal = closeValueLockModal;
-window.openGiddySwapModal = openGiddySwapModal;
-window.closeGiddySwapModal = closeGiddySwapModal;
+window.openSwap = (from, to) => swapSheet.open(from, to);
+window.closeSwapSheet = () => swapSheet.close();
 window.openOnOffRampModal = openOnOffRampModal;
 window.closeOnOffRampModal = closeOnOffRampModal;
-window.confirmValueLock = confirmValueLock;
-window.confirmGiddySwap = confirmGiddySwap;
-window.selectPercent = selectPercent;
-window.selectSwapPercent = selectSwapPercent;
 window.changeCurrency = changeCurrency;
 window.showTxSuccess = showTxSuccess;
 window.closeTxSuccessModal = closeTxSuccessModal;
