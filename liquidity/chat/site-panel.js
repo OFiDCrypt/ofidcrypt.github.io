@@ -10,12 +10,13 @@
    and turns the check's own answers into lines the core already shows. Turnstile loads only when required
    (liquidity/chat/turnstile.js, removable). What should move into the core one day is marked "core:" below.
 
-   Files beside this one: site-panel.css (the look), keyboard-pin.js (keeps the drawer on top of a phone keyboard, loaded
-   only once the text box gets the cursor), turnstile.js (the human check). The page lock behind the open drawer is the
-   site's one lock for every panel, in liquidity/core.js.
+   Files beside this one: site-panel.css (the look), keyboard-pin.js (keeps the drawer on top of a phone keyboard while the
+   text box has the cursor; loaded with this file, so it is ready before the keyboard starts to open), turnstile.js (the
+   human check). The page lock behind the open drawer is the site's one lock for every panel, in liquidity/core.js.
 
    mount({ anchor, page, fetch }) -> { open(), close(), isOpen() }
      anchor: the lower nav (.tabs) the drawer slides out of; fetch: optional stand-in for window.fetch (previews, tests). */
+import { pinAboveKeyboard } from "./keyboard-pin.js";
 await import(new URL("../../apps/giddys-blinko/src/chat/chatCore.js", import.meta.url).href);
 const Core = globalThis.GiddyChatCore;
 
@@ -225,14 +226,10 @@ export function mount({ anchor, fetch } = {}) {
       el.style.setProperty("--room", Math.max(160, Math.round(innerHeight - covered - top)) + "px");
     } else el.style.removeProperty("--room");
   };
-  const pinKeys = async () => {
-    if (pin || !open) return;
-    pin = { stop() {} }; // held while the module loads, so a second focus doesn't start a second pin
-    const { pinAboveKeyboard } = await import("./keyboard-pin.js");
-    if (!open || document.activeElement !== input) { pin = null; return; }
-    pin = pinAboveKeyboard({ onChange: place });
-  };
-  const unpinKeys = () => { pin?.stop(); pin = null; place({ covered: 0, room: innerHeight, open: false }); };
+  // Started in the focus itself, before the keyboard starts to open: on Android it tells Chrome to lay the keyboard over the
+  // page (keyboard-pin.js), and that has to happen before Chrome moves the page for the keyboard.
+  const pinKeys = () => { if (!pin && open) pin = pinAboveKeyboard({ onChange: place }); };
+  const unpinKeys = () => { pin?.stop(); pin = null; }; // stop() reports nothing covered, so the drawer settles back on the nav
   input.addEventListener("focus", pinKeys);
   input.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== input) unpinKeys(); }, 0));
   const set = (on) => {
