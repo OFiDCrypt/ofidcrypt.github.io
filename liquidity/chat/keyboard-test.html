@@ -17,8 +17,9 @@
       const K = 330; // a phone keyboard's height in CSS pixels (Galaxy S25 Gboard, about)
       const T = () => { const l = {}; return { addEventListener(t, f) { (l[t] ||= new Set()).add(f); }, removeEventListener(t, f) { l[t]?.delete(f); }, fire(t) { for (const f of l[t] || []) f(new Event(t)); } }; };
       let up = false;
-      const vk = Object.assign(T(), { overlaysContent: false, get boundingRect() { return up ? { x: 0, y: innerHeight - K, width: innerWidth, height: K } : { x: 0, y: 0, width: 0, height: 0 }; } });
-      const vv = Object.assign(T(), { scale: 1, offsetTop: 0, offsetLeft: 0, get width() { return innerWidth; }, get height() { return innerHeight - (up ? K : 0); } });
+      // getters kept as getters (Object.assign would copy their first value)
+      const vk = Object.defineProperties(T(), Object.getOwnPropertyDescriptors({ overlaysContent: false, get boundingRect() { return up ? { x: 0, y: innerHeight - K, width: innerWidth, height: K } : { x: 0, y: 0, width: 0, height: 0 }; } }));
+      const vv = Object.defineProperties(T(), Object.getOwnPropertyDescriptors({ scale: 1, offsetTop: 0, offsetLeft: 0, get width() { return innerWidth; }, get height() { return innerHeight - (up ? K : 0); } }));
       if (mode === "android") Object.defineProperty(navigator, "virtualKeyboard", { value: vk, configurable: true });
       else { Object.defineProperty(navigator, "virtualKeyboard", { value: undefined, configurable: true }); Object.defineProperty(window, "visualViewport", { value: vv, configurable: true }); }
       const board = () => document.getElementById("fakeKb");
