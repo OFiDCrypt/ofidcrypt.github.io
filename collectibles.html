@@ -130,6 +130,7 @@
     .pilot .note { margin-top: 10px; font-size: 14px; }
     .pilot a { color: #ffd23a; }
     .rows { display: grid; margin-top: 8px; }
+    .rows[hidden] { display: none; }   /* no copy in the link: only the lead line shows */
     .row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
     .row dt { color: var(--ink-muted); font-size: 14px; }
     .row dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
