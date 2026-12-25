@@ -80,6 +80,27 @@
     .pd div { flex: 1; padding: 6px 10px; border-radius: 10px; background: var(--glass); border: 1px solid var(--line); }
     .pd dt { font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
     .pd dd { margin: 0; font-weight: 700; color: var(--tone); }
+    /* Originals (Madden, Dec 25): the rarest cards, made one at a time or in tiny numbered runs, with their own gold back. */
+    .originals { border-radius: 26px; border: 1px solid rgba(245, 197, 66, 0.45); padding: 26px 18px; overflow: hidden; position: relative;
+      background: radial-gradient(120% 90% at 0% 0%, rgba(245, 197, 66, 0.28), transparent 60%), radial-gradient(90% 80% at 100% 100%, rgba(255, 226, 140, 0.16), transparent 60%), var(--surface); }
+    .originals-grid { display: grid; gap: 24px; align-items: center; grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 800px) { .originals-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+    .originals .badge { color: #ffd23a; border-color: rgba(245, 197, 66, 0.5); }
+    .originals h2 { font-size: clamp(30px, 7vw, 46px); margin-top: 8px; }
+    .originals p { color: var(--ink-soft); margin-top: 10px; max-width: 560px; }
+    .originals ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .originals li { padding-left: 26px; position: relative; color: var(--ink-soft); }
+    .originals li::before { content: "\2605"; position: absolute; left: 0; color: #ffd23a; }
+    .og-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 460px; margin-inline: auto; }
+    .og-pair button { padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 16px; transition: transform 220ms ease; }
+    @media (hover: hover) { .og-pair button:hover { transform: translateY(-4px) rotate(-1.5deg); } }
+    .og-pair img { width: 100%; border-radius: 16px; box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.6), 0 18px 44px rgba(245, 197, 66, 0.28); }
+    .og-pair .og-back { transform: rotate(3deg); }
+    .og-pair figcaption { text-align: center; font-size: 13px; color: var(--ink-muted); margin-top: 8px; }
+    .og-sheen { position: relative; display: block; overflow: hidden; border-radius: 16px; }
+    .og-sheen::after { content: ""; position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 40%, rgba(255, 248, 220, 0.55) 50%, transparent 60%); transform: translateX(-120%); animation: og-sheen 3.2s ease-in-out infinite; pointer-events: none; }
+    @keyframes og-sheen { 0%, 35% { transform: translateX(-120%); } 75%, 100% { transform: translateX(120%); } }
+    @media (prefers-reduced-motion: reduce) { .og-sheen::after { animation: none; display: none; } }
 
     .how { display: grid; gap: 12px; }
     .how .card p { color: var(--ink-soft); margin-top: 6px; }
@@ -148,6 +169,30 @@
     <div id="sets">
       <noscript><section class="section"><div class="wrap"><p class="lede">Turn on JavaScript to see the cards.</p></div></section></noscript>
     </div>
+
+    <section class="section" id="originals">
+      <div class="wrap">
+        <div class="originals reveal">
+          <div class="originals-grid">
+            <div>
+              <span class="badge">Originals</span>
+              <h2>The rarest Giddy's cards.</h2>
+              <p>Originals are made in tiny numbers. Some exist only once, others in a short numbered run, so every Original is a little piece of Giddy's history.</p>
+              <ul>
+                <li>A gold frame and a gold back with the ORIGINALS mark, seen only on these cards.</li>
+                <li>A strip you can peel away to see who holds the card and its number, like #1 of 1.</li>
+                <li>Never in the usual chest draws, and never sold for points.</li>
+              </ul>
+              <p>The first Original is Golden Giddy. More are on the way.</p>
+            </div>
+            <div class="og-pair">
+              <figure><button type="button" data-view="/media/giddys/collectibles/originals/golden-giddy.webp" data-alt="Golden Giddy, an Original card"><span class="og-sheen"><img src="/media/giddys/collectibles/originals/golden-giddy.webp" alt="Golden Giddy, an Original card, front" width="750" height="1050" loading="lazy"></span></button><figcaption>Golden Giddy</figcaption></figure>
+              <figure><button type="button" class="og-back" data-view="/media/giddys/collectibles/originals/originals-back.webp" data-alt="The Originals card back"><span class="og-sheen"><img src="/media/giddys/collectibles/originals/originals-back.webp" alt="The gold Originals card back" width="750" height="1050" loading="lazy"></span></button><figcaption>The Originals back</figcaption></figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section class="section">
       <div class="wrap">
