@@ -167,6 +167,8 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .media { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-strong); }
 .media video, .media img { display: block; width: 100%; height: auto; }
 .media-portrait { width: min(100%, 360px); margin-inline: auto; }
+.media-wide { max-width: 900px; }
+.media + .grid { margin-top: 18px; }
 .shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 520px; }
 .shelf img { border-radius: 10px; border: 1px solid var(--line); }
 .shelf-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; }

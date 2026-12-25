@@ -94,3 +94,23 @@
 
 /* Coming soon card in a list */
 .empty { text-align: center; justify-items: center; padding-block: 32px; }
+
+/* Pictures that load late fade in, never pop: <img class="fade">; pages.js adds .is-loaded once the picture is ready */
+img.fade { opacity: 0; transition: opacity 480ms ease; }
+img.fade.is-loaded { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { img.fade { transition: none; } }
+
+/* A row of phone screens with a caption under each (Commerce, Concierge, Merchant Services) */
+.screens { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 760px) { .screens { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 760px) { .screens.screens-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 760px) { .screens.screens-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; } }
+.screens figure { margin: 0; display: grid; gap: 8px; align-content: start; }
+.screens figcaption { font-size: 14px; color: var(--ink-soft); }
+.screens figcaption b { color: var(--ink); }
+
+/* Hero picture that keeps its own shape (a poster rather than a round logo) */
+.hero-poster { justify-self: center; width: min(86vw, 440px); }
+@media (min-width: 900px) { .hero-poster { order: 2; } }
+.section-head .badge + h2 { margin-top: 12px; }
+.screens + .grid, .screens + .note { margin-top: 18px; }

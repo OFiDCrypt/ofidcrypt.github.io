@@ -6,3 +6,10 @@ for (const btn of document.querySelectorAll('.more-btn')) {
     btn.textContent = open ? 'Show less' : 'Read more';
   });
 }
+
+/* Pictures marked .fade show once they have loaded (see img.fade in pages.css). */
+for (const img of document.querySelectorAll('img.fade')) {
+  const show = () => img.classList.add('is-loaded');
+  if (img.complete && img.naturalWidth) show();
+  else { img.addEventListener('load', show, { once: true }); img.addEventListener('error', show, { once: true }); }
+}
