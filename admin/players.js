@@ -14,14 +14,14 @@
   }
   function draw() {
     $('rows').innerHTML = state.players.length ? state.players.map((p, i) => `<tr>
-      <td><strong>${esc(p.name || 'No name')}</strong></td>
-      <td><span class="admin-id"><code class="admin-mono">${esc(p.id)}</code><button class="btn admin-copy" type="button" data-i="${i}" aria-label="Copy the player ID of ${esc(p.name || 'this player')}">Copy</button></span></td>
-      <td>${esc((p.apps || []).join(', '))}</td>
-      <td title="${esc(p.joined || '')}">${esc(day(p.joined))}</td>
-      <td title="${esc(p.lastSeen || '')}">${esc(p.lastSeen ? ago(p.lastSeen) : 'never')}</td>
-      <td class="num">${esc(Number(p.points || 0).toLocaleString())}</td>
-      <td class="admin-notes">${esc(notes(p))}</td>
-      <td><a class="btn" href="/gifts#player=${encodeURIComponent(p.id)}">Gift</a></td></tr>`).join('')
+      <td class="admin-cell-name"><strong>${esc(p.name || 'No name')}</strong></td>
+      <td class="admin-cell-id"><span class="admin-id"><code class="admin-mono">${esc(p.id)}</code><button class="btn admin-copy" type="button" data-i="${i}" aria-label="Copy the player ID of ${esc(p.name || 'this player')}">Copy</button></span></td>
+      <td data-label="Apps">${esc((p.apps || []).join(', '))}</td>
+      <td data-label="Joined" title="${esc(p.joined || '')}">${esc(day(p.joined))}</td>
+      <td data-label="Last seen" title="${esc(p.lastSeen || '')}">${esc(p.lastSeen ? ago(p.lastSeen) : 'never')}</td>
+      <td class="num" data-label="Points">${esc(Number(p.points || 0).toLocaleString())}</td>
+      <td class="admin-notes" data-label="Notes">${esc(notes(p))}</td>
+      <td class="admin-cell-gift"><a class="btn" href="/gifts#player=${encodeURIComponent(p.id)}">Gift</a></td></tr>`).join('')
       : `<tr><td colspan="8" class="admin-empty">${state.find ? 'Nobody matches.' : 'No players yet.'}</td></tr>`;
     const pages = Math.max(1, Math.ceil(state.total / state.pageSize));
     $('count').textContent = `${state.total.toLocaleString()} player${state.total === 1 ? '' : 's'}${state.find ? ' match' : ''}`;

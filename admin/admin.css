@@ -189,3 +189,19 @@
 .admin-id { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .admin-notes { color: var(--ink-muted); font-size: 12px; min-width: 140px; }
 .admin-pager { justify-content: center; }
+
+/* On a phone the Players table becomes one card per player: name and Gift on top, the full ID with Copy, then the rest as label and value. */
+@media (max-width: 700px) {
+  .admin-table, .admin-table tbody, .admin-table tr, .admin-table td { display: block; }
+  .admin-table thead { display: none; }
+  .admin-table-wrap { overflow: visible; margin-inline: 0; }
+  .admin-table tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .admin-table td { padding: 0; border: 0; white-space: normal; }
+  .admin-table .admin-cell-name { grid-column: 1; align-self: center; font-size: 16px; }
+  .admin-table .admin-cell-gift { grid-column: 2; grid-row: 1; }
+  .admin-table .admin-cell-id { grid-column: 1 / -1; }
+  .admin-table .admin-id { white-space: normal; flex-wrap: wrap; }
+  .admin-table td[data-label] { grid-column: 1 / -1; display: flex; gap: 10px; font-size: 13px; text-align: left; }
+  .admin-table td[data-label]::before { content: attr(data-label); flex: 0 0 76px; color: var(--ink-muted); }
+  .admin-table td[data-label]:empty { display: none; }
+}
