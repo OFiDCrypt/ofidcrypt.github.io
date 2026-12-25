@@ -563,7 +563,7 @@ function renderWalletChoices() {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = `${choiceBtnClass} bg-gradient-to-r from-zinc-700 to-zinc-800 hover:from-zinc-800 hover:to-zinc-900`;
-            btn.innerHTML = `<i class="${escapeHtml(m.icon)} text-xl"></i><span>${escapeHtml(m.label)}</span>`;
+            btn.innerHTML = `<span>${escapeHtml(m.label)}</span>`;
             btn.onclick = () => signInWallet(m.id);
             signInList.appendChild(btn);
         });

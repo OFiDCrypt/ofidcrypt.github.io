@@ -39,9 +39,9 @@ export const SIGN_IN = {
     module: '/assets/js/wallet/sign-in/privy.js',
     appId: 'cmxtxlkcg00490gkzc1d2rghc', // Privy App ID (public; the secret stays on the server)
     methods: [
-        { id: 'google', label: 'Continue with Google', icon: 'fab fa-google' },
-        { id: 'apple', label: 'Continue with Apple', icon: 'fab fa-apple' },
-        { id: 'email', label: 'Continue with email', icon: 'fas fa-envelope' },
+        { id: 'google', label: 'Continue with Google' },
+        { id: 'apple', label: 'Continue with Apple' },
+        { id: 'email', label: 'Continue with email' },
     ],
     rpcUrl: 'https://api.mainnet-beta.solana.com',
     rpcSocketUrl: 'wss://api.mainnet-beta.solana.com',
