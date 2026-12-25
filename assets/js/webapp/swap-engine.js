@@ -1,5 +1,5 @@
 // assets/js/webapp/swap-engine.js
-// Swap engine for the wallet page. One signature per swap, and the swap is sent once:
+// Swap engine for the wallet page (its swap sheet: liquidity/wallet/swap-sheet.js). One signature per swap, sent once:
 //   1. the site's server builds the swap (Jupiter first, OKX as its backup; the keys stay on the server)
 //   2. the visitor's wallet signs it (window.ofidWallet), nothing is sent yet
 //   3. the server sends that signed swap and says how it went
@@ -47,17 +47,6 @@ function rethrowIfCancelled(err) {
     }
 }
 
-// Amount in the token's smallest unit, as a whole-number string. Worked out on the written-out
-// decimal rather than by multiplying, so 2.01 is exactly 2010000 and never one unit short.
-function toRaw(symbol, uiAmount) {
-    const t = OFID_TOKENS[symbol];
-    if (!t) throw new Error(`Unknown token ${symbol}`);
-    const value = Number(uiAmount);
-    if (!Number.isFinite(value) || value <= 0) return '0';
-    const [whole, frac = ''] = value.toFixed(t.decimals + 2).split('.');
-    return (whole + frac.slice(0, t.decimals)).replace(/^0+(?=\d)/, '');
-}
-
 function bytesToBase64(bytes) {
     let bin = '';
     for (const b of bytes) bin += String.fromCharCode(b);
@@ -66,16 +55,8 @@ function bytesToBase64(bytes) {
 
 const readJson = (res) => res.json().catch(() => ({}));
 
-// ==================== MAIN ENTRY: swap by symbol ====================
-async function swapTokens(fromSymbol, toSymbol, uiAmount) {
-    const from = OFID_TOKENS[fromSymbol];
-    const to = OFID_TOKENS[toSymbol];
-    if (!from || !to) throw new Error(`Unknown pair ${fromSymbol} to ${toSymbol}`);
-    if (fromSymbol === toSymbol) throw new Error('Pick two different tokens');
-    return performSwap(from.mint, to.mint, toRaw(fromSymbol, uiAmount));
-}
-
 // ==================== ONE SWAP ====================
+// rawAmount: whole number of the input token's smallest unit, as a string
 async function performSwap(inputMint, outputMint, rawAmount) {
     const amount = String(rawAmount);
     if (!/^\d+$/.test(amount) || BigInt(amount) < MIN_RAW_AMOUNT) throw new Error('Amount too small, try a larger swap');
@@ -115,5 +96,4 @@ async function performSwap(inputMint, outputMint, rawAmount) {
 }
 
 window.OFID_TOKENS = OFID_TOKENS;
-window.swapTokens = swapTokens;
 window.performSwap = performSwap;

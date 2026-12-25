@@ -1,0 +1,202 @@
+// liquidity/wallet/swap-sheet.js
+// The wallet's one swap sheet. Pick what to swap, type an amount or drag the slider, and confirm.
+// The slider snaps to 0, 25, 50, 75 and 100% of the balance when it comes close to them.
+// eXPB to GIDDY is "Lock value" (dynamic eXPB into stable GIDDY); GIDDY to eXPB is "Unlock value".
+// Amounts are kept in the token's smallest unit as BigInt, so big balances and every decimal are exact.
+// No libraries. wallet.js wires it to the page (createSwapSheet) and swap-engine.js does the swap.
+
+export const SNAPS = [0, 25, 50, 75, 100];
+const SNAP_RANGE = 3;                  // within 3 points of a snap, the slider lands on it
+const SOL_FEE_RESERVE = 8_500_000n;    // 0.0085 SOL stays behind for network fees
+
+// ---------- exact amounts ----------
+// "1,234.5" -> 1234500000n for 6 decimals; digits past the token's decimals are dropped. null if not a number.
+export function decimalToRaw(text, decimals) {
+    const clean = String(text ?? '').replace(/[,\s]/g, '');
+    if (!/^\d*\.?\d*$/.test(clean) || clean === '' || clean === '.') return null;
+    const [whole = '', frac = ''] = clean.split('.');
+    return BigInt((whole || '0') + frac.slice(0, decimals).padEnd(decimals, '0'));
+}
+
+// 1234500000n -> "1234.5" for 6 decimals
+export function rawToDecimal(raw, decimals) {
+    const s = raw.toString().padStart(decimals + 1, '0');
+    const whole = s.slice(0, s.length - decimals);
+    const frac = s.slice(s.length - decimals).replace(/0+$/, '');
+    return frac ? `${whole}.${frac}` : whole;
+}
+
+export function snapPercent(p) {
+    const near = SNAPS.find((s) => Math.abs(s - p) <= SNAP_RANGE);
+    return near ?? p;
+}
+
+// p% of a balance (p may have one decimal place)
+export function rawAtPercent(balanceRaw, p) {
+    return (balanceRaw * BigInt(Math.round(p * 10))) / 1000n;
+}
+
+export function percentOf(raw, balanceRaw) {
+    if (balanceRaw <= 0n) return 0;
+    if (raw >= balanceRaw) return 100;
+    return Number((raw * 1000n) / balanceRaw) / 10;
+}
+
+// ---------- wording ----------
+export function describePair(from, to, label) {
+    if (from === 'EXPB' && to === 'GIDDY') return { title: 'Lock value', verb: 'Lock', note: 'Move dynamic eXPB into stable GIDDY, so its value holds still.' };
+    if (from === 'GIDDY' && to === 'EXPB') return { title: 'Unlock value', verb: 'Unlock', note: 'Move stable GIDDY back into dynamic eXPB, so its value can move again.' };
+    return { title: `Swap ${label(from)} for ${label(to)}`, verb: 'Swap', note: '' };
+}
+
+// ---------- the sheet ----------
+// root: the sheet element. tokens: { SYM: { mint, decimals } }. symbols: the order shown in the lists.
+// balanceText(sym): exact balance as decimal text, or null before one has loaded.
+// priceUsd(sym), money(usd) -> "$1.23 CAD", connected() -> bool, connect(), swap(inputMint, outputMint, raw),
+// onSwapped(result) after a swap went through.
+export function createSwapSheet({ root, tokens, symbols, label, balanceText, priceUsd, money, connected, connect, swap, onSwapped }) {
+    const $ = (id) => root.querySelector(`#${id}`);
+    const el = {
+        title: $('swapH'), note: $('swapNote'), from: $('swapFrom'), to: $('swapTo'), flip: $('swapFlip'),
+        have: $('swapHave'), amount: $('swapAmount'), max: $('swapMax'), range: $('swapRange'),
+        worth: $('swapWorth'), get: $('swapGet'), msg: $('swapMsg'), go: $('swapGo'),
+    };
+    const state = { from: 'SOL', to: 'EXPB', raw: 0n, busy: false };
+
+    for (const select of [el.from, el.to]) {
+        select.innerHTML = symbols.map((s) => `<option value="${s}">${label(s)}</option>`).join('');
+    }
+
+    const decimals = () => tokens[state.from].decimals;
+
+    // What can be swapped: the whole balance, less a little SOL for fees
+    function spendable() {
+        const raw = decimalToRaw(balanceText(state.from), decimals()) ?? 0n;
+        if (state.from !== 'SOL') return raw;
+        return raw > SOL_FEE_RESERVE ? raw - SOL_FEE_RESERVE : 0n;
+    }
+
+    function setMessage(text, tone = '') {
+        el.msg.textContent = text;
+        el.msg.dataset.tone = tone;
+    }
+
+    function render() {
+        const words = describePair(state.from, state.to, label);
+        el.title.textContent = words.title;
+        el.note.textContent = words.note;
+        el.note.hidden = !words.note;
+        el.from.value = state.from;
+        el.to.value = state.to;
+
+        const max = spendable();
+        const held = balanceText(state.from);
+        el.have.textContent = held === null ? '' : `You have ${rawToDecimal(decimalToRaw(held, decimals()) ?? 0n, decimals())} ${label(state.from)}`;
+        el.range.disabled = max === 0n;
+
+        const ui = Number(rawToDecimal(state.raw, decimals()));
+        const usd = ui * (priceUsd(state.from) || 0);
+        const toPrice = priceUsd(state.to);
+        el.worth.textContent = state.raw > 0n && priceUsd(state.from) ? money(usd) : '—';
+        el.get.textContent = state.raw > 0n && toPrice && usd ? `${formatAmount(usd / toPrice)} ${label(state.to)}` : '—';
+
+        if (!connected()) {
+            el.go.textContent = 'Connect a wallet';
+            el.go.disabled = false;
+            return;
+        }
+        const tooMuch = state.raw > max;
+        el.go.disabled = state.busy || state.raw === 0n || tooMuch;
+        el.go.textContent = state.busy ? 'Check your wallet…' : `${words.verb} ${state.raw > 0n ? `${rawToDecimal(state.raw, decimals())} ` : ''}${label(state.from)}`;
+        if (!state.busy) setMessage(tooMuch ? `That's more than you can swap${state.from === 'SOL' ? ' (a little SOL stays for fees)' : ''}.` : '');
+    }
+
+    function setRaw(raw, fromSlider = false) {
+        state.raw = raw < 0n ? 0n : raw;
+        if (!fromSlider) el.range.value = String(percentOf(state.raw, spendable()));
+        paintRange();
+        render();
+    }
+
+    function paintRange() {
+        el.range.style.setProperty('--fill', `${el.range.value}%`);
+    }
+
+    // Slider: snaps near 0/25/50/75/100%, and fills the amount box with that share of the balance
+    el.range.addEventListener('input', () => {
+        const p = snapPercent(Number(el.range.value));
+        el.range.value = String(p);
+        const raw = p >= 100 ? spendable() : rawAtPercent(spendable(), p);
+        el.amount.value = raw > 0n ? rawToDecimal(raw, decimals()) : '';
+        setRaw(raw, true);
+    });
+
+    // Amount box: any amount, up to the token's decimals; the slider follows
+    el.amount.addEventListener('input', () => {
+        const raw = decimalToRaw(el.amount.value, decimals());
+        if (el.amount.value.trim() !== '' && raw === null) { setMessage('Please type a number, like 12.5.', 'bad'); return; }
+        setRaw(raw ?? 0n);
+    });
+
+    el.max.addEventListener('click', () => {
+        const raw = spendable();
+        el.amount.value = raw > 0n ? rawToDecimal(raw, decimals()) : '';
+        setRaw(raw);
+    });
+
+    function choose(from, to) {
+        if (from === to) to = from === 'SOL' ? 'EXPB' : 'SOL';
+        state.from = from;
+        state.to = to;
+        el.amount.value = '';
+        setRaw(0n);
+    }
+    el.from.addEventListener('change', () => choose(el.from.value, el.from.value === state.to ? state.from : state.to));
+    el.to.addEventListener('change', () => choose(el.to.value === state.from ? state.to : state.from, el.to.value));
+    el.flip.addEventListener('click', () => choose(state.to, state.from));
+
+    el.go.addEventListener('click', async () => {
+        if (!connected()) { close(); connect(); return; }
+        if (state.busy || state.raw === 0n) return;
+        state.busy = true;
+        setMessage('Your wallet will ask you to approve this swap.');
+        render();
+        try {
+            const result = await swap(tokens[state.from].mint, tokens[state.to].mint, state.raw.toString());
+            state.busy = false;
+            close();
+            onSwapped(result);
+        } catch (err) {
+            state.busy = false;
+            render();
+            if (err.message === 'USER_REJECTED') setMessage('Swap cancelled. Nothing was sent.');
+            else if (/no route|market not found/i.test(err.message)) setMessage(`No good route for ${label(state.from)} to ${label(state.to)} right now. Try another amount.`, 'bad');
+            else setMessage(err.message, 'bad');
+        }
+    });
+
+    function open(from = 'SOL', to = 'EXPB') {
+        choose(from, to);
+        setMessage('');
+        root.classList.remove('hidden');
+        root.style.display = 'flex';
+        // Prices or balances can land while the sheet is open
+        render();
+    }
+
+    function close() {
+        if (state.busy) return; // stays open while the wallet is asking
+        root.style.display = 'none';
+        root.classList.add('hidden');
+    }
+
+    return { open, close, refresh: () => { if (root.style.display === 'flex') render(); } };
+}
+
+// Amount for "You get about": a few significant digits, written out in full
+function formatAmount(n) {
+    if (!Number.isFinite(n) || n <= 0) return '—';
+    if (n >= 1000) return Math.round(n).toLocaleString('en-US');
+    if (n >= 1) return n.toFixed(2);
+    return n.toFixed(Math.min(12, 2 - Math.floor(Math.log10(n))));
+}

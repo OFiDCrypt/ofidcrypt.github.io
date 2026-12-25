@@ -6,8 +6,7 @@
   const closers = {
     redeem: () => window.closeModal("redeem"),
     signin: () => window.closeCreateSignInModal(),
-    lock: () => window.closeValueLockModal(),
-    swap: () => window.closeGiddySwapModal(),
+    swap: () => window.closeSwapSheet(),
     ramp: () => window.closeOnOffRampModal(),
     tx: () => window.closeTxSuccessModal(),
     redeemed: () => window.closeRedeemSuccessModal(),
