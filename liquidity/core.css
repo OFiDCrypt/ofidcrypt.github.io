@@ -65,6 +65,7 @@ p { margin: 0; }
   opacity: 0; transform: translateY(-12px); visibility: hidden;
   transition: opacity 240ms ease, transform 240ms ease, visibility 0s linear 240ms;
 }
+.sheet { touch-action: none; } /* the menu swipes up to close (core.js); the page behind is locked while it is open */
 .sheet.is-open { opacity: 1; transform: none; visibility: visible; transition: opacity 240ms ease, transform 240ms ease, visibility 0s; }
 .sheet a { color: var(--ink); text-decoration: none; padding: 12px 8px; border-bottom: 1px solid var(--line); font-size: 17px; }
 .sheet a:last-child { border-bottom: 0; }

@@ -2,16 +2,87 @@
 {
   const btn = document.querySelector(".menu-btn");
   const sheet = document.getElementById("menu");
+  const isOpen = () => btn.getAttribute("aria-expanded") === "true";
   const setMenu = (open) => {
     btn.setAttribute("aria-expanded", String(open));
     sheet.classList.toggle("is-open", open);
     document.body.classList.toggle("is-locked", open);
   };
   if (btn && sheet) {
-    btn.addEventListener("click", () => setMenu(btn.getAttribute("aria-expanded") !== "true"));
+    btn.addEventListener("click", () => setMenu(!isOpen()));
     sheet.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
     matchMedia("(min-width: 900px)").addEventListener("change", (m) => { if (m.matches) setMenu(false); });
+
+    // Any touch, click or scroll outside the open menu closes it, empty space included (Madden, Dec 25). That first tap only
+    // closes the menu: it doesn't also follow a link or press a button under the finger. The menu button keeps its own toggle.
+    let eat = 0;
+    const outside = (t) => !sheet.contains(t) && !btn.contains(t);
+    document.addEventListener("pointerdown", (e) => {
+      if (!isOpen() || !outside(e.target)) return;
+      setMenu(false);
+      eat = Date.now();
+    }, true);
+    document.addEventListener("click", (e) => {
+      if (eat && Date.now() - eat < 800 && outside(e.target)) { e.preventDefault(); e.stopPropagation(); }
+      eat = 0;
+    }, true);
+    document.addEventListener("wheel", (e) => { if (isOpen() && outside(e.target)) setMenu(false); }, { capture: true, passive: true });
+
+    // Swipe the menu up to close it. It follows the finger and fades as it goes; let go past a quarter of its height, or with a
+    // quick flick, and it carries on up behind the header and closes; otherwise it settles back down.
+    let drag = null;
+    sheet.addEventListener("pointerdown", (e) => {
+      if (!isOpen() || (e.pointerType === "mouse" && e.button !== 0)) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dy: 0, on: false, t: e.timeStamp, last: e.clientY, lastT: e.timeStamp, v: 0 };
+    });
+    sheet.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.on) {
+        if (Math.abs(dy) < 6 || Math.abs(dy) < Math.abs(dx)) return;
+        drag.on = true;
+        try { sheet.setPointerCapture(e.pointerId); } catch {}
+        sheet.style.transition = "none";
+      }
+      const dt = e.timeStamp - drag.lastT;
+      if (dt > 0) drag.v = (e.clientY - drag.last) / dt; // px per ms, up is negative
+      drag.last = e.clientY; drag.lastT = e.timeStamp;
+      drag.dy = dy < 0 ? dy : dy / 4; // pulling down only stretches a little
+      const h = sheet.offsetHeight || 1;
+      sheet.style.transform = `translateY(${drag.dy}px)`;
+      sheet.style.opacity = String(Math.max(0, 1 + Math.min(0, drag.dy) / h));
+    });
+    const letGo = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag;
+      drag = null;
+      if (!d.on) return;
+      eatSheetClick = Date.now(); // a swipe is never a tap on a link
+      const h = sheet.offsetHeight || 1;
+      if (d.dy < -h / 4 || d.v < -0.5) {
+        // carry on up from where the finger left it, then close
+        sheet.style.transition = "transform 200ms ease-out, opacity 200ms ease-out";
+        sheet.style.transform = `translateY(${-h}px)`;
+        sheet.style.opacity = "0";
+        setTimeout(() => {
+          sheet.style.transition = "none";
+          setMenu(false);
+          sheet.style.transform = ""; sheet.style.opacity = "";
+          sheet.offsetHeight; // apply the closed place before the transition comes back
+          sheet.style.transition = "";
+        }, 210);
+      } else {
+        sheet.style.transition = ""; sheet.style.transform = ""; sheet.style.opacity = ""; // settles back
+      }
+    };
+    sheet.addEventListener("pointerup", letGo);
+    sheet.addEventListener("pointercancel", letGo);
+    let eatSheetClick = 0;
+    sheet.addEventListener("click", (e) => {
+      if (eatSheetClick && Date.now() - eatSheetClick < 800) { e.preventDefault(); e.stopImmediatePropagation(); }
+      eatSheetClick = 0;
+    }, true);
   }
 
   const items = document.querySelectorAll(".reveal");

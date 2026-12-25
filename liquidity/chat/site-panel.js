@@ -89,7 +89,7 @@ export function mount({ anchor, fetch } = {}) {
   el.setAttribute("aria-labelledby", "askgT");
   el.tabIndex = -1;
   el.innerHTML = `<button class="tabs-drawer-line" type="button" aria-label="Close"></button>
-    <header><h2 id="askgT">Ask Giddy</h2><span class="askg-dot" aria-live="polite"><i></i><b>Offline</b></span><button class="askg-close" type="button">Close</button></header>
+    <header><span class="askg-side" aria-hidden="true"></span><h2 id="askgT"><span class="askg-emoji" aria-hidden="true">💬</span>Ask Giddy</h2><span class="askg-dot" aria-live="polite"><i></i><b>Offline</b></span></header>
     <div class="askg-log" aria-live="polite"></div>
     <form class="askg-form"><input name="q" maxlength="${Core.MAX_CHARS}" autocomplete="off" enterkeyhint="send" aria-label="Your question"><button type="submit">${WORDS.send}</button></form>`;
   document.body.append(shade, el);
@@ -179,10 +179,11 @@ export function mount({ anchor, fetch } = {}) {
   });
 
   // ---------- opening and closing ----------
+  // Opening never puts the cursor in the text box, so no keyboard pops up: the drawer slides up out of the lower nav and stays
+  // docked on it (Madden, Dec 25). The keyboard watch runs only while the text box has the cursor, and lifts the drawer only
+  // while a keyboard is really up; with no keyboard the drawer always sits on the nav.
   // Where the text box's bottom sits once the drawer is open and not lifted: its place on screen, less the keyboard lift and
-  // less how far the drawer still is from open while it slides. The keyboard watch first measures as the drawer starts to
-  // slide up; measured there, a phone with no keyboard up (iPhone, no scroll bar to set off a second look) kept the drawer
-  // lifted by its own height, floating up the page. Madden's recording, Dec 23 19:20 UTC.
+  // less how far the drawer still is from open while it slides (Madden's recording, Dec 23 19:20 UTC).
   const restingBottom = () => {
     const lift = parseFloat(el.style.getPropertyValue("--lift")) || 0;
     const slide = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 || 0;
@@ -190,6 +191,14 @@ export function mount({ anchor, fetch } = {}) {
   };
   const fit = () => { if (anchor) el.style.setProperty("--tabs-h", Math.round(anchor.getBoundingClientRect().height) + "px"); };
   let keys = null, open = false;
+  const setLift = (px) => el.style.setProperty("--lift", px + "px");
+  const watchKeys = () => {
+    if (keys || !open) return;
+    keys = Core.watchKeyboard({ bottom: restingBottom, onLift: (px, view) => setLift(view?.open ? px : 0) });
+  };
+  const stopKeys = () => { keys?.stop(); keys = null; setLift(0); };
+  input.addEventListener("focus", watchKeys);
+  input.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== input) stopKeys(); }, 0));
   const set = (on) => {
     if (on === open) return;
     open = on;
@@ -197,22 +206,67 @@ export function mount({ anchor, fetch } = {}) {
     el.classList.toggle("open", on);
     shade.classList.toggle("open", on);
     document.body.classList.toggle("is-locked", on); // the page behind never scrolls while a panel is open
-    btn?.setAttribute("aria-expanded", String(on));
+    btn?.setAttribute("aria-expanded", String(on)); // the lower nav's chat button shows as on while the chat is open
     if (on) {
       talk.checkService(); // a GET, never a question: free, counts against no limit
-      // a phone keyboard over the page: lift the drawer so the text box stays in view (shared core)
-      keys = Core.watchKeyboard({ bottom: restingBottom, onLift: (px) => el.style.setProperty("--lift", px + "px") });
-      setTimeout(() => input.focus({ preventScroll: true }), 360);
+      el.focus({ preventScroll: true }); // the drawer, not the text box: no keyboard until the text box is tapped
     } else {
-      keys?.stop(); keys = null;
+      if (document.activeElement === input) input.blur();
+      stopKeys();
       if (el.contains(document.activeElement)) btn?.focus({ preventScroll: true });
     }
   };
   addEventListener("resize", fit);
   el.querySelector(".tabs-drawer-line").onclick = () => set(false);
-  el.querySelector(".askg-close").onclick = () => set(false);
   shade.onclick = () => set(false);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) set(false); });
+
+  // Swipe the drawer down by its top (the line and the header) to close it: it follows the finger, and the shade fades with it.
+  // Let go past a third of its height, or with a quick flick, and it slides on down behind the nav; otherwise it settles back.
+  const grip = [el.querySelector(".tabs-drawer-line"), el.querySelector("header")];
+  let drag = null, eatTap = 0;
+  const onDown = (e) => {
+    if (!open || (e.pointerType === "mouse" && e.button !== 0)) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dy: 0, on: false, last: e.clientY, lastT: e.timeStamp, v: 0, from: e.currentTarget };
+  };
+  const onMove = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dy) < 6 || Math.abs(dy) < Math.abs(dx)) return;
+      drag.on = true;
+      try { drag.from.setPointerCapture(e.pointerId); } catch {}
+      el.style.transition = "none"; shade.style.transition = "none";
+    }
+    const dt = e.timeStamp - drag.lastT;
+    if (dt > 0) drag.v = (e.clientY - drag.last) / dt; // px per ms, down is positive
+    drag.last = e.clientY; drag.lastT = e.timeStamp;
+    drag.dy = dy > 0 ? dy : dy / 4; // pulling up only stretches a little
+    el.style.transform = `translate(-50%, ${drag.dy}px)`;
+    shade.style.opacity = String(Math.max(0, 1 - Math.max(0, drag.dy) / (el.offsetHeight || 1)));
+  };
+  const onUp = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    if (!d.on) return;
+    eatTap = Date.now(); // a swipe on the line is not also a tap on it
+    el.style.transition = ""; shade.style.transition = "";
+    el.style.transform = ""; shade.style.opacity = ""; // from where the finger left it: on down to closed, or back up to open
+    if (d.dy > el.offsetHeight / 3 || d.v > 0.5) set(false);
+  };
+  for (const g of grip) {
+    g.style.touchAction = "none";
+    g.addEventListener("pointerdown", onDown);
+    g.addEventListener("pointermove", onMove);
+    g.addEventListener("pointerup", onUp);
+    g.addEventListener("pointercancel", onUp);
+  }
+  el.querySelector(".tabs-drawer-line").addEventListener("click", (e) => {
+    if (eatTap && Date.now() - eatTap < 800) e.stopImmediatePropagation();
+    eatTap = 0;
+  }, true);
+
   render();
   showService(talk.service);
   return { open: () => set(true), close: () => set(false), isOpen: () => open };
