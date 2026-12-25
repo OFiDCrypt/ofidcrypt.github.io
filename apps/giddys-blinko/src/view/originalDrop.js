@@ -12,8 +12,8 @@
 
   const CHEST_AFTER_S = 4, FALLBACK_S = 22;   // the first chest that opens after 4 s drops it; with no chest by 22 s it falls from above
 
-  /** True only on a preview build (*.pages.dev) or this computer: never on blinko.giddys.ca, www.ofidcrypt.com or any other live address. */
-  GB.testSiteOn = () => /(^|\.)pages\.dev$|^localhost$|^127\.0\.0\.1$/.test(String((globalThis.location || {}).hostname || '').toLowerCase());
+  /** True only on a preview build (*.pages.dev): never on blinko.giddys.ca, www.ofidcrypt.com, the store apps (which run at localhost) or any other address. */
+  GB.testSiteOn = () => /(^|\.)pages\.dev$/.test(String((globalThis.location || {}).hostname || '').toLowerCase());
   /** Preview builds only: ?original=1 drops Golden Giddy in every (practice) round, just above her, after 3 s. Never sent to the engine. */
   GB.testOriginalOn = () => {
     if (!GB.testSiteOn()) return false;
