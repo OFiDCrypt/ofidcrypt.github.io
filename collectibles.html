@@ -114,8 +114,9 @@
     .pilot-body p, .pilot-body li { color: var(--ink-soft); }
     .pilot h3 { font-size: 18px; }
     .pilot ol, .pilot ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
-    .pilot ul li::before { content: none; }
-    .pilot ul li { padding-left: 0; }
+    .pilot ul li::before, .pilot ol li::before { content: none; }   /* plain numbers and dots here, not the Originals stars */
+    .pilot ul li, .pilot ol li { padding-left: 0; }
+    .pilot ul { list-style: disc; }
     .rows { display: grid; margin-top: 8px; }
     .row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
     .row dt { color: var(--ink-muted); font-size: 14px; }
@@ -341,22 +342,30 @@
       if (pilot && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) {
         pilot.open = true;
         requestAnimationFrame(() => pilot.scrollIntoView({ block: "start" }));
-        $("st-lead").textContent = "Read just now from Solana's test network.";
+        $("st-lead").textContent = "Reading it from Solana's test network...";
         $("st-rows").hidden = false;
         $("st-copy").textContent = n > 0 && of >= n ? `Golden Giddy #${n} of ${of}` : "Golden Giddy test copy";
         $("st-link").href = `https://solscan.io/token/${mint}?cluster=devnet`;
-        rpc("getTokenLargestAccounts", [mint, { commitment: "confirmed" }])
-          .then(r => {
-            const acct = (r && r.value || []).find(a => a.amount === "1");
-            if (!acct) { where("Not on the test network any more. It may have been retired.", "warn"); return null; }
-            return rpc("getAccountInfo", [acct.address, { encoding: "jsonParsed", commitment: "confirmed" }]);
-          })
-          .then(r => {
-            if (r === null) return;
-            const owner = r && r.value && r.value.data && r.value.data.parsed && r.value.data.parsed.info && r.value.data.parsed.info.owner;
-            if (!owner) where("Couldn't read where it is just now. Try again in a moment.");
-            else if (owner === VAULT) where("In the vault, waiting to be found in a round", "gold");
-            else where(`In wallet ${short(owner)}`, "ok");
+        // Who holds the copy now. Public test-network nodes often turn down getTokenLargestAccounts (no token index), so each way is tried in turn:
+        // the copy's token accounts by mint (getProgramAccounts with a mint filter), then the largest-accounts call, then only "in the vault or not".
+        const TOKEN = "TokenkegQfeZyiNwAJbNbGQPmZJMJWGjzqXCFAmd8W";
+        const holderOf = list => { const a = (list || []).find(x => x && x.info && x.info.tokenAmount && x.info.tokenAmount.amount === "1"); return a ? a.info.owner : null; };
+        const byMint = () => rpc("getProgramAccounts", [TOKEN, { encoding: "jsonParsed", commitment: "confirmed", filters: [{ dataSize: 165 }, { memcmp: { offset: 0, bytes: mint } }] }])
+          .then(r => ({ owner: holderOf((r || []).map(x => x.account.data.parsed)) }));
+        const byLargest = () => rpc("getTokenLargestAccounts", [mint, { commitment: "confirmed" }]).then(r => {
+          const acct = (r && r.value || []).find(a => a.amount === "1");
+          if (!acct) return { owner: null };
+          return rpc("getAccountInfo", [acct.address, { encoding: "jsonParsed", commitment: "confirmed" }]).then(i => ({ owner: holderOf([i && i.value && i.value.data && i.value.data.parsed]) }));
+        });
+        const byVault = () => rpc("getTokenAccountsByOwner", [VAULT, { mint }, { encoding: "jsonParsed", commitment: "confirmed" }])
+          .then(r => ({ owner: holderOf((r && r.value || []).map(x => x.account.data.parsed)) ? VAULT : undefined }));
+        byMint().catch(byLargest).catch(byVault)
+          .then(({ owner }) => {
+            $("st-lead").textContent = "Read just now from Solana's test network.";
+            if (owner === VAULT) where("In the vault, waiting to be found in a round", "gold");
+            else if (owner) where(`In wallet ${short(owner)}`, "ok");
+            else if (owner === undefined) where("Out of the vault, with a player", "ok");
+            else where("Not on the test network any more. It may have been retired.", "warn");
           })
           .catch(() => where("Couldn't reach the test network just now. Try again in a moment."));
       }
