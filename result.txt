@@ -1,0 +1,15 @@
+ok two holders: locked, still locked after one lets go, unlocked after both, a second let-go is harmless [true,true,false,false]
+ok shop: menu open locks the page
+ok shop: menu closed by a tap outside unlocks it
+ok shop: product sheet open locks the page
+ok shop: product sheet closed unlocks it
+ok shop: Ask Giddy open locks the page
+ok shop: Ask Giddy closed unlocks it
+ok your bubbles end 12px before the right edge of the message list (scroll bar lane)
+ok shop: closing Ask Giddy leaves the page locked while another panel still holds it
+ok shop: unlocked once that panel lets go too
+ok wallet: a sheet showing locks the page
+ok wallet: the sheet gone unlocks it
+ok blog: search open locks the page
+ok blog: search closed unlocks it
+ok no page errors from the liquidity files
