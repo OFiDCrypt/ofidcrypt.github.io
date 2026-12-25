@@ -1492,7 +1492,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ====================== EXPOSE ALL FUNCTIONS TO WINDOW ======================
 window.connectWallet = connectWallet;
-window.handlePhantomConnect = connectWallet; // old name, kept so any missed button still works
 window.disconnectWallet = disconnectWallet;
 
 window.openModal = openModal;

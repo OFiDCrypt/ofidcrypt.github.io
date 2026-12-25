@@ -19,7 +19,7 @@ export default defineConfig(({ command }) => {
         },
 
         optimizeDeps: {
-            include: ['@phantom/browser-sdk', 'buffer'],
+            include: ['buffer'],
             force: true
         },
 

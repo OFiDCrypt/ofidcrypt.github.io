@@ -50,13 +50,13 @@ This is your all-in-one hub for social, gaming, and wallet fun before diving dee
 
 Get started quickly with a dedicated Solana wallet.
 
-**Phantom Wallet**
+**Solflare Wallet**
 
 Get your first digital wallet to store your tokens, including earned rewards!
 
 **1.**
 
-Download [Phantom Wallet](https://www.ofidcrypt.com/explore/app-featured-phantom.html) - Need help setting up? Watch our tutorial videos online at the link above.
+Download [Solflare Wallet](https://docs.ofidcrypt.com/wallets/solflare) - Need help setting up? The guide at the link above walks you through it.
 
 **2.** [Experience Web3](https://www.ofidcrypt.com/explore.html) apps and get rewarded in e𝕏PB Bouncy Ball during active promotions - Fill your wallet!
 **3.** [Buy e𝕏PB](https://www.ofidcrypt.com/bouncyball.html#buy-expb) through merchant partner links by connecting your wallet.
