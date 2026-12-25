@@ -16,6 +16,15 @@ test('the facts name every playable character, all the cards, and nothing about 
   assert.equal(f.cards.list.length, 8);
   assert.ok(f.cards.list.every(c => ['common', 'uncommon', 'rare'].includes(c.rarity) && c.points === c.power + c.defense));
   assert.ok(f.help.length >= 4 && f.help.every(p => p.rows.length));
-  const all = JSON.stringify(Object.assign({}, f, { about: '' }));   // the opening line itself says what is left out
+  // the opening line itself says what is left out; "Solana Link" is only the name of a Pulse box row
+  const all = JSON.stringify(Object.assign({}, f, { about: '' })).replace(/Solana Link/g, '');
   assert.doesNotMatch(all, /\$|price|CADG|\bGIDDY\b|token|solana|wallet|\bbuy/, 'no prices, token names or money talk');
+});
+
+test('the Originals, locked characters and Pulse box names match the game', () => {
+  const f = facts.build();
+  assert.equal(JSON.stringify(f.originals.cards), '["Golden Giddy"]');   // arrays from the game's sandbox: compare as text
+  assert.equal(f.characters.playable.filter(c => c.startsLocked).map(c => c.name).join(','), 'Buster,Rex');
+  const screen = fs.readFileSync(require('path').join(__dirname, '../src/view/accountScreen.js'), 'utf8');
+  for (const r of f.pulse.rows) assert.ok(screen.includes(`name: '${r.name}'`), `the account screen still has a Pulse row named ${r.name}`);
 });
