@@ -8,8 +8,9 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://unpkg.com/@solana/web3.js@1.95.8/lib/index.iife.min.js"></script>
 
-    <!-- IMPORT WALLET.JS (loads the full Phantom SDK) -->
-    <script type="module" src="/assets/js/webapp/wallet.js"></script>
+    <!-- Wallets (Dec 25, Madden: "utilize our new set up", as in Giddy's Blinko): no Phantom SDK. A wallet in this browser (extension, or the
+         wallet app's own browser) is found through the Wallet Standard; on a phone, Open in Phantom / Open in Solflare opens this page inside
+         the wallet app. Every swap is signed and sent by the wallet itself: nothing here signs for anyone. -->
 
     <!-- Shared Swap Utilities -->
     <script src="/assets/js/webapp/swapUtils.js"></script>
@@ -115,25 +116,21 @@
         <header class="flex flex-col sm:flex-row justify-between items-start border-b border-zinc-800 pb-6 mb-8 gap-6">
             <div>
                 <h1 class="text-3xl font-bold tracking-tight">Swap Engine Testbed</h1>
-                <p class="text-zinc-400">Phantom SDK + window.solana • Jupiter Ultra + v1 Proxy</p>
+                <p class="text-zinc-400">Wallet Standard + phone wallet apps • Jupiter Ultra + v1 Proxy</p>
             </div>
             <div class="flex flex-col items-start gap-3">
                 <div class="flex flex-wrap gap-2">
-                    <button onclick="connectWithSDK()"
+                    <button onclick="connectWallet()"
                         class="flex items-center gap-2 px-5 py-2.5 bg-violet-600 hover:bg-violet-500 font-semibold rounded-2xl transition-all text-sm">
-                        SDK Injected Connect
+                        Connect Wallet
                     </button>
-                    <button onclick="handleCreateWallet()" 
-                        class="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 font-semibold rounded-2xl transition-all text-sm">
-                        Google Sign In (Embedded)
-                    </button>
-                    <button onclick="handleAppleSignIn()" 
+                    <button onclick="openInWallet('phantom')"
                         class="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 font-semibold rounded-2xl transition-all text-sm">
-                        Apple Sign In (Embedded)
+                        Open in Phantom
                     </button>
-                    <button onclick="connectWithWindowSolana()"
+                    <button onclick="openInWallet('solflare')"
                         class="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 font-semibold rounded-2xl transition-all text-sm">
-                        window.solana
+                        Open in Solflare
                     </button>
                     <button onclick="checkConnectionStatus()"
                         class="flex items-center gap-2 px-5 py-2.5 bg-zinc-700 hover:bg-zinc-600 font-semibold rounded-2xl transition-all text-sm">
@@ -306,98 +303,62 @@
             log.scrollTop = log.scrollHeight;
         }
 
-        // ==================== SDK HELPERS ====================
-        async function connectWithSDK() {
-            logger("🚀 Connecting with Phantom SDK (wallet.js)...", false);
-            isUsingSDK = true;
+        // ==================== WALLETS (Wallet Standard, no SDK) ====================
+        // Wallets announce themselves with the Wallet Standard events, the same way Giddy's Blinko finds them.
+        const foundWallets = [];
+        (function listenForWallets() {
+            const register = (...ws) => { ws.forEach(w => { if (w && !foundWallets.includes(w)) foundWallets.push(w); }); return () => {}; };
+            window.addEventListener('wallet-standard:register-wallet', e => { try { e.detail({ register }); } catch (err) { /* a wallet that registers badly is skipped */ } });
+            try { window.dispatchEvent(new CustomEvent('wallet-standard:app-ready', { detail: { register } })); } catch (err) { /* old browser */ }
+        })();
+        const canSwap = w => !!(w && w.features && w.features['standard:connect'] && w.features['solana:signAndSendTransaction']);
+        const bs58 = bytes => { const A = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'; let n = 0n; for (const b of bytes) n = n * 256n + BigInt(b); let out = ''; while (n > 0n) { out = A[Number(n % 58n)] + out; n /= 58n; } for (const b of bytes) { if (b) break; out = '1' + out; } return out; };
+        let currentWallet = null, currentAccount = null;
+        /** What swapUtils.js signs with: the wallet signs and sends the transaction itself. */
+        function standardSigner(wallet, account) {
+            const send = async tx => {
+                const bytes = tx.serialize ? tx.serialize() : tx;
+                const out = await wallet.features['solana:signAndSendTransaction'].signAndSendTransaction({ account, transaction: bytes, chain: 'solana:mainnet' });
+                const first = Array.isArray(out) ? out[0] : out;
+                return { signature: bs58(first.signature) };
+            };
+            return { signAndSendTransaction: send, signTransaction: send, publicKey: { toString: () => account.address } };
+        }
+        async function connectWallet() {
+            const list = foundWallets.filter(canSwap);
+            if (!list.length) {
+                logger("❌ No wallet in this browser. Add a Solana wallet extension, or on a phone tap Open in Phantom / Open in Solflare.", true);
+                return;
+            }
+            let wallet = list[0];
+            if (list.length > 1) {
+                const pick = window.prompt(`Which wallet?\n${list.map((w, i) => `${i + 1}. ${w.name}`).join('\n')}`, '1');
+                wallet = list[(Number(pick) || 1) - 1] || list[0];
+            }
+            logger(`🚀 Connecting ${wallet.name}...`, false);
             try {
-                let sdk = null;
-                for (let i = 0; i < 30; i++) {
-                    if (typeof window.getPhantomSDK === 'function') {
-                        sdk = await window.getPhantomSDK();
-                        break;
-                    }
-                    await new Promise(r => setTimeout(r, 100));
-                }
-                if (!sdk) throw new Error("SDK not loaded - check wallet.js");
-
-                const result = await sdk.connect({ provider: "injected" });
-                connectedWallet = result.addresses?.[0]?.address;
-                currentSigner = sdk.solana || sdk;
-                provider = currentSigner;
-
+                const conn = await wallet.features['standard:connect'].connect();
+                const account = ((conn && conn.accounts) || wallet.accounts || []).find(a => a && a.address);
+                if (!account) throw new Error('no account');
+                currentWallet = wallet; currentAccount = account;
+                connectedWallet = account.address;
+                currentSigner = provider = standardSigner(wallet, account);
+                isUsingSDK = false;
+                window.connectionMethod = 'standard';
+                localStorage.setItem('connection_method', 'standard');
                 updateWalletUI();
-                logger(`✅ SDK Connected: ${connectedWallet.slice(0, 8)}...${connectedWallet.slice(-4)}`, false);
+                logger(`✅ ${wallet.name} connected: ${connectedWallet.slice(0, 8)}...${connectedWallet.slice(-4)}`, false);
                 fetchWalletBalances();
             } catch (e) {
-                logger(`❌ SDK Connect failed: ${e.message}`, true);
-                console.error(e);
+                logger(`❌ ${wallet.name} connect failed: ${e.message}`, true);
             }
         }
-
-               async function handleCreateWallet() {
-            logger("🚀 Google Sign In (Embedded) triggered...", false);
-            try {
-                const sdk = await window.getPhantomSDK();
-                const { addresses } = await sdk.connect({
-                    provider: "google",
-                    authOptions: { force: true }
-                });
-                const addr = addresses?.[0]?.address;
-                if (addr) {
-                    logger(`✅ Google Connected: ${addr.slice(0,8)}...`, false);
-                    connectedWallet = addr;
-                    isUsingSDK = true;
-                    window.connectionMethod = 'google';           // ← Important
-                    localStorage.setItem('connection_method', 'google');
-                    updateWalletUI();
-                }
-            } catch (e) {
-                logger(`❌ Google Sign In failed: ${e.message}`, true);
-            }
-        }
-
-        async function handleAppleSignIn() {
-            logger("🚀 Apple Sign In (Embedded) triggered...", false);
-            try {
-                const sdk = await window.getPhantomSDK();
-                const { addresses } = await sdk.connect({
-                    provider: "apple",
-                    authOptions: { force: true }
-                });
-                const addr = addresses?.[0]?.address;
-                if (addr) {
-                    logger(`✅ Apple Connected: ${addr.slice(0,8)}...`, false);
-                    connectedWallet = addr;
-                    isUsingSDK = true;
-                    window.connectionMethod = 'apple';            // ← Important
-                    localStorage.setItem('connection_method', 'apple');
-                    updateWalletUI();
-                }
-            } catch (e) {
-                logger(`❌ Apple Sign In failed: ${e.message}`, true);
-            }
-        }
-
-        async function connectWithWindowSolana() {
-            logger("🚀 Connecting with window.solana...", false);
-            isUsingSDK = false;
-            window.connectionMethod = 'injected';                 // ← Ensure fallback
-            try {
-                provider = window.phantom?.solana || window.solana;
-                if (!provider?.isPhantom) {
-                    logger("❌ Phantom not detected", true);
-                    return;
-                }
-                const resp = await provider.connect();
-                connectedWallet = resp.publicKey.toString();
-                currentSigner = provider;
-                updateWalletUI();
-                logger(`✅ window.solana Connected: ${connectedWallet.slice(0, 8)}...${connectedWallet.slice(-4)}`, false);
-                fetchWalletBalances();
-            } catch (e) {
-                logger(`❌ window.solana failed: ${e.message}`, true);
-            }
+        /** On a phone: open this page inside the wallet app, where Connect Wallet then finds it. */
+        function openInWallet(id) {
+            const here = encodeURIComponent(location.href), ref = encodeURIComponent(location.origin);
+            const url = id === 'solflare' ? `https://solflare.com/ul/v1/browse/${here}?ref=${ref}` : `https://phantom.app/ul/browse/${here}?ref=${ref}`;
+            logger(`📱 Opening this page in ${id === 'solflare' ? 'Solflare' : 'Phantom'}...`, false);
+            location.href = url;
         }
 
         function updateWalletUI() {
@@ -406,38 +367,26 @@
             badge.classList.remove('hidden');
             document.getElementById('walletAddressDisplay').textContent = connectedWallet.slice(0, 8) + "..." + connectedWallet.slice(-4);
             const modeEl = document.getElementById('modeDisplay');
-            modeEl.textContent = isUsingSDK ? "SDK (Google/Apple)" : "WINDOW";
+            modeEl.textContent = currentWallet ? currentWallet.name : "WALLET";
             modeEl.className = `ml-2 text-[10px] uppercase tracking-widest font-mono px-2 py-0.5 rounded-full ${isUsingSDK ? 'bg-emerald-500/20 text-emerald-400' : 'bg-blue-500/20 text-blue-400'}`;
             document.getElementById('swapBtn').disabled = false;
             document.getElementById('walletInfo').classList.remove('hidden');
-
-            // CRITICAL: Ensure signer is set for embedded wallets
-            if (isUsingSDK && !currentSigner) {
-                (async () => {
-                    const sdk = await window.getPhantomSDK?.();
-                    if (sdk) {
-                        currentSigner = sdk.solana || sdk;
-                        provider = currentSigner;
-                        logger("✅ Signer set for embedded wallet", false);
-                    }
-                })();
-            }
 
             logger(`✅ UI Updated — Wallet: ${connectedWallet.slice(0,8)}...`, false);
         }
 
         async function checkConnectionStatus() {
             logger("🔍 Checking connection status...", false);
-            logger(`Mode: ${isUsingSDK ? 'Phantom SDK (wallet.js)' : 'window.solana'}`, false);
+            logger(`Wallet: ${currentWallet ? currentWallet.name : 'none'} (Wallet Standard) • found in this browser: ${foundWallets.filter(canSwap).map(w => w.name).join(', ') || 'none'}`, false);
             logger(`Wallet: ${connectedWallet || 'None'}`, false);
             logger(`Signer ready: ${!!currentSigner}`, false);
         }
 
         function disconnectAll() {
             logger("🔌 Disconnecting all...", false);
-            if (window._phantomSDK) window._phantomSDK.disconnect().catch(() => { });
-            if (window.solana) window.solana.disconnect().catch(() => { });
-            if (window.phantom?.solana) window.phantom.solana.disconnect().catch(() => { });
+            try { if (currentWallet && currentWallet.features['standard:disconnect']) currentWallet.features['standard:disconnect'].disconnect(); } catch (e) { /* already gone */ }
+            currentWallet = null; currentAccount = null;
+            localStorage.removeItem('wallet_address');
             connectedWallet = null;
             currentSigner = null;
             provider = null;
@@ -695,7 +644,7 @@
         }
 
         // INIT + Callback Handler
-        logger("🚀 Swap Testbed + wallet.js SDK Loaded", false);
+        logger("🚀 Swap Testbed loaded (Wallet Standard, no SDK)", false);
         populateTokenSelects();
         updatePair();
         (async () => {
@@ -704,36 +653,8 @@
             setInterval(fetchTokenPrices, 15000);
         })();
 
-        // Enhanced callback / resume handler
-        window.addEventListener('load', async () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            
-            if (urlParams.get('code')) {
-                logger("🔄 OAuth callback detected — waiting for SDK handshake...", false);
-                setTimeout(async () => {
-                    const sdk = await window.getPhantomSDK?.();
-                    if (sdk) {
-                        logger("✅ SDK handshake complete on callback", false);
-                        const savedAddr = localStorage.getItem('wallet_address');
-                        const savedMethod = localStorage.getItem('connection_method');
-                        if (savedAddr) {
-                            connectedWallet = savedAddr;
-                            isUsingSDK = true;
-                            updateWalletUI();
-                            fetchWalletBalances();
-                        }
-                    }
-                }, 1200);
-            } else {
-                // Normal load - memory recall
-                const savedAddr = localStorage.getItem('wallet_address');
-                if (savedAddr) {
-                    connectedWallet = savedAddr;
-                    isUsingSDK = true;
-                    updateWalletUI();
-                }
-            }
-        });
+        // A wallet that was connected before must be connected again (the wallet decides; nothing is assumed from the last visit).
+        localStorage.removeItem('wallet_address');
 
         console.log("%cCurrent full config:", "color: orange; font-weight: bold", CONFIG);
     </script>

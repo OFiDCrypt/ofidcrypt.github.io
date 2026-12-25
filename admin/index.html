@@ -13,15 +13,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/admin-apple-touch-icon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
-  <style>
-    .admin-head { padding-block: 32px 8px; }
-    .admin-list { display: grid; gap: 14px; padding-block: 16px 40px; }
-    .admin-list a { display: block; padding: 18px 20px; border-radius: 18px; background: var(--surface-strong); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
-    .admin-list a:hover { border-color: var(--brand); }
-    .admin-list strong { display: block; font-size: 18px; margin-bottom: 4px; }
-    .admin-list span { color: var(--ink-muted); font-size: 14px; }
-    .admin-group { margin-top: 18px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
-  </style>
+  <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
   <header class="header">
@@ -31,6 +23,7 @@
         Admin
       </a>
       <nav class="nav" aria-label="Main">
+        <a href="/control">Control panel</a>
         <a href="https://giddys.ca/">Giddy's</a>
         <a href="/cdn-cgi/access/logout">Sign out</a>
       </nav>
@@ -44,13 +37,13 @@
     </section>
 
     <div class="admin-list">
-      <a href="/blog"><strong>Blog editor</strong><span>Write, publish and edit OFiDCrypt blog posts, with pictures and videos.</span></a>
-      <a href="/cashlinks"><strong>Cash links</strong><span>Edit the gift cards on the cash links page.</span></a>
+      <a href="/control"><span class="admin-icon" aria-hidden="true">&#9881;</span><div><strong>Control panel</strong><span>NFT cards per platform, test award testers and their wallets, with a change log.</span></div></a>
+      <a href="/blog"><span class="admin-icon" aria-hidden="true">&#9998;</span><div><strong>Blog editor</strong><span>Write, publish and edit OFiDCrypt blog posts, with pictures and videos.</span></div></a>
+      <a href="/cashlinks"><span class="admin-icon" aria-hidden="true">&#127873;</span><div><strong>Cash links</strong><span>Edit the gift cards on the cash links page.</span></div></a>
 
       <p class="admin-group">Test pages (they use the live server)</p>
-      <a href="/test/swap"><strong>Swap testbed</strong><span>Prices, balances, swaps and redemptions against giddy-key-swaps. Real transactions.</span></a>
-      <a href="/test/redeem"><strong>Redeem test</strong><span>The old redeem page. Sends real redemptions.</span></a>
-      <a href="/test/sdk"><strong>Phantom SDK test</strong><span>Checks that the Phantom SDK loads.</span></a>
+      <a href="/test/swap"><span class="admin-icon" aria-hidden="true">&#8644;</span><div><strong>Swap testbed</strong><span>Prices, balances, swaps and redemptions against giddy-key-swaps. Real transactions.</span></div></a>
+      <a href="/test/redeem"><span class="admin-icon" aria-hidden="true">&#8634;</span><div><strong>Redeem test</strong><span>The old redeem page. Sends real redemptions.</span></div></a>
     </div>
   </main>
   <script src="/liquidity/core.js"></script>
