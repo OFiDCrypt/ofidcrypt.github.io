@@ -115,7 +115,7 @@
        */
       // each shot: where to look, and the part of the printed panel its light runs across (kept inside the panel: Madden)
       const SHOTS = [{ x: 235, y: 905, z: 3.1, sweep: [164, 492] }, { x: 596, y: 934, z: 3.6, sweep: [510, 668] }];
-      const PANEL_Y = 921, PANEL_H = 54;   // the printed panel's middle and inside height (892 to 950, less a little)
+      const PANEL_Y = 921.5, PANEL_H = 59;   // the printed panel's middle and inside height (892 to 950), the light reaching both edges (Madden)
       const SHOT_MS = 650, LAST_MS = 1000, BACK_MS = 450;
       function showcase(done) {
         done = done || (() => {});
