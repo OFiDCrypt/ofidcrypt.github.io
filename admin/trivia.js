@@ -24,7 +24,7 @@
   function markDirty() {
     const dirty = JSON.stringify(bank) !== saved;
     $('saveBar').hidden = !dirty;
-    $('saveBarText').textContent = dirty ? `Quiz changes not saved (${bank.quizzes.length} quizzes, ${countQs(bank)} questions)` : '';
+    $('saveBarText').textContent = dirty ? `Not saved yet: ${bank.quizzes.length} quizzes, ${countQs(bank)} questions` : '';
     renderQuizzes();
   }
   function questionRow(z, q, i) {
