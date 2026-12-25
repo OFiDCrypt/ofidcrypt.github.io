@@ -114,9 +114,9 @@ function mount({ appId, methods, rpcUrl, rpcSocketUrl }) {
             appId,
             config: {
                 loginMethods: methods.map((m) => m.id),
-                // Google and Apple send people back to this page with no query or #, which is what Privy's
-                // dashboard lists under Allowed OAuth redirect URLs (it matches the full address)
-                customOAuthRedirectUrl: window.location.origin + window.location.pathname,
+                // Google and Apple send people back to this page with no query, # or trailing slash, as
+                // Privy's dashboard lists it under Allowed OAuth redirect URLs (exact match)
+                customOAuthRedirectUrl: (window.location.origin + window.location.pathname).replace(/\/$/, ''),
                 appearance: { theme: 'dark', accentColor: accent, walletChainType: 'solana-only' },
                 embeddedWallets: { solana: { createOnLogin: 'users-without-wallets' } },
                 solana: {
