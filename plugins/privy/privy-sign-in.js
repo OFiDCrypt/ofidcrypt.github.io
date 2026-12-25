@@ -101,6 +101,12 @@ export async function start(settings) {
     return api;
 }
 
+// A domain's front page comes back as /index.html, because Privy refuses an address with no path
+function oauthReturnAddress() {
+    const path = window.location.pathname.replace(/\/$/, '') || '/index.html';
+    return window.location.origin + path;
+}
+
 function mount({ appId, methods, rpcUrl, rpcSocketUrl }) {
     const holder = document.createElement('div');
     holder.id = 'privy-sign-in';
@@ -114,9 +120,9 @@ function mount({ appId, methods, rpcUrl, rpcSocketUrl }) {
             appId,
             config: {
                 loginMethods: methods.map((m) => m.id),
-                // Google and Apple send people back to this page with no query, # or trailing slash, as
-                // Privy's dashboard lists it under Allowed OAuth redirect URLs (exact match)
-                customOAuthRedirectUrl: (window.location.origin + window.location.pathname).replace(/\/$/, ''),
+                // Google and Apple send people back to this page, written as Privy's dashboard lists it
+                // under Allowed OAuth redirect URLs (exact match, with a path, no query or trailing slash)
+                customOAuthRedirectUrl: oauthReturnAddress(),
                 appearance: { theme: 'dark', accentColor: accent, walletChainType: 'solana-only' },
                 embeddedWallets: { solana: { createOnLogin: 'users-without-wallets' } },
                 solana: {
