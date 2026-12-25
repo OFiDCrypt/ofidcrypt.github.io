@@ -91,39 +91,51 @@
     .originals ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
     .originals li { padding-left: 26px; position: relative; color: var(--ink-soft); }
     .originals li::before { content: "\2605"; position: absolute; left: 0; color: #ffd23a; }
-    .og-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 460px; margin-inline: auto; }
-    .og-pair button { padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 16px; transition: transform 220ms ease; }
-    @media (hover: hover) { .og-pair button:hover { transform: translateY(-4px) rotate(-1.5deg); } }
-    .og-pair img { width: 100%; border-radius: 16px; box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.6), 0 18px 44px rgba(245, 197, 66, 0.28); }
-    .og-pair .og-back { transform: rotate(3deg); }
-    .og-pair figcaption { text-align: center; font-size: 13px; color: var(--ink-muted); margin-top: 8px; }
-    .og-sheen { position: relative; display: block; overflow: hidden; border-radius: 16px; }
-    .og-sheen::after { content: ""; position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 40%, rgba(255, 248, 220, 0.55) 50%, transparent 60%); transform: translateX(-120%); animation: og-sheen 3.2s ease-in-out infinite; pointer-events: none; }
+    /* The two cards stacked, each shown whole: no frame or ring over the card, and corners rounded to the card's own (56 px of 750 wide). */
+    .og-pair { display: grid; gap: 30px; width: min(100%, 320px); margin-inline: auto; }
+    .og-pair figure { margin: 0; }
+    .og-pair button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; transition: transform 220ms ease;
+      filter: drop-shadow(0 16px 34px rgba(245, 197, 66, 0.26)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45)); }
+    @media (hover: hover) { .og-pair button:hover { transform: translateY(-4px); } }
+    .og-pair button:focus-visible { outline: 2px solid #ffd23a; outline-offset: 6px; border-radius: 7.5% / 5.4%; }
+    .og-pair img { display: block; width: 100%; height: auto; }
+    .og-pair figcaption { text-align: center; font-size: 15px; font-weight: 700; color: var(--ink-soft); margin-top: 12px; }
+    .og-sheen { position: relative; display: block; overflow: hidden; border-radius: 7.5% / 5.4%; }
+    .og-sheen::after { content: ""; position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 40%, rgba(255, 248, 220, 0.5) 50%, transparent 60%); transform: translateX(-120%); animation: og-sheen 3.2s ease-in-out infinite; pointer-events: none; }
     @keyframes og-sheen { 0%, 35% { transform: translateX(-120%); } 75%, 100% { transform: translateX(120%); } }
     @media (prefers-reduced-motion: reduce) { .og-sheen::after { animation: none; display: none; } }
 
-    /* Golden Giddy test pilot (Madden, Dec 25): help for the numbered test copies, opened from the ? on Golden Giddy in Blinko
+    /* Golden Giddy test copies (Madden, Dec 25): help for the numbered test copies, opened from the ? on Golden Giddy in Blinko
        (collectibles?copy=<mint>&n=<copy number>&of=<copies>#test-pilot). The status box reads that copy from Solana's test network. */
-    .pilot { margin-top: 22px; border-radius: 20px; border: 1px solid rgba(245, 197, 66, 0.35); background: rgba(10, 6, 20, 0.35); }
-    .pilot > summary { cursor: pointer; list-style: none; padding: 16px 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .pilot { margin-top: 30px; border-radius: 20px; border: 1px solid rgba(245, 197, 66, 0.35); background: rgba(10, 6, 20, 0.4); }
+    .pilot > summary { cursor: pointer; list-style: none; padding: 18px 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; }
     .pilot > summary::-webkit-details-marker { display: none; }
-    .pilot > summary::after { content: "+"; margin-left: auto; color: #ffd23a; font-size: 22px; line-height: 1; }
-    .pilot[open] > summary::after { content: "\2212"; }
-    .pilot .badge { color: #ffd23a; border-color: rgba(245, 197, 66, 0.5); }
-    .pilot-body { padding: 0 18px 18px; display: grid; gap: 16px; }
-    .pilot-body p, .pilot-body li { color: var(--ink-soft); }
-    .pilot h3 { font-size: 18px; }
-    .pilot ol, .pilot ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+    .pilot-title { font-size: 20px; font-weight: 800; line-height: 1.25; color: var(--ink); }
+    .pilot-sub { grid-column: 1; font-size: 14px; color: var(--ink-muted); }
+    .pilot-toggle { grid-column: 2; grid-row: 1 / span 2; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(245, 197, 66, 0.5);
+      display: grid; place-items: center; color: #ffd23a; font-size: 20px; line-height: 1; }
+    .pilot-toggle::before { content: "+"; }
+    .pilot[open] .pilot-toggle::before { content: "\2212"; }
+    .pilot > summary:focus-visible { outline: 2px solid #ffd23a; outline-offset: -2px; border-radius: 20px; }
+    .pilot-body { padding: 0 20px 22px; display: grid; gap: 14px; }
+    .pilot-body p, .pilot-body li { color: var(--ink-soft); line-height: 1.6; }
+    .pilot-body .lead { font-size: 16px; }
+    .pilot-part { border-radius: 16px; background: var(--glass); border: 1px solid var(--line); padding: 16px; }
+    .pilot h3 { font-size: 17px; color: #ffd23a; margin: 0 0 4px; }
+    .pilot h4 { font-size: 15px; margin: 0; }
+    .pilot ol, .pilot ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; }
     .pilot ul li::before, .pilot ol li::before { content: none; }   /* plain numbers and dots here, not the Originals stars */
     .pilot ul li, .pilot ol li { padding-left: 0; }
     .pilot ul { list-style: disc; }
+    .pilot .note { margin-top: 10px; font-size: 14px; }
+    .pilot a { color: #ffd23a; }
     .rows { display: grid; margin-top: 8px; }
     .row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
     .row dt { color: var(--ink-muted); font-size: 14px; }
     .row dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
     .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; background: var(--ink-muted); vertical-align: middle; }
     .dot.ok { background: #4ade80; } .dot.gold { background: #ffd23a; } .dot.warn { background: #f87171; }
-    .wallet-steps { display: grid; gap: 14px; }
+    .wallet-steps { display: grid; gap: 14px; margin-top: 8px; }
     @media (min-width: 800px) { .wallet-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     .how { display: grid; gap: 12px; }
@@ -215,28 +227,31 @@
             </div>
           </div>
           <details class="pilot" id="test-pilot">
-            <summary><span class="badge">Test pilot</span> Golden Giddy test copies</summary>
+            <summary><span class="pilot-title">Golden Giddy test copies</span><span class="pilot-sub">Numbered test cards from Giddy's Blinko</span><span class="pilot-toggle" aria-hidden="true"></span></summary>
             <div class="pilot-body">
-              <p>While we test Originals in Giddy's Blinko, a few players can find numbered test copies of Golden Giddy. A test copy is a test NFT on Solana's test network (Devnet), so it has no money value.</p>
-              <div aria-live="polite">
+              <p class="lead">While we test Originals in Giddy's Blinko, a few players can find numbered copies of Golden Giddy.</p>
+              <p>Each copy is a test NFT on Solana's test network (Devnet), so it has no money value.</p>
+              <div class="pilot-part" aria-live="polite">
                 <h3>Your copy</h3>
-                <p id="st-lead">Open this from the ? on Golden Giddy in Giddy's Blinko to see your copy here.</p>
+                <p id="st-lead">Tap the ? on Golden Giddy in Giddy's Blinko to see your copy here.</p>
                 <dl class="rows" id="st-rows" hidden>
                   <div class="row"><dt>Copy</dt><dd id="st-copy"></dd></div>
                   <div class="row"><dt>Network</dt><dd>Solana test network (Devnet)</dd></div>
                   <div class="row"><dt>Where it is</dt><dd id="st-where"><span class="dot"></span>Checking...</dd></div>
                   <div class="row"><dt>Explorer</dt><dd><a id="st-link" href="#" rel="noopener" target="_blank">See it on Solscan</a></dd></div>
                 </dl>
+                <p class="note" id="st-old" hidden>This is an early test copy, made before the copies had their names. Send it back with RETURN TO VAULT in Giddy's Blinko and it's retired. After that you can find a named copy.</p>
+                <p class="note"><a id="st-vault" href="https://solscan.io/account/DELAtdXJtttg5VcJTXoHSL7seCXFMVscL3Rthx4jhZFQ?cluster=devnet" rel="noopener" target="_blank">See the copies still waiting to be found on Solscan</a></p>
               </div>
-              <div>
+              <div class="pilot-part">
                 <h3>See it in your wallet</h3>
                 <div class="wallet-steps">
-                  <div><strong>Phantom</strong><ol><li>Tap your profile picture at the top left.</li><li>Open Settings, then Developer Settings.</li><li>Turn on Testnet Mode and pick Solana Devnet.</li></ol></div>
-                  <div><strong>Solflare</strong><ol><li>Open Settings, then Network.</li><li>Pick Devnet and confirm.</li></ol></div>
+                  <div><h4>Phantom</h4><ol><li>Tap your profile picture at the top left.</li><li>Open Settings, then Developer Settings.</li><li>Turn on Testnet Mode and pick Solana Devnet.</li></ol></div>
+                  <div><h4>Solflare</h4><ol><li>Open Settings, then Network.</li><li>Pick Devnet and confirm.</li></ol></div>
                 </div>
-                <p>Turn the test network off the same way to go back to your usual wallet.</p>
+                <p class="note">Turn the test network off the same way to go back to your usual wallet.</p>
               </div>
-              <div>
+              <div class="pilot-part">
                 <h3>Good to know</h3>
                 <ul>
                   <li>Test copies can't be sold or moved to Solana's main network.</li>
@@ -328,9 +343,10 @@
 
   <script src="/liquidity/core.js"></script>
   <script>
-    /* Golden Giddy test pilot: ?copy=<mint>&n=<copy number>&of=<copies> (from the ? on Golden Giddy in Blinko) opens the panel and reads that
-       copy from Solana's test network, public facts only: its one token's account (getTokenLargestAccounts), then that account's holder
-       (getAccountInfo). Copies waiting to be found sit in the award vault, the engine's test wallet. */
+    /* Golden Giddy test copies: ?copy=<mint>&n=<copy number>&of=<copies> (from the ? on Golden Giddy in Blinko) opens the panel and reads that
+       copy from Solana's test network, public facts only: who holds it, and the name in its Metaplex metadata. Copies made before the
+       copies were named (Dec 25 morning) have no metadata, so Solscan shows them unnamed: the panel says so and how to retire one.
+       Copies waiting to be found sit in the award vault, the engine's test wallet. */
     {
       const RPC = "https://api.devnet.solana.com", VAULT = "DELAtdXJtttg5VcJTXoHSL7seCXFMVscL3Rthx4jhZFQ";
       const q = new URLSearchParams(location.search), mint = q.get("copy") || "", n = parseInt(q.get("n"), 10), of = parseInt(q.get("of"), 10);
@@ -359,6 +375,17 @@
         });
         const byVault = () => rpc("getTokenAccountsByOwner", [VAULT, { mint }, { encoding: "jsonParsed", commitment: "confirmed" }])
           .then(r => ({ owner: holderOf((r && r.value || []).map(x => x.account.data.parsed)) ? VAULT : undefined }));
+        // The copy's name: its Metaplex metadata account (mint at byte 33), name at byte 65 (a 4-byte length, then up to 32 bytes).
+        const META = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s";
+        rpc("getProgramAccounts", [META, { encoding: "base64", commitment: "confirmed", dataSlice: { offset: 65, length: 36 }, filters: [{ memcmp: { offset: 33, bytes: mint } }] }])
+          .then(r => {
+            if (!Array.isArray(r)) return;
+            if (!r.length) { $("st-old").hidden = false; $("st-copy").textContent = "Golden Giddy early test copy (no name)"; return; }
+            const raw = atob(r[0].account.data[0]), len = Math.min(32, raw.charCodeAt(0) | (raw.charCodeAt(1) << 8));
+            const name = new TextDecoder().decode(Uint8Array.from(raw.slice(4, 4 + len), c => c.charCodeAt(0))).replace(/\0+$/, "").trim();
+            if (name) $("st-copy").textContent = name;
+          })
+          .catch(() => {});   // a node that turns this down leaves the number from the link
         byMint().catch(byLargest).catch(byVault)
           .then(({ owner }) => {
             $("st-lead").textContent = "Read just now from Solana's test network.";
