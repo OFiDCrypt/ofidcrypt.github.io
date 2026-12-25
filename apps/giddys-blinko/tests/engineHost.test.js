@@ -898,3 +898,17 @@ test('an Original on the engine\u2019s ticket goes to the round; the catch goes 
   assert.ok(E.calls.filter(c => c.route === 'GET /v1/me').length > meCalls, 'the collection is fetched again, so the card shows');
   assert.ok(game.profile);
 });
+
+test('the ? on a test Original explains it, and LEARN MORE opens the Golden Giddy page with this copy (Madden, Dec 25)', async () => {
+  const opened = [];
+  const { host, ui } = make({ answers: [true], opts: { openUrl: u => opened.push(u) } });
+  host.options.onAction('original-help', { card: 'golden-giddy', name: 'Golden Giddy', mint: 'J63XH7TR1s5dyrFDXVqCETMR6xoNMsTwvFsZck1Lam7k', edition: 3, of: 10 });
+  await settle();
+  const note = ui.shown.pop();
+  assert.equal(note.title, 'Golden Giddy is a test NFT');
+  assert.match(note.body, /test network \(Devnet\)/);
+  assert.deepEqual(opened, ['https://giddys.ca/collectibles?copy=J63XH7TR1s5dyrFDXVqCETMR6xoNMsTwvFsZck1Lam7k&n=3&of=10#test-pilot']);
+  const later = make({ answers: [true], opts: { openUrl: u => opened.push(u) } });
+  later.host.options.onAction('original-help', { card: 'golden-giddy', name: 'Golden Giddy', mint: '<script>' }); await settle();
+  assert.equal(opened.pop(), 'https://giddys.ca/collectibles#test-pilot', 'anything that isn\u2019t a copy address stays out of the link');
+});

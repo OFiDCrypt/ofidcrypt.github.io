@@ -351,6 +351,11 @@
       this.tag = this.add(GB.ui.text(scene, this.cx, top, kind.wallet ? '\u2605 ORIGINAL! \u2605' : st.tag, { fontSize: Math.round(st.tagSize * 1.3) + 'px', fontStyle: 'bold', color: st.color, stroke: st.stroke, strokeThickness: 4 }).setOrigin(0.5, 0).setDepth(30));
       this.info = this.add(GB.ui.text(scene, this.cx, top + this.tag.height + gap, `${kind.name}${entry.count > 1 ? `  x${entry.count}` : ''}\n${kind.wallet ? 'An Original' : `+${kind.points}`}`, { fontSize: '15px', fontStyle: 'bold', color: '#ffe9a8', align: 'center', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(30));
       this.tag.setScale(0.4); this.tween({ targets: this.tag, scale: 1, duration: 280, ease: 'Back.easeOut' });
+      if (this.help) { this.help.parts.forEach(o => o.destroy()); this.help = null; }
+      if (kind.wallet && GB.originalHelp) {   // the ? that explains a test Original; its tap isn't also taken as "back to the results"
+        this.help = GB.originalHelp(scene, kind, this.cx + this.info.width / 2 + 20, this.info.y + this.info.height * 0.72, { size: 22, onTap: () => { this.skipTap = true; this.down = null; } });
+        if (this.help) this.help.parts.forEach(o => { o.setDepth(31); this.add(o); });
+      }
       if (st.aura !== null) {
         this.aura = this.add(scene.add.image(this.cx, this.cy, 'fx/glow').setDepth(10.5).setBlendMode('ADD').setScale(cfg.cardW * 2.6 / 128).setAlpha(st.auraAlpha));
         this.aura.setTint(st.aura === 'rainbow' ? GB.Effects.hue(0) : st.aura);
@@ -397,7 +402,7 @@
     markDot() { if (this.dots) this.dots.forEach((d, i) => d.setFillStyle(i === this.index ? 0xf5c542 : 0xffffff, i === this.index ? 1 : 0.35)); }
 
     /** Pointer down / up on the end screen while the showcase is open: a swipe browses, a tap goes back to the results. */
-    pointerDown(pointer) { this.down = { x: pointer.x, y: pointer.y }; }
+    pointerDown(pointer) { if (this.skipTap) { this.skipTap = false; this.down = null; return; } this.down = { x: pointer.x, y: pointer.y }; }
 
     pointerUp(pointer) {
       if (this.waiting && this.down) { this.down = null; if (this.holdTimer) this.holdTimer.remove(false); this.intro(); return; }

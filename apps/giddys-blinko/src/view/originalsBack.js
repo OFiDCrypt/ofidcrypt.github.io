@@ -27,6 +27,20 @@
       release() { if (glow) { glow.release(); glow = null; } } };
   };
 
+  /**
+   * The small ? beside an Original (Madden, Dec 25: "a help button small question mark ... test NFT, Enable testnet in your wallet to view.
+   * Learn more"). A tap asks the host to explain it (engineHost.js 'original-help': a short note and LEARN MORE, which opens the Golden Giddy
+   * page with this copy's status). Uses the shared GB.ui.infoButton. Returns that button, or null for a card that isn't an Original or with no host.
+   */
+  GB.originalHelp = (scene, kind, x, y, { size = 24, onTap = null } = {}) => {
+    if (!(GB.OriginalsBack && GB.OriginalsBack.wears(kind)) || !scene.bridge || !GB.ui || !GB.ui.infoButton) return null;
+    return GB.ui.infoButton(scene, x, y, { size, onClick: () => {
+      if (onTap) onTap();
+      const prof = scene.bridge.profile, copy = (prof && Array.isArray(prof.awardCards) ? prof.awardCards : []).filter(a => a.card === kind.id).sort((a, b) => a.edition - b.edition)[0] || null;
+      scene.bridge.action('original-help', { card: kind.id, name: kind.name, mint: copy ? copy.mint : null, edition: copy ? copy.edition : null, of: copy ? copy.of : null });
+    } }).paint({ line: '#f5c542', ink: '#ffe9a8' });
+  };
+
   GB.OriginalsBack = {
     KEY, PATH,
     /** True for a card that wears the Originals back. */

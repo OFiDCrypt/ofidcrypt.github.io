@@ -98,6 +98,18 @@
           try { img.src = URL.createObjectURL(spec.image); } catch (e) { /* no picture: the text still shows */ }
           card.insertBefore(img, card.children[1] || null);
         }
+        if (spec.gift) {   // Dec 25 card gifts (src/cardGifts.js): "From Giddy's", the card standing in the middle, its name, then the message in a box
+          const from = style(doc.createElement('div'), { color: P.body, opacity: '0.8', font: '12px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', margin: '-4px 0 10px' });
+          from.textContent = spec.lead || '';
+          const img = style(doc.createElement('img'), { display: 'block', width: '56%', maxWidth: '170px', height: 'auto', margin: '0 auto', borderRadius: '12px' });
+          img.alt = spec.imageAlt || '';
+          if (spec.imageUrl) img.src = spec.imageUrl; else img.style.display = 'none';
+          img.addEventListener('error', () => { img.style.display = 'none'; });   // a missing picture never blocks the gift
+          const nameEl = style(doc.createElement('div'), { color: P.ink, font: 'bold 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.06em', textTransform: 'uppercase', margin: '8px 0 10px' });
+          nameEl.textContent = spec.name || '';
+          [from, img, nameEl].reverse().forEach(el => card.insertBefore(el, card.children[1] || null));
+          if (bodyEl && bodyEl.textContent) Object.assign(bodyEl.style, { textAlign: 'left', whiteSpace: 'pre-line', overflowWrap: 'anywhere', padding: '10px 12px', borderRadius: '12px', border: `1px solid ${P.accent}`, maxHeight: '30vh', overflowY: 'auto' });
+        }
         let bigEl = null;
         if (spec.big) {
           bigEl = card.appendChild(style(doc.createElement('div'), { color: P.ink, font: 'bold 34px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 14px',
@@ -200,6 +212,9 @@
       confirm: ({ title, body, ok, cancel, alt }) => open({ title, body, alt, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok)),
       prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits, alt }) => open({ title, body, alt, input: placeholder || 'CODE', text, value, max, email, digits, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok ? r.value : null)),
       share: ({ title, body, image, ok, cancel }) => open({ title, body, image, buttons: [{ label: cancel || 'CLOSE', ok: false }, { label: ok || 'SHARE', ok: true }] }).then(r => r.ok),
+      /** A card gift (src/cardGifts.js): the card's picture, its name and the message; true on COLLECT. `alt` is the picture's
+       *  description here (it goes in as imageAlt, because open()'s own `alt` is the quieter third choice under the buttons). */
+      gift: ({ title, lead, imageUrl, alt, name, body, ok, cancel }) => open({ title, lead, imageUrl, imageAlt: alt, name, body, gift: true, buttons: [{ label: cancel || 'LATER', ok: false }, { label: ok || 'COLLECT', ok: true }] }).then(r => r.ok),
       show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
     };
   }
@@ -432,7 +447,11 @@
       save();
       if (game) { pushProfile(); paintOpen(state.lastOpen); }
       maybeOfferSave(m, profile);
+      if (gifts && game) gifts.take(m);   // only in the game itself (the tests' host with no game shows none)
     }
+
+    // ---- card gifts (src/cardGifts.js): a gift the engine says is waiting opens over the home screen, once per start ----
+    const gifts = GB.CardGifts ? GB.CardGifts.create({ request, ui, whenHome, apply: m => apply(m) }) : null;
 
     // ---- save your progress (email sign-in, optional): offered once, when there is something to keep ----
 
@@ -899,6 +918,7 @@
       else if (name === 'unlink-wallet') { unlinkWallet(); return true; }
       else if (name === 'award-wallet') { setAwardWallet(); return true; }
       else if (name === 'award-return') { returnToVault(data || {}); return true; }
+      else if (name === 'original-help') { originalHelp(data || {}); return true; }
       else if (name === 'player-id') { showPlayerId(); return true; }
       else if (name === 'none') return true;   // a line that only shows something (the player id on test pages)
       else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
@@ -1030,6 +1050,25 @@
       await ui.show({ title: 'Player ID', body: `${id}${copied ? '\n\nCopied.' : ''}` });
     }
     /** After the wallet sent it: the engine checks the vault holds it again (a few tries, the test network can take a moment). */
+    /**
+     * The ? on a test Original (Madden, Dec 25): what it is and how to see it in a wallet; LEARN MORE opens the Golden Giddy test pilot panel on
+     * giddys.ca/collectibles (Madden: "To the card page where golden giddy section already is? As test pilot"), which shows where this copy is now. Only the copy's public address and number go in the link.
+     */
+    const HELP_PAGE = 'https://giddys.ca/collectibles';   // the Originals section's Golden Giddy test pilot panel (#test-pilot)
+    async function originalHelp(card) {
+      const name = card.name || 'This card';
+      const go = await ui.confirm({ title: `${name} is a test NFT`, body: 'It lives on Solana\u2019s test network (Devnet) and has no money value. To see it in your wallet app, turn on the test network there.', ok: 'LEARN MORE', cancel: 'CLOSE' });
+      if (!go) return;
+      const q = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(card.mint || '') ? `?copy=${encodeURIComponent(card.mint)}${card.edition ? `&n=${card.edition | 0}&of=${card.of | 0}` : ''}` : '';
+      openOut(HELP_PAGE + q + '#test-pilot');
+    }
+    /** A page outside the game: a new tab on the web (this one keeps playing); in the store apps the phone's browser. */
+    function openOut(url) {
+      if (typeof opts.openUrl === 'function') { opts.openUrl(url); return; }
+      const w = globalThis.open ? globalThis.open(url, '_blank') : null;
+      if (w) { try { w.opener = null; } catch (e) { /* another page */ } } else if (globalThis.location) globalThis.location.assign(url);
+    }
+
     async function finishReturn(award, label) {
       let st = 'returning';
       for (let i = 0; i < 6 && st === 'returning'; i++) {

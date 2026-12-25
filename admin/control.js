@@ -12,10 +12,10 @@
   let view = null;
 
   async function change(title, body, method, path, payload) {
-    if (!(await confirmChange(title, body))) { render(); return; }
+    if (!(await confirmChange(title, body))) { render(); return false; }
     status('Saving…');
-    try { view = await call(method, path, payload); render(); status('Saved.', 'good'); }
-    catch (e) { status(`Not saved: ${e.message}`, 'bad'); render(); }
+    try { view = await call(method, path, payload); render(); status('Saved.', 'good'); return true; }
+    catch (e) { status(`Not saved: ${e.message}`, 'bad'); render(); return false; }
   }
 
   function render() {
@@ -81,11 +81,15 @@
     const t = view.testers[+e.target.closest('.admin-tester').dataset.i], on = e.target.checked;
     change(on ? 'Switch this tester on?' : 'Switch this tester off?', `${t.name || t.playerId} ${on ? 'can' : 'can no longer'} find test awards.`, 'PATCH', `/testers/${encodeURIComponent(t.playerId)}`, { enabled: on });
   });
+  // The tester box is the shared player picker (admin/player-picker.js): type part of a name and pick; a whole player ID still works.
+  let pickedTester = null;
+  const picker = window.Admin.playerPicker($('newId'), { onPick: p => { pickedTester = p; }, onClear: () => { pickedTester = null; } });
   $('addTester').addEventListener('submit', e => {
     e.preventDefault();
-    const id = $('newId').value.trim();
-    if (!/^p_[A-Za-z0-9]{8,32}$/.test(id)) { status('A player ID looks like p_ and 16 letters and numbers. Blinko shows it in Account on the test page.', 'bad'); return; }
-    change('Add this tester?', `${id} will be able to find test awards once they have an award wallet.`, 'PATCH', `/testers/${encodeURIComponent(id)}`, { enabled: true }).then(() => { $('newId').value = ''; });
+    const id = pickedTester ? pickedTester.id : $('newId').value.trim();
+    if (!/^p_[A-Za-z0-9]{8,32}$/.test(id)) { status('Type part of the player\'s name and pick them from the list, or paste a whole player ID (p_ and 16 letters and numbers).', 'bad'); return; }
+    const who = pickedTester ? `${pickedTester.name} (${id})` : id;
+    change('Add this tester?', `${who} will be able to find test awards once they have an award wallet.`, 'PATCH', `/testers/${encodeURIComponent(id)}`, { enabled: true }).then(ok => { if (ok) { picker.clear(); pickedTester = null; } });
   });
 
   call('GET', '').then(v => { view = v; render(); status(''); }).catch(e => status(`Could not load: ${e.message}`, 'bad'));
