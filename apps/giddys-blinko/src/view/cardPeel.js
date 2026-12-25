@@ -9,7 +9,7 @@
   'use strict';
 
   const ART = 750, BALL = { x: 110.5, y: 919.5, r: 55 }, STRIP = { x0: 60, x1: 692, y0: 858, y1: 982 }, HOLD_MS = 180, DONE_AT = 0.7;
-  const RING = 46.5, TOP = 886, BOTTOM = 956, FOLD = 0.55;   // the sticker's outline: the ball's ring, then the strip; the flap looks this much shorter than what came off
+  const RING = 46.5, TOP = 886, BOTTOM = 956, FOLD = 0.55, STICK = { x0: 60, x1: 690, y0: 870, y1: 970 };   // the sticker's outline: the ball's ring, then the strip; the flap looks this much shorter than what came off
 
   /** Top and bottom of the sticker at x (card units), or null outside it: the round end, then the strip. */
   function edge(x) {
@@ -22,7 +22,7 @@
 
   GB.CardPeel = {
     /** Starts the peel for `card` (the viewer's face image) if `kind` has an under picture. Returns null otherwise, or { grab, drag, release, objects, destroy }. */
-    attach(scene, card, kind, { depth = 16, onLoaded, faceKey = null, onPeeled = null } = {}) {
+    attach(scene, card, kind, { depth = 16, onLoaded, faceKey = null, onPeeled = null, fullScreen = () => false } = {}) {
       if (!kind || !kind.underImage || !scene || !scene.add) return null;
       const key = `peel-under/${kind.id}`;
       let under = null, flap = null, shadow = null, reveal = 0, held = null, done = false, gone = false;
@@ -70,8 +70,85 @@
        *  shine and tilt run on it, and the peel's layers go away. */
       function finish(to) {
         reveal = to; done = to === 1;
-        if (done && onPeeled) { onPeeled(key); [under, flap, shadow].forEach(o => o && o.setVisible(false)); reveal = 0; return; }
+        if (done) {
+          // the strip lets go and drifts off to the right, as if the wind took it (Madden); the card is already the printed picture underneath
+          [under, flap, shadow].forEach(o => o && o.setVisible(false)); reveal = 0;
+          if (onPeeled) onPeeled(key);
+          if (motion()) blow(1);
+          return;
+        }
         paint();
+      }
+      const motion = () => !(GB.Motion && GB.Motion.on && !GB.Motion.on(scene));
+
+      /** The sticker by itself (ball, holo strip and box) cut from the face, as a picture centred on its own middle. */
+      function stickerImage() {
+        const sk = `peel-sticker/${kind.id}`;
+        if (!scene.textures.exists(sk)) {
+          const src = scene.textures.get(faceKey).getSourceImage(), k = src.width / ART;
+          const w = Math.round((STICK.x1 - STICK.x0) * k), h = Math.round((STICK.y1 - STICK.y0) * k);
+          const tex = scene.textures.createCanvas(sk, w, h), ctx = tex.getContext();
+          ctx.save(); ctx.beginPath();   // only the sticker's own outline: the round end and the strip
+          ctx.arc((BALL.x - STICK.x0) * k, (BALL.y - STICK.y0) * k, RING * k, 0, Math.PI * 2);
+          ctx.rect((BALL.x - STICK.x0) * k, (TOP - STICK.y0) * k, (STICK.x1 - BALL.x) * k, (BOTTOM - TOP) * k);
+          ctx.clip(); ctx.drawImage(src, STICK.x0 * k, STICK.y0 * k, w, h, 0, 0, w, h); ctx.restore(); tex.refresh();
+        }
+        const c = toWorld((STICK.x0 + STICK.x1) / 2, (STICK.y0 + STICK.y1) / 2);
+        return scene.add.image(c.x, c.y, sk).setDisplaySize((STICK.x1 - STICK.x0) / ART * card.displayWidth, (STICK.y1 - STICK.y0) / ART * card.displayWidth).setDepth(depth + 0.2);
+      }
+      /** dir 1: blown off to the right. dir -1: blown back in from the right and pressed down into place, then done(). */
+      function blow(dir, done) {
+        if (!scene.textures || !scene.textures.createCanvas || !faceKey || !scene.textures.exists(faceKey) || !scene.tweens) { if (done) done(); return; }
+        const img = stickerImage(), home = { x: img.x, y: img.y }, away = { x: home.x + (scene.scale ? scene.scale.width : 800) * 0.9, y: home.y - card.displayHeight * 0.18 };
+        api.objects.push(img);
+        const o = { t: dir > 0 ? 0 : 1 };
+        const place = t => { const e = t * t; img.setPosition(home.x + (away.x - home.x) * e, home.y + (away.y - home.y) * e + Math.sin(t * Math.PI * 2.2) * 10 * t).setAngle(14 * e + 5 * Math.sin(t * 7)).setAlpha(1 - 0.85 * t); };
+        place(o.t);
+        scene.tweens.add({ targets: o, t: dir > 0 ? 1 : 0, duration: dir > 0 ? 720 : 560, ease: dir > 0 ? 'Sine.easeIn' : 'Cubic.easeOut', onUpdate: () => place(o.t),
+          onComplete: () => { if (img.scene) img.destroy(); if (done) done(); } });
+      }
+
+      /**
+       * Full screen only, after the peel (Madden's "zoom light show"): two quick cut-aways, each a slow push in with a soft light running across:
+       * the start of the owner's wallet, then "#1 of 1", the card number, held a little longer as the finale; then the card settles back.
+       * Off when the phone asks for less motion.
+       */
+      const SHOTS = [{ x: 235, y: 905, z: 3.1 }, { x: 596, y: 934, z: 3.6 }];
+      const SHOT_MS = 650, LAST_MS = 1000, BACK_MS = 450;
+      function showcase(done) {
+        done = done || (() => {});
+        if (!motion() || !fullScreen() || !scene.tweens || !card.scene) { done(); return; }
+        const base = { x: card.x, y: card.y, w: card.displayWidth, h: card.displayHeight }, H = ART * base.h / base.w;
+        const shots = SHOTS;
+        const frame = (fx, fy, z) => { const w = base.w * z, h = base.h * z; card.setDisplaySize(w, h).setPosition(base.x - (fx / ART - 0.5) * w, base.y - (fy / H - 0.5) * h); };
+        const sk = 'peel-sweep';
+        if (!scene.textures.exists(sk) && scene.textures.createCanvas) {
+          const tx = scene.textures.createCanvas(sk, 64, 4), ctx = tx.getContext(), g = ctx.createLinearGradient(0, 0, 64, 0);
+          g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,250,235,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 4); tx.refresh();
+        }
+        const glow = scene.textures.exists(sk) ? scene.add.image(0, 0, sk).setBlendMode('ADD').setDepth(depth + 0.3).setAlpha(0) : null;
+        if (glow) api.objects.push(glow);
+        const finish = () => {
+          if (glow && glow.scene) glow.destroy();
+          if (!card.scene) { done(); return; }
+          const from = { x: card.x, y: card.y, w: card.displayWidth, h: card.displayHeight }, o = { t: 0 };
+          scene.tweens.add({ targets: o, t: 1, duration: BACK_MS, ease: 'Cubic.easeInOut',
+            onUpdate: () => { if (card.scene) card.setDisplaySize(from.w + (base.w - from.w) * o.t, from.h + (base.h - from.h) * o.t).setPosition(from.x + (base.x - from.x) * o.t, from.y + (base.y - from.y) * o.t); },
+            onComplete: () => { if (card.scene) card.setDisplaySize(base.w, base.h).setPosition(base.x, base.y); done(); } });
+        };
+        const shot = n => {
+          if (n >= shots.length || !card.scene) { finish(); return; }
+          const sh = shots[n], o = { t: 0 }, last = n === shots.length - 1;
+          scene.tweens.add({ targets: o, t: 1, duration: last ? LAST_MS : SHOT_MS, ease: 'Sine.easeOut',
+            onUpdate: () => {
+              if (!card.scene) return;
+              frame(sh.x + 14 * o.t, sh.y, sh.z * (1 + 0.07 * o.t));   // a hard cut in, then a slow push and drift
+              if (glow) { const p = toWorld(sh.x - 70 + 160 * o.t, sh.y); glow.setPosition(p.x, p.y).setDisplaySize(60 / ART * card.displayWidth, 46 / ART * card.displayWidth).setAlpha((last ? 0.7 : 0.5) * Math.sin(Math.PI * o.t)); }
+            },
+            onComplete: () => shot(n + 1) });
+        };
+        shot(0);
       }
 
       const api = {
@@ -100,6 +177,16 @@
           if (scene.tweens) scene.tweens.add({ targets: o, r: to, duration: to ? 220 : 260, ease: to ? 'Quad.easeOut' : 'Back.easeOut', onUpdate: () => { reveal = o.r; paint(); }, onComplete: () => finish(to) });
           else finish(to);
         },
+        /** The card goes back to the collection: the strip blows back in from the right and presses down, then done(). */
+        reattach(done) {
+          done = done || (() => {});
+          if (!motion()) { done(); return; }
+          blow(-1, done);
+        },
+        /** The close-up of the owner's wallet and "#1 of 1" after the peel (full screen only). */
+        showcase,
+        /** Back to the unpeeled card (after reattach). */
+        reset() { done = false; reveal = 0; },
         /** Keeps the printed panel on the card while the viewer moves or resizes it. */
         follow() { paint(); },
         destroy() { gone = true; if (scene.events && scene.events.off) scene.events.off('update', tick); api.objects.forEach(o => { if (o && o.scene) o.destroy(); }); api.objects.length = 0; },
