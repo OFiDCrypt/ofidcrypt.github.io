@@ -899,6 +899,7 @@
       else if (name === 'unlink-wallet') { unlinkWallet(); return true; }
       else if (name === 'award-wallet') { setAwardWallet(); return true; }
       else if (name === 'award-return') { returnToVault(data || {}); return true; }
+      else if (name === 'player-id') { showPlayerId(); return true; }
       else if (name === 'none') return true;   // a line that only shows something (the player id on test pages)
       else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
       else if (name === 'change-name') { changeName(); return true; }
@@ -1003,6 +1004,14 @@
         if (e && (e.code === 4001 || /reject|declin|cancel/i.test(String(e.message || '')))) return;
         await ui.show({ title: 'Not returned', body: e && e.status === 0 ? 'No connection. Try again when you are online.' : `${label} is still yours. Try again in a moment.` });
       }
+    }
+    /** Test pages: the whole player id, copied, so it can go on the engine's tester list. */
+    async function showPlayerId() {
+      const id = me && me.profile && me.profile.id;
+      if (!id) return;
+      let copied = false;
+      try { if (globalThis.navigator && navigator.clipboard) { await navigator.clipboard.writeText(id); copied = true; } } catch (e) { /* shown below to copy by hand */ }
+      await ui.show({ title: 'Player ID', body: `${id}${copied ? '\n\nCopied.' : ''}` });
     }
     /** After the wallet sent it: the engine checks the vault holds it again (a few tries, the test network can take a moment). */
     async function finishReturn(award, label) {
