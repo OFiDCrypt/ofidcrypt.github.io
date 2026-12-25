@@ -106,7 +106,7 @@
       self.paint = tokens => { self.tokens = tokens; draw(); return self; };
       self.setPosition = (nx, ny) => { self.x = nx; self.y = ny; mark.setPosition(nx, ny); hit.setPosition(nx, ny); draw(); return self; };
       self.setVisible = on => { self.parts.forEach(o => o.setVisible(on)); return self; };
-      hit.on('pointerdown', () => { if (scene.sfx) scene.sfx.click(); if (onClick) onClick(); });
+      hit.on('pointerdown', () => { if (!mark.visible || mark.alpha < 0.1) return; if (scene.sfx) scene.sfx.click(); if (onClick) onClick(); });   // a faded or hidden ? doesn't answer
       draw();
       return self;
     },
