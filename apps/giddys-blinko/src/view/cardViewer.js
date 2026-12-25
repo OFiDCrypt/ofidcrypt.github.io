@@ -43,9 +43,46 @@
       return { w: lerp(small.w, full.w, u), h: lerp(small.h, full.h, u), x: W / 2, y: lerp(small.y, full.y, u) };
     }
 
+    /** The strip came off: the card now shows the printed picture as its face, with the face's own shine and tilt rebuilt for it (the holo stays off). */
+    peeled(key) {
+      if (this.over || !this.card.scene) return;
+      this.peeledKey = key;
+      const w = this.card.displayWidth, h = this.card.displayHeight;
+      this.card.setTexture(key).setDisplaySize(w, h);
+      if (this.tilt) {
+        this.lights.forEach(o => { this.objects = this.objects.filter(x => x !== o); if (o && o.scene) o.destroy(); });
+        this.lights = [this.tilt.shine(key, this.kind.holoY), ...this.tilt.rainbow(key)];
+        this.objects.push(...this.lights);
+      }
+      if (this.peel && this.state.u > 0.5) {   // full screen: a close look at the owner's wallet and "#1 of 1", then back
+        this.busy = true; if (this.tilt) this.tilt.rest(true);
+        this.peel.showcase(() => { this.busy = false; if (!this.over) this.layout(); });
+      }
+    }
+
+    /** Before the card goes back to the collection: the strip blows back on, and the face is the plain card again. */
+    unpeel(then) {
+      if (!this.peeledKey || !this.peel) { then(); return; }
+      this.busy = true;
+      this.peel.reattach(() => {
+        this.busy = false;
+        if (this.over || !this.card.scene) return;
+        this.peeledKey = null; this.peel.reset();
+        const key = this.keyFor('face'), w = this.card.displayWidth, h = this.card.displayHeight;
+        if (this.side === 'face') this.card.setTexture(key).setDisplaySize(w, h);
+        if (this.tilt) {
+          this.lights.forEach(o => { this.objects = this.objects.filter(x => x !== o); if (o && o.scene) o.destroy(); });
+          this.lights = [this.tilt.shine(key, this.kind.holoY), ...this.tilt.rainbow(key)];
+          this.objects.push(...this.lights);
+        }
+        then();
+      });
+    }
+
     keyFor(side) {
       const scene = this.scene;
-      if (side === 'face') return GB.texKey(this.theme, this.kind.slot);
+      if (side === 'face') return this.peeledKey || GB.texKey(this.theme, this.kind.slot);   // a peeled wallet card's face is its printed picture
+      if (this.originals && GB.OriginalsBack.ready(scene)) return GB.OriginalsBack.KEY;   // NFT cards wear the Originals back (Madden, Dec 25)
       return scene.textures.exists(GB.CardBack.fullKey) ? GB.CardBack.fullKey : GB.texKey(this.theme, 'cardBack');
     }
 
@@ -57,18 +94,24 @@
       if (scene.input && scene.input.addPointer && !scene.input.pointer2) scene.input.addPointer(1);   // a second finger, for the pinch
 
       this.shade = GB.ui.coverRect(scene, 0x000000, SHADE).setDepth(13).setInteractive();
-      this.card = scene.add.image(f.x, f.y, GB.texKey(this.theme, 'cardBack')).setDisplaySize(f.w, f.h).setDepth(14);
-      this.show = GB.CardBack.attach(scene, this.card);
+      this.originals = !!(GB.OriginalsBack && GB.OriginalsBack.wears(kind) && GB.OriginalsBack.ready(scene));
+      if (GB.OriginalsBack && GB.OriginalsBack.wears(kind) && !this.originals) GB.OriginalsBack.load(scene);   // ready for the next time it opens
+      this.card = scene.add.image(f.x, f.y, this.originals ? GB.OriginalsBack.KEY : GB.texKey(this.theme, 'cardBack')).setDisplaySize(f.w, f.h).setDepth(14);
+      this.show = this.originals ? GB.OriginalsBack.show() : GB.CardBack.attach(scene, this.card);
 
       this.tag = this.text(f.x, f.y - f.h / 2 - 24, st.tag, { fontSize: Math.round(st.tagSize * 1.2) + 'px', fontStyle: 'bold', color: st.pts, stroke: st.stroke, strokeThickness: 4 }, 0);
-      this.info = this.text(f.x, f.y + f.h / 2 + 34, `${kind.name}${this.count > 1 ? `  x${this.count}` : ''}\nPower ${kind.power}  \u00b7  Defense ${kind.defense}  \u00b7  ${kind.points} pts`, { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 }, 0);
+      this.info = this.text(f.x, f.y + f.h / 2 + 34, `${kind.name}${this.count > 1 ? `  x${this.count}` : ''}\n${kind.ticker ? `${kind.ticker}  \u00b7  In your wallet` : `Power ${kind.power}  \u00b7  Defense ${kind.defense}  \u00b7  ${kind.points} pts`}`, { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 }, 0);
       this.label = this.text(f.x, f.y + f.h / 2 + 34, 'Swipe to turn the card over', { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 }, 1);
       this.timer = this.text(f.x, f.y + f.h / 2 + 58, '', { fontSize: '13px', color: '#cfc4f0', stroke: '#000000', strokeThickness: 3 }, 1);
       this.objects = [this.shade, this.card, this.info, this.tag, this.label, this.timer];
       this.strip = GB.HoloStrip.attach(scene, this.card, null, { faceKey: this.keyFor('face'), y: kind.holoY, depth: 15 });   // the panel's light pass, whenever the face shows (small and full screen)
       // Under a finger the card leans in 3D (both sides), and its face shines; the panel's light leans with it.
       this.tilt = GB.CardTilt ? GB.CardTilt.attach(scene, this.card) : null;
-      if (this.tilt) { if (this.strip.image) this.tilt.wrap(this.strip.image); this.objects.push(this.tilt.shine(this.keyFor('face'), kind.holoY), ...this.tilt.rainbow(this.keyFor('face'))); }
+      this.lights = [];
+      if (this.tilt) { if (this.strip.image) this.tilt.wrap(this.strip.image); this.lights = [this.tilt.shine(this.keyFor('face'), kind.holoY), ...this.tilt.rainbow(this.keyFor('face'))]; this.objects.push(...this.lights); }
+      // A wallet card's strip peels off (press and hold the round badge, drag right): the printed panel under it (cardPeel.js).
+      const prof = scene.bridge && scene.bridge.profile, copies = (prof && Array.isArray(prof.awardCards) ? prof.awardCards : []).filter(a => a.card === kind.id).sort((a, b) => a.edition - b.edition);
+      this.peel = GB.CardPeel ? GB.CardPeel.attach(scene, this.card, kind, { depth: 16, faceKey: this.keyFor('face'), onPeeled: key => this.peeled(key), fullScreen: () => this.state.u > 0.5, edition: copies[0] || null }) : null;
 
       this.shade.on('pointerdown', p => this.down(p));
       this.shade.on('pointermove', p => this.move(p));
@@ -177,6 +220,15 @@
       this.objects.push(this.hint);
     }
 
+    /** The finger hints go away without touching anything else: their own tweens stop, their pictures go, and the card is left alone. */
+    dropHints() {
+      const objs = (this.hintObjects || []).concat(this.pinchObjects || []);
+      objs.forEach(o => { if (o && o.scene) { this.scene.tweens.killTweensOf(o); o.destroy(); } });
+      (this.hintTweens || []).forEach(t => this.scene.tweens.killTweensOf(t));
+      this.hintObjects = []; this.pinchObjects = []; this.hintTweens = [];
+      this.objects = this.objects.filter(o => !objs.includes(o));
+    }
+
     clearHints() {
       (this.hintObjects || []).concat(this.pinchObjects || []).forEach(o => { if (o && o.scene) { this.scene.tweens.killTweensOf(o); o.destroy(); } });
       this.objects = this.objects.filter(o => o.scene);
@@ -195,7 +247,7 @@
       if (show && show.active && card.texture) {
         ghost = scene.add.image(card.x, card.y, card.texture.key).setDisplaySize(card.displayWidth, card.displayHeight).setAngle(card.angle).setDepth((card.depth || 14) + 0.5);
       }
-      this.glow = GB.CardBack.glisten(scene, card);
+      this.glow = this.originals ? GB.OriginalsBack.glisten(scene, card) : GB.CardBack.glisten(scene, card);
       if (!this.glow.active) { this.glow = null; if (ghost) ghost.destroy(); return; }
       this.show = null; this.fadeShow = show;
       if (ghost) {
@@ -265,6 +317,7 @@
     /** Turn the card over (dir = which way it tilts). Keeps the current size, and the card's own size when it lands. */
     flip(dir = 1) {
       if (this.busy || this.over) return;
+      this.dropHints();
       if (this.tilt) this.tilt.rest(true);
       this.clearGhost();
       const scene = this.scene, card = this.card, firstFlip = !this.turned;
@@ -409,6 +462,7 @@
     putBack() {
       const o = this.origin, scene = this.scene;
       if (this.busy || this.over) return;
+      if (this.peeledKey && this.side === 'face') { this.unpeel(() => this.putBack()); return; }   // the strip goes back on first (Madden)
       if (this.tilt) this.tilt.rest(true);
       this.clearGhost();
       if (!o || !GB.Motion.on(scene) || !this.card.scene) { this.fly(-1); return; }
@@ -432,6 +486,7 @@
     }
 
     close() {
+      if (this.peel) { this.peel.destroy(); this.peel = null; }
       if (this.over) return;
       this.over = true;
       const scene = this.scene;
@@ -485,7 +540,11 @@
     down(p) {
       if (this.over) return;
       this.armIdle();
+      if ((this.pinchObjects && this.pinchObjects.length) || (this.hintObjects && this.hintObjects.length)) this.dropHints();   // a touch ends the hints at once, so their fade can never catch a turn (Madden's test, Dec 25)
       this.pts[p.id] = { sx: p.x, sy: p.y, x: p.x, y: p.y, wx: p.worldX, wy: p.worldY, t: Date.now(), noSwipe: false };
+      if (this.peel && this.side === 'face' && !this.busy && !this.pinch && this.fingers().length === 1 && this.peel.grab(p.worldX, p.worldY)) {
+        this.pts[p.id].noSwipe = true; this.pts[p.id].peel = true; if (this.tilt) this.tilt.rest(true); return;   // this finger peels the strip
+      }
       if (this.fingers().length === 2 && !this.busy && (this.turned || this.side === 'face')) {
         this.fingers().forEach(f => { f.noSwipe = true; });
         this.scene.tweens.killTweensOf(this.state);
@@ -499,6 +558,7 @@
       const f = this.pts[p.id];
       if (!f) return;
       f.x = p.x; f.y = p.y; f.wx = p.worldX; f.wy = p.worldY;
+      if (f.peel) { this.peel.drag(p.worldX, p.worldY); return; }
       const nowT = Date.now(); (f.h = f.h || []).push([p.x, nowT]); while (f.h.length > 2 && nowT - f.h[0][1] > 120) f.h.shift();   // the last ~100 ms of the finger, for the flick speed
       if (this.pinch && this.fingers().length >= 2) {
         const ratio = this.spread() / this.pinch.d0, k = this.pinch.u0 >= 0.5 ? 2 : 1;
@@ -512,6 +572,7 @@
       const f = this.pts[p.id];
       if (!f) return;
       delete this.pts[p.id];
+      if (f.peel) { this.peel.release(); this.armIdle(); return; }
       this.followLight();
       this.armIdle();
       if (this.pinch) {   // a pinch ends when the first finger lifts: it settles on whichever end is nearer to where it was heading

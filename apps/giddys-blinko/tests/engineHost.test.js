@@ -856,3 +856,26 @@ test('the leaderboard keeps its last answer: offline it comes back marked with w
   assert.ok(JSON.parse(store.raw['giddys-blinko.engine.v1']).boards['blinko/points/all'], 'kept on the phone');
   await assert.rejects(host.options.leaderboard({ metric: 'points', period: 'week' }), 'never loaded: no standings to show');
 });
+
+test('LINK A WALLET follows the engine\'s NFT card switch: shown where /v1/me carries wallets, on any platform, hidden where it does not', async () => {
+  vm.runInThisContext(fs.readFileSync(path.join(root, 'src/walletLink.js'), 'utf8'), { filename: 'src/walletLink.js' });
+  const E = fakeEngine(); let on = true;
+  const base = E.fetch;
+  E.fetch = async (url, init) => {
+    const r = await base(url, init);
+    if (!/\/v1\/(me|players|auth\/)/.test(url) || !on) return r;
+    const body = await r.json();
+    const me = body.me || body;
+    if (me && me.profile) { me.wallets = []; me.walletCards = ['golden-giddy']; }
+    return { ok: r.ok, status: r.status, json: async () => body };
+  };
+  const { game, host } = make({ E, opts: { client: 'android' } });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  await host.api.refreshMe(); await settle();
+  assert.equal(game.profile.canWallet, false, 'a store app shows no LINK A WALLET yet (Mobile Wallet Adapter comes later); its testers get awards in their typed award wallet');
+  assert.equal(game.profile.cards['golden-giddy'], 1);
+  on = false; await host.api.refreshMe(); await settle();
+  assert.equal(game.profile.canWallet, false, 'switch off: no LINK A WALLET');
+  assert.equal(game.profile.cards['golden-giddy'], undefined, 'switch off: the card leaves the count');
+  assert.equal(game.profile.cards['golden-giddy'], undefined, 'and no wallet card in the count');
+});

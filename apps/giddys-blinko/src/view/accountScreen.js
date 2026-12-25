@@ -383,6 +383,19 @@
           buttons.push({ name: 'change-name', label: 'CHANGE MY NAME', on: false });
         }
         if (profile.canLink) buttons.push({ name: 'link-code', label: 'LINK ANOTHER APP', on: true, under: this.linkedLine(profile) });
+        if (profile.canWallet) {   // web only: cards held in the player's own wallet show in the collection (the host sends canWallet)
+          const w = (profile.wallets || [])[0];
+          buttons.push(w
+            ? { name: 'unlink-wallet', label: 'UNLINK WALLET', on: false, under: `Wallet ${GB.WalletLink ? GB.WalletLink.short(w) : w} is linked. Cards it holds show in your collection.` }
+            : { name: 'link-wallet', label: 'LINK A WALLET', on: false, under: 'Cards in your own wallet show in your collection. Signing costs nothing and moves nothing.' });
+        }
+        if (profile.canAwardWallet) {   // listed accounts only (the engine's award list): where Originals found in a round are sent
+          const a = profile.awardWallet;
+          buttons.push({ name: 'award-wallet', label: a ? 'CHANGE AWARD WALLET' : 'ADD AWARD WALLET', on: false, under: a ? `Originals you find go to ${GB.WalletLink ? GB.WalletLink.short(a) : a}.` : 'Originals you find in a round are sent to this wallet.' });
+        }
+        // test pages only (*.pages.dev): the player id, so it can go on the engine's award list
+        const testPage = typeof location !== 'undefined' && /\.pages\.dev$/.test(location.hostname || '');
+        if (testPage && profile.playerId && !profile.guest) buttons.push({ name: 'player-id', label: `PLAYER ID \u2026${String(profile.playerId).slice(-4)}  (TAP TO COPY)`, on: false });
         if (profile.canShareRank) buttons.push({ name: 'share-rank', label: 'SHARE MY RANK', on: false });   // the host draws the picture and opens the share sheet
         if (profile.canDelete) buttons.push({ name: 'delete-account', label: 'DELETE ACCOUNT', on: false });
         buttons.forEach((b, i) => {
