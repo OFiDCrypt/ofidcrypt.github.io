@@ -61,7 +61,7 @@
 
       // Card placeholders (used until a theme supplies the real card art) and the shared card back.
       const cardColors = { cardBahbreh: 0xf5e6c8, cardArmoured: 0x8d6e63, cardLaine: 0x3f51b5 };
-      GB.CONFIG.card.kinds.forEach(k => make(k.slot, 60, 90, g => g
+      GB.CONFIG.card.kinds.concat(GB.CONFIG.card.walletKinds || []).forEach(k => make(k.slot, 60, 90, g => g
         .fillStyle(0x111111).fillRoundedRect(0, 0, 60, 90, 6)
         .fillStyle(cardColors[k.slot] || 0xcccccc).fillRoundedRect(6, 6, 48, 60, 4)));
       make('cardBack', 214, 300, g => g

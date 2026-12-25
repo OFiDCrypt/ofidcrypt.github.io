@@ -407,6 +407,13 @@
         profile.stats = { rounds: g.rounds, wins: g.wins, losses: g.losses, bestTime: g.bestTime, bestScore: g.bestScore };
         profile.cards = g.cards && typeof g.cards === 'object' ? g.cards : {};
       }
+      // Cards a linked wallet holds (web only, Dec 25): owned while the wallet holds them, so they show in the collection as one copy.
+      if (Array.isArray(m.walletCards) && m.walletCards.length) {
+        profile.cards = Object.assign({}, profile.cards || {});
+        m.walletCards.forEach(id => { profile.cards[id] = Math.max(+profile.cards[id] || 0, 1); });
+      }
+      profile.canWallet = client === 'web' && Array.isArray(m.wallets) && !!GB.WalletLink;   // LINK A WALLET in the Account drawer
+      profile.wallets = Array.isArray(m.wallets) ? m.wallets.map(w => w.address) : [];
       profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToAnotherApp(m);
       profile.linkedApps = linkedNames(m);   // "Linked: Giddy's Blinko · Trip Sheet" under LINK ANOTHER APP
       profile.canShareRank = true;           // SHARE MY RANK (shareRank below)
@@ -882,12 +889,47 @@
       else if (name === 'clear-phone') { clearPhone(); return true; }
       else if (name === 'save-progress' && accountsUrl) { emailSignIn(); return true; }
       else if (name === 'pick-name') { pickName(); return true; }
+      else if (name === 'link-wallet') { linkWallet(); return true; }
+      else if (name === 'unlink-wallet') { unlinkWallet(); return true; }
       else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
       else if (name === 'change-name') { changeName(); return true; }
       else if (name === 'share-rank') { shareRank(data); return true; }
       else if (name === 'unlock-theme' || name === 'unlock-character') { unlock(data); return true; }
       else if (name === 'theme-selected') chosen(data);
       return chained ? chained(name, data) === true : false;
+    }
+
+    // ---- link a wallet (web only, src/walletLink.js): the player's own wallet app signs a one-time message; no key ever leaves it ----
+
+    async function linkWallet() {
+      const W = GB.WalletLink;
+      if (!W || client !== 'web') return;
+      const list = W.wallets();
+      if (!list.length) {
+        await ui.show({ title: 'No wallet found', body: 'Open Giddy\u2019s Blinko in your Solana wallet app\u2019s browser, or add a Solana wallet to this browser, then try again.' });
+        return;
+      }
+      const wallet = list[0];
+      const name = String(wallet.name || 'Your wallet');
+      if (!(await ui.confirm({ title: 'Link your wallet?', body: `${name} will ask you to sign a short message. Signing only proves the wallet is yours: it costs nothing and moves nothing. Cards it holds then show in your collection.`, ok: 'SIGN IN ' + name.toUpperCase(), cancel: 'NOT NOW' }))) return;
+      try {
+        const ans = await W.link(wallet, (method, path, body) => request(method, path, body));
+        if (ans && ans.me) apply(ans.me);
+        const got = ans && ans.me && Array.isArray(ans.me.walletCards) ? ans.me.walletCards.length : 0;
+        await ui.show({ title: 'Wallet linked', body: got ? 'Cards from your wallet are in your collection now.' : 'Your wallet is linked. Cards it holds will show in your collection.' });
+      } catch (e) {
+        const declined = e && (e.code === 4001 || /reject|declin|cancel/i.test(String(e.message || '')));
+        if (declined) return;
+        await ui.show({ title: 'Not linked', body: e && e.status === 0 ? 'No connection. Try again when you are online.' : 'The wallet could not be linked. Try again in a moment.' });
+      }
+    }
+
+    async function unlinkWallet() {
+      const W = GB.WalletLink, addr = me && Array.isArray(me.wallets) && me.wallets[0] ? me.wallets[0].address : null;
+      if (!W || !addr) return;
+      if (!(await ui.confirm({ title: 'Unlink this wallet?', body: `Wallet ${W.short(addr)} stays yours. Cards it holds leave your collection here until you link it again.`, ok: 'UNLINK', cancel: 'KEEP IT' }))) return;
+      try { const ans = await request('DELETE', `/v1/me/wallets/${encodeURIComponent(addr)}`); if (ans && ans.me) apply(ans.me); }
+      catch (e) { await ui.show({ title: 'Not unlinked', body: 'Try again in a moment.' }); }
     }
 
     const BOARD_ROWS_KEPT = 8;   // the rows the leaderboard screen shows: kept per board, metric and period for offline

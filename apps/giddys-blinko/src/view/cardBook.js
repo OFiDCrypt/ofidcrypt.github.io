@@ -11,9 +11,12 @@
   const TAP_PX = 10;   // a touch that moves less than this is a tap on a card; more is a swipe (it never opens a card)
 
   /** The collections in drawer order, each with its cards: [{ id, name, kinds }]. A card with no (or an unknown) collection goes on the first page. */
-  GB.cardPages = () => {
+  GB.cardPages = owned => {
     const c = GB.CONFIG.card, list = (c.collections && c.collections.length ? c.collections : [{ id: '', name: '' }]).map(col => ({ ...col, kinds: [] }));
     c.kinds.forEach(k => (list.find(p => p.id === k.collection) || list[0]).kinds.push(k));
+    // Wallet cards (web only): their page shows only for a player whose linked wallet holds one, with just the cards they hold.
+    const held = (c.walletKinds || []).filter(k => owned && owned[k.id] > 0);
+    if (held.length) list.push({ ...(c.walletCollection || { id: 'originals', name: 'Originals' }), kinds: held, wallet: true });
     return list.filter(p => p.kinds.length);
   };
 
@@ -69,7 +72,7 @@
     /** owned = { cardId: count }; unseen = { cardId: how many of them are new since the last visit }. Rebuilds the screen each time it opens so counts are current. */
     show(theme, owned, unseen = {}) {
       const { width } = GB.CONFIG;
-      this.pages = GB.cardPages();
+      this.pages = GB.cardPages(owned);
       if (!this.isOpen) this.page = this.firstNewPage(owned, unseen);   // opening: the page with new cards on it, else the first
       this.page = Math.min(this.page, this.pages.length - 1);
       const pg = this.pages[this.page], kinds = pg.kinds, many = this.pages.length > 1;
