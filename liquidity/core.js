@@ -96,16 +96,36 @@
   // or re-laid out, and panels that toggle the class need no change. core.css adds the html side (overflow, overscroll).
   {
     const locked = () => document.body.classList.contains("is-locked");
-    // Is there something between the touch and the page that can scroll on its own?
-    const canScroll = (t) => {
+    // The nearest thing between the touch and the page that can scroll on its own along this axis
+    const scroller = (t, axis) => {
       for (let el = t instanceof Element ? t : t?.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
         const s = getComputedStyle(el);
-        if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) return true;
-        if (/(auto|scroll)/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 1) return true;
+        if (axis === "y" && /(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) return el;
+        if (axis === "x" && /(auto|scroll)/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 1) return el;
       }
-      return false;
+      return null;
     };
-    const hold = (e) => { if (locked() && e.cancelable && !canScroll(e.target)) e.preventDefault(); };
+    // A finger may scroll such a thing, but not past its ends: there an iPhone hands the rest of the move to the page
+    // (with the keyboard up it slides the whole view, which is the chat's flicker), so at an end the move is held too.
+    let lastX = 0, lastY = 0; // where the finger was at its last move (the direction is this move's, not the whole swipe's)
+    document.addEventListener("touchstart", (e) => { const t = e.touches[0]; if (t) { lastX = t.clientX; lastY = t.clientY; } }, { passive: true });
+    const hold = (e) => {
+      if (!locked() || !e.cancelable) return;
+      let dx, dy;
+      if (e.type === "wheel") { dx = -e.deltaX; dy = -e.deltaY; } // same sign as a finger: positive = content moves down
+      else {
+        const t = e.touches[0]; if (!t) return;
+        dx = t.clientX - lastX; dy = t.clientY - lastY; lastX = t.clientX; lastY = t.clientY;
+        if (!dx && !dy) return;
+      }
+      const axis = Math.abs(dy) >= Math.abs(dx) ? "y" : "x";
+      const el = scroller(e.target, axis);
+      if (!el) { e.preventDefault(); return; }
+      const d = axis === "y" ? dy : dx;
+      const pos = axis === "y" ? el.scrollTop : el.scrollLeft;
+      const end = axis === "y" ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+      if ((d > 0 && pos <= 0) || (d < 0 && pos >= end - 1)) e.preventDefault(); // already at that end
+    };
     document.addEventListener("touchmove", hold, { passive: false });
     document.addEventListener("wheel", hold, { passive: false });
   }

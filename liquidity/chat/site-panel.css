@@ -1,5 +1,6 @@
-/* Ask Giddy, the website's panel (liquidity/chat/site-panel.js). The drawer itself is .tabs-drawer in liquidity/tabs.css. */
-.askg { display: flex; flex-direction: column; height: min(62vh, 520px); padding-bottom: 12px; bottom: calc(var(--tabs-h, 0px) + var(--lift, 0px)); }
+/* Ask Giddy, the website's panel (liquidity/chat/site-panel.js). The drawer itself is .tabs-drawer in liquidity/tabs.css.
+   --lift and --room are set by the keyboard pin (liquidity/chat/keyboard-pin.js) while a keyboard is up. */
+.askg { display: flex; flex-direction: column; height: min(62vh, 520px, var(--room, 100vh)); padding-bottom: 12px; bottom: calc(var(--tabs-h, 0px) + var(--lift, 0px)); }
 /* Header: "💬 Ask Giddy" in the middle, the Online dot on the right, no close button (the line, the shade, a swipe down
    or the chat button close it). The empty left column matches the right one so the title stays centred. */
 .askg header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 0 0 10px; cursor: grab; user-select: none; -webkit-user-select: none; }

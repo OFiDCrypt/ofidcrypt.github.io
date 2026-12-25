@@ -10,15 +10,34 @@ const W = 390, H = 844;
 const lines = [];
 const note = (s) => { lines.push(s); console.log(s); };
 
-async function phone(browser, base) {
+async function phone(browser, base, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: "dark" });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => note("FAIL page error: " + e.message));
   await page.route("**/*", (r) => {
     const u = new URL(r.request().url());
     if (u.hostname === "localhost") return r.continue();
-    if (u.pathname.endsWith("/api/chat/config")) return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"success":true,"open":true}' });
+    const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "GET, POST, OPTIONS" };
+    if (u.pathname.endsWith("/api/chat/config")) return r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: '{"success":true,"open":true}' });
+    if (u.pathname.endsWith("/api/chat") && r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+    if (u.pathname.endsWith("/api/chat")) return r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ success: true,
+      reply: "You can browse Giddys Shop now. For orders, email hello@giddys.ca. For business, me@ofidcrypt.com. (Test answer from a stand-in; fake@giddys.ca stays plain.)",
+      links: [{ label: "Giddys Shop", url: "https://shop.giddys.ca/" }] }) });
     return r.abort();
+  });
+  if (opts.keyboard) await page.addInitScript(() => {
+    // A stand-in visual viewport, so a keyboard can be "opened": __kb(hidden px at the bottom, how far the view has slid down)
+    const real = window.visualViewport;
+    const fake = new EventTarget();
+    let hidden = 0, top = 0;
+    Object.defineProperties(fake, {
+      height: { get: () => innerHeight - hidden }, width: { get: () => innerWidth },
+      offsetTop: { get: () => top }, offsetLeft: { get: () => 0 }, scale: { get: () => 1 },
+      pageTop: { get: () => scrollY + top }, pageLeft: { get: () => 0 },
+    });
+    Object.defineProperty(window, "visualViewport", { get: () => fake });
+    window.__kb = (h, t = 0) => { hidden = h; top = t; fake.dispatchEvent(new Event("resize")); fake.dispatchEvent(new Event("scroll")); };
+    void real;
   });
   const cdp = await ctx.newCDPSession(page);
   const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
@@ -118,6 +137,48 @@ const heldShare = (page) => page.evaluate(() => { const h = window.__held; windo
     await page.swipe(W / 2, 80, 20);
     note(`${(await page.evaluate(() => scrollY)) === yb ? "ok" : "FAIL"} product sheet open: page behind stayed (${await heldShare(page)} held)`);
     await page.screenshot({ path: `${OUT}/4-product-sheet-open.png` });
+  }
+
+  // 7. emails in an answer become mail buttons beside the link buttons (the answer comes from a stand-in server)
+  {
+    const p2 = await phone(browser, AFTER, { keyboard: true });
+    await tapAt(p2, ".tabs [data-ask-giddy]");
+    await p2.waitForTimeout(900);
+    await tapAt(p2, ".askg-form input");
+    await p2.keyboard.type("How do I order?");
+    await p2.keyboard.press("Enter");
+    await p2.waitForTimeout(6000);
+    const hrefs = await p2.$$eval(".askg-links a", (as) => as.map((a) => a.getAttribute("href")));
+    note(`${hrefs.includes("mailto:hello@giddys.ca") && hrefs.includes("mailto:me@ofidcrypt.com") && hrefs.includes("https://shop.giddys.ca/") && !hrefs.some((h) => h.includes("fake")) ? "ok" : "FAIL"} answer buttons: ${hrefs.join(", ")}`);
+    await p2.evaluate(() => document.activeElement.blur());
+    await p2.waitForTimeout(300);
+    await p2.screenshot({ path: `${OUT}/5-email-and-link-buttons.png` });
+
+    // 8. keyboard up (stand-in): the drawer sits right on top of it and fits the space left, frame by frame as the view slides
+    const n = await box(p2, ".tabs");
+    await tapAt(p2, ".askg-form input");
+    await p2.waitForTimeout(300);
+    await p2.evaluate(() => window.__kb(336, 0));
+    await p2.waitForTimeout(120);
+    let d = await box(p2, ".askg");
+    const seenBottom = H - 336;
+    note(`${Math.abs(d.bottom - seenBottom) <= 2 && d.top >= 0 ? "ok" : "FAIL"} keyboard up: drawer bottom ${d.bottom} on the keyboard's top ${seenBottom}; drawer top ${d.top}`);
+    await p2.screenshot({ path: `${OUT}/6-keyboard-up-drawer-on-top.png` });
+    for (const t of [40, 90, 140]) { await p2.evaluate((t) => window.__kb(336, t), t); await p2.waitForTimeout(40); }
+    d = await box(p2, ".askg");
+    note(`${Math.abs(d.bottom - (seenBottom + 140)) <= 2 && d.top >= 140 ? "ok" : "FAIL"} view slid 140 px down the page: drawer followed (bottom ${d.bottom}, top ${d.top})`);
+    await p2.evaluate(() => window.__kb(0, 0));
+    await p2.evaluate(() => document.activeElement.blur());
+    await p2.waitForTimeout(200);
+    d = await box(p2, ".askg");
+    note(`${Math.abs(d.bottom - n.top) <= 2 ? "ok" : "FAIL"} keyboard down: drawer back on the nav (${d.bottom} vs ${n.top})`);
+    // 9. at the top of the messages, pulling down is held (an iPhone would hand that pull to the page)
+    await p2.$eval(".askg-log", (e) => { for (let i = 0; i < 20; i++) { const b = document.createElement("div"); b.className = "askg-b"; b.textContent = "Line " + i; e.append(b); } e.scrollTop = 0; });
+    const lg = await box(p2, ".askg-log");
+    await heldShare(p2);
+    await p2.swipe(W / 2, lg.top + 40, lg.top + 200);
+    note(`top of the messages, pulling down: ${await heldShare(p2)} moves held`);
+    await p2.close();
   }
 
   fs.writeFileSync(`${OUT}/result.txt`, lines.join("\n") + "\n");
