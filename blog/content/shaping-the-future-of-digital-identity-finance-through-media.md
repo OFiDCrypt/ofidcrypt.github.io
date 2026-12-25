@@ -16,7 +16,7 @@ Our work bridges the gap between traditional finance and the emerging blockchain
 
 Internet browsers are no longer just tools for accessing information; they are evolving into extensions of digital wallets. Imagine browsing your favorite websites, chatting with friends, and making purchases—all without leaving a single app or desktop browser. Our site partner, **Hvr Browser**, is a perfect example of how the future of online browsing will integrate finance seamlessly.
 
-The wallets we promote, like **Phantom**
+The wallets we promote, like **Solflare**
 
 Wallet, do not just store cryptocurrencies. They have built-in social capabilities and browsers, unlocking an entirely new layer of digital interactions that traditional banking systems cannot match.
 

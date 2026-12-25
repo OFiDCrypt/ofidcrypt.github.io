@@ -73,7 +73,7 @@ export const PAGES = {
   'promote/client-directory.html': 'ofidcrypt',
   'docs/privacy-policy.html': 'ofidcrypt',
   '404.html': ['ofidcrypt', 'giddys'],
-  // Team 1's page: footer only, on Madden's word (Dec 23, 19:10 UTC); its wallet code, Phantom and Privy parts untouched.
+  // Team 1's page: footer only, on Madden's word (Dec 23, 19:10 UTC); its wallet code untouched.
   'wallet.html': 'giddys',
   // Team 1's page: footer only, on Madden's word (Dec 24, 20:32 UTC: "Some pages still have old footer"); the shop
   // body, cart, tab bar and scripts untouched.

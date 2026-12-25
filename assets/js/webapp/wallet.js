@@ -12,6 +12,14 @@ let connectedWallet = null;
 window.connectedWallet = null;
 let connectionMethod = null;
 let latestPrices = {};
+let latestChanges = {};   // 24 h change in percent per symbol, or null when no price source has one
+let latestBalances = {};  // token amounts as numbers (the page shows big ones shortened, e.g. 1.20M)
+
+// One list of the wallet page's tokens; COMMUNITY_TOKENS are the ONE KIN rows, CARD_TOKENS the large cards
+const COMMUNITY_TOKENS = ['ONE', 'KIN', 'DOBBY', 'MYLO', 'DUNO', 'CPT', 'SINU'];
+const CARD_TOKENS = ['EXPB', 'GIDDY', 'CADG'];
+const WALLET_TOKENS = ['SOL', 'USDC', ...CARD_TOKENS, ...COMMUNITY_TOKENS];
+const balanceOf = (symbol) => latestBalances[symbol] || 0;
 let currentLockBaseQuantity = 0;
 
 // ====================== UI HELPERS ======================
@@ -150,6 +158,8 @@ function toggleWorldwideCurrencies() {
 ofidWallet.on('change', ({ address, walletName }) => {
     if (address) setWalletState(true, address, walletName);
     else if (connectedWallet) setWalletState(false);
+    // Export my key: only for a wallet made by signing in (Google, Apple, email)
+    document.getElementById('exportKeyOption')?.classList.toggle('hidden', !ofidWallet.canExportKey);
 });
 
 // Re-draw the wallet list if the chooser is open when a wallet appears
@@ -244,13 +254,12 @@ function changeCurrency(newCurrency) {
 function updateCardValuePlaceholders() {
     const symbolChar = getCurrencySymbol(currentCurrency);
 
-    ['EXPB', 'GIDDY'].forEach(sym => {
+    CARD_TOKENS.forEach(sym => {
         const el = document.getElementById(`value-${sym}`);
         if (el) el.innerHTML = `${symbolChar}0.00`;
     });
 
-    const communitySymbols = ['SOL', 'USDC', 'ONE', 'KIN', 'DOBBY', 'MYLO', 'DUNO', 'CPT', 'SINU'];
-    communitySymbols.forEach(sym => {
+    ['SOL', 'USDC', ...COMMUNITY_TOKENS].forEach(sym => {
         const el = document.getElementById(`value-${sym}`);
         if (el) {
             el.innerHTML = `${symbolChar}0.00 <span class="text-base">${currentCurrency}</span>`;
@@ -259,8 +268,7 @@ function updateCardValuePlaceholders() {
 }
 
 function updateCommunityCurrencyLabels() {
-    const symbols = ['ONE', 'KIN', 'DOBBY', 'MYLO', 'DUNO', 'CPT', 'SINU'];
-    symbols.forEach(sym => {
+    COMMUNITY_TOKENS.forEach(sym => {
         const el = document.getElementById(`price-currency-${sym}`);
         if (el) el.textContent = currentCurrency;
     });
@@ -268,9 +276,11 @@ function updateCommunityCurrencyLabels() {
 
 // ====================== UPDATE PRICE DISPLAYS ======================
 function updateAllPriceDisplays() {
-    const symbols = ['SOL', 'USDC', 'EXPB', 'GIDDY', 'ONE', 'KIN', 'DOBBY', 'MYLO', 'DUNO', 'CPT', 'SINU'];
+    const rate = getConversionRate(currentCurrency);
+    const symbolChar = getCurrencySymbol(currentCurrency);
 
-    symbols.forEach(symbol => {
+    WALLET_TOKENS.forEach(symbol => {
+        renderChange(symbol);
         const priceEl = document.getElementById(`price-${symbol}`);
         if (!priceEl) return;
 
@@ -280,15 +290,8 @@ function updateAllPriceDisplays() {
             return;
         }
 
-        const rate = getConversionRate(currentCurrency);
-        const displayPrice = usdPrice * rate;
-        const symbolChar = getCurrencySymbol(currentCurrency);
-
-        let priceStr = (symbol === 'ONE' || symbol === 'GIDDY' || symbol === 'SOL')
-            ? displayPrice.toFixed(2)
-            : displayPrice.toFixed(6);
-
-        if (symbol === 'EXPB' || symbol === 'GIDDY') {
+        const priceStr = formatPrice(usdPrice * rate);
+        if (CARD_TOKENS.includes(symbol)) {
             priceEl.innerHTML = `
                 <span class="block">${symbolChar}${priceStr}</span>
                 <span class="text-sm text-zinc-500 font-medium tracking-widest">${currentCurrency}</span>
@@ -297,6 +300,32 @@ function updateAllPriceDisplays() {
             priceEl.innerText = `${symbolChar}${priceStr}`;
         }
     });
+}
+
+// Whole cents from a cent up; smaller prices with 3 significant digits written out in full
+// (DUNO's 0.0000000741 rather than 0.000000)
+function formatPrice(value) {
+    if (value >= 1) return value.toFixed(2);
+    if (value >= 0.01) return value.toFixed(4);
+    return value.toFixed(Math.min(20, 2 - Math.floor(Math.log10(value))));
+}
+
+// The 24 h change beside each price: green when up, red when down, a dash when no source has one
+function renderChange(symbol) {
+    const el = document.getElementById(`change-${symbol}`);
+    if (!el) return;
+    const change = latestChanges[symbol];
+    el.classList.remove('up', 'down');
+    if (typeof change !== 'number') {
+        el.textContent = '–';
+        el.title = 'No 24 h change from the price sources yet';
+        return;
+    }
+    const shown = Number(change.toFixed(2)) || 0; // so a tiny drop reads 0.00%, not -0.00%
+    el.textContent = `${shown > 0 ? '+' : ''}${shown.toFixed(2)}%`;
+    el.title = 'Change in the last 24 hours';
+    if (shown > 0) el.classList.add('up');
+    else if (shown < 0) el.classList.add('down');
 }
 
 // ====================== BASIC PAGE FUNCTIONS ======================
@@ -432,10 +461,10 @@ window.toggleAddressMode = function () {
 
 // ====================== CENTRALIZED WALLET STATE + CLEAR LOGIC ======================
 function clearBalancesOnDisconnect() {
-    const allTokens = ['SOL', 'USDC', 'EXPB', 'GIDDY', 'ONE', 'KIN', 'DOBBY', 'MYLO', 'DUNO', 'CPT', 'SINU'];
     const symbolChar = getCurrencySymbol(currentCurrency);
+    latestBalances = {};
 
-    allTokens.forEach(sym => {
+    WALLET_TOKENS.forEach(sym => {
         const qtyEl = document.getElementById(`qty-${sym}`);
         const valueEl = document.getElementById(`value-${sym}`);
 
@@ -522,6 +551,12 @@ function escapeHtml(text) {
 
 const choiceBtnClass = 'w-full flex items-center justify-center gap-3 px-6 py-4 mb-3 text-white font-semibold rounded-2xl transition-all text-lg';
 
+// Sign-in button marks: Google's own "G" (Google's sign-in branding) and a plain envelope for email
+const SIGN_IN_ICONS = {
+    google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+    email: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>',
+};
+
 function renderWalletChoices() {
     const list = document.getElementById('wallet-choice-list');
     const getList = document.getElementById('get-wallet-list');
@@ -539,7 +574,8 @@ function renderWalletChoices() {
             list.appendChild(btn);
         });
         if (!wallets.length) {
-            list.innerHTML = '<p class="text-zinc-400 text-sm mb-4">No wallet app found in this browser.</p>';
+            // With sign-in on offer, the empty list needs no words of its own
+            if (!ofidWallet.signInMethods.length) list.innerHTML = '<p>No wallet app found in this browser.</p>';
             if (isMobileDevice()) {
                 ofidWallet.openInAppLinks().forEach((a) => {
                     const link = document.createElement('a');
@@ -550,6 +586,21 @@ function renderWalletChoices() {
                 });
             }
         }
+    }
+
+    // No wallet app: sign in with Google or email (SIGN_IN in assets/js/wallet/config.js)
+    const signInList = document.getElementById('sign-in-list');
+    if (signInList) {
+        signInList.innerHTML = '';
+        ofidWallet.signInMethods.forEach((m) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'signin-btn';
+            btn.innerHTML = `${SIGN_IN_ICONS[m.id] || ''}<span>${escapeHtml(m.label)}</span>`;
+            btn.onclick = () => signInWallet(m.id);
+            signInList.appendChild(btn);
+        });
+        signInList.classList.toggle('hidden', !ofidWallet.signInMethods.length);
     }
 
     if (getList) {
@@ -661,8 +712,6 @@ async function connectWallet(walletName) {
     // The same button disconnects when a wallet is live
     if (!walletName && ofidWallet.address) return disconnectWallet();
 
-    if (window.__isConnecting) return;
-
     const wallets = ofidWallet.listWallets();
     if (!walletName) {
         if (wallets.length === 1) walletName = wallets[0].name;
@@ -671,14 +720,37 @@ async function connectWallet(walletName) {
         else { window.location.href = '/wallet.html'; return; }
     }
 
+    return runConnect(walletName, () => ofidWallet.connect(walletName));
+}
+
+// ====================== SIGN IN (no wallet app) ======================
+// Google, Apple or email; the sign-in provider makes the person a wallet of their own
+function signInWallet(methodId) {
+    return runConnect('your wallet', () => ofidWallet.signIn(methodId));
+}
+
+async function exportWalletKey() {
+    const dropdown = document.getElementById('walletDropdown');
+    if (dropdown) dropdown.classList.add('hidden');
+    try {
+        await ofidWallet.exportKey();
+    } catch (err) {
+        console.error('Export failed:', err);
+        alert('Could not open the key export. Please sign in again and try once more.');
+    }
+}
+
+// One connect at a time, with the same message when it fails
+async function runConnect(label, start) {
+    if (window.__isConnecting) return;
     window.__isConnecting = true;
     try {
         closeCreateSignInModal();
-        await ofidWallet.connect(walletName);
+        await start();
     } catch (err) {
         console.error('Connect failed:', err);
         const msg = (err?.message || '').toLowerCase();
-        if (!msg.includes('reject') && !msg.includes('cancel')) alert(`Could not connect ${walletName}. Please open your wallet app and try again.`);
+        if (!msg.includes('reject') && !msg.includes('cancel')) alert(`Could not connect ${label}. Please try again.`);
         showAddWalletPrompt();
     } finally {
         setTimeout(() => { window.__isConnecting = false; }, 500);
@@ -714,8 +786,6 @@ function updateStatus(text, colorClass = "text-purple-400") {
 }
 
 // ====================== PRICE FETCH ======================
-const TARGET_SYMBOLS = ['SOL', 'USDC', 'EXPB', 'GIDDY', 'ONE', 'KIN', 'DOBBY', 'MYLO', 'DUNO', 'CPT', 'SINU'];
-
 async function fetchTokenPrices() {
     console.log("📊 [PriceFetch] Starting fetch...");
     try {
@@ -725,10 +795,11 @@ async function fetchTokenPrices() {
 
         console.log("✅ [PriceFetch] Data received, updating cache...");
 
-        TARGET_SYMBOLS.forEach(symbol => {
-            if (dataMatrix[symbol]?.price != null) {
-                latestPrices[symbol] = dataMatrix[symbol].price;
-            }
+        WALLET_TOKENS.forEach(symbol => {
+            const entry = dataMatrix[symbol];
+            if (!entry) return;
+            if (entry.price != null) latestPrices[symbol] = entry.price;
+            latestChanges[symbol] = Number.isFinite(entry.change24h) ? entry.change24h : null;
         });
 
         updateAllPriceDisplays();
@@ -779,15 +850,15 @@ async function updateWalletBalances(isSilent = false) {
         }
 
         let totalValueUSD = 0;
-        TARGET_SYMBOLS.forEach(sym => {
+        WALLET_TOKENS.forEach(sym => {
             const qtyEl = document.getElementById(`qty-${sym}`);
             const valueEl = document.getElementById(`value-${sym}`);
-            const rawQty = parseFloat(String(balances[sym] || 0).replace(/,/g, ''));
+            const rawQty = parseFloat(String(balances[sym] || 0).replace(/,/g, '')) || 0;
             const usdValue = rawQty * (latestPrices[sym] || 0);
+            latestBalances[sym] = rawQty;
 
             if (qtyEl) {
-                const communityTokens = ['ONE', 'KIN', 'DOBBY', 'MYLO', 'DUNO', 'CPT', 'SINU'];
-                qtyEl.textContent = (communityTokens.includes(sym) && rawQty >= 1000) ? formatLargeNumber(rawQty) : (rawQty > 0 ? rawQty.toLocaleString() : "0");
+                qtyEl.textContent = (COMMUNITY_TOKENS.includes(sym) && rawQty >= 1000) ? formatLargeNumber(rawQty) : (rawQty > 0 ? rawQty.toLocaleString() : "0");
             }
             if (valueEl) valueEl.innerHTML = `${getCurrencySymbol(currentCurrency)}${(usdValue * getConversionRate(currentCurrency)).toFixed(2)}`;
             totalValueUSD += usdValue;
@@ -838,7 +909,7 @@ function openValueLockModal(mode = 'expb') {
         // Dynamic image for Bouncy Ball (lock)
         if (rightImage) rightImage.src = "assets/images/webp/duality-lock.webp";
 
-        currentLockBaseQty = parseFloat(document.getElementById('qty-EXPB')?.textContent?.replace(/[^0-9.]/g, '') || '0');
+        currentLockBaseQty = balanceOf('EXPB');
         currentLockBaseValueUSD = parseFloat(document.getElementById('value-EXPB')?.textContent?.replace(/[^0-9.]/g, '') || '0')
             / getConversionRate(currentCurrency);
 
@@ -855,7 +926,7 @@ function openValueLockModal(mode = 'expb') {
         // Dynamic image for GIDDY (unlock)
         if (rightImage) rightImage.src = "assets/images/webp/duality-unlock.webp";
 
-        currentLockBaseQty = parseFloat(document.getElementById('qty-GIDDY')?.textContent?.replace(/[^0-9.]/g, '') || '0');
+        currentLockBaseQty = balanceOf('GIDDY');
         currentLockBaseValueUSD = parseFloat(document.getElementById('value-GIDDY')?.textContent?.replace(/[^0-9.]/g, '') || '0')
             / getConversionRate(currentCurrency);
     }
@@ -924,7 +995,6 @@ let currentSwapBaseQty = 0;
 let currentSwapToken = null;
 let currentSwapDirection = 'sell';
 
-const balanceOf = (symbol) => parseFloat(document.getElementById(`qty-${symbol}`)?.textContent?.replace(/[^0-9.]/g, '') || 0);
 
 function setCommunitySwapDirection(direction) {
     currentSwapDirection = direction;
@@ -961,7 +1031,7 @@ function openGiddySwapModal(mode = 'buy', token = null) {
         if (fiftyBtn) fiftyBtn.classList.add('active');
 
     } else if (mode === 'buy' || mode === 'expb-buy' || mode === 'sell-sol') {
-        currentSwapBaseQty = parseFloat(document.getElementById('qty-SOL')?.textContent?.replace(/[^0-9.]/g, '') || 0);
+        currentSwapBaseQty = balanceOf('SOL');
         buySection.classList.remove('dimmed');
         sellSection.classList.add('dimmed');
 
@@ -977,7 +1047,7 @@ function openGiddySwapModal(mode = 'buy', token = null) {
         if (fiftyBtn) fiftyBtn.classList.add('active');
 
     } else if (mode === 'usdc-buy') {
-        currentSwapBaseQty = parseFloat(document.getElementById('qty-GIDDY')?.textContent?.replace(/[^0-9.]/g, '') || 0);
+        currentSwapBaseQty = balanceOf('GIDDY');
         buySection.classList.add('dimmed');
         sellSection.classList.remove('dimmed');
 
@@ -1149,8 +1219,8 @@ async function confirmValueLock() {
     if (activeLock) percent = parseInt(activeLock.textContent);
     else if (activeSwitch) percent = parseInt(activeSwitch.textContent);
 
-    const baseQty = currentLockBaseQty || parseFloat(document.getElementById(`qty-${currentLockToken.toUpperCase()}`)?.textContent?.replace(/[^0-9.]/g, '') || 0);
-    const rawAmount = Math.floor(baseQty * (percent / 100) * 1_000_000);
+    const baseQty = currentLockBaseQty || balanceOf(currentLockToken.toUpperCase());
+    const amount = baseQty * (percent / 100);
 
     closeValueLockModal();
 
@@ -1159,20 +1229,15 @@ async function confirmValueLock() {
         return;
     }
 
-    if (typeof performUltraSwap !== 'function') {
+    if (typeof swapTokens !== 'function') {
         alert("Swap engine not ready. Please refresh the page.");
         return;
     }
 
     try {
-        const inputMint = currentLockToken === 'giddy'
-            ? "8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z"
-            : "GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump";
-        const outputMint = currentLockToken === 'giddy'
-            ? "GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump"
-            : "8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z";
-
-        const result = await performUltraSwap(inputMint, outputMint, rawAmount);
+        // Lock: eXPB to GIDDY. Unlock: GIDDY to eXPB.
+        const [from, to] = currentLockToken === 'giddy' ? ['GIDDY', 'EXPB'] : ['EXPB', 'GIDDY'];
+        const result = await swapTokens(from, to, amount);
         showTxSuccess(result);
 
         setTimeout(() => { if (connectedWallet) updateWalletBalances(); }, 1500);
@@ -1192,7 +1257,7 @@ async function confirmGiddySwap() {
         return;
     }
 
-    if (typeof performUltraSwap !== 'function') {
+    if (typeof swapTokens !== 'function') {
         alert("Swap engine not ready. Please refresh the page.");
         return;
     }
@@ -1202,7 +1267,7 @@ async function confirmGiddySwap() {
 
     if (currentSwapMode === 'community') return confirmCommunitySwap(percent);
 
-    let baseQty = currentSwapBaseQty || parseFloat(document.getElementById('qty-SOL')?.textContent?.replace(/[^0-9.]/g, '') || 0);
+    let baseQty = currentSwapBaseQty || balanceOf('SOL');
     let swapAmount = baseQty * (percent / 100);
 
     if (percent === 100) {
@@ -1214,28 +1279,17 @@ async function confirmGiddySwap() {
         }
     }
 
-    const multiplier = (currentSwapMode === 'usdc-buy') ? 1_000_000 : 1_000_000_000;
-    let rawAmount = Math.floor(swapAmount * multiplier);
-
-    if (rawAmount < 1) {
+    if (swapAmount <= 0) {
         alert("The resulting swap amount is too small. Please try a larger percentage.");
         return;
     }
 
-    console.log(`[Swap Debug] Mode:${currentSwapMode} | Percent:${percent}% | Base:${baseQty.toFixed(6)} | Final:${swapAmount.toFixed(6)} | Raw:${rawAmount}`);
-
     closeGiddySwapModal();
 
     try {
-        let inputMint = "So11111111111111111111111111111111111111112";
-        let outputMint = "GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump";
-
-        if (currentSwapMode === 'usdc-buy') {
-            inputMint = "8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z";
-            outputMint = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
-        }
-
-        const result = await performUltraSwap(inputMint, outputMint, rawAmount);
+        // USDC buy: GIDDY to USDC. Every other mode here: SOL to eXPB.
+        const [from, to] = currentSwapMode === 'usdc-buy' ? ['GIDDY', 'USDC'] : ['SOL', 'EXPB'];
+        const result = await swapTokens(from, to, swapAmount);
         showTxSuccess(result);
 
         setTimeout(() => { if (connectedWallet) updateWalletBalances(); }, 2500);
@@ -1492,7 +1546,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ====================== EXPOSE ALL FUNCTIONS TO WINDOW ======================
 window.connectWallet = connectWallet;
-window.handlePhantomConnect = connectWallet; // old name, kept so any missed button still works
+window.exportWalletKey = exportWalletKey;
 window.disconnectWallet = disconnectWallet;
 
 window.openModal = openModal;

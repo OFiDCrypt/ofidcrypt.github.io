@@ -69,7 +69,7 @@ The site doesn't say these, so the docs leave them out or keep them general:
 6. **Giddy's Shop payments:** which ways to pay will be offered at launch, and whether paying in e𝕏PB still gives a discount and GIDDY cashback. The old docs promised both; the current home page's Perfect Loop no longer mentions them. Store data lists 10% off for e𝕏PB and a raffle draw for GIDDY, but checkout is off, so the docs only say perks are planned.
 7. **Perfect Loop:** confirm the three-step version on the home page replaces the old four stages (hold, shop, cashback, swap).
 8. **App Discovery Model and Hvr Browser rewards:** the old docs described them; the current site doesn't, so they were left out.
-9. **Website wallet:** the planned move of the wallet page's sign-in to Privy isn't on the site yet, so the docs only describe today's wallet page (Connect Phantom).
+9. **Website wallet:** the wallet page connects any Wallet Standard wallet (Solflare, Kinnected). Sign-in with Google, Apple or email through Privy is on the privy-wallet side branch, not live yet.
 10. **Telegram swap bot and giddy-key-swaps:** not described on the site for the public, so not in the docs.
 11. **Privacy:** the Mintlify summary said PIPEDA and GDPR; the policy PDF (v1.0.0, Jan 1, 2026) cites BC's PIPA, so the summary now follows the policy. The policy still mentions Kinnected Early Access, and its page footers say me@ofidcrypt.ca while its contact line says me@ofidcrypt.com.
 12. **Old inner pages:** onegiddy.html still says "GIDDY Dollar" and "Giddy's Shop is in development", and pages link to /docs/main.html for docs. These should be updated with the docs.
