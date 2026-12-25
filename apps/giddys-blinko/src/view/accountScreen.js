@@ -383,6 +383,12 @@
           buttons.push({ name: 'change-name', label: 'CHANGE MY NAME', on: false });
         }
         if (profile.canLink) buttons.push({ name: 'link-code', label: 'LINK ANOTHER APP', on: true, under: this.linkedLine(profile) });
+        if (profile.canWallet) {   // web only: cards held in the player's own wallet show in the collection (the host sends canWallet)
+          const w = (profile.wallets || [])[0];
+          buttons.push(w
+            ? { name: 'unlink-wallet', label: 'UNLINK WALLET', on: false, under: `Wallet ${GB.WalletLink ? GB.WalletLink.short(w) : w} is linked. Cards it holds show in your collection.` }
+            : { name: 'link-wallet', label: 'LINK A WALLET', on: false, under: 'Cards in your own wallet show in your collection. Signing costs nothing and moves nothing.' });
+        }
         if (profile.canShareRank) buttons.push({ name: 'share-rank', label: 'SHARE MY RANK', on: false });   // the host draws the picture and opens the share sheet
         if (profile.canDelete) buttons.push({ name: 'delete-account', label: 'DELETE ACCOUNT', on: false });
         buttons.forEach((b, i) => {
