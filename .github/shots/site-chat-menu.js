@@ -91,7 +91,10 @@ const tapAt = async (page, sel) => { const b = await box(page, sel); await page.
   // 4b. a quick flick down closes it too; a short slow pull settles back
   await tapAt(page, ".tabs [data-ask-giddy]");
   await page.waitForTimeout(900);
+  await page.evaluate(() => { window.__t = []; document.querySelector(".askg header").addEventListener("pointermove", (e) => window.__t.push(Math.round(e.timeStamp))); });
+  const t0 = Date.now();
   await page.swipe(W / 2, hd.top + 10, hd.top + 10 + 60, { steps: 4 });
+  note(`flick took ${Date.now() - t0} ms; move times ${await page.evaluate(() => window.__t.map((t, i, a) => t - a[0]).join(","))}`);
   await page.waitForTimeout(700);
   note(`${(await page.$eval(".askg", (e) => !e.classList.contains("open"))) ? "ok" : "FAIL"} quick flick closes the chat`);
   await tapAt(page, ".tabs [data-ask-giddy]");
@@ -130,7 +133,9 @@ const tapAt = async (page, sel) => { const b = await box(page, sel); await page.
   // 7. a short swipe settles back open
   await tapAt(page, ".menu-btn");
   await page.waitForTimeout(500);
-  await page.swipe(W / 2, sh.bottom - 30, sh.bottom - 30 - 30, { steps: 10 });
+  await page.swipe(W / 2, sh.bottom - 30, sh.bottom - 30 - 30, { steps: 10, stop: true });
+  await page.waitForTimeout(300);
+  await page.lift();
   await page.waitForTimeout(500);
   const stays = await page.$eval(".menu-btn", (b) => b.getAttribute("aria-expanded") === "true");
   const back = await box(page, "#menu");

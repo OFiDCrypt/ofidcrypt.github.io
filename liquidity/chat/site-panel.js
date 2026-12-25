@@ -231,7 +231,7 @@ export function mount({ anchor, fetch } = {}) {
   let drag = null, eatTap = 0;
   const onDown = (e) => {
     if (!open || (e.pointerType === "mouse" && e.button !== 0)) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dy: 0, on: false, last: e.clientY, lastT: e.timeStamp, v: 0, from: e.currentTarget };
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dy: 0, on: false, t: e.timeStamp, last: e.clientY, lastT: e.timeStamp, v: 0, from: e.currentTarget };
   };
   const onMove = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -258,7 +258,8 @@ export function mount({ anchor, fetch } = {}) {
     if (e.timeStamp - d.lastT > 120) d.v = 0; // the finger stopped before it lifted: no flick
     el.style.transition = ""; shade.style.transition = "";
     el.style.transform = ""; shade.style.opacity = ""; // from where the finger left it: on down to closed, or back up to open
-    if (d.dy > el.offsetHeight / 4 || d.v > 0.5) set(false);
+    const quick = d.dy > 40 && e.timeStamp - d.t < 300; // a short, fast flick
+    if (d.dy > el.offsetHeight / 4 || d.v > 0.5 || quick) set(false);
   };
   for (const g of grip) {
     g.style.touchAction = "none";

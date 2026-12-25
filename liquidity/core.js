@@ -61,7 +61,8 @@
       eatSheetClick = Date.now(); // a swipe is never a tap on a link
       if (e.timeStamp - d.lastT > 120) d.v = 0; // the finger stopped before it lifted: no flick
       const h = sheet.offsetHeight || 1;
-      if (d.dy < -h / 4 || d.v < -0.5) {
+      const quick = d.dy < -40 && e.timeStamp - d.t < 300; // a short, fast flick
+      if (d.dy < -h / 4 || d.v < -0.5 || quick) {
         // carry on up from where the finger left it, then close
         sheet.style.transition = "transform 200ms ease-out, opacity 200ms ease-out";
         sheet.style.transform = `translateY(${-h}px)`;
