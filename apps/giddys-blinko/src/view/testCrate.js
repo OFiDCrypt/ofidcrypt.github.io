@@ -94,7 +94,7 @@
 /**
  * TEMPORARY picture switches for preview builds only (*.pages.dev, view/originalDrop.js's GB.testSiteOn; never a live address), so the screens can be shown without a tester
  * account: ?shot=round starts a round (add ?original=1 for Golden Giddy's drop); ?shot=book opens the collection on its last page as a tester;
- * ?shot=viewer opens Golden Giddy large as a tester holding test copy #3 of 10; ?held=0 makes the tester hold none (the locked tile); &help=1 then opens the ?'s note.
+ * ?shot=viewer opens Golden Giddy large as a tester holding test copy #1 of 10; ?held=0 makes the tester hold none (the locked tile); &help=1 then opens the ?'s note.
  */
 (function (GB) {
   'use strict';
