@@ -71,7 +71,7 @@
       const c = this.card;
       if (!c || this.caught) return;
       c.px = c.x; c.py = c.y;
-      if (this.test && this.hangs === undefined && c.y > GB.CONFIG.height * 0.45 && /[?&]hang=1/.test((globalThis.location || {}).search || '')) this.hangs = 5;   // preview pictures only: it hangs in the air for 5 s
+      if (this.test && this.hangs === undefined && c.y > GB.CONFIG.height * 0.45) this.hangs = Math.min(30, Number(new URLSearchParams((globalThis.location || {}).search || '').get('hang')) || 0);   // preview pictures only: ?hang=<s> holds it in the air
       if (this.hangs > 0) { this.hangs -= dt; return; }
       c.update(dt);
       if (hero.catchesCoin(c)) this.catch();
