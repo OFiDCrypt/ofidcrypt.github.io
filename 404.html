@@ -27,6 +27,9 @@
     .lost .path:empty { display: none; }
     .places { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 24px; }
     .places a { width: 100%; }
+    /* Home button: full column width like the grid below, with the blog and docs app bar's home icon (learn/src/appbar.mjs) */
+    .lost .home-btn { width: 100%; }
+    .lost .home-btn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     @media (min-width: 900px) {
       .lost { padding-block: 80px; }
       .lost .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
@@ -58,7 +61,9 @@
           <p class="lede">That page isn't here. It may have moved when the site was rebuilt, or the address has a typo.</p>
           <p class="path" id="path"></p>
           <div class="actions">
-            <a class="btn btn-primary btn-lg" href="/" id="home-btn">Back to OFiDCrypt home</a>
+            <a class="btn btn-primary btn-lg home-btn" href="/" id="home-btn" aria-label="OFiDCrypt home" title="OFiDCrypt home">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+            </a>
           </div>
           <nav class="places" aria-label="Main pages" data-links data-buttons></nav>
           <p class="note" style="margin-top: 20px">Found a broken link? <a id="report" href="mailto:me@ofidcrypt.com?subject=Broken%20link">Tell us at me@ofidcrypt.com</a>.</p>
@@ -164,23 +169,26 @@
         ['Redeem a gift', 'https://giddys.ca/redeem.html']
       ];
       var sites = {
-        'giddys.ca':        { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's home", brand: 'giddys', email: GMAIL, links: GIDDYS },
-        'shop.giddys.ca':   { name: "Giddy's Shop", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's Shop", brand: 'giddys', email: GMAIL, links: GIDDYS },
-        'blinko.giddys.ca': { name: "Giddy's Blinko", logo: '/brands/ofidcrypt/media/blinko-logo.webp', home: "Back to Giddy's Blinko", brand: 'giddys', email: GMAIL, links: GIDDYS },
-        'docs.ofidcrypt.com': { name: 'OFiDCrypt Docs', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'Back to the docs', brand: 'ofidcrypt', email: OMAIL,
+        'giddys.ca':        { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Giddy's home", brand: 'giddys', email: GMAIL, links: GIDDYS },
+        'shop.giddys.ca':   { name: "Giddy's Shop", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Giddy's Shop home", brand: 'giddys', email: GMAIL, links: GIDDYS },
+        'blinko.giddys.ca': { name: "Giddy's Blinko", logo: '/brands/ofidcrypt/media/blinko-logo.webp', home: "Giddy's Blinko home", brand: 'giddys', email: GMAIL, links: GIDDYS },
+        'docs.ofidcrypt.com': { name: 'OFiDCrypt Docs', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'OFiDCrypt Docs home', brand: 'ofidcrypt', email: OMAIL,
           links: [['Docs home', '/'], ['OFiDCrypt home', OFID + '/'], ["Giddy's", 'https://giddys.ca/'], ['Privacy policy', OFID + '/docs/privacy-policy.html']] }
       };
       /* The coin domains open the tokens page on giddys.ca */
       ['cadgold.ca', 'expb.ca', 'expb.fun', 'giddydollar.com', 'giddydollar.ca'].forEach(function (d) {
-        sites[d] = { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Back to Giddy's tokens", brand: 'giddys', email: GMAIL, links: GIDDYS };
+        sites[d] = { name: "Giddy's", logo: '/brands/ofidcrypt/media/giddys-logo.webp', home: "Giddy's tokens", brand: 'giddys', email: GMAIL, links: GIDDYS };
       });
-      var site = sites[host] || { name: 'OFiDCrypt', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'Back to OFiDCrypt home', brand: 'ofidcrypt', email: OMAIL,
+      var site = sites[host] || { name: 'OFiDCrypt', logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', home: 'OFiDCrypt home', brand: 'ofidcrypt', email: OMAIL,
         links: [["Giddy's", 'https://giddys.ca/'], ['Shop', 'https://shop.giddys.ca/'], ['Blinko', 'https://giddys.ca/blinko'], ['Tokens', 'https://giddys.ca/tokens'], ['Redeem a gift', '/redeem.html'], ['Privacy policy', '/docs/privacy-policy.html']] };
 
       document.getElementById('brand-name').textContent = site.name;
       document.getElementById('brand-logo').src = site.logo;
       document.getElementById('brand').setAttribute('aria-label', site.name + ' home');
-      document.getElementById('home-btn').textContent = site.home;
+      /* The home button is an icon, so its name goes in the label and tooltip */
+      var homeBtn = document.getElementById('home-btn');
+      homeBtn.setAttribute('aria-label', site.home);
+      homeBtn.title = site.home;
       /* One shared footer per brand is on the page (brands/ofidcrypt/footer.mjs); show this domain's */
       document.querySelectorAll('.site-footer').forEach(function (f) { f.hidden = f.getAttribute('data-brand') !== site.brand; });
       document.title = 'Page not found | ' + site.name;
