@@ -88,6 +88,27 @@ const tapAt = async (page, sel) => { const b = await box(page, sel); await page.
   note(`${closed ? "ok" : "FAIL"} chat closed after the swipe`);
   await shot(page, "4-chat-closed-after-swipe");
 
+  // 4b. a quick flick down closes it too; a short slow pull settles back
+  await tapAt(page, ".tabs [data-ask-giddy]");
+  await page.waitForTimeout(900);
+  await page.swipe(W / 2, hd.top + 10, hd.top + 10 + 60, { steps: 4 });
+  await page.waitForTimeout(700);
+  note(`${(await page.$eval(".askg", (e) => !e.classList.contains("open"))) ? "ok" : "FAIL"} quick flick closes the chat`);
+  await tapAt(page, ".tabs [data-ask-giddy]");
+  await page.waitForTimeout(900);
+  await page.swipe(W / 2, hd.top + 10, hd.top + 10 + 40, { stop: true, steps: 10 });
+  await page.waitForTimeout(300);
+  await page.lift();
+  await page.waitForTimeout(700);
+  const chatBack = await box(page, ".askg");
+  note(`${(await page.$eval(".askg", (e) => e.classList.contains("open"))) && Math.abs(chatBack.bottom - n.top) <= 2 ? "ok" : "FAIL"} short slow pull: chat settles back docked`);
+  // 4c. the header's menu button closes the open chat
+  await tapAt(page, ".menu-btn");
+  await page.waitForTimeout(600);
+  note(`${(await page.$eval(".askg", (e) => !e.classList.contains("open"))) ? "ok" : "FAIL"} menu button closes the chat`);
+  await page.touchscreen.tap(W / 2, 760);
+  await page.waitForTimeout(500);
+
   // 5. main menu open
   await tapAt(page, ".menu-btn");
   await page.waitForTimeout(500);

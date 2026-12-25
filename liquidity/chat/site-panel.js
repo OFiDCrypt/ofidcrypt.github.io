@@ -219,10 +219,14 @@ export function mount({ anchor, fetch } = {}) {
   addEventListener("resize", fit);
   el.querySelector(".tabs-drawer-line").onclick = () => set(false);
   shade.onclick = () => set(false);
+  // A touch anywhere else outside the drawer (the header, its menu button) closes it too; the lower nav keeps its own buttons.
+  document.addEventListener("pointerdown", (e) => {
+    if (open && !el.contains(e.target) && !shade.contains(e.target) && !anchor?.contains(e.target)) set(false);
+  }, true);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) set(false); });
 
   // Swipe the drawer down by its top (the line and the header) to close it: it follows the finger, and the shade fades with it.
-  // Let go past a third of its height, or with a quick flick, and it slides on down behind the nav; otherwise it settles back.
+  // Let go past a quarter of its height, or with a quick flick, and it slides on down behind the nav; otherwise it settles back.
   const grip = [el.querySelector(".tabs-drawer-line"), el.querySelector("header")];
   let drag = null, eatTap = 0;
   const onDown = (e) => {
@@ -251,9 +255,10 @@ export function mount({ anchor, fetch } = {}) {
     drag = null;
     if (!d.on) return;
     eatTap = Date.now(); // a swipe on the line is not also a tap on it
+    if (e.timeStamp - d.lastT > 120) d.v = 0; // the finger stopped before it lifted: no flick
     el.style.transition = ""; shade.style.transition = "";
     el.style.transform = ""; shade.style.opacity = ""; // from where the finger left it: on down to closed, or back up to open
-    if (d.dy > el.offsetHeight / 3 || d.v > 0.5) set(false);
+    if (d.dy > el.offsetHeight / 4 || d.v > 0.5) set(false);
   };
   for (const g of grip) {
     g.style.touchAction = "none";

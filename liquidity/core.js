@@ -59,6 +59,7 @@
       drag = null;
       if (!d.on) return;
       eatSheetClick = Date.now(); // a swipe is never a tap on a link
+      if (e.timeStamp - d.lastT > 120) d.v = 0; // the finger stopped before it lifted: no flick
       const h = sheet.offsetHeight || 1;
       if (d.dy < -h / 4 || d.v < -0.5) {
         // carry on up from where the finger left it, then close
