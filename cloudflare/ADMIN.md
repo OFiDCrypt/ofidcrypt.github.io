@@ -5,7 +5,7 @@ Every admin, config and test page lives in the `admin/` folder and opens only at
 | Address | File |
 | --- | --- |
 | admin.giddys.ca/ | `admin/index.html` (list of tools) |
-| admin.giddys.ca/control | `admin/control.html` + `admin/control.js` (control panel: NFT cards per platform, test award odds, testers and their award wallets, change log; server side `functions/admin/api/control`, which needs `ENGINE_URL` and the secret `PANEL_KEY`, the same value as `PANEL_KEY` on the points engine) |
+| admin.giddys.ca/control | `admin/control.html` + `admin/control.js` (control panel: NFT cards per platform, test award odds, testers and their award wallets, change log; server side `functions/admin/api/control`, which needs `ENGINE_URL`; it passes the Access sign-in on and the points engine checks it again with `PANEL_ACCESS_TEAM` and `PANEL_ACCESS_AUD`, so no secret is shared) |
 | admin.giddys.ca/blog | `admin/blog.html` + `admin/blog-editor.js` (blog editor; server side `functions/admin/api/blog`, see BLOG.md) |
 | admin.giddys.ca/cashlinks | `admin/cashlinks.html` (cash links updater, was `cashlinks-updater.html`) |
 | admin.giddys.ca/test/swap | `admin/test/swap.html` (was `swap-test.html`, built by Vite) |

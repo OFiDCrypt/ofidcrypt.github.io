@@ -3,12 +3,12 @@
 //
 // Only on admin.giddys.ca, only after the Cloudflare Access sign-in (checked again here, as the blog editor does), and changes only from the
 // control panel itself (its own header and an admin.giddys.ca Origin). It passes four requests on to the points engine's /v1/panel routes
-// with PANEL_KEY, which opens those routes and nothing else (no keys, no main-network awards, no points), and names who made the change
-// (the Access email) so the engine logs it.
+// with the Access sign-in itself (X-Panel-Access), which the engine checks again; those routes change display switches and testers only
+// (no keys, no main-network awards, no points). No secret is shared between Cloudflare and Railway.
 //
 // Pages settings on giddys-ofidcrypt (Production):
 //   ENGINE_URL   the points engine, e.g. https://points-engine-production-7298f7d8.up.railway.app
-//   PANEL_KEY    secret: the same value as PANEL_KEY on the engine (Railway)
+//   PANEL_KEY    optional secret: the same value as PANEL_KEY on the engine, if one is ever set there
 //
 //   GET    ''                  switches, testers, the Railway-only facts and the change log
 //   PATCH  switches            { nftCards?: ['web','android','ios'], testOneIn?: n }
@@ -16,6 +16,13 @@
 //   DELETE testers/<playerId>
 
 import { accessCheck, ADMIN_HOST } from '../../../_middleware.js';
+
+function accessToken(request) {
+  const h = request.headers.get('Cf-Access-Jwt-Assertion');
+  if (h) return h.trim();
+  const m = /(?:^|;\s*)CF_Authorization=([^;]+)/.exec(request.headers.get('Cookie') || '');
+  return m ? m[1] : '';
+}
 
 const NO_STORE = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...NO_STORE } });
@@ -29,7 +36,7 @@ export async function onRequest({ request, env, params }) {
   if (!check.ok) return fail(check.status, 'Sign in through Cloudflare Access first.');
   const method = request.method;
   if (method !== 'GET' && (request.headers.get('X-Control-Panel') !== '1' || request.headers.get('Origin') !== url.origin)) return fail(403, 'Changes are only accepted from the control panel.');
-  if (!env.ENGINE_URL || !env.PANEL_KEY) return fail(503, 'The control panel is not set up yet (ENGINE_URL and PANEL_KEY).');
+  if (!env.ENGINE_URL) return fail(503, 'The control panel is not set up yet (ENGINE_URL).');
 
   const [what, id] = [].concat(params?.path || []).map(String);
   let path = null;
@@ -46,7 +53,7 @@ export async function onRequest({ request, env, params }) {
   }
   const res = await fetch(String(env.ENGINE_URL).replace(/\/+$/, '') + path, {
     method,
-    headers: { 'Content-Type': 'application/json', 'X-Panel-Key': env.PANEL_KEY, 'X-Panel-User': check.email || 'admin' },
+    headers: { 'Content-Type': 'application/json', 'X-Panel-Access': accessToken(request), ...(env.PANEL_KEY ? { 'X-Panel-Key': env.PANEL_KEY } : {}), 'X-Panel-User': 'admin' },
     body,
   }).catch(() => null);
   if (!res) return fail(502, 'The points engine did not answer.');
