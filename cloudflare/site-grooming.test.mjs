@@ -1,15 +1,12 @@
 // Checks the search fixes and security headers in functions/_middleware.js and the www sitemap.
 // Run: node cloudflare/site-grooming.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync, existsSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
-const copy = join(mkdtempSync(join(tmpdir(), 'groom-')), 'middleware.mjs');
-writeFileSync(copy, read('functions/_middleware.js'));
-const M = await import(copy);
+import { loadMiddleware } from './load-middleware.mjs';
+const M = await loadMiddleware();
 
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
@@ -37,7 +34,7 @@ for (const f of ['tokens.html', 'collectibles.html', 'redeem.html', 'cashlinks.h
 
 // ---------- giddys.ca sitemap ----------
 const gx = M.sitemapFor(M.siteFor('giddys.ca'), 'giddys.ca');
-eq([...gx.matchAll(/<loc>([^<]+)/g)].map((m) => m[1]), ['https://giddys.ca/', 'https://giddys.ca/tokens', 'https://giddys.ca/collectibles', 'https://giddys.ca/redeem'], 'giddys.ca sitemap');
+eq([...gx.matchAll(/<loc>([^<]+)/g)].map((m) => m[1]), ['https://giddys.ca/', 'https://giddys.ca/tokens', 'https://giddys.ca/collectibles', 'https://giddys.ca/redeem', 'https://giddys.ca/blinko'], 'giddys.ca sitemap');
 eq([...M.sitemapFor(M.siteFor('shop.giddys.ca'), 'shop.giddys.ca').matchAll(/<loc>/g)].length, 1, 'shop sitemap still one page');
 
 // ---------- www sitemap ----------

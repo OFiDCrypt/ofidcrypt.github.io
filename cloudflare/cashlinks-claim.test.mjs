@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { loadMiddleware } from './load-middleware.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'claim-'));
 const load = async (rel, name) => {
@@ -13,7 +14,7 @@ const load = async (rel, name) => {
   return import(copy);
 };
 const claim = await load('../functions/api/cashlinks/claim.js', 'claim.mjs');
-const mw = await load('../functions/_middleware.js', 'middleware.mjs');
+const mw = await loadMiddleware();   // with the files it imports (load-middleware.mjs)
 
 const DATA = [
   { id: 'expb', title: 'BOUNCY BALL', cashLink: 'https://kinnected-links.com/x/pay.html?id=1' },

@@ -2,14 +2,12 @@
 // domain that serves it, with no loops and no dead ends. Also checks the OLD_PAGES table itself.
 // Run: node cloudflare/old-pages.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync, readdirSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
-const copy = join(mkdtempSync(join(tmpdir(), 'old-pages-')), 'middleware.mjs');
-writeFileSync(copy, readFileSync(join(root, 'functions/_middleware.js')));
-const { onRequest, OLD_PAGES, SITES, oldPagePath } = await import(copy);
+import { loadMiddleware } from './load-middleware.mjs';
+const { onRequest, OLD_PAGES, SITES, oldPagePath } = await loadMiddleware();
 
 // The 46 HTML pages of the original site (main at 5f48c9b, 18 Sep 2026).
 const ORIGINAL = `404 bouncyball cadg callback cashlinks-updater cashlinks discover docs/ga1 docs/giddy-data
@@ -125,9 +123,10 @@ for (const already of ['https://giddys.ca/cashlinks', 'https://giddys.ca/cashlin
   assert.notEqual((await hop1(already)).status, 301, `${already} must not redirect to itself`);
   n++;
 }
-for (const folder of ['https://blinko.giddys.ca/cashlinks', 'https://docs.ofidcrypt.com/docs/main']) {
+// Folder domains don't use OLD_PAGES; a page they don't have goes to its own home first (cloudflare/page-homes.mjs).
+for (const [folder, home] of [['https://blinko.giddys.ca/cashlinks', 'https://giddys.ca/cashlinks'], ['https://docs.ofidcrypt.com/docs/main', 'https://www.ofidcrypt.com/docs/main']]) {
   const r = await hop1(folder);
-  assert.ok(!(r.location || '').startsWith('https://giddys.ca') && !(r.location || '').startsWith('https://docs.ofidcrypt.com/introduction'), `${folder}: folder domains keep their own addresses`);
+  assert.equal(r.location, home, `${folder}: sent to its home, not straight to the old page's new address`);
   n++;
 }
 

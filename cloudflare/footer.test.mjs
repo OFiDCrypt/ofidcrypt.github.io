@@ -1,16 +1,14 @@
 // Checks the shared brand footers (brands/ofidcrypt/footer.mjs). Run: node cloudflare/footer.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { BRANDS, PAGES, applyFooter, footerHtml } from '../brands/ofidcrypt/footer.mjs';
 import { VIEWERS, viewerHtml } from '../docs/src/viewers.mjs';
 
 const root = new URL('../', import.meta.url);
-// The middleware is written for Pages (an ES module in a .js file); load a copy as .mjs, as old-pages.test.mjs does.
-const mw = join(mkdtempSync(join(tmpdir(), 'footer-')), 'middleware.mjs');
-writeFileSync(mw, readFileSync(new URL('functions/_middleware.js', root)));
-const { OLD_PAGES, oldPagePath } = await import(mw);
+// The middleware is written for Pages (an ES module in a .js file); load-middleware.mjs loads a copy.
+import { loadMiddleware } from './load-middleware.mjs';
+const { OLD_PAGES, oldPagePath } = await loadMiddleware();
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
