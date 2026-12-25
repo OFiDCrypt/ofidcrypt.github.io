@@ -1,4 +1,4 @@
-// Checks the admin site's System status and Trivia setup server functions, and the trivia import reader, with stand-ins for
+// Checks the admin site's System status, Trivia setup, Control panel and Card gifts server functions, and the trivia import reader, with stand-ins for
 // Cloudflare Access and every outside service (nothing is fetched for real).
 // Run: node cloudflare/admin-status-trivia.test.mjs
 import assert from 'node:assert/strict';
@@ -13,10 +13,12 @@ copy('cloudflare/functions-lib/admin-api.js', 'lib/admin-api.mjs', s => s.replac
 copy('cloudflare/functions-lib/status-checks.js', 'lib/status-checks.mjs');
 copy('functions/admin/api/status.js', 'fn/status.mjs', s => s.replace(/'\.\.\/\.\.\/\.\.\/cloudflare\/functions-lib\/(.+?)\.js'/g, "'../lib/$1.mjs'"));
 copy('functions/admin/api/trivia/[[path]].js', 'fn/trivia/trivia.mjs', s => s.replace(/'\.\.\/\.\.\/\.\.\/\.\.\/cloudflare\/functions-lib\/(.+?)\.js'/g, "'../../lib/$1.mjs'"));
+copy('functions/admin/api/gifts/[[path]].js', 'fn/gifts/gifts.mjs', s => s.replace(/'\.\.\/\.\.\/\.\.\/\.\.\/cloudflare\/functions-lib\/(.+?)\.js'/g, "'../../lib/$1.mjs'"));
 copy('functions/admin/api/control/[[path]].js', 'fn/control/control.mjs', s => s.replace(/'\.\.\/\.\.\/\.\.\/\.\.\/cloudflare\/functions-lib\/(.+?)\.js'/g, "'../../lib/$1.mjs'"));
 const status = await import(join(root, 'fn/status.mjs'));
 const control = await import(join(root, 'fn/control/control.mjs'));
 const trivia = await import(join(root, 'fn/trivia/trivia.mjs'));
+const gifts = await import(join(root, 'fn/gifts/gifts.mjs'));
 const { GROUPS } = await import(join(root, 'lib/status-checks.mjs'));
 
 const ADMIN = 'https://admin.giddys.ca';
@@ -52,6 +54,31 @@ const req = (path, { method = 'GET', body, signedIn = true, page } = {}) => new 
   assert.equal((await control.onRequest({ request: req('/admin/api/control/testers/p_abcdefgh1234', { method: 'DELETE', page: 'X-Control-Panel' }), env, params: { path: ['testers', 'p_abcdefgh1234'] } })).status, 200);
   assert.equal((await control.onRequest({ request: req('/admin/api/control/testers/bad', { method: 'DELETE', page: 'X-Control-Panel' }), env, params: { path: ['testers', 'bad'] } })).status, 404);
   assert.equal((await control.onRequest({ request: req('/admin/api/control/switches', { method: 'PATCH', body: 'x'.repeat(5000), page: 'X-Control-Panel' }), env, params: { path: ['switches'] } })).status, 413);
+}
+
+// ---- card gifts: only signed in, only the four routes, changes only from the page, the search passed on safely ----
+{
+  const seen = [];
+  globalThis.fetch = async (url, opts) => { seen.push({ url: String(url), method: opts.method, body: opts.body }); return new Response('{"ok":true}', { status: 200 }); };
+  const env = { ENGINE_URL: 'https://engine.example' };
+  const GIFT = '1b4e28ba-2fa1-4d3b-a3f5-ef19b5a7633b';
+  assert.equal((await gifts.onRequest({ request: req('/admin/api/gifts', { signedIn: false }), env, params: {} })).status, 401);
+  assert.equal((await gifts.onRequest({ request: req('/admin/api/gifts'), env, params: {} })).status, 200);
+  assert.equal(seen[0].url, 'https://engine.example/v1/panel/gifts');
+  assert.equal((await gifts.onRequest({ request: req('/admin/api/gifts/players?find=disco%20car&x=1'), env, params: { path: ['players'] } })).status, 200);
+  assert.equal(seen[1].url, 'https://engine.example/v1/panel/players?find=disco%20car', 'only the search text goes on');
+  assert.equal((await gifts.onRequest({ request: req('/admin/api/gifts/players?find=d'), env, params: { path: ['players'] } })).status, 400, 'too short');
+  const body = '{"playerId":"p_abcdefgh1234","card":"hero-giddy","message":"Hi"}';
+  assert.equal((await gifts.onRequest({ request: req('/admin/api/gifts', { method: 'POST', body }), env, params: {} })).status, 403, 'not from the page');
+  assert.equal((await gifts.onRequest({ request: req('/admin/api/gifts', { method: 'POST', body, page: 'X-Gifts-Panel' }), env, params: {} })).status, 200);
+  assert.equal(seen[2].url, 'https://engine.example/v1/panel/gifts'); assert.equal(seen[2].body, body);
+  assert.equal((await gifts.onRequest({ request: req('/admin/api/gifts', { method: 'POST', body: 'x'.repeat(5000), page: 'X-Gifts-Panel' }), env, params: {} })).status, 413);
+  assert.equal((await gifts.onRequest({ request: req(`/admin/api/gifts/${GIFT}`, { method: 'DELETE', page: 'X-Gifts-Panel' }), env, params: { path: [GIFT] } })).status, 200);
+  assert.equal(seen[3].url, `https://engine.example/v1/panel/gifts/${GIFT}`); assert.equal(seen[3].method, 'DELETE');
+  assert.equal((await gifts.onRequest({ request: req('/admin/api/gifts/..%2Fswitches', { method: 'DELETE', page: 'X-Gifts-Panel' }), env, params: { path: ['../switches'] } })).status, 404, 'only a gift id');
+  assert.equal((await gifts.onRequest({ request: req(`/admin/api/gifts/${GIFT}`, { method: 'PATCH', body: '{}', page: 'X-Gifts-Panel' }), env, params: { path: [GIFT] } })).status, 404, 'no other changes');
+  assert.equal((await gifts.onRequest({ request: new Request('https://giddys.ca/admin/api/gifts', { headers: { 'x-test-signed-in': '1' } }), env, params: {} })).status, 404, 'admin host only');
+  assert.equal(seen.length, 4, 'nothing refused reached the engine');
 }
 
 // ---- status: every check runs, keys needed are named, key values never leave ----
@@ -100,4 +127,4 @@ const req = (path, { method = 'GET', body, signedIn = true, page } = {}) => new 
   assert.equal(parse(JSON.stringify({ quizzes: [{ questions: [{ q: 'A?', choices: ['False', 'True'] }] }] })).questions[0].choices[0], 'False');
   assert.match(parse('{bad').error, /mistake/);
 }
-console.log('admin status + trivia + control: all checks passed');
+console.log('admin status + trivia + control + gifts: all checks passed');

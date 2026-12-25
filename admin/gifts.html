@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Card gifts • Admin</title>
+  <!-- admin.giddys.ca/gifts (Madden, Dec 25): give a player a card with a message, for goodwill or to make something right. The player
+       sees it the next time they open the card's game and presses COLLECT. Gifts live in the points engine (src/cardGifts.js);
+       functions/admin/api/gifts checks the sign-in again and is the only way there. Every change is confirmed here and logged. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="https://giddys.ca/">Giddy's</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Card gifts</p>
+      <h1>Card gifts</h1>
+      <p>Give a player a card with a message, for goodwill or to make something right. They see it the next time they open the game and press COLLECT. No points change.</p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <form id="giftForm" class="admin-card" autocomplete="off">
+      <h2>New gift</h2>
+      <label class="admin-field"><span class="admin-label">Player: a name, or the account ending shown in their app's Settings</span>
+        <span class="admin-row"><input id="find" class="admin-input" placeholder="e.g. discocar or ABCD" spellcheck="false"><button class="btn" id="findBtn" type="button">Find</button></span>
+      </label>
+      <div id="players" class="admin-gift-players" aria-live="polite"></div>
+
+      <p class="admin-label">Card</p>
+      <div id="cards" class="admin-gift-cards" role="group" aria-label="Card"></div>
+      <p id="awardNote" class="admin-gift-warn" hidden></p>
+
+      <label class="admin-field"><span class="admin-label">Message <span id="count" class="admin-from"></span></span>
+        <textarea id="message" class="admin-input admin-textarea" rows="4" maxlength="300" placeholder="Merry Christmas! Thanks for playing."></textarea>
+      </label>
+
+      <details class="admin-gift-preview-wrap" open>
+        <summary>What the player sees</summary>
+        <div class="admin-gift-phone">
+          <div class="admin-gift-window">
+            <h3>🎁 A GIFT FOR YOU</h3>
+            <p class="admin-gift-from">From Giddy's</p>
+            <img id="pvCard" alt="">
+            <p id="pvName" class="admin-gift-name"></p>
+            <p id="pvMsg" class="admin-gift-msg"></p>
+            <span class="admin-gift-collect">COLLECT</span>
+          </div>
+        </div>
+      </details>
+
+      <div class="admin-actions"><button class="btn btn-primary" id="send" type="submit" disabled>Set gift</button></div>
+    </form>
+
+    <section class="admin-card">
+      <h2>Gifts</h2>
+      <p class="admin-sub">Newest first. A waiting gift can be cancelled until the player collects it.</p>
+      <ul id="gifts" class="admin-gift-list"></ul>
+    </section>
+
+    <section class="admin-card">
+      <h2>Change log</h2>
+      <ol id="audit" class="admin-audit"></ol>
+    </section>
+  </main>
+
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Save this change?</h3>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/gifts.js"></script>
+</body>
+</html>
