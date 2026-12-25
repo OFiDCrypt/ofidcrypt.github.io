@@ -169,8 +169,7 @@ export function viewerHtml(v) {
 ${v.date ? `        <p class="meta">Published ${esc(v.date)}</p>\n` : ''}        <p class="lede">${esc(v.summary)}</p>
         <div class="actions">
           <a class="btn btn-primary" href="${pdf}" download="${esc(v.download)}">Download the PDF</a>
-          <a class="btn" href="${pdf}" target="_blank" rel="noopener">Open in a new tab</a>
-          <a class="btn" href="${LIST}">All documents</a>
+${v.text ? '' : `          <a class="btn" href="${pdf}" target="_blank" rel="noopener">Open in a new tab</a>\n`}          <a class="btn" href="${LIST}">All documents</a>
         </div>
       </div>
     </section>
