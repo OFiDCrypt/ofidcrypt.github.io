@@ -21,18 +21,16 @@
   <link rel="stylesheet" href="/liquidity/core.css">
   <link rel="stylesheet" href="/brands/ofidcrypt/pages.css">
   <style>
-    /* Kinnected page only: the Kinnected Links look (indigo to sky buttons, teal and sky highlights, the pill and the K-Link card) */
+    /* Kinnected page only: the Kinnected Links look (indigo to sky buttons, teal and sky highlights, the labels with the buttons' corners, and the K-Link card) */
     .kin { --kin-indigo: #4f46e5; --kin-sky: #38bdf8; --kin-teal: #2dd4bf; --kin-navy: #0b1028; }
     .kin .hero h1 .kin-grad { background: linear-gradient(90deg, var(--kin-teal), var(--kin-sky)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .kin .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--kin-sky); border: 1px solid rgba(79, 70, 229, 0.7); background: rgba(79, 70, 229, 0.16); }
-    .kin .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--kin-teal); }
+    .kin .pill { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--kin-sky); border: 1px solid rgba(79, 70, 229, 0.7); background: rgba(79, 70, 229, 0.16); }
     .kin .pill + h1 { margin-top: 16px; }
     .kin .pill + h2 { margin-top: 12px; }
     .kin .section-head .pill { justify-self: start; }
-    .kin .btn-kin { background: linear-gradient(90deg, var(--kin-indigo), #3b82f6); border-color: transparent; color: #fff; }
+    .kin .btn-kin { background: linear-gradient(90deg, var(--kin-indigo), #3b82f6) border-box; border-color: transparent; color: #fff; }   /* border-box: the gradient runs under the 1px border, so no stray edge */
     .kin .btn-kin-ghost { color: var(--kin-sky); border-color: rgba(56, 189, 248, 0.45); background: transparent; }
     .kin .hero-art img { border-radius: 28%; }
-    .kin .pill-box { border-radius: 18px; padding: 10px 16px; }   /* the hero banner: same corners as the card below it (.card, 18px) */
     .kin-play { margin-top: 22px; display: grid; gap: 10px; justify-items: start; }
     .kin-play h2 { font-size: 20px; }
     .kin-play a { display: inline-block; line-height: 0; }
@@ -89,7 +87,7 @@
           <img src="/brands/ofidcrypt/media/kinnected-logo.webp" alt="Kinnected logo" width="400" height="400">
         </div>
         <div>
-          <p class="pill pill-box">An app by GFDevSoft</p>
+          <p class="pill">An app by GFDevSoft</p>
           <h1>Kinnected <span class="kin-grad">Wallet</span></h1>
           <p class="lede">Engage with friends and join communities, all in one place.</p>
           <p class="note" style="margin-top: 10px;">Kinnected and Kinnected Links are owned and operated by GFDevSoft. OFiDCrypt is a collaborating partner, and this page presents them on that basis.</p>
