@@ -157,3 +157,16 @@ test('phoneOnlyCards: cards this device has that the signed-in account lacks, in
   assert.deepEqual(signed.phoneOnlyCards(), ['armoured', 'laine']);
   assert.deepEqual(make({ storage: store, profile: { id: 'p1', cards: { bahbreh: 1, armoured: 1, laine: 1, 'hero-tokin-junior': 1 } } }).phoneOnlyCards(), []);
 });
+
+test('the store apps leave the Solana row out, except for a tester whose wallet features are on (Dec 25)', () => {
+  const b = make({ hideSolana: true });
+  if (!b.pulse) return;
+  assert.equal(b.pulse.skipSolana, true);
+  b.setProfile({ id: 'p', canWallet: true });
+  assert.equal(b.pulse.skipSolana, false, 'a tester sees Solana');
+  b.setProfile({ id: 'p', canWallet: false });
+  assert.equal(b.pulse.skipSolana, true);
+  const web = make({});
+  web.setProfile({ id: 'p', canWallet: false });
+  assert.equal(web.pulse ? web.pulse.skipSolana : false, false, 'the web always shows it');
+});

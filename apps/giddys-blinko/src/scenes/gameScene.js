@@ -80,6 +80,7 @@
       this.world.reset(this.bridge.peekSeed());   // scenery is visible behind the menu
       this.showMenu();
       this.warmLater();   // preload "idle": the other characters load once the home screen is still
+      if (GB.testShot) GB.testShot(this);
       this.bridge.markReady();   // the intro may lift now: the pictures are loaded and the home screen is drawn
     }
 
@@ -114,6 +115,7 @@
       this.exit = new GB.ExitButton(this, { onLeave: () => { this.hud.stopGlow(); this.hud.hideHint(); this.testCrate.setVisible(false); this.fadeToMenu(); } });   // the way out of a round (view/exitButton.js)
       this.testCrate = new GB.TestCrate(this);   // temporary: a crate that gives a test card on each tap (view/testCrate.js)
       this.cardChips = new GB.CardChips(this);   // the cards caught this round, by the timer (view/cardChips.js)
+      this.originalDrop = GB.OriginalDrop ? new GB.OriginalDrop(this) : null;   // an Original the engine put on this round's ticket, dropped like a rare card (view/originalDrop.js)
       this.banner = new GB.Banner(this);
       this.showcase = new GB.CardShowcase(this);   // the end-of-game card animation (view/cardShowcase.js)
       this.outro = new GB.LoseOutro(this);
@@ -331,6 +333,7 @@
       this.hud.setVisible(false);
       this.cardChips.reset();
       this.cardChips.setVisible(false);
+      if (this.originalDrop) this.originalDrop.reset();
       if (this.testCrate) this.testCrate.setVisible(false);
       this.paintCardCount();
       const h = this.paintHomeStats();
@@ -432,6 +435,7 @@
       this.worldView.clearDynamic();
       this.cardChips.reset();
       this.world.reset(seed);
+      if (this.originalDrop) this.originalDrop.arm(this.bridge.original);
       this.stepper.reset();
       this.refreshHud();
 
@@ -525,10 +529,11 @@
         });
         sections.push({ heading: 'STREAK', headingValue: `Best: ${w.bestStreak} in a row`, rows });
       }
-      this.cardGain = w.cardsCollected.length ? { count: w.cardsCollected.length, isNew: GB.CardShowcase.entries(w.cardsCollected, this.ownedAtStart || {}).some(e => e.isNew) } : null;   // the badge the home screen shows on CARDS
-      if (w.cardsCollected.length) {   // shown as small cards; the showcase grows them (see view/cardShowcase.js)
-        const entries = GB.CardShowcase.entries(w.cardsCollected);
-        sections.push({ heading: 'CARDS', headingValue: `+${w.cardPoints()}`, thumbs: entries.map(e => ({ key: GB.texKey(this.theme, e.kind.slot), backKey: GB.texKey(this.theme, 'cardBack'), held: GB.cardHeld(e.kind), rarity: e.kind.rarity, kind: e.kind.id, count: e.count })) });
+      const got = this.caughtCards();   // the round's cards, and an Original caught in it
+      this.cardGain = got.length ? { count: got.length, isNew: GB.CardShowcase.entries(got, this.ownedAtStart || {}).some(e => e.isNew) } : null;   // the badge the home screen shows on CARDS
+      if (got.length) {   // shown as small cards; the showcase grows them (see view/cardShowcase.js)
+        const entries = GB.CardShowcase.entries(got);
+        sections.push({ heading: 'CARDS', headingValue: `+${w.cardPoints()}`, thumbs: entries.map(e => ({ key: GB.texKey(this.theme, e.kind.slot), backKey: GB.cardBackKey(this, e.kind), held: GB.cardHeld(e.kind), rarity: e.kind.rarity, kind: e.kind.id, count: e.count })) });
       }
       if (w.timeBonus() > 0) sections.push({ heading: 'BONUS', rows: [{ label: 'Time bonus', value: w.timeBonus() }] });
       return { title: won ? 'You win!' : 'Game over', subtitle, records, sections, total: w.points(), prompt: 'Tap to continue' };
@@ -588,7 +593,7 @@
       if (showcase && this.showcase && text.sections.some(s => s.thumbs)) {
         this.autoMenuAt = null;   // the countdown waits while the cards are shown, and starts again when the panel comes back
         this.banner.countdown.setVisible(false);
-        this.showcase.start(GB.CardShowcase.entries(this.world.cardsCollected, this.ownedAtStart || {}), () => {
+        this.showcase.start(GB.CardShowcase.entries(this.caughtCards(), this.ownedAtStart || {}), () => {
           this.resultText.sections.forEach(s => (s.thumbs || []).forEach(t => { t.held = false; }));   // the cards have all been turned over: the results come back with every card face up
           this.showResult(this.resultText, true, { showcase: false });
         });
@@ -681,6 +686,7 @@
         if (this.state === STATE.PLAY) {
           if (this.exit && this.exit.open) return true;   // paused behind the "Leave this round?" box (the only pause)
           this.world.step(dt);
+          if (this.originalDrop && this.world.status === 'playing') this.originalDrop.step(dt);
           if (this.world.status !== 'playing') { this.finishRound(); return false; }
         } else if (this.state !== STATE.OUTRO && !this.drawers.engaged) {   // the action stays paused during the zoom, and while a drawer is open
           this.world.stepScenery(dt);
@@ -691,6 +697,7 @@
       if (this.state === STATE.END) this.tickEndTimers(this.time.now);
 
       this.worldView.sync(this.stepper.alpha());
+      if (this.originalDrop) this.originalDrop.sync(this.stepper.alpha());
       if (this.state === STATE.PLAY) this.refreshHud();
     }
 
@@ -711,8 +718,13 @@
         this.bridge.addCard(evt.data.card);
       }   // kept straight away, even if the round is lost
       this.worldView.onEvent(evt);
-      this.bridge.emit(evt.type, evt.tick, evt.data);
+      if (this.originalDrop) this.originalDrop.onEvent(evt);
+      const original = evt.type === 'round_ended' && this.originalDrop ? this.originalDrop.report() : null;   // the engine hears whether its Original was caught
+      this.bridge.emit(evt.type, evt.tick, original ? Object.assign({}, evt.data, { original }) : evt.data);
     }
+
+    /** The cards caught this round for the end screens: the world's own, then an Original (never part of the simulation or its points). */
+    caughtCards() { return this.world.cardsCollected.concat(this.originalDrop ? this.originalDrop.caughtIds() : []); }
 
     /** The points of the cards kept face down this round (suspense reveal). The live points left them out; the end screen adds them with the reveal. */
     heldCardPoints() {

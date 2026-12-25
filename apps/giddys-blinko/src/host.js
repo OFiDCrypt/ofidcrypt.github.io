@@ -95,7 +95,10 @@
      * option `nextRound: () => ({ roundId, seed })`). It is used once. A round with no issued seed is a practice round: the phone picks its own seed
      * and `round_started` says `practice: true`, so the server knows not to count it.
      */
-    setNextRound(round) { this.issued = validRound(round) ? { roundId: String(round.roundId), seed: round.seed >>> 0 } : null; }
+    setNextRound(round) {
+      this.issued = validRound(round) ? { roundId: String(round.roundId), seed: round.seed >>> 0 } : null;
+      if (this.issued && round.original && typeof round.original.card === 'string') this.issued.original = { card: round.original.card };   // the engine's Original for this round (view/originalDrop.js)
+    }
 
     takeIssued() {
       if (!this.issued && typeof this.options.nextRound === 'function') { try { this.setNextRound(this.options.nextRound()); } catch (err) { console.error('giddys-blinko: nextRound handler failed', err); } }
@@ -115,6 +118,7 @@
       const seed = issued ? issued.seed : this.peekSeed();
       this.pendingSeed = null;
       this.practice = !issued;
+      this.original = issued && issued.original ? issued.original : null;
       this.roundId = issued ? issued.roundId : newRoundId();
       this.seq = 0;
       return seed;
@@ -153,6 +157,8 @@
     /** The host says who is playing now (after a sign-in, a link, a round that paid, a delete). null = guest again. The home screen name and an open Account drawer redraw. */
     setProfile(profile) {
       this.options.profile = profile && typeof profile === 'object' ? profile : null;
+      // The store apps leave the Solana row out (hideSolana), except for a tester whose wallet features are on (Madden, Dec 25: the Play app links wallets now).
+      if (this.options.hideSolana === true && this.pulse) this.pulse.skipSolana = !(this.options.profile && this.options.profile.canWallet);
       if (this.onProfileChanged) this.onProfileChanged(this.options.profile);
     }
 

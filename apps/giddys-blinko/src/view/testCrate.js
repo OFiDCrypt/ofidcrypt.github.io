@@ -90,3 +90,36 @@
 
   GB.TestCrate = TestCrate;
 })(globalThis.GBlinko = globalThis.GBlinko || {});
+
+/**
+ * TEMPORARY picture switches for preview builds only (*.pages.dev, view/originalDrop.js's GB.testSiteOn; never a live address), so the screens can be shown without a tester
+ * account: ?shot=round starts a round (add ?original=1 for Golden Giddy's drop); ?shot=book opens the collection on its last page as a tester;
+ * ?shot=viewer opens Golden Giddy large as a tester holding test copy #3 of 10; ?held=0 makes the tester hold none (the locked tile).
+ */
+(function (GB) {
+  'use strict';
+  GB.testShot = scene => {
+    if (!GB.testSiteOn || !GB.testSiteOn()) return;
+    const q = new URLSearchParams((globalThis.location || {}).search || ''), shot = q.get('shot');
+    if (!shot) return;
+    const later = (ms, fn) => scene.time.delayedCall(ms, fn);
+    if (shot === 'round') {   // ?end=<seconds>: the round ends there as lost (a practice round, never sent), so the end screens show
+      later(1500, () => scene.startRound());
+      const end = Number(q.get('end'));
+      if (end > 0) later(1500 + end * 1000, () => { const w = scene.world; if (w.status === 'playing') { w.lost = w.maxLost; w.checkEnd(); } });
+      return;
+    }
+    const held = q.get('held') !== '0';
+    scene.bridge.setProfile({ id: 'test-shot', name: 'Tester', canAwardWallet: true, canWallet: true,
+      awardCards: held ? [{ id: 'test-award', card: 'golden-giddy', network: 'devnet', status: 'sent', edition: 3, of: 10, canReturn: true }] : [],
+      cards: Object.assign({ 'hero-giddy': 1, bahbreh: 2 }, held ? { 'golden-giddy': 1 } : {}) });
+    later(1200, () => {
+      scene.openCards();
+      later(1400, () => {
+        const book = scene.cardBook;
+        if (book.pages && book.pages.length > 1) { book.page = book.pages.length - 1; book.show(scene.theme, scene.bridge.getCards(), {}); }
+        if (shot === 'viewer' && held) later(900, () => book.showDetail(GB.CONFIG.card.walletKinds[0], 1));
+      });
+    });
+  };
+})(globalThis.GBlinko = globalThis.GBlinko || {});

@@ -75,3 +75,12 @@ test('the CARDS count adds a wallet card only for a player who holds it (1/9 wit
   assert.deepStrictEqual(GB.cardCount({ 'golden-giddy': 1 }), { have: 1, total: n + 1 });
   assert.deepStrictEqual(GB.cardCount({ 'golden-giddy': 1, 'hero-giddy': 2 }), { have: 2, total: n + 1 });
 });
+
+test('a tester who can find Originals sees the whole Originals page, with Golden Giddy locked until won (Madden, Dec 25)', () => {
+  require(path.join(__dirname, '..', 'src', 'view', 'cardBook.js'));
+  const open = GB.cardPages({ 'hero-giddy': 1 }, { originals: true });
+  assert.deepEqual(open.map(p => p.id), ['challengers', 'heroes', 'originals']);
+  assert.deepEqual(open[2].kinds.map(k => k.id), ['golden-giddy'], 'shown even though not found yet (the tile is locked)');
+  assert.deepEqual(GB.cardPages({ 'hero-giddy': 1 }, { originals: false }).map(p => p.id), ['challengers', 'heroes'], 'everyone else: only when held');
+  assert.deepEqual(GB.cardCount({}), { have: 0, total: GB.CONFIG.card.kinds.length }, 'a locked Original adds nothing to the CARDS count');
+});

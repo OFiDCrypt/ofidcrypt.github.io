@@ -1335,8 +1335,8 @@ test('Account Pulse box: connection, GitHub, server and Solana follow the live s
   scene.openDrawerScreen('profile');
   await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
   let rows = scene.account.pulseRows();
-  assert.deepEqual(rows.map(r => r.name), ['Connection', 'GitHub', 'Server', 'Solana']);
-  assert.deepEqual(rows.map(r => r.text), ['Online', 'Reachable', 'Connected', 'Healthy']);
+  assert.deepEqual(rows.map(r => r.name), ['Signal', 'Giddy HQ', 'Point Vault', 'Solana Link']);
+  assert.deepEqual(rows.map(r => r.text), ['Online', 'Ready', 'Ready', 'Ready']);
   assert.ok(calls.some(([u]) => /manifest\.webmanifest\?ping=/.test(u)), 'the site check skips the saved copy');
   assert.ok(calls.some(([u, o]) => /railway\.app/.test(u) && o.mode === 'no-cors'), 'the server is pinged without needing its permission (no-cors)');
   bridge.setOnline(false);
@@ -1347,12 +1347,12 @@ test('Account Pulse box: connection, GitHub, server and Solana follow the live s
   bridge.setOnline(true);
   await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
   rows = scene.account.pulseRows();
-  assert.deepEqual([rows[1].text, rows[2].text, rows[3].text], ['Cannot be reached', 'Cannot be reached', 'Cannot be reached']);
-  assert.equal(rows[2].text, 'Cannot be reached');
+  assert.deepEqual([rows[1].text, rows[2].text, rows[3].text], ['Can\u2019t reach', 'Can\u2019t reach', 'Can\u2019t reach']);
+  assert.equal(rows[2].text, 'Can\u2019t reach');
   bridge.setServerStatus('online');   // a host that knows better wins
-  assert.equal(scene.account.pulseRows()[2].text, 'Connected');
+  assert.equal(scene.account.pulseRows()[2].text, 'Ready');
   bridge.setServerStatus(null);
-  assert.equal(scene.account.pulseRows()[2].text, 'Cannot be reached');
+  assert.equal(scene.account.pulseRows()[2].text, 'Can\u2019t reach');
 });
 
 test('Account Pulse box (Tokin, Dec 23): closed at first with the heartbeat line and the arrow; a tap opens the rows and closes them the same way; the line goes green, yellow, orange, red as services go down', async () => {
@@ -1412,7 +1412,7 @@ test('Account Pulse box in the points-only store apps: no Solana row and no requ
   bridge.pulse.fetch = async url => { urls.push(url); return { ok: true, json: async () => ({ result: 'ok' }) }; };
   scene.openDrawerScreen('profile');
   await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
-  assert.deepEqual(scene.account.pulseRows().map(r => r.name), ['Connection', 'GitHub', 'Server']);
+  assert.deepEqual(scene.account.pulseRows().map(r => r.name), ['Signal', 'Giddy HQ', 'Point Vault']);
   assert.ok(urls.length > 0 && !urls.some(u => /solana/i.test(u)), urls.join(' '));
 });
 

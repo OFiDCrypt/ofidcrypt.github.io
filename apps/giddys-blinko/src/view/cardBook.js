@@ -12,11 +12,12 @@
   const HOLD_MS = 650;   // press and hold a tile this long for Return to vault (testers' test copies only)   // a touch that moves less than this is a tap on a card; more is a swipe (it never opens a card)
 
   /** The collections in drawer order, each with its cards: [{ id, name, kinds }]. A card with no (or an unknown) collection goes on the first page. */
-  GB.cardPages = owned => {
+  GB.cardPages = (owned, { originals = false } = {}) => {
     const c = GB.CONFIG.card, list = (c.collections && c.collections.length ? c.collections : [{ id: '', name: '' }]).map(col => ({ ...col, kinds: [] }));
     c.kinds.forEach(k => (list.find(p => p.id === k.collection) || list[0]).kinds.push(k));
-    // Wallet cards (web only): their page shows only for a player whose linked wallet holds one, with just the cards they hold.
-    const held = (c.walletKinds || []).filter(k => owned && owned[k.id] > 0);
+    // Originals: a player who can find them in rounds (testers on the engine's list, `originals`) sees the whole page, with the ones not
+    // found yet locked like any card (Madden, Dec 25: Golden Giddy is in the card library). Anyone else sees the page only for a card they hold.
+    const held = (c.walletKinds || []).filter(k => originals || (owned && owned[k.id] > 0));
     if (held.length) list.push({ ...(c.walletCollection || { id: 'originals', name: 'Originals' }), kinds: held, wallet: true });
     return list.filter(p => p.kinds.length);
   };
@@ -107,7 +108,8 @@
     /** owned = { cardId: count }; unseen = { cardId: how many of them are new since the last visit }. Rebuilds the screen each time it opens so counts are current. */
     show(theme, owned, unseen = {}) {
       const { width } = GB.CONFIG;
-      this.pages = GB.cardPages(owned);
+      const prof = this.scene.bridge && this.scene.bridge.profile;
+      this.pages = GB.cardPages(owned, { originals: !!(prof && prof.canAwardWallet) });
       if (!this.isOpen) this.page = this.firstNewPage(owned, unseen);   // opening: the page with new cards on it, else the first
       this.page = Math.min(this.page, this.pages.length - 1);
       const pg = this.pages[this.page], kinds = pg.kinds, many = this.pages.length > 1;
@@ -124,7 +126,8 @@
         GB.ui.coverRect(this.scene, theme.colors.menuDim, 0.97),
         this.text(width / 2, 44, 'Card collection', { fontSize: '30px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 }),
         this.text(width / 2, 80, many ? `${pg.name}  \u00b7  ${have} / ${kinds.length} collected` : `${have} / ${kinds.length} collected`, { fontSize: '16px' }),
-        this.text(width / 2, many ? 126 : 108, many ? 'Cards drop from chests. Swipe for more. Tap one you own to look closer.' : 'Cards drop from chests. Tap one you own to look closer.', { fontSize: '12px', wordWrap: { width: 300 } }),
+        this.text(width / 2, many ? 126 : 108, pg.wallet ? (kinds.some(k => this.returnable(k)) ? 'Originals are rare and drop now and then in rounds. Press and hold a card to return it to the vault.' : 'Originals are rare and drop now and then in rounds. Tap one you own to look closer.')
+          : many ? 'Cards drop from chests. Swipe for more. Tap one you own to look closer.' : 'Cards drop from chests. Tap one you own to look closer.', { fontSize: '12px', wordWrap: { width: 300 } }),
       ];
       if (many) {   // the page dots, as in the Help guide
         const dots = GB.ui.dots(this.scene, width / 2, 102, this.pages.length, { radius: 4, gap: 14 });
@@ -134,12 +137,12 @@
 
       const tiles = {};
       this.clearBadges();
-      if (GB.OriginalsBack && kinds.some(k => owned[k.id] && GB.OriginalsBack.wears(k))) GB.OriginalsBack.load(this.scene);   // the Originals back is there before the card opens
+      if (GB.OriginalsBack && kinds.some(k => GB.OriginalsBack.wears(k)) && !GB.OriginalsBack.ready(this.scene)) GB.OriginalsBack.load(this.scene, () => { if (this.isOpen && !this.viewer && this.pages && this.pages[this.page] === pg) this.show(theme, this.owned, this.unseen); });   // the Originals back, for the locked tiles and before a card opens   // the Originals back is there before the card opens
       kinds.forEach((kind, i) => {
         const col = i % COLS, row = Math.floor(i / COLS);
         const x = width / (COLS * 2) + col * (width / COLS), y = TOP + row * ROW_GAP + CARD_H / 2;
         const count = owned[kind.id] || 0;
-        const card = this.scene.add.image(x, y, key(count ? kind.slot : 'cardBack')).setDisplaySize(CARD_W, CARD_H);
+        const card = this.scene.add.image(x, y, count ? key(kind.slot) : (GB.cardBackKey ? GB.cardBackKey(this.scene, kind) : key('cardBack'))).setDisplaySize(CARD_W, CARD_H);
         let nameText, foundText;
         card.setInteractive({ useHandCursor: true });
         if (!count) { card.setTint(0x555555); this.onTap(card, () => this.rejectCard([card, nameText], foundText)); }

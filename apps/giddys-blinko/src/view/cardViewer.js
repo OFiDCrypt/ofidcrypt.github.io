@@ -112,6 +112,7 @@
       // A wallet card's strip peels off (press and hold the round badge, drag right): the printed panel under it (cardPeel.js).
       const prof = scene.bridge && scene.bridge.profile, copies = (prof && Array.isArray(prof.awardCards) ? prof.awardCards : []).filter(a => a.card === kind.id).sort((a, b) => a.edition - b.edition);
       this.peel = GB.CardPeel ? GB.CardPeel.attach(scene, this.card, kind, { depth: 16, faceKey: this.keyFor('face'), onPeeled: key => this.peeled(key), fullScreen: () => this.state.u > 0.5, edition: copies[0] || null }) : null;
+      this.vaultButton(copies.find(a => a.canReturn) || null);
 
       this.shade.on('pointerdown', p => this.down(p));
       this.shade.on('pointermove', p => this.move(p));
@@ -218,6 +219,26 @@
       } });
       this.hint = this.text(f.x, f.y + f.h / 2 + 62, 'Spread two fingers to go full screen', { fontSize: '13px', color: '#cfc4f0', stroke: '#000000', strokeThickness: 3 }, 1);
       this.objects.push(this.hint);
+    }
+
+    /**
+     * RETURN TO VAULT under a tester's test copy (Madden, Dec 25: he couldn't work out how to return it; press and hold on the tile still works).
+     * Shown only while the card is small; a tap closes the card and starts the return, which asks first.
+     */
+    vaultButton(copy) {
+      this.vaultParts = [];
+      const scene = this.scene, bridge = scene.bridge;
+      if (!copy || !bridge || !GB.Button) return;
+      const kind = this.kind, y = GB.CONFIG.height - 46 + GB.View.shift();
+      const b = new GB.Button(scene, { x: GB.CONFIG.width / 2, y, label: 'RETURN TO VAULT', variant: 'secondary', onClick: () => {
+        if (this.busy || this.over || this.state.u > 0.05) return;
+        this.fly(-1);
+        bridge.action('award-return', { award: copy.id, card: kind.id, name: kind.name, edition: copy.edition, of: copy.of, status: copy.status });
+      } });
+      b.parts.forEach(o => { o.setDepth(17); o.gbShow = true; });
+      this.vaultParts = b.parts;
+      this.objects.push(...b.parts);
+      this.texts.push(...b.parts);
     }
 
     /** The finger hints go away without touching anything else: their own tweens stop, their pictures go, and the card is left alone. */
@@ -428,6 +449,7 @@
       this.tag.setPosition(small.x, small.y - small.h / 2 - 24);
       this.info.setPosition(small.x, small.y + small.h / 2 + 34);
       (this.pinchObjects || []).forEach(o => o.setVisible(u < 0.05));
+      (this.vaultParts || []).forEach(o => o.setVisible(u < 0.3));
     }
 
     /** Smoothly to small (0) or full screen (1). */
