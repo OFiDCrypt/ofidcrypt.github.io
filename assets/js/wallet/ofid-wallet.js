@@ -86,6 +86,7 @@ async function connect(name) {
 }
 
 async function restore() {
+    if (SIGN_IN && new URLSearchParams(window.location.search).has(SIGN_IN.returnParam)) return finishSignIn();
     const saved = readSaved();
     if (!saved?.walletName) return null;
     if (saved.signIn) {
@@ -127,6 +128,18 @@ async function signIn(methodId) {
     const name = await (await loadSignIn()).signIn(methodId);
     await waitForWallet(name, SIGN_IN_WAIT_MS);
     return connect(name);
+}
+
+// Back from Google or Apple: let the plug-in finish, then connect the wallet it gives
+async function finishSignIn() {
+    try {
+        const name = await (await loadSignIn()).finishSignIn();
+        await waitForWallet(name, SIGN_IN_WAIT_MS);
+        return await connect(name);
+    } catch (e) {
+        console.warn('[wallet] sign-in did not finish', e);
+        return null;
+    }
 }
 
 async function exportKey() {

@@ -11,6 +11,7 @@
 // Contract (what ofid-wallet.js calls):
 //   start(settings)        mount Privy (once), wait until it is ready -> api
 //   api.signIn(method)     'google' | 'apple' | 'email' -> wallet name, once its wallet is ready
+//   api.finishSignIn()     after Google or Apple sends the person back to the page -> wallet name
 //   api.exportKey()        Privy's own key export window (the site never sees the key)
 //   api.signOut()          end the Privy session and take its wallet off the page
 //   api.isSignInWallet(name)
@@ -113,6 +114,9 @@ function mount({ appId, methods, rpcUrl, rpcSocketUrl }) {
             appId,
             config: {
                 loginMethods: methods.map((m) => m.id),
+                // Google and Apple send people back to this page with no query or #, which is what Privy's
+                // dashboard lists under Allowed OAuth redirect URLs (it matches the full address)
+                customOAuthRedirectUrl: window.location.origin + window.location.pathname,
                 appearance: { theme: 'dark', accentColor: accent, walletChainType: 'solana-only' },
                 embeddedWallets: { solana: { createOnLogin: 'users-without-wallets' } },
                 solana: {
@@ -128,6 +132,17 @@ function mount({ appId, methods, rpcUrl, rpcSocketUrl }) {
     );
 }
 
+// Privy makes the wallet straight after sign-in; make it here if that didn't happen
+async function walletReady() {
+    try {
+        await waitFor(() => live.wallet, WALLET_WAIT_MS, 'no wallet yet');
+    } catch {
+        await live.createWallet();
+        await waitFor(() => live.wallet, WALLET_WAIT_MS, 'Privy could not make your wallet. Please try again.');
+    }
+    return live.wallet.name;
+}
+
 // ---------- what ofid-wallet.js calls ----------
 const api = {
     async signIn(method) {
@@ -137,14 +152,13 @@ const api = {
                 live.privy.login({ loginMethods: [method] });
             });
         }
-        // Privy makes the wallet straight after sign-in; make it here if that didn't happen
-        try {
-            await waitFor(() => live.wallet, WALLET_WAIT_MS, 'no wallet yet');
-        } catch {
-            await live.createWallet();
-            await waitFor(() => live.wallet, WALLET_WAIT_MS, 'Privy could not make your wallet. Please try again.');
-        }
-        return live.wallet.name;
+        return walletReady();
+    },
+
+    // Google and Apple leave the page; Privy finishes the sign-in when it starts on the way back
+    async finishSignIn() {
+        await waitFor(() => live.privy.authenticated, WALLET_WAIT_MS, 'Sign-in did not finish. Please try again.');
+        return walletReady();
     },
 
     async exportKey() {

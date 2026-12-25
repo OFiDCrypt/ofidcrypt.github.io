@@ -43,6 +43,7 @@ export const SIGN_IN = {
         { id: 'apple', label: 'Continue with Apple' },
         { id: 'email', label: 'Continue with email' },
     ],
+    returnParam: 'privy_oauth_code', // on the page's address when Google or Apple sends someone back
     rpcUrl: 'https://api.mainnet-beta.solana.com',
     rpcSocketUrl: 'wss://api.mainnet-beta.solana.com',
 };
