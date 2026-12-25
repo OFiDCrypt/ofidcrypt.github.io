@@ -145,3 +145,14 @@ test('older iPhones report window.orientation, and a focused text box keeps the 
   win.document.activeElement = { tagName: 'INPUT', type: 'email' };
   assert.strictEqual(Viewport.sideways(win), false, 'typing in a text box: never the card');
 });
+
+test('every sign-in box keeps the card away on a sideways reading: email, emailed code and Trip Sheet code', () => {
+  const win = fakeWin(844, 330, true);
+  win.screen.orientation.type = 'landscape-primary';
+  for (const box of [{ tagName: 'INPUT', type: 'email' }, { tagName: 'INPUT', type: 'text', inputMode: 'numeric' }, { tagName: 'INPUT', type: 'text' }]) {
+    win.document.activeElement = box;
+    assert.strictEqual(Viewport.sideways(win), false, box.type);
+  }
+  win.document.activeElement = { tagName: 'BUTTON' };
+  assert.strictEqual(Viewport.sideways(win), true, 'a button is not a text box');
+});
