@@ -1,6 +1,5 @@
-// Small helpers shared by the admin pages (trivia setup, system status). Plain browser JS, no build step: the page loads this
-// before its own script and uses window.Admin. The control panel (control.js) has its own copies of these and can move onto
-// this file later.
+// Small helpers shared by the admin pages (control panel, trivia setup, system status). Plain browser JS, no build step: the page
+// loads this before its own script and uses window.Admin.
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);

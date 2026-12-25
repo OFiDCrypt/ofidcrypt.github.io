@@ -6,7 +6,7 @@
 // with no-store, noindex headers. adminGate() does those; engineCall() passes a request on to the points engine with the Access
 // sign-in itself, which the engine checks again (PANEL_ACCESS_TEAM / PANEL_ACCESS_AUD on Railway), so no secret is shared.
 //
-// The control panel (functions/admin/api/control) does the same by hand; it can move onto these helpers later.
+// Used by functions/admin/api/control, trivia and status.
 import { accessCheck, ADMIN_HOST } from '../../functions/_middleware.js';
 
 export const NO_STORE = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' };

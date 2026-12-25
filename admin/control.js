@@ -1,29 +1,16 @@
 // The control panel (admin.giddys.ca/control). Reads and changes only what the points engine's panel routes allow, through
 // functions/admin/api/control. Every change is confirmed first and logged by the engine with the signed-in email.
+// Uses the shared admin helpers in admin/admin-common.js (Dec 25 tidy-up; behaviour unchanged).
 (function () {
   'use strict';
-  const API = '/admin/api/control';
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Shared helpers (admin/admin-common.js, loaded first by control.html): $, esc, the status line, the API caller, the confirm dialog.
+  const { $, esc, status, api, confirmChange } = window.Admin;
+  const call = api('/admin/api/control', 'X-Control-Panel');
   const short = a => (a && a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-6)}` : a || '');
   const FROM = { panel: 'Set here.', railway: 'Set in Railway; saving here takes over.', settings: 'From the server settings; saving here takes over.', default: 'The server default; saving here takes over.' };
   const NAMES = { web: 'Web', android: 'Android app', ios: 'iPhone app' };
   let view = null;
 
-  function status(text, kind) { const el = $('status'); el.textContent = text || ''; el.className = 'admin-status' + (kind ? ' ' + kind : ''); }
-  async function call(method, path, body) {
-    const res = await fetch(API + path, { method, credentials: 'same-origin', headers: method === 'GET' ? {} : { 'Content-Type': 'application/json', 'X-Control-Panel': '1' }, body: body ? JSON.stringify(body) : undefined });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error && data.error.message ? data.error.message : data.error || `HTTP ${res.status}`);
-    return data;
-  }
-  function confirmChange(title, body) {
-    const d = $('confirm');
-    if (!d.showModal) return Promise.resolve(window.confirm(`${title}\n\n${body}`));
-    $('confirmTitle').textContent = title; $('confirmBody').textContent = body;
-    d.showModal();
-    return new Promise(ok => d.addEventListener('close', () => ok(d.returnValue === 'yes'), { once: true }));
-  }
   async function change(title, body, method, path, payload) {
     if (!(await confirmChange(title, body))) { render(); return; }
     status('Saving…');

@@ -13,7 +13,9 @@ copy('cloudflare/functions-lib/admin-api.js', 'lib/admin-api.mjs', s => s.replac
 copy('cloudflare/functions-lib/status-checks.js', 'lib/status-checks.mjs');
 copy('functions/admin/api/status.js', 'fn/status.mjs', s => s.replace(/'\.\.\/\.\.\/\.\.\/cloudflare\/functions-lib\/(.+?)\.js'/g, "'../lib/$1.mjs'"));
 copy('functions/admin/api/trivia/[[path]].js', 'fn/trivia/trivia.mjs', s => s.replace(/'\.\.\/\.\.\/\.\.\/\.\.\/cloudflare\/functions-lib\/(.+?)\.js'/g, "'../../lib/$1.mjs'"));
+copy('functions/admin/api/control/[[path]].js', 'fn/control/control.mjs', s => s.replace(/'\.\.\/\.\.\/\.\.\/\.\.\/cloudflare\/functions-lib\/(.+?)\.js'/g, "'../../lib/$1.mjs'"));
 const status = await import(join(root, 'fn/status.mjs'));
+const control = await import(join(root, 'fn/control/control.mjs'));
 const trivia = await import(join(root, 'fn/trivia/trivia.mjs'));
 const { GROUPS } = await import(join(root, 'lib/status-checks.mjs'));
 
@@ -34,6 +36,22 @@ const req = (path, { method = 'GET', body, signedIn = true, page } = {}) => new 
   assert.equal((await trivia.onRequest({ request: req('/admin/api/trivia/keys', { method: 'POST', body: '{}', page: 'X-Trivia-Panel' }), env, params: { path: ['keys'] } })).status, 404);
   assert.equal((await trivia.onRequest({ request: new Request('https://giddys.ca/admin/api/trivia', { headers: { 'x-test-signed-in': '1' } }), env, params: {} })).status, 404, 'admin host only');
   assert.equal((await trivia.onRequest({ request: req('/admin/api/trivia/settings', { method: 'PATCH', body: 'nope', page: 'X-Trivia-Panel' }), env, params: { path: ['settings'] } })).status, 400);
+}
+
+// ---- control panel (moved onto the shared helpers): same four routes, same checks ----
+{
+  const seen = [];
+  globalThis.fetch = async (url, opts) => { seen.push({ url: String(url), method: opts.method, body: opts.body }); return new Response('{"ok":true}', { status: 200 }); };
+  const env = { ENGINE_URL: 'https://engine.example' };
+  assert.equal((await control.onRequest({ request: req('/admin/api/control', { signedIn: false }), env, params: {} })).status, 401);
+  assert.equal((await control.onRequest({ request: req('/admin/api/control'), env, params: {} })).status, 200);
+  assert.equal(seen[0].url, 'https://engine.example/v1/panel');
+  assert.equal((await control.onRequest({ request: req('/admin/api/control/switches', { method: 'PATCH', body: '{"testOneIn":3}' }), env, params: { path: ['switches'] } })).status, 403);
+  assert.equal((await control.onRequest({ request: req('/admin/api/control/switches', { method: 'PATCH', body: '{"testOneIn":3}', page: 'X-Control-Panel' }), env, params: { path: ['switches'] } })).status, 200);
+  assert.equal(seen[1].url, 'https://engine.example/v1/panel/switches');
+  assert.equal((await control.onRequest({ request: req('/admin/api/control/testers/p_abcdefgh1234', { method: 'DELETE', page: 'X-Control-Panel' }), env, params: { path: ['testers', 'p_abcdefgh1234'] } })).status, 200);
+  assert.equal((await control.onRequest({ request: req('/admin/api/control/testers/bad', { method: 'DELETE', page: 'X-Control-Panel' }), env, params: { path: ['testers', 'bad'] } })).status, 404);
+  assert.equal((await control.onRequest({ request: req('/admin/api/control/switches', { method: 'PATCH', body: 'x'.repeat(5000), page: 'X-Control-Panel' }), env, params: { path: ['switches'] } })).status, 413);
 }
 
 // ---- status: every check runs, keys needed are named, key values never leave ----
@@ -82,4 +100,4 @@ const req = (path, { method = 'GET', body, signedIn = true, page } = {}) => new 
   assert.equal(parse(JSON.stringify({ quizzes: [{ questions: [{ q: 'A?', choices: ['False', 'True'] }] }] })).questions[0].choices[0], 'False');
   assert.match(parse('{bad').error, /mistake/);
 }
-console.log('admin status + trivia: all checks passed');
+console.log('admin status + trivia + control: all checks passed');
