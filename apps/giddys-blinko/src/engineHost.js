@@ -98,6 +98,18 @@
           try { img.src = URL.createObjectURL(spec.image); } catch (e) { /* no picture: the text still shows */ }
           card.insertBefore(img, card.children[1] || null);
         }
+        if (spec.gift) {   // Dec 25 card gifts (src/cardGifts.js): "From Giddy's", the card standing in the middle, its name, then the message in a box
+          const from = style(doc.createElement('div'), { color: P.body, opacity: '0.8', font: '12px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', margin: '-4px 0 10px' });
+          from.textContent = spec.lead || '';
+          const img = style(doc.createElement('img'), { display: 'block', width: '56%', maxWidth: '170px', height: 'auto', margin: '0 auto', borderRadius: '12px' });
+          img.alt = spec.imageAlt || '';
+          if (spec.imageUrl) img.src = spec.imageUrl; else img.style.display = 'none';
+          img.addEventListener('error', () => { img.style.display = 'none'; });   // a missing picture never blocks the gift
+          const nameEl = style(doc.createElement('div'), { color: P.ink, font: 'bold 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.06em', textTransform: 'uppercase', margin: '8px 0 10px' });
+          nameEl.textContent = spec.name || '';
+          [from, img, nameEl].reverse().forEach(el => card.insertBefore(el, card.children[1] || null));
+          if (bodyEl && bodyEl.textContent) Object.assign(bodyEl.style, { textAlign: 'left', whiteSpace: 'pre-line', overflowWrap: 'anywhere', padding: '10px 12px', borderRadius: '12px', border: `1px solid ${P.accent}`, maxHeight: '30vh', overflowY: 'auto' });
+        }
         let bigEl = null;
         if (spec.big) {
           bigEl = card.appendChild(style(doc.createElement('div'), { color: P.ink, font: 'bold 34px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 14px',
@@ -200,6 +212,9 @@
       confirm: ({ title, body, ok, cancel, alt }) => open({ title, body, alt, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok)),
       prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits, alt }) => open({ title, body, alt, input: placeholder || 'CODE', text, value, max, email, digits, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok ? r.value : null)),
       share: ({ title, body, image, ok, cancel }) => open({ title, body, image, buttons: [{ label: cancel || 'CLOSE', ok: false }, { label: ok || 'SHARE', ok: true }] }).then(r => r.ok),
+      /** A card gift (src/cardGifts.js): the card's picture, its name and the message; true on COLLECT. `alt` is the picture's
+       *  description here (it goes in as imageAlt, because open()'s own `alt` is the quieter third choice under the buttons). */
+      gift: ({ title, lead, imageUrl, alt, name, body, ok, cancel }) => open({ title, lead, imageUrl, imageAlt: alt, name, body, gift: true, buttons: [{ label: cancel || 'LATER', ok: false }, { label: ok || 'COLLECT', ok: true }] }).then(r => r.ok),
       show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
     };
   }
@@ -432,7 +447,11 @@
       save();
       if (game) { pushProfile(); paintOpen(state.lastOpen); }
       maybeOfferSave(m, profile);
+      if (gifts && game) gifts.take(m);   // only in the game itself (the tests' host with no game shows none)
     }
+
+    // ---- card gifts (src/cardGifts.js): a gift the engine says is waiting opens over the home screen, once per start ----
+    const gifts = GB.CardGifts ? GB.CardGifts.create({ request, ui, whenHome, apply: m => apply(m) }) : null;
 
     // ---- save your progress (email sign-in, optional): offered once, when there is something to keep ----
 

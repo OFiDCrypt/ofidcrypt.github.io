@@ -112,11 +112,96 @@
 .admin-dot.slow { background: #ffcc4d; }
 .admin-dot.down { background: #ff5f5f; box-shadow: 0 0 8px #ff5f5f80; }
 .admin-dot.key { background: transparent; border: 2px dashed var(--ink-muted); }
-.admin-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
-.admin-pill { padding: 6px 12px; border-radius: 999px; font-size: 13px; border: 1px solid var(--line); }
+.admin-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 16px; }   /* Dec 25: room under the pills before Check again */
+.admin-pill { padding: 6px 12px; border-radius: 12px;   /* the same corners as .btn (liquidity/core.css) */ font-size: 13px; border: 1px solid var(--line); }
 .admin-pill.up { border-color: #3ddc8466; } .admin-pill.down { border-color: #ff5f5f88; color: #ffb0b0; } .admin-pill.key { border-style: dashed; }
 .admin-keys { display: grid; gap: 10px; }
 .admin-key { padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--line); font-size: 14px; }
 .admin-key strong { display: block; margin-bottom: 4px; }
 .admin-key p { margin: 4px 0 0; color: var(--ink-muted); font-size: 13px; }
 .admin-key.is-set { border-style: solid; border-color: #3ddc8466; }
+
+/* Card gifts (admin/gifts.html, Dec 25): player matches, the card picker, the gift list and a preview drawn like Blinko's gift window
+   (navy card, gold outline, pink COLLECT) so the message can be checked as the player will read it. */
+.admin-gift-players { display: grid; gap: 8px; margin: 10px 0 4px; }
+.admin-gift-player { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.admin-gift-player[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 14%, var(--surface)); }
+.admin-gift-player small { color: var(--ink-muted); margin-left: auto; }
+.admin-gift-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.admin-gift-card { border: 2px solid transparent; border-radius: 12px; padding: 6px; background: var(--surface); color: var(--ink); font: 600 12px/1.25 system-ui, sans-serif; cursor: pointer; text-align: center; }
+.admin-gift-card img { width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 4px; }
+.admin-gift-card[aria-pressed="true"] { border-color: #f5c242; }
+.admin-gift-card:disabled { opacity: .45; cursor: not-allowed; }
+.admin-gift-card .admin-gift-tag { display: block; color: #f5c66b; font-size: 10px; margin-top: 2px; }
+.admin-gift-warn { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed #f5c66b; color: #f5dca0; font-size: 13px; }
+.admin-gift-warn[hidden], .admin-gift-cards[hidden] { display: none; }
+#message { font-family: inherit; font-size: 15px; }
+.admin-gift-preview-wrap { margin: 4px 0 16px; }
+.admin-gift-preview-wrap summary { cursor: pointer; color: var(--ink-muted); font-size: 13px; margin-bottom: 10px; }
+.admin-gift-phone { max-width: 340px; margin: 0 auto; padding: 22px 14px; border-radius: 26px; background: radial-gradient(ellipse at 50% 30%, #3a2470 0, #160f33 60%, #0b0820 100%); }
+.admin-gift-window { background: #1b1437; border: 3px solid #f5c242; border-radius: 22px; padding: 16px; text-align: center; color: #fff; }
+.admin-gift-window h3 { margin: 0; font-size: 19px; letter-spacing: .04em; color: #f5c242; }
+.admin-gift-from { margin: 2px 0 10px; color: #b9add9; font-size: 12px; }
+.admin-gift-window img { width: 56%; border-radius: 12px; display: block; margin: 0 auto; }
+.admin-gift-name { margin: 8px 0 0; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 14px; }
+.admin-gift-msg { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: #241a47; border: 2px solid rgba(245, 194, 66, .35); font-size: 14px; text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
+.admin-gift-msg:empty { display: none; }
+.admin-gift-collect { display: block; margin-top: 12px; padding: 12px; border-radius: 999px; border: 3px solid #f5c242; background: #d6249f; font-weight: 800; letter-spacing: .06em; }
+.admin-gift-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.admin-gift-list li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 14px; }
+.admin-gift-list img { width: 34px; border-radius: 5px; }
+.admin-gift-list .admin-gift-what { flex: 1 1 200px; }
+.admin-gift-list .admin-gift-what small { display: block; color: var(--ink-muted); white-space: pre-line; overflow-wrap: anywhere; }
+.admin-gift-list .admin-gift-wait { display: block; color: #f5dca0; font-size: 12px; }
+
+/* Folding cards (System status groups, Dec 25): the header is the h2 and the group's count, with the arrow on the right; it turns down when open. */
+.admin-fold > summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
+.admin-fold > summary::-webkit-details-marker { display: none; }
+.admin-fold > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 12px; }
+.admin-fold-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; flex: 1; }
+.admin-fold-title h2 { margin: 0; }
+.admin-fold-count { color: var(--ink-muted); font-size: 13px; }
+.admin-fold-count.bad { color: #ffb0b0; }
+.admin-fold-arrow { flex: none; width: 10px; height: 10px; margin-right: 4px; border-right: 2px solid var(--ink-muted); border-bottom: 2px solid var(--ink-muted); transform: rotate(-45deg); transition: transform .15s; }
+.admin-fold[open] > summary .admin-fold-arrow { transform: rotate(45deg); }
+.admin-fold[open] > summary { margin-bottom: 8px; }
+.admin-fold:not([open]) > .admin-sub { display: none; }
+
+/* The shared player picker (admin/player-picker.js, Dec 25): a list of matching players under the box. */
+.admin-picker { position: relative; flex: 1 1 260px; min-width: 0; }
+.admin-picker > .admin-input { width: 100%; }
+.admin-picker-list { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-strong); box-shadow: 0 12px 30px rgba(0, 0, 0, .4); max-height: 320px; overflow-y: auto; }
+.admin-picker-list[hidden] { display: none; }
+.admin-picker-list li { padding: 9px 10px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+.admin-picker-list li span { color: var(--ink-muted); font-size: 12px; }
+.admin-picker-list li[aria-selected="true"], .admin-picker-list li:hover { background: color-mix(in srgb, var(--brand) 22%, transparent); }
+.admin-picker-list .admin-picker-note { color: var(--ink-muted); cursor: default; }
+.admin-picker-list .admin-picker-note:hover { background: none; }
+
+/* The Players table (admin/players.html, Dec 25): scrolls sideways on a phone; full IDs in monospace with a Copy button beside them. */
+.admin-table-wrap { overflow-x: auto; margin: 14px -4px 10px; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.admin-table th { text-align: left; font-weight: 600; font-size: 12px; color: var(--ink-muted); padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.admin-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }   /* one line a player; the table scrolls sideways on a phone */
+.admin-table td.admin-notes { white-space: normal; }
+.admin-table .num { text-align: right; white-space: nowrap; }
+.admin-table td .btn { min-height: 34px; padding: 0 12px; font-size: 13px; }
+.admin-id { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.admin-notes { color: var(--ink-muted); font-size: 12px; min-width: 140px; }
+.admin-pager { justify-content: center; }
+
+/* On a phone the Players table becomes one card per player: name and Gift on top, the full ID with Copy, then the rest as label and value. */
+@media (max-width: 700px) {
+  .admin-table, .admin-table tbody, .admin-table tr, .admin-table td { display: block; }
+  .admin-table thead { display: none; }
+  .admin-table-wrap { overflow: visible; margin-inline: 0; }
+  .admin-table tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .admin-table td { padding: 0; border: 0; white-space: normal; }
+  .admin-table .admin-cell-name { grid-column: 1; align-self: center; font-size: 16px; }
+  .admin-table .admin-cell-gift { grid-column: 2; grid-row: 1; }
+  .admin-table .admin-cell-id { grid-column: 1 / -1; }
+  .admin-table .admin-id { white-space: normal; flex-wrap: wrap; }
+  .admin-table td[data-label] { grid-column: 1 / -1; display: flex; gap: 10px; font-size: 13px; text-align: left; }
+  .admin-table td[data-label]::before { content: attr(data-label); flex: 0 0 76px; color: var(--ink-muted); }
+  .admin-table td[data-label]:empty { display: none; }
+}
