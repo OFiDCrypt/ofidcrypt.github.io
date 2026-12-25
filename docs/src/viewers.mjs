@@ -4,8 +4,9 @@
 // summaries match the docs' "White papers and documents" page (learn/content/resources/white-papers.md).
 // Each page keeps its old address; the old-look pages (HTML5 UP) they replace had a partner ad strip and an
 // inquiry form, which the rebuilt pages leave out, as the other rebuilt pages did.
-// text: true shows the paper's full text from docs/src/text/<page>.txt (docs/src/doctext.mjs) instead of a PDF
-// preview, which many phones (Android included) can't show. note: one line under the text, in our own words.
+// text: true shows the paper's full text from docs/src/text/<page>.txt (docs/src/doctext.mjs). Pages show no PDF
+// preview, which many phones (Android included) can't show. note: one line in our own words, under the text, or
+// on its own for a paper that isn't ours to copy out (VISA's).
 import { readFileSync } from 'node:fs';
 import { footerHtml } from '../../brands/ofidcrypt/footer.mjs';
 import { docText } from './doctext.mjs';
@@ -29,6 +30,7 @@ export const VIEWERS = [
     pdf: 'doc-whitepaper-v2-0-0.pdf', download: 'OFiDCrypt_White_Paper_Founding.pdf' },
   { page: 'visastablecoins', group: 'White paper', title: 'VISA Stablecoins', date: 'November 27, 2025',
     summary: "A look at Visa's stablecoin strategy and what it means for CAD-priced tokens like GIDDY.",
+    note: "This paper was written and published by Visa, so it's kept here as Visa's own PDF. Use Download the PDF to read it.",
     pdf: 'VISA_stablecoins-and-the-future-of-onchain-finance-2025-Visa-white-paper_5.22.25.pdf', download: 'VISA_Stablecoins_White_Paper.pdf' },
   { page: 'giddy-data', text: true, group: 'Token details', title: 'GIDDY Stablecoin: Overview and Technical Details', date: 'October 18, 2025',
     summary: "Version 1.0 of GIDDY's technical sheet: the token standard (Solana Token-2022), how GIDDY works as the stable token beside e𝕏PB, and its basic details.",
@@ -47,12 +49,9 @@ export const VIEWERS = [
 
 const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// The paper itself: its full text where there is one (with section chips), otherwise the PDF preview.
-function bodyHtml(v, pdf) {
-  if (!v.text) {
-    return `        <div class="card viewer-frame"><iframe src="${pdf}" title="${esc(v.title)} (PDF)" loading="lazy"></iframe></div>
-        <p class="note">If the paper doesn't show here, as on some phones, use Download the PDF or Open in a new tab.</p>`;
-  }
+// The paper itself: its full text where there is one (with section chips), otherwise its note.
+function bodyHtml(v) {
+  if (!v.text) return `        <article class="card doc"><p>${esc(v.note)}</p></article>`;
   const { html, toc } = docText(readFileSync(new URL(`text/${v.page}.txt`, import.meta.url), 'utf8'));
   const chips = toc.length > 2
     ? `        <nav class="toc" aria-label="Sections">\n${toc.map((t) => `          <a href="#${t.id}">${esc(t.title)}</a>`).join('\n')}\n        </nav>\n`
@@ -95,8 +94,6 @@ export function viewerHtml(v) {
     .viewer-hero .meta { color: var(--ink-muted); margin-top: 10px; font-size: 15px; }
     .viewer-hero .lede { color: var(--ink-soft); margin-top: 12px; max-width: 680px; }
     .viewer-hero .actions { margin-top: 20px; }
-    .viewer-frame { padding: 0; overflow: hidden; display: block; }
-    .viewer-frame iframe { display: block; width: 100%; height: min(82vh, 1100px); border: 0; background: var(--surface); }
     .viewer .note { margin-top: 12px; }
     .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .toc a {
@@ -169,13 +166,13 @@ export function viewerHtml(v) {
 ${v.date ? `        <p class="meta">Published ${esc(v.date)}</p>\n` : ''}        <p class="lede">${esc(v.summary)}</p>
         <div class="actions">
           <a class="btn btn-primary" href="${pdf}" download="${esc(v.download)}">Download the PDF</a>
-${v.text ? '' : `          <a class="btn" href="${pdf}" target="_blank" rel="noopener">Open in a new tab</a>\n`}          <a class="btn" href="${LIST}">All documents</a>
+          <a class="btn" href="${LIST}">All documents</a>
         </div>
       </div>
     </section>
     <section class="section">
       <div class="wrap viewer">
-${bodyHtml(v, pdf)}
+${bodyHtml(v)}
       </div>
     </section>
   </main>

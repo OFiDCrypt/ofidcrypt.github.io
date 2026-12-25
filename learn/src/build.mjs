@@ -64,7 +64,10 @@ function container(name, lines, ctx) {
       head = head.replace(/\s*\{(live|soon):\s*([^}]+)\}\s*$/, (_, kind, text) => { badge = `<span class="badge badge-${kind}">${esc(text.trim())}</span>`; return ''; });
       const link = head.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
       const title = link ? inline(link[1], ctx) : inline(head, ctx);
-      const inner = `<h3>${title}</h3>${badge}${blocks(body, { ...ctx, inCard: true })}`;
+      // A card that is itself a link can't hold another link (the browser splits the card apart), so
+      // links in its text become plain words there.
+      const text = link ? body.map((l) => l.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1')) : body;
+      const inner = `<h3>${title}</h3>${badge}${blocks(text, { ...ctx, inCard: true })}`;
       if (link) {
         const raw = link[2];
         const ext = /^https?:/i.test(raw) && !raw.startsWith(SITE);
