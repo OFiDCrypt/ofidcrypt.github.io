@@ -121,3 +121,27 @@ test('a browser or home-screen copy, and buttons in an app, never take the typin
   assert.strictEqual(Viewport.inApp({}), false);
   assert.strictEqual(Viewport.inApp({ Capacitor: { isNativePlatform: () => false } }), false);
 });
+
+test('a keyboard that shrinks the page never shows the sideways card: the phone\'s own orientation decides (wallet browser, Dec 25)', () => {
+  const win = fakeWin(390, 844, true);
+  win.screen.orientation.type = 'portrait-primary';
+  const v = Viewport.watch({}, { win, refresh() {}, app: false });
+  // The keyboard opens in a wallet app's browser and the page becomes wider than tall, while the phone is still upright.
+  win.innerHeight = 330; win.fire('resize');
+  assert.strictEqual(v.held, false, 'upright phone, short page: no card');
+  // A real turn still shows it.
+  win.screen.orientation.type = 'landscape-primary'; win.innerWidth = 844; win.innerHeight = 390; win.fire('orientationchange');
+  assert.strictEqual(v.held, true);
+  v.destroy();
+});
+
+test('older iPhones report window.orientation, and a focused text box keeps the card away', () => {
+  const win = fakeWin(390, 330, true);
+  delete win.screen.orientation.type;
+  win.orientation = 0;
+  assert.strictEqual(Viewport.sideways(win), false, 'orientation 0 is upright whatever the page shape');
+  win.orientation = 90;
+  assert.strictEqual(Viewport.sideways(win), true);
+  win.document.activeElement = { tagName: 'INPUT', type: 'email' };
+  assert.strictEqual(Viewport.sideways(win), false, 'typing in a text box: never the card');
+});
