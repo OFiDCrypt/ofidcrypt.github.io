@@ -1,0 +1,680 @@
+{
+ "trivia": {
+  "bank": {
+   "quizzes": [
+    {
+     "id": "blinko",
+     "name": "Giddy's Blinko",
+     "on": true,
+     "where": "both",
+     "questions": [
+      {
+       "id": "bl001",
+       "q": "How many balls do you catch to win a round of Giddy's Blinko?",
+       "choices": [
+        "30",
+        "15",
+        "50",
+        "20"
+       ],
+       "note": "Catch 30 to win.",
+       "on": true
+      },
+      {
+       "id": "bl002",
+       "q": "In Giddy's Blinko, how many popped balls end the round?",
+       "choices": [
+        "15",
+        "30",
+        "10",
+        "5"
+       ],
+       "note": "Spikes or the Armoured Bahbreh pop balls; 15 popped and the round is lost.",
+       "on": true
+      },
+      {
+       "id": "bl003",
+       "q": "How many points is one caught ball worth in Blinko?",
+       "choices": [
+        "10",
+        "5",
+        "50",
+        "100"
+       ],
+       "note": "Each ball is 10 points, before streaks.",
+       "on": true
+      },
+      {
+       "id": "bl004",
+       "q": "How many points is a silver coin worth in Blinko?",
+       "choices": [
+        "50",
+        "10",
+        "500",
+        "25"
+       ],
+       "note": "Silver coins (GIDDY) are 50 points.",
+       "on": true
+      }
+     ]
+    },
+    {
+     "id": "crew",
+     "name": "The crew",
+     "on": true,
+     "where": "both",
+     "questions": [
+      {
+       "id": "cr016",
+       "q": "What does Giddy always carry?",
+       "choices": [
+        "A bouncy ball",
+        "A banana",
+        "A map",
+        "A guitar"
+       ],
+       "note": "Giddy is fun-loving and always has a bouncy ball.",
+       "on": true
+      },
+      {
+       "id": "cr017",
+       "q": "Who is the OFiD Crew's guardian on Telegram?",
+       "choices": [
+        "Buster the Bouncer",
+        "Rex",
+        "Grampa",
+        "Tokin Junior"
+       ],
+       "note": "Buster the Bouncer is protective of the crew.",
+       "on": true
+      },
+      {
+       "id": "cr018",
+       "q": "Which crew member is shy and tech-savvy, with glasses and a denim vest?",
+       "choices": [
+        "Rex",
+        "Buster the Bouncer",
+        "Grampa",
+        "Giddy"
+       ],
+       "note": "That's Rex.",
+       "on": true
+      },
+      {
+       "id": "cr019",
+       "q": "Which crew member loves bananas, peaches and blueberries?",
+       "choices": [
+        "Tokin Junior",
+        "Rex",
+        "Grampa",
+        "Buster the Bouncer"
+       ],
+       "note": "Tokin Junior is the adventurous baby of the crew.",
+       "on": true
+      }
+     ]
+    },
+    {
+     "id": "giddys",
+     "name": "Giddy's",
+     "on": true,
+     "where": "both",
+     "questions": [
+      {
+       "id": "gi023",
+       "q": "What are Giddy's chapter books called?",
+       "choices": [
+        "Giddy Tales",
+        "Giddy Stories",
+        "Bounce Books",
+        "OFiD Reads"
+       ],
+       "note": "Giddy Tales are Giddy's chapter books.",
+       "on": true
+      },
+      {
+       "id": "gi024",
+       "q": "Where can you watch Giddy's TV?",
+       "choices": [
+        "YouTube",
+        "Netflix",
+        "Twitch",
+        "TikTok only"
+       ],
+       "note": "Giddy's TV on YouTube has Giddy Tales, #GiddyOnEarth and Giddy's Vignettes.",
+       "on": true
+      },
+      {
+       "id": "gi025",
+       "q": "What comes inside every Giddy's toy, book and game?",
+       "choices": [
+        "A digital gift",
+        "A sticker sheet",
+        "A coupon",
+        "A poster"
+       ],
+       "note": "Got a code? Redeem it with Redeem a Gift.",
+       "on": true
+      },
+      {
+       "id": "gi026",
+       "q": "Which country makes Giddy's toys?",
+       "choices": [
+        "Canada",
+        "USA",
+        "Japan",
+        "Australia"
+       ],
+       "note": "Giddy's is made in Canada.",
+       "on": true
+      }
+     ]
+    },
+    {
+     "id": "ofidcrypt",
+     "name": "OFiDCrypt",
+     "on": true,
+     "where": "both",
+     "questions": [
+      {
+       "id": "of028",
+       "q": "Which province is OFiDCrypt based in?",
+       "choices": [
+        "British Columbia",
+        "Ontario",
+        "Alberta",
+        "Quebec"
+       ],
+       "note": "OFiDCrypt is a Canadian family business in BC.",
+       "on": true
+      },
+      {
+       "id": "of029",
+       "q": "Who founded OFiDCrypt?",
+       "choices": [
+        "Tokin",
+        "Giddy",
+        "Rex",
+        "Grampa"
+       ],
+       "note": "OFiDCrypt was founded and built by Tokin.",
+       "on": true
+      },
+      {
+       "id": "of030",
+       "q": "Which app did OFiDCrypt build for a local cab company?",
+       "choices": [
+        "Trip Sheet",
+        "Kinnected",
+        "Giddy's Blinko",
+        "Giddys Shop"
+       ],
+       "note": "Trip Sheet came from Digitized Merchant Services.",
+       "on": true
+      },
+      {
+       "id": "of031",
+       "q": "Kinnected is a chat and wallet app for sending what?",
+       "choices": [
+        "Digital gifts",
+        "Faxes",
+        "Parcels",
+        "Recipes"
+       ],
+       "note": "Kinnected (by GFDevSoft) sends digital gifts.",
+       "on": true
+      }
+     ]
+    },
+    {
+     "id": "tokens",
+     "name": "Tokens",
+     "on": true,
+     "where": "both",
+     "questions": [
+      {
+       "id": "to033",
+       "q": "What is Bouncy Ball's symbol?",
+       "choices": [
+        "e\ud835\udd4fPB",
+        "GIDDY",
+        "CADG",
+        "BBALL"
+       ],
+       "note": "Bouncy Ball (e\ud835\udd4fPB, ticker EXPB).",
+       "on": true
+      },
+      {
+       "id": "to034",
+       "q": "Which blockchain are Giddy's digital tokens on?",
+       "choices": [
+        "Solana",
+        "Bitcoin",
+        "Ethereum",
+        "Polygon"
+       ],
+       "note": "Bouncy Ball, GIDDY and CADG are on Solana.",
+       "on": true
+      },
+      {
+       "id": "to035",
+       "q": "Where did Bouncy Ball (e\ud835\udd4fPB) launch?",
+       "choices": [
+        "pump.fun",
+        "Coinbase",
+        "Binance",
+        "Uniswap"
+       ],
+       "note": "It launched on pump.fun and is listed on CoinGecko.",
+       "on": true
+      },
+      {
+       "id": "to036",
+       "q": "The GIDDY Dollar is designed to reflect the value of what?",
+       "choices": [
+        "One Canadian dollar",
+        "One US dollar",
+        "One gram of gold",
+        "One SOL"
+       ],
+       "note": "GIDDY is a digital dollar for shopping and gifting at Giddy's Shop. It isn't legal tender.",
+       "on": true
+      }
+     ]
+    },
+    {
+     "id": "solana",
+     "name": "Solana",
+     "on": true,
+     "where": "both",
+     "questions": [
+      {
+       "id": "so044",
+       "q": "What is Solana's own token called?",
+       "choices": [
+        "SOL",
+        "ETH",
+        "SOLA",
+        "SUN"
+       ],
+       "note": "SOL pays Solana's network fees.",
+       "on": true
+      },
+      {
+       "id": "so045",
+       "q": "What kind of app is Jupiter on Solana?",
+       "choices": [
+        "A token swap app",
+        "A video game",
+        "A web browser",
+        "A blockchain of its own"
+       ],
+       "note": "Bouncy Ball, GIDDY and CADG can be swapped on Jupiter.",
+       "on": true
+      }
+     ]
+    },
+    {
+     "id": "safety",
+     "name": "Staying safe",
+     "on": true,
+     "where": "dm",
+     "questions": [
+      {
+       "id": "sa046",
+       "q": "Someone asks for your wallet's recovery phrase to help you. What do you do?",
+       "choices": [
+        "Never share it",
+        "Send it in a DM",
+        "Post it in the group",
+        "Email it to them"
+       ],
+       "note": "Nobody real will ever ask for it. Anyone with it can take everything in the wallet.",
+       "on": true
+      },
+      {
+       "id": "sa047",
+       "q": "What's a safe way to check a token's contract address?",
+       "choices": [
+        "Ask the bot or use the official site",
+        "Trust any link in a DM",
+        "Copy it from a stranger's post",
+        "Guess it"
+       ],
+       "note": "Ask me for the contract address of GIDDY and I'll look it up.",
+       "on": true
+      }
+     ]
+    }
+   ]
+  },
+  "version": 3,
+  "counts": {
+   "quizzes": 7,
+   "questions": 47
+  },
+  "game": {
+   "dmSize": 5,
+   "roundSize": 5,
+   "answerSeconds": 20,
+   "roundsPerDay": 3,
+   "repeatDays": 30,
+   "groups": []
+  },
+  "ranges": {
+   "dmSize": [
+    1,
+    20
+   ],
+   "roundSize": [
+    1,
+    20
+   ],
+   "answerSeconds": [
+    10,
+    120
+   ],
+   "roundsPerDay": [
+    1,
+    50
+   ],
+   "repeatDays": [
+    0,
+    365
+   ]
+  },
+  "signup": false,
+  "drafts": true,
+  "points": {
+   "dailyCap": {
+    "points": 300,
+    "events": 25
+   },
+   "activities": {
+    "trivia_correct": {
+     "points": 10,
+     "perDay": 20
+    },
+    "trivia_set_done": {
+     "points": 25,
+     "perDay": 1
+    },
+    "trivia_streak_day": {
+     "points": 25,
+     "perDay": 1
+    },
+    "trivia_round_top3": {
+     "points": 30,
+     "perDay": 1
+    }
+   },
+   "fromPanel": false
+  },
+  "bot": {
+   "at": "2026-12-25T16:20:00Z",
+   "version": 3,
+   "questions": 47,
+   "source": "panel"
+  },
+  "audit": [
+   {
+    "at": "2026-12-25T16:05:00Z",
+    "who": "Giddy bot",
+    "action": "trivia-seed",
+    "detail": {
+     "after": {
+      "quizzes": 7,
+      "questions": 47
+     }
+    }
+   }
+  ]
+ },
+ "draft": {
+  "model": "grok-4.3",
+  "questions": [
+   {
+    "q": "In Giddy's Blinko, what do you tap to drop a ball?",
+    "choices": [
+     "The sky",
+     "The ground",
+     "A crate",
+     "The coin"
+    ],
+    "note": "Tap the sky to drop a ball.",
+    "category": "Giddy's Blinko"
+   },
+   {
+    "q": "Rex wears glasses and a denim vest.",
+    "choices": [
+     "True",
+     "False"
+    ],
+    "note": "Rex is shy and tech-savvy.",
+    "category": "The OFiD Crew"
+   },
+   {
+    "q": "What does Tokin Junior love to eat?",
+    "choices": [
+     "Bananas, peaches and blueberries",
+     "Pizza",
+     "Carrots",
+     "Cookies"
+    ],
+    "note": "The adventurous baby loves fruit.",
+    "category": "The OFiD Crew"
+   },
+   {
+    "q": "Quick catches in Blinko build a streak that pays 2x and up.",
+    "choices": [
+     "True",
+     "False"
+    ],
+    "note": "Streaks pay 2x and up.",
+    "category": "Giddy's Blinko"
+   }
+  ]
+ },
+ "status": {
+  "checkedAt": "2026-12-25T16:21:00Z",
+  "groups": [
+   {
+    "id": "sites",
+    "name": "Websites",
+    "about": "Each address answers. Served by Cloudflare Pages unless it says otherwise.",
+    "items": [
+     {
+      "name": "giddys.ca",
+      "state": "up",
+      "detail": "HTTP 200",
+      "ms": 212,
+      "link": "#"
+     },
+     {
+      "name": "www.ofidcrypt.com",
+      "state": "up",
+      "detail": "HTTP 200",
+      "ms": 188,
+      "link": "#"
+     },
+     {
+      "name": "Blinko (blinko.giddys.ca)",
+      "state": "up",
+      "detail": "HTTP 200",
+      "ms": 240,
+      "link": "#"
+     },
+     {
+      "name": "Shop (shop.giddys.ca)",
+      "state": "up",
+      "detail": "HTTP 200",
+      "ms": 201,
+      "link": "#"
+     },
+     {
+      "name": "Docs (docs.ofidcrypt.com)",
+      "state": "up",
+      "detail": "HTTP 200",
+      "ms": 176,
+      "link": "#"
+     },
+     {
+      "name": "expb.fun",
+      "state": "up",
+      "detail": "HTTP 200",
+      "ms": 190,
+      "link": "#"
+     },
+     {
+      "name": "Trip Sheet web app (app.trip-sheet.com)",
+      "state": "up",
+      "detail": "HTTP 200",
+      "ms": 230,
+      "link": "#"
+     },
+     {
+      "name": "trip-sheet.com (GitHub Pages)",
+      "state": "up",
+      "detail": "HTTP 200",
+      "ms": 410,
+      "link": "#"
+     }
+    ]
+   },
+   {
+    "id": "railway",
+    "name": "Railway services",
+    "about": "Each service answers. Postgres and the nightly accounts backup have no public address, so they need the Railway key.",
+    "items": [
+     {
+      "name": "Giddy's bot (Telegram, Ask Giddy, swaps)",
+      "state": "up",
+      "detail": "commit ac227d5 \u00b7 up 1 h \u00b7 Telegram: polling \u00b7 trivia from panel (47 questions, points on)",
+      "ms": 320,
+      "link": "#"
+     },
+     {
+      "name": "Points engine",
+      "state": "up",
+      "detail": "database ok \u00b7 version 0.1.0",
+      "ms": 280,
+      "link": "#"
+     },
+     {
+      "name": "Accounts (accounts.ofidcrypt.com)",
+      "state": "up",
+      "detail": "HTTP 404",
+      "ms": 260,
+      "link": "#"
+     },
+     {
+      "name": "Cabin Link",
+      "state": "up",
+      "detail": "HTTP 200",
+      "ms": 300,
+      "link": "#"
+     },
+     {
+      "name": "Deploys of every Railway service",
+      "state": "key",
+      "detail": "Needs RAILWAY_STATUS_TOKEN (see the keys below)",
+      "ms": 0,
+      "link": "#"
+     }
+    ]
+   },
+   {
+    "id": "cloudflare",
+    "name": "Cloudflare",
+    "about": "Deploys, the Worker, storage and domains in your Cloudflare account.",
+    "items": [
+     {
+      "name": "Pages giddys-ofidcrypt",
+      "state": "up",
+      "detail": "last deploy success 2026-12-25 15:09 UTC, redesign af31b54",
+      "ms": 150,
+      "link": "#"
+     },
+     {
+      "name": "Pages trip-sheet-app",
+      "state": "up",
+      "detail": "last deploy success 2026-12-25 15:29 UTC, app-site b59f332",
+      "ms": 150,
+      "link": "#"
+     },
+     {
+      "name": "Worker trip-sheet-ask",
+      "state": "up",
+      "detail": "last changed 2026-12-22 03:21 UTC",
+      "ms": 140,
+      "link": "#"
+     },
+     {
+      "name": "R2 giddys-media (site pictures and videos)",
+      "state": "up",
+      "detail": "reads fine",
+      "ms": 40,
+      "link": "#"
+     },
+     {
+      "name": "R2 buckets (giddys-media, ofid-backups)",
+      "state": "up",
+      "detail": "giddys-media, ofid-backups",
+      "ms": 130,
+      "link": "#"
+     },
+     {
+      "name": "D1 databases and KV",
+      "state": "info",
+      "detail": "0 D1 databases, 0 KV namespaces",
+      "ms": 130,
+      "link": "#"
+     },
+     {
+      "name": "Domains (DNS zones)",
+      "state": "up",
+      "detail": "8 active: cadgold.ca, expb.ca, expb.fun, giddydollar.ca, giddydollar.com, giddys.ca, ofidcrypt.ca, ofidcrypt.com",
+      "ms": 140,
+      "link": "#"
+     },
+     {
+      "name": "Admin sign-in (Cloudflare Access)",
+      "state": "up",
+      "detail": "signing keys answer; this page opened, so the sign-in works",
+      "ms": 90,
+      "link": "#"
+     }
+    ]
+   },
+   {
+    "id": "builds",
+    "name": "App builds",
+    "about": "The last Codemagic build of each app (Blinko and Trip Sheet for Android).",
+    "items": [
+     {
+      "name": "Codemagic",
+      "state": "key",
+      "detail": "Needs CODEMAGIC_TOKEN (see the keys below)",
+      "ms": 0,
+      "link": "#"
+     }
+    ]
+   },
+   {
+    "id": "outside",
+    "name": "Outside services",
+    "about": "What the bot and the apps lean on, as Giddy's bot sees it.",
+    "items": [
+     {
+      "name": "Solana network (through the bot)",
+      "state": "up",
+      "detail": "status: ok",
+      "ms": 350,
+      "link": "#"
+     }
+    ]
+   }
+  ],
+  "keys": []
+ }
+}
