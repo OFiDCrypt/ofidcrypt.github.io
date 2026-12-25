@@ -157,6 +157,8 @@
     /** The host says who is playing now (after a sign-in, a link, a round that paid, a delete). null = guest again. The home screen name and an open Account drawer redraw. */
     setProfile(profile) {
       this.options.profile = profile && typeof profile === 'object' ? profile : null;
+      // The store apps leave the Solana row out (hideSolana), except for a tester whose wallet features are on (Madden, Dec 25: the Play app links wallets now).
+      if (this.options.hideSolana === true && this.pulse) this.pulse.skipSolana = !(this.options.profile && this.options.profile.canWallet);
       if (this.onProfileChanged) this.onProfileChanged(this.options.profile);
     }
 
