@@ -6,8 +6,10 @@
  * build (node tools/giddy-facts.js); tests/giddyFacts.test.js fails when the file in the folder is older than the game it describes.
  * Delete this file, giddy-facts.json and that test and nothing else changes.
  *
- * Plain facts only: the characters you can play, the cards and how rare they are, how a round and its points work, and the Help guide's text.
- * No prices, no token names and no money advice.
+ * Plain facts only: the characters you can play (and which start locked), the cards and how rare they are, the Originals, how a round and its
+ * points work, the theme store, the Pulse box on the account screen, settings and the Help guide's text. No prices, no token names and no money
+ * advice. The file's sections, in order: about, game, home, version, build, characters, round, points, cards, originals, looks, pulse, settings,
+ * help. The chat server reads it (giddy-key-swaps blinkoFacts.js) and turns each section into a few plain lines for Ask Giddy.
  *
  *   node tools/giddy-facts.js            write giddy-facts.json
  *   node tools/giddy-facts.js --check    exit 1 if giddy-facts.json is not what the game says now
@@ -38,9 +40,10 @@ function loadGame() {
 function build() {
   const { GB, playable } = loadGame();
   const cfg = GB.CONFIG;
+  const locked = ((cfg.access || {}).lockedCharacters) || [];   // characters that start locked (unlocked with points or by a partner app)
   const characters = playable.map(id => {
     const t = GB.themes[id];
-    return { id, name: t.character.name, goal: t.character.blurb, drops: t.ballPlural ? t.ballPlural.toLowerCase() : `${t.ballName || 'ball'}s` };
+    return { id, name: t.character.name, goal: t.character.blurb, drops: t.ballPlural ? t.ballPlural.toLowerCase() : `${t.ballName || 'ball'}s`, startsLocked: locked.includes(id) };
   });
   const collections = Object.fromEntries(cfg.card.collections.map(c => [c.id, c.name]));
   const cards = cfg.card.kinds.map(k => ({ id: k.id, name: k.name, collection: collections[k.collection] || k.collection, rarity: k.rarity, power: k.power, defense: k.defense, points: k.points }));
@@ -53,6 +56,14 @@ function build() {
       open: open.map(it => it.name), ...(linked.length ? { freeWithTripSheet: linked.map(it => it.name) } : {}),
       comingSoon: c.items.filter(it => !open.includes(it) && !linked.includes(it)).map(it => it.name) };
   });
+  // The Originals (config card.walletCollection / walletKinds): only their names and what makes them special; the wallet side stays out
+  const wc = cfg.card.walletCollection, walletKinds = cfg.card.walletKinds || [];
+  const originals = wc ? {
+    name: wc.name,
+    cards: walletKinds.map(k => k.name),
+    what: 'The rarest cards, made in tiny numbers: a gold frame, a gold back with the ORIGINALS mark, and a strip to peel away that shows who holds the card and its number, like #1 of 1.',
+    how: 'Never in the usual chest draws and never sold for points. More are on the way.',
+  } : null;
   const sc = cfg.scoring, rules = cfg.rules, tiers = cfg.streak.tiers;
   const HelpScreen = GB.HelpScreen;
   const help = HelpScreen ? HelpScreen.prototype.pages.call({}, GB.themes[playable[0]]).map(p => ({
@@ -64,7 +75,11 @@ function build() {
     home: 'https://blinko.giddys.ca/',
     version: GB.VERSION,
     build: GB.BUILD,
-    characters: { playable: characters, choose: 'Swipe on the home screen to choose a character. Each has its own world and its own thing to drop.' },
+    characters: {
+      playable: characters,
+      choose: 'Swipe on the home screen to choose a character. Each has its own world and its own thing to drop.',
+      unlock: 'Characters that start locked unlock with Giddy\'s points.',
+    },
     round: {
       win: `Catch ${rules.ballsToWin} to win.`, lose: `Lose ${rules.maxLost} and the round is over.`,
       tap: 'Tap the sky at the top of the screen to drop one; the character slides along the ground to catch it.',
@@ -77,8 +92,20 @@ function build() {
       cards: 'A card is worth its Power plus its Defense.',
       counted: "Only rounds the points engine has checked count toward an account. Without an account, scores stay on that phone (\"This phone only\").",
     },
-    cards: { total: cards.length, list: cards, how: 'Cards come out of crates during a round. They are kept in CARDS on the home screen.' },
+    cards: { total: cards.length, list: cards, how: 'Cards come out of crates during a round. They are kept in CARDS on the home screen. Common cards flip over at the catch; Uncommon and Rare wait for the reveal at the end.' },
+    ...(originals ? { originals } : {}),
     looks: { where: 'The easel button on the home screen.', tabs: looks },
+    // The Pulse box on the account screen (view/accountScreen.js pulseRows; tests/giddyFacts.test.js checks these names are still there)
+    pulse: {
+      where: 'The Pulse box on the account screen (tap your picture at the top left).',
+      rows: [
+        { name: 'Signal', means: "the phone's internet connection (Online or Offline)" },
+        { name: 'Giddy HQ', means: 'where the game itself is served from' },
+        { name: 'Point Vault', means: 'the points server that checks rounds and keeps accounts' },
+        { name: 'Solana Link', means: 'the link the game uses for the Originals' },
+      ],
+      states: 'Each shows Ready, Can\'t reach, Checking... or Not checked yet.',
+    },
     settings: ['Appearance: Dark, Light or Auto', 'Lite mode: switches off heavier effects on phones that struggle', 'Motion effects can be turned off'],
     help,
   };

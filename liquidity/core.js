@@ -1,4 +1,30 @@
-/* Liquidity core: menu sheet and reveal motion. No styling or brand content here. */
+/* Liquidity core: the shared page lock, menu sheet and reveal motion. No styling or brand content here.
+
+   Sections, in order:
+     1. Page lock   window.LiquidityPageLock: one lock for every panel that covers the page (counted by owner)
+     2. Menu sheet  open, close on any touch outside, swipe up to close
+     3. Finger hold while the page is locked (iPhone)
+     4. Reveal motion, footer Docs link, footer year */
+
+// ---------- 1. Page lock ----------
+// Every panel that covers the page (the menu, the Ask Giddy chat, the shop's sheets, the wallet's sheets, docs search) asks
+// for the lock while it is open and gives it back when it closes. The page stays locked while ANY panel still holds it, so
+// closing one panel can't unlock the page under another (before, each panel switched body.is-locked on and off itself).
+//   LiquidityPageLock.set(owner, on)   owner: a short name for the panel ("menu", "ask-giddy", "shop-sheet", ...)
+//   LiquidityPageLock.isLocked()       true while any panel holds it
+// body.is-locked is still the switch the CSS and section 3 read, so a page that sets the class by hand keeps working.
+window.LiquidityPageLock = window.LiquidityPageLock || (() => {
+  const owners = new Set();
+  return {
+    set(owner, on) {
+      if (on) owners.add(owner); else owners.delete(owner);
+      document.body?.classList.toggle("is-locked", owners.size > 0);
+    },
+    isLocked: () => owners.size > 0,
+  };
+})();
+
+// ---------- 2. Menu sheet ----------
 {
   const btn = document.querySelector(".menu-btn");
   const sheet = document.getElementById("menu");
@@ -6,7 +32,7 @@
   const setMenu = (open) => {
     btn.setAttribute("aria-expanded", String(open));
     sheet.classList.toggle("is-open", open);
-    document.body.classList.toggle("is-locked", open);
+    LiquidityPageLock.set("menu", open);
   };
   if (btn && sheet) {
     btn.addEventListener("click", () => setMenu(!isOpen()));
@@ -87,13 +113,12 @@
     }, true);
   }
 
-  // ---------- Page lock: the page behind an open panel never scrolls (all panels, one place) ----------
-  // Every panel that covers the page (the menu, the Ask Giddy chat, the shop's sheets, the wallet's sheets, docs search)
-  // puts body.is-locked on while it is open. overflow: hidden alone doesn't stop an iPhone: Safari still scrolls the page
+  // ---------- 3. Finger hold while the page is locked ----------
+  // While the page lock is on (section 1), overflow: hidden alone doesn't stop an iPhone: Safari still scrolls the page
   // under a finger, its bars grow and shrink, and fixed panels such as the chat drawer jump and flicker (Madden, Dec 25).
   // So while the class is on, a finger or wheel only scrolls something inside the page that can itself scroll (the chat's
   // messages, a sheet's body, a photo strip); everything else is held still. The page keeps its place, nothing is moved
-  // or re-laid out, and panels that toggle the class need no change. core.css adds the html side (overflow, overscroll).
+  // or re-laid out. core.css adds the html side (overflow, overscroll).
   {
     const locked = () => document.body.classList.contains("is-locked");
     // The nearest thing between the touch and the page that can scroll on its own along this axis
@@ -130,6 +155,7 @@
     document.addEventListener("wheel", hold, { passive: false });
   }
 
+  // ---------- 4. Reveal motion, footer Docs link, footer year ----------
   const items = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((entries) => {

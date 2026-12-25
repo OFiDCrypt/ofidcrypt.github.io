@@ -10,22 +10,26 @@
         "id": "giddy",
         "name": "Giddy",
         "goal": "Get the bouncy balls to Giddy",
-        "drops": "bouncy balls"
+        "drops": "bouncy balls",
+        "startsLocked": false
       },
       {
         "id": "buster",
         "name": "Buster",
         "goal": "Get the punching gloves to Buster",
-        "drops": "gloves"
+        "drops": "gloves",
+        "startsLocked": true
       },
       {
         "id": "rex",
         "name": "Rex",
         "goal": "Get the glowing bulbs to Rex",
-        "drops": "bulbs"
+        "drops": "bulbs",
+        "startsLocked": true
       }
     ],
-    "choose": "Swipe on the home screen to choose a character. Each has its own world and its own thing to drop."
+    "choose": "Swipe on the home screen to choose a character. Each has its own world and its own thing to drop.",
+    "unlock": "Characters that start locked unlock with Giddy's points."
   },
   "round": {
     "win": "Catch 30 to win.",
@@ -147,7 +151,15 @@
         "points": 825
       }
     ],
-    "how": "Cards come out of crates during a round. They are kept in CARDS on the home screen."
+    "how": "Cards come out of crates during a round. They are kept in CARDS on the home screen. Common cards flip over at the catch; Uncommon and Rare wait for the reveal at the end."
+  },
+  "originals": {
+    "name": "Originals",
+    "cards": [
+      "Golden Giddy"
+    ],
+    "what": "The rarest cards, made in tiny numbers: a gold frame, a gold back with the ORIGINALS mark, and a strip to peel away that shows who holds the card and its number, like #1 of 1.",
+    "how": "Never in the usual chest draws and never sold for points. More are on the way."
   },
   "looks": {
     "where": "The easel button on the home screen.",
@@ -200,6 +212,28 @@
         "comingSoon": []
       }
     ]
+  },
+  "pulse": {
+    "where": "The Pulse box on the account screen (tap your picture at the top left).",
+    "rows": [
+      {
+        "name": "Signal",
+        "means": "the phone's internet connection (Online or Offline)"
+      },
+      {
+        "name": "Giddy HQ",
+        "means": "where the game itself is served from"
+      },
+      {
+        "name": "Point Vault",
+        "means": "the points server that checks rounds and keeps accounts"
+      },
+      {
+        "name": "Solana Link",
+        "means": "the link the game uses for the Originals"
+      }
+    ],
+    "states": "Each shows Ready, Can't reach, Checking... or Not checked yet."
   },
   "settings": [
     "Appearance: Dark, Light or Auto",

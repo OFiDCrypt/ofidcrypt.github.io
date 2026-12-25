@@ -10,7 +10,9 @@
 .askg-dot i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-muted); opacity: .6; transition: background .3s ease, opacity .3s ease; }
 .askg-dot.on i { background: #3ddc84; opacity: 1; }
 .askg-dot b { font-weight: 400; }
-.askg-log { flex: 1; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 2px 0 12px; }
+/* The message list: a 12px lane on the right keeps your own bubbles clear of the phone's scroll bar (Madden, Dec 25), and
+   scrollbar-gutter keeps a desktop scroll bar from covering them too. Giddy's bubbles keep the left edge, in line with the text box. */
+.askg-log { flex: 1; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 12px 0; scrollbar-gutter: stable; }
 .askg-b { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; color: var(--ink); background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; }
 .askg-b.me { align-self: flex-end; background: var(--brand); color: #fff; }
 .askg-b.note { color: var(--ink-soft); }
