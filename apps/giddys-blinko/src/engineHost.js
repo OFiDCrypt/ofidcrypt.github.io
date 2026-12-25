@@ -416,6 +416,8 @@
       profile.wallets = Array.isArray(m.wallets) ? m.wallets.map(w => w.address) : [];
       profile.canAwardWallet = 'awardWallet' in m;   // only accounts on the engine's award list get this (Madden and Tiffany for now)
       profile.awardWallet = m.awardWallet || null;
+      profile.awardCards = Array.isArray(m.awardCards) ? m.awardCards : [];   // test copies a tester holds: their number shows on the peel panel; hold the tile to send one back
+      profile.awardCards.forEach(a => { if (a && a.card) profile.cards[a.card] = Math.max(+profile.cards[a.card] || 0, profile.awardCards.filter(b => b.card === a.card).length); });
       profile.playerId = p.id;
       profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToAnotherApp(m);
       profile.linkedApps = linkedNames(m);   // "Linked: Giddy's Blinko · Trip Sheet" under LINK ANOTHER APP
@@ -896,6 +898,7 @@
       else if (name === 'link-wallet') { linkWallet(); return true; }
       else if (name === 'unlink-wallet') { unlinkWallet(); return true; }
       else if (name === 'award-wallet') { setAwardWallet(); return true; }
+      else if (name === 'award-return') { returnToVault(data || {}); return true; }
       else if (name === 'none') return true;   // a line that only shows something (the player id on test pages)
       else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
       else if (name === 'change-name') { changeName(); return true; }
@@ -952,11 +955,66 @@
         else D._clear(backing);
         return;
       }
+      if (r.next === 'send') {
+        if (await ui.confirm({ title: 'One more step', body: `${name} is connected. Tap APPROVE to approve sending ${r.label || 'the card'} back to the vault in ${name}.`, ok: 'APPROVE', cancel: 'KEEP IT' })) loc.assign(r.url);
+        else D._clear(backing);
+        return;
+      }
+      if (r.wrongWallet) { await ui.show({ title: 'Different wallet', body: `${r.label || 'The card'} is in ${GB.WalletLink ? GB.WalletLink.short(r.holder) : r.holder}. Switch ${name} to that wallet and try again.` }); return; }
+      if (r.sent) { await finishReturn(r.award, r.label || 'The card'); return; }
       if (r.done) {
         if (r.done.me) apply(r.done.me);
         const got = r.done.me && Array.isArray(r.done.me.walletCards) ? r.done.me.walletCards.length : 0;
         await ui.show({ title: 'Wallet linked', body: got ? 'Cards from your wallet are in your collection now.' : 'Your wallet is linked. Cards it holds will show in your collection.' });
       }
+    }
+
+    /**
+     * Return to vault (testers, test network only; Madden Dec 25): the engine builds the transfer of a test copy back to the award wallet and
+     * the player's own wallet app approves and sends it. Nothing is signed here. A wallet in the browser does it in place; a phone's browser
+     * opens Phantom or Solflare by deeplink (connect, then approve), as for linking.
+     */
+    async function returnToVault(card) {
+      if (client !== 'web' || !card.award) return;
+      const label = `${card.name || 'This card'} #${card.edition || 1} of ${card.of || 1}`;
+      const W = GB.WalletLink, D = GB.WalletDeeplink, loc = globalThis.location;
+      const list = W ? W.wallets().filter(w => w.features && w.features['solana:signAndSendTransaction']) : [];
+      const body = `Your wallet app opens to approve sending ${label} back to the vault, so someone else can find it. The fee is a little test SOL. Your wallet must be on Solana's test network (Devnet).`;
+      if (!list.length) {
+        if (!D || !D.supported() || !backing || !loc) { await ui.show({ title: 'No wallet found', body: 'Open Giddy\u2019s Blinko in your Solana wallet app\u2019s browser, then try again.' }); return; }
+        const pick = await ui.confirm({ title: 'Return to vault?', body, ok: 'OPEN PHANTOM', cancel: 'KEEP IT', alt: { lead: 'USE SOLFLARE?', link: 'OPEN SOLFLARE' } });
+        const id = pick === ALT_PICKED ? 'solflare' : pick ? 'phantom' : null;
+        if (!id) return;
+        try { await D.start(id, { storage: backing, location: loc, go: url => loc.assign(url), purpose: 'return', award: card.award, label, cluster: 'devnet' }); }
+        catch (e) { await ui.show({ title: 'Not returned', body: 'This browser can\u2019t open your wallet app. Open Giddy\u2019s Blinko in your wallet app\u2019s browser instead.' }); }
+        return;
+      }
+      const wallet = list[0], name = String(wallet.name || 'Your wallet');
+      if (!(await ui.confirm({ title: 'Return to vault?', body: body.replace('Your wallet app', name), ok: 'RETURN IT', cancel: 'KEEP IT' }))) return;
+      try {
+        const conn = await wallet.features['standard:connect'].connect();
+        const account = ((conn && conn.accounts) || wallet.accounts || []).find(a => a && a.address);
+        const tx = await request('POST', `/v1/me/awards/${encodeURIComponent(card.award)}/return`, {});
+        if (!account || account.address !== tx.holder) { await ui.show({ title: 'Different wallet', body: `${label} is in ${W.short(tx.holder)}. Switch ${name} to that wallet and try again.` }); return; }
+        const bytes = GB.NaclBox.b58decode(tx.transaction);
+        await wallet.features['solana:signAndSendTransaction'].signAndSendTransaction({ account, transaction: bytes, chain: 'solana:devnet' });
+        await finishReturn(card.award, label);
+      } catch (e) {
+        if (e && (e.code === 4001 || /reject|declin|cancel/i.test(String(e.message || '')))) return;
+        await ui.show({ title: 'Not returned', body: e && e.status === 0 ? 'No connection. Try again when you are online.' : `${label} is still yours. Try again in a moment.` });
+      }
+    }
+    /** After the wallet sent it: the engine checks the vault holds it again (a few tries, the test network can take a moment). */
+    async function finishReturn(award, label) {
+      let st = 'returning';
+      for (let i = 0; i < 6 && st === 'returning'; i++) {
+        if (i) await new Promise(r => setTimeout(r, 2500));
+        try { const r = await request('POST', `/v1/me/awards/${encodeURIComponent(award)}/returned`, {}); st = r && r.award ? r.award.status : st; } catch (e) { /* tried again below */ }
+      }
+      await refreshMe();
+      await ui.show(st === 'returned'
+        ? { title: 'Back in the vault', body: `${label} is back in the vault and can be found again.` }
+        : { title: 'On its way', body: `${label} is on its way back. It leaves your collection once the vault has it.` });
     }
 
     /** The award wallet (listed accounts only): typed in; Originals found in a round are sent there by themselves. */

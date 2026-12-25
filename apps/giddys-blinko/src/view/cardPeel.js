@@ -22,9 +22,22 @@
 
   GB.CardPeel = {
     /** Starts the peel for `card` (the viewer's face image) if `kind` has an under picture. Returns null otherwise, or { grab, drag, release, objects, destroy }. */
-    attach(scene, card, kind, { depth = 16, onLoaded, faceKey = null, onPeeled = null, fullScreen = () => false } = {}) {
+    attach(scene, card, kind, { depth = 16, onLoaded, faceKey = null, onPeeled = null, fullScreen = () => false, edition = null } = {}) {
       if (!kind || !kind.underImage || !scene || !scene.add) return null;
-      const key = `peel-under/${kind.id}`;
+      // a numbered test copy prints its own number in the right box in place of "#1 of 1" (Madden, Dec 25: "1 of 10 etc")
+      const ed = edition && edition.of > 1 && edition.edition > 0 ? { n: edition.edition | 0, of: edition.of | 0 } : null;
+      const baseKey = `peel-under/${kind.id}`, key = ed ? `${baseKey}/${ed.n}-of-${ed.of}` : baseKey;
+      function stamp() {
+        if (!ed || scene.textures.exists(key) || !scene.textures.exists(baseKey) || !scene.textures.createCanvas) return;
+        const src = scene.textures.get(baseKey).getSourceImage(), sx = src.width / ART;
+        const tex = scene.textures.createCanvas(key, src.width, src.height); if (!tex) return;
+        const ctx = tex.getContext();
+        ctx.drawImage(src, 0, 0);
+        ctx.fillStyle = 'rgb(96,66,20)'; ctx.fillRect(510 * sx, 921 * sx, 160 * sx, 23 * sx);   // the box's own colour over the old number
+        ctx.fillStyle = 'rgb(236,222,186)'; ctx.font = `${16 * sx}px "Courier New", Courier, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`#${ed.n} of ${ed.of}`, 589 * sx, 932.5 * sx);
+        tex.refresh();
+      }
       let under = null, flap = null, shadow = null, reveal = 0, held = null, done = false, gone = false;
 
       function build() {
@@ -197,7 +210,8 @@
         destroy() { gone = true; if (scene.events && scene.events.off) scene.events.off('update', tick); api.objects.forEach(o => { if (o && o.scene) o.destroy(); }); api.objects.length = 0; },
       };
       if (scene.textures.exists(key)) build();   // loaded on first use, so players without the card never fetch it
-      else if (scene.load && scene.load.image) { scene.load.image(key, kind.underImage); scene.load.once('complete', build); scene.load.start(); }
+      else if (scene.textures.exists(baseKey)) { stamp(); build(); }
+      else if (scene.load && scene.load.image) { scene.load.image(baseKey, kind.underImage); scene.load.once('complete', () => { stamp(); build(); }); scene.load.start(); }
       return api;
     },
   };
