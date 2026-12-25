@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Branch-only (card-gifts-pictures): Blinko's real gift window (src/engineHost.js domUi().gift, src/cardGifts.js) over a plain
+     game-coloured background, for pictures. Nothing here is part of the game. -->
+<base href="/apps/giddys-blinko/">
+<style>html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#3a2470 0,#160f33 60%,#0b0820 100%)}</style>
+</head><body>
+<script src="src/config.js"></script><script src="src/core/math.js"></script><script src="src/core/color.js"></script><script src="src/core/tokens.js"></script>
+<script src="src/cardGifts.js"></script><script src="src/engineHost.js"></script>
+<script>
+  // window.openGift(gift): opens the gift window the way the game does (cardGifts.create with the game's own dialogs)
+  window.openGift = (gift, after) => {
+    const ui = GBlinko.EngineHost.domUi(() => null);
+    const gifts = GBlinko.CardGifts.create({ request: async () => ({ collected: after || { card: gift.card, name: gift.name } }), ui, whenHome: fn => fn(), apply: () => {} });
+    gifts.take({ gifts: [gift] });
+  };
+</script>
+</body></html>

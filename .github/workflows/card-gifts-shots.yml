@@ -1,0 +1,36 @@
+# Phone pictures of the card gift feature and the admin pages (side branch card-gifts-pictures only).
+# Pushes the pictures to the branch card-gifts-shots. Nothing here builds or publishes the site. Leave this file and
+# .github/shots/* out of any merge.
+name: Card gifts pictures
+on:
+  push:
+    branches: [card-gifts-pictures]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures at 390 and 320 px
+        run: |
+          (python3 -m http.server 8137 >/tmp/server.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node .github/shots/card-gifts.js http://localhost:8137 /tmp/shots
+          echo "::notice title=pictures::$(grep -c '^ok' /tmp/shots/result.txt) ok; $(grep -c '^FAIL' /tmp/shots/result.txt) failed"
+      - name: Push the pictures to card-gifts-shots
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && cd /tmp/shots && rm -f _checks.mjs && git init -q && git checkout -q -b card-gifts-shots
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" card-gifts-shots
