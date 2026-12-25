@@ -9,7 +9,7 @@
 // module (assets/js/wallet/ofid-wallet.js) uses it like any other wallet app.
 //
 // Contract (what ofid-wallet.js calls):
-//   start(settings)        mount Privy once -> api
+//   start(settings)        mount Privy (once), wait until it is ready -> api
 //   api.signIn(method)     'google' | 'apple' | 'email' -> wallet name, once its wallet is ready
 //   api.exportKey()        Privy's own key export window (the site never sees the key)
 //   api.signOut()          end the Privy session and take its wallet off the page
@@ -26,6 +26,7 @@ import { PrivyProvider, usePrivy, useLogin } from '@privy-io/react-auth';
 import { useStandardWallets, useExportWallet, useCreateWallet } from '@privy-io/react-auth/solana';
 import { createSolanaRpc, createSolanaRpcSubscriptions } from '@solana/kit';
 
+const READY_WAIT_MS = 20000;  // how long Privy may take to start (it checks this site with Privy first)
 const WALLET_WAIT_MS = 15000; // after sign-in, how long Privy may take to make or load the wallet
 
 // The latest Privy state, copied out of React on every render
@@ -88,15 +89,18 @@ function Bridge() {
     return null;
 }
 
-// ---------- start (once per page) ----------
-let started = null;
+// ---------- start ----------
+// Privy is mounted once per page; each call then waits for it to be ready, so a retry works
+let mounted = false;
 
-export function start(settings) {
-    started ??= mount(settings);
-    return started;
+export async function start(settings) {
+    if (!mounted) { mount(settings); mounted = true; }
+    // Privy stays not-ready if this site isn't on the app's allowed list in Privy's dashboard
+    await waitFor(() => live.privy?.ready, READY_WAIT_MS, 'Sign-in is not available on this site yet.');
+    return api;
 }
 
-async function mount({ appId, methods, rpcUrl, rpcSocketUrl }) {
+function mount({ appId, methods, rpcUrl, rpcSocketUrl }) {
     const holder = document.createElement('div');
     holder.id = 'privy-sign-in';
     document.body.appendChild(holder);
@@ -108,7 +112,7 @@ async function mount({ appId, methods, rpcUrl, rpcSocketUrl }) {
         createElement(PrivyProvider, {
             appId,
             config: {
-                loginMethods: methods,
+                loginMethods: methods.map((m) => m.id),
                 appearance: { theme: 'dark', accentColor: accent, walletChainType: 'solana-only' },
                 embeddedWallets: { solana: { createOnLogin: 'users-without-wallets' } },
                 solana: {
@@ -122,9 +126,6 @@ async function mount({ appId, methods, rpcUrl, rpcSocketUrl }) {
             },
         }, createElement(Bridge)),
     );
-
-    await waitFor(() => live.privy?.ready, 0);
-    return api;
 }
 
 // ---------- what ofid-wallet.js calls ----------

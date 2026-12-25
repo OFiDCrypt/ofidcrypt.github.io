@@ -13,7 +13,7 @@
 //   ofidWallet.signTransaction(tx) / signMessage(bytes)
 //   ofidWallet.signer                 old-style signer for code that calls signer.signAndSendTransaction(vtx)
 //   ofidWallet.getAWalletLinks() / openInAppLinks()
-//   ofidWallet.signInMethods          [{ id, label, icon }] for people with no wallet app (SIGN_IN in config.js)
+//   ofidWallet.signInMethods          [{ id, label }] for people with no wallet app (SIGN_IN in config.js)
 //   ofidWallet.signIn(id)             sign in (Google, Apple, email), then connect the wallet it gives -> address
 //   ofidWallet.canExportKey           true while that sign-in wallet is connected
 //   ofidWallet.exportKey()            open the sign-in provider's own key export window
@@ -159,7 +159,7 @@ const ofidWallet = {
         signAndSendTransaction: async (tx) => ({ signature: await ofidWallet.signAndSendTransaction(tx) }),
     },
     getAWalletLinks: () => GET_A_WALLET.filter((w) => w.url),
-    signInMethods: SIGN_IN ? SIGN_IN.methods.map(({ id, label, icon }) => ({ id, label, icon })) : [],
+    signInMethods: SIGN_IN ? SIGN_IN.methods.map(({ id, label }) => ({ id, label })) : [],
     signIn,
     get canExportKey() { return isSignInWallet(active); },
     exportKey,
