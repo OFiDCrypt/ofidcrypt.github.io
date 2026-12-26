@@ -24,7 +24,7 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` }).the
   await page.evaluate(() => { window.useClock(); window.play('golden-giddy'); window.render(0); }); await page.waitForTimeout(800);   // pictures load
   const beats = [[150, '01-dark'], [700, '02-left-spotlight'], [1350, '03-right-spotlight'], [1800, '04-pan-down'], [2500, '05-shaded-card'], [2950, '06-glow-and-beams'], [3380, '07-turn'], [3700, '08-face'],
     [4250, '09-pan-logo'], [4830, '09b-bloom-between-close-ups'], [5050, '10-pan-strip-left-pad'], [5390, '10b-glide-between-pads'], [5750, '11-pan-strip-right-pad'], [6500, '12-pan-picture'],
-    [7250, '13-zoom-out-refocus'], [7600, '14-tiles'], [8600, '15-end-card-and-message'], [9100, '15b-end-peel-hint']];
+    [7250, '13-zoom-out-refocus'], [7600, '14-tiles'], [8600, '15-end-card-and-message'], [9150, '15b-end-peel-hint-lifted'], [9420, '15c-end-peel-hint-springs-back']];
   for (const [t, name] of beats) { await page.evaluate(ms => window.render(ms), t); await shot(page, name); }
   await page.close(); await ctx.close();
   // a tap skips to the end
@@ -49,7 +49,7 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` }).the
   await page.close(); await ctx.close();
   // ---- the recording, frame by frame: 60 frames a second on the virtual clock, at the phone's full sharpness (780 x 1688)
   ({ ctx, page } = await phone(browser));
-  const FPS = 60, LAST = 10000;
+  const FPS = 60, LAST = 11200;   // to the end of the second peel lift
   await page.evaluate(s => { window.useClock(); window.useAudio(s); window.play('golden-giddy'); window.render(0); }, LAST / 1000 + 0.2);
   await page.waitForTimeout(1500);   // pictures load, the voice clip decodes
   fs.mkdirSync(`${OUT}/frames`, { recursive: true });
