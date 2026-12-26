@@ -28,6 +28,8 @@ export const PARTNERS = {
         name: 'Flipeet',
         title: 'Flipeet',
         withdraw: 'NGN',
+        logo: '/assets/images/partners/flipeet-badge.webp', // Madden's Digitized Retail badge, cut round
+        badge: true, // a round badge of its own: shown as it is, with no tile behind it
         line: 'USDC to Naira.',
         soon: true, // a placeholder until the Flipeet partnership (and its API) is in place
     },
@@ -113,7 +115,9 @@ export function openPartnerSheet(key) {
     const offer = createPartnerOffer(key, { withName: false });
     if (!sheet || !box || !offer) return;
     const p = PARTNERS[key];
-    document.getElementById('partnerMark').innerHTML = markHtml(p);
+    const mark = document.getElementById('partnerMark');
+    mark.innerHTML = markHtml(p);
+    mark.classList.toggle('is-badge', Boolean(p.badge));
     document.getElementById('partnerH').textContent = p.title || p.name;
     document.getElementById('partnerLine').textContent = p.line;
     box.replaceChildren(offer);
