@@ -274,16 +274,22 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .signin-btn svg { width: 20px; height: 20px; flex: none; }
 /* Partner offers (liquidity/wallet/partners.js): name and line, the offer, the code with Copy, then the link out */
 .partner { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); text-align: left; }
-.partner-top { display: grid; gap: 2px; }
+.partner-top { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; }
+.partner-top .partner-mark { grid-row: span 2; }
 .partner-top b { font-size: 17px; }
-.partner-top span, .partner-offer { font-size: 14px; color: var(--ink-soft); }
+.partner-top > span:last-child, .partner-offer, .partner-point { font-size: 14px; color: var(--ink-soft); }
+.partner-point { color: var(--ink); }
+.partner-more { justify-self: center; }
 .partner-code { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 12px; border: 2px dashed var(--line); }
 .partner-code code { font: 700 17px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; color: var(--ink); user-select: all; }
 .partner-code .btn { min-height: 38px; padding: 0 14px; font-size: 14px; }
 #rampPartners:empty { display: none; }
 /* Withdraw sheet: the partner's mark where Get Solana has its coin, then the offer without its own name */
-.partner-mark { display: grid; place-items: center; overflow: hidden; background: var(--brand); color: #fff; font: 900 15px/1 var(--font); letter-spacing: 0.02em; }
-.partner-mark img { width: 100%; height: 100%; object-fit: cover; }
+/* A partner's mark: its logo whole on a white round tile (KOHO's is a wide wordmark), or its name on a brand tile */
+.partner-mark { display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--brand); color: #fff; font: 900 15px/1 var(--font); letter-spacing: 0.02em; }
+.partner-mark:has(img) { background: #fff; }
+.partner-mark img { width: 100%; height: 100%; object-fit: contain; padding: 10%; }
+.partner-mark.small { width: 40px; height: 40px; font-size: 10px; }
 #partnerOffer .partner { padding: 0; background: none; border: 0; }
 .partner .btn-primary:disabled { opacity: 0.5; cursor: default; } /* Coming soon, for a partner still to come */
 /* A heading between two lines (the Connect sheet's three parts, each a .con-part) */

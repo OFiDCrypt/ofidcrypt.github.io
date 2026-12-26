@@ -4,8 +4,8 @@
      - the balance card's right tile: Withdraw, for a currency with a withdraw partner (KOHO for CAD, Flipeet for NGN), opens the
        partner sheet (wallet.html #partner-sheet), laid out like the Get Solana sheet: the partner's mark, title and line
      - the Get Solana sheet (wallet/modals.js openOnOffRampModal): Wealthsimple under the buy buttons, with its name
-   Words, codes and links are Madden's own (Dec 26). A partner's official logo goes in logo once there is a file for it;
-   until then its mark is its name on a round tile.
+   Words, codes and links are Madden's own (Dec 26), and so are the logos (assets/images/partners, resized only).
+   A partner with no logo yet shows its name on a round tile. site is the partner's main site, for Learn more.
    wallet.css (Partner offers) draws them.
 
    Exports: createPartnerOffer(key) · showCurrencyPartner(code) · openPartnerSheet(key) · closePartnerSheet() */
@@ -16,10 +16,13 @@ export const PARTNERS = {
         name: 'KOHO',
         title: 'Get KOHO',
         withdraw: 'CAD', // the balance card's Withdraw, for this currency
+        logo: '/assets/images/partners/koho.webp', // a wide wordmark: shown whole on a white tile
         line: 'KOHO gives you Cash Back + e-Transfers + Top-Up all in one. Perfect for casual spenders.',
+        points: ['Withdraw your Solana and USDC as Canadian dollars to your KOHO payment card.'],
         offer: 'Use code I51IWVKDSN to get a bonus!',
         code: 'I51IWVKDSN',
         url: 'https://referral.koho.ca/mzS3QXI',
+        site: 'https://www.koho.ca',
     },
     flipeet: {
         name: 'Flipeet',
@@ -30,16 +33,24 @@ export const PARTNERS = {
     },
     wealthsimple: {
         name: 'Wealthsimple',
+        logo: '/assets/images/partners/wealthsimple.webp',
         line: 'Premium banking with investing built in.',
+        points: ['Buy Solana with your new account.', 'Switch your bank to Wealthsimple for promotional rates.'],
         offer: 'Link your bank. Fund and get $25 with code ABIAYV.',
         code: 'ABIAYV',
         url: 'https://wealthsimple.com/invite/ABIAYV',
+        site: 'https://www.wealthsimple.com',
     },
 };
 
 // ---------- one offer ----------
 function esc(text) {
     return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// The partner's mark: its logo file, or its name on a round tile until there is one
+function markHtml(p) {
+    return p.logo ? `<img src="${esc(p.logo)}" alt="" width="72" height="72">` : `<span>${esc(p.name)}</span>`;
 }
 
 /**
@@ -52,11 +63,13 @@ export function createPartnerOffer(key, { withName = true } = {}) {
     const el = document.createElement('div');
     el.className = 'partner';
     el.innerHTML = [
-        withName ? `<div class="partner-top"><b>${esc(p.name)}</b><span>${esc(p.line)}</span></div>` : '',
+        withName ? `<div class="partner-top"><span class="partner-mark small">${markHtml(p)}</span><b>${esc(p.name)}</b><span>${esc(p.line)}</span></div>` : '',
+        ...(p.points || []).map((line) => `<p class="partner-point">${esc(line)}</p>`),
         p.offer ? `<p class="partner-offer">${esc(p.offer)}</p>` : '',
         p.code ? `<div class="partner-code"><code>${esc(p.code)}</code><button type="button" class="btn btn-sm">Copy code</button></div>` : '',
         p.url ? `<a class="btn btn-primary" href="${esc(p.url)}" target="_blank" rel="noopener">Open ${esc(p.name)}</a>`
               : `<button type="button" class="btn btn-primary" disabled>Coming soon</button>`,
+        p.site ? `<a class="textlink partner-more" href="${esc(p.site)}" target="_blank" rel="noopener">Learn more about ${esc(p.name)}</a>` : '',
     ].join('');
     const copy = el.querySelector('.partner-code button');
     copy?.addEventListener('click', async () => {
@@ -91,11 +104,6 @@ export function showCurrencyPartner(code) {
     ball.hidden = Boolean(key);
     if (key) ball.pause();
     else ball.play().catch(() => { /* the phone won't play it now (battery saver): its first frame stays */ });
-}
-
-// The partner's mark: its logo file, or its name on a round tile until there is one
-function markHtml(p) {
-    return p.logo ? `<img src="${esc(p.logo)}" alt="" width="72" height="72">` : `<span>${esc(p.name)}</span>`;
 }
 
 // ---------- the partner sheet ----------
