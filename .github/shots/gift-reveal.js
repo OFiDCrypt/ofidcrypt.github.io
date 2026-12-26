@@ -37,7 +37,7 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` }).the
   await page.close(); await ctx.close();
   // small phone and reduced motion
   ({ ctx, page } = await phone(browser, { width: 320, height: 640 }));
-  await page.evaluate(() => window.play('hero-giddy')); await page.waitForTimeout(7200);
+  await page.evaluate(() => window.play('hero-giddy')); await page.waitForTimeout(9200);
   await shot(page, '17-end-320');
   note(`320 wider than the screen: ${await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)}`);
   await page.close(); await ctx.close();
