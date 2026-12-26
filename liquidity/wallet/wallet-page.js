@@ -60,9 +60,10 @@
   }
   // Swipe a sheet down to close it, the way the Ask Giddy drawer closes (liquidity/chat/site-panel.js). The sheet scrolls as
   // usual; only once it is scrolled to the top does a finger moving down take hold of the whole sheet instead, so scrolling
-  // and closing never fight. A finger that moves more sideways than down first is left to the row it is on. The panel follows the finger and the shade lightens with it; let go past a quarter of its
-  // height, or with a quick flick, and it slides on down and closes, otherwise it settles back. Either way the sheet's own
-  // slide carries it on from where the finger left it. A tap on the grab bar closes it too; the bar also takes a mouse drag.
+  // and closing never fight. A finger that moves more sideways than down first is left to the row it is on (the wallet
+  // apps strip), so the sheet holds still. The panel follows the finger and the shade lightens with it; let go past a
+  // quarter of its height, or with a quick flick, and it slides on down and closes, otherwise it settles back. Either way
+  // the sheet's own slide carries it on from where the finger left it. A tap on the grab bar closes it too; the bar also takes a mouse drag.
   // core.js's page lock already holds the page itself still.
   for (const el of sheets) {
     const panel = el.querySelector(".panel");
