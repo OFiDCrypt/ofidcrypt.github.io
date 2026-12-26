@@ -179,7 +179,8 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 /* Wallet apps row on a phone with no wallet in the browser (liquidity/wallet/open-in-row.js): one leaning button that
    slides away to the left as a strip of wallet apps slides in from the right, in a hug box with Back as its button
    (the Redeem address field's layout). Both sit in the same grid cell, so the sheet never changes height. */
-.open-in { display: grid; height: var(--ctl); }
+/* clip keeps the parked side from making the sheet scroll sideways; the 5px of room keeps the leaning corners */
+.open-in { display: grid; height: var(--ctl); overflow: clip; padding-inline: 5px; margin-inline: -5px; }
 .open-in > * { grid-area: 1 / 1; transition: opacity 220ms ease, transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 300ms; }
 .open-in-main {
   display: flex; align-items: center; justify-content: space-between; height: var(--ctl); padding: 0 22px;
