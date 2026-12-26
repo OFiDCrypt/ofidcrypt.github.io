@@ -59,12 +59,15 @@
 .gr-head b{display:block;color:${GOLD};font-size:21px;letter-spacing:.06em}
 .gr-head span{color:${MUTED};font-size:13px}
 .gr-card{position:relative;width:var(--gr-w);aspect-ratio:5/7;perspective:1100px;flex:none}
-.gr-flip{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform,filter}
-.gr-flip img{position:absolute;inset:0;width:100%;height:100%;border-radius:6%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 40px rgba(0,0,0,.6);filter:brightness(.18)}
-.gr-calm .gr-flip img{filter:none}
-.gr-flip img.face{transform:rotateY(180deg)}
-.gr-holo{position:absolute;overflow:hidden;border-radius:6px;pointer-events:none;mix-blend-mode:screen;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.gr-holo i{position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,rgba(255,120,220,0),rgba(255,140,230,.55),rgba(120,200,255,.6),rgba(140,255,190,.5),rgba(140,255,190,0));transform:skewX(-18deg)}
+/* The turning card: nothing in this 3D tree may have a filter, blend mode or opacity, which would flatten it and show the back through */
+.gr-flip{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.gr-side{position:absolute;inset:0;border-radius:6%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.gr-side.face{transform:rotateY(180deg)}
+.gr-shade{position:absolute;inset:0;background:#000;opacity:.82;pointer-events:none}
+.gr-calm .gr-shade{opacity:0}
+.gr-side img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gr-holo{position:absolute;overflow:hidden;border-radius:6px;pointer-events:none}
+.gr-holo i{position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,rgba(255,170,235,0),rgba(255,190,240,.45),rgba(190,230,255,.5),rgba(200,255,225,.4),rgba(200,255,225,0));transform:skewX(-18deg)}
 .gr-glow{position:absolute;left:50%;top:50%;width:190%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.4);border-radius:50%;background:radial-gradient(circle,var(--gr-c) 0,color-mix(in srgb,var(--gr-c) 35%,transparent) 32%,transparent 66%);opacity:0;pointer-events:none;mix-blend-mode:screen}
 .gr-beam{position:absolute;bottom:40%;width:9%;height:140vh;transform-origin:50% 100%;background:linear-gradient(to top,var(--gr-c),color-mix(in srgb,var(--gr-c) 30%,transparent) 50%,transparent);filter:blur(3px);opacity:0;pointer-events:none;mix-blend-mode:screen}
 .gr-rays{position:absolute;left:50%;top:50%;width:260%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(245,194,66,.32) 0 6deg,rgba(245,194,66,0) 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%);opacity:0;pointer-events:none}
@@ -117,13 +120,14 @@
     const beams = reduced ? [] : [-34, -16, 0, 16, 34].map((deg, i) => { const b = el('div', 'gr-beam', card); b.style.left = `${45.5 + (i - 2) * 9}%`; b.style.transform = `rotate(${deg}deg) scaleY(0)`; b.dataset.deg = deg; return b; });
     const rays = el('div', 'gr-rays', card);
     const flip = el('div', 'gr-flip', card);
-    const back = el('img', 'back', flip); back.alt = ''; if (o.back) back.src = o.back;
-    const face = el('img', 'face', flip); face.alt = o.name ? `${o.name} card` : ''; if (o.face) face.src = o.face;
+    const backSide = el('div', 'gr-side back', flip), faceSide = el('div', 'gr-side face', flip);
+    const back = el('img', null, backSide); back.alt = ''; if (o.back) back.src = o.back;
+    const face = el('img', null, faceSide); face.alt = o.name ? `${o.name} card` : ''; if (o.face) face.src = o.face;
     face.addEventListener('error', () => { face.style.visibility = 'hidden'; });
-    const holo = el('div', 'gr-holo', flip); el('i', null, holo);
-    const hy = Number(o.holoY) || 924;   // the holo panel's place on the face, in the art's units, mirrored because the face is turned
-    Object.assign(holo.style, { left: `${((ART.w - HOLO.x - HOLO.w) / ART.w) * 100}%`, top: `${(hy / ART.h) * 100}%`, width: `${(HOLO.w / ART.w) * 100}%`, height: `${(HOLO.h / ART.h) * 100}%` });
-    holo.style.transform = 'rotateY(180deg)';
+    const holo = el('div', 'gr-holo', faceSide); el('i', null, holo);
+    const hy = Number(o.holoY) || 924;   // the holo panel's place on the face, in the art's units (view/holoStrip.js)
+    Object.assign(holo.style, { left: `${(HOLO.x / ART.w) * 100}%`, top: `${(hy / ART.h) * 100}%`, width: `${(HOLO.w / ART.w) * 100}%`, height: `${(HOLO.h / ART.h) * 100}%` });
+    const shades = [el('div', 'gr-shade', backSide), el('div', 'gr-shade', faceSide)];   // the card in the shade until the lights catch it
     const sparks = Array.from({ length: reduced ? 0 : 16 }, () => el('div', 'gr-spark', card));
     const nameEl = el('div', 'gr-name', col, o.name || '');
     const tiles = o.isNew === false ? null : el('div', 'gr-tiles', col);
@@ -153,9 +157,9 @@
     if (reduced) {
       anim(run, spotL, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
       anim(run, spotR, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
-      anim(run, back, [{ opacity: 1 }, { opacity: 0 }], CALM.face);
-      face.style.transform = 'none';
-      anim(run, face, [{ opacity: 0 }, { opacity: 1 }], CALM.face);
+      flip.style.transformStyle = 'flat';   // no turn here: the face simply fades in over the back
+      faceSide.style.transform = 'none'; faceSide.style.opacity = '0';
+      anim(run, faceSide, [{ opacity: 0 }, { opacity: 1 }], CALM.face);
       anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], CALM.lights);
       anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1)' }], CALM.face);
     } else {
@@ -171,8 +175,8 @@
       const flick = [{ opacity: 0.8 }, { opacity: 0.1, offset: 0.15 }, { opacity: 0.95, offset: 0.3 }, { opacity: 0.2, offset: 0.45 }, { opacity: 1, offset: 0.62 }, { opacity: 0.35, offset: 0.75 }, { opacity: 1 }];
       anim(run, spotL, flick, { ...P.flicker, ease: 'linear' });
       anim(run, spotR, flick, { ...P.flicker, ease: 'linear' });
-      // the shade is on the two pictures, never on the turning card itself (a filter there flattens the 3D turn and the back shows through)
-      [back, face].forEach(img => anim(run, img, [{ filter: 'brightness(.18)' }, { filter: 'brightness(.7)', offset: 0.3 }, { filter: 'brightness(.3)', offset: 0.45 }, { filter: 'brightness(1)' }], { ...P.flicker, ease: 'linear' }));
+      // the shade is a dark layer on each side of the card that fades as the lights catch it (no filter in the 3D card: see the CSS)
+      shades.forEach(sh => anim(run, sh, [{ opacity: 0.82 }, { opacity: 0.3, offset: 0.3 }, { opacity: 0.7, offset: 0.45 }, { opacity: 0 }], { ...P.flicker, ease: 'linear' }));
       anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], P.flicker);
       // the build-up: the rarity glow swells behind the card, then the beams shoot up just before the turn
       anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' }, { opacity: 0.55, transform: 'translate(-50%,-50%) scale(.8)', offset: 0.6 }, { opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' }], { at: P.flicker.at + 150, ms: P.turn.at - P.flicker.at, ease: 'ease-in' });
