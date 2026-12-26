@@ -37,10 +37,10 @@
     flicker: { at: 2350, ms: 650 },     // the lights flicker and the card comes out of the shade
     turn: { at: 3000, ms: 800 },        // the card turns over; sparks at the halfway point
     panLogo: { at: 3850, ms: 420 },     // close up, left to right across the Giddy's logo at the top of the card
-    panBottom: { at: 4300, ms: 380 },   // a flash, then the strip panel's sticker pads: the left one, a whip, the right one
-    panPicture: { at: 4710, ms: 420 },  // a flash, then across the picture
-    zoomOut: { at: 5160, ms: 380 },     // a fast zoom out to the whole card, which pulls back into focus; tiles and holo light
-    end: { at: 5800, ms: 650 },         // the card and the message, with the buttons
+    panBottom: { at: 4300, ms: 560 },   // a flash, then the strip panel's two sticker pads, as the large card's peel showcase does it
+    panPicture: { at: 4890, ms: 420 },  // a flash, then across the picture
+    zoomOut: { at: 5340, ms: 380 },     // a fast zoom out to the whole card, which pulls back into focus; tiles and holo light
+    end: { at: 5980, ms: 650 },         // the card and the message, with the buttons
   });
   const CALM = Object.freeze({ lights: { at: 0, ms: 500 }, face: { at: 400, ms: 500 }, end: { at: 900, ms: 400 } });
   const NAVY = '#1b1437', GOLD = '#f5c242', PINK = '#d6249f', INK = '#fff', MUTED = '#b9add9';
@@ -86,6 +86,8 @@
 .gr-btns button{flex:1;min-height:50px;border-radius:999px;border:3px solid ${GOLD};font:800 16px system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .gr-btns .later{background:transparent;color:${GOLD}}.gr-btns .collect{background:${PINK};color:#fff}
 .gr-btns button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.gr-scan{position:absolute;left:0;right:0;overflow:hidden;pointer-events:none}
+.gr-scan i{position:absolute;top:0;bottom:0;width:5.9%;left:0;background:linear-gradient(90deg,rgba(255,250,235,0),rgba(255,250,235,.95),rgba(255,250,235,0));opacity:0}
 .gr-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .gr-lines{position:absolute;inset:-20%;background:repeating-conic-gradient(rgba(255,255,255,.55) 0 .6deg,rgba(255,255,255,0) .6deg 7deg);-webkit-mask:radial-gradient(circle,transparent 0 34%,#000 70%);mask:radial-gradient(circle,transparent 0 34%,#000 70%);opacity:0;pointer-events:none}
 .gr-skip{position:absolute;right:14px;bottom:max(14px,env(safe-area-inset-bottom));color:${MUTED};font-size:12px;opacity:.7;pointer-events:none}
@@ -133,6 +135,9 @@
     const holo = el('div', 'gr-holo', faceSide); el('i', null, holo);
     const hy = Number(o.holoY) || 924;   // the holo panel's place on the face, in the art's units (view/holoStrip.js)
     Object.assign(holo.style, { left: `${(HOLO.x / ART.w) * 100}%`, top: `${(hy / ART.h) * 100}%`, width: `${(HOLO.w / ART.w) * 100}%`, height: `${(HOLO.h / ART.h) * 100}%` });
+    // the light that runs across the printed strip panel in the bottom close-up (view/cardPeel.js showcase: PANEL_Y 921.5, PANEL_H 59)
+    const scan = el('div', 'gr-scan', faceSide); el('i', null, scan);
+    Object.assign(scan.style, { top: `${((921.5 - 29.5) / ART.h) * 100}%`, height: `${(59 / ART.h) * 100}%` });
     const shades = [el('div', 'gr-shade', backSide), el('div', 'gr-shade', faceSide)];   // the card in the shade until the lights catch it
     const sparks = Array.from({ length: reduced ? 0 : 16 }, () => el('div', 'gr-spark', card));
     const nameEl = el('div', 'gr-name', col, o.name || '');
@@ -206,20 +211,27 @@
         const px = cardBox.x + fx * cardBox.w, py = cardBox.y + fy * cardBox.h;
         return `translate(${((-sc * (px - 0.5)) * 100).toFixed(1)}%, ${((0.5 - sc * py) * 100).toFixed(1)}%) scale(${sc})`;
       };
-      // The bottom one is the strip panel's sticker pads (Madden, Dec 26): a close look at the left pad (the round badge), then a whip
-      // across to the right pad (the box), holding a moment on each.
-      const strip = Math.min(0.95, ((Number(o.holoY) || 924) + 34) / ART.h);
+      // The bottom one is the strip panel's sticker pads, the way the large card's peel showcase shows them (Madden, Dec 26: "mimic the
+      // bottom ... we already use on large preview sticker peel", view/cardPeel.js SHOTS): a hard cut in on the left pad with a slow push and
+      // drift, then a cut to the right pad, each with a soft light running across the printed panel, kept inside it.
+      const strip = 921.5 / ART.h, PEEL = [{ x: 235 / 750, z: 3.1, sweep: [164, 492] }, { x: 596 / 750, z: 3.6, sweep: [510, 668] }];
+      const pad = (sh, from, to) => [[from, sh.x, strip, sh.z], [to, sh.x + 14 / 750, strip, sh.z * 1.07]];
       const pans = [
-        [P.panLogo, 3.4, [[0, 0.22, 0.09], [1, 0.78, 0.09]]],
-        [P.panBottom, 3.6, [[0, 0.12, strip], [0.42, 0.17, strip], [0.68, 0.84, strip], [1, 0.88, strip]]],
-        [P.panPicture, 2.9, [[0, 0.22, 0.42], [1, 0.78, 0.42]]],
-      ];   // [step, zoom, [[when, across, down], ...]]
-      pans.forEach(([step, sc, path], i) => {
-        anim(run, camera, path.map(([offset, fx, fy]) => ({ offset, transform: aim(fx, fy, sc) })), { ...step, ease: i === 1 ? 'linear' : 'cubic-bezier(.3,.6,.4,1)' });
+        [P.panLogo, [[0, 0.22, 0.09, 3.4], [1, 0.78, 0.09, 3.4]]],
+        [P.panBottom, [...pad(PEEL[0], 0, 0.499), ...pad(PEEL[1], 0.5, 1)]],
+        [P.panPicture, [[0, 0.22, 0.42, 2.9], [1, 0.78, 0.42, 2.9]]],
+      ];   // [step, [[when, across, down, zoom], ...]]
+      pans.forEach(([step, path], i) => {
+        anim(run, camera, path.map(([offset, fx, fy, sc]) => ({ offset, transform: aim(fx, fy, sc) })), { ...step, ease: i === 1 ? 'linear' : 'cubic-bezier(.3,.6,.4,1)' });
         anim(run, lines, [{ opacity: 0 }, { opacity: 0.7, offset: 0.15 }, { opacity: 0.25 }], { ...step, ease: 'linear' });
         if (i) anim(run, flash, [{ opacity: 0.9 }, { opacity: 0 }], { at: step.at, ms: 140, ease: 'ease-out' });   // the cut between close-ups
       });
       anim(run, flash, [{ opacity: 0.9 }, { opacity: 0 }], { at: P.panLogo.at, ms: 140, ease: 'ease-out' });
+      const padMs = P.panBottom.ms / 2;
+      PEEL.forEach((sh, k) => {   // each pad's light: across its part of the panel, fading in and out (sin), brighter on the second
+        const [x0, x1] = sh.sweep, peak = k ? 0.7 : 0.5;
+        anim(run, scan.firstChild, [{ left: `${(x0 / 750) * 100}%`, opacity: 0 }, { opacity: peak, offset: 0.5 }, { left: `${((x1 - 44) / 750) * 100}%`, opacity: 0 }], { at: P.panBottom.at + k * padMs, ms: padMs, ease: 'ease-out' });
+      });
       anim(run, lines, [{ opacity: 0.6 }, { opacity: 0 }], { at: P.zoomOut.at, ms: 260, ease: 'ease-out' });
       anim(run, camera, [{ transform: aim(0.78, 0.42, 2.9) }, { transform: 'translateY(-4%) scale(1.08)' }], { ...P.zoomOut, ease: 'cubic-bezier(.2,.9,.25,1.15)' });
       // refocus: the face comes back from a blur, like a lens pulling sharp (the blur is on the picture, never on the turning card)
