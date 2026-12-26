@@ -46,6 +46,14 @@
     .shelf figure { margin: 0; display: grid; gap: 6px; }
     .shelf figcaption { font-size: 13px; color: var(--ink-soft); text-align: center; }
     .card .shelf { margin-top: 12px; }
+    /* Card backs on desktop: one sideways row per group across the full card, six at a time, snapping, and a mouse can drag it
+       (liquidity/drag-scroll.js). Phones keep the grid. */
+    @media (min-width: 900px) {
+      .shelf.backs-row { display: flex; gap: 12px; max-width: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+      .shelf.backs-row::-webkit-scrollbar { display: none; }
+      .shelf.backs-row > img { flex: 0 0 calc((100% - 5 * 12px) / 6); min-width: 0; scroll-snap-align: start; }
+    }
+    @media (max-width: 899px) { .shelf.backs-row { cursor: auto; } }   /* phones and narrow windows: a plain grid, nothing to drag */
     .card h3 + p { margin-top: 6px; color: var(--ink-soft); }
     /* Get it on your phone */
     .phone ol { margin: 12px 0 0; padding-left: 22px; display: grid; gap: 6px; color: var(--ink-soft); }
@@ -255,7 +263,7 @@
           <article class="card reveal">
             <h3>Card backs</h3>
             <p>Blinko Original is open. The rest unlock with Giddy&rsquo;s points.</p>
-            <div class="shelf">
+            <div class="shelf backs-row" data-drag-row>
               <img src="/brands/ofidcrypt/media/blinko-back-classic-original.webp" alt="Blinko Original card back" width="160" height="224" loading="lazy">
               <img src="/brands/ofidcrypt/media/blinko-back-classic-royal-violet.webp" alt="Royal violet card back" width="160" height="224" loading="lazy">
               <img src="/brands/ofidcrypt/media/blinko-back-classic-lagoon.webp" alt="Lagoon card back" width="160" height="224" loading="lazy">
@@ -267,7 +275,7 @@
               <img src="/brands/ofidcrypt/media/blinko-back-classic-solar.webp" alt="Solar card back" width="160" height="224" loading="lazy">
             </div>
             <p class="note">From Trip Sheet&rsquo;s colours:</p>
-            <div class="shelf shelf-4">
+            <div class="shelf shelf-4 backs-row" data-drag-row>
               <img src="/brands/ofidcrypt/media/blinko-back-trip-sheet-original.webp" alt="Original gold card back" width="160" height="224" loading="lazy">
               <img src="/brands/ofidcrypt/media/blinko-back-trip-sheet-bronze.webp" alt="Bronze card back" width="160" height="224" loading="lazy">
               <img src="/brands/ofidcrypt/media/blinko-back-trip-sheet-ocean.webp" alt="Ocean card back" width="160" height="224" loading="lazy">
@@ -431,6 +439,7 @@
   </div>
 
   <script src="/liquidity/core.js"></script>
+  <script src="/liquidity/drag-scroll.js"></script>
   <script>
     /* Blinko page only. */
     {
