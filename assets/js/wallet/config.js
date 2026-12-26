@@ -45,6 +45,8 @@ export const SIGN_IN = {
         { id: 'email', label: 'Sign in with email', on: true },
     ].filter((m) => m.on),
     returnParam: 'privy_oauth_code', // on the page's address when Google or Apple sends someone back
-    rpcUrl: 'https://api.mainnet-beta.solana.com',
+    // Solana calls go to the site's own node address (giddy-key-swaps /api/rpc: Helius first, the public node as backup),
+    // so the sign-in wallet uses the same nodes as the servers. Live updates (a websocket) still use the public node.
+    rpcUrl: 'https://giddy-key-swaps-production.up.railway.app/api/rpc',
     rpcSocketUrl: 'wss://api.mainnet-beta.solana.com',
 };
