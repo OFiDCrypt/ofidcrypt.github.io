@@ -70,7 +70,9 @@
 .howpay b { font-size: 16px; }
 .howpay-head { display: flex; align-items: center; gap: 10px; }
 .howpay-icon { width: 40px; height: 40px; flex: none; border-radius: 50%; object-fit: cover; }
-.howpay-ball { mix-blend-mode: screen; pointer-events: none; }
+.howpay-ball { animation: howpay-bounce 1.4s cubic-bezier(.3, 0, .7, 1) infinite; }
+@keyframes howpay-bounce { 0%, 100% { transform: translateY(0) scale(1.06, .94); } 12% { transform: translateY(0) scale(1); } 50% { transform: translateY(-7px); } 88% { transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .howpay-ball { animation: none; } }
 .howpay p { color: var(--ink-soft); font-size: 14px; }
 
 /* Rows in a rounded list */
