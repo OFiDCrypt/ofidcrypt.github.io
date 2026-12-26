@@ -129,6 +129,15 @@
     .pilot ul { list-style: disc; }
     .pilot .note { margin-top: 10px; font-size: 14px; }
     .pilot a { color: #ffd23a; }
+    /* Which network a copy is on (Madden, Dec 25: "categorize them now as 1.0 and Testnet"): solid gold 1.0 for the real one, an outlined Testnet for a test copy. */
+    .net { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
+    .net-real { background: #ffd23a; color: #1a1206; }
+    .net-test { border: 1px solid rgba(207, 196, 240, 0.6); color: var(--ink-soft); }
+    .part-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .part-head h3 { margin: 0; }
+    .og-real { margin-top: 30px; border-radius: 20px; border: 1px solid rgba(245, 197, 66, 0.6); background: rgba(10, 6, 20, 0.4); padding: 18px 20px; }
+    .og-real p { color: var(--ink-soft); }
+    .og-real a { color: #ffd23a; }
     .rows { display: grid; margin-top: 8px; }
     .rows[hidden] { display: none; }   /* no copy in the link: only the lead line shows */
     .row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
@@ -227,13 +236,23 @@
               <figure><button type="button" class="og-back" data-view="/media/giddys/collectibles/originals/originals-back.webp" data-alt="The Originals card back"><span class="og-sheen"><img src="/media/giddys/collectibles/originals/originals-back.webp" alt="The gold Originals card back" width="750" height="1050" loading="lazy"></span></button><figcaption>The Originals back</figcaption></figure>
             </div>
           </div>
+          <div class="og-real" id="real-one" aria-live="polite">
+            <div class="part-head"><h3 class="pilot-title">The real Golden Giddy</h3><span class="net net-real">1.0 · Main network</span></div>
+            <p>There is only one. It lives on Solana's main network.</p>
+            <dl class="rows">
+              <div class="row"><dt>Card</dt><dd id="rl-name">Golden Giddy, 1 of 1</dd></div>
+              <div class="row"><dt>Where it is</dt><dd id="rl-where"><span class="dot"></span>Checking...</dd></div>
+              <div class="row"><dt>Explorer</dt><dd><a href="https://solscan.io/token/J8yoqYQsa4F64gVU3htcU1LAT5Ca9d1VqYYPfgiiDpPh" rel="noopener" target="_blank">See it on Solscan</a></dd></div>
+            </dl>
+            <p class="note">The numbered test copies below are separate. They live on Solana's test network and have no money value.</p>
+          </div>
           <details class="pilot" id="test-pilot">
             <summary><span class="pilot-title">Golden Giddy test copies</span><span class="pilot-sub">Numbered test cards from Giddy's Blinko</span><span class="pilot-toggle" aria-hidden="true"></span></summary>
             <div class="pilot-body">
               <p class="lead">While we test Originals in Giddy's Blinko, a few players can find numbered copies of Golden Giddy.</p>
               <p>Each copy is a test NFT on Solana's test network (Devnet), so it has no money value.</p>
               <div class="pilot-part" aria-live="polite">
-                <h3>Your copy</h3>
+                <div class="part-head"><h3>Your copy</h3><span class="net net-test">Testnet</span></div>
                 <p id="st-lead">Tap the ? on Golden Giddy in Giddy's Blinko to see your copy here.</p>
                 <dl class="rows" id="st-rows" hidden>
                   <div class="row"><dt>Copy</dt><dd id="st-copy"></dd></div>
@@ -348,17 +367,35 @@
        copy from Solana's test network, public facts only: who holds it, and the name in its Metaplex metadata. Copies made before the
        copies were named (Dec 25 morning) have no metadata, so Solscan shows them unnamed: the panel says so and how to retire one.
        Copies waiting to be found sit in the award vault, the engine's test wallet. */
+    /* The real Golden Giddy (the one of one, Solana's main network): who holds it and its on-chain name, read live by the points engine
+       (GET /v1/real-cards, open to any site, kept a minute), since public main network nodes turn away phones and Cloudflare's servers. */
     {
-      const RPC = "https://api.devnet.solana.com", VAULT = "DELAtdXJtttg5VcJTXoHSL7seCXFMVscL3Rthx4jhZFQ";
+      const ENGINE = "https://points-engine-production-7298f7d8.up.railway.app", REAL_MINT = "J8yoqYQsa4F64gVU3htcU1LAT5Ca9d1VqYYPfgiiDpPh";
+      const $ = id => document.getElementById(id), box = $("real-one");
+      const where = (text, tone) => { $("rl-where").innerHTML = `<span class="dot ${tone || ""}"></span>`; $("rl-where").append(document.createTextNode(text)); };
+      if (box) {
+        // Opened for the real one: scroll to its box once the card sets above it are drawn ("cards-ready"), so they don't push it away.
+        if (new URLSearchParams(location.search).get("copy") === REAL_MINT) document.addEventListener("cards-ready", () => box.scrollIntoView({ block: "start" }), { once: true });
+        fetch(`${ENGINE}/v1/real-cards`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(j => (j.cards || []).find(c => c.mint === REAL_MINT) || {})
+          .then(d => {
+            if (d.name) $("rl-name").textContent = `${d.name}, 1 of 1`;
+            if (d.holder) where(`In wallet ${d.holder.slice(0, 4)}\u2026${d.holder.slice(-4)}`, "gold"); else where("Not found on the main network just now.");
+          })
+          .catch(() => where("Couldn't reach Solana's main network just now. Try again in a moment."));
+      }
+    }
+    {
+      const RPC = "https://api.devnet.solana.com", VAULT = "DELAtdXJtttg5VcJTXoHSL7seCXFMVscL3Rthx4jhZFQ", REAL_MINT = "J8yoqYQsa4F64gVU3htcU1LAT5Ca9d1VqYYPfgiiDpPh";
       const q = new URLSearchParams(location.search), mint = q.get("copy") || "", n = parseInt(q.get("n"), 10), of = parseInt(q.get("of"), 10);
       const $ = id => document.getElementById(id), pilot = $("test-pilot");
       const short = a => `${a.slice(0, 4)}\u2026${a.slice(-4)}`;
       const where = (text, tone) => { $("st-where").innerHTML = `<span class="dot ${tone || ""}"></span>`; $("st-where").append(document.createTextNode(text)); };
       const rpc = (method, params) => fetch(RPC, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })
         .then(r => r.json()).then(j => { if (j.error) throw new Error(j.error.message); return j.result; });
-      if (pilot && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) {
+      if (pilot && mint !== REAL_MINT && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) {   // the real one has its own box above
         pilot.open = true;
-        requestAnimationFrame(() => pilot.scrollIntoView({ block: "start" }));
+        document.addEventListener("cards-ready", () => pilot.scrollIntoView({ block: "start" }), { once: true });   // after the sets above are drawn
         $("st-lead").textContent = "Reading it from Solana's test network...";
         $("st-rows").hidden = false;
         $("st-copy").textContent = n > 0 && of >= n ? `Golden Giddy #${n} of ${of}` : "Golden Giddy test copy";
@@ -399,7 +436,7 @@
       }
     }
     /* Collectibles page only. The sets and cards come from /collectibles.json (one entry per collection and card),
-       so a new card series is a data change. Tap a card to see it larger. */
+       so a new card series is a data change. Tap a card to see it larger. Once drawn, it sends "cards-ready". */
     {
       const RAR = { common: "Common", uncommon: "Uncommon", rare: "Rare" };
       const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -452,7 +489,7 @@
         if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
       }).catch(() => {
         sets.innerHTML = '<section class="section"><div class="wrap"><p class="lede">The cards could not load just now. Please try again in a moment.</p></div></section>';
-      });
+      }).finally(() => document.dispatchEvent(new Event("cards-ready")));   // the Originals copy checks scroll to their box after this
 
       sets.addEventListener("click", e => {
         const btn = e.target.closest("[data-full]");
