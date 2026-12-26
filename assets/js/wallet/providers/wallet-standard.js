@@ -10,7 +10,7 @@
 //   name, icon, source
 //   connect({ silent })     -> address string or null
 //   disconnect()
-//   signAndSend(bytes)      -> signature (base58 string)
+//   signAndSend(bytes, chain) -> signature (base58 string); chain defaults to the main network
 //   signTransaction(bytes)  -> signed transaction bytes
 //   signMessage(bytes)      -> signature bytes
 //   onAccountChange(cb)     cb(address or null); returns an unsubscribe function
@@ -54,10 +54,10 @@ function makeHandle(w) {
             account = null;
             await f['standard:disconnect']?.disconnect();
         },
-        async signAndSend(bytes) {
+        async signAndSend(bytes, chain = CHAIN) {
             if (!account) throw new Error('Wallet is not connected');
             const [out] = await f['solana:signAndSendTransaction'].signAndSendTransaction({
-                account, chain: CHAIN, transaction: bytes,
+                account, chain, transaction: bytes,
             });
             return base58(out.signature);
         },

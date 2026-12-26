@@ -10,6 +10,7 @@
 
 import { ofidWallet } from '../wallet/ofid-wallet.js';
 import { createSwapSheet } from '../../../liquidity/wallet/swap-sheet.js'; // the one swap sheet (amount box + snapping slider)
+import { createSendSheet } from '../../../liquidity/wallet/send-sheet.js'; // Send: the visitor's own wallet signs every transfer
 import { redeemToWallet, kinnectedRedeemUrl, isGiftCode, mountRedeemCheck } from '../../../liquidity/wallet/redeem.js'; // one redeem module for the wallet and giddys.ca/redeem
 import { createRedeemCard } from '../../../liquidity/wallet/redeem-card.js'; // the Redeem sheet's card, which shows the code as it is typed
 import { state, COMMUNITY_TOKENS, WALLET_TOKENS } from './wallet/state.js';
@@ -281,6 +282,9 @@ const SIGN_IN_ICONS = {
     email: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>',
 };
 
+// Shown for a wallet that gives no icon of its own
+const WALLET_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>';
+
 function renderWalletChoices() {
     const list = document.getElementById('wallet-choice-list');
     const getList = document.getElementById('get-wallet-list');
@@ -291,9 +295,10 @@ function renderWalletChoices() {
         wallets.forEach((w) => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = `${choiceBtnClass} bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700`;
-            const icon = w.icon && w.icon.startsWith('data:image/') ? `<img src="${w.icon}" alt="" class="w-7 h-7 rounded-lg">` : '<i class="fas fa-wallet text-xl"></i>';
-            btn.innerHTML = `${icon}<span>${escapeHtml(w.name)}</span>`;
+            btn.className = 'lean wallet-pick';
+            // The wallet's own icon (Wallet Standard gives one as a data: picture); a plain wallet shape otherwise
+            const icon = w.icon && w.icon.startsWith('data:image/') ? `<img src="${w.icon}" alt="" width="32" height="32">` : `<span class="wp-icon">${WALLET_ICON}</span>`;
+            btn.innerHTML = `${icon}<span>${escapeHtml(w.name)}</span><small>Installed</small>`;
             btn.onclick = () => connectWallet(w.name);
             list.appendChild(btn);
         });
@@ -862,6 +867,22 @@ state.swapSheet = createSwapSheet({
     },
 });
 
+// ====================== SEND SHEET ======================
+// liquidity/wallet/send-sheet.js; the connected wallet signs and sends, the page only builds and checks
+state.sendSheet = createSendSheet({
+    root: document.getElementById('send-sheet'),
+    web3: window.solanaWeb3,
+    tokens: window.OFID_TOKENS,
+    symbols: WALLET_TOKENS,
+    label: tokenLabel,
+    priceUsd: (sym) => state.latestPrices[sym] || 0,
+    money: (usd) => `${money(usd)} ${currentCurrency}`,
+    address: () => state.connectedWallet,
+    connect: () => connectWallet(),
+    signAndSend: (tx, opts) => ofidWallet.signAndSendTransaction(tx, opts),
+    onSent: () => setTimeout(() => { if (state.connectedWallet) updateWalletBalances(); }, 2500),
+});
+
 // ====================== EXPOSE ALL FUNCTIONS TO WINDOW ======================
 window.connectWallet = connectWallet;
 window.exportWalletKey = exportWalletKey;
@@ -883,6 +904,8 @@ window.closeCreateSignInModal = closeCreateSignInModal;
 
 window.openSwap = (from, to) => state.swapSheet.open(from, to);
 window.closeSwapSheet = () => state.swapSheet.close();
+window.openSend = (sym) => state.sendSheet.open(sym);
+window.closeSendSheet = () => state.sendSheet.close();
 window.openOnOffRampModal = openOnOffRampModal;
 window.closeOnOffRampModal = closeOnOffRampModal;
 window.changeCurrency = changeCurrency;

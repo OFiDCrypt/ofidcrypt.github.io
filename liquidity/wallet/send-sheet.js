@@ -1,0 +1,214 @@
+/* Liquidity wallet: the Send drawer. Pick SOL or a token, paste the other person's address, type an amount,
+   then check everything on one confirm step (amount, network fee, the full address and what the address
+   check found) before the visitor's own wallet signs and sends it. The site's servers never send money.
+
+   Steps: form -> check -> done (one shown at a time, the others hidden).
+   Network: the main network, or the public test network when the page address has ?net=devnet (SOL only),
+   for trying Send with test SOL.
+   send-transfer.js builds and checks the transfer; wallet.js wires this sheet to the page (createSendSheet).
+   No libraries beyond the page's @solana/web3.js (passed in as web3). */
+
+import { NETWORKS, toRaw, fromRaw, groupAddress, readBalance, checkRecipient, buildTransfer, maxSolRaw, simulate, waitForConfirm } from './send-transfer.js';
+
+const SOL_DECIMALS = 9;
+const sol = (lamports) => fromRaw(lamports, SOL_DECIMALS);
+
+/**
+ * @param {{ root: HTMLElement, web3: object, tokens: Record<string, { mint: string, decimals: number, logo?: string, logoShape?: string }>,
+ *           symbols: string[], label: (sym: string) => string, priceUsd: (sym: string) => number, money: (usd: number) => string,
+ *           address: () => string|null, connect: () => void,
+ *           signAndSend: (tx, opts: { chain: string }) => Promise<string>, onSent?: () => void }} deps
+ *   signAndSend: the visitor's wallet signs and sends (ofidWallet.signAndSendTransaction) and gives back the signature.
+ */
+export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, money, address, connect, signAndSend, onSent }) {
+  const $ = (id) => root.querySelector(`#${id}`);
+  const el = {
+    net: $('sendNet'), steps: { form: $('sendForm'), check: $('sendCheck'), done: $('sendDone') },
+    token: $('sendToken'), logo: $('sendLogo'), have: $('sendHave'), to: $('sendTo'), paste: $('sendPaste'),
+    amount: $('sendAmount'), max: $('sendMax'), worth: $('sendWorth'), msg: $('sendMsg'), review: $('sendReview'),
+    cLogo: $('sendCheckLogo'), cAmount: $('sendCheckAmount'), cWorth: $('sendCheckWorth'), cTo: $('sendCheckTo'),
+    cFee: $('sendCheckFee'), cAccountRow: $('sendCheckAccountRow'), cAccount: $('sendCheckAccount'),
+    cWarn: $('sendWarnings'), ok: $('sendChecked'), cMsg: $('sendCheckMsg'), go: $('sendGo'), back: $('sendBack'),
+    doneText: $('sendDoneText'), doneLink: $('sendDoneLink'), doneClose: $('sendDoneClose'),
+  };
+
+  const netName = new URLSearchParams(location.search).get('net') === 'devnet' ? 'devnet' : 'main';
+  const net = NETWORKS[netName];
+  const connection = new web3.Connection(net.rpc(), { commitment: 'confirmed', disableRetryOnRateLimit: true });
+  // On the test network only SOL is real (the tokens' addresses are main-network ones)
+  const list = netName === 'devnet' ? ['SOL'] : symbols;
+  el.net.hidden = netName !== 'devnet';
+  el.token.innerHTML = list.map((s) => `<option value="${s}">${label(s)}</option>`).join('');
+
+  const state = { sym: list[0], balance: null, raw: 0n, plan: null, busy: false };
+  const token = () => (state.sym === 'SOL' ? { symbol: 'SOL', decimals: SOL_DECIMALS } : { symbol: state.sym, mint: tokens[state.sym].mint, decimals: tokens[state.sym].decimals });
+  const say = (node, text, tone = '') => { node.textContent = text || ''; node.dataset.tone = tone; };
+
+  function show(step) {
+    for (const [name, node] of Object.entries(el.steps)) node.hidden = name !== step;
+  }
+
+  function setLogo(img, sym) {
+    const t = tokens[sym];
+    img.hidden = !t?.logo;
+    if (t?.logo) { img.src = t.logo; img.dataset.shape = t.logoShape === 'case' ? 'case' : 'coin'; }
+  }
+
+  // ---------- form ----------
+
+  async function loadBalance() {
+    const owner = address();
+    state.balance = null;
+    el.have.textContent = owner ? '…' : '';
+    if (!owner) return;
+    const sym = state.sym;
+    try {
+      const bal = await readBalance({ web3, connection, owner, token: token() });
+      if (sym !== state.sym) return;   // the token changed while this was read
+      state.balance = bal;
+      el.have.textContent = `You have ${fromRaw(bal, token().decimals)}`;
+    } catch {
+      el.have.textContent = '';
+    }
+    validate();
+  }
+
+  function validate() {
+    const t = token();
+    const raw = toRaw(el.amount.value, t.decimals);
+    state.raw = raw ?? 0n;
+    const usd = raw ? Number(fromRaw(raw, t.decimals)) * (netName === 'main' ? priceUsd(state.sym) : 0) : 0;
+    el.worth.textContent = usd ? money(usd) : '—';
+    let problem = '';
+    if (el.amount.value && raw === null) problem = `Use a plain number with up to ${t.decimals} decimals.`;
+    else if (raw && state.balance !== null && raw > state.balance) problem = `That's more ${label(state.sym)} than you have.`;
+    say(el.msg, problem, problem ? 'bad' : '');
+    el.review.disabled = !address() ? false : Boolean(problem) || !raw || !el.to.value.trim() || state.busy;
+    el.review.textContent = address() ? 'Review' : 'Connect a wallet';
+  }
+
+  el.token.addEventListener('change', () => { state.sym = el.token.value; setLogo(el.logo, state.sym); el.amount.value = ''; loadBalance(); validate(); });
+  el.amount.addEventListener('input', validate);
+  el.to.addEventListener('input', validate);
+  el.max.addEventListener('click', () => {
+    if (state.balance === null) return;
+    const raw = state.sym === 'SOL' ? maxSolRaw(state.balance) : state.balance;
+    el.amount.value = fromRaw(raw, token().decimals);
+    validate();
+  });
+  el.paste.addEventListener('click', async () => {
+    try { el.to.value = (await navigator.clipboard.readText()).trim(); validate(); }
+    catch { el.to.focus(); say(el.msg, 'Press and hold in the box to paste the address.'); }
+  });
+
+  // ---------- check ----------
+
+  el.review.addEventListener('click', async () => {
+    if (!address()) return connect();
+    state.busy = true;
+    el.review.disabled = true;
+    el.review.textContent = 'Checking…';
+    say(el.msg, '');
+    try {
+      const from = address();
+      const t = token();
+      const check = await checkRecipient({ web3, connection, from, to: el.to.value, token: t });
+      if (!check.ok) { say(el.msg, check.error, 'bad'); return; }
+      const built = await buildTransfer({ web3, connection, from, to: check.address, raw: state.raw, token: t, check });
+      const refused = await simulate(connection, built.tx);
+      if (refused) { say(el.msg, refused, 'bad'); return; }
+      state.plan = { ...built, check, to: check.address, raw: state.raw, sym: state.sym, decimals: t.decimals };
+      fillCheck();
+      show('check');
+    } catch (e) {
+      say(el.msg, e?.message?.endsWith('.') ? e.message : 'Solana could not be reached. Please try again.', 'bad');
+    } finally {
+      state.busy = false;
+      validate();
+    }
+  });
+
+  function fillCheck() {
+    const p = state.plan;
+    setLogo(el.cLogo, p.sym);
+    el.cAmount.textContent = `${fromRaw(p.raw, p.decimals)} ${label(p.sym)}`;
+    el.cWorth.textContent = el.worth.textContent === '—' ? '' : `about ${el.worth.textContent}`;
+    // The full address in groups of four; the first and last groups stand out, as people check those
+    const groups = groupAddress(p.to);
+    el.cTo.replaceChildren(...groups.map((g, i) => {
+      const span = document.createElement('span');
+      span.textContent = g;
+      if (i === 0 || i === groups.length - 1) span.className = 'key';
+      return span;
+    }));
+    el.cFee.textContent = `${sol(p.feeLamports)} SOL`;
+    el.cAccountRow.hidden = !p.check.needsAccount;
+    el.cAccount.textContent = p.check.needsAccount ? `${sol(p.check.accountRent)} SOL, to open their ${label(p.sym)} account` : '';
+    el.cWarn.replaceChildren(...p.check.warnings.map((w) => { const li = document.createElement('li'); li.textContent = w; return li; }));
+    el.cWarn.hidden = !p.check.warnings.length;
+    el.ok.checked = false;
+    el.go.disabled = true;
+    el.go.textContent = `Send ${label(p.sym)}`;
+    say(el.cMsg, '');
+  }
+
+  el.ok.addEventListener('change', () => { el.go.disabled = !el.ok.checked || state.busy; });
+  el.back.addEventListener('click', () => { state.plan = null; show('form'); });
+
+  el.go.addEventListener('click', async () => {
+    const p = state.plan;
+    if (!p || state.busy) return;
+    state.busy = true;
+    el.go.disabled = true;
+    el.back.disabled = true;
+    el.go.textContent = 'Waiting for your wallet…';
+    let signature;
+    try {
+      signature = await signAndSend(p.tx, { chain: net.chain });
+    } catch (e) {
+      const cancelled = /reject|cancel|denied|declin/i.test(String(e?.message));
+      say(el.cMsg, cancelled ? 'You cancelled it in your wallet. Nothing was sent.' : 'Your wallet did not send it. Nothing was sent.', 'bad');
+      state.busy = false; el.back.disabled = false; el.go.disabled = !el.ok.checked; el.go.textContent = `Send ${label(p.sym)}`;
+      return;
+    }
+    el.go.textContent = 'Sending…';
+    const outcome = await waitForConfirm(connection, signature, p.lastValidBlockHeight).catch(() => 'unknown');
+    state.busy = false;
+    el.back.disabled = false;
+    el.doneLink.href = net.explorer(signature);
+    el.doneText.textContent = outcome === 'confirmed'
+      ? `Sent ${fromRaw(p.raw, p.decimals)} ${label(p.sym)}. It's in their wallet now.`
+      : outcome === 'failed' ? 'Solana refused the transfer, so nothing left your wallet except the network fee.'
+        : 'Your wallet sent it, but it isn\'t confirmed yet. Check it on Solscan in a minute.';
+    el.doneText.dataset.tone = outcome === 'confirmed' ? 'good' : 'bad';
+    show('done');
+    if (outcome === 'confirmed') onSent?.();
+  });
+
+  el.doneClose.addEventListener('click', () => close());
+
+  // ---------- open and close ----------
+
+  function open(sym) {
+    if (sym && list.includes(sym)) state.sym = sym;
+    el.token.value = state.sym;
+    setLogo(el.logo, state.sym);
+    el.amount.value = '';
+    el.to.value = '';
+    state.plan = null;
+    say(el.msg, '');
+    show('form');
+    root.style.display = 'flex';
+    root.classList.remove('hidden');
+    loadBalance();
+    validate();
+  }
+
+  function close() {
+    if (state.busy) return;   // a send in progress keeps the sheet open until the network answers
+    root.style.display = 'none';
+    state.plan = null;
+  }
+
+  return { open, close, refresh: loadBalance };
+}

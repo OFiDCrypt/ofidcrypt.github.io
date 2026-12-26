@@ -7,6 +7,7 @@
     redeem: () => window.closeModal("redeem"),
     signin: () => window.closeCreateSignInModal(),
     swap: () => window.closeSwapSheet(),
+    send: () => window.closeSendSheet(),
     ramp: () => window.closeOnOffRampModal(),
     tx: () => window.closeTxSuccessModal(),
     redeemed: () => window.closeRedeemSuccessModal(),
