@@ -220,6 +220,25 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .sf-note { flex-basis: 100%; font-size: 13px; }
 @media (max-width: 520px) { .sf-cols { grid-template-columns: 1fr 1fr; } .sf-bottom { display: grid; } }
 
+/* Giddy Key lettering: the bevelled bubble type of the Giddy Key logo (giddys.ca/redeem's plate), for headings and
+   names that belong to Giddy Key. A light top edge, a white rim and a soft drop, the blue running into the magenta left to right. <b> and <i> inside take one colour each, as the logo's "Giddy" (blue) and "key" (magenta). */
+.key-type {
+  font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", var(--font); font-weight: 900; font-style: normal; letter-spacing: -0.01em;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0 18%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(90deg, color-mix(in srgb, var(--support) 70%, #fff), var(--support) 45%, var(--accent));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 0.06em #fff; paint-order: stroke fill;
+  filter: drop-shadow(0 0.05em 0 rgba(20, 8, 45, 0.9)) drop-shadow(0 0.1em 0.12em rgba(0, 0, 0, 0.45));
+}
+.key-type b, .key-type i { font: inherit; background: inherit; -webkit-background-clip: text; background-clip: text; }
+.key-type b { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0 18%, rgba(255, 255, 255, 0) 46%), linear-gradient(var(--support), var(--support)); }
+.key-type i { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0 18%, rgba(255, 255, 255, 0) 46%), linear-gradient(var(--accent), var(--accent)); }
+
+/* reCAPTCHA holder: as wide as the buttons, with their corners and edge, in the box's own colour (brand.css
+   --captcha-bg), with Google's fixed 304px box centred in it. Pages render the box with theme --captcha-theme. */
+.captcha-box:not([hidden]) { display: grid; place-items: center; width: 100%; min-height: 94px; padding: 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--captcha-bg, transparent); overflow: hidden; }
+
 /* Motion: content rises in gently once, nothing loops but the hero art */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity 420ms ease, transform 420ms ease; }
 .reveal.is-in { opacity: 1; transform: none; }
