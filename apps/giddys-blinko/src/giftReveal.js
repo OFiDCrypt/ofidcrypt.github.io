@@ -6,8 +6,9 @@
  *
  *   1. dark stage                     5. the lights flicker, the card comes out of the shade
  *   2. top left spotlight switches on 6. the card turns over with a lift, a burst of sparks and gold rays
- *   3. top right spotlight on          7. three quick close-ups, each panning left to right, cut with a flash and speed lines
+ *   3. top right spotlight on          7. three slow close-ups, each gliding left to right, joined by a soft bloom of light
  *   4. the camera zooms out and pans      (Madden, Dec 26): the Giddy's logo at the top, the bottom of the card, then the picture;
+ *                                         ("half speed and more elegant": long ease in and out, faint speed lines, no hard cuts)
  *                                         a fast zoom out, the card pulls back into focus, with the NEW CARD! tiles and the holo light
  *      down to the card, face down     8. the end: a push in on the card and the gift message, with COLLECT and LATER
  *      and shaded behind the lights
@@ -37,12 +38,15 @@
     panDown: { at: 1250, ms: 1050 },    // from up in the lights, down to the card
     flicker: { at: 2350, ms: 650 },     // the lights flicker and the card comes out of the shade
     turn: { at: 3000, ms: 800 },        // the card turns over; sparks at the halfway point
-    panLogo: { at: 3850, ms: 420 },     // close up, left to right across the Giddy's logo at the top of the card
-    panBottom: { at: 4300, ms: 560 },   // a flash, then the strip panel's two sticker pads, as the large card's peel showcase does it
-    panPicture: { at: 4890, ms: 420 },  // a flash, then across the picture
-    zoomOut: { at: 5340, ms: 380 },     // a fast zoom out to the whole card, which pulls back into focus; tiles and holo light
-    end: { at: 5980, ms: 650 },         // the card and the message, with the buttons
+    // The three close-ups run at half the speed of the first version (Madden, Dec 26: "half speed and more elegant"). Each is joined to
+    // the next by BLOOM ms of soft light that starts just before the cut, so the jump never shows.
+    panLogo: { at: 3850, ms: 840 },     // close up, gliding left to right across the Giddy's logo at the top of the card
+    panBottom: { at: 4830, ms: 1120 },  // the strip panel's two sticker pads, as the large card's peel showcase does it, gliding from one to the other
+    panPicture: { at: 6090, ms: 840 },  // then across the picture
+    zoomOut: { at: 7070, ms: 520 },     // a quick zoom out to the whole card, which pulls back into focus; tiles and holo light
+    end: { at: 7700, ms: 650 },         // the card and the message, with the buttons
   });
+  const BLOOM = 140;   // the soft light between close-ups: it rises over BLOOM ms before a cut and fades over 2.5 x BLOOM after it
   const CALM = Object.freeze({ lights: { at: 0, ms: 500 }, face: { at: 400, ms: 500 }, end: { at: 900, ms: 400 } });
   const NAVY = '#1b1437', GOLD = '#f5c242', PINK = '#d6249f', INK = '#fff', MUTED = '#b9add9';
   // The build-up's colour per rarity ('original' for the Originals collection).
@@ -247,28 +251,31 @@
         return `translate(${((-sc * (px - 0.5)) * 100).toFixed(1)}%, ${((0.5 - sc * py) * 100).toFixed(1)}%) scale(${sc})`;
       };
       // The bottom one is the strip panel's sticker pads, the way the large card's peel showcase shows them (Madden, Dec 26: "mimic the
-      // bottom ... we already use on large preview sticker peel", view/cardPeel.js SHOTS): a hard cut in on the left pad with a slow push and
-      // drift, then a cut to the right pad, each with a soft light running across the printed panel, kept inside it.
+      // bottom ... we already use on large preview sticker peel", view/cardPeel.js SHOTS): in on the left pad with a slow push and drift,
+      // then a smooth glide across to the right pad, each with a soft light running across the printed panel, kept inside it.
+      // GLIDE: the share of panBottom spent moving from the left pad to the right one (the middle of the step).
       const strip = 921.5 / ART.h, PEEL = [{ x: 235 / 750, z: 3.1, sweep: [164, 492] }, { x: 596 / 750, z: 3.6, sweep: [510, 668] }];
-      const pad = (sh, from, to) => [[from, sh.x, strip, sh.z], [to, sh.x + 14 / 750, strip, sh.z * 1.07]];
+      const GLIDE = 0.2, pad = (sh, from, to) => [[from, sh.x, strip, sh.z], [to, sh.x + 14 / 750, strip, sh.z * 1.07]];
+      const SOFT = 'cubic-bezier(.42,0,.28,1)';   // a long, gentle ease in and out for every close-up
       const pans = [
         [P.panLogo, [[0, 0.22, 0.09, 3.4], [1, 0.78, 0.09, 3.4]]],
-        [P.panBottom, [...pad(PEEL[0], 0, 0.499), ...pad(PEEL[1], 0.5, 1)]],
+        [P.panBottom, [...pad(PEEL[0], 0, 0.5 - GLIDE / 2), ...pad(PEEL[1], 0.5 + GLIDE / 2, 1)]],
         [P.panPicture, [[0, 0.22, 0.42, 2.9], [1, 0.78, 0.42, 2.9]]],
       ];   // [step, [[when, across, down, zoom], ...]]
       pans.forEach(([step, path], i) => {
-        anim(run, camera, path.map(([offset, fx, fy, sc]) => ({ offset, transform: aim(fx, fy, sc) })), { ...step, ease: i === 1 ? 'linear' : 'cubic-bezier(.3,.6,.4,1)' });
-        anim(run, lines, [{ opacity: 0 }, { opacity: 0.7, offset: 0.15 }, { opacity: 0.25 }], { ...step, ease: 'linear' });
-        if (i) anim(run, flash, [{ opacity: 0.9 }, { opacity: 0 }], { at: step.at, ms: 140, ease: 'ease-out' });   // the cut between close-ups
+        // each segment eases on its own (a keyframe's easing runs to the next keyframe), so the pads push gently and the glide is smooth
+        anim(run, camera, path.map(([offset, fx, fy, sc]) => ({ offset, transform: aim(fx, fy, sc), easing: SOFT })), { ...step, ease: 'linear' });
+        anim(run, lines, [{ opacity: 0 }, { opacity: 0.22, offset: 0.3 }, { opacity: 0.08 }], { ...step, ease: 'ease-in-out' });   // faint speed lines
+        // the bloom: soft light that rises just before the cut and lifts slowly after it, in place of a hard white flash
+        anim(run, flash, [{ opacity: 0 }, { opacity: i ? 0.5 : 0.6, offset: 2 / 7 }, { opacity: 0 }], { at: step.at - BLOOM, ms: BLOOM * 3.5, ease: 'ease-in-out' });
       });
-      anim(run, flash, [{ opacity: 0.9 }, { opacity: 0 }], { at: P.panLogo.at, ms: 140, ease: 'ease-out' });
-      const padMs = P.panBottom.ms / 2;
-      PEEL.forEach((sh, k) => {   // each pad's light: across its part of the panel, fading in and out (sin), brighter on the second
+      const glideAt = P.panBottom.ms * (0.5 - GLIDE / 2), padMs = P.panBottom.ms * (0.5 - GLIDE / 2);
+      PEEL.forEach((sh, k) => {   // each pad's light: across its part of the panel while the camera rests on that pad, brighter on the second
         const [x0, x1] = sh.sweep, peak = k ? 0.7 : 0.5;
-        anim(run, scan.firstChild, [{ left: `${(x0 / 750) * 100}%`, opacity: 0 }, { opacity: peak, offset: 0.5 }, { left: `${((x1 - 44) / 750) * 100}%`, opacity: 0 }], { at: P.panBottom.at + k * padMs, ms: padMs, ease: 'ease-out' });
+        anim(run, scan.firstChild, [{ left: `${(x0 / 750) * 100}%`, opacity: 0 }, { opacity: peak, offset: 0.5 }, { left: `${((x1 - 44) / 750) * 100}%`, opacity: 0 }], { at: P.panBottom.at + k * (P.panBottom.ms - padMs), ms: k ? padMs : glideAt, ease: 'ease-in-out' });
       });
-      anim(run, lines, [{ opacity: 0.6 }, { opacity: 0 }], { at: P.zoomOut.at, ms: 260, ease: 'ease-out' });
-      anim(run, camera, [{ transform: aim(0.78, 0.42, 2.9) }, { transform: 'translateY(-4%) scale(1.08)' }], { ...P.zoomOut, ease: 'cubic-bezier(.2,.9,.25,1.15)' });
+      anim(run, lines, [{ opacity: 0.25 }, { opacity: 0 }], { at: P.zoomOut.at, ms: 360, ease: 'ease-out' });
+      anim(run, camera, [{ transform: aim(0.78, 0.42, 2.9) }, { transform: 'translateY(-4%) scale(1.08)' }], { ...P.zoomOut, ease: 'cubic-bezier(.3,.7,.2,1.06)' });
       // refocus: the face comes back from a blur, like a lens pulling sharp (the blur is on the picture, never on the turning card)
       anim(run, face, [{ filter: 'blur(7px)' }, { filter: 'blur(7px)', offset: 0.3 }, { filter: 'blur(1.5px)', offset: 0.7 }, { filter: 'blur(0)' }], { at: P.zoomOut.at, ms: 620, ease: 'ease-out' });
       anim(run, holo.firstChild, [{ left: '-60%' }, { left: '130%' }], { at: P.zoomOut.at + 150, ms: 900, ease: 'ease-in-out' });
