@@ -13,6 +13,7 @@ import { createSwapSheet } from '../../../liquidity/wallet/swap-sheet.js'; // th
 import { createSendSheet } from '../../../liquidity/wallet/send-sheet.js'; // Send: the visitor's own wallet signs every transfer
 import { redeemToWallet, kinnectedRedeemUrl, isGiftCode, mountRedeemCheck } from '../../../liquidity/wallet/redeem.js'; // one redeem module for the wallet and giddys.ca/redeem
 import { createRedeemCard } from '../../../liquidity/wallet/redeem-card.js'; // the Redeem sheet's card, which shows the code as it is typed
+import { createOpenInRow } from '../../../liquidity/wallet/open-in-row.js'; // the Connect sheet's Wallet apps row on a phone
 import { state, COMMUNITY_TOKENS, WALLET_TOKENS } from './wallet/state.js';
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
 import { buyFromExchange, buyToken, buyWithUSDC, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
@@ -305,14 +306,10 @@ function renderWalletChoices() {
         if (!wallets.length) {
             // With sign-in on offer, the empty list needs no words of its own
             if (!ofidWallet.signInMethods.length) list.innerHTML = '<p>No wallet app found in this browser.</p>';
+            // On a phone: one Wallet apps button that opens into a strip of apps to reopen this page in
             if (isMobileDevice()) {
-                ofidWallet.openInAppLinks().forEach((a) => {
-                    const link = document.createElement('a');
-                    link.href = a.url;
-                    link.className = `${choiceBtnClass} bg-gradient-to-r from-purple-600 to-pink-600`;
-                    link.textContent = `Open this page in ${a.name}`;
-                    list.appendChild(link);
-                });
+                const row = createOpenInRow({ links: ofidWallet.openInAppLinks() });
+                if (row) list.appendChild(row);
             }
         }
     }

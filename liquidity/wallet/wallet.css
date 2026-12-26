@@ -175,6 +175,33 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .wallet-pick .wp-icon { display: grid; place-items: center; background: color-mix(in srgb, var(--brand) 22%, transparent); }
 .wallet-pick .wp-icon svg { width: 20px; height: 20px; fill: none; stroke: var(--brand-strong); stroke-width: 2; }
 .wallet-pick small { margin-left: auto; font: 800 11px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; color: var(--live); }
+
+/* Wallet apps row on a phone with no wallet in the browser (liquidity/wallet/open-in-row.js): one leaning button that
+   slides away to the left as a strip of wallet apps slides in from the right, in a hug box with Back as its button
+   (the Redeem address field's layout). Both sit in the same grid cell, so the sheet never changes height. */
+.open-in { display: grid; height: var(--ctl); }
+.open-in > * { grid-area: 1 / 1; transition: opacity 220ms ease, transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 300ms; }
+.open-in-main {
+  display: flex; align-items: center; justify-content: space-between; height: var(--ctl); padding: 0 22px;
+  border: 0; background: none; color: var(--ink); font: 700 16px/1 var(--font); cursor: pointer;
+}
+.open-in-main svg { width: 18px; height: 18px; fill: none; stroke: var(--brand-strong); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.open-in-strip { opacity: 0; visibility: hidden; transform: translateX(28px); }
+.open-in[data-open="true"] .open-in-main { opacity: 0; visibility: hidden; transform: translateX(-28px); }
+.open-in[data-open="true"] .open-in-strip,
+.open-in[data-open="false"] .open-in-main { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.open-in-list {
+  position: absolute; inset: 2px 20px 2px 2px; display: flex; align-items: center; gap: 6px; padding: 0 8px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; border-radius: 12px 0 0 12px;
+}
+.open-in-list::-webkit-scrollbar { display: none; }
+.open-in-app {
+  display: inline-flex; align-items: center; gap: 8px; flex: none; height: 38px; padding: 0 12px 0 5px; border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font: 700 14px/1 var(--font); text-decoration: none; scroll-snap-align: start;
+}
+.open-in-app:active { background: color-mix(in srgb, var(--brand) 30%, transparent); }
+.oi-tile { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--tint); color: #fff; font: 900 14px/1 var(--font); }
+@media (prefers-reduced-motion: reduce) { .open-in > * { transform: none !important; } }
 .choices img { width: 28px; height: 28px; border-radius: 8px; }
 .choices span + span { font-size: 13px; font-weight: 500; color: var(--ink-muted); }
 .choices p { color: var(--ink-soft); font-size: 14px; }
