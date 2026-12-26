@@ -64,14 +64,32 @@
     .stats dd { margin: 2px 0 0; font-weight: 700; font-size: 17px; color: var(--ink); }
     .stats .hi dd { color: var(--tone); }
     .rows { display: grid; gap: 18px; padding: 18px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); }
-    .rows h3 { font-size: 15px; font-weight: 600; color: var(--ink-muted); margin-bottom: 8px; }
-    .address { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .address code {
-      flex: 1 1 240px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
-      background: var(--surface-strong); color: var(--ink); font: 600 14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      word-break: break-all;
+    .rows h3 { display: flex; align-items: center; min-height: 28px; font-size: 15px; font-weight: 600; color: var(--ink-muted); margin-bottom: 8px; }
+    /* Contract address: the label row has a copy icon, and the whole address box copies too.
+       The box is as tall as two rows of buttons beside it (two 46 px buttons and the 8 px gap). */
+    .ca-label { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .ca-label h3 { margin-bottom: 0; }
+    .ca-icon {
+      display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 8px; flex: none;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); cursor: pointer;
+      transition: color 160ms ease, border-color 160ms ease, transform 160ms ease;
     }
-    .address .btn { min-width: 96px; }
+    .ca-icon:hover, .ca-icon:focus-visible { color: var(--ink); border-color: var(--brand); }
+    .ca-icon:active { transform: scale(0.94); }
+    .ca-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .ca-note { font-size: 14px; color: var(--brand-strong); }
+    .address {
+      display: flex; align-items: center; width: 100%; min-height: calc(2 * 46px + 8px); padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--surface-strong); color: var(--ink); text-align: left; cursor: pointer;
+      font: 600 14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all;
+      -webkit-tap-highlight-color: transparent; transition: border-color 160ms ease;
+    }
+    .address:hover, .address:focus-visible { border-color: var(--brand); }
+    .address code { font: inherit; }
+    /* "Verified on": a purple circle with a white check beside the label */
+    .stats .verified dt { display: flex; align-items: center; gap: 6px; }
+    .tick { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--brand); flex: none; }
+    .tick svg { width: 10px; height: 10px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
     .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
     .links .btn { width: 100%; font-size: 15px; }
     .more { display: grid; gap: 12px; }
@@ -208,16 +226,17 @@
           <dl class="stats">
             <div><dt>Network</dt><dd>Solana</dd></div>
             <div><dt>Launched on</dt><dd>pump.fun</dd></div>
-            <div><dt>Listed on</dt><dd>CoinGecko</dd></div>
+            <div class="verified"><dt><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Verified on</dt><dd>CoinGecko, Phantom, Solscan</dd></div>
             <div class="hi"><dt>Blinko points</dt><dd>10 a ball</dd></div>
           </dl>
           <div class="rows">
             <div>
-              <h3>Contract address</h3>
-              <div class="address">
-                <code id="ca-expb">GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump</code>
-                <button class="btn" type="button" data-copy="ca-expb">Copy</button>
+              <div class="ca-label">
+                <h3 class="ca-h" id="ca-expb-label">Contract address</h3>
+                <button class="ca-icon" type="button" data-copy="ca-expb" aria-label="Copy contract address" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
+                <span class="ca-note" data-note="ca-expb" aria-live="polite"></span>
               </div>
+              <button class="address" type="button" data-copy="ca-expb" aria-describedby="ca-expb-label" title="Tap to copy"><code id="ca-expb">GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump</code></button>
             </div>
             <div>
               <h3>Get Bouncy Ball</h3>
@@ -277,11 +296,12 @@
           </dl>
           <div class="rows">
             <div>
-              <h3>Contract address</h3>
-              <div class="address">
-                <code id="ca-giddy">8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z</code>
-                <button class="btn" type="button" data-copy="ca-giddy">Copy</button>
+              <div class="ca-label">
+                <h3 class="ca-h" id="ca-giddy-label">Contract address</h3>
+                <button class="ca-icon" type="button" data-copy="ca-giddy" aria-label="Copy contract address" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
+                <span class="ca-note" data-note="ca-giddy" aria-live="polite"></span>
               </div>
+              <button class="address" type="button" data-copy="ca-giddy" aria-describedby="ca-giddy-label" title="Tap to copy"><code id="ca-giddy">8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z</code></button>
             </div>
             <div>
               <h3>Get GIDDY</h3>
@@ -338,11 +358,12 @@
           </dl>
           <div class="rows">
             <div>
-              <h3>Contract address</h3>
-              <div class="address">
-                <code id="ca-cadg">CADGKVBTfVqcTaTAFko4P6Vd5ZMMr7tXYs5Sn1GyLoyu</code>
-                <button class="btn" type="button" data-copy="ca-cadg">Copy</button>
+              <div class="ca-label">
+                <h3 class="ca-h" id="ca-cadg-label">Contract address</h3>
+                <button class="ca-icon" type="button" data-copy="ca-cadg" aria-label="Copy contract address" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
+                <span class="ca-note" data-note="ca-cadg" aria-live="polite"></span>
               </div>
+              <button class="address" type="button" data-copy="ca-cadg" aria-describedby="ca-cadg-label" title="Tap to copy"><code id="ca-cadg">CADGKVBTfVqcTaTAFko4P6Vd5ZMMr7tXYs5Sn1GyLoyu</code></button>
             </div>
             <div>
               <h3>Get CADG</h3>
@@ -415,12 +436,16 @@
   <script>
     /* Tokens page only: copy buttons, and each coin domain opening its own section. */
     {
+      // The copy icon and the address box both copy; a short note beside the label says how it went.
       for (const btn of document.querySelectorAll("[data-copy]")) {
         btn.addEventListener("click", async () => {
-          const text = document.getElementById(btn.dataset.copy).textContent.trim();
-          try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
-          catch { btn.textContent = "Select the address to copy"; }
-          setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+          const id = btn.dataset.copy;
+          const note = document.querySelector(`[data-note="${id}"]`);
+          const text = document.getElementById(id).textContent.trim();
+          try { await navigator.clipboard.writeText(text); note.textContent = "Copied"; }
+          catch { note.textContent = "Press and hold the address to copy"; }
+          clearTimeout(note._t);
+          note._t = setTimeout(() => { note.textContent = ""; }, 1800);
         });
       }
       // "Learn more" starts closed on phones and open on wide screens, where the text sits beside the picture.
