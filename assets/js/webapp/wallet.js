@@ -13,7 +13,8 @@ import { createSwapSheet } from '../../../liquidity/wallet/swap-sheet.js'; // th
 import { redeemToWallet, kinnectedRedeemUrl, isGiftCode, mountRedeemCheck } from '../../../liquidity/wallet/redeem.js'; // one redeem module for the wallet and giddys.ca/redeem
 import { state, COMMUNITY_TOKENS, WALLET_TOKENS } from './wallet/state.js';
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
-import { buyFromExchange, buyToken, buyWithUSDC, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
+import { buyFromExchange, buyToken, buyWithUSDC, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, resumeRamp, scanQRCode, sellToken, setRampProvider, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
+import { createBanxaRamp } from '../../../liquidity/wallet/ramp-banxa.js'; // plug-in: Banxa behind Buy SOL and Sell USDC (remove with the setRampProvider line below)
 window.connectedWallet = null;   // read by other page scripts
 
 // ====================== UI HELPERS ======================
@@ -148,6 +149,12 @@ function toggleWorldwideCurrencies() {
 }
 
 // ====================== WALLET MODULE WIRING ======================
+// The on/off ramp sheet's provider: Banxa (buy SOL with CAD, sell USDC for CAD), non-custodial
+setRampProvider(createBanxaRamp({
+    getWallet: () => state.connectedWallet,
+    signAndSend: (tx) => ofidWallet.signAndSendTransaction(tx),
+}));
+
 // Keep the page in step with the wallet module (connect, disconnect, account switch)
 ofidWallet.on('change', ({ address, walletName }) => {
     if (address) setWalletState(true, address, walletName);
@@ -186,6 +193,8 @@ window.addEventListener('load', async () => {
 
     const addr = await ofidWallet.restore();
     if (!addr && savedAddr) console.log('[wallet] Saved wallet will reconnect on the next tap');
+
+    resumeRamp();   // back from the exchange's checkout: finish the sale or say the SOL is on its way
 });
 
 // ====================== CENTRALIZED WALLET STATE + CLEAR LOGIC ======================

@@ -350,6 +350,11 @@
       <img class="coin" src="/assets/images/webp/solana-rnd-300.webp" alt="" width="72" height="72">
       <h2 id="rampH">Get Solana</h2>
       <p class="lead">Solana pays transaction fees on the Solana Network. It is the entry point to our perfect loop.</p>
+      <!-- Amount for the ramp provider (Banxa, liquidity/wallet/ramp-banxa.js); modals.js shows it only when a provider is set -->
+      <label class="field" id="rampAmountWrap" style="display:none"><span>Amount <em id="rampAmountUnit"></em></span>
+        <input id="rampAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+      </label>
+      <p class="note small" id="rampMsg" role="status"></p>
       <button class="btn btn-primary" type="button" onclick="buyFromExchange()">Buy from exchange</button>
       <button class="btn" type="button" onclick="buyWithUSDC()">Buy with USDC</button>
       <a href="#" class="textlink" onclick="showExchangeInfo(); return false;">What is an exchange?</a>
