@@ -181,6 +181,9 @@ button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow
 .paybox .hold { font-size: 13px; color: var(--soon); font-weight: 600; }
 .paybox.center { justify-items: center; text-align: center; padding: 24px 16px; }
 .paybox.ok { border-color: var(--live); }
+/* The card provider's own form (pay-card.js draws it inside); its fields take their colours from the brand pack */
+.cardform { min-height: 96px; padding: 12px 12px 4px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); }
+.cardform > .note { margin: 0; }
 .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand-strong); animation: spin 900ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 

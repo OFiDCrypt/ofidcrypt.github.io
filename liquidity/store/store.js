@@ -2,11 +2,13 @@
 //   <main data-store="stores/giddys/store.json">  on the page, then this module.
 // Layout lives in store.css, colours in the brand pack, checkout in checkout.js.
 // checkout.mode "live" uses checkout-live.js (server + wallet module); "demo" uses checkout-demo.js.
+// Card payments go through pay-card.js and the provider adapter the server names (card-square.js).
 
 import { esc, money, keep } from './format.js';
 import { createCart } from './cart.js';
 import { initSheets, openSheet, closeSheet, openSheetId, onSheetChange } from './sheets.js';
 import { createCheckout } from './checkout.js';
+import { createCardPay } from './pay-card.js';
 import { createDistributor } from './distributor.js';
 
 const $ = (id) => document.getElementById(id);
@@ -168,10 +170,12 @@ renderBuy();
 // ---------- checkout (loaded only when it can open) ----------
 if (open) {
     const conn = demo ? await import('./checkout-demo.js') : await import('./checkout-live.js');
+    const api = conn.createApi(co.api, store);
     checkout = createCheckout({
-        store, cart, say, testCode, demo,
-        api: conn.createApi(co.api, store),
+        store, cart, say, testCode, demo, api,
         wallet: conn.createWallet(),
+        // Card payments: on only when the order server has a card provider switched on (pay-card.js)
+        card: createCardPay({ api, app: co.app || 'shop', adapters: conn.cardAdapters }),
         priceOf,
         titleOf: (id) => byId.get(id)?.title || `Item ${id}`,
         imgOf: (id) => byId.get(id)?.pics[0][0] || '',
