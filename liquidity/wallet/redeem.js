@@ -17,10 +17,12 @@
    Exports: REDEEM_URL, isGiftCode, isSolanaAddress, redeemToWallet, kinnectedRedeemUrl,
             renderReceipt. */
 
+import '../../assets/js/site/servers.js';   // the site's server addresses (GIDDYS_SERVERS)
+
 // ---------- settings ----------
 
-/** The giddy-key-swaps redeem endpoint (Railway). It forwards { linkId, destinationWallet } to Kinnected. */
-export const REDEEM_URL = 'https://giddy-key-swaps-production.up.railway.app/api/secure-redeem';
+/** The giddy-key-swaps redeem endpoint (address from assets/js/site/servers.js). It forwards { linkId, destinationWallet } to Kinnected. */
+export const REDEEM_URL = `${globalThis.GIDDYS_SERVERS.swap}/api/secure-redeem`;
 
 /** Kinnected's own redeem page; the code is added as ?id=. */
 const KINNECTED_REDEEM_PAGE = 'https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html';

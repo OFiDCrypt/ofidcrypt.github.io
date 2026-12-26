@@ -23,7 +23,7 @@ const OFID_TOKENS = {
     SINU:  { mint: 'DXi3Uu7TC2tzJYmnFAgDKnU3p8t6qSafPcLgGaQipump', decimals: 6 },
 };
 
-const SWAP_SERVER = 'https://giddy-key-swaps-production.up.railway.app';
+const SWAP_SERVER = window.GIDDYS_SERVERS.swap;   // assets/js/site/servers.js, loaded before this file
 const MIN_RAW_AMOUNT = 100000n;
 
 // The page's own server address helper (wallet.html) when there is one, so local testing works too

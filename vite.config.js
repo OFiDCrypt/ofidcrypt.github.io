@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
+import './assets/js/site/servers.js';   // the site's server addresses (GIDDYS_SERVERS)
 
 export default defineConfig(({ command }) => {
     const config = {
@@ -48,7 +49,7 @@ export default defineConfig(({ command }) => {
             port: 5173,
             proxy: {
                 '/api': {
-                    target: 'https://giddy-key-swaps-production.up.railway.app',
+                    target: globalThis.GIDDYS_SERVERS.swap,
                     changeOrigin: true,
                     secure: true
                 }

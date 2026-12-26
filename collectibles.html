@@ -362,6 +362,7 @@
   </footer>
 
   <script src="/liquidity/core.js"></script>
+  <script src="/assets/js/site/servers.js"></script>
   <script>
     /* Golden Giddy test copies: ?copy=<mint>&n=<copy number>&of=<copies> (from the ? on Golden Giddy in Blinko) opens the panel and reads that
        copy from Solana's test network, public facts only: who holds it, and the name in its Metaplex metadata. Copies made before the
@@ -370,7 +371,7 @@
     /* The real Golden Giddy (the one of one, Solana's main network): who holds it and its on-chain name, read live by the points engine
        (GET /v1/real-cards, open to any site, kept a minute), since public main network nodes turn away phones and Cloudflare's servers. */
     {
-      const ENGINE = "https://points-engine-production-7298f7d8.up.railway.app", REAL_MINT = "J8yoqYQsa4F64gVU3htcU1LAT5Ca9d1VqYYPfgiiDpPh";
+      const ENGINE = window.GIDDYS_SERVERS.points, REAL_MINT = "J8yoqYQsa4F64gVU3htcU1LAT5Ca9d1VqYYPfgiiDpPh";
       const $ = id => document.getElementById(id), box = $("real-one");
       const where = (text, tone) => { $("rl-where").innerHTML = `<span class="dot ${tone || ""}"></span>`; $("rl-where").append(document.createTextNode(text)); };
       if (box) {

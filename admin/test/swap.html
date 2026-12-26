@@ -13,6 +13,7 @@
          the wallet app. Every swap is signed and sent by the wallet itself: nothing here signs for anyone. -->
 
     <!-- Shared Swap Utilities -->
+    <script src="/assets/js/site/servers.js"></script>
     <script src="/assets/js/webapp/swapUtils.js"></script>
     <style>
         body { font-family: system-ui, sans-serif; }
@@ -26,7 +27,7 @@
         // ==================== VITE + RAILWAY CONFIG ====================
         const isViteDev = location.port === '5173';
         const CONFIG = {
-            PROD_BASE: "https://giddy-key-swaps-production.up.railway.app",
+            PROD_BASE: window.GIDDYS_SERVERS.swap,
             LOCAL_BASE: "http://localhost:3000",
             _base: null,
             get BASE() {
@@ -552,7 +553,7 @@
                 destinationWallet: connectedWallet || "11111111111111111111111111111111"
             };
             const possibleUrls = [
-                "https://giddy-key-swaps-production.up.railway.app/api/secure-redeem",
+                window.GIDDYS_SERVERS.swap + "/api/secure-redeem",
                 "http://127.0.0.1:5000/api/secure-redeem",
                 "http://localhost:5000/api/secure-redeem"
             ];

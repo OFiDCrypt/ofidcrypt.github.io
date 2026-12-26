@@ -88,7 +88,7 @@ async function executeUltraTransaction(quote, providerParam) {
 async function performV1Swap(inputMint, outputMint, rawAmount, provider, connectedWallet) {
     try {
         console.log("[V1 Proxy] Using backend proxy");
-        const proxyRes = await fetch('https://giddy-key-swaps-production.up.railway.app/api/swap/v1', {
+        const proxyRes = await fetch(`${window.GIDDYS_SERVERS.swap}/api/swap/v1`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ inputMint, outputMint, rawAmount, connectedWallet })

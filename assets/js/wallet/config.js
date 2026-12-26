@@ -4,6 +4,7 @@
 // that exports the same functions as wallet-standard.js, import it here and add it to PROVIDERS.
 // Sign-in for people with no wallet app is one plug-in, set in SIGN_IN below.
 
+import '../site/servers.js';   // the site's server addresses (GIDDYS_SERVERS)
 import * as walletStandard from './providers/wallet-standard.js';
 import * as injected from './providers/injected.js';
 
@@ -47,6 +48,6 @@ export const SIGN_IN = {
     returnParam: 'privy_oauth_code', // on the page's address when Google or Apple sends someone back
     // Solana calls go to the site's own node address (giddy-key-swaps /api/rpc: Helius first, the public node as backup),
     // so the sign-in wallet uses the same nodes as the servers. Live updates (a websocket) still use the public node.
-    rpcUrl: 'https://giddy-key-swaps-production.up.railway.app/api/rpc',
+    rpcUrl: `${globalThis.GIDDYS_SERVERS.swap}/api/rpc`,
     rpcSocketUrl: 'wss://api.mainnet-beta.solana.com',
 };

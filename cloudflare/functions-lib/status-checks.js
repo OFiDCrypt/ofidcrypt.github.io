@@ -9,6 +9,9 @@
 //   railway    Railway's API, needs RAILWAY_STATUS_TOKEN
 //   codemagic  Codemagic's API, needs CODEMAGIC_TOKEN
 // None of these addresses holds a secret; the keys stay in the Pages settings and never reach the page.
+// The swap server's and the points engine's addresses come from assets/js/site/servers.js, like the pages'.
+import '../../assets/js/site/servers.js';
+const { swap: SWAP, points: POINTS } = globalThis.GIDDYS_SERVERS;
 
 export const SLOW_MS = 2500;
 export const TIMEOUT_MS = 8000;
@@ -35,8 +38,8 @@ export const GROUPS = [
   {
     id: 'railway', name: 'Railway services', about: 'Each service answers. Postgres and the nightly accounts backup have no public address, so they need the Railway key.',
     checks: [
-      { kind: 'health', name: "Giddy's bot (Telegram, Ask Giddy, swaps)", url: 'https://giddy-key-swaps-production.up.railway.app/api/health', fallback: 'https://giddy-key-swaps-production.up.railway.app/', link: railwayLink(RAILWAY_PROJECTS[0].id) },
-      { kind: 'health', name: 'Points engine', url: 'https://points-engine-production-7298f7d8.up.railway.app/health', link: railwayLink(RAILWAY_PROJECTS[0].id) },
+      { kind: 'health', name: "Giddy's bot (Telegram, Ask Giddy, swaps)", url: `${SWAP}/api/health`, fallback: `${SWAP}/`, link: railwayLink(RAILWAY_PROJECTS[0].id) },
+      { kind: 'health', name: 'Points engine', url: `${POINTS}/health`, link: railwayLink(RAILWAY_PROJECTS[0].id) },
       { kind: 'http', name: 'Accounts (accounts.ofidcrypt.com)', url: 'https://accounts.ofidcrypt.com/', expect: 'answers', link: railwayLink(RAILWAY_PROJECTS[0].id) },
       { kind: 'http', name: 'Cabin Link', url: 'https://cabin-link-production.up.railway.app/', expect: 'answers', link: railwayLink(RAILWAY_PROJECTS[1].id) },
       { kind: 'railway', name: 'Deploys of every Railway service', link: 'https://railway.com/dashboard' },
@@ -60,7 +63,7 @@ export const GROUPS = [
   },
   {
     id: 'outside', name: 'Outside services', about: "What the bot and the apps lean on, as Giddy's bot sees it.",
-    checks: [{ kind: 'http', name: 'Solana network (through the bot)', url: 'https://giddy-key-swaps-production.up.railway.app/api/solana-health', expect: 'ok', json: 'status', link: 'https://status.solana.com/' }],
+    checks: [{ kind: 'http', name: 'Solana network (through the bot)', url: `${SWAP}/api/solana-health`, expect: 'ok', json: 'status', link: 'https://status.solana.com/' }],
   },
 ];
 

@@ -38,10 +38,11 @@
   <link rel="stylesheet" href="/liquidity/core.css">
   <link rel="stylesheet" href="/liquidity/tabs.css">
   <link rel="stylesheet" href="/liquidity/wallet/wallet.css">
+  <script src="/assets/js/site/servers.js"></script>
   <script>
-    // Swap server address (unchanged): Railway first, local server as the fallback for development.
+    // Swap server address (from assets/js/site/servers.js), local server as the fallback for development.
     const CONFIG = {
-      PROD_BASE: "https://giddy-key-swaps-production.up.railway.app",
+      PROD_BASE: window.GIDDYS_SERVERS.swap,
       LOCAL_BASE: "http://localhost:3000",
       _base: null,
       get BASE() { return this._base || this.PROD_BASE; },
