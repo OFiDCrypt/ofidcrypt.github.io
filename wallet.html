@@ -426,8 +426,9 @@
       <img class="coin" src="/assets/images/webp/solana-rnd-300.webp" alt="" width="72" height="72">
       <h2 id="rampH">Get Solana</h2>
       <p class="lead">Solana pays transaction fees on the Solana Network. It is the entry point to our perfect loop.</p>
-      <button class="btn btn-primary" type="button" onclick="buyFromExchange()">Buy from exchange</button>
-      <button class="btn" type="button" onclick="buyWithUSDC()">Buy with USDC</button>
+      <button class="btn btn-primary" type="button" id="rampMain" onclick="buyFromExchange()">Buy from exchange</button>
+      <!-- Swaps USDC into SOL on the wallet's own swap sheet (wallet.js rampSwap), for Get Solana and Sell USDC alike -->
+      <button class="btn" type="button" id="rampSwap" onclick="rampSwap()">Buy with USDC</button>
       <a href="#" class="textlink" onclick="showExchangeInfo(); return false;">What is an exchange?</a>
       <button class="cancel" type="button" onclick="closeOnOffRampModal()">Close</button>
     </div>
