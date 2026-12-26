@@ -22,14 +22,16 @@ export const GET_A_WALLET = [
     { name: 'Solflare', note: 'iPhone, Android and desktop', url: 'https://solflare.com/download' },
 ];
 
-// On a phone with no wallet in the browser, offer to reopen this page inside a wallet app.
-// Format from docs.solflare.com (deeplinks, browse).
+// On a phone with no wallet in the browser, offer to reopen this page inside a wallet app's own browser,
+// where that app's wallet shows as installed. Each link is the app's own "browse" deep link
+// (docs.solflare.com, docs.backpack.app and docs.phantom.com, deeplinks > browse). logo is the wallet's own icon,
+// as each wallet gave it to the Solana Wallet Adapter (assets/images/wallets/). Shown in this order on the
+// Connect sheet's Wallet apps row (liquidity/wallet/open-in-row.js).
+const browseLink = (base) => (pageUrl, refUrl) => `${base}/${encodeURIComponent(pageUrl)}?ref=${encodeURIComponent(refUrl)}`;
 export const OPEN_IN_APP = [
-    {
-        name: 'Solflare',
-        link: (pageUrl, refUrl) =>
-            `https://solflare.com/ul/v1/browse/${encodeURIComponent(pageUrl)}?ref=${encodeURIComponent(refUrl)}`,
-    },
+    { name: 'Solflare', logo: '/assets/images/wallets/solflare.svg', link: browseLink('https://solflare.com/ul/v1/browse') },
+    { name: 'Backpack', logo: '/assets/images/wallets/backpack.png', link: browseLink('https://backpack.app/ul/v1/browse') },
+    { name: 'Phantom', logo: '/assets/images/wallets/phantom.svg', link: browseLink('https://phantom.com/ul/browse') },
 ];
 
 // Sign in with Google, Apple or email (Privy, until the Kinnected swap). People get a Solana
@@ -47,7 +49,7 @@ export const SIGN_IN = {
     ].filter((m) => m.on),
     returnParam: 'privy_oauth_code', // on the page's address when Google or Apple sends someone back
     // Solana calls go to the site's own node address (giddy-key-swaps /api/rpc: Helius first, the public node as backup),
-    // so the sign-in wallet uses the same nodes as the servers. Live updates (a websocket) still use the public node.
+    // so the sign-in wallet uses the same nodes as the servers. Live updates (a websocket) use servers.js's solanaSocket.
     rpcUrl: `${globalThis.GIDDYS_SERVERS.swap}/api/rpc`,
-    rpcSocketUrl: 'wss://api.mainnet-beta.solana.com',
+    rpcSocketUrl: globalThis.GIDDYS_SERVERS.solanaSocket,
 };

@@ -4,7 +4,8 @@
 /* Page side margin. Matches the lower nav's 18px corner radius, so on a phone the edges of page content line up
    with panels that slide out of the nav (they start where its corners stop curving, as in the Trip Sheet). */
 :root { --gutter: 18px; }
-html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+/* No grey or blue box flashing over what a finger taps (phones); buttons show their own pressed look */
+html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font: 16px/1.6 var(--font); overflow-x: clip;
@@ -14,6 +15,12 @@ body::before {
   background: radial-gradient(ellipse at 20% 0%, var(--glow), transparent 55%),
               radial-gradient(ellipse at 90% 40%, rgba(232, 121, 249, 0.14), transparent 50%),
               var(--bg-image) center / cover no-repeat, var(--bg);
+}
+/* Desktop: the brand wallpaper is a phone-shaped picture and would be stretched, so wide screens keep the glows and ground colour only,
+   and the header is solid so page content never shows through it. */
+@media (min-width: 900px) {
+  body::before { --bg-image: none; }
+  html .header { background: var(--bg); }   /* solid (Madden: "Make it solid"); html: wins over the .header rule further down */
 }
 body.is-locked { overflow: hidden; }
 /* While a panel is open the page itself can't scroll or bounce either (an iPhone scrolls <html>, not <body>); core.js holds the finger */
@@ -176,6 +183,23 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .shelf img { border-radius: 10px; border: 1px solid var(--line); }
 .shelf-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; }
 .shelf + .more { margin-top: 14px; }
+/* Sideways rows a mouse can drag (liquidity/drag-scroll.js): a grab hand, and no snapping while the row follows the mouse */
+@media (hover: hover) and (pointer: fine) {
+  [data-drag-row] { cursor: grab; }
+  [data-drag-row].is-dragging { cursor: grabbing; }
+  [data-drag-row].is-dragging * { pointer-events: none; }
+}
+[data-drag-row].is-dragging, [data-drag-row].is-gliding { scroll-snap-type: none; }   /* snapping waits until the row has glided to its card */
+/* The side of a row that still has more fades out (data-edge-fade) */
+[data-edge-fade].more-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+[data-edge-fade].more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px); mask-image: linear-gradient(90deg, transparent, #000 56px); }
+[data-edge-fade].more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); }
+/* Dots under a sideways row: the lit one shows where you are; --dot-on sets its colour (the shop gallery's dots, as buttons) */
+.row-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+.row-dots[hidden] { display: none; }
+.row-dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.row-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: background 200ms ease; }
+.row-dots button[aria-current="true"]::before { background: var(--dot-on, var(--brand-strong)); }
 .card + .partners { margin-top: 14px; }
 .card-top img.app-icon { border-radius: 14px; object-fit: contain; }
 
@@ -219,6 +243,28 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .sf-bottom p { margin: 0; }
 .sf-note { flex-basis: 100%; font-size: 13px; }
 @media (max-width: 520px) { .sf-cols { grid-template-columns: 1fr 1fr; } .sf-bottom { display: grid; } }
+
+/* Giddy Key lettering: the bevelled bubble type of the Giddy Key logo (giddys.ca/redeem's plate), for headings and
+   names that belong to Giddy Key. A light top edge, a white rim and a soft drop, the blue running into the magenta left to right. <b> and <i> inside take one colour each, as the logo's "Giddy" (blue) and "key" (magenta). */
+.key-type {
+  font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", var(--font); font-weight: 900; font-style: normal; letter-spacing: -0.01em;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0 18%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(90deg, color-mix(in srgb, var(--support) 70%, #fff), var(--support) 45%, var(--accent));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 0.06em #fff; paint-order: stroke fill;
+  filter: drop-shadow(0 0.05em 0 rgba(20, 8, 45, 0.9)) drop-shadow(0 0.1em 0.12em rgba(0, 0, 0, 0.45));
+}
+.key-type b, .key-type i { font: inherit; background: inherit; -webkit-background-clip: text; background-clip: text; }
+.key-type b { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0 18%, rgba(255, 255, 255, 0) 46%), linear-gradient(var(--support), var(--support)); }
+.key-type i { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0 18%, rgba(255, 255, 255, 0) 46%), linear-gradient(var(--accent), var(--accent)); }
+
+/* reCAPTCHA holder: as wide as the buttons, with their 14px corners and 2px edge, filled with the box's own colour
+   (brand.css --captcha-bg) so Google's fixed 304px box sits in it as one piece. Pages render the box with theme
+   --captcha-theme. Google's dark box draws its own 1px border and a light 2px edge on its right and bottom; the clip
+   trims 1px off the top and left and 3px off the right and bottom, and rounds it, leaving only the box's inside. */
+.captcha-box:not([hidden]) { display: grid; place-items: center; width: 100%; min-height: 92px; padding: 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--captcha-bg, transparent); overflow: hidden; }
+.captcha-box iframe { display: block; clip-path: inset(1px 3px 3px 1px round 4px); }
 
 /* Motion: content rises in gently once, nothing loops but the hero art */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity 420ms ease, transform 420ms ease; }

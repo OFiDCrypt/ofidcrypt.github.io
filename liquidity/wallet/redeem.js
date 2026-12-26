@@ -131,6 +131,13 @@ function loadRecaptcha() {
   return scriptLoading;
 }
 
+/** The reCAPTCHA theme the site's brand pack asks for (brand.css --captcha-theme): 'dark' or 'light'. */
+export function captchaTheme() {
+  if (typeof getComputedStyle !== 'function' || !globalThis.document) return 'dark';   // no page (tests)
+  const t = getComputedStyle(document.documentElement).getPropertyValue('--captcha-theme').trim();
+  return t === 'light' ? 'light' : 'dark';
+}
+
 /**
  * Asks the server whether redeeming needs a reCAPTCHA answer and, when it does, shows the box in `container` (left hidden otherwise).
  * @returns {Promise<{ required: boolean, token(): string, reset(): void }>}  Never throws: a box that can't load reads as required with
@@ -147,7 +154,7 @@ export async function mountRedeemCheck(container, { fetch: doFetch = globalThis.
   try {
     const g = await load();
     container.hidden = false;
-    const id = g.render(container, { sitekey: cfg.siteKey });
+    const id = g.render(container, { sitekey: cfg.siteKey, theme: captchaTheme() });
     return { required: true, token: () => g.getResponse(id) || '', reset: () => { try { g.reset(id); } catch { /* gone */ } } };
   } catch {
     return { required: true, token: () => '', reset() {} };

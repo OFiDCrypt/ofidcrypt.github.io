@@ -1,5 +1,6 @@
 // Liquidity store: the live connections for checkout.
-//   api     talks to the store's order server (today: the giddy-key-swaps checkout routes)
+//   api     talks to the store's order server (today: the giddy-key-swaps checkout and payments routes)
+//   cardAdapters  the card form of each provider the server can switch on (pay-card.js picks one)
 //   wallet  the site's swappable wallet module (Wallet Standard first; more providers plug into
 //           assets/js/wallet/config.js without touching the store)
 // A store that uses another server or wallet only needs a file with the same exports.
@@ -24,6 +25,8 @@ export function createApi(base) {
         return body;
     }
     return {
+        // { groups: [{ id, label, on, tokens: [{ sym, mint, discountPct }] }] }: the checkout token list
+        tokens: () => call('/api/checkout/tokens'),
         // { SYM: { price (USD), change24h } }
         prices: () => call('/api/prices'),
         // { SYM: "1,234" } as text from the server; turned into numbers here
@@ -43,8 +46,14 @@ export function createApi(base) {
         confirm: ({ orderId, signature }) =>
             call('/api/checkout/confirm', { method: 'POST', body: JSON.stringify({ orderId, signature }) }),
         order: (orderId) => call(`/api/checkout/order/${encodeURIComponent(orderId)}`),
+        // { card: null | { provider, env, sdkUrl, applicationId, locationId } }: which card provider is on
+        paymentsConfig: (app) => call(`/api/payments/config?app=${encodeURIComponent(app)}`),
+        // The card form's one-time token, the cart and the delivery details; the server prices and charges
+        cardPay: (body) => call('/api/payments/card/pay', { method: 'POST', body: JSON.stringify(body) }),
     };
 }
+
+export const cardAdapters = { square: () => import('./card-square.js') };
 
 export function createWallet() {
     return {

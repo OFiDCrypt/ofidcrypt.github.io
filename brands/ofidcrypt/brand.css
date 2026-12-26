@@ -28,6 +28,11 @@
   --live: #5eead4;
   --soon: #f5c66b;
 
+  /* Google's reCAPTCHA box: its theme (dark or light) to match this site, and the fill of the holder around it
+     (core.css .captcha-box), the same as the form fields, so Google's own box sits in it like a card. */
+  --captcha-theme: dark;
+  --captcha-bg: color-mix(in srgb, var(--ink) 4%, var(--surface-strong));
+
   /* Type */
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }

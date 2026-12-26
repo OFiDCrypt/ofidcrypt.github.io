@@ -21,6 +21,10 @@
   }
 
   GB.CardPeel = {
+    /** The sticker's shape and the fold, for other views that draw the same peel (src/giftReveal.js's peel hint). Read only. */
+    GEOMETRY: Object.freeze({ ART, BALL, STRIP, RING, TOP, BOTTOM, FOLD, edge }),
+    /** The release's springs, copied by the gift reveal's hint: off in `off` ms (Quad.easeOut), back in `back` ms (Back.easeOut). */
+    RELEASE: Object.freeze({ off: 220, back: 260 }),
     /** Starts the peel for `card` (the viewer's face image) if `kind` has an under picture. Returns null otherwise, or { grab, drag, release, objects, destroy }. */
     attach(scene, card, kind, { depth = 16, onLoaded, faceKey = null, onPeeled = null, fullScreen = () => false, edition = null } = {}) {
       if (!kind || !kind.underImage || !scene || !scene.add) return null;
@@ -192,7 +196,7 @@
           if (!held) return;
           held = null;
           const to = reveal >= DONE_AT ? 1 : 0, o = { r: reveal };
-          if (scene.tweens) scene.tweens.add({ targets: o, r: to, duration: to ? 220 : 260, ease: to ? 'Quad.easeOut' : 'Back.easeOut', onUpdate: () => { reveal = o.r; paint(); }, onComplete: () => finish(to) });
+          if (scene.tweens) scene.tweens.add({ targets: o, r: to, duration: to ? GB.CardPeel.RELEASE.off : GB.CardPeel.RELEASE.back, ease: to ? 'Quad.easeOut' : 'Back.easeOut', onUpdate: () => { reveal = o.r; paint(); }, onComplete: () => finish(to) });
           else finish(to);
         },
         /** The card goes back to the collection: the strip blows back in from the right and presses down, then done(). */

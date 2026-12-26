@@ -188,7 +188,7 @@ function sidebar(current, prefix) {
 }
 
 function template(page, html, toc, { prefix, url, prevNext }) {
-  const t = `${page.meta.title} | OFiDCrypt Docs`;
+  const t = /ofidcrypt docs/i.test(page.meta.title) ? 'OFiDCrypt Docs' : `${page.meta.title} | OFiDCrypt Docs`;   // the docs home is already named for the docs
   const tocHtml = toc.length > 1 ? `<nav class="toc" aria-label="On this page"><p class="side-group">On this page</p>${toc.map((x) => `<a href="#${x.id}">${esc(x.text)}</a>`).join('')}</nav>` : '';
   const pn = prevNext.map(({ rel, p }) => p ? `<a class="pn pn-${rel}" href="${esc(prefix + p.path)}"><span>${rel === 'prev' ? 'Previous' : 'Next'}</span>${esc(p.label)}</a>` : '<span></span>').join('');
   return `<!DOCTYPE html>
@@ -209,6 +209,7 @@ function template(page, html, toc, { prefix, url, prevNext }) {
   <meta property="og:image" content="https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-share.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
   <link rel="stylesheet" href="/liquidity/tabs.css">

@@ -4,6 +4,8 @@
 // locked address, the on/off ramp, and the swap and redeem success screens. No wallet or price state here.
 // ================================================
 import { renderReceipt } from '../../../../liquidity/wallet/redeem.js';
+import { createPartnerOffer, openPartnerSheet, withdrawFor } from '../../../../liquidity/wallet/partners.js'; // Wealthsimple, and Sell for cash
+import { currentCurrency } from './currency.js';
 
 // ====================== BASIC PAGE FUNCTIONS ======================
 export function goToToken(token) {
@@ -148,8 +150,8 @@ export function openOnOffRampModal(mode = 'default') {
 
     const titleEl = modal.querySelector('h2');
     const descEl = modal.querySelector('p');
-    const mainBtn = modal.querySelector('button[onclick="buyFromExchange()"]');
-    const secondaryBtn = modal.querySelector('button[onclick="buyWithUSDC()"]');
+    const mainBtn = document.getElementById('rampMain');
+    const secondaryBtn = document.getElementById('rampSwap');
     const logoEl = modal.querySelector('img');   // Targets the main logo image
 
     // Default (Buy SOL)
@@ -169,13 +171,35 @@ export function openOnOffRampModal(mode = 'default') {
 
     if (titleEl) titleEl.textContent = title;
     if (descEl) descEl.textContent = description;
-    if (mainBtn) mainBtn.textContent = mainBtnText;
+    if (mainBtn) setRampMain(mainBtn, mainBtnText, mode !== 'default');
     if (secondaryBtn) secondaryBtn.textContent = secondaryBtnText;
     if (logoEl) logoEl.src = logoSrc;
+    // Get Solana offers Wealthsimple; Sell USDC has no partner yet
+    const partners = document.getElementById('rampPartners');
+    if (partners) partners.replaceChildren(...(mode === 'default' ? [createPartnerOffer('wealthsimple')] : []));
 
     modal.style.display = 'flex';
     modal.classList.remove('hidden');
     console.log("✅ On-Off Ramp Modal opened with mode:", mode);
+}
+
+// The ramp sheet's main button. Get Solana: Buy from exchange. Sell USDC: Sell for cash goes to the chosen currency's
+// withdraw partner (the same one as the balance card's Withdraw), sliding this sheet shut first; a currency with none
+// shows "<currency> not supported" and can't be pressed.
+const RAMP_SLIDE_MS = 360; // wallet.css .panel slide
+function setRampMain(btn, text, sell) {
+    const key = sell ? withdrawFor(currentCurrency) : null;
+    btn.disabled = sell && !key;
+    if (!sell) {
+        btn.textContent = text;
+        btn.onclick = () => buyFromExchange();
+    } else if (key) {
+        btn.textContent = text;
+        btn.onclick = () => { closeOnOffRampModal(); setTimeout(() => openPartnerSheet(key), RAMP_SLIDE_MS); };
+    } else {
+        btn.textContent = `${currentCurrency} NOT SUPPORTED`;
+        btn.onclick = null;
+    }
 }
 
 export function closeOnOffRampModal() {
@@ -188,11 +212,6 @@ export function closeOnOffRampModal() {
 
 export function buyFromExchange() {
     alert("Redirecting to exchange partner...");
-    closeOnOffRampModal();
-}
-
-export function buyWithUSDC() {
-    alert("Opening USDC swap flow...");
     closeOnOffRampModal();
 }
 

@@ -145,10 +145,13 @@ var grecaptchaForFormWidgetId;
 // === NEW: TARGET CACHE TRACKER FOR AUTOMATED FLIGHTS ===
 var pendingScrollTokenId = null;
 
-// Callback function to initialize reCAPTCHA widgets explicitly
+// Callback function to initialize reCAPTCHA widgets explicitly. The theme follows the brand pack (brand.css --captcha-theme),
+// the same as liquidity/wallet/redeem.js captchaTheme(); this page is a plain script, so it reads the setting itself.
 window.onloadCallback = function () {
+    var theme = getComputedStyle(document.documentElement).getPropertyValue('--captcha-theme').trim() === 'light' ? 'light' : 'dark';
     grecaptchaForLinksWidgetId = grecaptcha.render('recaptchaForLinks', {
         'sitekey': '6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa',
+        'theme': theme,
         // Triggers automatically the instant the user checks the Google link box successfully
         'callback': onLinksRecaptchaSuccess
     });
@@ -156,7 +159,8 @@ window.onloadCallback = function () {
     // Only pages that have a contact form have this second box.
     if (document.getElementById('recaptchaForForm')) {
         grecaptchaForFormWidgetId = grecaptcha.render('recaptchaForForm', {
-            'sitekey': '6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa'
+            'sitekey': '6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa',
+            'theme': theme
         });
     }
 };

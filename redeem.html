@@ -13,8 +13,13 @@
   <meta property="og:title" content="Giddy's Gifts | Redeem a digital gift">
   <meta property="og:description" content="Redeem your Kinnected payment links instantly into your Solana wallet with Giddy Key.">
   <meta property="og:url" content="https://giddys.ca/redeem">
-  <meta property="og:image" content="https://giddys.ca/brands/ofidcrypt/media/giddys-crew-farm.webp">
+  <meta property="og:image" content="https://giddys.ca/brands/ofidcrypt/media/share-redeem.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Redeem a gift: the digital gift inside every Giddy's purchase">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://giddys.ca/brands/ofidcrypt/media/share-redeem.jpg">
+  <meta name="twitter:image:alt" content="Redeem a gift: the digital gift inside every Giddy's purchase">
   <link rel="icon" type="image/png" sizes="48x48" href="/brands/ofidcrypt/media/giddys-favicon.png">
   <link rel="apple-touch-icon" href="/brands/ofidcrypt/media/giddys-apple-touch-icon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
@@ -40,7 +45,7 @@
     #btn { margin-top: 18px; text-transform: uppercase; letter-spacing: 0.04em; }
     #btn:disabled { opacity: 0.75; cursor: progress; transform: none; }
     #kinnected-btn { margin-top: 10px; }
-    .redeem-check { margin-top: 16px; min-height: 78px; }
+    .redeem-check { margin-top: 16px; } /* the holder itself is core.css .captcha-box */
 
     /* Note under the buttons (redeem-page.js sets "msg error" or "msg ok") */
     .msg { margin-top: 18px; padding: 14px 16px; border-radius: 14px; font-size: 14px; word-break: break-word; }
@@ -117,7 +122,7 @@
           <label class="field-label" for="wallet">Destination wallet</label>
           <input type="text" id="wallet" placeholder="Paste your Solana wallet address" class="input-field" autocomplete="off" spellcheck="false">
 
-          <div id="redeem-check" class="redeem-check" hidden></div>
+          <div id="redeem-check" class="redeem-check captcha-box" hidden></div>
           <button id="btn" type="submit" class="btn btn-primary btn-lg">Redeem now</button>
           <button id="kinnected-btn" type="button" class="btn btn-lg">Redeem in Kinnected</button>
 

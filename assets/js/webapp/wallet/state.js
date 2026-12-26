@@ -16,6 +16,7 @@ export const state = {
     latestChanges: {},       // 24 h change in percent per symbol, or null when no price source has one
     latestBalances: {},      // exact token amounts as decimal text, from the server (the page shows big ones shortened, e.g. 1.20M)
     swapSheet: null,         // the swap sheet, set up at the end of wallet.js
+    sendSheet: null,         // the send sheet, set up at the end of wallet.js
     lastFetchWallet: null,   // the address the last balance read was for
     isUpdating: false,       // a balance read is running
 };

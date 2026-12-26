@@ -22,11 +22,11 @@
   <link rel="stylesheet" href="/liquidity/core.css">
   <link rel="stylesheet" href="/liquidity/tabs.css">
 
-  <!-- reCAPTCHA, rendered by /assets/js/webapp/cashlinks.js (unchanged) -->
+  <!-- reCAPTCHA, rendered by /assets/js/webapp/cashlinks.js in the theme brand.css names -->
   <script src="https://www.google.com/recaptcha/api.js?onload=onloadCallback&render=explicit" async defer></script>
 
   <style>
-    /* Cash links page only. /assets/js/webapp/cashlinks.js is unchanged, so these rules style
+    /* Cash links page only. /assets/js/webapp/cashlinks.js writes the cards, and these rules style
        the markup it writes (.cashlinks-items, .cashlinks-item, .cashlinks-content, .round-button)
        and the wheel, modal and reCAPTCHA ids it uses. */
     .wheel-hero { padding-block: 24px 8px; text-align: center; }
@@ -71,7 +71,7 @@
 
     /* reCAPTCHA and the links under it */
     #recaptcha-links-section { display: grid; justify-items: center; gap: 14px; margin-top: 28px; scroll-margin-top: 90px; }
-    #recaptchaForLinks { min-height: 78px; }
+    #recaptchaForLinks { max-width: 560px; } /* the holder itself is core.css .captcha-box */
     .under-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
     /* Token directory modal (opened by the wheel's mystery sector and "Return to token") */
@@ -156,7 +156,7 @@
         <div id="cashlinks-container"></div>
 
         <div id="recaptcha-links-section">
-          <div id="recaptchaForLinks" class="g-recaptcha" data-sitekey="6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa"></div>
+          <div id="recaptchaForLinks" class="g-recaptcha captcha-box" data-sitekey="6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa"></div>
           <div class="under-links">
             <a class="btn" href="javascript:void(0);" onclick="openModal('token-directory')">Return to Token</a>
             <a class="btn" href="/pages/kinnected.html">Learn More</a>
@@ -251,6 +251,6 @@
 
   <script src="/liquidity/core.js"></script>
   <script src="/liquidity/ask-giddy.js" defer></script>
-  <script src="/assets/js/webapp/cashlinks.js"></script>
+  <script src="/assets/js/webapp/cashlinks.js?v=2026-12-26c"></script>  <!-- bump ?v= whenever cashlinks.js changes: it is copied as is, so browsers keep the old one otherwise -->
 </body>
 </html>

@@ -1,0 +1,22 @@
+# Giddy's
+
+> Giddy's is a Canadian toy shop by OFiDCrypt that makes its own toys, books and games for families. Every purchase comes with a little extra: a digital gift inside.
+
+## Pages
+
+- [Giddy's home](https://giddys.ca/): the Giddy's crew, Giddy Tales, Giddy's TV and where to start.
+- [Giddy's Shop](https://shop.giddys.ca/): Giddy Tales chapter books, bouncy balls, tees and a colouring book, priced in CAD. Checkout opens soon.
+- [Giddy's Blinko](https://giddys.ca/blinko): a free tap-and-drop game. Drop balls past spinning bars and spikes, catch 30 and collect the holo cards. Play in the browser or join the Android test on Google Play.
+- [Giddy's cards](https://giddys.ca/collectibles): the Hero and Challenger holo cards from Giddy's Blinko.
+- [Redeem a gift](https://giddys.ca/redeem): redeem the digital gift that comes with a Giddy's purchase.
+- [Giddy's tokens](https://giddys.ca/tokens): Bouncy Ball (EXPB), GIDDY and GIDDY Gold (CADG), the Solana tokens behind Giddy's digital gifts.
+
+## More
+
+- [Giddy's docs](https://docs.ofidcrypt.com/giddys/overview)
+- [OFiDCrypt](https://www.ofidcrypt.com/): the family-first commerce platform behind Giddy's.
+- [Privacy policy](https://www.ofidcrypt.com/docs/privacy-policy)
+
+## Contact
+
+- hello@giddys.ca

@@ -10,11 +10,15 @@
 
 import { ofidWallet } from '../wallet/ofid-wallet.js';
 import { createSwapSheet } from '../../../liquidity/wallet/swap-sheet.js'; // the one swap sheet (amount box + snapping slider)
+import { createSendSheet } from '../../../liquidity/wallet/send-sheet.js'; // Send: the visitor's own wallet signs every transfer
 import { redeemToWallet, kinnectedRedeemUrl, isGiftCode, mountRedeemCheck } from '../../../liquidity/wallet/redeem.js'; // one redeem module for the wallet and giddys.ca/redeem
 import { createRedeemCard } from '../../../liquidity/wallet/redeem-card.js'; // the Redeem sheet's card, which shows the code as it is typed
+import { createOpenInRow } from '../../../liquidity/wallet/open-in-row.js'; // the Connect sheet's Wallet apps row on a phone
+import { SPLIT_TOKENS, setTotalCurrency, showSplit, showTotal, totalState } from '../../../liquidity/wallet/balance-total.js'; // the balance card's total
+import { closePartnerSheet, showCurrencyPartner } from '../../../liquidity/wallet/partners.js'; // partner offers (Get KOHO)
 import { state, COMMUNITY_TOKENS, WALLET_TOKENS } from './wallet/state.js';
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
-import { buyFromExchange, buyToken, buyWithUSDC, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
+import { buyFromExchange, buyToken, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
 window.connectedWallet = null;   // read by other page scripts
 
 // ====================== UI HELPERS ======================
@@ -42,8 +46,6 @@ function setWalletState(isConnected, publicKey = null, method = null) {
     const chevron = document.getElementById('chevron');
     const statusBar = document.getElementById('connectedStatus');
     const addrEl = document.getElementById('connectedAddress');
-    const connectOpt = document.getElementById('connectOption');
-    const createContainer = document.getElementById('createSignInContainer');
     const disconnectOpt = document.getElementById('disconnectOption');
 
     // New Get Started Container
@@ -65,8 +67,6 @@ function setWalletState(isConnected, publicKey = null, method = null) {
         if (statusBar) statusBar.classList.remove('hidden');
         if (addrEl) addrEl.innerText = short;
 
-        if (connectOpt) connectOpt.classList.add('hidden');
-        if (createContainer) createContainer.classList.add('hidden');
         if (disconnectOpt) disconnectOpt.classList.remove('hidden');
 
         // Hide "Get Started" button when connected
@@ -93,8 +93,6 @@ function setWalletState(isConnected, publicKey = null, method = null) {
         if (navBtn) navBtn.classList.remove('!bg-emerald-600', '!hover:bg-emerald-700');
         if (chevron) chevron.style.display = 'inline-block';
         if (statusBar) statusBar.classList.add('hidden');
-        if (connectOpt) connectOpt.classList.remove('hidden');
-        if (createContainer) createContainer.classList.remove('hidden');
 
         // Show "Get Started" button when disconnected
         if (getStartedContainer) getStartedContainer.classList.remove('hidden');
@@ -179,6 +177,8 @@ function clearOldPhantomConnectData() {
 // On load: show the saved address straight away, then reconnect quietly (no popup)
 window.addEventListener('load', async () => {
     clearOldPhantomConnectData();
+    showCurrencyPartner(currentCurrency); // the balance card's partner button for the starting currency
+    drawSplit(); // the split under the total, at nothing until a wallet's balances come in
 
     const saved = ofidWallet.saved;
     const savedAddr = saved?.address || localStorage.getItem('wallet_address');
@@ -201,11 +201,10 @@ function clearBalancesOnDisconnect() {
         if (valueEl) valueEl.innerHTML = money(0);
     });
 
-    // Clear the message and variance
-    const totalValueEl = document.getElementById('totalValue');
-    const varianceEl = document.getElementById('variance'); // Assuming your variance element has this ID
-
-    if (totalValueEl) totalValueEl.innerHTML = "";
+    // Back to the empty total (the currency's flag and code), an empty split and no variance
+    showTotal('empty');
+    drawSplit();
+    const varianceEl = document.getElementById('variance');
     if (varianceEl) varianceEl.textContent = "";
 
     hideTotalValue();
@@ -221,49 +220,16 @@ function isMobileDevice() {
     return /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 }
 
-// ====================== UNIVERSAL WALLET TOGGLE ======================
-window.toggleWalletDropdown = function () {
-    const dropdown = document.getElementById('walletDropdown');
-    const chevron = document.getElementById('chevron');
-
-    // 1. Toggle visibility
-    if (dropdown) {
-        dropdown.classList.toggle('hidden');
-    }
-
-    // 2. Rotate chevron (only exists on upper button)
-    if (chevron) {
-        chevron.classList.toggle('rotate-180');
-    }
-
-    // 3. Close the swap sheet if it is open
+// ====================== WALLET BUTTON ======================
+// Add wallet (header), Get started and Receive with no wallet: slide out the Connect drawer.
+// With a wallet connected, the header button opens its small menu instead (Export my key, Disconnect).
+// Bound once, in the page set-up at the bottom of this file.
+window.openWalletMenu = function () {
     state.swapSheet?.close();
+    if (!state.connectedWallet) { openCreateSignInModal(); return; }
+    document.getElementById('walletDropdown')?.classList.toggle('hidden');
+    document.getElementById('chevron')?.classList.toggle('rotate-180');
 };
-
-// ====================== BIND BOTH BUTTONS ======================
-document.addEventListener('DOMContentLoaded', () => {
-    const addBtn = document.getElementById('addWalletBtn');
-    const getStartedBtn = document.getElementById('getStartedBtn');
-
-    if (addBtn) {
-        addBtn.onclick = null;
-        addBtn.removeEventListener('click', window.toggleWalletDropdown);
-        addBtn.addEventListener('click', window.toggleWalletDropdown);
-    }
-
-    if (getStartedBtn) {
-        getStartedBtn.onclick = null;
-        getStartedBtn.removeEventListener('click', window.toggleWalletDropdown);
-        getStartedBtn.addEventListener('click', window.toggleWalletDropdown);
-
-        // Ensure state is checked immediately
-        if (window.connectedWallet) {
-            getStartedBtn.parentElement.classList.add('hidden');
-        }
-    }
-
-    console.log("Wallet buttons bound and visibility synced.");
-});
 
 // ====================== CONNECT / GET A WALLET MODAL ======================
 // Uses the modal that used to hold Google/Apple sign-in. Lists wallets found in this
@@ -281,6 +247,9 @@ const SIGN_IN_ICONS = {
     email: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>',
 };
 
+// Shown for a wallet that gives no icon of its own
+const WALLET_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>';
+
 function renderWalletChoices() {
     const list = document.getElementById('wallet-choice-list');
     const getList = document.getElementById('get-wallet-list');
@@ -291,26 +260,30 @@ function renderWalletChoices() {
         wallets.forEach((w) => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = `${choiceBtnClass} bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700`;
-            const icon = w.icon && w.icon.startsWith('data:image/') ? `<img src="${w.icon}" alt="" class="w-7 h-7 rounded-lg">` : '<i class="fas fa-wallet text-xl"></i>';
-            btn.innerHTML = `${icon}<span>${escapeHtml(w.name)}</span>`;
+            btn.className = 'lean wallet-pick';
+            // The wallet's own icon (Wallet Standard gives one as a data: picture); a plain wallet shape otherwise
+            const icon = w.icon && w.icon.startsWith('data:image/') ? `<img src="${w.icon}" alt="" width="32" height="32">` : `<span class="wp-icon">${WALLET_ICON}</span>`;
+            btn.innerHTML = `${icon}<span>${escapeHtml(w.name)}</span><small>Installed</small>`;
             btn.onclick = () => connectWallet(w.name);
             list.appendChild(btn);
         });
         if (!wallets.length) {
             // With sign-in on offer, the empty list needs no words of its own
             if (!ofidWallet.signInMethods.length) list.innerHTML = '<p>No wallet app found in this browser.</p>';
+            // On a phone: one Wallet apps button that opens into a strip of apps to reopen this page in
             if (isMobileDevice()) {
-                ofidWallet.openInAppLinks().forEach((a) => {
-                    const link = document.createElement('a');
-                    link.href = a.url;
-                    link.className = `${choiceBtnClass} bg-gradient-to-r from-purple-600 to-pink-600`;
-                    link.textContent = `Open this page in ${a.name}`;
-                    list.appendChild(link);
-                });
+                const row = createOpenInRow({ links: ofidWallet.openInAppLinks() });
+                if (row) list.appendChild(row);
             }
         }
     }
+
+    // The first part shows only with a wallet (or the phone's Wallet apps row) to offer; without it the
+    // sign-in heading is the sheet's first line, so it loses its "or"
+    const hasWalletPart = Boolean(list?.children.length);
+    document.getElementById('wallet-part')?.classList.toggle('hidden', !hasWalletPart);
+    const signInH = document.getElementById('signInH');
+    if (signInH) signInH.textContent = hasWalletPart ? "or sign in and we'll make you one" : "Sign in and we'll make you one";
 
     // No wallet app: sign in with Google or email (SIGN_IN in assets/js/wallet/config.js)
     const signInList = document.getElementById('sign-in-list');
@@ -324,7 +297,7 @@ function renderWalletChoices() {
             btn.onclick = () => signInWallet(m.id);
             signInList.appendChild(btn);
         });
-        signInList.classList.toggle('hidden', !ofidWallet.signInMethods.length);
+        document.getElementById('sign-in-part')?.classList.toggle('hidden', !ofidWallet.signInMethods.length);
     }
 
     if (getList) {
@@ -493,16 +466,17 @@ function disconnectWallet() {
     setWalletState(false);
 }
 
+// ====================== BALANCE CARD SPLIT ======================
+// Each split line's value in the chosen currency (balance-total.js showSplit); nothing yet shows as zero
+function drawSplit(usdBySymbol = {}) {
+    showSplit(Object.fromEntries(SPLIT_TOKENS.map((sym) => [sym, money(usdBySymbol[sym] || 0)])));
+}
+
 // ====================== STATUS LINE ======================
 
-function updateStatus(text, colorClass = "text-purple-400") {
-    const el = document.getElementById('totalValue');
-    if (!el) return;
-    // Only update if we aren't already showing a balance (starts with currency symbol)
-    const isShowingBalance = /[\$\€\£]/.test(el.textContent);
-    if (!isShowingBalance) {
-        el.innerHTML = `<span class="${colorClass}">${text}</span>`;
-    }
+// A short line in place of the total, unless a balance is already showing
+function updateStatus(text) {
+    if (totalState() !== 'value') showTotal('note', text);
 }
 
 // ====================== CURRENCY PICKER ======================
@@ -514,12 +488,11 @@ function changeCurrency(newCurrency) {
     updateCommunityCurrencyLabels();
     updateCardValuePlaceholders();
 
-    const currencySpan = document.getElementById('totalCurrency');
-    if (currencySpan) currencySpan.textContent = newCurrency;
+    setTotalCurrency(newCurrency);
+    showCurrencyPartner(newCurrency);
 
-    if (state.connectedWallet) {
-        updateWalletBalances();
-    }
+    if (state.connectedWallet) updateWalletBalances();
+    else drawSplit();
 }
 
 // ====================== PRICE FETCH ======================
@@ -564,13 +537,8 @@ async function updateWalletBalances(isSilent = false) {
         return;
     }
 
-    const totalValueEl = document.getElementById('totalValue');
-    if (!totalValueEl) return;
-
-    // Show "Calculating" only if no balance is currently displayed and it's not a silent poll
-    if (!isSilent && !/[\$\€\£]/.test(totalValueEl.textContent)) {
-        totalValueEl.innerHTML = `<span class="text-purple-400">Calculating...</span>`;
-    }
+    // The spinner, only when no balance shows yet and this isn't a quiet refresh
+    if (!isSilent && totalState() !== 'value') showTotal('loading');
 
     state.isUpdating = true;
     const fetchId = state.connectedWallet;
@@ -587,6 +555,7 @@ async function updateWalletBalances(isSilent = false) {
         }
 
         let totalValueUSD = 0;
+        const usdBySymbol = {};
         WALLET_TOKENS.forEach(sym => {
             const qtyEl = document.getElementById(`qty-${sym}`);
             const valueEl = document.getElementById(`value-${sym}`);
@@ -599,17 +568,17 @@ async function updateWalletBalances(isSilent = false) {
                 qtyEl.textContent = (COMMUNITY_TOKENS.includes(sym) && rawQty >= 1000) ? formatLargeNumber(rawQty) : (rawQty > 0 ? rawQty.toLocaleString() : "0");
             }
             if (valueEl) valueEl.innerHTML = `${money(usdValue)}`;
+            usdBySymbol[sym] = usdValue;
             totalValueUSD += usdValue;
         });
 
-        if (totalValueEl) {
-            totalValueEl.textContent = `${money(totalValueUSD)}`;
-        }
+        showTotal('value', money(totalValueUSD));
+        drawSplit(usdBySymbol);
         state.swapSheet?.refresh();
         console.log("✅ [Balances] Update successful.");
     } catch (e) {
         console.error("❌ [Balances] Failed:", e);
-        if (!isSilent) updateStatus("Failed to load balances", "text-amber-400");
+        if (!isSilent) updateStatus("Failed to load balances");
     } finally {
         state.isUpdating = false;
     }
@@ -763,17 +732,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 250);
     };
 
-    // ====================== ADD WALLET BUTTON LISTENER ======================
-    const addBtn = document.getElementById('addWalletBtn');
-    if (addBtn) {
-        addBtn.addEventListener('click', toggleWalletDropdown);
-    }
-
-    // ====================== GET STARTED BUTTON (New) ======================
-    const getStartedBtn = document.getElementById('getStartedBtn');
-    if (getStartedBtn) {
-        getStartedBtn.addEventListener('click', toggleWalletDropdown);
-    }
+    // ====================== ADD WALLET AND GET STARTED ======================
+    document.getElementById('addWalletBtn')?.addEventListener('click', window.openWalletMenu);
+    document.getElementById('getStartedBtn')?.addEventListener('click', window.openWalletMenu);
 
     if (isWalletPage) {
         fetchExchangeRates();
@@ -862,6 +823,22 @@ state.swapSheet = createSwapSheet({
     },
 });
 
+// ====================== SEND SHEET ======================
+// liquidity/wallet/send-sheet.js; the connected wallet signs and sends, the page only builds and checks
+state.sendSheet = createSendSheet({
+    root: document.getElementById('send-sheet'),
+    web3: window.solanaWeb3,
+    tokens: window.OFID_TOKENS,
+    symbols: WALLET_TOKENS,
+    label: tokenLabel,
+    priceUsd: (sym) => state.latestPrices[sym] || 0,
+    money: (usd) => `${money(usd)} ${currentCurrency}`,
+    address: () => state.connectedWallet,
+    connect: () => connectWallet(),
+    signAndSend: (tx, opts) => ofidWallet.signAndSendTransaction(tx, opts),
+    onSent: () => setTimeout(() => { if (state.connectedWallet) updateWalletBalances(); }, 2500),
+});
+
 // ====================== EXPOSE ALL FUNCTIONS TO WINDOW ======================
 window.connectWallet = connectWallet;
 window.exportWalletKey = exportWalletKey;
@@ -883,8 +860,11 @@ window.closeCreateSignInModal = closeCreateSignInModal;
 
 window.openSwap = (from, to) => state.swapSheet.open(from, to);
 window.closeSwapSheet = () => state.swapSheet.close();
+window.openSend = (sym) => state.sendSheet.open(sym);
+window.closeSendSheet = () => state.sendSheet.close();
 window.openOnOffRampModal = openOnOffRampModal;
 window.closeOnOffRampModal = closeOnOffRampModal;
+window.closePartnerSheet = closePartnerSheet;
 window.changeCurrency = changeCurrency;
 window.showTxSuccess = showTxSuccess;
 window.closeTxSuccessModal = closeTxSuccessModal;
@@ -895,5 +875,6 @@ window.isMobileDevice = isMobileDevice;
 
 // On-Off Ramp
 window.buyFromExchange = buyFromExchange;
-window.buyWithUSDC = buyWithUSDC;
+// The ramp sheet's second button (Buy with USDC on Get Solana, Sell for Solana on Sell USDC): USDC into SOL on the swap sheet
+window.rampSwap = () => { closeOnOffRampModal(); state.swapSheet.open('USDC', 'SOL'); };
 window.showExchangeInfo = showExchangeInfo;
