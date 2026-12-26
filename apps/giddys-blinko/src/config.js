@@ -335,7 +335,7 @@
     // accountsUrl: the account service (team 3's email sign-in, #786): SIGN IN WITH EMAIL and the optional "Save your progress" (Tokin: "Get it
     // ready", Dec 24). Leave it out and neither shows. saveOffer: the one-time offer, once a player has points or a card ("Not now" leaves it in
     // the Account drawer).
-    engine: { url: 'https://points-engine-production-7298f7d8.up.railway.app', ticketCount: 20, nudgePoints: 1000, accountsUrl: 'https://accounts.ofidcrypt.com', saveOffer: true },
+    engine: { url: 'https://points.giddys.ca', ticketCount: 20, nudgePoints: 1000, accountsUrl: 'https://accounts.ofidcrypt.com', saveOffer: true },
     // Linking with Trip Sheet (src/engineHost.js, core/linkHash.js). tripSheet = where "Link Trip Sheet" opens Trip Sheet with #link=<token>:
     // its web copy (app.trip-sheet.com). A page can't tell whether an app is installed: a phone with a Trip Sheet store app opens the app instead only
     // once that app claims this address (an App Link / Universal Link; no such app yet). There is no guessing, timer or custom scheme.
@@ -350,12 +350,12 @@
     // Giddy's and OFiDCrypt, and an installed Trip Sheet app (capacitor://localhost, https://localhost: only an app on the phone has these).
     frameHosts: ['https://app.trip-sheet.com', 'https://trip-sheet-app.pages.dev', 'https://trip-sheet.com', 'https://www.trip-sheet.com', 'https://*.trip-sheet.com', 'https://trip-sheet.ca', 'https://*.trip-sheet.ca',
       'https://giddys.ca', 'https://*.giddys.ca', 'https://ofidcrypt.com', 'https://www.ofidcrypt.com', 'https://*.ofidcrypt.com', 'capacitor://localhost', 'https://localhost'],
-    pulse: { serverFile: 'manifest.webmanifest', serverUrl: 'https://giddy-key-swaps-production.up.railway.app/', solanaHealthUrl: 'https://giddy-key-swaps-production.up.railway.app/api/solana-health', solanaRpc: 'https://api.mainnet-beta.solana.com', timeoutMs: 6000, everyMs: 20000, colors: ['#4ade80', '#facc15', '#fb923c', '#ef4444'] },   // the Account drawer's Pulse box: which file proves the site is up, which Solana RPC to ask, how long to wait, how often to re-check while open; colors = its heartbeat line with every service up, one down, two down, three or more down
+    pulse: { serverFile: 'manifest.webmanifest', serverUrl: 'https://api.giddys.ca/', solanaHealthUrl: 'https://api.giddys.ca/api/solana-health', solanaRpc: 'https://api.mainnet-beta.solana.com', timeoutMs: 6000, everyMs: 20000, colors: ['#4ade80', '#facc15', '#fb923c', '#ef4444'] },   // the Account drawer's Pulse box: which file proves the site is up, which Solana RPC to ask, how long to wait, how often to re-check while open; colors = its heartbeat line with every service up, one down, two down, three or more down
     // Ask Giddy, a plug-in: the shared core (src/chat/chatCore.js, also used by the website's sheet) drawn in the left drawer (src/view/chatScreen.js).
     // Set enabled false, or leave the two files out, and the game has no chat. Opened from ASK GIDDY under "?" on the home screen's sync note. The
     // assistant is team 2's (giddy-key-swaps); until it is switched on there, the chat says it isn't on yet.
     // place: sent with each question so the server answers about this game, its points and accounts (team 2's server, Dec 23).
-    chat: { enabled: true, url: 'https://giddy-key-swaps-production.up.railway.app/api/chat', place: 'blinko', button: 'ASK GIDDY',
+    chat: { enabled: true, url: 'https://api.giddys.ca/api/chat', place: 'blinko', button: 'ASK GIDDY',
       footer: { label: 'CHAT', fill: '#7b5bd6', ink: '#ffffff' } },   // the purple CHAT button in CLOSE's place in Help and in the chat (Tokin, Dec 22), the same in every theme
     update: { everyMs: 300000 },   // how often the game looks for a newer build while it is open (the NEW VERSION banner); also on open, on coming to the front and when back online
     loadTimeoutMs: 25000,   // the game must finish loading within this long, else the load error screen (TRY AGAIN) shows

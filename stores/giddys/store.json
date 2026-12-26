@@ -151,7 +151,7 @@
   "checkout": {
     "enabled": false,
     "mode": "live",
-    "api": "https://giddy-key-swaps-production.up.railway.app",
+    "api": "https://api.giddys.ca",
     "cadUsd": 0.73,
     "orderMinutes": 10,
     "explorer": "https://solscan.io/tx/",
