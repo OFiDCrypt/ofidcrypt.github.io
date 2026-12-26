@@ -7,15 +7,31 @@
 <script src="src/config.js"></script><script src="src/core/motion.js"></script><script src="src/giftReveal.js"></script><script src="src/cardGifts.js"></script>
 <script>
   const MSG = "Merry Christmas, discocar! 🎄\nThanks for playing Giddy's Blinko this year. Here's a Golden Giddy for your collection.\nLove, Giddy and the OFiD Crew";
-  // stills: freeze() stops the reveal's own timer, so the end never runs while the frames are taken
-  window.freeze = () => { window.setTimeout = () => 0; };
+  // The virtual clock (stills and the frame-by-frame recording). useClock() before play(): from then on every animation the reveal makes is
+  // paused at birth and every timer waits in a queue, and render(t) shows exactly the frame t ms after play(): it runs the timers due by t
+  // (the end, the focus), then puts each animation at t minus the moment it was made. Nothing depends on how fast the computer is, so no
+  // frame is dropped or doubled.
+  window.useClock = () => {
+    let now = 0; const timers = [], anims = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) { const a = animate.apply(this, args); a.pause(); anims.push([a, now]); return a; };
+    window.setTimeout = (fn, ms = 0) => { timers.push({ due: now + Math.max(0, ms), fn }); return timers.length; };
+    window.clearTimeout = id => { if (timers[id - 1]) timers[id - 1].fn = null; };
+    window.render = t => {
+      for (;;) {   // timers in time order; a timer may make animations or more timers, born at its own due time
+        const next = timers.filter(x => x.fn && x.due <= t).sort((x, y) => x.due - y.due)[0];
+        if (!next) break;
+        now = next.due; const fn = next.fn; next.fn = null; fn();
+      }
+      now = t;
+      for (const [a, born] of anims) if (a.playState !== 'idle') a.currentTime = Math.max(0, t - born);
+    };
+  };
   window.play = (card, extra) => {
     const look = GBlinko.CardGifts.revealLook({ card });
     const face = GBlinko.CardGifts.pictureOf({ card });
     const name = card === 'golden-giddy' ? 'Golden Giddy' : card === 'laine' ? 'King Laine' : 'Giddy';
     window.result = GBlinko.GiftReveal.show(Object.assign({ face, name, message: MSG, isNew: true }, look, extra || {}));
   };
-  /** Freezes every animation at t ms from the start (for stills). */
-  window.at = t => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; });
 </script>
 </body></html>

@@ -19,19 +19,13 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` }).the
 
 (async () => {
   const browser = await chromium.launch();
-  // ---- stills: the timeline frozen at each beat (Golden Giddy, an Original: gold build-up)
+  // ---- stills: each beat rendered on the virtual clock (Golden Giddy, an Original: gold build-up)
   let { ctx, page } = await phone(browser);
-  await page.evaluate(() => { window.freeze(); window.play('golden-giddy'); }); await page.waitForTimeout(400);
+  await page.evaluate(() => { window.useClock(); window.play('golden-giddy'); window.render(0); }); await page.waitForTimeout(800);   // pictures load
   const beats = [[150, '01-dark'], [700, '02-left-spotlight'], [1350, '03-right-spotlight'], [1800, '04-pan-down'], [2500, '05-shaded-card'], [2950, '06-glow-and-beams'], [3380, '07-turn'], [3700, '08-face'],
-    [3920, '09-pan-logo'], [4440, '10-pan-strip-left-pad'], [4720, '11-pan-strip-right-pad'], [5080, '12-pan-picture'], [5470, '13-zoom-out-refocus'], [5900, '14-tiles']];
-  for (const [t, name] of beats) { await page.evaluate(ms => window.at(ms), t); await page.waitForTimeout(120); await shot(page, name); }
-  await page.close(); await ctx.close();
-  // the end, played in real time
-  ({ ctx, page } = await phone(browser));
-  await page.evaluate(() => window.play('golden-giddy')); await page.waitForTimeout(7300);
-  await shot(page, '15-end-card-and-message');
-  await page.waitForTimeout(450);
-  await shot(page, '15b-end-peel-hint');
+    [4250, '09-pan-logo'], [4830, '09b-bloom-between-close-ups'], [5050, '10-pan-strip-left-pad'], [5390, '10b-glide-between-pads'], [5750, '11-pan-strip-right-pad'], [6500, '12-pan-picture'],
+    [7250, '13-zoom-out-refocus'], [7600, '14-tiles'], [8600, '15-end-card-and-message'], [9100, '15b-end-peel-hint']];
+  for (const [t, name] of beats) { await page.evaluate(ms => window.render(ms), t); await shot(page, name); }
   await page.close(); await ctx.close();
   // a tap skips to the end
   ({ ctx, page } = await phone(browser));
@@ -53,12 +47,18 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` }).the
   await page.waitForTimeout(1600);
   await shot(page, '19-reduced-motion-end');
   await page.close(); await ctx.close();
-  // ---- the recording, in real time
-  ({ ctx, page } = await phone(browser, { video: true }));
-  await page.waitForTimeout(300);
-  await page.evaluate(() => window.play('golden-giddy')); await page.waitForTimeout(8500);
-  const v = page.video(); await page.close(); await ctx.close();
-  if (v) { fs.renameSync(await v.path(), `${OUT}/gift-reveal.webm`); note('ok gift-reveal.webm'); }
+  // ---- the recording, frame by frame: 60 frames a second on the virtual clock, at the phone's full sharpness (780 x 1688)
+  ({ ctx, page } = await phone(browser));
+  await page.evaluate(() => { window.useClock(); window.play('golden-giddy'); window.render(0); }); await page.waitForTimeout(800);
+  fs.mkdirSync(`${OUT}/frames`, { recursive: true });
+  const FPS = 60, LAST = 10000;
+  let n = 0;
+  for (let t = 0; t <= LAST; t += 1000 / FPS, n++) {
+    await page.evaluate(ms => window.render(ms), t);
+    await page.screenshot({ path: `${OUT}/frames/f${String(n).padStart(4, '0')}.png` });
+  }
+  note(`ok ${n} frames at ${FPS} fps`);
+  await page.close(); await ctx.close();
   await browser.close();
   fs.writeFileSync(`${OUT}/result.txt`, lines.join('\n'));
 })().catch(e => { note('FAIL ' + e.stack); fs.writeFileSync(`${OUT}/result.txt`, lines.join('\n')); process.exit(1); });

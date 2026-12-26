@@ -11,7 +11,7 @@ permissions:
 jobs:
   shots:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -28,11 +28,15 @@ jobs:
           sleep 2; mkdir -p /tmp/shots
           NODE_PATH=/tmp/node_modules node .github/shots/gift-reveal.js http://localhost:8137 /tmp/shots
           echo "::notice title=pictures::$(grep -c '^ok' /tmp/shots/result.txt) ok; $(grep -c '^FAIL' /tmp/shots/result.txt) failed"
-      - name: The recording as mp4 too (plays on any phone)
+      - name: The frames as an mp4 (60 fps, every frame exact)
         if: always()
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
-          if [ -f /tmp/shots/gift-reveal.webm ]; then ffmpeg -y -loglevel error -i /tmp/shots/gift-reveal.webm -vf "fps=30,format=yuv420p" -movflags +faststart /tmp/shots/gift-reveal.mp4 || true; fi
+          if [ -d /tmp/shots/frames ]; then
+            ffmpeg -y -loglevel error -framerate 60 -i /tmp/shots/frames/f%04d.png -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart /tmp/shots/gift-reveal.mp4 || true
+            ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames -of csv=p=0 /tmp/shots/gift-reveal.mp4 >> /tmp/shots/result.txt || true
+            rm -rf /tmp/shots/frames
+          fi
       - name: Push the pictures to gift-reveal-shots
         if: always()
         run: |
