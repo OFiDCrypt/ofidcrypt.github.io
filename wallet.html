@@ -321,9 +321,9 @@
       <!-- The pair: two coin tiles (each a select under its coin) with the flip button between them.
            A line joins them behind the arrows. -->
       <div class="swap-pair">
-        <label class="swap-token"><img id="swapFromLogo" src="/assets/images/webp/sol-case.webp" alt="" width="44" height="44"><span><small>From</small><select id="swapFrom"></select></span></label>
+        <label class="swap-token"><img id="swapFromLogo" alt="" width="44" height="44" hidden><span><small>From</small><select id="swapFrom"></select></span></label>
         <button class="swap-flip" id="swapFlip" type="button" aria-label="Swap the two tokens"><svg viewBox="0 0 24 24"><path d="M6 8h16m0 0-3-3m3 3-3 3"/><path d="M18 16H2m0 0 3-3m-3 3 3 3"/></svg></button>
-        <label class="swap-token"><img id="swapToLogo" src="/brands/ofidcrypt/media/token-expb.webp" alt="" width="44" height="44"><span><small>To</small><select id="swapTo"></select></span></label>
+        <label class="swap-token"><img id="swapToLogo" alt="" width="44" height="44" hidden><span><small>To</small><select id="swapTo"></select></span></label>
       </div>
       <label class="field"><span>Amount <em id="swapHave"></em></span>
         <span class="swap-amount"><span class="swap-box"><input id="swapAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></span><button type="button" id="swapMax">Max</button></span>
@@ -333,7 +333,7 @@
         <datalist id="swapSnaps"><option value="0"></option><option value="25"></option><option value="50"></option><option value="75"></option><option value="100"></option></datalist>
         <div class="ticks" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
       </div>
-      <div class="sum swap-sum"><div><span>Worth about</span><b id="swapWorth">—</b></div><div><span>You get about</span><b><img id="swapGetLogo" src="/brands/ofidcrypt/media/token-expb.webp" alt="" width="20" height="20"><i id="swapGet">—</i></b></div></div>
+      <div class="sum swap-sum"><div><span>Worth about</span><b id="swapWorth">—</b></div><div><span>You get about</span><b><img id="swapGetLogo" alt="" width="20" height="20" hidden><i id="swapGet">—</i></b></div></div>
       <p class="note small" id="swapMsg" role="status"></p>
       <button class="btn btn-primary" id="swapGo" type="button">Swap</button>
       <button class="cancel" type="button" onclick="closeSwapSheet()">Cancel</button>
@@ -376,7 +376,8 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="https://unpkg.com/@solana/web3.js@1.95.8/lib/index.iife.min.js"></script>
-  <script src="/assets/js/webapp/swap-engine.js"></script>
+  <!-- ?v= changes whenever swap-engine.js changes, so phones that kept the old copy (browsers keep it for 4 hours) load the new one -->
+  <script src="/assets/js/webapp/swap-engine.js?v=2026-12-26a"></script>
   <script type="module" src="/assets/js/webapp/wallet.js"></script>
   <script type="module" src="/liquidity/wallet/wallet-page.js"></script>
   <script src="/liquidity/core.js"></script>
