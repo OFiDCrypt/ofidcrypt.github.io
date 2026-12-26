@@ -237,10 +237,10 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 
 /* reCAPTCHA holder: as wide as the buttons, with their 14px corners and 2px edge, filled with the box's own colour
    (brand.css --captcha-bg) so Google's fixed 304px box sits in it as one piece. Pages render the box with theme
-   --captcha-theme. Google's box draws its own 1px border and shadow, which a phone can show as a light edge on the
-   right and bottom; the clip trims that 1px off every side and rounds it, leaving only the box's inside. */
+   --captcha-theme. Google's dark box draws its own 1px border and a light 2px edge on its right and bottom; the clip
+   trims 1px off the top and left and 3px off the right and bottom, and rounds it, leaving only the box's inside. */
 .captcha-box:not([hidden]) { display: grid; place-items: center; width: 100%; min-height: 92px; padding: 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--captcha-bg, transparent); overflow: hidden; }
-.captcha-box iframe { display: block; clip-path: inset(1px round 3px); }
+.captcha-box iframe { display: block; clip-path: inset(1px 3px 3px 1px round 4px); }
 
 /* Motion: content rises in gently once, nothing loops but the hero art */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity 420ms ease, transform 420ms ease; }
