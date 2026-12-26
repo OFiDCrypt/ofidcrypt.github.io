@@ -30,20 +30,17 @@
     .kin { --kin-indigo: #4f46e5; --kin-sky: #38bdf8; --kin-teal: #2dd4bf; --kin-navy: #0b1028; }
     .kin .hero h1 .kin-grad { background: linear-gradient(90deg, var(--kin-teal), var(--kin-sky)); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .kin .pill { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--kin-sky); border: 1px solid rgba(79, 70, 229, 0.7); background: rgba(79, 70, 229, 0.16); }
-    .kin .pill + h1 { margin-top: 16px; }
     .kin .pill + h2 { margin-top: 12px; }
     .kin .section-head .pill { justify-self: start; }
     .kin .btn-kin { background: linear-gradient(90deg, var(--kin-indigo), #3b82f6) border-box; border-color: transparent; color: #fff; }   /* border-box: the gradient runs under the 1px border, so no stray edge */
     .kin .btn-kin-ghost { color: var(--kin-sky); border-color: rgba(56, 189, 248, 0.45); background: transparent; }
     .kin .hero-art img { border-radius: 28%; }
-    .kin-pair { flex-wrap: nowrap; }   /* hero: the two buttons stay side by side */
-    .kin-pair .btn { white-space: nowrap; }
-    @media (max-width: 440px) { .kin-pair .btn { padding: 0 12px; font-size: 14px; } }   /* phones: a little smaller so both fit */
-    @media (max-width: 350px) { .kin-pair { flex-wrap: wrap; } }   /* too narrow for both labels: stack */
     .kin-play { margin-top: 22px; display: grid; gap: 10px; justify-items: start; }
     .kin-play h2 { font-size: 20px; }
-    .kin-play a { display: inline-block; line-height: 0; }
-    .kin-play img { height: 72px; width: auto; margin: -11px 0 0 -11px; }   /* Google's badge image has clear space built in; this lines its edge up with the text */
+    .kin-play-row { justify-self: stretch; display: flex; align-items: center; gap: 10px; }   /* the Google Play badge, then the "An app by" label filling the rest of the row */
+    .kin-play a { flex: none; height: 48px; overflow: hidden; line-height: 0; border-radius: 6px; }   /* just the badge itself: Google's image has clear space built in around it */
+    .kin-play img { height: 72px; width: auto; margin: -12px; }
+    .kin-play-row .pill { flex: 1; min-height: 48px; padding: 6px 10px; line-height: 1.25; justify-content: center; text-align: center; }   /* two short lines on narrow phones, still no taller than the badge */
     .klink { position: relative; max-width: 380px; width: 100%; justify-self: center; padding: 20px; border-radius: 20px; background: var(--kin-navy); border: 1px solid rgba(56, 189, 248, 0.25); box-shadow: 0 18px 48px rgba(79, 70, 229, 0.25); display: grid; gap: 12px; }
     .klink::before { content: ""; position: absolute; inset: 0 18px auto; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--kin-indigo), var(--kin-teal)); }
     .klink-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -96,17 +93,15 @@
           <img src="/brands/ofidcrypt/media/kinnected-logo.webp" alt="Kinnected logo" width="400" height="400">
         </div>
         <div>
-          <p class="pill">An app by GFDevSoft</p>
           <h1>Kinnected <span class="kin-grad">Wallet</span></h1>
           <p class="lede">Engage with friends and join communities, all in one place.</p>
           <p class="note" style="margin-top: 10px;">Kinnected and Kinnected Links are owned and operated by GFDevSoft. OFiDCrypt is a collaborating partner, and this page presents them on that basis.</p>
           <div class="kin-play" id="get-app">
             <h2>Get Kinnected on Android</h2>
-            <a href="https://play.google.com/store/apps/details?id=com.gftzhu.kinnected" rel="noopener" target="_blank"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="186" height="72"></a>
-          </div>
-          <div class="actions kin-pair">
-            <a class="btn btn-kin" href="#together">Kinnected × Liquidity</a>
-            <a class="btn btn-kin-ghost" href="https://kinnected-links.com">Kinnected Links</a>
+            <div class="kin-play-row">
+              <a href="https://play.google.com/store/apps/details?id=com.gftzhu.kinnected" rel="noopener" target="_blank"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="186" height="72"></a>
+              <p class="pill">An app by GFDevSoft</p>
+            </div>
           </div>
         </div>
       </div>
