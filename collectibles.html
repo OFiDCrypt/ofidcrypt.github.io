@@ -367,28 +367,19 @@
        copy from Solana's test network, public facts only: who holds it, and the name in its Metaplex metadata. Copies made before the
        copies were named (Dec 25 morning) have no metadata, so Solscan shows them unnamed: the panel says so and how to retire one.
        Copies waiting to be found sit in the award vault, the engine's test wallet. */
-    /* The real Golden Giddy (the one of one, Solana's main network): who holds it (getTokenLargestAccounts, then that account's owner) and the
-       name in its Metaplex metadata (its address worked out once from the mint: metadata, the program, the mint). Public facts only, read only. */
+    /* The real Golden Giddy (the one of one, Solana's main network): who holds it and its on-chain name, read live through
+       /api/originals/real (functions/api/originals/real.js), since the main network's public node often turns away a phone's browser. */
     {
-      const REAL = { rpc: "https://api.mainnet-beta.solana.com", mint: "J8yoqYQsa4F64gVU3htcU1LAT5Ca9d1VqYYPfgiiDpPh", meta: "8PjerbAiaZwYpruvxtYJYwh1Nnxr8UxXNHhmtfu2szJv" };
-      const $ = id => document.getElementById(id), box = $("real-one");
-      const call = (method, params) => fetch(REAL.rpc, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })
-        .then(r => r.json()).then(j => { if (j.error) throw new Error(j.error.message); return j.result; });
+      const REAL_MINT = "J8yoqYQsa4F64gVU3htcU1LAT5Ca9d1VqYYPfgiiDpPh", $ = id => document.getElementById(id), box = $("real-one");
       const where = (text, tone) => { $("rl-where").innerHTML = `<span class="dot ${tone || ""}"></span>`; $("rl-where").append(document.createTextNode(text)); };
       if (box) {
-        if (new URLSearchParams(location.search).get("copy") === REAL.mint) requestAnimationFrame(() => box.scrollIntoView({ block: "start" }));
-        call("getTokenLargestAccounts", [REAL.mint, { commitment: "confirmed" }])
-          .then(r => { const a = (r && r.value || []).find(x => x.amount === "1"); return a ? call("getAccountInfo", [a.address, { encoding: "jsonParsed", commitment: "confirmed" }]) : null; })
-          .then(i => { const owner = i && i.value && i.value.data && i.value.data.parsed && i.value.data.parsed.info.owner; if (owner) where(`In wallet ${owner.slice(0, 4)}\u2026${owner.slice(-4)}`, "gold"); else where("Not found on the main network just now."); })
-          .catch(() => where("Couldn't reach Solana's main network just now. Try again in a moment."));
-        call("getAccountInfo", [REAL.meta, { encoding: "base64", commitment: "confirmed", dataSlice: { offset: 65, length: 36 } }])
-          .then(i => {
-            const raw = i && i.value ? atob(i.value.data[0]) : ""; if (raw.length < 4) return;
-            const len = Math.min(32, raw.charCodeAt(0) | (raw.charCodeAt(1) << 8));
-            const name = new TextDecoder().decode(Uint8Array.from(raw.slice(4, 4 + len), c => c.charCodeAt(0))).replace(/\0+$/, "").trim();
-            if (name) $("rl-name").textContent = `${name}, 1 of 1`;
+        if (new URLSearchParams(location.search).get("copy") === REAL_MINT) requestAnimationFrame(() => box.scrollIntoView({ block: "start" }));
+        fetch("/api/originals/real").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(d => {
+            if (d.name) $("rl-name").textContent = `${d.name}, 1 of 1`;
+            if (d.holder) where(`In wallet ${d.holder.slice(0, 4)}\u2026${d.holder.slice(-4)}`, "gold"); else where("Not found on the main network just now.");
           })
-          .catch(() => {});   // the name from the page stays
+          .catch(() => where("Couldn't reach Solana's main network just now. Try again in a moment."));
       }
     }
     {
