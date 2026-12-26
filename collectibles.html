@@ -374,9 +374,8 @@
       const $ = id => document.getElementById(id), box = $("real-one");
       const where = (text, tone) => { $("rl-where").innerHTML = `<span class="dot ${tone || ""}"></span>`; $("rl-where").append(document.createTextNode(text)); };
       if (box) {
-        // Opened for the real one: scroll to its box once the card pictures above it have loaded, so the page doesn't shift it away.
-        const toBox = () => box.scrollIntoView({ block: "start" });
-        if (new URLSearchParams(location.search).get("copy") === REAL_MINT) { if (document.readyState === "complete") toBox(); else addEventListener("load", toBox, { once: true }); }
+        // Opened for the real one: scroll to its box once the card sets above it are drawn ("cards-ready"), so they don't push it away.
+        if (new URLSearchParams(location.search).get("copy") === REAL_MINT) document.addEventListener("cards-ready", () => box.scrollIntoView({ block: "start" }), { once: true });
         fetch(`${ENGINE}/v1/real-cards`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
           .then(j => (j.cards || []).find(c => c.mint === REAL_MINT) || {})
           .then(d => {
@@ -396,7 +395,7 @@
         .then(r => r.json()).then(j => { if (j.error) throw new Error(j.error.message); return j.result; });
       if (pilot && mint !== REAL_MINT && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) {   // the real one has its own box above
         pilot.open = true;
-        requestAnimationFrame(() => pilot.scrollIntoView({ block: "start" }));
+        document.addEventListener("cards-ready", () => pilot.scrollIntoView({ block: "start" }), { once: true });   // after the sets above are drawn
         $("st-lead").textContent = "Reading it from Solana's test network...";
         $("st-rows").hidden = false;
         $("st-copy").textContent = n > 0 && of >= n ? `Golden Giddy #${n} of ${of}` : "Golden Giddy test copy";
@@ -437,7 +436,7 @@
       }
     }
     /* Collectibles page only. The sets and cards come from /collectibles.json (one entry per collection and card),
-       so a new card series is a data change. Tap a card to see it larger. */
+       so a new card series is a data change. Tap a card to see it larger. Once drawn, it sends "cards-ready". */
     {
       const RAR = { common: "Common", uncommon: "Uncommon", rare: "Rare" };
       const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -490,7 +489,7 @@
         if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
       }).catch(() => {
         sets.innerHTML = '<section class="section"><div class="wrap"><p class="lede">The cards could not load just now. Please try again in a moment.</p></div></section>';
-      });
+      }).finally(() => document.dispatchEvent(new Event("cards-ready")));   // the Originals copy checks scroll to their box after this
 
       sets.addEventListener("click", e => {
         const btn = e.target.closest("[data-full]");
