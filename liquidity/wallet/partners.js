@@ -1,7 +1,7 @@
 /* Liquidity wallet: partner offers (referral links), one list and one way to draw them.
    An offer shows the partner's offer with the referral code and a Copy button, and a button that opens the partner's own
    site in a new tab; a partner still to come (no link yet) shows Coming soon instead. Used in two places:
-     - the balance card: Withdraw, for a currency with a withdraw partner (KOHO for CAD, Flipeet for NGN), opens the
+     - the balance card's right tile: Withdraw, for a currency with a withdraw partner (KOHO for CAD, Flipeet for NGN), opens the
        partner sheet (wallet.html #partner-sheet), laid out like the Get Solana sheet: the partner's mark, title and line
      - the Get Solana sheet (wallet/modals.js openOnOffRampModal): Wealthsimple under the buy buttons, with its name
    Words, codes and links are Madden's own (Dec 26). A partner's official logo goes in logo once there is a file for it;
@@ -76,13 +76,21 @@ export function createPartnerOffer(key, { withName = true } = {}) {
 // ---------- the balance card's Withdraw ----------
 const withdrawFor = (code) => Object.keys(PARTNERS).find((k) => PARTNERS[k].withdraw === code);
 
-/** Show Withdraw on the balance card for a currency with a withdraw partner (CAD, NGN), and hide it otherwise. */
+/**
+ * The balance card's right tile: Withdraw for a currency with a withdraw partner (CAD, NGN), otherwise the bouncing
+ * ball, which plays only while it shows.
+ */
 export function showCurrencyPartner(code) {
     const btn = document.getElementById('currencyPartnerBtn');
+    const ball = document.getElementById('currencyBall');
     if (!btn) return;
     const key = withdrawFor(code);
     btn.hidden = !key;
     if (key) btn.onclick = () => openPartnerSheet(key);
+    if (!ball) return;
+    ball.hidden = Boolean(key);
+    if (key) ball.pause();
+    else ball.play().catch(() => { /* the phone won't play it now (battery saver): its first frame stays */ });
 }
 
 // The partner's mark: its logo file, or its name on a round tile until there is one

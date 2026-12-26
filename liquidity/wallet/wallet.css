@@ -58,10 +58,18 @@
 .split-col p { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
 .split-col span { color: var(--ink-soft); }
 .split-col b { font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* The currency switch and, beside it, Withdraw for a currency with a withdraw partner (liquidity/wallet/partners.js) */
-.cur-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
-.cur-row .seg { margin-top: 0; }
-.partner-btn { min-height: 46px; }
+/* Two tiles under the split: the currency switch (two by two) on the left, and on the right a square that holds
+   Withdraw (liquidity/wallet/partners.js) or the bouncing ball. The ball's video is on black, which "screen" drops. */
+.cur-row { --tile: 96px; display: grid; grid-template-columns: minmax(0, 1fr) var(--tile); gap: 8px; margin-top: 4px; }
+.cur-row .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; height: var(--tile); margin-top: 0; padding: 6px; border-radius: 16px; justify-self: stretch; }
+.cur-row .seg button { min-height: 0; }
+.cur-side { display: grid; height: var(--tile); border-radius: 16px; overflow: hidden; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--line); }
+.cur-side > * { grid-area: 1 / 1; }
+.cur-withdraw { display: grid; place-content: center; justify-items: center; gap: 6px; border: 0; background: color-mix(in srgb, var(--brand) 18%, transparent); color: var(--ink); font: 700 14px/1 var(--font); cursor: pointer; }
+.cur-withdraw svg { width: 26px; height: 26px; fill: none; stroke: var(--brand-strong); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cur-withdraw:active { background: color-mix(in srgb, var(--brand) 30%, transparent); }
+.cur-ball { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; pointer-events: none; }
+.cur-side [hidden] { display: none; }
 .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(0,0,0,0.25); border: 1px solid var(--line); justify-self: start; margin-top: 8px; }
 .seg button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--ink-soft); font: 600 14px/1 var(--font); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }

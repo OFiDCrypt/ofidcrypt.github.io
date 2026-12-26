@@ -135,7 +135,8 @@
             <p><span>USDC</span><b id="split-USDC"></b></p>
           </div>
         </div>
-        <!-- The currency switch, and Withdraw for a currency with a withdraw partner (CAD, NGN; liquidity/wallet/partners.js) -->
+        <!-- Two tiles: the currency switch on the left; on the right, Withdraw for a currency with a withdraw partner
+             (CAD, NGN; liquidity/wallet/partners.js), or Madden's bouncing ball where there is none (USD, MXN) -->
         <div class="cur-row">
           <div class="seg" role="group" aria-label="Show in">
             <button type="button" data-cur="CAD" aria-pressed="true">CAD</button>
@@ -143,7 +144,10 @@
             <button type="button" data-cur="MXN" aria-pressed="false">MXN</button>
             <button type="button" data-cur="NGN" aria-pressed="false">NGN</button>
           </div>
-          <button type="button" class="btn btn-sm partner-btn" id="currencyPartnerBtn" hidden>Withdraw</button>
+          <div class="cur-side">
+            <button type="button" class="cur-withdraw" id="currencyPartnerBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>Withdraw</button>
+            <video class="cur-ball" id="currencyBall" src="/brands/ofidcrypt/media/bouncy-ball.mp4" muted loop playsinline preload="auto" aria-hidden="true" hidden></video>
+          </div>
         </div>
         <div class="connected hidden" id="connectedStatus">
           <span class="dot"></span><span id="connectedAddress"></span>
