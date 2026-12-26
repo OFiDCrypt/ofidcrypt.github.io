@@ -1,11 +1,11 @@
 // Cloudflare Pages: GET /api/originals/real
 //
 // The real Golden Giddy (the one of one, Solana's main network) for the Cards page's Originals section: who holds it and the name in
-// its Metaplex metadata. Read only, public facts only, no keys. Asked from here because Solana's public main network node often turns
-// away calls made straight from a phone's browser. The answer is kept for a minute at the edge.
+// its Metaplex metadata. Read only, public facts only, no keys. Asked from here so the page needs no node of its own; each public
+// main network node is tried in turn, since Solana's own often turns callers away. The answer is kept for a minute at the edge.
 // GitHub Pages never runs this file, so www.ofidcrypt.com (main, site-beta) is unchanged.
 
-export const RPC = 'https://api.mainnet-beta.solana.com';
+export const RPCS = ['https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'];
 export const REAL = {
   mint: 'J8yoqYQsa4F64gVU3htcU1LAT5Ca9d1VqYYPfgiiDpPh',
   meta: '8PjerbAiaZwYpruvxtYJYwh1Nnxr8UxXNHhmtfu2szJv',   // its metadata address: the PDA of ("metadata", the metadata program, the mint)
@@ -18,11 +18,17 @@ const json = (status, body) => new Response(JSON.stringify(body), {
 });
 
 async function call(method, params, fetcher) {
-  const res = await fetcher(RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
-  if (!res.ok) throw new Error('rpc ' + res.status);
-  const j = await res.json();
-  if (j.error) throw new Error(j.error.message || 'rpc error');
-  return j.result;
+  let last = null;
+  for (const rpc of RPCS) {
+    try {
+      const res = await fetcher(rpc, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+      if (!res.ok) throw new Error('rpc ' + res.status);
+      const j = await res.json();
+      if (j.error) throw new Error(j.error.message || 'rpc error');
+      return j.result;
+    } catch (e) { last = e; }   // the next node
+  }
+  throw last || new Error('no node');
 }
 
 /** The holder's wallet, or null when no account holds the one token. */
