@@ -138,19 +138,42 @@ window.toggleAddressMode = function () {
 };
 
 // ====================== ON-OFF RAMP MODAL (Dynamic Content + Logo) ======================
+// One sheet for Get Solana (Buy SOL) and Sell USDC. A ramp provider (a plug-in such as liquidity/wallet/ramp-banxa.js,
+// handed over with setRampProvider) makes the main button work; without one it keeps its placeholder.
+// Modes: 'default' (buy SOL), 'usdc-sell', the two the provider opens on the way back ('sell-send', 'buy-done'),
+// and 'sell-done' once a sale's USDC is sent.
+let rampProvider = null;
+let rampMode = 'default';
+let rampSale = null;   // a sale waiting to be sent: { orderId, prepared }
+
+export function setRampProvider(provider) {
+    rampProvider = provider || null;
+}
+
+const rampSide = (mode) => (mode === 'usdc-sell' || mode === 'sell-usdc' ? 'sell' : 'buy');
+
+function rampMessage(text) {
+    const msg = document.getElementById('rampMsg');
+    if (msg) msg.textContent = text || '';
+}
+
 export function openOnOffRampModal(mode = 'default') {
-    console.log("✅ openOnOffRampModal called with mode:", mode);
     const modal = document.getElementById('on-off-ramp-modal');
     if (!modal) {
         console.error("❌ On-Off Ramp Modal element not found");
         return;
     }
+    const previousMode = rampMode;
+    rampMode = mode;
 
     const titleEl = modal.querySelector('h2');
     const descEl = modal.querySelector('p');
     const mainBtn = modal.querySelector('button[onclick="buyFromExchange()"]');
     const secondaryBtn = modal.querySelector('button[onclick="buyWithUSDC()"]');
     const logoEl = modal.querySelector('img');   // Targets the main logo image
+    const amountWrap = document.getElementById('rampAmountWrap');
+    const amountUnit = document.getElementById('rampAmountUnit');
+    const amountInput = document.getElementById('rampAmount');
 
     // Default (Buy SOL)
     let title = "GET SOLANA";
@@ -158,6 +181,8 @@ export function openOnOffRampModal(mode = 'default') {
     let mainBtnText = "BUY FROM EXCHANGE";
     let secondaryBtnText = "BUY WITH USDC";
     let logoSrc = "/assets/images/webp/solana-rnd-300.webp";
+    let showSecondary = true;
+    let showAmount = Boolean(rampProvider);
 
     if (mode === 'usdc-sell' || mode === 'sell-usdc') {
         title = "SELL USDC";
@@ -165,17 +190,33 @@ export function openOnOffRampModal(mode = 'default') {
         mainBtnText = "SELL FOR CASH";
         secondaryBtnText = "SELL FOR SOLANA";
         logoSrc = "/assets/images/webp/usdc-rnd-300.webp";
+    } else if (mode === 'sell-send') {
+        title = "FINISH YOUR SALE";
+        description = `${rampProvider?.name || 'The exchange'} is waiting for your USDC. Send it from this wallet to finish the sale, and the CAD goes to your bank.`;
+        mainBtnText = "SEND USDC";
+        logoSrc = "/assets/images/webp/usdc-rnd-300.webp";
+        showSecondary = false;
+        showAmount = false;
+    } else if (mode === 'buy-done') {
+        title = "SOL ON ITS WAY";
+        description = `${rampProvider?.name || 'The exchange'} sends your SOL to this wallet once your payment clears. It shows in your balance when it lands.`;
+        mainBtnText = "DONE";
+        showSecondary = false;
+        showAmount = false;
     }
 
     if (titleEl) titleEl.textContent = title;
     if (descEl) descEl.textContent = description;
-    if (mainBtn) mainBtn.textContent = mainBtnText;
-    if (secondaryBtn) secondaryBtn.textContent = secondaryBtnText;
+    if (mainBtn) { mainBtn.textContent = mainBtnText; mainBtn.disabled = false; }
+    if (secondaryBtn) { secondaryBtn.textContent = secondaryBtnText; secondaryBtn.style.display = showSecondary ? '' : 'none'; }
     if (logoEl) logoEl.src = logoSrc;
+    if (amountWrap) amountWrap.style.display = showAmount ? '' : 'none';
+    if (amountUnit && rampProvider) amountUnit.textContent = `in ${rampProvider.units[rampSide(mode)]}`;
+    if (amountInput && mode !== previousMode) amountInput.value = '';
+    rampMessage('');
 
     modal.style.display = 'flex';
     modal.classList.remove('hidden');
-    console.log("✅ On-Off Ramp Modal opened with mode:", mode);
 }
 
 export function closeOnOffRampModal() {
@@ -186,9 +227,62 @@ export function closeOnOffRampModal() {
     }
 }
 
-export function buyFromExchange() {
-    alert("Redirecting to exchange partner...");
-    closeOnOffRampModal();
+// The sheet's main button: start a buy or sell, send a waiting sale, or close after a buy
+export async function buyFromExchange() {
+    if (!rampProvider) {
+        alert("Redirecting to exchange partner...");
+        closeOnOffRampModal();
+        return;
+    }
+    if (rampMode === 'buy-done' || rampMode === 'sell-done') return closeOnOffRampModal();
+    const mainBtn = document.querySelector('#on-off-ramp-modal button[onclick="buyFromExchange()"]');
+    if (mainBtn) mainBtn.disabled = true;
+    try {
+        if (rampMode === 'sell-send') return await sendWaitingSale(mainBtn);
+        if (!(await rampProvider.isOpen())) return rampMessage(`Buying and selling with ${rampProvider.name} opens soon.`);
+        rampMessage(`Opening ${rampProvider.name}…`);
+        const amount = document.getElementById('rampAmount')?.value;
+        const r = await rampProvider.start(rampSide(rampMode), amount);
+        if (!r.ok) rampMessage(r.message);
+    } finally {
+        if (mainBtn) mainBtn.disabled = false;
+    }
+}
+
+// Sell: build the transfer from the exchange's own order (through the server), then the wallet signs it
+async function sendWaitingSale(mainBtn) {
+    if (!rampSale) return closeOnOffRampModal();
+    if (!rampSale.prepared) {
+        rampMessage('Getting your sale from the exchange…');
+        const p = await rampProvider.prepareSale(rampSale.orderId);
+        if (!p.ok) return rampMessage(p.message);
+        rampSale.prepared = p;
+        if (mainBtn) mainBtn.textContent = `SEND ${p.amount} USDC`;
+        return rampMessage(`Check the amount, then tap Send. Your wallet asks you to approve ${p.amount} USDC to ${rampProvider.name}.`);
+    }
+    rampMessage('Waiting for your wallet…');
+    const sent = await rampProvider.sendSale(rampSale.prepared);
+    if (!sent.ok) {
+        rampSale.prepared = null;   // build a fresh one next tap (a new network fee window)
+        if (mainBtn) mainBtn.textContent = 'SEND USDC';
+        return rampMessage(sent.message);
+    }
+    rampSale = null;
+    rampMode = 'sell-done';
+    if (mainBtn) mainBtn.textContent = 'DONE';
+    rampMessage(`Sent. ${rampProvider.name} pays the CAD to your bank once it sees the USDC arrive.`);
+}
+
+// On page load: when the exchange sent the person back, open the right step of the sheet
+export function resumeRamp() {
+    const back = rampProvider?.readReturn();
+    if (!back) return;
+    if (back.side === 'sell' && back.orderId) {
+        rampSale = { orderId: back.orderId, prepared: null };
+        openOnOffRampModal('sell-send');
+    } else if (back.side === 'buy') {
+        openOnOffRampModal('buy-done');
+    }
 }
 
 export function buyWithUSDC() {
