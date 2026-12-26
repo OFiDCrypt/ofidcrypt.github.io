@@ -51,7 +51,7 @@
 
   const CSS = `
 .gr-stage{position:fixed;inset:0;z-index:45;background:#05030c;overflow:hidden;color:${INK};font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.gr-camera{position:absolute;inset:0;transform-origin:50% 0;transform:scale(1.9);will-change:transform}
+.gr-camera{position:absolute;inset:0;transform-origin:50% 0;transform:translateY(18%) scale(1.9);will-change:transform}
 .gr-calm .gr-camera{transform:none}
 /* The spotlights, made to look like light (Madden, Dec 26: soft edges, haze and dust, light spill, breathing). The wrapper blurs what the cone
    inside it cuts out, so the beam's sides feather off instead of ending in a hard line; a wider, fainter halo sits round each beam; haze and
@@ -182,8 +182,8 @@
     // The camera is scaled while this is measured, so the card's place is worked back to the unscaled layout.
     let picY = 0.32, cardBox = { x: 0.2, y: 0.17, w: 0.6, h: 0.4 };   // the card's place on the unscaled screen, as fractions of it
     try {
-      const r = card.getBoundingClientRect(), s0 = reduced ? 1 : 1.9;
-      const top = r.top / s0, h = r.height / s0;
+      const r = card.getBoundingClientRect(), s0 = reduced ? 1 : 1.9, t0 = reduced ? 0 : 0.18 * vh;   // the camera's starting transform (CSS)
+      const top = (r.top - t0) / s0, h = r.height / s0;
       stage.style.setProperty('--gr-floor', `${Math.round(top + h + 6)}px`);
       picY = Math.min(0.6, Math.max(0.15, (top + h * 0.38) / vh));
       const left = (r.left - vw / 2) / s0 + vw / 2;   // the camera scales from the top middle
@@ -212,8 +212,8 @@
       anim(run, spotR, on, { ...P.spotRight, ease: 'linear' });
       anim(run, lampR, [{ opacity: 0.15 }, { opacity: 1 }], { ...P.spotRight, ease: 'steps(3)' });
       // the camera starts up in the lights, then zooms out and pans down to the card (face down, in the shade)
-      // (the camera scales from the top of the screen: scale(1.9) shows the lamps; translateY(t) scale(s) puts a point at y on screen at t + s * y)
-      anim(run, camera, [{ transform: 'translateY(0) scale(1.9)' }, { transform: 'translateY(-4%) scale(1.08)' }], { ...P.panDown, ease: 'cubic-bezier(.45,0,.2,1)' });
+      // (the camera scales from the top of the screen: translateY(18%) scale(1.9) shows the lamps above the card; translateY(t) scale(s) puts a point at y on screen at t + s * y)
+      anim(run, camera, [{ transform: 'translateY(18%) scale(1.9)' }, { transform: 'translateY(-4%) scale(1.08)' }], { ...P.panDown, ease: 'cubic-bezier(.45,0,.2,1)' });
       // flicker: the lights stutter, and each flash catches the card a little more
       const flick = [{ opacity: 0.8 }, { opacity: 0.1, offset: 0.15 }, { opacity: 0.95, offset: 0.3 }, { opacity: 0.2, offset: 0.45 }, { opacity: 1, offset: 0.62 }, { opacity: 0.35, offset: 0.75 }, { opacity: 1 }];
       anim(run, spotL, flick, { ...P.flicker, ease: 'linear' });
