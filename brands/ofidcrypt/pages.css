@@ -144,3 +144,8 @@ img.fade.is-loaded { opacity: 1; }
 .sequence-steps li.is-now b { color: var(--brand-strong); }
 @media (min-width: 900px) { .split .sequence { max-width: 420px; justify-self: center; } }
 @media (prefers-reduced-motion: reduce) { .sequence-stage img { transition: none; } }
+
+/* Concierge example listings: a picture beside its own words, one listing per row */
+.listing + .listing { margin-top: 28px; }
+.listing .media-portrait { width: min(100%, 340px); }
+.listing + .note { margin-top: 18px; }
