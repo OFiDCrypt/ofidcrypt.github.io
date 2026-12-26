@@ -10,6 +10,11 @@ export function createApi(_base, store) {
     const orders = new Map();
     const cadUsd = store.checkout.cadUsd || 0.73;
     return {
+        // One group of the store's own tokens: the demo doesn't ask the server
+        async tokens() {
+            await wait(150);
+            return { groups: [{ id: 'demo', label: 'Pay with', on: true, tokens: store.checkout.tokens.map((t) => ({ sym: t.sym, discountPct: t.discountPct || 0 })) }] };
+        },
         async prices() {
             await wait(250);
             return Object.fromEntries(Object.entries(SAMPLE_PRICES).map(([k, price]) => [k, { price, change24h: null }]));

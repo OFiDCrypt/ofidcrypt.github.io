@@ -24,6 +24,8 @@ export function createApi(base) {
         return body;
     }
     return {
+        // { groups: [{ id, label, on, tokens: [{ sym, mint, discountPct }] }] }: the checkout token list
+        tokens: () => call('/api/checkout/tokens'),
         // { SYM: { price (USD), change24h } }
         prices: () => call('/api/prices'),
         // { SYM: "1,234" } as text from the server; turned into numbers here
