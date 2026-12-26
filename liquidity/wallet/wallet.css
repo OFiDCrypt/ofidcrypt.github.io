@@ -294,7 +294,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .partner-mark.is-giddy { background: linear-gradient(135deg, var(--brand), var(--accent)); }
 .partner-mark.is-giddy img { padding: 8%; }
 #partnerOffer .partner { padding: 0; background: none; border: 0; }
-.partner .btn-primary:disabled { opacity: 0.5; cursor: default; } /* Coming soon, for a partner still to come */
+.panel .btn-primary:disabled { opacity: 0.5; cursor: default; } /* Coming soon, or a currency Sell for cash can't serve */
 /* A heading between two lines (the Connect sheet's three parts, each a .con-part) */
 .divider { display: flex; align-items: center; gap: 12px; margin-top: 6px; color: var(--ink-muted); font-size: 13px; text-align: center; }
 .con-part { display: grid; gap: 10px; }
