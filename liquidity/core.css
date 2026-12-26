@@ -17,10 +17,10 @@ body::before {
               var(--bg-image) center / cover no-repeat, var(--bg);
 }
 /* Desktop: the brand wallpaper is a phone-shaped picture and would be stretched, so wide screens keep the glows and ground colour only,
-   and the header gets a near-solid backing so page content never shows through it. */
+   and the header is solid so page content never shows through it. */
 @media (min-width: 900px) {
   body::before { --bg-image: none; }
-  html .header { background: color-mix(in srgb, var(--bg) 94%, transparent); }   /* html: wins over the .header rule further down */
+  html .header { background: var(--bg); }   /* solid (Madden: "Make it solid"); html: wins over the .header rule further down */
 }
 body.is-locked { overflow: hidden; }
 /* While a panel is open the page itself can't scroll or bounce either (an iPhone scrolls <html>, not <body>); core.js holds the finger */
