@@ -210,7 +210,9 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
   background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font: 700 14px/1 var(--font); text-decoration: none; scroll-snap-align: start;
 }
 .open-in-app:active { background: color-mix(in srgb, var(--brand) 30%, transparent); }
-.oi-tile { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--tint); color: #fff; font: 900 14px/1 var(--font); }
+.oi-logo, .oi-tile { width: 28px; height: 28px; border-radius: 8px; flex: none; }
+.oi-logo { object-fit: contain; }
+.oi-tile { display: grid; place-items: center; background: var(--brand); color: #fff; font: 900 14px/1 var(--font); }
 @media (prefers-reduced-motion: reduce) { .open-in > * { transform: none !important; } }
 .choices img { width: 28px; height: 28px; border-radius: 8px; }
 .choices span + span { font-size: 13px; font-weight: 500; color: var(--ink-muted); }
@@ -228,7 +230,11 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .signin-btn:hover { background: #1f1f21; }
 .signin-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .signin-btn svg { width: 20px; height: 20px; flex: none; }
-.divider { display: flex; align-items: center; gap: 12px; margin-top: 6px; color: var(--ink-muted); font-size: 13px; }
+/* A heading between two lines (the Connect sheet's three parts, each a .con-part) */
+.divider { display: flex; align-items: center; gap: 12px; margin-top: 6px; color: var(--ink-muted); font-size: 13px; text-align: center; }
+.con-part { display: grid; gap: 10px; }
+.con-part > .divider { margin-top: 0; }
+.con-part > .note.small { margin-top: -4px; }
 .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .panel .note.small { font-size: 13px; color: var(--ink-muted); text-align: center; }
 .details { display: grid; gap: 8px; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }

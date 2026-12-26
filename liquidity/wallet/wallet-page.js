@@ -126,9 +126,8 @@
   // Receive: share or copy the connected address (wallet.js's share button does the work)
   document.querySelector("[data-share]")?.addEventListener("click", (e) => {
     if (!window.connectedWallet) {
-      e.stopPropagation(); // keep wallet.js's outside-click handler from closing the menu at once
       say("Connect a wallet first");
-      window.toggleWalletDropdown();
+      window.openWalletMenu(); // slides out the Connect drawer
       return;
     }
     document.getElementById("shareWalletBtn").click();

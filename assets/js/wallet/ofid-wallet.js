@@ -178,7 +178,7 @@ const ofidWallet = {
     get canExportKey() { return isSignInWallet(active); },
     exportKey,
     openInAppLinks(pageUrl = window.location.href) {
-        return OPEN_IN_APP.map((w) => ({ name: w.name, tint: w.tint, url: w.link(pageUrl, window.location.origin) }));
+        return OPEN_IN_APP.map((w) => ({ name: w.name, logo: w.logo, url: w.link(pageUrl, window.location.origin) }));
     },
 };
 

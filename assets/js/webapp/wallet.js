@@ -44,8 +44,6 @@ function setWalletState(isConnected, publicKey = null, method = null) {
     const chevron = document.getElementById('chevron');
     const statusBar = document.getElementById('connectedStatus');
     const addrEl = document.getElementById('connectedAddress');
-    const connectOpt = document.getElementById('connectOption');
-    const createContainer = document.getElementById('createSignInContainer');
     const disconnectOpt = document.getElementById('disconnectOption');
 
     // New Get Started Container
@@ -67,8 +65,6 @@ function setWalletState(isConnected, publicKey = null, method = null) {
         if (statusBar) statusBar.classList.remove('hidden');
         if (addrEl) addrEl.innerText = short;
 
-        if (connectOpt) connectOpt.classList.add('hidden');
-        if (createContainer) createContainer.classList.add('hidden');
         if (disconnectOpt) disconnectOpt.classList.remove('hidden');
 
         // Hide "Get Started" button when connected
@@ -95,8 +91,6 @@ function setWalletState(isConnected, publicKey = null, method = null) {
         if (navBtn) navBtn.classList.remove('!bg-emerald-600', '!hover:bg-emerald-700');
         if (chevron) chevron.style.display = 'inline-block';
         if (statusBar) statusBar.classList.add('hidden');
-        if (connectOpt) connectOpt.classList.remove('hidden');
-        if (createContainer) createContainer.classList.remove('hidden');
 
         // Show "Get Started" button when disconnected
         if (getStartedContainer) getStartedContainer.classList.remove('hidden');
@@ -223,49 +217,16 @@ function isMobileDevice() {
     return /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 }
 
-// ====================== UNIVERSAL WALLET TOGGLE ======================
-window.toggleWalletDropdown = function () {
-    const dropdown = document.getElementById('walletDropdown');
-    const chevron = document.getElementById('chevron');
-
-    // 1. Toggle visibility
-    if (dropdown) {
-        dropdown.classList.toggle('hidden');
-    }
-
-    // 2. Rotate chevron (only exists on upper button)
-    if (chevron) {
-        chevron.classList.toggle('rotate-180');
-    }
-
-    // 3. Close the swap sheet if it is open
+// ====================== WALLET BUTTON ======================
+// Add wallet (header), Get started and Receive with no wallet: slide out the Connect drawer.
+// With a wallet connected, the header button opens its small menu instead (Export my key, Disconnect).
+// Bound once, in the page set-up at the bottom of this file.
+window.openWalletMenu = function () {
     state.swapSheet?.close();
+    if (!state.connectedWallet) { openCreateSignInModal(); return; }
+    document.getElementById('walletDropdown')?.classList.toggle('hidden');
+    document.getElementById('chevron')?.classList.toggle('rotate-180');
 };
-
-// ====================== BIND BOTH BUTTONS ======================
-document.addEventListener('DOMContentLoaded', () => {
-    const addBtn = document.getElementById('addWalletBtn');
-    const getStartedBtn = document.getElementById('getStartedBtn');
-
-    if (addBtn) {
-        addBtn.onclick = null;
-        addBtn.removeEventListener('click', window.toggleWalletDropdown);
-        addBtn.addEventListener('click', window.toggleWalletDropdown);
-    }
-
-    if (getStartedBtn) {
-        getStartedBtn.onclick = null;
-        getStartedBtn.removeEventListener('click', window.toggleWalletDropdown);
-        getStartedBtn.addEventListener('click', window.toggleWalletDropdown);
-
-        // Ensure state is checked immediately
-        if (window.connectedWallet) {
-            getStartedBtn.parentElement.classList.add('hidden');
-        }
-    }
-
-    console.log("Wallet buttons bound and visibility synced.");
-});
 
 // ====================== CONNECT / GET A WALLET MODAL ======================
 // Uses the modal that used to hold Google/Apple sign-in. Lists wallets found in this
@@ -314,6 +275,13 @@ function renderWalletChoices() {
         }
     }
 
+    // The first part shows only with a wallet (or the phone's Wallet apps row) to offer; without it the
+    // sign-in heading is the sheet's first line, so it loses its "or"
+    const hasWalletPart = Boolean(list?.children.length);
+    document.getElementById('wallet-part')?.classList.toggle('hidden', !hasWalletPart);
+    const signInH = document.getElementById('signInH');
+    if (signInH) signInH.textContent = hasWalletPart ? "or sign in and we'll make you one" : "Sign in and we'll make you one";
+
     // No wallet app: sign in with Google or email (SIGN_IN in assets/js/wallet/config.js)
     const signInList = document.getElementById('sign-in-list');
     if (signInList) {
@@ -326,7 +294,7 @@ function renderWalletChoices() {
             btn.onclick = () => signInWallet(m.id);
             signInList.appendChild(btn);
         });
-        signInList.classList.toggle('hidden', !ofidWallet.signInMethods.length);
+        document.getElementById('sign-in-part')?.classList.toggle('hidden', !ofidWallet.signInMethods.length);
     }
 
     if (getList) {
@@ -765,17 +733,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 250);
     };
 
-    // ====================== ADD WALLET BUTTON LISTENER ======================
-    const addBtn = document.getElementById('addWalletBtn');
-    if (addBtn) {
-        addBtn.addEventListener('click', toggleWalletDropdown);
-    }
-
-    // ====================== GET STARTED BUTTON (New) ======================
-    const getStartedBtn = document.getElementById('getStartedBtn');
-    if (getStartedBtn) {
-        getStartedBtn.addEventListener('click', toggleWalletDropdown);
-    }
+    // ====================== ADD WALLET AND GET STARTED ======================
+    document.getElementById('addWalletBtn')?.addEventListener('click', window.openWalletMenu);
+    document.getElementById('getStartedBtn')?.addEventListener('click', window.openWalletMenu);
 
     if (isWalletPage) {
         fetchExchangeRates();

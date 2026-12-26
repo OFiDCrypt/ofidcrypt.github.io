@@ -24,13 +24,14 @@ export const GET_A_WALLET = [
 
 // On a phone with no wallet in the browser, offer to reopen this page inside a wallet app's own browser,
 // where that app's wallet shows as installed. Each link is the app's own "browse" deep link
-// (docs.solflare.com, docs.backpack.app and docs.phantom.com, deeplinks > browse). tint colours the letter
-// tile on the Connect sheet's Wallet apps row (liquidity/wallet/open-in-row.js). Listed in the order shown.
+// (docs.solflare.com, docs.backpack.app and docs.phantom.com, deeplinks > browse). logo is the wallet's own icon,
+// as each wallet gave it to the Solana Wallet Adapter (assets/images/wallets/). Shown in this order on the
+// Connect sheet's Wallet apps row (liquidity/wallet/open-in-row.js).
 const browseLink = (base) => (pageUrl, refUrl) => `${base}/${encodeURIComponent(pageUrl)}?ref=${encodeURIComponent(refUrl)}`;
 export const OPEN_IN_APP = [
-    { name: 'Solflare', tint: '#fc7227', link: browseLink('https://solflare.com/ul/v1/browse') },
-    { name: 'Backpack', tint: '#e33e3f', link: browseLink('https://backpack.app/ul/v1/browse') },
-    { name: 'Phantom', tint: '#ab9ff2', link: browseLink('https://phantom.com/ul/browse') },
+    { name: 'Solflare', logo: '/assets/images/wallets/solflare.svg', link: browseLink('https://solflare.com/ul/v1/browse') },
+    { name: 'Backpack', logo: '/assets/images/wallets/backpack.png', link: browseLink('https://backpack.app/ul/v1/browse') },
+    { name: 'Phantom', logo: '/assets/images/wallets/phantom.svg', link: browseLink('https://phantom.com/ul/browse') },
 ];
 
 // Sign in with Google, Apple or email (Privy, until the Kinnected swap). People get a Solana

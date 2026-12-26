@@ -4,7 +4,8 @@
 /* Page side margin. Matches the lower nav's 18px corner radius, so on a phone the edges of page content line up
    with panels that slide out of the nav (they start where its corners stop curving, as in the Trip Sheet). */
 :root { --gutter: 18px; }
-html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+/* No grey or blue box flashing over what a finger taps (phones); buttons show their own pressed look */
+html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font: 16px/1.6 var(--font); overflow-x: clip;
