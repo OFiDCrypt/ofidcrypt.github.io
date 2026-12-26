@@ -192,7 +192,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .open-in[data-open="true"] .open-in-strip,
 .open-in[data-open="false"] .open-in-main { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 /* Closed, the button keeps the brand edge; open, the strip's edge stays the Back button's colour, even while an app is focused */
-.open-in-main::before { border-color: var(--brand); }
+.open-in .open-in-main::before { border-color: var(--brand); }
 .open-in-strip .hug-box:focus-within::before { background: var(--line); }
 /* The strip fills the box's inside up to its curved, leaning right end and is cut to that shape (--hug-fill), so the apps
    slide out from behind Back with no square corner. The spacer lets the last app scroll clear of the curve. */
