@@ -1,0 +1,219 @@
+/**
+ * The gifted card reveal (Madden, Dec 25: "dramatic spotlight zoom top left spotlight switch on, right spotlight zoom switch on pan down card
+ * shaded behind light flicker and turn reveal with prowess for gifted cards ... picture close up, quick zoom out reveal"; "Full screen and end
+ * by zooming in to your card message"). Full screen, plain DOM and the Web Animations API (no Phaser, so it plays over the home screen in the
+ * web game and in the store apps alike):
+ *
+ *   1. dark stage                     5. the lights flicker, the card comes out of the shade
+ *   2. top left spotlight switches on 6. the card turns over with a lift, a burst of sparks and gold rays
+ *   3. top right spotlight on          7. a quick close-up on the picture, then a fast zoom out to the whole card,
+ *   4. the camera zooms out and pans      with the NEW CARD! letter tiles and the holo strip's light pass
+ *      down to the card, face down     8. the end: a push in on the card and the gift message, with COLLECT and LATER
+ *      and shaded behind the lights
+ *
+ * The build-up follows the feel of a sports-card pack opening (Madden: "think like fifa football card reveals"), drawn all in Blinko's own look:
+ * before the turn a glow in the card's rarity colour swells behind it and beams of that colour shoot up, so the player can guess how good
+ * it is a moment before they see it (gold for an Original, purple for rare, teal for uncommon, silver-blue for common).
+ *
+ * A tap during 1 to 7 skips to the end. "Motion effects" off in Settings or the phone's reduce-motion setting (GB.Motion) plays a calm
+ * version: the lights fade up, the card cross-fades from its back to its face, then the end. The stickers are the game's own: the NEW CARD!
+ * letter tiles of the round's reveal (view/newCardStrip.js, drawn here in the same navy foam) and the holo strip's light (view/holoStrip.js).
+ *
+ *   GB.GiftReveal.show({ face, back, name, message, from, isNew, holoY, rarity, ok, later, reduced }) -> Promise<boolean>  true on COLLECT
+ *   GB.GiftReveal.PLAN   the timeline (ms from the start), the one place to change the pacing
+ *
+ * src/cardGifts.js uses it when CONFIG.gifts.reveal is on and the page has a document; otherwise it keeps the plain gift window.
+ */
+(function (GB) {
+  'use strict';
+
+  // The timeline, in ms from the start. Each step starts at `at` and lasts `ms`.
+  const PLAN = Object.freeze({
+    spotLeft: { at: 250, ms: 420 },     // switches on with a stutter
+    spotRight: { at: 900, ms: 420 },
+    panDown: { at: 1250, ms: 1050 },    // from up in the lights, down to the card
+    flicker: { at: 2350, ms: 650 },     // the lights flicker and the card comes out of the shade
+    turn: { at: 3000, ms: 800 },        // the card turns over; sparks at the halfway point
+    closeUp: { at: 3850, ms: 300 },     // a quick push in on the picture
+    zoomOut: { at: 4250, ms: 380 },     // and a fast zoom out to the whole card, tiles and holo light
+    end: { at: 4900, ms: 650 },         // the card and the message, with the buttons
+  });
+  const CALM = Object.freeze({ lights: { at: 0, ms: 500 }, face: { at: 400, ms: 500 }, end: { at: 900, ms: 400 } });
+  const NAVY = '#1b1437', GOLD = '#f5c242', PINK = '#d6249f', INK = '#fff', MUTED = '#b9add9';
+  // The build-up's colour per rarity ('original' for the Originals collection).
+  const GLOW = Object.freeze({ common: '#9fc4ff', uncommon: '#4fe0c2', rare: '#b07cff', epic: '#ff6ad5', original: '#f5c242' });
+  const ART = { w: 750, h: 1050 }, HOLO = { x: 152, w: 276, h: 65 };   // the holo panel on the face art (view/holoStrip.js); its top is the card's holoY
+
+  const CSS = `
+.gr-stage{position:fixed;inset:0;z-index:45;background:#05030c;overflow:hidden;color:${INK};font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.gr-camera{position:absolute;inset:0;transform-origin:50% 40%;will-change:transform}
+.gr-spot{position:absolute;top:-4%;width:120%;height:110%;pointer-events:none;opacity:0;mix-blend-mode:screen;filter:blur(7px)}
+.gr-spot.l{left:-10%;clip-path:polygon(4% 0,16% 0,66% 74%,34% 78%);background:linear-gradient(152deg,rgba(255,244,214,.75),rgba(255,226,160,.25) 55%,rgba(255,226,160,0) 85%)}
+.gr-spot.r{right:-10%;clip-path:polygon(84% 0,96% 0,66% 78%,34% 74%);background:linear-gradient(-152deg,rgba(255,244,214,.75),rgba(255,226,160,.25) 55%,rgba(255,226,160,0) 85%)}
+.gr-lamp{position:absolute;top:1.5%;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fffbe8 0,#ffd97a 45%,rgba(255,200,90,0) 72%);opacity:.15;pointer-events:none}
+.gr-lamp.l{left:6%}.gr-lamp.r{right:6%}
+.gr-pool{position:absolute;left:50%;top:var(--gr-floor);width:min(90vw,560px);height:12vh;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,230,170,.35),rgba(255,230,170,0) 70%);opacity:0;pointer-events:none}
+.gr-col{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));box-sizing:border-box}
+.gr-head{text-align:center;opacity:0;margin-bottom:10px}
+.gr-head b{display:block;color:${GOLD};font-size:21px;letter-spacing:.06em}
+.gr-head span{color:${MUTED};font-size:13px}
+.gr-card{position:relative;width:var(--gr-w);aspect-ratio:5/7;perspective:1100px;flex:none}
+.gr-flip{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform,filter}
+.gr-flip img{position:absolute;inset:0;width:100%;height:100%;border-radius:6%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.gr-flip img.face{transform:rotateY(180deg)}
+.gr-holo{position:absolute;overflow:hidden;border-radius:6px;pointer-events:none;mix-blend-mode:screen;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.gr-holo i{position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,rgba(255,120,220,0),rgba(255,140,230,.55),rgba(120,200,255,.6),rgba(140,255,190,.5),rgba(140,255,190,0));transform:skewX(-18deg)}
+.gr-glow{position:absolute;left:50%;top:50%;width:190%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.4);border-radius:50%;background:radial-gradient(circle,var(--gr-c) 0,color-mix(in srgb,var(--gr-c) 35%,transparent) 32%,transparent 66%);opacity:0;pointer-events:none;mix-blend-mode:screen}
+.gr-beam{position:absolute;bottom:40%;width:9%;height:140vh;transform-origin:50% 100%;background:linear-gradient(to top,var(--gr-c),color-mix(in srgb,var(--gr-c) 30%,transparent) 50%,transparent);filter:blur(3px);opacity:0;pointer-events:none;mix-blend-mode:screen}
+.gr-rays{position:absolute;left:50%;top:50%;width:260%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(245,194,66,.32) 0 6deg,rgba(245,194,66,0) 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%);opacity:0;pointer-events:none}
+.gr-spark{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff6cf;box-shadow:0 0 8px 2px ${GOLD};opacity:0;pointer-events:none}
+.gr-name{margin-top:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:0}
+.gr-tiles{display:flex;gap:3px;margin-top:8px;padding:5px;border-radius:8px;background:#141033;box-shadow:inset 0 2px 5px rgba(0,0,0,.6);opacity:0}
+.gr-tiles span{width:22px;height:30px;border-radius:4px;display:grid;place-items:center;font:800 17px system-ui,sans-serif;color:${NAVY};background:linear-gradient(#fff3c4,${GOLD});backface-visibility:hidden}
+.gr-tiles span.gap{background:transparent}
+.gr-msg{margin-top:12px;width:min(88vw,420px);box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#241a47;border:2px solid rgba(245,194,66,.45);white-space:pre-line;overflow-wrap:anywhere;max-height:24vh;overflow-y:auto;opacity:0}
+.gr-btns{display:flex;gap:10px;margin-top:14px;width:min(88vw,420px);opacity:0}
+.gr-btns button{flex:1;min-height:50px;border-radius:999px;border:3px solid ${GOLD};font:800 16px system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.gr-btns .later{background:transparent;color:${GOLD}}.gr-btns .collect{background:${PINK};color:#fff}
+.gr-btns button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.gr-skip{position:absolute;right:14px;bottom:max(14px,env(safe-area-inset-bottom));color:${MUTED};font-size:12px;opacity:.7;pointer-events:none}
+`;
+
+  /** One animation on an element; returns it (finished with .finished, skipped with .finish()). */
+  function anim(list, el, frames, { at = 0, ms = 300, ease = 'cubic-bezier(.2,.8,.2,1)' } = {}) {
+    if (!el || typeof el.animate !== 'function') return null;
+    const a = el.animate(frames, { duration: Math.max(1, ms), delay: at, easing: ease, fill: 'both' });
+    list.push(a);
+    return a;
+  }
+
+  function show(o = {}) {
+    const doc = globalThis.document;
+    if (!doc || !doc.body) return Promise.resolve(null);   // no page: the caller falls back to the plain window
+    const reduced = o.reduced !== undefined ? !!o.reduced : !!(GB.Motion && !GB.Motion.enabled(o.settings || {}));
+    if (!doc.getElementById('gr-style')) { const s = doc.createElement('style'); s.id = 'gr-style'; s.textContent = CSS; doc.head.appendChild(s); }
+    const el = (tag, cls, parent, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+
+    // ---- the stage ----
+    const stage = el('div', 'gr-stage', null);
+    stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-modal', 'true'); stage.setAttribute('aria-label', `${o.title || 'A gift for you'}: ${o.name || 'a card'}`);
+    const vw = globalThis.innerWidth || 390, vh = globalThis.innerHeight || 844;
+    const w = Math.round(Math.min(vw * 0.62, vh * 0.36, 300));
+    stage.style.setProperty('--gr-w', `${w}px`);
+    const camera = el('div', 'gr-camera', stage);
+    const lampL = el('div', 'gr-lamp l', camera), lampR = el('div', 'gr-lamp r', camera);
+    const spotL = el('div', 'gr-spot l', camera), spotR = el('div', 'gr-spot r', camera);
+    const col = el('div', 'gr-col', camera);
+    const head = el('div', 'gr-head', col);
+    el('b', null, head, o.title || 'A GIFT FOR YOU'); el('span', null, head, o.from || 'From Giddy\u2019s');
+    const card = el('div', 'gr-card', col);
+    stage.style.setProperty('--gr-c', GLOW[o.rarity] || GLOW.rare);
+    const glow = el('div', 'gr-glow', card);
+    const beams = reduced ? [] : [-34, -16, 0, 16, 34].map((deg, i) => { const b = el('div', 'gr-beam', card); b.style.left = `${45.5 + (i - 2) * 9}%`; b.style.transform = `rotate(${deg}deg) scaleY(0)`; b.dataset.deg = deg; return b; });
+    const rays = el('div', 'gr-rays', card);
+    const flip = el('div', 'gr-flip', card);
+    const back = el('img', 'back', flip); back.alt = ''; if (o.back) back.src = o.back;
+    const face = el('img', 'face', flip); face.alt = o.name ? `${o.name} card` : ''; if (o.face) face.src = o.face;
+    face.addEventListener('error', () => { face.style.visibility = 'hidden'; });
+    const holo = el('div', 'gr-holo', flip); el('i', null, holo);
+    const hy = Number(o.holoY) || 924;   // the holo panel's place on the face, in the art's units, mirrored because the face is turned
+    Object.assign(holo.style, { left: `${((ART.w - HOLO.x - HOLO.w) / ART.w) * 100}%`, top: `${(hy / ART.h) * 100}%`, width: `${(HOLO.w / ART.w) * 100}%`, height: `${(HOLO.h / ART.h) * 100}%` });
+    holo.style.transform = 'rotateY(180deg)';
+    const sparks = Array.from({ length: reduced ? 0 : 16 }, () => el('div', 'gr-spark', card));
+    const nameEl = el('div', 'gr-name', col, o.name || '');
+    const tiles = o.isNew === false ? null : el('div', 'gr-tiles', col);
+    if (tiles) for (const ch of 'NEW CARD!') { const t = el('span', ch === ' ' ? 'gap' : '', tiles, ch === ' ' ? '' : ch); t.setAttribute('aria-hidden', 'true'); }
+    if (tiles) tiles.setAttribute('aria-label', 'New card');
+    const msg = el('div', 'gr-msg', col, o.message || ''); if (!o.message) msg.style.display = 'none';
+    const btns = el('div', 'gr-btns', col);
+    const later = el('button', 'later', btns, o.later || 'LATER'); later.type = 'button';
+    const collect = el('button', 'collect', btns, o.ok || 'COLLECT'); collect.type = 'button';
+    const pool = el('div', 'gr-pool', camera);
+    const hint = reduced ? null : el('div', 'gr-skip', stage, 'Tap to skip');
+    doc.body.appendChild(stage);
+    // the floor light sits under the card wherever the layout put it
+    try { const r = card.getBoundingClientRect(); stage.style.setProperty('--gr-floor', `${Math.round(r.bottom + 6)}px`); } catch (e) { /* no layout: stays off */ }
+
+    // ---- the timeline ----
+    const run = [], endRun = [];
+    const P = PLAN;
+    let ended = false;
+    if (reduced) {
+      anim(run, spotL, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
+      anim(run, spotR, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
+      anim(run, back, [{ opacity: 1 }, { opacity: 0 }], CALM.face);
+      face.style.transform = 'none';
+      anim(run, face, [{ opacity: 0 }, { opacity: 1 }], CALM.face);
+      anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], CALM.lights);
+      anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1)' }], CALM.face);
+    } else {
+      const on = [{ opacity: 0 }, { opacity: 0.9, offset: 0.12 }, { opacity: 0.15, offset: 0.24 }, { opacity: 0.85, offset: 0.4 }, { opacity: 0.3, offset: 0.52 }, { opacity: 0.8 }];
+      anim(run, spotL, on, { ...P.spotLeft, ease: 'linear' });
+      anim(run, lampL, [{ opacity: 0.15 }, { opacity: 1 }], { ...P.spotLeft, ease: 'steps(3)' });
+      anim(run, spotR, on, { ...P.spotRight, ease: 'linear' });
+      anim(run, lampR, [{ opacity: 0.15 }, { opacity: 1 }], { ...P.spotRight, ease: 'steps(3)' });
+      // the camera starts up in the lights, then zooms out and pans down to the card (face down, in the shade)
+      anim(run, camera, [{ transform: 'translateY(38%) scale(1.9)' }, { transform: 'translateY(38%) scale(1.9)', offset: 0.001 }, { transform: 'translateY(0) scale(1.08)' }], { ...P.panDown, ease: 'cubic-bezier(.45,0,.2,1)' });
+      anim(run, flip, [{ filter: 'brightness(.18)' }, { filter: 'brightness(.18)' }], { at: 0, ms: P.flicker.at });
+      // flicker: the lights stutter, and each flash catches the card a little more
+      const flick = [{ opacity: 0.8 }, { opacity: 0.1, offset: 0.15 }, { opacity: 0.95, offset: 0.3 }, { opacity: 0.2, offset: 0.45 }, { opacity: 1, offset: 0.62 }, { opacity: 0.35, offset: 0.75 }, { opacity: 1 }];
+      anim(run, spotL, flick, { ...P.flicker, ease: 'linear' });
+      anim(run, spotR, flick, { ...P.flicker, ease: 'linear' });
+      anim(run, flip, [{ filter: 'brightness(.18)' }, { filter: 'brightness(.7)', offset: 0.3 }, { filter: 'brightness(.3)', offset: 0.45 }, { filter: 'brightness(1)' }], { ...P.flicker, ease: 'linear' });
+      anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], P.flicker);
+      // the build-up: the rarity glow swells behind the card, then the beams shoot up just before the turn
+      anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' }, { opacity: 0.55, transform: 'translate(-50%,-50%) scale(.8)', offset: 0.6 }, { opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' }], { at: P.flicker.at + 150, ms: P.turn.at - P.flicker.at, ease: 'ease-in' });
+      beams.forEach((b, i) => anim(run, b, [{ opacity: 0, transform: `rotate(${b.dataset.deg}deg) scaleY(0)` }, { opacity: 0.85, transform: `rotate(${b.dataset.deg}deg) scaleY(1)`, offset: 0.35 }, { opacity: 0, transform: `rotate(${b.dataset.deg}deg) scaleY(1)` }], { at: P.turn.at - 260 + Math.abs(i - 2) * 45, ms: 1100, ease: 'cubic-bezier(.2,.9,.3,1)' }));
+      anim(run, glow, [{ opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1.15)' }], { at: P.turn.at + P.turn.ms, ms: 900, ease: 'ease-out' });
+      // the turn, with a lift; the face shows at the halfway point, where the sparks and the rays go off
+      anim(run, flip, [{ transform: 'rotateY(0) translateZ(0) scale(1)' }, { transform: 'rotateY(100deg) translateZ(60px) scale(1.12)', offset: 0.55 }, { transform: 'rotateY(180deg) translateZ(0) scale(1)' }], { ...P.turn, ease: 'cubic-bezier(.5,0,.25,1.25)' });
+      const half = P.turn.at + P.turn.ms * 0.5;
+      anim(run, rays, [{ opacity: 0, transform: 'translate(-50%,-50%) rotate(0deg)' }, { opacity: 1, offset: 0.2 }, { opacity: 0, transform: 'translate(-50%,-50%) rotate(40deg)' }], { at: half, ms: 1500, ease: 'ease-out' });
+      sparks.forEach((s, i) => {
+        const a = (i / sparks.length) * Math.PI * 2, d = w * (0.75 + (i % 3) * 0.22);
+        anim(run, s, [{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.3)` }], { at: half + (i % 4) * 25, ms: 700, ease: 'cubic-bezier(.1,.7,.3,1)' });
+      });
+      // a quick close-up on the picture, then a fast zoom out to the whole card
+      anim(run, camera, [{ transform: 'translateY(0) scale(1.08)' }, { transform: 'translateY(22%) scale(2.5)' }], { ...P.closeUp, ease: 'cubic-bezier(.6,0,.4,1)' });
+      anim(run, camera, [{ transform: 'translateY(22%) scale(2.5)' }, { transform: 'translateY(0) scale(1.08)' }], { ...P.zoomOut, ease: 'cubic-bezier(.2,.9,.25,1.15)' });
+      anim(run, holo.firstChild, [{ left: '-60%' }, { left: '130%' }], { at: P.zoomOut.at + 150, ms: 900, ease: 'ease-in-out' });
+      anim(run, nameEl, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { at: P.zoomOut.at + 150, ms: 300 });
+      if (tiles) {
+        anim(run, tiles, [{ opacity: 0, transform: 'rotateX(90deg)' }, { opacity: 1, transform: 'none' }], { at: P.zoomOut.at + 200, ms: 190 });
+        [...tiles.children].forEach((t, i) => anim(run, t, [{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0)' }], { at: P.zoomOut.at + 380 + i * 60, ms: 170 }));
+      }
+      if (hint) anim(run, hint, [{ opacity: 0.7 }, { opacity: 0.7 }, { opacity: 0 }], { at: 0, ms: P.end.at });
+    }
+
+    // the end: a push in on the card and the message, with the buttons (also where a skip lands)
+    function toEnd() {
+      if (ended) return; ended = true;
+      run.forEach(a => { try { a.finish(); } catch (e) { /* already done */ } });
+      const E = reduced ? { at: 0, ms: CALM.end.ms } : { at: 0, ms: P.end.ms };
+      if (!reduced) anim(endRun, camera, [{ transform: 'translateY(0) scale(1.08)' }, { transform: 'translateY(0) scale(1)' }], { ...E, ease: 'cubic-bezier(.2,.8,.2,1)' });
+      if (reduced) { anim(endRun, nameEl, [{ opacity: 0 }, { opacity: 1 }], E); if (tiles) anim(endRun, tiles, [{ opacity: 0 }, { opacity: 1 }], E); }
+      [head, msg, btns].forEach((x, i) => anim(endRun, x, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { at: reduced ? 0 : 120 * i, ms: E.ms }));
+      if (hint) hint.remove();
+      setTimeout(() => { try { collect.focus({ preventScroll: true }); } catch (e) { /* no focus */ } }, E.ms);
+    }
+    const lastAt = reduced ? CALM.end.at : P.end.at;
+    const timer = setTimeout(toEnd, lastAt);
+    stage.addEventListener('click', e => { if (!ended && !btns.contains(e.target)) { clearTimeout(timer); toEnd(); } });
+
+    return new Promise(resolve => {
+      const done = yes => {
+        clearTimeout(timer);
+        const fade = stage.animate ? stage.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }) : null;
+        const gone = () => { stage.remove(); resolve(yes); };
+        if (fade && fade.finished) fade.finished.then(gone, gone); else gone();
+        doc.removeEventListener('keydown', key);
+      };
+      const key = e => { if (e.key === 'Escape') { if (!ended) toEnd(); else done(false); } };
+      doc.addEventListener('keydown', key);
+      collect.addEventListener('click', e => { e.stopPropagation(); if (ended) done(true); });
+      later.addEventListener('click', e => { e.stopPropagation(); if (ended) done(false); });
+    });
+  }
+
+  GB.GiftReveal = { show, PLAN, CALM, GLOW };
+})(globalThis.GBlinko = globalThis.GBlinko || {});

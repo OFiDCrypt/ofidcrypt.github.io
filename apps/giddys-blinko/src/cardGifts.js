@@ -7,6 +7,8 @@
  *
  * GB.CardGifts.create({ request, ui, whenHome, apply, now }) -> { take(me) }: engineHost.js calls take() each time the account arrives.
  * ui.gift (engineHost domUi) draws the window with the card's picture; a ui without it gets a plain confirm with the same words.
+ * With CONFIG.gifts.reveal on and a page to draw on, the full-screen reveal (src/giftReveal.js) plays instead, ending on the card, the message
+ * and the same COLLECT and LATER.
  */
 (function (GB) {
   'use strict';
@@ -31,6 +33,18 @@
     return local || (typeof gift.image === 'string' && /^https:\/\//.test(gift.image) ? gift.image : null);
   }
 
+  /** The player's settings on this phone (Motion effects off plays the reveal's calm version). */
+  const settingsNow = () => { try { return GB.Storage && GB.Storage.getSettings ? GB.Storage.getSettings() : {}; } catch (e) { return {}; } };
+
+  /** The card's back, rarity and holo place for the reveal: the Originals have their own back and a gold build-up. */
+  function revealLook(gift) {
+    const c = (GB.CONFIG && GB.CONFIG.card) || {};
+    const kind = [].concat(c.kinds || [], c.walletKinds || []).find(k => k.id === gift.card) || {};
+    const original = kind.collection === 'originals' || gift.collection === 'originals';
+    return { back: original ? 'assets/cards/originals/originals-back.webp' : ((GB.sharedImages && GB.sharedImages.cardBack) || 'assets/cards/back.webp'),
+      rarity: original ? 'original' : (kind.rarity || gift.rarity || 'rare'), holoY: kind.holoY };
+  }
+
   function create({ request, ui, whenHome, apply }) {
     const asked = new Set();   // gifts already opened since Blinko started: LATER means next start, not the next account refresh
     let chain = Promise.resolve();   // one gift window at a time
@@ -38,7 +52,9 @@
     async function open(gift) {
       const name = String(gift.name || 'A card');
       const spec = { title: WORDS.title, lead: WORDS.from, imageUrl: pictureOf(gift), alt: `${name} card`, name, body: String(gift.message || ''), ok: WORDS.ok, cancel: WORDS.later };
-      const yes = typeof ui.gift === 'function' ? await ui.gift(spec) : await ui.confirm({ title: `${WORDS.title}: ${name.toUpperCase()}`, body: spec.body, ok: spec.ok, cancel: spec.cancel });
+      const reveal = GB.GiftReveal && (GB.CONFIG.gifts || {}).reveal === true && typeof document !== 'undefined';
+      const yes = reveal ? await GB.GiftReveal.show(Object.assign({ face: spec.imageUrl, name, message: spec.body, from: WORDS.from, isNew: gift.isNew !== false, ok: spec.ok, later: spec.cancel, settings: settingsNow() }, revealLook(gift)))
+        : typeof ui.gift === 'function' ? await ui.gift(spec) : await ui.confirm({ title: `${WORDS.title}: ${name.toUpperCase()}`, body: spec.body, ok: spec.ok, cancel: spec.cancel });
       if (!yes) return 'later';
       let r;
       try { r = await request('POST', `/v1/me/gifts/${encodeURIComponent(gift.id)}/collect`, {}); }
@@ -56,8 +72,11 @@
     /** Called with every /v1/me answer: queues a gift window for each new gift, over the home screen. */
     function take(m) {
       const list = m && Array.isArray(m.gifts) ? m.gifts.filter(g => g && typeof g.id === 'string' && !asked.has(g.id)) : [];
+      const have = (m.games && m.games.blinko && m.games.blinko.cards) || {};
+      const held = new Set([].concat(m.walletCards || [], (m.awardCards || []).map(a => a && a.card)));
       list.forEach(g => {
         asked.add(g.id);
+        g = Object.assign({ isNew: !((+have[g.card] || 0) > 0 || held.has(g.card)) }, g);   // NEW CARD! only for a card they don't have yet
         chain = chain.then(() => new Promise(done => whenHome(() => open(g).then(done, done))));
       });
       return list.length;
@@ -66,5 +85,5 @@
     return { take, WORDS };
   }
 
-  GB.CardGifts = { create, pictureOf, WORDS };
+  GB.CardGifts = { create, pictureOf, revealLook, WORDS };
 })(globalThis.GBlinko = globalThis.GBlinko || {});

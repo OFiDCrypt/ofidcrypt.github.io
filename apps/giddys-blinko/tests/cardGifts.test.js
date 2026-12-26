@@ -8,8 +8,9 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.join(__dirname, '..');
-['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/cardGifts.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/giftReveal.js', 'src/cardGifts.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 const GB = globalThis.GBlinko;
+GB.CONFIG.gifts = { reveal: false };   // the plain window here; the reveal's own tests switch it on
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
 
 const GIFT = { id: 'g1', card: 'hero-giddy', name: 'Giddy', message: 'Merry Christmas!\nLove, Giddy', award: false, image: 'https://media.giddys.ca/giddys/collectibles/heroes/giddy.webp' };
@@ -116,4 +117,28 @@ test('in the game: the engine host opens a waiting gift once the account arrives
   assert.ok(calls.includes('POST /v1/me/gifts/g1/collect'));
   await host.api.refreshMe(); homes.splice(0).forEach(fn => fn()); await settle();
   assert.equal(shown.filter(x => x[0] === 'gift').length, 1, 'once only');
+});
+
+test('the reveal\'s timeline runs in order, and with no page to draw on it hands back to the plain window', async () => {
+  const P = GB.GiftReveal.PLAN, order = ['spotLeft', 'spotRight', 'panDown', 'flicker', 'turn', 'closeUp', 'zoomOut', 'end'];
+  order.slice(1).forEach((k, i) => assert.ok(P[k].at >= P[order[i]].at + P[order[i]].ms * 0.3, `${k} after ${order[i]}`));
+  assert.ok(P.end.at < 6000, 'the whole build-up stays under 6 seconds');
+  assert.ok(GB.GiftReveal.CALM.end.at <= 1000, 'the calm version is short');
+  assert.equal(await GB.GiftReveal.show({ name: 'Giddy' }), null);
+  assert.equal(GB.GiftReveal.GLOW.original, '#f5c242');
+});
+
+test('with the reveal on, a gift plays it with the right back, rarity colour and NEW CARD! only for a card not owned yet', async () => {
+  const seen = [];
+  const real = GB.GiftReveal.show;
+  GB.CONFIG.gifts = { reveal: true }; globalThis.document = {};
+  GB.GiftReveal.show = async o => { seen.push(o); return true; };
+  try {
+    const ui = { show: async () => true, confirm: async () => true };
+    const gifts = GB.CardGifts.create({ request: async () => ({ collected: {} }), ui, whenHome: fn => fn(), apply: () => {} });
+    gifts.take({ games: { blinko: { cards: { 'hero-giddy': 2 } } }, gifts: [GIFT, { id: 'g9', card: 'golden-giddy', name: 'Golden Giddy', message: 'For you' }] });
+    await settle();
+    assert.deepEqual(seen.map(o => [o.name, o.rarity, o.isNew, o.back]), [['Giddy', 'rare', false, 'assets/cards/back.webp'], ['Golden Giddy', 'original', true, 'assets/cards/originals/originals-back.webp']]);
+    assert.equal(seen[0].message, GIFT.message); assert.equal(seen[0].ok, 'COLLECT'); assert.equal(seen[1].holoY, 888);
+  } finally { GB.GiftReveal.show = real; GB.CONFIG.gifts = { reveal: false }; delete globalThis.document; }
 });

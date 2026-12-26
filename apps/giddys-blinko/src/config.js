@@ -335,6 +335,8 @@
     // accountsUrl: the account service (team 3's email sign-in, #786): SIGN IN WITH EMAIL and the optional "Save your progress" (Tokin: "Get it
     // ready", Dec 24). Leave it out and neither shows. saveOffer: the one-time offer, once a player has points or a card ("Not now" leaves it in
     // the Account drawer).
+    // Card gifts (src/cardGifts.js): reveal true plays the full-screen gifted card reveal (src/giftReveal.js) before COLLECT; false keeps the plain gift window.
+    gifts: { reveal: true },
     engine: { url: 'https://points.giddys.ca', ticketCount: 20, nudgePoints: 1000, accountsUrl: 'https://accounts.ofidcrypt.com', saveOffer: true },
     // Linking with Trip Sheet (src/engineHost.js, core/linkHash.js). tripSheet = where "Link Trip Sheet" opens Trip Sheet with #link=<token>:
     // its web copy (app.trip-sheet.com). A page can't tell whether an app is installed: a phone with a Trip Sheet store app opens the app instead only
