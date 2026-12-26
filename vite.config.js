@@ -69,8 +69,7 @@ export default defineConfig(({ command }) => {
                         overwrite: true,
                         ignore: [
                             'js/webapp/wallet.js',
-                            'js/webapp/shop.js',
-                            'js/webapp/swapUtils.js'
+                            'js/webapp/shop.js'
                         ]
                     },
                     { src: 'docs', dest: '.' },

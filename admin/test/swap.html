@@ -14,7 +14,7 @@
 
     <!-- Shared Swap Utilities -->
     <script src="/assets/js/site/servers.js"></script>
-    <script src="/assets/js/webapp/swapUtils.js"></script>
+    <script src="/assets/js/webapp/swap-engine.js"></script>
     <style>
         body { font-family: system-ui, sans-serif; }
         select { background-color: #18181b !important; color: white !important; border: 1px solid #3f3f46; }
@@ -117,7 +117,7 @@
         <header class="flex flex-col sm:flex-row justify-between items-start border-b border-zinc-800 pb-6 mb-8 gap-6">
             <div>
                 <h1 class="text-3xl font-bold tracking-tight">Swap Engine Testbed</h1>
-                <p class="text-zinc-400">Wallet Standard + phone wallet apps • Jupiter Ultra + v1 Proxy</p>
+                <p class="text-zinc-400">Wallet Standard + phone wallet apps • the site's swap route: Jupiter V2, OKX backup</p>
             </div>
             <div class="flex flex-col items-start gap-3">
                 <div class="flex flex-wrap gap-2">
@@ -161,12 +161,12 @@
                     <h2 class="font-bold text-lg text-purple-400 mb-4">Jupiter Diagnostic Console</h2>
                     <div id="serverStatus" class="mb-4"></div>
                     <div class="flex flex-wrap gap-2 mb-4">
-                        <button onclick="checkEndpoint('ultra')"
+                        <button onclick="checkEndpoint('order')"
                             class="flex-1 bg-zinc-800 hover:bg-zinc-700 py-3 rounded-2xl text-sm font-medium">Test
-                            Ultra</button>
-                        <button onclick="checkEndpoint('v1')"
-                            class="flex-1 bg-zinc-800 hover:bg-zinc-700 py-3 rounded-2xl text-sm font-medium">Test v1
-                            Proxy</button>
+                            swap order</button>
+                        <button onclick="checkEndpoint('solana')"
+                            class="flex-1 bg-zinc-800 hover:bg-zinc-700 py-3 rounded-2xl text-sm font-medium">Test
+                            Solana node</button>
                         <button onclick="testKinnected()"
                             class="flex-1 bg-zinc-800 hover:bg-zinc-700 py-3 rounded-2xl text-sm font-medium">Test
                             Kinnected</button>
@@ -175,8 +175,7 @@
                         class="h-80 bg-black rounded-2xl p-4 text-[10px] font-mono overflow-y-auto border border-zinc-700 mb-4">
                     </div>
                     <div class="text-xs text-zinc-400 space-y-1">
-                        <p><span class="text-purple-400">Ultra:</span> <span id="ultraUrl" class="break-all"></span></p>
-                        <p><span class="text-purple-400">v1 Proxy:</span> <span id="v1Url" class="break-all"></span></p>
+                        <p><span class="text-purple-400">Last test:</span> <span id="testUrl" class="break-all"></span></p>
                     </div>
                 </div>
             </div>
@@ -315,7 +314,21 @@
         const canSwap = w => !!(w && w.features && w.features['standard:connect'] && w.features['solana:signAndSendTransaction']);
         const bs58 = bytes => { const A = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'; let n = 0n; for (const b of bytes) n = n * 256n + BigInt(b); let out = ''; while (n > 0n) { out = A[Number(n % 58n)] + out; n /= 58n; } for (const b of bytes) { if (b) break; out = '1' + out; } return out; };
         let currentWallet = null, currentAccount = null;
-        /** What swapUtils.js signs with: the wallet signs and sends the transaction itself. */
+        /** What the wallet page's swap engine (swap-engine.js) signs with: window.ofidWallet, signing only. The server sends it. */
+        function standardSwapWallet(wallet, account) {
+            const sign = wallet.features['solana:signTransaction'];
+            const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+            return {
+                address: account.address,
+                async signTransaction(tx) {
+                    if (!sign) throw new Error(`${wallet.name} can't sign without sending, so it can't use the site's swap route`);
+                    const bytes = typeof tx === 'string' ? b64(tx) : (tx.serialize ? tx.serialize() : tx);
+                    const out = await sign.signTransaction({ account, transaction: bytes, chain: 'solana:mainnet' });
+                    return (Array.isArray(out) ? out[0] : out).signedTransaction;
+                },
+            };
+        }
+        /** The wallet signs and sends a transaction itself (the test send above). */
         function standardSigner(wallet, account) {
             const send = async tx => {
                 const bytes = tx.serialize ? tx.serialize() : tx;
@@ -344,6 +357,7 @@
                 currentWallet = wallet; currentAccount = account;
                 connectedWallet = account.address;
                 currentSigner = provider = standardSigner(wallet, account);
+                window.ofidWallet = standardSwapWallet(wallet, account);   // the swap engine signs through this
                 isUsingSDK = false;
                 window.connectionMethod = 'standard';
                 localStorage.setItem('connection_method', 'standard');
@@ -391,6 +405,7 @@
             connectedWallet = null;
             currentSigner = null;
             provider = null;
+            window.ofidWallet = null;
             isUsingSDK = false;
             document.getElementById('walletBadge').classList.add('hidden');
             document.getElementById('walletInfo').classList.add('hidden');
@@ -419,7 +434,7 @@
 
                 await new Promise(r => setTimeout(r, 50));
 
-                await performSwap();
+                await runSelectedSwap();
 
             } finally {
                 document.getElementById('fromToken').value = prevFrom;
@@ -492,53 +507,30 @@
 
         async function executeSelectedSwap() {
             if (!connectedWallet) return alert("Connect wallet first");
-            await performSwap();
+            await runSelectedSwap();
         }
-        async function performSwap() {
+        async function runSelectedSwap() {
             const btn = document.getElementById('swapBtn');
             btn.disabled = true;
-            btn.textContent = "Trying Ultra...";
+            btn.textContent = "Swapping...";
             const rawAmount = Math.floor(selectedUiAmount * Math.pow(10, currentInputDecimals));
             logger(`🔄 SWAP: ${selectedUiAmount} ${currentInputSymbol} → ${rawAmount} raw`);
             try {
-                const result = await performUltraSwap(
-                    currentInputMint,
-                    currentOutputMint,
-                    rawAmount,
-                    provider || currentSigner,
-                    connectedWallet
-                );
+                // The same route as the wallet page: the server builds it (Jupiter V2, OKX backup), the wallet signs, the server sends once
+                const result = await window.performSwap(currentInputMint, currentOutputMint, String(rawAmount));
                 document.getElementById('result').innerHTML = `
                     <div class="bg-emerald-900/30 p-5 rounded-2xl">
-                        ✅ <strong>Ultra Success</strong> via ${result.router}<br>
+                        ✅ <strong>Swap sent</strong> via ${result.router}<br>
                         <a href="https://solscan.io/tx/${result.txid}" target="_blank" class="text-purple-400 underline">View on Solscan</a>
                     </div>`;
-                logger(`✅ Ultra swap sent! Router: ${result.router}`, false);
+                logger(`✅ Swap sent! Router: ${result.router}`, false);
             } catch (e) {
-                const errorMsg = e.message || '';
-                if (errorMsg.includes("User rejected") || errorMsg.includes("rejected the request")) {
+                if (e.message === 'USER_REJECTED') {
                     logger(`❌ User cancelled transaction`, true);
                     document.getElementById('result').innerHTML = `<div class="bg-yellow-900/30 p-5 rounded-2xl text-yellow-300">Transaction cancelled by user.</div>`;
                 } else {
-                    logger(`⚠️ Ultra failed: ${errorMsg}`, true);
-                    logger("→ Trying v1 proxy...");
-                    try {
-                        const result = await performV1Swap(
-                            currentInputMint,
-                            currentOutputMint,
-                            rawAmount,
-                            provider || currentSigner,
-                            connectedWallet
-                        );
-                        document.getElementById('result').innerHTML = `
-                            <div class="bg-emerald-900/30 p-5 rounded-2xl">
-                                ✅ <strong>v1 Proxy Success</strong><br>
-                                <a href="https://solscan.io/tx/${result.txid}" target="_blank" class="text-purple-400 underline">View on Solscan</a>
-                            </div>`;
-                    } catch (v1Err) {
-                        logger(`❌ v1 proxy failed: ${v1Err.message}`, true);
-                        document.getElementById('result').innerHTML = `<div class="bg-red-900/30 p-5 rounded-2xl">❌ Swap failed on both routes</div>`;
-                    }
+                    logger(`❌ Swap failed: ${e.message}`, true);
+                    document.getElementById('result').innerHTML = `<div class="bg-red-900/30 p-5 rounded-2xl">❌ Swap failed: ${e.message.replace(/[<>&]/g, '')}</div>`;
                 }
             } finally {
                 btn.disabled = false;
@@ -579,31 +571,21 @@
                 logger("❌ All Kinnected endpoints failed", true);
             }
         }
+        // Reads only: 'order' asks the server for a swap order (nothing is signed or sent), 'solana' checks the server's Solana node
         async function checkEndpoint(type) {
-            logger(`Testing ${type.toUpperCase()}...`);
-            const rawTestAmount = 1000000;
+            logger(`Testing ${type}...`);
+            const taker = connectedWallet || '11111111111111111111111111111111';
+            const url = type === 'order'
+                ? getApiUrl(`/api/swap/order?${new URLSearchParams({ inputMint: currentInputMint, outputMint: currentOutputMint, amount: '1000000', taker })}`)
+                : getApiUrl('/api/solana-health');
+            document.getElementById('testUrl').textContent = url;
             try {
-                let url = '';
-                if (type === 'ultra') {
-                    url = `https://lite-api.jup.ag/ultra/v1/order?inputMint=${currentInputMint}&outputMint=${currentOutputMint}&amount=${rawTestAmount}&taker=${connectedWallet || '11111111111111111111111111111111'}`;
-                    document.getElementById('ultraUrl').textContent = url;
-                } else {
-                    url = getApiUrl('/api/swap/v1');
-                    document.getElementById('v1Url').textContent = url;
-                }
-                const res = await fetch(url, {
-                    method: type === 'ultra' ? 'GET' : 'POST',
-                    headers: type === 'ultra' ? {} : { 'Content-Type': 'application/json' },
-                    body: type === 'ultra' ? null : JSON.stringify({
-                        inputMint: currentInputMint,
-                        outputMint: currentOutputMint,
-                        rawAmount: rawTestAmount,
-                        connectedWallet: connectedWallet || '11111111111111111111111111111111'
-                    })
-                });
-                logger(`${type.toUpperCase()} → ${res.status} ${res.ok ? '✅' : '❌'}`, !res.ok);
+                const res = await fetch(url);
+                const data = await res.json().catch(() => ({}));
+                const note = type === 'order' ? (data.router || data.error || '') : (data.status || '');
+                logger(`${type} → ${res.status} ${res.ok ? '✅' : '❌'} ${note}`, !res.ok);
             } catch (e) {
-                logger(`❌ ${type.toUpperCase()} Failed: ${e.message}`, true);
+                logger(`❌ ${type} failed: ${e.message}`, true);
             }
         }
         async function fetchWalletBalances() {
