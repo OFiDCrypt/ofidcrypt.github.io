@@ -316,7 +316,8 @@
   <div class="wsheet hidden" id="swap-sheet" data-close="swap" role="dialog" aria-modal="true" aria-labelledby="swapH">
     <div class="panel drawer">
       <span class="grab"></span>
-      <h2 id="swapH">Swap</h2>
+      <!-- The padlock shows for Lock value (closed) and Unlock value (open); its shackle swings open or shut as the pair flips -->
+      <h2 class="swap-head"><svg class="swap-lock" id="swapLock" viewBox="0 0 24 24" aria-hidden="true" hidden><path class="shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M12 15v2"/></svg><span id="swapH">Swap</span></h2>
       <p class="lead" id="swapNote" hidden></p>
       <!-- The pair: two coin tiles (each a select under its coin) with the flip button between them.
            A line joins them behind the arrows. -->
@@ -377,7 +378,7 @@
 
   <script src="https://unpkg.com/@solana/web3.js@1.95.8/lib/index.iife.min.js"></script>
   <!-- ?v= changes whenever swap-engine.js changes, so phones that kept the old copy (browsers keep it for 4 hours) load the new one -->
-  <script src="/assets/js/webapp/swap-engine.js?v=2026-12-26a"></script>
+  <script src="/assets/js/webapp/swap-engine.js?v=2026-12-26b"></script>
   <script type="module" src="/assets/js/webapp/wallet.js"></script>
   <script type="module" src="/liquidity/wallet/wallet-page.js"></script>
   <script src="/liquidity/core.js"></script>
