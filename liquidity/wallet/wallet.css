@@ -212,6 +212,15 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .panel.drawer .field em { text-transform: none; letter-spacing: 0; }
 
 /* ===== Swap sheet (liquidity/wallet/swap-sheet.js) ===== */
+/* Title row: the padlock (Lock and Unlock value only) sits left of the title. Open, the shackle lifts and swings off its left post. */
+.swap-head { display: flex; align-items: center; gap: 8px; }
+.swap-lock { flex: none; width: 24px; height: 24px; overflow: visible; fill: none; stroke: var(--brand-strong); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.swap-lock[hidden] { display: none; }
+.swap-lock rect { fill: color-mix(in srgb, var(--brand) 30%, transparent); }
+.swap-lock .shackle { transform-box: view-box; transform-origin: 16px 11px; transition: transform 420ms cubic-bezier(.3, 1.4, .5, 1); }
+.swap-lock[data-state="open"] .shackle { transform: translateY(-3px) rotate(28deg); }
+.swap-lock[data-state="open"] { stroke: var(--accent); }
+
 /* One height for every control on a row, so the amount box, Max and the coin tiles line up */
 #swap-sheet { --swap-ctl: 52px; --swap-tilt: 0.1405; } /* tilt is tan(8deg), the lean of every leaning square here */
 .field em { font-style: normal; font-weight: 500; color: var(--ink-muted); margin-left: 6px; }
@@ -311,4 +320,4 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 #swap-sheet .btn-primary { min-height: var(--swap-ctl); background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--accent) 70%, var(--brand))); font-weight: 800; }
 #swap-sheet .btn-primary:disabled { opacity: 0.5; cursor: default; }
 
-@media (prefers-reduced-motion: reduce) { .swap-flip path { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .swap-flip path { animation: none; } .swap-lock .shackle { transition: none; } }
