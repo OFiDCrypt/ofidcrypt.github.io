@@ -1,0 +1,240 @@
+// ================================================
+// assets/js/webapp/wallet/modals.js
+// The wallet page's pop-ups and small page actions: open and close a modal, the redeem form and its
+// locked address, the on/off ramp, and the swap and redeem success screens. No wallet or price state here.
+// ================================================
+import { renderReceipt } from '../../../../liquidity/wallet/redeem.js';
+
+// ====================== BASIC PAGE FUNCTIONS ======================
+export function goToToken(token) {
+    if (token === 'expb') window.location.href = '/bouncyball.html';
+    else if (token === 'giddy') window.location.href = '/onegiddy.html';
+}
+
+export function goToShop() {
+    window.location.href = '/shop.html';
+}
+
+export function claimBonus() {
+    window.location.href = "/cashlinks.html#giddy";
+}
+
+export function buyToken() {
+    alert("Buy from Token / Exchange Loop Coming Soon...");
+}
+
+export function sellToken() {
+    alert("Sell to Token / Exchange Loop Coming Soon...");
+}
+
+// ====================== QR / SCAN HELPER ======================
+export function scanQRCode() {
+    const helper = document.getElementById('scan-helper');
+
+    if (helper) {
+        helper.classList.toggle('hidden');
+
+        // Auto-hide after 4 seconds
+        setTimeout(() => {
+            if (helper) helper.classList.add('hidden');
+        }, 4000);
+    }
+
+    // Optional: future real QR scan would go here
+    console.log("📷 Scan & Send feature — coming soon");
+}
+
+// ====================== MODAL & REDEEM FUNCTIONS ======================
+export function openModal(modalId) {
+    if (modalId === 'redeem') {
+        document.getElementById('redeem-modal').style.display = 'flex';
+        resetRedeemForm();
+        populateRedeemAddress();        // Auto-populate + lock
+    }
+}
+
+export function closeModal(modalId) {
+    if (modalId === 'redeem') {
+        document.getElementById('redeem-modal').style.display = 'none';
+        resetRedeemForm();
+    }
+}
+
+export function resetRedeemForm() {
+    const input = document.getElementById('redeem-input');
+    const msg = document.getElementById('redeem-message');
+    const btn = document.getElementById('redeem-submit-btn');
+
+    if (input) input.value = '';
+    if (msg) {
+        msg.textContent = '';
+        msg.style.color = '';
+    }
+    if (btn) {
+        btn.classList.remove('success', 'failure');
+        btn.textContent = 'REDEEM';
+        btn.disabled = false;
+    }
+}
+
+// ====================== SMART ADDRESS MODE (Locked by default) ======================
+export function populateRedeemAddress() {
+    const input = document.getElementById('wallet-address');
+    if (!input) return;
+
+    const connectedAddr = window.connectedWallet || localStorage.getItem('wallet_address');
+
+    if (connectedAddr) {
+        input.value = connectedAddr;
+        lockAddressField(input);
+        console.log("✅ Auto-populated and LOCKED:", connectedAddr);
+    } else {
+        unlockAddressField(input);
+    }
+}
+
+export function lockAddressField(input) {
+    input.readOnly = true;
+    input.classList.add('locked-address');
+    updateAddressModeUI(true);
+}
+
+export function unlockAddressField(input) {
+    input.readOnly = false;
+    input.value = '';                    // Clear for safety
+    input.classList.remove('locked-address');
+    updateAddressModeUI(false);
+}
+
+export function updateAddressModeUI(isLocked) {
+    const link = document.getElementById('manual-address-link');
+    if (!link) return;
+
+    if (isLocked) {
+        link.innerHTML = `✏️ <span>Use different address</span>`;
+    } else {
+        link.innerHTML = `➕ <span>Use connected wallet</span>`;
+    }
+}
+
+window.toggleAddressMode = function () {
+    const input = document.getElementById('wallet-address');
+    if (!input) return;
+
+    if (input.classList.contains('locked-address')) {
+        // Locked → unlock for manual
+        unlockAddressField(input);
+    } else {
+        // Unlocked → restore connected wallet
+        const connectedAddr = window.connectedWallet || localStorage.getItem('wallet_address');
+        if (connectedAddr) {
+            input.value = connectedAddr;
+            lockAddressField(input);
+        } else {
+            alert("No wallet is currently connected.");
+        }
+    }
+};
+
+// ====================== ON-OFF RAMP MODAL (Dynamic Content + Logo) ======================
+export function openOnOffRampModal(mode = 'default') {
+    console.log("✅ openOnOffRampModal called with mode:", mode);
+    const modal = document.getElementById('on-off-ramp-modal');
+    if (!modal) {
+        console.error("❌ On-Off Ramp Modal element not found");
+        return;
+    }
+
+    const titleEl = modal.querySelector('h2');
+    const descEl = modal.querySelector('p');
+    const mainBtn = modal.querySelector('button[onclick="buyFromExchange()"]');
+    const secondaryBtn = modal.querySelector('button[onclick="buyWithUSDC()"]');
+    const logoEl = modal.querySelector('img');   // Targets the main logo image
+
+    // Default (Buy SOL)
+    let title = "GET SOLANA";
+    let description = "Solana pays transaction fees on the Solana Network. It is the entry point to our perfect loop.";
+    let mainBtnText = "BUY FROM EXCHANGE";
+    let secondaryBtnText = "BUY WITH USDC";
+    let logoSrc = "/assets/images/webp/solana-rnd-300.webp";
+
+    if (mode === 'usdc-sell' || mode === 'sell-usdc') {
+        title = "SELL USDC";
+        description = "USDC is the worlds most renowned stablecoin by Circle. It is a payment method for purchases or store of value.";
+        mainBtnText = "SELL FOR CASH";
+        secondaryBtnText = "SELL FOR SOLANA";
+        logoSrc = "/assets/images/webp/usdc-rnd-300.webp";
+    }
+
+    if (titleEl) titleEl.textContent = title;
+    if (descEl) descEl.textContent = description;
+    if (mainBtn) mainBtn.textContent = mainBtnText;
+    if (secondaryBtn) secondaryBtn.textContent = secondaryBtnText;
+    if (logoEl) logoEl.src = logoSrc;
+
+    modal.style.display = 'flex';
+    modal.classList.remove('hidden');
+    console.log("✅ On-Off Ramp Modal opened with mode:", mode);
+}
+
+export function closeOnOffRampModal() {
+    const modal = document.getElementById('on-off-ramp-modal');
+    if (modal) {
+        modal.style.display = 'none';
+        modal.classList.add('hidden');
+    }
+}
+
+export function buyFromExchange() {
+    alert("Redirecting to exchange partner...");
+    closeOnOffRampModal();
+}
+
+export function buyWithUSDC() {
+    alert("Opening USDC swap flow...");
+    closeOnOffRampModal();
+}
+
+export function showExchangeInfo() {
+    alert("An exchange is a platform where you can buy Solana with fiat or other tokens.");
+}
+
+// ====================== TX SUCCESS MODAL ======================
+export function showTxSuccess(result) {
+    const modal = document.getElementById('tx-success-modal');
+    if (!modal) return;
+
+    document.getElementById('tx-router').innerHTML = `
+        Router: <strong>${result.router || 'OKX/DFlow'}</strong>
+    `;
+
+    const solscanLink = document.getElementById('tx-solscan-link');
+    solscanLink.href = `https://solscan.io/tx/${result.txid}`;
+    solscanLink.textContent = `View TX: ${result.txid.slice(0, 8)}...${result.txid.slice(-6)}`;
+
+    modal.style.display = 'flex';
+}
+
+export function closeTxSuccessModal() {
+    const modal = document.getElementById('tx-success-modal');
+    if (modal) modal.style.display = 'none';
+}
+
+// ====================== SUCCESS MODAL FUNCTIONS ======================
+// result: a successful redeemToWallet() result (liquidity/wallet/redeem.js)
+export function showRedeemSuccessModal(result) {
+    renderReceipt(document.getElementById('redeem-result-details'), result);
+
+    const solscan = document.getElementById('redeem-solscan-link');
+    solscan.href = result.solscanUrl || '#';
+    solscan.hidden = !result.solscanUrl;
+
+    const modal = document.getElementById('redeem-success-modal');
+    modal.style.display = 'flex';
+    modal.classList.add('show');
+}
+
+export function closeRedeemSuccessModal() {
+    const modal = document.getElementById('redeem-success-modal');
+    if (modal) modal.style.display = 'none';
+}
