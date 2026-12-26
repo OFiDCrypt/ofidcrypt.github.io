@@ -4,36 +4,28 @@
     "ticker": "eXPB",
     "title": "BOUNCY BALL",
     "imageSrc": "/assets/images/dgcl-expb.JPG",
-    "imageHref": "/tokens#expb",
-    "cashLink": "https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html?id=1779573932327",
-    "extraClass": ""
+    "imageHref": "/tokens#expb"
   },
   {
     "id": "giddy",
     "ticker": "GIDDY",
     "title": "GIDDY DOLLAR",
     "imageSrc": "/assets/images/dgcl-giddy.webp",
-    "imageHref": "/tokens#giddy",
-    "cashLink": "https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html?id=1777151285457",
-    "extraClass": ""
+    "imageHref": "/tokens#giddy"
   },
   {
     "id": "one",
     "ticker": "ONE",
     "title": "ONE",
     "imageSrc": "/assets/images/dgcl-one.JPG",
-    "imageHref": "https://x.com/OneKinCommunity?s=20",
-    "cashLink": "https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html",
-    "extraClass": ""
+    "imageHref": "https://x.com/OneKinCommunity?s=20"
   },
   {
     "id": "kin",
     "ticker": "KIN",
     "title": "KIN",
     "imageSrc": "/assets/images/dgcl-kin.JPG",
-    "imageHref": "https://x.com/OneKinCommunity?s=20",
-    "cashLink": "https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html?id=1766527744504",
-    "extraClass": ""
+    "imageHref": "https://x.com/OneKinCommunity?s=20"
   },
   {
     "id": "dobby",
@@ -41,7 +33,6 @@
     "title": "DOBBY",
     "imageSrc": "/assets/images/dgcl-dobby.JPG",
     "imageHref": "https://x.com/Dobby_Coin?s=20",
-    "cashLink": "https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html?id=1766791372692",
     "extraClass": "dobby-gift"
   },
   {
@@ -49,35 +40,27 @@
     "ticker": "MYLO",
     "title": "MYLOCAT",
     "imageSrc": "/assets/images/dgcl-mylo.JPG",
-    "imageHref": "https://x.com/MYLOCAT_?s=20",
-    "cashLink": "https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html?id=1766792905923",
-    "extraClass": ""
+    "imageHref": "https://x.com/MYLOCAT_?s=20"
   },
   {
     "id": "duno",
     "ticker": "DUNO",
     "title": "DUNO",
     "imageSrc": "/assets/images/dgcl-duno.webp",
-    "imageHref": "https://x.com/dunoglobal?s=20",
-    "cashLink": "https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html?id=1766790854415",
-    "extraClass": ""
+    "imageHref": "https://x.com/dunoglobal?s=20"
   },
   {
     "id": "cpt",
     "ticker": "CPT",
     "title": "CAPTAIN TRENCH",
     "imageSrc": "/assets/images/dgcl-cpt.JPG",
-    "imageHref": "https://x.com/CaptTrench?s=20",
-    "cashLink": "https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html?id=1766792808291",
-    "extraClass": ""
+    "imageHref": "https://x.com/CaptTrench?s=20"
   },
   {
     "id": "sinu",
     "ticker": "SINU",
     "title": "SOCK INU",
     "imageSrc": "/assets/images/dgcl-sinu.JPG",
-    "imageHref": "https://x.com/Sock_Inu?s=20",
-    "cashLink": "https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html?id=1766792407380",
-    "extraClass": ""
+    "imageHref": "https://x.com/Sock_Inu?s=20"
   }
 ]
