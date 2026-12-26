@@ -28,8 +28,10 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` }).the
   await page.close(); await ctx.close();
   // the end, played in real time
   ({ ctx, page } = await phone(browser));
-  await page.evaluate(() => window.play('golden-giddy')); await page.waitForTimeout(7200);
+  await page.evaluate(() => window.play('golden-giddy')); await page.waitForTimeout(7300);
   await shot(page, '15-end-card-and-message');
+  await page.waitForTimeout(450);
+  await shot(page, '15b-end-peel-hint');
   await page.close(); await ctx.close();
   // a tap skips to the end
   ({ ctx, page } = await phone(browser));
