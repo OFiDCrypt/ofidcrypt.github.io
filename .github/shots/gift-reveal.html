@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Branch-only (gift-reveal-pictures): Blinko's gifted card reveal (src/giftReveal.js) on its own, for pictures and a recording. -->
+<base href="/apps/giddys-blinko/">
+<style>html,body{margin:0;height:100%;background:#0b0820}</style>
+</head><body>
+<script src="src/config.js"></script><script src="src/core/motion.js"></script><script src="src/giftReveal.js"></script><script src="src/cardGifts.js"></script>
+<script>
+  const MSG = "Merry Christmas, discocar! 🎄\nThanks for playing Giddy's Blinko this year. Here's a Golden Giddy for your collection.\nLove, Giddy and the OFiD Crew";
+  window.play = (card, extra) => {
+    const look = GBlinko.CardGifts.revealLook({ card });
+    const face = GBlinko.CardGifts.pictureOf({ card });
+    const name = card === 'golden-giddy' ? 'Golden Giddy' : card === 'laine' ? 'King Laine' : 'Giddy';
+    window.result = GBlinko.GiftReveal.show(Object.assign({ face, name, message: MSG, isNew: true }, look, extra || {}));
+  };
+  /** Freezes every animation at t ms from the start (for stills). */
+  window.at = t => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; });
+</script>
+</body></html>

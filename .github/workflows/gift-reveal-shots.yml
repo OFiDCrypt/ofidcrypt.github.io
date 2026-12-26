@@ -1,0 +1,40 @@
+# Phone pictures of the gifted card reveal (side branch gift-reveal-pictures only).
+# Pushes the pictures to the branch gift-reveal-shots. Nothing here builds or publishes the site. Leave this file and
+# .github/shots/* out of any merge.
+name: Gift reveal pictures
+on:
+  push:
+    branches: [gift-reveal-pictures]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures at 390 and 320 px
+        run: |
+          (python3 -m http.server 8137 >/tmp/server.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node .github/shots/gift-reveal.js http://localhost:8137 /tmp/shots
+          echo "::notice title=pictures::$(grep -c '^ok' /tmp/shots/result.txt) ok; $(grep -c '^FAIL' /tmp/shots/result.txt) failed"
+      - name: The recording as mp4 too (plays on any phone)
+        if: always()
+        run: |
+          if [ -f /tmp/shots/gift-reveal.webm ]; then ffmpeg -y -loglevel error -i /tmp/shots/gift-reveal.webm -vf "fps=30,format=yuv420p" -movflags +faststart /tmp/shots/gift-reveal.mp4 || true; fi
+      - name: Push the pictures to gift-reveal-shots
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && cd /tmp/shots && rm -f _checks.mjs && git init -q && git checkout -q -b gift-reveal-shots
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gift-reveal-shots
