@@ -432,7 +432,18 @@
       profile.canAwardWallet = 'awardWallet' in m;   // only accounts on the engine's award list get this (Madden and Tiffany for now)
       profile.awardWallet = m.awardWallet || null;
       profile.awardCards = Array.isArray(m.awardCards) ? m.awardCards : [];   // test copies a tester holds: their number shows on the peel panel; hold the tile to send one back
-      profile.awardCards.forEach(a => { if (a && a.card) profile.cards[a.card] = Math.max(+profile.cards[a.card] || 0, profile.awardCards.filter(b => b.card === a.card).length); });
+      // A wallet card's count is what is held now, in two kinds (Madden, Dec 25: "categorize them now as 1.0 and Testnet ... So if I have 2,
+      // 2 show"): 1.0 is the real one a linked wallet holds on the main network (the engine's realCards), Testnet the test copies it lists.
+      // A copy sent back drops out at once, whatever the engine's catch record or this phone remembers. An engine without realCards: the
+      // card counts as the real one only when no test copy explains it.
+      profile.walletSplit = {};
+      ((GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.walletKinds) || []).forEach(k => {
+        const test = profile.awardCards.filter(a => a && a.card === k.id).length;
+        const real = Array.isArray(m.realCards) ? (m.realCards.includes(k.id) ? 1 : 0) : (!test && Array.isArray(m.walletCards) && m.walletCards.includes(k.id) ? 1 : 0);
+        profile.walletSplit[k.id] = { real, test };
+        if (real + test) profile.cards = Object.assign({}, profile.cards || {}, { [k.id]: real + test });
+        else if (profile.cards && k.id in profile.cards) { profile.cards = Object.assign({}, profile.cards); delete profile.cards[k.id]; }
+      });
       profile.playerId = p.id;
       profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToAnotherApp(m);
       profile.linkedApps = linkedNames(m);   // "Linked: Giddy's Blinko · Trip Sheet" under LINK ANOTHER APP
@@ -1076,9 +1087,19 @@
         try { const r = await request('POST', `/v1/me/awards/${encodeURIComponent(award)}/returned`, {}); st = r && r.award ? r.award.status : st; } catch (e) { /* tried again below */ }
       }
       await refreshMe();
+      if (st !== 'returned') laterReturn(award);
       await ui.show(st === 'returned'
         ? { title: 'Back in the vault', body: `${label} is back in the vault and can be found again.` }
         : { title: 'On its way', body: `${label} is on its way back. It leaves your collection once the vault has it.` });
+    }
+    /** A return still on its way after the first checks: asked again a few times over the next minutes, and the collection is refreshed once it lands. */
+    function laterReturn(award, waits = [10000, 30000, 60000, 120000]) {
+      if (!waits.length) return;
+      setTimeout(async () => {
+        let st = 'returning';
+        try { const r = await request('POST', `/v1/me/awards/${encodeURIComponent(award)}/returned`, {}); st = r && r.award ? r.award.status : st; } catch (e) { /* asked again below */ }
+        if (st === 'returning') laterReturn(award, waits.slice(1)); else await refreshMe();
+      }, waits[0]);
     }
 
     /** The award wallet (listed accounts only): typed in; Originals found in a round are sent there by themselves. */

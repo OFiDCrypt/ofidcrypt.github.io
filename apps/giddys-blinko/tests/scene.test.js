@@ -1338,7 +1338,7 @@ test('Account Pulse box: connection, GitHub, server and Solana follow the live s
   assert.deepEqual(rows.map(r => r.name), ['Signal', 'Giddy HQ', 'Point Vault', 'Solana Link']);
   assert.deepEqual(rows.map(r => r.text), ['Online', 'Ready', 'Ready', 'Ready']);
   assert.ok(calls.some(([u]) => /manifest\.webmanifest\?ping=/.test(u)), 'the site check skips the saved copy');
-  assert.ok(calls.some(([u, o]) => /railway\.app/.test(u) && o.mode === 'no-cors'), 'the server is pinged without needing its permission (no-cors)');
+  assert.ok(calls.some(([u, o]) => /api\.giddys\.ca/.test(u) && o.mode === 'no-cors'), 'the server is pinged without needing its permission (no-cors)');
   bridge.setOnline(false);
   rows = scene.account.pulseRows();
   assert.equal(rows[0].text, 'Offline'); assert.equal(rows[0].tone, 'warn');

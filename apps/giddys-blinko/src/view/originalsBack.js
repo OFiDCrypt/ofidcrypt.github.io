@@ -9,6 +9,7 @@
 
   const KEY = 'originals-back', PATH = 'assets/cards/originals/originals-back.webp';
   const CYCLE_MS = 2300, SWEEP = 0.62;   // a sweep takes 62% of each 2.3 s cycle, then a short rest
+  const INNER = { inset: 29 / 750, r: 30 / 750 };   // the back's thin inner border line on the 750 x 1050 art: the sheen stays inside it, like the other backs (Madden, Dec 25)
   let serial = 0;
   const none = { active: false, play(o) { if (o && o.onDone) o.onDone(); }, turn() {}, release() {}, follow() {} };
 
@@ -71,14 +72,21 @@
         g.addColorStop(0.5, `rgba(255,255,245,${alpha})`); g.addColorStop(0.58, `rgba(255,236,170,${alpha * 0.55})`); g.addColorStop(1, 'rgba(255,240,190,0)');
         ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
       };
+      const inner = () => {   // the rounded rectangle inside the inner border line
+        const x0 = INNER.inset * w, y0 = INNER.inset * w, x1 = w - x0, y1 = h - y0, r = INNER.r * w;
+        ctx.beginPath(); ctx.moveTo(x0 + r, y0);
+        ctx.arcTo(x1, y0, x1, y1, r); ctx.arcTo(x1, y1, x0, y1, r); ctx.arcTo(x0, y1, x0, y0, r); ctx.arcTo(x0, y0, x1, y0, r); ctx.closePath();
+      };
       const draw = () => {
         if (released) return;
         const now = scene.time ? scene.time.now : Date.now(), c = ((now - t0) % CYCLE_MS) / CYCLE_MS;
         pull += (pullTo - pull) * 0.15;
         ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, w, h); ctx.drawImage(src, 0, 0, w, h);
-        ctx.globalCompositeOperation = 'source-atop';   // light only where the card is (the rounded corners stay clear)
+        ctx.save(); inner(); ctx.clip();   // light only inside the inner border: the outer rim and the rounded corners stay as they are
+        ctx.globalCompositeOperation = 'source-atop';
         if (c < SWEEP) { const k = c / SWEEP, e = k * k * (3 - 2 * k); band(-0.15 + 1.3 * e, w * 0.16, 0.85); band(-0.3 + 1.3 * e, w * 0.05, 0.6); }
         if (pull > 0.02) band(0.5 + (fx * 0.35 + fy * 0.25), w * 0.22, 0.5 * pull);   // the finger's own glint
+        ctx.restore();
         ctx.globalCompositeOperation = 'source-over';
         tex.refresh();
       };

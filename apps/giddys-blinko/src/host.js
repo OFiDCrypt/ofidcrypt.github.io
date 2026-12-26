@@ -49,6 +49,9 @@
 (function (GB) {
   'use strict';
 
+  /** The cards that live in a wallet (kind.wallet: the Originals): held, not collected, so only the account's count counts. */
+  const walletIds = () => ((GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.walletKinds) || []).map(k => k.id);
+
   const EVENT_SCHEMA = 1;
   const UNLOCK_ASK_MS = 120000;   // an unlock the player asked for counts as theirs to celebrate for two minutes (time to read the host's question and say yes)
 
@@ -131,6 +134,9 @@
       if (!account || typeof account !== 'object') return own;
       const out = Object.assign({}, own);
       Object.keys(account).forEach(id => { out[id] = Math.max(+out[id] || 0, +account[id] || 0); });
+      // A wallet card (an Original) is owned only while the account holds it (Madden, Dec 25: the count drops as soon as a copy goes back
+      // to the vault), so its count is the account's alone; a copy this device caught earlier doesn't keep it on show.
+      walletIds().forEach(id => { if (+account[id] > 0) out[id] = +account[id]; else delete out[id]; });
       return out;
     }
 
@@ -140,7 +146,8 @@
       const account = this.profile && this.profile.cards;
       if (!account || typeof account !== 'object') return [];
       const own = (typeof this.storage.getCards === 'function' ? this.storage.getCards() : this.local.getCards()) || {};
-      return GB.CONFIG.card.kinds.map(k => k.id).filter(id => (+own[id] || 0) > 0 && !((+account[id] || 0) > 0));
+      const wallet = walletIds();
+      return GB.CONFIG.card.kinds.map(k => k.id).filter(id => !wallet.includes(id) && (+own[id] || 0) > 0 && !((+account[id] || 0) > 0));   // a wallet card (walletKinds) is never a phone-only card
     }
 
     /** Player settings, from the host's storage if it keeps them. */
