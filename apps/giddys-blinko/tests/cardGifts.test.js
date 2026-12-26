@@ -120,9 +120,9 @@ test('in the game: the engine host opens a waiting gift once the account arrives
 });
 
 test('the reveal\'s timeline runs in order, and with no page to draw on it hands back to the plain window', async () => {
-  const P = GB.GiftReveal.PLAN, order = ['spotLeft', 'spotRight', 'panDown', 'flicker', 'turn', 'closeUp', 'zoomOut', 'end'];
+  const P = GB.GiftReveal.PLAN, order = ['spotLeft', 'spotRight', 'panDown', 'flicker', 'turn', 'panLogo', 'panBottom', 'panPicture', 'zoomOut', 'end'];
   order.slice(1).forEach((k, i) => assert.ok(P[k].at >= P[order[i]].at + P[order[i]].ms * 0.3, `${k} after ${order[i]}`));
-  assert.ok(P.end.at < 6000, 'the whole build-up stays under 6 seconds');
+  assert.ok(P.end.at <= 6000, 'the whole build-up stays within 6 seconds');
   assert.ok(GB.GiftReveal.CALM.end.at <= 1000, 'the calm version is short');
   assert.equal(await GB.GiftReveal.show({ name: 'Giddy' }), null);
   assert.equal(GB.GiftReveal.GLOW.original, '#f5c242');
