@@ -88,6 +88,13 @@
 
     // ---- building ------------------------------------------------------------------------------------------------------------
 
+    /** A wallet card's copies by kind (engineHost's walletSplit): "1.0" for the real one on the main network, "Testnet" for test copies. */
+    walletLine(kind) {
+      const prof = this.scene.bridge && this.scene.bridge.profile, split = prof && prof.walletSplit && prof.walletSplit[kind.id];
+      if (!split || !(split.real + split.test)) return 'In your wallet';
+      return [split.real ? `1.0 x${split.real}` : '', split.test ? `Testnet x${split.test}` : ''].filter(Boolean).join('  \u00b7  ');
+    }
+
     open() {
       const scene = this.scene, kind = this.kind, f = this.frame(0), st = GB.CONFIG.card.rarity[kind.rarity];
       if (scene.sfx) scene.sfx.flip();
@@ -100,7 +107,7 @@
       this.show = this.originals ? GB.OriginalsBack.show() : GB.CardBack.attach(scene, this.card);
 
       this.tag = this.text(f.x, f.y - f.h / 2 - 24, st.tag, { fontSize: Math.round(st.tagSize * 1.2) + 'px', fontStyle: 'bold', color: st.pts, stroke: st.stroke, strokeThickness: 4 }, 0);
-      this.info = this.text(f.x, f.y + f.h / 2 + 34, `${kind.name}${this.count > 1 ? `  x${this.count}` : ''}\n${kind.ticker ? `${kind.ticker}  \u00b7  In your wallet` : `Power ${kind.power}  \u00b7  Defense ${kind.defense}  \u00b7  ${kind.points} pts`}`, { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 }, 0);
+      this.info = this.text(f.x, f.y + f.h / 2 + 34, `${kind.name}${this.count > 1 ? `  x${this.count}` : ''}\n${kind.ticker ? `${kind.ticker}  \u00b7  ${this.walletLine(kind)}` : `Power ${kind.power}  \u00b7  Defense ${kind.defense}  \u00b7  ${kind.points} pts`}`, { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 }, 0);
       this.label = this.text(f.x, f.y + f.h / 2 + 34, 'Swipe to turn the card over', { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 }, 1);
       this.timer = this.text(f.x, f.y + f.h / 2 + 58, '', { fontSize: '13px', color: '#cfc4f0', stroke: '#000000', strokeThickness: 3 }, 1);
       this.objects = [this.shade, this.card, this.info, this.tag, this.label, this.timer];
