@@ -90,6 +90,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .trow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .trow:last-child { border-bottom: 0; }
 .trow img { width: 44px; height: 44px; border-radius: 50%; }
+.trow img.case { border-radius: 16%; } /* SOL and USDC are square cases: corners follow their own 16% curve, never cut */
 .trow h4 { margin: 0; font-size: 16px; }
 .trow .sub { font-size: 13px; color: var(--ink-muted); }
 .trow .val { text-align: right; display: grid; gap: 2px; }
@@ -212,10 +213,14 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .panel.drawer .field em { text-transform: none; letter-spacing: 0; }
 
 /* ===== Swap sheet (liquidity/wallet/swap-sheet.js) ===== */
-/* Title row: the padlock (Lock and Unlock value only) sits left of the title. Open, the shackle lifts and swings off its left post. */
-.swap-head { display: flex; align-items: center; gap: 8px; }
-.swap-lock { flex: none; width: 24px; height: 24px; overflow: visible; fill: none; stroke: var(--brand-strong); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.swap-lock[hidden] { display: none; }
+/* Title row, one line for every pair: the mark (padlock for Lock and Unlock value, swap arrows otherwise) then the title.
+   Open, the padlock's shackle lifts and swings off its left post. The note keeps two lines of room. */
+.swap-head { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.swap-head #swapH { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.swap-mark { flex: none; display: grid; width: 24px; height: 24px; }
+.swap-mark svg { grid-area: 1 / 1; width: 24px; height: 24px; overflow: visible; fill: none; stroke: var(--brand-strong); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.swap-mark svg[hidden] { display: none; }
+#swap-sheet #swapNote { min-height: calc(2 * 1.5em); line-height: 1.5; }
 .swap-lock rect { fill: color-mix(in srgb, var(--brand) 30%, transparent); }
 .swap-lock .shackle { transform-box: view-box; transform-origin: 16px 11px; transition: transform 420ms cubic-bezier(.3, 1.4, .5, 1); }
 .swap-lock[data-state="open"] .shackle { transform: translateY(-3px) rotate(28deg); }
@@ -244,6 +249,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .swap-token:active::before { transform: skewX(-8deg) scale(0.98); }
 /* The coins stay hidden until swap-sheet.js sets the pair's pictures (core.css makes every img a block, so [hidden] needs saying) */
 #swap-sheet img[hidden] { display: none; }
+#swap-sheet img[data-shape="case"] { border-radius: 16%; } /* square case pictures (SOL, USDC) keep their corners */
 .swap-token img { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 35%, transparent), 0 6px 18px color-mix(in srgb, var(--brand) 45%, transparent); }
 .swap-token > span { display: grid; gap: 2px; flex: 1; }
 .swap-token select {

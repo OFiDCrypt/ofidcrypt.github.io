@@ -1,12 +1,13 @@
 // liquidity/wallet/swap-sheet.js
 // The wallet's one swap sheet. Pick what to swap, type an amount or drag the slider, and confirm.
 // The slider snaps to 0, 25, 50, 75 and 100% of the balance when it comes close to them.
-// eXPB to GIDDY is "Lock value" (dynamic eXPB into stable GIDDY); GIDDY to eXPB is "Unlock value".
+// eXPB to GIDDY or CADG is "Lock value" (dynamic eXPB into a stable token); GIDDY or CADG to eXPB is "Unlock value".
 // Amounts are kept in the token's smallest unit as BigInt, so big balances and every decimal are exact.
 // Each token shows its coin (tokens[SYM].logo, from swap-engine.js) on its tile and beside "You get about".
 // When the pair changes the title, note and token names fade out and back in, and each coin that changes
 // spins half a turn to the new one (round coin to round coin) or fades (when either picture isn't a round coin).
-// Lock value shows a closed padlock beside the title; Unlock value opens it.
+// Lock value shows a closed padlock beside the title and Unlock value opens it; every other pair shows swap arrows
+// and its own note, so the title row and the note keep their size for every pair.
 // No libraries. wallet.js wires it to the page (createSwapSheet) and swap-engine.js does the swap.
 
 export const SNAPS = [0, 25, 50, 75, 100];
@@ -50,7 +51,9 @@ export function percentOf(raw, balanceRaw) {
 export function describePair(from, to, label) {
     if (from === 'EXPB' && to === 'GIDDY') return { title: 'Lock value', verb: 'Lock', note: 'Move dynamic eXPB into stable GIDDY, so its value holds still.', lock: 'closed' };
     if (from === 'GIDDY' && to === 'EXPB') return { title: 'Unlock value', verb: 'Unlock', note: 'Move stable GIDDY back into dynamic eXPB, so its value can move again.', lock: 'open' };
-    return { title: `Swap ${label(from)} for ${label(to)}`, verb: 'Swap', note: '', lock: null };
+    if (from === 'EXPB' && to === 'CADG') return { title: 'Lock value', verb: 'Lock', note: 'Move dynamic eXPB into stable CADG, so its value holds still.', lock: 'closed' };
+    if (from === 'CADG' && to === 'EXPB') return { title: 'Unlock value', verb: 'Unlock', note: 'Move stable CADG back into dynamic eXPB, so its value can move again.', lock: 'open' };
+    return { title: `Swap ${label(from)} for ${label(to)}`, verb: 'Swap', note: `Trade ${label(from)} for ${label(to)} through the best route we can find.`, lock: null };
 }
 
 // ---------- the sheet ----------
@@ -64,7 +67,7 @@ export function createSwapSheet({ root, tokens, symbols, label, balanceText, pri
         title: $('swapH'), note: $('swapNote'), from: $('swapFrom'), to: $('swapTo'), flip: $('swapFlip'),
         have: $('swapHave'), amount: $('swapAmount'), max: $('swapMax'), range: $('swapRange'),
         worth: $('swapWorth'), get: $('swapGet'), msg: $('swapMsg'), go: $('swapGo'),
-        fromLogo: $('swapFromLogo'), toLogo: $('swapToLogo'), getLogo: $('swapGetLogo'), lock: $('swapLock'),
+        fromLogo: $('swapFromLogo'), toLogo: $('swapToLogo'), getLogo: $('swapGetLogo'), lock: $('swapLock'), arrows: $('swapArrows'), mark: $('swapMark'),
     };
     const moving = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
     const FADE_MS = 140;
@@ -92,10 +95,10 @@ export function createSwapSheet({ root, tokens, symbols, label, balanceText, pri
         const words = describePair(state.from, state.to, label);
         el.title.textContent = words.title;
         el.note.textContent = words.note;
-        el.note.hidden = !words.note;
         el.from.value = state.from;
         el.to.value = state.to;
         el.lock.toggleAttribute('hidden', !words.lock); // an svg has no .hidden property, so the attribute itself
+        el.arrows.toggleAttribute('hidden', Boolean(words.lock));
         if (words.lock) el.lock.dataset.state = words.lock; // CSS swings the shackle between the two
         showCoins();
 
@@ -130,25 +133,28 @@ export function createSwapSheet({ root, tokens, symbols, label, balanceText, pri
             img.hidden = !src;
             if (!src || was === src) continue;
             const round = (s) => !s || tokens[s].logoShape !== 'case';
-            if (state.animate && was && moving()) turnCoin(img, src, round(img.dataset.sym) && round(sym));
-            else img.src = src;
+            const shape = round(sym) ? 'coin' : 'case'; // CSS gives a case picture square corners in place of the round frame
+            if (state.animate && was && moving()) turnCoin(img, src, shape, round(img.dataset.sym) && round(sym));
+            else { img.src = src; img.dataset.shape = shape; }
             img.dataset.sym = sym;
         }
     }
 
     // Half a coin turn on the vertical axis (or a fade), with the new picture put in at the edge-on moment
-    function turnCoin(img, src, spin) {
+    function turnCoin(img, src, shape, spin) {
         const out = spin ? [{ transform: 'perspective(240px) rotateY(0)' }, { transform: 'perspective(240px) rotateY(90deg)' }] : [{ opacity: 1 }, { opacity: 0 }];
         const back = spin ? [{ transform: 'perspective(240px) rotateY(-90deg)' }, { transform: 'perspective(240px) rotateY(0)' }] : [{ opacity: 0 }, { opacity: 1 }];
         img.animate(out, { duration: FADE_MS, easing: 'ease-in', fill: 'forwards' }).finished.then(() => {
             img.src = src;
+            img.dataset.shape = shape;
             img.animate(back, { duration: FADE_MS + 60, easing: 'ease-out', fill: 'forwards' });
         });
     }
 
-    // Fade the title, note and token names out, change the pair, then fade them back in
-    function fadePair(change) {
-        const words = [el.title, el.note, el.from, el.to];
+    // Fade the title, note and token names out, change the pair, then fade them back in.
+    // The mark fades too when it changes between padlock and arrows (the padlock's own swing covers Lock to Unlock).
+    function fadePair(change, markChanges) {
+        const words = [el.title, el.note, el.from, el.to, ...(markChanges ? [el.mark] : [])];
         if (!moving()) { change(); return; }
         const outs = words.map((w) => w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: 'ease-in', fill: 'forwards' }));
         Promise.all(outs.map((a) => a.finished)).then(() => {
@@ -199,11 +205,12 @@ export function createSwapSheet({ root, tokens, symbols, label, balanceText, pri
     }
     // A change the visitor makes in the open sheet: the words fade and the coins turn (open() changes the pair without motion)
     function changePair(from, to) {
+        const isLock = (f, t) => Boolean(describePair(f, t, label).lock);
         fadePair(() => {
             state.animate = true;
             choose(from, to);
             state.animate = false;
-        });
+        }, isLock(state.from, state.to) !== isLock(from, to));
     }
     el.from.addEventListener('change', () => changePair(el.from.value, el.from.value === state.to ? state.from : state.to));
     el.to.addEventListener('change', () => changePair(el.to.value === state.from ? state.to : state.from, el.to.value));
