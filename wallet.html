@@ -119,13 +119,35 @@
     <div class="left">
       <section class="total" id="walletTotalCard" aria-label="Total in my wallet">
         <img class="ring" src="/brands/ofidcrypt/media/giddy-key.webp" alt="" width="64" height="64">
-        <span class="label">In my wallet</span>
-        <div class="amount"><span id="totalValue"></span><small id="totalCurrency">CAD</small></div>
-        <div class="seg" role="group" aria-label="Show in">
-          <button type="button" data-cur="CAD" aria-pressed="true">CAD</button>
-          <button type="button" data-cur="USD" aria-pressed="false">USD</button>
-          <button type="button" data-cur="MXN" aria-pressed="false">MXN</button>
-          <button type="button" data-cur="NGN" aria-pressed="false">NGN</button>
+        <h2 class="total-head">Here are your balances.</h2>
+        <!-- The total: flag and code with no wallet, a spinner while it loads, then the balance (liquidity/wallet/balance-total.js) -->
+        <div class="amount" id="totalAmount" data-state="empty"><span class="amount-in"><span class="amount-flag" id="totalFlag" aria-hidden="true">🇨🇦</span><span id="totalValue"></span><small id="totalCurrency">CAD</small></span></div>
+        <!-- The total split in two (liquidity/wallet/balance-total.js showSplit): Giddy money, and other money -->
+        <div class="split">
+          <div class="split-col">
+            <h3>Giddy CAD</h3>
+            <p><span>Bouncing</span><b id="split-EXPB"></b></p>
+            <p><span>Cash</span><b id="split-GIDDY"></b></p>
+          </div>
+          <div class="split-col">
+            <h3>Other money</h3>
+            <p><span>SOL</span><b id="split-SOL"></b></p>
+            <p><span>USDC</span><b id="split-USDC"></b></p>
+          </div>
+        </div>
+        <!-- Two tiles: the currency switch on the left; on the right, Withdraw for a currency with a withdraw partner
+             (CAD, NGN; liquidity/wallet/partners.js), or Madden's bouncing ball where there is none (USD, MXN) -->
+        <div class="cur-row">
+          <div class="seg" role="group" aria-label="Show in">
+            <button type="button" data-cur="CAD" aria-pressed="true">CAD</button>
+            <button type="button" data-cur="USD" aria-pressed="false">USD</button>
+            <button type="button" data-cur="MXN" aria-pressed="false">MXN</button>
+            <button type="button" data-cur="NGN" aria-pressed="false">NGN</button>
+          </div>
+          <div class="cur-side">
+            <button type="button" class="cur-withdraw" id="currencyPartnerBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>Withdraw</button>
+            <video class="cur-ball" id="currencyBall" src="/brands/ofidcrypt/media/bouncy-ball.mp4" muted loop playsinline preload="auto" aria-hidden="true" hidden></video>
+          </div>
         </div>
         <div class="connected hidden" id="connectedStatus">
           <span class="dot"></span><span id="connectedAddress"></span>
@@ -429,8 +451,22 @@
       <button class="btn btn-primary" type="button" id="rampMain" onclick="buyFromExchange()">Buy from exchange</button>
       <!-- Swaps USDC into SOL on the wallet's own swap sheet (wallet.js rampSwap), for Get Solana and Sell USDC alike -->
       <button class="btn" type="button" id="rampSwap" onclick="rampSwap()">Buy with USDC</button>
+      <!-- Partner offers for this sheet's mode (Wealthsimple for Get Solana; wallet/modals.js fills it) -->
+      <div id="rampPartners"></div>
       <a href="#" class="textlink" onclick="showExchangeInfo(); return false;">What is an exchange?</a>
       <button class="cancel" type="button" onclick="closeOnOffRampModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- Withdraw: a partner's offer (KOHO for CAD, Flipeet for NGN), laid out like Get Solana; liquidity/wallet/partners.js fills it -->
+  <div class="wsheet hidden" id="partner-sheet" data-close="partner" role="dialog" aria-modal="true" aria-labelledby="partnerH">
+    <div class="panel">
+      <button class="grab" type="button" aria-label="Close"></button>
+      <span class="coin partner-mark" id="partnerMark" aria-hidden="true"></span>
+      <h2 id="partnerH">Withdraw</h2>
+      <p class="lead" id="partnerLine"></p>
+      <div id="partnerOffer"></div>
+      <button class="cancel" type="button" onclick="closePartnerSheet()">Close</button>
     </div>
   </div>
 

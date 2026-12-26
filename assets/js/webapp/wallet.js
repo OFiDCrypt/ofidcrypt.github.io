@@ -14,6 +14,8 @@ import { createSendSheet } from '../../../liquidity/wallet/send-sheet.js'; // Se
 import { redeemToWallet, kinnectedRedeemUrl, isGiftCode, mountRedeemCheck } from '../../../liquidity/wallet/redeem.js'; // one redeem module for the wallet and giddys.ca/redeem
 import { createRedeemCard } from '../../../liquidity/wallet/redeem-card.js'; // the Redeem sheet's card, which shows the code as it is typed
 import { createOpenInRow } from '../../../liquidity/wallet/open-in-row.js'; // the Connect sheet's Wallet apps row on a phone
+import { SPLIT_TOKENS, setTotalCurrency, showSplit, showTotal, totalState } from '../../../liquidity/wallet/balance-total.js'; // the balance card's total
+import { closePartnerSheet, showCurrencyPartner } from '../../../liquidity/wallet/partners.js'; // partner offers (Get KOHO)
 import { state, COMMUNITY_TOKENS, WALLET_TOKENS } from './wallet/state.js';
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
 import { buyFromExchange, buyToken, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
@@ -175,6 +177,8 @@ function clearOldPhantomConnectData() {
 // On load: show the saved address straight away, then reconnect quietly (no popup)
 window.addEventListener('load', async () => {
     clearOldPhantomConnectData();
+    showCurrencyPartner(currentCurrency); // the balance card's partner button for the starting currency
+    drawSplit(); // the split under the total, at nothing until a wallet's balances come in
 
     const saved = ofidWallet.saved;
     const savedAddr = saved?.address || localStorage.getItem('wallet_address');
@@ -197,11 +201,10 @@ function clearBalancesOnDisconnect() {
         if (valueEl) valueEl.innerHTML = money(0);
     });
 
-    // Clear the message and variance
-    const totalValueEl = document.getElementById('totalValue');
-    const varianceEl = document.getElementById('variance'); // Assuming your variance element has this ID
-
-    if (totalValueEl) totalValueEl.innerHTML = "";
+    // Back to the empty total (the currency's flag and code), an empty split and no variance
+    showTotal('empty');
+    drawSplit();
+    const varianceEl = document.getElementById('variance');
     if (varianceEl) varianceEl.textContent = "";
 
     hideTotalValue();
@@ -463,16 +466,17 @@ function disconnectWallet() {
     setWalletState(false);
 }
 
+// ====================== BALANCE CARD SPLIT ======================
+// Each split line's value in the chosen currency (balance-total.js showSplit); nothing yet shows as zero
+function drawSplit(usdBySymbol = {}) {
+    showSplit(Object.fromEntries(SPLIT_TOKENS.map((sym) => [sym, money(usdBySymbol[sym] || 0)])));
+}
+
 // ====================== STATUS LINE ======================
 
-function updateStatus(text, colorClass = "text-purple-400") {
-    const el = document.getElementById('totalValue');
-    if (!el) return;
-    // Only update if we aren't already showing a balance (starts with currency symbol)
-    const isShowingBalance = /[\$\€\£]/.test(el.textContent);
-    if (!isShowingBalance) {
-        el.innerHTML = `<span class="${colorClass}">${text}</span>`;
-    }
+// A short line in place of the total, unless a balance is already showing
+function updateStatus(text) {
+    if (totalState() !== 'value') showTotal('note', text);
 }
 
 // ====================== CURRENCY PICKER ======================
@@ -484,12 +488,11 @@ function changeCurrency(newCurrency) {
     updateCommunityCurrencyLabels();
     updateCardValuePlaceholders();
 
-    const currencySpan = document.getElementById('totalCurrency');
-    if (currencySpan) currencySpan.textContent = newCurrency;
+    setTotalCurrency(newCurrency);
+    showCurrencyPartner(newCurrency);
 
-    if (state.connectedWallet) {
-        updateWalletBalances();
-    }
+    if (state.connectedWallet) updateWalletBalances();
+    else drawSplit();
 }
 
 // ====================== PRICE FETCH ======================
@@ -534,13 +537,8 @@ async function updateWalletBalances(isSilent = false) {
         return;
     }
 
-    const totalValueEl = document.getElementById('totalValue');
-    if (!totalValueEl) return;
-
-    // Show "Calculating" only if no balance is currently displayed and it's not a silent poll
-    if (!isSilent && !/[\$\€\£]/.test(totalValueEl.textContent)) {
-        totalValueEl.innerHTML = `<span class="text-purple-400">Calculating...</span>`;
-    }
+    // The spinner, only when no balance shows yet and this isn't a quiet refresh
+    if (!isSilent && totalState() !== 'value') showTotal('loading');
 
     state.isUpdating = true;
     const fetchId = state.connectedWallet;
@@ -557,6 +555,7 @@ async function updateWalletBalances(isSilent = false) {
         }
 
         let totalValueUSD = 0;
+        const usdBySymbol = {};
         WALLET_TOKENS.forEach(sym => {
             const qtyEl = document.getElementById(`qty-${sym}`);
             const valueEl = document.getElementById(`value-${sym}`);
@@ -569,17 +568,17 @@ async function updateWalletBalances(isSilent = false) {
                 qtyEl.textContent = (COMMUNITY_TOKENS.includes(sym) && rawQty >= 1000) ? formatLargeNumber(rawQty) : (rawQty > 0 ? rawQty.toLocaleString() : "0");
             }
             if (valueEl) valueEl.innerHTML = `${money(usdValue)}`;
+            usdBySymbol[sym] = usdValue;
             totalValueUSD += usdValue;
         });
 
-        if (totalValueEl) {
-            totalValueEl.textContent = `${money(totalValueUSD)}`;
-        }
+        showTotal('value', money(totalValueUSD));
+        drawSplit(usdBySymbol);
         state.swapSheet?.refresh();
         console.log("✅ [Balances] Update successful.");
     } catch (e) {
         console.error("❌ [Balances] Failed:", e);
-        if (!isSilent) updateStatus("Failed to load balances", "text-amber-400");
+        if (!isSilent) updateStatus("Failed to load balances");
     } finally {
         state.isUpdating = false;
     }
@@ -865,6 +864,7 @@ window.openSend = (sym) => state.sendSheet.open(sym);
 window.closeSendSheet = () => state.sendSheet.close();
 window.openOnOffRampModal = openOnOffRampModal;
 window.closeOnOffRampModal = closeOnOffRampModal;
+window.closePartnerSheet = closePartnerSheet;
 window.changeCurrency = changeCurrency;
 window.showTxSuccess = showTxSuccess;
 window.closeTxSuccessModal = closeTxSuccessModal;
