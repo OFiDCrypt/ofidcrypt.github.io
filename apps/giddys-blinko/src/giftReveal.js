@@ -21,7 +21,8 @@
  * (view/newCardStrip.js, drawn here in the same navy foam) show only for a card not in the player's collection yet (isNew), and the holo
  * strip gets its light pass (view/holoStrip.js).
  *
- *   GB.GiftReveal.show({ face, back, name, message, from, isNew, holoY, rarity, ok, later, reduced }) -> Promise<boolean>  true on COLLECT
+ *   GB.GiftReveal.show({ face, back, name, message, from, isNew, holoY, rarity, peel, ok, later, reduced }) -> Promise<boolean>  true on COLLECT
+ *     peel: the card has a peelable sticker (Golden Giddy): its corner lifts at the end as a hint
  *   GB.GiftReveal.PLAN   the timeline (ms from the start), the one place to change the pacing
  *
  * src/cardGifts.js uses it when CONFIG.gifts.reveal is on and the page has a document; otherwise it keeps the plain gift window.
@@ -52,9 +53,21 @@
 .gr-stage{position:fixed;inset:0;z-index:45;background:#05030c;overflow:hidden;color:${INK};font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .gr-camera{position:absolute;inset:0;transform-origin:50% 0;transform:scale(1.9);will-change:transform}
 .gr-calm .gr-camera{transform:none}
-.gr-spot{position:absolute;top:-4%;width:120%;height:110%;pointer-events:none;opacity:0;mix-blend-mode:screen;filter:blur(7px)}
-.gr-spot.l{left:-10%;clip-path:polygon(4% 0,16% 0,66% 74%,34% 78%);background:linear-gradient(152deg,rgba(255,244,214,.75),rgba(255,226,160,.25) 55%,rgba(255,226,160,0) 85%)}
-.gr-spot.r{right:-10%;clip-path:polygon(84% 0,96% 0,66% 78%,34% 74%);background:linear-gradient(-152deg,rgba(255,244,214,.75),rgba(255,226,160,.25) 55%,rgba(255,226,160,0) 85%)}
+/* The spotlights, made to look like light (Madden, Dec 26: soft edges, haze and dust, light spill, breathing). The wrapper blurs what the cone
+   inside it cuts out, so the beam's sides feather off instead of ending in a hard line; a wider, fainter halo sits round each beam; haze and
+   slow dust float inside the beam only; the cone's brightness breathes very slightly once the lights have settled. */
+.gr-spot{position:absolute;top:-4%;width:120%;height:110%;pointer-events:none;opacity:0;mix-blend-mode:screen;filter:blur(14px)}
+.gr-spot.l{left:-10%}.gr-spot.r{right:-10%}
+.gr-cone,.gr-halo{position:absolute;inset:0;overflow:hidden}
+.gr-spot.l .gr-cone{clip-path:polygon(5% 0,15% 0,64% 74%,36% 78%);background:linear-gradient(152deg,rgba(255,244,214,.62),rgba(255,226,160,.2) 52%,rgba(255,226,160,0) 84%)}
+.gr-spot.r .gr-cone{clip-path:polygon(85% 0,95% 0,64% 78%,36% 74%);background:linear-gradient(-152deg,rgba(255,244,214,.62),rgba(255,226,160,.2) 52%,rgba(255,226,160,0) 84%)}
+.gr-spot.l .gr-halo{clip-path:polygon(0 0,20% 0,74% 80%,26% 84%);background:linear-gradient(152deg,rgba(255,236,200,.16),rgba(255,226,160,0) 75%)}
+.gr-spot.r .gr-halo{clip-path:polygon(80% 0,100% 0,74% 84%,26% 80%);background:linear-gradient(-152deg,rgba(255,236,200,.16),rgba(255,226,160,0) 75%)}
+.gr-haze{position:absolute;inset:-10%;background:radial-gradient(ellipse 18% 9% at 30% 30%,rgba(255,255,255,.10),transparent),radial-gradient(ellipse 22% 10% at 55% 52%,rgba(255,255,255,.08),transparent),radial-gradient(ellipse 16% 8% at 42% 68%,rgba(255,255,255,.07),transparent)}
+.gr-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,248,225,.85);box-shadow:0 0 4px rgba(255,240,200,.8)}
+.gr-spill{position:absolute;top:var(--gr-floor);width:min(46vw,280px);height:9vh;transform:translate(-50%,-55%);background:radial-gradient(ellipse at center,rgba(255,222,160,.30),rgba(255,222,160,0) 70%);opacity:0;pointer-events:none;filter:blur(4px)}
+.gr-warm{position:absolute;inset:0;border-radius:6%;box-shadow:-14px 6px 34px -8px rgba(255,214,150,.42),14px 6px 34px -8px rgba(255,214,150,.42);opacity:0;pointer-events:none}
+.gr-peel{position:absolute;width:11%;aspect-ratio:1;transform-origin:0 100%;pointer-events:none;opacity:0;background:linear-gradient(225deg,transparent 0 48%,rgba(0,0,0,.35) 49%,#f3ecda 52%,#c9bfa6 100%);border-radius:0 0 0 30%;filter:drop-shadow(1px -2px 2px rgba(0,0,0,.5))}
 .gr-lamp{position:absolute;top:1.5%;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fffbe8 0,#ffd97a 45%,rgba(255,200,90,0) 72%);opacity:.15;pointer-events:none}
 .gr-lamp.l{left:6%}.gr-lamp.r{right:6%}
 .gr-pool{position:absolute;left:50%;top:var(--gr-floor);width:min(90vw,560px);height:12vh;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,230,170,.35),rgba(255,230,170,0) 70%);opacity:0;pointer-events:none}
@@ -119,6 +132,13 @@
     const camera = el('div', 'gr-camera', stage);
     const lampL = el('div', 'gr-lamp l', camera), lampR = el('div', 'gr-lamp r', camera);
     const spotL = el('div', 'gr-spot l', camera), spotR = el('div', 'gr-spot r', camera);
+    const cones = [spotL, spotR].map(sp => { el('div', 'gr-halo', sp); const c = el('div', 'gr-cone', sp); el('div', 'gr-haze', c); return c; });
+    // slow dust in each beam: specks along the beam's middle (they only show inside the cone, which clips them)
+    const dust = reduced ? [] : cones.flatMap((c, side) => Array.from({ length: 7 }, (_, i) => {
+      const d = el('div', 'gr-dust', c), t = (i + 0.5) / 7;   // t: how far down the beam
+      d.style.left = `${(side ? 90 - 26 * t : 10 + 26 * t) + ((i * 37) % 9) - 4}%`; d.style.top = `${70 * t + ((i * 53) % 7)}%`; d.style.opacity = String(0.35 + (i % 3) * 0.2);
+      return d;
+    }));
     const col = el('div', 'gr-col', camera);
     const head = el('div', 'gr-head', col);
     el('b', null, head, o.title || 'A GIFT FOR YOU'); el('span', null, head, o.from || 'From Giddy\u2019s');
@@ -127,6 +147,7 @@
     const glow = el('div', 'gr-glow', card);
     const beams = reduced ? [] : [-34, -16, 0, 16, 34].map((deg, i) => { const b = el('div', 'gr-beam', card); b.style.left = `${45.5 + (i - 2) * 9}%`; b.style.transform = `rotate(${deg}deg) scaleY(0)`; b.dataset.deg = deg; return b; });
     const rays = el('div', 'gr-rays', card);
+    const warm = el('div', 'gr-warm', card);   // the beams warming the card's edges (behind the card, outside its 3D turn)
     const flip = el('div', 'gr-flip', card);
     const backSide = el('div', 'gr-side back', flip), faceSide = el('div', 'gr-side face', flip);
     const back = el('img', null, backSide); back.alt = ''; if (o.back) back.src = o.back;
@@ -138,6 +159,10 @@
     // the light that runs across the printed strip panel in the bottom close-up (view/cardPeel.js showcase: PANEL_Y 921.5, PANEL_H 59)
     const scan = el('div', 'gr-scan', faceSide); el('i', null, scan);
     Object.assign(scan.style, { top: `${((921.5 - 29.5) / ART.h) * 100}%`, height: `${(59 / ART.h) * 100}%` });
+    // a peelable card's sticker (view/cardPeel.js: the round badge at 110.5, 919.5, radius 55) lifts a corner at the end, a hint to peel it
+    // in the collection; the reveal never peels it (Madden, Dec 26)
+    const peel = o.peel ? el('div', 'gr-peel', faceSide) : null;
+    if (peel) Object.assign(peel.style, { left: `${((110.5 - 55) / ART.w) * 100}%`, top: `${((919.5 + 40) / ART.h) * 100 - 11 * (ART.w / ART.h)}%` });
     const shades = [el('div', 'gr-shade', backSide), el('div', 'gr-shade', faceSide)];   // the card in the shade until the lights catch it
     const sparks = Array.from({ length: reduced ? 0 : 16 }, () => el('div', 'gr-spark', card));
     const nameEl = el('div', 'gr-name', col, o.name || '');
@@ -149,6 +174,7 @@
     const later = el('button', 'later', btns, o.later || 'LATER'); later.type = 'button';
     const collect = el('button', 'collect', btns, o.ok || 'COLLECT'); collect.type = 'button';
     const pool = el('div', 'gr-pool', camera);
+    const spills = [el('div', 'gr-spill', camera), el('div', 'gr-spill', camera)];   // where each beam lands, beside the card
     const lines = el('div', 'gr-lines', stage), flash = el('div', 'gr-flash', stage);   // speed lines and the flash between close-ups (outside the camera)
     const hint = reduced ? null : el('div', 'gr-skip', stage, 'Tap to skip');
     doc.body.appendChild(stage);
@@ -162,10 +188,11 @@
       picY = Math.min(0.6, Math.max(0.15, (top + h * 0.38) / vh));
       const left = (r.left - vw / 2) / s0 + vw / 2;   // the camera scales from the top middle
       cardBox = { x: left / vw, y: top / vh, w: (r.width / s0) / vw, h: h / vh };
+      spills[0].style.left = `${left + 4}px`; spills[1].style.left = `${left + r.width / s0 - 4}px`;
     } catch (e) { /* no layout: the defaults */ }
 
     // ---- the timeline ----
-    const run = [], endRun = [];
+    const run = [], endRun = [], ambient = [];   // ambient: the breathing and the dust, which keep going and are never skipped
     const P = PLAN;
     let ended = false;
     if (reduced) {
@@ -176,6 +203,8 @@
       anim(run, faceSide, [{ opacity: 0 }, { opacity: 1 }], CALM.face);
       anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], CALM.lights);
       anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1)' }], CALM.face);
+      spills.forEach(sp => anim(run, sp, [{ opacity: 0 }, { opacity: 1 }], CALM.lights));
+      anim(run, warm, [{ opacity: 0 }, { opacity: 1 }], CALM.face);
     } else {
       const on = [{ opacity: 0 }, { opacity: 0.9, offset: 0.12 }, { opacity: 0.15, offset: 0.24 }, { opacity: 0.85, offset: 0.4 }, { opacity: 0.3, offset: 0.52 }, { opacity: 0.8 }];
       anim(run, spotL, on, { ...P.spotLeft, ease: 'linear' });
@@ -192,6 +221,12 @@
       // the shade is a dark layer on each side of the card that fades as the lights catch it (no filter in the 3D card: see the CSS)
       shades.forEach(sh => anim(run, sh, [{ opacity: 0.82 }, { opacity: 0.3, offset: 0.3 }, { opacity: 0.7, offset: 0.45 }, { opacity: 0 }], { ...P.flicker, ease: 'linear' }));
       anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], P.flicker);
+      spills.forEach(sp => anim(run, sp, [{ opacity: 0 }, { opacity: 1 }], P.flicker));
+      anim(run, warm, [{ opacity: 0 }, { opacity: 1 }], { at: P.flicker.at + 200, ms: 800 });
+      // once the lights have settled they breathe a very little, out of step with each other, and the dust drifts
+      const settled = P.flicker.at + P.flicker.ms;
+      cones.forEach((c, i) => { const a = c.animate ? c.animate([{ opacity: 1 }, { opacity: 0.84 }, { opacity: 1 }], { duration: 3400 + i * 700, delay: settled + i * 500, iterations: Infinity, easing: 'ease-in-out' }) : null; if (a) ambient.push(a); });
+      dust.forEach((d, i) => { const a = d.animate ? d.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${(i % 2 ? 1 : -1) * (6 + (i % 4) * 3)}px, ${-10 - (i % 5) * 4}px)` }, { transform: 'translate(0,0)' }], { duration: 5200 + (i % 4) * 900, delay: -(i * 610), iterations: Infinity, easing: 'ease-in-out' }) : null; if (a) ambient.push(a); });
       // the build-up: the rarity glow swells behind the card, then the beams shoot up just before the turn
       anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' }, { opacity: 0.55, transform: 'translate(-50%,-50%) scale(.8)', offset: 0.6 }, { opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' }], { at: P.flicker.at + 150, ms: P.turn.at - P.flicker.at, ease: 'ease-in' });
       beams.forEach((b, i) => anim(run, b, [{ opacity: 0, transform: `rotate(${b.dataset.deg}deg) scaleY(0)` }, { opacity: 0.85, transform: `rotate(${b.dataset.deg}deg) scaleY(1)`, offset: 0.35 }, { opacity: 0, transform: `rotate(${b.dataset.deg}deg) scaleY(1)` }], { at: P.turn.at - 260 + Math.abs(i - 2) * 45, ms: 1100, ease: 'cubic-bezier(.2,.9,.3,1)' }));
@@ -253,6 +288,9 @@
       if (!reduced) anim(endRun, camera, [{ transform: 'translateY(-4%) scale(1.08)' }, { transform: 'translateY(0) scale(1)' }], { ...E, ease: 'cubic-bezier(.2,.8,.2,1)' });
       if (reduced) { anim(endRun, nameEl, [{ opacity: 0 }, { opacity: 1 }], E); if (tiles) anim(endRun, tiles, [{ opacity: 0 }, { opacity: 1 }], E); }
       [head, msg, btns].forEach((x, i) => anim(endRun, x, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { at: reduced ? 0 : 120 * i, ms: E.ms }));
+      // the peel hint: the sticker's corner lifts and settles twice (it just shows, without moving, when motion is off)
+      if (peel && reduced) peel.style.opacity = '0.9';
+      if (peel && !reduced) anim(endRun, peel, [0, 0.22, 0.4, 0.62, 0.8, 1].map((offset, k) => ({ offset, opacity: k ? 1 : 0, transform: `rotate(${[0, -28, -6, -30, -8, -10][k]}deg) scale(${[0.4, 1, 0.9, 1, 0.92, 0.92][k]})` })), { at: E.ms + 300, ms: 2400, ease: 'ease-in-out' });
       if (hint) hint.remove();
       setTimeout(() => { try { collect.focus({ preventScroll: true }); } catch (e) { /* no focus */ } }, E.ms);
     }
@@ -264,7 +302,7 @@
       const done = yes => {
         clearTimeout(timer);
         const fade = stage.animate ? stage.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }) : null;
-        const gone = () => { stage.remove(); resolve(yes); };
+        const gone = () => { ambient.forEach(a => a.cancel()); stage.remove(); resolve(yes); };
         if (fade && fade.finished) fade.finished.then(gone, gone); else gone();
         doc.removeEventListener('keydown', key);
       };

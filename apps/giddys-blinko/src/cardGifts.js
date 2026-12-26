@@ -42,7 +42,7 @@
     const kind = [].concat(c.kinds || [], c.walletKinds || []).find(k => k.id === gift.card) || {};
     const original = kind.collection === 'originals' || gift.collection === 'originals';
     return { back: original ? 'assets/cards/originals/originals-back.webp' : ((GB.sharedImages && GB.sharedImages.cardBack) || 'assets/cards/back.webp'),
-      rarity: original ? 'original' : (kind.rarity || gift.rarity || 'rare'), holoY: kind.holoY };
+      rarity: original ? 'original' : (kind.rarity || gift.rarity || 'rare'), holoY: kind.holoY, peel: !!kind.underImage };   // underImage: a peelable sticker (view/cardPeel.js)
   }
 
   function create({ request, ui, whenHome, apply }) {
