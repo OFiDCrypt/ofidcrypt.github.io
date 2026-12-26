@@ -367,14 +367,16 @@
        copy from Solana's test network, public facts only: who holds it, and the name in its Metaplex metadata. Copies made before the
        copies were named (Dec 25 morning) have no metadata, so Solscan shows them unnamed: the panel says so and how to retire one.
        Copies waiting to be found sit in the award vault, the engine's test wallet. */
-    /* The real Golden Giddy (the one of one, Solana's main network): who holds it and its on-chain name, read live through
-       /api/originals/real (functions/api/originals/real.js), since the main network's public node often turns away a phone's browser. */
+    /* The real Golden Giddy (the one of one, Solana's main network): who holds it and its on-chain name, read live by the points engine
+       (GET /v1/real-cards, open to any site, kept a minute), since public main network nodes turn away phones and Cloudflare's servers. */
     {
-      const REAL_MINT = "J8yoqYQsa4F64gVU3htcU1LAT5Ca9d1VqYYPfgiiDpPh", $ = id => document.getElementById(id), box = $("real-one");
+      const ENGINE = "https://points-engine-production-7298f7d8.up.railway.app", REAL_MINT = "J8yoqYQsa4F64gVU3htcU1LAT5Ca9d1VqYYPfgiiDpPh";
+      const $ = id => document.getElementById(id), box = $("real-one");
       const where = (text, tone) => { $("rl-where").innerHTML = `<span class="dot ${tone || ""}"></span>`; $("rl-where").append(document.createTextNode(text)); };
       if (box) {
         if (new URLSearchParams(location.search).get("copy") === REAL_MINT) requestAnimationFrame(() => box.scrollIntoView({ block: "start" }));
-        fetch("/api/originals/real").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        fetch(`${ENGINE}/v1/real-cards`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(j => (j.cards || []).find(c => c.mint === REAL_MINT) || {})
           .then(d => {
             if (d.name) $("rl-name").textContent = `${d.name}, 1 of 1`;
             if (d.holder) where(`In wallet ${d.holder.slice(0, 4)}\u2026${d.holder.slice(-4)}`, "gold"); else where("Not found on the main network just now.");
