@@ -249,7 +249,7 @@ export async function buyFromExchange() {
     }
 }
 
-// Sell: build the transfer from the exchange's own order (through the server), then the wallet signs it
+// Sell: the exchange's own order (through the server) gives the address and amount, the wallet's transfer builder builds it, the wallet signs it
 async function sendWaitingSale(mainBtn) {
     if (!rampSale) return closeOnOffRampModal();
     if (!rampSale.prepared) {
@@ -258,7 +258,7 @@ async function sendWaitingSale(mainBtn) {
         if (!p.ok) return rampMessage(p.message);
         rampSale.prepared = p;
         if (mainBtn) mainBtn.textContent = `SEND ${p.amount} USDC`;
-        return rampMessage(`Check the amount, then tap Send. Your wallet asks you to approve ${p.amount} USDC to ${rampProvider.name}.`);
+        return rampMessage(`Check the amount, then tap Send. Your wallet asks you to approve ${p.amount} USDC to ${rampProvider.name}'s address ${p.to.slice(0, 4)}…${p.to.slice(-4)}.`);
     }
     rampMessage('Waiting for your wallet…');
     const sent = await rampProvider.sendSale(rampSale.prepared);

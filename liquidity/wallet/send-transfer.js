@@ -6,8 +6,12 @@
    transaction format. The two token instructions (create the receiver's token account, transfer) are written
    here from the SPL programs' published layouts, so no token library is needed.
 
-   Exports: NETWORKS, TOKEN_PROGRAM, TOKEN_2022_PROGRAM, ATA_PROGRAM, toRaw, fromRaw, groupAddress, readBalance,
-            checkRecipient, buildTransfer, transferCheckedData, maxSolRaw, simulate, waitForConfirm, explain */
+   Used by Send (send-sheet.js) and by the Banxa sale (ramp-banxa.js, through wallet.js), so the wallet has one way to
+   build, check and simulate a transfer, and one Solana connection per network (connectionFor).
+
+   Exports: NETWORKS, TOKEN_PROGRAM, TOKEN_2022_PROGRAM, ATA_PROGRAM, connectionFor, toRaw, fromRaw, groupAddress,
+            readBalance, checkRecipient, buildTransfer, prepareTransfer, transferCheckedData, maxSolRaw, simulate,
+            waitForConfirm, explain */
 
 // ---------- settings ----------
 
@@ -17,6 +21,15 @@ export const NETWORKS = {
   main: { chain: 'solana:mainnet', rpc: () => `${globalThis.GIDDYS_SERVERS.swap}/api/rpc`, explorer: (sig) => `https://solscan.io/tx/${sig}` },
   devnet: { chain: 'solana:devnet', rpc: () => 'https://api.devnet.solana.com', explorer: (sig) => `https://solscan.io/tx/${sig}?cluster=devnet` },
 };
+
+/** The page's one Solana connection for a network (made once, shared by Send and the Banxa sale). */
+const connections = new Map();
+export function connectionFor(web3, netName = 'main') {
+  if (!connections.has(netName)) {
+    connections.set(netName, new web3.Connection(NETWORKS[netName].rpc(), { commitment: 'confirmed', disableRetryOnRateLimit: true }));
+  }
+  return connections.get(netName);
+}
 
 export const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 export const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
@@ -170,6 +183,20 @@ export async function buildTransfer({ web3, connection, from, to, raw, token, ch
   const message = new web3.TransactionMessage({ payerKey: payer, recentBlockhash: blockhash, instructions: ixs }).compileToV0Message();
   const fee = (await connection.getFeeForMessage(message, 'confirmed')).value;
   return { tx: new web3.VersionedTransaction(message), feeLamports: BigInt(fee ?? 5000), lastValidBlockHeight };
+}
+
+/**
+ * Checks the address, builds the transfer and runs it on the network without sending it, in that order.
+ * @returns {Promise<{ ok: false, error: string } | { ok: true, tx, feeLamports: bigint, lastValidBlockHeight: number,
+ *                     check: Awaited<ReturnType<typeof checkRecipient>> }>}
+ */
+export async function prepareTransfer({ web3, connection, from, to, raw, token }) {
+  const check = await checkRecipient({ web3, connection, from, to, token });
+  if (!check.ok) return { ok: false, error: check.error };
+  const built = await buildTransfer({ web3, connection, from, to: check.address, raw, token, check });
+  const refused = await simulate(connection, built.tx);
+  if (refused) return { ok: false, error: refused };
+  return { ok: true, ...built, check };
 }
 
 /** Lamports a SOL send may move and still leave the wallet its fee and its open-account minimum. */

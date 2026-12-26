@@ -11,6 +11,7 @@
 import { ofidWallet } from '../wallet/ofid-wallet.js';
 import { createSwapSheet } from '../../../liquidity/wallet/swap-sheet.js'; // the one swap sheet (amount box + snapping slider)
 import { createSendSheet } from '../../../liquidity/wallet/send-sheet.js'; // Send: the visitor's own wallet signs every transfer
+import { NETWORKS, connectionFor, prepareTransfer } from '../../../liquidity/wallet/send-transfer.js'; // Send's builder, also used by the Banxa sale
 import { redeemToWallet, kinnectedRedeemUrl, isGiftCode, mountRedeemCheck } from '../../../liquidity/wallet/redeem.js'; // one redeem module for the wallet and giddys.ca/redeem
 import { createRedeemCard } from '../../../liquidity/wallet/redeem-card.js'; // the Redeem sheet's card, which shows the code as it is typed
 import { createOpenInRow } from '../../../liquidity/wallet/open-in-row.js'; // the Connect sheet's Wallet apps row on a phone
@@ -149,7 +150,12 @@ function toggleWorldwideCurrencies() {
 // The on/off ramp sheet's provider: Banxa (buy SOL with CAD, sell USDC for CAD), non-custodial
 setRampProvider(createBanxaRamp({
     getWallet: () => state.connectedWallet,
-    signAndSend: (tx) => ofidWallet.signAndSendTransaction(tx),
+    signAndSend: (tx) => ofidWallet.signAndSendTransaction(tx, { chain: NETWORKS.main.chain }),
+    // Send's own builder (send-transfer.js): the same address check, transfer and simulation as a Send of USDC
+    buildSale: ({ from, to, raw }) => prepareTransfer({
+        web3: window.solanaWeb3, connection: connectionFor(window.solanaWeb3, 'main'), from, to, raw,
+        token: { symbol: 'USDC', mint: window.OFID_TOKENS.USDC.mint, decimals: window.OFID_TOKENS.USDC.decimals },
+    }),
 }));
 
 // Keep the page in step with the wallet module (connect, disconnect, account switch)

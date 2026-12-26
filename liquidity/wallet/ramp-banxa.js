@@ -5,8 +5,10 @@
    Non-custodial both ways:
      Buy    the giddy-key-swaps server asks Banxa for a checkout with the person's own wallet address,
             and Banxa sends the SOL there once their payment clears.
-     Sell   Banxa sends the person back with the order id. The server reads the order from Banxa and
-            builds the USDC transfer to Banxa's deposit address; the person's own wallet signs it.
+     Sell   Banxa sends the person back with the order id. The server reads the order from Banxa and answers
+            with Banxa's deposit address and the exact USDC amount. The wallet's own transfer builder (Send's,
+            send-transfer.js prepareTransfer, handed in as buildSale) checks the address, builds and simulates
+            the transfer here, and the person's own wallet signs it.
    The Banxa partner key lives on the server. This file never sees it, and every address it sends money to
    comes from Banxa's own order record through the server, never from the return link.
 
@@ -24,14 +26,16 @@ const isCheckout = (v) => {
 };
 
 /**
- * createBanxaRamp({ getWallet, signAndSend, server, fetchImpl, location, history })
+ * createBanxaRamp({ getWallet, signAndSend, buildSale, server, fetchImpl, location, history })
  *   getWallet()            the connected address, or null
- *   signAndSend(base64)    the wallet module's signAndSendTransaction -> signature
+ *   signAndSend(tx)        the wallet module's signAndSendTransaction -> signature
+ *   buildSale({ from, to, raw })  Send's prepareTransfer for USDC -> { ok, tx } or { ok: false, error }
  * Returns { name, units, isOpen(), start(side, amount), readReturn(), prepareSale(orderId), sendSale(prepared) }.
  */
 export function createBanxaRamp({
     getWallet,
     signAndSend,
+    buildSale,
     server = globalThis.GIDDYS_SERVERS.swap,
     fetchImpl = (...a) => fetch(...a),
     location = window.location,
@@ -92,19 +96,27 @@ export function createBanxaRamp({
             return { side, orderId: isOrderId(orderId) ? orderId : null };
         },
 
-        /** A sell's transfer, built by the server from Banxa's order: { ok, amount, transaction } or { ok: false, message, retry }. */
+        /** A sell's transfer: Banxa's deposit address and amount from the server, built here -> { ok, amount, to, tx } or { ok: false, message, retry }. */
         async prepareSale(orderId) {
             const walletAddress = getWallet();
             if (!walletAddress) return { ok: false, message: 'Connect your wallet to finish the sale.' };
-            const r = await post('/api/ramp/banxa/sell-transfer', { orderId, walletAddress });
-            if (!r.success || typeof r.transaction !== 'string') return { ok: false, message: r.message || 'The sale could not be prepared.', retry: r.code === 'not_ready' };
-            return { ok: true, amount: String(r.amount), transaction: r.transaction };
+            const r = await post('/api/ramp/banxa/sale', { orderId, walletAddress });
+            if (!r.success || typeof r.to !== 'string' || !/^\d+$/.test(String(r.raw))) {
+                return { ok: false, message: r.message || 'The sale could not be prepared.', retry: r.code === 'not_ready' };
+            }
+            try {
+                const built = await buildSale({ from: walletAddress, to: r.to, raw: BigInt(r.raw) });
+                if (!built.ok) return { ok: false, message: built.error };
+                return { ok: true, amount: String(r.amount), to: r.to, tx: built.tx };
+            } catch {
+                return { ok: false, message: 'Solana could not be reached. Please try again.', retry: true };
+            }
         },
 
         /** The person's wallet signs and sends the prepared transfer -> { ok, signature } or { ok: false, message }. */
         async sendSale(prepared) {
             try {
-                const signature = await signAndSend(prepared.transaction);
+                const signature = await signAndSend(prepared.tx);
                 return { ok: true, signature: String(signature || '') };
             } catch (err) {
                 return { ok: false, message: /reject|cancel|denied/i.test(String(err?.message)) ? 'The transfer was cancelled. Nothing was sent.' : 'The wallet could not send the transfer. Nothing was sent.' };

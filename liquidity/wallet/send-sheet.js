@@ -8,7 +8,7 @@
    send-transfer.js builds and checks the transfer; wallet.js wires this sheet to the page (createSendSheet).
    No libraries beyond the page's @solana/web3.js (passed in as web3). */
 
-import { NETWORKS, toRaw, fromRaw, groupAddress, readBalance, checkRecipient, buildTransfer, maxSolRaw, simulate, waitForConfirm } from './send-transfer.js';
+import { NETWORKS, connectionFor, toRaw, fromRaw, groupAddress, readBalance, prepareTransfer, maxSolRaw, waitForConfirm } from './send-transfer.js';
 
 const SOL_DECIMALS = 9;
 const sol = (lamports) => fromRaw(lamports, SOL_DECIMALS);
@@ -34,7 +34,7 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
 
   const netName = new URLSearchParams(location.search).get('net') === 'devnet' ? 'devnet' : 'main';
   const net = NETWORKS[netName];
-  const connection = new web3.Connection(net.rpc(), { commitment: 'confirmed', disableRetryOnRateLimit: true });
+  const connection = connectionFor(web3, netName);
   // On the test network only SOL is real (the tokens' addresses are main-network ones)
   const list = netName === 'devnet' ? ['SOL'] : symbols;
   el.net.hidden = netName !== 'devnet';
@@ -112,12 +112,9 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     try {
       const from = address();
       const t = token();
-      const check = await checkRecipient({ web3, connection, from, to: el.to.value, token: t });
-      if (!check.ok) { say(el.msg, check.error, 'bad'); return; }
-      const built = await buildTransfer({ web3, connection, from, to: check.address, raw: state.raw, token: t, check });
-      const refused = await simulate(connection, built.tx);
-      if (refused) { say(el.msg, refused, 'bad'); return; }
-      state.plan = { ...built, check, to: check.address, raw: state.raw, sym: state.sym, decimals: t.decimals };
+      const built = await prepareTransfer({ web3, connection, from, to: el.to.value, raw: state.raw, token: t });
+      if (!built.ok) { say(el.msg, built.error, 'bad'); return; }
+      state.plan = { ...built, to: built.check.address, raw: state.raw, sym: state.sym, decimals: t.decimals };
       fillCheck();
       show('check');
     } catch (e) {
