@@ -237,6 +237,7 @@ function shell({ title, shareTitle = title, description, url, image, thumb, shar
   <link rel="alternate" type="application/rss+xml" title="OFiDCrypt Blog" href="feed.xml">
   ${shareTags({ title: shareTitle, description, url, type, pic, published })}
   <link rel="icon" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
   <link rel="stylesheet" href="/liquidity/tabs.css">
