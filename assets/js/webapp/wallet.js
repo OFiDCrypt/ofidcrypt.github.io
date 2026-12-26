@@ -16,7 +16,7 @@ import { createRedeemCard } from '../../../liquidity/wallet/redeem-card.js'; // 
 import { createOpenInRow } from '../../../liquidity/wallet/open-in-row.js'; // the Connect sheet's Wallet apps row on a phone
 import { state, COMMUNITY_TOKENS, WALLET_TOKENS } from './wallet/state.js';
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
-import { buyFromExchange, buyToken, buyWithUSDC, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
+import { buyFromExchange, buyToken, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
 window.connectedWallet = null;   // read by other page scripts
 
 // ====================== UI HELPERS ======================
@@ -875,5 +875,6 @@ window.isMobileDevice = isMobileDevice;
 
 // On-Off Ramp
 window.buyFromExchange = buyFromExchange;
-window.buyWithUSDC = buyWithUSDC;
+// The ramp sheet's second button (Buy with USDC on Get Solana, Sell for Solana on Sell USDC): USDC into SOL on the swap sheet
+window.rampSwap = () => { closeOnOffRampModal(); state.swapSheet.open('USDC', 'SOL'); };
 window.showExchangeInfo = showExchangeInfo;
