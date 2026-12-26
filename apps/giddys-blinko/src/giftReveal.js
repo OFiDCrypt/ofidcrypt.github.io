@@ -238,7 +238,7 @@
     const pool = el('div', 'gr-pool', camera);
     const spills = [el('div', 'gr-spill', camera), el('div', 'gr-spill', camera)];   // where each beam lands, beside the card
     const lines = el('div', 'gr-lines', stage), flash = el('div', 'gr-flash', stage);   // speed lines and the flash between close-ups (outside the camera)
-    const hint = reduced ? null : el('div', 'gr-skip', stage, 'Tap to skip');
+    const hint = reduced ? null : el('div', 'gr-skip', stage, GB.say ? GB.say('Tap to skip') : 'Tap to skip');
     doc.body.appendChild(stage);
     // the floor light sits under the card wherever the layout put it, and the close-up aims at its picture (the upper part of the face).
     // The camera is scaled while this is measured, so the card's place is worked back to the unscaled layout.

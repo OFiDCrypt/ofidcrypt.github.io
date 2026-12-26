@@ -76,6 +76,7 @@
       this.input.on('pointermove', pointer => this.onPointerMove(pointer));
       this.input.on('wheel', (_p, _o, _dx, dy) => this.drawers.wheel(dy));   // a mouse wheel scrolls the open drawer
       if (this.input.keyboard && this.input.keyboard.on) this.input.keyboard.on('keydown-ESC', () => this.drawers.escape());
+      if (GB.DesktopPlay) GB.DesktopPlay.attach(this);   // on a computer: Space or Enter, and the arrow keys (src/desktopPlay.js)
 
       this.world.reset(this.bridge.peekSeed());   // scenery is visible behind the menu
       this.showMenu();
@@ -247,6 +248,7 @@
       }
       this.theme = theme;
       this.bridge.theme = theme;
+      if (GB.DesktopPlay) GB.DesktopPlay.theme(theme);   // on a computer the sides show this character's scene
       this.backdrop = new GB.Backdrop(this, theme);
       this.backdrop.fitSky();
       this.worldView = new GB.WorldView(this, this.world, theme);
