@@ -16,6 +16,9 @@ in `../docs/App-plan.md`. App ID `ca.giddys.shop`, name "Giddy's Shop". Nothing 
   `panel/`) as app `giddys-shop`. "Points have no cash value" is on the page. Link Giddy's Blinko brings Blinko points in.
 - `native/secure-kv.js`: keeps the Points account (player key and refresh token) in the Keychain / Keystore. Android backups leave the
   plugin's file out (`android/app/src/main/res/xml/`).
+- `icon/`: the store icons (`icon-1024.png` for the App Store, `play-store-512.png` for Play), made from the Giddy's Shop bag logo
+  (`brands/ofidcrypt/media/giddys-logo.webp`) on the brand's dark background. The Android launcher icons (adaptive, all densities,
+  round), the splash screens and the iOS app icon are made from the same logo.
 - `version.json`: the version shown in the stores. Raise `code` by one for each store upload.
 - `android/`, `ios/`: the native projects (Swift Package Manager on iOS, no CocoaPods). Portrait only.
 
