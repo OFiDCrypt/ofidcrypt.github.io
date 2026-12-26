@@ -5,10 +5,10 @@ name: Gift reveal pictures
 on:
   push:
     branches: [gift-reveal-pictures]
+  workflow_dispatch:
 concurrency:
   group: gift-reveal-shots
   cancel-in-progress: true
-  workflow_dispatch:
 permissions:
   contents: write
 jobs:
