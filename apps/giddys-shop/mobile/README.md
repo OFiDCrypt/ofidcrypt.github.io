@@ -35,7 +35,7 @@ in `../docs/App-plan.md`. App ID `ca.giddys.shop`, name "Giddy's Shop". Nothing 
 
 ## Before the first Play upload (Play Console)
 1. The first bundle sets the package name for good: it must be `ca.giddys.shop`.
-2. Make this app's own upload key and add it in Codemagic as `giddys-shop-upload` (same steps as Blinko's README).
+2. Make this app's own upload key and add it in Codemagic as `giddys_shop_upload` (same steps as Blinko's README).
 3. Give the Play service account access to Giddy's Shop.
 4. App content: Financial features declaration (non-custodial software wallet), Data safety, privacy policy link, content rating, ads.
 5. Closed test with 12 testers for 14 days before production (personal developer account).

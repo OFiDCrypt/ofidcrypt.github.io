@@ -145,7 +145,7 @@ workflows:
         submit_to_testflight: true
 
   # Giddy's Shop for Android: a signed release bundle (.aab) sent to Google Play's internal testing track as a DRAFT. Started by hand.
-  # Set up once in Codemagic: an Android keystore for this app (its own upload key), reference "giddys-shop-upload". The Play
+  # Set up once in Codemagic: an Android keystore for this app (its own upload key), reference "giddys_shop_upload". The Play
   # service account key (group "google_play") is the same one Blinko uses, once it has access to Giddy's Shop in Play Console.
   giddys-shop-android:
     name: Giddy's Shop Android (signed .aab)
@@ -153,7 +153,7 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       android_signing:
-        - giddys-shop-upload
+        - giddys_shop_upload
       groups:
         - google_play
       node: 24
