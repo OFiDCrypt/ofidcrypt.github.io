@@ -277,6 +277,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .partner-mark { display: grid; place-items: center; overflow: hidden; background: var(--brand); color: #fff; font: 900 15px/1 var(--font); letter-spacing: 0.02em; }
 .partner-mark img { width: 100%; height: 100%; object-fit: cover; }
 #partnerOffer .partner { padding: 0; background: none; border: 0; }
+.partner .btn-primary:disabled { opacity: 0.5; cursor: default; } /* Coming soon, for a partner still to come */
 /* A heading between two lines (the Connect sheet's three parts, each a .con-part) */
 .divider { display: flex; align-items: center; gap: 12px; margin-top: 6px; color: var(--ink-muted); font-size: 13px; text-align: center; }
 .con-part { display: grid; gap: 10px; }
