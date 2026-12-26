@@ -4,7 +4,7 @@
 <base href="/apps/giddys-blinko/">
 <style>html,body{margin:0;height:100%;background:#0b0820}</style>
 </head><body>
-<script src="src/config.js"></script><script src="src/core/motion.js"></script><script src="src/giftReveal.js"></script><script src="src/cardGifts.js"></script>
+<script src="src/config.js"></script><script src="src/core/motion.js"></script><script src="src/core/math.js"></script><script src="src/view/sound.js"></script><script src="src/giftRevealSound.js"></script><script src="src/giftReveal.js"></script><script src="src/cardGifts.js"></script>
 <script>
   const MSG = "Merry Christmas, discocar! 🎄\nThanks for playing Giddy's Blinko this year. Here's a Golden Giddy for your collection.\nLove, Giddy and the OFiD Crew";
   // The virtual clock (stills and the frame-by-frame recording). useClock() before play(): from then on every animation the reveal makes is
@@ -17,6 +17,7 @@
     Element.prototype.animate = function (...args) { const a = animate.apply(this, args); a.pause(); anims.push([a, now]); return a; };
     window.setTimeout = (fn, ms = 0) => { timers.push({ due: now + Math.max(0, ms), fn }); return timers.length; };
     window.clearTimeout = id => { if (timers[id - 1]) timers[id - 1].fn = null; };
+    window.clockNow = () => now;
     window.render = t => {
       for (;;) {   // timers in time order; a timer may make animations or more timers, born at its own due time
         const next = timers.filter(x => x.fn && x.due <= t).sort((x, y) => x.due - y.due)[0];
@@ -31,7 +32,38 @@
     const look = GBlinko.CardGifts.revealLook({ card });
     const face = GBlinko.CardGifts.pictureOf({ card });
     const name = card === 'golden-giddy' ? 'Golden Giddy' : card === 'laine' ? 'King Laine' : 'Giddy';
-    window.result = GBlinko.GiftReveal.show(Object.assign({ face, name, message: MSG, isNew: true }, look, extra || {}));
+    const sound = window.recSound ? { sound: window.recSound, voice: GBlinko.CONFIG.gifts.voice } : {};
+    window.result = GBlinko.GiftReveal.show(Object.assign({ face, name, message: MSG, isNew: true }, look, sound, extra || {}));
+  };
+  // ---- sound for the recording: the reveal's own sounds (src/giftRevealSound.js) rendered into an OfflineAudioContext on the virtual clock,
+  // so every sound lands on its exact frame. useAudio() before play(); renderAudio() after the last frame gives a WAV (base64).
+  const RATE = 48000;
+  const offlineSound = seconds => {
+    const off = new OfflineAudioContext(2, Math.ceil(RATE * seconds), RATE);
+    const s = new GBlinko.Sound(() => ({ volume: 0.8 }));
+    s.ctx = off; s.master = off.createGain(); s.master.connect(off.destination); s.master.gain.value = 0.8;
+    s.fx = off.createGain(); s.fx.connect(s.master);
+    s.unlock = () => {};
+    return s;
+  };
+  window.useAudio = seconds => { const s = offlineSound(seconds); s.now = () => window.clockNow() / 1000; window.recSound = s; };
+  const wav = buf => {   // 16-bit stereo PCM
+    const n = buf.length, ch = [buf.getChannelData(0), buf.getChannelData(1)], out = new DataView(new ArrayBuffer(44 + n * 4));
+    const str = (o, x) => [...x].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+    str(0, 'RIFF'); out.setUint32(4, 36 + n * 4, true); str(8, 'WAVE'); str(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true);
+    out.setUint16(22, 2, true); out.setUint32(24, RATE, true); out.setUint32(28, RATE * 4, true); out.setUint16(32, 4, true); out.setUint16(34, 16, true);
+    str(36, 'data'); out.setUint32(40, n * 4, true);
+    for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) out.setInt16(44 + i * 4 + c * 2, Math.max(-1, Math.min(1, ch[c][i])) * 32767, true);
+    let bin = ''; const bytes = new Uint8Array(out.buffer);
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+  window.renderAudio = async () => wav(await window.recSound.ctx.startRendering());
+  /** The game sounds alone (no voice), straight from the cue list: the version to hear if the voice is dropped. */
+  window.renderEffectsOnly = async (seconds, card) => {
+    const s = offlineSound(seconds), look = GBlinko.CardGifts.revealLook({ card });
+    for (const c of GBlinko.GiftRevealSound.cues(GBlinko.GiftReveal.PLAN, { rarity: look.rarity, isNew: true })) { s.now = () => c.at / 1000; c.play(s); }
+    return wav(await s.ctx.startRendering());
   };
 </script>
 </body></html>

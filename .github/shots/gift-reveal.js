@@ -49,15 +49,19 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` }).the
   await page.close(); await ctx.close();
   // ---- the recording, frame by frame: 60 frames a second on the virtual clock, at the phone's full sharpness (780 x 1688)
   ({ ctx, page } = await phone(browser));
-  await page.evaluate(() => { window.useClock(); window.play('golden-giddy'); window.render(0); }); await page.waitForTimeout(800);
-  fs.mkdirSync(`${OUT}/frames`, { recursive: true });
   const FPS = 60, LAST = 10000;
+  await page.evaluate(s => { window.useClock(); window.useAudio(s); window.play('golden-giddy'); window.render(0); }, LAST / 1000 + 0.2);
+  await page.waitForTimeout(1500);   // pictures load, the voice clip decodes
+  fs.mkdirSync(`${OUT}/frames`, { recursive: true });
   let n = 0;
   for (let t = 0; t <= LAST; t += 1000 / FPS, n++) {
     await page.evaluate(ms => window.render(ms), t);
     await page.screenshot({ path: `${OUT}/frames/f${String(n).padStart(4, '0')}.png` });
   }
   note(`ok ${n} frames at ${FPS} fps`);
+  fs.writeFileSync(`${OUT}/frames/audio.wav`, Buffer.from(await page.evaluate(() => window.renderAudio()), 'base64'));
+  fs.writeFileSync(`${OUT}/frames/effects-only.wav`, Buffer.from(await page.evaluate(s => window.renderEffectsOnly(s, 'golden-giddy'), LAST / 1000 + 0.2), 'base64'));
+  note('ok sound: game sounds with the voice, and the game sounds alone');
   await page.close(); await ctx.close();
   await browser.close();
   fs.writeFileSync(`${OUT}/result.txt`, lines.join('\n'));

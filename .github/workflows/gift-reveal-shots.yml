@@ -5,6 +5,9 @@ name: Gift reveal pictures
 on:
   push:
     branches: [gift-reveal-pictures]
+concurrency:
+  group: gift-reveal-shots
+  cancel-in-progress: true
   workflow_dispatch:
 permissions:
   contents: write
@@ -33,7 +36,9 @@ jobs:
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
           if [ -d /tmp/shots/frames ]; then
-            ffmpeg -y -loglevel error -framerate 60 -i /tmp/shots/frames/f%04d.png -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart /tmp/shots/gift-reveal.mp4 || true
+            # with sound: the game sounds and the voice clip; and a second copy with the game sounds alone (the voice dropped)
+            ffmpeg -y -loglevel error -framerate 60 -i /tmp/shots/frames/f%04d.png -i /tmp/shots/frames/audio.wav -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart /tmp/shots/gift-reveal.mp4 || true
+            ffmpeg -y -loglevel error -i /tmp/shots/gift-reveal.mp4 -i /tmp/shots/frames/effects-only.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart /tmp/shots/gift-reveal-no-voice.mp4 || true
             ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames -of csv=p=0 /tmp/shots/gift-reveal.mp4 >> /tmp/shots/result.txt || true
             rm -rf /tmp/shots/frames
           fi
