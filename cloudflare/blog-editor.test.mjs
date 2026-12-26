@@ -10,7 +10,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // The repo's package.json says CommonJS, but Pages Functions are ES modules: copy them into a folder that says ESM.
 const TMP = mkdtempSync(join(tmpdir(), 'blog-editor-'));
 writeFileSync(join(TMP, 'package.json'), '{"type":"module"}');
-for (const rel of ['functions/_middleware.js', 'cloudflare/page-homes.mjs', 'functions/admin/api/blog/[[path]].js', 'blog/src/render.mjs', 'learn/src/markdown.mjs', 'learn/src/appbar.mjs', 'brands/ofidcrypt/footer.mjs', 'liquidity/share.mjs', 'admin/blog-editor.js', 'admin/share-card.js']) {
+for (const rel of ['functions/_middleware.js', 'cloudflare/page-homes.mjs', 'functions/admin/api/blog/[[path]].js', 'cloudflare/functions-lib/github.js', 'blog/src/render.mjs', 'learn/src/markdown.mjs', 'learn/src/appbar.mjs', 'brands/ofidcrypt/footer.mjs', 'liquidity/share.mjs', 'admin/blog-editor.js', 'admin/share-card.js']) {
   mkdirSync(dirname(join(TMP, rel)), { recursive: true });
   writeFileSync(join(TMP, rel), readFileSync(join(ROOT, rel)));
 }

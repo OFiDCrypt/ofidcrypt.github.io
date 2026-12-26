@@ -51,8 +51,6 @@
     .id-input-wrapper input { padding-right: 46px; }
     .copy-link-btn { position: absolute; right: 4px; width: 40px; min-height: 36px; padding: 0; background: none; font-size: 16px; }
     .copy-link-btn:hover { background: var(--surface); }
-    .github-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 4px 14px; }
-    .github-grid label span { font-weight: 500; }
     .push-actions { display: grid; gap: 10px; margin-top: 22px; }
     .push-actions button { width: 100%; min-height: 52px; }
     .status { display: none; margin-top: 14px; padding: 14px; border-radius: 12px; text-align: center; font-weight: 600; border: 1px solid var(--line); background: var(--glass); }
@@ -105,37 +103,21 @@
     </div>
 
     <div class="card">
-      <div class="section-header"><span>🚀</span> Push to GitHub</div>
-      <p class="note"><strong>Cash links are kept private.</strong> Submit saves each card's Cash Link to the points engine (behind this page's sign-in) and the rest of the card (ticker, title, picture) to the public cashlinks-data.json on GitHub, with no links in it. The cash links page then gets a link only after a visitor's reCAPTCHA is checked. Until RECAPTCHA_SECRET is set on the points engine in Railway, the links also stay in the file, so the page keeps working.</p>
+      <div class="section-header"><span>🚀</span> Save</div>
+      <p class="note"><strong>Cash links are kept private.</strong> Submit saves each card's Cash Link to the points engine and the rest of the card (ticker, title, picture) to the public cashlinks-data.json, with no links in it. The site saves the file itself, behind this page's sign-in, so no GitHub token is needed here. The cash links page then gets a link only after a visitor's reCAPTCHA is checked.</p>
       <p class="note" id="engine-note"></p>
-      <div class="github-grid">
-        <div><label for="owner">Owner</label><input id="owner" type="text" value="OFiDCrypt"></div>
-        <div><label for="repo">Repo</label><input id="repo" type="text" value="ofidcrypt.github.io"></div>
-        <div><label for="branch">Branch</label><input id="branch" type="text" value="redesign"><p class="note" style="margin-top:6px">Each save also goes to cloudflare-domains, the branch giddys.ca is built from until it switches to redesign. main is the archive of the old site and is never saved to.</p></div>
-        <div><label for="path">Path</label><input id="path" type="text" value="cashlinks-data.json"></div>
-        <div style="grid-column:1/-1;">
-          <label for="pat">GitHub Personal Access Token</label>
-          <input id="pat" type="password" placeholder="github_pat_..." autocomplete="off">
-          <label style="display:flex; align-items:center; gap:8px; margin-top:10px; cursor:pointer;">
-            <input type="checkbox" id="save-pat">
-            <span>Save PAT to this device</span>
-          </label>
-        </div>
-      </div>
       <div class="push-actions">
-        <button onclick="pushToGitHub()">SUBMIT</button>
-        <button onclick="testConnection()" class="btn-secondary">🔍 Test Connection</button>
+        <button onclick="submitCards()">SUBMIT</button>
       </div>
       <div id="push-status" class="status"></div>
     </div>
   </div>
 
-  <!-- Updater script: the old page's script, except that Submit saves the links to the points engine (functions/admin/api/cashlinks) and the cards to the branch in the box (redesign) and to cloudflare-domains, never to main. -->
+  <!-- Updater script: Load Live and Submit both go through this site's own server function (functions/admin/api/cashlinks), which keeps the links in the points engine and saves the cards file to GitHub with the site's token. -->
   <script>
         // Who can open this page: Cloudflare Access on admin.giddys.ca (your email only), checked again by functions/_middleware.js.
-        // The old in-page password is gone; clear any copy a browser still keeps from it.
-        const STORAGE_KEY = 'ofid_updater_config';
-        try { localStorage.removeItem('ofid_gate_pass'); } catch (e) {}
+        // The old in-page password and the old GitHub token box are gone; clear any copy a browser still keeps from them.
+        try { localStorage.removeItem('ofid_gate_pass'); localStorage.removeItem('ofid_updater_config'); } catch (e) {}
 
         let tokensData = [];
         let dataLoaded = false;
@@ -249,98 +231,28 @@
             }
         }
 
-        // 4. STORAGE LOGIC
-        function saveConfig() {
-            const config = {
-                owner: document.getElementById('owner').value,
-                repo: document.getElementById('repo').value,
-                branch: document.getElementById('branch').value,
-                path: document.getElementById('path').value,
-                pat: document.getElementById('save-pat').checked ? document.getElementById('pat').value : ''
-            };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-        }
-
-        function loadConfig() {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                const config = JSON.parse(saved);
-                document.getElementById('owner').value = config.owner || "OFiDCrypt";
-                document.getElementById('repo').value = config.repo || "ofidcrypt.github.io";
-                // A browser that last saved to main (the archive of the old site) moves to redesign.
-                document.getElementById('branch').value = (config.branch && config.branch !== ARCHIVE_BRANCH) ? config.branch : DEFAULT_BRANCH;
-                document.getElementById('path').value = config.path || "cashlinks-data.json";
-                if (config.pat) {
-                    document.getElementById('pat').value = config.pat;
-                    document.getElementById('save-pat').checked = true;
-                }
-            }
-        }
-
-        // 5. GITHUB SYNC
+        // 4. LOAD AND SAVE (through functions/admin/api/cashlinks)
         async function loadLiveData() {
-            const owner = document.getElementById('owner').value;
-            const repo = document.getElementById('repo').value;
-            const path = document.getElementById('path').value;
             showStatus('⏳ Loading...', '');
-
             try {
-                // Load from the branch in the box (redesign), not main: main holds the old site's copy from May 2026.
-                const branch = document.getElementById('branch').value || DEFAULT_BRANCH;
-                const res = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${path}?t=${Date.now()}`);
-                if (!res.ok) throw new Error('Failed to fetch');
-
-                tokensData = await res.json();
-                // Each card's link comes from the points engine; a link still in the file is shown until the first Submit moves it.
-                let engineMsg = '';
-                try {
-                    const kept = await engineCall('GET');
-                    engineReady = true;
-                    claimsHere = !!kept.claimsHere;
-                    const links = kept.links || {};
-                    tokensData = tokensData.map(t => ({ ...t, cashLink: links[t.id] || t.cashLink || '' }));
-                } catch (e) {
-                    engineReady = false;
-                    engineMsg = ' The points engine did not answer (' + e.message + '), so Submit is off until it does.';
-                }
+                const kept = await engineCall('GET');
+                tokensData = Array.isArray(kept.cards) ? kept.cards : [];
+                engineReady = true;
+                claimsHere = !!kept.claimsHere;
                 dataLoaded = true;
                 updateAddButtonState();
                 renderTokens();
                 showEngineNote();
-                showStatus(engineMsg ? '⚠️ Cards pulled from GitHub.' + engineMsg : '✅ Latest cards and links loaded', engineMsg ? 'error' : 'success');
+                showStatus('✅ Latest cards and links loaded', 'success');
             } catch (e) {
-                showStatus('❌ Error loading live file', 'error');
-            }
-        }
-
-        // 6. TEST & PUSH
-        async function testConnection() {
-            const owner = document.getElementById('owner').value;
-            const repo = document.getElementById('repo').value;
-            const pat = document.getElementById('pat').value;
-            if (!pat) return showStatus('❌ Enter a PAT first to test.', 'error');
-
-            showStatus('🔍 Testing connection...', '');
-            try {
-                const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
-                    headers: { 'Authorization': `token ${pat}` }
-                });
-                if (res.status === 200) {
-                    const data = await res.json();
-                    if (data.permissions.push) showStatus(`✅ Connection Successful! You have Write access to ${repo}.`, 'success');
-                    else showStatus(`⚠️ Connected, but your PAT doesn't have "Write" permission.`, 'error');
-                } else if (res.status === 401) showStatus('❌ Invalid PAT.', 'error');
-                else if (res.status === 404) showStatus('❌ Repository not found.', 'error');
-                else showStatus(`❌ Error: ${res.statusText}`, 'error');
-            } catch (e) {
-                showStatus('❌ Network error.', 'error');
+                engineReady = false;
+                showEngineNote();
+                showStatus('❌ Could not load the cards: ' + e.message, 'error');
             }
         }
 
         async function copyJumpLink(id, btn) {
-            const baseUrl = window.location.origin + "/cashlinks.html#";
-            const fullLink = baseUrl + id;
-
+            const fullLink = window.location.origin + "/cashlinks.html#" + id;
             try {
                 await navigator.clipboard.writeText(fullLink);
                 const originalIcon = btn.innerHTML;
@@ -351,90 +263,21 @@
             }
         }
 
-        // Where saves go. redesign is the new site's working branch and the one giddys.ca will build from
-        // once the Pages production branch is switched. Until then giddys.ca and the other Cloudflare
-        // addresses build from cloudflare-domains, so every save goes there too. After the switch,
-        // SITE_BRANCH can be removed. main is the archive of the old site: never saved to, because a push
-        // to main also redeploys the old site on GitHub Pages over www.ofidcrypt.com.
-        const DEFAULT_BRANCH = 'redesign';
-        const SITE_BRANCH = 'cloudflare-domains';
-        const ARCHIVE_BRANCH = 'main';
-
-        // On the new site the old eXPB and GIDDY pages are sections of the tokens page.
-        function forNewSite(list) {
-            const moved = { bouncyball: 'expb', onegiddy: 'giddy', cadg: 'cadg' };
-            return list.map(t => {
-                const m = /^(?:\.\.\/|\/)?(bouncyball|onegiddy|cadg)(?:\.html)?(?:#.*)?$/.exec(t.imageHref || '');
-                return m ? { ...t, imageHref: '/tokens#' + moved[m[1]] } : t;
-            });
-        }
-
-        async function pushToBranch(owner, repo, path, pat, branch, list) {
-            const getRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`, {
-                headers: { 'Authorization': `token ${pat}` }
-            });
-            let sha = null;
-            if (getRes.ok) {
-                const data = await getRes.json();
-                sha = data.sha;
-            }
-            const content = btoa(unescape(encodeURIComponent(JSON.stringify(list, null, 2))));
-            const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-                method: 'PUT',
-                headers: { 'Authorization': `token ${pat}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    message: "Update via CashLinks Manager",
-                    content: content,
-                    branch: branch,
-                    sha: sha
-                })
-            });
-            return putRes.ok;
-        }
-
-        async function pushToGitHub() {
-            saveConfig();
-            const owner = document.getElementById('owner').value;
-            const repo = document.getElementById('repo').value;
-            const branch = document.getElementById('branch').value;
-            const path = document.getElementById('path').value;
-            const pat = document.getElementById('pat').value;
-            if (!pat) return showStatus('❌ Token required', 'error');
-
-            if (branch === ARCHIVE_BRANCH) return showStatus('❌ main is the archive of the old site and is not saved to. Use redesign.', 'error');
-
+        async function submitCards() {
             if (!dataLoaded || !engineReady) return showStatus('❌ Press Load Live first, so the links in the points engine are loaded.', 'error');
-
-            // 1. The links go to the points engine first. If that fails, nothing is saved anywhere.
-            const links = {};
-            for (const t of tokensData) if (t.cashLink) links[t.id] = t.cashLink;
-            showStatus('⏳ Saving the links to the points engine...', '');
+            showStatus('⏳ Saving the links to the points engine and the cards to the site...', '');
+            let r;
             try {
-                const kept = await engineCall('POST', { links });
-                claimsHere = !!kept.claimsHere;
-                showEngineNote();
+                r = await engineCall('POST', { cards: tokensData });
             } catch (e) {
-                return showStatus('❌ The links were not saved: ' + e.message + '. Nothing was changed.', 'error');
+                return showStatus('❌ ' + e.message, 'error');
             }
-
-            // 2. The cards go to GitHub. Both branches carry the new site, so both get the new site's links (tokens page sections).
-            //    Once the engine answers claims, the public file carries no cash links.
-            const forFile = claimsHere ? tokensData.map(({ cashLink, ...rest }) => rest) : tokensData;
-            const targets = [{ branch, list: forNewSite(forFile) }];
-            if (branch !== SITE_BRANCH) targets.push({ branch: SITE_BRANCH, list: forNewSite(forFile) });
-            showStatus('⏳ Links saved. Communicating with GitHub...', '');
-            const saved = [], failed = [];
-            for (const t of targets) {
-                try {
-                    (await pushToBranch(owner, repo, path, pat, t.branch, t.list) ? saved : failed).push(t.branch);
-                } catch (e) {
-                    failed.push(t.branch);
-                }
-            }
+            claimsHere = !!r.claimsHere;
+            showEngineNote();
             const where = claimsHere ? 'Links saved to the points engine only' : 'Links saved to the points engine, and kept in the file until RECAPTCHA_SECRET is set';
-            if (!failed.length) showStatus(`✅ SUCCESS! ${where}; cards pushed to GitHub (${saved.join(' and ')}).`, 'success');
-            else if (saved.length) showStatus(`⚠️ Saved to ${saved.join(' and ')}, but not to ${failed.join(' and ')}. Check your token can write to that branch, then press Submit again.`, 'error');
-            else showStatus('❌ Push failed. Check your token permissions.', 'error');
+            const saved = r.saved || [], failed = r.failed || [];
+            if (!failed.length) showStatus(`✅ SUCCESS! ${where}; cards saved (${saved.join(' and ')}).`, 'success');
+            else showStatus(`⚠️ Links saved. Cards saved to ${saved.join(' and ') || 'no branch'}, but not to ${failed.join(' and ')}. Press Submit again.`, 'error');
         }
 
         function showStatus(msg, type) {
@@ -445,7 +288,6 @@
         }
 
         window.onload = () => {
-            loadConfig();
             renderTokens();
             updateAddButtonState();
             showEngineNote();

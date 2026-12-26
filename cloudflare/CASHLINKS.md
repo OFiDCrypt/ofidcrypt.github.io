@@ -23,7 +23,10 @@ The links now live in the points engine (`src/cashLinks.js` in OFiDCrypt/points-
 
 - **Admin:** `admin.giddys.ca/cashlinks` loads each card from `cashlinks-data.json` and its link from the engine
   (`functions/admin/api/cashlinks`, behind Cloudflare Access, checked again by the engine). Submit saves the links to the
-  engine first, then the cards to GitHub. Once the engine answers claims, the file it pushes has no `cashLink` fields.
+  engine first, then the cards to GitHub (`redesign` and `cloudflare-domains`, never `main`). Once the engine answers claims,
+  the file it saves has no `cashLink` fields. The server function saves the file with the site's own GitHub token (Pages
+  secret `BLOG_GITHUB_TOKEN`, shared with the blog editor through `cloudflare/functions-lib/github.js`), so the page has no
+  token box and keeps no token.
 - **Claims:** `functions/api/cashlinks/claim.js` asks the engine (`GET /v1/cashlinks/status`) whether it holds the card.
   If it does, the engine checks the reCAPTCHA answer with Google and sends the link (`POST /v1/cashlinks/claim`). If not,
   the claim works as before: checked here, link from the file. Each answer is checked once, by one of the two.
