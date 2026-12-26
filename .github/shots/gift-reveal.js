@@ -23,7 +23,7 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` }).the
   let { ctx, page } = await phone(browser);
   await page.evaluate(() => window.play('golden-giddy')); await page.waitForTimeout(400);
   const beats = [[150, '01-dark'], [700, '02-left-spotlight'], [1350, '03-right-spotlight'], [1800, '04-pan-down'], [2500, '05-shaded-card'], [2950, '06-glow-and-beams'], [3380, '07-turn'], [3700, '08-face'],
-    [3920, '09-pan-logo'], [4360, '10-pan-strip-left-pad'], [4620, '11-pan-strip-right-pad'], [4900, '12-pan-picture'], [5300, '13-zoom-out-refocus'], [5750, '14-tiles']];
+    [3920, '09-pan-logo'], [4440, '10-pan-strip-left-pad'], [4720, '11-pan-strip-right-pad'], [5080, '12-pan-picture'], [5470, '13-zoom-out-refocus'], [5900, '14-tiles']];
   for (const [t, name] of beats) { await page.evaluate(ms => window.at(ms), t); await page.waitForTimeout(120); await shot(page, name); }
   await page.close(); await ctx.close();
   // the end, played in real time
