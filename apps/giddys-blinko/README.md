@@ -533,3 +533,14 @@ Tokin's ask: clearer offline screens. All in the points host and three small hoo
 - **Offline visit:** what the account owns, the prices and the catalog are kept with the last synced profile (`lastOpen`, `lastCatalog`), so an owned character no longer shows a padlock offline.
 - **Leaderboard:** each board's last answer is kept (`boards`); offline it shows marked "Offline · Last synced 4:20 PM" with a line that places may have changed. A board never loaded on the phone still says it is offline.
 - Tests: tests/engineHost.test.js (7 new) and tests/scene.test.js (whenHome).
+
+## Offline, part 2 (side branch `blinko-offline-four`, next build, not live, Dec 26, 2026)
+
+Tokin's "Yes" (Dec 26) to the four offline suggestions from build 88. On top of build 108 (desktop pass); no engine values, sim, levels or scoring changed.
+
+- **Practice rounds said:** offline, an account plays only the counted rounds it was given online (CONFIG.engine.ticketCount, 24 hours each). Once they are used, a note on the home screen (whenHome, once a visit) says later rounds are practice until the player is back online. `tellIfPracticeOnly` in engineHost.js.
+- **A pick kept:** a card back or menu look chosen before the account has answered (offline at the start of a visit) is kept in `state.choice` and `lastOpen`, opens the next offline visit, and is saved with the first sign-in back online.
+- **Account buttons:** the leaderboard switch, name, nickname, share my rank and delete account say "You're offline" (or "Can't reach your account") instead of doing nothing or asking first and failing after. One helper, `readyForAccount`, on `reachable()`, which unlocks use too.
+- **Ask Giddy offline:** with no signal the ask button greys out with CONFIG.chat.offline.ask and a line points to Help; a tap opens no text box; it follows the signal while the chat is open.
+- New offline words say "you're back online" rather than "the phone", so they read right on a computer too.
+- Tests: tests/engineHost.test.js (3 new), tests/scene.test.js (1 new). 536 pass.

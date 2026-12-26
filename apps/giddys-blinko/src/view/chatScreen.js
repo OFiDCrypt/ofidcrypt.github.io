@@ -21,6 +21,7 @@
   const ASKING_FADE_MS = 700, ASKING_DELAY_MS = 200, DOT_PX = 4, DOT_GAP_PX = 4, DOT_JUMP_PX = 5, DOT_UP_MS = 240, DOT_STEP_MS = 130, DOT_REST_MS = 520;
   // Giddy's answer (Tokin, Dec 23): the dots fade, the bubble grows to the answer, the words type themselves out, then any links fade in
   const REVEAL_DOTS_MS = 200, REVEAL_GROW_MS = 320, REVEAL_CHIPS_MS = 220, REVEAL_WITHIN_MS = 10000;
+  const OFF_ALPHA = 0.45;   // the ask button greyed out with no signal
   const ONLINE = '#34c759', OFF = '#8e8e93';   // the heading's dot: green while Giddy's chat service answers, grey when it is off or out of reach
 
   class ChatScreen extends GB.OverlayScreen {
@@ -36,7 +37,13 @@
       // back to the page (another app, another tab) with the chat open: ask the service again
       const doc = globalThis.document;
       if (doc && doc.addEventListener) doc.addEventListener('visibilitychange', () => { if (this.isOpen && doc.visibilityState !== 'hidden') this.talk.checkService(); });
+      // the phone loses or gets back its signal with the chat open: the ask button and the heading tab follow at once
+      const follow = () => { if (!this.isOpen) return; if (this.box && ChatScreen.noSignal()) this.box.close(); this.render(); this.showService(); if (!ChatScreen.noSignal()) this.talk.checkService(); };
+      if (typeof globalThis.addEventListener === 'function') { globalThis.addEventListener('online', follow); globalThis.addEventListener('offline', follow); }
     }
+
+    /** True when the phone says it has no signal: a question could not go, so the ask button greys out (CONFIG.chat.offline). */
+    static noSignal() { return !!(globalThis.navigator && globalThis.navigator.onLine === false); }
 
     /** The heading tab's words and dot for Giddy's chat service (Tokin, Dec 23): "Online" with a green dot, "Offline" with a grey one. */
     serviceLabel() {
@@ -117,13 +124,21 @@
         if (!me && item.at && !this.revealed.has(item)) { this.revealed.add(item); if (Date.now() - item.at < REVEAL_WITHIN_MS) this.reveal(b); }
       });
       // ASK A QUESTION: a tap turns the footer button into the text box; while the cursor is in it, the chip says ASKING with its jumping dots
-      this.askChip = this.chip(this.cw / 2, y + u(4) + u(ASK_H) / 2, this.cw, u(ASK_H), this.words.ask, { on: !this.talk.busy, size: 13, onClick: () => this.ask() });
+      // Offline (no signal): the button greys out and says it needs a connection, and a line under it points to Help, which works offline.
+      const off = ChatScreen.noSignal(), offWords = (GB.CONFIG.chat && GB.CONFIG.chat.offline) || {};
+      this.askChip = this.chip(this.cw / 2, y + u(4) + u(ASK_H) / 2, this.cw, u(ASK_H), off ? offWords.ask || this.words.ask : this.words.ask, { on: !this.talk.busy && !off, silent: off, size: 13, onClick: () => this.ask() });
       this.askTop = y + u(4);
       this.askAbove = above;   // the underside of whatever sits just above ASK A QUESTION (the newest bubble or link), its line included
       const askFrom = parts.length;
       parts.push(...this.askChip.parts, ...this.askingParts(this.askChip));
+      if (off) this.askChip.parts.forEach(o => o.setAlpha && o.setAlpha(OFF_ALPHA));   // after askingParts, which sets the label's own alpha
+      let bottom = y + u(4) + u(ASK_H);
+      if (off && offWords.hint) {
+        const hint = this.say(this.cw / 2, bottom + u(8), offWords.hint, { size: 12, color: 'mut', ox: 0.5, align: 'center', wrap: this.cw - u(24) });
+        parts.push(hint); bottom += u(8) + this.textH(hint, u(16));
+      }
       this.groups.push({ key: 'ask', parts: parts.slice(askFrom), y: this.askTop });
-      this.contentH = y + u(4) + u(ASK_H);
+      this.contentH = bottom;
       return parts;
     }
 
@@ -339,7 +354,7 @@
 
     /** ASK A QUESTION (or the CHAT button): the footer button turns into the text box; the question goes through the core (one at a time). */
     async ask() {
-      if (this.talk.busy || this.asking || this.box) return null;
+      if (this.talk.busy || this.asking || this.box || ChatScreen.noSignal()) return null;   // offline: the greyed button already says why
       if (typeof this.opts.prompt === 'function') {   // a host's own question box
         this.asking = true;
         let text = null;

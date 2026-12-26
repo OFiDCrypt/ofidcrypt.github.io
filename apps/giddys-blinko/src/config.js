@@ -309,15 +309,15 @@
         title: 'Your scores',
         phone: 'These scores are kept on this phone. They do not count toward an account.',
         signIn: 'Create an account or sign in to sync.', signInButton: 'CREATE ACCOUNT OR SIGN IN',
-        synced: 'These are your account\u2019s numbers from the last time it was online. They update when the phone is back online.',
-        pending: 'Rounds played offline are sent when the phone is back online. Their points show once the server confirms them.',
-        pendingPoints: 'You played {rounds} offline. They are sent when the phone is back online, and their points are added once the server checks them. The daily limit can make the total a little lower.',
+        synced: 'These are your account\u2019s numbers from the last time it was online. They update when you\u2019re back online.',
+        pending: 'Rounds played offline are sent when you\u2019re back online. Their points show once the server confirms them.',
+        pendingPoints: 'You played {rounds} offline. They are sent when you\u2019re back online, and their points are added once the server checks them. The daily limit can make the total a little lower.',
       },
       // The account line in Settings, as Trip Sheet's "This device" row: which points account is on this phone ({id} = the last 4 characters of its
       // public account id, never a key or token), and whether it is signed in and synced. Shown only when the host offers accounts.
       account: {
         title: 'Account ending {id}', none: 'No account yet',
-        signedIn: 'Signed in and synced.', offline: 'Offline. This is the account as last synced{at}. It syncs again when the phone is back online.',
+        signedIn: 'Signed in and synced.', offline: 'Offline. This is the account as last synced{at}. It syncs again when you\u2019re back online.',
         pending: 'Points pending.', pendingPoints: '{n} points pending.', copy: 'Tap to copy the full account ID.', copied: 'Account ID copied', copyFailed: 'Could not copy. Account ID: {full}',
         guest: 'Scores stay on this phone. Play for points or sign in from the Account drawer to sync.',
       },
@@ -373,7 +373,9 @@
     // assistant is team 2's (giddy-key-swaps); until it is switched on there, the chat says it isn't on yet.
     // place: sent with each question so the server answers about this game, its points and accounts (team 2's server, Dec 23).
     chat: { enabled: true, url: 'https://api.giddys.ca/api/chat', place: 'blinko', button: 'ASK GIDDY',
-      footer: { label: 'CHAT', fill: '#7b5bd6', ink: '#ffffff' } },   // the purple CHAT button in CLOSE's place in Help and in the chat (Tokin, Dec 22), the same in every theme
+      footer: { label: 'CHAT', fill: '#7b5bd6', ink: '#ffffff' },
+      // with no signal the ask button greys out with these words, and the line under it points to Help, which works offline
+      offline: { ask: 'NEEDS A CONNECTION', hint: 'You\u2019re offline. Giddy answers once you\u2019re back online. The Help pages (?) work offline.' } },   // the purple CHAT button in CLOSE's place in Help and in the chat (Tokin, Dec 22), the same in every theme
     update: { everyMs: 300000 },   // how often the game looks for a newer build while it is open (the NEW VERSION banner); also on open, on coming to the front and when back online
     loadTimeoutMs: 25000,   // the game must finish loading within this long, else the load error screen (TRY AGAIN) shows
     splash: { enabled: true, seconds: 6, sponsorSeconds: 2.5, sponsors: [], brand: { word: 'LIQUIDITY', sub: 'UX GAMES' } },
