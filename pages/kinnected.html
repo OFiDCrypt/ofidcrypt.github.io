@@ -38,7 +38,7 @@
     .kin-play h2 { font-size: 20px; }
     .kin-play-row { justify-self: stretch; display: flex; align-items: center; gap: 10px; }   /* the Google Play badge, then the "An app by" label filling the rest of the row */
     .kin-play a { flex: none; height: 48px; overflow: hidden; line-height: 0; border-radius: 6px; }   /* just the badge itself: Google's image has clear space built in around it */
-    .kin-play img { height: 72px; width: auto; margin: -12px; }
+    .kin-play img { height: 72px; width: 186px; max-width: none; margin: -12px; }   /* max-width none: core's img max-width 100% would shrink it inside the clipped link and squash the badge */
     .kin-play-row .pill { flex: 1; min-height: 48px; padding: 6px 10px; line-height: 1.25; justify-content: center; text-align: center; }   /* two short lines on narrow phones, still no taller than the badge */
     .klink { position: relative; max-width: 380px; width: 100%; justify-self: center; padding: 20px; border-radius: 20px; background: var(--kin-navy); border: 1px solid rgba(56, 189, 248, 0.25); box-shadow: 0 18px 48px rgba(79, 70, 229, 0.25); display: grid; gap: 12px; }
     .klink::before { content: ""; position: absolute; inset: 0 18px auto; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--kin-indigo), var(--kin-teal)); }
