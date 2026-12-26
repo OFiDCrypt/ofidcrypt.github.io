@@ -3,13 +3,14 @@
    site in a new tab; a partner still to come (no link yet) shows Coming soon instead. Used in two places:
      - the balance card's right tile: Withdraw, for a currency with a withdraw partner (KOHO for CAD, Flipeet for NGN), opens the
        partner sheet (wallet.html #partner-sheet), laid out like the Get Solana sheet: the partner's mark, title and line
-     - the Get Solana sheet (wallet/modals.js openOnOffRampModal): Wealthsimple under the buy buttons, with its name
+     - the Get Solana sheet (wallet/modals.js openOnOffRampModal): Wealthsimple under the buy buttons, with its name;
+       and on Sell USDC, Sell for cash opens the same partner sheet as Withdraw for the chosen currency
    Words, codes and links are Madden's own (Dec 26), and so are the logos (assets/images/partners: resized, and cut
    free of their backgrounds). mark 'giddy' sets a logo on the purple-pink Giddy's circle; others sit on white.
    A partner with no logo yet shows its name on a round tile. site is the partner's main site, for Learn more.
    wallet.css (Partner offers) draws them.
 
-   Exports: createPartnerOffer(key) · showCurrencyPartner(code) · openPartnerSheet(key) · closePartnerSheet() */
+   Exports: createPartnerOffer(key) · withdrawFor(code) · showCurrencyPartner(code) · openPartnerSheet(key) · closePartnerSheet() */
 
 // ---------- the partners ----------
 export const PARTNERS = {
@@ -91,7 +92,8 @@ export function createPartnerOffer(key, { withName = true } = {}) {
 }
 
 // ---------- the balance card's Withdraw ----------
-const withdrawFor = (code) => Object.keys(PARTNERS).find((k) => PARTNERS[k].withdraw === code);
+/** The withdraw partner's key for a currency (koho for CAD, flipeet for NGN), or undefined where there is none. */
+export const withdrawFor = (code) => Object.keys(PARTNERS).find((k) => PARTNERS[k].withdraw === code);
 
 /**
  * The balance card's right tile: Withdraw for a currency with a withdraw partner (CAD, NGN), otherwise the bouncing
