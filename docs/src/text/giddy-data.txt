@@ -1,0 +1,122 @@
+@brand giddys
+@title GIDDY Stablecoin: Overview & Technical Details
+@subtitle Commerce-backed Canadian Dollar stablecoin on Solana
+@meta Version 1.0  ·  Oct 18, 2025  ·  OFiDCrypt (BN 701825887), British Columbia, Canada
+@meta Issuer: OFiDCrypt (Giddy’s)  ·  Token Standard: Solana SPL Token-2022
+
+# 1. Overview
+GIDDY is a commerce-backed Canadian Dollar stablecoin engineered to maintain 1:1 parity with CAD. This stability is achieved through the backing of real-world revenue generated from physical product sales under Giddy’s brand.
+
+GIDDY operates as the stable leg within the ecosystem, working alongside the dynamic utility token e𝕏PB BOUNCY BALL.
+
+!img giddy-coin-okx.png 2.2
+
+- **First Mint:** 00:49:18 Oct 08, 2025
+- **Ticker:** GIDDY
+- **Blockchain:** Solana
+- **Primary Token Address:** 8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z
+- **Purpose:** Stable medium of exchange, store of value, and settlement asset for Giddy’s MicroEconomies.
+
+# 2. Stability & Backing Mechanism
+GIDDY is revenue-anchored:
+
+- Revenue from product sales is swapped or allocated into stable GIDDY reserves.
+- Transparent on-chain flows ensure reserves grow with commerce activity.
+
+> **GIDDY Stability:** GIDDY is a Canadian-dollar-backed digital asset designed for predictable value, anchored by real-world commerce and transparent reserves.
+
+**Liquidity:** Sponsored by ONE Kin Community, https://www.ofidcrypt.com/kincommunity.html
+
+**Markets:** GIDDY Dollar Markets, https://giddydollar.ca
+
+# 3. DLMM Pool Architecture (Meteora) – Technical Breakdown
+GIDDY utilizes single-sided DLMM (Dynamic Liquidity Market Maker) pools to provide efficient and protected liquidity.
+
+## Core Design Features
+- **Single-Sided Deposit:** Only GIDDY is initially deposited by the LP (project). The counter-asset (such as USDC) enters exclusively via user swaps and OFiDCrypt buybacks and deposits.
+- **Redemption Integrity:** LP withdrawals are restricted to returning the original GIDDY deposit (minus amounts needed to support active redemptions). User-provided counter-asset remains in the pool and is not withdrawable by the LP.
+- **Swap Reversibility:** Users swapping counter-asset → GIDDY can reverse the trade (GIDDY → counter-asset) if sufficient counter-liquidity exists in the pool.
+- **No Honeypot Behavior:** Smart contract is unrestricted (no transfer/sell restrictions on GIDDY). There is no malicious logic preventing exits. Meteora DLMM mechanics naturally protect against full LP withdrawal of traded assets.
+- **Additional Pools:** GIDDY/USDC, GIDDY/e𝕏PB, and Raydium ONE/e𝕏PB + GIDDY/USDC pools share allocation for deeper liquidity and arbitrage efficiency.
+
+> BLOCKAID has reviewed and cleared this architecture as benign.
+
+# 4. Token Metadata – Live JSON
+- **First Mint:** 00:49:18 Oct 08, 2025
+- **TX / Solscan.io:** https://solscan.io/tx/2ggygGBahh5FT5TU8ToCi8WScLEdbqm6BR3fYEVSqgspsz5ScDjjdoYtQYp2gnf4pakrMRNkvuyshtvPt1LTK63G
+- **Solscan URL (Metadata):** https://solscan.io/token/8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z#metadata_metadata
+- **Metadata URI:** https://ofidcrypt.com/giddy.json
+
+!img solscan.png 3.6
+
+An offline version of the JSON is pasted below for your convenience. Visit live links above for real-time on chain data.
+
+```
+{
+  "name": "GIDDY",
+  "symbol": "GIDDY",
+  "description": "Canada’s first commerce-backed Stablecoin (Stabletoken). Minted to mirror
+    $119.247B CAD held in cash as of January 31, 2025 (Source: Bank of Canada – Selected
+    Monetary Aggregates). Anchoring gifting, redemption, and #MicroEconomies by OFiDCrypt,
+    GIDDY models stablecoin/crypto parity with Bouncy Ball’s kinetic flow. Not legal tender
+    at time of mint. Whimsical, practical, and proudly ours.",
+  "image": "https://ofidcrypt.github.io/giddy-logo.png",
+  "external_url": "https://ofidcrypt.github.io",
+  "seller_fee_basis_points": 500,
+  "attributes": [
+    { "trait_type": "Type", "value": "Stablecoin" },
+    { "trait_type": "Backing 1:1 Exchange", "value": "CAD $119.247B (Bank of Canada, Jan 31, 2025)" },
+    { "trait_type": "Decimals", "value": "6" },
+    { "trait_type": "Purpose", "value": "Gifting, Redemption, #MicroEconomies" }
+  ],
+  "properties": {
+    "files": [
+      { "uri": "https://ofidcrypt.github.io/giddy-logo.png", "type": "image/png" }
+    ],
+    "category": "image",
+    "creators": [
+      { "address": "H5BFAKChmjddYr7GpV2AE7cg4nGWcg2CoVVpecaLFXqc", "verified": 1, "share": 100 }
+    ],
+    "socials": {
+      "twitter": ["https://twitter.com/OFiDCrypt", "https://twitter.com/Giddys_CA"],
+      "tiktok": "https://tiktok.com/@Giddys_CA",
+      "youtube": "https://youtube.com/@OFiDCrypt",
+      "github": "https://github.com/OFiDCrypt"
+    }
+  }
+}
+```
+
+!img giddy-character.png 1.5
+
+# 5. Tokenomics & Supply Dynamics
+- **Supply Model:** Dynamic, revenue-backed (minted against commerce reserves).
+- **Current Supply:** ~119.247 billion GIDDY (circulating / total).
+- **No pre-mine or VC allocation:** growth is directly tied to real commerce revenue.
+- **Liquidity Provision:** Consistent allocation to GIDDY pools across Meteora DLMM and other platforms.
+
+# 6. Use Cases
+- Stable payments and settlements in the Giddy’s ecosystem.
+- Backing for digital gifts and credits.
+- Liquidity provision and yield opportunities.
+- Potential integration into Canadian fintech applications.
+
+# 7. Security & Transparency
+- BLOCKAID reviewed and confirmed benign status for the token and DLMM setup.
+- On-chain revenue flows and public wallet activity.
+- Single-sided DLMM design prevents honeypot risks.
+
+# 8. Contract & Pool References
+| Reference | Address / Link |
+| GIDDY Token | 8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z |
+| Primary DLMM Pool | 8pJonw6WVjQkDndb6HGuCMdxb4sXiDfeFumxconoKB5 |
+| OFiDCrypt Liquidity Pools | https://www.ofidcrypt.ca/easy-token-swaps-our-liquidity-pairs |
+
+@sig
+Email: hello@giddys.ca | me@ofidcrypt.com
+X: @OFiDCrypt | @Giddys_CA | @GiddysBlinko | @LordAFinchley (Narrator)
+Website: https://giddys.ca | https://giddydollar.ca | https://www.ofidcrypt.com
+Docs: https://docs.ofidcrypt.com
+LinkedIn: https://ca.linkedin.com/company/ofidcrypt
+
+!icons giddy-coin.png bouncy-ball.png

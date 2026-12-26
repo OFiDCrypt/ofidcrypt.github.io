@@ -16,6 +16,8 @@ body::before {
               var(--bg-image) center / cover no-repeat, var(--bg);
 }
 body.is-locked { overflow: hidden; }
+/* While a panel is open the page itself can't scroll or bounce either (an iPhone scrolls <html>, not <body>); core.js holds the finger */
+html:has(> body.is-locked) { overflow: hidden; overscroll-behavior: none; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: var(--brand-strong); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
@@ -65,6 +67,7 @@ p { margin: 0; }
   opacity: 0; transform: translateY(-12px); visibility: hidden;
   transition: opacity 240ms ease, transform 240ms ease, visibility 0s linear 240ms;
 }
+.sheet { touch-action: none; } /* the menu swipes up to close (core.js); the page behind is locked while it is open */
 .sheet.is-open { opacity: 1; transform: none; visibility: visible; transition: opacity 240ms ease, transform 240ms ease, visibility 0s; }
 .sheet a { color: var(--ink); text-decoration: none; padding: 12px 8px; border-bottom: 1px solid var(--line); font-size: 17px; }
 .sheet a:last-child { border-bottom: 0; }

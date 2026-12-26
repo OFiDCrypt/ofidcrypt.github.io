@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Control panel • Admin</title>
+  <!-- admin.giddys.ca/control (Madden, Dec 25): switches that only show or hide things, and the testers who may find NFT awards.
+       Anything that moves real value or holds a secret (main-network awards, every key) stays in Railway. Behind Cloudflare Access;
+       functions/admin/api/control checks the sign-in again and is the only way to the points engine's panel routes. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="https://giddys.ca/">Giddy's</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Control panel</p>
+      <h1>Control panel</h1>
+      <p>Switches that only show or hide things, and who can find test NFT awards. Main-network awards and every key stay in Railway, so this page can never send an NFT.</p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <section class="admin-card">
+      <h2>NFT cards</h2>
+      <p class="admin-sub">Where Link a wallet and NFT cards show in Blinko.</p>
+      <div class="admin-toggles" id="platforms">
+        <label class="admin-toggle"><input type="checkbox" value="web"><span class="admin-switch"></span>Web</label>
+        <label class="admin-toggle"><input type="checkbox" value="android"><span class="admin-switch"></span>Android app</label>
+        <label class="admin-toggle"><input type="checkbox" value="ios"><span class="admin-switch"></span>iPhone app</label>
+      </div>
+      <p class="admin-from" id="platformsFrom"></p>
+    </section>
+
+    <section class="admin-card">
+      <h2>Test awards</h2>
+      <p class="admin-sub">On the test network only. A tester finds a test copy about once in this many counted rounds.</p>
+      <div class="admin-row">
+        <label for="oneIn">Once in</label>
+        <input id="oneIn" type="number" min="1" max="1000" inputmode="numeric" class="admin-input admin-input-sm">
+        <span>rounds</span>
+        <button class="btn" id="saveOdds" type="button">Save</button>
+      </div>
+      <p class="admin-from" id="oddsFrom"></p>
+    </section>
+
+    <section class="admin-card">
+      <h2>Testers</h2>
+      <p class="admin-sub">Players who may find test awards, and the wallet each award goes to. Check every address carefully: a send to a wrong address can't be undone.</p>
+      <div id="testers" class="admin-testers"></div>
+      <form id="addTester" class="admin-row admin-add">
+        <input id="newId" class="admin-input" placeholder="Name or player ID, e.g. disc" autocomplete="off" spellcheck="false">
+        <button class="btn" type="submit">Add tester</button>
+      </form>
+    </section>
+
+    <section class="admin-card admin-card-quiet">
+      <h2>Set in Railway</h2>
+      <p class="admin-sub">These move real value or hold secrets, so they change only in Railway.</p>
+      <dl class="admin-facts" id="railway"></dl>
+    </section>
+
+    <section class="admin-card">
+      <h2>Change log</h2>
+      <ol id="audit" class="admin-audit"></ol>
+    </section>
+  </main>
+
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Save this change?</h3>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/player-picker.js"></script>
+  <script src="/admin/control.js"></script>
+</body>
+</html>

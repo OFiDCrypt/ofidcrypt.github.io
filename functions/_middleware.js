@@ -39,12 +39,14 @@
 //                                     address. Write the old address without .html or a closing slash; /old,
 //                                     /old.html and /old/ all match. The browser keeps a #section from the old link.
 // A domain that isn't listed (www.ofidcrypt.com, the pages.dev address) gets the normal site as it is.
+//
+// Which domain is each page's real home (for search engines, and where a page opened on the wrong domain is sent)
+// is not decided here: it is one table in cloudflare/page-homes.mjs, used by serveSite, tagsFor and onRequest below.
+import { WWW, homeOf, homeRedirect, isPageAddress, robotsHeader } from '../cloudflare/page-homes.mjs';
 
-// The main site's own address: pages that a listed domain merely passes through point here as the real copy.
-export const MAIN = 'https://www.ofidcrypt.com';
-// Giddy's own pages: wherever they are opened, their real copy is on giddys.ca (not www.ofidcrypt.com).
-export const GIDDYS = 'https://giddys.ca';
-export const GIDDYS_PAGES = ['/tokens', '/collectibles', '/redeem', '/cashlinks'];
+// The main site's own address (www.ofidcrypt.com): the home of every page that page-homes.mjs doesn't give to Giddy's.
+export const MAIN = WWW;
+const MAIN_HOST = new URL(MAIN).host;
 // Giddy's domains answer /favicon.ico with Giddy's bag icon, not the OFiDCrypt planet (browsers and search engines ask for it).
 export const GIDDYS_ICON = '/brands/ofidcrypt/media/giddys-favicon.ico';
 export const GIDDYS_ICON_HOSTS = ['giddys.ca', 'shop.giddys.ca', 'cadgold.ca', 'expb.ca', 'expb.fun', 'giddydollar.com', 'giddydollar.ca'];
@@ -60,7 +62,7 @@ export const SITES = {
     } },
   'shop.giddys.ca':          { page: '/shop', from: ['https://www.ofidcrypt.com'] },          // Giddy's Shop
   'wallet.giddys.ca':        { page: '/wallet', canonical: 'https://www.ofidcrypt.com/wallet.html' }, // Wallet; search credit stays with www.ofidcrypt.com
-  'giddys.ca':               { page: '/giddys/', moved: { '/ofidtales': '/' }, pages: ['/tokens', '/collectibles', '/redeem'] }, // Giddy's home (giddys/index.html); Giddy's Universe (ofidtales) now lives on it
+  'giddys.ca':               { page: '/giddys/', moved: { '/ofidtales': '/' }, pages: ['/tokens', '/collectibles', '/redeem', '/blinko'] }, // Giddy's home (giddys/index.html); Giddy's Universe (ofidtales) now lives on it
   'www.giddys.ca':           { redirect: 'giddys.ca' },
   'commerce.ofidcrypt.com':  { page: '/', canonical: 'https://www.ofidcrypt.com/' },          // OFiDCrypt Commerce: not built yet, shows the main home
   'docs.ofidcrypt.com':      { folder: '/learn/', sitemap: 'own', moved: { '/wallets/phantom': '/wallets/solflare' } },                           // OFiDCrypt docs (learn/, built by learn/src/build.mjs)
@@ -238,14 +240,18 @@ export function plan(site, pathname) {
 }
 
 // Search and share tags for a page served on a listed domain.
-export function tagsFor(site, host, pathname) {
+// sitePath is the file the address was served from (for a folder domain, with the folder in front). Left out, it is
+// worked out from the address as if the folder had the file.
+export function tagsFor(site, host, pathname, sitePath) {
   const path = pathname === '/index.html' ? '/' : pathname;
-  // A page domain owns only its front page; the rest of the site it passes through belongs to the main site,
-  // except Giddy's own pages (GIDDYS_PAGES), whose real copy is on giddys.ca.
-  const giddys = GIDDYS_PAGES.includes(oldPagePath(path)) ? GIDDYS + oldPagePath(path) : null;
-  const own = site.page && path !== '/' ? (giddys || MAIN + path) : `https://${host}${path}`;
+  // A page domain's front page is its own (or the domain's `canonical`); every other page names its home from
+  // cloudflare/page-homes.mjs. Pages that table keeps as they are (and admin pages) keep the old rule.
+  const front = Boolean(site.page) && path === '/';
+  const resolved = sitePath ?? (site.folder ? site.folder.replace(/\/$/, '') + path : path);
+  const home = front || site.admin ? null : homeOf(resolved);
+  const own = site.page && path !== '/' ? MAIN + path : `https://${host}${path}`;
   return {
-    canonical: site.canonical || own,
+    canonical: home ? home.url : (site.canonical || own),
     swap: (value) => {
       for (const from of site.from || []) {
         if (value && value.toLowerCase().startsWith(from.toLowerCase())) return `https://${host}` + value.slice(from.length);
@@ -266,10 +272,10 @@ export function sitemapFor(site, host) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}</urlset>\n`;
 }
 
-function retag(res, site, host, pathname) {
+function retag(res, site, host, pathname, sitePath) {
   const type = res.headers.get('Content-Type') || '';
   if (!type.includes('text/html') || typeof HTMLRewriter === 'undefined') return res;
-  const t = tagsFor(site, host, pathname);
+  const t = tagsFor(site, host, pathname, sitePath);
   let hasCanonical = false;
   const front = pathname === '/' || pathname === '/index.html';
   const h = front ? site.head : null;
@@ -355,10 +361,49 @@ export function withSecurityHeaders(res, host, pathname) {
   return out;
 }
 
+// ---------- search headers ----------
+// X-Robots-Tag: noindex on pages.dev copies and on the pages that cloudflare/page-homes.mjs keeps out of search.
+// A response that already has one (admin pages) keeps its own.
+export function withSearchHeaders(res, host, pathname) {
+  const value = robotsHeader(host, pathname);
+  if (!value || !res || res.status === 101 || res.headers.has('X-Robots-Tag')) return res;
+  const out = new Response(res.body, res);
+  out.headers.set('X-Robots-Tag', value);
+  return out;
+}
+
+// ---------- page homes ----------
+// The address of a page's home when this response is that page served on another domain, or null to serve it here.
+// Only a page that was found (200, HTML) moves: shared files, missing pages and Pages' own tidy-up redirects stay.
+export function homeFor(request, res, url, sitePath) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  if (!res || res.status !== 200 || !isPageAddress(url.pathname)) return null;
+  const type = res.headers.get('Content-Type');
+  if (type && !type.includes('text/html')) return null;
+  return homeRedirect(url, sitePath);
+}
+
+// ---------- trying another domain on a preview ----------
+// A pages.dev preview can't be opened as giddys.ca or www.ofidcrypt.com, so the per-domain rules (page homes, tags,
+// sitemaps) can't be seen there. On a pages.dev address only, ?_as=<domain> serves the request as that domain would:
+//   https://seo-page-homes.giddys-ofidcrypt.pages.dev/tokens?_as=www.ofidcrypt.com  ->  301 to https://giddys.ca/tokens
+// A redirect then lands on the real (live) domain. Never for the admin address. Real domains ignore _as.
+export function previewAs(url) {
+  if (!url.hostname.toLowerCase().endsWith('.pages.dev')) return null;
+  const as = String(url.searchParams.get('_as') || '').toLowerCase();
+  if (!as || as === ADMIN_HOST || !(Object.hasOwn(SITES, as) || as === MAIN_HOST)) return null;
+  const to = new URL(url);
+  to.hostname = as;
+  to.searchParams.delete('_as');
+  return to;
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const host = url.hostname.toLowerCase().replace(/\.$/, '');
-  return withSecurityHeaders(await route(context), host, url.pathname);
+  const as = previewAs(url);
+  const ctx = as ? { ...context, request: new Request(as.toString(), context.request) } : context;
+  return withSearchHeaders(withSecurityHeaders(await route(ctx), host, url.pathname), host, url.pathname);
 }
 
 async function route({ request, env, next }) {
@@ -374,7 +419,13 @@ async function route({ request, env, next }) {
   // Old ofidcrypt.com pages that now live elsewhere (OLD_PAGES above).
   const oldTo = oldPageRedirect(url, site);
   if (oldTo) return Response.redirect(oldTo, 301);
-  if (!site) return next();
+  if (!site) {
+    // www.ofidcrypt.com serves the normal site; a Giddy's page (or a docs or blog page) opened there goes home.
+    // Other unlisted domains (pages.dev previews) serve everything as it is, so a branch can be checked whole.
+    const res = await next();
+    const to = host === MAIN_HOST ? homeFor(request, res, url, url.pathname) : null;
+    return to ? Response.redirect(to, 301) : res;
+  }
   if (site.admin) {
     const check = await accessCheck(request, env);
     if (!check.ok) {
@@ -415,8 +466,16 @@ async function serveSite(request, env, next, url, site, host) {
     return env.ASSETS.fetch(new Request(new URL(GIDDYS_ICON, url), request));
   }
 
+  // Serve the page, or send it to its home domain if this domain isn't it (cloudflare/page-homes.mjs).
+  // A page domain's front page and the admin pages are always served here.
+  const front = Boolean(site.page) && (url.pathname === '/' || url.pathname === '/index.html');
+  const finish = (res, sitePath) => {
+    const to = front || site.admin ? null : homeFor(request, res, url, sitePath);
+    return to ? Response.redirect(to, 301) : retag(res, site, host, url.pathname, sitePath);
+  };
+
   const tries = plan(site, url.pathname);
-  if (!tries) return retag(await next(), site, host, url.pathname);
+  if (!tries) return finish(await next(), url.pathname);   // a page domain's other pages, or a folder's full address
 
   for (const path of tries) {
     const target = new URL(path + url.search, url);
@@ -435,7 +494,7 @@ async function serveSite(request, env, next, url, site, host) {
         }
       }
     }
-    return retag(res, site, host, url.pathname);
+    return finish(res, path);   // found in the folder (or a page domain's front page)
   }
-  return retag(await next(), site, host, url.pathname);
+  return finish(await next(), url.pathname);   // not in the folder: the normal site's file of that name
 }

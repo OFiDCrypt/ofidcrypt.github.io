@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Trivia setup • Admin</title>
+  <!-- admin.giddys.ca/trivia (Madden, Dec 25): quizzes and questions, game settings, points and the Telegram sign-up switch for
+       Giddy's Telegram trivia, so nothing has to be done in Telegram. Saved in the points engine (src/triviaSetup.js there);
+       Giddy's bot reads it within a minute. Grok can draft a quiz; nothing is used until it is saved here. Behind Cloudflare Access;
+       functions/admin/api/trivia checks the sign-in again. Code: admin/trivia.js. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="https://giddys.ca/">Giddy's</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Trivia setup</p>
+      <h1>Trivia setup</h1>
+      <p>Quizzes, questions and points for Giddy's Telegram trivia. Giddy's bot picks up saved changes within a minute.</p>
+      <p id="botLine" class="admin-sub"></p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <!-- Quizzes: the bank. Edits stay on this page until "Save quizzes" (the sticky bar), then the whole bank is sent and checked. -->
+    <section class="admin-card">
+      <div class="admin-card-head"><h2>Quizzes</h2><span class="admin-sub" id="counts"></span></div>
+      <p class="admin-sub">The bot asks questions from every quiz that is on. The first answer of each question is the right one; the bot shuffles them.</p>
+      <div class="admin-row admin-actions">
+        <button class="btn btn-primary" id="grokOpen" type="button">✨ Make one with Grok</button>
+        <button class="btn" id="newQuiz" type="button">New quiz</button>
+        <button class="btn" id="importOpen" type="button">Import</button>
+        <button class="btn" id="exportAll" type="button">Export</button>
+      </div>
+      <div id="quizzes" class="admin-quizzes"></div>
+    </section>
+
+    <!-- Grok: Madden picks the settings, Grok drafts, Madden checks and edits, then adds it as a quiz (still unsaved until he saves). -->
+    <section class="admin-card" id="grokCard" hidden>
+      <div class="admin-card-head"><h2>✨ Make a quiz with Grok</h2><button class="btn btn-ghost" id="grokClose" type="button">Close</button></div>
+      <p class="admin-sub">Grok writes a draft from your choices. Giddy's categories use only the facts the bot already knows. Nothing is used until you check it and save.</p>
+      <p class="admin-label">Categories</p>
+      <div id="grokCats" class="admin-chips"></div>
+      <div class="admin-grid2">
+        <label class="admin-field">Question type
+          <select id="grokType" class="admin-input"><option value="choice">Multiple choice (4 answers)</option><option value="truefalse">True or false</option><option value="mixed">A mix of both</option></select>
+        </label>
+        <label class="admin-field">Difficulty
+          <select id="grokLevel" class="admin-input"><option value="mixed">A mix</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
+        </label>
+        <label class="admin-field">How many
+          <input id="grokCount" type="number" min="1" max="20" value="10" inputmode="numeric" class="admin-input">
+        </label>
+        <label class="admin-field">Quiz name
+          <input id="grokName" class="admin-input" placeholder="e.g. Holiday Blinko" maxlength="60">
+        </label>
+      </div>
+      <label class="admin-field">Notes for Grok (optional)
+        <input id="grokNotes" class="admin-input" maxlength="300" placeholder="e.g. holiday theme, fun for kids">
+      </label>
+      <div class="admin-row"><button class="btn btn-primary" id="grokGo" type="button">Make a draft</button><span id="grokStatus" class="admin-status"></span></div>
+      <div id="grokDraft"></div>
+    </section>
+
+    <!-- Import: JSON (the bot's questions.json, or an Export from here) or CSV lines: question, right answer, 3 wrong answers (or True/False), note. -->
+    <section class="admin-card" id="importCard" hidden>
+      <div class="admin-card-head"><h2>Import questions</h2><button class="btn btn-ghost" id="importClose" type="button">Close</button></div>
+      <p class="admin-sub">Paste or pick a file. JSON from Export or the bot's questions file, or one question a line: question, right answer, wrong, wrong, wrong, note. For true or false: statement, True or False, note.</p>
+      <textarea id="importText" class="admin-input admin-textarea" rows="6" spellcheck="false" placeholder="How many catches win a round?, 30, 15, 50, 20, Catch 30 to win."></textarea>
+      <div class="admin-row"><input type="file" id="importFile" accept=".json,.csv,.txt"><input id="importName" class="admin-input" placeholder="Quiz name" maxlength="60"><button class="btn btn-primary" id="importGo" type="button">Add as a quiz</button></div>
+      <p id="importStatus" class="admin-status"></p>
+    </section>
+
+    <section class="admin-card">
+      <h2>Game</h2>
+      <p class="admin-sub">How a DM set and a group round play.</p>
+      <div class="admin-grid2" id="game">
+        <label class="admin-field">Questions in a DM set <input data-k="dmSize" type="number" inputmode="numeric" class="admin-input"></label>
+        <label class="admin-field">Questions in a group round <input data-k="roundSize" type="number" inputmode="numeric" class="admin-input"></label>
+        <label class="admin-field">Seconds per question <input data-k="answerSeconds" type="number" inputmode="numeric" class="admin-input"></label>
+        <label class="admin-field">Group rounds a day <input data-k="roundsPerDay" type="number" inputmode="numeric" class="admin-input"></label>
+        <label class="admin-field">Days before a question repeats <input data-k="repeatDays" type="number" inputmode="numeric" class="admin-input"></label>
+        <label class="admin-field">Extra groups (chat ids) <input id="groups" class="admin-input mono" placeholder="-1001234567890, …" spellcheck="false"></label>
+      </div>
+      <p class="admin-from">Giddy's group (set in Railway) always counts.</p>
+      <button class="btn" id="saveGame" type="button">Save game settings</button>
+    </section>
+
+    <section class="admin-card">
+      <h2>Points</h2>
+      <p class="admin-sub">For players with a linked Giddy's points account. The points engine pays each answer once and keeps the daily cap.</p>
+      <div id="points" class="admin-points"></div>
+      <div class="admin-row"><button class="btn" id="savePoints" type="button">Save points</button><button class="btn btn-ghost" id="resetPoints" type="button">Back to the starting numbers</button></div>
+      <p class="admin-from" id="pointsFrom"></p>
+    </section>
+
+    <section class="admin-card">
+      <h2>Sign up from Telegram</h2>
+      <p class="admin-sub">When on, a player with no Blinko or Trip Sheet account can send /join to the bot to make a Giddy's points account. It gets a made-up name; nothing about their Telegram is sent.</p>
+      <label class="admin-toggle"><input type="checkbox" id="signup"><span class="admin-switch"></span><span id="signupLabel">Off</span></label>
+    </section>
+
+    <section class="admin-card">
+      <h2>Change log</h2>
+      <ol id="audit" class="admin-audit"></ol>
+    </section>
+  </main>
+
+  <!-- Unsaved quiz changes: one bar, one save. -->
+  <div class="admin-savebar" id="saveBar" hidden>
+    <span id="saveBarText">Changes not saved</span>
+    <button class="btn btn-ghost" id="undoAll" type="button">Undo</button>
+    <button class="btn btn-primary" id="saveBank" type="button">Save quizzes</button>
+  </div>
+
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Save this change?</h3>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/trivia-import.js"></script>
+  <script src="/admin/trivia.js"></script>
+</body>
+</html>

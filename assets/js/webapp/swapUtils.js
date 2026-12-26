@@ -46,19 +46,9 @@ async function executeUltraTransaction(quote, providerParam) {
 
     let signer = null;
 
-    if (connectionMethod === 'google' || connectionMethod === 'apple') {
-        const sdk = await window.getPhantomSDK?.();
-        signer = sdk?.solana;
-    } else {
-        if (providerParam && typeof providerParam.signTransaction === 'function') {
-            signer = providerParam;
-        } else if (window.solana?.isPhantom) {
-            signer = window.solana;
-        } else {
-            const sdk = await window.getPhantomSDK?.();
-            signer = sdk?.solana;
-        }
-    }
+    // The page's wallet (Wallet Standard, Dec 25): it signs and sends the transaction itself. No Phantom SDK any more.
+    if (providerParam && typeof providerParam.signAndSendTransaction === 'function') signer = providerParam;
+    else if (window.solana?.isPhantom) signer = window.solana;
 
     if (!signer) throw new Error("No valid signer found for this wallet type");
 
@@ -114,12 +104,7 @@ async function performV1Swap(inputMint, outputMint, rawAmount, provider, connect
         const connectionMethod = window.connectionMethod || localStorage.getItem('connection_method') || 'injected';
         let signer = null;
 
-        if (connectionMethod === 'google' || connectionMethod === 'apple') {
-            const sdk = await window.getPhantomSDK?.();
-            signer = sdk?.solana;
-        } else {
-            signer = provider || window.phantom?.solana || window.solana || (await window.getPhantomSDK?.())?.solana;
-        }
+        signer = provider || window.phantom?.solana || window.solana;
 
         if (!signer) throw new Error("No signer available for v1 fallback");
 

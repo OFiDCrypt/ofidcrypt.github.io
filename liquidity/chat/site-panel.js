@@ -10,8 +10,13 @@
    and turns the check's own answers into lines the core already shows. Turnstile loads only when required
    (liquidity/chat/turnstile.js, removable). What should move into the core one day is marked "core:" below.
 
+   Files beside this one: site-panel.css (the look), keyboard-pin.js (keeps the drawer on top of a phone keyboard while the
+   text box has the cursor; loaded with this file, so it is ready before the keyboard starts to open), turnstile.js (the
+   human check). The page lock behind the open drawer is the site's one lock for every panel, in liquidity/core.js.
+
    mount({ anchor, page, fetch }) -> { open(), close(), isOpen() }
      anchor: the lower nav (.tabs) the drawer slides out of; fetch: optional stand-in for window.fetch (previews, tests). */
+import { pinAboveKeyboard } from "./keyboard-pin.js";
 await import(new URL("../../apps/giddys-blinko/src/chat/chatCore.js", import.meta.url).href);
 const Core = globalThis.GiddyChatCore;
 
@@ -23,6 +28,18 @@ const WORDS = {
   off: "Chat isn't switched on yet. Check back soon. The docs have the basics in the meantime.",
   resting: "Giddy is resting for today. Check back tomorrow. The docs have the basics in the meantime.",
 };
+// Email addresses an answer may turn into mail buttons (core: these could move into the core's WORDS one day so the game's
+// panel gets them too). Add an address here when Giddy is told about a new one in giddy-key-swaps knowledge.js.
+const EMAILS = ["hello@giddys.ca", "me@ofidcrypt.com"];
+/** The known addresses in a piece of text, each once, in the order they first appear. */
+export function emailsIn(text) {
+  const seen = [];
+  for (const m of String(text || "").toLowerCase().matchAll(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g)) {
+    const addr = m[0].replace(/\.+$/, ""); // a full stop after the address ends the sentence, not the address
+    if (EMAILS.includes(addr) && !seen.includes(addr)) seen.push(addr);
+  }
+  return seen;
+}
 // Lines for the check's own answers (core: these belong with the core's WORDS once it knows the codes)
 const CHECK_WORDS = {
   unavailable: "The safety check isn't available just now. Try again in a moment.",
@@ -89,7 +106,7 @@ export function mount({ anchor, fetch } = {}) {
   el.setAttribute("aria-labelledby", "askgT");
   el.tabIndex = -1;
   el.innerHTML = `<button class="tabs-drawer-line" type="button" aria-label="Close"></button>
-    <header><h2 id="askgT">Ask Giddy</h2><span class="askg-dot" aria-live="polite"><i></i><b>Offline</b></span><button class="askg-close" type="button">Close</button></header>
+    <header><span class="askg-side" aria-hidden="true"></span><h2 id="askgT"><span class="askg-emoji" aria-hidden="true">💬</span>Ask Giddy</h2><span class="askg-dot" aria-live="polite"><i></i><b>Offline</b></span></header>
     <div class="askg-log" aria-live="polite"></div>
     <form class="askg-form"><input name="q" maxlength="${Core.MAX_CHARS}" autocomplete="off" enterkeyhint="send" aria-label="Your question"><button type="submit">${WORDS.send}</button></form>`;
   document.body.append(shade, el);
@@ -125,13 +142,21 @@ export function mount({ anchor, fetch } = {}) {
     else div.textContent = item.text; // plain text only, never HTML
     return div;
   }
+  // The buttons under one of Giddy's answers: the site links the server named (https only, checked by the core), then a
+  // mail button for each known address the answer mentions. Only addresses in EMAILS become buttons, so a made-up
+  // address in an answer stays plain text, the same rule the server keeps for links (giddy-key-swaps links.js).
   function links(item) {
-    if (!item.links?.length) return null;
+    const list = [...(item.links || [])];
+    if (item.who === "giddy" && !item.thinking) {
+      for (const addr of emailsIn(item.text)) list.push({ label: addr, url: "mailto:" + addr });
+    }
+    if (!list.length) return null;
     const row = document.createElement("div");
     row.className = "askg-links";
-    for (const l of item.links) {
+    for (const l of list) {
       const a = document.createElement("a");
-      a.href = l.url; a.textContent = l.label; a.target = "_blank"; a.rel = "noopener";
+      a.href = l.url; a.textContent = l.label;
+      if (!l.url.startsWith("mailto:")) { a.target = "_blank"; a.rel = "noopener"; } // mail opens the mail app in place
       row.append(a);
     }
     return row;
@@ -179,40 +204,108 @@ export function mount({ anchor, fetch } = {}) {
   });
 
   // ---------- opening and closing ----------
-  // Where the text box's bottom sits once the drawer is open and not lifted: its place on screen, less the keyboard lift and
-  // less how far the drawer still is from open while it slides. The keyboard watch first measures as the drawer starts to
-  // slide up; measured there, a phone with no keyboard up (iPhone, no scroll bar to set off a second look) kept the drawer
-  // lifted by its own height, floating up the page. Madden's recording, Dec 23 19:20 UTC.
-  const restingBottom = () => {
-    const lift = parseFloat(el.style.getPropertyValue("--lift")) || 0;
-    const slide = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 || 0;
-    return form.getBoundingClientRect().bottom - lift - slide;
-  };
+  // The site's one page lock (liquidity/core.js, LiquidityPageLock); the class by hand only on a page without core.js.
+  const pageLock = (on) => (window.LiquidityPageLock ? LiquidityPageLock.set("ask-giddy", on) : document.body.classList.toggle("is-locked", on));
+  // Opening never puts the cursor in the text box, so no keyboard pops up: the drawer slides up out of the lower nav and stays
+  // docked on it (Madden, Dec 25). Only while the text box has the cursor does the keyboard pin (./keyboard-pin.js) run: with a
+  // keyboard up it keeps the drawer sitting right on top of the keyboard, frame by frame, and shrinks it to fit the space that
+  // is left above; with no keyboard the drawer sits on the nav. The page behind is held still the whole time the drawer is
+  // open (the page lock in liquidity/core.js), so the view can't slide under the keyboard.
   const fit = () => { if (anchor) el.style.setProperty("--tabs-h", Math.round(anchor.getBoundingClientRect().height) + "px"); };
-  let keys = null, open = false;
+  let pin = null, open = false;
+  const place = ({ covered, room, open: keyboard }) => {
+    const tabs = anchor ? anchor.getBoundingClientRect().height : 0;
+    // The drawer rests on the nav; the keyboard covers the nav too, so it lifts by what is covered beyond the nav.
+    el.style.setProperty("--lift", (keyboard ? Math.max(0, Math.round(covered - tabs)) : 0) + "px");
+    if (keyboard) {
+      // Fit between the site's header (when it shows at the top of what can be seen) and the keyboard, with a small gap,
+      // so the drawer's own header (Ask Giddy, Online) is never tucked under the site's.
+      const seenTop = innerHeight - covered - room;
+      const head = document.querySelector(".header")?.getBoundingClientRect();
+      const top = Math.max(seenTop, head && head.bottom > seenTop ? head.bottom : seenTop) + 8;
+      el.style.setProperty("--room", Math.max(160, Math.round(innerHeight - covered - top)) + "px");
+    } else el.style.removeProperty("--room");
+  };
+  // Started in the focus itself, before the keyboard starts to open: on Android it tells Chrome to lay the keyboard over the
+  // page (keyboard-pin.js), and that has to happen before Chrome moves the page for the keyboard.
+  const pinKeys = () => { if (!pin && open) pin = pinAboveKeyboard({ onChange: place }); };
+  const unpinKeys = () => { pin?.stop(); pin = null; }; // stop() reports nothing covered, so the drawer settles back on the nav
+  input.addEventListener("focus", pinKeys);
+  input.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== input) unpinKeys(); }, 0));
   const set = (on) => {
     if (on === open) return;
     open = on;
     fit();
     el.classList.toggle("open", on);
     shade.classList.toggle("open", on);
-    document.body.classList.toggle("is-locked", on); // the page behind never scrolls while a panel is open
-    btn?.setAttribute("aria-expanded", String(on));
+    pageLock(on); // the page behind never scrolls while the drawer is open
+    btn?.setAttribute("aria-expanded", String(on)); // the lower nav's chat button shows as on while the chat is open
     if (on) {
       talk.checkService(); // a GET, never a question: free, counts against no limit
-      // a phone keyboard over the page: lift the drawer so the text box stays in view (shared core)
-      keys = Core.watchKeyboard({ bottom: restingBottom, onLift: (px) => el.style.setProperty("--lift", px + "px") });
-      setTimeout(() => input.focus({ preventScroll: true }), 360);
+      el.focus({ preventScroll: true }); // the drawer, not the text box: no keyboard until the text box is tapped
     } else {
-      keys?.stop(); keys = null;
+      if (document.activeElement === input) input.blur();
+      unpinKeys();
       if (el.contains(document.activeElement)) btn?.focus({ preventScroll: true });
     }
   };
   addEventListener("resize", fit);
   el.querySelector(".tabs-drawer-line").onclick = () => set(false);
-  el.querySelector(".askg-close").onclick = () => set(false);
   shade.onclick = () => set(false);
+  // A touch anywhere else outside the drawer (the header, its menu button) closes it too; the lower nav keeps its own buttons.
+  document.addEventListener("pointerdown", (e) => {
+    if (open && !el.contains(e.target) && !shade.contains(e.target) && !anchor?.contains(e.target)) set(false);
+  }, true);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) set(false); });
+
+  // Swipe the drawer down by its top (the line and the header) to close it: it follows the finger, and the shade fades with it.
+  // Let go past a quarter of its height, or with a quick flick, and it slides on down behind the nav; otherwise it settles back.
+  const grip = [el.querySelector(".tabs-drawer-line"), el.querySelector("header")];
+  let drag = null, eatTap = 0;
+  const onDown = (e) => {
+    if (!open || (e.pointerType === "mouse" && e.button !== 0)) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dy: 0, on: false, t: e.timeStamp, last: e.clientY, lastT: e.timeStamp, v: 0, from: e.currentTarget };
+  };
+  const onMove = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dy) < 6 || Math.abs(dy) < Math.abs(dx)) return;
+      drag.on = true;
+      try { drag.from.setPointerCapture(e.pointerId); } catch {}
+      el.style.transition = "none"; shade.style.transition = "none";
+    }
+    const dt = e.timeStamp - drag.lastT;
+    if (dt > 0) drag.v = (e.clientY - drag.last) / dt; // px per ms, down is positive
+    drag.last = e.clientY; drag.lastT = e.timeStamp;
+    drag.dy = dy > 0 ? dy : dy / 4; // pulling up only stretches a little
+    el.style.transform = `translate(-50%, ${drag.dy}px)`;
+    shade.style.opacity = String(Math.max(0, 1 - Math.max(0, drag.dy) / (el.offsetHeight || 1)));
+  };
+  const onUp = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    if (!d.on) return;
+    eatTap = Date.now(); // a swipe on the line is not also a tap on it
+    if (e.timeStamp - d.lastT > 120) d.v = 0; // the finger stopped before it lifted: no flick
+    el.style.transition = ""; shade.style.transition = "";
+    el.style.transform = ""; shade.style.opacity = ""; // from where the finger left it: on down to closed, or back up to open
+    const quick = d.dy > 40 && e.timeStamp - d.t < 300; // a short, fast flick
+    if (d.dy > el.offsetHeight / 4 || d.v > 0.5 || quick) set(false);
+  };
+  for (const g of grip) {
+    g.style.touchAction = "none";
+    g.addEventListener("pointerdown", onDown);
+    g.addEventListener("pointermove", onMove);
+    g.addEventListener("pointerup", onUp);
+    g.addEventListener("pointercancel", onUp);
+  }
+  el.querySelector(".tabs-drawer-line").addEventListener("click", (e) => {
+    if (eatTap && Date.now() - eatTap < 800) e.stopImmediatePropagation();
+    eatTap = 0;
+  }, true);
+
   render();
   showService(talk.service);
   return { open: () => set(true), close: () => set(false), isOpen: () => open };

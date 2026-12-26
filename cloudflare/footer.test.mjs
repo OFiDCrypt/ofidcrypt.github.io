@@ -1,16 +1,14 @@
 // Checks the shared brand footers (brands/ofidcrypt/footer.mjs). Run: node cloudflare/footer.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { BRANDS, PAGES, applyFooter, footerHtml } from '../brands/ofidcrypt/footer.mjs';
 import { VIEWERS, viewerHtml } from '../docs/src/viewers.mjs';
 
 const root = new URL('../', import.meta.url);
-// The middleware is written for Pages (an ES module in a .js file); load a copy as .mjs, as old-pages.test.mjs does.
-const mw = join(mkdtempSync(join(tmpdir(), 'footer-')), 'middleware.mjs');
-writeFileSync(mw, readFileSync(new URL('functions/_middleware.js', root)));
-const { OLD_PAGES, oldPagePath } = await import(mw);
+// The middleware is written for Pages (an ES module in a .js file); load-middleware.mjs loads a copy.
+import { loadMiddleware } from './load-middleware.mjs';
+const { OLD_PAGES, oldPagePath } = await loadMiddleware();
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -49,7 +47,9 @@ for (const v of VIEWERS) {
   ok(html === viewerHtml(v), `${file}: up to date (run node docs/src/build.mjs)`);
   ok((html.match(/<footer\b/g) || []).length === 1 && html.includes('data-brand="ofidcrypt"'), `${file}: one OFiDCrypt footer`);
   ok(html.includes(`<link rel="canonical" href="https://www.ofidcrypt.com/docs/${v.page}">`), `${file}: same address`);
-  ok(!/assets\/css\/main\.css|recaptcha|googletagmanager|ad-banner|kraken|ledger/i.test(html), `${file}: no old-look parts`);
+  // The paper's own text (THE White Paper names Kraken) is left out of the check for the old ad strip.
+  const chrome = html.replace(/<article class="card doc">[\s\S]*?<\/article>/, '');
+  ok(!/assets\/css\/main\.css|recaptcha|googletagmanager|ad-banner|kraken|ledger/i.test(chrome), `${file}: no old-look parts`);
   ok(readFileSync(new URL(`docs/files/${v.pdf}`, root)).length > 1000, `${file}: PDF there`);
   ok(html.includes(`/docs/files/${encodeURIComponent(v.pdf)}`), `${file}: links its PDF`);
 }

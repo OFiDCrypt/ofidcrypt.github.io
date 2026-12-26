@@ -43,7 +43,7 @@ function fakeEngine() {
     if (route === 'POST /v1/link/code') return reply(200, { code: 'ABC234', expiresAt: new Date(Date.now() + 600000).toISOString() });
     if (route === 'POST /v1/link/redeem') { if (body.code !== 'XYZ789') return err(404, 'bad_code'); const q = newPlayer('Linked'); q.points = 8000; q.apps = [{ app: 'blinko' }, { app: 'trip-sheet' }]; return reply(200, Object.assign({ playerKey: q.key }, session(q), { me: meOf(q) })); }
     if (route === 'POST /v1/rounds') { while (E.tickets.length < body.count) E.tickets.push({ roundId: 'r' + (++E.n), seed: 1000 + E.n, expiresAt: new Date(Date.now() + 86400000).toISOString() }); return reply(200, { tickets: E.tickets.slice() }); }
-    if (/^POST \/v1\/rounds\/[^/]+\/result$/.test(route)) { const id = decodeURIComponent(u.pathname.split('/')[3]); E.results.push(id); E.tickets = E.tickets.filter(t => t.roundId !== id); p.points += 100; p.rounds++; p.wins++; p.cards.bahbreh = 1; return reply(200, { status: 'paid', pointsEarned: 100, pointsPaid: 100, points: p.points, lifetimePoints: p.points }); }
+    if (/^POST \/v1\/rounds\/[^/]+\/result$/.test(route)) { const id = decodeURIComponent(u.pathname.split('/')[3]); E.results.push(id); E.tickets = E.tickets.filter(t => t.roundId !== id); p.points += 100; p.rounds++; p.wins++; p.cards.bahbreh = 1; return reply(200, { status: 'paid', pointsEarned: 100, pointsPaid: 100, points: p.points, lifetimePoints: p.points, ...(E.nft ? { nftFound: E.nft } : {}) }); }
     if (route === 'GET /v1/catalog') return reply(200, E.catalog);
     if (route === 'POST /v1/unlocks') { const price = body.id === 'rex' ? 15000 : 5000; if (p.points < price) return err(402, 'not_enough_points', { price, points: p.points }); p.points -= price; if (body.id === 'rex') p.unlocked.push('rex'); else p.themes.push(body.id); return reply(200, { me: meOf(p) }); }
     return err(404, 'no_route');
@@ -855,4 +855,60 @@ test('the leaderboard keeps its last answer: offline it comes back marked with w
   assert.deepEqual(kept.rows.map(x => x.name), live.map(x => x.name));
   assert.ok(JSON.parse(store.raw['giddys-blinko.engine.v1']).boards['blinko/points/all'], 'kept on the phone');
   await assert.rejects(host.options.leaderboard({ metric: 'points', period: 'week' }), 'never loaded: no standings to show');
+});
+
+test('LINK A WALLET follows the engine\'s NFT card switch: shown where /v1/me carries wallets, on any platform, hidden where it does not', async () => {
+  vm.runInThisContext(fs.readFileSync(path.join(root, 'src/walletLink.js'), 'utf8'), { filename: 'src/walletLink.js' });
+  const E = fakeEngine(); let on = true;
+  const base = E.fetch;
+  E.fetch = async (url, init) => {
+    const r = await base(url, init);
+    if (!/\/v1\/(me|players|auth\/)/.test(url) || !on) return r;
+    const body = await r.json();
+    const me = body.me || body;
+    if (me && me.profile) { me.wallets = []; me.walletCards = ['golden-giddy']; }
+    return { ok: r.ok, status: r.status, json: async () => body };
+  };
+  const { game, host } = make({ E, opts: { client: 'android' } });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  await host.api.refreshMe(); await settle();
+  assert.equal(game.profile.canWallet, true, 'switch on for this platform: LINK A WALLET shows, even in a store app');
+  assert.equal(game.profile.cards['golden-giddy'], 1);
+  on = false; await host.api.refreshMe(); await settle();
+  assert.equal(game.profile.canWallet, false, 'switch off: no LINK A WALLET');
+  assert.equal(game.profile.cards['golden-giddy'], undefined, 'and no wallet card in the count');
+});
+
+test('an Original on the engine\u2019s ticket goes to the round; the catch goes back with round_ended, and no message pops up after it (Madden, Dec 25)', async () => {
+  const E = fakeEngine();
+  const { game, host, ui } = make({ E });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  E.tickets.forEach((t, i) => { if (i === 0) t.original = { card: 'golden-giddy', name: 'Golden Giddy' }; });
+  await host.api.fetchTickets(); await settle();
+  const t = host.options.nextRound();
+  assert.deepEqual(t.original, { card: 'golden-giddy' }, 'the round knows to drop it');
+  assert.equal(host.options.nextRound().original, undefined, 'only that round');
+  const before = ui.shown.length;
+  E.nft = { card: 'golden-giddy', name: 'Golden Giddy', edition: 1, of: 10 };
+  const meCalls = E.calls.filter(c => c.route === 'GET /v1/me').length;
+  host.options.onEvent(roundEnd(t.roundId, { original: { card: 'golden-giddy', caught: true } })); await settle();
+  const post = E.calls.find(c => c.route.endsWith('/result'));
+  assert.deepEqual(post.body.event.data.original, { card: 'golden-giddy', caught: true });
+  assert.ok(!ui.shown.slice(before).some(s => /found/i.test(String(s.title))), 'no "You found" message: it was caught in the round');
+  assert.ok(E.calls.filter(c => c.route === 'GET /v1/me').length > meCalls, 'the collection is fetched again, so the card shows');
+  assert.ok(game.profile);
+});
+
+test('the ? on a test Original explains it, and LEARN MORE opens the Golden Giddy page with this copy (Madden, Dec 25)', async () => {
+  const opened = [];
+  const { host, ui } = make({ answers: [true], opts: { openUrl: u => opened.push(u) } });
+  host.options.onAction('original-help', { card: 'golden-giddy', name: 'Golden Giddy', mint: 'J63XH7TR1s5dyrFDXVqCETMR6xoNMsTwvFsZck1Lam7k', edition: 3, of: 10 });
+  await settle();
+  const note = ui.shown.pop();
+  assert.equal(note.title, 'Golden Giddy is a test NFT');
+  assert.match(note.body, /test network \(Devnet\)/);
+  assert.deepEqual(opened, ['https://giddys.ca/collectibles?copy=J63XH7TR1s5dyrFDXVqCETMR6xoNMsTwvFsZck1Lam7k&n=3&of=10#test-pilot']);
+  const later = make({ answers: [true], opts: { openUrl: u => opened.push(u) } });
+  later.host.options.onAction('original-help', { card: 'golden-giddy', name: 'Golden Giddy', mint: '<script>' }); await settle();
+  assert.equal(opened.pop(), 'https://giddys.ca/collectibles#test-pilot', 'anything that isn\u2019t a copy address stays out of the link');
 });

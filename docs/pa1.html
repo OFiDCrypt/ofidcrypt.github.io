@@ -27,10 +27,44 @@
     .viewer-hero .meta { color: var(--ink-muted); margin-top: 10px; font-size: 15px; }
     .viewer-hero .lede { color: var(--ink-soft); margin-top: 12px; max-width: 680px; }
     .viewer-hero .actions { margin-top: 20px; }
-    .viewer-frame { padding: 0; overflow: hidden; display: block; }
-    .viewer-frame iframe { display: block; width: 100%; height: min(82vh, 1100px); border: 0; background: var(--surface); }
     .viewer .note { margin-top: 12px; }
-    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .toc a {
+      font-size: 14px; color: var(--ink-soft); text-decoration: none; padding: 7px 12px; min-height: 36px;
+      display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    }
+    .toc a:hover { color: var(--ink); border-color: var(--brand); }
+    .doc { display: block; padding: 22px 18px; max-width: 800px; margin-inline: auto; overflow-wrap: anywhere; }
+    .doc > * + * { margin-top: 14px; }
+    .doc p, .doc li, .doc td { color: var(--ink-soft); }
+    .doc strong, .doc th { color: var(--ink); }
+    .doc h2 { font-size: clamp(21px, 4.6vw, 26px); margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+    .doc h3 { font-size: 18px; margin-top: 24px; scroll-margin-top: 80px; }
+    .doc ul, .doc ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+    .doc li::marker { color: var(--accent); }
+    .doc .doc-title { font-size: clamp(22px, 5vw, 30px); font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .doc .doc-subtitle { font-size: 18px; color: var(--ink); margin-top: 6px; }
+    .doc .doc-meta { font-size: 14px; color: var(--ink-muted); margin-top: 4px; }
+    .doc .doc-small { font-size: 13px; color: var(--ink-muted); }
+    .doc .doc-callout { padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 8px; background: var(--surface); }
+    .doc-figure { margin-inline: 0; text-align: center; }
+    .doc-figure img { display: inline-block; max-width: 100%; height: auto; border-radius: 12px; }
+    .doc-figure figcaption { font-size: 13px; color: var(--ink-muted); margin-top: 6px; }
+    .doc-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    .doc-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .doc-table th, .doc-table td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: break-word; min-width: 6em; }
+    .doc-table tr:last-child td { border-bottom: 0; }
+    .doc-table th { background: var(--surface); }
+    .doc-code { overflow-x: auto; padding: 12px; border-radius: 10px; background: var(--surface); font-size: 12px; line-height: 1.5; white-space: pre; }
+    .doc-sig { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .doc-sig > * + * { margin-top: 2px; }
+    .doc-sig .doc-sig-name { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .doc-sig .doc-sig-role { color: var(--accent); font-weight: 600; }
+    .doc-sig .doc-sig-place { color: var(--ink-muted); font-size: 14px; }
+    .doc-sig dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: 14px; }
+    .doc-sig dt { color: var(--ink-muted); font-weight: 600; }
+    .doc-sig dd { margin: 0; color: var(--ink-soft); }
+    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } .doc { padding: 40px 48px; } }
   </style>
 </head>
 <body>
@@ -66,15 +100,50 @@
         <p class="lede">$DOBBY and OFiDCrypt's liquidity-focused partnership for MicroEconomies.</p>
         <div class="actions">
           <a class="btn btn-primary" href="/docs/files/pa-partner-dobby.pdf" download="OFiDCrypt_Partnership_DOBBY.pdf">Download the PDF</a>
-          <a class="btn" href="/docs/files/pa-partner-dobby.pdf" target="_blank" rel="noopener">Open in a new tab</a>
           <a class="btn" href="https://docs.ofidcrypt.com/resources/white-papers">All documents</a>
         </div>
       </div>
     </section>
     <section class="section">
       <div class="wrap viewer">
-        <div class="card viewer-frame"><iframe src="/docs/files/pa-partner-dobby.pdf" title="Partnership Announcement: DOBBY (PDF)" loading="lazy"></iframe></div>
-        <p class="note">If the paper doesn't show here, as on some phones, use Download the PDF or Open in a new tab.</p>
+        <nav class="toc" aria-label="Sections">
+          <a href="#introduction">Introduction</a>
+          <a href="#partnership-overview">Partnership Overview</a>
+          <a href="#market-performance-tokenomics">Market Performance &amp; Tokenomics</a>
+          <a href="#strengthening-blockchain-transparency-knowledge-sharing">Strengthening Blockchain Transparency &amp; Knowledge Sharing</a>
+          <a href="#relevant-links">Relevant Links</a>
+          <a href="#summary">Summary</a>
+        </nav>
+        <article class="card doc">
+<p class="doc-title">$DOBBY &amp; OFiDCrypt</p>
+<p class="doc-subtitle">A Liquidity-Focused Partnership for Sustainable Micro-Economies</p>
+<p class="doc-meta">PA – Partnership Announcement  ·  Presented by: OFiDCrypt  ·  Date: June 7, 2025</p>
+<p class="doc-meta">Version 1.0.0 (06-07-25)</p>
+<h2 id="introduction">Introduction</h2>
+<p>$DOBBY was minted on Pump.Fun AMM on October 9th, 2024, and has fought back against dips in the market to maintain its upwards trajectory ever since. Known as a powerhouse in fair distribution, growing liquidity, and its strong ethical stance on supporting partner projects through pools via providers such as Raydium, $DOBBY continues to drive forward with sustainable tokenomics and community engagement.</p>
+<p>$DOBBY paired in liquidity early following the mint of e𝕏PB Bouncy Ball—leading to multiple community interactions, collaborative efforts on strategy, and promotions to reward new audiences. Together, we fuel the next generation of liquidity-driven digital economies while ensuring responsible growth in Web3 adoption.</p>
+<h2 id="partnership-overview">Partnership Overview</h2>
+<h3 id="what-does-this-partnership-mean">What does this partnership mean?</h3>
+<ul><li>Bridging communities and uniting holders—with $DOBBY standing at more than 3,000 wallet addresses</li><li>Enhancing shared visions for token growth via liquidity incentives, supporting a future of decentralized finance</li><li>Setting new benchmarks for tokenomics—leading the next era of meme-inspired tokens that fuel real business ecosystems</li><li>Targeted promotions through <a href="https://eXPB.fun" rel="noopener">https://eXPB.fun</a> and liquidity allocations benefiting both communities—including those under ONE KIN Community and other pairs</li><li>Tighter integration in social engagement, driving momentum toward a more interconnected Web3 future</li></ul>
+<p>With over a dozen liquidity pairs, $DOBBY capitalizes on collaborative growth by identifying strong projects advancing global Web3 adoption. Simultaneously, $DOBBY supports emerging tokens, ensuring scalable expansion through shared liquidity strategies.</p>
+<h2 id="market-performance-tokenomics">Market Performance &amp; Tokenomics</h2>
+<p>According to DEXScreener (<a href="https://dexscreener.com/solana/mfx2w3yxs5mkw8qnclh4qgzmmlm86trnchzkakl9ywb" rel="noopener">https://dexscreener.com/solana/mfx2w3yxs5mkw8qnclh4qgzmmlm86trnchzkakl9ywb</a>), the opening daily candle of the new &quot;post-graduation chart&quot;—built on the Pump.Fun bonding curve model and smart contract—hit Raydium only 16 days after launch, on October 25th, 2024.</p>
+<h3 id="at-the-time-of-this-report-june-7-2025">At the time of this report (June 7, 2025)</h3>
+<ul><li>Market Cap stands at $126,000 USD</li><li>99.9% of post-graduation liquidity with SOL (WSOL) has been burned, currently valued at 39K—excluding broader liquidity spread across RAY, Kin, ZBCN, and additional key projects</li><li>Liquidity insights, including burned percentages across pools, are publicly available via Raydium.io and Solscan.io</li></ul>
+<p class="doc-callout"><strong>$DOBBY CA:</strong> CPcf58MNikQw2G23kTVWQevRDeFDpdxMH7KkR7Lhpump</p>
+<h2 id="strengthening-blockchain-transparency-knowledge-sharing">Strengthening Blockchain Transparency &amp; Knowledge Sharing</h2>
+<p>As trusted LPs with a focus on burns, $DOBBY upholds principles of:</p>
+<ul><li>Commitment to structured liquidity strategies</li><li>Transparency in partnerships and engagements</li><li>Trust through responsible tokenomics and reward-driven adoption</li></ul>
+<p>Beyond direct liquidity, $DOBBY aligns itself with the broader ethical vision of blockchain transparency, ensuring financial models support education, collaboration, and open-access data for informed decisions within the digital economy.</p>
+<h2 id="relevant-links">Relevant Links</h2>
+<div class="doc-table"><table><thead><tr><th>Link</th><th>Address</th></tr></thead><tbody><tr><td>Our Liquidity Pools with $DOBBY</td><td><a href="https://www.ofidcrypt.ca/easy-token-swaps-our-liquidity-pairs" rel="noopener">https://www.ofidcrypt.ca/easy-token-swaps-our-liquidity-pairs</a></td></tr><tr><td>DOBBY on DEXScreener</td><td><a href="https://dexscreener.com/solana/mfx2w3yxs5mkw8qnclh4qgzmmlm86trnchzkakl9ywb" rel="noopener">https://dexscreener.com/solana/mfx2w3yxs5mkw8qnclh4qgzmmlm86trnchzkakl9ywb</a></td></tr><tr><td>DOBBY on JUP (give them a &quot;Like&quot;!)</td><td><a href="https://jup.ag/tokens/CPcf58MNikQw2G23kTVWQevRDeFDpdxMH7KkR7Lhpump" rel="noopener">https://jup.ag/tokens/CPcf58MNikQw2G23kTVWQevRDeFDpdxMH7KkR7Lhpump</a></td></tr><tr><td>DOBBY on TG</td><td><a href="https://t.co/gQBLmw20Qp" rel="noopener">https://t.co/gQBLmw20Qp</a></td></tr></tbody></table></div>
+<h2 id="summary">Summary</h2>
+<p>$DOBBY describes itself as:</p>
+<p class="doc-callout">&quot;Sockless Transactions: No fees, just smooth spells. Mischief Mode: Monthly lotteries 🎟 for magical goodies. Magic Wallet: A wizard-worthy, easy-to-use wallet.&quot;</p>
+<p>Their community-focused incentives and giveaways foster knowledge expansion, ensuring accessibility for new audiences exploring Web3 finance.</p>
+<p>We see $DOBBY as the &quot;Kings of Liquidity&quot;—though perhaps &quot;Wizards&quot; is more fitting—as their commitment to collaborative growth remains vital for the global adoption of cryptocurrencies.</p>
+<p class="doc-small">Disclaimer: OFiDCrypt and its affiliated projects, including $DOBBY, provide liquidity-based economic strategies and blockchain transparency initiatives but do not endorse, guarantee, or validate third-party token projects beyond official contract addresses. All references to tokenomics, liquidity pools, and decentralized finance strategies are for informational purposes only and should not be construed as investment advice. Participants in liquidity pools, token promotions, or incentive structures should exercise due diligence and verify all financial interactions through trusted blockchain sources such as Raydium.io, Solscan.io, and DEXScreener. OFiDCrypt does not assume liability for interactions with any digital assets beyond those directly under its governance framework.</p>
+        </article>
       </div>
     </section>
   </main>

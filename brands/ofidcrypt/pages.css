@@ -43,7 +43,7 @@
 .notice { border-color: var(--soon); }
 .notice p { color: var(--ink); }
 
-/* Form (Kinnected early access) */
+/* Form (contact and sign-up forms) */
 .form { display: grid; gap: 12px; max-width: 560px; }
 .form label { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand-strong); }
 .form input, .form textarea {

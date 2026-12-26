@@ -19,7 +19,7 @@ export default defineConfig(({ command }) => {
         },
 
         optimizeDeps: {
-            include: ['@phantom/browser-sdk', 'buffer'],
+            include: ['buffer'],
             force: true
         },
 
@@ -31,7 +31,16 @@ export default defineConfig(({ command }) => {
                     wallet: resolve(__dirname, 'wallet.html'),
                     callback: resolve(__dirname, 'callback.html'),
                     'admin/test/swap': resolve(__dirname, 'admin/test/swap.html'), // admin.giddys.ca/test/swap, behind Cloudflare Access
-                }
+                    // Sign-in plug-in (Privy): one fixed file that the wallet module loads only when someone signs in
+                    'privy-sign-in': resolve(__dirname, 'plugins/privy/privy-sign-in.js'),
+                },
+                // Keeps the plug-in's own exports (start) in its file
+                preserveEntrySignatures: 'exports-only',
+                output: {
+                    entryFileNames: (chunk) => (chunk.name === 'privy-sign-in'
+                        ? 'assets/js/wallet/sign-in/privy.js'
+                        : 'assets/[name]-[hash].js'),
+                },
             }
         },
 
@@ -84,7 +93,7 @@ export default defineConfig(({ command }) => {
                     { src: 'promote', dest: '.' },
                     // Admin and test pages: served only on admin.giddys.ca, behind Cloudflare Access (see functions/_middleware.js).
                     // admin/test/swap.html is built by Vite (input above), so it is not copied here.
-                    { src: ['admin/*.html', 'admin/*.js', 'admin/vendor/*', 'admin/test/redeem.html', 'admin/test/sdk.html'], dest: '.' }, // folders kept: dist/admin/... (admin/*.js and admin/vendor/: the blog editor)
+                    { src: ['admin/*.html', 'admin/*.js', 'admin/*.css', 'admin/vendor/*', 'admin/test/redeem.html'], dest: '.' }, // folders kept: dist/admin/... (admin/*.js and admin/vendor/: the blog editor)
 
                     {
                         src: [

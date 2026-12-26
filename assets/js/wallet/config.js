@@ -2,6 +2,7 @@
 // The one place to change wallet behaviour.
 // To add a wallet provider (for example Kinnected later): write one file in ./providers
 // that exports the same functions as wallet-standard.js, import it here and add it to PROVIDERS.
+// Sign-in for people with no wallet app is one plug-in, set in SIGN_IN below.
 
 import * as walletStandard from './providers/wallet-standard.js';
 import * as injected from './providers/injected.js';
@@ -15,8 +16,8 @@ export const STORAGE_KEY = 'ofid_wallet';
 // Shown when someone has no wallet app yet. Self-custody wallets only.
 // An entry with no url is hidden until a url is filled in.
 export const GET_A_WALLET = [
-    // Kinnected is an Android early-access beta: people register on this page first
-    { name: 'Kinnected', note: 'Android early access', url: '/pages/kinnected.html' },
+    // Kinnected is public on Google Play (Android); its page has the Get it on Google Play button
+    { name: 'Kinnected', note: 'Android, on Google Play', url: '/pages/kinnected.html' },
     { name: 'Solflare', note: 'iPhone, Android and desktop', url: 'https://solflare.com/download' },
 ];
 
@@ -29,3 +30,21 @@ export const OPEN_IN_APP = [
             `https://solflare.com/ul/v1/browse/${encodeURIComponent(pageUrl)}?ref=${encodeURIComponent(refUrl)}`,
     },
 ];
+
+// Sign in with Google, Apple or email (Privy, until the Kinnected swap). People get a Solana
+// wallet of their own and can export its key from the Wallet menu.
+// The plug-in's code is plugins/privy/, built to `module`. Set SIGN_IN to null to switch it off;
+// to remove it, see the top of plugins/privy/privy-sign-in.js.
+export const SIGN_IN = {
+    module: '/assets/js/wallet/sign-in/privy.js',
+    appId: 'cmxtxlkcg00490gkzc1d2rghc', // Privy App ID (public; the secret stays on the server)
+    // on: false hides a method. Apple waits on OFiDCrypt's own Apple developer sign-in keys.
+    methods: [
+        { id: 'google', label: 'Sign in with Google', on: true },
+        { id: 'apple', label: 'Sign in with Apple', on: false },
+        { id: 'email', label: 'Sign in with email', on: true },
+    ].filter((m) => m.on),
+    returnParam: 'privy_oauth_code', // on the page's address when Google or Apple sends someone back
+    rpcUrl: 'https://api.mainnet-beta.solana.com',
+    rpcSocketUrl: 'wss://api.mainnet-beta.solana.com',
+};

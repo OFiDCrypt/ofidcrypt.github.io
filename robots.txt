@@ -1,12 +1,9 @@
+# www.ofidcrypt.com (the other domains get theirs from functions/_middleware.js robotsFor).
+# Pages kept out of search use an X-Robots-Tag: noindex header (cloudflare/page-homes.mjs HIDDEN_PAGES) instead of
+# a block here, because Google can't read the tags or redirects of a page that robots.txt blocks.
 User-agent: *
-Disallow: /wallet
+# Admin pages exist only on admin.giddys.ca (404 here).
 Disallow: /admin/
-Disallow: /redeem
-Disallow: /explore/app-featured-hvr
-Disallow: /pages/vipwithcode
-Disallow: /404
-Disallow: /promote
-Disallow: /promote/client-directory
-Disallow: /game/app-play-backup
-Disallow: /callback
+# Wallet: left as it is until its home domain is picked (wallet.giddys.ca or www.ofidcrypt.com).
+Disallow: /wallet
 Sitemap: https://www.ofidcrypt.com/sitemap.xml

@@ -6,8 +6,7 @@
   const closers = {
     redeem: () => window.closeModal("redeem"),
     signin: () => window.closeCreateSignInModal(),
-    lock: () => window.closeValueLockModal(),
-    swap: () => window.closeGiddySwapModal(),
+    swap: () => window.closeSwapSheet(),
     ramp: () => window.closeOnOffRampModal(),
     tx: () => window.closeTxSuccessModal(),
     redeemed: () => window.closeRedeemSuccessModal(),
@@ -26,7 +25,11 @@
   };
 
   // Lock page scroll while any sheet shows; play the close animation before the sheet leaves
-  const lock = () => document.body.classList.toggle("is-locked", sheets.some(isShown));
+  // The site's one page lock (liquidity/core.js, LiquidityPageLock); the class by hand only on a page without core.js
+  const lock = () => {
+    const on = sheets.some(isShown);
+    if (window.LiquidityPageLock) window.LiquidityPageLock.set("wallet-sheet", on); else document.body.classList.toggle("is-locked", on);
+  };
   for (const el of sheets) {
     let shown = isShown(el);
     let timer;

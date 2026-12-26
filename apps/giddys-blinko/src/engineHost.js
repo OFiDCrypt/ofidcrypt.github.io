@@ -98,6 +98,18 @@
           try { img.src = URL.createObjectURL(spec.image); } catch (e) { /* no picture: the text still shows */ }
           card.insertBefore(img, card.children[1] || null);
         }
+        if (spec.gift) {   // Dec 25 card gifts (src/cardGifts.js): "From Giddy's", the card standing in the middle, its name, then the message in a box
+          const from = style(doc.createElement('div'), { color: P.body, opacity: '0.8', font: '12px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', margin: '-4px 0 10px' });
+          from.textContent = spec.lead || '';
+          const img = style(doc.createElement('img'), { display: 'block', width: '56%', maxWidth: '170px', height: 'auto', margin: '0 auto', borderRadius: '12px' });
+          img.alt = spec.imageAlt || '';
+          if (spec.imageUrl) img.src = spec.imageUrl; else img.style.display = 'none';
+          img.addEventListener('error', () => { img.style.display = 'none'; });   // a missing picture never blocks the gift
+          const nameEl = style(doc.createElement('div'), { color: P.ink, font: 'bold 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.06em', textTransform: 'uppercase', margin: '8px 0 10px' });
+          nameEl.textContent = spec.name || '';
+          [from, img, nameEl].reverse().forEach(el => card.insertBefore(el, card.children[1] || null));
+          if (bodyEl && bodyEl.textContent) Object.assign(bodyEl.style, { textAlign: 'left', whiteSpace: 'pre-line', overflowWrap: 'anywhere', padding: '10px 12px', borderRadius: '12px', border: `1px solid ${P.accent}`, maxHeight: '30vh', overflowY: 'auto' });
+        }
         let bigEl = null;
         if (spec.big) {
           bigEl = card.appendChild(style(doc.createElement('div'), { color: P.ink, font: 'bold 34px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 14px',
@@ -112,7 +124,7 @@
             border: `2px solid ${P.accent}`, borderRadius: '10px', font: plain ? 'bold 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
             letterSpacing: plain ? '0' : '0.12em', textTransform: plain ? 'none' : 'uppercase' });
           input.type = email ? 'email' : 'text'; input.maxLength = spec.max || (email ? 254 : digits ? 6 : plain ? 20 : 12); input.placeholder = spec.input;
-          input.autocomplete = email ? 'email' : digits ? 'one-time-code' : 'off'; input.autocapitalize = email ? 'off' : plain ? 'words' : 'characters'; input.spellcheck = false;
+          input.autocomplete = email ? 'email' : digits ? 'one-time-code' : 'off'; input.autocapitalize = email || spec.raw ? 'off' : plain ? 'words' : 'characters'; input.spellcheck = false; if (spec.raw) input.setAttribute('autocorrect', 'off');   // raw: typed exactly (a wallet address)
           if (email || digits) input.inputMode = email ? 'email' : 'numeric';
           if (spec.value) input.value = spec.value;
           input.setAttribute('aria-label', spec.title || 'Code');
@@ -200,6 +212,9 @@
       confirm: ({ title, body, ok, cancel, alt }) => open({ title, body, alt, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok)),
       prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits, alt }) => open({ title, body, alt, input: placeholder || 'CODE', text, value, max, email, digits, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok ? r.value : null)),
       share: ({ title, body, image, ok, cancel }) => open({ title, body, image, buttons: [{ label: cancel || 'CLOSE', ok: false }, { label: ok || 'SHARE', ok: true }] }).then(r => r.ok),
+      /** A card gift (src/cardGifts.js): the card's picture, its name and the message; true on COLLECT. `alt` is the picture's
+       *  description here (it goes in as imageAlt, because open()'s own `alt` is the quieter third choice under the buttons). */
+      gift: ({ title, lead, imageUrl, alt, name, body, ok, cancel }) => open({ title, lead, imageUrl, imageAlt: alt, name, body, gift: true, buttons: [{ label: cancel || 'LATER', ok: false }, { label: ok || 'COLLECT', ok: true }] }).then(r => r.ok),
       show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
     };
   }
@@ -407,6 +422,24 @@
         profile.stats = { rounds: g.rounds, wins: g.wins, losses: g.losses, bestTime: g.bestTime, bestScore: g.bestScore };
         profile.cards = g.cards && typeof g.cards === 'object' ? g.cards : {};
       }
+      // Cards a linked wallet holds (web only, Dec 25): owned while the wallet holds them, so they show in the collection as one copy.
+      if (Array.isArray(m.walletCards) && m.walletCards.length) {
+        profile.cards = Object.assign({}, profile.cards || {});
+        m.walletCards.forEach(id => { profile.cards[id] = Math.max(+profile.cards[id] || 0, 1); });
+      }
+      profile.canWallet = Array.isArray(m.wallets) && !!GB.WalletLink;   // LINK A WALLET in the Account drawer: shown where the engine's NFT card switch is on for this platform (it sends wallets only there)
+      profile.wallets = Array.isArray(m.wallets) ? m.wallets.map(w => w.address) : [];
+      profile.canAwardWallet = 'awardWallet' in m;   // only accounts on the engine's award list get this (Madden and Tiffany for now)
+      profile.awardWallet = m.awardWallet || null;
+      profile.awardCards = Array.isArray(m.awardCards) ? m.awardCards : [];   // test copies a tester holds: their number shows on the peel panel; hold the tile to send one back
+      // A wallet card's count is what is held now: the test copies the engine lists, or one for a card the linked wallet holds. A copy sent
+      // back drops out at once, whatever the engine's catch record or this phone remembers (Madden, Dec 25).
+      ((GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.walletKinds) || []).forEach(k => {
+        const held = profile.awardCards.filter(a => a && a.card === k.id).length || (Array.isArray(m.walletCards) && m.walletCards.includes(k.id) ? 1 : 0);
+        if (held) profile.cards = Object.assign({}, profile.cards || {}, { [k.id]: held });
+        else if (profile.cards && k.id in profile.cards) { profile.cards = Object.assign({}, profile.cards); delete profile.cards[k.id]; }
+      });
+      profile.playerId = p.id;
       profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToAnotherApp(m);
       profile.linkedApps = linkedNames(m);   // "Linked: Giddy's Blinko · Trip Sheet" under LINK ANOTHER APP
       profile.canShareRank = true;           // SHARE MY RANK (shareRank below)
@@ -420,7 +453,11 @@
       save();
       if (game) { pushProfile(); paintOpen(state.lastOpen); }
       maybeOfferSave(m, profile);
+      if (gifts && game) gifts.take(m);   // only in the game itself (the tests' host with no game shows none)
     }
+
+    // ---- card gifts (src/cardGifts.js): a gift the engine says is waiting opens over the home screen, once per start ----
+    const gifts = GB.CardGifts ? GB.CardGifts.create({ request, ui, whenHome, apply: m => apply(m) }) : null;
 
     // ---- save your progress (email sign-in, optional): offered once, when there is something to keep ----
 
@@ -788,7 +825,7 @@
       if (!ticket) { save(); return null; }
       state.issued[ticket.roundId] = ticket.expiresAt;
       save();
-      return { roundId: ticket.roundId, seed: ticket.seed };
+      return { roundId: ticket.roundId, seed: ticket.seed, ...(ticket.original && ticket.original.card ? { original: { card: ticket.original.card } } : {}) };
     }
 
     function onEvent(evt) {
@@ -819,6 +856,7 @@
               continue;
             }
             paid = true;
+            if (r && r.nftFound) refreshMe().catch(() => {});   // an Original caught in the round (view/originalDrop.js): the collection shows it once the engine has it
             if (report && item.waited) report.sent++;
             if (r && r.overDailyCap === true && state.overCapDay !== utcDay()) { state.overCapDay = utcDay(); save(); if (!capNote) capNote = CAP_NOTES.cardsOnly; }   // counted for cards only from here on today
             if (me && me.profile && typeof r.points === 'number') { me.profile.points = r.points; apply(me); }
@@ -882,12 +920,205 @@
       else if (name === 'clear-phone') { clearPhone(); return true; }
       else if (name === 'save-progress' && accountsUrl) { emailSignIn(); return true; }
       else if (name === 'pick-name') { pickName(); return true; }
+      else if (name === 'link-wallet') { linkWallet(); return true; }
+      else if (name === 'unlink-wallet') { unlinkWallet(); return true; }
+      else if (name === 'award-wallet') { setAwardWallet(); return true; }
+      else if (name === 'award-return') { returnToVault(data || {}); return true; }
+      else if (name === 'original-help') { originalHelp(data || {}); return true; }
+      else if (name === 'player-id') { showPlayerId(); return true; }
+      else if (name === 'none') return true;   // a line that only shows something (the player id on test pages)
       else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
       else if (name === 'change-name') { changeName(); return true; }
       else if (name === 'share-rank') { shareRank(data); return true; }
       else if (name === 'unlock-theme' || name === 'unlock-character') { unlock(data); return true; }
       else if (name === 'theme-selected') chosen(data);
       return chained ? chained(name, data) === true : false;
+    }
+
+    // ---- link a wallet (src/walletLink.js): the player's own wallet app signs a one-time message; no key ever leaves it ----
+
+    /**
+     * Where a wallet app sends the player back (walletDeeplink.js). On the web, this page. In the store apps (Madden, Dec 25: "Yes build into play
+     * version"), the game's own app link, https://blinko.giddys.ca/, which Android opens in this app (AndroidManifest.xml); native/app-links.js
+     * hands the wallet's answer over. Leaving for the wallet app is the same in both: the page goes to Phantom's or Solflare's own link, and the
+     * app's web view gives any address that isn't its own to the phone, which opens the wallet app.
+     */
+    const inApp = () => client === 'android' && !!(globalThis.Capacitor && typeof globalThis.Capacitor.isNativePlatform === 'function' && globalThis.Capacitor.isNativePlatform());   // Android only: the iOS app has no app link yet
+    const APP_LINK = 'https://blinko.giddys.ca';
+    const walletLoc = (url = null) => {
+      if (!inApp()) return globalThis.location;
+      const u = url ? new URL(url) : null;
+      return { origin: APP_LINK, pathname: '/', search: u ? u.search : '', hash: '', assign: href => { globalThis.location.assign(href); } };
+    };
+    const walletsHere = () => client === 'web' || inApp();
+
+    async function linkWallet() {
+      const W = GB.WalletLink;
+      if (!W || !walletsHere()) return;
+      const list = inApp() ? [] : W.wallets();   // the app's web view has no wallet in it: always the wallet app
+      if (!list.length) {
+        // No wallet in this browser (a phone's own browser): the wallet app opens only to sign, then brings the player back here (walletDeeplink.js).
+        const D = GB.WalletDeeplink, loc = walletLoc();
+        if (D && D.supported() && backing && loc) {
+          const pick = await ui.confirm({ title: 'Link your wallet', body: 'Your wallet app opens to sign a short message, then brings you back here. Signing only proves the wallet is yours: it costs nothing and moves nothing.', ok: 'OPEN PHANTOM', cancel: 'NOT NOW', alt: { lead: 'USE SOLFLARE?', link: 'OPEN SOLFLARE' } });
+          const id = pick === ALT_PICKED ? 'solflare' : pick ? 'phantom' : null;
+          if (!id) return;
+          try { await D.start(id, { storage: backing, location: loc, go: url => loc.assign(url) }); }
+          catch (e) { await ui.show({ title: 'Not linked', body: 'This browser can\u2019t link a wallet. Open Giddy\u2019s Blinko in your wallet app\u2019s browser instead.' }); }
+          return;
+        }
+        await ui.show({ title: 'No wallet found', body: 'Open Giddy\u2019s Blinko in your Solana wallet app\u2019s browser, or add a Solana wallet to this browser, then try again.' });
+        return;
+      }
+      const wallet = list[0];
+      const name = String(wallet.name || 'Your wallet');
+      if (!(await ui.confirm({ title: 'Link your wallet?', body: `${name} will ask you to sign a short message. Signing only proves the wallet is yours: it costs nothing and moves nothing. Cards it holds then show in your collection.`, ok: 'SIGN IN ' + name.toUpperCase(), cancel: 'NOT NOW' }))) return;
+      try {
+        const ans = await W.link(wallet, (method, path, body) => request(method, path, body));
+        if (ans && ans.me) apply(ans.me);
+        const got = ans && ans.me && Array.isArray(ans.me.walletCards) ? ans.me.walletCards.length : 0;
+        await ui.show({ title: 'Wallet linked', body: got ? 'Cards from your wallet are in your collection now.' : 'Your wallet is linked. Cards it holds will show in your collection.' });
+      } catch (e) {
+        const declined = e && (e.code === 4001 || /reject|declin|cancel/i.test(String(e.message || '')));
+        if (declined) return;
+        await ui.show({ title: 'Not linked', body: e && e.status === 0 ? 'No connection. Try again when you are online.' : 'The wallet could not be linked. Try again in a moment.' });
+      }
+    }
+
+    /** The wallet app came back to this page (walletDeeplink.js): after connecting, one tap opens it again to sign; after signing, the link is done. */
+    async function resumeDeeplink(url = null) {
+      const D = GB.WalletDeeplink, loc = walletLoc(url);
+      let r;
+      try { r = await D.resume({ storage: backing, location: loc, history: inApp() ? null : globalThis.history, api: (method, path, body) => request(method, path, body) }); }
+      catch (e) { await ui.show({ title: 'Not linked', body: e && e.status === 0 ? 'No connection. Try again when you are online.' : 'The wallet could not be linked. Try again in a moment.' }); return; }
+      const name = r.wallet && D.wallets[r.wallet] ? D.wallets[r.wallet].name : 'Your wallet';
+      if (r.next === 'sign') {
+        if (await ui.confirm({ title: 'One more step', body: `${name} is connected. Tap SIGN to sign the short message in ${name}. It costs nothing and moves nothing.`, ok: 'SIGN', cancel: 'NOT NOW' })) loc.assign(r.url);
+        else D._clear(backing);
+        return;
+      }
+      if (r.next === 'send') {
+        if (await ui.confirm({ title: 'One more step', body: `${name} is connected. Tap APPROVE to approve sending ${r.label || 'the card'} back to the vault in ${name}.`, ok: 'APPROVE', cancel: 'KEEP IT' })) loc.assign(r.url);
+        else D._clear(backing);
+        return;
+      }
+      if (r.wrongWallet) { await ui.show({ title: 'Different wallet', body: `${r.label || 'The card'} is in ${GB.WalletLink ? GB.WalletLink.short(r.holder) : r.holder}. Switch ${name} to that wallet and try again.` }); return; }
+      if (r.sent) { await finishReturn(r.award, r.label || 'The card'); return; }
+      if (r.done) {
+        if (r.done.me) apply(r.done.me);
+        const got = r.done.me && Array.isArray(r.done.me.walletCards) ? r.done.me.walletCards.length : 0;
+        await ui.show({ title: 'Wallet linked', body: got ? 'Cards from your wallet are in your collection now.' : 'Your wallet is linked. Cards it holds will show in your collection.' });
+      }
+    }
+
+    /**
+     * Return to vault (testers, test network only; Madden Dec 25): the engine builds the transfer of a test copy back to the award wallet and
+     * the player's own wallet app approves and sends it. Nothing is signed here. A wallet in the browser does it in place; a phone's browser
+     * opens Phantom or Solflare by deeplink (connect, then approve), as for linking.
+     */
+    async function returnToVault(card) {
+      if (!card.award) return;
+      if (!walletsHere()) { await ui.show({ title: 'Return to vault', body: 'Returning a card to the vault is done on the web for now, at blinko.giddys.ca.' }); return; }
+      const label = `${card.name || 'This card'} #${card.edition || 1} of ${card.of || 1}`;
+      const W = GB.WalletLink, D = GB.WalletDeeplink, loc = walletLoc();
+      const list = W && !inApp() ? W.wallets().filter(w => w.features && w.features['solana:signAndSendTransaction']) : [];
+      const body = `Your wallet app opens to approve sending ${label} back to the vault, so someone else can find it. The fee is a little test SOL. Your wallet must be on Solana's test network (Devnet).`;
+      if (!list.length) {
+        if (!D || !D.supported() || !backing || !loc) { await ui.show({ title: 'No wallet found', body: 'Open Giddy\u2019s Blinko in your Solana wallet app\u2019s browser, then try again.' }); return; }
+        const pick = await ui.confirm({ title: 'Return to vault?', body, ok: 'OPEN PHANTOM', cancel: 'KEEP IT', alt: { lead: 'USE SOLFLARE?', link: 'OPEN SOLFLARE' } });
+        const id = pick === ALT_PICKED ? 'solflare' : pick ? 'phantom' : null;
+        if (!id) return;
+        try { await D.start(id, { storage: backing, location: loc, go: url => loc.assign(url), purpose: 'return', award: card.award, label, cluster: 'devnet' }); }
+        catch (e) { await ui.show({ title: 'Not returned', body: 'This browser can\u2019t open your wallet app. Open Giddy\u2019s Blinko in your wallet app\u2019s browser instead.' }); }
+        return;
+      }
+      const wallet = list[0], name = String(wallet.name || 'Your wallet');
+      if (!(await ui.confirm({ title: 'Return to vault?', body: body.replace('Your wallet app', name), ok: 'RETURN IT', cancel: 'KEEP IT' }))) return;
+      try {
+        const conn = await wallet.features['standard:connect'].connect();
+        const account = ((conn && conn.accounts) || wallet.accounts || []).find(a => a && a.address);
+        const tx = await request('POST', `/v1/me/awards/${encodeURIComponent(card.award)}/return`, {});
+        if (!account || account.address !== tx.holder) { await ui.show({ title: 'Different wallet', body: `${label} is in ${W.short(tx.holder)}. Switch ${name} to that wallet and try again.` }); return; }
+        const bytes = GB.NaclBox.b58decode(tx.transaction);
+        await wallet.features['solana:signAndSendTransaction'].signAndSendTransaction({ account, transaction: bytes, chain: 'solana:devnet' });
+        await finishReturn(card.award, label);
+      } catch (e) {
+        if (e && (e.code === 4001 || /reject|declin|cancel/i.test(String(e.message || '')))) return;
+        await ui.show({ title: 'Not returned', body: e && e.status === 0 ? 'No connection. Try again when you are online.' : `${label} is still yours. Try again in a moment.` });
+      }
+    }
+    /** Test pages: the whole player id, copied, so it can go on the engine's tester list. */
+    async function showPlayerId() {
+      const id = me && me.profile && me.profile.id;
+      if (!id) return;
+      let copied = false;
+      try { if (globalThis.navigator && navigator.clipboard) { await navigator.clipboard.writeText(id); copied = true; } } catch (e) { /* shown below to copy by hand */ }
+      await ui.show({ title: 'Player ID', body: `${id}${copied ? '\n\nCopied.' : ''}` });
+    }
+    /** After the wallet sent it: the engine checks the vault holds it again (a few tries, the test network can take a moment). */
+    /**
+     * The ? on a test Original (Madden, Dec 25): what it is and how to see it in a wallet; LEARN MORE opens the Golden Giddy test pilot panel on
+     * giddys.ca/collectibles (Madden: "To the card page where golden giddy section already is? As test pilot"), which shows where this copy is now. Only the copy's public address and number go in the link.
+     */
+    const HELP_PAGE = 'https://giddys.ca/collectibles';   // the Originals section's Golden Giddy test pilot panel (#test-pilot)
+    async function originalHelp(card) {
+      const name = card.name || 'This card';
+      const go = await ui.confirm({ title: `${name} is a test NFT`, body: 'It lives on Solana\u2019s test network (Devnet) and has no money value. To see it in your wallet app, turn on the test network there.', ok: 'LEARN MORE', cancel: 'CLOSE' });
+      if (!go) return;
+      const q = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(card.mint || '') ? `?copy=${encodeURIComponent(card.mint)}${card.edition ? `&n=${card.edition | 0}&of=${card.of | 0}` : ''}` : '';
+      openOut(HELP_PAGE + q + '#test-pilot');
+    }
+    /** A page outside the game: a new tab on the web (this one keeps playing); in the store apps the phone's browser. */
+    function openOut(url) {
+      if (typeof opts.openUrl === 'function') { opts.openUrl(url); return; }
+      const w = globalThis.open ? globalThis.open(url, '_blank') : null;
+      if (w) { try { w.opener = null; } catch (e) { /* another page */ } } else if (globalThis.location) globalThis.location.assign(url);
+    }
+
+    async function finishReturn(award, label) {
+      let st = 'returning';
+      for (let i = 0; i < 6 && st === 'returning'; i++) {
+        if (i) await new Promise(r => setTimeout(r, 2500));
+        try { const r = await request('POST', `/v1/me/awards/${encodeURIComponent(award)}/returned`, {}); st = r && r.award ? r.award.status : st; } catch (e) { /* tried again below */ }
+      }
+      await refreshMe();
+      if (st !== 'returned') laterReturn(award);
+      await ui.show(st === 'returned'
+        ? { title: 'Back in the vault', body: `${label} is back in the vault and can be found again.` }
+        : { title: 'On its way', body: `${label} is on its way back. It leaves your collection once the vault has it.` });
+    }
+    /** A return still on its way after the first checks: asked again a few times over the next minutes, and the collection is refreshed once it lands. */
+    function laterReturn(award, waits = [10000, 30000, 60000, 120000]) {
+      if (!waits.length) return;
+      setTimeout(async () => {
+        let st = 'returning';
+        try { const r = await request('POST', `/v1/me/awards/${encodeURIComponent(award)}/returned`, {}); st = r && r.award ? r.award.status : st; } catch (e) { /* asked again below */ }
+        if (st === 'returning') laterReturn(award, waits.slice(1)); else await refreshMe();
+      }, waits[0]);
+    }
+
+    /** The award wallet (listed accounts only): typed in; Originals found in a round are sent there by themselves. */
+    async function setAwardWallet() {
+      const now = me && me.awardWallet;
+      const typed = await ui.prompt({ title: 'Award wallet', body: 'Paste your Solana wallet address. Originals you find in a round are sent here by themselves. Check it carefully: a wrong address can\u2019t be undone.', placeholder: 'Wallet address', ok: 'SAVE', text: true, raw: true, max: 44, value: now || '' });
+      if (typed === null || typed === undefined) return;
+      const address = String(typed).trim();
+      try {
+        if (!address) { await request('DELETE', '/v1/me/award-wallet'); }
+        else await request('PATCH', '/v1/me/award-wallet', { address });
+        await refreshMe();
+        await ui.show({ title: address ? 'Award wallet saved' : 'Award wallet removed', body: address ? `Originals you find go to ${GB.WalletLink ? GB.WalletLink.short(address) : address}.` : 'Nothing will be sent until you add one again.' });
+      } catch (e) {
+        await ui.show({ title: 'Not saved', body: e && e.status === 400 ? 'That isn\u2019t a Solana wallet address. Check it and try again.' : 'Try again in a moment.' });
+      }
+    }
+
+    async function unlinkWallet() {
+      const W = GB.WalletLink, addr = me && Array.isArray(me.wallets) && me.wallets[0] ? me.wallets[0].address : null;
+      if (!W || !addr) return;
+      if (!(await ui.confirm({ title: 'Unlink this wallet?', body: `Wallet ${W.short(addr)} stays yours. Cards it holds leave your collection here until you link it again.`, ok: 'UNLINK', cancel: 'KEEP IT' }))) return;
+      try { const ans = await request('DELETE', `/v1/me/wallets/${encodeURIComponent(addr)}`); if (ans && ans.me) apply(ans.me); }
+      catch (e) { await ui.show({ title: 'Not unlinked', body: 'Try again in a moment.' }); }
     }
 
     const BOARD_ROWS_KEPT = 8;   // the rows the leaderboard screen shows: kept per board, metric and period for offline
@@ -935,7 +1166,16 @@
       if (typeof addEventListener === 'function') { addEventListener('online', onOnline); addEventListener('offline', onOffline); }
       if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', onVisible);
       if (!signedIn() && state.lastProfile && hasKey()) { shown = state.lastProfile; pushProfile(); paintOpen(state.lastOpen); }   // the account as last synced (numbers, unlocks, prices), until the engine answers
-      restore().then(ok => { if (!ok && shown) { offline = true; pushProfile(); } });   // no answer: the last synced numbers stay, marked "Last synced"
+      restore().then(ok => {
+        if (!ok && shown) { offline = true; pushProfile(); }
+        if (ok && client === 'web' && GB.WalletDeeplink && backing && globalThis.location && GB.WalletDeeplink.returning(backing, globalThis.location)) whenHome(() => resumeDeeplink());   // back from the wallet app
+        if (inApp() && GB.WalletDeeplink && backing) {   // the store apps: the wallet app came back through the game's app link (native/app-links.js)
+          const take = url => { if (url && GB.WalletDeeplink.returning(backing, walletLoc(url))) whenHome(() => resumeDeeplink(url)); };
+          const links = globalThis.BlinkoAppLinks;
+          if (links && typeof links.takeWalletAnswer === 'function') take(links.takeWalletAnswer());
+          if (typeof globalThis.addEventListener === 'function') globalThis.addEventListener('blinko-wallet-answer', e => take(links && links.takeWalletAnswer ? links.takeWalletAnswer() : e && e.detail));
+        }
+      });   // no answer: the last synced numbers stay, marked "Last synced"
       if (links && GB.LinkHash) GB.LinkHash.onToken((t, done) => links.accept(t).then(ok => { if (done) done(ok); }));   // a link from Trip Sheet waiting since load (or one that arrives later)
       if (links && GB.LinkHash && GB.LinkHash.onSignIn) GB.LinkHash.onSignIn(code => signInFromAddress(code));   // #signin= from Trip Sheet's "Open in browser"
       return { stop };

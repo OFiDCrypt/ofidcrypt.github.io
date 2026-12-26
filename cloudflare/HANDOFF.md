@@ -166,7 +166,15 @@ Auto-renew on giddysblinko.com and giddysblinko.ca was turned off on purpose: Gi
 - Links from outside the site (old social posts, other sites) straight to a removed or renamed image or video won't open on the Cloudflare copy. Every file is still on `main` and `site-beta`.
 - `giddys.ca` and `commerce.ofidcrypt.com` are new pages or placeholders; commerce shows the OFiDCrypt home and tells search engines www.ofidcrypt.com is the real copy.
 
+## One home per page (search)
+
+- `cloudflare/page-homes.mjs` is the one table of which domain is each page's real home (Giddy's pages on giddys.ca, shop.giddys.ca and blinko.giddys.ca; docs and blog on their subdomains; every other page on www.ofidcrypt.com). The middleware sends a page opened on the wrong domain there with a 301, writes that address into its canonical tag, and adds `X-Robots-Tag: noindex` to pages.dev copies and to the hidden pages listed there. Shared files (pictures, styles, scripts) are never moved. New Giddy's page: one line in `HOMES`.
+- Blinko's game stays playable on every address (Trip Sheet frames the www copy, and saves belong to the address); the sign-in return page, the wallet and the hidden game page are in `KEEP`.
+
 ## Checks
 
 - `node cloudflare/host-routing.test.mjs` (37 checks: routing, redirects, robots, sitemaps, tags, shop prices).
+- `node cloudflare/page-homes.test.mjs` (every page on every domain lands at its home, tags, noindex headers, sitemaps, robots.txt).
+- Every test here loads the middleware through `cloudflare/load-middleware.mjs`, which copies it with the files it imports.
+- On a pages.dev preview, add `?_as=giddys.ca` (or any domain in SITES, or www.ofidcrypt.com) to see that domain's rules: redirects, tags, sitemap. Only on pages.dev, never for admin.giddys.ca.
 - `npm run build:cloudflare`, then `npx wrangler pages dev dist`, opening each domain as the Host header.

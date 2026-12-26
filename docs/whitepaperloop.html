@@ -27,10 +27,44 @@
     .viewer-hero .meta { color: var(--ink-muted); margin-top: 10px; font-size: 15px; }
     .viewer-hero .lede { color: var(--ink-soft); margin-top: 12px; max-width: 680px; }
     .viewer-hero .actions { margin-top: 20px; }
-    .viewer-frame { padding: 0; overflow: hidden; display: block; }
-    .viewer-frame iframe { display: block; width: 100%; height: min(82vh, 1100px); border: 0; background: var(--surface); }
     .viewer .note { margin-top: 12px; }
-    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .toc a {
+      font-size: 14px; color: var(--ink-soft); text-decoration: none; padding: 7px 12px; min-height: 36px;
+      display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    }
+    .toc a:hover { color: var(--ink); border-color: var(--brand); }
+    .doc { display: block; padding: 22px 18px; max-width: 800px; margin-inline: auto; overflow-wrap: anywhere; }
+    .doc > * + * { margin-top: 14px; }
+    .doc p, .doc li, .doc td { color: var(--ink-soft); }
+    .doc strong, .doc th { color: var(--ink); }
+    .doc h2 { font-size: clamp(21px, 4.6vw, 26px); margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+    .doc h3 { font-size: 18px; margin-top: 24px; scroll-margin-top: 80px; }
+    .doc ul, .doc ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+    .doc li::marker { color: var(--accent); }
+    .doc .doc-title { font-size: clamp(22px, 5vw, 30px); font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .doc .doc-subtitle { font-size: 18px; color: var(--ink); margin-top: 6px; }
+    .doc .doc-meta { font-size: 14px; color: var(--ink-muted); margin-top: 4px; }
+    .doc .doc-small { font-size: 13px; color: var(--ink-muted); }
+    .doc .doc-callout { padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 8px; background: var(--surface); }
+    .doc-figure { margin-inline: 0; text-align: center; }
+    .doc-figure img { display: inline-block; max-width: 100%; height: auto; border-radius: 12px; }
+    .doc-figure figcaption { font-size: 13px; color: var(--ink-muted); margin-top: 6px; }
+    .doc-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    .doc-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .doc-table th, .doc-table td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: break-word; min-width: 6em; }
+    .doc-table tr:last-child td { border-bottom: 0; }
+    .doc-table th { background: var(--surface); }
+    .doc-code { overflow-x: auto; padding: 12px; border-radius: 10px; background: var(--surface); font-size: 12px; line-height: 1.5; white-space: pre; }
+    .doc-sig { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .doc-sig > * + * { margin-top: 2px; }
+    .doc-sig .doc-sig-name { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .doc-sig .doc-sig-role { color: var(--accent); font-weight: 600; }
+    .doc-sig .doc-sig-place { color: var(--ink-muted); font-size: 14px; }
+    .doc-sig dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: 14px; }
+    .doc-sig dt { color: var(--ink-muted); font-weight: 600; }
+    .doc-sig dd { margin: 0; color: var(--ink-soft); }
+    @media (min-width: 900px) { .viewer-hero { padding-block: 72px 16px; } .doc { padding: 40px 48px; } }
   </style>
 </head>
 <body>
@@ -66,15 +100,97 @@
         <p class="lede">How the tokens work together so each purchase supports the next gift.</p>
         <div class="actions">
           <a class="btn btn-primary" href="/docs/files/whitepaper-perfect-loop.pdf" download="OFiDCrypt_White_Paper_Perfect_Loop.pdf">Download the PDF</a>
-          <a class="btn" href="/docs/files/whitepaper-perfect-loop.pdf" target="_blank" rel="noopener">Open in a new tab</a>
           <a class="btn" href="https://docs.ofidcrypt.com/resources/white-papers">All documents</a>
         </div>
       </div>
     </section>
     <section class="section">
       <div class="wrap viewer">
-        <div class="card viewer-frame"><iframe src="/docs/files/whitepaper-perfect-loop.pdf" title="White Paper: The Perfect Loop (PDF)" loading="lazy"></iframe></div>
-        <p class="note">If the paper doesn't show here, as on some phones, use Download the PDF or Open in a new tab.</p>
+        <nav class="toc" aria-label="Sections">
+          <a href="#1-executive-summary">1. Executive Summary</a>
+          <a href="#2-the-perfect-loop-high-level-overview">2. The Perfect Loop – High-Level Overview</a>
+          <a href="#3-digital-gifts-credits-mechanism-fixed-quantity-with-smart-dynamic-scaling">3. Digital Gifts &amp; Credits Mechanism – Fixed Quantity with Smart Dynamic Scaling</a>
+          <a href="#4-detailed-mathematical-model-one-15-cad-toy-sale">4. Detailed Mathematical Model – One $15 CAD Toy Sale</a>
+          <a href="#5-operational-excellence-real-world-friction">5. Operational Excellence (Real-World Friction)</a>
+          <a href="#6-for-parents-simple-explainer">6. For Parents (Simple Explainer)</a>
+          <a href="#7-regulatory-positioning">7. Regulatory Positioning</a>
+          <a href="#8-on-chain-mechanics-wallet-flows">8. On-Chain Mechanics &amp; Wallet Flows</a>
+          <a href="#9-projected-volume-impact-1-000-toys-month">9. Projected Volume &amp; Impact (1,000 Toys / Month)</a>
+          <a href="#10-risk-management-long-term-scalability">10. Risk Management &amp; Long-Term Scalability</a>
+          <a href="#appendix-key-formulas-technical-reference">Appendix: Key Formulas (Technical Reference)</a>
+        </nav>
+        <article class="card doc">
+<p class="doc-title">OFiDCrypt Perfect Loop Whitepaper</p>
+<p class="doc-subtitle">Building Self-Reinforcing MicroEconomies for Toys, Tokens, and Stable Yield</p>
+<p class="doc-meta">Version 1.0  ·  May 11, 2026  ·  OFiDCrypt (BN 701825887), British Columbia, Canada</p>
+<p class="doc-meta">Companion document to THE White Paper ∞  ·  Authors: OFiDCrypt Core Team</p>
+<p class="doc-meta">Ecosystem: GIDDY Stablecoin × e𝕏PB BOUNCY BALL Utility Token</p>
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>The Perfect Loop is the economic engine that powers OFiDCrypt’s family-first MicroEconomies.</p>
+<p>This document focuses on the operational and mathematical engine of the Perfect Loop. For the broader vision, lore, product roadmap, and long-term architecture, please refer to the main THE White Paper ∞.</p>
+<p>The Perfect Loop turns every $15 CAD toy purchase into a self-sustaining cycle: real revenue → token buybacks → customer digital gifts and credits → more adoption → stronger MicroEconomies.</p>
+<ul><li><strong>Simple for families:</strong> Buy a toy → receive 30,000 e𝕏PB BOUNCY BALL tokens (Magic 30k digital gift).</li><li><strong>Sustainable:</strong> 85% of every sale is swapped / allocated into stable GIDDY revenue.</li><li><strong>Scalable:</strong> Automatic dynamic scaling protects margins while preserving generous digital gifts and credits.</li><li><strong>Three easy paths:</strong> FIAT, GIDDY, or e𝕏PB (10% discount for repeat buyers and collectors).</li></ul>
+<p class="doc-callout"><strong>Net result per toy:</strong> The project retains $12.75 CAD in realized GIDDY revenue + $0.75 in liquidity/assets, while funding its own digital gift plus extra digital gifts and credits for new customers. These digital gifts may also unlock additional looks (exclusive aesthetic variants and collectible styles) for future products.</p>
+<h2 id="2-the-perfect-loop-high-level-overview">2. The Perfect Loop – High-Level Overview</h2>
+<h3 id="core-rule-the-85-15-rule">Core Rule (The 85 / 15 Rule)</h3>
+<p>85% of every $15 CAD sale becomes realized GIDDY revenue. 15% is reinvested: 10% e𝕏PB buyback + 5% GIDDY liquidity.</p>
+<p class="doc-callout"><strong>GIDDY Stability:</strong> GIDDY is a Canadian-dollar-backed digital asset designed for predictable value, anchored by real-world toy commerce and transparent reserves.</p>
+<h3 id="three-symmetric-customer-paths-identical-net-value-to-the-project">Three Symmetric Customer Paths (identical net value to the project)</h3>
+<div class="doc-table"><table><thead><tr><th>Path</th><th>Customer Pays</th><th>Project GIDDY Revenue</th><th>Ecosystem Reinvestment</th></tr></thead><tbody><tr><td>FIAT (Primary)</td><td>$15.00 CAD</td><td>$12.75 (85%)</td><td>$1.50 Buyback + $0.75 Liquidity</td></tr><tr><td>GIDDY (Stable)</td><td>$15.00 GIDDY</td><td>$12.75 (85%)</td><td>Flexible (may reduce/offset buyback allocation as GIDDY grows)</td></tr><tr><td>e𝕏PB (Loyalty)</td><td>$13.50 equivalent*</td><td>$12.75 (95% of received)</td><td>$0.75 Treasury / Liquidity Retention</td></tr></tbody></table></div>
+<p>*10% discount for e𝕏PB holders. Best for repeat buyers and bundles where network swap fees become proportionally smaller (Pro / Collector Path).</p>
+<p><strong>FIAT → GIDDY Conversion:</strong> Received FIAT is converted to GIDDY via treasury-managed processes so all core revenue remains stable.</p>
+<h3 id="asset-flow-on-chain">Asset Flow (On-Chain)</h3>
+<ol><li><strong>Revenue Wallet</strong> → Holds the 85% core profit in GIDDY.</li><li><strong>Market Buyback (10%)</strong> → $1.50 routed via Jupiter for constant e𝕏PB buy pressure.</li><li><strong>Liquidity Injection (5%)</strong> → $0.75 added to the GIDDY/USDC, GIDDY/e𝕏PB Meteora DLMM pools (originally seeded by the Gifting Wallet). Raydium ONE/e𝕏PB, GIDDY/USDC and additional seeded pools across platforms will also share allocation.</li></ol>
+<h3 id="wallets">Wallets</h3>
+<ul><li><strong>Revenue Wallet:</strong> FIAT/GIDDY inflows and core profit.</li><li><strong>Gifting Wallet:</strong> Claim links and digital gifts.</li><li><strong>Community / Rewards Wallet:</strong> Leftover buyback tokens for ongoing digital gifts and credits.</li></ul>
+<h2 id="3-digital-gifts-credits-mechanism-fixed-quantity-with-smart-dynamic-scaling">3. Digital Gifts &amp; Credits Mechanism – Fixed Quantity with Smart Dynamic Scaling</h2>
+<p><strong>Standard Digital Gift:</strong> 30,000 e𝕏PB per toy — fixed token quantity (not a dollar value). Delivered via time-limited claim links from the Gifting Wallet. These digital gifts and credits may also unlock additional looks (exclusive aesthetic variants and collectible styles) for future toys and products.</p>
+<h3 id="dynamic-scaling-formula-protects-the-1-50-buyback-budget-during-price-spikes">Dynamic Scaling Formula (protects the $1.50 buyback budget during price spikes)</h3>
+<p>Let P₀ = 0.000024 (baseline e𝕏PB price in USD at launch) and P = current e𝕏PB market price (USD).</p>
+<p class="doc-callout">The delivered digital gift quantity is:   <strong>Q = max( 10,000 , 10,000 × ⌊ 3 × P₀ ⁄ P ⌋ )</strong></p>
+<h3 id="scaling-table-all-tiers-preserve-the-1-50-buyback-budget">Scaling Table (All tiers preserve the $1.50 buyback budget.)</h3>
+<div class="doc-table"><table><thead><tr><th>Price Band (USD)</th><th>Digital Gift Quantity</th><th>Approx. Value (USD)</th><th>Status</th></tr></thead><tbody><tr><td>≤ $0.000036</td><td>30,000</td><td>$0.72 – $1.08</td><td>Baseline</td></tr><tr><td>$0.000036 – $0.000072</td><td>20,000</td><td>$0.72 – $1.44</td><td>Growth</td></tr><tr><td>&gt; $0.000072</td><td>10,000</td><td>$0.72+</td><td>Moon Mode</td></tr></tbody></table></div>
+<h2 id="4-detailed-mathematical-model-one-15-cad-toy-sale">4. Detailed Mathematical Model – One $15 CAD Toy Sale</h2>
+<h3 id="baseline-p-0-000024-may-11-2026">Baseline (P = $0.000024, May 11, 2026)</h3>
+<ul><li>10% buyback allocation: $1.50</li><li>After ~0.5% DEX + Solana fees: ~$1.4925 effective</li><li>e𝕏PB purchased: ~62,187 tokens</li><li>Direct digital gift: 30,000 e𝕏PB</li><li>Leftover to Community Wallet: ~32,187 e𝕏PB (~$0.772) → funds ~1.07 additional digital gifts and credits</li><li>5%: $0.75 → Meteora GIDDY liquidity</li><li>85%: $12.75 → realized GIDDY revenue</li></ul>
+<p class="doc-callout"><strong>Net to Project:</strong> $12.75 GIDDY profit + $0.75 liquidity asset + self-reinforcing digital gifting loop.</p>
+<h3 id="stress-test-scenarios-price-volatility">Stress-Test Scenarios (Price Volatility)</h3>
+<div class="doc-table"><table><thead><tr><th>Scenario</th><th>e𝕏PB Price</th><th>Tokens Bought with $1.50</th><th>Digital Gift (scaled)</th><th>Leftover / Effect</th><th>Loop Impact</th></tr></thead><tbody><tr><td>Baseline</td><td>$0.000024</td><td>~62,187</td><td>30,000</td><td>+32,187</td><td>Strong digital gifting flywheel</td></tr><tr><td>50% Crash</td><td>$0.000012</td><td>~124,000+</td><td>30,000</td><td>+94,000+</td><td>Accelerated adoption</td></tr><tr><td>80% Crash</td><td>$0.0000048</td><td>~310,000+</td><td>30,000</td><td>Massive surplus</td><td>Explosive digital gifts pool</td></tr><tr><td>3× Moon</td><td>$0.000072</td><td>~20,729</td><td>20,000</td><td>729</td><td>Protected margins</td></tr><tr><td>5×+ Moon</td><td>$0.00012+</td><td>~12,437</td><td>10,000</td><td>+2,437</td><td>Automatic protection</td></tr></tbody></table></div>
+<h2 id="5-operational-excellence-real-world-friction">5. Operational Excellence (Real-World Friction)</h2>
+<h3 id="solana-rent-management">Solana Rent Management</h3>
+<p>Digital gifts are distributed using time-limited claim links. The rent cost, approximately 0.002 SOL (about $0.26 CAD), is pre-funded for each claim. After 30 days, the rent is fully reclaimable, resulting in a net permanent rent drag of approximately 0%.</p>
+<h3 id="swap-efficiency">Swap Efficiency</h3>
+<p>Project buybacks are executed using Jupiter/Meteora routing, ensuring swap fees and slippage remain very low. The total cost per toy is less than $0.01.</p>
+<h3 id="fulfillment-guardrails">Fulfillment Guardrails</h3>
+<p>Each toy sale generates $12.75 in realized revenue, which is sufficient to cover the cost of goods, overhead, and shipping requirements.</p>
+<h2 id="6-for-parents-simple-explainer">6. For Parents (Simple Explainer)</h2>
+<h3 id="what-do-i-get">What do I get?</h3>
+<p>When you purchase a $15 toy, your child receives the physical toy along with a digital gift—30,000 e𝕏PB BOUNCY BALL tokens and credits. These are delivered securely via a claim link and may unlock additional looks for future products.</p>
+<h3 id="do-i-need-crypto">Do I need crypto?</h3>
+<p>No. Payment can be made with regular money (FIAT or GIDDY). The digital gifts and credits are provided as a free bonus.</p>
+<h3 id="is-it-safe">Is it safe?</h3>
+<p>Yes. GIDDY is backed by real toy sales, with all transactions being transparent and recorded on-chain.</p>
+<h2 id="7-regulatory-positioning">7. Regulatory Positioning</h2>
+<p>e𝕏PB BOUNCY BALL is a utility token designed specifically for discounts, digital gifts, credits, ecosystem perks, and participation within the OFiDCrypt platform. It is not intended as an investment vehicle or security.</p>
+<h2 id="8-on-chain-mechanics-wallet-flows">8. On-Chain Mechanics &amp; Wallet Flows</h2>
+<ul><li>FIAT or GIDDY payments are directed to the Revenue Wallet, where 10% is automatically swapped on Jupiter and sent to the Gifting Wallet. Claim links are then generated for digital gifts.</li><li>5% is deposited directly into the Meteora GIDDY DLMM pool.</li><li>Sales in the e𝕏PB path automatically convert 95% into GIDDY.</li></ul>
+<h2 id="9-projected-volume-impact-1-000-toys-month">9. Projected Volume &amp; Impact (1,000 Toys / Month)</h2>
+<div class="doc-table"><table><thead><tr><th>Metric</th><th>Monthly Total</th><th>Annualized Impact</th><th>Benefit</th></tr></thead><tbody><tr><td>Total Revenue</td><td>$15,000 CAD</td><td>$180,000 CAD</td><td>Strong</td></tr><tr><td>Realized GIDDY Revenue</td><td>$12,750</td><td>$153,000</td><td>Stable profit</td></tr><tr><td>e𝕏PB Buyback Power</td><td>$1,500</td><td>$18,000</td><td>Constant upward pressure</td></tr><tr><td>GIDDY Liquidity Added</td><td>$750</td><td>$9,000</td><td>Deeper pools</td></tr><tr><td>Total Digital Gifts Distributed</td><td>~30 million tokens</td><td>~360 million tokens</td><td>Massive adoption fuel</td></tr><tr><td>Families Rewarded</td><td>1,000</td><td>12,000+</td><td>Community growth</td></tr></tbody></table></div>
+<h2 id="10-risk-management-long-term-scalability">10. Risk Management &amp; Long-Term Scalability</h2>
+<h3 id="price-volatility">Price Volatility</h3>
+<p>Price fluctuations are managed automatically by the scaling formula, which has been stress-tested in both crash and moon scenarios.</p>
+<h3 id="operational-risks">Operational Risks</h3>
+<p>Rent and swap fees are quantified and absorbed within the project, mitigating operational risks.</p>
+<h3 id="futureproofing">Futureproofing</h3>
+<p>Trading fees, creator revenue, NFT royalties, and new product lines serve as additional buffers. GIDDY purchases provide flexibility to adjust buyback allocations as the ecosystem evolves.</p>
+<h2 id="appendix-key-formulas-technical-reference">Appendix: Key Formulas (Technical Reference)</h2>
+<h3 id="gift-quantity-dynamic-scaling">Gift Quantity (Dynamic Scaling)</h3>
+<p class="doc-callout"><strong>Q = max( 10,000 , 10,000 × ⌊ 3 × 0.000024 ⁄ P ⌋ )</strong>, where Q is the gift quantity and P is the price.</p>
+<h3 id="net-project-value-per-toy">Net Project Value Per Toy</h3>
+<p class="doc-callout"><strong>R(net) = 12.75 + 0.75 = 13.50 CAD equivalent in GIDDY / assets</strong></p>
+<div class="doc-sig"><p class="doc-sig-name">Tokin</p><p class="doc-sig-role">Founder, OFiDCrypt</p><p class="doc-sig-place">British Columbia, Canada</p><dl><dt>Email</dt><dd>me@ofidcrypt.com | hello@giddys.ca</dd><dt>X</dt><dd>@OFiDCrypt | @Giddys_CA | @GiddysBlinko | @LordAFinchley (Narrator)</dd><dt>Website</dt><dd><a href="https://www.ofidcrypt.com" rel="noopener">https://www.ofidcrypt.com</a> | <a href="https://giddys.ca" rel="noopener">https://giddys.ca</a></dd><dt>Docs</dt><dd><a href="https://docs.ofidcrypt.com" rel="noopener">https://docs.ofidcrypt.com</a></dd><dt>LinkedIn</dt><dd><a href="https://ca.linkedin.com/company/ofidcrypt" rel="noopener">https://ca.linkedin.com/company/ofidcrypt</a></dd></dl></div>
+<p class="doc-small">We will do our best to address and resolve any issues satisfactorily. If you are not satisfied with our response, you can contact the Office of the Information and Privacy Commissioner for British Columbia at: Email: info@oipc.bc.ca  ·  Phone: (250) 387-5629  ·  Mail: PO Box 9038 Stn Prov Govt, Victoria BC V8W 9A4</p>
+        </article>
       </div>
     </section>
   </main>

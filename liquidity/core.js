@@ -1,19 +1,161 @@
-/* Liquidity core: menu sheet and reveal motion. No styling or brand content here. */
+/* Liquidity core: the shared page lock, menu sheet and reveal motion. No styling or brand content here.
+
+   Sections, in order:
+     1. Page lock   window.LiquidityPageLock: one lock for every panel that covers the page (counted by owner)
+     2. Menu sheet  open, close on any touch outside, swipe up to close
+     3. Finger hold while the page is locked (iPhone)
+     4. Reveal motion, footer Docs link, footer year */
+
+// ---------- 1. Page lock ----------
+// Every panel that covers the page (the menu, the Ask Giddy chat, the shop's sheets, the wallet's sheets, docs search) asks
+// for the lock while it is open and gives it back when it closes. The page stays locked while ANY panel still holds it, so
+// closing one panel can't unlock the page under another (before, each panel switched body.is-locked on and off itself).
+//   LiquidityPageLock.set(owner, on)   owner: a short name for the panel ("menu", "ask-giddy", "shop-sheet", ...)
+//   LiquidityPageLock.isLocked()       true while any panel holds it
+// body.is-locked is still the switch the CSS and section 3 read, so a page that sets the class by hand keeps working.
+window.LiquidityPageLock = window.LiquidityPageLock || (() => {
+  const owners = new Set();
+  return {
+    set(owner, on) {
+      if (on) owners.add(owner); else owners.delete(owner);
+      document.body?.classList.toggle("is-locked", owners.size > 0);
+    },
+    isLocked: () => owners.size > 0,
+  };
+})();
+
+// ---------- 2. Menu sheet ----------
 {
   const btn = document.querySelector(".menu-btn");
   const sheet = document.getElementById("menu");
+  const isOpen = () => btn.getAttribute("aria-expanded") === "true";
   const setMenu = (open) => {
     btn.setAttribute("aria-expanded", String(open));
     sheet.classList.toggle("is-open", open);
-    document.body.classList.toggle("is-locked", open);
+    LiquidityPageLock.set("menu", open);
   };
   if (btn && sheet) {
-    btn.addEventListener("click", () => setMenu(btn.getAttribute("aria-expanded") !== "true"));
+    btn.addEventListener("click", () => setMenu(!isOpen()));
     sheet.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
     matchMedia("(min-width: 900px)").addEventListener("change", (m) => { if (m.matches) setMenu(false); });
+
+    // Any touch, click or scroll outside the open menu closes it, empty space included (Madden, Dec 25). That first tap only
+    // closes the menu: it doesn't also follow a link or press a button under the finger. The menu button keeps its own toggle.
+    let eat = 0;
+    const outside = (t) => !sheet.contains(t) && !btn.contains(t);
+    document.addEventListener("pointerdown", (e) => {
+      if (!isOpen() || !outside(e.target)) return;
+      setMenu(false);
+      eat = Date.now();
+    }, true);
+    document.addEventListener("click", (e) => {
+      if (eat && Date.now() - eat < 800 && outside(e.target)) { e.preventDefault(); e.stopPropagation(); }
+      eat = 0;
+    }, true);
+    document.addEventListener("wheel", (e) => { if (isOpen() && outside(e.target)) setMenu(false); }, { capture: true, passive: true });
+
+    // Swipe the menu up to close it. It follows the finger and fades as it goes; let go past a quarter of its height, or with a
+    // quick flick, and it carries on up behind the header and closes; otherwise it settles back down.
+    let drag = null;
+    sheet.addEventListener("pointerdown", (e) => {
+      if (!isOpen() || (e.pointerType === "mouse" && e.button !== 0)) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dy: 0, on: false, t: e.timeStamp, last: e.clientY, lastT: e.timeStamp, v: 0 };
+    });
+    sheet.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.on) {
+        if (Math.abs(dy) < 6 || Math.abs(dy) < Math.abs(dx)) return;
+        drag.on = true;
+        try { sheet.setPointerCapture(e.pointerId); } catch {}
+        sheet.style.transition = "none";
+      }
+      const dt = e.timeStamp - drag.lastT;
+      if (dt > 0) drag.v = (e.clientY - drag.last) / dt; // px per ms, up is negative
+      drag.last = e.clientY; drag.lastT = e.timeStamp;
+      drag.dy = dy < 0 ? dy : dy / 4; // pulling down only stretches a little
+      const h = sheet.offsetHeight || 1;
+      sheet.style.transform = `translateY(${drag.dy}px)`;
+      sheet.style.opacity = String(Math.max(0, 1 + Math.min(0, drag.dy) / h));
+    });
+    const letGo = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag;
+      drag = null;
+      if (!d.on) return;
+      eatSheetClick = Date.now(); // a swipe is never a tap on a link
+      if (e.timeStamp - d.lastT > 120) d.v = 0; // the finger stopped before it lifted: no flick
+      const h = sheet.offsetHeight || 1;
+      const quick = d.dy < -40 && e.timeStamp - d.t < 300; // a short, fast flick
+      if (d.dy < -h / 4 || d.v < -0.5 || quick) {
+        // carry on up from where the finger left it, then close
+        sheet.style.transition = "transform 200ms ease-out, opacity 200ms ease-out";
+        sheet.style.transform = `translateY(${-h}px)`;
+        sheet.style.opacity = "0";
+        setTimeout(() => {
+          sheet.style.transition = "none";
+          setMenu(false);
+          sheet.style.transform = ""; sheet.style.opacity = "";
+          sheet.offsetHeight; // apply the closed place before the transition comes back
+          sheet.style.transition = "";
+        }, 210);
+      } else {
+        sheet.style.transition = ""; sheet.style.transform = ""; sheet.style.opacity = ""; // settles back
+      }
+    };
+    sheet.addEventListener("pointerup", letGo);
+    sheet.addEventListener("pointercancel", letGo);
+    let eatSheetClick = 0;
+    sheet.addEventListener("click", (e) => {
+      if (eatSheetClick && Date.now() - eatSheetClick < 800) { e.preventDefault(); e.stopImmediatePropagation(); }
+      eatSheetClick = 0;
+    }, true);
   }
 
+  // ---------- 3. Finger hold while the page is locked ----------
+  // While the page lock is on (section 1), overflow: hidden alone doesn't stop an iPhone: Safari still scrolls the page
+  // under a finger, its bars grow and shrink, and fixed panels such as the chat drawer jump and flicker (Madden, Dec 25).
+  // So while the class is on, a finger or wheel only scrolls something inside the page that can itself scroll (the chat's
+  // messages, a sheet's body, a photo strip); everything else is held still. The page keeps its place, nothing is moved
+  // or re-laid out. core.css adds the html side (overflow, overscroll).
+  {
+    const locked = () => document.body.classList.contains("is-locked");
+    // The nearest thing between the touch and the page that can scroll on its own along this axis
+    const scroller = (t, axis) => {
+      for (let el = t instanceof Element ? t : t?.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+        const s = getComputedStyle(el);
+        if (axis === "y" && /(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) return el;
+        if (axis === "x" && /(auto|scroll)/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 1) return el;
+      }
+      return null;
+    };
+    // A finger may scroll such a thing, but not past its ends: there an iPhone hands the rest of the move to the page
+    // (with the keyboard up it slides the whole view, which is the chat's flicker), so at an end the move is held too.
+    let lastX = 0, lastY = 0; // where the finger was at its last move (the direction is this move's, not the whole swipe's)
+    document.addEventListener("touchstart", (e) => { const t = e.touches[0]; if (t) { lastX = t.clientX; lastY = t.clientY; } }, { passive: true });
+    const hold = (e) => {
+      if (!locked() || !e.cancelable) return;
+      let dx, dy;
+      if (e.type === "wheel") { dx = -e.deltaX; dy = -e.deltaY; } // same sign as a finger: positive = content moves down
+      else {
+        const t = e.touches[0]; if (!t) return;
+        dx = t.clientX - lastX; dy = t.clientY - lastY; lastX = t.clientX; lastY = t.clientY;
+        if (!dx && !dy) return;
+      }
+      const axis = Math.abs(dy) >= Math.abs(dx) ? "y" : "x";
+      const el = scroller(e.target, axis);
+      if (!el) { e.preventDefault(); return; }
+      const d = axis === "y" ? dy : dx;
+      const pos = axis === "y" ? el.scrollTop : el.scrollLeft;
+      const end = axis === "y" ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+      if ((d > 0 && pos <= 0) || (d < 0 && pos >= end - 1)) e.preventDefault(); // already at that end
+    };
+    document.addEventListener("touchmove", hold, { passive: false });
+    document.addEventListener("wheel", hold, { passive: false });
+  }
+
+  // ---------- 4. Reveal motion, footer Docs link, footer year ----------
   const items = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((entries) => {

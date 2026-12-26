@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Players • Admin</title>
+  <!-- admin.giddys.ca/players (Madden, Dec 25: "I need access to player table and full IDs too with a copy button for ID"). Read only:
+       the live player table from the points engine (src/playersPanel.js) through functions/admin/api/players. No email addresses (the
+       engine never holds them); keys, sessions and wallets never reach this page. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="https://giddys.ca/">Giddy's</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Players</p>
+      <h1>Players</h1>
+      <p>The live player table, newest first. Copy a full player ID with its button. Looking changes nothing.</p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <section class="admin-card">
+      <div class="admin-row">
+        <input id="find" class="admin-input" type="search" placeholder="Search: part of a name, an account ending or a whole ID" autocomplete="off" spellcheck="false">
+        <span id="count" class="admin-from"></span>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Name</th><th>Player ID</th><th>Apps</th><th>Joined</th><th>Last seen</th><th class="num">Points</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="admin-row admin-pager"><button class="btn" id="prev" type="button">Newer</button><span id="pageNo" class="admin-from"></span><button class="btn" id="next" type="button">Older</button></div>
+    </section>
+  </main>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/players.js"></script>
+</body>
+</html>

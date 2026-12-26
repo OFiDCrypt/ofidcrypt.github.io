@@ -10,7 +10,7 @@ source: https://blog.ofidcrypt.com/readme-welcome
 
 We connect you to the New Era of Day-to-Day Web3 Apps & Services; presenting opportunities to explore the greatest innovations, built on the latest underlying blockchain technologies.
 
-## Available First on Google Play — Beta
+## Now on Google Play
 
 Start Your Wallet Experience with Kinnected! – A Collab App with Messenger, Wallet & Games.
 
@@ -18,19 +18,11 @@ Start Your Wallet Experience with Kinnected! – A Collab App with Messenger, Wa
 
 Discover a seamless, family-friendly way to enter Web3! Kinnected! (by GFDevSoft and supported by OFiDCrypt community efforts) combines a secure digital wallet, built-in messenger, and fun casual games—all in one app!
 
-## Onboarding Instructions
+## Get the App
 
-**1.**
-Submit request for Kinnected!
-**Early Access** (Google Account Email):
-[ENROLL](https://www.ofidcrypt.com/pages/kinnected.html#footer)
-**2.**
+Kinnected! is public on Google Play. Download it on your Android phone:
 
-Get MAIL Confirmation; then DOWNLOAD the app here — Available on Google Play:
-
-[ACTIVATE](https://play.google.com/apps/internaltest/4700831657731436961)
-
-ENROLL NOW and receive CASH Bonus in Solana Tokens!
+[GET IT ON GOOGLE PLAY](https://play.google.com/store/apps/details?id=com.gftzhu.kinnected)
 
 **More Details:** [LEARN MORE](https://www.ofidcrypt.com/pages/kinnected)
 
@@ -50,13 +42,13 @@ This is your all-in-one hub for social, gaming, and wallet fun before diving dee
 
 Get started quickly with a dedicated Solana wallet.
 
-**Phantom Wallet**
+**Solflare Wallet**
 
 Get your first digital wallet to store your tokens, including earned rewards!
 
 **1.**
 
-Download [Phantom Wallet](https://www.ofidcrypt.com/explore/app-featured-phantom.html) - Need help setting up? Watch our tutorial videos online at the link above.
+Download [Solflare Wallet](https://docs.ofidcrypt.com/wallets/solflare) - Need help setting up? The guide at the link above walks you through it.
 
 **2.** [Experience Web3](https://www.ofidcrypt.com/explore.html) apps and get rewarded in e𝕏PB Bouncy Ball during active promotions - Fill your wallet!
 **3.** [Buy e𝕏PB](https://www.ofidcrypt.com/bouncyball.html#buy-expb) through merchant partner links by connecting your wallet.

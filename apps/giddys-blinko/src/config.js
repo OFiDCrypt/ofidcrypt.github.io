@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 92;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 104;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -210,6 +210,12 @@
         { id: 'hero-grampa', collection: 'heroes', name: 'Grampa', slot: 'cardHeroGrampa', rarity: 'common', power: 500, defense: 450, weight: 5, holoY: 888 },
         { id: 'hero-tokin-junior', collection: 'heroes', name: 'Tokin Junior', slot: 'cardHeroTokin', rarity: 'common', power: 375, defense: 450, weight: 5, holoY: 888 },
       ],
+      // Cards owned through a linked wallet (web only, Dec 25): never dropped in a round, and part of the CARDS count only for the
+      // player who holds one (only one player can hold a one-of-one). The book adds their page only for a player who holds one. The face shows the ticker, not power and defense.
+      walletCollection: { id: 'originals', name: 'Originals' },
+      walletKinds: [
+        { id: 'golden-giddy', collection: 'originals', name: 'Golden Giddy', slot: 'cardGoldenGiddy', rarity: 'rare', holoY: 888, wallet: true, frame: 'gold', ticker: '$GGIDDY', underImage: 'assets/cards/originals/golden-giddy-under.webp' },
+      ],
     },
 
     // The player on the home screen until real accounts exist: this picture and name (a host that passes a profile name keeps its own name).
@@ -379,6 +385,7 @@
     cardHeroRex: 'assets/cards/heroes/rex.webp',
     cardHeroGrampa: 'assets/cards/heroes/grampa.webp',
     cardHeroTokin: 'assets/cards/heroes/tokin.webp',
+    cardGoldenGiddy: 'assets/cards/originals/golden-giddy.webp',
     cardBack: 'assets/cards/back.webp',
     sheep: 'assets/sheep/sheep.webp',
     ironSheep: 'assets/sheep/iron_sheep.webp',
@@ -397,6 +404,7 @@
     c.rarityOrder = ids.sort((a, b) => c.rarities[a].order - c.rarities[b].order);
   })();
   GB.CONFIG.card.kinds.forEach(k => { k.points = k.power + k.defense; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
+  (GB.CONFIG.card.walletKinds || []).forEach(k => { k.points = 0; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
 
   // The theme store's ids. storeId: a tile's id (its own `theme`, else collection/item). The app looks by id and back: 'blinko/legacy' is
   // Blinko's own look ('legacy'), 'trip-sheet/liquidity' is Trip Sheet's ('liquidity'). lookOf(id) is null for anything that is not an app look.
