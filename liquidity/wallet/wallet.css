@@ -346,7 +346,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
    typed; with all 13 digits in (data-state="full") the edge turns solid, the gift lights up and the card turns flat. */
 @property --rc-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .redeem-card {
-  --rc-w: 132px; position: relative; isolation: isolate; justify-self: center; width: var(--rc-w); aspect-ratio: 5 / 7;
+  --rc-w: 150px; position: relative; isolation: isolate; justify-self: center; width: var(--rc-w); aspect-ratio: 5 / 7;
   display: grid; grid-template-rows: auto 1fr auto auto; gap: 6px; padding: 10px 10px 12px; cursor: text;
   border-radius: 12px; background: color-mix(in srgb, var(--ink) 3%, var(--surface-strong));
   transform: perspective(700px) rotateY(-14deg) rotateX(5deg); transition: transform 520ms cubic-bezier(.2, .9, .3, 1.2);
@@ -373,13 +373,13 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .rc-art::after { content: ""; position: absolute; inset: -20% auto -20% -60%; width: 45%; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, color-mix(in srgb, #fff 35%, transparent), transparent); opacity: 0; }
 .rc-name { font: 800 12px/1.1 var(--font); color: var(--ink); }
 /* The plate: 13 slots in groups of 4, 4 and 5; a typed digit rises in, an empty slot is a dot */
-.rc-code { display: flex; justify-content: space-between; padding: 5px 6px; border-radius: 6px; background: rgba(0, 0, 0, 0.28); font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-muted); }
+.rc-code { display: flex; justify-content: center; gap: 6px; padding: 6px 4px; border-radius: 6px; background: rgba(0, 0, 0, 0.28); font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-muted); }
 .rc-code span { display: flex; gap: 1px; }
-.rc-code i { font-style: normal; width: 0.62em; text-align: center; }
+.rc-code i { font-style: normal; width: 0.6em; text-align: center; }
 .rc-code i.on { color: var(--ink); animation: rc-digit 180ms ease-out; }
 @keyframes rc-digit { from { opacity: 0; transform: translateY(4px); } }
 /* Full: the card faces you, its edge holds solid, the gift lights and the sheen sweeps */
-.redeem-card[data-state="full"] { transform: none; }
+.redeem-card[data-state="full"] { transform: none; box-shadow: 0 0 28px color-mix(in srgb, var(--brand) 40%, transparent); }
 .redeem-card[data-state="full"]::before { background: linear-gradient(135deg, var(--brand), var(--accent)); }
 .redeem-card[data-state="full"]::after { opacity: 0; }
 .redeem-card[data-state="full"] .rc-art { border-style: solid; border-color: color-mix(in srgb, var(--brand) 45%, transparent); }
