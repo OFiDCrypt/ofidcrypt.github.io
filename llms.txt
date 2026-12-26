@@ -1,0 +1,30 @@
+# OFiDCrypt
+
+> OFiDCrypt is a Canadian, family-first commerce platform with digital gifting built in: buying something for someone can carry a little extra, a digital gift. It is the home of Giddy's, its toy, book and game brand. Founded by Tokin, founder of OFiDCrypt.
+
+## Pages
+
+- [Home](https://www.ofidcrypt.com/): what OFiDCrypt is and its three businesses.
+- [About OFiDCrypt](https://www.ofidcrypt.com/pages/about): family gifting with something extra; Commerce, Concierge and Giddy's, and how GIDDY brings them together.
+- [OFiDCrypt Commerce](https://www.ofidcrypt.com/pages/commerce): Shop, Sell, Simple. A simple marketplace where small businesses build a store by picking from lists and can add a digital gift to what they sell. Coming soon.
+- [OFiDCrypt Concierge](https://www.ofidcrypt.com/pages/concierge): We make the sale. Hand off your items; OFiDCrypt makes them look good, sells them and pays you. Coming soon.
+- [Digitized Merchant Services](https://www.ofidcrypt.com/pages/merchant-services): apps and sites for businesses in their own brand, built on Liquidity. Showcase: Trip Sheet, a trip and shift log built for a local cab company.
+- [Kinnected](https://www.ofidcrypt.com/pages/kinnected): chat, payments and games with Liquidity.
+- [ONE Kin community and partners](https://www.ofidcrypt.com/kincommunity): partner token communities.
+- [Privacy policy](https://www.ofidcrypt.com/docs/privacy-policy)
+
+## Giddy's
+
+- [Giddy's](https://giddys.ca/): toys, books and games for families, each with a digital gift inside.
+- [Giddy's Shop](https://shop.giddys.ca/): Giddy's products, priced in CAD.
+- [Giddy's Blinko](https://giddys.ca/blinko): a free tap-and-drop game with collectible holo cards.
+- [Giddy's tokens](https://giddys.ca/tokens): Bouncy Ball (EXPB), GIDDY and GIDDY Gold (CADG) on Solana.
+
+## Learn more
+
+- [OFiDCrypt docs](https://docs.ofidcrypt.com/): how the businesses, digital gifts, tokens and apps work. Full text for AI tools: https://docs.ofidcrypt.com/llms.txt
+- [Blog](https://blog.ofidcrypt.com/): news and articles.
+
+## Contact
+
+- me@ofidcrypt.com

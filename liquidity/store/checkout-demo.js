@@ -10,6 +10,11 @@ export function createApi(_base, store) {
     const orders = new Map();
     const cadUsd = store.checkout.cadUsd || 0.73;
     return {
+        // One group of the store's own tokens: the demo doesn't ask the server
+        async tokens() {
+            await wait(150);
+            return { groups: [{ id: 'demo', label: 'Pay with', on: true, tokens: store.checkout.tokens.map((t) => ({ sym: t.sym, discountPct: t.discountPct || 0 })) }] };
+        },
         async prices() {
             await wait(250);
             return Object.fromEntries(Object.entries(SAMPLE_PRICES).map(([k, price]) => [k, { price, change24h: null }]));
@@ -39,8 +44,19 @@ export function createApi(_base, store) {
             return { success: true, status: 'paid', orderId };
         },
         async order(orderId) { await wait(200); return { success: true, ...(orders.get(orderId) || { status: 'unknown' }) }; },
+        async paymentsConfig() { await wait(150); return { success: true, card: { provider: 'demo', env: 'demo' } }; },
+        async cardPay({ items }) {
+            await wait(1200);
+            const byId = new Map(store.products.map((p) => [p.id, p]));
+            const lines = items.map(({ id, quantity }) => ({ id, quantity, title: byId.get(id).title, cad: byId.get(id).price }));
+            const totalCad = Math.round(lines.reduce((n, l) => n + l.cad * l.quantity, 0) * 100) / 100;
+            const orderId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+            return { success: true, status: 'paid', orderId, lines, subtotalCad: totalCad, totalCad, currency: 'CAD', card: { brand: 'VISA', last4: '1111' }, receiptUrl: null };
+        },
     };
 }
+
+export const cardAdapters = { demo: () => import('./card-demo.js') };
 
 export function createWallet() {
     let address = null;

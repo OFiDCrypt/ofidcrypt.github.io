@@ -68,6 +68,11 @@
 @media (min-width: 640px) { .howpay { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .howpay .card { padding: 16px; gap: 6px; }
 .howpay b { font-size: 16px; }
+.howpay-head { display: flex; align-items: center; gap: 10px; }
+.howpay-icon { width: 40px; height: 40px; flex: none; border-radius: 50%; object-fit: cover; }
+.howpay-ball { animation: howpay-bounce 1.4s cubic-bezier(.3, 0, .7, 1) infinite; }
+@keyframes howpay-bounce { 0%, 100% { transform: translateY(0) scale(1.06, .94); } 12% { transform: translateY(0) scale(1); } 50% { transform: translateY(-7px); } 88% { transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .howpay-ball { animation: none; } }
 .howpay p { color: var(--ink-soft); font-size: 14px; }
 
 /* Rows in a rounded list */
@@ -176,6 +181,9 @@ button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow
 .paybox .hold { font-size: 13px; color: var(--soon); font-weight: 600; }
 .paybox.center { justify-items: center; text-align: center; padding: 24px 16px; }
 .paybox.ok { border-color: var(--live); }
+/* The card provider's own form (pay-card.js draws it inside); its fields take their colours from the brand pack */
+.cardform { min-height: 96px; padding: 12px 12px 4px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); }
+.cardform > .note { margin: 0; }
 .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand-strong); animation: spin 900ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 

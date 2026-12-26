@@ -34,11 +34,42 @@
   background: radial-gradient(circle, var(--glow), transparent 68%); pointer-events: none;
 }
 .total .ring { position: absolute; right: 18px; top: 18px; width: 64px; height: 64px; border-radius: 50%; animation: float 7s ease-in-out infinite; }
-.label { font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+.total-head { font-size: 22px; font-weight: 800; color: var(--ink); line-height: 1.2; padding-right: 76px; }
+/* The total (liquidity/wallet/balance-total.js): one row whose height never changes, whatever it shows */
 .amount { font-size: clamp(38px, 11vw, 52px); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.amount-in { display: inline-flex; align-items: center; min-height: 1.15em; }
 .amount small { font-size: 18px; font-weight: 600; color: var(--ink-soft); margin-left: 6px; }
-#totalValue:empty::before { content: "—"; color: var(--ink-muted); }
+/* No wallet: the currency's flag, waving gently, then its code */
+.amount-flag { display: none; font-size: 0.72em; line-height: 1; letter-spacing: 0; transform-origin: 15% 85%; animation: flag-wave 2.8s ease-in-out infinite; }
+.amount[data-state="empty"] .amount-flag { display: inline-block; }
+.amount[data-state="empty"] small { margin-left: 10px; font-size: 22px; color: var(--ink); }
+@keyframes flag-wave { 0%, 100% { transform: rotate(-4deg) skewY(2deg); } 50% { transform: rotate(3deg) skewY(-3deg); } }
+/* Loading: a small spinner where the balance will be */
+.amount[data-state="loading"] #totalValue::before { content: ""; display: block; width: 0.62em; height: 0.62em; border: 4px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: total-spin 0.8s linear infinite; }
+@keyframes total-spin { to { transform: rotate(360deg); } }
+/* A line in place of the total (a balance that failed to load) */
+.amount[data-state="note"] #totalValue { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--soon); }
+@media (prefers-reduced-motion: reduce) { .amount-flag { animation: none; } }
 #totalValue span { font-size: 22px; font-weight: 600; color: var(--ink-soft); }
+/* The split under the total: two small columns, Giddy money and other money */
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.split-col { display: grid; gap: 4px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--line); }
+.split-col h3 { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
+.split-col p { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
+.split-col span { color: var(--ink-soft); }
+.split-col b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Two tiles under the split: the currency switch (two by two) on the left, and on the right a square that holds
+   Withdraw (liquidity/wallet/partners.js) or the bouncing ball. The ball's video is on black, which "screen" drops. */
+.cur-row { --tile: 96px; display: grid; grid-template-columns: minmax(0, 1fr) var(--tile); gap: 8px; margin-top: 4px; }
+.cur-row .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; height: var(--tile); margin-top: 0; padding: 6px; border-radius: 16px; justify-self: stretch; }
+.cur-row .seg button { min-height: 0; }
+.cur-side { display: grid; height: var(--tile); border-radius: 16px; overflow: hidden; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--line); }
+.cur-side > * { grid-area: 1 / 1; }
+.cur-withdraw { display: grid; place-content: center; justify-items: center; gap: 6px; border: 0; background: color-mix(in srgb, var(--brand) 18%, transparent); color: var(--ink); font: 700 14px/1 var(--font); cursor: pointer; }
+.cur-withdraw svg { width: 26px; height: 26px; fill: none; stroke: var(--brand-strong); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cur-withdraw:active { background: color-mix(in srgb, var(--brand) 30%, transparent); }
+.cur-ball { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; pointer-events: none; }
+.cur-side [hidden] { display: none; }
 .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(0,0,0,0.25); border: 1px solid var(--line); justify-self: start; margin-top: 8px; }
 .seg button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--ink-soft); font: 600 14px/1 var(--font); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
@@ -113,30 +144,33 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .trow .val b .text-base { font-size: 12px; color: var(--ink-muted); margin-left: 4px; }
 .trow .go .row-actions { gap: 6px; }
 
-/* Sheets: wallet.js sets display:flex to show one and display:none to hide it.
-   wallet-page.js adds .closing for the length of the close, so the panel leaves the way it came. */
+/* Sheets: wallet.js and the sheet modules set display:flex to show one and display:none to hide it.
+   wallet-page.js turns that into .is-open, which slides the panel up and darkens the shade behind it, with the same
+   move and timing as the Ask Giddy drawer (liquidity/tabs.css .tabs-drawer). While a sheet closes, .closing keeps it
+   on screen until its panel is down. A transition can turn round part way, so a sheet tapped open again while it
+   closes, or let go part way through a swipe, carries on smoothly from wherever it is. */
 .wsheet {
+  --shade: 0;
   display: none; position: fixed; inset: 0; z-index: 30; align-items: flex-end; justify-content: center;
-  background: rgba(5, 2, 12, 0.6); animation: scrim-in 260ms ease both;
+  background: rgb(5 2 12 / var(--shade)); transition: background-color .34s ease;
 }
+.wsheet.is-open { --shade: .6; }
 /* Connect opens from inside other sheets (Swap, Send), so it sits above them */
 #create-signin-modal { z-index: 31; }
-.wsheet.closing { display: flex !important; animation: scrim-out 260ms ease both; pointer-events: none; }
+.wsheet.closing { display: flex !important; pointer-events: none; }
 .panel {
   width: min(560px, 100%); max-height: 88dvh; overflow-y: auto; padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
   background: var(--surface-strong); border: 1px solid var(--line); border-bottom: 0; border-radius: 24px 24px 0 0;
-  display: grid; gap: 14px; animation: sheet-in 300ms cubic-bezier(.2,.8,.2,1) both;
+  display: grid; gap: 14px; transform: translateY(104%); transition: transform .36s cubic-bezier(.2, .8, .2, 1);
 }
-.wsheet.closing .panel { animation: sheet-out 300ms cubic-bezier(.2,.8,.2,1) both; }
-@keyframes scrim-in { from { opacity: 0; } }
-@keyframes scrim-out { to { opacity: 0; } }
-@keyframes sheet-in { from { transform: translateY(104%); } }
-@keyframes sheet-out { to { transform: translateY(104%); } }
+.wsheet.is-open .panel { transform: none; }
+@media (prefers-reduced-motion: reduce) { .wsheet, .panel { transition: none; } }
 /* A sheet scrolls inside itself, never the page behind. A drag on the grab bar is always the swipe to close (wallet-page.js). */
 .panel { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-.grab { cursor: grab; touch-action: none; padding-block: 2px; }
+/* The grab bar: tap it to close the sheet, or drag it down (wallet-page.js); a wider, taller touch area than it looks */
+.grab { position: relative; width: 40px; height: 5px; padding: 0; border: 0; border-radius: 3px; background: var(--line); justify-self: center; cursor: grab; touch-action: none; }
+.grab::after { content: ""; position: absolute; inset: -12px -20px; }
 .panel-body { display: grid; gap: 14px; }
-.grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); justify-self: center; }
 .panel h2 { font-size: 22px; }
 .panel .lead { color: var(--ink-soft); font-size: 15px; }
 .panel .coin { width: 72px; height: 72px; border-radius: 50%; justify-self: center; }
@@ -195,10 +229,13 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .open-in .open-in-main::before { border-color: var(--brand); }
 .open-in-strip .hug-box:focus-within::before { background: var(--line); }
 /* The strip fills the box's inside up to its curved, leaning right end and is cut to that shape (--hug-fill), so the apps
-   slide out from behind Back with no square corner. The spacer lets the last app scroll clear of the curve. */
+   slide out from behind Back with no square corner. The spacer lets the last app scroll clear of the curve.
+   At the start the first app sits 5px in from the left, the same as above and below it (48px inside, 38px apps);
+   scroll-padding keeps the snap from pulling it back to the edge. A finger on the strip only scrolls it sideways (pan-x),
+   so the drawer around it holds still while the apps move; wallet-page.js leaves sideways moves to the strip too. */
 .open-in-list {
-  position: absolute; inset: 2px -15px 2px 2px; display: flex; align-items: center; gap: 6px; padding-left: 8px;
-  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; border-radius: 12px 0 0 12px;
+  position: absolute; inset: 2px -15px 2px 2px; display: flex; align-items: center; gap: 6px; padding-left: 5px; scroll-padding-left: 5px;
+  overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x; scroll-snap-type: x proximity; scrollbar-width: none; border-radius: 12px 0 0 12px;
   -webkit-mask-image: var(--hug-fill); mask-image: var(--hug-fill); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
   -webkit-mask-size: calc(100% - 32px) 100%, 32px 100%; mask-size: calc(100% - 32px) 100%, 32px 100%;
   -webkit-mask-position: left top, right top; mask-position: left top, right top;
@@ -213,6 +250,11 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .oi-logo, .oi-tile { width: 28px; height: 28px; border-radius: 8px; flex: none; }
 .oi-logo { object-fit: contain; }
 .oi-tile { display: grid; place-items: center; background: var(--brand); color: #fff; font: 900 14px/1 var(--font); }
+/* Other wallet: a plain wallet shape, a button styled like the app links; its note sits under the row */
+.open-in-other { border: 0; cursor: pointer; }
+.oi-other { background: color-mix(in srgb, var(--brand) 22%, transparent); }
+.oi-other svg { width: 18px; height: 18px; fill: none; stroke: var(--brand-strong); stroke-width: 2; }
+.open-in-box { display: grid; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .open-in > * { transform: none !important; } }
 .choices img { width: 28px; height: 28px; border-radius: 8px; }
 .choices span + span { font-size: 13px; font-weight: 500; color: var(--ink-muted); }
@@ -230,6 +272,29 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .signin-btn:hover { background: #1f1f21; }
 .signin-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .signin-btn svg { width: 20px; height: 20px; flex: none; }
+/* Partner offers (liquidity/wallet/partners.js): name and line, the offer, the code with Copy, then the link out */
+.partner { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); text-align: left; }
+.partner-top { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; }
+.partner-top .partner-mark { grid-row: span 2; }
+.partner-top b { font-size: 17px; }
+.partner-top > span:last-child, .partner-offer, .partner-point { font-size: 14px; color: var(--ink-soft); }
+.partner-point { color: var(--ink); }
+.partner-more { justify-self: center; }
+.partner-code { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 12px; border: 2px dashed var(--line); }
+.partner-code code { font: 700 17px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; color: var(--ink); user-select: all; }
+.partner-code .btn { min-height: 38px; padding: 0 14px; font-size: 14px; }
+#rampPartners:empty { display: none; }
+/* Withdraw sheet: the partner's mark where Get Solana has its coin, then the offer without its own name */
+/* A partner's mark: its logo whole on a white round tile (KOHO's is a wide wordmark), or its name on a brand tile */
+.partner-mark { display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--brand); color: #fff; font: 900 15px/1 var(--font); letter-spacing: 0.02em; }
+.partner-mark:has(img) { background: #fff; }
+.partner-mark img { width: 100%; height: 100%; object-fit: contain; padding: 10%; }
+.partner-mark.small { width: 40px; height: 40px; font-size: 10px; }
+/* The Giddy's circle: purple into pink, behind KOHO's wordmark and the Flipeet badge (the brand pack's colours) */
+.partner-mark.is-giddy { background: linear-gradient(135deg, var(--brand), var(--accent)); }
+.partner-mark.is-giddy img { padding: 8%; }
+#partnerOffer .partner { padding: 0; background: none; border: 0; }
+.panel .btn-primary:disabled { opacity: 0.5; cursor: default; } /* Coming soon, or a currency Sell for cash can't serve */
 /* A heading between two lines (the Connect sheet's three parts, each a .con-part) */
 .divider { display: flex; align-items: center; gap: 12px; margin-top: 6px; color: var(--ink-muted); font-size: 13px; text-align: center; }
 .con-part { display: grid; gap: 10px; }
@@ -245,9 +310,17 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 40; transform: translate(-50%, 12px); opacity: 0; transition: opacity 220ms ease, transform 220ms ease; background: var(--surface-strong); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; font-size: 14px; pointer-events: none; }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
+/* Desktop: balance, quick actions, ONE KIN community and Worldwide currencies on the left; shops and Local currencies on the right
+   (Madden, Dec 26). The left column no longer sticks, as ONE KIN and Worldwide open long. Phones keep one column in the old order:
+   balance, quick actions, Local currencies, shops, ONE KIN, Worldwide. */
 @media (min-width: 900px) {
   .w { width: min(1000px, 100% - 48px); display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 0 28px; align-items: start; }
-  .w > .left { position: sticky; top: 80px; }
+}
+@media (max-width: 899px) {
+  .w { display: flex; flex-direction: column; }
+  .w > .left, .w > .right { display: contents; }
+  .w .total { order: 1; } .w .quick { order: 2; } .w [aria-labelledby="localH"] { order: 3; } .w [aria-label="Shops"] { order: 4; }
+  .w .group:has(#community-header) { order: 5; } .w .group:has(#worldwide-header) { order: 6; }
 }
 
 /* Keep button words on one line on small phones */

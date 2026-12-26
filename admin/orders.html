@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Orders • Admin</title>
+  <!-- admin.giddys.ca/orders (Madden, Dec 26: "Refunds and receipts"): the shop's orders, token and card, newest first, with where each
+       ships, its receipt and its refunds. A paid card order has a Refund button for all or part of it, sent through the card processor
+       (giddy-key-swaps payments/). functions/admin/api/orders checks the sign-in again and is the only way there. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="https://giddys.ca/">Giddy's</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Orders</p>
+      <h1>Orders</h1>
+      <p>The shop's orders, newest first, paid by token or by card. A paid card order can be refunded, all of it or part.</p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <section class="admin-card">
+      <div class="admin-row">
+        <input id="find" class="admin-input" type="search" placeholder="Search: order number, name, email or city" autocomplete="off" spellcheck="false">
+        <span id="count" class="admin-from"></span>
+      </div>
+      <ul id="orders" class="admin-orders"></ul>
+    </section>
+  </main>
+
+  <dialog id="refund" class="admin-dialog">
+    <form method="dialog" id="refundForm">
+      <h3 id="refundTitle">Refund this order?</h3>
+      <p id="refundBody"></p>
+      <label class="admin-field"><span class="admin-label">Amount in CAD (all that's left unless you change it)</span>
+        <input id="refundAmount" class="admin-input" inputmode="decimal" autocomplete="off" pattern="[0-9]{1,6}([.][0-9]{1,2})?">
+      </label>
+      <label class="admin-field"><span class="admin-label">Reason (the customer may see it on their receipt)</span>
+        <input id="refundReason" class="admin-input" maxlength="190" autocomplete="off" placeholder="e.g. Out of stock">
+      </label>
+      <div class="admin-dialog-actions"><button value="no" class="btn" formnovalidate>Cancel</button><button value="yes" class="btn btn-primary">Refund</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/orders.js"></script>
+</body>
+</html>

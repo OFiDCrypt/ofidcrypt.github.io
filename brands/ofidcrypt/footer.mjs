@@ -42,7 +42,7 @@ export const BRANDS = {
       linkedin: { url: 'https://www.linkedin.com/company/OFiDCrypt', label: 'LinkedIn OFiDCrypt' },
     },
     columns: [
-      ['OFiDCrypt', [['Home', 'https://www.ofidcrypt.com/'], ['About', 'https://www.ofidcrypt.com/pages/about'], ['ONE Kin & partners', 'https://www.ofidcrypt.com/kincommunity'], ['Kinnected', 'https://www.ofidcrypt.com/pages/kinnected'], ['Promote', 'https://www.ofidcrypt.com/promote']]],
+      ['OFiDCrypt', [['Home', 'https://www.ofidcrypt.com/'], ['About', 'https://www.ofidcrypt.com/pages/about'], ['ONE Kin & partners', 'https://www.ofidcrypt.com/kincommunity'], ['Kinnected', 'https://www.ofidcrypt.com/pages/kinnected']]],
       ['Learn', [['Docs', 'https://docs.ofidcrypt.com/'], ['Blog', 'https://blog.ofidcrypt.com/'], ['White papers', 'https://docs.ofidcrypt.com/resources/white-papers'], ['Privacy', 'https://www.ofidcrypt.com/docs/privacy-policy']]],
       ["Giddy's", [["Giddy's home", 'https://giddys.ca/'], ['Shop', 'https://shop.giddys.ca/'], ['Blinko', 'https://giddys.ca/blinko'], ['Tokens', 'https://giddys.ca/tokens']]],
     ],
@@ -72,7 +72,6 @@ export const PAGES = {
   'pages/concierge.html': 'ofidcrypt',
   'pages/merchant-services.html': 'ofidcrypt',
   'kincommunity.html': 'ofidcrypt',
-  'promote.html': 'ofidcrypt',
   'promote/client-directory.html': 'ofidcrypt',
   'docs/privacy-policy.html': 'ofidcrypt',
   '404.html': ['ofidcrypt', 'giddys'],

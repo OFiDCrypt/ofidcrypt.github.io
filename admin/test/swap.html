@@ -273,19 +273,9 @@
             };
         }
         // ==================== TOKEN CONFIG ====================
-        const TOKEN_CONFIG = {
-            EXPB: { symbol: "eXPB", mint: "GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump", decimals: 6 },
-            GIDDY: { symbol: "GIDDY", mint: "8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z", decimals: 6 },
-            SOL: { symbol: "SOL", mint: "So11111111111111111111111111111111111111112", decimals: 9 },
-            USDC: { symbol: "USDC", mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", decimals: 6 },
-            ONE: { symbol: "ONE", mint: "9Fdne837tZp97nDZTUqxv9t8Gwp2BwRf8EF7PGAAfoNe", decimals: 6 },
-            KIN: { symbol: "KIN", mint: "kinXdEcpDQeHPEuQnqmUgtYykqKGVFq6CeVX5iAHJq6", decimals: 5 },
-            DOBBY: { symbol: "DOBBY", mint: "CPcf58MNikQw2G23kTVWQevRDeFDpdxMH7KkR7Lhpump", decimals: 6 },
-            MYLO: { symbol: "MYLO", mint: "G37R1ppRgRiMAhk5a3YMRpcfyLNs5mgJij5j7JJ4Yshn", decimals: 6 },
-            DUNO: { symbol: "DUNO", mint: "7F8oGQ565GYgV4XtaMVG5NP9vevcKQhsRCaHHPNpvg4e", decimals: 5 },
-            CPT: { symbol: "CPT", mint: "2umQqRyexgfHcndkULDKStmJJ8xgDz7oBL3EfDJNmoon", decimals: 6 },
-            SINU: { symbol: "SINU", mint: "DXi3Uu7TC2tzJYmnFAgDKnU3p8t6qSafPcLgGaQipump", decimals: 6 }
-        };
+        // The wallet's own token list (swap-engine.js, window.OFID_TOKENS), so this page never keeps a second copy of the mints.
+        const TOKEN_CONFIG = Object.fromEntries(Object.entries(window.OFID_TOKENS).map(([key, t]) =>
+            [key, { symbol: key === 'EXPB' ? 'eXPB' : key, mint: t.mint, decimals: t.decimals }]));
         let currentSigner = null;
         let isUsingSDK = false;
         let connectedWallet = null;

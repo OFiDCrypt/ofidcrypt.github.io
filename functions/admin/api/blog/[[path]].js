@@ -11,6 +11,7 @@
 //
 // Pages settings on giddys-ofidcrypt (Production):
 //   BLOG_GITHUB_TOKEN  secret: a fine-grained GitHub token for OFiDCrypt/ofidcrypt.github.io only, Contents: Read and write
+//                      (cloudflare/functions-lib/github.js; the cash links admin saves its cards file with it too)
 //   MEDIA              R2 bucket binding to giddys-media
 //   BLOG_BRANCH        optional, the branch to save posts to (default redesign, the production branch since Dec 22, 2026)
 //   BLOG_REPO          optional (default OFiDCrypt/ofidcrypt.github.io)
@@ -24,6 +25,9 @@
 
 import { accessCheck, ADMIN_HOST } from '../../../_middleware.js';
 import { parsePost, toMarkdown, preview, rev, sortPosts } from '../../../../blog/src/render.mjs';
+import { gh as siteRepo, b64, unb64 } from '../../../../cloudflare/functions-lib/github.js';
+
+const gh = (env) => siteRepo(env, 'giddys-blog-editor');
 
 const NO_STORE = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...NO_STORE } });
@@ -36,24 +40,6 @@ export const MEDIA_TYPES = {
   'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/avif': 'avif',
   'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov',
 };
-
-const b64 = (text) => { const bytes = new TextEncoder().encode(text); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
-const unb64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
-
-function gh(env) {
-  const token = env.BLOG_GITHUB_TOKEN;
-  const repo = env.BLOG_REPO || 'OFiDCrypt/ofidcrypt.github.io';
-  const branch = env.BLOG_BRANCH || 'redesign';
-  const call = async (path, init = {}) => {
-    const res = await fetch(`https://api.github.com${path}`, {
-      ...init,
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'giddys-blog-editor', ...(init.body ? { 'Content-Type': 'application/json' } : {}) },
-    });
-    const data = res.status === 204 ? null : await res.json().catch(() => null);
-    return { status: res.status, data };
-  };
-  return { token, repo, branch, call };
-}
 
 // Every post file on the branch, in one request.
 async function listPosts(g) {

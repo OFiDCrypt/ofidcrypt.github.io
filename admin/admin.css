@@ -205,3 +205,13 @@
   .admin-table td[data-label]::before { content: attr(data-label); flex: 0 0 76px; color: var(--ink-muted); }
   .admin-table td[data-label]:empty { display: none; }
 }
+
+/* The Orders page (admin/orders.html, Dec 26): one card per order, its refunds under it */
+.admin-orders { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 12px; }
+.admin-order { display: grid; gap: 6px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+.admin-order-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.admin-order-top .admin-from { margin: 0; }
+.admin-order-total { margin-left: auto; font-variant-numeric: tabular-nums; }
+.admin-order-lines { margin: 0; color: var(--ink-soft); font-size: 14px; }
+.admin-order .admin-sub { margin: 0; }
+.admin-order-refunds { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-soft); }
