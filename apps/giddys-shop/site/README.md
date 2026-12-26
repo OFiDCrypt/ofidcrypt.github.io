@@ -1,0 +1,19 @@
+# Giddy's Shop app: the web pages the phone app needs (team 2)
+
+These files are served on **shop.giddys.ca** by `cloudflare/app-links.mjs` (called from `functions/_middleware.js`).
+They are part of the website build, unlike `../mobile/`, which stays out of it.
+
+| File | Served at | What it is for |
+|---|---|---|
+| `app-signin/index.html` | `https://shop.giddys.ca/app-signin` | Where Privy sends people after Google (or Apple) sign-in in the Android app. Android opens the app straight away (App Link); if the browser stays on this page, it hands the sign-in to the app with an `intent:` link. |
+| `assetlinks.json` | `https://shop.giddys.ca/.well-known/assetlinks.json` | Tells Android that the app `ca.giddys.shop` may open `/app-signin` links. |
+
+**Before App Links work:** put the Play app signing key's SHA-256 (Play Console > Giddy's Shop > Test and release >
+App integrity > App signing) into `sha256_cert_fingerprints` in `assetlinks.json`, then publish. Until then the
+return page's `intent:` link still brings people back to the app, with one extra step at most.
+
+**Privy dashboard** (the OFiDCrypt app): Domains must list `https://localhost` (the Android app) and
+`https://shop.giddys.ca`; Advanced > Allowed OAuth redirect URLs must list `https://shop.giddys.ca/app-signin`.
+
+The app side lives on the `giddys-shop-app` branch: `mobile/native/sign-in-return.js`, the App Link in
+`mobile/android/app/src/main/AndroidManifest.xml`, and the sign-in tab in `MainActivity.java`.

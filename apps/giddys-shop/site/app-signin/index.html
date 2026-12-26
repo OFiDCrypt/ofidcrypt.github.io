@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>Back to Giddy's Shop</title>
+<link rel="icon" href="/brands/ofidcrypt/media/giddys-favicon.ico">
+<style>
+ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:16px/1.45 system-ui,sans-serif;background:#0b0616;color:#f4f0ff;text-align:center}
+ main{max-width:22rem;padding:1.5rem}
+ h1{font-size:1.4rem;margin:0 0 .5rem}
+ a.btn{display:inline-block;margin-top:1rem;padding:.8rem 1.4rem;border-radius:999px;background:#ffcc33;color:#140a22;font-weight:700;text-decoration:none}
+ p.small{opacity:.7;font-size:.9rem;margin-top:1.4rem}
+ p.small a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+ <h1>Back to Giddy's Shop</h1>
+ <p id="msg">Tap the button to finish signing in in the Giddy's Shop app.</p>
+ <a class="btn" id="open" href="https://shop.giddys.ca/">Open Giddy's Shop</a>
+ <p class="small">Shopping in this browser instead? <a href="https://wallet.giddys.ca/">Open the wallet</a> and sign in there.</p>
+</main>
+<script>
+/*
+ * Giddy's Shop Android app: where Privy sends people after Google or Apple sign-in (apps/giddys-shop/site/README.md).
+ *
+ * The app opens Google in a browser tab, because Google refuses to sign in inside an app's own web view. Privy then sends
+ * the tab here with ?privy_oauth_code=...&privy_oauth_state=...&privy_oauth_provider=... . Normally Android opens the app
+ * straight away (an App Link, /.well-known/assetlinks.json) and this page never shows. If the tab stays here instead, the
+ * page hands the same query to the app with an intent: link at once, and the button does the same where the browser wants
+ * a tap first. The app (mobile/native/sign-in-return.js) finishes the sign-in with Privy.
+ *
+ * The one-time code is single use and only works with the secret the app kept when the sign-in started. It stays in this
+ * page's memory only and is taken out of the address at once, so a reload or a screenshot doesn't carry it.
+ */
+(function () {
+  var q = new URLSearchParams(location.search), keep = new URLSearchParams();
+  ['privy_oauth_code', 'privy_oauth_state', 'privy_oauth_provider', 'privy_oauth_error'].forEach(function (k) {
+    var v = q.get(k);
+    if (v && /^[A-Za-z0-9._~\-]{1,512}$/.test(v)) keep.set(k, v);   // only Privy's own values, nothing else from the address
+  });
+  try { history.replaceState(null, '', location.pathname); } catch (e) { /* fine */ }
+  var a = document.getElementById('open');
+  if (!keep.has('privy_oauth_code') && !keep.has('privy_oauth_error')) {
+    document.getElementById('msg').textContent = 'This page finishes a sign-in from the Giddy\u2019s Shop app. Start the sign-in again in the app.';
+    return;
+  }
+  if (/Android/.test(navigator.userAgent)) {
+    a.href = 'intent://shop.giddys.ca/app-signin?' + keep.toString() + '#Intent;scheme=https;package=ca.giddys.shop;end';
+    // Straight back to the app where the browser allows it (the sign-in tap still counts); the button stays for when it doesn't.
+    try { location.replace(a.href); } catch (e) { /* the button */ }
+  }
+})();
+</script>
+</body>
+</html>
