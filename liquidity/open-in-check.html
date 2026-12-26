@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/brands/ofidcrypt/brand.css"><link rel="stylesheet" href="/liquidity/core.css"><link rel="stylesheet" href="/liquidity/wallet/wallet.css"></head>
+<body><div class="wsheet" style="display:flex"><div class="panel drawer"><span class="grab"></span>
+<h2 class="drawer-head"><span>Connect a wallet</span></h2>
+<div class="con-part"><p class="divider"><span>Sign in with a wallet you already have</span></p><div id="wallet-choice-list" class="choices"></div></div>
+</div></div>
+<script type="module">
+import { createOpenInRow } from '/liquidity/wallet/open-in-row.js';
+document.getElementById('wallet-choice-list').append(createOpenInRow({ pageUrl: 'https://wallet.giddys.ca/', links: [
+ { name: 'Solflare', logo: '/assets/images/wallets/solflare.svg', url: '#' }, { name: 'Backpack', logo: '/assets/images/wallets/backpack.png', url: '#' }, { name: 'Phantom', logo: '/assets/images/wallets/phantom.svg', url: '#' }] }));
+</script></body></html>
