@@ -15,6 +15,7 @@ import { redeemToWallet, kinnectedRedeemUrl, isGiftCode, mountRedeemCheck } from
 import { createRedeemCard } from '../../../liquidity/wallet/redeem-card.js'; // the Redeem sheet's card, which shows the code as it is typed
 import { createOpenInRow } from '../../../liquidity/wallet/open-in-row.js'; // the Connect sheet's Wallet apps row on a phone
 import { setTotalCurrency, showTotal, totalState } from '../../../liquidity/wallet/balance-total.js'; // the balance card's total
+import { closePartnerSheet, showCurrencyPartner } from '../../../liquidity/wallet/partners.js'; // partner offers (Get KOHO)
 import { state, COMMUNITY_TOKENS, WALLET_TOKENS } from './wallet/state.js';
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
 import { buyFromExchange, buyToken, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
@@ -176,6 +177,7 @@ function clearOldPhantomConnectData() {
 // On load: show the saved address straight away, then reconnect quietly (no popup)
 window.addEventListener('load', async () => {
     clearOldPhantomConnectData();
+    showCurrencyPartner(currentCurrency); // the balance card's partner button for the starting currency
 
     const saved = ofidWallet.saved;
     const savedAddr = saved?.address || localStorage.getItem('wallet_address');
@@ -479,6 +481,7 @@ function changeCurrency(newCurrency) {
     updateCardValuePlaceholders();
 
     setTotalCurrency(newCurrency);
+    showCurrencyPartner(newCurrency);
 
     if (state.connectedWallet) {
         updateWalletBalances();
@@ -851,6 +854,7 @@ window.openSend = (sym) => state.sendSheet.open(sym);
 window.closeSendSheet = () => state.sendSheet.close();
 window.openOnOffRampModal = openOnOffRampModal;
 window.closeOnOffRampModal = closeOnOffRampModal;
+window.closePartnerSheet = closePartnerSheet;
 window.changeCurrency = changeCurrency;
 window.showTxSuccess = showTxSuccess;
 window.closeTxSuccessModal = closeTxSuccessModal;

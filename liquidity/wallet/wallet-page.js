@@ -11,6 +11,7 @@
     ramp: () => window.closeOnOffRampModal(),
     tx: () => window.closeTxSuccessModal(),
     redeemed: () => window.closeRedeemSuccessModal(),
+    partner: () => window.closePartnerSheet(),
   };
   const isShown = (el) => el.style.display === "flex";
   const closeSheet = (el) => { const fn = closers[el.dataset.close]; if (fn) fn(); };

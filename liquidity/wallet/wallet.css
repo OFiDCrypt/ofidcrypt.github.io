@@ -51,6 +51,10 @@
 .amount[data-state="note"] #totalValue { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--soon); }
 @media (prefers-reduced-motion: reduce) { .amount-flag { animation: none; } }
 #totalValue span { font-size: 22px; font-weight: 600; color: var(--ink-soft); }
+/* The currency switch and, beside it, the chosen currency's partner button (liquidity/wallet/partners.js) */
+.cur-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.cur-row .seg { margin-top: 0; }
+.partner-btn { min-height: 46px; }
 .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(0,0,0,0.25); border: 1px solid var(--line); justify-self: start; margin-top: 8px; }
 .seg button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--ink-soft); font: 600 14px/1 var(--font); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
@@ -253,6 +257,15 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .signin-btn:hover { background: #1f1f21; }
 .signin-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .signin-btn svg { width: 20px; height: 20px; flex: none; }
+/* Partner offers (liquidity/wallet/partners.js): name and line, the offer, the code with Copy, then the link out */
+.partner { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); text-align: left; }
+.partner-top { display: grid; gap: 2px; }
+.partner-top b { font-size: 17px; }
+.partner-top span, .partner-offer { font-size: 14px; color: var(--ink-soft); }
+.partner-code { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 12px; border: 2px dashed var(--line); }
+.partner-code code { font: 700 17px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; color: var(--ink); user-select: all; }
+.partner-code .btn { min-height: 38px; padding: 0 14px; font-size: 14px; }
+#rampPartners:empty { display: none; }
 /* A heading between two lines (the Connect sheet's three parts, each a .con-part) */
 .divider { display: flex; align-items: center; gap: 12px; margin-top: 6px; color: var(--ink-muted); font-size: 13px; text-align: center; }
 .con-part { display: grid; gap: 10px; }
