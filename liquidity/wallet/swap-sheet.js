@@ -3,6 +3,7 @@
 // The slider snaps to 0, 25, 50, 75 and 100% of the balance when it comes close to them.
 // eXPB to GIDDY is "Lock value" (dynamic eXPB into stable GIDDY); GIDDY to eXPB is "Unlock value".
 // Amounts are kept in the token's smallest unit as BigInt, so big balances and every decimal are exact.
+// Each token shows its coin (tokens[SYM].logo, from swap-engine.js) on its tile and beside "You get about".
 // No libraries. wallet.js wires it to the page (createSwapSheet) and swap-engine.js does the swap.
 
 export const SNAPS = [0, 25, 50, 75, 100];
@@ -60,6 +61,7 @@ export function createSwapSheet({ root, tokens, symbols, label, balanceText, pri
         title: $('swapH'), note: $('swapNote'), from: $('swapFrom'), to: $('swapTo'), flip: $('swapFlip'),
         have: $('swapHave'), amount: $('swapAmount'), max: $('swapMax'), range: $('swapRange'),
         worth: $('swapWorth'), get: $('swapGet'), msg: $('swapMsg'), go: $('swapGo'),
+        fromLogo: $('swapFromLogo'), toLogo: $('swapToLogo'), getLogo: $('swapGetLogo'),
     };
     const state = { from: 'SOL', to: 'EXPB', raw: 0n, busy: false };
 
@@ -88,6 +90,7 @@ export function createSwapSheet({ root, tokens, symbols, label, balanceText, pri
         el.note.hidden = !words.note;
         el.from.value = state.from;
         el.to.value = state.to;
+        showCoins();
 
         const max = spendable();
         const held = balanceText(state.from);
@@ -109,6 +112,15 @@ export function createSwapSheet({ root, tokens, symbols, label, balanceText, pri
         el.go.disabled = state.busy || state.raw === 0n || tooMuch;
         el.go.textContent = state.busy ? 'Check your wallet…' : `${words.verb} ${state.raw > 0n ? `${rawToDecimal(state.raw, decimals())} ` : ''}${label(state.from)}`;
         if (!state.busy) setMessage(tooMuch ? `That's more than you can swap${state.from === 'SOL' ? ' (a little SOL stays for fees)' : ''}.` : '');
+    }
+
+    // The coin pictures follow the pair; a token without a logo keeps the last picture hidden
+    function showCoins() {
+        for (const [img, sym] of [[el.fromLogo, state.from], [el.toLogo, state.to], [el.getLogo, state.to]]) {
+            const src = tokens[sym].logo || '';
+            img.hidden = !src;
+            if (src && img.getAttribute('src') !== src) img.src = src;
+        }
     }
 
     function setRaw(raw, fromSlider = false) {
@@ -153,7 +165,17 @@ export function createSwapSheet({ root, tokens, symbols, label, balanceText, pri
     }
     el.from.addEventListener('change', () => choose(el.from.value, el.from.value === state.to ? state.from : state.to));
     el.to.addEventListener('change', () => choose(el.to.value === state.from ? state.to : state.from, el.to.value));
-    el.flip.addEventListener('click', () => choose(state.to, state.from));
+    el.flip.addEventListener('click', () => {
+        choose(state.to, state.from);
+        // A pulse on the arrows, unless the visitor asked for less motion
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            el.flip.animate([
+                { transform: 'scale(1)', filter: 'none' },
+                { transform: 'scale(1.25)', filter: 'drop-shadow(0 0 10px var(--accent))' },
+                { transform: 'scale(1)', filter: 'none' },
+            ], { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        }
+    });
 
     el.go.addEventListener('click', async () => {
         if (!connected()) { close(); connect(); return; }
