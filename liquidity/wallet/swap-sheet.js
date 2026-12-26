@@ -167,9 +167,13 @@ export function createSwapSheet({ root, tokens, symbols, label, balanceText, pri
     el.to.addEventListener('change', () => choose(el.to.value === state.from ? state.to : state.from, el.to.value));
     el.flip.addEventListener('click', () => {
         choose(state.to, state.from);
-        // A half turn on the button, unless the visitor asked for less motion
+        // A pulse on the arrows, unless the visitor asked for less motion
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            el.flip.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(180deg)' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+            el.flip.animate([
+                { transform: 'scale(1)', filter: 'none' },
+                { transform: 'scale(1.25)', filter: 'drop-shadow(0 0 10px var(--accent))' },
+                { transform: 'scale(1)', filter: 'none' },
+            ], { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' });
         }
     });
 

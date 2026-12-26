@@ -216,14 +216,14 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 #swap-sheet { --swap-ctl: 52px; --swap-tilt: 0.1405; } /* tilt is tan(8deg), the lean of every leaning square here */
 .field em { font-style: normal; font-weight: 500; color: var(--ink-muted); margin-left: 6px; }
 
-/* The pair: From tile, flip button, To tile. The flow line behind them moves From to To. */
+/* The pair: From tile, flip button, To tile, joined by a line that stops at the arrows. */
 .swap-pair { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
 .swap-pair::before {
   content: ""; position: absolute; left: 18%; right: 18%; top: 50%; height: 2px; margin-top: -1px; z-index: -1; border-radius: 1px;
-  background: linear-gradient(90deg, transparent, var(--brand-strong) 30%, var(--accent) 50%, var(--brand-strong) 70%, transparent) 0 0 / 200% 100%;
-  opacity: 0.7; animation: swap-flow 2.4s linear infinite;
+  background: linear-gradient(90deg, transparent, var(--brand-strong) 40%, var(--brand-strong) 60%, transparent); opacity: 0.55;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 22px), transparent calc(50% - 22px), transparent calc(50% + 22px), #000 calc(50% + 22px));
+  mask-image: linear-gradient(90deg, #000 calc(50% - 22px), transparent calc(50% - 22px), transparent calc(50% + 22px), #000 calc(50% + 22px));
 }
-@keyframes swap-flow { to { background-position: -200% 0; } }
 
 /* A coin tile: the coin, then a small caps From or To over the token's select. The outline leans like Trip Sheet's buttons. */
 .swap-token { position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 10px 12px 10px 14px; cursor: pointer; }
@@ -242,23 +242,43 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .swap-token select:focus { outline: 0; }
 .swap-token select option { background: var(--surface-strong); color: var(--ink); }
 
-/* Flip: two bare arrows, the top one set right and the bottom one left, so the pair leans like the tiles */
-.swap-flip { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--brand-strong); cursor: pointer; display: grid; place-items: center; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--brand) 70%, transparent)); }
-.swap-flip svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-
-/* Amount row: the box keeps a straight left side and its right side is cut on the lean;
-   Max is a leaning square that follows the same line. Both have the tiles' 2px edge. */
-.swap-amount { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
-.swap-box {
-  --cut: calc(var(--swap-ctl) * var(--swap-tilt));
-  position: relative; height: var(--swap-ctl); border-radius: 14px 0 0 14px; background: var(--line);
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); transition: background 200ms ease;
+/* Flip: two bare arrows, the top one set right and the bottom one left, so the pair leans like the tiles.
+   They glow in turn (top, then bottom) and pulse when tapped (swap-sheet.js). */
+.swap-flip { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--brand-strong); cursor: pointer; display: grid; place-items: center; }
+.swap-flip svg { width: 28px; height: 28px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.swap-flip path { animation: swap-glow 2.4s ease-in-out infinite; }
+.swap-flip path + path { animation-delay: 1.2s; }
+@keyframes swap-glow {
+  0%, 60%, 100% { filter: none; color: var(--brand-strong); }
+  25% { filter: drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 9px var(--brand)); color: var(--accent); }
 }
-.swap-box:focus-within { background: var(--brand); }
+
+/* Amount row: the box keeps a straight left side; its right end leans and wraps around Max's rounded corners
+   like a puzzle piece, with the same 4px gap along the curves as along the straight edge.
+   The two layers are the 2px edge (::before) and the fill (::after); their right ends are masks made by
+   hugmask.py in the task notes from the control height (52px), Max's 14px corners, the 4px gap and the 8deg lean. */
+.swap-amount { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+.swap-box { position: relative; isolation: isolate; height: var(--swap-ctl); }
+.swap-box::before, .swap-box::after {
+  content: ""; position: absolute; left: 0; right: -15px; top: 0; bottom: 0; z-index: -1; pointer-events: none;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.swap-box::before {
+  border-radius: 14px 0 0 14px; background: var(--line); transition: background 200ms ease;
+  -webkit-mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 52' preserveAspectRatio='none'%3E%3Cpath d='M0.00 0.00 L27.34 0.00 L25.60 1.40 L24.17 2.80 L22.97 4.20 L21.95 5.60 L21.09 7.00 L20.37 8.40 L19.77 9.80 L19.30 11.20 L18.94 12.60 L18.69 14.00 L15.31 38.00 L15.31 38.00 L15.17 39.40 L15.14 40.80 L15.22 42.20 L15.42 43.60 L15.75 45.00 L16.21 46.40 L16.84 47.80 L17.65 49.20 L18.69 50.60 L20.03 52.00 L0.00 52.00 Z'/%3E%3C/svg%3E"); mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 52' preserveAspectRatio='none'%3E%3Cpath d='M0.00 0.00 L27.34 0.00 L25.60 1.40 L24.17 2.80 L22.97 4.20 L21.95 5.60 L21.09 7.00 L20.37 8.40 L19.77 9.80 L19.30 11.20 L18.94 12.60 L18.69 14.00 L15.31 38.00 L15.31 38.00 L15.17 39.40 L15.14 40.80 L15.22 42.20 L15.42 43.60 L15.75 45.00 L16.21 46.40 L16.84 47.80 L17.65 49.20 L18.69 50.60 L20.03 52.00 L0.00 52.00 Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: calc(100% - 32px) 100%, 32px 100%; mask-size: calc(100% - 32px) 100%, 32px 100%;
+  -webkit-mask-position: left top, right top; mask-position: left top, right top;
+}
+.swap-box::after {
+  left: 2px; top: 2px; bottom: 2px; border-radius: 12px 0 0 12px; background: color-mix(in srgb, var(--ink) 4%, var(--surface-strong));
+  -webkit-mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 32 48' preserveAspectRatio='none'%3E%3Cpath d='M0.00 2.00 L22.37 2.00 L21.37 3.20 L20.49 4.40 L19.72 5.60 L19.04 6.80 L18.45 8.00 L17.95 9.20 L17.52 10.40 L17.17 11.60 L16.89 12.80 L16.69 14.00 L13.31 38.00 L13.31 38.00 L13.18 39.20 L13.12 40.40 L13.13 41.60 L13.22 42.80 L13.39 44.00 L13.64 45.20 L13.98 46.40 L14.42 47.60 L14.96 48.80 L15.63 50.00 L0.00 50.00 Z'/%3E%3C/svg%3E"); mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 32 48' preserveAspectRatio='none'%3E%3Cpath d='M0.00 2.00 L22.37 2.00 L21.37 3.20 L20.49 4.40 L19.72 5.60 L19.04 6.80 L18.45 8.00 L17.95 9.20 L17.52 10.40 L17.17 11.60 L16.89 12.80 L16.69 14.00 L13.31 38.00 L13.31 38.00 L13.18 39.20 L13.12 40.40 L13.13 41.60 L13.22 42.80 L13.39 44.00 L13.64 45.20 L13.98 46.40 L14.42 47.60 L14.96 48.80 L15.63 50.00 L0.00 50.00 Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: calc(100% - 32px) 100%, 32px 100%; mask-size: calc(100% - 32px) 100%, 32px 100%;
+  -webkit-mask-position: left top, right top; mask-position: left top, right top;
+}
+.swap-box:focus-within::before { background: var(--brand); }
 .swap-box input {
-  --cut: calc((var(--swap-ctl) - 4px) * var(--swap-tilt));
-  position: absolute; inset: 2px; width: auto; height: auto; min-height: 0; padding: 0 calc(var(--cut) + 12px) 0 14px; border: 0; border-radius: 12px 0 0 12px;
-  background: color-mix(in srgb, var(--ink) 4%, var(--surface-strong)); clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); font-variant-numeric: tabular-nums;
+  position: absolute; inset: 2px 20px 2px 2px; width: auto; height: auto; min-height: 0; padding: 0 0 0 14px; border: 0; border-radius: 12px 0 0 12px;
+  background: transparent; font-variant-numeric: tabular-nums;
 }
 .swap-box input:focus { outline: 0; }
 .swap-amount button { position: relative; isolation: isolate; height: var(--swap-ctl); min-height: 0; padding: 0 20px; border: 0; background: none; color: var(--brand-strong); font: 800 14px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
@@ -289,4 +309,4 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 #swap-sheet .btn-primary { min-height: var(--swap-ctl); background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--accent) 70%, var(--brand))); font-weight: 800; }
 #swap-sheet .btn-primary:disabled { opacity: 0.5; cursor: default; }
 
-@media (prefers-reduced-motion: reduce) { .swap-pair::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .swap-flip path { animation: none; } }
