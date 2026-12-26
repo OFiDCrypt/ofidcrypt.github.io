@@ -40,13 +40,15 @@
     .jump a:hover { transform: translateY(-2px); border-color: var(--brand); }
     .jump img { width: 52px; height: 52px; object-fit: contain; }
     .jump small { color: var(--ink-muted); font-weight: 500; font-size: 13px; }
-    /* Header banner: tap it to play Blinko; the blog link sits under it */
+    /* Header banner: tap it to play Blinko; the blog bubble sits under it */
     .hero.has-banner { padding-block: 24px 40px; }
     .hero.has-banner .wrap { grid-template-columns: minmax(0, 1fr); width: min(980px, 100% - 32px); }
     .banner { display: grid; justify-items: center; gap: 14px; }
     .banner > a:first-child { display: block; width: 100%; border-radius: 22px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); transition: transform 220ms ease; }
     .banner > a:first-child:hover { transform: translateY(-3px); }
     .banner img { width: 100%; }
+    .blog-more { justify-self: stretch; gap: 4px; padding: 14px 18px; } /* full-width bubble under the banner, to the post it links */
+    .blog-more time { color: var(--ink-muted); font-size: 14px; }
     @media (min-width: 900px) { .hero.has-banner { padding-block: 40px 64px; } }
 
 
@@ -201,7 +203,10 @@
       <div class="wrap">
         <div class="banner">
           <a href="https://blinko.giddys.ca/" aria-label="Play Giddy's Blinko"><img src="/media/giddys/collectibles/blinko-banner.webp" alt="Giddy's Blinko. Tap. Drop. Catch 30. Collect the holo cards. Play now." width="1200" height="630"></a>
-          <a class="chip" href="https://blog.ofidcrypt.com/test">On the blog: Test</a>
+          <a class="card blog-more" href="https://blog.ofidcrypt.com/giddys-blinko-2-0">
+            <span class="tagline">Read more on our blog: Giddy’s Blinko 2.0</span>
+            <time datetime="2026-12-19">Dec 19, 2026</time>
+          </a>
         </div>
         <div>
           <span class="badge badge-live">Holo cards</span>
