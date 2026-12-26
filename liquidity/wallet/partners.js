@@ -18,11 +18,12 @@ export const PARTNERS = {
         withdraw: 'CAD', // the balance card's Withdraw, for this currency
         logo: '/assets/images/partners/koho.webp', // a wide wordmark: shown whole on a white tile
         line: 'KOHO gives you Cash Back + e-Transfers + Top-Up all in one. Perfect for casual spenders.',
-        points: ['Withdraw your Solana and USDC as Canadian dollars to your KOHO payment card.'],
+        // KOHO's crypto page (Dec 26): Solana is listed, deposits from outside wallets are allowed, sells go straight to CAD; no USDC
+        points: ['Send your Solana to KOHO, sell it for Canadian dollars and spend it with your KOHO card.'],
         offer: 'Use code I51IWVKDSN to get a bonus!',
         code: 'I51IWVKDSN',
         url: 'https://referral.koho.ca/mzS3QXI',
-        site: 'https://www.koho.ca',
+        site: 'https://www.koho.ca/crypto/',
     },
     flipeet: {
         name: 'Flipeet',
