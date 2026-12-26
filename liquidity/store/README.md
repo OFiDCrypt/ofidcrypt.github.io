@@ -4,7 +4,7 @@ The storefront, cart and checkout that Giddy's Shop runs on. OFiDCrypt Commerce 
 
 A store is three things:
 1. A page (like `shop.html`) with the brand pack, `liquidity/core.css`, `store.css` and `<main data-store="stores/NAME/store.json">`.
-2. A data file, `stores/NAME/store.json`: name, copy, products, accepted tokens, shipping regions, order server address.
+2. A data file, `stores/NAME/store.json`: name, copy, products, how each token looks, shipping regions, order server address. Which tokens checkout accepts, and under which group headings, comes from the order server (`GET /api/checkout/tokens`, set in giddy-key-swaps checkoutTokens.js).
 3. Media in `stores/NAME/media/`.
 
 Files here:

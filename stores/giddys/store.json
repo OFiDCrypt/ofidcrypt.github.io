@@ -185,6 +185,13 @@
         "badge": "Raffle draw"
       },
       {
+        "sym": "CADG",
+        "label": "CADG",
+        "name": "GIDDY Gold",
+        "img": "brands/ofidcrypt/media/token-cadg.webp",
+        "decimals": 6
+      },
+      {
         "sym": "USDC",
         "label": "USDC",
         "name": "US dollar coin",
