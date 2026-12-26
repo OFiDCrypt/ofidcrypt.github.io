@@ -321,11 +321,11 @@
            The flow line behind them runs From to To, the way the liquidity moves. -->
       <div class="swap-pair">
         <label class="swap-token"><img id="swapFromLogo" src="/assets/images/webp/sol-case.webp" alt="" width="44" height="44"><span><small>From</small><select id="swapFrom"></select></span></label>
-        <button class="swap-flip" id="swapFlip" type="button" aria-label="Swap the two tokens"><svg viewBox="0 0 24 24"><path d="M4 8h16m0 0-3-3m3 3-3 3M20 16H4m0 0 3-3m-3 3 3 3"/></svg></button>
+        <button class="swap-flip" id="swapFlip" type="button" aria-label="Swap the two tokens"><svg viewBox="0 0 24 24"><path d="M6 8h16m0 0-3-3m3 3-3 3M18 16H2m0 0 3-3m-3 3 3 3"/></svg></button>
         <label class="swap-token"><img id="swapToLogo" src="/brands/ofidcrypt/media/token-expb.webp" alt="" width="44" height="44"><span><small>To</small><select id="swapTo"></select></span></label>
       </div>
       <label class="field"><span>Amount <em id="swapHave"></em></span>
-        <span class="swap-amount"><input id="swapAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><button type="button" id="swapMax">Max</button></span>
+        <span class="swap-amount"><span class="swap-box"><input id="swapAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></span><button type="button" id="swapMax">Max</button></span>
       </label>
       <div class="swap-slider">
         <input id="swapRange" type="range" min="0" max="100" step="0.1" value="0" list="swapSnaps" aria-label="Share of your balance">

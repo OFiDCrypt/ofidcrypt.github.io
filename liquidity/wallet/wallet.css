@@ -213,7 +213,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 
 /* ===== Swap sheet (liquidity/wallet/swap-sheet.js) ===== */
 /* One height for every control on a row, so the amount box, Max and the coin tiles line up */
-#swap-sheet { --swap-ctl: 52px; }
+#swap-sheet { --swap-ctl: 52px; --swap-tilt: 0.1405; } /* tilt is tan(8deg), the lean of every leaning square here */
 .field em { font-style: normal; font-weight: 500; color: var(--ink-muted); margin-left: 6px; }
 
 /* The pair: From tile, flip button, To tile. The flow line behind them moves From to To. */
@@ -242,14 +242,32 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .swap-token select:focus { outline: 0; }
 .swap-token select option { background: var(--surface-strong); color: var(--ink); }
 
-/* Flip: a round button whose arrows point left and right */
-.swap-flip { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--brand); background: var(--surface-strong); color: var(--brand-strong); cursor: pointer; display: grid; place-items: center; box-shadow: 0 0 0 4px var(--surface-strong), 0 0 18px color-mix(in srgb, var(--brand) 55%, transparent); }
-.swap-flip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* Flip: two bare arrows, the top one set right and the bottom one left, so the pair leans like the tiles */
+.swap-flip { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--brand-strong); cursor: pointer; display: grid; place-items: center; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--brand) 70%, transparent)); }
+.swap-flip svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Amount box and Max share one height */
-.swap-amount { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
-.swap-amount input { width: 100%; height: var(--swap-ctl); min-height: 0; font-variant-numeric: tabular-nums; }
-.swap-amount button { height: var(--swap-ctl); min-height: 0; padding: 0 18px; border-radius: 14px; border: 2px solid var(--brand); background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--brand-strong); font: 800 14px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+/* Amount row: the box keeps a straight left side and its right side is cut on the lean;
+   Max is a leaning square that follows the same line. Both have the tiles' 2px edge. */
+.swap-amount { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+.swap-box {
+  --cut: calc(var(--swap-ctl) * var(--swap-tilt));
+  position: relative; height: var(--swap-ctl); border-radius: 14px 0 0 14px; background: var(--line);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); transition: background 200ms ease;
+}
+.swap-box:focus-within { background: var(--brand); }
+.swap-box input {
+  --cut: calc((var(--swap-ctl) - 4px) * var(--swap-tilt));
+  position: absolute; inset: 2px; width: auto; height: auto; min-height: 0; padding: 0 calc(var(--cut) + 12px) 0 14px; border: 0; border-radius: 12px 0 0 12px;
+  background: color-mix(in srgb, var(--ink) 4%, var(--surface-strong)); clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); font-variant-numeric: tabular-nums;
+}
+.swap-box input:focus { outline: 0; }
+.swap-amount button { position: relative; isolation: isolate; height: var(--swap-ctl); min-height: 0; padding: 0 20px; border: 0; background: none; color: var(--brand-strong); font: 800 14px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+.swap-amount button::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border: 2px solid var(--line); border-radius: 14px;
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface-strong)); transform: skewX(-8deg); transition: border-color 200ms ease, transform 120ms ease;
+}
+.swap-amount button:hover::before, .swap-amount button:focus-visible::before { border-color: var(--brand); }
+.swap-amount button:active::before { transform: skewX(-8deg) scale(0.97); }
 
 /* Slider that snaps to 0/25/50/75/100%: the filled part is a liquid gradient */
 .swap-slider { display: grid; gap: 6px; }
