@@ -316,9 +316,11 @@
   <div class="wsheet hidden" id="swap-sheet" data-close="swap" role="dialog" aria-modal="true" aria-labelledby="swapH">
     <div class="panel drawer">
       <span class="grab"></span>
-      <!-- The padlock shows for Lock value (closed) and Unlock value (open); its shackle swings open or shut as the pair flips -->
-      <h2 class="swap-head"><svg class="swap-lock" id="swapLock" viewBox="0 0 24 24" aria-hidden="true" hidden><path class="shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M12 15v2"/></svg><span id="swapH">Swap</span></h2>
-      <p class="lead" id="swapNote" hidden></p>
+      <!-- Title row, one line for every pair: a mark, then the title. The mark is the padlock for Lock value (closed) and
+           Unlock value (open; its shackle swings as the pair flips) and swap arrows for every other pair.
+           The note under it keeps two lines of room, so the sheet never changes height when the pair changes. -->
+      <h2 class="swap-head"><span class="swap-mark" id="swapMark"><svg class="swap-lock" id="swapLock" viewBox="0 0 24 24" aria-hidden="true" hidden><path class="shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M12 15v2"/></svg><svg class="swap-arrows" id="swapArrows" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h16m0 0-3-3m3 3-3 3"/><path d="M18 16H2m0 0 3-3m-3 3 3 3"/></svg></span><span id="swapH">Swap</span></h2>
+      <p class="lead" id="swapNote"></p>
       <!-- The pair: two coin tiles (each a select under its coin) with the flip button between them.
            A line joins them behind the arrows. -->
       <div class="swap-pair">
