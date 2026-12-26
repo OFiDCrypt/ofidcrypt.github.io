@@ -68,6 +68,9 @@
 @media (min-width: 640px) { .howpay { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .howpay .card { padding: 16px; gap: 6px; }
 .howpay b { font-size: 16px; }
+.howpay-head { display: flex; align-items: center; gap: 10px; }
+.howpay-icon { width: 40px; height: 40px; flex: none; border-radius: 50%; object-fit: cover; }
+.howpay-ball { mix-blend-mode: screen; pointer-events: none; }
 .howpay p { color: var(--ink-soft); font-size: 14px; }
 
 /* Rows in a rounded list */
