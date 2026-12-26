@@ -20,7 +20,7 @@
   'use strict';
 
   // Where "positive!" starts in the clip, in ms (found from the clip's loudness: it is the burst after the pause that follows "the result is").
-  const VOICE = Object.freeze({ word: 6350, duck: 0.45 });
+  const VOICE = Object.freeze({ word: 6350, duck: 0.3 });   // duck: the effects at 30% while he speaks (a deep trailer-style announcer, Madden Dec 26)
 
   // The fanfare is Blinko's card fanfare; it knows common, uncommon and rare, so the higher rarities use the rare one.
   const flareRarity = r => (r === 'common' || r === 'uncommon' ? r : 'rare');
