@@ -138,6 +138,7 @@
 
       <div class="quick">
         <button type="button" data-share><span><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg></span>Receive</button>
+        <button type="button" onclick="openSend()"><span><svg viewBox="0 0 24 24"><path d="M12 20V8m0 0-5 5m5-5 5 5M5 4h14"/></svg></span>Send</button>
         <button type="button" onclick="openSwap('SOL', 'EXPB')"><span><svg viewBox="0 0 24 24"><path d="M7 7h12l-4-4M17 17H5l4 4"/></svg></span>Swap</button>
         <button type="button" onclick="openModal('redeem')"><span><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M12 7v12M3 11h18M12 7c-2-4-6-3-5 0m5 0c2-4 6-3 5 0"/></svg></span>Redeem code</button>
         <button type="button" onclick="claimBonus()"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7"/></svg></span>Claim GIDDY</button>
@@ -315,11 +316,14 @@
     </div>
   </div>
 
+  <!-- Connect sheet: every wallet installed in this browser shows itself (Wallet Standard, assets/js/wallet/providers/),
+       each with its own icon; no wallet is listed unless it is installed. Sign-in (Google or email) makes a wallet for
+       people with none. -->
   <div class="wsheet" id="create-signin-modal" data-close="signin" role="dialog" aria-modal="true" aria-labelledby="conH">
-    <div class="panel">
+    <div class="panel drawer">
       <span class="grab"></span>
-      <h2 id="conH">Connect a wallet</h2>
-      <p class="lead">Sign in and we'll make you a wallet, or connect one you already have.</p>
+      <h2 class="drawer-head"><span class="drawer-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg></span><span id="conH">Connect a wallet</span></h2>
+      <p class="lead">Use a wallet app you already have, or sign in and we'll make you one.</p>
       <div id="wallet-choice-list" class="choices"></div>
       <div id="sign-in-list" class="signin-list hidden"></div>
       <p class="divider"><span>or get a wallet app</span></p>
@@ -357,6 +361,55 @@
       <p class="note small" id="swapMsg" role="status"></p>
       <button class="btn btn-primary" id="swapGo" type="button">Swap</button>
       <button class="cancel" type="button" onclick="closeSwapSheet()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Send sheet: liquidity/wallet/send-sheet.js (send-transfer.js builds the transfer). Three steps: the form, one check
+       of everything before the visitor's own wallet signs, and the result. ?net=devnet on the page address uses the
+       test network (SOL only). The site's servers never send money. -->
+  <div class="wsheet hidden" id="send-sheet" data-close="send" role="dialog" aria-modal="true" aria-labelledby="sendH">
+    <div class="panel drawer">
+      <span class="grab"></span>
+      <h2 class="drawer-head"><span class="drawer-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V8m0 0-5 5m5-5 5 5M5 4h14"/></svg></span><span id="sendH">Send</span><em class="send-net" id="sendNet" hidden>Test network</em></h2>
+      <p class="lead">Send SOL or a token to another Solana wallet. Your own wallet signs it.</p>
+
+      <div class="send-step" id="sendForm">
+        <label class="swap-token lean send-token"><img id="sendLogo" alt="" width="44" height="44" hidden><span><small>Token</small><select id="sendToken"></select></span><em id="sendHave"></em></label>
+        <div class="field"><label for="sendTo">To</label>
+          <span class="hug-row"><span class="hug-box"><input type="text" id="sendTo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Their Solana wallet address"></span><button type="button" class="lean lean-btn" id="sendPaste">Paste</button></span>
+        </div>
+        <div class="field"><label for="sendAmount">Amount</label>
+          <span class="hug-row"><span class="hug-box"><input type="text" id="sendAmount" inputmode="decimal" autocomplete="off" placeholder="0"></span><button type="button" class="lean lean-btn" id="sendMax">Max</button></span>
+        </div>
+        <div class="sum swap-sum"><div><span>Worth about</span><b id="sendWorth">—</b></div></div>
+        <p class="note small" id="sendMsg" role="status"></p>
+        <button class="btn btn-primary" id="sendReview" type="button">Review</button>
+      </div>
+
+      <!-- The one check before signing: the amount, the full address (first and last four stand out), the network fee,
+           the cost of opening their token account when they have none, and anything the address check found -->
+      <div class="send-step" id="sendCheck" hidden>
+        <div class="send-confirm">
+          <div class="sc-amount"><img id="sendCheckLogo" alt="" width="40" height="40" hidden><b id="sendCheckAmount"></b><span id="sendCheckWorth"></span></div>
+          <div class="sc-to"><small>To</small><code id="sendCheckTo"></code></div>
+          <div class="details">
+            <div><span>Network fee</span><span id="sendCheckFee"></span></div>
+            <div id="sendCheckAccountRow" hidden><span>Their account</span><span id="sendCheckAccount"></span></div>
+          </div>
+          <ul class="send-warn" id="sendWarnings" hidden></ul>
+          <label class="send-ok"><input type="checkbox" id="sendChecked"><span>I checked this address with the person</span></label>
+        </div>
+        <p class="note small" id="sendCheckMsg" role="status"></p>
+        <button class="btn btn-primary" id="sendGo" type="button" disabled>Send</button>
+        <button class="btn" id="sendBack" type="button">Back</button>
+      </div>
+
+      <div class="send-step" id="sendDone" hidden>
+        <p class="send-done" id="sendDoneText" role="status"></p>
+        <a class="btn" id="sendDoneLink" href="#" target="_blank" rel="noopener">View on Solscan</a>
+        <button class="btn btn-primary" id="sendDoneClose" type="button">Done</button>
+      </div>
+      <button class="cancel" type="button" onclick="closeSendSheet()">Cancel</button>
     </div>
   </div>
 
