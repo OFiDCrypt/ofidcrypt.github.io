@@ -12,12 +12,15 @@ Files here:
 - `checkout.js` three steps: delivery, payment (wallet and token), pay (exact amount held, wallet signs, server confirms).
 - `checkout-live.js` the order server routes (`/api/checkout/order`, `/confirm`, `/order/:id`, `/api/prices`, `/api/balances`) and the site wallet module (`assets/js/wallet`, Wallet Standard; more wallet providers plug in there).
 - `checkout-demo.js` stand-ins for previews: no server, no wallet, nothing charged.
+- `pay-card.js` card payments, provider-neutral: asks the order server which card provider is on (`GET /api/payments/config`), draws that provider's form, pays through `POST /api/payments/card/pay`. The server prices the cart; card numbers stay in the provider's form.
+- `card-square.js` the Square card form (Web Payments SDK, loaded from Square only when the form opens). `card-demo.js` is its stand-in for demo previews. Another provider is one more adapter file with the same three exports (`mount`, `tokenize`, `unmount`) and one more entry in `cardAdapters`.
 - `distributor.js` optional plug-in: a second place to buy, such as Amazon (see below).
 - `cart.js`, `sheets.js`, `format.js` small shared parts.
 
 Checkout switches:
 - `checkout.enabled` false keeps the Checkout button off ("Checkout opens soon").
 - `checkout.mode` "live" or "demo".
+- Card: the Card tile turns on by itself when the order server has a card provider on (giddy-key-swaps `PAYMENTS_CARD_PROVIDER`), and shows Coming soon otherwise. `checkout.card` holds only its label and note; `checkout.app` (default "shop") is the app tag the server prices and reports by.
 - `?testcode=CODE` (from the shop bot's /testcode) opens checkout in that tab only, with the hidden test item.
 
 Second place to buy (optional, `distributor.js`):

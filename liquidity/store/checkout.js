@@ -1,8 +1,10 @@
 // Liquidity store: the checkout flow, in one bottom sheet.
 //   1 Delivery   where the order ships (kept in this tab only)
-//   2 Payment    connect a wallet, pick a token, see an estimate
-//   3 Pay        the server prices the cart and builds the payment; the buyer's wallet signs it;
-//                the server checks it on Solana and marks the order paid
+//   2 Payment    tokens (connect a wallet, pick a token, see an estimate) or card (when the server has a card provider on)
+//   3 Pay        tokens: the server prices the cart and builds the payment; the buyer's wallet signs it;
+//                the server checks it on Solana and marks the order paid.
+//                card: the provider's own card form gives a one-time token; the server prices the cart and charges it
+//                (pay-card.js; card numbers never touch this page's code or the server)
 // Store data, the server and the wallet are passed in, so any Liquidity store can reuse this.
 // Which tokens it offers, and under which group headings, comes from the order server (api.tokens());
 // the store data only says how each token looks (label, picture, decimals).
@@ -10,7 +12,7 @@
 import { esc, money, amount, round2, fromRaw, shortId, keep } from './format.js';
 import { openSheet, onSheetChange } from './sheets.js';
 
-export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, imgOf, say, testCode, demo }) {
+export function createCheckout({ store, cart, api, wallet, card, priceOf, titleOf, imgOf, say, testCode, demo }) {
     const co = store.checkout;
     const cur = store.currency;
     const fmt = (v) => money(v, cur, store.locale);
@@ -24,6 +26,7 @@ export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, img
 
     const s = {
         step: 'ship',
+        method: 'token',   // 'token' or 'card'
         shipping: readJson('session', shipKey) || { region: ship.defaultRegion },
         token: co.tokens[0].sym,
         tokens: null, tokensFailed: false, prices: null, balances: null,
@@ -31,11 +34,14 @@ export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, img
         busy: false, msg: null, errors: {},
     };
     let timer = null;
+    let cardShown = false;   // the provider's card form is drawn in the review step
+    const isCard = () => s.method === 'card';
 
     // ---------- money maths for the estimate (the server's numbers always win) ----------
     function quote(sym = s.token) {
-        const t = bySym[sym];
         const subtotal = cart.subtotal();
+        if (isCard()) return { subtotal, discount: 0, total: round2(subtotal), usd: round2(subtotal * co.cadUsd), est: null };
+        const t = bySym[sym];
         const discount = round2(subtotal * (t.discountPct || 0) / 100);
         const total = round2(subtotal - discount);
         const usd = round2(total * co.cadUsd);
@@ -59,8 +65,11 @@ export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, img
     const testBox = () => (testCode ? info('Owner test mode', 'Checkout is open in this tab only, for the hidden test item.') : '');
 
     function render() {
-        const views = { ship: viewShip, pay: viewPay, review: viewReview, paying: viewPaying, done: viewDone };
+        const views = { ship: viewShip, pay: viewPay, review: isCard() ? viewCardReview : viewReview, paying: viewPaying, done: viewDone };
+        const withCard = s.step === 'review' && isCard();
+        if (cardShown && !withCard) { card.unmount(); cardShown = false; }
         body.innerHTML = `<h2 id="coH">${s.step === 'done' ? 'Thank you' : 'Checkout'}</h2>${s.step === 'done' ? '' : stepper()}${demoBox()}${testBox()}${views[s.step]()}`;
+        if (withCard) showCardForm();
     }
 
     function field(name, label, opts = {}) {
@@ -138,21 +147,33 @@ export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, img
     }
 
     function totals(o) {
+        const byCard = o ? o.method === 'card' || Boolean(o.currency) : isCard();
         const t = bySym[o?.payToken || s.token];
         const q = o ? { subtotal: o.subtotalCad, discount: round2(o.subtotalCad - o.totalCad), total: o.totalCad, usd: o.totalUsd } : quote();
         const rows = [['Subtotal', fmt(q.subtotal)]];
         if (q.discount > 0) rows.push([`${t.label} discount`, '−' + fmt(q.discount)]);
-        rows.push(['Total', `<b>${fmt(q.total)}</b>`], ['About in USD', money(q.usd, 'USD', store.locale)]);
+        rows.push(['Total', `<b>${fmt(q.total)}</b>`]);
+        if (!byCard) rows.push(['About in USD', money(q.usd, 'USD', store.locale)]);
         if (!o && q.est != null) rows.push([`About in ${t.label}`, `${amount(q.est)} ${esc(t.label)}`]);
         return `<div class="list sum">${rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
     }
 
     function viewPay() {
         const c = co.card || {};
-        return `<div class="pay">
-                <button class="ptile" type="button" aria-pressed="true"><b>Tokens</b><span>Solana tokens, with perks</span></button>
-                <button class="ptile" type="button" disabled aria-disabled="true"><b>${esc(c.label || 'Card')}</b><span>${esc(c.note || '')}</span>${c.soon ? '<span class="badge badge-soon">Coming soon</span>' : ''}</button>
-            </div>
+        const cardOn = Boolean(card?.ready);
+        const tiles = `<div class="pay">
+                <button class="ptile" type="button" data-co="method" data-m="token" aria-pressed="${!isCard()}"><b>Tokens</b><span>Solana tokens, with perks</span></button>
+                <button class="ptile" type="button" ${cardOn ? `data-co="method" data-m="card" aria-pressed="${isCard()}"` : 'disabled aria-disabled="true"'}><b>${esc(c.label || 'Card')}</b><span>${esc(c.note || '')}</span>${cardOn ? '' : '<span class="badge badge-soon">Coming soon</span>'}</button>
+            </div>`;
+        if (isCard()) {
+            return `${tiles}
+            ${totals()}
+            <p class="note">Card payments are in ${esc(cur)}. You enter your card on the next step, in the card processor's secure form.</p>
+            ${msgBox()}
+            <button class="btn btn-primary" type="button" data-co="toReview">Review order</button>
+            <button class="cancel" type="button" data-co="ship">Back to delivery</button>`;
+        }
+        return `${tiles}
             <span class="label">Your wallet</span>
             ${walletBlock()}
             ${tokenRows()}
@@ -205,6 +226,71 @@ export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, img
             <button class="cancel" type="button" data-co="pay">Back to payment</button>`;
     }
 
+    // Card: the provider's form is drawn into #coCard after render. While paying, only the button and the
+    // message change (no render), so the form and what's typed in it stay put.
+    function viewCardReview() {
+        const total = quote().total;
+        return `${shipSummary()}
+            <div class="side"><div><b>Pay with</b><span>${esc(co.card?.label || 'Card')}</span></div><button class="linkbtn" type="button" data-co="pay">Edit</button></div>
+            ${linesList(cart.lines.map((l) => ({ id: l.id, quantity: l.q, cad: priceOf(l.id) })))}
+            ${totals()}
+            <span class="label">Card details</span>
+            <div class="cardform" id="coCard"><p class="note">Loading the secure card form…</p></div>
+            <div id="coCardMsg">${msgBox()}</div>
+            <button class="btn btn-primary" type="button" data-co="cardpay" id="coCardPay">Pay ${fmt(total)}</button>
+            <p class="note">Your card details go straight to the card processor. ${esc(store.name)} never sees them.</p>
+            <p class="note">Questions about an order: <a href="mailto:${esc(store.contact)}">${esc(store.contact)}</a></p>
+            <button class="cancel" type="button" data-co="pay">Back to payment</button>`;
+    }
+
+    async function showCardForm() {
+        const el = document.getElementById('coCard');
+        try {
+            await card.mount(el);
+            cardShown = true;
+        } catch (err) {
+            el.innerHTML = info('The card form didn\'t load', err?.message || 'Please try again in a moment.', 'bad');
+        }
+    }
+
+    function cardState(busy, msg) {
+        s.busy = busy;
+        const btn = document.getElementById('coCardPay');
+        if (btn) { btn.disabled = busy; btn.textContent = busy ? 'Paying…' : `Pay ${fmt(quote().total)}`; }
+        const box = document.getElementById('coCardMsg');
+        if (box) box.innerHTML = msg ? info(msg.title, msg.text, msg.tone) : '';
+    }
+
+    async function payByCard() {
+        cardState(true, null);
+        try {
+            const r = await card.pay({ items: cart.items(), testCode, shipping: s.shipping, total: quote().total, currency: cur });
+            if (r.status === 'paid') { s.order = r; return finish(); }
+            if (r.pending && r.orderId) {
+                cardState(true, { title: 'Confirming your payment', text: 'Your bank is still approving it. Please keep this page open and don\'t pay again.' });
+                const paid = await waitForCardOrder(r.orderId);
+                if (paid) { s.order = { ...paid, method: 'card' }; return finish(); }
+                return cardState(true, { title: 'Still confirming', text: `We'll email ${s.shipping.email} once it's through. Please don't pay again. Order ${shortId(r.orderId)}.` });
+            }
+            cardState(false, { title: 'Payment not taken', text: r.error || 'Please try again.', tone: 'bad' });
+        } catch (err) {
+            cardState(false, { title: 'Payment not taken', text: err?.message || 'Please try again.', tone: 'bad' });
+        }
+    }
+
+    // A payment the bank is still approving is finished by the server; ask for the order's status for up to a minute
+    async function waitForCardOrder(orderId, tries = 20) {
+        for (let i = 0; i < tries; i++) {
+            await new Promise((r) => setTimeout(r, 3000));
+            try {
+                const o = await api.order(orderId);
+                if (o.status === 'paid') return o;
+                if (o.status === 'payment_failed') return null;
+            } catch { /* try again */ }
+        }
+        return null;
+    }
+
     function viewPaying() {
         const sig = s.signature;
         return `<div class="paybox center">
@@ -220,11 +306,13 @@ export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, img
 
     function viewDone() {
         const o = s.order || {};
-        return `<div class="paybox center ok"><div class="big">Your order is paid</div><span class="note">Order ${esc(shortId(o.orderId))}</span></div>
+        const paidCard = o.card?.last4 ? `<span class="note">Paid by ${esc(o.card.brand ? o.card.brand.replace(/_/g, ' ') : 'card')} ending ${esc(o.card.last4)}</span>` : '';
+        return `<div class="paybox center ok"><div class="big">Your order is paid</div><span class="note">Order ${esc(shortId(o.orderId))}</span>${paidCard}</div>
             ${o.lines ? linesList(o.lines) : ''}
             ${o.totalCad != null ? totals(o) : ''}
             <p class="note">Keep your order number. Questions: <a href="mailto:${esc(store.contact)}">${esc(store.contact)}</a></p>
-            ${s.signature && !demo ? `<a class="btn" href="${esc(co.explorer + s.signature)}" target="_blank" rel="noopener">View the payment on Solscan</a>` : ''}
+            ${s.signature && !demo && !o.card ? `<a class="btn" href="${esc(co.explorer + s.signature)}" target="_blank" rel="noopener">View the payment on Solscan</a>` : ''}
+            ${o.receiptUrl && /^https:\/\//.test(o.receiptUrl) ? `<a class="btn" href="${esc(o.receiptUrl)}" target="_blank" rel="noopener">View your card receipt</a>` : ''}
             <button class="btn btn-primary" type="button" data-close>Back to the shop</button>`;
     }
 
@@ -237,6 +325,7 @@ export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, img
     }
 
     async function loadPricesAndBalances() {
+        if (card && !card.ready) card.load().then((on) => { if (on && s.step === 'pay') render(); });
         if (!s.tokens) {
             try { s.tokens = await api.tokens(); useServerList(s.tokens); s.tokensFailed = false; } catch { s.tokens = null; s.tokensFailed = true; }
         }
@@ -327,7 +416,7 @@ export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, img
 
     function finish() {
         s.busy = false; s.step = 'done';
-        clearPending();
+        if (!isCard()) clearPending();
         cart.clear();
         render();
     }
@@ -353,13 +442,15 @@ export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, img
         if (act === 'cart') return openSheet('cart');
         if (act === 'ship' || act === 'pay') { s.order = null; return go(act); }
         if (act === 'token') { s.token = el.dataset.sym; s.order = null; return render(); }
+        if (act === 'method') { s.method = el.dataset.m === 'card' && card?.ready ? 'card' : 'token'; s.order = null; s.msg = null; return render(); }
         if (act === 'connect') {
             try { await wallet.connect(el.dataset.wallet); s.msg = null; say?.(`${wallet.name} connected`); }
             catch (err) { s.msg = { title: 'Wallet not connected', text: err?.message || 'The wallet did not connect.', tone: 'bad' }; }
             return loadPricesAndBalances().then(render);
         }
         if (act === 'disconnect') { await wallet.disconnect(); s.balances = null; return render(); }
-        if (act === 'toReview') { if (wallet.address) go('review'); return; }
+        if (act === 'toReview') { if (isCard() || wallet.address) go('review'); return; }
+        if (act === 'cardpay') return payByCard();
         if (act === 'order') return placeOrder();
         if (act === 'sign') return signAndPay();
         if (act === 'recheck') return confirmLoop(5);
