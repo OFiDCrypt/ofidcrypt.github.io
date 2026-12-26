@@ -279,23 +279,38 @@
   <!-- Sheets. wallet.js shows each one by setting display to flex and hides it with display none. -->
   <!-- Redeem sheet: two ways to redeem a 13-digit Giddy Key code, both from liquidity/wallet/redeem.js
        (the same module giddys.ca/redeem uses): Redeem sends it to the wallet address through the
-       giddy-key-swaps server; Redeem in Kinnected opens it in the Kinnected app. -->
+       giddy-key-swaps server; Redeem in Kinnected opens it in the Kinnected app.
+       Layout is the swap drawer's (drawer head, leaning fields, hugging button). The card outline shows the code
+       as it is typed and turns to face you when all 13 digits are in (liquidity/wallet/redeem-card.js). -->
   <div class="wsheet" id="redeem-modal" data-close="redeem" role="dialog" aria-modal="true" aria-labelledby="redeemH">
-    <div class="panel">
+    <div class="panel drawer">
       <span class="grab"></span>
-      <h2 id="redeemH">Redeem a Giddy Key code</h2>
+      <h2 class="drawer-head"><span class="drawer-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12M3 12h18M12 8c-2-4-6-3-5 0m5 0c2-4 6-3 5 0"/></svg></span><span id="redeemH">Redeem a gift</span></h2>
+      <p class="lead">Type the 13-digit code from your Giddy's card or gift.</p>
+
+      <!-- The collectible card being redeemed: an outline with a moving edge, the gift in its art window and the code on its plate -->
+      <div class="redeem-card" id="redeemCard" data-state="empty" aria-hidden="true">
+        <span class="rc-top"><b>Giddy's</b><i>Gift</i></span>
+        <span class="rc-art"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12M3 12h18M12 8c-2-4-6-3-5 0m5 0c2-4 6-3 5 0"/></svg></span>
+        <span class="rc-name">Giddy Key</span>
+        <span class="rc-code" id="redeemCardCode"></span>
+      </div>
+
       <form id="redeem-form" class="panel-body">
-        <label class="field">Gift code<input type="text" id="redeem-input" inputmode="numeric" autocomplete="off" placeholder="Enter 13-digit code" maxlength="13" pattern="[0-9]{13}" title="Please enter exactly 13 digits"></label>
-        <label class="field">Wallet address<input type="text" id="wallet-address" autocomplete="off" placeholder="Wallet address"></label>
-        <button type="button" class="textlink" id="manual-address-link" onclick="toggleAddressMode()"><span id="address-mode-text">Use connected wallet</span></button>
+        <label class="field"><span>Gift code</span>
+          <span class="lean lean-field"><input type="text" id="redeem-input" inputmode="numeric" autocomplete="off" placeholder="13-digit code" maxlength="13" pattern="[0-9]{13}" title="Please enter exactly 13 digits"></span>
+        </label>
+        <div class="field"><label for="wallet-address">Send to wallet</label>
+          <span class="hug-row"><span class="hug-box"><input type="text" id="wallet-address" autocomplete="off" placeholder="Wallet address"></span><button type="button" class="lean lean-btn" id="manual-address-link" onclick="toggleAddressMode()"><span id="address-mode-text">Mine</span></button></span>
+        </div>
         <div id="redeem-message" class="msg" role="status"></div>
+        <!-- The reCAPTCHA box, shown only when the server asks for it (liquidity/wallet/redeem.js mountRedeemCheck) -->
         <div id="redeem-check" class="redeem-check" hidden></div>
         <button type="submit" class="btn btn-primary" id="redeem-submit-btn">Redeem</button>
         <button type="button" class="btn" id="redeem-kinnected-btn">Redeem in Kinnected</button>
-        <a href="#" class="textlink" onclick="refreshRedeemModal(); return false;">Start over</a>
       </form>
-      <p class="note">Powered by <a href="https://kinnected-links.com">Kinnected</a></p>
-      <button class="cancel" type="button" onclick="closeModal('redeem')">Cancel</button>
+      <p class="drawer-links"><a href="#" class="textlink" onclick="refreshRedeemModal(); return false;">Start over</a><button class="cancel" type="button" onclick="closeModal('redeem')">Cancel</button></p>
+      <p class="note small">Powered by <a href="https://kinnected-links.com">Kinnected</a></p>
     </div>
   </div>
 
@@ -320,17 +335,17 @@
       <!-- Title row, one line for every pair: a mark, then the title. The mark is the padlock for Lock value (closed) and
            Unlock value (open; its shackle swings as the pair flips) and swap arrows for every other pair.
            The note under it keeps two lines of room, so the sheet never changes height when the pair changes. -->
-      <h2 class="swap-head"><span class="swap-mark" id="swapMark"><svg class="swap-lock" id="swapLock" viewBox="0 0 24 24" aria-hidden="true" hidden><path class="shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M12 15v2"/></svg><svg class="swap-arrows" id="swapArrows" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h16m0 0-3-3m3 3-3 3"/><path d="M18 16H2m0 0 3-3m-3 3 3 3"/></svg></span><span id="swapH">Swap</span></h2>
+      <h2 class="drawer-head"><span class="drawer-mark" id="swapMark"><svg class="swap-lock" id="swapLock" viewBox="0 0 24 24" aria-hidden="true" hidden><path class="shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M12 15v2"/></svg><svg class="swap-arrows" id="swapArrows" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h16m0 0-3-3m3 3-3 3"/><path d="M18 16H2m0 0 3-3m-3 3 3 3"/></svg></span><span id="swapH">Swap</span></h2>
       <p class="lead" id="swapNote"></p>
       <!-- The pair: two coin tiles (each a select under its coin) with the flip button between them.
            A line joins them behind the arrows. -->
       <div class="swap-pair">
-        <label class="swap-token"><img id="swapFromLogo" alt="" width="44" height="44" hidden><span><small>From</small><select id="swapFrom"></select></span></label>
+        <label class="swap-token lean"><img id="swapFromLogo" alt="" width="44" height="44" hidden><span><small>From</small><select id="swapFrom"></select></span></label>
         <button class="swap-flip" id="swapFlip" type="button" aria-label="Swap the two tokens"><svg viewBox="0 0 24 24"><path d="M6 8h16m0 0-3-3m3 3-3 3"/><path d="M18 16H2m0 0 3-3m-3 3 3 3"/></svg></button>
-        <label class="swap-token"><img id="swapToLogo" alt="" width="44" height="44" hidden><span><small>To</small><select id="swapTo"></select></span></label>
+        <label class="swap-token lean"><img id="swapToLogo" alt="" width="44" height="44" hidden><span><small>To</small><select id="swapTo"></select></span></label>
       </div>
       <label class="field"><span>Amount <em id="swapHave"></em></span>
-        <span class="swap-amount"><span class="swap-box"><input id="swapAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></span><button type="button" id="swapMax">Max</button></span>
+        <span class="hug-row"><span class="hug-box"><input id="swapAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></span><button type="button" class="lean lean-btn" id="swapMax">Max</button></span>
       </label>
       <div class="swap-slider">
         <input id="swapRange" type="range" min="0" max="100" step="0.1" value="0" list="swapSnaps" aria-label="Share of your balance">
