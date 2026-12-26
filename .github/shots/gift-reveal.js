@@ -22,38 +22,39 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` }).the
   // ---- stills: the timeline frozen at each beat (Golden Giddy, an Original: gold build-up)
   let { ctx, page } = await phone(browser);
   await page.evaluate(() => window.play('golden-giddy')); await page.waitForTimeout(400);
-  const beats = [[150, '01-dark'], [700, '02-left-spotlight'], [1350, '03-right-spotlight'], [1800, '04-pan-down'], [2500, '05-shaded-card'], [2950, '06-glow-and-beams'], [3380, '07-turn'], [3700, '08-face'], [4120, '09-close-up'], [4700, '10-zoom-out-tiles']];
+  const beats = [[150, '01-dark'], [700, '02-left-spotlight'], [1350, '03-right-spotlight'], [1800, '04-pan-down'], [2500, '05-shaded-card'], [2950, '06-glow-and-beams'], [3380, '07-turn'], [3700, '08-face'],
+    [3920, '09-pan-logo'], [4360, '10-pan-strip-left-pad'], [4620, '11-pan-strip-right-pad'], [4900, '12-pan-picture'], [5300, '13-zoom-out-refocus'], [5750, '14-tiles']];
   for (const [t, name] of beats) { await page.evaluate(ms => window.at(ms), t); await page.waitForTimeout(120); await shot(page, name); }
   await page.close(); await ctx.close();
   // the end, played in real time
   ({ ctx, page } = await phone(browser));
-  await page.evaluate(() => window.play('golden-giddy')); await page.waitForTimeout(6200);
-  await shot(page, '11-end-card-and-message');
+  await page.evaluate(() => window.play('golden-giddy')); await page.waitForTimeout(7200);
+  await shot(page, '15-end-card-and-message');
   await page.close(); await ctx.close();
   // a tap skips to the end
   ({ ctx, page } = await phone(browser));
-  await page.evaluate(() => window.play('laine')); await page.waitForTimeout(1200);
+  await page.evaluate(() => window.play('laine', { isNew: false })); await page.waitForTimeout(1200);
   await page.mouse.click(200, 300); await page.waitForTimeout(900);
-  await shot(page, '12-tap-to-skip-rare');
+  await shot(page, '16-tap-to-skip-already-owned');
   await page.getByRole('button', { name: 'COLLECT' }).click(); await page.waitForTimeout(400);
   note(`COLLECT answered: ${await page.evaluate(() => window.result)}`);
   await page.close(); await ctx.close();
   // small phone and reduced motion
   ({ ctx, page } = await phone(browser, { width: 320, height: 640 }));
-  await page.evaluate(() => window.play('hero-giddy')); await page.waitForTimeout(6200);
-  await shot(page, '13-end-320');
+  await page.evaluate(() => window.play('hero-giddy')); await page.waitForTimeout(7200);
+  await shot(page, '17-end-320');
   note(`320 wider than the screen: ${await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)}`);
   await page.close(); await ctx.close();
   ({ ctx, page } = await phone(browser, { reduced: true }));
   await page.evaluate(() => window.play('golden-giddy')); await page.waitForTimeout(450);
-  await shot(page, '14-reduced-motion-fading');
+  await shot(page, '18-reduced-motion-fading');
   await page.waitForTimeout(1600);
-  await shot(page, '15-reduced-motion-end');
+  await shot(page, '19-reduced-motion-end');
   await page.close(); await ctx.close();
   // ---- the recording, in real time
   ({ ctx, page } = await phone(browser, { video: true }));
   await page.waitForTimeout(300);
-  await page.evaluate(() => window.play('golden-giddy')); await page.waitForTimeout(7500);
+  await page.evaluate(() => window.play('golden-giddy')); await page.waitForTimeout(8500);
   const v = page.video(); await page.close(); await ctx.close();
   if (v) { fs.renameSync(await v.path(), `${OUT}/gift-reveal.webm`); note('ok gift-reveal.webm'); }
   await browser.close();
