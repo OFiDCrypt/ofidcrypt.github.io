@@ -78,7 +78,6 @@ export const PAGES = {
   'pages/concierge.html':          { brand: 'ofidcrypt' },
   'pages/merchant-services.html':  { brand: 'ofidcrypt' },
   'kincommunity.html':             { brand: 'ofidcrypt', current: '/kincommunity.html' },
-  'promote.html':                  { brand: 'ofidcrypt' },
   'promote/client-directory.html': { brand: 'ofidcrypt' },
   'docs/privacy-policy.html':      { brand: 'ofidcrypt', menu: PRIVACY_MENU },
 };
