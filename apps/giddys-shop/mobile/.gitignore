@@ -1,0 +1,4 @@
+node_modules/
+www/
+# ios/ and android/ are committed. Their own .gitignore files leave out the copied pages (public/) and build output.
+# Never commit signing files or keys (tests/mobile.test.js fails if one appears here).

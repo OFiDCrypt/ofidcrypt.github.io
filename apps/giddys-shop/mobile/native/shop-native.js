@@ -1,0 +1,158 @@
+/**
+ * Giddy's Shop inside the iOS and Android apps only (never the website). build-www.js loads it in the <head> of every page it copies,
+ * after Capacitor's runtime and native/platform.js, and before the page's own scripts. The pages themselves are not changed.
+ *
+ * What it does:
+ *   - Links: a link to a page the app carries (shop, wallet, redeem, Cash Wheel -> Points) opens that page inside the app.
+ *     Every other web link, and every page this platform leaves out, opens in the phone's browser (@capacitor/browser).
+ *   - The lower nav: the site's own .tabs bar, with the Cash Wheel button turned into Points, and buttons for pages this
+ *     platform leaves out taken off.
+ *   - Swap and buy/sell (Banxa) never run inside the app: openSwap and openOnOffRampModal open the wallet site in the browser.
+ *   - Apple build: token checkout is off, so Checkout opens the shop on giddys.ca in the browser.
+ *   - Android back button: back a page, or close the app on the first page.
+ *   - A light haptic tap on the lower nav and on Add to cart, and a Share button on each product.
+ *
+ * window.GiddysShopApp comes from native/platform.js (written by build-www.js from native/features.js). If the phone says it is a
+ * different platform than the one the copy was built for, everything optional stays off.
+ */
+(function (root) {
+  'use strict';
+
+  const app = root.GiddysShopApp;
+  const cap = root.Capacitor;
+  if (!app || !cap || !cap.isNativePlatform || !cap.isNativePlatform()) return;   // a plain browser: nothing to do
+
+  const OFF = Object.freeze({ wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false });
+  const features = cap.getPlatform() === app.platform ? app.features : OFF;
+  const plugins = cap.Plugins || {};
+  const WALLET_SITE = 'https://wallet.giddys.ca/';
+  const SHOP_SITE = 'https://shop.giddys.ca/';
+
+  // Pages the app carries, by the addresses the site links to them with. Each maps to its file in www/ and the feature it needs.
+  const PAGES = [
+    { hosts: ['shop.giddys.ca'], paths: ['/', '/index.html', '/shop', '/shop.html'], file: '/shop.html' },
+    { hosts: ['giddys.ca', 'www.giddys.ca'], paths: ['/shop', '/shop.html'], file: '/shop.html' },
+    { hosts: ['wallet.giddys.ca'], paths: ['/', '/index.html'], file: '/wallet.html', needs: 'wallet' },
+    { hosts: ['giddys.ca', 'www.giddys.ca', 'www.ofidcrypt.com'], paths: ['/wallet', '/wallet.html'], file: '/wallet.html', needs: 'wallet' },
+    { hosts: ['giddys.ca', 'www.giddys.ca'], paths: ['/redeem', '/redeem.html'], file: '/redeem.html', needs: 'redeem' },
+    { hosts: ['giddys.ca', 'www.giddys.ca'], paths: ['/cashlinks', '/cashlinks.html'], file: '/points.html' },
+  ];
+  // The app's own address: https://localhost (Android) or capacitor://localhost (iOS). Compared by scheme and host, because
+  // a custom scheme like capacitor: has no origin in the URL standard.
+  const HERE = root.location.protocol + '//' + root.location.host;
+  const where = url => url.protocol + '//' + url.host;
+
+  /** The page the app carries for a link, or null. */
+  function pageOf(url) {
+    if (where(url) === HERE) return PAGES.find(p => p.file === url.pathname) || null;
+    const path = url.pathname.replace(/\/+$/, '') || '/';
+    return PAGES.find(p => p.hosts.includes(url.hostname) && p.paths.includes(path)) || null;
+  }
+
+  /**
+   * Where a link goes in the app: { inApp: '/file.html...' }, { browser: url }, { hidden: true } for a page this platform
+   * leaves out (its links come off; a tap that still reaches one opens the shop site), or null to leave it to the page.
+   */
+  function route(href) {
+    let url;
+    try { url = new URL(href, root.location.href); } catch (e) { return null; }
+    const page = pageOf(url);
+    if (page && page.needs && !features[page.needs]) return { hidden: true, browser: SHOP_SITE };
+    if (where(url) === HERE) return null;
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;   // mailto:, tel: and the like: the phone handles them
+    if (page) return { inApp: page.file + url.search + url.hash };
+    return { browser: url.href };
+  }
+  const isHere = r => !!(r && r.inApp && r.inApp.split(/[?#]/)[0] === root.location.pathname);
+
+  function openInBrowser(url) {
+    if (plugins.Browser) plugins.Browser.open({ url }).catch(() => {});
+  }
+  function tap() {
+    if (plugins.Haptics) plugins.Haptics.impact({ style: 'LIGHT' }).catch(() => {});
+  }
+
+  // Links, including the ones the page adds later: one listener for the whole page, before the page's own.
+  root.document.addEventListener('click', (ev) => {
+    const a = ev.target.closest && ev.target.closest('a[href]');
+    if (!a) return;
+    const r = route(a.getAttribute('href'));
+    if (!r) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (a.closest('.tabs')) tap();
+    if (r.inApp) root.location.assign(r.inApp); else openInBrowser(r.browser);
+  }, true);
+
+  // window.open from a page goes through the same rules.
+  const pageOpen = root.open && root.open.bind(root);
+  root.open = function (href, target, opts) {
+    const r = href ? route(String(href)) : null;
+    if (r && r.inApp) { root.location.assign(r.inApp); return null; }
+    if (r && r.browser) { openInBrowser(r.browser); return null; }
+    return pageOpen ? pageOpen(href, target, opts) : null;
+  };
+
+  // Swap and buy/sell open the wallet site in the browser. The page sets these functions later; whatever it sets is kept aside.
+  function sendToBrowser(name, on) {
+    if (on) return;
+    Object.defineProperty(root, name, {
+      configurable: true,
+      get: () => function () { openInBrowser(WALLET_SITE); },
+      set: () => {},   // the page's own assignment is ignored, so it doesn't fail
+    });
+  }
+  sendToBrowser('openSwap', features.swapInApp);
+  sendToBrowser('openOnOffRampModal', features.banxaInApp);
+
+  function onReady() {
+    const doc = root.document;
+    // Lower nav: Cash Wheel becomes Points; buttons for pages this platform leaves out come off.
+    doc.querySelectorAll('.tabs a[href]').forEach((a) => {
+      if (/\/cashlinks(\.html)?$/.test(a.getAttribute('href'))) {
+        a.setAttribute('href', '/points.html');
+        a.setAttribute('aria-label', 'Points');
+        a.setAttribute('title', 'Points');
+        a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/></svg>';
+      }
+      const r = route(a.getAttribute('href'));
+      if (isHere(r) || (!r && a.getAttribute('href') === root.location.pathname)) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    // Links to pages this platform leaves out (the wallet button, "Redeem a gift" on the Apple build) come off.
+    doc.querySelectorAll('a[href]').forEach((a) => { const r = route(a.getAttribute('href')); if (r && r.hidden) a.remove(); });
+
+    // Apple build: no token checkout in the app. Checkout opens the shop on giddys.ca.
+    const toCheckout = doc.getElementById('toCheckout');
+    if (toCheckout && !features.tokenCheckout) {
+      toCheckout.textContent = 'Check out on giddys.ca';
+      toCheckout.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopImmediatePropagation(); openInBrowser(SHOP_SITE); }, true);
+    }
+
+    // Product sheet: a tap on Add to cart, and a Share button beside it.
+    const add = doc.getElementById('pAdd');
+    if (add) {
+      add.addEventListener('click', tap);
+      if (plugins.Share && !doc.getElementById('pShare')) {
+        const share = doc.createElement('button');
+        share.type = 'button';
+        share.id = 'pShare';
+        share.className = 'btn';
+        share.textContent = 'Share';
+        share.addEventListener('click', () => {
+          const name = (doc.getElementById('pH') || {}).textContent || 'Giddy\u2019s Shop';
+          plugins.Share.share({ title: name, text: name + ' at Giddy\u2019s Shop', url: SHOP_SITE }).catch(() => {});
+        });
+        add.insertAdjacentElement('afterend', share);
+      }
+    }
+  }
+  if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', onReady); else onReady();
+
+  // Android back button: one page back, or close the app from the first page.
+  if (plugins.App && cap.getPlatform() === 'android') {
+    plugins.App.addListener('backButton', ({ canGoBack }) => { if (canGoBack) root.history.back(); else plugins.App.exitApp(); });
+  }
+
+  root.GiddysShopNative = Object.freeze({ route, features });
+})(window);

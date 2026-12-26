@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Giddy's Shop app only: the Points tab, in place of the website's Cash Wheel. build-www.js copies this page into www/,
+       adds the app's scripts to the head and the shop page's own lower nav (.tabs) before </body>. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Points | Giddy's Shop</title>
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/liquidity/tabs.css">
+  <link rel="stylesheet" href="/liquidity/points/liquidity-panel.css">
+  <style>
+    .points-page { max-width: 560px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px 24px; }
+    .points-page h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    .points-page .lead { margin: 0 0 14px; color: var(--ink-soft); }
+    .points-page .note { margin: 14px 0 0; color: var(--ink-muted); font-size: .85rem; }
+    #points { --lq-bg: var(--surface); --lq-card: var(--surface-strong); --lq-fg: var(--ink); --lq-muted: var(--ink-muted);
+      --lq-accent: var(--brand); --lq-line: var(--line); --lq-font: var(--font); }
+  </style>
+</head>
+<body>
+  <main class="points-page">
+    <h1>Giddy's points</h1>
+    <p class="lead">Your Blinko points, level and leaderboards. Link Giddy's Blinko to bring your points here.</p>
+    <div id="points"></div>
+    <p class="note">Points are for fun and unlocks only. They have no cash value and can't be exchanged for money or tokens.</p>
+  </main>
+  <script src="/assets/js/site/servers.js"></script>
+  <script src="/liquidity/points/liquidity-panel.js"></script>
+  <script src="/native/points.js"></script>
+</body>
+</html>

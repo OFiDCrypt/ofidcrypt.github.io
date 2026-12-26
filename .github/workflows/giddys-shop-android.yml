@@ -1,0 +1,75 @@
+# Giddy's Shop app: Android debug build (signed only with Android's standard debug key) and the app's tests.
+# Runs on pull requests that touch the app or the pages it carries, on pushes to the giddys-shop-app branch, and by hand.
+# The signed Play Store bundle comes from Codemagic (codemagic.yaml, giddys-shop-android). Nothing here uploads to a store.
+name: Giddy's Shop Android build
+
+on:
+  pull_request:
+    paths:
+      - 'apps/giddys-shop/**'
+      - 'shop.html'
+      - 'wallet.html'
+      - 'redeem.html'
+      - 'liquidity/**'
+      - '.github/workflows/giddys-shop-android.yml'
+  push:
+    branches: [giddys-shop-app]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: giddys-shop-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: App tests
+        working-directory: apps/giddys-shop/mobile
+        run: node --test tests/app.test.js
+
+      - name: Build the website (the app copies its pages from dist/)
+        run: npm ci && npm run build
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Install Capacitor
+        working-directory: apps/giddys-shop/mobile
+        run: npm ci
+
+      - name: Copy the pages into the Android project
+        working-directory: apps/giddys-shop/mobile
+        run: npm run sync:android
+
+      - name: Build the debug APK
+        working-directory: apps/giddys-shop/mobile/android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Build the release bundle (unsigned here; Codemagic signs it with the upload key)
+        working-directory: apps/giddys-shop/mobile/android
+        run: ./gradlew bundleRelease --no-daemon --stacktrace
+
+      - name: Keep the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: giddys-shop-debug-apk
+          path: apps/giddys-shop/mobile/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14

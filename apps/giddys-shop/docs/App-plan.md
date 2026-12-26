@@ -1,9 +1,9 @@
-# Giddy's Shop app: plan (draft, nothing installed or built yet)
+# Giddy's Shop app: plan
 
 Branch `giddys-shop-app`, made from `redesign` at 3a78ecc on 2026-12-26. Nothing here is live or sent to a store.
 Rules: one app, one codebase, features switched per platform. Same Capacitor pattern as Giddy's Blinko
 (`apps/giddys-blinko/mobile/`) and Trip Sheet (`trip-sheet` repo, `mobile/`). Gold palette unchanged.
-Packages are installed only after Madden says yes.
+Packages: Madden said "Install and build" (Dec 26, 05:12 UTC). Build details: `../mobile/README.md`.
 
 ## App
 - Name: Giddy's Shop. App ID proposed: `ca.giddys.shop` (matches `ca.giddys.blinko`). It can't change after the first upload.
@@ -11,7 +11,10 @@ Packages are installed only after Madden says yes.
 - `build-www.js` copies the built site pages the app needs into `www/` (bundled in the app, not a live web view),
   per platform, and leaves out what that platform hides.
 
-## Tabs (native-style bottom bar)
+## Tabs (the site's own lower nav)
+The app keeps the pages' own lower nav. In the app, Cash Wheel becomes Points, and buttons for pages a platform leaves out come off.
+Checkout is the shop's cart sheet; Redeem is the wallet's Redeem sheet and the Redeem page.
+
 | Tab | Google build | Apple build (until incorporated) |
 |---|---|---|
 | Shop | shop.html | shop.html |
@@ -30,8 +33,9 @@ Packages are installed only after Madden says yes.
 - When OFiDCrypt incorporates, flip the `ios` row and rebuild. Every fix lands in both builds.
 
 ## Shared code (no duplicates)
-- `apps/mobile-shared/` (new): `secure-store.js` (moved from Blinko's `mobile/native/`, Blinko then imports it) and
-  the tab bar. Blinko keeps working the same; that move is its own small pull request.
+- The tab bar is the site's own `.tabs` nav, not a second one.
+- Points uses the engine's panel, copied once into `liquidity/points/` for any page to use.
+- `native/secure-kv.js` is a general key store for the panel; Blinko's `secure-store.js` is built for Blinko's engine host and stays.
 
 ## Packages (all already used in Blinko or Trip Sheet, same versions)
 - `@capacitor/core`, `@capacitor/cli`, `@capacitor/android`, `@capacitor/ios` (^9.2)

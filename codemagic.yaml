@@ -95,3 +95,92 @@ workflows:
         credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
         track: internal
         submit_as_draft: true
+
+  # Giddy's Shop for iPhone and iPad: the Apple build (wallet, Redeem and token checkout off: apps/giddys-shop/mobile/native/features.js).
+  # Started by hand. Before the first build: create the App Store Connect record with bundle id ca.giddys.shop, and put its Apple ID below.
+  # It uses the same App Store Connect key as Blinko ("Giddys Blinko ASC"); rename here if you add a separate one.
+  giddys-shop-ios:
+    name: Giddy's Shop iOS (TestFlight)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Giddys Blinko ASC
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: ca.giddys.shop
+      vars:
+        APP_DIR: apps/giddys-shop/mobile
+        XCODE_PROJECT: apps/giddys-shop/mobile/ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+        APP_STORE_APPLE_ID: "0"   # replace with the app's Apple ID once the App Store Connect record exists
+      node: 24
+      xcode: latest
+    scripts:
+      - name: App tests
+        script: cd "$APP_DIR" && node --test tests/app.test.js
+      - name: Build the website (the app copies its pages from dist/)
+        script: npm ci && npm run build
+      - name: Install Capacitor
+        script: cd "$APP_DIR" && npm ci
+      - name: Copy the pages into the iOS project
+        script: cd "$APP_DIR" && npm run sync:ios
+      - name: Signing profiles
+        script: xcode-project use-profiles --project "$XCODE_PROJECT"
+      - name: Build the .ipa
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          BUILD_NUMBER=$((LATEST + 1))
+          echo "TestFlight build number $BUILD_NUMBER"
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME" \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  # Giddy's Shop for Android: a signed release bundle (.aab) sent to Google Play's internal testing track as a DRAFT. Started by hand.
+  # Set up once in Codemagic: an Android keystore for this app (its own upload key), reference "giddys_shop_upload". The Play
+  # service account key (group "google_play") is the same one Blinko uses, once it has access to Giddy's Shop in Play Console.
+  giddys-shop-android:
+    name: Giddy's Shop Android (signed .aab)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      android_signing:
+        - giddys_shop_upload
+      groups:
+        - google_play
+      node: 24
+      java: 21
+      vars:
+        APP_DIR: apps/giddys-shop/mobile
+    scripts:
+      - name: App tests
+        script: cd "$APP_DIR" && node --test tests/app.test.js
+      - name: Build the website (the app copies its pages from dist/)
+        script: npm ci && npm run build
+      - name: Install Capacitor
+        script: cd "$APP_DIR" && npm ci
+      - name: Copy the pages into the Android project
+        script: cd "$APP_DIR" && npm run sync:android
+      - name: Android SDK location
+        script: echo "sdk.dir=$ANDROID_SDK_ROOT" > "$APP_DIR/android/local.properties"
+      - name: Build the signed release bundle
+        script: cd "$APP_DIR/android" && ./gradlew bundleRelease --no-daemon --stacktrace
+      - name: Check the bundle is signed with the upload key
+        script: |
+          AAB=$(ls "$APP_DIR"/android/app/build/outputs/bundle/release/*.aab)
+          jarsigner -verify "$AAB" | grep -q "jar verified" && echo "signed: $AAB"
+    artifacts:
+      - apps/giddys-shop/mobile/android/app/build/outputs/bundle/release/*.aab
+    publishing:
+      google_play:
+        credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true
