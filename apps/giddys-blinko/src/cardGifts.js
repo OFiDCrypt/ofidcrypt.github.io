@@ -53,7 +53,7 @@
       const name = String(gift.name || 'A card');
       const spec = { title: WORDS.title, lead: WORDS.from, imageUrl: pictureOf(gift), alt: `${name} card`, name, body: String(gift.message || ''), ok: WORDS.ok, cancel: WORDS.later };
       const reveal = GB.GiftReveal && (GB.CONFIG.gifts || {}).reveal === true && typeof document !== 'undefined';
-      const yes = reveal ? await GB.GiftReveal.show(Object.assign({ face: spec.imageUrl, name, message: spec.body, from: WORDS.from, isNew: gift.isNew !== false, ok: spec.ok, later: spec.cancel, settings: settingsNow() }, revealLook(gift)))
+      const yes = reveal ? await GB.GiftReveal.show(Object.assign({ face: spec.imageUrl, name, message: spec.body, from: WORDS.from, isNew: gift.isNew !== false, ok: spec.ok, later: spec.cancel, settings: settingsNow(), voice: (GB.CONFIG.gifts || {}).voice || null }, revealLook(gift)))
         : typeof ui.gift === 'function' ? await ui.gift(spec) : await ui.confirm({ title: `${WORDS.title}: ${name.toUpperCase()}`, body: spec.body, ok: spec.ok, cancel: spec.cancel });
       if (!yes) return 'later';
       let r;
