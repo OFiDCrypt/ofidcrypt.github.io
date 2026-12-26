@@ -7,6 +7,8 @@
 <script src="src/config.js"></script><script src="src/core/motion.js"></script><script src="src/giftReveal.js"></script><script src="src/cardGifts.js"></script>
 <script>
   const MSG = "Merry Christmas, discocar! 🎄\nThanks for playing Giddy's Blinko this year. Here's a Golden Giddy for your collection.\nLove, Giddy and the OFiD Crew";
+  // stills: freeze() stops the reveal's own timer, so the end never runs while the frames are taken
+  window.freeze = () => { window.setTimeout = () => 0; };
   window.play = (card, extra) => {
     const look = GBlinko.CardGifts.revealLook({ card });
     const face = GBlinko.CardGifts.pictureOf({ card });
