@@ -103,10 +103,7 @@
     .og-pair figure { flex: 0 0 100%; margin: 0; padding-inline: 20px; scroll-snap-align: center; }
     .og-pair img { opacity: 0; transition: opacity 420ms ease; }   /* fades in once loaded, never pops */
     .og-pair img.is-in { opacity: 1; }
-    .og-dots { display: flex; justify-content: center; gap: 6px; }   /* the shop gallery's dots, as buttons */
-    .og-dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
-    .og-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: background 200ms ease; }
-    .og-dots button[aria-current="true"]::before { background: #ffd23a; }
+    #og-dots { --dot-on: #ffd23a; margin-top: 0; }   /* shared .row-dots look (core.css), gold for the Originals */
     .og-pair button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; transition: transform 220ms ease;
       filter: drop-shadow(0 16px 34px rgba(245, 197, 66, 0.26)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45)); }
     @media (hover: hover) { .og-pair button:hover { transform: translateY(-4px); } }
@@ -253,7 +250,7 @@
               <figure><button type="button" data-view="/media/giddys/collectibles/originals/golden-giddy.webp" data-alt="Golden Giddy, an Original card"><span class="og-sheen"><img src="/media/giddys/collectibles/originals/golden-giddy.webp" alt="Golden Giddy, an Original card, front" width="750" height="1050" loading="lazy"></span></button><figcaption>Golden Giddy</figcaption></figure>
               <figure><button type="button" class="og-back" data-view="/media/giddys/collectibles/originals/originals-back.webp" data-alt="The Originals card back"><span class="og-sheen"><img src="/media/giddys/collectibles/originals/originals-back.webp" alt="The gold Originals card back" width="750" height="1050" loading="lazy"></span></button><figcaption>The Originals back</figcaption></figure>
             </div>
-            <div class="og-dots" id="og-dots"><button type="button" aria-label="Golden Giddy" aria-current="true"></button><button type="button" aria-label="The Originals back" aria-current="false"></button></div>
+            <div class="row-dots" id="og-dots"><button type="button" aria-label="Golden Giddy" aria-current="true"></button><button type="button" aria-label="The Originals back" aria-current="false"></button></div>
             </div>
           </div>
           <div class="og-real" id="real-one" aria-live="polite">

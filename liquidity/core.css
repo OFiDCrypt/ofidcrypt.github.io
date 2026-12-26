@@ -186,9 +186,20 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 /* Sideways rows a mouse can drag (liquidity/drag-scroll.js): a grab hand, and no snapping while the row follows the mouse */
 @media (hover: hover) and (pointer: fine) {
   [data-drag-row] { cursor: grab; }
-  [data-drag-row].is-dragging { cursor: grabbing; scroll-snap-type: none; }
+  [data-drag-row].is-dragging { cursor: grabbing; }
   [data-drag-row].is-dragging * { pointer-events: none; }
 }
+[data-drag-row].is-dragging, [data-drag-row].is-gliding { scroll-snap-type: none; }   /* snapping waits until the row has glided to its card */
+/* The side of a row that still has more fades out (data-edge-fade) */
+[data-edge-fade].more-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+[data-edge-fade].more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px); mask-image: linear-gradient(90deg, transparent, #000 56px); }
+[data-edge-fade].more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); }
+/* Dots under a sideways row: the lit one shows where you are; --dot-on sets its colour (the shop gallery's dots, as buttons) */
+.row-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+.row-dots[hidden] { display: none; }
+.row-dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.row-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: background 200ms ease; }
+.row-dots button[aria-current="true"]::before { background: var(--dot-on, var(--brand-strong)); }
 .card + .partners { margin-top: 14px; }
 .card-top img.app-icon { border-radius: 14px; object-fit: contain; }
 
