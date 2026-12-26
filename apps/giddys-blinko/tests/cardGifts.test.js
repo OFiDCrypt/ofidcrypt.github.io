@@ -158,5 +158,6 @@ test('reveal sounds: every effect is a sound Blinko already has, in timeline ord
   assert.equal(S.cues(P, { reduced: true }).length, 1, 'the calm version only has the fanfare');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(html.indexOf('src/giftRevealSound.js') < html.indexOf('src/giftReveal.js'));
-  assert.ok(fs.existsSync(path.join(root, GB.CONFIG.gifts.voice)), 'the voice clip is in the app');
+  const voice = (fs.readFileSync(path.join(root, 'src/config.js'), 'utf8').match(/voice: '([^']+)'/) || [])[1];   // the tests turn CONFIG.gifts off, so read the file
+  assert.ok(voice && fs.existsSync(path.join(root, voice)), 'the voice clip in config.js is in the app');
 });
