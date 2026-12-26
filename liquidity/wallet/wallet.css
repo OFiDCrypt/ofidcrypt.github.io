@@ -402,7 +402,8 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 /* Redeem form rows. Labels take giddys.ca/redeem's look: small caps in the brand colour. */
 #redeem-modal .field > span, #redeem-modal .field > label { color: var(--brand-strong); }
 #redeem-input { font: 700 19px/1 var(--font); letter-spacing: 0.18em; text-align: center; }
-#wallet-address { font-size: 14px; letter-spacing: 0; text-overflow: ellipsis; }
+/* 16px at least: a phone (iPhone Safari) zooms the whole page in when a field's text is smaller, and stays zoomed */
+#wallet-address { font-size: 16px; letter-spacing: 0; text-overflow: ellipsis; }
 /* The reCAPTCHA box is core.css's .captcha-box, shown only when the server asks for it (liquidity/wallet/redeem.js) */
 #redeem-modal .note.small { margin-top: -6px; }
 

@@ -235,9 +235,12 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .key-type b { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0 18%, rgba(255, 255, 255, 0) 46%), linear-gradient(var(--support), var(--support)); }
 .key-type i { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0 18%, rgba(255, 255, 255, 0) 46%), linear-gradient(var(--accent), var(--accent)); }
 
-/* reCAPTCHA holder: as wide as the buttons, with their corners and edge, in the box's own colour (brand.css
-   --captcha-bg), with Google's fixed 304px box centred in it. Pages render the box with theme --captcha-theme. */
-.captcha-box:not([hidden]) { display: grid; place-items: center; width: 100%; min-height: 94px; padding: 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--captcha-bg, transparent); overflow: hidden; }
+/* reCAPTCHA holder: as wide as the buttons, with their 14px corners and 2px edge, filled with the box's own colour
+   (brand.css --captcha-bg) so Google's fixed 304px box sits in it as one piece. Pages render the box with theme
+   --captcha-theme. Google's box draws its own 1px border and shadow, which a phone can show as a light edge on the
+   right and bottom; the clip trims that 1px off every side and rounds it, leaving only the box's inside. */
+.captcha-box:not([hidden]) { display: grid; place-items: center; width: 100%; min-height: 92px; padding: 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--captcha-bg, transparent); overflow: hidden; }
+.captcha-box iframe { display: block; clip-path: inset(1px round 3px); }
 
 /* Motion: content rises in gently once, nothing loops but the hero art */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity 420ms ease, transform 420ms ease; }

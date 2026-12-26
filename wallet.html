@@ -299,11 +299,10 @@
       </div>
 
       <form id="redeem-form" class="panel-body">
-        <label class="field"><span>Gift code</span>
-          <span class="lean lean-field"><input type="text" id="redeem-input" inputmode="numeric" autocomplete="off" placeholder="13-digit code" maxlength="13" pattern="[0-9]{13}" title="Please enter exactly 13 digits"></span>
-        </label>
-        <div class="field"><label for="wallet-address">Send to wallet</label>
-          <span class="hug-row"><span class="hug-box"><input type="text" id="wallet-address" autocomplete="off" placeholder="Wallet address"></span><button type="button" class="lean lean-btn" id="manual-address-link" onclick="toggleAddressMode()"><span id="address-mode-text">Mine</span></button></span>
+        <!-- The card above names the code, so its box has no label on screen (aria-label keeps it named for screen readers) -->
+        <span class="lean lean-field"><input type="text" id="redeem-input" inputmode="numeric" autocomplete="off" placeholder="13-digit code" maxlength="13" pattern="[0-9]{13}" title="Please enter exactly 13 digits" aria-label="Gift code"></span>
+        <div class="field"><label for="wallet-address">Your wallet address</label>
+          <span class="hug-row"><span class="hug-box"><input type="text" id="wallet-address" autocomplete="off"></span><button type="button" class="lean lean-btn" id="manual-address-link" onclick="toggleAddressMode()"><span id="address-mode-text">Mine</span></button></span>
         </div>
         <div id="redeem-message" class="msg" role="status"></div>
         <!-- The reCAPTCHA box, shown only when the server asks for it (liquidity/wallet/redeem.js mountRedeemCheck) -->
