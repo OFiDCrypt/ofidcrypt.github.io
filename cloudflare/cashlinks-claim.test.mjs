@@ -136,6 +136,62 @@ await ok('GET on the endpoint: 405', async () => {
   assert.equal((await claim.onRequest()).status, 405);
 });
 
+// The links kept in the points engine (security review, Dec 26): the engine checks the answer and holds the link.
+const ENGINE = { ENGINE_URL: 'https://engine.test' };
+const ENGINE_LINK = 'https://kinnected-links.com/x/pay.html?id=engine';
+const engineStandIn = ({ on = true, ids = ['giddy'], claim: answer = { ok: true, link: ENGINE_LINK }, status = 200, down = false } = {}) => {
+  const calls = [];
+  const fetcher = async (url, init = {}) => {
+    calls.push({ url: String(url), body: String(url).includes('/v1/') && init.body ? JSON.parse(init.body) : null });
+    if (down) throw new Error('down');
+    if (String(url).endsWith('/v1/cashlinks/status')) return new Response(JSON.stringify({ on, ids }), { status: 200 });
+    if (String(url).endsWith('/v1/cashlinks/claim')) return new Response(JSON.stringify(answer), { status });
+    if (String(url).startsWith('https://www.google.com/')) return new Response(JSON.stringify(good()), { status: 200 });
+    return new Response('{}', { status: 404 });
+  };
+  return { calls, fetcher };
+};
+const postEngine = async (body, env, stand) => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = stand.fetcher;
+  try {
+    const request = new Request('https://giddys.ca/api/cashlinks/claim', { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.9' }, body: JSON.stringify(body) });
+    const res = await claim.onRequestPost({ request, env: { ASSETS, ...env } });
+    return { status: res.status, body: await res.json() };
+  } finally { globalThis.fetch = realFetch; }
+};
+
+await ok('engine holds the card: the answer goes to the engine once, and its link comes back', async () => {
+  const stand = engineStandIn();
+  const r = await postEngine({ id: 'giddy', token: 'tok' }, { ...SECRET, ...ENGINE }, stand);
+  assert.equal(r.status, 200); assert.equal(r.body.link, ENGINE_LINK);
+  assert.ok(!stand.calls.some(c => c.url.startsWith('https://www.google.com/')), 'the answer is not spent here');
+  const sent = stand.calls.find(c => c.url.endsWith('/v1/cashlinks/claim')).body;
+  assert.deepEqual(sent, { id: 'giddy', token: 'tok', remoteip: '203.0.113.9' });
+});
+await ok('engine refuses: no link, and a plain message', async () => {
+  for (const [code, status] of [['failed_check', 403], ['wrong_site', 403], ['no_link', 404], ['check_unavailable', 502], ['not_set_up', 503], ['no_answer', 400]]) {
+    const r = await postEngine({ id: 'giddy', token: 'tok' }, ENGINE, engineStandIn({ claim: { error: { code } }, status }));
+    assert.equal(r.status, status, code); assert.equal(r.body.link, undefined); assert.equal(r.body.ok, false);
+  }
+  const odd = await postEngine({ id: 'giddy', token: 'tok' }, ENGINE, engineStandIn({ claim: { ok: true, link: 'javascript:alert(1)' } }));
+  assert.equal(odd.status, 403); assert.equal(odd.body.link, undefined);
+});
+await ok('engine not answering claims yet, or not holding this card: the file and the check here, as before', async () => {
+  for (const stand of [engineStandIn({ on: false }), engineStandIn({ ids: ['expb'] })]) {
+    const r = await postEngine({ id: 'giddy', token: 'tok' }, { ...SECRET, ...ENGINE }, stand);
+    assert.equal(r.status, 200); assert.equal(r.body.link, 'https://kinnected-links.com/x/pay.html?id=2');
+    assert.ok(!stand.calls.some(c => c.url.endsWith('/v1/cashlinks/claim')), 'the engine is not asked to claim');
+    assert.ok(stand.calls.some(c => c.url.startsWith('https://www.google.com/')), 'the answer is checked here');
+  }
+});
+await ok('engine status helper reads only on, ids and this card', async () => {
+  assert.equal(await claim.engineHas('giddy', {}, engineStandIn().fetcher), false);   // no ENGINE_URL
+  assert.equal(await claim.engineHas('giddy', ENGINE, engineStandIn().fetcher), true);
+  assert.equal(await claim.engineHas('giddy', ENGINE, engineStandIn({ on: false }).fetcher), false);
+  assert.equal(await claim.engineHas('giddy', ENGINE, engineStandIn({ down: true }).fetcher), false);
+});
+
 // The middleware: the public file has no links, on every domain.
 const get = async (address, method = 'GET') => {
   const request = new Request(address, { method });

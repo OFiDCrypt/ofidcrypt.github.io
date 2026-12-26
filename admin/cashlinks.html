@@ -106,7 +106,8 @@
 
     <div class="card">
       <div class="section-header"><span>🚀</span> Push to GitHub</div>
-      <p class="note"><strong>Live cash links never go in this file.</strong> cashlinks-data.json is public: anyone can read it on GitHub and on www.ofidcrypt.com. Use it only for test or inactive links until the links move to private storage.</p>
+      <p class="note"><strong>Cash links are kept private.</strong> Submit saves each card's Cash Link to the points engine (behind this page's sign-in) and the rest of the card (ticker, title, picture) to the public cashlinks-data.json on GitHub, with no links in it. The cash links page then gets a link only after a visitor's reCAPTCHA is checked. Until RECAPTCHA_SECRET is set on the points engine in Railway, the links also stay in the file, so the page keeps working.</p>
+      <p class="note" id="engine-note"></p>
       <div class="github-grid">
         <div><label for="owner">Owner</label><input id="owner" type="text" value="OFiDCrypt"></div>
         <div><label for="repo">Repo</label><input id="repo" type="text" value="ofidcrypt.github.io"></div>
@@ -129,7 +130,7 @@
     </div>
   </div>
 
-  <!-- Updater script: the old page's script, except that Submit saves to the branch in the box (redesign) and to cloudflare-domains, never to main. -->
+  <!-- Updater script: the old page's script, except that Submit saves the links to the points engine (functions/admin/api/cashlinks) and the cards to the branch in the box (redesign) and to cloudflare-domains, never to main. -->
   <script>
         // Who can open this page: Cloudflare Access on admin.giddys.ca (your email only), checked again by functions/_middleware.js.
         // The old in-page password is gone; clear any copy a browser still keeps from it.
@@ -138,6 +139,26 @@
 
         let tokensData = [];
         let dataLoaded = false;
+        // The links themselves live in the points engine (security review, Dec 26): functions/admin/api/cashlinks passes these on.
+        let engineReady = false;   // true once the engine has answered this page
+        let claimsHere = false;    // true when the engine answers claims (RECAPTCHA_SECRET set on Railway)
+        async function engineCall(method, body) {
+            const res = await fetch('/admin/api/cashlinks', {
+                method, credentials: 'same-origin',
+                headers: method === 'GET' ? {} : { 'Content-Type': 'application/json', 'X-Cashlinks-Panel': '1' },
+                body: body ? JSON.stringify(body) : undefined
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error((data.error && data.error.message) || data.error || ('HTTP ' + res.status));
+            return data;
+        }
+        function showEngineNote() {
+            const el = document.getElementById('engine-note');
+            if (!el) return;
+            el.textContent = !engineReady ? 'The points engine has not answered yet: press Load Live.'
+                : claimsHere ? 'The points engine answers claims. Submit takes the links out of the public file.'
+                : 'The points engine keeps the links, but RECAPTCHA_SECRET is not set there yet, so the links also stay in the public file for now.';
+        }
 
         // 3. RENDER LOGIC
         function renderTokens() {
@@ -270,10 +291,23 @@
                 if (!res.ok) throw new Error('Failed to fetch');
 
                 tokensData = await res.json();
+                // Each card's link comes from the points engine; a link still in the file is shown until the first Submit moves it.
+                let engineMsg = '';
+                try {
+                    const kept = await engineCall('GET');
+                    engineReady = true;
+                    claimsHere = !!kept.claimsHere;
+                    const links = kept.links || {};
+                    tokensData = tokensData.map(t => ({ ...t, cashLink: links[t.id] || t.cashLink || '' }));
+                } catch (e) {
+                    engineReady = false;
+                    engineMsg = ' The points engine did not answer (' + e.message + '), so Submit is off until it does.';
+                }
                 dataLoaded = true;
                 updateAddButtonState();
                 renderTokens();
-                showStatus('✅ Latest data pulled from GitHub', 'success');
+                showEngineNote();
+                showStatus(engineMsg ? '⚠️ Cards pulled from GitHub.' + engineMsg : '✅ Latest cards and links loaded', engineMsg ? 'error' : 'success');
             } catch (e) {
                 showStatus('❌ Error loading live file', 'error');
             }
@@ -369,11 +403,26 @@
 
             if (branch === ARCHIVE_BRANCH) return showStatus('❌ main is the archive of the old site and is not saved to. Use redesign.', 'error');
 
-            // Both branches carry the new site, so both get the new site's links (tokens page sections).
-            const targets = [{ branch, list: forNewSite(tokensData) }];
-            if (branch !== SITE_BRANCH) targets.push({ branch: SITE_BRANCH, list: forNewSite(tokensData) });
+            if (!dataLoaded || !engineReady) return showStatus('❌ Press Load Live first, so the links in the points engine are loaded.', 'error');
 
-            showStatus('⏳ Communicating with GitHub...', '');
+            // 1. The links go to the points engine first. If that fails, nothing is saved anywhere.
+            const links = {};
+            for (const t of tokensData) if (t.cashLink) links[t.id] = t.cashLink;
+            showStatus('⏳ Saving the links to the points engine...', '');
+            try {
+                const kept = await engineCall('POST', { links });
+                claimsHere = !!kept.claimsHere;
+                showEngineNote();
+            } catch (e) {
+                return showStatus('❌ The links were not saved: ' + e.message + '. Nothing was changed.', 'error');
+            }
+
+            // 2. The cards go to GitHub. Both branches carry the new site, so both get the new site's links (tokens page sections).
+            //    Once the engine answers claims, the public file carries no cash links.
+            const forFile = claimsHere ? tokensData.map(({ cashLink, ...rest }) => rest) : tokensData;
+            const targets = [{ branch, list: forNewSite(forFile) }];
+            if (branch !== SITE_BRANCH) targets.push({ branch: SITE_BRANCH, list: forNewSite(forFile) });
+            showStatus('⏳ Links saved. Communicating with GitHub...', '');
             const saved = [], failed = [];
             for (const t of targets) {
                 try {
@@ -382,7 +431,8 @@
                     failed.push(t.branch);
                 }
             }
-            if (!failed.length) showStatus(`✅ SUCCESS! Content pushed to GitHub (${saved.join(' and ')}).`, 'success');
+            const where = claimsHere ? 'Links saved to the points engine only' : 'Links saved to the points engine, and kept in the file until RECAPTCHA_SECRET is set';
+            if (!failed.length) showStatus(`✅ SUCCESS! ${where}; cards pushed to GitHub (${saved.join(' and ')}).`, 'success');
             else if (saved.length) showStatus(`⚠️ Saved to ${saved.join(' and ')}, but not to ${failed.join(' and ')}. Check your token can write to that branch, then press Submit again.`, 'error');
             else showStatus('❌ Push failed. Check your token permissions.', 'error');
         }
@@ -398,6 +448,7 @@
             loadConfig();
             renderTokens();
             updateAddButtonState();
+            showEngineNote();
         };
     </script>
   <script src="/liquidity/core.js"></script>
