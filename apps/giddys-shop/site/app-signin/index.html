@@ -40,7 +40,7 @@
   var q = new URLSearchParams(location.search), keep = new URLSearchParams();
   ['privy_oauth_code', 'privy_oauth_state', 'privy_oauth_provider', 'privy_oauth_error'].forEach(function (k) {
     var v = q.get(k);
-    if (v && /^[A-Za-z0-9._~\-]{1,512}$/.test(v)) keep.set(k, v);   // only Privy's own values, nothing else from the address
+    if (v && /^[\x21-\x7e]{1,2048}$/.test(v)) keep.set(k, v);   // only Privy's own values (re-encoded), nothing else from the address
   });
   try { history.replaceState(null, '', location.pathname); } catch (e) { /* fine */ }
   var a = document.getElementById('open');
