@@ -45,7 +45,6 @@ android {
     signingConfigs {
         if (uploadKey.storeFile) {
             release {
-            if (uploadKey.storeFile) signingConfig signingConfigs.release
                 storeFile file(uploadKey.storeFile)
                 storePassword uploadKey.storePassword
                 keyAlias uploadKey.keyAlias
@@ -55,6 +54,7 @@ android {
     }
     buildTypes {
         release {
+            if (uploadKey.storeFile) signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
