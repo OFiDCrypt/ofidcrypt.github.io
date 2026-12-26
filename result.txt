@@ -1,0 +1,27 @@
+ok 01-dark
+ok 02-left-spotlight
+ok 03-right-spotlight
+ok 04-pan-down
+ok 05-shaded-card
+ok 06-glow-and-beams
+ok 07-turn
+ok 08-face
+ok 09-pan-logo
+ok 09b-bloom-between-close-ups
+ok 10-pan-strip-left-pad
+ok 10b-glide-between-pads
+ok 11-pan-strip-right-pad
+ok 12-pan-picture
+ok 13-zoom-out-refocus
+ok 14-tiles
+ok 15-end-card-and-message
+ok 15b-end-peel-hint-lifted
+ok 15c-end-peel-hint-springs-back
+ok 16-tap-to-skip-already-owned
+COLLECT answered: true
+ok 17-end-320
+320 wider than the screen: false
+ok 18-reduced-motion-fading
+ok 19-reduced-motion-end
+ok 673 frames at 60 fps
+ok sound: game sounds with the voice, and the game sounds alone780,1688,60/1,673
