@@ -130,6 +130,9 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 @keyframes scrim-out { to { opacity: 0; } }
 @keyframes sheet-in { from { transform: translateY(104%); } }
 @keyframes sheet-out { to { transform: translateY(104%); } }
+/* A sheet scrolls inside itself, never the page behind. A drag on the grab bar is always the swipe to close (wallet-page.js). */
+.panel { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.grab { cursor: grab; touch-action: none; padding-block: 2px; }
 .panel-body { display: grid; gap: 14px; }
 .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); justify-self: center; }
 .panel h2 { font-size: 22px; }
@@ -391,13 +394,9 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 
 /* Redeem form rows. Labels take giddys.ca/redeem's look: small caps in the brand colour. */
 #redeem-modal .field > span, #redeem-modal .field > label { color: var(--brand-strong); }
-#redeemH { font-size: 25px; padding-bottom: 2px; }
 #redeem-input { font: 700 19px/1 var(--font); letter-spacing: 0.18em; text-align: center; }
 #wallet-address { font-size: 14px; letter-spacing: 0; text-overflow: ellipsis; }
-/* The reCAPTCHA box, shown only when the server asks for it (liquidity/wallet/redeem.js). Google's box is a fixed 304px,
-   so it sits centred in a holder as wide as the buttons, with their corners and edge. #222 is Google's dark box colour,
-   so the holder and the box read as one. */
-.redeem-check:not([hidden]) { display: grid; place-items: center; min-height: 94px; padding: 8px; border-radius: 12px; border: 1px solid var(--line); background: #222; overflow: hidden; }
+/* The reCAPTCHA box is core.css's .captcha-box, shown only when the server asks for it (liquidity/wallet/redeem.js) */
 #redeem-modal .note.small { margin-top: -6px; }
 
 @media (prefers-reduced-motion: reduce) {

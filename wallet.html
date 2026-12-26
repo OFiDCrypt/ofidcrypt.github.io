@@ -285,7 +285,7 @@
   <div class="wsheet" id="redeem-modal" data-close="redeem" role="dialog" aria-modal="true" aria-labelledby="redeemH">
     <div class="panel drawer">
       <span class="grab"></span>
-      <h2 class="drawer-head"><span class="drawer-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12M3 12h18M12 8c-2-4-6-3-5 0m5 0c2-4 6-3 5 0"/></svg></span><span id="redeemH" class="key-type">Redeem a gift</span></h2>
+      <h2 class="drawer-head"><span class="drawer-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12M3 12h18M12 8c-2-4-6-3-5 0m5 0c2-4 6-3 5 0"/></svg></span><span id="redeemH">Redeem a gift</span></h2>
       <p class="lead">Type the 13-digit code from your Giddy's card or gift.</p>
 
       <!-- The collectible card being redeemed: an outline with a moving edge, the gift in its art window and the code on its plate -->
@@ -306,7 +306,7 @@
         </div>
         <div id="redeem-message" class="msg" role="status"></div>
         <!-- The reCAPTCHA box, shown only when the server asks for it (liquidity/wallet/redeem.js mountRedeemCheck) -->
-        <div id="redeem-check" class="redeem-check" hidden></div>
+        <div id="redeem-check" class="redeem-check captcha-box" hidden></div>
         <button type="submit" class="btn btn-primary" id="redeem-submit-btn">Redeem</button>
         <button type="button" class="btn" id="redeem-kinnected-btn">Redeem in Kinnected</button>
       </form>

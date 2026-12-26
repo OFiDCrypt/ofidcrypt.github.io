@@ -71,7 +71,7 @@
 
     /* reCAPTCHA and the links under it */
     #recaptcha-links-section { display: grid; justify-items: center; gap: 14px; margin-top: 28px; scroll-margin-top: 90px; }
-    #recaptchaForLinks { min-height: 78px; }
+    #recaptchaForLinks { max-width: 560px; } /* the holder itself is core.css .captcha-box */
     .under-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
     /* Token directory modal (opened by the wheel's mystery sector and "Return to token") */
@@ -156,7 +156,7 @@
         <div id="cashlinks-container"></div>
 
         <div id="recaptcha-links-section">
-          <div id="recaptchaForLinks" class="g-recaptcha" data-sitekey="6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa"></div>
+          <div id="recaptchaForLinks" class="g-recaptcha captcha-box" data-sitekey="6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa"></div>
           <div class="under-links">
             <a class="btn" href="javascript:void(0);" onclick="openModal('token-directory')">Return to Token</a>
             <a class="btn" href="/pages/kinnected.html">Learn More</a>

@@ -40,7 +40,7 @@
     #btn { margin-top: 18px; text-transform: uppercase; letter-spacing: 0.04em; }
     #btn:disabled { opacity: 0.75; cursor: progress; transform: none; }
     #kinnected-btn { margin-top: 10px; }
-    .redeem-check { margin-top: 16px; min-height: 78px; }
+    .redeem-check { margin-top: 16px; } /* the holder itself is core.css .captcha-box */
 
     /* Note under the buttons (redeem-page.js sets "msg error" or "msg ok") */
     .msg { margin-top: 18px; padding: 14px 16px; border-radius: 14px; font-size: 14px; word-break: break-word; }
@@ -117,7 +117,7 @@
           <label class="field-label" for="wallet">Destination wallet</label>
           <input type="text" id="wallet" placeholder="Paste your Solana wallet address" class="input-field" autocomplete="off" spellcheck="false">
 
-          <div id="redeem-check" class="redeem-check" hidden></div>
+          <div id="redeem-check" class="redeem-check captcha-box" hidden></div>
           <button id="btn" type="submit" class="btn btn-primary btn-lg">Redeem now</button>
           <button id="kinnected-btn" type="button" class="btn btn-lg">Redeem in Kinnected</button>
 

@@ -65,7 +65,7 @@ await ok('a box that cannot load still counts as required, so no try goes withou
 await ok('both redeem pages show the box and send its answer', async () => {
   const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
   for (const [html, js] of [['redeem.html', 'liquidity/wallet/redeem-page.js'], ['wallet.html', 'assets/js/webapp/wallet.js']]) {
-    assert.match(read(html), /<div id="redeem-check" class="redeem-check" hidden><\/div>/, html);
+    assert.match(read(html), /<div id="redeem-check" class="redeem-check[^"]*" hidden><\/div>/, html);
     const src = read(js);
     assert.match(src, /mountRedeemCheck\(document\.getElementById\('redeem-check'\)\)/, js);
     assert.match(src, /captchaToken: box\.token\(\)/, js);
