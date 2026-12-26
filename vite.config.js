@@ -69,6 +69,7 @@ export default defineConfig(({ command }) => {
                         overwrite: true,
                         ignore: [
                             'js/webapp/wallet.js',
+                            'js/webapp/wallet/**',   // wallet.js's parts, bundled into it
                             'js/webapp/shop.js'
                         ]
                     },
