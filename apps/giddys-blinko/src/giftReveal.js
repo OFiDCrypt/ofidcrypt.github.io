@@ -6,8 +6,9 @@
  *
  *   1. dark stage                     5. the lights flicker, the card comes out of the shade
  *   2. top left spotlight switches on 6. the card turns over with a lift, a burst of sparks and gold rays
- *   3. top right spotlight on          7. a quick close-up on the picture, then a fast zoom out to the whole card,
- *   4. the camera zooms out and pans      with the NEW CARD! letter tiles and the holo strip's light pass
+ *   3. top right spotlight on          7. three quick close-ups, each panning left to right, cut with a flash and speed lines
+ *   4. the camera zooms out and pans      (Madden, Dec 26): the Giddy's logo at the top, the bottom of the card, then the picture;
+ *                                         a fast zoom out, the card pulls back into focus, with the NEW CARD! tiles and the holo light
  *      down to the card, face down     8. the end: a push in on the card and the gift message, with COLLECT and LATER
  *      and shaded behind the lights
  *
@@ -16,8 +17,9 @@
  * it is a moment before they see it (gold for an Original, purple for rare, teal for uncommon, silver-blue for common).
  *
  * A tap during 1 to 7 skips to the end. "Motion effects" off in Settings or the phone's reduce-motion setting (GB.Motion) plays a calm
- * version: the lights fade up, the card cross-fades from its back to its face, then the end. The stickers are the game's own: the NEW CARD!
- * letter tiles of the round's reveal (view/newCardStrip.js, drawn here in the same navy foam) and the holo strip's light (view/holoStrip.js).
+ * version: the lights fade up, the card cross-fades from its back to its face, then the end. The NEW CARD! letter tiles of the round's reveal
+ * (view/newCardStrip.js, drawn here in the same navy foam) show only for a card not in the player's collection yet (isNew), and the holo
+ * strip gets its light pass (view/holoStrip.js).
  *
  *   GB.GiftReveal.show({ face, back, name, message, from, isNew, holoY, rarity, ok, later, reduced }) -> Promise<boolean>  true on COLLECT
  *   GB.GiftReveal.PLAN   the timeline (ms from the start), the one place to change the pacing
@@ -34,9 +36,11 @@
     panDown: { at: 1250, ms: 1050 },    // from up in the lights, down to the card
     flicker: { at: 2350, ms: 650 },     // the lights flicker and the card comes out of the shade
     turn: { at: 3000, ms: 800 },        // the card turns over; sparks at the halfway point
-    closeUp: { at: 3850, ms: 300 },     // a quick push in on the picture
-    zoomOut: { at: 4250, ms: 380 },     // and a fast zoom out to the whole card, tiles and holo light
-    end: { at: 4900, ms: 650 },         // the card and the message, with the buttons
+    panLogo: { at: 3850, ms: 420 },     // close up, left to right across the Giddy's logo at the top of the card
+    panBottom: { at: 4300, ms: 380 },   // a flash, then the strip panel's sticker pads: the left one, a whip, the right one
+    panPicture: { at: 4710, ms: 420 },  // a flash, then across the picture
+    zoomOut: { at: 5160, ms: 380 },     // a fast zoom out to the whole card, which pulls back into focus; tiles and holo light
+    end: { at: 5800, ms: 650 },         // the card and the message, with the buttons
   });
   const CALM = Object.freeze({ lights: { at: 0, ms: 500 }, face: { at: 400, ms: 500 }, end: { at: 900, ms: 400 } });
   const NAVY = '#1b1437', GOLD = '#f5c242', PINK = '#d6249f', INK = '#fff', MUTED = '#b9add9';
@@ -82,6 +86,8 @@
 .gr-btns button{flex:1;min-height:50px;border-radius:999px;border:3px solid ${GOLD};font:800 16px system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .gr-btns .later{background:transparent;color:${GOLD}}.gr-btns .collect{background:${PINK};color:#fff}
 .gr-btns button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.gr-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.gr-lines{position:absolute;inset:-20%;background:repeating-conic-gradient(rgba(255,255,255,.55) 0 .6deg,rgba(255,255,255,0) .6deg 7deg);-webkit-mask:radial-gradient(circle,transparent 0 34%,#000 70%);mask:radial-gradient(circle,transparent 0 34%,#000 70%);opacity:0;pointer-events:none}
 .gr-skip{position:absolute;right:14px;bottom:max(14px,env(safe-area-inset-bottom));color:${MUTED};font-size:12px;opacity:.7;pointer-events:none}
 `;
 
@@ -138,16 +144,19 @@
     const later = el('button', 'later', btns, o.later || 'LATER'); later.type = 'button';
     const collect = el('button', 'collect', btns, o.ok || 'COLLECT'); collect.type = 'button';
     const pool = el('div', 'gr-pool', camera);
+    const lines = el('div', 'gr-lines', stage), flash = el('div', 'gr-flash', stage);   // speed lines and the flash between close-ups (outside the camera)
     const hint = reduced ? null : el('div', 'gr-skip', stage, 'Tap to skip');
     doc.body.appendChild(stage);
     // the floor light sits under the card wherever the layout put it, and the close-up aims at its picture (the upper part of the face).
     // The camera is scaled while this is measured, so the card's place is worked back to the unscaled layout.
-    let picY = 0.32;
+    let picY = 0.32, cardBox = { x: 0.2, y: 0.17, w: 0.6, h: 0.4 };   // the card's place on the unscaled screen, as fractions of it
     try {
       const r = card.getBoundingClientRect(), s0 = reduced ? 1 : 1.9;
       const top = r.top / s0, h = r.height / s0;
       stage.style.setProperty('--gr-floor', `${Math.round(top + h + 6)}px`);
       picY = Math.min(0.6, Math.max(0.15, (top + h * 0.38) / vh));
+      const left = (r.left - vw / 2) / s0 + vw / 2;   // the camera scales from the top middle
+      cardBox = { x: left / vw, y: top / vh, w: (r.width / s0) / vw, h: h / vh };
     } catch (e) { /* no layout: the defaults */ }
 
     // ---- the timeline ----
@@ -191,9 +200,30 @@
         anim(run, s, [{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.3)` }], { at: half + (i % 4) * 25, ms: 700, ease: 'cubic-bezier(.1,.7,.3,1)' });
       });
       // a quick close-up on the picture, then a fast zoom out to the whole card
-      const pic = `translateY(${Math.round((0.5 - 2.5 * picY) * 100)}%) scale(2.5)`;   // the card's picture in the middle of the screen
-      anim(run, camera, [{ transform: 'translateY(-4%) scale(1.08)' }, { transform: pic }], { ...P.closeUp, ease: 'cubic-bezier(.6,0,.4,1)' });
-      anim(run, camera, [{ transform: pic }, { transform: 'translateY(-4%) scale(1.08)' }], { ...P.zoomOut, ease: 'cubic-bezier(.2,.9,.25,1.15)' });
+      // Three close-ups, each a pan from left to right across one part of the card. aim(fx, fy, s): the camera transform that puts the point
+      // fx, fy of the card (0..1 across and down it) in the middle of the screen at scale s (it scales from the top middle of the screen).
+      const aim = (fx, fy, sc) => {
+        const px = cardBox.x + fx * cardBox.w, py = cardBox.y + fy * cardBox.h;
+        return `translate(${((-sc * (px - 0.5)) * 100).toFixed(1)}%, ${((0.5 - sc * py) * 100).toFixed(1)}%) scale(${sc})`;
+      };
+      // The bottom one is the strip panel's sticker pads (Madden, Dec 26): a close look at the left pad (the round badge), then a whip
+      // across to the right pad (the box), holding a moment on each.
+      const strip = Math.min(0.95, ((Number(o.holoY) || 924) + 34) / ART.h);
+      const pans = [
+        [P.panLogo, 3.4, [[0, 0.22, 0.09], [1, 0.78, 0.09]]],
+        [P.panBottom, 3.6, [[0, 0.12, strip], [0.42, 0.17, strip], [0.68, 0.84, strip], [1, 0.88, strip]]],
+        [P.panPicture, 2.9, [[0, 0.22, 0.42], [1, 0.78, 0.42]]],
+      ];   // [step, zoom, [[when, across, down], ...]]
+      pans.forEach(([step, sc, path], i) => {
+        anim(run, camera, path.map(([offset, fx, fy]) => ({ offset, transform: aim(fx, fy, sc) })), { ...step, ease: i === 1 ? 'linear' : 'cubic-bezier(.3,.6,.4,1)' });
+        anim(run, lines, [{ opacity: 0 }, { opacity: 0.7, offset: 0.15 }, { opacity: 0.25 }], { ...step, ease: 'linear' });
+        if (i) anim(run, flash, [{ opacity: 0.9 }, { opacity: 0 }], { at: step.at, ms: 140, ease: 'ease-out' });   // the cut between close-ups
+      });
+      anim(run, flash, [{ opacity: 0.9 }, { opacity: 0 }], { at: P.panLogo.at, ms: 140, ease: 'ease-out' });
+      anim(run, lines, [{ opacity: 0.6 }, { opacity: 0 }], { at: P.zoomOut.at, ms: 260, ease: 'ease-out' });
+      anim(run, camera, [{ transform: aim(0.78, 0.42, 2.9) }, { transform: 'translateY(-4%) scale(1.08)' }], { ...P.zoomOut, ease: 'cubic-bezier(.2,.9,.25,1.15)' });
+      // refocus: the face comes back from a blur, like a lens pulling sharp (the blur is on the picture, never on the turning card)
+      anim(run, face, [{ filter: 'blur(7px)' }, { filter: 'blur(7px)', offset: 0.3 }, { filter: 'blur(1.5px)', offset: 0.7 }, { filter: 'blur(0)' }], { at: P.zoomOut.at, ms: 620, ease: 'ease-out' });
       anim(run, holo.firstChild, [{ left: '-60%' }, { left: '130%' }], { at: P.zoomOut.at + 150, ms: 900, ease: 'ease-in-out' });
       anim(run, nameEl, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { at: P.zoomOut.at + 150, ms: 300 });
       if (tiles) {
