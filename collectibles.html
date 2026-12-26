@@ -93,14 +93,24 @@
     .originals ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
     .originals li { padding-left: 26px; position: relative; color: var(--ink-soft); }
     .originals li::before { content: "\2605"; position: absolute; left: 0; color: #ffd23a; }
-    /* The two cards stacked, each shown whole: no frame or ring over the card, and corners rounded to the card's own (56 px of 750 wide). */
-    .og-pair { display: grid; gap: 30px; width: min(100%, 320px); margin-inline: auto; }
-    .og-pair figure { margin: 0; }
+    /* The two cards one at a time in a sideways scroller (swipe, trackpad, the dots or arrow keys), each shown whole: no frame or ring
+       over the card, and corners rounded to the card's own (56 px of 750 wide). The padding keeps each card's glow inside the scroller. */
+    .og-pair { display: flex; width: min(100%, 360px); margin-inline: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+      overscroll-behavior-x: contain; padding-block: 8px 44px; margin-block: -8px -34px; }
+    .og-pair::-webkit-scrollbar { display: none; }
+    .og-pair figure { flex: 0 0 100%; margin: 0; padding-inline: 20px; scroll-snap-align: center; }
+    .og-pair img { opacity: 0; transition: opacity 420ms ease; }   /* fades in once loaded, never pops */
+    .og-pair img.is-in { opacity: 1; }
+    .og-dots { display: flex; justify-content: center; gap: 6px; }   /* the shop gallery's dots, as buttons */
+    .og-dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+    .og-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: background 200ms ease; }
+    .og-dots button[aria-current="true"]::before { background: #ffd23a; }
     .og-pair button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; transition: transform 220ms ease;
       filter: drop-shadow(0 16px 34px rgba(245, 197, 66, 0.26)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45)); }
     @media (hover: hover) { .og-pair button:hover { transform: translateY(-4px); } }
     .og-pair button:focus-visible { outline: 2px solid #ffd23a; outline-offset: 6px; border-radius: 7.5% / 5.4%; }
     .og-pair img { display: block; width: 100%; height: auto; }
+    @media (prefers-reduced-motion: reduce) { .og-pair { scroll-behavior: auto; } .og-pair img { transition: none; } }
     .og-pair figcaption { text-align: center; font-size: 15px; font-weight: 700; color: var(--ink-soft); margin-top: 12px; }
     .og-sheen { position: relative; display: block; overflow: hidden; border-radius: 7.5% / 5.4%; }
     .og-sheen::after { content: ""; position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 40%, rgba(255, 248, 220, 0.5) 50%, transparent 60%); transform: translateX(-120%); animation: og-sheen 3.2s ease-in-out infinite; pointer-events: none; }
@@ -210,7 +220,7 @@
         </div>
         <div>
           <span class="badge badge-live">Holo cards</span>
-          <h1>Collect the <span class="highlight">Giddy's cards</span>.</h1>
+          <h1>Collect the Giddy's cards.</h1>
           <p class="lede">Every card has its own power and defense, a holo strip and a rarity. Catch them in Giddy's Blinko and build your set.</p>
           <nav class="jump" id="jump" aria-label="The card sets"></nav>
         </div>
@@ -236,9 +246,12 @@
               </ul>
               <p>The first Original is Golden Giddy. More are on the way.</p>
             </div>
-            <div class="og-pair">
+            <div>
+            <div class="og-pair" id="og-pair" tabindex="0" aria-label="Golden Giddy and the Originals back, one at a time">
               <figure><button type="button" data-view="/media/giddys/collectibles/originals/golden-giddy.webp" data-alt="Golden Giddy, an Original card"><span class="og-sheen"><img src="/media/giddys/collectibles/originals/golden-giddy.webp" alt="Golden Giddy, an Original card, front" width="750" height="1050" loading="lazy"></span></button><figcaption>Golden Giddy</figcaption></figure>
               <figure><button type="button" class="og-back" data-view="/media/giddys/collectibles/originals/originals-back.webp" data-alt="The Originals card back"><span class="og-sheen"><img src="/media/giddys/collectibles/originals/originals-back.webp" alt="The gold Originals card back" width="750" height="1050" loading="lazy"></span></button><figcaption>The Originals back</figcaption></figure>
+            </div>
+            <div class="og-dots" id="og-dots"><button type="button" aria-label="Golden Giddy" aria-current="true"></button><button type="button" aria-label="The Originals back" aria-current="false"></button></div>
             </div>
           </div>
           <div class="og-real" id="real-one" aria-live="polite">
@@ -367,6 +380,18 @@
   </footer>
 
   <script src="/liquidity/core.js"></script>
+  <script>
+    /* Originals scroller: fade the two cards in as they load, keep the dots on the card in view, and let a dot scroll to its card. */
+    {
+      const pair = document.getElementById("og-pair"), dots = [...document.getElementById("og-dots").children], cards = [...pair.children];
+      pair.querySelectorAll("img").forEach(img => { if (img.complete && img.naturalWidth) img.classList.add("is-in"); else img.addEventListener("load", () => img.classList.add("is-in"), { once: true }); });
+      const now = () => Math.round(pair.scrollLeft / pair.clientWidth);
+      pair.addEventListener("scroll", () => { const i = now(); dots.forEach((d, k) => d.setAttribute("aria-current", String(k === i))); }, { passive: true });
+      const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+      dots.forEach((d, k) => d.addEventListener("click", () => pair.scrollTo({ left: k * pair.clientWidth, behavior: smooth })));
+      pair.addEventListener("keydown", e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!k) return; e.preventDefault(); const i = Math.max(0, Math.min(cards.length - 1, now() + k)); dots[i].click(); });
+    }
+  </script>
   <script src="/assets/js/site/servers.js"></script>
   <script>
     /* Golden Giddy test copies: ?copy=<mint>&n=<copy number>&of=<copies> (from the ? on Golden Giddy in Blinko) opens the panel and reads that
