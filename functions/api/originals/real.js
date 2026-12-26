@@ -22,9 +22,9 @@ async function call(method, params, fetcher) {
   for (const rpc of RPCS) {
     try {
       const res = await fetcher(rpc, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
-      if (!res.ok) throw new Error('rpc ' + res.status);
+      if (!res.ok) throw new Error(new URL(rpc).host + ' ' + res.status);
       const j = await res.json();
-      if (j.error) throw new Error(j.error.message || 'rpc error');
+      if (j.error) throw new Error(new URL(rpc).host + ' ' + (j.error.message || 'rpc error'));
       return j.result;
     } catch (e) { last = e; }   // the next node
   }
@@ -55,6 +55,6 @@ export async function onRequestGet() {
     const [holder, name] = await Promise.all([holderOf(), nameOf().catch(() => null)]);
     return json(200, { network: 'mainnet', mint: REAL.mint, holder, name });
   } catch (e) {
-    return json(502, { error: 'unreachable' });
+    return json(502, { error: 'unreachable', reason: String(e && e.message || e).slice(0, 120) });   // which node said what, no secrets here
   }
 }
