@@ -11,6 +11,7 @@
 import { ofidWallet } from '../wallet/ofid-wallet.js';
 import { createSwapSheet } from '../../../liquidity/wallet/swap-sheet.js'; // the one swap sheet (amount box + snapping slider)
 import { redeemToWallet, kinnectedRedeemUrl, isGiftCode, mountRedeemCheck } from '../../../liquidity/wallet/redeem.js'; // one redeem module for the wallet and giddys.ca/redeem
+import { createRedeemCard } from '../../../liquidity/wallet/redeem-card.js'; // the Redeem sheet's card, which shows the code as it is typed
 import { state, COMMUNITY_TOKENS, WALLET_TOKENS } from './wallet/state.js';
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
 import { buyFromExchange, buyToken, buyWithUSDC, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
@@ -657,6 +658,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ====================== REDEEM FORM ======================
     const redeemForm = document.getElementById('redeem-form');
+    const redeemCard = document.getElementById('redeemCard');
+    if (redeemCard) createRedeemCard({ card: redeemCard, plate: document.getElementById('redeemCardCode'), input: document.getElementById('redeem-input') });
 
     if (redeemForm) {
         // The reCAPTCHA box in the redeem sheet, shown only when the server asks for it (redeem.js mountRedeemCheck)
@@ -737,7 +740,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             const mainBtn = document.getElementById('redeem-submit-btn');
             if (mainBtn) {
-                mainBtn.textContent = 'REDEEM';
+                mainBtn.textContent = 'Redeem';
                 mainBtn.disabled = false;
                 mainBtn.classList.remove('success', 'failure');
             }

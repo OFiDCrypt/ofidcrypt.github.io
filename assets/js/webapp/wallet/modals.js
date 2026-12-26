@@ -65,14 +65,17 @@ export function resetRedeemForm() {
     const msg = document.getElementById('redeem-message');
     const btn = document.getElementById('redeem-submit-btn');
 
-    if (input) input.value = '';
+    if (input) {
+        input.value = '';
+        input.dispatchEvent(new Event('input')); // the card on the sheet empties its plate too
+    }
     if (msg) {
         msg.textContent = '';
         msg.style.color = '';
     }
     if (btn) {
         btn.classList.remove('success', 'failure');
-        btn.textContent = 'REDEEM';
+        btn.textContent = 'Redeem';
         btn.disabled = false;
     }
 }
@@ -110,11 +113,9 @@ export function updateAddressModeUI(isLocked) {
     const link = document.getElementById('manual-address-link');
     if (!link) return;
 
-    if (isLocked) {
-        link.innerHTML = `✏️ <span>Use different address</span>`;
-    } else {
-        link.innerHTML = `➕ <span>Use connected wallet</span>`;
-    }
+    // The leaning button beside the address: Edit unlocks the field for another address, Mine puts the connected wallet back
+    link.textContent = isLocked ? 'Edit' : 'Mine';
+    link.setAttribute('aria-label', isLocked ? 'Use a different address' : 'Use my connected wallet');
 }
 
 window.toggleAddressMode = function () {

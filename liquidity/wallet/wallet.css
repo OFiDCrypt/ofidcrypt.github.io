@@ -209,25 +209,54 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 
 /* ===== Drawer look (after Trip Sheet's drawers): solid panel, 2px edge, small caps labels, leaning outlines ===== */
 .panel.drawer { border-width: 2px; background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 10%, var(--surface-strong)), var(--surface-strong) 42%); box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.5); }
-.panel.drawer .field > span, .swap-token small { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
+.panel.drawer .field > span, .panel.drawer .field > label, .swap-token small { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
 .panel.drawer .field em { text-transform: none; letter-spacing: 0; }
 
+/* ===== Drawer pieces, shared by every drawer sheet (swap, redeem) =====
+   --ctl is the one height for a row's controls, so boxes, buttons and tiles line up. */
+.panel.drawer { --ctl: 52px; }
+.panel.drawer img[hidden] { display: none; } /* core.css makes every img a block, so [hidden] needs saying */
+
+/* Title row, always one line: a 24px mark, then the title (cut with … if it ever runs long) */
+.drawer-head { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.drawer-head > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.drawer-mark { flex: none; display: grid; width: 24px; height: 24px; }
+.drawer-mark svg { grid-area: 1 / 1; width: 24px; height: 24px; overflow: visible; fill: none; stroke: var(--brand-strong); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.drawer-mark svg[hidden] { display: none; }
+
+/* Leaning square: a 2px outline leaning 8deg behind a tile, field or button (the outline leans, the content stays upright) */
+.lean { position: relative; isolation: isolate; }
+.lean::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border: 2px solid var(--line); border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 4%, var(--surface-strong)); transform: skewX(-8deg); transition: border-color 200ms ease, transform 120ms ease;
+}
+.lean:focus-within::before, .lean:hover::before, .lean:focus-visible::before { border-color: var(--brand); }
+.lean:active::before { transform: skewX(-8deg) scale(0.98); }
+/* A leaning field: the input sits clear of the leaning ends */
+.lean-field { display: block; height: var(--ctl); }
+.lean-field input { position: absolute; inset: 2px 10px; width: auto; height: auto; min-height: 0; padding: 0 6px; border: 0; background: transparent; font-variant-numeric: tabular-nums; }
+.lean-field input:focus { outline: 0; }
+/* A leaning button (Max, Mine) */
+.lean-btn { height: var(--ctl); min-height: 0; padding: 0 20px; border: 0; background: none; color: var(--brand-strong); font: 800 14px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+.lean-btn::before { background: color-mix(in srgb, var(--brand) 14%, var(--surface-strong)); }
+.lean-btn:active::before { transform: skewX(-8deg) scale(0.97); }
+
+/* Primary button in a drawer: the liquid gradient, at the row height */
+.panel.drawer .btn-primary { min-height: var(--ctl); background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--accent) 70%, var(--brand))); font-weight: 800; }
+.panel.drawer .btn-primary:disabled { opacity: 0.5; cursor: default; }
+.panel.drawer .btn:not(.btn-primary) { min-height: var(--ctl); }
+.drawer-links { display: flex; justify-content: center; align-items: center; gap: 18px; }
+.drawer-links .cancel { padding: 4px; font-size: 14px; }
+
 /* ===== Swap sheet (liquidity/wallet/swap-sheet.js) ===== */
-/* Title row, one line for every pair: the mark (padlock for Lock and Unlock value, swap arrows otherwise) then the title.
-   Open, the padlock's shackle lifts and swings off its left post. The note keeps two lines of room. */
-.swap-head { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-.swap-head #swapH { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.swap-mark { flex: none; display: grid; width: 24px; height: 24px; }
-.swap-mark svg { grid-area: 1 / 1; width: 24px; height: 24px; overflow: visible; fill: none; stroke: var(--brand-strong); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.swap-mark svg[hidden] { display: none; }
+/* The mark is the padlock for Lock and Unlock value (open, its shackle lifts and swings off its left post) and
+   swap arrows otherwise. The note keeps two lines of room so the sheet never changes height. */
 #swap-sheet #swapNote { min-height: calc(2 * 1.5em); line-height: 1.5; }
 .swap-lock rect { fill: color-mix(in srgb, var(--brand) 30%, transparent); }
 .swap-lock .shackle { transform-box: view-box; transform-origin: 16px 11px; transition: transform 420ms cubic-bezier(.3, 1.4, .5, 1); }
 .swap-lock[data-state="open"] .shackle { transform: translateY(-3px) rotate(28deg); }
 .swap-lock[data-state="open"] { stroke: var(--accent); }
 
-/* One height for every control on a row, so the amount box, Max and the coin tiles line up */
-#swap-sheet { --swap-ctl: 52px; --swap-tilt: 0.1405; } /* tilt is tan(8deg), the lean of every leaning square here */
 .field em { font-style: normal; font-weight: 500; color: var(--ink-muted); margin-left: 6px; }
 
 /* The pair: From tile, flip button, To tile, joined by a line that stops at the arrows. */
@@ -239,16 +268,11 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
   mask-image: linear-gradient(90deg, #000 calc(50% - 22px), transparent calc(50% - 22px), transparent calc(50% + 22px), #000 calc(50% + 22px));
 }
 
-/* A coin tile: the coin, then a small caps From or To over the token's select. The outline leans like Trip Sheet's buttons. */
-.swap-token { position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 10px 12px 10px 14px; cursor: pointer; }
-.swap-token::before {
-  content: ""; position: absolute; inset: 0 4px; z-index: -1; border: 2px solid var(--line); border-radius: 14px;
-  background: color-mix(in srgb, var(--ink) 4%, var(--surface-strong)); transform: skewX(-8deg); transition: border-color 200ms ease, transform 120ms ease;
-}
+/* A coin tile (.lean): the coin, then a small caps From or To over the token's select. */
+.swap-token { display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 10px 12px 10px 14px; cursor: pointer; }
+.swap-token::before { inset: 0 4px; }
+.swap-token:hover::before { border-color: var(--line); }
 .swap-token:focus-within::before { border-color: var(--brand); }
-.swap-token:active::before { transform: skewX(-8deg) scale(0.98); }
-/* The coins stay hidden until swap-sheet.js sets the pair's pictures (core.css makes every img a block, so [hidden] needs saying) */
-#swap-sheet img[hidden] { display: none; }
 #swap-sheet img[data-shape="case"] { border-radius: 16%; } /* square case pictures (SOL, USDC) keep their corners */
 .swap-token img { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 35%, transparent), 0 6px 18px color-mix(in srgb, var(--brand) 45%, transparent); }
 .swap-token > span { display: grid; gap: 2px; flex: 1; }
@@ -270,41 +294,34 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
   25% { filter: drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 9px var(--brand)); color: var(--accent); }
 }
 
-/* Amount row: the box keeps a straight left side; its right end leans and wraps around Max's rounded corners
+/* Hug row (.hug-row, .hug-box, then a .lean-btn): the box keeps a straight left side; its right end leans and wraps around Max's rounded corners
    like a puzzle piece, with the same 4px gap along the curves as along the straight edge.
    The two layers are the 2px edge (::before) and the fill (::after); their right ends are masks made by
    hugmask.py in the task notes from the control height (52px), Max's 14px corners, the 4px gap and the 8deg lean. */
-.swap-amount { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
-.swap-box { position: relative; isolation: isolate; height: var(--swap-ctl); }
-.swap-box::before, .swap-box::after {
+.hug-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+.hug-box { position: relative; isolation: isolate; height: var(--ctl); }
+.hug-box::before, .hug-box::after {
   content: ""; position: absolute; left: 0; right: -15px; top: 0; bottom: 0; z-index: -1; pointer-events: none;
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
-.swap-box::before {
+.hug-box::before {
   border-radius: 14px 0 0 14px; background: var(--line); transition: background 200ms ease;
   -webkit-mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 52' preserveAspectRatio='none'%3E%3Cpath d='M0.00 0.00 L27.34 0.00 L25.60 1.40 L24.17 2.80 L22.97 4.20 L21.95 5.60 L21.09 7.00 L20.37 8.40 L19.77 9.80 L19.30 11.20 L18.94 12.60 L18.69 14.00 L15.31 38.00 L15.31 38.00 L15.17 39.40 L15.14 40.80 L15.22 42.20 L15.42 43.60 L15.75 45.00 L16.21 46.40 L16.84 47.80 L17.65 49.20 L18.69 50.60 L20.03 52.00 L0.00 52.00 Z'/%3E%3C/svg%3E"); mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 52' preserveAspectRatio='none'%3E%3Cpath d='M0.00 0.00 L27.34 0.00 L25.60 1.40 L24.17 2.80 L22.97 4.20 L21.95 5.60 L21.09 7.00 L20.37 8.40 L19.77 9.80 L19.30 11.20 L18.94 12.60 L18.69 14.00 L15.31 38.00 L15.31 38.00 L15.17 39.40 L15.14 40.80 L15.22 42.20 L15.42 43.60 L15.75 45.00 L16.21 46.40 L16.84 47.80 L17.65 49.20 L18.69 50.60 L20.03 52.00 L0.00 52.00 Z'/%3E%3C/svg%3E");
   -webkit-mask-size: calc(100% - 32px) 100%, 32px 100%; mask-size: calc(100% - 32px) 100%, 32px 100%;
   -webkit-mask-position: left top, right top; mask-position: left top, right top;
 }
-.swap-box::after {
+.hug-box::after {
   left: 2px; top: 2px; bottom: 2px; border-radius: 12px 0 0 12px; background: color-mix(in srgb, var(--ink) 4%, var(--surface-strong));
   -webkit-mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 32 48' preserveAspectRatio='none'%3E%3Cpath d='M0.00 2.00 L22.37 2.00 L21.37 3.20 L20.49 4.40 L19.72 5.60 L19.04 6.80 L18.45 8.00 L17.95 9.20 L17.52 10.40 L17.17 11.60 L16.89 12.80 L16.69 14.00 L13.31 38.00 L13.31 38.00 L13.18 39.20 L13.12 40.40 L13.13 41.60 L13.22 42.80 L13.39 44.00 L13.64 45.20 L13.98 46.40 L14.42 47.60 L14.96 48.80 L15.63 50.00 L0.00 50.00 Z'/%3E%3C/svg%3E"); mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 32 48' preserveAspectRatio='none'%3E%3Cpath d='M0.00 2.00 L22.37 2.00 L21.37 3.20 L20.49 4.40 L19.72 5.60 L19.04 6.80 L18.45 8.00 L17.95 9.20 L17.52 10.40 L17.17 11.60 L16.89 12.80 L16.69 14.00 L13.31 38.00 L13.31 38.00 L13.18 39.20 L13.12 40.40 L13.13 41.60 L13.22 42.80 L13.39 44.00 L13.64 45.20 L13.98 46.40 L14.42 47.60 L14.96 48.80 L15.63 50.00 L0.00 50.00 Z'/%3E%3C/svg%3E");
   -webkit-mask-size: calc(100% - 32px) 100%, 32px 100%; mask-size: calc(100% - 32px) 100%, 32px 100%;
   -webkit-mask-position: left top, right top; mask-position: left top, right top;
 }
-.swap-box:focus-within::before { background: var(--brand); }
-.swap-box input {
+.hug-box:focus-within::before { background: var(--brand); }
+.hug-box input {
   position: absolute; inset: 2px 20px 2px 2px; width: auto; height: auto; min-height: 0; padding: 0 0 0 14px; border: 0; border-radius: 12px 0 0 12px;
   background: transparent; font-variant-numeric: tabular-nums;
 }
-.swap-box input:focus { outline: 0; }
-.swap-amount button { position: relative; isolation: isolate; height: var(--swap-ctl); min-height: 0; padding: 0 20px; border: 0; background: none; color: var(--brand-strong); font: 800 14px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
-.swap-amount button::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; border: 2px solid var(--line); border-radius: 14px;
-  background: color-mix(in srgb, var(--brand) 14%, var(--surface-strong)); transform: skewX(-8deg); transition: border-color 200ms ease, transform 120ms ease;
-}
-.swap-amount button:hover::before, .swap-amount button:focus-visible::before { border-color: var(--brand); }
-.swap-amount button:active::before { transform: skewX(-8deg) scale(0.97); }
+.hug-box input:focus { outline: 0; }
 
 /* Slider that snaps to 0/25/50/75/100%: the filled part is a liquid gradient */
 .swap-slider { display: grid; gap: 6px; }
@@ -323,10 +340,62 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .swap-sum img { width: 20px; height: 20px; }
 #swapMsg:empty { display: none; }
 #swapMsg[data-tone="bad"] { color: #f87171; }
-#swap-sheet .btn-primary { min-height: var(--swap-ctl); background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--accent) 70%, var(--brand))); font-weight: 800; }
-#swap-sheet .btn-primary:disabled { opacity: 0.5; cursor: default; }
 
-@media (prefers-reduced-motion: reduce) { .swap-flip path { animation: none; } .swap-lock .shackle { transition: none; } }
+/* ===== Redeem sheet: the collectible card being redeemed (liquidity/wallet/redeem-card.js) =====
+   A card outline (5:7, like Giddy's cards) with a light running round its edge. The code fills its plate as it is
+   typed; with all 13 digits in (data-state="full") the edge turns solid, the gift lights up and the card turns flat. */
+@property --rc-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.redeem-card {
+  --rc-w: 132px; position: relative; isolation: isolate; justify-self: center; width: var(--rc-w); aspect-ratio: 5 / 7;
+  display: grid; grid-template-rows: auto 1fr auto auto; gap: 6px; padding: 10px 10px 12px; cursor: text;
+  border-radius: 12px; background: color-mix(in srgb, var(--ink) 3%, var(--surface-strong));
+  transform: perspective(700px) rotateY(-14deg) rotateX(5deg); transition: transform 520ms cubic-bezier(.2, .9, .3, 1.2);
+}
+/* The edge: a dim 2px outline, plus a bright arc that runs round it (a conic gradient masked to the 2px ring) */
+.redeem-card::before, .redeem-card::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 2px; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.redeem-card::before { background: var(--line); }
+.redeem-card::after {
+  background: conic-gradient(from var(--rc-a), transparent 0 62%, var(--brand) 78%, var(--accent) 88%, transparent 96%);
+  animation: rc-run 3.2s linear infinite; transition: opacity 300ms ease;
+}
+@keyframes rc-run { to { --rc-a: 360deg; } }
+.rc-top, .rc-art, .rc-name, .rc-code { position: relative; }
+.rc-top { display: flex; justify-content: space-between; align-items: baseline; font: 800 10px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
+.rc-top i { font-style: normal; color: var(--brand-strong); }
+.rc-art {
+  display: grid; place-items: center; border-radius: 8px; border: 1px dashed var(--line); overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 70%);
+}
+.rc-art svg { width: 44%; height: auto; fill: none; stroke: var(--brand-strong); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; transition: opacity 300ms ease, transform 420ms cubic-bezier(.3, 1.6, .5, 1), filter 300ms ease; }
+/* A sheen that sweeps the art window once when the card fills */
+.rc-art::after { content: ""; position: absolute; inset: -20% auto -20% -60%; width: 45%; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, color-mix(in srgb, #fff 35%, transparent), transparent); opacity: 0; }
+.rc-name { font: 800 12px/1.1 var(--font); color: var(--ink); }
+/* The plate: 13 slots in groups of 4, 4 and 5; a typed digit rises in, an empty slot is a dot */
+.rc-code { display: flex; justify-content: space-between; padding: 5px 6px; border-radius: 6px; background: rgba(0, 0, 0, 0.28); font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-muted); }
+.rc-code span { display: flex; gap: 1px; }
+.rc-code i { font-style: normal; width: 0.62em; text-align: center; }
+.rc-code i.on { color: var(--ink); animation: rc-digit 180ms ease-out; }
+@keyframes rc-digit { from { opacity: 0; transform: translateY(4px); } }
+/* Full: the card faces you, its edge holds solid, the gift lights and the sheen sweeps */
+.redeem-card[data-state="full"] { transform: none; }
+.redeem-card[data-state="full"]::before { background: linear-gradient(135deg, var(--brand), var(--accent)); }
+.redeem-card[data-state="full"]::after { opacity: 0; }
+.redeem-card[data-state="full"] .rc-art { border-style: solid; border-color: color-mix(in srgb, var(--brand) 45%, transparent); }
+.redeem-card[data-state="full"] .rc-art svg { opacity: 1; transform: scale(1.12); filter: drop-shadow(0 0 6px var(--brand)); }
+.redeem-card[data-state="full"] .rc-art::after { animation: rc-sheen 900ms ease-out 1; }
+@keyframes rc-sheen { from { left: -60%; opacity: 1; } to { left: 120%; opacity: 1; } }
+.redeem-card[data-state="full"] .rc-code { color: var(--ink); }
 
-/* The reCAPTCHA box in the redeem sheet, shown only when the server asks for it (liquidity/wallet/redeem.js) */
-.redeem-check { margin: 12px 0 4px; min-height: 78px; }
+/* Redeem form rows */
+#redeem-input { font: 700 19px/1 var(--font); letter-spacing: 0.18em; text-align: center; }
+#wallet-address { font-size: 14px; letter-spacing: 0; text-overflow: ellipsis; }
+/* The reCAPTCHA box, shown only when the server asks for it (liquidity/wallet/redeem.js) */
+.redeem-check { justify-self: center; margin: 4px 0; min-height: 78px; }
+#redeem-modal .note.small { margin-top: -6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .swap-flip path { animation: none; } .swap-lock .shackle { transition: none; }
+  .redeem-card, .rc-art svg { transition: none; } .redeem-card::after, .rc-art::after, .rc-code i.on { animation: none; }
+}
