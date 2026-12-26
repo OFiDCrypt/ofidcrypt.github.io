@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 107;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 108;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -236,6 +236,20 @@
     // Card fronts in two sizes (GB.CardArt, slim-down step 3): the book, the round's reveal and the results use a half-size copy (375 x 525, made
     // from the same master); the full 750 x 1050 loads for the card viewer and the end-of-round showcase. full: 'start' loads every full one at start.
     cardArt: { smallDir: 'assets/cards/small/', full: 'demand' },
+    // On a computer (src/desktopPlay.js on the shared src/liquidity/desktop.js; Tokin, Dec 26: "Start the desktop pass"): the canvas is drawn at
+    // the size it is shown (up to maxRes, Lite mode's Sharpness still caps it), the sides show the character's scene blurred, keys play, and
+    // these touch words read as computer words. Phones never change. enabled: false puts computers back to the phone layout.
+    desktop: {
+      enabled: true, maxRes: 3,
+      sides: { blur: 18, dim: 0.45, fadeMs: 600 },
+      words: [
+        ['Swipe to choose a character', 'Drag or press \u2190 \u2192 to choose a character'],
+        ['Tap the sky', 'Click the sky'], ['Tap to continue', 'Click to continue'], ['Tap to skip', 'Click to skip'],
+        ['Swipe to browse', 'Drag to browse'], ['Swipe for more', 'Drag for more'], ['Tap one you own', 'Click one you own'],
+        ['Tap a character', 'Click a character'], ['Tap to copy', 'Click to copy'], ['Slide to the right to exit', 'Drag to the right to exit'],
+        ['This phone only', 'This device only'],
+      ],
+    },
     // THE THEME STORE (the easel button, view/themeStoreScreen.js). It opens on a first screen with two big cards: the app look (how the menus,
     // buttons and drawers look) and the card backs. Each card opens its own section; the header's arrow goes back to the first screen.
     // Every collection says which section it is in (section: 'look' or 'cards'; cards when not said). A tile's id is collection/item unless it

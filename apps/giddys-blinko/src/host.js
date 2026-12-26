@@ -504,6 +504,12 @@
     // Lite mode (a plug-in, core/liteMode.js) may cap it and choose which characters preload; without it, as before.
     GB.RES = GB.LiteMode ? GB.LiteMode.boot(bridge.getSettings(), globalThis.devicePixelRatio) : GB.clamp(Math.ceil(globalThis.devicePixelRatio || 1), 1, 3);
     measure(element);
+    // On a computer (a plug-in, src/desktopPlay.js): draw at the size the game is really shown, not the monitor's density of about 1, which
+    // stretched a 360-pixel picture to fill the window (Tokin, Dec 26: "looks a bit shit"). Lite mode's Sharpness still caps it. Phones: as above.
+    if (GB.DesktopPlay && GB.DesktopPlay.boot(globalThis, element)) {
+      const desk = GB.DesktopPlay.res(element, globalThis.devicePixelRatio || 1);
+      if (desk > GB.RES) GB.RES = GB.LiteMode ? GB.LiteMode.boot(bridge.getSettings(), desk) : GB.clamp(desk, 1, 3);
+    }
     const game = new Phaser.Game({
       type: Phaser.AUTO,
       parent: element,
