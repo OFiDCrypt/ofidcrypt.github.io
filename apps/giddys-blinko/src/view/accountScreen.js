@@ -144,14 +144,14 @@
       });
     }
 
-    /** The Pulse box's rows: the phone's connection, GitHub (where the game is served from), the points/redeem server (pinged; a host can overrule it) and Solana. tone: ok | warn | idle. */
+    /** The Pulse box's rows: Signal (the phone's connection), Giddy HQ (GitHub, where the game is served from), Point Vault (the points engine; pinged, a host can overrule it) and Solana Link. tone: ok | warn | idle. */
     pulseRows() {
       const b = this.scene.bridge, p = b.pulse, word = (v, good, bad) => v === 'ok' ? { text: good, tone: 'ok' } : v === 'down' ? { text: bad, tone: 'warn' } : v === 'checking' ? { text: 'Checking...', tone: 'idle' } : { text: b.online ? 'Not checked yet' : 'Waiting for a connection', tone: 'idle' };
-      return [
-        b.online ? { name: 'Connection', text: 'Online', tone: 'ok' } : { name: 'Connection', text: 'Offline', tone: 'warn' },
-        Object.assign({ name: 'GitHub' }, word(p.get('github'), 'Reachable', 'Cannot be reached')),
-        p.get('server') === 'unknown' ? { name: 'Server', text: 'Not connected yet', tone: 'idle' } : Object.assign({ name: 'Server' }, word(p.get('server'), 'Connected', 'Cannot be reached')),
-        ...(p.skipSolana ? [] : [Object.assign({ name: 'Solana' }, word(p.get('solana'), 'Healthy', 'Cannot be reached'))]),
+      return [   // Madden, Dec 25: the fun names, each with a short state beside it
+        b.online ? { name: 'Signal', text: 'Online', tone: 'ok' } : { name: 'Signal', text: 'Offline', tone: 'warn' },
+        Object.assign({ name: 'Giddy HQ' }, word(p.get('github'), 'Ready', 'Can\u2019t reach')),
+        p.get('server') === 'unknown' ? { name: 'Point Vault', text: 'Not connected yet', tone: 'idle' } : Object.assign({ name: 'Point Vault' }, word(p.get('server'), 'Ready', 'Can\u2019t reach')),
+        ...(p.skipSolana ? [] : [Object.assign({ name: 'Solana Link' }, word(p.get('solana'), 'Ready', 'Can\u2019t reach'))]),
       ];
     }
 
@@ -383,6 +383,19 @@
           buttons.push({ name: 'change-name', label: 'CHANGE MY NAME', on: false });
         }
         if (profile.canLink) buttons.push({ name: 'link-code', label: 'LINK ANOTHER APP', on: true, under: this.linkedLine(profile) });
+        if (profile.canWallet) {   // web only: cards held in the player's own wallet show in the collection (the host sends canWallet)
+          const w = (profile.wallets || [])[0];
+          buttons.push(w
+            ? { name: 'unlink-wallet', label: 'UNLINK WALLET', on: false, under: `Wallet ${GB.WalletLink ? GB.WalletLink.short(w) : w} is linked. Cards it holds show in your collection.` }
+            : { name: 'link-wallet', label: 'LINK A WALLET', on: false, under: 'Cards in your own wallet show in your collection. Signing costs nothing and moves nothing.' });
+        }
+        if (profile.canAwardWallet) {   // listed accounts only (the engine's award list): where Originals found in a round are sent
+          const a = profile.awardWallet;
+          buttons.push({ name: 'award-wallet', label: a ? 'CHANGE AWARD WALLET' : 'ADD AWARD WALLET', on: false, under: a ? `Originals you find go to ${GB.WalletLink ? GB.WalletLink.short(a) : a}.` : 'Originals you find in a round are sent to this wallet.' });
+        }
+        // test pages only (*.pages.dev): the player id, so it can go on the engine's award list
+        const testPage = typeof location !== 'undefined' && /\.pages\.dev$/.test(location.hostname || '');
+        if (testPage && profile.playerId && !profile.guest) buttons.push({ name: 'player-id', label: `PLAYER ID \u2026${String(profile.playerId).slice(-4)}  (TAP TO COPY)`, on: false });
         if (profile.canShareRank) buttons.push({ name: 'share-rank', label: 'SHARE MY RANK', on: false });   // the host draws the picture and opens the share sheet
         if (profile.canDelete) buttons.push({ name: 'delete-account', label: 'DELETE ACCOUNT', on: false });
         buttons.forEach((b, i) => {

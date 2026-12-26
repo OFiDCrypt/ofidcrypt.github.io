@@ -26,7 +26,7 @@
   const SESSION_KEY = 'giddy-chat.session';
   const WAIT_MS = 20000;   // give the assistant this long, then say it did not answer
   /** The address of team 2's assistant (giddy-key-swaps). The game passes its own from CONFIG.chat.url; the site can leave it out. */
-  const DEFAULT_URL = 'https://giddy-key-swaps-production.up.railway.app/api/chat';
+  const DEFAULT_URL = 'https://api.giddys.ca/api/chat';
 
   /** The words every panel shows (a panel may change any of them with `words`). */
   const WORDS = {

@@ -24,7 +24,7 @@ test('the deletion page: in-app steps, the 30-day email promise (Tokin), and its
   assert.doesNotMatch(page, /giddys\.ca\/blinko\/delete-account/, 'the old address was never built');
   const policy = path.join(root, '..', '..', 'docs', 'privacy-policy.html');
   const p = fs.existsSync(policy) ? fs.readFileSync(policy, 'utf8') : '';
-  if (p.includes('id="delete-blinko"')) {   // the 1.1.0 policy (redesign); site-beta keeps the site's older page
+  if (p.includes('id="delete-blinko"')) {   // the 1.1.x policy (redesign); site-beta keeps the site's older page
     assert.ok(p.includes('href="https://blinko.giddys.ca/delete-account"'), 'the privacy policy links to it');
     assert.match(p, /within 30 days/);
   }

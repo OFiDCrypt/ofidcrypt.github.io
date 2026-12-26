@@ -49,6 +49,9 @@
 (function (GB) {
   'use strict';
 
+  /** The cards that live in a wallet (kind.wallet: the Originals): held, not collected, so only the account's count counts. */
+  const walletIds = () => ((GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.walletKinds) || []).map(k => k.id);
+
   const EVENT_SCHEMA = 1;
   const UNLOCK_ASK_MS = 120000;   // an unlock the player asked for counts as theirs to celebrate for two minutes (time to read the host's question and say yes)
 
@@ -95,7 +98,10 @@
      * option `nextRound: () => ({ roundId, seed })`). It is used once. A round with no issued seed is a practice round: the phone picks its own seed
      * and `round_started` says `practice: true`, so the server knows not to count it.
      */
-    setNextRound(round) { this.issued = validRound(round) ? { roundId: String(round.roundId), seed: round.seed >>> 0 } : null; }
+    setNextRound(round) {
+      this.issued = validRound(round) ? { roundId: String(round.roundId), seed: round.seed >>> 0 } : null;
+      if (this.issued && round.original && typeof round.original.card === 'string') this.issued.original = { card: round.original.card };   // the engine's Original for this round (view/originalDrop.js)
+    }
 
     takeIssued() {
       if (!this.issued && typeof this.options.nextRound === 'function') { try { this.setNextRound(this.options.nextRound()); } catch (err) { console.error('giddys-blinko: nextRound handler failed', err); } }
@@ -115,6 +121,7 @@
       const seed = issued ? issued.seed : this.peekSeed();
       this.pendingSeed = null;
       this.practice = !issued;
+      this.original = issued && issued.original ? issued.original : null;
       this.roundId = issued ? issued.roundId : newRoundId();
       this.seq = 0;
       return seed;
@@ -127,6 +134,9 @@
       if (!account || typeof account !== 'object') return own;
       const out = Object.assign({}, own);
       Object.keys(account).forEach(id => { out[id] = Math.max(+out[id] || 0, +account[id] || 0); });
+      // A wallet card (an Original) is owned only while the account holds it (Madden, Dec 25: the count drops as soon as a copy goes back
+      // to the vault), so its count is the account's alone; a copy this device caught earlier doesn't keep it on show.
+      walletIds().forEach(id => { if (+account[id] > 0) out[id] = +account[id]; else delete out[id]; });
       return out;
     }
 
@@ -136,7 +146,8 @@
       const account = this.profile && this.profile.cards;
       if (!account || typeof account !== 'object') return [];
       const own = (typeof this.storage.getCards === 'function' ? this.storage.getCards() : this.local.getCards()) || {};
-      return GB.CONFIG.card.kinds.map(k => k.id).filter(id => (+own[id] || 0) > 0 && !((+account[id] || 0) > 0));
+      const wallet = walletIds();
+      return GB.CONFIG.card.kinds.map(k => k.id).filter(id => !wallet.includes(id) && (+own[id] || 0) > 0 && !((+account[id] || 0) > 0));   // a wallet card (walletKinds) is never a phone-only card
     }
 
     /** Player settings, from the host's storage if it keeps them. */
@@ -153,6 +164,8 @@
     /** The host says who is playing now (after a sign-in, a link, a round that paid, a delete). null = guest again. The home screen name and an open Account drawer redraw. */
     setProfile(profile) {
       this.options.profile = profile && typeof profile === 'object' ? profile : null;
+      // The store apps leave the Solana row out (hideSolana), except for a tester whose wallet features are on (Madden, Dec 25: the Play app links wallets now).
+      if (this.options.hideSolana === true && this.pulse) this.pulse.skipSolana = !(this.options.profile && this.options.profile.canWallet);
       if (this.onProfileChanged) this.onProfileChanged(this.options.profile);
     }
 

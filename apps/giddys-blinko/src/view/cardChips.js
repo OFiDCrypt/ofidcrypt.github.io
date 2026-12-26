@@ -23,7 +23,7 @@
 
   /** One chip's pieces, centred on (0, 0) in a container: the card (face or back) and, when it is held, a gold edge that pulses. */
   GB.cardChip = function cardChip(scene, kind, { held, w = CHIP_W, h = CHIP_H, pulse = true }) {
-    const key = GB.texKey(scene.theme, held ? 'cardBack' : kind.slot), box = scene.add.container(0, 0);
+    const key = held ? (GB.cardBackKey ? GB.cardBackKey(scene, kind) : GB.texKey(scene.theme, 'cardBack')) : GB.texKey(scene.theme, kind.slot), box = scene.add.container(0, 0);
     const card = scene.add.image(0, 0, key).setDisplaySize(w, h);
     const edge = scene.add.graphics();
     if (held) { if (pulse) GB.heldEdge.attach(scene, edge, () => ({ x: 0, y: 0, w, h })); else edge.lineStyle(2, 0xf5c542, 1).strokeRoundedRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2, 4); }   // gold and pearl take turns, the same for an uncommon and a rare

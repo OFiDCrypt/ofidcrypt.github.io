@@ -217,7 +217,7 @@
       if (!view) return null;
       if (entity.backGlow) {   // a card's glisten ends too: its plain back goes back on before the picture is thrown away
         const w = view.displayWidth, h = view.displayHeight;
-        view.setTexture(this.key('cardBack')).setDisplaySize(w, h);
+        view.setTexture(entity.backKey || this.key('cardBack')).setDisplaySize(w, h);
         entity.backGlow.release(); entity.backGlow = null;
       }
       view.setPosition(entity.x, entity.y);
@@ -282,7 +282,7 @@
         if (GB.cardHeld(kind)) {   // uncommon and rare (suspense): no reveal now, a sparkle, then it flies to its chip face down
           fx.sparkle(scene, at.x, at.y - 10, { count: 10, radius: 28, duration: 500, color: 0xf5c542, depth: 19 });
           const r = GB.CONFIG.card.reveal;
-          fx.heldPreview(scene, { backKey: this.key('cardBack'), x: r.x, top: GB.View.top() + r.top + (suspense ? r.drop : 0), w: r.w, h: r.h, dock: chips ? this.dockFor(kind, true) : null });
+          fx.heldPreview(scene, { backKey: GB.cardBackKey ? GB.cardBackKey(scene, kind) : this.key('cardBack'), x: r.x, top: GB.View.top() + r.top + (suspense ? r.drop : 0), w: r.w, h: r.h, dock: chips ? this.dockFor(kind, true) : null });
           return;
         }
         fx.cardReveal(scene, { backKey: this.key('cardBack'), faceKey: this.key(kind.slot), kind, isNew: !!evt.isNew, ...GB.CONFIG.card.reveal, top: GB.View.top() + GB.CONFIG.card.reveal.top + (suspense ? GB.CONFIG.card.reveal.drop : 0),

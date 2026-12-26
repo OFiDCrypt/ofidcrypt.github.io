@@ -8,13 +8,26 @@
   'use strict';
 
   const CARD_W = 103, CARD_H = 144, COLS = 3, TOP = 175, ROW_GAP = 215;
-  const TAP_PX = 10;   // a touch that moves less than this is a tap on a card; more is a swipe (it never opens a card)
+  const TAP_PX = 10;
+  const HOLD_MS = 650;   // press and hold a tile this long for Return to vault (testers' test copies only)   // a touch that moves less than this is a tap on a card; more is a swipe (it never opens a card)
 
   /** The collections in drawer order, each with its cards: [{ id, name, kinds }]. A card with no (or an unknown) collection goes on the first page. */
-  GB.cardPages = () => {
+  GB.cardPages = (owned, { originals = false } = {}) => {
     const c = GB.CONFIG.card, list = (c.collections && c.collections.length ? c.collections : [{ id: '', name: '' }]).map(col => ({ ...col, kinds: [] }));
     c.kinds.forEach(k => (list.find(p => p.id === k.collection) || list[0]).kinds.push(k));
+    // Originals: a player who can find them in rounds (testers on the engine's list, `originals`) sees the whole page, with the ones not
+    // found yet locked like any card (Madden, Dec 25: Golden Giddy is in the card library). Anyone else sees the page only for a card they hold.
+    const held = (c.walletKinds || []).filter(k => originals || (owned && owned[k.id] > 0));
+    if (held.length) list.push({ ...(c.walletCollection || { id: 'originals', name: 'Originals' }), kinds: held, wallet: true });
     return list.filter(p => p.kinds.length);
+  };
+
+  /** The CARDS button's numbers: { have, total }. Every game card counts; a wallet card counts only for a player whose wallet holds it
+   *  (Madden, Dec 25: holding Golden Giddy reads 1/9, not 1/8), the same cards the book shows, so the count and the pages agree. */
+  GB.cardCount = owned => {
+    const c = GB.CONFIG.card, o = owned || {};
+    const held = (c.walletKinds || []).filter(k => o[k.id] > 0).length;
+    return { have: c.kinds.filter(k => o[k.id] > 0).length + held, total: c.kinds.length + held };
   };
 
   class CardBook {
@@ -52,14 +65,40 @@
       this.show(this.theme, this.owned, this.unseen);
     }
 
-    /** A card reacts to a TAP only (down and up in the same place): a touch that slides is a page turn. */
-    onTap(obj, fn) {
-      obj.on('pointerdown', p => { obj.tapFrom = p ? { x: p.x, y: p.y } : null; });
+    /**
+     * A card reacts to a TAP only (down and up in the same place): a touch that slides is a page turn. With `onHold`, pressing and holding
+     * still for HOLD_MS does that instead of the tap (Return to vault for testers, Madden Dec 25); the tile sinks a little to show it.
+     */
+    onTap(obj, fn, onHold = null) {
+      const far = (p, s) => s && p && Math.hypot(p.x - s.x, p.y - s.y) > TAP_PX * (GB.RES || 1);
+      const stopHold = () => { if (obj.holdClock) { obj.holdClock.remove(false); obj.holdClock = null; } };
+      obj.on('pointerdown', p => {
+        obj.tapFrom = p ? { x: p.x, y: p.y } : null; obj.held = false; stopHold();
+        if (onHold && this.scene.time) obj.holdClock = this.scene.time.delayedCall(HOLD_MS, () => {
+          obj.holdClock = null;
+          if (!obj.tapFrom) return;
+          obj.held = true; obj.tapFrom = null;
+          if (this.scene.sfx && this.scene.sfx.tap) this.scene.sfx.tap();
+          this.scene.tweens.add({ targets: obj, scaleX: obj.scaleX * 0.94, scaleY: obj.scaleY * 0.94, duration: 90, yoyo: true });
+          onHold();
+        });
+      });
+      obj.on('pointermove', p => { if (far(p, obj.tapFrom)) stopHold(); });
+      obj.on('pointerout', stopHold);
       obj.on('pointerup', p => {
+        stopHold();
         const s = obj.tapFrom; obj.tapFrom = null;
-        if (s && p && Math.hypot(p.x - s.x, p.y - s.y) > TAP_PX * (GB.RES || 1)) return;
+        if (obj.held) { obj.held = false; return; }
+        if (far(p, s)) return;
         fn();
       });
+    }
+
+    /** The tester's test copy of this card that can go back to the vault, if any (lowest number first). */
+    returnable(kind) {
+      const prof = this.scene.bridge && this.scene.bridge.profile;
+      const list = (prof && Array.isArray(prof.awardCards) ? prof.awardCards : []).filter(a => a.card === kind.id && a.canReturn).sort((a, b) => a.edition - b.edition);
+      return list[0] || null;
     }
 
     text(x, y, message, style) {
@@ -69,7 +108,8 @@
     /** owned = { cardId: count }; unseen = { cardId: how many of them are new since the last visit }. Rebuilds the screen each time it opens so counts are current. */
     show(theme, owned, unseen = {}) {
       const { width } = GB.CONFIG;
-      this.pages = GB.cardPages();
+      const prof = this.scene.bridge && this.scene.bridge.profile;
+      this.pages = GB.cardPages(owned, { originals: !!(prof && prof.canAwardWallet) });
       if (!this.isOpen) this.page = this.firstNewPage(owned, unseen);   // opening: the page with new cards on it, else the first
       this.page = Math.min(this.page, this.pages.length - 1);
       const pg = this.pages[this.page], kinds = pg.kinds, many = this.pages.length > 1;
@@ -86,7 +126,8 @@
         GB.ui.coverRect(this.scene, theme.colors.menuDim, 0.97),
         this.text(width / 2, 44, 'Card collection', { fontSize: '30px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 }),
         this.text(width / 2, 80, many ? `${pg.name}  \u00b7  ${have} / ${kinds.length} collected` : `${have} / ${kinds.length} collected`, { fontSize: '16px' }),
-        this.text(width / 2, many ? 126 : 108, many ? 'Cards drop from chests. Swipe for more. Tap one you own to look closer.' : 'Cards drop from chests. Tap one you own to look closer.', { fontSize: '12px', wordWrap: { width: 300 } }),
+        this.text(width / 2, many ? 126 : 108, pg.wallet ? (kinds.some(k => this.returnable(k)) ? 'Originals are rare and drop now and then in rounds. Press and hold a card to return it to the vault.' : 'Originals are rare and drop now and then in rounds. Tap one you own to look closer.')
+          : many ? 'Cards drop from chests. Swipe for more. Tap one you own to look closer.' : 'Cards drop from chests. Tap one you own to look closer.', { fontSize: '12px', wordWrap: { width: 300 } }),
       ];
       if (many) {   // the page dots, as in the Help guide
         const dots = GB.ui.dots(this.scene, width / 2, 102, this.pages.length, { radius: 4, gap: 14 });
@@ -96,15 +137,20 @@
 
       const tiles = {};
       this.clearBadges();
+      if (GB.OriginalsBack && kinds.some(k => GB.OriginalsBack.wears(k)) && !GB.OriginalsBack.ready(this.scene)) GB.OriginalsBack.load(this.scene, () => { if (this.isOpen && !this.viewer && this.pages && this.pages[this.page] === pg) this.show(theme, this.owned, this.unseen); });   // the Originals back, for the locked tiles and before a card opens   // the Originals back is there before the card opens
       kinds.forEach((kind, i) => {
         const col = i % COLS, row = Math.floor(i / COLS);
         const x = width / (COLS * 2) + col * (width / COLS), y = TOP + row * ROW_GAP + CARD_H / 2;
         const count = owned[kind.id] || 0;
-        const card = this.scene.add.image(x, y, key(count ? kind.slot : 'cardBack')).setDisplaySize(CARD_W, CARD_H);
+        const card = this.scene.add.image(x, y, count ? key(kind.slot) : (GB.cardBackKey ? GB.cardBackKey(this.scene, kind) : key('cardBack'))).setDisplaySize(CARD_W, CARD_H);
         let nameText, foundText;
         card.setInteractive({ useHandCursor: true });
         if (!count) { card.setTint(0x555555); this.onTap(card, () => this.rejectCard([card, nameText], foundText)); }
-        else this.onTap(card, () => { this.clearBadges(kind.id); this.pressCard(card, kind, count); });
+        else {
+          const copy = this.returnable(kind);
+          this.onTap(card, () => { this.clearBadges(kind.id); this.pressCard(card, kind, count); },
+            copy && this.scene.bridge ? () => this.scene.bridge.action('award-return', { award: copy.id, card: kind.id, name: kind.name, edition: copy.edition, of: copy.of, status: copy.status }) : null);
+        }
         parts.push(card);
         if (count) tiles[kind.id] = card;
         nameText = this.text(x, y + CARD_H / 2 + 16, count ? kind.name : '???', { fontSize: '13px', fontStyle: 'bold' });

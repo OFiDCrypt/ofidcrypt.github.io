@@ -169,7 +169,7 @@
       }
       dec.push(card, tag, info);
 
-      const show = GB.CardBack.attach(scene, card);   // the back's light show: a sheen lights the hexagons and the logo fades in, then the card turns
+      const show = GB.backShow ? GB.backShow(scene, card) : GB.CardBack.attach(scene, card);   // the back's light show: a sheen lights the hexagons and the logo fades in, then the card turns
       dec.push({ destroy: () => show.release(), scene });
       scene.tweens.add({ targets: card, alpha: 1, duration: 120, onComplete: () => show.play({ mode: 'glint', ms: GB.CONFIG.card.backShowMs, onDone: () => {   // 'glint': the finished back is on show from the first frame, the sheen sweeps over it (as in the collection); 'build' started dark and hid the logo
         const half = () => {
@@ -223,7 +223,7 @@
       const card = scene.add.image(x, y, backKey).setDisplaySize(w, h).setDepth(20).setAlpha(0);
       const edge = scene.add.graphics().setDepth(20.5).setAlpha(0);
       const keep = GB.heldEdge.attach(scene, edge, () => ({ x: card.x, y: card.y, w: card.displayWidth, h: card.displayHeight }), { lw: 3, r: 6, pad: 1.5 });
-      const show = GB.CardBack.attach(scene, card);
+      const show = GB.backShow ? GB.backShow(scene, card) : GB.CardBack.attach(scene, card);
       const end = () => { keep.stop(); show.release(); [card, edge].forEach(o => { scene.tweens.killTweensOf(o); o.destroy(); }); if (dock) { if (dock.prepare) dock.prepare(); if (dock.done) dock.done(); } };
       if (!motion) { end(); return; }
       scene.tweens.add({ targets: [card, edge], alpha: 1, duration: 140, onComplete: () => show.play({ mode: 'glint', ms: GB.CONFIG.card.backShowMs * 0.5, onDone: () => {

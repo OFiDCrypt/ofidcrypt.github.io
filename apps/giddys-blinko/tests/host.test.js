@@ -157,3 +157,24 @@ test('phoneOnlyCards: cards this device has that the signed-in account lacks, in
   assert.deepEqual(signed.phoneOnlyCards(), ['armoured', 'laine']);
   assert.deepEqual(make({ storage: store, profile: { id: 'p1', cards: { bahbreh: 1, armoured: 1, laine: 1, 'hero-tokin-junior': 1 } } }).phoneOnlyCards(), []);
 });
+
+test('the store apps leave the Solana row out, except for a tester whose wallet features are on (Dec 25)', () => {
+  const b = make({ hideSolana: true });
+  if (!b.pulse) return;
+  assert.equal(b.pulse.skipSolana, true);
+  b.setProfile({ id: 'p', canWallet: true });
+  assert.equal(b.pulse.skipSolana, false, 'a tester sees Solana');
+  b.setProfile({ id: 'p', canWallet: false });
+  assert.equal(b.pulse.skipSolana, true);
+  const web = make({});
+  web.setProfile({ id: 'p', canWallet: false });
+  assert.equal(web.pulse ? web.pulse.skipSolana : false, false, 'the web always shows it');
+});
+
+test('a wallet card (an Original) counts only what the account holds now, never this device\'s older count', () => {
+  const store = { getCards: () => ({ 'golden-giddy': 3, bahbreh: 2 }) };
+  assert.deepEqual(make({ storage: store, profile: { id: 'p1', cards: { bahbreh: 1 } } }).getCards(), { bahbreh: 2 }, 'all copies sent back: it leaves the collection');
+  assert.deepEqual(make({ storage: store, profile: { id: 'p1', cards: { 'golden-giddy': 1 } } }).getCards(), { 'golden-giddy': 1, bahbreh: 2 }, 'one copy still held');
+  assert.deepEqual(make({ storage: store }).getCards(), { 'golden-giddy': 3, bahbreh: 2 }, 'a guest keeps the device count');
+  assert.ok(!make({ storage: store, profile: { id: 'p1', cards: {} } }).phoneOnlyCards().includes('golden-giddy'), 'never offered as a phone-only card');
+});

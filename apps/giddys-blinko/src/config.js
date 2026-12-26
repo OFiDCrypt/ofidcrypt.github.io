@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 92;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 107;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -210,6 +210,12 @@
         { id: 'hero-grampa', collection: 'heroes', name: 'Grampa', slot: 'cardHeroGrampa', rarity: 'common', power: 500, defense: 450, weight: 5, holoY: 888 },
         { id: 'hero-tokin-junior', collection: 'heroes', name: 'Tokin Junior', slot: 'cardHeroTokin', rarity: 'common', power: 375, defense: 450, weight: 5, holoY: 888 },
       ],
+      // Cards owned through a linked wallet (web only, Dec 25): never dropped in a round, and part of the CARDS count only for the
+      // player who holds one (only one player can hold a one-of-one). The book adds their page only for a player who holds one. The face shows the ticker, not power and defense.
+      walletCollection: { id: 'originals', name: 'Originals' },
+      walletKinds: [
+        { id: 'golden-giddy', collection: 'originals', name: 'Golden Giddy', slot: 'cardGoldenGiddy', rarity: 'rare', holoY: 888, wallet: true, frame: 'gold', ticker: '$GGIDDY', underImage: 'assets/cards/originals/golden-giddy-under.webp' },
+      ],
     },
 
     // The player on the home screen until real accounts exist: this picture and name (a host that passes a profile name keeps its own name).
@@ -329,7 +335,10 @@
     // accountsUrl: the account service (team 3's email sign-in, #786): SIGN IN WITH EMAIL and the optional "Save your progress" (Tokin: "Get it
     // ready", Dec 24). Leave it out and neither shows. saveOffer: the one-time offer, once a player has points or a card ("Not now" leaves it in
     // the Account drawer).
-    engine: { url: 'https://points-engine-production-7298f7d8.up.railway.app', ticketCount: 20, nudgePoints: 1000, accountsUrl: 'https://accounts.ofidcrypt.com', saveOffer: true },
+    // Card gifts (src/cardGifts.js): reveal true plays the full-screen gifted card reveal (src/giftReveal.js) before COLLECT; false keeps the plain gift window.
+    // voice: a voice clip played over the reveal (src/giftRevealSound.js, Madden's clip Dec 26); null drops it and keeps the game sounds alone.
+    gifts: { reveal: true, voice: 'assets/audio/voice/the-result-is-positive.m4a' },
+    engine: { url: 'https://points.giddys.ca', ticketCount: 20, nudgePoints: 1000, accountsUrl: 'https://accounts.ofidcrypt.com', saveOffer: true },
     // Linking with Trip Sheet (src/engineHost.js, core/linkHash.js). tripSheet = where "Link Trip Sheet" opens Trip Sheet with #link=<token>:
     // its web copy (app.trip-sheet.com). A page can't tell whether an app is installed: a phone with a Trip Sheet store app opens the app instead only
     // once that app claims this address (an App Link / Universal Link; no such app yet). There is no guessing, timer or custom scheme.
@@ -344,12 +353,12 @@
     // Giddy's and OFiDCrypt, and an installed Trip Sheet app (capacitor://localhost, https://localhost: only an app on the phone has these).
     frameHosts: ['https://app.trip-sheet.com', 'https://trip-sheet-app.pages.dev', 'https://trip-sheet.com', 'https://www.trip-sheet.com', 'https://*.trip-sheet.com', 'https://trip-sheet.ca', 'https://*.trip-sheet.ca',
       'https://giddys.ca', 'https://*.giddys.ca', 'https://ofidcrypt.com', 'https://www.ofidcrypt.com', 'https://*.ofidcrypt.com', 'capacitor://localhost', 'https://localhost'],
-    pulse: { serverFile: 'manifest.webmanifest', serverUrl: 'https://giddy-key-swaps-production.up.railway.app/', solanaHealthUrl: 'https://giddy-key-swaps-production.up.railway.app/api/solana-health', solanaRpc: 'https://api.mainnet-beta.solana.com', timeoutMs: 6000, everyMs: 20000, colors: ['#4ade80', '#facc15', '#fb923c', '#ef4444'] },   // the Account drawer's Pulse box: which file proves the site is up, which Solana RPC to ask, how long to wait, how often to re-check while open; colors = its heartbeat line with every service up, one down, two down, three or more down
+    pulse: { serverFile: 'manifest.webmanifest', serverUrl: 'https://api.giddys.ca/', solanaHealthUrl: 'https://api.giddys.ca/api/solana-health', solanaRpc: 'https://api.mainnet-beta.solana.com', timeoutMs: 6000, everyMs: 20000, colors: ['#4ade80', '#facc15', '#fb923c', '#ef4444'] },   // the Account drawer's Pulse box: which file proves the site is up, which Solana RPC to ask, how long to wait, how often to re-check while open; colors = its heartbeat line with every service up, one down, two down, three or more down
     // Ask Giddy, a plug-in: the shared core (src/chat/chatCore.js, also used by the website's sheet) drawn in the left drawer (src/view/chatScreen.js).
     // Set enabled false, or leave the two files out, and the game has no chat. Opened from ASK GIDDY under "?" on the home screen's sync note. The
     // assistant is team 2's (giddy-key-swaps); until it is switched on there, the chat says it isn't on yet.
     // place: sent with each question so the server answers about this game, its points and accounts (team 2's server, Dec 23).
-    chat: { enabled: true, url: 'https://giddy-key-swaps-production.up.railway.app/api/chat', place: 'blinko', button: 'ASK GIDDY',
+    chat: { enabled: true, url: 'https://api.giddys.ca/api/chat', place: 'blinko', button: 'ASK GIDDY',
       footer: { label: 'CHAT', fill: '#7b5bd6', ink: '#ffffff' } },   // the purple CHAT button in CLOSE's place in Help and in the chat (Tokin, Dec 22), the same in every theme
     update: { everyMs: 300000 },   // how often the game looks for a newer build while it is open (the NEW VERSION banner); also on open, on coming to the front and when back online
     loadTimeoutMs: 25000,   // the game must finish loading within this long, else the load error screen (TRY AGAIN) shows
@@ -379,6 +388,7 @@
     cardHeroRex: 'assets/cards/heroes/rex.webp',
     cardHeroGrampa: 'assets/cards/heroes/grampa.webp',
     cardHeroTokin: 'assets/cards/heroes/tokin.webp',
+    cardGoldenGiddy: 'assets/cards/originals/golden-giddy.webp',
     cardBack: 'assets/cards/back.webp',
     sheep: 'assets/sheep/sheep.webp',
     ironSheep: 'assets/sheep/iron_sheep.webp',
@@ -397,6 +407,7 @@
     c.rarityOrder = ids.sort((a, b) => c.rarities[a].order - c.rarities[b].order);
   })();
   GB.CONFIG.card.kinds.forEach(k => { k.points = k.power + k.defense; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
+  (GB.CONFIG.card.walletKinds || []).forEach(k => { k.points = 0; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
 
   // The theme store's ids. storeId: a tile's id (its own `theme`, else collection/item). The app looks by id and back: 'blinko/legacy' is
   // Blinko's own look ('legacy'), 'trip-sheet/liquidity' is Trip Sheet's ('liquidity'). lookOf(id) is null for anything that is not an app look.

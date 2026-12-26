@@ -32,10 +32,22 @@
     return el.isContentEditable === true;
   }
 
-  /** True when a touch screen is held sideways (wider than tall). `win` is the window (a stand-in in tests). */
+  /**
+   * True when a touch screen is held sideways. `win` is the window (a stand-in in tests).
+   * The phone's own orientation decides where the browser reports it (screen.orientation, or the older window.orientation on iPhones),
+   * because the page's shape can lie: a wallet app's browser and some web views shrink the page when the keyboard opens, so a phone held
+   * upright looked wider than tall and showed "Turn your phone upright" over the email box (Tokin's test in a wallet browser, Dec 25).
+   * While a text box has focus the card never shows. Only where neither is reported does the page's width against its height decide.
+   */
   function sideways(win) {
     const touch = !!(win.matchMedia && win.matchMedia('(pointer: coarse)').matches);
-    return touch && win.innerWidth > win.innerHeight;
+    if (!touch) return false;
+    const doc = win.document;
+    if (doc && typesText(doc.activeElement)) return false;
+    const so = win.screen && win.screen.orientation;
+    if (so && typeof so.type === 'string' && so.type) return so.type.indexOf('landscape') === 0;
+    if (typeof win.orientation === 'number') return Math.abs(win.orientation) === 90;
+    return win.innerWidth > win.innerHeight;
   }
 
   /**
@@ -121,6 +133,7 @@
     listen(win, 'pageshow', onChange);   // coming back to the app
     listen(doc, 'visibilitychange', () => { if (!doc.hidden) onChange(); });
     if (app) { listen(doc, 'focusin', startTyping); listen(doc, 'focusout', stopTyping); }
+    else listen(doc, 'focusout', () => later(onChange, 80));   // a browser: once the keyboard closes, check the phone's way up again
     const vv = win.visualViewport;
     listen(vv, 'resize', onChange);
     let ro = null;

@@ -34,7 +34,7 @@
     /** What was collected, as [{ kind, count, isNew }] in the order of CONFIG.card.kinds (one entry per different card). `owned` is the collection
      *  { cardId: count } from before the round: a card not in it is new. */
     static entries(ids, owned = {}) {
-      return GB.CONFIG.card.kinds.map(kind => ({ kind, count: ids.filter(id => id === kind.id).length, isNew: !!(GB.testNewOn && GB.testNewOn()) || !(owned[kind.id] > 0) })).filter(e => e.count > 0);
+      return GB.CONFIG.card.kinds.concat(GB.CONFIG.card.walletKinds || []).map(kind => ({ kind, count: ids.filter(id => id === kind.id).length, isNew: !!(GB.testNewOn && GB.testNewOn()) || !(owned[kind.id] > 0) })).filter(e => e.count > 0);
     }
 
     get cx() { return GB.CONFIG.width / 2; }
@@ -133,10 +133,10 @@
 
       // The first card's small picture grows into the middle of the space.
       const faceUp = GB.cardSuspense() && !thumb.held;   // a common card already face up on the results (suspense): it grows face up, with no flip
-      const card = this.add(scene.add.image(thumb.x, thumb.y, faceUp ? this.key(first.kind.slot) : this.key('cardBack')).setDepth(14));
+      const card = this.add(scene.add.image(thumb.x, thumb.y, faceUp ? this.key(first.kind.slot) : GB.cardBackKey(scene, first.kind)).setDepth(14));
       card.setDisplaySize(thumb.w, thumb.h);
       thumb.image.setVisible(false); if (thumb.edge) thumb.edge.setVisible(false);
-      const show = this.show = faceUp ? null : GB.CardBack.attach(scene, card);   // a sheen sweeps over the back as it grows, with sparkles; it turns over after
+      const show = this.show = faceUp ? null : GB.backShow(scene, card);   // a sheen sweeps over the back as it grows, with sparkles; it turns over after
       const sx = card.scaleX, sy = card.scaleY, tx = cfg.cardW / card.width, ty = cfg.cardH / card.height;   // after attach: it may have swapped in a taller picture, which changes the scale that gives the same size
       if (show && this.motion()) show.play({ mode: 'glint', ms: 950 });
       const grow = { t: 0 };
@@ -272,7 +272,7 @@
       if (this.tag) this.tween({ targets: [this.tag, this.info, this.aura, this.newText].filter(Boolean), alpha: 0, duration: 160 });
       // Suspense: the card is drawn up out of its cut-out in the tray (face down if it was held, face up if it was a common); otherwise it rushes in from the camera.
       const thumb = suspense && scene.banner ? scene.banner.thumbs.find(t => t.kind === entry.kind.id) : null;
-      const img = this.add(scene.add.image(thumb ? thumb.x : this.cx, thumb ? thumb.y : this.cy - 70, this.key(suspense && held ? 'cardBack' : entry.kind.slot)).setDepth(14 + i).setAlpha(thumb ? 1 : 0));   // suspense: an uncommon or rare card is turned over before it lands
+      const img = this.add(scene.add.image(thumb ? thumb.x : this.cx, thumb ? thumb.y : this.cy - 70, (suspense && held ? GB.cardBackKey(scene, entry.kind) : this.key(entry.kind.slot))).setDepth(14 + i).setAlpha(thumb ? 1 : 0));   // suspense: an uncommon or rare card is turned over before it lands
       img.setDisplaySize(cfg.cardW, cfg.cardH);
       let base = img.scaleX, baseY = img.scaleY;
       if (thumb) { img.setScale(thumb.w / img.width, thumb.h / img.height).setAngle(0); thumb.image.setVisible(false); if (thumb.edge) thumb.edge.setVisible(false); }
@@ -348,9 +348,14 @@
         }
       }
       const top = this.cy + cfg.cardH / 2 + gap;
-      this.tag = this.add(GB.ui.text(scene, this.cx, top, st.tag, { fontSize: Math.round(st.tagSize * 1.3) + 'px', fontStyle: 'bold', color: st.color, stroke: st.stroke, strokeThickness: 4 }).setOrigin(0.5, 0).setDepth(30));
-      this.info = this.add(GB.ui.text(scene, this.cx, top + this.tag.height + gap, `${kind.name}${entry.count > 1 ? `  x${entry.count}` : ''}\n+${kind.points}`, { fontSize: '15px', fontStyle: 'bold', color: '#ffe9a8', align: 'center', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(30));
+      this.tag = this.add(GB.ui.text(scene, this.cx, top, kind.wallet ? '\u2605 ORIGINAL! \u2605' : st.tag, { fontSize: Math.round(st.tagSize * 1.3) + 'px', fontStyle: 'bold', color: st.color, stroke: st.stroke, strokeThickness: 4 }).setOrigin(0.5, 0).setDepth(30));
+      this.info = this.add(GB.ui.text(scene, this.cx, top + this.tag.height + gap, `${kind.name}${entry.count > 1 ? `  x${entry.count}` : ''}\n${kind.wallet ? 'An Original' : `+${kind.points}`}`, { fontSize: '15px', fontStyle: 'bold', color: '#ffe9a8', align: 'center', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(30));
       this.tag.setScale(0.4); this.tween({ targets: this.tag, scale: 1, duration: 280, ease: 'Back.easeOut' });
+      if (this.help) { this.help.parts.forEach(o => o.destroy()); this.help = null; }
+      if (kind.wallet && GB.originalHelp) {   // the ? that explains a test Original; its tap isn't also taken as "back to the results"
+        this.help = GB.originalHelp(scene, kind, this.cx + this.info.width / 2 + 20, this.info.y + this.info.height * 0.72, { size: 22, onTap: () => { this.skipTap = true; this.down = null; } });
+        if (this.help) this.help.parts.forEach(o => { o.setDepth(31); this.add(o); });
+      }
       if (st.aura !== null) {
         this.aura = this.add(scene.add.image(this.cx, this.cy, 'fx/glow').setDepth(10.5).setBlendMode('ADD').setScale(cfg.cardW * 2.6 / 128).setAlpha(st.auraAlpha));
         this.aura.setTint(st.aura === 'rainbow' ? GB.Effects.hue(0) : st.aura);
@@ -397,7 +402,7 @@
     markDot() { if (this.dots) this.dots.forEach((d, i) => d.setFillStyle(i === this.index ? 0xf5c542 : 0xffffff, i === this.index ? 1 : 0.35)); }
 
     /** Pointer down / up on the end screen while the showcase is open: a swipe browses, a tap goes back to the results. */
-    pointerDown(pointer) { this.down = { x: pointer.x, y: pointer.y }; }
+    pointerDown(pointer) { if (this.skipTap) { this.skipTap = false; this.down = null; return; } this.down = { x: pointer.x, y: pointer.y }; }
 
     pointerUp(pointer) {
       if (this.waiting && this.down) { this.down = null; if (this.holdTimer) this.holdTimer.remove(false); this.intro(); return; }

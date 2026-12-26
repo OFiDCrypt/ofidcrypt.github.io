@@ -19,7 +19,7 @@
 
     /** Full-size paths of every card front (from CONFIG.card.kinds and GB.sharedImages). */
     fronts() {
-      const kinds = (GB.CONFIG.card && GB.CONFIG.card.kinds) || [];
+      const kinds = ((GB.CONFIG.card && GB.CONFIG.card.kinds) || []).concat((GB.CONFIG.card && GB.CONFIG.card.walletKinds) || []);
       return kinds.map(k => GB.sharedImages && GB.sharedImages[k.slot]).filter(Boolean);
     },
 

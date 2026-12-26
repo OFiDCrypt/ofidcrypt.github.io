@@ -3,6 +3,7 @@
  * It only listens: the game's rules never depend on it. Every call does nothing when sound is off,
  * the browser has no Web Audio, or the phone has not been touched yet (phones keep audio locked until a tap).
  *
+ * Effects play through a bus (fx) that a voice clip can duck under itself (duck, clip, loadClip: the gifted card reveal's voice line).
  * Sounds: coin (a rising ladder that rolls over when coins come quickly, gold rings brighter than silver),
  * ball (a fun sparkly chime), pop (a pluck and a puff), baa (a sheep bleat), card.
  * Settings used: soundEffects (on/off; the Settings screen's one switch for every effect, which also sets menuSounds and sheepSounds), volume (0..1).
@@ -49,6 +50,8 @@
           this.ctx = new Ctx();
           this.master = this.ctx.createGain();
           this.master.connect(this.ctx.destination);
+          this.fx = this.ctx.createGain();   // every effect goes through here, so a voice clip can turn them down (duck)
+          this.fx.connect(this.master);
         }
         if (this.ctx.state === 'suspended' && this.ctx.resume) this.ctx.resume();
       } catch (e) { this.ctx = null; }
@@ -71,7 +74,7 @@
       g.gain.setValueAtTime(0.0001, at);
       g.gain.exponentialRampToValueAtTime(gain, at + attack);
       g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-      o.connect(g); g.connect(this.master);
+      o.connect(g); g.connect(this.fx || this.master);
       o.start(at); o.stop(at + dur + 0.02);
     }
 
@@ -99,8 +102,47 @@
       src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.2;
       f.frequency.setValueAtTime(from, at); f.frequency.exponentialRampToValueAtTime(to, at + dur);
       g.gain.setValueAtTime(gain, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-      src.connect(f); f.connect(g); g.connect(this.master);
+      src.connect(f); f.connect(g); g.connect(this.fx || this.master);
       src.start(at);
+    }
+
+    // ---- voice clips (recorded files, e.g. assets/audio/voice/) -----------
+
+    /** Fetches and decodes a clip once; resolves to an AudioBuffer, or null when it cannot (no sound, no file, a format the phone can't play). */
+    loadClip(url) {
+      if (!this.ctx || !url || typeof fetch !== 'function') return Promise.resolve(null);
+      this.clips = this.clips || new Map();
+      if (!this.clips.has(url)) {
+        this.clips.set(url, fetch(url).then(r => (r.ok ? r.arrayBuffer() : null))
+          .then(b => (b ? new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no)) : null)).catch(() => null));
+      }
+      return this.clips.get(url);
+    }
+
+    /** Plays a decoded clip at audio time `at` (straight to the master volume, not ducked). Returns its source, so it can be stopped, or null. */
+    clip(buffer, at, gain = 1) {
+      if (!buffer || !this.ctx) return null;
+      const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+      src.buffer = buffer; g.gain.value = gain;
+      src.connect(g); g.connect(this.master);
+      src.start(at);
+      return src;
+    }
+
+    /** Turns the effects down to `level` from `at` for `dur` seconds, with short fades (a voice line speaking over them). */
+    duck(at, dur, level = 0.45) {
+      if (!this.fx) return;
+      const g = this.fx.gain;
+      g.cancelScheduledValues(at);
+      g.setValueAtTime(1, at); g.linearRampToValueAtTime(level, at + 0.15);
+      g.setValueAtTime(level, at + Math.max(0.15, dur - 0.25)); g.linearRampToValueAtTime(1, at + dur);
+    }
+
+    /** Lifts any duck at once (a skipped reveal stops its voice). */
+    unduck() {
+      if (!this.fx || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      this.fx.gain.cancelScheduledValues(t); this.fx.gain.setValueAtTime(1, t);
     }
 
     // ---- Playing: dropping and catching ---------------------------
@@ -372,7 +414,7 @@
 
     destroy() {
       if (this.ctx && this.ctx.close) { try { this.ctx.close(); } catch (e) { /* already closed */ } }
-      this.ctx = null; this.master = null;
+      this.ctx = null; this.master = null; this.fx = null; this.clips = null;
     }
   }
 
