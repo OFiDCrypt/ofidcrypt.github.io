@@ -8,7 +8,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.join(__dirname, '..');
-['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/giftReveal.js', 'src/cardGifts.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/view/sound.js', 'src/giftRevealSound.js', 'src/giftReveal.js', 'src/cardGifts.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 const GB = globalThis.GBlinko;
 GB.CONFIG.gifts = { reveal: false };   // the plain window here; the reveal's own tests switch it on
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
@@ -142,4 +142,21 @@ test('with the reveal on, a gift plays it with the right back, rarity colour and
     assert.deepEqual(seen.map(o => [o.name, o.rarity, o.isNew, o.back]), [['Giddy', 'rare', false, 'assets/cards/back.webp'], ['Golden Giddy', 'original', true, 'assets/cards/originals/originals-back.webp']]);
     assert.equal(seen[0].message, GIFT.message); assert.equal(seen[0].ok, 'COLLECT'); assert.equal(seen[1].holoY, 888);
   } finally { GB.GiftReveal.show = real; GB.CONFIG.gifts = { reveal: false }; delete globalThis.document; }
+});
+
+test('reveal sounds: every effect is a sound Blinko already has, in timeline order, and the voice lands "positive!" on the zoom out', () => {
+  const P = GB.GiftReveal.PLAN, S = GB.GiftRevealSound;
+  const list = S.cues(P, { rarity: 'original', isNew: true });
+  const calls = [];
+  const fake = new Proxy({}, { get: (_, k) => (...a) => calls.push([k, ...a]) });
+  list.forEach(c => c.play(fake));
+  const proto = GB.Sound.prototype;
+  for (const [name] of calls) assert.equal(typeof proto[name], 'function', `${name} is a Blinko sound`);
+  assert.deepEqual(list.map(c => c.at), list.map(c => c.at).slice().sort((a, b) => a - b), 'in time order');
+  assert.deepEqual(calls.at(-1), ['cardFlare', 'rare', true], 'the fanfare, with applause for a new card');
+  assert.equal(S.voiceAt(P) + S.VOICE.word, P.zoomOut.at);
+  assert.equal(S.cues(P, { reduced: true }).length, 1, 'the calm version only has the fanfare');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(html.indexOf('src/giftRevealSound.js') < html.indexOf('src/giftReveal.js'));
+  assert.ok(fs.existsSync(path.join(root, GB.CONFIG.gifts.voice)), 'the voice clip is in the app');
 });

@@ -22,7 +22,9 @@
  * (view/newCardStrip.js, drawn here in the same navy foam) show only for a card not in the player's collection yet (isNew), and the holo
  * strip gets its light pass (view/holoStrip.js).
  *
- *   GB.GiftReveal.show({ face, back, name, message, from, isNew, holoY, rarity, peel, ok, later, reduced }) -> Promise<boolean>  true on COLLECT
+ *   GB.GiftReveal.show({ face, back, name, message, from, isNew, holoY, rarity, peel, ok, later, reduced, voice, sound }) -> Promise<boolean>  true on COLLECT
+ *     voice: a voice clip's address played over the reveal (CONFIG.gifts.voice); sound: a GB.Sound to use (else it makes its own)
+ *     The sounds and their timing live in src/giftRevealSound.js.
  *     peel: the card has a peelable sticker (Golden Giddy): its corner lifts at the end as a hint
  *   GB.GiftReveal.PLAN   the timeline (ms from the start), the one place to change the pacing
  *
@@ -303,19 +305,24 @@
     }
     const lastAt = reduced ? CALM.end.at : P.end.at;
     const timer = setTimeout(toEnd, lastAt);
-    stage.addEventListener('click', e => { if (!ended && !btns.contains(e.target)) { clearTimeout(timer); toEnd(); } });
+    // sound (src/giftRevealSound.js): the effects timed to PLAN and the voice clip; any tap also unlocks the phone's audio
+    const audio = GB.GiftRevealSound ? GB.GiftRevealSound.start({ plan: P, rarity: o.rarity, isNew: !!o.isNew, reduced, voice: o.voice, settings: o.settings, sound: o.sound })
+      : { skip() {}, collect() {}, close() {}, unlock() {} };
+    stage.addEventListener('pointerdown', () => audio.unlock && audio.unlock());
+    stage.addEventListener('click', e => { if (!ended && !btns.contains(e.target)) { clearTimeout(timer); audio.skip(); toEnd(); } });
 
     return new Promise(resolve => {
       const done = yes => {
         clearTimeout(timer);
         const fade = stage.animate ? stage.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }) : null;
+        audio.close();
         const gone = () => { ambient.forEach(a => a.cancel()); stage.remove(); resolve(yes); };
         if (fade && fade.finished) fade.finished.then(gone, gone); else gone();
         doc.removeEventListener('keydown', key);
       };
-      const key = e => { if (e.key === 'Escape') { if (!ended) toEnd(); else done(false); } };
+      const key = e => { if (e.key === 'Escape') { if (!ended) { audio.skip(); toEnd(); } else done(false); } };
       doc.addEventListener('keydown', key);
-      collect.addEventListener('click', e => { e.stopPropagation(); if (ended) done(true); });
+      collect.addEventListener('click', e => { e.stopPropagation(); if (ended) { audio.collect(); done(true); } });
       later.addEventListener('click', e => { e.stopPropagation(); if (ended) done(false); });
     });
   }
