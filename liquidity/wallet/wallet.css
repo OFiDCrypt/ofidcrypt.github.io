@@ -215,6 +215,11 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .oi-logo, .oi-tile { width: 28px; height: 28px; border-radius: 8px; flex: none; }
 .oi-logo { object-fit: contain; }
 .oi-tile { display: grid; place-items: center; background: var(--brand); color: #fff; font: 900 14px/1 var(--font); }
+/* Other wallet: a plain wallet shape, a button styled like the app links; its note sits under the row */
+.open-in-other { border: 0; cursor: pointer; }
+.oi-other { background: color-mix(in srgb, var(--brand) 22%, transparent); }
+.oi-other svg { width: 18px; height: 18px; fill: none; stroke: var(--brand-strong); stroke-width: 2; }
+.open-in-box { display: grid; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .open-in > * { transform: none !important; } }
 .choices img { width: 28px; height: 28px; border-radius: 8px; }
 .choices span + span { font-size: 13px; font-weight: 500; color: var(--ink-muted); }

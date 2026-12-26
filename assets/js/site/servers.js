@@ -5,6 +5,10 @@
 //
 //   swap     giddy-key-swaps, the web service: prices, balances, swaps, checkout, redeem, Ask Giddy, /api/rpc
 //   points   the points engine: accounts' points, leaderboards, real cards
+//   solanaSocket   the Solana websocket the sign-in wallet (Privy) uses for live updates. Every other Solana call from the
+//            site goes through swap's /api/rpc (Helius first, backups after). A websocket can't go through that gateway,
+//            so this is Solana's public node until a second provider's browser key is set here: one limited to this
+//            site's addresses in that provider's dashboard, because a browser can read it.
 //
 // Works three ways, with no build step:
 //   <script src="/assets/js/site/servers.js"></script>        then  window.GIDDYS_SERVERS.swap
@@ -15,5 +19,6 @@
     root.GIDDYS_SERVERS = Object.freeze({
         swap: 'https://api.giddys.ca',
         points: 'https://points.giddys.ca',
+        solanaSocket: 'wss://api.mainnet-beta.solana.com',
     });
 })(globalThis);

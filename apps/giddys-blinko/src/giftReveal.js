@@ -25,7 +25,8 @@
  *   GB.GiftReveal.show({ face, back, name, message, from, isNew, holoY, rarity, peel, ok, later, reduced, voice, sound }) -> Promise<boolean>  true on COLLECT
  *     voice: a voice clip's address played over the reveal (CONFIG.gifts.voice); sound: a GB.Sound to use (else it makes its own)
  *     The sounds and their timing live in src/giftRevealSound.js.
- *     peel: the card has a peelable sticker (Golden Giddy): its corner lifts at the end as a hint
+ *     peel: the card has a peelable sticker (Golden Giddy), under: the picture printed under it (kind.underImage): at the end the strip
+ *       lifts a short way from the round badge and sticks back, twice, drawn exactly as the live peel draws it (view/cardPeel.js)
  *   GB.GiftReveal.PLAN   the timeline (ms from the start), the one place to change the pacing
  *
  * src/cardGifts.js uses it when CONFIG.gifts.reveal is on and the page has a document; otherwise it keeps the plain gift window.
@@ -73,7 +74,11 @@
 .gr-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,248,225,.85);box-shadow:0 0 4px rgba(255,240,200,.8)}
 .gr-spill{position:absolute;top:var(--gr-floor);width:min(46vw,280px);height:9vh;transform:translate(-50%,-55%);background:radial-gradient(ellipse at center,rgba(255,222,160,.30),rgba(255,222,160,0) 70%);opacity:0;pointer-events:none;filter:blur(4px)}
 .gr-warm{position:absolute;inset:0;border-radius:6%;box-shadow:-14px 6px 34px -8px rgba(255,214,150,.42),14px 6px 34px -8px rgba(255,214,150,.42);opacity:0;pointer-events:none}
-.gr-peel{position:absolute;width:11%;aspect-ratio:1;transform-origin:0 100%;pointer-events:none;opacity:0;background:linear-gradient(225deg,transparent 0 48%,rgba(0,0,0,.35) 49%,#f3ecda 52%,#c9bfa6 100%);border-radius:0 0 0 30%;filter:drop-shadow(1px -2px 2px rgba(0,0,0,.5))}
+.gr-peel{position:absolute;inset:0;pointer-events:none}
+.gr-peel img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gr-peel b{position:absolute;inset:0;display:block}
+.gr-peel .sh{background:rgba(20,12,2,.45);transform:translate(0.667%,0.381%)}
+.gr-peel .fl{background:#e6e1d4}
 .gr-lamp{position:absolute;top:1.5%;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fffbe8 0,#ffd97a 45%,rgba(255,200,90,0) 72%);opacity:.15;pointer-events:none}
 .gr-lamp.l{left:6%}.gr-lamp.r{right:6%}
 .gr-pool{position:absolute;left:50%;top:var(--gr-floor);width:min(90vw,560px);height:12vh;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,230,170,.35),rgba(255,230,170,0) 70%);opacity:0;pointer-events:none}
@@ -122,6 +127,53 @@
     return a;
   }
 
+  // ---- the peel hint, copied from the live sticker peel (view/cardPeel.js; Madden, Dec 26: "copy the peel loft from the actual live peel") ----
+  // The strip lifts from the round badge a short way, as a finger drags it, folding back on itself and showing a sliver of what is printed
+  // underneath, then sticks back with the release's spring; twice. Same shape, fold and colours as the live peel, as CSS clip paths.
+  const PEEL_HINT = Object.freeze({ lift: 0.16, liftMs: 420, holdMs: 260, gapMs: 520, times: 2, points: 24 });
+
+  /** The three layers' clip paths with the strip `r` of the way off (0..1), in % of the card (the live peel's paint()). */
+  function peelShapes(r) {
+    const G = GB.CardPeel.GEOMETRY, H = G.ART * 7 / 5;   // the face art is 750 x 1050
+    const xr = G.STRIP.x0 + (G.STRIP.x1 - G.STRIP.x0) * r, from = G.BALL.x - G.RING + 0.5;
+    const pct = (x, y) => `${((x / G.ART) * 100).toFixed(2)}% ${((y / H) * 100).toFixed(2)}%`;
+    const top = [], bottom = [];
+    for (let k = 0; k <= PEEL_HINT.points; k++) {   // always the same number of points, so the browser can blend one shape into the next
+      const x = xr - (xr - from) * (k / PEEL_HINT.points), e = xr > from ? G.edge(x) : null;
+      if (!e) { top.push(pct(xr, G.BALL.y)); bottom.push(pct(xr, G.BALL.y)); continue; }
+      const fx = xr + (xr - x) * G.FOLD;
+      top.push(pct(fx, e[0])); bottom.push(pct(fx, e[1]));
+    }
+    const flap = `polygon(${top.concat(bottom.reverse()).join(',')})`;
+    const right = r > 0 ? 100 - (xr / G.ART) * 100 : 100;   // nothing of the printed panel shows until the strip has started to come off
+    const under = `inset(${((G.STRIP.y0 / H) * 100).toFixed(2)}% ${right.toFixed(2)}% ${(100 - (G.STRIP.y1 / H) * 100).toFixed(2)}% 0)`;
+    return { flap, under };
+  }
+  function peelLayers(set, r) {
+    const sh = peelShapes(r);
+    set.under.style.clipPath = set.under.style.webkitClipPath = sh.under;
+    set.flap.style.clipPath = set.flap.style.webkitClipPath = set.shadow.style.clipPath = set.shadow.style.webkitClipPath = sh.flap;
+  }
+  /** The hint's keyframes: the lift (Quad.easeOut, like the drag settling), a hold, then back (Back.easeOut, the live release's spring). */
+  function peelHint(set, list, at) {
+    const quadOut = t => 1 - (1 - t) * (1 - t), backOut = t => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+    const back = GB.CardPeel.RELEASE.back, cycle = PEEL_HINT.liftMs + PEEL_HINT.holdMs + back + PEEL_HINT.gapMs, total = cycle * PEEL_HINT.times;
+    const rAt = ms => {
+      const t = ms % cycle;
+      if (t < PEEL_HINT.liftMs) return PEEL_HINT.lift * quadOut(t / PEEL_HINT.liftMs);
+      if (t < PEEL_HINT.liftMs + PEEL_HINT.holdMs) return PEEL_HINT.lift;
+      if (t < PEEL_HINT.liftMs + PEEL_HINT.holdMs + back) return Math.max(0, PEEL_HINT.lift * (1 - backOut((t - PEEL_HINT.liftMs - PEEL_HINT.holdMs) / back)));
+      return 0;
+    };
+    const steps = Math.ceil(total / 30), frames = { under: [], flap: [] };
+    for (let i = 0; i <= steps; i++) {
+      const ms = Math.min(total - 1, (i / steps) * total), sh = peelShapes(rAt(ms)), offset = i / steps;
+      frames.under.push({ offset, clipPath: sh.under }); frames.flap.push({ offset, clipPath: sh.flap });
+    }
+    const opts = { at, ms: total, ease: 'linear' };
+    anim(list, set.under, frames.under, opts); anim(list, set.flap, frames.flap, opts); anim(list, set.shadow, frames.flap, opts);
+  }
+
   function show(o = {}) {
     const doc = globalThis.document;
     if (!doc || !doc.body) return Promise.resolve(null);   // no page: the caller falls back to the plain window
@@ -165,10 +217,14 @@
     // the light that runs across the printed strip panel in the bottom close-up (view/cardPeel.js showcase: PANEL_Y 921.5, PANEL_H 59)
     const scan = el('div', 'gr-scan', faceSide); el('i', null, scan);
     Object.assign(scan.style, { top: `${((921.5 - 29.5) / ART.h) * 100}%`, height: `${(59 / ART.h) * 100}%` });
-    // a peelable card's sticker (view/cardPeel.js: the round badge at 110.5, 919.5, radius 55) lifts a corner at the end, a hint to peel it
-    // in the collection; the reveal never peels it (Madden, Dec 26)
-    const peel = o.peel ? el('div', 'gr-peel', faceSide) : null;
-    if (peel) Object.assign(peel.style, { left: `${((110.5 - 55) / ART.w) * 100}%`, top: `${((919.5 + 40) / ART.h) * 100 - 11 * (ART.w / ART.h)}%` });
+    // a peelable card's sticker: the peel hint at the end (peelHint below). Three layers over the face, as view/cardPeel.js paints them: the
+    // printed panel as far as the strip has come off, the flap's shadow, the flap (the strip folded back on itself). The reveal never peels it.
+    const peelSet = o.peel && o.under && GB.CardPeel && GB.CardPeel.GEOMETRY ? (() => {
+      const box = el('div', 'gr-peel', faceSide), under = el('img', null, box);
+      under.src = o.under; under.alt = '';
+      return { under, shadow: el('b', 'sh', box), flap: el('b', 'fl', box) };
+    })() : null;
+    if (peelSet) peelLayers(peelSet, 0);
     const shades = [el('div', 'gr-shade', backSide), el('div', 'gr-shade', faceSide)];   // the card in the shade until the lights catch it
     const sparks = Array.from({ length: reduced ? 0 : 16 }, () => el('div', 'gr-spark', card));
     const nameEl = el('div', 'gr-name', col, o.name || '');
@@ -228,7 +284,8 @@
       shades.forEach(sh => anim(run, sh, [{ opacity: 0.82 }, { opacity: 0.3, offset: 0.3 }, { opacity: 0.7, offset: 0.45 }, { opacity: 0 }], { ...P.flicker, ease: 'linear' }));
       anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], P.flicker);
       spills.forEach(sp => anim(run, sp, [{ opacity: 0 }, { opacity: 1 }], P.flicker));
-      anim(run, warm, [{ opacity: 0 }, { opacity: 1 }], { at: P.flicker.at + 200, ms: 800 });
+      // the warm edges come once the card has turned: they sit outside the 3D turn, so during it they would outline an empty card (Madden, Dec 26)
+      anim(run, warm, [{ opacity: 0 }, { opacity: 1 }], { at: P.turn.at + P.turn.ms, ms: 600 });
       // once the lights have settled they breathe a very little, out of step with each other, and the dust drifts
       const settled = P.flicker.at + P.flicker.ms;
       cones.forEach((c, i) => { const a = c.animate ? c.animate([{ opacity: 1 }, { opacity: 0.84 }, { opacity: 1 }], { duration: 3400 + i * 700, delay: settled + i * 500, iterations: Infinity, easing: 'ease-in-out' }) : null; if (a) ambient.push(a); });
@@ -297,9 +354,9 @@
       if (!reduced) anim(endRun, camera, [{ transform: 'translateY(-4%) scale(1.08)' }, { transform: 'translateY(0) scale(1)' }], { ...E, ease: 'cubic-bezier(.2,.8,.2,1)' });
       if (reduced) { anim(endRun, nameEl, [{ opacity: 0 }, { opacity: 1 }], E); if (tiles) anim(endRun, tiles, [{ opacity: 0 }, { opacity: 1 }], E); }
       [head, msg, btns].forEach((x, i) => anim(endRun, x, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { at: reduced ? 0 : 120 * i, ms: E.ms }));
-      // the peel hint: the sticker's corner lifts and settles twice (it just shows, without moving, when motion is off)
-      if (peel && reduced) peel.style.opacity = '0.9';
-      if (peel && !reduced) anim(endRun, peel, [0, 0.22, 0.4, 0.62, 0.8, 1].map((offset, k) => ({ offset, opacity: k ? 1 : 0, transform: `rotate(${[0, -28, -6, -30, -8, -10][k]}deg) scale(${[0.4, 1, 0.9, 1, 0.92, 0.92][k]})` })), { at: E.ms + 300, ms: 2400, ease: 'ease-in-out' });
+      // the peel hint (it shows lifted, without moving, when motion is off)
+      if (peelSet && reduced) peelLayers(peelSet, PEEL_HINT.lift * 0.7);
+      if (peelSet && !reduced) peelHint(peelSet, endRun, E.ms + 300);
       if (hint) hint.remove();
       setTimeout(() => { try { collect.focus({ preventScroll: true }); } catch (e) { /* no focus */ } }, E.ms);
     }
@@ -327,5 +384,5 @@
     });
   }
 
-  GB.GiftReveal = { show, PLAN, CALM, GLOW };
+  GB.GiftReveal = { show, PLAN, CALM, GLOW, PEEL_HINT, peelShapes };
 })(globalThis.GBlinko = globalThis.GBlinko || {});

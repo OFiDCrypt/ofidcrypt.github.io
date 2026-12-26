@@ -148,8 +148,8 @@ export function openOnOffRampModal(mode = 'default') {
 
     const titleEl = modal.querySelector('h2');
     const descEl = modal.querySelector('p');
-    const mainBtn = modal.querySelector('button[onclick="buyFromExchange()"]');
-    const secondaryBtn = modal.querySelector('button[onclick="buyWithUSDC()"]');
+    const mainBtn = document.getElementById('rampMain');
+    const secondaryBtn = document.getElementById('rampSwap');
     const logoEl = modal.querySelector('img');   // Targets the main logo image
 
     // Default (Buy SOL)
@@ -188,11 +188,6 @@ export function closeOnOffRampModal() {
 
 export function buyFromExchange() {
     alert("Redirecting to exchange partner...");
-    closeOnOffRampModal();
-}
-
-export function buyWithUSDC() {
-    alert("Opening USDC swap flow...");
     closeOnOffRampModal();
 }
 

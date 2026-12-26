@@ -4,6 +4,8 @@
 //   3 Pay        the server prices the cart and builds the payment; the buyer's wallet signs it;
 //                the server checks it on Solana and marks the order paid
 // Store data, the server and the wallet are passed in, so any Liquidity store can reuse this.
+// Which tokens it offers, and under which group headings, comes from the order server (api.tokens());
+// the store data only says how each token looks (label, picture, decimals).
 
 import { esc, money, amount, round2, fromRaw, shortId, keep } from './format.js';
 import { openSheet, onSheetChange } from './sheets.js';
@@ -13,8 +15,9 @@ export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, img
     const cur = store.currency;
     const fmt = (v) => money(v, cur, store.locale);
     const ship = store.shipping;
-    const tokens = co.tokens;
-    const bySym = Object.fromEntries(tokens.map((t) => [t.sym, t]));
+    const looks = Object.fromEntries(co.tokens.map((t) => [t.sym, t]));   // how each token looks, from the store data
+    let groups = [];                                                       // the server's groups that are on, once loaded
+    let bySym = { ...looks };
     const shipKey = `lq-ship-${store.id}`;
     const pendingKey = `lq-pending-${store.id}`;
     const body = document.getElementById('coBody');
@@ -22,8 +25,8 @@ export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, img
     const s = {
         step: 'ship',
         shipping: readJson('session', shipKey) || { region: ship.defaultRegion },
-        token: tokens[0].sym,
-        prices: null, balances: null,
+        token: co.tokens[0].sym,
+        tokens: null, tokensFailed: false, prices: null, balances: null,
         order: null, signature: null,
         busy: false, msg: null, errors: {},
     };
@@ -105,8 +108,24 @@ export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, img
             <p class="note">Write your recovery phrase on paper, keep it offline, then come back and connect.</p>`;
     }
 
+    // The server's groups that are on, each token with its looks and the server's discount
+    function useServerList(list) {
+        groups = list.groups.filter((g) => g.on).map((g) => ({
+            label: g.label,
+            tokens: g.tokens.filter((t) => looks[t.sym]).map((t) => ({ ...looks[t.sym], discountPct: t.discountPct })),
+        })).filter((g) => g.tokens.length);
+        const on = groups.flatMap((g) => g.tokens);
+        bySym = { ...looks, ...Object.fromEntries(on.map((t) => [t.sym, t])) };
+        if (on.length && !on.some((t) => t.sym === s.token)) s.token = on[0].sym;
+    }
+
     function tokenRows() {
-        return `<div class="list tlist" role="group" aria-label="Pay with">${tokens.map((t) => {
+        if (!s.tokens) return `<span class="label">Pay with</span>${s.tokensFailed ? info('Tokens didn\'t load', 'We couldn\'t reach the shop server. Please try again in a moment.', 'bad') : '<p class="note">Loading tokens…</p>'}`;
+        return groups.map((g) => `<span class="label tgroup">${esc(g.label)}</span>${tokenGroup(g)}`).join('');
+    }
+
+    function tokenGroup(g) {
+        return `<div class="list tlist" role="group" aria-label="${esc(g.label)}">${g.tokens.map((t) => {
             const q = quote(t.sym);
             const bal = s.balances?.[t.sym];
             const short = bal != null && q.est != null && bal < q.est;
@@ -136,7 +155,6 @@ export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, img
             </div>
             <span class="label">Your wallet</span>
             ${walletBlock()}
-            <span class="label">Pay with</span>
             ${tokenRows()}
             ${totals()}
             <p class="note">${esc(store.priceNote || '')} Estimates use live prices; you see the exact amount before you pay.</p>
@@ -219,6 +237,9 @@ export function createCheckout({ store, cart, api, wallet, priceOf, titleOf, img
     }
 
     async function loadPricesAndBalances() {
+        if (!s.tokens) {
+            try { s.tokens = await api.tokens(); useServerList(s.tokens); s.tokensFailed = false; } catch { s.tokens = null; s.tokensFailed = true; }
+        }
         if (!s.prices) {
             try { s.prices = await api.prices(); } catch { s.prices = null; }
         }

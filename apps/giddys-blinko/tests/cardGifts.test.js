@@ -8,7 +8,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.join(__dirname, '..');
-['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/view/sound.js', 'src/giftRevealSound.js', 'src/giftReveal.js', 'src/cardGifts.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/view/sound.js', 'src/view/cardPeel.js', 'src/giftRevealSound.js', 'src/giftReveal.js', 'src/cardGifts.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 const GB = globalThis.GBlinko;
 GB.CONFIG.gifts = { reveal: false };   // the plain window here; the reveal's own tests switch it on
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
@@ -160,4 +160,14 @@ test('reveal sounds: every effect is a sound Blinko already has, in timeline ord
   assert.ok(html.indexOf('src/giftRevealSound.js') < html.indexOf('src/giftReveal.js'));
   const voice = (fs.readFileSync(path.join(root, 'src/config.js'), 'utf8').match(/voice: '([^']+)'/) || [])[1];   // the tests turn CONFIG.gifts off, so read the file
   assert.ok(voice && fs.existsSync(path.join(root, voice)), 'the voice clip in config.js is in the app');
+});
+
+test('reveal peel hint: the live peel\'s own shape (view/cardPeel.js), the same number of points at every step, nothing printed shows at rest', () => {
+  const R = GB.GiftReveal, n = s => s.flap.split(',').length;
+  const rest = R.peelShapes(0), lifted = R.peelShapes(R.PEEL_HINT.lift);
+  assert.equal(n(rest), n(lifted), 'one shape blends into the next');
+  assert.match(rest.under, / 100\.00% /, 'the printed panel is hidden at rest');
+  assert.ok(R.PEEL_HINT.lift < GB.CardPeel.GEOMETRY.FOLD, 'only a short lift, never peeled');
+  const look = GB.CardGifts.revealLook({ card: 'golden-giddy' });
+  assert.equal(look.peel, true); assert.ok(/golden-giddy-under/.test(look.under));
 });
