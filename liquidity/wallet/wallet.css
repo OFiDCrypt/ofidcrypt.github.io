@@ -113,30 +113,33 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .trow .val b .text-base { font-size: 12px; color: var(--ink-muted); margin-left: 4px; }
 .trow .go .row-actions { gap: 6px; }
 
-/* Sheets: wallet.js sets display:flex to show one and display:none to hide it.
-   wallet-page.js adds .closing for the length of the close, so the panel leaves the way it came. */
+/* Sheets: wallet.js and the sheet modules set display:flex to show one and display:none to hide it.
+   wallet-page.js turns that into .is-open, which slides the panel up and darkens the shade behind it, with the same
+   move and timing as the Ask Giddy drawer (liquidity/tabs.css .tabs-drawer). While a sheet closes, .closing keeps it
+   on screen until its panel is down. A transition can turn round part way, so a sheet tapped open again while it
+   closes, or let go part way through a swipe, carries on smoothly from wherever it is. */
 .wsheet {
+  --shade: 0;
   display: none; position: fixed; inset: 0; z-index: 30; align-items: flex-end; justify-content: center;
-  background: rgba(5, 2, 12, 0.6); animation: scrim-in 260ms ease both;
+  background: rgb(5 2 12 / var(--shade)); transition: background-color .34s ease;
 }
+.wsheet.is-open { --shade: .6; }
 /* Connect opens from inside other sheets (Swap, Send), so it sits above them */
 #create-signin-modal { z-index: 31; }
-.wsheet.closing { display: flex !important; animation: scrim-out 260ms ease both; pointer-events: none; }
+.wsheet.closing { display: flex !important; pointer-events: none; }
 .panel {
   width: min(560px, 100%); max-height: 88dvh; overflow-y: auto; padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
   background: var(--surface-strong); border: 1px solid var(--line); border-bottom: 0; border-radius: 24px 24px 0 0;
-  display: grid; gap: 14px; animation: sheet-in 300ms cubic-bezier(.2,.8,.2,1) both;
+  display: grid; gap: 14px; transform: translateY(104%); transition: transform .36s cubic-bezier(.2, .8, .2, 1);
 }
-.wsheet.closing .panel { animation: sheet-out 300ms cubic-bezier(.2,.8,.2,1) both; }
-@keyframes scrim-in { from { opacity: 0; } }
-@keyframes scrim-out { to { opacity: 0; } }
-@keyframes sheet-in { from { transform: translateY(104%); } }
-@keyframes sheet-out { to { transform: translateY(104%); } }
+.wsheet.is-open .panel { transform: none; }
+@media (prefers-reduced-motion: reduce) { .wsheet, .panel { transition: none; } }
 /* A sheet scrolls inside itself, never the page behind. A drag on the grab bar is always the swipe to close (wallet-page.js). */
 .panel { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-.grab { cursor: grab; touch-action: none; padding-block: 2px; }
+/* The grab bar: tap it to close the sheet, or drag it down (wallet-page.js); a wider, taller touch area than it looks */
+.grab { position: relative; width: 40px; height: 5px; padding: 0; border: 0; border-radius: 3px; background: var(--line); justify-self: center; cursor: grab; touch-action: none; }
+.grab::after { content: ""; position: absolute; inset: -12px -20px; }
 .panel-body { display: grid; gap: 14px; }
-.grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); justify-self: center; }
 .panel h2 { font-size: 22px; }
 .panel .lead { color: var(--ink-soft); font-size: 15px; }
 .panel .coin { width: 72px; height: 72px; border-radius: 50%; justify-self: center; }

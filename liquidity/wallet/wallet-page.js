@@ -1,6 +1,6 @@
 /* Wallet plug-in: page behaviour for wallet.html that wallet.js leaves to the page.
-   Currency switch, Receive, closing sheets by tapping outside, Escape or a swipe down, page scroll locked
-   while a sheet is open, and sheets that close the way they opened. Loaded after wallet.js. */
+   Currency switch, Receive, closing sheets by tapping outside, Escape, the grab bar or a swipe down, page scroll
+   locked while a sheet is open, and sheets that slide open and closed like the Ask Giddy drawer. Loaded after wallet.js. */
 {
   const sheets = [...document.querySelectorAll(".wsheet")];
   const closers = {
@@ -25,15 +25,20 @@
     toastTimer = setTimeout(() => toast.classList.remove("is-on"), 2200);
   };
 
-  // Lock page scroll while any sheet shows; play the close animation before the sheet leaves
+  // Lock page scroll while any sheet shows, and turn display:flex / display:none into the slide (wallet.css Sheets):
+  // .is-open slides the panel up; on close, .closing holds the sheet on screen until the panel is down.
   // The site's one page lock (liquidity/core.js, LiquidityPageLock); the class by hand only on a page without core.js
   const lock = () => {
     const on = sheets.some(isShown);
     if (window.LiquidityPageLock) window.LiquidityPageLock.set("wallet-sheet", on); else document.body.classList.toggle("is-locked", on);
   };
+  const SLIDE_MS = 360; // wallet.css .panel transition; a back-stop for when no transitionend comes (reduced motion)
   for (const el of sheets) {
+    const panel = el.querySelector(".panel");
     let shown = isShown(el);
     let timer;
+    const done = () => { clearTimeout(timer); if (!isShown(el)) el.classList.remove("closing"); };
+    if (shown) el.classList.add("is-open");
     new MutationObserver(() => {
       const now = isShown(el);
       if (now === shown) return;
@@ -41,23 +46,29 @@
       clearTimeout(timer);
       if (now) {
         el.classList.remove("closing");
+        void el.offsetWidth; // the panel starts below the screen (or wherever a close left it) before it slides up
+        el.classList.add("is-open");
       } else {
         el.classList.add("closing");
-        timer = setTimeout(() => el.classList.remove("closing"), 300);
+        el.classList.remove("is-open");
+        timer = setTimeout(done, SLIDE_MS + 80);
       }
       lock();
     }).observe(el, { attributes: true, attributeFilter: ["style"] });
+    panel?.addEventListener("transitionend", (e) => { if (e.target === panel && e.propertyName === "transform") done(); });
     el.addEventListener("click", (e) => { if (e.target === el) closeSheet(el); });
   }
-  // Swipe a sheet down to close it. The sheet scrolls as usual; only once it is scrolled to the top does a finger moving
-  // down take hold of the whole sheet instead, so scrolling and closing never fight. It follows the finger; let go past a
-  // quarter of its height, or with a quick flick, and it carries on down and closes, otherwise it settles back.
-  // The grab bar also takes a mouse drag. core.js's page lock already holds the page itself still.
+  // Swipe a sheet down to close it, the way the Ask Giddy drawer closes (liquidity/chat/site-panel.js). The sheet scrolls as
+  // usual; only once it is scrolled to the top does a finger moving down take hold of the whole sheet instead, so scrolling
+  // and closing never fight. The panel follows the finger and the shade lightens with it; let go past a quarter of its
+  // height, or with a quick flick, and it slides on down and closes, otherwise it settles back. Either way the sheet's own
+  // slide carries it on from where the finger left it. A tap on the grab bar closes it too; the bar also takes a mouse drag.
+  // core.js's page lock already holds the page itself still.
   for (const el of sheets) {
     const panel = el.querySelector(".panel");
     if (!panel) continue;
-    let drag = null;
-    const start = (y, t, fromBar) => { drag = { y0: y, last: y, lastT: t, v: 0, dy: 0, on: false, fromBar, top: panel.scrollTop <= 0 }; };
+    let drag = null, eatTap = 0;
+    const start = (y, t, fromBar) => { drag = { y0: y, t0: t, last: y, lastT: t, v: 0, dy: 0, on: false, fromBar, top: panel.scrollTop <= 0 }; };
     const move = (y, t, e) => {
       if (!drag) return;
       const dy = y - drag.y0;
@@ -66,7 +77,7 @@
         if (dy < 8 || !(drag.fromBar || (drag.top && panel.scrollTop <= 0))) { if (dy < -4) drag = null; return; }
         drag.on = true;
         panel.style.transition = "none";
-        panel.style.animation = "none";
+        el.style.transition = "none";
       }
       if (e?.cancelable) e.preventDefault();
       const dt = t - drag.lastT;
@@ -74,33 +85,30 @@
       drag.last = y; drag.lastT = t;
       drag.dy = Math.max(0, dy);
       panel.style.transform = `translateY(${drag.dy}px)`;
+      el.style.setProperty("--shade", String(0.6 * Math.max(0, 1 - drag.dy / (panel.offsetHeight || 1))));
     };
     const end = (t) => {
       const d = drag;
       drag = null;
       if (!d?.on) return;
+      eatTap = Date.now(); // a swipe that started on the bar is not also a tap on it
       if (t - d.lastT > 120) d.v = 0; // the finger stopped before it lifted: no flick
-      const h = panel.offsetHeight || 1;
-      if (d.dy > h / 4 || d.v > 0.5) {
-        panel.style.transition = "transform 200ms ease-out";
-        panel.style.transform = "translateY(104%)";
-        setTimeout(() => {
-          closeSheet(el);
-          // Put the panel back for next time once the sheet has gone
-          setTimeout(() => { panel.style.transition = ""; panel.style.transform = ""; panel.style.animation = ""; }, 320);
-        }, 200);
-      } else {
-        panel.style.transition = "transform 220ms cubic-bezier(.2,.8,.2,1)";
-        panel.style.transform = "";
-        setTimeout(() => { panel.style.transition = ""; panel.style.animation = ""; }, 240);
-      }
+      // Hand back to the sheet's own slide, from where the finger left it: on down to closed, or back up to open
+      panel.style.transition = ""; panel.style.transform = "";
+      el.style.transition = ""; el.style.removeProperty("--shade");
+      const quick = d.dy > 40 && t - d.t0 < 300; // a short, fast flick
+      if (d.dy > panel.offsetHeight / 4 || d.v > 0.5 || quick) closeSheet(el);
     };
     panel.addEventListener("touchstart", (e) => { if (e.touches.length === 1) start(e.touches[0].clientY, e.timeStamp, Boolean(e.target.closest(".grab"))); }, { passive: true });
     panel.addEventListener("touchmove", (e) => move(e.touches[0].clientY, e.timeStamp, e), { passive: false });
     panel.addEventListener("touchend", (e) => end(e.timeStamp));
     panel.addEventListener("touchcancel", (e) => end(e.timeStamp));
-    // Mouse: the grab bar only, so text in the sheet can still be selected
     const bar = panel.querySelector(".grab");
+    bar?.addEventListener("click", () => {
+      if (eatTap && Date.now() - eatTap < 800) { eatTap = 0; return; }
+      closeSheet(el);
+    });
+    // Mouse: the grab bar only, so text in the sheet can still be selected
     bar?.addEventListener("mousedown", (e) => {
       start(e.clientY, e.timeStamp, true);
       const mm = (ev) => move(ev.clientY, ev.timeStamp, ev);
