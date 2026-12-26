@@ -58,7 +58,7 @@
 .split-col p { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
 .split-col span { color: var(--ink-soft); }
 .split-col b { font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* The currency switch and, beside it, the chosen currency's partner button (liquidity/wallet/partners.js) */
+/* The currency switch and, beside it, Withdraw for a currency with a withdraw partner (liquidity/wallet/partners.js) */
 .cur-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .cur-row .seg { margin-top: 0; }
 .partner-btn { min-height: 46px; }
@@ -273,6 +273,10 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .partner-code code { font: 700 17px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; color: var(--ink); user-select: all; }
 .partner-code .btn { min-height: 38px; padding: 0 14px; font-size: 14px; }
 #rampPartners:empty { display: none; }
+/* Withdraw sheet: the partner's mark where Get Solana has its coin, then the offer without its own name */
+.partner-mark { display: grid; place-items: center; overflow: hidden; background: var(--brand); color: #fff; font: 900 15px/1 var(--font); letter-spacing: 0.02em; }
+.partner-mark img { width: 100%; height: 100%; object-fit: cover; }
+#partnerOffer .partner { padding: 0; background: none; border: 0; }
 /* A heading between two lines (the Connect sheet's three parts, each a .con-part) */
 .divider { display: flex; align-items: center; gap: 12px; margin-top: 6px; color: var(--ink-muted); font-size: 13px; text-align: center; }
 .con-part { display: grid; gap: 10px; }

@@ -135,7 +135,7 @@
             <p><span>USDC</span><b id="split-USDC"></b></p>
           </div>
         </div>
-        <!-- The currency switch, and the chosen currency's partner button (Get KOHO for CAD; liquidity/wallet/partners.js) -->
+        <!-- The currency switch, and Withdraw for a currency with a withdraw partner (CAD, NGN; liquidity/wallet/partners.js) -->
         <div class="cur-row">
           <div class="seg" role="group" aria-label="Show in">
             <button type="button" data-cur="CAD" aria-pressed="true">CAD</button>
@@ -143,7 +143,7 @@
             <button type="button" data-cur="MXN" aria-pressed="false">MXN</button>
             <button type="button" data-cur="NGN" aria-pressed="false">NGN</button>
           </div>
-          <button type="button" class="btn btn-sm partner-btn" id="currencyPartnerBtn" hidden></button>
+          <button type="button" class="btn btn-sm partner-btn" id="currencyPartnerBtn" hidden>Withdraw</button>
         </div>
         <div class="connected hidden" id="connectedStatus">
           <span class="dot"></span><span id="connectedAddress"></span>
@@ -454,11 +454,13 @@
     </div>
   </div>
 
-  <!-- A partner's offer (Get KOHO): liquidity/wallet/partners.js fills it -->
+  <!-- Withdraw: a partner's offer (KOHO for CAD, Flipeet for NGN), laid out like Get Solana; liquidity/wallet/partners.js fills it -->
   <div class="wsheet hidden" id="partner-sheet" data-close="partner" role="dialog" aria-modal="true" aria-labelledby="partnerH">
     <div class="panel">
       <button class="grab" type="button" aria-label="Close"></button>
-      <h2 id="partnerH">Partner</h2>
+      <span class="coin partner-mark" id="partnerMark" aria-hidden="true"></span>
+      <h2 id="partnerH">Withdraw</h2>
+      <p class="lead" id="partnerLine"></p>
       <div id="partnerOffer"></div>
       <button class="cancel" type="button" onclick="closePartnerSheet()">Close</button>
     </div>
