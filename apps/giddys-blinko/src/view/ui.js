@@ -68,7 +68,10 @@
     copyText,
     /** Text that stays sharp when the canvas is drawn at a higher resolution than the game's own units. Sans-serif unless the style says otherwise. */
     text(scene, x, y, message, style) {
-      return scene.add.text(x, y, message, Object.assign({ resolution: GB.RES || 1, fontFamily: 'sans-serif' }, style));
+      const say = GB.say;   // on a computer (src/desktopPlay.js): touch words read as computer words ("Tap the sky" -> "Click the sky"); phones: none
+      const t = scene.add.text(x, y, say ? say(message) : message, Object.assign({ resolution: GB.RES || 1, fontFamily: 'sans-serif' }, style));
+      if (say && t && typeof t.setText === 'function') { const set = t.setText.bind(t); t.setText = v => set(say(v)); }   // and every later change
+      return t;
     },
 
     /**
