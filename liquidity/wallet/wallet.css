@@ -34,10 +34,22 @@
   background: radial-gradient(circle, var(--glow), transparent 68%); pointer-events: none;
 }
 .total .ring { position: absolute; right: 18px; top: 18px; width: 64px; height: 64px; border-radius: 50%; animation: float 7s ease-in-out infinite; }
-.label { font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+.total-head { font-size: 22px; font-weight: 800; color: var(--ink); line-height: 1.2; padding-right: 76px; }
+/* The total (liquidity/wallet/balance-total.js): one row whose height never changes, whatever it shows */
 .amount { font-size: clamp(38px, 11vw, 52px); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.amount-in { display: inline-flex; align-items: center; min-height: 1.15em; }
 .amount small { font-size: 18px; font-weight: 600; color: var(--ink-soft); margin-left: 6px; }
-#totalValue:empty::before { content: "—"; color: var(--ink-muted); }
+/* No wallet: the currency's flag, waving gently, then its code */
+.amount-flag { display: none; font-size: 0.72em; line-height: 1; letter-spacing: 0; transform-origin: 15% 85%; animation: flag-wave 2.8s ease-in-out infinite; }
+.amount[data-state="empty"] .amount-flag { display: inline-block; }
+.amount[data-state="empty"] small { margin-left: 10px; font-size: 22px; color: var(--ink); }
+@keyframes flag-wave { 0%, 100% { transform: rotate(-4deg) skewY(2deg); } 50% { transform: rotate(3deg) skewY(-3deg); } }
+/* Loading: a small spinner where the balance will be */
+.amount[data-state="loading"] #totalValue::before { content: ""; display: block; width: 0.62em; height: 0.62em; border: 4px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: total-spin 0.8s linear infinite; }
+@keyframes total-spin { to { transform: rotate(360deg); } }
+/* A line in place of the total (a balance that failed to load) */
+.amount[data-state="note"] #totalValue { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--soon); }
+@media (prefers-reduced-motion: reduce) { .amount-flag { animation: none; } }
 #totalValue span { font-size: 22px; font-weight: 600; color: var(--ink-soft); }
 .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(0,0,0,0.25); border: 1px solid var(--line); justify-self: start; margin-top: 8px; }
 .seg button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--ink-soft); font: 600 14px/1 var(--font); cursor: pointer; }

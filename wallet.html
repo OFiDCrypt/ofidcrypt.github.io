@@ -119,8 +119,9 @@
     <div class="left">
       <section class="total" id="walletTotalCard" aria-label="Total in my wallet">
         <img class="ring" src="/brands/ofidcrypt/media/giddy-key.webp" alt="" width="64" height="64">
-        <span class="label">In my wallet</span>
-        <div class="amount"><span id="totalValue"></span><small id="totalCurrency">CAD</small></div>
+        <h2 class="total-head">Here are your balances.</h2>
+        <!-- The total: flag and code with no wallet, a spinner while it loads, then the balance (liquidity/wallet/balance-total.js) -->
+        <div class="amount" id="totalAmount" data-state="empty"><span class="amount-in"><span class="amount-flag" id="totalFlag" aria-hidden="true">🇨🇦</span><span id="totalValue"></span><small id="totalCurrency">CAD</small></span></div>
         <div class="seg" role="group" aria-label="Show in">
           <button type="button" data-cur="CAD" aria-pressed="true">CAD</button>
           <button type="button" data-cur="USD" aria-pressed="false">USD</button>
