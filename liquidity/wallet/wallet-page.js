@@ -60,19 +60,22 @@
   }
   // Swipe a sheet down to close it, the way the Ask Giddy drawer closes (liquidity/chat/site-panel.js). The sheet scrolls as
   // usual; only once it is scrolled to the top does a finger moving down take hold of the whole sheet instead, so scrolling
-  // and closing never fight. The panel follows the finger and the shade lightens with it; let go past a quarter of its
-  // height, or with a quick flick, and it slides on down and closes, otherwise it settles back. Either way the sheet's own
-  // slide carries it on from where the finger left it. A tap on the grab bar closes it too; the bar also takes a mouse drag.
+  // and closing never fight. A finger that moves more sideways than down first is left to the row it is on (the wallet
+  // apps strip), so the sheet holds still. The panel follows the finger and the shade lightens with it; let go past a
+  // quarter of its height, or with a quick flick, and it slides on down and closes, otherwise it settles back. Either way
+  // the sheet's own slide carries it on from where the finger left it. A tap on the grab bar closes it too; the bar also takes a mouse drag.
   // core.js's page lock already holds the page itself still.
   for (const el of sheets) {
     const panel = el.querySelector(".panel");
     if (!panel) continue;
     let drag = null, eatTap = 0;
-    const start = (y, t, fromBar) => { drag = { y0: y, t0: t, last: y, lastT: t, v: 0, dy: 0, on: false, fromBar, top: panel.scrollTop <= 0 }; };
-    const move = (y, t, e) => {
+    const start = (x, y, t, fromBar) => { drag = { x0: x, y0: y, t0: t, last: y, lastT: t, v: 0, dy: 0, on: false, fromBar, top: panel.scrollTop <= 0 }; };
+    const move = (x, y, t, e) => {
       if (!drag) return;
       const dy = y - drag.y0;
       if (!drag.on) {
+        // A sideways move (the wallet apps strip, or any row that scrolls sideways) is never a swipe to close: drop it
+        if (Math.abs(x - drag.x0) > Math.abs(dy)) { if (Math.abs(x - drag.x0) > 6) drag = null; return; }
         // Take hold only for a downward move that starts with the sheet at its top (or on the grab bar)
         if (dy < 8 || !(drag.fromBar || (drag.top && panel.scrollTop <= 0))) { if (dy < -4) drag = null; return; }
         drag.on = true;
@@ -99,8 +102,8 @@
       const quick = d.dy > 40 && t - d.t0 < 300; // a short, fast flick
       if (d.dy > panel.offsetHeight / 4 || d.v > 0.5 || quick) closeSheet(el);
     };
-    panel.addEventListener("touchstart", (e) => { if (e.touches.length === 1) start(e.touches[0].clientY, e.timeStamp, Boolean(e.target.closest(".grab"))); }, { passive: true });
-    panel.addEventListener("touchmove", (e) => move(e.touches[0].clientY, e.timeStamp, e), { passive: false });
+    panel.addEventListener("touchstart", (e) => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp, Boolean(e.target.closest(".grab"))); }, { passive: true });
+    panel.addEventListener("touchmove", (e) => move(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp, e), { passive: false });
     panel.addEventListener("touchend", (e) => end(e.timeStamp));
     panel.addEventListener("touchcancel", (e) => end(e.timeStamp));
     const bar = panel.querySelector(".grab");
@@ -110,8 +113,8 @@
     });
     // Mouse: the grab bar only, so text in the sheet can still be selected
     bar?.addEventListener("mousedown", (e) => {
-      start(e.clientY, e.timeStamp, true);
-      const mm = (ev) => move(ev.clientY, ev.timeStamp, ev);
+      start(e.clientX, e.clientY, e.timeStamp, true);
+      const mm = (ev) => move(ev.clientX, ev.clientY, ev.timeStamp, ev);
       const mu = (ev) => { removeEventListener("mousemove", mm); removeEventListener("mouseup", mu); end(ev.timeStamp); };
       addEventListener("mousemove", mm);
       addEventListener("mouseup", mu);

@@ -200,10 +200,11 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 /* The strip fills the box's inside up to its curved, leaning right end and is cut to that shape (--hug-fill), so the apps
    slide out from behind Back with no square corner. The spacer lets the last app scroll clear of the curve.
    At the start the first app sits 5px in from the left, the same as above and below it (48px inside, 38px apps);
-   scroll-padding keeps the snap from pulling it back to the edge. */
+   scroll-padding keeps the snap from pulling it back to the edge. A finger on the strip only scrolls it sideways (pan-x),
+   so the drawer around it holds still while the apps move; wallet-page.js leaves sideways moves to the strip too. */
 .open-in-list {
   position: absolute; inset: 2px -15px 2px 2px; display: flex; align-items: center; gap: 6px; padding-left: 5px; scroll-padding-left: 5px;
-  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; border-radius: 12px 0 0 12px;
+  overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x; scroll-snap-type: x proximity; scrollbar-width: none; border-radius: 12px 0 0 12px;
   -webkit-mask-image: var(--hug-fill); mask-image: var(--hug-fill); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
   -webkit-mask-size: calc(100% - 32px) 100%, 32px 100%; mask-size: calc(100% - 32px) 100%, 32px 100%;
   -webkit-mask-position: left top, right top; mask-position: left top, right top;
