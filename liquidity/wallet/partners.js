@@ -4,7 +4,8 @@
      - the balance card's right tile: Withdraw, for a currency with a withdraw partner (KOHO for CAD, Flipeet for NGN), opens the
        partner sheet (wallet.html #partner-sheet), laid out like the Get Solana sheet: the partner's mark, title and line
      - the Get Solana sheet (wallet/modals.js openOnOffRampModal): Wealthsimple under the buy buttons, with its name
-   Words, codes and links are Madden's own (Dec 26), and so are the logos (assets/images/partners, resized only).
+   Words, codes and links are Madden's own (Dec 26), and so are the logos (assets/images/partners: resized, and cut
+   free of their backgrounds). mark 'giddy' sets a logo on the purple-pink Giddy's circle; others sit on white.
    A partner with no logo yet shows its name on a round tile. site is the partner's main site, for Learn more.
    wallet.css (Partner offers) draws them.
 
@@ -16,10 +17,11 @@ export const PARTNERS = {
         name: 'KOHO',
         title: 'Get KOHO',
         withdraw: 'CAD', // the balance card's Withdraw, for this currency
-        logo: '/assets/images/partners/koho.webp', // a wide wordmark: shown whole on a white tile
+        logo: '/assets/images/partners/koho.webp', // KOHO's lime wordmark, its white made see-through
+        mark: 'giddy', // on the purple-pink Giddy's circle
         line: 'KOHO gives you Cash Back + e-Transfers + Top-Up all in one. Perfect for casual spenders.',
-        // KOHO's crypto page (Dec 26): Solana is listed, deposits from outside wallets are allowed, sells go straight to CAD; no USDC
-        points: ['Send your Solana to KOHO, sell it for Canadian dollars and spend it with your KOHO card.'],
+        // KOHO's crypto page (Dec 26) lists Solana, deposits from outside wallets and sells straight to CAD; Madden sends USDC too
+        points: ['Send your Solana or USDC to KOHO, sell it for Canadian dollars and spend it with your KOHO card.'],
         offer: 'Use code I51IWVKDSN to get a bonus!',
         code: 'I51IWVKDSN',
         url: 'https://referral.koho.ca/mzS3QXI',
@@ -30,7 +32,7 @@ export const PARTNERS = {
         title: 'Flipeet',
         withdraw: 'NGN',
         logo: '/assets/images/partners/flipeet-badge.webp', // Madden's Digitized Retail badge, cut round
-        badge: true, // a round badge of its own: shown as it is, with no tile behind it
+        mark: 'giddy',
         line: 'USDC to Naira.',
         soon: true, // a placeholder until the Flipeet partnership (and its API) is in place
     },
@@ -38,8 +40,7 @@ export const PARTNERS = {
         name: 'Wealthsimple',
         logo: '/assets/images/partners/wealthsimple.webp',
         line: 'Premium banking with investing built in.',
-        points: ['Buy Solana with your new account.', 'Switch your bank to Wealthsimple for promotional rates.'],
-        offer: 'Link your bank. Fund and get $25 with code ABIAYV.',
+        points: ['Buy Solana with your new account, and switch your bank to Wealthsimple for promotional rates.'],
         code: 'ABIAYV',
         url: 'https://wealthsimple.com/invite/ABIAYV',
         site: 'https://www.wealthsimple.com',
@@ -118,7 +119,7 @@ export function openPartnerSheet(key) {
     const p = PARTNERS[key];
     const mark = document.getElementById('partnerMark');
     mark.innerHTML = markHtml(p);
-    mark.classList.toggle('is-badge', Boolean(p.badge));
+    mark.classList.toggle('is-giddy', p.mark === 'giddy');
     document.getElementById('partnerH').textContent = p.title || p.name;
     document.getElementById('partnerLine').textContent = p.line;
     box.replaceChildren(offer);

@@ -290,8 +290,9 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .partner-mark:has(img) { background: #fff; }
 .partner-mark img { width: 100%; height: 100%; object-fit: contain; padding: 10%; }
 .partner-mark.small { width: 40px; height: 40px; font-size: 10px; }
-.partner-mark.is-badge { background: none; overflow: visible; }
-.partner-mark.is-badge img { padding: 0; }
+/* The Giddy's circle: purple into pink, behind KOHO's wordmark and the Flipeet badge (the brand pack's colours) */
+.partner-mark.is-giddy { background: linear-gradient(135deg, var(--brand), var(--accent)); }
+.partner-mark.is-giddy img { padding: 8%; }
 #partnerOffer .partner { padding: 0; background: none; border: 0; }
 .partner .btn-primary:disabled { opacity: 0.5; cursor: default; } /* Coming soon, for a partner still to come */
 /* A heading between two lines (the Connect sheet's three parts, each a .con-part) */
