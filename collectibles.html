@@ -96,7 +96,9 @@
     /* The two cards one at a time in a sideways scroller (swipe, trackpad, the dots or arrow keys), each shown whole: no frame or ring
        over the card, and corners rounded to the card's own (56 px of 750 wide). The padding keeps each card's glow inside the scroller. */
     .og-pair { display: flex; width: min(100%, 360px); margin-inline: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-      overscroll-behavior-x: contain; padding-block: 8px 44px; margin-block: -8px -34px; }
+      overscroll-behavior-x: contain; padding-block: 28px 56px; margin-block: -28px -46px;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent); }   /* the glow fades out at the sides instead of stopping at a hard edge */
     .og-pair::-webkit-scrollbar { display: none; }
     .og-pair figure { flex: 0 0 100%; margin: 0; padding-inline: 20px; scroll-snap-align: center; }
     .og-pair img { opacity: 0; transition: opacity 420ms ease; }   /* fades in once loaded, never pops */
@@ -386,7 +388,9 @@
       const pair = document.getElementById("og-pair"), dots = [...document.getElementById("og-dots").children], cards = [...pair.children];
       pair.querySelectorAll("img").forEach(img => { if (img.complete && img.naturalWidth) img.classList.add("is-in"); else img.addEventListener("load", () => img.classList.add("is-in"), { once: true }); });
       const now = () => Math.round(pair.scrollLeft / pair.clientWidth);
-      pair.addEventListener("scroll", () => { const i = now(); dots.forEach((d, k) => d.setAttribute("aria-current", String(k === i))); }, { passive: true });
+      let cur = 0;
+      pair.addEventListener("scroll", () => { cur = now(); dots.forEach((d, k) => d.setAttribute("aria-current", String(k === cur))); }, { passive: true });
+      new ResizeObserver(() => { pair.scrollLeft = cur * pair.clientWidth; }).observe(pair);   // a turned phone or resized window keeps the same card in view
       const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
       dots.forEach((d, k) => d.addEventListener("click", () => pair.scrollTo({ left: k * pair.clientWidth, behavior: smooth })));
       pair.addEventListener("keydown", e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!k) return; e.preventDefault(); const i = Math.max(0, Math.min(cards.length - 1, now() + k)); dots[i].click(); });
