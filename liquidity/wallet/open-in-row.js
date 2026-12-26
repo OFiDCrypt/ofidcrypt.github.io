@@ -14,11 +14,16 @@ function esc(text) {
     return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// The wallet's own logo, or its first letter on a tile when it has none
+function logoHtml(w) {
+    return w.logo ? `<img class="oi-logo" src="${esc(w.logo)}" alt="" width="28" height="28">` : `<span class="oi-tile">${esc(w.name[0])}</span>`;
+}
+
 // ---------- the row ----------
 
 /**
  * Builds the row. Nothing is shown when there are no links.
- * @param {{ links: { name: string, url: string, tint?: string }[], label?: string }} opts
+ * @param {{ links: { name: string, url: string, logo?: string }[], label?: string }} opts
  * @returns {HTMLElement|null}
  */
 export function createOpenInRow({ links, label = 'Open in a wallet app' }) {
@@ -34,7 +39,7 @@ export function createOpenInRow({ links, label = 'Open in a wallet app' }) {
         </button>
         <span class="hug-row open-in-strip" aria-hidden="true">
             <span class="hug-box"><span class="open-in-list">
-                ${links.map((w) => `<a class="open-in-app" href="${esc(w.url)}" tabindex="-1"><span class="oi-tile" style="--tint:${esc(w.tint || 'var(--brand)')}">${esc(w.name[0])}</span>${esc(w.name)}</a>`).join('')}
+                ${links.map((w) => `<a class="open-in-app" href="${esc(w.url)}" tabindex="-1">${logoHtml(w)}${esc(w.name)}</a>`).join('')}
             </span></span>
             <button type="button" class="lean lean-btn open-in-back" tabindex="-1">Back</button>
         </span>`;
