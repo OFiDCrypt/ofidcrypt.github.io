@@ -95,7 +95,7 @@ export function createSwapSheet({ root, tokens, symbols, label, balanceText, pri
         el.note.hidden = !words.note;
         el.from.value = state.from;
         el.to.value = state.to;
-        el.lock.hidden = !words.lock;
+        el.lock.toggleAttribute('hidden', !words.lock); // an svg has no .hidden property, so the attribute itself
         if (words.lock) el.lock.dataset.state = words.lock; // CSS swings the shackle between the two
         showCoins();
 
