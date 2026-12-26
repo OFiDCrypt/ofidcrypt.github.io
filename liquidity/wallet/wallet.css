@@ -393,8 +393,10 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 #redeem-modal .field > span, #redeem-modal .field > label { color: var(--brand-strong); }
 #redeem-input { font: 700 19px/1 var(--font); letter-spacing: 0.18em; text-align: center; }
 #wallet-address { font-size: 14px; letter-spacing: 0; text-overflow: ellipsis; }
-/* The reCAPTCHA box, shown only when the server asks for it (liquidity/wallet/redeem.js) */
-.redeem-check { justify-self: center; margin: 4px 0; min-height: 78px; }
+/* The reCAPTCHA box, shown only when the server asks for it (liquidity/wallet/redeem.js). Google's box is a fixed 304px,
+   so it sits centred in a holder as wide as the buttons, with their corners and edge. #222 is Google's dark box colour,
+   so the holder and the box read as one. */
+.redeem-check:not([hidden]) { display: grid; place-items: center; min-height: 94px; padding: 8px; border-radius: 12px; border: 1px solid var(--line); background: #222; overflow: hidden; }
 #redeem-modal .note.small { margin-top: -6px; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -147,7 +147,7 @@ export async function mountRedeemCheck(container, { fetch: doFetch = globalThis.
   try {
     const g = await load();
     container.hidden = false;
-    const id = g.render(container, { sitekey: cfg.siteKey });
+    const id = g.render(container, { sitekey: cfg.siteKey, theme: 'dark' });   // dark, to sit on the site's dark pages
     return { required: true, token: () => g.getResponse(id) || '', reset: () => { try { g.reset(id); } catch { /* gone */ } } };
   } catch {
     return { required: true, token: () => '', reset() {} };
