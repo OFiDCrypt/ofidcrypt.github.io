@@ -95,6 +95,8 @@ test('each page loads the app scripts first in its head, and Points gets the sho
     const tag = html.indexOf('/native/shop-native.js');
     assert.ok(tag > head && tag < html.indexOf('</head>'), p);
     assert.ok(html.indexOf('/native/platform.js') < tag, `${p}: platform before shop-native`);
+    const signIn = html.indexOf('/native/sign-in-return.js');
+    assert.ok(signIn > tag && signIn < html.indexOf('</head>'), `${p}: sign-in return after shop-native, in the head`);
   });
   assert.match(fs.readFileSync(path.join(w, 'points.html'), 'utf8'), /<nav class="tabs"/);
   assert.match(fs.readFileSync(path.join(w, 'points.html'), 'utf8'), /no cash value/);
@@ -222,4 +224,68 @@ test('no signing files or keys in the app folder', () => {
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.name === 'node_modules' || e.name === 'www' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [e.name]));
   const bad = walk(MOBILE).filter(n => /\.(jks|keystore|p12|p8|mobileprovision)$|^keystore\.properties$/.test(n));
   assert.deepStrictEqual(bad, []);
+});
+
+// Google sign-in in the Android app (native/sign-in-return.js), in a stand-in window.
+function loadSignIn({ platform = 'android', builtFor = platform, page = '/wallet.html', search = '', launchUrl = null, session = {} } = {}) {
+  const seen = { replaced: [], closed: 0, listeners: {} };
+  const ss = { ...session };
+  const win = {
+    location: { pathname: page, search, replace: (to) => seen.replaced.push(to) },
+    sessionStorage: { getItem: k => (k in ss ? ss[k] : null), setItem: (k, v) => { ss[k] = String(v); } },
+    GiddysShopApp: { platform: builtFor, features: FEATURES[builtFor] },
+    Capacitor: {
+      isNativePlatform: () => true, getPlatform: () => platform,
+      Plugins: {
+        Browser: { close: () => { seen.closed++; return Promise.resolve(); } },
+        App: { addListener: (name, fn) => { seen.listeners[name] = fn; }, getLaunchUrl: () => Promise.resolve(launchUrl ? { url: launchUrl } : undefined) },
+      },
+    },
+  };
+  win.window = win;
+  vm.runInNewContext(fs.readFileSync(path.join(MOBILE, 'native/sign-in-return.js'), 'utf8'), { window: win, URL, URLSearchParams, Promise });
+  return { win, seen, ss, open: (url) => seen.listeners.appUrlOpen({ url }) };
+}
+const BACK = 'https://shop.giddys.ca/app-signin?privy_oauth_code=c0de-1&privy_oauth_state=st4te&privy_oauth_provider=google';
+const tick = () => new Promise(r => setImmediate(r));
+
+test('sign-in: the Android app asks Privy to come back to shop.giddys.ca/app-signin; Apple and a wrong copy don\'t', () => {
+  assert.strictEqual(loadSignIn().win.GIDDYS_APP_SIGN_IN.returnUrl, 'https://shop.giddys.ca/app-signin');
+  assert.strictEqual(loadSignIn({ platform: 'ios' }).win.GIDDYS_APP_SIGN_IN, undefined);
+  assert.strictEqual(loadSignIn({ platform: 'ios', builtFor: 'android' }).win.GIDDYS_APP_SIGN_IN, undefined);
+});
+
+test('sign-in: back from Google, the page it started on reopens with Privy\'s values only', async () => {
+  const s = loadSignIn({ page: '/shop.html' });
+  s.open(BACK + '&next=https%3A%2F%2Fevil.example');
+  assert.deepStrictEqual(s.seen.replaced, ['/shop.html?privy_oauth_code=c0de-1&privy_oauth_state=st4te&privy_oauth_provider=google']);
+  await tick();
+  assert.strictEqual(s.seen.closed, 1, 'any tab left open is closed');
+});
+
+test('sign-in: each sign-in is finished once, and a page opened on the way back is not remembered as the start', () => {
+  const first = loadSignIn({ page: '/wallet.html' });
+  first.open(BACK);
+  const again = loadSignIn({ page: '/wallet.html', search: '?privy_oauth_code=c0de-1', session: first.ss });
+  again.open(BACK);
+  assert.deepStrictEqual(again.seen.replaced, [], 'the same sign-in is not sent twice');
+  assert.strictEqual(again.ss['giddys-shop:sign-in-page'], '/wallet.html');
+});
+
+test('sign-in: the app started by the return address (Android had closed it) goes to the wallet', async () => {
+  const s = loadSignIn({ page: '/shop.html', launchUrl: BACK, session: {} });
+  await tick();
+  // shop.html is the first page after a fresh start, so it is remembered; the sign-in goes back to it
+  assert.deepStrictEqual(s.seen.replaced, ['/shop.html?privy_oauth_code=c0de-1&privy_oauth_state=st4te&privy_oauth_provider=google']);
+  const unknown = loadSignIn({ page: '/index.html', launchUrl: BACK, session: {} });
+  await tick();
+  assert.match(unknown.seen.replaced[0], /^\/wallet\.html\?privy_oauth_code=/, 'a page that can\'t sign in sends it to the wallet');
+});
+
+test('sign-in: other addresses, other sites and a cancelled sign-in reopen nothing', () => {
+  const s = loadSignIn();
+  ['https://shop.giddys.ca/', 'https://shop.giddys.ca/app-signin', 'http://shop.giddys.ca/app-signin?privy_oauth_code=x',
+    'https://evil.example/app-signin?privy_oauth_code=x', 'https://shop.giddys.ca/app-signin-x?privy_oauth_code=x',
+    'https://shop.giddys.ca/app-signin?privy_oauth_error=access_denied', 'not a url'].forEach(u => s.open(u));
+  assert.deepStrictEqual(s.seen.replaced, []);
 });

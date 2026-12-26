@@ -14,6 +14,11 @@ in `../docs/App-plan.md`. App ID `ca.giddys.shop`, name "Giddy's Shop". Nothing 
   with Cash Wheel turned into Points; Apple's Checkout opens giddys.ca; Android back button; haptics; a Share button on products.
 - `native/points.html` + `native/points.js`: the Points tab, the points engine's own panel (`liquidity/points/`, a copy of the engine's
   `panel/`) as app `giddys-shop`. "Points have no cash value" is on the page. Link Giddy's Blinko brings Blinko points in.
+- `native/sign-in-return.js` + `android/.../SignInTabPlugin.java`: Google sign-in (Privy) on Android. Google refuses to sign in inside
+  the app's web view, so its page opens in a browser tab, and Privy sends people back to `https://shop.giddys.ca/app-signin`, which
+  the app claims as an App Link (`AndroidManifest.xml`). The app then reopens the page the sign-in started on with Privy's values,
+  and the Privy plug-in finishes it. The website side (the return page and `/.well-known/assetlinks.json`) is
+  `../site/` on the website branch `shop-app-signin-page`.
 - `native/secure-kv.js`: keeps the Points account (player key and refresh token) in the Keychain / Keystore. Android backups leave the
   plugin's file out (`android/app/src/main/res/xml/`).
 - `icon/`: the store icons (`icon-1024.png` for the App Store, `play-store-512.png` for Play), made from the Giddy's Shop bag logo
@@ -41,7 +46,10 @@ in `../docs/App-plan.md`. App ID `ca.giddys.shop`, name "Giddy's Shop". Nothing 
 5. Closed test with 12 testers for 14 days before production (personal developer account).
 
 ## To check on a test build
-- Wallet sign-in: Google may refuse its sign-in inside an app web view; email sign-in may be needed in the app.
-- Privy: add the app address `https://localhost` to the allowed origins. reCAPTCHA (Redeem): add `localhost` to the key's domains.
+- Google sign-in: opens in a browser tab and comes back to the app (above). Needs, in Privy's dashboard: Domains `https://localhost`
+  and `https://shop.giddys.ca`; Advanced > Allowed OAuth redirect URLs `https://shop.giddys.ca/app-signin`. The return page and
+  assetlinks.json must be live on shop.giddys.ca, with the Play app signing SHA-256 in assetlinks.json for the no-tap return.
+- Privy: without `https://localhost` in the allowed domains, no sign-in starts in the app (email included).
+  reCAPTCHA (Redeem): add `localhost` to the key's domains.
 - Link Giddy's Blinko opens blinko.giddys.ca in the browser; check whether Android hands it to the Blinko app.
 - Apple's Checkout opens giddys.ca, where the cart starts empty (the app's cart stays in the app).

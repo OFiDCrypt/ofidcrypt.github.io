@@ -101,8 +101,14 @@ export async function start(settings) {
     return api;
 }
 
-// A domain's front page comes back as /index.html, because Privy refuses an address with no path
+// A domain's front page comes back as /index.html, because Privy refuses an address with no path.
+// Inside a phone app (Giddy's Shop on Android) the page's own address is the app's https://localhost, which the phone's
+// browser can't open: Google refuses to sign in inside the app's web view, so the app opens Google in a browser tab and
+// claims a web address of its own for the way back (an App Link). The app's script sets GIDDYS_APP_SIGN_IN.returnUrl
+// before this module loads (apps/giddys-shop/mobile/native/sign-in-return.js); the website never sets it.
 function oauthReturnAddress() {
+    const appReturn = globalThis.GIDDYS_APP_SIGN_IN?.returnUrl;
+    if (appReturn) return appReturn;
     const path = window.location.pathname.replace(/\/$/, '') || '/index.html';
     return window.location.origin + path;
 }

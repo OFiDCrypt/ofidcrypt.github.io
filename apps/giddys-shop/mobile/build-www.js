@@ -14,7 +14,7 @@
  *   - Any other file a copied page, style sheet or script names by a local path (images, and modules such as Blinko's chat core,
  *     which the Ask Giddy panel imports).
  * Each copied page gets, at the top of its <head>: Capacitor's runtime, native/platform.js (this platform and its row, written here),
- * native/secure-kv.js and native/shop-native.js. points.html also gets the shop page's own lower nav, so the bar is the site's.
+ * native/secure-kv.js, native/shop-native.js and native/sign-in-return.js. points.html also gets the shop page's own lower nav, so the bar is the site's.
  * The website's files are not changed. Writes www/app-build.txt with the app version and platform.
  */
 const fs = require('fs');
@@ -36,7 +36,7 @@ const PAGES = ['shop.html']
   .concat(features.redeem ? ['redeem.html'] : []);
 const FOLDERS = ['liquidity', 'brands/ofidcrypt', 'stores/giddys', 'assets/js', 'assets/css', 'assets/webfonts', 'assets/icons'];
 const LEAVE_OUT = features.wallet ? [] : ['assets/js/wallet/sign-in'];   // the Privy sign-in bundle
-const NATIVE = ['secure-kv.js', 'shop-native.js', 'points.js'];
+const NATIVE = ['secure-kv.js', 'shop-native.js', 'sign-in-return.js', 'points.js'];
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -101,6 +101,7 @@ const APP_TAGS = [
   '<script src="/native/platform.js"></script>',
   '<script src="/native/secure-kv.js"></script>',
   '<script src="/native/shop-native.js"></script>',
+  '<script src="/native/sign-in-return.js"></script>',   // Android: Google sign-in comes back to the app (before the Privy plug-in loads)
 ].join('\n  ');
 const addAppTags = (html, name) => {
   const head = html.match(/<head[^>]*>/i);

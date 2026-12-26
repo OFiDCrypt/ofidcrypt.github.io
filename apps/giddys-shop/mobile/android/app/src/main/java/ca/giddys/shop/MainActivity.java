@@ -8,6 +8,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // The app's own plugin: Google and Apple sign-in pages open in a browser tab (SignInTabPlugin.java)
+        registerPlugin(SignInTabPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

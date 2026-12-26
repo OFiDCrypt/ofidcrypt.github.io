@@ -25,6 +25,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Google sign-in comes back here: Privy sends the browser tab to https://shop.giddys.ca/app-signin?privy_oauth_code=...
+                 and Android opens this app with that address (native/sign-in-return.js finishes the sign-in). Only /app-signin is
+                 claimed, so every other shop.giddys.ca link still opens the website. Android checks
+                 https://shop.giddys.ca/.well-known/assetlinks.json (apps/giddys-shop/site/) for this package and the Play app signing
+                 key's SHA-256 before it opens links here without asking; until then the page there hands over with an intent: link. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="shop.giddys.ca" android:pathPrefix="/app-signin" />
+            </intent-filter>
+
         </activity>
 
         <provider
