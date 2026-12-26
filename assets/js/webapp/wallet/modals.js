@@ -4,6 +4,7 @@
 // locked address, the on/off ramp, and the swap and redeem success screens. No wallet or price state here.
 // ================================================
 import { renderReceipt } from '../../../../liquidity/wallet/redeem.js';
+import { createPartnerOffer } from '../../../../liquidity/wallet/partners.js'; // Wealthsimple on Get Solana
 
 // ====================== BASIC PAGE FUNCTIONS ======================
 export function goToToken(token) {
@@ -172,6 +173,9 @@ export function openOnOffRampModal(mode = 'default') {
     if (mainBtn) mainBtn.textContent = mainBtnText;
     if (secondaryBtn) secondaryBtn.textContent = secondaryBtnText;
     if (logoEl) logoEl.src = logoSrc;
+    // Get Solana offers Wealthsimple; Sell USDC has no partner yet
+    const partners = document.getElementById('rampPartners');
+    if (partners) partners.replaceChildren(...(mode === 'default' ? [createPartnerOffer('wealthsimple')] : []));
 
     modal.style.display = 'flex';
     modal.classList.remove('hidden');
