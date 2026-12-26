@@ -346,7 +346,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
    typed; with all 13 digits in (data-state="full") the edge turns solid, the gift lights up and the card turns flat. */
 @property --rc-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .redeem-card {
-  --rc-w: 150px; position: relative; isolation: isolate; justify-self: center; width: var(--rc-w); aspect-ratio: 5 / 7;
+  --rc-w: 164px; position: relative; isolation: isolate; justify-self: center; width: var(--rc-w); aspect-ratio: 5 / 7;
   display: grid; grid-template-rows: auto 1fr auto auto; gap: 6px; padding: 10px 10px 12px; cursor: text;
   border-radius: 12px; background: color-mix(in srgb, var(--ink) 3%, var(--surface-strong));
   transform: perspective(700px) rotateY(-14deg) rotateX(5deg); transition: transform 520ms cubic-bezier(.2, .9, .3, 1.2);
@@ -368,10 +368,10 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
   display: grid; place-items: center; border-radius: 8px; border: 1px dashed var(--line); overflow: hidden;
   background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 70%);
 }
-.rc-art svg { width: 44%; height: auto; fill: none; stroke: var(--brand-strong); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; transition: opacity 300ms ease, transform 420ms cubic-bezier(.3, 1.6, .5, 1), filter 300ms ease; }
+.rc-art img { width: 86%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; clip-path: circle(48.6%); opacity: 0.6; filter: saturate(0.7); transition: opacity 300ms ease, transform 420ms cubic-bezier(.3, 1.6, .5, 1), filter 300ms ease; }
 /* A sheen that sweeps the art window once when the card fills */
 .rc-art::after { content: ""; position: absolute; inset: -20% auto -20% -60%; width: 45%; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, color-mix(in srgb, #fff 35%, transparent), transparent); opacity: 0; }
-.rc-name { font: 800 12px/1.1 var(--font); color: var(--ink); }
+.rc-name { font-size: 17px; line-height: 1; justify-self: center; }
 /* The plate: 13 slots in groups of 4, 4 and 5; a typed digit rises in, an empty slot is a dot */
 .rc-code { display: flex; justify-content: center; gap: 6px; padding: 6px 4px; border-radius: 6px; background: rgba(0, 0, 0, 0.28); font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-muted); }
 .rc-code span { display: flex; gap: 1px; }
@@ -383,12 +383,14 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .redeem-card[data-state="full"]::before { background: linear-gradient(135deg, var(--brand), var(--accent)); }
 .redeem-card[data-state="full"]::after { opacity: 0; }
 .redeem-card[data-state="full"] .rc-art { border-style: solid; border-color: color-mix(in srgb, var(--brand) 45%, transparent); }
-.redeem-card[data-state="full"] .rc-art svg { opacity: 1; transform: scale(1.12); filter: drop-shadow(0 0 6px var(--brand)); }
+.redeem-card[data-state="typing"] .rc-art img { opacity: 0.85; filter: none; }
+.redeem-card[data-state="full"] .rc-art img { opacity: 1; transform: scale(1.06); filter: drop-shadow(0 0 10px var(--accent)); }
 .redeem-card[data-state="full"] .rc-art::after { animation: rc-sheen 900ms ease-out 1; }
 @keyframes rc-sheen { from { left: -60%; opacity: 1; } to { left: 120%; opacity: 1; } }
 .redeem-card[data-state="full"] .rc-code { color: var(--ink); }
 
-/* Redeem form rows */
+/* Redeem form rows. Labels take giddys.ca/redeem's look: small caps in the brand colour. */
+#redeem-modal .field > span, #redeem-modal .field > label { color: var(--brand-strong); }
 #redeem-input { font: 700 19px/1 var(--font); letter-spacing: 0.18em; text-align: center; }
 #wallet-address { font-size: 14px; letter-spacing: 0; text-overflow: ellipsis; }
 /* The reCAPTCHA box, shown only when the server asks for it (liquidity/wallet/redeem.js) */
@@ -397,5 +399,5 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 
 @media (prefers-reduced-motion: reduce) {
   .swap-flip path { animation: none; } .swap-lock .shackle { transition: none; }
-  .redeem-card, .rc-art svg { transition: none; } .redeem-card::after, .rc-art::after, .rc-code i.on { animation: none; }
+  .redeem-card, .rc-art img { transition: none; } .redeem-card::after, .rc-art::after, .rc-code i.on { animation: none; }
 }

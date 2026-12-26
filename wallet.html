@@ -285,14 +285,15 @@
   <div class="wsheet" id="redeem-modal" data-close="redeem" role="dialog" aria-modal="true" aria-labelledby="redeemH">
     <div class="panel drawer">
       <span class="grab"></span>
-      <h2 class="drawer-head"><span class="drawer-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12M3 12h18M12 8c-2-4-6-3-5 0m5 0c2-4 6-3 5 0"/></svg></span><span id="redeemH">Redeem a gift</span></h2>
+      <h2 class="drawer-head"><span class="drawer-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12M3 12h18M12 8c-2-4-6-3-5 0m5 0c2-4 6-3 5 0"/></svg></span><span id="redeemH" class="key-type">Redeem a gift</span></h2>
       <p class="lead">Type the 13-digit code from your Giddy's card or gift.</p>
 
       <!-- The collectible card being redeemed: an outline with a moving edge, the gift in its art window and the code on its plate -->
       <div class="redeem-card" id="redeemCard" data-state="empty" aria-hidden="true">
         <span class="rc-top"><b>Giddy's</b><i>Gift</i></span>
-        <span class="rc-art"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12M3 12h18M12 8c-2-4-6-3-5 0m5 0c2-4 6-3 5 0"/></svg></span>
-        <span class="rc-name">Giddy Key</span>
+        <!-- The Giddy Key plate, the same picture as giddys.ca/redeem's -->
+        <span class="rc-art"><img src="/brands/ofidcrypt/media/giddy-key.webp" alt="" width="220" height="220"></span>
+        <span class="rc-name key-type"><b>Giddy</b><i>key</i></span>
         <span class="rc-code" id="redeemCardCode"></span>
       </div>
 

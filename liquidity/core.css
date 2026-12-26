@@ -220,6 +220,20 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .sf-note { flex-basis: 100%; font-size: 13px; }
 @media (max-width: 520px) { .sf-cols { grid-template-columns: 1fr 1fr; } .sf-bottom { display: grid; } }
 
+/* Giddy Key lettering: the bevelled bubble type of the Giddy Key logo (giddys.ca/redeem's plate), for headings and
+   names that belong to Giddy Key. A light top edge, the brand's blue running into its magenta, a white rim and a soft
+   drop. <b> and <i> inside take one colour each, as the logo's "Giddy" (blue) and "key" (magenta). */
+.key-type {
+  font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", var(--font); font-weight: 900; font-style: normal; letter-spacing: -0.01em;
+  background: linear-gradient(180deg, #fff 0 10%, color-mix(in srgb, var(--support) 55%, #fff) 30%, var(--support) 62%, color-mix(in srgb, var(--accent) 80%, var(--support)) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 0.06em #fff; paint-order: stroke fill;
+  filter: drop-shadow(0 0.05em 0 rgba(20, 8, 45, 0.9)) drop-shadow(0 0.1em 0.12em rgba(0, 0, 0, 0.45));
+}
+.key-type b, .key-type i { font: inherit; background: inherit; -webkit-background-clip: text; background-clip: text; }
+.key-type b { background-image: linear-gradient(180deg, #fff 0 10%, color-mix(in srgb, var(--support) 50%, #fff) 30%, var(--support) 100%); }
+.key-type i { background-image: linear-gradient(180deg, #fff 0 10%, color-mix(in srgb, var(--accent) 55%, #fff) 30%, var(--accent) 100%); }
+
 /* Motion: content rises in gently once, nothing loops but the hero art */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity 420ms ease, transform 420ms ease; }
 .reveal.is-in { opacity: 1; transform: none; }
