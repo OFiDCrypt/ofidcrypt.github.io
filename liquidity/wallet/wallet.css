@@ -175,6 +175,43 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .wallet-pick .wp-icon { display: grid; place-items: center; background: color-mix(in srgb, var(--brand) 22%, transparent); }
 .wallet-pick .wp-icon svg { width: 20px; height: 20px; fill: none; stroke: var(--brand-strong); stroke-width: 2; }
 .wallet-pick small { margin-left: auto; font: 800 11px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; color: var(--live); }
+
+/* Wallet apps row on a phone with no wallet in the browser (liquidity/wallet/open-in-row.js): one leaning button that
+   slides away to the left as a strip of wallet apps slides in from the right, in a hug box with Back as its button
+   (the Redeem address field's layout). Both sit in the same grid cell, so the sheet never changes height. */
+/* clip keeps the parked side from making the sheet scroll sideways; the 5px of room keeps the leaning corners */
+.open-in { display: grid; height: var(--ctl); overflow: clip; padding-inline: 5px; margin-inline: -5px; }
+.open-in > * { grid-area: 1 / 1; transition: opacity 220ms ease, transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 300ms; }
+.open-in-main {
+  display: flex; align-items: center; justify-content: space-between; height: var(--ctl); padding: 0 22px;
+  border: 0; background: none; color: var(--ink); font: 700 16px/1 var(--font); cursor: pointer;
+}
+.open-in-main svg { width: 18px; height: 18px; fill: none; stroke: var(--brand-strong); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.open-in-strip { opacity: 0; visibility: hidden; transform: translateX(28px); }
+.open-in[data-open="true"] .open-in-main { opacity: 0; visibility: hidden; transform: translateX(-28px); }
+.open-in[data-open="true"] .open-in-strip,
+.open-in[data-open="false"] .open-in-main { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+/* Closed, the button keeps the brand edge; open, the strip's edge stays the Back button's colour, even while an app is focused */
+.open-in .open-in-main::before { border-color: var(--brand); }
+.open-in-strip .hug-box:focus-within::before { background: var(--line); }
+/* The strip fills the box's inside up to its curved, leaning right end and is cut to that shape (--hug-fill), so the apps
+   slide out from behind Back with no square corner. The spacer lets the last app scroll clear of the curve. */
+.open-in-list {
+  position: absolute; inset: 2px -15px 2px 2px; display: flex; align-items: center; gap: 6px; padding-left: 8px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; border-radius: 12px 0 0 12px;
+  -webkit-mask-image: var(--hug-fill); mask-image: var(--hug-fill); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-size: calc(100% - 32px) 100%, 32px 100%; mask-size: calc(100% - 32px) 100%, 32px 100%;
+  -webkit-mask-position: left top, right top; mask-position: left top, right top;
+}
+.open-in-list::after { content: ""; flex: none; width: 30px; height: 1px; }
+.open-in-list::-webkit-scrollbar { display: none; }
+.open-in-app {
+  display: inline-flex; align-items: center; gap: 8px; flex: none; height: 38px; padding: 0 12px 0 5px; border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font: 700 14px/1 var(--font); text-decoration: none; scroll-snap-align: start;
+}
+.open-in-app:active { background: color-mix(in srgb, var(--brand) 30%, transparent); }
+.oi-tile { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--tint); color: #fff; font: 900 14px/1 var(--font); }
+@media (prefers-reduced-motion: reduce) { .open-in > * { transform: none !important; } }
 .choices img { width: 28px; height: 28px; border-radius: 8px; }
 .choices span + span { font-size: 13px; font-weight: 500; color: var(--ink-muted); }
 .choices p { color: var(--ink-soft); font-size: 14px; }
@@ -309,20 +346,25 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
    The two layers are the 2px edge (::before) and the fill (::after); their right ends are masks made by
    hugmask.py in the task notes from the control height (52px), Max's 14px corners, the 4px gap and the 8deg lean. */
 .hug-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
-.hug-box { position: relative; isolation: isolate; height: var(--ctl); }
+.hug-box {
+  position: relative; isolation: isolate; height: var(--ctl);
+  /* the edge's and the fill's shapes (straight part, then the curved right end); the Wallet apps strip clips to --hug-fill */
+  --hug-edge: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 52' preserveAspectRatio='none'%3E%3Cpath d='M0.00 0.00 L27.34 0.00 L25.60 1.40 L24.17 2.80 L22.97 4.20 L21.95 5.60 L21.09 7.00 L20.37 8.40 L19.77 9.80 L19.30 11.20 L18.94 12.60 L18.69 14.00 L15.31 38.00 L15.31 38.00 L15.17 39.40 L15.14 40.80 L15.22 42.20 L15.42 43.60 L15.75 45.00 L16.21 46.40 L16.84 47.80 L17.65 49.20 L18.69 50.60 L20.03 52.00 L0.00 52.00 Z'/%3E%3C/svg%3E");
+  --hug-fill: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 32 48' preserveAspectRatio='none'%3E%3Cpath d='M0.00 2.00 L22.37 2.00 L21.37 3.20 L20.49 4.40 L19.72 5.60 L19.04 6.80 L18.45 8.00 L17.95 9.20 L17.52 10.40 L17.17 11.60 L16.89 12.80 L16.69 14.00 L13.31 38.00 L13.31 38.00 L13.18 39.20 L13.12 40.40 L13.13 41.60 L13.22 42.80 L13.39 44.00 L13.64 45.20 L13.98 46.40 L14.42 47.60 L14.96 48.80 L15.63 50.00 L0.00 50.00 Z'/%3E%3C/svg%3E");
+}
 .hug-box::before, .hug-box::after {
   content: ""; position: absolute; left: 0; right: -15px; top: 0; bottom: 0; z-index: -1; pointer-events: none;
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
 .hug-box::before {
   border-radius: 14px 0 0 14px; background: var(--line); transition: background 200ms ease;
-  -webkit-mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 52' preserveAspectRatio='none'%3E%3Cpath d='M0.00 0.00 L27.34 0.00 L25.60 1.40 L24.17 2.80 L22.97 4.20 L21.95 5.60 L21.09 7.00 L20.37 8.40 L19.77 9.80 L19.30 11.20 L18.94 12.60 L18.69 14.00 L15.31 38.00 L15.31 38.00 L15.17 39.40 L15.14 40.80 L15.22 42.20 L15.42 43.60 L15.75 45.00 L16.21 46.40 L16.84 47.80 L17.65 49.20 L18.69 50.60 L20.03 52.00 L0.00 52.00 Z'/%3E%3C/svg%3E"); mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 52' preserveAspectRatio='none'%3E%3Cpath d='M0.00 0.00 L27.34 0.00 L25.60 1.40 L24.17 2.80 L22.97 4.20 L21.95 5.60 L21.09 7.00 L20.37 8.40 L19.77 9.80 L19.30 11.20 L18.94 12.60 L18.69 14.00 L15.31 38.00 L15.31 38.00 L15.17 39.40 L15.14 40.80 L15.22 42.20 L15.42 43.60 L15.75 45.00 L16.21 46.40 L16.84 47.80 L17.65 49.20 L18.69 50.60 L20.03 52.00 L0.00 52.00 Z'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--hug-edge); mask-image: var(--hug-edge);
   -webkit-mask-size: calc(100% - 32px) 100%, 32px 100%; mask-size: calc(100% - 32px) 100%, 32px 100%;
   -webkit-mask-position: left top, right top; mask-position: left top, right top;
 }
 .hug-box::after {
   left: 2px; top: 2px; bottom: 2px; border-radius: 12px 0 0 12px; background: color-mix(in srgb, var(--ink) 4%, var(--surface-strong));
-  -webkit-mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 32 48' preserveAspectRatio='none'%3E%3Cpath d='M0.00 2.00 L22.37 2.00 L21.37 3.20 L20.49 4.40 L19.72 5.60 L19.04 6.80 L18.45 8.00 L17.95 9.20 L17.52 10.40 L17.17 11.60 L16.89 12.80 L16.69 14.00 L13.31 38.00 L13.31 38.00 L13.18 39.20 L13.12 40.40 L13.13 41.60 L13.22 42.80 L13.39 44.00 L13.64 45.20 L13.98 46.40 L14.42 47.60 L14.96 48.80 L15.63 50.00 L0.00 50.00 Z'/%3E%3C/svg%3E"); mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 32 48' preserveAspectRatio='none'%3E%3Cpath d='M0.00 2.00 L22.37 2.00 L21.37 3.20 L20.49 4.40 L19.72 5.60 L19.04 6.80 L18.45 8.00 L17.95 9.20 L17.52 10.40 L17.17 11.60 L16.89 12.80 L16.69 14.00 L13.31 38.00 L13.31 38.00 L13.18 39.20 L13.12 40.40 L13.13 41.60 L13.22 42.80 L13.39 44.00 L13.64 45.20 L13.98 46.40 L14.42 47.60 L14.96 48.80 L15.63 50.00 L0.00 50.00 Z'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--hug-fill); mask-image: var(--hug-fill);
   -webkit-mask-size: calc(100% - 32px) 100%, 32px 100%; mask-size: calc(100% - 32px) 100%, 32px 100%;
   -webkit-mask-position: left top, right top; mask-position: left top, right top;
 }
