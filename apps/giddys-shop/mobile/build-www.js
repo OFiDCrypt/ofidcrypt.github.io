@@ -11,7 +11,8 @@
  *     wallet.html + callback.html (wallet) and redeem.html (redeem). A page that is off is not in the copy at all.
  *   - Folders the pages use: liquidity/, brands/ofidcrypt/, stores/giddys/, assets/js/, assets/css/, assets/webfonts/, assets/icons/,
  *     and Vite's bundles at the top of dist/assets/. The Privy sign-in bundle only when the wallet is on.
- *   - Any other file a copied page or style sheet names by a local path (images, mostly).
+ *   - Any other file a copied page, style sheet or script names by a local path (images, and modules such as Blinko's chat core,
+ *     which the Ask Giddy panel imports).
  * Each copied page gets, at the top of its <head>: Capacitor's runtime, native/platform.js (this platform and its row, written here),
  * native/secure-kv.js and native/shop-native.js. points.html also gets the shop page's own lower nav, so the bar is the site's.
  * The website's files are not changed. Writes www/app-build.txt with the app version and platform.
@@ -62,19 +63,25 @@ FOLDERS.forEach(copyTree);
 const viteDir = path.join(dist, 'assets');
 if (fs.existsSync(viteDir)) fs.readdirSync(viteDir).filter(n => fs.statSync(path.join(viteDir, n)).isFile()).forEach(n => copyFile(path.join(viteDir, n), 'assets/' + n));
 
-// Files the pages and style sheets name by a local path (src, href, url()) that the folders above didn't bring.
+// Files the copied pages, style sheets and scripts name by a local path that the folders above didn't bring: images from
+// src, href and url(), and modules from import, import() and new URL(..., import.meta.url) (the Ask Giddy panel loads Blinko's
+// chat core this way). Each file brought in is read in turn, so a module's own imports come along too.
 const LOCAL = /(?:src|href)\s*=\s*"([^"#?:]+)[^"]*"|url\(\s*['"]?([^'")#?:]+)[^)]*\)/g;
-const pullIn = (rel, text) => {
-  for (const m of text.matchAll(LOCAL)) {
-    const ref = m[1] || m[2];
+const MODULE = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|new URL\(\s*)["'](\.{0,2}\/[^"'?#]+)["']/g;
+const pullIn = (rel) => {
+  const text = fs.readFileSync(path.join(out, rel), 'utf8');
+  const refs = /\.js$/.test(rel) ? [...text.matchAll(MODULE)].map(m => m[1]) : [...text.matchAll(LOCAL)].map(m => m[1] || m[2]);
+  for (const ref of refs) {
     if (!ref || ref.startsWith('//') || ref.startsWith('data')) continue;
     const target = path.posix.normalize(ref.startsWith('/') ? ref.slice(1) : path.posix.join(path.posix.dirname(rel), ref));
-    if (target.startsWith('..') || LEAVE_OUT.some(l => target.startsWith(l))) continue;
+    if (target.startsWith('..') || copied.has(target) || LEAVE_OUT.some(l => target.startsWith(l))) continue;
     const from = path.join(dist, target);
-    if (fs.existsSync(from) && fs.statSync(from).isFile()) copyFile(from, target);
+    if (!fs.existsSync(from) || !fs.statSync(from).isFile()) continue;
+    copyFile(from, target);
+    if (/\.(html|css|js)$/.test(target)) pullIn(target);
   }
 };
-[...copied].filter(r => /\.(html|css)$/.test(r)).forEach(r => pullIn(r, fs.readFileSync(path.join(out, r), 'utf8')));
+[...copied].filter(r => /\.(html|css|js)$/.test(r)).forEach(pullIn);
 
 // The app's own files.
 const nativeOut = path.join(out, 'native');

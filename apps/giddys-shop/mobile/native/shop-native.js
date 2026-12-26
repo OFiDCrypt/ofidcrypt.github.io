@@ -5,7 +5,7 @@
  * What it does:
  *   - Links: a link to a page the app carries (shop, wallet, redeem, Cash Wheel -> Points) opens that page inside the app.
  *     Every other web link, and every page this platform leaves out, opens in the phone's browser (@capacitor/browser).
- *   - The lower nav: the site's own .tabs bar, with the Cash Wheel button turned into Points, and buttons for pages this
+ *   - The lower nav: the site's own .tabs bar, with the Cash Wheel button turned into Points (a trophy), and buttons for pages this
  *     platform leaves out taken off.
  *   - Swap and buy/sell (Banxa) never run inside the app: openSwap and openOnOffRampModal open the wallet site in the browser.
  *   - Apple build: token checkout is off, so Checkout opens the shop on giddys.ca in the browser.
@@ -111,9 +111,9 @@
     doc.querySelectorAll('.tabs a[href]').forEach((a) => {
       if (/\/cashlinks(\.html)?$/.test(a.getAttribute('href'))) {
         a.setAttribute('href', '/points.html');
-        a.setAttribute('aria-label', 'Points');
-        a.setAttribute('title', 'Points');
-        a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/></svg>';
+        a.setAttribute('aria-label', 'Points and leaderboards');
+        a.setAttribute('title', 'Points and leaderboards');   // a trophy (Madden, Dec 26)
+        a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/></svg>';
       }
       const r = route(a.getAttribute('href'));
       if (isHere(r) || (!r && a.getAttribute('href') === root.location.pathname)) a.setAttribute('aria-current', 'page');

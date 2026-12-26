@@ -25,6 +25,12 @@ function fakeDist() {
   put('redeem.html', '<!doctype html><html><head></head><body></body></html>');
   put('liquidity/core.css', 'body{background:url("/assets/images/bg.webp")}');
   put('liquidity/points/liquidity-panel.js', '');
+  put('liquidity/ask-giddy.js', 'const m = "/liquidity/chat/site-panel.js";');
+  put('liquidity/chat/site-panel.js', 'import { pin } from "./keyboard-pin.js";\nawait import(new URL("../../apps/giddys-blinko/src/chat/chatCore.js", import.meta.url).href);');
+  put('liquidity/chat/keyboard-pin.js', '');
+  put('apps/giddys-blinko/src/chat/chatCore.js', 'import "./turnstile.js";');
+  put('apps/giddys-blinko/src/chat/turnstile.js', '');
+  put('apps/giddys-blinko/src/main.js', '// the game: not needed');
   put('brands/ofidcrypt/brand.css', '');
   put('stores/giddys/store.json', '{}');
   put('assets/js/site/servers.js', '');
@@ -72,6 +78,13 @@ test('only files the pages use: named images come along, videos and unused image
   assert.ok(has(w, 'assets/images/bg.webp'), 'image named by a style sheet');
   assert.ok(!has(w, 'assets/videos/big.mp4'));
   assert.ok(!has(w, 'assets/images/unused.webp'));
+});
+
+test('modules a copied script imports come along, and their own imports too (Ask Giddy needs Blinko\'s chat core)', () => {
+  const w = build('ios');
+  assert.ok(has(w, 'apps/giddys-blinko/src/chat/chatCore.js'));
+  assert.ok(has(w, 'apps/giddys-blinko/src/chat/turnstile.js'));
+  assert.ok(!has(w, 'apps/giddys-blinko/src/main.js'));
 });
 
 test('each page loads the app scripts first in its head, and Points gets the shop page\'s own nav', () => {
