@@ -17,12 +17,25 @@ Each answer works once, so the box resets after every claim.
 | `RECAPTCHA_SECRET` | The reCAPTCHA key's secret key, added as a Secret | Yes. Without it claims on giddys.ca are refused |
 | `RECAPTCHA_HOSTNAMES` | Comma-separated sites a solved box may come from | No. Default: `giddys.ca,www.giddys.ca` |
 
+## Where the links live (Dec 26 security review)
+
+The links now live in the points engine (`src/cashLinks.js` in OFiDCrypt/points-engine), not in this public repository.
+
+- **Admin:** `admin.giddys.ca/cashlinks` loads each card from `cashlinks-data.json` and its link from the engine
+  (`functions/admin/api/cashlinks`, behind Cloudflare Access, checked again by the engine). Submit saves the links to the
+  engine first, then the cards to GitHub. Once the engine answers claims, the file it pushes has no `cashLink` fields.
+- **Claims:** `functions/api/cashlinks/claim.js` asks the engine (`GET /v1/cashlinks/status`) whether it holds the card.
+  If it does, the engine checks the reCAPTCHA answer with Google and sends the link (`POST /v1/cashlinks/claim`). If not,
+  the claim works as before: checked here, link from the file. Each answer is checked once, by one of the two.
+- **Switching on:** add `RECAPTCHA_SECRET` (the same secret as on Pages) to the points-engine service on Railway, deploy
+  both, then press Load Live and Submit once on the admin page. That one Submit moves the links and empties them from the file.
+- **The old links stay readable in this repository's history.** Replace them with new Kinnected links in the admin page so
+  the old ones stop paying out.
+
 ## Limits
 
 - www.ofidcrypt.com (GitHub Pages, `main` and `site-beta`) has no server, so the page there keeps using the
   links in the file, as before.
-- `cashlinks-data.json` is still in this public repository, so the links can be read on GitHub. Moving them
-  out of the repository (for example into Cloudflare KV, edited from admin.giddys.ca) closes that.
 - Each link pays out on kinnected-links.com. How often one link can be used is decided there.
 
-Tests: `node cloudflare/cashlinks-claim.test.mjs` and `node cloudflare/cashlinks-page.test.mjs`.
+Tests: `node cloudflare/cashlinks-claim.test.mjs`, `node cloudflare/cashlinks-page.test.mjs` and `node cloudflare/cashlinks-admin.test.mjs`.

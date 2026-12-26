@@ -5,7 +5,14 @@
 // that card's cash link. The public copy of cashlinks-data.json has the links taken out on the
 // Cloudflare site (see functions/_middleware.js), so the page can no longer read them without this.
 //
+// Where the links live (security review, Dec 26): the points engine keeps them (src/cashLinks.js there), set from
+// admin.giddys.ca/cashlinks, so they no longer have to sit in the public cashlinks-data.json. Once the engine says it answers
+// claims for a card (GET /v1/cashlinks/status: RECAPTCHA_SECRET set on Railway and a link saved), this function hands it the
+// reCAPTCHA answer and the engine checks it with Google and sends back the link. Until then it works as before: the answer is
+// checked here and the link comes from the file. An answer is checked only once, by one of the two.
+//
 // Pages environment variables (Settings > Variables and Secrets, Production):
+//   ENGINE_URL           the points engine (already set for the admin pages)
 //   RECAPTCHA_SECRET     the reCAPTCHA key's secret key. Add it as a Secret. Without it every claim
 //                        is refused (fails closed).
 //   RECAPTCHA_HOSTNAMES  optional, comma-separated: the sites a solved box may come from. Leave it out
@@ -61,13 +68,57 @@ async function cashLinkFor(id, env, url) {
   return /^https:\/\//i.test(link) ? link : null;
 }
 
+// ---------- the points engine ----------
+const engineBase = (env) => String(env.ENGINE_URL || '').replace(/\/+$/, '');
+
+/** True when the engine holds this card's link and answers claims (a quick public read that spends no reCAPTCHA answer). */
+export async function engineHas(id, env = {}, fetcher = fetch) {
+  const base = engineBase(env);
+  if (!base) return false;
+  try {
+    const res = await fetcher(`${base}/v1/cashlinks/status`, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return false;
+    const s = await res.json();
+    return s?.on === true && Array.isArray(s.ids) && s.ids.includes(id);
+  } catch { return false; }
+}
+
+const ENGINE_ERRORS = {
+  no_answer: [400, 'Please complete the reCAPTCHA below to claim cash links.'],
+  no_link: [404, 'That card has no cash link right now.'],
+  check_unavailable: [502, 'The check could not be reached. Please try again.'],
+  not_set_up: [503, 'Cash link claims are not set up yet.'],
+};
+
+/** Hands the answer to the engine, which checks it with Google and answers with the link. */
+export async function claimFromEngine(id, token, ip, env = {}, fetcher = fetch) {
+  let res, data = {};
+  try {
+    res = await fetcher(`${engineBase(env)}/v1/cashlinks/claim`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, token, ...(ip ? { remoteip: ip } : {}) }),
+      signal: AbortSignal.timeout(12000),
+    });
+    data = await res.json().catch(() => ({}));
+  } catch {
+    return json(502, { ok: false, error: 'The check could not be reached. Please try again.' });
+  }
+  if (res.ok && data?.ok === true && /^https:\/\//i.test(String(data.link || ''))) return json(200, { ok: true, link: data.link });
+  const [status, error] = ENGINE_ERRORS[data?.error?.code] || [403, 'The reCAPTCHA check did not go through. Please tick the box again.'];
+  return json(status, { ok: false, error });
+}
+
 export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json(400, { ok: false, error: 'Send JSON: { id, token }.' }); }
   const id = typeof body?.id === 'string' ? body.id.trim() : '';
   if (!id || id.length > 64) return json(400, { ok: false, error: 'Unknown card.' });
+  const ip = request.headers.get('CF-Connecting-IP') || '';
 
-  const check = await verifyToken(body.token, env, request.headers.get('CF-Connecting-IP') || '');
+  if (await engineHas(id, env)) return claimFromEngine(id, body.token, ip, env);
+
+  const check = await verifyToken(body.token, env, ip);
   if (!check.ok) {
     const error = check.status === 503 ? 'Cash link claims are not set up yet.'
       : check.status === 502 ? 'The check could not be reached. Please try again.'
