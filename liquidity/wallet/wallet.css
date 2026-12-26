@@ -310,9 +310,17 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 40; transform: translate(-50%, 12px); opacity: 0; transition: opacity 220ms ease, transform 220ms ease; background: var(--surface-strong); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; font-size: 14px; pointer-events: none; }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
+/* Desktop: balance, quick actions, ONE KIN community and Worldwide currencies on the left; shops and Local currencies on the right
+   (Madden, Dec 26). The left column no longer sticks, as ONE KIN and Worldwide open long. Phones keep one column in the old order:
+   balance, quick actions, Local currencies, shops, ONE KIN, Worldwide. */
 @media (min-width: 900px) {
   .w { width: min(1000px, 100% - 48px); display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 0 28px; align-items: start; }
-  .w > .left { position: sticky; top: 80px; }
+}
+@media (max-width: 899px) {
+  .w { display: flex; flex-direction: column; }
+  .w > .left, .w > .right { display: contents; }
+  .w .total { order: 1; } .w .quick { order: 2; } .w [aria-labelledby="localH"] { order: 3; } .w [aria-label="Shops"] { order: 4; }
+  .w .group:has(#community-header) { order: 5; } .w .group:has(#worldwide-header) { order: 6; }
 }
 
 /* Keep button words on one line on small phones */
