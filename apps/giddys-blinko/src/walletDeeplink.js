@@ -5,13 +5,16 @@
  * iPhone and Android. Signing proves the wallet is the player's: it costs nothing and moves nothing, and no key leaves the wallet app.
  * What has to survive the trips out to the wallet (our one-time key pair, the wallet's session, the engine's challenge) is kept on the phone
  * under one key and removed as soon as the link finishes or fails. Needs core/naclBox.js.
+ * Returning a test card to the vault uses the wallet's signTransaction link and the engine sends the signed transfer (Dec 26: Phantom
+ * retired its signAndSendTransaction link; signTransaction is what Phantom's and Solflare's docs list now). A wallet's error comes back
+ * as { declined, code } so the game can say what happened.
  */
 (function (GB) {
   'use strict';
 
   const KEY = 'gb.walletDeeplink', MAX_AGE = 15 * 60 * 1000;
   const WALLETS = {
-    phantom: { name: 'Phantom', base: 'https://phantom.app/ul/v1/' },
+    phantom: { name: 'Phantom', base: 'https://phantom.com/ul/v1/' },   // the address Phantom's docs give today
     solflare: { name: 'Solflare', base: 'https://solflare.com/ul/v1/' },
   };
   const N = () => GB.NaclBox;
@@ -48,6 +51,8 @@
     supported() { return !!(globalThis.crypto && globalThis.crypto.subtle && N()); },
     /** True when this page load is a wallet coming back with a link in progress. */
     returning(st, loc) { return !!(read(st) && answer(loc)); },
+    /** What the link in progress is for ('link' or 'return'), or null. */
+    purpose(st) { const s = read(st); return s ? s.purpose : null; },
 
     /** Opens the wallet app to connect. `go(url)` leaves the page (location.assign). */
     async start(id, { storage, location, go, purpose = 'link', award = null, label = null, cluster = 'mainnet-beta' }) {
@@ -68,21 +73,23 @@
       tidy(location, history);
       if (!s || !a) { clear(storage); return { lost: true }; }
       const q = a.params;
-      if (q.has('errorCode')) { clear(storage); return { declined: true, wallet: s.wallet }; }
+      if (q.has('errorCode')) { clear(storage); return { declined: true, wallet: s.wallet, purpose: s.purpose, label: s.label, code: String(q.get('errorCode')).slice(0, 12) }; }
       try {
-        if (s.purpose === 'return') {   // Return to vault (testers): connect, then approve the engine's transfer, which the wallet sends itself
+        if (s.purpose === 'return') {   // Return to vault (testers): connect, the wallet signs the engine's transfer, the engine sends it
           const { json, key } = await unseal(storage, s, q);
+          const path = `/v1/me/awards/${encodeURIComponent(s.award)}`;
           if (s.stage === 'connect') {
-            const tx = await api('POST', `/v1/me/awards/${encodeURIComponent(s.award)}/return`, {});
+            const tx = await api('POST', `${path}/return`, {});
             if (json.public_key !== tx.holder) { clear(storage); return { wrongWallet: true, wallet: s.wallet, holder: tx.holder, label: s.label }; }
             const nonce = N().randomNonce();
             const payload = N().seal(new TextEncoder().encode(JSON.stringify({ transaction: tx.transaction, session: json.session })), nonce, key);
-            write(storage, Object.assign(s, { stage: 'send' }));
+            write(storage, Object.assign(s, { stage: 'approve' }));
             const p = new URLSearchParams({ dapp_encryption_public_key: N().b58encode(toBytes(s.pk)), nonce: N().b58encode(nonce), redirect_link: back(location), payload: N().b58encode(payload) });
-            return { next: 'send', wallet: s.wallet, label: s.label, url: `${WALLETS[s.wallet].base}signAndSendTransaction?${p}` };
+            return { next: 'send', wallet: s.wallet, label: s.label, url: `${WALLETS[s.wallet].base}signTransaction?${p}` };
           }
           clear(storage);
-          return { sent: true, wallet: s.wallet, award: s.award, label: s.label, signature: json.signature };
+          const sent = await api('POST', `${path}/send`, { transaction: json.transaction });
+          return { sent: true, wallet: s.wallet, award: s.award, label: s.label, signature: sent.signature };
         }
         if (s.stage === 'connect') {
           const { json, key } = await unseal(storage, s, q);
