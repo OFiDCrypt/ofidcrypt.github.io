@@ -122,6 +122,19 @@
         <h2 class="total-head">Here are your balances.</h2>
         <!-- The total: flag and code with no wallet, a spinner while it loads, then the balance (liquidity/wallet/balance-total.js) -->
         <div class="amount" id="totalAmount" data-state="empty"><span class="amount-in"><span class="amount-flag" id="totalFlag" aria-hidden="true">🇨🇦</span><span id="totalValue"></span><small id="totalCurrency">CAD</small></span></div>
+        <!-- The total split in two (liquidity/wallet/balance-total.js showSplit): Giddy money, and other money -->
+        <div class="split">
+          <div class="split-col">
+            <h3>Giddy CAD</h3>
+            <p><span>Bouncing</span><b id="split-EXPB"></b></p>
+            <p><span>Cash</span><b id="split-GIDDY"></b></p>
+          </div>
+          <div class="split-col">
+            <h3>Other money</h3>
+            <p><span>SOL</span><b id="split-SOL"></b></p>
+            <p><span>USDC</span><b id="split-USDC"></b></p>
+          </div>
+        </div>
         <!-- The currency switch, and the chosen currency's partner button (Get KOHO for CAD; liquidity/wallet/partners.js) -->
         <div class="cur-row">
           <div class="seg" role="group" aria-label="Show in">

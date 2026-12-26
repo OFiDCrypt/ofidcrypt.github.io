@@ -14,7 +14,7 @@ import { createSendSheet } from '../../../liquidity/wallet/send-sheet.js'; // Se
 import { redeemToWallet, kinnectedRedeemUrl, isGiftCode, mountRedeemCheck } from '../../../liquidity/wallet/redeem.js'; // one redeem module for the wallet and giddys.ca/redeem
 import { createRedeemCard } from '../../../liquidity/wallet/redeem-card.js'; // the Redeem sheet's card, which shows the code as it is typed
 import { createOpenInRow } from '../../../liquidity/wallet/open-in-row.js'; // the Connect sheet's Wallet apps row on a phone
-import { setTotalCurrency, showTotal, totalState } from '../../../liquidity/wallet/balance-total.js'; // the balance card's total
+import { SPLIT_TOKENS, setTotalCurrency, showSplit, showTotal, totalState } from '../../../liquidity/wallet/balance-total.js'; // the balance card's total
 import { closePartnerSheet, showCurrencyPartner } from '../../../liquidity/wallet/partners.js'; // partner offers (Get KOHO)
 import { state, COMMUNITY_TOKENS, WALLET_TOKENS } from './wallet/state.js';
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
@@ -178,6 +178,7 @@ function clearOldPhantomConnectData() {
 window.addEventListener('load', async () => {
     clearOldPhantomConnectData();
     showCurrencyPartner(currentCurrency); // the balance card's partner button for the starting currency
+    drawSplit(); // the split under the total, at nothing until a wallet's balances come in
 
     const saved = ofidWallet.saved;
     const savedAddr = saved?.address || localStorage.getItem('wallet_address');
@@ -200,8 +201,9 @@ function clearBalancesOnDisconnect() {
         if (valueEl) valueEl.innerHTML = money(0);
     });
 
-    // Back to the empty total (the currency's flag and code) and no variance
+    // Back to the empty total (the currency's flag and code), an empty split and no variance
     showTotal('empty');
+    drawSplit();
     const varianceEl = document.getElementById('variance');
     if (varianceEl) varianceEl.textContent = "";
 
@@ -464,6 +466,12 @@ function disconnectWallet() {
     setWalletState(false);
 }
 
+// ====================== BALANCE CARD SPLIT ======================
+// Each split line's value in the chosen currency (balance-total.js showSplit); nothing yet shows as zero
+function drawSplit(usdBySymbol = {}) {
+    showSplit(Object.fromEntries(SPLIT_TOKENS.map((sym) => [sym, money(usdBySymbol[sym] || 0)])));
+}
+
 // ====================== STATUS LINE ======================
 
 // A short line in place of the total, unless a balance is already showing
@@ -483,9 +491,8 @@ function changeCurrency(newCurrency) {
     setTotalCurrency(newCurrency);
     showCurrencyPartner(newCurrency);
 
-    if (state.connectedWallet) {
-        updateWalletBalances();
-    }
+    if (state.connectedWallet) updateWalletBalances();
+    else drawSplit();
 }
 
 // ====================== PRICE FETCH ======================
@@ -548,6 +555,7 @@ async function updateWalletBalances(isSilent = false) {
         }
 
         let totalValueUSD = 0;
+        const usdBySymbol = {};
         WALLET_TOKENS.forEach(sym => {
             const qtyEl = document.getElementById(`qty-${sym}`);
             const valueEl = document.getElementById(`value-${sym}`);
@@ -560,10 +568,12 @@ async function updateWalletBalances(isSilent = false) {
                 qtyEl.textContent = (COMMUNITY_TOKENS.includes(sym) && rawQty >= 1000) ? formatLargeNumber(rawQty) : (rawQty > 0 ? rawQty.toLocaleString() : "0");
             }
             if (valueEl) valueEl.innerHTML = `${money(usdValue)}`;
+            usdBySymbol[sym] = usdValue;
             totalValueUSD += usdValue;
         });
 
         showTotal('value', money(totalValueUSD));
+        drawSplit(usdBySymbol);
         state.swapSheet?.refresh();
         console.log("✅ [Balances] Update successful.");
     } catch (e) {

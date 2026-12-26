@@ -6,9 +6,11 @@
      note     a short line in place of the total (a balance that failed to load)
    A change of state slides the old content out to the left and the new in from the right, inside a row whose
    height never changes, so the card never jumps. A new value in the same state (a price refresh) changes in place.
-   wallet.css (Balance card) draws the flag, the spinner and the note.
+   Under the total, two columns split it: Giddy money on the left (Bouncing: eXPB, the Bouncy Ball; Cash: GIDDY) and
+   Other money on the right (SOL, USDC). wallet.js hands showSplit each one's value, already written in the currency.
+   wallet.css (Balance card) draws the flag, the spinner, the note and the split.
 
-   Exports: showTotal(kind, text) · totalState() · setTotalCurrency(code) */
+   Exports: showTotal(kind, text) · totalState() · setTotalCurrency(code) · SPLIT_TOKENS · showSplit(values) */
 
 // The flag shown beside each currency the card can show in (wallet.html .seg)
 const FLAGS = { CAD: '🇨🇦', USD: '🇺🇸', MXN: '🇲🇽', NGN: '🇳🇬' };
@@ -59,4 +61,16 @@ export function setTotalCurrency(code) {
     const flag = document.getElementById('totalFlag');
     if (cur) cur.textContent = code;
     if (flag) flag.textContent = FLAGS[code] || '';
+}
+
+// ---------- the split under the total ----------
+/** The tokens the split shows, each with its own line (wallet.html #split-<SYMBOL>). */
+export const SPLIT_TOKENS = ['EXPB', 'GIDDY', 'SOL', 'USDC'];
+
+/** Show each split line's value: values is { EXPB: '$0.00', ... }, already written in the chosen currency. */
+export function showSplit(values) {
+    for (const sym of SPLIT_TOKENS) {
+        const el = document.getElementById(`split-${sym}`);
+        if (el && values[sym] != null) el.textContent = values[sym];
+    }
 }
