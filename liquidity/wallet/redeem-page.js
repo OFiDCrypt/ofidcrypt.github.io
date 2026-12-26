@@ -1,7 +1,7 @@
 /* giddys.ca/redeem: the page's form wired to the shared redeem module (liquidity/wallet/redeem.js),
    the same module the wallet page uses. Two ways: Redeem now (into a Solana wallet, through the
    giddy-key-swaps server) and Redeem in Kinnected (opens the code in the Kinnected app). */
-import { redeemToWallet, kinnectedRedeemUrl, isGiftCode, renderReceipt } from './redeem.js';
+import { redeemToWallet, kinnectedRedeemUrl, isGiftCode, renderReceipt, mountRedeemCheck } from './redeem.js';
 
 const form = document.getElementById('redeem-form');
 const codeInput = document.getElementById('linkId');
@@ -10,6 +10,8 @@ const redeemBtn = document.getElementById('btn');
 const kinnectedBtn = document.getElementById('kinnected-btn');
 const message = document.getElementById('result');
 const modal = document.getElementById('redeem-success-modal');
+// The reCAPTCHA box, shown only when the server asks for it (redeem.js mountRedeemCheck)
+const check = mountRedeemCheck(document.getElementById('redeem-check'));
 
 /** Shows a short note under the buttons; tone is 'error' or 'ok'. */
 function say(text, tone) {
@@ -26,7 +28,14 @@ form.addEventListener('submit', async (e) => {
   redeemBtn.disabled = true;
   redeemBtn.textContent = 'Redeeming...';
 
-  const result = await redeemToWallet({ code: codeInput.value, wallet: walletInput.value });
+  const box = await check;
+  if (box.required && !box.token()) {
+    redeemBtn.disabled = false;
+    redeemBtn.textContent = 'Redeem now';
+    return say('Please tick the reCAPTCHA box first.', 'error');
+  }
+  const result = await redeemToWallet({ code: codeInput.value, wallet: walletInput.value, captchaToken: box.token() });
+  box.reset();   // each answer works once
 
   redeemBtn.disabled = false;
   redeemBtn.textContent = 'Redeem now';

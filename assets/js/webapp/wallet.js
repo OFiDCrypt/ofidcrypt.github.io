@@ -10,7 +10,7 @@
 
 import { ofidWallet } from '../wallet/ofid-wallet.js';
 import { createSwapSheet } from '../../../liquidity/wallet/swap-sheet.js'; // the one swap sheet (amount box + snapping slider)
-import { redeemToWallet, kinnectedRedeemUrl, isGiftCode } from '../../../liquidity/wallet/redeem.js'; // one redeem module for the wallet and giddys.ca/redeem
+import { redeemToWallet, kinnectedRedeemUrl, isGiftCode, mountRedeemCheck } from '../../../liquidity/wallet/redeem.js'; // one redeem module for the wallet and giddys.ca/redeem
 import { state, COMMUNITY_TOKENS, WALLET_TOKENS } from './wallet/state.js';
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
 import { buyFromExchange, buyToken, buyWithUSDC, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
@@ -659,6 +659,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const redeemForm = document.getElementById('redeem-form');
 
     if (redeemForm) {
+        // The reCAPTCHA box in the redeem sheet, shown only when the server asks for it (redeem.js mountRedeemCheck)
+        const redeemCheck = mountRedeemCheck(document.getElementById('redeem-check'));
         redeemForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
@@ -671,10 +673,20 @@ document.addEventListener('DOMContentLoaded', () => {
             mainBtn.textContent = 'Checking...';
             mainBtn.disabled = true;
 
+            const box = await redeemCheck;
+            if (box.required && !box.token()) {
+                mainBtn.textContent = originalText;
+                mainBtn.disabled = false;
+                messageDiv.style.color = '#e74c3c';
+                messageDiv.textContent = 'Please tick the reCAPTCHA box first.';
+                return;
+            }
             const result = await redeemToWallet({
                 code: document.getElementById('redeem-input').value,
                 wallet: document.getElementById('wallet-address').value,
+                captchaToken: box.token(),
             });
+            box.reset();   // each answer works once
 
             mainBtn.textContent = originalText;
             mainBtn.disabled = false;

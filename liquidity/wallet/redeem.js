@@ -24,6 +24,12 @@ import '../../assets/js/site/servers.js';   // the site's server addresses (GIDD
 /** The giddy-key-swaps redeem endpoint (address from assets/js/site/servers.js). It forwards { linkId, destinationWallet } to Kinnected. */
 export const REDEEM_URL = `${globalThis.GIDDYS_SERVERS.swap}/api/secure-redeem`;
 
+/** Whether the server wants a reCAPTCHA answer with each try, and the box's public site key (redeemRoute.js on giddy-key-swaps). */
+export const REDEEM_CONFIG_URL = `${globalThis.GIDDYS_SERVERS.swap}/api/redeem/config`;
+
+/** Google's reCAPTCHA script, loaded only on a page whose server asks for the box. */
+const RECAPTCHA_SCRIPT = 'https://www.google.com/recaptcha/api.js?render=explicit';
+
 /** Kinnected's own redeem page; the code is added as ?id=. */
 const KINNECTED_REDEEM_PAGE = 'https://kinnected-links.com/k7m9x2qw8e4r5t6y/pay.html';
 
@@ -61,12 +67,13 @@ function isSignature(sig) {
 
 /**
  * Redeems a gift code into a Solana wallet through the giddy-key-swaps server.
- * @param {{ code: string, wallet: string, fetch?: typeof fetch }} input  fetch is for tests
+ * @param {{ code: string, wallet: string, captchaToken?: string, fetch?: typeof fetch }} input
+ *        captchaToken: the reCAPTCHA answer from mountRedeemCheck(), when the server asks for one. fetch is for tests.
  * @returns {Promise<{ ok: boolean, message: string, amount?: string, token?: string,
  *                     model?: string, signature?: string, solscanUrl?: string }>}
  *          Never throws: a failure comes back as { ok: false, message }.
  */
-export async function redeemToWallet({ code, wallet, fetch: doFetch = globalThis.fetch }) {
+export async function redeemToWallet({ code, wallet, captchaToken = '', fetch: doFetch = globalThis.fetch }) {
   const linkId = String(code ?? '').trim();
   const destinationWallet = String(wallet ?? '').trim();
 
@@ -80,7 +87,7 @@ export async function redeemToWallet({ code, wallet, fetch: doFetch = globalThis
     const res = await doFetch(REDEEM_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ linkId, destinationWallet }),
+      body: JSON.stringify({ linkId, destinationWallet, ...(captchaToken ? { captchaToken } : {}) }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     data = await res.json();
@@ -103,6 +110,48 @@ export async function redeemToWallet({ code, wallet, fetch: doFetch = globalThis
     signature,
     solscanUrl: signature ? `https://solscan.io/tx/${signature}` : '',
   };
+}
+
+// ---------- the reCAPTCHA box (only when the server asks for it) ----------
+
+let scriptLoading = null;
+function loadRecaptcha() {
+  if (globalThis.grecaptcha?.render) return Promise.resolve(globalThis.grecaptcha);
+  scriptLoading ||= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = RECAPTCHA_SCRIPT;
+    s.async = true;
+    s.onerror = () => { scriptLoading = null; reject(new Error('reCAPTCHA did not load')); };
+    s.onload = () => {
+      const wait = (tries) => (globalThis.grecaptcha?.render ? resolve(globalThis.grecaptcha) : tries ? setTimeout(() => wait(tries - 1), 100) : reject(new Error('reCAPTCHA did not load')));
+      globalThis.grecaptcha?.ready ? globalThis.grecaptcha.ready(() => wait(50)) : wait(50);
+    };
+    document.head.appendChild(s);
+  });
+  return scriptLoading;
+}
+
+/**
+ * Asks the server whether redeeming needs a reCAPTCHA answer and, when it does, shows the box in `container` (left hidden otherwise).
+ * @returns {Promise<{ required: boolean, token(): string, reset(): void }>}  Never throws: a box that can't load reads as required with
+ *          no answer, so the server refuses the try and says why.
+ */
+export async function mountRedeemCheck(container, { fetch: doFetch = globalThis.fetch, load = loadRecaptcha } = {}) {
+  const none = { required: false, token: () => '', reset() {} };
+  let cfg;
+  try {
+    const res = await doFetch(REDEEM_CONFIG_URL, { signal: AbortSignal.timeout(8000) });
+    cfg = (await res.json())?.captcha;
+  } catch { return none; }
+  if (!cfg?.required || typeof cfg.siteKey !== 'string' || !container) return none;
+  try {
+    const g = await load();
+    container.hidden = false;
+    const id = g.render(container, { sitekey: cfg.siteKey });
+    return { required: true, token: () => g.getResponse(id) || '', reset: () => { try { g.reset(id); } catch { /* gone */ } } };
+  } catch {
+    return { required: true, token: () => '', reset() {} };
+  }
 }
 
 // ---------- way 2: redeem in the Kinnected app ----------

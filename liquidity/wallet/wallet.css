@@ -327,3 +327,6 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 #swap-sheet .btn-primary:disabled { opacity: 0.5; cursor: default; }
 
 @media (prefers-reduced-motion: reduce) { .swap-flip path { animation: none; } .swap-lock .shackle { transition: none; } }
+
+/* The reCAPTCHA box in the redeem sheet, shown only when the server asks for it (liquidity/wallet/redeem.js) */
+.redeem-check { margin: 12px 0 4px; min-height: 78px; }
