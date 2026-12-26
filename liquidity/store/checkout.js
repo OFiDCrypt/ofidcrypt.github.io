@@ -163,7 +163,7 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         const cardOn = Boolean(card?.ready);
         const tiles = `<div class="pay">
                 <button class="ptile" type="button" data-co="method" data-m="token" aria-pressed="${!isCard()}"><b>Tokens</b><span>Solana tokens, with perks</span></button>
-                <button class="ptile" type="button" ${cardOn ? `data-co="method" data-m="card" aria-pressed="${isCard()}"` : 'disabled aria-disabled="true"'}><b>${esc(c.label || 'Card')}</b><span>${esc(c.note || '')}</span>${cardOn ? '' : '<span class="badge badge-soon">Coming soon</span>'}</button>
+                <button class="ptile" type="button" ${cardOn ? `data-co="method" data-m="card" aria-pressed="${isCard()}"` : 'disabled aria-disabled="true"'}><b>${esc(c.label || 'Card')}</b><span>${esc(c.note || '')}</span>${cardOn || !card?.loaded ? '' : '<span class="badge badge-soon">Coming soon</span>'}</button>
             </div>`;
         if (isCard()) {
             return `${tiles}

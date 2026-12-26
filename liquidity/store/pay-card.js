@@ -1,6 +1,6 @@
 // Liquidity store: card payments, provider-neutral. checkout.js talks only to this file.
 //   load()                 asks the order server which card provider is on (GET /api/payments/config); null = off
-//   ready                  true once a provider is on and its adapter loaded
+//   loaded / ready         the server has answered / a provider is on and its adapter loaded
 //   mount(el) / unmount()  draws or removes the provider's own card form inside el
 //   pay({ ... })           card form -> one-time token -> POST /api/payments/card/pay; answers the server's order
 //
@@ -12,6 +12,7 @@ export function createCardPay({ api, app, adapters }) {
     let config = null;
     let adapter = null;
     let loading = null;
+    let loaded = false;
 
     async function load() {
         loading ||= (async () => {
@@ -21,6 +22,7 @@ export function createCardPay({ api, app, adapters }) {
             } catch {
                 config = null; adapter = null;
             }
+            loaded = true;
             return Boolean(adapter);
         })();
         return loading;
@@ -28,6 +30,7 @@ export function createCardPay({ api, app, adapters }) {
 
     return {
         load,
+        get loaded() { return loaded; },
         get ready() { return Boolean(adapter); },
         get env() { return config?.env || null; },
         mount: (el) => adapter.mount(el, config),
