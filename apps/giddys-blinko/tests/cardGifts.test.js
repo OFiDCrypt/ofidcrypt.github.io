@@ -8,8 +8,9 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.join(__dirname, '..');
-['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/cardGifts.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/view/sound.js', 'src/giftRevealSound.js', 'src/giftReveal.js', 'src/cardGifts.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 const GB = globalThis.GBlinko;
+GB.CONFIG.gifts = { reveal: false };   // the plain window here; the reveal's own tests switch it on
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
 
 const GIFT = { id: 'g1', card: 'hero-giddy', name: 'Giddy', message: 'Merry Christmas!\nLove, Giddy', award: false, image: 'https://media.giddys.ca/giddys/collectibles/heroes/giddy.webp' };
@@ -116,4 +117,47 @@ test('in the game: the engine host opens a waiting gift once the account arrives
   assert.ok(calls.includes('POST /v1/me/gifts/g1/collect'));
   await host.api.refreshMe(); homes.splice(0).forEach(fn => fn()); await settle();
   assert.equal(shown.filter(x => x[0] === 'gift').length, 1, 'once only');
+});
+
+test('the reveal\'s timeline runs in order, and with no page to draw on it hands back to the plain window', async () => {
+  const P = GB.GiftReveal.PLAN, order = ['spotLeft', 'spotRight', 'panDown', 'flicker', 'turn', 'panLogo', 'panBottom', 'panPicture', 'zoomOut', 'end'];
+  order.slice(1).forEach((k, i) => assert.ok(P[k].at >= P[order[i]].at + P[order[i]].ms * 0.3, `${k} after ${order[i]}`));
+  assert.ok(P.end.at <= 8000, 'the whole build-up stays within 8 seconds');
+  for (const k of ['panLogo', 'panPicture']) assert.ok(P[k].ms >= 800, `${k} is a slow glide (half speed, Dec 26)`);
+  assert.ok(GB.GiftReveal.CALM.end.at <= 1000, 'the calm version is short');
+  assert.equal(await GB.GiftReveal.show({ name: 'Giddy' }), null);
+  assert.equal(GB.GiftReveal.GLOW.original, '#f5c242');
+});
+
+test('with the reveal on, a gift plays it with the right back, rarity colour and NEW CARD! only for a card not owned yet', async () => {
+  const seen = [];
+  const real = GB.GiftReveal.show;
+  GB.CONFIG.gifts = { reveal: true }; globalThis.document = {};
+  GB.GiftReveal.show = async o => { seen.push(o); return true; };
+  try {
+    const ui = { show: async () => true, confirm: async () => true };
+    const gifts = GB.CardGifts.create({ request: async () => ({ collected: {} }), ui, whenHome: fn => fn(), apply: () => {} });
+    gifts.take({ games: { blinko: { cards: { 'hero-giddy': 2 } } }, gifts: [GIFT, { id: 'g9', card: 'golden-giddy', name: 'Golden Giddy', message: 'For you' }] });
+    await settle();
+    assert.deepEqual(seen.map(o => [o.name, o.rarity, o.isNew, o.back]), [['Giddy', 'rare', false, 'assets/cards/back.webp'], ['Golden Giddy', 'original', true, 'assets/cards/originals/originals-back.webp']]);
+    assert.equal(seen[0].message, GIFT.message); assert.equal(seen[0].ok, 'COLLECT'); assert.equal(seen[1].holoY, 888);
+  } finally { GB.GiftReveal.show = real; GB.CONFIG.gifts = { reveal: false }; delete globalThis.document; }
+});
+
+test('reveal sounds: every effect is a sound Blinko already has, in timeline order, and the voice lands "positive!" on the zoom out', () => {
+  const P = GB.GiftReveal.PLAN, S = GB.GiftRevealSound;
+  const list = S.cues(P, { rarity: 'original', isNew: true });
+  const calls = [];
+  const fake = new Proxy({}, { get: (_, k) => (...a) => calls.push([k, ...a]) });
+  list.forEach(c => c.play(fake));
+  const proto = GB.Sound.prototype;
+  for (const [name] of calls) assert.equal(typeof proto[name], 'function', `${name} is a Blinko sound`);
+  assert.deepEqual(list.map(c => c.at), list.map(c => c.at).slice().sort((a, b) => a - b), 'in time order');
+  assert.deepEqual(calls.at(-1), ['cardFlare', 'rare', true], 'the fanfare, with applause for a new card');
+  assert.equal(S.voiceAt(P) + S.VOICE.word, P.zoomOut.at);
+  assert.equal(S.cues(P, { reduced: true }).length, 1, 'the calm version only has the fanfare');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(html.indexOf('src/giftRevealSound.js') < html.indexOf('src/giftReveal.js'));
+  const voice = (fs.readFileSync(path.join(root, 'src/config.js'), 'utf8').match(/voice: '([^']+)'/) || [])[1];   // the tests turn CONFIG.gifts off, so read the file
+  assert.ok(voice && fs.existsSync(path.join(root, voice)), 'the voice clip in config.js is in the app');
 });
