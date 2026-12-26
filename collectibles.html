@@ -97,8 +97,9 @@
        over the card, and corners rounded to the card's own (56 px of 750 wide). The padding keeps each card's glow inside the scroller. */
     .og-pair { display: flex; width: min(100%, 360px); margin-inline: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
       overscroll-behavior-x: contain; padding-block: 28px 56px; margin-block: -28px -46px;
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent);
-      mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent); }   /* the glow fades out at the sides instead of stopping at a hard edge */
+      --og-fade: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent), linear-gradient(transparent, #000 22px, #000 calc(100% - 30px), transparent);
+      -webkit-mask-image: var(--og-fade); -webkit-mask-composite: source-in; mask-image: var(--og-fade); mask-composite: intersect; }   /* the glow fades out on all four sides, so the scroller never shows a hard edge */
+    @media (hover: hover) and (pointer: fine) { .og-pair { cursor: grab; } .og-pair.is-dragging { cursor: grabbing; scroll-snap-type: none; } .og-pair.is-dragging * { pointer-events: none; } }   /* a mouse can drag between the cards */
     .og-pair::-webkit-scrollbar { display: none; }
     .og-pair figure { flex: 0 0 100%; margin: 0; padding-inline: 20px; scroll-snap-align: center; }
     .og-pair img { opacity: 0; transition: opacity 420ms ease; }   /* fades in once loaded, never pops */
@@ -393,6 +394,30 @@
       new ResizeObserver(() => { pair.scrollLeft = cur * pair.clientWidth; }).observe(pair);   // a turned phone or resized window keeps the same card in view
       const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
       dots.forEach((d, k) => d.addEventListener("click", () => pair.scrollTo({ left: k * pair.clientWidth, behavior: smooth })));
+      // Mouse drag (touch already swipes natively): follow the pointer, then settle on the nearest card, or the next one after a clear flick.
+      let drag = null, dragged = false;
+      pair.addEventListener("click", e => { if (dragged) { e.preventDefault(); e.stopPropagation(); } }, true);
+      pair.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button !== 0) return; drag = { x: e.clientX, left: pair.scrollLeft, moved: false, id: e.pointerId }; });
+      pair.addEventListener("pointermove", e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x;
+        if (!drag.moved && Math.abs(dx) < 6) return;
+        if (!drag.moved) { drag.moved = true; pair.classList.add("is-dragging"); pair.setPointerCapture(drag.id); }
+        pair.scrollLeft = drag.left - dx;
+      });
+      const endDrag = e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const d = drag; drag = null;
+        if (!d.moved) return;
+        const dx = e.clientX - d.x, start = Math.round(d.left / pair.clientWidth);
+        const i = Math.max(0, Math.min(cards.length - 1, Math.abs(dx) > pair.clientWidth * 0.15 ? start - Math.sign(dx) : start));
+        pair.classList.remove("is-dragging");
+        pair.scrollTo({ left: i * pair.clientWidth, behavior: smooth });
+        dragged = true; setTimeout(() => { dragged = false; }, 0);   // the click that ends a drag is not a tap on the card
+      };
+      pair.addEventListener("pointerup", endDrag);
+      pair.addEventListener("pointercancel", endDrag);
+      pair.addEventListener("dragstart", e => e.preventDefault());   // images aren't picked up as files
       pair.addEventListener("keydown", e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!k) return; e.preventDefault(); const i = Math.max(0, Math.min(cards.length - 1, now() + k)); dots[i].click(); });
     }
   </script>
