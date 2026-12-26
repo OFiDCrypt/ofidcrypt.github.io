@@ -119,6 +119,13 @@
       .flip .panel-head .badge { justify-self: end; }
       .flip .lede-lg { margin-left: auto; text-align: right; }
       .flip .panel-body .media { order: -1; }
+      /* The intro line sits in the space beside the logo and name: on the right, or on the left for the flipped tokens */
+      .panel { grid-template-columns: auto minmax(0, 1fr); column-gap: 40px; }
+      .panel > * { grid-column: 1 / -1; }
+      .panel > .panel-head { grid-column: 1; grid-row: 1; }
+      .panel > .lede-lg { grid-column: 2; grid-row: 1; align-self: center; }
+      .flip .panel > .panel-head { grid-column: 2; }
+      .flip .panel > .lede-lg { grid-column: 1; }
       /* Wide screens have room beside the picture, so the details start open there */
       .more[open] > summary { display: none; }
     }
