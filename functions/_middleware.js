@@ -47,9 +47,12 @@ import { WWW, homeOf, homeRedirect, isPageAddress, robotsHeader } from '../cloud
 // The main site's own address (www.ofidcrypt.com): the home of every page that page-homes.mjs doesn't give to Giddy's.
 export const MAIN = WWW;
 const MAIN_HOST = new URL(MAIN).host;
-// Giddy's domains answer /favicon.ico with Giddy's bag icon, not the OFiDCrypt planet (browsers and search engines ask for it).
+// Giddy's domains answer a few root files with Giddy's own copy, not OFiDCrypt's (browsers, search engines and AI tools ask for them):
+// /favicon.ico is Giddy's bag icon, not the OFiDCrypt planet; /llms.txt is Giddy's summary (giddys/llms.txt), not OFiDCrypt's.
 export const GIDDYS_ICON = '/brands/ofidcrypt/media/giddys-favicon.ico';
-export const GIDDYS_ICON_HOSTS = ['giddys.ca', 'shop.giddys.ca', 'cadgold.ca', 'expb.ca', 'expb.fun', 'giddydollar.com', 'giddydollar.ca'];
+export const GIDDYS_LLMS = '/giddys/llms.txt';
+export const GIDDYS_FILES = { '/favicon.ico': GIDDYS_ICON, '/llms.txt': GIDDYS_LLMS };
+export const GIDDYS_HOSTS = ['giddys.ca', 'shop.giddys.ca', 'cadgold.ca', 'expb.ca', 'expb.fun', 'giddydollar.com', 'giddydollar.ca'];
 
 export const SITES = {
   'ofidcrypt.com':           { redirect: 'www.ofidcrypt.com' },
@@ -348,8 +351,9 @@ export function securityHeaders(host, pathname) {
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-    // One day to start; raise to a year (max-age=31536000; includeSubDomains) once every subdomain is checked.
-    'Strict-Transport-Security': 'max-age=86400',
+    // About six months (180 days). Every domain on this project answered over HTTPS when this was raised (Dec 26, 2026).
+    // includeSubDomains would also bind subdomains served elsewhere (Railway, GoDaddy forwards), so it waits; never preload.
+    'Strict-Transport-Security': 'max-age=15552000',
   };
   if (!blinko) headers['X-Frame-Options'] = 'SAMEORIGIN';   // older browsers; Blinko relies on frame-ancestors alone
   return headers;
@@ -462,8 +466,8 @@ async function serveSite(request, env, next, url, site, host) {
     if (xml) return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
   }
 
-  if (url.pathname === '/favicon.ico' && GIDDYS_ICON_HOSTS.includes(host)) {
-    return env.ASSETS.fetch(new Request(new URL(GIDDYS_ICON, url), request));
+  if (Object.hasOwn(GIDDYS_FILES, url.pathname) && GIDDYS_HOSTS.includes(host)) {
+    return env.ASSETS.fetch(new Request(new URL(GIDDYS_FILES[url.pathname], url), request));
   }
 
   // Serve the page, or send it to its home domain if this domain isn't it (cloudflare/page-homes.mjs).

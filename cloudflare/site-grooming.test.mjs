@@ -74,7 +74,7 @@ for (const address of ['https://giddys.ca/', 'https://giddys.ca/tokens', 'https:
   eq(r.headers.get('Content-Security-Policy'), "frame-ancestors 'self'", `${address}: frame-ancestors`);
   eq(r.headers.get('X-Content-Type-Options'), 'nosniff', `${address}: nosniff`);
   eq(r.headers.get('Referrer-Policy'), 'strict-origin-when-cross-origin', `${address}: referrer`);
-  ok(/max-age=\d+/.test(r.headers.get('Strict-Transport-Security') || ''), `${address}: HSTS`);
+  eq(r.headers.get('Strict-Transport-Security'), 'max-age=15552000', `${address}: HSTS about six months, no includeSubDomains or preload`);
   ok(/camera=\(\)/.test(r.headers.get('Permissions-Policy') || ''), `${address}: permissions`);
 }
 for (const address of ['https://blinko.giddys.ca/', 'https://blinko.giddys.ca/delete-account', 'https://www.ofidcrypt.com/apps/giddys-blinko/', 'https://www.ofidcrypt.com/apps/giddys-blinko/index.html?embed', 'https://giddys.ca/apps/giddys-blinko.html']) {
@@ -99,12 +99,19 @@ const ld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(read
 if (!store.checkout?.enabled) ok(!/"@type":\s*"(Product|Offer|ItemList)"/.test(ld), 'shop: no Product or Offer markup while checkout is off');
 
 // ---------- icons ----------
-for (const host of M.GIDDYS_ICON_HOSTS) {
-  let asked = null;
-  const r = await M.onRequest({ request: new Request(`https://${host}/favicon.ico`), env: { ASSETS: { fetch: async (req) => { asked = new URL(req.url).pathname; return new Response('ico'); } } }, next: async () => new Response('planet') });
-  eq([r.status, asked], [200, M.GIDDYS_ICON], `${host}: Giddy's favicon.ico`);
+// Giddy's domains get Giddy's own favicon.ico and llms.txt; www.ofidcrypt.com keeps OFiDCrypt's.
+for (const host of M.GIDDYS_HOSTS) {
+  for (const [file, giddys] of Object.entries(M.GIDDYS_FILES)) {
+    let asked = null;
+    const r = await M.onRequest({ request: new Request(`https://${host}${file}`), env: { ASSETS: { fetch: async (req) => { asked = new URL(req.url).pathname; return new Response('giddys'); } } }, next: async () => new Response('ofidcrypt') });
+    eq([r.status, asked], [200, giddys], `${host}: Giddy's ${file}`);
+  }
 }
-ok(existsSync(new URL(M.GIDDYS_ICON.slice(1), root)), 'Giddy\'s favicon.ico file exists');
+for (const file of Object.keys(M.GIDDYS_FILES)) {
+  const r = await M.onRequest({ request: new Request(`https://www.ofidcrypt.com${file}`), env: { ASSETS: { fetch: async () => new Response('giddys') } }, next: async () => new Response('ofidcrypt') });
+  eq(await r.text(), 'ofidcrypt', `www.ofidcrypt.com: its own ${file}`);
+}
+for (const giddys of Object.values(M.GIDDYS_FILES)) ok(existsSync(new URL(giddys.slice(1), root)), `Giddy's ${giddys} file exists`);
 for (const f of ['favicon.png', 'favicon.ico', M.GIDDYS_ICON.slice(1)]) ok(readFileSync(new URL(f, root)).length < 100_000, `${f} under 100 KB`);
 const png = readFileSync(new URL('brands/ofidcrypt/media/ofidcrypt-share.png', root));
 eq([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], 'OFiDCrypt share picture is 1200x630');
