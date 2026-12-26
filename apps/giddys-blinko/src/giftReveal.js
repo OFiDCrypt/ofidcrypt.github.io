@@ -46,7 +46,8 @@
 
   const CSS = `
 .gr-stage{position:fixed;inset:0;z-index:45;background:#05030c;overflow:hidden;color:${INK};font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.gr-camera{position:absolute;inset:0;transform-origin:50% 40%;will-change:transform}
+.gr-camera{position:absolute;inset:0;transform-origin:50% 0;transform:scale(1.9);will-change:transform}
+.gr-calm .gr-camera{transform:none}
 .gr-spot{position:absolute;top:-4%;width:120%;height:110%;pointer-events:none;opacity:0;mix-blend-mode:screen;filter:blur(7px)}
 .gr-spot.l{left:-10%;clip-path:polygon(4% 0,16% 0,66% 74%,34% 78%);background:linear-gradient(152deg,rgba(255,244,214,.75),rgba(255,226,160,.25) 55%,rgba(255,226,160,0) 85%)}
 .gr-spot.r{right:-10%;clip-path:polygon(84% 0,96% 0,66% 78%,34% 74%);background:linear-gradient(-152deg,rgba(255,244,214,.75),rgba(255,226,160,.25) 55%,rgba(255,226,160,0) 85%)}
@@ -59,7 +60,8 @@
 .gr-head span{color:${MUTED};font-size:13px}
 .gr-card{position:relative;width:var(--gr-w);aspect-ratio:5/7;perspective:1100px;flex:none}
 .gr-flip{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform,filter}
-.gr-flip img{position:absolute;inset:0;width:100%;height:100%;border-radius:6%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.gr-flip img{position:absolute;inset:0;width:100%;height:100%;border-radius:6%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 40px rgba(0,0,0,.6);filter:brightness(.18)}
+.gr-calm .gr-flip img{filter:none}
 .gr-flip img.face{transform:rotateY(180deg)}
 .gr-holo{position:absolute;overflow:hidden;border-radius:6px;pointer-events:none;mix-blend-mode:screen;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .gr-holo i{position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,rgba(255,120,220,0),rgba(255,140,230,.55),rgba(120,200,255,.6),rgba(140,255,190,.5),rgba(140,255,190,0));transform:skewX(-18deg)}
@@ -69,8 +71,9 @@
 .gr-spark{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff6cf;box-shadow:0 0 8px 2px ${GOLD};opacity:0;pointer-events:none}
 .gr-name{margin-top:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:0}
 .gr-tiles{display:flex;gap:3px;margin-top:8px;padding:5px;border-radius:8px;background:#141033;box-shadow:inset 0 2px 5px rgba(0,0,0,.6);opacity:0}
-.gr-tiles span{width:22px;height:30px;border-radius:4px;display:grid;place-items:center;font:800 17px system-ui,sans-serif;color:${NAVY};background:linear-gradient(#fff3c4,${GOLD});backface-visibility:hidden}
+.gr-tiles span{transform:rotateY(180deg);width:22px;height:30px;border-radius:4px;display:grid;place-items:center;font:800 17px system-ui,sans-serif;color:${NAVY};background:linear-gradient(#fff3c4,${GOLD});backface-visibility:hidden}
 .gr-tiles span.gap{background:transparent}
+.gr-calm .gr-tiles span{transform:none}
 .gr-msg{margin-top:12px;width:min(88vw,420px);box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#241a47;border:2px solid rgba(245,194,66,.45);white-space:pre-line;overflow-wrap:anywhere;max-height:24vh;overflow-y:auto;opacity:0}
 .gr-btns{display:flex;gap:10px;margin-top:14px;width:min(88vw,420px);opacity:0}
 .gr-btns button{flex:1;min-height:50px;border-radius:999px;border:3px solid ${GOLD};font:800 16px system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -82,7 +85,9 @@
   /** One animation on an element; returns it (finished with .finished, skipped with .finish()). */
   function anim(list, el, frames, { at = 0, ms = 300, ease = 'cubic-bezier(.2,.8,.2,1)' } = {}) {
     if (!el || typeof el.animate !== 'function') return null;
-    const a = el.animate(frames, { duration: Math.max(1, ms), delay: at, easing: ease, fill: 'both' });
+    // fill forwards only: before its start an animation leaves the element as the CSS (or the last finished step) has it, so several steps
+    // on one property (the camera's pan, close-up and zoom out) hand over cleanly instead of the last one's first frame showing all along
+    const a = el.animate(frames, { duration: Math.max(1, ms), delay: at, easing: ease, fill: 'forwards' });
     list.push(a);
     return a;
   }
@@ -95,7 +100,7 @@
     const el = (tag, cls, parent, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 
     // ---- the stage ----
-    const stage = el('div', 'gr-stage', null);
+    const stage = el('div', reduced ? 'gr-stage gr-calm' : 'gr-stage', null);
     stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-modal', 'true'); stage.setAttribute('aria-label', `${o.title || 'A gift for you'}: ${o.name || 'a card'}`);
     const vw = globalThis.innerWidth || 390, vh = globalThis.innerHeight || 844;
     const w = Math.round(Math.min(vw * 0.62, vh * 0.36, 300));
@@ -131,8 +136,15 @@
     const pool = el('div', 'gr-pool', camera);
     const hint = reduced ? null : el('div', 'gr-skip', stage, 'Tap to skip');
     doc.body.appendChild(stage);
-    // the floor light sits under the card wherever the layout put it
-    try { const r = card.getBoundingClientRect(); stage.style.setProperty('--gr-floor', `${Math.round(r.bottom + 6)}px`); } catch (e) { /* no layout: stays off */ }
+    // the floor light sits under the card wherever the layout put it, and the close-up aims at its picture (the upper part of the face).
+    // The camera is scaled while this is measured, so the card's place is worked back to the unscaled layout.
+    let picY = 0.32;
+    try {
+      const r = card.getBoundingClientRect(), s0 = reduced ? 1 : 1.9;
+      const top = r.top / s0, h = r.height / s0;
+      stage.style.setProperty('--gr-floor', `${Math.round(top + h + 6)}px`);
+      picY = Math.min(0.6, Math.max(0.15, (top + h * 0.38) / vh));
+    } catch (e) { /* no layout: the defaults */ }
 
     // ---- the timeline ----
     const run = [], endRun = [];
@@ -153,13 +165,14 @@
       anim(run, spotR, on, { ...P.spotRight, ease: 'linear' });
       anim(run, lampR, [{ opacity: 0.15 }, { opacity: 1 }], { ...P.spotRight, ease: 'steps(3)' });
       // the camera starts up in the lights, then zooms out and pans down to the card (face down, in the shade)
-      anim(run, camera, [{ transform: 'translateY(38%) scale(1.9)' }, { transform: 'translateY(38%) scale(1.9)', offset: 0.001 }, { transform: 'translateY(0) scale(1.08)' }], { ...P.panDown, ease: 'cubic-bezier(.45,0,.2,1)' });
-      anim(run, flip, [{ filter: 'brightness(.18)' }, { filter: 'brightness(.18)' }], { at: 0, ms: P.flicker.at });
+      // (the camera scales from the top of the screen: scale(1.9) shows the lamps; translateY(t) scale(s) puts a point at y on screen at t + s * y)
+      anim(run, camera, [{ transform: 'translateY(0) scale(1.9)' }, { transform: 'translateY(-4%) scale(1.08)' }], { ...P.panDown, ease: 'cubic-bezier(.45,0,.2,1)' });
       // flicker: the lights stutter, and each flash catches the card a little more
       const flick = [{ opacity: 0.8 }, { opacity: 0.1, offset: 0.15 }, { opacity: 0.95, offset: 0.3 }, { opacity: 0.2, offset: 0.45 }, { opacity: 1, offset: 0.62 }, { opacity: 0.35, offset: 0.75 }, { opacity: 1 }];
       anim(run, spotL, flick, { ...P.flicker, ease: 'linear' });
       anim(run, spotR, flick, { ...P.flicker, ease: 'linear' });
-      anim(run, flip, [{ filter: 'brightness(.18)' }, { filter: 'brightness(.7)', offset: 0.3 }, { filter: 'brightness(.3)', offset: 0.45 }, { filter: 'brightness(1)' }], { ...P.flicker, ease: 'linear' });
+      // the shade is on the two pictures, never on the turning card itself (a filter there flattens the 3D turn and the back shows through)
+      [back, face].forEach(img => anim(run, img, [{ filter: 'brightness(.18)' }, { filter: 'brightness(.7)', offset: 0.3 }, { filter: 'brightness(.3)', offset: 0.45 }, { filter: 'brightness(1)' }], { ...P.flicker, ease: 'linear' }));
       anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], P.flicker);
       // the build-up: the rarity glow swells behind the card, then the beams shoot up just before the turn
       anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' }, { opacity: 0.55, transform: 'translate(-50%,-50%) scale(.8)', offset: 0.6 }, { opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' }], { at: P.flicker.at + 150, ms: P.turn.at - P.flicker.at, ease: 'ease-in' });
@@ -174,8 +187,9 @@
         anim(run, s, [{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.3)` }], { at: half + (i % 4) * 25, ms: 700, ease: 'cubic-bezier(.1,.7,.3,1)' });
       });
       // a quick close-up on the picture, then a fast zoom out to the whole card
-      anim(run, camera, [{ transform: 'translateY(0) scale(1.08)' }, { transform: 'translateY(22%) scale(2.5)' }], { ...P.closeUp, ease: 'cubic-bezier(.6,0,.4,1)' });
-      anim(run, camera, [{ transform: 'translateY(22%) scale(2.5)' }, { transform: 'translateY(0) scale(1.08)' }], { ...P.zoomOut, ease: 'cubic-bezier(.2,.9,.25,1.15)' });
+      const pic = `translateY(${Math.round((0.5 - 2.5 * picY) * 100)}%) scale(2.5)`;   // the card's picture in the middle of the screen
+      anim(run, camera, [{ transform: 'translateY(-4%) scale(1.08)' }, { transform: pic }], { ...P.closeUp, ease: 'cubic-bezier(.6,0,.4,1)' });
+      anim(run, camera, [{ transform: pic }, { transform: 'translateY(-4%) scale(1.08)' }], { ...P.zoomOut, ease: 'cubic-bezier(.2,.9,.25,1.15)' });
       anim(run, holo.firstChild, [{ left: '-60%' }, { left: '130%' }], { at: P.zoomOut.at + 150, ms: 900, ease: 'ease-in-out' });
       anim(run, nameEl, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { at: P.zoomOut.at + 150, ms: 300 });
       if (tiles) {
@@ -190,7 +204,7 @@
       if (ended) return; ended = true;
       run.forEach(a => { try { a.finish(); } catch (e) { /* already done */ } });
       const E = reduced ? { at: 0, ms: CALM.end.ms } : { at: 0, ms: P.end.ms };
-      if (!reduced) anim(endRun, camera, [{ transform: 'translateY(0) scale(1.08)' }, { transform: 'translateY(0) scale(1)' }], { ...E, ease: 'cubic-bezier(.2,.8,.2,1)' });
+      if (!reduced) anim(endRun, camera, [{ transform: 'translateY(-4%) scale(1.08)' }, { transform: 'translateY(0) scale(1)' }], { ...E, ease: 'cubic-bezier(.2,.8,.2,1)' });
       if (reduced) { anim(endRun, nameEl, [{ opacity: 0 }, { opacity: 1 }], E); if (tiles) anim(endRun, tiles, [{ opacity: 0 }, { opacity: 1 }], E); }
       [head, msg, btns].forEach((x, i) => anim(endRun, x, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { at: reduced ? 0 : 120 * i, ms: E.ms }));
       if (hint) hint.remove();
