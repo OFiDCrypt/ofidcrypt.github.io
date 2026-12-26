@@ -117,6 +117,17 @@
 .gr-skip{position:absolute;right:14px;bottom:max(14px,env(safe-area-inset-bottom));color:${MUTED};font-size:12px;opacity:.7;pointer-events:none}
 `;
 
+  /**
+   * Waits until the card pictures are decoded (at most `ms`), then one frame. On a first play the pictures are not in the phone's cache yet,
+   * and a timeline that starts at once draws them half loaded under its blurs and zooms: choppy, in squares (Madden, Dec 26).
+   */
+  function picturesReady(imgs, ms) {
+    const one = i => (typeof i.decode === 'function' ? i.decode() : new Promise(r => { if (i.complete) r(); else { i.addEventListener('load', r); i.addEventListener('error', r); } })).catch(() => {});
+    const all = Promise.all(imgs.filter(i => i && i.src).map(one));
+    const frame = () => new Promise(r => (globalThis.requestAnimationFrame || (f => setTimeout(f, 16)))(() => r()));
+    return Promise.race([all, new Promise(r => setTimeout(r, ms))]).then(frame);
+  }
+
   /** One animation on an element; returns it (finished with .finished, skipped with .finish()). */
   function anim(list, el, frames, { at = 0, ms = 300, ease = 'cubic-bezier(.2,.8,.2,1)' } = {}) {
     if (!el || typeof el.animate !== 'function') return null;
@@ -256,7 +267,7 @@
     // ---- the timeline ----
     const run = [], endRun = [], ambient = [];   // ambient: the breathing and the dust, which keep going and are never skipped
     const P = PLAN;
-    let ended = false;
+    let ended = false, closed = false;
     if (reduced) {
       anim(run, spotL, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
       anim(run, spotR, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
@@ -361,15 +372,24 @@
       setTimeout(() => { try { collect.focus({ preventScroll: true }); } catch (e) { /* no focus */ } }, E.ms);
     }
     const lastAt = reduced ? CALM.end.at : P.end.at;
-    const timer = setTimeout(toEnd, lastAt);
-    // sound (src/giftRevealSound.js): the effects timed to PLAN and the voice clip; any tap also unlocks the phone's audio
-    const audio = GB.GiftRevealSound ? GB.GiftRevealSound.start({ plan: P, rarity: o.rarity, isNew: !!o.isNew, reduced, voice: o.voice, settings: o.settings, sound: o.sound })
-      : { skip() {}, collect() {}, close() {}, unlock() {} };
+    // The timeline is built, then held on the dark stage until the card pictures are ready (picturesReady), so the first play is as smooth
+    // as the next; the sound and the timer start with it. A tap before then skips to the end as usual.
+    let timer = null, audio = { skip() {}, collect() {}, close() {}, unlock() {} };
+    run.concat(ambient).forEach(a => a.pause());
+    picturesReady([back, face, peelSet && peelSet.under], 1500).then(() => {
+      ambient.forEach(a => a.play());
+      if (ended || closed) return;
+      run.forEach(a => a.play());
+      timer = setTimeout(toEnd, lastAt);
+      // sound (src/giftRevealSound.js): the effects timed to PLAN and the voice clip; any tap also unlocks the phone's audio
+      if (GB.GiftRevealSound) audio = GB.GiftRevealSound.start({ plan: P, rarity: o.rarity, isNew: !!o.isNew, reduced, voice: o.voice, settings: o.settings, sound: o.sound });
+    });
     stage.addEventListener('pointerdown', () => audio.unlock && audio.unlock());
     stage.addEventListener('click', e => { if (!ended && !btns.contains(e.target)) { clearTimeout(timer); audio.skip(); toEnd(); } });
 
     return new Promise(resolve => {
       const done = yes => {
+        closed = true;
         clearTimeout(timer);
         const fade = stage.animate ? stage.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }) : null;
         audio.close();

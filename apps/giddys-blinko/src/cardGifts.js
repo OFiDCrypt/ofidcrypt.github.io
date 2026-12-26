@@ -45,9 +45,25 @@
       rarity: original ? 'original' : (kind.rarity || gift.rarity || 'rare'), holoY: kind.holoY, peel: !!kind.underImage, under: kind.underImage || null };   // underImage: a peelable sticker (view/cardPeel.js) and what is printed under it
   }
 
-  function create({ request, ui, whenHome, apply }) {
+  function create({ request, ui, whenHome, apply, arrivalWaits = null }) {
     const asked = new Set();   // gifts already opened since Blinko started: LATER means next start, not the next account refresh
     let chain = Promise.resolve();   // one gift window at a time
+    const ARRIVAL_WAITS = [10000, 30000, 60000, 120000];   // the engine's award wallet sends every 30 s and the test network takes a moment
+
+    /** A collected award card goes out from the award wallet on its own: the collection is refreshed once it has landed, so the count shows it without a restart. */
+    function awaitArrival(awardId, waits = arrivalWaits || ARRIVAL_WAITS) {
+      if (!awardId || !waits.length) return;
+      const t = setTimeout(async () => {
+        let here = false;
+        try {
+          const r = await request('GET', '/v1/me'), m = (r && r.me) || r;
+          here = !!(m && Array.isArray(m.awardCards) && m.awardCards.some(a => a && a.id === awardId));
+          if (here) apply(m);
+        } catch (e) { /* asked again below */ }
+        if (!here) awaitArrival(awardId, waits.slice(1));
+      }, waits[0]);
+      if (t && typeof t.unref === 'function') t.unref();   // never keeps a test run open
+    }
 
     async function open(gift) {
       const name = String(gift.name || 'A card');
@@ -65,6 +81,7 @@
       }
       if (r && r.me) apply(r.me);
       const got = (r && r.collected) || { name };
+      if (got.award) awaitArrival(got.award);
       await ui.show(got.award ? WORDS.award(Object.assign({ name }, got)) : WORDS.added(got.name || name));
       return 'collected';
     }

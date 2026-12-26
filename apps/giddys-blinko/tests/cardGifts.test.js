@@ -171,3 +171,21 @@ test('reveal peel hint: the live peel\'s own shape (view/cardPeel.js), the same 
   const look = GB.CardGifts.revealLook({ card: 'golden-giddy' });
   assert.equal(look.peel, true); assert.ok(/golden-giddy-under/.test(look.under));
 });
+
+test('a collected award copy: the collection is refreshed once the award wallet has sent it, so the count shows it without a restart', async () => {
+  const calls = [], applied = [];
+  let landed = false;
+  const request = async (method, p) => {
+    calls.push(`${method} ${p}`);
+    if (p.endsWith('/collect')) return { collected: { card: 'golden-giddy', name: 'Golden Giddy', award: 'a7', edition: 4, of: 10 }, me: { awardCards: [] } };
+    const m = { awardCards: landed ? [{ id: 'a7', card: 'golden-giddy', edition: 4, of: 10 }] : [] };
+    landed = true;   // not there at the first look, there at the second
+    return { me: m };
+  };
+  const ui = { gift: async () => true, show: async () => true, confirm: async () => true };
+  const gifts = GB.CardGifts.create({ request, ui, whenHome: fn => fn(), apply: m => applied.push(m), arrivalWaits: [5, 5, 5] });
+  gifts.take({ gifts: [{ id: 'g7', card: 'golden-giddy', name: 'Golden Giddy', award: true }] });
+  await new Promise(r => setTimeout(r, 60));
+  assert.deepEqual(calls, ['POST /v1/me/gifts/g7/collect', 'GET /v1/me', 'GET /v1/me'], 'asked again until it landed, then stopped');
+  assert.equal(applied.at(-1).awardCards[0].id, 'a7', 'the landed copy is applied to the collection');
+});
