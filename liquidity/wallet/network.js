@@ -9,9 +9,11 @@
    and Send sends test tokens on devnet. The shop's Demo checkout asks the same server question (liquidity/store/checkout-test.js).
 
      networkOf(wallet)            -> { name: 'main' | 'devnet', tokens: { SYM: { mint, decimals } } | null }   read once a page load
-     loadBalances(wallet, mainUrl) -> { balances: { SYM: 'exact amount' }, cadPrices: { SYM: cad } | null, network }
+     loadBalances(wallet, mainUrl) -> { balances: { SYM: 'exact amount' }, cadPrices: { SYM: cad } | null, network, pool }
        mainUrl:   the main network's balances address for that wallet (wallet.js getApiUrl)
-       cadPrices: only what the network settles itself, in CAD (test GIDDY: 1); every other token keeps the page's market price */
+       cadPrices: only what the network settles itself, in CAD (test GIDDY: 1); every other token keeps the page's market price
+       pool:      in Demo mode, what the test swap wallet holds ({ SYM: 'amount' }, GET /api/test-swap/pool), so the swap sheet can stop
+                  a swap it can't pay out; null on the main network or when it can't be read */
 const API = (globalThis.GIDDYS_SERVERS && globalThis.GIDDYS_SERVERS.swap) || "https://api.giddys.ca";
 const MAIN = Object.freeze({ name: "main", tokens: null });
 const answers = new Map();   // wallet -> the server's answer for it
@@ -34,9 +36,12 @@ export async function loadBalances(wallet, mainUrl) {
   const network = await networkOf(wallet);
   const note = document.getElementById("demoNote");
   if (note) note.hidden = network.name !== "devnet";
-  if (network.name !== "devnet") return { balances: await getJson(mainUrl), cadPrices: null, network };
-  const r = await getJson(`${API}/api/test-shop/balances/${encodeURIComponent(wallet)}`);
+  if (network.name !== "devnet") return { balances: await getJson(mainUrl), cadPrices: null, network, pool: null };
+  const [r, p] = await Promise.all([
+    getJson(`${API}/api/test-shop/balances/${encodeURIComponent(wallet)}`),
+    getJson(`${API}/api/test-swap/pool`).catch(() => null),
+  ]);
   const b = (r && r.balances) || {};
   const balances = Object.fromEntries(Object.keys(network.tokens).map((sym) => [sym, b[sym] || "0"]));
-  return { balances, cadPrices: { GIDDY: 1 }, network };
+  return { balances, cadPrices: { GIDDY: 1 }, network, pool: (p && p.pool) || null };
 }

@@ -182,6 +182,8 @@ function clearBalancesOnDisconnect() {
     state.latestBalances = {};
     state.network = 'main';
     state.netTokens = null;
+    state.netPool = null;
+    state.netCadPrices = null;
 
     WALLET_TOKENS.forEach(sym => {
         const qtyEl = document.getElementById(`qty-${sym}`);
@@ -533,7 +535,7 @@ async function updateWalletBalances(isSilent = false) {
 
     try {
         console.log(`🔄 [Balances] Fetching balances for: ${state.connectedWallet}`);
-        const { balances, cadPrices, network } = await loadBalances(state.connectedWallet, getApiUrl(`/api/balances/${state.connectedWallet}?exact=1`));
+        const { balances, cadPrices, network, pool } = await loadBalances(state.connectedWallet, getApiUrl(`/api/balances/${state.connectedWallet}?exact=1`));
 
         if (state.lastFetchWallet !== fetchId) {
             console.warn("⚠️ [Balances] Wallet switched during fetch, discarding result.");
@@ -561,6 +563,8 @@ async function updateWalletBalances(isSilent = false) {
 
         state.network = network.name;
         state.netTokens = network.tokens;
+        state.netPool = pool;
+        state.netCadPrices = cadPrices;
         showTotal('value', money(totalValueUSD));
         drawSplit(usdBySymbol);
         state.swapSheet?.refresh();
@@ -802,7 +806,8 @@ state.swapSheet = createSwapSheet({
     label: tokenLabel,
     balanceText: (sym) => (state.connectedWallet && sym in state.latestBalances ? state.latestBalances[sym] : null),
     only: () => (state.netTokens ? Object.keys(state.netTokens) : null),   // Demo mode: the devnet test tokens only (liquidity/wallet/network.js)
-    priceUsd: (sym) => state.latestPrices[sym] || 0,
+    pool: () => state.netPool,                                               // Demo mode: what the test swap wallet can pay out
+    priceUsd: (sym) => (state.netCadPrices && state.netCadPrices[sym] != null ? state.netCadPrices[sym] / (getConversionRate('CAD') || 1) : state.latestPrices[sym] || 0),
     money: (usd) => `${money(usd)} ${currentCurrency}`,
     connected: () => Boolean(state.connectedWallet),
     connect: () => connectWallet(),
