@@ -36,12 +36,23 @@
 .total .ring { position: absolute; right: 18px; top: 18px; width: 64px; height: 64px; border-radius: 50%; animation: float 7s ease-in-out infinite; }
 .total-head { font-size: 22px; font-weight: 800; color: var(--ink); line-height: 1.2; padding-right: 76px; }
 /* The total (liquidity/wallet/balance-total.js): one row whose height never changes, whatever it shows */
-.amount { font-size: clamp(38px, 11vw, 52px); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.amount-in { display: inline-flex; align-items: center; min-height: 1.15em; }
-.amount small { font-size: 18px; font-weight: 600; color: var(--ink-soft); margin-left: 6px; }
-/* No wallet: the currency's flag, waving gently, then its code */
-.amount-flag { display: none; font-size: 0.72em; line-height: 1; letter-spacing: 0; transform-origin: 15% 85%; animation: flag-wave 2.8s ease-in-out infinite; }
-.amount[data-state="empty"] .amount-flag { display: inline-block; }
+/* The row's height is fixed from the card's own text size, whatever it shows (flag and code, spinner, balance, or a long balance
+   that balance-total.js has made smaller), so the split and everything under it never move between signed in and out.
+   min-width: 0 keeps the row the card's width: without it a long balance widened the card's grid column, so balance-total.js
+   fit() measured no overflow and never made it smaller. */
+.amount { --amount-size: clamp(38px, 11vw, 52px); font-size: var(--amount-size); height: calc(var(--amount-size) * 1.15); display: flex; align-items: center; min-width: 0;
+  font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.amount-in { display: inline-flex; flex: none; align-items: center; white-space: nowrap; }
+/* Flag, balance and code keep their full width on one line, never squeezed: a long balance then shows as too wide, and
+   balance-total.js fit() makes it smaller (squeezed, the balance ran under CAD and fit() saw nothing to do) */
+.amount-in > * { flex: none; }
+/* The flag always sits on the left and the code (CAD) on the right. With no wallet they are big and side by side; once a
+   wallet connects they shrink and glide apart to make room for the spinner, then the balance, between them (the glide is
+   balance-total.js glideApart). Madden, Dec 27, 2026. */
+.amount small { font-size: 15px; font-weight: 600; color: var(--ink-soft); margin-left: 8px; }
+.amount-flag { display: inline-block; font-size: 0.42em; line-height: 1; letter-spacing: 0; margin-right: 8px; }
+/* No wallet: the currency's flag, big and waving gently, then its code */
+.amount[data-state="empty"] .amount-flag { font-size: 0.72em; margin-right: 0; transform-origin: 15% 85%; animation: flag-wave 2.8s ease-in-out infinite; }
 .amount[data-state="empty"] small { margin-left: 10px; font-size: 22px; color: var(--ink); }
 @keyframes flag-wave { 0%, 100% { transform: rotate(-4deg) skewY(2deg); } 50% { transform: rotate(3deg) skewY(-3deg); } }
 /* Loading: a small spinner where the balance will be */
@@ -55,9 +66,16 @@
 .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
 .split-col { display: grid; gap: 4px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--line); }
 .split-col h3 { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
-.split-col p { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
+.split-col p { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 8px; font-size: 14px; }
+/* A long amount beside a coin and a name moves under them, on the right, rather than running into the name */
+.split-col p b { margin-left: auto; }
 .split-col span { color: var(--ink-soft); }
 .split-col b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A line's coin (or two overlapping coins) before its name; the later coin sits on top, ringed in the card's colour */
+.split-name { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.split-coin { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex: none; }
+.split-coins { display: inline-flex; flex: none; }
+.split-coins .split-coin + .split-coin { margin-left: -7px; box-shadow: 0 0 0 1.5px var(--surface-strong); }
 /* Two tiles under the split: the currency switch (two by two) on the left, and on the right a square that holds
    Withdraw (liquidity/wallet/partners.js) or the bouncing ball. The ball's video is on black, which "screen" drops. */
 .cur-row { --tile: 96px; display: grid; grid-template-columns: minmax(0, 1fr) var(--tile); gap: 8px; margin-top: 4px; }
@@ -73,8 +91,6 @@
 .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(0,0,0,0.25); border: 1px solid var(--line); justify-self: start; margin-top: 8px; }
 .seg button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--ink-soft); font: 600 14px/1 var(--font); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
-.connected { display: flex; align-items: center; gap: 8px; margin-top: 10px; font: 600 15px/1 var(--font); font-variant-numeric: tabular-nums; }
-.connected .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
 #shareWalletBtn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); cursor: pointer; }
 #shareWalletBtn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
 #shareWalletBtn i::before { content: "✓"; font-style: normal; color: var(--live); }
