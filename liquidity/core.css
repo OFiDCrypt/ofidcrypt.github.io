@@ -82,7 +82,9 @@ p { margin: 0; }
    every width, a pill with the picture and "Sign in" or the name (liquidity/core.js). The site keeps its menu and round picture. */
 .account-label { display: none; }
 html[data-header="account"] .header .menu-btn { display: none; }
-html[data-header="account"] .header .account-chip { order: 9; display: inline-flex; align-items: center; width: auto; max-width: 112px; height: 36px; padding: 0 12px 0 38px; border-radius: 999px; }   /* last, where the menu button was */
+html[data-header="account"] .header .brand { flex: none; white-space: nowrap; }   /* the name stays on one line; the pill gives way */
+html[data-header="account"] .header .tools { min-width: 0; }
+html[data-header="account"] .header .account-chip { order: 9; flex: 0 1 auto; min-width: 36px; display: inline-flex; align-items: center; width: auto; max-width: 112px; height: 36px; padding: 0 12px 0 38px; border-radius: 999px; }   /* last, where the menu button was */
 html[data-header="account"] .header .account-chip > svg { position: absolute; left: 8px; top: 7px; }
 html[data-header="account"] .header .account-chip > span { position: absolute; left: 3px; top: 3px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 14px; }
 html[data-header="account"] .header .account-chip > img { inset: 3px auto auto 3px; width: 28px; height: 28px; border-radius: 50%; }
