@@ -108,6 +108,21 @@ test('the wallet wallpaper: on the app\'s Shop and Points pages only', () => {
   ['redeem.html', 'callback.html'].forEach((p) => assert.doesNotMatch(fs.readFileSync(path.join(w, p), 'utf8'), /has-wallpaper/, p));
 });
 
+test('Points has the shop page\'s outline: header with the menu button (no cart), menu, footer, and Points lit in the lower nav', () => {
+  const html = fs.readFileSync(path.join(build('android'), 'points.html'), 'utf8');
+  assert.match(html, /<header class="header"[\s\S]*class="menu-btn"[\s\S]*<\/header>/);
+  assert.doesNotMatch(html.match(/<header[\s\S]*?<\/header>/)[0], /cartbtn/);
+  assert.match(html, /<a class="brand" href="\/points.html"[\s\S]*?Giddy's Points/);
+  assert.match(html, /<nav class="sheet" id="menu"/);
+  assert.match(html, /<footer class="footer site-footer"/);
+  assert.doesNotMatch(html, /shop:(header|menu|footer)/);
+  const tabs = html.match(/<nav class="tabs"[\s\S]*?<\/nav>/)[0];
+  assert.equal((tabs.match(/aria-current="page"/g) || []).length, 1);
+  assert.match(tabs, /cashlinks\.html" aria-label="Points" title="Points" aria-current="page"/);
+  assert.equal((html.match(/aria-current="page"/g) || []).length, 1, 'nothing else is marked as the page you are on');
+  assert.match(html, /\/liquidity\/core\.js/);
+});
+
 test('build-www refuses a missing or unknown platform', () => {
   assert.throws(() => execFileSync(process.execPath, ['build-www.js'], { cwd: MOBILE, stdio: 'pipe' }));
   assert.throws(() => execFileSync(process.execPath, ['build-www.js', '--platform', 'web'], { cwd: MOBILE, stdio: 'pipe' }));
