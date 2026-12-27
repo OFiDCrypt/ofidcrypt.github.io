@@ -28,6 +28,7 @@
 .lq-muted { color: var(--_muted); font-size: 13px; }
 .lq-btn { appearance: none; border: 1px solid var(--_line); background: transparent; color: var(--_fg); border-radius: 999px; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; min-height: 40px; }
 .lq-btn:disabled { opacity: .5; cursor: default; }
+.lq-primary.lq-linked, .lq-primary.lq-linked:disabled { background: rgba(128, 128, 128, .18); color: var(--_muted); border-color: var(--_line); opacity: 1; } /* "Blinko linked": the link button, greyed out (a mid grey that reads on light and dark app looks) */
 .lq-primary { background: var(--_acc); color: var(--_accfg); border-color: transparent; width: 100%; margin-top: 4px; }
 .lq-small { padding: 5px 12px; min-height: 32px; font-size: 13px; }
 .lq-input { flex: 1; min-width: 0; background: rgba(255, 255, 255, .06); color: var(--_fg); border: 1px solid var(--_line); border-radius: 10px; padding: 9px 10px; font: inherit; }

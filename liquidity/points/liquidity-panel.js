@@ -20,7 +20,7 @@
  *     onChange: me => {},           // after every answer that changes the player (apply unlocked themes here)
  *     confirm: text => Promise<boolean>,                  // default: window.confirm
  *     sections: ['account', 'apps', 'unlocks', 'boards', 'share'],
- *     linkApps: [{ app: 'blinko', name: 'Giddy\u2019s Blinko', open: (token, expiresAt) => {} }], // "Link <app>": the app hands the token over
+ *     linkApps: [{ app: 'blinko', name: 'Giddy\u2019s Blinko', short: 'Blinko', open: (token, expiresAt) => {} }], // "Link <app>": the app hands the token over
  *     onSession: body => {},        // with auth: a link joined this app into another account; body has the new playerKey and tokens
  *     onAccountDeleted: () => {},   // the engine says this account was deleted (410): clear this app's own copy of its points and
  *                                   // anything waiting to be sent; the panel has already forgotten its key and shows a fresh start
@@ -29,6 +29,9 @@
  *
  * Linking (engine routes /v1/link/token, /v1/link/preview, /v1/link/redeem, /v1/me/apps):
  *   - "Link <app>" makes a link token for that app and gives it to linkApps[].open, which opens the other app with it.
+ *     Once that app is on this account (linked in either app, or signed in to the same account there), the button is greyed out
+ *     and reads "<short> linked" (linkApps[].short, else the name; linkApps[].linkedText sets the whole label). The answer comes
+ *     from the player kept in storage on the first draw, then from the engine (isLinked below), so it is right before the page shows.
  *     The token is never shown or typed. It joins the other app's account into this one, after that app shows a preview and the
  *     player confirms there.
  *   - panel.acceptLink(token) is the other end: it shows which account the token joins (name, "Account ending XXXX", apps, points)
@@ -329,6 +332,19 @@
       });
     }
 
+    /**
+     * Dec 27 (Madden): is <appId> already on this account? Every way into the account is an identity with its app's name: a link
+     * from either side, a sign-in code, or the same email account signed in there. The fresh Linked apps list (GET /v1/me/apps)
+     * answers once it has loaded; until then me.apps (GET /v1/me, kept in storage as lq:<app>:me) answers on the very first draw,
+     * so a returning player never sees "Link <app>" flash before it turns into "<app> linked".
+     */
+    function isLinked(appId) {
+      var rows = state.myApps || (state.me && state.me.apps) || [];
+      return rows.some(function (r) { return r && r.app === appId; });
+    }
+    /** The label of a link button that has nothing left to do: "Blinko linked". */
+    function linkedLabel(t) { return t.linkedText || (t.short || t.name || nameOf(t.app)) + ' linked'; }
+
     /** "Link <app>": make a token for that app and let the app open it there. The token is never shown. */
     function linkApp(target) {
       act(function () {
@@ -601,7 +617,11 @@
         list,
         linkApps.length ? el('div', { class: 'lq-link-apps' }, linkApps.map(function (t) {
           var nm = t.name || nameOf(t.app);
-          var kids = [el('button', { class: 'lq-btn lq-primary', disabled: off, onclick: function () { linkApp(t); }, text: 'Link ' + nm })];
+          // Already on this account: the same button, greyed out and saying so (it stays in place, so nothing below moves)
+          var linked = isLinked(t.app);
+          var kids = [linked
+            ? el('button', { class: 'lq-btn lq-primary lq-linked', type: 'button', disabled: true, 'aria-disabled': 'true', text: linkedLabel(t) })
+            : el('button', { class: 'lq-btn lq-primary', type: 'button', disabled: off, onclick: function () { linkApp(t); }, text: 'Link ' + nm })];
           if (t.joinCode !== false) {
             if (state.joinOpen === t.app) {
               var jin = el('input', { class: 'lq-input', placeholder: 'Code from ' + nm, maxlength: '9', autocapitalize: 'characters', autocomplete: 'off', 'aria-label': 'Code from ' + nm });
