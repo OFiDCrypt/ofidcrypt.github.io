@@ -59,6 +59,29 @@ const disconnectOld = (p) => p.evaluate(() => { document.getElementById('connect
     await ctx.close();
   }
 
+  // The app's token drawer (liquidity/wallet/token-drawer.js), opened from a card the way the app does, then swiped closed
+  {
+    const { ctx, p } = await page(browser, after, { video: `${out}/raw-token-drawer` });
+    await p.evaluate(() => document.getElementById('card-EXPB').scrollIntoView({ block: 'center' }));
+    await sleep(700);
+    for (const id of ['card-EXPB', 'card-GIDDY']) {
+      await p.evaluate((i) => window.LiquidityTokenDrawer.open(document.getElementById(i)), id);
+      await sleep(1300);
+      if (id === 'card-EXPB') await p.locator('.tdrawer').screenshot({ path: `${out}/token-drawer-expb.png` });
+      const t = await p.evaluate(() => ({ name: document.querySelector('.tdrawer h2').textContent, buttons: [...document.querySelectorAll('.tdrawer-actions > *')].map((b) => b.textContent.trim()) }));
+      report(t.name && t.buttons.length && !t.buttons.includes('Details'), `token drawer ${t.name}: ${t.buttons.join(', ')} (no Details link)`);
+      const box = await p.locator('.tdrawer .tabs-drawer-line').boundingBox();
+      await p.mouse.move(box.x + box.width / 2, box.y + 2); await p.mouse.down();
+      for (let k = 1; k <= 8; k++) { await p.mouse.move(box.x + box.width / 2, box.y + 2 + k * 30); await sleep(16); }
+      await p.mouse.up(); await sleep(900);
+    }
+    const top = await p.evaluate(() => document.querySelector('.tdrawer').getBoundingClientRect().top - innerHeight);
+    report(top >= 0, `token drawer swiped closed rests below the screen (${top.toFixed(0)}px below)`);
+    await ctx.close();
+  }
+
+  // Ask Giddy still opens and closes on the shared drawer (checked above in the video); pictures of the new one next
+
   // Pictures of the new one: start, mid-change, address (centre check), at 390 and 320 px
   for (const width of [390, 320]) {
     const { ctx, p } = await page(browser, after, { width });
