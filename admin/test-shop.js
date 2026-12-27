@@ -49,6 +49,16 @@
       show(r.settings);
       status('Ready.', 'good');
     } catch (e) { status(`Could not load: ${e.message}`, 'bad'); }
+    loadSwapWallet();
+  }
+
+  // The devnet test swap wallet (giddy-key-swaps testSwap/): read only, its address and what it holds
+  async function loadSwapWallet() {
+    try {
+      const { wallet: w } = await call('GET', '/test-swap');
+      const held = ['SOL', 'USDC', 'GIDDY'].filter((s) => s in w).map((s) => `${esc(w[s] ?? '?')} test ${s}`).join(', ');
+      $('swapWallet').innerHTML = `<code>${esc(w.address)}</code><br>Holds ${held}.`;
+    } catch (e) { $('swapWallet').textContent = `Could not read it: ${e.message}`; }
   }
 
   $('on').addEventListener('change', () => { draft.on = $('on').checked; draw(); });

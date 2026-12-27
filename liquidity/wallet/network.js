@@ -1,0 +1,42 @@
+/* Wallet plug-in: the one place the website and the app ask which Solana network a wallet's token features use (Madden, Dec 27:
+   "seamlessly switch between devnet and main net without affecting customer flow"; "Anything associated to tokens should be
+   considered part of the devnet testing"). The shop server decides (giddy-key-swaps network/, GET /api/network/:wallet):
+     devnet  while the owner has the test shop on (admin.giddys.ca/test-shop) and this wallet is on its test list: Demo mode
+     main    every other wallet, and on any error (the main network is the safe side): customers never see devnet
+
+   In Demo mode the wallet's rows and total show the wallet's devnet test tokens (test GIDDY counted at 1 CAD, as in the shop's
+   Demo checkout) with the demo note on the balance card, swaps run on devnet between the test tokens (testSwap/ on the server),
+   and Send sends test tokens on devnet. The shop's Demo checkout asks the same server question (liquidity/store/checkout-test.js).
+
+     networkOf(wallet)            -> { name: 'main' | 'devnet', tokens: { SYM: { mint, decimals } } | null }   read once a page load
+     loadBalances(wallet, mainUrl) -> { balances: { SYM: 'exact amount' }, cadPrices: { SYM: cad } | null, network }
+       mainUrl:   the main network's balances address for that wallet (wallet.js getApiUrl)
+       cadPrices: only what the network settles itself, in CAD (test GIDDY: 1); every other token keeps the page's market price */
+const API = (globalThis.GIDDYS_SERVERS && globalThis.GIDDYS_SERVERS.swap) || "https://api.giddys.ca";
+const MAIN = Object.freeze({ name: "main", tokens: null });
+const answers = new Map();   // wallet -> the server's answer for it
+
+const getJson = (url) => fetch(url, { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))));
+
+export function networkOf(wallet) {
+  if (!wallet) return Promise.resolve(MAIN);
+  if (!answers.has(wallet)) {
+    answers.set(wallet, getJson(`${API}/api/network/${encodeURIComponent(wallet)}`)
+      .then((r) => (r && r.network === "devnet" && Array.isArray(r.tokens)
+        ? { name: "devnet", tokens: Object.fromEntries(r.tokens.map((t) => [t.sym, { mint: t.mint, decimals: t.decimals }])) }
+        : MAIN))
+      .catch(() => MAIN));
+  }
+  return answers.get(wallet);
+}
+
+export async function loadBalances(wallet, mainUrl) {
+  const network = await networkOf(wallet);
+  const note = document.getElementById("demoNote");
+  if (note) note.hidden = network.name !== "devnet";
+  if (network.name !== "devnet") return { balances: await getJson(mainUrl), cadPrices: null, network };
+  const r = await getJson(`${API}/api/test-shop/balances/${encodeURIComponent(wallet)}`);
+  const b = (r && r.balances) || {};
+  const balances = Object.fromEntries(Object.keys(network.tokens).map((sym) => [sym, b[sym] || "0"]));
+  return { balances, cadPrices: { GIDDY: 1 }, network };
+}

@@ -95,10 +95,11 @@ export function pairLists({ from, to, groups, open = false, sell = null, label =
 // root: the sheet element. tokens: { SYM: { mint, decimals } }. symbols: the order shown in the lists.
 // groups: [{ id, title, symbols }] in Show all's order (wallet/state.js TOKEN_GROUPS); without it, one group of symbols.
 // balanceText(sym): exact balance as decimal text, or null before one has loaded.
-// realOnly(): true in Demo mode, when the page shows test tokens but a swap can use only the main network's (balanceText's).
+// only(): the symbols a swap can use on the wallet's network, or null for all of them. In Demo mode (liquidity/wallet/network.js)
+// that is the devnet test tokens, and the swap runs on devnet (giddy-key-swaps testSwap/).
 // priceUsd(sym), money(usd) -> "$1.23 CAD", connected() -> bool, connect(), swap(inputMint, outputMint, raw),
 // onSwapped(result) after a swap went through.
-export function createSwapSheet({ root, tokens, symbols, groups, label, balanceText, realOnly = () => false, priceUsd, money, connected, connect, swap, onSwapped }) {
+export function createSwapSheet({ root, tokens, symbols, groups, label, balanceText, only = () => null, priceUsd, money, connected, connect, swap, onSwapped }) {
     const $ = (id) => root.querySelector(`#${id}`);
     const el = {
         title: $('swapH'), note: $('swapNote'), from: $('swapFrom'), to: $('swapTo'), flip: $('swapFlip'),
@@ -118,7 +119,8 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
 
     // ---------- the lists (pairLists): each side its own, headed while Show all is on ----------
     const isOpenAll = () => state.all || state.allLocked;
-    const lists = (from = state.from, to = state.to) => pairLists({ from, to, groups: GROUPS, open: isOpenAll(), sell: state.sell, label });
+    const groupsNow = () => { const o = only(); return o ? GROUPS.map((g) => ({ ...g, symbols: g.symbols.filter((s) => o.includes(s)) })).filter((g) => g.symbols.length) : GROUPS; };
+    const lists = (from = state.from, to = state.to) => pairLists({ from, to, groups: groupsNow(), open: isOpenAll(), sell: state.sell, label });
     const allowed = (from, to) => {
         const l = lists(from, to);
         return l.from.some((g) => g.symbols.includes(from)) && l.to.some((g) => g.symbols.includes(to));
@@ -201,7 +203,7 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
 
         const max = spendable();
         const held = balanceText(state.from);
-        el.have.textContent = held === null ? '' : `${realOnly() ? 'Swaps use real tokens only. ' : ''}You have ${rawToDecimal(decimalToRaw(held, decimals()) ?? 0n, decimals())} ${label(state.from)}`;
+        el.have.textContent = held === null ? '' : `${only() ? 'Demo swap, test tokens. ' : ''}You have ${rawToDecimal(decimalToRaw(held, decimals()) ?? 0n, decimals())} ${label(state.from)}`;
         el.range.disabled = max === 0n;
 
         const ui = Number(rawToDecimal(state.raw, decimals()));
@@ -372,6 +374,12 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
     // all: opened from the main Swap button, where Show all is on and can't be turned off
     // sell: opened from a Sell button, so the left side offers only `from` while Show all is off
     function open(from = 'SOL', to = 'EXPB', { all = false, sell = false } = {}) {
+        // Demo mode: a token with no test version opens the test pair instead (the lists then hold the test tokens only)
+        const o = only();
+        if (o && !(o.includes(from) && o.includes(to))) {
+            if (!o.includes(from)) from = 'SOL';
+            to = o.includes(to) && to !== from ? to : (o.find((s) => s !== from && s === 'GIDDY') || o.find((s) => s !== from));
+        }
         state.allLocked = Boolean(all);
         state.all = false;   // a token's own Swap opens on its own lists
         state.sell = sell ? from : null;

@@ -11,9 +11,10 @@
 //   GET  tax         the sales tax settings        PUT  tax         { settings }: saves them
 //   GET  test-shop   the test shop's on/off and products   PUT  test-shop   { settings }: saves them
 //   GET  giddy-guard the GIDDY guards and what checkout would do now   PUT  giddy-guard  { settings }: saves them
+//   GET  test-swap   the devnet test swap wallet's address and what it holds (Demo mode swaps, giddy-key-swaps testSwap/); read only
 import { adminGate, serverCall, readBody, fail } from '../../../../cloudflare/functions-lib/admin-api.js';
 
-const PATHS = { tax: '/api/tax/admin', 'test-shop': '/api/test-shop/admin', 'giddy-guard': '/api/giddy-guard/admin' };
+const PATHS = { tax: '/api/tax/admin', 'test-shop': '/api/test-shop/admin', 'giddy-guard': '/api/giddy-guard/admin', 'test-swap': '/api/test-swap/admin' };
 
 export async function onRequest({ request, env, params }) {
   const stop = await adminGate(request, env, 'X-Shop-Settings-Panel');
