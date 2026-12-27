@@ -235,6 +235,19 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         }
     }
 
+    // Every coin picture is fetched and decoded once the page is idle, so a sheet that slides up shows its coins whole from the
+    // first frame (Madden's video, Dec 27: the coins faded in, half see-through, while the sheet slid up). A coin that still isn't
+    // ready when the sheet opens fades in as below.
+    const warm = () => symbols.forEach((sym) => {
+        const src = tokens[sym] && tokens[sym].logo;
+        if (!src) return;
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+        img.decode().catch(() => {});
+    });
+    if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1200);
+
     // A coin set without a turn: one already loaded shows at once; one still loading (another host) fades in once it has
     function fadeInWhenReady(img, src) {
         img.getAnimations().forEach((a) => a.cancel());
