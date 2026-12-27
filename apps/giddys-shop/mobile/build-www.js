@@ -8,7 +8,8 @@
  *
  * What goes in, from native/features.js's row for the platform:
  *   - Pages: shop.html (also the app's first page), points.html (native/, the app's Points tab), and only where the row turns them on,
- *     wallet.html + callback.html (wallet) and redeem.html (redeem). A page that is off is not in the copy at all.
+ *     wallet.html + callback.html (wallet), redeem.html (redeem) and test-shop.html (testShop: shop.html's own page with the test
+ *     store, stores/giddys-test/store.json, in place of the shop's). A page that is off is not in the copy at all.
  *   - Folders the pages use: liquidity/, brands/ofidcrypt/, stores/giddys/, assets/js/, assets/css/, assets/webfonts/, assets/icons/,
  *     and Vite's bundles at the top of dist/assets/. The Privy sign-in bundle only when the wallet is on.
  *   - Any other file a copied page, style sheet or script names by a local path (images, and modules such as Blinko's chat core,
@@ -34,7 +35,8 @@ if (!fs.existsSync(path.join(dist, 'shop.html'))) throw new Error(`missing ${dis
 const PAGES = ['shop.html']
   .concat(features.wallet ? ['wallet.html', 'callback.html'] : [])
   .concat(features.redeem ? ['redeem.html'] : []);
-const FOLDERS = ['liquidity', 'brands/ofidcrypt', 'stores/giddys', 'assets/js', 'assets/css', 'assets/webfonts', 'assets/icons'];
+const FOLDERS = ['liquidity', 'brands/ofidcrypt', 'stores/giddys', 'assets/js', 'assets/css', 'assets/webfonts', 'assets/icons']
+  .concat(features.testShop ? ['stores/giddys-test'] : []);
 const LEAVE_OUT = features.wallet ? [] : ['assets/js/wallet/sign-in'];   // the Privy sign-in bundle
 const NATIVE = ['secure-kv.js', 'shop-native.js', 'sign-in-return.js', 'points.js'];
 
@@ -116,9 +118,17 @@ const nav = shopHtml.match(/<nav class="tabs"[\s\S]*?<\/nav>/);
 if (!nav) throw new Error('could not find the lower nav (<nav class="tabs">) in shop.html: update mobile/build-www.js');
 const points = fs.readFileSync(path.join(__dirname, 'native', 'points.html'), 'utf8').replace('</body>', `  ${nav[0]}\n</body>`);
 fs.writeFileSync(path.join(out, 'points.html'), addAppTags(points, 'points.html'));
+// test-shop.html: the shop page itself, reading the test store's data (the test shop: no real money). One page, two stores.
+if (features.testShop) {
+  const SHOP_STORE = 'data-store="stores/giddys/store.json"';
+  if (!shopHtml.includes(SHOP_STORE)) throw new Error(`could not find ${SHOP_STORE} in shop.html: update mobile/build-www.js`);
+  const test = shopHtml.replace(SHOP_STORE, 'data-store="stores/giddys-test/store.json"')
+    .replace(/<title>[^<]*<\/title>/i, '<title>Giddy\'s Test Shop (no real money)</title>');
+  fs.writeFileSync(path.join(out, 'test-shop.html'), addAppTags(test, 'test-shop.html'));
+}
 // The app opens on the shop page.
 fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><meta charset="utf-8"><title>Giddy\'s Shop</title><script>location.replace("/shop.html")</script>\n');
 
 const version = JSON.parse(fs.readFileSync(path.join(__dirname, 'version.json'), 'utf8'));
 fs.writeFileSync(path.join(out, 'app-build.txt'), `Giddy's Shop ${version.name} (${version.code}) for ${platform}\n`);
-console.log(`mobile/www ready for ${platform}: ${files} files, ${(bytes / 1048576).toFixed(1)} MB, pages ${PAGES.concat('points.html').join(', ')}`);
+console.log(`mobile/www ready for ${platform}: ${files} files, ${(bytes / 1048576).toFixed(1)} MB, pages ${PAGES.concat('points.html', features.testShop ? ['test-shop.html'] : []).join(', ')}`);
