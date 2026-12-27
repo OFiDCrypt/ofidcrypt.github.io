@@ -162,15 +162,22 @@ const report = (ok, what) => console.log(`${ok ? 'ok' : 'FAIL'} ${what}`);
     await ctx.close();
   }
 
-  // The wallpaper on the wallet, the shop and the leaderboard (cashlinks on the site; the app's Points page is built from the app)
-  for (const page of ['wallet.html', 'shop.html', 'cashlinks.html']) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+  // The wallpaper on the wallet, the shop and the leaderboard: the site's source pages, the built site (dist, as Cloudflare
+  // serves it) and the app's copy (www from build-www.js, as the app carries it). Logs where the picture resolves and whether it loads.
+  const wallpaper = async (label, root, page, width) => {
+    const ctx = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 2, isMobile: width < 900, hasTouch: width < 900, colorScheme: 'dark' });
     const p = await ctx.newPage();
-    await p.goto(base + '/' + page, { waitUntil: 'load' }); await sleep(2000);
-    const bg = await p.evaluate(() => { const b = getComputedStyle(document.body, '::before'); return { img: b.backgroundImage.slice(0, 160), body: getComputedStyle(document.body).backgroundColor, html: getComputedStyle(document.documentElement).backgroundColor }; });
-    console.log(`info ${page}: layer ${bg.img} | body ${bg.body} | html ${bg.html}`);
-    await p.screenshot({ path: `${out}/wallpaper-${page.replace('.html', '')}.png` });
+    const loaded = [];
+    p.on('response', (r) => { if (/space[^/]*\.webp/.test(r.url())) loaded.push(`${r.status()} ${r.url().replace(root, '')}`); });
+    p.on('requestfailed', (r) => { if (/space[^/]*\.webp/.test(r.url())) loaded.push(`failed ${r.url().replace(root, '')}`); });
+    await p.goto(root + '/' + page, { waitUntil: 'load' }); await sleep(2000);
+    const img = await p.evaluate(() => (getComputedStyle(document.body, '::before').backgroundImage.match(/url\("?([^")]+)/) || [, 'none'])[1]);
+    console.log(`info wallpaper ${label} ${page} ${width}px: layer ${img.replace(root, '')} | loads ${loaded.join(', ') || 'nothing'}`);
+    await p.screenshot({ path: `${out}/wallpaper-${label}-${page.replace('.html', '')}-${width}.png` });
     await ctx.close();
-  }
+  };
+  for (const page of ['wallet.html', 'shop.html', 'cashlinks.html']) await wallpaper('source', base, page, 390);
+  if (process.env.DIST_BASE) for (const page of ['wallet.html', 'shop.html']) await wallpaper('dist', process.env.DIST_BASE, page, 390);
+  if (process.env.APP_BASE) for (const page of ['shop.html', 'points.html']) { await wallpaper('app', process.env.APP_BASE, page, 390); await wallpaper('app', process.env.APP_BASE, page, 1280); }
   await browser.close();
 })();
