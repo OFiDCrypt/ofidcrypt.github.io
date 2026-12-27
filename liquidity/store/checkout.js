@@ -372,7 +372,8 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
             try { s.balances = await api.balances(wallet.address); } catch { s.balances = null; }
         }
         if (s.step === 'pay') render();
-        requote();
+        await requote();
+        if (testShop) coverableToken();
     }
 
     function validateShipping(form) {
@@ -405,7 +406,28 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         }, 1000);
     }
 
+    // The test shop pays from the tester's devnet test tokens, which are few (Madden's wallet: 0.05 test SOL, no test USDC,
+    // 1,000 test GIDDY). A payment the wallet can't cover fails in the wallet's own confirm sheet with only "There was an
+    // error preparing your transaction" (Dec 27), so the test shop picks a token the wallet can cover, and stops here with
+    // plain words before asking the wallet to sign one it can't.
+    const shortOf = (sym) => { const bal = s.balances?.[sym], q = quote(sym); return bal != null && q.est != null && Number(bal) < q.est ? { bal: Number(bal), need: q.est } : null; };
+    function coverableToken() {
+        if (!shortOf(s.token)) return;
+        const ok = groups.flatMap((g) => g.tokens).find((t) => !shortOf(t.sym) && quote(t.sym).est != null);
+        if (ok) { s.token = ok.sym; s.order = null; render(); }
+    }
+
+    /** True (with the reason on screen) when the test shop's chosen token is more than the wallet holds */
+    function stopIfShort() {
+        const short = testShop && !isCard() ? shortOf(s.token) : null;
+        if (!short) return false;
+        s.msg = { title: `Not enough test ${bySym[s.token]?.label || s.token}`, text: `Your wallet has ${amount(short.bal)} and this order needs ${amount(short.need)}. Pick another test token, or add more on Solana's devnet.`, tone: 'bad' };
+        render();
+        return true;
+    }
+
     async function placeOrder() {
+        if (stopIfShort()) return;
         s.busy = true; s.msg = null; render();
         try {
             s.order = await api.createOrder({ items: cart.items(), payToken: s.token, buyerWallet: wallet.address, testCode: testCode || undefined, shipping: s.shipping });
@@ -478,7 +500,7 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         const act = el.dataset.co;
         if (act === 'cart') return openSheet('cart');
         if (act === 'ship' || act === 'pay') { s.order = null; return go(act); }
-        if (act === 'token') { s.token = el.dataset.sym; s.order = null; render(); return requote(); }
+        if (act === 'token') { s.token = el.dataset.sym; s.order = null; s.msg = null; render(); return requote(); }
         if (act === 'method') { s.method = el.dataset.m === 'card' && card?.ready ? 'card' : 'token'; s.order = null; s.msg = null; render(); return requote(); }
         if (act === 'connect') {
             try { await wallet.connect(el.dataset.wallet); s.msg = null; say?.(`${wallet.name} connected`); }
@@ -487,7 +509,7 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         }
         if (act === 'disconnect') { await wallet.disconnect(); s.balances = null; return render(); }
         // A card's Pay button shows the exact total, so the server's quote is in before the card step opens
-        if (act === 'toReview') { if (isCard() || wallet.address) { if (isCard()) await refreshQuote(); go('review'); } return; }
+        if (act === 'toReview') { if (stopIfShort()) return; if (isCard() || wallet.address) { if (isCard()) await refreshQuote(); go('review'); } return; }
         if (act === 'cardpay') return payByCard();
         if (act === 'order') return placeOrder();
         if (act === 'sign') return signAndPay();

@@ -12,8 +12,14 @@ import { createCaller, createWallet as createLiveWallet, cardAdapters } from './
 export { cardAdapters };
 const DEVNET = 'solana:devnet';
 
-/** { on, products: [{ id, title, kind, price, desc, image }], tokens: [{ sym, label, mint }] } from the server */
-export const loadShop = (base) => createCaller(base)('/api/test-shop');
+/** The wallet this phone or browser last connected (the wallet module's saved wallet), or '' */
+export function savedWallet() {
+    try { return JSON.parse(localStorage.getItem('ofid_wallet') || 'null')?.address || localStorage.getItem('wallet_address') || ''; } catch { return ''; }
+}
+
+/** { on, products: [{ id, title, kind, price, desc, image }], tokens: [{ sym, label, mint }] } from the server. Test list only
+ *  (Madden, Dec 27): on is true only for a wallet on the owner's test list, so the saved wallet goes with the ask. */
+export const loadShop = (base, wallet = savedWallet()) => createCaller(base)(`/api/test-shop${wallet ? `?wallet=${encodeURIComponent(wallet)}` : ''}`);
 
 export function createApi(base, _store, { catalog } = {}) {
     const call = createCaller(base);

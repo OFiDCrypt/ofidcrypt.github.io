@@ -13,11 +13,15 @@
   let draft = null;                 // the page's copy while editing
   let tokensReady = false;          // whether the swap server has a wallet for devnet payments
 
-  const same = () => JSON.stringify({ on: draft.on, products: draft.products }) === JSON.stringify({ on: saved.on, products: saved.products });
+  const pick = (s) => ({ on: s.on, products: s.products, testers: s.testers || [] });
+  const same = () => JSON.stringify(pick(draft)) === JSON.stringify(pick(saved));
+  // The test list box: one address a line, blank lines and repeats left out
+  const readTesters = () => [...new Set($('testers').value.split(/[\s,]+/).map((w) => w.trim()).filter(Boolean))];
   const changed = () => { $('savebar').hidden = same(); };
 
   function draw() {
     $('on').checked = draft.on;
+    if (document.activeElement !== $('testers')) $('testers').value = (draft.testers || []).join('\n');
     $('onLabel').textContent = draft.on ? 'On: the shop\'s Checkout runs as a Demo' : 'Off: no Demo checkout';
     $('products').innerHTML = draft.products.length ? draft.products.map((p, i) => `<tr data-i="${i}">
       <td data-label="No."><input class="admin-input admin-input-sm" data-k="id" inputmode="numeric" value="${esc(p.id)}" aria-label="Number"></td>
@@ -48,6 +52,7 @@
   }
 
   $('on').addEventListener('change', () => { draft.on = $('on').checked; draw(); });
+  $('testers').addEventListener('input', () => { draft.testers = readTesters(); changed(); });
   $('products').addEventListener('input', (e) => {
     const box = e.target.closest('[data-k]'); if (!box) return;
     const p = draft.products[Number(box.closest('tr').dataset.i)];
@@ -68,13 +73,16 @@
   $('undo').addEventListener('click', () => { draft = JSON.parse(JSON.stringify(saved)); draw(); });
   $('save').addEventListener('click', async () => {
     const turning = draft.on !== saved.on ? (draft.on ? 'This switches the Demo checkout on in the shop. ' : 'This switches the Demo checkout off in the shop. ') : '';
-    if (!(await confirmChange('Save the test shop?', `${turning}${draft.products.length} test product${draft.products.length === 1 ? '' : 's'}. No real money moves in the test shop.`))) return;
+    if (!(await confirmChange('Save the test shop?', `${turning}${draft.products.length} test product${draft.products.length === 1 ? '' : 's'}, ${(draft.testers || []).length} wallet${(draft.testers || []).length === 1 ? '' : 's'} on the test list. No real money moves in the test shop.`))) return;
     $('save').disabled = true;
     try {
-      const r = await call('PUT', '/test-shop', { settings: { on: draft.on, products: draft.products } });
+      const r = await call('PUT', '/test-shop', { settings: { on: draft.on, products: draft.products, testers: draft.testers || [] } });
       const dropped = draft.products.length - r.settings.products.length;
+      const badWallets = (draft.testers || []).length - (r.settings.testers || []).length;
       show(r.settings);
-      status(dropped > 0 ? `Saved. ${dropped} product${dropped === 1 ? ' was' : 's were'} left out: each needs a number from 1 to 999, a name and a price from $0.50 to $1,000.` : 'Saved.', dropped > 0 ? 'bad' : 'good');
+      const notes = [dropped > 0 ? `${dropped} product${dropped === 1 ? ' was' : 's were'} left out: each needs a number from 1 to 999, a name and a price from $0.50 to $1,000.` : '',
+        badWallets > 0 ? `${badWallets} line${badWallets === 1 ? ' on the test list isn\'t' : 's on the test list aren\'t'} a Solana wallet address, so ${badWallets === 1 ? 'it was' : 'they were'} left out.` : ''].filter(Boolean);
+      status(notes.length ? `Saved. ${notes.join(' ')}` : 'Saved.', notes.length ? 'bad' : 'good');
     } catch (err) { status(`Not saved: ${err.message}`, 'bad'); }
     $('save').disabled = false;
   });
