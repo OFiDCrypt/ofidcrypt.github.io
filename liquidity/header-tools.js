@@ -9,14 +9,16 @@
  *   content: which buttons, in that order. A page that has its own button for one keeps it, in that spot:
  *     wallet: the wallet page's own Connect / address button (.acct-wrap)
  *     cart:   the shop page's own Cart button (.cartbtn, which opens its cart sheet)
- *   On the other pages the wallet button links to the wallet page, and the cart button to the shop with its cart open (#cart,
+ *   On the other pages the wallet spot is the wallet status chip (liquidity/wallet/wallet-status.js, loaded just before this file:
+ *   Connected or Add wallet, the same chip as the wallet page's), else a link to the wallet page; the cart button links to the shop with its cart open (#cart,
  *   liquidity/store/store.js), with the count of the cart kept in this browser (lq-cart-<store>, liquidity/store/cart.js).
  *   The host's own link rules decide where a link opens (the app: native/shop-native.js, which also takes the wallet link off
  *   where the platform has no wallet).
  * Looks: .tool-btn in core.css, the shop's Cart button look, so every button follows the brand pack and the active theme.
  * Room: the buttons keep their size; the brand's name is cut short, or gives way to the logo alone (html[data-header-tight]).
  * Place: after the page's own header buttons and before the account spot (core.js section 5 puts that last by CSS order).
- * Load it after core.js (defer), so the header's .tools exists.
+ * Load it at the end of <body>, after core.js, as a plain script, so the buttons are there in the page's first frame (the app's
+ * build-www.js puts it there, with a render hold until the page's end is read: no button pops in after the page shows).
  */
 (function () {
   "use strict";
@@ -39,6 +41,8 @@
   const make = (name) => {
     const href = meta.dataset[name];
     if (!href || !ICON[name]) return null;
+    // The wallet's chip shows whether a wallet is connected, on every page (liquidity/wallet/wallet-status.js)
+    if (name === "wallet" && globalThis.LiquidityWalletStatus) return globalThis.LiquidityWalletStatus.chip(href);
     const a = document.createElement("a");
     a.className = "tool-btn";
     a.dataset.tool = name;

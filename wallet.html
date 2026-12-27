@@ -35,9 +35,10 @@
   }
   </script>
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
-  <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-27c">
+  <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-27f">
   <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
-  <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2026-12-27c">
+  <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2026-12-27f">
+  <link rel="stylesheet" href="/liquidity/demo-tab.css?v=2026-12-27f">
   <link rel="stylesheet" href="/liquidity/wallet/address-pill.css">
   <link rel="stylesheet" href="/liquidity/ticker.css">
   <script src="/assets/js/site/servers.js"></script>
@@ -122,8 +123,7 @@
       <section class="total" id="walletTotalCard" aria-label="Total in my wallet">
         <img class="ring" src="/brands/ofidcrypt/media/giddy-key.webp" alt="" width="64" height="64">
         <h2 class="total-head">Here are your balances.</h2>
-        <!-- Shown while the owner has the test shop on: the balances are devnet test tokens (liquidity/wallet/network.js) -->
-        <p class="note" id="demoNote" hidden><b>Demo mode:</b> test tokens on Solana devnet, no real money.</p>
+        <!-- Demo mode (devnet test tokens) shows as a tab above the lower nav, on every page (liquidity/demo-tab.js; Madden, Dec 27) -->
         <!-- The total: flag and code with no wallet, a spinner while it loads, then the balance (liquidity/wallet/balance-total.js) -->
         <div class="amount" id="totalAmount" data-state="empty"><span class="amount-in"><span class="amount-flag" id="totalFlag" aria-hidden="true">🇨🇦</span><span id="totalValue"></span><small id="totalCurrency">CAD</small></span></div>
         <!-- The total split in two (liquidity/wallet/balance-total.js showSplit): Giddy money, and other money -->
@@ -538,5 +538,6 @@
   <script type="module" src="/liquidity/wallet/wallet-page.js?v=2026-12-27c"></script>
   <script src="/liquidity/core.js?v=2026-12-27c"></script>
   <script src="/liquidity/ask-giddy.js" defer></script>
+  <script src="/liquidity/demo-tab.js?v=2026-12-27f"></script>
 </body>
 </html>

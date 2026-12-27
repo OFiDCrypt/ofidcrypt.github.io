@@ -17,10 +17,13 @@
  *     which the Ask Giddy panel imports).
  * Each copied page gets, at the top of its <head>: Capacitor's runtime, native/platform.js (this platform and its row, written here),
  * native/secure-kv.js, the app's one points session (servers.js, liquidity/points/session.js, native/points-session.js),
- * native/shop-native.js and native/sign-in-return.js, the header tools' tag and liquidity/header-tools.js (Wallet, then Cart, at the
- * right of every header; Cart alone where the row has no wallet), and where the row turns the side panel on, its meta tags, style sheet,
+ * native/shop-native.js and native/sign-in-return.js, the header tools' tag (Wallet, then Cart, at the right of every header; Cart alone
+ * where the row has no wallet), the page turn (liquidity/page-turn.css, liquidity/loading.css, a first-frame hold until #lq-page-end),
+ * the Demo mode tab's style sheet, and where the row turns the side panel on, its meta tags, style sheet,
  * email sign-in (liquidity/account/sign-in.js), the Pulse checks (liquidity/pulse.js), native/app-panel.js and
- * liquidity/side-panel/giddys-panel.js (plus blog/latest.json for its Read list). points.html also gets the shop page's own header (menu button, no shop Cart button),
+ * liquidity/side-panel/giddys-panel.js (plus blog/latest.json for its Read list). At the end of every page's <body>: the wallet
+ * chip (liquidity/wallet/wallet-status.js), liquidity/header-tools.js, the Demo mode tab (liquidity/demo-tab.js), native/page-end.js
+ * and the #lq-page-end mark. points.html also gets the shop page's own header (menu button, no shop Cart button),
  * menu and lower nav (Points lit), so its outline is the site's. No page carries the website's footer in the app (SITE_FOOTER).
  * blinko.html gets the same outline (Giddy's Blinko in the header) and, in its blinko: places, the website Blinko page's own styles and
  * the sections named in BLINKO_SECTIONS, taken from dist/blinko.html at every build.
@@ -48,7 +51,7 @@ const PAGES = ['shop.html']
 const FOLDERS = ['liquidity', 'brands/ofidcrypt', 'stores/giddys', 'assets/js', 'assets/css', 'assets/webfonts', 'assets/icons']
   .concat(features.testShop ? ['stores/giddys-test'] : []);
 const LEAVE_OUT = features.wallet ? [] : ['assets/js/wallet/sign-in'];   // the Privy sign-in bundle
-const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'sign-in-return.js', 'points.js'].concat(features.sidePanel ? ['app-panel.js'] : []);
+const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'sign-in-return.js', 'points.js', 'page-end.js'].concat(features.sidePanel ? ['app-panel.js'] : []);
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -123,10 +126,17 @@ const APP_TAGS = [
   '<script src="/native/points-session.js"></script>',
   '<script src="/native/shop-native.js"></script>',
   '<script src="/native/sign-in-return.js"></script>',   // Android: Google sign-in comes back to the app (before the Privy plug-in loads)
-  // Wallet then Cart at the right of every tab's header (Madden, Dec 27); no wallet where this platform has none. liquidity/header-tools.js
+  // Wallet then Cart at the right of every tab's header (Madden, Dec 27); no wallet where this platform has none. The scripts are
+  // at the page's end (END_TAGS below). liquidity/header-tools.js
   `<meta name="liquidity-header-tools" content="${features.wallet ? 'wallet cart' : 'cart'}" data-wallet="https://wallet.giddys.ca/" data-cart="https://shop.giddys.ca/#cart" data-cart-store="giddys">`,
-  '<script defer src="/liquidity/header-tools.js"></script>',
-].concat(features.sidePanel ? [
+  // Smooth page turns (Madden, Dec 27): the browser's own page-to-page transition with the shared reveal (liquidity/page-turn.css,
+  // liquidity/loading.css), and the first frame held until the page's end is read, so it shows the whole page at once.
+  '<link rel="expect" href="#lq-page-end" blocking="render">',
+  '<link rel="stylesheet" href="/liquidity/loading.css">',
+  '<link rel="stylesheet" href="/liquidity/page-turn.css">',
+].concat(features.wallet ? [
+  '<link rel="stylesheet" href="/liquidity/demo-tab.css">',   // the Demo mode tab above the lower nav (liquidity/demo-tab.js)
+] : []).concat(features.sidePanel ? [
   // Side panel: the account picture opens it (liquidity/core.js section 5). app-panel.js tells it about the app, then the panel loads.
   '<meta name="liquidity-side-panel" content="on">',
   '<meta name="liquidity-blog-feed" content="/blog/latest.json">',
@@ -135,15 +145,28 @@ const APP_TAGS = [
   '<script src="/liquidity/pulse.js"></script>',             // the Pulse box's checks, at the bottom of Settings
   '<script src="/native/app-panel.js"></script>',
   '<script type="module" src="/liquidity/side-panel/giddys-panel.js"></script>',
-] : []).join('\n  ');
+] : []);
 // The website's footer stays on the website: phone apps don't carry one (the lower nav does that job), so every app page's copy
 // leaves it out here, in one place. Privacy, contact and account deletion are in the app's menu instead (native/shop-native.js).
 const SITE_FOOTER = /\s*<footer class="footer site-footer"[\s\S]*?<\/footer>/g;
+// The app's scripts at the end of every page's <body>, after the page's own (core.js has made the header's .tools by then): the
+// wallet chip, the header tools, the Demo mode tab, then native/page-end.js and the mark the first frame waits for (#lq-page-end).
+const END_TAGS = (html) => [].concat(
+  features.wallet ? ['<script src="/liquidity/wallet/wallet-status.js"></script>'] : [],
+  ['<script src="/liquidity/header-tools.js"></script>'],
+  features.wallet && !html.includes('/liquidity/demo-tab.js') ? ['<script src="/liquidity/demo-tab.js"></script>'] : [],   // wallet.html has its own
+  ['<script src="/native/page-end.js"></script>', '<i id="lq-page-end" hidden></i>'],
+).join('\n  ');
 const addAppTags = (html, name) => {
   html = html.replace(SITE_FOOTER, '');
   const head = html.match(/<head[^>]*>/i);
   if (!head) throw new Error(`${name} has no <head>: update mobile/build-www.js`);
-  return html.replace(head[0], `${head[0]}\n  ${APP_TAGS}`);
+  // A style sheet the page already links (points.html: loading.css; wallet.html: demo-tab.css) isn't linked twice
+  const tags = APP_TAGS.filter((t) => { const m = t.match(/^<link rel="stylesheet" href="([^"]+)">$/); return !m || !html.includes(m[1]); });
+  html = html.replace(head[0], `${head[0]}\n  ${tags.join('\n  ')}`);
+  const end = html.lastIndexOf('</body>');
+  const ends = `  ${END_TAGS(html)}\n`;
+  return end < 0 ? html + '\n' + ends : html.slice(0, end) + ends + html.slice(end);
 };
 // The app's pages that carry the wallet's wallpaper on phones (liquidity/core.css shows it only under body.has-wallpaper).
 const WALLPAPER = ['shop.html', 'points.html'];

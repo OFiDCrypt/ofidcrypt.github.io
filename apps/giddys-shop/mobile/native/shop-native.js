@@ -143,7 +143,10 @@
   sendToBrowser('openSwap', features.swapInApp);
   sendToBrowser('openOnOffRampModal', features.banxaInApp);
 
+  let ready = false;
   function onReady() {
+    if (ready) return;   // once: at the page's end (native/page-end.js, before its first frame) or at DOMContentLoaded
+    ready = true;
     const doc = root.document;
     // Lower nav: Cash Wheel becomes Points, the game button opens the Blinko tab (the game starts from its Play Blinko button,
     // Madden, Dec 27); buttons for pages this platform leaves out come off.
@@ -214,5 +217,5 @@
     });
   }
 
-  root.GiddysShopNative = Object.freeze({ route, features, appLinks: APP_LINKS });   // appLinks: also under Help in the side panel (native/app-panel.js)
+  root.GiddysShopNative = Object.freeze({ route, features, appLinks: APP_LINKS, ready: onReady });   // appLinks: also under Help in the side panel (native/app-panel.js); ready: native/page-end.js
 })(window);

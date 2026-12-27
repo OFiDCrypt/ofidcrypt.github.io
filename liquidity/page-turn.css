@@ -1,0 +1,28 @@
+/* Liquidity page turn: one smooth step between the pages of a phone app (Madden, Dec 27: "Transitions between all app pages should
+   be smooth for the Android app"). Loaded by the Giddy's Shop app on every page (apps/giddys-shop/mobile/build-www.js); the website
+   doesn't load it.
+
+   Each tab is its own page, so a tap used to swap the whole screen at once, with the header buttons, the lower nav's lit button and
+   the Demo mode tab popping in after it. Now:
+     - The browser's own page-to-page transition (cross-document view transitions, no script and no library): the header, the lower
+       nav and the Demo mode tab stay where they are, and only the page between them changes.
+     - The page between them comes in with the shared reveal (lq-reveal in liquidity/loading.css: up from 8 px below, 260 ms, the same
+       as the leaderboards and prices), while the old one fades out quickly underneath.
+     - build-www.js holds the page's first frame until its end is read (rel="expect"), and the header tools are drawn by then, so
+       what the page shows first is the whole page.
+   Motion off (prefers-reduced-motion): the page changes at once, as before. */
+@view-transition { navigation: auto; }
+
+.header { view-transition-name: lq-header; }
+body > .tabs { view-transition-name: lq-tabs; }
+
+::view-transition-old(root) { animation: lq-turn-out 140ms ease-out both; }
+::view-transition-new(root) { animation: lq-reveal 260ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes lq-turn-out { to { opacity: 0; } }
+
+/* The header and the lower nav: the lit tab and the header buttons cross over in place, nothing slides */
+::view-transition-group(lq-header), ::view-transition-group(lq-tabs), ::view-transition-group(lq-demo-tab) { animation-duration: 200ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

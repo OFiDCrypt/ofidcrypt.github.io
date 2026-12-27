@@ -26,6 +26,7 @@ function fakeDist() {
   put('redeem.html', '<!doctype html><html><head></head><body></body></html>');
   put('liquidity/core.css', 'body{background:url("/assets/images/bg.webp")}');
   put('liquidity/points/liquidity-panel.js', '');
+  ['liquidity/page-turn.css', 'liquidity/loading.css', 'liquidity/demo-tab.css', 'liquidity/demo-tab.js', 'liquidity/header-tools.js', 'liquidity/wallet/wallet-status.js'].forEach((rel) => put(rel, real(rel, '')));   // the page turn, the chip and the Demo mode tab
   ['liquidity/points/session.js', 'liquidity/pulse.js', 'liquidity/account/sign-in.js'].forEach((rel) => put(rel, real(rel, '')));   // the app's points session and the panel's parts
   put('liquidity/ask-giddy.js', 'const m = "/liquidity/chat/site-panel.js";');
   put('liquidity/chat/site-panel.js', 'import { pin } from "./keyboard-pin.js";\nawait import(new URL("../../apps/giddys-blinko/src/chat/chatCore.js", import.meta.url).href);');
@@ -138,7 +139,7 @@ test('the Blinko tab: the website Blinko page\'s cards and how to play, its styl
     assert.match(html, /<a class="brand" href="\/blinko.html"[\s\S]*?Giddy's Blinko/);
     assert.doesNotMatch(html.match(/<header[\s\S]*?<\/header>/)[0], /cartbtn/);
     assert.match(html, /<main id="top" class="blinko-scroll">[\s\S]*<\/main>\s*<div class="play-bar blinko-play">\s*(<!--[^>]*-->\s*)?<a class="btn btn-primary btn-lg" href="https:\/\/blinko.giddys.ca\/">Play Blinko<\/a>/);
-    assert.match(html, /<nav class="tabs"[\s\S]*<\/nav>\s*<\/body>/);
+    assert.match(html, /<nav class="tabs"[\s\S]*<\/nav>\s*(<script src="[^"]+"><\/script>\s*)+<i id="lq-page-end" hidden><\/i>\s*<\/body>/);   // then the app's end-of-page scripts
     assert.ok(html.indexOf('/native/shop-native.js') < html.indexOf('</head>'));
     assert.ok(has(w, 'media/giddys/collectibles/heroes/giddy.webp') || has(w, 'assets/images/card.webp'), `${platform}: the cards' pictures come along`);
   });
@@ -195,8 +196,15 @@ test('header tools: Wallet then Cart on every Android page, Cart alone on Apple 
   ['shop.html', 'points.html', 'blinko.html', 'wallet.html', 'redeem.html'].forEach((p) => {
     const html = fs.readFileSync(path.join(a, p), 'utf8');
     assert.match(html, tag('wallet cart'), p);
-    assert.match(html, /<script defer src="\/liquidity\/header-tools\.js"><\/script>/, p);
+    // At the page's end, after the page's own scripts: the wallet chip, then the header tools, then the page-end mark the first frame waits for
+    const at = (needle) => html.lastIndexOf(needle);
+    assert.ok(at('<script src="/liquidity/wallet/wallet-status.js"></script>') > -1, p + ': wallet chip');
+    assert.ok(at('/liquidity/wallet/wallet-status.js') < at('<script src="/liquidity/header-tools.js"></script>'), p + ': chip before tools');
+    assert.ok(at('/liquidity/header-tools.js') < at('<script src="/native/page-end.js"></script>') && at('/native/page-end.js') < at('<i id="lq-page-end" hidden></i>'), p + ': page end last');
+    assert.ok(at('<i id="lq-page-end" hidden></i>') < at('</body>') || at('</body>') < 0, p + ': before </body>');
+    assert.doesNotMatch(html, /defer src="\/liquidity\/header-tools\.js"/, p);
   });
+  ['shop.html', 'points.html'].forEach((p) => assert.ok(fs.readFileSync(path.join(a, p), 'utf8').lastIndexOf('/liquidity/core.js') < fs.readFileSync(path.join(a, p), 'utf8').lastIndexOf('/liquidity/header-tools.js'), p + ': after core.js'));
   const i = build('ios');
   ['shop.html', 'points.html', 'blinko.html'].forEach((p) => assert.match(fs.readFileSync(path.join(i, p), 'utf8'), tag('cart'), p));
   // The shop finds its store file by the first [data-store] on the page: nothing the app adds may carry one
@@ -241,6 +249,68 @@ test('header tools (liquidity/header-tools.js): order, the pages\' own buttons k
   // Apple: Cart alone
   kids = headerToolsRun({ content: 'cart', own: ['menu-btn'] });
   assert.deepStrictEqual(kids.map(k => k.dataset.tool || k.className), ['menu-btn', 'cart']);
+});
+
+test('page turn: every page asks for the browser\'s page transition and holds its first frame until its end is read', () => {
+  const a = build('android');
+  ['shop.html', 'points.html', 'blinko.html', 'wallet.html', 'redeem.html'].forEach((p) => {
+    const html = fs.readFileSync(path.join(a, p), 'utf8');
+    assert.match(html, /<link rel="expect" href="#lq-page-end" blocking="render">/, p);
+    assert.match(html, /<link rel="stylesheet" href="\/liquidity\/page-turn\.css">/, p);
+    assert.match(html, /<i id="lq-page-end" hidden><\/i>/, p);
+    assert.strictEqual(html.split('/liquidity/loading.css').length - 1, 1, p + ': loading.css once');
+    assert.ok(html.split('/liquidity/demo-tab.js').length - 1 <= 1, p + ': demo tab once');
+  });
+  assert.ok(has(a, 'native/page-end.js') && has(a, 'liquidity/page-turn.css') && has(a, 'liquidity/demo-tab.css'));
+  const css = fs.readFileSync(path.join(REPO, 'liquidity', 'page-turn.css'), 'utf8');
+  assert.match(css, /@view-transition \{ navigation: auto; \}/);
+  assert.match(css, /::view-transition-new\(root\) \{ animation: lq-reveal /);   // the shared reveal (liquidity/loading.css)
+  assert.match(fs.readFileSync(path.join(REPO, 'liquidity', 'loading.css'), 'utf8'), /@keyframes lq-reveal/);
+  // Apple: no wallet, so no chip and no Demo mode tab
+  const i = build('ios');
+  const ih = fs.readFileSync(path.join(i, 'shop.html'), 'utf8');
+  assert.doesNotMatch(ih, /wallet-status\.js|demo-tab\.js/);
+  assert.match(ih, /<script src="\/liquidity\/header-tools\.js"><\/script>/);
+});
+
+// A small stand-in page for liquidity/wallet/wallet-status.js: a chip's parts, found by the selectors the file uses.
+function walletStatusRun(saved) {
+  const store = { ofid_wallet: saved ? JSON.stringify(saved) : null };
+  const node = (cls) => ({ className: cls, hidden: cls === 'wdrop', textContent: '', href: '', disabled: false, attrs: {}, dataset: {}, classList: { s: new Set(), toggle(c, on) { on ? this.s.add(c) : this.s.delete(c); }, add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); } },
+    setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(t, f) { this['on' + t] = f; } });
+  const parts = { '.acct': node('acct'), '.acct-label': node('acct-label'), '.wdrop': node('wdrop'), '.wdrop-addr': node('wdrop-addr'), '[data-wallet-off]': node('off'), '[data-wallet-open]': node('open') };
+  const wrap = { dataset: {}, set innerHTML(v) { this.html = v; }, querySelector: (s) => parts[s] };
+  const assigned = [];
+  const ctx = { document: { createElement: () => wrap, querySelector: () => null, addEventListener() {} }, localStorage: { getItem: (k) => store[k] ?? null, removeItem: (k) => { store[k] = null; } },
+    location: { hash: '', assign: (u) => assigned.push(u) }, addEventListener() {}, JSON, String, Boolean, Set, Object };
+  ctx.window = ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(REPO, 'liquidity', 'wallet', 'wallet-status.js'), 'utf8'), ctx);
+  const chip = ctx.LiquidityWalletStatus.chip('https://wallet.giddys.ca/');
+  return { chip, parts, assigned, tap: () => parts['.acct'].onclick({ stopPropagation() {} }) };
+}
+
+test('wallet chip (liquidity/wallet/wallet-status.js): the saved wallet on every page; connected opens the menu, not the wallet page', () => {
+  let r = walletStatusRun({ address: 'AbCdEf1234567890WxYz', walletName: 'Privy', signIn: true });
+  assert.strictEqual(r.chip.dataset.state, 'on');
+  assert.strictEqual(r.chip.dataset.tool, 'wallet');
+  assert.strictEqual(r.parts['.acct-label'].textContent, 'Connected');
+  assert.strictEqual(r.parts['.wdrop-addr'].textContent, 'AbCdEf...WxYz');
+  assert.ok(r.parts['.acct'].classList.s.has('is-live'));
+  r.tap();
+  assert.strictEqual(r.parts['.wdrop'].hidden, false, 'menu open');
+  assert.deepStrictEqual(r.assigned, [], 'no jump to the wallet page');
+  assert.strictEqual(r.parts['[data-wallet-open]'].href, 'https://wallet.giddys.ca/');
+  r = walletStatusRun(null);
+  assert.strictEqual(r.chip.dataset.state, 'off');
+  assert.strictEqual(r.parts['.acct-label'].textContent, 'Add wallet');
+  r.tap();
+  assert.deepStrictEqual(r.assigned, ['https://wallet.giddys.ca/#connect'], 'not connected: the wallet page with Connect open');
+});
+
+test('Demo mode: the top line is gone from the wallet page; the network tells the shared tab instead', () => {
+  assert.doesNotMatch(fs.readFileSync(path.join(REPO, 'wallet.html'), 'utf8'), /id="demoNote"/);
+  assert.match(fs.readFileSync(path.join(REPO, 'liquidity', 'wallet', 'network.js'), 'utf8'), /LiquidityDemoTab\?\.set\(network\.name === "devnet"\)/);
+  assert.match(fs.readFileSync(path.join(REPO, 'liquidity', 'demo-tab.js'), 'utf8'), /Demo mode/);
 });
 
 test('the Points tab mounts the panel behind the shared loading frame, the same as the website', () => {
