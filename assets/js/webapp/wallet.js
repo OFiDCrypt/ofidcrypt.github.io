@@ -19,7 +19,7 @@ import { closePartnerSheet, showCurrencyPartner } from '../../../liquidity/walle
 import { showWalletAddress, showGetStarted } from '../../../liquidity/wallet/address-pill.js'; // Get started <-> the wallet address, in one spot
 import { state, LIST_TOKENS, TOKEN_GROUPS, WALLET_TOKENS, tokenLabel } from './wallet/state.js';
 import { loadBalances } from '../../../liquidity/wallet/balance-source.js'; // main network, or devnet test tokens while the test shop is on
-import { currentCurrency, fetchExchangeRates, formatLargeNumber, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
+import { currentCurrency, fetchExchangeRates, formatLargeNumber, getConversionRate, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
 import { buyFromExchange, buyToken, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
 window.connectedWallet = null;   // read by other page scripts
 
@@ -531,7 +531,7 @@ async function updateWalletBalances(isSilent = false) {
 
     try {
         console.log(`🔄 [Balances] Fetching balances for: ${state.connectedWallet}`);
-        const { balances, prices } = await loadBalances(state.connectedWallet, getApiUrl(`/api/balances/${state.connectedWallet}?exact=1`));
+        const { balances, cadPrices } = await loadBalances(state.connectedWallet, getApiUrl(`/api/balances/${state.connectedWallet}?exact=1`));
 
         if (state.lastFetchWallet !== fetchId) {
             console.warn("⚠️ [Balances] Wallet switched during fetch, discarding result.");
@@ -545,7 +545,8 @@ async function updateWalletBalances(isSilent = false) {
             const valueEl = document.getElementById(`value-${sym}`);
             const exact = String(balances[sym] ?? '0').replace(/,/g, '');
             const rawQty = parseFloat(exact) || 0;
-            const usdValue = rawQty * ((prices && prices[sym] != null ? prices[sym] : state.latestPrices[sym]) || 0);
+            const usdPrice = cadPrices && cadPrices[sym] != null ? cadPrices[sym] / (getConversionRate('CAD') || 1) : state.latestPrices[sym];   // test GIDDY: 1 CAD
+            const usdValue = rawQty * (usdPrice || 0);
             state.latestBalances[sym] = exact;
 
             if (qtyEl) {
