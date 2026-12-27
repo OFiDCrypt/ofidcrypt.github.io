@@ -1,7 +1,8 @@
 /**
- * PLINKO TEST PAGE: draws the board on a canvas, drops balls with js/physics.js, picks a prize from js/table.js and lists it.
- * Nothing is counted or sent anywhere. The prize table can be tuned on the page (saved on this device only), and "Drop 1,000 test balls"
- * shows where balls land with this board's physics, next to a fair board's odds.
+ * PLINKO TEST PAGE: draws the board on a canvas, drops balls with js/physics.js, picks the cup and the prize from js/table.js and lists it.
+ * Nothing is counted or sent anywhere. Tap anywhere across the top to drop (build 113). The cup is picked from the round's seed by the
+ * table's odds and the ball is guided there with lively bounces. The odds and prize shares can be tuned on the page (saved on this device
+ * only), and "Drop 1,000 test balls" shows where balls land against the table's odds.
  */
 (function () {
   'use strict';
@@ -15,7 +16,8 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const table = JSON.parse(JSON.stringify(T.TABLE));
-  try { const saved = JSON.parse(localStorage.getItem(STORE) || 'null'); if (saved && saved.prizes) table.prizes = saved.prizes; } catch (e) { /* nothing saved */ }
+  try { const saved = JSON.parse(localStorage.getItem(STORE) || 'null'); if (saved && saved.prizes) table.prizes = saved.prizes; if (saved && saved.odds) Object.assign(table.odds, saved.odds); } catch (e) { /* nothing saved */ }
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ prizes: table.prizes, odds: table.odds })); } catch (err) { /* private mode */ } };
 
   // ---------- pictures: each fades in once it has loaded, never pops in ----------
   const pics = {};
@@ -30,7 +32,7 @@
   let seed = (Date.now() & 0x7fffffff) || 1, sim, round, toast = null;
   function newRound() {
     sim = P.create({ rows: table.rows, seed: seed++ });
-    round = { left: table.ballsPerRound, won: [], prizeRand: P.rng(seed * 7919) };
+    round = { left: table.ballsPerRound, won: [], prizeRand: P.rng(seed * 7919), cupRand: P.rng(seed * 104729) };
     $('again').hidden = true; renderBalls(); renderWon();
   }
 
@@ -43,7 +45,7 @@
   }
 
   function frame(now) {
-    for (let i = 0; i < 3; i++) sim.step();   // the board runs 1.5x real time (3 physics steps a frame), so a drop takes about 3 seconds
+    for (let i = 0; i < 4; i++) sim.step();   // the board runs at 2x (4 physics steps a frame), so a drop takes about 2.5 seconds
     sim.balls.forEach(b => { if (b.cup && !b.paid) pay(b); });
     paint(now);
     canvas.classList.add('pk-ready');
@@ -61,15 +63,19 @@
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffe0f5'; ctx.font = '800 24px Inter, system-ui, sans-serif'; ctx.fillText('BONUS ROUND', W / 2, 104);
     ctx.fillStyle = '#ffc2ec'; ctx.font = '500 12px Inter, system-ui, sans-serif'; ctx.fillText(round.left ? 'Tap to drop your ball' : 'Round over', W / 2, 122);
     // drop zone
-    const g = ctx.createLinearGradient(L.dropMin, 0, L.dropMax, 0);
-    g.addColorStop(0, 'rgba(255,128,213,0)'); g.addColorStop(0.5, `rgba(255,128,213,${round.left ? 0.75 : 0.2})`); g.addColorStop(1, 'rgba(255,128,213,0)');
-    ctx.fillStyle = g; ctx.fillRect(L.dropMin - 10, L.dropY - 2, L.dropMax - L.dropMin + 20, 4);
+    const g = ctx.createLinearGradient(0, 0, W, 0);
+    g.addColorStop(0, `rgba(255,128,213,${round.left ? 0.3 : 0.08})`); g.addColorStop(0.5, `rgba(255,128,213,${round.left ? 0.75 : 0.2})`); g.addColorStop(1, `rgba(255,128,213,${round.left ? 0.3 : 0.08})`);
+    ctx.fillStyle = g; ctx.fillRect(0, L.dropY - 2, W, 4);
     // pegs
     L.pegs.forEach(p => {
       ctx.fillStyle = 'rgba(255,128,213,0.25)'; ctx.beginPath(); ctx.arc(p.x, p.y, L.pegR + 2.5, 0, Math.PI * 2); ctx.fill();
       const pg = ctx.createRadialGradient(p.x - 1, p.y - 1, 0.5, p.x, p.y, L.pegR);
       pg.addColorStop(0, '#f2f6fc'); pg.addColorStop(1, '#8a95ab');
       ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(p.x, p.y, L.pegR, 0, Math.PI * 2); ctx.fill();
+    });
+    // half-round bumpers on the walls
+    L.bumpers.forEach(p => {
+      ctx.fillStyle = '#b9c0d2'; ctx.beginPath(); ctx.arc(p.x, p.y, L.bumperR, p.x ? Math.PI / 2 : -Math.PI / 2, p.x ? Math.PI * 1.5 : Math.PI / 2); ctx.fill();
     });
     // cups
     table.cups.forEach((tier, k) => {
@@ -78,9 +84,8 @@
       ctx.strokeStyle = t.color; ctx.globalAlpha = empty ? 0.45 : 1; ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = 1;
       const cx = x0 + w / 2;
       if (tier === 'rare' || tier === 'good') draw('chest', cx, L.cupTop + 40, 20, 16);
-      if (tier === 'small') draw('ball', cx, L.cupTop + 40, 14, 14);
-      ctx.fillStyle = empty ? '#968caa' : '#fff0fa'; ctx.font = `700 ${empty ? 13 : 8.5}px Inter, system-ui, sans-serif`;
-      ctx.fillText(t.label, cx, L.cupTop + 70);
+      ctx.fillStyle = empty ? '#968caa' : '#fff0fa'; ctx.font = `700 ${empty ? 13 : tier === 'small' ? 12 : 8.5}px Inter, system-ui, sans-serif`;
+      ctx.fillText(t.label, cx, L.cupTop + (tier === 'small' ? 44 : 70));
     });
     L.edges.forEach(x => { ctx.fillStyle = '#e7defe'; roundRect(x - 1.5, L.cupTop, 3, L.cupBottom - L.cupTop + 4, 1.5); ctx.fill(); });
     ctx.fillStyle = '#2a1450'; ctx.fillRect(0, L.cupBottom + 4, W, H - L.cupBottom - 4);
@@ -111,7 +116,7 @@
     if (!round.left) return;
     const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
     if (y > sim.L.pegs[0].y - 8) return;   // drops start above the pegs
-    round.left--; sim.drop(x); renderBalls();
+    round.left--; sim.drop(x, T.pickCup(table, round.cupRand())); renderBalls();
   });
 
   function pay(b) {
@@ -133,6 +138,9 @@
 
   // ---------- prize table ----------
   function renderTable() {
+    const shares = T.tierShares(table);
+    $('odds').innerHTML = Object.keys(table.odds).map(tier =>
+      `<div class="pk-row"><span style="color:${table.tiers[tier].color}">${esc(tier[0].toUpperCase() + tier.slice(1))}</span><input type="number" min="0" max="100" step="0.1" value="${+table.odds[tier]}" data-odds="${tier}" aria-label="Chance of ${esc(tier)}"><span class="pk-pct">${(shares[tier] * 100).toFixed(1)}%</span></div>`).join('');
     $('table').innerHTML = Object.keys(table.prizes).map(tier => {
       const list = table.prizes[tier], sum = list.reduce((n, p) => n + Math.max(0, +p.weight || 0), 0) || 1, t = table.tiers[tier];
       return `<div class="pk-tier" style="color:${t.color}">${esc(tier[0].toUpperCase() + tier.slice(1))} cups</div>` + list.map((p, i) =>
@@ -142,21 +150,35 @@
   $('table').addEventListener('change', e => {
     const el = e.target; if (!el.dataset.tier) return;
     table.prizes[el.dataset.tier][+el.dataset.i].weight = Math.max(0, Math.min(1000, Math.round(+el.value || 0)));
-    try { localStorage.setItem(STORE, JSON.stringify({ prizes: table.prizes })); } catch (err) { /* private mode */ }
+    save(); renderTable();
+  });
+  $('odds').addEventListener('change', e => {
+    const el = e.target; if (!el.dataset.odds) return;
+    table.odds[el.dataset.odds] = Math.max(0, Math.min(100, Math.round((+el.value || 0) * 10) / 10));
+    save(); renderTable();
+  });
+  $('reset').addEventListener('click', () => {
+    table.prizes = JSON.parse(JSON.stringify(T.TABLE.prizes)); table.odds = { ...T.TABLE.odds };
+    try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ }
     renderTable();
   });
-  $('reset').addEventListener('click', () => { table.prizes = JSON.parse(JSON.stringify(T.TABLE.prizes)); try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } renderTable(); });
 
   // ---------- odds check ----------
   $('sim').addEventListener('click', () => {
     const btn = $('sim'); btn.disabled = true; btn.textContent = 'Dropping...';
     setTimeout(() => {
-      const L = sim.L, n = 1000, counts = Array(L.cups).fill(0);
-      for (let s = 1; s <= n; s++) { const x = L.dropMin + ((s * 0.618034) % 1) * (L.dropMax - L.dropMin), c = P.run(table.rows, seed * 1000 + s, x); if (c >= 0) counts[c]++; }
-      const fair = T.fairOdds(table.rows), max = Math.max(...counts, 1), tiers = {};
-      counts.forEach((c, k) => { const t = table.cups[k]; tiers[t] = tiers[t] || { got: 0, fair: 0 }; tiers[t].got += c; tiers[t].fair += fair[k]; });
+      const L = sim.L, n = 1000, counts = Array(L.cups).fill(0), pickR = P.rng(seed * 31337);
+      let same = 0;
+      for (let s = 1; s <= n; s++) {
+        const x = L.dropMin + ((s * 0.618034) % 1) * (L.dropMax - L.dropMin), want = T.pickCup(table, pickR()), c = P.run(table.rows, seed * 1000 + s, x, want);
+        if (c >= 0) counts[c]++;
+        if (c === want) same++;
+      }
+      const shares = T.tierShares(table), max = Math.max(...counts, 1), tiers = {};
+      counts.forEach((c, k) => { const t = table.cups[k]; tiers[t] = (tiers[t] || 0) + c; });
       $('simout').innerHTML = `<div class="pk-bars">${counts.map((c, k) => `<span title="Cup ${k + 1}: ${c}" style="height:${Math.max(2, c / max * 100)}%;background:${table.tiers[table.cups[k]].color}"></span>`).join('')}</div>`
-        + `<div class="pk-sum">${Object.entries(tiers).map(([t, v]) => `<span><b style="color:${table.tiers[t].color}">${esc(t[0].toUpperCase() + t.slice(1))}</b> ${(v.got / n * 100).toFixed(1)}%</span><span class="pk-muted">fair board ${(v.fair * 100).toFixed(1)}%</span>`).join('')}</div>`;
+        + `<div class="pk-sum">${Object.entries(tiers).map(([t, v]) => `<span><b style="color:${table.tiers[t].color}">${esc(t[0].toUpperCase() + t.slice(1))}</b> ${(v / n * 100).toFixed(1)}%</span><span class="pk-muted">table ${(shares[t] * 100).toFixed(1)}%</span>`).join('')}</div>`
+        + `<p class="pk-muted pk-small">${same} of ${n} balls landed in the cup the table picked.</p>`;
       requestAnimationFrame(() => { const b = $('simout').querySelector('.pk-bars'); if (b) b.classList.add('pk-in'); });
       btn.disabled = false; btn.textContent = 'Drop 1,000 test balls';
     }, 30);
