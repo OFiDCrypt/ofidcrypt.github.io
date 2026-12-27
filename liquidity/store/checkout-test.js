@@ -26,8 +26,11 @@ export function createApi(base, _store, { catalog } = {}) {
         },
         // The main network's prices, so the test estimates look like the real ones
         prices: () => call('/api/prices'),
-        // Devnet balances aren't read; the wallet shows what it holds
-        balances: async () => ({}),
+        // The wallet's devnet test tokens, as numbers (the server reads them on devnet only)
+        balances: async (wallet) => {
+            const r = await call(`/api/test-shop/balances/${encodeURIComponent(wallet)}`);
+            return Object.fromEntries(Object.entries(r.balances || {}).map(([sym, text]) => [sym, Number(text)]));
+        },
         createOrder: ({ items, payToken, buyerWallet, shipping }) => post('/api/test-shop/token/order', { items, payToken, buyerWallet, shipping }),
         confirm: ({ orderId, signature }) => post('/api/test-shop/token/confirm', { orderId, signature }),
         order: (orderId) => call(`/api/checkout/order/${encodeURIComponent(orderId)}`),

@@ -338,7 +338,10 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
     function viewDone() {
         const o = s.order || {};
         const paidCard = o.card?.last4 ? `<span class="note">Paid by ${esc(o.card.brand ? o.card.brand.replace(/_/g, ' ') : 'card')} ending ${esc(o.card.last4)}</span>` : '';
-        return `<div class="paybox center ok"><div class="big">Your order is paid</div><span class="note">Order ${esc(shortId(o.orderId))}</span>${paidCard}</div>
+        // A test or Demo order says plainly that nothing was charged (the store's own words, else the test shop's)
+        const practice = testShop ? `<span class="note">${esc(co.testNote?.done || 'This was a test order. Nothing was charged and nothing will be shipped.')}</span>` : '';
+        const big = testShop ? co.testNote?.doneTitle || 'Test order complete' : 'Your order is paid';
+        return `<div class="paybox center ok"><div class="big">${esc(big)}</div><span class="note">Order ${esc(shortId(o.orderId))}</span>${paidCard}${practice}</div>
             ${o.lines ? linesList(o.lines) : ''}
             ${o.totalCad != null ? totals(o) : ''}
             <p class="note">Keep your order number. Questions: <a href="mailto:${esc(store.contact)}">${esc(store.contact)}</a></p>
