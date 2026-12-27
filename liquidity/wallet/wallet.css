@@ -38,10 +38,13 @@
 /* The total (liquidity/wallet/balance-total.js): one row whose height never changes, whatever it shows */
 .amount { font-size: clamp(38px, 11vw, 52px); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .amount-in { display: inline-flex; align-items: center; min-height: 1.15em; }
-.amount small { font-size: 18px; font-weight: 600; color: var(--ink-soft); margin-left: 6px; }
-/* No wallet: the currency's flag, waving gently, then its code */
-.amount-flag { display: none; font-size: 0.72em; line-height: 1; letter-spacing: 0; transform-origin: 15% 85%; animation: flag-wave 2.8s ease-in-out infinite; }
-.amount[data-state="empty"] .amount-flag { display: inline-block; }
+/* The flag always sits on the left and the code (CAD) on the right. With no wallet they are big and side by side; once a
+   wallet connects they shrink and glide apart to make room for the spinner, then the balance, between them (the glide is
+   balance-total.js glideApart). Madden, Dec 27, 2026. */
+.amount small { font-size: 15px; font-weight: 600; color: var(--ink-soft); margin-left: 8px; }
+.amount-flag { display: inline-block; font-size: 0.42em; line-height: 1; letter-spacing: 0; margin-right: 8px; }
+/* No wallet: the currency's flag, big and waving gently, then its code */
+.amount[data-state="empty"] .amount-flag { font-size: 0.72em; margin-right: 0; transform-origin: 15% 85%; animation: flag-wave 2.8s ease-in-out infinite; }
 .amount[data-state="empty"] small { margin-left: 10px; font-size: 22px; color: var(--ink); }
 @keyframes flag-wave { 0%, 100% { transform: rotate(-4deg) skewY(2deg); } 50% { transform: rotate(3deg) skewY(-3deg); } }
 /* Loading: a small spinner where the balance will be */

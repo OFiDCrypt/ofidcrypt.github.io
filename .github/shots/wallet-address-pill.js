@@ -21,6 +21,9 @@ async function page(browser, base, { video, width = 390, height = 844, reduced =
 }
 const connectNew = (p) => p.evaluate(async (a) => (await import('/liquidity/wallet/address-pill.js')).showWalletAddress(a), ADDRESS);
 const disconnectNew = (p) => p.evaluate(async () => (await import('/liquidity/wallet/address-pill.js')).showGetStarted());
+// The total above it, as wallet.js drives it: a spinner while the balance loads, then the balance; nothing once signed out
+const total = (p, kind, text = '') => p.evaluate(async ([k, t]) => (await import('/liquidity/wallet/balance-total.js')).showTotal(k, t), [kind, text]);
+const BALANCE = '$1,234.56';
 // The page before: the address row appears under the card and Get started disappears at once
 const connectOld = (p) => p.evaluate((a) => { document.getElementById('connectedStatus').classList.remove('hidden'); document.getElementById('connectedAddress').innerText = a; document.getElementById('getStartedContainer').classList.add('hidden'); }, ADDRESS);
 const disconnectOld = (p) => p.evaluate(() => { document.getElementById('connectedStatus').classList.add('hidden'); document.getElementById('connectedAddress').innerText = ''; document.getElementById('getStartedContainer').classList.remove('hidden'); });
@@ -32,7 +35,10 @@ const disconnectOld = (p) => p.evaluate(() => { document.getElementById('connect
   // Videos: sign in, a pause, sign out, a pause, twice
   for (const [name, base, on, off] of [['after', after, connectNew, disconnectNew], ['before', before, connectOld, disconnectOld]]) {
     const { ctx, p } = await page(browser, base, { video: `${out}/raw-${name}` });
-    for (let i = 0; i < 2; i++) { await sleep(900); await on(p); await sleep(1600); await off(p); await sleep(900); }
+    for (let i = 0; i < 2; i++) {
+      await sleep(900); await on(p); await total(p, 'loading'); await sleep(1100); await total(p, 'value', BALANCE); await sleep(1600);
+      await off(p); await total(p, 'empty'); await sleep(1000);
+    }
     await ctx.close();
   }
 
@@ -58,6 +64,23 @@ const disconnectOld = (p) => p.evaluate(() => { document.getElementById('connect
     await sleep(700); await card().screenshot({ path: `${out}/${width}-6-get-started-again.png` });
     const back = await p.evaluate(() => document.getElementById('getStartedContainer').dataset.state + '|' + document.getElementById('connectedAddress').textContent);
     report(back === 'start|', `${width}px back to Get started (${back})`);
+    await ctx.close();
+  }
+
+  // The total: flag left and code right in each state, the balance between them at its old size
+  for (const width of [390, 320]) {
+    const { ctx, p } = await page(browser, after, { width });
+    const row = () => p.locator('#totalAmount');
+    await row().screenshot({ path: `${out}/${width}-total-1-empty.png` });
+    await total(p, 'loading'); await sleep(700); await row().screenshot({ path: `${out}/${width}-total-2-loading.png` });
+    await total(p, 'value', BALANCE); await sleep(800); await row().screenshot({ path: `${out}/${width}-total-3-balance.png` });
+    const m = await p.evaluate(() => {
+      const r = (id) => document.getElementById(id).getBoundingClientRect();
+      const f = r('totalFlag'), v = r('totalValue'), c = r('totalCurrency'), card = document.getElementById('walletTotalCard').getBoundingClientRect();
+      return { order: f.right <= v.left + 1 && v.right <= c.left + 1, fits: c.right <= card.right, size: getComputedStyle(document.getElementById('totalValue')).fontSize };
+    });
+    report(m.order && m.fits, `${width}px total: flag, balance, code in order and inside the card (balance ${m.size})`);
+    await total(p, 'empty'); await sleep(800); await row().screenshot({ path: `${out}/${width}-total-4-empty-again.png` });
     await ctx.close();
   }
 
