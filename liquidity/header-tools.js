@@ -66,7 +66,7 @@
     if (tools.scrollWidth > tools.clientWidth + 1) html.dataset.headerTight = "";
   };
   fit();
-  if (window.ResizeObserver) new ResizeObserver(fit).observe(tools);
+  if (typeof ResizeObserver === "function") new ResizeObserver(fit).observe(tools);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
   // The count on pages other than the shop (the shop page keeps its own up to date)
