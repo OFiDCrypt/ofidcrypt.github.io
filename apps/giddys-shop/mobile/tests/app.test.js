@@ -139,7 +139,7 @@ test('the Blinko tab: the website Blinko page\'s cards and how to play, its styl
     assert.match(html, /<a class="brand" href="\/blinko.html"[\s\S]*?Giddy's Blinko/);
     assert.doesNotMatch(html.match(/<header[\s\S]*?<\/header>/)[0], /cartbtn/);
     assert.match(html, /<main id="top" class="blinko-scroll">[\s\S]*<\/main>\s*<div class="play-bar blinko-play">\s*(<!--[^>]*-->\s*)?<a class="btn btn-primary btn-lg" href="https:\/\/blinko.giddys.ca\/">Play Blinko<\/a>/);
-    assert.match(html, /<nav class="tabs"[\s\S]*<\/nav>\s*(<script src="[^"]+"><\/script>\s*)+<i id="lq-page-end" hidden><\/i>\s*<\/body>/);   // then the app's end-of-page scripts
+    assert.match(html, /<nav class="tabs"[\s\S]*<\/nav>\s*(<script src="[^"]+"><\/script>\s*)+<i id="lq-page-end" hidden><\/i>\s*<\/body>/);   // then the Demo tab and the page end
     assert.ok(html.indexOf('/native/shop-native.js') < html.indexOf('</head>'));
     assert.ok(has(w, 'media/giddys/collectibles/heroes/giddy.webp') || has(w, 'assets/images/card.webp'), `${platform}: the cards' pictures come along`);
   });
@@ -196,15 +196,15 @@ test('header tools: Wallet then Cart on every Android page, Cart alone on Apple 
   ['shop.html', 'points.html', 'blinko.html', 'wallet.html', 'redeem.html'].forEach((p) => {
     const html = fs.readFileSync(path.join(a, p), 'utf8');
     assert.match(html, tag('wallet cart'), p);
-    // At the page's end, after the page's own scripts: the wallet chip, then the header tools, then the page-end mark the first frame waits for
+    // Right after the header: the wallet chip, then the header tools; at the very end the page-end mark the first frame waits for
     const at = (needle) => html.lastIndexOf(needle);
-    assert.ok(at('<script src="/liquidity/wallet/wallet-status.js"></script>') > -1, p + ': wallet chip');
+    const header = html.indexOf('</header>');
+    assert.ok(at('<script src="/liquidity/wallet/wallet-status.js"></script>') > header && header > -1 || !html.includes('<header'), p + ': wallet chip after the header');
     assert.ok(at('/liquidity/wallet/wallet-status.js') < at('<script src="/liquidity/header-tools.js"></script>'), p + ': chip before tools');
     assert.ok(at('/liquidity/header-tools.js') < at('<script src="/native/page-end.js"></script>') && at('/native/page-end.js') < at('<i id="lq-page-end" hidden></i>'), p + ': page end last');
-    assert.ok(at('<i id="lq-page-end" hidden></i>') < at('</body>') || at('</body>') < 0, p + ': before </body>');
     assert.doesNotMatch(html, /defer src="\/liquidity\/header-tools\.js"/, p);
   });
-  ['shop.html', 'points.html'].forEach((p) => assert.ok(fs.readFileSync(path.join(a, p), 'utf8').lastIndexOf('/liquidity/core.js') < fs.readFileSync(path.join(a, p), 'utf8').lastIndexOf('/liquidity/header-tools.js'), p + ': after core.js'));
+  ['shop.html', 'points.html', 'blinko.html'].forEach((p) => { const h = fs.readFileSync(path.join(a, p), 'utf8'); assert.ok(h.indexOf('/liquidity/demo-tab.js') > h.indexOf('<nav class="tabs"'), p + ': Demo tab after the lower nav'); });
   const i = build('ios');
   ['shop.html', 'points.html', 'blinko.html'].forEach((p) => assert.match(fs.readFileSync(path.join(i, p), 'utf8'), tag('cart'), p));
   // The shop finds its store file by the first [data-store] on the page: nothing the app adds may carry one

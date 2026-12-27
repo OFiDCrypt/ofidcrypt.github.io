@@ -21,9 +21,9 @@
  * where the row has no wallet), the page turn (liquidity/page-turn.css, liquidity/loading.css, a first-frame hold until #lq-page-end),
  * the Demo mode tab's style sheet, and where the row turns the side panel on, its meta tags, style sheet,
  * email sign-in (liquidity/account/sign-in.js), the Pulse checks (liquidity/pulse.js), native/app-panel.js and
- * liquidity/side-panel/giddys-panel.js (plus blog/latest.json for its Read list). At the end of every page's <body>: the wallet
- * chip (liquidity/wallet/wallet-status.js), liquidity/header-tools.js, the Demo mode tab (liquidity/demo-tab.js), native/page-end.js
- * and the #lq-page-end mark. points.html also gets the shop page's own header (menu button, no shop Cart button),
+ * liquidity/side-panel/giddys-panel.js (plus blog/latest.json for its Read list). In every page's <body>: the wallet chip
+ * (liquidity/wallet/wallet-status.js) and liquidity/header-tools.js right after the header, the Demo mode tab (liquidity/demo-tab.js)
+ * right after the lower nav, and native/page-end.js and the #lq-page-end mark at the end. points.html also gets the shop page's own header (menu button, no shop Cart button),
  * menu and lower nav (Points lit), so its outline is the site's. No page carries the website's footer in the app (SITE_FOOTER).
  * blinko.html gets the same outline (Giddy's Blinko in the header) and, in its blinko: places, the website Blinko page's own styles and
  * the sections named in BLINKO_SECTIONS, taken from dist/blinko.html at every build.
@@ -149,14 +149,23 @@ const APP_TAGS = [
 // The website's footer stays on the website: phone apps don't carry one (the lower nav does that job), so every app page's copy
 // leaves it out here, in one place. Privacy, contact and account deletion are in the app's menu instead (native/shop-native.js).
 const SITE_FOOTER = /\s*<footer class="footer site-footer"[\s\S]*?<\/footer>/g;
-// The app's scripts at the end of every page's <body>, after the page's own (core.js has made the header's .tools by then): the
-// wallet chip, the header tools, the Demo mode tab, then native/page-end.js and the mark the first frame waits for (#lq-page-end).
-const END_TAGS = (html) => [].concat(
+// The app's scripts in the page's <body>, each right after what it draws on, so it is there as soon as that part shows: the wallet
+// chip and the header tools after the header (Wallet then Cart in its .tools; core.js, later, puts the account spot last by CSS
+// order), the Demo mode tab after the lower nav, and at the very end native/page-end.js (the lower nav's buttons) and the mark the
+// first frame waits for (#lq-page-end).
+const AFTER_HEADER = [].concat(
   features.wallet ? ['<script src="/liquidity/wallet/wallet-status.js"></script>'] : [],
   ['<script src="/liquidity/header-tools.js"></script>'],
-  features.wallet && !html.includes('/liquidity/demo-tab.js') ? ['<script src="/liquidity/demo-tab.js"></script>'] : [],   // wallet.html has its own
-  ['<script src="/native/page-end.js"></script>', '<i id="lq-page-end" hidden></i>'],
-).join('\n  ');
+);
+const AFTER_TABS = (html) => (features.wallet && !html.includes('/liquidity/demo-tab.js') ? ['<script src="/liquidity/demo-tab.js"></script>'] : []);   // wallet.html has its own
+const END_TAGS = ['<script src="/native/page-end.js"></script>', '<i id="lq-page-end" hidden></i>'];
+// Puts tags right after the first match; a page without that part gets them at its end, before page-end.js
+const after = (html, re, tags, late) => {
+  const m = tags.length ? re.exec(html) : null;
+  if (!m) { late.push(...tags); return html; }
+  const at = m.index + m[0].length;
+  return html.slice(0, at) + '\n  ' + tags.join('\n  ') + html.slice(at);
+};
 const addAppTags = (html, name) => {
   html = html.replace(SITE_FOOTER, '');
   const head = html.match(/<head[^>]*>/i);
@@ -164,8 +173,11 @@ const addAppTags = (html, name) => {
   // A style sheet the page already links (points.html: loading.css; wallet.html: demo-tab.css) isn't linked twice
   const tags = APP_TAGS.filter((t) => { const m = t.match(/^<link rel="stylesheet" href="([^"]+)">$/); return !m || !html.includes(m[1]); });
   html = html.replace(head[0], `${head[0]}\n  ${tags.join('\n  ')}`);
+  const late = [];
+  html = after(html, /<header class="header"[\s\S]*?<\/header>/, AFTER_HEADER, late);
+  html = after(html, /<nav class="tabs"[\s\S]*?<\/nav>/, AFTER_TABS(html), late);
   const end = html.lastIndexOf('</body>');
-  const ends = `  ${END_TAGS(html)}\n`;
+  const ends = `  ${late.concat(END_TAGS).join('\n  ')}\n`;
   return end < 0 ? html + '\n' + ends : html.slice(0, end) + ends + html.slice(end);
 };
 // The app's pages that carry the wallet's wallpaper on phones (liquidity/core.css shows it only under body.has-wallpaper).

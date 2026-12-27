@@ -18,11 +18,13 @@ const WALLET = JSON.stringify({ address: ADDR, walletName: 'Privy', signIn: true
     const ctx = await browser.newContext({ viewport: { width: w, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
     await ctx.addInitScript(`window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };`);
     await ctx.addInitScript(([wallet, addr, c, d]) => {
-      if (!sessionStorage.getItem('seeded')) {
-        if (c) localStorage.setItem('ofid_wallet', wallet); else localStorage.removeItem('ofid_wallet');
-        if (d) localStorage.setItem('lq-demo-wallet', addr); else localStorage.removeItem('lq-demo-wallet');
-        sessionStorage.setItem('seeded', '1');
-      }
+      try {   // once per test; frames with no storage (the sign-in frame) skip it
+        if (!sessionStorage.getItem('seeded')) {
+          if (c) localStorage.setItem('ofid_wallet', wallet); else localStorage.removeItem('ofid_wallet');
+          if (d) localStorage.setItem('lq-demo-wallet', addr); else localStorage.removeItem('lq-demo-wallet');
+          sessionStorage.setItem('seeded', '1');
+        }
+      } catch (e) { return; }
       // When the header's wallet spot and the Demo mode tab first appear, against the page's first paint
       window.__seen = {};
       new MutationObserver(() => {
