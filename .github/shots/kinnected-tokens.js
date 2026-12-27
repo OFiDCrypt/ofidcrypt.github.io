@@ -172,8 +172,15 @@ const report = (ok, what) => console.log(`${ok ? 'ok' : 'FAIL'} ${what}`);
     p.on('requestfailed', (r) => { if (/space[^/]*\.webp/.test(r.url())) loaded.push(`failed ${r.url().replace(root, '')}`); });
     await p.goto(root + '/' + page, { waitUntil: 'load' }); await sleep(2000);
     const img = await p.evaluate(() => (getComputedStyle(document.body, '::before').backgroundImage.match(/url\("?([^")]+)/) || [, 'none'])[1]);
-    console.log(`info wallpaper ${label} ${page} ${width}px: layer ${img.replace(root, '')} | loads ${loaded.join(', ') || 'nothing'}`);
+    const okLoad = width < 900 ? loaded.some(l => l.startsWith('200')) : !loaded.length && img === 'none';
+    console.log(`${okLoad ? 'ok' : 'FAIL'} wallpaper ${label} ${page} ${width}px: layer ${img.replace(root, '')} | loads ${loaded.join(', ') || 'nothing'}`);
     await p.screenshot({ path: `${out}/wallpaper-${label}-${page.replace('.html', '')}-${width}.png` });
+    if (width < 900) {   // the picture stays where it is while the page scrolls
+      const top = () => p.evaluate(() => { const b = getComputedStyle(document.body, '::before'); return b.position + ' ' + b.height; });
+      const before = await top(); await p.mouse.wheel(0, 500); await sleep(600); const after = await top();
+      console.log(`${before === after && before.startsWith('fixed') ? 'ok' : 'FAIL'} wallpaper still on scroll ${label} ${page}: ${before} -> ${after}`);
+      await p.screenshot({ path: `${out}/wallpaper-${label}-${page.replace('.html', '')}-${width}-scrolled.png` });
+    }
     await ctx.close();
   };
   for (const page of ['wallet.html', 'shop.html', 'cashlinks.html']) await wallpaper('source', base, page, 390);

@@ -3,9 +3,11 @@
 :root {
   color-scheme: dark;
 
-  /* Space ground */
+  /* Space ground. The picture's path starts at the site root: a relative url() kept in a variable is read from the style sheet
+     that uses it (liquidity/core.css), so "media/space.webp" pointed at liquidity/media and only Vite's wallet bundle found it.
+     Phones only: core.css turns it off on wide screens. */
   --bg: #0b0616;
-  --bg-image: url("media/space.webp");
+  --bg-image: url("/brands/ofidcrypt/media/space.webp");
   --surface: rgba(28, 16, 52, 0.72);
   --surface-strong: #1a0f33;
   --line: rgba(190, 160, 255, 0.16);
