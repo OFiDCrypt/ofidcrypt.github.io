@@ -102,6 +102,12 @@ test('each page loads the app scripts first in its head, and Points gets the sho
   assert.match(fs.readFileSync(path.join(w, 'points.html'), 'utf8'), /no cash value/);
 });
 
+test('the wallet wallpaper: on the app\'s Shop and Points pages only', () => {
+  const w = build('android');
+  ['shop.html', 'points.html'].forEach((p) => assert.match(fs.readFileSync(path.join(w, p), 'utf8'), /<body[^>]*class="[^"]*\bhas-wallpaper\b/, p));
+  ['redeem.html', 'callback.html'].forEach((p) => assert.doesNotMatch(fs.readFileSync(path.join(w, p), 'utf8'), /has-wallpaper/, p));
+});
+
 test('build-www refuses a missing or unknown platform', () => {
   assert.throws(() => execFileSync(process.execPath, ['build-www.js'], { cwd: MOBILE, stdio: 'pipe' }));
   assert.throws(() => execFileSync(process.execPath, ['build-www.js', '--platform', 'web'], { cwd: MOBILE, stdio: 'pipe' }));
