@@ -1,7 +1,6 @@
 // Checks the shared brand footers (brands/ofidcrypt/footer.mjs). Run: node cloudflare/footer.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { BRANDS, PAGES, applyFooter, footerHtml } from '../brands/ofidcrypt/footer.mjs';
 import { VIEWERS, viewerHtml } from '../docs/src/viewers.mjs';
 

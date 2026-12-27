@@ -2,11 +2,13 @@
 // (redeem.html and wallet.html with assets/js/webapp/wallet.js). Run: node cloudflare/redeem.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { copyEsm } from './load-middleware.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
-// The module is a browser ES module in a CommonJS package, so it is loaded from its source.
-const R = await import('data:text/javascript,' + encodeURIComponent(read('liquidity/wallet/redeem.js')));
+// The module is a browser ES module in a CommonJS package: copy it with the files it imports into a folder that says ESM.
+const R = await import(join(copyEsm(['assets/js/site/servers.js', 'liquidity/wallet/redeem.js', 'liquidity/wallet/receipt.js'], 'redeem-'), 'liquidity/wallet/redeem.js'));
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 

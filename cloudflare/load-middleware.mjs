@@ -14,7 +14,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const FILES = ['functions/_middleware.js', 'cloudflare/page-homes.mjs', 'cloudflare/app-links.mjs'];
 
-// Copies `files` (repo paths) into a new temporary folder that says ESM; returns the folder.
+// Copies `files` (repo paths) into a new temporary folder that says ESM, same layout; returns the folder. Any test that
+// loads a browser module uses this (redeem.test.mjs, redeem-check.test.mjs).
 export function copyEsm(files = FILES, prefix = 'middleware-') {
   const dir = mkdtempSync(join(tmpdir(), prefix));
   writeFileSync(join(dir, 'package.json'), '{"type":"module"}');

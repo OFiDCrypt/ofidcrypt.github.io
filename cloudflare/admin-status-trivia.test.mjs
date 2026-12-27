@@ -10,7 +10,8 @@ import { join, dirname } from 'node:path';
 const root = mkdtempSync(join(tmpdir(), 'admin-'));
 const copy = (from, to, edit = s => s) => { const p = join(root, to); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, edit(readFileSync(new URL(`../${from}`, import.meta.url), 'utf8'))); };
 copy('cloudflare/functions-lib/admin-api.js', 'lib/admin-api.mjs', s => s.replace(/import \{ accessCheck, ADMIN_HOST \} from .*;/, "const ADMIN_HOST = 'admin.giddys.ca'; const accessCheck = async (req) => (req.headers.get('x-test-signed-in') ? { ok: true } : { ok: false, status: 401 });"));
-copy('cloudflare/functions-lib/status-checks.js', 'lib/status-checks.mjs');
+copy('assets/js/site/servers.js', 'assets/js/site/servers.mjs');   // the server addresses status-checks.js reads
+copy('cloudflare/functions-lib/status-checks.js', 'lib/status-checks.mjs', s => s.replace("'../../assets/js/site/servers.js'", "'../assets/js/site/servers.mjs'"));
 copy('functions/admin/api/status.js', 'fn/status.mjs', s => s.replace(/'\.\.\/\.\.\/\.\.\/cloudflare\/functions-lib\/(.+?)\.js'/g, "'../lib/$1.mjs'"));
 copy('functions/admin/api/trivia/[[path]].js', 'fn/trivia/trivia.mjs', s => s.replace(/'\.\.\/\.\.\/\.\.\/\.\.\/cloudflare\/functions-lib\/(.+?)\.js'/g, "'../../lib/$1.mjs'"));
 copy('functions/admin/api/gifts/[[path]].js', 'fn/gifts/gifts.mjs', s => s.replace(/'\.\.\/\.\.\/\.\.\/\.\.\/cloudflare\/functions-lib\/(.+?)\.js'/g, "'../../lib/$1.mjs'"));

@@ -17,7 +17,8 @@ function page({ answer = 'tok', server }) {
     console,
     setTimeout: (fn) => fn(),
     alert: (m) => log.alerts.push(m),
-    document: { addEventListener() {}, getElementById: () => null, querySelector: () => null },
+    document: { documentElement: {}, addEventListener() {}, getElementById: () => null, querySelector: () => null },
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),   // the brand's --captcha-theme (none here: dark)
     grecaptcha: { getResponse: () => answer, reset: () => { log.resets++; }, render: () => 1 },
     fetch: async (url, init) => {
       log.posts.push({ url, body: JSON.parse(init.body) });

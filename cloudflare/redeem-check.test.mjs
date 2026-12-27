@@ -1,16 +1,13 @@
 // Checks the redeem module's reCAPTCHA box and answer (liquidity/wallet/redeem.js, security review Dec 26) and that both redeem
 // pages pass the answer on. Run: node cloudflare/redeem-check.test.mjs   (no network: the server and Google are stand-ins)
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { copyEsm } from './load-middleware.mjs';
 
-// The module is a browser ES module in a CommonJS package: copy it and the file it imports as .mjs, keeping their places.
-const root = mkdtempSync(join(tmpdir(), 'redeem-'));
-const copy = (from, to, edit = (s) => s) => { const p = join(root, to); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, edit(readFileSync(new URL(`../${from}`, import.meta.url), 'utf8'))); };
-copy('assets/js/site/servers.js', 'assets/js/site/servers.mjs');
-copy('liquidity/wallet/redeem.js', 'liquidity/wallet/redeem.mjs', (s) => s.replace("'../../assets/js/site/servers.js'", "'../../assets/js/site/servers.mjs'"));
-const R = await import(join(root, 'liquidity/wallet/redeem.mjs'));
+// The module is a browser ES module in a CommonJS package: copy it with the files it imports into a folder that says ESM.
+const root = copyEsm(['assets/js/site/servers.js', 'liquidity/wallet/redeem.js', 'liquidity/wallet/receipt.js'], 'redeem-');
+const R = await import(join(root, 'liquidity/wallet/redeem.js'));
 
 let passed = 0;
 const ok = async (name, fn) => { await fn(); passed++; console.log('ok -', name); };

@@ -20,7 +20,7 @@
 // Links inside the docs are written from the docs root (/tokens/overview). They are made relative when
 // the page is built, so the same files work at docs.ofidcrypt.com/... and at <pages.dev>/learn/... for testing.
 
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, rmSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
