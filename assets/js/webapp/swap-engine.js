@@ -22,6 +22,25 @@ const OFID_TOKENS = {
     DUNO:  { mint: '7F8oGQ565GYgV4XtaMVG5NP9vevcKQhsRCaHHPNpvg4e', decimals: 5, logo: '/assets/images/webp/coin-duno.webp' },
     CPT:   { mint: '2umQqRyexgfHcndkULDKStmJJ8xgDz7oBL3EfDJNmoon', decimals: 6, logo: '/assets/images/webp/coin-cpt.webp' },
     SINU:  { mint: 'DXi3Uu7TC2tzJYmnFAgDKnU3p8t6qSafPcLgGaQipump', decimals: 6, logo: '/assets/images/webp/coin-sinu.webp' },
+    // Kinnected token library (Madden's list, Dec 27, 2026). Mints, decimals and programs checked on Solscan the same day,
+    // except ME's decimals, which Solscan didn't show (6 as listed). CASH is a Token-2022 mint: the send sheet reads each
+    // mint's program on-chain (send-transfer.js), and swaps go by mint through the server, so it needs nothing extra.
+    // The coins are the pictures from the list, loaded from their own hosts and faded in where they show.
+    RENDER:  { mint: 'rndrizKT3MK1iimdxRdWabcF7Zg7AR5T4nud4EkHBof', decimals: 8, logo: 'https://assets.coingecko.com/coins/images/11636/standard/rndr.png?1696511529' },
+    W:       { mint: '85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ', decimals: 6, logo: 'https://assets.coingecko.com/coins/images/35087/standard/W_Token_%283%29.png' },
+    GRASS:   { mint: 'Grass7B4RdKfBCjTKgSqnXkqjwiGvQyFbuSCUJr3XXjs', decimals: 9, logo: 'https://static.grassfoundation.io/grass-logo.png' },
+    JITOSOL: { mint: 'J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn', decimals: 9, logo: 'https://storage.googleapis.com/token-metadata/JitoSOL-256.png' },
+    SANC:    { mint: 'CLoUDKc4Ane7HeQcPpE3YHnznRxhMimJ4MyaUqyHFzAu', decimals: 9, logo: 'https://wsrv.nl/?url=https://arweave.net/N7vCgQdgQ-fab28zEB4m8QRLMwI91_KcXI-Gtr151gg&output=png' },
+    '2Z':    { mint: 'J6pQQ3FAcJQeWPPGppWRb4nM8jU3wLyYbRrLh7feMfvd', decimals: 8, logo: 'https://assets.coingecko.com/coins/images/68339/standard/Coingecko_-_PFP.png' },
+    BP:      { mint: 'BPxxfRCXkUVhig4HS1Lh7kZqV6SPJhzfEk4x6fVBjPCy', decimals: 9, logo: 'https://trek-labs.github.io/heart-metadata/bp/bp.png' },
+    ME:      { mint: 'MEFNBXixkEbait3xn9bkm8WsJzXtVsaJEn4c8Sam21u', decimals: 6, logo: 'https://arweave.net/hhifTzaEDnPKnYNi4aAhkZTUkNLoK6d3nMiQPAjByn4' },
+    IO:      { mint: 'BZLbGTNCSFfoth2GYDtwr7e4imWzpR5jqcUuGEwr646K', decimals: 8, logo: 'https://gateway.pinata.cloud/ipfs/bafkreicnqsbhpzxiasdm5esr7fqi3vcjvcbfefo4sq4y3ff747rfqf7w7i' },
+    ZEC:     { mint: 'A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS', decimals: 8, logo: 'https://wsrv.nl/?url=https://arweave.net/QSYqnmB7NYlB7n1R6rz935Y07dlRK0tIuKe2mof5Sho&output=png' },
+    WETH:    { mint: '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs', decimals: 8, logo: 'https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs/logo.png' },
+    WBTC:    { mint: '3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh', decimals: 8, logo: 'https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh/logo.png' },
+    CBLTC:   { mint: 'cbLTC4T5NpzSUtQ7ekgEMZGaUPVJY1ko6BUikqa4gGf', decimals: 8, logo: 'https://gateway.pinata.cloud/ipfs/QmSVXVXWv8Z3gGZg5LcF4gdQWjKeBRxiyrsEJyKkcEUanx' },
+    TIP:     { mint: '2kP8KmZYUSKgd92L2r7CJNcmDhMbF91qRdbU2vUk7mm3', decimals: 9, logo: 'https://arweave.net/pY9W1rbILYlC9NxSdE2N0hqW-1lah_dhjJjhI81aVp4' },
+    CASH:    { mint: 'CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH', decimals: 6, logo: 'https://token-metadata.bridge.xyz/images/cash.png', program: 'token-2022' },
 };
 
 const SWAP_SERVER = window.GIDDYS_SERVERS.swap;   // assets/js/site/servers.js, loaded before this file

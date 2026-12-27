@@ -3,7 +3,7 @@
 // The wallet page's money: exchange rates, the chosen currency (CAD, USD, MXN, NGN), how a price or a
 // value is written, and the price rows. Only this file changes the currency (setCurrency).
 // ================================================
-import { state, CARD_TOKENS, COMMUNITY_TOKENS, WALLET_TOKENS } from './state.js';
+import { state, CARD_TOKENS, LIST_TOKENS, WALLET_TOKENS } from './state.js';
 
 let lastTotalValue = 0;
 export let currentCurrency = 'CAD';
@@ -54,7 +54,7 @@ export function updateCardValuePlaceholders() {
         if (el) el.innerHTML = `${symbolChar}0.00`;
     });
 
-    ['SOL', 'USDC', ...COMMUNITY_TOKENS].forEach(sym => {
+    ['SOL', 'USDC', ...LIST_TOKENS].forEach(sym => {
         const el = document.getElementById(`value-${sym}`);
         if (el) {
             el.innerHTML = `${symbolChar}0.00 <span class="text-base">${currentCurrency}</span>`;
@@ -63,7 +63,7 @@ export function updateCardValuePlaceholders() {
 }
 
 export function updateCommunityCurrencyLabels() {
-    COMMUNITY_TOKENS.forEach(sym => {
+    LIST_TOKENS.forEach(sym => {
         const el = document.getElementById(`price-currency-${sym}`);
         if (el) el.textContent = currentCurrency;
     });

@@ -1,0 +1,35 @@
+# Checks and pictures for the Kinnected token library and Show all (side branch kinnected-tokens only; leave this file and
+# .github/shots/kinnected-tokens.js out when merging). Pushes them to a new branch kinnected-tokens-shots-<commit>. Builds and publishes nothing.
+name: Kinnected tokens pictures
+on:
+  push:
+    branches: [kinnected-tokens]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Checks and pictures
+        run: |
+          (python3 -m http.server 8137 >/tmp/site.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node .github/shots/kinnected-tokens.js http://localhost:8137 /tmp/shots | tee /tmp/r.txt
+          echo "::notice title=checks::$(grep -c '^ok' /tmp/r.txt) ok; $(grep -c '^FAIL' /tmp/r.txt) failed"
+      - name: Push them to kinnected-tokens-shots
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b kinnected-tokens-shots && cp /tmp/r.txt result.txt || true
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" kinnected-tokens-shots:kinnected-tokens-shots-${GITHUB_SHA::7}

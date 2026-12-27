@@ -1,0 +1,93 @@
+// Checks and pictures for the Kinnected token library, the swap sheet's Show all switch and the token-name ticker.
+// Side branch kinnected-tokens only. Run by .github/workflows/kinnected-tokens-shots.yml:  node kinnected-tokens.js <url> <out dir>
+const { chromium } = require('playwright');
+const [base, out] = process.argv.slice(2);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const report = (ok, what) => console.log(`${ok ? 'ok' : 'FAIL'} ${what}`);
+
+(async () => {
+  const browser = await chromium.launch();
+  for (const width of [390, 320]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(e.message));
+    await p.goto(base + '/wallet.html', { waitUntil: 'load' });
+    await sleep(2500);
+    report(errors.length === 0, `${width}px no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
+
+    // The library: 15 rows under ONE KIN, opened by its header; every coin fades in
+    const rows = await p.$$eval('#kinnected-content .trow', (r) => r.map((x) => x.id.replace('card-', '')));
+    report(rows.length === 15, `${width}px Kinnected tokens: ${rows.length} rows (${rows.join(' ')})`);
+    const order = await p.$$eval('section.group .ghead h2', (h) => h.map((x) => x.textContent.trim()));
+    report(order.indexOf('Kinnected tokens') === order.indexOf('ONE KIN community') + 1, `${width}px Kinnected tokens sits right under ONE KIN community (${order.join(' > ')})`);
+    await p.click('#kinnected-header');
+    await sleep(900);
+    await p.evaluate(() => document.getElementById('kinnected-header').scrollIntoView({ block: 'start' }));
+    await sleep(2500);
+    const coins = await p.$$eval('#kinnected-content img[data-fade]', (imgs) => imgs.map((i) => ({ ok: i.classList.contains('is-ready'), id: i.closest('.trow').id })));
+    const missing = coins.filter((c) => !c.ok).map((c) => c.id);
+    report(missing.length === 0, `${width}px every library coin loaded and faded in${missing.length ? ' (not yet: ' + missing.join(', ') + ')' : ''}`);
+    await p.screenshot({ path: `${out}/${width}-library.png` });
+
+    const lists = () => p.evaluate(() => {
+      const s = document.getElementById('swapFrom');
+      return { groups: [...s.querySelectorAll('optgroup')].map((g) => g.label), options: [...s.options].map((o) => o.value),
+        checked: document.getElementById('swapShowAll').getAttribute('aria-checked'), disabled: document.getElementById('swapShowAll').getAttribute('aria-disabled'),
+        names: [document.getElementById('swapFromName').textContent, document.getElementById('swapToName').textContent],
+        values: [s.value, document.getElementById('swapTo').value] };
+    });
+
+    // A ONE KIN row's Swap: its own lists (ONE KIN and Worldwide), no headings, Show all off
+    await p.evaluate(() => openSwap('ONE', 'SOL'));
+    await sleep(700);
+    let l = await lists();
+    report(l.checked === 'false' && l.disabled === 'false' && l.groups.length === 0 && l.options.join(' ') === 'SOL USDC ONE KIN DOBBY MYLO DUNO CPT SINU', `${width}px ONE's Swap: own lists only, Show all off (${l.options.join(' ')})`);
+    report(l.names.join('|') === 'ONE|SOL' && l.values.join('|') === 'ONE|SOL', `${width}px tile names match the pair (${l.names.join(' / ')})`);
+    await p.screenshot({ path: `${out}/${width}-swap-own-lists.png` });
+
+    // Show all on: every token under four headings, in order
+    await p.click('#swapShowAll');
+    await sleep(400);
+    l = await lists();
+    report(l.checked === 'true' && l.groups.join('|') === 'Giddy Money|Worldwide|ONE KIN tokens|Kinnected tokens' && l.options.length === 27, `${width}px Show all on: ${l.groups.join(', ')} (${l.options.length} tokens)`);
+    await p.screenshot({ path: `${out}/${width}-swap-show-all.png` });
+    await p.click('#swapShowAll');
+    await sleep(300);
+    l = await lists();
+    report(l.checked === 'false' && l.groups.length === 0, `${width}px Show all back off`);
+    await p.evaluate(() => closeSwapSheet());
+
+    // Lock value: Giddy Money only
+    await p.evaluate(() => openSwap('EXPB', 'GIDDY'));
+    await sleep(600);
+    l = await lists();
+    report(l.options.join(' ') === 'EXPB GIDDY CADG', `${width}px Lock value lists Giddy Money only (${l.options.join(' ')})`);
+    await p.screenshot({ path: `${out}/${width}-swap-lock-value.png` });
+    await p.evaluate(() => closeSwapSheet());
+
+    // The main Swap button: Show all on and greyed out; a tap changes nothing
+    await p.evaluate(() => document.querySelector('.quick button[onclick*="all: true"]').click());
+    await sleep(600);
+    l = await lists();
+    await p.click('#swapShowAll');
+    await sleep(300);
+    const after = await lists();
+    report(l.checked === 'true' && l.disabled === 'true' && after.checked === 'true' && after.groups.length === 4, `${width}px main Swap: Show all on and greyed out, a tap leaves it on`);
+    await p.screenshot({ path: `${out}/${width}-swap-main-menu.png` });
+
+    // Long names: the tile cuts a long one off, so it scrolls; a short one stays still
+    await p.evaluate(() => { const s = document.getElementById('swapFrom'); s.value = 'JITOSOL'; s.dispatchEvent(new Event('change')); });
+    await sleep(700);
+    await p.evaluate(() => { const s = document.getElementById('swapTo'); s.value = 'RENDER'; s.dispatchEvent(new Event('change')); });
+    await sleep(800);
+    const tick = await p.evaluate(() => ['swapFromName', 'swapToName'].map((id) => { const b = document.getElementById(id); return { id, cut: b.scrollWidth > b.clientWidth + 2, ticking: b.classList.contains('is-ticking'), anim: b.firstElementChild?.getAnimations().length || 0, text: b.textContent }; }));
+    for (const t of tick) report(t.cut === t.ticking && (t.ticking ? t.anim === 1 : t.anim === 0), `${width}px ${t.text}: ${t.cut ? 'cut off, scrolls' : 'fits, stays still'}`);
+    await p.screenshot({ path: `${out}/${width}-swap-long-names-a.png` });
+    await sleep(1600);
+    await p.screenshot({ path: `${out}/${width}-swap-long-names-b.png` });
+    await p.evaluate(() => closeSwapSheet());
+    await ctx.close();
+  }
+  await browser.close();
+})();

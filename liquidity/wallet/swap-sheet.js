@@ -8,7 +8,12 @@
 // spins half a turn to the new one (round coin to round coin) or fades (when either picture isn't a round coin).
 // Lock value shows a closed padlock beside the title and Unlock value opens it; every other pair shows swap arrows
 // and its own note, so the title row and the note keep their size for every pair.
+// Show all (Madden, Dec 27, 2026): a switch at the top right, in Trip Sheet's Auto save style. Off, the lists hold only the
+// pair's own groups (Lock and Unlock value: Giddy Money only, so eXPB and GIDDY swap with each other). On, every token, in
+// headed lists: Giddy Money, Worldwide, ONE KIN, Kinnected. Opened from the main Swap button, it is on and greyed out.
+// A token name the tile cuts off scrolls like a ticker (liquidity/ticker.js).
 // No libraries. wallet.js wires it to the page (createSwapSheet) and swap-engine.js does the swap.
+import { tick } from '../ticker.js';
 
 export const SNAPS = [0, 25, 50, 75, 100];
 const SNAP_RANGE = 3;                  // within 3 points of a snap, the slider lands on it
@@ -58,24 +63,78 @@ export function describePair(from, to, label) {
 
 // ---------- the sheet ----------
 // root: the sheet element. tokens: { SYM: { mint, decimals } }. symbols: the order shown in the lists.
+// groups: [{ id, title, symbols }] in Show all's order (wallet/state.js TOKEN_GROUPS); without it, one group of symbols.
 // balanceText(sym): exact balance as decimal text, or null before one has loaded.
 // priceUsd(sym), money(usd) -> "$1.23 CAD", connected() -> bool, connect(), swap(inputMint, outputMint, raw),
 // onSwapped(result) after a swap went through.
-export function createSwapSheet({ root, tokens, symbols, label, balanceText, priceUsd, money, connected, connect, swap, onSwapped }) {
+export function createSwapSheet({ root, tokens, symbols, groups, label, balanceText, priceUsd, money, connected, connect, swap, onSwapped }) {
     const $ = (id) => root.querySelector(`#${id}`);
     const el = {
         title: $('swapH'), note: $('swapNote'), from: $('swapFrom'), to: $('swapTo'), flip: $('swapFlip'),
         have: $('swapHave'), amount: $('swapAmount'), max: $('swapMax'), range: $('swapRange'),
         worth: $('swapWorth'), get: $('swapGet'), msg: $('swapMsg'), go: $('swapGo'),
         fromLogo: $('swapFromLogo'), toLogo: $('swapToLogo'), getLogo: $('swapGetLogo'), lock: $('swapLock'), arrows: $('swapArrows'), mark: $('swapMark'),
+        showAll: $('swapShowAll'), fromName: $('swapFromName'), toName: $('swapToName'),
     };
     const moving = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
     const FADE_MS = 140;
-    const state = { from: 'SOL', to: 'EXPB', raw: 0n, busy: false, animate: false };
+    const state = { from: 'SOL', to: 'EXPB', raw: 0n, busy: false, animate: false, all: false, allLocked: false };
+    const GROUPS = (groups && groups.length ? groups : [{ id: 'all', title: '', symbols }])
+        .map((g) => ({ ...g, symbols: g.symbols.filter((s) => symbols.includes(s) && tokens[s]) }));
 
-    for (const select of [el.from, el.to]) {
-        select.innerHTML = symbols.map((s) => `<option value="${s}">${label(s)}</option>`).join('');
+    // ---------- the lists: the pair's own groups, or every group with headings (Show all) ----------
+    const groupOf = (sym) => GROUPS.find((g) => g.symbols.includes(sym));
+    function shownGroups() {
+        if (state.all || state.allLocked) return GROUPS;
+        if (describePair(state.from, state.to, label).lock) return GROUPS.filter((g) => g.id === 'giddy');   // Lock and Unlock value
+        const mine = new Set([groupOf(state.from), groupOf(state.to)]);
+        return GROUPS.filter((g) => mine.has(g));
     }
+    const option = (s) => `<option value="${s}">${label(s)}</option>`;
+    let listKey = '';
+    function fillLists() {
+        const shown = shownGroups();
+        const headed = state.all || state.allLocked;
+        const key = `${headed}|${shown.map((g) => g.id).join(',')}`;
+        if (key !== listKey) {
+            listKey = key;
+            const html = headed
+                ? shown.map((g) => `<optgroup label="${g.title}">${g.symbols.map(option).join('')}</optgroup>`).join('')
+                : shown.flatMap((g) => g.symbols).map(option).join('');
+            for (const select of [el.from, el.to]) select.innerHTML = html;
+        }
+        el.from.value = state.from;
+        el.to.value = state.to;
+    }
+
+    // ---------- Show all: Trip Sheet's Auto save switch (role switch, Enter or Space) ----------
+    function paintShowAll() {
+        if (!el.showAll) return;
+        el.showAll.setAttribute('aria-checked', String(state.all || state.allLocked));
+        el.showAll.setAttribute('aria-disabled', String(state.allLocked));
+        el.showAll.tabIndex = state.allLocked ? -1 : 0;
+    }
+    function flipShowAll() {
+        if (state.allLocked || state.busy) return;
+        state.all = !state.all;
+        paintShowAll();
+        fillLists();
+    }
+    el.showAll?.addEventListener('click', flipShowAll);
+    el.showAll?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipShowAll(); } });
+
+    // The token names on the tiles: the select's own text is hidden under them, so a long one can scroll (ticker.js)
+    // remeasure: true after the sheet opens or resizes; otherwise a name only restarts its ticker when it changes
+    function showNames(remeasure = false) {
+        for (const [box, sym] of [[el.fromName, state.from], [el.toName, state.to]]) {
+            if (!box) continue;
+            const text = label(sym);
+            const changed = box.firstElementChild?.textContent !== text;
+            if (changed) box.replaceChildren(Object.assign(document.createElement('span'), { textContent: text }));
+            if (changed || remeasure === true) tick(box);
+        }
+    }
+    addEventListener('resize', () => { if (root.style.display === 'flex') showNames(true); });
 
     const decimals = () => tokens[state.from].decimals;
 
@@ -95,8 +154,8 @@ export function createSwapSheet({ root, tokens, symbols, label, balanceText, pri
         const words = describePair(state.from, state.to, label);
         el.title.textContent = words.title;
         el.note.textContent = words.note;
-        el.from.value = state.from;
-        el.to.value = state.to;
+        fillLists();
+        showNames();
         el.lock.toggleAttribute('hidden', !words.lock); // an svg has no .hidden property, so the attribute itself
         el.arrows.toggleAttribute('hidden', Boolean(words.lock));
         if (words.lock) el.lock.dataset.state = words.lock; // CSS swings the shackle between the two
@@ -154,7 +213,7 @@ export function createSwapSheet({ root, tokens, symbols, label, balanceText, pri
     // Fade the title, note and token names out, change the pair, then fade them back in.
     // The mark fades too when it changes between padlock and arrows (the padlock's own swing covers Lock to Unlock).
     function fadePair(change, markChanges) {
-        const words = [el.title, el.note, el.from, el.to, ...(markChanges ? [el.mark] : [])];
+        const words = [el.title, el.note, el.from, el.to, ...[el.fromName, el.toName].filter(Boolean), ...(markChanges ? [el.mark] : [])];
         if (!moving()) { change(); return; }
         const outs = words.map((w) => w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: 'ease-in', fill: 'forwards' }));
         Promise.all(outs.map((a) => a.finished)).then(() => {
@@ -246,13 +305,18 @@ export function createSwapSheet({ root, tokens, symbols, label, balanceText, pri
         }
     });
 
-    function open(from = 'SOL', to = 'EXPB') {
+    // all: opened from the main Swap button, where Show all is on and can't be turned off
+    function open(from = 'SOL', to = 'EXPB', { all = false } = {}) {
+        state.allLocked = Boolean(all);
+        state.all = false;   // a token's own Swap opens on its own lists
+        paintShowAll();
         choose(from, to);
         setMessage('');
         root.classList.remove('hidden');
         root.style.display = 'flex';
         // Prices or balances can land while the sheet is open
         render();
+        requestAnimationFrame(() => showNames(true));   // measured once the sheet has its width
     }
 
     function close() {
