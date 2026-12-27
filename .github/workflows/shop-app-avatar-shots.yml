@@ -1,0 +1,42 @@
+# Pictures of the app's account picture, signed out and signed in (side branch shop-app-avatar only).
+# Pushes the pictures to the branch shop-app-avatar-shots. Nothing here builds a store app or publishes the site.
+name: Account picture pictures
+on:
+  push:
+    branches: [shop-app-avatar]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Tests (app and blog)
+        run: |
+          (cd apps/giddys-shop/mobile && node --test tests/app.test.js 2>&1 | tail -8)
+          node blog/src/check.mjs && node cloudflare/blog-editor.test.mjs
+      - name: The app's copy of the pages
+        working-directory: apps/giddys-shop/mobile
+        run: SHOP_SITE_DIST=../../.. SHOP_WWW_OUT=/tmp/www SHOP_NO_CAP_RUNTIME=1 node build-www.js --platform android
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures at 320 and 412 px
+        run: |
+          (cd /tmp/www && python3 -m http.server 8302 >/tmp/app.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node apps/giddys-shop/mobile/tests/shots/account-picture.js http://localhost:8302 /tmp/shots | tee /tmp/r.txt
+          echo "::notice title=checks::$(grep -c '^ok' /tmp/r.txt) ok; $(grep -c '^FAIL' /tmp/r.txt) failed"
+      - name: Push the pictures to shop-app-avatar-shots
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b shop-app-avatar-shots && cp /tmp/r.txt result.txt 2>/dev/null || true
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shop-app-avatar-shots

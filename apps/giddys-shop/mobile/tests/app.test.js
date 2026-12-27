@@ -463,3 +463,9 @@ test('side panel: the Android Back button closes an open panel before going back
   back({ canGoBack: true });
   assert.strictEqual(wentBack, 1, 'the next Back goes back a page');
 });
+
+test('account picture: the Points tab passes the engine\'s avatarUrl on as the picture (signed in), nothing for a guest', () => {
+  const src = fs.readFileSync(path.join(MOBILE, 'native', 'points.js'), 'utf8');
+  assert.match(src, /picture: p\.avatarUrl \|\| p\.picture \|\| ''/);
+  assert.match(src, /p && !p\.guest && p\.name \?/);
+});
