@@ -16,6 +16,9 @@
   <link rel="stylesheet" href="/native/points.css">   <!-- the leaderboard in the shapes of the other apps' points sheets -->
   <style>
     .points-page #points, .points-page .note { max-width: 640px; }
+    /* The page's heading sits where the Blinko tab's first section heading does (native/blinko.html .blinko-scroll
+       .section:first-child), with the same .section-head heading and line styles (core.css), so the tabs match (Madden, Dec 27) */
+    .points-page .section:first-child { padding-top: 32px; }
     .points-page .note { margin-top: 14px; color: var(--ink-muted); font-size: .85rem; }
     .points-sign-in { display: block; width: 100%; max-width: 640px; margin-bottom: 14px; }   /* new players only (native/points.js) */
     #points { --lq-bg: var(--surface); --lq-card: var(--surface-strong); --lq-fg: var(--ink); --lq-muted: var(--ink-muted);

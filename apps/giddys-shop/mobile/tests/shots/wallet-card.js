@@ -66,10 +66,16 @@ const ok = (c, w) => { log.push(`${c ? 'ok' : 'FAIL'} ${w}`); };
       m.showSplit({ EXPB: '$43.83', GIDDY: '$1128.47', SOL: '$303.32', USDC: '$0.00' });
     });
     const play = async (name, fn, ms) => { const t0 = Date.now(); await p.evaluate(fn); fs.appendFileSync(`${OUT}/timeline-${w}.txt`, `${name} ${t0}\n`); await wait(ms); };
+    const poleTop = () => p.evaluate(() => document.querySelector('.amount-pole').getBoundingClientRect().top);
+    const top0 = await poleTop();
     await play('loading', () => window.__card.showTotal('loading'), 900);
+    const top1 = await poleTop();
     await shot('3-loading');
     await play('value', () => window.__card.showTotal('value', '$1,676.19'), 700);
     await shot('4-balance');
+    const top2 = await poleTop();
+    // The flag stays put (Madden, Dec 27: it rose a fraction when the price came in)
+    ok(Math.abs(top1 - top0) < 0.5 && Math.abs(top2 - top0) < 0.5, `${w}: flag stays in place: no wallet ${top0.toFixed(2)}, loading ${top1.toFixed(2)}, price ${top2.toFixed(2)}`);
     const B = await p.evaluate(() => {
       const v = document.getElementById('totalValue').getBoundingClientRect(), c = document.getElementById('totalCurrency').getBoundingClientRect();
       const pole = document.querySelector('.amount-pole').getBoundingClientRect();
@@ -88,7 +94,7 @@ const ok = (c, w) => { log.push(`${c ? 'ok' : 'FAIL'} ${w}`); };
     await play('CAD value', () => window.__card.showTotal('value', '$1,676.19'), 700);
     await play('disconnect', () => window.__card.showTotal('empty'), 900);
     await shot('6-disconnected');
-    ok(await p.evaluate(() => document.getElementById('totalAmount').dataset.state === 'empty' && !document.getElementById('totalValue').textContent), `${w}: back to no wallet`);
+    ok(await p.evaluate(() => document.getElementById('totalAmount').dataset.state === 'empty' && !document.getElementById('totalValue').textContent.replace('\u200b', '')), `${w}: back to no wallet`);
     ok(await p.evaluate(() => getComputedStyle(document.querySelector('.amount-pole')).display !== 'none' && getComputedStyle(document.getElementById('totalCurrency')).display === 'none'), `${w}: flag stays on the left with no wallet, no CAD`);
     await ctx.close();
   }

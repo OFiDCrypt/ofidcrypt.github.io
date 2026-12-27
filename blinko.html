@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Giddy's Blinko | Free tap-and-drop game from Giddy's</title>
-  <meta name="claude:search" content="The Giddy's Blinko landing page on giddys.ca: a free tap-and-drop game from Giddy's. A real home screen shot, how to play, the ball and coins and their points, the three friends (Giddy open, Buster and Rex unlock with Giddy's points), the Hero and Challenger holo cards on one frame, the theme store (app look and card backs), saving progress with an email code, the leaderboard, Ask Giddy, Dark, Light and Lite mode, the Android app on Google Play internal testing with a way to ask to join, and iPhone steps to add the web game to the Home Screen. Dark purple space theme.">
+  <meta name="claude:search" content="The Giddy's Blinko landing page on giddys.ca: a free tap-and-drop game from Giddy's. A real home screen shot, how to play, the ball and coins and their points, the three friends (Giddy open, Buster and Rex unlock with Giddy's points), the Hero and Challenger holo cards on one frame, a Coming soon first look at 8 of the 100 Series 1 Bouncy emote cards beside a silver Series 1 pack, the theme store (app look and card backs), saving progress with an email code, the leaderboard, Ask Giddy, Dark, Light and Lite mode, the Android app on Google Play internal testing with a way to ask to join, and iPhone steps to add the web game to the Home Screen. Dark purple space theme.">
   <meta name="description" content="Giddy's Blinko is a free tap-and-drop game from Giddy's. Drop balls past spinning bars and spikes, catch 30 and collect the holo cards. Play in your browser, add it to your iPhone's Home Screen, or join the Android test on Google Play.">
   <meta name="theme-color" content="#0b0616">
   <link rel="canonical" href="https://giddys.ca/blinko">
@@ -56,6 +56,46 @@
     @media (max-width: 899px) { .shelf.backs-row { cursor: auto; } .backs-row + .row-dots { display: none; } }   /* phones and narrow windows: a plain grid, nothing to drag */
     .backs-row + .row-dots + .note { margin-top: 10px; }
     .card h3 + p { margin-top: 6px; color: var(--ink-soft); }
+    /* Coming soon: Series 1 Bouncy emote cards. One sideways row that snaps, with dots, mouse drag and soft edges
+       (liquidity/drag-scroll.js, the same row as the card backs and the Cards page Originals): about two cards at a time on phones, four on desktop. */
+    .emotes { margin-top: 34px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); padding: 18px 14px 12px; display: grid; gap: 8px; }
+    .emotes h3 { font-size: 20px; }
+    .emotes-copy { display: grid; gap: 8px; align-content: center; }
+    .emotes-copy p { color: var(--ink-soft); max-width: 620px; }
+    .emotes-head { display: grid; gap: 18px; }
+    /* The Series 1 pack. --w sets its size; the card stands up out of the pack's open top. */
+    .s1-pack { --w: 168px; --rx: 0deg; --ry: 0deg; justify-self: center; width: var(--w); padding-top: calc(var(--w) * 0.62); perspective: 700px; }
+    .s1-tilt { position: relative; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); animation: s1-sway 7s ease-in-out infinite; }
+    .s1-pack.is-held .s1-tilt { animation-play-state: paused; }   /* the mouse leads while it is over the page; the sway comes back after */
+    @keyframes s1-sway { 0%, 100% { rotate: y -7deg; } 50% { rotate: y 7deg; } }
+    .s1-card { position: absolute; left: 9%; top: calc(var(--w) * -0.6); width: 82%; height: auto; border-radius: 8px; transform: translateZ(-8px);
+      filter: drop-shadow(0 0 14px rgba(245, 198, 107, 0.55)); animation: s1-peek 4.6s ease-in-out infinite; }
+    @keyframes s1-peek { 0%, 100% { translate: 0 0; filter: drop-shadow(0 0 10px rgba(245, 198, 107, 0.4)); } 50% { translate: 0 -8px; filter: drop-shadow(0 0 22px rgba(245, 198, 107, 0.75)); } }
+    .s1-foil { position: relative; height: calc(var(--w) * 1.36); border-radius: 6px 6px 10px 10px; overflow: hidden; transform: translateZ(8px);
+      background: linear-gradient(135deg, #8d95a5, #eef1f6 22%, #a3abb9 42%, #f7f8fb 58%, #848d9d 80%, #cfd4dd);
+      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.45); display: grid; place-items: center; }
+    /* Crimped seals at the top and bottom of the pack */
+    .s1-foil::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(90deg, rgba(40, 44, 56, 0.28) 0 2px, transparent 2px 5px) top / 100% 12px no-repeat,
+                  repeating-linear-gradient(90deg, rgba(40, 44, 56, 0.28) 0 2px, transparent 2px 5px) bottom / 100% 12px no-repeat; }
+    /* Light sweeping across the foil, as on the card reveal */
+    .s1-foil::after { content: ""; position: absolute; inset: -20%; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.75) 50%, transparent 62%);
+      transform: translateX(-120%); animation: s1-sheen 3.6s ease-in-out infinite; }
+    @keyframes s1-sheen { 0%, 30% { transform: translateX(-120%); } 70%, 100% { transform: translateX(120%); } }
+    .s1-label { position: relative; z-index: 1; width: 78%; padding: 12px 8px 10px; border-radius: 12px; background: rgba(15, 9, 30, 0.9); display: grid; justify-items: center; gap: 2px; text-align: center; color: #fff; }
+    .s1-label img { width: 40px; height: 40px; border-radius: 50%; margin-bottom: 4px; }
+    .s1-label strong { font-size: 19px; line-height: 1.1; }
+    .s1-label span { font-size: 12px; color: var(--ink-soft); }
+    .s1-label small { margin-top: 4px; font-size: 11px; color: var(--soon); }
+    @media (min-width: 640px) { .emotes-head { grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 28px; } .s1-pack { justify-self: start; } }
+    @media (min-width: 900px) { .s1-pack { --w: 190px; margin-left: 8px; } }
+    @media (prefers-reduced-motion: reduce) { .s1-tilt, .s1-card, .s1-foil::after { animation: none; } .s1-foil::after { display: none; } }
+    .emote-row { --gap: 10px; display: flex; gap: var(--gap); margin-top: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .emote-row::-webkit-scrollbar { display: none; }
+    .emote-row > img { flex: 0 0 calc((100% - var(--gap)) / 2.2); min-width: 0; height: auto; border-radius: 10px; scroll-snap-align: start; }
+    .emote-row:focus-visible { outline: 2px solid var(--soon); outline-offset: 4px; border-radius: 12px; }
+    @media (min-width: 640px) { .emote-row > img { flex-basis: calc((100% - 2 * var(--gap)) / 3); } }
+    @media (min-width: 900px) { .emotes { padding: 24px 22px 14px; } .emote-row { --gap: 16px; } .emote-row > img { flex-basis: calc((100% - 3 * var(--gap)) / 4); } }
     /* Get it on your phone */
     .phone ol { margin: 12px 0 0; padding-left: 22px; display: grid; gap: 6px; color: var(--ink-soft); }
     .phone .actions { margin-top: 16px; }
@@ -243,6 +283,41 @@
         <div class="actions reveal">
           <a class="btn" href="https://giddys.ca/collectibles">Check them out</a>
         </div>
+        <!-- Coming soon: Series 1 Bouncy emote cards, a first look at 8 of the 100. What they do in the game isn't shown yet. -->
+        <div class="emotes reveal" id="emotes">
+          <div class="emotes-head">
+            <!-- The Series 1 pack: a silver foil pack drawn in CSS with one card peeking out the top. It tilts with the mouse
+                 (or sways by itself), and a light sweeps across the foil like the card reveal. Decoration only. -->
+            <div class="s1-pack" aria-hidden="true">
+              <div class="s1-tilt">
+                <img class="s1-card" src="/media/giddys/collectibles/emotes-s1/em-0006.webp" alt="" width="750" height="1050" loading="lazy">
+                <div class="s1-foil">
+                  <div class="s1-label">
+                    <img src="/brands/ofidcrypt/media/giddys-logo.webp" alt="" width="40" height="40" loading="lazy">
+                    <strong>Series 1</strong>
+                    <span>Bouncy emote cards</span>
+                    <small>First Edition</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="emotes-copy">
+              <span class="badge badge-soon">Coming soon</span>
+              <h3>Series 1 Bouncy emote cards</h3>
+              <p>A first look at 8 of the 100 cards in Series 1, all First Edition. Boosts and gameplay modifiers are coming too, and we&rsquo;ll share what they do closer to launch.</p>
+            </div>
+          </div>
+          <div class="emote-row" data-drag-row data-dots data-edge-fade tabindex="0" aria-label="Series 1 Bouncy emote cards, 8 of 100">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0001.webp" alt="Bouncy Happy card, Hype Common, First Edition" width="750" height="1050" loading="lazy">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0002.webp" alt="Bouncy Shocked card, Hype Uncommon, First Edition" width="750" height="1050" loading="lazy">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0003.webp" alt="Bouncy Laughing card, Hype Rare, First Edition" width="750" height="1050" loading="lazy">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0004.webp" alt="Bouncy Love card, Hype Epic, First Edition" width="750" height="1050" loading="lazy">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0005.webp" alt="Bouncy Cool card, Hype Epic, First Edition" width="750" height="1050" loading="lazy">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0006.webp" alt="Bouncy Cheeky card, Hype Legendary, First Edition" width="750" height="1050" loading="lazy">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0007.webp" alt="Bouncy Grumpy card, Hype Rare, First Edition" width="750" height="1050" loading="lazy">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0008.webp" alt="Bouncy Sleepy card, Hype Common, First Edition" width="750" height="1050" loading="lazy">
+          </div>
+        </div>
       </div>
     </section>
 
@@ -426,7 +501,7 @@
   </div>
 
   <script src="/liquidity/core.js?v=2026-12-27c"></script>
-  <script src="/liquidity/drag-scroll.js"></script>
+  <script src="/liquidity/drag-scroll.js?v=2026-12-27d"></script>
   <script>
     /* Blinko page only. */
     {
@@ -436,6 +511,28 @@
         if (img.complete && img.naturalWidth) shown(img);
         else { img.addEventListener("load", () => shown(img), { once: true }); img.addEventListener("error", () => shown(img), { once: true }); }
       });
+      // The Series 1 pack leans toward the mouse; with no mouse it sways by itself (CSS). Off for reduced motion.
+      const pack = document.querySelector(".s1-pack");
+      if (pack && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        let tx = 0, ty = 0, x = 0, y = 0, frame = 0, idle = 0;
+        const step = () => {
+          x += (tx - x) * 0.12; y += (ty - y) * 0.12;
+          pack.style.setProperty("--ry", `${x.toFixed(2)}deg`);
+          pack.style.setProperty("--rx", `${y.toFixed(2)}deg`);
+          frame = Math.abs(tx - x) + Math.abs(ty - y) > 0.05 ? requestAnimationFrame(step) : 0;
+        };
+        const aim = (ry, rx) => { tx = ry; ty = rx; if (!frame) frame = requestAnimationFrame(step); };
+        addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse") return;
+          const r = pack.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > innerHeight) return;
+          const dx = (e.clientX - (r.left + r.width / 2)) / innerWidth, dy = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+          pack.classList.add("is-held");
+          aim(Math.max(-1, Math.min(1, dx * 2)) * 14, Math.max(-1, Math.min(1, dy * 2)) * -9);
+          clearTimeout(idle);
+          idle = setTimeout(() => { pack.classList.remove("is-held"); aim(0, 0); }, 2500);
+        }, { passive: true });
+      }
       // The version line comes from the game's own facts file (written at every build), so it always matches the live game.
       const out = document.getElementById("build");
       fetch("/apps/giddys-blinko/giddy-facts.json", { cache: "no-cache" })
