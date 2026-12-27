@@ -5,6 +5,7 @@
 // Sign-in for people with no wallet app is one plug-in, set in SIGN_IN below.
 
 import '../site/servers.js';   // the site's server addresses (GIDDYS_SERVERS)
+import { NETWORKS } from '../../../liquidity/wallet/network.js';   // each network's node address
 import * as walletStandard from './providers/wallet-standard.js';
 import * as injected from './providers/injected.js';
 
@@ -50,9 +51,10 @@ export const SIGN_IN = {
     returnParam: 'privy_oauth_code', // on the page's address when Google or Apple sends someone back
     // Solana calls go to the site's own node address (giddy-key-swaps /api/rpc: Helius first, the public node as backup),
     // so the sign-in wallet uses the same nodes as the servers. Live updates (a websocket) use servers.js's solanaSocket.
-    rpcUrl: `${globalThis.GIDDYS_SERVERS.swap}/api/rpc`,
+    rpcUrl: NETWORKS.main.rpc(),
     rpcSocketUrl: globalThis.GIDDYS_SERVERS.solanaSocket,
-    // Solana's test network, only for the app's test shop (no real money): its payments are sent with chain 'solana:devnet'
-    devnetRpcUrl: 'https://api.devnet.solana.com',
+    // Solana's test network, only for Demo mode (no real money): sent with chain 'solana:devnet', through the shop server's
+    // Helius devnet node. Live updates (a websocket) stay on the public devnet node; they are few.
+    devnetRpcUrl: NETWORKS.devnet.rpc(),
     devnetSocketUrl: 'wss://api.devnet.solana.com',
 };

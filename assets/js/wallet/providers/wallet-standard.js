@@ -15,7 +15,10 @@
 //   signMessage(bytes)      -> signature bytes
 //   onAccountChange(cb)     cb(address or null); returns an unsubscribe function
 
-import { CHAIN, base58 } from '../shared.js';
+import { base58 } from '../shared.js';
+import { NETWORKS } from '../../../../liquidity/wallet/network.js';
+
+const CHAIN = NETWORKS.main.chain;   // the main network: outside wallets never sign Demo mode payments
 
 export const id = 'wallet-standard';
 
@@ -43,6 +46,7 @@ function makeHandle(w) {
     return {
         name: w.name,
         icon: w.icon,
+        canSignOnly: Boolean(f['solana:signTransaction']),   // can sign without sending (ofid-wallet.js then sends it)
         source: id,
         async connect({ silent = false } = {}) {
             const out = await f['standard:connect'].connect({ silent });
@@ -61,10 +65,10 @@ function makeHandle(w) {
             });
             return base58(out.signature);
         },
-        async signTransaction(bytes) {
+        async signTransaction(bytes, chain = CHAIN) {
             const feature = f['solana:signTransaction'];
             if (!feature) throw new Error(`${w.name} cannot sign without sending`);
-            const [out] = await feature.signTransaction({ account, chain: CHAIN, transaction: bytes });
+            const [out] = await feature.signTransaction({ account, chain, transaction: bytes });
             return out.signedTransaction;
         },
         async signMessage(bytes) {

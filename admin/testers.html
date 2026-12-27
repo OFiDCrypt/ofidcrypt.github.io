@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Testers • Admin</title>
+  <!-- admin.giddys.ca/testers (Madden, Dec 27: "build your recommended master lists"): who tests, in which app and Play track, with
+       which wallet, from when and until when. It is the one list Demo mode reads (giddy-key-swaps testers/): a wallet here, until its
+       last day, gets the Demo checkout, devnet test tokens and test swaps while the test shop is on. No email or contact details are
+       kept. functions/admin/api/shop-settings checks the sign-in again. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="/players">Players</a>
+        <a href="/test-shop">Test shop</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Testers</p>
+      <h1>Testers</h1>
+      <p>Everyone testing the apps, and the wallet each one uses. This is the list Demo mode reads: while the <a href="/test-shop">test shop</a> is on, a wallet here gets the Demo checkout, devnet test tokens and test swaps, until the end of its last day (BC time). Everyone else sees the live shop.</p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <section class="admin-card">
+      <div class="admin-summary" id="summary"></div>
+      <div class="admin-table-wrap">
+        <table class="admin-table admin-edit">
+          <thead><tr><th>Name</th><th>Player</th><th>Wallet</th><th>App</th><th>Play track</th><th>Added</th><th>Last day</th><th>Note</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="admin-row"><button class="btn" type="button" id="add">Add a tester</button><a class="btn btn-ghost" href="/players#show=testers">See them on the player list</a></div>
+      <p class="admin-sub">A wallet is the Solana address the tester uses in the app or on the wallet page (they can copy it from Receive). Player links the row to their points account, so the player list marks them. Leave Last day empty to keep them on. Up to 50 testers.</p>
+    </section>
+  </main>
+
+  <div class="admin-savebar" id="savebar" hidden><span id="saveText">You have changes that aren't saved.</span><button class="btn" type="button" id="undo">Undo</button><button class="btn btn-primary" type="button" id="save">Save</button></div>
+
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Save this change?</h3>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/player-picker.js"></script>
+  <script src="/admin/testers.js"></script>
+</body>
+</html>

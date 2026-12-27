@@ -3,12 +3,13 @@
    check found) before the visitor's own wallet signs and sends it. The site's servers never send money.
 
    Steps: form -> check -> done (one shown at a time, the others hidden).
-   Network: the main network, or the public test network when the page address has ?net=devnet (SOL only),
-   for trying Send with test SOL.
+   Network: the wallet's own (network() from wallet.js, liquidity/wallet/network.js): the main network, or devnet in Demo mode,
+   where the test tokens (SOL, devnet USDC, test GIDDY) send with their devnet addresses and show no money value.
    send-transfer.js builds and checks the transfer; wallet.js wires this sheet to the page (createSendSheet).
    No libraries beyond the page's @solana/web3.js (passed in as web3). */
 
-import { NETWORKS, toRaw, fromRaw, groupAddress, readBalance, checkRecipient, buildTransfer, maxSolRaw, simulate, waitForConfirm } from './send-transfer.js';
+import { NETWORKS } from './network.js';
+import { toRaw, fromRaw, groupAddress, readBalance, checkRecipient, buildTransfer, maxSolRaw, simulate, waitForConfirm } from './send-transfer.js';
 
 const SOL_DECIMALS = 9;
 const sol = (lamports) => fromRaw(lamports, SOL_DECIMALS);
@@ -16,11 +17,11 @@ const sol = (lamports) => fromRaw(lamports, SOL_DECIMALS);
 /**
  * @param {{ root: HTMLElement, web3: object, tokens: Record<string, { mint: string, decimals: number, logo?: string, logoShape?: string }>,
  *           symbols: string[], label: (sym: string) => string, priceUsd: (sym: string) => number, money: (usd: number) => string,
- *           address: () => string|null, connect: () => void,
+ *           address: () => string|null, network: () => { name: 'main' | 'devnet', tokens: object | null }, connect: () => void,
  *           signAndSend: (tx, opts: { chain: string }) => Promise<string>, onSent?: () => void }} deps
  *   signAndSend: the visitor's wallet signs and sends (ofidWallet.signAndSendTransaction) and gives back the signature.
  */
-export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, money, address, connect, signAndSend, onSent }) {
+export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, money, address, network = () => ({ name: 'main', tokens: null }), connect, signAndSend, onSent }) {
   const $ = (id) => root.querySelector(`#${id}`);
   const el = {
     net: $('sendNet'), steps: { form: $('sendForm'), check: $('sendCheck'), done: $('sendDone') },
@@ -32,16 +33,28 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     doneText: $('sendDoneText'), doneLink: $('sendDoneLink'), doneClose: $('sendDoneClose'),
   };
 
-  const netName = new URLSearchParams(location.search).get('net') === 'devnet' ? 'devnet' : 'main';
-  const net = NETWORKS[netName];
-  const connection = new web3.Connection(net.rpc(), { commitment: 'confirmed', disableRetryOnRateLimit: true });
-  // On the test network only SOL is real (the tokens' addresses are main-network ones)
-  const list = netName === 'devnet' ? ['SOL'] : symbols;
-  el.net.hidden = netName !== 'devnet';
-  el.token.innerHTML = list.map((s) => `<option value="${s}">${label(s)}</option>`).join('');
+  // The network is the wallet's, read each time the sheet opens (useNetwork): one connection each, made the first time it's needed
+  const connections = {};
+  let netName = 'main', net = NETWORKS.main, connection = null, list = symbols, testTokens = null;
+  function useNetwork() {
+    const n = network();
+    netName = n && n.name === 'devnet' ? 'devnet' : 'main';
+    net = NETWORKS[netName];
+    connection = connections[netName] || (connections[netName] = new web3.Connection(net.rpc(), { commitment: 'confirmed', disableRetryOnRateLimit: true }));
+    testTokens = netName === 'devnet' ? n.tokens || { SOL: { mint: null, decimals: SOL_DECIMALS } } : null;
+    list = testTokens ? symbols.filter((s) => testTokens[s]) : symbols;   // Demo mode: the test tokens only
+    el.net.hidden = netName !== 'devnet';
+    el.token.innerHTML = list.map((s) => `<option value="${s}">${label(s)}</option>`).join('');
+    if (!list.includes(state.sym)) state.sym = list[0];
+  }
 
-  const state = { sym: list[0], balance: null, raw: 0n, plan: null, busy: false };
-  const token = () => (state.sym === 'SOL' ? { symbol: 'SOL', decimals: SOL_DECIMALS } : { symbol: state.sym, mint: tokens[state.sym].mint, decimals: tokens[state.sym].decimals });
+  const state = { sym: symbols[0], balance: null, raw: 0n, plan: null, busy: false };
+  // A token's address and decimals on the sheet's network (in Demo mode the test token's own)
+  const token = () => {
+    if (state.sym === 'SOL') return { symbol: 'SOL', decimals: SOL_DECIMALS };
+    const t = testTokens ? testTokens[state.sym] : tokens[state.sym];
+    return { symbol: state.sym, mint: t.mint, decimals: t.decimals };
+  };
   const say = (node, text, tone = '') => { node.textContent = text || ''; node.dataset.tone = tone; };
 
   function show(step) {
@@ -58,6 +71,7 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
 
   async function loadBalance() {
     const owner = address();
+    if (!connection) useNetwork();
     state.balance = null;
     el.have.textContent = owner ? '…' : '';
     if (!owner) return;
@@ -190,6 +204,7 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
   // ---------- open and close ----------
 
   function open(sym) {
+    if (!state.busy) useNetwork();
     if (sym && list.includes(sym)) state.sym = sym;
     el.token.value = state.sym;
     setLogo(el.logo, state.sym);

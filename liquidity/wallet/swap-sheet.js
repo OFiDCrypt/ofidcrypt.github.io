@@ -95,9 +95,13 @@ export function pairLists({ from, to, groups, open = false, sell = null, label =
 // root: the sheet element. tokens: { SYM: { mint, decimals } }. symbols: the order shown in the lists.
 // groups: [{ id, title, symbols }] in Show all's order (wallet/state.js TOKEN_GROUPS); without it, one group of symbols.
 // balanceText(sym): exact balance as decimal text, or null before one has loaded.
+// only(): the symbols a swap can use on the wallet's network, or null for all of them. In Demo mode (liquidity/wallet/network.js)
+// that is the devnet test tokens, and the swap runs on devnet (giddy-key-swaps testSwap/): the sheet then names every token
+// "test …", says the swap is a practice one with no money value, and stops a swap the test swap wallet can't pay out.
+// pool(): in Demo mode, what the test swap wallet holds, { SYM: decimal text } (null when unknown).
 // priceUsd(sym), money(usd) -> "$1.23 CAD", connected() -> bool, connect(), swap(inputMint, outputMint, raw),
-// onSwapped(result) after a swap went through.
-export function createSwapSheet({ root, tokens, symbols, groups, label, balanceText, priceUsd, money, connected, connect, swap, onSwapped }) {
+// onSwapped(result, receipt) after a swap went through; receipt: { demo, from, to, sent, got, sentValue, gotValue } as text.
+export function createSwapSheet({ root, tokens, symbols, groups, label, balanceText, only = () => null, pool = () => null, priceUsd, money, connected, connect, swap, onSwapped }) {
     const $ = (id) => root.querySelector(`#${id}`);
     const el = {
         title: $('swapH'), note: $('swapNote'), from: $('swapFrom'), to: $('swapTo'), flip: $('swapFlip'),
@@ -117,7 +121,8 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
 
     // ---------- the lists (pairLists): each side its own, headed while Show all is on ----------
     const isOpenAll = () => state.all || state.allLocked;
-    const lists = (from = state.from, to = state.to) => pairLists({ from, to, groups: GROUPS, open: isOpenAll(), sell: state.sell, label });
+    const groupsNow = () => { const o = only(); return o ? GROUPS.map((g) => ({ ...g, symbols: g.symbols.filter((s) => o.includes(s)) })).filter((g) => g.symbols.length) : GROUPS; };
+    const lists = (from = state.from, to = state.to) => pairLists({ from, to, groups: groupsNow(), open: isOpenAll(), sell: state.sell, label });
     const allowed = (from, to) => {
         const l = lists(from, to);
         return l.from.some((g) => g.symbols.includes(from)) && l.to.some((g) => g.symbols.includes(to));
@@ -184,7 +189,11 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
     }
 
     function render() {
-        const words = describePair(state.from, state.to, label);
+        const demo = Boolean(only());
+        const name = (sym) => (demo ? `test ${label(sym)}` : label(sym));   // Demo mode: every token is a test one
+        const words = demo
+            ? { title: `Swap ${name(state.from)} for ${name(state.to)}`, verb: 'Swap', note: 'A practice swap on Solana\'s test network. Test tokens have no money value.', lock: null }
+            : describePair(state.from, state.to, label);
         // The title scrolls like a ticker when Show all's switch leaves it too little room (ticker.js)
         if (el.title.textContent !== words.title) {
             el.title.replaceChildren(Object.assign(document.createElement('span'), { textContent: words.title }));
@@ -200,14 +209,15 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
 
         const max = spendable();
         const held = balanceText(state.from);
-        el.have.textContent = held === null ? '' : `You have ${rawToDecimal(decimalToRaw(held, decimals()) ?? 0n, decimals())} ${label(state.from)}`;
+        el.have.textContent = held === null ? '' : `You have ${rawToDecimal(decimalToRaw(held, decimals()) ?? 0n, decimals())} ${name(state.from)}`;
         el.range.disabled = max === 0n;
 
         const ui = Number(rawToDecimal(state.raw, decimals()));
         const usd = ui * (priceUsd(state.from) || 0);
         const toPrice = priceUsd(state.to);
-        el.worth.textContent = state.raw > 0n && priceUsd(state.from) ? money(usd) : '—';
-        el.get.textContent = state.raw > 0n && toPrice && usd ? `${formatAmount(usd / toPrice)} ${label(state.to)}` : '—';
+        el.worth.textContent = demo ? 'No money value' : state.raw > 0n && priceUsd(state.from) ? money(usd) : '—';
+        const out = state.raw > 0n && toPrice && usd ? usd / toPrice : 0;
+        el.get.textContent = out ? `${formatAmount(out)} ${name(state.to)}` : '—';
 
         if (!connected()) {
             el.go.textContent = 'Connect a wallet';
@@ -215,9 +225,17 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
             return;
         }
         const tooMuch = state.raw > max;
-        el.go.disabled = state.busy || state.raw === 0n || tooMuch;
-        el.go.textContent = state.busy ? 'Check your wallet…' : `${words.verb} ${state.raw > 0n ? `${rawToDecimal(state.raw, decimals())} ` : ''}${label(state.from)}`;
-        if (!state.busy) setMessage(tooMuch ? `That's more than you can swap${state.from === 'SOL' ? ' (a little SOL stays for fees)' : ''}.` : '');
+        // Demo mode: the test swap wallet pays out, so a swap it can't cover waits, and says why
+        const left = demo && pool() ? Number(pool()[state.to] ?? 0) : null;
+        const poolShort = left !== null && (left <= 0 || out > left);
+        el.go.disabled = state.busy || state.raw === 0n || tooMuch || poolShort;
+        el.go.textContent = state.busy ? 'Check your wallet…' : `${words.verb} ${state.raw > 0n ? `${rawToDecimal(state.raw, decimals())} ` : ''}${name(state.from)}`;
+        if (!state.busy) {
+            if (tooMuch) setMessage(`That's more than you can swap${state.from === 'SOL' ? ' (a little SOL stays for fees)' : ''}.`);
+            else if (left !== null && left <= 0) setMessage(`The test swap wallet has no ${name(state.to)} yet, so test swaps to ${name(state.to)} are paused.`, 'bad');
+            else if (poolShort) setMessage(`The test swap wallet holds ${formatAmount(left)} ${name(state.to)}, so try a smaller test swap.`, 'bad');
+            else setMessage('');
+        }
     }
 
     // The coin pictures follow the pair; a token without a logo hides its picture.
@@ -348,6 +366,24 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         }
     });
 
+    /** The done sheet's facts, as text: what was sent and what came back (the order's own amount when the router gave one) */
+    function receiptFor(result) {
+        const demo = Boolean(only());
+        const name = (sym) => (demo ? `test ${label(sym)}` : label(sym));
+        const sent = Number(rawToDecimal(state.raw, decimals()));
+        const toDecimals = tokens[state.to].decimals;
+        const estimate = sent * (priceUsd(state.from) || 0) / (priceUsd(state.to) || Infinity);
+        const got = result && result.outAmount && /^\d+$/.test(String(result.outAmount)) ? Number(rawToDecimal(BigInt(result.outAmount), toDecimals)) : estimate;
+        const value = (n, sym) => (demo ? 'No money value' : priceUsd(sym) ? money(n * priceUsd(sym)) : '');
+        return {
+            demo, from: name(state.from), to: name(state.to),
+            sent: `${rawToDecimal(state.raw, decimals())} ${name(state.from)}`,
+            got: got ? `${formatAmount(got)} ${name(state.to)}` : '',
+            rate: got && sent ? `1 ${name(state.from)} = ${formatAmount(got / sent)} ${name(state.to)}` : '',
+            sentValue: value(sent, state.from), gotValue: got ? value(got, state.to) : '',
+        };
+    }
+
     el.go.addEventListener('click', async () => {
         if (!connected()) { close(); connect(); return; }
         if (state.busy || state.raw === 0n) return;
@@ -358,7 +394,7 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
             const result = await swap(tokens[state.from].mint, tokens[state.to].mint, state.raw.toString());
             state.busy = false;
             close();
-            onSwapped(result);
+            onSwapped(result, receiptFor(result));
         } catch (err) {
             state.busy = false;
             render();
@@ -371,6 +407,12 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
     // all: opened from the main Swap button, where Show all is on and can't be turned off
     // sell: opened from a Sell button, so the left side offers only `from` while Show all is off
     function open(from = 'SOL', to = 'EXPB', { all = false, sell = false } = {}) {
+        // Demo mode: a token with no test version opens the test pair instead (the lists then hold the test tokens only)
+        const o = only();
+        if (o && !(o.includes(from) && o.includes(to))) {
+            if (!o.includes(from)) from = 'SOL';
+            to = o.includes(to) && to !== from ? to : (o.find((s) => s !== from && s === 'GIDDY') || o.find((s) => s !== from));
+        }
         state.allLocked = Boolean(all);
         state.all = false;   // a token's own Swap opens on its own lists
         state.sell = sell ? from : null;

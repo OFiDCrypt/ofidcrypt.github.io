@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 111;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 117;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -195,6 +195,9 @@
         common:   { order: 0, label: 'Common',   held: false, frame: { color: 0xffffff, lw: 1.5 }, tag: 'COMMON',     color: '#ffffff', stroke: '#2a3140', pts: '#ffffff', slam: { size: 22, from: 70,  shake: 0,     dropMs: 170 }, tagSize: 13, scale: 1,    hold: 1100, aura: null,      auraAlpha: 0,    sparkles: 0,  sparkleColor: null,     confetti: 0,  suspenseMs: 0 },
         uncommon: { order: 1, label: 'Uncommon', held: true,  frame: { color: 0xc4dcf5, lw: 2.5 }, tag: 'UNCOMMON',   color: '#cfe4ff', stroke: '#1c3552', pts: '#cfe4ff', slam: { size: 32, from: 120, shake: 0.004, dropMs: 150 }, tagSize: 16, scale: 1.2,  hold: 1500, aura: 0xa9cdf2,  auraAlpha: 0.55, sparkles: 10, sparkleColor: 0xdcecff, confetti: 0,  suspenseMs: 650 },
         rare:     { order: 2, label: 'Rare',     held: true,  frame: { color: 0xf5c542, lw: 2.5 }, tag: '\u2605 RARE! \u2605', color: '#ffd23a', stroke: '#6b3a00', pts: '#ffd23a', slam: { size: 46, from: 190, shake: 0.011, dropMs: 130 }, tagSize: 22, scale: 1.55, hold: 2600, aura: 'rainbow', auraAlpha: 0.9,  sparkles: 26, sparkleColor: null,     confetti: 60, suspenseMs: 1100 },
+        // Epic and Legendary (Dec 27, build 111): used only by the Bouncy emote cards' looks-only page for now. No card in `kinds` has them, so chests drop as before.
+        epic:      { order: 3, label: 'Epic',      held: true, frame: { color: 0xb583ff, lw: 2.5 }, tag: '\u2605 EPIC! \u2605', color: '#c08cff', stroke: '#2a0a4e', pts: '#c08cff', slam: { size: 50, from: 200, shake: 0.012, dropMs: 125 }, tagSize: 23, scale: 1.6, hold: 2800, aura: 0xb583ff, auraAlpha: 0.9, sparkles: 30, sparkleColor: 0xd9b8ff, confetti: 70, suspenseMs: 1200 },
+        legendary: { order: 4, label: 'Legendary', held: true, frame: { color: 0xffc23d, lw: 3 },   tag: '\u2605 LEGENDARY! \u2605', color: '#ffc85a', stroke: '#5a3000', pts: '#ffc85a', slam: { size: 54, from: 210, shake: 0.014, dropMs: 120 }, tagSize: 24, scale: 1.7, hold: 3200, aura: 'rainbow', auraAlpha: 1, sparkles: 40, sparkleColor: 0xfff0b8, confetti: 90, suspenseMs: 1400 },
       },
       // The collections the cards belong to, in the order the collection drawer shows them (one page each, swipe to turn).
       // Same ids as the points engine catalog's `collection` field. A new series = a row here plus its cards in `kinds`.
@@ -221,6 +224,135 @@
       walletKinds: [
         { id: 'golden-giddy', collection: 'originals', name: 'Golden Giddy', slot: 'cardGoldenGiddy', rarity: 'rare', holoY: 888, wallet: true, frame: 'gold', ticker: '$GGIDDY', underImage: 'assets/cards/originals/golden-giddy-under.webp' },
       ],
+      // Bouncy emote cards (Tokin, Dec 27: "Looks only for now", then "add all of the 100 Cards ... and just add a switch"). Series 1, First edition:
+      // all hundred in the card book, face up and marked "Coming soon". They are not in `kinds`, so chests never drop them, they are not counted
+      // in CARDS and nothing about them reaches the points engine. view/emotePage.js draws the pages; `enabled: false` is the switch that hides
+      // them all. Art: assets/cards/emotes/em-NNNN.webp (full) and assets/cards/small/emotes/ (half), loaded only when a page is opened.
+      // How each series would be shared out once cards can drop is set on the hidden control panel (cards-admin/), on that device only for now.
+      emotes: {
+        enabled: true,
+        collection: { id: 'bouncy', name: 'Bouncy emotes' },
+        series: 'S1', total: 100, perPage: 6,
+        // tile label colours, matching the cards' own rarity borders (silver, green, blue, purple, gold)
+        colors: { common: '#d9dce6', uncommon: '#82de96', rare: '#78beff', epic: '#c08cff', legendary: '#ffcd5a' },
+        // the hundred cards, in number order: [number, rarity, colour, material, emotion, finish] (from the approved First edition list)
+        s1: [
+          [1, 'common', 'Blue', 'Rubber', 'Happy', 'Plain'],
+          [2, 'uncommon', 'Green', 'Jelly', 'Shocked', 'Plain'],
+          [3, 'rare', 'Red', 'Glitter', 'Laughing', 'Plain'],
+          [4, 'epic', 'Pink', 'Jelly', 'Love', 'Holo'],
+          [5, 'epic', 'Teal', 'Chrome', 'Cool', 'Holo'],
+          [6, 'legendary', 'Purple', 'Galaxy', 'Cheeky', 'Gold foil'],
+          [7, 'rare', 'Orange', 'Neon', 'Grumpy', 'Plain'],
+          [8, 'common', 'Yellow', 'Rubber', 'Sleepy', 'Plain'],
+          [9, 'common', 'Green', 'Rubber', 'Shocked', 'Plain'],
+          [10, 'common', 'Purple', 'Rubber', 'Cheeky', 'Plain'],
+          [11, 'common', 'Orange', 'Rubber', 'Laughing', 'Plain'],
+          [12, 'common', 'Blue', 'Rubber', 'Cheeky', 'Plain'],
+          [13, 'common', 'Yellow', 'Rubber', 'Grumpy', 'Plain'],
+          [14, 'common', 'Blue', 'Rubber', 'Sleepy', 'Plain'],
+          [15, 'epic', 'Yellow', 'Jelly', 'Shocked', 'Holo'],
+          [16, 'common', 'Purple', 'Rubber', 'Love', 'Plain'],
+          [17, 'common', 'Red', 'Rubber', 'Sleepy', 'Plain'],
+          [18, 'common', 'Green', 'Rubber', 'Cheeky', 'Plain'],
+          [19, 'common', 'Yellow', 'Rubber', 'Cheeky', 'Plain'],
+          [20, 'uncommon', 'Purple', 'Jelly', 'Cool', 'Plain'],
+          [21, 'common', 'Pink', 'Rubber', 'Sleepy', 'Plain'],
+          [22, 'rare', 'Teal', 'Glitter', 'Love', 'Plain'],
+          [23, 'rare', 'Teal', 'Neon', 'Laughing', 'Plain'],
+          [24, 'uncommon', 'Yellow', 'Jelly', 'Cool', 'Plain'],
+          [25, 'uncommon', 'Red', 'Jelly', 'Love', 'Plain'],
+          [26, 'common', 'Orange', 'Rubber', 'Shocked', 'Plain'],
+          [27, 'uncommon', 'Purple', 'Jelly', 'Cheeky', 'Plain'],
+          [28, 'common', 'Purple', 'Rubber', 'Shocked', 'Plain'],
+          [29, 'common', 'Orange', 'Rubber', 'Cheeky', 'Plain'],
+          [30, 'uncommon', 'Yellow', 'Jelly', 'Sleepy', 'Plain'],
+          [31, 'common', 'Red', 'Rubber', 'Grumpy', 'Plain'],
+          [32, 'common', 'Blue', 'Rubber', 'Cool', 'Plain'],
+          [33, 'common', 'Orange', 'Rubber', 'Cool', 'Plain'],
+          [34, 'uncommon', 'Yellow', 'Jelly', 'Happy', 'Plain'],
+          [35, 'uncommon', 'Blue', 'Jelly', 'Sleepy', 'Plain'],
+          [36, 'uncommon', 'Red', 'Jelly', 'Cheeky', 'Plain'],
+          [37, 'rare', 'Yellow', 'Glitter', 'Sleepy', 'Plain'],
+          [38, 'common', 'Blue', 'Rubber', 'Shocked', 'Plain'],
+          [39, 'common', 'Teal', 'Rubber', 'Cheeky', 'Plain'],
+          [40, 'common', 'Pink', 'Rubber', 'Grumpy', 'Plain'],
+          [41, 'common', 'Green', 'Rubber', 'Cool', 'Plain'],
+          [42, 'uncommon', 'Teal', 'Jelly', 'Laughing', 'Plain'],
+          [43, 'uncommon', 'Green', 'Jelly', 'Sleepy', 'Plain'],
+          [44, 'common', 'Green', 'Rubber', 'Grumpy', 'Plain'],
+          [45, 'common', 'Teal', 'Rubber', 'Grumpy', 'Plain'],
+          [46, 'uncommon', 'Teal', 'Jelly', 'Shocked', 'Plain'],
+          [47, 'common', 'Green', 'Rubber', 'Sleepy', 'Plain'],
+          [48, 'uncommon', 'Purple', 'Jelly', 'Laughing', 'Plain'],
+          [49, 'uncommon', 'Blue', 'Jelly', 'Happy', 'Plain'],
+          [50, 'common', 'Teal', 'Rubber', 'Cool', 'Plain'],
+          [51, 'uncommon', 'Pink', 'Jelly', 'Cool', 'Plain'],
+          [52, 'uncommon', 'Blue', 'Jelly', 'Laughing', 'Plain'],
+          [53, 'uncommon', 'Green', 'Jelly', 'Cool', 'Plain'],
+          [54, 'common', 'Purple', 'Rubber', 'Laughing', 'Plain'],
+          [55, 'common', 'Yellow', 'Rubber', 'Shocked', 'Plain'],
+          [56, 'common', 'Red', 'Rubber', 'Cheeky', 'Plain'],
+          [57, 'common', 'Yellow', 'Rubber', 'Love', 'Plain'],
+          [58, 'common', 'Purple', 'Rubber', 'Happy', 'Plain'],
+          [59, 'common', 'Pink', 'Rubber', 'Cool', 'Plain'],
+          [60, 'common', 'Green', 'Rubber', 'Happy', 'Plain'],
+          [61, 'common', 'Yellow', 'Rubber', 'Laughing', 'Plain'],
+          [62, 'common', 'Orange', 'Rubber', 'Happy', 'Plain'],
+          [63, 'common', 'Teal', 'Rubber', 'Love', 'Plain'],
+          [64, 'rare', 'Green', 'Neon', 'Sleepy', 'Plain'],
+          [65, 'epic', 'Yellow', 'Glitter', 'Cool', 'Holo'],
+          [66, 'common', 'Teal', 'Rubber', 'Laughing', 'Plain'],
+          [67, 'common', 'Pink', 'Rubber', 'Love', 'Plain'],
+          [68, 'common', 'Orange', 'Rubber', 'Love', 'Plain'],
+          [69, 'common', 'Purple', 'Rubber', 'Grumpy', 'Plain'],
+          [70, 'rare', 'Green', 'Neon', 'Happy', 'Plain'],
+          [71, 'common', 'Green', 'Rubber', 'Laughing', 'Plain'],
+          [72, 'uncommon', 'Orange', 'Jelly', 'Cheeky', 'Plain'],
+          [73, 'common', 'Orange', 'Rubber', 'Sleepy', 'Plain'],
+          [74, 'common', 'Pink', 'Rubber', 'Shocked', 'Plain'],
+          [75, 'common', 'Yellow', 'Rubber', 'Happy', 'Plain'],
+          [76, 'common', 'Red', 'Rubber', 'Cool', 'Plain'],
+          [77, 'common', 'Teal', 'Rubber', 'Sleepy', 'Plain'],
+          [78, 'uncommon', 'Green', 'Jelly', 'Grumpy', 'Plain'],
+          [79, 'common', 'Blue', 'Rubber', 'Laughing', 'Plain'],
+          [80, 'rare', 'Yellow', 'Neon', 'Cheeky', 'Plain'],
+          [81, 'uncommon', 'Yellow', 'Jelly', 'Grumpy', 'Plain'],
+          [82, 'uncommon', 'Blue', 'Jelly', 'Grumpy', 'Plain'],
+          [83, 'uncommon', 'Orange', 'Jelly', 'Love', 'Plain'],
+          [84, 'common', 'Purple', 'Rubber', 'Sleepy', 'Plain'],
+          [85, 'common', 'Orange', 'Rubber', 'Grumpy', 'Plain'],
+          [86, 'common', 'Red', 'Rubber', 'Happy', 'Plain'],
+          [87, 'uncommon', 'Teal', 'Jelly', 'Cheeky', 'Plain'],
+          [88, 'common', 'Yellow', 'Rubber', 'Cool', 'Plain'],
+          [89, 'uncommon', 'Orange', 'Jelly', 'Laughing', 'Plain'],
+          [90, 'rare', 'Green', 'Glitter', 'Shocked', 'Plain'],
+          [91, 'common', 'Pink', 'Rubber', 'Cheeky', 'Plain'],
+          [92, 'common', 'Teal', 'Rubber', 'Happy', 'Plain'],
+          [93, 'common', 'Red', 'Rubber', 'Laughing', 'Plain'],
+          [94, 'common', 'Teal', 'Rubber', 'Shocked', 'Plain'],
+          [95, 'common', 'Red', 'Rubber', 'Love', 'Plain'],
+          [96, 'uncommon', 'Yellow', 'Jelly', 'Love', 'Plain'],
+          [97, 'rare', 'Pink', 'Glitter', 'Shocked', 'Plain'],
+          [98, 'common', 'Green', 'Rubber', 'Love', 'Plain'],
+          [99, 'common', 'Pink', 'Rubber', 'Laughing', 'Plain'],
+          [100, 'common', 'Blue', 'Rubber', 'Love', 'Plain'],
+        ],
+      },
+      // Boost cards (Tokin, Dec 27: "And the boost cards"): the five final power-up cards on a looks-only page of their own, "Coming soon".
+      // No effects, nothing counted, never dropped. `enabled: false` hides the page. Art: assets/cards/boosts/ and assets/cards/small/boosts/.
+      boosts: {
+        enabled: true,
+        collection: { id: 'boosts', name: 'Boost cards' },
+        color: '#ff9a3c',
+        kinds: [
+          { id: 'boost-hot-streak', name: 'Hot Streak', slot: 'cardBoostHotStreak', holoY: 888 },
+          { id: 'boost-magnet-hands', name: 'Magnet Hands', slot: 'cardBoostMagnetHands', holoY: 888 },
+          { id: 'boost-spike-shield', name: 'Spike Shield', slot: 'cardBoostSpikeShield', holoY: 888 },
+          { id: 'boost-slow-spin', name: 'Slow Spin', slot: 'cardBoostSlowSpin', holoY: 888 },
+          { id: 'boost-coin-rush', name: 'Coin Rush', slot: 'cardBoostCoinRush', holoY: 888 },
+        ],
+      },
     },
 
     // The player on the home screen until real accounts exist: this picture and name (a host that passes a profile name keeps its own name).
@@ -410,6 +542,13 @@
     cardHeroGrampa: 'assets/cards/heroes/grampa.webp',
     cardHeroTokin: 'assets/cards/heroes/tokin.webp',
     cardGoldenGiddy: 'assets/cards/originals/golden-giddy.webp',
+    // the hundred Bouncy emote cards (cardEmote0001 ... cardEmote0100) and the five boost cards
+    ...Object.fromEntries(Array.from({ length: 100 }, (_, i) => { const n = String(i + 1).padStart(4, '0'); return [`cardEmote${n}`, `assets/cards/emotes/em-${n}.webp`]; })),
+    cardBoostHotStreak: 'assets/cards/boosts/hot-streak.webp',
+    cardBoostMagnetHands: 'assets/cards/boosts/magnet-hands.webp',
+    cardBoostSpikeShield: 'assets/cards/boosts/spike-shield.webp',
+    cardBoostSlowSpin: 'assets/cards/boosts/slow-spin.webp',
+    cardBoostCoinRush: 'assets/cards/boosts/coin-rush.webp',
     cardBack: 'assets/cards/back.webp',
     sheep: 'assets/sheep/sheep.webp',
     ironSheep: 'assets/sheep/iron_sheep.webp',
@@ -429,6 +568,16 @@
   })();
   GB.CONFIG.card.kinds.forEach(k => { k.points = k.power + k.defense; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
   (GB.CONFIG.card.walletKinds || []).forEach(k => { k.points = 0; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
+  // The emote cards' kinds, built from their rows (number order); boost cards are kinds already. Neither has points: looks only.
+  (() => {
+    const e = GB.CONFIG.card.emotes, b = GB.CONFIG.card.boosts;
+    if (e && e.s1) e.kinds = e.s1.map(([num, rarity, colour, material, emotion, finish]) => {
+      const n = String(num).padStart(4, '0');
+      return { id: `emote-${n}`, num, name: `${colour} ${emotion}`, slot: `cardEmote${n}`, series: e.series, rarity, colour, material, emotion, finish, holoY: 888 };
+    });
+    ((e && e.kinds) || []).forEach(k => { k.points = 0; k.emote = true; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
+    ((b && b.kinds) || []).forEach(k => { k.points = 0; k.boost = true; k.rarity = 'common'; k.rarityLabel = 'Boost'; });
+  })();
 
   // The theme store's ids. storeId: a tile's id (its own `theme`, else collection/item). The app looks by id and back: 'blinko/legacy' is
   // Blinko's own look ('legacy'), 'trip-sheet/liquidity' is Trip Sheet's ('liquidity'). lookOf(id) is null for anything that is not an app look.

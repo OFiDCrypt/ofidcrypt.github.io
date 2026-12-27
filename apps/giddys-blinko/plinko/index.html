@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blinko Plinko bonus round (test)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0616">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
+<link rel="stylesheet" href="plinko.css">
+</head>
+<body>
+<!--
+  PLINKO BONUS ROUND, TEST VERSION (Tokin, Dec 27: "Build a test version"). A plug-in page like the level builder: not linked from the game,
+  kept out of search, and removing this plinko/ folder removes it. It has its own ball physics (js/physics.js), so the game's src/sim/ and
+  its replays are untouched. Prizes are shown, nothing is counted: no card, coin or point goes to the game or the points engine.
+-->
+<div class="pk-app">
+  <header class="pk-top">
+    <div class="pk-title"><span class="pk-mark">LQ</span><div><strong>Plinko bonus round</strong><small>Test version · prizes are shown, nothing is counted</small></div></div>
+  </header>
+  <main class="pk-main">
+    <section class="pk-stage">
+      <div class="pk-canvas-wrap"><canvas id="board" class="pk-board" aria-label="Plinko board"></canvas></div>
+      <div class="pk-bar">
+        <span id="balls" class="pk-balls"></span>
+        <button class="pk-btn pk-primary" id="again" hidden>Play again</button>
+      </div>
+      <p class="pk-hint">Tap anywhere above the pegs to drop a ball.</p>
+    </section>
+    <aside class="pk-side">
+      <div class="pk-card">
+        <h2>This round</h2>
+        <ol id="won" class="pk-won"><li class="pk-muted">No drops yet.</li></ol>
+      </div>
+      <div class="pk-card">
+        <h2>Prize table</h2>
+        <p class="pk-muted pk-small">How often each tier comes up, wherever the ball is dropped. Change a number to try it. Saved on this device only.</p>
+        <div id="odds"></div>
+        <p class="pk-muted pk-small pk-gap">Inside a tier, the prize is picked by these shares.</p>
+        <div id="table"></div>
+        <button class="pk-link" id="reset">Reset the table</button>
+      </div>
+      <div class="pk-card">
+        <h2>Odds check</h2>
+        <p class="pk-muted pk-small">Drops 1,000 balls from all across the top and counts where they land, next to the table's odds.</p>
+        <button class="pk-btn" id="sim">Drop 1,000 test balls</button>
+        <div id="simout"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+<script src="../src/config.js"></script>
+<script src="../cards-admin/js/distribution.js"></script>
+<script src="js/table.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1450,13 +1450,76 @@ test('card collection pages: one per collection, in order, every card on exactly
   assert.deepEqual(pages.map(p => [p.id, p.kinds.map(k => k.id)]), [
     ['challengers', ['bahbreh', 'armoured', 'laine']],
     ['heroes', ['hero-giddy', 'hero-buster', 'hero-rex', 'hero-grampa', 'hero-tokin-junior']],
+    ...Array.from({ length: 17 }, (_, i) => ['bouncy', Array.from({ length: Math.min(6, 100 - i * 6) }, (_, j) => `emote-${String(i * 6 + j + 1).padStart(4, '0')}`)]),   // looks only (view/emotePage.js)
+    ['boosts', ['boost-hot-streak', 'boost-magnet-hands', 'boost-spike-shield', 'boost-slow-spin', 'boost-coin-rush']],
   ]);
-  assert.equal(pages.reduce((n, p) => n + p.kinds.length, 0), GB.CONFIG.card.kinds.length);
+  assert.equal(pages.filter(p => !p.looksOnly).reduce((n, p) => n + p.kinds.length, 0), GB.CONFIG.card.kinds.length);
   GB.CONFIG.card.kinds.forEach(k => assert.ok(fs.existsSync(path.join(__dirname, '..', GB.sharedImages[k.slot])), `${k.id} has its art`));
   const { scene } = setup();
   scene.cardBook.show(scene.theme, { 'hero-rex': 1 }, { 'hero-rex': 1 });
   assert.equal(scene.cardBook.page, 1, 'the collection opens on the page with a new card');
   scene.cardBook.hide();
+});
+
+test('a looks-only page loads its pictures only when opened, shows the card backs first, then fades the faces in', () => {
+  const { scene } = setup();
+  const book = scene.cardBook;
+  assert.ok(!(scene.loadedPaths || []).some(p => /cards\/small\/(emotes|boosts)\//.test(p)), 'nothing of theirs loads at start');
+  book.show(scene.theme, {}, {});
+  book.page = book.pages.findIndex(p => p.looksOnly && p.part === 4);
+  const before = mock.created.length;
+  book.show(scene.theme, {}, {});
+  const loaded = (scene.loadedPaths || []).filter(p => /cards\/small\/emotes\//.test(p));
+  assert.deepEqual(loaded, ['0019', '0020', '0021', '0022', '0023', '0024'].map(n => `assets/cards/small/emotes/em-${n}.webp`), 'just this page\'s six');
+  assert.ok(book.strips.length >= 6, 'every face gets its holo light pass');
+  book.hide();
+});
+
+test('with more pages than dots fit, the book shows a page number', () => {
+  const { scene } = setup();
+  const book = scene.cardBook;
+  book.show(scene.theme, {}, {});
+  const before = mock.created.length;
+  book.turn(1);
+  const texts = mock.created.slice(before).filter(o => typeof o.text === 'string').map(o => o.text);
+  assert.ok(texts.includes(`2 / ${book.pages.length}`), 'page 2 of all of them');
+  book.hide();
+});
+
+test('the boost page shows the five boost cards face up, coming soon, and one opens large', () => {
+  const { scene } = setup();
+  const book = scene.cardBook;
+  book.show(scene.theme, {}, {});
+  book.page = book.pages.findIndex(p => p.boosts);
+  const before = mock.created.length;
+  book.show(scene.theme, {}, {});
+  const texts = mock.created.slice(before).filter(o => typeof o.text === 'string').map(o => o.text);
+  assert.ok(texts.includes('Hot Streak') && texts.includes('Coin Rush'));
+  assert.ok(texts.some(t => /Boost  \u00b7  coming soon/.test(t)));
+  const run = scene.tweens.add; scene.tweens.add = () => ({ stop() {} });
+  book.openViewer(book.pages[book.page].kinds[0], 1, null);
+  assert.match(book.viewer.info.text, /Boost card  \u00b7  Coming soon/);
+  scene.tweens.add = run;
+  book.hide();
+});
+
+test('the Bouncy emote page shows six cards face up, marked coming soon, and a tap opens one large', () => {
+  const { scene } = setup();
+  const book = scene.cardBook;
+  book.show(scene.theme, {}, {});
+  book.page = book.pages.findIndex(p => p.looksOnly);
+  const before = mock.created.length;
+  book.show(scene.theme, {}, {});
+  const texts = mock.created.slice(before).filter(o => typeof o.text === 'string').map(o => o.text);
+  assert.ok(texts.some(t => /coming soon/.test(t)), 'the count line says coming soon');
+  assert.ok(texts.some(t => /Legendary  \u00b7  #0006/.test(t)), 'each tile names its rarity and number');
+  assert.ok(!texts.includes('Not found yet'), 'no locked tiles on the looks-only page');
+  const run = scene.tweens.add; scene.tweens.add = () => ({ stop() {} });   // hold the viewer's animations (they would run it straight to closed)
+  book.openViewer(book.pages[book.page].kinds[0], 1, null);
+  assert.ok(book.viewer, 'a card opens large');
+  assert.match(book.viewer.info.text, /Rubber  \u00b7  Happy  \u00b7  S1  \u00b7  Coming soon/, 'its line names material, emotion and series');
+  scene.tweens.add = run;
+  book.hide();
 });
 
 // ---- the sync note under the home numbers (core/syncNote.js) ----

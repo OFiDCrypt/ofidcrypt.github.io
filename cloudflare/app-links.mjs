@@ -1,4 +1,4 @@
-// Files the phone apps need on a website domain: Android's App Link statement and the sign-in return page.
+// Files the phone apps need on a website domain: Android's App Link statement, the sign-in return page and the app's card page.
 //
 // Android only lets an app open web links on a domain that says so in https://<domain>/.well-known/assetlinks.json,
 // and a sign-in that leaves the app (Google refuses to sign in inside an app's own web view) comes back through a page
@@ -14,6 +14,9 @@ export const APP_LINK_FILES = {
     // Privy needs the address exactly as its dashboard lists it (no closing slash); the slash form is served too.
     '/app-signin': '/apps/giddys-shop/site/app-signin/',
     '/app-signin/': '/apps/giddys-shop/site/app-signin/',
+    // The app's card step, paid in a browser tab (Google Pay won't run in the app's own web view)
+    '/app-pay': '/apps/giddys-shop/site/app-pay/',
+    '/app-pay/': '/apps/giddys-shop/site/app-pay/',
   },
 };
 

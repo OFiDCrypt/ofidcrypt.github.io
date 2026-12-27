@@ -18,7 +18,7 @@ import { SPLIT_TOKENS, setTotalCurrency, showSplit, showTotal, totalState } from
 import { closePartnerSheet, showCurrencyPartner } from '../../../liquidity/wallet/partners.js'; // partner offers (Get KOHO)
 import { showWalletAddress, showGetStarted } from '../../../liquidity/wallet/address-pill.js'; // Get started <-> the wallet address, in one spot
 import { state, LIST_TOKENS, TOKEN_GROUPS, WALLET_TOKENS, tokenLabel } from './wallet/state.js';
-import { loadBalances } from '../../../liquidity/wallet/balance-source.js'; // main network, or devnet test tokens while the test shop is on
+import { loadBalances } from '../../../liquidity/wallet/network.js'; // the wallet's network: the main network, or devnet in Demo mode
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, getConversionRate, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
 import { buyFromExchange, buyToken, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
 window.connectedWallet = null;   // read by other page scripts
@@ -180,6 +180,10 @@ window.addEventListener('load', async () => {
 // ====================== CENTRALIZED WALLET STATE + CLEAR LOGIC ======================
 function clearBalancesOnDisconnect() {
     state.latestBalances = {};
+    state.network = 'main';
+    state.netTokens = null;
+    state.netPool = null;
+    state.netCadPrices = null;
 
     WALLET_TOKENS.forEach(sym => {
         const qtyEl = document.getElementById(`qty-${sym}`);
@@ -513,14 +517,11 @@ async function fetchTokenPrices() {
 }
 
 // ====================== BALANCES ======================
+/** Reads the wallet's balances and draws them. One reading at a time: a call that comes while one runs (the price refresh,
+    pull to refresh, after a send) asks for one more reading when it ends, so readings never stack up on the node. */
 async function updateWalletBalances(isSilent = false) {
-    // FIX: If isSilent is true, we allow it to bypass the 'state.isUpdating' lock 
-    // to ensure the price-refresh data is applied.
     if (!state.connectedWallet) return;
-    if (state.isUpdating && !isSilent) {
-        console.warn("⚠️ [Balances] Update skipped: already in progress.");
-        return;
-    }
+    if (state.isUpdating) { state.balancesAgain = true; return; }
 
     // The spinner, only when no balance shows yet and this isn't a quiet refresh
     if (!isSilent && totalState() !== 'value') showTotal('loading');
@@ -531,7 +532,7 @@ async function updateWalletBalances(isSilent = false) {
 
     try {
         console.log(`🔄 [Balances] Fetching balances for: ${state.connectedWallet}`);
-        const { balances, cadPrices } = await loadBalances(state.connectedWallet, getApiUrl(`/api/balances/${state.connectedWallet}?exact=1`));
+        const { balances, cadPrices, network, pool } = await loadBalances(state.connectedWallet, getApiUrl(`/api/balances/${state.connectedWallet}?exact=1`));
 
         if (state.lastFetchWallet !== fetchId) {
             console.warn("⚠️ [Balances] Wallet switched during fetch, discarding result.");
@@ -557,6 +558,10 @@ async function updateWalletBalances(isSilent = false) {
             totalValueUSD += usdValue;
         });
 
+        state.network = network.name;
+        state.netTokens = network.tokens;
+        state.netPool = pool;
+        state.netCadPrices = cadPrices;
         showTotal('value', money(totalValueUSD));
         drawSplit(usdBySymbol);
         state.swapSheet?.refresh();
@@ -566,6 +571,7 @@ async function updateWalletBalances(isSilent = false) {
         if (!isSilent) updateStatus("Failed to load balances");
     } finally {
         state.isUpdating = false;
+        if (state.balancesAgain) { state.balancesAgain = false; updateWalletBalances(true); }
     }
 }
 
@@ -724,8 +730,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isWalletPage) {
         fetchExchangeRates();
         fetchTokenPrices();
-        setInterval(fetchTokenPrices, 15000);
-        setInterval(() => { if (state.connectedWallet) updateWalletBalances(); }, 25000);
+        setInterval(fetchTokenPrices, 15000);   // each price refresh reads the balances too, so they need no timer of their own
         initPullToRefresh();
 
         setTimeout(() => {
@@ -797,13 +802,15 @@ state.swapSheet = createSwapSheet({
     groups: TOKEN_GROUPS,
     label: tokenLabel,
     balanceText: (sym) => (state.connectedWallet && sym in state.latestBalances ? state.latestBalances[sym] : null),
-    priceUsd: (sym) => state.latestPrices[sym] || 0,
+    only: () => (state.netTokens ? Object.keys(state.netTokens) : null),   // Demo mode: the devnet test tokens only (liquidity/wallet/network.js)
+    pool: () => state.netPool,                                               // Demo mode: what the test swap wallet can pay out
+    priceUsd: (sym) => (state.netCadPrices && state.netCadPrices[sym] != null ? state.netCadPrices[sym] / (getConversionRate('CAD') || 1) : state.latestPrices[sym] || 0),
     money: (usd) => `${money(usd)} ${currentCurrency}`,
     connected: () => Boolean(state.connectedWallet),
     connect: () => connectWallet(),
     swap: (inputMint, outputMint, raw) => window.performSwap(inputMint, outputMint, raw),
-    onSwapped: (result) => {
-        showTxSuccess(result);
+    onSwapped: (result, receipt) => {
+        showTxSuccess(result, receipt);
         setTimeout(() => { if (state.connectedWallet) updateWalletBalances(); }, 2500);
     },
 });
@@ -819,6 +826,7 @@ state.sendSheet = createSendSheet({
     priceUsd: (sym) => state.latestPrices[sym] || 0,
     money: (usd) => `${money(usd)} ${currentCurrency}`,
     address: () => state.connectedWallet,
+    network: () => ({ name: state.network, tokens: state.netTokens }),   // Demo mode: test tokens on devnet
     connect: () => connectWallet(),
     signAndSend: (tx, opts) => ofidWallet.signAndSendTransaction(tx, opts),
     onSent: () => setTimeout(() => { if (state.connectedWallet) updateWalletBalances(); }, 2500),

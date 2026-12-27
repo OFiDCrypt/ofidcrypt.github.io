@@ -523,7 +523,7 @@ Both drawers (left: Account, leaderboard, theme store, help; right: Settings) no
 ## CARDS opens on a tap (build 51, Dec 20, 2026)
 Tokin: "People don't like and can't reach it" / "Same animation just tap not slide". `GB.SlideButton.tapOpen()`: a tap anywhere on the CARDS button (track, words or knob; on release, only if the finger stayed within 10 screen pixels) slides the knob to the end by itself, then `slideOpen()` runs as before (latch, door, knob locked while the collection is open). Dragging still works. The "nudge" hint on a tap is gone. A swipe that starts on the button still never changes the character (`covers()`).
 
-## Offline polish (side branch `blinko-offline-polish`, next build, not live, Dec 23, 2026)
+## Offline polish (build 88, Dec 23, 2026)
 
 Tokin's ask: clearer offline screens. All in the points host and three small hooks; no engine values, sim, levels or scoring changed (GB.VERSION stays).
 
@@ -534,7 +534,50 @@ Tokin's ask: clearer offline screens. All in the points host and three small hoo
 - **Leaderboard:** each board's last answer is kept (`boards`); offline it shows marked "Offline · Last synced 4:20 PM" with a line that places may have changed. A board never loaded on the phone still says it is offline.
 - Tests: tests/engineHost.test.js (7 new) and tests/scene.test.js (whenHome).
 
-## Offline, part 2 (side branch `blinko-offline-four`, next build, not live, Dec 26, 2026)
+## Bouncy emote cards: a first look (build 111)
+
+Tokin's call (Dec 27): "Looks only for now". The card book gets a last page, **Bouncy emotes**, with six of the hundred Series 1 cards shown face up and marked "Coming soon" (one per rarity, plus a second Rare). Tap one to see it large; its line names the material, emotion and series.
+
+- Nothing to collect yet: the cards are not in `CONFIG.card.kinds`, so chests never drop them, CARDS does not count them and nothing reaches the points engine. Earning them, packs, equipping one as your ball, power-ups and Plinko all wait on the points side.
+- Data: `CONFIG.card.emotes` in `src/config.js` (`enabled`, the six cards, label colours that match each card's rarity border). Art: `assets/cards/emotes/` (750 x 1050) and `assets/cards/small/emotes/` (375 x 525), from the approved HD masters.
+- The rarity table gains **Epic** and **Legendary** rows, used only by these cards; every chest card keeps Common, Uncommon or Rare.
+- Code: `src/view/emotePage.js` (the page's few helpers); the card book, the card viewer and the art loader call it when it is loaded. To remove: set `enabled: false`, or delete that file, its script tag, the `emotes` block and the two art folders.
+
+## Plinko bonus round: a test version (build 112)
+
+A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level builder: kept out of search (`noindex`), not linked from the game, and not part of the store apps. Removing the `plinko/` folder and `tests/plinko.test.js` removes it; `enabled: false` in `plinko/js/table.js` shows a "turned off" note instead.
+
+- **The board as drawn (asset sheets page 20):** 12 rows of pegs, 13 cups, rare prizes at both edges, good next to them, small and empty cups alternating in the middle. Three balls a round; tap above the pegs to drop one from the glowing bar.
+- **Its own physics** (`plinko/js/physics.js`): a fixed-step, seeded ball-and-peg model, so the same seed and drop spot always land in the same cup. It does not use or change `src/sim/`, so normal rounds and their replays are untouched. Tuned so test drops land close to a fair board (rare about 1%, good about 3%, small and empty about half each).
+- **The prize table** (`plinko/js/table.js`, asset sheets page 21): each cup is a tier, and the prize inside a tier is picked by its share. The shares can be changed on the page (kept on that device only), and "Drop 1,000 test balls" shows where balls land next to a fair board's odds.
+- **Nothing is counted:** prizes are only shown. No card, coin or point goes to the game, the account or the points engine. In the real round, who owns the prize table and daily caps (the points engine?) is still an open question.
+
+**Build 113 changes (Tokin's feedback on 112):**
+- **Tap anywhere across the top** to drop. Half-round bumpers on both walls stop a ball sliding down a wall untouched.
+- **Livelier, less predictable bounces, odds set by the table:** the table picks the cup first from the round's seed (`odds` in `table.js`, a fair board's odds by default, tunable on the page), then every peg sends the ball about half a cup left or right with random strength, hops, big kicks and spin, leaning toward its cup only as much as the rows left need. Every path differs, the ball lands in the picked cup (780 of 780 in the tests), and the odds are the same wherever the player taps. The points engine could check a prize from the seed and table alone.
+- **No bouncy-ball pictures** in the 10-point cups; that prize is now just "10 points".
+- **No blue flash** when the screen is tapped (tap highlight turned off on the page).
+
+**Build 114 changes (Tokin's feedback on 113):** springier bounces with a slight rebound off every peg, a little slower to build anticipation (a drop now takes about 3 seconds), and much wider sideways movement: each peg sends the ball one to about four half-cups sideways and it often keeps going the same way, so paths sweep across the board (about 50% wider on average). The ball still lands in the cup the table picked.
+
+## All 100 Bouncy emote cards, the boost cards and a card distribution panel (build 115)
+
+Tokin (Dec 27): "add all of the 100 Cards into the game and just add a switch and control panel to control series distribution", "Build part 1", "And the boost cards". Looks only: nothing drops, counts or reaches the points engine.
+
+- **Card book:** all 100 Series 1, First edition cards (rows in `CONFIG.card.emotes.s1`, in number order), six to a page (17 pages), then a **Boost cards** page with the five power-up cards (`CONFIG.card.boosts`). Face up, "Coming soon". With more pages than dots fit, the book shows a page number.
+- **Switches:** `CONFIG.card.emotes.enabled` and `CONFIG.card.boosts.enabled` hide each set; both off leaves the book as before.
+- **Pictures:** looks-only cards' half-size art is no longer loaded at start (`GB.CardArt.startFronts`). A page loads its own six when it opens, showing the card backs first and fading the faces in. Full size loads only when a card is opened. Art: `assets/cards/emotes/`, `assets/cards/boosts/` and their `small/` copies (about 12 MB in all; the next store app build carries them too).
+- **Control panel (test):** hidden page `cards-admin/` (noindex, not linked). Per series: in the mix or not, a share for each rarity (starts with every card equally likely), and which sources it may come from (chests in rounds, Plinko rare cup, packs). Boost cards: in the mix, share of all pulls, sources. "Pull 1,000" previews what comes out. Settings stay on that device (`localStorage`) and change nothing in the game; "Settings as data" shows what the points engine would need later. Logic in `cards-admin/js/distribution.js`.
+- **Plinko:** the rare cup's "A card" shows which card the panel's settings would give from the Plinko source (falls back to "A card").
+- **Not in 115 (needs Tokin's decisions):** drops in real rounds (src/sim and a new GB.VERSION the engine pins), a panel that changes drops for every player (the points engine), saving cards to accounts, the home screen card count.
+
+## Card finish: even rims and clean strip ends (build 116)
+
+Tokin (Dec 27): "because they're collectibles they have to be perfect and uniform", then "Redraw all cards". Pictures only; no code or rule changes.
+- **Emote and boost cards:** the foil strip under the Material/Emotion (or Catches/Rounds) sticker now ends in the sticker's own shape, with the same width of foil all round it, corners included. Drawn that way at source (the card renderer's strip is the sticker grown by an even rim), and all 105 cards redrawn from it; measured the same on every card.
+- **Hero, challenger and Originals cards (9):** the strip's left end runs cleanly up to the round badge with no stray bar or wedge, and the badge ring is the same width all round.
+- **Originals card back:** one gold line at each corner, the same distance from the card's own rounded edge (the second curve is gone).
+## Offline, part 2 (build 117, Dec 27, 2026)
 
 Tokin's "Yes" (Dec 26) to the four offline suggestions from build 88. On top of build 108 (desktop pass); no engine values, sim, levels or scoring changed.
 

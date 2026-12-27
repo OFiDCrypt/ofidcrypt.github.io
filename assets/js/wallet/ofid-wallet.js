@@ -5,13 +5,17 @@
 //   ofidWallet.listWallets()          wallets found in this browser [{ name, icon, source }]
 //   ofidWallet.connect(name)          ask that wallet to connect -> address
 //   ofidWallet.restore()              quiet reconnect of the last wallet, no popup -> address or null
-//   ofidWallet.disconnect()
+//   ofidWallet.disconnect()           also from a page that never reconnected (ends a sign-in wallet's session)
+//   window event 'ofid-wallet:change' the same as on('change'), for plain scripts
 //   ofidWallet.address / walletName / saved
 //   ofidWallet.on('change', cb)       cb({ address, walletName }) on connect, disconnect, account switch
 //   ofidWallet.on('wallets', cb)      cb(list) when wallets appear
 //   ofidWallet.signAndSendTransaction(tx, { chain })   tx = bytes, base64 or a transaction object -> signature;
-//                                     chain defaults to the main network ('solana:devnet' for test sends)
-//   ofidWallet.signTransaction(tx) / signMessage(bytes)
+//                                     chain defaults to the main network ('solana:devnet' for test sends). Where that network
+//                                     has serverSends (liquidity/wallet/network.js), the wallet only signs and the site's own
+//                                     node sends it; a wallet that can't sign without sending still sends it itself.
+//   ofidWallet.signTransaction(tx, { chain })   signs only, nothing is sent; chain as above
+//   ofidWallet.signMessage(bytes)
 //   ofidWallet.signer                 old-style signer for code that calls signer.signAndSendTransaction(vtx)
 //   ofidWallet.getAWalletLinks() / openInAppLinks()
 //   ofidWallet.signInMethods          [{ id, label }] for people with no wallet app (SIGN_IN in config.js)
@@ -23,9 +27,14 @@
 
 import { PROVIDERS, STORAGE_KEY, GET_A_WALLET, OPEN_IN_APP, SIGN_IN } from './config.js';
 import { toBytes } from './shared.js';
+import { NETWORKS, sendSigned } from '../../../liquidity/wallet/network.js';
 
 const listeners = { change: new Set(), wallets: new Set() };
-const emit = (type, value) => listeners[type].forEach((cb) => { try { cb(value); } catch (e) { console.error(e); } });
+const emit = (type, value) => {
+    listeners[type].forEach((cb) => { try { cb(value); } catch (e) { console.error(e); } });
+    // Plain scripts on the page hear connects and disconnects too (liquidity/wallet/wallet-status.js, the header's wallet chip)
+    if (type === 'change') window.dispatchEvent(new CustomEvent('ofid-wallet:change', { detail: value }));
+};
 
 let active = null;      // connected wallet handle
 let address = null;
@@ -104,11 +113,12 @@ async function restore() {
 
 async function disconnect() {
     const handle = active;
-    const wasSignIn = isSignInWallet(handle);
+    // A page that never reconnected (the header's wallet chip on another page) still ends a sign-in wallet's session
+    const wasSignIn = handle ? isSignInWallet(handle) : Boolean(readSaved()?.signIn);
     writeSaved(null);
     setActive(null, null);
     try { await handle?.disconnect(); } catch (e) { /* ignore */ }
-    if (wasSignIn) await signInApi.signOut().catch(() => {});
+    if (wasSignIn) await loadSignIn().then((plugin) => plugin.signOut()).catch(() => {});
 }
 
 // ---------- Sign-in plug-in (people with no wallet app) ----------
@@ -166,8 +176,13 @@ const ofidWallet = {
     get walletName() { return active ? active.name : null; },
     get saved() { return readSaved(); },
     on(type, cb) { listeners[type].add(cb); return () => listeners[type].delete(cb); },
-    async signAndSendTransaction(tx, { chain } = {}) { return (await ensureConnected()).signAndSend(toBytes(tx), chain); },
-    async signTransaction(tx) { return (await ensureConnected()).signTransaction(toBytes(tx)); },
+    async signAndSendTransaction(tx, { chain } = {}) {
+        const wallet = await ensureConnected();
+        const net = chain === NETWORKS.devnet.chain ? NETWORKS.devnet : NETWORKS.main;
+        if (!net.serverSends || !wallet.canSignOnly) return wallet.signAndSend(toBytes(tx), chain);
+        return sendSigned(net, await wallet.signTransaction(toBytes(tx), net.chain));
+    },
+    async signTransaction(tx, { chain } = {}) { return (await ensureConnected()).signTransaction(toBytes(tx), chain); },
     async signMessage(bytes) { return (await ensureConnected()).signMessage(bytes); },
     signer: {
         signAndSendTransaction: async (tx) => ({ signature: await ofidWallet.signAndSendTransaction(tx) }),
