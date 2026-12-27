@@ -24,7 +24,7 @@ const report = (ok, what) => console.log(`${ok ? 'ok' : 'FAIL'} ${what}`);
     await p.click('#kinnected-header');
     await sleep(900);
     await p.evaluate(() => document.getElementById('kinnected-header').scrollIntoView({ block: 'start' }));
-    await sleep(2500);
+    await p.waitForFunction(() => [...document.querySelectorAll('#kinnected-content img[data-fade]')].every((i) => i.classList.contains('is-ready')), null, { timeout: 8000 }).catch(() => {});
     const coins = await p.$$eval('#kinnected-content img[data-fade]', (imgs) => imgs.map((i) => ({ ok: i.classList.contains('is-ready'), id: i.closest('.trow').id })));
     const missing = coins.filter((c) => !c.ok).map((c) => c.id);
     report(missing.length === 0, `${width}px every library coin loaded and faded in${missing.length ? ' (not yet: ' + missing.join(', ') + ')' : ''}`);
@@ -70,7 +70,7 @@ const report = (ok, what) => console.log(`${ok ? 'ok' : 'FAIL'} ${what}`);
     await p.evaluate(() => document.querySelector('.quick button[onclick*="all: true"]').click());
     await sleep(600);
     l = await lists();
-    await p.click('#swapShowAll');
+    await p.click('#swapShowAll', { force: true });   // greyed out (aria-disabled): a real tap still lands on it
     await sleep(300);
     const after = await lists();
     report(l.checked === 'true' && l.disabled === 'true' && after.checked === 'true' && after.groups.length === 4, `${width}px main Swap: Show all on and greyed out, a tap leaves it on`);
