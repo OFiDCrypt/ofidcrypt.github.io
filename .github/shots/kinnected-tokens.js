@@ -116,6 +116,20 @@ const report = (ok, what) => console.log(`${ok ? 'ok' : 'FAIL'} ${what}`);
     await p.screenshot({ path: `${out}/${width}-swap-long-names-b.png` });
     await p.evaluate(() => closeSwapSheet());
 
+
+    // Every token, once picked in From, shows its coin on the tile (in the app only eXPB, GIDDY and CADG did)
+    await p.evaluate(() => openSwap('SOL', 'EXPB', { all: true }));
+    await sleep(600);
+    const syms = await p.$$eval('#swapFrom option', (o) => o.map((x) => x.value));
+    const noCoin = [];
+    for (const sym of syms) {
+      await p.evaluate((v) => { const s = document.getElementById('swapFrom'); s.value = v; s.dispatchEvent(new Event('change')); }, sym);
+      const ok = await p.waitForFunction((v) => { const i = document.getElementById('swapFromLogo'); return document.getElementById('swapFrom').value === v && !i.hidden && i.complete && i.naturalWidth > 0 && i.getAttribute('src'); }, sym, { timeout: 6000 }).then(() => true, () => false);
+      if (!ok) noCoin.push(sym);
+    }
+    report(noCoin.length === 0, `${width}px every picked token shows its coin on the tile (${syms.length - noCoin.length}/${syms.length}${noCoin.length ? '; missing: ' + noCoin.join(' ') : ''})`);
+    await p.evaluate(() => closeSwapSheet());
+
     // Ask Giddy: opened from the lower nav, then swiped down to close. The drawer keeps moving down every frame after the
     // finger lifts (no stall), and the chat button's purple is still there while it slides and gone once it is down.
     const chat = await p.$('.tabs a[data-ask-giddy]');
