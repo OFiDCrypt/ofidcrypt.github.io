@@ -19,22 +19,36 @@ test('the board is 13 cups for 12 rows, mirror-symmetric, with rare prizes at th
   cups.forEach(t => assert.ok(T.TABLE.tiers[t] && T.TABLE.prizes[t], `tier ${t} has a look and prizes`));
   const L = P.layout(12);
   assert.equal(L.cups, 13); assert.equal(L.edges.length, 14);
-  assert.ok(L.dropMin > L.edges[2] && L.dropMax < L.edges[11], 'balls start in the middle, so the edge cups stay rare');
+  assert.ok(L.dropMin < L.pitch && L.dropMax > 360 - L.pitch, 'a ball can be dropped anywhere across the top (113)');
+  assert.equal(L.bumpers.length, 12, 'half-round bumpers on both walls of every other row');
 });
 
-test('the same seed and drop spot always land in the same cup (replayable)', () => {
-  for (let s = 1; s <= 20; s++) assert.equal(P.run(12, s, 150 + s), P.run(12, s, 150 + s));
+test('the same seed, drop spot and cup always give the same path (replayable)', () => {
+  for (let s = 1; s <= 20; s++) assert.equal(P.run(12, s, 150 + s, s % 13), P.run(12, s, 150 + s, s % 13));
+  const path = s => { const sim = P.create({ rows: 12, seed: s }), b = sim.drop(180, 6), xs = []; while (!b.cup) { sim.step(); xs.push(Math.round(b.x)); } return xs.join(); };
+  assert.equal(path(5), path(5));
+  assert.notEqual(path(5), path(6), 'another seed bounces another way, though it lands in the same cup');
 });
 
-test('every ball settles in a cup, and the odds come close to a fair board', () => {
-  const L = P.layout(12), n = 1500, counts = Array(13).fill(0);
-  for (let s = 1; s <= n; s++) { const c = P.run(12, s, L.dropMin + ((s * 0.618034) % 1) * (L.dropMax - L.dropMin)); assert.ok(c >= 0, `seed ${s} settled`); counts[c]++; }
-  const fair = T.fairOdds(12), share = tier => T.TABLE.cups.reduce((a, t, k) => a + (t === tier ? counts[k] / n : 0), 0);
-  const fairShare = tier => T.TABLE.cups.reduce((a, t, k) => a + (t === tier ? fair[k] : 0), 0);
-  assert.ok(share('rare') < 0.03, `rare stays rare (${share('rare')})`);
-  assert.ok(Math.abs(share('good') - fairShare('good')) < 0.03, `good near ${fairShare('good')} (${share('good')})`);
-  assert.ok(Math.abs(share('empty') - fairShare('empty')) < 0.06, `empty near ${fairShare('empty')} (${share('empty')})`);
-  assert.ok(Math.abs(share('small') - fairShare('small')) < 0.06, `small near ${fairShare('small')} (${share('small')})`);
+test('a guided ball lands in the cup the table picked, from anywhere across the top', () => {
+  const L = P.layout(12);
+  let miss = 0;
+  for (let c = 0; c < 13; c++) for (let s = 1; s <= 60; s++) {
+    const x = L.dropMin + ((s * 0.618034) % 1) * (L.dropMax - L.dropMin);
+    if (P.run(12, s * 31 + c, x, c) !== c) miss++;
+  }
+  assert.ok(miss <= 2, `${miss} of 780 missed`);
+});
+
+test('the table picks cups by its tier odds, and the odds can be tuned', () => {
+  const r = P.rng(9), n = 60000, tiers = {};
+  for (let i = 0; i < n; i++) { const t = T.TABLE.cups[T.pickCup(T.TABLE, r())]; tiers[t] = (tiers[t] || 0) + 1; }
+  const want = T.tierShares(T.TABLE);
+  Object.keys(want).forEach(t => assert.ok(Math.abs(tiers[t] / n - want[t]) < 0.01, `${t}: ${tiers[t] / n} vs ${want[t]}`));
+  assert.ok(Math.abs(want.rare - 0.006) < 0.001 && Math.abs(want.good - 0.032) < 0.001, 'defaults are a fair board');
+  const tuned = { ...T.TABLE, odds: { rare: 10, good: 0, small: 0, empty: 0 } };
+  for (let i = 0; i < 200; i++) assert.equal(tuned.cups[T.pickCup(tuned, r())], 'rare');
+  assert.equal(T.pickCup({ ...T.TABLE, odds: {} }, 0.3), 6, 'no odds at all: the middle cup');
 });
 
 test('fair odds add up to one, and a prize is picked by its share within the tier', () => {
@@ -53,6 +67,10 @@ test('the page is a hidden plug-in: kept out of search, not loaded by the game, 
   const code = ['physics.js', 'table.js', 'app.js'].map(f => fs.readFileSync(path.join(root, 'plinko/js', f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');   // the code, not its notes
   assert.ok(!/src\/sim|GB\.|fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(code), 'no game rules, no engine, nothing sent anywhere');
   assert.equal(T.TABLE.enabled, true);
+  assert.ok(!T.TABLE.prizes.small.some(p => p.icon === 'ball'), 'no bouncy-ball pictures in the 10-point cups (113)');
+  assert.ok(!/tier === 'small'\) draw\('ball'/.test(code), 'the cups draw no ball picture');
+  const css = fs.readFileSync(path.join(root, 'plinko/plinko.css'), 'utf8');
+  assert.ok(/\.pk-board \{[^}]*-webkit-tap-highlight-color: transparent/.test(css), 'no blue flash on a tap');
 });
 
 test('the page runs: three balls drop, each lands with a prize line, then Play again shows', async () => {
@@ -73,7 +91,7 @@ test('the page runs: three balls drop, each lands with a prize line, then Play a
     const tick = n => { for (let i = 0; i < n; i++) { now += 16.7; raf.splice(0).forEach(f => f(now)); } };
     assert.equal(els.balls.textContent, '3 balls left');
     el('board').on.pointerdown({ clientX: 180, clientY: 400 }); assert.equal(els.balls.textContent, '3 balls left', 'a tap on the pegs drops nothing');
-    for (const x of [150, 180, 210]) { el('board').on.pointerdown({ clientX: x, clientY: 140 }); tick(400); }
+    for (const x of [12, 180, 350]) { el('board').on.pointerdown({ clientX: x, clientY: 140 }); tick(400); }
     assert.equal(els.balls.textContent, 'No balls left');
     assert.equal((els.won.innerHTML.match(/<li>Cup \d+/g) || []).length, 3, 'three prize lines');
     assert.equal(els.again.hidden, false);

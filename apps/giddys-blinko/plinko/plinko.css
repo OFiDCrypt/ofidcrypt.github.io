@@ -1,7 +1,7 @@
 /* Plinko test page: dark Liquidity look, like the level builder. */
 :root { --bg: #0b0616; --panel: #170f2a; --line: #2c2245; --ink: #f4f0ff; --mut: #a89cc8; --acc: #ff80d5; --gold: #ffc928; }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+html, body { -webkit-tap-highlight-color: transparent; margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
 .pk-app { max-width: 1060px; margin: 0 auto; padding: 14px 14px 40px; }
 .pk-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .pk-title { display: flex; gap: 12px; align-items: center; }
@@ -10,7 +10,7 @@ html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4
 .pk-main { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 760px) { .pk-main { grid-template-columns: 1fr; } }
 .pk-canvas-wrap { width: 100%; max-width: 420px; margin: 0 auto; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #120a20; }
-.pk-board { display: block; width: 100%; aspect-ratio: 360 / 640; touch-action: none; cursor: pointer; opacity: 0; transition: opacity .35s ease; }
+.pk-board { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; outline: none; display: block; width: 100%; aspect-ratio: 360 / 640; touch-action: none; cursor: pointer; opacity: 0; transition: opacity .35s ease; }
 .pk-board.pk-ready { opacity: 1; }
 .pk-bar { display: flex; align-items: center; justify-content: space-between; max-width: 420px; margin: 10px auto 0; }
 .pk-balls { font-weight: 700; }
@@ -33,3 +33,4 @@ html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4
 .pk-bars span { display: block; border-radius: 3px 3px 0 0; min-height: 2px; opacity: 0; transition: opacity .3s ease; }
 .pk-bars.pk-in span { opacity: 1; }
 .pk-sum { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 12px; font-size: 13px; margin-top: 8px; }
+.pk-gap { margin-top: 12px; }

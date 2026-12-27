@@ -27,7 +27,7 @@
         <span id="balls" class="pk-balls"></span>
         <button class="pk-btn pk-primary" id="again" hidden>Play again</button>
       </div>
-      <p class="pk-hint">Tap above the pegs to drop a ball. The glowing bar is where it can start.</p>
+      <p class="pk-hint">Tap anywhere above the pegs to drop a ball.</p>
     </section>
     <aside class="pk-side">
       <div class="pk-card">
@@ -36,13 +36,15 @@
       </div>
       <div class="pk-card">
         <h2>Prize table</h2>
-        <p class="pk-muted pk-small">Each cup is a tier; the prize inside a tier is picked by these shares. Change a share to try it. Saved on this device only.</p>
+        <p class="pk-muted pk-small">How often each tier comes up, wherever the ball is dropped. Change a number to try it. Saved on this device only.</p>
+        <div id="odds"></div>
+        <p class="pk-muted pk-small pk-gap">Inside a tier, the prize is picked by these shares.</p>
         <div id="table"></div>
         <button class="pk-link" id="reset">Reset the table</button>
       </div>
       <div class="pk-card">
         <h2>Odds check</h2>
-        <p class="pk-muted pk-small">Drops 1,000 balls with this board's physics and counts where they land.</p>
+        <p class="pk-muted pk-small">Drops 1,000 balls from all across the top and counts where they land, next to the table's odds.</p>
         <button class="pk-btn" id="sim">Drop 1,000 test balls</button>
         <div id="simout"></div>
       </div>
