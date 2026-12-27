@@ -111,16 +111,19 @@ function dismissClaimBubble() {
     localStorage.setItem('claimBubbleDismissed', 'true');
 }
 
-// One fold for every token list (ONE KIN, Kinnected, Worldwide): opens to its content's height, the chevron turns
+// One fold for every token list (ONE KIN, Kinnected, Worldwide): opens to its content's height, the chevron turns.
+// A fold inside an open fold (Kinnected inside ONE KIN) grows or shrinks the outer one by the same amount, so both move together.
 function toggleFold(contentId, iconId) {
     const content = document.getElementById(contentId);
     const icon = document.getElementById(iconId);
-    if (content.style.maxHeight && content.style.maxHeight !== '0px') {
-        content.style.maxHeight = '0px';
-        icon.style.transform = 'rotate(0deg)';
-    } else {
-        content.style.maxHeight = (content.scrollHeight + 32) + 'px';
-        icon.style.transform = 'rotate(180deg)';
+    const was = content.offsetHeight;
+    const opening = !(content.style.maxHeight && content.style.maxHeight !== '0px');
+    const target = opening ? content.scrollHeight + 32 : 0;
+    content.style.maxHeight = target + 'px';
+    icon.style.transform = opening ? 'rotate(180deg)' : 'rotate(0deg)';
+    const outer = content.parentElement?.closest('.fold');
+    if (outer && outer.style.maxHeight && outer.style.maxHeight !== '0px') {
+        outer.style.maxHeight = Math.max(0, parseFloat(outer.style.maxHeight) + (opening ? content.scrollHeight - was : -was)) + 'px';
     }
 }
 function toggleCommunityTokens() { toggleFold('community-content', 'expand-icon'); }
@@ -840,7 +843,7 @@ window.toggleWorldwideCurrencies = toggleWorldwideCurrencies;
 window.openCreateSignInModal = openCreateSignInModal;
 window.closeCreateSignInModal = closeCreateSignInModal;
 
-window.openSwap = (from, to, opts) => state.swapSheet.open(from, to, opts);   // opts.all: the main Swap button (Show all on)
+window.openSwap = (from, to, opts) => state.swapSheet.open(from, to, opts);   // opts.all: the main Swap button (Show all on); opts.sell: a Sell button
 window.closeSwapSheet = () => state.swapSheet.close();
 window.openSend = (sym) => state.sendSheet.open(sym);
 window.closeSendSheet = () => state.sendSheet.close();
@@ -857,6 +860,7 @@ window.isMobileDevice = isMobileDevice;
 
 // On-Off Ramp
 window.buyFromExchange = buyFromExchange;
-// The ramp sheet's second button (Buy with USDC on Get Solana, Sell for Solana on Sell USDC): USDC into SOL on the swap sheet
-window.rampSwap = () => { closeOnOffRampModal(); state.swapSheet.open('USDC', 'SOL'); };
+// The ramp sheet's second button (Buy with USDC on Get Solana, Sell for Solana on Sell USDC): USDC into SOL on the swap sheet,
+// with only USDC on the left while Show all is off
+window.rampSwap = () => { closeOnOffRampModal(); state.swapSheet.open('USDC', 'SOL', { sell: true }); };
 window.showExchangeInfo = showExchangeInfo;

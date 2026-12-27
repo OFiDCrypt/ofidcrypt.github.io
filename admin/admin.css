@@ -206,6 +206,20 @@
   .admin-table td[data-label]:empty { display: none; }
 }
 
+/* Tables you type in (test shop products, tax rates): each input fills its cell; on a phone each row is a card of labelled fields,
+   two to a line, with the long ones (admin-wide) across the whole card. */
+.admin-edit td .admin-input { flex: none; width: 100%; min-width: 120px; }
+.admin-edit td .admin-input-sm { width: 90px; min-width: 0; }
+@media (max-width: 700px) {
+  .admin-edit tr { grid-template-columns: 1fr 1fr; grid-auto-flow: row dense; gap: 10px 12px; padding: 14px 0; }
+  .admin-edit td[data-label] { grid-column: auto; display: grid; gap: 4px; font-size: 13px; }
+  .admin-edit td[data-label]::before { flex: none; }
+  .admin-edit td.admin-wide { grid-column: 1 / -1; }
+  .admin-edit td .admin-input, .admin-edit td .admin-input-sm { width: 100%; min-width: 0; }
+  .admin-edit td .btn { justify-self: start; }
+  .admin-edit .num { text-align: left; }
+}
+
 /* The Orders page (admin/orders.html, Dec 26): one card per order, its refunds under it */
 .admin-orders { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 12px; }
 .admin-order { display: grid; gap: 6px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
