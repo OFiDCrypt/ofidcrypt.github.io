@@ -39,4 +39,5 @@ export const state = {
     sendSheet: null,         // the send sheet, set up at the end of wallet.js
     lastFetchWallet: null,   // the address the last balance read was for
     isUpdating: false,       // a balance read is running
+    balancesAgain: false,    // another read was asked for while it ran: one more follows it
 };
