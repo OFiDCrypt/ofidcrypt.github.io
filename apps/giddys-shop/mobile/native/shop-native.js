@@ -4,6 +4,7 @@
  *
  * What it does:
  *   - Links: a link to a page the app carries (shop, wallet, redeem, Cash Wheel -> Points) opens that page inside the app.
+ *     A link to a page the app shows as a drawer instead (DRAWERS: a token's Details -> the token drawer) opens that drawer.
  *     Every other web link, and every page this platform leaves out, opens in the phone's browser (@capacitor/browser).
  *   - The lower nav: the site's own .tabs bar, with the Cash Wheel button turned into Points (a trophy), and buttons for pages this
  *     platform leaves out taken off.
@@ -38,10 +39,28 @@
     { hosts: ['giddys.ca', 'www.giddys.ca'], paths: ['/redeem', '/redeem.html'], file: '/redeem.html', needs: 'redeem' },
     { hosts: ['giddys.ca', 'www.giddys.ca'], paths: ['/cashlinks', '/cashlinks.html'], file: '/points.html' },
   ];
+  // Pages the app shows as a drawer in place of the website's page, so the app never shows a wrapped web page (Madden, Dec 27).
+  // Each opens a drawer that the page itself provides (website code, shared with the site), from the link's own card:
+  //   token: a token's Details (/tokens#expb on a wallet card) -> window.LiquidityTokenDrawer (liquidity/wallet/token-drawer.js)
+  // If the page has no such drawer (an older page), the website's page opens in the browser as before.
+  // This table and its handler below are the only place the app decides this; the drawers themselves live with the site.
+  const DRAWERS = [
+    { hosts: ['giddys.ca', 'www.giddys.ca', 'www.ofidcrypt.com'], paths: ['/tokens', '/tokens.html'], drawer: 'token',
+      from: '.tcard', site: 'https://giddys.ca/tokens',
+      open: (card) => { if (!root.LiquidityTokenDrawer) return false; root.LiquidityTokenDrawer.open(card); return true; } },
+  ];
+
   // The app's own address: https://localhost (Android) or capacitor://localhost (iOS). Compared by scheme and host, because
   // a custom scheme like capacitor: has no origin in the URL standard.
   const HERE = root.location.protocol + '//' + root.location.host;
   const where = url => url.protocol + '//' + url.host;
+
+  /** The drawer the app shows for a link, or null. A site-relative link (/tokens#expb) counts as the site's. */
+  function drawerOf(url) {
+    const path = url.pathname.replace(/\/+$/, '') || '/';
+    const sitePath = where(url) === HERE;   // /tokens#expb inside the app's copy of a page
+    return DRAWERS.find(d => (sitePath || d.hosts.includes(url.hostname)) && d.paths.includes(path)) || null;
+  }
 
   /** The page the app carries for a link, or null. */
   function pageOf(url) {
@@ -59,6 +78,8 @@
     try { url = new URL(href, root.location.href); } catch (e) { return null; }
     const page = pageOf(url);
     if (page && page.needs && !features[page.needs]) return { hidden: true, browser: SHOP_SITE };
+    const drawer = (url.protocol === 'https:' || url.protocol === 'http:' || where(url) === HERE) ? drawerOf(url) : null;   // iOS: capacitor:
+    if (drawer) return { drawer: drawer.drawer, browser: drawer.site + url.hash };
     if (where(url) === HERE) return null;
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;   // mailto:, tel: and the like: the phone handles them
     if (page) return { inApp: page.file + url.search + url.hash };
@@ -82,6 +103,13 @@
     ev.preventDefault();
     ev.stopPropagation();
     if (a.closest('.tabs')) tap();
+    if (r.drawer) {   // the drawer the page provides, from the link's own card; the website's page if there is none
+      const d = DRAWERS.find(x => x.drawer === r.drawer);
+      const card = d && a.closest(d.from);
+      if (card && d.open(card)) return;
+      openInBrowser(r.browser);
+      return;
+    }
     if (r.inApp) root.location.assign(r.inApp); else openInBrowser(r.browser);
   }, true);
 

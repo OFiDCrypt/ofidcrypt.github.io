@@ -27,6 +27,23 @@ in `../docs/App-plan.md`. App ID `ca.giddys.shop`, name "Giddy's Shop". Nothing 
 - `version.json`: the version shown in the stores. Raise `code` by one for each store upload.
 - `android/`, `ios/`: the native projects (Swift Package Manager on iOS, no CocoaPods). Portrait only.
 
+## Web and app: where each difference lives
+The app is the website's own pages, copied into the app at build time (`build-www.js`). There is one copy of every page and
+every feature; the app never keeps its own version of a page. So a change to the website reaches the app at the next app
+build, with nothing to edit here. The app's differences live in four small places, and only these:
+- `native/features.js`: what each store's build turns on (one table).
+- `native/shop-native.js`: links (which pages open in the app, which open a drawer, which go to the browser), the lower nav's
+  Points button, the back button, haptics, Share. Its `PAGES` and `DRAWERS` tables are the only per-page decisions.
+- `native/sign-in-return.js` + `SignInTabPlugin.java` + the App Link: Google sign-in on Android.
+- `native/points.*`, `native/secure-kv.js`: the Points tab and the Keystore.
+Drawers the app shows in place of a website page (a token's Details) are website code (`liquidity/drawer.js`,
+`liquidity/wallet/token-drawer.js`), drawn from the page's own cards, so a change to a card changes the drawer too.
+
+A website change needs a matching edit here only if it moves something these tables name: a page the app carries is renamed
+or moved (PAGES), the token page's address or the `.tcard` cards change (DRAWERS), the lower nav's markup changes
+(`.tabs`, Cash Wheel's link), or the shop's `#toCheckout` / the wallet's `openSwap` change name. The tests in
+`tests/app.test.js` fail when the copy or the link rules stop matching.
+
 ## Commands (run in this folder)
 - Build the website first at the repository root: `npm ci && npm run build`.
 - `npm ci` once here, then `npm run sync:android` or `npm run sync:ios` (copies the pages for that platform, then `cap sync`).
