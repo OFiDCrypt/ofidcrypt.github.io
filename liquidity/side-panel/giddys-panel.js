@@ -133,7 +133,7 @@ function mount() {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "gp-post";
-    b.innerHTML = `${p.thumb || p.image ? `<img src="${esc(p.thumb || p.image)}" alt="" loading="lazy" decoding="async">` : '<span class="gp-blank"></span>'}<span><b>${esc(p.title)}</b><small>${esc(dateText(p.date))}</small></span>`;
+    b.innerHTML = `${p.thumb || p.image ? `<img src="${esc(p.thumb || p.image)}" alt="" loading="lazy" decoding="async">` : `<span class="gp-blank" aria-hidden="true">${esc((String(p.title).match(/[\p{L}\p{N}]/u) || ["O"])[0])}</span>`}<span><b>${esc(p.title)}</b><small>${esc(dateText(p.date))}</small></span>`;
     b.addEventListener("click", () => readPost(p));
     return b;
   }
