@@ -40,7 +40,7 @@ p { margin: 0; }
 .wrap { width: min(1180px, 100% - 2 * var(--gutter)); margin-inline: auto; }
 .section { padding-block: 56px; }
 .section-head { display: grid; gap: 8px; margin-bottom: 24px; max-width: 640px; }
-.section-head h2 { font-size: clamp(26px, 5vw, 38px); }
+.section-head h1, .section-head h2 { font-size: clamp(26px, 5vw, 38px); }   /* h1 where the section heads the page (the app's Points page) */
 .section-head p { color: var(--ink-soft); }
 
 /* Header */

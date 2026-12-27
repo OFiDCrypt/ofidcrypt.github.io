@@ -14,7 +14,8 @@
  *   - Any other file a copied page, style sheet or script names by a local path (images, and modules such as Blinko's chat core,
  *     which the Ask Giddy panel imports).
  * Each copied page gets, at the top of its <head>: Capacitor's runtime, native/platform.js (this platform and its row, written here),
- * native/secure-kv.js, native/shop-native.js and native/sign-in-return.js. points.html also gets the shop page's own lower nav, so the bar is the site's.
+ * native/secure-kv.js, native/shop-native.js and native/sign-in-return.js. points.html also gets the shop page's own header (menu button, no cart),
+ * menu, footer and lower nav (Points lit), so its outline is the site's.
  * shop.html and points.html get class="has-wallpaper" on <body>: the wallet's wallpaper, on phones only (the website's shop page keeps its plain background).
  * The website's files are not changed. Writes www/app-build.txt with the app version and platform.
  */
@@ -121,11 +122,34 @@ const addWallpaper = (html, name) => {
 };
 PAGES.forEach((p) => fs.writeFileSync(path.join(out, p), addWallpaper(addAppTags(fs.readFileSync(path.join(out, p), 'utf8'), p), p)));
 
-// points.html: the shop page's own lower nav, so the app's bar is the site's bar.
+// points.html: the shop page's own header, menu, footer and lower nav, so the Points page's outline is the site's.
+// The header keeps the menu button but not the cart (no cart on this page), its brand reads Giddy's Points, and nothing is
+// marked as the page you are on: in the app, native/shop-native.js turns the Cash Wheel tab into Points (the trophy) and lights it.
 const shopHtml = fs.readFileSync(path.join(dist, 'shop.html'), 'utf8');
-const nav = shopHtml.match(/<nav class="tabs"[\s\S]*?<\/nav>/);
-if (!nav) throw new Error('could not find the lower nav (<nav class="tabs">) in shop.html: update mobile/build-www.js');
-const points = fs.readFileSync(path.join(__dirname, 'native', 'points.html'), 'utf8').replace('</body>', `  ${nav[0]}\n</body>`);
+const SHOP_PARTS = {
+  header: /<header class="header"[\s\S]*?<\/header>/,
+  menu: /<nav class="sheet"[\s\S]*?<\/nav>/,
+  footer: /<footer class="footer site-footer"[\s\S]*?<\/footer>/,
+  tabs: /<nav class="tabs"[\s\S]*?<\/nav>/,
+};
+const shopPart = (name) => {
+  const m = shopHtml.match(SHOP_PARTS[name]);
+  if (!m) throw new Error(`could not find the ${name} in shop.html: update mobile/build-www.js`);
+  return m[0].replace(/\s+aria-current="page"/g, '');
+};
+const pointsParts = {
+  header: shopPart('header')
+    .replace(/<button class="cartbtn"[\s\S]*?<\/button>\s*/, '')
+    .replace(/<a class="brand" href="[^"]*" aria-label="[^"]*">([\s\S]*?<img[^>]*>)\s*[^<]*<\/a>/, '<a class="brand" href="/points.html" aria-label="Giddy\'s Points">$1\n        Giddy\'s Points\n      </a>'),
+  menu: shopPart('menu'),
+  footer: shopPart('footer'),
+};
+let points = fs.readFileSync(path.join(__dirname, 'native', 'points.html'), 'utf8');
+for (const [name, html] of Object.entries(pointsParts)) {
+  if (!points.includes(`<!-- shop:${name} -->`)) throw new Error(`native/points.html has no <!-- shop:${name} --> place: update it or mobile/build-www.js`);
+  points = points.replace(`<!-- shop:${name} -->`, html);
+}
+points = points.replace('</body>', `  ${shopPart('tabs')}\n</body>`);
 fs.writeFileSync(path.join(out, 'points.html'), addWallpaper(addAppTags(points, 'points.html'), 'points.html'));
 // The app opens on the shop page.
 fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><meta charset="utf-8"><title>Giddy\'s Shop</title><script>location.replace("/shop.html")</script>\n');

@@ -1,0 +1,114 @@
+{
+  "id": "giddys-test",
+  "name": "Giddy's Test Shop",
+  "currency": "CAD",
+  "locale": "en-CA",
+  "contact": "hello@giddys.ca",
+  "hero": {
+    "title": "Giddy's Test Shop",
+    "text": "Try checkout with pretend products. No real money moves: cards are Square test cards and tokens are on Solana's devnet.",
+    "image": "stores/giddys/media/shop-poster.webp",
+    "alt": "Giddy standing outside Giddy's Shop holding a thanks for the follow sign"
+  },
+  "notice": {
+    "title": "Test shop: no real money",
+    "text": "Pay with a Square test card (4111 1111 1111 1111, any future date, CVV 111) or with devnet SOL or USDC from a faucet. Nothing here is charged or shipped.",
+    "always": true
+  },
+  "priceNote": "Test prices in CAD. Devnet tokens have no value.",
+  "productsFrom": "/api/test-shop",
+  "products": [],
+  "shipping": {
+    "country": "CA",
+    "countryName": "Canada",
+    "regionLabel": "Province or territory",
+    "postalLabel": "Postal code",
+    "postalPattern": "^[A-Za-z]\\d[A-Za-z][ -]?\\d[A-Za-z]\\d$",
+    "defaultRegion": "BC",
+    "regions": [
+      [
+        "AB",
+        "Alberta"
+      ],
+      [
+        "BC",
+        "British Columbia"
+      ],
+      [
+        "MB",
+        "Manitoba"
+      ],
+      [
+        "NB",
+        "New Brunswick"
+      ],
+      [
+        "NL",
+        "Newfoundland and Labrador"
+      ],
+      [
+        "NS",
+        "Nova Scotia"
+      ],
+      [
+        "NT",
+        "Northwest Territories"
+      ],
+      [
+        "NU",
+        "Nunavut"
+      ],
+      [
+        "ON",
+        "Ontario"
+      ],
+      [
+        "PE",
+        "Prince Edward Island"
+      ],
+      [
+        "QC",
+        "Quebec"
+      ],
+      [
+        "SK",
+        "Saskatchewan"
+      ],
+      [
+        "YT",
+        "Yukon"
+      ]
+    ]
+  },
+  "checkout": {
+    "enabled": false,
+    "mode": "test",
+    "app": "test",
+    "api": "https://api.giddys.ca",
+    "cadUsd": 0.73,
+    "orderMinutes": 10,
+    "explorer": "https://explorer.solana.com/tx/",
+    "explorerQuery": "?cluster=devnet",
+    "card": {
+      "label": "Test card",
+      "note": "Square sandbox: test cards only"
+    },
+    "tokens": [
+      {
+        "sym": "SOL",
+        "label": "SOL (devnet)",
+        "name": "Solana test network",
+        "img": "stores/giddys/media/sol.webp",
+        "decimals": 9
+      },
+      {
+        "sym": "USDC",
+        "label": "USDC (devnet)",
+        "name": "Circle's devnet USDC",
+        "img": "stores/giddys/media/usdc.webp",
+        "decimals": 6,
+        "fixedUsd": 1
+      }
+    ]
+  }
+}

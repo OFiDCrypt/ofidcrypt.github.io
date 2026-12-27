@@ -1,7 +1,8 @@
 // Liquidity store: the storefront. One file of store data (products, tokens, copy, server) drives it:
 //   <main data-store="stores/giddys/store.json">  on the page, then this module.
 // Layout lives in store.css, colours in the brand pack, checkout in checkout.js.
-// checkout.mode "live" uses checkout-live.js (server + wallet module); "demo" uses checkout-demo.js.
+// checkout.mode "live" uses checkout-live.js (server + wallet module); "demo" uses checkout-demo.js; "test" uses
+// checkout-test.js (the app's test shop: no real money, products from the server, see stores/giddys-test/store.json).
 // Card payments go through pay-card.js and the provider adapter the server names (card-square.js).
 
 import { esc, money, keep } from './format.js';
@@ -20,9 +21,14 @@ const fmt = (v) => money(v, store.currency, store.locale);
 // Owner test mode: ?testcode=CODE from the shop bot's /testcode opens checkout in this tab for the hidden test item
 const testCode = new URLSearchParams(location.search).get('testcode');
 const demo = co.mode === 'demo';
-const open = Boolean(co.enabled || demo || testCode);
+const testShop = co.mode === 'test';
+// The test shop's switch and products come from the server (the owner edits them at admin.giddys.ca/test-shop)
+const shop = testShop ? await import('./checkout-test.js').then((m) => m.loadShop(co.api)).catch(() => ({ on: false, products: [] })) : null;
+const open = Boolean(co.enabled || demo || testCode || shop?.on);
 
-const products = [...store.products];
+const products = shop
+    ? shop.products.map((p) => ({ id: p.id, title: p.title, kind: p.kind, price: p.price, desc: p.desc, pics: [[p.image, p.title]] }))
+    : [...store.products];
 if (testCode && co.testItem) products.push({ ...co.testItem, kind: 'Owner test', pics: [[store.products[0].pics[0][0], '']], hidden: true });
 const byId = new Map(products.map((p) => [p.id, p]));
 const priceOf = (id) => byId.get(id)?.price ?? null;
@@ -35,7 +41,8 @@ $('heroTitle').textContent = store.hero.title;
 $('heroText').textContent = store.hero.text;
 
 const NOTICE_KEY = `lq-notice-${store.id}`;
-if (store.notice && !open && keep('local', NOTICE_KEY) !== 'off') {
+// A notice marked "always" (the test shop's "no real money") shows even while checkout is open
+if (store.notice && (!open || store.notice.always) && keep('local', NOTICE_KEY) !== 'off') {
     $('noticeTitle').textContent = store.notice.title;
     $('noticeText').textContent = store.notice.text;
     $('notice').hidden = false;
@@ -63,7 +70,9 @@ const awayLink = (p, cls, id = '') => {
 
 function renderBuy() {
     const away = dist.away();
-    $('products').innerHTML = products.filter((p) => !p.hidden).map((p) => `
+    const shown = products.filter((p) => !p.hidden);
+    if (!shown.length) { $('products').innerHTML = `<p class="empty">${shop ? 'The test shop is switched off right now.' : 'No products yet.'}</p>`; return; }
+    $('products').innerHTML = shown.map((p) => `
     <article class="card pcard">
       <button class="pic" type="button" data-product="${p.id}" aria-label="See ${esc(p.title)}"><img src="${esc(p.pics[0][0])}" alt="" width="640" height="640" loading="lazy"></button>
       <div class="ptxt"><span class="kind">${esc(p.kind)}</span><h3>${esc(p.title)}</h3></div>
@@ -169,10 +178,10 @@ renderBuy();
 
 // ---------- checkout (loaded only when it can open) ----------
 if (open) {
-    const conn = demo ? await import('./checkout-demo.js') : await import('./checkout-live.js');
+    const conn = demo ? await import('./checkout-demo.js') : testShop ? await import('./checkout-test.js') : await import('./checkout-live.js');
     const api = conn.createApi(co.api, store);
     checkout = createCheckout({
-        store, cart, say, testCode, demo, api,
+        store, cart, say, testCode, demo, testShop, api,
         wallet: conn.createWallet(),
         // Card payments: on only when the order server has a card provider switched on (pay-card.js)
         card: createCardPay({ api, app: co.app || 'shop', adapters: conn.cardAdapters }),
