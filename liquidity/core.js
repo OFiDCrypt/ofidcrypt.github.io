@@ -278,7 +278,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
     [".header .nav", "#menu", ".footer nav"].forEach((sel) => {
       document.querySelectorAll(sel).forEach((list) => {
         const blinko = list.querySelector(':scope > a[href="https://giddys.ca/blinko"]');
-        if (!blinko || list.querySelector(':scope > a[href^="' + BOARD + '"], :scope > a[href="https://giddys.ca/leaderboard"]')) return;
+        if (!blinko || list.querySelector(':scope > a:not(.account-row)[href^="' + BOARD + '"], :scope > a[href="https://giddys.ca/leaderboard"]')) return;
         const a = document.createElement("a");
         a.href = BOARD;
         a.textContent = "Leaderboard";
