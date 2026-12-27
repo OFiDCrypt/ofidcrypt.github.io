@@ -161,5 +161,16 @@ const report = (ok, what) => console.log(`${ok ? 'ok' : 'FAIL'} ${what}`);
     report(bg.pos === 'fixed' && bg.h0 === bg.h1 && parseFloat(bg.h0) >= bg.vh, `${width}px page background fixed and the same height before and after scrolling (${bg.h0})`);
     await ctx.close();
   }
+
+  // The wallpaper on the wallet, the shop and the leaderboard (cashlinks on the site; the app's Points page is built from the app)
+  for (const page of ['wallet.html', 'shop.html', 'cashlinks.html']) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+    const p = await ctx.newPage();
+    await p.goto(base + '/' + page, { waitUntil: 'load' }); await sleep(2000);
+    const bg = await p.evaluate(() => { const b = getComputedStyle(document.body, '::before'); return { img: b.backgroundImage.slice(0, 160), body: getComputedStyle(document.body).backgroundColor, html: getComputedStyle(document.documentElement).backgroundColor }; });
+    console.log(`info ${page}: layer ${bg.img} | body ${bg.body} | html ${bg.html}`);
+    await p.screenshot({ path: `${out}/wallpaper-${page.replace('.html', '')}.png` });
+    await ctx.close();
+  }
   await browser.close();
 })();
