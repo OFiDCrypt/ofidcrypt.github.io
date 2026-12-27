@@ -115,6 +115,36 @@ const report = (ok, what) => console.log(`${ok ? 'ok' : 'FAIL'} ${what}`);
     await sleep(1600);
     await p.screenshot({ path: `${out}/${width}-swap-long-names-b.png` });
     await p.evaluate(() => closeSwapSheet());
+
+    // Ask Giddy: opened from the lower nav, then swiped down to close. The drawer keeps moving down every frame after the
+    // finger lifts (no stall), and the chat button's purple is still there while it slides and gone once it is down.
+    const chat = await p.$('.tabs a[data-ask-giddy]');
+    if (chat) {
+      await chat.click();
+      await sleep(700);
+      const lit = await p.evaluate(() => getComputedStyle(document.querySelector('.tabs a[data-ask-giddy]'), '::before').opacity);
+      report(Number(lit) > 0.95, `${width}px chat button lit while Ask Giddy is open (opacity ${lit})`);
+      const track = await p.evaluate(async () => {
+        const d = document.querySelector('.tabs-drawer.askg'), line = d.querySelector('.tabs-drawer-line'), r = line.getBoundingClientRect();
+        const x = r.left + r.width / 2, y0 = r.top + 2, id = 7;
+        const ev = (type, y, t) => line.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, isPrimary: true }));
+        ev('pointerdown', y0);
+        for (let i = 1; i <= 8; i++) { await new Promise((r) => setTimeout(r, 16)); ev('pointermove', y0 + i * 18); }
+        ev('pointerup', y0 + 8 * 18);
+        const btn = document.querySelector('.tabs a[data-ask-giddy]');
+        const ys = [], lits = [];
+        for (let i = 0; i < 30; i++) { await new Promise((r) => requestAnimationFrame(r)); ys.push(d.getBoundingClientRect().top); lits.push(Number(getComputedStyle(btn, '::before').opacity)); }
+        return { ys, lits, h: innerHeight };
+      });
+      const moving = track.ys.slice(0, 12);
+      const stalls = moving.slice(1).filter((y, i) => y - moving[i] < 0.5 && moving[i] < track.h).length;
+      report(stalls === 0, `${width}px swipe close keeps moving down after the finger lifts (frames that held still: ${stalls})`);
+      report(track.lits[3] > 0.5 && track.lits[track.lits.length - 1] < 0.05, `${width}px chat button's purple stays while the drawer slides (${track.lits[3].toFixed(2)}) and is gone at the end (${track.lits[track.lits.length - 1].toFixed(2)})`);
+    } else report(false, `${width}px no Ask Giddy button in the lower nav`);
+
+    // The page background: one layer, as tall as the largest view from the start, so the first scroll can't resize it
+    const bg = await p.evaluate(() => { const before = getComputedStyle(document.body, '::before'); const h0 = before.height; scrollTo(0, 400); const h1 = getComputedStyle(document.body, '::before').height; scrollTo(0, 0); return { h0, h1, pos: before.position, vh: innerHeight }; });
+    report(bg.pos === 'fixed' && bg.h0 === bg.h1 && parseFloat(bg.h0) >= bg.vh, `${width}px page background fixed and the same height before and after scrolling (${bg.h0})`);
     await ctx.close();
   }
   await browser.close();

@@ -10,8 +10,11 @@ body {
   margin: 0; background: var(--bg); color: var(--ink);
   font: 16px/1.6 var(--font); overflow-x: clip;
 }
+/* The background layer is as tall as the largest view (100lvh), not the screen as it is now: on a phone the address bar hides
+   on the first scroll and the view grows, and a layer that grew with it re-sized its cover picture, so the background
+   jumped. Sized to the largest view from the start, it never moves (Madden, Dec 27, 2026). */
 body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1;
+  content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1;
   background: radial-gradient(ellipse at 20% 0%, var(--glow), transparent 55%),
               radial-gradient(ellipse at 90% 40%, rgba(232, 121, 249, 0.14), transparent 50%),
               var(--bg-image) center / cover no-repeat, var(--bg);
