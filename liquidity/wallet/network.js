@@ -8,9 +8,13 @@
    Demo checkout) with the demo note on the balance card, swaps run on devnet between the test tokens (testSwap/ on the server),
    and Send sends test tokens on devnet. The shop's Demo checkout asks the same server question (liquidity/store/checkout-test.js).
 
-     NETWORKS.main / .devnet      { chain, rpc(), explorer(sig) }: where the wallet's signing (Privy), Send and the swap result
-                                  talk to Solana. Both nodes are the shop server's (/api/rpc, /api/rpc/devnet: Helius), so no key
-                                  reaches a browser and the free public devnet node, which turns busy apps away, is never used
+     NETWORKS.main / .devnet      { chain, rpc(), explorer(sig), serverSends }: where the wallet's signing (Privy), Send and the
+                                  swap result talk to Solana. Both nodes are the shop server's (/api/rpc, /api/rpc/devnet: Helius),
+                                  so no key reaches a browser and the free public devnet node, which turns busy apps away, is never used.
+                                  serverSends: the wallet only signs and the page sends through that node (sendSigned), as swaps do,
+                                  so a wallet's own sending can't stop a payment (Madden, Dec 27: Privy's own devnet send failed
+                                  out of sight). On for devnet; the main network's turns on once Demo mode has proved it.
+     sendSigned(net, bytes)       sends a signed transaction through that network's node -> its signature
      networkOf(wallet)            -> { name: 'main' | 'devnet', tokens: { SYM: { mint, decimals } } | null }   read once a page load
      loadBalances(wallet, mainUrl) -> { balances: { SYM: 'exact amount' }, cadPrices: { SYM: cad } | null, network, pool }
        mainUrl:   the main network's balances address for that wallet (wallet.js getApiUrl)
@@ -19,9 +23,23 @@
                   a swap it can't pay out; null on the main network or when it can't be read */
 const API = (globalThis.GIDDYS_SERVERS && globalThis.GIDDYS_SERVERS.swap) || "https://api.giddys.ca";
 export const NETWORKS = Object.freeze({
-  main: Object.freeze({ chain: "solana:mainnet", rpc: () => `${API}/api/rpc`, explorer: (sig) => `https://solscan.io/tx/${sig}` }),
-  devnet: Object.freeze({ chain: "solana:devnet", rpc: () => `${API}/api/rpc/devnet`, explorer: (sig) => `https://solscan.io/tx/${sig}?cluster=devnet` }),
+  main: Object.freeze({ chain: "solana:mainnet", rpc: () => `${API}/api/rpc`, explorer: (sig) => `https://solscan.io/tx/${sig}`, serverSends: false }),
+  devnet: Object.freeze({ chain: "solana:devnet", rpc: () => `${API}/api/rpc/devnet`, explorer: (sig) => `https://solscan.io/tx/${sig}?cluster=devnet`, serverSends: true }),
 });
+
+/** Sends a signed transaction (bytes) through the network's own node and returns its signature; the node checks it first. */
+export async function sendSigned(net, bytes) {
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  const res = await fetch(net.rpc(), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "sendTransaction", params: [btoa(bin), { encoding: "base64", preflightCommitment: "confirmed", maxRetries: 3 }] }),
+  });
+  const body = await res.json().catch(() => null);
+  if (body && typeof body.result === "string") return body.result;
+  throw new Error((body && body.error && body.error.message) || `Solana did not take the transaction (HTTP ${res.status})`);
+}
 const MAIN = Object.freeze({ name: "main", tokens: null });
 const answers = new Map();   // wallet -> the server's answer for it
 

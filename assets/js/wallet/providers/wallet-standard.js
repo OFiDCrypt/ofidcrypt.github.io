@@ -46,6 +46,7 @@ function makeHandle(w) {
     return {
         name: w.name,
         icon: w.icon,
+        canSignOnly: Boolean(f['solana:signTransaction']),   // can sign without sending (ofid-wallet.js then sends it)
         source: id,
         async connect({ silent = false } = {}) {
             const out = await f['standard:connect'].connect({ silent });
