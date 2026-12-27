@@ -118,7 +118,7 @@ const APP_TAGS = [
   '<script src="/native/shop-native.js"></script>',
   '<script src="/native/sign-in-return.js"></script>',   // Android: Google sign-in comes back to the app (before the Privy plug-in loads)
   // Wallet then Cart at the right of every tab's header (Madden, Dec 27); no wallet where this platform has none. liquidity/header-tools.js
-  `<meta name="liquidity-header-tools" content="${features.wallet ? 'wallet cart' : 'cart'}" data-wallet="https://wallet.giddys.ca/" data-cart="https://shop.giddys.ca/#cart" data-store="giddys">`,
+  `<meta name="liquidity-header-tools" content="${features.wallet ? 'wallet cart' : 'cart'}" data-wallet="https://wallet.giddys.ca/" data-cart="https://shop.giddys.ca/#cart" data-cart-store="giddys">`,
   '<script defer src="/liquidity/header-tools.js"></script>',
 ].concat(features.sidePanel ? [
   // Side panel: the account picture opens it (liquidity/core.js section 5). app-panel.js tells it about the app, then the panel loads.

@@ -5,7 +5,7 @@
  *
  * One tag in the page's <head> sets it up (the app's build-www.js writes it into every page it copies):
  *   <meta name="liquidity-header-tools" content="wallet cart"
- *         data-wallet="<the wallet page>" data-cart="<the shop page>#cart" data-store="<store id>">
+ *         data-wallet="<the wallet page>" data-cart="<the shop page>#cart" data-cart-store="<store id>">
  *   content: which buttons, in that order. A page that has its own button for one keeps it, in that spot:
  *     wallet: the wallet page's own Connect / address button (.acct-wrap)
  *     cart:   the shop page's own Cart button (.cartbtn, which opens its cart sheet)
@@ -30,7 +30,7 @@
   };
   const OWN = { wallet: ".acct-wrap", cart: ".cartbtn" };   // a page's own button for that spot
   const WORDS = { wallet: ["Wallet", "My wallet"], cart: ["Cart", "My cart"] };   // shown text, read-out name
-  const cartKey = "lq-cart-" + (meta.dataset.store || "");
+  const cartKey = "lq-cart-" + (meta.dataset.cartStore || "");
 
   const cartCount = () => {
     try { return (JSON.parse(localStorage.getItem(cartKey)) || []).reduce((n, l) => n + (l.q > 0 ? l.q : 0), 0); } catch (e) { return 0; }
