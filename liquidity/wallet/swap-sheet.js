@@ -199,18 +199,31 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
             const round = (s) => !s || tokens[s].logoShape !== 'case';
             const shape = round(sym) ? 'coin' : 'case'; // CSS gives a case picture square corners in place of the round frame
             if (state.animate && was && moving()) turnCoin(img, src, shape, round(img.dataset.sym) && round(sym));
-            else { img.src = src; img.dataset.shape = shape; }
+            else { fadeInWhenReady(img, src); img.dataset.shape = shape; }
             img.dataset.sym = sym;
         }
+    }
+
+    // A coin set without a turn: one already loaded shows at once; one still loading (another host) fades in once it has
+    function fadeInWhenReady(img, src) {
+        img.getAnimations().forEach((a) => a.cancel());
+        img.src = src;
+        if (img.complete && img.naturalWidth) return;
+        img.style.opacity = '0';
+        img.addEventListener('load', () => {
+            img.style.opacity = '';
+            if (moving()) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+        }, { once: true });
     }
 
     // Half a coin turn on the vertical axis (or a fade), with the new picture put in at the edge-on moment
     function turnCoin(img, src, shape, spin) {
         const out = spin ? [{ transform: 'perspective(240px) rotateY(0)' }, { transform: 'perspective(240px) rotateY(90deg)' }] : [{ opacity: 1 }, { opacity: 0 }];
         const back = spin ? [{ transform: 'perspective(240px) rotateY(-90deg)' }, { transform: 'perspective(240px) rotateY(0)' }] : [{ opacity: 0 }, { opacity: 1 }];
-        img.animate(out, { duration: FADE_MS, easing: 'ease-in', fill: 'forwards' }).finished.then(() => {
+        img.animate(out, { duration: FADE_MS, easing: 'ease-in', fill: 'forwards' }).finished.then(async () => {
             img.src = src;
             img.dataset.shape = shape;
+            await img.decode().catch(() => {});   // a coin from another host turns back in once it has loaded, never pops in
             img.animate(back, { duration: FADE_MS + 60, easing: 'ease-out', fill: 'forwards' });
         });
     }
