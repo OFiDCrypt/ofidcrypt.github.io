@@ -78,6 +78,17 @@ p { margin: 0; }
 .menu-btn { position: relative; }
 .account-badge { position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; font-size: 10px; border: 2px solid var(--bg); pointer-events: none; }
 @media (max-width: 899px) { .header .account-chip { display: none; } .header .account-badge { display: grid; } }
+/* A host with no menu (html[data-header="account"], the Giddy's Shop app): the account button takes the menu button's place at
+   every width, a pill with the picture and "Sign in" or the name (liquidity/core.js). The site keeps its menu and round picture. */
+.account-label { display: none; }
+html[data-header="account"] .header .menu-btn { display: none; }
+html[data-header="account"] .header .brand { flex: none; white-space: nowrap; }   /* the name stays on one line; the pill gives way */
+html[data-header="account"] .header .tools { min-width: 0; }
+html[data-header="account"] .header .account-chip { order: 9; flex: 0 1 auto; min-width: 36px; display: inline-flex; align-items: center; width: auto; max-width: 112px; height: 36px; padding: 0 12px 0 38px; border-radius: 999px; }   /* last, where the menu button was */
+html[data-header="account"] .header .account-chip > svg { position: absolute; left: 8px; top: 7px; }
+html[data-header="account"] .header .account-chip > span { position: absolute; left: 3px; top: 3px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 14px; }
+html[data-header="account"] .header .account-chip > img { inset: 3px auto auto 3px; width: 28px; height: 28px; border-radius: 50%; }
+html[data-header="account"] .header .account-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; color: inherit; }
 .menu-btn {
   width: 44px; height: 44px; display: grid; place-items: center;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer;
@@ -204,6 +215,9 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .media { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-strong); }
 .media video, .media img { display: block; width: 100%; height: auto; }
 .media-portrait { width: min(100%, 360px); margin-inline: auto; }
+/* Art that brings its own rounded corners (the tokens page's 2:1 address banners, corners 4.0 to 4.4% of the width): the frame
+   takes the smallest of those curves, so no corner is ever cut off at any width (Madden, Dec 27). */
+.media-own-corners { border-radius: 4% / 7.9%; background: none; }
 .media-wide { max-width: 900px; }
 .media + .grid { margin-top: 18px; }
 .shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 520px; }
