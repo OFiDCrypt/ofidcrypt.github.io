@@ -16,6 +16,7 @@ import { createRedeemCard } from '../../../liquidity/wallet/redeem-card.js'; // 
 import { createOpenInRow } from '../../../liquidity/wallet/open-in-row.js'; // the Connect sheet's Wallet apps row on a phone
 import { SPLIT_TOKENS, setTotalCurrency, showSplit, showTotal, totalState } from '../../../liquidity/wallet/balance-total.js'; // the balance card's total
 import { closePartnerSheet, showCurrencyPartner } from '../../../liquidity/wallet/partners.js'; // partner offers (Get KOHO)
+import { showWalletAddress, showGetStarted } from '../../../liquidity/wallet/address-pill.js'; // Get started <-> the wallet address, in one spot
 import { state, COMMUNITY_TOKENS, WALLET_TOKENS } from './wallet/state.js';
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
 import { buyFromExchange, buyToken, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
@@ -44,12 +45,7 @@ function setWalletState(isConnected, publicKey = null, method = null) {
     const navText = document.getElementById('walletBtnText');
     const navBtn = document.getElementById('addWalletBtn');
     const chevron = document.getElementById('chevron');
-    const statusBar = document.getElementById('connectedStatus');
-    const addrEl = document.getElementById('connectedAddress');
     const disconnectOpt = document.getElementById('disconnectOption');
-
-    // New Get Started Container
-    const getStartedContainer = document.getElementById('getStartedContainer');
 
     // Shop UI elements
     const shopDot = document.getElementById('status-dot');
@@ -64,13 +60,9 @@ function setWalletState(isConnected, publicKey = null, method = null) {
         if (navText) navText.innerText = "CONNECTED";
         if (navBtn) navBtn.classList.add('!bg-emerald-600', '!hover:bg-emerald-700');
         if (chevron) chevron.style.display = 'none';
-        if (statusBar) statusBar.classList.remove('hidden');
-        if (addrEl) addrEl.innerText = short;
+        showWalletAddress(short);   // Get started turns into the address (address-pill.js)
 
         if (disconnectOpt) disconnectOpt.classList.remove('hidden');
-
-        // Hide "Get Started" button when connected
-        if (getStartedContainer) getStartedContainer.classList.add('hidden');
 
         // Shop Status
         if (shopDot) shopDot.style.backgroundColor = "#10b981";
@@ -92,10 +84,7 @@ function setWalletState(isConnected, publicKey = null, method = null) {
         if (navText) navText.innerText = "ADD WALLET";
         if (navBtn) navBtn.classList.remove('!bg-emerald-600', '!hover:bg-emerald-700');
         if (chevron) chevron.style.display = 'inline-block';
-        if (statusBar) statusBar.classList.add('hidden');
-
-        // Show "Get Started" button when disconnected
-        if (getStartedContainer) getStartedContainer.classList.remove('hidden');
+        showGetStarted();   // the address switches off and Get started comes back (address-pill.js)
 
         if (disconnectOpt) disconnectOpt.classList.add('hidden');
 
@@ -458,9 +447,6 @@ function disconnectWallet() {
 
     clearBalancesOnDisconnect();
     state.lastFetchWallet = null;
-
-    const addrEl = document.getElementById('connectedAddress');
-    if (addrEl) addrEl.innerText = '';
 
     ofidWallet.disconnect();
     setWalletState(false);
