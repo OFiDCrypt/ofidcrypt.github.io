@@ -1,33 +1,34 @@
 /* Liquidity wallet: the balance card's total (wallet.html #totalAmount), drawn in one place.
    The row's data-state says what it shows:
-     empty    no wallet connected: the chosen currency's flag, waving, then its code (CAD), with no dash
-     loading  a wallet is connected and its balance is on its way: a small spinner, then the code
-     value    the balance, then the code
-     note     a short line in place of the total (a balance that failed to load)
-   The currency's flag hangs from a thin pole to the right of the balance, and shows only with a balance (Madden, Dec 27):
-   the balance slides in from the left, then the flag fades in and slides over to its spot. On the way out it is the exact
-   reverse: the flag slides back and fades, then the balance slides out to the left. All inside a row whose height never
-   changes, so the card never jumps. A new value in the same state (a price refresh) changes in place, and the pole glides if
-   the balance got longer or shorter. A change of currency fades the flag across; the balance in the new currency, when it
-   comes, slides out and in while the pole glides to its new place. The code (CAD) is read out, not shown.
+     empty    no wallet connected: the currency's flag on its pole, and no price
+     loading  a wallet is connected and its balance is on its way: the flag, then a small spinner
+     value    the flag, the balance, then the code (CAD)
+     note     the flag, then a short line in place of the total (a balance that failed to load)
+   The currency's flag hangs from a thin pole on the LEFT and is there from the start, in every state; it never moves
+   (Madden, Dec 27: "The flag should start in position on the left with no price, and the country currency code should add on
+   fade in after the price is populated and slide left"). The balance comes in to the flag's right; once it is in, the code
+   fades in and slides left into place after it. On the way out it is the exact reverse: the code slides back right and fades,
+   then the balance goes. All inside a row whose height never changes, so the card never jumps. A new value in the same state
+   (a price refresh) changes in place, and the code glides if the balance got longer or shorter. A change of currency fades the
+   flag and the code across; the balance in the new currency, when it comes, slides out and in while the code glides.
    Under the total, two columns split it: Giddy money on the left (Bouncy: eXPB, the Bouncy Ball; Cash: GIDDY) and
    Other money on the right (SOL, USDC). wallet.js hands showSplit each one's value, already written in the currency.
-   wallet.css (Balance card) draws the flag, the spinner, the note and the split.
+   wallet.css (Balance card) draws the flag, the pole, the code, the spinner, the note and the split.
 
    Exports: showTotal(kind, text) · totalState() · setTotalCurrency(code) · SPLIT_TOKENS · showSplit(values) */
 
 // The flag shown beside each currency the card can show in (wallet.html .seg)
 const FLAGS = { CAD: '🇨🇦', USD: '🇺🇸', MXN: '🇲🇽', NGN: '🇳🇬' };
 const SLIDE = { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' };
-const GLIDE = { duration: 320, easing: 'cubic-bezier(.2, .8, .2, 1)' };   // the flag and the code moving to their new size and place
-// The balance comes and goes on the left, away from the pole on its right
-const OUT = [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-16px)', opacity: 0 }];
-const IN = [{ transform: 'translateX(-16px)', opacity: 0 }, { transform: 'none', opacity: 1 }];
-const FADE = { duration: 140, easing: 'ease-in' };   // the flag fading across on a change of currency
-// The flag on its pole, once the balance is in: fades in and slides over from the balance's side; out is the same backwards
-const POLE_IN = [{ transform: 'translateX(-18px)', opacity: 0 }, { transform: 'none', opacity: 1 }];
-const POLE_OUT = [...POLE_IN].reverse();
-const POLE = { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' };
+const GLIDE = { duration: 320, easing: 'cubic-bezier(.2, .8, .2, 1)' };   // the code moving to its new place
+// The balance comes in from its right and slides left to the flag; it leaves the same way, backwards
+const OUT = [{ transform: 'none', opacity: 1 }, { transform: 'translateX(16px)', opacity: 0 }];
+const IN = [...OUT].reverse();
+const FADE = { duration: 140, easing: 'ease-in' };   // the flag and the code fading across on a change of currency
+// The code, once the balance is in: fades in and slides left into its place after the balance; out is the same backwards
+const CODE_IN = [{ transform: 'translateX(18px)', opacity: 0 }, { transform: 'none', opacity: 1 }];
+const CODE_OUT = [...CODE_IN].reverse();
+const CODE = { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' };
 
 let target = { kind: 'empty', text: '' }; // what the row shows, or is on its way to showing
 let turn = 0; // the newest change wins when calls come quickly
@@ -36,7 +37,7 @@ let switched = false; // the currency changed while a balance showed: its balanc
 const parts = () => {
     const row = document.getElementById('totalAmount');
     return row && { row, inner: row.querySelector('.amount-in'), value: document.getElementById('totalValue'),
-        flag: document.getElementById('totalFlag'), code: document.getElementById('totalCurrency'), pole: row.querySelector('.amount-pole') };
+        flag: document.getElementById('totalFlag'), code: document.getElementById('totalCurrency') };
 };
 
 // Runs change(), then moves each element from where (and how big) it was to where it now is: they glide, with no jump.
@@ -97,34 +98,34 @@ export async function showTotal(kind, text = '') {
     const motion = !!p.value?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     const slide = motion && (kind !== target.kind || (kind === 'value' && switched));
     switched = false;
-    if (!slide && motion && kind === target.kind) {   // a new value in place: the pole glides if the balance changed length
+    if (!slide && motion && kind === target.kind) {   // a new value in place: the code glides if the balance changed length
         target = { kind, text };
         ++turn;
-        glideApart([p.pole], () => fill(p, kind, text));
+        glideApart([p.code], () => fill(p, kind, text));
         return;
     }
     const was = target.kind;
-    const had = was !== 'empty';   // the empty row has nothing in the middle to slide out
+    const had = was !== 'empty';   // the empty row has nothing after the flag to slide out
     target = { kind, text };
     const mine = ++turn;
     if (!slide) { fill(p, kind, text); return; }
-    const flagStays = was === 'value' && kind === 'value';   // a new currency's balance: the flag stays, its pole glides
-    if (was === 'value' && !flagStays && p.pole) {   // the flag first: back over to the balance, fading
-        await p.pole.animate(POLE_OUT, { ...POLE, fill: 'forwards' }).finished.catch(() => {});
+    const codeStays = was === 'value' && kind === 'value';   // a new currency's balance: the code stays, and glides
+    if (was === 'value' && !codeStays) {   // the code first: back to the right, fading
+        await p.code.animate(CODE_OUT, { ...CODE, fill: 'forwards' }).finished.catch(() => {});
         if (mine !== turn) return;
     }
     if (had) {
         await p.value.animate(OUT, { ...SLIDE, fill: 'forwards' }).finished.catch(() => {});
         if (mine !== turn) return; // a newer change took over while this one slid out
     }
-    p.pole?.getAnimations().forEach((a) => a.cancel());
+    p.code.getAnimations().forEach((a) => a.cancel());
     p.value.getAnimations().forEach((a) => a.cancel());
-    if (flagStays) glideApart([p.pole], () => fill(p, kind, text)); else fill(p, kind, text);
+    if (codeStays) glideApart([p.code], () => fill(p, kind, text)); else fill(p, kind, text);
     if (kind !== 'empty') p.value.animate(IN, { ...SLIDE, delay: 80, fill: 'backwards' });
-    if (kind === 'value' && !flagStays && p.pole) p.pole.animate(POLE_IN, { ...POLE, delay: 80 + SLIDE.duration, fill: 'backwards' });   // then the flag
+    if (kind === 'value' && !codeStays) p.code.animate(CODE_IN, { ...CODE, delay: 80 + SLIDE.duration, fill: 'backwards' });   // then the code
 }
 
-/** Show the currency's code (read out) and its flag: the flag fades across on its pole. */
+/** Show the currency's flag and code: both fade across in place (the flag stays on the left). */
 let fading = 0;
 export async function setTotalCurrency(code) {
     const p = parts();
@@ -133,12 +134,13 @@ export async function setTotalCurrency(code) {
     const swap = () => { p.code.textContent = code; p.flag.textContent = FLAGS[code] || ''; };
     if (!p.flag.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { swap(); return; }
     const mine = ++fading;
-    const outs = [p.flag.animate([{ opacity: 1 }, { opacity: 0 }], { ...FADE, fill: 'forwards' })];
+    const both = [p.flag, p.code];
+    const outs = both.map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { ...FADE, fill: 'forwards' }));
     await Promise.all(outs.map((a) => a.finished.catch(() => {})));
     if (mine !== fading) return;   // a newer switch took over
-    glideApart([p.pole], swap);
+    glideApart([p.code], swap);
     outs.forEach((a) => a.cancel());
-    p.flag.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out', delay: 60, fill: 'backwards' });
+    both.forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out', delay: 60, fill: 'backwards' }));
 }
 
 // ---------- the split under the total ----------

@@ -23,6 +23,15 @@ body > .tabs { view-transition-name: lq-tabs; }
 /* The header and the lower nav: the lit tab and the header buttons cross over in place, nothing slides */
 ::view-transition-group(lq-header), ::view-transition-group(lq-tabs), ::view-transition-group(lq-demo-tab) { animation-duration: 200ms; }
 
+/* The shop's middle waits for its store data (Madden, Dec 27: a tab change to the shop showed "Giddy's Shop" with no products for a
+   moment, then jumped to the real page). store.js reads the store file and the server before it can fill the page, which is after
+   the first frame, so until it marks main.store data-ready the middle stays hidden (the header and the lower nav show as usual),
+   then comes in with the shared reveal. If store.js never marks it (an error), the middle shows anyway after 1.5 s. */
+main.store[data-store]:not([data-ready]) { opacity: 0; animation: lq-shop-late 1ms 1.5s forwards; }
+main.store[data-store][data-ready] { animation: lq-reveal 260ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes lq-shop-late { to { opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
+  main.store[data-store][data-ready] { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

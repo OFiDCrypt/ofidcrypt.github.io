@@ -16,6 +16,15 @@
 }
 .total .ring { position: absolute; right: 18px; top: 18px; width: 64px; height: 64px; border-radius: 50%; animation: float 7s ease-in-out infinite; }
 .total-head { font-size: 22px; font-weight: 800; color: var(--ink); line-height: 1.2; padding-right: 76px; }
+/* Phones: the logo smaller and tucked into the card's top right corner, with the same gap above it as to its right, so its middle
+   sits under the header's Cart button (with its count) and the total has the card's width to grow into (Madden, Dec 27). The Cart
+   button's middle is about 41 px in from the card's right edge on phones (both line up with the page's gutter): 21 px gap +
+   half of 40 px. */
+@media (max-width: 899px) {
+  .total .ring { --ring: 40px; width: var(--ring); height: var(--ring); top: 22px; right: 21px; animation-name: ring-float-small; }   /* a 3 px float, so the gaps stay even */
+  .total-head { padding-right: 56px; }
+}
+@keyframes ring-float-small { 50% { transform: translateY(-3px); } }
 /* The total (liquidity/wallet/balance-total.js): one row whose height never changes, whatever it shows */
 /* The row's height is fixed from the card's own text size, whatever it shows (flag and code, spinner, balance, or a long balance
    that balance-total.js has made smaller), so the split and everything under it never move between signed in and out.
@@ -27,18 +36,20 @@
 /* Flag, balance and code keep their full width on one line, never squeezed: a long balance then shows as too wide, and
    balance-total.js fit() makes it smaller (squeezed, the balance ran under CAD and fit() saw nothing to do) */
 .amount-in > * { flex: none; }
-/* The currency's flag hangs from a thin pole to the right of the balance, the pole as tall as the balance's digits and standing
-   on their baseline (Madden, Dec 27, 2026). It shows only with a balance: once the balance is in, the flag fades in and slides
-   over to its spot, and on the way out it slides back and fades first (balance-total.js). The code (CAD) isn't shown, only read
-   out. The pole is the theme's soft ink with a round cap. */
+/* The currency's flag hangs from a thin pole on the LEFT of the total, the pole as tall as the balance's digits and standing on
+   their baseline. It is there from the start, with no price (no wallet, or while the balance loads), and never moves: the
+   balance comes in to its right, then the code (CAD) fades in and slides left into place after the balance; on disconnect
+   that plays backwards (balance-total.js). Madden, Dec 27, 2026: "The flag should start in position on the left with no
+   price, and the country currency code should add on fade in after the price is populated and slide left". */
 /* The flag is laid on the pole (absolute), so the pole box holds no line of text and its bottom edge is what sits on the
    balance's baseline (a line inside would put the flag's own baseline there instead, and the pole would hang below) */
-.amount-pole { position: relative; display: inline-block; width: calc(6px + 0.62em); height: 0.74em; margin-left: 12px; letter-spacing: 0; }
-.amount:not([data-state="value"]) .amount-pole { display: none; }
+.amount-pole { position: relative; display: inline-block; width: calc(6px + 0.62em); height: 0.74em; margin-left: 2px; margin-right: 10px; letter-spacing: 0; }
 .amount-pole::before { content: ""; position: absolute; left: 0; top: 1px; bottom: 0; width: 2px; border-radius: 2px; background: linear-gradient(var(--ink-soft), var(--ink-muted)); }
 .amount-pole::after { content: ""; position: absolute; left: -2px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-soft); }
 .amount-flag { position: absolute; left: 6px; top: 2px; font-size: 0.5em; line-height: 1; transform-origin: 0 50%; animation: flag-wave 2.8s ease-in-out infinite; }
-.amount small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read out, not shown */
+/* The code after the balance, on the same baseline; only with a balance (with no price it stays out, as Madden asked) */
+.amount small { font-size: 15px; font-weight: 600; color: var(--ink-soft); margin-left: 8px; letter-spacing: 0; }
+.amount:not([data-state="value"]) small { display: none; }
 @keyframes flag-wave { 0%, 100% { transform: rotate(-4deg) skewY(2deg); } 50% { transform: rotate(3deg) skewY(-3deg); } }
 /* Loading: a small spinner where the balance will be */
 .amount[data-state="loading"] #totalValue::before { content: ""; display: block; width: 0.62em; height: 0.62em; border: 4px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: total-spin 0.8s linear infinite; }

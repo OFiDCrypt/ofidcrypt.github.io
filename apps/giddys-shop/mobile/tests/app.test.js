@@ -215,13 +215,18 @@ test('header tools: Wallet then Cart on every Android page, Cart alone on Apple 
 });
 
 // A tiny stand-in for the header, enough for liquidity/header-tools.js: .tools holds its children in order.
-function headerToolsRun({ content, own = [], cart = null }) {
+function headerToolsRun({ content, own = [], cart = null, ownCount = null }) {
   const el = (tag, cls) => ({ tagName: tag, className: cls || '', dataset: {}, attrs: {}, children: [], parent: null, innerHTML: '', textContent: '',
     setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { if (c.parent) c.parent.children.splice(c.parent.children.indexOf(c), 1); c.parent = this; this.children.push(c); return c; },
-    querySelectorAll(sel) { const m = sel.match(/\[data-tool="(\w+)"\] \.count/); return m ? this.children.filter(c => c.dataset.tool === m[1]).flatMap(c => c.children.filter(x => x.className === 'count')) : []; },
+    querySelectorAll(sel) {
+      const m = sel.match(/\[data-tool="(\w+)"\] \.count/);
+      if (m) return this.children.filter(c => c.dataset.tool === m[1]).flatMap(c => c.children.filter(x => x.className === 'count'));
+      const own = sel.match(/^\.([\w-]+) \.count$/);   // a page's own button's count (the shop's .cartbtn #count)
+      return own ? this.children.filter(c => c.className.split(' ').includes(own[1])).flatMap(c => c.children.filter(x => x.className === 'count')) : [];
+    },
     querySelector(sel) { const m = sel.match(/^:scope > \.([\w-]+)$/); return m ? this.children.find(c => c.className.split(' ').includes(m[1])) || null : null; } });
   const tools = Object.assign(el('div', 'tools'), { scrollWidth: 0, clientWidth: 0 });
-  own.forEach(c => tools.appendChild(el('x', c)));
+  own.forEach(c => { const b = tools.appendChild(el('x', c)); if (c === ownCount) b.appendChild(el('span', 'count')); });
   const meta = { content, dataset: { wallet: 'https://wallet.giddys.ca/', cart: 'https://shop.giddys.ca/#cart', cartStore: 'giddys' } };
   const store = { 'lq-cart-giddys': cart };
   const ctx = { document: { querySelector: s => (s.includes('liquidity-header-tools') ? meta : s === '.header .tools' ? tools : null), createElement: t => el(t), documentElement: { dataset: {} } },
@@ -242,6 +247,9 @@ test('header tools (liquidity/header-tools.js): order, the pages\' own buttons k
   // Shop: its own Cart button stays (moved after the new Wallet link)
   kids = headerToolsRun({ content: 'wallet cart', own: ['cartbtn tool-btn', 'menu-btn'] });
   assert.deepStrictEqual(kids.map(k => k.dataset.tool || k.className), ['menu-btn', 'wallet', 'cartbtn tool-btn']);
+  // ...and its own count is painted from the saved cart before store.js loads, so the number doesn't pop in (Madden, Dec 27)
+  kids = headerToolsRun({ content: 'wallet cart', own: ['cartbtn tool-btn', 'menu-btn'], ownCount: 'cartbtn tool-btn', cart: JSON.stringify([{ id: 1, q: 2 }]) });
+  assert.strictEqual(kids[2].children[0].textContent, 2);
   // Wallet page: its own Connect button is the wallet spot, then a Cart link (empty cart: no number)
   kids = headerToolsRun({ content: 'wallet cart', own: ['acct-wrap', 'menu-btn'], cart: '[]' });
   assert.deepStrictEqual(kids.map(k => k.dataset.tool || k.className), ['menu-btn', 'acct-wrap', 'cart']);

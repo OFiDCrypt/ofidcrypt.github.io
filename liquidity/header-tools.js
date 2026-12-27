@@ -80,6 +80,10 @@
   const paintCount = () => {
     const n = cartCount();
     tools.querySelectorAll('[data-tool="cart"] .count').forEach((c) => { c.textContent = n || ""; });
+    // The shop page's own Cart count (.cartbtn #count): store.js fills it once its store data is in, after the first frame, so the number
+    // popped in on every visit to the shop tab. Painted here from the same saved cart, it is there from the first frame, and
+    // store.js then keeps it up to date (same number).
+    tools.querySelectorAll(".cartbtn .count").forEach((c) => { if (!c.textContent) c.textContent = n || ""; });
   };
   paintCount();
   addEventListener("storage", (e) => { if (e.key === cartKey) paintCount(); });
