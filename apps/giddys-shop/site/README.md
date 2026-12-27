@@ -6,6 +6,7 @@ They are part of the website build, unlike `../mobile/`, which stays out of it.
 | File | Served at | What it is for |
 |---|---|---|
 | `app-signin/index.html` | `https://shop.giddys.ca/app-signin` | Where Privy sends people after Google (or Apple) sign-in in the Android app. Android opens the app straight away (App Link); if the browser stays on this page, it hands the sign-in to the app with an `intent:` link. |
+| `apple-developer-merchantid-domain-association` | `https://shop.giddys.ca/`, `https://giddys.ca/` and `https://www.giddys.ca/` + `.well-known/apple-developer-merchantid-domain-association` | Square's Apple Pay domain file (Developer Console > Apple Pay > Add domain), so Apple lets the Apple Pay button show on those domains. Saved exactly as Square gives it. |
 | `assetlinks.json` | `https://shop.giddys.ca/.well-known/assetlinks.json` | Tells Android that the app `ca.giddys.shop` may open `/app-signin` links. |
 
 **App signing key:** `assetlinks.json` holds both of Play's app signing keys' SHA-256 (the Classical key and the
