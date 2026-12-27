@@ -336,7 +336,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 
 /* Desktop: balance, quick actions, ONE KIN community and Worldwide currencies on the left; shops and Local currencies on the right
    (Madden, Dec 26). The left column no longer sticks, as ONE KIN and Worldwide open long. Phones keep one column in the old order:
-   balance, quick actions, Local currencies, shops, ONE KIN, Worldwide. */
+   balance, quick actions, Local currencies, shops, ONE KIN, Worldwide, then any devnet test tokens. */
 @media (min-width: 900px) {
   .w { width: min(1000px, 100% - 48px); display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 0 28px; align-items: start; }
 }
@@ -345,6 +345,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
   .w > .left, .w > .right { display: contents; }
   .w .total { order: 1; } .w .quick { order: 2; } .w [aria-labelledby="localH"] { order: 3; } .w [aria-label="Shops"] { order: 4; }
   .w .group:has(#community-header) { order: 5; } .w .group:has(#worldwide-header) { order: 6; }
+  .w #testTokens { order: 7; }   /* the devnet test tokens, while the test shop is on (test-tokens.js): last, after the real money */
 }
 
 /* Keep button words on one line on small phones */
