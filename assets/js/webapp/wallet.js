@@ -19,7 +19,7 @@ import { closePartnerSheet, showCurrencyPartner } from '../../../liquidity/walle
 import { showWalletAddress, showGetStarted } from '../../../liquidity/wallet/address-pill.js'; // Get started <-> the wallet address, in one spot
 import { state, LIST_TOKENS, TOKEN_GROUPS, WALLET_TOKENS, tokenLabel } from './wallet/state.js';
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
-import { buyFromExchange, buyToken, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
+import { buyFromExchange, buyToken, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
 window.connectedWallet = null;   // read by other page scripts
 
 // ====================== UI HELPERS ======================
@@ -830,7 +830,6 @@ window.disconnectWallet = disconnectWallet;
 
 window.openModal = openModal;
 window.closeModal = closeModal;
-window.claimBonus = claimBonus;
 window.goToToken = goToToken;
 window.goToShop = goToShop;
 window.buyToken = buyToken;
