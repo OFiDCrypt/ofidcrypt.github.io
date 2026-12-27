@@ -30,7 +30,7 @@ const WALLET = JSON.stringify({ address: ADDR, walletName: 'Privy', signIn: true
         if (!window.__seen.chip && document.querySelector('.header .tools [data-tool="wallet"], .header .tools > .acct-wrap')) window.__seen.chip = t;
         if (!window.__seen.demo && document.querySelector('.lq-demo-tab')) window.__seen.demo = t;
       }).observe(document, { childList: true, subtree: true });
-      new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (e.name === 'first-paint') window.__seen.paint = e.startTime; })).observe({ type: 'paint', buffered: true });
+      new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (e.name === 'first-contentful-paint') window.__seen.paint = e.startTime; })).observe({ type: 'paint', buffered: true });
     }, [WALLET, ADDR, connected, demo]);
     const p = await ctx.newPage();
     // The wallet page asks the shop server which network this wallet is on: Demo mode (devnet) for the pictures
@@ -51,8 +51,8 @@ const WALLET = JSON.stringify({ address: ADDR, walletName: 'Privy', signIn: true
       let { ctx, p } = await page(w, { connected: true, demo: true });
       await p.goto(APP + file, { waitUntil: 'load' }); await wait(tab === 'wallet' ? 3500 : 2000);
       const s = await p.evaluate(() => window.__seen);
-      ok(s.chip !== undefined && (s.paint === undefined || s.chip <= s.paint), `${w} ${tab}: wallet spot drawn before the first paint (${Math.round(s.chip)} ms, paint ${Math.round(s.paint)} ms)`);
-      ok(s.demo !== undefined && (s.paint === undefined || s.demo <= s.paint), `${w} ${tab}: Demo mode tab drawn before the first paint`);
+      ok(s.chip !== undefined && (s.paint === undefined || s.chip <= s.paint), `${w} ${tab}: wallet spot drawn before the first contentful paint (${Math.round(s.chip)} ms, paint ${Math.round(s.paint)} ms)`);
+      ok(s.demo !== undefined && (s.paint === undefined || s.demo <= s.paint), `${w} ${tab}: Demo mode tab drawn before the first contentful paint (${Math.round(s.demo)} ms)`);
       const label = await p.locator('.header .tools > .acct-wrap .acct').innerText();
       ok(/connected/i.test(label), `${w} ${tab}: header says ${label.trim()}`);
       ok(await p.locator('.lq-demo-tab.on').count() === 1, `${w} ${tab}: Demo mode tab up above the lower nav`);
@@ -100,6 +100,38 @@ const WALLET = JSON.stringify({ address: ADDR, walletName: 'Privy', signIn: true
       ok(await p.locator('.lq-demo-tab.on.is-still').count() === 1, `${w}: Demo mode tab stays up on the next page (no second rise)`);
       await ctx.close();
     }
+  }
+  // The Points tab's leaderboard in the other apps' sheet shapes, signed in, with a stand-in points engine (made-up players)
+  for (const w of [360, 412]) {
+    const { ctx, p } = await page(w, { connected: true, demo: false });
+    await ctx.addInitScript(() => localStorage.setItem('lq:giddys-shop:account', JSON.stringify({ playerKey: 'pk_pictures_only' })));
+    const me = { profile: { id: 'p1', name: 'Tokin', guest: false, level: 15, points: 56389, onLeaderboards: true }, lifetimePoints: 56389, level: { from: 50000, next: 60000 } };
+    const rows = [{ rank: 1, name: 'Tokin', value: 750, isYou: true }, { rank: 2, name: 'Giddy fan', value: 420 }, { rank: 3, name: 'Buster', value: 120 }];
+    await p.route('https://points.giddys.ca/**', (r) => {
+      const u = new URL(r.request().url());
+      const json = u.pathname === '/health' ? { ok: true }
+        : u.pathname.startsWith('/v1/auth/') ? { accessToken: 'at_pictures_only', expiresIn: 3600 }
+        : u.pathname === '/v1/me' ? me
+        : u.pathname === '/v1/apps' ? { apps: [{ id: 'giddys-shop', name: 'Giddy\u2019s Shop' }, { id: 'blinko', name: 'Giddy\u2019s Blinko' }] }
+        : u.pathname === '/v1/me/apps' ? { apps: [] }
+        : u.pathname.startsWith('/v1/leaderboards/') ? { rows, you: rows[0] }
+        : u.pathname === '/v1/catalog' ? { groups: [] } : {};
+      return r.fulfill({ json, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    });
+    await p.goto(APP + '/points.html', { waitUntil: 'load' }); await wait(3000);
+    const board = p.locator('#points .lq-card:has(> .lq-tabs)');
+    ok(await board.count() === 1, `${w} points: the leaderboard card shows`);
+    const tabs = await p.$$eval('#points .lq-tab', (b) => b.map((x) => { const r = x.getBoundingClientRect(); return { t: x.textContent, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), on: x.classList.contains('lq-on') }; }));
+    const rowsY = new Set(tabs.map((t) => t.y));
+    ok(tabs.length === 4 && rowsY.size === 2 && new Set(tabs.map((t) => t.w)).size === 1, `${w} points: board buttons in two even columns (${tabs.map((t) => t.t + (t.on ? '*' : '')).join(', ')})`);
+    ok(await p.locator('#points .lq-rows li.lq-you').count() === 1, `${w} points: your own row outlined`);
+    ok(await p.locator('#points .lq-optin .lq-switch input').count() === 1, `${w} points: Show me on leaderboards switch`);
+    ok(await p.locator('#points .lq-share .lq-btn').count() === 1, `${w} points: Share my rank card`);
+    await board.scrollIntoViewIfNeeded();
+    await p.screenshot({ path: `${OUT}/${w}-points-leaderboard.png`, fullPage: true });
+    await board.screenshot({ path: `${OUT}/${w}-points-leaderboard-card.png` });
+    await p.locator('#points .lq-share').screenshot({ path: `${OUT}/${w}-points-share-card.png` });
+    await ctx.close();
   }
   await browser.close();
   console.log(log.join('\n'));

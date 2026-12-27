@@ -16,10 +16,11 @@
   "use strict";
   const KEY = "lq-demo-wallet";     // the wallet the wallet page last found in Demo mode
   const RISEN = "lq-demo-risen";    // the tab already rose this session
-  const keep = (area, k, v) => { try { if (v == null) area.removeItem(k); else area.setItem(k, v); } catch (e) { /* storage off */ } };
-  const read = (area, k) => { try { return area.getItem(k); } catch (e) { return null; } };
-  const wallet = () => { try { return (JSON.parse(localStorage.getItem("ofid_wallet")) || {}).address || null; } catch (e) { return null; } };
-  const demoNow = () => { const w = wallet(); return Boolean(w && read(localStorage, KEY) === w); };
+  // area: "localStorage" or "sessionStorage", read inside try (a page may be refused its storage)
+  const keep = (area, k, v) => { try { if (v == null) window[area].removeItem(k); else window[area].setItem(k, v); } catch (e) { /* storage off */ } };
+  const read = (area, k) => { try { return window[area].getItem(k); } catch (e) { return null; } };
+  const wallet = () => { try { return (JSON.parse(read("localStorage", "ofid_wallet")) || {}).address || null; } catch (e) { return null; } };
+  const demoNow = () => { const w = wallet(); return Boolean(w && read("localStorage", KEY) === w); };
 
   let tab = null;
 
@@ -45,15 +46,15 @@
     tab = tab || make();
     if (!tab) return;
     html.dataset.demoTab = "";
-    if (read(sessionStorage, RISEN)) { tab.classList.add("on", "is-still"); return; }   // already up: no second rise
-    keep(sessionStorage, RISEN, "1");
+    if (read("sessionStorage", RISEN)) { tab.classList.add("on", "is-still"); return; }   // already up: no second rise
+    keep("sessionStorage", RISEN, "1");
     requestAnimationFrame(() => requestAnimationFrame(() => tab.classList.add("on")));
   }
 
   function set(on) {
     const w = wallet();
-    keep(localStorage, KEY, on && w ? w : null);
-    if (!on) keep(sessionStorage, RISEN, null);
+    keep("localStorage", KEY, on && w ? w : null);
+    if (!on) keep("sessionStorage", RISEN, null);
     show(demoNow());
   }
 

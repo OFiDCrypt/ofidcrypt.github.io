@@ -51,7 +51,7 @@ const PAGES = ['shop.html']
 const FOLDERS = ['liquidity', 'brands/ofidcrypt', 'stores/giddys', 'assets/js', 'assets/css', 'assets/webfonts', 'assets/icons']
   .concat(features.testShop ? ['stores/giddys-test'] : []);
 const LEAVE_OUT = features.wallet ? [] : ['assets/js/wallet/sign-in'];   // the Privy sign-in bundle
-const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'sign-in-return.js', 'points.js', 'page-end.js'].concat(features.sidePanel ? ['app-panel.js'] : []);
+const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'sign-in-return.js', 'points.js', 'points.css', 'page-end.js'].concat(features.sidePanel ? ['app-panel.js'] : []);
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });

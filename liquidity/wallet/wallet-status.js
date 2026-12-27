@@ -88,7 +88,12 @@
     open.textContent = "Open my wallet";
     c.btn.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      if (!saved()) { location.assign(walletPage.replace(/#.*$/, "") + "#connect"); return; }   // the host's link rules apply (native/shop-native.js)
+      if (!saved()) {   // the wallet page with its Connect sheet, where the host's link rules send it (the app: its own copy, native/shop-native.js)
+        const to = walletPage.replace(/#.*$/, "") + "#connect";
+        const r = globalThis.GiddysShopNative && globalThis.GiddysShopNative.route(to);
+        location.assign((r && r.inApp) || to);
+        return;
+      }
       const opening = c.menu.hidden;
       closeMenus();
       c.menu.hidden = !opening;
