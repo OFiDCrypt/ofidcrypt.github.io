@@ -6,7 +6,7 @@
      3. Finger hold while the page is locked (iPhone)
      4. Reveal motion, footer Docs link, footer year
      5. Account spot and Leaderboard link: the signed-in picture (header on desktop, menu on phones) on every page;
-        with the side panel on (liquidity/side-panel/), the picture opens the panel instead */
+        with the side panel on (liquidity/side-panel/), the picture is in the panel and the brand logo opens it */
 
 // ---------- 1. Page lock ----------
 // Every panel that covers the page (the menu, the Ask Giddy chat, the shop's sheets, the wallet's sheets, docs search) asks
@@ -201,9 +201,9 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
     // account button takes the menu button's place at every width, with "Sign in" or the name beside the picture (core.css)
     if (document.querySelector('meta[name="liquidity-header"][content="account"]')) document.documentElement.dataset.header = "account";
     // A page with the side panel (<meta name="liquidity-side-panel" content="on">, the Giddy's Shop app first, Madden Dec 27): the
-    // picture is the panel's opener. It sits first in the header, before the brand, at every width, and a tap opens the panel
-    // (liquidity/side-panel/giddys-panel.js catches the tap; its link still points at the Leaderboard if that file doesn't load).
-    // The menu button and its sheet aren't shown there (core.css).
+    // header's brand logo is the panel's opener, and the account picture lives only inside the panel (Madden: "we can't have the
+    // shop logo next to the profile logo", then "Tap the shop logo"). liquidity/side-panel/giddys-panel.js catches the tap on
+    // .is-panel-opener; the logo's link still works if that file doesn't load. The menu button and its sheet aren't shown (core.css).
     const sidePanel = !!document.querySelector('meta[name="liquidity-side-panel"][content="on"]');
     if (sidePanel) document.documentElement.dataset.sidePanel = "on";
     const signInHref = onBoard ? "#points" : BOARD + "#points";   // signed in or out, the picture opens the Leaderboard
@@ -240,15 +240,24 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
         btn.replaceWith(t); t.appendChild(btn);
         return t;
       })();
-      // With the side panel the picture lives first in the header's row; otherwise first in .tools
-      const holder = sidePanel ? document.querySelector(".header .wrap") : tools;
+      // With the side panel: no picture in the header (it is in the panel); the brand logo opens the panel instead
+      if (sidePanel) {
+        document.querySelectorAll(".header .account-chip").forEach((c) => c.remove());
+        const brand = document.querySelector(".header .brand");
+        if (brand) {
+          brand.classList.add("is-panel-opener");
+          brand.setAttribute("aria-haspopup", "dialog");
+          brand.setAttribute("aria-controls", "lq-side-left");
+          brand.setAttribute("aria-label", "Open the menu");
+        }
+      }
+      const holder = sidePanel ? null : tools;
       if (holder) {
         const old = holder.querySelector(":scope > .account-chip");
         const chip = circle("a");
         chip.href = signInHref;
-        chip.setAttribute("aria-label", sidePanel ? (current ? name + ": open the menu" : "Open the menu and sign in") : current ? name + ": points and account" : "Sign in");
+        chip.setAttribute("aria-label", current ? name + ": points and account" : "Sign in");
         chip.title = current ? name : "Sign in";
-        if (sidePanel) { chip.classList.add("is-panel-opener"); chip.setAttribute("aria-haspopup", "dialog"); chip.setAttribute("aria-controls", "lq-side-left"); }
         const label = document.createElement("b");   // shown only where the header has no menu (core.css)
         label.className = "account-label";
         label.textContent = current ? name : "Sign in";

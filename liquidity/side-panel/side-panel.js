@@ -9,7 +9,7 @@
    What every panel gets from here:
      - sliding in from its own edge, the shade behind, and the page held still (the site's one page lock, liquidity/core.js)
      - closing by the shade, Escape, a swipe toward its own edge, or LiquiditySidePanel.closeAny() (the app's Back button)
-     - an optional pull tab on the screen edge while closed (tap it to open)
+     - an optional pull tab on the screen edge while closed (tap it, or swipe it toward the middle, to open)
      - focus moving into the panel on open and back to what opened it on close
 
    createSidePanel({ side, id, title, icon, lock, pullTab, onToggle }) -> { el, head, body, foot, open(from), close(), isOpen() }
@@ -57,6 +57,17 @@ export function createSidePanel({ side = "left", id = "lq-side-" + side, title =
     tab.setAttribute("aria-controls", id);
     document.body.append(tab);
     tab.addEventListener("click", () => api.open(tab));
+    // A swipe from the edge: a drag on the tab toward the middle of the screen opens the panel too. (On Android, a swipe from the
+    // very edge of the screen can be the phone's own Back gesture, so the tab is the dependable place to start one.)
+    let pull = null;
+    tab.addEventListener("pointerdown", (e) => { pull = { id: e.pointerId, x: e.clientX }; try { tab.setPointerCapture(e.pointerId); } catch {} });
+    tab.addEventListener("pointermove", (e) => {
+      if (!pull || e.pointerId !== pull.id) return;
+      if ((e.clientX - pull.x) * (side === "left" ? 1 : -1) > SPEC.FLICK_PX) { pull = null; api.open(tab); }
+    });
+    const endPull = () => { pull = null; };
+    tab.addEventListener("pointerup", endPull);
+    tab.addEventListener("pointercancel", endPull);
   }
 
   // ---------- opening and closing ----------
