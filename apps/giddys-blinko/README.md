@@ -542,3 +542,12 @@ Tokin's call (Dec 27): "Looks only for now". The card book gets a last page, **B
 - Data: `CONFIG.card.emotes` in `src/config.js` (`enabled`, the six cards, label colours that match each card's rarity border). Art: `assets/cards/emotes/` (750 x 1050) and `assets/cards/small/emotes/` (375 x 525), from the approved HD masters.
 - The rarity table gains **Epic** and **Legendary** rows, used only by these cards; every chest card keeps Common, Uncommon or Rare.
 - Code: `src/view/emotePage.js` (the page's few helpers); the card book, the card viewer and the art loader call it when it is loaded. To remove: set `enabled: false`, or delete that file, its script tag, the `emotes` block and the two art folders.
+
+## Plinko bonus round: a test version (build 112)
+
+A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level builder: kept out of search (`noindex`), not linked from the game, and not part of the store apps. Removing the `plinko/` folder and `tests/plinko.test.js` removes it; `enabled: false` in `plinko/js/table.js` shows a "turned off" note instead.
+
+- **The board as drawn (asset sheets page 20):** 12 rows of pegs, 13 cups, rare prizes at both edges, good next to them, small and empty cups alternating in the middle. Three balls a round; tap above the pegs to drop one from the glowing bar.
+- **Its own physics** (`plinko/js/physics.js`): a fixed-step, seeded ball-and-peg model, so the same seed and drop spot always land in the same cup. It does not use or change `src/sim/`, so normal rounds and their replays are untouched. Tuned so test drops land close to a fair board (rare about 1%, good about 3%, small and empty about half each).
+- **The prize table** (`plinko/js/table.js`, asset sheets page 21): each cup is a tier, and the prize inside a tier is picked by its share. The shares can be changed on the page (kept on that device only), and "Drop 1,000 test balls" shows where balls land next to a fair board's odds.
+- **Nothing is counted:** prizes are only shown. No card, coin or point goes to the game, the account or the points engine. In the real round, who owns the prize table and daily caps (the points engine?) is still an open question.
