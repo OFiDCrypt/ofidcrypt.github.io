@@ -112,13 +112,13 @@ test('the wallet wallpaper: on the app\'s Shop and Points pages only', () => {
   ['redeem.html', 'callback.html'].forEach((p) => assert.doesNotMatch(fs.readFileSync(path.join(w, p), 'utf8'), /has-wallpaper/, p));
 });
 
-test('Points has the shop page\'s outline: header with the menu button (no cart), menu, footer and lower nav', () => {
+test('Points has the shop page\'s outline: header with the menu button (no cart), menu and lower nav, no footer', () => {
   const html = fs.readFileSync(path.join(build('android'), 'points.html'), 'utf8');
   assert.match(html, /<header class="header"[\s\S]*class="menu-btn"[\s\S]*<\/header>/);
   assert.doesNotMatch(html.match(/<header[\s\S]*?<\/header>/)[0], /cartbtn/);
   assert.match(html, /<a class="brand" href="\/points.html"[\s\S]*?Giddy's Points/);
   assert.match(html, /<nav class="sheet" id="menu"/);
-  assert.match(html, /<footer class="footer site-footer"/);
+  assert.doesNotMatch(html, /site-footer/);   // no website footer in the app
   assert.doesNotMatch(html, /shop:(header|menu|footer)/);
   // Nothing is marked current in the copy: shop-native.js lights the Points tab (and draws its trophy) in the app.
   assert.match(html, /<nav class="tabs"[\s\S]*cashlinks\.html[\s\S]*?<\/nav>/);
@@ -135,7 +135,7 @@ test('the Blinko tab: the website Blinko page\'s cards and how to play, its styl
     assert.match(html, /<style>[\s\S]*\.deck/, `${platform}: the Blinko page's own styles`);
     assert.match(html, /<a class="brand" href="\/blinko.html"[\s\S]*?Giddy's Blinko/);
     assert.doesNotMatch(html.match(/<header[\s\S]*?<\/header>/)[0], /cartbtn/);
-    assert.match(html, /<main id="top" class="blinko-scroll">[\s\S]*<footer class="footer site-footer"[\s\S]*<\/main>\s*<div class="play-bar blinko-play">\s*(<!--[^>]*-->\s*)?<a class="btn btn-primary btn-lg" href="https:\/\/blinko.giddys.ca\/">Play Blinko<\/a>/);
+    assert.match(html, /<main id="top" class="blinko-scroll">[\s\S]*<\/main>\s*<div class="play-bar blinko-play">\s*(<!--[^>]*-->\s*)?<a class="btn btn-primary btn-lg" href="https:\/\/blinko.giddys.ca\/">Play Blinko<\/a>/);
     assert.match(html, /<nav class="tabs"[\s\S]*<\/nav>\s*<\/body>/);
     assert.ok(html.indexOf('/native/shop-native.js') < html.indexOf('</head>'));
     assert.ok(has(w, 'media/giddys/collectibles/heroes/giddy.webp') || has(w, 'assets/images/card.webp'), `${platform}: the cards' pictures come along`);
@@ -165,6 +165,25 @@ test('the test shop: Android gets test-shop.html (the shop page with the test st
   // A link to it comes off the Apple build (the page isn't in its copy); on Android it's the app's own page
   assert.deepStrictEqual(loadNative('ios').route('/test-shop.html'), { hidden: true, browser: 'https://shop.giddys.ca/' });
   assert.strictEqual(loadNative('android').route('/test-shop.html'), null);
+});
+
+test('no website footer in the app: every page the copy carries leaves it out', () => {
+  const w = build('android');
+  ['shop.html', 'wallet.html', 'redeem.html', 'points.html', 'blinko.html'].filter(p => fs.existsSync(path.join(w, p))).forEach((p) => {
+    assert.doesNotMatch(fs.readFileSync(path.join(w, p), 'utf8'), /site-footer|shop:footer/, p);
+  });
+});
+
+test('the account spot and Leaderboard link open the app\'s Points tab, not the website', () => {
+  const w = build('android');
+  ['shop.html', 'wallet.html', 'points.html', 'blinko.html'].filter(p => fs.existsSync(path.join(w, p))).forEach((p) => {
+    assert.match(fs.readFileSync(path.join(w, p), 'utf8'), /<meta name="liquidity-board" content="\/points\.html">/, p);
+  });
+});
+
+test('the app menu carries the privacy policy, contact and account deletion links', () => {
+  const src = fs.readFileSync(path.join(MOBILE, 'native', 'shop-native.js'), 'utf8');
+  ['Privacy policy', 'Contact us', 'Delete my account'].forEach(t => assert.ok(src.includes(`'${t}'`), t));
 });
 
 test('build-www refuses a missing or unknown platform', () => {

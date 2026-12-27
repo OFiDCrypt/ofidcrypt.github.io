@@ -98,7 +98,7 @@
 #getStartedContainer .btn { width: 100%; }
 
 /* Quick actions */
-.quick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 16px; }
+.quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 16px; }
 .quick button { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 10px 4px; background: none; border: 0; color: var(--ink); font: 600 13px/1.2 var(--font); cursor: pointer; }
 .quick span { width: min(52px, 100%); aspect-ratio: 1; height: auto; border-radius: 16px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); transition: transform 200ms ease, border-color 200ms ease; }
 .quick button:hover span { transform: translateY(-2px); border-color: var(--brand); }
@@ -180,17 +180,16 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 #create-signin-modal { z-index: 31; }
 .wsheet.closing { display: flex !important; pointer-events: none; }
 .panel {
-  width: min(560px, 100%); max-height: 88dvh; overflow-y: auto; padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
-  background: var(--surface-strong); border: 1px solid var(--line); border-bottom: 0; border-radius: 24px 24px 0 0;
+  position: relative; width: var(--drawer-w); max-height: 88dvh; overflow-y: auto; padding: 22px 18px calc(22px + env(safe-area-inset-bottom));
+  background: var(--surface-strong); border: var(--drawer-edge); border-bottom: 0; border-radius: var(--drawer-radius);   /* the shared drawer shape (liquidity/tabs.css), our own solid colour */
   display: grid; gap: 14px; transform: translateY(104%); transition: transform .36s cubic-bezier(.2, .8, .2, 1);
 }
 .wsheet.is-open .panel { transform: none; }
 @media (prefers-reduced-motion: reduce) { .wsheet, .panel { transition: none; } }
 /* A sheet scrolls inside itself, never the page behind. A drag on the grab bar is always the swipe to close (wallet-page.js). */
 .panel { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-/* The grab bar: tap it to close the sheet, or drag it down (wallet-page.js); a wider, taller touch area than it looks */
-.grab { position: relative; width: 40px; height: 5px; padding: 0; border: 0; border-radius: 3px; background: var(--line); justify-self: center; cursor: grab; touch-action: none; }
-.grab::after { content: ""; position: absolute; inset: -12px -20px; }
+/* The grab bar: the shared pull tab (liquidity/tabs.css); tap it to close the sheet, or drag it down (wallet-page.js) */
+.grab { cursor: grab; touch-action: none; }
 .panel-body { display: grid; gap: 14px; }
 .panel h2 { font-size: 22px; }
 .panel .lead { color: var(--ink-soft); font-size: 15px; }
@@ -369,6 +368,8 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .drawer-head > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .drawer-head-row { display: flex; align-items: center; gap: 10px; }
 .drawer-head-row > .drawer-head { flex: 1; min-width: 0; }
+/* The drawers are a little narrower since they share Ask Giddy's width: on phones the heading steps down so a pair's name fits */
+@media (max-width: 480px) { .panel h2.drawer-head { font-size: 19px; } }
 /* Show all (swap-sheet.js): Trip Sheet's Auto save switch, in the wallet's colours. Small caps label, then a 46 x 26 pill
    whose knob slides 20px. On and greyed out (aria-disabled) when the main Swap button opened the sheet, like Trip Sheet's
    locked switches. */

@@ -17,10 +17,6 @@ export function goToShop() {
     window.location.href = '/shop.html';
 }
 
-export function claimBonus() {
-    window.location.href = "/cashlinks.html#giddy";
-}
-
 export function buyToken() {
     alert("Buy from Token / Exchange Loop Coming Soon...");
 }

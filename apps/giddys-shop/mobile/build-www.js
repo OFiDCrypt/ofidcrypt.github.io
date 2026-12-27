@@ -17,7 +17,7 @@
  *     which the Ask Giddy panel imports).
  * Each copied page gets, at the top of its <head>: Capacitor's runtime, native/platform.js (this platform and its row, written here),
  * native/secure-kv.js, native/shop-native.js and native/sign-in-return.js. points.html also gets the shop page's own header (menu button, no cart),
- * menu, footer and lower nav (Points lit), so its outline is the site's.
+ * menu and lower nav (Points lit), so its outline is the site's. No page carries the website's footer in the app (SITE_FOOTER).
  * blinko.html gets the same outline (Giddy's Blinko in the header) and, in its blinko: places, the website Blinko page's own styles and
  * the sections named in BLINKO_SECTIONS, taken from dist/blinko.html at every build.
  * shop.html and points.html get class="has-wallpaper" on <body>: the wallet's wallpaper, on phones only (the website's shop page keeps its plain background).
@@ -104,13 +104,18 @@ fs.writeFileSync(path.join(nativeOut, 'platform.js'),
 
 // The app's scripts go first in every page's <head>, before the page's own scripts.
 const APP_TAGS = [
+  '<meta name="liquidity-board" content="/points.html">',   // the account spot and Leaderboard link open the Points tab, not the website (liquidity/core.js)
   '<script src="/native/capacitor.js"></script>',
   '<script src="/native/platform.js"></script>',
   '<script src="/native/secure-kv.js"></script>',
   '<script src="/native/shop-native.js"></script>',
   '<script src="/native/sign-in-return.js"></script>',   // Android: Google sign-in comes back to the app (before the Privy plug-in loads)
 ].join('\n  ');
+// The website's footer stays on the website: phone apps don't carry one (the lower nav does that job), so every app page's copy
+// leaves it out here, in one place. Privacy, contact and account deletion are in the app's menu instead (native/shop-native.js).
+const SITE_FOOTER = /\s*<footer class="footer site-footer"[\s\S]*?<\/footer>/g;
 const addAppTags = (html, name) => {
+  html = html.replace(SITE_FOOTER, '');
   const head = html.match(/<head[^>]*>/i);
   if (!head) throw new Error(`${name} has no <head>: update mobile/build-www.js`);
   return html.replace(head[0], `${head[0]}\n  ${APP_TAGS}`);
@@ -127,14 +132,13 @@ const addWallpaper = (html, name) => {
 };
 PAGES.forEach((p) => fs.writeFileSync(path.join(out, p), addWallpaper(addAppTags(fs.readFileSync(path.join(out, p), 'utf8'), p), p)));
 
-// points.html: the shop page's own header, menu, footer and lower nav, so the Points page's outline is the site's.
+// points.html: the shop page's own header, menu and lower nav, so the Points page's outline is the site's (no footer in the app).
 // The header keeps the menu button but not the cart (no cart on this page), its brand reads Giddy's Points, and nothing is
 // marked as the page you are on: in the app, native/shop-native.js turns the Cash Wheel tab into Points (the trophy) and lights it.
 const shopHtml = fs.readFileSync(path.join(dist, 'shop.html'), 'utf8');
 const SHOP_PARTS = {
   header: /<header class="header"[\s\S]*?<\/header>/,
   menu: /<nav class="sheet"[\s\S]*?<\/nav>/,
-  footer: /<footer class="footer site-footer"[\s\S]*?<\/footer>/,
   tabs: /<nav class="tabs"[\s\S]*?<\/nav>/,
 };
 const shopPart = (name) => {
@@ -147,7 +151,6 @@ const pointsParts = {
     .replace(/<button class="cartbtn"[\s\S]*?<\/button>\s*/, '')
     .replace(/<a class="brand" href="[^"]*" aria-label="[^"]*">([\s\S]*?<img[^>]*>)\s*[^<]*<\/a>/, '<a class="brand" href="/points.html" aria-label="Giddy\'s Points">$1\n        Giddy\'s Points\n      </a>'),
   menu: shopPart('menu'),
-  footer: shopPart('footer'),
 };
 let points = fs.readFileSync(path.join(__dirname, 'native', 'points.html'), 'utf8');
 for (const [name, html] of Object.entries(pointsParts)) {
@@ -171,7 +174,6 @@ const blinkoStyles = (blinkoHtml.match(/<head[\s\S]*?<\/head>/i)[0].match(/<styl
 const blinkoParts = {
   'shop:header': pointsParts.header.replace(/(<a class="brand" href=")[^"]*(" aria-label=")[^"]*(">[\s\S]*?<img[^>]*>)\s*Giddy's Points/, "$1/blinko.html$2Giddy's Blinko$3\n        Giddy's Blinko"),
   'shop:menu': pointsParts.menu,
-  'shop:footer': pointsParts.footer,
   'blinko:styles': blinkoStyles,
   'blinko:sections': BLINKO_SECTIONS.map(blinkoSection).join('\n'),
 };

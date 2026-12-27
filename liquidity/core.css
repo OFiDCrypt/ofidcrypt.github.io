@@ -59,7 +59,25 @@ p { margin: 0; }
 .nav { display: none; gap: 4px; }
 .nav a { color: var(--ink-soft); text-decoration: none; padding: 10px 12px; border-radius: 10px; font-size: 15px; }
 .nav a:hover { color: var(--ink); background: var(--surface); }
+.nav a { white-space: nowrap; }
+@media (max-width: 1099px) { .nav a { padding-inline: 8px; } }   /* narrow desktops: the links, the picture and Cart fit one line */
 .header .tools { display: flex; align-items: center; gap: 8px; }
+/* Account spot (liquidity/core.js, section 5): the signed-in person's picture, first in .tools on every page, the size of the
+   brand logo. Signed out: a person outline that opens sign-in. A picture fades in over the initial, never pops in. */
+.account-chip {
+  position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink-soft); text-decoration: none;
+}
+.account-chip svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.account-chip.is-in { background: var(--brand); border-color: transparent; color: #fff; font-weight: 800; font-size: 16px; }
+.account-chip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease; }
+.account-chip img.is-ready { opacity: 1; }
+.account-row { display: flex; align-items: center; gap: 12px; }
+.account-row > span:last-child { display: grid; line-height: 1.25; }
+.account-row small { color: var(--ink-muted); font-size: 13px; }
+.menu-btn { position: relative; }
+.account-badge { position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; font-size: 10px; border: 2px solid var(--bg); pointer-events: none; }
+@media (max-width: 899px) { .header .account-chip { display: none; } .header .account-badge { display: grid; } }
 .menu-btn {
   width: 44px; height: 44px; display: grid; place-items: center;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer;

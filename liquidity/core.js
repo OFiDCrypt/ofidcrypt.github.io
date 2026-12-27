@@ -4,7 +4,8 @@
      1. Page lock   window.LiquidityPageLock: one lock for every panel that covers the page (counted by owner)
      2. Menu sheet  open, close on any touch outside, swipe up to close
      3. Finger hold while the page is locked (iPhone)
-     4. Reveal motion, footer Docs link, footer year */
+     4. Reveal motion, footer Docs link, footer year
+     5. Account spot and Leaderboard link: the signed-in picture (header on desktop, menu on phones) on every page */
 
 // ---------- 1. Page lock ----------
 // Every panel that covers the page (the menu, the Ask Giddy chat, the shop's sheets, the wallet's sheets, docs search) asks
@@ -180,4 +181,112 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
 
   // The © year: #year on older footers, every .sf-year on the shared ones (a page can carry more than one).
   document.querySelectorAll("#year, .sf-year").forEach((el) => { el.textContent = new Date().getFullYear(); });
+  // ---------- 5. Account spot and Leaderboard link ----------
+  // One place for every page, like the footer Docs link: no page carries this markup itself.
+  //   Desktop: a picture (.account-chip) first in the header's .tools, beside the links.
+  //   Phones (the header is full there): a row first in the menu (picture and name, or "Sign in"), and a small copy of the
+  //   picture on the menu button's corner while signed in. Signed out, each opens sign-in on the Leaderboard page.
+  // It knows nothing about how sign-in works. Whatever sign-in the site uses (liquidity/account/sign-in.js on the Leaderboard
+  // page today) calls LiquidityAccount.set({ name, picture }) on sign-in and LiquidityAccount.set(null) on sign-out; the state is
+  // kept in this browser ("lq:account-chip"), so every page shows it at once. Styles: .account-chip etc. in core.css.
+  // Leaderboard: a link after Blinko in the menu and the footer's Giddy's list, unless the page has one. On desktop the picture
+  // itself opens the Leaderboard, so the header links stay as they are.
+  {
+    const KEY = "lq:account-chip";
+    // A host can point it at its own board page with <meta name="liquidity-board" content="..."> (the Giddy's Shop app: its Points tab)
+    const BOARD = document.querySelector('meta[name="liquidity-board"]')?.content || "https://giddys.ca/leaderboard.html";
+    const onBoard = /\/leaderboard(\.html)?$/.test(location.pathname) || new URL(BOARD, location.href).pathname === location.pathname;
+    const signInHref = onBoard ? "#points" : BOARD + "#points";   // signed in or out, the picture opens the Leaderboard
+    const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
+    let current = read();
+    const PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>';
+
+    const circle = (tag) => {
+      const c = document.createElement(tag);
+      c.className = "account-chip";
+      c.classList.toggle("is-in", !!current);
+      if (!current) { c.innerHTML = PERSON; return c; }
+      const name = String(current.name || "").trim();
+      const initial = document.createElement("span");
+      initial.textContent = (name.charAt(0) || "?").toUpperCase();
+      c.appendChild(initial);
+      if (current.picture) {   // fades in over the initial once loaded, never pops in
+        const img = new Image();
+        img.alt = ""; img.decoding = "async";
+        img.onload = () => img.classList.add("is-ready");
+        img.onerror = () => img.remove();
+        img.src = current.picture;
+        c.appendChild(img);
+      }
+      return c;
+    };
+    const paint = () => {
+      const name = current ? String(current.name || "").trim() || "My account" : "";
+      const tools = document.querySelector(".header .tools") || (() => {
+        const btn = document.querySelector(".header .menu-btn");
+        if (!btn) return null;
+        const t = document.createElement("div");
+        t.className = "tools";
+        btn.replaceWith(t); t.appendChild(btn);
+        return t;
+      })();
+      if (tools) {
+        const old = tools.querySelector(":scope > .account-chip");
+        const chip = circle("a");
+        chip.href = signInHref;
+        chip.setAttribute("aria-label", current ? name + ": points and account" : "Sign in");
+        chip.title = current ? name : "Sign in";
+        old ? old.replaceWith(chip) : tools.prepend(chip);
+      }
+      const sheet = document.getElementById("menu");
+      if (sheet) {
+        const row = document.createElement("a");
+        row.className = "account-row";
+        row.href = signInHref;
+        const c = circle("span");
+        c.setAttribute("aria-hidden", "true");
+        const words = document.createElement("span"), b = document.createElement("b"), small = document.createElement("small");
+        b.textContent = current ? name : "Sign in";
+        small.textContent = current ? "Your points and account" : "Points and leaderboards";
+        words.append(b, small);
+        row.append(c, words);
+        const old = sheet.querySelector(":scope > .account-row");
+        old ? old.replaceWith(row) : sheet.prepend(row);
+      }
+      document.querySelectorAll(".menu-btn").forEach((btn) => {
+        btn.querySelector(".account-badge")?.remove();
+        if (!current) return;
+        const badge = circle("i");
+        badge.classList.add("account-badge");
+        badge.setAttribute("aria-hidden", "true");
+        btn.appendChild(badge);
+      });
+    };
+
+    window.LiquidityAccount = window.LiquidityAccount || {
+      set(a) {
+        const next = a && (a.name || a.picture) ? { name: a.name || "", picture: a.picture || "" } : null;
+        if (JSON.stringify(next) === JSON.stringify(current)) return;
+        current = next;
+        try { next ? localStorage.setItem(KEY, JSON.stringify(next)) : localStorage.removeItem(KEY); } catch (e) { /* private mode: this page only */ }
+        paint();
+      },
+      get: () => current,
+    };
+    addEventListener("storage", (e) => { if (e.key === KEY) { current = read(); paint(); } });   // signed in or out in another tab
+    paint();
+
+    // Leaderboard link after Blinko, in the menu and the footer's Giddy's list
+    ["#menu", ".footer nav"].forEach((sel) => {
+      document.querySelectorAll(sel).forEach((list) => {
+        const blinko = list.querySelector(':scope > a[href="https://giddys.ca/blinko"]');
+        if (!blinko || list.querySelector(':scope > a:not(.account-row)[href^="' + BOARD + '"], :scope > a[href="https://giddys.ca/leaderboard"]')) return;
+        const a = document.createElement("a");
+        a.href = BOARD;
+        a.textContent = "Leaderboard";
+        if (onBoard) a.setAttribute("aria-current", "page");
+        blinko.after(a);
+      });
+    });
+  }
 }
