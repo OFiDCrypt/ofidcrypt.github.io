@@ -249,6 +249,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
           brand.setAttribute("aria-haspopup", "dialog");
           brand.setAttribute("aria-controls", "lq-side-left");
           brand.setAttribute("aria-label", "Open the menu");
+          brandAccount(brand);
         }
       }
       const holder = sidePanel ? null : tools;
@@ -288,6 +289,41 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
         btn.appendChild(badge);
       });
     };
+
+    // With the side panel, signed in (Madden, Dec 27): the account picture takes the brand logo's place (when the account has one),
+    // and the page name and the account name take turns beside it, fading every 8 seconds (.brand-words in core.css).
+    // Signed out, the logo and page name come back.
+    function brandAccount(brand) {
+      const logo = brand.querySelector("img");
+      if (logo && !logo.dataset.logo) logo.dataset.logo = logo.getAttribute("src");
+      let words = brand.querySelector(".brand-words");
+      if (!words) {
+        words = document.createElement("span");
+        words.className = "brand-words";
+        const page = document.createElement("span");
+        page.className = "brand-page";
+        page.textContent = brand.textContent.trim();
+        [...brand.childNodes].forEach((n) => { if (n.nodeType === 3) n.remove(); });
+        words.appendChild(page);
+        brand.appendChild(words);
+      }
+      words.querySelector(".brand-user")?.remove();
+      const name = current ? String(current.name || "").trim() : "";
+      if (name) {
+        const user = document.createElement("span");
+        user.className = "brand-user";
+        user.setAttribute("aria-hidden", "true");
+        user.textContent = name;
+        words.appendChild(user);
+      }
+      words.classList.toggle("is-cycling", !!name);
+      if (!logo) return;
+      const want = current && current.picture ? current.picture : logo.dataset.logo;
+      if (logo.getAttribute("src") === want) return;
+      logo.onerror = want === logo.dataset.logo ? null : () => { logo.onerror = null; logo.src = logo.dataset.logo; };   // a picture that won't load: the logo again
+      logo.src = want;
+      logo.classList.toggle("is-account", want !== logo.dataset.logo);
+    }
 
     window.LiquidityAccount = window.LiquidityAccount || {
       set(a) {

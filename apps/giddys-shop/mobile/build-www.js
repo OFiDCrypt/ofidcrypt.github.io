@@ -16,8 +16,10 @@
  *   - Any other file a copied page, style sheet or script names by a local path (images, and modules such as Blinko's chat core,
  *     which the Ask Giddy panel imports).
  * Each copied page gets, at the top of its <head>: Capacitor's runtime, native/platform.js (this platform and its row, written here),
- * native/secure-kv.js, native/shop-native.js and native/sign-in-return.js, and where the row turns the side panel on, its meta tags,
- * style sheet, native/app-panel.js and liquidity/side-panel/giddys-panel.js (plus blog/latest.json for its Read list). points.html also gets the shop page's own header (menu button, no cart),
+ * native/secure-kv.js, the app's one points session (servers.js, liquidity/points/session.js, native/points-session.js),
+ * native/shop-native.js and native/sign-in-return.js, and where the row turns the side panel on, its meta tags, style sheet,
+ * email sign-in (liquidity/account/sign-in.js), the Pulse checks (liquidity/pulse.js), native/app-panel.js and
+ * liquidity/side-panel/giddys-panel.js (plus blog/latest.json for its Read list). points.html also gets the shop page's own header (menu button, no cart),
  * menu and lower nav (Points lit), so its outline is the site's. No page carries the website's footer in the app (SITE_FOOTER).
  * blinko.html gets the same outline (Giddy's Blinko in the header) and, in its blinko: places, the website Blinko page's own styles and
  * the sections named in BLINKO_SECTIONS, taken from dist/blinko.html at every build.
@@ -45,7 +47,7 @@ const PAGES = ['shop.html']
 const FOLDERS = ['liquidity', 'brands/ofidcrypt', 'stores/giddys', 'assets/js', 'assets/css', 'assets/webfonts', 'assets/icons']
   .concat(features.testShop ? ['stores/giddys-test'] : []);
 const LEAVE_OUT = features.wallet ? [] : ['assets/js/wallet/sign-in'];   // the Privy sign-in bundle
-const NATIVE = ['secure-kv.js', 'shop-native.js', 'sign-in-return.js', 'points.js'].concat(features.sidePanel ? ['app-panel.js'] : []);
+const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'sign-in-return.js', 'points.js'].concat(features.sidePanel ? ['app-panel.js'] : []);
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -114,6 +116,10 @@ const APP_TAGS = [
   '<script src="/native/capacitor.js"></script>',
   '<script src="/native/platform.js"></script>',
   '<script src="/native/secure-kv.js"></script>',
+  // The app's one points session, shared by the Points tab and the side panel (liquidity/points/session.js, native/points-session.js)
+  '<script src="/assets/js/site/servers.js"></script>',
+  '<script src="/liquidity/points/session.js"></script>',
+  '<script src="/native/points-session.js"></script>',
   '<script src="/native/shop-native.js"></script>',
   '<script src="/native/sign-in-return.js"></script>',   // Android: Google sign-in comes back to the app (before the Privy plug-in loads)
 ].concat(features.sidePanel ? [
@@ -121,6 +127,8 @@ const APP_TAGS = [
   '<meta name="liquidity-side-panel" content="on">',
   '<meta name="liquidity-blog-feed" content="/blog/latest.json">',
   '<link rel="stylesheet" href="/liquidity/side-panel/side-panel.css">',
+  '<script src="/liquidity/account/sign-in.js"></script>',   // email sign-in (the account service), as Giddy's Blinko and the Leaderboard page
+  '<script src="/liquidity/pulse.js"></script>',             // the Pulse box's checks, at the bottom of Settings
   '<script src="/native/app-panel.js"></script>',
   '<script type="module" src="/liquidity/side-panel/giddys-panel.js"></script>',
 ] : []).join('\n  ');

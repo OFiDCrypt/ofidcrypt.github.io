@@ -3,7 +3,8 @@
 <head>
   <!-- Giddy's Shop app only: the Points tab, in place of the website's Cash Wheel. build-www.js copies this page into www/,
        adds the app's scripts to the head, and puts the shop page's own header, menu and lower nav (.tabs) in the
-       shop: places marked below, so the outline is the site's (Points lit in the lower nav). -->
+       shop: places marked below, so the outline is the site's (Points lit in the lower nav). servers.js comes with the app's
+       scripts at the top of the head (build-www.js). -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Points | Giddy's Shop</title>
@@ -15,6 +16,7 @@
   <style>
     .points-page #points, .points-page .note { max-width: 640px; }
     .points-page .note { margin-top: 14px; color: var(--ink-muted); font-size: .85rem; }
+    .points-sign-in { display: block; width: 100%; max-width: 640px; margin-bottom: 14px; }   /* new players only (native/points.js) */
     #points { --lq-bg: var(--surface); --lq-card: var(--surface-strong); --lq-fg: var(--ink); --lq-muted: var(--ink-muted);
       --lq-accent: var(--brand); --lq-line: var(--line); --lq-font: var(--font); }
   </style>
@@ -34,7 +36,6 @@
       </div>
     </section>
   </main>
-  <script src="/assets/js/site/servers.js"></script>
   <script src="/liquidity/core.js"></script>
   <script src="/liquidity/ask-giddy.js" defer></script>
   <script src="/liquidity/points/liquidity-panel.js"></script>

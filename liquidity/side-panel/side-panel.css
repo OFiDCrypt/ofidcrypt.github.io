@@ -65,3 +65,43 @@
 .gp-read .btn .gp-out { color: inherit; }
 .gp-stamp { display: flex; justify-content: space-between; gap: 8px; }
 .lq-side .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- the account parts (account-panel.js): Giddy's Blinko's account buttons, in this brand's colours ---------- */
+.gp-account { display: grid; gap: 10px; margin-top: 10px; }
+.gp-btn { width: 100%; min-height: 46px; border-radius: 999px; font-weight: 700; }
+.gp-btn:not(.btn-primary) { border: 2px solid var(--brand); background: transparent; color: var(--ink); }
+.gp-btn:disabled { opacity: .6; cursor: default; transform: none; }
+.gp-note { margin: -2px 4px 2px; color: var(--ink-soft); font-size: 14px; line-height: 1.45; }
+.gp-quiet { justify-self: center; margin-top: 2px; padding: 8px; border: 0; background: none; color: var(--ink-muted); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+/* A step (a name, a code, a yes) in its own view, with Back */
+.gp-step { display: grid; gap: 10px; }
+.gp-step .gp-back { justify-self: start; margin-bottom: 0; }
+.gp-step-title { margin: 4px 0 0; font-size: 20px; line-height: 1.25; }
+.gp-form, .gp-ask { display: grid; gap: 10px; }
+.gp-input { width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
+.gp-input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.gp-check { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 14px; }
+.gp-code:empty { display: none; }
+.gp-code { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); text-align: center; }
+.gp-code-big { font-size: 30px; letter-spacing: .12em; user-select: all; }
+.gp-message:empty { display: none; }
+.gp-message { margin: 0; color: var(--soon); font-size: 14px; }
+
+/* ---------- the Pulse box (pulse-box.js), at the bottom of Settings ---------- */
+.gp-pulse { margin-top: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.gp-pulse-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border: 0; background: none; color: var(--ink-muted); font: inherit; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.gp-beat { flex: 1; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 60 200; animation: gp-beat 1.6s linear infinite; transition: color .6s ease; }
+.gp-arrow { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; transform: rotate(180deg); transition: transform .25s ease; }
+.gp-pulse.is-open .gp-arrow { transform: none; }
+.gp-pulse-rows { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s cubic-bezier(.2, .8, .2, 1); }
+.gp-pulse.is-open .gp-pulse-rows { grid-template-rows: 1fr; }
+.gp-pulse-rows dl { min-height: 0; overflow: hidden; margin: 0; padding: 0 14px; }
+.gp-pulse.is-open .gp-pulse-rows dl { padding-bottom: 12px; }
+.gp-pulse-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 7px 0; font-size: 15px; }
+.gp-pulse-row dt { display: flex; align-items: center; gap: 10px; color: var(--ink-soft); }
+.gp-pulse-row dd { margin: 0; font-weight: 700; }
+.gp-pulse-row i { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-muted); }
+.gp-pulse-row.is-ok i { background: #4ade80; }
+.gp-pulse-row.is-warn i { background: #ef4444; }
+@keyframes gp-beat { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .gp-beat { animation: none; stroke-dasharray: none; } .gp-pulse-rows, .gp-arrow { transition: none; } }

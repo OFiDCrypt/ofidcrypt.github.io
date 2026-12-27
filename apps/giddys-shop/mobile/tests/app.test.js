@@ -26,6 +26,7 @@ function fakeDist() {
   put('redeem.html', '<!doctype html><html><head></head><body></body></html>');
   put('liquidity/core.css', 'body{background:url("/assets/images/bg.webp")}');
   put('liquidity/points/liquidity-panel.js', '');
+  ['liquidity/points/session.js', 'liquidity/pulse.js', 'liquidity/account/sign-in.js'].forEach((rel) => put(rel, real(rel, '')));   // the app's points session and the panel's parts
   put('liquidity/ask-giddy.js', 'const m = "/liquidity/chat/site-panel.js";');
   put('liquidity/chat/site-panel.js', 'import { pin } from "./keyboard-pin.js";\nawait import(new URL("../../apps/giddys-blinko/src/chat/chatCore.js", import.meta.url).href);');
   put('liquidity/chat/keyboard-pin.js', '');
@@ -464,8 +465,158 @@ test('side panel: the Android Back button closes an open panel before going back
   assert.strictEqual(wentBack, 1, 'the next Back goes back a page');
 });
 
-test('account picture: the Points tab passes the engine\'s avatarUrl on as the picture (signed in), nothing for a guest', () => {
-  const src = fs.readFileSync(path.join(MOBILE, 'native', 'points.js'), 'utf8');
-  assert.match(src, /picture: p\.avatarUrl \|\| p\.picture \|\| ''/);
-  assert.match(src, /p && !p\.guest && p\.name \?/);
+// ---------- the app's one points session (liquidity/points/session.js) and the Pulse checks (liquidity/pulse.js) ----------
+const LIQ = path.join(REPO, 'liquidity');
+// A stand-in window with a pretend points engine: answers by "METHOD path", and records each call with its token
+function engineWindow(routes) {
+  const calls = [], chip = [];
+  const mem = new Map();
+  const win = {
+    navigator: { onLine: true }, addEventListener() {},
+    localStorage: { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) },
+    LiquidityAccount: { set: (a) => chip.push(a ? JSON.parse(JSON.stringify(a)) : null) },
+    fetch: (url, o = {}) => {
+      const u = new URL(url), key = `${o.method || 'GET'} ${u.pathname}`;
+      calls.push({ key, auth: (o.headers || {}).Authorization || '', body: o.body ? JSON.parse(o.body) : undefined, app: (o.headers || {})['X-App'] });
+      const r = routes[key];
+      if (!r) return Promise.reject(new Error('no route ' + key));
+      const [status, body] = typeof r === 'function' ? r(o) : r;
+      return Promise.resolve({ status, ok: status < 300, text: () => Promise.resolve(JSON.stringify(body)), json: () => Promise.resolve(body) });
+    },
+    setTimeout, Promise, JSON, Date, Math, Object, Array, String, Number, encodeURIComponent,
+  };
+  win.window = win;
+  vm.runInNewContext(fs.readFileSync(path.join(LIQ, 'points', 'session.js'), 'utf8'), win);
+  return { win, calls, chip, mem };
+}
+const ME = (name, extra = {}) => ({ profile: Object.assign({ id: 'p1', name, guest: false, points: 10, onLeaderboards: false, avatarUrl: 'https://x/pic.webp' }, extra) });
+
+test('points session: one per app on a page, sharing the panel\'s storage keys', async () => {
+  const { win, mem } = engineWindow({});
+  mem.set('lq:giddys-shop:account', JSON.stringify({ playerKey: 'pk', refreshToken: 'rt' }));
+  mem.set('lq:giddys-shop:me', JSON.stringify(ME('Tokin')));
+  const a = win.LiquidityPointsSession.open({ engine: 'https://points.test', app: 'giddys-shop' });
+  const b = win.LiquidityPointsSession.open({ engine: 'https://other.test', app: 'giddys-shop' });
+  assert.strictEqual(a, b, 'the Points tab and the side panel get the same session');
+  await a.ready;
+  assert.strictEqual(a.me().profile.name, 'Tokin');
+  assert.strictEqual(a.hasAccount(), true);
+});
+
+test('points session: signs in with the refresh token, then the player key, and keeps the new refresh token', async () => {
+  const { win, calls, mem } = engineWindow({
+    'POST /v1/auth/refresh': [401, { error: { code: 'bad_refresh' } }],
+    'POST /v1/auth/player-key': [200, { accessToken: 'at2', refreshToken: 'rt2' }],
+    'GET /v1/me': [200, ME('Tokin')],
+  });
+  mem.set('lq:giddys-shop:account', JSON.stringify({ playerKey: 'pk', refreshToken: 'rt' }));
+  const s = win.LiquidityPointsSession.open({ engine: 'https://points.test', app: 'giddys-shop', client: 'android' });
+  await s.refresh();
+  assert.deepStrictEqual(calls.slice(0, 3).map((c) => c.key), ['POST /v1/auth/refresh', 'POST /v1/auth/player-key', 'GET /v1/me'], 'nothing kept yet: it asks once on its own');
+  assert.ok(calls.slice(3).every((c) => c.key === 'GET /v1/me'), 'then only the player again, on the same token');
+  assert.strictEqual(calls[2].auth, 'Bearer at2');
+  assert.strictEqual(calls[2].app, 'giddys-shop');
+  assert.deepStrictEqual(JSON.parse(mem.get('lq:giddys-shop:account')), { playerKey: 'pk', refreshToken: 'rt2' });
+});
+
+test('points session: the header picture shows a named player (engine avatarUrl), never a guest, and clears on sign-out', async () => {
+  const { win, chip, mem } = engineWindow({ 'POST /v1/players': [201, { playerKey: 'pk', refreshToken: 'rt', accessToken: 'at', me: ME('Guest-123', { guest: true }) }],
+    'PATCH /v1/me': (o) => [200, ME(JSON.parse(o.body).name, { onLeaderboards: JSON.parse(o.body).onLeaderboards })] });
+  const s = win.LiquidityPointsSession.open({ engine: 'https://points.test', app: 'giddys-shop' });
+  await s.ready;
+  await s.startPlayer();
+  assert.deepStrictEqual(chip.at(-1), null, 'a guest is not shown');
+  const me = await s.setBoards(true, 'Tokin');
+  assert.strictEqual(me.profile.onLeaderboards, true);
+  assert.deepStrictEqual(chip.at(-1), { name: 'Tokin', picture: 'https://x/pic.webp' });
+  s.forget();
+  assert.deepStrictEqual(chip.at(-1), null);
+  assert.strictEqual(mem.get('lq:giddys-shop:account'), undefined);
+});
+
+test('points session: Blinko\'s calls: link code, unlink wallet, award wallet, share card, delete account', async () => {
+  const { win, calls, mem } = engineWindow({
+    'POST /v1/link/code': [201, { code: 'ABC123' }],
+    'DELETE /v1/me/wallets/W1': [200, { me: ME('Tokin') }],
+    'PATCH /v1/me/award-wallet': [200, {}],
+    'GET /v1/me': [200, ME('Tokin')],
+    'GET /v1/me/share-card': [200, { name: 'Tokin', rank: 1, points: 5 }],
+    'DELETE /v1/me': [200, { deleted: true }],
+  });
+  mem.set('lq:giddys-shop:account', JSON.stringify({ playerKey: 'pk' }));
+  mem.set('lq:giddys-shop:me', JSON.stringify(ME('Tokin')));   // kept from before, so it doesn't ask on its own
+  win.fetch = ((f) => (url, o) => (/player-key/.test(url) ? Promise.resolve({ status: 200, ok: true, text: () => Promise.resolve('{"accessToken":"at"}') }) : f(url, o)))(win.fetch);
+  const s = win.LiquidityPointsSession.open({ engine: 'https://points.test', app: 'giddys-shop' });
+  assert.strictEqual((await s.linkCode()).code, 'ABC123');
+  await s.unlinkWallet('W1');
+  await s.setAwardWallet('H5BF');
+  assert.strictEqual((await s.shareCard('giddys', 'week')).rank, 1);
+  await s.deleteAccount();
+  assert.deepStrictEqual(calls.map((c) => c.key), ['POST /v1/link/code', 'DELETE /v1/me/wallets/W1', 'PATCH /v1/me/award-wallet', 'GET /v1/me', 'GET /v1/me/share-card', 'DELETE /v1/me']);
+  assert.deepStrictEqual(calls[2].body, { address: 'H5BF' });
+  assert.strictEqual(s.hasAccount(), false, 'a deleted account is forgotten on this phone');
+});
+
+test('points session: a deleted account (410) is forgotten; no connection rejects with status 0', async () => {
+  const { win, mem } = engineWindow({ 'POST /v1/auth/refresh': [200, { accessToken: 'at' }], 'GET /v1/me': [410, { error: { code: 'account_deleted' } }] });
+  mem.set('lq:giddys-shop:account', JSON.stringify({ refreshToken: 'rt' }));
+  const s = win.LiquidityPointsSession.open({ engine: 'https://points.test', app: 'giddys-shop' });
+  await assert.rejects(s.refresh(), (e) => e.status === 410);
+  assert.strictEqual(s.hasAccount(), false);
+  win.fetch = () => Promise.reject(new Error('offline'));
+  await assert.rejects(s.startPlayer(), (e) => e.status === 0);
+});
+
+test('pulse: Signal, Giddy HQ, Point Vault and Solana Link, green to red as services go down', async () => {
+  const win = { navigator: { onLine: true }, addEventListener() {}, setTimeout, Promise, JSON, Date, Math, Object, Array, String };
+  win.window = win;
+  win.fetch = (url) => (/giddys\.ca/.test(url) ? Promise.resolve({ ok: true }) : /\/health/.test(url) ? Promise.reject(new Error('down'))
+    : /solana-health/.test(url) ? Promise.resolve({ ok: true, json: () => Promise.resolve({ status: 'ok' }) }) : Promise.reject(new Error('?')));
+  vm.runInNewContext(fs.readFileSync(path.join(LIQ, 'pulse.js'), 'utf8'), win);
+  const p = win.LiquidityPulse.create({ site: 'https://giddys.ca/', points: 'https://points.test', solanaHealth: 'https://api.test/api/solana-health' });
+  await p.check();
+  const rows = JSON.parse(JSON.stringify(p.rows()));
+  assert.deepStrictEqual(rows.map((r) => `${r.name}: ${r.text}`), ['Signal: Online', 'Giddy HQ: Ready', 'Point Vault: Can\u2019t reach', 'Solana Link: Ready']);
+  assert.strictEqual(p.color(), '#facc15', 'one down: yellow');
+  win.navigator.onLine = false;
+  await p.check();
+  assert.strictEqual(p.rows()[0].text, 'Offline');
+});
+
+test('points session and side panel scripts: in every page\'s head, in order, on both platforms (the panel parts on Android only)', () => {
+  for (const platform of ['android', 'ios']) {
+    const w = build(platform);
+    assert.ok(has(w, 'native/points-session.js') && has(w, 'liquidity/points/session.js') && has(w, 'liquidity/pulse.js'), platform);
+    ['shop.html', 'points.html', 'blinko.html'].forEach((p) => {
+      const html = fs.readFileSync(path.join(w, p), 'utf8');
+      const at = (needle) => html.indexOf(needle);
+      assert.ok(at('/native/secure-kv.js') < at('/assets/js/site/servers.js') && at('/assets/js/site/servers.js') < at('/liquidity/points/session.js')
+        && at('/liquidity/points/session.js') < at('/native/points-session.js') && at('/native/points-session.js') < at('</head>'), `${platform} ${p}: session order`);
+      assert.strictEqual(html.split('/assets/js/site/servers.js').length - 1, 1, `${platform} ${p}: servers.js once`);
+      if (platform === 'android') assert.ok(at('/liquidity/account/sign-in.js') > 0 && at('/liquidity/pulse.js') > 0 && at('/liquidity/pulse.js') < at('/native/app-panel.js'), `${p}: sign-in and Pulse before the panel`);
+      else assert.ok(at('/liquidity/account/sign-in.js') < 0 && at('/liquidity/pulse.js') < 0, `ios ${p}: no panel parts`);
+    });
+  }
+});
+
+test('side panel: the app tells it about the points session, the Pulse checks, and how to open and share', () => {
+  const { win } = loadNative('android', 'android', (w) => {
+    w.GiddysShopPoints = { me: () => null };
+    w.GIDDYS_SERVERS = { points: 'https://points.giddys.ca', swap: 'https://api.giddys.ca' };
+  });
+  vm.runInNewContext(fs.readFileSync(path.join(MOBILE, 'native/app-panel.js'), 'utf8'), { window: win, URL });
+  const host = win.LiquiditySidePanelHost;
+  assert.strictEqual(host.points, win.GiddysShopPoints);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(host.pulse)), { site: 'https://giddys.ca/', points: 'https://points.giddys.ca', solanaHealth: 'https://api.giddys.ca/api/solana-health' });
+  assert.strictEqual(typeof host.open, 'function');
+  assert.strictEqual(typeof host.share, 'function');
+});
+
+test('side panel: no Giddy\'s page links in the left panel; Blinko\'s account options are its first part', () => {
+  const src = fs.readFileSync(path.join(LIQ, 'side-panel', 'giddys-panel.js'), 'utf8');
+  assert.doesNotMatch(src, /GIDDYS_LINKS|Explore Giddy/);
+  assert.match(src, /account \? \[account\.left\(\)\] : \[\]\), readSection\(\)/);
+  const acct = fs.readFileSync(path.join(LIQ, 'side-panel', 'account-panel.js'), 'utf8');
+  ['Show me on leaderboards', 'Change my name', 'Link another app', 'Unlink wallet', 'Change award wallet', 'Share my rank', 'Delete account', 'Sign in with email']
+    .forEach((words) => assert.ok(acct.includes(words), words));
 });
