@@ -12,7 +12,7 @@
  *   - Swap and buy/sell (Banxa): where the platform's row turns them off (Apple), openSwap and openOnOffRampModal open the wallet
  *     site in the browser. Where it turns them on (Android), the page's own sheets open in the app.
  *   - Apple build: token checkout is off, so Checkout opens the shop on giddys.ca in the browser.
- *   - Android back button: back a page, or close the app on the first page.
+ *   - Android back button: closes an open side panel first, then back a page, or close the app on the first page.
  *   - A light haptic tap on the lower nav and on Add to cart, and a Share button on each product.
  *
  * window.GiddysShopApp comes from native/platform.js (written by build-www.js from native/features.js). If the phone says it is a
@@ -208,8 +208,11 @@
 
   // Android back button: one page back, or close the app from the first page.
   if (plugins.App && cap.getPlatform() === 'android') {
-    plugins.App.addListener('backButton', ({ canGoBack }) => { if (canGoBack) root.history.back(); else plugins.App.exitApp(); });
+    plugins.App.addListener('backButton', ({ canGoBack }) => {
+      if (root.LiquiditySidePanel && root.LiquiditySidePanel.closeAny()) return;   // an open side panel closes first (liquidity/side-panel/)
+      if (canGoBack) root.history.back(); else plugins.App.exitApp();
+    });
   }
 
-  root.GiddysShopNative = Object.freeze({ route, features });
+  root.GiddysShopNative = Object.freeze({ route, features, appLinks: APP_LINKS });   // appLinks: also under Help in the side panel (native/app-panel.js)
 })(window);
