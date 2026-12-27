@@ -31,6 +31,8 @@ export const state = {
     latestPrices: {},        // USD price per symbol
     latestChanges: {},       // 24 h change in percent per symbol, or null when no price source has one
     latestBalances: {},      // exact token amounts as decimal text, from the server (the page shows big ones shortened, e.g. 1.20M)
+    spendBalances: {},       // the main network's amounts, what a swap can use (the same as latestBalances outside Demo mode)
+    demo: false,             // Demo mode: the rows show devnet test tokens (liquidity/wallet/balance-source.js)
     swapSheet: null,         // the swap sheet, set up at the end of wallet.js
     sendSheet: null,         // the send sheet, set up at the end of wallet.js
     lastFetchWallet: null,   // the address the last balance read was for

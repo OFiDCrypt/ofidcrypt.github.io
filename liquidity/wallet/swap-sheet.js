@@ -95,9 +95,10 @@ export function pairLists({ from, to, groups, open = false, sell = null, label =
 // root: the sheet element. tokens: { SYM: { mint, decimals } }. symbols: the order shown in the lists.
 // groups: [{ id, title, symbols }] in Show all's order (wallet/state.js TOKEN_GROUPS); without it, one group of symbols.
 // balanceText(sym): exact balance as decimal text, or null before one has loaded.
+// realOnly(): true in Demo mode, when the page shows test tokens but a swap can use only the main network's (balanceText's).
 // priceUsd(sym), money(usd) -> "$1.23 CAD", connected() -> bool, connect(), swap(inputMint, outputMint, raw),
 // onSwapped(result) after a swap went through.
-export function createSwapSheet({ root, tokens, symbols, groups, label, balanceText, priceUsd, money, connected, connect, swap, onSwapped }) {
+export function createSwapSheet({ root, tokens, symbols, groups, label, balanceText, realOnly = () => false, priceUsd, money, connected, connect, swap, onSwapped }) {
     const $ = (id) => root.querySelector(`#${id}`);
     const el = {
         title: $('swapH'), note: $('swapNote'), from: $('swapFrom'), to: $('swapTo'), flip: $('swapFlip'),
@@ -200,7 +201,7 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
 
         const max = spendable();
         const held = balanceText(state.from);
-        el.have.textContent = held === null ? '' : `You have ${rawToDecimal(decimalToRaw(held, decimals()) ?? 0n, decimals())} ${label(state.from)}`;
+        el.have.textContent = held === null ? '' : `${realOnly() ? 'Swaps use real tokens only. ' : ''}You have ${rawToDecimal(decimalToRaw(held, decimals()) ?? 0n, decimals())} ${label(state.from)}`;
         el.range.disabled = max === 0n;
 
         const ui = Number(rawToDecimal(state.raw, decimals()));
