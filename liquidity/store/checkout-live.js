@@ -58,6 +58,8 @@ export function createApi(base) {
         paymentsConfig: (app) => call(`/api/payments/config?app=${encodeURIComponent(app)}`),
         // The card form's one-time token, the cart and the delivery details; the server prices and charges
         cardPay: (body) => call('/api/payments/card/pay', { method: 'POST', body: JSON.stringify(body) }),
+        // The phone app's card step: the cart and delivery details, kept for the browser tab that pays (pay-card.js)
+        cardHandoff: (body) => call('/api/payments/card/handoff', { method: 'POST', body: JSON.stringify(body) }),
     };
 }
 
