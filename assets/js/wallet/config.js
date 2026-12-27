@@ -52,4 +52,7 @@ export const SIGN_IN = {
     // so the sign-in wallet uses the same nodes as the servers. Live updates (a websocket) use servers.js's solanaSocket.
     rpcUrl: `${globalThis.GIDDYS_SERVERS.swap}/api/rpc`,
     rpcSocketUrl: globalThis.GIDDYS_SERVERS.solanaSocket,
+    // Solana's test network, only for the app's test shop (no real money): its payments are sent with chain 'solana:devnet'
+    devnetRpcUrl: 'https://api.devnet.solana.com',
+    devnetSocketUrl: 'wss://api.devnet.solana.com',
 };
