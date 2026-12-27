@@ -6,8 +6,11 @@
    Otherwise, and for every wallet not on the list, the main network, as always (GET /api/balances/:wallet). The server's answer
    for a wallet is read once a page load.
 
-     loadBalances(wallet, mainUrl) -> { balances: { SYM: 'exact amount' }, cadPrices: { SYM: cad } | null, test }
+     loadBalances(wallet, mainUrl) -> { balances: { SYM: 'exact amount' }, spendable: { SYM: 'exact amount' }, cadPrices: { SYM: cad } | null, test }
        mainUrl:   the main network's balances address for that wallet (wallet.js getApiUrl)
+       balances:  what the rows and the total show (the test tokens in Demo mode)
+       spendable: the main network's balances, always: what a swap can use, as swaps run on the main network only
+                  (Madden, Dec 27: "insufficient funds message for all swaps", the sheet offered the test tokens)
        cadPrices: only what the source settles itself, in CAD (test GIDDY: 1); every other token keeps the page's market price */
 const API = (globalThis.GIDDYS_SERVERS && globalThis.GIDDYS_SERVERS.swap) || "https://api.giddys.ca";
 const modes = new Map();   // wallet -> the server's answer for it
@@ -24,8 +27,11 @@ export async function loadBalances(wallet, mainUrl) {
   const src = await balanceSource(wallet);
   const note = document.getElementById("demoNote");
   if (note) note.hidden = !src.test;
-  if (!src.test) return { balances: await getJson(mainUrl), cadPrices: null, test: false };
-  const r = await getJson(`${API}/api/test-shop/balances/${encodeURIComponent(wallet)}`);
+  if (!src.test) {
+    const main = await getJson(mainUrl);
+    return { balances: main, spendable: main, cadPrices: null, test: false };
+  }
+  const [r, main] = await Promise.all([getJson(`${API}/api/test-shop/balances/${encodeURIComponent(wallet)}`), getJson(mainUrl)]);
   const b = (r && r.balances) || {};
-  return { balances: { SOL: b.SOL || "0", USDC: b.USDC || "0", GIDDY: b.GIDDY || "0" }, cadPrices: { GIDDY: 1 }, test: true };
+  return { balances: { SOL: b.SOL || "0", USDC: b.USDC || "0", GIDDY: b.GIDDY || "0" }, spendable: main, cadPrices: { GIDDY: 1 }, test: true };
 }

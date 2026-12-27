@@ -180,6 +180,8 @@ window.addEventListener('load', async () => {
 // ====================== CENTRALIZED WALLET STATE + CLEAR LOGIC ======================
 function clearBalancesOnDisconnect() {
     state.latestBalances = {};
+    state.spendBalances = {};
+    state.demo = false;
 
     WALLET_TOKENS.forEach(sym => {
         const qtyEl = document.getElementById(`qty-${sym}`);
@@ -531,7 +533,7 @@ async function updateWalletBalances(isSilent = false) {
 
     try {
         console.log(`🔄 [Balances] Fetching balances for: ${state.connectedWallet}`);
-        const { balances, cadPrices } = await loadBalances(state.connectedWallet, getApiUrl(`/api/balances/${state.connectedWallet}?exact=1`));
+        const { balances, spendable, cadPrices, test } = await loadBalances(state.connectedWallet, getApiUrl(`/api/balances/${state.connectedWallet}?exact=1`));
 
         if (state.lastFetchWallet !== fetchId) {
             console.warn("⚠️ [Balances] Wallet switched during fetch, discarding result.");
@@ -548,6 +550,7 @@ async function updateWalletBalances(isSilent = false) {
             const usdPrice = cadPrices && cadPrices[sym] != null ? cadPrices[sym] / (getConversionRate('CAD') || 1) : state.latestPrices[sym];   // test GIDDY: 1 CAD
             const usdValue = rawQty * (usdPrice || 0);
             state.latestBalances[sym] = exact;
+            state.spendBalances[sym] = String(spendable?.[sym] ?? '0').replace(/,/g, '');
 
             if (qtyEl) {
                 qtyEl.textContent = (LIST_TOKENS.includes(sym) && rawQty >= 1000) ? formatLargeNumber(rawQty) : (rawQty > 0 ? rawQty.toLocaleString() : "0");
@@ -557,6 +560,7 @@ async function updateWalletBalances(isSilent = false) {
             totalValueUSD += usdValue;
         });
 
+        state.demo = test;
         showTotal('value', money(totalValueUSD));
         drawSplit(usdBySymbol);
         state.swapSheet?.refresh();
@@ -796,7 +800,8 @@ state.swapSheet = createSwapSheet({
     symbols: WALLET_TOKENS,
     groups: TOKEN_GROUPS,
     label: tokenLabel,
-    balanceText: (sym) => (state.connectedWallet && sym in state.latestBalances ? state.latestBalances[sym] : null),
+    balanceText: (sym) => (state.connectedWallet && sym in state.spendBalances ? state.spendBalances[sym] : null),   // main network only: swaps never use test tokens
+    realOnly: () => state.demo,
     priceUsd: (sym) => state.latestPrices[sym] || 0,
     money: (usd) => `${money(usd)} ${currentCurrency}`,
     connected: () => Boolean(state.connectedWallet),
