@@ -64,7 +64,8 @@ const json = (route, body, status = 200) => route.fulfill({ status, contentType:
         }
         return out;
       });
-      let worst = 0; for (let i = 1; i < track.length; i++) worst = Math.max(worst, Math.abs(track[i].y - track[i - 1].y));
+      let worst = 0, at = 0; for (let i = 1; i < track.length; i++) { const d = Math.abs(track[i].y - track[i - 1].y); if (d > worst) { worst = d; at = i; } }
+      console.log(`info ${width}px ${rows.length} rows: biggest move at ${track[at] && track[at].t}ms (frame showing: ${track[at] && track[at].wait}), swap at ${track[track.findIndex((f) => !f.wait)]?.t}ms, y around it ${track.slice(Math.max(0, at - 3), at + 3).map((f) => f.y).join(',')}`);
       const sw = track.findIndex((f) => !f.wait);
       const before = track[Math.max(0, sw - 1)] || {}; const after = track[track.length - 1] || {};
       report(worst <= 24, `${width}px, ${rows.length ? '6 rows' : 'empty board'}: note under the panel moved at most ${worst}px in one frame (from ${before.y} to ${after.y} over the swap)`);
