@@ -31,7 +31,7 @@
 .brand-chips[hidden] { display: none; }
 .brand-chips button { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .brand-chips button[aria-pressed="true"] { background: var(--brand); border-color: transparent; color: #fff; }
-.brand-chips + .post-grid { margin-top: 16px; }
+.brand-chips:not([hidden]) + .post-grid { margin-top: 16px; }
 .post-card img, .post-card-blank { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--surface-strong); }
 .post-card-blank {
   display: grid; place-items: center; font-size: 56px; font-weight: 700; color: var(--brand-strong);
