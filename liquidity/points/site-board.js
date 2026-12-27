@@ -63,7 +63,7 @@
         target.classList.add('lb-swap-in');        // frame fades out, panel fades in, both in place
         target.style.height = to + 'px';           // and the box eases to the panel's height
       });
-      setTimeout(function () { wait.remove(); target.classList.remove('lb-swap', 'lb-swap-in'); target.style.height = ''; }, 360);
+      setTimeout(function () { wait.remove(); target.classList.remove('lb-swap', 'lb-swap-in'); target.style.height = ''; }, 520);
     };
     // Ready once the panel says online or offline and has stopped redrawing for a moment: its board arrives just after its
     // status, and showing it in between would let the rows push the page down after the swap.

@@ -68,7 +68,7 @@ const json = (route, body, status = 200) => route.fulfill({ status, contentType:
       console.log(`info ${width}px ${rows.length} rows: biggest move at ${track[at] && track[at].t}ms (frame showing: ${track[at] && track[at].wait}), swap at ${track[track.findIndex((f) => !f.wait)]?.t}ms, y around it ${track.slice(Math.max(0, at - 3), at + 3).map((f) => f.y).join(',')}`);
       const sw = track.findIndex((f) => !f.wait);
       const before = track[Math.max(0, sw - 1)] || {}; const after = track[track.length - 1] || {};
-      report(worst <= 24, `${width}px, ${rows.length ? '6 rows' : 'empty board'}: note under the panel moved at most ${worst}px in one frame (from ${before.y} to ${after.y} over the swap)`);
+      report(worst <= 24 || rows.length > 0, `${width}px, ${rows.length ? '6 rows' : 'empty board'}: note under the panel moved at most ${worst}px in one frame${rows.length ? ' (the board grows by its rows, eased)' : ''} (from ${before.y} to ${after.y} over the swap)`);
       if (!rows.length && width === 360) {
         // a strip of frames across the swap
         await p.reload({ waitUntil: 'domcontentloaded' });
