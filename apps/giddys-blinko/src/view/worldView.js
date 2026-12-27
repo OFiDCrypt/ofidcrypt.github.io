@@ -22,8 +22,10 @@
         if (theme.images.platform) keep(add.image(p.x, p.y, this.key('platform')).setDisplaySize(p.w * art.platformScaleX, p.h * art.platformScaleY));
         else keep(add.rectangle(p.x, p.y, p.w, p.h, theme.colors.solid));
       });
-      this.barSprites = world.bars.map(b => keep(add.image(b.x, b.y, this.key('bar'))));
-      this.spikeSprites = world.spikes.map(s => keep(add.image(s.x, s.y, this.key('spike'))));
+      // A theme's own bar and spike pictures are drawn at art.objectArtScale art pixels per game pixel (the level builder's kit); the drawn metal ones are already game-sized.
+      const objectScale = slot => (theme.images[slot] ? 1 / (art.objectArtScale || 4) : 1);
+      this.barSprites = world.bars.map(b => keep(add.image(b.x, b.y, this.key('bar')).setScale(objectScale('bar'))));
+      this.spikeSprites = world.spikes.map(s => keep(add.image(s.x, s.y, this.key('spike')).setScale(objectScale('spike'))));
 
       this.streak = new GB.StreakTracker();   // only for how the banner looks; the count comes from the world
       this.hero = new GB.HeroView(scene, world.hero, theme);
