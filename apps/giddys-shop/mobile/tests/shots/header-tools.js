@@ -34,6 +34,8 @@ const CART = JSON.stringify([{ id: 1, q: 2 }, { id: 2, q: 1 }]);   // three thin
       names: shown.map(({ c }) => c.dataset.tool || (c.matches('.cartbtn') ? 'shop-cart' : c.matches('.acct-wrap') ? 'wallet-connect' : c.matches('.account-chip') ? 'account' : c.className)),
       right: Math.max(...shown.map(({ r }) => r.right)),
       left: Math.min(...shown.map(({ r }) => r.left)),
+      icons: [...tools.querySelectorAll('.tool-btn svg')].map((g) => Math.round(g.getBoundingClientRect().width)),
+      overlap: shown.some(({ r }, i) => i && r.left < shown[i - 1].r.right - 0.5),
       tight: document.documentElement.hasAttribute('data-header-tight'),
       nameShown: getComputedStyle(document.querySelector('.header .brand')).fontSize !== '0px',
       oneRow: new Set(shown.map(({ r }) => Math.round(r.top + r.height / 2))).size === 1,
@@ -51,7 +53,8 @@ const CART = JSON.stringify([{ id: 1, q: 2 }, { id: 2, q: 1 }]);   // three thin
       await p.goto(APP + file, { waitUntil: 'load' }); await wait(tab === 'wallet' ? 3000 : 2000);
       const h = await header(p);
       ok(JSON.stringify(h.names) === JSON.stringify(WANT[tab]), `${w} ${tab}: header right shows ${h.names.join(', ')} (want ${WANT[tab].join(', ')})`);
-      ok(h.oneRow, `${w} ${tab}: buttons on one row`);
+      ok(h.oneRow && !h.overlap, `${w} ${tab}: buttons on one row, none over another`);
+      ok(h.icons.every((x) => x === 20), `${w} ${tab}: icons full size (${h.icons.join(', ')} px)`);
       ok(h.right <= w - 8 && h.fits, `${w} ${tab}: inside the screen (right edge ${Math.round(h.right)} of ${w})`);
       ok(h.left >= h.brandRight + 8, `${w} ${tab}: clear of the logo at top left (${Math.round(h.brandRight)} -> ${Math.round(h.left)}; name ${h.nameShown ? 'shown' : 'gives way'})`);
       ok(String(h.count).trim() === '3', `${w} ${tab}: cart shows 3`);
