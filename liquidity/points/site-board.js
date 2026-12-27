@@ -37,7 +37,7 @@
     });
     return el('section', { class: 'lq-panel lb-wait', 'aria-busy': 'true', 'aria-label': 'Loading your points' }, [
       el('header', { class: 'lq-head' }, [el('h2', { text: 'Your points' }), el('span', { class: 'lq-ph', style: 'height:22px;width:70px;border-radius:999px' })]),
-      el('div', { class: 'lq-card lq-loader lq-loader--holo-pass' }, [line('60%'), el('span', { class: 'lq-ph', style: 'height:40px;margin-top:12px;border-radius:12px' })]),
+      el('div', { class: 'lq-card lq-loader lq-loader--holo-pass' }, [line('80%'), el('span', { class: 'lq-ph', style: 'height:40px;margin-top:12px;border-radius:999px' }), el('span', { class: 'lq-ph', style: 'height:38px;margin-top:10px;border-radius:12px' })]),
       el('div', { class: 'lq-card lq-loader lq-loader--holo-pass' }, [
         el('h3', { text: 'Leaderboards' }),
         el('div', { class: 'lq-tabs' }, [el('span', { class: 'lq-ph', style: 'height:28px;width:96px;border-radius:999px' })]),

@@ -13,7 +13,7 @@ const json = (route, body, status = 200) => route.fulfill({ status, contentType:
     await ctx.route(/points\.giddys\.ca/, async (route) => {
       const u = route.request().url();
       if (route.request().method() === 'OPTIONS') return json(route, {});
-      await sleep(1500);   // a slow first answer, to see the frame
+      await sleep(700);   // a slow first answer, to see the frame
       if (/\/health/.test(u)) return json(route, { ok: true });
       if (/\/v1\/auth\/refresh|\/v1\/me/.test(u)) return json(route, { error: { code: 'not_signed_in' } }, 401);
       if (/\/v1\/leaderboards\//.test(u)) return json(route, { rows, you: null });
@@ -28,7 +28,7 @@ const json = (route, body, status = 200) => route.fulfill({ status, contentType:
     report(w1.wait && !w1.shown && w1.rows === 6, `${width} leaderboard while loading: frame with 6 placeholder lines, panel out of sight (${JSON.stringify(w1)})`);
     await p.screenshot({ path: `${out}/${width}-leaderboard-loading.png`, fullPage: true });
     const h1 = await p.evaluate(() => document.querySelector('#points').getBoundingClientRect().height);
-    await sleep(3600);
+    await sleep(5000);
     const w2 = await p.evaluate(() => ({ wait: !!document.querySelector('.lb-wait'), status: document.querySelector('.lq-status')?.textContent, rows: document.querySelectorAll('.lq-panel .lq-rows li').length, h: document.querySelector('#points').getBoundingClientRect().height }));
     report(!w2.wait && /Online/.test(w2.status || ''), `${width} leaderboard loaded: frame gone, status ${w2.status}, ${w2.rows} rows`);
     console.log(`info ${width} leaderboard height while loading ${Math.round(h1)} -> loaded ${Math.round(w2.h)}`);

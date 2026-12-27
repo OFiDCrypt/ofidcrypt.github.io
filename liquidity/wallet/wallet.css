@@ -368,6 +368,8 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .drawer-head > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .drawer-head-row { display: flex; align-items: center; gap: 10px; }
 .drawer-head-row > .drawer-head { flex: 1; min-width: 0; }
+/* The drawers are a little narrower since they share Ask Giddy's width: on phones the heading steps down so a pair's name fits */
+@media (max-width: 480px) { .panel h2.drawer-head { font-size: 19px; } }
 /* Show all (swap-sheet.js): Trip Sheet's Auto save switch, in the wallet's colours. Small caps label, then a 46 x 26 pill
    whose knob slides 20px. On and greyed out (aria-disabled) when the main Swap button opened the sheet, like Trip Sheet's
    locked switches. */
