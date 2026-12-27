@@ -7,13 +7,18 @@ APK="$1"; OUT="$2"; HERE="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$OUT"
 adb shell cmd uimode night yes
 adb install -r "$APK"
-adb shell monkey -p ca.giddys.shop -c android.intent.category.LAUNCHER 1
-sleep 25
+adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard 2>/dev/null || true
+for try in 1 2 3; do   # open the app, and again if it isn't in front yet (the emulator can be slow on a cold start)
+  adb shell am start -W -n ca.giddys.shop/.MainActivity
+  sleep 20
+  adb shell dumpsys activity activities | grep -q "topResumedActivity.*ca.giddys.shop" && break
+  echo "app not in front (try $try)"; adb logcat -d -s AndroidRuntime:E | tail -20
+done
 adb exec-out screencap -p > "$OUT/a0-start.png"
 read -r W H < <(adb shell wm size | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p' | tail -1)
 echo "screen $W x $H"
-find_xy() {   # centre of the first node whose text or content-desc is $1, from a uiautomator dump; nothing if none
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+find_xy() {   # centre of the smallest node whose text or content-desc is $1, from a uiautomator dump; nothing if none
+  adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml 2>&1 | tail -1 >&2
   adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
   python3 -I "$HERE/find-node.py" "$OUT/ui.xml" "$1"
 }
