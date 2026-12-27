@@ -64,10 +64,10 @@ function makeHandle(w) {
             });
             return base58(out.signature);
         },
-        async signTransaction(bytes) {
+        async signTransaction(bytes, chain = CHAIN) {
             const feature = f['solana:signTransaction'];
             if (!feature) throw new Error(`${w.name} cannot sign without sending`);
-            const [out] = await feature.signTransaction({ account, chain: CHAIN, transaction: bytes });
+            const [out] = await feature.signTransaction({ account, chain, transaction: bytes });
             return out.signedTransaction;
         },
         async signMessage(bytes) {

@@ -3,6 +3,7 @@
 //   1. the site's server builds the swap (Jupiter first, OKX as its backup; the keys stay on the server)
 //   2. the visitor's wallet signs it (window.ofidWallet), nothing is sent yet
 //   3. the server sends that signed swap and says how it went
+// In Demo mode (devnet) the same three steps run against the server's test swap, which sends the signed payment on devnet.
 // If a step fails the swap stops there, so it can't go out twice. The visitor can start again.
 
 // ==================== TOKENS IN THE WALLET TABLE ====================
@@ -91,14 +92,13 @@ async function performSwap(inputMint, outputMint, rawAmount) {
     const order = await readJson(orderRes);
     if (!orderRes.ok || !order.transaction) throw new Error(order.error || 'No route for this swap right now');
 
-    // Demo mode (liquidity/wallet/network.js): the server's test swap on devnet. The wallet sends the payment in itself, on devnet,
-    // and the server sends the other test token back (giddy-key-swaps testSwap/)
-    if (order.network === 'devnet') return performTestSwap(order);
-
     // 2. The wallet signs it. Nothing has been sent, so saying No here costs nothing.
+    //    Demo mode (liquidity/wallet/network.js): the order is the test payment in, signed for devnet; the server sends it there
+    //    and then sends the other test token back (giddy-key-swaps testSwap/). Every step after this is the same for both.
+    const devnet = order.network === 'devnet';
     let signed;
     try {
-        signed = await getSigner().signTransaction(order.transaction);
+        signed = await getSigner().signTransaction(order.transaction, devnet ? { chain: 'solana:devnet' } : {});
     } catch (error) {
         rethrowIfCancelled(error);
         throw error;
@@ -118,31 +118,8 @@ async function performSwap(inputMint, outputMint, rawAmount) {
     }
     // status is Jupiter's own word, which the server passes on for every router
     if (result.status !== 'Success') throw new Error(result.error || 'The swap did not go through');
+    if (devnet) return { success: true, txid: result.signature, router: 'Test swap (devnet)', network: 'devnet' };
     return { success: true, txid: result.signature, router: order.router === 'okx' ? 'OKX' : 'Jupiter' };
-}
-
-// A test swap on devnet: the wallet sends its payment in (it can say No first), then the server pays the other token back once
-async function performTestSwap(order) {
-    let signature;
-    try {
-        signature = await getSigner().signAndSendTransaction(order.transaction, { chain: 'solana:devnet' });
-    } catch (error) {
-        rethrowIfCancelled(error);
-        throw error;
-    }
-    let result;
-    try {
-        const execRes = await fetch(swapUrl('/api/swap/execute'), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ signature, requestId: order.requestId }),
-        });
-        result = await readJson(execRes);
-    } catch (error) {
-        throw new Error('The test swap may have gone through. Please check your wallet before trying again.');
-    }
-    if (result.status !== 'Success') throw new Error(result.error || 'The test swap did not go through');
-    return { success: true, txid: result.signature, router: 'Test swap (devnet)', network: 'devnet' };
 }
 
 window.OFID_TOKENS = OFID_TOKENS;
