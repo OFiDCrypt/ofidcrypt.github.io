@@ -8,11 +8,16 @@ const { GB } = require('./helpers');
 ['view/emotePage.js', 'view/cardBook.js'].forEach(f => require(path.join('..', 'src', f)));
 const E = GB.CONFIG.card.emotes;
 
-test('the emote page is last in the book, looks only, with six Series 1 cards', () => {
-  const pages = GB.cardPages({});
-  const last = pages[pages.length - 1];
-  assert.equal(last.id, 'bouncy'); assert.equal(last.looksOnly, true);
-  assert.deepEqual(last.kinds.map(k => k.num), [1, 2, 3, 7, 5, 6]);
+test('all 100 Series 1 cards are in the book, six to a page in number order, then the boost page last', () => {
+  const pages = GB.cardPages({}), looks = pages.filter(p => p.looksOnly);
+  assert.equal(looks.length, 18);
+  const emotes = looks.filter(p => p.id === 'bouncy');
+  assert.equal(emotes.length, 17); assert.equal(emotes[16].kinds.length, 4);
+  assert.deepEqual(emotes.flatMap(p => p.kinds.map(k => k.num)), Array.from({ length: 100 }, (_, i) => i + 1));
+  assert.equal(pages[pages.length - 1].id, 'boosts');
+  const by = r => E.kinds.filter(k => k.rarity === r).length;
+  assert.deepEqual([by('common'), by('uncommon'), by('rare'), by('epic'), by('legendary')], [60, 25, 10, 4, 1], 'the approved rarity ladder');
+  assert.equal(E.kinds.find(k => k.num === 6).rarity, 'legendary');
 });
 
 test('emote cards never drop from chests and never count in CARDS', () => {
@@ -22,13 +27,18 @@ test('emote cards never drop from chests and never count in CARDS', () => {
   assert.deepEqual(GB.cardCount(all), GB.cardCount({}), 'holding them would change nothing in the count');
 });
 
-test('switching the page off leaves the book exactly as before', () => {
+test('each switch hides its cards, and both off leave the book exactly as before', () => {
+  const B = GB.CONFIG.card.boosts;
   E.enabled = false;
-  try { assert.ok(!GB.cardPages({}).some(p => p.looksOnly)); } finally { E.enabled = true; }
+  try { assert.ok(!GB.cardPages({}).some(p => p.id === 'bouncy')); assert.ok(GB.cardPages({}).some(p => p.boosts)); } finally { E.enabled = true; }
+  B.enabled = false;
+  try { assert.ok(!GB.cardPages({}).some(p => p.boosts)); } finally { B.enabled = true; }
+  E.enabled = false; B.enabled = false;
+  try { assert.ok(!GB.cardPages({}).some(p => p.looksOnly)); assert.deepEqual(GB.EmotePage.kinds(), []); } finally { E.enabled = true; B.enabled = true; }
 });
 
-test('every emote card has its full and half-size art, a rarity row and a label colour', () => {
-  for (const k of E.kinds) {
+test('every emote and boost card has its full and half-size art, a rarity row and a label colour', () => {
+  for (const k of E.kinds.concat(GB.CONFIG.card.boosts.kinds)) {
     const full = GB.sharedImages[k.slot];
     assert.ok(fs.existsSync(path.join(__dirname, '..', full)), full);
     assert.ok(fs.existsSync(path.join(__dirname, '..', full.replace('assets/cards/', 'assets/cards/small/'))), 'small copy of ' + full);

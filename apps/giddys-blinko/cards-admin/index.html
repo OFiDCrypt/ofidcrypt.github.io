@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blinko card distribution (test)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0616">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<!--
+  CARD DISTRIBUTION CONTROL PANEL, TEST VERSION (Tokin, Dec 27: "add a switch and control panel to control series distribution").
+  A plug-in page like the level builder and the Plinko test: not linked from the game, kept out of search, and removing this cards-admin/
+  folder removes it. Settings stay on this device only and change nothing in the game, a round or an account.
+-->
+<div class="ca-app">
+  <header class="ca-top">
+    <div class="ca-mark">LQ</div>
+    <div><strong>Card distribution</strong><small>Test version · settings stay on this device · nothing changes in the game</small></div>
+  </header>
+  <section class="ca-card" id="switches"></section>
+  <section class="ca-card" id="series"></section>
+  <section class="ca-card" id="boosts"></section>
+  <section class="ca-card">
+    <h2>Preview</h2>
+    <p class="ca-muted ca-small">Pulls 1,000 cards with these settings from one source and counts what comes out.</p>
+    <div class="ca-row"><label for="source">Source</label><select id="source"></select><button class="ca-btn ca-primary" id="pull">Pull 1,000</button></div>
+    <div id="out"></div>
+  </section>
+  <section class="ca-card">
+    <h2>Settings as data</h2>
+    <p class="ca-muted ca-small">What the points engine would need, if it takes over this table later.</p>
+    <textarea id="json" readonly rows="8"></textarea>
+    <button class="ca-link" id="reset">Reset to the starting settings</button>
+  </section>
+</div>
+<script src="../src/config.js"></script>
+<script src="js/distribution.js"></script>
+<script src="js/panel.js"></script>
+</body>
+</html>
