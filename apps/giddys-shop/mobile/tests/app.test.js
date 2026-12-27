@@ -512,7 +512,8 @@ test('points session: signs in with the refresh token, then the player key, and 
   mem.set('lq:giddys-shop:account', JSON.stringify({ playerKey: 'pk', refreshToken: 'rt' }));
   const s = win.LiquidityPointsSession.open({ engine: 'https://points.test', app: 'giddys-shop', client: 'android' });
   await s.refresh();
-  assert.deepStrictEqual(calls.map((c) => c.key), ['POST /v1/auth/refresh', 'POST /v1/auth/player-key', 'GET /v1/me']);
+  assert.deepStrictEqual(calls.slice(0, 3).map((c) => c.key), ['POST /v1/auth/refresh', 'POST /v1/auth/player-key', 'GET /v1/me'], 'nothing kept yet: it asks once on its own');
+  assert.ok(calls.slice(3).every((c) => c.key === 'GET /v1/me'), 'then only the player again, on the same token');
   assert.strictEqual(calls[2].auth, 'Bearer at2');
   assert.strictEqual(calls[2].app, 'giddys-shop');
   assert.deepStrictEqual(JSON.parse(mem.get('lq:giddys-shop:account')), { playerKey: 'pk', refreshToken: 'rt2' });
@@ -543,6 +544,7 @@ test('points session: Blinko\'s calls: link code, unlink wallet, award wallet, s
     'DELETE /v1/me': [200, { deleted: true }],
   });
   mem.set('lq:giddys-shop:account', JSON.stringify({ playerKey: 'pk' }));
+  mem.set('lq:giddys-shop:me', JSON.stringify(ME('Tokin')));   // kept from before, so it doesn't ask on its own
   win.fetch = ((f) => (url, o) => (/player-key/.test(url) ? Promise.resolve({ status: 200, ok: true, text: () => Promise.resolve('{"accessToken":"at"}') }) : f(url, o)))(win.fetch);
   const s = win.LiquidityPointsSession.open({ engine: 'https://points.test', app: 'giddys-shop' });
   assert.strictEqual((await s.linkCode()).code, 'ABC123');

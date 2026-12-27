@@ -42,6 +42,7 @@
       try { me = JSON.parse(store.get(CACHE) || 'null'); } catch (e) { me = null; }
       if (!saved()) me = null;   // a cached player without its key is no account
       showChip();
+      if (saved() && !me) api.refresh().catch(function () { /* offline: the next open asks again */ });   // an account with nothing kept yet
       return api;
     });
 
@@ -75,8 +76,14 @@
     // ---------- talking to the engine ----------
     // Sign-in as the panel does it: refresh token first, then the player key. The engine rotates refresh tokens, and both read the
     // store fresh before each refresh, so the panel and this session can share one account on one page.
+    // One sign-in at a time: calls made together wait for the same answer (a second refresh would spend the rotated token).
+    var signing = null;
     function token() {
       if (access) return Promise.resolve(access);
+      if (!signing) signing = signInNow().then(function (t) { signing = null; return t; }, function (e) { signing = null; throw e; });
+      return signing;
+    }
+    function signInNow() {
       var acc = saved();
       if (!acc) return Promise.resolve(null);
       var post = function (path, b) { return send('POST', path, b, null); };
