@@ -26,9 +26,17 @@ in `../docs/App-plan.md`. App ID `ca.giddys.shop`, name "Giddy's Shop". Nothing 
   at the right of every tab's header (Madden, Dec 27). Pages with their own button keep it in that spot (the wallet page's Connect
   button, the shop's Cart button). Elsewhere Cart links to the shop with its cart open (`#cart`) and shows the count. The shop also
   keeps its lower-right floating cart. No wallet button on Apple (no wallet there).
-- `native/app-panel.js` + `liquidity/side-panel/` (the website's shared files): the side panel. The account picture in the header
-  opens it: you and the gear for Settings, Read (blog posts with All, Giddy's and OFiDCrypt chips, from `blog/latest.json`), and the
-  Giddy's pages, with an arrow on links that open in the browser. Android Back closes it first. `sidePanel` in `native/features.js` (Android only for now).
+- `native/app-panel.js` + `liquidity/side-panel/` (the website's shared files): the side panel. The header's logo (or the account picture in its place)
+  opens it: you and the gear for Settings, the account options (below), and Read (blog posts with All, Giddy's and OFiDCrypt chips,
+  from `blog/latest.json`); links that open in the browser carry an arrow. No page links (Madden, Dec 27). Android Back closes it first. `sidePanel` in `native/features.js` (Android only for now).
+- `native/points-session.js` + `liquidity/points/session.js` (the website's shared file): the app's one points engine session, opened on
+  every page, so the Points tab and the side panel are one account (the same secure key as before). The side panel's account parts
+  (`liquidity/side-panel/account-panel.js`): Giddy's Blinko's account options, in the same places as in Blinko's Account drawer:
+  the leaderboard switch, Change my name and Link another app at the top of the left panel; Unlink wallet, Change award wallet,
+  Share my rank and Delete account in Settings, with the Pulse box (`liquidity/side-panel/pulse-box.js`, checks in
+  `liquidity/pulse.js`) at the bottom. Sign in with email (`liquidity/account/sign-in.js`), Play for points and a code from another app
+  are in the left panel; the Points tab offers the email sign-in only to a phone with no account. Signed in, the header shows the
+  account picture in the logo's place, and the page name and the account name take turns beside it (`liquidity/core.js`).
 - `native/secure-kv.js`: keeps the Points account (player key and refresh token) in the Keychain / Keystore. Android backups leave the
   plugin's file out (`android/app/src/main/res/xml/`).
 - `icon/`: the store icons (`icon-1024.png` for the App Store, `play-store-512.png` for Play), made from the Giddy's Shop bag logo

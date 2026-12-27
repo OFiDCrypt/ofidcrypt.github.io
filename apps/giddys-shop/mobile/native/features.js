@@ -20,6 +20,9 @@
  *     blog posts, the Giddy's pages, Settings) in place of the old menu (native/app-panel.js, liquidity/side-panel/). Android only for now
  *     (Madden, Dec 27: "Android app only for now"); the website keeps its menu. Turn it off here to go back to the account pill that
  *     opens the Points tab.
+ *     Its account parts (Madden, Dec 27: points "more similar to blinko than trip sheet"): Blinko's leaderboard switch, Change my name
+ *     and Link another app at the top of the left panel (the Giddy's page links are gone from it), the wallet options, Share my rank
+ *     and Delete account in Settings with the Pulse box under them, email sign-in, and the account picture and name in the header.
  */
 'use strict';
 

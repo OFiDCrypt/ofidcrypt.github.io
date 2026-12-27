@@ -14,7 +14,7 @@
  *   The host's own link rules decide where a link opens (the app: native/shop-native.js, which also takes the wallet link off
  *   where the platform has no wallet).
  * Looks: .tool-btn in core.css, the shop's Cart button look, so every button follows the brand pack and the active theme.
- * Room: the brand's name gives way to the buttons where both don't fit (html[data-header-tight]); the logo stays.
+ * Room: the buttons keep their size; the brand's name is cut short, or gives way to the logo alone (html[data-header-tight]).
  * Place: after the page's own header buttons and before the account spot (core.js section 5 puts that last by CSS order).
  * Load it after core.js (defer), so the header's .tools exists.
  */
@@ -58,16 +58,19 @@
     if (el) tools.appendChild(el);   // in the order asked for; the account spot stays last (CSS order)
   });
 
-  // Room: where the brand's name and the buttons don't fit on one line (the wallet page's Connect button is wide), the name gives
-  // way and the logo stays (html[data-header-tight], core.css). Checked again when a button's width changes (a wallet connects).
+  // Room: the buttons keep their size. Where they and the brand's name don't both fit, the name is cut short (core.css), and with
+  // too little room left for a word (the wallet page's Connect button is wide) the logo stays alone (html[data-header-tight]).
+  // Checked again when a button's width changes (a wallet connects) and when the screen turns.
   const html = document.documentElement;
   const fit = () => {
     delete html.dataset.headerTight;
-    if (tools.scrollWidth > tools.clientWidth + 1) html.dataset.headerTight = "";
+    const words = document.querySelector(".header .brand .brand-words");   // the page / account name (core.js, with the side panel)
+    if (tools.scrollWidth > tools.clientWidth + 1 || (words && words.getBoundingClientRect().width < 56)) html.dataset.headerTight = "";
   };
   fit();
   if (typeof ResizeObserver === "function") new ResizeObserver(fit).observe(tools);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  addEventListener("resize", fit);
 
   // The count on pages other than the shop (the shop page keeps its own up to date)
   const paintCount = () => {

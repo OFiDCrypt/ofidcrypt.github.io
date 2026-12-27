@@ -14,10 +14,11 @@ const CART = JSON.stringify([{ id: 1, q: 2 }, { id: 2, q: 1 }]);   // three thin
 
 (async () => {
   const browser = await chromium.launch();
-  const page = async (w, platform = 'android') => {
+  const page = async (w, platform = 'android', acct = null) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
     await ctx.addInitScript(`window.Capacitor = { isNativePlatform: () => true, getPlatform: () => '${platform}', Plugins: {} };`);
     await ctx.addInitScript((c) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('lq-cart-giddys', c); sessionStorage.setItem('seeded', '1'); } }, CART);
+    if (acct) await ctx.addInitScript((a) => localStorage.setItem('lq:account-chip', JSON.stringify(a)), acct);
     const p = await ctx.newPage();
     p.on('pageerror', (e) => log.push('pageerror ' + e.message));
     p.on('response', (r) => { if (r.status() >= 400) log.push(`http ${r.status()} ${r.url().replace(APP, '').replace(IOS, '')}`); });
@@ -38,6 +39,7 @@ const CART = JSON.stringify([{ id: 1, q: 2 }, { id: 2, q: 1 }]);   // three thin
       overlap: shown.some(({ r }, i) => i && r.left < shown[i - 1].r.right - 0.5),
       tight: document.documentElement.hasAttribute('data-header-tight'),
       nameShown: getComputedStyle(document.querySelector('.header .brand')).fontSize !== '0px',
+      nameCut: [...document.querySelectorAll('.header .brand-words > span')].some((x) => x.scrollWidth > x.clientWidth + 1),
       oneRow: new Set(shown.map(({ r }) => Math.round(r.top + r.height / 2))).size === 1,
       brandRight: brand.right, brandLeft: brand.left,
       count: (document.querySelector('.header [data-tool="cart"] .count, .header .cartbtn .count') || {}).textContent || '',
@@ -56,7 +58,7 @@ const CART = JSON.stringify([{ id: 1, q: 2 }, { id: 2, q: 1 }]);   // three thin
       ok(h.oneRow && !h.overlap, `${w} ${tab}: buttons on one row, none over another`);
       ok(h.icons.every((x) => x === 20), `${w} ${tab}: icons full size (${h.icons.join(', ')} px)`);
       ok(h.right <= w - 8 && h.fits, `${w} ${tab}: inside the screen (right edge ${Math.round(h.right)} of ${w})`);
-      ok(h.left >= h.brandRight + 8, `${w} ${tab}: clear of the logo at top left (${Math.round(h.brandRight)} -> ${Math.round(h.left)}; name ${h.nameShown ? 'shown' : 'gives way'})`);
+      ok(h.left >= h.brandRight + 8, `${w} ${tab}: clear of the logo at top left (${Math.round(h.brandRight)} -> ${Math.round(h.left)}; name ${h.nameShown ? (h.nameCut ? 'cut short' : 'shown') : 'gives way'})`);
       ok(String(h.count).trim() === '3', `${w} ${tab}: cart shows 3`);
       if (tab === 'shop') ok(await p.locator('#bubble.is-on').count() === 1, `${w} shop: lower-right floating cart still shows`);
       await p.screenshot({ path: `${OUT}/${w}-${tab}-header.png`, clip: { x: 0, y: 0, width: w, height: 130 } });
@@ -81,6 +83,15 @@ const CART = JSON.stringify([{ id: 1, q: 2 }, { id: 2, q: 1 }]);   // three thin
       ok(/\/wallet\.html/.test(p.url()), `${w} blinko -> Wallet: the Wallet tab opens (${p.url().replace(APP, '')})`);
       await ctx.close();
     }
+  }
+  // Signed in (team 2's side panel: the account picture in the logo's place, page and account name taking turns)
+  for (const w of [360, 412]) for (const [tab, file] of [['points', '/points.html'], ['wallet', '/wallet.html']]) {
+    const { ctx, p } = await page(w, 'android', { name: 'Madden', picture: APP + '/media/giddys/collectibles/heroes/grampa.webp' });
+    await p.goto(APP + file, { waitUntil: 'load' }); await wait(2500);
+    const h = await header(p);
+    ok(h.oneRow && !h.overlap && h.right <= w - 8 && h.left >= h.brandRight + 8, `${w} ${tab} signed in: fits, clear of the picture (name ${h.nameShown ? (h.nameCut ? 'cut short' : 'shown') : 'gives way'})`);
+    await p.screenshot({ path: `${OUT}/${w}-${tab}-signed-in-header.png`, clip: { x: 0, y: 0, width: w, height: 130 } });
+    await ctx.close();
   }
   // Apple's copy: Cart alone (no wallet), then the account pill
   if (IOS) for (const [tab, file] of [['shop', '/shop.html'], ['points', '/points.html']]) {

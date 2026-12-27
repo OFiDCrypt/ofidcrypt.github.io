@@ -98,15 +98,27 @@ html[data-header="account"] .header .account-label { display: block; min-width: 
 /* ...and on phones the header buttons are their icons (and the cart's count), with "My wallet" and "My cart" still read out (aria-label) */
 html[data-header="account"] .header .wrap { gap: 12px; }
 html[data-header="account"] .header .tool-btn, html[data-header="account"] .header .tool-btn svg { flex: none; }   /* buttons keep their size; the name gives way */
-/* No room: the logo alone. Small phones always (the same on every tab), elsewhere where the buttons need it (liquidity/header-tools.js) */
+/* Short of room: with the side panel the buttons keep their size and the page / account name beside the logo gives way, cut short
+   with "..." (.brand-words); with too little room for a word, or no side panel, the logo alone (data-header-tight, liquidity/header-tools.js) */
+html[data-header="account"][data-side-panel] .header .brand { flex: 0 1 auto; min-width: 0; }
+html[data-header="account"][data-side-panel] .header .brand img { flex: none; }
+html[data-header="account"][data-side-panel] .header .tools { flex: none; }
 html[data-header="account"][data-header-tight] .header .brand { font-size: 0; gap: 0; }
-@media (max-width: 380px) { html[data-header="account"] .header .brand { font-size: 0; gap: 0; } }
 @media (max-width: 560px) { html[data-header="account"] .header .tool-btn { font-size: 0; gap: 6px; padding: 0 12px; } html[data-header="account"] .header .tool-btn .count { font-size: 13px; } }
 /* Side panel on (html[data-side-panel], liquidity/core.js section 5, liquidity/side-panel/): the brand logo opens the panel and the
    account picture is inside the panel, not in the header (Madden, Dec 27). The hamburger and its sheet aren't used there. */
 html[data-side-panel] .header .menu-btn, html[data-side-panel] #menu { display: none; }
 html[data-side-panel] .header .brand.is-panel-opener { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 html[data-side-panel] .header .brand.is-panel-opener:active img { transform: scale(.94); }
+/* Signed in, with the side panel: the page name and the account name take turns (liquidity/core.js brandAccount), 8 s each */
+.brand-words { display: inline-grid; min-width: 0; }
+.brand-words > span { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brand-words .brand-user { opacity: 0; }
+.brand-words.is-cycling .brand-page { animation: lq-brand-turn 16s ease-in-out infinite; }
+.brand-words.is-cycling .brand-user { animation: lq-brand-turn 16s ease-in-out -8s infinite; }
+@keyframes lq-brand-turn { 0%, 46% { opacity: 1; } 50%, 96% { opacity: 0; } 100% { opacity: 1; } }
+.header .brand img.is-account { object-fit: cover; box-shadow: 0 0 0 2px var(--brand); }
+@media (prefers-reduced-motion: reduce) { .brand-words.is-cycling > span { animation: none; } .brand-words.is-cycling .brand-user { opacity: 0; } }
 .menu-btn {
   width: 44px; height: 44px; display: grid; place-items: center;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer;
