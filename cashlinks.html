@@ -113,7 +113,10 @@
         <a href="https://giddys.ca/tokens">Tokens</a>
         <a href="https://giddys.ca/redeem.html">Redeem a gift</a>
       </nav>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
+      <div class="tools">
+        <a class="account-chip" data-account-chip href="https://giddys.ca/leaderboard.html#points" aria-label="Sign in"></a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
+      </div>
     </div>
   </header>
   <nav class="sheet" id="menu" aria-label="Menu">
@@ -250,6 +253,7 @@
   </nav>
 
   <script src="/liquidity/core.js"></script>
+  <script src="/liquidity/account-chip.js"></script>
   <script src="/liquidity/ask-giddy.js" defer></script>
   <script src="/assets/js/webapp/cashlinks.js?v=2026-12-26c"></script>  <!-- bump ?v= whenever cashlinks.js changes: it is copied as is, so browsers keep the old one otherwise -->
 </body>

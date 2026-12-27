@@ -106,6 +106,7 @@ export default defineConfig(({ command }) => {
                             'discover.html',
                             'explore.html',
                             'kincommunity.html',
+                            'leaderboard.html',
                             'ofidkid.html',
                             'ofidtales.html',
                             'onegiddy.html',

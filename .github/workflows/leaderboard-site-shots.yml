@@ -1,0 +1,36 @@
+# Pictures and checks for the draft Leaderboard page and the header account chip (side branch leaderboard-site only; leave this
+# file and .github/shots/leaderboard-site.js out when merging). Serves the site's files as they are; the points engine is a
+# stand-in inside the browser. Pushes pictures to a new branch leaderboard-site-shots-<commit>. Publishes nothing.
+name: Leaderboard draft pictures
+on:
+  push:
+    branches: [leaderboard-site]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Checks and pictures
+        run: |
+          (python3 -m http.server 8139 >/tmp/site.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node .github/shots/leaderboard-site.js http://localhost:8139 /tmp/shots | tee /tmp/r.txt
+          echo "::notice title=checks::$(grep -c '^ok' /tmp/r.txt) ok; $(grep -c '^FAIL' /tmp/r.txt) failed"
+      - name: Push them to leaderboard-site-shots
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b leaderboard-site-shots && cp /tmp/r.txt result.txt || true
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" leaderboard-site-shots:leaderboard-site-shots-${GITHUB_SHA::7}
