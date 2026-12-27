@@ -18,7 +18,7 @@
 
   function draw() {
     $('on').checked = draft.on;
-    $('onLabel').textContent = draft.on ? 'On: the app shows the test shop' : 'Off: the app shows no test shop';
+    $('onLabel').textContent = draft.on ? 'On: the shop\'s Checkout runs as a Demo' : 'Off: no Demo checkout';
     $('products').innerHTML = draft.products.length ? draft.products.map((p, i) => `<tr data-i="${i}">
       <td data-label="No."><input class="admin-input admin-input-sm" data-k="id" inputmode="numeric" value="${esc(p.id)}" aria-label="Number"></td>
       <td data-label="Name" class="admin-wide"><input class="admin-input" data-k="title" maxlength="80" value="${esc(p.title)}" aria-label="Name"></td>
@@ -67,7 +67,7 @@
   $('reset').addEventListener('click', () => { draft.products = JSON.parse(JSON.stringify(EXAMPLE)); draw(); });
   $('undo').addEventListener('click', () => { draft = JSON.parse(JSON.stringify(saved)); draw(); });
   $('save').addEventListener('click', async () => {
-    const turning = draft.on !== saved.on ? (draft.on ? 'This switches the test shop on in the app. ' : 'This switches the test shop off in the app. ') : '';
+    const turning = draft.on !== saved.on ? (draft.on ? 'This switches the Demo checkout on in the shop. ' : 'This switches the Demo checkout off in the shop. ') : '';
     if (!(await confirmChange('Save the test shop?', `${turning}${draft.products.length} test product${draft.products.length === 1 ? '' : 's'}. No real money moves in the test shop.`))) return;
     $('save').disabled = true;
     try {
