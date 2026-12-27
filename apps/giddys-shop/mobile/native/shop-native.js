@@ -7,7 +7,8 @@
  *     Every other web link, and every page this platform leaves out, opens in the phone's browser (@capacitor/browser).
  *   - The lower nav: the site's own .tabs bar, with the Cash Wheel button turned into Points (a trophy), and buttons for pages this
  *     platform leaves out taken off.
- *   - Swap and buy/sell (Banxa) never run inside the app: openSwap and openOnOffRampModal open the wallet site in the browser.
+ *   - Swap and buy/sell (Banxa): where the platform's row turns them off (Apple), openSwap and openOnOffRampModal open the wallet
+ *     site in the browser. Where it turns them on (Android), the page's own sheets open in the app.
  *   - Apple build: token checkout is off, so Checkout opens the shop on giddys.ca in the browser.
  *   - Android back button: back a page, or close the app on the first page.
  *   - A light haptic tap on the lower nav and on Add to cart, and a Share button on each product.
@@ -93,7 +94,8 @@
     return pageOpen ? pageOpen(href, target, opts) : null;
   };
 
-  // Swap and buy/sell open the wallet site in the browser. The page sets these functions later; whatever it sets is kept aside.
+  // Swap and buy/sell, where this platform turns them off, open the wallet site in the browser. The page sets these functions
+  // later; whatever it sets is kept aside. Where they are on, nothing is changed and the page's own sheets open.
   function sendToBrowser(name, on) {
     if (on) return;
     Object.defineProperty(root, name, {

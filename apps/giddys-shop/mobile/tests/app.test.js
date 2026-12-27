@@ -52,9 +52,9 @@ function build(platform) {
 }
 const has = (dir, rel) => fs.existsSync(path.join(dir, rel));
 
-test('the feature table: Apple hides wallet, redeem and token checkout; swap and Banxa never run in the app', () => {
+test('the feature table: Apple hides wallet, redeem, token checkout, swap and Banxa; Android has them all in the app', () => {
   assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false });
-  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: false, banxaInApp: false });
+  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true });
 });
 
 test('Android copy: every page, the Privy bundle and the Vite bundles', () => {
@@ -150,8 +150,20 @@ test('a copy built for the other platform turns everything optional off', () => 
   assert.ok(route('https://wallet.giddys.ca/').hidden);
 });
 
-test('swap and buy/sell open the wallet site in the browser, whatever the page sets', () => {
+test('Android: swap and buy/sell open the page\'s own sheets in the app, not the browser', () => {
   const { win, opened } = loadNative('android');
+  let swapped = null, ramp = null;
+  win.openSwap = (a, b) => { swapped = [a, b]; };
+  win.openOnOffRampModal = (m) => { ramp = m; };
+  win.openSwap('SOL', 'EXPB');
+  win.openOnOffRampModal('default');
+  assert.deepStrictEqual(swapped, ['SOL', 'EXPB']);
+  assert.strictEqual(ramp, 'default');
+  assert.deepStrictEqual(opened, []);
+});
+
+test('Apple (and a copy built for the other platform): swap and buy/sell open the wallet site in the browser, whatever the page sets', () => {
+  const { win, opened } = loadNative('ios');
   win.openSwap = () => { throw new Error('in-app swap ran'); };
   win.openSwap('SOL', 'EXPB');
   win.openOnOffRampModal('default');
