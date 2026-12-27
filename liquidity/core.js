@@ -193,8 +193,12 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
   // itself opens the Leaderboard, so the header links stay as they are.
   {
     const KEY = "lq:account-chip";
-    const BOARD = "https://giddys.ca/leaderboard.html";
-    const onBoard = /\/leaderboard(\.html)?$/.test(location.pathname);
+    // A host can point it at its own board page with <meta name="liquidity-board" content="..."> (the Giddy's Shop app: its Points tab)
+    const BOARD = document.querySelector('meta[name="liquidity-board"]')?.content || "https://giddys.ca/leaderboard.html";
+    const onBoard = /\/leaderboard(\.html)?$/.test(location.pathname) || new URL(BOARD, location.href).pathname === location.pathname;
+    // A host with no menu (<meta name="liquidity-header" content="account">, the Giddy's Shop app, Madden Dec 27): the header's
+    // account button takes the menu button's place at every width, with "Sign in" or the name beside the picture (core.css)
+    if (document.querySelector('meta[name="liquidity-header"][content="account"]')) document.documentElement.dataset.header = "account";
     const signInHref = onBoard ? "#points" : BOARD + "#points";   // signed in or out, the picture opens the Leaderboard
     const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
     let current = read();
@@ -235,6 +239,10 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
         chip.href = signInHref;
         chip.setAttribute("aria-label", current ? name + ": points and account" : "Sign in");
         chip.title = current ? name : "Sign in";
+        const label = document.createElement("b");   // shown only where the header has no menu (core.css)
+        label.className = "account-label";
+        label.textContent = current ? name : "Sign in";
+        chip.appendChild(label);
         old ? old.replaceWith(chip) : tools.prepend(chip);
       }
       const sheet = document.getElementById("menu");
