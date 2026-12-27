@@ -45,6 +45,7 @@
 .gp-post { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; width: 100%; padding: 6px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .gp-post:active, .gp-post:hover { background: var(--surface); }
 .gp-post img, .gp-post .gp-blank { width: 64px; height: 44px; border-radius: 8px; object-fit: cover; background: var(--surface); }
+.gp-post .gp-blank { display: grid; place-items: center; color: var(--ink-muted); font-weight: 800; font-size: 18px; }   /* a post with no picture: its first letter, as on the blog */
 .gp-post b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.3; }
 .gp-post small { color: var(--ink-muted); font-size: 12px; }
 .gp-more { display: inline-block; margin-top: 8px; color: var(--brand-strong); font-weight: 700; font-size: 14px; text-decoration: none; }
@@ -60,6 +61,7 @@
 .gp-read h3 { margin: 12px 0 4px; font-size: 20px; line-height: 1.25; }
 .gp-read p { margin: 8px 0; color: var(--ink-soft); line-height: 1.5; }
 .gp-read .gp-tags { color: var(--ink-muted); font-size: 12px; }
-.gp-read .btn { display: inline-block; margin-top: 10px; }
+.gp-read .btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 12px; }
+.gp-read .btn .gp-out { color: inherit; }
 .gp-stamp { display: flex; justify-content: space-between; gap: 8px; }
 .lq-side .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
