@@ -11,8 +11,8 @@
      - footer: the app's version (or "Giddy's" on the web) and the studio stamp
    Right panel (Settings only): account, help and about.
 
-   What opens it: the account picture in the header (core.js marks it .is-panel-opener and puts it first in the header) and the
-   pull tab on the left edge. The app's Back button closes it first (LiquiditySidePanel.closeAny, native/shop-native.js).
+   What opens it: the header's brand logo (core.js marks it .is-panel-opener; the account picture lives only in this panel, Madden
+   Dec 27) and the pull tab on the left edge (a tap or a swipe toward the middle). The app's Back button closes it first (LiquiditySidePanel.closeAny, native/shop-native.js).
 
    Host hooks, all optional (the app sets them in native/app-panel.js, before this file runs):
      window.LiquiditySidePanelHost = {
@@ -178,8 +178,8 @@ function mount() {
   }
 
   // ---------- what opens it ----------
-  // The header's account picture (core.js puts it there as .is-panel-opener). Caught on window, before the page's own link
-  // handlers (the app's link rules in native/shop-native.js listen on document), so the tap opens the panel instead.
+  // The header's brand logo (core.js marks it .is-panel-opener). Caught on window, before the page's own link handlers (the app's
+  // link rules in native/shop-native.js listen on document), so the tap opens the panel instead of following the logo's link.
   addEventListener("click", (e) => {
     const opener = e.target.closest?.(".is-panel-opener");
     if (!opener) return;

@@ -39,7 +39,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const p = await page(w, { app: true });
     await p.goto(APP + '/shop.html', { waitUntil: 'networkidle' }).catch(() => {});
     await wait(800);
-    ok(await p.locator('.header .is-panel-opener').isVisible(), `app ${w}: the account picture is in the header`);
+    ok(await p.locator('.header .brand.is-panel-opener').isVisible() && await p.locator('.header .account-chip').count() === 0, `app ${w}: the shop logo is the opener, no picture in the header`);
     ok(!(await p.locator('.header .menu-btn').isVisible()), `app ${w}: no menu button`);
     ok(await fits(p), `app ${w}: nothing wider than the screen`);
     await shot(p, `app-${w}-1-header`);
