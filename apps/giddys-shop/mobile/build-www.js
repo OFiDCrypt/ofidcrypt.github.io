@@ -104,7 +104,8 @@ fs.writeFileSync(path.join(nativeOut, 'platform.js'),
 
 // The app's scripts go first in every page's <head>, before the page's own scripts.
 const APP_TAGS = [
-  '<meta name="liquidity-board" content="/points.html">',   // the account spot and Leaderboard link open the Points tab, not the website (liquidity/core.js)
+  '<meta name="liquidity-board" content="/points.html">',
+  '<meta name="liquidity-header" content="account">',   // no menu: the header's account button takes its place (liquidity/core.js)   // the account spot and Leaderboard link open the Points tab, not the website (liquidity/core.js)
   '<script src="/native/capacitor.js"></script>',
   '<script src="/native/platform.js"></script>',
   '<script src="/native/secure-kv.js"></script>',

@@ -28,7 +28,7 @@
   if (!app || !cap || !cap.isNativePlatform || !cap.isNativePlatform()) return;   // a plain browser: nothing to do
 
   // The website's footer links that an app still needs (Google Play: privacy policy and account deletion reachable in the app)
-  const APP_MENU = Object.freeze([
+  const APP_LINKS = Object.freeze([
     ['Privacy policy', 'https://www.ofidcrypt.com/docs/privacy-policy'],
     ['Contact us', 'mailto:hello@giddys.ca'],
     ['Delete my account', 'mailto:hello@giddys.ca?subject=' + encodeURIComponent('Delete my Giddy\u2019s Shop account')],
@@ -173,14 +173,21 @@
       toCheckout.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopImmediatePropagation(); openInBrowser(SHOP_SITE); }, true);
     }
 
-    // Menu: the links a website keeps in its footer (the app has no footer): privacy policy, contact and account deletion.
-    const menu = doc.getElementById('menu');
-    if (menu && !menu.querySelector('[data-app-legal]')) {
-      APP_MENU.forEach(([text, href]) => {
+    // The links a website keeps in its footer (the app has no footer, and no menu: its header has the account button, core.js):
+    // privacy policy, contact and account deletion, under the panel on the Points tab, where the account lives (Google Play
+    // needs account deletion reachable in the app).
+    const board = doc.getElementById('points');
+    if (board && root.location.pathname === '/points.html' && !doc.querySelector('[data-app-legal]')) {
+      const row = doc.createElement('p');
+      row.className = 'note app-legal';
+      row.dataset.appLegal = '';
+      APP_LINKS.forEach(([text, href], i) => {
+        if (i) row.append(' \u00b7 ');
         const a = doc.createElement('a');
-        a.href = href; a.textContent = text; a.dataset.appLegal = '';
-        menu.appendChild(a);
+        a.href = href; a.textContent = text;
+        row.appendChild(a);
       });
+      (board.parentElement.querySelector(':scope > .note') || board).after(row);
     }
 
     // Test shop: a button between the two shop pages, shown only while the owner has the test shop on
