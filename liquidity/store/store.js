@@ -192,6 +192,9 @@ document.addEventListener('click', (e) => {
 
 initSheets($('scrim'));
 renderBuy();
+// #cart opens the cart sheet (the Cart button on the app's other tabs links here, liquidity/header-tools.js); the address loses it,
+// so a reload or Back doesn't open it again
+if (location.hash === '#cart') { history.replaceState(null, '', location.pathname + location.search); openSheet('cart'); }
 
 // ---------- checkout (loaded only when it can open) ----------
 if (open) {

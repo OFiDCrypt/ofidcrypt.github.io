@@ -189,6 +189,60 @@ test('app pages have no menu: the header shows the account button (Sign in or th
   });
 });
 
+test('header tools: Wallet then Cart on every Android page, Cart alone on Apple (no wallet there), after core.js', () => {
+  const tag = (content) => new RegExp(`<meta name="liquidity-header-tools" content="${content}" data-wallet="https://wallet\\.giddys\\.ca/" data-cart="https://shop\\.giddys\\.ca/#cart" data-cart-store="giddys">`);
+  const a = build('android');
+  ['shop.html', 'points.html', 'blinko.html', 'wallet.html', 'redeem.html'].forEach((p) => {
+    const html = fs.readFileSync(path.join(a, p), 'utf8');
+    assert.match(html, tag('wallet cart'), p);
+    assert.match(html, /<script defer src="\/liquidity\/header-tools\.js"><\/script>/, p);
+  });
+  const i = build('ios');
+  ['shop.html', 'points.html', 'blinko.html'].forEach((p) => assert.match(fs.readFileSync(path.join(i, p), 'utf8'), tag('cart'), p));
+  // The shop finds its store file by the first [data-store] on the page: nothing the app adds may carry one
+  assert.match(fs.readFileSync(path.join(a, 'shop.html'), 'utf8'), /^[^]*?\sdata-store="stores\/giddys\/store\.json"/);
+  assert.doesNotMatch(fs.readFileSync(path.join(a, 'shop.html'), 'utf8').match(/<head[^]*?<\/head>/)[0], /\sdata-store=/);
+  // The shop's Cart button still comes off the Points and Blinko headers (its sheet is on the shop page only)
+  ['points.html', 'blinko.html'].forEach((p) => assert.doesNotMatch(fs.readFileSync(path.join(a, p), 'utf8').match(/<header[\s\S]*?<\/header>/)[0], /cartbtn/, p));
+});
+
+// A tiny stand-in for the header, enough for liquidity/header-tools.js: .tools holds its children in order.
+function headerToolsRun({ content, own = [], cart = null }) {
+  const el = (tag, cls) => ({ tagName: tag, className: cls || '', dataset: {}, attrs: {}, children: [], parent: null, innerHTML: '', textContent: '',
+    setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { if (c.parent) c.parent.children.splice(c.parent.children.indexOf(c), 1); c.parent = this; this.children.push(c); return c; },
+    querySelectorAll(sel) { const m = sel.match(/\[data-tool="(\w+)"\] \.count/); return m ? this.children.filter(c => c.dataset.tool === m[1]).flatMap(c => c.children.filter(x => x.className === 'count')) : []; },
+    querySelector(sel) { const m = sel.match(/^:scope > \.([\w-]+)$/); return m ? this.children.find(c => c.className.split(' ').includes(m[1])) || null : null; } });
+  const tools = Object.assign(el('div', 'tools'), { scrollWidth: 0, clientWidth: 0 });
+  own.forEach(c => tools.appendChild(el('x', c)));
+  const meta = { content, dataset: { wallet: 'https://wallet.giddys.ca/', cart: 'https://shop.giddys.ca/#cart', cartStore: 'giddys' } };
+  const store = { 'lq-cart-giddys': cart };
+  const ctx = { document: { querySelector: s => (s.includes('liquidity-header-tools') ? meta : s === '.header .tools' ? tools : null), createElement: t => el(t), documentElement: { dataset: {} } },
+    localStorage: { getItem: k => store[k] ?? null }, addEventListener() {}, JSON };
+  vm.runInNewContext(fs.readFileSync(path.join(REPO, 'liquidity', 'header-tools.js'), 'utf8'), ctx);
+  return tools.children;
+}
+
+test('header tools (liquidity/header-tools.js): order, the pages\' own buttons kept in their spot, the cart count', () => {
+  // Points / Blinko: a hidden menu button, then a new Wallet link and a new Cart link with the count kept in this browser
+  let kids = headerToolsRun({ content: 'wallet cart', own: ['menu-btn'], cart: JSON.stringify([{ id: 1, q: 2 }, { id: 2, q: 1 }]) });
+  assert.deepStrictEqual(kids.map(k => k.dataset.tool || k.className), ['menu-btn', 'wallet', 'cart']);
+  assert.strictEqual(kids[1].href, 'https://wallet.giddys.ca/');
+  assert.strictEqual(kids[2].href, 'https://shop.giddys.ca/#cart');
+  assert.strictEqual(kids[1].attrs['aria-label'], 'My wallet');
+  assert.strictEqual(kids[2].attrs['aria-label'], 'My cart');
+  assert.strictEqual(kids[2].children[0].textContent, 3);
+  // Shop: its own Cart button stays (moved after the new Wallet link)
+  kids = headerToolsRun({ content: 'wallet cart', own: ['cartbtn tool-btn', 'menu-btn'] });
+  assert.deepStrictEqual(kids.map(k => k.dataset.tool || k.className), ['menu-btn', 'wallet', 'cartbtn tool-btn']);
+  // Wallet page: its own Connect button is the wallet spot, then a Cart link (empty cart: no number)
+  kids = headerToolsRun({ content: 'wallet cart', own: ['acct-wrap', 'menu-btn'], cart: '[]' });
+  assert.deepStrictEqual(kids.map(k => k.dataset.tool || k.className), ['menu-btn', 'acct-wrap', 'cart']);
+  assert.strictEqual(kids[2].children[0].textContent, '');
+  // Apple: Cart alone
+  kids = headerToolsRun({ content: 'cart', own: ['menu-btn'] });
+  assert.deepStrictEqual(kids.map(k => k.dataset.tool || k.className), ['menu-btn', 'cart']);
+});
+
 test('the Points tab mounts the panel behind the shared loading frame, the same as the website', () => {
   const w = build('android');
   const html = fs.readFileSync(path.join(w, 'points.html'), 'utf8');
