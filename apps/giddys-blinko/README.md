@@ -551,3 +551,9 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - **Its own physics** (`plinko/js/physics.js`): a fixed-step, seeded ball-and-peg model, so the same seed and drop spot always land in the same cup. It does not use or change `src/sim/`, so normal rounds and their replays are untouched. Tuned so test drops land close to a fair board (rare about 1%, good about 3%, small and empty about half each).
 - **The prize table** (`plinko/js/table.js`, asset sheets page 21): each cup is a tier, and the prize inside a tier is picked by its share. The shares can be changed on the page (kept on that device only), and "Drop 1,000 test balls" shows where balls land next to a fair board's odds.
 - **Nothing is counted:** prizes are only shown. No card, coin or point goes to the game, the account or the points engine. In the real round, who owns the prize table and daily caps (the points engine?) is still an open question.
+
+**Build 113 changes (Tokin's feedback on 112):**
+- **Tap anywhere across the top** to drop. Half-round bumpers on both walls stop a ball sliding down a wall untouched.
+- **Livelier, less predictable bounces, odds set by the table:** the table picks the cup first from the round's seed (`odds` in `table.js`, a fair board's odds by default, tunable on the page), then every peg sends the ball about half a cup left or right with random strength, hops, big kicks and spin, leaning toward its cup only as much as the rows left need. Every path differs, the ball lands in the picked cup (780 of 780 in the tests), and the odds are the same wherever the player taps. The points engine could check a prize from the seed and table alone.
+- **No bouncy-ball pictures** in the 10-point cups; that prize is now just "10 points".
+- **No blue flash** when the screen is tapped (tap highlight turned off on the page).
