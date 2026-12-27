@@ -124,8 +124,9 @@
         <img class="ring" src="/brands/ofidcrypt/media/giddy-key.webp" alt="" width="64" height="64">
         <h2 class="total-head">Here are your balances.</h2>
         <!-- Demo mode (devnet test tokens) shows as a tab above the lower nav, on every page (liquidity/demo-tab.js; Madden, Dec 27) -->
-        <!-- The total: the flag on its pole with the code under it, alone with no wallet; a spinner while it loads, then the
-             balance, with the pole to its right (liquidity/wallet/balance-total.js; Madden, Dec 27) -->
+        <!-- The total: nothing with no wallet; a spinner while it loads, then the balance, and once it shows, the currency's flag
+             on its pole fades in and slides over to the balance's right. The code (CAD) is read out, not shown
+             (liquidity/wallet/balance-total.js; Madden, Dec 27) -->
         <div class="amount" id="totalAmount" data-state="empty"><span class="amount-in"><span id="totalValue"></span><span class="amount-pole"><span class="amount-flag" id="totalFlag" aria-hidden="true">🇨🇦</span><small id="totalCurrency">CAD</small></span></span></div>
         <!-- The total split in two (liquidity/wallet/balance-total.js showSplit): Giddy money, and other money. On phones a
              swipe row, one full-width box at a time, with dots under it (liquidity/drag-scroll.js; Madden, Dec 27) -->

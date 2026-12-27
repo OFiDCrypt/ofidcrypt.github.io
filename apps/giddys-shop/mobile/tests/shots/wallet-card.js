@@ -1,5 +1,5 @@
 // Frames and checks of the Wallet tab's new balance card (Madden, Dec 27): the money boxes as a full-width swipe row with two dots,
-// the flag on a pole with the code under it to the right of the balance, and its moves (loading in, currency switch, disconnect).
+// the flag on a pole to the right of the balance (it fades in and slides over once the balance is in), and its moves.
 // The app's Android copy (www) with a stand-in for Capacitor, at 360 and 412 px, dark. The states are played through the card's
 // own module (liquidity/wallet/balance-total.js), since no wallet can connect here; each move is filmed and cut into frames.
 // Run by a branch-only workflow (shop-wallet-shots.yml, left out at merge):   node wallet-card.js <app base url> <out folder>
@@ -40,7 +40,7 @@ const ok = (c, w) => { log.push(`${c ? 'ok' : 'FAIL'} ${w}`); };
     ok(L.dots === 2 && L.dotsShown, `${w}: two dots under the money boxes (${L.dots})`);
     ok(L.slideFull, `${w}: each money box is the row's full width`);
     ok(L.belowDots != null && Math.abs(L.belowDots - L.aboveAddr) <= 1.5, `${w}: dot to currency row ${L.belowDots?.toFixed(1)} px = currency row to address bar ${L.aboveAddr?.toFixed(1)} px`);
-    ok(L.poleInside && L.fits, `${w}: pole inside the card, nothing wider than the screen`);
+    ok(L.fits, `${w}: nothing wider than the screen`);
     await shot('1-no-wallet');
 
     // Swipe: the second dot slides to Other money
@@ -66,18 +66,21 @@ const ok = (c, w) => { log.push(`${c ? 'ok' : 'FAIL'} ${w}`); };
       const pole = document.querySelector('.amount-pole').getBoundingClientRect();
       return { codeBottom: c.bottom, valueBottom: v.bottom, poleLeft: pole.left, valueRight: v.right };
     });
-    ok(B.poleLeft > B.valueRight, `${w}: pole to the right of the balance`);
+    ok(B.poleLeft > B.valueRight, `${w}: flag on its pole to the right of the balance`);
+    ok(await p.evaluate(() => { const c = document.getElementById('totalCurrency').getBoundingClientRect(); return c.width <= 1 && c.height <= 1; }), `${w}: CAD read out, not shown`);
     log.push(`info ${w}: code box bottom ${B.codeBottom.toFixed(1)}, balance box bottom ${B.valueBottom.toFixed(1)} (glyph bottoms: see 4-balance)`);
     await play('to NGN', () => window.__card.setTotalCurrency('NGN'), 300);
     await play('NGN value', () => window.__card.showTotal('value', '\u20a61,824,530.55'), 700);
     await shot('5-ngn');
-    ok(await p.evaluate(() => document.getElementById('totalCurrency').textContent === 'NGN' && document.getElementById('totalFlag').textContent === '🇳🇬'), `${w}: NGN flag and code on the pole`);
+    ok(await p.evaluate(() => document.getElementById('totalCurrency').textContent === 'NGN' && document.getElementById('totalFlag').textContent === '🇳🇬'), `${w}: NGN flag on the pole (NGN read out)`);
+    ok(await p.evaluate(() => { const a = document.querySelector('.amount-pole').getBoundingClientRect(), c = document.querySelector('.total').getBoundingClientRect(); return a.right <= c.right - 16; }), `${w}: flag inside the card with the long NGN balance`);
     ok(await p.evaluate(() => document.querySelector('.amount-in').getBoundingClientRect().right <= document.querySelector('.amount').getBoundingClientRect().right + 1), `${w}: long NGN balance fits the card`);
     await play('to CAD', () => window.__card.setTotalCurrency('CAD'), 300);
     await play('CAD value', () => window.__card.showTotal('value', '$1,676.19'), 700);
     await play('disconnect', () => window.__card.showTotal('empty'), 900);
     await shot('6-disconnected');
     ok(await p.evaluate(() => document.getElementById('totalAmount').dataset.state === 'empty' && !document.getElementById('totalValue').textContent), `${w}: back to no wallet`);
+    ok(await p.evaluate(() => getComputedStyle(document.querySelector('.amount-pole')).display === 'none'), `${w}: no flag with no wallet`);
     await ctx.close();
   }
   await browser.close();
