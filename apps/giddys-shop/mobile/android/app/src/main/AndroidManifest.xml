@@ -37,6 +37,16 @@
                 <data android:scheme="https" android:host="shop.giddys.ca" android:pathPrefix="/app-signin" />
             </intent-filter>
 
+            <!-- The card step comes back here: shop.giddys.ca/app-pay (the card form and Google Pay, in a browser tab) opens
+                 https://shop.giddys.ca/app-paid?order=... once paid, and native/card-tab.js closes the tab; the checkout asks the
+                 server whether the order is paid. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="shop.giddys.ca" android:pathPrefix="/app-paid" />
+            </intent-filter>
+
         </activity>
 
         <provider

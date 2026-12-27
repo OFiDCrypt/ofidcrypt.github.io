@@ -744,3 +744,49 @@ test('side panel: no Giddy\'s page links in the left panel; Blinko\'s account op
   ['Show me on leaderboards', 'Change my name', 'Link another app', 'Unlink wallet', 'Change award wallet', 'Share my rank', 'Delete account', 'Sign in with email']
     .forEach((words) => assert.ok(acct.includes(words), words));
 });
+
+// The card step in a browser tab (native/card-tab.js), in a stand-in window.
+function loadCardTab({ platform = 'android', builtFor = platform } = {}) {
+  const seen = { opened: [], closed: 0, listeners: {} };
+  const win = {
+    GiddysShopApp: { platform: builtFor, features: FEATURES[builtFor] },
+    Capacitor: {
+      isNativePlatform: () => true, getPlatform: () => platform,
+      Plugins: {
+        Browser: { open: ({ url }) => { seen.opened.push(url); return Promise.resolve(); }, close: () => { seen.closed++; return Promise.resolve(); } },
+        App: { addListener: (name, fn) => { seen.listeners[name] = fn; } },
+      },
+    },
+  };
+  win.window = win;
+  vm.runInNewContext(fs.readFileSync(path.join(MOBILE, 'native/card-tab.js'), 'utf8'), { window: win, URL, URLSearchParams, Promise });
+  return { win, seen, back: (url) => seen.listeners.appUrlOpen({ url }) };
+}
+const PAY_URL = 'https://shop.giddys.ca/app-pay?h=0f8e2a4c-1b3d-4e5f-9a7b-6c5d4e3f2a1b';
+
+test('card tab: the Android app opens only its own payment page in a browser tab; iOS keeps the card form', () => {
+  const t = loadCardTab();
+  t.win.GIDDYS_APP_CARD_TAB.open(PAY_URL);
+  assert.deepStrictEqual(t.seen.opened, [PAY_URL]);
+  assert.throws(() => t.win.GIDDYS_APP_CARD_TAB.open('https://evil.example/app-pay?h=0f8e2a4c-1b3d-4e5f-9a7b-6c5d4e3f2a1b'));
+  assert.throws(() => t.win.GIDDYS_APP_CARD_TAB.open(PAY_URL + '&next=x'));
+  assert.strictEqual(loadCardTab({ platform: 'ios' }).win.GIDDYS_APP_CARD_TAB, undefined);
+});
+
+test('card tab: back from paying, the tab closes; other addresses do nothing', async () => {
+  const t = loadCardTab();
+  t.back('https://shop.giddys.ca/app-signin?privy_oauth_code=x');
+  t.back('https://shop.giddys.ca/app-paid?order=not-an-id');
+  await tick();
+  assert.strictEqual(t.seen.closed, 0);
+  t.back('https://shop.giddys.ca/app-paid?order=0f8e2a4c-1b3d-4e5f-9a7b-6c5d4e3f2a1b');
+  await tick();
+  assert.strictEqual(t.seen.closed, 1);
+  assert.strictEqual(t.win.GiddysShopCardTab.paidOrder('https://shop.giddys.ca/app-paid?order=0f8e2a4c-1b3d-4e5f-9a7b-6c5d4e3f2a1b'), '0f8e2a4c-1b3d-4e5f-9a7b-6c5d4e3f2a1b');
+});
+
+test('card tab: Android opens the app for /app-paid as well as /app-signin', () => {
+  const manifest = fs.readFileSync(path.join(MOBILE, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+  assert.match(manifest, /android:host="shop\.giddys\.ca" android:pathPrefix="\/app-paid"/);
+  assert.match(manifest, /android:host="shop\.giddys\.ca" android:pathPrefix="\/app-signin"/);
+});
