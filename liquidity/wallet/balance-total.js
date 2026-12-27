@@ -8,7 +8,7 @@
    a wallet connects. A change of state slides the old middle (spinner, balance, note) out to the left while the flag and
    the code glide to their new size and place, then slides the new middle in from the right, inside a row whose height
    never changes, so the card never jumps. A new value in the same state (a price refresh) changes in place.
-   Under the total, two columns split it: Giddy money on the left (Bouncing: eXPB, the Bouncy Ball; Cash: GIDDY) and
+   Under the total, two columns split it: Giddy money on the left (Bouncy: eXPB, the Bouncy Ball; Cash: GIDDY) and
    Other money on the right (SOL, USDC). wallet.js hands showSplit each one's value, already written in the currency.
    wallet.css (Balance card) draws the flag, the spinner, the note and the split.
 

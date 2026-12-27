@@ -38,6 +38,20 @@ const report = (ok, what) => console.log(`${ok ? 'ok' : 'FAIL'} ${what}`);
         values: [s.value, document.getElementById('swapTo').value] };
     });
 
+
+    // A picture of the From list as it opens (a native list can't be photographed, so it is drawn open in place)
+    const showList = async (name) => {
+      await p.evaluate(() => {
+        const s = document.getElementById('swapFrom');
+        s.dataset.preview = s.getAttribute('style') || '';
+        s.size = Math.min(16, s.options.length + s.querySelectorAll('optgroup').length);
+        s.style.cssText = 'color: var(--ink); position: fixed; left: 16px; right: 16px; top: 60px; max-height: 78vh; z-index: 99; background: var(--surface-strong); border: 2px solid var(--line); border-radius: 14px; padding: 8px; font: 700 15px/1.6 var(--font); background-image: none';
+      });
+      await sleep(200);
+      await p.screenshot({ path: `${out}/${width}-${name}.png` });
+      await p.evaluate(() => { const s = document.getElementById('swapFrom'); s.size = 0; s.removeAttribute('size'); s.setAttribute('style', s.dataset.preview); });
+    };
+
     // A ONE KIN row's Swap: its own lists (ONE KIN and Worldwide), no headings, Show all off
     await p.evaluate(() => openSwap('ONE', 'SOL'));
     await sleep(700);
@@ -45,6 +59,7 @@ const report = (ok, what) => console.log(`${ok ? 'ok' : 'FAIL'} ${what}`);
     report(l.checked === 'false' && l.disabled === 'false' && l.groups.length === 0 && l.options.join(' ') === 'SOL USDC ONE KIN DOBBY MYLO DUNO CPT SINU', `${width}px ONE's Swap: own lists only, Show all off (${l.options.join(' ')})`);
     report(l.names.join('|') === 'ONE|SOL' && l.values.join('|') === 'ONE|SOL', `${width}px tile names match the pair (${l.names.join(' / ')})`);
     await p.screenshot({ path: `${out}/${width}-swap-own-lists.png` });
+    await showList('list-one-default');
 
     // Show all on: every token under four headings, in order
     await p.click('#swapShowAll');
@@ -52,10 +67,21 @@ const report = (ok, what) => console.log(`${ok ? 'ok' : 'FAIL'} ${what}`);
     l = await lists();
     report(l.checked === 'true' && l.groups.join('|') === 'Giddy Money|Worldwide|ONE KIN tokens|Kinnected tokens' && l.options.length === 27, `${width}px Show all on: ${l.groups.join(', ')} (${l.options.length} tokens)`);
     await p.screenshot({ path: `${out}/${width}-swap-show-all.png` });
+    await showList('list-show-all');
     await p.click('#swapShowAll');
     await sleep(300);
     l = await lists();
     report(l.checked === 'false' && l.groups.length === 0, `${width}px Show all back off`);
+    await p.evaluate(() => closeSwapSheet());
+
+
+    // A Kinnected row's Swap: its own lists (Kinnected and Worldwide)
+    await p.evaluate(() => openSwap('RENDER', 'SOL'));
+    await sleep(700);
+    l = await lists();
+    report(l.checked === 'false' && l.groups.length === 0 && l.options.includes('RENDER') && l.options.includes('SOL') && l.options.length === 17, `${width}px RENDER's Swap: Kinnected and Worldwide only (${l.options.length} tokens)`);
+    await p.screenshot({ path: `${out}/${width}-swap-kinnected-default.png` });
+    await showList('list-kinnected-default');
     await p.evaluate(() => closeSwapSheet());
 
     // Lock value: Giddy Money only
@@ -64,6 +90,7 @@ const report = (ok, what) => console.log(`${ok ? 'ok' : 'FAIL'} ${what}`);
     l = await lists();
     report(l.options.join(' ') === 'EXPB GIDDY CADG', `${width}px Lock value lists Giddy Money only (${l.options.join(' ')})`);
     await p.screenshot({ path: `${out}/${width}-swap-lock-value.png` });
+    await showList('list-lock-default');
     await p.evaluate(() => closeSwapSheet());
 
     // The main Swap button: Show all on and greyed out; a tap changes nothing
@@ -75,6 +102,7 @@ const report = (ok, what) => console.log(`${ok ? 'ok' : 'FAIL'} ${what}`);
     const after = await lists();
     report(l.checked === 'true' && l.disabled === 'true' && after.checked === 'true' && after.groups.length === 4, `${width}px main Swap: Show all on and greyed out, a tap leaves it on`);
     await p.screenshot({ path: `${out}/${width}-swap-main-menu.png` });
+    await showList('list-main-swap');
 
     // Long names: the tile cuts a long one off, so it scrolls; a short one stays still
     await p.evaluate(() => { const s = document.getElementById('swapFrom'); s.value = 'JITOSOL'; s.dispatchEvent(new Event('change')); });
