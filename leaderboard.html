@@ -20,13 +20,15 @@
        The points panel is one mount; its leaderboards card (the one with tabs) moves to the right column by CSS only. */
     .lb { width: min(720px, 100% - 2 * var(--gutter)); margin-inline: auto; padding-block: 32px 34px; }
     .lb .note { margin-top: 14px; color: var(--ink-muted); font-size: .85rem; }
-    #points { --lq-bg: var(--surface); --lq-card: var(--surface-strong); --lq-fg: var(--ink); --lq-muted: var(--ink-muted);
+    .lb-signin, #points { --lq-bg: var(--surface); --lq-card: var(--surface-strong); --lq-fg: var(--ink); --lq-muted: var(--ink-muted);
       --lq-accent: var(--brand); --lq-line: var(--line); --lq-font: var(--font); }
+    .lb-signin { margin-bottom: 14px; --lq-bg: transparent; padding: 0; }   /* just its card, above the panel */
+    .lb-signin:empty { display: none; }
     @media (min-width: 900px) {
       .lb { width: min(1000px, 100% - 48px); padding-block: 48px; }
-      .lb .lq-panel { max-width: none; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-auto-flow: row dense; gap: 14px 28px; align-items: start; }
-      .lb .lq-panel > * { grid-column: 1; margin: 0; }
-      .lb .lq-panel > .lq-card:has(.lq-tabs) { grid-column: 2; grid-row: 1 / span 12; }
+      #points .lq-panel { max-width: none; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-auto-flow: row dense; gap: 14px 28px; align-items: start; }
+      #points .lq-panel > * { grid-column: 1; margin: 0; }
+      #points .lq-panel > .lq-card:has(.lq-tabs) { grid-column: 2; grid-row: 1 / span 12; }
     }
   </style>
 </head>
@@ -47,13 +49,11 @@
         <a href="https://giddys.ca/redeem.html">Redeem a gift</a>
       </nav>
       <div class="tools">
-        <a class="account-chip" data-account-chip href="#points" aria-label="Sign in"></a>
         <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
       </div>
     </div>
   </header>
   <nav class="sheet" id="menu" aria-label="Menu">
-    <a class="account-row" data-account-row href="https://giddys.ca/leaderboard.html#points"></a>
     <a href="https://giddys.ca/">Home</a>
     <a href="https://shop.giddys.ca/">Shop</a>
     <a href="https://giddys.ca/blinko">Blinko</a>
@@ -68,6 +68,7 @@
       <h1>Leaderboard</h1>
       <p>Your Giddy's points, level and leaderboards from Giddy's Blinko and the Giddy's apps. Sign in to see where you stand.</p>
     </div>
+    <section class="lq-panel lb-signin" id="signin" aria-label="Sign in"></section>
     <div id="points"></div>
     <p class="note">Points are for fun and unlocks only. They have no cash value and can't be exchanged for money or tokens.</p>
   </main>
@@ -123,7 +124,7 @@
   <script src="/assets/js/site/servers.js"></script>
   <script src="/liquidity/core.js"></script>
   <script src="/liquidity/ask-giddy.js" defer></script>
-  <script src="/liquidity/account-chip.js"></script>
+  <script src="/liquidity/account/sign-in.js"></script>
   <script src="/liquidity/points/liquidity-panel.js"></script>
   <script src="/liquidity/points/site-board.js"></script>
 </body>
