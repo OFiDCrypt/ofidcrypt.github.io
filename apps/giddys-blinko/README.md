@@ -570,3 +570,10 @@ Tokin (Dec 27): "add all of the 100 Cards into the game and just add a switch an
 - **Control panel (test):** hidden page `cards-admin/` (noindex, not linked). Per series: in the mix or not, a share for each rarity (starts with every card equally likely), and which sources it may come from (chests in rounds, Plinko rare cup, packs). Boost cards: in the mix, share of all pulls, sources. "Pull 1,000" previews what comes out. Settings stay on that device (`localStorage`) and change nothing in the game; "Settings as data" shows what the points engine would need later. Logic in `cards-admin/js/distribution.js`.
 - **Plinko:** the rare cup's "A card" shows which card the panel's settings would give from the Plinko source (falls back to "A card").
 - **Not in 115 (needs Tokin's decisions):** drops in real rounds (src/sim and a new GB.VERSION the engine pins), a panel that changes drops for every player (the points engine), saving cards to accounts, the home screen card count.
+
+## Card finish: even rims and clean strip ends (build 116)
+
+Tokin (Dec 27): "because they're collectibles they have to be perfect and uniform", then "Redraw all cards". Pictures only; no code or rule changes.
+- **Emote and boost cards:** the foil strip under the Material/Emotion (or Catches/Rounds) sticker now ends in the sticker's own shape, with the same width of foil all round it, corners included. Drawn that way at source (the card renderer's strip is the sticker grown by an even rim), and all 105 cards redrawn from it; measured the same on every card.
+- **Hero, challenger and Originals cards (9):** the strip's left end runs cleanly up to the round badge with no stray bar or wedge, and the badge ring is the same width all round.
+- **Originals card back:** one gold line at each corner, the same distance from the card's own rounded edge (the second curve is gone).
