@@ -112,8 +112,10 @@ function mount({ appId, methods, rpcUrl, rpcSocketUrl, devnetRpcUrl, devnetSocke
     holder.id = 'privy-sign-in';
     document.body.appendChild(holder);
 
-    // Privy's windows take the page's own accent colour (the palette is never changed here)
+    // Privy's windows take the page's own accent colour (the palette is never changed here) and show the Giddy Key logo at the
+    // top of each window (Madden, Dec 27: its sheets showed an empty circle)
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || undefined;
+    const logo = new URL('/assets/images/webp/giddy-key-logo-2.webp', window.location.origin).href;
 
     createRoot(holder).render(
         createElement(PrivyProvider, {
@@ -123,7 +125,7 @@ function mount({ appId, methods, rpcUrl, rpcSocketUrl, devnetRpcUrl, devnetSocke
                 // Google and Apple send people back to this page, written as Privy's dashboard lists it
                 // under Allowed OAuth redirect URLs (exact match, with a path, no query or trailing slash)
                 customOAuthRedirectUrl: oauthReturnAddress(),
-                appearance: { theme: 'dark', accentColor: accent, walletChainType: 'solana-only' },
+                appearance: { theme: 'dark', accentColor: accent, logo, walletChainType: 'solana-only' },
                 embeddedWallets: { solana: { createOnLogin: 'users-without-wallets' } },
                 solana: {
                     rpcs: {
