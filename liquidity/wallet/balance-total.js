@@ -53,14 +53,15 @@ function fill({ row, inner, value }, kind, text) {
     fit(row, inner);
 }
 
-// A long balance on a narrow phone: the row's text gets just small enough to keep the flag, the balance and the code on one
-// line inside the card. Any balance that already fits keeps the card's own size (wallet.css .amount).
-const MIN_PX = 24;
+// The total follows its own length: a balance with more digits gets just small enough to keep the flag, the balance and the
+// code on one line inside the card, on any phone (Madden, Dec 27: "as long as the total amount adapts to character length so
+// large numbers still fit"). A balance that already fits keeps the card's own size (wallet.css .amount).
+const MIN_PX = 16;
 function fit(row, inner) {
     if (!inner) return;
     row.style.fontSize = '';
     // A few passes, because the code (CAD) keeps its own size while the balance and the flag shrink
-    for (let pass = 0; pass < 3; pass++) {
+    for (let pass = 0; pass < 4; pass++) {
         const room = row.clientWidth, need = inner.getBoundingClientRect().width;
         if (!room || need <= room) return;
         const size = parseFloat(getComputedStyle(row).fontSize);

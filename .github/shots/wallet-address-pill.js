@@ -120,9 +120,12 @@ const disconnectOld = (p) => p.evaluate(() => { document.getElementById('connect
       return { order: f.right <= v.left + 1 && v.right <= c.left + 1, fits: c.right <= card.right, size: getComputedStyle(document.getElementById('totalValue')).fontSize };
     });
     report(m.order && m.fits, `${width}px total: flag, balance, code in order and inside the card (balance ${m.size})`);
-    await total(p, 'value', '$12,345.67'); await sleep(300);
-    const big = await p.evaluate(() => { const c = document.getElementById('totalCurrency').getBoundingClientRect(), card = document.getElementById('walletTotalCard').getBoundingClientRect(); return c.right <= card.right; });
-    report(big, `${width}px a longer balance ($12,345.67) still fits`);
+    for (const amount of ['$12,345.67', '$1,234,567.89', '$123,456,789.12']) {
+      await total(p, 'value', amount); await sleep(300);
+      const big = await p.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const c = r('totalCurrency'), f = r('totalFlag'), v = r('totalValue'), card = r('walletTotalCard'); return { fits: c.right <= card.right - 8 && Math.abs(f.top + f.height / 2 - (c.top + c.height / 2)) < 12, size: getComputedStyle(document.getElementById('totalAmount')).fontSize }; });
+      report(big.fits, `${width}px ${amount} fits on one line (text ${big.size})`);
+      if (amount.length > 12) await row().screenshot({ path: `${out}/${width}-total-very-large.png` });
+    }
     await total(p, 'value', BALANCE); await sleep(300);
     await p.locator('.split').screenshot({ path: `${out}/${width}-split-coins.png` });
     await p.evaluate(async () => (await import('/liquidity/wallet/balance-total.js')).showSplit({ EXPB: '$1,234.56', GIDDY: '$87.20', SOL: '$12.00', USDC: '$5.00' }));
