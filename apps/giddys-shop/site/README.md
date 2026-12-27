@@ -6,7 +6,8 @@ They are part of the website build, unlike `../mobile/`, which stays out of it.
 | File | Served at | What it is for |
 |---|---|---|
 | `app-signin/index.html` | `https://shop.giddys.ca/app-signin` | Where Privy sends people after Google (or Apple) sign-in in the Android app. Android opens the app straight away (App Link); if the browser stays on this page, it hands the sign-in to the app with an `intent:` link. |
-| `assetlinks.json` | `https://shop.giddys.ca/.well-known/assetlinks.json` | Tells Android that the app `ca.giddys.shop` may open `/app-signin` links. |
+| `app-pay/index.html`, `app-pay/app-pay.js` | `https://shop.giddys.ca/app-pay?h=<key>` | The app's card step, in a browser tab: Google Pay on the web won't run inside the app's own web view (Google's OR_BIBED_21). The app hands its cart to the server (`POST /api/payments/card/handoff` on api.giddys.ca), opens this page, and Square's card form and Google Pay button take the payment here. Then the page sends people back to the app (`intent:` link to `/app-paid`, which the app claims); the app asks the server whether the order is paid. |
+| `assetlinks.json` | `https://shop.giddys.ca/.well-known/assetlinks.json` | Tells Android that the app `ca.giddys.shop` may open its links here (`/app-signin` and `/app-paid`). |
 
 **App signing key:** `assetlinks.json` holds both of Play's app signing keys' SHA-256 (the Classical key and the
 Post-quantum cryptography key, Play Console > Giddy's Shop > Test and release > App integrity > App signing; Madden sent

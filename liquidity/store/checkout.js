@@ -298,9 +298,12 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
             const r = await card.pay({ items: cart.items(), testCode, shipping: s.shipping, total: quote().total, currency: cur, wallet });
             if (r.status === 'paid') { s.order = r; return finish(); }
             if (r.pending && r.orderId) {
-                cardState(true, { title: 'Confirming your payment', text: 'Your bank is still approving it. Please keep this page open and don\'t pay again.' });
-                const paid = await waitForCardOrder(r.orderId);
+                cardState(true, r.inTab
+                    ? { title: 'Finish paying in your browser', text: 'Pay on the page that opened. This page shows the order once the payment is in.' }
+                    : { title: 'Confirming your payment', text: 'Your bank is still approving it. Please keep this page open and don\'t pay again.' });
+                const paid = await waitForCardOrder(r.orderId, r.inTab ? 200 : 20);   // a tab: up to 10 minutes to pay there
                 if (paid) { s.order = { ...paid, method: 'card' }; return finish(); }
+                if (r.inTab) return cardState(false, { title: 'Payment not taken', text: 'The payment wasn\'t finished in the browser. Press Pay to try again.', tone: 'bad' });
                 return cardState(true, { title: 'Still confirming', text: `We'll email ${s.shipping.email} once it's through. Please don't pay again. Order ${shortId(r.orderId)}.` });
             }
             cardState(false, { title: 'Payment not taken', text: r.error || 'Please try again.', tone: 'bad' });
