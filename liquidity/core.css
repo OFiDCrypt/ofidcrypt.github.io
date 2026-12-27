@@ -89,6 +89,17 @@ html[data-header="account"] .header .account-chip > svg { position: absolute; le
 html[data-header="account"] .header .account-chip > span { position: absolute; left: 3px; top: 3px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 14px; }
 html[data-header="account"] .header .account-chip > img { inset: 3px auto auto 3px; width: 28px; height: 28px; border-radius: 50%; }
 html[data-header="account"] .header .account-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; color: inherit; }
+/* Side panel on (html[data-side-panel], liquidity/core.js section 5, liquidity/side-panel/):
+   The header keeps just the round picture (no "Sign in" or name beside it: the name is in the panel), first in the header,
+   before the brand, on every width. The hamburger and its sheet aren't used where the panel is on. */
+html[data-side-panel] .header .menu-btn, html[data-side-panel] #menu { display: none; }
+html[data-side-panel] .header .account-chip.is-panel-opener { display: grid; order: -1; width: 36px; max-width: none; padding: 0; border-radius: 50%; margin-right: 10px; }
+html[data-side-panel] .header .account-chip.is-panel-opener > span, html[data-side-panel] .header .account-chip.is-panel-opener > img { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-items: center; }
+html[data-side-panel] .header .account-chip.is-panel-opener > svg { position: static; }
+html[data-side-panel] .header .account-chip.is-panel-opener .account-label { display: none; }
+html[data-side-panel] .header .wrap > .account-chip { flex: none; }
+html[data-side-panel] .header .wrap { justify-content: flex-start; }
+html[data-side-panel] .header .wrap > .tools { margin-left: auto; }
 .menu-btn {
   width: 44px; height: 44px; display: grid; place-items: center;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer;

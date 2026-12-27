@@ -16,12 +16,16 @@
  *     regular checkout button with the demo flow"): while live checkout is off and the owner has the test shop on at
  *     admin.giddys.ca/test-shop, the shop's own Checkout says Demo checkout and no real money moves (Square sandbox cards, Solana
  *     devnet tokens). Android only, with token checkout.
+ *   - Side panel (Madden, Dec 27: "let's build it"): the account picture in the header opens Liquidity's side panel (account,
+ *     blog posts, the Giddy's pages, Settings) in place of the old menu (native/app-panel.js, liquidity/side-panel/). Android only for now
+ *     (Madden, Dec 27: "Android app only for now"); the website keeps its menu. Turn it off here to go back to the account pill that
+ *     opens the Points tab.
  */
 'use strict';
 
 const FEATURES = Object.freeze({
-  android: Object.freeze({ wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true }),
-  ios: Object.freeze({ wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false }),
+  android: Object.freeze({ wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true }),
+  ios: Object.freeze({ wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false }),
 });
 
 module.exports = FEATURES;

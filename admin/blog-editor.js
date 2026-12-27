@@ -10,6 +10,11 @@ import { shareCard } from './share-card.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const MAX_UPLOAD = 95 * 1024 * 1024;
+// The post's brand choice for the form, from its "brands" line (same rule as blog/src/render.mjs brandsOf: no line = OFiDCrypt)
+const brandChoice = (meta) => {
+  const ids = String(meta.brands || '').toLowerCase().split(',').map((s) => s.trim());
+  return ids.includes('giddys') ? (ids.includes('ofidcrypt') ? 'giddys, ofidcrypt' : 'giddys') : 'ofidcrypt';
+};
 
 // ---------- server calls ----------
 export function serverApi(base = '/admin/api/blog') {
@@ -268,7 +273,7 @@ export function start(api, root = document) {
   const ui = {
     listView: el('list-view'), editView: el('edit-view'), list: el('post-list'), listNote: el('list-note'),
     title: el('f-title'), slug: el('f-slug'), slugNote: el('slug-note'), date: el('f-date'), time: el('f-time'), zone: el('zone-note'),
-    desc: el('f-desc'), body: el('f-body'), cover: el('cover'), coverImg: el('cover-img'), coverAdd: el('cover-add'), coverRemove: el('cover-remove'),
+    desc: el('f-desc'), brands: el('f-brands'), body: el('f-body'), cover: el('cover'), coverImg: el('cover-img'), coverAdd: el('cover-add'), coverRemove: el('cover-remove'),
     publish: el('b-publish'), unpublish: el('b-unpublish'), previewBtn: el('b-preview'), back: el('b-back'), status: el('status'), state: el('post-state'),
     progress: el('progress'), progressBar: el('progress-bar'), progressText: el('progress-text'),
     file: el('file-input'), sheet: el('preview'), frame: el('preview-frame'), closePreview: el('b-close-preview'),
@@ -322,6 +327,7 @@ export function start(api, root = document) {
     ui.date.value = p.meta.date || '';
     ui.time.value = p.meta.time || '';
     ui.desc.value = p.meta.description || '';
+    if (ui.brands) ui.brands.value = brandChoice(p.meta);
     ui.body.value = p.md || '';
     setCover(p.meta.image && /^https:/.test(p.meta.image) ? p.meta.image : '', p.meta.image && !/^https:/.test(p.meta.image) ? p.meta.image : '', p.meta.share || '');
     ui.unpublish.hidden = !(p.sha && p.published);
@@ -380,6 +386,8 @@ export function start(api, root = document) {
       Object.assign(meta, zoneOf(new Date(`${ui.date.value}T${ui.time.value}`)));
     } else { delete meta.time; delete meta.zone; delete meta.zonename; }
     meta.description = ui.desc.value.trim() || autoDescription(ui.body.value);
+    // Brand: OFiDCrypt is the default, so it isn't written; Giddy's or both is (blog/src/render.mjs "brands")
+    if (ui.brands && ui.brands.value !== 'ofidcrypt') meta.brands = ui.brands.value; else delete meta.brands;
     const cover = ui.cover.dataset.url;
     if (cover) { meta.image = cover; meta.thumb = smOf(cover); } else if (oldCover) { meta.image = oldCover; delete meta.thumb; } else {
       delete meta.image;

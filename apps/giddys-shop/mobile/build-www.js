@@ -16,7 +16,8 @@
  *   - Any other file a copied page, style sheet or script names by a local path (images, and modules such as Blinko's chat core,
  *     which the Ask Giddy panel imports).
  * Each copied page gets, at the top of its <head>: Capacitor's runtime, native/platform.js (this platform and its row, written here),
- * native/secure-kv.js, native/shop-native.js and native/sign-in-return.js. points.html also gets the shop page's own header (menu button, no cart),
+ * native/secure-kv.js, native/shop-native.js and native/sign-in-return.js, and where the row turns the side panel on, its meta tags,
+ * style sheet, native/app-panel.js and liquidity/side-panel/giddys-panel.js (plus blog/latest.json for its Read list). points.html also gets the shop page's own header (menu button, no cart),
  * menu and lower nav (Points lit), so its outline is the site's. No page carries the website's footer in the app (SITE_FOOTER).
  * blinko.html gets the same outline (Giddy's Blinko in the header) and, in its blinko: places, the website Blinko page's own styles and
  * the sections named in BLINKO_SECTIONS, taken from dist/blinko.html at every build.
@@ -26,6 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const FEATURES = require('./native/features.js');
+const VERSION = JSON.parse(fs.readFileSync(path.join(__dirname, 'version.json'), 'utf8'));   // { code, name }: also in the side panel's footer
 
 const arg = (name) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
 const platform = arg('--platform');
@@ -43,7 +45,7 @@ const PAGES = ['shop.html']
 const FOLDERS = ['liquidity', 'brands/ofidcrypt', 'stores/giddys', 'assets/js', 'assets/css', 'assets/webfonts', 'assets/icons']
   .concat(features.testShop ? ['stores/giddys-test'] : []);
 const LEAVE_OUT = features.wallet ? [] : ['assets/js/wallet/sign-in'];   // the Privy sign-in bundle
-const NATIVE = ['secure-kv.js', 'shop-native.js', 'sign-in-return.js', 'points.js'];
+const NATIVE = ['secure-kv.js', 'shop-native.js', 'sign-in-return.js', 'points.js'].concat(features.sidePanel ? ['app-panel.js'] : []);
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -66,6 +68,9 @@ const copyTree = (rel) => {
 
 PAGES.forEach(p => copyFile(path.join(dist, p), p));
 FOLDERS.forEach(copyTree);
+// The side panel's Read list (blog/latest.json, made by the blog build): the newest posts as of this app build. Pictures load from
+// the blog's own addresses, so only the list itself is carried.
+if (features.sidePanel && fs.existsSync(path.join(dist, 'blog', 'latest.json'))) copyFile(path.join(dist, 'blog', 'latest.json'), 'blog/latest.json');
 // Vite's bundles: the files straight inside dist/assets (wallet-1a2b.js and the like), not its folders.
 const viteDir = path.join(dist, 'assets');
 if (fs.existsSync(viteDir)) fs.readdirSync(viteDir).filter(n => fs.statSync(path.join(viteDir, n)).isFile()).forEach(n => copyFile(path.join(viteDir, n), 'assets/' + n));
@@ -100,7 +105,7 @@ else if (process.env.SHOP_NO_CAP_RUNTIME !== '1') throw new Error('missing node_
 NATIVE.forEach(n => copyFile(path.join(__dirname, 'native', n), 'native/' + n));
 fs.writeFileSync(path.join(nativeOut, 'platform.js'),
   `// Written by build-www.js from native/features.js for the ${platform} app. Do not edit.\n` +
-  `window.GiddysShopApp = Object.freeze({ platform: ${JSON.stringify(platform)}, features: Object.freeze(${JSON.stringify(features)}) });\n`);
+  `window.GiddysShopApp = Object.freeze({ platform: ${JSON.stringify(platform)}, version: ${JSON.stringify(VERSION.name || '')}, features: Object.freeze(${JSON.stringify(features)}) });\n`);
 
 // The app's scripts go first in every page's <head>, before the page's own scripts.
 const APP_TAGS = [
@@ -111,7 +116,14 @@ const APP_TAGS = [
   '<script src="/native/secure-kv.js"></script>',
   '<script src="/native/shop-native.js"></script>',
   '<script src="/native/sign-in-return.js"></script>',   // Android: Google sign-in comes back to the app (before the Privy plug-in loads)
-].join('\n  ');
+].concat(features.sidePanel ? [
+  // Side panel: the account picture opens it (liquidity/core.js section 5). app-panel.js tells it about the app, then the panel loads.
+  '<meta name="liquidity-side-panel" content="on">',
+  '<meta name="liquidity-blog-feed" content="/blog/latest.json">',
+  '<link rel="stylesheet" href="/liquidity/side-panel/side-panel.css">',
+  '<script src="/native/app-panel.js"></script>',
+  '<script type="module" src="/liquidity/side-panel/giddys-panel.js"></script>',
+] : []).join('\n  ');
 // The website's footer stays on the website: phone apps don't carry one (the lower nav does that job), so every app page's copy
 // leaves it out here, in one place. Privacy, contact and account deletion are in the app's menu instead (native/shop-native.js).
 const SITE_FOOTER = /\s*<footer class="footer site-footer"[\s\S]*?<\/footer>/g;
@@ -190,6 +202,5 @@ pullIn('blinko.html');       // the sections' pictures (cards, how to play) come
 // The app opens on the shop page.
 fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><meta charset="utf-8"><title>Giddy\'s Shop</title><script>location.replace("/shop.html")</script>\n');
 
-const version = JSON.parse(fs.readFileSync(path.join(__dirname, 'version.json'), 'utf8'));
-fs.writeFileSync(path.join(out, 'app-build.txt'), `Giddy's Shop ${version.name} (${version.code}) for ${platform}\n`);
+fs.writeFileSync(path.join(out, 'app-build.txt'), `Giddy's Shop ${VERSION.name} (${VERSION.code}) for ${platform}\n`);
 console.log(`mobile/www ready for ${platform}: ${files} files, ${(bytes / 1048576).toFixed(1)} MB, pages ${PAGES.concat('points.html', 'blinko.html').join(', ')}`);

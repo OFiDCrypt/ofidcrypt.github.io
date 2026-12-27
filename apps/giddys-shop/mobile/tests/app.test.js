@@ -44,6 +44,7 @@ function fakeDist() {
   put('assets/images/card.webp', 'x');
   put('assets/images/unused.webp', 'x');
   put('assets/videos/big.mp4', 'x');
+  put('blog/latest.json', '[]');   // the side panel's Read list (blog/src/build.mjs)
   return d;
 }
 
@@ -57,8 +58,8 @@ function build(platform) {
 const has = (dir, rel) => fs.existsSync(path.join(dir, rel));
 
 test('the feature table: Apple hides wallet, redeem, token checkout, swap and Banxa; Android has them all in the app', () => {
-  assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false });
-  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true });
+  assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false });
+  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true });
 });
 
 test('Android copy: every page, the Privy bundle and the Vite bundles', () => {
@@ -193,6 +194,28 @@ test('the Points tab mounts the panel behind the shared loading frame, the same 
   assert.match(html, /\/liquidity\/points\/panel-wait\.js/);
   assert.match(html, /\/liquidity\/loading\.css/);
   assert.match(fs.readFileSync(path.join(MOBILE, 'native', 'points.js'), 'utf8'), /LiquidityPanelWait/);
+});
+
+test('side panel: Apple leaves it out (Android only for now): no tags, no app-panel.js, no Read list', () => {
+  const w = build('ios');
+  assert.ok(!has(w, 'native/app-panel.js') && !has(w, 'blog/latest.json'));
+  assert.doesNotMatch(fs.readFileSync(path.join(w, 'shop.html'), 'utf8'), /liquidity-side-panel|giddys-panel/);
+});
+
+test('side panel: every page loads its tags after the link rules, and the Read list comes along', () => {
+  for (const platform of ['android']) {
+    const w = build(platform);
+    assert.ok(has(w, 'blog/latest.json'), platform);
+    assert.ok(has(w, 'native/app-panel.js'), platform);
+    ['shop.html', 'points.html', 'blinko.html'].forEach((p) => {
+      const html = fs.readFileSync(path.join(w, p), 'utf8');
+      assert.match(html, /<meta name="liquidity-side-panel" content="on">/, p);
+      assert.match(html, /\/liquidity\/side-panel\/side-panel\.css/, p);
+      const at = (needle) => html.indexOf(needle);
+      assert.ok(at('/native/shop-native.js') < at('/native/app-panel.js') && at('/native/app-panel.js') < at('/liquidity/side-panel/giddys-panel.js'), p + ': order');
+    });
+    assert.match(fs.readFileSync(path.join(w, 'native/platform.js'), 'utf8'), /version: "\d+\.\d+\.\d+"/);
+  }
 });
 
 test('build-www refuses a missing or unknown platform', () => {
@@ -414,4 +437,29 @@ test('sign-in: other addresses, other sites and a cancelled sign-in reopen nothi
     'https://evil.example/app-signin?privy_oauth_code=x', 'https://shop.giddys.ca/app-signin-x?privy_oauth_code=x',
     'https://shop.giddys.ca/app-signin?privy_oauth_error=access_denied', 'not a url'].forEach(u => s.open(u));
   assert.deepStrictEqual(s.seen.replaced, []);
+});
+
+// ---------- side panel (native/app-panel.js and the Back button) ----------
+test('side panel: links that open in the browser are marked, and Help gets account deletion', () => {
+  const { win } = loadNative('android');
+  vm.runInNewContext(fs.readFileSync(path.join(MOBILE, 'native/app-panel.js'), 'utf8'), { window: win, URL });
+  const host = win.LiquiditySidePanelHost;
+  assert.strictEqual(host.leavesApp('https://giddys.ca/tokens'), true);
+  assert.strictEqual(host.leavesApp('https://shop.giddys.ca/'), false);
+  assert.strictEqual(host.blogBrand, 'giddys');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(host.help)).map((x) => x.text), ['Delete my account']);
+});
+
+test('side panel: the Android Back button closes an open panel before going back a page', () => {
+  let back = null, wentBack = 0, open = true;
+  const { win } = loadNative('android', 'android', (w) => {
+    w.Capacitor.Plugins.App.addListener = (name, fn) => { if (name === 'backButton') back = fn; };
+    w.history.back = () => { wentBack++; };
+    w.LiquiditySidePanel = { closeAny: () => { const was = open; open = false; return was; } };
+  });
+  assert.ok(back && win);
+  back({ canGoBack: true });
+  assert.strictEqual(wentBack, 0, 'the first Back closes the panel');
+  back({ canGoBack: true });
+  assert.strictEqual(wentBack, 1, 'the next Back goes back a page');
 });
