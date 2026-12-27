@@ -114,12 +114,20 @@ const disconnectOld = (p) => p.evaluate(() => { document.getElementById('connect
     // Nothing under the total moves between states: the split's top, measured in each state once the change has settled
     const splitTop = () => p.evaluate(() => document.querySelector('.split').getBoundingClientRect().top + scrollY);
     const tops = { empty: await splitTop() };
+    // And frame by frame while the changes run (not just once settled): the split, the currency tiles and the address pill
+    await p.evaluate(() => { const els = ['.split', '.cur-row', '#getStartedContainer'].map((q) => document.querySelector(q)).filter(Boolean);
+      window.__still = { min: els.map(() => Infinity), max: els.map(() => -Infinity), on: true };
+      const tick = () => { if (!window.__still.on) return; els.forEach((el, i) => { const y = el.getBoundingClientRect().top + scrollY; window.__still.min[i] = Math.min(window.__still.min[i], y); window.__still.max[i] = Math.max(window.__still.max[i], y); }); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick); });
     for (const [k, t] of [['loading', ''], ['value', '$1,234.56'], ['very large', '$123,456,789.12'], ['note', 'Balance could not load']]) {
       await total(p, k === 'very large' ? 'value' : k, t); await sleep(700); tops[k] = await splitTop();
     }
+    await connectNew(p); await sleep(900); await disconnectNew(p); await sleep(900);
     await total(p, 'empty'); await sleep(700); tops['empty again'] = await splitTop();
     const spread = Math.max(...Object.values(tops)) - Math.min(...Object.values(tops));
     report(spread < 0.5, `${width}px the split under the total stays put in every state (moves ${spread.toFixed(2)}px)`);
+    const still = await p.evaluate(() => { window.__still.on = false; return Math.max(...window.__still.max.map((m, i) => m - window.__still.min[i])); });
+    report(still < 0.5, `${width}px nothing under the total moves during the animations, frame by frame (moves ${still.toFixed(2)}px)`);
     await row().screenshot({ path: `${out}/${width}-total-1-empty.png` });
     await total(p, 'loading'); await sleep(700); await row().screenshot({ path: `${out}/${width}-total-2-loading.png` });
     await total(p, 'value', BALANCE); await sleep(800); await row().screenshot({ path: `${out}/${width}-total-3-balance.png` });
