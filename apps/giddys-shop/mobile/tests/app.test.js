@@ -174,6 +174,13 @@ test('no website footer in the app: every page the copy carries leaves it out', 
   });
 });
 
+test('the account spot and Leaderboard link open the app\'s Points tab, not the website', () => {
+  const w = build('android');
+  ['shop.html', 'wallet.html', 'points.html', 'blinko.html'].filter(p => fs.existsSync(path.join(w, p))).forEach((p) => {
+    assert.match(fs.readFileSync(path.join(w, p), 'utf8'), /<meta name="liquidity-board" content="\/points\.html">/, p);
+  });
+});
+
 test('the app menu carries the privacy policy, contact and account deletion links', () => {
   const src = fs.readFileSync(path.join(MOBILE, 'native', 'shop-native.js'), 'utf8');
   ['Privacy policy', 'Contact us', 'Delete my account'].forEach(t => assert.ok(src.includes(`'${t}'`), t));

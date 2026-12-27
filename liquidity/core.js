@@ -193,8 +193,9 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
   // itself opens the Leaderboard, so the header links stay as they are.
   {
     const KEY = "lq:account-chip";
-    const BOARD = "https://giddys.ca/leaderboard.html";
-    const onBoard = /\/leaderboard(\.html)?$/.test(location.pathname);
+    // A host can point it at its own board page with <meta name="liquidity-board" content="..."> (the Giddy's Shop app: its Points tab)
+    const BOARD = document.querySelector('meta[name="liquidity-board"]')?.content || "https://giddys.ca/leaderboard.html";
+    const onBoard = /\/leaderboard(\.html)?$/.test(location.pathname) || new URL(BOARD, location.href).pathname === location.pathname;
     const signInHref = onBoard ? "#points" : BOARD + "#points";   // signed in or out, the picture opens the Leaderboard
     const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
     let current = read();
