@@ -32,6 +32,7 @@ function makeHandle(name, p) {
             address = null;
             try { await p.disconnect?.(); } catch (e) { /* already gone */ }
         },
+        get canSignOnly() { return typeof p.signTransaction === 'function'; },   // can sign without sending (ofid-wallet.js then sends it)
         async signAndSend(bytes) {
             if (!window.solanaWeb3) throw new Error('Solana library did not load');
             const tx = window.solanaWeb3.VersionedTransaction.deserialize(bytes);
