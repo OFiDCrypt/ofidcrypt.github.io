@@ -124,18 +124,20 @@
         <img class="ring" src="/brands/ofidcrypt/media/giddy-key.webp" alt="" width="64" height="64">
         <h2 class="total-head">Here are your balances.</h2>
         <!-- Demo mode (devnet test tokens) shows as a tab above the lower nav, on every page (liquidity/demo-tab.js; Madden, Dec 27) -->
-        <!-- The total: flag and code with no wallet, a spinner while it loads, then the balance (liquidity/wallet/balance-total.js) -->
-        <div class="amount" id="totalAmount" data-state="empty"><span class="amount-in"><span class="amount-flag" id="totalFlag" aria-hidden="true">🇨🇦</span><span id="totalValue"></span><small id="totalCurrency">CAD</small></span></div>
-        <!-- The total split in two (liquidity/wallet/balance-total.js showSplit): Giddy money, and other money -->
-        <div class="split">
-          <div class="split-col">
+        <!-- The total: the flag on its pole with the code under it, alone with no wallet; a spinner while it loads, then the
+             balance, with the pole to its right (liquidity/wallet/balance-total.js; Madden, Dec 27) -->
+        <div class="amount" id="totalAmount" data-state="empty"><span class="amount-in"><span id="totalValue"></span><span class="amount-pole"><span class="amount-flag" id="totalFlag" aria-hidden="true">🇨🇦</span><small id="totalCurrency">CAD</small></span></span></div>
+        <!-- The total split in two (liquidity/wallet/balance-total.js showSplit): Giddy money, and other money. On phones a
+             swipe row, one full-width box at a time, with dots under it (liquidity/drag-scroll.js; Madden, Dec 27) -->
+        <div class="split" data-drag-row data-dots="items" aria-label="Giddy money and other money, swipe for more">
+          <div class="split-col" aria-label="Giddy money">
             <h3>Giddy money</h3>
             <!-- Each line's coin beside its name: the Bouncy Ball (eXPB) for Bouncy; for Cash, the CADG coin with the GIDDY coin
                  on top of it as the main one (Madden, Dec 27). Same pictures as the token rows below, so they're already loaded. -->
             <p><span class="split-name"><img class="split-coin" src="/brands/ofidcrypt/media/token-expb.webp" alt="" width="18" height="18">Bouncy</span><b id="split-EXPB"></b></p>
             <p><span class="split-name"><span class="split-coins"><img class="split-coin" src="/brands/ofidcrypt/media/token-cadg.webp" alt="" width="18" height="18"><img class="split-coin" src="/brands/ofidcrypt/media/token-giddy.webp" alt="" width="18" height="18"></span>Cash</span><b id="split-GIDDY"></b></p>
           </div>
-          <div class="split-col">
+          <div class="split-col" aria-label="Other money">
             <h3>Other money</h3>
             <p><span>SOL</span><b id="split-SOL"></b></p>
             <p><span>USDC</span><b id="split-USDC"></b></p>
@@ -538,6 +540,7 @@
   <script type="module" src="/assets/js/webapp/wallet.js"></script>
   <script type="module" src="/liquidity/wallet/wallet-page.js?v=2026-12-27c"></script>
   <script src="/liquidity/core.js?v=2026-12-27c"></script>
+  <script src="/liquidity/drag-scroll.js"></script>
   <script src="/liquidity/ask-giddy.js" defer></script>
 </body>
 </html>

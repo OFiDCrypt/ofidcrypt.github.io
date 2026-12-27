@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# The Wallet tab on a real Android emulator, from the branch's own debug APK (branch-only check, shop-wallet-shots.yml; left out at merge).
+# Dark mode; opens the app, goes to the Wallet tab, films the screen while it swipes the money boxes and switches currency
+# (NGN, then back to CAD), then cuts the film into frames.   bash android-wallet.sh <apk> <out folder>
+set -u
+APK="$1"; OUT="$2"; HERE="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p "$OUT"
+adb shell cmd uimode night yes
+adb install -r "$APK"
+adb shell monkey -p ca.giddys.shop -c android.intent.category.LAUNCHER 1
+sleep 25
+adb exec-out screencap -p > "$OUT/a0-start.png"
+read -r W H < <(adb shell wm size | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p' | tail -1)
+echo "screen $W x $H"
+find_xy() {   # centre of the first node whose text or content-desc is $1, from a uiautomator dump; nothing if none
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
+  python3 -I "$HERE/find-node.py" "$OUT/ui.xml" "$1"
+}
+tap() {   # tap a node by its words, or the fallback point
+  local xy; xy="$(find_xy "$1")"; [ -z "$xy" ] && xy="$2" && echo "fallback for $1: $xy"
+  adb shell input tap $xy; echo "tap $1 at $xy"
+}
+tap "Wallet" "$((W / 2)) $((H - H / 22))"
+sleep 12
+adb exec-out screencap -p > "$OUT/a1-wallet.png"
+adb shell screenrecord --time-limit 30 --bit-rate 8000000 /sdcard/rec.mp4 &
+REC=$!
+sleep 2
+G="$(find_xy "GIDDY MONEY")"; [ -z "$G" ] && G="$(find_xy "Giddy money")"
+if [ -n "$G" ]; then set -- $G; adb shell input swipe "$(( $1 + W / 4 ))" "$2" "$(( $1 - W / 3 ))" "$2" 250; echo "swipe at $G"; else echo "no money box found"; fi
+sleep 2
+adb exec-out screencap -p > "$OUT/a2-other-money.png"
+tap "NGN" "$((W / 3)) $((H / 2))"
+sleep 2
+adb exec-out screencap -p > "$OUT/a3-ngn.png"
+tap "CAD" "$((W / 5)) $((H / 2))"
+sleep 2
+adb exec-out screencap -p > "$OUT/a4-cad.png"
+wait $REC
+adb pull /sdcard/rec.mp4 "$OUT/rec.mp4" >/dev/null 2>&1 || true
+if [ -s "$OUT/rec.mp4" ]; then
+  mkdir -p "$OUT/frames"
+  ffmpeg -loglevel error -i "$OUT/rec.mp4" -vf "fps=12,scale=360:-1" "$OUT/frames/f%03d.png"
+  ffmpeg -loglevel error -i "$OUT/rec.mp4" -vf "fps=6,scale=270:-1,tile=6x6" -frames:v 1 "$OUT/a5-sheet.png"
+fi
+ls -la "$OUT" | head -30

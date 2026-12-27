@@ -23,18 +23,23 @@
    fit() measured no overflow and never made it smaller. */
 .amount { --amount-size: clamp(38px, 11vw, 52px); font-size: var(--amount-size); height: calc(var(--amount-size) * 1.15); display: flex; align-items: center; min-width: 0;
   font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.amount-in { display: inline-flex; flex: none; align-items: center; white-space: nowrap; }
+.amount-in { display: inline-flex; flex: none; align-items: flex-end; align-items: last baseline; white-space: nowrap; }   /* the code's bottom level with the balance's */
 /* Flag, balance and code keep their full width on one line, never squeezed: a long balance then shows as too wide, and
    balance-total.js fit() makes it smaller (squeezed, the balance ran under CAD and fit() saw nothing to do) */
 .amount-in > * { flex: none; }
-/* The flag always sits on the left and the code (CAD) on the right. With no wallet they are big and side by side; once a
-   wallet connects they shrink and glide apart to make room for the spinner, then the balance, between them (the glide is
-   balance-total.js glideApart). Madden, Dec 27, 2026. */
-.amount small { font-size: 15px; font-weight: 600; color: var(--ink-soft); margin-left: 8px; }
-.amount-flag { display: inline-block; font-size: 0.42em; line-height: 1; letter-spacing: 0; margin-right: 8px; }
-/* No wallet: the currency's flag, big and waving gently, then its code */
-.amount[data-state="empty"] .amount-flag { font-size: 0.72em; margin-right: 0; transform-origin: 15% 85%; animation: flag-wave 2.8s ease-in-out infinite; }
-.amount[data-state="empty"] small { margin-left: 10px; font-size: 22px; color: var(--ink); }
+/* The flag hangs from a thin pole with the code (CAD) under it, to the right of the balance, the bottom of the code level
+   with the bottom of the balance (Madden, Dec 27, 2026). With no wallet the pole stands alone, bigger, where the balance will
+   be; once a wallet connects it glides to the balance's right and gets smaller while the spinner, then the balance, slides in
+   from the left (balance-total.js glideApart). The pole is the theme's soft ink with a round cap. */
+.amount-pole { position: relative; display: inline-grid; justify-items: start; gap: 4px; margin-left: 12px; padding: 3px 0 0 6px; line-height: 1; letter-spacing: 0; }
+.amount-pole::before { content: ""; position: absolute; left: 0; top: 2px; bottom: 1px; width: 2px; border-radius: 2px; background: linear-gradient(var(--ink-soft), var(--ink-muted)); }
+.amount-pole::after { content: ""; position: absolute; left: -2px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-soft); }
+.amount-flag { display: block; font-size: 22px; line-height: 1; transform-origin: 0 50%; animation: flag-wave 2.8s ease-in-out infinite; }
+.amount small { margin-left: 2px; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; color: var(--ink-soft); }
+/* No wallet: the pole alone, bigger, where the balance will be */
+.amount[data-state="empty"] .amount-pole { margin-left: 4px; gap: 5px; padding-left: 8px; }
+.amount[data-state="empty"] .amount-flag { font-size: 30px; }
+.amount[data-state="empty"] small { font-size: 18px; color: var(--ink); }
 @keyframes flag-wave { 0%, 100% { transform: rotate(-4deg) skewY(2deg); } 50% { transform: rotate(3deg) skewY(-3deg); } }
 /* Loading: a small spinner where the balance will be */
 .amount[data-state="loading"] #totalValue::before { content: ""; display: block; width: 0.62em; height: 0.62em; border: 4px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: total-spin 0.8s linear infinite; }
@@ -57,6 +62,19 @@
 .split-coin { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex: none; }
 .split-coins { display: inline-flex; flex: none; }
 .split-coins .split-coin + .split-coin { margin-left: -7px; box-shadow: 0 0 0 1.5px var(--surface-strong); }
+/* Phones: the split as a swipe row, one full-width box at a time (Giddy money first, then other money), so names and amounts
+   sit on one line, with dots under it (liquidity/drag-scroll.js data-dots, .row-dots in core.css; Madden, Dec 27). The dots'
+   own space is 22 px with the dot in the middle: from the dot to the currency row matches the currency row to the address bar
+   (18 px). Wider screens keep the two boxes side by side, and the dots hide (nothing to scroll). */
+@media (max-width: 899px) {
+  .split { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .split::-webkit-scrollbar { display: none; }
+  .split-col { flex: 0 0 100%; scroll-snap-align: start; gap: 8px; padding: 12px 14px; }
+  .split-col p { flex-wrap: nowrap; font-size: 15px; }
+  .split-coin { width: 22px; height: 22px; }
+  .split + .row-dots { margin-top: -4px; }
+  .split + .row-dots + .cur-row { margin-top: 4.5px; }
+}
 /* Two tiles under the split: the currency switch (two by two) on the left, and on the right a square that holds
    Withdraw (liquidity/wallet/partners.js) or the bouncing ball. The ball's video is on black, which "screen" drops. */
 .cur-row { --tile: 96px; display: grid; grid-template-columns: minmax(0, 1fr) var(--tile); gap: 8px; margin-top: 4px; }
