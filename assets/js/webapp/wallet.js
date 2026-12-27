@@ -809,8 +809,8 @@ state.swapSheet = createSwapSheet({
     connected: () => Boolean(state.connectedWallet),
     connect: () => connectWallet(),
     swap: (inputMint, outputMint, raw) => window.performSwap(inputMint, outputMint, raw),
-    onSwapped: (result) => {
-        showTxSuccess(result);
+    onSwapped: (result, receipt) => {
+        showTxSuccess(result, receipt);
         setTimeout(() => { if (state.connectedWallet) updateWalletBalances(); }, 2500);
     },
 });
