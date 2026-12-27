@@ -11,7 +11,7 @@
 import { esc, money, keep } from './format.js';
 import { createCart } from './cart.js';
 import { initSheets, openSheet, closeSheet, openSheetId, onSheetChange } from './sheets.js';
-import { createCheckout } from './checkout.js';
+import { createCheckout } from './checkout.js?v=2026-12-27d'; // versioned: phones keep unversioned liquidity files up to 4 hours
 import { createCardPay } from './pay-card.js';
 import { createDistributor } from './distributor.js';
 
@@ -29,7 +29,7 @@ if (demoShop) store.checkout = demoShop;
 const co = store.checkout;
 const testShop = co.mode === 'test';
 // The test shop's switch and products come from the server (the owner edits them at admin.giddys.ca/test-shop)
-const shop = testShop && !demoShop ? await import('./checkout-test.js').then((m) => m.loadShop(co.api)).catch(() => ({ on: false, products: [] })) : null;
+const shop = testShop && !demoShop ? await import('./checkout-test.js?v=2026-12-27d').then((m) => m.loadShop(co.api)).catch(() => ({ on: false, products: [] })) : null;
 const open = Boolean(co.enabled || demo || testCode || shop?.on || demoShop);
 
 /** The Demo checkout's settings: the named store file's payment settings with the demo's words, or null while it is off */
@@ -37,7 +37,7 @@ async function demoCheckout(live) {
     const d = live.demo;
     if (!d || live.enabled || testCode || live.mode !== 'live') return null;
     try {
-        const { loadShop } = await import('./checkout-test.js');
+        const { loadShop } = await import('./checkout-test.js?v=2026-12-27d');
         const [status, test] = await Promise.all([loadShop(live.api), fetch(d.store).then((r) => r.json())]);
         return status.on ? { ...test.checkout, demoOf: 'shop', testNote: d.note, button: d.button } : null;
     } catch { return null; }
@@ -195,7 +195,7 @@ renderBuy();
 
 // ---------- checkout (loaded only when it can open) ----------
 if (open) {
-    const conn = demo ? await import('./checkout-demo.js') : testShop ? await import('./checkout-test.js') : await import('./checkout-live.js');
+    const conn = demo ? await import('./checkout-demo.js') : testShop ? await import('./checkout-test.js?v=2026-12-27d') : await import('./checkout-live.js');
     const api = conn.createApi(co.api, store, demoShop ? { catalog: 'shop' } : {});
     checkout = createCheckout({
         store, cart, say, testCode, demo, testShop, api,
