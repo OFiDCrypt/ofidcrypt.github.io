@@ -17,6 +17,10 @@
 .lq-rec { flex: none; position: relative; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #e5484d; box-sizing: border-box; }
 .lq-rec::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: #e5484d; animation: lq-rec 1.4s ease-in-out infinite; }
 @keyframes lq-rec { 50% { opacity: .35; } }
-/* Room for it: the page's end isn't hidden behind the tab */
-html[data-demo-tab] body:has(> .tabs) { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+/* Room for it: --lq-demo-room is the tab's height while it shows. A scrolling page's end isn't hidden behind it (the lower nav's own
+   62 px, liquidity/tabs.css, plus the tab). A one-screen page (body.app-screen, which keeps no bottom padding) adds the room to
+   whatever it pins above the lower nav instead: the app's Blinko tab adds it under Play Blinko (native/blinko.html). Before this,
+   the scrolling pages' rule also gave the one-screen Blinko tab 100 px under its page, so Play Blinko sat that much higher. */
+html[data-demo-tab] { --lq-demo-room: 40px; }
+html[data-demo-tab] body:not(.app-screen):has(> .tabs) { padding-bottom: calc(62px + var(--lq-demo-room) + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) { .lq-demo-tab, .lq-demo-tab.on { transition: none; } .lq-rec::after { animation: none; } }

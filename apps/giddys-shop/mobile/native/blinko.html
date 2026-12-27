@@ -19,7 +19,7 @@
     .blinko-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .blinko-scroll .section:first-child { padding-top: 32px; }
     body.app-screen:has(> .tabs) { padding-bottom: 0; }
-    .blinko-play { display: flex; position: static; margin-bottom: calc(62px + env(safe-area-inset-bottom)); padding-bottom: 12px; }
+    .blinko-play { display: flex; position: static; margin-bottom: calc(62px + env(safe-area-inset-bottom)); padding-bottom: calc(12px + var(--lq-demo-room, 0px)); }   /* Demo mode: clear of its tab (liquidity/demo-tab.css) */
   </style>
 </head>
 <body class="app-screen">
