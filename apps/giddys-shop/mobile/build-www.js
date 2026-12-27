@@ -123,8 +123,8 @@ const addWallpaper = (html, name) => {
 PAGES.forEach((p) => fs.writeFileSync(path.join(out, p), addWallpaper(addAppTags(fs.readFileSync(path.join(out, p), 'utf8'), p), p)));
 
 // points.html: the shop page's own header, menu, footer and lower nav, so the Points page's outline is the site's.
-// The header keeps the menu button but not the cart (no cart on this page), its brand reads Giddy's Points, nothing in the
-// menu or footer is marked as the page you are on, and in the lower nav the Cash Wheel tab (Points in the app) is lit.
+// The header keeps the menu button but not the cart (no cart on this page), its brand reads Giddy's Points, and nothing is
+// marked as the page you are on: in the app, native/shop-native.js turns the Cash Wheel tab into Points (the trophy) and lights it.
 const shopHtml = fs.readFileSync(path.join(dist, 'shop.html'), 'utf8');
 const SHOP_PARTS = {
   header: /<header class="header"[\s\S]*?<\/header>/,
@@ -137,7 +137,6 @@ const shopPart = (name) => {
   if (!m) throw new Error(`could not find the ${name} in shop.html: update mobile/build-www.js`);
   return m[0].replace(/\s+aria-current="page"/g, '');
 };
-const POINTS_TAB = /(<a href="https:\/\/giddys\.ca\/cashlinks\.html") aria-label="Cash Wheel" title="Cash Wheel"/;
 const pointsParts = {
   header: shopPart('header')
     .replace(/<button class="cartbtn"[\s\S]*?<\/button>\s*/, '')
@@ -145,14 +144,12 @@ const pointsParts = {
   menu: shopPart('menu'),
   footer: shopPart('footer'),
 };
-if (!POINTS_TAB.test(shopPart('tabs'))) throw new Error('could not find the Cash Wheel tab in shop.html\'s lower nav: update mobile/build-www.js');
-const pointsTabs = shopPart('tabs').replace(POINTS_TAB, '$1 aria-label="Points" title="Points" aria-current="page"');
 let points = fs.readFileSync(path.join(__dirname, 'native', 'points.html'), 'utf8');
 for (const [name, html] of Object.entries(pointsParts)) {
   if (!points.includes(`<!-- shop:${name} -->`)) throw new Error(`native/points.html has no <!-- shop:${name} --> place: update it or mobile/build-www.js`);
   points = points.replace(`<!-- shop:${name} -->`, html);
 }
-points = points.replace('</body>', `  ${pointsTabs}\n</body>`);
+points = points.replace('</body>', `  ${shopPart('tabs')}\n</body>`);
 fs.writeFileSync(path.join(out, 'points.html'), addWallpaper(addAppTags(points, 'points.html'), 'points.html'));
 // The app opens on the shop page.
 fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><meta charset="utf-8"><title>Giddy\'s Shop</title><script>location.replace("/shop.html")</script>\n');
