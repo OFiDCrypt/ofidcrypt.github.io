@@ -6,7 +6,7 @@
 // Writes, inside blog/:
 //   <slug>.html         one page per post (same address as on the old HVR blog: blog.ofidcrypt.com/<slug>)
 //   index.html          every post, newest first
-//   sitemap.xml, feed.xml (RSS), search-index.json
+//   sitemap.xml, feed.xml (RSS), search-index.json, latest.json (the side panel's Read list: titles, dates, pictures, brands)
 //
 // The pages themselves are made in render.mjs (no Node there), which the blog editor on admin.giddys.ca also uses
 // for its previews. The front matter and the Markdown a post can use are described at the top of render.mjs.

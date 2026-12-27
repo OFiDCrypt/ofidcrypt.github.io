@@ -2,6 +2,7 @@
 title: "An Inevitable Prediction: The Perfect Loop ♻️"
 description: "A memoir of how one stubborn idea became the quiet revolution nobody saw coming Chapter 1 – The Broken Toys (2024) I used to watch my kid race to the couch…"
 date: 2025-12-29
+brands: "giddys, ofidcrypt"
 order: 17
 source: https://blog.ofidcrypt.com/an-inevitable-prediction-the-perfect-loop
 video: not moved yet
