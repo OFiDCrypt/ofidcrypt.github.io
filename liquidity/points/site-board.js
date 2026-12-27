@@ -52,7 +52,7 @@
     var done = false;
     var calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var show = function () {
-      if (done) return; done = true; obs.disconnect(); clearTimeout(t);
+      if (done) return; done = true; obs.disconnect(); clearTimeout(t); clearTimeout(settle);
       if (calm) { wait.remove(); holder.hidden = false; return; }
       var from = target.offsetHeight;
       target.classList.add('lb-swap');
@@ -65,11 +65,15 @@
       });
       setTimeout(function () { wait.remove(); target.classList.remove('lb-swap', 'lb-swap-in'); target.style.height = ''; }, 360);
     };
+    // Ready once the panel says online or offline and has stopped redrawing for a moment: its board arrives just after its
+    // status, and showing it in between would let the rows push the page down after the swap.
     var ready = function () { return holder.querySelector('.lq-status:not(.lq-checking)'); };
-    var obs = new MutationObserver(function () { if (ready()) show(); });
+    var settle = null;
+    var check = function () { if (!ready()) return; clearTimeout(settle); settle = setTimeout(show, 300); };
+    var obs = new MutationObserver(check);
     obs.observe(holder, { childList: true, subtree: true });
     var t = setTimeout(show, 8000);   // the engine never answered: show the panel as it is (it says Offline itself)
-    if (ready()) show();
+    check();
   }
 
   function mount() {
