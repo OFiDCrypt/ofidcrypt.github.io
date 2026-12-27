@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Giddy's Shop app only: the Blinko tab. The lower nav's game button opens this page, and the game starts only from its
+       Play Blinko button (Madden, Dec 27, 2026). build-www.js copies it into www/, adds the app's scripts to the head, puts the
+       shop page's own header, menu, footer and lower nav in the shop: places, and the Blinko page's own sections (giddys.ca/blinko,
+       listed in build-www.js BLINKO_SECTIONS) and its page styles in the blinko: places, so this page always shows what the
+       website's Blinko page shows today. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Giddy's Blinko | Giddy's Shop</title>
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/liquidity/tabs.css">
+  <!-- blinko:styles -->
+  <style>
+    /* One screen: the header on top, the sections scroll in their own box, Play Blinko stays pinned above the lower nav.
+       The page itself never scrolls (core.css .app-screen), so the header and the button never move. */
+    .blinko-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .blinko-scroll .section:first-child { padding-top: 32px; }
+    body.app-screen:has(> .tabs) { padding-bottom: 0; }
+    .blinko-play { display: flex; position: static; margin-bottom: calc(62px + env(safe-area-inset-bottom)); padding-bottom: 12px; }
+  </style>
+</head>
+<body class="app-screen">
+  <!-- shop:header -->
+  <!-- shop:menu -->
+  <main id="top" class="blinko-scroll">
+    <!-- blinko:sections -->
+    <!-- shop:footer -->
+  </main>
+  <div class="play-bar blinko-play">
+    <!-- The game: opened the way the lower nav used to open it (native/shop-native.js sends it to the phone's browser) -->
+    <a class="btn btn-primary btn-lg" href="https://blinko.giddys.ca/">Play Blinko</a>
+  </div>
+  <script src="/assets/js/site/servers.js"></script>
+  <script src="/liquidity/core.js"></script>
+  <script src="/liquidity/ask-giddy.js" defer></script>
+</body>
+</html>

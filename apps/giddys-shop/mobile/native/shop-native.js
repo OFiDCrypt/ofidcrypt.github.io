@@ -3,11 +3,12 @@
  * after Capacitor's runtime and native/platform.js, and before the page's own scripts. The pages themselves are not changed.
  *
  * What it does:
- *   - Links: a link to a page the app carries (shop, wallet, redeem, Cash Wheel -> Points) opens that page inside the app.
+ *   - Links: a link to a page the app carries (shop, wallet, redeem, Cash Wheel -> Points, giddys.ca/blinko -> the Blinko tab) opens
+ *     that page inside the app.
  *     A link to a page the app shows as a drawer instead (DRAWERS: a token's Details -> the token drawer) opens that drawer.
  *     Every other web link, and every page this platform leaves out, opens in the phone's browser (@capacitor/browser).
- *   - The lower nav: the site's own .tabs bar, with the Cash Wheel button turned into Points (a trophy), and buttons for pages this
- *     platform leaves out taken off.
+ *   - The lower nav: the site's own .tabs bar, with the Cash Wheel button turned into Points (a trophy), the game button opening
+ *     the Blinko tab (blinko.html, whose Play Blinko button starts the game), and buttons for pages this platform leaves out taken off.
  *   - Swap and buy/sell (Banxa): where the platform's row turns them off (Apple), openSwap and openOnOffRampModal open the wallet
  *     site in the browser. Where it turns them on (Android), the page's own sheets open in the app.
  *   - Apple build: token checkout is off, so Checkout opens the shop on giddys.ca in the browser.
@@ -40,6 +41,7 @@
     { hosts: ['giddys.ca', 'www.giddys.ca', 'www.ofidcrypt.com'], paths: ['/wallet', '/wallet.html'], file: '/wallet.html', needs: 'wallet' },
     { hosts: ['giddys.ca', 'www.giddys.ca'], paths: ['/redeem', '/redeem.html'], file: '/redeem.html', needs: 'redeem' },
     { hosts: ['giddys.ca', 'www.giddys.ca'], paths: ['/cashlinks', '/cashlinks.html'], file: '/points.html' },
+    { hosts: ['giddys.ca', 'www.giddys.ca'], paths: ['/blinko', '/blinko.html'], file: '/blinko.html' },   // the game itself (blinko.giddys.ca) is not
     { hosts: [], paths: [], file: '/test-shop.html', needs: 'testShop' },   // the app's own page only, no website address
   ];
   const API = (root.GIDDYS_SERVERS && root.GIDDYS_SERVERS.swap) || 'https://api.giddys.ca';
@@ -141,8 +143,10 @@
 
   function onReady() {
     const doc = root.document;
-    // Lower nav: Cash Wheel becomes Points; buttons for pages this platform leaves out come off.
+    // Lower nav: Cash Wheel becomes Points, the game button opens the Blinko tab (the game starts from its Play Blinko button,
+    // Madden, Dec 27); buttons for pages this platform leaves out come off.
     doc.querySelectorAll('.tabs a[href]').forEach((a) => {
+      if (/^https:\/\/blinko\.giddys\.ca\/?$/.test(a.getAttribute('href'))) a.setAttribute('href', '/blinko.html');
       if (/\/cashlinks(\.html)?$/.test(a.getAttribute('href'))) {
         a.setAttribute('href', '/points.html');
         a.setAttribute('aria-label', 'Points and leaderboards');

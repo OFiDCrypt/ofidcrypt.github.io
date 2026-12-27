@@ -7,7 +7,8 @@
  * SHOP_SITE_DIST points somewhere else (the tests use it).
  *
  * What goes in, from native/features.js's row for the platform:
- *   - Pages: shop.html (also the app's first page), points.html (native/, the app's Points tab), and only where the row turns them on,
+ *   - Pages: shop.html (also the app's first page), points.html (native/, the app's Points tab), blinko.html (native/, the app's
+ *     Blinko tab: chosen sections of the website's Blinko page, with Play Blinko pinned at the bottom), and only where the row turns them on,
  *     wallet.html + callback.html (wallet), redeem.html (redeem) and test-shop.html (testShop: shop.html's own page with the test
  *     store, stores/giddys-test/store.json, in place of the shop's). A page that is off is not in the copy at all.
  *   - Folders the pages use: liquidity/, brands/ofidcrypt/, stores/giddys/, assets/js/, assets/css/, assets/webfonts/, assets/icons/,
@@ -17,6 +18,8 @@
  * Each copied page gets, at the top of its <head>: Capacitor's runtime, native/platform.js (this platform and its row, written here),
  * native/secure-kv.js, native/shop-native.js and native/sign-in-return.js. points.html also gets the shop page's own header (menu button, no cart),
  * menu, footer and lower nav (Points lit), so its outline is the site's.
+ * blinko.html gets the same outline (Giddy's Blinko in the header) and, in its blinko: places, the website Blinko page's own styles and
+ * the sections named in BLINKO_SECTIONS, taken from dist/blinko.html at every build.
  * shop.html and points.html get class="has-wallpaper" on <body>: the wallet's wallpaper, on phones only (the website's shop page keeps its plain background).
  * The website's files are not changed. Writes www/app-build.txt with the app version and platform.
  */
@@ -153,6 +156,34 @@ for (const [name, html] of Object.entries(pointsParts)) {
 }
 points = points.replace('</body>', `  ${shopPart('tabs')}\n</body>`);
 fs.writeFileSync(path.join(out, 'points.html'), addWallpaper(addAppTags(points, 'points.html'), 'points.html'));
+
+// blinko.html: the Blinko tab (Madden, Dec 27). The lower nav opens it, and only its pinned Play Blinko button starts the game.
+// Its sections come from the website's own Blinko page (giddys.ca/blinko) at every build, so the tab always shows what the site
+// shows. BLINKO_SECTIONS lists them, by id, in the order they appear here: the cards first, then how to play.
+const BLINKO_SECTIONS = ['cards', 'how'];
+const blinkoHtml = fs.readFileSync(path.join(dist, 'blinko.html'), 'utf8');
+const blinkoSection = (id) => {
+  const m = blinkoHtml.match(new RegExp(`<section[^>]*\\bid="${id}"[\\s\\S]*?<\\/section>`));
+  if (!m) throw new Error(`could not find the ${id} section in blinko.html: update BLINKO_SECTIONS in mobile/build-www.js`);
+  return m[0];
+};
+const blinkoStyles = (blinkoHtml.match(/<head[\s\S]*?<\/head>/i)[0].match(/<style>[\s\S]*?<\/style>/) || [''])[0];
+const blinkoParts = {
+  'shop:header': pointsParts.header.replace(/(<a class="brand" href=")[^"]*(" aria-label=")[^"]*(">[\s\S]*?<img[^>]*>)\s*Giddy's Points/, "$1/blinko.html$2Giddy's Blinko$3\n        Giddy's Blinko"),
+  'shop:menu': pointsParts.menu,
+  'shop:footer': pointsParts.footer,
+  'blinko:styles': blinkoStyles,
+  'blinko:sections': BLINKO_SECTIONS.map(blinkoSection).join('\n'),
+};
+let blinko = fs.readFileSync(path.join(__dirname, 'native', 'blinko.html'), 'utf8');
+for (const [place, html] of Object.entries(blinkoParts)) {
+  if (!blinko.includes(`<!-- ${place} -->`)) throw new Error(`native/blinko.html has no <!-- ${place} --> place: update it or mobile/build-www.js`);
+  blinko = blinko.replace(`<!-- ${place} -->`, () => html);
+}
+blinko = blinko.replace('</body>', () => `  ${shopPart('tabs')}\n</body>`);
+fs.writeFileSync(path.join(out, 'blinko.html'), addAppTags(blinko, 'blinko.html'));
+copied.add('blinko.html');   // this page, not the website's blinko.html, which its own links name
+pullIn('blinko.html');       // the sections' pictures (cards, how to play) come along
 // test-shop.html: the shop page itself, reading the test store's data (the test shop: no real money). One page, two stores.
 if (features.testShop) {
   const SHOP_STORE = 'data-store="stores/giddys/store.json"';
@@ -166,4 +197,4 @@ fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><meta charset="ut
 
 const version = JSON.parse(fs.readFileSync(path.join(__dirname, 'version.json'), 'utf8'));
 fs.writeFileSync(path.join(out, 'app-build.txt'), `Giddy's Shop ${version.name} (${version.code}) for ${platform}\n`);
-console.log(`mobile/www ready for ${platform}: ${files} files, ${(bytes / 1048576).toFixed(1)} MB, pages ${PAGES.concat('points.html', features.testShop ? ['test-shop.html'] : []).join(', ')}`);
+console.log(`mobile/www ready for ${platform}: ${files} files, ${(bytes / 1048576).toFixed(1)} MB, pages ${PAGES.concat('points.html', 'blinko.html', features.testShop ? ['test-shop.html'] : []).join(', ')}`);

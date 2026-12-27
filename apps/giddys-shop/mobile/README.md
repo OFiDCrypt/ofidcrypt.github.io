@@ -14,6 +14,9 @@ in `../docs/App-plan.md`. App ID `ca.giddys.shop`, name "Giddy's Shop". Nothing 
   with Cash Wheel turned into Points; Apple's Checkout opens giddys.ca; Android back button; haptics; a Share button on products.
 - `native/points.html` + `native/points.js`: the Points tab, the points engine's own panel (`liquidity/points/`, a copy of the engine's
   `panel/`) as app `giddys-shop`. "Points have no cash value" is on the page. Link Giddy's Blinko brings Blinko points in.
+- `native/blinko.html`: the Blinko tab. The lower nav's game button and giddys.ca/blinko links open it, and the game starts only
+  from its Play Blinko button, pinned above the lower nav. build-www.js fills it at every build with the website Blinko page's own
+  sections (`BLINKO_SECTIONS`: the cards, then how to play) and styles, inside a scroll box under the shop's header.
 - `native/sign-in-return.js` + `android/.../SignInTabPlugin.java`: Google sign-in (Privy) on Android. Google refuses to sign in inside
   the app's web view, so its page opens in a browser tab, and Privy sends people back to `https://shop.giddys.ca/app-signin`, which
   the app claims as an App Link (`AndroidManifest.xml`). The app then reopens the page the sign-in started on with Privy's values,
@@ -36,6 +39,7 @@ build, with nothing to edit here. The app's differences live in four small place
   Points button, the back button, haptics, Share. Its `PAGES` and `DRAWERS` tables are the only per-page decisions.
 - `native/sign-in-return.js` + `SignInTabPlugin.java` + the App Link: Google sign-in on Android.
 - `native/points.*`, `native/secure-kv.js`: the Points tab and the Keystore.
+- `native/blinko.html` + `BLINKO_SECTIONS` in build-www.js: the Blinko tab and which Blinko page sections it shows.
 Drawers the app shows in place of a website page (a token's Details) are website code (`liquidity/drawer.js`,
 `liquidity/wallet/token-drawer.js`), drawn from the page's own cards, so a change to a card changes the drawer too.
 
