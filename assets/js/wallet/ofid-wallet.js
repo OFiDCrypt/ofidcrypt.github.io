@@ -12,7 +12,8 @@
 //   ofidWallet.on('wallets', cb)      cb(list) when wallets appear
 //   ofidWallet.signAndSendTransaction(tx, { chain })   tx = bytes, base64 or a transaction object -> signature;
 //                                     chain defaults to the main network ('solana:devnet' for test sends)
-//   ofidWallet.signTransaction(tx) / signMessage(bytes)
+//   ofidWallet.signTransaction(tx, { chain })   signs only, nothing is sent; chain as above
+//   ofidWallet.signMessage(bytes)
 //   ofidWallet.signer                 old-style signer for code that calls signer.signAndSendTransaction(vtx)
 //   ofidWallet.getAWalletLinks() / openInAppLinks()
 //   ofidWallet.signInMethods          [{ id, label }] for people with no wallet app (SIGN_IN in config.js)
@@ -173,7 +174,7 @@ const ofidWallet = {
     get saved() { return readSaved(); },
     on(type, cb) { listeners[type].add(cb); return () => listeners[type].delete(cb); },
     async signAndSendTransaction(tx, { chain } = {}) { return (await ensureConnected()).signAndSend(toBytes(tx), chain); },
-    async signTransaction(tx) { return (await ensureConnected()).signTransaction(toBytes(tx)); },
+    async signTransaction(tx, { chain } = {}) { return (await ensureConnected()).signTransaction(toBytes(tx), chain); },
     async signMessage(bytes) { return (await ensureConnected()).signMessage(bytes); },
     signer: {
         signAndSendTransaction: async (tx) => ({ signature: await ofidWallet.signAndSendTransaction(tx) }),
