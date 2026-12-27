@@ -111,6 +111,15 @@ const disconnectOld = (p) => p.evaluate(() => { document.getElementById('connect
   for (const width of [390, 320]) {
     const { ctx, p } = await page(browser, after, { width });
     const row = () => p.locator('#totalAmount');
+    // Nothing under the total moves between states: the split's top, measured in each state once the change has settled
+    const splitTop = () => p.evaluate(() => document.querySelector('.split').getBoundingClientRect().top + scrollY);
+    const tops = { empty: await splitTop() };
+    for (const [k, t] of [['loading', ''], ['value', '$1,234.56'], ['very large', '$123,456,789.12'], ['note', 'Balance could not load']]) {
+      await total(p, k === 'very large' ? 'value' : k, t); await sleep(700); tops[k] = await splitTop();
+    }
+    await total(p, 'empty'); await sleep(700); tops['empty again'] = await splitTop();
+    const spread = Math.max(...Object.values(tops)) - Math.min(...Object.values(tops));
+    report(spread < 0.5, `${width}px the split under the total stays put in every state (moves ${spread.toFixed(2)}px)`);
     await row().screenshot({ path: `${out}/${width}-total-1-empty.png` });
     await total(p, 'loading'); await sleep(700); await row().screenshot({ path: `${out}/${width}-total-2-loading.png` });
     await total(p, 'value', BALANCE); await sleep(800); await row().screenshot({ path: `${out}/${width}-total-3-balance.png` });

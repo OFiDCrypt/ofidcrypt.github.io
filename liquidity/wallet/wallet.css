@@ -36,8 +36,11 @@
 .total .ring { position: absolute; right: 18px; top: 18px; width: 64px; height: 64px; border-radius: 50%; animation: float 7s ease-in-out infinite; }
 .total-head { font-size: 22px; font-weight: 800; color: var(--ink); line-height: 1.2; padding-right: 76px; }
 /* The total (liquidity/wallet/balance-total.js): one row whose height never changes, whatever it shows */
-.amount { font-size: clamp(38px, 11vw, 52px); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.amount-in { display: inline-flex; align-items: center; min-height: 1.15em; }
+/* The row's height is fixed from the card's own text size, whatever it shows (flag and code, spinner, balance, or a long balance
+   that balance-total.js has made smaller), so the split and everything under it never move between signed in and out. */
+.amount { --amount-size: clamp(38px, 11vw, 52px); font-size: var(--amount-size); height: calc(var(--amount-size) * 1.15); display: flex; align-items: center;
+  font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.amount-in { display: inline-flex; align-items: center; }
 /* The flag always sits on the left and the code (CAD) on the right. With no wallet they are big and side by side; once a
    wallet connects they shrink and glide apart to make room for the spinner, then the balance, between them (the glide is
    balance-total.js glideApart). Madden, Dec 27, 2026. */
