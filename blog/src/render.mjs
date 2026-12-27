@@ -24,7 +24,7 @@ import { shareBar, shareJump } from '../../liquidity/share.mjs';
 
 export const SITE = 'https://blog.ofidcrypt.com';
 // Bump when liquidity/docs.css, blog.css, share.css or share.js change, so phones that kept an older copy fetch the new one.
-export const ASSETS_V = '20261223b';
+export const ASSETS_V = '20261227s';   // raised with blog.css's brand chips (Dec 27), so phones fetch the new styles
 const DOCS = 'https://docs.ofidcrypt.com';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
