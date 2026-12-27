@@ -28,9 +28,14 @@ adb shell screenrecord --time-limit 30 --bit-rate 8000000 /sdcard/rec.mp4 &
 REC=$!
 sleep 2
 G="$(find_xy "GIDDY MONEY")"; [ -z "$G" ] && G="$(find_xy "Giddy money")"
-if [ -n "$G" ]; then set -- $G; adb shell input swipe "$(( $1 + W / 4 ))" "$2" "$(( $1 - W / 3 ))" "$2" 250; echo "swipe at $G"; else echo "no money box found"; fi
+if [ -n "$G" ]; then set -- $G; adb shell input swipe "$(( W * 3 / 4 ))" "$2" "$(( W / 6 ))" "$2" 600; echo "swipe at $G"; else echo "no money box found"; fi
 sleep 2
-adb exec-out screencap -p > "$OUT/a2-other-money.png"
+adb exec-out screencap -p > "$OUT/a2-swiped.png"
+tap "Other money" "$((W / 2 + 40)) $((H * 2 / 5))"
+sleep 2
+adb exec-out screencap -p > "$OUT/a2b-dot-other-money.png"
+tap "Giddy money" "$((W / 2 - 40)) $((H * 2 / 5))"
+sleep 2
 tap "NGN" "$((W / 3)) $((H / 2))"
 sleep 2
 adb exec-out screencap -p > "$OUT/a3-ngn.png"

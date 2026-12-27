@@ -22,9 +22,10 @@ jobs:
           npm ci --no-audit --no-fund && npm run build
           cd apps/giddys-shop/mobile && npm test 2>&1 | tail -8
           SHOP_SITE_DIST="$GITHUB_WORKSPACE/dist" SHOP_WWW_OUT=/tmp/www SHOP_NO_CAP_RUNTIME=1 node build-www.js --platform android
-      - name: Install Playwright and Chromium
+      - name: Install Playwright, Chromium and ffmpeg
         working-directory: /tmp
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Frames at 360 and 412 px
@@ -62,8 +63,9 @@ jobs:
         run: |
           npm ci --no-audit --no-fund && npm run sync:android
           cd android && ./gradlew assembleDebug --no-daemon -q
-      - name: Enable KVM
+      - name: Enable KVM, ffmpeg
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Film the Wallet tab on an emulator

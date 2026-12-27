@@ -83,6 +83,21 @@ const ok = (c, w) => { log.push(`${c ? 'ok' : 'FAIL'} ${w}`); };
     ok(await p.evaluate(() => getComputedStyle(document.querySelector('.amount-pole')).display === 'none'), `${w}: no flag with no wallet`);
     await ctx.close();
   }
+  // Desktop (Madden, Dec 27: no swipe row there): Giddy money first on the left, other money to its right, no dots
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: 'dark' });
+    const p = await ctx.newPage();
+    await p.goto(APP + '/wallet.html', { waitUntil: 'load' }); await wait(2500);
+    const D = await p.evaluate(() => {
+      const [a, b] = [...document.querySelectorAll('.split > .split-col')].map((c) => c.getBoundingClientRect());
+      const dots = document.querySelector('.split + .row-dots');
+      return { side: a && b && Math.abs(a.top - b.top) < 1 && a.right < b.left, first: document.querySelector('.split > .split-col h3')?.textContent, dotsHidden: !dots || dots.hidden };
+    });
+    ok(D.side && D.first === 'Giddy money', `1280: Giddy money first on the left, other money to its right`);
+    ok(D.dotsHidden, `1280: no dots`);
+    await p.screenshot({ path: `${OUT}/1280-desktop.png`, clip: { x: 0, y: 60, width: 1280, height: 620 } });
+    await ctx.close();
+  }
   await browser.close();
   console.log(log.join('\n'));
   fs.writeFileSync(`${OUT}/result.txt`, log.join('\n') + '\n');

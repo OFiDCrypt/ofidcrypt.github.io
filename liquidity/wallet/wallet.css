@@ -31,11 +31,13 @@
    on their baseline (Madden, Dec 27, 2026). It shows only with a balance: once the balance is in, the flag fades in and slides
    over to its spot, and on the way out it slides back and fades first (balance-total.js). The code (CAD) isn't shown, only read
    out. The pole is the theme's soft ink with a round cap. */
-.amount-pole { position: relative; display: inline-block; height: 0.74em; margin-left: 12px; padding-left: 6px; line-height: 1; letter-spacing: 0; }
+/* The flag is laid on the pole (absolute), so the pole box holds no line of text and its bottom edge is what sits on the
+   balance's baseline (a line inside would put the flag's own baseline there instead, and the pole would hang below) */
+.amount-pole { position: relative; display: inline-block; width: calc(6px + 0.62em); height: 0.74em; margin-left: 12px; letter-spacing: 0; }
 .amount:not([data-state="value"]) .amount-pole { display: none; }
 .amount-pole::before { content: ""; position: absolute; left: 0; top: 1px; bottom: 0; width: 2px; border-radius: 2px; background: linear-gradient(var(--ink-soft), var(--ink-muted)); }
 .amount-pole::after { content: ""; position: absolute; left: -2px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-soft); }
-.amount-flag { display: block; margin-top: 2px; font-size: 0.5em; line-height: 1; transform-origin: 0 50%; animation: flag-wave 2.8s ease-in-out infinite; }
+.amount-flag { position: absolute; left: 6px; top: 2px; font-size: 0.5em; line-height: 1; transform-origin: 0 50%; animation: flag-wave 2.8s ease-in-out infinite; }
 .amount small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read out, not shown */
 @keyframes flag-wave { 0%, 100% { transform: rotate(-4deg) skewY(2deg); } 50% { transform: rotate(3deg) skewY(-3deg); } }
 /* Loading: a small spinner where the balance will be */
