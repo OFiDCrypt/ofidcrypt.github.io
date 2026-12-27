@@ -122,6 +122,8 @@
       <section class="total" id="walletTotalCard" aria-label="Total in my wallet">
         <img class="ring" src="/brands/ofidcrypt/media/giddy-key.webp" alt="" width="64" height="64">
         <h2 class="total-head">Here are your balances.</h2>
+        <!-- Shown while the owner has the test shop on: the balances are devnet test tokens (liquidity/wallet/balance-source.js) -->
+        <p class="note" id="demoNote" hidden><b>Demo mode:</b> test tokens on Solana devnet, no real money.</p>
         <!-- The total: flag and code with no wallet, a spinner while it loads, then the balance (liquidity/wallet/balance-total.js) -->
         <div class="amount" id="totalAmount" data-state="empty"><span class="amount-in"><span class="amount-flag" id="totalFlag" aria-hidden="true">🇨🇦</span><span id="totalValue"></span><small id="totalCurrency">CAD</small></span></div>
         <!-- The total split in two (liquidity/wallet/balance-total.js showSplit): Giddy money, and other money -->

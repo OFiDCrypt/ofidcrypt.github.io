@@ -345,7 +345,6 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
   .w > .left, .w > .right { display: contents; }
   .w .total { order: 1; } .w .quick { order: 2; } .w [aria-labelledby="localH"] { order: 3; } .w [aria-label="Shops"] { order: 4; }
   .w .group:has(#community-header) { order: 5; } .w .group:has(#worldwide-header) { order: 6; }
-  .w #testTokens { order: 7; }   /* the devnet test tokens, while the test shop is on (test-tokens.js): last, after the real money */
 }
 
 /* Keep button words on one line on small phones */
