@@ -25,6 +25,12 @@
 
     isFront(path) { return CardArt.fronts().includes(path); },
 
+    /** The fronts whose small copies load at start: the game's cards. Looks-only cards (emote, boost) load when their book page opens. */
+    startFronts() {
+      const kinds = ((GB.CONFIG.card && GB.CONFIG.card.kinds) || []).concat((GB.CONFIG.card && GB.CONFIG.card.walletKinds) || []);
+      return kinds.map(k => GB.sharedImages && GB.sharedImages[k.slot]).filter(Boolean);
+    },
+
     /** The half-size copy of a card front: same name under CONFIG.cardArt.smallDir. */
     small(path) { return String(path).replace(/^assets\/cards\//, (GB.CONFIG.cardArt && GB.CONFIG.cardArt.smallDir) || 'assets/cards/small/'); },
 
@@ -36,10 +42,11 @@
       return t.exists(s) ? s : k;
     },
 
-    /** In preload: queue every small copy (and every full one with full 'start'). Returns the full paths it handled, so the caller skips them. */
+    /** In preload: queue the game cards' small copies (and full ones with full 'start'). Returns every front path, so the caller skips them all. */
     preload(scene) {
       const all = (GB.CONFIG.cardArt && GB.CONFIG.cardArt.full) === 'start';
-      return CardArt.fronts().map(path => { scene.load.image(CardArt.small(path), CardArt.small(path)); if (all) scene.load.image(path, path); return path; });
+      CardArt.startFronts().forEach(path => { scene.load.image(CardArt.small(path), CardArt.small(path)); if (all) scene.load.image(path, path); });
+      return CardArt.fronts();   // every front counts as handled: the looks-only ones load later, when their book page opens
     },
 
     /** Load these cards' full-size fronts if they are not here, then done(ok). Right away when they are. */

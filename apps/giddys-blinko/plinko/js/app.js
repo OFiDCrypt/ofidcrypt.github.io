@@ -21,7 +21,21 @@
 
   // ---------- pictures: each fades in once it has loaded, never pops in ----------
   const pics = {};
-  Object.entries(ART).forEach(([k, src]) => { const el = new Image(), rec = { el, t0: null }; el.onload = () => { rec.t0 = performance.now(); }; el.src = src; pics[k] = rec; });
+  const loadPic = (k, src) => { if (pics[k]) return; const el = new Image(), rec = { el, t0: null }; el.onload = () => { rec.t0 = performance.now(); }; el.src = src; pics[k] = rec; };
+  Object.entries(ART).forEach(([k, src]) => loadPic(k, src));
+
+  // The rare cup's "A card" (build 115): which card the card distribution panel's settings would give from the Plinko source, on this device.
+  // Needs the game's config and cards-admin/js/distribution.js; without them, or with Plinko switched off there, the prize stays "A card".
+  const D = globalThis.CardsDistribution, GBc = globalThis.GBlinko, cardList = D && GBc && GBc.CONFIG ? D.cards(GBc) : null;
+  function cardPrize(r) {
+    if (!cardList) return null;
+    const k = D.pick(D.load(cardList), cardList, 'plinko', r);
+    if (!k) return null;
+    const full = (GBc.sharedImages || {})[k.slot], key = 'card:' + k.id;
+    if (full) loadPic(key, '../' + full.replace(/^assets\/cards\//, 'assets/cards/small/'));
+    const label = k.boost ? `${k.name} (boost card)` : `#${String(k.num).padStart(4, '0')} ${k.name} (${k.rarity[0].toUpperCase() + k.rarity.slice(1)})`;
+    return { id: 'card', name: label, icon: full ? key : 'card' };
+  }
   const alpha = k => (pics[k] && pics[k].t0 != null ? Math.min(1, (performance.now() - pics[k].t0) / FADE_MS) : 0);
   function draw(k, x, y, w, h) {
     const a = alpha(k); if (!a) return;
@@ -99,8 +113,9 @@
         ctx.save(); ctx.globalAlpha = a;
         ctx.fillStyle = 'rgba(18,10,32,0.92)'; roundRect(60, 300, 240, 64, 16); ctx.fill();
         ctx.strokeStyle = toast.color; ctx.lineWidth = 2; ctx.stroke();
-        if (toast.icon) draw(toast.icon, 96, 332, toast.icon === 'card' || toast.icon === 'powerup' ? 30 : 34, toast.icon === 'card' || toast.icon === 'powerup' ? 42 : 34);
-        ctx.textAlign = toast.icon ? 'left' : 'center'; ctx.fillStyle = '#fff'; ctx.font = '700 15px Inter, system-ui, sans-serif';
+        const tall = /^card|powerup/.test(toast.icon || '');
+        if (toast.icon) draw(toast.icon, 96, 332, tall ? 30 : 34, tall ? 42 : 34);
+        ctx.textAlign = toast.icon ? 'left' : 'center'; ctx.fillStyle = '#fff'; ctx.font = `700 ${toast.text.length > 26 ? 11 : toast.text.length > 20 ? 12 : 15}px Inter, system-ui, sans-serif`;
         ctx.fillText(toast.text, toast.icon ? 122 : W / 2, 337);
         ctx.restore(); ctx.textAlign = 'center';
       }
@@ -121,7 +136,8 @@
 
   function pay(b) {
     b.paid = true; b.paidAt = performance.now();
-    const tier = table.cups[b.cup.index], prize = T.pick(table, tier, round.prizeRand());
+    const tier = table.cups[b.cup.index], picked = T.pick(table, tier, round.prizeRand());
+    const prize = picked && picked.id === 'card' ? (cardPrize(round.prizeRand()) || picked) : picked;
     const t = table.tiers[tier];
     round.won.push({ cup: b.cup.index + 1, tier, prize });
     toast = { t0: performance.now(), text: prize ? prize.name : 'So close!', icon: prize && prize.icon, color: t.color };

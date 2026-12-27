@@ -32,7 +32,7 @@ function frames(scene, seconds, hz = 60) {
 
 test('the scene loads the theme images and fills in placeholders for the rest', () => {
   const { scene } = setup();
-  assert.deepEqual(scene.loadedPaths.filter(p => !p.includes('/collections/thumbs/')).sort(), ['assets/cards/small/armoured.webp', 'assets/cards/back.webp', 'assets/cards/back_base.webp', 'assets/cards/back_full.webp', 'assets/cards/back_holo.webp', 'assets/cards/back_logo.webp', 'assets/cards/small/bahbreh.webp', 'assets/cards/small/emotes/em-0001.webp', 'assets/cards/small/emotes/em-0002.webp', 'assets/cards/small/emotes/em-0003.webp', 'assets/cards/small/emotes/em-0005.webp', 'assets/cards/small/emotes/em-0006.webp', 'assets/cards/small/emotes/em-0007.webp', 'assets/cards/small/heroes/buster.webp', 'assets/cards/small/heroes/giddy.webp', 'assets/cards/small/heroes/grampa.webp', 'assets/cards/small/heroes/rex.webp', 'assets/cards/small/heroes/tokin.webp', 'assets/cards/small/laine.webp', 'assets/cards/small/originals/golden-giddy.webp', 'assets/shared/coins/coin_cadg.webp', 'assets/shared/coins/coin_giddy.webp', 'assets/shared/items/ball_main.webp', 'assets/shared/items/chest_closed.webp', 'assets/shared/ofidcrypt.webp', 'assets/shared/shadow.webp', 'assets/shared/title_logo.webp', 'assets/sheep/iron_sheep.webp', 'assets/sheep/sheep.webp'].sort());
+  assert.deepEqual(scene.loadedPaths.filter(p => !p.includes('/collections/thumbs/')).sort(), ['assets/cards/small/armoured.webp', 'assets/cards/back.webp', 'assets/cards/back_base.webp', 'assets/cards/back_full.webp', 'assets/cards/back_holo.webp', 'assets/cards/back_logo.webp', 'assets/cards/small/bahbreh.webp', 'assets/cards/small/heroes/buster.webp', 'assets/cards/small/heroes/giddy.webp', 'assets/cards/small/heroes/grampa.webp', 'assets/cards/small/heroes/rex.webp', 'assets/cards/small/heroes/tokin.webp', 'assets/cards/small/laine.webp', 'assets/cards/small/originals/golden-giddy.webp', 'assets/shared/coins/coin_cadg.webp', 'assets/shared/coins/coin_giddy.webp', 'assets/shared/items/ball_main.webp', 'assets/shared/items/chest_closed.webp', 'assets/shared/ofidcrypt.webp', 'assets/shared/shadow.webp', 'assets/shared/title_logo.webp', 'assets/sheep/iron_sheep.webp', 'assets/sheep/sheep.webp'].sort());
   ['hero', 'bar', 'spike', 'coinCadg', 'coinGiddy'].forEach(key => assert.ok(scene.textures.exists(GB.texKey(GB.themes.default, key)), key));
 });
 
@@ -1450,7 +1450,8 @@ test('card collection pages: one per collection, in order, every card on exactly
   assert.deepEqual(pages.map(p => [p.id, p.kinds.map(k => k.id)]), [
     ['challengers', ['bahbreh', 'armoured', 'laine']],
     ['heroes', ['hero-giddy', 'hero-buster', 'hero-rex', 'hero-grampa', 'hero-tokin-junior']],
-    ['bouncy', ['emote-0001', 'emote-0002', 'emote-0003', 'emote-0007', 'emote-0005', 'emote-0006']],   // looks only (view/emotePage.js)
+    ...Array.from({ length: 17 }, (_, i) => ['bouncy', Array.from({ length: Math.min(6, 100 - i * 6) }, (_, j) => `emote-${String(i * 6 + j + 1).padStart(4, '0')}`)]),   // looks only (view/emotePage.js)
+    ['boosts', ['boost-hot-streak', 'boost-magnet-hands', 'boost-spike-shield', 'boost-slow-spin', 'boost-coin-rush']],
   ]);
   assert.equal(pages.filter(p => !p.looksOnly).reduce((n, p) => n + p.kinds.length, 0), GB.CONFIG.card.kinds.length);
   GB.CONFIG.card.kinds.forEach(k => assert.ok(fs.existsSync(path.join(__dirname, '..', GB.sharedImages[k.slot])), `${k.id} has its art`));
@@ -1458,6 +1459,48 @@ test('card collection pages: one per collection, in order, every card on exactly
   scene.cardBook.show(scene.theme, { 'hero-rex': 1 }, { 'hero-rex': 1 });
   assert.equal(scene.cardBook.page, 1, 'the collection opens on the page with a new card');
   scene.cardBook.hide();
+});
+
+test('a looks-only page loads its pictures only when opened, shows the card backs first, then fades the faces in', () => {
+  const { scene } = setup();
+  const book = scene.cardBook;
+  assert.ok(!(scene.loadedPaths || []).some(p => /cards\/small\/(emotes|boosts)\//.test(p)), 'nothing of theirs loads at start');
+  book.show(scene.theme, {}, {});
+  book.page = book.pages.findIndex(p => p.looksOnly && p.part === 4);
+  const before = mock.created.length;
+  book.show(scene.theme, {}, {});
+  const loaded = (scene.loadedPaths || []).filter(p => /cards\/small\/emotes\//.test(p));
+  assert.deepEqual(loaded, ['0019', '0020', '0021', '0022', '0023', '0024'].map(n => `assets/cards/small/emotes/em-${n}.webp`), 'just this page\'s six');
+  assert.ok(book.strips.length >= 6, 'every face gets its holo light pass');
+  book.hide();
+});
+
+test('with more pages than dots fit, the book shows a page number', () => {
+  const { scene } = setup();
+  const book = scene.cardBook;
+  book.show(scene.theme, {}, {});
+  const before = mock.created.length;
+  book.turn(1);
+  const texts = mock.created.slice(before).filter(o => typeof o.text === 'string').map(o => o.text);
+  assert.ok(texts.includes(`2 / ${book.pages.length}`), 'page 2 of all of them');
+  book.hide();
+});
+
+test('the boost page shows the five boost cards face up, coming soon, and one opens large', () => {
+  const { scene } = setup();
+  const book = scene.cardBook;
+  book.show(scene.theme, {}, {});
+  book.page = book.pages.findIndex(p => p.boosts);
+  const before = mock.created.length;
+  book.show(scene.theme, {}, {});
+  const texts = mock.created.slice(before).filter(o => typeof o.text === 'string').map(o => o.text);
+  assert.ok(texts.includes('Hot Streak') && texts.includes('Coin Rush'));
+  assert.ok(texts.some(t => /Boost  \u00b7  coming soon/.test(t)));
+  const run = scene.tweens.add; scene.tweens.add = () => ({ stop() {} });
+  book.openViewer(book.pages[book.page].kinds[0], 1, null);
+  assert.match(book.viewer.info.text, /Boost card  \u00b7  Coming soon/);
+  scene.tweens.add = run;
+  book.hide();
 });
 
 test('the Bouncy emote page shows six cards face up, marked coming soon, and a tap opens one large', () => {

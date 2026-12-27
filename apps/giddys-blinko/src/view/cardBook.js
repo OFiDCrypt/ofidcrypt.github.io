@@ -9,6 +9,7 @@
 
   const CARD_W = 103, CARD_H = 144, COLS = 3, TOP = 175, ROW_GAP = 215;
   const TAP_PX = 10;
+  const DOTS_MAX = 9;   // more pages than this (the looks-only cards add many) show a page number in place of dots
   const HOLD_MS = 650;   // press and hold a tile this long for Return to vault (testers' test copies only)   // a touch that moves less than this is a tap on a card; more is a swipe (it never opens a card)
 
   /** The collections in drawer order, each with its cards: [{ id, name, kinds }]. A card with no (or an unknown) collection goes on the first page. */
@@ -19,8 +20,7 @@
     // found yet locked like any card (Madden, Dec 25: Golden Giddy is in the card library). Anyone else sees the page only for a card they hold.
     const held = (c.walletKinds || []).filter(k => originals || (owned && owned[k.id] > 0));
     if (held.length) list.push({ ...(c.walletCollection || { id: 'originals', name: 'Originals' }), kinds: held, wallet: true });
-    const emotes = GB.EmotePage && GB.EmotePage.page();   // Bouncy emote cards: a looks-only page (view/emotePage.js), never counted
-    if (emotes) list.push(emotes);
+    if (GB.EmotePage) list.push(...GB.EmotePage.pages());   // looks-only pages: the Bouncy emote cards and the boost cards (view/emotePage.js), never counted
     return list.filter(p => p.kinds.length);
   };
 
@@ -132,7 +132,8 @@
         this.text(width / 2, many ? 126 : 108, looks ? head.hint : pg.wallet ? (kinds.some(k => this.returnable(k)) ? 'Originals are rare and drop now and then in rounds. Press and hold a card to return it to the vault.' : 'Originals are rare and drop now and then in rounds. Tap one you own to look closer.')
           : many ? 'Cards drop from chests. Swipe for more. Tap one you own to look closer.' : 'Cards drop from chests. Tap one you own to look closer.', { fontSize: '12px', wordWrap: { width: 300 } }),
       ];
-      if (many) {   // the page dots, as in the Help guide
+      if (many && this.pages.length > DOTS_MAX) parts.push(this.text(width / 2, 102, `${this.page + 1} / ${this.pages.length}`, { fontSize: '11px', color: '#c8c0dc' }));   // too many pages for dots: a page number
+      else if (many) {   // the page dots, as in the Help guide
         const dots = GB.ui.dots(this.scene, width / 2, 102, this.pages.length, { radius: 4, gap: 14 });
         dots.set(this.page);
         parts.push(...dots.parts);
@@ -140,12 +141,17 @@
 
       const tiles = {};
       this.clearBadges();
+      // a looks-only page loads its cards' half-size pictures when it opens; until then each tile shows the card back, then the face fades in
+      const waiting = looks && GB.EmotePage.missingArt ? GB.EmotePage.missingArt(this.scene, pg) : [];
+      const late = [];
       if (GB.OriginalsBack && kinds.some(k => GB.OriginalsBack.wears(k)) && !GB.OriginalsBack.ready(this.scene)) GB.OriginalsBack.load(this.scene, () => { if (this.isOpen && !this.viewer && this.pages && this.pages[this.page] === pg) this.show(theme, this.owned, this.unseen); });   // the Originals back, for the locked tiles and before a card opens   // the Originals back is there before the card opens
       kinds.forEach((kind, i) => {
         const col = i % COLS, row = Math.floor(i / COLS);
         const x = width / (COLS * 2) + col * (width / COLS), y = TOP + row * ROW_GAP + CARD_H / 2;
         const count = looks ? 1 : (owned[kind.id] || 0);   // looks-only cards show their face, as if held once
-        const card = this.scene.add.image(x, y, count ? key(kind.slot) : (GB.cardBackKey ? GB.cardBackKey(this.scene, kind) : key('cardBack'))).setDisplaySize(CARD_W, CARD_H);
+        const ready = !waiting.length || this.scene.textures.exists(key(kind.slot));
+        const card = this.scene.add.image(x, y, count && ready ? key(kind.slot) : (GB.cardBackKey ? GB.cardBackKey(this.scene, kind) : key('cardBack'))).setDisplaySize(CARD_W, CARD_H);
+        if (!ready) late.push({ card, kind });
         let nameText, foundText;
         card.setInteractive({ useHandCursor: true });
         if (!count) { card.setTint(0x555555); this.onTap(card, () => this.rejectCard([card, nameText], foundText)); }
@@ -155,7 +161,7 @@
             copy && this.scene.bridge ? () => this.scene.bridge.action('award-return', { award: copy.id, card: kind.id, name: kind.name, edition: copy.edition, of: copy.of, status: copy.status }) : null);
         }
         parts.push(card);
-        if (count) tiles[kind.id] = card;
+        if (count && ready) tiles[kind.id] = card;
         nameText = this.text(x, y + CARD_H / 2 + 16, count ? kind.name : '???', { fontSize: '13px', fontStyle: 'bold' });
         parts.push(nameText);
         const tag = looks ? GB.EmotePage.tileLabel(kind) : null;
@@ -178,6 +184,24 @@
       kinds.forEach((kind, i) => { const t = tiles[kind.id]; if (t) this.strips.push(GB.HoloStrip.attach(this.scene, t, this.layer, { phase: (n++ * 0.37) % 1, y: kind.holoY })); });
       this.layer.setY(GB.View.shift()).setVisible(true);
       this.isOpen = true;
+      if (late.length) this.lateFaces(pg, late);
+    }
+
+    /** Fetch a looks-only page's pictures, then lay each face over its card back and fade it in (never a pop). Skipped if the page has changed. */
+    lateFaces(pg, late) {
+      const theme = this.theme;
+      GB.ThemeAssets.fetch(this.scene, GB.EmotePage.missingArt(this.scene, pg), () => {
+        if (!this.isOpen || !this.pages || this.pages[this.page] !== pg || this.theme !== theme) return;
+        const faces = late.filter(l => l.card.scene && this.scene.textures.exists(GB.texKey(theme, l.kind.slot))).map(({ card, kind }) => {
+          const face = this.scene.add.image(card.x, card.y, GB.texKey(theme, kind.slot)).setDisplaySize(CARD_W, CARD_H).setAlpha(0);
+          face.setInteractive({ useHandCursor: true });
+          this.onTap(face, () => this.pressCard(face, kind, 1));
+          this.layer.add(face);
+          this.strips.push(GB.HoloStrip.attach(this.scene, face, this.layer, { phase: Math.random(), y: kind.holoY }));
+          return face;
+        });
+        GB.ThemeAssets.fadeIn(this.scene, faces);
+      });
     }
 
     /** The page to open on: the first collection with a card new since the last visit, else the first page. */
