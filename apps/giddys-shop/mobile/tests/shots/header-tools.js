@@ -20,6 +20,7 @@ const CART = JSON.stringify([{ id: 1, q: 2 }, { id: 2, q: 1 }]);   // three thin
     await ctx.addInitScript((c) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('lq-cart-giddys', c); sessionStorage.setItem('seeded', '1'); } }, CART);
     const p = await ctx.newPage();
     p.on('pageerror', (e) => log.push('pageerror ' + e.message));
+    p.on('response', (r) => { if (r.status() >= 400) log.push(`http ${r.status()} ${r.url().replace(APP, '').replace(IOS, '')}`); });
     return { ctx, p };
   };
   // The header's right end: what is shown there, left to right, and whether it all fits on one row inside the screen
@@ -33,6 +34,8 @@ const CART = JSON.stringify([{ id: 1, q: 2 }, { id: 2, q: 1 }]);   // three thin
       names: shown.map(({ c }) => c.dataset.tool || (c.matches('.cartbtn') ? 'shop-cart' : c.matches('.acct-wrap') ? 'wallet-connect' : c.matches('.account-chip') ? 'account' : c.className)),
       right: Math.max(...shown.map(({ r }) => r.right)),
       left: Math.min(...shown.map(({ r }) => r.left)),
+      tight: document.documentElement.hasAttribute('data-header-tight'),
+      nameShown: getComputedStyle(document.querySelector('.header .brand')).fontSize !== '0px',
       oneRow: new Set(shown.map(({ r }) => Math.round(r.top + r.height / 2))).size === 1,
       brandRight: brand.right, brandLeft: brand.left,
       count: (document.querySelector('.header [data-tool="cart"] .count, .header .cartbtn .count') || {}).textContent || '',
@@ -50,7 +53,7 @@ const CART = JSON.stringify([{ id: 1, q: 2 }, { id: 2, q: 1 }]);   // three thin
       ok(JSON.stringify(h.names) === JSON.stringify(WANT[tab]), `${w} ${tab}: header right shows ${h.names.join(', ')} (want ${WANT[tab].join(', ')})`);
       ok(h.oneRow, `${w} ${tab}: buttons on one row`);
       ok(h.right <= w - 8 && h.fits, `${w} ${tab}: inside the screen (right edge ${Math.round(h.right)} of ${w})`);
-      ok(h.left > h.brandRight + 4, `${w} ${tab}: clear of the logo and name at top left (${Math.round(h.brandRight)} -> ${Math.round(h.left)})`);
+      ok(h.left >= h.brandRight + 8, `${w} ${tab}: clear of the logo at top left (${Math.round(h.brandRight)} -> ${Math.round(h.left)}; name ${h.nameShown ? 'shown' : 'gives way'})`);
       ok(String(h.count).trim() === '3', `${w} ${tab}: cart shows 3`);
       if (tab === 'shop') ok(await p.locator('#bubble.is-on').count() === 1, `${w} shop: lower-right floating cart still shows`);
       await p.screenshot({ path: `${OUT}/${w}-${tab}-header.png`, clip: { x: 0, y: 0, width: w, height: 130 } });

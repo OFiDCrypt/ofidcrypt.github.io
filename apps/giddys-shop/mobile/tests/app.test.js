@@ -208,11 +208,11 @@ function headerToolsRun({ content, own = [], cart = null }) {
     setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { if (c.parent) c.parent.children.splice(c.parent.children.indexOf(c), 1); c.parent = this; this.children.push(c); return c; },
     querySelectorAll(sel) { const m = sel.match(/\[data-tool="(\w+)"\] \.count/); return m ? this.children.filter(c => c.dataset.tool === m[1]).flatMap(c => c.children.filter(x => x.className === 'count')) : []; },
     querySelector(sel) { const m = sel.match(/^:scope > \.([\w-]+)$/); return m ? this.children.find(c => c.className.split(' ').includes(m[1])) || null : null; } });
-  const tools = el('div', 'tools');
+  const tools = Object.assign(el('div', 'tools'), { scrollWidth: 0, clientWidth: 0 });
   own.forEach(c => tools.appendChild(el('x', c)));
   const meta = { content, dataset: { wallet: 'https://wallet.giddys.ca/', cart: 'https://shop.giddys.ca/#cart', store: 'giddys' } };
   const store = { 'lq-cart-giddys': cart };
-  const ctx = { document: { querySelector: s => (s.includes('liquidity-header-tools') ? meta : s === '.header .tools' ? tools : null), createElement: t => el(t) },
+  const ctx = { document: { querySelector: s => (s.includes('liquidity-header-tools') ? meta : s === '.header .tools' ? tools : null), createElement: t => el(t), documentElement: { dataset: {} } },
     localStorage: { getItem: k => store[k] ?? null }, addEventListener() {}, JSON };
   vm.runInNewContext(fs.readFileSync(path.join(REPO, 'liquidity', 'header-tools.js'), 'utf8'), ctx);
   return tools.children;

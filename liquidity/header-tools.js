@@ -14,6 +14,7 @@
  *   The host's own link rules decide where a link opens (the app: native/shop-native.js, which also takes the wallet link off
  *   where the platform has no wallet).
  * Looks: .tool-btn in core.css, the shop's Cart button look, so every button follows the brand pack and the active theme.
+ * Room: the brand's name gives way to the buttons where both don't fit (html[data-header-tight]); the logo stays.
  * Place: after the page's own header buttons and before the account spot (core.js section 5 puts that last by CSS order).
  * Load it after core.js (defer), so the header's .tools exists.
  */
@@ -56,6 +57,17 @@
     const el = (OWN[name] && tools.querySelector(":scope > " + OWN[name])) || make(name);
     if (el) tools.appendChild(el);   // in the order asked for; the account spot stays last (CSS order)
   });
+
+  // Room: where the brand's name and the buttons don't fit on one line (the wallet page's Connect button is wide), the name gives
+  // way and the logo stays (html[data-header-tight], core.css). Checked again when a button's width changes (a wallet connects).
+  const html = document.documentElement;
+  const fit = () => {
+    delete html.dataset.headerTight;
+    if (tools.scrollWidth > tools.clientWidth + 1) html.dataset.headerTight = "";
+  };
+  fit();
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(tools);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
   // The count on pages other than the shop (the shop page keeps its own up to date)
   const paintCount = () => {
