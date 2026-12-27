@@ -22,6 +22,7 @@
     },
     // shares within a tier (they need not add up to 100: each is weight / sum)
     prizes: {
+      // which card the rare tier's "A card" gives: the card distribution panel's settings (cards-admin/), Plinko source
       rare:  [{ id: 'card', name: 'A card', icon: 'card', weight: 40 }, { id: 'gold', name: 'Gold coin', icon: 'gold', weight: 60 }],
       good:  [{ id: 'powerup', name: 'Power-up card', icon: 'powerup', weight: 50 }, { id: 'silver2', name: 'Two silver coins', icon: 'silver', weight: 50 }],
       small: [{ id: 'points10', name: '10 points', icon: null, weight: 85 }, { id: 'silver1', name: 'One silver coin', icon: 'silver', weight: 15 }],
