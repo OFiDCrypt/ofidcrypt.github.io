@@ -2,6 +2,7 @@
 title: "Introducing: GIDDY TALES 🪄"
 description: "💫 NEW—REBOOT! An ongoing series of animated inspirational short videos to brighten up your day! ☀️ By OFiDCrypt eXP Web3 Marketing & Media™ We are safely…"
 date: 2026-03-27
+brands: giddys
 order: 12
 image: media/introducing-giddy-tales-1.webp
 share: media/share/introducing-giddy-tales.jpg

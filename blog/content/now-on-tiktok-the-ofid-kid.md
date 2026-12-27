@@ -2,6 +2,7 @@
 title: "Now on TikTok! Tokin Junior 🎨"
 description: "Just like magic! Tokin Jr. also known as The OFiD Kid, has made himself known to tne world and is ready to explore web3! Check out our launch videos and…"
 date: 2026-03-27
+brands: giddys
 order: 10
 image: media/now-on-tiktok-the-ofid-kid-1.webp
 share: media/share/now-on-tiktok-the-ofid-kid.jpg

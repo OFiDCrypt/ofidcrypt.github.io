@@ -8,7 +8,9 @@
 //   link (optional, https only: a tap on the top picture opens that page),
 //   thumb (smaller card picture), share (the 1200 x 630 JPEG share card shown when the post's link is shared; the
 //   blog editor makes one from each new cover, and media/share/<slug>.jpg for the older posts), gallery (more
-//   pictures, comma separated), source, video, published (false hides it).
+//   pictures, comma separated), source, video, published (false hides it),
+//   brands (whose post it is, for the brand chips on the blog and in the side panel: giddys, ofidcrypt, or both as
+//   "giddys, ofidcrypt"; left out, a post is OFiDCrypt's. Madden, Dec 27: split the blog into OFiDCrypt and Giddy's with tags).
 // Body: paragraphs (every new line is a line break, as on the old blog), "## " heading, "### " subheading,
 // "> " quote, "- " or "1. " list, and a line with only ![caption](address) for a picture, a video
 // (.mp4/.webm, with ![caption](video.mp4 "poster.webp")) or a YouTube or Vimeo link.
@@ -153,13 +155,21 @@ export function parsePost(src, slug) {
 
 export const isPublished = (p) => String(p.meta.published ?? 'true').toLowerCase() !== 'false';
 
+// ---------- Brands ----------
+// Whose post it is: the brand chips' ids, in this order. A post with no brands line is OFiDCrypt's.
+export const BRANDS = Object.freeze([{ id: 'giddys', name: "Giddy's" }, { id: 'ofidcrypt', name: 'OFiDCrypt' }]);
+export function brandsOf(meta) {
+  const ids = String(meta.brands || '').toLowerCase().split(',').map((s) => s.trim()).filter((id) => BRANDS.some((b) => b.id === id));
+  return ids.length ? [...new Set(ids)] : ['ofidcrypt'];
+}
+
 // Newest first. Same day: the later time first, then the old blog's order.
 export function sortPosts(list) {
   return list.slice().sort((a, b) => b.meta.date.localeCompare(a.meta.date) || (b.meta.time || '').localeCompare(a.meta.time || '') || (+a.meta.order || 0) - (+b.meta.order || 0) || a.slug.localeCompare(b.slug));
 }
 
 // Writes a post back to Markdown (the editor saves through this). Values are quoted so any character is safe.
-const FIELDS = ['title', 'description', 'date', 'time', 'zone', 'zonename', 'order', 'image', 'thumb', 'share', 'link', 'gallery', 'source', 'video', 'published'];
+const FIELDS = ['title', 'description', 'date', 'time', 'zone', 'zonename', 'order', 'brands', 'image', 'thumb', 'share', 'link', 'gallery', 'source', 'video', 'published'];
 export function toMarkdown(meta, md) {
   const keys = [...FIELDS.filter((k) => k in meta), ...Object.keys(meta).filter((k) => !FIELDS.includes(k))];
   const lines = keys.filter((k) => /^\w+$/.test(k) && meta[k] !== undefined && meta[k] !== null && meta[k] !== '').map((k) => {
@@ -335,14 +345,18 @@ export function indexPage(list, exists = () => true) {
     const pic = thumb && (p.meta.thumb || exists(thumb))
       ? `<img src="${esc(thumb)}" alt="" loading="lazy" decoding="async" width="640" height="360">`
       : `<span class="post-card-blank" aria-hidden="true">${esc(p.meta.title.replace(/[^\p{L}\p{N}]/gu, '').charAt(0) || 'O')}</span>`;
-    return `<a class="card post-card" href="${esc(p.slug)}">${pic}<span class="post-card-date"><time datetime="${p.meta.date}">${showDate(p.meta.date)}</time></span><h2>${blogInline(p.meta.title)}</h2><p>${esc(p.meta.description)}</p></a>`;
+    return `<a class="card post-card" data-brands="${brandsOf(p.meta).join(' ')}" href="${esc(p.slug)}">${pic}<span class="post-card-date"><time datetime="${p.meta.date}">${showDate(p.meta.date)}</time></span><h2>${blogInline(p.meta.title)}</h2><p>${esc(p.meta.description)}</p></a>`;
   }).join('\n');
   const main = `      <p class="crumb">OFiDCrypt</p>
       <h1>Blog</h1>
       <p class="lede">News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy's. ${list.length} posts, newest first.</p>
+      <div class="brand-chips" role="group" aria-label="Show posts from" hidden>
+        <button type="button" data-brand="all" aria-pressed="true">All</button>${BRANDS.map((b) => `<button type="button" data-brand="${b.id}" aria-pressed="false">${esc(b.name)}</button>`).join('')}
+      </div>
       <div class="post-grid">
 ${cards}
-      </div>`;
+      </div>
+      <script src="/liquidity/blog-brands.js" defer></script>`;
   const jsonld = { '@context': 'https://schema.org', '@type': 'Blog', name: 'OFiDCrypt Blog', url: `${SITE}/`, publisher: author, blogPost: list.map((p) => ({ '@type': 'BlogPosting', headline: p.meta.title, datePublished: isoStamp(p.meta), url: `${SITE}/${p.slug}` })) };
   return shell({ title: 'Blog | OFiDCrypt', description: 'News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy\'s.', url: `${SITE}/`, image: null, type: 'website', jsonld, current: '', list, main });
 }
@@ -355,10 +369,16 @@ export function site(list, exists = () => true) {
   list.forEach((p, n) => {
     const { html, toc } = postPage(p, n, list);
     files[p.slug + '.html'] = html;
-    index.push({ url: p.slug, title: p.meta.title, group: showDate(p.meta.date), description: p.meta.description, headings: toc, text: plainText(p.md) });
+    index.push({ url: p.slug, title: p.meta.title, group: showDate(p.meta.date), description: p.meta.description, brands: brandsOf(p.meta), headings: toc, text: plainText(p.md) });
   });
   files['index.html'] = indexPage(list, exists);
   files['search-index.json'] = JSON.stringify(index);
+  // latest.json: the small list the side panel's Read section shows (liquidity/side-panel/giddys-panel.js): no post text,
+  // pictures as full addresses so the Giddy's Shop app can show them too.
+  files['latest.json'] = JSON.stringify(list.map((p) => {
+    const thumb = p.meta.thumb || (p.meta.image && exists(p.meta.image.replace(/\.webp$/, '-sm.webp')) ? p.meta.image.replace(/\.webp$/, '-sm.webp') : '');
+    return { slug: p.slug, title: plainTitle(p.meta.title), date: p.meta.date, description: p.meta.description, brands: brandsOf(p.meta), ...(p.meta.image ? { image: absUrl(p.meta.image) } : {}), ...(thumb ? { thumb: absUrl(thumb) } : {}) };
+  }));
   files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE}/</loc></url>\n${list.map((p) => `  <url><loc>${SITE}/${p.slug}</loc><lastmod>${p.meta.date}</lastmod></url>`).join('\n')}\n</urlset>\n`;
   const rfc = (meta) => new Date(meta.time ? isoStamp(meta) : meta.date + 'T12:00:00Z').toUTCString();
   files['feed.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n  <title>OFiDCrypt Blog</title>\n  <link>${SITE}/</link>\n  <description>News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy's.</description>\n  <language>en-ca</language>\n${list.map((p) => `  <item>\n    <title>${esc(p.meta.title)}</title>\n    <link>${SITE}/${p.slug}</link>\n    <guid>${SITE}/${p.slug}</guid>\n    <pubDate>${rfc(p.meta)}</pubDate>\n    <description>${esc(p.meta.description)}</description>\n  </item>`).join('\n')}\n</channel>\n</rss>\n`;

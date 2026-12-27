@@ -2,6 +2,7 @@
 title: "Giddy’s Blinko 2.0"
 description: "Debut of our brand new look and advanced Giddy’s Blinko game, now with collectibles."
 date: 2026-12-19
+brands: giddys
 time: 14:44
 zone: -07:00
 zonename: MST
