@@ -15,7 +15,10 @@
 //   signMessage(bytes)      -> signature bytes
 //   onAccountChange(cb)     cb(address or null); returns an unsubscribe function
 
-import { CHAIN, base58 } from '../shared.js';
+import { base58 } from '../shared.js';
+import { NETWORKS } from '../../../../liquidity/wallet/network.js';
+
+const CHAIN = NETWORKS.main.chain;   // the main network: outside wallets never sign Demo mode payments
 
 export const id = 'wallet-standard';
 
