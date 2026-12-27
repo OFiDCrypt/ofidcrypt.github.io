@@ -11,10 +11,10 @@
   <link rel="icon" type="image/png" sizes="48x48" href="/brands/ofidcrypt/media/giddys-favicon.png">
   <link rel="apple-touch-icon" href="/brands/ofidcrypt/media/giddys-apple-touch-icon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
-  <link rel="stylesheet" href="/liquidity/core.css">
-  <link rel="stylesheet" href="/liquidity/tabs.css">
+  <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-27c">
+  <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
   <link rel="stylesheet" href="/liquidity/points/liquidity-panel.css">
-  <link rel="stylesheet" href="/liquidity/loading.css">
+  <link rel="stylesheet" href="/liquidity/loading.css?v=2026-12-27c">
   <style>
     /* Leaderboard page only. Phones: the app's Points page, one column (heading, account, leaderboards, linked apps, share).
        Desktop: the wallet's two columns (.w widths): heading and account on the left, the leaderboards on the right.
@@ -26,10 +26,9 @@
     .lb-signin { margin-bottom: 14px; --lq-bg: transparent; padding: 0; }   /* just its card, above the panel */
     .lb-signin:empty { display: none; }
     .lb-signin form { display: grid; gap: 10px; }
-    .lb-whisper { position: relative; margin: 2px 0 4px; max-width: 280px; justify-self: center; width: 100%; }
-    .lb-whisper img { display: block; width: 100%; height: auto; opacity: 0; transition: opacity .32s ease; }
-    .lb-whisper img.is-in { opacity: 1; }
-    .lb-whisper .lb-whisper-logo { position: absolute; left: 62.9%; top: 74%; width: 7%; transform: translate(-50%, -50%); border-radius: 50%; }   /* email box over its button, full width on phones */
+    .lb-signin-art { margin: 2px 0 4px; border-radius: 14px; overflow: hidden; aspect-ratio: 3 / 2; background: var(--surface); }
+    .lb-signin-art img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .32s ease; }
+    .lb-signin-art img.is-in { opacity: 1; }
     @media (min-width: 900px) {
       .lb { width: min(1000px, 100% - 48px); padding-block: 48px; }
       #points .lq-panel { max-width: none; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-auto-flow: row dense; gap: 14px 28px; align-items: start; }
@@ -128,10 +127,11 @@
   </nav>
 
   <script src="/assets/js/site/servers.js"></script>
-  <script src="/liquidity/core.js"></script>
+  <script src="/liquidity/core.js?v=2026-12-27c"></script>
   <script src="/liquidity/ask-giddy.js" defer></script>
   <script src="/liquidity/account/sign-in.js"></script>
   <script src="/liquidity/points/liquidity-panel.js"></script>
-  <script src="/liquidity/points/site-board.js"></script>
+  <script src="/liquidity/points/panel-wait.js?v=2026-12-27c"></script>
+  <script src="/liquidity/points/site-board.js?v=2026-12-27c"></script>
 </body>
 </html>

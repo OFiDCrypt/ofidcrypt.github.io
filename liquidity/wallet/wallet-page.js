@@ -38,11 +38,17 @@ import "./test-tokens.js";
     if (window.LiquidityPageLock) window.LiquidityPageLock.set("wallet-sheet", on); else document.body.classList.toggle("is-locked", on);
   };
   const SLIDE_MS = 360; // wallet.css .panel transition; a back-stop for when no transitionend comes (reduced motion)
+  // A sheet rests on the lower nav and slides out from behind it (wallet.css Sheets): --tabs-h is the nav's height, kept right
+  // when the window changes size, the same as the Ask Giddy drawer (liquidity/drawer.js)
+  const nav = document.querySelector(".tabs");
+  const fit = (el) => el.style.setProperty("--tabs-h", (nav ? Math.round(nav.getBoundingClientRect().height) : 0) + "px");
+  addEventListener("resize", () => sheets.filter(isShown).forEach(fit));
+  sheets.forEach(fit);
   for (const el of sheets) {
     const panel = el.querySelector(".panel");
     let shown = isShown(el);
     let timer;
-    const done = () => { clearTimeout(timer); if (!isShown(el)) el.classList.remove("closing"); };
+    const done = () => { clearTimeout(timer); panel && (panel.style.transition = ""); if (!isShown(el)) el.classList.remove("closing"); };
     if (shown) el.classList.add("is-open");
     new MutationObserver(() => {
       const now = isShown(el);
@@ -50,6 +56,7 @@ import "./test-tokens.js";
       shown = now;
       clearTimeout(timer);
       if (now) {
+        fit(el);
         el.classList.remove("closing");
         void el.offsetWidth; // the panel starts below the screen (or wherever a close left it) before it slides up
         el.classList.add("is-open");
@@ -102,10 +109,13 @@ import "./test-tokens.js";
       eatTap = Date.now(); // a swipe that started on the bar is not also a tap on it
       if (t - d.lastT > 120) d.v = 0; // the finger stopped before it lifted: no flick
       // Hand back to the sheet's own slide, from where the finger left it: on down to closed, or back up to open
-      panel.style.transition = ""; panel.style.transform = "";
-      el.style.transition = ""; el.style.removeProperty("--shade");
       const quick = d.dy > 40 && t - d.t0 < 300; // a short, fast flick
-      if (d.dy > panel.offsetHeight / 4 || d.v > 0.5 || quick) closeSheet(el);
+      const closing = d.dy > panel.offsetHeight / 4 || d.v > 0.5 || quick;
+      // A swipe that closes carries on at the finger's speed and eases out (the plain close starts slowly, which after a swipe
+      // reads as a stall), as the Ask Giddy drawer does; the plain timing comes back once it is down (done())
+      panel.style.transition = closing ? "transform 260ms cubic-bezier(.2, .6, .4, 1)" : ""; panel.style.transform = "";
+      el.style.transition = ""; el.style.removeProperty("--shade");
+      if (closing) closeSheet(el);
     };
     panel.addEventListener("touchstart", (e) => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp, Boolean(e.target.closest(".grab"))); }, { passive: true });
     panel.addEventListener("touchmove", (e) => move(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp, e), { passive: false });

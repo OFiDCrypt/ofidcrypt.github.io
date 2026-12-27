@@ -174,9 +174,25 @@ test('the account spot and Leaderboard link open the app\'s Points tab, not the 
   });
 });
 
-test('the app menu carries the privacy policy, contact and account deletion links', () => {
+test('the Points tab carries the privacy policy, contact and account deletion links (the app has no menu)', () => {
   const src = fs.readFileSync(path.join(MOBILE, 'native', 'shop-native.js'), 'utf8');
   ['Privacy policy', 'Contact us', 'Delete my account'].forEach(t => assert.ok(src.includes(`'${t}'`), t));
+  assert.match(src, /pathname === '\/points\.html'/);
+});
+
+test('app pages have no menu: the header shows the account button (Sign in or the name)', () => {
+  const w = build('android');
+  ['shop.html', 'points.html', 'blinko.html'].forEach((p) => {
+    assert.match(fs.readFileSync(path.join(w, p), 'utf8'), /<meta name="liquidity-header" content="account">/, p);
+  });
+});
+
+test('the Points tab mounts the panel behind the shared loading frame, the same as the website', () => {
+  const w = build('android');
+  const html = fs.readFileSync(path.join(w, 'points.html'), 'utf8');
+  assert.match(html, /\/liquidity\/points\/panel-wait\.js/);
+  assert.match(html, /\/liquidity\/loading\.css/);
+  assert.match(fs.readFileSync(path.join(MOBILE, 'native', 'points.js'), 'utf8'), /LiquidityPanelWait/);
 });
 
 test('build-www refuses a missing or unknown platform', () => {
