@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Players • Admin</title>
-  <!-- admin.giddys.ca/players (Madden, Dec 25: "I need access to player table and full IDs too with a copy button for ID"). Read only:
-       the live player table from the points engine (src/playersPanel.js) through functions/admin/api/players. No email addresses (the
-       engine never holds them); keys, sessions and wallets never reach this page. -->
+  <!-- admin.giddys.ca/players: the master player list (Madden, Dec 25: "I need access to player table and full IDs too with a copy
+       button for ID"; Dec 27: which accounts are active, testers, flagged). Read only: the live player table from the points engine
+       (src/playersPanel.js) through functions/admin/api/players, and the tester list (giddy-key-swaps testers/) to mark testers.
+       No email addresses (the engine never holds them); keys, sessions and full wallet addresses never reach this page. -->
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0b0616">
@@ -24,6 +25,7 @@
       </a>
       <nav class="nav" aria-label="Main">
         <a href="/">Tools</a>
+        <a href="/testers">Testers</a>
         <a href="https://giddys.ca/">Giddy's</a>
         <a href="/cdn-cgi/access/logout">Sign out</a>
       </nav>
@@ -34,22 +36,36 @@
     <section class="admin-head">
       <p class="admin-crumb"><a href="/">Admin</a> / Players</p>
       <h1>Players</h1>
-      <p>The live player table, newest first. Copy a full player ID with its button. Looking changes nothing.</p>
+      <p>Every player across the apps, newest first: which apps and sign-ins they use, when they were last active, their points, and whether they test or are flagged. Copy a full player ID with its button. Looking changes nothing.</p>
       <p id="status" class="admin-status" role="status">Loading…</p>
     </section>
 
     <section class="admin-card">
+      <div class="admin-summary" id="counts"></div>
+      <div class="admin-chips" id="views" role="radiogroup" aria-label="Show">
+        <label class="admin-chip"><input type="radio" name="show" value="" checked><span>Everyone</span></label>
+        <label class="admin-chip"><input type="radio" name="show" value="active"><span>Active in 30 days</span></label>
+        <label class="admin-chip"><input type="radio" name="show" value="testers"><span>Testers</span></label>
+        <label class="admin-chip"><input type="radio" name="show" value="email"><span>Email saved</span></label>
+        <label class="admin-chip"><input type="radio" name="show" value="flagged"><span>Flagged</span></label>
+      </div>
       <div class="admin-row">
         <input id="find" class="admin-input" type="search" placeholder="Search: part of a name, an account ending or a whole ID" autocomplete="off" spellcheck="false">
         <span id="count" class="admin-from"></span>
+        <button class="btn" id="export" type="button">Export this view</button>
       </div>
       <div class="admin-table-wrap">
         <table class="admin-table">
-          <thead><tr><th>Name</th><th>Player ID</th><th>Apps</th><th>Joined</th><th>Last seen</th><th class="num">Points</th><th>Notes</th><th></th></tr></thead>
+          <thead><tr><th>Name</th><th>Player ID</th><th>Active</th><th>Apps and devices</th><th>Signs in with</th><th>Wallet</th><th>Joined</th><th class="num">Points</th><th>Notes</th><th></th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
       <div class="admin-row admin-pager"><button class="btn" id="prev" type="button">Newer</button><span id="pageNo" class="admin-from"></span><button class="btn" id="next" type="button">Older</button></div>
+    </section>
+
+    <section class="admin-card admin-card-quiet">
+      <h2>If a player asks to be removed</h2>
+      <p class="admin-sub">Reply within 30 days. Players can remove themselves with Delete account in any app. Otherwise copy their player ID here and ask Claude to remove that player: the points engine is backed up first, and the removal is the same as the app's own. There is no remove button on purpose. If they're a tester, take their row off the <a href="/testers">tester list</a> too.</p>
     </section>
   </main>
 

@@ -34,7 +34,7 @@
     <section class="admin-head">
       <p class="admin-crumb"><a href="/">Admin</a> / Test shop</p>
       <h1>Test shop</h1>
-      <p>While it's on and live checkout is off, the shop's own Checkout says Demo checkout, on the website and in the Android app, for the wallets on the test list only. Everyone else sees the live shop and their real balances. No real money moves: cards go to Square's sandbox (test cards only) and tokens over Solana's devnet. The Demo uses the shop's own products; the test products below are for setting up Concierge and Commerce.</p>
+      <p>While it's on and live checkout is off, the shop's own Checkout says Demo checkout, on the website and in the Android app, for the wallets on the <a href="/testers">tester list</a> only. Everyone else sees the live shop and their real balances. No real money moves: cards go to Square's sandbox (test cards only) and tokens over Solana's devnet. The Demo uses the shop's own products; the test products below are for setting up Concierge and Commerce.</p>
       <p id="status" class="admin-status" role="status">Loading…</p>
     </section>
 
@@ -46,13 +46,13 @@
 
     <section class="admin-card">
       <h2>Test list</h2>
-      <p class="admin-sub">The wallets that see Demo mode: the Demo checkout, and devnet test tokens in the Wallet tab. One Solana wallet address a line, up to 50. A wallet must be connected in the shop or wallet for this to apply.</p>
-      <textarea class="admin-input admin-textarea" id="testers" rows="4" spellcheck="false" autocomplete="off" aria-label="Test list wallet addresses"></textarea>
+      <p class="admin-sub" id="testers">Loading…</p>
+      <div class="admin-row"><a class="btn" href="/testers">Edit the tester list</a></div>
     </section>
 
     <section class="admin-card">
       <h2>Test swap wallet</h2>
-      <p class="admin-sub">Demo mode swaps run on devnet: a wallet on the test list pays a test token in here, and this wallet sends the other one back at market prices (test GIDDY at 1 CAD). Fill it with test SOL (faucet.solana.com), test USDC (Circle's devnet faucet) and test GIDDY on devnet.</p>
+      <p class="admin-sub">Demo mode swaps run on devnet: a wallet on the tester list pays a test token in here, and this wallet sends the other one back at market prices (test GIDDY at 1 CAD). Fill it with test SOL (faucet.solana.com), test USDC (Circle's devnet faucet) and test GIDDY on devnet.</p>
       <p class="admin-sub" id="swapWallet">Loading…</p>
     </section>
 
