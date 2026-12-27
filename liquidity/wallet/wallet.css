@@ -449,6 +449,16 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .swap-pick { position: relative; display: block; min-width: 0; }
 .swap-pick select { color: transparent; }
 .swap-name { position: absolute; left: 0; right: 18px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--ink); font: 800 17px/1.2 var(--font); }
+/* Phones (under 480px): a smaller coin, tighter tiles and a narrower flip between them, so the names have room: eXPB, GIDDY,
+   USDC and the other short names show whole, and a long one has room to scroll its whole length (Madden, Dec 27) */
+@media (max-width: 479px) {
+  .swap-pair { gap: 4px; }
+  .swap-flip { width: 36px; }
+  .swap-token { gap: 8px; padding: 10px 8px 10px 10px; }
+  .swap-token img { width: 36px; height: 36px; }
+  .swap-token select { padding-right: 14px; background-size: 10px; }
+  .swap-name { right: 14px; }
+}
 /* Narrow phones (under 360px): a smaller coin, tighter tile and a slightly smaller name, so short names show whole and only
    long ones need the ticker (at 320px the tile left about one letter of room) */
 @media (max-width: 359px) {
