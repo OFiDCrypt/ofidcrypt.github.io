@@ -32,6 +32,11 @@ const json = (route, body, status = 200) => route.fulfill({ status, contentType:
       const r = await b.boundingBox();
       await p.screenshot({ path: `${out}/${width}-token-banner-${k}-corner.png`, clip: { x: r.x - 6, y: r.y - 6, width: 70, height: 50 } }).catch(() => {});
     }
+    await p.goto(`${base}/blinko.html`, { waitUntil: 'load' }); await sleep(800);
+    const how = await p.$('#how'); await how.scrollIntoViewIfNeeded(); await sleep(1500);
+    const pic = await p.evaluate(() => { const i = document.querySelector('#how .media img'); return { src: i.getAttribute('src'), w: i.naturalWidth, shown: Math.round(i.getBoundingClientRect().width) }; });
+    report(/kinnected-games-library\.webp$/.test(pic.src) && pic.w === 992, `${width} Blinko page picture above How to play: ${JSON.stringify(pic)}`);
+    await how.screenshot({ path: `${out}/${width}-blinko-how.png` });
     await ctx.close();
   }
   await browser.close();
