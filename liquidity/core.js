@@ -281,7 +281,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
       }
       document.querySelectorAll(".menu-btn").forEach((btn) => {
         btn.querySelector(".account-badge")?.remove();
-        if (!current) return;
+        if (!current || sidePanel) return;   // with the side panel the menu button isn't shown, so it carries no picture either
         const badge = circle("i");
         badge.classList.add("account-badge");
         badge.setAttribute("aria-hidden", "true");
