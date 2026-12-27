@@ -11,11 +11,11 @@
 
 // ---------- settings ----------
 
-/** Where Send talks to Solana. main uses the site's own node address (giddy-key-swaps /api/rpc);
-    devnet is the public test network, for trying Send with test SOL only. */
+/** Where Send talks to Solana: the site's own node addresses on giddy-key-swaps, /api/rpc for the main network and
+    /api/rpc/devnet for Demo mode's test tokens (Helius's devnet node; the free public one turns busy apps away). */
 export const NETWORKS = {
   main: { chain: 'solana:mainnet', rpc: () => `${globalThis.GIDDYS_SERVERS.swap}/api/rpc`, explorer: (sig) => `https://solscan.io/tx/${sig}` },
-  devnet: { chain: 'solana:devnet', rpc: () => 'https://api.devnet.solana.com', explorer: (sig) => `https://solscan.io/tx/${sig}?cluster=devnet` },
+  devnet: { chain: 'solana:devnet', rpc: () => `${globalThis.GIDDYS_SERVERS.swap}/api/rpc/devnet`, explorer: (sig) => `https://solscan.io/tx/${sig}?cluster=devnet` },
 };
 
 export const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
