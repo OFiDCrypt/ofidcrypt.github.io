@@ -39,5 +39,42 @@ const json = (route, body, status = 200) => route.fulfill({ status, contentType:
     await how.screenshot({ path: `${out}/${width}-blinko-how.png` });
     await ctx.close();
   }
+  // The loading frame's swap: the note under the panel must never jump. Sampled every frame from load until well after the swap,
+  // for an empty board and a board with 6 rows, on a small phone and desktop, with a slow engine.
+  const people = ['Tokin', 'Discocar', 'PlayerOne', 'Bluebird', 'CometKid', 'Pip'].map((name, i) => ({ rank: i + 1, name, value: 9000 - i * 1100 }));
+  for (const [width, height] of [[360, 740], [1280, 900]]) {
+    for (const rows of [[], people]) {
+      const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: width < 900, hasTouch: width < 900, colorScheme: 'dark' });
+      await ctx.route(/points\.giddys\.ca/, async (route) => {
+        const u = route.request().url(); await sleep(900);
+        if (/\/health/.test(u)) return json(route, { ok: true });
+        if (/\/v1\/auth\/refresh|\/v1\/me/.test(u)) return json(route, { error: { code: 'not_signed_in' } }, 401);
+        if (/\/v1\/leaderboards\//.test(u)) return json(route, { rows, you: null });
+        return json(route, { apps: [] });
+      });
+      await ctx.route(/accounts\.ofidcrypt\.com/, (route) => json(route, {}));
+      const p = await ctx.newPage();
+      await p.goto(`${base}/leaderboard.html`, { waitUntil: 'domcontentloaded' });
+      const track = await p.evaluate(async () => {
+        const out = []; const t0 = performance.now();
+        while (performance.now() - t0 < 7000) {
+          await new Promise((r) => requestAnimationFrame(r));
+          const n = document.querySelector('main > .note'); const w = document.querySelector('.lb-wait');
+          if (n) out.push({ t: Math.round(performance.now() - t0), y: Math.round(n.getBoundingClientRect().top + scrollY), wait: !!w });
+        }
+        return out;
+      });
+      let worst = 0; for (let i = 1; i < track.length; i++) worst = Math.max(worst, Math.abs(track[i].y - track[i - 1].y));
+      const sw = track.findIndex((f) => !f.wait);
+      const before = track[Math.max(0, sw - 1)] || {}; const after = track[track.length - 1] || {};
+      report(worst <= 24, `${width}px, ${rows.length ? '6 rows' : 'empty board'}: note under the panel moved at most ${worst}px in one frame (from ${before.y} to ${after.y} over the swap)`);
+      if (!rows.length && width === 360) {
+        // a strip of frames across the swap
+        await p.reload({ waitUntil: 'domcontentloaded' });
+        for (const [k, ms] of [[1, 1200], [2, 2600], [3, 2850], [4, 3100], [5, 4200]]) { await sleep(k === 1 ? ms : ms - [0, 1200, 2600, 2850, 3100, 4200][k - 1]); await p.screenshot({ path: `${out}/strip-${k}.png` }); }
+      }
+      await ctx.close();
+    }
+  }
   await browser.close();
 })();

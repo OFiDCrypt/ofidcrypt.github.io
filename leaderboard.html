@@ -26,6 +26,19 @@
     .lb-signin { margin-bottom: 14px; --lq-bg: transparent; padding: 0; }   /* just its card, above the panel */
     .lb-signin:empty { display: none; }
     .lb-signin form { display: grid; gap: 10px; }
+    /* The loading frame: the panel's own blocks with their words drawn as placeholder shapes (site-board.js placeholder()) */
+    .lb-wait .lq-fill { color: transparent !important; border-color: transparent !important; background: none !important; box-shadow: none !important; pointer-events: none; }
+    .lb-wait .lq-fill > span { background: color-mix(in srgb, var(--ink-muted) 18%, transparent); border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .lb-wait .lq-btn.lq-fill, .lb-wait .lq-input.lq-fill, .lb-wait .lq-tab.lq-fill { background: color-mix(in srgb, var(--ink-muted) 18%, transparent) !important; }
+    .lb-wait .lq-btn.lq-fill > span, .lb-wait .lq-input.lq-fill > span, .lb-wait .lq-tab.lq-fill > span { background: none; }
+    .lb-wait .lq-input.lq-fill { flex: 1; display: flex; align-items: center; }
+    .lb-wait .lq-btn.lq-fill { display: flex; align-items: center; justify-content: center; }
+    /* the swap: the panel crossfades in over the frame, in place, while the box eases to the panel's height */
+    #points.lb-swap { position: relative; overflow: hidden; transition: height .32s cubic-bezier(.2, .8, .2, 1); }
+    #points.lb-swap > div { position: absolute; inset: 0 0 auto 0; opacity: 0; transition: opacity .24s ease; }
+    #points.lb-swap > .lb-wait { transition: opacity .24s ease; }
+    #points.lb-swap-in > div { opacity: 1; }
+    #points.lb-swap-in > .lb-wait { opacity: 0; }
     .lb-signin-art { margin: 2px 0 4px; border-radius: 14px; overflow: hidden; aspect-ratio: 3 / 2; background: var(--surface); }
     .lb-signin-art img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .32s ease; }
     .lb-signin-art img.is-in { opacity: 1; }

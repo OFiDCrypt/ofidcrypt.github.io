@@ -27,32 +27,43 @@
     if (root.LiquidityAccount) root.LiquidityAccount.set(signedIn() && p ? { name: p.guest ? 'Giddy\u2019s player' : p.name, picture: p.picture } : null);
   }
 
-  // While the first answer from the points engine is on its way: the panel's own frame with placeholder lines and the shared holo
-  // pass (liquidity/loading.css), so nothing pops in. When the panel knows it is online or offline, the frame gives way to it and
-  // the panel eases in (lq-reveal). The panel itself is the engine's copy, untouched; it is mounted out of sight until then.
+  // While the first answer from the points engine is on its way: the panel's own frame, built from the panel's own classes with the
+  // same words as the signed-out view but drawn as placeholder shapes (.lb-wait .lq-fill), so every block is the size it will be,
+  // with the shared holo pass over it (liquidity/loading.css). When the panel knows it is online or offline it crossfades in, in
+  // place, and the box eases from the frame's height to the panel's (a board with rows is taller than its empty line), so nothing
+  // below jumps (Madden, Dec 27). The panel itself is the engine's copy, untouched; it is mounted out of sight until then.
   function placeholder() {
-    var line = function (w) { return el('span', { class: 'lq-ph', style: 'height:12px;width:' + w }); };
-    var rows = [0, 1, 2, 3, 4, 5].map(function (i) {
-      return el('li', null, [line('22px'), el('span', { class: 'lq-row-name' }, [line((52 - (i % 3) * 8) + '%')]), line('44px')]);
-    });
+    var fill = function (tag, cls, text) { return el(tag, { class: (cls ? cls + ' ' : '') + 'lq-fill', 'aria-hidden': 'true' }, [el('span', { text: text })]); };
     return el('section', { class: 'lq-panel lb-wait', 'aria-busy': 'true', 'aria-label': 'Loading your points' }, [
-      el('header', { class: 'lq-head' }, [el('h2', { text: 'Your points' }), el('span', { class: 'lq-ph', style: 'height:22px;width:70px;border-radius:999px' })]),
-      el('div', { class: 'lq-card lq-loader lq-loader--holo-pass' }, [line('80%'), el('span', { class: 'lq-ph', style: 'height:40px;margin-top:12px;border-radius:999px' }), el('span', { class: 'lq-ph', style: 'height:38px;margin-top:10px;border-radius:12px' })]),
+      el('header', { class: 'lq-head' }, [el('h2', { text: 'Your points' }), fill('span', 'lq-status', 'Online')]),
+      el('div', { class: 'lq-card lq-loader lq-loader--holo-pass' }, [
+        fill('p', '', 'Collect points here and spend them in every Giddy\u2019s app.'),
+        fill('div', 'lq-btn lq-primary', 'Play for points'),
+        el('div', { class: 'lq-row' }, [fill('div', 'lq-input', 'Code from another app'), fill('div', 'lq-btn', 'Use code')]),
+      ]),
       el('div', { class: 'lq-card lq-loader lq-loader--holo-pass' }, [
         el('h3', { text: 'Leaderboards' }),
-        el('div', { class: 'lq-tabs' }, [el('span', { class: 'lq-ph', style: 'height:28px;width:96px;border-radius:999px' })]),
-        el('ol', { class: 'lq-rows' }, rows),
+        el('div', { class: 'lq-tabs' }, [fill('div', 'lq-tab', 'Giddy\u2019s'), fill('div', 'lq-tab lq-right', 'Week'), fill('div', 'lq-tab', 'All time')]),
+        fill('p', 'lq-muted', 'No one on this board yet.'),
       ]),
     ]);
   }
-  function whenReady(holder, wait) {
+  function whenReady(target, holder, wait) {
     var done = false;
+    var calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var show = function () {
       if (done) return; done = true; obs.disconnect(); clearTimeout(t);
-      wait.remove();
-      holder.hidden = false;
-      var box = holder.querySelector('.lq-panel');
-      if (box) box.classList.add('lq-reveal');
+      if (calm) { wait.remove(); holder.hidden = false; return; }
+      var from = target.offsetHeight;
+      target.classList.add('lb-swap');
+      target.style.height = from + 'px';
+      holder.hidden = false;                       // laid over the frame (.lb-swap > div), see-through to start
+      var to = holder.offsetHeight;
+      requestAnimationFrame(function () {
+        target.classList.add('lb-swap-in');        // frame fades out, panel fades in, both in place
+        target.style.height = to + 'px';           // and the box eases to the panel's height
+      });
+      setTimeout(function () { wait.remove(); target.classList.remove('lb-swap', 'lb-swap-in'); target.style.height = ''; }, 360);
     };
     var ready = function () { return holder.querySelector('.lq-status:not(.lq-checking)'); };
     var obs = new MutationObserver(function () { if (ready()) show(); });
@@ -65,7 +76,7 @@
     var target = doc.getElementById('points');
     var wait = placeholder(), holder = el('div', { hidden: true });
     target.replaceChildren(wait, holder);
-    whenReady(holder, wait);
+    whenReady(target, holder, wait);
     panel = root.LiquidityPanel.mount(holder, {
       engine: root.GIDDYS_SERVERS.points,
       app: APP,
