@@ -1,5 +1,8 @@
-/* Liquidity account chip: the signed-in person's picture in the header, first in .tools, on every page that has
-   <a class="account-chip" data-account-chip href="...">. Signed out it shows a person outline and its link opens sign-in.
+/* Liquidity account chip: where the signed-in person's picture shows on every page.
+   Desktop: <a class="account-chip" data-account-chip href="..."> first in the header's .tools, beside the links.
+   Phones (the header is full there): <a class="account-row" data-account-row href="..."> first in the menu sheet (picture
+   and name, or "Sign in"), and a small picture on the menu button's corner while signed in.
+   Signed out the chip shows a person outline; every one of them links to sign-in.
 
    It knows nothing about how sign-in works. Whatever sign-in the site uses (the accounts service today, his own server
    later, or the points panel on the Leaderboard page for now) calls
@@ -39,7 +42,37 @@
       chip.appendChild(img);
     }
   }
-  var paintAll = function () { Array.prototype.forEach.call(document.querySelectorAll('[data-account-chip]'), paint); };
+  // Menu sheet row: the same circle, then the name and "Your points", or "Sign in" with "Points and leaderboards"
+  function paintRow(row) {
+    var circle = document.createElement('span');
+    circle.className = 'account-chip';
+    paint(circle);
+    var words = document.createElement('span');
+    var b = document.createElement('b'), small = document.createElement('small');
+    b.textContent = current ? (String(current.name || '').trim() || 'My account') : 'Sign in';
+    small.textContent = current ? 'Your points and account' : 'Points and leaderboards';
+    words.append(b, small);
+    row.textContent = '';
+    row.append(circle, words);
+    circle.removeAttribute('aria-label'); circle.removeAttribute('title'); circle.setAttribute('aria-hidden', 'true');
+  }
+  // Menu button: a small copy of the picture on its corner while signed in (decoration; the button keeps its own label)
+  function paintBadge(btn) {
+    var old = btn.querySelector('.account-badge');
+    if (old) old.remove();
+    if (!current) return;
+    var badge = document.createElement('i');
+    badge.className = 'account-chip account-badge';
+    paint(badge);
+    badge.removeAttribute('aria-label'); badge.removeAttribute('title'); badge.setAttribute('aria-hidden', 'true');
+    btn.appendChild(badge);
+  }
+  var each = function (sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); };
+  var paintAll = function () {
+    each('[data-account-chip]', paint);
+    each('[data-account-row]', paintRow);
+    if (document.querySelector('[data-account-row]')) each('.menu-btn', paintBadge);
+  };
 
   root.LiquidityAccount = {
     set: function (a) {

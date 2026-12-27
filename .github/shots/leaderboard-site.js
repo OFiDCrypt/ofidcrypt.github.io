@@ -8,7 +8,7 @@ const report = (ok, text) => console.log(`${ok ? 'ok' : 'FAIL'} ${text}`);
 const rows = ['Bluebird', 'CometKid', 'Pip', 'StarGazer', 'Mylo fan', 'Rocket', 'Juniper', 'Nova'].map((name, i) => ({ rank: i + 1, name, value: 4200 - i * 410, isYou: false }));
 const engine = async (route) => {
   const u = route.request().url();
-  const body = /\/health/.test(u) ? { ok: true } : /\/v1\/leaderboards\//.test(u) ? { rows, you: null } : /\/v1\/apps/.test(u) ? { apps: [] } : {};
+  const body = /\/health/.test(u) ? { ok: true } : /\/v1\/leaderboards\//.test(u) ? { rows, you: null } : /\/v1\/apps/.test(u) ? { apps: [{ id: 'giddys-shop', name: 'Giddy\u2019s Shop' }, { id: 'blinko', name: 'Giddy\u2019s Blinko' }] } : {};
   await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
 };
 (async () => {
@@ -32,9 +32,16 @@ const engine = async (route) => {
         const { ctx, p } = await open(width, page, signedIn);
         const h = await head(p);
         const name = `${width}-${page.replace('.html', '')}-${signedIn ? 'in' : 'out'}`;
-        report(h.chip && h.chip.w === 36 && h.chip.h === 36, `${name}: chip 36px (${h.chip && h.chip.w}x${h.chip && h.chip.h}) ${h.label}${h.text ? ' "' + h.text + '"' : ''}`);
-        report(h.tools && h.tools.r <= h.vw && h.brand && h.brand.r <= h.tools.x, `${name}: header fits (brand ends ${h.brand && h.brand.r}, tools ${h.tools && h.tools.x}-${h.tools && h.tools.r} of ${h.vw})`);
+        report(h.chip && h.chip.w === 0, `${name}: header chip hidden on phones (${h.chip && h.chip.w}x${h.chip && h.chip.h}) ${h.label}${h.text ? ' "' + h.text + '"' : ''}`);
+        report(h.tools && h.tools.r <= h.vw && h.brand && h.brand.r < h.tools.x, `${name}: header fits (brand ends ${h.brand && h.brand.r}, tools ${h.tools && h.tools.x}-${h.tools && h.tools.r} of ${h.vw})`);
         await p.screenshot({ path: `${out}/${name}.png` });
+        const row = await p.evaluate(() => { const r = document.querySelector('[data-account-row]'); return r && r.textContent.trim(); });
+        const badge = await p.evaluate(() => !!document.querySelector('.menu-btn .account-badge'));
+        report(row && badge === signedIn, `${name}: menu row "${row}", badge on the menu button ${badge}`);
+        if (width === 390 && (page === 'shop.html' || page === 'leaderboard.html')) {
+          await p.click('.menu-btn'); await sleep(500);
+          await p.screenshot({ path: `${out}/${name}-menu.png` });
+        }
         if (page === 'leaderboard.html' && !signedIn) {
           const n = await p.evaluate(() => document.querySelectorAll('.lq-rows li').length);
           report(n === rows.length, `${name}: leaderboard rows ${n}`);
