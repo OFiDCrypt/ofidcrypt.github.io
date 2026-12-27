@@ -1,7 +1,9 @@
 /* The token drawer (liquidity/wallet/token-drawer.js). Its glass, edge and slide are the shared .tabs-drawer (liquidity/tabs.css). */
 .tdrawer { display: grid; gap: 16px; padding-bottom: 18px; }
 .tdrawer-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.tdrawer-coin { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+.tdrawer-coin { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; opacity: 0; transition: opacity .2s ease; }
+/* The coin fades in once its picture is ready, never pops in (token-drawer.js) */
+.tdrawer-coin.is-ready { opacity: 1; }
 .tdrawer-name h2 { font-size: 20px; line-height: 1.15; }
 .tdrawer-name p { margin-top: 2px; font-size: 13px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tdrawer-price { display: grid; justify-items: end; gap: 2px; font-variant-numeric: tabular-nums; }

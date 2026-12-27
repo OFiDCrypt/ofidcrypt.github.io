@@ -72,7 +72,14 @@ function open(card) {
   const d = ensure(), el = d.el;
   shownCard = card;
   const img = card.querySelector(".ttop img");
-  el.querySelector(".tdrawer-coin").src = img?.getAttribute("src") || "";
+  // The coin fades in once its picture is ready (token-drawer.css .is-ready), never pops in
+  const coin = el.querySelector(".tdrawer-coin"), src = img?.getAttribute("src") || "";
+  if (coin.getAttribute("src") !== src) {
+    coin.classList.remove("is-ready");
+    coin.onload = () => coin.classList.add("is-ready");
+    coin.src = src;
+  }
+  if (coin.complete && coin.naturalWidth) coin.classList.add("is-ready");
   el.querySelector("h2").textContent = card.querySelector(".ttop h3")?.textContent || "";
   el.querySelector(".tdrawer-name p").textContent = card.querySelector(".ttop p")?.textContent || "";
   fillNumbers(card, el);

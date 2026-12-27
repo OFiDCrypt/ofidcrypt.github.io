@@ -37,8 +37,10 @@
 .total-head { font-size: 22px; font-weight: 800; color: var(--ink); line-height: 1.2; padding-right: 76px; }
 /* The total (liquidity/wallet/balance-total.js): one row whose height never changes, whatever it shows */
 /* The row's height is fixed from the card's own text size, whatever it shows (flag and code, spinner, balance, or a long balance
-   that balance-total.js has made smaller), so the split and everything under it never move between signed in and out. */
-.amount { --amount-size: clamp(38px, 11vw, 52px); font-size: var(--amount-size); height: calc(var(--amount-size) * 1.15); display: flex; align-items: center;
+   that balance-total.js has made smaller), so the split and everything under it never move between signed in and out.
+   min-width: 0 keeps the row the card's width: without it a long balance widened the card's grid column, so balance-total.js
+   fit() measured no overflow and never made it smaller. */
+.amount { --amount-size: clamp(38px, 11vw, 52px); font-size: var(--amount-size); height: calc(var(--amount-size) * 1.15); display: flex; align-items: center; min-width: 0;
   font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .amount-in { display: inline-flex; align-items: center; }
 /* The flag always sits on the left and the code (CAD) on the right. With no wallet they are big and side by side; once a
@@ -86,8 +88,6 @@
 .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(0,0,0,0.25); border: 1px solid var(--line); justify-self: start; margin-top: 8px; }
 .seg button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--ink-soft); font: 600 14px/1 var(--font); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
-.connected { display: flex; align-items: center; gap: 8px; margin-top: 10px; font: 600 15px/1 var(--font); font-variant-numeric: tabular-nums; }
-.connected .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
 #shareWalletBtn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); cursor: pointer; }
 #shareWalletBtn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
 #shareWalletBtn i::before { content: "✓"; font-style: normal; color: var(--live); }
