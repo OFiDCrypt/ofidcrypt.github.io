@@ -131,7 +131,7 @@ const disconnectOld = (p) => p.evaluate(() => { document.getElementById('connect
     report(m.order && m.fits, `${width}px total: flag, balance, code in order and inside the card (balance ${m.size})`);
     for (const amount of ['$12,345.67', '$1,234,567.89', '$123,456,789.12']) {
       await total(p, 'value', amount); await sleep(300);
-      const big = await p.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const c = r('totalCurrency'), f = r('totalFlag'), v = r('totalValue'), card = r('walletTotalCard'); const row = r('totalAmount'); return { fits: c.right <= row.right + 0.5 && f.left >= row.left - 0.5 && Math.abs(f.top + f.height / 2 - (c.top + c.height / 2)) < 12, size: getComputedStyle(document.getElementById('totalAmount')).fontSize }; });
+      const big = await p.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const c = r('totalCurrency'), f = r('totalFlag'), v = r('totalValue'), card = r('walletTotalCard'); const row = r('totalAmount'), ve = document.getElementById('totalValue'), range = document.createRange(); range.selectNodeContents(ve); const t = range.getBoundingClientRect(); return { fits: c.right <= row.right + 0.5 && f.left >= row.left - 0.5 && t.right <= c.left + 0.5 && t.left >= f.right - 0.5 && range.getClientRects().length === 1 && Math.abs(f.top + f.height / 2 - (c.top + c.height / 2)) < 12, size: getComputedStyle(document.getElementById('totalAmount')).fontSize }; });
       report(big.fits, `${width}px ${amount} fits on one line (text ${big.size})`);
       if (amount.length > 12) await row().screenshot({ path: `${out}/${width}-total-very-large.png` });
     }

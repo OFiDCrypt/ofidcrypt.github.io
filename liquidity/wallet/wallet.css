@@ -42,7 +42,7 @@
    fit() measured no overflow and never made it smaller. */
 .amount { --amount-size: clamp(38px, 11vw, 52px); font-size: var(--amount-size); height: calc(var(--amount-size) * 1.15); display: flex; align-items: center; min-width: 0;
   font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.amount-in { display: inline-flex; align-items: center; }
+.amount-in { display: inline-flex; align-items: center; white-space: nowrap; }   /* one line: balance-total.js fit() shrinks a long balance */
 /* The flag always sits on the left and the code (CAD) on the right. With no wallet they are big and side by side; once a
    wallet connects they shrink and glide apart to make room for the spinner, then the balance, between them (the glide is
    balance-total.js glideApart). Madden, Dec 27, 2026. */
