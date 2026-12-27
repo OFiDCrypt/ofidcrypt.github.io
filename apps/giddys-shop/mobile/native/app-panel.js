@@ -5,7 +5,7 @@
  * differences in small, labelled modules):
  *   - leavesApp: a link that opens in the phone's browser gets a small arrow (the app's link rules, GiddysShopNative.route)
  *   - help: privacy policy, contact and account deletion under Help in Settings (Google Play: account deletion reachable in the app)
- *   - version and name: "Giddy's Shop 1.0.12" in the panel's footer (version.json, written into native/platform.js)
+ *   - version and name: "Giddy's Shop 1.0.13" in the panel's footer (version.json, written into native/platform.js)
  *   - blogBrand: the Read section opens on Giddy's posts
  *   - points: the app's one points session (native/points-session.js), which turns on the account options (Blinko's, Madden Dec 27)
  *   - pulse: what the Pulse box at the bottom of Settings checks (Signal, Giddy HQ = giddys.ca, Point Vault = the points engine,
