@@ -8,7 +8,8 @@
    send-transfer.js builds and checks the transfer; wallet.js wires this sheet to the page (createSendSheet).
    No libraries beyond the page's @solana/web3.js (passed in as web3). */
 
-import { NETWORKS, toRaw, fromRaw, groupAddress, readBalance, checkRecipient, buildTransfer, maxSolRaw, simulate, waitForConfirm } from './send-transfer.js';
+import { NETWORKS } from './network.js';
+import { toRaw, fromRaw, groupAddress, readBalance, checkRecipient, buildTransfer, maxSolRaw, simulate, waitForConfirm } from './send-transfer.js';
 
 const SOL_DECIMALS = 9;
 const sol = (lamports) => fromRaw(lamports, SOL_DECIMALS);
