@@ -68,8 +68,8 @@
       return true;
     }
 
-    // Guided bounce: each peg aims the ball about half a cup left or right of where it is, one row down, with a random strength, now and then
-    // a hop or a big kick, and spin that carries into the next hits. Below the last pegs it aims at the middle of its cup, so it lands where
+    // Guided bounce: each peg springs the ball up and aims it one or more half-cups left or right, one row down, with a random strength,
+    // momentum and spin that carry into the next hits. Below the last pegs it aims at the middle of its cup, so it lands where
     // the table said.
     const KD = -Math.log(DRAG) / DT;   // drag as a rate, to aim through it
     function fallTime(vy, dy) { return (-vy + Math.sqrt(Math.max(0, vy * vy + 2 * G * dy))) / G; }
@@ -78,14 +78,19 @@
       b.vx = Math.max(-max, Math.min(max, need * KD / (1 - Math.exp(-KD * t))));
     }
     function guide(b, nx) {
-      // like a real board, each peg sends the ball about half a cup left or right; which way leans toward the chosen cup only as much as
-      // the rows left require, so most bounces are close to a coin toss and the path differs every drop
-      const rowsLeft = Math.max(1, Math.round((L.lastPegY - b.y) / DY) + 1), half = L.pitch / 2, steps = (b.tx - b.x) / half;
-      const p = Math.abs(steps) >= rowsLeft - 1.5 ? (steps > 0 ? 1 : 0) : Math.max(0.04, Math.min(0.96, 0.5 + 0.5 * steps / rowsLeft + b.spin * 0.08));
+      // Build 114 (Tokin: "more of a spring ... a slight rebound", "slow down a little", width "should be wider"): each peg springs the ball up
+      // a little and sends it one to about four half-cups sideways, often carrying on the way it was going, so it can sweep across the board.
+      // Which way leans toward the chosen cup only as much as the rows left need; the step size keeps it able to get there.
+      const rowsLeft = Math.max(1, Math.round((L.lastPegY - b.y) / DY) + 1), half = L.pitch / 2, steps = (b.tx - b.x) / half, reach = rowsLeft * 3;
+      const keep = b.dir && rand() < 0.7 ? b.dir : 0;                                       // momentum: most of the time keep going the same way
+      const lean = Math.max(-1, Math.min(1, steps / Math.max(1, reach - 2)));
+      const p = Math.abs(steps) >= reach - 2 ? (steps > 0 ? 1 : 0) : Math.max(0.05, Math.min(0.95, 0.5 + 0.45 * lean + b.spin * 0.08 + keep * 0.3));
       const dir = rand() < p ? 1 : -1, wild = rand();
-      const step = Math.max(half, Math.abs(steps) > rowsLeft - 1 ? Math.abs(b.tx - b.x) / rowsLeft : 0) * (0.8 + 0.4 * rand()) * (wild > 0.9 ? 1.5 : 1);
-      b.vy = wild < 0.08 ? -35 - 30 * rand() : Math.abs(b.vy) * (0.15 + 0.3 * rand());   // most hits glance off and keep falling; now and then a hop
-      aim(b, b.x + dir * step, DY);
+      const size = 1 + 6 * Math.pow(rand(), 1.6) + (wild > 0.88 ? 1.2 : 0);                 // mostly 1-3 half-cups, now and then a long sweep
+      const step = Math.max(half * size, Math.abs(steps) >= reach - 2 ? Math.abs(b.tx - b.x) / rowsLeft : 0);
+      b.vy = -(25 + 30 * rand()) - (wild < 0.1 ? 40 : 0);                                     // a springy rebound off every peg, now and then a high one
+      aim(b, b.x + dir * step, DY, 260);
+      b.dir = dir;
       b.spin = Math.max(-1, Math.min(1, b.spin * 0.6 + dir * 0.5 * rand() - nx * 0.2));
     }
 

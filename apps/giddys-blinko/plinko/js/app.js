@@ -45,7 +45,7 @@
   }
 
   function frame(now) {
-    for (let i = 0; i < 4; i++) sim.step();   // the board runs at 2x (4 physics steps a frame), so a drop takes about 2.5 seconds
+    for (let i = 0; i < 6; i++) sim.step();   // 6 physics steps a frame: with the springier bounces (114) a drop takes about 3 seconds
     sim.balls.forEach(b => { if (b.cup && !b.paid) pay(b); });
     paint(now);
     canvas.classList.add('pk-ready');
