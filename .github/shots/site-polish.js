@@ -60,5 +60,16 @@ const json = (route, body, status = 200) => route.fulfill({ status, contentType:
   }
   await sleep(500);
   await p.screenshot({ path: `${out}/390-swap-open.png` });
+  // The same sheet at desktop width, and Ask Giddy's drawer beside it for the shared shape
+  const d = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, colorScheme: 'dark' });
+  const q = await d.newPage();
+  await q.goto(`${base}/wallet.html`, { waitUntil: 'load' }); await sleep(3000);
+  await q.evaluate(() => window.openSwap && window.openSwap('SOL', 'EXPB', { sell: true })); await sleep(800);
+  await q.screenshot({ path: `${out}/1280-swap-open.png` });
+  const sizes = await q.evaluate(() => { const r = document.querySelector('#swap-sheet .panel').getBoundingClientRect(); const cs = getComputedStyle(document.querySelector('#swap-sheet .panel')); return { w: Math.round(r.width), radius: cs.borderTopLeftRadius }; });
+  console.log('info desktop swap panel', JSON.stringify(sizes));
+  await p.evaluate(() => window.closeSwapSheet && window.closeSwapSheet()); await sleep(600);
+  const drawerBtn = await p.$('[aria-controls*="drawer"], .tabs-ask, [data-tab="ask"]');
+  if (drawerBtn) { await drawerBtn.click(); await sleep(700); await p.screenshot({ path: `${out}/390-ask-giddy-drawer.png` }); }
   await browser.close();
 })();
