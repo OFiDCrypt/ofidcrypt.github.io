@@ -1,0 +1,26 @@
+ok 360: two dots under the money boxes (2)
+ok 360: each money box is the row's full width
+ok 360: dot to currency row 18.0 px = currency row to address bar 18.0 px
+ok 360: nothing wider than the screen
+ok 360: tap the second dot -> Other money, its dot lit
+ok 360: flag on its pole to the right of the balance
+ok 360: CAD read out, not shown
+info 360: code box bottom 201.2, balance box bottom 205.0 (glyph bottoms: see 4-balance)
+ok 360: NGN flag on the pole (NGN read out)
+ok 360: flag inside the card with the long NGN balance
+ok 360: long NGN balance fits the card
+ok 360: back to no wallet
+ok 360: no flag with no wallet
+ok 412: two dots under the money boxes (2)
+ok 412: each money box is the row's full width
+ok 412: dot to currency row 18.0 px = currency row to address bar 18.0 px
+ok 412: nothing wider than the screen
+ok 412: tap the second dot -> Other money, its dot lit
+ok 412: flag on its pole to the right of the balance
+ok 412: CAD read out, not shown
+info 412: code box bottom 207.2, balance box bottom 210.2 (glyph bottoms: see 4-balance)
+ok 412: NGN flag on the pole (NGN read out)
+ok 412: flag inside the card with the long NGN balance
+ok 412: long NGN balance fits the card
+ok 412: back to no wallet
+ok 412: no flag with no wallet
