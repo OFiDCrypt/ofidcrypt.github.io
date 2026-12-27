@@ -26,8 +26,8 @@
   function draw(s) {
     $('on').checked = s.on;
     $('gstNumber').value = s.gstNumber || '';
-    $('rates').innerHTML = Object.keys(NAMES).map((code) => `<tr><td>${esc(NAMES[code])}</td><td>${HST.includes(code) ? 'HST' : 'GST'}</td>
-      <td class="num"><input class="admin-input admin-input-sm" data-code="${code}" inputmode="decimal" value="${esc(s.rates[code])}" aria-label="${esc(NAMES[code])} rate"></td></tr>`).join('');
+    $('rates').innerHTML = Object.keys(NAMES).map((code) => `<tr><td data-label="Province" class="admin-wide">${esc(NAMES[code])}</td><td data-label="Tax">${HST.includes(code) ? 'HST' : 'GST'}</td>
+      <td data-label="Rate %" class="num"><input class="admin-input admin-input-sm" data-code="${code}" inputmode="decimal" value="${esc(s.rates[code])}" aria-label="${esc(NAMES[code])} rate"></td></tr>`).join('');
     $('pstOn').checked = s.pst.bc.on;
     $('pstRate').value = s.pst.bc.rate;
     $('pstNumber').value = s.pst.bc.number || '';

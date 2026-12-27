@@ -19,6 +19,7 @@ function fakeDist() {
   const put = (rel, text) => { fs.mkdirSync(path.dirname(path.join(d, rel)), { recursive: true }); fs.writeFileSync(path.join(d, rel), text); };
   const real = (rel, fallback) => (fs.existsSync(path.join(REPO, rel)) ? fs.readFileSync(path.join(REPO, rel), 'utf8') : fallback);
   const nav = '<nav class="tabs" aria-label="Apps"><a href="https://shop.giddys.ca/">Shop</a><a href="https://wallet.giddys.ca/">Wallet</a><a href="https://giddys.ca/cashlinks.html">Cash Wheel</a></nav>';
+  put('blinko.html', real('blinko.html', '<!doctype html><html><head><style>.deck{}</style></head><body><section class="section" id="how"><img src="/assets/images/how.webp"></section><section class="section" id="cards"><img src="/assets/images/card.webp"></section><section id="get">store links</section></body></html>'));
   put('shop.html', real('shop.html', `<!doctype html><html><head><title>Shop</title></head><body><img src="/assets/images/a.webp">${nav}</body></html>`));
   put('wallet.html', '<!doctype html><html><head><title>Wallet</title></head><body></body></html>');
   put('callback.html', '<!doctype html><html><head></head><body></body></html>');
@@ -39,6 +40,8 @@ function fakeDist() {
   put('assets/wallet-abc123.js', '');
   put('assets/images/a.webp', 'x');
   put('assets/images/bg.webp', 'x');
+  put('media/giddys/collectibles/heroes/giddy.webp', 'x');   // a card on the Blinko page
+  put('assets/images/card.webp', 'x');
   put('assets/images/unused.webp', 'x');
   put('assets/videos/big.mp4', 'x');
   return d;
@@ -121,6 +124,31 @@ test('Points has the shop page\'s outline: header with the menu button (no cart)
   assert.match(html, /<nav class="tabs"[\s\S]*cashlinks\.html[\s\S]*?<\/nav>/);
   assert.doesNotMatch(html, /aria-current="page"/);
   assert.match(html, /\/liquidity\/core\.js/);
+});
+
+test('the Blinko tab: the website Blinko page\'s cards and how to play, its styles, the shop outline and a pinned Play button', () => {
+  ['android', 'ios'].forEach((platform) => {
+    const w = build(platform);
+    const html = fs.readFileSync(path.join(w, 'blinko.html'), 'utf8');
+    assert.ok(html.indexOf('id="cards"') > -1 && html.indexOf('id="cards"') < html.indexOf('id="how"'), `${platform}: cards, then how to play`);
+    assert.doesNotMatch(html, /id="get"|<!-- (shop|blinko):/, `${platform}: only the chosen sections, every place filled`);
+    assert.match(html, /<style>[\s\S]*\.deck/, `${platform}: the Blinko page's own styles`);
+    assert.match(html, /<a class="brand" href="\/blinko.html"[\s\S]*?Giddy's Blinko/);
+    assert.doesNotMatch(html.match(/<header[\s\S]*?<\/header>/)[0], /cartbtn/);
+    assert.match(html, /<main id="top" class="blinko-scroll">[\s\S]*<footer class="footer site-footer"[\s\S]*<\/main>\s*<div class="play-bar blinko-play">\s*(<!--[^>]*-->\s*)?<a class="btn btn-primary btn-lg" href="https:\/\/blinko.giddys.ca\/">Play Blinko<\/a>/);
+    assert.match(html, /<nav class="tabs"[\s\S]*<\/nav>\s*<\/body>/);
+    assert.ok(html.indexOf('/native/shop-native.js') < html.indexOf('</head>'));
+    assert.ok(has(w, 'media/giddys/collectibles/heroes/giddy.webp') || has(w, 'assets/images/card.webp'), `${platform}: the cards' pictures come along`);
+  });
+});
+
+test('the Blinko tab: the lower nav and giddys.ca/blinko open it in the app; Play Blinko still starts the game', () => {
+  const { route } = loadNative('android');
+  assert.deepStrictEqual(route('https://giddys.ca/blinko'), { inApp: '/blinko.html' });
+  assert.strictEqual(route('/blinko.html'), null, 'the app\'s own page: a plain link');
+  assert.deepStrictEqual(route('https://blinko.giddys.ca/'), { browser: 'https://blinko.giddys.ca/' }, 'the game, from Play Blinko');
+  const src = fs.readFileSync(path.join(MOBILE, 'native/shop-native.js'), 'utf8');
+  assert.match(src, /\.tabs a\[href\][\s\S]*blinko\\\.giddys\\\.ca[\s\S]*'\/blinko\.html'/, 'the lower nav game button points at the Blinko tab');
 });
 
 test('the test shop: Android gets test-shop.html (the shop page with the test store), Apple gets none', () => {

@@ -115,6 +115,8 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 [aria-expanded="false"] .chev { transform: rotate(-90deg); }
 /* wallet.js opens and closes a fold by its max-height */
 .fold { overflow: hidden; transition: max-height 300ms ease; }
+/* A list inside a group's fold (Kinnected tokens inside ONE KIN community): the group's own header, a little apart from the rows above */
+.subgroup { margin-top: 20px; }
 .chev { transform: none; }
 
 /* Big token cards (local currencies) */
@@ -447,6 +449,16 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .swap-pick { position: relative; display: block; min-width: 0; }
 .swap-pick select { color: transparent; }
 .swap-name { position: absolute; left: 0; right: 18px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--ink); font: 800 17px/1.2 var(--font); }
+/* Phones (under 480px): a smaller coin, tighter tiles and a narrower flip between them, so the names have room: eXPB, GIDDY,
+   USDC and the other short names show whole, and a long one has room to scroll its whole length (Madden, Dec 27) */
+@media (max-width: 479px) {
+  .swap-pair { gap: 4px; }
+  .swap-flip { width: 36px; }
+  .swap-token { gap: 8px; padding: 10px 8px 10px 10px; }
+  .swap-token img { width: 36px; height: 36px; }
+  .swap-token select { padding-right: 14px; background-size: 10px; }
+  .swap-name { right: 14px; }
+}
 /* Narrow phones (under 360px): a smaller coin, tighter tile and a slightly smaller name, so short names show whole and only
    long ones need the ticker (at 320px the tile left about one letter of room) */
 @media (max-width: 359px) {
@@ -465,6 +477,9 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .swap-flip svg { width: 28px; height: 28px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .swap-flip path { animation: swap-glow 2.4s ease-in-out infinite; }
 .swap-flip path + path { animation-delay: 1.2s; }
+/* A Sell button fixed the left side (swap-sheet.js): the pair can't be flipped while Show all is off */
+.swap-flip:disabled { opacity: 0.35; cursor: default; }
+.swap-flip:disabled path { animation: none; }
 @keyframes swap-glow {
   0%, 60%, 100% { filter: none; color: var(--brand-strong); }
   25% { filter: drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 9px var(--brand)); color: var(--accent); }
