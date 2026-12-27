@@ -18,6 +18,7 @@
             renderReceipt. */
 
 import '../../assets/js/site/servers.js';   // the site's server addresses (GIDDYS_SERVERS)
+import { fillReceipt } from './receipt.js';   // the receipt's rows, as text
 
 // ---------- settings ----------
 
@@ -176,38 +177,15 @@ export function kinnectedRedeemUrl(code) {
 
 /**
  * Fills `container` with the receipt rows (Amount, Model, Transaction) as text.
- * Rows: <div class="redeem-row"><span>label</span><span or a>value</span></div>.
+ * Rows: <div class="redeem-row"><span>label</span><span or a>value</span></div> (receipt.js).
  * @param {HTMLElement} container
  * @param {Awaited<ReturnType<typeof redeemToWallet>>} result  a successful result
  */
 export function renderReceipt(container, result) {
-  const row = (label, value) => {
-    const line = document.createElement('div');
-    line.className = 'redeem-row';
-    const name = document.createElement('span');
-    name.textContent = label;
-    line.append(name, value);
-    return line;
-  };
-  const text = (s) => {
-    const span = document.createElement('span');
-    span.textContent = s || '—';
-    return span;
-  };
-
-  let tx = text('');
-  if (result.solscanUrl) {
-    tx = document.createElement('a');
-    tx.href = result.solscanUrl;
-    tx.target = '_blank';
-    tx.rel = 'noopener';
-    tx.className = 'redeem-tx';
-    tx.textContent = `${result.signature.slice(0, 8)}…${result.signature.slice(-6)}`;
-  }
-
-  container.replaceChildren(
-    row('Amount', text([result.amount, result.token].filter(Boolean).join(' '))),
-    row('Model', text(result.model || 'escrow')),
-    row('Transaction', tx),
-  );
+  const tx = result.solscanUrl ? `${result.signature.slice(0, 8)}…${result.signature.slice(-6)}` : '';
+  fillReceipt(container, [
+    { label: 'Amount', value: [result.amount, result.token].filter(Boolean).join(' ') },
+    { label: 'Model', value: result.model || 'escrow' },
+    { label: 'Transaction', value: tx, href: result.solscanUrl || undefined, linkClass: 'redeem-tx' },
+  ], { rowClass: 'redeem-row' });
 }

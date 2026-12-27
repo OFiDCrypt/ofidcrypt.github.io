@@ -513,8 +513,8 @@
   <div class="wsheet" id="tx-success-modal" data-close="tx" role="dialog" aria-modal="true" aria-labelledby="txH">
     <div class="panel">
       <button class="grab" type="button" aria-label="Close"></button>
-      <h2 id="txH">Swap sent</h2>
-      <p class="lead" id="tx-router"></p>
+      <h2 id="txH">Swap done</h2>
+      <div class="details" id="tx-details"></div>
       <a class="btn" id="tx-solscan-link" href="#" target="_blank" rel="noopener">View on Solscan</a>
       <button class="btn btn-primary" type="button" onclick="closeTxSuccessModal()">Done</button>
     </div>
@@ -534,7 +534,7 @@
 
   <script src="https://unpkg.com/@solana/web3.js@1.95.8/lib/index.iife.min.js"></script>
   <!-- ?v= changes whenever swap-engine.js changes, so phones that kept the old copy (browsers keep it for 4 hours) load the new one -->
-  <script src="/assets/js/webapp/swap-engine.js?v=2026-12-27c"></script>
+  <script src="/assets/js/webapp/swap-engine.js?v=2026-12-27d"></script>
   <script type="module" src="/assets/js/webapp/wallet.js"></script>
   <script type="module" src="/liquidity/wallet/wallet-page.js?v=2026-12-27d"></script>
   <script src="/liquidity/core.js?v=2026-12-27c"></script>
