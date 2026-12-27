@@ -1,0 +1,41 @@
+# Pictures and checks for the app's Points page outline (side branch points-outline only; leave this file and
+# .github/shots/points-outline.js out when merging). Builds the site and the app's copy of its pages in this runner only,
+# from the app side branch shop-app-points-outline. Pushes pictures to a new branch points-outline-shots-<commit>. Publishes nothing.
+name: Points outline pictures
+on:
+  push:
+    branches: [points-outline]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Build the site and the app's copy of its pages
+        run: |
+          npm ci && npm run build
+          git fetch -q origin shop-app-points-outline && git checkout FETCH_HEAD -- apps/giddys-shop/mobile
+          cd apps/giddys-shop/mobile && SHOP_NO_CAP_RUNTIME=1 SHOP_SITE_DIST=../../../dist SHOP_WWW_OUT=/tmp/www node build-www.js --platform android
+      - name: Checks and pictures
+        run: |
+          (cd /tmp/www && python3 -m http.server 8139 >/tmp/www.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node .github/shots/points-outline.js http://localhost:8139 /tmp/shots | tee /tmp/r.txt
+          echo "::notice title=checks::$(grep -c '^ok' /tmp/r.txt) ok; $(grep -c '^FAIL' /tmp/r.txt) failed"
+      - name: Push them to points-outline-shots
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b points-outline-shots && cp /tmp/r.txt result.txt || true
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" points-outline-shots:points-outline-shots-${GITHUB_SHA::7}
