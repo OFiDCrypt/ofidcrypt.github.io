@@ -42,6 +42,9 @@ const json = (route, body, status = 200) => route.fulfill({ status, contentType:
   const p = await ctx.newPage();
   p.on('pageerror', (e) => console.log('pageerror', e.message));
   await p.goto(`${base}/wallet.html`, { waitUntil: 'load' }); await sleep(4000);
+  const quick = await p.evaluate(() => [...document.querySelectorAll('.quick button')].map((b) => b.textContent.trim()));
+  report(quick.length === 4 && !quick.some((t) => /claim/i.test(t)), `wallet top row: ${JSON.stringify(quick)}`);
+  const qb = await p.$('.quick'); if (qb) await qb.screenshot({ path: `${out}/390-wallet-top-row.png` });
   const frames = await p.evaluate(async () => {
     if (!window.openSwap) return null;
     window.openSwap('SOL', 'EXPB', { sell: true });
