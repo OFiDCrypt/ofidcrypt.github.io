@@ -90,13 +90,10 @@
     (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? doc.createTextNode(c) : c); });
     return n;
   }
-  // The "ask a parent" picture under the sign-in message (Madden, Dec 27): an original drawing with the real Giddy's logo on the
-  // child's shirt. Both fade in once loaded, never pop in.
-  function whisper() {
-    var fade = function (e) { e.target.classList.add('is-in'); };
-    return el('figure', { class: 'lb-whisper', 'aria-hidden': 'true' }, [
-      el('img', { src: '/liquidity/points/ask-a-parent.svg', alt: '', width: '320', height: '180', decoding: 'async', onload: fade }),
-      el('img', { class: 'lb-whisper-logo', src: '/brands/ofidcrypt/media/giddys-logo-512.png', alt: '', width: '64', height: '64', decoding: 'async', onload: fade }),
+  // The picture under the sign-in message (Madden, Dec 27: his own art of Giddy on the moon). It fades in once loaded, never pops in.
+  function signInArt() {
+    return el('figure', { class: 'lb-signin-art' }, [
+      el('img', { src: '/brands/ofidcrypt/media/giddy-on-the-moon.webp', alt: 'Giddy on the moon', width: '1080', height: '720', decoding: 'async', onload: function (e) { e.target.classList.add('is-in'); } }),
     ]);
   }
   function draw() {
@@ -113,7 +110,7 @@
       kids = [el('form', { class: 'lq-card', onsubmit: function (e) { e.preventDefault(); sendCode(email.value.trim()); } }, [
         el('h3', { text: 'Sign in' }),
         el('p', { class: 'lq-muted', text: 'Sign in with your email to keep your points and see where you stand. We send you a 6-digit code. Kids: ask a parent to use their email.' }),
-        whisper(),
+        signInArt(),
         email,
         el('button', { class: 'lq-btn lq-primary', type: 'submit', disabled: step.busy, text: 'Send code' }),
       ])];

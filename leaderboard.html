@@ -26,10 +26,9 @@
     .lb-signin { margin-bottom: 14px; --lq-bg: transparent; padding: 0; }   /* just its card, above the panel */
     .lb-signin:empty { display: none; }
     .lb-signin form { display: grid; gap: 10px; }
-    .lb-whisper { position: relative; margin: 2px 0 4px; max-width: 280px; justify-self: center; width: 100%; }
-    .lb-whisper img { display: block; width: 100%; height: auto; opacity: 0; transition: opacity .32s ease; }
-    .lb-whisper img.is-in { opacity: 1; }
-    .lb-whisper .lb-whisper-logo { position: absolute; left: 62.9%; top: 74%; width: 7%; transform: translate(-50%, -50%); border-radius: 50%; }   /* email box over its button, full width on phones */
+    .lb-signin-art { margin: 2px 0 4px; border-radius: 14px; overflow: hidden; aspect-ratio: 3 / 2; background: var(--surface); }
+    .lb-signin-art img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .32s ease; }
+    .lb-signin-art img.is-in { opacity: 1; }
     @media (min-width: 900px) {
       .lb { width: min(1000px, 100% - 48px); padding-block: 48px; }
       #points .lq-panel { max-width: none; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-auto-flow: row dense; gap: 14px 28px; align-items: start; }

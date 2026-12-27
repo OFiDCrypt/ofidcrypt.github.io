@@ -204,6 +204,9 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .media { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-strong); }
 .media video, .media img { display: block; width: 100%; height: auto; }
 .media-portrait { width: min(100%, 360px); margin-inline: auto; }
+/* Art that brings its own rounded corners (the tokens page's 2:1 address banners, corners 4.0 to 4.4% of the width): the frame
+   takes the smallest of those curves, so no corner is ever cut off at any width (Madden, Dec 27). */
+.media-own-corners { border-radius: 4% / 7.9%; background: none; }
 .media-wide { max-width: 900px; }
 .media + .grid { margin-top: 18px; }
 .shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 520px; }
