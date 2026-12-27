@@ -83,7 +83,8 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
     const info = (title, text, tone = '') => `<div class="dev ${tone}"><b>${esc(title)}</b>${text ? esc(text) : ''}</div>`;
     const msgBox = () => (s.msg ? info(s.msg.title, s.msg.text, s.msg.tone) : '');
     const demoBox = () => (demo ? info('Demo checkout', 'Nothing is charged and no wallet is used. The real shop uses the same steps.') : '');
-    const testBox = () => (testShop ? info('Test shop: no real money', 'Cards are Square test cards and tokens are Solana devnet tokens. Nothing is charged or shipped.')
+    // The test checkout's note: the store's own words (the shop's Demo checkout has its own), else the test shop's
+    const testBox = () => (testShop ? info(co.testNote?.title || 'Test shop: no real money', co.testNote?.text || 'Cards are Square test cards and tokens are Solana devnet tokens. Nothing is charged or shipped.')
         : testCode ? info('Owner test mode', 'Checkout is open in this tab only, for the hidden test item.') : '');
     // Where a token payment can be seen on Solana (the test shop's go to devnet's explorer)
     const explorerUrl = (sig) => co.explorer + sig + (co.explorerQuery || '');

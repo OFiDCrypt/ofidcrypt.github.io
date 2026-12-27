@@ -4,6 +4,8 @@
 //   api     the test shop's routes on the order server, plus the shared order status and card routes
 //   wallet  the site's wallet module, sending on devnet
 //   loadShop(base)  the test shop's switch and its products, which the owner edits at admin.giddys.ca/test-shop
+// createApi(base, store, { catalog }): catalog 'shop' has the server price the shop's own products (the shop's Demo checkout);
+// without it, the test shop's own test products.
 
 import { createCaller, createWallet as createLiveWallet, cardAdapters } from './checkout-live.js';
 
@@ -13,9 +15,9 @@ const DEVNET = 'solana:devnet';
 /** { on, products: [{ id, title, kind, price, desc, image }], tokens: [{ sym, label, mint }] } from the server */
 export const loadShop = (base) => createCaller(base)('/api/test-shop');
 
-export function createApi(base) {
+export function createApi(base, _store, { catalog } = {}) {
     const call = createCaller(base);
-    const post = (path, body) => call(path, { method: 'POST', body: JSON.stringify(body) });
+    const post = (path, body) => call(path, { method: 'POST', body: JSON.stringify(catalog ? { ...body, catalog } : body) });
     return {
         // The test shop takes devnet SOL and USDC, in one group
         async tokens() {
