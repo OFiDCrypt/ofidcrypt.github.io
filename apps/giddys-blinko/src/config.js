@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 110;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 111;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -195,6 +195,9 @@
         common:   { order: 0, label: 'Common',   held: false, frame: { color: 0xffffff, lw: 1.5 }, tag: 'COMMON',     color: '#ffffff', stroke: '#2a3140', pts: '#ffffff', slam: { size: 22, from: 70,  shake: 0,     dropMs: 170 }, tagSize: 13, scale: 1,    hold: 1100, aura: null,      auraAlpha: 0,    sparkles: 0,  sparkleColor: null,     confetti: 0,  suspenseMs: 0 },
         uncommon: { order: 1, label: 'Uncommon', held: true,  frame: { color: 0xc4dcf5, lw: 2.5 }, tag: 'UNCOMMON',   color: '#cfe4ff', stroke: '#1c3552', pts: '#cfe4ff', slam: { size: 32, from: 120, shake: 0.004, dropMs: 150 }, tagSize: 16, scale: 1.2,  hold: 1500, aura: 0xa9cdf2,  auraAlpha: 0.55, sparkles: 10, sparkleColor: 0xdcecff, confetti: 0,  suspenseMs: 650 },
         rare:     { order: 2, label: 'Rare',     held: true,  frame: { color: 0xf5c542, lw: 2.5 }, tag: '\u2605 RARE! \u2605', color: '#ffd23a', stroke: '#6b3a00', pts: '#ffd23a', slam: { size: 46, from: 190, shake: 0.011, dropMs: 130 }, tagSize: 22, scale: 1.55, hold: 2600, aura: 'rainbow', auraAlpha: 0.9,  sparkles: 26, sparkleColor: null,     confetti: 60, suspenseMs: 1100 },
+        // Epic and Legendary (Dec 27, build 111): used only by the Bouncy emote cards' looks-only page for now. No card in `kinds` has them, so chests drop as before.
+        epic:      { order: 3, label: 'Epic',      held: true, frame: { color: 0xb583ff, lw: 2.5 }, tag: '\u2605 EPIC! \u2605', color: '#c08cff', stroke: '#2a0a4e', pts: '#c08cff', slam: { size: 50, from: 200, shake: 0.012, dropMs: 125 }, tagSize: 23, scale: 1.6, hold: 2800, aura: 0xb583ff, auraAlpha: 0.9, sparkles: 30, sparkleColor: 0xd9b8ff, confetti: 70, suspenseMs: 1200 },
+        legendary: { order: 4, label: 'Legendary', held: true, frame: { color: 0xffc23d, lw: 3 },   tag: '\u2605 LEGENDARY! \u2605', color: '#ffc85a', stroke: '#5a3000', pts: '#ffc85a', slam: { size: 54, from: 210, shake: 0.014, dropMs: 120 }, tagSize: 24, scale: 1.7, hold: 3200, aura: 'rainbow', auraAlpha: 1, sparkles: 40, sparkleColor: 0xfff0b8, confetti: 90, suspenseMs: 1400 },
       },
       // The collections the cards belong to, in the order the collection drawer shows them (one page each, swipe to turn).
       // Same ids as the points engine catalog's `collection` field. A new series = a row here plus its cards in `kinds`.
@@ -221,6 +224,24 @@
       walletKinds: [
         { id: 'golden-giddy', collection: 'originals', name: 'Golden Giddy', slot: 'cardGoldenGiddy', rarity: 'rare', holoY: 888, wallet: true, frame: 'gold', ticker: '$GGIDDY', underImage: 'assets/cards/originals/golden-giddy-under.webp' },
       ],
+      // Bouncy emote cards (Tokin, Dec 27: "Looks only for now"). A first look at Series 1 in the card book: six of the hundred, shown face up and
+      // marked "Coming soon". They are not in `kinds`, so chests never drop them, they are not counted in CARDS and nothing about them reaches
+      // the points engine. view/emotePage.js draws the page; `enabled: false` hides it. Art: assets/cards/emotes/ (full) and assets/cards/small/emotes/.
+      emotes: {
+        enabled: true,
+        collection: { id: 'bouncy', name: 'Bouncy emotes' },
+        series: 'S1', total: 100,
+        // tile label colours, matching the cards' own rarity borders (silver, green, blue, purple, gold)
+        colors: { common: '#d9dce6', uncommon: '#82de96', rare: '#78beff', epic: '#c08cff', legendary: '#ffcd5a' },
+        kinds: [
+          { id: 'emote-0001', num: 1, name: 'Bouncy Happy', slot: 'cardEmote0001', rarity: 'common', material: 'Rubber', emotion: 'Happy', holoY: 888 },
+          { id: 'emote-0002', num: 2, name: 'Bouncy Shocked', slot: 'cardEmote0002', rarity: 'uncommon', material: 'Jelly', emotion: 'Shocked', holoY: 888 },
+          { id: 'emote-0003', num: 3, name: 'Bouncy Laughing', slot: 'cardEmote0003', rarity: 'rare', material: 'Glitter', emotion: 'Laughing', holoY: 888 },
+          { id: 'emote-0007', num: 7, name: 'Bouncy Grumpy', slot: 'cardEmote0007', rarity: 'rare', material: 'Neon', emotion: 'Grumpy', holoY: 888 },
+          { id: 'emote-0005', num: 5, name: 'Bouncy Cool', slot: 'cardEmote0005', rarity: 'epic', material: 'Chrome', emotion: 'Cool', holoY: 888 },
+          { id: 'emote-0006', num: 6, name: 'Bouncy Cheeky', slot: 'cardEmote0006', rarity: 'legendary', material: 'Galaxy', emotion: 'Cheeky', holoY: 888 },
+        ],
+      },
     },
 
     // The player on the home screen until real accounts exist: this picture and name (a host that passes a profile name keeps its own name).
@@ -408,6 +429,12 @@
     cardHeroGrampa: 'assets/cards/heroes/grampa.webp',
     cardHeroTokin: 'assets/cards/heroes/tokin.webp',
     cardGoldenGiddy: 'assets/cards/originals/golden-giddy.webp',
+    cardEmote0001: 'assets/cards/emotes/em-0001.webp',
+    cardEmote0002: 'assets/cards/emotes/em-0002.webp',
+    cardEmote0003: 'assets/cards/emotes/em-0003.webp',
+    cardEmote0007: 'assets/cards/emotes/em-0007.webp',
+    cardEmote0005: 'assets/cards/emotes/em-0005.webp',
+    cardEmote0006: 'assets/cards/emotes/em-0006.webp',
     cardBack: 'assets/cards/back.webp',
     sheep: 'assets/sheep/sheep.webp',
     ironSheep: 'assets/sheep/iron_sheep.webp',
@@ -427,6 +454,7 @@
   })();
   GB.CONFIG.card.kinds.forEach(k => { k.points = k.power + k.defense; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
   (GB.CONFIG.card.walletKinds || []).forEach(k => { k.points = 0; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
+  ((GB.CONFIG.card.emotes && GB.CONFIG.card.emotes.kinds) || []).forEach(k => { k.points = 0; k.emote = true; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
 
   // The theme store's ids. storeId: a tile's id (its own `theme`, else collection/item). The app looks by id and back: 'blinko/legacy' is
   // Blinko's own look ('legacy'), 'trip-sheet/liquidity' is Trip Sheet's ('liquidity'). lookOf(id) is null for anything that is not an app look.
