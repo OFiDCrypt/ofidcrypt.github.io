@@ -97,6 +97,8 @@ html[data-header="account"] .header .account-chip > img { inset: 3px auto auto 3
 html[data-header="account"] .header .account-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; color: inherit; }
 /* ...and on phones the header buttons are their icons (and the cart's count), with "My wallet" and "My cart" still read out (aria-label) */
 html[data-header="account"] .header .wrap { gap: 12px; }
+html[data-header="account"] .header .tool-btn, html[data-header="account"] .header .tool-btn svg { flex: none; }   /* buttons keep their size; the name gives way */
+@media (max-width: 380px) { html[data-header="account"] .header .brand { font-size: 16px; } }   /* small phones: the name fits beside Wallet and Cart */
 html[data-header="account"][data-header-tight] .header .brand { font-size: 0; gap: 0; }   /* no room: the logo alone (liquidity/header-tools.js) */
 @media (max-width: 560px) { html[data-header="account"] .header .tool-btn { font-size: 0; gap: 6px; padding: 0 12px; } html[data-header="account"] .header .tool-btn .count { font-size: 13px; } }
 /* Side panel on (html[data-side-panel], liquidity/core.js section 5, liquidity/side-panel/): the brand logo opens the panel and the

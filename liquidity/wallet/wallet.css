@@ -9,6 +9,7 @@
   display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; cursor: pointer;
   background: var(--surface); border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font: 600 14px/1 var(--font);
 }
+html[data-header="account"] .acct-wrap { flex: none; }
 html[data-header="account"] .acct { white-space: nowrap; }   /* the app's header: one line; the brand's name gives way instead */
 .acct i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-muted); }
 .acct[class*="emerald"] i { background: var(--live); }
