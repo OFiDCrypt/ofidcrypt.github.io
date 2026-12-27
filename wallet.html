@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="/liquidity/core.css">
   <link rel="stylesheet" href="/liquidity/tabs.css">
   <link rel="stylesheet" href="/liquidity/wallet/wallet.css">
+  <link rel="stylesheet" href="/liquidity/wallet/address-pill.css">
   <script src="/assets/js/site/servers.js"></script>
   <script>
     // Swap server address (from assets/js/site/servers.js), local server as the fallback for development.
@@ -149,12 +150,14 @@
             <video class="cur-ball" id="currencyBall" src="/brands/ofidcrypt/media/bouncy-ball.mp4" muted loop playsinline preload="auto" aria-hidden="true" hidden></video>
           </div>
         </div>
-        <div class="connected hidden" id="connectedStatus">
-          <span class="dot"></span><span id="connectedAddress"></span>
+        <!-- Get started, and the wallet address in the same spot once a wallet is connected (liquidity/wallet/address-pill.js):
+             the button turns into a clear pill with the address centred, the live dot on its left and Share on its right -->
+        <div class="addr-pill" id="getStartedContainer" data-state="start">
+          <button class="btn btn-primary addr-pill-btn" type="button" id="getStartedBtn" aria-label="Get started"><span class="addr-pill-label">Get started</span><span class="addr-pill-address" id="connectedAddress"></span></button>
+          <span class="addr-pill-dot" aria-hidden="true"></span>
           <button type="button" id="shareWalletBtn" title="Share wallet address" aria-label="Share wallet address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
-          <div id="status-actions"></div>
+          <div id="status-actions" hidden></div>
         </div>
-        <div id="getStartedContainer"><button class="btn btn-primary" type="button" id="getStartedBtn">Get started</button></div>
       </section>
 
       <div class="quick">

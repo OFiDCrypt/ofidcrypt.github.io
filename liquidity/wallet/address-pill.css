@@ -1,0 +1,71 @@
+/* liquidity/wallet/address-pill.css
+   The balance card's Get started button and the wallet address that takes its place (liquidity/wallet/address-pill.js).
+   data-state="start": the brand button. data-state="address": a nearly clear glass pill with the address in the exact
+   centre, the live dot on the left edge and Share on the right edge (both placed over the pill, so they never push
+   the address off centre). The is-* classes are the steps of the change between the two; the timings match TIMING
+   in address-pill.js. Motion is skipped when the phone asks for less (also liquidity/core.css). */
+
+.addr-pill { position: relative; margin-top: 12px; }
+.addr-pill-btn { position: relative; width: 100%; overflow: hidden;
+  transition: background-color 360ms ease, border-color 360ms ease, box-shadow 360ms ease, color 360ms ease, transform 200ms ease; }
+
+/* The two faces share one spot: each is laid over the button's centre */
+.addr-pill-label, .addr-pill-address { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; pointer-events: none; }
+.addr-pill-address { font: 600 16px/1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; color: var(--ink); }
+/* The button keeps its height with no text of its own in the flow */
+.addr-pill-btn::before { content: "\00a0"; }
+
+/* Edges of the address pill: the live dot and Share */
+.addr-pill-dot { position: absolute; left: 16px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--live);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--live) 60%, transparent); opacity: 0; transform: scale(0.4); pointer-events: none;
+  transition: opacity 220ms ease, transform 260ms cubic-bezier(.3, 1.5, .6, 1); }
+.addr-pill #shareWalletBtn { position: absolute; right: 5px; top: 50%; margin-top: -18px; opacity: 0; visibility: hidden;
+  background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.08); transition: opacity 220ms ease, visibility 0s linear 220ms; }
+
+/* ---------- start: Get started ---------- */
+.addr-pill[data-state="start"] .addr-pill-address { opacity: 0; }
+
+/* ---------- address: the glass pill ---------- */
+.addr-pill[data-state="address"] .addr-pill-btn {
+  background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.07); color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
+.addr-pill[data-state="address"] .addr-pill-btn:hover { background: rgba(255, 255, 255, 0.09); }
+.addr-pill[data-state="address"] .addr-pill-label { opacity: 0; }
+.addr-pill[data-state="address"] .addr-pill-dot { opacity: 1; transform: none; transition-delay: 120ms; }
+.addr-pill[data-state="address"] #shareWalletBtn { opacity: 1; visibility: visible; transition: opacity 260ms ease 160ms, visibility 0s; }
+
+/* ---------- connecting ---------- */
+/* The button clears to glass as "Get started" is sucked into its middle and fades */
+.addr-pill.is-clearing .addr-pill-btn { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.07); }
+.addr-pill.is-clearing .addr-pill-label { animation: addr-suck-in 240ms cubic-bezier(.55, 0, .75, .2) forwards; }
+@keyframes addr-suck-in {
+  to { opacity: 0; transform: scale(0.55); letter-spacing: -0.12em; filter: blur(3px); }
+}
+/* The address types in: each letter appears in turn and drops a few pixels into place */
+.addr-pill.is-typing .addr-pill-ch { display: inline-block; opacity: 0; animation: addr-drop 200ms cubic-bezier(.2, .9, .3, 1.25) forwards; animation-delay: calc(var(--i) * 32ms); }
+@keyframes addr-drop {
+  from { opacity: 0; transform: translateY(-7px); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- disconnecting ---------- */
+/* The address switches off like an old TV: squashed to a bright line, then to a dot, then gone */
+.addr-pill.is-switching-off .addr-pill-address { animation: addr-tv-off 340ms cubic-bezier(.6, 0, .4, 1) forwards; }
+@keyframes addr-tv-off {
+  0% { transform: none; opacity: 1; filter: none; }
+  45% { transform: scale(1.04, 0.06); opacity: 1; filter: brightness(2.2); }
+  80% { transform: scale(0.02, 0.06); opacity: 0.9; filter: brightness(3); }
+  100% { transform: scale(0, 0); opacity: 0; }
+}
+.addr-pill.is-switching-off .addr-pill-dot, .addr-pill.is-switching-off #shareWalletBtn { opacity: 0; transition-delay: 0s; }
+/* The brand button and "Get started" fade back in, from a touch smaller */
+.addr-pill.is-returning .addr-pill-label { animation: addr-label-in 260ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes addr-label-in {
+  from { opacity: 0; transform: scale(0.94); filter: blur(2px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .addr-pill-btn, .addr-pill-dot, .addr-pill #shareWalletBtn { transition: none; }
+}

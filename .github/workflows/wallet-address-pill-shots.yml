@@ -1,0 +1,47 @@
+# Videos and pictures of the wallet's Get started <-> address change (side branch wallet-address-morph only).
+# Pushes them to the branch wallet-address-morph-shots. Nothing here builds or publishes the site.
+name: Wallet address pill videos
+on:
+  push:
+    branches: [wallet-address-morph]
+    paths: ['liquidity/wallet/address-pill.*', 'wallet.html', 'assets/js/webapp/wallet.js', '.github/shots/wallet-address-pill.js', '.github/workflows/wallet-address-pill-shots.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: redesign
+          path: before
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright, Chromium and ffmpeg
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Videos and pictures
+        run: |
+          (python3 -m http.server 8137 >/tmp/after.log 2>&1 &)
+          (cd before && python3 -m http.server 8138 >/tmp/before.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node .github/shots/wallet-address-pill.js http://localhost:8137 http://localhost:8138 /tmp/shots | tee /tmp/r.txt
+          cd /tmp/shots
+          for n in after before; do ffmpeg -loglevel error -y -i raw-$n/*.webm -c:v libx264 -pix_fmt yuv420p -movflags +faststart -vf "scale=780:-2" $n.mp4; done
+          ffmpeg -loglevel error -y -i after.mp4 -filter:v "setpts=2.5*PTS" -c:v libx264 -pix_fmt yuv420p -movflags +faststart after-slow.mp4
+          ffmpeg -loglevel error -y -i before.mp4 -i after.mp4 -filter_complex "[0:v][1:v]hstack=inputs=2" -c:v libx264 -pix_fmt yuv420p -movflags +faststart before-and-after.mp4
+          rm -rf raw-*
+          echo "::notice title=checks::$(grep -c '^ok' /tmp/r.txt) ok; $(grep -c '^FAIL' /tmp/r.txt) failed"
+      - name: Push them to wallet-address-morph-shots
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b wallet-address-morph-shots && cp /tmp/r.txt result.txt || true
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Videos for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" wallet-address-morph-shots

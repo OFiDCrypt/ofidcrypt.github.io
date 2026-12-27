@@ -1,0 +1,73 @@
+// Videos and pictures of the wallet's Get started button turning into the wallet address and back
+// (liquidity/wallet/address-pill.js), next to the page before the change. Side branch wallet-address-morph only.
+// Run by .github/workflows/wallet-address-pill-shots.yml:  node wallet-address-pill.js <after url> <before url> <out dir>
+// No wallet is connected: the script calls the page's own module (the same one wallet.js uses) with a made-up address.
+const { chromium } = require('playwright');
+const [after, before, out] = process.argv.slice(2);
+const ADDRESS = '7xKXtg...9vQp';   // what wallet.js shows for a connected wallet (first 6, ..., last 4); made up
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function page(browser, base, { video, width = 390, height = 844, reduced = false } = {}) {
+  const ctx = await browser.newContext({
+    viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: reduced ? 'reduce' : 'no-preference',
+    ...(video ? { recordVideo: { dir: video, size: { width, height } } } : {}),
+  });
+  const p = await ctx.newPage();
+  await p.goto(base + '/wallet.html', { waitUntil: 'load' });
+  await sleep(2500);
+  await p.evaluate(() => { const b = document.getElementById('getStartedContainer'); window.scrollTo(0, b.getBoundingClientRect().top + scrollY - innerHeight * 0.45); });
+  await sleep(600);
+  return { ctx, p };
+}
+const connectNew = (p) => p.evaluate(async (a) => (await import('/liquidity/wallet/address-pill.js')).showWalletAddress(a), ADDRESS);
+const disconnectNew = (p) => p.evaluate(async () => (await import('/liquidity/wallet/address-pill.js')).showGetStarted());
+// The page before: the address row appears under the card and Get started disappears at once
+const connectOld = (p) => p.evaluate((a) => { document.getElementById('connectedStatus').classList.remove('hidden'); document.getElementById('connectedAddress').innerText = a; document.getElementById('getStartedContainer').classList.add('hidden'); }, ADDRESS);
+const disconnectOld = (p) => p.evaluate(() => { document.getElementById('connectedStatus').classList.add('hidden'); document.getElementById('connectedAddress').innerText = ''; document.getElementById('getStartedContainer').classList.remove('hidden'); });
+
+(async () => {
+  const browser = await chromium.launch();
+  const report = (ok, what) => console.log(`${ok ? 'ok' : 'FAIL'} ${what}`);
+
+  // Videos: sign in, a pause, sign out, a pause, twice
+  for (const [name, base, on, off] of [['after', after, connectNew, disconnectNew], ['before', before, connectOld, disconnectOld]]) {
+    const { ctx, p } = await page(browser, base, { video: `${out}/raw-${name}` });
+    for (let i = 0; i < 2; i++) { await sleep(900); await on(p); await sleep(1600); await off(p); await sleep(900); }
+    await ctx.close();
+  }
+
+  // Pictures of the new one: start, mid-change, address (centre check), at 390 and 320 px
+  for (const width of [390, 320]) {
+    const { ctx, p } = await page(browser, after, { width });
+    const box = () => p.locator('#getStartedContainer');
+    const card = () => p.locator('#walletTotalCard');
+    await card().screenshot({ path: `${out}/${width}-1-get-started.png` });
+    connectNew(p);
+    await sleep(170); await box().screenshot({ path: `${out}/${width}-2-sucked-in.png`, animations: 'allow' });
+    await sleep(200); await box().screenshot({ path: `${out}/${width}-3-typing.png`, animations: 'allow' });
+    await sleep(900); await card().screenshot({ path: `${out}/${width}-4-address.png` });
+    // The address's middle against the button's middle
+    const d = await p.evaluate(() => {
+      const b = document.getElementById('getStartedBtn').getBoundingClientRect();
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('connectedAddress')); const t = r.getBoundingClientRect();
+      return { dx: (t.left + t.width / 2) - (b.left + b.width / 2), dy: (t.top + t.height / 2) - (b.top + b.height / 2), text: document.getElementById('connectedAddress').textContent };
+    });
+    report(Math.abs(d.dx) < 1 && Math.abs(d.dy) < 2 && d.text === ADDRESS, `${width}px address centred (dx ${d.dx.toFixed(2)}, dy ${d.dy.toFixed(2)}) and plain text "${d.text}"`);
+    disconnectNew(p);
+    await sleep(170); await box().screenshot({ path: `${out}/${width}-5-switching-off.png`, animations: 'allow' });
+    await sleep(700); await card().screenshot({ path: `${out}/${width}-6-get-started-again.png` });
+    const back = await p.evaluate(() => document.getElementById('getStartedContainer').dataset.state + '|' + document.getElementById('connectedAddress').textContent);
+    report(back === 'start|', `${width}px back to Get started (${back})`);
+    await ctx.close();
+  }
+
+  // Less motion: the change is instant
+  {
+    const { ctx, p } = await page(browser, after, { reduced: true });
+    await connectNew(p);
+    const s = await p.evaluate(() => document.getElementById('getStartedContainer').dataset.state + '|' + document.getElementById('connectedAddress').textContent);
+    report(s === `address|${ADDRESS}`, `reduced motion: address shown at once (${s})`);
+    await ctx.close();
+  }
+  await browser.close();
+})().catch((e) => { console.log('FAIL ' + e.message); process.exit(1); });
