@@ -125,6 +125,10 @@ const disconnectOld = (p) => p.evaluate(() => { document.getElementById('connect
     report(big, `${width}px a longer balance ($12,345.67) still fits`);
     await total(p, 'value', BALANCE); await sleep(300);
     await p.locator('.split').screenshot({ path: `${out}/${width}-split-coins.png` });
+    await p.evaluate(async () => (await import('/liquidity/wallet/balance-total.js')).showSplit({ EXPB: '$1,234.56', GIDDY: '$87.20', SOL: '$12.00', USDC: '$5.00' }));
+    await p.locator('.split').screenshot({ path: `${out}/${width}-split-coins-long.png` });
+    const clash = await p.evaluate(() => [...document.querySelectorAll('.split-col p')].some((row) => { const n = row.querySelector('span').getBoundingClientRect(), b = row.querySelector('b').getBoundingClientRect(); return Math.abs(n.top - b.top) < 4 && n.right > b.left - 4; }));
+    report(!clash, `${width}px split: no amount runs into its name`);
     const label = await p.evaluate(() => document.querySelector('.split-col h3').innerText);
     report(label === 'GIDDY MONEY', `${width}px split label reads ${label}`);
     await total(p, 'empty'); await sleep(800); await row().screenshot({ path: `${out}/${width}-total-4-empty-again.png` });
