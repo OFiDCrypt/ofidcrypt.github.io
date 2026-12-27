@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Giddy's Blinko | Free tap-and-drop game from Giddy's</title>
-  <meta name="claude:search" content="The Giddy's Blinko landing page on giddys.ca: a free tap-and-drop game from Giddy's. A real home screen shot, how to play, the ball and coins and their points, the three friends (Giddy open, Buster and Rex unlock with Giddy's points), the Hero and Challenger holo cards on one frame, the theme store (app look and card backs), saving progress with an email code, the leaderboard, Ask Giddy, Dark, Light and Lite mode, the Android app on Google Play internal testing with a way to ask to join, and iPhone steps to add the web game to the Home Screen. Dark purple space theme.">
+  <meta name="claude:search" content="The Giddy's Blinko landing page on giddys.ca: a free tap-and-drop game from Giddy's. A real home screen shot, how to play, the ball and coins and their points, the three friends (Giddy open, Buster and Rex unlock with Giddy's points), the Hero and Challenger holo cards on one frame, a Coming soon first look at 8 of the 100 Series 1 Bouncy emote cards, the theme store (app look and card backs), saving progress with an email code, the leaderboard, Ask Giddy, Dark, Light and Lite mode, the Android app on Google Play internal testing with a way to ask to join, and iPhone steps to add the web game to the Home Screen. Dark purple space theme.">
   <meta name="description" content="Giddy's Blinko is a free tap-and-drop game from Giddy's. Drop balls past spinning bars and spikes, catch 30 and collect the holo cards. Play in your browser, add it to your iPhone's Home Screen, or join the Android test on Google Play.">
   <meta name="theme-color" content="#0b0616">
   <link rel="canonical" href="https://giddys.ca/blinko">
@@ -56,6 +56,17 @@
     @media (max-width: 899px) { .shelf.backs-row { cursor: auto; } .backs-row + .row-dots { display: none; } }   /* phones and narrow windows: a plain grid, nothing to drag */
     .backs-row + .row-dots + .note { margin-top: 10px; }
     .card h3 + p { margin-top: 6px; color: var(--ink-soft); }
+    /* Coming soon: Series 1 Bouncy emote cards. One sideways row that snaps, with dots, mouse drag and soft edges
+       (liquidity/drag-scroll.js, the same row as the card backs and the Cards page Originals): about two cards at a time on phones, four on desktop. */
+    .emotes { margin-top: 34px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); padding: 18px 14px 12px; display: grid; gap: 8px; }
+    .emotes h3 { font-size: 20px; }
+    .emotes > p { color: var(--ink-soft); max-width: 620px; }
+    .emote-row { --gap: 10px; display: flex; gap: var(--gap); margin-top: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .emote-row::-webkit-scrollbar { display: none; }
+    .emote-row > img { flex: 0 0 calc((100% - var(--gap)) / 2.2); min-width: 0; height: auto; border-radius: 10px; scroll-snap-align: start; }
+    .emote-row:focus-visible { outline: 2px solid var(--soon); outline-offset: 4px; border-radius: 12px; }
+    @media (min-width: 640px) { .emote-row > img { flex-basis: calc((100% - 2 * var(--gap)) / 3); } }
+    @media (min-width: 900px) { .emotes { padding: 24px 22px 14px; } .emote-row { --gap: 16px; } .emote-row > img { flex-basis: calc((100% - 3 * var(--gap)) / 4); } }
     /* Get it on your phone */
     .phone ol { margin: 12px 0 0; padding-left: 22px; display: grid; gap: 6px; color: var(--ink-soft); }
     .phone .actions { margin-top: 16px; }
@@ -243,6 +254,22 @@
         <div class="actions reveal">
           <a class="btn" href="https://giddys.ca/collectibles">Check them out</a>
         </div>
+        <!-- Coming soon: Series 1 Bouncy emote cards, a first look at 8 of the 100. What they do in the game isn't shown yet. -->
+        <div class="emotes reveal" id="emotes">
+          <span class="badge badge-soon">Coming soon</span>
+          <h3>Series 1 Bouncy emote cards</h3>
+          <p>A first look at 8 of the 100 cards in Series 1, all First Edition. Boosts and gameplay modifiers are coming too, and we&rsquo;ll share what they do closer to launch.</p>
+          <div class="emote-row" data-drag-row data-dots data-edge-fade tabindex="0" aria-label="Series 1 Bouncy emote cards, 8 of 100">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0001.webp" alt="Bouncy Happy card, Hype Common, First Edition" width="750" height="1050" loading="lazy">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0002.webp" alt="Bouncy Shocked card, Hype Uncommon, First Edition" width="750" height="1050" loading="lazy">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0003.webp" alt="Bouncy Laughing card, Hype Rare, First Edition" width="750" height="1050" loading="lazy">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0004.webp" alt="Bouncy Love card, Hype Epic, First Edition" width="750" height="1050" loading="lazy">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0005.webp" alt="Bouncy Cool card, Hype Epic, First Edition" width="750" height="1050" loading="lazy">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0006.webp" alt="Bouncy Cheeky card, Hype Legendary, First Edition" width="750" height="1050" loading="lazy">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0007.webp" alt="Bouncy Grumpy card, Hype Rare, First Edition" width="750" height="1050" loading="lazy">
+            <img src="/media/giddys/collectibles/emotes-s1/em-0008.webp" alt="Bouncy Sleepy card, Hype Common, First Edition" width="750" height="1050" loading="lazy">
+          </div>
+        </div>
       </div>
     </section>
 
@@ -426,7 +453,7 @@
   </div>
 
   <script src="/liquidity/core.js?v=2026-12-27c"></script>
-  <script src="/liquidity/drag-scroll.js"></script>
+  <script src="/liquidity/drag-scroll.js?v=2026-12-27d"></script>
   <script>
     /* Blinko page only. */
     {

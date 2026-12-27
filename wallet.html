@@ -35,9 +35,10 @@
   }
   </script>
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
-  <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-27c">
+  <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-27f">
   <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
-  <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2026-12-27c">
+  <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2026-12-27f">
+  <link rel="stylesheet" href="/liquidity/demo-tab.css?v=2026-12-27f">
   <link rel="stylesheet" href="/liquidity/wallet/address-pill.css">
   <link rel="stylesheet" href="/liquidity/ticker.css">
   <script src="/assets/js/site/servers.js"></script>
@@ -122,8 +123,7 @@
       <section class="total" id="walletTotalCard" aria-label="Total in my wallet">
         <img class="ring" src="/brands/ofidcrypt/media/giddy-key.webp" alt="" width="64" height="64">
         <h2 class="total-head">Here are your balances.</h2>
-        <!-- Shown while the owner has the test shop on: the balances are devnet test tokens (liquidity/wallet/network.js) -->
-        <p class="note" id="demoNote" hidden><b>Demo mode:</b> test tokens on Solana devnet, no real money.</p>
+        <!-- Demo mode (devnet test tokens) shows as a tab above the lower nav, on every page (liquidity/demo-tab.js; Madden, Dec 27) -->
         <!-- The total: flag and code with no wallet, a spinner while it loads, then the balance (liquidity/wallet/balance-total.js) -->
         <div class="amount" id="totalAmount" data-state="empty"><span class="amount-in"><span class="amount-flag" id="totalFlag" aria-hidden="true">🇨🇦</span><span id="totalValue"></span><small id="totalCurrency">CAD</small></span></div>
         <!-- The total split in two (liquidity/wallet/balance-total.js showSplit): Giddy money, and other money -->
@@ -332,6 +332,7 @@
     <a href="https://blinko.giddys.ca/" aria-label="Play Blinko" title="Play Blinko"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 4 4.4l-.4 2.9a2.6 2.6 0 0 1-4.5 1.3L14.6 15H9.4l-1.5 1.6a2.6 2.6 0 0 1-4.5-1.3L3 12.4A4 4 0 0 1 7 8z"/><path d="M8 10.5v3M6.5 12h3"/><circle cx="15.5" cy="11" r=".6"/><circle cx="17.5" cy="13" r=".6"/></svg></a>
     <a href="https://giddys.ca/cashlinks.html" aria-label="Cash Wheel" title="Cash Wheel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7"/></svg></a>
   </nav>
+  <script src="/liquidity/demo-tab.js?v=2026-12-27f"></script>   <!-- the Demo mode tab, with the lower nav it rises from -->
 
   <!-- Sheets. wallet.js shows each one by setting display to flex and hides it with display none. -->
   <!-- Redeem sheet: two ways to redeem a 13-digit Giddy Key code, both from liquidity/wallet/redeem.js
@@ -512,8 +513,8 @@
   <div class="wsheet" id="tx-success-modal" data-close="tx" role="dialog" aria-modal="true" aria-labelledby="txH">
     <div class="panel">
       <button class="grab" type="button" aria-label="Close"></button>
-      <h2 id="txH">Swap sent</h2>
-      <p class="lead" id="tx-router"></p>
+      <h2 id="txH">Swap done</h2>
+      <div class="details" id="tx-details"></div>
       <a class="btn" id="tx-solscan-link" href="#" target="_blank" rel="noopener">View on Solscan</a>
       <button class="btn btn-primary" type="button" onclick="closeTxSuccessModal()">Done</button>
     </div>
@@ -533,7 +534,7 @@
 
   <script src="https://unpkg.com/@solana/web3.js@1.95.8/lib/index.iife.min.js"></script>
   <!-- ?v= changes whenever swap-engine.js changes, so phones that kept the old copy (browsers keep it for 4 hours) load the new one -->
-  <script src="/assets/js/webapp/swap-engine.js?v=2026-12-27b"></script>
+  <script src="/assets/js/webapp/swap-engine.js?v=2026-12-27d"></script>
   <script type="module" src="/assets/js/webapp/wallet.js"></script>
   <script type="module" src="/liquidity/wallet/wallet-page.js?v=2026-12-27d"></script>
   <script src="/liquidity/core.js?v=2026-12-27c"></script>

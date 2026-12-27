@@ -6,17 +6,12 @@
    transaction format. The two token instructions (create the receiver's token account, transfer) are written
    here from the SPL programs' published layouts, so no token library is needed.
 
-   Exports: NETWORKS, TOKEN_PROGRAM, TOKEN_2022_PROGRAM, ATA_PROGRAM, toRaw, fromRaw, groupAddress, readBalance,
+   Where it talks to Solana (each network's node and explorer) is network.js's NETWORKS.
+
+   Exports: TOKEN_PROGRAM, TOKEN_2022_PROGRAM, ATA_PROGRAM, toRaw, fromRaw, groupAddress, readBalance,
             checkRecipient, buildTransfer, transferCheckedData, maxSolRaw, simulate, waitForConfirm, explain */
 
 // ---------- settings ----------
-
-/** Where Send talks to Solana. main uses the site's own node address (giddy-key-swaps /api/rpc);
-    devnet is the public test network, for trying Send with test SOL only. */
-export const NETWORKS = {
-  main: { chain: 'solana:mainnet', rpc: () => `${globalThis.GIDDYS_SERVERS.swap}/api/rpc`, explorer: (sig) => `https://solscan.io/tx/${sig}` },
-  devnet: { chain: 'solana:devnet', rpc: () => 'https://api.devnet.solana.com', explorer: (sig) => `https://solscan.io/tx/${sig}?cluster=devnet` },
-};
 
 export const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 export const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';

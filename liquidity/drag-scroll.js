@@ -64,7 +64,9 @@
       dots.className = "row-dots";
       row.after(dots);
     }
-    const pages = () => (max() === 0 ? 1 : Math.ceil(row.scrollWidth / row.clientWidth - 0.01));
+    // One dot per screenful. The last screenful can be short; one that is only the gap between cards (a whole number of cards per
+    // screen) gets no dot of its own.
+    const pages = () => (max() === 0 ? 1 : 1 + Math.ceil(max() / row.clientWidth - 0.05));
     const page = () => (pages() < 2 ? 0 : Math.round((row.scrollLeft / max()) * (pages() - 1)));
     const drawDots = () => {
       if (!dots) return;

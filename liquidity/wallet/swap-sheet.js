@@ -100,7 +100,7 @@ export function pairLists({ from, to, groups, open = false, sell = null, label =
 // "test …", says the swap is a practice one with no money value, and stops a swap the test swap wallet can't pay out.
 // pool(): in Demo mode, what the test swap wallet holds, { SYM: decimal text } (null when unknown).
 // priceUsd(sym), money(usd) -> "$1.23 CAD", connected() -> bool, connect(), swap(inputMint, outputMint, raw),
-// onSwapped(result) after a swap went through.
+// onSwapped(result, receipt) after a swap went through; receipt: { demo, from, to, sent, got, sentValue, gotValue } as text.
 export function createSwapSheet({ root, tokens, symbols, groups, label, balanceText, only = () => null, pool = () => null, priceUsd, money, connected, connect, swap, onSwapped }) {
     const $ = (id) => root.querySelector(`#${id}`);
     const el = {
@@ -366,6 +366,24 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         }
     });
 
+    /** The done sheet's facts, as text: what was sent and what came back (the order's own amount when the router gave one) */
+    function receiptFor(result) {
+        const demo = Boolean(only());
+        const name = (sym) => (demo ? `test ${label(sym)}` : label(sym));
+        const sent = Number(rawToDecimal(state.raw, decimals()));
+        const toDecimals = tokens[state.to].decimals;
+        const estimate = sent * (priceUsd(state.from) || 0) / (priceUsd(state.to) || Infinity);
+        const got = result && result.outAmount && /^\d+$/.test(String(result.outAmount)) ? Number(rawToDecimal(BigInt(result.outAmount), toDecimals)) : estimate;
+        const value = (n, sym) => (demo ? 'No money value' : priceUsd(sym) ? money(n * priceUsd(sym)) : '');
+        return {
+            demo, from: name(state.from), to: name(state.to),
+            sent: `${rawToDecimal(state.raw, decimals())} ${name(state.from)}`,
+            got: got ? `${formatAmount(got)} ${name(state.to)}` : '',
+            rate: got && sent ? `1 ${name(state.from)} = ${formatAmount(got / sent)} ${name(state.to)}` : '',
+            sentValue: value(sent, state.from), gotValue: got ? value(got, state.to) : '',
+        };
+    }
+
     el.go.addEventListener('click', async () => {
         if (!connected()) { close(); connect(); return; }
         if (state.busy || state.raw === 0n) return;
@@ -376,7 +394,7 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
             const result = await swap(tokens[state.from].mint, tokens[state.to].mint, state.raw.toString());
             state.busy = false;
             close();
-            onSwapped(result);
+            onSwapped(result, receiptFor(result));
         } catch (err) {
             state.busy = false;
             render();

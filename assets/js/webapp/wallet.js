@@ -517,14 +517,11 @@ async function fetchTokenPrices() {
 }
 
 // ====================== BALANCES ======================
+/** Reads the wallet's balances and draws them. One reading at a time: a call that comes while one runs (the price refresh,
+    pull to refresh, after a send) asks for one more reading when it ends, so readings never stack up on the node. */
 async function updateWalletBalances(isSilent = false) {
-    // FIX: If isSilent is true, we allow it to bypass the 'state.isUpdating' lock 
-    // to ensure the price-refresh data is applied.
     if (!state.connectedWallet) return;
-    if (state.isUpdating && !isSilent) {
-        console.warn("⚠️ [Balances] Update skipped: already in progress.");
-        return;
-    }
+    if (state.isUpdating) { state.balancesAgain = true; return; }
 
     // The spinner, only when no balance shows yet and this isn't a quiet refresh
     if (!isSilent && totalState() !== 'value') showTotal('loading');
@@ -574,6 +571,7 @@ async function updateWalletBalances(isSilent = false) {
         if (!isSilent) updateStatus("Failed to load balances");
     } finally {
         state.isUpdating = false;
+        if (state.balancesAgain) { state.balancesAgain = false; updateWalletBalances(true); }
     }
 }
 
@@ -732,8 +730,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isWalletPage) {
         fetchExchangeRates();
         fetchTokenPrices();
-        setInterval(fetchTokenPrices, 15000);
-        setInterval(() => { if (state.connectedWallet) updateWalletBalances(); }, 25000);
+        setInterval(fetchTokenPrices, 15000);   // each price refresh reads the balances too, so they need no timer of their own
         initPullToRefresh();
 
         setTimeout(() => {
@@ -812,8 +809,8 @@ state.swapSheet = createSwapSheet({
     connected: () => Boolean(state.connectedWallet),
     connect: () => connectWallet(),
     swap: (inputMint, outputMint, raw) => window.performSwap(inputMint, outputMint, raw),
-    onSwapped: (result) => {
-        showTxSuccess(result);
+    onSwapped: (result, receipt) => {
+        showTxSuccess(result, receipt);
         setTimeout(() => { if (state.connectedWallet) updateWalletBalances(); }, 2500);
     },
 });

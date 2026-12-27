@@ -4,8 +4,10 @@
 // locked address, the on/off ramp, and the swap and redeem success screens. No wallet or price state here.
 // ================================================
 import { renderReceipt } from '../../../../liquidity/wallet/redeem.js';
+import { fillReceipt } from '../../../../liquidity/wallet/receipt.js';   // the done sheet's rows, as text
 import { createPartnerOffer, openPartnerSheet, withdrawFor } from '../../../../liquidity/wallet/partners.js'; // Wealthsimple, and Sell for cash
 import { currentCurrency } from './currency.js';
+import { NETWORKS } from '../../../../liquidity/wallet/network.js';   // each network's explorer
 
 // ====================== BASIC PAGE FUNCTIONS ======================
 export function goToToken(token) {
@@ -216,17 +218,26 @@ export function showExchangeInfo() {
 }
 
 // ====================== TX SUCCESS MODAL ======================
-export function showTxSuccess(result) {
+// Giddy's own done sheet, shown once the server has confirmed the swap (Madden, Dec 27: in place of a wallet's "Transaction
+// signed"). result: swap-engine.js performSwap's answer. receipt: swap-sheet.js's facts, as text; a test swap's values read
+// No money value.
+export function showTxSuccess(result, receipt = {}) {
     const modal = document.getElementById('tx-success-modal');
     if (!modal) return;
-
-    document.getElementById('tx-router').innerHTML = `
-        Router: <strong>${result.router || 'OKX/DFlow'}</strong>
-    `;
+    const devnet = result.network === 'devnet';
+    document.getElementById('txH').textContent = devnet ? 'Practice swap done' : 'Swap done';
+    const withValue = (amount, value) => (amount && value ? `${amount} (${value})` : amount);
+    fillReceipt(document.getElementById('tx-details'), [
+        { label: 'You sent', value: withValue(receipt.sent, receipt.sentValue) },
+        { label: 'You got', value: withValue(receipt.got, receipt.gotValue) },
+        { label: 'Rate', value: receipt.rate },
+        { label: 'Network', value: devnet ? 'Solana test network (devnet)' : 'Solana' },
+        { label: 'Route', value: result.router },
+    ].filter((row) => row.value));
 
     const solscanLink = document.getElementById('tx-solscan-link');
-    solscanLink.href = `https://solscan.io/tx/${result.txid}${result.network === 'devnet' ? '?cluster=devnet' : ''}`;   // a test swap is on devnet
-    solscanLink.textContent = `View TX: ${result.txid.slice(0, 8)}...${result.txid.slice(-6)}`;
+    solscanLink.href = NETWORKS[devnet ? 'devnet' : 'main'].explorer(result.txid);   // a test swap is on devnet
+    solscanLink.textContent = `View on Solscan: ${result.txid.slice(0, 8)}…${result.txid.slice(-6)}`;
 
     modal.style.display = 'flex';
 }

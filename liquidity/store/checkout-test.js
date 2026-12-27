@@ -8,9 +8,9 @@
 // without it, the test shop's own test products.
 
 import { createCaller, createWallet as createLiveWallet, cardAdapters } from './checkout-live.js';
+import { NETWORKS } from '../wallet/network.js';   // devnet's chain name
 
 export { cardAdapters };
-const DEVNET = 'solana:devnet';
 
 /** The wallet this phone or browser last connected (the wallet module's saved wallet), or '' */
 export function savedWallet() {
@@ -50,6 +50,6 @@ export function createWallet() {
     const wallet = createLiveWallet();
     const send = wallet.signAndSend;
     // Every payment from the test shop is sent on devnet, never the main network
-    wallet.signAndSend = (base64) => send(base64, DEVNET);
+    wallet.signAndSend = (base64) => send(base64, NETWORKS.devnet.chain);
     return wallet;
 }
