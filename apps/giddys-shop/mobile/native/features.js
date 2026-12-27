@@ -12,9 +12,10 @@
  *   - Swap and buy/sell: on Android they open right where the person is, in the app (Madden, Dec 27: "I want to click the swap
  *     and have it come up where I am"). A partner's own checkout (an outside site) still opens in a browser tab, by the link rules
  *     in shop-native.js. On Apple they stay off with the wallet.
- *   - Test shop (Madden, Dec 27: "enable sandbox checkouts in the android app plus Solana devnet checkouts"): a second shop page
- *     with test products where no real money moves (Square sandbox cards, Solana devnet tokens). It shows only while the owner has
- *     it switched on at admin.giddys.ca/test-shop. Android only, with token checkout.
+ *   - Test shop (Madden, Dec 27: "enable sandbox checkouts in the android app plus Solana devnet checkouts", then "replace the
+ *     regular checkout button with the demo flow"): while live checkout is off and the owner has the test shop on at
+ *     admin.giddys.ca/test-shop, the shop's own Checkout says Demo checkout and no real money moves (Square sandbox cards, Solana
+ *     devnet tokens). Android only, with token checkout.
  */
 'use strict';
 

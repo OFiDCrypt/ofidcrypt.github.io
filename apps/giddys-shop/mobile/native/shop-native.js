@@ -12,8 +12,6 @@
  *   - Swap and buy/sell (Banxa): where the platform's row turns them off (Apple), openSwap and openOnOffRampModal open the wallet
  *     site in the browser. Where it turns them on (Android), the page's own sheets open in the app.
  *   - Apple build: token checkout is off, so Checkout opens the shop on giddys.ca in the browser.
- *   - Test shop (Android): while the owner has it on (admin.giddys.ca/test-shop), the shop page shows a Test shop button; the test
- *     shop page (test-shop.html) has one back. No real money moves there.
  *   - Android back button: back a page, or close the app on the first page.
  *   - A light haptic tap on the lower nav and on Add to cart, and a Share button on each product.
  *
@@ -48,9 +46,7 @@
     { hosts: ['giddys.ca', 'www.giddys.ca'], paths: ['/redeem', '/redeem.html'], file: '/redeem.html', needs: 'redeem' },
     { hosts: ['giddys.ca', 'www.giddys.ca'], paths: ['/cashlinks', '/cashlinks.html'], file: '/points.html' },
     { hosts: ['giddys.ca', 'www.giddys.ca'], paths: ['/blinko', '/blinko.html'], file: '/blinko.html' },   // the game itself (blinko.giddys.ca) is not
-    { hosts: [], paths: [], file: '/test-shop.html', needs: 'testShop' },   // the app's own page only, no website address
   ];
-  const API = (root.GIDDYS_SERVERS && root.GIDDYS_SERVERS.swap) || 'https://api.giddys.ca';
   // Pages the app shows as a drawer in place of the website's page, so the app never shows a wrapped web page (Madden, Dec 27).
   // Each opens a drawer that the page itself provides (website code, shared with the site), from the link's own card:
   //   token: a token's Details (/tokens#expb on a wallet card) -> window.LiquidityTokenDrawer (liquidity/wallet/token-drawer.js)
@@ -181,22 +177,6 @@
         a.href = href; a.textContent = text; a.dataset.appLegal = '';
         menu.appendChild(a);
       });
-    }
-
-    // Test shop: a button between the two shop pages, shown only while the owner has the test shop on
-    const products = doc.getElementById('products');
-    const onTest = root.location.pathname === '/test-shop.html';
-    if (products && features.testShop && (onTest || root.location.pathname === '/shop.html')) {
-      const link = (href, text) => {
-        const a = doc.createElement('a');
-        a.className = 'btn';
-        a.id = 'appTestShop';
-        a.href = href;
-        a.textContent = text;
-        products.insertAdjacentElement('beforebegin', a);
-      };
-      if (onTest) link('/shop.html', 'Back to Giddy\u2019s Shop');
-      else fetch(API + '/api/test-shop').then(r => r.json()).then((t) => { if (t && t.on) link('/test-shop.html', 'Test shop (no real money)'); }).catch(() => {});
     }
 
     // Product sheet: a tap on Add to cart, and a Share button beside it.
