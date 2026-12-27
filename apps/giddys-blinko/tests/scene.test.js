@@ -2169,3 +2169,29 @@ test('Account drawer: cards only on this phone are named under Cards, so they ne
   scene.account.render();
   assert.ok(!said.some(t => t.startsWith('Only on this phone')));
 });
+
+test('Ask Giddy offline: the ask button greys out and says it needs a connection, a line points to Help, and a tap opens no text box', () => {
+  const { scene } = setup({ accounts: true });
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { value: { onLine: false }, configurable: true, writable: true });
+  const realOpen = GB.ChatInput.open;
+  let opened = 0;
+  GB.ChatInput.open = () => { opened++; return null; };
+  try {
+    scene.openDrawerScreen('chat');
+    const chat = scene.chat;
+    assert.equal(chat.askChip.label.text, GB.CONFIG.chat.offline.ask);
+    assert.ok(chat.askChip.label.alpha < 1, 'greyed out');
+    press(chat.askChip.hit);
+    assert.equal(opened, 0, 'no text box offline');
+    assert.ok(chat.contentH > chat.askTop + chat.u(44), 'the Help line sits under the button');
+    // back online: the button is itself again
+    Object.defineProperty(globalThis, 'navigator', { value: { onLine: true }, configurable: true, writable: true });
+    chat.render();
+    assert.equal(chat.askChip.label.text, globalThis.GiddyChatCore.WORDS.ask);
+    assert.equal(chat.askChip.label.alpha, 1);
+  } finally {
+    GB.ChatInput.open = realOpen;
+    if (had) Object.defineProperty(globalThis, 'navigator', had); else delete globalThis.navigator;
+  }
+});

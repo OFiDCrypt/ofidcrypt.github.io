@@ -523,7 +523,7 @@ Both drawers (left: Account, leaderboard, theme store, help; right: Settings) no
 ## CARDS opens on a tap (build 51, Dec 20, 2026)
 Tokin: "People don't like and can't reach it" / "Same animation just tap not slide". `GB.SlideButton.tapOpen()`: a tap anywhere on the CARDS button (track, words or knob; on release, only if the finger stayed within 10 screen pixels) slides the knob to the end by itself, then `slideOpen()` runs as before (latch, door, knob locked while the collection is open). Dragging still works. The "nudge" hint on a tap is gone. A swipe that starts on the button still never changes the character (`covers()`).
 
-## Offline polish (side branch `blinko-offline-polish`, next build, not live, Dec 23, 2026)
+## Offline polish (build 88, Dec 23, 2026)
 
 Tokin's ask: clearer offline screens. All in the points host and three small hooks; no engine values, sim, levels or scoring changed (GB.VERSION stays).
 
@@ -577,3 +577,13 @@ Tokin (Dec 27): "because they're collectibles they have to be perfect and unifor
 - **Emote and boost cards:** the foil strip under the Material/Emotion (or Catches/Rounds) sticker now ends in the sticker's own shape, with the same width of foil all round it, corners included. Drawn that way at source (the card renderer's strip is the sticker grown by an even rim), and all 105 cards redrawn from it; measured the same on every card.
 - **Hero, challenger and Originals cards (9):** the strip's left end runs cleanly up to the round badge with no stray bar or wedge, and the badge ring is the same width all round.
 - **Originals card back:** one gold line at each corner, the same distance from the card's own rounded edge (the second curve is gone).
+## Offline, part 2 (build 117, Dec 27, 2026)
+
+Tokin's "Yes" (Dec 26) to the four offline suggestions from build 88. On top of build 108 (desktop pass); no engine values, sim, levels or scoring changed.
+
+- **Practice rounds said:** offline, an account plays only the counted rounds it was given online (CONFIG.engine.ticketCount, 24 hours each). Once they are used, a note on the home screen (whenHome, once a visit) says later rounds are practice until the player is back online. `tellIfPracticeOnly` in engineHost.js.
+- **A pick kept:** a card back or menu look chosen before the account has answered (offline at the start of a visit) is kept in `state.choice` and `lastOpen`, opens the next offline visit, and is saved with the first sign-in back online.
+- **Account buttons:** the leaderboard switch, name, nickname, share my rank and delete account say "You're offline" (or "Can't reach your account") instead of doing nothing or asking first and failing after. One helper, `readyForAccount`, on `reachable()`, which unlocks use too.
+- **Ask Giddy offline:** with no signal the ask button greys out with CONFIG.chat.offline.ask and a line points to Help; a tap opens no text box; it follows the signal while the chat is open.
+- New offline words say "you're back online" rather than "the phone", so they read right on a computer too.
+- Tests: tests/engineHost.test.js (3 new), tests/scene.test.js (1 new). 536 pass.

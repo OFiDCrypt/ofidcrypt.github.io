@@ -125,7 +125,7 @@
       if (this.status === 'loading' && globalThis.LiquidityLoading) { this.contentH = this.loadingRows(parts, y); return parts; }
       if (this.status !== 'ready' || !this.rows.length) {
         const msg = this.status === 'loading' ? ['Loading\u2026', '']
-          : this.status === 'error' ? (noSignal() ? ['You\u2019re offline.', 'This board has not been loaded on this phone yet. It shows once the phone is back online.'] : ["Couldn't load the rankings.", 'Try again in a moment.'])
+          : this.status === 'error' ? (noSignal() ? ['You\u2019re offline.', 'This board has not been loaded here yet. It shows once you\u2019re back online.'] : ["Couldn't load the rankings.", 'Try again in a moment.'])
           : this.local ? ['No rounds yet.', 'Play one and it shows up here!'] : ['No scores yet.', 'Be the first on the board!'];
         const m = this.message(u(12), y + u(12), msg[0], msg[1], cw - u(24));
         parts.push(this.card(0, y, cw, m.height + u(24)), ...m.parts);
@@ -159,7 +159,7 @@
       } else this.revealNext = false;
       y += this.rows.length * (rowH + u(6));
       if (this.offline) {
-        const t = this.say(cw / 2, y + u(4), 'Places may have changed since. They update when the phone is back online.', { size: 12, color: 'mut', ox: 0.5, align: 'center', wrap: cw - u(24) });
+        const t = this.say(cw / 2, y + u(4), 'Places may have changed since. They update when you\u2019re back online.', { size: 12, color: 'mut', ox: 0.5, align: 'center', wrap: cw - u(24) });
         parts.push(t); y += u(8) + this.textH(t, u(16));
       }
       if (this.local) { parts.push(this.say(cw / 2, y + u(4), 'Your best rounds on this phone.', { size: 12, color: 'mut', ox: 0.5, align: 'center' })); y += u(26); }
