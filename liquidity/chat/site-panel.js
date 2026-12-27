@@ -18,6 +18,7 @@
    mount({ anchor, page, fetch }) -> { open(), close(), isOpen() }
      anchor: the lower nav (.tabs) the drawer slides out of; fetch: optional stand-in for window.fetch (previews, tests). */
 import { pinAboveKeyboard } from "./keyboard-pin.js";
+import { readChosenCurrency } from "../currency.js"; // the currency the visitor chose in the wallet (CAD when none)
 import { createDrawer } from "../drawer.js"; // the shared drawer: shade, page lock, closing, swipe down (liquidity/drawer.js)
 await import(new URL("../../apps/giddys-blinko/src/chat/chatCore.js", import.meta.url).href);
 const Core = globalThis.GiddyChatCore;
@@ -86,6 +87,20 @@ export function guardedFetch(base, checkBox, loadCheck = () => import("./turnsti
   };
 }
 
+/** The fetch under the core's: each question carries the visitor's chosen currency, so the server writes prices in it
+    (team 2's POST /api/chat reads `currency`; CAD when missing). The core itself is left as it is. */
+export function withCurrency(base, read = readChosenCurrency) {
+  return function currencyFetch(url, init = {}) {
+    if ((init.method || "GET").toUpperCase() !== "POST" || typeof init.body !== "string") return base(url, init);
+    try {
+      const body = Object.assign(JSON.parse(init.body), { currency: read() });
+      return base(url, Object.assign({}, init, { body: JSON.stringify(body) }));
+    } catch {
+      return base(url, init);
+    }
+  };
+}
+
 let styled = false;
 function addStyles() {
   if (styled) return;
@@ -125,7 +140,7 @@ export function mount({ anchor, fetch } = {}) {
   const checkBox = document.createElement("div");
   checkBox.className = "askg-check";
   form.before(checkBox); // Turnstile's box, if it ever has to be ticked, sits just above the text box
-  const guarded = guardedFetch(fetch || globalThis.fetch.bind(globalThis), checkBox);
+  const guarded = guardedFetch(withCurrency(fetch || globalThis.fetch.bind(globalThis)), checkBox);
 
   const talk = new Core.Conversation({
     url: Core.DEFAULT_URL,

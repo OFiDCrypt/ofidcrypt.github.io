@@ -15,6 +15,7 @@
  *     which the Ask Giddy panel imports).
  * Each copied page gets, at the top of its <head>: Capacitor's runtime, native/platform.js (this platform and its row, written here),
  * native/secure-kv.js, native/shop-native.js and native/sign-in-return.js. points.html also gets the shop page's own lower nav, so the bar is the site's.
+ * shop.html and points.html get class="has-wallpaper" on <body>: the wallet's wallpaper, on phones only (the website's shop page keeps its plain background).
  * The website's files are not changed. Writes www/app-build.txt with the app version and platform.
  */
 const fs = require('fs');
@@ -108,14 +109,24 @@ const addAppTags = (html, name) => {
   if (!head) throw new Error(`${name} has no <head>: update mobile/build-www.js`);
   return html.replace(head[0], `${head[0]}\n  ${APP_TAGS}`);
 };
-PAGES.forEach((p) => fs.writeFileSync(path.join(out, p), addAppTags(fs.readFileSync(path.join(out, p), 'utf8'), p)));
+// The app's pages that carry the wallet's wallpaper on phones (liquidity/core.css shows it only under body.has-wallpaper).
+const WALLPAPER = ['shop.html', 'points.html'];
+const addWallpaper = (html, name) => {
+  if (!WALLPAPER.includes(name)) return html;
+  const body = html.match(/<body[^>]*>/i);
+  if (!body) throw new Error(`${name} has no <body>: update mobile/build-www.js`);
+  if (/class="[^"]*\bhas-wallpaper\b/.test(body[0])) return html;
+  const tag = /\sclass="/.test(body[0]) ? body[0].replace(/\sclass="/, ' class="has-wallpaper ') : body[0].replace(/>$/, ' class="has-wallpaper">');
+  return html.replace(body[0], tag);
+};
+PAGES.forEach((p) => fs.writeFileSync(path.join(out, p), addWallpaper(addAppTags(fs.readFileSync(path.join(out, p), 'utf8'), p), p)));
 
 // points.html: the shop page's own lower nav, so the app's bar is the site's bar.
 const shopHtml = fs.readFileSync(path.join(dist, 'shop.html'), 'utf8');
 const nav = shopHtml.match(/<nav class="tabs"[\s\S]*?<\/nav>/);
 if (!nav) throw new Error('could not find the lower nav (<nav class="tabs">) in shop.html: update mobile/build-www.js');
 const points = fs.readFileSync(path.join(__dirname, 'native', 'points.html'), 'utf8').replace('</body>', `  ${nav[0]}\n</body>`);
-fs.writeFileSync(path.join(out, 'points.html'), addAppTags(points, 'points.html'));
+fs.writeFileSync(path.join(out, 'points.html'), addWallpaper(addAppTags(points, 'points.html'), 'points.html'));
 // The app opens on the shop page.
 fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><meta charset="utf-8"><title>Giddy\'s Shop</title><script>location.replace("/shop.html")</script>\n');
 

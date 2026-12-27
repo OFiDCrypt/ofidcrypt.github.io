@@ -17,7 +17,7 @@ import { createOpenInRow } from '../../../liquidity/wallet/open-in-row.js'; // t
 import { SPLIT_TOKENS, setTotalCurrency, showSplit, showTotal, totalState } from '../../../liquidity/wallet/balance-total.js'; // the balance card's total
 import { closePartnerSheet, showCurrencyPartner } from '../../../liquidity/wallet/partners.js'; // partner offers (Get KOHO)
 import { showWalletAddress, showGetStarted } from '../../../liquidity/wallet/address-pill.js'; // Get started <-> the wallet address, in one spot
-import { state, COMMUNITY_TOKENS, WALLET_TOKENS } from './wallet/state.js';
+import { state, LIST_TOKENS, TOKEN_GROUPS, WALLET_TOKENS, tokenLabel } from './wallet/state.js';
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
 import { buyFromExchange, buyToken, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
 window.connectedWallet = null;   // read by other page scripts
@@ -111,9 +111,10 @@ function dismissClaimBubble() {
     localStorage.setItem('claimBubbleDismissed', 'true');
 }
 
-function toggleCommunityTokens() {
-    const content = document.getElementById('community-content');
-    const icon = document.getElementById('expand-icon');
+// One fold for every token list (ONE KIN, Kinnected, Worldwide): opens to its content's height, the chevron turns
+function toggleFold(contentId, iconId) {
+    const content = document.getElementById(contentId);
+    const icon = document.getElementById(iconId);
     if (content.style.maxHeight && content.style.maxHeight !== '0px') {
         content.style.maxHeight = '0px';
         icon.style.transform = 'rotate(0deg)';
@@ -122,17 +123,11 @@ function toggleCommunityTokens() {
         icon.style.transform = 'rotate(180deg)';
     }
 }
+function toggleCommunityTokens() { toggleFold('community-content', 'expand-icon'); }
+function toggleKinnectedTokens() { toggleFold('kinnected-content', 'kinnected-expand-icon'); }
 
 function toggleWorldwideCurrencies() {
-    const content = document.getElementById('worldwide-content');
-    const icon = document.getElementById('worldwide-expand-icon');
-    if (content.style.maxHeight && content.style.maxHeight !== '0px') {
-        content.style.maxHeight = '0px';
-        icon.style.transform = 'rotate(0deg)';
-    } else {
-        content.style.maxHeight = (content.scrollHeight + 32) + 'px';
-        icon.style.transform = 'rotate(180deg)';
-    }
+    toggleFold('worldwide-content', 'worldwide-expand-icon');
 }
 
 // ====================== WALLET MODULE WIRING ======================
@@ -551,7 +546,7 @@ async function updateWalletBalances(isSilent = false) {
             state.latestBalances[sym] = exact;
 
             if (qtyEl) {
-                qtyEl.textContent = (COMMUNITY_TOKENS.includes(sym) && rawQty >= 1000) ? formatLargeNumber(rawQty) : (rawQty > 0 ? rawQty.toLocaleString() : "0");
+                qtyEl.textContent = (LIST_TOKENS.includes(sym) && rawQty >= 1000) ? formatLargeNumber(rawQty) : (rawQty > 0 ? rawQty.toLocaleString() : "0");
             }
             if (valueEl) valueEl.innerHTML = `${money(usdValue)}`;
             usdBySymbol[sym] = usdValue;
@@ -791,11 +786,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ====================== SWAP SHEET ======================
 // liquidity/wallet/swap-sheet.js; swap-engine.js (loaded before this file) does the swap itself
-const tokenLabel = (sym) => (sym === 'EXPB' ? 'eXPB' : sym);
 state.swapSheet = createSwapSheet({
     root: document.getElementById('swap-sheet'),
     tokens: window.OFID_TOKENS,
     symbols: WALLET_TOKENS,
+    groups: TOKEN_GROUPS,
     label: tokenLabel,
     balanceText: (sym) => (state.connectedWallet && sym in state.latestBalances ? state.latestBalances[sym] : null),
     priceUsd: (sym) => state.latestPrices[sym] || 0,
@@ -839,12 +834,13 @@ window.buyToken = buyToken;
 window.sellToken = sellToken;
 window.dismissClaimBubble = dismissClaimBubble;
 window.toggleCommunityTokens = toggleCommunityTokens;
+window.toggleKinnectedTokens = toggleKinnectedTokens;
 window.toggleWorldwideCurrencies = toggleWorldwideCurrencies;
 
 window.openCreateSignInModal = openCreateSignInModal;
 window.closeCreateSignInModal = closeCreateSignInModal;
 
-window.openSwap = (from, to) => state.swapSheet.open(from, to);
+window.openSwap = (from, to, opts) => state.swapSheet.open(from, to, opts);   // opts.all: the main Swap button (Show all on)
 window.closeSwapSheet = () => state.swapSheet.close();
 window.openSend = (sym) => state.sendSheet.open(sym);
 window.closeSendSheet = () => state.sendSheet.close();

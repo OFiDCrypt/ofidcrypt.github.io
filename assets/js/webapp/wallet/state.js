@@ -4,10 +4,26 @@
 // the latest prices and balances, and the swap sheet). One object, so every file reads the same values.
 // ================================================
 
-// One list of the wallet page's tokens; COMMUNITY_TOKENS are the ONE KIN rows, CARD_TOKENS the large cards
+// One list of the wallet page's tokens; COMMUNITY_TOKENS are the ONE KIN rows, KINNECTED_TOKENS the Kinnected token
+// library rows (Madden, Dec 27, 2026), CARD_TOKENS the large cards. Mints, decimals and coins: swap-engine.js OFID_TOKENS.
 export const COMMUNITY_TOKENS = ['ONE', 'KIN', 'DOBBY', 'MYLO', 'DUNO', 'CPT', 'SINU'];
+export const KINNECTED_TOKENS = ['RENDER', 'W', 'GRASS', 'JITOSOL', 'SANC', '2Z', 'BP', 'ME', 'IO', 'ZEC', 'WETH', 'WBTC', 'CBLTC', 'TIP', 'CASH'];
 export const CARD_TOKENS = ['EXPB', 'GIDDY', 'CADG'];
-export const WALLET_TOKENS = ['SOL', 'USDC', ...CARD_TOKENS, ...COMMUNITY_TOKENS];
+// Tokens shown as list rows (their values carry the currency code, big amounts are shortened)
+export const LIST_TOKENS = [...COMMUNITY_TOKENS, ...KINNECTED_TOKENS];
+export const WALLET_TOKENS = ['SOL', 'USDC', ...CARD_TOKENS, ...LIST_TOKENS];
+
+// The swap sheet's headed lists, in the order Show all lists them (liquidity/wallet/swap-sheet.js)
+export const TOKEN_GROUPS = Object.freeze([
+    { id: 'giddy', title: 'Giddy Money', symbols: CARD_TOKENS },
+    { id: 'worldwide', title: 'Worldwide', symbols: ['SOL', 'USDC'] },
+    { id: 'onekin', title: 'ONE KIN tokens', symbols: COMMUNITY_TOKENS },
+    { id: 'kinnected', title: 'Kinnected tokens', symbols: KINNECTED_TOKENS },
+]);
+
+// How a token's symbol is written where it differs from its key
+const LABELS = { EXPB: 'eXPB', JITOSOL: 'jitoSOL', CBLTC: 'cbLTC' };
+export const tokenLabel = (sym) => LABELS[sym] || sym;
 
 export const state = {
     connectedWallet: null,   // the connected address, or null
