@@ -42,6 +42,23 @@ const disconnectOld = (p) => p.evaluate(() => { document.getElementById('connect
     await ctx.close();
   }
 
+  // Ask Giddy's drawer: open and close from the lower nav's chat button, before and after (it should leave through the bottom)
+  for (const [name, base] of [['askg-after', after], ['askg-before', before]]) {
+    const { ctx, p } = await page(browser, base, { video: `${out}/raw-${name}` });
+    await p.evaluate(() => window.scrollTo(0, 0));
+    const chat = p.locator('.tabs a[data-ask-giddy]').first();
+    for (let i = 0; i < 2; i++) {
+      await sleep(800); await chat.click(); await sleep(1400);
+      await p.locator('.askg .tabs-drawer-line').click(); await sleep(1200);
+    }
+    if (name === 'askg-after') {
+      // Where the closed drawer rests: its top below the bottom of the screen
+      const top = await p.evaluate(() => { const d = document.querySelector('.askg'); return d ? d.getBoundingClientRect().top - innerHeight : null; });
+      report(top !== null && top >= 0, `Ask Giddy closed: drawer rests below the screen (${top === null ? 'no drawer' : top.toFixed(0) + 'px below'})`);
+    }
+    await ctx.close();
+  }
+
   // Pictures of the new one: start, mid-change, address (centre check), at 390 and 320 px
   for (const width of [390, 320]) {
     const { ctx, p } = await page(browser, after, { width });
