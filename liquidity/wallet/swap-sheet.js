@@ -11,6 +11,11 @@
 // Show all (Madden, Dec 27, 2026): a switch at the top right, in Trip Sheet's Auto save style. Off, the lists hold only the
 // pair's own groups (Lock and Unlock value: Giddy Money only, so eXPB and GIDDY swap with each other). On, every token, in
 // headed lists: Giddy Money, Worldwide, ONE KIN, Kinnected. Opened from the main Swap button, it is on and greyed out.
+// Which tokens each list offers (Madden, Dec 27, 2026, "the perfect loop"; pairLists below):
+//   - a token picked on one side is never in the other side's list, Show all or not
+//   - Show all off: Lock and Unlock value never pair GIDDY with CADG (one picked on a side hides the other from the other list),
+//     and a sheet opened from a Sell button (SOL's Sell, USDC's Sell for Solana) offers only that token on the left
+//   - Show all on lifts every rule but the first
 // A token name the tile cuts off scrolls like a ticker (liquidity/ticker.js).
 // No libraries. wallet.js wires it to the page (createSwapSheet) and swap-engine.js does the swap.
 import { tick } from '../ticker.js';
@@ -61,6 +66,31 @@ export function describePair(from, to, label) {
     return { title: `Swap ${label(from)} for ${label(to)}`, verb: 'Swap', note: `Trade ${label(from)} for ${label(to)} through the best route we can find.`, lock: null };
 }
 
+// ---------- the lists ----------
+const NEVER_PAIRED = { GIDDY: 'CADG', CADG: 'GIDDY' };   // two stable tokens: Lock and Unlock value only ever pair one with eXPB
+
+/**
+ * The groups each side's list shows, each group's symbols already cut down by the rules above.
+ * groups: [{ id, title, symbols }] in Show all's order. open: Show all is on (or locked on). sell: the symbol a Sell button
+ * fixed on the left, or null. Returns { from: [...groups], to: [...groups], headed }; a group left with no symbols is dropped.
+ */
+export function pairLists({ from, to, groups, open = false, sell = null, label = (s) => s }) {
+    const lock = Boolean(describePair(from, to, label).lock);
+    let shown = groups;
+    if (!open && lock) shown = groups.filter((g) => g.id === 'giddy');   // Lock and Unlock value: Giddy Money only
+    else if (!open) shown = groups.filter((g) => g.symbols.includes(from) || g.symbols.includes(to));   // the pair's own groups
+    const side = (other, left) => shown
+        .map((g) => ({ ...g, symbols: g.symbols.filter((s) => {
+            if (s === other) return false;                     // already on the other side
+            if (open) return true;
+            if (left && sell) return s === sell;               // a Sell button: that token only on the left
+            if (lock && NEVER_PAIRED[other] === s) return false;   // never GIDDY with CADG
+            return true;
+        }) }))
+        .filter((g) => g.symbols.length);
+    return { from: side(to, true), to: side(from, false), headed: open };
+}
+
 // ---------- the sheet ----------
 // root: the sheet element. tokens: { SYM: { mint, decimals } }. symbols: the order shown in the lists.
 // groups: [{ id, title, symbols }] in Show all's order (wallet/state.js TOKEN_GROUPS); without it, one group of symbols.
@@ -78,33 +108,32 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
     };
     const moving = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
     const FADE_MS = 140;
-    const state = { from: 'SOL', to: 'EXPB', raw: 0n, busy: false, animate: false, all: false, allLocked: false };
+    // sell: the token a Sell button fixed on the left; opened: the pair the sheet opened on, which Show all going off returns to
+    // when the pair picked under Show all isn't one the rules allow
+    const state = { from: 'SOL', to: 'EXPB', raw: 0n, busy: false, animate: false, all: false, allLocked: false, sell: null, opened: ['SOL', 'EXPB'] };
     const GROUPS = (groups && groups.length ? groups : [{ id: 'all', title: '', symbols }])
         .map((g) => ({ ...g, symbols: g.symbols.filter((s) => symbols.includes(s) && tokens[s]) }));
 
-    // ---------- the lists: the pair's own groups, or every group with headings (Show all) ----------
-    const groupOf = (sym) => GROUPS.find((g) => g.symbols.includes(sym));
-    function shownGroups() {
-        if (state.all || state.allLocked) return GROUPS;
-        if (describePair(state.from, state.to, label).lock) return GROUPS.filter((g) => g.id === 'giddy');   // Lock and Unlock value
-        const mine = new Set([groupOf(state.from), groupOf(state.to)]);
-        return GROUPS.filter((g) => mine.has(g));
-    }
+    // ---------- the lists (pairLists): each side its own, headed while Show all is on ----------
+    const isOpenAll = () => state.all || state.allLocked;
+    const lists = (from = state.from, to = state.to) => pairLists({ from, to, groups: GROUPS, open: isOpenAll(), sell: state.sell, label });
+    const allowed = (from, to) => {
+        const l = lists(from, to);
+        return l.from.some((g) => g.symbols.includes(from)) && l.to.some((g) => g.symbols.includes(to));
+    };
     const option = (s) => `<option value="${s}">${label(s)}</option>`;
-    let listKey = '';
+    const listHtml = (shown, headed) => (headed
+        ? shown.map((g) => `<optgroup label="${g.title}">${g.symbols.map(option).join('')}</optgroup>`).join('')
+        : shown.flatMap((g) => g.symbols).map(option).join(''));
     function fillLists() {
-        const shown = shownGroups();
-        const headed = state.all || state.allLocked;
-        const key = `${headed}|${shown.map((g) => g.id).join(',')}`;
-        if (key !== listKey) {
-            listKey = key;
-            const html = headed
-                ? shown.map((g) => `<optgroup label="${g.title}">${g.symbols.map(option).join('')}</optgroup>`).join('')
-                : shown.flatMap((g) => g.symbols).map(option).join('');
-            for (const select of [el.from, el.to]) select.innerHTML = html;
+        const l = lists();
+        for (const [select, shown, value] of [[el.from, l.from, state.from], [el.to, l.to, state.to]]) {
+            const html = listHtml(shown, l.headed);
+            if (select.dataset.list !== html) { select.innerHTML = html; select.dataset.list = html; }
+            select.value = value;
         }
-        el.from.value = state.from;
-        el.to.value = state.to;
+        // A Sell button fixes the left side, so the pair can't be flipped round while Show all is off
+        el.flip.disabled = Boolean(state.sell) && !isOpenAll();
     }
 
     // ---------- Show all: Trip Sheet's Auto save switch (role switch, Enter or Space) ----------
@@ -118,7 +147,9 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         if (state.allLocked || state.busy) return;
         state.all = !state.all;
         paintShowAll();
-        fillLists();
+        // Off again with a pair the rules don't allow (picked under Show all): back to the pair the sheet opened on
+        if (!state.all && !allowed(state.from, state.to)) changePair(...state.opened);
+        else fillLists();
     }
     el.showAll?.addEventListener('click', flipShowAll);
     el.showAll?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipShowAll(); } });
@@ -324,9 +355,12 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
     });
 
     // all: opened from the main Swap button, where Show all is on and can't be turned off
-    function open(from = 'SOL', to = 'EXPB', { all = false } = {}) {
+    // sell: opened from a Sell button, so the left side offers only `from` while Show all is off
+    function open(from = 'SOL', to = 'EXPB', { all = false, sell = false } = {}) {
         state.allLocked = Boolean(all);
         state.all = false;   // a token's own Swap opens on its own lists
+        state.sell = sell ? from : null;
+        state.opened = [from, to];
         paintShowAll();
         choose(from, to);
         setMessage('');

@@ -28,9 +28,12 @@ body:not(.has-wallpaper)::before { --bg-image: none; }
   body::before { --bg-image: none; }
   html .header { background: var(--bg); }   /* solid (Madden: "Make it solid"); html: wins over the .header rule further down */
 }
-body.is-locked { overflow: hidden; }
-/* While a panel is open the page itself can't scroll or bounce either (an iPhone scrolls <html>, not <body>); core.js holds the finger */
+/* While a panel is open the page itself can't scroll or bounce either (an iPhone scrolls <html>, not <body>); core.js holds the finger.
+   The lock goes on <html> only: hidden on <body> as well turned <body> into a scroll box of its own, still at its top, so the
+   sticky header jumped back to the top of the page and slid out of view whenever a panel opened lower down (Madden, Dec 27).
+   A browser without :has() gets it on <body>, which it passes up to the page. */
 html:has(> body.is-locked) { overflow: hidden; overscroll-behavior: none; }
+@supports not selector(:has(*)) { body.is-locked { overflow: hidden; } }
 img { display: block; max-width: 100%; height: auto; }
 a { color: var(--brand-strong); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }

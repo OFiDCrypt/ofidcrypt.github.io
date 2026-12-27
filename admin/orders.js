@@ -42,6 +42,7 @@
       </div>
       <p class="admin-order-lines">${esc((o.lines || []).map((l) => `${l.quantity} × ${l.title}`).join(', '))}</p>
       <p class="admin-sub">${esc(paidBy(o))} on ${esc(WHERE[o.network] || o.network)} · Ship to ${esc(shipTo(o.shipping))}</p>
+      ${o.market ? `<p class="admin-sub">GIDDY at ${o.market.giddyCad != null ? `$${Number(o.market.giddyCad).toFixed(4)} CAD on the market, a ${o.market.gapPct >= 0 ? '+' : ''}${esc(o.market.gapPct)}% gap from 1 CAD` : 'an unknown market price'}${o.market.source === 'test' ? ' (test price)' : ''}</p>` : ''}
       ${(o.taxLines || []).length ? `<p class="admin-sub">Tax: ${esc(o.taxLines.map((t) => `${t.name} ${t.ratePct}% ${cad(t.cad)}`).join(', '))}</p>` : ''}
       ${o.dispute ? `<p class="admin-sub">Disputed ${esc(money(o.dispute.amountMinor, o.currency))}${o.dispute.reason ? ` (${esc(o.dispute.reason.replace(/_/g, ' '))})` : ''}${o.dispute.dueAt ? `. Answer in Square's Dashboard by ${esc(day(o.dispute.dueAt))}` : ''}.</p>` : ''}
       ${o.refunds.length ? `<ul class="admin-order-refunds">${o.refunds.map((r) => `<li>Refund ${esc(money(r.amountMinor, o.currency))} ${esc(REFUND[r.status] || r.status)} · ${esc(ago(r.createdAt))}${r.reason ? ` · ${esc(r.reason)}` : ''}</li>`).join('')}</ul>` : ''}

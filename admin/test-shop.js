@@ -20,13 +20,13 @@
     $('on').checked = draft.on;
     $('onLabel').textContent = draft.on ? 'On: the app shows the test shop' : 'Off: the app shows no test shop';
     $('products').innerHTML = draft.products.length ? draft.products.map((p, i) => `<tr data-i="${i}">
-      <td><input class="admin-input admin-input-sm" data-k="id" inputmode="numeric" value="${esc(p.id)}" aria-label="Number"></td>
-      <td><input class="admin-input" data-k="title" maxlength="80" value="${esc(p.title)}" aria-label="Name"></td>
-      <td><input class="admin-input" data-k="kind" maxlength="40" value="${esc(p.kind)}" aria-label="Kind"></td>
-      <td class="num"><input class="admin-input admin-input-sm" data-k="price" inputmode="decimal" value="${esc(p.price)}" aria-label="Price in CAD"></td>
-      <td class="admin-notes"><input class="admin-input" data-k="desc" maxlength="300" value="${esc(p.desc)}" aria-label="Description"></td>
-      <td><input class="admin-input" data-k="image" maxlength="200" value="${esc(p.image)}" aria-label="Picture"></td>
-      <td><button class="btn" type="button" data-remove="${i}">Remove</button></td>
+      <td data-label="No."><input class="admin-input admin-input-sm" data-k="id" inputmode="numeric" value="${esc(p.id)}" aria-label="Number"></td>
+      <td data-label="Name" class="admin-wide"><input class="admin-input" data-k="title" maxlength="80" value="${esc(p.title)}" aria-label="Name"></td>
+      <td data-label="Kind" class="admin-wide"><input class="admin-input" data-k="kind" maxlength="40" value="${esc(p.kind)}" aria-label="Kind"></td>
+      <td data-label="Price CAD" class="num"><input class="admin-input admin-input-sm" data-k="price" inputmode="decimal" value="${esc(p.price)}" aria-label="Price in CAD"></td>
+      <td data-label="Description" class="admin-wide"><input class="admin-input" data-k="desc" maxlength="300" value="${esc(p.desc)}" aria-label="Description"></td>
+      <td data-label="Picture" class="admin-wide"><input class="admin-input" data-k="image" maxlength="200" value="${esc(p.image)}" aria-label="Picture"></td>
+      <td class="admin-wide"><button class="btn" type="button" data-remove="${i}">Remove</button></td>
     </tr>`).join('') : '<tr><td class="admin-empty" colspan="7">No test products. The app\'s test shop will be empty.</td></tr>';
     changed();
   }
