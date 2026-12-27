@@ -43,6 +43,7 @@ export function createApi(base, _store, { catalog } = {}) {
         quote: ({ items, payToken, region }) => post('/api/test-shop/quote', { items, payToken, region }),
         paymentsConfig: (app) => call(`/api/payments/config?app=${encodeURIComponent(app)}`),
         cardPay: (body) => post('/api/payments/card/pay', body),
+        cardHandoff: (body) => post('/api/payments/card/handoff', body),
     };
 }
 

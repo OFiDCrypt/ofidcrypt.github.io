@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>Pay for your Giddy's Shop order</title>
+<link rel="icon" href="/brands/ofidcrypt/media/giddys-favicon.ico">
+<style>
+ /* The same colours as the sign-in return page; the card form reads its colours from these (card-square.js brandStyle) */
+ :root{--line:#3a2d55;--brand:#ffcc33;--surface:#160d29;--ink:#f4f0ff;--ink-muted:#a99cc4;--ink-soft:#cfc4e6;--soon:#ff8a8a}
+ body{margin:0;min-height:100vh;font:16px/1.45 system-ui,sans-serif;background:#0b0616;color:var(--ink)}
+ main{max-width:26rem;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+ h1{font-size:1.4rem;margin:.5rem 0}
+ .lines{margin:1rem 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+ .lines li,.total{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--line)}
+ .total{font-weight:700;border-bottom:0}
+ .cardwallets .cardwallet{margin-bottom:.75rem;min-height:48px}
+ .cardfields{margin:.5rem 0 1rem}
+ button.pay,a.btn{display:block;width:100%;box-sizing:border-box;margin-top:1rem;padding:.9rem 1.4rem;border:0;border-radius:999px;background:var(--brand);color:#140a22;font:inherit;font-weight:700;text-align:center;text-decoration:none}
+ button.pay:disabled{opacity:.6}
+ .msg{margin-top:1rem;padding:.8rem 1rem;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ .msg.bad{border-color:var(--soon)}
+ .note{color:var(--ink-muted);font-size:.9rem}
+</style>
+<script src="/assets/js/site/servers.js"></script>
+</head>
+<body>
+<main>
+ <h1 id="title">Pay for your order</h1>
+ <p class="note" id="lead">Loading your order…</p>
+ <ul class="lines" id="lines"></ul>
+ <div class="total" id="total" hidden></div>
+ <div id="card"></div>
+ <div id="msg"></div>
+ <button class="pay" id="pay" type="button" hidden>Pay</button>
+ <a class="btn" id="back" href="https://shop.giddys.ca/" hidden>Back to Giddy's Shop</a>
+ <p class="note">Your card details go straight to Square, the card processor. Giddy's Shop never sees them.</p>
+</main>
+<script type="module" src="/apps/giddys-shop/site/app-pay/app-pay.js"></script>
+</body>
+</html>
