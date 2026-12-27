@@ -2,31 +2,39 @@
    Loaded as a module on pages that turn the panel on with <meta name="liquidity-side-panel" content="on"> (the Giddy's Shop app
    adds both, apps/giddys-shop/mobile/build-www.js). Without that meta this file does nothing, so a page can carry it safely.
 
-   Left panel (everything):
+   Left panel:
      - you: the account picture and name, or "Sign in" (from liquidity/core.js, LiquidityAccount), opening the Leaderboard or the
-       app's Points tab, where sign-in lives; the gear beside it opens Settings
+       app's Points tab (signed out: the email sign-in); the gear beside it opens Settings
+     - the account's first three options, as in Giddy's Blinko (account-panel.js; Madden Dec 27: "put the first three options in
+       the blinko bar at the top ... above the blog articles"), or the ways to sign in
      - Read: the newest blog posts, with All, Giddy's and OFiDCrypt chips (blog/latest.json, made by blog/src/build.mjs); a tap opens
        the post's reading view inside the panel, with a button for the whole post
-     - Explore Giddy's: the Giddy's pages (links.js)
      - footer: the app's version (or "Giddy's" on the web) and the studio stamp
-   Right panel (Settings only): account, help and about.
+     The Giddy's page links (links.js) are not shown (Madden Dec 27: "we don't need page navigation").
+   Right panel (Settings): the account's other options (wallet, share, delete), help, and the Pulse box at the bottom.
 
-   What opens it: the header's brand logo (core.js marks it .is-panel-opener; the account picture lives only in this panel, Madden
-   Dec 27) and the pull tab on the left edge (a tap or a swipe toward the middle). The app's Back button closes it first (LiquiditySidePanel.closeAny, native/shop-native.js).
+   What opens it: the header's brand logo, or the account picture in its place once signed in (core.js marks it .is-panel-opener)
+   and the pull tab on the left edge (a tap or a swipe toward the middle). The app's Back button closes it first (LiquiditySidePanel.closeAny, native/shop-native.js).
+   LiquiditySidePanel.signIn() opens the email sign-in (the app's Points tab uses it for new players).
 
    Host hooks, all optional (the app sets them in native/app-panel.js, before this file runs):
      window.LiquiditySidePanelHost = {
        leavesApp(href) -> true when a link opens outside (it gets a small arrow),
-       help: [{ text, href }]   more lines under Help (the app: account deletion),
+       help: [{ text, href }]   more lines under Help (the app: account deletion by email, shown while signed out),
        version: "1.0.8",        shown in the footer and Settings
        name: "Giddy's Shop",    the product name beside the version
        blogBrand: "giddys",     the chip the Read section starts on ("all" when not set)
+       points: session,         the points engine session (liquidity/points/session.js): turns the account parts on
+       pulse: { site, points, solanaHealth },   what the Pulse box checks (liquidity/pulse.js): turns the Pulse box on
+       open(url), share(text)   how a link to another app opens and how a rank is shared (default: this page, the share sheet)
      }
    Other knobs: <meta name="liquidity-blog-feed" content="..."> for where latest.json is (default /blog/latest.json),
    and <meta name="liquidity-board"> (core.js) for the account page. Styles: side-panel.css, "the Giddy's panel's insides". */
 
 import { createSidePanel } from "./side-panel.js";
-import { GIDDYS_LINKS, HELP_LINKS, BLOG_BRANDS } from "./links.js";
+import { HELP_LINKS, BLOG_BRANDS } from "./links.js";
+import { accountParts } from "./account-panel.js";
+import { pulseBox } from "./pulse-box.js";
 
 const on = !!document.querySelector('meta[name="liquidity-side-panel"][content="on"]');
 if (on) mount();
@@ -44,9 +52,23 @@ function mount() {
   const PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>';
 
   // ---------- the two panels ----------
-  const left = createSidePanel({ side: "left", id: "lq-side-left", title: "Menu", lock: "side-left", pullTab: true, onToggle: (o) => o && paintLeft() });
-  const right = createSidePanel({ side: "right", id: "lq-side-right", title: "Settings", icon: GEAR, lock: "side-right", onToggle: (o) => o && paintRight() });
+  // Each open paints the panel from what is known, then asks the engine for the account as it is now (it paints again on an answer)
+  const opened = (paint) => (o) => { if (!o) return; paint(); session?.refresh().catch(() => {}); };
+  const left = createSidePanel({ side: "left", id: "lq-side-left", title: "Menu", lock: "side-left", pullTab: true, onToggle: opened(() => paintLeft()) });
+  const right = createSidePanel({ side: "right", id: "lq-side-right", title: "Settings", icon: GEAR, lock: "side-right", onToggle: opened(() => { paintRight(); pulse?.refresh(); }) });
   left.head.querySelector("h2").className = "sr-only";   // the left header shows you instead of a title
+
+  // A step view (a post, a sign-in step, a question) takes a panel's body; Back paints the panel again where it was
+  const kept = new Map();
+  const show = (panel, node) => { kept.set(panel, panel.body.scrollTop); panel.body.replaceChildren(node); panel.body.scrollTop = 0; node.querySelector(".gp-back")?.focus({ preventScroll: true }); };
+  const back = (panel) => { (panel === left ? paintLeft : paintRight)(); panel.body.scrollTop = kept.get(panel) || 0; };
+  const session = host.points || null;
+  const account = session && window.LiquiditySignIn
+    ? accountParts({ session, signIn: window.LiquiditySignIn, host, left, right, show, back, repaint: () => { left.isOpen() && paintLeft(); right.isOpen() && paintRight(); } })
+    : null;
+  const pulse = host.pulse && window.LiquidityPulse ? pulseBox(window.LiquidityPulse.create(host.pulse)) : null;
+  // The account changed (signed in, renamed, deleted, here or on the Points tab): paint whichever panel is open
+  session?.subscribe(() => { left.isOpen() && !left.body.querySelector(".gp-step, .gp-read") && paintLeft(); right.isOpen() && !right.body.querySelector(".gp-step") && paintRight(); });
 
   // A link line, with the arrow when it leaves the app, and lit when it is this page
   const link = ({ text, href }) => {
@@ -68,6 +90,7 @@ function mount() {
     const me = document.createElement("a");
     me.className = "gp-me";
     me.href = BOARD;
+    if (!a && account) me.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); account.signInView(); });
     const pic = document.createElement("span");
     pic.className = "account-chip" + (a ? " is-in" : "");
     pic.setAttribute("aria-hidden", "true");
@@ -138,9 +161,7 @@ function mount() {
     return b;
   }
   // The reading view: one post inside the panel. The whole post opens on the blog (in the app: the browser).
-  let listScroll = 0;
   function readPost(p) {
-    listScroll = left.body.scrollTop;
     const v = document.createElement("article");
     v.className = "gp-read";
     const tags = (p.brands || ["ofidcrypt"]).map((id) => BLOG_BRANDS.find((x) => x.id === id)?.text || id).join(" \u00b7 ");
@@ -152,10 +173,8 @@ function mount() {
     const whole = link({ text: "Read the whole post", href: postUrl(p) });
     whole.className = "btn btn-primary";
     v.append(whole);
-    v.querySelector(".gp-back").addEventListener("click", () => { paintLeft(); left.body.scrollTop = listScroll; });
-    left.body.replaceChildren(v);
-    left.body.scrollTop = 0;
-    v.querySelector(".gp-back").focus({ preventScroll: true });
+    v.querySelector(".gp-back").addEventListener("click", () => back(left));
+    show(left, v);
   }
 
   // ---------- footers ----------
@@ -167,15 +186,21 @@ function mount() {
   // ---------- painting (each open, so the account and posts are current) ----------
   function paintLeft() {
     paintMe();
-    left.body.replaceChildren(readSection(), label("Explore Giddy\u2019s"), links(GIDDYS_LINKS));
+    left.body.replaceChildren(...(account ? [account.left()] : []), readSection());
     stamp(left);
   }
   function paintRight() {
     const a = window.LiquidityAccount?.get?.() || null;
-    const acct = links([{ text: a ? "Points, account and sign out" : "Sign in", href: "board" }]);
-    right.body.replaceChildren(label("Account"), acct, label("Help"), links([...HELP_LINKS, ...(host.help || [])]));
+    const signedIn = !!session?.me();
+    const acct = account ? h("div", "gp-account", account.right()) : links([{ text: a ? "Points, account and sign out" : "Sign in", href: "board" }]);
+    // The help list's email deletion line is for people with no account here; signed in, Delete account does it in the app
+    const help = [...HELP_LINKS, ...(host.help || []).filter((x) => !(signedIn && /delete/i.test(x.text)))];
+    right.body.replaceChildren(label("Account"), acct, label("Help"), links(help), ...(pulse ? [pulse.el] : []));
     stamp(right);
   }
+  const h = (tag, cls, kids) => { const n = document.createElement(tag); n.className = cls; kids.forEach((k) => k && n.append(k)); return n; };
+
+  window.LiquiditySidePanel.signIn = () => { if (!account) return false; right.close(); left.open(); account.signInView(); return true; };
 
   // ---------- what opens it ----------
   // The header's brand logo (core.js marks it .is-panel-opener). Caught on window, before the page's own link handlers (the app's
