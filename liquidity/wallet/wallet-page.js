@@ -3,6 +3,8 @@
    locked while a sheet is open, and sheets that slide open and closed like the Ask Giddy drawer. Loaded after wallet.js. */
 // The token drawer: only the Giddy's Shop app opens it (native/shop-native.js), in place of the website's token page
 import "./token-drawer.js";
+// The connected wallet's devnet test tokens, only while the test shop is on (the shop's Demo checkout)
+import "./test-tokens.js";
 {
   const sheets = [...document.querySelectorAll(".wsheet")];
   const closers = {
