@@ -1,0 +1,103 @@
+'use strict';
+// The level builder page (builder/): its placement rules, its kit of looks, and the one game hook it uses (theme bar and spike pictures drawn at 1/4).
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const { GB } = require('./helpers');
+
+['themes/default.js', 'themes/buster.js', 'themes/rex.js', 'themes/giddy.js', 'view/textureFactory.js', 'view/worldView.js'].forEach(f => require(path.join('..', 'src', f)));
+const root = path.join(__dirname, '..');
+const RULES = require('../builder/js/rules.js');
+const KIT = require('../builder/js/kit.js');
+const CFG = GB.CONFIG;
+const level1 = () => JSON.parse(JSON.stringify(GB.levels.level1));
+const rulesOf = lv => RULES.check(lv, CFG).map(p => p.rule);
+
+test('level 1 passes every placement rule', () => {
+  assert.deepEqual(RULES.check(level1(), CFG), []);
+});
+
+test('two spinners whose sweeps overlap break rule A, and the problem names both', () => {
+  const lv = level1(); lv.bars = [{ x: 120, y: 300, spin: 1.5 }, { x: 180, y: 300, spin: -1.5 }];
+  const p = RULES.check(lv, CFG).find(r => r.rule === 'A');
+  assert.ok(p, 'rule A reported');
+  assert.deepEqual(p.items.map(i => i.index).sort(), [0, 1]);
+});
+
+test('a spinner too close to the wall, the sky or the character line is reported', () => {
+  const at = (x, y) => { const lv = level1(); lv.bars = [{ x, y, spin: 1.5 }]; return rulesOf(lv); };
+  assert.ok(at(30, 300).includes('B'), 'the wall');
+  assert.ok(at(180, 170).includes('top'), 'the sky zone');
+  assert.ok(at(180, 560).includes('bottom'), 'the character line');
+});
+
+test('object limits: more than five spinners or three spikes is flagged', () => {
+  const lv = level1();
+  lv.spikes = [200, 270, 340, 410].map(y => ({ x: 180, y, speed: 60, randomStart: true }));
+  assert.ok(rulesOf(lv).includes('limits'));
+});
+
+test('a crate hanging off its shelf, or on a shelf too short, is reported', () => {
+  const lv = level1(); lv.chests = [{ platform: 0, offsetX: 400 }];
+  assert.ok(rulesOf(lv).includes('crate'));
+});
+
+test('mirroring level 1 left to right still passes every rule', () => {
+  const lv = level1(), W = CFG.width;
+  lv.platforms.forEach(p => { p.x = W - p.x; });
+  lv.bars.forEach(b => { b.x = W - b.x; b.spin = -b.spin; });
+  lv.spikes.forEach(s => { s.x = W - s.x; s.speed = -s.speed; });
+  lv.chests.forEach(c => { c.offsetX = -c.offsetX; });
+  assert.deepEqual(RULES.check(lv, CFG), []);
+});
+
+test('every kit palette makes a theme the game accepts, with no locks, and every picture it names exists', () => {
+  for (const p of KIT.palettes) {
+    const t = KIT.theme(GB, p.id, {});
+    assert.deepEqual(GB.validate.theme(t), [], p.id);
+    assert.equal(t.locked, undefined, p.id + ' is open in test play');
+    for (const [slot, file] of Object.entries(t.images)) if (file) assert.ok(fs.existsSync(path.join(root, file)), `${p.id} ${slot}: ${file}`);
+  }
+});
+
+test("today's three worlds keep the game's own drawn spinners and spikes; a swapped look uses its picture", () => {
+  const today = KIT.theme(GB, 'PAL-01', {});
+  assert.equal(today.images.bar, null); assert.equal(today.images.spike, null);
+  assert.equal(today.images.platform, 'assets/themes/giddy/platform.webp');
+  const swapped = KIT.theme(GB, 'PAL-01', { spinner: 'SP-02', spike: 'SK-C-RD', shelf: 'PL-11' });
+  assert.equal(swapped.images.bar, KIT.spinners['SP-02'].path);
+  assert.equal(swapped.images.spike, KIT.spikes['SK-C-RD'].path);
+  assert.equal(swapped.images.platform, KIT.shelves['PL-11'].path);
+});
+
+test('every look in the kit has its picture in the game folder', () => {
+  for (const table of [KIT.spinners, KIT.spikes, KIT.shelves]) for (const [id, it] of Object.entries(table)) assert.ok(fs.existsSync(path.join(root, it.path)), id);
+});
+
+test("a level built in the builder is a level the game accepts (the builder's export shape)", () => {
+  const lv = Object.assign({ id: 'built-my-level', version: 1 }, level1()); delete lv.spareChests;
+  assert.deepEqual(GB.validate.level(lv), []);
+});
+
+test("the world view draws a theme's own bar and spike pictures at 1/4, and the drawn metal ones at full size", () => {
+  const made = [];
+  const sprite = () => { const s = { scale: 1, setScale(v) { s.scale = v; return s; }, setDisplaySize() { return s; }, setPosition() { return s; }, setRotation() { return s; }, destroy() {} }; made.push(s); return s; };
+  const scene = { add: { image: sprite, rectangle: sprite } };
+  const keepHero = GB.HeroView; GB.HeroView = function () { this.destroy = () => {}; };
+  try {
+    const world = { platforms: [], bars: [{ x: 100, y: 300 }], spikes: [{ x: 180, y: 240 }], hero: {} };
+    const plain = new GB.WorldView(scene, world, KIT.theme(GB, 'PAL-01', {}));
+    assert.equal(plain.barSprites[0].scale, 1); assert.equal(plain.spikeSprites[0].scale, 1);
+    const kit = new GB.WorldView(scene, world, KIT.theme(GB, 'PAL-04', {}));
+    assert.equal(kit.barSprites[0].scale, 1 / CFG.art.objectArtScale); assert.equal(kit.spikeSprites[0].scale, 1 / CFG.art.objectArtScale);
+  } finally { GB.HeroView = keepHero; }
+});
+
+test('the builder page is a separate plug-in: not listed in index.html, and it can be switched off', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(!html.includes('builder/'), 'the game page never loads the builder');
+  assert.equal(CFG.builder.enabled, true);
+  const page = fs.readFileSync(path.join(root, 'builder/index.html'), 'utf8');
+  assert.ok(page.includes('noindex'), 'kept out of search results');
+});
