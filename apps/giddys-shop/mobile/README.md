@@ -24,7 +24,7 @@ in `../docs/App-plan.md`. App ID `ca.giddys.shop`, name "Giddy's Shop". Nothing 
   `../site/` on the website branch `shop-app-signin-page`.
 - `native/app-panel.js` + `liquidity/side-panel/` (the website's shared files): the side panel. The account picture in the header
   opens it: you and the gear for Settings, Read (blog posts with All, Giddy's and OFiDCrypt chips, from `blog/latest.json`), and the
-  Giddy's pages, with an arrow on links that open in the browser. Android Back closes it first. `sidePanel` in `native/features.js`.
+  Giddy's pages, with an arrow on links that open in the browser. Android Back closes it first. `sidePanel` in `native/features.js` (Android only for now).
 - `native/secure-kv.js`: keeps the Points account (player key and refresh token) in the Keychain / Keystore. Android backups leave the
   plugin's file out (`android/app/src/main/res/xml/`).
 - `icon/`: the store icons (`icon-1024.png` for the App Store, `play-store-512.png` for Play), made from the Giddy's Shop bag logo

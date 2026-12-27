@@ -58,7 +58,7 @@ function build(platform) {
 const has = (dir, rel) => fs.existsSync(path.join(dir, rel));
 
 test('the feature table: Apple hides wallet, redeem, token checkout, swap and Banxa; Android has them all in the app', () => {
-  assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: true });
+  assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false });
   assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true });
 });
 
@@ -196,8 +196,14 @@ test('the Points tab mounts the panel behind the shared loading frame, the same 
   assert.match(fs.readFileSync(path.join(MOBILE, 'native', 'points.js'), 'utf8'), /LiquidityPanelWait/);
 });
 
+test('side panel: Apple leaves it out (Android only for now): no tags, no app-panel.js, no Read list', () => {
+  const w = build('ios');
+  assert.ok(!has(w, 'native/app-panel.js') && !has(w, 'blog/latest.json'));
+  assert.doesNotMatch(fs.readFileSync(path.join(w, 'shop.html'), 'utf8'), /liquidity-side-panel|giddys-panel/);
+});
+
 test('side panel: every page loads its tags after the link rules, and the Read list comes along', () => {
-  for (const platform of ['android', 'ios']) {
+  for (const platform of ['android']) {
     const w = build(platform);
     assert.ok(has(w, 'blog/latest.json'), platform);
     assert.ok(has(w, 'native/app-panel.js'), platform);
