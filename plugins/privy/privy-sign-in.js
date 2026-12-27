@@ -107,7 +107,7 @@ function oauthReturnAddress() {
     return window.location.origin + path;
 }
 
-function mount({ appId, methods, rpcUrl, rpcSocketUrl }) {
+function mount({ appId, methods, rpcUrl, rpcSocketUrl, devnetRpcUrl, devnetSocketUrl }) {
     const holder = document.createElement('div');
     holder.id = 'privy-sign-in';
     document.body.appendChild(holder);
@@ -131,6 +131,11 @@ function mount({ appId, methods, rpcUrl, rpcSocketUrl }) {
                             rpc: createSolanaRpc(rpcUrl),
                             rpcSubscriptions: createSolanaRpcSubscriptions(rpcSocketUrl),
                         },
+                        // The test shop's devnet payments (no real money); only sent when a page asks for chain 'solana:devnet'
+                        ...(devnetRpcUrl ? { 'solana:devnet': {
+                            rpc: createSolanaRpc(devnetRpcUrl),
+                            rpcSubscriptions: createSolanaRpcSubscriptions(devnetSocketUrl),
+                        } } : {}),
                     },
                 },
             },
