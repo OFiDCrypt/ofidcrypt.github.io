@@ -1,0 +1,5 @@
+cdp page https://localhost/wallet.html
+cdp before {"body":"has-wallpaper","html":"","scrollLeft":344,"scrollWidth":679,"clientWidth":335,"overflowX":"auto","touchAction":"auto","x":206.0952491760254,"y":248.86904907226562,"dots":"false,true"}
+cdp after touch swipe {"body":"has-wallpaper","html":"","scrollLeft":345,"scrollWidth":679,"clientWidth":335,"overflowX":"auto","touchAction":"auto","x":206.0952491760254,"y":248.86904907226562,"dots":"false,true"}
+FAIL android: a touch swipe did not move the money boxes
+cdp after swipe back {"body":"has-wallpaper","html":"","scrollLeft":0,"scrollWidth":679,"clientWidth":335,"overflowX":"auto","touchAction":"auto","x":206.0952491760254,"y":248.86904907226562,"dots":"true,false"}
