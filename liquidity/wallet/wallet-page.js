@@ -3,7 +3,6 @@
    locked while a sheet is open, and sheets that slide open and closed like the Ask Giddy drawer. Loaded after wallet.js. */
 // The token drawer: only the Giddy's Shop app opens it (native/shop-native.js), in place of the website's token page
 import "./token-drawer.js";
-import { readChosenCurrency, saveChosenCurrency } from "../currency.js"; // the chosen currency, shared with Ask Giddy
 {
   const sheets = [...document.querySelectorAll(".wsheet")];
   const closers = {
@@ -131,19 +130,12 @@ import { readChosenCurrency, saveChosenCurrency } from "../currency.js"; // the 
     if (open) closeSheet(open);
   });
 
-  // Currency switch: the choice is saved (liquidity/currency.js) so the wallet opens in it next time and Ask Giddy's
-  // prices follow it
+  // Currency switch
   const seg = document.querySelectorAll(".seg button");
-  const showIn = (b) => {
+  seg.forEach((b) => b.addEventListener("click", () => {
     window.changeCurrency(b.dataset.cur);
     seg.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-  };
-  seg.forEach((b) => b.addEventListener("click", () => {
-    showIn(b);
-    saveChosenCurrency(b.dataset.cur);
   }));
-  const saved = [...seg].find((b) => b.dataset.cur === readChosenCurrency());
-  if (saved && saved.getAttribute("aria-pressed") !== "true" && typeof window.changeCurrency === "function") showIn(saved);
 
   // Receive: share or copy the connected address (wallet.js's share button does the work)
   document.querySelector("[data-share]")?.addEventListener("click", (e) => {
