@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sales tax • Admin</title>
+  <!-- admin.giddys.ca/tax (Madden, Dec 27: "Yes let's set up all those"): the sales tax the shop adds at checkout, saved on the swap
+       server (giddy-key-swaps tax/). Off until switched on. GST or HST by the province an order ships to; BC PST only once switched on.
+       Both ways of paying (tokens and cards) and the test shop read the same settings. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="/orders">Orders</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Sales tax</p>
+      <h1>Sales tax</h1>
+      <p>The tax the shop adds at checkout, by the province an order ships to. The buyer sees it before paying, and it shows on the order. Rates were checked on canada.ca on Dec 27, 2026. These settings are not tax advice: confirm with CRA or an accountant.</p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <section class="admin-card">
+      <h2>GST and HST</h2>
+      <label class="admin-toggle"><input type="checkbox" id="on"><span class="admin-switch"></span><span id="onLabel">Off</span></label>
+      <label class="admin-field"><span class="admin-label">GST/HST number (shown on orders once tax is on)</span>
+        <input id="gstNumber" class="admin-input mono" maxlength="20" autocomplete="off" placeholder="123456789RT0001"></label>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Ships to</th><th>Tax</th><th class="num">Rate %</th></tr></thead>
+          <tbody id="rates"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <h2>BC PST</h2>
+      <p class="admin-sub">Only for a business registered to collect BC PST. Charged on orders shipped to a BC address, except the product numbers listed as exempt (for example printed books).</p>
+      <label class="admin-toggle"><input type="checkbox" id="pstOn"><span class="admin-switch"></span><span id="pstLabel">Off</span></label>
+      <div class="admin-grid2">
+        <label class="admin-field"><span class="admin-label">Rate %</span><input id="pstRate" class="admin-input" inputmode="decimal"></label>
+        <label class="admin-field"><span class="admin-label">PST number</span><input id="pstNumber" class="admin-input mono" maxlength="20" autocomplete="off"></label>
+        <label class="admin-field"><span class="admin-label">Exempt product numbers, with commas</span><input id="pstExempt" class="admin-input" inputmode="numeric" placeholder="1, 4"></label>
+      </div>
+    </section>
+  </main>
+
+  <div class="admin-savebar" id="savebar" hidden><span>You have changes that aren't saved.</span><button class="btn" type="button" id="undo">Undo</button><button class="btn btn-primary" type="button" id="save">Save</button></div>
+
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Save this change?</h3>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/tax.js"></script>
+</body>
+</html>

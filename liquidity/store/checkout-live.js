@@ -7,9 +7,10 @@
 
 import { ofidWallet } from '../../assets/js/wallet/ofid-wallet.js';
 
-export function createApi(base) {
+/** One JSON call to the order server: its error text on failure, { pending: true } on a 202 */
+export function createCaller(base) {
     const url = (path) => base.replace(/\/$/, '') + path;
-    async function call(path, options = {}) {
+    return async function call(path, options = {}) {
         let res;
         try {
             res = await fetch(url(path), { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
@@ -23,7 +24,11 @@ export function createApi(base) {
             throw Object.assign(new Error(body.error || 'Something went wrong. Please try again.'), { status: res.status });
         }
         return body;
-    }
+    };
+}
+
+export function createApi(base) {
+    const call = createCaller(base);
     return {
         // { groups: [{ id, label, on, tokens: [{ sym, mint, discountPct }] }] }: the checkout token list
         tokens: () => call('/api/checkout/tokens'),
@@ -46,6 +51,9 @@ export function createApi(base) {
         confirm: ({ orderId, signature }) =>
             call('/api/checkout/confirm', { method: 'POST', body: JSON.stringify({ orderId, signature }) }),
         order: (orderId) => call(`/api/checkout/order/${encodeURIComponent(orderId)}`),
+        // The totals the server will charge (tax included once it's switched on): payToken for tokens, none for a card
+        quote: ({ items, payToken, region, testCode }) =>
+            call('/api/checkout/quote', { method: 'POST', body: JSON.stringify({ items, payToken, region, testCode }) }),
         // { card: null | { provider, env, sdkUrl, applicationId, locationId } }: which card provider is on
         paymentsConfig: (app) => call(`/api/payments/config?app=${encodeURIComponent(app)}`),
         // The card form's one-time token, the cart and the delivery details; the server prices and charges
@@ -63,8 +71,8 @@ export function createWallet() {
         disconnect: () => ofidWallet.disconnect(),
         get address() { return ofidWallet.address; },
         get name() { return ofidWallet.walletName; },
-        // The server sends an unsigned transaction as base64; the wallet signs and sends it
-        signAndSend: (base64) => ofidWallet.signAndSendTransaction(base64),
+        // The server sends an unsigned transaction as base64; the wallet signs and sends it (chain: the main network unless given)
+        signAndSend: (base64, chain) => ofidWallet.signAndSendTransaction(base64, chain ? { chain } : {}),
         getLinks: () => ofidWallet.getAWalletLinks(),
         openInApp: () => ofidWallet.openInAppLinks(),
         onChange: (cb) => { ofidWallet.on('change', cb); ofidWallet.on('wallets', cb); },

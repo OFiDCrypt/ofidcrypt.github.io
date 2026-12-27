@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Test shop • Admin</title>
+  <!-- admin.giddys.ca/test-shop (Madden, Dec 27): the Giddy's Shop app's test shop, where no real money moves. Switch it on or off and
+       edit its test products. Cards there go to Square's sandbox and tokens over Solana's devnet only (giddy-key-swaps testShop/).
+       Its orders show on the Orders page, marked Test. functions/admin/api/shop-settings checks the sign-in again. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="/orders">Orders</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Test shop</p>
+      <h1>Test shop</h1>
+      <p>A shop for trying checkout in the Giddy's Shop app. No real money moves: cards go to Square's sandbox (test cards only) and tokens over Solana's devnet.</p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <section class="admin-card">
+      <h2>Switch</h2>
+      <label class="admin-toggle"><input type="checkbox" id="on"><span class="admin-switch"></span><span id="onLabel">Off</span></label>
+      <p class="admin-sub" id="ready"></p>
+    </section>
+
+    <section class="admin-card">
+      <h2>Test products</h2>
+      <p class="admin-sub">Up to 50. Each needs a number (1 to 999), a name and a price from $0.50 to $1,000 CAD. The picture is a path on the site (stores/…) or a media.giddys.ca address.</p>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>No.</th><th>Name</th><th>Kind</th><th class="num">Price CAD</th><th>Description</th><th>Picture</th><th></th></tr></thead>
+          <tbody id="products"></tbody>
+        </table>
+      </div>
+      <div class="admin-row"><button class="btn" type="button" id="add">Add a product</button><button class="btn" type="button" id="reset">Start again from the example products</button></div>
+    </section>
+  </main>
+
+  <div class="admin-savebar" id="savebar" hidden><span id="saveText">You have changes that aren't saved.</span><button class="btn" type="button" id="undo">Undo</button><button class="btn btn-primary" type="button" id="save">Save</button></div>
+
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Save this change?</h3>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/test-shop.js"></script>
+</body>
+</html>
