@@ -41,8 +41,7 @@ export function networkOf(wallet) {
 
 export async function loadBalances(wallet, mainUrl) {
   const network = await networkOf(wallet);
-  const note = document.getElementById("demoNote");
-  if (note) note.hidden = network.name !== "devnet";
+  window.LiquidityDemoTab?.set(network.name === "devnet");   // the Demo mode tab above the lower nav, on every page (liquidity/demo-tab.js)
   if (network.name !== "devnet") return { balances: await getJson(mainUrl), cadPrices: null, network, pool: null };
   const [r, p] = await Promise.all([
     getJson(`${API}/api/test-shop/balances/${encodeURIComponent(wallet)}`),
