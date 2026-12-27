@@ -275,7 +275,8 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
     async function showCardForm() {
         const el = document.getElementById('coCard');
         try {
-            await card.mount(el);
+            // Apple Pay / Google Pay buttons, where the server lists them, pay the same total on a tap
+            await card.mount(el, { total: quote().total, currency: cur, onWallet: (wallet) => { if (!s.busy) payByCard(wallet); } });
             cardShown = true;
         } catch (err) {
             el.innerHTML = info('The card form didn\'t load', err?.message || 'Please try again in a moment.', 'bad');
@@ -290,10 +291,10 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         if (box) box.innerHTML = msg ? info(msg.title, msg.text, msg.tone) : '';
     }
 
-    async function payByCard() {
+    async function payByCard(wallet) {
         cardState(true, null);
         try {
-            const r = await card.pay({ items: cart.items(), testCode, shipping: s.shipping, total: quote().total, currency: cur });
+            const r = await card.pay({ items: cart.items(), testCode, shipping: s.shipping, total: quote().total, currency: cur, wallet });
             if (r.status === 'paid') { s.order = r; return finish(); }
             if (r.pending && r.orderId) {
                 cardState(true, { title: 'Confirming your payment', text: 'Your bank is still approving it. Please keep this page open and don\'t pay again.' });
@@ -303,7 +304,7 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
             }
             cardState(false, { title: 'Payment not taken', text: r.error || 'Please try again.', tone: 'bad' });
         } catch (err) {
-            cardState(false, { title: 'Payment not taken', text: err?.message || 'Please try again.', tone: 'bad' });
+            cardState(false, err?.cancelled ? null : { title: 'Payment not taken', text: err?.message || 'Please try again.', tone: 'bad' });
         }
     }
 
