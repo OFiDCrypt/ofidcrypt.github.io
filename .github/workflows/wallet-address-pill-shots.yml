@@ -4,7 +4,7 @@ name: Wallet address pill videos
 on:
   push:
     branches: [wallet-address-morph]
-    paths: ['liquidity/wallet/address-pill.*', 'liquidity/wallet/balance-total.js', 'liquidity/wallet/wallet.css', 'wallet.html', 'assets/js/webapp/wallet.js', '.github/shots/wallet-address-pill.js', '.github/workflows/wallet-address-pill-shots.yml']
+    paths: ['liquidity/wallet/address-pill.*', 'liquidity/wallet/balance-total.js', 'liquidity/wallet/wallet.css', 'brands/ofidcrypt/media/token-*', 'wallet.html', 'assets/js/webapp/wallet.js', '.github/shots/wallet-address-pill.js', '.github/workflows/wallet-address-pill-shots.yml']
   workflow_dispatch:
 permissions:
   contents: write

@@ -47,10 +47,28 @@ function glideApart(els, change) {
     });
 }
 
-function fill({ row, value }, kind, text) {
+function fill({ row, inner, value }, kind, text) {
     row.dataset.state = kind;
     value.textContent = kind === 'value' || kind === 'note' ? text : '';
+    fit(row, inner);
 }
+
+// A long balance on a narrow phone: the row's text gets just small enough to keep the flag, the balance and the code on one
+// line inside the card. Any balance that already fits keeps the card's own size (wallet.css .amount).
+const MIN_PX = 24;
+function fit(row, inner) {
+    if (!inner) return;
+    row.style.fontSize = '';
+    // A few passes, because the code (CAD) keeps its own size while the balance and the flag shrink
+    for (let pass = 0; pass < 3; pass++) {
+        const room = row.clientWidth, need = inner.getBoundingClientRect().width;
+        if (!room || need <= room) return;
+        const size = parseFloat(getComputedStyle(row).fontSize);
+        if (size <= MIN_PX) return;
+        row.style.fontSize = `${Math.max(MIN_PX, Math.floor(size * (room / need) * 10) / 10 - 0.5)}px`;
+    }
+}
+if (typeof window !== 'undefined') window.addEventListener('resize', () => { const p = parts(); if (p) fit(p.row, p.inner); });
 
 /** What the total row shows (or is about to): 'empty', 'loading', 'value' or 'note'. */
 export function totalState() {
