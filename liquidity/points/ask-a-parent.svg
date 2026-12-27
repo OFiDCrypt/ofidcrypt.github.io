@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="A child whispering to a parent">
+  <!-- Original drawing for the Leaderboard sign-in (Madden, Dec 27): a child whispers to a parent, black on white. The Giddy's
+       logo on the child's shirt is the real logo file, laid over this by the page (.lb-whisper img). -->
+  <rect width="320" height="180" rx="18" fill="#fff"/>
+  <path d="M24 170 H296" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+  <g fill="#111">
+    <!-- the parent, kneeling, head turned to listen -->
+    <circle cx="144" cy="66" r="22"/>
+    <circle cx="150" cy="41" r="9"/>
+    <rect x="136" y="82" width="16" height="24" rx="6"/>
+    <path d="M100 170 C98 132 112 104 144 102 C174 104 186 130 186 170 Z"/>
+    <!-- the child, on tiptoe, one hand cupped beside the mouth -->
+    <circle cx="198" cy="72" r="15"/>
+    <ellipse cx="215" cy="66" rx="6" ry="10" transform="rotate(25 215 66)"/>
+    <rect x="194" y="84" width="9" height="14" rx="4"/>
+    <path d="M184 152 C184 120 190 98 199 96 C210 98 217 120 217 152 Z"/>
+    <rect x="190" y="148" width="9" height="20" rx="4"/>
+    <rect x="203" y="148" width="9" height="20" rx="4"/>
+    <path d="M197 106 L186 108 L180 84" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="178" cy="76" rx="5" ry="8" transform="rotate(12 178 76)"/>
+  </g>
+  <!-- a little whisper -->
+  <g fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round">
+    <path d="M172 52 q3 -6 9 -7"/>
+    <path d="M176 42 q5 -8 13 -9"/>
+  </g>
+</svg>
