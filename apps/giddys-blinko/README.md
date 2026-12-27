@@ -559,3 +559,14 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - **No blue flash** when the screen is tapped (tap highlight turned off on the page).
 
 **Build 114 changes (Tokin's feedback on 113):** springier bounces with a slight rebound off every peg, a little slower to build anticipation (a drop now takes about 3 seconds), and much wider sideways movement: each peg sends the ball one to about four half-cups sideways and it often keeps going the same way, so paths sweep across the board (about 50% wider on average). The ball still lands in the cup the table picked.
+
+## All 100 Bouncy emote cards, the boost cards and a card distribution panel (build 115)
+
+Tokin (Dec 27): "add all of the 100 Cards into the game and just add a switch and control panel to control series distribution", "Build part 1", "And the boost cards". Looks only: nothing drops, counts or reaches the points engine.
+
+- **Card book:** all 100 Series 1, First edition cards (rows in `CONFIG.card.emotes.s1`, in number order), six to a page (17 pages), then a **Boost cards** page with the five power-up cards (`CONFIG.card.boosts`). Face up, "Coming soon". With more pages than dots fit, the book shows a page number.
+- **Switches:** `CONFIG.card.emotes.enabled` and `CONFIG.card.boosts.enabled` hide each set; both off leaves the book as before.
+- **Pictures:** looks-only cards' half-size art is no longer loaded at start (`GB.CardArt.startFronts`). A page loads its own six when it opens, showing the card backs first and fading the faces in. Full size loads only when a card is opened. Art: `assets/cards/emotes/`, `assets/cards/boosts/` and their `small/` copies (about 12 MB in all; the next store app build carries them too).
+- **Control panel (test):** hidden page `cards-admin/` (noindex, not linked). Per series: in the mix or not, a share for each rarity (starts with every card equally likely), and which sources it may come from (chests in rounds, Plinko rare cup, packs). Boost cards: in the mix, share of all pulls, sources. "Pull 1,000" previews what comes out. Settings stay on that device (`localStorage`) and change nothing in the game; "Settings as data" shows what the points engine would need later. Logic in `cards-admin/js/distribution.js`.
+- **Plinko:** the rare cup's "A card" shows which card the panel's settings would give from the Plinko source (falls back to "A card").
+- **Not in 115 (needs Tokin's decisions):** drops in real rounds (src/sim and a new GB.VERSION the engine pins), a panel that changes drops for every player (the points engine), saving cards to accounts, the home screen card count.
