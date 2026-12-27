@@ -33,6 +33,8 @@ export const state = {
     latestBalances: {},      // exact token amounts as decimal text, from the server (the page shows big ones shortened, e.g. 1.20M)
     network: 'main',         // the wallet's network: 'main', or 'devnet' in Demo mode (liquidity/wallet/network.js)
     netTokens: null,         // in Demo mode the devnet test tokens, { SYM: { mint, decimals } }; null on the main network
+    netPool: null,           // in Demo mode what the test swap wallet holds, { SYM: 'amount' } (the swap sheet stops what it can't pay)
+    netCadPrices: null,      // in Demo mode the prices the network sets itself, in CAD (test GIDDY: 1)
     swapSheet: null,         // the swap sheet, set up at the end of wallet.js
     sendSheet: null,         // the send sheet, set up at the end of wallet.js
     lastFetchWallet: null,   // the address the last balance read was for
