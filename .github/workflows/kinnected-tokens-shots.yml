@@ -25,7 +25,7 @@ jobs:
         continue-on-error: true
         run: |
           npm ci && npm run build
-          git fetch -q origin giddys-shop-app && git checkout FETCH_HEAD -- apps/giddys-shop/mobile
+          git fetch -q origin shop-app-wallpaper && git checkout FETCH_HEAD -- apps/giddys-shop/mobile
           cd apps/giddys-shop/mobile && SHOP_NO_CAP_RUNTIME=1 SHOP_SITE_DIST=../../../dist SHOP_WWW_OUT=/tmp/www node build-www.js --platform android
       - name: Checks and pictures
         run: |

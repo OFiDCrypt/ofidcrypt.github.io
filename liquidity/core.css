@@ -19,6 +19,9 @@ body::before {
               radial-gradient(ellipse at 90% 40%, rgba(232, 121, 249, 0.14), transparent 50%),
               var(--bg-image) center / cover no-repeat, var(--bg);
 }
+/* The brand wallpaper shows only on pages that ask for it with class="has-wallpaper" on <body>: the wallet, and in the
+   Giddy's Shop app its Shop and Points pages (mobile/build-www.js adds the class there). Every other page keeps the glows and ground colour. */
+body:not(.has-wallpaper)::before { --bg-image: none; }
 /* Desktop: the brand wallpaper is a phone-shaped picture and would be stretched, so wide screens keep the glows and ground colour only,
    and the header is solid so page content never shows through it. */
 @media (min-width: 900px) {
