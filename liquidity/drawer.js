@@ -76,6 +76,10 @@ export function createDrawer({ anchor = null, className = "", labelledBy = "", h
     el.style.transform = `translate(-50%, ${drag.dy}px)`;
     shade.style.opacity = String(Math.max(0, 1 - Math.max(0, drag.dy) / (el.offsetHeight || 1)));
   };
+  // A swipe that closes the drawer carries on at the finger's speed and eases out (the plain close starts slowly, which
+  // after a swipe read as a stall); the shade fades over the same time. The plain timing comes back once it is down.
+  const SWIPE_OUT = 260;
+  let swipeOut = 0;
   const onUp = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag;
@@ -83,10 +87,18 @@ export function createDrawer({ anchor = null, className = "", labelledBy = "", h
     if (!d.on) return;
     eatTap = Date.now(); // a swipe on the line is not also a tap on it
     if (e.timeStamp - d.lastT > 120) d.v = 0; // the finger stopped before it lifted: no flick
-    el.style.transition = ""; shade.style.transition = "";
-    el.style.transform = ""; shade.style.opacity = ""; // from where the finger left it: on down to closed, or back up to open
     const quick = d.dy > 40 && e.timeStamp - d.t < 300; // a short, fast flick
-    if (d.dy > el.offsetHeight / 4 || d.v > 0.5 || quick) set(false);
+    const closing = d.dy > el.offsetHeight / 4 || d.v > 0.5 || quick;
+    clearTimeout(swipeOut);
+    if (closing) {
+      el.style.transition = `transform ${SWIPE_OUT}ms cubic-bezier(.25, .6, .45, 1), visibility 0s linear ${SWIPE_OUT}ms`;
+      shade.style.transition = `opacity ${SWIPE_OUT}ms ease, visibility 0s linear ${SWIPE_OUT}ms`;
+      swipeOut = setTimeout(() => { el.style.transition = ""; shade.style.transition = ""; }, SWIPE_OUT + 40);
+    } else {
+      el.style.transition = ""; shade.style.transition = "";
+    }
+    el.style.transform = ""; shade.style.opacity = ""; // from where the finger left it: on down to closed, or back up to open
+    if (closing) set(false);
   };
   for (const g of [line, ...grips.map((s) => el.querySelector(s))].filter(Boolean)) {
     g.style.touchAction = "none";
