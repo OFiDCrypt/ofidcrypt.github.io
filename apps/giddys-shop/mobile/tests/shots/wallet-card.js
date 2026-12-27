@@ -94,7 +94,7 @@ const ok = (c, w) => { log.push(`${c ? 'ok' : 'FAIL'} ${w}`); };
     await play('CAD value', () => window.__card.showTotal('value', '$1,676.19'), 700);
     await play('disconnect', () => window.__card.showTotal('empty'), 900);
     await shot('6-disconnected');
-    ok(await p.evaluate(() => document.getElementById('totalAmount').dataset.state === 'empty' && !document.getElementById('totalValue').textContent.replace('\u200b', '')), `${w}: back to no wallet`);
+    ok(await p.evaluate(() => document.getElementById('totalAmount').dataset.state === 'empty' && !document.getElementById('totalValue').textContent), `${w}: back to no wallet`);
     ok(await p.evaluate(() => getComputedStyle(document.querySelector('.amount-pole')).display !== 'none' && getComputedStyle(document.getElementById('totalCurrency')).display === 'none'), `${w}: flag stays on the left with no wallet, no CAD`);
     await ctx.close();
   }

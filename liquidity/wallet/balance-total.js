@@ -59,10 +59,9 @@ function glideApart(els, change) {
 
 function fill({ row, inner, value }, kind, text) {
     row.dataset.state = kind;
-    // With no price the balance still holds one zero-width space, so the row always has a line of text and the flag's pole stands
-    // on the same baseline before and after the price (Madden, Dec 27: the flag rose a fraction when the price came in; with an
-    // empty balance the row's baseline was the pole's own foot, then the digits' baseline, a few px higher)
-    value.textContent = kind === 'value' || kind === 'note' ? text : '\u200b';
+    // With no price the balance is empty, and wallet.css gives it a hidden 0 of no width (#totalValue::after), so the row's
+    // baseline always comes from the balance's own digits and the flag's pole never moves (Madden, Dec 27)
+    value.textContent = kind === 'value' || kind === 'note' ? text : '';
     fit(row, inner);
 }
 
