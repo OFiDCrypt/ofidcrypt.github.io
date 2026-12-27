@@ -1,0 +1,8 @@
+before 360 demo: button 114 px above the lower nav, clear of the Demo tab by 78 px
+before 360 no-demo: button 14 px above the lower nav
+before 412 demo: button 114 px above the lower nav, clear of the Demo tab by 78 px
+before 412 no-demo: button 14 px above the lower nav
+after 360 demo: button 54 px above the lower nav, clear of the Demo tab by 18 px
+after 360 no-demo: button 14 px above the lower nav
+after 412 demo: button 54 px above the lower nav, clear of the Demo tab by 18 px
+after 412 no-demo: button 14 px above the lower nav
