@@ -18,7 +18,7 @@ import { SPLIT_TOKENS, setTotalCurrency, showSplit, showTotal, totalState } from
 import { closePartnerSheet, showCurrencyPartner } from '../../../liquidity/wallet/partners.js'; // partner offers (Get KOHO)
 import { showWalletAddress, showGetStarted } from '../../../liquidity/wallet/address-pill.js'; // Get started <-> the wallet address, in one spot
 import { state, LIST_TOKENS, TOKEN_GROUPS, WALLET_TOKENS, tokenLabel } from './wallet/state.js';
-import { loadBalances } from '../../../liquidity/wallet/balance-source.js'; // main network, or devnet test tokens while the test shop is on
+import { loadBalances } from '../../../liquidity/wallet/network.js'; // the wallet's network: the main network, or devnet in Demo mode
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, getConversionRate, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
 import { buyFromExchange, buyToken, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
 window.connectedWallet = null;   // read by other page scripts
@@ -180,8 +180,8 @@ window.addEventListener('load', async () => {
 // ====================== CENTRALIZED WALLET STATE + CLEAR LOGIC ======================
 function clearBalancesOnDisconnect() {
     state.latestBalances = {};
-    state.spendBalances = {};
-    state.demo = false;
+    state.network = 'main';
+    state.netTokens = null;
 
     WALLET_TOKENS.forEach(sym => {
         const qtyEl = document.getElementById(`qty-${sym}`);
@@ -533,7 +533,7 @@ async function updateWalletBalances(isSilent = false) {
 
     try {
         console.log(`🔄 [Balances] Fetching balances for: ${state.connectedWallet}`);
-        const { balances, spendable, cadPrices, test } = await loadBalances(state.connectedWallet, getApiUrl(`/api/balances/${state.connectedWallet}?exact=1`));
+        const { balances, cadPrices, network } = await loadBalances(state.connectedWallet, getApiUrl(`/api/balances/${state.connectedWallet}?exact=1`));
 
         if (state.lastFetchWallet !== fetchId) {
             console.warn("⚠️ [Balances] Wallet switched during fetch, discarding result.");
@@ -550,7 +550,6 @@ async function updateWalletBalances(isSilent = false) {
             const usdPrice = cadPrices && cadPrices[sym] != null ? cadPrices[sym] / (getConversionRate('CAD') || 1) : state.latestPrices[sym];   // test GIDDY: 1 CAD
             const usdValue = rawQty * (usdPrice || 0);
             state.latestBalances[sym] = exact;
-            state.spendBalances[sym] = String(spendable?.[sym] ?? '0').replace(/,/g, '');
 
             if (qtyEl) {
                 qtyEl.textContent = (LIST_TOKENS.includes(sym) && rawQty >= 1000) ? formatLargeNumber(rawQty) : (rawQty > 0 ? rawQty.toLocaleString() : "0");
@@ -560,7 +559,8 @@ async function updateWalletBalances(isSilent = false) {
             totalValueUSD += usdValue;
         });
 
-        state.demo = test;
+        state.network = network.name;
+        state.netTokens = network.tokens;
         showTotal('value', money(totalValueUSD));
         drawSplit(usdBySymbol);
         state.swapSheet?.refresh();
@@ -800,8 +800,8 @@ state.swapSheet = createSwapSheet({
     symbols: WALLET_TOKENS,
     groups: TOKEN_GROUPS,
     label: tokenLabel,
-    balanceText: (sym) => (state.connectedWallet && sym in state.spendBalances ? state.spendBalances[sym] : null),   // main network only: swaps never use test tokens
-    realOnly: () => state.demo,
+    balanceText: (sym) => (state.connectedWallet && sym in state.latestBalances ? state.latestBalances[sym] : null),
+    only: () => (state.netTokens ? Object.keys(state.netTokens) : null),   // Demo mode: the devnet test tokens only (liquidity/wallet/network.js)
     priceUsd: (sym) => state.latestPrices[sym] || 0,
     money: (usd) => `${money(usd)} ${currentCurrency}`,
     connected: () => Boolean(state.connectedWallet),
@@ -824,6 +824,7 @@ state.sendSheet = createSendSheet({
     priceUsd: (sym) => state.latestPrices[sym] || 0,
     money: (usd) => `${money(usd)} ${currentCurrency}`,
     address: () => state.connectedWallet,
+    network: () => ({ name: state.network, tokens: state.netTokens }),   // Demo mode: test tokens on devnet
     connect: () => connectWallet(),
     signAndSend: (tx, opts) => ofidWallet.signAndSendTransaction(tx, opts),
     onSent: () => setTimeout(() => { if (state.connectedWallet) updateWalletBalances(); }, 2500),

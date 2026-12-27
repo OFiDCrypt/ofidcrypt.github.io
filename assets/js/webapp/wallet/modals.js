@@ -225,7 +225,7 @@ export function showTxSuccess(result) {
     `;
 
     const solscanLink = document.getElementById('tx-solscan-link');
-    solscanLink.href = `https://solscan.io/tx/${result.txid}`;
+    solscanLink.href = `https://solscan.io/tx/${result.txid}${result.network === 'devnet' ? '?cluster=devnet' : ''}`;   // a test swap is on devnet
     solscanLink.textContent = `View TX: ${result.txid.slice(0, 8)}...${result.txid.slice(-6)}`;
 
     modal.style.display = 'flex';
