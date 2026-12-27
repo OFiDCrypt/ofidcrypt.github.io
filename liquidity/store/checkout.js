@@ -83,7 +83,8 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
     const info = (title, text, tone = '') => `<div class="dev ${tone}"><b>${esc(title)}</b>${text ? esc(text) : ''}</div>`;
     const msgBox = () => (s.msg ? info(s.msg.title, s.msg.text, s.msg.tone) : '');
     const demoBox = () => (demo ? info('Demo checkout', 'Nothing is charged and no wallet is used. The real shop uses the same steps.') : '');
-    const testBox = () => (testShop ? info('Test shop: no real money', 'Cards are Square test cards and tokens are Solana devnet tokens. Nothing is charged or shipped.')
+    // The test checkout's note: the store's own words (the shop's Demo checkout has its own), else the test shop's
+    const testBox = () => (testShop ? info(co.testNote?.title || 'Test shop: no real money', co.testNote?.text || 'Cards are Square test cards and tokens are Solana devnet tokens. Nothing is charged or shipped.')
         : testCode ? info('Owner test mode', 'Checkout is open in this tab only, for the hidden test item.') : '');
     // Where a token payment can be seen on Solana (the test shop's go to devnet's explorer)
     const explorerUrl = (sig) => co.explorer + sig + (co.explorerQuery || '');
@@ -337,7 +338,10 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
     function viewDone() {
         const o = s.order || {};
         const paidCard = o.card?.last4 ? `<span class="note">Paid by ${esc(o.card.brand ? o.card.brand.replace(/_/g, ' ') : 'card')} ending ${esc(o.card.last4)}</span>` : '';
-        return `<div class="paybox center ok"><div class="big">Your order is paid</div><span class="note">Order ${esc(shortId(o.orderId))}</span>${paidCard}</div>
+        // A test or Demo order says plainly that nothing was charged (the store's own words, else the test shop's)
+        const practice = testShop ? `<span class="note">${esc(co.testNote?.done || 'This was a test order. Nothing was charged and nothing will be shipped.')}</span>` : '';
+        const big = testShop ? co.testNote?.doneTitle || 'Test order complete' : 'Your order is paid';
+        return `<div class="paybox center ok"><div class="big">${esc(big)}</div><span class="note">Order ${esc(shortId(o.orderId))}</span>${paidCard}${practice}</div>
             ${o.lines ? linesList(o.lines) : ''}
             ${o.totalCad != null ? totals(o) : ''}
             <p class="note">Keep your order number. Questions: <a href="mailto:${esc(store.contact)}">${esc(store.contact)}</a></p>

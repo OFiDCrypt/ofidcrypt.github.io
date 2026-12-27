@@ -151,20 +151,13 @@ test('the Blinko tab: the lower nav and giddys.ca/blinko open it in the app; Pla
   assert.match(src, /\.tabs a\[href\][\s\S]*blinko\\\.giddys\\\.ca[\s\S]*'\/blinko\.html'/, 'the lower nav game button points at the Blinko tab');
 });
 
-test('the test shop: Android gets test-shop.html (the shop page with the test store), Apple gets none', () => {
+test('the Demo checkout: Android carries the test store\'s payment settings and no second shop page; Apple neither', () => {
   const w = build('android');
-  const html = fs.readFileSync(path.join(w, 'test-shop.html'), 'utf8');
-  assert.match(html, /data-store="stores\/giddys-test\/store\.json"/);
-  assert.doesNotMatch(html, /data-store="stores\/giddys\/store\.json"/);
-  assert.match(html, /no real money/);
-  assert.ok(html.indexOf('/native/shop-native.js') < html.indexOf('</head>'));
-  assert.ok(fs.existsSync(path.join(w, 'stores/giddys-test/store.json')));
+  assert.ok(fs.existsSync(path.join(w, 'stores/giddys-test/store.json')), 'the settings the shop\'s Demo checkout uses');
+  assert.ok(!fs.existsSync(path.join(w, 'test-shop.html')), 'the shop page itself runs the demo');
+  assert.doesNotMatch(fs.readFileSync(path.join(MOBILE, 'native/shop-native.js'), 'utf8'), /test-shop\.html|appTestShop/);
   const i = build('ios');
-  assert.ok(!fs.existsSync(path.join(i, 'test-shop.html')));
   assert.ok(!fs.existsSync(path.join(i, 'stores/giddys-test')));
-  // A link to it comes off the Apple build (the page isn't in its copy); on Android it's the app's own page
-  assert.deepStrictEqual(loadNative('ios').route('/test-shop.html'), { hidden: true, browser: 'https://shop.giddys.ca/' });
-  assert.strictEqual(loadNative('android').route('/test-shop.html'), null);
 });
 
 test('no website footer in the app: every page the copy carries leaves it out', () => {
