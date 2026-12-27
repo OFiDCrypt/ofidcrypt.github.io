@@ -533,3 +533,12 @@ Tokin's ask: clearer offline screens. All in the points host and three small hoo
 - **Offline visit:** what the account owns, the prices and the catalog are kept with the last synced profile (`lastOpen`, `lastCatalog`), so an owned character no longer shows a padlock offline.
 - **Leaderboard:** each board's last answer is kept (`boards`); offline it shows marked "Offline · Last synced 4:20 PM" with a line that places may have changed. A board never loaded on the phone still says it is offline.
 - Tests: tests/engineHost.test.js (7 new) and tests/scene.test.js (whenHome).
+
+## Bouncy emote cards: a first look (build 111)
+
+Tokin's call (Dec 27): "Looks only for now". The card book gets a last page, **Bouncy emotes**, with six of the hundred Series 1 cards shown face up and marked "Coming soon" (one per rarity, plus a second Rare). Tap one to see it large; its line names the material, emotion and series.
+
+- Nothing to collect yet: the cards are not in `CONFIG.card.kinds`, so chests never drop them, CARDS does not count them and nothing reaches the points engine. Earning them, packs, equipping one as your ball, power-ups and Plinko all wait on the points side.
+- Data: `CONFIG.card.emotes` in `src/config.js` (`enabled`, the six cards, label colours that match each card's rarity border). Art: `assets/cards/emotes/` (750 x 1050) and `assets/cards/small/emotes/` (375 x 525), from the approved HD masters.
+- The rarity table gains **Epic** and **Legendary** rows, used only by these cards; every chest card keeps Common, Uncommon or Rare.
+- Code: `src/view/emotePage.js` (the page's few helpers); the card book, the card viewer and the art loader call it when it is loaded. To remove: set `enabled: false`, or delete that file, its script tag, the `emotes` block and the two art folders.

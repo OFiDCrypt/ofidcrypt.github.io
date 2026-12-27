@@ -19,6 +19,8 @@
     // found yet locked like any card (Madden, Dec 25: Golden Giddy is in the card library). Anyone else sees the page only for a card they hold.
     const held = (c.walletKinds || []).filter(k => originals || (owned && owned[k.id] > 0));
     if (held.length) list.push({ ...(c.walletCollection || { id: 'originals', name: 'Originals' }), kinds: held, wallet: true });
+    const emotes = GB.EmotePage && GB.EmotePage.page();   // Bouncy emote cards: a looks-only page (view/emotePage.js), never counted
+    if (emotes) list.push(emotes);
     return list.filter(p => p.kinds.length);
   };
 
@@ -122,11 +124,12 @@
       this.layer.removeAll(true);
 
       const have = kinds.filter(k => owned[k.id] > 0).length;
+      const looks = !!pg.looksOnly, head = looks ? GB.EmotePage.header(pg) : null;   // the emote page shows its cards face up, with nothing collected
       const parts = [
         GB.ui.coverRect(this.scene, theme.colors.menuDim, 0.97),
         this.text(width / 2, 44, 'Card collection', { fontSize: '30px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 }),
-        this.text(width / 2, 80, many ? `${pg.name}  \u00b7  ${have} / ${kinds.length} collected` : `${have} / ${kinds.length} collected`, { fontSize: '16px' }),
-        this.text(width / 2, many ? 126 : 108, pg.wallet ? (kinds.some(k => this.returnable(k)) ? 'Originals are rare and drop now and then in rounds. Press and hold a card to return it to the vault.' : 'Originals are rare and drop now and then in rounds. Tap one you own to look closer.')
+        this.text(width / 2, 80, looks ? head.count : many ? `${pg.name}  \u00b7  ${have} / ${kinds.length} collected` : `${have} / ${kinds.length} collected`, { fontSize: '16px' }),
+        this.text(width / 2, many ? 126 : 108, looks ? head.hint : pg.wallet ? (kinds.some(k => this.returnable(k)) ? 'Originals are rare and drop now and then in rounds. Press and hold a card to return it to the vault.' : 'Originals are rare and drop now and then in rounds. Tap one you own to look closer.')
           : many ? 'Cards drop from chests. Swipe for more. Tap one you own to look closer.' : 'Cards drop from chests. Tap one you own to look closer.', { fontSize: '12px', wordWrap: { width: 300 } }),
       ];
       if (many) {   // the page dots, as in the Help guide
@@ -141,7 +144,7 @@
       kinds.forEach((kind, i) => {
         const col = i % COLS, row = Math.floor(i / COLS);
         const x = width / (COLS * 2) + col * (width / COLS), y = TOP + row * ROW_GAP + CARD_H / 2;
-        const count = owned[kind.id] || 0;
+        const count = looks ? 1 : (owned[kind.id] || 0);   // looks-only cards show their face, as if held once
         const card = this.scene.add.image(x, y, count ? key(kind.slot) : (GB.cardBackKey ? GB.cardBackKey(this.scene, kind) : key('cardBack'))).setDisplaySize(CARD_W, CARD_H);
         let nameText, foundText;
         card.setInteractive({ useHandCursor: true });
@@ -155,7 +158,8 @@
         if (count) tiles[kind.id] = card;
         nameText = this.text(x, y + CARD_H / 2 + 16, count ? kind.name : '???', { fontSize: '13px', fontStyle: 'bold' });
         parts.push(nameText);
-        foundText = this.text(x, y + CARD_H / 2 + 34, count ? `${kind.rarityLabel}${count > 1 ? `  ·  x${count}` : ''}` : 'Not found yet', { fontSize: '12px', fontStyle: count ? 'bold' : 'normal', color: count ? GB.CONFIG.card.rarity[kind.rarity].pts : '#ffffff' });
+        const tag = looks ? GB.EmotePage.tileLabel(kind) : null;
+        foundText = looks ? this.text(x, y + CARD_H / 2 + 34, tag.text, { fontSize: '12px', fontStyle: 'bold', color: tag.color }) : this.text(x, y + CARD_H / 2 + 34, count ? `${kind.rarityLabel}${count > 1 ? `  ·  x${count}` : ''}` : 'Not found yet', { fontSize: '12px', fontStyle: count ? 'bold' : 'normal', color: count ? GB.CONFIG.card.rarity[kind.rarity].pts : '#ffffff' });
         parts.push(foundText);
       });
 

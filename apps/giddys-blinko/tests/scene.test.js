@@ -32,7 +32,7 @@ function frames(scene, seconds, hz = 60) {
 
 test('the scene loads the theme images and fills in placeholders for the rest', () => {
   const { scene } = setup();
-  assert.deepEqual(scene.loadedPaths.filter(p => !p.includes('/collections/thumbs/')).sort(), ['assets/cards/small/armoured.webp', 'assets/cards/back.webp', 'assets/cards/back_base.webp', 'assets/cards/back_full.webp', 'assets/cards/back_holo.webp', 'assets/cards/back_logo.webp', 'assets/cards/small/bahbreh.webp', 'assets/cards/small/heroes/buster.webp', 'assets/cards/small/heroes/giddy.webp', 'assets/cards/small/heroes/grampa.webp', 'assets/cards/small/heroes/rex.webp', 'assets/cards/small/heroes/tokin.webp', 'assets/cards/small/laine.webp', 'assets/cards/small/originals/golden-giddy.webp', 'assets/shared/coins/coin_cadg.webp', 'assets/shared/coins/coin_giddy.webp', 'assets/shared/items/ball_main.webp', 'assets/shared/items/chest_closed.webp', 'assets/shared/ofidcrypt.webp', 'assets/shared/shadow.webp', 'assets/shared/title_logo.webp', 'assets/sheep/iron_sheep.webp', 'assets/sheep/sheep.webp'].sort());
+  assert.deepEqual(scene.loadedPaths.filter(p => !p.includes('/collections/thumbs/')).sort(), ['assets/cards/small/armoured.webp', 'assets/cards/back.webp', 'assets/cards/back_base.webp', 'assets/cards/back_full.webp', 'assets/cards/back_holo.webp', 'assets/cards/back_logo.webp', 'assets/cards/small/bahbreh.webp', 'assets/cards/small/emotes/em-0001.webp', 'assets/cards/small/emotes/em-0002.webp', 'assets/cards/small/emotes/em-0003.webp', 'assets/cards/small/emotes/em-0005.webp', 'assets/cards/small/emotes/em-0006.webp', 'assets/cards/small/emotes/em-0007.webp', 'assets/cards/small/heroes/buster.webp', 'assets/cards/small/heroes/giddy.webp', 'assets/cards/small/heroes/grampa.webp', 'assets/cards/small/heroes/rex.webp', 'assets/cards/small/heroes/tokin.webp', 'assets/cards/small/laine.webp', 'assets/cards/small/originals/golden-giddy.webp', 'assets/shared/coins/coin_cadg.webp', 'assets/shared/coins/coin_giddy.webp', 'assets/shared/items/ball_main.webp', 'assets/shared/items/chest_closed.webp', 'assets/shared/ofidcrypt.webp', 'assets/shared/shadow.webp', 'assets/shared/title_logo.webp', 'assets/sheep/iron_sheep.webp', 'assets/sheep/sheep.webp'].sort());
   ['hero', 'bar', 'spike', 'coinCadg', 'coinGiddy'].forEach(key => assert.ok(scene.textures.exists(GB.texKey(GB.themes.default, key)), key));
 });
 
@@ -1450,13 +1450,33 @@ test('card collection pages: one per collection, in order, every card on exactly
   assert.deepEqual(pages.map(p => [p.id, p.kinds.map(k => k.id)]), [
     ['challengers', ['bahbreh', 'armoured', 'laine']],
     ['heroes', ['hero-giddy', 'hero-buster', 'hero-rex', 'hero-grampa', 'hero-tokin-junior']],
+    ['bouncy', ['emote-0001', 'emote-0002', 'emote-0003', 'emote-0007', 'emote-0005', 'emote-0006']],   // looks only (view/emotePage.js)
   ]);
-  assert.equal(pages.reduce((n, p) => n + p.kinds.length, 0), GB.CONFIG.card.kinds.length);
+  assert.equal(pages.filter(p => !p.looksOnly).reduce((n, p) => n + p.kinds.length, 0), GB.CONFIG.card.kinds.length);
   GB.CONFIG.card.kinds.forEach(k => assert.ok(fs.existsSync(path.join(__dirname, '..', GB.sharedImages[k.slot])), `${k.id} has its art`));
   const { scene } = setup();
   scene.cardBook.show(scene.theme, { 'hero-rex': 1 }, { 'hero-rex': 1 });
   assert.equal(scene.cardBook.page, 1, 'the collection opens on the page with a new card');
   scene.cardBook.hide();
+});
+
+test('the Bouncy emote page shows six cards face up, marked coming soon, and a tap opens one large', () => {
+  const { scene } = setup();
+  const book = scene.cardBook;
+  book.show(scene.theme, {}, {});
+  book.page = book.pages.findIndex(p => p.looksOnly);
+  const before = mock.created.length;
+  book.show(scene.theme, {}, {});
+  const texts = mock.created.slice(before).filter(o => typeof o.text === 'string').map(o => o.text);
+  assert.ok(texts.some(t => /coming soon/.test(t)), 'the count line says coming soon');
+  assert.ok(texts.some(t => /Legendary  \u00b7  #0006/.test(t)), 'each tile names its rarity and number');
+  assert.ok(!texts.includes('Not found yet'), 'no locked tiles on the looks-only page');
+  const run = scene.tweens.add; scene.tweens.add = () => ({ stop() {} });   // hold the viewer's animations (they would run it straight to closed)
+  book.openViewer(book.pages[book.page].kinds[0], 1, null);
+  assert.ok(book.viewer, 'a card opens large');
+  assert.match(book.viewer.info.text, /Rubber  \u00b7  Happy  \u00b7  S1  \u00b7  Coming soon/, 'its line names material, emotion and series');
+  scene.tweens.add = run;
+  book.hide();
 });
 
 // ---- the sync note under the home numbers (core/syncNote.js) ----

@@ -876,8 +876,9 @@ test('gathering the corner cards: a swap goes at the same moment, a card never s
 
 test('the rarity table is the one source: every card has a row, the old names are filled in from it, and the colours are white, pearl and gold', () => {
   const c = GB.CONFIG.card;
-  assert.deepEqual(c.rarityOrder, ['common', 'uncommon', 'rare']);
+  assert.deepEqual(c.rarityOrder, ['common', 'uncommon', 'rare', 'epic', 'legendary']);   // epic and legendary (build 111) are used only by the emote cards' looks-only page
   GB.CONFIG.card.kinds.forEach(k => assert.ok(c.rarities[k.rarity], `${k.id} has a rarity row`));
+  assert.ok(GB.CONFIG.card.kinds.every(k => ['common', 'uncommon', 'rare'].includes(k.rarity)), 'chests still drop only the three original rarities');
   assert.equal(c.rarity.common.pts, '#ffffff');
   assert.equal(c.frame.uncommon.color, 0xc4dcf5);
   assert.equal(c.frame.rare.color, 0xf5c542);
