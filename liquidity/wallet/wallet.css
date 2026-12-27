@@ -447,6 +447,15 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .swap-pick { position: relative; display: block; min-width: 0; }
 .swap-pick select { color: transparent; }
 .swap-name { position: absolute; left: 0; right: 18px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--ink); font: 800 17px/1.2 var(--font); }
+/* Narrow phones (under 360px): a smaller coin, tighter tile and a slightly smaller name, so short names show whole and only
+   long ones need the ticker (at 320px the tile left about one letter of room) */
+@media (max-width: 359px) {
+  .swap-token { gap: 6px; padding: 8px 8px 8px 10px; }
+  .swap-token img { width: 32px; height: 32px; }
+  .swap-token select, .swap-name { font-size: 15px; }
+  .swap-token select { padding-right: 14px; background-size: 10px; }
+  .swap-name { right: 14px; }
+}
 .swap-token select option { background: var(--surface-strong); color: var(--ink); }
 .swap-token select optgroup { background: var(--surface-strong); color: var(--ink-muted); font-style: normal; }
 

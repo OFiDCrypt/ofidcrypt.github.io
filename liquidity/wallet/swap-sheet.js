@@ -133,6 +133,7 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
             if (changed) box.replaceChildren(Object.assign(document.createElement('span'), { textContent: text }));
             if (changed || remeasure === true) tick(box);
         }
+        if (remeasure === true) tick(el.title);
     }
     addEventListener('resize', () => { if (root.style.display === 'flex') showNames(true); });
 
@@ -152,7 +153,11 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
 
     function render() {
         const words = describePair(state.from, state.to, label);
-        el.title.textContent = words.title;
+        // The title scrolls like a ticker when Show all's switch leaves it too little room (ticker.js)
+        if (el.title.textContent !== words.title) {
+            el.title.replaceChildren(Object.assign(document.createElement('span'), { textContent: words.title }));
+            tick(el.title);
+        }
         el.note.textContent = words.note;
         fillLists();
         showNames();
