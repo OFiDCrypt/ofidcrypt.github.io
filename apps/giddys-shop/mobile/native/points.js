@@ -15,10 +15,12 @@
   // Behind the shared loading frame (liquidity/points/panel-wait.js), the same as the website's Leaderboard, so the tab neither
   // pops in nor jumps when the engine answers
   const mount = root.LiquidityPanelWait ? root.LiquidityPanelWait.mount : root.LiquidityPanel.mount;
-  // The header's account button (liquidity/core.js) shows the signed-in name; a guest shows Sign in
+  // The header's account picture (liquidity/core.js) and the side panel: signed out, a plain outline; signed in, the person's own
+  // picture, or their first letter when the account has none. The points engine sends the picture as profile.avatarUrl
+  // (GET /v1/me); profile.picture was read here before, which the engine never sends, so signed-in people saw only their letter.
   const showAccount = (me) => {
     const p = me && me.profile;
-    if (root.LiquidityAccount) root.LiquidityAccount.set(p && !p.guest && p.name ? { name: p.name, picture: p.picture || '' } : null);
+    if (root.LiquidityAccount) root.LiquidityAccount.set(p && !p.guest && p.name ? { name: p.name, picture: p.avatarUrl || p.picture || '' } : null);
   };
 
   mount(root.document.getElementById('points'), {
