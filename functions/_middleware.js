@@ -43,6 +43,7 @@
 // Which domain is each page's real home (for search engines, and where a page opened on the wrong domain is sent)
 // is not decided here: it is one table in cloudflare/page-homes.mjs, used by serveSite, tagsFor and onRequest below.
 import { WWW, homeOf, homeRedirect, isPageAddress, robotsHeader } from '../cloudflare/page-homes.mjs';
+import { appLinkFile } from '../cloudflare/app-links.mjs';   // phone apps' App Link files and sign-in return pages
 
 // The main site's own address (www.ofidcrypt.com): the home of every page that page-homes.mjs doesn't give to Giddy's.
 export const MAIN = WWW;
@@ -465,6 +466,11 @@ async function serveSite(request, env, next, url, site, host) {
     const xml = sitemapFor(site, host);
     if (xml) return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
   }
+
+  // A phone app's App Link statement or sign-in return page on its own domain (cloudflare/app-links.mjs). Served as it is:
+  // Android refuses an assetlinks.json behind a redirect, and the return page must stay on this domain.
+  const appFile = appLinkFile(host, url.pathname);
+  if (appFile) return env.ASSETS.fetch(new Request(new URL(appFile, url), request));
 
   if (Object.hasOwn(GIDDYS_FILES, url.pathname) && GIDDYS_HOSTS.includes(host)) {
     return env.ASSETS.fetch(new Request(new URL(GIDDYS_FILES[url.pathname], url), request));

@@ -52,9 +52,9 @@ function build(platform) {
 }
 const has = (dir, rel) => fs.existsSync(path.join(dir, rel));
 
-test('the feature table: Apple hides wallet, redeem and token checkout; swap and Banxa never run in the app', () => {
+test('the feature table: Apple hides wallet, redeem, token checkout, swap and Banxa; Android has them all in the app', () => {
   assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false });
-  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: false, banxaInApp: false });
+  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true });
 });
 
 test('Android copy: every page, the Privy bundle and the Vite bundles', () => {
@@ -108,7 +108,7 @@ test('build-www refuses a missing or unknown platform', () => {
 });
 
 // The link rules, in a stand-in window.
-function loadNative(platform, builtFor = platform) {
+function loadNative(platform, builtFor = platform, adjust = () => {}) {
   const opened = [];
   const win = {
     location: { protocol: platform === 'ios' ? 'capacitor:' : 'https:', host: 'localhost', pathname: '/shop.html', assign() {} },
@@ -122,6 +122,7 @@ function loadNative(platform, builtFor = platform) {
   };
   win.location.href = win.location.protocol + '//localhost/shop.html';
   win.window = win;
+  adjust(win);
   vm.runInNewContext(fs.readFileSync(path.join(MOBILE, 'native/shop-native.js'), 'utf8'), { window: win, URL });
   // The window's objects come from another realm, so they are compared as plain JSON.
   return { win, opened, route: (href) => JSON.parse(JSON.stringify(win.GiddysShopNative.route(href))) };
@@ -137,6 +138,26 @@ test('Android: shop, wallet and redeem links open in the app; Cash Wheel opens P
   assert.strictEqual(route('mailto:hello@giddys.ca'), null);
 });
 
+test('a token\'s Details opens the token drawer the page provides; with none, the token page in the browser', () => {
+  const { route, win, opened } = loadNative('android');
+  assert.deepStrictEqual(route('/tokens#expb'), { drawer: 'token', browser: 'https://giddys.ca/tokens#expb' });
+  assert.deepStrictEqual(route('https://giddys.ca/tokens#giddy'), { drawer: 'token', browser: 'https://giddys.ca/tokens#giddy' });
+  // The click: one listener on the page, so call it with a stand-in link inside a card
+  let clickHandler = null;
+  const win2 = loadNative('android', 'android', (w) => { w.document.addEventListener = (n, fn) => { if (n === 'click') clickHandler = fn; }; });
+  const card = { id: 'card-EXPB' };
+  const link = { getAttribute: () => '/tokens#expb', closest: (sel) => (sel === 'a[href]' ? link : sel === '.tcard' ? card : null) };
+  const ev = { target: { closest: (sel) => (sel === 'a[href]' ? link : null) }, preventDefault() {}, stopPropagation() {} };
+  let openedCard = null;
+  win2.win.LiquidityTokenDrawer = { open: (c) => { openedCard = c; } };
+  clickHandler(ev);
+  assert.strictEqual(openedCard, card);
+  assert.deepStrictEqual(win2.opened, []);
+  delete win2.win.LiquidityTokenDrawer;
+  clickHandler(ev);
+  assert.deepStrictEqual(win2.opened, ['https://giddys.ca/tokens#expb'], 'no drawer on the page: the token page in the browser');
+});
+
 test('Apple: wallet and redeem links are hidden, and a stray tap opens the shop site', () => {
   const { route } = loadNative('ios');
   assert.deepStrictEqual(route('https://wallet.giddys.ca/'), { hidden: true, browser: 'https://shop.giddys.ca/' });
@@ -150,8 +171,20 @@ test('a copy built for the other platform turns everything optional off', () => 
   assert.ok(route('https://wallet.giddys.ca/').hidden);
 });
 
-test('swap and buy/sell open the wallet site in the browser, whatever the page sets', () => {
+test('Android: swap and buy/sell open the page\'s own sheets in the app, not the browser', () => {
   const { win, opened } = loadNative('android');
+  let swapped = null, ramp = null;
+  win.openSwap = (a, b) => { swapped = [a, b]; };
+  win.openOnOffRampModal = (m) => { ramp = m; };
+  win.openSwap('SOL', 'EXPB');
+  win.openOnOffRampModal('default');
+  assert.deepStrictEqual(swapped, ['SOL', 'EXPB']);
+  assert.strictEqual(ramp, 'default');
+  assert.deepStrictEqual(opened, []);
+});
+
+test('Apple (and a copy built for the other platform): swap and buy/sell open the wallet site in the browser, whatever the page sets', () => {
+  const { win, opened } = loadNative('ios');
   win.openSwap = () => { throw new Error('in-app swap ran'); };
   win.openSwap('SOL', 'EXPB');
   win.openOnOffRampModal('default');

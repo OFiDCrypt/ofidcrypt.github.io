@@ -9,12 +9,14 @@
  *     gift-code Redeem and token checkout (its checkout opens giddys.ca in the browser). Once OFiDCrypt incorporates,
  *     turn these on in the ios row and rebuild.
  *   - Google allows a non-custodial wallet with its Financial features declaration, so the Android build shows all of it.
- *   - Swap and Banxa open in the browser on both, never inside the app.
+ *   - Swap and buy/sell: on Android they open right where the person is, in the app (Madden, Dec 27: "I want to click the swap
+ *     and have it come up where I am"). A partner's own checkout (an outside site) still opens in a browser tab, by the link rules
+ *     in shop-native.js. On Apple they stay off with the wallet.
  */
 'use strict';
 
 const FEATURES = Object.freeze({
-  android: Object.freeze({ wallet: true, redeem: true, tokenCheckout: true, swapInApp: false, banxaInApp: false }),
+  android: Object.freeze({ wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true }),
   ios: Object.freeze({ wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false }),
 });
 

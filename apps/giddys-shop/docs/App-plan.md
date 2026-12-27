@@ -23,11 +23,11 @@ Checkout is the shop's cart sheet; Redeem is the wallet's Redeem sheet and the R
 | Wallet | wallet (non-custodial, Privy) | hidden |
 | Points | Blinko points and leaderboards from points.giddys.ca, "points with no cash value" | same |
 
-- Swap and Banxa open in the browser on both builds. No Cash Wheel in the app (the Points tab replaces it).
+- Swap and buy/sell (Banxa) open in the app on the Google build (Madden, Dec 27), and in the browser on the Apple build while its wallet is off. No Cash Wheel in the app (the Points tab replaces it).
 
 ## Platform switch
 - One file `native/features.js` holds a single table: `{ android: {...}, ios: {...} }` with
-  `wallet`, `redeem`, `tokenCheckout`, `swapInApp:false`, `banxaInApp:false`.
+  `wallet`, `redeem`, `tokenCheckout`, `swapInApp`, `banxaInApp`.
 - `build-www.js --platform ios|android` writes the matching row into the copy and leaves hidden pages out of that
   copy entirely, so an Apple reviewer can't reach them. The website is unchanged.
 - When OFiDCrypt incorporates, flip the `ios` row and rebuild. Every fix lands in both builds.

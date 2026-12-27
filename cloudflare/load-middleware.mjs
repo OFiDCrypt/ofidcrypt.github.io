@@ -12,7 +12,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const FILES = ['functions/_middleware.js', 'cloudflare/page-homes.mjs'];
+export const FILES = ['functions/_middleware.js', 'cloudflare/page-homes.mjs', 'cloudflare/app-links.mjs'];
 
 // Copies `files` (repo paths) into a new temporary folder that says ESM; returns the folder.
 export function copyEsm(files = FILES, prefix = 'middleware-') {

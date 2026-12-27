@@ -1,6 +1,8 @@
 /* Wallet plug-in: page behaviour for wallet.html that wallet.js leaves to the page.
    Currency switch, Receive, closing sheets by tapping outside, Escape, the grab bar or a swipe down, page scroll
    locked while a sheet is open, and sheets that slide open and closed like the Ask Giddy drawer. Loaded after wallet.js. */
+// The token drawer: only the Giddy's Shop app opens it (native/shop-native.js), in place of the website's token page
+import "./token-drawer.js";
 {
   const sheets = [...document.querySelectorAll(".wsheet")];
   const closers = {
