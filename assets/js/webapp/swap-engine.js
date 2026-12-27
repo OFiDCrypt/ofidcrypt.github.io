@@ -118,8 +118,9 @@ async function performSwap(inputMint, outputMint, rawAmount) {
     }
     // status is Jupiter's own word, which the server passes on for every router
     if (result.status !== 'Success') throw new Error(result.error || 'The swap did not go through');
-    if (devnet) return { success: true, txid: result.signature, router: 'Test swap (devnet)', network: 'devnet' };
-    return { success: true, txid: result.signature, router: order.router === 'okx' ? 'OKX' : 'Jupiter' };
+    // outAmount: what the order said the swap gives, in the output token's smallest unit (null when the router didn't say)
+    if (devnet) return { success: true, txid: result.signature, router: 'Test swap (devnet)', network: 'devnet', outAmount: order.outAmount ?? null };
+    return { success: true, txid: result.signature, router: order.router === 'okx' ? 'OKX' : 'Jupiter', network: 'mainnet', outAmount: order.outAmount ?? null };
 }
 
 window.OFID_TOKENS = OFID_TOKENS;
