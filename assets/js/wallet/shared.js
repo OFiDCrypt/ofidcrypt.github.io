@@ -1,8 +1,6 @@
 // assets/js/wallet/shared.js
 // Small helpers shared by the wallet core and its providers. No outside libraries.
 
-export const CHAIN = 'solana:mainnet';
-
 const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
 // Bytes -> base58 text (how Solana writes signatures and addresses)

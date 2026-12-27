@@ -6,6 +6,7 @@
 import { renderReceipt } from '../../../../liquidity/wallet/redeem.js';
 import { createPartnerOffer, openPartnerSheet, withdrawFor } from '../../../../liquidity/wallet/partners.js'; // Wealthsimple, and Sell for cash
 import { currentCurrency } from './currency.js';
+import { NETWORKS } from '../../../../liquidity/wallet/network.js';   // each network's explorer
 
 // ====================== BASIC PAGE FUNCTIONS ======================
 export function goToToken(token) {
@@ -225,7 +226,7 @@ export function showTxSuccess(result) {
     `;
 
     const solscanLink = document.getElementById('tx-solscan-link');
-    solscanLink.href = `https://solscan.io/tx/${result.txid}${result.network === 'devnet' ? '?cluster=devnet' : ''}`;   // a test swap is on devnet
+    solscanLink.href = NETWORKS[result.network === 'devnet' ? 'devnet' : 'main'].explorer(result.txid);   // a test swap is on devnet
     solscanLink.textContent = `View TX: ${result.txid.slice(0, 8)}...${result.txid.slice(-6)}`;
 
     modal.style.display = 'flex';
