@@ -24,6 +24,7 @@
       --lq-accent: var(--brand); --lq-line: var(--line); --lq-font: var(--font); }
     .lb-signin { margin-bottom: 14px; --lq-bg: transparent; padding: 0; }   /* just its card, above the panel */
     .lb-signin:empty { display: none; }
+    .lb-signin form { display: grid; gap: 10px; }   /* email box over its button, full width on phones */
     @media (min-width: 900px) {
       .lb { width: min(1000px, 100% - 48px); padding-block: 48px; }
       #points .lq-panel { max-width: none; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-auto-flow: row dense; gap: 14px 28px; align-items: start; }

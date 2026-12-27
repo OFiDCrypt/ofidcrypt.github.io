@@ -189,12 +189,13 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
   // It knows nothing about how sign-in works. Whatever sign-in the site uses (liquidity/account/sign-in.js on the Leaderboard
   // page today) calls LiquidityAccount.set({ name, picture }) on sign-in and LiquidityAccount.set(null) on sign-out; the state is
   // kept in this browser ("lq:account-chip"), so every page shows it at once. Styles: .account-chip etc. in core.css.
-  // Leaderboard: a link after Blinko in the header links, the menu and the footer's Giddy's list, unless the page has one.
+  // Leaderboard: a link after Blinko in the menu and the footer's Giddy's list, unless the page has one. On desktop the picture
+  // itself opens the Leaderboard, so the header links stay as they are.
   {
     const KEY = "lq:account-chip";
     const BOARD = "https://giddys.ca/leaderboard.html";
     const onBoard = /\/leaderboard(\.html)?$/.test(location.pathname);
-    const signInHref = onBoard ? "#points" : BOARD + "#points";
+    const signInHref = onBoard ? "#points" : BOARD + "#points";   // signed in or out, the picture opens the Leaderboard
     const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
     let current = read();
     const PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>';
@@ -274,8 +275,8 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
     addEventListener("storage", (e) => { if (e.key === KEY) { current = read(); paint(); } });   // signed in or out in another tab
     paint();
 
-    // Leaderboard link after Blinko, in the header links, the menu and the footer's Giddy's list
-    [".header .nav", "#menu", ".footer nav"].forEach((sel) => {
+    // Leaderboard link after Blinko, in the menu and the footer's Giddy's list
+    ["#menu", ".footer nav"].forEach((sel) => {
       document.querySelectorAll(sel).forEach((list) => {
         const blinko = list.querySelector(':scope > a[href="https://giddys.ca/blinko"]');
         if (!blinko || list.querySelector(':scope > a:not(.account-row)[href^="' + BOARD + '"], :scope > a[href="https://giddys.ca/leaderboard"]')) return;

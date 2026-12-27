@@ -45,8 +45,8 @@ const stand = async (ctx) => {
     const nav = document.querySelector('.header .nav');
     return { chip: r(document.querySelector('.header .account-chip')), row: document.querySelector('#menu > .account-row')?.textContent.trim(), badge: !!document.querySelector('.menu-btn .account-badge'),
       brand: r(document.querySelector('.brand')), tools: r(document.querySelector('.header .tools')), vw: innerWidth,
-      navOver: nav ? nav.scrollWidth > nav.clientWidth + 1 || r(nav).r > r(document.querySelector('.header .tools')).x : false,
-      links: ['.header .nav', '#menu', '.footer nav'].map((s) => [...document.querySelectorAll(s)].some((l) => l.querySelector('a[href="https://giddys.ca/leaderboard.html"]'))) };
+      navOver: nav ? r(nav).r > r(document.querySelector('.header .tools')).x || [...nav.querySelectorAll('a')].some((a) => a.getBoundingClientRect().height > 48) : false,
+      links: ['#menu', '.footer nav'].map((s) => [...document.querySelectorAll(s)].some((l) => l.querySelector('a[href="https://giddys.ca/leaderboard.html"]'))) };
   });
   const PAGES = ['leaderboard.html', 'shop.html', 'wallet.html', 'cashlinks.html', 'index.html', 'blog/index.html', 'tokens.html'];
   for (const width of [390, 320]) {
@@ -57,14 +57,14 @@ const stand = async (ctx) => {
         const name = `${width}-${page.replace(/\.html$/, '').replace('/', '-')}-${signedIn ? 'in' : 'out'}`;
         report(!h.chip || h.chip.w === 0, `${name}: no picture in the phone header`);
         report(signedIn ? /Tokin/.test(h.row) && h.badge : /Sign in/.test(h.row || '') && !h.badge, `${name}: menu row "${h.row}", badge ${h.badge}`);
-        console.log(`info ${name}: brand ends ${h.brand && h.brand.r}, tools ${h.tools && h.tools.x}-${h.tools && h.tools.r}; Leaderboard link in header/menu/footer ${h.links}`);
+        console.log(`info ${name}: brand ends ${h.brand && h.brand.r}, tools ${h.tools && h.tools.x}-${h.tools && h.tools.r}; Leaderboard link in menu/footer ${h.links}`);
         if (width === 390 && !signedIn) await p.screenshot({ path: `${out}/${name}.png` });
         if (width === 390 && signedIn && ['shop.html', 'index.html'].includes(page)) { await p.click('.menu-btn'); await sleep(500); await p.screenshot({ path: `${out}/${name}-menu.png` }); }
         await ctx.close();
       }
     }
   }
-  for (const width of [1280, 900]) {
+  for (const width of [1280, 1000, 900]) {
     for (const page of PAGES) {
       const { ctx, p } = await open(width, page, true);
       const h = await look(p);
@@ -72,7 +72,7 @@ const stand = async (ctx) => {
       report(h.chip && h.chip.w === 36, `${name}: picture beside the links (${h.chip && h.chip.x}px)`);
       report(!h.navOver, `${name}: header links fit beside the picture`);
       if (width === 1280 && ['leaderboard.html', 'shop.html', 'index.html'].includes(page)) await p.screenshot({ path: `${out}/${name}.png` });
-      if (width === 900 && page === 'shop.html') await p.screenshot({ path: `${out}/${name}.png` });
+      if (width < 1280 && page === 'shop.html') await p.screenshot({ path: `${out}/${name}.png` });
       await ctx.close();
     }
   }

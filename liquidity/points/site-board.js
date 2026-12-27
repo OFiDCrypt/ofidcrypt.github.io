@@ -66,14 +66,16 @@
       kids = [el('form', { class: 'lq-card', onsubmit: function (e) { e.preventDefault(); sendCode(email.value.trim()); } }, [
         el('h3', { text: 'Sign in' }),
         el('p', { class: 'lq-muted', text: 'Sign in with your email to keep your points and see where you stand. We send you a 6-digit code. Kids: ask a parent to use their email.' }),
-        el('div', { class: 'lq-row' }, [email, el('button', { class: 'lq-btn lq-primary', type: 'submit', disabled: step.busy, text: 'Send code' })]),
+        email,
+        el('button', { class: 'lq-btn lq-primary', type: 'submit', disabled: step.busy, text: 'Send code' }),
       ])];
     } else {
       var code = el('input', { class: 'lq-input', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', placeholder: '123456', 'aria-label': 'Code from the email' });
       kids = [el('form', { class: 'lq-card', onsubmit: function (e) { e.preventDefault(); verify(code.value); } }, [
         el('h3', { text: 'Check your email' }),
         el('p', { class: 'lq-muted', text: 'Type the 6-digit code we sent to ' + step.email + '.' }),
-        el('div', { class: 'lq-row' }, [code, el('button', { class: 'lq-btn lq-primary', type: 'submit', disabled: step.busy, text: 'Sign in' })]),
+        code,
+        el('button', { class: 'lq-btn lq-primary', type: 'submit', disabled: step.busy, text: 'Sign in' }),
         el('button', { class: 'lq-link', type: 'button', onclick: function () { step = { name: 'email', email: step.email, busy: false, message: '' }; draw(); }, text: 'Use another email' }),
       ])];
     }

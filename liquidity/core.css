@@ -59,6 +59,8 @@ p { margin: 0; }
 .nav { display: none; gap: 4px; }
 .nav a { color: var(--ink-soft); text-decoration: none; padding: 10px 12px; border-radius: 10px; font-size: 15px; }
 .nav a:hover { color: var(--ink); background: var(--surface); }
+.nav a { white-space: nowrap; }
+@media (max-width: 1099px) { .nav a { padding-inline: 8px; } }   /* narrow desktops: the links, the picture and Cart fit one line */
 .header .tools { display: flex; align-items: center; gap: 8px; }
 /* Account spot (liquidity/core.js, section 5): the signed-in person's picture, first in .tools on every page, the size of the
    brand logo. Signed out: a person outline that opens sign-in. A picture fades in over the initial, never pops in. */
