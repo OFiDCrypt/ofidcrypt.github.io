@@ -7,7 +7,8 @@
       "namespace": "android_app",
       "package_name": "ca.giddys.shop",
       "sha256_cert_fingerprints": [
-        "F4:55:89:C5:C5:1B:9B:AD:43:06:EA:B5:0A:25:1A:68:0F:76:85:1F:BF:48:79:BA:DB:B1:C0:46:43:E9:0B:29"
+        "F4:55:89:C5:C5:1B:9B:AD:43:06:EA:B5:0A:25:1A:68:0F:76:85:1F:BF:48:79:BA:DB:B1:C0:46:43:E9:0B:29",
+        "2F:AE:A3:3F:F6:E0:37:80:D4:C1:16:54:5D:A2:0E:81:C2:7F:4B:89:7C:A8:AF:66:43:FE:AD:03:FB:74:72:F9"
       ]
     }
   }

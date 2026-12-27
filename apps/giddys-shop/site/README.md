@@ -8,8 +8,9 @@ They are part of the website build, unlike `../mobile/`, which stays out of it.
 | `app-signin/index.html` | `https://shop.giddys.ca/app-signin` | Where Privy sends people after Google (or Apple) sign-in in the Android app. Android opens the app straight away (App Link); if the browser stays on this page, it hands the sign-in to the app with an `intent:` link. |
 | `assetlinks.json` | `https://shop.giddys.ca/.well-known/assetlinks.json` | Tells Android that the app `ca.giddys.shop` may open `/app-signin` links. |
 
-**App signing key:** `assetlinks.json` holds the Play app signing key's SHA-256 (Play Console > Giddy's Shop > Test and
-release > App integrity > App signing; Madden sent it Dec 27, 2026). If Play's key ever changes, replace it there. If
+**App signing key:** `assetlinks.json` holds both of Play's app signing keys' SHA-256 (the Classical key and the
+Post-quantum cryptography key, Play Console > Giddy's Shop > Test and release > App integrity > App signing; Madden sent
+them Dec 27, 2026). Android accepts the link when either matches the installed app. If Play's key ever changes, replace it there. If
 Android can't verify the link, the return page's `intent:` link still brings people back to the app.
 
 **Privy dashboard** (the OFiDCrypt app): Domains must list `https://localhost` (the Android app) and
