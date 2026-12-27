@@ -108,6 +108,7 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
     };
     const moving = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
     const FADE_MS = 140;
+    const COIN_WAIT_MS = 180;   // the longest the sheet waits for its coins before it slides up anyway
     // sell: the token a Sell button fixed on the left; opened: the pair the sheet opened on, which Show all going off returns to
     // when the pair picked under Show all isn't one the rules allow
     const state = { from: 'SOL', to: 'EXPB', raw: 0n, busy: false, animate: false, all: false, allLocked: false, sell: null, opened: ['SOL', 'EXPB'] };
@@ -377,15 +378,25 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         paintShowAll();
         choose(from, to);
         setMessage('');
-        root.classList.remove('hidden');
-        root.style.display = 'flex';
-        // Prices or balances can land while the sheet is open
-        render();
-        requestAnimationFrame(() => showNames(true));   // measured once the sheet has its width
+        // The sheet slides up only once its coins are decoded (at most a short wait), so they are whole on every frame of the
+        // slide, never fading in while it moves (Madden's video, Dec 27); the warm-up above makes the wait nothing in practice
+        const coins = [el.fromLogo, el.toLogo].filter((img) => img && !img.hidden && img.getAttribute('src'));
+        const ready = Promise.all(coins.map((img) => img.decode().catch(() => {})));
+        const token = (state.openToken = (state.openToken || 0) + 1);
+        Promise.race([ready, new Promise((r) => setTimeout(r, COIN_WAIT_MS))]).then(() => {
+            if (token !== state.openToken) return;   // closed or opened again meanwhile
+            coins.forEach((img) => { img.getAnimations().forEach((a) => a.cancel()); img.style.opacity = ''; });
+            root.classList.remove('hidden');
+            root.style.display = 'flex';
+            // Prices or balances can land while the sheet is open
+            render();
+            requestAnimationFrame(() => showNames(true));   // measured once the sheet has its width
+        });
     }
 
     function close() {
         if (state.busy) return; // stays open while the wallet is asking
+        state.openToken = (state.openToken || 0) + 1;
         root.style.display = 'none';
         root.classList.add('hidden');
     }
