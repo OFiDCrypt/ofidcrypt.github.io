@@ -3,6 +3,9 @@
 // Layout lives in store.css, colours in the brand pack, checkout in checkout.js.
 // checkout.mode "live" uses checkout-live.js (server + wallet module); "demo" uses checkout-demo.js; "test" uses
 // checkout-test.js (the app's test shop: no real money, products from the server, see stores/giddys-test/store.json).
+// checkout.demo (Madden, Dec 27): while live checkout is off and the owner has the test shop on (admin.giddys.ca/test-shop),
+// the store's own Checkout runs the test checkout on the store's own products, marked Demo: Square sandbox cards and
+// Solana devnet tokens, with the payment settings of the store file that demo.store names and the words in demo.note.
 // Card payments go through pay-card.js and the provider adapter the server names (card-square.js).
 
 import { esc, money, keep } from './format.js';
@@ -15,16 +18,30 @@ import { createDistributor } from './distributor.js';
 const $ = (id) => document.getElementById(id);
 const root = document.querySelector('[data-store]');
 const store = await (await fetch(root.dataset.store)).json();
-const co = store.checkout;
 const fmt = (v) => money(v, store.currency, store.locale);
 
 // Owner test mode: ?testcode=CODE from the shop bot's /testcode opens checkout in this tab for the hidden test item
 const testCode = new URLSearchParams(location.search).get('testcode');
-const demo = co.mode === 'demo';
+const demo = store.checkout.mode === 'demo';
+// The Demo checkout: on only while live checkout is off and the server says the test shop is on
+const demoShop = await demoCheckout(store.checkout);
+if (demoShop) store.checkout = demoShop;
+const co = store.checkout;
 const testShop = co.mode === 'test';
 // The test shop's switch and products come from the server (the owner edits them at admin.giddys.ca/test-shop)
-const shop = testShop ? await import('./checkout-test.js').then((m) => m.loadShop(co.api)).catch(() => ({ on: false, products: [] })) : null;
-const open = Boolean(co.enabled || demo || testCode || shop?.on);
+const shop = testShop && !demoShop ? await import('./checkout-test.js').then((m) => m.loadShop(co.api)).catch(() => ({ on: false, products: [] })) : null;
+const open = Boolean(co.enabled || demo || testCode || shop?.on || demoShop);
+
+/** The Demo checkout's settings: the named store file's payment settings with the demo's words, or null while it is off */
+async function demoCheckout(live) {
+    const d = live.demo;
+    if (!d || live.enabled || testCode || live.mode !== 'live') return null;
+    try {
+        const { loadShop } = await import('./checkout-test.js');
+        const [status, test] = await Promise.all([loadShop(live.api), fetch(d.store).then((r) => r.json())]);
+        return status.on ? { ...test.checkout, demoOf: 'shop', testNote: d.note, button: d.button } : null;
+    } catch { return null; }
+}
 
 const products = shop
     ? shop.products.map((p) => ({ id: p.id, title: p.title, kind: p.kind, price: p.price, desc: p.desc, pics: [[p.image, p.title]] }))
@@ -150,7 +167,7 @@ function renderCart() {
     $('pendingBox').hidden = !p?.signature;
     $('coClosed').hidden = open;
     $('toCheckout').disabled = !open;
-    $('toCheckout').textContent = open ? 'Checkout' : 'Checkout opens soon';
+    $('toCheckout').textContent = open ? (co.button || 'Checkout') : 'Checkout opens soon';   // the Demo checkout says so on its button
     $('addTest').hidden = !(testCode && co.testItem);
 }
 cart.onChange(renderCart);
@@ -179,7 +196,7 @@ renderBuy();
 // ---------- checkout (loaded only when it can open) ----------
 if (open) {
     const conn = demo ? await import('./checkout-demo.js') : testShop ? await import('./checkout-test.js') : await import('./checkout-live.js');
-    const api = conn.createApi(co.api, store);
+    const api = conn.createApi(co.api, store, demoShop ? { catalog: 'shop' } : {});
     checkout = createCheckout({
         store, cart, say, testCode, demo, testShop, api,
         wallet: conn.createWallet(),

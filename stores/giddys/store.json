@@ -151,6 +151,14 @@
   "checkout": {
     "enabled": false,
     "mode": "live",
+    "demo": {
+      "store": "stores/giddys-test/store.json",
+      "button": "Demo checkout",
+      "note": {
+        "title": "Demo checkout: no real money",
+        "text": "Pay with a Square test card or Solana devnet tokens. Nothing is charged or shipped."
+      }
+    },
     "api": "https://api.giddys.ca",
     "cadUsd": 0.73,
     "orderMinutes": 10,
