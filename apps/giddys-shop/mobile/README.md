@@ -22,6 +22,10 @@ in `../docs/App-plan.md`. App ID `ca.giddys.shop`, name "Giddy's Shop". Nothing 
   the app claims as an App Link (`AndroidManifest.xml`). The app then reopens the page the sign-in started on with Privy's values,
   and the Privy plug-in finishes it. The website side (the return page and `/.well-known/assetlinks.json`) is
   `../site/` on the website branch `shop-app-signin-page`.
+- Header tools (`liquidity/header-tools.js`, the website's shared file, set by one meta tag that build-www.js adds): Wallet, then Cart,
+  at the right of every tab's header (Madden, Dec 27). Pages with their own button keep it in that spot (the wallet page's Connect
+  button, the shop's Cart button). Elsewhere Cart links to the shop with its cart open (`#cart`) and shows the count. The shop also
+  keeps its lower-right floating cart. No wallet button on Apple (no wallet there).
 - `native/app-panel.js` + `liquidity/side-panel/` (the website's shared files): the side panel. The account picture in the header
   opens it: you and the gear for Settings, Read (blog posts with All, Giddy's and OFiDCrypt chips, from `blog/latest.json`), and the
   Giddy's pages, with an arrow on links that open in the browser. Android Back closes it first. `sidePanel` in `native/features.js` (Android only for now).

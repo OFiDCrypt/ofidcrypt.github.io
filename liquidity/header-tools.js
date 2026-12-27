@@ -1,0 +1,68 @@
+/**
+ * Liquidity header tools: the buttons at the right of the header, the same on every page of a host that asks for them.
+ * The Giddy's Shop app first (Madden, Dec 27: "have the wallet and check out in the upper right of each tab. Wallet first, then
+ * Cart as it is. The shop keeps its lower right floating one"). The website doesn't load this file, so its header is unchanged.
+ *
+ * One tag in the page's <head> sets it up (the app's build-www.js writes it into every page it copies):
+ *   <meta name="liquidity-header-tools" content="wallet cart"
+ *         data-wallet="<the wallet page>" data-cart="<the shop page>#cart" data-store="<store id>">
+ *   content: which buttons, in that order. A page that has its own button for one keeps it, in that spot:
+ *     wallet: the wallet page's own Connect / address button (.acct-wrap)
+ *     cart:   the shop page's own Cart button (.cartbtn, which opens its cart sheet)
+ *   On the other pages the wallet button links to the wallet page, and the cart button to the shop with its cart open (#cart,
+ *   liquidity/store/store.js), with the count of the cart kept in this browser (lq-cart-<store>, liquidity/store/cart.js).
+ *   The host's own link rules decide where a link opens (the app: native/shop-native.js, which also takes the wallet link off
+ *   where the platform has no wallet).
+ * Looks: .tool-btn in core.css, the shop's Cart button look, so every button follows the brand pack and the active theme.
+ * Place: after the page's own header buttons and before the account spot (core.js section 5 puts that last by CSS order).
+ * Load it after core.js (defer), so the header's .tools exists.
+ */
+(function () {
+  "use strict";
+  const meta = document.querySelector('meta[name="liquidity-header-tools"]');
+  const tools = document.querySelector(".header .tools");
+  if (!meta || !tools) return;
+
+  const ICON = {
+    wallet: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8zm4 0a3 3 0 0 1 6 0"/></svg>',
+  };
+  const OWN = { wallet: ".acct-wrap", cart: ".cartbtn" };   // a page's own button for that spot
+  const WORDS = { wallet: ["Wallet", "My wallet"], cart: ["Cart", "My cart"] };   // shown text, read-out name
+  const cartKey = "lq-cart-" + (meta.dataset.store || "");
+
+  const cartCount = () => {
+    try { return (JSON.parse(localStorage.getItem(cartKey)) || []).reduce((n, l) => n + (l.q > 0 ? l.q : 0), 0); } catch (e) { return 0; }
+  };
+
+  const make = (name) => {
+    const href = meta.dataset[name];
+    if (!href || !ICON[name]) return null;
+    const a = document.createElement("a");
+    a.className = "tool-btn";
+    a.dataset.tool = name;
+    a.href = href;
+    a.setAttribute("aria-label", WORDS[name][1]);
+    a.innerHTML = ICON[name] + WORDS[name][0];
+    if (name === "cart") {
+      const n = document.createElement("span");
+      n.className = "count";
+      a.appendChild(n);
+    }
+    return a;
+  };
+
+  (meta.content || "").split(/\s+/).filter(Boolean).forEach((name) => {
+    const el = (OWN[name] && tools.querySelector(":scope > " + OWN[name])) || make(name);
+    if (el) tools.appendChild(el);   // in the order asked for; the account spot stays last (CSS order)
+  });
+
+  // The count on pages other than the shop (the shop page keeps its own up to date)
+  const paintCount = () => {
+    const n = cartCount();
+    tools.querySelectorAll('[data-tool="cart"] .count').forEach((c) => { c.textContent = n || ""; });
+  };
+  paintCount();
+  addEventListener("storage", (e) => { if (e.key === cartKey) paintCount(); });
+  addEventListener("pageshow", paintCount);   // back to a page kept in memory after the cart changed on the shop
+})();

@@ -62,6 +62,12 @@ p { margin: 0; }
 .nav a { white-space: nowrap; }
 @media (max-width: 1099px) { .nav a { padding-inline: 8px; } }   /* narrow desktops: the links, the picture and Cart fit one line */
 .header .tools { display: flex; align-items: center; gap: 8px; }
+/* Header buttons (.tool-btn): the shop's Cart button, and in a host that asks for them (liquidity/header-tools.js, the Giddy's Shop
+   app) Wallet and Cart on every page. One look for all of them, from the brand pack and the active theme. .count: the cart's number. */
+.tool-btn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font: 600 15px/1 var(--font); text-decoration: none; }
+.tool-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--brand); color: #fff; font-size: 13px; display: grid; place-items: center; }
+.count:empty { display: none; }
 /* Account spot (liquidity/core.js, section 5): the signed-in person's picture, first in .tools on every page, the size of the
    brand logo. Signed out: a person outline that opens sign-in. A picture fades in over the initial, never pops in. */
 .account-chip {
@@ -89,6 +95,8 @@ html[data-header="account"] .header .account-chip > svg { position: absolute; le
 html[data-header="account"] .header .account-chip > span { position: absolute; left: 3px; top: 3px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 14px; }
 html[data-header="account"] .header .account-chip > img { inset: 3px auto auto 3px; width: 28px; height: 28px; border-radius: 50%; }
 html[data-header="account"] .header .account-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; color: inherit; }
+/* ...and on phones the header buttons are their icons (and the cart's count), with "My wallet" and "My cart" still read out (aria-label) */
+@media (max-width: 560px) { html[data-header="account"] .header .tool-btn { font-size: 0; gap: 6px; padding: 0 12px; } html[data-header="account"] .header .tool-btn .count { font-size: 13px; } }
 /* Side panel on (html[data-side-panel], liquidity/core.js section 5, liquidity/side-panel/): the brand logo opens the panel and the
    account picture is inside the panel, not in the header (Madden, Dec 27). The hamburger and its sheet aren't used there. */
 html[data-side-panel] .header .menu-btn, html[data-side-panel] #menu { display: none; }

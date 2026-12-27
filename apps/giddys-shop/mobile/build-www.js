@@ -16,8 +16,9 @@
  *   - Any other file a copied page, style sheet or script names by a local path (images, and modules such as Blinko's chat core,
  *     which the Ask Giddy panel imports).
  * Each copied page gets, at the top of its <head>: Capacitor's runtime, native/platform.js (this platform and its row, written here),
- * native/secure-kv.js, native/shop-native.js and native/sign-in-return.js, and where the row turns the side panel on, its meta tags,
- * style sheet, native/app-panel.js and liquidity/side-panel/giddys-panel.js (plus blog/latest.json for its Read list). points.html also gets the shop page's own header (menu button, no cart),
+ * native/secure-kv.js, native/shop-native.js and native/sign-in-return.js, the header tools' tag and liquidity/header-tools.js (Wallet,
+ * then Cart, at the right of every header; Cart alone where the row has no wallet), and where the row turns the side panel on, its meta tags,
+ * style sheet, native/app-panel.js and liquidity/side-panel/giddys-panel.js (plus blog/latest.json for its Read list). points.html also gets the shop page's own header (menu button, no shop Cart button),
  * menu and lower nav (Points lit), so its outline is the site's. No page carries the website's footer in the app (SITE_FOOTER).
  * blinko.html gets the same outline (Giddy's Blinko in the header) and, in its blinko: places, the website Blinko page's own styles and
  * the sections named in BLINKO_SECTIONS, taken from dist/blinko.html at every build.
@@ -116,6 +117,9 @@ const APP_TAGS = [
   '<script src="/native/secure-kv.js"></script>',
   '<script src="/native/shop-native.js"></script>',
   '<script src="/native/sign-in-return.js"></script>',   // Android: Google sign-in comes back to the app (before the Privy plug-in loads)
+  // Wallet then Cart at the right of every tab's header (Madden, Dec 27); no wallet where this platform has none. liquidity/header-tools.js
+  `<meta name="liquidity-header-tools" content="${features.wallet ? 'wallet cart' : 'cart'}" data-wallet="https://wallet.giddys.ca/" data-cart="https://shop.giddys.ca/#cart" data-store="giddys">`,
+  '<script defer src="/liquidity/header-tools.js"></script>',
 ].concat(features.sidePanel ? [
   // Side panel: the account picture opens it (liquidity/core.js section 5). app-panel.js tells it about the app, then the panel loads.
   '<meta name="liquidity-side-panel" content="on">',
@@ -146,7 +150,8 @@ const addWallpaper = (html, name) => {
 PAGES.forEach((p) => fs.writeFileSync(path.join(out, p), addWallpaper(addAppTags(fs.readFileSync(path.join(out, p), 'utf8'), p), p)));
 
 // points.html: the shop page's own header, menu and lower nav, so the Points page's outline is the site's (no footer in the app).
-// The header keeps the menu button but not the cart (no cart on this page), its brand reads Giddy's Points, and nothing is
+// The header keeps the menu button but not the shop's Cart button (its cart sheet is on the shop page only; the app's header tools
+// put a Cart link to the shop in its place), its brand reads Giddy's Points, and nothing is
 // marked as the page you are on: in the app, native/shop-native.js turns the Cash Wheel tab into Points (the trophy) and lights it.
 const shopHtml = fs.readFileSync(path.join(dist, 'shop.html'), 'utf8');
 const SHOP_PARTS = {
@@ -161,7 +166,7 @@ const shopPart = (name) => {
 };
 const pointsParts = {
   header: shopPart('header')
-    .replace(/<button class="cartbtn"[\s\S]*?<\/button>\s*/, '')
+    .replace(/<button class="cartbtn[^"]*"[\s\S]*?<\/button>\s*/, '')   // its sheet is on the shop page only; liquidity/header-tools.js links there
     .replace(/<a class="brand" href="[^"]*" aria-label="[^"]*">([\s\S]*?<img[^>]*>)\s*[^<]*<\/a>/, '<a class="brand" href="/points.html" aria-label="Giddy\'s Points">$1\n        Giddy\'s Points\n      </a>'),
   menu: shopPart('menu'),
 };
