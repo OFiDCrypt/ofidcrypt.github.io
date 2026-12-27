@@ -22,9 +22,11 @@
 
   var hasAccount = function (m) { return !!(m && Array.isArray(m.apps) && m.apps.some(function (a) { return a && a.provider === 'account'; })); };
   var signedIn = function () { return store.get(FLAG) === '1' || hasAccount(me); };
+  // The account picture (liquidity/core.js): the points engine sends the player's picture as profile.avatarUrl (GET /v1/me).
+  // profile.picture was read here before, which the engine never sends (the same fix as the Giddy's Shop app's native/points.js).
   function showChip() {
     var p = me && me.profile;
-    if (root.LiquidityAccount) root.LiquidityAccount.set(signedIn() && p ? { name: p.guest ? 'Giddy\u2019s player' : p.name, picture: p.picture } : null);
+    if (root.LiquidityAccount) root.LiquidityAccount.set(signedIn() && p ? { name: p.guest ? 'Giddy\u2019s player' : p.name, picture: p.avatarUrl || p.picture || '' } : null);
   }
 
   function mount() {
