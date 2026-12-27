@@ -108,6 +108,14 @@
         "img": "stores/giddys/media/usdc.webp",
         "decimals": 6,
         "fixedUsd": 1
+      },
+      {
+        "sym": "GIDDY",
+        "label": "GIDDY (devnet)",
+        "name": "GIDDY Dollar (Test)",
+        "img": "stores/giddys/media/token-giddy.webp",
+        "decimals": 6,
+        "fixedCad": 1
       }
     ]
   }

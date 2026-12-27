@@ -22,6 +22,7 @@ Files here:
 Checkout switches:
 - `checkout.enabled` false keeps the Checkout button off ("Checkout opens soon").
 - `checkout.mode` "live", "demo" or "test". A "test" store has `productsFrom` (its products come from the server, which the owner edits at admin.giddys.ca/test-shop), `checkout.app` "test", and `explorer` + `explorerQuery` for devnet's explorer. `notice.always` shows the notice while checkout is open too.
+- `checkout.demo` (live stores): while live checkout is off and the owner has the test shop on, the store's own Checkout runs the test checkout on the store's own products, marked Demo. `demo.store` names the store file whose payment settings it uses (Square sandbox cards, devnet tokens), `demo.button` the button's words and `demo.note` the note in checkout. The server prices the store's own products for it (giddy-key-swaps testShop/, catalog "shop").
 - Card: the Card tile turns on by itself when the order server has a card provider on (giddy-key-swaps `PAYMENTS_CARD_PROVIDER`), and shows Coming soon otherwise. `checkout.card` holds only its label and note; `checkout.app` (default "shop") is the app tag the server prices and reports by.
 - `?testcode=CODE` (from the shop bot's /testcode) opens checkout in that tab only, with the hidden test item.
 
