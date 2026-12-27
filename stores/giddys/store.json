@@ -151,6 +151,16 @@
   "checkout": {
     "enabled": false,
     "mode": "live",
+    "demo": {
+      "store": "stores/giddys-test/store.json",
+      "button": "Demo checkout",
+      "note": {
+        "title": "Demo checkout: no real money",
+        "text": "This is a practice checkout. Pay with a test card or test tokens. Nothing is charged and nothing is shipped.",
+        "doneTitle": "Demo order complete",
+        "done": "This was a practice order. Nothing was charged and nothing will be shipped."
+      }
+    },
     "api": "https://api.giddys.ca",
     "cadUsd": 0.73,
     "orderMinutes": 10,

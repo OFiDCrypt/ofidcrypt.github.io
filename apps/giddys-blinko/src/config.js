@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 108;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 110;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -76,7 +76,12 @@
       shadow: { path: 'assets/shared/shadow.webp', width: 46, height: 14, alpha: 0.35, groundOffset: 3 },
       // The Giddy's Blinko logo on the home screen, drawn instead of the title text (the text is the fallback if the picture is missing).
       titleLogo: { path: 'assets/shared/title_logo.webp', width: 170 },
+      // A theme's own bar and spike pictures (images.bar / images.spike) are drawn at this many art pixels per game pixel, glow margin included.
+      objectArtScale: 4,
     },
+
+    // The level builder page (builder/index.html, internal testing). It is a separate page outside src/: false shows its "turned off" note instead.
+    builder: { enabled: true },
 
     // After the zoomed game-over screen, a tap can show the full results panel (true) or go straight to the menu (false).
     // Hands-off timing: the zoomed screen moves on to the results by itself, then the results return to the menu.

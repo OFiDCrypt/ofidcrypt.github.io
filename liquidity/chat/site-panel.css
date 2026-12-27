@@ -32,6 +32,11 @@
 @media (prefers-reduced-motion: reduce) { .askg-b.in, .askg-dots i { animation: none; } }
 .askg-check:empty { display: none; }
 .askg-check { display: flex; justify-content: center; padding: 6px 0; }
-/* The lower nav's chat button shows as on while the chat is open, beside the page's own highlighted button */
-.tabs a[data-ask-giddy][aria-expanded="true"] { color: #fff; }
-.tabs a[data-ask-giddy][aria-expanded="true"]::before { content: ""; position: absolute; inset: 3px 5px; border-radius: 11px; background: var(--brand); }
+/* The lower nav's chat button shows as on while the chat is open, beside the page's own highlighted button. Its purple fades in
+   as the drawer starts to open and fades out as the drawer finishes closing, so it never cuts into the drawer's slide
+   (the two fades mirror each other; the drawer slides for .36s, liquidity/tabs.css). Madden, Dec 27, 2026. */
+.tabs a[data-ask-giddy] { transition: color .2s ease .16s; }
+.tabs a[data-ask-giddy]::before { content: ""; position: absolute; inset: 3px 5px; border-radius: 11px; background: var(--brand); opacity: 0; transition: opacity .2s ease .16s; }
+.tabs a[data-ask-giddy][aria-expanded="true"] { color: #fff; transition-delay: 0s; }
+.tabs a[data-ask-giddy][aria-expanded="true"]::before { opacity: 1; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .tabs a[data-ask-giddy], .tabs a[data-ask-giddy]::before { transition: none; } }

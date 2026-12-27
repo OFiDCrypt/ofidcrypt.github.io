@@ -10,21 +10,30 @@ body {
   margin: 0; background: var(--bg); color: var(--ink);
   font: 16px/1.6 var(--font); overflow-x: clip;
 }
+/* The background layer is as tall as the largest view (100lvh), not the screen as it is now: on a phone the address bar hides
+   on the first scroll and the view grows, and a layer that grew with it re-sized its cover picture, so the background
+   jumped. Sized to the largest view from the start, it never moves (Madden, Dec 27, 2026). */
 body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1;
+  content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1;
   background: radial-gradient(ellipse at 20% 0%, var(--glow), transparent 55%),
               radial-gradient(ellipse at 90% 40%, rgba(232, 121, 249, 0.14), transparent 50%),
               var(--bg-image) center / cover no-repeat, var(--bg);
 }
+/* The brand wallpaper shows only on pages that ask for it with class="has-wallpaper" on <body>: the wallet, and in the
+   Giddy's Shop app its Shop and Points pages (mobile/build-www.js adds the class there). Every other page keeps the glows and ground colour. */
+body:not(.has-wallpaper)::before { --bg-image: none; }
 /* Desktop: the brand wallpaper is a phone-shaped picture and would be stretched, so wide screens keep the glows and ground colour only,
    and the header is solid so page content never shows through it. */
 @media (min-width: 900px) {
   body::before { --bg-image: none; }
   html .header { background: var(--bg); }   /* solid (Madden: "Make it solid"); html: wins over the .header rule further down */
 }
-body.is-locked { overflow: hidden; }
-/* While a panel is open the page itself can't scroll or bounce either (an iPhone scrolls <html>, not <body>); core.js holds the finger */
+/* While a panel is open the page itself can't scroll or bounce either (an iPhone scrolls <html>, not <body>); core.js holds the finger.
+   The lock goes on <html> only: hidden on <body> as well turned <body> into a scroll box of its own, still at its top, so the
+   sticky header jumped back to the top of the page and slid out of view whenever a panel opened lower down (Madden, Dec 27).
+   A browser without :has() gets it on <body>, which it passes up to the page. */
 html:has(> body.is-locked) { overflow: hidden; overscroll-behavior: none; }
+@supports not selector(:has(*)) { body.is-locked { overflow: hidden; } }
 img { display: block; max-width: 100%; height: auto; }
 a { color: var(--brand-strong); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
@@ -34,7 +43,7 @@ p { margin: 0; }
 .wrap { width: min(1180px, 100% - 2 * var(--gutter)); margin-inline: auto; }
 .section { padding-block: 56px; }
 .section-head { display: grid; gap: 8px; margin-bottom: 24px; max-width: 640px; }
-.section-head h2 { font-size: clamp(26px, 5vw, 38px); }
+.section-head h1, .section-head h2 { font-size: clamp(26px, 5vw, 38px); }   /* h1 where the section heads the page (the app's Points page) */
 .section-head p { color: var(--ink-soft); }
 
 /* Header */
@@ -50,7 +59,47 @@ p { margin: 0; }
 .nav { display: none; gap: 4px; }
 .nav a { color: var(--ink-soft); text-decoration: none; padding: 10px 12px; border-radius: 10px; font-size: 15px; }
 .nav a:hover { color: var(--ink); background: var(--surface); }
+.nav a { white-space: nowrap; }
+@media (max-width: 1099px) { .nav a { padding-inline: 8px; } }   /* narrow desktops: the links, the picture and Cart fit one line */
 .header .tools { display: flex; align-items: center; gap: 8px; }
+/* Account spot (liquidity/core.js, section 5): the signed-in person's picture, first in .tools on every page, the size of the
+   brand logo. Signed out: a person outline that opens sign-in. A picture fades in over the initial, never pops in. */
+.account-chip {
+  position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink-soft); text-decoration: none;
+}
+.account-chip svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.account-chip.is-in { background: var(--brand); border-color: transparent; color: #fff; font-weight: 800; font-size: 16px; }
+.account-chip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease; }
+.account-chip img.is-ready { opacity: 1; }
+.account-row { display: flex; align-items: center; gap: 12px; }
+.account-row > span:last-child { display: grid; line-height: 1.25; }
+.account-row small { color: var(--ink-muted); font-size: 13px; }
+.menu-btn { position: relative; }
+.account-badge { position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; font-size: 10px; border: 2px solid var(--bg); pointer-events: none; }
+@media (max-width: 899px) { .header .account-chip { display: none; } .header .account-badge { display: grid; } }
+/* A host with no menu (html[data-header="account"], the Giddy's Shop app): the account button takes the menu button's place at
+   every width, a pill with the picture and "Sign in" or the name (liquidity/core.js). The site keeps its menu and round picture. */
+.account-label { display: none; }
+html[data-header="account"] .header .menu-btn { display: none; }
+html[data-header="account"] .header .brand { flex: none; white-space: nowrap; }   /* the name stays on one line; the pill gives way */
+html[data-header="account"] .header .tools { min-width: 0; }
+html[data-header="account"] .header .account-chip { order: 9; flex: 0 1 auto; min-width: 36px; display: inline-flex; align-items: center; width: auto; max-width: 112px; height: 36px; padding: 0 12px 0 38px; border-radius: 999px; }   /* last, where the menu button was */
+html[data-header="account"] .header .account-chip > svg { position: absolute; left: 8px; top: 7px; }
+html[data-header="account"] .header .account-chip > span { position: absolute; left: 3px; top: 3px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 14px; }
+html[data-header="account"] .header .account-chip > img { inset: 3px auto auto 3px; width: 28px; height: 28px; border-radius: 50%; }
+html[data-header="account"] .header .account-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; color: inherit; }
+/* Side panel on (html[data-side-panel], liquidity/core.js section 5, liquidity/side-panel/):
+   The header keeps just the round picture (no "Sign in" or name beside it: the name is in the panel), first in the header,
+   before the brand, on every width. The hamburger and its sheet aren't used where the panel is on. */
+html[data-side-panel] .header .menu-btn, html[data-side-panel] #menu { display: none; }
+html[data-side-panel] .header .account-chip.is-panel-opener { display: grid; order: -1; width: 36px; max-width: none; padding: 0; border-radius: 50%; margin-right: 10px; }
+html[data-side-panel] .header .account-chip.is-panel-opener > span, html[data-side-panel] .header .account-chip.is-panel-opener > img { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-items: center; }
+html[data-side-panel] .header .account-chip.is-panel-opener > svg { position: static; }
+html[data-side-panel] .header .account-chip.is-panel-opener .account-label { display: none; }
+html[data-side-panel] .header .wrap > .account-chip { flex: none; }
+html[data-side-panel] .header .wrap { justify-content: flex-start; }
+html[data-side-panel] .header .wrap > .tools { margin-left: auto; }
 .menu-btn {
   width: 44px; height: 44px; display: grid; place-items: center;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer;
@@ -177,6 +226,9 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .media { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-strong); }
 .media video, .media img { display: block; width: 100%; height: auto; }
 .media-portrait { width: min(100%, 360px); margin-inline: auto; }
+/* Art that brings its own rounded corners (the tokens page's 2:1 address banners, corners 4.0 to 4.4% of the width): the frame
+   takes the smallest of those curves, so no corner is ever cut off at any width (Madden, Dec 27). */
+.media-own-corners { border-radius: 4% / 7.9%; background: none; }
 .media-wide { max-width: 900px; }
 .media + .grid { margin-top: 18px; }
 .shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 520px; }

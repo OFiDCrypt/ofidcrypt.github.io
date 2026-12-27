@@ -1,0 +1,6 @@
+/* Liquidity ticker (liquidity/ticker.js): the box cuts its label off; a label that doesn't fit scrolls, rests and comes back.
+   Still, the label is plain text so a cut-off one ends in …; scrolling, it becomes a block that can move. */
+.lq-tick { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lq-tick > * { white-space: nowrap; }
+.lq-tick.is-ticking { text-overflow: clip; }
+.lq-tick.is-ticking > * { display: inline-block; }

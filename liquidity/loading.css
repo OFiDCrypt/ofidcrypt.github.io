@@ -1,0 +1,30 @@
+/* Liquidity loading, the web version: the shared "still loading" looks for every Liquidity page, with the same names and timings
+   as LiquidityLoading in Giddy's Blinko (apps/giddys-blinko/src/liquidity/loading.js; spec apps/giddys-blinko/docs/Liquidity-loading-states.md).
+   No app words here: a page lays out its own placeholder shapes (.lq-ph) in its own card style and adds the type it wants.
+     .lq-loader.lq-loader--holo-pass   a faint holo light (the card holo strip's pink, blue, green) sweeps over the area, 1100 ms, 260 ms rest
+     .lq-ph                            a placeholder shape in the muted ink at low strength
+     .lq-reveal                        what arrived fades up from 8 px below (260 ms), as chat lines do
+     .lq-fill                          a block whose words are drawn as a shape, so it keeps its real size (.lq-solid: the whole box is the shape)
+     .lq-swap / .lq-swap-in            on a box: what arrived crossfades in over the frame, in place, while the box eases to its height
+   Motion off (prefers-reduced-motion): no light pass and no rise; the placeholders alone say it is loading. */
+.lq-loader { position: relative; overflow: hidden; }
+.lq-loader--holo-pass::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 130, 205, .10) 42%, rgba(255, 255, 255, .06) 49%, rgba(120, 200, 255, .22) 50%, rgba(140, 255, 195, .10) 58%, transparent 70%);
+  transform: translateX(-45%); animation: lq-pass 1360ms ease-in-out infinite;   /* 1100 ms pass + 260 ms rest */
+}
+@keyframes lq-pass { 0% { transform: translateX(-45%); } 81% { transform: translateX(100%); } 100% { transform: translateX(100%); } }
+.lq-ph { display: block; border-radius: 6px; background: color-mix(in srgb, var(--ink-muted) 18%, transparent); }
+.lq-reveal { animation: lq-reveal 260ms ease both; }
+@keyframes lq-reveal { from { opacity: 0; transform: translateY(8px); } }
+.lq-fill { color: transparent !important; border-color: transparent !important; background: none !important; box-shadow: none !important; pointer-events: none; }
+.lq-fill > span { background: color-mix(in srgb, var(--ink-muted) 18%, transparent); border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.lq-fill.lq-solid { display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--ink-muted) 18%, transparent) !important; }
+.lq-fill.lq-solid > span { background: none; }
+.lq-row > .lq-fill.lq-solid:first-child { flex: 1; }
+.lq-swap { position: relative; overflow: hidden; transition: height .48s cubic-bezier(.4, 0, .2, 1); }
+.lq-swap > * { position: absolute; inset: 0 0 auto 0; opacity: 0; transition: opacity .24s ease; }
+.lq-swap > :first-child { opacity: 1; }
+.lq-swap-in > * { opacity: 1; }
+.lq-swap-in > :first-child { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .lq-loader--holo-pass::after { animation: none; opacity: 0; } .lq-reveal { animation: none; } }

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GIDDY at checkout • Admin</title>
+  <!-- admin.giddys.ca/giddy (Madden, Dec 27: "Build the guards"): GIDDY stays 1 CAD at checkout; these settings pause it under a market
+       price and cap the order it can pay, saved on the swap server (giddy-key-swaps giddyGuard/). A test price applies to the test shop only. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="/orders">Orders</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / GIDDY at checkout</p>
+      <h1>GIDDY at checkout</h1>
+      <p>GIDDY stays at 1 CAD at checkout. Each GIDDY order saves GIDDY's market price and the gap from 1 CAD (on the Orders page). These guards limit what that price can cost while GIDDY trades below it.</p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <section class="admin-card">
+      <h2>Right now</h2>
+      <dl class="admin-facts" id="now"></dl>
+    </section>
+
+    <section class="admin-card">
+      <h2>Guards</h2>
+      <div class="admin-grid2">
+        <label class="admin-field"><span class="admin-label">Pause GIDDY when its market price is under (CAD, 0 = never)</span><input id="pause" class="admin-input" inputmode="decimal"></label>
+        <label class="admin-field"><span class="admin-label">Largest order GIDDY can pay (CAD, 0 = no limit)</span><input id="cap" class="admin-input" inputmode="decimal"></label>
+        <label class="admin-field"><span class="admin-label">Test price for the test shop only (CAD, 0 = use the market)</span><input id="testPrice" class="admin-input" inputmode="decimal"></label>
+      </div>
+      <p class="admin-sub">The test price never reaches the real shop. It lets you try the pause and the cap in the app's test shop, once a devnet GIDDY is set up there.</p>
+    </section>
+  </main>
+
+  <div class="admin-savebar" id="savebar" hidden><span>You have changes that aren't saved.</span><button class="btn" type="button" id="undo">Undo</button><button class="btn btn-primary" type="button" id="save">Save</button></div>
+
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Save this change?</h3>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/giddy.js"></script>
+</body>
+</html>

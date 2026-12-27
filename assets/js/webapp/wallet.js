@@ -16,9 +16,11 @@ import { createRedeemCard } from '../../../liquidity/wallet/redeem-card.js'; // 
 import { createOpenInRow } from '../../../liquidity/wallet/open-in-row.js'; // the Connect sheet's Wallet apps row on a phone
 import { SPLIT_TOKENS, setTotalCurrency, showSplit, showTotal, totalState } from '../../../liquidity/wallet/balance-total.js'; // the balance card's total
 import { closePartnerSheet, showCurrencyPartner } from '../../../liquidity/wallet/partners.js'; // partner offers (Get KOHO)
-import { state, COMMUNITY_TOKENS, WALLET_TOKENS } from './wallet/state.js';
-import { currentCurrency, fetchExchangeRates, formatLargeNumber, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
-import { buyFromExchange, buyToken, claimBonus, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
+import { showWalletAddress, showGetStarted } from '../../../liquidity/wallet/address-pill.js'; // Get started <-> the wallet address, in one spot
+import { state, LIST_TOKENS, TOKEN_GROUPS, WALLET_TOKENS, tokenLabel } from './wallet/state.js';
+import { loadBalances } from '../../../liquidity/wallet/balance-source.js'; // main network, or devnet test tokens while the test shop is on
+import { currentCurrency, fetchExchangeRates, formatLargeNumber, getConversionRate, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
+import { buyFromExchange, buyToken, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
 window.connectedWallet = null;   // read by other page scripts
 
 // ====================== UI HELPERS ======================
@@ -44,12 +46,7 @@ function setWalletState(isConnected, publicKey = null, method = null) {
     const navText = document.getElementById('walletBtnText');
     const navBtn = document.getElementById('addWalletBtn');
     const chevron = document.getElementById('chevron');
-    const statusBar = document.getElementById('connectedStatus');
-    const addrEl = document.getElementById('connectedAddress');
     const disconnectOpt = document.getElementById('disconnectOption');
-
-    // New Get Started Container
-    const getStartedContainer = document.getElementById('getStartedContainer');
 
     // Shop UI elements
     const shopDot = document.getElementById('status-dot');
@@ -64,13 +61,9 @@ function setWalletState(isConnected, publicKey = null, method = null) {
         if (navText) navText.innerText = "CONNECTED";
         if (navBtn) navBtn.classList.add('!bg-emerald-600', '!hover:bg-emerald-700');
         if (chevron) chevron.style.display = 'none';
-        if (statusBar) statusBar.classList.remove('hidden');
-        if (addrEl) addrEl.innerText = short;
+        showWalletAddress(short);   // Get started turns into the address (address-pill.js)
 
         if (disconnectOpt) disconnectOpt.classList.remove('hidden');
-
-        // Hide "Get Started" button when connected
-        if (getStartedContainer) getStartedContainer.classList.add('hidden');
 
         // Shop Status
         if (shopDot) shopDot.style.backgroundColor = "#10b981";
@@ -92,10 +85,7 @@ function setWalletState(isConnected, publicKey = null, method = null) {
         if (navText) navText.innerText = "ADD WALLET";
         if (navBtn) navBtn.classList.remove('!bg-emerald-600', '!hover:bg-emerald-700');
         if (chevron) chevron.style.display = 'inline-block';
-        if (statusBar) statusBar.classList.add('hidden');
-
-        // Show "Get Started" button when disconnected
-        if (getStartedContainer) getStartedContainer.classList.remove('hidden');
+        showGetStarted();   // the address switches off and Get started comes back (address-pill.js)
 
         if (disconnectOpt) disconnectOpt.classList.add('hidden');
 
@@ -122,28 +112,26 @@ function dismissClaimBubble() {
     localStorage.setItem('claimBubbleDismissed', 'true');
 }
 
-function toggleCommunityTokens() {
-    const content = document.getElementById('community-content');
-    const icon = document.getElementById('expand-icon');
-    if (content.style.maxHeight && content.style.maxHeight !== '0px') {
-        content.style.maxHeight = '0px';
-        icon.style.transform = 'rotate(0deg)';
-    } else {
-        content.style.maxHeight = (content.scrollHeight + 32) + 'px';
-        icon.style.transform = 'rotate(180deg)';
+// One fold for every token list (ONE KIN, Kinnected, Worldwide): opens to its content's height, the chevron turns.
+// A fold inside an open fold (Kinnected inside ONE KIN) grows or shrinks the outer one by the same amount, so both move together.
+function toggleFold(contentId, iconId) {
+    const content = document.getElementById(contentId);
+    const icon = document.getElementById(iconId);
+    const was = content.offsetHeight;
+    const opening = !(content.style.maxHeight && content.style.maxHeight !== '0px');
+    const target = opening ? content.scrollHeight + 32 : 0;
+    content.style.maxHeight = target + 'px';
+    icon.style.transform = opening ? 'rotate(180deg)' : 'rotate(0deg)';
+    const outer = content.parentElement?.closest('.fold');
+    if (outer && outer.style.maxHeight && outer.style.maxHeight !== '0px') {
+        outer.style.maxHeight = Math.max(0, parseFloat(outer.style.maxHeight) + (opening ? content.scrollHeight - was : -was)) + 'px';
     }
 }
+function toggleCommunityTokens() { toggleFold('community-content', 'expand-icon'); }
+function toggleKinnectedTokens() { toggleFold('kinnected-content', 'kinnected-expand-icon'); }
 
 function toggleWorldwideCurrencies() {
-    const content = document.getElementById('worldwide-content');
-    const icon = document.getElementById('worldwide-expand-icon');
-    if (content.style.maxHeight && content.style.maxHeight !== '0px') {
-        content.style.maxHeight = '0px';
-        icon.style.transform = 'rotate(0deg)';
-    } else {
-        content.style.maxHeight = (content.scrollHeight + 32) + 'px';
-        icon.style.transform = 'rotate(180deg)';
-    }
+    toggleFold('worldwide-content', 'worldwide-expand-icon');
 }
 
 // ====================== WALLET MODULE WIRING ======================
@@ -459,9 +447,6 @@ function disconnectWallet() {
     clearBalancesOnDisconnect();
     state.lastFetchWallet = null;
 
-    const addrEl = document.getElementById('connectedAddress');
-    if (addrEl) addrEl.innerText = '';
-
     ofidWallet.disconnect();
     setWalletState(false);
 }
@@ -546,8 +531,7 @@ async function updateWalletBalances(isSilent = false) {
 
     try {
         console.log(`🔄 [Balances] Fetching balances for: ${state.connectedWallet}`);
-        const response = await fetch(getApiUrl(`/api/balances/${state.connectedWallet}?exact=1`));
-        const balances = await response.json();
+        const { balances, cadPrices } = await loadBalances(state.connectedWallet, getApiUrl(`/api/balances/${state.connectedWallet}?exact=1`));
 
         if (state.lastFetchWallet !== fetchId) {
             console.warn("⚠️ [Balances] Wallet switched during fetch, discarding result.");
@@ -561,11 +545,12 @@ async function updateWalletBalances(isSilent = false) {
             const valueEl = document.getElementById(`value-${sym}`);
             const exact = String(balances[sym] ?? '0').replace(/,/g, '');
             const rawQty = parseFloat(exact) || 0;
-            const usdValue = rawQty * (state.latestPrices[sym] || 0);
+            const usdPrice = cadPrices && cadPrices[sym] != null ? cadPrices[sym] / (getConversionRate('CAD') || 1) : state.latestPrices[sym];   // test GIDDY: 1 CAD
+            const usdValue = rawQty * (usdPrice || 0);
             state.latestBalances[sym] = exact;
 
             if (qtyEl) {
-                qtyEl.textContent = (COMMUNITY_TOKENS.includes(sym) && rawQty >= 1000) ? formatLargeNumber(rawQty) : (rawQty > 0 ? rawQty.toLocaleString() : "0");
+                qtyEl.textContent = (LIST_TOKENS.includes(sym) && rawQty >= 1000) ? formatLargeNumber(rawQty) : (rawQty > 0 ? rawQty.toLocaleString() : "0");
             }
             if (valueEl) valueEl.innerHTML = `${money(usdValue)}`;
             usdBySymbol[sym] = usdValue;
@@ -805,11 +790,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ====================== SWAP SHEET ======================
 // liquidity/wallet/swap-sheet.js; swap-engine.js (loaded before this file) does the swap itself
-const tokenLabel = (sym) => (sym === 'EXPB' ? 'eXPB' : sym);
 state.swapSheet = createSwapSheet({
     root: document.getElementById('swap-sheet'),
     tokens: window.OFID_TOKENS,
     symbols: WALLET_TOKENS,
+    groups: TOKEN_GROUPS,
     label: tokenLabel,
     balanceText: (sym) => (state.connectedWallet && sym in state.latestBalances ? state.latestBalances[sym] : null),
     priceUsd: (sym) => state.latestPrices[sym] || 0,
@@ -846,19 +831,19 @@ window.disconnectWallet = disconnectWallet;
 
 window.openModal = openModal;
 window.closeModal = closeModal;
-window.claimBonus = claimBonus;
 window.goToToken = goToToken;
 window.goToShop = goToShop;
 window.buyToken = buyToken;
 window.sellToken = sellToken;
 window.dismissClaimBubble = dismissClaimBubble;
 window.toggleCommunityTokens = toggleCommunityTokens;
+window.toggleKinnectedTokens = toggleKinnectedTokens;
 window.toggleWorldwideCurrencies = toggleWorldwideCurrencies;
 
 window.openCreateSignInModal = openCreateSignInModal;
 window.closeCreateSignInModal = closeCreateSignInModal;
 
-window.openSwap = (from, to) => state.swapSheet.open(from, to);
+window.openSwap = (from, to, opts) => state.swapSheet.open(from, to, opts);   // opts.all: the main Swap button (Show all on); opts.sell: a Sell button
 window.closeSwapSheet = () => state.swapSheet.close();
 window.openSend = (sym) => state.sendSheet.open(sym);
 window.closeSendSheet = () => state.sendSheet.close();
@@ -875,6 +860,7 @@ window.isMobileDevice = isMobileDevice;
 
 // On-Off Ramp
 window.buyFromExchange = buyFromExchange;
-// The ramp sheet's second button (Buy with USDC on Get Solana, Sell for Solana on Sell USDC): USDC into SOL on the swap sheet
-window.rampSwap = () => { closeOnOffRampModal(); state.swapSheet.open('USDC', 'SOL'); };
+// The ramp sheet's second button (Buy with USDC on Get Solana, Sell for Solana on Sell USDC): USDC into SOL on the swap sheet,
+// with only USDC on the left while Show all is off
+window.rampSwap = () => { closeOnOffRampModal(); state.swapSheet.open('USDC', 'SOL', { sell: true }); };
 window.showExchangeInfo = showExchangeInfo;

@@ -12,11 +12,14 @@
 
    Files beside this one: site-panel.css (the look), keyboard-pin.js (keeps the drawer on top of a phone keyboard while the
    text box has the cursor; loaded with this file, so it is ready before the keyboard starts to open), turnstile.js (the
-   human check). The page lock behind the open drawer is the site's one lock for every panel, in liquidity/core.js.
+   human check). The drawer itself (shade, page lock, closing by the line, the shade, a touch outside or Escape, the swipe
+   down) is the shared one in liquidity/drawer.js, which the app's token drawer uses too; this file adds only the chat.
 
    mount({ anchor, page, fetch }) -> { open(), close(), isOpen() }
      anchor: the lower nav (.tabs) the drawer slides out of; fetch: optional stand-in for window.fetch (previews, tests). */
 import { pinAboveKeyboard } from "./keyboard-pin.js";
+import { readChosenCurrency } from "../currency.js"; // the currency the visitor chose in the wallet (CAD when none)
+import { createDrawer } from "../drawer.js"; // the shared drawer: shade, page lock, closing, swipe down (liquidity/drawer.js)
 await import(new URL("../../apps/giddys-blinko/src/chat/chatCore.js", import.meta.url).href);
 const Core = globalThis.GiddyChatCore;
 
@@ -84,6 +87,20 @@ export function guardedFetch(base, checkBox, loadCheck = () => import("./turnsti
   };
 }
 
+/** The fetch under the core's: each question carries the visitor's chosen currency, so the server writes prices in it
+    (team 2's POST /api/chat reads `currency`; CAD when missing). The core itself is left as it is. */
+export function withCurrency(base, read = readChosenCurrency) {
+  return function currencyFetch(url, init = {}) {
+    if ((init.method || "GET").toUpperCase() !== "POST" || typeof init.body !== "string") return base(url, init);
+    try {
+      const body = Object.assign(JSON.parse(init.body), { currency: read() });
+      return base(url, Object.assign({}, init, { body: JSON.stringify(body) }));
+    } catch {
+      return base(url, init);
+    }
+  };
+}
+
 let styled = false;
 function addStyles() {
   if (styled) return;
@@ -97,19 +114,21 @@ function addStyles() {
 export function mount({ anchor, fetch } = {}) {
   addStyles();
   const btn = anchor?.querySelector("[data-ask-giddy]");
-  const shade = document.createElement("div");
-  shade.className = "tabs-shade";
-  const el = document.createElement("section");
-  el.className = "tabs-drawer askg";
-  el.setAttribute("role", "dialog");
-  el.setAttribute("aria-modal", "true");
-  el.setAttribute("aria-labelledby", "askgT");
-  el.tabIndex = -1;
-  el.innerHTML = `<button class="tabs-drawer-line" type="button" aria-label="Close"></button>
+  // The drawer (liquidity/drawer.js); onToggle is filled in below, once the chat's own parts exist
+  let onToggle = () => {};
+  const drawer = createDrawer({
+    anchor,
+    className: "askg",
+    labelledBy: "askgT",
+    grips: ["header"],   // a swipe down can start on the header as well as the line
+    lock: "ask-giddy",
+    onToggle: (on) => onToggle(on),
+    html: `<button class="tabs-drawer-line" type="button" aria-label="Close"></button>
     <header><span class="askg-side" aria-hidden="true"></span><h2 id="askgT"><span class="askg-emoji" aria-hidden="true">💬</span>Ask Giddy</h2><span class="askg-dot" aria-live="polite"><i></i><b>Offline</b></span></header>
     <div class="askg-log" aria-live="polite"></div>
-    <form class="askg-form"><input name="q" maxlength="${Core.MAX_CHARS}" autocomplete="off" enterkeyhint="send" aria-label="Your question"><button type="submit">${WORDS.send}</button></form>`;
-  document.body.append(shade, el);
+    <form class="askg-form"><input name="q" maxlength="${Core.MAX_CHARS}" autocomplete="off" enterkeyhint="send" aria-label="Your question"><button type="submit">${WORDS.send}</button></form>`,
+  });
+  const el = drawer.el;
   const log = el.querySelector(".askg-log");
   const form = el.querySelector(".askg-form");
   const input = form.q;
@@ -121,7 +140,7 @@ export function mount({ anchor, fetch } = {}) {
   const checkBox = document.createElement("div");
   checkBox.className = "askg-check";
   form.before(checkBox); // Turnstile's box, if it ever has to be ticked, sits just above the text box
-  const guarded = guardedFetch(fetch || globalThis.fetch.bind(globalThis), checkBox);
+  const guarded = guardedFetch(withCurrency(fetch || globalThis.fetch.bind(globalThis)), checkBox);
 
   const talk = new Core.Conversation({
     url: Core.DEFAULT_URL,
@@ -204,15 +223,12 @@ export function mount({ anchor, fetch } = {}) {
   });
 
   // ---------- opening and closing ----------
-  // The site's one page lock (liquidity/core.js, LiquidityPageLock); the class by hand only on a page without core.js.
-  const pageLock = (on) => (window.LiquidityPageLock ? LiquidityPageLock.set("ask-giddy", on) : document.body.classList.toggle("is-locked", on));
   // Opening never puts the cursor in the text box, so no keyboard pops up: the drawer slides up out of the lower nav and stays
   // docked on it (Madden, Dec 25). Only while the text box has the cursor does the keyboard pin (./keyboard-pin.js) run: with a
   // keyboard up it keeps the drawer sitting right on top of the keyboard, frame by frame, and shrinks it to fit the space that
   // is left above; with no keyboard the drawer sits on the nav. The page behind is held still the whole time the drawer is
-  // open (the page lock in liquidity/core.js), so the view can't slide under the keyboard.
-  const fit = () => { if (anchor) el.style.setProperty("--tabs-h", Math.round(anchor.getBoundingClientRect().height) + "px"); };
-  let pin = null, open = false;
+  // open (the shared drawer's page lock), so the view can't slide under the keyboard.
+  let pin = null;
   const place = ({ covered, room, open: keyboard }) => {
     const tabs = anchor ? anchor.getBoundingClientRect().height : 0;
     // The drawer rests on the nav; the keyboard covers the nav too, so it lifts by what is covered beyond the nav.
@@ -228,17 +244,12 @@ export function mount({ anchor, fetch } = {}) {
   };
   // Started in the focus itself, before the keyboard starts to open: on Android it tells Chrome to lay the keyboard over the
   // page (keyboard-pin.js), and that has to happen before Chrome moves the page for the keyboard.
-  const pinKeys = () => { if (!pin && open) pin = pinAboveKeyboard({ onChange: place }); };
+  const pinKeys = () => { if (!pin && drawer.isOpen()) pin = pinAboveKeyboard({ onChange: place }); };
   const unpinKeys = () => { pin?.stop(); pin = null; }; // stop() reports nothing covered, so the drawer settles back on the nav
   input.addEventListener("focus", pinKeys);
   input.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== input) unpinKeys(); }, 0));
-  const set = (on) => {
-    if (on === open) return;
-    open = on;
-    fit();
-    el.classList.toggle("open", on);
-    shade.classList.toggle("open", on);
-    pageLock(on); // the page behind never scrolls while the drawer is open
+  // The chat's own work when the shared drawer opens or closes
+  onToggle = (on) => {
     btn?.setAttribute("aria-expanded", String(on)); // the lower nav's chat button shows as on while the chat is open
     if (on) {
       talk.checkService(); // a GET, never a question: free, counts against no limit
@@ -249,64 +260,8 @@ export function mount({ anchor, fetch } = {}) {
       if (el.contains(document.activeElement)) btn?.focus({ preventScroll: true });
     }
   };
-  addEventListener("resize", fit);
-  el.querySelector(".tabs-drawer-line").onclick = () => set(false);
-  shade.onclick = () => set(false);
-  // A touch anywhere else outside the drawer (the header, its menu button) closes it too; the lower nav keeps its own buttons.
-  document.addEventListener("pointerdown", (e) => {
-    if (open && !el.contains(e.target) && !shade.contains(e.target) && !anchor?.contains(e.target)) set(false);
-  }, true);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) set(false); });
-
-  // Swipe the drawer down by its top (the line and the header) to close it: it follows the finger, and the shade fades with it.
-  // Let go past a quarter of its height, or with a quick flick, and it slides on down behind the nav; otherwise it settles back.
-  const grip = [el.querySelector(".tabs-drawer-line"), el.querySelector("header")];
-  let drag = null, eatTap = 0;
-  const onDown = (e) => {
-    if (!open || (e.pointerType === "mouse" && e.button !== 0)) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dy: 0, on: false, t: e.timeStamp, last: e.clientY, lastT: e.timeStamp, v: 0, from: e.currentTarget };
-  };
-  const onMove = (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.on) {
-      if (Math.abs(dy) < 6 || Math.abs(dy) < Math.abs(dx)) return;
-      drag.on = true;
-      try { drag.from.setPointerCapture(e.pointerId); } catch {}
-      el.style.transition = "none"; shade.style.transition = "none";
-    }
-    const dt = e.timeStamp - drag.lastT;
-    if (dt > 0) drag.v = (e.clientY - drag.last) / dt; // px per ms, down is positive
-    drag.last = e.clientY; drag.lastT = e.timeStamp;
-    drag.dy = dy > 0 ? dy : dy / 4; // pulling up only stretches a little
-    el.style.transform = `translate(-50%, ${drag.dy}px)`;
-    shade.style.opacity = String(Math.max(0, 1 - Math.max(0, drag.dy) / (el.offsetHeight || 1)));
-  };
-  const onUp = (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const d = drag;
-    drag = null;
-    if (!d.on) return;
-    eatTap = Date.now(); // a swipe on the line is not also a tap on it
-    if (e.timeStamp - d.lastT > 120) d.v = 0; // the finger stopped before it lifted: no flick
-    el.style.transition = ""; shade.style.transition = "";
-    el.style.transform = ""; shade.style.opacity = ""; // from where the finger left it: on down to closed, or back up to open
-    const quick = d.dy > 40 && e.timeStamp - d.t < 300; // a short, fast flick
-    if (d.dy > el.offsetHeight / 4 || d.v > 0.5 || quick) set(false);
-  };
-  for (const g of grip) {
-    g.style.touchAction = "none";
-    g.addEventListener("pointerdown", onDown);
-    g.addEventListener("pointermove", onMove);
-    g.addEventListener("pointerup", onUp);
-    g.addEventListener("pointercancel", onUp);
-  }
-  el.querySelector(".tabs-drawer-line").addEventListener("click", (e) => {
-    if (eatTap && Date.now() - eatTap < 800) e.stopImmediatePropagation();
-    eatTap = 0;
-  }, true);
 
   render();
   showService(talk.service);
-  return { open: () => set(true), close: () => set(false), isOpen: () => open };
+  return { open: drawer.open, close: drawer.close, isOpen: drawer.isOpen };
 }

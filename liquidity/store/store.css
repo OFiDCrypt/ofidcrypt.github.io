@@ -184,6 +184,12 @@ button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow
 /* The card provider's own form (pay-card.js draws it inside); its fields take their colours from the brand pack */
 .cardform { min-height: 96px; padding: 12px 12px 4px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); }
 .cardform > .note { margin: 0; }
+/* Apple Pay / Google Pay above the card fields (only where the server lists them and the phone can use them) */
+.cardwallets { display: grid; gap: 8px; }
+.cardwallets:not(:empty) { margin-bottom: 12px; }
+.cardwallet { min-height: 44px; }
+.cardwallet .apple-pay { display: block; width: 100%; height: 44px; border: 0; border-radius: 12px; cursor: pointer;
+    -webkit-appearance: -apple-pay-button; -apple-pay-button-type: plain; -apple-pay-button-style: black; }
 .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand-strong); animation: spin 900ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 

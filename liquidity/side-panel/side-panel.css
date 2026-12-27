@@ -1,0 +1,67 @@
+/* Liquidity side panel: the look of liquidity/side-panel/side-panel.js (and of the Giddy's panel inside it,
+   liquidity/side-panel/giddys-panel.js, at the end). No brand colours here: they come from the brand pack (--bg, --surface,
+   --line, --ink, --brand). The numbers match the game's drawer (SPEC in side-panel.js). */
+
+/* ---------- the panel ---------- */
+.lq-side-shade { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.55); opacity: 0; visibility: hidden; transition: opacity .34s ease, visibility 0s linear .34s; }
+.lq-side-shade.open { opacity: 1; visibility: visible; transition: opacity .34s ease, visibility 0s; }
+.lq-side {
+  position: fixed; top: 0; bottom: 0; z-index: 41; width: min(420px, 88vw); display: flex; flex-direction: column;
+  background: var(--surface-strong); color: var(--ink); outline: 0; visibility: hidden; touch-action: pan-y;
+  transition: transform .4s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .4s;
+}
+.lq-side--left { left: 0; border-right: 2px solid var(--line); transform: translateX(-100%); }
+.lq-side--right { right: 0; border-left: 2px solid var(--line); transform: translateX(100%); }
+.lq-side.open { transform: none; visibility: visible; transition: transform .4s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+/* Header (stays put), body (the only part that scrolls), footer. Notch and home-bar room from the safe areas. */
+.lq-side-head { flex: none; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; border-bottom: 2px solid var(--line); }
+.lq-side-head h2 { flex: 1; margin: 0; font-size: 17px; font-weight: 700; }
+.lq-side-icon svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lq-side-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 6px 16px 16px; }
+.lq-side-foot { flex: none; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 12px; }
+.lq-side-foot:empty { display: none; }
+/* Pull tab on the screen edge while the panel is closed (7 x 150 px, 45 % until touched) */
+.lq-side-tab { position: fixed; top: 50%; z-index: 19; width: 7px; height: 150px; margin-top: -75px; padding: 0; border: 0; background: var(--brand); opacity: .45; cursor: pointer; transition: opacity .3s ease; }
+.lq-side-tab::after { content: ""; position: absolute; inset: -20px -23px; }   /* a finger-sized place to tap */
+.lq-side-tab--left { left: 0; border-radius: 0 6px 6px 0; }
+.lq-side-tab--right { right: 0; border-radius: 6px 0 0 6px; }
+.lq-side-tab:hover, .lq-side-tab:focus-visible { opacity: 1; }
+.lq-side-tab.is-hidden { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .lq-side, .lq-side.open, .lq-side-shade, .lq-side-shade.open { transition: none; } }
+
+/* ---------- the Giddy's panel's insides (giddys-panel.js) ---------- */
+.gp-label { margin: 18px 0 8px; color: var(--ink-muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.gp-me { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; color: inherit; text-decoration: none; }
+.gp-me .account-chip { width: 40px; height: 40px; }
+.gp-me > span:last-child { display: grid; min-width: 0; line-height: 1.25; }
+.gp-me b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+.gp-me small { color: var(--ink-muted); font-size: 13px; }
+.gp-gear { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink-soft); cursor: pointer; }
+.gp-gear svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gp-chips { display: flex; gap: 6px; margin-bottom: 10px; }
+.gp-chips button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.gp-chips button[aria-pressed="true"] { background: var(--brand); border-color: transparent; color: #fff; }
+.gp-posts { display: grid; gap: 8px; }
+.gp-post { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; width: 100%; padding: 6px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.gp-post:active, .gp-post:hover { background: var(--surface); }
+.gp-post img, .gp-post .gp-blank { width: 64px; height: 44px; border-radius: 8px; object-fit: cover; background: var(--surface); }
+.gp-post .gp-blank { display: grid; place-items: center; color: var(--ink-muted); font-weight: 800; font-size: 18px; }   /* a post with no picture: its first letter, as on the blog */
+.gp-post b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.3; }
+.gp-post small { color: var(--ink-muted); font-size: 12px; }
+.gp-more { display: inline-block; margin-top: 8px; color: var(--brand-strong); font-weight: 700; font-size: 14px; text-decoration: none; }
+.gp-empty { color: var(--ink-muted); font-size: 14px; }
+.gp-links { display: grid; }
+.gp-links a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 2px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 16px; }
+.gp-links a:last-child { border-bottom: 0; }
+.gp-links a[aria-current="page"] { color: var(--brand-strong); font-weight: 700; }
+.gp-out { color: var(--ink-muted); font-size: 14px; }   /* the arrow on a link that leaves the app for the browser */
+/* Reading view: one post inside the panel, with a way back to the list */
+.gp-back { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 10px; padding: 0; border: 0; background: none; color: var(--brand-strong); font: inherit; font-weight: 700; cursor: pointer; }
+.gp-read img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; background: var(--surface); }
+.gp-read h3 { margin: 12px 0 4px; font-size: 20px; line-height: 1.25; }
+.gp-read p { margin: 8px 0; color: var(--ink-soft); line-height: 1.5; }
+.gp-read .gp-tags { color: var(--ink-muted); font-size: 12px; }
+.gp-read .btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 12px; }
+.gp-read .btn .gp-out { color: inherit; }
+.gp-stamp { display: flex; justify-content: space-between; gap: 8px; }
+.lq-side .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

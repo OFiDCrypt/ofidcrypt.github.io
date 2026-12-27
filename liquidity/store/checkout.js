@@ -12,7 +12,7 @@
 import { esc, money, amount, round2, fromRaw, shortId, keep } from './format.js';
 import { openSheet, onSheetChange } from './sheets.js';
 
-export function createCheckout({ store, cart, api, wallet, card, priceOf, titleOf, imgOf, say, testCode, demo }) {
+export function createCheckout({ store, cart, api, wallet, card, priceOf, titleOf, imgOf, say, testCode, demo, testShop }) {
     const co = store.checkout;
     const cur = store.currency;
     const fmt = (v) => money(v, cur, store.locale);
@@ -31,6 +31,7 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         token: co.tokens[0].sym,
         tokens: null, tokensFailed: false, prices: null, balances: null,
         order: null, signature: null,
+        quoted: null,      // the server's totals for this cart, way of paying and province (POST quote), tax included
         busy: false, msg: null, errors: {},
     };
     let timer = null;
@@ -38,18 +39,38 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
     const isCard = () => s.method === 'card';
 
     // ---------- money maths for the estimate (the server's numbers always win) ----------
+    // The server's quote, once loaded for this exact cart, way of paying and province, gives the totals and any sales tax;
+    // until then the page works them out the same way, without tax.
+    const quoteKey = (sym = s.token) => [s.method, isCard() ? '' : sym, s.shipping.region || '', JSON.stringify(cart.items())].join('|');
+    const served = (sym) => (s.quoted && s.quoted.key === quoteKey(sym) ? s.quoted : null);
     function quote(sym = s.token) {
         const subtotal = cart.subtotal();
-        if (isCard()) return { subtotal, discount: 0, total: round2(subtotal), usd: round2(subtotal * co.cadUsd), est: null };
+        const q = served(sym);
+        if (isCard()) {
+            if (q) return { subtotal: q.subtotalCad, discount: 0, tax: q.taxLines || [], total: q.totalCad, usd: q.totalUsd, est: null };
+            return { subtotal, discount: 0, tax: [], total: round2(subtotal), usd: round2(subtotal * co.cadUsd), est: null };
+        }
         const t = bySym[sym];
-        const discount = round2(subtotal * (t.discountPct || 0) / 100);
-        const total = round2(subtotal - discount);
-        const usd = round2(total * co.cadUsd);
+        const discount = q ? round2(q.subtotalCad * (q.discountPct || 0) / 100) : round2(subtotal * (t.discountPct || 0) / 100);
+        const tax = q ? q.taxLines || [] : [];
+        const total = q ? q.totalCad : round2(subtotal - discount);
+        const usd = q ? q.totalUsd : round2(total * co.cadUsd);
         let est = null;
         if (t.fixedCad) est = total / t.fixedCad;
         else if (t.fixedUsd) est = usd / t.fixedUsd;
         else if (s.prices?.[sym]?.price) est = usd / s.prices[sym].price;
-        return { subtotal, discount, total, usd, est };
+        return { subtotal: q ? q.subtotalCad : subtotal, discount, tax, total, usd, est };
+    }
+
+    /** Loads the server's totals for what's on screen now (a page without a quote route keeps its own maths) */
+    async function refreshQuote() {
+        if (!api.quote || !cart.count()) return;
+        const key = quoteKey();
+        if (s.quoted?.key === key) return;
+        try {
+            const r = await api.quote({ items: cart.items(), payToken: isCard() ? undefined : s.token, region: s.shipping.region, testCode: testCode || undefined });
+            s.quoted = { ...r, key };
+        } catch { s.quoted = null; }
     }
 
     // ---------- rendering ----------
@@ -62,7 +83,12 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
     const info = (title, text, tone = '') => `<div class="dev ${tone}"><b>${esc(title)}</b>${text ? esc(text) : ''}</div>`;
     const msgBox = () => (s.msg ? info(s.msg.title, s.msg.text, s.msg.tone) : '');
     const demoBox = () => (demo ? info('Demo checkout', 'Nothing is charged and no wallet is used. The real shop uses the same steps.') : '');
-    const testBox = () => (testCode ? info('Owner test mode', 'Checkout is open in this tab only, for the hidden test item.') : '');
+    // The test checkout's note: the store's own words (the shop's Demo checkout has its own), else the test shop's
+    const testBox = () => (testShop ? info(co.testNote?.title || 'Test shop: no real money', co.testNote?.text || 'Cards are Square test cards and tokens are Solana devnet tokens. Nothing is charged or shipped.')
+        : testCode ? info('Owner test mode', 'Checkout is open in this tab only, for the hidden test item.') : '');
+    // Where a token payment can be seen on Solana (the test shop's go to devnet's explorer)
+    const explorerUrl = (sig) => co.explorer + sig + (co.explorerQuery || '');
+    const explorerName = co.explorerName || 'Solscan';
 
     function render() {
         const views = { ship: viewShip, pay: viewPay, review: isCard() ? viewCardReview : viewReview, paying: viewPaying, done: viewDone };
@@ -149,9 +175,13 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
     function totals(o) {
         const byCard = o ? o.method === 'card' || Boolean(o.currency) : isCard();
         const t = bySym[o?.payToken || s.token];
-        const q = o ? { subtotal: o.subtotalCad, discount: round2(o.subtotalCad - o.totalCad), total: o.totalCad, usd: o.totalUsd } : quote();
+        const taxOf = (lines) => round2((lines || []).reduce((n, x) => n + x.cad, 0));
+        const q = o
+            ? { subtotal: o.subtotalCad, tax: o.taxLines || [], discount: round2(o.subtotalCad - (o.totalCad - taxOf(o.taxLines))), total: o.totalCad, usd: o.totalUsd }
+            : quote();
         const rows = [['Subtotal', fmt(q.subtotal)]];
         if (q.discount > 0) rows.push([`${t.label} discount`, '−' + fmt(q.discount)]);
+        for (const x of q.tax || []) rows.push([`${esc(x.name)} ${esc(x.ratePct)}%`, fmt(x.cad)]);
         rows.push(['Total', `<b>${fmt(q.total)}</b>`]);
         if (!byCard) rows.push(['About in USD', money(q.usd, 'USD', store.locale)]);
         if (!o && q.est != null) rows.push([`About in ${t.label}`, `${amount(q.est)} ${esc(t.label)}`]);
@@ -246,7 +276,8 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
     async function showCardForm() {
         const el = document.getElementById('coCard');
         try {
-            await card.mount(el);
+            // Apple Pay / Google Pay buttons, where the server lists them, pay the same total on a tap
+            await card.mount(el, { total: quote().total, currency: cur, onWallet: (wallet) => { if (!s.busy) payByCard(wallet); } });
             cardShown = true;
         } catch (err) {
             el.innerHTML = info('The card form didn\'t load', err?.message || 'Please try again in a moment.', 'bad');
@@ -261,10 +292,10 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         if (box) box.innerHTML = msg ? info(msg.title, msg.text, msg.tone) : '';
     }
 
-    async function payByCard() {
+    async function payByCard(wallet) {
         cardState(true, null);
         try {
-            const r = await card.pay({ items: cart.items(), testCode, shipping: s.shipping, total: quote().total, currency: cur });
+            const r = await card.pay({ items: cart.items(), testCode, shipping: s.shipping, total: quote().total, currency: cur, wallet });
             if (r.status === 'paid') { s.order = r; return finish(); }
             if (r.pending && r.orderId) {
                 cardState(true, { title: 'Confirming your payment', text: 'Your bank is still approving it. Please keep this page open and don\'t pay again.' });
@@ -274,7 +305,7 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
             }
             cardState(false, { title: 'Payment not taken', text: r.error || 'Please try again.', tone: 'bad' });
         } catch (err) {
-            cardState(false, { title: 'Payment not taken', text: err?.message || 'Please try again.', tone: 'bad' });
+            cardState(false, err?.cancelled ? null : { title: 'Payment not taken', text: err?.message || 'Please try again.', tone: 'bad' });
         }
     }
 
@@ -301,17 +332,20 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
             ${msgBox()}
             ${s.order ? `<p class="note">Order ${esc(shortId(s.order.orderId))}</p>` : ''}
             ${sig && !s.busy ? `<button class="btn btn-primary" type="button" data-co="recheck">Check again</button>` : ''}
-            ${sig ? `<a class="cancel" href="${esc(co.explorer + sig)}" target="_blank" rel="noopener">View the payment on Solscan</a>` : ''}`;
+            ${sig ? `<a class="cancel" href="${esc(explorerUrl(sig))}" target="_blank" rel="noopener">View the payment on ${esc(explorerName)}</a>` : ''}`;
     }
 
     function viewDone() {
         const o = s.order || {};
         const paidCard = o.card?.last4 ? `<span class="note">Paid by ${esc(o.card.brand ? o.card.brand.replace(/_/g, ' ') : 'card')} ending ${esc(o.card.last4)}</span>` : '';
-        return `<div class="paybox center ok"><div class="big">Your order is paid</div><span class="note">Order ${esc(shortId(o.orderId))}</span>${paidCard}</div>
+        // A test or Demo order says plainly that nothing was charged (the store's own words, else the test shop's)
+        const practice = testShop ? `<span class="note">${esc(co.testNote?.done || 'This was a test order. Nothing was charged and nothing will be shipped.')}</span>` : '';
+        const big = testShop ? co.testNote?.doneTitle || 'Test order complete' : 'Your order is paid';
+        return `<div class="paybox center ok"><div class="big">${esc(big)}</div><span class="note">Order ${esc(shortId(o.orderId))}</span>${paidCard}${practice}</div>
             ${o.lines ? linesList(o.lines) : ''}
             ${o.totalCad != null ? totals(o) : ''}
             <p class="note">Keep your order number. Questions: <a href="mailto:${esc(store.contact)}">${esc(store.contact)}</a></p>
-            ${s.signature && !demo && !o.card ? `<a class="btn" href="${esc(co.explorer + s.signature)}" target="_blank" rel="noopener">View the payment on Solscan</a>` : ''}
+            ${s.signature && !demo && !o.card ? `<a class="btn" href="${esc(explorerUrl(s.signature))}" target="_blank" rel="noopener">View the payment on ${esc(explorerName)}</a>` : ''}
             ${o.receiptUrl && /^https:\/\//.test(o.receiptUrl) ? `<a class="btn" href="${esc(o.receiptUrl)}" target="_blank" rel="noopener">View your card receipt</a>` : ''}
             <button class="btn btn-primary" type="button" data-close>Back to the shop</button>`;
     }
@@ -323,6 +357,8 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         body.scrollTop = 0;
         if (step === 'pay') loadPricesAndBalances();
     }
+    // The Payment step redraws once the server's totals for the chosen way of paying are in
+    const requote = () => refreshQuote().then(() => { if (s.step === 'pay') render(); });
 
     async function loadPricesAndBalances() {
         if (card && !card.ready) card.load().then((on) => { if (on && s.step === 'pay') render(); });
@@ -336,6 +372,8 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
             try { s.balances = await api.balances(wallet.address); } catch { s.balances = null; }
         }
         if (s.step === 'pay') render();
+        await requote();
+        if (testShop) coverableToken();
     }
 
     function validateShipping(form) {
@@ -368,7 +406,28 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         }, 1000);
     }
 
+    // The test shop pays from the tester's devnet test tokens, which are few (Madden's wallet: 0.05 test SOL, no test USDC,
+    // 1,000 test GIDDY). A payment the wallet can't cover fails in the wallet's own confirm sheet with only "There was an
+    // error preparing your transaction" (Dec 27), so the test shop picks a token the wallet can cover, and stops here with
+    // plain words before asking the wallet to sign one it can't.
+    const shortOf = (sym) => { const bal = s.balances?.[sym], q = quote(sym); return bal != null && q.est != null && Number(bal) < q.est ? { bal: Number(bal), need: q.est } : null; };
+    function coverableToken() {
+        if (!shortOf(s.token)) return;
+        const ok = groups.flatMap((g) => g.tokens).find((t) => !shortOf(t.sym) && quote(t.sym).est != null);
+        if (ok) { s.token = ok.sym; s.order = null; render(); }
+    }
+
+    /** True (with the reason on screen) when the test shop's chosen token is more than the wallet holds */
+    function stopIfShort() {
+        const short = testShop && !isCard() ? shortOf(s.token) : null;
+        if (!short) return false;
+        s.msg = { title: `Not enough test ${bySym[s.token]?.label || s.token}`, text: `Your wallet has ${amount(short.bal)} and this order needs ${amount(short.need)}. Pick another test token, or add more on Solana's devnet.`, tone: 'bad' };
+        render();
+        return true;
+    }
+
     async function placeOrder() {
+        if (stopIfShort()) return;
         s.busy = true; s.msg = null; render();
         try {
             s.order = await api.createOrder({ items: cart.items(), payToken: s.token, buyerWallet: wallet.address, testCode: testCode || undefined, shipping: s.shipping });
@@ -441,15 +500,16 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         const act = el.dataset.co;
         if (act === 'cart') return openSheet('cart');
         if (act === 'ship' || act === 'pay') { s.order = null; return go(act); }
-        if (act === 'token') { s.token = el.dataset.sym; s.order = null; return render(); }
-        if (act === 'method') { s.method = el.dataset.m === 'card' && card?.ready ? 'card' : 'token'; s.order = null; s.msg = null; return render(); }
+        if (act === 'token') { s.token = el.dataset.sym; s.order = null; s.msg = null; render(); return requote(); }
+        if (act === 'method') { s.method = el.dataset.m === 'card' && card?.ready ? 'card' : 'token'; s.order = null; s.msg = null; render(); return requote(); }
         if (act === 'connect') {
             try { await wallet.connect(el.dataset.wallet); s.msg = null; say?.(`${wallet.name} connected`); }
             catch (err) { s.msg = { title: 'Wallet not connected', text: err?.message || 'The wallet did not connect.', tone: 'bad' }; }
             return loadPricesAndBalances().then(render);
         }
         if (act === 'disconnect') { await wallet.disconnect(); s.balances = null; return render(); }
-        if (act === 'toReview') { if (isCard() || wallet.address) go('review'); return; }
+        // A card's Pay button shows the exact total, so the server's quote is in before the card step opens
+        if (act === 'toReview') { if (stopIfShort()) return; if (isCard() || wallet.address) { if (isCard()) await refreshQuote(); go('review'); } return; }
         if (act === 'cardpay') return payByCard();
         if (act === 'order') return placeOrder();
         if (act === 'sign') return signAndPay();

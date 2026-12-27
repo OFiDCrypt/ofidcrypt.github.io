@@ -17,10 +17,6 @@ export function goToShop() {
     window.location.href = '/shop.html';
 }
 
-export function claimBonus() {
-    window.location.href = "/cashlinks.html#giddy";
-}
-
 export function buyToken() {
     alert("Buy from Token / Exchange Loop Coming Soon...");
 }
@@ -159,14 +155,14 @@ export function openOnOffRampModal(mode = 'default') {
     let description = "Solana pays transaction fees on the Solana Network. It is the entry point to our perfect loop.";
     let mainBtnText = "BUY FROM EXCHANGE";
     let secondaryBtnText = "BUY WITH USDC";
-    let logoSrc = "/assets/images/webp/solana-rnd-300.webp";
+    let logoSrc = "/brands/ofidcrypt/media/solana-rnd-300.webp";
 
     if (mode === 'usdc-sell' || mode === 'sell-usdc') {
         title = "SELL USDC";
         description = "USDC is the worlds most renowned stablecoin by Circle. It is a payment method for purchases or store of value.";
         mainBtnText = "SELL FOR CASH";
         secondaryBtnText = "SELL FOR SOLANA";
-        logoSrc = "/assets/images/webp/usdc-rnd-300.webp";
+        logoSrc = "/brands/ofidcrypt/media/usdc-rnd-300.webp";
     }
 
     if (titleEl) titleEl.textContent = title;

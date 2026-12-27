@@ -181,6 +181,16 @@
         <small>Leave it empty and the first lines of the post are used.</small>
       </label>
 
+      <!-- Whose post it is: the blog's brand chips and the side panel's Read section filter by this (blog/src/render.mjs "brands") -->
+      <label class="field"><span>Brand</span>
+        <select id="f-brands">
+          <option value="ofidcrypt">OFiDCrypt</option>
+          <option value="giddys">Giddy's</option>
+          <option value="giddys, ofidcrypt">Both</option>
+        </select>
+        <small>Picks which chip the post shows under on the blog and in the app's Read list.</small>
+      </label>
+
       <div class="field"><span>Post</span>
         <div class="toolbar" role="toolbar" aria-label="Formatting">
           <button type="button" data-tool="h2" title="Heading">Heading</button>
