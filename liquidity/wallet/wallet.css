@@ -30,9 +30,12 @@
    that balance-total.js has made smaller), so the split and everything under it never move between signed in and out.
    min-width: 0 keeps the row the card's width: without it a long balance widened the card's grid column, so balance-total.js
    fit() measured no overflow and never made it smaller. */
-.amount { --amount-size: clamp(38px, 11vw, 52px); font-size: var(--amount-size); height: calc(var(--amount-size) * 1.15); display: flex; align-items: center; min-width: 0;
+.amount { --amount-size: clamp(38px, 11vw, 52px); font-size: var(--amount-size); height: calc(var(--amount-size) * 1.15); display: flex; align-items: flex-start; min-width: 0;
   font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.amount-in { display: inline-flex; flex: none; align-items: flex-end; align-items: last baseline; white-space: nowrap; }   /* the flag's pole stands on the balance's baseline */
+.amount-in { display: inline-flex; flex: none; align-items: flex-end; align-items: last baseline; white-space: nowrap; margin-top: 0.05em; }   /* the flag's pole stands on the balance's baseline */
+/* The inner row hangs from the top of the total's row (0.05em down, where centring put it), not centred in it: centred, the
+   baseline moved by half of any change in the row's depth below the baseline (a shrunk balance's line, rounded), and the flag
+   with it (Madden, Dec 27). From the top, the baseline sits at the hidden full-size 0's height, the same in every state. */
 /* Flag, balance and code keep their full width on one line, never squeezed: a long balance then shows as too wide, and
    balance-total.js fit() makes it smaller (squeezed, the balance ran under CAD and fit() saw nothing to do) */
 .amount-in > * { flex: none; }
