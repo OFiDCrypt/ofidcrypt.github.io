@@ -66,9 +66,7 @@
       row.after(dots);
     }
     const perItem = row.dataset.dots === "items";
-    // One dot per screenful (or per item). The last screenful can be short; one that is only the gap between cards (a whole number
-    // of cards per screen) gets no dot of its own (redesign 429722a9, the Blinko page's emote cards).
-    const pages = () => (max() === 0 ? 1 : perItem ? items().length : 1 + Math.ceil(max() / row.clientWidth - 0.05));
+    const pages = () => (max() === 0 ? 1 : perItem ? items().length : Math.ceil(row.scrollWidth / row.clientWidth - 0.01));
     const page = () => (pages() < 2 ? 0 : perItem ? nearest(row.scrollLeft) : Math.round((row.scrollLeft / max()) * (pages() - 1)));
     const drawDots = () => {
       if (!dots) return;
