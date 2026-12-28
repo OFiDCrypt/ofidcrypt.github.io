@@ -5,7 +5,6 @@ date: 2026-12-28
 brands: giddys
 image: media/meet-the-bouncy-emote-cards-1.webp
 link: https://giddys.ca/blinko#emotes
-published: false
 ---
 
 Giddy’s Blinko is getting a whole new set of collectibles: the **Bouncy emote cards** 🎉

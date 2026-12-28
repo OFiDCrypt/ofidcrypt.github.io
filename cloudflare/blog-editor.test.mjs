@@ -171,7 +171,7 @@ assert.ok(!on.some((p) => p.slug === 'test-post-from-the-editor'), 'unpublished 
 const withPost = sortPosts([...on, parsePost(files.get('blog/content/test-post-from-the-editor.md').text.replace('published: false\n', ''), 'test-post-from-the-editor')]);
 const built = site(withPost);
 const page = built['test-post-from-the-editor.html'];
-assert.ok(withPost[0].slug === 'test-post-from-the-editor', 'a post from today comes first');
+assert.ok(withPost.filter((p) => p.meta.date <= '2026-12-19')[0].slug === 'test-post-from-the-editor', 'on its day, the post with the later time comes first (newer posts stay above it)');
 assert.match(page, /<time datetime="2026-12-19T23:58-07:00">Dec 19, 2026 at 11:58 PM MST<\/time>/);
 assert.match(page, /<h1>Test post &lt;b&gt;from&lt;\/b&gt; the editor<\/h1>/, 'the title is escaped');
 assert.match(page, /<blockquote>/);
