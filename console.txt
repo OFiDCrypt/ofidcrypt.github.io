@@ -1,0 +1,40 @@
+12-28 06:29:11.370     0     0 I init    : Loading module /lib/modules/virtio_console.ko with args ''
+12-28 06:29:11.371     0     0 I init    : Loaded kernel module /lib/modules/virtio_console.ko
+12-28 06:29:14.791     0     0 I init    : starting service 'console'...
+12-28 06:29:14.794     0     0 I init    : ... started service 'console' has pid 147
+12-28 06:29:19.094     0     0 I init    : service 'console' requested start, but it is already running (flags: 2196)
+12-28 06:29:20.836   337   337 D nativeloader: InitDefaultPublicLibraries for_preload=0: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libclang_rt.hwasan-aarch64-android.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 06:29:44.064   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-28 06:29:44.064   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-28 06:29:44.064   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-28 06:29:44.851  1779  2489 W chromium: [1228/062944.850973:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-28 06:29:46.863   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-28 06:29:46.864   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-28 06:29:46.864   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-28 06:29:47.605   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-28 06:29:47.605   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-28 06:29:47.605   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-28 06:29:47.820   521   550 I ActivityManager: Start proc 2707:com.android.chrome/u0a150 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-28 06:29:52.111   521   550 I ActivityManager: Start proc 3175:com.google.android.webview:webview_service/u0a134 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-28 06:29:54.191   521   550 I ActivityManager: Start proc 3397:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {ca.giddys.shop/org.chromium.content.app.SandboxedProcessService0:0}
+12-28 06:29:54.516  3156  3425 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-28 06:29:54.894  3397  3397 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-28 06:29:55.658   521   550 I ActivityManager: Start proc 3553:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-28 06:29:57.563  3553  3693 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-28 06:29:57.948  3156  3156 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-28 06:29:57.957  3156  3156 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-28 06:29:57.958  3156  3156 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-28 06:29:57.981  3156  3156 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-28 06:29:57.993  3156  3156 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-28 06:29:58.049  3156  3156 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+12-28 06:29:58.050  3156  3156 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-28 06:30:19.392  4764  4764 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 06:30:22.179  3156  3156 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-28 06:30:22.185  3156  3156 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-28 06:30:22.194  3156  3156 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-28 06:30:22.195  3156  3156 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-28 06:30:22.196  3156  3156 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-28 06:30:22.220  3156  3156 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+12-28 06:30:22.233  3156  3156 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-28 06:30:32.958  4457  5035 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@f624d8
+12-28 06:30:45.566  5167  5167 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
