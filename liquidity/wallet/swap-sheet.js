@@ -192,7 +192,7 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         const demo = Boolean(only());
         const name = (sym) => (demo ? `test ${label(sym)}` : label(sym));   // Demo mode: every token is a test one
         const words = demo
-            ? { title: `Swap ${name(state.from)} for ${name(state.to)}`, verb: 'Swap', note: 'A practice swap on Solana\'s test network. Test tokens have no money value.', lock: null }
+            ? { title: `Swap ${name(state.from)} for ${name(state.to)}`, verb: 'Swap', note: 'A practice swap on Solana\'s test network. Values show what the real tokens trade at; test tokens have no money value.', lock: null }
             : describePair(state.from, state.to, label);
         // The title scrolls like a ticker when Show all's switch leaves it too little room (ticker.js)
         if (el.title.textContent !== words.title) {
@@ -215,7 +215,8 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         const ui = Number(rawToDecimal(state.raw, decimals()));
         const usd = ui * (priceUsd(state.from) || 0);
         const toPrice = priceUsd(state.to);
-        el.worth.textContent = demo ? 'No money value' : state.raw > 0n && priceUsd(state.from) ? money(usd) : '—';
+        // Demo mode prices test tokens at the real tokens' prices, marked as a test value (Madden, Dec 28: "assign the real values to the test tokens")
+        el.worth.textContent = state.raw > 0n && priceUsd(state.from) ? `${money(usd)}${demo ? ' test value' : ''}` : '—';
         const out = state.raw > 0n && toPrice && usd ? usd / toPrice : 0;
         el.get.textContent = out ? `${formatAmount(out)} ${name(state.to)}` : '—';
 
@@ -374,7 +375,7 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         const toDecimals = tokens[state.to].decimals;
         const estimate = sent * (priceUsd(state.from) || 0) / (priceUsd(state.to) || Infinity);
         const got = result && result.outAmount && /^\d+$/.test(String(result.outAmount)) ? Number(rawToDecimal(BigInt(result.outAmount), toDecimals)) : estimate;
-        const value = (n, sym) => (demo ? 'No money value' : priceUsd(sym) ? money(n * priceUsd(sym)) : '');
+        const value = (n, sym) => (priceUsd(sym) ? `${money(n * priceUsd(sym))}${demo ? ' test value' : ''}` : '');
         return {
             demo, from: name(state.from), to: name(state.to),
             sent: `${rawToDecimal(state.raw, decimals())} ${name(state.from)}`,
