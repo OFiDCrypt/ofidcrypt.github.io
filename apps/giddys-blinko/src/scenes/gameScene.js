@@ -342,6 +342,11 @@
       this.menu.show(h.bestTime, h.bestScore);
       const gain = this.cardGain; this.cardGain = null;
       if (gain) this.menu.flashCards(gain);
+      if (this.plinkoPending) {   // the Plinko bonus this game won (src/plinkoBonus.js): opens once the home screen is up
+        this.plinkoPending = false;
+        const s = this.roundSeed;
+        if (this.time && this.time.delayedCall) this.time.delayedCall(600, () => GB.PlinkoBonus.show({ seed: s }));
+      }
       if (this.liteSuggestPending && this.time && this.time.delayedCall) this.time.delayedCall(700, () => this.showLiteSuggestion());
       this.runHomeQueue();
     }
@@ -434,6 +439,7 @@
 
       this.leaveGameOver();
       const seed = this.bridge.newRound();
+      this.roundSeed = seed;   // also rolls the Plinko bonus after the game (src/plinkoBonus.js)
       this.worldView.clearDynamic();
       this.cardChips.reset();
       this.world.reset(seed);
@@ -469,6 +475,7 @@
       const result = this.buildResult(won);
       this.bridge.addResult({ points: w.points(), elapsed: w.elapsed, won, bestStreak: w.bestStreak, themeId: this.theme.id, at: Date.now() });
       if (this.bridge.addRecord) this.bridge.addRecord({ won, bestStreak: w.bestStreak });
+      this.plinkoPending = !!(GB.PlinkoBonus && GB.PlinkoBonus.roll(this.roundSeed));   // build 119: a Plinko bonus round opens over the home screen
       if (this.bridge.addLifetime) this.bridge.addLifetime({ balls: w.caught, coins: w.coinsByKind });
       const claim = GB.CardClaim.build(w.summary(), this.bridge.account || 'guest');   // placeholder for the server: handed to the host, nothing is sent
       if (claim) this.bridge.emit('card_claim', w.tick, claim);
