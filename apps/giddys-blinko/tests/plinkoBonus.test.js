@@ -61,3 +61,20 @@ test('the store apps get no bonus round until their build carries the Plinko pag
     assert.equal(GB.PlinkoBonus.roll(12345), true, 'web pages are not the app');
   } finally { GB.CONFIG.plinkoBonus = keep; if (cap === undefined) delete globalThis.Capacitor; else globalThis.Capacitor = cap; }
 });
+
+test('120: the test switch ?plinko=1 opens the bonus after the next game, once, even switched off, marked as a test; never in the store apps', () => {
+  const load = (search, app) => {
+    const ctx = vm.createContext({ URLSearchParams, location: { search }, ...(app ? { Capacitor: { isNativePlatform: () => true } } : {}) });
+    ctx.globalThis = ctx;
+    ['src/config.js', 'src/plinkoBonus.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f }));
+    ctx.GBlinko.CONFIG.plinkoBonus.enabled = false;
+    return ctx.GBlinko.PlinkoBonus;
+  };
+  const on = load('?plinko=1');
+  assert.equal(on.roll(12345), true, 'the next finished game opens it');
+  assert.equal(on.roll(12345), false, 'once per page load; after that the normal chance (switched off here)');
+  assert.equal(load('').roll(12345), false, 'no switch in the address, nothing');
+  assert.equal(load('?plinko=1', true).roll(12345), false, 'not inside the store apps');
+  const mod = fs.readFileSync(path.join(root, 'src/plinkoBonus.js'), 'utf8');
+  assert.match(mod, /\(test \? ' \(test\)' : ''\)/, 'the window says it is a test');
+});

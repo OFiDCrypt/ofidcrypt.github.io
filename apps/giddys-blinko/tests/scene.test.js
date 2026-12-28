@@ -1475,14 +1475,18 @@ test('a looks-only page loads its pictures only when opened, shows the card back
   book.hide();
 });
 
-test('with more pages than dots fit, the book shows a page number', () => {
+test('the book dots count its sections, and the emote pages carry their own clear page number (build 120)', () => {
   const { scene } = setup();
   const book = scene.cardBook;
   book.show(scene.theme, {}, {});
+  const sections = [...new Set(book.pages.map(p => p.id))];
+  assert.ok(sections.length <= 9 && sections.length < book.pages.length, `${sections.length} sections for ${book.pages.length} pages`);
+  book.page = book.pages.findIndex(p => p.part === 2);
   const before = mock.created.length;
-  book.turn(1);
+  book.show(scene.theme, {}, {});
   const texts = mock.created.slice(before).filter(o => typeof o.text === 'string').map(o => o.text);
-  assert.ok(texts.includes(`2 / ${book.pages.length}`), 'page 2 of all of them');
+  assert.ok(texts.includes('Page 2 of 17'), 'the emote page number, 1 to 17');
+  assert.ok(!texts.some(t => new RegExp(`^\\d+ / ${book.pages.length}$`).test(t)), 'no count across every page of the book');
   book.hide();
 });
 
@@ -1511,7 +1515,7 @@ test('the Bouncy emote page shows six cards face up, marked coming soon, and a t
   const before = mock.created.length;
   book.show(scene.theme, {}, {});
   const texts = mock.created.slice(before).filter(o => typeof o.text === 'string').map(o => o.text);
-  assert.ok(texts.some(t => /coming soon/.test(t)), 'the count line says coming soon');
+  assert.ok(texts.some(t => /coming soon/i.test(t)), 'the page says coming soon');
   assert.ok(texts.some(t => /Legendary  \u00b7  #0006/.test(t)), 'each tile names its rarity and number');
   assert.ok(!texts.includes('Not found yet'), 'no locked tiles on the looks-only page');
   const run = scene.tweens.add; scene.tweens.add = () => ({ stop() {} });   // hold the viewer's animations (they would run it straight to closed)
