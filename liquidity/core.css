@@ -214,6 +214,7 @@ body.app-screen { height: 100vh; height: 100dvh; overflow: hidden; display: flex
 .btn:hover { transform: translateY(-1px); }
 .btn-primary { background: var(--brand); border-color: transparent; color: #fff; }
 .btn-primary:hover { background: var(--brand-strong); }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; transform: none; }   /* greyed out: the shop's Pay and the Points tab's Signed in */
 .link { color: var(--brand-strong); font-weight: 600; text-decoration: none; }
 .link:hover { text-decoration: underline; }
 

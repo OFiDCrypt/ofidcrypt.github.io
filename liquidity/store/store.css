@@ -8,7 +8,6 @@
 .ghead p { color: var(--ink-muted); font-size: 14px; }
 .sample { font-size: 13px; color: var(--ink-muted); text-align: center; margin-top: 14px; }
 .btn-sm { min-height: 44px; padding: 0 16px; font-size: 15px; }
-.btn[disabled] { opacity: 0.5; cursor: not-allowed; transform: none; }
 .label { font-size: 14px; color: var(--ink-soft); font-weight: 600; }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--ink-soft); cursor: pointer; border-radius: 12px; font-size: 24px; line-height: 1; }
 .linkbtn { background: none; border: 0; padding: 8px 4px; color: var(--ink-soft); font: 500 14px/1 var(--font); text-decoration: underline; cursor: pointer; }

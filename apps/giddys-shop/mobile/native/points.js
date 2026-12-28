@@ -33,6 +33,7 @@
       client: platform,
       device: platform === 'ios' ? 'iPhone app' : platform === 'android' ? 'Android app' : undefined,
       storage: session.storage,
+      fetch: session.authFetch,   // the panel's sign-in waits for the session's, so an app open refreshes the saved account once
       sections: ['account', 'apps', 'boards', 'share'],
       onChange: (me) => { echo = true; session.setMe(me); echo = false; shown = who(); },
       onAccountDeleted: () => session.forget(),
@@ -54,7 +55,15 @@
   signIn.textContent = 'Sign in with email';
   signIn.addEventListener('click', () => { if (root.LiquiditySidePanel && root.LiquiditySidePanel.signIn) root.LiquiditySidePanel.signIn(); });
   target.before(signIn);
-  const showSignIn = () => { signIn.hidden = session.hasAccount() || !(root.LiquiditySidePanel && root.LiquiditySidePanel.signIn); };
+  // Signed in with email already: the button stays, greyed out, and says so (Madden, Dec 28); a player with no email keeps the side
+  // panel's Save your progress with email, so the button stays hidden for them
+  const hasEmail = () => ((session.me() && session.me().apps) || []).some((a) => a && a.provider === 'account');
+  const showSignIn = () => {
+    const linked = session.hasAccount() && hasEmail();
+    signIn.textContent = linked ? 'Signed in' : 'Sign in with email';
+    signIn.disabled = linked;
+    signIn.hidden = !linked && (session.hasAccount() || !(root.LiquiditySidePanel && root.LiquiditySidePanel.signIn));
+  };
 
   // The account changed outside the panel (the side panel signed in, renamed, signed out or deleted): another account is mounted
   // afresh, the same account is asked again
