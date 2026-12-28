@@ -691,6 +691,40 @@ test('points session: Blinko\'s calls: link code, unlink wallet, award wallet, s
   assert.strictEqual(s.hasAccount(), false, 'a deleted account is forgotten on this phone');
 });
 
+test('points session: Blinko linked is known from the kept player, and checked with the engine once per app start (Madden, Dec 27)', async () => {
+  const LINKED = Object.assign(ME('Tokin'), { apps: [{ app: 'giddys-shop', provider: 'player-key' }, { app: 'blinko', provider: 'player-key' }] });
+  const { win, calls, mem } = engineWindow({ 'POST /v1/auth/player-key': [200, { accessToken: 'at' }], 'GET /v1/me': [200, LINKED] });
+  const pages = new Map();
+  win.sessionStorage = { getItem: (k) => (pages.has(k) ? pages.get(k) : null), setItem: (k, v) => pages.set(k, String(v)) };
+  mem.set('lq:giddys-shop:account', JSON.stringify({ playerKey: 'pk' }));
+  mem.set('lq:giddys-shop:me', JSON.stringify(ME('Tokin')));   // kept before Blinko was linked
+  const s = win.LiquidityPointsSession.open({ engine: 'https://points.test', app: 'giddys-shop', checkAtStart: true });
+  await s.ready;
+  assert.strictEqual(s.isLinked('blinko'), false, 'the kept player first');
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepStrictEqual(calls.map((c) => c.key), ['POST /v1/auth/player-key', 'GET /v1/me'], 'asked once at start');
+  assert.strictEqual(s.isLinked('blinko'), true, 'the engine says Blinko is on this account');
+  assert.strictEqual(JSON.parse(mem.get('lq:giddys-shop:me')).apps.length, 2, 'kept for the Points tab\'s panel');
+  // The next page of the same app start doesn't ask again
+  const next = engineWindow({});
+  next.win.sessionStorage = win.sessionStorage;
+  next.mem.set('lq:giddys-shop:account', mem.get('lq:giddys-shop:account'));
+  next.mem.set('lq:giddys-shop:me', mem.get('lq:giddys-shop:me'));
+  const s2 = next.win.LiquidityPointsSession.open({ engine: 'https://points.test', app: 'giddys-shop', checkAtStart: true });
+  await s2.ready; await new Promise((r) => setTimeout(r, 20));
+  assert.strictEqual(next.calls.length, 0);
+  assert.strictEqual(s2.isLinked('blinko'), true);
+});
+
+test('side panel: Link Giddy\'s Blinko turns into a greyed Blinko linked once Blinko is on the account', () => {
+  const acct = fs.readFileSync(path.join(LIQ, 'side-panel', 'account-panel.js'), 'utf8');
+  assert.match(acct, /session\.isLinked\("blinko"\)/);
+  assert.match(acct, /gp-linked", disabled: true, "aria-disabled": "true", text: "Blinko linked"/);
+  assert.match(fs.readFileSync(path.join(LIQ, 'side-panel', 'side-panel.css'), 'utf8'), /\.gp-btn\.gp-linked/);
+  assert.match(fs.readFileSync(path.join(MOBILE, 'native', 'points.js'), 'utf8'), /short: 'Blinko'/, 'the Points tab\'s panel reads Blinko linked too');
+  assert.match(fs.readFileSync(path.join(MOBILE, 'native', 'points-session.js'), 'utf8'), /checkAtStart: true/);
+});
+
 test('points session: a deleted account (410) is forgotten; no connection rejects with status 0', async () => {
   const { win, mem } = engineWindow({ 'POST /v1/auth/refresh': [200, { accessToken: 'at' }], 'GET /v1/me': [410, { error: { code: 'account_deleted' } }] });
   mem.set('lq:giddys-shop:account', JSON.stringify({ refreshToken: 'rt' }));

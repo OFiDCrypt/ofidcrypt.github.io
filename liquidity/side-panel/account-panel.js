@@ -192,15 +192,20 @@ export function accountParts(ctx) {
   }
 
   // ---------- link another app: Blinko's code, plus the link straight into Giddy's Blinko ----------
+  // Blinko already on this account (session.isLinked, from the player checked at app start): its button is greyed out as
+  // "Blinko linked" (Madden, Dec 27), the same as the Points tab's panel. Show a code stays, for Trip Sheet or another phone.
   function linkStep() {
+    const blinkoLinked = !!(session.isLinked && session.isLinked("blinko"));
     const codeBox = h("div", { class: "gp-code", "aria-live": "polite" });
     const v = step(ctx.left, [
       title("Link another app"),
       note("Your points from every linked app add up in one account."),
-      button("Link Giddy\u2019s Blinko", () => v.run(() => session.linkToken("blinko").then((r) => {
-        v.say("Opening Giddy\u2019s Blinko. Confirm the link there within 5 minutes.");
-        ctx.host.open?.("https://blinko.giddys.ca/#link=" + encodeURIComponent(r.token));
-      })), true),
+      blinkoLinked
+        ? h("button", { type: "button", class: "btn gp-btn btn-primary gp-linked", disabled: true, "aria-disabled": "true", text: "Blinko linked" })
+        : button("Link Giddy\u2019s Blinko", () => v.run(() => session.linkToken("blinko").then((r) => {
+          v.say("Opening Giddy\u2019s Blinko. Confirm the link there within 5 minutes.");
+          ctx.host.open?.("https://blinko.giddys.ca/#link=" + encodeURIComponent(r.token));
+        })), true),
       button("Show a code for another app", () => v.run(() => session.linkCode().then((r) => {
         codeBox.replaceChildren(h("b", { class: "gp-code-big", text: pretty(r.code) }), note("Type this code in the other app within 10 minutes. Only type it into your own app."));
       }))),

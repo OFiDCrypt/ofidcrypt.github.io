@@ -71,6 +71,8 @@
 .gp-btn { width: 100%; min-height: 46px; border-radius: 999px; font-weight: 700; }
 .gp-btn:not(.btn-primary) { border: 2px solid var(--brand); background: transparent; color: var(--ink); }
 .gp-btn:disabled { opacity: .6; cursor: default; transform: none; }
+/* "Blinko linked" (Madden, Dec 27): the Link Giddy's Blinko button, greyed out once Blinko is on the account (account-panel.js) */
+.gp-btn.gp-linked, .gp-btn.gp-linked:disabled { background: rgba(128, 128, 128, .18); color: var(--ink-muted, var(--ink)); border-color: transparent; opacity: 1; }
 .gp-note { margin: -2px 4px 2px; color: var(--ink-soft); font-size: 14px; line-height: 1.45; }
 .gp-quiet { justify-self: center; margin-top: 2px; padding: 8px; border: 0; background: none; color: var(--ink-muted); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
 /* A step (a name, a code, a yes) in its own view, with Back */

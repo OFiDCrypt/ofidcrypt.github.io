@@ -6,11 +6,14 @@
    lq:<app>:me), so the Points tab and the side panel are one account, whichever signs in. The panel stays the engine's copy,
    untouched; a page that has both passes the panel this session's store (session.storage) and its onChange (session.setMe).
 
-     const s = LiquidityPointsSession.open({ engine, app, client, device, storage });   // one per app on a page; storage may be a Promise
-     await s.ready;  s.me();  s.subscribe(fn);  s.refresh();
+     const s = LiquidityPointsSession.open({ engine, app, client, device, storage, checkAtStart });   // one per app on a page; storage may be a Promise
+     await s.ready;  s.me();  s.subscribe(fn);  s.refresh();  s.isLinked('blinko');
      s.startPlayer();  s.signInWithAccount(token, confirm);  s.redeemCode(code);  s.forget();
      s.setBoards(on, name);  s.setName(name);  s.linkCode();  s.linkToken(app);
      s.unlinkWallet(address);  s.setAwardWallet(address | '');  s.shareCard(board, period);  s.deleteAccount();
+
+   checkAtStart: true asks the engine for the player once per app start even when one is kept (Madden, Dec 27), so what
+   changed in another app (Blinko linked, a new name, points) is ready before the Points tab or side panel opens.
 
    The calls are Giddy's Blinko's (apps/giddys-blinko/src/engineHost.js), so the shop and the game ask the engine the same things.
    Every call resolves the engine's answer body, or rejects { status, code, message } (status 0: no connection).
@@ -43,10 +46,17 @@
       if (!saved()) me = null;   // a cached player without its key is no account
       showChip();
       if (saved() && !me) api.refresh().catch(function () { /* offline: the next open asks again */ });   // an account with nothing kept yet
+      else if (saved() && opts.checkAtStart && firstPageThisStart()) api.refresh().catch(function () { /* offline: the kept player stands */ });
       return api;
     });
 
     // ---------- storage ----------
+    // The first page since the app started (sessionStorage lasts until the app is closed): the check at start runs once, not per tab.
+    function firstPageThisStart() {
+      var k = 'lq:' + app + ':checked';
+      try { if (root.sessionStorage.getItem(k)) return false; root.sessionStorage.setItem(k, '1'); } catch (e) { /* no session storage: ask */ }
+      return true;
+    }
     function saved() { try { return JSON.parse(store.get(KEY) || 'null'); } catch (e) { return null; } }
     function save(acc) { if (acc) store.set(KEY, JSON.stringify(acc)); else store.remove(KEY); }
     function keep(body) {
@@ -126,6 +136,8 @@
       get storage() { return store; },
       me: function () { return me; },
       hasAccount: function () { return !!(store && saved()); },
+      // Is <appId> on this account? me.apps lists every way in (a link from either side, a code, the same email there). Dec 27.
+      isLinked: function (appId) { return !!(me && Array.isArray(me.apps) && me.apps.some(function (a) { return a && a.app === appId; })); },
       subscribe: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (x) { return x !== fn; }); }; },
       setMe: setMe,
       forget: forget,
