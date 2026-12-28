@@ -58,7 +58,8 @@
     .card h3 + p { margin-top: 6px; color: var(--ink-soft); }
     /* Coming soon: Series 1 Bouncy emote cards. One sideways row that snaps, with dots, mouse drag and soft edges
        (liquidity/drag-scroll.js, the same row as the card backs and the Cards page Originals): about two cards at a time on phones, four on desktop. */
-    .emotes { margin-top: 34px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); padding: 18px 14px 12px; display: grid; gap: 8px; }
+    .emotes-sec { padding-top: 0; }   /* reads as part of the cards section above it on the website; the app's Blinko tab gives it its own top room */
+    .emotes { margin-top: 0; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); padding: 18px 14px 12px; display: grid; gap: 8px; }
     .emotes h3 { font-size: 20px; }
     .emotes-copy { display: grid; gap: 8px; align-content: center; }
     .emotes-copy p { color: var(--ink-soft); max-width: 620px; }
@@ -283,8 +284,14 @@
         <div class="actions reveal">
           <a class="btn" href="https://giddys.ca/collectibles">Check them out</a>
         </div>
-        <!-- Coming soon: Series 1 Bouncy emote cards, a first look at 8 of the 100. What they do in the game isn't shown yet. -->
-        <div class="emotes reveal" id="emotes">
+      </div>
+    </section>
+
+    <section class="section emotes-sec" id="emotes">
+      <div class="wrap">
+        <!-- Coming soon: Series 1 Bouncy emote cards, a first look at 8 of the 100. What they do in the game isn't shown yet.
+             Its own section, so the Giddy's Shop app's Blinko tab can show it first (apps/giddys-shop/mobile/build-www.js BLINKO_SECTIONS). -->
+        <div class="emotes reveal">
           <div class="emotes-head">
             <!-- The Series 1 pack: a silver foil pack drawn in CSS with one card peeking out the top. It tilts with the mouse
                  (or sways by itself), and a light sweeps across the foil like the card reveal. Decoration only. -->
@@ -502,37 +509,10 @@
 
   <script src="/liquidity/core.js?v=2026-12-27c"></script>
   <script src="/liquidity/drag-scroll.js?v=2026-12-27d"></script>
+  <script src="/liquidity/blinko-page.js?v=2026-12-28a"></script>
   <script>
     /* Blinko page only. */
     {
-      // Pictures fade in once loaded (and at once if they already are).
-      const shown = (img) => img.classList.add("is-loaded");
-      document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
-        if (img.complete && img.naturalWidth) shown(img);
-        else { img.addEventListener("load", () => shown(img), { once: true }); img.addEventListener("error", () => shown(img), { once: true }); }
-      });
-      // The Series 1 pack leans toward the mouse; with no mouse it sways by itself (CSS). Off for reduced motion.
-      const pack = document.querySelector(".s1-pack");
-      if (pack && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        let tx = 0, ty = 0, x = 0, y = 0, frame = 0, idle = 0;
-        const step = () => {
-          x += (tx - x) * 0.12; y += (ty - y) * 0.12;
-          pack.style.setProperty("--ry", `${x.toFixed(2)}deg`);
-          pack.style.setProperty("--rx", `${y.toFixed(2)}deg`);
-          frame = Math.abs(tx - x) + Math.abs(ty - y) > 0.05 ? requestAnimationFrame(step) : 0;
-        };
-        const aim = (ry, rx) => { tx = ry; ty = rx; if (!frame) frame = requestAnimationFrame(step); };
-        addEventListener("pointermove", (e) => {
-          if (e.pointerType !== "mouse") return;
-          const r = pack.getBoundingClientRect();
-          if (r.bottom < 0 || r.top > innerHeight) return;
-          const dx = (e.clientX - (r.left + r.width / 2)) / innerWidth, dy = (e.clientY - (r.top + r.height / 2)) / innerHeight;
-          pack.classList.add("is-held");
-          aim(Math.max(-1, Math.min(1, dx * 2)) * 14, Math.max(-1, Math.min(1, dy * 2)) * -9);
-          clearTimeout(idle);
-          idle = setTimeout(() => { pack.classList.remove("is-held"); aim(0, 0); }, 2500);
-        }, { passive: true });
-      }
       // The version line comes from the game's own facts file (written at every build), so it always matches the live game.
       const out = document.getElementById("build");
       fetch("/apps/giddys-blinko/giddy-facts.json", { cache: "no-cache" })
