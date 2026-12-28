@@ -111,9 +111,20 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     el.amount.value = fromRaw(raw, token().decimals);
     validate();
   });
+  // Paste: the store app reads the clipboard natively (AppClipboard, the app's own plugin), because its web view can't;
+  // a browser asks the visitor first. Either way an empty clipboard or a refusal says what to do instead.
+  async function readClipboard() {
+    const cap = globalThis.Capacitor;
+    const native = cap?.isNativePlatform?.() && cap.Plugins?.AppClipboard;
+    if (native?.readText) return String((await native.readText())?.value ?? '');
+    return navigator.clipboard.readText();
+  }
   el.paste.addEventListener('click', async () => {
-    try { el.to.value = (await navigator.clipboard.readText()).trim(); validate(); }
-    catch { el.to.focus(); say(el.msg, 'Press and hold in the box to paste the address.'); }
+    try {
+      const text = (await readClipboard()).trim();
+      if (!text) { el.to.focus(); say(el.msg, 'Nothing to paste yet. Copy the address first, then press Paste.'); return; }
+      el.to.value = text; validate();
+    } catch { el.to.focus(); say(el.msg, 'Press and hold in the box to paste the address.'); }
   });
 
   // ---------- check ----------

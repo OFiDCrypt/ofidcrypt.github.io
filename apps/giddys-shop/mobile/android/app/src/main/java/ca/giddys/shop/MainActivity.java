@@ -10,6 +10,8 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // The app's own plugin: Google and Apple sign-in pages open in a browser tab (SignInTabPlugin.java)
         registerPlugin(SignInTabPlugin.class);
+        // The wallet Send drawer's Paste button: the web view can't read the clipboard, the app can (AppClipboardPlugin.java)
+        registerPlugin(AppClipboardPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }
