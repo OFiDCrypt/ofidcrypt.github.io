@@ -1,0 +1,46 @@
+ok 360: two dots under the money boxes (2)
+ok 360: each money box is the row's full width
+ok 360: dot to currency row 18.0 px = currency row to address bar 18.0 px
+ok 360: nothing wider than the screen
+ok 360: flag on its pole with no price
+ok 360: logo 40px, gaps above 20.4 and right 22.0
+info 360: logo middle 300.0, Cart button middle 320.0
+ok 360: tap the second dot -> Other money, its dot lit
+info 360: no wallet: font 39.6px inner 164.77-206.33 value 197.77-197.77 code 0.00-0.00 pole 168.47-197.77
+info 360: price: font 39.6px inner 164.77-206.33 value 167.77-205.03 code 185.77-201.52 pole 168.47-197.77
+ok 360: flag stays in place: no wallet 168.47, loading 168.47, price 168.47
+ok 360: flag on its pole to the left of the balance
+ok 360: CAD shown after the balance
+info 360: code box bottom 201.5, balance box bottom 205.0 (glyph bottoms: see 4-balance)
+ok 360: NGN flag on the pole and NGN after the balance
+ok 360: NGN inside the card with the long NGN balance
+ok 360: long NGN balance fits the card
+ok 360: back to no wallet
+ok 360: flag stays on the left with no wallet, no CAD
+ok 412: two dots under the money boxes (2)
+ok 412: each money box is the row's full width
+ok 412: dot to currency row 18.0 px = currency row to address bar 18.0 px
+ok 412: nothing wider than the screen
+ok 412: flag on its pole with no price
+ok 412: logo 40px, gaps above 20.3 and right 22.0
+info 412: logo middle 352.0, Cart button middle 372.0
+ok 412: tap the second dot -> Other money, its dot lit
+info 412: no wallet: font 45.32px inner 165.05-212.63 value 204.05-204.05 code 0.00-0.00 pole 170.52-204.05
+info 412: price: font 45.32px inner 164.52-213.14 value 166.52-213.14 code 191.52-207.27 pole 169.98-203.52
+FAIL 412: flag stays in place: no wallet 170.52, loading 170.52, price 169.98
+ok 412: flag on its pole to the left of the balance
+ok 412: CAD shown after the balance
+info 412: code box bottom 207.3, balance box bottom 213.1 (glyph bottoms: see 4-balance)
+ok 412: NGN flag on the pole and NGN after the balance
+ok 412: NGN inside the card with the long NGN balance
+ok 412: long NGN balance fits the card
+ok 412: back to no wallet
+ok 412: flag stays on the left with no wallet, no CAD
+ok 1280: Giddy money first on the left, other money to its right
+ok 1280: no dots
+ok while the store file loads, the shop's middle is hidden (opacity 0)
+ok the Cart count is there before the store file (2)
+ok then it shows with the real title and products (Giddy's Magical Gifts and Toys, 4)
+ok Points hand-over: the box never drops below its frame or final height (frame 425, lowest 425, final 429)
+ok Points heading 93.0 px from the top, Blinko heading 93.0 px
+ok Blinko tab: Series 1 emote cards (8 cards, 4 dots, pack true)
