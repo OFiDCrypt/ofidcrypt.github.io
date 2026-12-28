@@ -568,6 +568,13 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The odds are drawn along the bottom of the board from the same table the drops use (`T.tierShares`) and, for the Rare cup, the card odds by rarity from the card distribution settings, so the print always matches what is used.
 - How a cup is chosen is unchanged: the table picks the cup first from the round's seed, then the ball is steered there. Where the player taps changes the path, never the odds.
 
+## Card book: section dots, a clear emote page number and the Plinko test switch (build 120)
+
+- Tokin (Dec 28): "update the emote card page indicator to 1 - 6 instead of 1 - 27 and add the 1 -17 as page numbers more clearly".
+- The dots under the count line now count the book's sections (each collection one dot, all the emote pages one dot) instead of every page.
+- The emote pages show "Page N of 17" in bold under the dots, and the count line reads "Bouncy emotes · Series 1". The hint is one short line so it all fits above the cards.
+- **Plinko test switch** (Tokin: "Add the test switch"): add `?plinko=1` to the game's address and the bonus round opens after the next finished game, once per page load, even with the chance switched off. The window says "(test)". Web only, nothing counted; when prizes count later the engine works out the roll from the round's seed, so the switch can't earn anything.
+
 ## Plinko bonus round after a game (build 119, on at launch)
 
 - Tokin (Dec 28): "I think we should add it and have it come up initially as a chance 1 in 39 between every game played".
