@@ -28,6 +28,7 @@
   const signInList = offered => (offered ? offered.map(id => SIGN_IN.concat([EMAIL]).find(p => p.id === id)).filter(Boolean) : SIGN_IN);
   const BENEFITS = ['Your scores on the leaderboard', 'Cards and best times follow you to any device', 'Trip Sheet colours open as card backs', 'Points that unlock more themes'];
   const SOON_MS = 1600;
+  const DONE_ALPHA = 0.45;   // a button for something already done (SIGNED IN): greyed out, nothing to tap
   // The Pulse box (Tokin, Dec 23): Trip Sheet's profile sections (an up arrow on the right, turned down while closed, 0.25 s ease; the rows slide open
   // over 0.32 s on the core curve, and closed the same way). The heartbeat line sweeps across the closed row; its colour eases over PULSE_TINT_MS.
   const PULSE_HEAD = 22, PULSE_SLIDE_MS = 320, PULSE_ARROW_MS = 250, PULSE_BEAT_MS = 1600, PULSE_TINT_MS = 600, PULSE_ARROW_PX = 9;
@@ -377,6 +378,7 @@
         }
         const buttons = [];
         if (profile.canSave) buttons.push({ name: 'save-progress', label: 'SAVE YOUR PROGRESS', on: true, under: 'Optional: add your email so your points and cards stay safe. Kids: ask a parent to use their email.' });
+        else if (profile.emailSignedIn) buttons.push({ name: 'signed-in', label: 'SIGNED IN', on: false, done: true, under: 'Your points follow your email. Sign in with it in any of our apps.' });   // Tokin, Dec 28: greyed out, nothing to tap
         if ((profile.guest || profile.unnamed) && profile.canShare) buttons.push({ name: 'pick-name', label: 'PICK A PLAYER NAME', on: true, under: 'A nickname for you in Giddy\u2019s apps. The leaderboards are your choice after.' });
         else if (profile.canShare) {   // the leaderboard switch (off until the player turns it on), then the player's name
           buttons.push({ name: 'leaderboards-toggle', label: profile.onLeaderboards ? 'SHOW ME ON LEADERBOARDS: ON' : 'SHOW ME ON LEADERBOARDS: OFF', on: profile.onLeaderboards === true });
@@ -400,7 +402,8 @@
         if (profile.canDelete) buttons.push({ name: 'delete-account', label: 'DELETE ACCOUNT', on: false });
         buttons.forEach((b, i) => {
           if (i) at += u(8);
-          const c = this.chip(this.cw / 2, at + bh / 2, w, bh, b.label, { on: b.on, size: 13, onClick: () => this.accountAction(b.name, c) });
+          const c = this.chip(this.cw / 2, at + bh / 2, w, bh, b.label, { on: b.on, size: 13, silent: !!b.done, onClick: () => { if (!b.done) this.accountAction(b.name, c); } });
+          if (b.done) c.parts.forEach(o => o.setAlpha && o.setAlpha(DONE_ALPHA));   // done already (SIGNED IN): greyed out, a tap does nothing
           out.push(...c.parts);
           at += bh;
           if (b.under) {   // a small muted line that belongs to the button above it

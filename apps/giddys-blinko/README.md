@@ -611,3 +611,12 @@ Tokin's "Yes" (Dec 26) to the four offline suggestions from build 88. On top of 
 - **Ask Giddy offline:** with no signal the ask button greys out with CONFIG.chat.offline.ask and a line points to Help; a tap opens no text box; it follows the signal while the chat is open.
 - New offline words say "you're back online" rather than "the phone", so they read right on a computer too.
 - Tests: tests/engineHost.test.js (3 new), tests/scene.test.js (1 new). 536 pass.
+
+## Sign-in fixes (side branch, build number set when it goes live)
+
+Tokin (Dec 28, main channel): "Pass on the app fixes". His wife's email sign-in showed that the points server did not answer: the engine had refused it because the family's phones on one home Wi-Fi had used up that address's sign-ins for the hour (the engine's own fix went live separately).
+
+- **One refresh at a time:** `refresh()` in `src/engineHost.js` lets every caller wait for the one on its way. When the engine refuses the refresh token, it first checks whether another tab of the game has just used it and saved the new one, and tries once with that, before falling back to the player key.
+- **Too many sign-ins:** a 429 from the engine or the account service now says "Too many sign-ins from this network. Try again in a few minutes." (`signInTrouble`), not "No connection" or "The points server did not answer". The automatic sign-in at the start of a visit and when the phone comes back online rests until the engine's wait is over (at least a minute, 5 minutes when it gives none).
+- **Signed in:** an account that already has its email (`/v1/me` apps with provider `account`) shows SIGNED IN, greyed out, where SAVE YOUR PROGRESS was (`profile.emailSignedIn`); a tap does nothing.
+- Tests: the four "sign-in fixes" tests in `tests/engineHost.test.js`.
