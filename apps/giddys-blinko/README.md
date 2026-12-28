@@ -523,7 +523,7 @@ Both drawers (left: Account, leaderboard, theme store, help; right: Settings) no
 ## CARDS opens on a tap (build 51, Dec 20, 2026)
 Tokin: "People don't like and can't reach it" / "Same animation just tap not slide". `GB.SlideButton.tapOpen()`: a tap anywhere on the CARDS button (track, words or knob; on release, only if the finger stayed within 10 screen pixels) slides the knob to the end by itself, then `slideOpen()` runs as before (latch, door, knob locked while the collection is open). Dragging still works. The "nudge" hint on a tap is gone. A swipe that starts on the button still never changes the character (`covers()`).
 
-## Offline polish (side branch `blinko-offline-polish`, next build, not live, Dec 23, 2026)
+## Offline polish (build 88, Dec 23, 2026)
 
 Tokin's ask: clearer offline screens. All in the points host and three small hooks; no engine values, sim, levels or scoring changed (GB.VERSION stays).
 
@@ -560,6 +560,14 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 
 **Build 114 changes (Tokin's feedback on 113):** springier bounces with a slight rebound off every peg, a little slower to build anticipation (a drop now takes about 3 seconds), and much wider sideways movement: each peg sends the ball one to about four half-cups sideways and it often keeps going the same way, so paths sweep across the board (about 50% wider on average). The ball still lands in the cup the table picked.
 
+### Build 118: slower, narrower, fits a phone, odds in small print
+
+- Tokin (Dec 27): "slow the drop down", "reduce the width of sideways travel without gravity", "the bottom is cut off", "Publish the odds in small print along the bottom".
+- Each peg now sends the ball about half a cup to one side with a small rebound (js/physics.js `guide()`), so it falls through the pegs instead of gliding along a row. The page runs 3 physics steps a frame (was 6), so a drop takes a little under 4 seconds.
+- The board is sized by the screen height as well as the width (`--pk-w` in plinko.css, `100dvh`), so the balls-left line shows on a phone.
+- The odds are drawn along the bottom of the board from the same table the drops use (`T.tierShares`) and, for the Rare cup, the card odds by rarity from the card distribution settings, so the print always matches what is used.
+- How a cup is chosen is unchanged: the table picks the cup first from the round's seed, then the ball is steered there. Where the player taps changes the path, never the odds.
+
 ## All 100 Bouncy emote cards, the boost cards and a card distribution panel (build 115)
 
 Tokin (Dec 27): "add all of the 100 Cards into the game and just add a switch and control panel to control series distribution", "Build part 1", "And the boost cards". Looks only: nothing drops, counts or reaches the points engine.
@@ -577,3 +585,13 @@ Tokin (Dec 27): "because they're collectibles they have to be perfect and unifor
 - **Emote and boost cards:** the foil strip under the Material/Emotion (or Catches/Rounds) sticker now ends in the sticker's own shape, with the same width of foil all round it, corners included. Drawn that way at source (the card renderer's strip is the sticker grown by an even rim), and all 105 cards redrawn from it; measured the same on every card.
 - **Hero, challenger and Originals cards (9):** the strip's left end runs cleanly up to the round badge with no stray bar or wedge, and the badge ring is the same width all round.
 - **Originals card back:** one gold line at each corner, the same distance from the card's own rounded edge (the second curve is gone).
+## Offline, part 2 (build 117, Dec 27, 2026)
+
+Tokin's "Yes" (Dec 26) to the four offline suggestions from build 88. On top of build 108 (desktop pass); no engine values, sim, levels or scoring changed.
+
+- **Practice rounds said:** offline, an account plays only the counted rounds it was given online (CONFIG.engine.ticketCount, 24 hours each). Once they are used, a note on the home screen (whenHome, once a visit) says later rounds are practice until the player is back online. `tellIfPracticeOnly` in engineHost.js.
+- **A pick kept:** a card back or menu look chosen before the account has answered (offline at the start of a visit) is kept in `state.choice` and `lastOpen`, opens the next offline visit, and is saved with the first sign-in back online.
+- **Account buttons:** the leaderboard switch, name, nickname, share my rank and delete account say "You're offline" (or "Can't reach your account") instead of doing nothing or asking first and failing after. One helper, `readyForAccount`, on `reachable()`, which unlocks use too.
+- **Ask Giddy offline:** with no signal the ask button greys out with CONFIG.chat.offline.ask and a line points to Help; a tap opens no text box; it follows the signal while the chat is open.
+- New offline words say "you're back online" rather than "the phone", so they read right on a computer too.
+- Tests: tests/engineHost.test.js (3 new), tests/scene.test.js (1 new). 536 pass.

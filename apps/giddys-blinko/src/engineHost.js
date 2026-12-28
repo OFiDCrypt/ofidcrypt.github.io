@@ -251,6 +251,7 @@
     let stopped = false;
     let catalogCache = state.lastCatalog ? { at: 0, data: null, read: state.lastCatalog } : null;   // { at, data, read }: the engine's catalog, read once a minute at most (the last read until then)
     let heldTold = false;        // the "points arrive after the next update" note is shown once a visit
+    let practiceTold = false;    // the "rounds are practice until you're online" note is shown once a visit
     let capNote = '';            // set when the engine has no counted rounds to give today, or today's rounds add cards but no points
     // Past the day's points cap (60 rounds) the engine still gives tickets: those rounds are checked and add their cards, with no points.
     const CAP_NOTES = {
@@ -628,6 +629,7 @@
     }
 
     async function deleteAccount() {
+      if (!(await readyForAccount('Deleting your account'))) return;
       const yes = await ui.confirm({ title: 'Delete your account?', body: 'This removes your points, unlocks and place on the leaderboard from our server. It cannot be undone. This phone\u2019s points, cards and unlocks are cleared too; your settings stay.', ok: 'DELETE', cancel: 'KEEP IT' });
       if (!yes) return;
       try { await request('DELETE', '/v1/me'); }
@@ -650,11 +652,28 @@
 
     // ---- unlocks and the chosen look ----
 
+    /** Can the account reach the engine now? An account this phone has that is still being fetched (signal on) is waited for first. */
+    async function reachable() {
+      if (!signedIn() && hasKey() && !noSignal()) await restore();
+      return signedIn() && !noSignal();
+    }
+
+    /**
+     * An account button (leaderboard switch, name, share my rank, delete) tapped while the account can't be reached: say so plainly instead of
+     * doing nothing or asking first and failing after. `what` names the action ("Sharing your rank"). true = the action can go ahead.
+     */
+    async function readyForAccount(what) {
+      if (await reachable()) return true;
+      if (hasKey()) await ui.show(noSignal()
+        ? { title: 'You\u2019re offline', body: `${what} needs a connection. Try again once you\u2019re back online.` }
+        : { title: 'Can\u2019t reach your account', body: `The points server isn\u2019t answering. ${what} can wait until it does. Try again in a moment.` });
+      return false;
+    }
+
     async function unlock(data) {
       const asked = data && data.id;
       if (!asked) return;
-      if (!signedIn() && hasKey() && !noSignal()) await restore();   // this phone has an account that is still being fetched: wait for it rather than offering a new one
-      if (!signedIn() || noSignal()) {
+      if (!(await reachable())) {
         if (hasKey() || noSignal()) { await ui.show(offlineUnlockNote(data)); return; }   // offline, or the account is out of reach: say so (never "start an account")
         if (await ui.confirm({ title: 'Play for points first', body: 'Points unlock characters and card backs. Start an account on this phone?', ok: 'PLAY FOR POINTS', cancel: 'LATER' })) await startAccount();
         return;
@@ -688,12 +707,12 @@
       const name = data.name || (item && item.name) || (String(id).split('/').pop().replace(/^./, c => c.toUpperCase()));
       const price = item && typeof item.price === 'number' ? item.price : null;
       const have = shown && typeof shown.points === 'number' ? shown.points : null;
-      if (!hasKey()) return { title: 'You\u2019re offline', body: 'Points unlock characters and card backs. Starting an account needs a connection, so try again once the phone is back online.' };
+      if (!hasKey()) return { title: 'You\u2019re offline', body: 'Points unlock characters and card backs. Starting an account needs a connection, so try again once you\u2019re back online.' };
       const where = price !== null && have !== null
         ? (have >= price ? ` It costs ${num(price)} points, and your account had ${num(have)} at the last sync.` : ` It costs ${num(price)} points. Your account had ${num(have)} at the last sync, ${num(price - have)} short.`)
         : '';
       return noSignal()
-        ? { title: 'You\u2019re offline', body: `Unlocking ${name} spends points from your account, so it needs a connection.${where} Your points are safe. Try again once the phone is back online.` }
+        ? { title: 'You\u2019re offline', body: `Unlocking ${name} spends points from your account, so it needs a connection.${where} Your points are safe. Try again once you\u2019re back online.` }
         : { title: 'Can\u2019t reach your account', body: `The points server isn\u2019t answering, so ${name} can\u2019t be unlocked just now.${where} Try again in a moment.` };
     }
 
@@ -706,7 +725,7 @@
     }
     async function shareRank(data) {
       data = data || {};
-      if (!signedIn()) return;
+      if (!(await readyForAccount('Sharing your rank'))) return;
       const board = data.board === 'giddys' ? 'giddys' : 'blinko', period = data.period === 'all' ? 'all' : 'week';
       let c;
       try { c = await request('GET', `/v1/me/share-card?board=${board}&period=${period}`); }
@@ -753,7 +772,7 @@
 
     /** A guest picks a player name first (the engine's Guest change): saved with the leaderboards on, which they can turn off any time. */
     async function pickName() {
-      if (!signedIn()) return;
+      if (!(await readyForAccount('Picking a nickname'))) return;
       const typed = await ui.prompt({ title: 'Pick a nickname', body: 'The name Giddy\u2019s Blinko and your other Giddy\u2019s apps show for you. Do not use your real name or contact details.', placeholder: 'Nickname', text: true, value: '', ok: 'SAVE NAME', cancel: 'LATER' });
       if (typed === null) return;
       const name = String(typed).trim().replace(/\s+/g, ' ');
@@ -765,7 +784,7 @@
     }
 
     async function toggleBoards() {
-      if (!signedIn()) return;
+      if (!(await readyForAccount('The leaderboard switch'))) return;
       const on = me.profile.onLeaderboards === true;
       if (on) { await saveBoardChoice({ onLeaderboards: false }, 'Not changed'); return; }
       const name = await askName(ownName());
@@ -774,18 +793,19 @@
     }
 
     async function changeName() {
-      if (!signedIn()) return;
+      if (!(await readyForAccount('Changing your name'))) return;
       const name = await askName(ownName());
       if (name === null || name === me.profile.name) return;
       await saveBoardChoice({ name }, 'Name not changed');
     }
 
     function chosen(data) {
-      if (!signedIn() || !data || !data.id) return;
+      if (!data || !data.id || !(signedIn() || hasKey())) return;   // a guest's pick stays on this phone; an account's is kept here until the engine has it, offline too
       const body = data.kind === 'menu' ? { menuTheme: data.selected ? data.id : null } : { cardBackTheme: data.id };
       if (me) Object.assign(me, body);   // the copy every later apply(me) paints from (after a round, a catalog reload, an unlock) holds the new pick at once
+      if (state.lastOpen) Object.assign(state.lastOpen, data.kind === 'menu' ? { menuTheme: body.menuTheme === 'blinko/legacy' ? 'legacy' : undefined } : { selected: body.cardBackTheme });   // the next offline visit opens on it too
       state.choice = Object.assign({}, state.choice, body); save();   // kept until the engine has it, so a fresh copy from the engine cannot put the old pick back
-      saveChoice(body);
+      saveChoice(body);   // offline: sent with the first sign-in (flush) once you\u2019re back online
     }
 
     /** Send a pick the engine has not got yet (after a choice; any still unsaved again after sign-in and with every round sent). */
@@ -839,7 +859,22 @@
       state.outbox.push({ roundId: evt.roundId, event: evt, addedAt: now(), waited: offline || noSignal() });   // waited: played offline, so its sending is reported
       save();
       pushProfile();   // "Points pending" until the engine confirms it
+      tellIfPracticeOnly();
       flush().then(fetchTickets);
+    }
+
+    /**
+     * Offline, a phone with an account can play only the counted rounds it was given while online (CONFIG.engine.ticketCount, 24 hours each).
+     * Once they are used, later rounds are practice and earn nothing until the phone is back online: said once a visit, on the home screen,
+     * before the next START, so nobody plays rounds they think count.
+     */
+    function tellIfPracticeOnly() {
+      if (practiceTold || !hasKey() || !(offline || noSignal())) return;
+      const t = now();
+      if (state.tickets.some(x => parseTime(x.expiresAt) > t)) return;
+      practiceTold = true;
+      const kept = state.outbox.length ? ' The rounds you already played still count.' : '';
+      whenHome(() => ui.show({ title: 'Practice rounds for now', body: `The counted rounds the game keeps for offline play are used up. Rounds from now on are practice and earn no points until you\u2019re back online.${kept}` }));
     }
 
     async function flush() {
@@ -907,7 +942,7 @@
       if (rep.sent) lines.push(`${roundsWord(rep.sent)} sent${gained > 0 ? `, +${num(gained)} points` : ''}.`);
       if (rep.held) lines.push(`${roundsWord(rep.held)} saved for the next update. ${rep.held === 1 ? 'Its' : 'Their'} points arrive then.`);
       if (rep.dropped) lines.push(`${roundsWord(rep.dropped)} could not count (too old or not accepted).`);
-      if (rep.left) lines.push(`${roundsWord(rep.left)} still waiting. ${rep.left === 1 ? 'It goes' : 'They go'} the next time the phone is online.`);
+      if (rep.left) lines.push(`${roundsWord(rep.left)} still waiting. ${rep.left === 1 ? 'It goes' : 'They go'} the next time you\u2019re online.`);
       if (after !== null) lines.push(`You have ${num(after)} points.`);
       return { title: rep.left ? 'Partly synced' : 'All synced', body: lines.join(' ') };
     }
@@ -1155,8 +1190,8 @@
 
     // ---- wiring ----
 
-    const onOnline = () => { if (!signedIn()) restore(); else { flush(); fetchTickets(); refreshMe().catch(() => {}); } };   // refreshMe takes off "Last synced"
-    const onOffline = () => { if (shown) { offline = true; pushProfile(); } };
+    const onOnline = () => { practiceTold = false; if (!signedIn()) restore(); else { flush(); fetchTickets(); refreshMe().catch(() => {}); } };   // refreshMe takes off "Last synced"; new rounds come, so the practice note may be said again later
+    const onOffline = () => { if (shown) { offline = true; pushProfile(); tellIfPracticeOnly(); } };
     // BACK TO THE FRONT (Dec 24): coming back from another app or tab (Trip Sheet after a link, say) reads the account again, so points
     // and names changed elsewhere show at once. At most once every 10 seconds.
     let lastVisible = 0;
@@ -1172,7 +1207,7 @@
       if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', onVisible);
       if (!signedIn() && state.lastProfile && hasKey()) { shown = state.lastProfile; pushProfile(); paintOpen(state.lastOpen); }   // the account as last synced (numbers, unlocks, prices), until the engine answers
       restore().then(ok => {
-        if (!ok && shown) { offline = true; pushProfile(); }
+        if (!ok && shown) { offline = true; pushProfile(); tellIfPracticeOnly(); }
         if (ok && client === 'web' && GB.WalletDeeplink && backing && globalThis.location && GB.WalletDeeplink.returning(backing, globalThis.location)) whenHome(() => resumeDeeplink());   // back from the wallet app
         if (inApp() && GB.WalletDeeplink && backing) {   // the store apps: the wallet app came back through the game's app link (native/app-links.js)
           const take = url => { if (url && GB.WalletDeeplink.returning(backing, walletLoc(url))) whenHome(() => resumeDeeplink(url)); };

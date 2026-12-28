@@ -939,3 +939,68 @@ test('the ? on a test Original explains it, and LEARN MORE opens the Golden Gidd
   later.host.options.onAction('original-help', { card: 'golden-giddy', name: 'Golden Giddy', mint: '<script>' }); await settle();
   assert.equal(opened.pop(), 'https://giddys.ca/collectibles#test-pilot', 'anything that isn\u2019t a copy address stays out of the link');
 });
+
+// ---- offline, part 2 (Tokin, Dec 26: "Yes" to the four): practice rounds said, a pick kept, account buttons that say why ----
+
+test('offline: once the counted rounds kept for offline are used, the player is told once, on the home screen, that later rounds are practice', async () => {
+  const first = make(); first.host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const { E, store } = first;
+  E.down = true;
+  const ui = fakeUi([]);
+  const r = make({ E, store, ui }); roundGame(r.game); await settle();
+  await withSignal(false, async () => {
+    const left = r.api.state().tickets.length;
+    assert.ok(left > 0, 'the phone kept some counted rounds');
+    for (let i = 0; i < left; i++) { const t = r.host.options.nextRound(); r.host.options.onEvent(roundEnd(t.roundId)); }
+    await settle();
+    assert.equal(ui.shown.filter(s => /Practice rounds/.test(s.title)).length, 0, 'not over the round');
+    r.game.home();
+    const said = ui.shown.filter(s => /Practice rounds/.test(s.title));
+    assert.equal(said.length, 1);
+    assert.match(said[0].body, /earn no points until you\u2019re back online/);
+    assert.match(said[0].body, /already played still count/);
+    assert.equal(r.host.options.nextRound(), null, 'the next round is practice');
+    r.host.options.onEvent(roundEnd('practice-x')); await settle();
+    assert.equal(ui.shown.filter(s => /Practice rounds/.test(s.title)).length, 1, 'once a visit');
+  });
+});
+
+test('offline: a card back picked before the account has answered is kept, opens the next offline visit, and is saved once back online', async () => {
+  const first = make(); first.host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const { E, store } = first;
+  E.down = true;
+  const second = make({ E, store }); await settle();
+  second.host.options.onAction('theme-selected', { id: 'trip-sheet/ocean', collection: 'trip-sheet' });
+  assert.deepEqual(second.api.state().choice, { cardBackTheme: 'trip-sheet/ocean' }, 'kept on the phone');
+  const third = make({ E, store }); await settle();
+  assert.equal(third.game.themes.selected, 'trip-sheet/ocean', 'the next offline visit opens on it');
+  E.down = false;
+  await third.api.restore(); await settle();
+  const patch = E.calls.filter(c => c.route === 'PATCH /v1/me').pop();
+  assert.deepEqual(patch && patch.body, { cardBackTheme: 'trip-sheet/ocean' }, 'sent once the account answers');
+  assert.equal(Object.values(E.players)[0].cardBack, 'trip-sheet/ocean');
+  assert.equal(third.api.state().choice, null, 'nothing left waiting');
+});
+
+test('offline: the account buttons say they need a connection instead of doing nothing (or asking first and failing after)', async () => {
+  const first = make(); first.host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const { E, store } = first;
+  E.down = true;
+  const ui = fakeUi([]);
+  const r = make({ E, store, ui }); await settle();
+  await withSignal(false, async () => {
+    for (const [name, what] of [['leaderboards-toggle', 'leaderboard switch'], ['change-name', 'Changing your name'], ['share-rank', 'Sharing your rank'], ['pick-name', 'Picking a nickname'], ['delete-account', 'Deleting your account']]) {
+      ui.shown.length = 0;
+      r.host.options.onAction(name, {}); await settle();
+      assert.equal(ui.shown.length, 1, name);
+      assert.equal(ui.shown[0].title, 'You\u2019re offline', name);
+      assert.match(ui.shown[0].body, new RegExp(what), name);
+    }
+  });
+  ui.shown.length = 0;
+  r.host.options.onAction('change-name', {}); await settle();   // signal on, server not answering
+  assert.equal(ui.shown[0].title, 'Can\u2019t reach your account');
+  const guest = make({ ui: fakeUi([]) });
+  await withSignal(false, async () => { guest.host.options.onAction('change-name', {}); await settle(); });
+  assert.equal(guest.ui.shown.length, 0, 'a guest has no such buttons: nothing to say');
+});

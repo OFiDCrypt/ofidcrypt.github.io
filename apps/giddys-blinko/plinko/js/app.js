@@ -45,6 +45,7 @@
   // ---------- round state ----------
   let seed = (Date.now() & 0x7fffffff) || 1, sim, round, toast = null;
   function newRound() {
+    oddsLines = null;
     sim = P.create({ rows: table.rows, seed: seed++ });
     round = { left: table.ballsPerRound, won: [], prizeRand: P.rng(seed * 7919), cupRand: P.rng(seed * 104729) };
     $('again').hidden = true; renderBalls(); renderWon();
@@ -59,7 +60,7 @@
   }
 
   function frame(now) {
-    for (let i = 0; i < 6; i++) sim.step();   // 6 physics steps a frame: with the springier bounces (114) a drop takes about 3 seconds
+    for (let i = 0; i < 3; i++) sim.step();   // 3 physics steps a frame (118: slower, his ask), so a drop takes a little over 3 seconds
     sim.balls.forEach(b => { if (b.cup && !b.paid) pay(b); });
     paint(now);
     canvas.classList.add('pk-ready');
@@ -103,6 +104,7 @@
     });
     L.edges.forEach(x => { ctx.fillStyle = '#e7defe'; roundRect(x - 1.5, L.cupTop, 3, L.cupBottom - L.cupTop + 4, 1.5); ctx.fill(); });
     ctx.fillStyle = '#2a1450'; ctx.fillRect(0, L.cupBottom + 4, W, H - L.cupBottom - 4);
+    oddsPrint(L);
     // balls
     sim.balls.forEach(b => { if (!b.paid || now - b.paidAt < 1600) draw('ball', b.x, b.y, L.ballR * 2, L.ballR * 2); });
     // prize toast
@@ -120,6 +122,34 @@
         ctx.restore(); ctx.textAlign = 'center';
       }
     }
+  }
+
+  // The odds in small print along the bottom (118, Tokin: "Publish the odds in small print along the bottom"). Read from the same table the
+  // drops use (tier odds), and the rare cup's card odds by rarity from the card distribution settings, so what is printed always matches.
+  let oddsLines = null;                                                                  // worked out again on a new round or a table change
+  function oddsText() {
+    const sh = T.tierShares(table), pct = v => `${+(v * 100).toFixed(v >= 0.1 ? 1 : 2)}%`;
+    const out = [`Odds per ball:  Rare ${pct(sh.rare || 0)}  \u00b7  Good ${pct(sh.good || 0)}  \u00b7  10 points ${pct(sh.small || 0)}  \u00b7  Empty ${pct(sh.empty || 0)}`];
+    if (cardList) {
+      const ch = D.chances(D.load(cardList), cardList, 'plinko'), by = {};
+      cardList.emotes.concat(cardList.boosts).forEach(k => { by[k.rarity] = (by[k.rarity] || 0) + (ch[k.id] || 0); });
+      const order = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'boost'].filter(r => by[r] > 0);
+      if (order.length) out.push('Card in a Rare cup:  ' + order.map(r => `${r[0].toUpperCase() + r.slice(1)} ${pct(by[r])}`).join(' \u00b7 '));
+    }
+    return out;
+  }
+  function oddsPrint(L) {
+    if (!oddsLines) oddsLines = oddsText();
+    const y0 = L.cupBottom + 18;
+    ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(232,224,250,0.82)';
+    const line = (text, y, max = 9) => {   // small print, shrunk until it fits the board's width
+      let size = max;
+      do { ctx.font = `500 ${size}px Inter, system-ui, sans-serif`; size -= 0.5; } while (size > 6 && ctx.measureText && (ctx.measureText(text) || {}).width > W - 14);
+      ctx.fillText(text, W / 2, y);
+    };
+    oddsLines.forEach((t, i) => line(t, y0 + 13 * i));
+    line('Test round: nothing is counted', y0 + 26, 8);
+    ctx.restore();
   }
 
   function roundRect(x, y, w, h, r) {
@@ -154,6 +184,7 @@
 
   // ---------- prize table ----------
   function renderTable() {
+    oddsLines = null;
     const shares = T.tierShares(table);
     $('odds').innerHTML = Object.keys(table.odds).map(tier =>
       `<div class="pk-row"><span style="color:${table.tiers[tier].color}">${esc(tier[0].toUpperCase() + tier.slice(1))}</span><input type="number" min="0" max="100" step="0.1" value="${+table.odds[tier]}" data-odds="${tier}" aria-label="Chance of ${esc(tier)}"><span class="pk-pct">${(shares[tier] * 100).toFixed(1)}%</span></div>`).join('');
