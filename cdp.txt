@@ -1,0 +1,5 @@
+cdp page https://localhost/shop.html
+cdp button, new player null
+cdp made-up saved account true
+cdp sign-in calls on open: ["OPTIONS /v1/auth/refresh","POST /v1/auth/refresh","POST /v1/auth/player-key","OPTIONS /v1/auth/player-key"]
+FAIL android: 2 refresh calls on open
