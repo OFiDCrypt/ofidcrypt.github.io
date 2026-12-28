@@ -129,6 +129,55 @@
       /* Wide screens have room beside the picture, so the details start open there */
       .more[open] > summary { display: none; }
     }
+    /* For developers: Devnet test tokens. Closed by default on every screen; the TEST mark sits on every test logo and name
+       so a screenshot can't pass for the real token. Reuses .panel, .stats, .rows, .address, .links and the .more summary. */
+    .t-dev { --tint-a: rgba(148, 163, 184, 0.16); --tint-b: rgba(167, 139, 250, 0.18); --tone: #c4b5fd; }
+    .t-dev .panel-head { grid-template-columns: 56px minmax(0, 1fr); }
+    .dev-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); color: var(--tone); }
+    .dev-icon svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .dev > summary { min-height: 48px; padding: 0 18px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); }
+    .dev[open] > summary { margin-bottom: 4px; }
+    .dev-body { display: grid; gap: 18px; }
+    .warn { padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(245, 198, 107, 0.45); background: rgba(245, 198, 107, 0.08); color: var(--ink-soft); }
+    .warn strong { display: block; color: #f5c66b; margin-bottom: 4px; }
+    .test-mark { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: #1a1033; background: #f5c66b; vertical-align: middle; }
+    .tt-grid { display: grid; gap: 14px; }
+    .tt { display: grid; gap: 14px; padding: 16px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); }
+    .tt-head { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; }
+    .tt-logo { position: relative; width: 56px; height: 56px; }
+    .tt-logo img { width: 56px; height: 56px; filter: grayscale(0.55) opacity(0.85); }
+    .tt-logo .test-mark { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); font-size: 10px; padding: 1px 6px; }
+    .tt-head h3 { font-size: 17px; color: var(--ink); }
+    .tt-head p { font-size: 14px; color: var(--ink-muted); }
+    .tt .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tt .stats dd { font-size: 15px; }
+    .tt .address { min-height: 0; font-size: 13px; }
+    .tt .links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .faucet { display: grid; gap: 14px; padding: 18px; border-radius: 18px; background: var(--surface-strong); border: 1px solid var(--line); }
+    .faucet h3 { font-size: 20px; color: var(--ink); }
+    .faucet label { font-size: 15px; font-weight: 600; color: var(--ink-muted); }
+    .faucet input { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 16px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .faucet input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .drip { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .drip li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--glass); font-size: 15px; }
+    .drip b { color: var(--ink); }
+    .faucet .btn { width: 100%; }
+    .f-msg { min-height: 22px; font-size: 15px; color: var(--ink-soft); }
+    .f-msg strong { display: block; color: var(--ink); }
+    .f-msg a { color: var(--brand-strong); font-weight: 600; }
+    .dev-api { display: grid; gap: 8px; }
+    .dev-api code { display: block; padding: 10px 12px; border-radius: 10px; background: var(--surface-strong); border: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
+    @media (min-width: 900px) {
+      .t-dev .panel-head { grid-template-columns: 56px minmax(0, 1fr); }
+      .dev-body { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
+      .dev-body > .warn, .dev-body > .dev-api { grid-column: 1 / -1; }
+      .tt-grid { grid-template-columns: minmax(0, 1fr); }
+      .tt { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; }
+      .tt-head { grid-column: 1; }
+      .tt .stats { grid-column: 1; }
+      .tt-addr { grid-column: 2; grid-row: 1 / span 2; display: grid; gap: 10px; }
+      .faucet { position: sticky; top: 88px; }
+    }
   </style>
 </head>
 <body>
@@ -392,6 +441,120 @@
         </article>
       </div>
     </section>
+    <section class="section t-dev" id="developers">
+      <div class="wrap">
+        <article class="panel">
+          <header class="panel-head">
+            <span class="dev-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg></span>
+            <div>
+              <span class="badge">For developers</span>
+              <h2>Devnet test tokens</h2>
+              <p class="sub">Test copies of GIDDY, CADG and e𝕏PB, with a free faucet</p>
+            </div>
+          </header>
+          <details class="more dev">
+            <summary>Show the test tokens and faucet</summary>
+            <div class="dev-body">
+              <div class="warn"><strong>These are test tokens with no money value.</strong>They live only on Solana's test network (Devnet). The real token addresses are the ones above. Never send real tokens to a test address, and never buy anything named like these on the main network.</div>
+              <div class="tt-grid">
+              <div class="tt">
+                <div class="tt-head">
+                  <div class="tt-logo"><img src="/brands/ofidcrypt/media/token-giddy-480.webp" alt="" width="56" height="56" loading="lazy"><span class="test-mark">TEST</span></div>
+                  <div><h3>GIDDY Dollar (Test) <span class="test-mark">TEST</span></h3><p>tGIDDY on Solana Devnet</p></div>
+                </div>
+                <dl class="stats">
+                  <div class="hi"><dt>Test value</dt><dd>1 CAD</dd></div>
+                  <div><dt>Decimals</dt><dd>6</dd></div>
+                </dl>
+                <div class="tt-addr">
+                  <div>
+                    <div class="ca-label">
+                      <h3 class="ca-h" id="ca-tgiddy-label">Devnet mint address</h3>
+                      <button class="ca-icon" type="button" data-copy="ca-tgiddy" aria-label="Copy devnet mint address" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
+                      <span class="ca-note" data-note="ca-tgiddy" aria-live="polite"></span>
+                    </div>
+                    <button class="address" type="button" data-copy="ca-tgiddy" aria-describedby="ca-tgiddy-label" title="Tap to copy"><code id="ca-tgiddy">4DKNnRZQ8Hb3GgPoSLK8tx9L6pEKHoevdo7AzNisw5Tz</code></button>
+                  </div>
+                  <div class="links">
+                    <a class="btn" href="https://solscan.io/token/4DKNnRZQ8Hb3GgPoSLK8tx9L6pEKHoevdo7AzNisw5Tz?cluster=devnet">Solscan (Devnet)</a>
+                    <a class="btn" href="https://points.giddys.ca/v1/token-meta/giddy.json">Metadata</a>
+                  </div>
+                </div>
+              </div>
+              <div class="tt">
+                <div class="tt-head">
+                  <div class="tt-logo"><img src="/brands/ofidcrypt/media/token-cadg-480.webp" alt="" width="56" height="56" loading="lazy"><span class="test-mark">TEST</span></div>
+                  <div><h3>GIDDY Gold (Test) <span class="test-mark">TEST</span></h3><p>tCADG on Solana Devnet</p></div>
+                </div>
+                <dl class="stats">
+                  <div class="hi"><dt>Test value</dt><dd>1 CAD</dd></div>
+                  <div><dt>Decimals</dt><dd>6</dd></div>
+                </dl>
+                <div class="tt-addr">
+                  <div>
+                    <div class="ca-label">
+                      <h3 class="ca-h" id="ca-tcadg-label">Devnet mint address</h3>
+                      <button class="ca-icon" type="button" data-copy="ca-tcadg" aria-label="Copy devnet mint address" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
+                      <span class="ca-note" data-note="ca-tcadg" aria-live="polite"></span>
+                    </div>
+                    <button class="address" type="button" data-copy="ca-tcadg" aria-describedby="ca-tcadg-label" title="Tap to copy"><code id="ca-tcadg">CpATU5ny4YBCWP4AkGY1uB5bVVbWmVqA5nUgetSiGA62</code></button>
+                  </div>
+                  <div class="links">
+                    <a class="btn" href="https://solscan.io/token/CpATU5ny4YBCWP4AkGY1uB5bVVbWmVqA5nUgetSiGA62?cluster=devnet">Solscan (Devnet)</a>
+                    <a class="btn" href="https://points.giddys.ca/v1/token-meta/cadg.json">Metadata</a>
+                  </div>
+                </div>
+              </div>
+              <div class="tt">
+                <div class="tt-head">
+                  <div class="tt-logo"><img src="/brands/ofidcrypt/media/token-expb-480.webp" alt="" width="56" height="56" loading="lazy"><span class="test-mark">TEST</span></div>
+                  <div><h3>Bouncy Ball (Test) <span class="test-mark">TEST</span></h3><p>tEXPB on Solana Devnet</p></div>
+                </div>
+                <dl class="stats">
+                  <div class="hi"><dt>Test value</dt><dd>0.00003 CAD</dd></div>
+                  <div><dt>Decimals</dt><dd>6</dd></div>
+                </dl>
+                <div class="tt-addr">
+                  <div>
+                    <div class="ca-label">
+                      <h3 class="ca-h" id="ca-texpb-label">Devnet mint address</h3>
+                      <button class="ca-icon" type="button" data-copy="ca-texpb" aria-label="Copy devnet mint address" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
+                      <span class="ca-note" data-note="ca-texpb" aria-live="polite"></span>
+                    </div>
+                    <button class="address" type="button" data-copy="ca-texpb" aria-describedby="ca-texpb-label" title="Tap to copy"><code id="ca-texpb">Ah3GpxM3DB37ByJ9G6BYC3GET63yna4zxSdT3QpZKDzb</code></button>
+                  </div>
+                  <div class="links">
+                    <a class="btn" href="https://solscan.io/token/Ah3GpxM3DB37ByJ9G6BYC3GET63yna4zxSdT3QpZKDzb?cluster=devnet">Solscan (Devnet)</a>
+                    <a class="btn" href="https://points.giddys.ca/v1/token-meta/expb.json">Metadata</a>
+                  </div>
+                </div>
+              </div>
+              </div>
+              <form class="faucet" id="faucet" novalidate>
+                <h3>Test token faucet <span class="test-mark">TEST</span></h3>
+                <p class="note">Send yourself a small amount of all three test tokens on Devnet.</p>
+                <ul class="drip" aria-label="Each request sends">
+                  <li><span>GIDDY Dollar (Test)</span><b data-drip="giddy">25 tGIDDY</b></li>
+                  <li><span>GIDDY Gold (Test)</span><b data-drip="cadg">25 tCADG</b></li>
+                  <li><span>Bouncy Ball (Test)</span><b data-drip="expb">800,000 tEXPB</b></li>
+                </ul>
+                <label for="f-addr">Your Devnet wallet address</label>
+                <input id="f-addr" data-faucet-address name="address" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Solana address">
+                <div class="captcha-box" data-faucet-check hidden></div>
+                <button class="btn btn-primary" type="submit" data-faucet-send>Send test tokens</button>
+                <p class="f-msg" id="f-msg" data-faucet-msg aria-live="polite"></p>
+                <p class="note">One request every 24 hours for each address and each visitor. Need Devnet SOL for fees? Use <a href="https://faucet.solana.com">Solana's Devnet faucet</a>.</p>
+              </form>
+              <div class="dev-api">
+                <h3>For your app</h3>
+                <p class="note">The list of test tokens and their mint addresses, as JSON:</p>
+                <code>GET https://points.giddys.ca/v1/test-tokens</code>
+              </div>
+            </div>
+          </details>
+        </article>
+      </div>
+    </section>
     <section class="section">
       <div class="wrap">
         <p class="note end-note">These are digital tokens on the Solana network. Their prices can go up and down, and nothing on this page is financial advice.</p>
@@ -455,9 +618,9 @@
           note._t = setTimeout(() => { note.textContent = ""; }, 1800);
         });
       }
-      // "Learn more" starts closed on phones and open on wide screens, where the text sits beside the picture.
+      // "Learn more" starts closed on phones and open on wide screens, where the text sits beside the picture. The developer panel always starts closed.
       const wide = matchMedia("(min-width: 900px)");
-      const setMore = () => { for (const d of document.querySelectorAll("details.more")) d.open = wide.matches; };
+      const setMore = () => { for (const d of document.querySelectorAll("details.more:not(.dev)")) d.open = wide.matches; };
       setMore();
       wide.addEventListener("change", setMore);
       // When cadgold.ca, expb.ca/.fun or giddydollar.com/.ca show this page, open that coin's section.
@@ -473,6 +636,15 @@
         if (el) { history.replaceState(null, "", "#" + id); el.scrollIntoView(); }
       }
     }
+  </script>
+  <script type="module">
+    /* Tokens page only: the Devnet test token faucet (liquidity/faucet/faucet.js, the points engine's /v1/faucet). Google's box
+       loads only when the developer panel opens; a link to #developers opens it. The site key is the site's one public reCAPTCHA key. */
+    import { mountFaucet } from "/liquidity/faucet/faucet.js?v=2026-12-28a";
+    const dev = document.querySelector("details.dev");
+    const faucet = mountFaucet(document.getElementById("faucet"), { siteKey: "6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa" });
+    dev.addEventListener("toggle", () => { if (dev.open) faucet.mountCheck(); });
+    if (location.hash === "#developers") dev.open = true;
   </script>
 </body>
 </html>

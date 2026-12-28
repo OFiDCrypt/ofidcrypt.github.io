@@ -15,7 +15,7 @@
      - The transaction link is used only when it is a real Solana signature.
 
    Exports: REDEEM_URL, isGiftCode, isSolanaAddress, redeemToWallet, kinnectedRedeemUrl,
-            renderReceipt. */
+            renderReceipt, captchaTheme, loadRecaptcha (Google's box, shared with the Devnet faucet). */
 
 import '../../assets/js/site/servers.js';   // the site's server addresses (GIDDYS_SERVERS)
 import { fillReceipt } from './receipt.js';   // the receipt's rows, as text
@@ -116,7 +116,7 @@ export async function redeemToWallet({ code, wallet, captchaToken = '', fetch: d
 // ---------- the reCAPTCHA box (only when the server asks for it) ----------
 
 let scriptLoading = null;
-function loadRecaptcha() {
+export function loadRecaptcha() {
   if (globalThis.grecaptcha?.render) return Promise.resolve(globalThis.grecaptcha);
   scriptLoading ||= new Promise((resolve, reject) => {
     const s = document.createElement('script');
