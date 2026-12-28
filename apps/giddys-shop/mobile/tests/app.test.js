@@ -19,7 +19,7 @@ function fakeDist() {
   const put = (rel, text) => { fs.mkdirSync(path.dirname(path.join(d, rel)), { recursive: true }); fs.writeFileSync(path.join(d, rel), text); };
   const real = (rel, fallback) => (fs.existsSync(path.join(REPO, rel)) ? fs.readFileSync(path.join(REPO, rel), 'utf8') : fallback);
   const nav = '<nav class="tabs" aria-label="Apps"><a href="https://shop.giddys.ca/">Shop</a><a href="https://wallet.giddys.ca/">Wallet</a><a href="https://giddys.ca/cashlinks.html">Cash Wheel</a></nav>';
-  put('blinko.html', real('blinko.html', '<!doctype html><html><head><style>.deck{}</style></head><body><section class="section" id="how"><img src="/assets/images/how.webp"></section><section class="section" id="cards"><img src="/assets/images/card.webp"></section><section id="get">store links</section></body></html>'));
+  put('blinko.html', real('blinko.html', '<!doctype html><html><head><style>.deck{}</style></head><body><section class="section" id="how"><img src="/assets/images/how.webp"></section><section class="section" id="cards"><img src="/assets/images/card.webp"></section><section class="section emotes-sec" id="emotes"><img src="/assets/images/emote.webp"></section><section id="get">store links</section></body></html>'));
   put('shop.html', real('shop.html', `<!doctype html><html><head><title>Shop</title></head><body><img src="/assets/images/a.webp">${nav}</body></html>`));
   put('wallet.html', '<!doctype html><html><head><title>Wallet</title></head><body></body></html>');
   put('callback.html', '<!doctype html><html><head></head><body></body></html>');
@@ -129,11 +129,13 @@ test('Points has the shop page\'s outline: header with the menu button (no cart)
   assert.match(html, /\/liquidity\/core\.js/);
 });
 
-test('the Blinko tab: the website Blinko page\'s cards and how to play, its styles, the shop outline and a pinned Play button', () => {
+test('the Blinko tab: the website Blinko page\'s emote cards, cards and how to play, its styles, the shop outline and a pinned Play button', () => {
   ['android', 'ios'].forEach((platform) => {
     const w = build(platform);
     const html = fs.readFileSync(path.join(w, 'blinko.html'), 'utf8');
+    assert.ok(html.indexOf('id="emotes"') > -1 && html.indexOf('id="emotes"') < html.indexOf('id="cards"'), `${platform}: the Series 1 emote cards on top`);
     assert.ok(html.indexOf('id="cards"') > -1 && html.indexOf('id="cards"') < html.indexOf('id="how"'), `${platform}: cards, then how to play`);
+    assert.match(html, /\/liquidity\/drag-scroll\.js[\s\S]*\/liquidity\/blinko-page\.js/, `${platform}: the emote row and picture fade scripts`);
     assert.doesNotMatch(html, /id="get"|<!-- (shop|blinko):/, `${platform}: only the chosen sections, every place filled`);
     assert.match(html, /<style>[\s\S]*\.deck/, `${platform}: the Blinko page's own styles`);
     assert.match(html, /<a class="brand" href="\/blinko.html"[\s\S]*?Giddy's Blinko/);

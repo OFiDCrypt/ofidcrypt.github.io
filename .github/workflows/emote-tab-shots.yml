@@ -1,0 +1,87 @@
+# Frames of the Giddy's Shop app's Blinko tab top section (Series 1 emote cards and the silver pack). Side branch emote-tab only; left out at merge.
+# web: the app's Android copy in a browser at 360 and 412 px, each move filmed and cut into frames.
+# android: the branch's own debug APK on an Android emulator, filmed. Pictures go to branches emote-tab-shots-<commit>-web/-android.
+# Nothing here builds the store app or publishes anything.
+name: Shop app Blinko tab emote frames
+on:
+  push:
+    branches: [emote-tab]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Build the site and the app's pages
+        run: |
+          npm ci --no-audit --no-fund && npm run build
+          cd apps/giddys-shop/mobile && npm test 2>&1 | tail -8
+          SHOP_SITE_DIST="$GITHUB_WORKSPACE/dist" SHOP_WWW_OUT=/tmp/www SHOP_NO_CAP_RUNTIME=1 node build-www.js --platform android
+      - name: Install Playwright, Chromium and ffmpeg
+        working-directory: /tmp
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Frames at 360 and 412 px
+        run: |
+          (cd /tmp/www && python3 -m http.server 8138 >/tmp/serve.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node apps/giddys-shop/mobile/tests/shots/emote-tab.js http://localhost:8138 /tmp/shots | tee /tmp/r.txt
+          for w in 360 412; do
+            v=$(ls /tmp/shots/video-$w/*.webm | head -1)
+            mkdir -p /tmp/shots/frames-$w
+            ffmpeg -loglevel error -i "$v" -vf "fps=12" /tmp/shots/frames-$w/f%04d.png
+            ffmpeg -loglevel error -i "$v" -vf "fps=4,scale=180:-1,tile=8x5" -frames:v 1 /tmp/shots/$w-sheet.png
+          done
+          echo "::notice title=frames::$(grep -c '^ok' /tmp/r.txt) ok; $(grep -c '^FAIL' /tmp/r.txt) failed"
+      - name: Push the frames
+        if: always()
+        run: |
+          B="emote-tab-shots-${GITHUB_SHA::7}-web"
+          mkdir -p /tmp/shots && cd /tmp/shots && rm -rf video-* && cp /tmp/r.txt result.txt 2>/dev/null || true
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Frames for ${GITHUB_SHA::7}"
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Build the website
+        run: npm ci --no-audit --no-fund && npm run build
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: gradle }
+      - name: Debug APK of this branch
+        working-directory: apps/giddys-shop/mobile
+        run: |
+          npm ci --no-audit --no-fund && npm run sync:android
+          cd android && ./gradlew assembleDebug --no-daemon -q
+      - name: Enable KVM, ffmpeg
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Film the Blinko tab on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash apps/giddys-shop/mobile/tests/shots/android-emote.sh apps/giddys-shop/mobile/android/app/build/outputs/apk/debug/app-debug.apk /tmp/android
+      - name: Push the frames
+        if: always()
+        run: |
+          B="emote-tab-shots-${GITHUB_SHA::7}-android"
+          mkdir -p /tmp/android && cd /tmp/android && rm -f rec.mp4 ui.xml
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Android frames for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
