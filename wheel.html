@@ -33,7 +33,7 @@
     .wh-actions .btn { width: 100%; max-width: 340px; }
     .wh-hint { color: var(--ink-muted); font-size: 14px; text-align: center; }
     .wh-signin, .wh-info { --lq-bg: transparent; --lq-card: var(--surface); --lq-fg: var(--ink); --lq-muted: var(--ink-muted); --lq-accent: var(--brand); --lq-line: var(--line); --lq-font: var(--font); }
-    .wh-signin { padding: 0; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .32s ease, opacity .32s ease; }
+    .wh-signin { padding: 0; scroll-margin: 90px 0; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .32s ease, opacity .32s ease; }
     .wh-signin > * { overflow: hidden; }
     .wh-signin.is-open { grid-template-rows: 1fr; opacity: 1; }
     .wh-signin form, .wh-signin .lq-card { display: grid; gap: 10px; }
@@ -50,7 +50,7 @@
     @media (min-width: 900px) {
       .wh { width: min(1080px, 100% - 48px); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px 48px; padding-block: 44px; align-items: start; }
       .wh-hero { text-align: left; justify-items: start; }
-      .wh-stage { grid-template-columns: minmax(0, 1fr) 112px; gap: 26px; }
+      .wh-stage { grid-template-columns: minmax(0, 1fr) 112px; gap: 26px; max-width: 520px; }
       .wh-play { grid-row: 1 / span 3; }
       .wh-odds { grid-column: 1 / -1; }
     }

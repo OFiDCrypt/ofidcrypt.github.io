@@ -100,9 +100,10 @@
     });
   }
 
-  function showSignIn(lead) {
+  function showSignIn(lead, auto) {
     var box = $('wheel-signin');
     S.card(box, {
+      focus: !auto,   // opened by itself after a practice spin: no keyboard popping up on a phone
       title: 'Create an account',
       lead: lead || 'Create a free account with your email and you get one real spin every day.',
       onDone: function () { box.classList.remove('is-open'); say('You\u2019re in', 'Your daily spin is ready.'); load(); },
@@ -131,7 +132,7 @@
           busy = false; markPracticed();
           say(fmt(spin.base) + ' \u00d7 ' + spin.multiplier + ' = ' + fmt(spin.base * spin.multiplier) + ' points', 'Create an account to keep your points.', 'Practice, no points');
           render();
-          setTimeout(function () { showSignIn('Keep your points: create a free account and you get one real spin every day.'); }, reduced ? 200 : 900);
+          setTimeout(function () { showSignIn('Keep your points: create a free account and you get one real spin every day.', true); }, reduced ? 200 : 900);
         });
       });
       return;
