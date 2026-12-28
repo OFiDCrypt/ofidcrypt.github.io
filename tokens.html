@@ -28,6 +28,7 @@
   <link rel="manifest" href="/giddys/site.webmanifest">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-27c">
+  <link rel="stylesheet" href="/liquidity/address-check/address-check.css?v=2026-12-28a">
   <style>
     /* Tokens page only. Layout pieces the Liquidity core doesn't have yet; colours come from the brand pack,
        plus one tint per token (blue-magenta for e𝕏PB, silver-violet for GIDDY, gold for CADG). */
@@ -129,6 +130,10 @@
       /* Wide screens have room beside the picture, so the details start open there */
       .more[open] > summary { display: none; }
     }
+    /* Check an address (liquidity/address-check/): the panel and its shield icon here; the form's looks are in address-check.css */
+    .t-check { --tint-a: rgba(94, 234, 212, 0.14); --tint-b: rgba(139, 92, 246, 0.2); --tone: #5eead4; }
+    .t-check .panel-head { grid-template-columns: 56px minmax(0, 1fr); }
+    @media (min-width: 900px) { .t-check .panel-head { grid-template-columns: 56px minmax(0, 1fr); } }
     /* For developers: Devnet test tokens. Closed by default on every screen; the TEST mark sits on every test logo and name
        so a screenshot can't pass for the real token. Reuses .panel, .stats, .rows, .address, .links and the .more summary. */
     .t-dev { --tint-a: rgba(148, 163, 184, 0.16); --tint-b: rgba(167, 139, 250, 0.18); --tone: #c4b5fd; }
@@ -442,6 +447,30 @@
         </article>
       </div>
     </section>
+    <!-- Check an address: is this wallet or contract really ours? (liquidity/address-check/, from the old site's "Validate Address") -->
+    <section class="section t-check" id="check-address">
+      <div class="wrap">
+        <article class="panel reveal">
+          <header class="panel-head">
+            <span class="dev-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3z"/><path d="m8.8 12.2 2.3 2.3 4.3-4.6"/></svg></span>
+            <div>
+              <span class="badge badge-live">Stay safe</span>
+              <h2>Check an address</h2>
+              <p class="sub">Is this wallet or contract really ours?</p>
+            </div>
+          </header>
+          <p class="lede-lg">Before you send anything to Giddy's or OFiDCrypt, paste the address here. It checks our wallets and token contracts, and nothing you paste leaves your device.</p>
+          <form class="addr-check" id="addr-check" novalidate>
+            <label for="addr-check-input">Solana address or contract</label>
+            <div class="addr-check-row">
+              <input id="addr-check-input" data-check-input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste an address">
+              <button class="btn btn-primary" type="submit">Check</button>
+            </div>
+            <p class="addr-check-msg" data-check-msg aria-live="polite" hidden></p>
+          </form>
+        </article>
+      </div>
+    </section>
     <section class="section t-dev" id="developers">
       <div class="wrap">
         <article class="panel">
@@ -645,6 +674,11 @@
         if (el) { history.replaceState(null, "", "#" + id); el.scrollIntoView(); }
       }
     }
+  </script>
+  <script type="module">
+    /* Tokens page only: Check an address (liquidity/address-check/address-check.js, the list is in trusted-addresses.js). */
+    import { mountAddressCheck } from "/liquidity/address-check/address-check.js?v=2026-12-28a";
+    mountAddressCheck(document.getElementById("addr-check"));
   </script>
   <script type="module">
     /* Tokens page only: the Devnet test token faucet (liquidity/faucet/faucet.js, the points engine's /v1/faucet). Google's box
