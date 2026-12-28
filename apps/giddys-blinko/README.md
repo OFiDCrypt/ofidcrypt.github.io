@@ -572,8 +572,9 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 
 - Tokin (Dec 28): "I think we should add it and have it come up initially as a chance 1 in 39 between every game played".
 - `src/plinkoBonus.js` is a plug-in. Delete it, its `<script>` line in index.html and `CONFIG.plinkoBonus`, and the game is as before.
-- `CONFIG.plinkoBonus = { enabled: true, oneIn: 39 }` (on at launch, his word Dec 28). Set enabled false to turn it off. With it on, each finished game rolls once from the round's seed (`GB.PlinkoBonus.roll`), and a win opens a "Bonus round!" window over the home screen (Play, or the small "Not now" link). Page scrolling is locked while it is open, and the game's keys wait.
+- `CONFIG.plinkoBonus = { enabled: true, oneIn: 39, app: false }` (on at launch, his word Dec 28). Set enabled false to turn it off. With it on, each finished game rolls once from the round's seed (`GB.PlinkoBonus.roll`), and a win opens a "Bonus round!" window over the home screen (Play, or the small "Not now" link). Page scrolling is locked while it is open, and the game's keys wait.
 - Play opens the test page as `plinko/index.html?bonus=1&seed=N` in a full-screen frame that fades in. Bonus mode plays one round from that seed, hides the prize table panels and Play again, and tells the game when the last ball lands ("Close" becomes "Done").
+- **Store apps:** `app: false` keeps it off inside the Android and iOS apps, because their build (`mobile/build-www.js`, team 2's) copies only index.html, the manifest, src, assets and vendor, so `plinko/` isn't in the app. Once that build carries `plinko/`, set `app: true`.
 - Nothing is counted or sent. The round seed comes from the points engine for a signed-in player, so later the engine can work out on its own whether a game earned the bonus and which cups the round picks (the table picks each prize from the seed before the ball is steered). No change to `src/sim/` or replays is needed for that.
 
 ## All 100 Bouncy emote cards, the boost cards and a card distribution panel (build 115)

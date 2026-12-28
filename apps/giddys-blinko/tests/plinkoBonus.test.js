@@ -11,7 +11,7 @@ const root = path.join(__dirname, '..');
 const GB = globalThis.GBlinko;
 
 test('it is on at launch at 1 in 39 (his "on at launch"), and switched off no game gets a bonus round', () => {
-  assert.deepEqual(GB.CONFIG.plinkoBonus, { enabled: true, oneIn: 39 });
+  assert.deepEqual(GB.CONFIG.plinkoBonus, { enabled: true, oneIn: 39, app: false });
   const keep = GB.CONFIG.plinkoBonus;
   try { GB.CONFIG.plinkoBonus = { enabled: false, oneIn: 39 }; for (let s = 0; s < 2000; s++) assert.equal(GB.PlinkoBonus.roll(s), false); }
   finally { GB.CONFIG.plinkoBonus = keep; }
@@ -46,4 +46,18 @@ test('it is wired in as a plug-in: one script line, the round seed kept, opened 
   assert.match(mod, /plinko\/index\.html\?bonus=1&seed=\$\{bonusSeed\(seed\)\}/);
   assert.match(app, /bonus && \/\^\\d\+\$\/\.test\(qs\.get\('seed'\)/, 'the Plinko page plays its round from that seed');
   assert.match(app, /postMessage\(\{ type: 'blinko-plinko', done: true \}/);
+});
+
+test('the store apps get no bonus round until their build carries the Plinko page (CONFIG.plinkoBonus.app)', () => {
+  const keep = GB.CONFIG.plinkoBonus, cap = globalThis.Capacitor;
+  try {
+    globalThis.Capacitor = { isNativePlatform: () => true };
+    GB.CONFIG.plinkoBonus = { enabled: true, oneIn: 1, app: false };
+    assert.equal(GB.PlinkoBonus.roll(12345), false, 'off in the app');
+    GB.CONFIG.plinkoBonus = { enabled: true, oneIn: 1, app: true };
+    assert.equal(GB.PlinkoBonus.roll(12345), true, 'on once the app carries plinko/');
+    globalThis.Capacitor = { isNativePlatform: () => false };
+    GB.CONFIG.plinkoBonus = { enabled: true, oneIn: 1, app: false };
+    assert.equal(GB.PlinkoBonus.roll(12345), true, 'web pages are not the app');
+  } finally { GB.CONFIG.plinkoBonus = keep; if (cap === undefined) delete globalThis.Capacitor; else globalThis.Capacitor = cap; }
 });

@@ -2,7 +2,8 @@
  * PLINKO BONUS ROUND IN THE GAME (build 119; Tokin, Dec 28: "I think we should add it and have it come up initially as a chance 1 in 39
  * between every game played"). A plug-in: delete this file, its <script> line and CONFIG.plinkoBonus, and the game is as before.
  *
- *   GB.PlinkoBonus.roll(seed)        -> true when a finished game wins a bonus round (CONFIG.plinkoBonus.enabled, 1 in oneIn)
+ *   GB.PlinkoBonus.roll(seed)        -> true when a finished game wins a bonus round (CONFIG.plinkoBonus.enabled, 1 in oneIn; off in the store
+ *                                       apps unless CONFIG.plinkoBonus.app is true, since their build doesn't carry plinko/ yet)
  *   GB.PlinkoBonus.bonusSeed(seed)   -> the Plinko round's own seed, worked out from the game's round seed
  *   GB.PlinkoBonus.show({ seed })    -> Promise, resolves when the player closes it. Full-screen, plain DOM, page scrolling locked.
  *
@@ -20,9 +21,12 @@
     h = Math.imul(h ^ (h >>> 16), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
     return (h ^ (h >>> 16)) >>> 0;
   }
+  /** True inside a store app's own web view (Capacitor). */
+  const inApp = () => { const C = globalThis.Capacitor; return !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()); };
   function roll(seed) {
     const c = cfg();
     if (c.enabled !== true || !Number.isFinite(seed)) return false;
+    if (c.app !== true && inApp()) return false;   // the store apps don't carry the Plinko page yet (CONFIG.plinkoBonus.app)
     const n = Math.max(1, Math.round(c.oneIn || 39));
     return mix(seed) % n === 0;
   }
