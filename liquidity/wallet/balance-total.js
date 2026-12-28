@@ -59,8 +59,6 @@ function glideApart(els, change) {
 
 function fill({ row, inner, value }, kind, text) {
     row.dataset.state = kind;
-    // With no price the balance is empty, and wallet.css gives it a hidden 0 of no width (#totalValue::after), so the row's
-    // baseline always comes from the balance's own digits and the flag's pole never moves (Madden, Dec 27)
     value.textContent = kind === 'value' || kind === 'note' ? text : '';
     fit(row, inner);
 }
@@ -68,17 +66,22 @@ function fill({ row, inner, value }, kind, text) {
 // The total follows its own length: a balance with more digits gets just small enough to keep the flag, the balance and the
 // code on one line inside the card, on any phone (Madden, Dec 27: "as long as the total amount adapts to character length so
 // large numbers still fit"). A balance that already fits keeps the card's own size (wallet.css .amount).
+// Only the balance shrinks: the flag on its pole and the code keep their size and place, and the row keeps its baseline (a
+// hidden full-size 0, wallet.css .amount-in::before), so the flag never moves when the price comes in (Madden, Dec 27: the flag
+// rose a fraction after the price loaded, because the whole row, pole included, had been made a little smaller).
 const MIN_PX = 16;
 function fit(row, inner) {
-    if (!inner) return;
-    row.style.fontSize = '';
-    // A few passes, because the code (CAD) keeps its own size while the balance and the flag shrink
-    for (let pass = 0; pass < 4; pass++) {
+    const value = inner && inner.querySelector('#totalValue');
+    if (!value) return;
+    value.style.fontSize = '';
+    // A few passes, because the flag and the code keep their own size while the balance shrinks
+    for (let pass = 0; pass < 6; pass++) {
         const room = row.clientWidth, need = inner.getBoundingClientRect().width;
         if (!room || need <= room) return;
-        const size = parseFloat(getComputedStyle(row).fontSize);
+        const size = parseFloat(getComputedStyle(value).fontSize), over = need - room;
         if (size <= MIN_PX) return;
-        row.style.fontSize = `${Math.max(MIN_PX, Math.floor(size * (room / need) * 10) / 10 - 0.5)}px`;
+        const width = value.getBoundingClientRect().width || 1;
+        value.style.fontSize = `${Math.max(MIN_PX, Math.floor(size * ((width - over) / width) * 10) / 10 - 0.5)}px`;
     }
 }
 if (typeof window !== 'undefined') window.addEventListener('resize', () => { const p = parts(); if (p) fit(p.row, p.inner); });
