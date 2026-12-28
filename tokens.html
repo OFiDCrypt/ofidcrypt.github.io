@@ -165,12 +165,13 @@
     .f-msg { min-height: 22px; font-size: 15px; color: var(--ink-soft); }
     .f-msg strong { display: block; color: var(--ink); }
     .f-msg a { color: var(--brand-strong); font-weight: 600; }
-    .dev-api { display: grid; gap: 8px; }
+    .dev-api, .dev-more-faucets { display: grid; gap: 8px; }
+    .dev-more-faucets h3, .dev-api h3 { font-size: 17px; color: var(--ink); }
     .dev-api code { display: block; padding: 10px 12px; border-radius: 10px; background: var(--surface-strong); border: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
     @media (min-width: 900px) {
       .t-dev .panel-head { grid-template-columns: 56px minmax(0, 1fr); }
       .dev-body { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
-      .dev-body > .warn, .dev-body > .dev-api { grid-column: 1 / -1; }
+      .dev-body > .warn, .dev-body > .dev-api, .dev-body > .dev-more-faucets { grid-column: 1 / -1; }
       .tt-grid { grid-template-columns: minmax(0, 1fr); }
       .tt { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; }
       .tt-head { grid-column: 1; }
@@ -543,8 +544,16 @@
                 <div class="captcha-box" data-faucet-check hidden></div>
                 <button class="btn btn-primary" type="submit" data-faucet-send>Send test tokens</button>
                 <p class="f-msg" id="f-msg" data-faucet-msg aria-live="polite"></p>
-                <p class="note">One request every 24 hours for each address and each visitor. Need Devnet SOL for fees? Use <a href="https://faucet.solana.com">Solana's Devnet faucet</a>.</p>
+                <p class="note">One request every 24 hours for each address and each visitor.</p>
               </form>
+              <div class="dev-more-faucets">
+                <h3>Devnet SOL and USDC</h3>
+                <p class="note">You need a little Devnet SOL for fees. Both faucets are free. On Circle's page, pick Solana Devnet.</p>
+                <div class="links">
+                  <a class="btn" href="https://faucet.solana.com" target="_blank" rel="noopener">Devnet SOL (Solana)</a>
+                  <a class="btn" href="https://faucet.circle.com" target="_blank" rel="noopener">Devnet USDC (Circle)</a>
+                </div>
+              </div>
               <div class="dev-api">
                 <h3>For your app</h3>
                 <p class="note">The list of test tokens and their mint addresses, as JSON:</p>
