@@ -30,10 +30,10 @@ const ok = (c, w) => { log.push(`${c ? 'ok' : 'FAIL'} ${w}`); };
   const frameH = H[0], least = Math.min(...H), last = H[H.length - 1];
   ok(least >= Math.min(frameH, last) - 2, `Points hand-over: the box never drops below its frame or final height (frame ${frameH.toFixed(0)}, lowest ${least.toFixed(0)}, final ${last.toFixed(0)})`);
   await p.screenshot({ path: `${OUT}/points-2-panel.png`, clip: { x: 0, y: 0, width: 412, height: 760 } });
-  const pointsHead = await p.evaluate(() => document.querySelector('.points-page .section-head h1').getBoundingClientRect().top);
+  const pointsHead = await p.evaluate(() => document.querySelector('.points-page .section:first-child .wrap').getBoundingClientRect().top);
   await p.goto(APP + '/blinko.html', { waitUntil: 'load' }); await wait(1500);
-  const blinkoHead = await p.evaluate(() => document.querySelector('.blinko-scroll .section-head h2').getBoundingClientRect().top);
-  ok(Math.abs(pointsHead - blinkoHead) <= 1, `Points heading ${pointsHead.toFixed(1)} px from the top, Blinko heading ${blinkoHead.toFixed(1)} px`);
+  const blinkoHead = await p.evaluate(() => document.querySelector('.blinko-scroll .section:first-child .wrap').getBoundingClientRect().top);
+  ok(Math.abs(pointsHead - blinkoHead) <= 1, `Points tab content starts ${pointsHead.toFixed(1)} px from the top, Blinko tab ${blinkoHead.toFixed(1)} px`);
   const E = await p.evaluate(() => {
     const row = document.querySelector('#emotes .emote-row');
     return { cards: row ? row.querySelectorAll('img').length : 0, dots: document.querySelectorAll('#emotes .row-dots button').length, pack: !!document.querySelector('#emotes .s1-pack') };
