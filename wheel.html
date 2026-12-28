@@ -50,7 +50,8 @@
     @media (min-width: 900px) {
       .wh { width: min(1080px, 100% - 48px); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px 48px; padding-block: 44px; align-items: start; }
       .wh-hero { text-align: left; justify-items: start; }
-      .wh-stage { grid-template-columns: minmax(0, 1fr) 112px; gap: 26px; max-width: 520px; }
+      .wh-stage, .wh-result, .wh-actions { max-width: 520px; }
+      .wh-stage { grid-template-columns: minmax(0, 1fr) 112px; gap: 26px; }
       .wh-play { grid-row: 1 / span 3; }
       .wh-odds { grid-column: 1 / -1; }
     }
