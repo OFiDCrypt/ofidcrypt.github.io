@@ -16,16 +16,20 @@
 //   BLOG_BRANCH        optional, the branch to save posts to (default redesign, the production branch since Dec 22, 2026)
 //   BLOG_REPO          optional (default OFiDCrypt/ofidcrypt.github.io)
 //
-//   GET    posts               every post (published or not): slug, title, date, time, published
+//   GET    posts               every post (published or draft): slug, title, date, time, published, suggestion (a draft made from one)
 //   GET    posts/<slug>        one post: meta, md, sha
-//   PUT    posts/<slug>        save (new post: sha null). Body { meta, md, sha }. Returns { sha, rev }
+//   PUT    posts/<slug>        save (new post: sha null). Body { meta, md, sha }; meta.published 'false' saves a draft. Returns { sha, rev }
 //   POST   preview             the post's page as it will look. Body { slug, meta, md }. Returns HTML
 //   POST   media               upload one file (raw body; X-File-Name, Content-Type). Returns { url }
 //   GET    live/<slug>         { status, rev } of the live page at blog.ofidcrypt.com/<slug>, to tell when a save is live
 
 import { accessCheck, ADMIN_HOST } from '../../../_middleware.js';
-import { parsePost, toMarkdown, preview, rev, sortPosts } from '../../../../blog/src/render.mjs';
-import { gh as siteRepo, b64, unb64 } from '../../../../cloudflare/functions-lib/github.js';
+import { preview, rev } from '../../../../blog/src/render.mjs';
+import { gh as siteRepo } from '../../../../cloudflare/functions-lib/github.js';
+// Reading, checking and saving post files is shared with the suggestions queue (functions/admin/api/suggestions).
+import { SLUG, listPosts, getPost, cleanPost, commitPost } from '../../../../cloudflare/functions-lib/blog-posts.js';
+
+export { SLUG, cleanPost };
 
 const gh = (env) => siteRepo(env, 'giddys-blog-editor');
 
@@ -33,7 +37,6 @@ const NO_STORE = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noinde
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...NO_STORE } });
 const fail = (status, error) => json({ error }, status);
 
-export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_UPLOAD = 95 * 1024 * 1024;
 const BASE_KEY = /^ofidcrypt\/blog\/\d{4}\/\d{2}\/[0-9a-f]{10}-[a-z0-9-]+\.(webp|jpg|png|avif)$/;
 export const MEDIA_TYPES = {
@@ -41,54 +44,13 @@ export const MEDIA_TYPES = {
   'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov',
 };
 
-// Every post file on the branch, in one request.
-async function listPosts(g) {
-  const [owner, name] = g.repo.split('/');
-  const query = 'query($owner:String!,$name:String!,$expr:String!){repository(owner:$owner,name:$name){object(expression:$expr){... on Tree{entries{name object{... on Blob{text}}}}}}}';
-  const r = await g.call('/graphql', { method: 'POST', body: JSON.stringify({ query, variables: { owner, name, expr: `${g.branch}:blog/content` } }) });
-  const entries = r.data?.data?.repository?.object?.entries;
-  if (r.status !== 200 || !entries) throw new Error(`GitHub answered ${r.status} when listing posts`);
-  const out = [];
-  for (const e of entries) {
-    if (!e.name.endsWith('.md') || typeof e.object?.text !== 'string') continue;
-    try { out.push(parsePost(e.object.text, e.name.slice(0, -3))); } catch { /* a broken file is skipped in the list */ }
-  }
-  return sortPosts(out);
-}
-
-const filePath = (slug) => `blog/content/${slug}.md`;
-
-async function getPost(g, slug) {
-  const r = await g.call(`/repos/${g.repo}/contents/${filePath(slug)}?ref=${encodeURIComponent(g.branch)}`);
-  if (r.status === 404) return null;
-  if (r.status !== 200) throw new Error(`GitHub answered ${r.status} when reading the post`);
-  const p = parsePost(unb64(r.data.content), slug);
-  return { slug, meta: p.meta, md: p.md, sha: r.data.sha };
-}
-
-// Checks what the editor sends and makes the post it describes (throws a plain message when something is wrong).
-export function cleanPost(slug, meta = {}, md = '') {
-  if (!SLUG.test(slug) || slug.length > 120 || /^(index|feed|sitemap|search-index|content|media|src)$/.test(slug)) throw new Error('The address can use only small letters, numbers and dashes.');
-  const m = {};
-  for (const [k, v] of Object.entries(meta || {})) if (/^\w+$/.test(k) && v !== null && v !== undefined && String(v).trim() !== '') m[k] = String(v).trim();
-  if (!m.title) throw new Error('The post needs a title.');
-  if (!m.description) throw new Error('The post needs a short description.');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(m.date || '')) throw new Error('The post needs a date.');
-  for (const k of ['image', 'thumb', 'share']) if (m[k] && !/^(https:\/\/|media\/)/.test(m[k])) throw new Error('A cover picture must be an uploaded picture.');
-  const text = toMarkdown(m, md);
-  const p = parsePost(text, slug);
-  return { text, post: p };
-}
-
 async function savePost(g, slug, body) {
   const { text, post } = cleanPost(slug, body.meta, body.md);
   const exists = body.sha ? null : await getPost(g, slug);
   if (!body.sha && exists) return fail(409, 'A post with this address already exists. Change the address.');
-  const verb = !body.sha ? 'Blog: new post' : String(post.meta.published).toLowerCase() === 'false' ? 'Blog: unpublish' : 'Blog: update';
-  const r = await g.call(`/repos/${g.repo}/contents/${filePath(slug)}`, {
-    method: 'PUT',
-    body: JSON.stringify({ message: `${verb} "${post.meta.title}" (${slug})\n\nSaved in the blog editor at admin.giddys.ca.`, content: b64(text), branch: g.branch, ...(body.sha ? { sha: body.sha } : {}) }),
-  });
+  const off = String(post.meta.published).toLowerCase() === 'false';
+  const verb = !body.sha ? (off ? 'Blog: new draft' : 'Blog: new post') : off ? 'Blog: draft saved' : 'Blog: update';
+  const r = await commitPost(g, slug, text, `${verb} "${post.meta.title}" (${slug})\n\nSaved in the blog editor at admin.giddys.ca.`, body.sha || null);
   if (r.status === 409 || (r.status === 422 && body.sha)) return fail(409, 'This post was changed somewhere else since you opened it. Reload it, then make your change again.');
   if (r.status === 422) return fail(409, 'A post with this address already exists. Change the address.');
   if (r.status !== 200 && r.status !== 201) return fail(502, `GitHub answered ${r.status}, so the post was not saved.`);
@@ -151,7 +113,7 @@ export async function onRequest({ request, env, params }) {
     if (!g.token) return fail(503, 'Publishing is not set up yet: the Pages project needs the BLOG_GITHUB_TOKEN secret.');
     if (what === 'posts' && !slug && method === 'GET') {
       const list = await listPosts(g);
-      return json({ branch: g.branch, posts: list.map((p) => ({ slug: p.slug, title: p.meta.title, date: p.meta.date, time: p.meta.time || '', published: String(p.meta.published ?? 'true') !== 'false', fromEditor: !!p.meta.time })) });
+      return json({ branch: g.branch, posts: list.map((p) => ({ slug: p.slug, title: p.meta.title, date: p.meta.date, time: p.meta.time || '', published: String(p.meta.published ?? 'true') !== 'false', fromEditor: !!p.meta.time, suggestion: !!p.meta.suggestion })) });
     }
     if (what === 'posts' && slug && SLUG.test(slug)) {
       if (method === 'GET') { const p = await getPost(g, slug); return p ? json(p) : fail(404, 'No post at this address.'); }

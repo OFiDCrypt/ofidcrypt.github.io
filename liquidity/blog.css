@@ -60,3 +60,34 @@
 .post-media figcaption { margin-top: 8px; font-size: 14px; color: var(--ink-muted); text-align: center; }
 .post-embed-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #000; }
 .post-embed-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* A draft's note (blog/src/render.mjs isDraft): only preview builds and the editor's Preview show drafts. */
+.post-draft {
+  margin: 0 0 18px; padding: 10px 14px; border-radius: 14px; border: 1px dashed var(--accent);
+  background: var(--surface); color: var(--ink-soft); font-size: 15px;
+}
+.post-draft strong { margin-right: 8px; color: var(--ink); text-transform: uppercase; letter-spacing: .06em; font-size: 13px; }
+.post-drafts { margin: 20px 0 8px; }
+.post-drafts ul { margin: 0; padding-left: 20px; }
+.post-drafts li { margin: 4px 0; }
+
+/* Suggest a post (blog/suggest.html; liquidity/blog-suggest.js draws the form) */
+.suggest { display: grid; gap: 16px; margin: 22px 0; }
+.suggest-card { display: grid; gap: 12px; padding: 18px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); }
+.suggest-card h2 { margin: 0; font-size: 20px; }
+.suggest-card label { display: grid; gap: 6px; font-weight: 700; font-size: 15px; }
+.suggest-card input, .suggest-card textarea, .suggest-card select {
+  width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface-strong); color: var(--ink); font: inherit; font-weight: 400;
+}
+.suggest-card textarea { resize: vertical; min-height: 140px; }
+.suggest-btn { justify-self: start; padding: 11px 20px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.suggest-btn:disabled { opacity: .6; cursor: default; }
+.suggest-link { justify-self: start; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.suggest-muted { color: var(--ink-muted); }
+.suggest-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.suggest-list li { display: grid; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.suggest-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.suggest-note { margin: 0; color: var(--ink-soft); font-style: italic; }
+.suggest-done { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--surface-strong); }
+.suggest-error { margin: 0; color: #ff8a8a; font-weight: 700; }

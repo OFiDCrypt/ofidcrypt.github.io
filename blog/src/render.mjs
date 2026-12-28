@@ -8,7 +8,7 @@
 //   link (optional, https only: a tap on the top picture opens that page),
 //   thumb (smaller card picture), share (the 1200 x 630 JPEG share card shown when the post's link is shared; the
 //   blog editor makes one from each new cover, and media/share/<slug>.jpg for the older posts), gallery (more
-//   pictures, comma separated), source, video, published (false hides it),
+//   pictures, comma separated), source, video, published (false: a draft, kept off the live blog; see isDraft),
 //   brands (whose post it is, for the brand chips on the blog and in the side panel: giddys, ofidcrypt, or both as
 //   "giddys, ofidcrypt"; left out, a post is OFiDCrypt's. Madden, Dec 27: split the blog into OFiDCrypt and Giddy's with tags).
 // Body: paragraphs (every new line is a line break, as on the old blog), "## " heading, "### " subheading,
@@ -24,7 +24,7 @@ import { shareBar, shareJump } from '../../liquidity/share.mjs';
 
 export const SITE = 'https://blog.ofidcrypt.com';
 // Bump when liquidity/docs.css, blog.css, share.css or share.js change, so phones that kept an older copy fetch the new one.
-export const ASSETS_V = '20261227s';   // raised with blog.css's brand chips (Dec 27), so phones fetch the new styles
+export const ASSETS_V = '20261228d';   // raised with blog.css's Draft note and Suggest a post form (Dec 28), so phones fetch the new styles
 const DOCS = 'https://docs.ofidcrypt.com';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -154,6 +154,9 @@ export function parsePost(src, slug) {
 }
 
 export const isPublished = (p) => String(p.meta.published ?? 'true').toLowerCase() !== 'false';
+// A draft: saved with published: false (the editor's Save as draft, an approved suggestion, or an unpublished post). The live blog
+// never shows one; preview builds can (blog/src/build.mjs showDrafts), and the editor's Preview does, both with the Draft note on top.
+export const isDraft = (p) => !isPublished(p);
 
 // ---------- Brands ----------
 // Whose post it is: the brand chips' ids, in this order. A post with no brands line is OFiDCrypt's.
@@ -192,6 +195,7 @@ function sidebar(list, current) {
   }
   return [
     `<a href="./"${current === '' ? ' aria-current="page"' : ''}>All posts</a>`,
+    `<a href="suggest"${current === 'suggest' ? ' aria-current="page"' : ''}>Suggest a post</a>`,
     ...years.flatMap(({ y, items }) => [
       `<p class="side-group">${y}</p>`,
       ...items.map((p) => `<a href="${esc(p.slug)}"${p.slug === current ? ' aria-current="page"' : ''}>${esc(p.meta.title)}</a>`),
@@ -323,7 +327,9 @@ export function postPage(p, n, list) {
   const hero = heroImg ? `<figure class="post-hero${wide ? ' post-hero-wide' : ''}">${heroLink ? `<a href="${esc(heroLink)}" aria-label="Open ${esc(heroLink.replace(/^https:\/\//, '').replace(/\/$/, ''))}">${heroImg}</a>` : heroImg}</figure>` : '';
   const when = stamp(p.meta);
   const gallery = p.gallery.length ? `<div class="post-gallery">${p.gallery.map((g) => `<figure><img src="${esc(g)}" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div>` : '';
-  const main = `      <p class="crumb"><a href="./">Blog</a></p>
+  // A draft's page says so at the top and asks search engines to leave it out (it only exists on preview builds and in the editor).
+  const draftNote = isDraft(p) ? `      <p class="post-draft" role="note"><strong>Draft</strong> Not on the blog yet. Only previews show this page until it is published.</p>\n` : '';
+  const main = `${draftNote}      <p class="crumb"><a href="./">Blog</a></p>
       <h1>${blogInline(p.meta.title)}</h1>
       <div class="post-head-row"><p class="byline"><span class="byline-by">By OFiDCrypt</span><span class="byline-when">${when}</span></p>${shareJump()}</div>
       ${hero}
@@ -336,10 +342,11 @@ ${html}
       <p class="doc-meta">First posted ${when} on the OFiDCrypt blog · Questions: <a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>`;
   const pics = [p.meta.image, p.meta.share].filter(Boolean).map(absUrl);
   const jsonld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.meta.title, description: p.meta.description, datePublished: isoStamp(p.meta), author, publisher: author, mainEntityOfPage: url, url, ...(pics.length ? { image: pics.length > 1 ? pics : pics[0] } : {}) };
-  return { html: shell({ title: `${p.meta.title} | OFiDCrypt Blog`, shareTitle: plainTitle(p.meta.title), description: p.meta.description, url, image: p.meta.image, thumb: p.meta.thumb, share: p.meta.share, published: isoStamp(p.meta), type: 'article', jsonld, current: p.slug, list, main, toc, extraHead: `\n  <meta name="post-rev" content="${rev(p)}">` }), toc };
+  return { html: shell({ title: `${p.meta.title} | OFiDCrypt Blog`, shareTitle: plainTitle(p.meta.title), description: p.meta.description, url, image: p.meta.image, thumb: p.meta.thumb, share: p.meta.share, published: isoStamp(p.meta), type: 'article', jsonld, current: p.slug, list, main, toc, extraHead: `\n  <meta name="post-rev" content="${rev(p)}">${isDraft(p) ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}` }), toc };
 }
 
-export function indexPage(list, exists = () => true) {
+// drafts: the drafts a preview build shows (never on the live blog), listed above the posts with the Draft note.
+export function indexPage(list, exists = () => true, drafts = []) {
   const cards = list.map((p) => {
     const thumb = p.meta.thumb || (p.meta.image ? p.meta.image.replace(/\.webp$/, '-sm.webp') : null);
     const pic = thumb && (p.meta.thumb || exists(thumb))
@@ -349,11 +356,12 @@ export function indexPage(list, exists = () => true) {
   }).join('\n');
   const main = `      <p class="crumb">OFiDCrypt</p>
       <h1>Blog</h1>
-      <p class="lede">News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy's. ${list.length} posts, newest first.</p>
+      <p class="lede">News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy's. ${list.length} posts, newest first. Got an idea for one? <a href="suggest">Suggest a post</a>.</p>
       <div class="brand-chips" role="group" aria-label="Show posts from" hidden>
         <button type="button" data-brand="all" aria-pressed="true">All</button>${BRANDS.map((b) => `<button type="button" data-brand="${b.id}" aria-pressed="false">${esc(b.name)}</button>`).join('')}
       </div>
-      <div class="post-grid">
+${drafts.length ? `      <section class="post-drafts" aria-label="Drafts"><p class="post-draft" role="note"><strong>Drafts</strong> Only previews list these. The live blog doesn't show them.</p>
+        <ul>${drafts.map((d) => `<li><a href="${esc(d.slug)}">${blogInline(d.meta.title)}</a></li>`).join('')}</ul></section>\n` : ''}      <div class="post-grid">
 ${cards}
       </div>
       <script src="/liquidity/blog-brands.js" defer></script>`;
@@ -362,8 +370,28 @@ ${cards}
 }
 
 
+// The Suggest a post page (blog.ofidcrypt.com/suggest; Madden, Dec 27: "Users signed in can suggest content and it will be
+// queued for review by appointed admins"). The page itself is a frame: liquidity/blog-suggest.js signs the visitor in with an
+// email code (the account service, as on the Leaderboard page), sends the idea to the points engine (POST /v1/suggestions), and
+// lists their own ideas. Reviewers see them at admin.giddys.ca/suggestions, where an approved one becomes a draft post.
+export function suggestPage(list) {
+  const main = `      <p class="crumb"><a href="./">Blog</a></p>
+      <h1>Suggest a post</h1>
+      <p class="lede">Have an idea for the blog? A question you'd like answered, a guide, or news from the Giddy's and OFiDCrypt community? Send it here. Our team reads every idea, and the ones we pick become posts.</p>
+      <div id="suggest" class="suggest" aria-live="polite"><p class="suggest-muted">Loading…</p></div>
+      <noscript><p>This page needs JavaScript to sign in and send an idea.</p></noscript>
+      <p class="doc-meta">You need to sign in with your email to send an idea, so we can tell you what happened to it. We keep your idea, your player name and where it stands. Nothing you send is posted as it is: a reviewer writes the post. Questions: <a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>
+      <script src="/assets/js/site/servers.js"></script>
+      <script src="/liquidity/account/sign-in.js"></script>
+      <script src="/liquidity/blog-suggest.js?v=${ASSETS_V}" defer></script>`;
+  const jsonld = { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Suggest a post', url: `${SITE}/suggest`, publisher: author };
+  return shell({ title: 'Suggest a post | OFiDCrypt Blog', description: 'Send an idea for a post on the OFiDCrypt and Giddy\'s blog.', url: `${SITE}/suggest`, image: null, type: 'website', jsonld, current: 'suggest', list, main });
+}
+
 // Every built file of the blog, from the published posts. exists(path) says whether a picture path inside blog/ exists.
-export function site(list, exists = () => true) {
+// drafts (preview builds only): their own pages, with the Draft note, and a short list on the index; they stay out of the
+// sidebar, search, sitemap, feed and latest.json.
+export function site(list, exists = () => true, { drafts = [] } = {}) {
   const files = {};
   const index = [];
   list.forEach((p, n) => {
@@ -371,7 +399,12 @@ export function site(list, exists = () => true) {
     files[p.slug + '.html'] = html;
     index.push({ url: p.slug, title: p.meta.title, group: showDate(p.meta.date), description: p.meta.description, brands: brandsOf(p.meta), headings: toc, text: plainText(p.md) });
   });
-  files['index.html'] = indexPage(list, exists);
+  for (const d of drafts) {
+    const around = sortPosts([...list, d]);
+    files[d.slug + '.html'] = postPage(d, around.indexOf(d), around).html;
+  }
+  files['index.html'] = indexPage(list, exists, drafts);
+  files['suggest.html'] = suggestPage(list);
   files['search-index.json'] = JSON.stringify(index);
   // latest.json: the small list the side panel's Read section shows (liquidity/side-panel/giddys-panel.js): no post text,
   // pictures as full addresses so the Giddy's Shop app can show them too.
