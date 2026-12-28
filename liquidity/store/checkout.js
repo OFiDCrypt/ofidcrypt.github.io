@@ -412,7 +412,8 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
     // The test shop pays from the tester's devnet test tokens, which are few (Madden's wallet: 0.05 test SOL, no test USDC,
     // 1,000 test GIDDY). A payment the wallet can't cover fails in the wallet's own confirm sheet with only "There was an
     // error preparing your transaction" (Dec 27), so the test shop picks a token the wallet can cover, and stops here with
-    // plain words before asking the wallet to sign one it can't.
+    // plain words before asking the wallet to sign one it can't. The live shop stops the same way (Madden, Dec 28: a wallet
+    // with no USDC should just show its zero balance and a plain line, not the wallet's error), but leaves the token as picked.
     const shortOf = (sym) => { const bal = s.balances?.[sym], q = quote(sym); return bal != null && q.est != null && Number(bal) < q.est ? { bal: Number(bal), need: q.est } : null; };
     function coverableToken() {
         if (!shortOf(s.token)) return;
@@ -420,11 +421,14 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         if (ok) { s.token = ok.sym; s.order = null; render(); }
     }
 
-    /** True (with the reason on screen) when the test shop's chosen token is more than the wallet holds */
+    /** True (with the reason on screen) when the chosen token is more than the wallet holds */
     function stopIfShort() {
-        const short = testShop && !isCard() ? shortOf(s.token) : null;
+        const short = !isCard() ? shortOf(s.token) : null;
         if (!short) return false;
-        s.msg = { title: `Not enough test ${bySym[s.token]?.label || s.token}`, text: `Your wallet has ${amount(short.bal)} and this order needs ${amount(short.need)}. Pick another test token, or add more on Solana's devnet.`, tone: 'bad' };
+        const name = bySym[s.token]?.label || s.token;
+        s.msg = testShop
+            ? { title: `Not enough test ${name}`, text: `Your wallet has ${amount(short.bal)} and this order needs ${amount(short.need)}. Pick another test token, or add more on Solana's devnet.`, tone: 'bad' }
+            : { title: `Not enough ${name}`, text: `Your wallet has ${amount(short.bal)} ${name}. Pick another way to pay.`, tone: 'bad' };
         render();
         return true;
     }
