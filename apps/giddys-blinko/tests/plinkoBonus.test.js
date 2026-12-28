@@ -10,9 +10,11 @@ const root = path.join(__dirname, '..');
 ['src/config.js', 'src/plinkoBonus.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 const GB = globalThis.GBlinko;
 
-test('the switch starts off, so no game gets a bonus round until it is turned on', () => {
-  assert.deepEqual(GB.CONFIG.plinkoBonus, { enabled: false, oneIn: 39 });
-  for (let s = 0; s < 2000; s++) assert.equal(GB.PlinkoBonus.roll(s), false);
+test('it is on at launch at 1 in 39 (his "on at launch"), and switched off no game gets a bonus round', () => {
+  assert.deepEqual(GB.CONFIG.plinkoBonus, { enabled: true, oneIn: 39 });
+  const keep = GB.CONFIG.plinkoBonus;
+  try { GB.CONFIG.plinkoBonus = { enabled: false, oneIn: 39 }; for (let s = 0; s < 2000; s++) assert.equal(GB.PlinkoBonus.roll(s), false); }
+  finally { GB.CONFIG.plinkoBonus = keep; }
 });
 
 test('switched on, about 1 game in 39 gets it, and the same round seed always gives the same answer', () => {

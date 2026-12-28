@@ -490,8 +490,8 @@
     // voice: a voice clip played over the reveal (src/giftRevealSound.js, Madden's clip Dec 26); null drops it and keeps the game sounds alone.
     gifts: { reveal: true, voice: 'assets/audio/voice/the-result-is-positive.m4a' },
     // Plinko bonus round after a game (src/plinkoBonus.js, build 119; Tokin Dec 28: "a chance 1 in 39 between every game played"). enabled false
-    // keeps it off until he turns it on. oneIn: the chance after each finished game, from the round's seed. Prizes are shown, nothing is counted.
-    plinkoBonus: { enabled: false, oneIn: 39 },
+    // keeps it off. On at launch (his "on at launch", Dec 28 06:13 UTC). oneIn: the chance after each finished game, from the round's seed. Prizes are shown, nothing is counted.
+    plinkoBonus: { enabled: true, oneIn: 39 },
     engine: { url: 'https://points.giddys.ca', ticketCount: 20, nudgePoints: 1000, accountsUrl: 'https://accounts.ofidcrypt.com', saveOffer: true },
     // Linking with Trip Sheet (src/engineHost.js, core/linkHash.js). tripSheet = where "Link Trip Sheet" opens Trip Sheet with #link=<token>:
     // its web copy (app.trip-sheet.com). A page can't tell whether an app is installed: a phone with a Trip Sheet store app opens the app instead only
