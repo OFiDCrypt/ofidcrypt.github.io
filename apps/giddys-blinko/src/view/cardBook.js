@@ -129,15 +129,19 @@
         GB.ui.coverRect(this.scene, theme.colors.menuDim, 0.97),
         this.text(width / 2, 44, 'Card collection', { fontSize: '30px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 }),
         this.text(width / 2, 80, looks ? head.count : many ? `${pg.name}  \u00b7  ${have} / ${kinds.length} collected` : `${have} / ${kinds.length} collected`, { fontSize: '16px' }),
-        this.text(width / 2, many ? 126 : 108, looks ? head.hint : pg.wallet ? (kinds.some(k => this.returnable(k)) ? 'Originals are rare and drop now and then in rounds. Press and hold a card to return it to the vault.' : 'Originals are rare and drop now and then in rounds. Tap one you own to look closer.')
+        this.text(width / 2, head && head.page ? 148 : many ? 126 : 108, looks ? head.hint : pg.wallet ? (kinds.some(k => this.returnable(k)) ? 'Originals are rare and drop now and then in rounds. Press and hold a card to return it to the vault.' : 'Originals are rare and drop now and then in rounds. Tap one you own to look closer.')
           : many ? 'Cards drop from chests. Swipe for more. Tap one you own to look closer.' : 'Cards drop from chests. Tap one you own to look closer.', { fontSize: '12px', wordWrap: { width: 300 } }),
       ];
-      if (many && this.pages.length > DOTS_MAX) parts.push(this.text(width / 2, 102, `${this.page + 1} / ${this.pages.length}`, { fontSize: '11px', color: '#c8c0dc' }));   // too many pages for dots: a page number
-      else if (many) {   // the page dots, as in the Help guide
-        const dots = GB.ui.dots(this.scene, width / 2, 102, this.pages.length, { radius: 4, gap: 14 });
-        dots.set(this.page);
+      // The dots count the book's sections (build 120, Tokin: "update the emote card page indicator to 1 - 6 instead of 1 - 27"): every
+      // collection is one dot, and all the emote pages share one, numbered on their own line below ("Page 3 of 17").
+      const sections = [...new Set(this.pages.map(p => p.id))], section = sections.indexOf(pg.id);
+      if (many && sections.length > DOTS_MAX) parts.push(this.text(width / 2, 102, `${section + 1} / ${sections.length}`, { fontSize: '11px', color: '#c8c0dc' }));   // too many sections for dots: a number
+      else if (many) {   // the section dots, as in the Help guide
+        const dots = GB.ui.dots(this.scene, width / 2, 102, sections.length, { radius: 4, gap: 14 });
+        dots.set(section);
         parts.push(...dots.parts);
       }
+      if (head && head.page) parts.push(this.text(width / 2, 125, head.page, { fontSize: '15px', fontStyle: 'bold' }));   // the emote pages' own number, clear under the dots
 
       const tiles = {};
       this.clearBadges();

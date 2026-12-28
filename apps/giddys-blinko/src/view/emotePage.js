@@ -41,12 +41,13 @@
     /** Every looks-only card's kind, for the card art loader and the theme check ([] when switched off). */
     kinds() { return (GB.EmotePage.on() ? cfg().kinds : []).concat(GB.EmotePage.boostsOn() ? boostCfg().kinds : []); },
 
-    /** The page's top lines: the count line and the hint under it. */
+    /** The page's top lines: the count line, the page number (emote pages, build 120: Tokin, "add the 1 -17 as page numbers more clearly")
+     *  and the hint under it. */
     header(pg) {
       if (pg.boosts) return { count: `${pg.name}  \u00b7  coming soon`, hint: `The ${pg.kinds.length} boost cards. What they do in a round comes later, and they can't be collected yet. Tap one to look closer.` };
       const e = cfg(), series = String(e.series || 'S1').replace(/^S/, '');
-      return { count: `${pg.name}  \u00b7  Series ${series}  \u00b7  ${pg.part} of ${pg.parts}`,
-        hint: `All ${e.total || 100} Series ${series} cards, coming soon. They can't be collected yet. Swipe for more, tap one to look closer.` };
+      return { count: `${pg.name}  \u00b7  Series ${series}`, page: `Page ${pg.part} of ${pg.parts}`,
+        hint: "Coming soon. Tap a card to look closer." };
     },
 
     /** The line under a tile: rarity and the card's number in the colour of its rarity border, or "Boost" for a boost card. */
