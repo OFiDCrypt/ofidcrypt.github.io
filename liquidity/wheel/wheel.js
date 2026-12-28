@@ -13,7 +13,8 @@
   'use strict';
   if (root.LiquidityWheel) return;
   var SVG = 'http://www.w3.org/2000/svg';
-  var R = 88;   // wedge radius in the 200 x 200 drawing; the still rim covers 87 to 100
+  var R = 88;      // wedge radius in the 200 x 200 drawing; the still rim covers 87 to 100
+  var PLATE = 27;  // the dark plate under the SPIN button (the button's radius is 22)
 
   function cssList(el, name, fallback) {
     var v = getComputedStyle(el).getPropertyValue(name).trim();
@@ -44,7 +45,7 @@
     // ---- the drawing ----
     var svg = node('svg', { viewBox: '-100 -100 200 200', 'aria-hidden': 'true' }, face);
     var defs = node('defs', {}, svg);
-    var g = node('radialGradient', { id: 'lqw-badge', cx: '40%', cy: '30%', r: '75%' }, defs);
+    var g = node('radialGradient', { id: 'lqw-badge', cx: '50%', cy: '50%', r: '60%' }, defs);   // centred: looks the same at every turn
     node('stop', { offset: '0', 'stop-color': '#352a5c' }, g); node('stop', { offset: '1', 'stop-color': badge }, g);
     values.forEach(function (v, i) {
       var a = i * seg, p1 = pt(a - half, R), p2 = pt(a + half, R);
@@ -56,11 +57,11 @@
     node('stop', { offset: '0.15', 'stop-color': '#000', 'stop-opacity': '0.28' }, shade); node('stop', { offset: '0.7', 'stop-color': '#000', 'stop-opacity': '0' }, shade);
     node('circle', { r: R, fill: 'url(#lqw-shade)' }, svg);
     values.forEach(function (v, i) {
-      var b1 = pt(i * seg + half, 17), b2 = pt(i * seg + half, R);
+      var b1 = pt(i * seg + half, PLATE), b2 = pt(i * seg + half, R);
       node('line', { x1: b1[0], y1: b1[1], x2: b2[0], y2: b2[1], stroke: gold, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, svg);
       var pin = pt(i * seg + half, 82);
       node('circle', { cx: pin[0], cy: pin[1], r: 2.6, fill: gold }, svg);
-      node('circle', { cx: pin[0] - 0.7, cy: pin[1] - 0.7, r: 0.9, fill: '#fff6d6' }, svg);
+      node('circle', { cx: pin[0], cy: pin[1], r: 1, fill: '#fff6d6' }, svg);
       var b = node('g', { transform: 'rotate(' + (i * seg) + ') translate(0 -55)' }, svg);
       var star = v === top;
       node('circle', { r: 15.5, fill: 'url(#lqw-badge)', stroke: star ? '#f6d77a' : gold, 'stroke-width': star ? 2.2 : 1.6 }, b);
@@ -69,7 +70,9 @@
       var u = node('text', { y: 8.6, 'text-anchor': 'middle', fill: ink, 'font-size': 4.1, 'font-weight': 800, 'letter-spacing': '0.3' }, b);
       u.textContent = star ? 'TOP' : (opts.unit || 'PTS');
     });
-    node('circle', { r: 17, fill: 'none', stroke: gold, 'stroke-width': 2.4 }, svg);
+    // A plain dark plate round the SPIN button: breathing room between it and the wedges (Madden, Dec 28). It has no
+    // shading of its own, so nothing on it shows the turn; the metal ring is the button's own and stays still.
+    node('circle', { r: PLATE, fill: badge }, svg);
 
     // the pointer: the brand's picture, faded in once loaded (never pops in)
     needle.addEventListener('load', function () { needle.classList.add('is-in'); });
