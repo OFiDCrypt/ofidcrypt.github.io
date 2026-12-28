@@ -1,0 +1,4 @@
+360: first section #emotes; 5/10 pictures loaded, 5 faded in; row scrolls: true; dots: 4; page wider than screen: false
+ok 360
+412: first section #emotes; 10/10 pictures loaded, 10 faded in; row scrolls: true; dots: 4; page wider than screen: false
+ok 412
