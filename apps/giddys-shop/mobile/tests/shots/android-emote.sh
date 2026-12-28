@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# The Blinko tab on a real Android emulator, from the branch's own debug APK (branch-only check, emote-tab-shots.yml; left out at
+# merge). Dark mode; opens the app, goes to the Blinko tab, films its top (the Series 1 emote cards and the silver pack), swipes the
+# emote row, then cuts the film into frames.   bash android-emote.sh <apk> <out folder>
+set -u
+APK="$1"; OUT="$2"; HERE="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p "$OUT"
+adb shell cmd uimode night yes
+adb install -r "$APK"
+adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard 2>/dev/null || true
+for try in 1 2 3; do
+  adb shell am start -W -n ca.giddys.shop/.MainActivity
+  sleep 20
+  adb shell dumpsys activity activities | grep -q "topResumedActivity.*ca.giddys.shop" && break
+  echo "app not in front (try $try)"; adb logcat -d -s AndroidRuntime:E | tail -20
+done
+adb exec-out screencap -p > "$OUT/a0-start.png"
+read -r W H < <(adb shell wm size | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p' | tail -1)
+echo "screen $W x $H"
+find_xy() {
+  adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml 2>&1 | tail -1 >&2
+  adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
+  python3 -I "$HERE/find-node.py" "$OUT/ui.xml" "$1"
+}
+tap() { local xy; xy="$(find_xy "$1")"; [ -z "$xy" ] && xy="$2" && echo "fallback for $1: $xy"; adb shell input tap $xy; echo "tap $1 at $xy"; }
+adb shell screenrecord --time-limit 40 --bit-rate 8000000 /sdcard/rec.mp4 &
+REC=$!
+sleep 1
+tap "Play Blinko" "$((W * 7 / 10)) $((H - H / 22))"   # the lower nav's game button opens the Blinko tab in the app
+sleep 12
+adb exec-out screencap -p > "$OUT/a1-blinko-tab.png"
+sleep 6
+adb exec-out screencap -p > "$OUT/a2-pack-later.png"
+R="$(find_xy "Series 1 Bouncy emote cards, 8 of 100")"
+if [ -n "$R" ]; then set -- $R; adb shell input touchscreen swipe "$(( W * 3 / 4 ))" "$2" "$(( W / 5 ))" "$2" 600; echo "swipe at $R"; else echo "no emote row found"; fi
+sleep 3
+adb exec-out screencap -p > "$OUT/a3-swiped.png"
+adb shell input touchscreen swipe "$((W / 2))" "$((H * 3 / 4))" "$((W / 2))" "$((H / 4))" 700
+sleep 3
+adb exec-out screencap -p > "$OUT/a4-scrolled.png"
+wait $REC
+adb pull /sdcard/rec.mp4 "$OUT/rec.mp4" >/dev/null 2>&1 || true
+if [ -s "$OUT/rec.mp4" ]; then
+  mkdir -p "$OUT/frames"
+  ffmpeg -loglevel error -i "$OUT/rec.mp4" -vf "fps=12,scale=360:-1" "$OUT/frames/f%03d.png"
+  ffmpeg -loglevel error -i "$OUT/rec.mp4" -vf "fps=4,scale=270:-1,tile=6x6" -frames:v 1 "$OUT/a5-sheet.png"
+fi
+adb logcat -d | grep -i "chromium\|console" | tail -40 > "$OUT/console.txt" || true
+ls -la "$OUT" | head -30

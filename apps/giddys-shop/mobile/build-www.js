@@ -224,8 +224,9 @@ fs.writeFileSync(path.join(out, 'points.html'), addWallpaper(addAppTags(points, 
 
 // blinko.html: the Blinko tab (Madden, Dec 27). The lower nav opens it, and only its pinned Play Blinko button starts the game.
 // Its sections come from the website's own Blinko page (giddys.ca/blinko) at every build, so the tab always shows what the site
-// shows. BLINKO_SECTIONS lists them, by id, in the order they appear here: the cards first, then how to play.
-const BLINKO_SECTIONS = ['cards', 'how'];
+// shows. BLINKO_SECTIONS lists them, by id, in the order they appear here: the Series 1 emote cards (Coming soon, with the
+// silver pack) on top (Madden, Dec 28), then the cards, then how to play.
+const BLINKO_SECTIONS = ['emotes', 'cards', 'how'];
 const blinkoHtml = fs.readFileSync(path.join(dist, 'blinko.html'), 'utf8');
 const blinkoSection = (id) => {
   const m = blinkoHtml.match(new RegExp(`<section[^>]*\\bid="${id}"[\\s\\S]*?<\\/section>`));
