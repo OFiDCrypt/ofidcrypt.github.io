@@ -5,7 +5,8 @@
  * deleted account in either shows in both. The session also sets the header's account picture.
  * Signing in lives in the side panel (Madden, Dec 27: "leaderboard is not the primary place to sign in, unless you are a new
  * player"): with no account on this phone, a Sign in with email button above the panel opens the side panel's sign-in.
- * "Link Giddy's Blinko" opens Blinko with a link token (the Blinko app takes https://blinko.giddys.ca/#link=TOKEN).
+ * "Link Giddy's Blinko" opens Blinko with a link token (the Blinko app takes https://blinko.giddys.ca/#link=TOKEN). Once Blinko is on
+ * this account, the panel greys it out as "Blinko linked" (Madden, Dec 27), from the player the session kept and checked at app start.
  */
 (async function (root) {
   'use strict';
@@ -39,6 +40,7 @@
       linkApps: [{
         app: 'blinko',
         name: 'Giddy\u2019s Blinko',
+        short: 'Blinko',   // the greyed button reads "Blinko linked"
         open: (token) => {
           const url = 'https://blinko.giddys.ca/#link=' + encodeURIComponent(token);
           if (browser) browser.open({ url }).catch(() => {}); else root.location.href = url;

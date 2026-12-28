@@ -18,5 +18,6 @@
     client: platform,
     device: platform === 'ios' ? 'iPhone app' : platform === 'android' ? 'Android app' : undefined,
     storage: secure.open([`lq:${APP}:account`]),
+    checkAtStart: true,   // ask the engine once per app start, so Blinko linked (and the rest) is ready before Points opens
   });
 })(window);
