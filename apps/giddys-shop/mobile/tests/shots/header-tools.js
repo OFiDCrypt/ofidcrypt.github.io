@@ -60,7 +60,7 @@ const CART = JSON.stringify([{ id: 1, q: 2 }, { id: 2, q: 1 }]);   // three thin
       ok(h.right <= w - 8 && h.fits, `${w} ${tab}: inside the screen (right edge ${Math.round(h.right)} of ${w})`);
       ok(h.left >= h.brandRight + 8, `${w} ${tab}: clear of the logo at top left (${Math.round(h.brandRight)} -> ${Math.round(h.left)}; name ${h.nameShown ? (h.nameCut ? 'cut short' : 'shown') : 'gives way'})`);
       ok(String(h.count).trim() === '3', `${w} ${tab}: cart shows 3`);
-      if (tab === 'shop') ok(await p.locator('#bubble.is-on').count() === 1, `${w} shop: lower-right floating cart still shows`);
+      if (tab === 'shop') ok(await p.locator('#cartBar.is-on').count() === 1, `${w} shop: cart bar shows`);
       await p.screenshot({ path: `${OUT}/${w}-${tab}-header.png`, clip: { x: 0, y: 0, width: w, height: 130 } });
       await p.screenshot({ path: `${OUT}/${w}-${tab}.png` });
       await ctx.close();
