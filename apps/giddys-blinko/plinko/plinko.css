@@ -37,3 +37,7 @@ html, body { -webkit-tap-highlight-color: transparent; margin: 0; background: va
 .pk-bars.pk-in span { opacity: 1; }
 .pk-sum { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 12px; font-size: 13px; margin-top: 8px; }
 .pk-gap { margin-top: 12px; }
+
+/* Bonus mode (build 119): opened by the game over its home screen; just the board, the balls left and the prizes won */
+.pk-bonus .pk-side .pk-card:not(:first-child), .pk-bonus .pk-title small, .pk-bonus #again { display: none !important; }
+.pk-bonus body, html.pk-bonus { background: transparent; }

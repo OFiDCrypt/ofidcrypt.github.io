@@ -568,6 +568,14 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The odds are drawn along the bottom of the board from the same table the drops use (`T.tierShares`) and, for the Rare cup, the card odds by rarity from the card distribution settings, so the print always matches what is used.
 - How a cup is chosen is unchanged: the table picks the cup first from the round's seed, then the ball is steered there. Where the player taps changes the path, never the odds.
 
+## Plinko bonus round after a game (build 119, switch off)
+
+- Tokin (Dec 28): "I think we should add it and have it come up initially as a chance 1 in 39 between every game played".
+- `src/plinkoBonus.js` is a plug-in. Delete it, its `<script>` line in index.html and `CONFIG.plinkoBonus`, and the game is as before.
+- `CONFIG.plinkoBonus = { enabled: false, oneIn: 39 }`. With it on, each finished game rolls once from the round's seed (`GB.PlinkoBonus.roll`), and a win opens a "Bonus round!" window over the home screen (Play, or the small "Not now" link). Page scrolling is locked while it is open, and the game's keys wait.
+- Play opens the test page as `plinko/index.html?bonus=1&seed=N` in a full-screen frame that fades in. Bonus mode plays one round from that seed, hides the prize table panels and Play again, and tells the game when the last ball lands ("Close" becomes "Done").
+- Nothing is counted or sent. The round seed comes from the points engine for a signed-in player, so later the engine can work out on its own whether a game earned the bonus and which cups the round picks (the table picks each prize from the seed before the ball is steered). No change to `src/sim/` or replays is needed for that.
+
 ## All 100 Bouncy emote cards, the boost cards and a card distribution panel (build 115)
 
 Tokin (Dec 27): "add all of the 100 Cards into the game and just add a switch and control panel to control series distribution", "Build part 1", "And the boost cards". Looks only: nothing drops, counts or reaches the points engine.

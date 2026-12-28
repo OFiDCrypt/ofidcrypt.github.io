@@ -44,6 +44,12 @@
 
   // ---------- round state ----------
   let seed = (Date.now() & 0x7fffffff) || 1, sim, round, toast = null;
+  // Bonus mode (build 119): the game opens this page over its home screen as plinko/index.html?bonus=1&seed=N. One round from that seed,
+  // no side panel, and the game is told when the last ball lands. Still nothing is counted.
+  const qs = new URLSearchParams((globalThis.location && globalThis.location.search) || ''), bonus = qs.get('bonus') === '1';
+  if (bonus && /^\d+$/.test(qs.get('seed') || '')) seed = (+qs.get('seed') & 0x7fffffff) || 1;
+  if (bonus && document.documentElement) document.documentElement.classList.add('pk-bonus');
+  let told = false;
   function newRound() {
     oddsLines = null;
     sim = P.create({ rows: table.rows, seed: seed++ });
@@ -172,7 +178,10 @@
     round.won.push({ cup: b.cup.index + 1, tier, prize });
     toast = { t0: performance.now(), text: prize ? prize.name : 'So close!', icon: prize && prize.icon, color: t.color };
     renderWon();
-    if (!round.left && sim.balls.every(x => x.paid)) $('again').hidden = false;
+    if (!round.left && sim.balls.every(x => x.paid)) {
+      if (!bonus) $('again').hidden = false;
+      else if (!told && globalThis.parent && globalThis.parent !== globalThis) { told = true; globalThis.parent.postMessage({ type: 'blinko-plinko', done: true }, '*'); }
+    }
   }
 
   function renderBalls() { $('balls').textContent = round.left ? `${round.left} ball${round.left === 1 ? '' : 's'} left` : 'No balls left'; }
