@@ -116,6 +116,41 @@
         "img": "stores/giddys/media/token-giddy.webp",
         "decimals": 6,
         "fixedCad": 1
+      },
+      {
+        "sym": "EXPB",
+        "label": "e𝕏PB (devnet)",
+        "name": "Bouncy Ball (Test)",
+        "img": "stores/giddys/media/token-expb.webp",
+        "decimals": 6
+      },
+      {
+        "sym": "CADG",
+        "label": "CADG (devnet)",
+        "name": "GIDDY Gold (Test)",
+        "img": "brands/ofidcrypt/media/token-cadg.webp",
+        "decimals": 6
+      },
+      {
+        "sym": "KIN",
+        "label": "KIN (devnet)",
+        "name": "Kin (Test)",
+        "img": "stores/giddys/media/coin-kin.webp",
+        "decimals": 5
+      },
+      {
+        "sym": "DOBBY",
+        "label": "DOBBY (devnet)",
+        "name": "Dobby (Test)",
+        "img": "stores/giddys/media/coin-dobby.webp",
+        "decimals": 6
+      },
+      {
+        "sym": "ONE",
+        "label": "ONE (devnet)",
+        "name": "ONE KIN (Test)",
+        "img": "stores/giddys/media/coin-one.webp",
+        "decimals": 6
       }
     ]
   }
