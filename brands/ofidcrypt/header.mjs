@@ -69,7 +69,8 @@ export const PAGES = {
   'collectibles.html':  { brand: 'giddys', current: 'https://giddys.ca/collectibles', name: "Giddy's Cards", home: 'https://giddys.ca/collectibles' },
   'redeem.html':        { brand: 'giddys', current: 'https://giddys.ca/redeem.html', name: "Giddy's Gifts", home: 'https://giddys.ca/redeem.html' },
   'cashlinks.html':     { brand: 'giddys', name: "Giddy's Cash Links", home: 'https://giddys.ca/cashlinks.html' },
-  'blinko.html':        { brand: 'giddys', current: 'https://giddys.ca/blinko', name: "Giddy's Blinko", home: 'https://giddys.ca/blinko' },   // the Blinko landing page (giddys.ca/blinko); its Play buttons open the game
+  'blinko.html':        { brand: 'giddys', current: 'https://giddys.ca/blinko', name: "Giddy's Blinko", home: 'https://giddys.ca/blinko' },
+  'wheel.html':         { brand: 'giddys', name: "Giddy's Daily Wheel", home: 'https://giddys.ca/wheel' },   // the Daily Wheel (giddys.ca/wheel, team 1)   // the Blinko landing page (giddys.ca/blinko); its Play buttons open the game
   // www.ofidcrypt.com
   'index.html':                    { brand: 'ofidcrypt', home: '#top', logo: 'brands/ofidcrypt/media/ofidcrypt-logo.webp', menu: OFIDCRYPT_HOME_MENU },
   'pages/about.html':              { brand: 'ofidcrypt', current: '/pages/about.html' },

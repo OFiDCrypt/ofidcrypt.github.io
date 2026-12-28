@@ -31,6 +31,7 @@ export const HOMES = [
   { path: '/redeem', home: 'https://giddys.ca/redeem' },
   { path: '/cashlinks', home: 'https://giddys.ca/cashlinks' },
   { path: '/blinko', home: 'https://giddys.ca/blinko' },                 // Blinko landing page (blinko.html, team 1)
+  { path: '/wheel', home: 'https://giddys.ca/wheel' },                   // Daily Wheel (wheel.html, team 1; added by team 1 on Madden's "Add the line", Dec 28)
   { path: '/shop', home: 'https://shop.giddys.ca/' },                    // Giddy's Shop (shop.html, team 1)
   // The game itself. It stays playable where it is: Trip Sheet frames www.ofidcrypt.com/apps/giddys-blinko/,
   // and a game's saves belong to the address it was played on, so moving players would lose them.
