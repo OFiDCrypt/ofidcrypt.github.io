@@ -560,6 +560,14 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 
 **Build 114 changes (Tokin's feedback on 113):** springier bounces with a slight rebound off every peg, a little slower to build anticipation (a drop now takes about 3 seconds), and much wider sideways movement: each peg sends the ball one to about four half-cups sideways and it often keeps going the same way, so paths sweep across the board (about 50% wider on average). The ball still lands in the cup the table picked.
 
+### Build 118: slower, narrower, fits a phone, odds in small print
+
+- Tokin (Dec 27): "slow the drop down", "reduce the width of sideways travel without gravity", "the bottom is cut off", "Publish the odds in small print along the bottom".
+- Each peg now sends the ball about half a cup to one side with a small rebound (js/physics.js `guide()`), so it falls through the pegs instead of gliding along a row. The page runs 3 physics steps a frame (was 6), so a drop takes a little under 4 seconds.
+- The board is sized by the screen height as well as the width (`--pk-w` in plinko.css, `100dvh`), so the balls-left line shows on a phone.
+- The odds are drawn along the bottom of the board from the same table the drops use (`T.tierShares`) and, for the Rare cup, the card odds by rarity from the card distribution settings, so the print always matches what is used.
+- How a cup is chosen is unchanged: the table picks the cup first from the round's seed, then the ball is steered there. Where the player taps changes the path, never the odds.
+
 ## All 100 Bouncy emote cards, the boost cards and a card distribution panel (build 115)
 
 Tokin (Dec 27): "add all of the 100 Cards into the game and just add a switch and control panel to control series distribution", "Build part 1", "And the boost cards". Looks only: nothing drops, counts or reaches the points engine.

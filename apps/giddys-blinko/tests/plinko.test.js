@@ -102,3 +102,24 @@ test('the page runs: three balls drop, each lands with a prize line, then Play a
     delete globalThis.PlinkoTestPage;
   }
 });
+
+test('118: the ball falls through the pegs with small sideways steps, a little slower, and still lands in its cup', () => {
+  const L = P.layout(12); let span = 0, n = 0, miss = 0;
+  for (let c = 0; c < 13; c++) for (let s = 1; s <= 12; s++) {
+    const sim = P.create({ rows: 12, seed: s * 31 + c }), b = sim.drop(L.dropMin + ((s * 0.618034) % 1) * (L.dropMax - L.dropMin), c);
+    let lo = 1e9, hi = -1e9;
+    while (!b.cup && sim.t < 30) { sim.step(); if (b.y < L.cupTop) { lo = Math.min(lo, b.x); hi = Math.max(hi, b.x); } }
+    n++; span += hi - lo; if (!b.cup || b.cup.index !== c) miss++;
+  }
+  assert.equal(miss, 0, 'every ball lands in the cup the table picked');
+  assert.ok(span / n < 170, `sideways travel stays narrow (average ${Math.round(span / n)}px across a 360px board)`);
+  const app = fs.readFileSync(path.join(__dirname, '../plinko/js/app.js'), 'utf8');
+  assert.match(app, /for \(let i = 0; i < 3; i\+\+\) sim\.step\(\);/, '3 physics steps a frame (was 6)');
+});
+
+test('118: the odds are printed along the bottom from the same table, and the board fits the screen height', () => {
+  const app = fs.readFileSync(path.join(__dirname, '../plinko/js/app.js'), 'utf8'), css = fs.readFileSync(path.join(__dirname, '../plinko/plinko.css'), 'utf8');
+  assert.match(app, /function oddsText\(\) \{\s*const sh = T\.tierShares\(table\)/, 'printed tier odds come from the live table');
+  assert.match(app, /D\.chances\(D\.load\(cardList\), cardList, 'plinko'\)/, 'printed card odds come from the card distribution settings');
+  assert.match(css, /100dvh/, 'the board is sized by the screen height');
+});
