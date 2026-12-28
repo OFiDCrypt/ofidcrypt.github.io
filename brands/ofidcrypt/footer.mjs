@@ -66,6 +66,7 @@ export const PAGES = {
   'cashlinks.html': 'giddys',
   'blinko.html': 'giddys',   // the Blinko landing page (giddys.ca/blinko)
   'leaderboard.html': 'giddys',   // the website's leaderboard (giddys.ca/leaderboard)
+  'wheel.html': 'giddys',   // the Daily Wheel (giddys.ca/wheel)
   'index.html': 'ofidcrypt',
   'pages/about.html': 'ofidcrypt',
   'pages/kinnected.html': 'ofidcrypt',

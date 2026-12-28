@@ -113,7 +113,8 @@ export default defineConfig(({ command }) => {
                             'posts-page2.html',
                             'promote.html',
                             'redeem.html',
-                            'shop.html'
+                            'shop.html',
+                            'wheel.html'
                         ],
                         dest: '.'
                     },

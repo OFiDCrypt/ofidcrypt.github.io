@@ -1,0 +1,61 @@
+/* Liquidity wheel and reel (wheel.js, reel.js). Layout and motion only; colours come from the brand pack's look.css.
+   No shadows on either rim: a turning shadow read as a jolt while spinning (Madden, Dec 28). */
+
+/* ---- the wheel: tilted back a little, the wedges turn under a still rim ---- */
+.lqw { position: relative; perspective: 1100px; padding-top: 8%; }
+.lqw-tilt { position: relative; transform: rotateX(16deg); transform-style: preserve-3d; }
+.lqw-face { position: relative; aspect-ratio: 1; border-radius: 50%; will-change: transform; }
+.lqw-face svg { display: block; width: 100%; height: 100%; }
+.lqw-num { font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", var(--font); }
+.lqw-rim {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle closest-side, transparent 0 86.6%, var(--wheel-gold, #d8a940) 86.8% 88.2%, transparent 88.4%),
+              linear-gradient(170deg, #f2f4f7, #c4c9d1 40%, #aab0ba 70%, #d9dde3);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 0 86.6%, #000 86.9%);
+          mask: radial-gradient(circle closest-side, transparent 0 86.6%, #000 86.9%);
+  box-shadow: 0 3px 0 #9aa0aa;   /* the rim's lower lip, for depth */
+}
+.lqw-sheen { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(ellipse 60% 45% at 32% 22%, rgba(255, 255, 255, .3), transparent 62%); }
+.lqw-hub {
+  position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  background: radial-gradient(circle at 40% 30%, #352a5c, var(--wheel-badge, #140d2a) 72%);
+  box-shadow: inset 0 0 0 .5em var(--wheel-gold, #d8a940), 0 0 0 1px rgba(0, 0, 0, .5);
+  color: var(--wheel-number, #f3c34a); font: 900 clamp(13px, 3.6vw, 20px)/1 ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", var(--font);
+  transition: transform .15s ease;
+}
+.lqw-hub:hover:not(:disabled) { transform: translate(-50%, -50%) scale(1.05); }
+.lqw-hub:active:not(:disabled) { transform: translate(-50%, -50%) scale(.94); }
+.lqw-hub:disabled { cursor: default; }
+.lqw-needle {
+  position: absolute; left: 50%; top: -4%; width: 14%; height: auto; transform-origin: 50% 12%;
+  transform: translate(-50%, 0) rotate(var(--flick, 0deg)); opacity: 0; transition: opacity .35s ease;
+}
+.lqw-needle.is-in { opacity: 1; }
+
+/* ---- the reel: a drum of cards seen from the side ---- */
+.lqr { position: relative; height: 210px; perspective: 520px; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(180deg, #05020c, #1b1236 50%, #05020c); box-shadow: 0 0 0 2px var(--wheel-gold, #d8a940); }
+.lqr-drum { position: absolute; left: 6px; right: 6px; top: 50%; height: 0; transform-style: preserve-3d; will-change: transform; }
+.lqr-card {
+  position: absolute; left: 0; right: 0; top: -33px; height: 66px; border-radius: 10px; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; outline: 1px solid transparent;   /* smooth edges while turning */
+  background: var(--reel-card, #2a2fb8); border: 3px solid var(--rim); color: #fff;
+  display: grid; align-content: center; justify-items: center;
+}
+.lqr-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, .16), transparent 40%); }
+.lqr-card span { font: 800 8px/1 var(--font); letter-spacing: .08em; opacity: .85; }
+.lqr-card b { font: 900 26px/1 ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", var(--font); }
+.lqr-shade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(5,2,12,.9), rgba(5,2,12,.55) 14%, rgba(5,2,12,.18) 28%, rgba(5,2,12,0) 38%, rgba(5,2,12,0) 62%, rgba(5,2,12,.18) 72%, rgba(5,2,12,.55) 86%, rgba(5,2,12,.9)); }
+.lqr-window { position: absolute; left: 0; right: 0; top: 50%; height: 76px; transform: translateY(-50%); pointer-events: none;
+  border-block: 2px solid color-mix(in srgb, var(--wheel-gold, #d8a940) 70%, transparent); transition: box-shadow .3s ease; }
+.lqr.is-hit .lqr-window { box-shadow: 0 0 18px rgba(243, 195, 74, .5), inset 0 0 14px rgba(243, 195, 74, .22); }
+@media (min-width: 900px) {
+  .lqw-hub { font-size: 26px; }
+  .lqr { height: 300px; }
+  .lqr-card { top: -46px; height: 92px; }
+  .lqr-card span { font-size: 10px; }
+  .lqr-card b { font-size: 38px; }
+  .lqr-window { height: 102px; }
+}
+@media (prefers-reduced-motion: reduce) { .lqw-needle, .lqr-window { transition: none; } }
