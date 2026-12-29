@@ -1,0 +1,16 @@
+ok before 320: Points tab fits the width
+ok before 412: Points tab fits the width
+ok after 320: Points tab fits the width
+ok 320: How points work opens
+ok 320: no Sign in with email for a player who already has an account (0)
+ok 320: Play Blinko asks "Open in the Blinko app?"
+info 320: the two choices' sizes [[282,54],[282,54]]
+ok 320: Just this once opens the Blinko app with a link to the shop's account (not linked yet) (https://blinko.giddys.ca/#link=lt_DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD)
+ok 320: Settings shows "Open Blinko in the app: Ask first"
+ok after 412: Points tab fits the width
+ok 412: How points work opens
+ok 412: no Sign in with email for a player who already has an account (0)
+ok 412: Play Blinko asks "Open in the Blinko app?"
+info 412: the two choices' sizes [[374,54],[374,54]]
+ok 412: Just this once opens the Blinko app with a link to the shop's account (not linked yet) (https://blinko.giddys.ca/#link=lt_DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD)
+ok 412: Settings shows "Open Blinko in the app: Ask first"
