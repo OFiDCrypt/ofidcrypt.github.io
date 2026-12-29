@@ -188,7 +188,7 @@
       parts.forEach(p => this.layer.add(p));
       // Each owned card's holographic panel gets the back's light pass, every one on its own beat.
       let n = 0;
-      kinds.forEach((kind, i) => { const t = tiles[kind.id]; if (t) this.strips.push(GB.HoloStrip.attach(this.scene, t, this.layer, { phase: (n++ * 0.37) % 1, y: kind.holoY })); });
+      kinds.forEach((kind, i) => { const t = tiles[kind.id]; if (t) this.strips.push(GB.HoloStrip.attach(this.scene, t, this.layer, { phase: (n++ * 0.37) % 1, panel: GB.HoloStrip.panel(kind) })); });
       this.layer.setY(GB.View.shift()).setVisible(true);
       this.isOpen = true;
       if (late.length) this.lateFaces(pg, late);
@@ -205,7 +205,7 @@
           face.setInteractive({ useHandCursor: true });
           this.onTap(face, () => this.pressCard(face, kind, 1));
           this.layer.add(face);
-          this.strips.push(GB.HoloStrip.attach(this.scene, face, this.layer, { phase: Math.random(), y: kind.holoY }));
+          this.strips.push(GB.HoloStrip.attach(this.scene, face, this.layer, { phase: Math.random(), panel: GB.HoloStrip.panel(kind) }));
           return face;
         });
         GB.ThemeAssets.fadeIn(this.scene, faces);

@@ -578,12 +578,15 @@
   // The emote cards' kinds, built from their rows (number order); boost cards are kinds already. Neither has points: looks only.
   (() => {
     const e = GB.CONFIG.card.emotes, b = GB.CONFIG.card.boosts;
+    // Their holo strip on the 750 x 1050 art (view/holoStrip.js panel): from the badge to just past the Material / Emotion box's rounded left
+    // corners (the box starts at x 444, corner radius 8), inside the strip's hard edge lines (889 to 953), square at the box (Madden, Dec 29)
+    const holo = { x: 152, y: 889, w: 300, h: 65, square: true };
     if (e && e.s1) e.kinds = e.s1.map(([num, rarity, colour, material, emotion, finish]) => {
       const n = String(num).padStart(4, '0');
-      return { id: `emote-${n}`, num, name: `${colour} ${emotion}`, slot: `cardEmote${n}`, series: e.series, rarity, colour, material, emotion, finish, holoY: 888 };
+      return { id: `emote-${n}`, num, name: `${colour} ${emotion}`, slot: `cardEmote${n}`, series: e.series, rarity, colour, material, emotion, finish, holoY: 888, holo };
     });
     ((e && e.kinds) || []).forEach(k => { k.points = 0; k.emote = true; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
-    ((b && b.kinds) || []).forEach(k => { k.points = 0; k.boost = true; k.rarity = 'common'; k.rarityLabel = 'Boost'; });
+    ((b && b.kinds) || []).forEach(k => { k.points = 0; k.boost = true; k.rarity = 'common'; k.rarityLabel = 'Boost'; k.holo = holo; });
   })();
 
   // The theme store's ids. storeId: a tile's id (its own `theme`, else collection/item). The app looks by id and back: 'blinko/legacy' is
