@@ -1,0 +1,31 @@
+# Menu button badge, before (redesign) and after (menu-badge-fix). Pictures-only branch menu-badge-shots: never merge.
+name: Menu badge pictures
+on:
+  push:
+    branches: [menu-badge-shots]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: |
+          git fetch -q --depth=1 origin redesign menu-badge-fix
+          for b in redesign menu-badge-fix; do git worktree add -q /tmp/$b origin/$b; (cd /tmp/$b && npm ci --no-audit --no-fund >/dev/null && npm run build:cloudflare >/tmp/b-$b.log 2>&1 && echo built $b); done
+      - working-directory: /tmp
+        run: npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - run: |
+          (cd /tmp/redesign/dist && python3 -m http.server 8151 >/dev/null 2>&1 &)
+          (cd /tmp/menu-badge-fix/dist && python3 -m http.server 8152 >/dev/null 2>&1 &)
+          sleep 3; export NODE_PATH=/tmp/node_modules
+          node shots/menu-badge.js before http://localhost:8151 /tmp/shots | tee /tmp/r.txt
+          node shots/menu-badge.js after http://localhost:8152 /tmp/shots | tee -a /tmp/r.txt
+      - if: always()
+        run: |
+          B="menu-badge-shots-${GITHUB_SHA::7}-pics"; mkdir -p /tmp/shots && cd /tmp/shots && cp /tmp/r.txt result.txt 2>/dev/null || true
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m pics --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
