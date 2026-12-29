@@ -13,7 +13,7 @@ const say = (s) => { log.push(s); console.log(s); };
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
   for (const [w, h] of [[320, 640], [412, 880]]) {
-    for (const demo of KIND === 'app' ? [false, true] : [false]) {
+    for (const demo of [false, true]) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
       if (KIND === 'app') await ctx.addInitScript(`window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };`);
       if (demo) await ctx.addInitScript(`try { localStorage.setItem('ofid_wallet', JSON.stringify({ address: 'DemoTestWa11et1111111111111111111111111111' })); localStorage.setItem('lq-demo-wallet', 'DemoTestWa11et1111111111111111111111111111'); sessionStorage.setItem('lq-demo-risen', '1'); } catch (e) {}`);
@@ -86,6 +86,8 @@ const say = (s) => { log.push(s); console.log(s); };
       if (S.barTop != null && S.pop) say(`${Math.abs(S.pop.bottom - S.barTop) <= 1 ? 'ok' : 'FAIL'} ${tag}: pop-up stands on the cart bar (${S.pop.bottom} vs ${S.barTop})`);
       if (S.barBottom != null && S.tabsTop != null) say(`${Math.abs(S.barBottom - S.tabsTop) <= 1 ? 'ok' : 'FAIL'} ${tag}: cart bar sits on the lower nav (${S.barBottom} vs ${S.tabsTop})`);
       await wait(2600); await p.screenshot({ path: `${OUT}/${tag}-shop-4-bar.png` });
+      const D = await p.evaluate(() => { const t = document.querySelector('.lq-demo-tab'); return t ? (t.classList.contains('on') ? 'back up' : 'down') : 'none'; });
+      say(`info ${tag} demo tab after the message: ${D}`);
       // A second item: the count goes to 2 and the pop-up rises again from behind the bar
       await p.locator('[data-add]').nth(1).click().catch(() => p.locator('[data-add]').first().click());
       await wait(1000); await p.screenshot({ path: `${OUT}/${tag}-shop-5-second.png` });
