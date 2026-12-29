@@ -3,6 +3,7 @@
    - Drag: the row follows the mouse (even outside the row), then glides to the nearest item, or the next one after a clear
      flick. Snapping stays off until the glide has finished, so it never jumps. The click that ends a drag is swallowed.
    - data-dots: adds a row of dots under the row, one per screenful; the lit dot follows the scroll and a dot glides there.
+     data-dots="items": one dot per item instead, for a row of full-width items (the wallet's money boxes).
    - data-edge-fade: the side that still has more cards fades out (core.css .more-left / .more-right).
    Looks live in core.css ([data-drag-row], .row-dots). Used by the Cards page Originals and the Blinko page card backs. */
 (() => {
@@ -64,10 +65,11 @@
       dots.className = "row-dots";
       row.after(dots);
     }
-    // One dot per screenful. The last screenful can be short; one that is only the gap between cards (a whole number of cards per
-    // screen) gets no dot of its own.
-    const pages = () => (max() === 0 ? 1 : 1 + Math.ceil(max() / row.clientWidth - 0.05));
-    const page = () => (pages() < 2 ? 0 : Math.round((row.scrollLeft / max()) * (pages() - 1)));
+    const perItem = row.dataset.dots === "items";
+    // One dot per screenful (or per item). The last screenful can be short; one that is only the gap between cards (a whole number
+    // of cards per screen) gets no dot of its own (redesign 429722a9, the Blinko page's emote cards).
+    const pages = () => (max() === 0 ? 1 : perItem ? items().length : 1 + Math.ceil(max() / row.clientWidth - 0.05));
+    const page = () => (pages() < 2 ? 0 : perItem ? nearest(row.scrollLeft) : Math.round((row.scrollLeft / max()) * (pages() - 1)));
     const drawDots = () => {
       if (!dots) return;
       const n = pages();
@@ -75,8 +77,8 @@
         dots.replaceChildren(...Array.from({ length: n }, (_, k) => {
           const b = document.createElement("button");
           b.type = "button";
-          b.setAttribute("aria-label", `Show set ${k + 1} of ${n}`);
-          b.addEventListener("click", () => glideTo(nearest((k / Math.max(1, n - 1)) * max())));
+          b.setAttribute("aria-label", perItem ? items()[k]?.getAttribute("aria-label") || `Show ${k + 1} of ${n}` : `Show set ${k + 1} of ${n}`);
+          b.addEventListener("click", () => glideTo(perItem ? k : nearest((k / Math.max(1, n - 1)) * max())));
           return b;
         }));
       }

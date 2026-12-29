@@ -59,8 +59,10 @@
     function show() {
       if (done) return; done = true; obs.disconnect(); clearTimeout(giveUp); clearTimeout(settle);
       if (calm) { wait.remove(); holder.hidden = false; return; }
-      target.classList.add('lq-swap');
+      // The frame's height first, then the swap class: .lq-swap lays both children over each other (position: absolute), so
+      // measured after it the box was 0 px tall and the panel vanished, then grew back (Madden, Dec 27: "it reloads")
       target.style.height = target.offsetHeight + 'px';
+      target.classList.add('lq-swap');
       holder.hidden = false;                               // laid over the frame, see-through to start
       var to = holder.offsetHeight;
       root.requestAnimationFrame(function () { target.classList.add('lq-swap-in'); target.style.height = to + 'px'; });
