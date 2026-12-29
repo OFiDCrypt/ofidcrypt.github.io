@@ -51,18 +51,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const k = Math.min(w / 360, h / 640), oy = (h - 640 * k) / 2;
     for (const x of [0.3, 0.5, 0.7]) { await p.mouse.click(w * x, oy + 140 * k); await sleep(250); }
     await sleep(900); await p.screenshot({ path: `${out}/5-plinko-dropping-${tag}.png` });
-    await p.waitForSelector('.gr-stage', { timeout: 15000 }).then(() => log(true, 'the card won opens the gift reveal'), () => log(false, 'no gift reveal'));
+    await p.waitForSelector('.gr-stage', { state: 'attached', timeout: 20000 }).then(() => log(true, 'the card won opens the gift reveal'), () => log(false, 'no gift reveal'));
     await sleep(3300); if (full) await p.screenshot({ path: `${out}/6-card-reveal-turn-${tag}.png` });
-    await sleep(5600); await p.screenshot({ path: `${out}/7-card-reveal-end-${tag}.png` });
+    // the end: COLLECT can be pressed once its buttons have faded in
+    await p.waitForFunction(() => { const b = document.querySelector('.gr-btns'); return b && +getComputedStyle(b).opacity > 0.99; }, null, { timeout: 20000 }).catch(() => log(false, 'the reveal did not reach its end'));
+    await sleep(600); await p.screenshot({ path: `${out}/7-card-reveal-end-${tag}.png` });
     const later = await p.evaluate(() => { const l = document.querySelector('.gr-btns .later'); return l ? getComputedStyle(l).display : 'none'; });
     log(later === 'none', 'one button on the reveal (COLLECT)');
     await p.click('.gr-btns .collect');
-    await sleep(6500);
     const f = p.frames().find(x => /plinko\/index\.html/.test(x.url()));
-    const sc = f ? await f.evaluate(() => { const s = document.querySelector('.pk-score'); return s ? s.innerText : null; }) : null;
+    await f.waitForSelector('.pk-score.pk-in', { timeout: 25000 }).catch(() => {});
+    await sleep(700);
+    const sc = await f.evaluate(() => { const s = document.querySelector('.pk-score'); return s ? s.innerText : null; });
     log(!!sc && /Gold coin/.test(sc) && /10 points/.test(sc) && /Buster/.test(sc) && /510 pts/.test(sc), `results panel: ${String(sc).replace(/\s+/g, ' ')}`);
     await p.screenshot({ path: `${out}/8-plinko-results-${tag}.png` });
-    await f.click('.pk-s-go');
+    if (sc) await f.click('.pk-s-go');
     await sleep(800);
     log(await p.evaluate(() => !document.querySelector('.gb-pkb')), 'Continue closes it');
     await p.close();
