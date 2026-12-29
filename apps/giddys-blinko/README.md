@@ -568,6 +568,19 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The odds are drawn along the bottom of the board from the same table the drops use (`T.tierShares`) and, for the Rare cup, the card odds by rarity from the card distribution settings, so the print always matches what is used.
 - How a cup is chosen is unchanged: the table picks the cup first from the round's seed, then the ball is steered there. Where the player taps changes the path, never the odds.
 
+## Card book: the Series 1 emote preview cards open face up, and a switch for going live (build 124)
+
+- Madden (Dec 29): the emote cards "appear face down and glitch face up before the initial tap on flip ... They are supposed to be face up for the preview. When live, they would be placeholders like uncollected cards." Go-ahead: "Put all completed live".
+- Cause: a looks-only tile drew the card back until its half-size picture loaded, then faded the face in. Now a tile still loading is a blank face edged in its rarity colour (`GB.EmotePage.blankFace`), never the back, and the pages either side are fetched ahead (`GB.EmotePage.warm`).
+- `CONFIG.card.emotes.live` (false): when true the emote pages show like any collection, each card not found yet; the boost page stays a preview. `GB.EmotePage.seriesLive()` is the one place that reads it, so the admin panel's series switch (engine GET /v1/series, not live yet) can feed it later, falling back to this flag.
+
+## Big card view: the emote and boost cards' shine reaches the Material / Emotion box (build 123)
+
+- Madden (Dec 29): in the big view, tilted, a hard rectangle stopped short of the box; only the box's border should be the hard colour. "Put the shine fix in."
+- The card art was right. The tilt shine (`cardTilt.shine`) and the strip's light pass (`HoloStrip`) used the hero cards' panel (x 152 to 428), which on the emote and boost cards ends 16 px before the box.
+- `GB.HoloStrip.panel(kind)` is now the one place for a card's panel, and a kind's own `holo` overrides it. The emote and boost cards get `{ x 152, y 889, w 300, h 65, square }`: into the box's rounded left corners, inside the strip's hard edge lines. Hero, challenger and Originals cards are unchanged.
+- `giftReveal.js` still has its own copy of the hero panel (emote cards can't be gifted yet); point it at `GB.HoloStrip.panel` when they can.
+
 ## Card book: section dots, a clear emote page number and the Plinko test switch (build 120)
 
 - Tokin (Dec 28): "update the emote card page indicator to 1 - 6 instead of 1 - 27 and add the 1 -17 as page numbers more clearly".
@@ -615,3 +628,7 @@ Tokin's "Yes" (Dec 26) to the four offline suggestions from build 88. On top of 
 ## Return to vault from a phone's own browser (build 121)
 
 Phantom retired its signAndSendTransaction deeplink, so `src/walletDeeplink.js` now asks the wallet app to sign only (`signTransaction`, base `https://phantom.com/ul/v1/`) and sends what it signed to the points engine (`POST /v1/me/awards/:id/send`), which checks it is this card's return signed by the holder and sends it on devnet. A wallet error code is shown (`resumeDeeplink`), and a wallet answer that lands in a different browser than the one that started the link says so (`strayDeeplink`): Phantom opens its https return address in the phone's default browser. Inside a wallet's own browser Wallet Standard is used, unchanged.
+
+## Golden Giddy's rounded corners (build 122)
+
+Every game card front is round-cornered through its picture's alpha (the shared outline of the hero Giddy master). Golden Giddy's pictures had lost it: the full front had solid gold corners and the half-size copy in `assets/cards/small/` had no alpha, so the card book (half-size) and the card viewer (full) drew it square. `tools/originals-outline.py` gives the Originals' fronts the shared outline and remakes their half-size copies with the same filter as `tools/card-fronts-small.py`; `tests/cardOutline.test.js` fails if any card front, either size, is saved without alpha. Add a new Original to `ORIGINALS` in the tool and run it once.
