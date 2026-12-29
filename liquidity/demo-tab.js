@@ -6,6 +6,8 @@
  * trip-sheet app-source/keypad.css; the same shape, sizes and timing here).
  *
  *   LiquidityDemoTab.set(on)   the wallet page says so once it knows the wallet's network (liquidity/wallet/network.js)
+ *   LiquidityDemoTab.makeRoom(away)   another message takes this spot for a moment (liquidity/nav-pop.js, Madden, Dec 29): true
+ *                              slides the tab down behind the lower nav, false brings it back; Demo mode itself doesn't change
  * The answer is kept in this browser with the wallet's address (localStorage), so every other page (shop, Points, Blinko) shows the
  * tab in its first frame without asking the server, and only while that same wallet is connected (the wallet module's saved wallet,
  * assets/js/wallet/ofid-wallet.js). It rises once per session (sessionStorage); after that it is simply there (the app's page turn
@@ -63,5 +65,12 @@
   addEventListener("ofid-wallet:change", () => show(demoNow()));                  // a disconnect takes it down (ofid-wallet.js)
   addEventListener("storage", (ev) => { if (ev.key === KEY || ev.key === "ofid_wallet" || ev.key === null) show(demoNow()); });
 
-  window.LiquidityDemoTab = Object.freeze({ set });
+  // The tab steps down behind the lower nav while another message uses its spot, then comes back (nav-pop.js)
+  function makeRoom(away) {
+    if (!tab || !demoNow()) return;
+    tab.classList.remove("is-still");
+    tab.classList.toggle("on", !away);
+  }
+
+  window.LiquidityDemoTab = Object.freeze({ set, makeRoom });
 })();
