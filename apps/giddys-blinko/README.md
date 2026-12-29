@@ -568,7 +568,7 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The odds are drawn along the bottom of the board from the same table the drops use (`T.tierShares`) and, for the Rare cup, the card odds by rarity from the card distribution settings, so the print always matches what is used.
 - How a cup is chosen is unchanged: the table picks the cup first from the round's seed, then the ball is steered there. Where the player taps changes the path, never the odds.
 
-## Big card view: the emote and boost cards' shine reaches the Material / Emotion box (build 122)
+## Big card view: the emote and boost cards' shine reaches the Material / Emotion box (build 123)
 
 - Madden (Dec 29): in the big view, tilted, a hard rectangle stopped short of the box; only the box's border should be the hard colour. "Put the shine fix in."
 - The card art was right. The tilt shine (`cardTilt.shine`) and the strip's light pass (`HoloStrip`) used the hero cards' panel (x 152 to 428), which on the emote and boost cards ends 16 px before the box.
