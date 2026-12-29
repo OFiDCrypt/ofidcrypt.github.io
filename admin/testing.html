@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Testing • Admin</title>
+  <!-- admin.giddys.ca/testing (Madden, Dec 29): everything only testers see, in four sub-menus: Testers, Test drops, Test tokens and
+       shop, Cards and series. Each section says whether it is Demo (test network, test tokens) or Live (real cards, real players).
+       Behind Cloudflare Access; functions/admin/api/testing checks the sign-in again and is the only way to the engine's Testing routes.
+       Script: admin/testing.js. Styles: the Testing part of admin/admin.css. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="https://giddys.ca/">Giddy's</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Testing</p>
+      <h1>Testing</h1>
+      <p>Who tests, and every test switch, in one place. Demo parts use the test network and test tokens only. Live parts reach real players.</p>
+      <div id="mode" class="admin-mode" role="note"></div>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <!-- The sub-menu. Each button shows one panel below; the address keeps it (#testers, #drops, #tokens, #cards). -->
+    <nav class="admin-tabs" role="tablist" aria-label="Testing">
+      <button role="tab" data-tab="testers" aria-selected="true">Testers</button>
+      <button role="tab" data-tab="drops">Game tests</button>
+      <button role="tab" data-tab="tokens">Tokens and shop</button>
+      <button role="tab" data-tab="cards">Cards and series</button>
+    </nav>
+
+    <!-- Testers -->
+    <div class="admin-tabpanel" data-panel="testers" role="tabpanel">
+      <section class="admin-card">
+        <div class="admin-card-head"><h2>Testers</h2><span class="admin-tag admin-tag-demo">Demo</span></div>
+        <p class="admin-sub">The one list. You're built in and follow your account if its id changes. Add or remove anyone else here.</p>
+        <div id="testers" class="admin-testers"></div>
+        <form id="addTester" class="admin-row admin-add">
+          <input id="newId" class="admin-input" placeholder="Name or player ID, e.g. tiff" autocomplete="off" spellcheck="false">
+          <button class="btn" type="submit">Add tester</button>
+        </form>
+      </section>
+      <section class="admin-card" id="railwayCard" hidden>
+        <h2>Old Railway list</h2>
+        <p class="admin-sub" id="railwayText"></p>
+        <button class="btn" id="importRailway" type="button">Copy into this list</button>
+      </section>
+      <section class="admin-card admin-card-quiet">
+        <div class="admin-card-head"><h2>Demo mode wallets</h2><span class="admin-tag admin-tag-demo">Demo</span></div>
+        <p class="admin-sub">Wallets that see the Demo checkout and devnet tokens in the shop. <a href="/testers">Edit on Testers</a>.</p>
+        <p id="demoWallets" class="admin-from"></p>
+      </section>
+    </div>
+
+    <!-- Game tests: test card drops and game features (Plinko bonus round, world builder) -->
+    <div class="admin-tabpanel" data-panel="drops" role="tabpanel" hidden>
+      <section class="admin-card">
+        <div class="admin-card-head"><h2>Test card drops in Blinko</h2><span class="admin-tag admin-tag-demo">Demo</span></div>
+        <p class="admin-sub">Testers find numbered test copies in counted rounds. Test network only: the real card's odds never change here.</p>
+        <label class="admin-toggle"><input type="checkbox" id="dropsOn"><span class="admin-switch"></span><span id="dropsLabel">Test drops on</span></label>
+        <div class="admin-row">
+          <label for="oneIn">Once in</label>
+          <input id="oneIn" type="number" min="1" max="1000" inputmode="numeric" class="admin-input admin-input-sm">
+          <span>rounds</span>
+        </div>
+        <div class="admin-row">
+          <label for="holdMax">Each tester holds up to</label>
+          <input id="holdMax" type="number" min="1" max="10" inputmode="numeric" class="admin-input admin-input-sm">
+          <span>test copies</span>
+        </div>
+        <button class="btn" id="saveDrops" type="button">Save drops</button>
+        <p class="admin-from" id="dropsFrom"></p>
+      </section>
+      <section class="admin-card">
+        <div class="admin-card-head"><h2>Game features</h2><span class="admin-tag admin-tag-demo">Demo</span></div>
+        <p class="admin-sub">Off, testers only, or everyone. Testers are the people on the Testers list. Test links open each one straight away.</p>
+        <div id="features" class="admin-series"></div>
+        <p class="admin-from">Blinko reads these switches once its next build is wired to them. Until then the test links always work.</p>
+      </section>
+    </div>
+
+    <!-- Tokens and shop -->
+    <div class="admin-tabpanel" data-panel="tokens" role="tabpanel" hidden>
+      <section class="admin-card">
+        <div class="admin-card-head"><h2>Test token faucet</h2><span class="admin-tag admin-tag-demo">Demo</span></div>
+        <p class="admin-sub">How many test tokens one pull from the faucet gives. Devnet only, no money value. Up to 10 times the usual amount.</p>
+        <div id="faucet" class="admin-faucet"></div>
+        <button class="btn" id="saveFaucet" type="button">Save amounts</button>
+      </section>
+      <section class="admin-card admin-card-quiet">
+        <div class="admin-card-head"><h2>Test shop</h2><span class="admin-tag admin-tag-demo">Demo</span></div>
+        <p class="admin-sub">The app's test shop switch and its test products, in CAD, with sandbox cards and devnet tokens. <a href="/test-shop">Open Test shop</a>.</p>
+      </section>
+    </div>
+
+    <!-- Cards and series -->
+    <div class="admin-tabpanel" data-panel="cards" role="tabpanel" hidden>
+      <section class="admin-card">
+        <div class="admin-card-head"><h2>Card series</h2><span class="admin-tag admin-tag-live">Live</span></div>
+        <p class="admin-sub">Preview shows the cards face up as Coming soon. Live shows them to every player as cards still to find. Hidden shows nothing.</p>
+        <div id="series" class="admin-series"></div>
+      </section>
+      <section class="admin-card">
+        <h2>NFT cards</h2>
+        <p class="admin-sub">What each NFT card is today.</p>
+        <div id="nft" class="admin-nft"></div>
+      </section>
+    </div>
+
+    <section class="admin-card">
+      <h2>Change log</h2>
+      <ol id="audit" class="admin-audit"></ol>
+    </section>
+  </main>
+
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Save this change?</h3>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/player-picker.js"></script>
+  <script src="/admin/testing.js"></script>
+</body>
+</html>

@@ -47,5 +47,27 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
+  /**
+   * The Demo / Live mark beside the page title on every admin page (Madden, Dec 29: "better differentiation between demo and live"):
+   * Demo while NFT awards run on the test network, Live once they run on the main network, Off otherwise. Tapping it opens Testing.
+   * The Testing page draws its own fuller line, so it skips this one.
+   */
+  async function modeMark() {
+    const h1 = document.querySelector('.admin-head h1');
+    if (!h1 || $('mode')) return;
+    try {
+      const res = await fetch('/admin/api/testing', { credentials: 'same-origin' });
+      if (!res.ok) return;
+      const m = (await res.json()).mode || {};
+      const kind = m.live ? 'live' : m.demo ? 'demo' : 'off';
+      const a = document.createElement('a');
+      a.href = '/testing'; a.className = `admin-modepill is-${kind}`;
+      a.textContent = kind === 'live' ? 'Live' : kind === 'demo' ? 'Demo' : 'Awards off';
+      a.title = kind === 'live' ? 'NFT awards run on the main network' : kind === 'demo' ? 'NFT awards run on the test network' : 'NFT awards are off';
+      h1.append(' ', a);
+    } catch { /* no mark when the engine doesn't answer */ }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', modeMark); else modeMark();
+
   window.Admin = { $, esc, status, api, confirmChange, ago, download };
 })();

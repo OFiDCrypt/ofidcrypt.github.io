@@ -27,7 +27,8 @@
   <link rel="apple-touch-icon" href="/brands/ofidcrypt/media/giddys-apple-touch-icon.png">
   <link rel="manifest" href="/giddys/site.webmanifest">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
-  <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-27c">
+  <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-29a">
+  <link rel="stylesheet" href="/liquidity/address-check/address-check.css?v=2026-12-28a">
   <style>
     /* Tokens page only. Layout pieces the Liquidity core doesn't have yet; colours come from the brand pack,
        plus one tint per token (blue-magenta for e𝕏PB, silver-violet for GIDDY, gold for CADG). */
@@ -52,7 +53,7 @@
     }
     .panel-head { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; align-items: center; }
     .panel-head img { width: 84px; height: 84px; filter: drop-shadow(0 10px 24px var(--tint-a)); }
-    .panel-head .badge { color: var(--tone); }
+    .panel-head .badge { color: var(--tone); } /* a plain label outlined in each token's colour; status plates (core.css .badge-soon/-live) aren't used here */
     .panel-head h2 { font-size: clamp(30px, 8vw, 46px); margin-top: 8px; }
     .panel-head .sub { color: var(--tone); font-weight: 600; margin-top: 4px; }
     .lede-lg { font-size: 18px; color: var(--ink); max-width: 640px; }
@@ -129,6 +130,10 @@
       /* Wide screens have room beside the picture, so the details start open there */
       .more[open] > summary { display: none; }
     }
+    /* Check an address (liquidity/address-check/): the panel and its shield icon here; the form's looks are in address-check.css */
+    .t-check { --tint-a: rgba(94, 234, 212, 0.14); --tint-b: rgba(139, 92, 246, 0.2); --tone: #5eead4; }
+    .t-check .panel-head { grid-template-columns: 56px minmax(0, 1fr); }
+    @media (min-width: 900px) { .t-check .panel-head { grid-template-columns: 56px minmax(0, 1fr); } }
     /* For developers: Devnet test tokens. Closed by default on every screen; the TEST mark sits on every test logo and name
        so a screenshot can't pass for the real token. Reuses .panel, .stats, .rows, .address, .links and the .more summary. */
     .t-dev { --tint-a: rgba(148, 163, 184, 0.16); --tint-b: rgba(167, 139, 250, 0.18); --tone: #c4b5fd; }
@@ -147,12 +152,19 @@
     .tt-logo { position: relative; width: 56px; height: 56px; }
     .tt-logo img { width: 56px; height: 56px; filter: grayscale(0.55) opacity(0.85); }
     .tt-logo .test-mark { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); font-size: 10px; padding: 1px 6px; }
+    /* The test swap wallet's icon, drawn where the test tokens have a logo; the TEST mark sits on it the same way */
+    .tt-wallet { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--surface-strong); border: 1px solid var(--line); color: var(--tone); }
+    .tt-wallet svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .tt-head h3 { font-size: 17px; color: var(--ink); }
     .tt-head p { font-size: 14px; color: var(--ink-muted); }
     .tt .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tt .stats dd { font-size: 15px; }
     .tt .address { min-height: 0; font-size: 13px; }
     .tt .links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* The address box and the buttons under it: the same 10 px gap on every screen (it was only set on wide screens),
+       and a lone button (the test swap wallet's Solscan) runs the full width of the box above it */
+    .tt-addr { display: grid; gap: 10px; }
+    .tt .links .btn:only-child { grid-column: 1 / -1; }
     .faucet { display: grid; gap: 14px; padding: 18px; border-radius: 18px; background: var(--surface-strong); border: 1px solid var(--line); }
     .faucet h3 { font-size: 20px; color: var(--ink); }
     .faucet label { font-size: 15px; font-weight: 600; color: var(--ink-muted); }
@@ -176,7 +188,7 @@
       .tt { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; }
       .tt-head { grid-column: 1; }
       .tt .stats { grid-column: 1; }
-      .tt-addr { grid-column: 2; grid-row: 1 / span 2; display: grid; gap: 10px; }
+      .tt-addr { grid-column: 2; grid-row: 1 / span 2; }
       .faucet { position: sticky; top: 88px; }
     }
   </style>
@@ -260,7 +272,7 @@
           <header class="panel-head">
             <img src="/brands/ofidcrypt/media/token-expb-480.webp" alt="Bouncy Ball (EXPB) logo" width="150" height="150" loading="lazy">
             <div>
-              <span class="badge badge-live">Dynamic growth token</span>
+              <span class="badge">Dynamic growth token</span>
               <h2>Bouncy Ball</h2>
               <p class="sub">e𝕏PB</p>
             </div>
@@ -323,7 +335,7 @@
           <header class="panel-head">
             <img src="/brands/ofidcrypt/media/token-giddy-480.webp" alt="GIDDY Dollar coin" width="150" height="150" loading="lazy">
             <div>
-              <span class="badge badge-live">Our digital dollar</span>
+              <span class="badge">Our digital dollar</span>
               <h2>GIDDY</h2>
               <p class="sub">The GIDDY Dollar</p>
             </div>
@@ -385,7 +397,7 @@
           <header class="panel-head">
             <img src="/brands/ofidcrypt/media/token-cadg-480.webp" alt="GIDDY Gold coin" width="150" height="150" loading="lazy">
             <div>
-              <span class="badge badge-soon">Partner token</span>
+              <span class="badge">Partner token</span>
               <h2>CADG</h2>
               <p class="sub">GIDDY Gold</p>
             </div>
@@ -442,6 +454,30 @@
         </article>
       </div>
     </section>
+    <!-- Check an address: is this wallet or contract really ours? (liquidity/address-check/, from the old site's "Validate Address") -->
+    <section class="section t-check" id="check-address">
+      <div class="wrap">
+        <article class="panel reveal">
+          <header class="panel-head">
+            <span class="dev-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3z"/><path d="m8.8 12.2 2.3 2.3 4.3-4.6"/></svg></span>
+            <div>
+              <span class="badge">Stay safe</span>
+              <h2>Check an address</h2>
+              <p class="sub">Is this wallet or contract really ours?</p>
+            </div>
+          </header>
+          <p class="lede-lg">Before you send anything to Giddy's or OFiDCrypt, paste the address here. It checks our wallets and token contracts, and nothing you paste leaves your device.</p>
+          <form class="addr-check" id="addr-check" novalidate>
+            <label for="addr-check-input">Solana address or contract</label>
+            <div class="addr-check-row">
+              <input id="addr-check-input" data-check-input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste an address">
+              <button class="btn btn-primary" type="submit">Check</button>
+            </div>
+            <p class="addr-check-msg" data-check-msg aria-live="polite" hidden></p>
+          </form>
+        </article>
+      </div>
+    </section>
     <section class="section t-dev" id="developers">
       <div class="wrap">
         <article class="panel">
@@ -461,7 +497,7 @@
               <div class="tt">
                 <div class="tt-head">
                   <div class="tt-logo"><img src="/brands/ofidcrypt/media/token-giddy-480.webp" alt="" width="56" height="56" loading="lazy"><span class="test-mark">TEST</span></div>
-                  <div><h3>GIDDY Dollar (Test) <span class="test-mark">TEST</span></h3><p>tGIDDY on Solana Devnet</p></div>
+                  <div><h3>GIDDY Dollar (Test)</h3><p>tGIDDY on Solana Devnet</p></div>
                 </div>
                 <dl class="stats">
                   <div class="hi"><dt>Test value</dt><dd>1 CAD</dd></div>
@@ -485,7 +521,7 @@
               <div class="tt">
                 <div class="tt-head">
                   <div class="tt-logo"><img src="/brands/ofidcrypt/media/token-cadg-480.webp" alt="" width="56" height="56" loading="lazy"><span class="test-mark">TEST</span></div>
-                  <div><h3>GIDDY Gold (Test) <span class="test-mark">TEST</span></h3><p>tCADG on Solana Devnet</p></div>
+                  <div><h3>GIDDY Gold (Test)</h3><p>tCADG on Solana Devnet</p></div>
                 </div>
                 <dl class="stats">
                   <div class="hi"><dt>Test value</dt><dd>1 CAD</dd></div>
@@ -509,7 +545,7 @@
               <div class="tt">
                 <div class="tt-head">
                   <div class="tt-logo"><img src="/brands/ofidcrypt/media/token-expb-480.webp" alt="" width="56" height="56" loading="lazy"><span class="test-mark">TEST</span></div>
-                  <div><h3>Bouncy Ball (Test) <span class="test-mark">TEST</span></h3><p>tEXPB on Solana Devnet</p></div>
+                  <div><h3>Bouncy Ball (Test)</h3><p>tEXPB on Solana Devnet</p></div>
                 </div>
                 <dl class="stats">
                   <div class="hi"><dt>Test value</dt><dd>0.00003 CAD</dd></div>
@@ -527,6 +563,30 @@
                   <div class="links">
                     <a class="btn" href="https://solscan.io/token/Ah3GpxM3DB37ByJ9G6BYC3GET63yna4zxSdT3QpZKDzb?cluster=devnet">Solscan (Devnet)</a>
                     <a class="btn" href="https://points.giddys.ca/v1/token-meta/expb.json">Metadata</a>
+                  </div>
+                </div>
+              </div>
+              <!-- The Devnet test swap wallet (giddy-key-swaps testSwap): pays out Demo mode test swaps. Also in liquidity/address-check/trusted-addresses.js -->
+              <div class="tt">
+                <div class="tt-head">
+                  <div class="tt-logo"><span class="tt-wallet" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a1 1 0 0 1 1 1v2"/><path d="M4 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-3"/><path d="M20 10h-4a2 2 0 0 0 0 4h4a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5z"/></svg></span><span class="test-mark">TEST</span></div>
+                  <div><h3>Test swap wallet</h3><p>Pays out Demo mode swaps on Solana Devnet</p></div>
+                </div>
+                <dl class="stats">
+                  <div class="hi"><dt>Holds</dt><dd>tSOL, tUSDC</dd></div>
+                  <div><dt>Network</dt><dd>Devnet</dd></div>
+                </dl>
+                <div class="tt-addr">
+                  <div>
+                    <div class="ca-label">
+                      <h3 class="ca-h" id="ca-twallet-label">Devnet wallet address</h3>
+                      <button class="ca-icon" type="button" data-copy="ca-twallet" aria-label="Copy devnet wallet address" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
+                      <span class="ca-note" data-note="ca-twallet" aria-live="polite"></span>
+                    </div>
+                    <button class="address" type="button" data-copy="ca-twallet" aria-describedby="ca-twallet-label" title="Tap to copy"><code id="ca-twallet">8rpGe7n2ua9jBRKMnrYWwkUGXedazosH1HXZ2JXmeTLx</code></button>
+                  </div>
+                  <div class="links">
+                    <a class="btn" href="https://solscan.io/account/8rpGe7n2ua9jBRKMnrYWwkUGXedazosH1HXZ2JXmeTLx?cluster=devnet">Solscan (Devnet)</a>
                   </div>
                 </div>
               </div>
@@ -645,6 +705,11 @@
         if (el) { history.replaceState(null, "", "#" + id); el.scrollIntoView(); }
       }
     }
+  </script>
+  <script type="module">
+    /* Tokens page only: Check an address (liquidity/address-check/address-check.js, the list is in trusted-addresses.js). */
+    import { mountAddressCheck } from "/liquidity/address-check/address-check.js?v=2026-12-28a";
+    mountAddressCheck(document.getElementById("addr-check"));
   </script>
   <script type="module">
     /* Tokens page only: the Devnet test token faucet (liquidity/faucet/faucet.js, the points engine's /v1/faucet). Google's box

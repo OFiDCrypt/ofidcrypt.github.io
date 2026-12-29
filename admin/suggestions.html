@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Blog suggestions • Admin</title>
+  <!-- admin.giddys.ca/suggestions: the review queue for blog post ideas (Madden, Dec 27: "Users signed in can suggest content and it
+       will be queued for review by appointed admins"). Readers send ideas from the blog's Suggest a post page (blog/suggest.html,
+       liquidity/blog-suggest.js) to the points engine (src/blogSuggestions.js); this page reads and decides them through
+       functions/admin/api/suggestions. Approve saves a draft post (published: false) for the blog editor; nothing is published here.
+       Who can open it: everyone the admin site lets in, or only the emails in BLOG_REVIEWERS when that Pages setting is set. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <style>
+    /* This page only: one card per idea, the reader's text kept as they wrote it (white-space), and the approve form under it. */
+    .sg-list { display: grid; gap: 14px; }
+    .sg-item { display: grid; gap: 10px; }
+    .sg-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; }
+    .sg-title { font-size: 18px; margin: 0; }
+    .sg-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; color: var(--ink-soft); }
+    .sg-link { overflow-wrap: anywhere; font-size: 14px; }
+    .sg-form { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .sg-form textarea { min-height: 160px; font-family: inherit; font-size: 15px; }
+    .sg-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="/blog">Blog editor</a>
+        <a href="https://blog.ofidcrypt.com/suggest">Suggest page</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Blog suggestions</p>
+      <h1>Blog suggestions</h1>
+      <p>Post ideas from readers who signed in on the blog's Suggest a post page. <strong>Make a draft</strong> saves the idea as a draft post (you can change the title and text first), which you then finish and publish in the <a href="/blog">blog editor</a>. <strong>Say no</strong> lets the reader see your note. Nothing here goes on the blog.</p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <section class="admin-card">
+      <div class="admin-chips" id="views" role="radiogroup" aria-label="Show">
+        <label class="admin-chip"><input type="radio" name="show" value="pending" checked><span>Waiting</span></label>
+        <label class="admin-chip"><input type="radio" name="show" value="approved"><span>Made into drafts</span></label>
+        <label class="admin-chip"><input type="radio" name="show" value="rejected"><span>Said no</span></label>
+        <label class="admin-chip"><input type="radio" name="show" value="all"><span>All</span></label>
+      </div>
+      <div class="sg-list" id="list"></div>
+    </section>
+
+    <section class="admin-card admin-card-quiet">
+      <h2>Who can review</h2>
+      <p class="admin-sub">Everyone who can sign in to this admin site, unless the Pages setting <code>BLOG_REVIEWERS</code> lists emails (comma separated): then only those people can open this queue. The reader's name shows here, but it is never written into the draft, because the site repo is public. A reader can send 3 ideas a day and have 5 waiting.</p>
+    </section>
+  </main>
+
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/suggestions.js"></script>
+</body>
+</html>

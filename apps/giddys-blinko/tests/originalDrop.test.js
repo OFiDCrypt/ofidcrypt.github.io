@@ -47,7 +47,7 @@ test('the ticket\'s Original drops out of a chest that opens, she catches it lik
   assert.equal(d.caught, true);
   const caught = seen.find(e => e.type === 'card_collected');
   assert.equal(caught.data.card, 'golden-giddy');
-  assert.equal(caught.entity.kind.rarity, 'rare', 'caught the way a rare card is');
+  assert.equal(caught.entity.kind.rarity, 'legendary', 'caught the way a card of its rarity is (Golden Giddy is Legendary, Madden Dec 29)');
   assert.deepEqual(d.caughtIds(), ['golden-giddy'], 'on the end screens with the round\'s cards');
   assert.deepEqual(d.report(), { card: 'golden-giddy', caught: true });
   Math.random = rnd;

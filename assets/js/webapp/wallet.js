@@ -795,6 +795,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ====================== SWAP SHEET ======================
 // liquidity/wallet/swap-sheet.js; swap-engine.js (loaded before this file) does the swap itself
+// A token's USD price on the wallet's network: the real token's market price, or in Demo mode what the network settles itself
+// (test GIDDY: 1 CAD), so the swap and send sheets count test tokens the way the balance card does (Madden, Dec 28)
+const netPriceUsd = (sym) => (state.netCadPrices && state.netCadPrices[sym] != null ? state.netCadPrices[sym] / (getConversionRate('CAD') || 1) : state.latestPrices[sym] || 0);
+
 state.swapSheet = createSwapSheet({
     root: document.getElementById('swap-sheet'),
     tokens: window.OFID_TOKENS,
@@ -804,7 +808,7 @@ state.swapSheet = createSwapSheet({
     balanceText: (sym) => (state.connectedWallet && sym in state.latestBalances ? state.latestBalances[sym] : null),
     only: () => (state.netTokens ? Object.keys(state.netTokens) : null),   // Demo mode: the devnet test tokens only (liquidity/wallet/network.js)
     pool: () => state.netPool,                                               // Demo mode: what the test swap wallet can pay out
-    priceUsd: (sym) => (state.netCadPrices && state.netCadPrices[sym] != null ? state.netCadPrices[sym] / (getConversionRate('CAD') || 1) : state.latestPrices[sym] || 0),
+    priceUsd: (sym) => netPriceUsd(sym),
     money: (usd) => `${money(usd)} ${currentCurrency}`,
     connected: () => Boolean(state.connectedWallet),
     connect: () => connectWallet(),
@@ -823,7 +827,7 @@ state.sendSheet = createSendSheet({
     tokens: window.OFID_TOKENS,
     symbols: WALLET_TOKENS,
     label: tokenLabel,
-    priceUsd: (sym) => state.latestPrices[sym] || 0,
+    priceUsd: (sym) => netPriceUsd(sym),
     money: (usd) => `${money(usd)} ${currentCurrency}`,
     address: () => state.connectedWallet,
     network: () => ({ name: state.network, tokens: state.netTokens }),   // Demo mode: test tokens on devnet

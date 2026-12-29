@@ -5,6 +5,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, posts, allPosts, blogInline, body, stamp, isoStamp, parsePost, toMarkdown } from './build.mjs';
+import { showDrafts } from './build.mjs';
+import { site } from './render.mjs';
 
 const BLOG = join(dirname(fileURLToPath(import.meta.url)), '..');
 const n = build();
@@ -30,7 +32,7 @@ const list = posts();
 const slugs = new Set(list.map((p) => p.slug));
 // A post unpublished in the blog editor (published: false) is left out on purpose.
 const hidden = new Set(allPosts().filter((p) => !slugs.has(p.slug)).map((p) => p.slug));
-for (const s of hidden) console.log(`blog: /${s} is unpublished, so it is not on the blog`);
+for (const s of hidden) console.log(`blog: /${s} is a draft, so it is not on the blog (preview builds show it)`);
 for (const [s, d] of Object.entries(OLD)) {
   if (hidden.has(s)) continue;
   assert.ok(slugs.has(s), `old blog post /${s} is missing`);
@@ -51,7 +53,7 @@ for (const page of ['index', ...slugs]) {
     const path = href.split('#')[0];
     if (path === './') continue;
     if (/\.(webp|xml|json)$/.test(path)) { assert.ok(existsSync(join(BLOG, path)), `${page}: missing file ${path}`); links++; continue; }
-    assert.ok(slugs.has(path), `${page}: link to missing post ${path}`);
+    assert.ok(slugs.has(path) || path === 'suggest', `${page}: link to missing post ${path}`);
     links++;
   }
 }
@@ -81,6 +83,31 @@ assert.doesNotMatch(body('![x](https://a.b/c.webp" onerror="x)').html, /onerror=
 const tp = parsePost(toMarkdown({ title: 'A "quoted": title', description: 'd', date: '2026-12-19', time: '14:05', zone: '-07:00', zonename: 'MST' }, 'Hi'), 't');
 assert.equal(tp.meta.title, 'A "quoted": title');
 assert.equal(stamp(tp.meta), '<time datetime="2026-12-19T14:05-07:00">Dec 19, 2026 at 2:05 PM MST</time>');
+
+// The Suggest a post page is built, linked from the index, and loads its form script.
+const suggest = readFileSync(join(BLOG, 'suggest.html'), 'utf8');
+assert.match(suggest, /<h1>Suggest a post<\/h1>/);
+assert.match(suggest, /\/liquidity\/blog-suggest\.js\?v=/);
+assert.match(readFileSync(join(BLOG, 'index.html'), 'utf8'), /href="suggest">Suggest a post<\/a>/);
+
+// Drafts: never on the live build, shown on preview builds, with the Draft note and noindex, and kept out of every list.
+assert.equal(showDrafts({}), false, 'a plain build shows no drafts');
+assert.equal(showDrafts({ CF_PAGES_BRANCH: 'redesign' }), false, 'the live branch shows no drafts');
+assert.equal(showDrafts({ CF_PAGES_BRANCH: 'blog-drafts' }), true, 'a preview build shows them');
+assert.equal(showDrafts({ CF_PAGES_BRANCH: 'main', BLOG_LIVE_BRANCH: 'main' }), false);
+assert.equal(showDrafts({ CF_PAGES_BRANCH: 'blog-drafts', BLOG_SHOW_DRAFTS: '0' }), false);
+assert.equal(showDrafts({ BLOG_SHOW_DRAFTS: '1' }), true);
+for (const p of allPosts().filter((x) => !slugs.has(x.slug))) assert.ok(!existsSync(join(BLOG, p.slug + '.html')), `${p.slug}: a draft's page was left in blog/`);
+{
+  const draft = parsePost(toMarkdown({ title: 'A draft', description: 'Not yet', date: '2026-12-28', published: 'false' }, 'Hello'), 'a-draft-for-the-check');
+  const out = site(list, () => true, { drafts: [draft] });
+  assert.match(out['a-draft-for-the-check.html'], /class="post-draft"/);
+  assert.match(out['a-draft-for-the-check.html'], /<meta name="robots" content="noindex, nofollow">/);
+  assert.match(out['index.html'], /href="a-draft-for-the-check"/, 'a preview lists its drafts');
+  for (const f of ['search-index.json', 'latest.json', 'sitemap.xml', 'feed.xml']) assert.doesNotMatch(out[f], /a-draft-for-the-check/, `${f} leaves drafts out`);
+  assert.doesNotMatch(site(list, () => true)['index.html'], /post-drafts/, 'the live index has no drafts list');
+  assert.doesNotMatch(out[list[0].slug + '.html'], /post-draft"/, 'a published post has no Draft note');
+}
 
 const idx = JSON.parse(readFileSync(join(BLOG, 'search-index.json'), 'utf8'));
 assert.equal(idx.length, n);

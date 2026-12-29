@@ -4,7 +4,7 @@
 
    Steps: form -> check -> done (one shown at a time, the others hidden).
    Network: the wallet's own (network() from wallet.js, liquidity/wallet/network.js): the main network, or devnet in Demo mode,
-   where the test tokens (SOL, devnet USDC, test GIDDY) send with their devnet addresses and show no money value.
+   where the test tokens (SOL, devnet USDC, test GIDDY) send with their devnet addresses.
    send-transfer.js builds and checks the transfer; wallet.js wires this sheet to the page (createSendSheet).
    No libraries beyond the page's @solana/web3.js (passed in as web3). */
 
@@ -91,8 +91,9 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     const t = token();
     const raw = toRaw(el.amount.value, t.decimals);
     state.raw = raw ?? 0n;
-    const usd = raw ? Number(fromRaw(raw, t.decimals)) * (netName === 'main' ? priceUsd(state.sym) : 0) : 0;
-    el.worth.textContent = usd ? money(usd) : '—';
+    // Demo mode: a test token counts at the real token's price, marked as a test value (Madden, Dec 28)
+    const usd = raw ? Number(fromRaw(raw, t.decimals)) * (priceUsd(state.sym) || 0) : 0;
+    el.worth.textContent = usd ? `${money(usd)}${netName === 'main' ? '' : ' test value'}` : '—';
     let problem = '';
     if (el.amount.value && raw === null) problem = `Use a plain number with up to ${t.decimals} decimals.`;
     else if (raw && state.balance !== null && raw > state.balance) problem = `That's more ${label(state.sym)} than you have.`;
@@ -110,9 +111,20 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     el.amount.value = fromRaw(raw, token().decimals);
     validate();
   });
+  // Paste: the store app reads the clipboard natively (AppClipboard, the app's own plugin), because its web view can't;
+  // a browser asks the visitor first. Either way an empty clipboard or a refusal says what to do instead.
+  async function readClipboard() {
+    const cap = globalThis.Capacitor;
+    const native = cap?.isNativePlatform?.() && cap.Plugins?.AppClipboard;
+    if (native?.readText) return String((await native.readText())?.value ?? '');
+    return navigator.clipboard.readText();
+  }
   el.paste.addEventListener('click', async () => {
-    try { el.to.value = (await navigator.clipboard.readText()).trim(); validate(); }
-    catch { el.to.focus(); say(el.msg, 'Press and hold in the box to paste the address.'); }
+    try {
+      const text = (await readClipboard()).trim();
+      if (!text) { el.to.focus(); say(el.msg, 'Nothing to paste yet. Copy the address first, then press Paste.'); return; }
+      el.to.value = text; validate();
+    } catch { el.to.focus(); say(el.msg, 'Press and hold in the box to paste the address.'); }
   });
 
   // ---------- check ----------

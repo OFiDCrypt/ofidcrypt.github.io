@@ -10,7 +10,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // The repo's package.json says CommonJS, but Pages Functions are ES modules: copy them into a folder that says ESM.
 const TMP = mkdtempSync(join(tmpdir(), 'blog-editor-'));
 writeFileSync(join(TMP, 'package.json'), '{"type":"module"}');
-for (const rel of ['functions/_middleware.js', 'cloudflare/page-homes.mjs', 'cloudflare/app-links.mjs', 'functions/admin/api/blog/[[path]].js', 'cloudflare/functions-lib/github.js', 'blog/src/render.mjs', 'learn/src/markdown.mjs', 'learn/src/appbar.mjs', 'brands/ofidcrypt/footer.mjs', 'liquidity/share.mjs', 'admin/blog-editor.js', 'admin/share-card.js']) {
+for (const rel of ['functions/_middleware.js', 'cloudflare/page-homes.mjs', 'cloudflare/app-links.mjs', 'functions/admin/api/blog/[[path]].js', 'cloudflare/functions-lib/github.js', 'cloudflare/functions-lib/blog-posts.js', 'blog/src/render.mjs', 'learn/src/markdown.mjs', 'learn/src/appbar.mjs', 'brands/ofidcrypt/footer.mjs', 'liquidity/share.mjs', 'admin/blog-editor.js', 'admin/share-card.js']) {
   mkdirSync(dirname(join(TMP, rel)), { recursive: true });
   writeFileSync(join(TMP, rel), readFileSync(join(ROOT, rel)));
 }
@@ -142,6 +142,17 @@ assert.equal((await call('posts/Bad_Address', { method: 'PUT', body: { meta, md 
 assert.match((await call('posts/x', { method: 'PUT', body: { meta: { ...meta, title: '' }, md } })).data.error, /title/);
 assert.match((await call('posts/x', { method: 'PUT', body: { meta: { ...meta, image: 'javascript:alert(1)' }, md } })).data.error, /cover/);
 assert.match((await call('posts/index', { method: 'PUT', body: { meta, md } })).data.error, /address/);
+assert.match((await call('posts/suggest', { method: 'PUT', body: { meta, md } })).data.error, /address/, 'the Suggest a post page keeps its address');
+// A new draft (Save as draft): saved with published: false, listed as not published
+const draftSaved = await call('posts/a-new-draft', { method: 'PUT', body: { meta: { ...meta, published: 'false' }, md, sha: null } });
+assert.equal(draftSaved.status, 200, JSON.stringify(draftSaved.data));
+assert.match(commits.at(-1).message, /^Blog: new draft/);
+assert.match(files.get('blog/content/a-new-draft.md').text, /\npublished: false\n/);
+assert.equal((await call('posts')).data.posts.find((p) => p.slug === 'a-new-draft').published, false);
+// The editor keeps the extra front matter of a draft made from a suggestion
+const sugg = await call('posts/a-suggested-draft', { method: 'PUT', body: { meta: { ...meta, published: 'false', suggestion: 's_abc123' }, md, sha: null } });
+assert.equal(sugg.status, 200);
+assert.equal((await call('posts')).data.posts.find((p) => p.slug === 'a-suggested-draft').suggestion, true);
 
 // ---------- edit, then unpublish ----------
 const opened = await call('posts/test-post-from-the-editor');
@@ -150,7 +161,7 @@ assert.equal(edited.status, 200);
 assert.match(commits.at(-1).message, /^Blog: update/);
 const off = await call('posts/test-post-from-the-editor', { method: 'PUT', body: { meta: { ...opened.data.meta, published: 'false' }, md, sha: edited.data.sha } });
 assert.equal(off.status, 200);
-assert.match(commits.at(-1).message, /^Blog: unpublish/);
+assert.match(commits.at(-1).message, /^Blog: draft saved/, 'unpublishing makes it a draft again');
 assert.equal((await call('posts')).data.posts.find((p) => p.slug === 'test-post-from-the-editor').published, false);
 
 // ---------- the build with that post ----------
@@ -160,7 +171,7 @@ assert.ok(!on.some((p) => p.slug === 'test-post-from-the-editor'), 'unpublished 
 const withPost = sortPosts([...on, parsePost(files.get('blog/content/test-post-from-the-editor.md').text.replace('published: false\n', ''), 'test-post-from-the-editor')]);
 const built = site(withPost);
 const page = built['test-post-from-the-editor.html'];
-assert.ok(withPost[0].slug === 'test-post-from-the-editor', 'a post from today comes first');
+assert.ok(withPost.filter((p) => p.meta.date <= '2026-12-19')[0].slug === 'test-post-from-the-editor', 'on its day, the post with the later time comes first (newer posts stay above it)');
 assert.match(page, /<time datetime="2026-12-19T23:58-07:00">Dec 19, 2026 at 11:58 PM MST<\/time>/);
 assert.match(page, /<h1>Test post &lt;b&gt;from&lt;\/b&gt; the editor<\/h1>/, 'the title is escaped');
 assert.match(page, /<blockquote>/);

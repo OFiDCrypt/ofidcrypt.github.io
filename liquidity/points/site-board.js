@@ -39,7 +39,8 @@
       device: 'Website',
       title: 'Your points',
       sections: ['account', 'boards', 'apps', 'share'],
-      linkApps: [{ app: 'blinko', name: 'Giddy\u2019s Blinko', open: function (token) { root.location.href = 'https://blinko.giddys.ca/#link=' + encodeURIComponent(token); } }],
+      // short: once Blinko is on this account the panel greys this button out as "Blinko linked" (Madden, Dec 27)
+      linkApps: [{ app: 'blinko', name: 'Giddy\u2019s Blinko', short: 'Blinko', open: function (token) { root.location.href = 'https://blinko.giddys.ca/#link=' + encodeURIComponent(token); } }],
       onChange: function (m) { me = m; showChip(); draw(); },
       onAccountDeleted: function () { store.remove(FLAG); me = null; showChip(); draw(); },
     });

@@ -97,7 +97,7 @@ export function pairLists({ from, to, groups, open = false, sell = null, label =
 // balanceText(sym): exact balance as decimal text, or null before one has loaded.
 // only(): the symbols a swap can use on the wallet's network, or null for all of them. In Demo mode (liquidity/wallet/network.js)
 // that is the devnet test tokens, and the swap runs on devnet (giddy-key-swaps testSwap/): the sheet then names every token
-// "test …", says the swap is a practice one with no money value, and stops a swap the test swap wallet can't pay out.
+// "t…" (tSOL, tUSDC), says the swap is a practice one with no money value, and stops a swap the test swap wallet can't pay out.
 // pool(): in Demo mode, what the test swap wallet holds, { SYM: decimal text } (null when unknown).
 // priceUsd(sym), money(usd) -> "$1.23 CAD", connected() -> bool, connect(), swap(inputMint, outputMint, raw),
 // onSwapped(result, receipt) after a swap went through; receipt: { demo, from, to, sent, got, sentValue, gotValue } as text.
@@ -190,9 +190,9 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
 
     function render() {
         const demo = Boolean(only());
-        const name = (sym) => (demo ? `test ${label(sym)}` : label(sym));   // Demo mode: every token is a test one
+        const name = (sym) => (demo ? `t${label(sym)}` : label(sym));   // Demo mode: every token is a test one, shown tSOL, tUSDC (Madden, Dec 28: "put a t in front of the ticker on the labels"; the drop-downs keep the plain tickers)
         const words = demo
-            ? { title: `Swap ${name(state.from)} for ${name(state.to)}`, verb: 'Swap', note: 'A practice swap on Solana\'s test network. Test tokens have no money value.', lock: null }
+            ? { title: `Swap ${name(state.from)} for ${name(state.to)}`, verb: 'Swap', note: 'A practice swap on Solana\'s test network. Values show what the real tokens trade at; test tokens have no money value.', lock: null }
             : describePair(state.from, state.to, label);
         // The title scrolls like a ticker when Show all's switch leaves it too little room (ticker.js)
         if (el.title.textContent !== words.title) {
@@ -215,7 +215,8 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         const ui = Number(rawToDecimal(state.raw, decimals()));
         const usd = ui * (priceUsd(state.from) || 0);
         const toPrice = priceUsd(state.to);
-        el.worth.textContent = demo ? 'No money value' : state.raw > 0n && priceUsd(state.from) ? money(usd) : '—';
+        // Demo mode prices test tokens at the real tokens' prices, marked as a test value (Madden, Dec 28: "assign the real values to the test tokens")
+        el.worth.textContent = state.raw > 0n && priceUsd(state.from) ? `${money(usd)}${demo ? ' test value' : ''}` : '—';
         const out = state.raw > 0n && toPrice && usd ? usd / toPrice : 0;
         el.get.textContent = out ? `${formatAmount(out)} ${name(state.to)}` : '—';
 
@@ -369,12 +370,12 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
     /** The done sheet's facts, as text: what was sent and what came back (the order's own amount when the router gave one) */
     function receiptFor(result) {
         const demo = Boolean(only());
-        const name = (sym) => (demo ? `test ${label(sym)}` : label(sym));
+        const name = (sym) => (demo ? `t${label(sym)}` : label(sym));   // the receipt names them as the sheet does: tSOL, tUSDC
         const sent = Number(rawToDecimal(state.raw, decimals()));
         const toDecimals = tokens[state.to].decimals;
         const estimate = sent * (priceUsd(state.from) || 0) / (priceUsd(state.to) || Infinity);
         const got = result && result.outAmount && /^\d+$/.test(String(result.outAmount)) ? Number(rawToDecimal(BigInt(result.outAmount), toDecimals)) : estimate;
-        const value = (n, sym) => (demo ? 'No money value' : priceUsd(sym) ? money(n * priceUsd(sym)) : '');
+        const value = (n, sym) => (priceUsd(sym) ? `${money(n * priceUsd(sym))}${demo ? ' test value' : ''}` : '');
         return {
             demo, from: name(state.from), to: name(state.to),
             sent: `${rawToDecimal(state.raw, decimals())} ${name(state.from)}`,

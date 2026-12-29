@@ -274,7 +274,7 @@ export function start(api, root = document) {
     listView: el('list-view'), editView: el('edit-view'), list: el('post-list'), listNote: el('list-note'),
     title: el('f-title'), slug: el('f-slug'), slugNote: el('slug-note'), date: el('f-date'), time: el('f-time'), zone: el('zone-note'),
     desc: el('f-desc'), brands: el('f-brands'), body: el('f-body'), cover: el('cover'), coverImg: el('cover-img'), coverAdd: el('cover-add'), coverRemove: el('cover-remove'),
-    publish: el('b-publish'), unpublish: el('b-unpublish'), previewBtn: el('b-preview'), back: el('b-back'), status: el('status'), state: el('post-state'),
+    publish: el('b-publish'), unpublish: el('b-unpublish'), draft: el('b-draft'), previewBtn: el('b-preview'), back: el('b-back'), status: el('status'), state: el('post-state'),
     progress: el('progress'), progressBar: el('progress-bar'), progressText: el('progress-text'),
     file: el('file-input'), sheet: el('preview'), frame: el('preview-frame'), closePreview: el('b-close-preview'),
     dock: el('dock'), drawer: el('drawer'), scrim: el('scrim'), drawerState: el('drawer-state'), view: el('b-view'),
@@ -301,13 +301,13 @@ export function start(api, root = document) {
     ui.listNote.textContent = 'Loading posts…';
     try {
       const { posts, branch } = await api.list();
-      ui.listNote.textContent = `${posts.length} posts. Saving publishes to the ${branch} branch of the site.`;
+      ui.listNote.textContent = `${posts.length} posts (${posts.filter((p) => !p.published).length} drafts). Publishing saves to the ${branch} branch of the site; a draft stays off the blog.`;
       for (const p of posts) {
         const a = document.createElement('button');
         a.type = 'button'; a.className = 'post-row';
         a.innerHTML = '<span class="row-title"></span><span class="row-meta"></span>';
         a.querySelector('.row-title').textContent = p.title;
-        a.querySelector('.row-meta').textContent = `${showDay(p.date)}${p.time ? ' · ' + p.time : ''}${p.published ? '' : ' · Not published'}`;
+        a.querySelector('.row-meta').textContent = `${showDay(p.date)}${p.time ? ' · ' + p.time : ''}${p.published ? '' : p.suggestion ? ' · Draft from a suggestion' : ' · Draft'}`;
         if (!p.published) a.classList.add('is-hidden');
         a.onclick = () => openPost(p.slug);
         ui.list.append(a);
@@ -331,9 +331,11 @@ export function start(api, root = document) {
     ui.body.value = p.md || '';
     setCover(p.meta.image && /^https:/.test(p.meta.image) ? p.meta.image : '', p.meta.image && !/^https:/.test(p.meta.image) ? p.meta.image : '', p.meta.share || '');
     ui.unpublish.hidden = !(p.sha && p.published);
-    ui.publish.textContent = !p.sha ? 'Publish' : p.published ? 'Save changes' : 'Publish again';
-    ui.state.textContent = !p.sha ? 'New post' : p.published ? 'Published' : 'Not published';
-    if (ui.drawerState) ui.drawerState.textContent = !p.sha ? 'Not published yet.' : p.published ? `Published at blog.ofidcrypt.com/${p.slug}` : 'Not on the blog right now.';
+    // Save as draft: for a new post or a draft. A published post goes back to a draft with Unpublish.
+    if (ui.draft) { ui.draft.hidden = !!(p.sha && p.published); ui.draft.textContent = p.sha ? 'Save draft' : 'Save as draft'; }
+    ui.publish.textContent = !p.sha ? 'Publish' : p.published ? 'Save changes' : 'Publish';
+    ui.state.textContent = !p.sha ? 'New post' : p.published ? 'Published' : 'Draft';
+    if (ui.drawerState) ui.drawerState.textContent = !p.sha ? 'Not saved yet. Save as draft keeps it off the blog.' : p.published ? `Published at blog.ofidcrypt.com/${p.slug}` : 'A draft: saved, not on the blog. Preview shows how it will look.';
     if (ui.view) { ui.view.hidden = !(p.sha && p.published); ui.view.href = `https://blog.ofidcrypt.com/${p.slug}`; }
     const today = new Date();
     ui.date.max = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
@@ -415,24 +417,30 @@ export function start(api, root = document) {
     return '';
   }
 
-  async function publish(unpublish = false) {
+  // mode: 'publish' (on the blog), 'draft' (saved with published: false, never on the blog) or 'unpublish' (a published post back to a draft).
+  async function save(mode = 'publish') {
     if (busy) return;
-    const problem = unpublish ? '' : check();
+    const off = mode !== 'publish';
+    const problem = mode === 'unpublish' ? '' : check();
     if (problem) { say(problem, 'bad'); return; }
-    if (unpublish && !(await ask({ heading: 'Take this post off the blog?', body: 'You can publish it again later. Its text stays in the site repo, which anyone can read on GitHub.', yes: 'Unpublish' }))) return;
-    busy = true; ui.publish.disabled = ui.unpublish.disabled = true;
+    if (mode === 'unpublish' && !(await ask({ heading: 'Take this post off the blog?', body: 'It becomes a draft again, and you can publish it later. Its text stays in the site repo, which anyone can read on GitHub.', yes: 'Unpublish' }))) return;
+    const buttons = [ui.publish, ui.unpublish, ui.draft].filter(Boolean);
+    busy = true; for (const b of buttons) b.disabled = true;
     const slug = currentSlug();
     const { meta, md } = collect();
-    if (unpublish) meta.published = 'false'; else delete meta.published;
-    say(unpublish ? 'Taking it off the blog…' : 'Publishing…');
+    if (off) meta.published = 'false'; else delete meta.published;
+    say(mode === 'unpublish' ? 'Taking it off the blog…' : mode === 'draft' ? 'Saving the draft…' : 'Publishing…');
     try {
       const r = await api.save(slug, meta, md, post.sha);
-      post = { ...post, slug, sha: r.sha, meta, md, published: !unpublish };
+      const wasLive = post.published;
+      post = { ...post, slug, sha: r.sha, meta, md, published: !off };
       localStorage.removeItem('blog-editor-draft:new');
       localStorage.removeItem(`blog-editor-draft:${slug}`);
       fill(post);
-      watchLive(slug, unpublish ? null : r.rev);
-    } catch (err) { say(err.message, 'bad'); } finally { busy = false; ui.publish.disabled = ui.unpublish.disabled = false; }
+      // A draft that was never live has nothing to wait for on the blog.
+      if (mode === 'draft' && !wasLive) say('Draft saved. It is not on the blog. Press Preview to see how it will look, and Publish when it is ready.', 'ok');
+      else watchLive(slug, off ? null : r.rev);
+    } catch (err) { say(err.message, 'bad'); } finally { busy = false; for (const b of buttons) b.disabled = false; }
   }
 
   // Checks the live page every 15 seconds until the change shows (the site build takes a few minutes).
@@ -636,8 +644,9 @@ export function start(api, root = document) {
     document.addEventListener('focusin', check);
     document.addEventListener('focusout', () => setTimeout(check, 50));
   }
-  ui.publish.onclick = () => publish(false);
-  ui.unpublish.onclick = () => { drawer(false); publish(true); };
+  ui.publish.onclick = () => save('publish');
+  ui.unpublish.onclick = () => { drawer(false); save('unpublish'); };
+  if (ui.draft) ui.draft.onclick = () => { drawer(false); save('draft'); };
   ui.previewBtn.onclick = showPreview;
   ui.closePreview.onclick = () => { ui.sheet.hidden = true; document.body.classList.remove('previewing'); ui.frame.srcdoc = ''; };
   ui.coverAdd.onclick = () => addMedia('cover');

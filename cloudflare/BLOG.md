@@ -37,10 +37,34 @@ Pages settings it needs (project `giddys-ofidcrypt`, Production):
 | `MEDIA` | R2 bucket binding | `giddys-media`. Added Dec 19, 2026 (Production and Preview). |
 | `BLOG_BRANCH` | Variable, optional | The branch posts are saved to. Default `cloudflare-domains`. Set it to `redesign` when the production branch switches (HANDOFF.md step 3). |
 
+## Drafts (Dec 28, 2026)
+
+Madden, Dec 27: drafts he approves before they go live. A draft is a post saved with `published: false`.
+
+- **Editor:** More > **Save as draft** (a new post or a draft) saves without publishing; the list marks it "Draft" ("Draft from a suggestion" when a reviewer made it). **Publish** puts it on the blog; **Unpublish** turns a published post back into a draft. **Preview** shows a draft in the real blog page with a Draft note on top.
+- **Live blog:** never shows a draft (`blog/src/build.mjs` leaves it out of every page, list, search, sitemap, feed and `latest.json`).
+- **Preview builds:** a Cloudflare Pages build of any branch other than the live one (`CF_PAGES_BRANCH` is not `BLOG_LIVE_BRANCH`, default `redesign`) also builds each draft's page, with the Draft note and `noindex`, and lists the drafts at the top of its blog index: `https://<branch>.giddys-ofidcrypt.pages.dev/blog/<slug>`. `BLOG_SHOW_DRAFTS=1` or `0` overrides this either way.
+- Drafts are not secret: their Markdown is in this public repo, as unpublished posts always were.
+
+## Suggestions from readers (Dec 28, 2026)
+
+Madden, Dec 27: "Users signed in can suggest content and it will be queued for review by appointed admins".
+
+| Where | What |
+| --- | --- |
+| `blog.ofidcrypt.com/suggest` | **Suggest a post** (built by `render.mjs` `suggestPage`, drawn by `liquidity/blog-suggest.js`), linked from the blog index and sidebar. Readers sign in with an email code (the account service, like the Leaderboard page; a browser already signed in there on the same site needs nothing), send a title, a few lines, which side of the blog, and an optional https link, and see where each of their ideas stands. Guests can't send. |
+| Points engine `src/blogSuggestions.js` | Keeps the queue: `POST /v1/suggestions`, `GET`/`DELETE /v1/me/suggestions`, `/v1/panel/suggestions`. Plain text only; 3 a day and 5 waiting per player; deleted with the player. |
+| `admin.giddys.ca/suggestions` | The review queue (`admin/suggestions.html`, `admin/suggestions.js`, `functions/admin/api/suggestions`). **Make a draft** (title, address, text and side can be edited first) saves `blog/content/<slug>.md` with `published: false` and `suggestion: <id>`; **Say no** sends a note the reader sees. Publishing stays in the blog editor. |
+
+- **Appointed reviewers:** the Pages setting `BLOG_REVIEWERS` (emails, comma separated). Set, only those people can open the queue; not set, everyone the admin site lets in can.
+- **Safety:** the reader's words go into the draft as plain text (Markdown's link, picture, code and bold marks kept as typed), so nothing they write becomes a link, picture or script. The reader's name is shown to reviewers but never written into the draft (the repo is public). Their link is written as text for the reviewer to check.
+- Shared code: `cloudflare/functions-lib/blog-posts.js` (list, read, check and save post files) is used by both the editor and the queue. Tests: `cloudflare/blog-editor.test.mjs`, `cloudflare/blog-suggestions.test.mjs`, `blog/src/check.mjs`, and the engine's `test/blog-suggestions.test.js`.
+- Needs the engine's `blog-suggestions` change live before the Suggest page and the queue work.
+
 ## Writing or editing a post by hand
 
 1. Add or change `blog/content/<slug>.md`. The file name is the address: `blog.ofidcrypt.com/<slug>`.
-2. Front matter: `title`, `description`, `date` (YYYY-MM-DD, the day it was first posted), and optional `order` (breaks ties on the same day), `image`, `gallery` (comma separated), `source`.
+2. Front matter: `title`, `description`, `date` (YYYY-MM-DD, the day it was first posted), and optional `order` (breaks ties on the same day), `image`, `gallery` (comma separated), `source`, `published: false` (a draft), `suggestion` (the reader's idea it came from).
    Posts from the editor also have `time` (HH:MM), `zone` (like `-07:00`) and `zonename` (like `MST`), shown as "Dec 19, 2026 at 2:05 PM MST", and `thumb` (the card picture) when pictures are full addresses on media.giddys.ca. `published: false` hides a post.
 3. In a paragraph every new line is a line break, as on the old blog. A blank line starts a new paragraph. `## ` starts a heading, `### ` a subheading, `> ` a quote, `- ` or `1. ` a list (every line of the block). A line with only `![caption](address)` is a picture, a video (`.mp4`/`.webm`, with `![caption](video.mp4 "cover.webp")`) or a YouTube/Vimeo video. Inline: `**bold**`, `*italic*`, `~~struck~~`, `[link](...)`; `[link](/other-post-slug)` links to another post. Put `\` before `*`, `` ` ``, `[` or `]` to keep it as typed.
 4. Run `node blog/src/check.mjs`, then commit the content and the built files together. `npm run build:cloudflare` also runs the blog build.

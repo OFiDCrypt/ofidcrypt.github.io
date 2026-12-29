@@ -10,12 +10,13 @@
 //
 // The pages themselves are made in render.mjs (no Node there), which the blog editor on admin.giddys.ca also uses
 // for its previews. The front matter and the Markdown a post can use are described at the top of render.mjs.
-// A post with "published: false" is left out, and its old page is removed.
+// A post with "published: false" is a draft: left out of the live blog, and its old page is removed. Preview builds show drafts
+// (showDrafts below), so a draft can be read at <branch>.giddys-ofidcrypt.pages.dev/blog/<slug> before it is published.
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parsePost, sortPosts, isPublished, site } from './render.mjs';
+import { parsePost, sortPosts, isPublished, isDraft, site } from './render.mjs';
 
 export { SITE, showDate, showTime, stamp, isoStamp, blogInline, body, plainText, parsePost, toMarkdown, rev } from './render.mjs';
 
@@ -42,15 +43,28 @@ export function posts() {
 
 const write = (rel, text) => { const f = join(BLOG, rel); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, text); };
 
-export function build() {
+// Whether this build shows drafts. Never on the live site: only a Cloudflare Pages preview build (CF_PAGES_BRANCH is a branch other
+// than the live one, BLOG_LIVE_BRANCH or redesign), or BLOG_SHOW_DRAFTS=1 by hand. BLOG_SHOW_DRAFTS=0 turns them off anywhere.
+// GitHub Pages and a plain local build set neither, so they never show drafts. Drafts are not secret: their Markdown is in this
+// public repo, and a preview address can be shared, but nobody finds them from the live blog or a search engine (noindex).
+export function showDrafts(env = process.env) {
+  if (env.BLOG_SHOW_DRAFTS === '0') return false;
+  if (env.BLOG_SHOW_DRAFTS === '1') return true;
+  const branch = String(env.CF_PAGES_BRANCH || '');
+  return !!branch && branch !== String(env.BLOG_LIVE_BRANCH || 'redesign');
+}
+
+export function build({ drafts: withDrafts = showDrafts() } = {}) {
   const every = allPosts();
   const list = every.filter(isPublished);
-  for (const p of every) if (!isPublished(p) && existsSync(join(BLOG, p.slug + '.html'))) rmSync(join(BLOG, p.slug + '.html'));
-  const files = site(list, (path) => existsSync(join(BLOG, path)));
+  const drafts = withDrafts ? every.filter(isDraft) : [];
+  for (const p of every) if (isDraft(p) && !withDrafts && existsSync(join(BLOG, p.slug + '.html'))) rmSync(join(BLOG, p.slug + '.html'));
+  const files = site(list, (path) => existsSync(join(BLOG, path)), { drafts });
   for (const [rel, text] of Object.entries(files)) write(rel, text);
   return list.length;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  console.log(`Blog built: ${build()} posts in blog/`);
+  const withDrafts = showDrafts();
+  console.log(`Blog built: ${build({ drafts: withDrafts })} posts in blog/${withDrafts ? ` (preview build: ${allPosts().filter(isDraft).length} drafts shown too)` : ''}`);
 }
