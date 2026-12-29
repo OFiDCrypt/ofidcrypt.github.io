@@ -92,7 +92,7 @@ const STUB = `window.Capacitor = { isNativePlatform: () => true, getPlatform: ()
         await opener.click(); await wait(700);
         const gear = p.locator('#lq-side-left .gp-gear');
         if (await gear.count()) { await gear.click(); await wait(900); }
-        const row = await p.evaluate(() => { const b = [...document.querySelectorAll('#lq-side-right button')].find((x) => /Open Blinko in the app/.test(x.textContent)); return b ? b.textContent : null; });
+        const row = await p.evaluate(() => { const b = [...document.querySelectorAll('#lq-side-right button')].find((x) => /Blinko app:/.test(x.textContent)); return b ? b.textContent : null; });
         say(`${row ? 'ok' : 'FAIL'} ${w}: Settings shows "${row}"`);
         await p.screenshot({ path: `${OUT}/4-settings-switch-${w}.png` });
       } else say(`FAIL ${w}: no side panel opener`);
