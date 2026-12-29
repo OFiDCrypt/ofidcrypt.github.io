@@ -1,0 +1,41 @@
+# Pictures of Golden Giddy's corners before and after (side branch golden-giddy-corners-pictures only, never merged).
+# Pushes the pictures to the branch golden-giddy-corners-shots. Nothing here builds or publishes the site.
+name: Golden Giddy corners pictures
+on:
+  push:
+    branches: [golden-giddy-corners-pictures]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: A before copy with redesign's Golden Giddy pictures
+        run: |
+          cp -r apps/giddys-blinko /tmp/before
+          git fetch -q --depth=1 origin redesign
+          for f in assets/cards/originals/golden-giddy.webp assets/cards/small/originals/golden-giddy.webp; do git show FETCH_HEAD:apps/giddys-blinko/$f > /tmp/before/$f; done
+      - name: Pictures at 320 and 412 px
+        run: |
+          (cd /tmp/before && python3 -m http.server 8136 >/tmp/serve-b.log 2>&1 &)
+          (cd apps/giddys-blinko && python3 -m http.server 8137 >/tmp/serve-a.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node apps/giddys-blinko/tests/shots/golden-giddy-corners.js http://localhost:8136/index.html /tmp/shots before | tee /tmp/r.txt
+          NODE_PATH=/tmp/node_modules node apps/giddys-blinko/tests/shots/golden-giddy-corners.js http://localhost:8137/index.html /tmp/shots after | tee -a /tmp/r.txt
+      - name: Push the pictures to golden-giddy-corners-shots
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b golden-giddy-corners-shots && cp /tmp/r.txt result.txt
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" golden-giddy-corners-shots
