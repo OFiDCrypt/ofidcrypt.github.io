@@ -600,6 +600,13 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The emote pages show "Page N of 17" in bold under the dots, and the count line reads "Bouncy emotes · Series 1". The hint is one short line so it all fits above the cards.
 - **Plinko test switch** (Tokin: "Add the test switch"): add `?plinko=1` to the game's address and the bonus round opens after the next finished game, once per page load, even with the chance switched off. The window says "(test)". Web only, nothing counted; when prizes count later the engine works out the roll from the round's seed, so the switch can't earn anything.
 
+## Gift reveal light on iPhone and iPad (build 128)
+
+- Tokin (Dec 29): on iPhone Safari the gift reveal's spotlight beams showed stepped banding (Android and the apps were fine).
+- `src/giftRevealLights.js` `feather()`: where the browser has no canvas blur filter (older Safari), the light is now blurred at full size (three box passes on premultiplied colour, `softBlur`) instead of shrinking it and stretching it back, which left a grid of flat steps. On an iPhone or iPad only (`appleTouch`), the painted light gets a fine grain (about one step of 255, the same every time), so its faint fade shows no steps when the phone stretches it. Android and computers are unchanged.
+- **No pan on iPhone (fixed):** Tokin's iPhone had Reduce Motion off and Motion effects on, so the motion settings were not the cause. An iPhone sends the click of the tap that opened the gift a moment later, after the reveal is already on top (Android sends it at once), and that late click counted as "Tap to skip", so the reveal jumped straight to its end. A click now skips only after a press on the reveal itself, more than `SKIP_GUARD_MS` (250 ms) after it starts. Motion settings are unchanged: `GB.Motion` still turns the pans off only for Motion effects off or the phone's Reduce Motion.
+- **Tilt with the phone (iPhone and iPad only):** the card leans up to 6 degrees as the phone tilts, round its own middle so it stays centred. The iPhone's motion permission is asked inside the "Tap to open" tap; with no yes, or no tap to ask in, the card sways gently by itself. It eases back straight on at the end. Not with motion off.
+
 ## Plinko bonus round after a game (build 119, on at launch)
 
 - Tokin (Dec 28): "I think we should add it and have it come up initially as a chance 1 in 39 between every game played".

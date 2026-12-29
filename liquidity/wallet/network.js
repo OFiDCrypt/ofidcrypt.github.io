@@ -13,7 +13,8 @@
                                   so no key reaches a browser and the free public devnet node, which turns busy apps away, is never used.
                                   serverSends: the wallet only signs and the page sends through that node (sendSigned), as swaps do,
                                   so a wallet's own sending can't stop a payment (Madden, Dec 27: Privy's own devnet send failed
-                                  out of sight). On for devnet; the main network's turns on once Demo mode has proved it.
+                                  out of sight). On for both: a live SOL send (Dec 29, 02:19 UTC) stopped inside Privy before any send
+                                  reached /api/rpc, the same failure Demo mode had on Dec 27.
      sendSigned(net, bytes)       sends a signed transaction through that network's node -> its signature
      networkOf(wallet)            -> { name: 'main' | 'devnet', tokens: { SYM: { mint, decimals } } | null }   read once a page load
      loadBalances(wallet, mainUrl) -> { balances: { SYM: 'exact amount' }, cadPrices: { SYM: cad } | null, network, pool }
@@ -23,7 +24,7 @@
                   a swap it can't pay out; null on the main network or when it can't be read */
 const API = (globalThis.GIDDYS_SERVERS && globalThis.GIDDYS_SERVERS.swap) || "https://api.giddys.ca";
 export const NETWORKS = Object.freeze({
-  main: Object.freeze({ chain: "solana:mainnet", rpc: () => `${API}/api/rpc`, explorer: (sig) => `https://solscan.io/tx/${sig}`, serverSends: false }),
+  main: Object.freeze({ chain: "solana:mainnet", rpc: () => `${API}/api/rpc`, explorer: (sig) => `https://solscan.io/tx/${sig}`, serverSends: true }),
   devnet: Object.freeze({ chain: "solana:devnet", rpc: () => `${API}/api/rpc/devnet`, explorer: (sig) => `https://solscan.io/tx/${sig}?cluster=devnet`, serverSends: true }),
 });
 
