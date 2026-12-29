@@ -16,7 +16,7 @@ const OWNED = { bahbreh: 1, armoured: 1, laine: 1, 'hero-giddy': 1, 'hero-buster
     });
     await p.goto(url, { waitUntil: 'load' });
     await p.waitForFunction(() => { const g = window.__game; const s = g && g.scene && g.scene.getScene && g.scene.getScene('Game'); return s && s.state === 'menu' && s.cardBook; }, null, { timeout: 40000 });
-    await p.waitForTimeout(1500);
+    await p.waitForTimeout(9000);   // the Liquidity UX Games splash (CONFIG.splash, 6 s plus sponsors) plays over the menu first
     const shot = async name => { await p.screenshot({ path: `${out}/${label}-${w}-${name}.png` }); console.log(`ok ${label}-${w}-${name}`); };
     const page = async test => p.evaluate(([owned, t]) => {
       const s = window.__game.scene.getScene('Game'), bk = s.cardBook;
