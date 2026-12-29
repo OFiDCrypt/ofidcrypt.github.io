@@ -22,6 +22,7 @@ async function engine(ctx) {
     else if (u.pathname.startsWith('/v1/leaderboards/')) body = { rows: [{ rank: 1, name: 'Rex', value: 4210 }, { rank: 2, name: 'Buster', value: 960 }] };
     else if (u.pathname === '/v1/me/apps') body = { apps: ME.apps };
     else if (u.pathname === '/v1/link/code') body = { code: 'AB12CD', expiresAt: '2026-12-29T18:00:00Z' };
+    else if (u.pathname === '/v1/link/token') body = { token: 'lt_' + 'D'.repeat(43), for: 'blinko', expiresAt: '2026-12-29T18:00:00Z' };
     else if (u.pathname === '/v1/wheel') body = { available: false };
     route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(body) });
   });
@@ -80,7 +81,7 @@ const STUB = `window.Capacitor = { isNativePlatform: () => true, getPlatform: ()
         await p.locator('.bh-sheet [data-choice="once"]').click();
         await wait(900);
         const opened = await p.evaluate(() => window.__opened || null);
-        say(`${/^https:\/\/blinko\.giddys\.ca\/#signin=AB12CD&from=giddys-shop&acct=pl_demo42$/.test(opened || '') ? 'ok' : 'FAIL'} ${w}: Just this once opens the Blinko app signed in (${opened})`);
+        say(`${/^https:\/\/blinko\.giddys\.ca\/#link=lt_D{43}$/.test(opened || '') ? 'ok' : 'FAIL'} ${w}: Just this once opens the Blinko app with a link to the shop's account (not linked yet) (${opened})`);
       }
 
       // 3. Settings: the switch in the side panel's right panel
