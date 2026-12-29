@@ -275,3 +275,7 @@
 .admin-card-head > .admin-tag-demo, .admin-card-head > .admin-tag-live { flex: none; margin-top: 6px; }
 .admin-chips { margin-top: 6px; }
 .admin-tester-top .admin-tag { margin-top: 4px; }
+/* Testing page spacing (Madden, Dec 29: "be careful with small buttons under large and margins"): a Save button under a card's fields
+   gets room above it, and a label row keeps its input on the same line where it fits. */
+.admin-tabpanel .admin-card > .btn { margin-top: 14px; }
+.admin-tabpanel .admin-card > .admin-row + .admin-row { margin-top: 8px; }
