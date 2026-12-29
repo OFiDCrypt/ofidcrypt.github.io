@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- Pictures-only page (never merged): shows a page at a phone width and scrolls to one section, for before/after
+     pictures of the badge look. ?src=/index&id=business&w=320&h=900 -->
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<style>body{margin:0;background:#222;padding:10px}iframe{border:0;display:block;background:#0b0616}</style></head>
+<body><iframe id="f"></iframe>
+<script>
+const q = new URLSearchParams(location.search), f = document.getElementById('f'), id = q.get('id');
+f.width = +q.get('w') || 320; f.height = +q.get('h') || 900; f.src = q.get('src') || '/index';
+let done = false;
+const tick = setInterval(() => {
+  const d = f.contentDocument, sec = d && id && d.getElementById(id);
+  if (done || !d || d.readyState !== 'complete' || (id && !sec)) return;
+  done = true; clearInterval(tick);
+  const st = d.createElement('style'); st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}'; d.head.append(st);
+  d.querySelectorAll('.reveal').forEach((e) => e.classList.add('is-in'));
+  setTimeout(() => {
+    if (sec) f.contentWindow.scrollTo(0, sec.getBoundingClientRect().top + f.contentWindow.scrollY - 70);
+    document.title = 'ready ' + d.documentElement.clientWidth;
+  }, 1200);
+}, 200);
+</script></body></html>
