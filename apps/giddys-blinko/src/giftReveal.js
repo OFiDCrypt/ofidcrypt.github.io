@@ -135,6 +135,59 @@
     return a;
   }
 
+  // A press on the reveal within this long of its start is the tap that opened it, not a skip.
+  const SKIP_GUARD_MS = 250;
+
+  // ---- tilt with the phone (build 128; Tokin, Dec 29, iPhone Safari: "no pan/tilt"; asked for motion that follows the phone) ----
+  // iPhone and iPad only. The card leans a little (up to TILT.max degrees) as the phone is tilted, round its own middle, so it stays
+  // centred. An iPhone only gives a page the phone's motion after a tap and a yes: ask() is called inside the "Tap to open" tap. With no
+  // yes (or no tap to ask in), the card sways gently by itself instead. Nothing else moves, and the camera's pans are untouched.
+  const TILT = Object.freeze({ max: 6, sway: 2.2, swayMs: 5200, ease: 0.12 });
+  function Tilt(el, on) {
+    let raf = 0, live = false, base = null, want = { x: 0, y: 0 }, now = { x: 0, y: 0 }, t0 = 0, listening = false;
+    const clamp = v => Math.max(-TILT.max, Math.min(TILT.max, v));
+    const onTurn = e => {
+      if (e.beta == null || e.gamma == null) return;
+      if (!base) base = { b: e.beta, g: e.gamma };   // however the phone is held when it starts counts as level
+      want = { x: clamp((e.beta - base.b) * 0.35), y: clamp((e.gamma - base.g) * 0.35) };
+      listening = true;
+    };
+    const listen = () => { try { globalThis.addEventListener('deviceorientation', onTurn); } catch (e) { /* no motion */ } };
+    function frame(t) {
+      if (!live) return;
+      if (!t0) t0 = t;
+      if (!listening) { const k = ((t - t0) / TILT.swayMs) * Math.PI * 2; want = { x: Math.sin(k * 0.7) * TILT.sway * 0.6, y: Math.sin(k) * TILT.sway }; }
+      now = { x: now.x + (want.x - now.x) * TILT.ease, y: now.y + (want.y - now.y) * TILT.ease };
+      el.style.transform = `perspective(900px) rotateX(${(-now.x).toFixed(2)}deg) rotateY(${now.y.toFixed(2)}deg)`;
+      raf = globalThis.requestAnimationFrame(frame);
+    }
+    return {
+      /** Inside a tap: ask the iPhone for its motion (it asks the player once); with no ask needed, just listen. */
+      ask() {
+        if (!on) return;
+        const D = globalThis.DeviceOrientationEvent;
+        try {
+          if (D && typeof D.requestPermission === 'function') D.requestPermission().then(r => { if (r === 'granted') listen(); }, () => { /* refused: it sways */ });
+          else if (D) listen();
+        } catch (e) { /* not in a tap after all: it sways */ }
+      },
+      start() {
+        if (!on || live || typeof globalThis.requestAnimationFrame !== 'function') return;
+        live = true; el.style.transformOrigin = '50% 50%';
+        raf = globalThis.requestAnimationFrame(frame);
+      },
+      stop() {
+        if (!live) return;
+        live = false;
+        if (raf && globalThis.cancelAnimationFrame) globalThis.cancelAnimationFrame(raf);
+        try { globalThis.removeEventListener('deviceorientation', onTurn); } catch (e) { /* gone */ }
+        const from = el.style.transform;
+        el.style.transform = 'none';   // the end shows the card straight on, easing back there
+        try { if (from && from !== 'none' && el.animate) el.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); } catch (e) { /* straight on at once */ }
+      },
+    };
+  }
+
   // ---- the peel hint, copied from the live sticker peel (view/cardPeel.js; Madden, Dec 26: "copy the peel loft from the actual live peel") ----
   // The strip lifts from the round badge a short way, as a finger drags it, folding back on itself and showing a sliver of what is printed
   // underneath, then sticks back with the release's spring; twice. Same shape, fold and colours as the live peel, as CSS clip paths.
@@ -327,6 +380,9 @@
     let audio = { skip() {}, collect() {}, close() {}, unlock() {} };
     const quiet = audio;
 
+    // ---- tilt with the phone (build 128, iPhone and iPad only; Tokin, Dec 29) ----
+    const tilt = Tilt(card, !reduced && !!(Lights && Lights.appleTouch && Lights.appleTouch()));
+
     // ---- the timeline (built by begin(), after the tap when one is needed) ----
     const run = [], endRun = [], ambient = [];   // ambient: the breathing and the dust, which keep going and are never skipped
     const P = PLAN;
@@ -445,14 +501,21 @@
       timer = setTimeout(toEnd, reduced ? CALM.end.at : P.end.at);
       // the effects timed to PLAN and the voice clip; any tap also unlocks the phone's audio
       if (GB.GiftRevealSound) audio = GB.GiftRevealSound.start({ plan: P, rarity: o.rarity, isNew: !!o.isNew, reduced, voice: o.voice, settings: o.settings, sound: sfx, own: !o.sound });
-      stage.addEventListener('pointerdown', () => audio.unlock && audio.unlock());
-      // a tap skips to the end (not the tap that opened the gift, which is still finishing as this starts)
-      setTimeout(() => stage.addEventListener('click', e => { if (!ended && !btns.contains(e.target)) { clearTimeout(timer); audio.skip(); toEnd(); } }), 0);
+      // A tap skips to the end, but only a tap that starts on the reveal itself (build 128). An iPhone sends the click of the tap that opened
+      // the gift a moment later, after the reveal is already on top, with its press on the game underneath; Android sends it at once. That
+      // late click used to count as a skip, so on iPhone the reveal jumped straight to its end with no pans (Tokin, Dec 29: "no pan" on
+      // iPhone Safari with Motion effects on and Reduce Motion off). Now a click skips only after a press on the stage, after the start.
+      const since = Date.now();
+      let pressed = false;
+      stage.addEventListener('pointerdown', () => { audio.unlock && audio.unlock(); if (Date.now() - since > SKIP_GUARD_MS) pressed = true; });
+      setTimeout(() => stage.addEventListener('click', e => { if (pressed && !ended && !btns.contains(e.target)) { clearTimeout(timer); audio.skip(); toEnd(); } }), 0);
+      tilt.start();
     }
 
     // the end: a push in on the card and the message, with the buttons (also where a skip lands)
     function toEnd() {
       if (ended) return; ended = true;
+      tilt.stop();
       run.forEach(a => { try { a.finish(); } catch (e) { /* already done */ } });
       flatten();
       const E = reduced ? { at: 0, ms: CALM.end.ms } : { at: 0, ms: P.end.ms };
@@ -485,6 +548,7 @@
       const go = e => {
         if (e) { e.stopPropagation(); if (e.preventDefault) e.preventDefault(); }
         try { if (sfx) sfx.unlock(); } catch (err) { /* no sound */ }   // inside the tap: the phone lets the sound start now
+        tilt.ask();   // inside the same tap: an iPhone only lets a page read its motion after the player taps
         gate.g.remove(); begin();
       };
       gate.g.addEventListener('click', go, { once: true });
@@ -501,6 +565,7 @@
         audio.close();
         if (audio === quiet && sfx && !o.sound && sfx.destroy) setTimeout(() => { try { sfx.destroy(); } catch (e) { /* gone */ } }, 0);
         const gone = () => {
+          tilt.stop();
           ambient.forEach(a => a.cancel()); stage.remove();
           try { if (o.hold && o.hold.resume) o.hold.resume(); } catch (e) { /* nothing to wake */ }
           resolve(yes);
@@ -519,5 +584,5 @@
     });
   }
 
-  GB.GiftReveal = { show, PLAN, CALM, GLOW, PEEL_HINT, peelShapes, lensAim, fitWidth, needsTap, CAM_REST };
+  GB.GiftReveal = { show, PLAN, CALM, GLOW, PEEL_HINT, peelShapes, lensAim, fitWidth, needsTap, CAM_REST, TILT, SKIP_GUARD_MS };
 })(globalThis.GBlinko = globalThis.GBlinko || {});

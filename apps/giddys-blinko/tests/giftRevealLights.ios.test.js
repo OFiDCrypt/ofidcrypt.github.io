@@ -39,3 +39,19 @@ test('the full-size blur softens a hard edge smoothly, with no flat steps, and k
   let flat = 0; for (let x = 1; x < W; x++) if (row[x] === row[x - 1] && row[x] > 2 && row[x] < 158) flat++;
   assert.ok(flat < ramp / 3, 'few flat steps inside the ramp');
 });
+
+test('a late click from the tap that opened the gift no longer skips the reveal; a skip needs a press on the reveal itself', () => {
+  const src = fs.readFileSync(path.join(root, 'src/giftReveal.js'), 'utf8');
+  assert.match(src, /if \(Date\.now\(\) - since > SKIP_GUARD_MS\) pressed = true;/);
+  assert.match(src, /stage\.addEventListener\('click', e => \{ if \(pressed && !ended/);
+  assert.match(src, /const SKIP_GUARD_MS = 250;/);
+});
+
+test('tilt with the phone: iPhone and iPad only, asked inside the Tap to open tap, a gentle sway otherwise, straight on at the end', () => {
+  const src = fs.readFileSync(path.join(root, 'src/giftReveal.js'), 'utf8');
+  assert.match(src, /const tilt = Tilt\(card, !reduced && !!\(Lights && Lights\.appleTouch && Lights\.appleTouch\(\)\)\);/);
+  assert.match(src, /tilt\.ask\(\);   \/\/ inside the same tap/);
+  assert.match(src, /D\.requestPermission\(\)\.then\(r => \{ if \(r === 'granted'\) listen\(\); \}/);
+  assert.match(src, /function toEnd\(\) \{\s*if \(ended\) return; ended = true;\s*tilt\.stop\(\);/);
+  assert.match(src, /const TILT = Object\.freeze\(\{ max: 6,/);
+});
