@@ -3,17 +3,23 @@
      width, fills the box and presses Check. ?w=320|412 &case=empty|match|no-match|lookalike|test-token -->
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <style>body{margin:0;background:#222;padding:10px}iframe{border:0;display:block;background:#0b0616}</style></head>
-<body><iframe id="f" src="/tokens.html"></iframe>
+<body><iframe id="f" src="/tokens"></iframe>
 <script>
 const q = new URLSearchParams(location.search), w = +q.get('w') || 412, c = q.get('case') || 'empty';
 const CASES = { match: '8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z', 'no-match': '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM',
   lookalike: '8kQzXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtj3Z', 'test-token': '4DKNnRZQ8Hb3GgPoSLK8tx9L6pEKHoevdo7AzNisw5Tz', invalid: 'hello there' };
 const f = document.getElementById('f'); f.width = w; f.height = 720;
-f.onload = () => setTimeout(() => {
-  const d = f.contentDocument, sec = d.getElementById('check-address');
-  d.querySelectorAll('.reveal').forEach((e) => e.classList.add('in', 'is-in', 'visible', 'revealed'));
-  f.contentWindow.scrollTo(0, sec.getBoundingClientRect().top + f.contentWindow.scrollY - 60);
-  if (CASES[c]) { const i = d.getElementById('addr-check-input'); i.value = CASES[c]; d.getElementById('addr-check').requestSubmit(); }
-  document.title = 'ready';
-}, 900);
+let done = false;
+const tick = setInterval(() => {
+  const d = f.contentDocument, sec = d && d.getElementById('check-address'), form = d && d.getElementById('addr-check');
+  if (done || !sec || !form || d.readyState !== 'complete') return;
+  done = true; clearInterval(tick);
+  const st = d.createElement('style'); st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}'; d.head.append(st);
+  d.querySelectorAll('.reveal').forEach((e) => e.classList.add('is-in'));
+  setTimeout(() => {
+    f.contentWindow.scrollTo(0, sec.getBoundingClientRect().top + f.contentWindow.scrollY - 60);
+    if (CASES[c]) { d.getElementById('addr-check-input').value = CASES[c]; form.requestSubmit(); }
+    document.title = 'ready ' + d.documentElement.clientWidth;
+  }, 1200);
+}, 200);
 </script></body></html>
