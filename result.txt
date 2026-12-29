@@ -1,0 +1,120 @@
+info web-before-320 message: {"pop":{"top":462,"bottom":501},"popLines":39,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok web-before-320: message stands on the cart button (501 vs 501)
+info web-before-320 message text "Bouncy Balls: Space First Edition added" (39px tall)
+info web-before-320-addressbar-hidden message: {"pop":{"top":518,"bottom":557},"popLines":39,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+FAIL web-before-320-addressbar-hidden: message stands on the cart button (557 vs 501)
+info web-before-320-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (39px tall)
+info web-before-320-demo: Demo mode tab before adding (undefined vs cart button undefined, nav 580)
+info web-before-320-demo message: {"pop":{"top":462,"bottom":501},"popLines":39,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok web-before-320-demo: message stands on the cart button (501 vs 501)
+info web-before-320-demo message text "Bouncy Balls: Space First Edition added" (39px tall)
+ok web-before-320-demo: Demo mode tab out of the way while the message shows
+FAIL web-before-320-demo: Demo mode tab back on top of the cart button (undefined vs 501)
+ok web-before-320-demo: Demo mode tab away while scrolling down
+ok web-before-320-demo: Demo mode tab away at the page's end
+FAIL web-before-320-demo: Demo mode tab back on scrolling up (undefined vs 501)
+info web-before-412 message: {"pop":{"top":702,"bottom":741},"popLines":39,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok web-before-412: message stands on the cart button (741 vs 741)
+info web-before-412 message text "Bouncy Balls: Space First Edition added" (39px tall)
+info web-before-412-addressbar-hidden message: {"pop":{"top":758,"bottom":797},"popLines":39,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+FAIL web-before-412-addressbar-hidden: message stands on the cart button (797 vs 741)
+info web-before-412-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (39px tall)
+info web-before-412-demo: Demo mode tab before adding (undefined vs cart button undefined, nav 820)
+info web-before-412-demo message: {"pop":{"top":702,"bottom":741},"popLines":39,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok web-before-412-demo: message stands on the cart button (741 vs 741)
+info web-before-412-demo message text "Bouncy Balls: Space First Edition added" (39px tall)
+ok web-before-412-demo: Demo mode tab out of the way while the message shows
+FAIL web-before-412-demo: Demo mode tab back on top of the cart button (undefined vs 741)
+ok web-before-412-demo: Demo mode tab away while scrolling down
+ok web-before-412-demo: Demo mode tab away at the page's end
+FAIL web-before-412-demo: Demo mode tab back on scrolling up (undefined vs 741)
+info web-after-320 message: {"pop":{"top":441,"bottom":501},"popLines":61,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok web-after-320: message stands on the cart button (501 vs 501)
+info web-after-320 message text "Bouncy Balls: Space First Edition added" (61px tall)
+info web-after-320-addressbar-hidden message: {"pop":{"top":441,"bottom":501},"popLines":61,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok web-after-320-addressbar-hidden: message stands on the cart button (501 vs 501)
+info web-after-320-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (61px tall)
+info web-after-320-demo: Demo mode tab before adding (582 vs cart button undefined, nav 580)
+info web-after-320-demo message: {"pop":{"top":441,"bottom":501},"popLines":61,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok web-after-320-demo: message stands on the cart button (501 vs 501)
+info web-after-320-demo message text "Bouncy Balls: Space First Edition added" (61px tall)
+ok web-after-320-demo: Demo mode tab out of the way while the message shows
+ok web-after-320-demo: Demo mode tab back on top of the cart button (501 vs 501)
+ok web-after-320-demo: Demo mode tab away while scrolling down
+ok web-after-320-demo: Demo mode tab away at the page's end
+ok web-after-320-demo: Demo mode tab back on scrolling up (501 vs 501)
+info web-after-412 message: {"pop":{"top":681,"bottom":741},"popLines":61,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok web-after-412: message stands on the cart button (741 vs 741)
+info web-after-412 message text "Bouncy Balls: Space First Edition added" (61px tall)
+info web-after-412-addressbar-hidden message: {"pop":{"top":681,"bottom":741},"popLines":61,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok web-after-412-addressbar-hidden: message stands on the cart button (741 vs 741)
+info web-after-412-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (61px tall)
+info web-after-412-demo: Demo mode tab before adding (822 vs cart button undefined, nav 820)
+info web-after-412-demo message: {"pop":{"top":681,"bottom":741},"popLines":61,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok web-after-412-demo: message stands on the cart button (741 vs 741)
+info web-after-412-demo message text "Bouncy Balls: Space First Edition added" (61px tall)
+ok web-after-412-demo: Demo mode tab out of the way while the message shows
+ok web-after-412-demo: Demo mode tab back on top of the cart button (741 vs 741)
+ok web-after-412-demo: Demo mode tab away while scrolling down
+ok web-after-412-demo: Demo mode tab away at the page's end
+ok web-after-412-demo: Demo mode tab back on scrolling up (741 vs 741)
+info app-before-320 message: {"pop":{"top":462,"bottom":501},"popLines":39,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok app-before-320: message stands on the cart button (501 vs 501)
+info app-before-320 message text "Bouncy Balls: Space First Edition added" (39px tall)
+info app-before-320-addressbar-hidden message: {"pop":{"top":518,"bottom":557},"popLines":39,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+FAIL app-before-320-addressbar-hidden: message stands on the cart button (557 vs 501)
+info app-before-320-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (39px tall)
+info app-before-320-demo: Demo mode tab before adding (582 vs cart button undefined, nav 580)
+info app-before-320-demo message: {"pop":{"top":422,"bottom":461},"popLines":39,"bar":{"top":461,"bottom":582},"demo":{"top":544,"bottom":582},"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok app-before-320-demo: message stands on the cart button (461 vs 461)
+info app-before-320-demo message text "Bouncy Balls: Space First Edition added" (39px tall)
+FAIL app-before-320-demo: Demo mode tab out of the way while the message shows
+FAIL app-before-320-demo: Demo mode tab back on top of the cart button (582 vs 461)
+FAIL app-before-320-demo: Demo mode tab away while scrolling down
+FAIL app-before-320-demo: Demo mode tab away at the page's end
+FAIL app-before-320-demo: Demo mode tab back on scrolling up (582 vs 461)
+info app-before-412 message: {"pop":{"top":702,"bottom":741},"popLines":39,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok app-before-412: message stands on the cart button (741 vs 741)
+info app-before-412 message text "Bouncy Balls: Space First Edition added" (39px tall)
+info app-before-412-addressbar-hidden message: {"pop":{"top":758,"bottom":797},"popLines":39,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+FAIL app-before-412-addressbar-hidden: message stands on the cart button (797 vs 741)
+info app-before-412-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (39px tall)
+info app-before-412-demo: Demo mode tab before adding (822 vs cart button undefined, nav 820)
+info app-before-412-demo message: {"pop":{"top":662,"bottom":701},"popLines":39,"bar":{"top":701,"bottom":822},"demo":{"top":784,"bottom":822},"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok app-before-412-demo: message stands on the cart button (701 vs 701)
+info app-before-412-demo message text "Bouncy Balls: Space First Edition added" (39px tall)
+FAIL app-before-412-demo: Demo mode tab out of the way while the message shows
+FAIL app-before-412-demo: Demo mode tab back on top of the cart button (822 vs 701)
+FAIL app-before-412-demo: Demo mode tab away while scrolling down
+FAIL app-before-412-demo: Demo mode tab away at the page's end
+FAIL app-before-412-demo: Demo mode tab back on scrolling up (822 vs 701)
+info app-after-320 message: {"pop":{"top":441,"bottom":501},"popLines":61,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok app-after-320: message stands on the cart button (501 vs 501)
+info app-after-320 message text "Bouncy Balls: Space First Edition added" (61px tall)
+info app-after-320-addressbar-hidden message: {"pop":{"top":441,"bottom":501},"popLines":61,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok app-after-320-addressbar-hidden: message stands on the cart button (501 vs 501)
+info app-after-320-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (61px tall)
+info app-after-320-demo: Demo mode tab before adding (582 vs cart button undefined, nav 580)
+info app-after-320-demo message: {"pop":{"top":441,"bottom":501},"popLines":61,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok app-after-320-demo: message stands on the cart button (501 vs 501)
+info app-after-320-demo message text "Bouncy Balls: Space First Edition added" (61px tall)
+ok app-after-320-demo: Demo mode tab out of the way while the message shows
+ok app-after-320-demo: Demo mode tab back on top of the cart button (501 vs 501)
+ok app-after-320-demo: Demo mode tab away while scrolling down
+ok app-after-320-demo: Demo mode tab away at the page's end
+ok app-after-320-demo: Demo mode tab back on scrolling up (501 vs 501)
+info app-after-412 message: {"pop":{"top":681,"bottom":741},"popLines":61,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok app-after-412: message stands on the cart button (741 vs 741)
+info app-after-412 message text "Bouncy Balls: Space First Edition added" (61px tall)
+info app-after-412-addressbar-hidden message: {"pop":{"top":681,"bottom":741},"popLines":61,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok app-after-412-addressbar-hidden: message stands on the cart button (741 vs 741)
+info app-after-412-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (61px tall)
+info app-after-412-demo: Demo mode tab before adding (822 vs cart button undefined, nav 820)
+info app-after-412-demo message: {"pop":{"top":681,"bottom":741},"popLines":61,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok app-after-412-demo: message stands on the cart button (741 vs 741)
+info app-after-412-demo message text "Bouncy Balls: Space First Edition added" (61px tall)
+ok app-after-412-demo: Demo mode tab out of the way while the message shows
+ok app-after-412-demo: Demo mode tab back on top of the cart button (741 vs 741)
+ok app-after-412-demo: Demo mode tab away while scrolling down
+ok app-after-412-demo: Demo mode tab away at the page's end
+ok app-after-412-demo: Demo mode tab back on scrolling up (741 vs 741)
