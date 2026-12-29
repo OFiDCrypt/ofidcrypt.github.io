@@ -60,8 +60,8 @@ function build(platform) {
 const has = (dir, rel) => fs.existsSync(path.join(dir, rel));
 
 test('the feature table: Apple hides wallet, redeem, token checkout, swap and Banxa; Android has them all in the app', () => {
-  assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false });
-  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true });
+  assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false, dailyWheel: true });
+  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true, dailyWheel: true });
 });
 
 test('Android copy: every page, the Privy bundle and the Vite bundles', () => {
@@ -833,4 +833,93 @@ test('card tab: Android opens the app for /app-paid as well as /app-signin', () 
   const manifest = fs.readFileSync(path.join(MOBILE, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
   assert.match(manifest, /android:host="shop\.giddys\.ca" android:pathPrefix="\/app-paid"/);
   assert.match(manifest, /android:host="shop\.giddys\.ca" android:pathPrefix="\/app-signin"/);
+});
+
+// The Points tab's line above the panel (native/points.js drawWho), in a small stand-in page: Sign in with email, or "Signed in as".
+// Madden, Dec 29: "The sign in with email button on leaderboard should instead show signed in as [account] if the user is already
+// signed in from the account slider".
+function fakeEl(tag) {
+  const el = {
+    tag, kids: [], attrs: {}, hidden: false, className: '', type: '', listeners: {}, _text: '',
+    get textContent() { return this._text + this.kids.map((k) => (typeof k === 'string' ? k : k.textContent)).join(''); },
+    set textContent(v) { this._text = String(v); this.kids = []; },
+    append(...k) { this.kids.push(...k); },
+    replaceChildren(...k) { this._text = ''; this.kids = k; },
+    setAttribute(k, v) { this.attrs[k] = v; },
+    addEventListener(t, fn) { (this.listeners[t] = this.listeners[t] || []).push(fn); },
+    click() { (this.listeners.click || []).forEach((fn) => fn()); },
+    find(cls) { for (const k of this.kids) { if (typeof k === 'string') continue; if ((' ' + k.className + ' ').includes(' ' + cls + ' ')) return k; const f = k.find(cls); if (f) return f; } return null; },
+  };
+  return el;
+}
+async function loadPointsTab({ me = null, account = !!me, panel = true }) {
+  const before = [];
+  const target = Object.assign(fakeEl('div'), { before: (n) => before.push(n) });
+  const listeners = [], winListeners = {};
+  const calls = { signIn: 0, openAccount: 0 };
+  let current = me;
+  const session = {
+    ready: Promise.resolve(), me: () => current, hasAccount: () => account, storage: {},
+    subscribe: (fn) => listeners.push(fn), setMe: (m) => { current = m; listeners.forEach((fn) => fn(m)); }, forget: () => {},
+  };
+  const win = {
+    document: { createElement: fakeEl, getElementById: () => target },
+    GiddysShopPoints: session, GiddysShopApp: { platform: 'android' }, GIDDYS_SERVERS: { points: 'https://points.giddys.ca' },
+    LiquidityPanel: { mount: () => ({ destroy() {}, refresh() {} }) },
+    addEventListener: (t, fn) => { winListeners[t] = fn; },
+  };
+  if (panel) win.LiquiditySidePanel = { signIn: () => { calls.signIn++; return true; }, openAccount: () => { calls.openAccount++; return true; } };
+  vm.runInNewContext(fs.readFileSync(path.join(MOBILE, 'native', 'points.js'), 'utf8'), { window: win });
+  await tick(); await tick();
+  return { line: before[0], calls, change: (m, acc = !!m) => { account = acc; session.setMe(m); } };
+}
+const EMAIL_ME = { profile: { id: 'p1', name: 'Madden', guest: false }, apps: [{ app: 'giddys-shop', provider: 'device' }, { app: 'accounts', provider: 'account' }] };
+
+test('Points tab: no account on this phone shows Sign in with email, which opens the side panel\'s sign-in', async () => {
+  const t = await loadPointsTab({});
+  assert.strictEqual(t.line.hidden, false);
+  const b = t.line.find('points-sign-in');
+  assert.strictEqual(b.textContent, 'Sign in with email');
+  b.click();
+  assert.strictEqual(t.calls.signIn, 1);
+});
+
+test('Points tab: signed in with an email shows "Signed in as <name>" and Account opens the side panel', async () => {
+  const t = await loadPointsTab({ me: EMAIL_ME });
+  assert.strictEqual(t.line.hidden, false);
+  assert.strictEqual(t.line.find('points-sign-in'), null, 'no Sign in with email');
+  assert.strictEqual(t.line.find('points-who-name').textContent, 'Signed in as Madden');
+  t.line.find('lq-link').click();
+  assert.strictEqual(t.calls.openAccount, 1);
+});
+
+test('Points tab: signing in from the side panel turns the button into "Signed in as" at once, and signing out turns it back', async () => {
+  const t = await loadPointsTab({});
+  assert.ok(t.line.find('points-sign-in'));
+  t.change(EMAIL_ME);
+  assert.strictEqual(t.line.find('points-who-name').textContent, 'Signed in as Madden');
+  t.change(null);
+  assert.ok(t.line.find('points-sign-in'));
+});
+
+test('Points tab: a player with no email yet shows neither line; no side panel (iOS) still says who is signed in', async () => {
+  const noEmail = { profile: { id: 'p2', name: 'Rex', guest: false }, apps: [{ app: 'giddys-shop', provider: 'device' }] };
+  assert.strictEqual((await loadPointsTab({ me: noEmail })).line.hidden, true);
+  const ios = await loadPointsTab({ me: EMAIL_ME, panel: false });
+  assert.strictEqual(ios.line.find('points-who-name').textContent, 'Signed in as Madden');
+  assert.strictEqual(ios.line.find('lq-link'), null, 'no Account link without the side panel');
+  assert.strictEqual((await loadPointsTab({ panel: false })).line.hidden, true, 'no sign-in button without the side panel');
+});
+
+test('Daily Wheel: daily-wheel.js comes with both apps, last before the page end, and opens only on the shop page for an account', () => {
+  ['android', 'ios'].forEach((p) => {
+    const w = build(p);
+    assert.ok(has(w, 'native/daily-wheel.js'), p);
+    const shop = fs.readFileSync(path.join(w, 'shop.html'), 'utf8');
+    assert.ok(shop.indexOf('/native/daily-wheel.js') > shop.indexOf('/native/page-end.js') && shop.indexOf('/native/daily-wheel.js') < shop.indexOf('id="lq-page-end"'), p);
+  });
+  const src = fs.readFileSync(path.join(MOBILE, 'native', 'daily-wheel.js'), 'utf8');
+  assert.match(src, /features\.dailyWheel/);
+  assert.match(src, /hasAccount\(\)/, 'existing account holders only');
+  assert.match(src, /LiquidityPageLock\.isLocked\(\)/, 'never over another panel or sheet');
 });

@@ -15,7 +15,8 @@
 
    What opens it: the header's brand logo, or the account picture in its place once signed in (core.js marks it .is-panel-opener)
    and the pull tab on the left edge (a tap or a swipe toward the middle). The app's Back button closes it first (LiquiditySidePanel.closeAny, native/shop-native.js).
-   LiquiditySidePanel.signIn() opens the email sign-in (the app's Points tab uses it for new players).
+   LiquiditySidePanel.signIn() opens the email sign-in (the app's Points tab uses it for new players), and
+   LiquiditySidePanel.openAccount() opens the left panel on the account (the Points tab's "Signed in as" line uses it).
 
    Host hooks, all optional (the app sets them in native/app-panel.js, before this file runs):
      window.LiquiditySidePanelHost = {
@@ -201,6 +202,8 @@ function mount() {
   const h = (tag, cls, kids) => { const n = document.createElement(tag); n.className = cls; kids.forEach((k) => k && n.append(k)); return n; };
 
   window.LiquiditySidePanel.signIn = () => { if (!account) return false; right.close(); left.open(); account.signInView(); return true; };
+  // The left panel on its account part, as it is (the app's Points tab: "Signed in as ..." opens it, Madden Dec 29)
+  window.LiquiditySidePanel.openAccount = () => { if (!account) return false; right.close(); left.open(); return true; };
 
   // ---------- what opens it ----------
   // The header's brand logo (core.js marks it .is-panel-opener). Caught on window, before the page's own link handlers (the app's
