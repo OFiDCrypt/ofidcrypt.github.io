@@ -1,0 +1,26 @@
+{"page":"Originals","kinds":["golden-giddy"]}
+ok before-320-book-originals
+{"page":"Heroes","kinds":["hero-giddy","hero-buster","hero-rex","hero-grampa","hero-tokin-junior"]}
+ok before-320-book-heroes
+ok before-320-viewer
+ok before-320-award
+{"page":"Originals","kinds":["golden-giddy"]}
+ok before-412-book-originals
+{"page":"Heroes","kinds":["hero-giddy","hero-buster","hero-rex","hero-grampa","hero-tokin-junior"]}
+ok before-412-book-heroes
+ok before-412-viewer
+ok before-412-award
+bad 0
+{"page":"Originals","kinds":["golden-giddy"]}
+ok after-320-book-originals
+{"page":"Heroes","kinds":["hero-giddy","hero-buster","hero-rex","hero-grampa","hero-tokin-junior"]}
+ok after-320-book-heroes
+ok after-320-viewer
+ok after-320-award
+{"page":"Originals","kinds":["golden-giddy"]}
+ok after-412-book-originals
+{"page":"Heroes","kinds":["hero-giddy","hero-buster","hero-rex","hero-grampa","hero-tokin-junior"]}
+ok after-412-book-heroes
+ok after-412-viewer
+ok after-412-award
+bad 0
