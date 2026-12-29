@@ -1,0 +1,25 @@
+12-29 20:04:49.370   519   547 I ActivityManager: Start proc 3361:com.google.android.webview:webview_service/u0a134 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-29 20:04:50.241   519   547 I ActivityManager: Start proc 3411:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {ca.giddys.shop/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 20:04:50.487  3231  3400 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-29 20:04:50.797  3231  3400 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/ca.giddys.shop/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-29 20:04:50.797  3231  3400 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-29 20:04:52.041  3411  3411 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 20:04:52.964  3231  3400 E Capacitor: 	at I9.a(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:79)
+12-29 20:04:52.964  3231  3400 E Capacitor: 	at org.chromium.android_webview.AwContentsBackgroundThreadClient.shouldInterceptRequestFromNative(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-29 20:04:53.798  1770  3398 E A       : 	at org.chromium.net.impl.ab.run(PG:1)
+12-29 20:04:53.798  1770  3398 E A       : Caused by: org.chromium.net.impl.ce: Exception in CronetUrlRequest: net::ERR_NAME_NOT_RESOLVED, ErrorCode=1, InternalErrorCode=-105, Retryable=false
+12-29 20:04:53.798  1770  3398 E A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(PG:4)
+12-29 20:04:55.562   519   547 I ActivityManager: Start proc 3643:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-29 20:04:55.727   519   788 W JobServiceContext: Sending onNetworkChanged for a job that isn't started. JobStatus{463286d #u0a134/110 com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService u=0 s=10134 NET READY}
+12-29 20:04:55.735  3361  3361 W JobService: onNetworkChanged() not implemented in org.chromium.android_webview.services.AwVariationsSeedFetcher. Must override in a subclass.
+12-29 20:04:56.252  3643  3709 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-29 20:05:04.150  1070  1081 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.users.MultiUserTopIntroPreferenceController
+12-29 20:05:06.194  1070  1081 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingTopIntroController
+12-29 20:05:07.109  1070  1081 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsIntroPreferenceController
+12-29 20:05:14.585   519  1986 I ActivityManager: Killing 3411:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+12-29 20:05:19.416   519   547 I ActivityManager: Start proc 4858:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {ca.giddys.shop/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 20:05:19.794  4815  4860 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-29 20:05:19.875  4858  4858 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 20:05:20.244  4815  4872 E Capacitor: 	at I9.a(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:79)
+12-29 20:05:20.244  4815  4872 E Capacitor: 	at org.chromium.android_webview.AwContentsBackgroundThreadClient.shouldInterceptRequestFromNative(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-29 20:05:28.095  4495  5143 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@dc60b3e
