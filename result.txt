@@ -1,0 +1,18 @@
+[before] android asked to tap to open: false
+[before] android end screen: {"screen":832,"headTop":98,"buttonsBottom":734,"buttonsOpacity":"1","cam":"matrix(1, 0, 0, 1, 0, 0)"} FITS, buttons showing
+[before] iphone-safari asked to tap to open: true
+[before] iphone-safari end screen: {"screen":659,"headTop":23,"buttonsBottom":636,"buttonsOpacity":"1","cam":"matrix(1, 0, 0, 1, 0, 0)"} FITS, buttons showing
+[before] iphone-app asked to tap to open: true
+[before] iphone-app end screen: {"screen":852,"headTop":115,"buttonsBottom":737,"buttonsOpacity":"1","cam":"matrix(1, 0, 0, 1, 0, 0)"} FITS, buttons showing
+[before] iphone-app live logo at 4308 ms, lens: matrix(3.148, 0, 0, 3.148, -381.308929, 92.300003)
+[before] iphone-app live pads at 5404 ms, lens: matrix(3.274499, 0, 0, 3.274499, -435.544159, -792.64978)
+[before] iphone-app live picture at 6603 ms, lens: matrix(2.685, 0, 0, 2.685, -334.134644, -196.100006)
+[after] android asked to tap to open: false
+[after] android end screen: {"screen":832,"headTop":98,"buttonsBottom":734,"buttonsOpacity":"1","cam":"matrix(1, 0, 0, 1, 0, 0)"} FITS, buttons showing
+[after] iphone-safari asked to tap to open: true
+[after] iphone-safari end screen: {"screen":659,"headTop":23,"buttonsBottom":636,"buttonsOpacity":"1","cam":"matrix(1, 0, 0, 1, 0, 0)"} FITS, buttons showing
+[after] iphone-app asked to tap to open: true
+[after] iphone-app end screen: {"screen":852,"headTop":115,"buttonsBottom":737,"buttonsOpacity":"1","cam":"matrix(1, 0, 0, 1, 0, 0)"} FITS, buttons showing
+[after] iphone-app live logo at 4309 ms, lens: matrix(3.148, 0, 0, 3.148, -325.100006, 92.300003)
+[after] iphone-app live pads at 5406 ms, lens: matrix(3.134, 0, 0, 3.134, -222.100006, -750.5)
+[after] iphone-app live picture at 6604 ms, lens: matrix(2.685, 0, 0, 2.685, -329.899994, -196.100006)
