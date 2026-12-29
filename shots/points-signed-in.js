@@ -57,8 +57,10 @@ async function engine(ctx) {
       const top = await p.evaluate(() => { const el = document.querySelector('#points'); const r = el ? el.getBoundingClientRect() : { top: 400 }; return Math.min(innerHeight, Math.ceil(r.top + window.scrollY + 300)); });
       await p.screenshot({ path: `${OUT}/${tag}.png`, clip: { x: 0, y: 0, width: w, height: top } });
       if (signedIn && LABEL === 'after' && KIND === 'app') {   // Account opens the side panel
+        say(`info ${tag} panel parts: ` + JSON.stringify(await p.evaluate(() => ({ signIn: typeof window.LiquiditySignIn, host: !!window.LiquiditySidePanelHost, points: !!(window.LiquiditySidePanelHost && window.LiquiditySidePanelHost.points), api: Object.keys(window.LiquiditySidePanel || {}), left: !!document.getElementById('lq-side-left') }))));
         const acct = p.locator('.points-who .lq-link');
-        if (await acct.count()) { await acct.click(); await wait(900); say(`${await p.locator('#lq-side-left.open').count() === 1 ? 'ok' : 'FAIL'} ${tag}: Account opens the side panel`); await p.screenshot({ path: `${OUT}/${tag}-account-opens-panel.png` }); }
+        if (await acct.count()) { await acct.click(); await wait(900); say(`${await p.locator('#lq-side-left.open').count() === 1 ? 'ok' : 'FAIL'} ${tag}: Account opens the side panel`);
+          if (!await p.locator('#lq-side-left.open').count()) say(`info ${tag} openAccount() answers ` + await p.evaluate(() => String(window.LiquiditySidePanel.openAccount())) + `, open now ${await p.locator('#lq-side-left.open').count()}`); await p.screenshot({ path: `${OUT}/${tag}-account-opens-panel.png` }); }
         else say(`FAIL ${tag}: no Account link`);
       }
       await ctx.close();
