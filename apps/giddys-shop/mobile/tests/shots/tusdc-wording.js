@@ -1,7 +1,7 @@
 // Pictures of the Demo mode swap sheet's labels, before and after tSOL / tUSDC (Madden, Dec 28: "instead of using the word test
 // ... just put a t in front of the ticker on the labels"; the drop-downs keep SOL and USDC). The Wallet tab at 360 and 412 px,
 // dark, connected in Demo mode, swapping 2.60915966 tSOL to tUSDC against a test swap wallet that holds 4.08 tUSDC (the case in
-// his screenshot), then a small swap that fits. Run by a branch-only workflow (tusdc-wording-shots.yml, left out at merge):
+// his screenshot), then a small swap that fits. Run by a branch-only workflow (tusdc-wording-shots.yml on branch tusdc-wording, left out at merge):
 //   node tusdc-wording.js <android app base url> <out folder> <before|after>
 'use strict';
 const { chromium } = require('playwright');
