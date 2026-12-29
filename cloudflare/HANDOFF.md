@@ -1,6 +1,6 @@
 # Merge plan: cloudflare-domains, redesign and the work in other chats
 
-For every chat and agent working on OFiDCrypt/ofidcrypt.github.io (the Blinko dev chat, the Privy checkout chat, the Trip Sheet and site agents). Read this before you push. Last updated Dec 19, 2026.
+For every chat and agent working on OFiDCrypt/ofidcrypt.github.io (the Blinko dev chat, the Privy checkout chat, the Trip Sheet and site agents). Read this before you push. Last updated Dec 21, 2026 (merge order: step 2 done, step 4 replaced).
 
 ## Two copies of the site exist now
 
@@ -11,7 +11,7 @@ For every chat and agent working on OFiDCrypt/ofidcrypt.github.io (the Blinko de
 
 `redesign` is where the new Liquidity site is built. It is **not** on Cloudflare yet. **Work pushed to `redesign` does not reach Cloudflare until `cloudflare-domains` is merged into it and the Pages production branch is switched** (step 3 below).
 
-At the time of writing, `redesign` has no commits after `bdde010`, the point `cloudflare-domains` started from, so the merge is clean today. Every new push to `redesign` makes it a little bigger.
+Step 2 is done: `cloudflare-domains` was merged into `redesign` on Dec 21, 2026 (94bd935, on Madden's "Merge only"). The merged tree matched `cloudflare-domains` 2d6402d file for file. The Pages production branch is still `cloudflare-domains`, so until the switch, keep copying each published change to `cloudflare-domains` as before.
 
 ## What cloudflare-domains changes
 
@@ -37,9 +37,9 @@ Host map (`SITES` at the top of `functions/_middleware.js`):
 ## Merge order
 
 1. **Test** the Cloudflare copy at giddys-ofidcrypt.pages.dev, and blinko.giddys.ca / shop.giddys.ca once they're added as custom domains.
-2. **Merge `cloudflare-domains` into `redesign`** (a normal merge or PR, no force push). Resolve the overlapping files listed below. Run `node cloudflare/host-routing.test.mjs` and `npm run build:cloudflare` after the merge.
-3. **Switch the Pages production branch** of `giddys-ofidcrypt` from `cloudflare-domains` to `redesign`. From then on, pushes to `redesign` deploy to Cloudflare.
-4. **Later, `redesign` into `main`**, when the new site replaces the old one. Until then `main` stays the old Unity/GitHub Pages site and must not be overwritten.
+2. **Merge `cloudflare-domains` into `redesign`.** Done Dec 21, 2026 (94bd935). Two conflicts (wallet.html, liquidity/wallet/wallet.css), both taken from `cloudflare-domains`. Host routing, cash links and Blinko tests and `npm run build:cloudflare` passed.
+3. **Switch the Pages production branch** of `giddys-ofidcrypt` from `cloudflare-domains` to `redesign`. From then on, every push to `redesign` deploys to giddys.ca and the other domains within a minute. Madden decides this separately, after the cash links admin page saves to `redesign` (PR #784) and both teams agree that unreleased work stays on side branches until his "Publish NNN".
+4. **No merge into `main`.** `main` is the archive of the old site (the whole OFiDCrypt site as of Sep 18, 2026, with the Unity game) and is never merged into or overwritten (Madden, Dec 21, 2026). When ofidcrypt.com moves to Cloudflare, www.ofidcrypt.com is served from the Pages project like giddys.ca. A push to `main` also redeploys the old site on GitHub Pages over www.ofidcrypt.com, so nothing saves there.
 
 Do the unpushed Privy checkout and Blinko builds **after** step 2: rebase or merge them onto the new `redesign`, then push.
 
