@@ -60,8 +60,8 @@ function build(platform) {
 const has = (dir, rel) => fs.existsSync(path.join(dir, rel));
 
 test('the feature table: Apple hides wallet, redeem, token checkout, swap and Banxa; Android has them all in the app', () => {
-  assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false });
-  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true });
+  assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false, dailyWheel: true });
+  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true, dailyWheel: true });
 });
 
 test('Android copy: every page, the Privy bundle and the Vite bundles', () => {
@@ -909,4 +909,17 @@ test('Points tab: a player with no email yet shows neither line; no side panel (
   assert.strictEqual(ios.line.find('points-who-name').textContent, 'Signed in as Madden');
   assert.strictEqual(ios.line.find('lq-link'), null, 'no Account link without the side panel');
   assert.strictEqual((await loadPointsTab({ panel: false })).line.hidden, true, 'no sign-in button without the side panel');
+});
+
+test('Daily Wheel: daily-wheel.js comes with both apps, last before the page end, and opens only on the shop page for an account', () => {
+  ['android', 'ios'].forEach((p) => {
+    const w = build(p);
+    assert.ok(has(w, 'native/daily-wheel.js'), p);
+    const shop = fs.readFileSync(path.join(w, 'shop.html'), 'utf8');
+    assert.ok(shop.indexOf('/native/daily-wheel.js') > shop.indexOf('/native/page-end.js') && shop.indexOf('/native/daily-wheel.js') < shop.indexOf('id="lq-page-end"'), p);
+  });
+  const src = fs.readFileSync(path.join(MOBILE, 'native', 'daily-wheel.js'), 'utf8');
+  assert.match(src, /features\.dailyWheel/);
+  assert.match(src, /hasAccount\(\)/, 'existing account holders only');
+  assert.match(src, /LiquidityPageLock\.isLocked\(\)/, 'never over another panel or sheet');
 });

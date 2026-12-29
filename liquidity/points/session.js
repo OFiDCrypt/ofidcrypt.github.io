@@ -164,6 +164,9 @@
           .then(function () { return api.refresh(); });
       },
       shareCard: function (board, period) { return request('GET', '/v1/me/share-card?board=' + encodeURIComponent(board) + '&period=' + (period === 'all' ? 'all' : 'week')); },
+      // The Daily Wheel (liquidity/wheel/, Dec 29): today's wheel for this player, and today's one real spin (the engine picks it)
+      wheel: function () { return request('GET', '/v1/wheel'); },
+      spinWheel: function () { return request('POST', '/v1/wheel/spin', {}); },
       deleteAccount: function () { return request('DELETE', '/v1/me').then(function (b) { forget(); return b; }); },
     };
     return api;
