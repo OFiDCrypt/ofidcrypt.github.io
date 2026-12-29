@@ -138,6 +138,9 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
     document.addEventListener("touchstart", (e) => { const t = e.touches[0]; if (t) { lastX = t.clientX; lastY = t.clientY; } }, { passive: true });
     const hold = (e) => {
       if (!locked() || !e.cancelable) return;
+      // A slider (the swap sheet's amount slider) drags with its own sideways moves: holding them stopped the drag, so the thumb
+      // only jumped to a tap (Madden, Dec 29: "doesn't grab and slide smoothly"). It moves no page, so it is left alone.
+      if (e.target instanceof Element && e.target.closest('input[type="range"], [data-own-drag]')) return;
       let dx, dy;
       if (e.type === "wheel") { dx = -e.deltaX; dy = -e.deltaY; } // same sign as a finger: positive = content moves down
       else {
