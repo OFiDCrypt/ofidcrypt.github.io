@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="liquidity/core.css?v=2026-12-27c">
   <link rel="stylesheet" href="liquidity/tabs.css?v=2026-12-27c">
   <link rel="stylesheet" href="liquidity/store/store.css">
+  <link rel="stylesheet" href="liquidity/nav-pop.css">
 </head>
 <body>
   <header class="header">
@@ -144,9 +145,9 @@
     <a href="https://giddys.ca/cashlinks.html" aria-label="Cash Wheel" title="Cash Wheel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7"/></svg></a>
   </nav>
 
-  <div class="bubble" id="bubble">
-    <button type="button" data-open="cart"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8zm4 0a3 3 0 0 1 6 0"/></svg>My cart <span class="count" id="bubbleCount"></span></button>
-    <button class="icon-btn" type="button" id="bubbleX" aria-label="Hide cart button">&times;</button>
+  <!-- Cart bar: the Blinko tab's Play bar (core.css .play-bar, .btn-lg), pinned above the lower nav while the cart has something in it (Madden, Dec 28) -->
+  <div class="play-bar cart-bar" id="cartBar">
+    <button class="btn btn-primary btn-lg" type="button" data-open="cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8zm4 0a3 3 0 0 1 6 0"/></svg>My cart <span class="count" id="cartBarCount"></span></button>
   </div>
 
   <div class="scrim" id="scrim"></div>
@@ -185,7 +186,8 @@
     <div class="in" id="coBody"></div>
   </section>
 
-  <div class="toast" id="toast" role="status"></div>
+  <!-- The little message ("... added"): a tab that rises from behind the lower nav or the cart bar (liquidity/nav-pop.js, nav-pop.css) -->
+  <div class="nav-pop" id="toast" role="status"></div>
 
   <script src="liquidity/core.js?v=2026-12-27c"></script>
   <script src="liquidity/ask-giddy.js" defer></script>
