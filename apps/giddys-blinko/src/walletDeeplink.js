@@ -51,6 +51,14 @@
     supported() { return !!(globalThis.crypto && globalThis.crypto.subtle && N()); },
     /** True when this page load is a wallet coming back with a link in progress. */
     returning(st, loc) { return !!(read(st) && answer(loc)); },
+    /**
+     * True when a wallet's answer is in the address but this browser has no link in progress (Dec 29: Phantom sends https redirects to the
+     * phone's default browser, so a link started in another browser comes back where our one-time key isn't). The game says so and the
+     * answer is taken off the address; nothing in it can be opened here anyway.
+     */
+    stray(st, loc) { return !read(st) && !!answer(loc); },
+    /** Takes a stray answer off the address (see stray). */
+    dropAnswer(loc, hist) { tidy(loc, hist); },
     /** What the link in progress is for ('link' or 'return'), or null. */
     purpose(st) { const s = read(st); return s ? s.purpose : null; },
 

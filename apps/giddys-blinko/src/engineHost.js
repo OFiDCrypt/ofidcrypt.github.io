@@ -1064,6 +1064,15 @@
     }
 
     /**
+     * The wallet app came back to a browser that didn't start the link (Dec 29). Phantom opens its https return address in the phone's
+     * default browser, so a link started in Chrome can land in Samsung Internet or Safari, where the one-time key isn't. Says so, once.
+     */
+    async function strayDeeplink() {
+      GB.WalletDeeplink.dropAnswer(globalThis.location, globalThis.history);
+      await ui.show({ title: 'Different browser', body: 'Your wallet app sent you back to a different browser than the one you started in, so this step can\u2019t finish here. Start again from this browser, or make it your phone\u2019s default browser first.' });
+    }
+
+    /**
      * Return to vault (testers, test network only; Madden Dec 25): the engine builds the transfer of a test copy back to the award wallet and
      * the player's own wallet app approves it. Nothing is signed here. A wallet in the browser signs and sends it in place (Wallet Standard);
      * a phone's browser opens Phantom or Solflare by deeplink (connect, then sign), and the engine sends what the wallet signed.
@@ -1221,6 +1230,7 @@
       restore().then(ok => {
         if (!ok && shown) { offline = true; pushProfile(); tellIfPracticeOnly(); }
         if (ok && client === 'web' && GB.WalletDeeplink && backing && globalThis.location && GB.WalletDeeplink.returning(backing, globalThis.location)) whenHome(() => resumeDeeplink());   // back from the wallet app
+        else if (client === 'web' && GB.WalletDeeplink && backing && globalThis.location && GB.WalletDeeplink.stray(backing, globalThis.location)) whenHome(() => strayDeeplink());   // back, but in another browser
         if (inApp() && GB.WalletDeeplink && backing) {   // the store apps: the wallet app came back through the game's app link (native/app-links.js)
           const take = url => { if (url && GB.WalletDeeplink.returning(backing, walletLoc(url))) whenHome(() => resumeDeeplink(url)); };
           const links = globalThis.BlinkoAppLinks;

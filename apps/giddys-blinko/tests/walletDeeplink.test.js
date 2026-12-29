@@ -92,3 +92,13 @@ test('return to vault from a different wallet: stopped before anything is signed
   assert.equal(r.wrongWallet, true);
   assert.equal(st.getItem('gb.walletDeeplink'), null);
 });
+
+test('an answer that comes back to a browser with no link in progress is spotted as stray, and taken off the address', () => {
+  const st = store();
+  const back = page('?phantom_encryption_public_key=abc&nonce=n&data=d');
+  assert.equal(D.returning(st, back), false);
+  assert.equal(D.stray(st, back), true);
+  assert.equal(D.stray(st, page('')), false, 'a plain visit is not stray');
+  let replaced = null; D.dropAnswer(back, { replaceState: (a, b, u) => { replaced = u; } });
+  assert.equal(replaced, '/');
+});
