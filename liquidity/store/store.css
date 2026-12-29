@@ -207,3 +207,14 @@ body:has(> .cart-bar.is-on) > footer { margin-bottom: 78px; }   /* the page's en
    while that shows (liquidity/nav-pop.css and nav-pop.js, shared by any page with a lower nav) */
 
 [hidden] { display: none !important; }
+
+/* The shop's middle waits for its store data (Madden, Dec 27 in the app, Dec 29 on the website: the page showed "Giddy's Shop" with
+   no products for a moment, then jumped to the real page). store.js reads the store file and the server before it can fill the
+   page, which is after the first frame, so until it marks main.store data-ready the middle stays hidden (the header and the lower
+   nav show as usual), then rises in 8 px over 260 ms (the shared reveal's motion, liquidity/loading.css lq-reveal). If store.js
+   never marks it (an error, or no script), the middle shows anyway after 1.5 s. */
+main.store[data-store]:not([data-ready]) { opacity: 0; animation: lq-shop-late 1ms 1.5s forwards; }
+main.store[data-store][data-ready] { animation: lq-shop-in 260ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes lq-shop-late { to { opacity: 1; } }
+@keyframes lq-shop-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { main.store[data-store][data-ready] { animation: none; } }

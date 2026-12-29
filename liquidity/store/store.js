@@ -186,9 +186,8 @@ document.addEventListener('click', (e) => {
 
 initSheets($('scrim'));
 renderBuy();
-// The store's own words and products are in: the page may show its middle now. The app holds main.store hidden until this mark
-// (liquidity/page-turn.css), so a tab change never flashes the page's placeholder ("Giddy's Shop", no products) first. The
-// website doesn't load that style sheet, so there the mark changes nothing.
+// The store's own words and products are in: the page may show its middle now. main.store stays hidden until this mark
+// (store.css, website and app), so the page never flashes its placeholder ("Giddy's Shop", no products) first.
 root.dataset.ready = '';
 // #cart opens the cart sheet (the Cart button on the app's other tabs links here, liquidity/header-tools.js); the address loses it,
 // so a reload or Back doesn't open it again
