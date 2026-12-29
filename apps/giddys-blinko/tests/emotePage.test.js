@@ -47,3 +47,17 @@ test('every emote and boost card has its full and half-size art, a rarity row an
     assert.match(GB.EmotePage.infoLine(k), /Coming soon$/);
   }
 });
+
+test('the emote and boost cards\' holo panel runs right up to the Material / Emotion box, past its rounded corners, square at the box (Madden, Dec 29)', () => {
+  require(path.join('..', 'src', 'view', 'holoStrip.js'));
+  for (const k of E.kinds.concat(GB.CONFIG.card.boosts.kinds)) {
+    const p = GB.HoloStrip.panel(k);
+    assert.ok(p.x + p.w >= 444 + 8, k.id + ': the light reaches the box and its corner curve');
+    assert.ok(p.y >= 889 && p.y + p.h <= 954, k.id + ': inside the strip\'s hard edge lines, which stay the hard colour');
+    assert.equal(p.square, true);
+  }
+  const hero = GB.HoloStrip.panel(GB.CONFIG.card.kinds[0]);
+  assert.deepEqual([hero.x, hero.y, hero.w, hero.h, hero.square], [152, GB.CONFIG.card.kinds[0].holoY, 276, 65, false], 'hero and challenger cards keep their panel');
+  const viewer = fs.readFileSync(path.join(__dirname, '..', 'src', 'view', 'cardViewer.js'), 'utf8');
+  assert.ok(!/kind\.holoY/.test(viewer) && /GB\.HoloStrip\.panel\(/.test(viewer), 'the big view lights the kind\'s own panel');
+});

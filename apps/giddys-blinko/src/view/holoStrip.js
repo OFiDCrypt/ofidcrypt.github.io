@@ -16,13 +16,26 @@
     rect: RECT,
 
     /**
+     * Where a card kind's holo panel is on the 750 x 1050 face art: { x, y, w, h, square }. Hero, Challenger and Originals cards use RECT at
+     * their holoY. A kind with its own `holo` (the Series 1 emote and boost cards, config.js) gives its panel instead: theirs runs from the
+     * badge right up to the Material / Emotion box and past its rounded left corners, and `square` keeps the light's right end square so it
+     * follows the box's own curve (Madden, Dec 29: the reflective part stopped short of the box in a hard rectangle; only the box's border
+     * should be the hard colour). The light is added over the face, so over the box's dark it adds nothing and stops at the box's edge.
+     */
+    panel(kind) {
+      const y = (kind && Number(kind.holoY)) || RECT.y;
+      return { x: RECT.x, y, w: RECT.w, h: RECT.h, square: false, ...((kind && kind.holo) || {}) };
+    },
+
+    /**
      * Light the strip of `tile` (a card image) with its own light pass. `parent` is the container the tile is in (or null: then the light sits on top of the
      * tile at depth `depth`). `phase` (0..1) delays the first pass by that share of a cycle so a page of cards does not flash together; every pass starts at
      * the strip's left. `faceKey` is the card face's picture: the light shows only while the tile is showing it (a card that is face down, or turning,
      * has no light). `y` is where the panel sits on the art. Returns { image, release, restart }; release() stops it and throws the picture away,
      * restart() makes a pass begin at once (the viewer calls it as the card turns face up).
      */
-    attach(scene, tile, parent, { phase = 0, y = RECT.y, faceKey = null, depth = 0 } = {}) {
+    attach(scene, tile, parent, { phase = 0, y = RECT.y, panel = null, faceKey = null, depth = 0 } = {}) {
+      const P = panel || { x: RECT.x, y, w: RECT.w, h: RECT.h, square: false };   // the panel to light (GB.HoloStrip.panel(kind)), else RECT at y
       const none = { image: null, release() {} };
       if (!scene || !scene.textures || !scene.textures.createCanvas || typeof document === 'undefined' || !GB.CardBack || !GB.CardBack.sweep) return none;
       const key = faceKey || (tile.texture && tile.texture.key);
@@ -54,7 +67,7 @@
           const a = d => clamp01(f + d);
           // The flecks of the strip itself, lit only under the band (so they flare softly as it passes).
           t2.globalCompositeOperation = 'source-over'; t2.clearRect(0, 0, W, H);
-          t2.drawImage(src, RECT.x * k, y * k, RECT.w * k, RECT.h * k, 0, 0, W, H);
+          t2.drawImage(src, P.x * k, P.y * k, P.w * k, P.h * k, 0, 0, W, H);
           t2.globalCompositeOperation = 'destination-in';
           const gh = sweep(t2);
           gh.addColorStop(0, 'rgba(0,0,0,0)'); gh.addColorStop(a(-0.12), 'rgba(0,0,0,0)'); gh.addColorStop(a(0), 'rgba(0,0,0,0.22)'); gh.addColorStop(a(0.12), 'rgba(0,0,0,0)'); gh.addColorStop(1, 'rgba(0,0,0,0)');
@@ -72,10 +85,10 @@
             const near = 1 - Math.min(1, Math.abs(pos - sp) / ((hi - lo) * 0.16));
             if (near > 0 && x > 2 && x < W - 2) star(x, st.y, st.size * (0.6 + 0.6 * near), st.col, 0.5 * near);
           });
-          // Nothing outside the strip's rounded ends.
+          // Nothing outside the strip's rounded ends (a square panel keeps its right end square: the box beside it sets the curve).
           ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = '#000';
-          ctx.beginPath(); const r = H * 0.22;
-          ctx.moveTo(r, 0); ctx.arcTo(W, 0, W, H, r); ctx.arcTo(W, H, 0, H, r); ctx.arcTo(0, H, 0, 0, r); ctx.arcTo(0, 0, W, 0, r); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); const r = H * 0.22, rr = P.square ? 0 : r;
+          ctx.moveTo(r, 0); ctx.arcTo(W, 0, W, H, rr); ctx.arcTo(W, H, 0, H, rr); ctx.arcTo(0, H, 0, 0, r); ctx.arcTo(0, 0, W, 0, r); ctx.closePath(); ctx.fill();
           ctx.globalCompositeOperation = 'source-over';
         }
         tex.refresh();
@@ -85,8 +98,8 @@
       if (parent && parent.add) parent.add(image);
       const place = () => {   // follows the tile (it dips, dims and slams back)
         const dw = tile.displayWidth, dh = tile.displayHeight;
-        image.setPosition(tile.x + ((RECT.x + RECT.w / 2) / ART.w - 0.5) * dw, tile.y + ((y + RECT.h / 2) / ART.h - 0.5) * dh)
-          .setDisplaySize(RECT.w / ART.w * dw, RECT.h / ART.h * dh).setAlpha(tile.alpha).setVisible(tile.visible && tile.texture && tile.texture.key === key && !tile.angle);
+        image.setPosition(tile.x + ((P.x + P.w / 2) / ART.w - 0.5) * dw, tile.y + ((P.y + P.h / 2) / ART.h - 0.5) * dh)
+          .setDisplaySize(P.w / ART.w * dw, P.h / ART.h * dh).setAlpha(tile.alpha).setVisible(tile.visible && tile.texture && tile.texture.key === key && !tile.angle);
         return image.visible;
       };
       place();
