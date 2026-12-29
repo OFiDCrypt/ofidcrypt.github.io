@@ -8,6 +8,9 @@
  *   LiquidityDemoTab.set(on)   the wallet page says so once it knows the wallet's network (liquidity/wallet/network.js)
  *   LiquidityDemoTab.makeRoom(away)   another message takes this spot for a moment (liquidity/nav-pop.js, Madden, Dec 29): true
  *                              slides the tab down behind the lower nav, false brings it back; Demo mode itself doesn't change
+ * Where it sits (Madden, Dec 29): on top of whatever is pinned above the lower nav and showing ([data-nav-stack].is-on, the shop's
+ * cart bar), else on the lower nav. It follows that bar up and down. While the page scrolls down (the thumb moving up) it slides
+ * away, also at the page's end, so the buttons it covered can be reached; scrolling back up brings it back.
  * The answer is kept in this browser with the wallet's address (localStorage), so every other page (shop, Points, Blinko) shows the
  * tab in its first frame without asking the server, and only while that same wallet is connected (the wallet module's saved wallet,
  * assets/js/wallet/ofid-wallet.js). It rises once per session (sessionStorage); after that it is simply there (the app's page turn
@@ -25,6 +28,43 @@
   const demoNow = () => { const w = wallet(); return Boolean(w && read("localStorage", KEY) === w); };
 
   let tab = null;
+  let on = false;       // Demo mode, for this wallet
+  let away = false;     // another message has the spot for a moment (makeRoom)
+  let scrolled = false; // the page is being scrolled down: out of the way until it scrolls back up
+
+  // The tab shows when Demo mode is on, unless a message has its spot or the page is scrolling down
+  function paint(still) {
+    if (!tab) return;
+    if (!still) tab.classList.remove("is-still");
+    tab.classList.toggle("on", on && !away && !scrolled);
+  }
+
+  // On top of the bar pinned above the lower nav while it shows (its CSS bottom plus its height, so a phone's address bar hiding
+  // on scroll never moves it), else on the lower nav (demo-tab.css)
+  const shown = (el) => el && el.getClientRects().length > 0;
+  function place() {
+    if (!tab) return;
+    const bar = [...document.querySelectorAll("[data-nav-stack]")].find((el) => el.classList.contains("is-on") && shown(el));
+    tab.style.bottom = bar ? `${(parseFloat(getComputedStyle(bar).bottom) || 0) + bar.offsetHeight}px` : "";
+  }
+  function watchStack() {
+    const mo = new MutationObserver(place);
+    document.querySelectorAll("[data-nav-stack]").forEach((el) => mo.observe(el, { attributes: true, attributeFilter: ["class"] }));
+    addEventListener("resize", place);
+  }
+
+  // Scrolling down hides it, scrolling up (a clear move, not the bounce at the page's end) brings it back; at the top it shows
+  let lastY = scrollY, moved = 0;
+  addEventListener("scroll", () => {
+    const y = scrollY, end = document.scrollingElement.scrollHeight - innerHeight;
+    const dy = y - lastY;
+    lastY = y;
+    if (y <= 4) { moved = 0; if (scrolled) { scrolled = false; paint(); } return; }
+    if (y >= end - 2 && dy < 0 && dy > -24) return;   // the bounce at the page's end is not a scroll back up
+    moved = Math.sign(dy) === Math.sign(moved) ? moved + dy : dy;
+    if (moved > 8 && !scrolled) { scrolled = true; paint(); }
+    else if (moved < -24 && scrolled) { scrolled = false; paint(); }
+  }, { passive: true });
 
   function make() {
     const tabs = document.querySelector("body > .tabs");
@@ -38,19 +78,20 @@
     return el;
   }
 
-  function show(on) {
+  function show(isOn) {
     const html = document.documentElement;
-    if (!on) {
-      if (tab) tab.classList.remove("on");
+    on = isOn;
+    if (!isOn) {
+      paint();
       delete html.dataset.demoTab;
       return;
     }
-    tab = tab || make();
-    if (!tab) return;
+    if (!tab) { tab = make(); if (!tab) return; watchStack(); }
     html.dataset.demoTab = "";
-    if (read("sessionStorage", RISEN)) { tab.classList.add("on", "is-still"); return; }   // already up: no second rise
+    place();
+    if (read("sessionStorage", RISEN)) { tab.classList.add("is-still"); paint(true); return; }   // already up: no second rise
     keep("sessionStorage", RISEN, "1");
-    requestAnimationFrame(() => requestAnimationFrame(() => tab.classList.add("on")));
+    requestAnimationFrame(() => requestAnimationFrame(() => paint()));
   }
 
   function set(on) {
@@ -66,10 +107,10 @@
   addEventListener("storage", (ev) => { if (ev.key === KEY || ev.key === "ofid_wallet" || ev.key === null) show(demoNow()); });
 
   // The tab steps down behind the lower nav while another message uses its spot, then comes back (nav-pop.js)
-  function makeRoom(away) {
-    if (!tab || !demoNow()) return;
-    tab.classList.remove("is-still");
-    tab.classList.toggle("on", !away);
+  function makeRoom(step) {
+    away = Boolean(step);
+    place();
+    paint();
   }
 
   window.LiquidityDemoTab = Object.freeze({ set, makeRoom });
