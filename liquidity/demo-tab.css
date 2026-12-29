@@ -3,15 +3,15 @@
    with .kcc-rec): centred, top corners rounded, no bottom edge, 2 px line, 380 ms rise; the red dot breathes every 1.4 s.
    No colours of the brand's here but the recording red, which is Trip Sheet's own (#e5484d). */
 .lq-demo-tab {
-  position: fixed; left: 50%; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 17; view-transition-name: lq-demo-tab;
+  position: fixed; left: 50%; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 15;   /* under the lower nav and the cart bar, so it rises from behind either (demo-tab.js sets bottom over the cart bar) */ view-transition-name: lq-demo-tab;
   display: flex; align-items: center; gap: 8px; padding: 9px 22px 12px; white-space: nowrap; pointer-events: none;
   background: var(--bar); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border: 2px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0;
   color: var(--ink); font: 800 15px/1 var(--font);
   visibility: hidden; transform: translate(-50%, calc(100% + 4px));
-  transition: transform .38s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .38s;
+  transition: transform .38s cubic-bezier(.2, .8, .2, 1), bottom .26s ease, visibility 0s linear .38s;
 }
-.lq-demo-tab.on { visibility: visible; transform: translate(-50%, 0); transition: transform .38s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+.lq-demo-tab.on { visibility: visible; transform: translate(-50%, 0); transition: transform .38s cubic-bezier(.2, .8, .2, 1), bottom .26s ease, visibility 0s; }
 .lq-demo-tab.is-still { transition: none; }
 .lq-demo-tab b { font-weight: 800; }
 .lq-rec { flex: none; position: relative; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #e5484d; box-sizing: border-box; }

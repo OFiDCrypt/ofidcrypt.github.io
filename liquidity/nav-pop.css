@@ -16,7 +16,6 @@
   visibility: hidden; transform: translate(-50%, calc(100% + 4px));
   transition: transform .38s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .38s;
 }
-.nav-pop.in-demo-spot { z-index: 17; }   /* in Demo mode it takes the Demo mode tab's spot and layer (over the cart bar's foot, under the nav) */
 .nav-pop.on { visibility: visible; transform: translate(-50%, 0); transition: transform .38s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
 /* The words: one line, cut short with "..." on a small phone rather than wider than the screen */
 .nav-pop-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

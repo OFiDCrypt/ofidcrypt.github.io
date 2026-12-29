@@ -14,7 +14,7 @@ import { initSheets, openSheet, closeSheet, openSheetId, onSheetChange } from '.
 import { createCheckout } from './checkout.js?v=2026-12-27d'; // versioned: phones keep unversioned liquidity files up to 4 hours
 import { createCardPay } from './pay-card.js';
 import { createDistributor } from './distributor.js';
-import { createNavPop } from '../nav-pop.js?v=2026-12-29b';
+import { createNavPop } from '../nav-pop.js?v=2026-12-29c';
 
 const $ = (id) => document.getElementById(id);
 const root = document.querySelector('[data-store]');

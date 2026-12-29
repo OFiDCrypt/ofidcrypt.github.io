@@ -199,7 +199,7 @@ button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow
    blinko, keeping the cart quantity indicator"; Dec 29: the same on the website and the app). It slides up from behind the
    lower nav and back down the same way. Phones only, like the Play bar: wider screens keep the header's Cart button. */
 .cart-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 16; transform: translateY(calc(100% + 58px + env(safe-area-inset-bottom))); visibility: hidden; transition: transform 260ms ease, visibility 0s linear 260ms; }
-body:has(> .tabs) .cart-bar { bottom: calc(58px + env(safe-area-inset-bottom)); padding-bottom: calc(14px + var(--lq-demo-room, 0px)); }   /* 2 px under the nav's top edge (the nav is 60 px), so no line of the page shows between */
+body:has(> .tabs) .cart-bar { bottom: calc(58px + env(safe-area-inset-bottom)); padding-bottom: 14px; }   /* 2 px under the nav's top edge (the nav is 60 px), so no line of the page shows between; the Demo mode tab sits on top of the bar (demo-tab.js, Madden, Dec 29), not under it */
 .cart-bar.is-on { transform: none; visibility: visible; transition: transform 260ms ease, visibility 0s; }
 .cart-bar .btn { gap: 10px; }
 .cart-bar .count { background: #fff; color: var(--bg); }

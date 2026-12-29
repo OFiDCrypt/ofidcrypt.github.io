@@ -29,7 +29,7 @@ async function spot() {
     // Demo mode: html[data-demo-tab] (demo-tab.js), also while the tab has stepped aside for an earlier message
     const demoTab = document.documentElement.hasAttribute('data-demo-tab') && document.querySelector('.lq-demo-tab');
     if (shown(demoTab) && window.LiquidityDemoTab?.makeRoom) return { bottom: parseFloat(getComputedStyle(demoTab).bottom) || 0, demo: true };
-    const bar = document.querySelector('.cart-bar.is-on');
+    const bar = document.querySelector('[data-nav-stack].is-on');   // the shop's cart bar (shop.html)
     if (shown(bar)) { await settled(bar); if (shown(bar) && bar.classList.contains('is-on')) return { bottom: topOf(bar), demo: false }; }
     const tabs = document.querySelector('body > .tabs');
     return { bottom: shown(tabs) ? topOf(tabs) : 0, demo: false };

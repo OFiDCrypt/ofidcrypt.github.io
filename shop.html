@@ -29,9 +29,9 @@
   <link rel="stylesheet" href="brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="liquidity/core.css?v=2026-12-29a">
   <link rel="stylesheet" href="liquidity/tabs.css?v=2026-12-27c">
-  <link rel="stylesheet" href="liquidity/store/store.css?v=2026-12-29a">
-  <link rel="stylesheet" href="liquidity/nav-pop.css?v=2026-12-29b">
-  <link rel="stylesheet" href="liquidity/demo-tab.css?v=2026-12-29b">
+  <link rel="stylesheet" href="liquidity/store/store.css?v=2026-12-29c">
+  <link rel="stylesheet" href="liquidity/nav-pop.css?v=2026-12-29c">
+  <link rel="stylesheet" href="liquidity/demo-tab.css?v=2026-12-29c">
 </head>
 <body>
   <header class="header">
@@ -146,10 +146,10 @@
     <a href="https://giddys.ca/cashlinks.html" aria-label="Cash Wheel" title="Cash Wheel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7"/></svg></a>
   </nav>
   <!-- The Demo mode tab above the lower nav, as on the wallet page and in the app (liquidity/demo-tab.js; Madden, Dec 29: web = app) -->
-  <script src="liquidity/demo-tab.js?v=2026-12-29b"></script>
+  <script src="liquidity/demo-tab.js?v=2026-12-29c"></script>
 
   <!-- Cart bar: the Blinko tab's Play bar (core.css .play-bar, .btn-lg), pinned above the lower nav while the cart has something in it (Madden, Dec 28) -->
-  <div class="play-bar cart-bar" id="cartBar">
+  <div class="play-bar cart-bar" id="cartBar" data-nav-stack>
     <button class="btn btn-primary btn-lg" type="button" data-open="cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8zm4 0a3 3 0 0 1 6 0"/></svg>My cart <span class="count" id="cartBarCount"></span></button>
   </div>
 
@@ -194,6 +194,6 @@
 
   <script src="liquidity/core.js?v=2026-12-27c"></script>
   <script src="liquidity/ask-giddy.js" defer></script>
-  <script type="module" src="liquidity/store/store.js?v=2026-12-29b"></script>
+  <script type="module" src="liquidity/store/store.js?v=2026-12-29c"></script>
 </body>
 </html>
