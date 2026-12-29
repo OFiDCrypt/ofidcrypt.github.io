@@ -11,6 +11,9 @@ const [url, out, tag] = process.argv.slice(2);
         if (v && v.Game && !v.Game.__wrapped) { const G = v.Game; const W = function (c) { const g = new G(c); window.__game = g; return g; }; W.prototype = G.prototype; W.__wrapped = true; v.Game = W; }
         P = v; } });
     });
+    p.on('pageerror', e => console.log('pageerror', String(e).slice(0, 300)));
+    p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('console', m.type(), m.text().slice(0, 200)); });
+    p.on('requestfailed', r => console.log('requestfailed', r.url()));
     await p.goto(url, { waitUntil: 'load' });
     await p.waitForFunction(() => { const g = window.__game; const s = g && g.scene && g.scene.getScene && g.scene.getScene('Game'); return s && s.state === 'menu'; }, null, { timeout: 40000 });
     await p.waitForTimeout(9000);
@@ -20,6 +23,8 @@ const [url, out, tag] = process.argv.slice(2);
       const ok = await p.evaluate(src => { const s = window.__game.scene.getScene('Game'), bk = s.cardBook; const i = bk.pages.findIndex(eval(src)); if (i < 0) return false; bk.page = i; bk.show(s.theme, s.bridge.getCards(), {}); return true; }, pick);
       if (!ok) continue;
       await p.waitForTimeout(2500);
+      console.log(tag, w, name, JSON.stringify(await p.evaluate(() => { const s = window.__game.scene.getScene('Game'), bk = s.cardBook, pg = bk.pages[bk.page];
+        return { loader: s.load.state, list: s.load.list.size, inflight: s.load.inflight.size, have: pg.kinds.map(k => s.textures.exists(window.GBlinko.texKey(s.theme, k.slot))), keys: pg.kinds.slice(0, 2).map(k => window.GBlinko.texKey(s.theme, k.slot)), strips: bk.strips.length }; })));
       await p.screenshot({ path: `${out}/${tag}-${w}-${name}.png` });
     }
     const acc = await p.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.cardBook.hide(); return true; });
