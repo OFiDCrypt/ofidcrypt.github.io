@@ -382,7 +382,7 @@
     {
       "title": "Plinko bonus",
       "lines": [
-        "After a finished round there is a 1 in 39 chance of a Plinko bonus round. It plays in the browser (not in the store apps yet).",
+        "After a finished round there is a 1 in 39 chance of a Plinko bonus round. It plays in the browser and in the store apps.",
         "In the bonus round you drop balls down a Plinko board and see what they land on. Those prizes are only shown: they do not count.",
         "Testers (players the team switches on) get Plinko after every counted round instead, and their prizes do count."
       ]
