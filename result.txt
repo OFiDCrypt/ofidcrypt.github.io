@@ -1,0 +1,32 @@
+info web-before-320 wallet: pole false, dots 0, logo 64px, menu button true, fits true
+info web-before-320 shop: {"pop":{"top":520,"bottom":564,"w":267},"barTop":null,"barBottom":null,"tabsTop":580,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+info web-before-412 wallet: pole false, dots 0, logo 64px, menu button true, fits true
+info web-before-412 shop: {"pop":{"top":760,"bottom":804,"w":267},"barTop":null,"barBottom":null,"tabsTop":820,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+info web-after-320 wallet: pole true, dots 2, logo 40px, menu button true, fits true
+info web-after-320 shop: {"pop":{"top":460,"bottom":499,"w":288},"barTop":499,"barBottom":578,"tabsTop":580,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok web-after-320: pop-up stands on the cart bar (499 vs 499)
+FAIL web-after-320: cart bar sits on the lower nav (578 vs 580)
+info web-after-412 wallet: pole true, dots 2, logo 40px, menu button true, fits true
+info web-after-412 shop: {"pop":{"top":700,"bottom":739,"w":352},"barTop":739,"barBottom":818,"tabsTop":820,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok web-after-412: pop-up stands on the cart bar (739 vs 739)
+FAIL web-after-412: cart bar sits on the lower nav (818 vs 820)
+info app-before-320 wallet: pole true, dots 2, logo 40px, menu button true, fits true
+info app-before-320 shop: {"pop":{"top":520,"bottom":564,"w":267},"barTop":null,"barBottom":null,"tabsTop":580,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+info app-before-320-demo shop: {"pop":{"top":520,"bottom":564,"w":267},"barTop":null,"barBottom":null,"tabsTop":580,"demoTop":544,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+info app-before-412 wallet: pole true, dots 2, logo 40px, menu button true, fits true
+info app-before-412 shop: {"pop":{"top":760,"bottom":804,"w":267},"barTop":null,"barBottom":null,"tabsTop":820,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+info app-before-412-demo shop: {"pop":{"top":760,"bottom":804,"w":267},"barTop":null,"barBottom":null,"tabsTop":820,"demoTop":784,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+info app-after-320 wallet: pole true, dots 2, logo 40px, menu button true, fits true
+info app-after-320 shop: {"pop":{"top":460,"bottom":499,"w":288},"barTop":499,"barBottom":578,"tabsTop":580,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok app-after-320: pop-up stands on the cart bar (499 vs 499)
+FAIL app-after-320: cart bar sits on the lower nav (578 vs 580)
+info app-after-320-demo shop: {"pop":{"top":420,"bottom":459,"w":288},"barTop":459,"barBottom":578,"tabsTop":580,"demoTop":544,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok app-after-320-demo: pop-up stands on the cart bar (459 vs 459)
+FAIL app-after-320-demo: cart bar sits on the lower nav (578 vs 580)
+info app-after-412 wallet: pole true, dots 2, logo 40px, menu button true, fits true
+info app-after-412 shop: {"pop":{"top":700,"bottom":739,"w":352},"barTop":739,"barBottom":818,"tabsTop":820,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok app-after-412: pop-up stands on the cart bar (739 vs 739)
+FAIL app-after-412: cart bar sits on the lower nav (818 vs 820)
+info app-after-412-demo shop: {"pop":{"top":660,"bottom":699,"w":352},"barTop":699,"barBottom":818,"tabsTop":820,"demoTop":784,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok app-after-412-demo: pop-up stands on the cart bar (699 vs 699)
+FAIL app-after-412-demo: cart bar sits on the lower nav (818 vs 820)
