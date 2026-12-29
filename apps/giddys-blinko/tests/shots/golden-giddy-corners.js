@@ -30,7 +30,7 @@ const OWNED = { bahbreh: 1, armoured: 1, laine: 1, 'hero-giddy': 1, 'hero-buster
       console.log(JSON.stringify(await page('heroes'))); await p.waitForTimeout(1200); await shot('book-heroes');
       await page('wallet');
       await p.evaluate(() => { const s = window.__game.scene.getScene('Game'), k = GBlinko.CONFIG.card.walletKinds.find(x => x.id === 'golden-giddy'); s.cardBook.showDetail(k, 1); });
-      await p.waitForTimeout(7000); await shot('viewer');
+      await p.waitForTimeout(13000); await shot('viewer');   // the back counts down 5 s once the full front has loaded, then turns over
       await p.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.cardBook.closeDetail(); s.cardBook.hide(); });
       await p.waitForTimeout(600);
       await p.evaluate(() => { const GB = GBlinko; GB.GiftReveal.show(Object.assign({ face: GB.sharedImages.cardGoldenGiddy, name: 'Golden Giddy', message: 'Test gift: Golden Giddy', from: 'From Giddy', isNew: true, ok: 'COLLECT', later: 'LATER', reduced: true }, GB.CardGifts.revealLook({ card: 'golden-giddy' }))); });
