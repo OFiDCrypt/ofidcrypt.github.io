@@ -2,8 +2,9 @@
    behind the lower nav, stays a moment, then sinks back the same way. Madden, Dec 29: the shop's added-item pop-up in the style
    of the Demo mode tab (liquidity/demo-tab.css), which is Trip Sheet's cabin calculator tab (trip-sheet app-source/keypad.css
    .kcc-toast.tabm): centred, top corners rounded, no bottom edge, 2 px line, 380 ms rise.
-   It sits on whatever is on top of the lower nav at that moment (nav-pop.js sets --nav-pop-bottom): the shop's cart bar while it
-   shows, else the Demo mode tab, else the lower nav. Its z-index is under all three, so it comes out from behind them.
+   Where it sits (nav-pop.js sets --nav-pop-bottom): in Demo mode in the Demo mode tab's own spot, which the tab gives up while the
+   message shows; otherwise on top of the shop's cart bar while it shows, else on the lower nav. Its z-index is under them, so it
+   comes out from behind them.
    No colours here but the brand pack's. */
 .nav-pop {
   position: fixed; left: 50%; bottom: var(--nav-pop-bottom, env(safe-area-inset-bottom)); z-index: 15;
@@ -15,6 +16,7 @@
   visibility: hidden; transform: translate(-50%, calc(100% + 4px));
   transition: transform .38s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .38s;
 }
+.nav-pop.in-demo-spot { z-index: 17; }   /* in Demo mode it takes the Demo mode tab's spot and layer (over the cart bar's foot, under the nav) */
 .nav-pop.on { visibility: visible; transform: translate(-50%, 0); transition: transform .38s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
 /* The words: one line, cut short with "..." on a small phone rather than wider than the screen */
 .nav-pop-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
