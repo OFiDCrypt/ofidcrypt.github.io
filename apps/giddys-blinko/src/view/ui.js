@@ -208,6 +208,18 @@
       g.fillStyle(0xf5c542, 1).fillRoundedRect(30, 66, 36, 6, 3);
       g.generateTexture('ui/icon-easel', 96, 96);
       g.clear();
+      // Crane for the world builder button (Dec 29, the mock-up Madden approved): a lattice mast, the jib across the top with its peak, a hook on its cable
+      g.lineStyle(5, 0xf5c542, 1);
+      g.beginPath(); g.moveTo(32, 28); g.lineTo(32, 80); g.moveTo(44, 28); g.lineTo(44, 80); g.strokePath();                         // the mast's two legs
+      g.lineStyle(3, 0xf5c542, 1);
+      g.beginPath(); g.moveTo(32, 36); g.lineTo(44, 48); g.lineTo(32, 60); g.lineTo(44, 72); g.strokePath();                          // its cross braces
+      g.fillStyle(0xf5c542, 1).fillRoundedRect(16, 24, 64, 7, 3);                                                                      // the jib
+      g.lineStyle(4, 0xf5c542, 1).beginPath(); g.moveTo(22, 25); g.lineTo(38, 12); g.lineTo(74, 25); g.strokePath();                // the peak and its ties
+      g.fillRoundedRect(24, 79, 28, 7, 2);                                                                                             // the base
+      g.lineStyle(3, 0xf5c542, 1).beginPath(); g.moveTo(68, 31); g.lineTo(68, 54); g.strokePath();                                    // the cable
+      g.beginPath(); g.arc(64, 56, 5, 0, Math.PI * 0.95, false); g.strokePath();                                                       // the hook
+      g.generateTexture('ui/icon-crane', 96, 96);
+      g.clear();
       // Question mark for the help button
       g.lineStyle(10, 0xf5c542, 1);
       g.beginPath(); g.arc(48, 36, 15, Math.PI, Math.PI * 0.22, false); g.lineTo(48, 56); g.lineTo(48, 60); g.strokePath();

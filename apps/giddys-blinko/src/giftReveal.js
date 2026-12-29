@@ -23,6 +23,7 @@
  * strip gets its light pass (view/holoStrip.js).
  *
  *   GB.GiftReveal.show({ face, back, name, message, from, isNew, holoY, rarity, peel, ok, later, reduced, voice, sound }) -> Promise<boolean>  true on COLLECT
+ *     later: the second button's words; false shows only the ok button (title: the heading, default A GIFT FOR YOU)
  *     voice: a voice clip's address played over the reveal (CONFIG.gifts.voice); sound: a GB.Sound to use (else it makes its own)
  *     The sounds and their timing live in src/giftRevealSound.js.
  *     peel: the card has a peelable sticker (Golden Giddy), under: the picture printed under it (kind.underImage): at the end the strip
@@ -369,6 +370,7 @@
     const msg = el('div', 'gr-msg', col, o.message || ''); if (!o.message) msg.style.display = 'none';
     const btns = el('div', 'gr-btns', col);
     const later = el('button', 'later', btns, o.later || 'LATER'); later.type = 'button';
+    if (o.later === false) later.style.display = 'none';   // later: false, one button only (a card already won in Plinko, src/plinkoBonus.js)
     const collect = el('button', 'collect', btns, o.ok || 'COLLECT'); collect.type = 'button';
     const pool = el('div', 'gr-pool', camera);
     const spills = [el('div', 'gr-spill', camera), el('div', 'gr-spill', camera)];   // where each beam lands, beside the card

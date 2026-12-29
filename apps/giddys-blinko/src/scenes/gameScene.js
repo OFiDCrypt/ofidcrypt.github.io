@@ -138,9 +138,12 @@
         onSettings: () => this.openHomeAction('settings'),
         onHelp: () => this.openHomeAction('help'),
         onThemes: () => this.openHomeAction('themes'),
+        onBuilder: this.builderLink() ? () => this.openBuilder() : null,   // the crane under the trophy (web only)
         onSyncInfo: note => this.openSyncInfo(note),
       });
+      this.watchBuilder();
       this.bridge.onProfileChanged = profile => {   // sign-in, link, payout, delete, a round sent or confirmed, offline
+        if (GB.GameFeatures) GB.GameFeatures.refresh();   // a sign-in can change which switches are on (testers)
         if (this.menu && this.menu.topBar && this.menu.topBar.setProfile) this.menu.topBar.setProfile(profile);
         if (this.account && this.account.isOpen) this.account.render();
         if (this.settingsScreen && this.settingsScreen.isOpen) this.settingsScreen.render();   // the account line
@@ -297,6 +300,28 @@
       this.openDrawerScreen(name);
     }
 
+    // ---- the world builder button (Dec 29, Madden: "make sure the build preview button is there as well ... enable that for testers cause we
+    // have the switch already"). The admin panel's 'builder' switch (src/gameFeatures.js) lights it; it opens builder/ in a new tab. ----
+
+    /** Where the builder opens: builder/ beside the game, on the web only (the store apps don't carry it). Null: no button. */
+    builderLink() {
+      const C = globalThis.Capacitor, app = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform());
+      return app || !(GB.CONFIG.builder && GB.CONFIG.builder.enabled) || typeof globalThis.open !== 'function' ? null : 'builder/';
+    }
+
+    /** Light the crane button when the switch is on for this player, grey when it is off (or not read yet), and again whenever it changes. */
+    watchBuilder() {
+      const paint = () => { if (this.menu && this.menu.topBar) this.menu.topBar.setBuilder(!!(GB.GameFeatures && GB.GameFeatures.on('builder'))); };
+      paint();
+      if (GB.GameFeatures) GB.GameFeatures.onChange(paint);
+    }
+
+    openBuilder() {
+      if (this.state !== STATE.MENU || this.overlayOpen) return;
+      if (GB.GameFeatures && GB.GameFeatures.on('builder')) { globalThis.open(this.builderLink(), '_blank', 'noopener'); return; }
+      this.notice.show(this.theme, { title: 'World builder', icon: 'ui/icon-crane', headline: 'Testers only', message: 'The world builder is switched on for testers for now.' });
+    }
+
     /** Open one of the game's own screens in its drawer: settings on the right, everything else on the left. `slide` false = wait at the edge for a finger to pull it. */
     openDrawerScreen(name, opts) {
       if (name === 'settings') return this.settingsScreen.open(this.theme, opts);
@@ -344,8 +369,8 @@
       if (gain) this.menu.flashCards(gain);
       if (this.plinkoPending) {   // the Plinko bonus this game won (src/plinkoBonus.js): opens once the home screen is up
         this.plinkoPending = false;
-        const s = this.roundSeed;
-        if (this.time && this.time.delayedCall) this.time.delayedCall(600, () => GB.PlinkoBonus.show({ seed: s }));
+        const s = this.roundSeed, roundId = this.plinkoRoundId;
+        if (this.time && this.time.delayedCall) this.time.delayedCall(600, () => GB.PlinkoBonus.show({ seed: s, roundId }));
       }
       if (this.liteSuggestPending && this.time && this.time.delayedCall) this.time.delayedCall(700, () => this.showLiteSuggestion());
       this.runHomeQueue();
@@ -475,7 +500,8 @@
       const result = this.buildResult(won);
       this.bridge.addResult({ points: w.points(), elapsed: w.elapsed, won, bestStreak: w.bestStreak, themeId: this.theme.id, at: Date.now() });
       if (this.bridge.addRecord) this.bridge.addRecord({ won, bestStreak: w.bestStreak });
-      this.plinkoPending = !!(GB.PlinkoBonus && GB.PlinkoBonus.roll(this.roundSeed));   // build 119: a Plinko bonus round opens over the home screen
+      this.plinkoRoundId = this.bridge.practice ? null : this.bridge.roundId;   // the engine's round: its Plinko prizes can count (testers, plinko-every-round)
+      this.plinkoPending = !!(GB.PlinkoBonus && GB.PlinkoBonus.roll(this.roundSeed, { roundId: this.plinkoRoundId }));   // build 119: a Plinko bonus round opens over the home screen
       if (this.bridge.addLifetime) this.bridge.addLifetime({ balls: w.caught, coins: w.coinsByKind });
       const claim = GB.CardClaim.build(w.summary(), this.bridge.account || 'guest');   // placeholder for the server: handed to the host, nothing is sent
       if (claim) this.bridge.emit('card_claim', w.tick, claim);
