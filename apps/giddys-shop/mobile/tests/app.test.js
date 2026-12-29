@@ -910,3 +910,29 @@ test('Points tab: a player with no email yet shows neither line; no side panel (
   assert.strictEqual(ios.line.find('lq-link'), null, 'no Account link without the side panel');
   assert.strictEqual((await loadPointsTab({ panel: false })).line.hidden, true, 'no sign-in button without the side panel');
 });
+
+
+test('points sign-in: the Points tab panel and the session refresh the saved account once, and a 429 says too many sign-ins (Dec 28)', async () => {
+  const src = fs.readFileSync(path.join(REPO, 'liquidity/points/session.js'), 'utf8');
+  const calls = []; let status = 200;
+  const root = { Response, setTimeout, console, fetch: async (url) => {
+    calls.push(url.replace('https://e', '')); await new Promise((r) => setTimeout(r, 10));
+    if (/auth\/refresh/.test(url)) return status === 200 ? new Response(JSON.stringify({ accessToken: 'A', refreshToken: 'r2' }), { status }) : new Response('{}', { status });
+    return new Response(JSON.stringify({ profile: { id: 1, name: 'x' }, apps: [] }), { status: 200 });
+  } };
+  root.window = root;
+  vm.runInNewContext(src, root);
+  const mem = { 'lq:shop-test:account': JSON.stringify({ playerKey: 'pk', refreshToken: 'r1' }) };
+  const s = root.LiquidityPointsSession.open({ engine: 'https://e', app: 'shop-test', storage: { get: (k) => mem[k] ?? null, set: (k, v) => { mem[k] = v; }, remove: (k) => { delete mem[k]; } } });
+  await s.ready;
+  const panelAsks = () => s.authFetch('https://e/v1/auth/refresh', { method: 'POST' }).then((r) => r.json());
+  const got = await Promise.all([panelAsks(), panelAsks(), s.refresh()]);
+  assert.equal(calls.filter((c) => c === '/v1/auth/refresh').length, 1, calls.join(' '));
+  assert.equal(got[0].accessToken, 'A');
+  const t = root.LiquidityPointsSession.open({ engine: 'https://e', app: 'shop-test-2', storage: { get: (k) => (k.endsWith(':account') ? '{"refreshToken":"z"}' : null), set() {}, remove() {} } });
+  await t.ready; status = 429;
+  await assert.rejects(t.refresh(), (e) => e.status === 429 && /Too many sign-ins from this network/.test(e.message));
+  const points = fs.readFileSync(path.join(MOBILE, 'native/points.js'), 'utf8');
+  assert.match(points, /fetch: session\.authFetch/);
+  assert.match(points, /'Signed in'/);   // drawWho's "Signed in as" line (team 2, 1.0.33)
+});

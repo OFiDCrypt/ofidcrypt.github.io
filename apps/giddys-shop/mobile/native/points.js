@@ -39,6 +39,7 @@
       client: platform,
       device: platform === 'ios' ? 'iPhone app' : platform === 'android' ? 'Android app' : undefined,
       storage: session.storage,
+      fetch: session.authFetch,   // the panel's sign-in waits for the session's, so an app open refreshes the saved account once (team 2's 6233b19)
       sections: ['account', 'apps', 'boards', 'share'],
       onChange: (me) => { echo = true; session.setMe(me); echo = false; shown = who(); },
       onAccountDeleted: () => session.forget(),
