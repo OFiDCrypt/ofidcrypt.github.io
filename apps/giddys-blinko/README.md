@@ -568,6 +568,12 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The odds are drawn along the bottom of the board from the same table the drops use (`T.tierShares`) and, for the Rare cup, the card odds by rarity from the card distribution settings, so the print always matches what is used.
 - How a cup is chosen is unchanged: the table picks the cup first from the round's seed, then the ball is steered there. Where the player taps changes the path, never the odds.
 
+## Rarity words in the emote cards' colours, and Golden Giddy is Legendary (build 126)
+
+- Madden (Dec 29): the hero and challenger rarity words should match the new Common, Uncommon, Rare, Epic, Legendary colours; "Golden Giddy only" moves up; "Put live".
+- `card.rarities` color / pts (card book word, card viewer tag, drop tag, points number) and the tag stroke: Common silver #d9dce6, Uncommon green #82de96, Rare blue #78beff, Epic purple #c08cff, Legendary gold #ffcd5a. `emotes.colors` is filled in from the table, so there is one word colour per rarity. Frames, auras and sparkles unchanged.
+- Golden Giddy (`walletKinds`) is Legendary; its in-game drop gets the Legendary reveal. Every other card keeps its tier.
+
 ## Big card view: the emote and boost cards' shine leaves the Material / Emotion box alone (build 125)
 
 - Madden (Dec 29), on build 123: the shine ran into the box's left edge ("Should the left edge of blue be affected and should the holo really carry the thin edge all the way around?"). It ran 8 px into the box.
