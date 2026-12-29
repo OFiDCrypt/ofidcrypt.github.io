@@ -143,7 +143,7 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
       const built = await buildTransfer({ web3, connection, from, to: check.address, raw: state.raw, token: t, check });
       const refused = await simulate(connection, built.tx);
       if (refused) { say(el.msg, refused, 'bad'); return; }
-      state.plan = { ...built, check, to: check.address, raw: state.raw, sym: state.sym, decimals: t.decimals };
+      state.plan = { ...built, check, to: check.address, raw: state.raw, sym: state.sym, decimals: t.decimals, token: t };
       fillCheck();
       show('check');
     } catch (e) {
@@ -190,10 +190,19 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     el.go.textContent = 'Waiting for your wallet…';
     let signature;
     try {
+      // A fresh blockhash just before the wallet signs: the one from Review runs out after about a minute, while the check step and
+      // the wallet's own screen are open (Dec 29, 02:24 UTC: a Demo mode SOL send refused with "Blockhash not found")
+      const fresh = await buildTransfer({ web3, connection, from: address(), to: p.to, raw: p.raw, token: p.token, check: p.check });
+      p.tx = fresh.tx;
+      p.lastValidBlockHeight = fresh.lastValidBlockHeight;
       signature = await signAndSend(p.tx, { chain: net.chain });
     } catch (e) {
-      const cancelled = /reject|cancel|denied|declin/i.test(String(e?.message));
-      say(el.cMsg, cancelled ? 'You cancelled it in your wallet. Nothing was sent.' : 'Your wallet did not send it. Nothing was sent.', 'bad');
+      const text = String(e?.message);
+      const cancelled = /reject|cancel|denied|declin/i.test(text);
+      const expired = /blockhash/i.test(text);
+      say(el.cMsg, cancelled ? 'You cancelled it in your wallet. Nothing was sent.'
+        : expired ? 'The network moved on before it went. Nothing was sent. Please press Send again.'
+          : 'Your wallet did not send it. Nothing was sent.', 'bad');
       state.busy = false; el.back.disabled = false; el.go.disabled = !el.ok.checked; el.go.textContent = `Send ${label(p.sym)}`;
       return;
     }
