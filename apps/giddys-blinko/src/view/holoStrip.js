@@ -9,22 +9,63 @@
 
   /** The panel on the 750 x 1050 face art (inside its silver outline). */
   const ART = { w: 750, h: 1050 }, RECT = { x: 152, y: 924, w: 276, h: 65 };   // y is the default; each card kind says where its own panel is (kind.holoY)
-  const CYCLE_MS = 4400, REST = 0.2, W = 144, H = 32;
+  const CYCLE_MS = 4400, REST = 0.2, H = 32;   // the light's canvas is H px tall and as wide as the panel's shape (at least 144)
   let serial = 0;
 
   GB.HoloStrip = {
     rect: RECT,
 
     /**
-     * Where a card kind's holo panel is on the 750 x 1050 face art: { x, y, w, h, square }. Hero, Challenger and Originals cards use RECT at
-     * their holoY. A kind with its own `holo` (the Series 1 emote and boost cards, config.js) gives its panel instead: theirs runs from the
-     * badge right up to the Material / Emotion box and past its rounded left corners, and `square` keeps the light's right end square so it
-     * follows the box's own curve (Madden, Dec 29: the reflective part stopped short of the box in a hard rectangle; only the box's border
-     * should be the hard colour). The light is added over the face, so over the box's dark it adds nothing and stops at the box's edge.
+     * Where a card kind's holo panel is on the 750 x 1050 face art: { x, y, w, h, square, cut }. Hero, Challenger and Originals cards use
+     * RECT at their holoY. A kind with its own `holo` (the Series 1 emote and boost cards, config.js) gives its panel instead: the whole
+     * strip, and `cut`, the Material / Emotion box (a rounded rectangle, with its thin edge) that sits inside it. The light never touches
+     * the cut, so it reaches the box's edge and follows its rounded corners and the thin holo line round it, and the box stays as drawn
+     * (Madden, Dec 29: the shine ran into the box's left edge).
      */
     panel(kind) {
       const y = (kind && Number(kind.holoY)) || RECT.y;
-      return { x: RECT.x, y, w: RECT.w, h: RECT.h, square: false, ...((kind && kind.holo) || {}) };
+      return { x: RECT.x, y, w: RECT.w, h: RECT.h, square: false, cut: null, ...((kind && kind.holo) || {}) };
+    },
+
+    /** True when the art point (x, y) is on the cut `C` (a rounded rectangle { x, y, w, h, r }), where no light goes. */
+    inCut(C, x, y) {
+      if (!C || x < C.x || y < C.y || x > C.x + C.w || y > C.y + C.h) return false;
+      const r = C.r || 0, dx = Math.max(C.x + r - x, 0, x - (C.x + C.w - r)), dy = Math.max(C.y + r - y, 0, y - (C.y + C.h - r));
+      return dx * dx + dy * dy <= r * r;
+    },
+
+    /** True when the art point (x, y) gets light on panel P: inside it (its right end rounded by P.r, when it has one) and not on its cut. */
+    lit(P, x, y) {
+      if (x < P.x || y < P.y || x > P.x + P.w || y > P.y + P.h || GB.HoloStrip.inCut(P.cut, x, y)) return false;
+      const r = P.r || 0, cx = P.x + P.w - r;
+      if (!r || x <= cx) return true;
+      const cy = y < P.y + r ? P.y + r : y > P.y + P.h - r ? P.y + P.h - r : y;
+      return (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
+    },
+
+    /**
+     * The parts of panel P that get the tilt shine (cardTilt.js), in art px: { x, y, w, h, cols, rows, curve }. A panel without a cut is one
+     * piece. With a cut: from the badge to the box, the thin lines above and below the box, the box's left corners, and the strip's rounded
+     * right end round the box's right end. `curve` pieces have cells of about 1 px and light only the points `lit` says (so the light follows
+     * the curves); each piece has at most 255 grid points, which cardTilt.js has room for. Nothing is lit twice.
+     */
+    pieces(P) {
+      const C = P.cut;
+      if (!C) return [{ x: P.x, y: P.y, w: P.w, h: P.h, cols: 14, rows: 1 }];
+      const c = C.r || 0, r = Math.max(P.r || 0, c), right = P.x + P.w, bottom = P.y + P.h, cb = C.y + C.h;
+      const ex = Math.min(C.x + C.w - c, right - r);   // where the right end's curves begin
+      const grid = (x, y, w, h) => ({ x, y, w, h, cols: Math.max(1, Math.min(14, Math.round(w))), rows: Math.max(1, Math.min(14, Math.round(h))), curve: true });
+      const list = [
+        { x: P.x, y: P.y, w: C.x - P.x, h: P.h, cols: 14, rows: 1 },           // from the badge to the box
+        { x: C.x + c, y: P.y, w: ex - C.x - c, h: C.y - P.y, cols: 24, rows: 1 },  // the thin line above the box
+        { x: C.x + c, y: cb, w: ex - C.x - c, h: bottom - cb, cols: 24, rows: 1 }, // the thin line below it
+        grid(C.x, P.y, c, C.y + c - P.y), grid(C.x, cb - c, c, bottom - cb + c),   // the box's left corners (and the line beside them)
+      ];
+      const ty = P.y + r, by = bottom - r;
+      for (let y = P.y; y < ty; y += 14) list.push(grid(ex, y, right - ex, Math.min(14, ty - y)));   // the rounded right end: top corner,
+      list.push({ x: ex, y: ty, w: right - ex, h: by - ty, cols: Math.max(1, Math.min(14, Math.round(right - ex))), rows: 1, curve: true });   // the straight bit,
+      for (let y = by; y < bottom; y += 14) list.push(grid(ex, y, right - ex, Math.min(14, bottom - y)));   // and the bottom corner
+      return list.filter(p => p.w > 0 && p.h > 0);
     },
 
     /**
@@ -42,6 +83,7 @@
       if (!key || !scene.textures.exists(key) || !GB.Motion.on(scene)) return none;
       const src = scene.textures.get(key).getSourceImage();
       if (!src || !src.width) return none;
+      const W = Math.max(144, Math.round(H * P.w / P.h));
       const name = `holostrip/${serial++}`;
       const tex = scene.textures.createCanvas(name, W, H), ctx = tex.getContext();
       const k = src.width / ART.w;
@@ -87,8 +129,13 @@
           });
           // Nothing outside the strip's rounded ends (a square panel keeps its right end square: the box beside it sets the curve).
           ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = '#000';
-          ctx.beginPath(); const r = H * 0.22, rr = P.square ? 0 : r;
+          ctx.beginPath(); const r = H * 0.22, rr = P.square ? 0 : P.r ? P.r * H / P.h : r;   // P.r: the right end's own corner radius (art px)
           ctx.moveTo(r, 0); ctx.arcTo(W, 0, W, H, rr); ctx.arcTo(W, H, 0, H, rr); ctx.arcTo(0, H, 0, 0, r); ctx.arcTo(0, 0, W, 0, r); ctx.closePath(); ctx.fill();
+          if (P.cut) {   // and nothing on the box inside the strip (its rounded shape cut out), so it keeps its own dark and thin edge
+            const C = P.cut, sx = W / P.w, sy = H / P.h, x0 = (C.x - P.x) * sx, y0 = (C.y - P.y) * sy, x1 = x0 + C.w * sx, y1 = y0 + C.h * sy, cr = (C.r || 0) * sx;
+            ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath();
+            ctx.moveTo(x0 + cr, y0); ctx.arcTo(x1, y0, x1, y1, cr); ctx.arcTo(x1, y1, x0, y1, cr); ctx.arcTo(x0, y1, x0, y0, cr); ctx.arcTo(x0, y0, x1, y0, cr); ctx.closePath(); ctx.fill();
+          }
           ctx.globalCompositeOperation = 'source-over';
         }
         tex.refresh();

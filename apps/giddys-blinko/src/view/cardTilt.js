@@ -160,11 +160,16 @@
           const band = { u0: P.x / ART.w, u1: (P.x + P.w) / ART.w, v0: P.y / ART.h, v1: (P.y + P.h) / ART.h };
           const light = (u, v) => { const d = (u * 0.72 + v * 0.28 - 0.5 + st.x * 0.42 + st.y * 0.28) / 0.2; ink = TILT.shine * st.amt * Math.exp(-d * d); return 0xfff4e0; };   // slides the other way from the finger, like light on a real card
           const prism = (u, v) => { ink = TILT.strip * st.amt; return hsl(turn((u - band.u0) / (band.u1 - band.u0) * 0.9 + (v - band.v0) * 2 - st.x * 0.6 - st.y * 0.35), 0.95, 0.6); };
+          // A panel with the Material / Emotion box inside it (emote and boost cards) is drawn in pieces round the box (GB.HoloStrip.pieces);
+          // in the curved pieces a point gets the prism only where GB.HoloStrip.lit says, so the light follows the box's corners and never touches the box.
+          const HS = GB.HoloStrip, curved = (u, v) => { const k = prism(u, v); if (!HS.lit(P, u * ART.w, v * ART.h)) ink = 0; return k; };
+          const parts = (HS && HS.pieces ? HS.pieces(P) : [{ x: P.x, y: P.y, w: P.w, h: P.h, cols: 14, rows: 1 }])
+            .map(q => ({ u0: q.x / ART.w, u1: (q.x + q.w) / ART.w, v0: q.y / ART.h, v1: (q.y + q.h) / ART.h, cols: q.cols, rows: q.rows, color: q.curve ? curved : prism }));
           gloss.renderWebGL = (renderer, src, camera) => {
             if (st.amt < 0.004 || !card.scene || !card.visible || card.texture.key !== faceKey) return;
             cover(src); camera.addToRenderList(src);
             drawGrid(renderer, src, camera, light, 1);
-            drawGrid(renderer, src, camera, prism, 0, band, 14, 1);
+            parts.forEach(q => drawGrid(renderer, src, camera, q.color, 0, q, q.cols, q.rows));   // the panel round the box, never the box
           };
           return gloss;
         },

@@ -48,18 +48,32 @@ test('every emote and boost card has its full and half-size art, a rarity row an
   }
 });
 
-test('the emote and boost cards\' holo panel runs right up to the Material / Emotion box, past its rounded corners, square at the box (Madden, Dec 29)', () => {
+test('the emote and boost cards\' light covers the whole holo strip round the Material / Emotion box and never the box itself (Madden, Dec 29)', () => {
   require(path.join('..', 'src', 'view', 'holoStrip.js'));
+  const HS = GB.HoloStrip;
   for (const k of E.kinds.concat(GB.CONFIG.card.boosts.kinds)) {
-    const p = GB.HoloStrip.panel(k);
-    assert.ok(p.x + p.w >= 444 + 8, k.id + ': the light reaches the box and its corner curve');
-    assert.ok(p.y >= 889 && p.y + p.h <= 954, k.id + ': inside the strip\'s hard edge lines, which stay the hard colour');
-    assert.equal(p.square, true);
+    const p = HS.panel(k), C = p.cut;
+    assert.ok(C, k.id + ': the box is cut out');
+    assert.ok(p.y >= 889 && p.y + p.h <= 954, k.id + ': inside the strip\'s hard edge lines');
+    assert.ok(p.x + p.w >= C.x + C.w + 2, k.id + ': the light reaches past the box\'s right end (the thin holo line wraps round it)');
+    // the shine's pieces cover every strip point that is not on the box, and none that is
+    const parts = HS.pieces(p), on = (x, y) => parts.some(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h && !(q.curve && !HS.lit(p, x, y)));
+    assert.ok(on(300, 920) && on(441, 920) && on(460, 889.5) && on(460, 953) && on(679, 920), k.id + ': left of the box, the lines above and below, past its end');
+    assert.ok(on(443, 891), k.id + ': the notch outside the box\'s top left curve');
+    assert.ok(on(670, 889.5) && !on(679.5, 889.5), k.id + ': the strip\'s rounded right end is followed, nothing past its corner');
+    assert.ok(!on(672, 920) && !on(675, 895), k.id + ': nothing on the box\'s right end or its corner');
+    assert.ok(!on(444, 920) && !on(560, 920) && !on(450, 896), k.id + ': nothing on the box, its left edge or inside its corner curve');
+    for (const q of parts) assert.ok((q.cols + 1) * (q.rows + 1) <= 255, 'fits cardTilt\'s grid');
   }
-  const hero = GB.HoloStrip.panel(GB.CONFIG.card.kinds[0]);
-  assert.deepEqual([hero.x, hero.y, hero.w, hero.h, hero.square], [152, GB.CONFIG.card.kinds[0].holoY, 276, 65, false], 'hero and challenger cards keep their panel');
+  assert.equal(HS.inCut({ x: 0, y: 0, w: 100, h: 40, r: 10 }, 1, 1), false, 'outside the rounded corner');
+  assert.equal(HS.inCut({ x: 0, y: 0, w: 100, h: 40, r: 10 }, 5, 5), true);
+  const hero = HS.panel(GB.CONFIG.card.kinds[0]);
+  assert.deepEqual([hero.x, hero.y, hero.w, hero.h, hero.square, hero.cut], [152, GB.CONFIG.card.kinds[0].holoY, 276, 65, false, null], 'hero and challenger cards keep their panel');
+  assert.equal(HS.pieces(hero).length, 1);
   const viewer = fs.readFileSync(path.join(__dirname, '..', 'src', 'view', 'cardViewer.js'), 'utf8');
   assert.ok(!/kind\.holoY/.test(viewer) && /GB\.HoloStrip\.panel\(/.test(viewer), 'the big view lights the kind\'s own panel');
+  const tilt = fs.readFileSync(path.join(__dirname, '..', 'src', 'view', 'cardTilt.js'), 'utf8');
+  assert.match(tilt, /HS\.pieces\(P\)/, 'the tilt shine draws the pieces, not one rectangle');
 });
 
 test('preview cards start face up: a tile still loading shows a blank face edged in its rarity colour, never the card back (Madden, Dec 29)', () => {
