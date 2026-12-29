@@ -37,6 +37,32 @@ const say = (s) => { log.push(s); console.log(s); };
         const W = await p.evaluate(() => ({ pole: !!document.querySelector('.amount-pole'), dots: document.querySelectorAll('.split + .row-dots button').length,
           ring: Math.round(document.querySelector('.total .ring').getBoundingClientRect().width), menu: !!document.querySelector('.header .menu-btn'), fits: document.scrollingElement.scrollWidth <= innerWidth + 1 }));
         say(`info ${tag} wallet: pole ${W.pole}, dots ${W.dots}, logo ${W.ring}px, menu button ${W.menu}, fits ${W.fits}`);
+        // Swap sheet: the token tiles (no arrow, coin spaced in) and the list's groups, then the amount slider dragged by a finger
+        await p.evaluate(() => window.openSwap && window.openSwap('SOL', 'EXPB', { all: true }));
+        await wait(1200);
+        const G = await p.evaluate(() => { const s = document.getElementById('swapFrom'); return s ? { groups: [...s.querySelectorAll('optgroup')].map((g) => `${g.label}(${g.children.length})`), options: s.options.length, arrow: getComputedStyle(s).backgroundImage !== 'none', coinGap: (() => { const t = document.querySelector('.swap-token'), im = t?.querySelector('img'); return t && im && !im.hidden ? Math.round(im.getBoundingClientRect().left - t.getBoundingClientRect().left) : null; })() } : null; });
+        say(`info ${tag} swap list: ${JSON.stringify(G)}`);
+        const sheet = await p.evaluate(() => { const el = document.querySelector('#swap-sheet .panel'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top), width: innerWidth, height: Math.min(innerHeight - Math.max(0, r.top), 520) }; });
+        if (sheet) await p.screenshot({ path: `${OUT}/${tag}-swap-1-sheet.png`, clip: sheet });
+        // The slider is off with no wallet (nothing to spend): switch it on for the test and keep the sheet from switching it back
+        const R = await p.evaluate(() => {
+          const r = document.getElementById('swapRange'); if (!r) return null;
+          document.addEventListener('input', (e) => { if (e.target === r) e.stopImmediatePropagation(); }, true);
+          r.disabled = false; r.value = '0'; r.scrollIntoView({ block: 'center' });
+          const b = r.getBoundingClientRect(); return { x: b.left, y: b.top + b.height / 2, w: b.width };
+        });
+        if (R) {
+          const cdp = await ctx.newCDPSession(p);
+          const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: R.y }] });
+          const x0 = R.x + 13, x1 = R.x + R.w * 0.62;
+          await touch('touchStart', x0); await wait(60);
+          const seen = [];
+          for (let k = 1; k <= 12; k++) { await touch('touchMove', x0 + ((x1 - x0) * k) / 12); await wait(30); seen.push(Math.round(await p.evaluate(() => Number(document.getElementById('swapRange').value)))); }
+          if (sheet) await p.screenshot({ path: `${OUT}/${tag}-swap-2-dragging.png`, clip: sheet });
+          await touch('touchEnd'); await wait(200);
+          const steps = new Set(seen).size;
+          say(`${seen[seen.length - 1] >= 50 && steps >= 6 ? 'ok' : 'FAIL'} ${tag}: slider follows a finger drag (values ${seen.join(',')})`);
+        }
       }
 
       // Shop: add an item, catch the pop-up on its way up and once it's up, then the bar alone once it has gone
