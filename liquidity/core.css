@@ -186,12 +186,34 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .card h3 { font-size: 20px; }
 .card p { color: var(--ink-soft); }
 .card .tagline { color: var(--ink); font-weight: 600; }
+/* Badges (Madden, Dec 29: the round pill's curve lined up with nothing; he picked the metal plate, like Trip Sheet's
+   SIMPLE / ADV badges). Shape: 6 px corners, which nest inside the card's 18 px and the buttons' 12 px, small caps
+   letters, at least 24 px tall (it grows if a long label wraps on a narrow phone).
+   - .badge alone: a plain label (a hero eyebrow like "For developers"), outline in the text colour.
+   - .badge-soon / .badge-live: status, a raised metal plate (gold for coming soon, teal for live) with an inner bevel line.
+   Pages that shrink a badge (store.css) only change font-size and padding; letters on a plate use --plate-ink,
+   so a page rule that recolours spans can fall back to it. */
 .badge {
-  display: inline-block; justify-self: start; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
-  border: 1px solid currentColor;
+  display: inline-flex; align-items: center; justify-self: start; position: relative;
+  min-height: 24px; padding: 3px 10px; border-radius: 6px; border: 1px solid currentColor;
+  font-size: 11px; font-weight: 700; line-height: 1.25; letter-spacing: 0.08em; text-transform: uppercase;
 }
-.badge-soon { color: var(--soon); }
-.badge-live { color: var(--live); }
+.badge-soon, .badge-live {
+  border: 0; padding-inline: 12px; color: var(--plate-ink);
+  background: var(--plate);
+  box-shadow: 0 2px 0 var(--plate-edge), 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.badge-soon::after, .badge-live::after { /* the inner bevel line */
+  content: ""; position: absolute; inset: 2px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.35); pointer-events: none;
+}
+.badge-soon {
+  --plate-ink: #2a1a05; --plate-edge: #7a4e08;
+  --plate: linear-gradient(180deg, #f8dc8c 0%, #e3b04b 48%, #c98f22 52%, #b47a15 100%);
+}
+.badge-live {
+  --plate-ink: #06302b; --plate-edge: #1d6b60;
+  --plate: linear-gradient(180deg, #c9fbf2 0%, #7ee6d6 48%, #4cc9b7 52%, #36a897 100%);
+}
 
 /* Feature band (Giddy's) */
 .band { background: var(--surface-strong); border-block: 1px solid var(--line); }
