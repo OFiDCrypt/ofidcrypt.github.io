@@ -1,0 +1,77 @@
+// Pictures of Madden's Dec 29 16:54 and 16:56 asks: where the shop's "added" message and the Demo mode tab sit, before and after,
+// website and app, at 320 and 412 px, with and without Demo mode. Branch-only (wallet-look-shots).
+//   node nav-pop-spot.js <label> <base url> <web|app> <out folder>
+// Cases: A) scrolled into the page; B) the phone browser's address bar hidden (Chrome on Android then reports a page height
+// 56 px shorter than the screen the fixed bars sit on, which is what put the message behind the cart button); C) a long item
+// name; D) scroll down then back up (the Demo mode tab steps away, then comes back).
+'use strict';
+const { chromium } = require('playwright');
+const fs = require('fs');
+const [LABEL, BASE, KIND, OUT] = process.argv.slice(2);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const log = [];
+const say = (s) => { log.push(s); console.log(s); };
+const WALLET = 'DemoTestWa11et1111111111111111111111111111';
+
+const measure = (p) => p.evaluate(() => {
+  const box = (el) => (el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' ? el.getBoundingClientRect() : null);
+  const pop = box(document.querySelector('.nav-pop.on')), bar = box(document.querySelector('#cartBar.is-on'));
+  const demo = box(document.querySelector('.lq-demo-tab.on')), tabs = box(document.querySelector('body > .tabs'));
+  const r = (b) => b && { top: Math.round(b.top), bottom: Math.round(b.bottom) };
+  return { pop: r(pop), popLines: pop ? Math.round(pop.height) : null, bar: r(bar), demo: r(demo), tabs: r(tabs),
+    text: document.querySelector('.nav-pop .nav-pop-text')?.textContent || document.querySelector('.nav-pop')?.textContent || '' };
+});
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch();
+  for (const [w, h] of [[320, 640], [412, 880]]) {
+    for (const demo of [false, true]) {
+      for (const hiddenBar of [false, true]) {
+        if (demo && hiddenBar) continue;
+        const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+        if (KIND === 'app') await ctx.addInitScript(`window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };`);
+        if (demo) await ctx.addInitScript(`try { localStorage.setItem('ofid_wallet', JSON.stringify({ address: '${WALLET}' })); localStorage.setItem('lq-demo-wallet', '${WALLET}'); sessionStorage.setItem('lq-demo-risen', '1'); } catch (e) {}`);
+        if (hiddenBar) await ctx.addInitScript(`(() => { const d = Object.getOwnPropertyDescriptor(Element.prototype, 'clientHeight'); Object.defineProperty(Element.prototype, 'clientHeight', { get() { const v = d.get.call(this); return this === document.documentElement ? v - 56 : v; } }); })();`);
+        const p = await ctx.newPage();
+        p.on('pageerror', (e) => say(`pageerror ${LABEL} ${w} ${e.message}`));
+        const tag = `${LABEL}-${w}${demo ? '-demo' : ''}${hiddenBar ? '-addressbar-hidden' : ''}`;
+        await p.goto(BASE + '/shop.html', { waitUntil: 'load' });
+        await p.waitForSelector('[data-add]', { timeout: 20000 }).catch(() => say(`FAIL ${tag}: no Add button`));
+        await wait(1500);
+        // The long name: the Bouncy Balls card if there is one (Madden's picture), else the first card
+        const idx = await p.evaluate(() => { const b = [...document.querySelectorAll('[data-add]')]; const i = b.findIndex((x) => /Bouncy/i.test(x.closest('article,li,.card,.ptile,.product,div')?.textContent || '')); return i < 0 ? 0 : i; });
+        const add = p.locator('[data-add]').nth(idx);
+        await add.scrollIntoViewIfNeeded(); await p.evaluate(() => scrollBy(0, 120)); await wait(500);
+        await add.click();
+        if (demo) { await wait(200); await p.screenshot({ path: `${OUT}/${tag}-1-demo-tab-stepping-down.png` }); }
+        await wait(demo ? 900 : 700); await p.screenshot({ path: `${OUT}/${tag}-2-added-message.png` });
+        const M = await measure(p);
+        say(`info ${tag} message: ${JSON.stringify(M)}`);
+        if (M.pop && M.bar) say(`${Math.abs(M.pop.bottom - M.bar.top) <= 1 ? 'ok' : 'FAIL'} ${tag}: message stands on the cart button (${M.pop.bottom} vs ${M.bar.top})`);
+        else say(`FAIL ${tag}: message ${M.pop ? 'shown' : 'not shown'}, cart button ${M.bar ? 'shown' : 'not shown'}`);
+        if (M.pop && M.text) say(`info ${tag} message text "${M.text}" (${M.popLines}px tall)`);
+        if (demo) say(`${M.demo ? 'FAIL' : 'ok'} ${tag}: Demo mode tab out of the way while the message shows`);
+        await wait(3200); await p.screenshot({ path: `${OUT}/${tag}-3-after.png` });
+        const N = await measure(p);
+        if (demo) say(`${N.demo && N.bar && Math.abs(N.demo.bottom - N.bar.top) <= 1 ? 'ok' : 'FAIL'} ${tag}: Demo mode tab back on top of the cart button (${N.demo?.bottom} vs ${N.bar?.top})`);
+        if (demo) {
+          // Scroll down: the tab steps away; to the very end: still away; back up: it returns
+          for (let k = 0; k < 6; k++) { await p.mouse.wheel(0, 60); await wait(60); }
+          await wait(500); await p.screenshot({ path: `${OUT}/${tag}-4-scrolling-down.png` });
+          say(`${(await measure(p)).demo ? 'FAIL' : 'ok'} ${tag}: Demo mode tab away while scrolling down`);
+          await p.evaluate(() => scrollTo(0, document.scrollingElement.scrollHeight)); await wait(600);
+          await p.screenshot({ path: `${OUT}/${tag}-5-page-end.png` });
+          say(`${(await measure(p)).demo ? 'FAIL' : 'ok'} ${tag}: Demo mode tab away at the page's end`);
+          for (let k = 0; k < 4; k++) { await p.mouse.wheel(0, -40); await wait(60); }
+          await wait(600); await p.screenshot({ path: `${OUT}/${tag}-6-scrolling-up.png` });
+          const U = await measure(p);
+          say(`${U.demo && U.bar && Math.abs(U.demo.bottom - U.bar.top) <= 1 ? 'ok' : 'FAIL'} ${tag}: Demo mode tab back on scrolling up (${U.demo?.bottom} vs ${U.bar?.top})`);
+        }
+        await ctx.close();
+      }
+    }
+  }
+  await browser.close();
+  fs.appendFileSync(`${OUT}/result.txt`, log.join('\n') + '\n');
+})().catch((e) => { console.log('error', e.message); process.exit(1); });
