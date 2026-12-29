@@ -611,3 +611,7 @@ Tokin's "Yes" (Dec 26) to the four offline suggestions from build 88. On top of 
 - **Ask Giddy offline:** with no signal the ask button greys out with CONFIG.chat.offline.ask and a line points to Help; a tap opens no text box; it follows the signal while the chat is open.
 - New offline words say "you're back online" rather than "the phone", so they read right on a computer too.
 - Tests: tests/engineHost.test.js (3 new), tests/scene.test.js (1 new). 536 pass.
+
+## Return to vault from a phone's own browser (build 121)
+
+Phantom retired its signAndSendTransaction deeplink, so `src/walletDeeplink.js` now asks the wallet app to sign only (`signTransaction`, base `https://phantom.com/ul/v1/`) and sends what it signed to the points engine (`POST /v1/me/awards/:id/send`), which checks it is this card's return signed by the holder and sends it on devnet. A wallet error code is shown (`resumeDeeplink`), and a wallet answer that lands in a different browser than the one that started the link says so (`strayDeeplink`): Phantom opens its https return address in the phone's default browser. Inside a wallet's own browser Wallet Standard is used, unchanged.
