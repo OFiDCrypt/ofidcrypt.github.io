@@ -268,3 +268,10 @@
 .admin-modepill { margin-left: 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-muted); text-decoration: none; align-self: center; }
 .admin-modepill.is-demo { color: var(--admin-demo); border-color: var(--admin-demo); }
 .admin-modepill.is-live { color: var(--admin-live); border-color: var(--admin-live); }
+/* Demo / Live bubbles in a card's heading row (Madden, Dec 29: "margin above ... properly aligned upper right"): the bubble stays in the
+   top right corner beside the title, never wrapping under it, with a little space above so it lines up with the title's first line. */
+.admin-card-head:has(.admin-tag-demo, .admin-tag-live) { flex-wrap: nowrap; align-items: flex-start; }
+.admin-card-head:has(.admin-tag-demo, .admin-tag-live) h2 { flex: 1 1 auto; min-width: 0; }
+.admin-card-head > .admin-tag-demo, .admin-card-head > .admin-tag-live { flex: none; margin-top: 6px; }
+.admin-chips { margin-top: 6px; }
+.admin-tester-top .admin-tag { margin-top: 4px; }
