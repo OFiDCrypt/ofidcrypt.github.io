@@ -1,0 +1,13 @@
+ok   builder lit, under the trophy ({"on":true,"a":1,"y":148.5,"ty":100.5,"s":36,"ts":36})
+ok   builder grey when off
+ok   full screen at 390x844: {"fw":390,"fh":844,"cw":390,"ch":844}
+ok   the card won opens the gift reveal
+ok   one button on the reveal (COLLECT)
+ok   results panel: Bonus round COINS Gold coin × 1 +500 POINTS 10 points × 1 +10 CARDS Buster No. 7 Total 510 pts Added to your points Continue
+ok   Continue closes it
+ok   full screen at 375x667: {"fw":375,"fh":667,"cw":375,"ch":667}
+ok   the card won opens the gift reveal
+ok   one button on the reveal (COLLECT)
+ok   results panel: Bonus round COINS Gold coin × 1 +500 POINTS 10 points × 1 +10 CARDS Buster No. 7 Total 510 pts Added to your points Continue
+ok   Continue closes it
+bad 0
