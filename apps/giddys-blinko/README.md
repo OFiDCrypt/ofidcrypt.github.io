@@ -615,3 +615,7 @@ Tokin's "Yes" (Dec 26) to the four offline suggestions from build 88. On top of 
 ## Return to vault from a phone's own browser (build 121)
 
 Phantom retired its signAndSendTransaction deeplink, so `src/walletDeeplink.js` now asks the wallet app to sign only (`signTransaction`, base `https://phantom.com/ul/v1/`) and sends what it signed to the points engine (`POST /v1/me/awards/:id/send`), which checks it is this card's return signed by the holder and sends it on devnet. A wallet error code is shown (`resumeDeeplink`), and a wallet answer that lands in a different browser than the one that started the link says so (`strayDeeplink`): Phantom opens its https return address in the phone's default browser. Inside a wallet's own browser Wallet Standard is used, unchanged.
+
+## Golden Giddy's rounded corners (build 122)
+
+Every game card front is round-cornered through its picture's alpha (the shared outline of the hero Giddy master). Golden Giddy's pictures had lost it: the full front had solid gold corners and the half-size copy in `assets/cards/small/` had no alpha, so the card book (half-size) and the card viewer (full) drew it square. `tools/originals-outline.py` gives the Originals' fronts the shared outline and remakes their half-size copies with the same filter as `tools/card-fronts-small.py`; `tests/cardOutline.test.js` fails if any card front, either size, is saved without alpha. Add a new Original to `ORIGINALS` in the tool and run it once.
