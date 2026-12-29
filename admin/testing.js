@@ -12,6 +12,7 @@
   const short = a => (a && a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-6)}` : a || '');
   const NET = { devnet: 'Demo: test network', mainnet: 'Live: main network (real NFTs)', off: 'Off' };
   const STATES = [['preview', 'Preview'], ['live', 'Live'], ['hidden', 'Hidden']];
+  const FEATURE_STATES = [['off', 'Off'], ['testers', 'Testers'], ['everyone', 'Everyone']];
   let view = null;
 
   // ---------- tabs: one panel at a time, kept in the address so a reload stays on it ----------
@@ -103,6 +104,15 @@
     $('dropsFrom').textContent = d.live ? 'Awards run on the test network now.' : 'NFT awards are not on the test network now, so nothing drops until they are (set in Railway).';
   }
 
+  // ---------- Game features: Plinko bonus round, world builder (off / testers / everyone, with their test links) ----------
+  function drawFeatures() {
+    $('features').innerHTML = (view.features || []).map(f => `
+      <div class="admin-series-row" data-feature="${esc(f.id)}">
+        <div><strong>${esc(f.name)}</strong><span class="admin-from">${(f.links || []).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(' · ')}</span></div>
+        <div class="admin-seg" role="radiogroup" aria-label="${esc(f.name)}">${FEATURE_STATES.map(([v, label]) => `<button type="button" role="radio" data-fstate="${v}" aria-checked="${f.state === v}" class="${f.state === v ? `on is-${v === 'everyone' ? 'live' : v === 'testers' ? 'preview' : 'off'}` : ''}">${label}</button>`).join('')}</div>
+      </div>`).join('') || '<p class="admin-empty">No game features.</p>';
+  }
+
   // ---------- Tokens: faucet amounts per pull ----------
   function drawFaucet() {
     $('faucet').innerHTML = view.faucet.drip.map(d => `
@@ -135,6 +145,7 @@
       if (a.action === 'testing-drops') return Object.entries(d).map(([k, v]) => k === 'on' ? (v ? 'test drops on' : 'test drops paused') : k === 'oneIn' ? `once in ${v} rounds` : `hold up to ${v}`).join('; ');
       if (a.action === 'testing-faucet') return `faucet ${Object.entries(d.drip || {}).map(([k, v]) => `${k} ${v}`).join(', ')}`;
       if (a.action === 'testing-series') return `${d.series} set to ${d.state}`;
+      if (a.action === 'testing-feature') return `${d.feature} set to ${d.state}`;
       if (a.action === 'testing-railway-import') return `copied ${(d.copied || []).length} from Railway`;
       if (a.action === 'tester') return `${who(d.playerId)}: ${d.after && d.after.enabled !== undefined ? (d.after.enabled ? 'test drops on' : 'test drops off') : 'award wallet changed'}`;
       if (a.action === 'tester-removed') return `${who(d.playerId)} removed`;
@@ -143,7 +154,7 @@
     $('audit').innerHTML = view.audit.length ? view.audit.map(a => `<li><time>${esc(new Date(a.at).toLocaleString())}</time>${esc(a.who)}: ${esc(say(a))}</li>`).join('') : '<li>No changes yet.</li>';
   }
 
-  function draw() { if (!view) return; drawMode(); drawTesters(); drawDrops(); drawFaucet(); drawCards(); drawAudit(); }
+  function draw() { if (!view) return; drawMode(); drawTesters(); drawDrops(); drawFeatures(); drawFaucet(); drawCards(); drawAudit(); }
 
   // ---------- changes ----------
   $('testers').addEventListener('click', e => {
@@ -187,6 +198,14 @@
     if (!s || s.state === b.dataset.state) return;
     const what = { preview: 'Players see the cards face up, marked Coming soon.', live: 'Every player sees them as cards still to find. This reaches real players.', hidden: 'Players see nothing of this series.' }[b.dataset.state];
     change(`Set ${s.name} to ${b.textContent}?`, what, 'PATCH', `/series/${encodeURIComponent(s.id)}`, { state: b.dataset.state });
+  });
+
+  $('features').addEventListener('click', e => {
+    const b = e.target.closest('[data-fstate]'); if (!b) return;
+    const f = view.features.find(x => x.id === b.closest('[data-feature]').dataset.feature);
+    if (!f || f.state === b.dataset.fstate) return;
+    const what = { off: 'Nobody gets it, testers included.', testers: 'Only the people on the Testers list get it.', everyone: 'Every player gets it. This reaches real players.' }[b.dataset.fstate];
+    change(`Set ${f.name} to ${b.textContent}?`, what, 'PATCH', `/features/${encodeURIComponent(f.id)}`, { state: b.dataset.fstate });
   });
 
   showTab(location.hash.slice(1));

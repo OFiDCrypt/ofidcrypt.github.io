@@ -31,6 +31,8 @@ assert.equal((await run('/admin/api/testing/history/p_VToHnPIFJVkyjvK6', ['histo
 assert.equal(seen.at(-1).url, 'https://engine.example/v1/panel/players/p_VToHnPIFJVkyjvK6/history');
 assert.equal((await run('/admin/api/testing/owner', ['owner'], { method: 'POST', body: '{"playerId":"p_VToHnPIFJVkyjvK6"}', page: 'X-Testing-Panel' })).status, 200);
 assert.equal(seen.at(-1).url, 'https://engine.example/v1/panel/testing/owner');
+assert.equal((await run('/admin/api/testing/features/plinko-bonus', ['features', 'plinko-bonus'], { method: 'PATCH', body: '{"state":"testers"}', page: 'X-Testing-Panel' })).status, 200);
+assert.equal(seen.at(-1).url, 'https://engine.example/v1/panel/testing/features/plinko-bonus');
 // Anything else stays out
 assert.equal(testing.routeFor('POST', ['drops']), null);
 assert.equal(testing.routeFor('PATCH', ['series', '../keys']), null);

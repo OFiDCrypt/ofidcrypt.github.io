@@ -22,6 +22,10 @@ const VIEW = {
     { id: 'bouncy-s1', name: 'Bouncy emotes, Season 1', app: 'blinko', cards: 100, state: 'preview' },
     { id: 'bouncy-s2', name: 'Bouncy emotes, Season 2', app: 'blinko', cards: null, state: 'hidden' },
   ],
+  features: [
+    { id: 'plinko-bonus', name: 'Plinko bonus round', app: 'blinko', state: 'everyone', links: [{ label: 'Test board', url: 'https://blinko.giddys.ca/plinko/' }, { label: 'Bonus after the next game', url: 'https://blinko.giddys.ca/?plinko=1' }] },
+    { id: 'builder', name: 'World builder', app: 'blinko', state: 'testers', links: [{ label: 'Open the builder', url: 'https://blinko.giddys.ca/builder/' }] },
+  ],
   nft: [{ id: 'golden-giddy', name: 'Golden Giddy', collection: 'originals', mint: 'J8yoqYQsa4F64gVU3htcU1LAT5Ca9d1VqYYPfgiiDpPh', real: true, awardOneIn: 100, testCopies: 10, class: 'real' }],
   audit: [
     { at: '2026-12-29T04:43:00Z', who: 'admin', action: 'tester', detail: { playerId: 'p_VToHnPIFJVkyjvK6', after: { enabled: true } } },

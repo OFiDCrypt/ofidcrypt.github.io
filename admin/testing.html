@@ -43,7 +43,7 @@
     <!-- The sub-menu. Each button shows one panel below; the address keeps it (#testers, #drops, #tokens, #cards). -->
     <nav class="admin-tabs" role="tablist" aria-label="Testing">
       <button role="tab" data-tab="testers" aria-selected="true">Testers</button>
-      <button role="tab" data-tab="drops">Test drops</button>
+      <button role="tab" data-tab="drops">Game tests</button>
       <button role="tab" data-tab="tokens">Tokens and shop</button>
       <button role="tab" data-tab="cards">Cards and series</button>
     </nav>
@@ -71,7 +71,7 @@
       </section>
     </div>
 
-    <!-- Test drops -->
+    <!-- Game tests: test card drops and game features (Plinko bonus round, world builder) -->
     <div class="admin-tabpanel" data-panel="drops" role="tabpanel" hidden>
       <section class="admin-card">
         <div class="admin-card-head"><h2>Test card drops in Blinko</h2><span class="admin-tag admin-tag-demo">Demo</span></div>
@@ -89,6 +89,12 @@
         </div>
         <button class="btn" id="saveDrops" type="button">Save drops</button>
         <p class="admin-from" id="dropsFrom"></p>
+      </section>
+      <section class="admin-card">
+        <div class="admin-card-head"><h2>Game features</h2><span class="admin-tag admin-tag-demo">Demo</span></div>
+        <p class="admin-sub">Off, testers only, or everyone. Testers are the people on the Testers list. Test links open each one straight away.</p>
+        <div id="features" class="admin-series"></div>
+        <p class="admin-from">Blinko reads these switches once its next build is wired to them. Until then the test links always work.</p>
       </section>
     </div>
 

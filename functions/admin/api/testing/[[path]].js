@@ -9,6 +9,7 @@
 //   PATCH  drops                       { on?, oneIn?, holdMax? }
 //   PATCH  faucet                      { drip: { <token>: whole } }
 //   PATCH  series/<id>                 { state: preview | live | hidden }
+//   PATCH  features/<id>               { state: off | testers | everyone }  a game feature (Plinko bonus round, world builder)
 //   GET    history/<playerId>          a player's ways in and the joins that moved their id
 //   PATCH  testers/<playerId>, DELETE testers/<playerId>   the same tester routes as the Control panel
 import { adminGate, engineCall, readBody, fail } from '../../../../cloudflare/functions-lib/admin-api.js';
@@ -24,6 +25,7 @@ export function routeFor(method, parts) {
   if (method === 'POST' && (what === 'owner' || what === 'railway-import') && !id) return `/v1/panel/testing/${what}`;
   if (method === 'PATCH' && (what === 'drops' || what === 'faucet') && !id) return `/v1/panel/testing/${what}`;
   if (method === 'PATCH' && what === 'series' && SERIES.test(id || '')) return `/v1/panel/testing/series/${id}`;
+  if (method === 'PATCH' && what === 'features' && SERIES.test(id || '')) return `/v1/panel/testing/features/${id}`;
   if ((method === 'PATCH' || method === 'DELETE') && what === 'testers' && PLAYER.test(id || '')) return `/v1/panel/testers/${id}`;
   return null;
 }
