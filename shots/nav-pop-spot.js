@@ -43,6 +43,12 @@ const measure = (p) => p.evaluate(() => {
         const idx = await p.evaluate(() => { const b = [...document.querySelectorAll('[data-add]')]; const i = b.findIndex((x) => /Bouncy/i.test(x.closest('article,li,.card,.ptile,.product,div')?.textContent || '')); return i < 0 ? 0 : i; });
         const add = p.locator('[data-add]').nth(idx);
         await add.scrollIntoViewIfNeeded(); await p.evaluate(() => scrollBy(0, 120)); await wait(500);
+        if (demo) {   // a small scroll back up, so the Demo mode tab is up (scrolling down puts it away)
+          for (let k = 0; k < 3; k++) { await p.mouse.wheel(0, -20); await wait(60); }
+          await wait(600); await p.screenshot({ path: `${OUT}/${tag}-0-demo-tab-up.png` });
+          const Z = await measure(p);
+          say(`${Z.demo && Z.bar ? (Math.abs(Z.demo.bottom - Z.bar.top) <= 1 ? 'ok' : 'FAIL') : 'info'} ${tag}: Demo mode tab before adding (${Z.demo?.bottom} vs cart button ${Z.bar?.top}, nav ${Z.tabs?.top})`);
+        }
         await add.click();
         if (demo) { await wait(200); await p.screenshot({ path: `${OUT}/${tag}-1-demo-tab-stepping-down.png` }); }
         await wait(demo ? 900 : 700); await p.screenshot({ path: `${OUT}/${tag}-2-added-message.png` });
