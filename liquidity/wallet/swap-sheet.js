@@ -97,7 +97,7 @@ export function pairLists({ from, to, groups, open = false, sell = null, label =
 // balanceText(sym): exact balance as decimal text, or null before one has loaded.
 // only(): the symbols a swap can use on the wallet's network, or null for all of them. In Demo mode (liquidity/wallet/network.js)
 // that is the devnet test tokens, and the swap runs on devnet (giddy-key-swaps testSwap/): the sheet then names every token
-// "test …", says the swap is a practice one with no money value, and stops a swap the test swap wallet can't pay out.
+// "t…" (tSOL, tUSDC), says the swap is a practice one with no money value, and stops a swap the test swap wallet can't pay out.
 // pool(): in Demo mode, what the test swap wallet holds, { SYM: decimal text } (null when unknown).
 // priceUsd(sym), money(usd) -> "$1.23 CAD", connected() -> bool, connect(), swap(inputMint, outputMint, raw),
 // onSwapped(result, receipt) after a swap went through; receipt: { demo, from, to, sent, got, sentValue, gotValue } as text.
@@ -190,7 +190,7 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
 
     function render() {
         const demo = Boolean(only());
-        const name = (sym) => (demo ? `test ${label(sym)}` : label(sym));   // Demo mode: every token is a test one
+        const name = (sym) => (demo ? `t${label(sym)}` : label(sym));   // Demo mode: every token is a test one, shown tSOL, tUSDC (Madden, Dec 28: "put a t in front of the ticker on the labels"; the drop-downs keep the plain tickers)
         const words = demo
             ? { title: `Swap ${name(state.from)} for ${name(state.to)}`, verb: 'Swap', note: 'A practice swap on Solana\'s test network. Test tokens have no money value.', lock: null }
             : describePair(state.from, state.to, label);
@@ -369,7 +369,7 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
     /** The done sheet's facts, as text: what was sent and what came back (the order's own amount when the router gave one) */
     function receiptFor(result) {
         const demo = Boolean(only());
-        const name = (sym) => (demo ? `test ${label(sym)}` : label(sym));
+        const name = (sym) => (demo ? `t${label(sym)}` : label(sym));   // the receipt names them as the sheet does: tSOL, tUSDC
         const sent = Number(rawToDecimal(state.raw, decimals()));
         const toDecimals = tokens[state.to].decimals;
         const estimate = sent * (priceUsd(state.from) || 0) / (priceUsd(state.to) || Infinity);

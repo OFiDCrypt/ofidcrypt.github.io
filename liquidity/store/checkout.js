@@ -424,7 +424,8 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
     function stopIfShort() {
         const short = testShop && !isCard() ? shortOf(s.token) : null;
         if (!short) return false;
-        s.msg = { title: `Not enough test ${bySym[s.token]?.label || s.token}`, text: `Your wallet has ${amount(short.bal)} and this order needs ${amount(short.need)}. Pick another test token, or add more on Solana's devnet.`, tone: 'bad' };
+        s.msg = { title: `Not enough t${s.token}`,   // Demo mode names the test token tSOL, tUSDC (Madden, Dec 28)
+                   text: `Your wallet has ${amount(short.bal)} and this order needs ${amount(short.need)}. Pick another test token, or add more on Solana's devnet.`, tone: 'bad' };
         render();
         return true;
     }
