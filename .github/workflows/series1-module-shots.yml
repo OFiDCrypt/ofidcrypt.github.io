@@ -1,0 +1,51 @@
+# Pictures of the Blinko page's Series 1 module, before and after (Madden, Dec 29). Branch series1-module-shots only, never merged.
+# Website: redesign vs series1-module. App: giddys-shop-app vs series1-module-app (www built as for Android, in a browser).
+# Pictures go to branch series1-module-shots-<commit>-pics. Nothing here builds the store app or publishes anything.
+name: Series 1 module pictures
+on:
+  push:
+    branches: [series1-module-shots]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Four copies
+        run: |
+          for b in redesign series1-module giddys-shop-app series1-module-app; do git worktree add -q /tmp/t/$b origin/$b; done
+      - name: App pages (www) before and after
+        run: |
+          for b in giddys-shop-app series1-module-app; do
+            (cd /tmp/t/$b && npm ci --no-audit --no-fund >/dev/null && npm run build >/dev/null && cd apps/giddys-shop/mobile && SHOP_NO_CAP_RUNTIME=1 npm test 2>&1 | tail -4 &&
+             SHOP_SITE_DIST=/tmp/t/$b/dist SHOP_WWW_OUT=/tmp/www-$b SHOP_NO_CAP_RUNTIME=1 node build-www.js --platform android)
+          done
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures at 320 and 412 px
+        run: |
+          (cd /tmp/t/redesign && python3 -m http.server 8141 >/dev/null 2>&1 &)
+          (cd /tmp/t/series1-module && python3 -m http.server 8142 >/dev/null 2>&1 &)
+          (cd /tmp/www-giddys-shop-app && python3 -m http.server 8143 >/dev/null 2>&1 &)
+          (cd /tmp/www-series1-module-app && python3 -m http.server 8144 >/dev/null 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node tests/shots/series1-module.js /tmp/shots \
+            web-before=http://localhost:8141/blinko.html web-after=http://localhost:8142/blinko.html \
+            app-before=http://localhost:8143/blinko.html app-after=http://localhost:8144/blinko.html | tee /tmp/shots/result.txt
+          echo "::notice title=pictures::$(grep -c '^ok' /tmp/shots/result.txt) ok; $(grep -c '^FAIL' /tmp/shots/result.txt) failed"
+      - name: Push the pictures
+        if: always()
+        run: |
+          B="series1-module-shots-${GITHUB_SHA::7}-pics"
+          mkdir -p /tmp/shots && cd /tmp/shots
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
