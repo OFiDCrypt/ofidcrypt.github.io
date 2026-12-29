@@ -1,0 +1,4 @@
+ok 412
+ok guest sees nothing 412
+ok 320
+ok guest sees nothing 320
