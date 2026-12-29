@@ -75,12 +75,15 @@
     el.hidden = false; el.innerHTML = '<p class="admin-from">Loading…</p>';
     try {
       const h = await call('GET', `/history/${encodeURIComponent(t.playerId)}`);
-      const where = w => [w.device || (w.client === 'android' ? 'Android' : w.client === 'ios' ? 'iPhone' : 'Web'), w.app, w.place].filter(Boolean).join(' · ');
+      const APPS = { blinko: 'Blinko', 'trip-sheet': 'Trip Sheet', shop: 'Shop', site: 'Website', kinnected: 'Kinnected' };
+      const KINDS = { account: 'email sign-in', 'player-key': 'saved on this device', google: 'Google', apple: 'Apple', email: 'email', privy: 'wallet sign-in' };
+      const VIA = { 'link-token': 'a link between apps', 'link-token-kept-yours': 'a link between apps (yours kept)', 'join-code': 'a join code', link: 'an older link' };
+      const where = w => [w.device || (w.client === 'android' ? 'Android' : w.client === 'ios' ? 'iPhone' : 'Web'), APPS[w.app] || w.app, w.place].filter(Boolean).join(' · ');
       el.innerHTML = `
         <h3>Signed in on</h3>
-        <ul class="admin-ways">${h.ways.map(w => `<li><span>${esc(where(w))}</span><span class="admin-from">${esc(w.kind)}, used ${esc(ago(w.lastUsedAt || w.linkedAt))}</span></li>`).join('') || '<li class="admin-from">No ways in.</li>'}</ul>
+        <ul class="admin-ways">${h.ways.map(w => `<li><span>${esc(where(w))}</span><span class="admin-from">${esc(KINDS[w.kind] || w.kind)}, used ${esc(ago(w.lastUsedAt || w.linkedAt))}</span></li>`).join('') || '<li class="admin-from">No ways in.</li>'}</ul>
         <h3>Joins</h3>
-        <ul class="admin-ways">${h.merges.map(m => `<li><span>${m.kept === t.playerId ? `${esc(m.removed)} joined this` : `This joined ${esc(m.kept)}`}</span><span class="admin-from">${esc(new Date(m.at).toLocaleString())}, ${esc(m.via)}${m.undoneAt ? ', undone' : ''}</span></li>`).join('') || '<li class="admin-from">No joins.</li>'}</ul>`;
+        <ul class="admin-ways">${h.merges.map(m => `<li><span>${m.kept === t.playerId ? `${esc(m.removed)} joined this` : `This joined ${esc(m.kept)}`}</span><span class="admin-from">${esc(new Date(m.at).toLocaleString())}, by ${esc(VIA[m.via] || m.via)}${m.undoneAt ? ', undone' : ''}</span></li>`).join('') || '<li class="admin-from">No joins.</li>'}</ul>`;
     } catch (e) { el.innerHTML = `<p class="admin-status bad">Could not load: ${esc(e.message)}</p>`; }
   }
   async function drawDemoWallets() {
@@ -124,15 +127,17 @@
   }
 
   function drawAudit() {
+    const names = Object.fromEntries(view.testers.map(t => [t.playerId, t.name || t.playerId]));
+    const who = id => names[id] || id;
     const say = a => {
       const d = a.detail || {};
-      if (a.action === 'testing-owner') return `owner set to ${d.after}`;
+      if (a.action === 'testing-owner') return `owner set to ${who(d.after)}`;
       if (a.action === 'testing-drops') return Object.entries(d).map(([k, v]) => k === 'on' ? (v ? 'test drops on' : 'test drops paused') : k === 'oneIn' ? `once in ${v} rounds` : `hold up to ${v}`).join('; ');
       if (a.action === 'testing-faucet') return `faucet ${Object.entries(d.drip || {}).map(([k, v]) => `${k} ${v}`).join(', ')}`;
       if (a.action === 'testing-series') return `${d.series} set to ${d.state}`;
       if (a.action === 'testing-railway-import') return `copied ${(d.copied || []).length} from Railway`;
-      if (a.action === 'tester') return `${d.playerId}: ${d.after && d.after.enabled !== undefined ? (d.after.enabled ? 'test drops on' : 'test drops off') : 'award wallet changed'}`;
-      if (a.action === 'tester-removed') return `${d.playerId} removed`;
+      if (a.action === 'tester') return `${who(d.playerId)}: ${d.after && d.after.enabled !== undefined ? (d.after.enabled ? 'test drops on' : 'test drops off') : 'award wallet changed'}`;
+      if (a.action === 'tester-removed') return `${who(d.playerId)} removed`;
       return a.action;
     };
     $('audit').innerHTML = view.audit.length ? view.audit.map(a => `<li><time>${esc(new Date(a.at).toLocaleString())}</time>${esc(a.who)}: ${esc(say(a))}</li>`).join('') : '<li>No changes yet.</li>';
