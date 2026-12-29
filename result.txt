@@ -1,0 +1,36 @@
+ok web-before 320: nothing wider than the screen
+ok web-before 320: Coming soon is the metal plate (radius 6px)
+FAIL web-before 320: title above the pack picture (title bottom -726.5, card top -1152.2)
+   web-before 320: first words under the title: "A first look at 8 of the 100 cards in Series 1, all First Ed"
+ok web-before 412: nothing wider than the screen
+ok web-before 412: Coming soon is the metal plate (radius 6px)
+FAIL web-before 412: title above the pack picture (title bottom -848.8, card top -1252.4)
+   web-before 412: first words under the title: "A first look at 8 of the 100 cards in Series 1, all First Ed"
+ok web-after 320: nothing wider than the screen
+ok web-after 320: Coming soon is the metal plate (radius 6px)
+ok web-after 320: title above the pack picture (title bottom -943.1, card top -833.8)
+ok web-after 320: first sentence to peeking card 24.6 px
+   web-after 320: first words under the title: "A first look at 8 of the 100 cards in Series 1, all First Ed"
+ok web-after 412: nothing wider than the screen
+ok web-after 412: Coming soon is the metal plate (radius 6px)
+ok web-after 412: title above the pack picture (title bottom -1081.4, card top -997.1)
+ok web-after 412: first sentence to peeking card 25.1 px
+   web-after 412: first words under the title: "A first look at 8 of the 100 cards in Series 1, all First Ed"
+ok app-before 320: nothing wider than the screen
+FAIL app-before 320: Coming soon is the metal plate (radius 999px)
+FAIL app-before 320: title above the pack picture (title bottom 511.4, card top 80.7)
+   app-before 320: first words under the title: "A first look at 8 of the 100 cards in Series 1, all First Ed"
+ok app-before 412: nothing wider than the screen
+FAIL app-before 412: Coming soon is the metal plate (radius 999px)
+FAIL app-before 412: title above the pack picture (title bottom 489.4, card top 80.7)
+   app-before 412: first words under the title: "A first look at 8 of the 100 cards in Series 1, all First Ed"
+ok app-after 320: nothing wider than the screen
+ok app-after 320: Coming soon is the metal plate (radius 6px)
+ok app-after 320: title above the pack picture (title bottom 160.0, card top 269.4)
+ok app-after 320: first sentence to peeking card 24.6 px
+   app-after 320: first words under the title: "A first look at 8 of the 100 cards in Series 1, all First Ed"
+ok app-after 412: nothing wider than the screen
+ok app-after 412: Coming soon is the metal plate (radius 6px)
+ok app-after 412: title above the pack picture (title bottom 138.0, card top 221.9)
+ok app-after 412: first sentence to peeking card 24.7 px
+   app-after 412: first words under the title: "A first look at 8 of the 100 cards in Series 1, all First Ed"
