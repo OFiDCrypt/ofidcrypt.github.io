@@ -20,9 +20,17 @@
        .section:first-child), with the same .section-head heading and line styles (core.css), so the tabs match (Madden, Dec 27) */
     .points-page .section:first-child { padding-top: 32px; }
     .points-page .note { margin-top: 14px; color: var(--ink-muted); font-size: .85rem; }
-    .points-sign-in { display: block; width: 100%; max-width: 640px; margin-bottom: 14px; }   /* new players only (native/points.js) */
-    #points { --lq-bg: var(--surface); --lq-card: var(--surface-strong); --lq-fg: var(--ink); --lq-muted: var(--ink-muted);
+    /* The line above the panel (native/points.js drawWho): Sign in with email for a new player, or "Signed in as <name>" in the
+       panel's own card (the website Leaderboard's row, leaderboard.html .lb-signin). Just its card: no panel background or padding. */
+    .points-who { max-width: 640px; margin-bottom: 14px; padding: 0; }
+    .points-who[hidden] { display: none; }   /* .lq-panel is a grid, which would show it anyway */
+    .points-who .lq-row { min-height: 52px; padding: 0 8px 0 16px; border: 2px solid var(--line); border-radius: 16px; }   /* the tab's outlined shapes (points.css) */
+    .points-who .lq-link { margin: 0; }
+    .points-who-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .points-sign-in { display: block; width: 100%; }
+    .points-who, #points { --lq-bg: var(--surface); --lq-card: var(--surface-strong); --lq-fg: var(--ink); --lq-muted: var(--ink-muted);
       --lq-accent: var(--brand); --lq-line: var(--line); --lq-font: var(--font); }
+    .points-who { --lq-bg: transparent; }   /* after the shared colours above, so its own stays */
   </style>
 </head>
 <body>

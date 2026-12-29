@@ -4,7 +4,12 @@
  * (native/points-session.js): the same account and the same secure store as the side panel, so a sign-in, a new name or a
  * deleted account in either shows in both. The session also sets the header's account picture.
  * Signing in lives in the side panel (Madden, Dec 27: "leaderboard is not the primary place to sign in, unless you are a new
- * player"): with no account on this phone, a Sign in with email button above the panel opens the side panel's sign-in.
+ * player"). The line above the panel (drawWho) says where this phone stands:
+ *   no account on this phone    Sign in with email, which opens the side panel's sign-in
+ *   signed in with an email     "Signed in as <name>" and Account, which opens the side panel (Madden, Dec 29: "The sign in with
+ *                               email button on leaderboard should instead show signed in as [account] if the user is already
+ *                               signed in from the account slider")
+ *   a player with no email yet  nothing: the panel's own account card and the side panel's Save your progress cover it
  * "Link Giddy's Blinko" opens Blinko with a link token (the Blinko app takes https://blinko.giddys.ca/#link=TOKEN). Once Blinko is on
  * this account, the panel greys it out as "Blinko linked" (Madden, Dec 27), from the player the session kept and checked at app start.
  */
@@ -49,24 +54,61 @@
     });
   }
 
-  // A new player's way in: the side panel's email sign-in, above the panel's own Play for points
-  const signIn = doc.createElement('button');
-  signIn.type = 'button';
-  signIn.className = 'btn btn-primary points-sign-in';
-  signIn.textContent = 'Sign in with email';
-  signIn.addEventListener('click', () => { if (root.LiquiditySidePanel && root.LiquiditySidePanel.signIn) root.LiquiditySidePanel.signIn(); });
-  target.before(signIn);
-  const showSignIn = () => { signIn.hidden = session.hasAccount() || !(root.LiquiditySidePanel && root.LiquiditySidePanel.signIn); };
+  // ---- the line above the panel: the way in, or who is signed in (states in the header note) ----
+  // The website's Leaderboard shows the same "Signed in as" row (liquidity/points/site-board.js), in the same panel classes.
+  const panelApi = () => root.LiquiditySidePanel || {};
+  // Signed in with an email: the engine lists the account service among the player's ways in (as account-panel.js hasEmail)
+  const hasEmail = (m) => !!(m && Array.isArray(m.apps) && m.apps.some((a) => a && a.provider === 'account'));
+  const whoLine = doc.createElement('section');
+  whoLine.className = 'lq-panel points-who';
+  whoLine.setAttribute('aria-label', 'Sign in');
+  target.before(whoLine);
+
+  function drawWho() {
+    const me = session.me(), p = me && me.profile;
+    if (session.hasAccount() && hasEmail(me)) {
+      const named = p && !p.guest && p.name;
+      const line = doc.createElement('span');
+      line.className = 'points-who-name';
+      line.append('Signed in', named ? ' as ' : '');
+      if (named) { const b = doc.createElement('b'); b.textContent = p.name; line.append(b); }
+      const kids = [line];
+      if (panelApi().openAccount) {   // the side panel (Android for now): Account opens it on the account part
+        const open = doc.createElement('button');
+        open.type = 'button';
+        open.className = 'lq-link';
+        open.textContent = 'Account';
+        open.addEventListener('click', () => panelApi().openAccount());
+        kids.push(open);
+      }
+      const row = doc.createElement('div');
+      row.className = 'lq-card lq-row lq-between';
+      row.append(...kids);
+      whoLine.replaceChildren(row);
+      whoLine.hidden = false;
+    } else if (!session.hasAccount() && panelApi().signIn) {
+      const signIn = doc.createElement('button');
+      signIn.type = 'button';
+      signIn.className = 'btn btn-primary points-sign-in';
+      signIn.textContent = 'Sign in with email';
+      signIn.addEventListener('click', () => panelApi().signIn());
+      whoLine.replaceChildren(signIn);
+      whoLine.hidden = false;
+    } else {
+      whoLine.replaceChildren();
+      whoLine.hidden = true;
+    }
+  }
 
   // The account changed outside the panel (the side panel signed in, renamed, signed out or deleted): another account is mounted
   // afresh, the same account is asked again
   session.subscribe(() => {
-    showSignIn();
+    drawWho();
     if (echo) return;
     if (who() !== shown) { panel.destroy(); mount(); } else panel.refresh();
   });
 
   mount();
-  showSignIn();
-  root.addEventListener('load', showSignIn);   // the side panel's module loads after this script
+  drawWho();
+  root.addEventListener('load', drawWho);   // the side panel's module loads after this script
 })(window);
