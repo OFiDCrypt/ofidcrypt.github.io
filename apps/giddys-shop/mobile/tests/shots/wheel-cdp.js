@@ -1,0 +1,29 @@
+// Daily Wheel sheet on the emulator (branch-only check, shop-daily-wheel-shots.yml): through the debug WebView's DevTools, checks
+// that nothing opened for a phone with no account, opens the preview sheet (a guest's practice wheel, nothing paid), and presses its
+// practice button.   node wheel-cdp.js <devtools port> <step: before|open|spin|after>
+'use strict';
+const [port = '9333', step = 'before'] = process.argv.slice(2);
+(async () => {
+  const pages = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+  const page = pages.find((p) => /shop\.html|localhost\/?$/.test(p.url)) || pages.find((p) => p.type === 'page');
+  if (!page) { console.log('FAIL cdp: no page'); return; }
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+  let id = 0; const wait = new Map();
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && wait.has(d.id)) { wait.get(d.id)(d); wait.delete(d.id); } };
+  const send = (method, params = {}) => new Promise((r) => { const i = ++id; wait.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  const ev = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result?.result?.value;
+  const state = () => ev(`(() => { const s = document.getElementById('daily-wheel'), b = s && s.querySelector('.lqw-actions button');
+    return { url: location.pathname, script: !!document.querySelector('script[src="/native/daily-wheel.js"]'), hook: !!window.GiddysShopDailyWheel,
+      sheet: !!s, open: !!(s && s.classList.contains('is-open')), locked: !!(window.LiquidityPageLock && LiquidityPageLock.isLocked()),
+      wedges: s ? s.querySelectorAll('.lqw-wheelbox svg path, .lqw-wheelbox svg [data-seg]').length : 0, button: b ? b.textContent.trim() : null,
+      result: s ? (s.querySelector('.lqw-result') || {}).textContent : null, account: !!(window.GiddysShopPoints && GiddysShopPoints.hasAccount()) }; })()`);
+  if (step === 'open') await ev('window.GiddysShopDailyWheel.preview()').then(() => new Promise((r) => setTimeout(r, 2500)));
+  if (step === 'spin') await ev(`document.querySelector('#daily-wheel .lqw-actions button').click()`);
+  const st = await state();
+  console.log('cdp', step, JSON.stringify(st));
+  if (step === 'before') console.log(!st.sheet && st.hook && !st.account ? 'ok android: no account, nothing opened on app open' : 'FAIL android: before');
+  if (step === 'open') console.log(st.open && st.locked && st.wedges > 0 ? 'ok android: the sheet opens with the wheel and locks the page' : 'FAIL android: sheet not open');
+  if (step === 'after') console.log(st.result ? 'ok android: practice spin shows a result' : 'FAIL android: no result after the practice spin');
+  ws.close();
+})().catch((e) => console.log('FAIL cdp error', e.message));

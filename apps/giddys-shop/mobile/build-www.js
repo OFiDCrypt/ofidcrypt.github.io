@@ -51,7 +51,7 @@ const PAGES = ['shop.html']
 const FOLDERS = ['liquidity', 'brands/ofidcrypt', 'stores/giddys', 'assets/js', 'assets/css', 'assets/webfonts', 'assets/icons']
   .concat(features.testShop ? ['stores/giddys-test'] : []);
 const LEAVE_OUT = features.wallet ? [] : ['assets/js/wallet/sign-in'];   // the Privy sign-in bundle
-const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'sign-in-return.js', 'card-tab.js', 'points.js', 'points.css', 'page-end.js'].concat(features.sidePanel ? ['app-panel.js'] : []);
+const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'sign-in-return.js', 'card-tab.js', 'points.js', 'points.css', 'page-end.js'].concat(features.sidePanel ? ['app-panel.js'] : []).concat(features.dailyWheel ? ['daily-wheel.js'] : []);
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -159,7 +159,8 @@ const AFTER_HEADER = [].concat(
   ['<script src="/liquidity/header-tools.js"></script>'],
 );
 const AFTER_TABS = (html) => (features.wallet && !html.includes('/liquidity/demo-tab.js') ? ['<script src="/liquidity/demo-tab.js"></script>'] : []);   // wallet.html has its own
-const END_TAGS = ['<script src="/native/page-end.js"></script>', '<i id="lq-page-end" hidden></i>'];
+// The once-a-day wheel (native/daily-wheel.js) on the shop page only; it loads its own parts when it opens.
+const END_TAGS = ['<script src="/native/page-end.js"></script>'].concat(features.dailyWheel ? ['<script src="/native/daily-wheel.js"></script>'] : []).concat(['<i id="lq-page-end" hidden></i>']);
 // Puts tags right after the first match; a page without that part gets them at its end, before page-end.js
 const after = (html, re, tags, late) => {
   const m = tags.length ? re.exec(html) : null;
