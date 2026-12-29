@@ -1,0 +1,41 @@
+# Pictures of the OFiDCrypt footer and the Merchant Services more-info form, before and after (Madden, Dec 29).
+# Branch footers-more-info-shots only, never merged. Website: redesign (before) vs footers-more-info (after).
+# Pictures go to branch footers-more-info-shots-<commit>-pics. Nothing here publishes anything or sends mail
+# (the form's /api/more-info answers are stand-ins inside the browser).
+name: Footer and more-info form pictures
+on:
+  push:
+    branches: [footers-more-info-shots]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Two copies
+        run: for b in redesign footers-more-info; do git worktree add -q /tmp/t/$b origin/$b; done
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures at 320 and 412 px
+        run: |
+          (cd /tmp/t/redesign && python3 -m http.server 8151 >/dev/null 2>&1 &)
+          (cd /tmp/t/footers-more-info && python3 -m http.server 8152 >/dev/null 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node tests/shots/footers-more-info.js /tmp/shots http://localhost:8151 http://localhost:8152 | tee /tmp/shots/result.txt
+          echo "::notice title=pictures::$(grep -c '^ok' /tmp/shots/result.txt) ok; $(grep -c '^FAIL' /tmp/shots/result.txt) failed"
+      - name: Push the pictures
+        if: always()
+        run: |
+          B="footers-more-info-shots-${GITHUB_SHA::7}-pics"
+          mkdir -p /tmp/shots && cd /tmp/shots
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
