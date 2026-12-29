@@ -152,6 +152,9 @@
     .tt-logo { position: relative; width: 56px; height: 56px; }
     .tt-logo img { width: 56px; height: 56px; filter: grayscale(0.55) opacity(0.85); }
     .tt-logo .test-mark { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); font-size: 10px; padding: 1px 6px; }
+    /* The test swap wallet's icon, drawn where the test tokens have a logo; the TEST mark sits on it the same way */
+    .tt-wallet { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--surface-strong); border: 1px solid var(--line); color: var(--tone); }
+    .tt-wallet svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .tt-head h3 { font-size: 17px; color: var(--ink); }
     .tt-head p { font-size: 14px; color: var(--ink-muted); }
     .tt .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -490,7 +493,7 @@
               <div class="tt">
                 <div class="tt-head">
                   <div class="tt-logo"><img src="/brands/ofidcrypt/media/token-giddy-480.webp" alt="" width="56" height="56" loading="lazy"><span class="test-mark">TEST</span></div>
-                  <div><h3>GIDDY Dollar (Test) <span class="test-mark">TEST</span></h3><p>tGIDDY on Solana Devnet</p></div>
+                  <div><h3>GIDDY Dollar (Test)</h3><p>tGIDDY on Solana Devnet</p></div>
                 </div>
                 <dl class="stats">
                   <div class="hi"><dt>Test value</dt><dd>1 CAD</dd></div>
@@ -514,7 +517,7 @@
               <div class="tt">
                 <div class="tt-head">
                   <div class="tt-logo"><img src="/brands/ofidcrypt/media/token-cadg-480.webp" alt="" width="56" height="56" loading="lazy"><span class="test-mark">TEST</span></div>
-                  <div><h3>GIDDY Gold (Test) <span class="test-mark">TEST</span></h3><p>tCADG on Solana Devnet</p></div>
+                  <div><h3>GIDDY Gold (Test)</h3><p>tCADG on Solana Devnet</p></div>
                 </div>
                 <dl class="stats">
                   <div class="hi"><dt>Test value</dt><dd>1 CAD</dd></div>
@@ -538,7 +541,7 @@
               <div class="tt">
                 <div class="tt-head">
                   <div class="tt-logo"><img src="/brands/ofidcrypt/media/token-expb-480.webp" alt="" width="56" height="56" loading="lazy"><span class="test-mark">TEST</span></div>
-                  <div><h3>Bouncy Ball (Test) <span class="test-mark">TEST</span></h3><p>tEXPB on Solana Devnet</p></div>
+                  <div><h3>Bouncy Ball (Test)</h3><p>tEXPB on Solana Devnet</p></div>
                 </div>
                 <dl class="stats">
                   <div class="hi"><dt>Test value</dt><dd>0.00003 CAD</dd></div>
@@ -556,6 +559,30 @@
                   <div class="links">
                     <a class="btn" href="https://solscan.io/token/Ah3GpxM3DB37ByJ9G6BYC3GET63yna4zxSdT3QpZKDzb?cluster=devnet">Solscan (Devnet)</a>
                     <a class="btn" href="https://points.giddys.ca/v1/token-meta/expb.json">Metadata</a>
+                  </div>
+                </div>
+              </div>
+              <!-- The Devnet test swap wallet (giddy-key-swaps testSwap): pays out Demo mode test swaps. Also in liquidity/address-check/trusted-addresses.js -->
+              <div class="tt">
+                <div class="tt-head">
+                  <div class="tt-logo"><span class="tt-wallet" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a1 1 0 0 1 1 1v2"/><path d="M4 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-3"/><path d="M20 10h-4a2 2 0 0 0 0 4h4a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5z"/></svg></span><span class="test-mark">TEST</span></div>
+                  <div><h3>Test swap wallet</h3><p>Pays out Demo mode swaps on Solana Devnet</p></div>
+                </div>
+                <dl class="stats">
+                  <div class="hi"><dt>Holds</dt><dd>tSOL, tUSDC</dd></div>
+                  <div><dt>Network</dt><dd>Devnet</dd></div>
+                </dl>
+                <div class="tt-addr">
+                  <div>
+                    <div class="ca-label">
+                      <h3 class="ca-h" id="ca-twallet-label">Devnet wallet address</h3>
+                      <button class="ca-icon" type="button" data-copy="ca-twallet" aria-label="Copy devnet wallet address" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
+                      <span class="ca-note" data-note="ca-twallet" aria-live="polite"></span>
+                    </div>
+                    <button class="address" type="button" data-copy="ca-twallet" aria-describedby="ca-twallet-label" title="Tap to copy"><code id="ca-twallet">8rpGe7n2ua9jBRKMnrYWwkUGXedazosH1HXZ2JXmeTLx</code></button>
+                  </div>
+                  <div class="links">
+                    <a class="btn" href="https://solscan.io/account/8rpGe7n2ua9jBRKMnrYWwkUGXedazosH1HXZ2JXmeTLx?cluster=devnet">Solscan (Devnet)</a>
                   </div>
                 </div>
               </div>

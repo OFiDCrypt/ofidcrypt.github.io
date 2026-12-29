@@ -51,7 +51,7 @@
       this.card.setTexture(key).setDisplaySize(w, h);
       if (this.tilt) {
         this.lights.forEach(o => { this.objects = this.objects.filter(x => x !== o); if (o && o.scene) o.destroy(); });
-        this.lights = [this.tilt.shine(key, this.kind.holoY), ...this.tilt.rainbow(key)];
+        this.lights = [this.tilt.shine(key, GB.HoloStrip.panel(this.kind)), ...this.tilt.rainbow(key)];
         this.objects.push(...this.lights);
       }
       if (this.peel && this.state.u > 0.5) {   // full screen: a close look at the owner's wallet and "#1 of 1", then back
@@ -72,7 +72,7 @@
         if (this.side === 'face') this.card.setTexture(key).setDisplaySize(w, h);
         if (this.tilt) {
           this.lights.forEach(o => { this.objects = this.objects.filter(x => x !== o); if (o && o.scene) o.destroy(); });
-          this.lights = [this.tilt.shine(key, this.kind.holoY), ...this.tilt.rainbow(key)];
+          this.lights = [this.tilt.shine(key, GB.HoloStrip.panel(this.kind)), ...this.tilt.rainbow(key)];
           this.objects.push(...this.lights);
         }
         then();
@@ -111,11 +111,11 @@
       this.label = this.text(f.x, f.y + f.h / 2 + 34, 'Swipe to turn the card over', { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 }, 1);
       this.timer = this.text(f.x, f.y + f.h / 2 + 58, '', { fontSize: '13px', color: '#cfc4f0', stroke: '#000000', strokeThickness: 3 }, 1);
       this.objects = [this.shade, this.card, this.info, this.tag, this.label, this.timer];
-      this.strip = GB.HoloStrip.attach(scene, this.card, null, { faceKey: this.keyFor('face'), y: kind.holoY, depth: 15 });   // the panel's light pass, whenever the face shows (small and full screen)
+      this.strip = GB.HoloStrip.attach(scene, this.card, null, { faceKey: this.keyFor('face'), panel: GB.HoloStrip.panel(kind), depth: 15 });   // the panel's light pass, whenever the face shows (small and full screen)
       // Under a finger the card leans in 3D (both sides), and its face shines; the panel's light leans with it.
       this.tilt = GB.CardTilt ? GB.CardTilt.attach(scene, this.card) : null;
       this.lights = [];
-      if (this.tilt) { if (this.strip.image) this.tilt.wrap(this.strip.image); this.lights = [this.tilt.shine(this.keyFor('face'), kind.holoY), ...this.tilt.rainbow(this.keyFor('face'))]; this.objects.push(...this.lights); }
+      if (this.tilt) { if (this.strip.image) this.tilt.wrap(this.strip.image); this.lights = [this.tilt.shine(this.keyFor('face'), GB.HoloStrip.panel(kind)), ...this.tilt.rainbow(this.keyFor('face'))]; this.objects.push(...this.lights); }
       // A wallet card's strip peels off (press and hold the round badge, drag right): the printed panel under it (cardPeel.js).
       const prof = scene.bridge && scene.bridge.profile, copies = (prof && Array.isArray(prof.awardCards) ? prof.awardCards : []).filter(a => a.card === kind.id).sort((a, b) => a.edition - b.edition);
       this.peel = GB.CardPeel ? GB.CardPeel.attach(scene, this.card, kind, { depth: 16, faceKey: this.keyFor('face'), onPeeled: key => this.peeled(key), fullScreen: () => this.state.u > 0.5, edition: copies[0] || null }) : null;
