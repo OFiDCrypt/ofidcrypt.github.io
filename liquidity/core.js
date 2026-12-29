@@ -310,3 +310,16 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
     });
   }
 }
+
+// Giddy's Daily Wheel offer on every giddys.ca page, for signed-in accounts only (liquidity/wheel/daily-site.js; Madden, Dec 29).
+// Only the flag check runs here: a guest's page loads nothing more. giddys.ca/wheel hosts the wheel itself, so it never offers.
+{
+  let signedIn = false;
+  try { signedIn = localStorage.getItem("lq:giddys-shop:signed-in") === "1"; } catch (e) { /* private mode: no offer */ }
+  if (signedIn && !/^\/wheel(\.html)?\/?$/.test(location.pathname) && !document.querySelector('script[src*="liquidity/wheel/daily-site.js"]')) {
+    const s = document.createElement("script");
+    s.src = "/liquidity/wheel/daily-site.js?v=2026-12-29w";
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+}
