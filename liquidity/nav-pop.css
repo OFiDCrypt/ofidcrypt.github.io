@@ -17,8 +17,10 @@
   transition: transform .38s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .38s;
 }
 .nav-pop.on { visibility: visible; transform: translate(-50%, 0); transition: transform .38s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
-/* The words: one line, cut short with "..." on a small phone rather than wider than the screen */
-.nav-pop-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The words: one line when they fit; a long item name goes to a second line so "added" still shows (Madden, Dec 29), and only
+   past two lines is it cut short with "..." */
+.nav-pop-text { min-width: 0; overflow: hidden; white-space: normal; line-height: 1.25; text-align: center;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 /* A small round tick to the left, in the place of the Demo mode tab's red dot */
 .nav-pop-tick { flex: none; position: relative; width: 16px; height: 16px; border-radius: 50%; background: var(--live); }
 .nav-pop-tick::after { content: ""; position: absolute; left: 5.5px; top: 3px; width: 4px; height: 7px; border: solid var(--bg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
