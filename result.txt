@@ -1,0 +1,8 @@
+before 360 too-big: title "Swap test SOL for test USDC" | have "You have 13.11985508 test SOL" | get "153.31 test USDC" | button "Swap 2.60915966 test SOL" | message "The test swap wallet holds 4.08 test USDC, so try a smaller test swap." | pickers "SOL" / "USDC"
+before 360 fits: title "Swap test SOL for test USDC" | have "You have 13.11985508 test SOL" | get "2.94 test USDC" | button "Swap 0.05 test SOL" | message "" | pickers "SOL" / "USDC"
+before 412 too-big: title "Swap test SOL for test USDC" | have "You have 13.11985508 test SOL" | get "153.31 test USDC" | button "Swap 2.60915966 test SOL" | message "The test swap wallet holds 4.08 test USDC, so try a smaller test swap." | pickers "SOL" / "USDC"
+before 412 fits: title "Swap test SOL for test USDC" | have "You have 13.11985508 test SOL" | get "2.94 test USDC" | button "Swap 0.05 test SOL" | message "" | pickers "SOL" / "USDC"
+after 360 too-big: title "Swap tSOL for tUSDC" | have "You have 13.11985508 tSOL" | get "153.31 tUSDC" | button "Swap 2.60915966 tSOL" | message "The test swap wallet holds 4.08 tUSDC, so try a smaller test swap." | pickers "SOL" / "USDC"
+after 360 fits: title "Swap tSOL for tUSDC" | have "You have 13.11985508 tSOL" | get "2.94 tUSDC" | button "Swap 0.05 tSOL" | message "" | pickers "SOL" / "USDC"
+after 412 too-big: title "Swap tSOL for tUSDC" | have "You have 13.11985508 tSOL" | get "153.31 tUSDC" | button "Swap 2.60915966 tSOL" | message "The test swap wallet holds 4.08 tUSDC, so try a smaller test swap." | pickers "SOL" / "USDC"
+after 412 fits: title "Swap tSOL for tUSDC" | have "You have 13.11985508 tSOL" | get "2.94 tUSDC" | button "Swap 0.05 tSOL" | message "" | pickers "SOL" / "USDC"
