@@ -1,0 +1,16 @@
+ok 320: button as wide as the tool row (270.0 vs 270.0)
+ok 320: gap under the tools 8.0 px
+ok 320: Send is on for a saved level
+ok 320: the player ID ending shows
+ok 320: the confirm names the level
+ok 320: Send waits until the level is saved
+ok 320: no Submit while reviewing
+ok 320: two levels listed
+ok 412: button as wide as the tool row (362.0 vs 362.0)
+ok 412: gap under the tools 8.0 px
+ok 412: Send is on for a saved level
+ok 412: the player ID ending shows
+ok 412: the confirm names the level
+ok 412: Send waits until the level is saved
+ok 412: no Submit while reviewing
+ok 412: two levels listed
