@@ -8,7 +8,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.join(__dirname, '..');
-['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/view/sound.js', 'src/view/cardPeel.js', 'src/giftRevealSound.js', 'src/giftReveal.js', 'src/cardGifts.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/view/sound.js', 'src/view/cardPeel.js', 'src/giftRevealSound.js', 'src/giftRevealLights.js', 'src/giftReveal.js', 'src/cardGifts.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 const GB = globalThis.GBlinko;
 GB.CONFIG.gifts = { reveal: false };   // the plain window here; the reveal's own tests switch it on
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
@@ -170,4 +170,84 @@ test('reveal peel hint: the live peel\'s own shape (view/cardPeel.js), the same 
   assert.ok(R.PEEL_HINT.lift < GB.CardPeel.GEOMETRY.FOLD, 'only a short lift, never peeled');
   const look = GB.CardGifts.revealLook({ card: 'golden-giddy' });
   assert.equal(look.peel, true); assert.ok(/golden-giddy-under/.test(look.under));
+});
+
+// ---- Dec 29 (Madden: breakup on Android, buttons not always showing, iPhone silent and not fitting, gift must always show) ----
+
+test('close-ups zoom the card in its lens with the camera resting, landing the aimed point in the middle of the screen', () => {
+  const R = GB.GiftReveal, view = { w: 412, h: 891 }, box = { x: 78, y: 210, w: 256, h: 358 };
+  for (const [fx, fy, sc] of [[0.22, 0.09, 3.4], [0.78, 0.42, 2.9], [0.5, 0.86, 3.6 * 1.07]]) {
+    const m = R.lensAim(box, view, fx, fy, sc).match(/translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([\d.]+)\)/);
+    const [tx, ty, L] = m.slice(1).map(Number);
+    // the point on the unscaled screen, then the resting camera (scales from the top middle)
+    const ux = box.x + tx + L * fx * box.w, uy = box.y + ty + L * fy * box.h;
+    const sx = view.w / 2 + R.CAM_REST.s * (ux - view.w / 2), sy = R.CAM_REST.y * view.h + R.CAM_REST.s * uy;
+    assert.ok(Math.abs(sx - view.w / 2) < 1 && Math.abs(sy - view.h / 2) < 1, `aimed point in the middle (${sx.toFixed(1)}, ${sy.toFixed(1)})`);
+    assert.ok(Math.abs(L * R.CAM_REST.s - sc) < 0.01, 'the same zoom as before, measured against the screen');
+  }
+});
+
+test('no layer zooms the whole stage past 1.9 times, and the heavy CSS effects are gone from the reveal', () => {
+  const src = fs.readFileSync(path.join(root, 'src/giftReveal.js'), 'utf8');
+  const css = src.slice(src.indexOf('const CSS = `'), src.indexOf('`;', src.indexOf('const CSS = `'))).replace(/\/\*[\s\S]*?\*\//g, '');   // without its comments
+  assert.doesNotMatch(css, /mix-blend-mode/, 'no blend modes (each needs a full-size copy of the screen behind it)');
+  assert.doesNotMatch(css, /will-change/, 'no will-change (it pins the first zoom\'s picture)');
+  assert.doesNotMatch(css, /filter:\s*blur/, 'no CSS blur filters on the stage');
+  assert.doesNotMatch(css, /mask:/, 'no CSS masks');
+  const camScales = [...src.matchAll(/anim\(\w+, camera, \[([^\]]+)\]/g)].flatMap(m => [...m[1].matchAll(/scale\(([\d.]+)\)/g)].map(x => +x[1]));
+  assert.ok(camScales.length && Math.max(...camScales, GB.GiftReveal.CAM_REST.s) <= 1.9, 'the camera stays at 1.9 times or less');
+  assert.doesNotMatch(src, /anim\(run, camera, path/, 'the close-ups move the lens, not the camera');
+});
+
+test('the end screen fits: the card shrinks by just enough for the title, name, message and buttons, and never below a floor', () => {
+  const f = GB.GiftReveal.fitWidth;
+  assert.equal(f(240, 600, 659), 240, 'fits already: unchanged');
+  const w = f(240, 740, 659);
+  assert.ok(w * 7 / 5 <= 240 * 7 / 5 - (740 - 659), 'the card is at least the overflow shorter');
+  assert.equal(f(240, 5000, 659), 120, 'never smaller than the floor');
+});
+
+test('"Tap to open" only when the phone keeps the sound locked and sound effects are on', () => {
+  const t = GB.GiftReveal.needsTap;
+  assert.equal(t({ ctx: { state: 'suspended' } }, {}), true, 'an iPhone before any tap');
+  assert.equal(t({ ctx: { state: 'running' } }, {}), false, 'sound already allowed: plays at once');
+  assert.equal(t({ ctx: { state: 'suspended' } }, { soundEffects: false }), false, 'sound off: nothing to unlock');
+  assert.equal(t(null, {}), false, 'no sound at all');
+  assert.equal(t({ ctx: null }, {}), false);
+});
+
+test('the gift always shows: when the reveal fails to start, the plain gift window asks instead, and the game is held only during the reveal', async () => {
+  const real = GB.GiftReveal.show, asked = [], held = [];
+  GB.CONFIG.gifts = { reveal: true }; globalThis.document = {};
+  GB.GiftReveal.show = async o => { held.push(!!(o.hold && o.hold.pause)); throw new Error('no canvas here'); };
+  try {
+    const ui = { gift: async s => { asked.push(s.name); return true; }, show: async () => true, confirm: async () => true };
+    const gifts = GB.CardGifts.create({ request: async () => ({ collected: { name: 'Giddy' } }), ui, whenHome: fn => fn(), apply: () => {}, hold: { pause() {}, resume() {} } });
+    gifts.take({ gifts: [GIFT] }); await settle();
+    assert.deepEqual(asked, ['Giddy']); assert.deepEqual(held, [true]);
+  } finally { GB.GiftReveal.show = real; GB.CONFIG.gifts = { reveal: false }; delete globalThis.document; }
+});
+
+test('the reveal\'s light canvases paint without a page (they report false) and index.html loads them before the reveal', () => {
+  const L = GB.GiftRevealLights;
+  assert.equal(L.spot(null, 'l', 400, 900), false); assert.equal(L.rays({}, 600), false); assert.equal(L.lines(null, 500, 1200), false);
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(html.indexOf('src/giftRevealLights.js') > 0 && html.indexOf('src/giftRevealLights.js') < html.indexOf('src/giftReveal.js'));
+});
+
+test('iPhone lens glide (build 129): frame by frame it lands where the Web Animations version would, and ends straight on', () => {
+  const R = GB.GiftReveal, box = { x: 78, y: 210, w: 256, h: 358 }, view = { w: 393, h: 852 };
+  const ease = R.bezier(0.42, 0, 0.28, 1);
+  assert.equal(ease(0), 0); assert.equal(ease(1), 1); assert.ok(Math.abs(R.bezier(.25, .1, .25, 1)(0.5) - 0.8024) < 0.002, 'matches the browser ease curve');
+  const a = R.lensAimParts(box, view, 0.22, 0.09, 3.4), b = R.lensAimParts(box, view, 0.78, 0.09, 3.4);
+  const g = R.LensGlide([{ at: 1000, ms: 800, keys: [Object.assign({ offset: 0 }, a), Object.assign({ offset: 1 }, b)], keyEase: ease },
+    { at: 2000, ms: 500, keys: [Object.assign({ offset: 0 }, b), { offset: 1, tx: 0, ty: 0, L: 1 }] }]);
+  assert.deepEqual(g.at(500), { tx: 0, ty: 0, L: 1 }, 'straight on before the first close-up');
+  assert.ok(Math.abs(g.at(1000).tx - a.tx) < 0.01 && Math.abs(g.at(1800).tx - b.tx) < 0.01, 'glides from the left of the logo to the right');
+  assert.ok(Math.abs(g.at(1900).tx - b.tx) < 0.01, 'holds its last frame until the next step');
+  const mid = g.at(1400); assert.ok(mid.tx < a.tx && mid.tx > b.tx, 'moves across in between');
+  { const end = g.at(2600); assert.deepEqual([end.tx, end.ty, end.L], [0, 0, 1], 'straight on after the zoom out'); }
+  // the same zoom as the Web Animations string
+  const css = R.lensAim(box, view, 0.22, 0.09, 3.4).match(/translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([\d.]+)\)/).slice(1).map(Number);
+  assert.ok(Math.abs(css[0] - a.tx) < 0.1 && Math.abs(css[1] - a.ty) < 0.1 && Math.abs(css[2] - a.L) < 0.001);
 });

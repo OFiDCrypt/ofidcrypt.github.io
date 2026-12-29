@@ -568,6 +568,18 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The odds are drawn along the bottom of the board from the same table the drops use (`T.tierShares`) and, for the Rare cup, the card odds by rarity from the card distribution settings, so the print always matches what is used.
 - How a cup is chosen is unchanged: the table picks the cup first from the round's seed, then the ball is steered there. Where the player taps changes the path, never the odds.
 
+## Rarity words in the emote cards' colours, and Golden Giddy is Legendary (build 126)
+
+- Madden (Dec 29): the hero and challenger rarity words should match the new Common, Uncommon, Rare, Epic, Legendary colours; "Golden Giddy only" moves up; "Put live".
+- `card.rarities` color / pts (card book word, card viewer tag, drop tag, points number) and the tag stroke: Common silver #d9dce6, Uncommon green #82de96, Rare blue #78beff, Epic purple #c08cff, Legendary gold #ffcd5a. `emotes.colors` is filled in from the table, so there is one word colour per rarity. Frames, auras and sparkles unchanged.
+- Golden Giddy (`walletKinds`) is Legendary; its in-game drop gets the Legendary reveal. Every other card keeps its tier.
+
+## Big card view: the emote and boost cards' shine leaves the Material / Emotion box alone (build 125)
+
+- Madden (Dec 29), on build 123: the shine ran into the box's left edge ("Should the left edge of blue be affected and should the holo really carry the thin edge all the way around?"). It ran 8 px into the box.
+- The emote and boost cards' panel is now the whole holo strip (x 152 to 680, right end rounded `r` 12) with the box cut out (`cut`: x 442 to 677, y 890 to 951, corners r 10, its thin edge included). In the art the holo shows as a thin line round the box (above, below and past its right end), so the light follows it there too and stops on the box's edge.
+- view/holoStrip.js: `inCut`, `lit` and `pieces` (the panel round the box in pieces, the curves in cells of about 1 px). The light pass cuts the box's rounded shape out of its canvas; the tilt shine (cardTilt.js) draws the pieces.
+
 ## Card book: the Series 1 emote preview cards open face up, and a switch for going live (build 124)
 
 - Madden (Dec 29): the emote cards "appear face down and glitch face up before the initial tap on flip ... They are supposed to be face up for the preview. When live, they would be placeholders like uncollected cards." Go-ahead: "Put all completed live".
@@ -587,6 +599,13 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The dots under the count line now count the book's sections (each collection one dot, all the emote pages one dot) instead of every page.
 - The emote pages show "Page N of 17" in bold under the dots, and the count line reads "Bouncy emotes · Series 1". The hint is one short line so it all fits above the cards.
 - **Plinko test switch** (Tokin: "Add the test switch"): add `?plinko=1` to the game's address and the bonus round opens after the next finished game, once per page load, even with the chance switched off. The window says "(test)". Web only, nothing counted; when prizes count later the engine works out the roll from the round's seed, so the switch can't earn anything.
+
+## Gift reveal light on iPhone and iPad (build 128)
+
+- Tokin (Dec 29): on iPhone Safari the gift reveal's spotlight beams showed stepped banding (Android and the apps were fine).
+- `src/giftRevealLights.js` `feather()`: where the browser has no canvas blur filter (older Safari), the light is now blurred at full size (three box passes on premultiplied colour, `softBlur`) instead of shrinking it and stretching it back, which left a grid of flat steps. On an iPhone or iPad only (`appleTouch`), the painted light gets a fine grain (about one step of 255, the same every time), so its faint fade shows no steps when the phone stretches it. Android and computers are unchanged.
+- **No pan on iPhone (fixed):** Tokin's iPhone had Reduce Motion off and Motion effects on, so the motion settings were not the cause. An iPhone sends the click of the tap that opened the gift a moment later, after the reveal is already on top (Android sends it at once), and that late click counted as "Tap to skip", so the reveal jumped straight to its end. A click now skips only after a press on the reveal itself, more than `SKIP_GUARD_MS` (250 ms) after it starts. Motion settings are unchanged: `GB.Motion` still turns the pans off only for Motion effects off or the phone's Reduce Motion.
+- **Tilt with the phone (iPhone and iPad only):** the card leans up to 6 degrees as the phone tilts, round its own middle so it stays centred. The iPhone's motion permission is asked inside the "Tap to open" tap; with no yes, or no tap to ask in, the card sways gently by itself. It eases back straight on at the end. Not with motion off.
 
 ## Plinko bonus round after a game (build 119, on at launch)
 

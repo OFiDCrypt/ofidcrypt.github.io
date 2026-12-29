@@ -5,6 +5,8 @@
  *      and rules rise with it and merge into that edge, while the first card grows to the middle of the space.
  *   3. The card flips over to show its face and its rarity label.
  *   4. Every different card in turn zooms in toward the camera and slams down onto the pile (a shake, a ring, its own rarity label).
+ *      They keep the card list's order (on purpose), and each stays the star for its rarity's hold (CONFIG.card.rarities) before the next
+ *      rises (Madden, Dec 29: a combo cut a rare card's moment short, with 0.9 s for every card; "extend the times instead in place").
  *   5. Swipe left or right to browse the cards; tap to go back to the results (balls and coins, with the small cards underneath).
  * The scene starts it from showResult() and passes what to do when it is done. Sizes and timing: CONFIG.showcase.
  */
@@ -35,6 +37,12 @@
      *  { cardId: count } from before the round: a card not in it is new. */
     static entries(ids, owned = {}) {
       return GB.CONFIG.card.kinds.concat(GB.CONFIG.card.walletKinds || []).map(kind => ({ kind, count: ids.filter(id => id === kind.id).length, isNew: !!(GB.testNewOn && GB.testNewOn()) || !(owned[kind.id] > 0) })).filter(e => e.count > 0);
+    }
+
+    /** How long a card's moment lasts (its label, glow, sparkles and fanfare) before the next card rises: its rarity's hold, never under 0.9 s. */
+    static holdFor(entry) {
+      const st = GB.CONFIG.card.rarity && GB.CONFIG.card.rarity[entry.kind.rarity];
+      return Math.max(900, (st && st.hold) || 0);
     }
 
     get cx() { return GB.CONFIG.width / 2; }
@@ -234,7 +242,7 @@
       this.cards = [{ image: card, entry: first, tilt: 0 }];
       this.index = 0;
       this.reveal(first, { keepNew: true });
-      this.later(900, () => this.next(1));
+      this.later(CardShowcase.holdFor(first), () => this.next(1));
     }
 
     // ---- 4: each different card zooms in and slams down ----------------------------------------------------------------------
@@ -286,7 +294,7 @@
           this.tween({ targets: img, scaleX: base * 1.03, scaleY: baseY * 1.03, duration: 70, yoyo: true, onComplete: () => img.setScale(base, baseY) });
           this.later(260, () => this.slamNew(entry, () => {
             this.reveal(entry, { keepNew: true });
-            this.later(900, () => this.next(i + 1));
+            this.later(CardShowcase.holdFor(entry), () => this.next(i + 1));
           }));
         } });
       };
