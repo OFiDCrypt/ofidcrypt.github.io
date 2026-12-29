@@ -84,7 +84,7 @@
       const which = copy
         ? `<div class="bl-sub-which"><span class="bl-muted">Level on the board</span><strong>${esc(s.name)}</strong><span class="bl-muted bl-small">Saved ${esc(new Date(copy.savedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }))}</span></div>`
         : `<div class="bl-sub-which bl-sub-warn"><strong>Save the level first</strong><span>The board has changes that aren’t saved. Save it, or open the saved level you want to send.</span>
-             <div class="bl-sub-btns"><button type="button" class="bl-btn bl-primary" data-sub="save">Save</button><button type="button" class="bl-btn" data-sub="pick">Open a saved level</button></div></div>`;
+             <div class="bl-sub-btns bl-sub-two"><button type="button" class="bl-btn bl-primary" data-sub="save">Save it</button><button type="button" class="bl-btn" data-sub="pick">Open a level</button></div></div>`;
       body = `${which}
         ${copy ? `<p class="bl-muted bl-small">Not the one you mean? <button type="button" class="bl-link bl-inline" data-sub="pick">Open a different level</button></p>` : ''}
         ${rules ? `<p class="bl-note bl-small"><strong>${rules} rule${rules === 1 ? '' : 's'} not met</strong>You can still send it. Say in the description if that’s on purpose.</p>` : ''}
@@ -98,7 +98,7 @@
           <small class="bl-muted">Only if you’d like a reply. Only Giddy’s reviewers see it.</small></label>
         <p class="bl-muted bl-small" id="sub-who">${who()}</p>
         ${form.error ? `<p class="bl-sub-err" role="alert">${esc(form.error)}</p>` : ''}
-        <div class="bl-sub-btns"><button type="button" class="bl-btn bl-primary" data-sub="send" ${copy && !form.busy ? '' : 'disabled'}>${form.busy ? 'Sending…' : 'Send for review'}</button><button type="button" class="bl-btn" data-sub="close">Cancel</button></div>`;
+        <div class="bl-sub-btns bl-sub-main"><button type="button" class="bl-btn bl-primary" data-sub="send" ${copy && !form.busy ? '' : 'disabled'}>${form.busy ? 'Sending…' : 'Send for review'}</button><button type="button" class="bl-btn" data-sub="close">Cancel</button></div>`;
     }
     box.innerHTML = `<div class="bl-sub-card" role="region" aria-labelledby="sub-title"><div class="bl-sub-head"><h2 id="sub-title">Submit for review</h2></div>${body}</div>`;
   }
@@ -129,10 +129,11 @@
       render(); return;
     }
     // The prompt Madden asked for: name the level that will go, as saved, before anything is sent.
-    const n = s.level, counts = `${n.platforms.length} shelves, ${n.bars.length} spinners, ${n.spikes.length} spikes, ${n.chests.length} crates`;
+    const n = s.level, many = (k, one, more) => `${k} ${k === 1 ? one : more}`;
+    const counts = [many(n.platforms.length, 'shelf', 'shelves'), many(n.bars.length, 'spinner', 'spinners'), many(n.spikes.length, 'spike', 'spikes'), many(n.chests.length, 'crate', 'crates')].join(', ');
     APP.openModal(`Submit “${s.name}”?`, `<p>This sends the saved copy of <strong>${esc(s.name)}</strong> (${esc(counts)}), difficulty ${form.difficulty} of 10, for Giddy’s to review.</p>
       <p class="bl-muted bl-small">Changes you make after this don’t change what’s reviewed.</p>
-      <div class="bl-row"><button class="bl-btn bl-primary" id="sub-go">Submit</button></div>`);
+      <div class="bl-sub-btns bl-sub-main"><button class="bl-btn bl-primary" id="sub-go">Submit</button><button class="bl-btn" data-act="modal-close">Cancel</button></div>`, { ownButtons: true });
     $('sub-go').onclick = async () => {
       APP.closeModal();
       form.busy = true; form.error = ''; render();

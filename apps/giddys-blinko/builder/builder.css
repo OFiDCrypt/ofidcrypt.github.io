@@ -81,7 +81,14 @@ input[type=range]{padding:0;accent-color:var(--acc);flex:1}
 .bl-sub-field input[type=range]{width:100%;accent-color:var(--acc)}
 .bl-sub-scale{display:flex;justify-content:space-between;font-size:11px}
 .bl-sub-btns{display:flex;flex-wrap:wrap;gap:8px}
-.bl-sub-btns .bl-btn{min-height:38px}
+.bl-sub-btns .bl-btn{min-height:40px;padding:8px 14px;white-space:nowrap}
+/* Two buttons side by side, never one stacked small under a big one: the main action takes the room, Cancel keeps its size (bl-sub-main);
+   two equal choices split the row (bl-sub-two). Both stay one row at 320 px. */
+.bl-sub-main{display:grid;grid-template-columns:1fr auto}
+.bl-sub-two{display:grid;grid-template-columns:1fr 1fr}
+.bl-sub-which .bl-small{margin:2px 0 0}
+.bl-own-btns .bl-modal-foot{display:none}
+.bl-sheet .bl-sub-btns{margin-top:12px}
 .bl-sub-btns .bl-btn[disabled]{opacity:.45;cursor:default}
 .bl-sub-err{margin:0;color:var(--bad);font-size:13px}
 .bl-sub-done{margin:0}
