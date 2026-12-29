@@ -1,0 +1,58 @@
+# Pictures for Madden's Dec 29 "Start on all four" (a tester with both apps): the app's Points tab before and after (the line on what
+# points are, How points work), the "Open in the Blinko app?" question on the Blinko tab, and the Settings switch, at 320 and 412 px.
+# Pictures-only branch blinko-handoff-shots: never merge. Pictures go to branch blinko-handoff-shots-<commit>-pics. Nothing is
+# built for a store or published.
+name: Blinko hand-off pictures
+on:
+  push:
+    branches: [blinko-handoff-shots]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Two copies
+        run: |
+          git fetch -q --depth=1 origin giddys-shop-app shop-blinko-handoff
+          for b in giddys-shop-app shop-blinko-handoff; do git worktree add -q /tmp/$b origin/$b; done
+      - name: App page builds
+        run: |
+          set +e
+          for b in giddys-shop-app shop-blinko-handoff; do
+            cd /tmp/$b
+            npm ci --no-audit --no-fund > /tmp/ci-$b.log 2>&1 || { echo "npm ci failed $b"; tail -30 /tmp/ci-$b.log; }
+            npm run build > /tmp/build-$b.log 2>&1 || { echo "build failed $b"; grep -v PURE /tmp/build-$b.log | tail -40; }
+            cd apps/giddys-shop/mobile
+            npm ci --no-audit --no-fund > /tmp/ci2-$b.log 2>&1 || { echo "app npm ci failed $b"; tail -30 /tmp/ci2-$b.log; }
+            npm test 2>&1 | grep -E '^# (pass|fail)'
+            SHOP_SITE_DIST=/tmp/$b/dist SHOP_WWW_OUT=/tmp/www-$b SHOP_NO_CAP_RUNTIME=1 node build-www.js --platform android 2>&1 | tail -3
+          done
+          ls /tmp/www-giddys-shop-app/points.html /tmp/www-shop-blinko-handoff/blinko.html
+      - name: Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Pictures
+        run: |
+          mkdir -p /tmp/shots
+          (cd /tmp/www-giddys-shop-app && python3 -m http.server 8143 >/dev/null 2>&1 &)
+          (cd /tmp/www-shop-blinko-handoff && python3 -m http.server 8144 >/dev/null 2>&1 &)
+          sleep 3
+          export NODE_PATH=/tmp/node_modules
+          node shots/blinko-handoff.js before http://localhost:8143 /tmp/shots || true
+          node shots/blinko-handoff.js after http://localhost:8144 /tmp/shots || true
+          echo "::notice title=pictures::$(grep -c '^ok' /tmp/shots/result.txt) ok; $(grep -c '^FAIL' /tmp/shots/result.txt) failed"
+      - name: Push the pictures
+        if: always()
+        run: |
+          B="blinko-handoff-shots-${GITHUB_SHA::7}-pics"
+          mkdir -p /tmp/shots && cd /tmp/shots
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
