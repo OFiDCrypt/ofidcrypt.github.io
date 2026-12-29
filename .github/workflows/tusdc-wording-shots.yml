@@ -1,0 +1,47 @@
+# Before and after pictures of the Demo mode swap sheet's tSOL / tUSDC labels (side branch tusdc-wording only; left out at merge).
+# "before" is the build branch giddys-shop-app, "after" is this branch: the app's Android copy in a browser at 360 and 412 px.
+# Pictures go to the branch tusdc-wording-shots. Nothing here builds the store app or publishes anything.
+name: tUSDC wording pictures
+on:
+  push:
+    branches: [tusdc-wording]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { path: after }
+      - uses: actions/checkout@v5
+        with: { path: before, ref: giddys-shop-app }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Build both copies of the app's pages
+        run: |
+          for v in before after; do
+            (cd $v && npm ci --no-audit --no-fund && npm run build)
+            (cd $v/apps/giddys-shop/mobile && SHOP_SITE_DIST="$GITHUB_WORKSPACE/$v/dist" SHOP_WWW_OUT=/tmp/www-$v SHOP_NO_CAP_RUNTIME=1 node build-www.js --platform android)
+          done
+          (cd after/apps/giddys-shop/mobile && npm ci --no-audit --no-fund && npm test 2>&1 | tail -8)
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures
+        run: |
+          (cd /tmp/www-before && python3 -m http.server 8141 >/tmp/serve-b.log 2>&1 &)
+          (cd /tmp/www-after && python3 -m http.server 8142 >/tmp/serve-a.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node after/apps/giddys-shop/mobile/tests/shots/tusdc-wording.js http://localhost:8141 /tmp/shots before | tee /tmp/r.txt
+          NODE_PATH=/tmp/node_modules node after/apps/giddys-shop/mobile/tests/shots/tusdc-wording.js http://localhost:8142 /tmp/shots after | tee -a /tmp/r.txt
+      - name: Push the pictures to tusdc-wording-shots
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && cd /tmp/shots && cp /tmp/r.txt result.txt 2>/dev/null || true
+          git init -q && git checkout -q -b tusdc-wording-shots && git add -A
+          git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tusdc-wording-shots
