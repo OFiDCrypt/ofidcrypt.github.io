@@ -61,3 +61,40 @@ test('the emote and boost cards\' holo panel runs right up to the Material / Emo
   const viewer = fs.readFileSync(path.join(__dirname, '..', 'src', 'view', 'cardViewer.js'), 'utf8');
   assert.ok(!/kind\.holoY/.test(viewer) && /GB\.HoloStrip\.panel\(/.test(viewer), 'the big view lights the kind\'s own panel');
 });
+
+test('preview cards start face up: a tile still loading shows a blank face edged in its rarity colour, never the card back (Madden, Dec 29)', () => {
+  const made = [];
+  const scene = { add: { rectangle: (x, y, w, h, fill, alpha) => { const r = { x, y, w, h, fill, alpha, setStrokeStyle(width, color) { r.stroke = { width, color }; return r; } }; made.push(r); return r; } } };
+  const kind = E.kinds.find(k => k.rarity === 'legendary');
+  const face = GB.EmotePage.blankFace(scene, 10, 20, 103, 144, kind);
+  assert.equal(face.w, 103); assert.equal(face.h, 144);
+  assert.equal(face.stroke.color, parseInt(E.colors.legendary.slice(1), 16));
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'view', 'cardBook.js'), 'utf8');
+  assert.match(src, /looks && !ready \? GB\.EmotePage\.blankFace/, 'the book uses the blank face while a looks-only picture loads');
+  assert.match(src, /GB\.EmotePage\.warm\(this\.scene, \[this\.pages\[this\.page - 1\], this\.pages\[this\.page \+ 1\]\]\)/, 'the pages either side are fetched ahead');
+});
+
+test('warm fetches only the looks-only pictures that are missing, and nothing for other pages', () => {
+  const asked = [];
+  const saved = GB.ThemeAssets;
+  GB.ThemeAssets = { fetch: (scene, items, done) => { asked.push(items); done(true); } };
+  try {
+    const scene = { textures: { exists: () => false } };
+    const pages = GB.cardPages({}), first = pages.find(p => p.id === 'bouncy');
+    GB.EmotePage.warm(scene, [pages[0], first, undefined]);
+    assert.equal(asked.length, 1); assert.equal(asked[0].length, first.kinds.length);
+    asked.length = 0;
+    GB.EmotePage.warm({ textures: { exists: () => true } }, [first]);
+    assert.equal(asked.length, 0, 'nothing when every picture is there');
+  } finally { GB.ThemeAssets = saved; }
+});
+
+test('live: the emote pages show like any collection, each card not found yet; preview again when switched back', () => {
+  E.live = true;
+  try {
+    const em = GB.cardPages({}).filter(p => p.id === 'bouncy');
+    assert.equal(em.length, 17); assert.ok(em.every(p => !p.looksOnly), 'ordinary pages');
+    assert.ok(GB.cardPages({}).find(p => p.boosts).looksOnly, 'the boost page stays a preview');
+  } finally { E.live = false; }
+  assert.ok(GB.cardPages({}).filter(p => p.id === 'bouncy').every(p => p.looksOnly));
+});

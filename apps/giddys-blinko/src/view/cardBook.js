@@ -154,7 +154,10 @@
         const x = width / (COLS * 2) + col * (width / COLS), y = TOP + row * ROW_GAP + CARD_H / 2;
         const count = looks ? 1 : (owned[kind.id] || 0);   // looks-only cards show their face, as if held once
         const ready = !waiting.length || this.scene.textures.exists(key(kind.slot));
-        const card = this.scene.add.image(x, y, count && ready ? key(kind.slot) : (GB.cardBackKey ? GB.cardBackKey(this.scene, kind) : key('cardBack'))).setDisplaySize(CARD_W, CARD_H);
+        // A looks-only card still waiting for its picture shows a blank face, never the back (Madden, Dec 29: they "appear face down and
+        // glitch face up"); lateFaces fades the picture in over it
+        const card = looks && !ready ? GB.EmotePage.blankFace(this.scene, x, y, CARD_W, CARD_H, kind)
+          : this.scene.add.image(x, y, count && ready ? key(kind.slot) : (GB.cardBackKey ? GB.cardBackKey(this.scene, kind) : key('cardBack'))).setDisplaySize(CARD_W, CARD_H);
         if (!ready) late.push({ card, kind });
         let nameText, foundText;
         card.setInteractive({ useHandCursor: true });
@@ -189,6 +192,7 @@
       this.layer.setY(GB.View.shift()).setVisible(true);
       this.isOpen = true;
       if (late.length) this.lateFaces(pg, late);
+      if (GB.EmotePage && GB.EmotePage.warm) GB.EmotePage.warm(this.scene, [this.pages[this.page - 1], this.pages[this.page + 1]]);   // the next swipe's pictures are ready before it
     }
 
     /** Fetch a looks-only page's pictures, then lay each face over its card back and fade it in (never a pop). Skipped if the page has changed. */

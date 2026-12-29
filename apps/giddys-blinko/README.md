@@ -568,6 +568,12 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The odds are drawn along the bottom of the board from the same table the drops use (`T.tierShares`) and, for the Rare cup, the card odds by rarity from the card distribution settings, so the print always matches what is used.
 - How a cup is chosen is unchanged: the table picks the cup first from the round's seed, then the ball is steered there. Where the player taps changes the path, never the odds.
 
+## Card book: the Series 1 emote preview cards open face up, and a switch for going live (build 124)
+
+- Madden (Dec 29): the emote cards "appear face down and glitch face up before the initial tap on flip ... They are supposed to be face up for the preview. When live, they would be placeholders like uncollected cards." Go-ahead: "Put all completed live".
+- Cause: a looks-only tile drew the card back until its half-size picture loaded, then faded the face in. Now a tile still loading is a blank face edged in its rarity colour (`GB.EmotePage.blankFace`), never the back, and the pages either side are fetched ahead (`GB.EmotePage.warm`).
+- `CONFIG.card.emotes.live` (false): when true the emote pages show like any collection, each card not found yet; the boost page stays a preview. `GB.EmotePage.seriesLive()` is the one place that reads it, so the admin panel's series switch (engine GET /v1/series, not live yet) can feed it later, falling back to this flag.
+
 ## Big card view: the emote and boost cards' shine reaches the Material / Emotion box (build 123)
 
 - Madden (Dec 29): in the big view, tilted, a hard rectangle stopped short of the box; only the box's border should be the hard colour. "Put the shine fix in."
