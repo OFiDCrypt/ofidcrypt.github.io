@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- Pictures-only page (never merge): ideas for the site's "Coming soon" / "Live" badges, shown on a real card, using the
+     live brand pack and Liquidity core. Each option sits on the radius family the site already uses:
+     card 18 px > button 12 px > badge 6 px, so the badge's corners nest inside the card's instead of a full pill. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="/brands/ofidcrypt/brand.css"><link rel="stylesheet" href="/liquidity/core.css">
+<style>
+  body { padding: 16px; }
+  .col { width: 380px; display: grid; gap: 18px; }
+  .opt-h { font: 700 15px/1.3 var(--font); color: var(--ink); margin: 0; }
+  .opt-p { font-size: 13px; color: var(--ink-muted); margin: 2px 0 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  /* Shared shape for the new options: 24 px tall, 6 px corners, small caps letters */
+  .bd { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 6px;
+        font: 700 11px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; justify-self: start; white-space: nowrap; }
+
+  /* 1. Outline plate: the same gold line as today, squared to the site's corners */
+  .bd-outline { border: 1px solid var(--soon); color: var(--soon); }
+  .bd-outline.live { border-color: var(--live); color: var(--live); }
+
+  /* 2. Outline + foil film: a thin gold tint and one diagonal shine across it */
+  .bd-film { border: 1px solid color-mix(in srgb, var(--soon) 80%, transparent); color: var(--soon);
+             background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.18) 45%, transparent 60%),
+                         linear-gradient(180deg, color-mix(in srgb, var(--soon) 22%, transparent), color-mix(in srgb, var(--soon) 8%, transparent)); }
+  .bd-film.live { border-color: color-mix(in srgb, var(--live) 80%, transparent); color: var(--live);
+             background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.18) 45%, transparent 60%),
+                         linear-gradient(180deg, color-mix(in srgb, var(--live) 22%, transparent), color-mix(in srgb, var(--live) 8%, transparent)); }
+
+  /* 3. Metal plate, like Trip Sheet's SIMPLE / BIG / ADVNCE badges: raised plate, inner bevel line, dark letters */
+  .bd-plate { position: relative; color: #2a1a05; border: 0; padding: 0 12px;
+              background: linear-gradient(180deg, #f8dc8c 0%, #e3b04b 48%, #c98f22 52%, #b47a15 100%);
+              box-shadow: 0 2px 0 #7a4e08, 0 4px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.55); }
+  .bd-plate::after { content: ""; position: absolute; inset: 2px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.35); pointer-events: none; }
+  .bd-plate.live { color: #06302b; background: linear-gradient(180deg, #c9fbf2 0%, #7ee6d6 48%, #4cc9b7 52%, #36a897 100%);
+              box-shadow: 0 2px 0 #1d6b60, 0 4px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.6); }
+
+  /* 4. Dark plate with a stripe strip, like Trip Sheet's date chip: gold letters, a slanted stripe edge on the left */
+  .bd-strip { position: relative; overflow: hidden; color: var(--soon); padding-left: 22px; border: 1px solid color-mix(in srgb, var(--soon) 55%, transparent);
+              background: linear-gradient(180deg, #241640, #120a24); }
+  .bd-strip::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px;
+              background: repeating-linear-gradient(135deg, var(--soon) 0 3px, #120a24 3px 6px); }
+  .bd-strip.live { color: var(--live); border-color: color-mix(in srgb, var(--live) 55%, transparent); }
+  .bd-strip.live::before { background: repeating-linear-gradient(135deg, var(--live) 0 3px, #120a24 3px 6px); }
+</style></head>
+<body><div class="col" id="ideas">
+<script>
+  const OPTS = [
+    ['today', 'Today: round pill', 'The full curve sits against the card\u2019s 18 px corners and the 12 px buttons.', 'badge badge-soon', 'badge badge-live'],
+    ['1', '1. Outline plate', 'Same gold line, 6 px corners that nest inside the card.', 'bd bd-outline', 'bd bd-outline live'],
+    ['2', '2. Outline + foil film', 'A thin gold tint with one diagonal shine.', 'bd bd-film', 'bd bd-film live'],
+    ['3', '3. Metal plate', 'Raised gold plate like Trip Sheet\u2019s SIMPLE badge. Live is a teal plate.', 'bd bd-plate', 'bd bd-plate live'],
+    ['4', '4. Dark plate with a stripe edge', 'Like Trip Sheet\u2019s date chip: gold letters, slanted stripes.', 'bd bd-strip', 'bd bd-strip live'],
+  ];
+  const col = document.getElementById('ideas');
+  for (const [id, h, p, soon, live] of OPTS) {
+    const sec = document.createElement('section'); sec.id = 'opt-' + id;
+    sec.innerHTML = `<p class="opt-h">${h}</p><p class="opt-p">${p}</p>
+      <div class="card" style="margin-top:10px"><div class="card-top"><img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="56" height="56"><h3>OFiDCrypt Commerce</h3></div>
+      <p>A simple marketplace for small businesses, with digital gifts built in.</p>
+      <div class="row"><span class="${soon}">Coming soon</span><span class="${live}">Live</span><span class="${soon}">Early access testing</span></div>
+      <div class="row"><a class="btn btn-primary" href="#">Learn more</a></div></div>`;
+    col.append(sec);
+  }
+</script></div></body></html>
