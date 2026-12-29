@@ -46,7 +46,7 @@
   function actions(s) {
     const full = () => call('GET', `/${encodeURIComponent(s.id)}`).then((r) => r.submission);
     const open = el('button', { class: 'btn btn-primary', type: 'button', text: 'Open in builder' });
-    const file = el('button', { class: 'btn', type: 'button', text: 'Download file' });
+    const file = el('button', { class: 'btn', type: 'button', text: 'Download' });
     open.onclick = async () => {
       const tab = window.open('about:blank', '_blank');   // opened on the tap itself, so a phone doesn't block it
       try { const one = await full(); if (tab) { tab.opener = null; tab.location.href = BUILDER + reviewHash(one); } }
