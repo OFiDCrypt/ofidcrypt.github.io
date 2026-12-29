@@ -217,9 +217,12 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         const usd = ui * (priceUsd(state.from) || 0);
         const toPrice = priceUsd(state.to);
         // Demo mode prices test tokens at the real tokens' prices, marked as a test value (Madden, Dec 28: "assign the real values to the test tokens")
-        el.worth.textContent = state.raw > 0n && priceUsd(state.from) ? `${money(usd)}${demo ? ' test value' : ''}` : '—';
+        // One line each (Madden, Dec 29: "test value" wrapped under the amount and the coin pushed the amount onto two lines):
+        // Demo mode puts a small TEST tag before the value, and what you get is a short number (18.1M) beside a text-size coin
+        const worth = state.raw > 0n && priceUsd(state.from) ? money(usd) : '';
+        el.worth.replaceChildren(...(worth && demo ? [testTag(), worth] : [worth || '—']));
         const out = state.raw > 0n && toPrice && usd ? usd / toPrice : 0;
-        el.get.textContent = out ? `${formatAmount(out)} ${name(state.to)}` : '—';
+        el.get.textContent = out ? `${shortAmount(out)} ${name(state.to)}` : '—';
 
         if (!connected()) {
             el.go.textContent = 'Connect a wallet';
@@ -454,6 +457,21 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
 }
 
 // Amount for "You get about": a few significant digits, written out in full
+// The summary's short amount: 18.1M, 950.4K; under 100,000 the full amount as formatAmount writes it
+function shortAmount(n) {
+    if (!Number.isFinite(n) || n < 100000) return formatAmount(n);
+    return new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+}
+
+// The small TEST tag before a Demo mode value (wallet.css .test-tag)
+function testTag() {
+    const t = document.createElement('small');
+    t.className = 'test-tag';
+    t.textContent = 'TEST';
+    t.title = 'Test value: the real token price, test tokens have no money value';
+    return t;
+}
+
 function formatAmount(n) {
     if (!Number.isFinite(n) || n <= 0) return '—';
     if (n >= 1000) return Math.round(n).toLocaleString('en-US');
