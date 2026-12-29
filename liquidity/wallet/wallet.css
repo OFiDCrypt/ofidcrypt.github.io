@@ -24,6 +24,10 @@
 .wdrop button:hover { background: var(--surface); }
 @keyframes drop-in { from { opacity: 0; transform: translateY(-6px); } }
 
+/* The page's introduction above the balance card (wallet.html .wallet-intro, Madden, Dec 29): two short muted lines */
+.wallet-intro { margin: 18px 4px 0; color: var(--ink-soft); font-size: 15px; line-height: 1.45; max-width: 560px; }
+.wallet-intro + .total { margin-top: 12px; }
+
 /* Balance card: the picture of the page */
 .total {
   margin-top: 18px; padding: 24px 20px 20px; border-radius: 24px; position: relative; overflow: hidden;
