@@ -149,6 +149,7 @@
         if (this.settingsScreen && this.settingsScreen.isOpen) this.settingsScreen.render();   // the account line
         if (this.state === STATE.MENU && this.menu) { const h = this.paintHomeStats(); this.menu.setBest(h.bestTime, h.bestScore); this.paintCardCount(); }   // the account's cards may have arrived
       };
+      this.bridge.onSeriesChanged = () => { const b = this.cardBook; if (b && b.isOpen && !b.viewer) b.show(this.theme, b.owned, b.unseen); };   // a card series went live (or back): an open collection redraws
       this.bridge.onSyncingChanged = () => this.paintCardCount();   // the account's numbers started or finished loading: spinner or count
       this.bridge.onCharactersChanged = () => { if (this.menu && this.menu.refreshText) this.menu.refreshText(); };   // the host unlocked (or locked) a character while the game is open
       // An unlock the player asked for has come through: it plays where they are looking (the theme store, the profile drawer or the home portrait), GB.UnlockFx.
@@ -192,7 +193,7 @@
       if (this.backdrop) this.backdrop.fitSky();   // a different screen shape means a different tap-area height
       const lift = GB.View.shift();   // screens built for the 640-high playfield sit in the middle of a taller picture
       if (this.menu && this.menu.fit) this.menu.fit();
-      if (this.cardBook && this.cardBook.layer && this.cardBook.layer.setY) this.cardBook.layer.setY(lift);
+      if (this.cardBook && this.cardBook.fit) this.cardBook.fit(); else if (this.cardBook && this.cardBook.layer && this.cardBook.layer.setY) this.cardBook.layer.setY(lift);   // the collection is laid out for the screen's shape (view/cardBookLook.js)
       if (this.drawers) this.drawers.relayout();   // the drawers cover the whole height of this screen
     }
 
@@ -273,6 +274,7 @@
      */
     openCards() {
       const show = () => this.cardBook.show(this.theme, this.bridge.getCards(), this.bridge.takeUnseenCards());
+      if (GB.CardBookLook) GB.CardBookLook.load(this);   // the Giddy's Cards space picture and logo, on their way while the door opens
       if (!GB.Motion.on(this) || !(this.renderer && this.renderer.snapshot)) { show(); this.menu.hide(); return; }
       this.cardsOpening = true;
       this.menu.cardsButtonUi.lock();   // the knob has clicked: it stays at the right end while the door opens, and is still there when it closes
@@ -303,10 +305,14 @@
     // ---- the world builder button (Dec 29, Madden: "make sure the build preview button is there as well ... enable that for testers cause we
     // have the switch already"). The admin panel's 'builder' switch (src/gameFeatures.js) lights it; it opens builder/ in a new tab. ----
 
-    /** Where the builder opens: builder/ beside the game, on the web only (the store apps don't carry it). Null: no button. */
+    /**
+     * Where the builder opens: builder/ beside the game on the web; in the store apps the website's builder (CONFIG.builder.appUrl) in the phone's
+     * browser, since the app doesn't carry builder/ (Madden, Dec 29: "The builder and Plinko can also go in the app"). Null: no button.
+     */
     builderLink() {
-      const C = globalThis.Capacitor, app = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform());
-      return app || !(GB.CONFIG.builder && GB.CONFIG.builder.enabled) || typeof globalThis.open !== 'function' ? null : 'builder/';
+      const C = globalThis.Capacitor, app = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()), b = GB.CONFIG.builder || {};
+      if (!b.enabled || typeof globalThis.open !== 'function') return null;
+      return app ? (b.appUrl || null) : 'builder/';
     }
 
     /** Light the crane button when the switch is on for this player, grey when it is off (or not read yet), and again whenever it changes. */

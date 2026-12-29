@@ -69,9 +69,13 @@
       };
     }
 
+    /** { found, total } as the CARDS button and the collection count them (GB.cardCount, view/cardBook.js): an Original such as Golden Giddy
+     *  counts in both numbers only while the player holds it, so the drawer never reads "9 of 8" (Madden, Dec 29). */
     cardsFound() {
       const have = this.scene.bridge.getCards ? this.scene.bridge.getCards() || {} : {};
-      return { found: Object.keys(have).filter(id => +have[id] > 0).length, total: GB.CONFIG.card.kinds.length };
+      if (GB.cardCount) { const n = GB.cardCount(have); return { found: n.have, total: n.total }; }
+      const ids = GB.CONFIG.card.kinds.map(k => k.id);
+      return { found: ids.filter(id => +have[id] > 0).length, total: ids.length };
     }
 
     /** Names of the cards only this phone has (not on the signed-in account), in collection order. */

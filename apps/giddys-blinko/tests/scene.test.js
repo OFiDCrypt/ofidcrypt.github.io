@@ -1178,6 +1178,11 @@ test('Account drawer: a signed-in player gets LINK ANOTHER APP and DELETE ACCOUN
   assert.deepEqual([f.time, f.record, f.score], ['41.50s', '6\u20134', '12,345'], 'the account figures, not this device');
   assert.equal(scene.account.cardsFound().found, 1);
   assert.equal(scene.bridge.getCards().bahbreh, 2);
+  const real = scene.bridge.getCards;   // holding an Original (Golden Giddy) counts in both numbers: never "9 of 8" (Madden, Dec 29)
+  const every = Object.fromEntries(GB.CONFIG.card.kinds.map(k => [k.id, 1]).concat([[GB.CONFIG.card.walletKinds[0].id, 1]]));
+  scene.bridge.getCards = () => every;
+  assert.deepEqual(scene.account.cardsFound(), { found: GB.CONFIG.card.kinds.length + 1, total: GB.CONFIG.card.kinds.length + 1 });
+  scene.bridge.getCards = real;
   // a host that allows neither gets no buttons
   const plain = setup({ profile: { id: 'p2', name: 'Sam' } }).scene;
   plain.account.show(plain.theme);
@@ -1453,7 +1458,7 @@ test('card collection pages: one per collection, in order, every card on exactly
     ...Array.from({ length: 17 }, (_, i) => ['bouncy', Array.from({ length: Math.min(6, 100 - i * 6) }, (_, j) => `emote-${String(i * 6 + j + 1).padStart(4, '0')}`)]),   // looks only (view/emotePage.js)
     ['boosts', ['boost-hot-streak', 'boost-magnet-hands', 'boost-spike-shield', 'boost-slow-spin', 'boost-coin-rush']],
   ]);
-  assert.equal(pages.filter(p => !p.looksOnly).reduce((n, p) => n + p.kinds.length, 0), GB.CONFIG.card.kinds.length);
+  assert.equal(pages.filter(p => !p.looksOnly && !p.comingSoon).reduce((n, p) => n + p.kinds.length, 0), GB.CONFIG.card.kinds.length);
   GB.CONFIG.card.kinds.forEach(k => assert.ok(fs.existsSync(path.join(__dirname, '..', GB.sharedImages[k.slot])), `${k.id} has its art`));
   const { scene } = setup();
   scene.cardBook.show(scene.theme, { 'hero-rex': 1 }, { 'hero-rex': 1 });
@@ -1466,17 +1471,40 @@ test('a looks-only page loads its pictures when it or a page beside it opens, sh
   const book = scene.cardBook;
   assert.ok(!(scene.loadedPaths || []).some(p => /cards\/small\/(emotes|boosts)\//.test(p)), 'nothing of theirs loads at start');
   book.show(scene.theme, {}, {});
-  book.page = book.pages.findIndex(p => p.looksOnly && p.part === 4);
+  book.page = book.pages.findIndex(p => p.looksOnly && p.part === 1 && p.emote);
   const before = mock.created.length;
   book.show(scene.theme, {}, {});
   const loaded = (scene.loadedPaths || []).filter(p => /cards\/small\/emotes\//.test(p));
   const want = n => `assets/cards/small/emotes/em-${String(n).padStart(4, '0')}.webp`;
-  ['0019', '0020', '0021', '0022', '0023', '0024'].forEach(n => assert.ok(loaded.includes(want(n)), 'this page\'s card ' + n));
-  // and the pages either side, ahead of the next swipe (Madden, Dec 29: the cards appeared face down, then flipped up)
-  assert.deepEqual([...new Set(loaded)].sort(), Array.from({ length: 18 }, (_, i) => want(13 + i)), 'pages 3, 4 and 5, nothing else');
+  // only the first page is face up before launch (Madden, Dec 29: "only have the first page preview"): its six, and no placeholder page's
+  assert.deepEqual([...new Set(loaded)].sort(), Array.from({ length: 6 }, (_, i) => want(1 + i)), 'page 1 only');
   const backs = mock.created.slice(before).filter(o => typeof o.key === 'string' && /cardback|originals-back/i.test(o.key));
   assert.equal(backs.length, 0, 'no card back on a looks-only page');
   assert.ok(book.strips.length >= 6, 'every face gets its holo light pass');
+  book.hide();
+});
+
+test('before launch, emote pages after the first show placeholders like cards not found yet, marked Coming soon, and load no pictures', () => {
+  const { scene } = setup();
+  const book = scene.cardBook;
+  book.show(scene.theme, {}, {});
+  book.page = book.pages.findIndex(p => p.emote && p.part === 3);
+  const loadedBefore = (scene.loadedPaths || []).length, before = mock.created.length;
+  book.show(scene.theme, {}, {});
+  const made = mock.created.slice(before), texts = made.filter(o => typeof o.text === 'string').map(o => o.text);
+  assert.equal(texts.filter(t => t === '???').length, 6, 'six placeholders');
+  assert.equal(texts.filter(t => t === 'Coming soon').length, 6, 'each marked Coming soon');
+  assert.ok(texts.includes('Bouncy emotes  \u00b7  Series 1') && texts.includes('Page 3 of 17'), 'the same header as page 1');
+  assert.ok(!(scene.loadedPaths || []).slice(loadedBefore).some(p => /em-001[3-8]/.test(p)), 'their pictures are not fetched');
+  book.hide();
+});
+
+test('the boost page is one swipe back from the first page, so its pictures are fetched there too', () => {
+  const { scene } = setup();
+  const book = scene.cardBook;
+  book.show(scene.theme, {}, {});
+  assert.equal(book.page, 0);
+  assert.ok((scene.loadedPaths || []).some(p => /cards\/small\/boosts\/hot-streak/.test(p)), 'the boost page (the last) is warmed from the first');
   book.hide();
 });
 
@@ -1504,10 +1532,11 @@ test('the boost page shows the five boost cards face up, coming soon, and one op
   book.show(scene.theme, {}, {});
   const texts = mock.created.slice(before).filter(o => typeof o.text === 'string').map(o => o.text);
   assert.ok(texts.includes('Hot Streak') && texts.includes('Coin Rush'));
-  assert.ok(texts.some(t => /Boost  \u00b7  coming soon/.test(t)));
+  assert.ok(texts.includes('Rare  \u00b7  Boost') && texts.includes('Legendary  \u00b7  Boost'), 'one short label each, its rarity as on the card');
+  assert.ok(texts.includes('Boost cards  \u00b7  Coming soon') && texts.includes('Page 1 of 1'), 'the same header rows as every page');
   const run = scene.tweens.add; scene.tweens.add = () => ({ stop() {} });
   book.openViewer(book.pages[book.page].kinds[0], 1, null);
-  assert.match(book.viewer.info.text, /Boost card  \u00b7  Coming soon/);
+  assert.match(book.viewer.info.text, /Boost card  \u00b7  Rare  \u00b7  Coming soon/);
   scene.tweens.add = run;
   book.hide();
 });

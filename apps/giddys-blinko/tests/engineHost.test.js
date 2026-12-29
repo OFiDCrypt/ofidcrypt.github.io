@@ -34,6 +34,7 @@ function fakeEngine() {
     if (route === 'POST /v1/players') { const p = newPlayer(body.name); return reply(200, Object.assign({ playerId: p.id, playerKey: p.key }, session(p), { me: meOf(p) })); }
     if (route === 'POST /v1/auth/player-key') { const p = Object.values(E.players).find(x => x.key === body.playerKey); return p ? reply(200, Object.assign(session(p), { me: meOf(p) })) : err(401, 'bad_player_key'); }
     if (route === 'POST /v1/auth/refresh') { const s = E.sessions[body.refreshToken]; return s && s.kind === 'refresh' ? reply(200, Object.assign(session(s.p), { me: meOf(s.p) })) : err(401, 'bad_refresh_token'); }
+    if (route === 'GET /v1/series') return E.series ? reply(200, { series: E.series }) : err(404, 'no_route');   // the admin panel's card series switch (public)
     if (route === 'GET /v1/leaderboards/blinko') { const rows = [{ rank: 1, name: 'Top', value: 9000, isYou: false }]; const p = need(); return reply(200, { rows, you: p ? { rank: 57, name: p.name, value: p.points } : null }); }
     const p = need();
     if (!p) return err(401, 'not_signed_in');
@@ -51,7 +52,8 @@ function fakeEngine() {
   return E;
 }
 
-function fakeGame() { const g = { log: [], profile: undefined, unlocked: [], themes: {} };
+function fakeGame() { const g = { log: [], profile: undefined, unlocked: [], themes: {}, series: [] };
+  g.setSeries = st => { g.series.push(st); };
   g.setProfile = p => { g.profile = p; g.log.push('profile'); }; g.setUnlocked = u => { g.unlocked = u; }; g.setCharacterPrices = m => { g.characterPrices = m; }; g.setThemes = t => { Object.assign(g.themes, t); }; return g; }
 function fakeStore() { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, raw: m }; }
 /** Scripted dialogs: queue answers for confirm / prompt, and record what was shown. */
@@ -262,10 +264,11 @@ test('a wrong or short code gets a plain message, and cancelling does nothing', 
   const short = make({ ui: fakeUi(['ab']) });
   short.host.options.onAction('sign-in', { provider: 'trip-sheet' }); await settle();
   assert.match(short.ui.shown.pop().title, /Check the code/);
-  assert.equal(short.E.calls.length, 0, 'a short code is not even sent');
+  const sent = x => x.E.calls.filter(c => c.route !== 'GET /v1/series').length;   // the series read at the start is not a sign-in call
+  assert.equal(sent(short), 0, 'a short code is not even sent');
   const quit = make({ ui: fakeUi([null]) });
   quit.host.options.onAction('sign-in', { provider: 'trip-sheet' }); await settle();
-  assert.equal(quit.E.calls.length, 0);
+  assert.equal(sent(quit), 0);
   assert.equal(GB.EngineHost.cleanCode(' ab-c 234 '), 'ABC234');
 });
 
@@ -1003,4 +1006,19 @@ test('offline: the account buttons say they need a connection instead of doing n
   const guest = make({ ui: fakeUi([]) });
   await withSignal(false, async () => { guest.host.options.onAction('change-name', {}); await settle(); });
   assert.equal(guest.ui.shown.length, 0, 'a guest has no such buttons: nothing to say');
+});
+
+test('card series: the admin panel\'s switch is read without signing in, handed to the game, and kept for the next visit offline', async () => {
+  const E = fakeEngine(); E.series = { 'bouncy-s1': 'live' };
+  const store = fakeStore();
+  const first = make({ E, store }); await settle();
+  const call = E.calls.find(c => c.route === 'GET /v1/series');
+  assert.ok(call, 'read at the start of the visit'); assert.equal(call.headers.Authorization, undefined, 'a public read, no token');
+  assert.deepEqual(first.game.series.pop(), { 'bouncy-s1': 'live' });
+  E.down = true;
+  const again = make({ E, store }); await settle();
+  assert.deepEqual(again.game.series[0], { 'bouncy-s1': 'live' }, 'offline: the last answer, at once');
+  E.down = false; E.series = null;
+  const none = make({ E: fakeEngine() }); await settle();
+  assert.deepEqual(none.game.series, [], 'an engine without the route changes nothing');
 });

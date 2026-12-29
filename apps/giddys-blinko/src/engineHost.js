@@ -1213,7 +1213,21 @@
 
     // ---- wiring ----
 
-    const onOnline = () => { practiceTold = false; if (!signedIn()) restore(); else { flush(); fetchTickets(); refreshMe().catch(() => {}); } };   // refreshMe takes off "Last synced"; new rounds come, so the practice note may be said again later
+    /**
+     * CARD SERIES (Madden, Dec 29): the admin panel's one switch per card series (Testing > Cards and series: preview, live or hidden) is read
+     * here from the engine's public GET /v1/series and handed to the game (game.setSeries), which shows the Bouncy emote pages by it
+     * (view/emotePage.js). Kept with the account state, so the last answer holds offline. Read at the start of a visit and when the phone
+     * is back online or the game comes back to the front. A failed read changes nothing.
+     */
+    function paintSeries(series) { if (game && typeof game.setSeries === 'function' && series) game.setSeries(series); }
+    async function loadSeries() {
+      try {
+        const ans = await request('GET', '/v1/series', undefined, { auth: false });
+        if (ans && ans.series && typeof ans.series === 'object') { state.lastSeries = ans.series; save(); paintSeries(ans.series); }
+      } catch (e) { /* no answer: the last one (or the game's own default) stays */ }
+    }
+
+    const onOnline = () => { practiceTold = false; loadSeries(); if (!signedIn()) restore(); else { flush(); fetchTickets(); refreshMe().catch(() => {}); } };   // refreshMe takes off "Last synced"; new rounds come, so the practice note may be said again later
     const onOffline = () => { if (shown) { offline = true; pushProfile(); tellIfPracticeOnly(); } };
     // BACK TO THE FRONT (Dec 24): coming back from another app or tab (Trip Sheet after a link, say) reads the account again, so points
     // and names changed elsewhere show at once. At most once every 10 seconds.
@@ -1229,6 +1243,7 @@
       if (typeof addEventListener === 'function') { addEventListener('online', onOnline); addEventListener('offline', onOffline); }
       if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', onVisible);
       if (!signedIn() && state.lastProfile && hasKey()) { shown = state.lastProfile; pushProfile(); paintOpen(state.lastOpen); }   // the account as last synced (numbers, unlocks, prices), until the engine answers
+      paintSeries(state.lastSeries); loadSeries();   // the card series' states: the last answer at once, then the engine's
       restore().then(ok => {
         if (!ok && shown) { offline = true; pushProfile(); tellIfPracticeOnly(); }
         if (ok && client === 'web' && GB.WalletDeeplink && backing && globalThis.location && GB.WalletDeeplink.returning(backing, globalThis.location)) whenHome(() => resumeDeeplink());   // back from the wallet app
