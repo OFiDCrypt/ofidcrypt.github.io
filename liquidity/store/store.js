@@ -186,6 +186,9 @@ document.addEventListener('click', (e) => {
 
 initSheets($('scrim'));
 renderBuy();
+// The store's own words and products are in: the page may show its middle now. main.store stays hidden until this mark
+// (store.css, website and app), so the page never flashes its placeholder ("Giddy's Shop", no products) first.
+root.dataset.ready = '';
 
 // ---------- checkout (loaded only when it can open) ----------
 if (open) {
