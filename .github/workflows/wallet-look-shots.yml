@@ -18,8 +18,9 @@ jobs:
         with: { node-version: 24 }
       - name: Four copies
         run: |
-          git fetch -q --depth=1 origin redesign wallet-look-web giddys-shop-app wallet-look-app
-          for b in redesign wallet-look-web giddys-shop-app wallet-look-app; do git worktree add -q /tmp/$b origin/$b; done
+          git fetch -q --depth=1 origin redesign swap-round-coins giddys-shop-app swap-round-coins-app
+          for b in redesign swap-round-coins giddys-shop-app swap-round-coins-app; do git worktree add -q /tmp/$b origin/$b; done
+          git worktree move /tmp/swap-round-coins /tmp/wallet-look-web; git worktree move /tmp/swap-round-coins-app /tmp/wallet-look-app
       - name: Website builds
         run: |
           for b in redesign wallet-look-web; do (cd /tmp/$b && npm ci --no-audit --no-fund >/dev/null && npm run build:cloudflare >/tmp/build-$b.log 2>&1 && echo "built $b"); done
