@@ -51,6 +51,10 @@ jobs:
           (cd /tmp/www-wallet-look-app && python3 -m http.server 8144 >/dev/null 2>&1 &)
           sleep 3
           export NODE_PATH=/tmp/node_modules
+          node shots/swap-sum.js web-before http://localhost:8141 web /tmp/shots | tee -a /tmp/shots/result.txt
+          node shots/swap-sum.js web-after http://localhost:8142 web /tmp/shots | tee -a /tmp/shots/result.txt
+          node shots/swap-sum.js app-before http://localhost:8143 app /tmp/shots | tee -a /tmp/shots/result.txt
+          node shots/swap-sum.js app-after http://localhost:8144 app /tmp/shots | tee -a /tmp/shots/result.txt
           node shots/wallet-look.js web-before http://localhost:8141 web /tmp/shots || true
           node shots/wallet-look.js web-after http://localhost:8142 web /tmp/shots || true
           node shots/wallet-look.js app-before http://localhost:8143 app /tmp/shots || true
