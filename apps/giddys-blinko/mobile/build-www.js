@@ -2,7 +2,9 @@
 /**
  * Copies the game's own files into mobile/www, which Capacitor puts inside the iOS and Android apps.
  * Run from this folder: node build-www.js   (npm run build:www)
- * Only what the game needs is copied: index.html, the manifest, src/, assets/, vendor/. Not copied: docs, tests, mobile itself,
+ * Only what the game needs is copied: index.html, the manifest, src/, assets/, vendor/, and the Plinko round's board (plinko/, with the one
+ * file of cards-admin/ it reads for the rare cup's card odds; Madden, Dec 29: "The builder and Plinko can also go in the app"). Not copied: docs, tests, mobile itself,
+ * the level builder (builder/ reads ../index.html, which the app changes, so the app's crane button opens the website's builder in the phone's browser),
  * node_modules, and sw.js (the offline helper is for the website; inside an app every file is already on the phone).
  * In mobile/www/src/main.js the mount options updateCheck: false, hideSolana: true, client and the app's onAction hook are added, and the engine host
  * is given native/secure-store.js's storage (the source file is not changed).
@@ -17,7 +19,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 // BLINKO_WWW_OUT is only for mobile/tests (a copy in a temporary folder, so two tests never build into the same place); Capacitor reads www/.
 const out = process.env.BLINKO_WWW_OUT ? path.resolve(process.env.BLINKO_WWW_OUT) : path.join(__dirname, 'www');
-const KEEP = ['index.html', 'manifest.webmanifest', 'src', 'assets', 'vendor'];
+const KEEP = ['index.html', 'manifest.webmanifest', 'src', 'assets', 'vendor', 'plinko', 'cards-admin/js/distribution.js'];   // a folder, or one file inside a folder
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -25,6 +27,7 @@ let files = 0, bytes = 0;
 const copy = (from, to) => {
   const st = fs.statSync(from);
   if (st.isDirectory()) { fs.mkdirSync(to, { recursive: true }); fs.readdirSync(from).forEach(n => copy(path.join(from, n), path.join(to, n))); return; }
+  fs.mkdirSync(path.dirname(to), { recursive: true });   // a single file from a folder that is not copied whole (cards-admin/js/distribution.js)
   fs.copyFileSync(from, to); files++; bytes += st.size;
 };
 KEEP.forEach(n => { const from = path.join(root, n); if (!fs.existsSync(from)) throw new Error(`missing ${n}`); copy(from, path.join(out, n)); });
