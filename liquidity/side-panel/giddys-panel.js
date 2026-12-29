@@ -29,7 +29,7 @@
        pulse: { site, points, solanaHealth },   what the Pulse box checks (liquidity/pulse.js): turns the Pulse box on
        open(url), share(text)   how a link to another app opens and how a rank is shared (default: this page, the share sheet)
        settings() -> [{ label, node }]   the app's own lines in Settings, each under its label, above Help (the Giddy's Shop app:
-                                "Open Blinko in the app", native/blinko-handoff.js; Dec 29). Asked at each paint, so they show as they are now.
+                                "Blinko app: Always / Ask first", native/blinko-handoff.js; Dec 29). Asked at each paint, so they show as they are now.
      }
    Other knobs: <meta name="liquidity-blog-feed" content="..."> for where latest.json is (default /blog/latest.json),
    and <meta name="liquidity-board"> (core.js) for the account page. Styles: side-panel.css, "the Giddy's panel's insides". */

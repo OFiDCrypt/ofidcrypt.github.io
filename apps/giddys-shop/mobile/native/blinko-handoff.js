@@ -9,7 +9,7 @@
  *
  *   1. Which Blinko. Android with the Blinko app installed (BlinkoAppPlugin.java): the first time, a sheet asks "Open in the Blinko
  *      app?" with Always, Just this once, and Play on the web. Always is kept on this phone and skips the question; Settings (the
- *      side panel's right panel, "Open Blinko in the app") turns it back to asking. Without the app, on iOS, or when the app can't be
+ *      side panel's right panel, "Blinko app: Always / Ask first") turns it back to asking. Without the app, on iOS, or when the app can't be
  *      opened, the web game opens in a browser tab, as before.
  *   2. Which account. Play Blinko carries the shop's account when this phone has one (a link the page already made, such as Link
  *      Giddy's Blinko's #link=, goes as it is):
@@ -137,8 +137,11 @@
         '</div>' +
         '<button type="button" class="bh-quiet" data-choice="web">Play on the web instead</button>' +
         '<p class="bh-note">You can change this in Settings.</p>';
+      // What happens to the account there (the header note, 2): signed in when Blinko is already on it, otherwise a link to confirm
+      const has = !!(s && s.hasAccount && s.hasAccount()), linked = has && !!(s.isLinked && s.isLinked('blinko'));
       sheet.querySelector('.bh-lead').textContent = 'Giddy\u2019s Blinko is on this phone.' +
-        (s && s.hasAccount && s.hasAccount() ? (name ? ' You\u2019ll be signed in there as ' + name + '.' : ' Your points account comes with you.') : '');
+        (!has ? '' : linked ? (name ? ' You\u2019ll be signed in there as ' + name + '.' : ' You\u2019ll be signed in there.')
+          : ' It will ask to link to your points account, so your points add up in one place.');
       doc.body.append(scrim, sheet);
       if (root.LiquidityPageLock) root.LiquidityPageLock.set('blinko-handoff', true);
       requestAnimationFrame(() => { scrim.classList.add('is-open'); sheet.classList.add('is-open'); });
@@ -181,16 +184,17 @@
     const b = doc.createElement('button');
     b.type = 'button';
     b.className = 'btn gp-btn' + (on ? ' btn-primary' : '');
-    b.textContent = 'Open Blinko in the app: ' + (on ? 'Always' : 'Ask first');
+    const words = (v) => 'Blinko app: ' + (v ? 'Always' : 'Ask first');   // short, so it fits one line on a 320 px phone
+    b.textContent = words(on);
     b.addEventListener('click', () => {
       setAlwaysApp(!alwaysApp());
       const now = alwaysApp();
-      b.textContent = 'Open Blinko in the app: ' + (now ? 'Always' : 'Ask first');
+      b.textContent = words(now);
       b.classList.toggle('btn-primary', now);
     });
     const note = doc.createElement('p');
     note.className = 'gp-note';
-    note.textContent = 'Play Blinko opens the Blinko app on this phone, signed in to your points account.';
+    note.textContent = 'Always: Play Blinko opens the Blinko app on this phone without asking. Ask first: you pick each time.';
     box.append(b, note);
     return box;
   }

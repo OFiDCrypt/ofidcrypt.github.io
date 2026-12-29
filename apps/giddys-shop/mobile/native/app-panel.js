@@ -13,7 +13,7 @@
  *   - open and share: a link to Giddy's Blinko (Link Giddy's Blinko) opens the Blinko app when it is on the phone, otherwise the
  *     phone's browser tab (native/blinko-handoff.js, Dec 29); a rank goes to the phone's share sheet (@capacitor/share); the app's
  *     web view has neither by itself
- *   - settings: the app's own lines in Settings, under "Giddy's Blinko": Open Blinko in the app, Always or Ask first (Dec 29)
+ *   - settings: the app's own lines in Settings, under "Giddy's Blinko": "Blinko app: Always" or "Ask first" (Dec 29)
  * The Android Back button closing an open panel first is in native/shop-native.js (its one Back handler).
  */
 (function (root) {
