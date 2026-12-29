@@ -47,9 +47,11 @@
     const bar = [...document.querySelectorAll("[data-nav-stack]")].find((el) => el.classList.contains("is-on") && shown(el));
     tab.style.bottom = bar ? `${(parseFloat(getComputedStyle(bar).bottom) || 0) + bar.offsetHeight}px` : "";
   }
+  // Follows the bar as it comes and goes. The whole page is watched, not the bar itself: this script loads right after the lower
+  // nav, and the shop's cart bar comes later in the page (shop.html), so it isn't there yet when the tab is made.
   function watchStack() {
-    const mo = new MutationObserver(place);
-    document.querySelectorAll("[data-nav-stack]").forEach((el) => mo.observe(el, { attributes: true, attributeFilter: ["class"] }));
+    new MutationObserver((list) => { if (list.some((m) => m.target.hasAttribute?.("data-nav-stack"))) place(); })
+      .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class"] });
     addEventListener("resize", place);
   }
 
