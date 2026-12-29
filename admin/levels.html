@@ -26,7 +26,9 @@
     .lv-facts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; font-size: 14px; color: var(--ink-muted); }
     .lv-facts strong { color: var(--ink); }
     .lv-form { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-    .lv-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    /* Two buttons side by side, the same size, on every screen (never a small one stacked under a big one). */
+    .lv-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 420px; }
+    .lv-btns .btn { width: 100%; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
     .lv-id { overflow-wrap: anywhere; }
   </style>
 </head>

@@ -23,7 +23,8 @@
     let bin = ''; bytes.forEach((b) => { bin += String.fromCharCode(b); });
     return '#review=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   };
-  const piecesLine = (p) => p ? `${p.shelves || 0} shelves · ${p.spinners || 0} spinners · ${p.spikes || 0} spikes · ${p.crates || 0} crates` : '';
+  const many = (n, one, more) => `${n || 0} ${n === 1 ? one : more}`;
+  const piecesLine = (p) => p ? [many(p.shelves, 'shelf', 'shelves'), many(p.spinners, 'spinner', 'spinners'), many(p.spikes, 'spike', 'spikes'), many(p.crates, 'crate', 'crates')].join(' · ') : '';
 
   function card(s) {
     const top = el('div', { class: 'lv-top' }, [el('h2', { class: 'lv-title', text: s.name }), el('span', { class: 'admin-tag', text: LABELS[s.status] || s.status })]);

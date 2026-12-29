@@ -317,7 +317,8 @@
   [['swap-shelf', 'shelf'], ['swap-spinner', 'spinner'], ['swap-spike', 'spike']].forEach(([id, key]) => $(id).addEventListener('change', e => { if (e.target.value) state.swap[key] = e.target.value; else delete state.swap[key]; changed(); }));
 
   // ---------- dialogs ----------
-  function openModal(title, html) { $('modal-title').textContent = title; $('modal-body').innerHTML = html; $('modal').hidden = false; lock(true); }
+  // opts.ownButtons: the dialog's body has its own Cancel beside its main button (data-act="modal-close"), so the foot's lone Cancel is hidden
+  function openModal(title, html, opts) { $('modal-title').textContent = title; $('modal-body').innerHTML = html; $('modal').classList.toggle('bl-own-btns', !!(opts && opts.ownButtons)); $('modal').hidden = false; lock(true); }
   function closeModal() { $('modal').hidden = true; lock(false); }
   function lock(on) { document.documentElement.classList.toggle('bl-locked', on || !$('play').hidden || !$('modal').hidden); }
   function notice(title, text) { openModal(title, `<p>${esc(text)}</p>`); }
