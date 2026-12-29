@@ -568,12 +568,44 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The odds are drawn along the bottom of the board from the same table the drops use (`T.tierShares`) and, for the Rare cup, the card odds by rarity from the card distribution settings, so the print always matches what is used.
 - How a cup is chosen is unchanged: the table picks the cup first from the round's seed, then the ball is steered there. Where the player taps changes the path, never the odds.
 
+## Rarity words in the emote cards' colours, and Golden Giddy is Legendary (build 126)
+
+- Madden (Dec 29): the hero and challenger rarity words should match the new Common, Uncommon, Rare, Epic, Legendary colours; "Golden Giddy only" moves up; "Put live".
+- `card.rarities` color / pts (card book word, card viewer tag, drop tag, points number) and the tag stroke: Common silver #d9dce6, Uncommon green #82de96, Rare blue #78beff, Epic purple #c08cff, Legendary gold #ffcd5a. `emotes.colors` is filled in from the table, so there is one word colour per rarity. Frames, auras and sparkles unchanged.
+- Golden Giddy (`walletKinds`) is Legendary; its in-game drop gets the Legendary reveal. Every other card keeps its tier.
+
+## Big card view: the emote and boost cards' shine leaves the Material / Emotion box alone (build 125)
+
+- Madden (Dec 29), on build 123: the shine ran into the box's left edge ("Should the left edge of blue be affected and should the holo really carry the thin edge all the way around?"). It ran 8 px into the box.
+- The emote and boost cards' panel is now the whole holo strip (x 152 to 680, right end rounded `r` 12) with the box cut out (`cut`: x 442 to 677, y 890 to 951, corners r 10, its thin edge included). In the art the holo shows as a thin line round the box (above, below and past its right end), so the light follows it there too and stops on the box's edge.
+- view/holoStrip.js: `inCut`, `lit` and `pieces` (the panel round the box in pieces, the curves in cells of about 1 px). The light pass cuts the box's rounded shape out of its canvas; the tilt shine (cardTilt.js) draws the pieces.
+
+## Card book: the Series 1 emote preview cards open face up, and a switch for going live (build 124)
+
+- Madden (Dec 29): the emote cards "appear face down and glitch face up before the initial tap on flip ... They are supposed to be face up for the preview. When live, they would be placeholders like uncollected cards." Go-ahead: "Put all completed live".
+- Cause: a looks-only tile drew the card back until its half-size picture loaded, then faded the face in. Now a tile still loading is a blank face edged in its rarity colour (`GB.EmotePage.blankFace`), never the back, and the pages either side are fetched ahead (`GB.EmotePage.warm`).
+- `CONFIG.card.emotes.live` (false): when true the emote pages show like any collection, each card not found yet; the boost page stays a preview. `GB.EmotePage.seriesLive()` is the one place that reads it, so the admin panel's series switch (engine GET /v1/series, not live yet) can feed it later, falling back to this flag.
+
+## Big card view: the emote and boost cards' shine reaches the Material / Emotion box (build 123)
+
+- Madden (Dec 29): in the big view, tilted, a hard rectangle stopped short of the box; only the box's border should be the hard colour. "Put the shine fix in."
+- The card art was right. The tilt shine (`cardTilt.shine`) and the strip's light pass (`HoloStrip`) used the hero cards' panel (x 152 to 428), which on the emote and boost cards ends 16 px before the box.
+- `GB.HoloStrip.panel(kind)` is now the one place for a card's panel, and a kind's own `holo` overrides it. The emote and boost cards get `{ x 152, y 889, w 300, h 65, square }`: into the box's rounded left corners, inside the strip's hard edge lines. Hero, challenger and Originals cards are unchanged.
+- `giftReveal.js` still has its own copy of the hero panel (emote cards can't be gifted yet); point it at `GB.HoloStrip.panel` when they can.
+
 ## Card book: section dots, a clear emote page number and the Plinko test switch (build 120)
 
 - Tokin (Dec 28): "update the emote card page indicator to 1 - 6 instead of 1 - 27 and add the 1 -17 as page numbers more clearly".
 - The dots under the count line now count the book's sections (each collection one dot, all the emote pages one dot) instead of every page.
 - The emote pages show "Page N of 17" in bold under the dots, and the count line reads "Bouncy emotes · Series 1". The hint is one short line so it all fits above the cards.
 - **Plinko test switch** (Tokin: "Add the test switch"): add `?plinko=1` to the game's address and the bonus round opens after the next finished game, once per page load, even with the chance switched off. The window says "(test)". Web only, nothing counted; when prizes count later the engine works out the roll from the round's seed, so the switch can't earn anything.
+
+## Gift reveal light on iPhone and iPad (build 128)
+
+- Tokin (Dec 29): on iPhone Safari the gift reveal's spotlight beams showed stepped banding (Android and the apps were fine).
+- `src/giftRevealLights.js` `feather()`: where the browser has no canvas blur filter (older Safari), the light is now blurred at full size (three box passes on premultiplied colour, `softBlur`) instead of shrinking it and stretching it back, which left a grid of flat steps. On an iPhone or iPad only (`appleTouch`), the painted light gets a fine grain (about one step of 255, the same every time), so its faint fade shows no steps when the phone stretches it. Android and computers are unchanged.
+- **No pan on iPhone (fixed):** Tokin's iPhone had Reduce Motion off and Motion effects on, so the motion settings were not the cause. An iPhone sends the click of the tap that opened the gift a moment later, after the reveal is already on top (Android sends it at once), and that late click counted as "Tap to skip", so the reveal jumped straight to its end. A click now skips only after a press on the reveal itself, more than `SKIP_GUARD_MS` (250 ms) after it starts. Motion settings are unchanged: `GB.Motion` still turns the pans off only for Motion effects off or the phone's Reduce Motion.
+- **Tilt with the phone (iPhone and iPad only):** the card leans up to 6 degrees as the phone tilts, round its own middle so it stays centred. The iPhone's motion permission is asked inside the "Tap to open" tap; with no yes, or no tap to ask in, the card sways gently by itself. It eases back straight on at the end. Not with motion off.
 
 ## Plinko bonus round after a game (build 119, on at launch)
 
@@ -611,3 +643,11 @@ Tokin's "Yes" (Dec 26) to the four offline suggestions from build 88. On top of 
 - **Ask Giddy offline:** with no signal the ask button greys out with CONFIG.chat.offline.ask and a line points to Help; a tap opens no text box; it follows the signal while the chat is open.
 - New offline words say "you're back online" rather than "the phone", so they read right on a computer too.
 - Tests: tests/engineHost.test.js (3 new), tests/scene.test.js (1 new). 536 pass.
+
+## Return to vault from a phone's own browser (build 121)
+
+Phantom retired its signAndSendTransaction deeplink, so `src/walletDeeplink.js` now asks the wallet app to sign only (`signTransaction`, base `https://phantom.com/ul/v1/`) and sends what it signed to the points engine (`POST /v1/me/awards/:id/send`), which checks it is this card's return signed by the holder and sends it on devnet. A wallet error code is shown (`resumeDeeplink`), and a wallet answer that lands in a different browser than the one that started the link says so (`strayDeeplink`): Phantom opens its https return address in the phone's default browser. Inside a wallet's own browser Wallet Standard is used, unchanged.
+
+## Golden Giddy's rounded corners (build 122)
+
+Every game card front is round-cornered through its picture's alpha (the shared outline of the hero Giddy master). Golden Giddy's pictures had lost it: the full front had solid gold corners and the half-size copy in `assets/cards/small/` had no alpha, so the card book (half-size) and the card viewer (full) drew it square. `tools/originals-outline.py` gives the Originals' fronts the shared outline and remakes their half-size copies with the same filter as `tools/card-fronts-small.py`; `tests/cardOutline.test.js` fails if any card front, either size, is saved without alpha. Add a new Original to `ORIGINALS` in the tool and run it once.

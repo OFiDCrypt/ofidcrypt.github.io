@@ -58,21 +58,18 @@
 
   const CSS = `
 .gr-stage{position:fixed;inset:0;z-index:45;background:#05030c;overflow:hidden;color:${INK};font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.gr-camera{position:absolute;inset:0;transform-origin:50% 0;transform:translateY(18%) scale(1.9);will-change:transform}
+/* The camera moves over the whole stage, but only between 1.9 times (up in the lamps) and 1. The close-ups zoom the card alone (.gr-lens):
+   a phone paints a zoomed layer again at its zoom, and a full-screen layer at nearly 4 times broke up on Android (Madden, Dec 29). No will-change
+   either: it made the browser keep the first zoom's picture for the whole reveal. */
+.gr-camera{position:absolute;inset:0;transform-origin:50% 0;transform:translateY(18%) scale(1.9)}
 .gr-calm .gr-camera{transform:none}
-/* The spotlights, made to look like light (Madden, Dec 26: soft edges, haze and dust, light spill, breathing). The wrapper blurs what the cone
-   inside it cuts out, so the beam's sides feather off instead of ending in a hard line; a wider, fainter halo sits round each beam; haze and
-   slow dust float inside the beam only; the cone's brightness breathes very slightly once the lights have settled. */
-.gr-spot{position:absolute;top:-4%;width:120%;height:110%;pointer-events:none;opacity:0;mix-blend-mode:screen;filter:blur(14px)}
+/* The spotlights, made to look like light (Madden, Dec 26: soft edges, haze and dust, light spill, breathing). Each is a canvas painted once
+   (src/giftRevealLights.js): no CSS filter or blend mode, which cost a full-size picture each in the phone's graphics memory at every zoom. */
+.gr-spot{position:absolute;top:-4%;width:120%;height:110%;pointer-events:none;opacity:0}
 .gr-spot.l{left:-10%}.gr-spot.r{right:-10%}
-.gr-cone,.gr-halo{position:absolute;inset:0;overflow:hidden}
-.gr-spot.l .gr-cone{clip-path:polygon(5% 0,15% 0,64% 74%,36% 78%);background:linear-gradient(152deg,rgba(255,244,214,.62),rgba(255,226,160,.2) 52%,rgba(255,226,160,0) 84%)}
-.gr-spot.r .gr-cone{clip-path:polygon(85% 0,95% 0,64% 78%,36% 74%);background:linear-gradient(-152deg,rgba(255,244,214,.62),rgba(255,226,160,.2) 52%,rgba(255,226,160,0) 84%)}
-.gr-spot.l .gr-halo{clip-path:polygon(0 0,20% 0,74% 80%,26% 84%);background:linear-gradient(152deg,rgba(255,236,200,.16),rgba(255,226,160,0) 75%)}
-.gr-spot.r .gr-halo{clip-path:polygon(80% 0,100% 0,74% 84%,26% 80%);background:linear-gradient(-152deg,rgba(255,236,200,.16),rgba(255,226,160,0) 75%)}
-.gr-haze{position:absolute;inset:-10%;background:radial-gradient(ellipse 18% 9% at 30% 30%,rgba(255,255,255,.10),transparent),radial-gradient(ellipse 22% 10% at 55% 52%,rgba(255,255,255,.08),transparent),radial-gradient(ellipse 16% 8% at 42% 68%,rgba(255,255,255,.07),transparent)}
-.gr-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,248,225,.85);box-shadow:0 0 4px rgba(255,240,200,.8)}
-.gr-spill{position:absolute;top:var(--gr-floor);width:min(46vw,280px);height:9vh;transform:translate(-50%,-55%);background:radial-gradient(ellipse at center,rgba(255,222,160,.30),rgba(255,222,160,0) 70%);opacity:0;pointer-events:none;filter:blur(4px)}
+.gr-spot canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gr-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,248,225,.6);box-shadow:0 0 6px 1px rgba(255,240,200,.45)}
+.gr-spill{position:absolute;top:var(--gr-floor);width:min(46vw,280px);height:9vh;transform:translate(-50%,-55%);background:radial-gradient(ellipse at center,rgba(255,222,160,.30),rgba(255,222,160,0) 70%);opacity:0;pointer-events:none}
 .gr-warm{position:absolute;inset:0;border-radius:6%;box-shadow:-14px 6px 34px -8px rgba(255,214,150,.42),14px 6px 34px -8px rgba(255,214,150,.42);opacity:0;pointer-events:none}
 .gr-peel{position:absolute;inset:0;pointer-events:none}
 .gr-peel img{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -86,19 +83,23 @@
 .gr-head{text-align:center;opacity:0;margin-bottom:10px}
 .gr-head b{display:block;color:${GOLD};font-size:21px;letter-spacing:.06em}
 .gr-head span{color:${MUTED};font-size:13px}
-.gr-card{position:relative;width:var(--gr-w);aspect-ratio:5/7;perspective:1100px;flex:none}
+.gr-card{position:relative;width:var(--gr-w);aspect-ratio:5/7;flex:none}
 /* The turning card: nothing in this 3D tree may have a filter, blend mode or opacity, which would flatten it and show the back through */
-.gr-flip{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+/* The lens: the close-ups zoom the card's two sides here (up to about 3.6 times), a card-sized layer, never the whole stage */
+.gr-lens{position:absolute;inset:0;transform-origin:0 0;perspective:1100px}   /* perspective on the turning card's own parent, as 3D needs */
+.gr-flip{position:absolute;inset:0;transform-style:preserve-3d}
 .gr-side{position:absolute;inset:0;border-radius:6%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 40px rgba(0,0,0,.6)}
-.gr-side.face{transform:rotateY(180deg)}
+/* The face is turned away and hidden until the turn's halfway point (switched by the turn itself, so it never shows through mirrored where a
+   browser draws the back face of a turned side; WebKit did in the pictures, Dec 29) */
+.gr-side.face{transform:rotateY(180deg);visibility:hidden}
 .gr-shade{position:absolute;inset:0;background:#000;opacity:.82;pointer-events:none}
 .gr-calm .gr-shade{opacity:0}
 .gr-side img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gr-holo{position:absolute;overflow:hidden;border-radius:6px;pointer-events:none}
 .gr-holo i{position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,rgba(255,170,235,0),rgba(255,190,240,.45),rgba(190,230,255,.5),rgba(200,255,225,.4),rgba(200,255,225,0));transform:skewX(-18deg)}
-.gr-glow{position:absolute;left:50%;top:50%;width:190%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.4);border-radius:50%;background:radial-gradient(circle,var(--gr-c) 0,color-mix(in srgb,var(--gr-c) 35%,transparent) 32%,transparent 66%);opacity:0;pointer-events:none;mix-blend-mode:screen}
-.gr-beam{position:absolute;bottom:40%;width:9%;height:140vh;transform-origin:50% 100%;background:linear-gradient(to top,var(--gr-c),color-mix(in srgb,var(--gr-c) 30%,transparent) 50%,transparent);filter:blur(3px);opacity:0;pointer-events:none;mix-blend-mode:screen}
-.gr-rays{position:absolute;left:50%;top:50%;width:260%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(245,194,66,.32) 0 6deg,rgba(245,194,66,0) 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%);opacity:0;pointer-events:none}
+.gr-glow{position:absolute;left:50%;top:50%;width:190%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.4);border-radius:50%;background:radial-gradient(circle,var(--gr-c) 0,color-mix(in srgb,var(--gr-c) 35%,transparent) 32%,transparent 66%);opacity:0;pointer-events:none}
+.gr-beam{position:absolute;bottom:40%;width:9%;height:140vh;transform-origin:50% 100%;background:radial-gradient(ellipse 50% 100% at 50% 100%,var(--gr-c),color-mix(in srgb,var(--gr-c) 30%,transparent) 50%,transparent);opacity:0;pointer-events:none}
+.gr-rays{position:absolute;left:50%;top:50%;width:260%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);opacity:0;pointer-events:none;display:block}
 .gr-spark{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff6cf;box-shadow:0 0 8px 2px ${GOLD};opacity:0;pointer-events:none}
 .gr-name{margin-top:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:0}
 .gr-tiles{display:flex;gap:3px;margin-top:8px;padding:5px;border-radius:8px;background:#141033;box-shadow:inset 0 2px 5px rgba(0,0,0,.6);opacity:0}
@@ -113,7 +114,14 @@
 .gr-scan{position:absolute;left:0;right:0;overflow:hidden;pointer-events:none}
 .gr-scan i{position:absolute;top:0;bottom:0;width:5.9%;left:0;background:linear-gradient(90deg,rgba(255,250,235,0),rgba(255,250,235,.95),rgba(255,250,235,0));opacity:0}
 .gr-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-.gr-lines{position:absolute;inset:-20%;background:repeating-conic-gradient(rgba(255,255,255,.55) 0 .6deg,rgba(255,255,255,0) .6deg 7deg);-webkit-mask:radial-gradient(circle,transparent 0 34%,#000 70%);mask:radial-gradient(circle,transparent 0 34%,#000 70%);opacity:0;pointer-events:none}
+.gr-lines{position:absolute;left:-20%;top:-20%;width:140%;height:140%;opacity:0;pointer-events:none;display:block}
+/* Before the show, when the phone's sound is still locked (an iPhone until the first tap): the player taps once to open the gift, and that
+   tap lets the sound play (Madden, Dec 29: on his iPhone it played without sound) */
+.gr-gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;box-sizing:border-box}
+.gr-gate b{color:${GOLD};font-size:21px;letter-spacing:.06em}
+.gr-gate span{color:${MUTED};font-size:13px}
+.gr-gate button{margin-top:18px;min-height:54px;padding:0 34px;border-radius:999px;border:3px solid ${GOLD};background:${PINK};color:#fff;font:800 16px system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:gr-pulse 1.6s ease-in-out infinite}
+@keyframes gr-pulse{50%{transform:scale(1.06)}}
 .gr-skip{position:absolute;right:14px;bottom:max(14px,env(safe-area-inset-bottom));color:${MUTED};font-size:12px;opacity:.7;pointer-events:none}
 `;
 
@@ -125,6 +133,59 @@
     const a = el.animate(frames, { duration: Math.max(1, ms), delay: at, easing: ease, fill: 'forwards' });
     list.push(a);
     return a;
+  }
+
+  // A press on the reveal within this long of its start is the tap that opened it, not a skip.
+  const SKIP_GUARD_MS = 250;
+
+  // ---- tilt with the phone (build 128; Tokin, Dec 29, iPhone Safari: "no pan/tilt"; asked for motion that follows the phone) ----
+  // iPhone and iPad only. The card leans a little (up to TILT.max degrees) as the phone is tilted, round its own middle, so it stays
+  // centred. An iPhone only gives a page the phone's motion after a tap and a yes: ask() is called inside the "Tap to open" tap. With no
+  // yes (or no tap to ask in), the card sways gently by itself instead. Nothing else moves, and the camera's pans are untouched.
+  const TILT = Object.freeze({ max: 6, sway: 2.2, swayMs: 5200, ease: 0.12 });
+  function Tilt(el, on) {
+    let raf = 0, live = false, base = null, want = { x: 0, y: 0 }, now = { x: 0, y: 0 }, t0 = 0, listening = false;
+    const clamp = v => Math.max(-TILT.max, Math.min(TILT.max, v));
+    const onTurn = e => {
+      if (e.beta == null || e.gamma == null) return;
+      if (!base) base = { b: e.beta, g: e.gamma };   // however the phone is held when it starts counts as level
+      want = { x: clamp((e.beta - base.b) * 0.35), y: clamp((e.gamma - base.g) * 0.35) };
+      listening = true;
+    };
+    const listen = () => { try { globalThis.addEventListener('deviceorientation', onTurn); } catch (e) { /* no motion */ } };
+    function frame(t) {
+      if (!live) return;
+      if (!t0) t0 = t;
+      if (!listening) { const k = ((t - t0) / TILT.swayMs) * Math.PI * 2; want = { x: Math.sin(k * 0.7) * TILT.sway * 0.6, y: Math.sin(k) * TILT.sway }; }
+      now = { x: now.x + (want.x - now.x) * TILT.ease, y: now.y + (want.y - now.y) * TILT.ease };
+      el.style.transform = `perspective(900px) rotateX(${(-now.x).toFixed(2)}deg) rotateY(${now.y.toFixed(2)}deg)`;
+      raf = globalThis.requestAnimationFrame(frame);
+    }
+    return {
+      /** Inside a tap: ask the iPhone for its motion (it asks the player once); with no ask needed, just listen. */
+      ask() {
+        if (!on) return;
+        const D = globalThis.DeviceOrientationEvent;
+        try {
+          if (D && typeof D.requestPermission === 'function') D.requestPermission().then(r => { if (r === 'granted') listen(); }, () => { /* refused: it sways */ });
+          else if (D) listen();
+        } catch (e) { /* not in a tap after all: it sways */ }
+      },
+      start() {
+        if (!on || live || typeof globalThis.requestAnimationFrame !== 'function') return;
+        live = true; el.style.transformOrigin = '50% 50%';
+        raf = globalThis.requestAnimationFrame(frame);
+      },
+      stop() {
+        if (!live) return;
+        live = false;
+        if (raf && globalThis.cancelAnimationFrame) globalThis.cancelAnimationFrame(raf);
+        try { globalThis.removeEventListener('deviceorientation', onTurn); } catch (e) { /* gone */ }
+        const from = el.style.transform;
+        el.style.transform = 'none';   // the end shows the card straight on, easing back there
+        try { if (from && from !== 'none' && el.animate) el.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); } catch (e) { /* straight on at once */ }
+      },
+    };
   }
 
   // ---- the peel hint, copied from the live sticker peel (view/cardPeel.js; Madden, Dec 26: "copy the peel loft from the actual live peel") ----
@@ -174,26 +235,60 @@
     anim(list, set.under, frames.under, opts); anim(list, set.flap, frames.flap, opts); anim(list, set.shadow, frames.flap, opts);
   }
 
+  // The camera's resting place after the pan down (the close-ups happen with the camera here and the card zoomed in its lens).
+  const CAM_REST = { y: -0.04, s: 1.08 };
+  const camAt = c => `translateY(${(c.y * 100).toFixed(1)}%) scale(${c.s})`;
+
+  /**
+   * The lens transform for a close-up: puts the point fx, fy of the card (0..1 across and down it) in the middle of the screen, zoomed to
+   * `sc` times the card's resting size on the unscaled screen. The camera sits at CAM_REST meanwhile (scaling from the top middle), so the
+   * lens adds sc / CAM_REST.s, and the point must land on the middle of the unscaled screen. box: the card's unscaled place in px.
+   */
+  function lensAim(box, view, fx, fy, sc) {
+    const L = sc / CAM_REST.s, u = fx * box.w, v = fy * box.h;
+    const tx = view.w / 2 - box.x - L * u, ty = (view.h / 2 - CAM_REST.y * view.h) / CAM_REST.s - box.y - L * v;
+    return `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${L.toFixed(3)})`;
+  }
+
+  /**
+   * The card's width: as big as it looks good, then smaller until the whole end screen (title, card, name, NEW CARD!, message, buttons) fits
+   * the screen that is really there (Madden, Dec 29: the buttons didn't always show, and on his iPhone it didn't fit). `used` and `avail`
+   * are px from a first layout; the card's height is 7/5 of its width.
+   */
+  function fitWidth(w, used, avail, least = 120) {
+    if (!(used > avail)) return w;
+    return Math.max(least, Math.floor(w - ((used - avail) * 5) / 7) - 2);
+  }
+
+  /** Whether the reveal should wait for one tap before it starts, so the phone lets its sound play (an iPhone keeps sound locked until a tap). */
+  function needsTap(sfx, settings) {
+    if (!sfx || (settings && settings.soundEffects === false)) return false;   // no sound to unlock
+    const ctx = sfx.ctx;
+    return !!(ctx && ctx.state !== 'running' && ctx.state !== 'closed');
+  }
+
   function show(o = {}) {
     const doc = globalThis.document;
     if (!doc || !doc.body) return Promise.resolve(null);   // no page: the caller falls back to the plain window
     const reduced = o.reduced !== undefined ? !!o.reduced : !!(GB.Motion && !GB.Motion.enabled(o.settings || {}));
     if (!doc.getElementById('gr-style')) { const s = doc.createElement('style'); s.id = 'gr-style'; s.textContent = CSS; doc.head.appendChild(s); }
     const el = (tag, cls, parent, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+    const Lights = GB.GiftRevealLights || null;
 
     // ---- the stage ----
     const stage = el('div', reduced ? 'gr-stage gr-calm' : 'gr-stage', null);
     stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-modal', 'true'); stage.setAttribute('aria-label', `${o.title || 'A gift for you'}: ${o.name || 'a card'}`);
-    const vw = globalThis.innerWidth || 390, vh = globalThis.innerHeight || 844;
-    const w = Math.round(Math.min(vw * 0.62, vh * 0.36, 300));
+    let vw = globalThis.innerWidth || 390, vh = globalThis.innerHeight || 844;
+    const widthFor = (W, H) => Math.round(Math.min(W * 0.62, H * 0.36, 300));
+    let w = widthFor(vw, vh);
     stage.style.setProperty('--gr-w', `${w}px`);
     const camera = el('div', 'gr-camera', stage);
     const lampL = el('div', 'gr-lamp l', camera), lampR = el('div', 'gr-lamp r', camera);
     const spotL = el('div', 'gr-spot l', camera), spotR = el('div', 'gr-spot r', camera);
-    const cones = [spotL, spotR].map(sp => { el('div', 'gr-halo', sp); const c = el('div', 'gr-cone', sp); el('div', 'gr-haze', c); return c; });
-    // slow dust in each beam: specks along the beam's middle (they only show inside the cone, which clips them)
-    const dust = reduced ? [] : cones.flatMap((c, side) => Array.from({ length: 7 }, (_, i) => {
-      const d = el('div', 'gr-dust', c), t = (i + 0.5) / 7;   // t: how far down the beam
+    const beamCanvases = [spotL, spotR].map(sp => el('canvas', null, sp));   // halo, cone and haze, painted once below
+    // slow dust in each beam: specks along the beam's middle
+    const dust = reduced ? [] : [spotL, spotR].flatMap((sp, side) => Array.from({ length: 7 }, (_, i) => {
+      const d = el('div', 'gr-dust', sp), t = (i + 0.5) / 7;   // t: how far down the beam
       d.style.left = `${(side ? 90 - 26 * t : 10 + 26 * t) + ((i * 37) % 9) - 4}%`; d.style.top = `${70 * t + ((i * 53) % 7)}%`; d.style.opacity = String(0.35 + (i % 3) * 0.2);
       return d;
     }));
@@ -204,9 +299,10 @@
     stage.style.setProperty('--gr-c', GLOW[o.rarity] || GLOW.rare);
     const glow = el('div', 'gr-glow', card);
     const beams = reduced ? [] : [-34, -16, 0, 16, 34].map((deg, i) => { const b = el('div', 'gr-beam', card); b.style.left = `${45.5 + (i - 2) * 9}%`; b.style.transform = `rotate(${deg}deg) scaleY(0)`; b.dataset.deg = deg; return b; });
-    const rays = el('div', 'gr-rays', card);
+    const rays = el('canvas', 'gr-rays', card);
     const warm = el('div', 'gr-warm', card);   // the beams warming the card's edges (behind the card, outside its 3D turn)
-    const flip = el('div', 'gr-flip', card);
+    const lens = el('div', 'gr-lens', card);   // the close-ups zoom this, not the stage
+    const flip = el('div', 'gr-flip', lens);
     const backSide = el('div', 'gr-side back', flip), faceSide = el('div', 'gr-side face', flip);
     const back = el('img', null, backSide); back.alt = ''; if (o.back) back.src = o.back;
     const face = el('img', null, faceSide); face.alt = o.name ? `${o.name} card` : ''; if (o.face) face.src = o.face;
@@ -237,152 +333,256 @@
     const collect = el('button', 'collect', btns, o.ok || 'COLLECT'); collect.type = 'button';
     const pool = el('div', 'gr-pool', camera);
     const spills = [el('div', 'gr-spill', camera), el('div', 'gr-spill', camera)];   // where each beam lands, beside the card
-    const lines = el('div', 'gr-lines', stage), flash = el('div', 'gr-flash', stage);   // speed lines and the flash between close-ups (outside the camera)
-    const hint = reduced ? null : el('div', 'gr-skip', stage, GB.say ? GB.say('Tap to skip') : 'Tap to skip');
+    const lines = el('canvas', 'gr-lines', stage), flash = el('div', 'gr-flash', stage);   // speed lines and the soft light between close-ups (outside the camera)
     doc.body.appendChild(stage);
-    // the floor light sits under the card wherever the layout put it, and the close-up aims at its picture (the upper part of the face).
-    // The camera is scaled while this is measured, so the card's place is worked back to the unscaled layout.
-    let picY = 0.32, cardBox = { x: 0.2, y: 0.17, w: 0.6, h: 0.4 };   // the card's place on the unscaled screen, as fractions of it
-    try {
-      const r = card.getBoundingClientRect(), s0 = reduced ? 1 : 1.9, t0 = reduced ? 0 : 0.18 * vh;   // the camera's starting transform (CSS)
-      const top = (r.top - t0) / s0, h = r.height / s0;
-      stage.style.setProperty('--gr-floor', `${Math.round(top + h + 6)}px`);
-      picY = Math.min(0.6, Math.max(0.15, (top + h * 0.38) / vh));
-      const left = (r.left - vw / 2) / s0 + vw / 2;   // the camera scales from the top middle
-      cardBox = { x: left / vw, y: top / vh, w: (r.width / s0) / vw, h: h / vh };
-      spills[0].style.left = `${left + 4}px`; spills[1].style.left = `${left + r.width / s0 - 4}px`;
-    } catch (e) { /* no layout: the defaults */ }
 
-    // ---- the timeline ----
+    // ---- fit to the screen that is really there ----
+    // The stage's own box, not innerHeight, which an iPhone can report before its toolbars settle; then the card shrinks until the end screen
+    // fits (layout sizes, which the camera's zoom doesn't change).
+    try {
+      const sr = stage.getBoundingClientRect();
+      if (sr.width > 0 && sr.height > 0) { vw = sr.width; vh = sr.height; }
+      w = widthFor(vw, vh); stage.style.setProperty('--gr-w', `${w}px`);
+      const cs = globalThis.getComputedStyle ? globalThis.getComputedStyle(col) : null;
+      const pad = cs ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) : 36;
+      const used = [...col.children].reduce((n, k) => {
+        if (k.style.display === 'none') return n;
+        const ks = globalThis.getComputedStyle ? globalThis.getComputedStyle(k) : null;
+        return n + k.offsetHeight + (ks ? (parseFloat(ks.marginTop) || 0) + (parseFloat(ks.marginBottom) || 0) : 0);
+      }, 0);
+      const fitted = fitWidth(w, used, col.clientHeight - pad);
+      if (fitted !== w) { w = fitted; stage.style.setProperty('--gr-w', `${w}px`); }
+    } catch (e) { /* no layout: the first guess */ }
+
+    // ---- the light, painted once into canvases (src/giftRevealLights.js) ----
+    if (Lights) {
+      beamCanvases.forEach((c, i) => Lights.spot(c, i ? 'r' : 'l', vw * 1.2, vh * 1.1));
+      Lights.rays(rays, w * 2.6);
+      Lights.lines(lines, vw * 1.4, vh * 1.4);
+    }
+
+    // the floor light sits under the card wherever the layout put it, and the close-ups aim at parts of it.
+    // The camera is scaled while this is measured, so the card's place is worked back to the unscaled layout.
+    let box = { x: vw * 0.2, y: vh * 0.17, w: vw * 0.6, h: vh * 0.4 };   // the card's place on the unscaled screen, in px
+    try {
+      const r = card.getBoundingClientRect(), sr = stage.getBoundingClientRect(), s0 = reduced ? 1 : 1.9, t0 = reduced ? 0 : 0.18 * vh;   // the camera's starting transform (CSS)
+      const top = (r.top - sr.top - t0) / s0, h = r.height / s0;
+      const left = (r.left - sr.left - vw / 2) / s0 + vw / 2;   // the camera scales from the top middle
+      box = { x: left, y: top, w: r.width / s0, h };
+      stage.style.setProperty('--gr-floor', `${Math.round(top + h + 6)}px`);
+      spills[0].style.left = `${left + 4}px`; spills[1].style.left = `${left + box.w - 4}px`;
+    } catch (e) { /* no layout: the defaults */ }
+    const view = { w: vw, h: vh };
+
+    // ---- the sound (src/giftRevealSound.js): its own GB.Sound, so the gate below can check whether the phone lets it play ----
+    const sfx = o.sound || (typeof GB.Sound === 'function' ? new GB.Sound(() => o.settings || {}) : null);
+    try { if (sfx) sfx.unlock(); } catch (e) { /* no sound */ }
+    let audio = { skip() {}, collect() {}, close() {}, unlock() {} };
+    const quiet = audio;
+
+    // ---- tilt with the phone (build 128, iPhone and iPad only; Tokin, Dec 29) ----
+    const tilt = Tilt(card, !reduced && !!(Lights && Lights.appleTouch && Lights.appleTouch()));
+
+    // ---- the timeline (built by begin(), after the tap when one is needed) ----
     const run = [], endRun = [], ambient = [];   // ambient: the breathing and the dust, which keep going and are never skipped
     const P = PLAN;
-    let ended = false;
-    if (reduced) {
-      anim(run, spotL, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
-      anim(run, spotR, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
-      flip.style.transformStyle = 'flat';   // no turn here: the face simply fades in over the back
-      faceSide.style.transform = 'none'; faceSide.style.opacity = '0';
-      anim(run, faceSide, [{ opacity: 0 }, { opacity: 1 }], CALM.face);
-      anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], CALM.lights);
-      anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1)' }], CALM.face);
-      spills.forEach(sp => anim(run, sp, [{ opacity: 0 }, { opacity: 1 }], CALM.lights));
-      anim(run, warm, [{ opacity: 0 }, { opacity: 1 }], CALM.face);
-    } else {
-      const on = [{ opacity: 0 }, { opacity: 0.9, offset: 0.12 }, { opacity: 0.15, offset: 0.24 }, { opacity: 0.85, offset: 0.4 }, { opacity: 0.3, offset: 0.52 }, { opacity: 0.8 }];
-      anim(run, spotL, on, { ...P.spotLeft, ease: 'linear' });
-      anim(run, lampL, [{ opacity: 0.15 }, { opacity: 1 }], { ...P.spotLeft, ease: 'steps(3)' });
-      anim(run, spotR, on, { ...P.spotRight, ease: 'linear' });
-      anim(run, lampR, [{ opacity: 0.15 }, { opacity: 1 }], { ...P.spotRight, ease: 'steps(3)' });
-      // the camera starts up in the lights, then zooms out and pans down to the card (face down, in the shade)
-      // (the camera scales from the top of the screen: translateY(18%) scale(1.9) shows the lamps above the card; translateY(t) scale(s) puts a point at y on screen at t + s * y)
-      anim(run, camera, [{ transform: 'translateY(18%) scale(1.9)' }, { transform: 'translateY(-4%) scale(1.08)' }], { ...P.panDown, ease: 'cubic-bezier(.45,0,.2,1)' });
-      // flicker: the lights stutter, and each flash catches the card a little more
-      const flick = [{ opacity: 0.8 }, { opacity: 0.1, offset: 0.15 }, { opacity: 0.95, offset: 0.3 }, { opacity: 0.2, offset: 0.45 }, { opacity: 1, offset: 0.62 }, { opacity: 0.35, offset: 0.75 }, { opacity: 1 }];
-      anim(run, spotL, flick, { ...P.flicker, ease: 'linear' });
-      anim(run, spotR, flick, { ...P.flicker, ease: 'linear' });
-      // the shade is a dark layer on each side of the card that fades as the lights catch it (no filter in the 3D card: see the CSS)
-      shades.forEach(sh => anim(run, sh, [{ opacity: 0.82 }, { opacity: 0.3, offset: 0.3 }, { opacity: 0.7, offset: 0.45 }, { opacity: 0 }], { ...P.flicker, ease: 'linear' }));
-      anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], P.flicker);
-      spills.forEach(sp => anim(run, sp, [{ opacity: 0 }, { opacity: 1 }], P.flicker));
-      // the warm edges come once the card has turned: they sit outside the 3D turn, so during it they would outline an empty card (Madden, Dec 26)
-      anim(run, warm, [{ opacity: 0 }, { opacity: 1 }], { at: P.turn.at + P.turn.ms, ms: 600 });
-      // once the lights have settled they breathe a very little, out of step with each other, and the dust drifts
-      const settled = P.flicker.at + P.flicker.ms;
-      cones.forEach((c, i) => { const a = c.animate ? c.animate([{ opacity: 1 }, { opacity: 0.84 }, { opacity: 1 }], { duration: 3400 + i * 700, delay: settled + i * 500, iterations: Infinity, easing: 'ease-in-out' }) : null; if (a) ambient.push(a); });
-      dust.forEach((d, i) => { const a = d.animate ? d.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${(i % 2 ? 1 : -1) * (6 + (i % 4) * 3)}px, ${-10 - (i % 5) * 4}px)` }, { transform: 'translate(0,0)' }], { duration: 5200 + (i % 4) * 900, delay: -(i * 610), iterations: Infinity, easing: 'ease-in-out' }) : null; if (a) ambient.push(a); });
-      // the build-up: the rarity glow swells behind the card, then the beams shoot up just before the turn
-      anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' }, { opacity: 0.55, transform: 'translate(-50%,-50%) scale(.8)', offset: 0.6 }, { opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' }], { at: P.flicker.at + 150, ms: P.turn.at - P.flicker.at, ease: 'ease-in' });
-      beams.forEach((b, i) => anim(run, b, [{ opacity: 0, transform: `rotate(${b.dataset.deg}deg) scaleY(0)` }, { opacity: 0.85, transform: `rotate(${b.dataset.deg}deg) scaleY(1)`, offset: 0.35 }, { opacity: 0, transform: `rotate(${b.dataset.deg}deg) scaleY(1)` }], { at: P.turn.at - 260 + Math.abs(i - 2) * 45, ms: 1100, ease: 'cubic-bezier(.2,.9,.3,1)' }));
-      anim(run, glow, [{ opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1.15)' }], { at: P.turn.at + P.turn.ms, ms: 900, ease: 'ease-out' });
-      // the turn, with a lift; the face shows at the halfway point, where the sparks and the rays go off
-      anim(run, flip, [{ transform: 'rotateY(0) translateZ(0) scale(1)' }, { transform: 'rotateY(100deg) translateZ(60px) scale(1.12)', offset: 0.55 }, { transform: 'rotateY(180deg) translateZ(0) scale(1)' }], { ...P.turn, ease: 'cubic-bezier(.5,0,.25,1.25)' });
-      const half = P.turn.at + P.turn.ms * 0.5;
-      anim(run, rays, [{ opacity: 0, transform: 'translate(-50%,-50%) rotate(0deg)' }, { opacity: 1, offset: 0.2 }, { opacity: 0, transform: 'translate(-50%,-50%) rotate(40deg)' }], { at: half, ms: 1500, ease: 'ease-out' });
-      sparks.forEach((s, i) => {
-        const a = (i / sparks.length) * Math.PI * 2, d = w * (0.75 + (i % 3) * 0.22);
-        anim(run, s, [{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.3)` }], { at: half + (i % 4) * 25, ms: 700, ease: 'cubic-bezier(.1,.7,.3,1)' });
-      });
-      // a quick close-up on the picture, then a fast zoom out to the whole card
-      // Three close-ups, each a pan from left to right across one part of the card. aim(fx, fy, s): the camera transform that puts the point
-      // fx, fy of the card (0..1 across and down it) in the middle of the screen at scale s (it scales from the top middle of the screen).
-      const aim = (fx, fy, sc) => {
-        const px = cardBox.x + fx * cardBox.w, py = cardBox.y + fy * cardBox.h;
-        return `translate(${((-sc * (px - 0.5)) * 100).toFixed(1)}%, ${((0.5 - sc * py) * 100).toFixed(1)}%) scale(${sc})`;
-      };
-      // The bottom one is the strip panel's sticker pads, the way the large card's peel showcase shows them (Madden, Dec 26: "mimic the
-      // bottom ... we already use on large preview sticker peel", view/cardPeel.js SHOTS): in on the left pad with a slow push and drift,
-      // then a smooth glide across to the right pad, each with a soft light running across the printed panel, kept inside it.
-      // GLIDE: the share of panBottom spent moving from the left pad to the right one (the middle of the step).
-      const strip = 921.5 / ART.h, PEEL = [{ x: 235 / 750, z: 3.1, sweep: [164, 492] }, { x: 596 / 750, z: 3.6, sweep: [510, 668] }];
-      const GLIDE = 0.2, pad = (sh, from, to) => [[from, sh.x, strip, sh.z], [to, sh.x + 14 / 750, strip, sh.z * 1.07]];
-      const SOFT = 'cubic-bezier(.42,0,.28,1)';   // a long, gentle ease in and out for every close-up
-      const pans = [
-        [P.panLogo, [[0, 0.22, 0.09, 3.4], [1, 0.78, 0.09, 3.4]]],
-        [P.panBottom, [...pad(PEEL[0], 0, 0.5 - GLIDE / 2), ...pad(PEEL[1], 0.5 + GLIDE / 2, 1)]],
-        [P.panPicture, [[0, 0.22, 0.42, 2.9], [1, 0.78, 0.42, 2.9]]],
-      ];   // [step, [[when, across, down, zoom], ...]]
-      pans.forEach(([step, path], i) => {
-        // each segment eases on its own (a keyframe's easing runs to the next keyframe), so the pads push gently and the glide is smooth
-        anim(run, camera, path.map(([offset, fx, fy, sc]) => ({ offset, transform: aim(fx, fy, sc), easing: SOFT })), { ...step, ease: 'linear' });
-        anim(run, lines, [{ opacity: 0 }, { opacity: 0.22, offset: 0.3 }, { opacity: 0.08 }], { ...step, ease: 'ease-in-out' });   // faint speed lines
-        // the bloom: soft light that rises just before the cut and lifts slowly after it, in place of a hard white flash
-        anim(run, flash, [{ opacity: 0 }, { opacity: i ? 0.5 : 0.6, offset: 2 / 7 }, { opacity: 0 }], { at: step.at - BLOOM, ms: BLOOM * 3.5, ease: 'ease-in-out' });
-      });
-      const glideAt = P.panBottom.ms * (0.5 - GLIDE / 2), padMs = P.panBottom.ms * (0.5 - GLIDE / 2);
-      PEEL.forEach((sh, k) => {   // each pad's light: across its part of the panel while the camera rests on that pad, brighter on the second
-        const [x0, x1] = sh.sweep, peak = k ? 0.7 : 0.5;
-        anim(run, scan.firstChild, [{ left: `${(x0 / 750) * 100}%`, opacity: 0 }, { opacity: peak, offset: 0.5 }, { left: `${((x1 - 44) / 750) * 100}%`, opacity: 0 }], { at: P.panBottom.at + k * (P.panBottom.ms - padMs), ms: k ? padMs : glideAt, ease: 'ease-in-out' });
-      });
-      anim(run, lines, [{ opacity: 0.25 }, { opacity: 0 }], { at: P.zoomOut.at, ms: 360, ease: 'ease-out' });
-      anim(run, camera, [{ transform: aim(0.78, 0.42, 2.9) }, { transform: 'translateY(-4%) scale(1.08)' }], { ...P.zoomOut, ease: 'cubic-bezier(.3,.7,.2,1.06)' });
-      // refocus: the face comes back from a blur, like a lens pulling sharp (the blur is on the picture, never on the turning card)
-      anim(run, face, [{ filter: 'blur(7px)' }, { filter: 'blur(7px)', offset: 0.3 }, { filter: 'blur(1.5px)', offset: 0.7 }, { filter: 'blur(0)' }], { at: P.zoomOut.at, ms: 620, ease: 'ease-out' });
-      anim(run, holo.firstChild, [{ left: '-60%' }, { left: '130%' }], { at: P.zoomOut.at + 150, ms: 900, ease: 'ease-in-out' });
-      anim(run, nameEl, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { at: P.zoomOut.at + 150, ms: 300 });
-      if (tiles) {
-        anim(run, tiles, [{ opacity: 0, transform: 'rotateX(90deg)' }, { opacity: 1, transform: 'none' }], { at: P.zoomOut.at + 200, ms: 190 });
-        [...tiles.children].forEach((t, i) => anim(run, t, [{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0)' }], { at: P.zoomOut.at + 380 + i * 60, ms: 170 }));
+    let ended = false, started = false, timer = null, hint = null, flat = false;
+
+    /** After the turn the card is drawn flat, its face simply showing: the same picture, but no 3D layers for the close-ups to zoom. */
+    function flatten() {
+      if (flat || reduced) return; flat = true;
+      // the turn's animations stop and leave the list, so toEnd's finish() can't bring the turn back (which drew the face mirrored)
+      for (let i = run.length - 1; i >= 0; i--) {
+        const a = run[i], t = a && a.effect && a.effect.target;
+        if (t === flip || t === faceSide || t === backSide) { try { a.cancel(); } catch (e) { /* gone */ } run.splice(i, 1); }
       }
-      if (hint) anim(run, hint, [{ opacity: 0.7 }, { opacity: 0.7 }, { opacity: 0 }], { at: 0, ms: P.end.at });
+      flip.style.transformStyle = 'flat'; flip.style.transform = 'none';
+      faceSide.style.transform = 'none'; faceSide.style.visibility = 'visible'; backSide.style.display = 'none';
+    }
+
+    function begin() {
+      if (started) return; started = true;
+      hint = reduced ? null : el('div', 'gr-skip', stage, GB.say ? GB.say('Tap to skip') : 'Tap to skip');
+      if (reduced) {
+        anim(run, spotL, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
+        anim(run, spotR, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
+        flip.style.transformStyle = 'flat';   // no turn here: the face simply fades in over the back
+        faceSide.style.transform = 'none'; faceSide.style.opacity = '0'; faceSide.style.visibility = 'visible';
+        anim(run, faceSide, [{ opacity: 0 }, { opacity: 1 }], CALM.face);
+        anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], CALM.lights);
+        anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1)' }], CALM.face);
+        spills.forEach(sp => anim(run, sp, [{ opacity: 0 }, { opacity: 1 }], CALM.lights));
+        anim(run, warm, [{ opacity: 0 }, { opacity: 1 }], CALM.face);
+      } else {
+        const on = [{ opacity: 0 }, { opacity: 0.9, offset: 0.12 }, { opacity: 0.15, offset: 0.24 }, { opacity: 0.85, offset: 0.4 }, { opacity: 0.3, offset: 0.52 }, { opacity: 0.8 }];
+        anim(run, spotL, on, { ...P.spotLeft, ease: 'linear' });
+        anim(run, lampL, [{ opacity: 0.15 }, { opacity: 1 }], { ...P.spotLeft, ease: 'steps(3)' });
+        anim(run, spotR, on, { ...P.spotRight, ease: 'linear' });
+        anim(run, lampR, [{ opacity: 0.15 }, { opacity: 1 }], { ...P.spotRight, ease: 'steps(3)' });
+        // the camera starts up in the lights, then zooms out and pans down to the card (face down, in the shade)
+        // (the camera scales from the top of the screen: translateY(18%) scale(1.9) shows the lamps above the card)
+        anim(run, camera, [{ transform: 'translateY(18%) scale(1.9)' }, { transform: camAt(CAM_REST) }], { ...P.panDown, ease: 'cubic-bezier(.45,0,.2,1)' });
+        // flicker: the lights stutter, and each flash catches the card a little more
+        const flick = [{ opacity: 0.8 }, { opacity: 0.1, offset: 0.15 }, { opacity: 0.95, offset: 0.3 }, { opacity: 0.2, offset: 0.45 }, { opacity: 1, offset: 0.62 }, { opacity: 0.35, offset: 0.75 }, { opacity: 1 }];
+        anim(run, spotL, flick, { ...P.flicker, ease: 'linear' });
+        anim(run, spotR, flick, { ...P.flicker, ease: 'linear' });
+        // the shade is a dark layer on each side of the card that fades as the lights catch it (no filter in the 3D card: see the CSS)
+        shades.forEach(sh => anim(run, sh, [{ opacity: 0.82 }, { opacity: 0.3, offset: 0.3 }, { opacity: 0.7, offset: 0.45 }, { opacity: 0 }], { ...P.flicker, ease: 'linear' }));
+        anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], P.flicker);
+        spills.forEach(sp => anim(run, sp, [{ opacity: 0 }, { opacity: 1 }], P.flicker));
+        // the warm edges come once the card has turned: they sit outside the 3D turn, so during it they would outline an empty card (Madden, Dec 26)
+        anim(run, warm, [{ opacity: 0 }, { opacity: 1 }], { at: P.turn.at + P.turn.ms, ms: 600 });
+        // once the lights have settled they breathe a very little, out of step with each other, and the dust drifts
+        const settled = P.flicker.at + P.flicker.ms;
+        beamCanvases.forEach((c, i) => { const a = c.animate ? c.animate([{ opacity: 1 }, { opacity: 0.84 }, { opacity: 1 }], { duration: 3400 + i * 700, delay: settled + i * 500, iterations: Infinity, easing: 'ease-in-out' }) : null; if (a) ambient.push(a); });
+        dust.forEach((d, i) => { const a = d.animate ? d.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${(i % 2 ? 1 : -1) * (6 + (i % 4) * 3)}px, ${-10 - (i % 5) * 4}px)` }, { transform: 'translate(0,0)' }], { duration: 5200 + (i % 4) * 900, delay: -(i * 610), iterations: Infinity, easing: 'ease-in-out' }) : null; if (a) ambient.push(a); });
+        // the build-up: the rarity glow swells behind the card, then the beams shoot up just before the turn
+        anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' }, { opacity: 0.55, transform: 'translate(-50%,-50%) scale(.8)', offset: 0.6 }, { opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' }], { at: P.flicker.at + 150, ms: P.turn.at - P.flicker.at, ease: 'ease-in' });
+        beams.forEach((b, i) => anim(run, b, [{ opacity: 0, transform: `rotate(${b.dataset.deg}deg) scaleY(0)` }, { opacity: 0.85, transform: `rotate(${b.dataset.deg}deg) scaleY(1)`, offset: 0.35 }, { opacity: 0, transform: `rotate(${b.dataset.deg}deg) scaleY(1)` }], { at: P.turn.at - 260 + Math.abs(i - 2) * 45, ms: 1100, ease: 'cubic-bezier(.2,.9,.3,1)' }));
+        anim(run, glow, [{ opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1.15)' }], { at: P.turn.at + P.turn.ms, ms: 900, ease: 'ease-out' });
+        // the turn, with a lift; the face shows at the halfway point, where the sparks and the rays go off. Once it has turned the card goes
+        // flat (flatten), so the close-ups zoom a plain picture and not a 3D one.
+        const turn = anim(run, flip, [{ transform: 'rotateY(0) translateZ(0) scale(1)' }, { transform: 'rotateY(100deg) translateZ(60px) scale(1.12)', offset: 0.55 }, { transform: 'rotateY(180deg) translateZ(0) scale(1)' }], { ...P.turn, ease: 'cubic-bezier(.5,0,.25,1.25)' });
+        // which side shows: the back until the card is edge on, then the face (the same easing as the turn, and edge on at 49.5% of it)
+        const edge = 0.495, side = show => [{ visibility: show[0] }, { visibility: show[0], offset: edge }, { visibility: show[1], offset: Math.min(1, edge + 0.0005) }, { visibility: show[1] }];
+        anim(run, backSide, side(['visible', 'hidden']), { ...P.turn, ease: 'cubic-bezier(.5,0,.25,1.25)' });
+        anim(run, faceSide, side(['hidden', 'visible']), { ...P.turn, ease: 'cubic-bezier(.5,0,.25,1.25)' });
+        if (turn && turn.finished) turn.finished.then(flatten, () => {});
+        const half = P.turn.at + P.turn.ms * 0.5;
+        anim(run, rays, [{ opacity: 0, transform: 'translate(-50%,-50%) rotate(0deg)' }, { opacity: 1, offset: 0.2 }, { opacity: 0, transform: 'translate(-50%,-50%) rotate(40deg)' }], { at: half, ms: 1500, ease: 'ease-out' });
+        sparks.forEach((s, i) => {
+          const a = (i / sparks.length) * Math.PI * 2, d = w * (0.75 + (i % 3) * 0.22);
+          anim(run, s, [{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.3)` }], { at: half + (i % 4) * 25, ms: 700, ease: 'cubic-bezier(.1,.7,.3,1)' });
+        });
+        // Three close-ups, each a pan from left to right across one part of the card, then a fast zoom out. The lens zooms the card while the
+        // camera rests (aim below); zooms are the same as the first version's camera ones, measured against the unscaled screen.
+        const aim = (fx, fy, sc) => lensAim(box, view, fx, fy, sc);
+        // The bottom one is the strip panel's sticker pads, the way the large card's peel showcase shows them (Madden, Dec 26: "mimic the
+        // bottom ... we already use on large preview sticker peel", view/cardPeel.js SHOTS): in on the left pad with a slow push and drift,
+        // then a smooth glide across to the right pad, each with a soft light running across the printed panel, kept inside it.
+        // GLIDE: the share of panBottom spent moving from the left pad to the right one (the middle of the step).
+        const strip = 921.5 / ART.h, PEEL = [{ x: 235 / 750, z: 3.1, sweep: [164, 492] }, { x: 596 / 750, z: 3.6, sweep: [510, 668] }];
+        const GLIDE = 0.2, pad = (sh, from, to) => [[from, sh.x, strip, sh.z], [to, sh.x + 14 / 750, strip, sh.z * 1.07]];
+        const SOFT = 'cubic-bezier(.42,0,.28,1)';   // a long, gentle ease in and out for every close-up
+        const pans = [
+          [P.panLogo, [[0, 0.22, 0.09, 3.4], [1, 0.78, 0.09, 3.4]]],
+          [P.panBottom, [...pad(PEEL[0], 0, 0.5 - GLIDE / 2), ...pad(PEEL[1], 0.5 + GLIDE / 2, 1)]],
+          [P.panPicture, [[0, 0.22, 0.42, 2.9], [1, 0.78, 0.42, 2.9]]],
+        ];   // [step, [[when, across, down, zoom], ...]]
+        pans.forEach(([step, path], i) => {
+          // each segment eases on its own (a keyframe's easing runs to the next keyframe), so the pads push gently and the glide is smooth
+          anim(run, lens, path.map(([offset, fx, fy, sc]) => ({ offset, transform: aim(fx, fy, sc), easing: SOFT })), { ...step, ease: 'linear' });
+          anim(run, lines, [{ opacity: 0 }, { opacity: 0.22, offset: 0.3 }, { opacity: 0.08 }], { ...step, ease: 'ease-in-out' });   // faint speed lines
+          // the bloom: soft light that rises just before the cut and lifts slowly after it, in place of a hard white flash
+          anim(run, flash, [{ opacity: 0 }, { opacity: i ? 0.5 : 0.6, offset: 2 / 7 }, { opacity: 0 }], { at: step.at - BLOOM, ms: BLOOM * 3.5, ease: 'ease-in-out' });
+        });
+        // the warm edges and the glow stay at the card's resting size, so they step out of sight while the card is zoomed, and come back with the zoom out
+        anim(run, warm, [{ opacity: 1 }, { opacity: 0 }], { at: P.panLogo.at - BLOOM, ms: BLOOM, ease: 'linear' });
+        anim(run, warm, [{ opacity: 0 }, { opacity: 1 }], { at: P.zoomOut.at + 200, ms: 400 });
+        anim(run, glow, [{ opacity: 0.35, transform: 'translate(-50%,-50%) scale(1.15)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.15)' }], { at: P.panLogo.at - BLOOM, ms: BLOOM, ease: 'linear' });
+        anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(1.15)' }, { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1.15)' }], { at: P.zoomOut.at + 200, ms: 400 });
+        const glideAt = P.panBottom.ms * (0.5 - GLIDE / 2), padMs = P.panBottom.ms * (0.5 - GLIDE / 2);
+        PEEL.forEach((sh, k) => {   // each pad's light: across its part of the panel while the camera rests on that pad, brighter on the second
+          const [x0, x1] = sh.sweep, peak = k ? 0.7 : 0.5;
+          anim(run, scan.firstChild, [{ left: `${(x0 / 750) * 100}%`, opacity: 0 }, { opacity: peak, offset: 0.5 }, { left: `${((x1 - 44) / 750) * 100}%`, opacity: 0 }], { at: P.panBottom.at + k * (P.panBottom.ms - padMs), ms: k ? padMs : glideAt, ease: 'ease-in-out' });
+        });
+        anim(run, lines, [{ opacity: 0.25 }, { opacity: 0 }], { at: P.zoomOut.at, ms: 360, ease: 'ease-out' });
+        anim(run, lens, [{ transform: aim(0.78, 0.42, 2.9) }, { transform: 'translate(0px, 0px) scale(1)' }], { ...P.zoomOut, ease: 'cubic-bezier(.3,.7,.2,1.06)' });
+        // refocus: the face comes back from a blur, like a lens pulling sharp (the blur is on the picture, never on the turning card)
+        anim(run, face, [{ filter: 'blur(7px)' }, { filter: 'blur(7px)', offset: 0.3 }, { filter: 'blur(1.5px)', offset: 0.7 }, { filter: 'blur(0)' }], { at: P.zoomOut.at, ms: 620, ease: 'ease-out' });
+        anim(run, holo.firstChild, [{ left: '-60%' }, { left: '130%' }], { at: P.zoomOut.at + 150, ms: 900, ease: 'ease-in-out' });
+        anim(run, nameEl, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { at: P.zoomOut.at + 150, ms: 300 });
+        if (tiles) {
+          anim(run, tiles, [{ opacity: 0, transform: 'rotateX(90deg)' }, { opacity: 1, transform: 'none' }], { at: P.zoomOut.at + 200, ms: 190 });
+          [...tiles.children].forEach((t, i) => anim(run, t, [{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0)' }], { at: P.zoomOut.at + 380 + i * 60, ms: 170 }));
+        }
+        if (hint) anim(run, hint, [{ opacity: 0.7 }, { opacity: 0.7 }, { opacity: 0 }], { at: 0, ms: P.end.at });
+      }
+      timer = setTimeout(toEnd, reduced ? CALM.end.at : P.end.at);
+      // the effects timed to PLAN and the voice clip; any tap also unlocks the phone's audio
+      if (GB.GiftRevealSound) audio = GB.GiftRevealSound.start({ plan: P, rarity: o.rarity, isNew: !!o.isNew, reduced, voice: o.voice, settings: o.settings, sound: sfx, own: !o.sound });
+      // A tap skips to the end, but only a tap that starts on the reveal itself (build 128). An iPhone sends the click of the tap that opened
+      // the gift a moment later, after the reveal is already on top, with its press on the game underneath; Android sends it at once. That
+      // late click used to count as a skip, so on iPhone the reveal jumped straight to its end with no pans (Tokin, Dec 29: "no pan" on
+      // iPhone Safari with Motion effects on and Reduce Motion off). Now a click skips only after a press on the stage, after the start.
+      const since = Date.now();
+      let pressed = false;
+      stage.addEventListener('pointerdown', () => { audio.unlock && audio.unlock(); if (Date.now() - since > SKIP_GUARD_MS) pressed = true; });
+      setTimeout(() => stage.addEventListener('click', e => { if (pressed && !ended && !btns.contains(e.target)) { clearTimeout(timer); audio.skip(); toEnd(); } }), 0);
+      tilt.start();
     }
 
     // the end: a push in on the card and the message, with the buttons (also where a skip lands)
     function toEnd() {
       if (ended) return; ended = true;
+      tilt.stop();
       run.forEach(a => { try { a.finish(); } catch (e) { /* already done */ } });
+      flatten();
       const E = reduced ? { at: 0, ms: CALM.end.ms } : { at: 0, ms: P.end.ms };
-      if (!reduced) anim(endRun, camera, [{ transform: 'translateY(-4%) scale(1.08)' }, { transform: 'translateY(0) scale(1)' }], { ...E, ease: 'cubic-bezier(.2,.8,.2,1)' });
+      if (!reduced) anim(endRun, camera, [{ transform: camAt(CAM_REST) }, { transform: 'translateY(0) scale(1)' }], { ...E, ease: 'cubic-bezier(.2,.8,.2,1)' });
       if (reduced) { anim(endRun, nameEl, [{ opacity: 0 }, { opacity: 1 }], E); if (tiles) anim(endRun, tiles, [{ opacity: 0 }, { opacity: 1 }], E); }
       [head, msg, btns].forEach((x, i) => anim(endRun, x, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { at: reduced ? 0 : 120 * i, ms: E.ms }));
       // the peel hint (it shows lifted, without moving, when motion is off)
       if (peelSet && reduced) peelLayers(peelSet, PEEL_HINT.lift * 0.7);
       if (peelSet && !reduced) peelHint(peelSet, endRun, E.ms + 300);
       if (hint) hint.remove();
-      setTimeout(() => { try { collect.focus({ preventScroll: true }); } catch (e) { /* no focus */ } }, E.ms);
+      // Once the end has played, its words and buttons are set for good in the page itself, whatever the phone did with the animations
+      // (Madden, Dec 29: "The final button selection doesn't always show"). Without the animations at all they show at once.
+      const settle = () => {
+        [head, nameEl, msg, btns].concat(tiles ? [tiles] : []).forEach(x => { x.style.opacity = '1'; x.style.transform = 'none'; });
+        if (tiles) [...tiles.children].forEach(t => { t.style.transform = 'none'; });
+        camera.style.transform = 'none'; lens.style.transform = 'none';
+        try { collect.focus({ preventScroll: true }); } catch (e) { /* no focus */ }
+      };
+      if (typeof camera.animate !== 'function') settle(); else setTimeout(settle, E.ms + 360);
     }
-    const lastAt = reduced ? CALM.end.at : P.end.at;
-    const timer = setTimeout(toEnd, lastAt);
-    // sound (src/giftRevealSound.js): the effects timed to PLAN and the voice clip; any tap also unlocks the phone's audio
-    const audio = GB.GiftRevealSound ? GB.GiftRevealSound.start({ plan: P, rarity: o.rarity, isNew: !!o.isNew, reduced, voice: o.voice, settings: o.settings, sound: o.sound })
-      : { skip() {}, collect() {}, close() {}, unlock() {} };
-    stage.addEventListener('pointerdown', () => audio.unlock && audio.unlock());
-    stage.addEventListener('click', e => { if (!ended && !btns.contains(e.target)) { clearTimeout(timer); audio.skip(); toEnd(); } });
+
+    // ---- start: at once when the phone already lets sound play (or there is none), else after one tap on "Open" ----
+    const gate = needsTap(sfx, o.settings) ? (() => {
+      const g = el('div', 'gr-gate', stage);
+      el('b', null, g, o.title || 'A GIFT FOR YOU'); el('span', null, g, o.from || 'From Giddy\u2019s');
+      const b = el('button', null, g, o.open || 'TAP TO OPEN'); b.type = 'button';
+      return { g, b };
+    })() : null;
+    if (gate) {
+      const go = e => {
+        if (e) { e.stopPropagation(); if (e.preventDefault) e.preventDefault(); }
+        try { if (sfx) sfx.unlock(); } catch (err) { /* no sound */ }   // inside the tap: the phone lets the sound start now
+        tilt.ask();   // inside the same tap: an iPhone only lets a page read its motion after the player taps
+        gate.g.remove(); begin();
+      };
+      gate.g.addEventListener('click', go, { once: true });
+      setTimeout(() => { try { gate.b.focus({ preventScroll: true }); } catch (e) { /* no focus */ } }, 0);
+    } else begin();
+
+    // the game underneath is hidden by the stage: hold it while the reveal shows, so the phone draws one thing at a time
+    try { if (o.hold && o.hold.pause) o.hold.pause(); } catch (e) { /* the game carries on */ }
 
     return new Promise(resolve => {
       const done = yes => {
         clearTimeout(timer);
         const fade = stage.animate ? stage.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }) : null;
         audio.close();
-        const gone = () => { ambient.forEach(a => a.cancel()); stage.remove(); resolve(yes); };
+        if (audio === quiet && sfx && !o.sound && sfx.destroy) setTimeout(() => { try { sfx.destroy(); } catch (e) { /* gone */ } }, 0);
+        const gone = () => {
+          tilt.stop();
+          ambient.forEach(a => a.cancel()); stage.remove();
+          try { if (o.hold && o.hold.resume) o.hold.resume(); } catch (e) { /* nothing to wake */ }
+          resolve(yes);
+        };
         if (fade && fade.finished) fade.finished.then(gone, gone); else gone();
         doc.removeEventListener('keydown', key);
       };
-      const key = e => { if (e.key === 'Escape') { if (!ended) { audio.skip(); toEnd(); } else done(false); } };
+      const key = e => {
+        if (e.key !== 'Escape') return;
+        if (!started) { done(false); return; }   // closing before it opened: the gift waits, as LATER
+        if (!ended) { audio.skip(); toEnd(); } else done(false);
+      };
       doc.addEventListener('keydown', key);
       collect.addEventListener('click', e => { e.stopPropagation(); if (ended) { audio.collect(); done(true); } });
       later.addEventListener('click', e => { e.stopPropagation(); if (ended) done(false); });
     });
   }
 
-  GB.GiftReveal = { show, PLAN, CALM, GLOW, PEEL_HINT, peelShapes };
+  GB.GiftReveal = { show, PLAN, CALM, GLOW, PEEL_HINT, peelShapes, lensAim, fitWidth, needsTap, CAM_REST, TILT, SKIP_GUARD_MS };
 })(globalThis.GBlinko = globalThis.GBlinko || {});

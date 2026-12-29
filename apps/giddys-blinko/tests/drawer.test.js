@@ -874,12 +874,13 @@ test('gathering the corner cards: a swap goes at the same moment, a card never s
   assert.ok(lateCommon >= Math.min(...byKind('common').map(m => m[3])));
 });
 
-test('the rarity table is the one source: every card has a row, the old names are filled in from it, and the colours are white, pearl and gold', () => {
+test('the rarity table is the one source: every card has a row, the old names are filled in from it, the words are silver, green, blue, purple and gold like the emote cards, and the frames stay white, pearl and gold', () => {
   const c = GB.CONFIG.card;
   assert.deepEqual(c.rarityOrder, ['common', 'uncommon', 'rare', 'epic', 'legendary']);   // epic and legendary (build 111) are used only by the emote cards' looks-only page
   GB.CONFIG.card.kinds.forEach(k => assert.ok(c.rarities[k.rarity], `${k.id} has a rarity row`));
   assert.ok(GB.CONFIG.card.kinds.every(k => ['common', 'uncommon', 'rare'].includes(k.rarity)), 'chests still drop only the three original rarities');
-  assert.equal(c.rarity.common.pts, '#ffffff');
+  assert.deepEqual(c.rarityOrder.map(r => c.rarity[r].pts), ['#d9dce6', '#82de96', '#78beff', '#c08cff', '#ffcd5a'], 'word colours (Madden, Dec 29)');
+  assert.deepEqual(c.emotes.colors, Object.fromEntries(c.rarityOrder.map(r => [r, c.rarity[r].pts])), 'the emote tiles read the same colours');
   assert.equal(c.frame.uncommon.color, 0xc4dcf5);
   assert.equal(c.frame.rare.color, 0xf5c542);
   assert.equal(GB.CONFIG.showcase.suspenseMs.rare, c.rarities.rare.suspenseMs);

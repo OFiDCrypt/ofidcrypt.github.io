@@ -1461,7 +1461,7 @@ test('card collection pages: one per collection, in order, every card on exactly
   scene.cardBook.hide();
 });
 
-test('a looks-only page loads its pictures only when opened, shows the card backs first, then fades the faces in', () => {
+test('a looks-only page loads its pictures when it or a page beside it opens, shows a blank face (never the back) until then, then fades the faces in', () => {
   const { scene } = setup();
   const book = scene.cardBook;
   assert.ok(!(scene.loadedPaths || []).some(p => /cards\/small\/(emotes|boosts)\//.test(p)), 'nothing of theirs loads at start');
@@ -1470,7 +1470,12 @@ test('a looks-only page loads its pictures only when opened, shows the card back
   const before = mock.created.length;
   book.show(scene.theme, {}, {});
   const loaded = (scene.loadedPaths || []).filter(p => /cards\/small\/emotes\//.test(p));
-  assert.deepEqual(loaded, ['0019', '0020', '0021', '0022', '0023', '0024'].map(n => `assets/cards/small/emotes/em-${n}.webp`), 'just this page\'s six');
+  const want = n => `assets/cards/small/emotes/em-${String(n).padStart(4, '0')}.webp`;
+  ['0019', '0020', '0021', '0022', '0023', '0024'].forEach(n => assert.ok(loaded.includes(want(n)), 'this page\'s card ' + n));
+  // and the pages either side, ahead of the next swipe (Madden, Dec 29: the cards appeared face down, then flipped up)
+  assert.deepEqual([...new Set(loaded)].sort(), Array.from({ length: 18 }, (_, i) => want(13 + i)), 'pages 3, 4 and 5, nothing else');
+  const backs = mock.created.slice(before).filter(o => typeof o.key === 'string' && /cardback|originals-back/i.test(o.key));
+  assert.equal(backs.length, 0, 'no card back on a looks-only page');
   assert.ok(book.strips.length >= 6, 'every face gets its holo light pass');
   book.hide();
 });
