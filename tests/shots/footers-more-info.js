@@ -16,7 +16,7 @@ async function page(browser, w, url, api) {
   if (api) await p.route('**/api/more-info', (r) => r.fulfill({ status: api.status, contentType: 'application/json', body: JSON.stringify(api.body) }));
   await p.goto(url, { waitUntil: 'load' }); await wait(1200);
   // Show every .reveal block at once, so pictures don't catch a block mid-fade
-  await p.addStyleTag({ content: '.reveal { opacity: 1 !important; transform: none !important; transition: none !important; }' });
+  await p.addStyleTag({ content: '.reveal { opacity: 1 !important; transform: none !important; transition: none !important; } header.header { position: static !important; }' });   // the bar that sticks to the top would cover part of a block's picture
   return { ctx, p };
 }
 
