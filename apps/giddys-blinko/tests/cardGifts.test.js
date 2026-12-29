@@ -251,3 +251,8 @@ test('iPhone lens glide (build 129): frame by frame it lands where the Web Anima
   const css = R.lensAim(box, view, 0.22, 0.09, 3.4).match(/translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([\d.]+)\)/).slice(1).map(Number);
   assert.ok(Math.abs(css[0] - a.tx) < 0.1 && Math.abs(css[1] - a.ty) < 0.1 && Math.abs(css[2] - a.L) < 0.001);
 });
+
+test('the reveal never asks an iPhone for its motion (Madden, Dec 29: no "motion and orientation" pop-up); the card only sways', () => {
+  const src = fs.readFileSync(path.join(root, 'src/giftReveal.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  assert.doesNotMatch(src, /requestPermission\s*\(/);
+});

@@ -139,9 +139,9 @@
   const SKIP_GUARD_MS = 250;
 
   // ---- tilt with the phone (build 128; Tokin, Dec 29, iPhone Safari: "no pan/tilt"; asked for motion that follows the phone) ----
-  // iPhone and iPad only. The card leans a little (up to TILT.max degrees) as the phone is tilted, round its own middle, so it stays
-  // centred. An iPhone only gives a page the phone's motion after a tap and a yes: ask() is called inside the "Tap to open" tap. With no
-  // yes (or no tap to ask in), the card sways gently by itself instead. Nothing else moves, and the camera's pans are untouched.
+  // iPhone and iPad only. The card sways gently by itself (up to TILT.sway degrees), round its own middle, so it stays centred.
+  // It no longer asks for the phone's motion (Madden, Dec 29: the "motion and orientation" pop-up "was a misunderstanding of
+  // what we wanted"; the close-ups glide without it). ask() is kept so a later build can turn motion back on in one place, but does nothing.
   const TILT = Object.freeze({ max: 6, sway: 2.2, swayMs: 5200, ease: 0.12 });
   function Tilt(el, on) {
     let raf = 0, live = false, base = null, want = { x: 0, y: 0 }, now = { x: 0, y: 0 }, t0 = 0, listening = false;
@@ -162,15 +162,9 @@
       raf = globalThis.requestAnimationFrame(frame);
     }
     return {
-      /** Inside a tap: ask the iPhone for its motion (it asks the player once); with no ask needed, just listen. */
-      ask() {
-        if (!on) return;
-        const D = globalThis.DeviceOrientationEvent;
-        try {
-          if (D && typeof D.requestPermission === 'function') D.requestPermission().then(r => { if (r === 'granted') listen(); }, () => { /* refused: it sways */ });
-          else if (D) listen();
-        } catch (e) { /* not in a tap after all: it sways */ }
-      },
+      /** Motion is off (no iPhone pop-up): the card only sways. To bring motion back: ask DeviceOrientationEvent.requestPermission()
+       *  inside the tap and call listen() on 'granted'. */
+      ask() { /* nothing: sway only */ },
       start() {
         if (!on || live || typeof globalThis.requestAnimationFrame !== 'function') return;
         live = true; el.style.transformOrigin = '50% 50%';

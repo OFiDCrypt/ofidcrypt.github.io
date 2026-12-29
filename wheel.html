@@ -21,16 +21,6 @@
     .wh-hero { text-align: center; display: grid; gap: 8px; justify-items: center; }
     .wh-hero h1 { font-size: clamp(32px, 7vw, 50px); }
     .wh-hero p { color: var(--ink-soft); max-width: 440px; }
-    .wh-stage { display: grid; grid-template-columns: minmax(0, 1fr) 78px; gap: 12px; align-items: center; margin-top: 12px; opacity: 0; transition: opacity .4s ease; }
-    .wh-stage.is-in { opacity: 1; }
-    .wh-reel { display: grid; gap: 8px; justify-items: stretch; text-align: center; font-size: 12px; font-weight: 600; color: var(--ink-muted); }
-    .wh-result { min-height: 64px; text-align: center; display: grid; gap: 2px; align-content: center; margin-top: 14px; }
-    .wh-result strong { font-size: 20px; }
-    .wh-result p { color: var(--ink-soft); font-size: 15px; }
-    .wh-tag { color: var(--accent); font-weight: 700; font-size: 13px; }
-    .wh-actions { display: grid; gap: 8px; justify-items: center; margin-top: 4px; }
-    .wh-actions .btn { width: 100%; max-width: 340px; }
-    .wh-hint { color: var(--ink-muted); font-size: 14px; text-align: center; }
     .wh-signin, .wh-info { --lq-bg: transparent; --lq-card: var(--surface); --lq-fg: var(--ink); --lq-muted: var(--ink-muted); --lq-accent: var(--brand); --lq-line: var(--line); --lq-font: var(--font); }
     .wh-signin { padding: 0; scroll-margin: 90px 0; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .32s ease, opacity .32s ease; }
     .wh-signin > * { overflow: hidden; }
@@ -49,12 +39,12 @@
     @media (min-width: 900px) {
       .wh { width: min(1080px, 100% - 48px); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px 48px; padding-block: 44px; align-items: start; }
       .wh-hero { text-align: left; justify-items: start; }
-      .wh-stage, .wh-result, .wh-actions { max-width: 520px; }
-      .wh-stage { grid-template-columns: minmax(0, 1fr) 112px; gap: 26px; }
+      .wh-game { max-width: 520px; }
       .wh-play { grid-row: 1 / span 3; }
       .wh-odds { grid-column: 1 / -1; }
     }
-    @media (prefers-reduced-motion: reduce) { .wh-stage, .wh-signin { transition: none; } }
+    .wh-game { margin-top: 12px; }
+    @media (prefers-reduced-motion: reduce) { .wh-signin { transition: none; } }
   </style>
 </head>
 <body>
@@ -94,15 +84,7 @@
         <h1 id="wheel-title">Daily Wheel</h1>
         <p>Spin once a day for Giddy's points. Free to play, nothing to buy.</p>
       </div>
-      <div class="wh-stage" id="wheel-stage">
-        <div id="wheel"></div>
-        <div class="wh-reel"><div id="reel"></div><span>Multiplier</span></div>
-      </div>
-      <div class="wh-result" id="wheel-result" aria-live="polite"></div>
-      <div class="wh-actions">
-        <button class="btn btn-primary btn-lg" id="wheel-go" type="button" disabled>Loading the wheel…</button>
-        <p class="wh-hint" id="wheel-hint"></p>
-      </div>
+      <div class="wh-game" id="wheel-play"></div>
     </section>
 
     <section class="lq-panel wh-signin" id="wheel-signin" aria-label="Create an account"></section>
@@ -181,6 +163,7 @@
   <script src="/liquidity/points/site-session.js"></script>
   <script src="/liquidity/wheel/wheel.js"></script>
   <script src="/liquidity/wheel/reel.js"></script>
+  <script src="/liquidity/wheel/wheel-play.js"></script>
   <script src="/liquidity/wheel/wheel-page.js"></script>
 </body>
 </html>
