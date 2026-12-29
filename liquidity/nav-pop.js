@@ -6,10 +6,10 @@
      say('Golden Giddy added');      shows it; a new message while one shows takes its place and starts the wait again
 
    Where it rises (Madden, Dec 29):
-     - Demo mode (the Demo mode tab is up, liquidity/demo-tab.js): the message and the Demo mode tab share one spot. The tab
-       slides down behind the lower nav, the message slides up in its place, and once the message has gone the tab comes back.
-     - Otherwise: from behind whatever sits on top of the lower nav: the shop's cart bar while it is up, else the lower nav itself;
-       with neither, from the screen's bottom.
+     - From behind whatever sits on top of the lower nav: the shop's cart bar while it is up ([data-nav-stack].is-on), else the
+       lower nav itself; with neither, from the screen's bottom.
+     - Demo mode (the Demo mode tab is up, liquidity/demo-tab.js): the tab sits in that same spot, so the two share it. The tab
+       slides down, the message slides up in its place, and once the message has gone the tab comes back.
    The spot is worked out from each part's own CSS (its bottom plus its height), not from where the screen says it is: on a phone
    the browser's address bar hides as the page scrolls and the screen grows, and a spot measured against the screen's height then
    put the message behind the lower nav instead of on top of the cart bar (Madden, Dec 29). It still waits for the cart bar to
@@ -24,27 +24,29 @@ const topOf = (el) => (parseFloat(getComputedStyle(el).bottom) || 0) + el.offset
 const settled = (el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => {})));
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Where the message goes now: { bottom, demo } (demo: it takes the Demo mode tab's spot) */
+/** Where the message goes now: { bottom, demo }. The spot is the same with or without Demo mode: on top of the cart bar, else on
+    top of the lower nav, which is where demo-tab.js puts the Demo mode tab too. demo: the tab is up now, so it steps aside first.
+    A tab that is away because the page is scrolling down stays away, and the message rises on its own. */
 async function spot() {
-    // Demo mode: html[data-demo-tab] (demo-tab.js), also while the tab has stepped aside for an earlier message
-    const demoTab = document.documentElement.hasAttribute('data-demo-tab') && document.querySelector('.lq-demo-tab');
-    if (shown(demoTab) && window.LiquidityDemoTab?.makeRoom) return { bottom: parseFloat(getComputedStyle(demoTab).bottom) || 0, demo: true };
+    const demoTab = document.querySelector('.lq-demo-tab.on');
+    const demo = Boolean(demoTab && window.LiquidityDemoTab?.makeRoom);
     const bar = document.querySelector('[data-nav-stack].is-on');   // the shop's cart bar (shop.html)
-    if (shown(bar)) { await settled(bar); if (shown(bar) && bar.classList.contains('is-on')) return { bottom: topOf(bar), demo: false }; }
+    if (shown(bar)) { await settled(bar); if (shown(bar) && bar.classList.contains('is-on')) return { bottom: topOf(bar), demo }; }
     const tabs = document.querySelector('body > .tabs');
-    return { bottom: shown(tabs) ? topOf(tabs) : 0, demo: false };
+    return { bottom: shown(tabs) ? topOf(tabs) : 0, demo };
 }
 
 export function createNavPop(el) {
     el.classList.add('nav-pop');
     el.innerHTML = '<i class="nav-pop-tick" aria-hidden="true"></i><span class="nav-pop-text"></span>';
     const text = el.querySelector('.nav-pop-text');
-    let timer = 0, turn = 0, inDemoSpot = false;
+    let timer = 0, turn = 0, inDemoSpot = false, tabAway = false, giveBack = 0;
+    // tabAway: the Demo mode tab is down for us (makeRoom); giveBack: the timer that brings it back once the message is down
 
     // Sink the message; in the Demo mode tab's spot, the tab comes back up once the message is down
     function hide() {
         el.classList.remove('on');
-        if (inDemoSpot) { inDemoSpot = false; setTimeout(() => { if (!inDemoSpot) window.LiquidityDemoTab?.makeRoom(false); }, SLIDE); }
+        if (inDemoSpot) { inDemoSpot = false; giveBack = setTimeout(() => { giveBack = 0; tabAway = false; window.LiquidityDemoTab?.makeRoom(false); }, SLIDE); }
     }
 
     return async function say(msg) {
@@ -67,14 +69,15 @@ export function createNavPop(el) {
         }
         const where = await spot();
         if (mine !== turn) return;
-        if (where.demo) {   // the Demo mode tab steps down behind the lower nav first
-            inDemoSpot = true;
+        clearTimeout(giveBack); giveBack = 0;   // a new message before the Demo mode tab came back: it stays down for this one
+        if (tabAway) inDemoSpot = true;
+        else if (where.demo) {   // the Demo mode tab steps down behind the cart bar first
+            inDemoSpot = tabAway = true;
             window.LiquidityDemoTab.makeRoom(true);
             await pause(SLIDE);
             if (mine !== turn) return;
         }
         text.textContent = msg;
-        el.classList.toggle('in-demo-spot', where.demo);
         el.style.setProperty('--nav-pop-bottom', `${where.bottom}px`);
         requestAnimationFrame(() => el.classList.add('on'));
         timer = setTimeout(hide, HOLD);
