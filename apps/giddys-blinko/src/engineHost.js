@@ -1028,10 +1028,22 @@
     /** The wallet app came back to this page (walletDeeplink.js): after connecting, one tap opens it again to sign; after signing, the link is done. */
     async function resumeDeeplink(url = null) {
       const D = GB.WalletDeeplink, loc = walletLoc(url);
+      const returning = D.purpose(backing) === 'return';
       let r;
       try { r = await D.resume({ storage: backing, location: loc, history: inApp() ? null : globalThis.history, api: (method, path, body) => request(method, path, body) }); }
-      catch (e) { await ui.show({ title: 'Not linked', body: e && e.status === 0 ? 'No connection. Try again when you are online.' : 'The wallet could not be linked. Try again in a moment.' }); return; }
+      catch (e) {
+        const why = e && e.status === 0 ? 'No connection. Try again when you are online.'
+          : e && e.code === 'expired' ? 'That took a little too long. Tap RETURN TO VAULT to try again.'
+          : returning ? 'The card is still yours. Try again in a moment.' : 'The wallet could not be linked. Try again in a moment.';
+        await ui.show({ title: returning ? 'Not returned' : 'Not linked', body: why });
+        return;
+      }
       const name = r.wallet && D.wallets[r.wallet] ? D.wallets[r.wallet].name : 'Your wallet';
+      if (r.declined) {   // the wallet app sent back an error code (Phantom: 4001 = the player said no)
+        const what = r.purpose === 'return' ? `${r.label || 'The card'} is still yours.` : 'Your wallet is not linked.';
+        await ui.show({ title: r.code === '4001' ? 'Cancelled' : `${name} said no`, body: r.code === '4001' ? `You cancelled in ${name}. ${what}` : `${name} could not do it (error ${r.code}). ${what} Try again, or open Giddy\u2019s Blinko in ${name}\u2019s own browser.` });
+        return;
+      }
       if (r.next === 'sign') {
         if (await ui.confirm({ title: 'One more step', body: `${name} is connected. Tap SIGN to sign the short message in ${name}. It costs nothing and moves nothing.`, ok: 'SIGN', cancel: 'NOT NOW' })) loc.assign(r.url);
         else D._clear(backing);
@@ -1052,9 +1064,18 @@
     }
 
     /**
+     * The wallet app came back to a browser that didn't start the link (Dec 29). Phantom opens its https return address in the phone's
+     * default browser, so a link started in Chrome can land in Samsung Internet or Safari, where the one-time key isn't. Says so, once.
+     */
+    async function strayDeeplink() {
+      GB.WalletDeeplink.dropAnswer(globalThis.location, globalThis.history);
+      await ui.show({ title: 'Different browser', body: 'Your wallet app sent you back to a different browser than the one you started in, so this step can\u2019t finish here. Start again from this browser, or make it your phone\u2019s default browser first.' });
+    }
+
+    /**
      * Return to vault (testers, test network only; Madden Dec 25): the engine builds the transfer of a test copy back to the award wallet and
-     * the player's own wallet app approves and sends it. Nothing is signed here. A wallet in the browser does it in place; a phone's browser
-     * opens Phantom or Solflare by deeplink (connect, then approve), as for linking.
+     * the player's own wallet app approves it. Nothing is signed here. A wallet in the browser signs and sends it in place (Wallet Standard);
+     * a phone's browser opens Phantom or Solflare by deeplink (connect, then sign), and the engine sends what the wallet signed.
      */
     async function returnToVault(card) {
       if (!card.award) return;
@@ -1209,6 +1230,7 @@
       restore().then(ok => {
         if (!ok && shown) { offline = true; pushProfile(); tellIfPracticeOnly(); }
         if (ok && client === 'web' && GB.WalletDeeplink && backing && globalThis.location && GB.WalletDeeplink.returning(backing, globalThis.location)) whenHome(() => resumeDeeplink());   // back from the wallet app
+        else if (client === 'web' && GB.WalletDeeplink && backing && globalThis.location && GB.WalletDeeplink.stray(backing, globalThis.location)) whenHome(() => strayDeeplink());   // back, but in another browser
         if (inApp() && GB.WalletDeeplink && backing) {   // the store apps: the wallet app came back through the game's app link (native/app-links.js)
           const take = url => { if (url && GB.WalletDeeplink.returning(backing, walletLoc(url))) whenHome(() => resumeDeeplink(url)); };
           const links = globalThis.BlinkoAppLinks;

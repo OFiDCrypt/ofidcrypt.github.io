@@ -14,6 +14,7 @@ import { initSheets, openSheet, closeSheet, openSheetId, onSheetChange } from '.
 import { createCheckout } from './checkout.js?v=2026-12-27d'; // versioned: phones keep unversioned liquidity files up to 4 hours
 import { createCardPay } from './pay-card.js';
 import { createDistributor } from './distributor.js';
+import { createNavPop } from '../nav-pop.js?v=2026-12-29a';
 
 const $ = (id) => document.getElementById(id);
 const root = document.querySelector('[data-store]');
@@ -113,15 +114,11 @@ function showBuy(p) {
     if (away) $('pAway').outerHTML = awayLink(p, 'btn btn-primary', ' id="pAway"');
 }
 
-// ---------- toast ----------
-let toastTimer;
-function say(msg) {
-    const t = $('toast');
-    t.textContent = msg;
-    t.classList.add('is-on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('is-on'), 2200);
-}
+// ---------- the little message ("... added", "Cart cleared") ----------
+// A tab that rises from behind the lower nav, or from behind the cart bar while that shows (liquidity/nav-pop.js; Madden, Dec 29:
+// in the style of the Demo mode tab, which is Trip Sheet's cabin calculator tab). say() is also handed to checkout.js.
+const pop = createNavPop($('toast'));
+function say(msg) { pop(msg); }
 
 // ---------- product sheet ----------
 let shownId = null;
@@ -143,15 +140,13 @@ $('gallery').addEventListener('scroll', (e) => {
 }, { passive: true });
 
 // ---------- cart sheet ----------
-const BUBBLE_KEY = `lq-bubble-${store.id}`;
-let bubbleOff = keep('session', BUBBLE_KEY) === 'off';
 let checkout = null;
 
 function renderCart() {
     const n = cart.count();
     $('count').textContent = n || '';
-    $('bubbleCount').textContent = n || '';
-    $('bubble').classList.toggle('is-on', n > 0 && !bubbleOff && !openSheetId());
+    $('cartBarCount').textContent = n || '';
+    $('cartBar').classList.toggle('is-on', n > 0 && !openSheetId());   // the cart bar, while the cart has something and no sheet is open
     const lines = cart.lines;
     $('lines').innerHTML = n ? lines.map((l) => { const p = byId.get(l.id); return `
         <div class="line">
@@ -177,13 +172,12 @@ onSheetChange(renderCart);
 document.addEventListener('click', (e) => {
     const t = e.target;
     let el;
-    if ((el = t.closest('[data-add]'))) { cart.add(+el.dataset.add); bubbleOff = false; keep('session', BUBBLE_KEY, null); return say(`${byId.get(+el.dataset.add).title} added`); }
+    if ((el = t.closest('[data-add]'))) { cart.add(+el.dataset.add); return say(`${byId.get(+el.dataset.add).title} added`); }
     if ((el = t.closest('[data-product]'))) return showProduct(+el.dataset.product);
     if (t.closest('#buySwitch')) { dist.set(!dist.away()); return say(!dist.away() ? 'Back to buying here' : dist.storeUrl ? `Buy buttons now open ${dist.name}` : `${dist.name} links are coming soon`); }
     if (t.closest('#pAdd')) { cart.add(shownId); say(`${byId.get(shownId).title} added`); return closeSheet(); }
     if ((el = t.closest('[data-q]'))) return cart.change(+el.dataset.q, +el.dataset.d);
     if (t.closest('#clear')) { cart.clear(); return say('Cart cleared'); }
-    if (t.closest('#bubbleX')) { bubbleOff = true; keep('session', BUBBLE_KEY, 'off'); return renderCart(); }
     if (t.closest('#noticeX')) { $('notice').hidden = true; if ($('noticeOpt').checked) keep('local', NOTICE_KEY, 'off'); return; }
     if (t.closest('#toCheckout') && open && cart.count()) return checkout.start();
     if (t.closest('#pendingCheck')) return checkout.resume();

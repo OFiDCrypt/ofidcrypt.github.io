@@ -1,0 +1,24 @@
+/* Liquidity nav pop (liquidity/nav-pop.js): a short message ("Golden Giddy added", "Cart cleared") on a tab that rises from
+   behind the lower nav, stays a moment, then sinks back the same way. Madden, Dec 29: the shop's added-item pop-up in the style
+   of the Demo mode tab (liquidity/demo-tab.css), which is Trip Sheet's cabin calculator tab (trip-sheet app-source/keypad.css
+   .kcc-toast.tabm): centred, top corners rounded, no bottom edge, 2 px line, 380 ms rise.
+   It sits on whatever is on top of the lower nav at that moment (nav-pop.js sets --nav-pop-bottom): the shop's cart bar while it
+   shows, else the Demo mode tab, else the lower nav. Its z-index is under all three, so it comes out from behind them.
+   No colours here but the brand pack's. */
+.nav-pop {
+  position: fixed; left: 50%; bottom: var(--nav-pop-bottom, env(safe-area-inset-bottom)); z-index: 15;
+  display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 9px 22px 12px;
+  pointer-events: none; white-space: nowrap;
+  background: var(--bar); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 2px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0;
+  color: var(--ink); font: 800 15px/1 var(--font);
+  visibility: hidden; transform: translate(-50%, calc(100% + 4px));
+  transition: transform .38s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .38s;
+}
+.nav-pop.on { visibility: visible; transform: translate(-50%, 0); transition: transform .38s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+/* The words: one line, cut short with "..." on a small phone rather than wider than the screen */
+.nav-pop-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* A small round tick to the left, in the place of the Demo mode tab's red dot */
+.nav-pop-tick { flex: none; position: relative; width: 16px; height: 16px; border-radius: 50%; background: var(--live); }
+.nav-pop-tick::after { content: ""; position: absolute; left: 5.5px; top: 3px; width: 4px; height: 7px; border: solid var(--bg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .nav-pop, .nav-pop.on { transition: none; } }
