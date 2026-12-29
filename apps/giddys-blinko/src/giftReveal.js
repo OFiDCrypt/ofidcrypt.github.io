@@ -83,13 +83,15 @@
 .gr-head{text-align:center;opacity:0;margin-bottom:10px}
 .gr-head b{display:block;color:${GOLD};font-size:21px;letter-spacing:.06em}
 .gr-head span{color:${MUTED};font-size:13px}
-.gr-card{position:relative;width:var(--gr-w);aspect-ratio:5/7;perspective:1100px;flex:none}
+.gr-card{position:relative;width:var(--gr-w);aspect-ratio:5/7;flex:none}
 /* The turning card: nothing in this 3D tree may have a filter, blend mode or opacity, which would flatten it and show the back through */
 /* The lens: the close-ups zoom the card's two sides here (up to about 3.6 times), a card-sized layer, never the whole stage */
-.gr-lens{position:absolute;inset:0;transform-origin:0 0}
+.gr-lens{position:absolute;inset:0;transform-origin:0 0;perspective:1100px}   /* perspective on the turning card's own parent, as 3D needs */
 .gr-flip{position:absolute;inset:0;transform-style:preserve-3d}
 .gr-side{position:absolute;inset:0;border-radius:6%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 40px rgba(0,0,0,.6)}
-.gr-side.face{transform:rotateY(180deg)}
+/* The face is turned away and hidden until the turn's halfway point (switched by the turn itself, so it never shows through mirrored where a
+   browser draws the back face of a turned side; WebKit did in the pictures, Dec 29) */
+.gr-side.face{transform:rotateY(180deg);visibility:hidden}
 .gr-shade{position:absolute;inset:0;background:#000;opacity:.82;pointer-events:none}
 .gr-calm .gr-shade{opacity:0}
 .gr-side img{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -333,9 +335,13 @@
     /** After the turn the card is drawn flat, its face simply showing: the same picture, but no 3D layers for the close-ups to zoom. */
     function flatten() {
       if (flat || reduced) return; flat = true;
-      run.forEach(a => { if (a && a.effect && a.effect.target === flip) { try { a.cancel(); } catch (e) { /* gone */ } } });
+      // the turn's animations stop and leave the list, so toEnd's finish() can't bring the turn back (which drew the face mirrored)
+      for (let i = run.length - 1; i >= 0; i--) {
+        const a = run[i], t = a && a.effect && a.effect.target;
+        if (t === flip || t === faceSide || t === backSide) { try { a.cancel(); } catch (e) { /* gone */ } run.splice(i, 1); }
+      }
       flip.style.transformStyle = 'flat'; flip.style.transform = 'none';
-      faceSide.style.transform = 'none'; backSide.style.display = 'none';
+      faceSide.style.transform = 'none'; faceSide.style.visibility = 'visible'; backSide.style.display = 'none';
     }
 
     function begin() {
@@ -345,7 +351,7 @@
         anim(run, spotL, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
         anim(run, spotR, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
         flip.style.transformStyle = 'flat';   // no turn here: the face simply fades in over the back
-        faceSide.style.transform = 'none'; faceSide.style.opacity = '0';
+        faceSide.style.transform = 'none'; faceSide.style.opacity = '0'; faceSide.style.visibility = 'visible';
         anim(run, faceSide, [{ opacity: 0 }, { opacity: 1 }], CALM.face);
         anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], CALM.lights);
         anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1)' }], CALM.face);
@@ -381,6 +387,10 @@
         // the turn, with a lift; the face shows at the halfway point, where the sparks and the rays go off. Once it has turned the card goes
         // flat (flatten), so the close-ups zoom a plain picture and not a 3D one.
         const turn = anim(run, flip, [{ transform: 'rotateY(0) translateZ(0) scale(1)' }, { transform: 'rotateY(100deg) translateZ(60px) scale(1.12)', offset: 0.55 }, { transform: 'rotateY(180deg) translateZ(0) scale(1)' }], { ...P.turn, ease: 'cubic-bezier(.5,0,.25,1.25)' });
+        // which side shows: the back until the card is edge on, then the face (the same easing as the turn, and edge on at 49.5% of it)
+        const edge = 0.495, side = show => [{ visibility: show[0] }, { visibility: show[0], offset: edge }, { visibility: show[1], offset: Math.min(1, edge + 0.0005) }, { visibility: show[1] }];
+        anim(run, backSide, side(['visible', 'hidden']), { ...P.turn, ease: 'cubic-bezier(.5,0,.25,1.25)' });
+        anim(run, faceSide, side(['hidden', 'visible']), { ...P.turn, ease: 'cubic-bezier(.5,0,.25,1.25)' });
         if (turn && turn.finished) turn.finished.then(flatten, () => {});
         const half = P.turn.at + P.turn.ms * 0.5;
         anim(run, rays, [{ opacity: 0, transform: 'translate(-50%,-50%) rotate(0deg)' }, { opacity: 1, offset: 0.2 }, { opacity: 0, transform: 'translate(-50%,-50%) rotate(40deg)' }], { at: half, ms: 1500, ease: 'ease-out' });
@@ -410,6 +420,11 @@
           // the bloom: soft light that rises just before the cut and lifts slowly after it, in place of a hard white flash
           anim(run, flash, [{ opacity: 0 }, { opacity: i ? 0.5 : 0.6, offset: 2 / 7 }, { opacity: 0 }], { at: step.at - BLOOM, ms: BLOOM * 3.5, ease: 'ease-in-out' });
         });
+        // the warm edges and the glow stay at the card's resting size, so they step out of sight while the card is zoomed, and come back with the zoom out
+        anim(run, warm, [{ opacity: 1 }, { opacity: 0 }], { at: P.panLogo.at - BLOOM, ms: BLOOM, ease: 'linear' });
+        anim(run, warm, [{ opacity: 0 }, { opacity: 1 }], { at: P.zoomOut.at + 200, ms: 400 });
+        anim(run, glow, [{ opacity: 0.35, transform: 'translate(-50%,-50%) scale(1.15)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.15)' }], { at: P.panLogo.at - BLOOM, ms: BLOOM, ease: 'linear' });
+        anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(1.15)' }, { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1.15)' }], { at: P.zoomOut.at + 200, ms: 400 });
         const glideAt = P.panBottom.ms * (0.5 - GLIDE / 2), padMs = P.panBottom.ms * (0.5 - GLIDE / 2);
         PEEL.forEach((sh, k) => {   // each pad's light: across its part of the panel while the camera rests on that pad, brighter on the second
           const [x0, x1] = sh.sweep, peak = k ? 0.7 : 0.5;
