@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { GB } = require('./helpers');
-['core/view.js', 'view/cardBookLook.js', 'view/themeAssets.js'].forEach(f => require(path.join('..', 'src', f)));
+['core/view.js', 'core/motion.js', 'view/cardBookLook.js', 'view/themeAssets.js'].forEach(f => require(path.join('..', 'src', f)));
 const Look = GB.CardBookLook, V = GB.View;
 
 function shape(extra, inset = 0, insetBottom = 0) {
@@ -91,4 +91,19 @@ test('the Account drawer counts cards as the CARDS button and the collection do:
   assert.deepEqual(GB.cardCount({ ...all, [gold]: 1 }), { have: 9, total: 9 }, 'every card plus Golden Giddy: 9 of 9');
   assert.deepEqual(GB.cardCount({ 'hero-giddy': 1, [gold]: 1 }), { have: 2, total: 9 });
   assert.deepEqual(GB.cardCount({ 'hero-giddy': 1, 'emote-0001': 3 }), { have: 1, total: 8 }, 'looks-only cards never count');
+});
+
+test('fading in a picture made invisible shows it fully, with motion on or off (the late card faces stayed blank, Dec 29)', () => {
+  const mk = () => { const o = { alpha: 0, setAlpha(v) { o.alpha = v; return o; } }; return o; };
+  const off = mk(), on = mk(), saved = GB.Motion.on;
+  try {
+    GB.Motion.on = () => false;
+    GB.ThemeAssets.fadeIn({}, [off]);
+    assert.equal(off.alpha, 1, 'motion off: shown at once');
+    GB.Motion.on = () => true;
+    let tw = null;
+    GB.ThemeAssets.fadeIn({ tweens: { add: t => { tw = t; } } }, [on]);
+    tw.targets.t = 1; tw.onUpdate(); tw.onComplete();
+    assert.equal(on.alpha, 1, 'motion on: ends fully shown');
+  } finally { GB.Motion.on = saved; }
 });
