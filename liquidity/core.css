@@ -104,16 +104,19 @@ html[data-side-panel] .header .wrap > .tools { margin-left: auto; }
   width: 44px; height: 44px; display: grid; place-items: center;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer;
 }
-.menu-btn span, .menu-btn span::before, .menu-btn span::after {
+/* The three lines are the button's own span only (> span): the signed-in badge on the button (.account-badge, liquidity/core.js)
+   holds a span with the account's initial, and "span" alone drew a second, smaller set of lines in that purple circle, and a
+   second X with the menu open (Madden, Dec 29: "Weird graphical glitch on Giddy's.ca web hamburger menu upper right"). */
+.menu-btn > span, .menu-btn > span::before, .menu-btn > span::after {
   display: block; width: 18px; height: 2px; background: currentColor; border-radius: 2px; position: relative;
   transition: transform 240ms ease, opacity 240ms ease;
 }
-.menu-btn span::before, .menu-btn span::after { content: ""; position: absolute; left: 0; }
-.menu-btn span::before { top: -6px; }
-.menu-btn span::after { top: 6px; }
-.menu-btn[aria-expanded="true"] span { background: transparent; }
-.menu-btn[aria-expanded="true"] span::before { transform: translateY(6px) rotate(45deg); }
-.menu-btn[aria-expanded="true"] span::after { transform: translateY(-6px) rotate(-45deg); }
+.menu-btn > span::before, .menu-btn > span::after { content: ""; position: absolute; left: 0; }
+.menu-btn > span::before { top: -6px; }
+.menu-btn > span::after { top: 6px; }
+.menu-btn[aria-expanded="true"] > span { background: transparent; }
+.menu-btn[aria-expanded="true"] > span::before { transform: translateY(6px) rotate(45deg); }
+.menu-btn[aria-expanded="true"] > span::after { transform: translateY(-6px) rotate(-45deg); }
 
 /* Menu sheet: opens and closes with the same timing and distance */
 .sheet {
