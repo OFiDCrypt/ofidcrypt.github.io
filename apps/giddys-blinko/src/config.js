@@ -224,7 +224,7 @@
       // player who holds one (only one player can hold a one-of-one). The book adds their page only for a player who holds one. The face shows the ticker, not power and defense.
       walletCollection: { id: 'originals', name: 'Originals' },
       walletKinds: [
-        { id: 'golden-giddy', collection: 'originals', name: 'Golden Giddy', slot: 'cardGoldenGiddy', rarity: 'rare', holoY: 888, wallet: true, frame: 'gold', ticker: '$GGIDDY', underImage: 'assets/cards/originals/golden-giddy-under.webp' },
+        { id: 'golden-giddy', collection: 'originals', name: 'Golden Giddy', slot: 'cardGoldenGiddy', rarity: 'legendary', holoY: 888, wallet: true, frame: 'gold', ticker: '$GGIDDY', underImage: 'assets/cards/originals/golden-giddy-under.webp' },
       ],
       // Bouncy emote cards (Tokin, Dec 27: "Looks only for now", then "add all of the 100 Cards ... and just add a switch"). Series 1, First edition:
       // all hundred in the card book, face up and marked "Coming soon". They are not in `kinds`, so chests never drop them, they are not counted
