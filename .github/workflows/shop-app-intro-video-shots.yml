@@ -9,12 +9,19 @@ permissions:
   contents: write
 jobs:
   android:
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [intro, before]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
+      - name: The app as it is now, for comparison
+        if: matrix.copy == 'before'
+        run: git fetch -q --depth=1 origin giddys-shop-app && git checkout -q FETCH_HEAD -- apps/giddys-shop/mobile/native apps/giddys-shop/mobile/build-www.js apps/giddys-shop/mobile/tests/app.test.js && rm -rf apps/giddys-shop/mobile/native/media apps/giddys-shop/mobile/native/intro-video.js && git status --short | head
       - name: Build the website
         run: npm ci --no-audit --no-fund && npm run build
       - uses: actions/setup-java@v4
@@ -42,7 +49,7 @@ jobs:
       - name: Push the frames
         if: always()
         run: |
-          B="shop-app-intro-video-shots-${GITHUB_SHA::7}-android"
+          B="shop-app-intro-video-shots-${GITHUB_SHA::7}-${{ matrix.copy }}"
           mkdir -p /tmp/android && cd /tmp/android
           git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Android frames for ${GITHUB_SHA::7}" --allow-empty
           git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"

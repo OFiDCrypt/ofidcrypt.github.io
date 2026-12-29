@@ -22,6 +22,9 @@ adb shell am start -n ca.giddys.shop/.MainActivity; sleep 2; shot "b-back-2s"; s
 # 3. Close the app, open it again: the intro plays again
 adb shell am force-stop ca.giddys.shop; sleep 2
 adb shell am start -n ca.giddys.shop/.MainActivity; sleep 4; shot "c-reopen-4s"; sleep 7; shot "c-reopen-11s"
-adb logcat -d | grep -iE "chromium|Capacitor/Console|intro" | tail -200 > "$OUT/logcat.txt"
+adb logcat -d > "$OUT/logcat-all.txt"
+grep -n -A30 -E "E Capacitor|AndroidRuntime" "$OUT/logcat-all.txt" | head -300 > "$OUT/logcat-capacitor.txt"
+grep -iE "Capacitor/Console|intro" "$OUT/logcat-all.txt" | tail -100 > "$OUT/logcat.txt"
+adb shell run-as ca.giddys.shop ls -R files 2>/dev/null | head -5 > "$OUT/files.txt"; adb shell pm path ca.giddys.shop >> "$OUT/files.txt"
 ffmpeg -loglevel error -i "$OUT/cold.mp4" -vf "fps=2,scale=180:-1,tile=8x4" -frames:v 1 "$OUT/cold-sheet.png"
 ls -la "$OUT"
