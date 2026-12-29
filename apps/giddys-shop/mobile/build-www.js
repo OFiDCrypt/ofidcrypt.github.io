@@ -17,7 +17,7 @@
  *     which the Ask Giddy panel imports).
  * Each copied page gets, at the top of its <head>: Capacitor's runtime, native/platform.js (this platform and its row, written here),
  * native/secure-kv.js, the app's one points session (servers.js, liquidity/points/session.js, native/points-session.js),
- * native/shop-native.js, native/sign-in-return.js and native/card-tab.js, the header tools' tag (Wallet, then Cart, at the right of every header; Cart alone
+ * native/shop-native.js, native/sign-in-return.js and native/card-tab.js (shop.html also native/intro-video.js, right after platform.js, where the row has introVideo), the header tools' tag (Wallet, then Cart, at the right of every header; Cart alone
  * where the row has no wallet), the page turn (liquidity/page-turn.css, liquidity/loading.css, a first-frame hold until #lq-page-end),
  * the Demo mode tab's style sheet, and where the row turns the side panel on, its meta tags, style sheet,
  * email sign-in (liquidity/account/sign-in.js), the Pulse checks (liquidity/pulse.js), native/app-panel.js and
@@ -51,7 +51,8 @@ const PAGES = ['shop.html']
 const FOLDERS = ['liquidity', 'brands/ofidcrypt', 'stores/giddys', 'assets/js', 'assets/css', 'assets/webfonts', 'assets/icons']
   .concat(features.testShop ? ['stores/giddys-test'] : []);
 const LEAVE_OUT = features.wallet ? [] : ['assets/js/wallet/sign-in'];   // the Privy sign-in bundle
-const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'sign-in-return.js', 'card-tab.js', 'points.js', 'points.css', 'page-end.js'].concat(features.sidePanel ? ['app-panel.js'] : []).concat(features.dailyWheel ? ['daily-wheel.js'] : []);
+const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'sign-in-return.js', 'card-tab.js', 'points.js', 'points.css', 'page-end.js'].concat(features.sidePanel ? ['app-panel.js'] : []).concat(features.dailyWheel ? ['daily-wheel.js'] : [])
+  .concat(features.introVideo ? ['intro-video.js', 'media/giddys-shop-intro.mp4'] : []);   // the intro video when the app opens
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -174,6 +175,9 @@ const addAppTags = (html, name) => {
   if (!head) throw new Error(`${name} has no <head>: update mobile/build-www.js`);
   // A style sheet the page already links (points.html: loading.css; wallet.html: demo-tab.css) isn't linked twice
   const tags = APP_TAGS.filter((t) => { const m = t.match(/^<link rel="stylesheet" href="([^"]+)">$/); return !m || !html.includes(m[1]); });
+  // The intro video (native/intro-video.js) on the shop page only, the app's first page: right after platform.js, which it reads,
+  // so its layer is up before the page's first frame.
+  if (name === 'shop.html' && features.introVideo) tags.splice(tags.indexOf('<script src="/native/platform.js"></script>') + 1, 0, '<script src="/native/intro-video.js"></script>');
   html = html.replace(head[0], `${head[0]}\n  ${tags.join('\n  ')}`);
   const late = [];
   html = after(html, /<header class="header"[\s\S]*?<\/header>/, AFTER_HEADER, late);

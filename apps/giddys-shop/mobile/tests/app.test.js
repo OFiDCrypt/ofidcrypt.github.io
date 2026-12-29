@@ -60,8 +60,8 @@ function build(platform) {
 const has = (dir, rel) => fs.existsSync(path.join(dir, rel));
 
 test('the feature table: Apple hides wallet, redeem, token checkout, swap and Banxa; Android has them all in the app', () => {
-  assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false, dailyWheel: true });
-  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true, dailyWheel: true });
+  assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false, dailyWheel: true, introVideo: false });
+  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true, dailyWheel: true, introVideo: true });
 });
 
 test('Android copy: every page, the Privy bundle and the Vite bundles', () => {
@@ -351,6 +351,78 @@ test('side panel: every page loads its tags after the link rules, and the Read l
     });
     assert.match(fs.readFileSync(path.join(w, 'native/platform.js'), 'utf8'), /version: "\d+\.\d+\.\d+"/);
   }
+});
+
+test('intro video: Android plays it on the shop page only, right after platform.js; Apple carries neither the script nor the video', () => {
+  const w = build('android');
+  assert.ok(has(w, 'native/intro-video.js') && has(w, 'native/media/giddys-shop-intro.mp4'));
+  const shop = fs.readFileSync(path.join(w, 'shop.html'), 'utf8');
+  const at = shop.indexOf('/native/intro-video.js');
+  assert.ok(at > shop.indexOf('/native/platform.js') && at < shop.indexOf('/native/secure-kv.js'), 'right after platform.js, in the head');
+  ['points.html', 'blinko.html', 'wallet.html', 'redeem.html'].forEach((p) => assert.doesNotMatch(fs.readFileSync(path.join(w, p), 'utf8'), /intro-video/, p));
+  const i = build('ios');
+  assert.ok(!has(i, 'native/intro-video.js') && !has(i, 'native/media/giddys-shop-intro.mp4'));
+  assert.doesNotMatch(fs.readFileSync(path.join(i, 'shop.html'), 'utf8'), /intro-video/);
+});
+
+test('intro video: the file stays light and phone-shaped (under 1.5 MB, 720 x 1560 H.264)', () => {
+  const file = path.join(MOBILE, 'native', 'media', 'giddys-shop-intro.mp4');
+  const bytes = fs.readFileSync(file);
+  assert.ok(bytes.length < 1.5 * 1048576, `${(bytes.length / 1048576).toFixed(2)} MB`);
+  assert.ok(bytes.includes(Buffer.from('avc1')), 'H.264, which every Android web view plays');
+});
+
+function introRun({ played = false, reduce = false, playFails = 0 } = {}) {
+  const calls = { lock: [], wheel: 0, play: 0 };
+  const listeners = {};
+  const el = (tag) => ({ tag, style: {}, attrs: {}, children: [], classList: { set: new Set(), add(c) { this.set.add(c); } },
+    setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, appendChild(c) { this.children.push(c); },
+    addEventListener(t, f) { (listeners[tag + ':' + t] = listeners[tag + ':' + t] || []).push(f); }, remove() { this.removed = true; },
+    pause() {}, load() {}, play() { calls.play++; return calls.play <= playFails ? Promise.reject(new Error('no')) : Promise.resolve(); } });
+  const html = el('html');
+  const store = played ? { 'giddys-shop:intro-played': '1' } : {};
+  const timers = [];
+  const ctx = {
+    window: null, setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout: () => {},
+    GiddysShopApp: { features: { introVideo: true } },
+    sessionStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } },
+    matchMedia: () => ({ matches: reduce }),
+    LiquidityPageLock: { set: (o, on) => calls.lock.push([o, on]) },
+    GiddysShopDailyWheel: { check: () => { calls.wheel++; } },
+    document: { readyState: 'interactive', head: el('head'), documentElement: html, createElement: el, addEventListener() {} },
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(MOBILE, 'native', 'intro-video.js'), 'utf8'), ctx);
+  const fire = (key) => (listeners[key] || []).forEach((f) => f());
+  const runTimers = (max) => timers.filter((t) => t.ms <= max).forEach((t) => t.f());
+  return { calls, html, store, fire, runTimers, video: html.children[0] && html.children[0].children[0] };
+}
+
+test('intro video: once per launch, skipped with reduce-motion, holds the page lock, then lets the Daily Wheel check', async () => {
+  assert.strictEqual(introRun({ played: true }).html.children.length, 0, 'already played this launch');
+  assert.strictEqual(introRun({ reduce: true }).html.children.length, 0, 'reduce-motion');
+  const r = introRun();
+  assert.strictEqual(r.store['giddys-shop:intro-played'], '1');
+  assert.strictEqual(r.video.src, '/native/media/giddys-shop-intro.mp4');
+  assert.deepStrictEqual(r.calls.lock, [['intro', true]]);
+  r.fire('video:ended');
+  r.runTimers(400);   // the fade
+  assert.deepStrictEqual(r.calls.lock, [['intro', true], ['intro', false]]);
+  assert.strictEqual(r.calls.wheel, 1);
+  assert.ok(r.html.children[0].removed);
+});
+
+test('intro video: a tap skips it; with sound refused it plays muted; if it never starts the shop shows anyway', async () => {
+  const tap = introRun();
+  tap.fire('div:click'); tap.runTimers(400);
+  assert.strictEqual(tap.calls.wheel, 1);
+  const muted = introRun({ playFails: 1 });
+  await new Promise((ok) => setImmediate(ok));
+  assert.strictEqual(muted.calls.play, 2); assert.strictEqual(muted.video.muted, true);
+  const stuck = introRun({ playFails: 2 });
+  await new Promise((ok) => setImmediate(ok));
+  stuck.runTimers(400);
+  assert.deepStrictEqual(stuck.calls.lock.slice(-1), [['intro', false]], 'gave up and showed the shop');
 });
 
 test('build-www refuses a missing or unknown platform', () => {
