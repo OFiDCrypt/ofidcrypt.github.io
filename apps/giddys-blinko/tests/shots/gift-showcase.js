@@ -31,7 +31,7 @@ async function open(page, opts) {
   await page.evaluate(o => window.__go(o), opts);
   await page.waitForTimeout(250);
   const gate = await page.$('.gr-gate button');
-  if (gate) { await page.screenshot({ path: path.join(out, `${opts.tag}-gate.png`) }); await gate.click(); await page.waitForTimeout(120); }
+  if (gate) { await page.screenshot({ path: path.join(out, `${opts.tag}-gate.png`) }); await gate.click({ force: true }); await page.waitForTimeout(120); }
   return !!gate;
 }
 /** Every animation on the page stopped at `t` ms after the reveal began (the ambient ones too). */
