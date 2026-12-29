@@ -3,7 +3,8 @@
 // The slider snaps to 0, 25, 50, 75 and 100% of the balance when it comes close to them.
 // eXPB to GIDDY or CADG is "Lock value" (dynamic eXPB into a stable token); GIDDY or CADG to eXPB is "Unlock value".
 // Amounts are kept in the token's smallest unit as BigInt, so big balances and every decimal are exact.
-// Each token shows its coin (tokens[SYM].logo, from swap-engine.js) on its tile and beside "You get about".
+// Each token shows its coin on its tile (tokens[SYM].coin if it has one, else .logo, from swap-engine.js: the leaning tiles take
+// round coins only, Madden, Dec 29) and its logo beside "You get about" (SOL's and USDC's case pictures stay there).
 // When the pair changes the title, note and token names fade out and back in, and each coin that changes
 // spins half a turn to the new one (round coin to round coin) or fades (when either picture isn't a round coin).
 // Lock value shows a closed padlock beside the title and Unlock value opens it; every other pair shows swap arrows
@@ -239,15 +240,19 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         }
     }
 
+    // The picture a leaning tile shows: the round coin where the token has one, else its logo
+    const tileSrc = (sym) => tokens[sym] && (tokens[sym].coin || tokens[sym].logo);
+
     // The coin pictures follow the pair; a token without a logo hides its picture.
     // While the sheet is open a changed coin spins (both round) or fades; otherwise it just changes.
     function showCoins() {
-        for (const [img, sym] of [[el.fromLogo, state.from], [el.toLogo, state.to], [el.getLogo, state.to]]) {
-            const src = tokens[sym].logo || '';
+        // tile: the leaning From and To tiles, which take a token's round coin where it has one (tileSrc)
+        for (const [img, sym, tile] of [[el.fromLogo, state.from, true], [el.toLogo, state.to, true], [el.getLogo, state.to, false]]) {
+            const src = (tile ? tileSrc(sym) : tokens[sym].logo) || '';
             const was = img.getAttribute('src');
             img.hidden = !src;
             if (!src || was === src) continue;
-            const round = (s) => !s || tokens[s].logoShape !== 'case';
+            const round = (s) => !s || (tile && tokens[s].coin) || tokens[s].logoShape !== 'case';
             const shape = round(sym) ? 'coin' : 'case'; // CSS gives a case picture square corners in place of the round frame
             if (state.animate && was && moving()) turnCoin(img, src, shape, round(img.dataset.sym) && round(sym));
             else { fadeInWhenReady(img, src); img.dataset.shape = shape; }
@@ -259,12 +264,13 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
     // first frame (Madden's video, Dec 27: the coins faded in, half see-through, while the sheet slid up). A coin that still isn't
     // ready when the sheet opens fades in as below.
     const warm = () => symbols.forEach((sym) => {
-        const src = tokens[sym] && tokens[sym].logo;
-        if (!src) return;
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = src;
-        img.decode().catch(() => {});
+        for (const src of new Set([tokens[sym] && tokens[sym].logo, tileSrc(sym)])) {   // both pictures where they differ
+            if (!src) continue;
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = src;
+            img.decode().catch(() => {});
+        }
     });
     if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1200);
 
