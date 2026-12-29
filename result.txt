@@ -1,0 +1,160 @@
+info web-before-320 wallet intro: null
+info web-before-320 shop first frames [ms, middle opacity, heading, products]: [[63,"1.00","Giddy's Shop",0],[275,"1.00","Giddy's Magical Gifts and Toys",4]]
+FAIL web-before-320: the shop's middle first shows with its own heading and products ("Giddy's Shop", 0 products; final "Giddy's Magical Gifts and Toys")
+info web-before-320 flag watch [ms, pole top, card top, pole in card, state, balance, header h]: [[62,168.6,79,89.6,"empty","",61],[333,168.6,79,89.6,"loading","",61],[645,168.6,79,89.6,"note","Failed to load",61]]
+ok web-before-320: flag pole stays put through loading, short and long balances {"start":89.6,"loading":89.6,"short":89.6,"long":89.6}
+info web-before-320 message: {"pop":{"top":462,"bottom":501},"popLines":39,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok web-before-320: message stands on the cart button (501 vs 501)
+info web-before-320 message text "Bouncy Balls: Space First Edition added" (39px tall)
+info web-before-320-addressbar-hidden message: {"pop":{"top":518,"bottom":557},"popLines":39,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+FAIL web-before-320-addressbar-hidden: message stands on the cart button (557 vs 501)
+info web-before-320-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (39px tall)
+info web-before-320-demo: Demo mode tab before adding (undefined vs cart button undefined, nav 580)
+info web-before-320-demo message: {"pop":{"top":462,"bottom":501},"popLines":39,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok web-before-320-demo: message stands on the cart button (501 vs 501)
+info web-before-320-demo message text "Bouncy Balls: Space First Edition added" (39px tall)
+ok web-before-320-demo: Demo mode tab out of the way while the message shows
+FAIL web-before-320-demo: Demo mode tab back on top of the cart button (undefined vs 501)
+ok web-before-320-demo: Demo mode tab away while scrolling down
+ok web-before-320-demo: Demo mode tab away at the page's end
+FAIL web-before-320-demo: Demo mode tab back on scrolling up (undefined vs 501)
+info web-before-412 wallet intro: null
+info web-before-412 shop first frames [ms, middle opacity, heading, products]: [[41,"1.00","Giddy's Shop",0],[248,"1.00","Giddy's Magical Gifts and Toys",4]]
+FAIL web-before-412: the shop's middle first shows with its own heading and products ("Giddy's Shop", 0 products; final "Giddy's Magical Gifts and Toys")
+info web-before-412 flag watch [ms, pole top, card top, pole in card, state, balance, header h]: [[58,170.5,79,91.5,"empty","",61],[303,170.5,79,91.5,"loading","",61],[612,170.5,79,91.5,"note","Failed to load",61]]
+ok web-before-412: flag pole stays put through loading, short and long balances {"start":91.5,"loading":91.5,"short":91.5,"long":91.5}
+info web-before-412 message: {"pop":{"top":702,"bottom":741},"popLines":39,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok web-before-412: message stands on the cart button (741 vs 741)
+info web-before-412 message text "Bouncy Balls: Space First Edition added" (39px tall)
+info web-before-412-addressbar-hidden message: {"pop":{"top":758,"bottom":797},"popLines":39,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+FAIL web-before-412-addressbar-hidden: message stands on the cart button (797 vs 741)
+info web-before-412-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (39px tall)
+info web-before-412-demo: Demo mode tab before adding (undefined vs cart button undefined, nav 820)
+info web-before-412-demo message: {"pop":{"top":702,"bottom":741},"popLines":39,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok web-before-412-demo: message stands on the cart button (741 vs 741)
+info web-before-412-demo message text "Bouncy Balls: Space First Edition added" (39px tall)
+ok web-before-412-demo: Demo mode tab out of the way while the message shows
+FAIL web-before-412-demo: Demo mode tab back on top of the cart button (undefined vs 741)
+ok web-before-412-demo: Demo mode tab away while scrolling down
+ok web-before-412-demo: Demo mode tab away at the page's end
+FAIL web-before-412-demo: Demo mode tab back on scrolling up (undefined vs 741)
+info web-after-320 wallet intro: {"lines":4,"text":"Your wallet for Giddy's and OFiDCrypt. Collect money across the apps, spend it in our stores (coming soon) and cash out to dollars."}
+info web-after-320 shop first frames [ms, middle opacity, heading, products]: [[44,"0.00","Giddy's Shop",0],[279,"0.00","Giddy's Magical Gifts and Toys",4],[295,"0.26","Giddy's Magical Gifts and Toys",4],[312,"0.49","Giddy's Magical Gifts and Toys",4],[328,"0.67","Giddy's Magical Gifts and Toys",4],[345,"0.78","Giddy's Magical Gifts and Toys",4],[362,"0.85","Giddy's Magical Gifts and Toys",4],[378,"0.89","Giddy's Magical Gifts and Toys",4],[395,"0.93","Giddy's Magical Gifts and Toys",4],[411,"0.95","Giddy's Magical Gifts and Toys",4],[428,"0.97","Giddy's Magical Gifts and Toys",4],[445,"0.98","Giddy's Magical Gifts and Toys",4]]
+ok web-after-320: the shop's middle first shows with its own heading and products ("Giddy's Magical Gifts and Toys", 4 products; final "Giddy's Magical Gifts and Toys")
+info web-after-320 flag watch [ms, pole top, card top, pole in card, state, balance, header h]: [[67,267.6,178,89.6,"empty","",61],[296,267.6,178,89.6,"loading","",61],[629,267.6,178,89.6,"note","Failed to load",61]]
+ok web-after-320: flag pole stays put through loading, short and long balances {"start":89.6,"loading":89.6,"short":89.6,"long":89.6}
+info web-after-320 message: {"pop":{"top":441,"bottom":501},"popLines":61,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok web-after-320: message stands on the cart button (501 vs 501)
+info web-after-320 message text "Bouncy Balls: Space First Edition added" (61px tall)
+info web-after-320-addressbar-hidden message: {"pop":{"top":441,"bottom":501},"popLines":61,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok web-after-320-addressbar-hidden: message stands on the cart button (501 vs 501)
+info web-after-320-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (61px tall)
+info web-after-320-demo: Demo mode tab before adding (582 vs cart button undefined, nav 580)
+info web-after-320-demo message: {"pop":{"top":441,"bottom":501},"popLines":61,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok web-after-320-demo: message stands on the cart button (501 vs 501)
+info web-after-320-demo message text "Bouncy Balls: Space First Edition added" (61px tall)
+ok web-after-320-demo: Demo mode tab out of the way while the message shows
+ok web-after-320-demo: Demo mode tab back on top of the cart button (501 vs 501)
+ok web-after-320-demo: Demo mode tab away while scrolling down
+ok web-after-320-demo: Demo mode tab away at the page's end
+ok web-after-320-demo: Demo mode tab back on scrolling up (501 vs 501)
+info web-after-412 wallet intro: {"lines":3,"text":"Your wallet for Giddy's and OFiDCrypt. Collect money across the apps, spend it in our stores (coming soon) and cash out to dollars."}
+info web-after-412 shop first frames [ms, middle opacity, heading, products]: [[35,"0.00","Giddy's Shop",0],[267,"0.00","Giddy's Magical Gifts and Toys",4],[292,"0.26","Giddy's Magical Gifts and Toys",4],[308,"0.49","Giddy's Magical Gifts and Toys",4],[325,"0.67","Giddy's Magical Gifts and Toys",4],[342,"0.78","Giddy's Magical Gifts and Toys",4],[358,"0.85","Giddy's Magical Gifts and Toys",4],[375,"0.89","Giddy's Magical Gifts and Toys",4],[392,"0.93","Giddy's Magical Gifts and Toys",4],[408,"0.95","Giddy's Magical Gifts and Toys",4],[425,"0.97","Giddy's Magical Gifts and Toys",4],[442,"0.98","Giddy's Magical Gifts and Toys",4]]
+ok web-after-412: the shop's middle first shows with its own heading and products ("Giddy's Magical Gifts and Toys", 4 products; final "Giddy's Magical Gifts and Toys")
+info web-after-412 flag watch [ms, pole top, card top, pole in card, state, balance, header h]: [[63,247.8,156.3,91.5,"empty","",61],[287,247.8,156.3,91.5,"loading","",61],[621,247.8,156.3,91.5,"note","Failed to load",61]]
+ok web-after-412: flag pole stays put through loading, short and long balances {"start":91.5,"loading":91.5,"short":91.5,"long":91.5}
+info web-after-412 message: {"pop":{"top":681,"bottom":741},"popLines":61,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok web-after-412: message stands on the cart button (741 vs 741)
+info web-after-412 message text "Bouncy Balls: Space First Edition added" (61px tall)
+info web-after-412-addressbar-hidden message: {"pop":{"top":681,"bottom":741},"popLines":61,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok web-after-412-addressbar-hidden: message stands on the cart button (741 vs 741)
+info web-after-412-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (61px tall)
+info web-after-412-demo: Demo mode tab before adding (822 vs cart button undefined, nav 820)
+info web-after-412-demo message: {"pop":{"top":681,"bottom":741},"popLines":61,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok web-after-412-demo: message stands on the cart button (741 vs 741)
+info web-after-412-demo message text "Bouncy Balls: Space First Edition added" (61px tall)
+ok web-after-412-demo: Demo mode tab out of the way while the message shows
+ok web-after-412-demo: Demo mode tab back on top of the cart button (741 vs 741)
+ok web-after-412-demo: Demo mode tab away while scrolling down
+ok web-after-412-demo: Demo mode tab away at the page's end
+ok web-after-412-demo: Demo mode tab back on scrolling up (741 vs 741)
+info app-before-320 wallet intro: null
+info app-before-320 shop first frames [ms, middle opacity, heading, products]: [[64,"0.00","Giddy's Shop",0],[384,"0.00","Giddy's Magical Gifts and Toys",4],[409,"0.26","Giddy's Magical Gifts and Toys",4],[426,"0.49","Giddy's Magical Gifts and Toys",4],[442,"0.67","Giddy's Magical Gifts and Toys",4],[459,"0.78","Giddy's Magical Gifts and Toys",4],[476,"0.85","Giddy's Magical Gifts and Toys",4],[492,"0.89","Giddy's Magical Gifts and Toys",4],[509,"0.93","Giddy's Magical Gifts and Toys",4],[526,"0.95","Giddy's Magical Gifts and Toys",4],[542,"0.97","Giddy's Magical Gifts and Toys",4],[559,"0.98","Giddy's Magical Gifts and Toys",4]]
+ok app-before-320: the shop's middle first shows with its own heading and products ("Giddy's Magical Gifts and Toys", 4 products; final "Giddy's Magical Gifts and Toys")
+info app-before-320 flag watch [ms, pole top, card top, pole in card, state, balance, header h]: [[82,168.6,79,89.6,"empty","",61],[285,168.6,79,89.6,"loading","",61],[597,168.6,79,89.6,"note","Failed to load",61]]
+ok app-before-320: flag pole stays put through loading, short and long balances {"start":89.6,"loading":89.6,"short":89.6,"long":89.6}
+info app-before-320 message: {"pop":{"top":462,"bottom":501},"popLines":39,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok app-before-320: message stands on the cart button (501 vs 501)
+info app-before-320 message text "Bouncy Balls: Space First Edition added" (39px tall)
+info app-before-320-addressbar-hidden message: {"pop":{"top":518,"bottom":557},"popLines":39,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+FAIL app-before-320-addressbar-hidden: message stands on the cart button (557 vs 501)
+info app-before-320-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (39px tall)
+info app-before-320-demo: Demo mode tab before adding (582 vs cart button undefined, nav 580)
+info app-before-320-demo message: {"pop":{"top":422,"bottom":461},"popLines":39,"bar":{"top":461,"bottom":582},"demo":{"top":544,"bottom":582},"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok app-before-320-demo: message stands on the cart button (461 vs 461)
+info app-before-320-demo message text "Bouncy Balls: Space First Edition added" (39px tall)
+FAIL app-before-320-demo: Demo mode tab out of the way while the message shows
+FAIL app-before-320-demo: Demo mode tab back on top of the cart button (582 vs 461)
+FAIL app-before-320-demo: Demo mode tab away while scrolling down
+FAIL app-before-320-demo: Demo mode tab away at the page's end
+FAIL app-before-320-demo: Demo mode tab back on scrolling up (582 vs 461)
+info app-before-412 wallet intro: null
+info app-before-412 shop first frames [ms, middle opacity, heading, products]: [[57,"0.00","Giddy's Shop",0],[286,"0.00","Giddy's Magical Gifts and Toys",4],[302,"0.26","Giddy's Magical Gifts and Toys",4],[318,"0.49","Giddy's Magical Gifts and Toys",4],[335,"0.67","Giddy's Magical Gifts and Toys",4],[352,"0.78","Giddy's Magical Gifts and Toys",4],[368,"0.85","Giddy's Magical Gifts and Toys",4],[385,"0.89","Giddy's Magical Gifts and Toys",4],[402,"0.93","Giddy's Magical Gifts and Toys",4],[418,"0.95","Giddy's Magical Gifts and Toys",4],[435,"0.97","Giddy's Magical Gifts and Toys",4],[452,"0.98","Giddy's Magical Gifts and Toys",4]]
+ok app-before-412: the shop's middle first shows with its own heading and products ("Giddy's Magical Gifts and Toys", 4 products; final "Giddy's Magical Gifts and Toys")
+info app-before-412 flag watch [ms, pole top, card top, pole in card, state, balance, header h]: [[83,170.5,79,91.5,"empty","",61],[279,170.5,79,91.5,"loading","",61],[608,170.5,79,91.5,"note","Failed to load",61]]
+ok app-before-412: flag pole stays put through loading, short and long balances {"start":91.5,"loading":91.5,"short":91.5,"long":91.5}
+info app-before-412 message: {"pop":{"top":702,"bottom":741},"popLines":39,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok app-before-412: message stands on the cart button (741 vs 741)
+info app-before-412 message text "Bouncy Balls: Space First Edition added" (39px tall)
+info app-before-412-addressbar-hidden message: {"pop":{"top":758,"bottom":797},"popLines":39,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+FAIL app-before-412-addressbar-hidden: message stands on the cart button (797 vs 741)
+info app-before-412-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (39px tall)
+info app-before-412-demo: Demo mode tab before adding (822 vs cart button undefined, nav 820)
+info app-before-412-demo message: {"pop":{"top":662,"bottom":701},"popLines":39,"bar":{"top":701,"bottom":822},"demo":{"top":784,"bottom":822},"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok app-before-412-demo: message stands on the cart button (701 vs 701)
+info app-before-412-demo message text "Bouncy Balls: Space First Edition added" (39px tall)
+FAIL app-before-412-demo: Demo mode tab out of the way while the message shows
+FAIL app-before-412-demo: Demo mode tab back on top of the cart button (822 vs 701)
+FAIL app-before-412-demo: Demo mode tab away while scrolling down
+FAIL app-before-412-demo: Demo mode tab away at the page's end
+FAIL app-before-412-demo: Demo mode tab back on scrolling up (822 vs 701)
+info app-after-320 wallet intro: {"lines":4,"text":"Your wallet for Giddy's and OFiDCrypt. Collect money across the apps, spend it in our stores (coming soon) and cash out to dollars."}
+info app-after-320 shop first frames [ms, middle opacity, heading, products]: [[71,"0.00","Giddy's Shop",0],[282,"0.00","Giddy's Magical Gifts and Toys",4],[297,"0.26","Giddy's Magical Gifts and Toys",4],[313,"0.49","Giddy's Magical Gifts and Toys",4],[330,"0.67","Giddy's Magical Gifts and Toys",4],[346,"0.78","Giddy's Magical Gifts and Toys",4],[363,"0.85","Giddy's Magical Gifts and Toys",4],[380,"0.89","Giddy's Magical Gifts and Toys",4],[397,"0.93","Giddy's Magical Gifts and Toys",4],[413,"0.95","Giddy's Magical Gifts and Toys",4],[430,"0.97","Giddy's Magical Gifts and Toys",4],[446,"0.98","Giddy's Magical Gifts and Toys",4]]
+ok app-after-320: the shop's middle first shows with its own heading and products ("Giddy's Magical Gifts and Toys", 4 products; final "Giddy's Magical Gifts and Toys")
+info app-after-320 flag watch [ms, pole top, card top, pole in card, state, balance, header h]: [[81,267.6,178,89.6,"empty","",61],[290,267.6,178,89.6,"loading","",61],[628,267.6,178,89.6,"note","Failed to load",61]]
+ok app-after-320: flag pole stays put through loading, short and long balances {"start":89.6,"loading":89.6,"short":89.6,"long":89.6}
+info app-after-320 message: {"pop":{"top":441,"bottom":501},"popLines":61,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok app-after-320: message stands on the cart button (501 vs 501)
+info app-after-320 message text "Bouncy Balls: Space First Edition added" (61px tall)
+info app-after-320-addressbar-hidden message: {"pop":{"top":441,"bottom":501},"popLines":61,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok app-after-320-addressbar-hidden: message stands on the cart button (501 vs 501)
+info app-after-320-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (61px tall)
+info app-after-320-demo: Demo mode tab before adding (582 vs cart button undefined, nav 580)
+info app-after-320-demo message: {"pop":{"top":441,"bottom":501},"popLines":61,"bar":{"top":501,"bottom":582},"demo":null,"tabs":{"top":580,"bottom":640},"text":"Bouncy Balls: Space First Edition added"}
+ok app-after-320-demo: message stands on the cart button (501 vs 501)
+info app-after-320-demo message text "Bouncy Balls: Space First Edition added" (61px tall)
+ok app-after-320-demo: Demo mode tab out of the way while the message shows
+ok app-after-320-demo: Demo mode tab back on top of the cart button (501 vs 501)
+ok app-after-320-demo: Demo mode tab away while scrolling down
+ok app-after-320-demo: Demo mode tab away at the page's end
+ok app-after-320-demo: Demo mode tab back on scrolling up (501 vs 501)
+info app-after-412 wallet intro: {"lines":3,"text":"Your wallet for Giddy's and OFiDCrypt. Collect money across the apps, spend it in our stores (coming soon) and cash out to dollars."}
+info app-after-412 shop first frames [ms, middle opacity, heading, products]: [[63,"0.00","Giddy's Shop",0],[334,"0.00","Giddy's Magical Gifts and Toys",4],[345,"0.26","Giddy's Magical Gifts and Toys",4],[361,"0.49","Giddy's Magical Gifts and Toys",4],[378,"0.67","Giddy's Magical Gifts and Toys",4],[394,"0.78","Giddy's Magical Gifts and Toys",4],[411,"0.85","Giddy's Magical Gifts and Toys",4],[427,"0.89","Giddy's Magical Gifts and Toys",4],[444,"0.93","Giddy's Magical Gifts and Toys",4],[461,"0.95","Giddy's Magical Gifts and Toys",4],[477,"0.97","Giddy's Magical Gifts and Toys",4],[494,"0.98","Giddy's Magical Gifts and Toys",4]]
+ok app-after-412: the shop's middle first shows with its own heading and products ("Giddy's Magical Gifts and Toys", 4 products; final "Giddy's Magical Gifts and Toys")
+info app-after-412 flag watch [ms, pole top, card top, pole in card, state, balance, header h]: [[86,247.8,156.3,91.5,"empty","",61],[329,247.8,156.3,91.5,"loading","",61],[751,247.8,156.3,91.5,"note","Failed to load",61]]
+ok app-after-412: flag pole stays put through loading, short and long balances {"start":91.5,"loading":91.5,"short":91.5,"long":91.5}
+info app-after-412 message: {"pop":{"top":681,"bottom":741},"popLines":61,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok app-after-412: message stands on the cart button (741 vs 741)
+info app-after-412 message text "Bouncy Balls: Space First Edition added" (61px tall)
+info app-after-412-addressbar-hidden message: {"pop":{"top":681,"bottom":741},"popLines":61,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok app-after-412-addressbar-hidden: message stands on the cart button (741 vs 741)
+info app-after-412-addressbar-hidden message text "Bouncy Balls: Space First Edition added" (61px tall)
+info app-after-412-demo: Demo mode tab before adding (822 vs cart button undefined, nav 820)
+info app-after-412-demo message: {"pop":{"top":681,"bottom":741},"popLines":61,"bar":{"top":741,"bottom":822},"demo":null,"tabs":{"top":820,"bottom":880},"text":"Bouncy Balls: Space First Edition added"}
+ok app-after-412-demo: message stands on the cart button (741 vs 741)
+info app-after-412-demo message text "Bouncy Balls: Space First Edition added" (61px tall)
+ok app-after-412-demo: Demo mode tab out of the way while the message shows
+ok app-after-412-demo: Demo mode tab back on top of the cart button (741 vs 741)
+ok app-after-412-demo: Demo mode tab away while scrolling down
+ok app-after-412-demo: Demo mode tab away at the page's end
+ok app-after-412-demo: Demo mode tab back on scrolling up (741 vs 741)
