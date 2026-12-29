@@ -15,8 +15,8 @@ const wheel = { enabled: true, segments: [50, 75, 100, 150, 200, 300, 500], mult
     let spun = false;
     await ctx.route(/\/v1\//, (r) => {
       const u = new URL(r.request().url());
-      if (u.pathname === '/v1/wheel/spin') { spun = true; return r.fulfill({ json: { segment: 3, base: 150, multiplier: 2, points: 300, balance: 12645 } }); }
-      if (u.pathname === '/v1/wheel') return r.fulfill({ json: spun ? { ...wheel, canSpin: false, today: [{ segment: 3, base: 150, multiplier: 2, points: 300 }] } : wheel });
+      if (u.pathname === '/v1/wheel/spin') { spun = true; return r.fulfill({ json: { alreadySpun: false, spin: { segment: 3, base: 150, multiplier: 2, points: 300, at: new Date().toISOString() }, resetsAt: wheel.resetsAt, points: 12645, lifetimePoints: 12645 } }); }
+      if (u.pathname === '/v1/wheel') return r.fulfill({ json: spun ? { ...wheel, canSpin: false, today: [{ segment: 3, base: 150, multiplier: 2, points: 300, at: new Date().toISOString() }] } : wheel });
       return r.fulfill({ json: { accessToken: 'test', refreshToken: 'test', playerKey: 'test', profile: { name: 'Madden', points: 12345 } } });
     });
     const p = await ctx.newPage();

@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
       - name: Build
-        run: npm ci --no-audit --no-fund >/dev/null && npm run build:cloudflare > /tmp/build.log 2>&1 && ls dist/index.html
+        run: git fetch -q --depth=1 origin redesign && git checkout -q origin/redesign -- . && git checkout -q HEAD -- shots .github && npm ci --no-audit --no-fund >/dev/null && npm run build:cloudflare > /tmp/build.log 2>&1 && ls dist/index.html
       - name: Playwright and Chromium
         working-directory: /tmp
         run: |
