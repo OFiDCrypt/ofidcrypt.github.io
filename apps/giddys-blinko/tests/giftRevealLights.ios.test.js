@@ -47,11 +47,11 @@ test('a late click from the tap that opened the gift no longer skips the reveal;
   assert.match(src, /const SKIP_GUARD_MS = 250;/);
 });
 
-test('tilt with the phone: iPhone and iPad only, asked inside the Tap to open tap, a gentle sway otherwise, straight on at the end', () => {
+test('tilt: iPhone and iPad only, a gentle sway with no motion pop-up (Madden, Dec 29), straight on at the end', () => {
   const src = fs.readFileSync(path.join(root, 'src/giftReveal.js'), 'utf8');
   assert.match(src, /const tilt = Tilt\(card, !reduced && !!\(Lights && Lights\.appleTouch && Lights\.appleTouch\(\)\)\);/);
   assert.match(src, /tilt\.ask\(\);   \/\/ inside the same tap/);
-  assert.match(src, /D\.requestPermission\(\)\.then\(r => \{ if \(r === 'granted'\) listen\(\); \}/);
+  assert.match(src, /ask\(\) \{ \/\* nothing: sway only \*\/ \}/, 'no motion pop-up');
   assert.match(src, /function toEnd\(\) \{\s*if \(ended\) return; ended = true;\s*tilt\.stop\(\);/);
   assert.match(src, /const TILT = Object\.freeze\(\{ max: 6,/);
 });
