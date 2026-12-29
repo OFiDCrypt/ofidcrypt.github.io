@@ -1,0 +1,38 @@
+# Pictures of Blinko's card collection before and after the Giddy's Cards look (side branch cards-giddys-look-pictures only, never merged).
+name: Giddy's Cards look pictures
+on:
+  push:
+    branches: [cards-giddys-look-pictures]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Playwright
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Before copy (redesign)
+        run: |
+          git fetch -q --depth=1 origin redesign
+          mkdir -p /tmp/before && git archive FETCH_HEAD apps/giddys-blinko | tar -x -C /tmp/before
+      - name: Pictures
+        run: |
+          (cd /tmp/before/apps/giddys-blinko && python3 -m http.server 8146 >/tmp/b.log 2>&1 &)
+          (cd apps/giddys-blinko && python3 -m http.server 8147 >/tmp/a.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node apps/giddys-blinko/tests/shots/card-book-look.js http://localhost:8146/ /tmp/shots before || true
+          NODE_PATH=/tmp/node_modules node apps/giddys-blinko/tests/shots/card-book-look.js http://localhost:8147/ /tmp/shots after
+      - name: Push the pictures
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b cards-giddys-look-shots
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" cards-giddys-look-shots
