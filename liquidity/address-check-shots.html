@@ -8,7 +8,7 @@
 const q = new URLSearchParams(location.search), w = +q.get('w') || 412, c = q.get('case') || 'empty';
 const CASES = { match: '8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z', 'no-match': '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM',
   lookalike: '8kQzXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtj3Z', 'test-token': '4DKNnRZQ8Hb3GgPoSLK8tx9L6pEKHoevdo7AzNisw5Tz', invalid: 'hello there' };
-const f = document.getElementById('f'); f.width = w; f.height = 720;
+const f = document.getElementById('f'); f.width = w; f.height = +q.get('h') || 950;
 let done = false;
 const tick = setInterval(() => {
   const d = f.contentDocument, sec = d && d.getElementById('check-address'), form = d && d.getElementById('addr-check');
@@ -17,7 +17,7 @@ const tick = setInterval(() => {
   const st = d.createElement('style'); st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}'; d.head.append(st);
   d.querySelectorAll('.reveal').forEach((e) => e.classList.add('is-in'));
   setTimeout(() => {
-    f.contentWindow.scrollTo(0, sec.getBoundingClientRect().top + f.contentWindow.scrollY - 60);
+    f.contentWindow.scrollTo(0, sec.getBoundingClientRect().top + f.contentWindow.scrollY - 70);
     if (CASES[c]) { d.getElementById('addr-check-input').value = CASES[c]; form.requestSubmit(); }
     document.title = 'ready ' + d.documentElement.clientWidth;
   }, 1200);
