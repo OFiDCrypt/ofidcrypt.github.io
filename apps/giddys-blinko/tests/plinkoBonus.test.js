@@ -11,7 +11,7 @@ const root = path.join(__dirname, '..');
 const GB = globalThis.GBlinko;
 
 test('it is on at launch at 1 in 39 (his "on at launch"), and switched off no game gets a bonus round', () => {
-  assert.deepEqual(GB.CONFIG.plinkoBonus, { enabled: true, oneIn: 39, app: false });
+  assert.deepEqual(GB.CONFIG.plinkoBonus, { enabled: true, oneIn: 39, app: true });
   const keep = GB.CONFIG.plinkoBonus;
   try { GB.CONFIG.plinkoBonus = { enabled: false, oneIn: 39 }; for (let s = 0; s < 2000; s++) assert.equal(GB.PlinkoBonus.roll(s), false); }
   finally { GB.CONFIG.plinkoBonus = keep; }
