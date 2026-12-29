@@ -14,7 +14,8 @@
 <!--
   LEVEL BUILDER (internal testing). A plug-in page: it is not linked from the game, and removing this builder/ folder removes it.
   It loads the game's own files in the same order as ../index.html (js/loader.js reads that list, so it never goes stale),
-  then the kit (js/kit.js), the placement rules (js/rules.js) and the page itself (js/app.js).
+  then the kit (js/kit.js), the placement rules (js/rules.js), the page itself (js/app.js), opening a submitted level for review
+  (js/review.js, admin.giddys.ca/levels) and Submit for review (js/submit.js).
   CONFIG.builder.enabled = false switches it off.
 -->
 <div id="app" class="bl-app" hidden>
@@ -41,6 +42,8 @@
         <button class="bl-tool" data-act="level1" title="Start from level 1">Level 1</button>
         <button class="bl-tool" data-act="clear" title="Start from an empty level">Empty</button>
       </div>
+      <!-- Submit for review (js/submit.js): a full-width button under the tool row that opens its small form in place. -->
+      <div id="submit" class="bl-submit" hidden></div>
       <div class="bl-canvas-wrap"><canvas id="board" class="bl-board" aria-label="Level layout"></canvas></div>
       <p class="bl-hint">Drag pieces to move them. Tap a piece to change it.</p>
     </section>

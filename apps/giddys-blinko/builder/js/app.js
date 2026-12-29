@@ -29,7 +29,8 @@
     return { platforms: clone(lv.platforms || []), chests: clone(lv.chests || []), bars: clone(lv.bars || []), spikes: clone(lv.spikes || []) };
   }
 
-  const state = { level: fromLevel(GB.levels.level1), pal: 'PAL-01', swap: {}, sel: null, history: [], name: 'My level', problems: [] };
+  // review: set by js/review.js while a submitted level is open from the admin site (its board is then kept off this device's draft)
+  const state = { level: fromLevel(GB.levels.level1), pal: 'PAL-01', swap: {}, sel: null, history: [], name: 'My level', problems: [], review: null };
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
     if (d && d.level) Object.assign(state, { level: fromLevel(d.level), pal: d.pal || state.pal, swap: d.swap || {}, name: d.name || state.name });
@@ -145,10 +146,12 @@
 
   // ---------- changes, history, rules ----------
   function remember() { state.history.push(JSON.stringify(state.level)); if (state.history.length > 60) state.history.shift(); }
+  const listeners = [];   // other builder parts (js/submit.js) told after every change, to show whether the board is saved
   function changed() {
     state.problems = RULES.check(levelOut(), CFG);
-    try { localStorage.setItem(DRAFT, JSON.stringify({ level: state.level, pal: state.pal, swap: state.swap, name: state.name })); } catch (e) { /* storage full or private mode */ }
+    if (!state.review) { try { localStorage.setItem(DRAFT, JSON.stringify({ level: state.level, pal: state.pal, swap: state.swap, name: state.name })); } catch (e) { /* storage full or private mode */ } }
     renderRules(); renderProps();
+    listeners.forEach(fn => { try { fn(); } catch (e) { /* one part's fault */ } });
   }
   function levelOut() {
     const slug = (state.name || 'level').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'level';
@@ -322,6 +325,12 @@
 
   function saved() { try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch (e) { return []; } }
   function keep(list) { localStorage.setItem(STORE, JSON.stringify(list)); }
+  /** The saved copy of the board as it is now (same name, same pieces and looks), or null when the board has changes that aren't saved. */
+  function savedCopy() {
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const s = saved().find(x => x.name === state.name);
+    return s && same(fromLevel(s.level), fromLevel(state.level)) && (s.pal || 'PAL-01') === state.pal && same(s.swap || {}, state.swap) ? s : null;
+  }
 
   function saveDialog() {
     openModal('Save this level', `<label class="bl-field">Name <input type="text" id="save-name" maxlength="40" value="${esc(state.name)}"></label>
@@ -417,5 +426,9 @@
 
   addEventListener('resize', resize);
   resize(); renderPalettes(); changed(); requestAnimationFrame(frame);
-  GB.BuilderApp = { state, levelOut, testPlay, closePlay };   // for tests and the console
+  // For the builder's other parts (js/submit.js, js/review.js), the tests and the console.
+  GB.BuilderApp = {
+    state, levelOut, testPlay, closePlay, fromLevel, savedCopy, saveDialog, openDialog, openModal, closeModal, notice, esc,
+    changed, renderPalettes, onChange: fn => { if (typeof fn === 'function') listeners.push(fn); },
+  };
 })();

@@ -62,3 +62,32 @@ input[type=range]{padding:0;accent-color:var(--acc);flex:1}
 .bl-play-slot{position:relative;width:min(100%,calc((100vh - 90px) * 360 / 640),460px);aspect-ratio:360/640;border-radius:14px;overflow:hidden;background:#000}
 .bl-note{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px}
 .bl-note strong{display:block}
+
+/* ---- Submit for review (js/submit.js). The closed button spans the tool row's width with the tool buttons' corners and a touch more
+   height, so it reads as the row's own full-width step, not a second header button. Open, it becomes a card with the same 8 px rhythm. ---- */
+.bl-submit{margin:0 0 8px}
+.bl-submit-open{display:block;width:100%;background:var(--card2);border:1px solid var(--acc);border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700;color:var(--acc);cursor:pointer;letter-spacing:.02em}
+.bl-submit-open:hover{background:#2c2050}
+.bl-sub-card{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}
+.bl-sub-head h2{margin:0;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.bl-sub-which{display:grid;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.bl-sub-which strong{font-size:15px}
+.bl-sub-warn{border-color:#7a5a2e}
+.bl-sub-warn span{font-size:13px;color:var(--mut)}
+.bl-sub-warn .bl-sub-btns{margin-top:8px}
+.bl-sub-field{display:grid;gap:6px;font-size:13px}
+.bl-sub-field>span:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bl-sub-field textarea,.bl-sub-field input[type=email]{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:14px;resize:vertical}
+.bl-sub-field input[type=range]{width:100%;accent-color:var(--acc)}
+.bl-sub-scale{display:flex;justify-content:space-between;font-size:11px}
+.bl-sub-btns{display:flex;flex-wrap:wrap;gap:8px}
+.bl-sub-btns .bl-btn{min-height:38px}
+.bl-sub-btns .bl-btn[disabled]{opacity:.45;cursor:default}
+.bl-sub-err{margin:0;color:var(--bad);font-size:13px}
+.bl-sub-done{margin:0}
+.bl-inline{padding:0;font-size:12px}
+.bl-note.bl-small{margin:0}
+/* ---- Reviewing a submitted level (js/review.js): the line under the page header ---- */
+.bl-review{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card2);border:1px solid var(--acc);border-radius:12px;padding:8px 12px;margin:0 0 12px}
+.bl-review strong{display:block;font-size:14px}
+.bl-review span{font-size:12px;color:var(--mut)}
