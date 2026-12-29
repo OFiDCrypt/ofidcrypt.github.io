@@ -5,6 +5,8 @@
  *      and rules rise with it and merge into that edge, while the first card grows to the middle of the space.
  *   3. The card flips over to show its face and its rarity label.
  *   4. Every different card in turn zooms in toward the camera and slams down onto the pile (a shake, a ring, its own rarity label).
+ *      They come least rare first and rarest last, and each stays the star for its rarity's hold (CONFIG.card.rarities) before the next rises
+ *      (Madden, Dec 29: a combo cut a rare card's moment short; it was in the card list's order, with 0.9 s for every card).
  *   5. Swipe left or right to browse the cards; tap to go back to the results (balls and coins, with the small cards underneath).
  * The scene starts it from showResult() and passes what to do when it is done. Sizes and timing: CONFIG.showcase.
  */
@@ -37,6 +39,20 @@
       return GB.CONFIG.card.kinds.concat(GB.CONFIG.card.walletKinds || []).map(kind => ({ kind, count: ids.filter(id => id === kind.id).length, isNew: !!(GB.testNewOn && GB.testNewOn()) || !(owned[kind.id] > 0) })).filter(e => e.count > 0);
     }
 
+    /** The order the cards are revealed in: least rare first, the rarest last, so a common never follows a rare. Cards of the same rarity keep
+     *  the card list's order; an Original (a wallet card) comes last of all. */
+    static revealOrder(entries) {
+      const table = GB.CONFIG.card.rarities || {};
+      const rank = e => (e.kind.wallet ? 99 : (table[e.kind.rarity] && table[e.kind.rarity].order) || 0);
+      return entries.map((e, i) => ({ e, i })).sort((a, b) => rank(a.e) - rank(b.e) || a.i - b.i).map(x => x.e);
+    }
+
+    /** How long a card's moment lasts (its label, glow, sparkles and fanfare) before the next card rises: its rarity's hold, never under 0.9 s. */
+    static holdFor(entry) {
+      const st = GB.CONFIG.card.rarity && GB.CONFIG.card.rarity[entry.kind.rarity];
+      return Math.max(900, (st && st.hold) || 0);
+    }
+
     get cx() { return GB.CONFIG.width / 2; }
     get cy() { return GB.View.centerY() - 14; }
 
@@ -48,7 +64,7 @@
     /** Begin: `entries` from CardShowcase.entries, `done` runs when the player taps to go back to the results. */
     start(entries, done) {
       this.cancel();
-      this.entries = entries; this.done = done; this.active = true;
+      this.entries = CardShowcase.revealOrder(entries); this.done = done; this.active = true;
       const banner = this.scene.banner;
       if (!entries.length || !banner.thumbs.length || !this.scene.time || !this.scene.time.delayedCall) { this.active = false; return; }
       this.waiting = true;   // a tap during the hold skips the wait
@@ -234,7 +250,7 @@
       this.cards = [{ image: card, entry: first, tilt: 0 }];
       this.index = 0;
       this.reveal(first, { keepNew: true });
-      this.later(900, () => this.next(1));
+      this.later(CardShowcase.holdFor(first), () => this.next(1));
     }
 
     // ---- 4: each different card zooms in and slams down ----------------------------------------------------------------------
@@ -286,7 +302,7 @@
           this.tween({ targets: img, scaleX: base * 1.03, scaleY: baseY * 1.03, duration: 70, yoyo: true, onComplete: () => img.setScale(base, baseY) });
           this.later(260, () => this.slamNew(entry, () => {
             this.reveal(entry, { keepNew: true });
-            this.later(900, () => this.next(i + 1));
+            this.later(CardShowcase.holdFor(entry), () => this.next(i + 1));
           }));
         } });
       };
