@@ -16,7 +16,13 @@
  * own points keeps it. Never a link, a join or a merge. CONFIG.links.signInHash false: still taken out of the address, then ignored.
  *
  *   GB.LinkHash.readSignIn(win)   takes a code from win.location.hash (if any) and clears it; done once at load below
- *   GB.LinkHash.onSignIn(fn)      the engine host's handler fn(code): gets the waiting code now, and any later one
+ *   GB.LinkHash.onSignIn(fn)      the engine host's handler fn(code, from): gets the waiting code now, and any later one
+ *
+ * WHO SENT IT (Dec 29, Giddy's Shop's Play Blinko): the address may also carry  &from=giddys-shop&acct=<player id>. from names the app, so
+ * the words say "Giddy's Shop" instead of "Trip Sheet"; acct is the account the code signs in to, so a Blinko that is already on that
+ * account says nothing and leaves the code unused. Both are only hints (a wrong one can only skip the sign-in or change a word), taken
+ * out of the address with the code, never saved.
+ *   GB.LinkHash.readFrom(win)     { from, acct } from win.location.hash (each null when missing or not well formed), and clears them
  *
  * FOLLOW THE HOST (Blinko inside Trip Sheet): the frame bridge asks GB.LinkHash.host for this game's account when Trip Sheet asks
  * (account_query), and passes it Trip Sheet's sign-in code (sign_in). src/linkFlow.js fills GB.LinkHash.host while
@@ -56,14 +62,24 @@
     return SIGN_IN.test(code) ? code : 'bad';
   }
 
+  const FROM = /^[a-z][a-z-]{0,23}$/;         // an app id, as the engine names apps (giddys-shop, trip-sheet)
+  const ACCT = /^[A-Za-z0-9_-]{1,64}$/;      // an engine player id
+  /** Take &from= and &acct= out of the address (always, even when broken), and return the well formed ones. */
+  function readFrom(win) {
+    const from = take(win, 'from'), acct = take(win, 'acct');
+    return { from: FROM.test(from || '') ? from : null, acct: ACCT.test(acct || '') ? acct : null };
+  }
+
   let signInPending = null, signInHandler = null;
   function onSignIn(fn) {
     signInHandler = typeof fn === 'function' ? fn : null;
-    if (signInHandler && signInPending) { const c = signInPending, h = signInHandler; signInPending = null; Promise.resolve().then(() => h(c)); }
+    if (signInHandler && signInPending) { const p = signInPending, h = signInHandler; signInPending = null; Promise.resolve().then(() => h(p.code, p.from)); }
   }
-  function offerSignIn(code) {
+  /** A sign-in code to use, with who sent it ({ from, acct }, optional): from the address at load, or from a store app's app link. */
+  function offerSignIn(code, from) {
     if (!code) return;
-    if (signInHandler) { const h = signInHandler; Promise.resolve().then(() => h(code)); } else signInPending = code;
+    const sent = from && typeof from === 'object' ? { from: FROM.test(from.from || '') ? from.from : null, acct: ACCT.test(from.acct || '') ? from.acct : null } : { from: null, acct: null };
+    if (signInHandler) { const h = signInHandler; Promise.resolve().then(() => h(code, sent)); } else signInPending = { code, from: sent };
   }
 
   let pendingDone = null;
@@ -77,6 +93,6 @@
     if (handler && pending) { const t = pending, d = pendingDone; pending = null; pendingDone = null; offer(t, d); }
   }
 
-  GB.LinkHash = { read, offer, onToken, readSignIn, onSignIn, offerSignIn, isToken: t => TOKEN.test(String(t || '')), TOKEN, SIGN_IN, host: null };
-  if (typeof window !== 'undefined' && window.location) { offer(read(window)); offerSignIn(readSignIn(window)); }   // at load, before any other script
+  GB.LinkHash = { read, offer, onToken, readSignIn, readFrom, onSignIn, offerSignIn, isToken: t => TOKEN.test(String(t || '')), TOKEN, SIGN_IN, FROM, ACCT, host: null };
+  if (typeof window !== 'undefined' && window.location) { offer(read(window)); const sent = readFrom(window); offerSignIn(readSignIn(window), sent); }   // at load, before any other script
 })(globalThis.GBlinko = globalThis.GBlinko || {});

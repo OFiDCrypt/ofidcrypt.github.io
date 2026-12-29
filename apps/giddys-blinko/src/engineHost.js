@@ -1256,23 +1256,39 @@
         }
       });   // no answer: the last synced numbers stay, marked "Last synced"
       if (links && GB.LinkHash) GB.LinkHash.onToken((t, done) => links.accept(t).then(ok => { if (done) done(ok); }));   // a link from Trip Sheet waiting since load (or one that arrives later)
-      if (links && GB.LinkHash && GB.LinkHash.onSignIn) GB.LinkHash.onSignIn(code => signInFromAddress(code));   // #signin= from Trip Sheet's "Open in browser"
+      if (links && GB.LinkHash && GB.LinkHash.onSignIn) GB.LinkHash.onSignIn((code, sent) => signInFromAddress(code, sent));   // #signin= from Trip Sheet's "Open in browser" or Giddy's Shop's Play Blinko
       return { stop };
     }
     /**
-     * #signin=<code> (core/linkHash.js, Trip Sheet's "Open in browser"): only a sign-in, through the frame bridge's path (links.signIn). A guest or
-     * an empty Blinko joins the code's account; one with its own points keeps it. CONFIG.links.signInHash false: ignored (already off the address).
+     * #signin=<code> (core/linkHash.js, Trip Sheet's "Open in browser", Giddy's Shop's Play Blinko): only a sign-in, through the frame bridge's
+     * path (links.signIn). A guest or an empty Blinko joins the code's account; one with its own points keeps it. CONFIG.links.signInHash
+     * false: ignored (already off the address).
+     * sent = { from, acct } (Dec 29, optional hints from the app that sent it): from picks the app's name for the words (Trip Sheet when
+     * missing, as before); acct is the code's account, so a Blinko already on it says nothing, and the "already has its own points" note
+     * shows once per account on this phone, not at every Play Blinko.
      */
-    const SIGN_IN_WORDS = {
+    const SENDER_NAMES = { 'trip-sheet': 'Trip Sheet', 'giddys-shop': 'Giddy\u2019s Shop' };
+    const signInWords = (name) => ({
       done: { title: 'Signed in', body: 'Signed in to your Giddy\u2019s points account.' },
-      kept: { title: 'Already has its own points', body: 'This Blinko already has its own points, so it stays on its account. To use your Trip Sheet account here, use Link apps.' },
-      expired: { title: 'Sign-in link expired', body: 'That sign-in link has expired. Open Blinko from Trip Sheet again.' },
-      offline: { title: 'Not signed in', body: 'No connection just now. Open Blinko from Trip Sheet again when you are online.' },
+      kept: { title: 'Already has its own points', body: `This Blinko already has its own points, so it stays on its account. To use your ${name} account here, use Link apps.` },
+      expired: { title: 'Sign-in link expired', body: `That sign-in link has expired. Open Blinko from ${name} again.` },
+      offline: { title: 'Not signed in', body: `No connection just now. Open Blinko from ${name} again when you are online.` },
+    });
+    const KEPT_SEEN = 'gb:signin-kept:';   // + the code's account: the note was shown once on this phone
+    const keptSeen = (acct, mark) => {
+      try { const s = globalThis.localStorage; if (!s || !acct) return false; if (mark) s.setItem(KEPT_SEEN + acct, '1'); return s.getItem(KEPT_SEEN + acct) === '1'; } catch (e) { return false; }
     };
-    async function signInFromAddress(code) {
+    async function signInFromAddress(code, sent) {
       if (linkCfg.signInHash === false || !links) return null;
+      const from = (sent && sent.from) || null, acct = (sent && sent.acct) || null;
+      if (acct && code !== 'bad') {   // already on the code's account: nothing to do or say (the code expires unused)
+        const here = await links.account().catch(() => null);
+        if (here && here.id && here.id === acct) return { ok: true, reason: 'already' };
+      }
       const r = code === 'bad' ? { ok: false, reason: 'bad_code' } : await links.signIn(code);
-      const words = r.ok ? SIGN_IN_WORDS.done : r.reason === 'has_progress' ? SIGN_IN_WORDS.kept : r.reason === 'offline' ? SIGN_IN_WORDS.offline : SIGN_IN_WORDS.expired;
+      const W = signInWords(SENDER_NAMES[from] || SENDER_NAMES['trip-sheet']);
+      if (!r.ok && r.reason === 'has_progress' && acct) { if (keptSeen(acct)) return r; keptSeen(acct, true); }
+      const words = r.ok ? W.done : r.reason === 'has_progress' ? W.kept : r.reason === 'offline' ? W.offline : W.expired;
       whenHome(() => ui.show(words));
       return r;
     }
