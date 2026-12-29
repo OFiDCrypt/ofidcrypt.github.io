@@ -8,7 +8,7 @@
    No colours here but the brand pack's. */
 .nav-pop {
   position: fixed; left: 50%; bottom: var(--nav-pop-bottom, env(safe-area-inset-bottom)); z-index: 15;
-  display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 9px 22px 12px;
+  display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 32px);   /* its words' width, wrapping only past the screen's */ padding: 9px 22px 12px;
   pointer-events: none; white-space: nowrap;
   background: var(--bar); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border: 2px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0;
