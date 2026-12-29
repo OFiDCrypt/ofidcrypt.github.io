@@ -10,8 +10,13 @@
  * Face up from the first frame (Madden, Dec 29: they "appear face down and glitch face up"): the book fetches a page's pictures before the
  * player reaches it (warm, for the pages either side of the one showing), and a tile whose picture is still on its way shows a blank card
  * face in its rarity colour, never the card back, so nothing reads as a card turning over.
- * Going live: CONFIG.card.emotes.live (false while it is a preview) makes the emote pages ordinary pages, each card shown like any card not
- * found yet (dark back, "???"), until the drops that collect them exist. The admin panel's series switch is meant to set this one flag.
+ * The series' state comes from the admin panel's one switch per series (admin.giddys.ca, Testing > Cards and series; the points engine's
+ * GET /v1/series, fetched by src/engineHost.js and handed in with setSeries). Until it answers (offline, or no engine) CONFIG.card.emotes.live
+ * decides: false = preview, true = live.
+ *   preview: only the first page (CONFIG.card.emotes.previewPages) shows face up, a first look; the rest show like cards not found yet, marked
+ *            "Coming soon" (Madden, Dec 29: "only have the first page preview").
+ *   live:    every emote page is an ordinary page, each card shown like any card not found yet (dark back, "???") until it is found.
+ *   hidden:  no emote pages at all.
  * To remove: set CONFIG.card.emotes.enabled and CONFIG.card.boosts.enabled to false, or delete this file (and its script tag), the emotes
  * and boosts blocks in src/config.js and their art folders. The book and the viewer go back to exactly what they did before.
  */
@@ -21,13 +26,25 @@
   const cfg = () => (GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.emotes) || null;
   const boostCfg = () => (GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.boosts) || null;
   const live = c => !!(c && c.enabled && Array.isArray(c.kinds) && c.kinds.length);
+  const STATES = ['preview', 'live', 'hidden'];
+  let engineStates = null;   // { <series id>: state } from the points engine (setSeries), null until it answers
 
   GB.EmotePage = {
     /** Are the emote cards switched on? */
     on() { return live(cfg()); },
 
+    /** The points engine's series states, as GET /v1/series gives them ({ <id>: 'preview' | 'live' | 'hidden' }); null or {} forgets them. */
+    setSeries(states) { engineStates = states && typeof states === 'object' ? { ...states } : null; },
+
+    /** Series 1's state now: the engine's (under any of CONFIG.card.emotes.engineSeries, the new id first), else CONFIG.card.emotes.live. */
+    seriesState() {
+      const e = cfg() || {}, ids = e.engineSeries || [];
+      const got = engineStates && ids.map(id => engineStates[id]).find(v => STATES.includes(v));
+      return got || (e.live ? 'live' : 'preview');
+    },
+
     /** Has the emote series gone live (no longer a preview)? Then its pages show like any collection, every card not found yet. */
-    seriesLive() { const e = cfg(); return !!(e && e.live); },
+    seriesLive() { return GB.EmotePage.seriesState() === 'live'; },
 
     /** Are the boost cards switched on? */
     boostsOn() { return live(boostCfg()); },
@@ -35,11 +52,14 @@
     /** The emote cards' book pages, perPage cards each, then the boost page: [{ id, name, kinds, looksOnly, part, parts }]. [] when off. */
     pages() {
       const out = [];
-      if (GB.EmotePage.on()) {
-        const e = cfg(), per = e.perPage || 6, kinds = e.kinds, parts = Math.ceil(kinds.length / per);
-        for (let i = 0; i < parts; i++) out.push({ ...(e.collection || { id: 'bouncy', name: 'Bouncy emotes' }), kinds: kinds.slice(i * per, (i + 1) * per), looksOnly: !GB.EmotePage.seriesLive(), part: i + 1, parts });
+      const state = GB.EmotePage.seriesState();
+      if (GB.EmotePage.on() && state !== 'hidden') {
+        const e = cfg(), per = e.perPage || 6, kinds = e.kinds, parts = Math.ceil(kinds.length / per), preview = state === 'preview';
+        const faceUp = e.previewPages === undefined ? 1 : e.previewPages;   // preview: this many pages face up, the rest placeholders
+        for (let i = 0; i < parts; i++) out.push({ ...(e.collection || { id: 'bouncy', name: 'Bouncy emotes' }), kinds: kinds.slice(i * per, (i + 1) * per), emote: true,
+          looksOnly: preview && i < faceUp, comingSoon: preview && i >= faceUp, part: i + 1, parts });
       }
-      if (GB.EmotePage.boostsOn()) { const b = boostCfg(); out.push({ ...(b.collection || { id: 'boosts', name: 'Boost cards' }), kinds: b.kinds, looksOnly: true, boosts: true }); }
+      if (GB.EmotePage.boostsOn()) { const b = boostCfg(); out.push({ ...(b.collection || { id: 'boosts', name: 'Boost cards' }), kinds: b.kinds, looksOnly: true, boosts: true, part: 1, parts: 1 }); }
       return out;
     },
 
@@ -49,25 +69,28 @@
     /** Every looks-only card's kind, for the card art loader and the theme check ([] when switched off). */
     kinds() { return (GB.EmotePage.on() ? cfg().kinds : []).concat(GB.EmotePage.boostsOn() ? boostCfg().kinds : []); },
 
-    /** The page's top lines: the count line, the page number (emote pages, build 120: Tokin, "add the 1 -17 as page numbers more clearly")
-     *  and the hint under it. */
-    header(pg) {
-      if (pg.boosts) return { count: `${pg.name}  \u00b7  coming soon`, hint: `The ${pg.kinds.length} boost cards. What they do in a round comes later, and they can't be collected yet. Tap one to look closer.` };
+    /** The page's header lines, the same three every page has (view/cardBook.js header): { series, page, hint }. `hint` is the book's own
+     *  line about cards dropping from chests, used once the series is live. */
+    header(pg, { hint = '' } = {}) {
+      const page = `Page ${pg.part || 1} of ${pg.parts || 1}`, soon = 'Coming soon. Tap a card to look closer.';
+      if (pg.boosts) return { series: `${pg.name}  \u00b7  Coming soon`, page, hint: soon };
       const e = cfg(), series = String(e.series || 'S1').replace(/^S/, '');
-      return { count: `${pg.name}  \u00b7  Series ${series}`, page: `Page ${pg.part} of ${pg.parts}`,
-        hint: "Coming soon. Tap a card to look closer." };
+      return { series: `${pg.name}  \u00b7  Series ${series}`, page,
+        hint: pg.looksOnly ? soon : pg.comingSoon ? 'Coming soon. These cards show when the series launches.' : hint };
     },
 
-    /** The line under a tile: rarity and the card's number in the colour of its rarity border, or "Boost" for a boost card. */
-    tileLabel(kind) {
-      if (kind.boost) return { text: 'Boost  \u00b7  coming soon', color: (boostCfg() && boostCfg().color) || '#ffffff' };
-      const e = cfg(), colors = (e && e.colors) || {};
-      return { text: `${kind.rarityLabel}  \u00b7  #${String(kind.num).padStart(4, '0')}`, color: colors[kind.rarity] || '#ffffff' };
+    /** The line under a tile: an emote card's rarity and number, a boost card's rarity and "Boost", each in its rarity's colour (one short
+     *  line that fits its column). A preview placeholder (faceUp false) says only "Coming soon". */
+    tileLabel(kind, { faceUp = true } = {}) {
+      const e = cfg(), colors = (e && e.colors) || {}, color = colors[kind.rarity] || '#ffffff';
+      if (!faceUp) return { text: 'Coming soon', color: '#c8c0dc' };
+      if (kind.boost) return { text: `${kind.rarityLabel}  \u00b7  Boost`, color };
+      return { text: `${kind.rarityLabel}  \u00b7  #${String(kind.num).padStart(4, '0')}`, color };
     },
 
     /** The card viewer's second line for a looks-only card. */
     infoLine(kind) {
-      if (kind.boost) return 'Boost card  \u00b7  Coming soon';
+      if (kind.boost) return `Boost card  \u00b7  ${kind.rarityLabel}  \u00b7  Coming soon`;
       const e = cfg();
       return `${kind.material}  \u00b7  ${kind.emotion}  \u00b7  ${(e && e.series) || 'S1'}  \u00b7  Coming soon`;
     },

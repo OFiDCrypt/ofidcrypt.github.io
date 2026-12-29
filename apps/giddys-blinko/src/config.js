@@ -233,9 +233,13 @@
       // How each series would be shared out once cards can drop is set on the hidden control panel (cards-admin/), on that device only for now.
       emotes: {
         enabled: true,
-        // false: a preview, every card face up and "Coming soon". true: the series is live and its pages show like any collection, each card
-        // not found yet (view/emotePage.js seriesLive). Meant to be set from the admin panel's series switch (Madden, Dec 29: "start season 2").
+        // The series' state is the admin panel's switch (Testing > Cards and series), read from the points engine's GET /v1/series under these
+        // ids (team 2's series-merge renames bouncy-s1 to emotes-s1 and keeps the old name as an alias). `live` is only the fallback while the
+        // engine has not answered: false = preview (the first `previewPages` face up, "Coming soon"; the rest as placeholders), true = live
+        // (every card shown like one not found yet). view/emotePage.js seriesState.
+        engineSeries: ['emotes-s1', 'bouncy-s1'],
         live: false,
+        previewPages: 1,
         collection: { id: 'bouncy', name: 'Bouncy emotes' },
         series: 'S1', total: 100, perPage: 6,
         // tile label colours (silver, green, blue, purple, gold): filled in from the rarity table's word colour (card.rarities[r].pts) below
@@ -351,11 +355,12 @@
         collection: { id: 'boosts', name: 'Boost cards' },
         color: '#ff9a3c',
         kinds: [
-          { id: 'boost-hot-streak', name: 'Hot Streak', slot: 'cardBoostHotStreak', holoY: 888 },
-          { id: 'boost-magnet-hands', name: 'Magnet Hands', slot: 'cardBoostMagnetHands', holoY: 888 },
-          { id: 'boost-spike-shield', name: 'Spike Shield', slot: 'cardBoostSpikeShield', holoY: 888 },
-          { id: 'boost-slow-spin', name: 'Slow Spin', slot: 'cardBoostSlowSpin', holoY: 888 },
-          { id: 'boost-coin-rush', name: 'Coin Rush', slot: 'cardBoostCoinRush', holoY: 888 },
+          // rarity: as printed on each card's art ("POWER-UP · RARE"), for the label under its tile (Dec 29: "Rare  ·  Boost")
+          { id: 'boost-hot-streak', name: 'Hot Streak', slot: 'cardBoostHotStreak', rarity: 'rare', holoY: 888 },
+          { id: 'boost-magnet-hands', name: 'Magnet Hands', slot: 'cardBoostMagnetHands', rarity: 'uncommon', holoY: 888 },
+          { id: 'boost-spike-shield', name: 'Spike Shield', slot: 'cardBoostSpikeShield', rarity: 'common', holoY: 888 },
+          { id: 'boost-slow-spin', name: 'Slow Spin', slot: 'cardBoostSlowSpin', rarity: 'epic', holoY: 888 },
+          { id: 'boost-coin-rush', name: 'Coin Rush', slot: 'cardBoostCoinRush', rarity: 'legendary', holoY: 888 },
         ],
       },
     },
@@ -378,6 +383,14 @@
     // Card fronts in two sizes (GB.CardArt, slim-down step 3): the book, the round's reveal and the results use a half-size copy (375 x 525, made
     // from the same master); the full 750 x 1050 loads for the card viewer and the end-of-round showcase. full: 'start' loads every full one at start.
     cardArt: { smallDir: 'assets/cards/small/', full: 'demand' },
+    // The card collection's Giddy's Cards look (Madden, Dec 29): his space picture with the chest behind every page and the Giddy's Cards logo
+    // at the top (assets/cards/book/: the logo is redrawn from his art, "Cards" filled with the card back's hex holo). Both load only when the
+    // collection is about to open (from the CARDS tap; they fade in if the door opens first). `art` marks where the chest is on the picture, so
+    // view/cardBookLook.js keeps it just above BACK and the cards clear of it. enabled: false = the old dark screen with "Card collection".
+    cardBook: {
+      look: { enabled: true, background: 'assets/cards/book/space.webp', logo: 'assets/cards/book/giddys-cards-logo.webp', logoWidth: 236, logoAspect: 236 / 960,
+        art: { w: 1008, h: 1792, chestTop: 1262, chestBase: 1568, chestLeft: 590, chestRight: 948 } },
+    },
     // On a computer (src/desktopPlay.js on the shared src/liquidity/desktop.js; Tokin, Dec 26: "Start the desktop pass"): the canvas is drawn at
     // the size it is shown (up to maxRes, Lite mode's Sharpness still caps it), the sides show the character's scene blurred, keys play, and
     // these touch words read as computer words. Phones never change. enabled: false puts computers back to the phone layout.
@@ -591,7 +604,7 @@
       return { id: `emote-${n}`, num, name: `${colour} ${emotion}`, slot: `cardEmote${n}`, series: e.series, rarity, colour, material, emotion, finish, holoY: 888, holo };
     });
     ((e && e.kinds) || []).forEach(k => { k.points = 0; k.emote = true; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
-    ((b && b.kinds) || []).forEach(k => { k.points = 0; k.boost = true; k.rarity = 'common'; k.rarityLabel = 'Boost'; k.holo = holo; });
+    ((b && b.kinds) || []).forEach(k => { k.points = 0; k.boost = true; k.rarity = GB.CONFIG.card.rarities[k.rarity] ? k.rarity : 'common'; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; k.holo = holo; });
   })();
 
   // The theme store's ids. storeId: a tile's id (its own `theme`, else collection/item). The app looks by id and back: 'blinko/legacy' is
