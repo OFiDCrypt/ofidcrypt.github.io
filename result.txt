@@ -1,0 +1,12 @@
+[before] android asked to tap to open: false
+[before] android end screen: {"screen":832,"headTop":98,"buttonsBottom":734,"buttonsOpacity":"1","cam":"matrix(1, 0, 0, 1, 0, 0)"} FITS, buttons showing
+[before] iphone-safari asked to tap to open: false
+[before] iphone-safari end screen: {"screen":659,"headTop":23,"buttonsBottom":636,"buttonsOpacity":"1","cam":"matrix(1, 0, 0, 1, 0, 0)"} FITS, buttons showing
+[before] iphone-app asked to tap to open: false
+[before] iphone-app end screen: {"screen":852,"headTop":115,"buttonsBottom":737,"buttonsOpacity":"1","cam":"matrix(1, 0, 0, 1, 0, 0)"} FITS, buttons showing
+[after] android asked to tap to open: false
+[after] android end screen: {"screen":832,"headTop":98,"buttonsBottom":734,"buttonsOpacity":"1","cam":"matrix(1, 0, 0, 1, 0, 0)"} FITS, buttons showing
+[after] iphone-safari asked to tap to open: true
+[after] iphone-safari end screen: {"screen":659,"headTop":23,"buttonsBottom":636,"buttonsOpacity":"1","cam":"matrix(1, 0, 0, 1, 0, 0)"} FITS, buttons showing
+[after] iphone-app asked to tap to open: true
+[after] iphone-app end screen: {"screen":852,"headTop":115,"buttonsBottom":737,"buttonsOpacity":"1","cam":"matrix(1, 0, 0, 1, 0, 0)"} FITS, buttons showing
