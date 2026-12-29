@@ -1,0 +1,69 @@
+// Pictures for Madden's Dec 29 ask ("Signed in as [account]" in place of Sign in with email on the Leaderboard), before and after,
+// at 320 and 412 px, dark. Branch-only (points-signed-in-shots): never merge.
+//   node points-signed-in.js <label> <base url> <app|web> <out folder>
+// The points engine is answered here (no real account): a player signed in with an email, named Madden.
+'use strict';
+const { chromium } = require('playwright');
+const fs = require('fs');
+const [LABEL, BASE, KIND, OUT] = process.argv.slice(2);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const log = [];
+const say = (s) => { log.push(s); console.log(s); };
+const ME = { profile: { id: 'p-demo', name: 'Madden', guest: false, onLeaderboards: true, level: 4, points: 1820 },
+  apps: [{ app: 'giddys-shop', provider: 'device' }, { app: 'accounts', provider: 'account' }] };
+const BOARD = { rows: [{ rank: 1, name: 'Rex', value: 4210 }, { rank: 2, name: 'Madden', value: 1820, isYou: true }, { rank: 3, name: 'Buster', value: 960 }] };
+
+async function engine(ctx) {
+  await ctx.route('https://points.giddys.ca/**', (route) => {
+    const u = new URL(route.request().url()), m = route.request().method();
+    let body = {};
+    if (u.pathname.startsWith('/v1/auth/')) body = { accessToken: 'demo', refreshToken: 'demo-r' };
+    else if (u.pathname === '/v1/me' && m === 'GET') body = ME;
+    else if (u.pathname.startsWith('/v1/leaderboards/')) body = BOARD;
+    else if (u.pathname === '/v1/me/apps') body = { apps: ME.apps };
+    route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(body) });
+  });
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch();
+  for (const [w, h] of [[320, 640], [412, 880]]) {
+    for (const signedIn of [false, true]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+      if (KIND === 'app') await ctx.addInitScript(`window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };`);
+      await ctx.addInitScript((a) => {
+        try {
+          if (!a) return;
+          localStorage.setItem('lq:giddys-shop:account', JSON.stringify({ playerKey: 'demo-key', refreshToken: 'demo-r' }));
+          localStorage.setItem('lq:giddys-shop:me', JSON.stringify(a.me));
+          localStorage.setItem('lq:giddys-shop:signed-in', '1');   // the website's "signed in with an email" mark (site-board.js)
+          localStorage.setItem('lq:account-chip', JSON.stringify({ name: a.me.profile.name, picture: '' }));
+        } catch (e) { /* no storage */ }
+      }, signedIn ? { me: ME } : null);
+      await engine(ctx);
+      const p = await ctx.newPage();
+      p.on('pageerror', (e) => say(`pageerror ${LABEL} ${w} ${e.message}`));
+      const tag = `${KIND}-${LABEL}-${w}-${signedIn ? 'signed-in' : 'signed-out'}`;
+      await p.goto(BASE + (KIND === 'app' ? '/points.html' : '/leaderboard.html'), { waitUntil: 'load' }).catch(() => {});
+      await wait(3500);
+      const info = await p.evaluate(() => {
+        const t = (s) => { const n = document.querySelector(s); return n && !n.hidden && n.offsetParent !== null ? n.textContent.trim().replace(/\s+/g, ' ') : null; };
+        return { button: [...document.querySelectorAll('button')].filter((b) => b.offsetParent !== null && /sign in with email/i.test(b.textContent)).length,
+          who: t('.points-who') || t('#signin'), fits: document.scrollingElement.scrollWidth <= innerWidth + 1 };
+      });
+      say(`info ${tag}: Sign in with email buttons ${info.button}, line "${info.who}", fits ${info.fits}`);
+      if (LABEL === 'after' && KIND === 'app') say(`${signedIn ? (info.button === 0 && /Signed in as Madden/.test(info.who || '') ? 'ok' : 'FAIL') : (info.button === 1 ? 'ok' : 'FAIL')} ${tag}`);
+      const top = await p.evaluate(() => { const el = document.querySelector('#points'); const r = el ? el.getBoundingClientRect() : { top: 400 }; return Math.min(innerHeight, Math.ceil(r.top + window.scrollY + 300)); });
+      await p.screenshot({ path: `${OUT}/${tag}.png`, clip: { x: 0, y: 0, width: w, height: top } });
+      if (signedIn && LABEL === 'after' && KIND === 'app') {   // Account opens the side panel
+        const acct = p.locator('.points-who .lq-link');
+        if (await acct.count()) { await acct.click(); await wait(900); say(`${await p.locator('#lq-side-left.open').count() === 1 ? 'ok' : 'FAIL'} ${tag}: Account opens the side panel`); await p.screenshot({ path: `${OUT}/${tag}-account-opens-panel.png` }); }
+        else say(`FAIL ${tag}: no Account link`);
+      }
+      await ctx.close();
+    }
+  }
+  await browser.close();
+  fs.appendFileSync(`${OUT}/result.txt`, log.join('\n') + '\n');
+})().catch((e) => { console.error(e); process.exit(1); });
