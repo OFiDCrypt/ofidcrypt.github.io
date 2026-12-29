@@ -37,7 +37,9 @@ const STYLE = `
 html { background: var(--bg); }
 body { margin: 0 auto; max-width: 7.3in; padding: 0; color: var(--ink); background: var(--bg);
   font: 10.5pt/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-h1 { font-size: 20pt; margin: 0 0 6pt; padding-bottom: 6pt; border-bottom: 3pt solid var(--rule); }
+h1 { font-size: 20pt; margin: 0; }
+.head { display: flex; align-items: center; gap: 10pt; padding-bottom: 6pt; margin-bottom: 6pt; border-bottom: 3pt solid var(--rule); }
+.head img { width: 0.62in; height: 0.62in; flex: none; }
 h2 { font-size: 13pt; margin: 16pt 0 6pt; padding-bottom: 4pt; border-bottom: 1.5pt solid var(--rule); }
 .sub { color: var(--soft); margin: 0 0 10pt; }
 ol { margin: 0; padding-left: 18pt; } li { margin: 0 0 5pt; }
@@ -49,7 +51,8 @@ ul.habits { margin: 0; padding-left: 16pt; } ul.habits li { margin-bottom: 5pt; 
 .shots { display: flex; justify-content: center; gap: 14pt; margin: 10pt 0 4pt; break-inside: avoid; }
 .shots figure { margin: 0; text-align: center; color: var(--soft); font-size: 8.5pt; }
 .shots img { width: 1.55in; border-radius: 8pt; border: 1pt solid var(--tile-edge); display: block; margin-bottom: 3pt; }
-.foot { margin-top: 10pt; padding-top: 6pt; border-top: 0.75pt solid var(--soft); color: var(--soft); font-size: 8.5pt; }
+.foot { display: flex; align-items: center; gap: 6pt; margin-top: 10pt; padding-top: 6pt; border-top: 0.75pt solid var(--soft); color: var(--soft); font-size: 8.5pt; }
+.foot img { width: 0.24in; height: 0.24in; flex: none; }
 .keys { font-size: 9.5pt; margin-top: 6pt; }
 .page-break { break-before: page; }
 `;
@@ -115,20 +118,25 @@ function content(GB) {
   };
 }
 
+/** The page header: the Blinko emblem (Madden's latest logo, Dec 29) beside the title, over the purple rule, like Trip Sheet's title rule. */
+const head = title => `<div class="head"><img src="img/blinko-logo.webp" alt="Giddy's Blinko"><h1>${esc(title)}</h1></div>`;
+/** The footer line: the Giddy's shop mark, then the version stamp and a note. */
+const foot = (stamp, note) => `<p class="foot"><img src="img/giddys-logo.webp" alt="Giddy's">${esc(stamp)} \u00b7 ${esc(note)}</p>`;
+
 function cardPage(GB) {
   const c = content(GB);
-  return page("Giddy's Blinko: One-Minute Card", `<h1>Giddy's Blinko: One-Minute Card</h1>
+  return page("Giddy's Blinko: One-Minute Card", `${head("Giddy's Blinko: One-Minute Card")}
 <p class="sub">Every round, in order.</p>
 <div class="tiles">
 ${c.tiles.map(([h, p]) => `  <div class="tile"><h3>${md(h)}</h3><p>${md(p)}</p></div>`).join('\n')}
 </div>
 <p class="keys">${md(c.keys)}</p>
-<p class="foot">${esc(c.stamp)} \u00b7 Keep it handy</p>`);
+${foot(c.stamp, 'Keep it handy')}`);
 }
 
 function fivePage(GB) {
   const c = content(GB), list = a => `<ol>\n${a.map(s => `  <li>${md(s)}</li>`).join('\n')}\n</ol>`;
-  return page("Giddy's Blinko: Five-Minute Quick Start", `<h1>Giddy's Blinko: Five-Minute Quick Start</h1>
+  return page("Giddy's Blinko: Five-Minute Quick Start", `${head("Giddy's Blinko: Five-Minute Quick Start")}
 <p class="sub">${esc(c.stamp)} \u00b7 read it once, then keep the one-minute card.</p>
 <h2>1. First time only (about 1 minute)</h2>
 ${list(c.first)}
@@ -144,7 +152,7 @@ ${list(c.points)}
 <ul class="habits">
 ${c.habits.map(s => `  <li>${md(s)}</li>`).join('\n')}
 </ul>
-<p class="foot">${esc(c.stamp)} \u00b7 Every number here comes from the game itself.</p>`);
+${foot(c.stamp, 'Every number here comes from the game itself.')}`);
 }
 
 function pages() {
