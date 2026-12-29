@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# The intro video on a real Android emulator, from the branch's own debug APK (branch-only check, shop-app-intro-video-shots;
+# never merged). Films a cold start, then a return from the background (no replay expected), then a cold start after closing
+# the app (plays again).   bash android-intro.sh <apk> <out folder>
+set -u
+APK="$1"; OUT="$2"
+mkdir -p "$OUT"
+adb install -r "$APK"
+adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard 2>/dev/null || true
+adb logcat -c
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+# 1. Cold start, filmed
+adb shell screenrecord --time-limit 16 --bit-rate 8000000 /sdcard/cold.mp4 &
+sleep 1
+adb shell am start -n ca.giddys.shop/.MainActivity
+for s in 2 4 6 8 10 13; do sleep $(( s == 2 ? 2 : (s == 13 ? 3 : 2) )); shot "a-cold-${s}s"; done
+wait
+adb pull /sdcard/cold.mp4 "$OUT/cold.mp4" >/dev/null
+# 2. Home, then back: the intro must not play again
+adb shell input keyevent KEYCODE_HOME; sleep 3
+adb shell am start -n ca.giddys.shop/.MainActivity; sleep 2; shot "b-back-2s"; sleep 3; shot "b-back-5s"
+# 3. Close the app, open it again: the intro plays again
+adb shell am force-stop ca.giddys.shop; sleep 2
+adb shell am start -n ca.giddys.shop/.MainActivity; sleep 4; shot "c-reopen-4s"; sleep 7; shot "c-reopen-11s"
+adb logcat -d | grep -iE "chromium|Capacitor/Console|intro" | tail -200 > "$OUT/logcat.txt"
+ffmpeg -loglevel error -i "$OUT/cold.mp4" -vf "fps=2,scale=180:-1,tile=8x4" -frames:v 1 "$OUT/cold-sheet.png"
+ls -la "$OUT"
