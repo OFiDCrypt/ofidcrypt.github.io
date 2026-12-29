@@ -1,0 +1,44 @@
+# Pictures of the card gift reveal before and after the Dec 29 phone fixes (side branch gift-showcase-phones-pictures only, never merged).
+# Pushes the pictures to the branch gift-showcase-phones-shots. Nothing here builds or publishes the site.
+name: Gift showcase phone pictures
+on:
+  push:
+    branches: [gift-showcase-phones-pictures]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright with Chromium and WebKit
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium webkit
+          python3 -m pip install --quiet pillow
+      - name: A before copy with redesign's reveal
+        run: |
+          cp -r apps/giddys-blinko /tmp/before
+          git fetch -q --depth=1 origin redesign
+          for f in src/giftReveal.js src/giftRevealSound.js src/cardGifts.js; do git show FETCH_HEAD:apps/giddys-blinko/$f > /tmp/before/$f; done
+          rm -f /tmp/before/src/giftRevealLights.js
+      - name: Pictures
+        run: |
+          (cd /tmp/before && python3 -m http.server 8146 >/tmp/serve-b.log 2>&1 &)
+          (cd apps/giddys-blinko && python3 -m http.server 8147 >/tmp/serve-a.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots/before /tmp/shots/after
+          NODE_PATH=/tmp/node_modules node apps/giddys-blinko/tests/shots/gift-showcase.js http://localhost:8146 /tmp/shots/before before | tee /tmp/r.txt
+          NODE_PATH=/tmp/node_modules node apps/giddys-blinko/tests/shots/gift-showcase.js http://localhost:8147 /tmp/shots/after after | tee -a /tmp/r.txt
+          python3 apps/giddys-blinko/tests/shots/gift-showcase-compose.py /tmp/shots
+      - name: Push the pictures to gift-showcase-phones-shots
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b gift-showcase-phones-shots && cp /tmp/r.txt result.txt || true
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gift-showcase-phones-shots

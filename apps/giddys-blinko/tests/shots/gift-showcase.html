@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Pictures only (branch gift-showcase-phones-pictures, never merged): the card gift reveal on its own, over a stand-in home screen. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#140f2a;touch-action:none}
+#home{position:fixed;inset:0;background:repeating-linear-gradient(60deg,#1d1640 0 18px,#171233 18px 36px);color:#cfc3ff;font:700 40px system-ui;display:grid;place-items:end center;padding-bottom:40px}</style>
+</head><body><div id="home">Giddy's</div>
+<script>
+  // timers of a second or more wait for the script (the frames are set by hand); shorter ones run as normal
+  window.__held = []; window.__hold = true;
+  const realTimeout = window.setTimeout.bind(window);
+  window.setTimeout = (f, ms, ...a) => (window.__hold && ms >= 1000 ? (window.__held.push([f, ms]), -1) : realTimeout(f, ms, ...a));
+</script>
+<script src="../../src/config.js"></script>
+<script src="../../src/core/math.js"></script>
+<script src="../../src/core/color.js"></script>
+<script src="../../src/core/tokens.js"></script>
+<script src="../../src/view/sound.js"></script>
+<script src="../../src/view/cardPeel.js"></script>
+<script src="../../src/giftRevealSound.js"></script>
+<script>document.write('<script src="../../src/giftRevealLights.js" onerror="0"><\/script>')</script>
+<script src="../../src/giftReveal.js"></script>
+<script>
+  window.__go = (opts = {}) => {
+    window.__hold = opts.hold !== false;
+    window.__result = GBlinko.GiftReveal.show(Object.assign({ face: '../../assets/cards/heroes/tokin.webp', back: '../../assets/cards/back.webp', name: 'Tokin Junior',
+      message: opts.message || '', isNew: false, rarity: 'common', holoY: 888, settings: { soundEffects: true }, voice: null }, opts));
+  };
+  window.__runHeld = minMs => { const due = window.__held.filter(([, ms]) => ms >= minMs); window.__held = window.__held.filter(([, ms]) => ms < minMs); due.forEach(([f]) => f()); };
+</script>
+</body></html>
