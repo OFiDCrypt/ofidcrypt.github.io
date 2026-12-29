@@ -390,7 +390,7 @@
     // view/cardBookLook.js keeps it just above BACK and the cards clear of it. enabled: false = the old dark screen with "Card collection".
     cardBook: {
       look: { enabled: true, background: 'assets/cards/book/space.webp', logo: 'assets/cards/book/giddys-cards-logo.webp', logoWidth: 236, logoAspect: 236 / 960,
-        art: { w: 1008, h: 1792, chestTop: 1262, chestBase: 1568, chestLeft: 590, chestRight: 948 } },
+        art: { w: 1008, h: 1792,   /* chest marks on the 1008 x 1792 master; the file is 720 x 1280 (same shape, like the game backgrounds) */ chestTop: 1262, chestBase: 1568, chestLeft: 590, chestRight: 948 } },
     },
     // On a computer (src/desktopPlay.js on the shared src/liquidity/desktop.js; Tokin, Dec 26: "Start the desktop pass"): the canvas is drawn at
     // the size it is shown (up to maxRes, Lite mode's Sharpness still caps it), the sides show the character's scene blurred, keys play, and
