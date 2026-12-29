@@ -14,10 +14,10 @@ const [url, out, tag] = process.argv.slice(2);
     await p.goto(url, { waitUntil: 'load' });
     await p.waitForFunction(() => { const g = window.__game; const s = g && g.scene && g.scene.getScene && g.scene.getScene('Game'); return s && s.state === 'menu'; }, null, { timeout: 40000 });
     await p.waitForTimeout(9000);
-    const pages = await p.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.openCards(); return true; });
+    await p.evaluate(() => { const s = window.__game.scene.getScene('Game'); if (window.GBlinko.CardBookLook) window.GBlinko.CardBookLook.load(s); s.cardBook.show(s.theme, s.bridge.getCards(), {}); if (s.menu && s.menu.hide) s.menu.hide(); });
     await p.waitForTimeout(3000);
     for (const [name, pick] of [['emotes-1', 'p => p.id === "bouncy" && (p.part || 1) === 1'], ['emotes-2', 'p => p.id === "bouncy" && p.part === 2'], ['boosts', 'p => p.id === "boosts"'], ['heroes', 'p => p.id === "heroes"']]) {
-      const ok = await p.evaluate(src => { const s = window.__game.scene.getScene('Game'), bk = s.cardBook; const i = bk.pages.findIndex(eval(src)); if (i < 0) return false; bk.page = i; bk.show(bk.theme, bk.owned, bk.unseen); return true; }, pick);
+      const ok = await p.evaluate(src => { const s = window.__game.scene.getScene('Game'), bk = s.cardBook; const i = bk.pages.findIndex(eval(src)); if (i < 0) return false; bk.page = i; bk.show(s.theme, s.bridge.getCards(), {}); return true; }, pick);
       if (!ok) continue;
       await p.waitForTimeout(2500);
       await p.screenshot({ path: `${out}/${tag}-${w}-${name}.png` });
