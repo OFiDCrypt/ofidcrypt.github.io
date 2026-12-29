@@ -5,7 +5,8 @@
  * (POST /v1/me/gifts/<id>/collect), which answers with the account as it is now. LATER leaves it waiting: it opens again the next
  * time Blinko starts. Nothing is kept on the phone; the engine decides what can be collected.
  *
- * GB.CardGifts.create({ request, ui, whenHome, apply, now }) -> { take(me) }: engineHost.js calls take() each time the account arrives.
+ * GB.CardGifts.create({ request, ui, whenHome, apply, hold }) -> { take(me) }: engineHost.js calls take() each time the account arrives.
+ * hold: { pause(), resume() } holds the game while the full-screen reveal covers it (the phone then draws only the reveal).
  * ui.gift (engineHost domUi) draws the window with the card's picture; a ui without it gets a plain confirm with the same words.
  * With CONFIG.gifts.reveal on and a page to draw on, the full-screen reveal (src/giftReveal.js) plays instead, ending on the card, the message
  * and the same COLLECT and LATER.
@@ -45,7 +46,7 @@
       rarity: original ? 'original' : (kind.rarity || gift.rarity || 'rare'), holoY: kind.holoY, peel: !!kind.underImage, under: kind.underImage || null };   // underImage: a peelable sticker (view/cardPeel.js) and what is printed under it
   }
 
-  function create({ request, ui, whenHome, apply }) {
+  function create({ request, ui, whenHome, apply, hold }) {   // hold: { pause(), resume() } for the game under the full-screen reveal
     const asked = new Set();   // gifts already opened since Blinko started: LATER means next start, not the next account refresh
     let chain = Promise.resolve();   // one gift window at a time
 
@@ -53,8 +54,14 @@
       const name = String(gift.name || 'A card');
       const spec = { title: WORDS.title, lead: WORDS.from, imageUrl: pictureOf(gift), alt: `${name} card`, name, body: String(gift.message || ''), ok: WORDS.ok, cancel: WORDS.later };
       const reveal = GB.GiftReveal && (GB.CONFIG.gifts || {}).reveal === true && typeof document !== 'undefined';
-      const yes = reveal ? await GB.GiftReveal.show(Object.assign({ face: spec.imageUrl, name, message: spec.body, from: WORDS.from, isNew: gift.isNew !== false, ok: spec.ok, later: spec.cancel, settings: settingsNow(), voice: (GB.CONFIG.gifts || {}).voice || null }, revealLook(gift)))
-        : typeof ui.gift === 'function' ? await ui.gift(spec) : await ui.confirm({ title: `${WORDS.title}: ${name.toUpperCase()}`, body: spec.body, ok: spec.ok, cancel: spec.cancel });
+      const plain = () => (typeof ui.gift === 'function' ? ui.gift(spec) : ui.confirm({ title: `${WORDS.title}: ${name.toUpperCase()}`, body: spec.body, ok: spec.ok, cancel: spec.cancel }));
+      // The gift always shows (Madden, Dec 29: "always present"): if the reveal can't play here (no page, or it fails to start), the plain window asks instead.
+      let yes = null;
+      if (reveal) {
+        try { yes = await GB.GiftReveal.show(Object.assign({ face: spec.imageUrl, name, message: spec.body, from: WORDS.from, isNew: gift.isNew !== false, ok: spec.ok, later: spec.cancel, settings: settingsNow(), voice: (GB.CONFIG.gifts || {}).voice || null, hold }, revealLook(gift))); }
+        catch (e) { yes = null; }
+      }
+      if (yes === null) yes = await plain();
       if (!yes) return 'later';
       let r;
       try { r = await request('POST', `/v1/me/gifts/${encodeURIComponent(gift.id)}/collect`, {}); }

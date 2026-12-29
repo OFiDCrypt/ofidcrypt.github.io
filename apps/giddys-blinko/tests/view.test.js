@@ -57,3 +57,12 @@ test('the card showcase lists each different collected card once, with a count, 
   assert.deepEqual(again.map(x => [x.kind.id, x.isNew]), [['bahbreh', false], ['laine', true]], 'a card already owned is not new');
   assert.deepEqual(GB.CardShowcase.entries([]), []);
 });
+
+test('end-of-round reveal: the card list order stays, and each card is held for its rarity, so a rare gets its full moment', () => {
+  const S = GB.CardShowcase, R = GB.CONFIG.card.rarity;
+  const e = S.entries(['hero-tokin-junior', 'laine', 'bahbreh']);
+  assert.deepEqual(e.map(x => x.kind.id), ['bahbreh', 'laine', 'hero-tokin-junior'], 'the card list order, unchanged');
+  assert.equal(S.holdFor({ kind: { rarity: 'rare' } }), R.rare.hold);
+  assert.ok(S.holdFor({ kind: { rarity: 'rare' } }) > S.holdFor({ kind: { rarity: 'common' } }), 'a rare stays the star longer than a common');
+  assert.ok(S.holdFor({ kind: { rarity: 'nonsense' } }) >= 900);
+});

@@ -9,12 +9,14 @@
  * The voice line (CONFIG.gifts.voice, assets/audio/voice/the-result-is-positive.m4a) plays on top, and the effects duck under it. Its
  * word "positive!" starts VOICE.word ms into the clip and is lined up with the zoom out. Set CONFIG.gifts.voice to null to drop it.
  *
- * Everything follows the game's Sound effects switch and volume (GB.Sound). Phones keep sound locked until the player has tapped once, so a
- * reveal that opens before any tap can start silent; the first tap on the reveal unlocks it.
+ * Everything follows the game's Sound effects switch and volume (GB.Sound). Phones keep sound locked until the player has tapped once (an
+ * iPhone always does), so when the sound is still locked the reveal waits behind a "Tap to open" button, and that tap unlocks it
+ * (src/giftReveal.js needsTap; Madden, Dec 29: on his iPhone the reveal played without sound). An iPhone's silent switch still mutes it.
  *
  *   GB.GiftRevealSound.cues(plan, { rarity, isNew, reduced }) -> [{ at, name, play(sound) }]   the timed effects (the recording uses these too)
  *   GB.GiftRevealSound.voiceAt(plan)                           -> ms after the start that the voice clip begins
- *   GB.GiftRevealSound.start({ plan, rarity, isNew, reduced, voice, settings, sound }) -> { skip(), collect(), close() }
+ *   GB.GiftRevealSound.start({ plan, rarity, isNew, reduced, voice, settings, sound, own }) -> { skip(), collect(), close(), unlock() }
+ *     own: true when `sound` was made for this reveal and should be closed with it
  */
 (function (GB) {
   'use strict';
@@ -43,8 +45,9 @@
 
   const voiceAt = P => Math.max(0, P.zoomOut.at - VOICE.word);
 
-  function start({ plan, rarity, isNew, reduced, voice, settings, sound } = {}) {
-    const own = !sound && typeof GB.Sound === 'function';
+  function start({ plan, rarity, isNew, reduced, voice, settings, sound, own: ownGiven } = {}) {
+    // own: this reveal made the GB.Sound, so it closes it when done (the reveal makes one before its "Tap to open" check and passes it in)
+    const own = ownGiven !== undefined ? !!ownGiven : !sound && typeof GB.Sound === 'function';
     const sfx = sound || (own ? new GB.Sound(() => settings || {}) : null);
     const quiet = { skip() {}, collect() {}, close() {} };
     if (!sfx) return quiet;

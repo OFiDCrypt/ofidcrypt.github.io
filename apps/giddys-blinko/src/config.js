@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 125;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 127;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -191,13 +191,15 @@
       //                a burst of sparkles and a rain of confetti
       //   suspenseMs   how long a held card hangs face down, glowing and trembling, before it turns over
       //   (the chance a card drops is `weight` on each card in `kinds`, 5 : 2 : 1)
+      // Word colours (color, pts) follow the Bouncy emote cards' rarity borders on every card: Common silver, Uncommon green, Rare blue,
+      // Epic purple, Legendary gold (Madden, Dec 29). Frames, auras and sparkles are the reveal's look and stay as they were.
       rarities: {
-        common:   { order: 0, label: 'Common',   held: false, frame: { color: 0xffffff, lw: 1.5 }, tag: 'COMMON',     color: '#ffffff', stroke: '#2a3140', pts: '#ffffff', slam: { size: 22, from: 70,  shake: 0,     dropMs: 170 }, tagSize: 13, scale: 1,    hold: 1100, aura: null,      auraAlpha: 0,    sparkles: 0,  sparkleColor: null,     confetti: 0,  suspenseMs: 0 },
-        uncommon: { order: 1, label: 'Uncommon', held: true,  frame: { color: 0xc4dcf5, lw: 2.5 }, tag: 'UNCOMMON',   color: '#cfe4ff', stroke: '#1c3552', pts: '#cfe4ff', slam: { size: 32, from: 120, shake: 0.004, dropMs: 150 }, tagSize: 16, scale: 1.2,  hold: 1500, aura: 0xa9cdf2,  auraAlpha: 0.55, sparkles: 10, sparkleColor: 0xdcecff, confetti: 0,  suspenseMs: 650 },
-        rare:     { order: 2, label: 'Rare',     held: true,  frame: { color: 0xf5c542, lw: 2.5 }, tag: '\u2605 RARE! \u2605', color: '#ffd23a', stroke: '#6b3a00', pts: '#ffd23a', slam: { size: 46, from: 190, shake: 0.011, dropMs: 130 }, tagSize: 22, scale: 1.55, hold: 2600, aura: 'rainbow', auraAlpha: 0.9,  sparkles: 26, sparkleColor: null,     confetti: 60, suspenseMs: 1100 },
+        common:   { order: 0, label: 'Common',   held: false, frame: { color: 0xffffff, lw: 1.5 }, tag: 'COMMON',     color: '#d9dce6', stroke: '#2a3140', pts: '#d9dce6', slam: { size: 22, from: 70,  shake: 0,     dropMs: 170 }, tagSize: 13, scale: 1,    hold: 1100, aura: null,      auraAlpha: 0,    sparkles: 0,  sparkleColor: null,     confetti: 0,  suspenseMs: 0 },
+        uncommon: { order: 1, label: 'Uncommon', held: true,  frame: { color: 0xc4dcf5, lw: 2.5 }, tag: 'UNCOMMON',   color: '#82de96', stroke: '#1c4a2a', pts: '#82de96', slam: { size: 32, from: 120, shake: 0.004, dropMs: 150 }, tagSize: 16, scale: 1.2,  hold: 1500, aura: 0xa9cdf2,  auraAlpha: 0.55, sparkles: 10, sparkleColor: 0xdcecff, confetti: 0,  suspenseMs: 650 },
+        rare:     { order: 2, label: 'Rare',     held: true,  frame: { color: 0xf5c542, lw: 2.5 }, tag: '\u2605 RARE! \u2605', color: '#78beff', stroke: '#123a6b', pts: '#78beff', slam: { size: 46, from: 190, shake: 0.011, dropMs: 130 }, tagSize: 22, scale: 1.55, hold: 2600, aura: 'rainbow', auraAlpha: 0.9,  sparkles: 26, sparkleColor: null,     confetti: 60, suspenseMs: 1100 },
         // Epic and Legendary (Dec 27, build 111): used only by the Bouncy emote cards' looks-only page for now. No card in `kinds` has them, so chests drop as before.
         epic:      { order: 3, label: 'Epic',      held: true, frame: { color: 0xb583ff, lw: 2.5 }, tag: '\u2605 EPIC! \u2605', color: '#c08cff', stroke: '#2a0a4e', pts: '#c08cff', slam: { size: 50, from: 200, shake: 0.012, dropMs: 125 }, tagSize: 23, scale: 1.6, hold: 2800, aura: 0xb583ff, auraAlpha: 0.9, sparkles: 30, sparkleColor: 0xd9b8ff, confetti: 70, suspenseMs: 1200 },
-        legendary: { order: 4, label: 'Legendary', held: true, frame: { color: 0xffc23d, lw: 3 },   tag: '\u2605 LEGENDARY! \u2605', color: '#ffc85a', stroke: '#5a3000', pts: '#ffc85a', slam: { size: 54, from: 210, shake: 0.014, dropMs: 120 }, tagSize: 24, scale: 1.7, hold: 3200, aura: 'rainbow', auraAlpha: 1, sparkles: 40, sparkleColor: 0xfff0b8, confetti: 90, suspenseMs: 1400 },
+        legendary: { order: 4, label: 'Legendary', held: true, frame: { color: 0xffc23d, lw: 3 },   tag: '\u2605 LEGENDARY! \u2605', color: '#ffcd5a', stroke: '#5a3000', pts: '#ffcd5a', slam: { size: 54, from: 210, shake: 0.014, dropMs: 120 }, tagSize: 24, scale: 1.7, hold: 3200, aura: 'rainbow', auraAlpha: 1, sparkles: 40, sparkleColor: 0xfff0b8, confetti: 90, suspenseMs: 1400 },
       },
       // The collections the cards belong to, in the order the collection drawer shows them (one page each, swipe to turn).
       // Same ids as the points engine catalog's `collection` field. A new series = a row here plus its cards in `kinds`.
@@ -222,7 +224,7 @@
       // player who holds one (only one player can hold a one-of-one). The book adds their page only for a player who holds one. The face shows the ticker, not power and defense.
       walletCollection: { id: 'originals', name: 'Originals' },
       walletKinds: [
-        { id: 'golden-giddy', collection: 'originals', name: 'Golden Giddy', slot: 'cardGoldenGiddy', rarity: 'rare', holoY: 888, wallet: true, frame: 'gold', ticker: '$GGIDDY', underImage: 'assets/cards/originals/golden-giddy-under.webp' },
+        { id: 'golden-giddy', collection: 'originals', name: 'Golden Giddy', slot: 'cardGoldenGiddy', rarity: 'legendary', holoY: 888, wallet: true, frame: 'gold', ticker: '$GGIDDY', underImage: 'assets/cards/originals/golden-giddy-under.webp' },
       ],
       // Bouncy emote cards (Tokin, Dec 27: "Looks only for now", then "add all of the 100 Cards ... and just add a switch"). Series 1, First edition:
       // all hundred in the card book, face up and marked "Coming soon". They are not in `kinds`, so chests never drop them, they are not counted
@@ -236,8 +238,8 @@
         live: false,
         collection: { id: 'bouncy', name: 'Bouncy emotes' },
         series: 'S1', total: 100, perPage: 6,
-        // tile label colours, matching the cards' own rarity borders (silver, green, blue, purple, gold)
-        colors: { common: '#d9dce6', uncommon: '#82de96', rare: '#78beff', epic: '#c08cff', legendary: '#ffcd5a' },
+        // tile label colours (silver, green, blue, purple, gold): filled in from the rarity table's word colour (card.rarities[r].pts) below
+        colors: {},
         // the hundred cards, in number order: [number, rarity, colour, material, emotion, finish] (from the approved First edition list)
         s1: [
           [1, 'common', 'Blue', 'Rubber', 'Happy', 'Plain'],
@@ -570,6 +572,7 @@
     ids.forEach(id => {
       const r = c.rarities[id], { order, label, held, frame, suspenseMs, ...look } = r;
       c.rarity[id] = look; c.frame[id] = frame; GB.CONFIG.showcase.suspenseMs[id] = suspenseMs;
+      if (c.emotes && c.emotes.colors) c.emotes.colors[id] = look.pts;   // one word colour per rarity, for every card
     });
     c.rarityOrder = ids.sort((a, b) => c.rarities[a].order - c.rarities[b].order);
   })();
