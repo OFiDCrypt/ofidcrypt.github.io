@@ -1,0 +1,68 @@
+info web-before-320 sum: worth "$272.58 USD test value" (96px tall), get "18,171,721 teXPB" (96px tall)
+info web-before-412 sum: worth "$272.58 USD test value" (64px tall), get "18,171,721 teXPB" (64px tall)
+info web-after-320 sum: worth "$272.58 USD" (29px tall), get "18.2M teXPB" (29px tall)
+info web-after-412 sum: worth "$272.58 USD" (29px tall), get "18.2M teXPB" (29px tall)
+info app-before-320 sum: worth "$272.58 USD test value" (96px tall), get "18,171,721 teXPB" (96px tall)
+info app-before-412 sum: worth "$272.58 USD test value" (64px tall), get "18,171,721 teXPB" (64px tall)
+info app-after-320 sum: worth "$272.58 USD" (29px tall), get "18.2M teXPB" (29px tall)
+info app-after-412 sum: worth "$272.58 USD" (29px tall), get "18.2M teXPB" (29px tall)
+info web-before-320 wallet: pole true, dots 2, logo 40px, menu button true, fits true
+info web-before-320 swap list: {"groups":["Giddy Money(2)","Worldwide(2)","ONE KIN tokens(7)","Kinnected tokens(15)"],"options":26,"arrow":false,"coinGap":14}
+ok web-before-320: slider follows a finger drag (values 0,11,16,21,25,32,37,42,48,53,58,63)
+info web-before-320 shop: {"pop":{"top":462,"bottom":501,"w":288},"barTop":501,"barBottom":582,"tabsTop":580,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok web-before-320: pop-up stands on the cart bar (501 vs 501)
+FAIL web-before-320: cart bar sits on the lower nav (582 vs 580)
+info web-before-412 wallet: pole true, dots 2, logo 40px, menu button true, fits true
+info web-before-412 swap list: {"groups":["Giddy Money(2)","Worldwide(2)","ONE KIN tokens(7)","Kinnected tokens(15)"],"options":26,"arrow":false,"coinGap":14}
+ok web-before-412: slider follows a finger drag (values 5,11,16,21,25,32,37,42,47,53,58,63)
+info web-before-412 shop: {"pop":{"top":702,"bottom":741,"w":352},"barTop":741,"barBottom":822,"tabsTop":820,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok web-before-412: pop-up stands on the cart bar (741 vs 741)
+FAIL web-before-412: cart bar sits on the lower nav (822 vs 820)
+info web-after-320 wallet: pole true, dots 2, logo 40px, menu button true, fits true
+info web-after-320 swap list: {"groups":["Giddy Money(2)","Worldwide(2)","ONE KIN tokens(7)","Kinnected tokens(15)"],"options":26,"arrow":false,"coinGap":14}
+ok web-after-320: slider follows a finger drag (values 0,11,16,21,25,32,37,42,48,53,58,63)
+info web-after-320 shop: {"pop":{"top":462,"bottom":501,"w":288},"barTop":501,"barBottom":582,"tabsTop":580,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok web-after-320: pop-up stands on the cart bar (501 vs 501)
+FAIL web-after-320: cart bar sits on the lower nav (582 vs 580)
+info web-after-412 wallet: pole true, dots 2, logo 40px, menu button true, fits true
+info web-after-412 swap list: {"groups":["Giddy Money(2)","Worldwide(2)","ONE KIN tokens(7)","Kinnected tokens(15)"],"options":26,"arrow":false,"coinGap":14}
+ok web-after-412: slider follows a finger drag (values 5,11,16,21,25,32,37,42,47,53,58,63)
+info web-after-412 shop: {"pop":{"top":702,"bottom":741,"w":352},"barTop":741,"barBottom":822,"tabsTop":820,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok web-after-412: pop-up stands on the cart bar (741 vs 741)
+FAIL web-after-412: cart bar sits on the lower nav (822 vs 820)
+info app-before-320 wallet: pole true, dots 2, logo 40px, menu button true, fits true
+info app-before-320 swap list: {"groups":["Giddy Money(2)","Worldwide(2)","ONE KIN tokens(7)","Kinnected tokens(15)"],"options":26,"arrow":false,"coinGap":14}
+ok app-before-320: slider follows a finger drag (values 0,11,16,21,25,32,37,42,48,53,58,63)
+info app-before-320 shop: {"pop":{"top":462,"bottom":501,"w":288},"barTop":501,"barBottom":582,"tabsTop":580,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok app-before-320: pop-up stands on the cart bar (501 vs 501)
+FAIL app-before-320: cart bar sits on the lower nav (582 vs 580)
+info app-before-320-demo shop: {"pop":{"top":422,"bottom":461,"w":288},"barTop":461,"barBottom":582,"tabsTop":580,"demoTop":544,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok app-before-320-demo: pop-up stands on the cart bar (461 vs 461)
+FAIL app-before-320-demo: cart bar sits on the lower nav (582 vs 580)
+info app-before-412 wallet: pole true, dots 2, logo 40px, menu button true, fits true
+info app-before-412 swap list: {"groups":["Giddy Money(2)","Worldwide(2)","ONE KIN tokens(7)","Kinnected tokens(15)"],"options":26,"arrow":false,"coinGap":14}
+ok app-before-412: slider follows a finger drag (values 5,11,16,21,25,32,37,42,47,53,58,63)
+info app-before-412 shop: {"pop":{"top":702,"bottom":741,"w":352},"barTop":741,"barBottom":822,"tabsTop":820,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok app-before-412: pop-up stands on the cart bar (741 vs 741)
+FAIL app-before-412: cart bar sits on the lower nav (822 vs 820)
+info app-before-412-demo shop: {"pop":{"top":662,"bottom":701,"w":352},"barTop":701,"barBottom":822,"tabsTop":820,"demoTop":784,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok app-before-412-demo: pop-up stands on the cart bar (701 vs 701)
+FAIL app-before-412-demo: cart bar sits on the lower nav (822 vs 820)
+info app-after-320 wallet: pole true, dots 2, logo 40px, menu button true, fits true
+info app-after-320 swap list: {"groups":["Giddy Money(2)","Worldwide(2)","ONE KIN tokens(7)","Kinnected tokens(15)"],"options":26,"arrow":false,"coinGap":14}
+ok app-after-320: slider follows a finger drag (values 0,11,16,21,25,32,37,42,48,53,58,63)
+info app-after-320 shop: {"pop":{"top":462,"bottom":501,"w":288},"barTop":501,"barBottom":582,"tabsTop":580,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok app-after-320: pop-up stands on the cart bar (501 vs 501)
+FAIL app-after-320: cart bar sits on the lower nav (582 vs 580)
+info app-after-320-demo shop: {"pop":{"top":422,"bottom":461,"w":288},"barTop":461,"barBottom":582,"tabsTop":580,"demoTop":544,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok app-after-320-demo: pop-up stands on the cart bar (461 vs 461)
+FAIL app-after-320-demo: cart bar sits on the lower nav (582 vs 580)
+info app-after-412 wallet: pole true, dots 2, logo 40px, menu button true, fits true
+info app-after-412 swap list: {"groups":["Giddy Money(2)","Worldwide(2)","ONE KIN tokens(7)","Kinnected tokens(15)"],"options":26,"arrow":false,"coinGap":14}
+ok app-after-412: slider follows a finger drag (values 5,11,16,21,25,32,37,42,47,53,58,63)
+info app-after-412 shop: {"pop":{"top":702,"bottom":741,"w":352},"barTop":741,"barBottom":822,"tabsTop":820,"demoTop":null,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok app-after-412: pop-up stands on the cart bar (741 vs 741)
+FAIL app-after-412: cart bar sits on the lower nav (822 vs 820)
+info app-after-412-demo shop: {"pop":{"top":662,"bottom":701,"w":352},"barTop":701,"barBottom":822,"tabsTop":820,"demoTop":784,"text":"Chapter Book: Giddy Tales added","count":"1","fits":true}
+ok app-after-412-demo: pop-up stands on the cart bar (701 vs 701)
+FAIL app-after-412-demo: cart bar sits on the lower nav (822 vs 820)
