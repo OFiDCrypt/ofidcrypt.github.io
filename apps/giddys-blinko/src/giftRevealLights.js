@@ -56,10 +56,25 @@
     pts.forEach(([x, y], i) => { const px = (mirror ? 1 - x : x) * w; if (i) g.lineTo(px, y * h); else g.moveTo(px, y * h); });
     g.closePath();
   }
-  /** Draw `src` onto `g` feathered by `blur` canvas pixels (the canvas filter where the browser has it, else as it is). */
+  /**
+   * Draw `src` onto `g` feathered by `blur` canvas pixels: with the canvas blur filter where the browser has one, else by shrinking the
+   * shape and stretching it back, which softens its edges about as much (Safari before 18 has no canvas filter; the pictures' WebKit drew
+   * hard-edged beams without this).
+   */
   function feather(g, src, blur) {
-    if ('filter' in g) { g.filter = `blur(${blur}px)`; g.drawImage(src, 0, 0); g.filter = 'none'; }
-    else g.drawImage(src, 0, 0);
+    if ('filter' in g) {
+      const want = `blur(${blur}px)`;
+      g.filter = want;
+      const works = g.filter === want;   // a browser that only pretends to have it keeps 'none'
+      if (works) { g.drawImage(src, 0, 0); g.filter = 'none'; return; }
+      g.filter = 'none';
+    }
+    const k = Math.max(2, Math.round(blur / 2)), sw = Math.max(1, Math.round(src.width / k)), sh = Math.max(1, Math.round(src.height / k));
+    const small = scratch(src, sw, sh), s = ctx2d(small);
+    if (!s) { g.drawImage(src, 0, 0); return; }
+    s.imageSmoothingEnabled = true; s.drawImage(src, 0, 0, sw, sh);
+    g.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
+    g.drawImage(small, 0, 0, src.width, src.height);
   }
 
   /** One spotlight into `canvas`, for a box w x h CSS pixels. side 'r' is the mirror image of 'l'. */
