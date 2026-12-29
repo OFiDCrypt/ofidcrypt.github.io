@@ -1,0 +1,44 @@
+   ofidcrypt-before 320: OFiDCrypt | Learn | Giddy's :: Home, About, ONE Kin & partners, Kinnected, Docs, Blog, White papers, Privacy, Giddy's home, Shop, Blinko, Leaderboard, Tokens
+ok ofidcrypt-before 320: nothing wider than the screen
+   ofidcrypt-after 320: OFiDCrypt | Help | Giddy's :: Home, About, Commerce, Patrons stores, ONE Kin & partners, Kinnected, Wallet, Docs, Blog, White papers, Privacy, Giddy's home, Shop, Blinko, Leaderboard, Cards, Tokens
+ok ofidcrypt-after 320: Wallet in the footer
+ok ofidcrypt-after 320: nothing wider than the screen
+   giddys 320: Giddy's | Help | OFiDCrypt :: Giddy's home, Shop, Blinko, Leaderboard, Cards, Tokens, Redeem a gift, Cash links, Wallet, Giddy's docs, Privacy, About OFiDCrypt, Blog, ONE Kin & partners
+ok giddys 320: Wallet in the footer
+ok giddys 320: nothing wider than the screen
+ok form 320: opens below the card
+ok form 320: 14.0 px between the card and the form
+ok form 320: Send 242 px wide like the boxes (242), 46 px tall
+   form 320: Send sits 22.0 px under the message box
+ok form 320: opens below the card
+ok form 320: 14.0 px between the card and the form
+ok form 320: Send 242 px wide like the boxes (242), 46 px tall
+   form 320: Send sits 22.0 px under the message box
+ok form 320: thanks shows after a send
+ok form 320: opens below the card
+ok form 320: 14.0 px between the card and the form
+ok form 320: Send 242 px wide like the boxes (242), 46 px tall
+   form 320: Send sits 22.0 px under the message box
+ok form 320: the email address shows when the form can't send
+   ofidcrypt-before 412: OFiDCrypt | Learn | Giddy's :: Home, About, ONE Kin & partners, Kinnected, Docs, Blog, White papers, Privacy, Giddy's home, Shop, Blinko, Leaderboard, Tokens
+ok ofidcrypt-before 412: nothing wider than the screen
+   ofidcrypt-after 412: OFiDCrypt | Help | Giddy's :: Home, About, Commerce, Patrons stores, ONE Kin & partners, Kinnected, Wallet, Docs, Blog, White papers, Privacy, Giddy's home, Shop, Blinko, Leaderboard, Cards, Tokens
+ok ofidcrypt-after 412: Wallet in the footer
+ok ofidcrypt-after 412: nothing wider than the screen
+   giddys 412: Giddy's | Help | OFiDCrypt :: Giddy's home, Shop, Blinko, Leaderboard, Cards, Tokens, Redeem a gift, Cash links, Wallet, Giddy's docs, Privacy, About OFiDCrypt, Blog, ONE Kin & partners
+ok giddys 412: Wallet in the footer
+ok giddys 412: nothing wider than the screen
+ok form 412: opens below the card
+ok form 412: 14.0 px between the card and the form
+ok form 412: Send 334 px wide like the boxes (334), 46 px tall
+   form 412: Send sits 22.0 px under the message box
+ok form 412: opens below the card
+ok form 412: 14.0 px between the card and the form
+ok form 412: Send 334 px wide like the boxes (334), 46 px tall
+   form 412: Send sits 22.0 px under the message box
+ok form 412: thanks shows after a send
+ok form 412: opens below the card
+ok form 412: 14.0 px between the card and the form
+ok form 412: Send 334 px wide like the boxes (334), 46 px tall
+   form 412: Send sits 22.0 px under the message box
+ok form 412: the email address shows when the form can't send
