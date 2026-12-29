@@ -5,7 +5,7 @@
  * Markup (any page, any module; styles: .more-info in brands/ofidcrypt/pages.css):
  *   <button class="btn btn-primary" type="button" data-more-info aria-controls="ID" aria-expanded="false">…</button>
  *   <div class="more-info" id="ID" hidden> <form class="form more-info-form" novalidate> … </form> … </div>
- * The form's fields: name, email, business (optional), message, and website, a field people never see (spam check).
+ * The button's words are the page's (merchant-services: "Get more info", Madden's words for it). The form's fields: name, email, business (optional), message, and website, a field people never see (spam check).
  * The panel's .more-info-done shows after a send; .more-info-error shows a problem; [data-fallback] (the email address
  * to write to) shows when the form can't send, so the visitor always has a way to reach us.
  *
@@ -36,9 +36,9 @@
       btn.setAttribute('aria-expanded', String(open));
       if (!open) return;
       if (!startedAt) startedAt = Date.now();
-      // Bring the form into view on a phone and put the cursor in the first box, unless it was already sent.
+      // Bring the form into view. No cursor in the first box: on a phone that would open the keyboard over the form
+      // before the visitor has seen it (same as the Ask Giddy drawer, which opens with no autofocus).
       panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
-      if (!form.hidden) form.querySelector('input[name="name"]')?.focus({ preventScroll: true });
     });
 
     form.addEventListener('submit', async (e) => {
