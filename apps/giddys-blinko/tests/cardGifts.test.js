@@ -234,3 +234,20 @@ test('the reveal\'s light canvases paint without a page (they report false) and 
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(html.indexOf('src/giftRevealLights.js') > 0 && html.indexOf('src/giftRevealLights.js') < html.indexOf('src/giftReveal.js'));
 });
+
+test('iPhone lens glide (build 129): frame by frame it lands where the Web Animations version would, and ends straight on', () => {
+  const R = GB.GiftReveal, box = { x: 78, y: 210, w: 256, h: 358 }, view = { w: 393, h: 852 };
+  const ease = R.bezier(0.42, 0, 0.28, 1);
+  assert.equal(ease(0), 0); assert.equal(ease(1), 1); assert.ok(Math.abs(R.bezier(.25, .1, .25, 1)(0.5) - 0.8024) < 0.002, 'matches the browser ease curve');
+  const a = R.lensAimParts(box, view, 0.22, 0.09, 3.4), b = R.lensAimParts(box, view, 0.78, 0.09, 3.4);
+  const g = R.LensGlide([{ at: 1000, ms: 800, keys: [Object.assign({ offset: 0 }, a), Object.assign({ offset: 1 }, b)], keyEase: ease },
+    { at: 2000, ms: 500, keys: [Object.assign({ offset: 0 }, b), { offset: 1, tx: 0, ty: 0, L: 1 }] }]);
+  assert.deepEqual(g.at(500), { tx: 0, ty: 0, L: 1 }, 'straight on before the first close-up');
+  assert.ok(Math.abs(g.at(1000).tx - a.tx) < 0.01 && Math.abs(g.at(1800).tx - b.tx) < 0.01, 'glides from the left of the logo to the right');
+  assert.ok(Math.abs(g.at(1900).tx - b.tx) < 0.01, 'holds its last frame until the next step');
+  const mid = g.at(1400); assert.ok(mid.tx < a.tx && mid.tx > b.tx, 'moves across in between');
+  { const end = g.at(2600); assert.deepEqual([end.tx, end.ty, end.L], [0, 0, 1], 'straight on after the zoom out'); }
+  // the same zoom as the Web Animations string
+  const css = R.lensAim(box, view, 0.22, 0.09, 3.4).match(/translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([\d.]+)\)/).slice(1).map(Number);
+  assert.ok(Math.abs(css[0] - a.tx) < 0.1 && Math.abs(css[1] - a.ty) < 0.1 && Math.abs(css[2] - a.L) < 0.001);
+});
