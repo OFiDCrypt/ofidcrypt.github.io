@@ -195,8 +195,32 @@
         <div class="card reveal">
           <h2><span class="ico ico-users" aria-hidden="true"></span>We can partner with you, too</h2>
           <p>If your business runs on paper, an old site or an app that doesn't fit how you work, tell us about it. We'll say plainly what we'd build and what it would take.</p>
-          <p>Write to Tokin, founder of OFiDCrypt, at <a href="mailto:me@ofidcrypt.com?subject=Digitized%20Merchant%20Services">me@ofidcrypt.com</a>.</p>
-          <div class="actions"><a class="btn btn-primary" href="mailto:me@ofidcrypt.com?subject=Digitized%20Merchant%20Services">Email us</a></div>
+          <p>Write to Tokin, founder of OFiDCrypt, at <a href="mailto:me@ofidcrypt.com?subject=Digitized%20Merchant%20Services">me@ofidcrypt.com</a>, or send us a few details here.</p>
+          <!-- More-info form (Madden, Dec 29): the button opens the form below this card. liquidity/contact/more-info.js runs it,
+               functions/api/more-info.js emails it to me@ofidcrypt.com. -->
+          <div class="actions"><button class="btn btn-primary" type="button" data-more-info aria-controls="more-info" aria-expanded="false">Tell us about your business</button></div>
+        </div>
+        <div class="card more-info" id="more-info" hidden>
+          <form class="form more-info-form" novalidate>
+            <label for="mi-name">Your name</label>
+            <input id="mi-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+            <label for="mi-email">Email</label>
+            <input id="mi-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required>
+            <label for="mi-business">Business <span class="optional">(optional)</span></label>
+            <input id="mi-business" name="business" type="text" autocomplete="organization" maxlength="120">
+            <label for="mi-message">What would you like to know?</label>
+            <textarea id="mi-message" name="message" maxlength="2000" required placeholder="Your business, what you use today, and what you'd like a site or app to do"></textarea>
+            <!-- Spam check: people never see this field (pages.css); a bot that fills it is answered as sent and nothing is mailed. -->
+            <div class="more-info-trap" aria-hidden="true"><label for="mi-website">Website</label><input id="mi-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+            <p class="more-info-error" role="alert" hidden></p>
+            <p class="more-info-fallback" data-fallback hidden>You can also write to <a href="mailto:me@ofidcrypt.com?subject=Digitized%20Merchant%20Services">me@ofidcrypt.com</a>.</p>
+            <button class="btn btn-primary" type="submit">Send</button>
+            <p class="more-info-privacy">Your details go by email to OFiDCrypt (me@ofidcrypt.com) and are used only to answer you. See our <a href="/docs/privacy-policy">privacy policy</a>.</p>
+          </form>
+          <div class="more-info-done" tabindex="-1" hidden>
+            <h3>Thanks, it's sent.</h3>
+            <p>Tokin will write back to the email you gave.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -217,11 +241,14 @@
           <p class="sf-head">OFiDCrypt</p>
           <a href="https://www.ofidcrypt.com/">Home</a>
           <a href="https://www.ofidcrypt.com/pages/about">About</a>
+          <a href="https://www.ofidcrypt.com/pages/commerce">Commerce</a>
+          <a href="https://www.ofidcrypt.com/promote/client-directory">Patrons stores</a>
           <a href="https://www.ofidcrypt.com/kincommunity">ONE Kin &amp; partners</a>
           <a href="https://www.ofidcrypt.com/pages/kinnected">Kinnected</a>
         </nav>
-        <nav aria-label="Learn">
-          <p class="sf-head">Learn</p>
+        <nav aria-label="Help">
+          <p class="sf-head">Help</p>
+          <a href="https://wallet.giddys.ca/">Wallet</a>
           <a href="https://docs.ofidcrypt.com/">Docs</a>
           <a href="https://blog.ofidcrypt.com/">Blog</a>
           <a href="https://docs.ofidcrypt.com/resources/white-papers">White papers</a>
@@ -232,6 +259,7 @@
           <a href="https://giddys.ca/">Giddy's home</a>
           <a href="https://shop.giddys.ca/">Shop</a>
           <a href="https://giddys.ca/blinko">Blinko</a>
+          <a href="https://giddys.ca/collectibles">Cards</a>
           <a href="https://giddys.ca/tokens">Tokens</a>
         </nav>
       </div>
@@ -244,5 +272,6 @@
 
   <script src="/liquidity/core.js"></script>
   <script src="/brands/ofidcrypt/pages.js"></script>
+  <script src="/liquidity/contact/more-info.js"></script>
 </body>
 </html>
