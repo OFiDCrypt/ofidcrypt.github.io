@@ -574,6 +574,14 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .swap-sum b i { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .swap-sum img { width: 1em; height: 1em; }   /* the coin at the text's size, so it never pushes the amount onto a second line */
 /* Demo mode: a small TEST tag on the left of "Worth about" (swap-sheet.js .is-test), in place of the words "test value" after the amount */
+/* Phones: the two figures as two full-width lines, the words on the left and the figure on the right, so "18.2M teXPB" and
+   "$272.58 USD" always show whole (side by side, 412 px cut the token's name short) */
+@media (max-width: 479px) {
+  .swap-sum.sum { flex-direction: column; align-items: stretch; gap: 8px; }
+  .swap-sum > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .swap-sum > div > span { flex: none; }
+  .swap-sum b { flex: 0 1 auto; justify-content: flex-end; }
+}
 .swap-sum.is-test > div:first-child > span::before { content: "TEST"; display: inline-block; vertical-align: 1px; margin-right: 6px; padding: 3px 6px 2px; border-radius: 6px; border: 1px solid var(--line); background: color-mix(in srgb, var(--soon) 18%, transparent); color: var(--soon); font: 800 10px/1 var(--font); letter-spacing: 0.08em; }
 .test-tag { flex: none; padding: 3px 6px 2px; border-radius: 6px; border: 1px solid var(--line); background: color-mix(in srgb, var(--soon) 18%, transparent); color: var(--soon); font: 800 10px/1 var(--font); letter-spacing: 0.08em; }
 #swapMsg:empty { display: none; }
