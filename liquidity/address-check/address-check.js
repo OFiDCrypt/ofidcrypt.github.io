@@ -10,7 +10,7 @@
      checkAddress(text, list?)  -> { kind, address, entry? }    the check itself, no page needed (tests use it)
         kind 'empty'      nothing typed
              'invalid'    not a Solana address (base58, 32 to 44 characters; same rule as the wallet's isSolanaAddress)
-             'match'      one of ours; entry is the TRUSTED row
+             'match'      one of ours; entry is the TRUSTED row (entry.kind says wallet, contract, test or test-wallet)
              'lookalike'  a real-looking address that starts and ends like one of ours but isn't it (an "address
                           poisoning" trick); entry is the row it imitates
              'unknown'    a Solana address that isn't ours
@@ -52,6 +52,7 @@ export function checkAddress(text, list = TRUSTED) {
 export function resultText({ kind, entry }) {
   switch (kind) {
     case 'match':
+      if (entry.kind === 'test-wallet') return { tone: 'test', head: `Match: Giddy\u2019s ${entry.name}.`, body: 'This wallet is ours, on Solana\u2019s test network (Devnet). Only test tokens go here, never real ones.' };
       if (entry.kind === 'test') return { tone: 'test', head: `Match: ${entry.name}.`, body: 'This is a Giddy\u2019s test token on Solana\u2019s test network. It has no money value, and it isn\u2019t the real token.' };
       return { tone: 'good', head: `Match: ${entry.name}.`, body: entry.kind === 'wallet' ? 'This wallet belongs to Giddy\u2019s and OFiDCrypt.' : 'This is our real token contract on Solana.' };
     case 'lookalike':
@@ -74,8 +75,10 @@ function show(box, result) {
   if (body) { const p = document.createElement('span'); p.textContent = body; box.append(p); }
   if (result.kind === 'match') {
     const a = document.createElement('a');
-    const page = result.entry.kind === 'wallet' ? 'account' : 'token';
-    a.href = `https://solscan.io/${page}/${result.entry.address}${result.entry.kind === 'test' ? '?cluster=devnet' : ''}`;
+    const { kind, address } = result.entry;
+    const page = kind === 'wallet' || kind === 'test-wallet' ? 'account' : 'token';
+    const devnet = kind === 'test' || kind === 'test-wallet';
+    a.href = `https://solscan.io/${page}/${address}${devnet ? '?cluster=devnet' : ''}`;
     a.target = '_blank'; a.rel = 'noopener';
     a.textContent = 'See it on Solscan';
     box.append(a);

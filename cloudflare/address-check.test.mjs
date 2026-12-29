@@ -68,7 +68,7 @@ await ok('a test mint says it has no money value', async () => {
 await ok('the list has no repeats, and every address is a real base58 address', async () => {
   assert.equal(new Set(TRUSTED.map((e) => e.address)).size, TRUSTED.length);
   for (const e of TRUSTED) assert.match(e.address, /^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
-  for (const e of TRUSTED) assert.ok(['wallet', 'contract', 'test'].includes(e.kind));
+  for (const e of TRUSTED) assert.ok(['wallet', 'contract', 'test', 'test-wallet'].includes(e.kind));
 });
 
 await ok('every address the original site trusted is still trusted', async () => {
@@ -83,6 +83,24 @@ await ok('every contract and test mint shown on the tokens page is in the list',
   const shown = [...html.matchAll(/<code id="ca-[a-z]+">([1-9A-HJ-NP-Za-km-z]{32,44})<\/code>/g)].map((m) => m[1]);
   assert.ok(shown.length >= 6, 'found the page\'s addresses');
   for (const a of shown) assert.equal(A.checkAddress(a).kind, 'match', a);
+});
+
+await ok('the Devnet test swap wallet and our tUSDC are matches, named as test only', async () => {
+  const w = A.checkAddress('8rpGe7n2ua9jBRKMnrYWwkUGXedazosH1HXZ2JXmeTLx');
+  assert.equal(w.kind, 'match'); assert.equal(w.entry.kind, 'test-wallet');
+  const tw = A.resultText(w); assert.equal(tw.tone, 'test'); assert.match(tw.body, /test network/); assert.match(tw.body, /never real ones/);
+  const u = A.checkAddress('12X6dGxFt7Wc68xHD8bVSC7BFY6GajU8Nage5MWeAdKd');
+  assert.equal(u.kind, 'match'); assert.equal(u.entry.kind, 'test'); assert.match(A.resultText(u).body, /no money value/);
+});
+
+await ok('the developers panel shows the test swap wallet, and TEST sits on each icon, not beside the names', async () => {
+  const html = read('tokens.html');
+  assert.match(html, /<code id="ca-twallet">8rpGe7n2ua9jBRKMnrYWwkUGXedazosH1HXZ2JXmeTLx<\/code>/);
+  const names = html.match(/<div class="tt-head">[\s\S]*?<\/h3>/g) || [];
+  assert.equal(names.length, 4);
+  for (const n of names) assert.doesNotMatch(n.replace(/<div class="tt-logo">[\s\S]*?<\/div>/, ''), /test-mark/, 'no TEST mark beside a token or wallet name');
+  const icons = html.match(/<div class="tt-logo">[\s\S]*?<span class="test-mark">TEST<\/span><\/div>/g) || [];
+  assert.equal(icons.length, 4, 'three test tokens and the test wallet each have TEST on the icon');
 });
 
 await ok('the tokens page has the checker form and loads its script and looks', async () => {
