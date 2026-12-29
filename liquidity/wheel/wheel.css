@@ -62,4 +62,23 @@
   .lqr-card b { font-size: 38px; }
   .lqr-window { height: 102px; }
 }
+/* ---- the play area (wheel-play.js): wheel and reel side by side, the result, the button ---- */
+.lqw-stage { display: grid; grid-template-columns: minmax(0, 1fr) 78px; gap: 12px; align-items: center; opacity: 0; transition: opacity .4s ease; }
+.lqw-stage.is-in { opacity: 1; }
+.lqw-reelbox { display: grid; gap: 8px; text-align: center; font-size: 12px; font-weight: 600; color: var(--ink-muted, #9a8cbd); }
+.lqw-result { min-height: 64px; text-align: center; display: grid; gap: 2px; align-content: center; margin-top: 14px; }
+.lqw-result strong { font-size: 20px; }
+.lqw-result p { margin: 0; color: var(--ink-soft, #c9bde6); font-size: 15px; }
+.lqw-tag { color: var(--accent, #e879f9); font-weight: 700; font-size: 13px; }
+.lqw-actions { display: grid; gap: 8px; justify-items: center; margin-top: 4px; }
+.lqw-actions > button { width: 100%; max-width: 340px; }
+.lqw-hint { margin: 0; color: var(--ink-muted, #9a8cbd); font-size: 14px; text-align: center; }
+@media (min-width: 900px) { .lqw-stage { grid-template-columns: minmax(0, 1fr) 112px; gap: 26px; } }
+@media (prefers-reduced-motion: reduce) { .lqw-stage { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .lqw-needle, .lqr-window { transition: none; } }
+
+/* ---- the countdown badge (wheel-badge.js): a small pill the host puts on its own button ---- */
+.lqw-badge { display: inline-flex; align-items: center; min-height: 20px; padding: 0 8px; border-radius: 999px; font: 800 11px/1 var(--font, system-ui);
+  color: var(--wheel-number, #f3c34a); background: var(--wheel-badge, #140d2a); box-shadow: inset 0 0 0 1.5px var(--wheel-gold, #d8a940); white-space: nowrap; }
+.lqw-badge.is-ready { color: var(--wheel-badge, #140d2a); background: var(--wheel-number, #f3c34a); box-shadow: none; }
+.lqw-badge[hidden] { display: none; }

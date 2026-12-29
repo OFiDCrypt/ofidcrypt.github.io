@@ -1,0 +1,20 @@
+/* The website's Daily Wheel sheet (liquidity/wheel/daily-site.js): the Giddy's Shop app's bottom sheet (liquidity/store/store.css
+   .scrim / .bsheet), under its own names so it never clashes with a shop page's sheets. Colours come from the page's own variables
+   (--surface-strong, --line, --ink-soft, --ink), so it follows the site's look and each app's. */
+.lqd-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(5, 2, 12, 0.6); opacity: 0; visibility: hidden; transition: opacity 280ms ease, visibility 0s linear 280ms; }
+.lqd-scrim.is-open { opacity: 1; visibility: visible; transition: opacity 280ms ease, visibility 0s; }
+.lqd-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain;
+  width: min(560px, 100%); margin-inline: auto; padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
+  display: grid; gap: 14px; align-content: start; color: var(--ink);
+  background: var(--surface-strong); border: 1px solid var(--line); border-bottom: 0; border-radius: 24px 24px 0 0;
+  transform: translateY(104%); visibility: hidden;
+  transition: transform 300ms cubic-bezier(.2,.8,.2,1), visibility 0s linear 300ms;
+}
+.lqd-sheet.is-open { transform: none; visibility: visible; transition: transform 300ms cubic-bezier(.2,.8,.2,1), visibility 0s; }
+.lqd-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); justify-self: center; }
+.lqd-sheet h2 { font-size: 22px; margin: 0; }
+.lqd-lead { color: var(--ink-soft); font-size: 15px; margin: 0; }
+/* "Not now" sits under the big Spin button: full width like it, quieter, with room above (Madden: small buttons under large ones) */
+.lqd-cancel { justify-self: stretch; margin-top: 4px; min-height: 44px; border-radius: 14px; border: 1px solid var(--line); background: transparent; color: var(--ink-soft); font: inherit; font-weight: 600; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .lqd-scrim, .lqd-sheet { transition: none; } }
