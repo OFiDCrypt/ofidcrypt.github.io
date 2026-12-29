@@ -25,9 +25,17 @@ jobs:
           for b in redesign wallet-look-web; do (cd /tmp/$b && npm ci --no-audit --no-fund >/dev/null && npm run build:cloudflare >/tmp/build-$b.log 2>&1 && echo "built $b"); done
       - name: App page builds
         run: |
+          set +e
           for b in giddys-shop-app wallet-look-app; do
-            (cd /tmp/$b && npm ci --no-audit --no-fund >/dev/null && npm run build >/tmp/build-$b.log 2>&1 && cd apps/giddys-shop/mobile && npm ci --no-audit --no-fund >/dev/null && npm test 2>&1 | grep -E '^# (pass|fail)' ; SHOP_SITE_DIST=/tmp/$b/dist SHOP_WWW_OUT=/tmp/www-$b SHOP_NO_CAP_RUNTIME=1 node build-www.js --platform android >/dev/null && echo "www $b")
+            cd /tmp/$b
+            npm ci --no-audit --no-fund > /tmp/ci-$b.log 2>&1 || { echo "npm ci failed $b"; tail -30 /tmp/ci-$b.log; }
+            npm run build > /tmp/build-$b.log 2>&1 || { echo "build failed $b"; grep -v PURE /tmp/build-$b.log | tail -40; }
+            cd apps/giddys-shop/mobile
+            npm ci --no-audit --no-fund > /tmp/ci2-$b.log 2>&1 || { echo "app npm ci failed $b"; tail -30 /tmp/ci2-$b.log; }
+            npm test 2>&1 | grep -E '^# (pass|fail)'
+            SHOP_SITE_DIST=/tmp/$b/dist SHOP_WWW_OUT=/tmp/www-$b SHOP_NO_CAP_RUNTIME=1 node build-www.js --platform android 2>&1 | tail -3
           done
+          ls /tmp/www-giddys-shop-app/shop.html /tmp/www-wallet-look-app/shop.html
       - name: Playwright and Chromium
         working-directory: /tmp
         run: |
