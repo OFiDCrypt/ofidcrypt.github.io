@@ -26,6 +26,17 @@ const measure = (p) => p.evaluate(() => {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
   for (const [w, h] of [[320, 640], [412, 880]]) {
+    {   // The Wallet page's top: the new introduction above the balance card (Madden, Dec 29 17:08)
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+      if (KIND === 'app') await ctx.addInitScript(`window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };`);
+      const p = await ctx.newPage();
+      await p.goto(BASE + '/wallet.html', { waitUntil: 'load' }); await wait(3000);
+      const clip = await p.evaluate(() => { const r = document.querySelector('.total').getBoundingClientRect(); return { x: 0, y: 0, width: innerWidth, height: Math.min(innerHeight, Math.ceil(r.bottom + 12)) }; });
+      await p.screenshot({ path: `${OUT}/${LABEL}-${w}-wallet-top.png`, clip });
+      const I = await p.evaluate(() => { const el = document.querySelector('.wallet-intro'); return el ? { lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)), text: el.textContent } : null; });
+      say(`info ${LABEL}-${w} wallet intro: ${JSON.stringify(I)}`);
+      await ctx.close();
+    }
     for (const demo of [false, true]) {
       for (const hiddenBar of [false, true]) {
         if (demo && hiddenBar) continue;
