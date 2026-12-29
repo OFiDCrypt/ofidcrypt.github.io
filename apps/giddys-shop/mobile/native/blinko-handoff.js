@@ -11,11 +11,15 @@
  *      app?" with Always, Just this once, and Play on the web. Always is kept on this phone and skips the question; Settings (the
  *      side panel's right panel, "Open Blinko in the app") turns it back to asking. Without the app, on iOS, or when the app can't be
  *      opened, the web game opens in a browser tab, as before.
- *   2. Which account. Play Blinko (not a link token) carries the shop's account: when this phone has one, the engine makes a one-time
- *      6-character sign-in code (session.linkCode(): 10 minutes, works once, never joins two accounts) and the address becomes
- *      https://blinko.giddys.ca/#signin=CODE&from=giddys-shop&acct=<player id>. Blinko (src/core/linkHash.js, src/engineHost.js)
- *      signs a guest or an empty Blinko in to it, says nothing when it is already on that account, and keeps its own account when it
- *      has its own points (it says so once, pointing at Link apps). No code (offline, too many codes): the game opens as it is.
+ *   2. Which account. Play Blinko carries the shop's account when this phone has one (a link the page already made, such as Link
+ *      Giddy's Blinko's #link=, goes as it is):
+ *      - Blinko already on the shop's account (session.isLinked('blinko')): a one-time 6-character sign-in code (session.linkCode():
+ *        10 minutes, works once, never joins two accounts), as https://blinko.giddys.ca/#signin=CODE&from=giddys-shop&acct=<player id>.
+ *        A Blinko already on that account says nothing; a guest or an empty Blinko (a new phone) signs in (src/core/linkHash.js,
+ *        src/engineHost.js, branch blinko-shop-handoff; older Blinko builds show a note naming Trip Sheet, so Blinko goes live first).
+ *      - Blinko not on it yet: a link token (session.linkToken('blinko'), the same as Link Giddy's Blinko), as #link=TOKEN. Blinko
+ *        shows both accounts and links them once the player confirms, so its points join the shop's (src/linkFlow.js accept).
+ *      No code or token (offline, too many just now): the game opens as it is.
  *
  *   window.GiddysBlinkoHandoff = { open(url), isGame(url), alwaysApp(), setAlwaysApp(on), installed(), settingsRow() }
  *
@@ -55,23 +59,30 @@
   let installedKnown = false;   // the last answer, for Settings, which paints at once
   installed().then((yes) => { installedKnown = yes; });
 
-  // ---- carry the shop's account (Play Blinko only) ----
+  // ---- carry the shop's account (states in the header note, 2) ----
   const session = () => root.GiddysShopPoints || null;
-  async function withSignIn(url) {
+  const TOKEN = /^lt_[A-Za-z0-9_-]{43}$/;   // the engine's link tokens (as Blinko checks them, src/core/linkHash.js)
+  async function withAccount(url) {
     const s = session();
     if (!s || hasHandOff(url)) return url;
     try {
       await s.ready;
       const me = s.me(), id = me && me.profile && me.profile.id;
       if (!s.hasAccount() || !id) return url;   // no account on this phone: nothing to carry
-      const r = await s.linkCode();
-      const code = String((r && r.code) || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (code.length !== 6) return url;
       const out = new URL(url.href);
-      out.hash = 'signin=' + code + '&from=' + FROM + '&acct=' + encodeURIComponent(id);
+      if (s.isLinked && s.isLinked('blinko')) {   // Blinko is on this account: sign in (quiet when it already is)
+        const r = await s.linkCode();
+        const code = String((r && r.code) || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (code.length !== 6) return url;
+        out.hash = 'signin=' + code + '&from=' + FROM + '&acct=' + encodeURIComponent(id);
+      } else {                                    // not yet: link, after Blinko shows both accounts
+        const r = await s.linkToken('blinko');
+        if (!TOKEN.test(String((r && r.token) || ''))) return url;
+        out.hash = 'link=' + r.token;
+      }
       return out;
     } catch (e) {
-      return url;   // offline or too many codes just now: the game opens as it is
+      return url;   // offline or too many codes or links just now: the game opens as it is
     }
   }
 
@@ -95,7 +106,7 @@
         if (choice === 'always') setAlwaysApp(true);
         where = choice === 'web' ? 'web' : 'app';
       }
-      const target = (await withSignIn(url)).href;
+      const target = (await withAccount(url)).href;
       if (where === 'app') {
         try { await plugins.BlinkoApp.open({ url: target }); return; } catch (e) { /* the app wouldn't open: the web game instead */ }
       }

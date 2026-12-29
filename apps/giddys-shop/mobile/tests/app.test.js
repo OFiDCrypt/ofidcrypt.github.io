@@ -926,7 +926,9 @@ test('Daily Wheel: daily-wheel.js comes with both apps, last before the page end
 
 // ---------- Play Blinko: the Blinko app when it is on the phone, signed in to the shop's account (native/blinko-handoff.js, Dec 29) ----------
 // A tester with both apps (Madden, Dec 29: "Start on all four"): Play Blinko opened the web game, and the account didn't come along.
-function loadHandoff({ platform = 'android', installed = true, pref = null, me = { profile: { id: 'pl_7', name: 'Diamondra', guest: false } }, code = 'AB12CD', codeFails = false } = {}) {
+const LINKED = { profile: { id: 'pl_7', name: 'Diamondra', guest: false }, apps: [{ app: 'giddys-shop' }, { app: 'blinko' }] };
+const T_ = 'lt_' + 'B'.repeat(43);
+function loadHandoff({ platform = 'android', installed = true, pref = null, me = LINKED, code = 'AB12CD', codeFails = false } = {}) {
   const mem = new Map(pref ? [['giddys-shop:blinko-open', pref]] : []);
   const browser = [], app = [], codes = [];
   const win = {
@@ -936,7 +938,9 @@ function loadHandoff({ platform = 'android', installed = true, pref = null, me =
     GiddysShopApp: { platform, features: FEATURES[platform] },
     GiddysShopPoints: {
       ready: Promise.resolve(), me: () => me, hasAccount: () => !!me,
-      linkCode: () => { codes.push(1); return codeFails ? Promise.reject({ status: 429, code: 'rate_limited' }) : Promise.resolve({ code, expiresAt: 'x' }); },
+      isLinked: (a) => !!(me && (me.apps || []).some((x) => x.app === a)),
+      linkCode: () => { codes.push('code'); return codeFails ? Promise.reject({ status: 429, code: 'rate_limited' }) : Promise.resolve({ code, expiresAt: 'x' }); },
+      linkToken: (a) => { codes.push('token:' + a); return codeFails ? Promise.reject({ status: 429, code: 'rate_limited' }) : Promise.resolve({ token: T_, for: a }); },
     },
     Capacitor: {
       isNativePlatform: () => true, getPlatform: () => platform,
@@ -978,6 +982,13 @@ test('Play Blinko without the Blinko app (or on iOS): the web game in a browser 
     assert.deepStrictEqual(app, []);
     assert.deepStrictEqual(browser, ['https://blinko.giddys.ca/#signin=AB12CD&from=giddys-shop&acct=pl_7']);
   }
+});
+
+test('Play Blinko before Blinko is on the shop\'s account: a link token, so Blinko shows both accounts and links them once confirmed', async () => {
+  const { H, app, codes } = loadHandoff({ pref: 'app', me: { profile: { id: 'pl_7', name: 'Diamondra', guest: false }, apps: [{ app: 'giddys-shop' }] } });
+  await H.open('https://blinko.giddys.ca/'); await flush();
+  assert.deepStrictEqual(app, ['https://blinko.giddys.ca/#link=' + T_]);
+  assert.deepStrictEqual(codes, ['token:blinko'], 'a link token for Blinko, no sign-in code');
 });
 
 test('Play Blinko: no account on this phone, or no code just now, opens the game as it is', async () => {
