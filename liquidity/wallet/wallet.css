@@ -570,9 +570,11 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 
 /* Summary: a dashed card like Trip Sheet's, with the To coin beside what you get */
 .swap-sum { border: 2px dashed var(--line); background: transparent; }
-.swap-sum b { display: flex; align-items: center; gap: 6px; }
-.swap-sum b i { font-style: normal; min-width: 0; overflow-wrap: anywhere; }
-.swap-sum img { width: 20px; height: 20px; }
+.swap-sum b { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }   /* one line each (Madden, Dec 29) */
+.swap-sum b i { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.swap-sum img { width: 1em; height: 1em; }   /* the coin at the text's size, so it never pushes the amount onto a second line */
+/* Demo mode: a small TEST tag before the value, in place of the words "test value" after it */
+.test-tag { flex: none; padding: 3px 6px 2px; border-radius: 6px; border: 1px solid var(--line); background: color-mix(in srgb, var(--soon) 18%, transparent); color: var(--soon); font: 800 10px/1 var(--font); letter-spacing: 0.08em; }
 #swapMsg:empty { display: none; }
 #swapMsg[data-tone="bad"] { color: #f87171; }
 
