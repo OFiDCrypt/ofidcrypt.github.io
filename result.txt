@@ -1,0 +1,4 @@
+before 320 {"text":"T","lines":"2px"}
+before 412 {"text":"T","lines":"2px"}
+after 320 {"text":"T","lines":"18px"}
+after 412 {"text":"T","lines":"18px"}
