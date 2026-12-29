@@ -38,19 +38,23 @@
     </section>
 
     <div class="admin-list">
-      <a href="/control"><span class="admin-icon" aria-hidden="true">&#9881;</span><div><strong>Control panel</strong><span>NFT cards per platform, test award testers and their wallets, with a change log.</span></div></a>
+      <a href="/control"><span class="admin-icon" aria-hidden="true">&#9881;</span><div><strong>Control panel</strong><span>NFT cards per platform and award wallets, with a change log. Testers now live in Testing.</span></div></a>
       <a href="/status"><span class="admin-icon" aria-hidden="true">&#128994;</span><div><strong>System status</strong><span>A live check of every site, Cloudflare, Railway, Codemagic builds and the outside services.</span></div></a>
       <a href="/trivia"><span class="admin-icon" aria-hidden="true">&#127919;</span><div><strong>Trivia setup</strong><span>Quizzes, questions, points and Telegram sign-up for Giddy's trivia. Grok can draft a quiz.</span></div></a>
       <a href="/players"><span class="admin-icon" aria-hidden="true">&#128101;</span><div><strong>Players</strong><span>Every player: apps and sign-ins, last active, points, testers and flagged, with full IDs to copy and an export.</span></div></a>
-      <a href="/testers"><span class="admin-icon" aria-hidden="true">&#128203;</span><div><strong>Testers</strong><span>Who tests which app and Play track, their test wallet and dates. Demo mode reads this list.</span></div></a>
       <a href="/orders"><span class="admin-icon" aria-hidden="true">&#128722;</span><div><strong>Orders</strong><span>The shop's orders, paid by token or card, with where each ships, card receipts and refunds.</span></div></a>
-      <a href="/test-shop"><span class="admin-icon" aria-hidden="true">&#129514;</span><div><strong>Test shop</strong><span>Switch the app's test shop on or off and edit its test products. Sandbox cards and devnet tokens only.</span></div></a>
       <a href="/giddy"><span class="admin-icon" aria-hidden="true">&#128737;</span><div><strong>GIDDY at checkout</strong><span>GIDDY stays 1 CAD. Its market price, the gap, the pause point and the order cap.</span></div></a>
       <a href="/tax"><span class="admin-icon" aria-hidden="true">&#129534;</span><div><strong>Sales tax</strong><span>GST or HST by province, BC PST and your tax numbers. Off until you switch it on.</span></div></a>
       <a href="/gifts"><span class="admin-icon" aria-hidden="true">&#127183;</span><div><strong>Card gifts</strong><span>Give a player a card with a message. They collect it the next time they open the game.</span></div></a>
       <a href="/blog"><span class="admin-icon" aria-hidden="true">&#9998;</span><div><strong>Blog editor</strong><span>Write, publish and edit OFiDCrypt blog posts, with pictures and videos. Save a post as a draft to keep it off the blog.</span></div></a>
       <a href="/suggestions"><span class="admin-icon" aria-hidden="true">&#128161;</span><div><strong>Blog suggestions</strong><span>Post ideas from signed-in readers. Turn one into a draft, or say no with a note they see.</span></div></a>
       <a href="/cashlinks"><span class="admin-icon" aria-hidden="true">&#127873;</span><div><strong>Cash links</strong><span>Edit the gift cards on the cash links page.</span></div></a>
+
+      <!-- Testing (Dec 29): everything only testers see, grouped. Demo = test network and test tokens. -->
+      <p class="admin-group">Testing (Demo)</p>
+      <a href="/testing"><span class="admin-icon" aria-hidden="true">&#129514;</span><div><strong>Testing</strong><span>Testers, test card drops, test token amounts, card series and NFT classes, with what's Demo and what's Live.</span></div></a>
+      <a href="/testers"><span class="admin-icon" aria-hidden="true">&#128203;</span><div><strong>Demo mode wallets</strong><span>Who tests which app and Play track, their test wallet and dates. Demo mode reads this list.</span></div></a>
+      <a href="/test-shop"><span class="admin-icon" aria-hidden="true">&#128722;</span><div><strong>Test shop</strong><span>Switch the app's test shop on or off and edit its test products. Sandbox cards and devnet tokens only.</span></div></a>
 
       <p class="admin-group">Test pages (they use the live server)</p>
       <a href="/test/swap"><span class="admin-icon" aria-hidden="true">&#8644;</span><div><strong>Swap testbed</strong><span>Prices, balances, swaps and redemptions against giddy-key-swaps. Real transactions.</span></div></a>
