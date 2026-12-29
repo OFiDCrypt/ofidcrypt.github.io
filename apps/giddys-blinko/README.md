@@ -600,6 +600,12 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The emote pages show "Page N of 17" in bold under the dots, and the count line reads "Bouncy emotes · Series 1". The hint is one short line so it all fits above the cards.
 - **Plinko test switch** (Tokin: "Add the test switch"): add `?plinko=1` to the game's address and the bonus round opens after the next finished game, once per page load, even with the chance switched off. The window says "(test)". Web only, nothing counted; when prizes count later the engine works out the roll from the round's seed, so the switch can't earn anything.
 
+## Gift reveal light on iPhone and iPad (build 128)
+
+- Tokin (Dec 29): on iPhone Safari the gift reveal's spotlight beams showed stepped banding (Android and the apps were fine).
+- `src/giftRevealLights.js` `feather()`: where the browser has no canvas blur filter (older Safari), the light is now blurred at full size (three box passes on premultiplied colour, `softBlur`) instead of shrinking it and stretching it back, which left a grid of flat steps. On an iPhone or iPad only (`appleTouch`), the painted light gets a fine grain (about one step of 255, the same every time), so its faint fade shows no steps when the phone stretches it. Android and computers are unchanged.
+- The reveal's camera pans and zooms are skipped on purpose when the phone's Reduce Motion setting is on, or Motion effects is off in Blinko's Settings (`GB.Motion`, the calm version). That is the likely reason an iPhone showed no pan.
+
 ## Plinko bonus round after a game (build 119, on at launch)
 
 - Tokin (Dec 28): "I think we should add it and have it come up initially as a chance 1 in 39 between every game played".
