@@ -463,7 +463,9 @@
     }
 
     // ---- card gifts (src/cardGifts.js): a gift the engine says is waiting opens over the home screen, once per start ----
-    const gifts = GB.CardGifts ? GB.CardGifts.create({ request, ui, whenHome, apply: m => apply(m) }) : null;
+    // hold: the game sleeps while the full-screen reveal covers it, so the phone draws one thing at a time (Dec 29, Android breakup)
+    const holdGame = { pause: () => { if (game && game.pause) game.pause(); }, resume: () => { if (game && game.resume) game.resume(); } };
+    const gifts = GB.CardGifts ? GB.CardGifts.create({ request, ui, whenHome, apply: m => apply(m), hold: holdGame }) : null;
 
     // ---- save your progress (email sign-in, optional): offered once, when there is something to keep ----
 
