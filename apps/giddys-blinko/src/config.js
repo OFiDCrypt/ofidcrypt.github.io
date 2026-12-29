@@ -231,6 +231,9 @@
       // How each series would be shared out once cards can drop is set on the hidden control panel (cards-admin/), on that device only for now.
       emotes: {
         enabled: true,
+        // false: a preview, every card face up and "Coming soon". true: the series is live and its pages show like any collection, each card
+        // not found yet (view/emotePage.js seriesLive). Meant to be set from the admin panel's series switch (Madden, Dec 29: "start season 2").
+        live: false,
         collection: { id: 'bouncy', name: 'Bouncy emotes' },
         series: 'S1', total: 100, perPage: 6,
         // tile label colours, matching the cards' own rarity borders (silver, green, blue, purple, gold)
