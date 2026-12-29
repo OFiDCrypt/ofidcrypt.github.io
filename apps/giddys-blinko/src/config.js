@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 124;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 125;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -578,9 +578,11 @@
   // The emote cards' kinds, built from their rows (number order); boost cards are kinds already. Neither has points: looks only.
   (() => {
     const e = GB.CONFIG.card.emotes, b = GB.CONFIG.card.boosts;
-    // Their holo strip on the 750 x 1050 art (view/holoStrip.js panel): from the badge to just past the Material / Emotion box's rounded left
-    // corners (the box starts at x 444, corner radius 8), inside the strip's hard edge lines (889 to 953), square at the box (Madden, Dec 29)
-    const holo = { x: 152, y: 889, w: 300, h: 65, square: true };
+    // Their holo strip on the 750 x 1050 art (view/holoStrip.js panel): the whole strip from the badge to its rounded right end (x 152 to
+    // 680, `r` 12: that end's corners, round the box's), and `cut` is the Material / Emotion box with its thin edge (x 442 to 677, y 890 to 951, corners r 10), which the light leaves
+    // alone. In the art the holo shows round the box as a thin line (above, below and past its right end), so the light follows it there
+    // too (Madden, Dec 29: the box's left edge must not be lit; the holo carries the thin edge all the way round).
+    const holo = { x: 152, y: 889, w: 528, h: 65, r: 12, cut: { x: 442, y: 890, w: 236, h: 62, r: 10 } };
     if (e && e.s1) e.kinds = e.s1.map(([num, rarity, colour, material, emotion, finish]) => {
       const n = String(num).padStart(4, '0');
       return { id: `emote-${n}`, num, name: `${colour} ${emotion}`, slot: `cardEmote${n}`, series: e.series, rarity, colour, material, emotion, finish, holoY: 888, holo };

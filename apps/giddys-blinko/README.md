@@ -568,6 +568,12 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The odds are drawn along the bottom of the board from the same table the drops use (`T.tierShares`) and, for the Rare cup, the card odds by rarity from the card distribution settings, so the print always matches what is used.
 - How a cup is chosen is unchanged: the table picks the cup first from the round's seed, then the ball is steered there. Where the player taps changes the path, never the odds.
 
+## Big card view: the emote and boost cards' shine leaves the Material / Emotion box alone (build 125)
+
+- Madden (Dec 29), on build 123: the shine ran into the box's left edge ("Should the left edge of blue be affected and should the holo really carry the thin edge all the way around?"). It ran 8 px into the box.
+- The emote and boost cards' panel is now the whole holo strip (x 152 to 680, right end rounded `r` 12) with the box cut out (`cut`: x 442 to 677, y 890 to 951, corners r 10, its thin edge included). In the art the holo shows as a thin line round the box (above, below and past its right end), so the light follows it there too and stops on the box's edge.
+- view/holoStrip.js: `inCut`, `lit` and `pieces` (the panel round the box in pieces, the curves in cells of about 1 px). The light pass cuts the box's rounded shape out of its canvas; the tilt shine (cardTilt.js) draws the pieces.
+
 ## Card book: the Series 1 emote preview cards open face up, and a switch for going live (build 124)
 
 - Madden (Dec 29): the emote cards "appear face down and glitch face up before the initial tap on flip ... They are supposed to be face up for the preview. When live, they would be placeholders like uncollected cards." Go-ahead: "Put all completed live".
