@@ -218,9 +218,11 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         const toPrice = priceUsd(state.to);
         // Demo mode prices test tokens at the real tokens' prices, marked as a test value (Madden, Dec 28: "assign the real values to the test tokens")
         // One line each (Madden, Dec 29: "test value" wrapped under the amount and the coin pushed the amount onto two lines):
-        // Demo mode puts a small TEST tag before the value, and what you get is a short number (18.1M) beside a text-size coin
+        // Demo mode puts a small TEST tag before "Worth about" (wallet.css .swap-sum.is-test), and what you get is a short number
+        // (18.2M) beside a text-size coin
         const worth = state.raw > 0n && priceUsd(state.from) ? money(usd) : '';
-        el.worth.replaceChildren(...(worth && demo ? [testTag(), worth] : [worth || '—']));
+        el.worth.textContent = worth || '—';
+        el.worth.closest('.swap-sum')?.classList.toggle('is-test', Boolean(worth && demo));
         const out = state.raw > 0n && toPrice && usd ? usd / toPrice : 0;
         el.get.textContent = out ? `${shortAmount(out)} ${name(state.to)}` : '—';
 
@@ -461,15 +463,6 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
 function shortAmount(n) {
     if (!Number.isFinite(n) || n < 100000) return formatAmount(n);
     return new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
-}
-
-// The small TEST tag before a Demo mode value (wallet.css .test-tag)
-function testTag() {
-    const t = document.createElement('small');
-    t.className = 'test-tag';
-    t.textContent = 'TEST';
-    t.title = 'Test value: the real token price, test tokens have no money value';
-    return t;
 }
 
 function formatAmount(n) {
