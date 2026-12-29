@@ -39,6 +39,17 @@
     .wheel-wrapper { position: relative; width: 100%; aspect-ratio: 1 / 1; }
     .wheel { position: relative; width: 100%; height: 100%; will-change: transform; }
     .wheel-image { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 25px var(--glow)); }
+    /* The outer silver edge stays still while the wheel turns (Madden, Dec 29: the picture's own edge was shaded unevenly, so a spin
+       looked like a wobble). It covers the picture's edge (88.9% to 100% of its radius) with the Daily Wheel's brushed silver
+       (liquidity/wheel/wheel.css .lqw-rim), lit from fixed points, so it looks the same at every angle. Remove this and the
+       .cash-rim div to go back. */
+    .cash-rim {
+      position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 5;
+      background: conic-gradient(from 200deg, #f6f8fa, #9ea5af 11%, #e8ebef 24%, #858c96 37%, #f2f4f7 50%, #a3aab4 62%, #eceff2 75%, #8b929c 88%, #f6f8fa);
+      -webkit-mask: radial-gradient(circle closest-side, transparent 0 88.7%, #000 89%, #000 99.6%, transparent 100%);
+              mask: radial-gradient(circle closest-side, transparent 0 88.7%, #000 89%, #000 99.6%, transparent 100%);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35);
+    }
     .spin-button { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 26%; cursor: pointer; z-index: 10; transition: transform 0.15s ease; }
     .spin-button:hover { transform: translate(-50%, -50%) scale(1.08); }
     .spin-button:active { transform: translate(-50%, -50%) scale(0.92); }
@@ -139,6 +150,7 @@
             <div class="wheel" id="wheel">
               <img src="/assets/images/wheel/wheel-asset-main-1.webp" alt="Cash Wheel" class="wheel-image" width="1024" height="1024">
             </div>
+            <div class="cash-rim" aria-hidden="true"></div>
             <img src="/assets/images/wheel/wheel-asset-2.webp" alt="Spin Button" class="spin-button" id="spin-btn">
           </div>
         </div>
