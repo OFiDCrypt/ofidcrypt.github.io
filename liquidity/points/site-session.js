@@ -39,9 +39,17 @@
       .then(function (res) { return res.text().then(function (x) { var j = null; try { j = x ? JSON.parse(x) : null; } catch (e) { j = null; } return { status: res.status, body: j }; }); })
       .catch(function () { return { status: 0, body: null }; });
   }
-  // Refresh token first, then the player key, exactly as the points panel does
+  // The engine's per-network sign-in limit (HTTP 429): said as that, not as a server that did not answer (Dec 28, a family on one Wi-Fi)
+  var TOO_MANY = 'Too many sign-ins from this network. Try again in a few minutes.';
+  // Refresh token first, then the player key, exactly as the points panel does. One sign-in at a time: calls made together wait
+  // for the same answer, since each refresh token works only once (as the panel, session.js and Blinko's engine host do)
+  var signing = null;
   function token() {
     if (access) return Promise.resolve(access);
+    if (!signing) signing = signInNow().then(function (t) { signing = null; return t; }, function (e) { signing = null; throw e; });
+    return signing;
+  }
+  function signInNow() {
     var acc = saved();
     if (!acc) return Promise.resolve(null);
     var p = acc.refreshToken ? raw('POST', '/v1/auth/refresh', { refreshToken: acc.refreshToken }) : Promise.resolve({ status: 401 });
@@ -126,7 +134,7 @@
           if (r.status === 200) { keep(r.body); return done({ ok: true }); }
           var e = r.body && r.body.error;
           if (!confirm && e && e.preview) { step.name = 'bring'; return busy(false); }
-          done({ ok: false, code: e && e.code || 'http_' + r.status });
+          done({ ok: false, code: r.status === 429 ? 'rate_limited' : e && e.code || 'http_' + r.status });
         });
     }
     function verify(code) {
@@ -141,7 +149,8 @@
         step = { name: 'email', email: step.email, busy: false, message: '' };
         return busy(false, r.code === 'account_has_player'
           ? 'Your email account has its own points. Sign in on a new browser, or use Link another app on the Leaderboard to join the two.'
-          : r.code === 'kept_apart' ? 'Not signed in. This browser kept its own points.' : 'The points server did not answer. Try again in a moment.');
+          : r.code === 'kept_apart' ? 'Not signed in. This browser kept its own points.'
+          : r.code === 'rate_limited' ? TOO_MANY : 'The points server did not answer. Try again in a moment.');
       }
       store.set(FLAG, '1');
       refreshChip();
