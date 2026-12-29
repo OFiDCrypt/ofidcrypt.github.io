@@ -458,27 +458,25 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .swap-token:hover::before { border-color: var(--line); }
 .swap-token:focus-within::before { border-color: var(--brand); }
 .panel.drawer img[data-shape="case"] { border-radius: 16%; } /* square case pictures (SOL, USDC) keep their corners */
-.swap-token img { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 35%, transparent), 0 6px 18px color-mix(in srgb, var(--brand) 45%, transparent); }
+.swap-token img { flex: none; margin-left: 6px; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 35%, transparent), 0 6px 18px color-mix(in srgb, var(--brand) 45%, transparent); }
 .swap-token > span { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .swap-token select {
-  width: 100%; min-height: 26px; padding: 0 18px 0 0; border: 0; color: var(--ink); font: 800 17px/1.2 var(--font); cursor: pointer; appearance: none; -webkit-appearance: none;
-  background: transparent no-repeat right center / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a78bfa' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  width: 100%; min-height: 26px; padding: 0; border: 0; color: var(--ink); font: 800 17px/1.2 var(--font); cursor: pointer; appearance: none; -webkit-appearance: none;
+  background: transparent;   /* no drop-down arrow: the whole tile opens the list (Madden, Dec 29) */
 }
 .swap-token select:focus { outline: 0; }
 /* The token name over the select (swap-sheet.js showNames): the select keeps the taps and its list, its own text is hidden,
    and a name the tile cuts off scrolls like a ticker (liquidity/ticker.js) */
 .swap-pick { position: relative; display: block; min-width: 0; }
 .swap-pick select { color: transparent; }
-.swap-name { position: absolute; left: 0; right: 18px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--ink); font: 800 17px/1.2 var(--font); }
+.swap-name { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--ink); font: 800 17px/1.2 var(--font); }
 /* Phones (under 480px): a smaller coin, tighter tiles and a narrower flip between them, so the names have room: eXPB, GIDDY,
    USDC and the other short names show whole, and a long one has room to scroll its whole length (Madden, Dec 27) */
 @media (max-width: 479px) {
   .swap-pair { gap: 4px; }
   .swap-flip { width: 36px; }
   .swap-token { gap: 8px; padding: 10px 8px 10px 10px; }
-  .swap-token img { width: 36px; height: 36px; }
-  .swap-token select { padding-right: 14px; background-size: 10px; }
-  .swap-name { right: 14px; }
+  .swap-token img { width: 36px; height: 36px; margin-left: 4px; }
 }
 /* Narrow phones (under 360px): a smaller coin, tighter tile and a slightly smaller name, so short names show whole and only
    long ones need the ticker (at 320px the tile left about one letter of room) */
@@ -542,7 +540,8 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 
 /* Slider that snaps to 0/25/50/75/100%: the filled part is a liquid gradient */
 .swap-slider { display: grid; gap: 6px; }
-.swap-slider input[type="range"] { --fill: 0%; width: 100%; height: 28px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; }
+/* touch-action: none: every move that starts on the slider is the slider's, so the thumb grabs and follows the finger at once (Madden, Dec 29) */
+.swap-slider input[type="range"] { --fill: 0%; width: 100%; height: 28px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; touch-action: none; }
 .swap-slider input[type="range"]:disabled { opacity: 0.45; cursor: default; }
 .swap-slider input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--brand), var(--accent) var(--fill), var(--line) var(--fill)); }
 .swap-slider input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--brand), var(--accent) var(--fill), var(--line) var(--fill)); }
