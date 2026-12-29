@@ -1,0 +1,291 @@
+3532:12-29 20:10:32.877  3343  3343 E Capacitor: Error loading plugins.
+3533:12-29 20:10:32.877  3343  3343 E Capacitor: com.getcapacitor.PluginLoadException: Could not load capacitor.plugins.json
+3534:12-29 20:10:32.877  3343  3343 E Capacitor: 	at com.getcapacitor.PluginManager.parsePluginsJSON(PluginManager.java:51)
+3535:12-29 20:10:32.877  3343  3343 E Capacitor: 	at com.getcapacitor.PluginManager.loadPluginClasses(PluginManager.java:22)
+3536:12-29 20:10:32.877  3343  3343 E Capacitor: 	at com.getcapacitor.BridgeActivity.onCreate(BridgeActivity.java:37)
+3537:12-29 20:10:32.877  3343  3343 E Capacitor: 	at ca.giddys.shop.MainActivity.onCreate(MainActivity.java:15)
+3538:12-29 20:10:32.877  3343  3343 E Capacitor: 	at android.app.Activity.performCreate(Activity.java:8595)
+3539:12-29 20:10:32.877  3343  3343 E Capacitor: 	at android.app.Activity.performCreate(Activity.java:8573)
+3540:12-29 20:10:32.877  3343  3343 E Capacitor: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+3541:12-29 20:10:32.877  3343  3343 E Capacitor: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+3542:12-29 20:10:32.877  3343  3343 E Capacitor: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+3543:12-29 20:10:32.877  3343  3343 E Capacitor: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+3544:12-29 20:10:32.877  3343  3343 E Capacitor: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+3545:12-29 20:10:32.877  3343  3343 E Capacitor: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
+3546:12-29 20:10:32.877  3343  3343 E Capacitor: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+3547:12-29 20:10:32.877  3343  3343 E Capacitor: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+3548:12-29 20:10:32.877  3343  3343 E Capacitor: 	at android.os.Looper.loopOnce(Looper.java:205)
+3549:12-29 20:10:32.877  3343  3343 E Capacitor: 	at android.os.Looper.loop(Looper.java:294)
+3550:12-29 20:10:32.877  3343  3343 E Capacitor: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+3551:12-29 20:10:32.877  3343  3343 E Capacitor: 	at java.lang.reflect.Method.invoke(Native Method)
+3552:12-29 20:10:32.877  3343  3343 E Capacitor: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+3553:12-29 20:10:32.877  3343  3343 E Capacitor: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+3554-12-29 20:10:32.877  3343  3343 D Capacitor: Starting BridgeActivity
+3555:12-29 20:10:32.880  3343  3343 E Capacitor: Unable to load capacitor.config.json. Run npx cap copy first
+3556:12-29 20:10:32.880  3343  3343 E Capacitor: java.io.FileNotFoundException: capacitor.config.json
+3557:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+3558:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.content.res.AssetManager.open(AssetManager.java:904)
+3559:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.content.res.AssetManager.open(AssetManager.java:881)
+3560:12-29 20:10:32.880  3343  3343 E Capacitor: 	at com.getcapacitor.FileUtils.readFileFromAssets(FileUtils.java:154)
+3561:12-29 20:10:32.880  3343  3343 E Capacitor: 	at com.getcapacitor.CapConfig.loadConfigFromAssets(CapConfig.java:192)
+3562:12-29 20:10:32.880  3343  3343 E Capacitor: 	at com.getcapacitor.CapConfig.loadDefault(CapConfig.java:89)
+3563:12-29 20:10:32.880  3343  3343 E Capacitor: 	at com.getcapacitor.Bridge.<init>(Bridge.java:184)
+3564:12-29 20:10:32.880  3343  3343 E Capacitor: 	at com.getcapacitor.Bridge.<init>(Unknown Source:0)
+3565:12-29 20:10:32.880  3343  3343 E Capacitor: 	at com.getcapacitor.Bridge$Builder.create(Bridge.java:1584)
+3566:12-29 20:10:32.880  3343  3343 E Capacitor: 	at com.getcapacitor.BridgeActivity.load(BridgeActivity.java:48)
+3567:12-29 20:10:32.880  3343  3343 E Capacitor: 	at com.getcapacitor.BridgeActivity.onCreate(BridgeActivity.java:42)
+3568:12-29 20:10:32.880  3343  3343 E Capacitor: 	at ca.giddys.shop.MainActivity.onCreate(MainActivity.java:15)
+3569:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.app.Activity.performCreate(Activity.java:8595)
+3570:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.app.Activity.performCreate(Activity.java:8573)
+3571:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+3572:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+3573:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+3574:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+3575:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+3576:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
+3577:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+3578:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+3579:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.os.Looper.loopOnce(Looper.java:205)
+3580:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.os.Looper.loop(Looper.java:294)
+3581:12-29 20:10:32.880  3343  3343 E Capacitor: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+3582:12-29 20:10:32.880  3343  3343 E Capacitor: 	at java.lang.reflect.Method.invoke(Native Method)
+3583:12-29 20:10:32.880  3343  3343 E Capacitor: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+3584:12-29 20:10:32.880  3343  3343 E Capacitor: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+3585-12-29 20:10:32.886  2498  2498 I DialerShortcutsJobScheduler: com.android.dialer.shortcuts.ShortcutsJobScheduler.schedule:57 job already scheduled.
+3586-12-29 20:10:32.886  2498  2498 I DialerAnnotatedCallLogRefreshStarterImpl: com.android.dialer.calllog.refresh.impl.AnnotatedCallLogRefreshStarterImpl.refreshWithoutDirtyCheck:48 refreshWithoutDirtyCheck
+3587-12-29 20:10:32.887  2498  2669 I DialerAnnotatedCallLogRefreshRequestRegulator: com.android.dialer.calllog.refresh.impl.AnnotatedCallLogRefreshRequestRegulator.lambda$throttleInternalSequentially$0:98 throttle sequentially
+3588-12-29 20:10:32.887  2498  2669 I DialerAnnotatedCallLogRefreshRequestRegulator: com.android.dialer.calllog.refresh.impl.AnnotatedCallLogRefreshRequestRegulator.lambda$throttleInternalSequentially$0:139 start refreshing, checkDirty=false
+3589-12-29 20:10:32.887  2498  2669 I DialerRefreshAnnotatedCallLogWorker: com.android.dialer.calllog.refresh.impl.RefreshAnnotatedCallLogWorker.refresh:109 submitting serialized refresh request
+3590-12-29 20:10:32.887  2498  2669 I DialerRefreshAnnotatedCallLogWorker: com.android.dialer.calllog.refresh.impl.RefreshAnnotatedCallLogWorker.lambda$checkDirtyAndRebuildIfNecessary$2:137 isDirty: true
+3591-12-29 20:10:32.887  2498  2669 I DialerRefreshAnnotatedCallLogWorker: com.android.dialer.calllog.refresh.impl.RefreshAnnotatedCallLogWorker.rebuild:160 filling systemCallLogDataSource
+3592-12-29 20:10:32.889  1597  1597 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.youtube.
+3593-12-29 20:10:32.900  3343  3343 D Capacitor: Registering plugin instance: CapacitorCookies
+3594-12-29 20:10:32.902  3343  3343 D Capacitor: Registering plugin instance: WebView
+3595-12-29 20:10:32.904   519   519 D ActivityManager: sync unfroze 1509 com.google.android.ext.services for 6
+3596-12-29 20:10:32.904  2498  2630 I DialerSystemCallLogDataSource: com.android.dialer.calllog.datasources.systemcalllog.SystemCallLogDataSource.lambda$fill$2:213 found 0 existing annotated call log ids
+3597-12-29 20:10:32.909  2498  2531 I .android.dialer: Background concurrent copying GC freed 102416(5183KB) AllocSpace objects, 8(416KB) LOS objects, 49% free, 4612KB/9224KB, paused 29us,7us total 2.299s
+3598-12-29 20:10:32.913  3343  3343 D Capacitor: Registering plugin instance: CapacitorHttp
+3599-12-29 20:10:32.914  3343  3343 D Capacitor: Registering plugin instance: SystemBars
+3600-12-29 20:10:32.918  3343  3343 D Capacitor: Registering plugin instance: SignInTab
+3601-12-29 20:10:32.919  3343  3343 D Capacitor: Registering plugin instance: AppClipboard
+3602-12-29 20:10:32.931  2498  2498 I DialerLegacyCountryDetector: com.android.dialer.location.LegacyCountryDetector.getCurrentCountryIso:134 returning Redacted-2-chars
+3603-12-29 20:10:32.937  1042  1042 D CarrierConfigLoader: mHandler: EVENT_DO_FETCH_DEFAULT phoneId: 0
+3604-12-29 20:10:32.938  1042  1263 D TelephonyProvider: subIdString = 1 subId = 1
+3605-12-29 20:10:32.940   846   859 I ssioncontroller: Background young concurrent copying GC freed 97673(5173KB) AllocSpace objects, 0(0B) LOS objects, 45% free, 6414KB/11MB, paused 15us,6us total 165.428ms
+3606-12-29 20:10:32.942  1387  1430 I DynamiteModule: Considering local module com.google.android.gms.cronet_dynamite:0 and remote module com.google.android.gms.cronet_dynamite:2411
+3607-12-29 20:10:32.942  1387  1430 I DynamiteModule: Selected remote version of com.google.android.gms.cronet_dynamite, version >= 2411
+3608-12-29 20:10:32.943  1387  3326 I NearbyConnections: Runtime state initialization complete. Nearby connections setting is disabled [CONTEXT service_id=54 ]
+3609-12-29 20:10:32.949  3625  3625 W ocessService0:0: Unexpected CPU variant for x86: x86_64.
+3610-12-29 20:10:32.949  3625  3625 W ocessService0:0: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+3611-12-29 20:10:32.954  1597  2169 I SP.AiAi : Registering captions_i18n_v0_background.20210623, url: https://storage.googleapis.com/captions/captions_i18n_v0_20210623_manifest.json, constraints: W:b:u:l, flags: bg, requested: 20210623, current: -1
+3612-12-29 20:10:32.960  1597  3228 I AiAiEcho: AppIndexer Package:[com.google.android.youtube] UserProfile:[0] Enabled:[true].
+3613-12-29 20:10:32.960  1597  3228 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.youtube], userId:[0], reason:[package is updated.].
+3614-12-29 20:10:32.960  1597  1597 D AugmentedAutofillService: handleOnConnected(): debug=true, verbose=false
+--
+3619:12-29 20:10:32.963  3343  3343 E Capacitor: Unable to read public/cordova.js file, Cordova plugins will not work
+3620-12-29 20:10:32.967  3343  3343 W Capacitor: Unable to read file at path public/plugins
+3621:12-29 20:10:32.968  3343  3343 E Capacitor: Unable to read public/cordova_plugins.js file, Cordova plugins will not work
+3622-12-29 20:10:32.971   474   474 W libgoldfish-rild: Multi-element reporting criteria are not supported with HIDL HAL
+3623-12-29 20:10:32.980  1597  2169 I SP.AiAi : Scheduling job with delay of 0s for {W:b:u:l, bg}, 1 candidates
+3624-12-29 20:10:32.987  3343  3343 D Capacitor: Loading app at https://localhost
+3625-12-29 20:10:32.988  1597  2169 I SP.AiAi : Scheduling: download registered, 0 started, 0 paused, 1 scheduled, 8 pending: manifests:webref-2-en-us-19071200 {m:b:u:l, bg}, manifests:spelling_correction-22110320 {W:b:I:l, bg}, manifests:kg_collections_table-21051103 {W:b:u:l, bg}, manifests:actions-ranking-table-211005 {W:b:u:l, bg}, manifests:text-classifier-annotator-272525175 {W:b:u:l, bg}, manifests:text-classifier-actions-1140547708 {W:b:u:l, bg}, manifests:text-classifier-langid-1941001461 {W:b:u:l, bg}, manifests:captions_i18n_v0_background-20210623 * {W:b:u:l, bg}
+3626-12-29 20:10:33.000  1387  1390 W .gms.persistent: Suspending all threads took: 41.241ms
+3627-12-29 20:10:33.001   193   193 I tombstoned: received crash request for pid 1387
+3628-12-29 20:10:33.001   193   193 I tombstoned: found intercept fd 512 for pid 1387 and type kDebuggerdJavaBacktrace
+3629-12-29 20:10:33.002   193   193 W tombstoned: skipping tombstone file creation due to intercept
+3630-12-29 20:10:33.003   519  2709 I system_server: libdebuggerd_client: done dumping process 1387
+3631-12-29 20:10:33.003  1387  1390 I .gms.persistent: Wrote stack traces to tombstoned
+3632-12-29 20:10:33.005   519  2709 I ActivityManager: Done dumping
+3633-12-29 20:10:33.025   519  2709 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+3634-12-29 20:10:33.025   519  2709 E ActivityManager: PID: 1081
+3635-12-29 20:10:33.025   519  2709 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+3636-12-29 20:10:33.025   519  2709 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+3637-12-29 20:10:33.025   519  2709 E ActivityManager: ErrorId: 8fb2e036-9984-4c21-a092-3fa27f66baa9
+3638-12-29 20:10:33.025   519  2709 E ActivityManager: Frozen: false
+3639-12-29 20:10:33.025   519  2709 E ActivityManager: Load: 11.32 / 2.51 / 0.82
+3640-12-29 20:10:33.025   519  2709 E ActivityManager: ----- Output from /proc/pressure/memory -----
+3641-12-29 20:10:33.025   519  2709 E ActivityManager: some avg10=13.26 avg60=2.82 avg300=0.61 total=1983827
+3642-12-29 20:10:33.025   519  2709 E ActivityManager: full avg10=3.99 avg60=0.79 avg300=0.16 total=631201
+3643-12-29 20:10:33.025   519  2709 E ActivityManager: ----- End output from /proc/pressure/memory -----
+3644-12-29 20:10:33.025   519  2709 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+3645-12-29 20:10:33.025   519  2709 E ActivityManager: some avg10=69.10 avg60=22.54 avg300=5.38 total=16846019
+3646-12-29 20:10:33.025   519  2709 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+3647-12-29 20:10:33.025   519  2709 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+3648-12-29 20:10:33.025   519  2709 E ActivityManager: ----- Output from /proc/pressure/io -----
+3649-12-29 20:10:33.025   519  2709 E ActivityManager: some avg10=11.23 avg60=3.60 avg300=0.87 total=2852175
+3650-12-29 20:10:33.025   519  2709 E ActivityManager: full avg10=0.32 avg60=0.24 avg300=0.06 total=361538
+3651-12-29 20:10:33.025   519  2709 E ActivityManager: ----- End output from /proc/pressure/io -----
+--
+3851:12-29 20:10:33.340  3343  3616 E Capacitor: Unable to open index.html
+3852:12-29 20:10:33.340  3343  3616 E Capacitor: java.io.FileNotFoundException: public/index.html
+3853:12-29 20:10:33.340  3343  3616 E Capacitor: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+3854:12-29 20:10:33.340  3343  3616 E Capacitor: 	at android.content.res.AssetManager.open(AssetManager.java:904)
+3855:12-29 20:10:33.340  3343  3616 E Capacitor: 	at com.getcapacitor.AndroidProtocolHandler.openAsset(AndroidProtocolHandler.java:30)
+3856:12-29 20:10:33.340  3343  3616 E Capacitor: 	at com.getcapacitor.WebViewLocalServer.handleLocalRequest(WebViewLocalServer.java:501)
+3857:12-29 20:10:33.340  3343  3616 E Capacitor: 	at com.getcapacitor.WebViewLocalServer.shouldInterceptRequest(WebViewLocalServer.java:205)
+3858:12-29 20:10:33.340  3343  3616 E Capacitor: 	at com.getcapacitor.BridgeWebViewClient.shouldInterceptRequest(BridgeWebViewClient.java:23)
+3859:12-29 20:10:33.340  3343  3616 E Capacitor: 	at I9.a(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:79)
+3860:12-29 20:10:33.340  3343  3616 E Capacitor: 	at org.chromium.android_webview.AwContentsBackgroundThreadClient.shouldInterceptRequestFromNative(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+3861-12-29 20:10:33.383   519   533 W ActivityManager: Slow operation: 60ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+3862-12-29 20:10:33.384  2498  2629 I DialerSystemCallLogDataSource: com.android.dialer.calllog.datasources.systemcalllog.SystemCallLogDataSource.lambda$handleDeletes$6:687 found 0 call log entries to remove
+3863-12-29 20:10:33.384  2498  2669 I DialerRefreshAnnotatedCallLogWorker: com.android.dialer.calllog.refresh.impl.RefreshAnnotatedCallLogWorker.lambda$rebuild$3:173 filling PhoneLookupDataSource
+3864-12-29 20:10:33.385  2498  2629 I DialerDialerBlockedNumberPhoneLookupContributor: com.android.dialer.phonelookup.blockednumber.DialerBlockedNumberPhoneLookupContributor.getMostRecentInfo:99 getMostRecentInfo
+3865-12-29 20:10:33.385  2498  2629 I DialerSystemBlockedNumberPhoneLookupContributor: com.android.dialer.phonelookup.blockednumber.SystemBlockedNumberPhoneLookupContributor.getMostRecentInfo:104 getMostRecentInfo
+3866-12-29 20:10:33.386  2498  2630 I DialerRefreshAnnotatedCallLogWorker: com.android.dialer.calllog.refresh.impl.RefreshAnnotatedCallLogWorker.lambda$rebuild$3:173 filling VoicemailDataSource
+3867-12-29 20:10:33.387  2498  2669 I DialerRefreshAnnotatedCallLogWorker: com.android.dialer.calllog.refresh.impl.RefreshAnnotatedCallLogWorker.lambda$rebuild$3:173 filling SpamCallDataSource
+3868-12-29 20:10:33.387  2498  2669 I DialerSpamCallDataSource: com.android.dialer.calllog.datasources.spamcall.SpamCallDataSource.fill:81 fill
+3869-12-29 20:10:33.387  2498  2669 I DialerSpamCallDataSource: com.android.dialer.calllog.datasources.spamcall.SpamCallDataSource.handleInserts:87 handleInserts
+3870-12-29 20:10:33.387  2498  2669 I DialerRefreshAnnotatedCallLogWorker: com.android.dialer.calllog.refresh.impl.RefreshAnnotatedCallLogWorker.lambda$rebuild$3:173 filling daj
+3871-12-29 20:10:33.387  2498  2669 I DialerCallingNetworksStorage: com.android.dialer.callingnetworks.impl.CallingNetworksStorage.deleteAllMatching:301 Nothing to delete
+3872-12-29 20:10:33.603     0     0 I binder_alloc: 1081: binder_alloc_buf, no vma
+3873-12-29 20:10:33.667     0     0 I binder  : release 1081:2493 transaction 75613 out, still active
+3874-12-29 20:10:33.673     0     0 I binder  : undelivered TRANSACTION_COMPLETE
+3875-12-29 20:10:33.390  3343  3343 I Choreographer: Skipped 252 frames!  The application may be doing too much work on its main thread.
+3876-12-29 20:10:33.392  3343  3343 D CompatibilityChangeReporter: Compat change id reported: 193247900; UID 10192; state: ENABLED
+3877-12-29 20:10:33.396   519  1596 D CoreBackPreview: Window{895216c u0 ca.giddys.shop/ca.giddys.shop.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c3ba1e9, mPriority=0, mIsAnimationCallback=false}
+3878-12-29 20:10:33.396   830   830 D TileServices: Couldn't find tile for ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.screen.ui.GrayscaleTileService}(0)
+3879-12-29 20:10:33.400   333  3695 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 1073 1}
+3880-12-29 20:10:33.401   519   599 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10147; state: ENABLED
+3881-12-29 20:10:33.403  1423  2959 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+3882-12-29 20:10:33.406   403   616 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10192 pid=3343
+3883-12-29 20:10:33.406   403   616 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10192 => denied (158 us)
+3884-12-29 20:10:33.406   403   616 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10192 pid=3343
+3885-12-29 20:10:33.406   403   616 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10192 => denied (226 us)
+3886-12-29 20:10:33.406   403   567 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10192 pid=0
+3887-12-29 20:10:33.406   403   567 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10192 => denied (715 us)
+3888-12-29 20:10:33.406   403   567 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10192 pid=0
+3889-12-29 20:10:33.406   403   567 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10192 => denied (112 us)
+3890-12-29 20:10:33.407   993  3664 D TrafficStats: tagSocket(107) with statsTag=0xffffff81, statsUid=-1
+--
+19252:12-29 20:10:58.746  5038  5038 E Capacitor: Error loading plugins.
+19253:12-29 20:10:58.746  5038  5038 E Capacitor: com.getcapacitor.PluginLoadException: Could not load capacitor.plugins.json
+19254:12-29 20:10:58.746  5038  5038 E Capacitor: 	at com.getcapacitor.PluginManager.parsePluginsJSON(PluginManager.java:51)
+19255:12-29 20:10:58.746  5038  5038 E Capacitor: 	at com.getcapacitor.PluginManager.loadPluginClasses(PluginManager.java:22)
+19256:12-29 20:10:58.746  5038  5038 E Capacitor: 	at com.getcapacitor.BridgeActivity.onCreate(BridgeActivity.java:37)
+19257:12-29 20:10:58.746  5038  5038 E Capacitor: 	at ca.giddys.shop.MainActivity.onCreate(MainActivity.java:15)
+19258:12-29 20:10:58.746  5038  5038 E Capacitor: 	at android.app.Activity.performCreate(Activity.java:8595)
+19259:12-29 20:10:58.746  5038  5038 E Capacitor: 	at android.app.Activity.performCreate(Activity.java:8573)
+19260:12-29 20:10:58.746  5038  5038 E Capacitor: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+19261:12-29 20:10:58.746  5038  5038 E Capacitor: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+19262:12-29 20:10:58.746  5038  5038 E Capacitor: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+19263:12-29 20:10:58.746  5038  5038 E Capacitor: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+19264:12-29 20:10:58.746  5038  5038 E Capacitor: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+19265:12-29 20:10:58.746  5038  5038 E Capacitor: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
+19266:12-29 20:10:58.746  5038  5038 E Capacitor: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+19267:12-29 20:10:58.746  5038  5038 E Capacitor: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+19268:12-29 20:10:58.746  5038  5038 E Capacitor: 	at android.os.Looper.loopOnce(Looper.java:205)
+19269:12-29 20:10:58.746  5038  5038 E Capacitor: 	at android.os.Looper.loop(Looper.java:294)
+19270:12-29 20:10:58.746  5038  5038 E Capacitor: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+19271:12-29 20:10:58.746  5038  5038 E Capacitor: 	at java.lang.reflect.Method.invoke(Native Method)
+19272:12-29 20:10:58.746  5038  5038 E Capacitor: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+19273:12-29 20:10:58.746  5038  5038 E Capacitor: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+19274-12-29 20:10:58.748  5038  5038 D Capacitor: Starting BridgeActivity
+19275:12-29 20:10:58.750  5038  5038 E Capacitor: Unable to load capacitor.config.json. Run npx cap copy first
+19276:12-29 20:10:58.750  5038  5038 E Capacitor: java.io.FileNotFoundException: capacitor.config.json
+19277:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+19278:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.content.res.AssetManager.open(AssetManager.java:904)
+19279:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.content.res.AssetManager.open(AssetManager.java:881)
+19280:12-29 20:10:58.750  5038  5038 E Capacitor: 	at com.getcapacitor.FileUtils.readFileFromAssets(FileUtils.java:154)
+19281:12-29 20:10:58.750  5038  5038 E Capacitor: 	at com.getcapacitor.CapConfig.loadConfigFromAssets(CapConfig.java:192)
+19282:12-29 20:10:58.750  5038  5038 E Capacitor: 	at com.getcapacitor.CapConfig.loadDefault(CapConfig.java:89)
+19283:12-29 20:10:58.750  5038  5038 E Capacitor: 	at com.getcapacitor.Bridge.<init>(Bridge.java:184)
+19284:12-29 20:10:58.750  5038  5038 E Capacitor: 	at com.getcapacitor.Bridge.<init>(Unknown Source:0)
+19285:12-29 20:10:58.750  5038  5038 E Capacitor: 	at com.getcapacitor.Bridge$Builder.create(Bridge.java:1584)
+19286:12-29 20:10:58.750  5038  5038 E Capacitor: 	at com.getcapacitor.BridgeActivity.load(BridgeActivity.java:48)
+19287:12-29 20:10:58.750  5038  5038 E Capacitor: 	at com.getcapacitor.BridgeActivity.onCreate(BridgeActivity.java:42)
+19288:12-29 20:10:58.750  5038  5038 E Capacitor: 	at ca.giddys.shop.MainActivity.onCreate(MainActivity.java:15)
+19289:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.app.Activity.performCreate(Activity.java:8595)
+19290:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.app.Activity.performCreate(Activity.java:8573)
+19291:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+19292:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+19293:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+19294:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+19295:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+19296:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
+19297:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+19298:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+19299:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.os.Looper.loopOnce(Looper.java:205)
+19300:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.os.Looper.loop(Looper.java:294)
+19301:12-29 20:10:58.750  5038  5038 E Capacitor: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+19302:12-29 20:10:58.750  5038  5038 E Capacitor: 	at java.lang.reflect.Method.invoke(Native Method)
+19303:12-29 20:10:58.750  5038  5038 E Capacitor: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+19304:12-29 20:10:58.750  5038  5038 E Capacitor: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+19305-12-29 20:10:58.758  1387  2503 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 75 [CONTEXT service_id=218 ]
+19306-12-29 20:10:58.764  5038  5038 D Capacitor: Registering plugin instance: CapacitorCookies
+19307-12-29 20:10:58.765  1387  2065 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 44 uptime_millis: 44 exec_start_elapsed_seconds: 75 [CONTEXT service_id=218 ]
+19308-12-29 20:10:58.768  5038  5038 D Capacitor: Registering plugin instance: WebView
+19309-12-29 20:10:58.770  1597  2697 I AiAiAutofill: Connected AiAiAugmentedAutofillService.
+19310-12-29 20:10:58.772  5038  5038 D Capacitor: Registering plugin instance: CapacitorHttp
+19311-12-29 20:10:58.773  5038  5038 D Capacitor: Registering plugin instance: SystemBars
+19312-12-29 20:10:58.774   519   519 D ActivityManager: sync unfroze 1509 com.google.android.ext.services for 6
+19313-12-29 20:10:58.776  5038  5038 D Capacitor: Registering plugin instance: SignInTab
+19314-12-29 20:10:58.780  5038  5038 D Capacitor: Registering plugin instance: AppClipboard
+19315-12-29 20:10:58.782  1043  4478 D WifiCallingSliceHelper: Wifi calling is either not provisioned or not enabled by Platform
+19316-12-29 20:10:58.785  1043  2161 D SlicesIndexer: Slices already indexed - returning.
+19317-12-29 20:10:58.785  1043  2161 D SettingsSliceProvider: Built slice (content://android.settings.slices/action/battery_saver) in: 0
+19318-12-29 20:10:58.790  1043  4527 D SlicesIndexer: Slices already indexed - returning.
+19319-12-29 20:10:58.793  1043  4527 D SettingsSliceProvider: Built slice (content://android.settings.slices/action/airplane_mode) in: 3
+19320-12-29 20:10:58.806  1043  4478 D WifiSlice: calling uid name : com.google.android.settings.intelligence
+19321-12-29 20:10:58.809  1387  2065 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService started execution. cause:5 exec_start_elapsed_seconds: 75 [CONTEXT service_id=218 ]
+19322:12-29 20:10:58.815  5038  5038 E Capacitor: Unable to read public/cordova.js file, Cordova plugins will not work
+19323-12-29 20:10:58.821  5038  5038 W Capacitor: Unable to read file at path public/plugins
+19324:12-29 20:10:58.821  5038  5038 E Capacitor: Unable to read public/cordova_plugins.js file, Cordova plugins will not work
+19325-12-29 20:10:58.831  1387  1387 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.proximity.devicesyncservice.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+19326-12-29 20:10:58.832  1387  2503 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService finished executing. cause:5 result: 1 elapsed_millis: 29 uptime_millis: 29 exec_start_elapsed_seconds: 75 [CONTEXT service_id=218 ]
+19327-12-29 20:10:58.835  5038  5038 D Capacitor: Loading app at https://localhost
+19328-12-29 20:10:58.856  5038  5105 W cr_media: BLUETOOTH_CONNECT permission is missing.
+19329-12-29 20:10:58.863  1387  2503 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.udc.service.UdcContextInitService started execution. cause:5 exec_start_elapsed_seconds: 75 [CONTEXT service_id=218 ]
+19330-12-29 20:10:58.868  5087  5104 I cr_LibraryLoader: Successfully loaded native library
+19331-12-29 20:10:58.869  5038  5105 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+19332-12-29 20:10:58.879  5087  5104 I cr_CachingUmaRecorder: Flushed 2 samples from 2 histograms.
+19333-12-29 20:10:58.881  5087  5104 W SystemServiceRegistry: No service published for: uimode
+19334-12-29 20:10:58.886  5038  5038 D Capacitor: App started
+19335-12-29 20:10:58.901  5038  5038 D Capacitor: App resumed
+19336-12-29 20:10:58.915  1387  4144 I FontLog : Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+19337-12-29 20:10:58.917  5038  5038 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+19338-12-29 20:10:58.919  1387  2065 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.udc.service.UdcContextInitService finished executing. cause:5 result: 1 elapsed_millis: 74 uptime_millis: 74 exec_start_elapsed_seconds: 75 [CONTEXT service_id=218 ]
+19339-12-29 20:10:58.920  1387  4144 I FontLog : Query [name=Google Sans&weight=700&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+19340-12-29 20:10:58.920  1387  4144 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+19341-12-29 20:10:58.921  5038  5038 W OpenGLRenderer: Unknown dataspace 0
+19342-12-29 20:10:58.925  1387  4144 I FontLog : Fetch {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+19343-12-29 20:10:58.943  5038  5108 D Capacitor: Handling local request: https://localhost/
+19344:12-29 20:10:58.944  5038  5108 E Capacitor: Unable to open index.html
+19345:12-29 20:10:58.944  5038  5108 E Capacitor: java.io.FileNotFoundException: public/index.html
+19346:12-29 20:10:58.944  5038  5108 E Capacitor: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+19347:12-29 20:10:58.944  5038  5108 E Capacitor: 	at android.content.res.AssetManager.open(AssetManager.java:904)
+19348:12-29 20:10:58.944  5038  5108 E Capacitor: 	at com.getcapacitor.AndroidProtocolHandler.openAsset(AndroidProtocolHandler.java:30)
+19349:12-29 20:10:58.944  5038  5108 E Capacitor: 	at com.getcapacitor.WebViewLocalServer.handleLocalRequest(WebViewLocalServer.java:501)
+19350:12-29 20:10:58.944  5038  5108 E Capacitor: 	at com.getcapacitor.WebViewLocalServer.shouldInterceptRequest(WebViewLocalServer.java:205)
+19351:12-29 20:10:58.944  5038  5108 E Capacitor: 	at com.getcapacitor.BridgeWebViewClient.shouldInterceptRequest(BridgeWebViewClient.java:23)
+19352:12-29 20:10:58.944  5038  5108 E Capacitor: 	at I9.a(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:79)
+19353:12-29 20:10:58.944  5038  5108 E Capacitor: 	at org.chromium.android_webview.AwContentsBackgroundThreadClient.shouldInterceptRequestFromNative(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+19354-12-29 20:10:58.952  5038  5038 I Choreographer: Skipped 100 frames!  The application may be doing too much work on its main thread.
+19355-12-29 20:10:58.958  1387  4144 I FontLog : Pulling font file for id = 11, cache size = 11 [CONTEXT service_id=132 ]
+19356-12-29 20:10:58.959  5038  5038 D CompatibilityChangeReporter: Compat change id reported: 193247900; UID 10192; state: ENABLED
+19357-12-29 20:10:58.962   519  1214 D CoreBackPreview: Window{1cf5ce1 u0 ca.giddys.shop/ca.giddys.shop.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2dd488c, mPriority=0, mIsAnimationCallback=false}
+19358-12-29 20:10:59.001  5038  5059 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+19359-12-29 20:10:59.030  1387  4144 I FontLog : Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+19360-12-29 20:10:59.031  1387  4144 I FontLog : Query [name=Noto Color Emoji Compat&weight=400&besteffort=false] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+19361-12-29 20:10:59.031  1387  4144 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+19362-12-29 20:10:59.302     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+19363-12-29 20:10:59.059   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+19364-12-29 20:10:59.059  5038  5059 I Gralloc4: mapper 4.x is not supported
+19365-12-29 20:10:59.064  1387  4144 I FontLog : Pulling font file for id = 12, cache size = 12 [CONTEXT service_id=132 ]
+19366-12-29 20:10:59.135  1387  4144 I FontLog : Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+19367-12-29 20:10:59.136  1387  4144 I FontLog : Query [name=Google Sans&weight=400&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+19368-12-29 20:10:59.139  1387  4144 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+19369-12-29 20:10:59.140  1387  4144 I FontLog : Fetch {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+19370-12-29 20:10:59.215  1387  4144 I FontLog : Pulling font file for id = 13, cache size = 13 [CONTEXT service_id=132 ]
+19371-12-29 20:10:59.238  5038  5051 I OpenGLRenderer: Davey! duration=1933ms; Flags=1, FrameTimelineVsyncId=11970, IntendedVsync=74019216418, Vsync=75685883018, InputEventId=0, HandleInputStart=75700479277, AnimationStart=75700483095, PerformTraversalsStart=75701016980, DrawStart=75869891008, FrameDeadline=74035883084, FrameInterval=75698771986, FrameStartTime=16666666, SyncQueued=75871509449, SyncStart=75877711010, IssueDrawCommandsStart=75878516132, SwapBuffers=75902049366, FrameCompleted=75959063939, DequeueBufferDuration=4046, QueueBufferDuration=1051572, GpuCompleted=75959007830, SwapBuffersCompleted=75959063939, DisplayPresentTime=16496969387776, CommandSubmissionCompleted=75902049366, 
+19372-12-29 20:10:59.249   519   537 W ziparchive: Unable to open '/data/app/~~Sg2Aif7Kmm8P46eV3Pposw==/ca.giddys.shop-MjIZLqbn8EJ4BdhmeDVXtA==/base.dm': No such file or directory
+19373-12-29 20:10:59.261   519   537 I ActivityTaskManager: Displayed ca.giddys.shop/.MainActivity for user 0: +3s342ms
+19374-12-29 20:10:59.284   519   948 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10192; state: ENABLED
+19375-12-29 20:10:59.284   519   948 I ImeTracker: ca.giddys.shop:7d49ba89: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+19376-12-29 20:10:59.285   519   948 I ImeTracker: ca.giddys.shop:7d49ba89: onCancelled at PHASE_SERVER_SHOULD_HIDE
+19377-12-29 20:10:59.297   519   529 I system_server: Background young concurrent copying GC freed 813523(21MB) AllocSpace objects, 28(944KB) LOS objects, 45% free, 27MB/50MB, paused 36us,46us total 110.629ms
+19378-12-29 20:10:59.297  1505  1505 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+19379-12-29 20:10:59.306  1505  1505 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+19380-12-29 20:10:59.307  1505  1505 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ca.giddys.shop fieldId=0 fieldName=null extras=null}, false)
+19381-12-29 20:10:59.307  1505  1505 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+19382-12-29 20:10:59.310  1505  1505 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+19383-12-29 20:10:59.323  1387  4370 I FontLog : Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
