@@ -37,6 +37,32 @@ const measure = (p) => p.evaluate(() => {
       say(`info ${LABEL}-${w} wallet intro: ${JSON.stringify(I)}`);
       await ctx.close();
     }
+    {   // Madden, Dec 29 17:15: in the app the flag and pole shift a little after the balance loads. Watch them from the first frame
+      // with a connected (Demo) wallet: every change in the pole's place, the card's place and the row's state, for 8 s; then play
+      // a short and a long balance through the card's own module and measure again.
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+      if (KIND === 'app') await ctx.addInitScript(`window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };`);
+      await ctx.addInitScript(`try { localStorage.setItem('ofid_wallet', JSON.stringify({ address: '${WALLET}' })); localStorage.setItem('lq-demo-wallet', '${WALLET}'); sessionStorage.setItem('lq-demo-risen', '1'); } catch (e) {}
+        window.__poleLog = []; (function look(t0) { const pole = document.querySelector('.amount-pole'), card = document.querySelector('.total'), row = document.getElementById('totalAmount');
+          if (pole && card) { const e = [Math.round(pole.getBoundingClientRect().top * 10) / 10, Math.round(card.getBoundingClientRect().top * 10) / 10, Math.round((pole.getBoundingClientRect().top - card.getBoundingClientRect().top) * 10) / 10, row.dataset.state, (document.getElementById('totalValue').textContent || '').slice(0, 14), Math.round(document.querySelector('.header')?.getBoundingClientRect().height || 0)];
+            const last = window.__poleLog[window.__poleLog.length - 1]; if (!last || last.slice(1).join() !== e.join()) window.__poleLog.push([Math.round(performance.now()), ...e]); }
+          if (performance.now() < 9000) requestAnimationFrame(() => look(t0)); })();`);
+      const p = await ctx.newPage();
+      await p.goto(BASE + '/wallet.html', { waitUntil: 'load' }); await wait(8000);
+      const L = await p.evaluate(() => window.__poleLog);
+      say(`info ${LABEL}-${w} flag watch [ms, pole top, card top, pole in card, state, balance, header h]: ${JSON.stringify(L)}`);
+      const P = await p.evaluate(async () => {
+        const m = await import('/liquidity/wallet/balance-total.js');
+        const at = () => Math.round((document.querySelector('.amount-pole').getBoundingClientRect().top - document.querySelector('.total').getBoundingClientRect().top) * 10) / 10;
+        const out = { start: at() };
+        m.showTotal('loading'); await new Promise((r) => setTimeout(r, 600)); out.loading = at();
+        m.showTotal('value', '$1,475.62'); await new Promise((r) => setTimeout(r, 900)); out.short = at();
+        m.showTotal('value', '$18,171,721.55'); await new Promise((r) => setTimeout(r, 900)); out.long = at();
+        return out;
+      });
+      say(`${new Set(Object.values(P)).size === 1 ? 'ok' : 'FAIL'} ${LABEL}-${w}: flag pole stays put through loading, short and long balances ${JSON.stringify(P)}`);
+      await ctx.close();
+    }
     for (const demo of [false, true]) {
       for (const hiddenBar of [false, true]) {
         if (demo && hiddenBar) continue;
