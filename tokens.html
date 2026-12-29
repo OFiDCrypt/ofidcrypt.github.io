@@ -161,6 +161,10 @@
     .tt .stats dd { font-size: 15px; }
     .tt .address { min-height: 0; font-size: 13px; }
     .tt .links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* The address box and the buttons under it: the same 10 px gap on every screen (it was only set on wide screens),
+       and a lone button (the test swap wallet's Solscan) runs the full width of the box above it */
+    .tt-addr { display: grid; gap: 10px; }
+    .tt .links .btn:only-child { grid-column: 1 / -1; }
     .faucet { display: grid; gap: 14px; padding: 18px; border-radius: 18px; background: var(--surface-strong); border: 1px solid var(--line); }
     .faucet h3 { font-size: 20px; color: var(--ink); }
     .faucet label { font-size: 15px; font-weight: 600; color: var(--ink-muted); }
@@ -184,7 +188,7 @@
       .tt { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; }
       .tt-head { grid-column: 1; }
       .tt .stats { grid-column: 1; }
-      .tt-addr { grid-column: 2; grid-row: 1 / span 2; display: grid; gap: 10px; }
+      .tt-addr { grid-column: 2; grid-row: 1 / span 2; }
       .faucet { position: sticky; top: 88px; }
     }
   </style>
