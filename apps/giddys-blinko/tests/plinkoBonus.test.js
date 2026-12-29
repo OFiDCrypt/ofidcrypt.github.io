@@ -38,14 +38,15 @@ test('it is wired in as a plug-in: one script line, the round seed kept, opened 
   const mod = fs.readFileSync(path.join(root, 'src/plinkoBonus.js'), 'utf8'), app = fs.readFileSync(path.join(root, 'plinko/js/app.js'), 'utf8');
   assert.ok(html.indexOf('src/plinkoBonus.js') > html.indexOf('src/cardGifts.js') && html.indexOf('src/plinkoBonus.js') < html.indexOf('src/main.js'));
   assert.match(scene, /this\.roundSeed = seed;/);
-  assert.match(scene, /this\.plinkoPending = !!\(GB\.PlinkoBonus && GB\.PlinkoBonus\.roll\(this\.roundSeed\)\);/);
-  assert.match(scene, /GB\.PlinkoBonus\.show\(\{ seed: s \}\)/);
+  assert.match(scene, /this\.plinkoPending = !!\(GB\.PlinkoBonus && GB\.PlinkoBonus\.roll\(this\.roundSeed, \{ roundId: this\.plinkoRoundId \}\)\);/);
+  assert.match(scene, /GB\.PlinkoBonus\.show\(\{ seed: s, roundId \}\)/);
   assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon|bridge\.|GB\.Sim|src\/sim/.test(mod.replace(/\/\*[\s\S]*?\*\//, '')), 'sends nothing, counts nothing, no game rules');
   assert.match(mod, /body\.style\.overflow = 'hidden'/, 'page scrolling locked while open');
   assert.match(mod, /class="gb-pkb-link" type="button" data-close>Not now/, 'Not now is the small underlined link');
   assert.match(mod, /plinko\/index\.html\?bonus=1&seed=\$\{bonusSeed\(seed\)\}/);
   assert.match(app, /bonus && \/\^\\d\+\$\/\.test\(qs\.get\('seed'\)/, 'the Plinko page plays its round from that seed');
-  assert.match(app, /postMessage\(\{ type: 'blinko-plinko', done: true \}/);
+  assert.match(app, /up\(\{ done: true \}\)/);
+  assert.match(app, /parent\.postMessage\(Object\.assign\(\{ type: 'blinko-plinko' \}, msg\), '\*'\)/);
 });
 
 test('the store apps get no bonus round until their build carries the Plinko page (CONFIG.plinkoBonus.app)', () => {
@@ -76,5 +77,5 @@ test('120: the test switch ?plinko=1 opens the bonus after the next game, once, 
   assert.equal(load('').roll(12345), false, 'no switch in the address, nothing');
   assert.equal(load('?plinko=1', true).roll(12345), false, 'not inside the store apps');
   const mod = fs.readFileSync(path.join(root, 'src/plinkoBonus.js'), 'utf8');
-  assert.match(mod, /\(test \? ' \(test\)' : ''\)/, 'the window says it is a test');
+  assert.match(mod, /\(test && !counted \? ' \(test\)' : ''\)/, 'the window says it is a test');
 });
