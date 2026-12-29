@@ -125,7 +125,7 @@
   function drawCards() {
     $('series').innerHTML = view.series.map(s => `
       <div class="admin-series-row" data-series="${esc(s.id)}">
-        <div><strong>${esc(s.name)}</strong><span class="admin-from">${s.cards ? `${s.cards} cards` : 'Cards not added yet'}${s.found ? `, ${s.found} found` : ''}</span></div>
+        <div><strong>${esc(s.name)}</strong><span class="admin-from">${s.cards ? `${s.cards} card${s.cards === 1 ? '' : 's'}` : 'Cards not added yet'}${s.found ? `, ${s.found} found` : ''}</span></div>
         <div class="admin-seg" role="radiogroup" aria-label="${esc(s.name)}">${STATES.map(([v, label]) => `<button type="button" role="radio" data-state="${v}" aria-checked="${s.state === v}" class="${s.state === v ? `on is-${v}` : ''}">${label}</button>`).join('')}</div>
       </div>`).join('') || '<p class="admin-empty">No card series.</p>';
     const kind = n => (n.real ? 'Real NFT' : 'Display only');
