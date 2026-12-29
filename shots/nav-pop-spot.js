@@ -37,6 +37,23 @@ const measure = (p) => p.evaluate(() => {
       say(`info ${LABEL}-${w} wallet intro: ${JSON.stringify(I)}`);
       await ctx.close();
     }
+    {   // Madden, Dec 29 17:17: the web shop flashed another header on load. Watch the first frames: when the middle first shows,
+      // what its heading says then, and what it says once the store's data is in.
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+      if (KIND === 'app') await ctx.addInitScript(`window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };`);
+      await ctx.addInitScript(`window.__heroLog = []; (function look() { const m = document.querySelector('main.store'), h1 = document.getElementById('heroTitle');
+        if (m && h1) { const e = [Number(getComputedStyle(m).opacity).toFixed(2), h1.textContent.trim(), document.querySelectorAll('#products > *').length];
+          const last = window.__heroLog[window.__heroLog.length - 1]; if (!last || last.slice(1).join() !== e.join()) window.__heroLog.push([Math.round(performance.now()), ...e]); }
+        if (performance.now() < 5000) requestAnimationFrame(look); })();`);
+      const p = await ctx.newPage();
+      await p.goto(BASE + '/shop.html', { waitUntil: 'load' }); await wait(4000);
+      const L = await p.evaluate(() => window.__heroLog);
+      const seen = L.filter((e) => Number(e[1]) > 0.05);
+      const firstSeen = seen[0], last = L[L.length - 1];
+      say(`info ${LABEL}-${w} shop first frames [ms, middle opacity, heading, products]: ${JSON.stringify(L.slice(0, 12))}`);
+      if (firstSeen && last) say(`${firstSeen[2] === last[2] && firstSeen[3] > 0 ? 'ok' : 'FAIL'} ${LABEL}-${w}: the shop's middle first shows with its own heading and products ("${firstSeen[2]}", ${firstSeen[3]} products; final "${last[2]}")`);
+      await ctx.close();
+    }
     {   // Madden, Dec 29 17:15: in the app the flag and pole shift a little after the balance loads. Watch them from the first frame
       // with a connected (Demo) wallet: every change in the pole's place, the card's place and the row's state, for 8 s; then play
       // a short and a long balance through the card's own module and measure again.
