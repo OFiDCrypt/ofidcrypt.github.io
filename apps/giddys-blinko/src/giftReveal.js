@@ -140,9 +140,9 @@
   const SKIP_GUARD_MS = 250;
 
   // ---- tilt with the phone (build 128; Tokin, Dec 29, iPhone Safari: "no pan/tilt"; asked for motion that follows the phone) ----
-  // iPhone and iPad only. The card leans a little (up to TILT.max degrees) as the phone is tilted, round its own middle, so it stays
-  // centred. An iPhone only gives a page the phone's motion after a tap and a yes: ask() is called inside the "Tap to open" tap. With no
-  // yes (or no tap to ask in), the card sways gently by itself instead. Nothing else moves, and the camera's pans are untouched.
+  // iPhone and iPad only. The card sways gently by itself (up to TILT.sway degrees), round its own middle, so it stays centred.
+  // It no longer asks for the phone's motion (Madden, Dec 29: the "motion and orientation" pop-up "was a misunderstanding of
+  // what we wanted"; the close-ups glide without it). ask() is kept so a later build can turn motion back on in one place, but does nothing.
   const TILT = Object.freeze({ max: 6, sway: 2.2, swayMs: 5200, ease: 0.12 });
   function Tilt(el, on) {
     let raf = 0, live = false, base = null, want = { x: 0, y: 0 }, now = { x: 0, y: 0 }, t0 = 0, listening = false;
@@ -163,15 +163,9 @@
       raf = globalThis.requestAnimationFrame(frame);
     }
     return {
-      /** Inside a tap: ask the iPhone for its motion (it asks the player once); with no ask needed, just listen. */
-      ask() {
-        if (!on) return;
-        const D = globalThis.DeviceOrientationEvent;
-        try {
-          if (D && typeof D.requestPermission === 'function') D.requestPermission().then(r => { if (r === 'granted') listen(); }, () => { /* refused: it sways */ });
-          else if (D) listen();
-        } catch (e) { /* not in a tap after all: it sways */ }
-      },
+      /** Motion is off (no iPhone pop-up): the card only sways. To bring motion back: ask DeviceOrientationEvent.requestPermission()
+       *  inside the tap and call listen() on 'granted'. */
+      ask() { /* nothing: sway only */ },
       start() {
         if (!on || live || typeof globalThis.requestAnimationFrame !== 'function') return;
         live = true; el.style.transformOrigin = '50% 50%';
@@ -249,6 +243,51 @@
     const L = sc / CAM_REST.s, u = fx * box.w, v = fy * box.h;
     const tx = view.w / 2 - box.x - L * u, ty = (view.h / 2 - CAM_REST.y * view.h) / CAM_REST.s - box.y - L * v;
     return `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${L.toFixed(3)})`;
+  }
+
+  /** lensAim as numbers: { tx, ty, L } (the frame-driven glide below mixes these). */
+  function lensAimParts(box, view, fx, fy, sc) {
+    const L = sc / CAM_REST.s;
+    return { tx: view.w / 2 - box.x - L * fx * box.w, ty: (view.h / 2 - CAM_REST.y * view.h) / CAM_REST.s - box.y - L * fy * box.h, L };
+  }
+
+  /** A CSS cubic-bezier(x1, y1, x2, y2) easing as a function of progress 0..1 (the same curve the browser uses). */
+  function bezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const X = t => ((ax * t + bx) * t + cx) * t, Y = t => ((ay * t + by) * t + cy) * t, dX = t => (3 * ax * t + 2 * bx) * t + cx;
+    return x => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) { const e = X(t) - x, d = dX(t); if (Math.abs(e) < 1e-5 || Math.abs(d) < 1e-6) break; t -= e / d; }
+      for (let lo = 0, hi = 1, k = 0; Math.abs(X(t) - x) > 1e-5 && k < 30; k++) { if (X(t) < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+      return Y(t);
+    };
+  }
+
+  /**
+   * The close-ups' lens, worked out frame by frame (iPhone and iPad; build 129). On Madden's iPhone the lens's Web Animations did not move it
+   * (Dec 29, build 128: "the card still doesn't pan like it does on android"), as the full-screen camera's seemed not to before build 127
+   * (it stayed zoomed in at the top). Likely Safari's own animator dropping several delayed transform animations on one element, or the
+   * card's tilt (set every frame) restarting them. Here the same moves are set on the lens each frame, which Safari can't drop.
+   *   steps: [{ at, ms, keys: [{ offset, tx, ty, L }], keyEase, ease }]   keyEase: the easing between keys; ease: over the whole step
+   *   at(t) -> { tx, ty, L } at t ms from the start (identity before the first step and after the last one ends at identity)
+   */
+  function LensGlide(steps) {
+    const id = { tx: 0, ty: 0, L: 1 }, mix = (a, b, k) => ({ tx: a.tx + (b.tx - a.tx) * k, ty: a.ty + (b.ty - a.ty) * k, L: a.L + (b.L - a.L) * k });
+    function at(t) {
+      let step = null;
+      for (const s of steps) if (t >= s.at) step = s;   // the latest step that has started (a finished one holds its last frame, as fill forwards did)
+      if (!step) return id;
+      const p = step.ease ? step.ease(Math.min(1, (t - step.at) / step.ms)) : Math.min(1, (t - step.at) / step.ms);
+      const keys = step.keys;
+      if (p <= keys[0].offset) return keys[0];
+      for (let i = 0; i < keys.length - 1; i++) {
+        const a = keys[i], b = keys[i + 1];
+        if (p <= b.offset) { const k = (p - a.offset) / Math.max(1e-6, b.offset - a.offset); return mix(a, b, step.keyEase ? step.keyEase(k) : k); }
+      }
+      return keys[keys.length - 1];
+    }
+    return { at, css: v => `translate(${v.tx.toFixed(1)}px, ${v.ty.toFixed(1)}px) scale(${v.L.toFixed(3)})` };
   }
 
   /**
@@ -388,7 +427,7 @@
     // ---- the timeline (built by begin(), after the tap when one is needed) ----
     const run = [], endRun = [], ambient = [];   // ambient: the breathing and the dust, which keep going and are never skipped
     const P = PLAN;
-    let ended = false, started = false, timer = null, hint = null, flat = false;
+    let ended = false, started = false, timer = null, hint = null, flat = false, lensGlide = null, lensRaf = 0;
 
     /** After the turn the card is drawn flat, its face simply showing: the same picture, but no 3D layers for the close-ups to zoom. */
     function flatten() {
@@ -459,6 +498,9 @@
         // Three close-ups, each a pan from left to right across one part of the card, then a fast zoom out. The lens zooms the card while the
         // camera rests (aim below); zooms are the same as the first version's camera ones, measured against the unscaled screen.
         const aim = (fx, fy, sc) => lensAim(box, view, fx, fy, sc);
+        // On an iPhone or iPad the lens is moved frame by frame (LensGlide), the same moves; elsewhere by Web Animations, as in build 127.
+        const byFrames = !!(Lights && Lights.appleTouch && Lights.appleTouch()) || o.lensByFrames === true;
+        const glideSteps = [], SOFT_FN = bezier(0.42, 0, 0.28, 1);
         // The bottom one is the strip panel's sticker pads, the way the large card's peel showcase shows them (Madden, Dec 26: "mimic the
         // bottom ... we already use on large preview sticker peel", view/cardPeel.js SHOTS): in on the left pad with a slow push and drift,
         // then a smooth glide across to the right pad, each with a soft light running across the printed panel, kept inside it.
@@ -473,7 +515,8 @@
         ];   // [step, [[when, across, down, zoom], ...]]
         pans.forEach(([step, path], i) => {
           // each segment eases on its own (a keyframe's easing runs to the next keyframe), so the pads push gently and the glide is smooth
-          anim(run, lens, path.map(([offset, fx, fy, sc]) => ({ offset, transform: aim(fx, fy, sc), easing: SOFT })), { ...step, ease: 'linear' });
+          if (byFrames) glideSteps.push({ at: step.at, ms: step.ms, keys: path.map(([offset, fx, fy, sc]) => Object.assign({ offset }, lensAimParts(box, view, fx, fy, sc))), keyEase: SOFT_FN });
+          else anim(run, lens, path.map(([offset, fx, fy, sc]) => ({ offset, transform: aim(fx, fy, sc), easing: SOFT })), { ...step, ease: 'linear' });
           anim(run, lines, [{ opacity: 0 }, { opacity: 0.22, offset: 0.3 }, { opacity: 0.08 }], { ...step, ease: 'ease-in-out' });   // faint speed lines
           // the bloom: soft light that rises just before the cut and lifts slowly after it, in place of a hard white flash
           anim(run, flash, [{ opacity: 0 }, { opacity: i ? 0.5 : 0.6, offset: 2 / 7 }, { opacity: 0 }], { at: step.at - BLOOM, ms: BLOOM * 3.5, ease: 'ease-in-out' });
@@ -489,7 +532,18 @@
           anim(run, scan.firstChild, [{ left: `${(x0 / 750) * 100}%`, opacity: 0 }, { opacity: peak, offset: 0.5 }, { left: `${((x1 - 44) / 750) * 100}%`, opacity: 0 }], { at: P.panBottom.at + k * (P.panBottom.ms - padMs), ms: k ? padMs : glideAt, ease: 'ease-in-out' });
         });
         anim(run, lines, [{ opacity: 0.25 }, { opacity: 0 }], { at: P.zoomOut.at, ms: 360, ease: 'ease-out' });
-        anim(run, lens, [{ transform: aim(0.78, 0.42, 2.9) }, { transform: 'translate(0px, 0px) scale(1)' }], { ...P.zoomOut, ease: 'cubic-bezier(.3,.7,.2,1.06)' });
+        if (byFrames) {
+          glideSteps.push({ at: P.zoomOut.at, ms: P.zoomOut.ms, keys: [Object.assign({ offset: 0 }, lensAimParts(box, view, 0.78, 0.42, 2.9)), { offset: 1, tx: 0, ty: 0, L: 1 }], ease: bezier(0.3, 0.7, 0.2, 1.06) });
+          lensGlide = LensGlide(glideSteps);
+          const t0 = (globalThis.performance && performance.now) ? performance.now() : Date.now();
+          const frame = () => {
+            if (ended || !lensGlide) return;
+            const t = ((globalThis.performance && performance.now) ? performance.now() : Date.now()) - t0;
+            lens.style.transform = lensGlide.css(lensGlide.at(t));
+            if (t < P.zoomOut.at + P.zoomOut.ms + 50) lensRaf = globalThis.requestAnimationFrame(frame);
+          };
+          if (typeof globalThis.requestAnimationFrame === 'function') lensRaf = globalThis.requestAnimationFrame(frame);
+        } else anim(run, lens, [{ transform: aim(0.78, 0.42, 2.9) }, { transform: 'translate(0px, 0px) scale(1)' }], { ...P.zoomOut, ease: 'cubic-bezier(.3,.7,.2,1.06)' });
         // refocus: the face comes back from a blur, like a lens pulling sharp (the blur is on the picture, never on the turning card)
         anim(run, face, [{ filter: 'blur(7px)' }, { filter: 'blur(7px)', offset: 0.3 }, { filter: 'blur(1.5px)', offset: 0.7 }, { filter: 'blur(0)' }], { at: P.zoomOut.at, ms: 620, ease: 'ease-out' });
         anim(run, holo.firstChild, [{ left: '-60%' }, { left: '130%' }], { at: P.zoomOut.at + 150, ms: 900, ease: 'ease-in-out' });
@@ -518,6 +572,8 @@
     function toEnd() {
       if (ended) return; ended = true;
       tilt.stop();
+      if (lensRaf && globalThis.cancelAnimationFrame) globalThis.cancelAnimationFrame(lensRaf);
+      lensGlide = null; lens.style.transform = 'none';   // the frame-driven lens (iPhone) lands where the zoom out ends
       run.forEach(a => { try { a.finish(); } catch (e) { /* already done */ } });
       flatten();
       const E = reduced ? { at: 0, ms: CALM.end.ms } : { at: 0, ms: P.end.ms };
@@ -586,5 +642,5 @@
     });
   }
 
-  GB.GiftReveal = { show, PLAN, CALM, GLOW, PEEL_HINT, peelShapes, lensAim, fitWidth, needsTap, CAM_REST, TILT, SKIP_GUARD_MS };
+  GB.GiftReveal = { show, PLAN, CALM, GLOW, PEEL_HINT, peelShapes, lensAim, fitWidth, needsTap, CAM_REST, TILT, SKIP_GUARD_MS, LensGlide, lensAimParts, bezier };
 })(globalThis.GBlinko = globalThis.GBlinko || {});
