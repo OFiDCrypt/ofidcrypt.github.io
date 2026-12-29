@@ -1,0 +1,18 @@
+info web-now-320-signed-out: Sign in with email buttons 0, line "Sign inSign in with your email to keep your points and see where you stand. We send you a 6-digit code. Kids: ask a parent to use their email.Send code", fits true
+info web-now-320-signed-in: Sign in with email buttons 0, line "Signed in as MaddenSign out", fits true
+info web-now-412-signed-out: Sign in with email buttons 0, line "Sign inSign in with your email to keep your points and see where you stand. We send you a 6-digit code. Kids: ask a parent to use their email.Send code", fits true
+info web-now-412-signed-in: Sign in with email buttons 0, line "Signed in as MaddenSign out", fits true
+info app-before-320-signed-out: Sign in with email buttons 1, line "null", fits true
+info app-before-320-signed-in: Sign in with email buttons 1, line "null", fits true
+info app-before-412-signed-out: Sign in with email buttons 1, line "null", fits true
+info app-before-412-signed-in: Sign in with email buttons 1, line "null", fits true
+info app-after-320-signed-out: Sign in with email buttons 1, line "Sign in with email", fits true
+ok app-after-320-signed-out
+info app-after-320-signed-in: Sign in with email buttons 0, line "Signed in as MaddenAccount", fits true
+ok app-after-320-signed-in
+FAIL app-after-320-signed-in: Account opens the side panel
+info app-after-412-signed-out: Sign in with email buttons 1, line "Sign in with email", fits true
+ok app-after-412-signed-out
+info app-after-412-signed-in: Sign in with email buttons 0, line "Signed in as MaddenAccount", fits true
+ok app-after-412-signed-in
+FAIL app-after-412-signed-in: Account opens the side panel
