@@ -42,6 +42,9 @@ async function engine(ctx) {
         } catch (e) { /* no storage */ }
       }, signedIn ? { me: ME } : null);
       await engine(ctx);
+      // The real Capacitor runtime would replace the Android stand-in above with its browser version (not native), and then the
+      // app's own scripts (shop-native.js, app-panel.js) stay off, as in a plain browser. The stand-in is the phone here.
+      if (KIND === 'app') await ctx.route('**/native/capacitor.js', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
       const p = await ctx.newPage();
       p.on('pageerror', (e) => say(`pageerror ${LABEL} ${w} ${e.message}`));
       const tag = `${KIND}-${LABEL}-${w}-${signedIn ? 'signed-in' : 'signed-out'}`;
