@@ -923,3 +923,110 @@ test('Daily Wheel: daily-wheel.js comes with both apps, last before the page end
   assert.match(src, /hasAccount\(\)/, 'existing account holders only');
   assert.match(src, /LiquidityPageLock\.isLocked\(\)/, 'never over another panel or sheet');
 });
+
+// ---------- Play Blinko: the Blinko app when it is on the phone, signed in to the shop's account (native/blinko-handoff.js, Dec 29) ----------
+// A tester with both apps (Madden, Dec 29: "Start on all four"): Play Blinko opened the web game, and the account didn't come along.
+function loadHandoff({ platform = 'android', installed = true, pref = null, me = { profile: { id: 'pl_7', name: 'Diamondra', guest: false } }, code = 'AB12CD', codeFails = false } = {}) {
+  const mem = new Map(pref ? [['giddys-shop:blinko-open', pref]] : []);
+  const browser = [], app = [], codes = [];
+  const win = {
+    location: { protocol: 'https:', host: 'localhost', pathname: '/blinko.html', href: 'https://localhost/blinko.html', assign() {} },
+    document: { readyState: 'complete', addEventListener() {}, querySelectorAll: () => [], querySelector: () => null, getElementById: () => null },
+    localStorage: { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) },
+    GiddysShopApp: { platform, features: FEATURES[platform] },
+    GiddysShopPoints: {
+      ready: Promise.resolve(), me: () => me, hasAccount: () => !!me,
+      linkCode: () => { codes.push(1); return codeFails ? Promise.reject({ status: 429, code: 'rate_limited' }) : Promise.resolve({ code, expiresAt: 'x' }); },
+    },
+    Capacitor: {
+      isNativePlatform: () => true, getPlatform: () => platform,
+      Plugins: {
+        Browser: { open: (o) => { browser.push(o.url); return Promise.resolve(); } },
+        App: { addListener() {}, exitApp() {} },
+        ...(platform === 'android' ? { BlinkoApp: { isInstalled: () => Promise.resolve({ installed }), open: (o) => { app.push(o.url); return Promise.resolve({ opened: true }); } } } : {}),
+      },
+    },
+    addEventListener() {}, removeEventListener() {},
+  };
+  win.window = win;
+  vm.runInNewContext(fs.readFileSync(path.join(MOBILE, 'native/shop-native.js'), 'utf8'), { window: win, URL });
+  vm.runInNewContext(fs.readFileSync(path.join(MOBILE, 'native/blinko-handoff.js'), 'utf8'), { window: win, URL, Promise, setTimeout, encodeURIComponent });
+  return { win, browser, app, codes, mem, H: win.GiddysBlinkoHandoff };
+}
+const flush = () => new Promise((r) => setTimeout(r, 10));
+
+test('Play Blinko: the game\'s links go to the hand-off; other links keep their rules', () => {
+  const { win } = loadHandoff();
+  const route = (h) => JSON.parse(JSON.stringify(win.GiddysShopNative.route(h)));
+  assert.deepStrictEqual(route('https://blinko.giddys.ca/'), { blinko: 'https://blinko.giddys.ca/', browser: 'https://blinko.giddys.ca/' });
+  assert.deepStrictEqual(route('https://giddys.ca/blinko'), { inApp: '/blinko.html' }, 'the Blinko tab is still the app\'s own page');
+  assert.deepStrictEqual(route('https://blinko.giddys.ca.evil.example/'), { browser: 'https://blinko.giddys.ca.evil.example/' });
+  assert.deepStrictEqual(route('http://blinko.giddys.ca/'), { browser: 'http://blinko.giddys.ca/' }, 'only https is the game');
+});
+
+test('Play Blinko with "Always": the Blinko app opens by name, signed in with a one-time code, who sent it and the account', async () => {
+  const { H, app, browser } = loadHandoff({ pref: 'app' });
+  await H.open('https://blinko.giddys.ca/'); await flush();
+  assert.deepStrictEqual(app, ['https://blinko.giddys.ca/#signin=AB12CD&from=giddys-shop&acct=pl_7']);
+  assert.deepStrictEqual(browser, []);
+});
+
+test('Play Blinko without the Blinko app (or on iOS): the web game in a browser tab, still signed in', async () => {
+  for (const o of [{ installed: false }, { platform: 'ios' }]) {
+    const { H, app, browser } = loadHandoff(o);
+    await H.open('https://blinko.giddys.ca/'); await flush();
+    assert.deepStrictEqual(app, []);
+    assert.deepStrictEqual(browser, ['https://blinko.giddys.ca/#signin=AB12CD&from=giddys-shop&acct=pl_7']);
+  }
+});
+
+test('Play Blinko: no account on this phone, or no code just now, opens the game as it is', async () => {
+  for (const o of [{ me: null }, { codeFails: true }]) {
+    const { H, app } = loadHandoff(Object.assign({ pref: 'app' }, o));
+    await H.open('https://blinko.giddys.ca/'); await flush();
+    assert.deepStrictEqual(app, ['https://blinko.giddys.ca/']);
+  }
+});
+
+test('Link Giddy\'s Blinko: the link token goes to the Blinko app as it is, with no sign-in code added', async () => {
+  const T = 'lt_' + 'A'.repeat(43);
+  const { H, app, codes } = loadHandoff({ pref: 'app' });
+  await H.open('https://blinko.giddys.ca/#link=' + T); await flush();
+  assert.deepStrictEqual(app, ['https://blinko.giddys.ca/#link=' + T]);
+  assert.strictEqual(codes.length, 0, 'no code made');
+});
+
+test('the Blinko app choice: Always is kept on this phone, Settings turns it back to asking; other addresses never open the app', async () => {
+  const { H, mem, app, browser } = loadHandoff();
+  assert.strictEqual(H.alwaysApp(), false, 'asks first by default');
+  H.setAlwaysApp(true);
+  assert.strictEqual(mem.get('giddys-shop:blinko-open'), 'app');
+  H.setAlwaysApp(false);
+  assert.strictEqual(mem.has('giddys-shop:blinko-open'), false);
+  await H.open('https://evil.example/'); await flush();
+  assert.deepStrictEqual(app.concat(browser), [], 'not the game: nothing opens from here');
+});
+
+test('the hand-off is in every page\'s head on both platforms, after the link rules; Android names the Blinko app and opens only it', () => {
+  ['android', 'ios'].forEach((platform) => {
+    const w = build(platform);
+    const html = fs.readFileSync(path.join(w, 'shop.html'), 'utf8');
+    assert.ok(html.indexOf('/native/shop-native.js') < html.indexOf('/native/blinko-handoff.js') && html.indexOf('/native/blinko-handoff.js') < html.indexOf('</head>'), platform);
+    assert.match(html, /\/native\/blinko-handoff\.css/);
+    assert.ok(has(w, 'native/blinko-handoff.js') && has(w, 'native/blinko-handoff.css'));
+  });
+  const manifest = fs.readFileSync(path.join(MOBILE, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+  assert.match(manifest, /<queries>\s*<package android:name="ca\.giddys\.blinko" \/>\s*<\/queries>/);
+  const java = fs.readFileSync(path.join(MOBILE, 'android/app/src/main/java/ca/giddys/shop/BlinkoAppPlugin.java'), 'utf8');
+  assert.match(java, /setPackage\(PACKAGE\)/);
+  assert.match(java, /"blinko\.giddys\.ca"/);
+  assert.match(fs.readFileSync(path.join(MOBILE, 'android/app/src/main/java/ca/giddys/shop/MainActivity.java'), 'utf8'), /registerPlugin\(BlinkoAppPlugin\.class\)/);
+});
+
+test('Points tab: says how points are earned and used, with How points work, and names no way to earn that the engine lacks', () => {
+  const html = fs.readFileSync(path.join(MOBILE, 'native/points.html'), 'utf8');
+  const head = html.match(/<div class="section-head">[\s\S]*?<\/details>/)[0];
+  assert.match(head, /playing Giddy's Blinko, logging shifts in Trip Sheet and spinning the Daily Wheel/);
+  assert.match(head, /<details class="points-how">\s*<summary>How points work<\/summary>/);
+  assert.doesNotMatch(head.replace(/<!--[\s\S]*?-->/g, ''), /shopping|buying|purchase/i, 'the shop pays no points');
+});

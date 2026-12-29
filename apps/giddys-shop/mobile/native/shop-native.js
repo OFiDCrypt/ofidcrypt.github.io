@@ -7,6 +7,8 @@
  *     that page inside the app.
  *     A link to a page the app shows as a drawer instead (DRAWERS: a token's Details -> the token drawer) opens that drawer.
  *     Every other web link, and every page this platform leaves out, opens in the phone's browser (@capacitor/browser).
+ *     A link to the game itself (https://blinko.giddys.ca/) goes to native/blinko-handoff.js: the Blinko app when it is on the phone
+ *     (asked once), signed in to the shop's account (Madden, Dec 29). The Blinko tab's Play Blinko is such a link.
  *   - The lower nav: the site's own .tabs bar, with the Cash Wheel button turned into Points (a trophy), the game button opening
  *     the Blinko tab (blinko.html, whose Play Blinko button starts the game), and buttons for pages this platform leaves out taken off.
  *   - Swap and buy/sell (Banxa): where the platform's row turns them off (Apple), openSwap and openOnOffRampModal open the wallet
@@ -91,9 +93,14 @@
     if (where(url) === HERE) return null;
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;   // mailto:, tel: and the like: the phone handles them
     if (page) return { inApp: page.file + url.search + url.hash };
+    if (handoff() && handoff().isGame(url.href)) return { blinko: url.href, browser: url.href };   // the game: native/blinko-handoff.js
     return { browser: url.href };
   }
   const isHere = r => !!(r && r.inApp && r.inApp.split(/[?#]/)[0] === root.location.pathname);
+
+  // The game's way in (native/blinko-handoff.js, loaded after this file): read when a link is tapped, so the order doesn't matter
+  const handoff = () => root.GiddysBlinkoHandoff || null;
+  function openGame(url) { if (handoff()) handoff().open(url); else openInBrowser(url); }
 
   function openInBrowser(url) {
     if (plugins.Browser) plugins.Browser.open({ url }).catch(() => {});
@@ -118,7 +125,7 @@
       openInBrowser(r.browser);
       return;
     }
-    if (r.inApp) root.location.assign(r.inApp); else openInBrowser(r.browser);
+    if (r.inApp) root.location.assign(r.inApp); else if (r.blinko) openGame(r.blinko); else openInBrowser(r.browser);
   }, true);
 
   // window.open from a page goes through the same rules.
@@ -126,6 +133,7 @@
   root.open = function (href, target, opts) {
     const r = href ? route(String(href)) : null;
     if (r && r.inApp) { root.location.assign(r.inApp); return null; }
+    if (r && r.blinko) { openGame(r.blinko); return null; }
     if (r && r.browser) { openInBrowser(r.browser); return null; }
     return pageOpen ? pageOpen(href, target, opts) : null;
   };
@@ -212,10 +220,11 @@
   // Android back button: one page back, or close the app from the first page.
   if (plugins.App && cap.getPlatform() === 'android') {
     plugins.App.addListener('backButton', ({ canGoBack }) => {
+      if (handoff() && handoff().isAsking()) { root.dispatchEvent(new root.Event('blinko-handoff-close')); return; }   // the Blinko app question closes first
       if (root.LiquiditySidePanel && root.LiquiditySidePanel.closeAny()) return;   // an open side panel closes first (liquidity/side-panel/)
       if (canGoBack) root.history.back(); else plugins.App.exitApp();
     });
   }
 
-  root.GiddysShopNative = Object.freeze({ route, features, appLinks: APP_LINKS, ready: onReady });   // appLinks: also under Help in the side panel (native/app-panel.js); ready: native/page-end.js
+  root.GiddysShopNative = Object.freeze({ route, openGame, features, appLinks: APP_LINKS, ready: onReady });   // appLinks: also under Help in the side panel (native/app-panel.js); ready: native/page-end.js
 })(window);

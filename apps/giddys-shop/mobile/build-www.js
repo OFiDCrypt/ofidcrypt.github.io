@@ -17,7 +17,7 @@
  *     which the Ask Giddy panel imports).
  * Each copied page gets, at the top of its <head>: Capacitor's runtime, native/platform.js (this platform and its row, written here),
  * native/secure-kv.js, the app's one points session (servers.js, liquidity/points/session.js, native/points-session.js),
- * native/shop-native.js, native/sign-in-return.js and native/card-tab.js, the header tools' tag (Wallet, then Cart, at the right of every header; Cart alone
+ * native/shop-native.js, native/blinko-handoff.js (and its .css), native/sign-in-return.js and native/card-tab.js, the header tools' tag (Wallet, then Cart, at the right of every header; Cart alone
  * where the row has no wallet), the page turn (liquidity/page-turn.css, liquidity/loading.css, a first-frame hold until #lq-page-end),
  * the Demo mode tab's style sheet, and where the row turns the side panel on, its meta tags, style sheet,
  * email sign-in (liquidity/account/sign-in.js), the Pulse checks (liquidity/pulse.js), native/app-panel.js and
@@ -51,7 +51,7 @@ const PAGES = ['shop.html']
 const FOLDERS = ['liquidity', 'brands/ofidcrypt', 'stores/giddys', 'assets/js', 'assets/css', 'assets/webfonts', 'assets/icons']
   .concat(features.testShop ? ['stores/giddys-test'] : []);
 const LEAVE_OUT = features.wallet ? [] : ['assets/js/wallet/sign-in'];   // the Privy sign-in bundle
-const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'sign-in-return.js', 'card-tab.js', 'points.js', 'points.css', 'page-end.js'].concat(features.sidePanel ? ['app-panel.js'] : []).concat(features.dailyWheel ? ['daily-wheel.js'] : []);
+const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'blinko-handoff.js', 'blinko-handoff.css', 'sign-in-return.js', 'card-tab.js', 'points.js', 'points.css', 'page-end.js'].concat(features.sidePanel ? ['app-panel.js'] : []).concat(features.dailyWheel ? ['daily-wheel.js'] : []);
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -125,6 +125,9 @@ const APP_TAGS = [
   '<script src="/liquidity/points/session.js"></script>',
   '<script src="/native/points-session.js"></script>',
   '<script src="/native/shop-native.js"></script>',
+  // How the app opens Giddy's Blinko: the Blinko app when it is on the phone (asked once), signed in to the shop's account (Dec 29)
+  '<link rel="stylesheet" href="/native/blinko-handoff.css">',
+  '<script src="/native/blinko-handoff.js"></script>',
   '<script src="/native/sign-in-return.js"></script>',   // Android: Google sign-in comes back to the app (before the Privy plug-in loads)
   '<script src="/native/card-tab.js"></script>',         // Android: the card step pays in a browser tab (Google Pay won't run in the web view)
   // Wallet then Cart at the right of every tab's header (Madden, Dec 27); no wallet where this platform has none. The scripts are
