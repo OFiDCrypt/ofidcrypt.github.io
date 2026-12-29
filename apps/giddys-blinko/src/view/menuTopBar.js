@@ -1,6 +1,6 @@
 /**
  * The top of the home screen: who is playing on the left (their picture, and their name beside it wherever it fits before the logo); down the right edge, top to bottom, help (?), settings (gear), the theme store (easel), the
- * leaderboard (trophy) and the world builder (crane, Dec 29: lit when the admin panel's builder switch is on for this player, grey when off; web only).
+ * leaderboard (trophy) and the world builder (crane, Dec 29: lit when the admin panel's builder switch is on for this player, grey when off; in the store apps it opens the website's builder).
  * Kept small so the character stays the focus.
  */
 (function (GB) {
@@ -27,7 +27,7 @@
       this.settings = new GB.IconButton(scene, { x, y: y + step, icon: 'ui/icon-gear', onClick: onSettings });
       this.themes = new GB.IconButton(scene, { x, y: y + step * 2, icon: 'ui/icon-easel', onClick: onThemes });   // easel: the theme store
       this.leaderboard = new GB.IconButton(scene, { x, y: y + step * 3, icon: 'ui/icon-trophy', onClick: onLeaderboard });
-      // The world builder, the same size and step as the four above. Only on the web (the store apps don't carry builder/); setBuilder() lights it.
+      // The world builder, the same size and step as the four above (gameScene.builderLink says where it opens); setBuilder() lights it.
       this.builder = onBuilder ? new GB.IconButton(scene, { x, y: y + step * 4, icon: 'ui/icon-crane', onClick: onBuilder }) : null;
       this.setBuilder(false);
       this.setProfile(profile);
