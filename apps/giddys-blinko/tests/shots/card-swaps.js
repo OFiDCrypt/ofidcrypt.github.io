@@ -1,5 +1,6 @@
-// Pictures of card swaps, step 1 (src/cardSwaps.js) at 320 and 412 px: SWAP under a card in the viewer, the first question, the swap code
-// window, both cards before SWAP, and the result. CI only (needs playwright); the engine is not called: the windows are opened with the
+// Pictures of card swaps at 320 and 412 px. Step 1 (src/cardSwaps.js): SWAP under a card in the viewer, the first question, the swap code
+// window, both cards before SWAP, and the result. Step 2 (src/offlineSwaps.js): QR codes. Step 3 (Dec 30): nearby by Bluetooth (the list of
+// phones, the match code), and the card book's line while a swap waits for signal. CI only (needs playwright); the engine is not called: the windows are opened with the
 // words the game uses. usage: node tests/shots/card-swaps.js <game url> <out dir>
 const { chromium } = require('playwright');
 const [url, out] = process.argv.slice(2);
@@ -50,6 +51,13 @@ const [url, out] = process.argv.slice(2);
       ['8-offline-my-code', "const code = GB.OfflineSwaps.pack({ t: 'o', id: 'swo_' + 'A'.repeat(16), until: Date.now() + 259200000, a: { player: 'p_' + 'x'.repeat(24), card: 'laine', copy: 9, name: 'Madden', key: 'M'.repeat(122) } }); ui.qr(Object.assign({}, O.offer, { svg: kcQR(code, { ecl: 'L' }).svg, copyText: code }))"],
       ['9-offline-scan', "ui.scan(O.scanAnswer)"],
       ['10-offline-saved', "ui.show(O.saved('Tiffany'))"],
+      // step 3, nearby: the first question in the Play app, the list of phones (empty, then two found), the match code, the review with it
+      ['11-nearby-first-question', "ui.confirm(O.nearby('King Laine'))"],
+      ['12-nearby-looking', "ui.pick(Object.assign({}, O.finding, { items: [] }))"],
+      ['13-nearby-found', "const l = ui.pick(Object.assign({}, O.finding, { items: [] })); setTimeout(() => l.update([{ id: '1', label: 'Tiffany' }, { id: '2', label: 'Sam' }]), 200)"],
+      ['14-nearby-match-code', "ui.confirm(O.linked('Tiffany', 'K7PQ'))"],
+      ['15-review-with-match-code', "ui.swap(Object.assign(O.review('Tiffany', 'K7PQ'), { give: card('laine', 'King Laine', 9), get: card('bahbreh', 'Bahbreh', 2) }))"],
+      ['16-nearby-waiting', "ui.waiting(O.waitThem('Tiffany'))"],
     ];
     for (const [name, code] of steps) {
       await p.evaluate(code => {
@@ -65,6 +73,21 @@ const [url, out] = process.argv.slice(2);
       console.log(`${ok ? 'ok  ' : 'FAIL'} ${w}px ${name}: ${JSON.stringify(fit)}`);
       await p.screenshot({ path: `${out}/${name}-${w}.png` });
     }
+    // 17. the card book while a swap waits for signal: the line under the page number says so (the card isn't shown as yours yet)
+    await p.evaluate(() => localStorage.setItem('giddys-blinko-swap-outbox', JSON.stringify([{ id: 'swo_shot', got: 'bahbreh', them: 'Tiffany' }])));
+    await p.goto(url, { waitUntil: 'load' });
+    await p.waitForFunction(() => { const g = window.__game; const s = g && g.scene && g.scene.getScene && g.scene.getScene('Game'); return s && s.state === 'menu'; }, null, { timeout: 40000 });
+    await p.waitForTimeout(1200);
+    await p.waitForTimeout(4000);   // the Liquidity splash has gone
+    await p.evaluate(() => window.__game.scene.getScene('Game').openCards());
+    await p.waitForFunction(() => { const b = window.__game.scene.getScene('Game').cardBook; return b && b.isOpen; }, null, { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(2500);
+    const line = await p.evaluate(() => window.GBlinko.OfflineSwaps.pendingLine());
+    const okLine = line === 'Swap waiting for signal: Bahbreh from Tiffany';
+    if (!okLine) bad++;
+    console.log(`${okLine ? 'ok  ' : 'FAIL'} ${w}px 17-card-book-pending: ${line}`);
+    await p.screenshot({ path: `${out}/17-card-book-pending-${w}.png` });
+    await p.evaluate(() => localStorage.removeItem('giddys-blinko-swap-outbox'));
     await p.close();
   }
   await b.close(); console.log('bad ' + bad); process.exit(bad ? 1 : 0);

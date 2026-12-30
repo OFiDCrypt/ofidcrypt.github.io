@@ -127,7 +127,7 @@
           });
           card.insertBefore(grid, bodyEl || null);
         }
-        if (spec.qrSvg) {   // Dec 30 offline card swaps (src/offlineSwaps.js): a QR code to scan, drawn by vendor/qr/qr.js (our own SVG markup, no outside text in it)
+        if (spec.qrSvg) {   // Dec 30 offline card swaps (src/offlineSwaps.js): a QR code to scan, drawn by vendor/cabin-link/qr.js (our own SVG markup, no outside text in it)
           const box = style(doc.createElement('div'), { width: '100%', maxWidth: '240px', margin: '0 auto 12px', padding: '10px', boxSizing: 'border-box', background: '#ffffff', borderRadius: '12px' });
           box.innerHTML = spec.qrSvg;
           const svg = box.firstElementChild; if (svg) { svg.setAttribute('width', '100%'); svg.removeAttribute('height'); svg.style.display = 'block'; }
@@ -159,6 +159,27 @@
             userSelect: 'all', WebkitUserSelect: 'all', cursor: 'text' }));
           bigEl.textContent = spec.big;
         }
+        let picked = null;
+        if (spec.list) {   // Dec 30 nearby card swaps (src/offlineSwaps.js): the phones found nearby, one full-width row each; tapping one answers its id
+          const box = card.appendChild(style(doc.createElement('div'), { display: 'flex', flexDirection: 'column', gap: '8px', margin: '0 0 14px', maxHeight: '36vh', overflowY: 'auto' }));
+          const draw = items => {
+            box.textContent = '';
+            if (!items.length) {   // nobody yet: the waiting line
+              const empty = box.appendChild(style(doc.createElement('div'), { color: P.body, opacity: '0.85', font: '13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', padding: '10px 4px' }));
+              empty.textContent = spec.empty || '';
+              return;
+            }
+            items.forEach(it => {
+              const b = box.appendChild(style(doc.createElement('button'), { width: '100%', padding: '12px 10px', borderRadius: '10px', cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent',
+                border: `2px solid ${P.accent}`, background: 'transparent', color: P.ink, font: 'bold 15px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', overflowWrap: 'anywhere' }));
+              b.type = 'button'; b.textContent = it.label;
+              b.addEventListener('click', e => { e.stopPropagation(); picked = it.id; done(true); });
+            });
+            const n = items.length; setTimeout(() => { live.textContent = n === 1 ? '1 phone found' : `${n} phones found`; }, 0);   // screen readers hear it (live is made further down)
+          };
+          draw(spec.items || []);
+          if (spec.handle) spec.handle.update = draw;
+        }
         let input = null;
         if (spec.scanner) {
           input = card.appendChild(style(doc.createElement('textarea'), { width: '100%', boxSizing: 'border-box', padding: '8px', margin: '0 0 14px', background: P.field, color: P.ink,
@@ -188,7 +209,7 @@
           shade.style.opacity = '0'; card.style.transform = `scale(${CARD_FROM})`;
           setTimeout(() => shade.remove(), FADE_MS + 40);
           stopCamera();
-          resolve({ ok, alt: !!alt, value: input ? input.value : '' });
+          resolve({ ok, alt: !!alt, value: picked != null ? picked : input ? input.value : '' });
         };
         if (spec.handle) spec.handle.close = () => done(false);   // a dialog the caller can take down (ui.waiting)
         const addButtons = list => list.forEach((b, i) => {   // the last OK button is the filled one
@@ -272,8 +293,8 @@
     return {
       /** A dialog that waits (a turning ring, no buttons): -> { finish({ title, body, ok }) } turns it into a plain result with an OK button. */
       progress: ({ title, body }) => { const handle = { finish() {} }; open({ title, body, busy: true, handle }); return handle; },
-      /** alt (optional): a third, quieter choice under the buttons; picking it answers ALT_PICKED. */
-      confirm: ({ title, body, ok, cancel, alt }) => open({ title, body, alt, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok)),
+      /** alt (optional): a third, quieter choice under the buttons; picking it answers ALT_PICKED. big (optional): a code in large letters (a match code). */
+      confirm: ({ title, body, ok, cancel, alt, big }) => open({ title, body, alt, big, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok)),
       prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits, alt }) => open({ title, body, alt, input: placeholder || 'CODE', text, value, max, email, digits, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok ? r.value : null)),
       share: ({ title, body, image, ok, cancel }) => open({ title, body, image, buttons: [{ label: cancel || 'CLOSE', ok: false }, { label: ok || 'SHARE', ok: true }] }).then(r => r.ok),
       /** A card gift (src/cardGifts.js): the card's picture, its name and the message; true on COLLECT. `alt` is the picture's
@@ -281,8 +302,9 @@
       gift: ({ title, lead, imageUrl, alt, name, body, ok, cancel }) => open({ title, lead, imageUrl, imageAlt: alt, name, body, gift: true, buttons: [{ label: cancel || 'LATER', ok: false }, { label: ok || 'COLLECT', ok: true }] }).then(r => r.ok),
       /** Card swaps (src/cardSwaps.js): both cards side by side (give and get: { name, imageUrl, copy }); true on SWAP. */
       swap: ({ title, body, give, get, ok, cancel }) => open({ title, body, pair: { give, get }, buttons: [{ label: cancel || 'NOT NOW', ok: false }, { label: ok || 'SWAP', ok: true }] }).then(r => r.ok),
-      /** Offline card swaps: a QR code (svg markup from vendor/qr/qr.js) with OK and CANCEL, and COPY CODE under them; true on OK. */
-      qr: ({ title, body, svg, copyText, ok, cancel }) => open({ title, body, qrSvg: svg, copyText, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
+      /** Offline card swaps: a QR code (svg markup from vendor/cabin-link/qr.js) with OK and CANCEL, and COPY CODE under them; true on OK.
+       *  handle (optional): { close() } is set so the caller can take it down (the Wi-Fi link brought the next step), answering false. */
+      qr: ({ title, body, svg, copyText, ok, cancel, handle }) => open({ title, body, qrSvg: svg, copyText, handle, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
       /** Offline card swaps: the camera reads a QR code, or a code is pasted: -> the code's text, or null on CANCEL. */
       scan: ({ title, body, ok, cancel }) => open({ title, body, scanner: true, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'USE CODE', ok: true }] }).then(r => (r.ok && r.value.trim() ? r.value.trim() : null)),
       /** A window that waits on someone else (a swap code, the other player's yes): -> { closed: Promise<true if the player pressed cancel>, close() }. */
@@ -290,6 +312,13 @@
         const handle = { close() {} }, byCaller = { v: false };
         const closed = open({ title, body, big, handle, buttons: [{ label: cancel || 'CANCEL', ok: false }] }).then(() => !byCaller.v);
         return { closed, close: () => { byCaller.v = true; handle.close(); } };
+      },
+      /** Nearby card swaps: a list of phones found, kept up to date: -> { chosen: Promise<id | null on CANCEL>, update(items), close() }.
+       *  items: [{ id, label }]; `empty` is the line shown while the list is empty. */
+      pick: ({ title, body, empty, items, cancel }) => {
+        const handle = { close() {}, update() {} };
+        const chosen = open({ title, body, empty, items: items || [], list: true, handle, buttons: [{ label: cancel || 'CANCEL', ok: false }] }).then(r => (r.ok ? r.value : null));
+        return { chosen, update: list => handle.update(list), close: () => handle.close() };
       },
       show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
     };

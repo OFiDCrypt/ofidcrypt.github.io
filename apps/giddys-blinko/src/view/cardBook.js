@@ -20,6 +20,9 @@
     originals: 'Originals are rare drops. Tap one you own to look closer.',
     originalsHold: 'Originals are rare drops. Press and hold one to return it to the vault.',
   };
+  /** The cards line, or while an offline swap waits for signal, that swap (src/offlineSwaps.js pendingLine, Dec 30): the card book never
+   *  shows a swapped card as yours before the server confirms the swap, so this line says one is on its way. */
+  const cardsHint = () => (GB.OfflineSwaps && GB.OfflineSwaps.pendingLine && GB.OfflineSwaps.pendingLine()) || HINTS.cards;
   const TAP_PX = 10;
   const DOTS_MAX = 9;   // more pages than this (the looks-only cards add many) show a page number in place of dots
   const HOLD_MS = 650;   // press and hold a tile this long for Return to vault (testers' test copies only)   // a touch that moves less than this is a tap on a card; more is a swipe (it never opens a card)
@@ -219,10 +222,10 @@
 
     /** The page's header lines: { series, page, hint } (one shape for every page, Madden Dec 29). Emote and boost pages: GB.EmotePage.header. */
     header(pg, have) {
-      if ((pg.emote || pg.boosts) && GB.EmotePage && GB.EmotePage.header) return GB.EmotePage.header(pg, { have, hint: HINTS.cards });
+      if ((pg.emote || pg.boosts) && GB.EmotePage && GB.EmotePage.header) return GB.EmotePage.header(pg, { have, hint: cardsHint() });
       const n = pg.kinds.length, hold = pg.wallet && pg.kinds.some(k => this.returnable(k));
       return { series: `${pg.name}  \u00b7  ${have} / ${n} collected`, page: `Page ${pg.part || 1} of ${pg.parts || 1}`,
-        hint: pg.wallet ? (hold ? HINTS.originalsHold : HINTS.originals) : HINTS.cards };
+        hint: pg.wallet ? (hold ? HINTS.originalsHold : HINTS.originals) : cardsHint() };
     }
 
     /** The line under a tile: { text, color, bold }. Looks-only and placeholder emote cards ask GB.EmotePage; the rest: rarity, or "Not found yet". */
