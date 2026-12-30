@@ -35,12 +35,13 @@
   }
 
   var play = null;
-  function showSignIn(lead, auto) {
+  // One email code sign-in for both: a new account or one from Blinko, Trip Sheet or the shop app (one account across the apps)
+  function showSignIn(lead, auto, returning) {
     var box = $('wheel-signin');
     S.card(box, {
       focus: !auto,   // opened by itself after a practice spin: no keyboard popping up on a phone
-      title: 'Create an account',
-      lead: lead || 'Create a free account with your email and you get one real spin every day.',
+      title: returning ? 'Sign in' : 'Create an account',
+      lead: returning ? 'Use the email you sign in with on Giddy\u2019s, Blinko or the shop app.' : (lead || 'Create a free account with your email and you get one real spin every day.'),
       onDone: function () { box.classList.remove('is-open'); play.reload(); },
     });
     box.classList.add('is-open');
@@ -53,6 +54,7 @@
     practice: function () { return ask('POST', '/v1/wheel/practice'); },
     guest: function () { return !S.signedIn(); },
     onNeedAccount: showSignIn,
+    onSignIn: function () { showSignIn(null, false, true); },
     onSpun: function () { S.refreshChip(); },
     onChange: function (info, mode) {
       if (!info) return;
