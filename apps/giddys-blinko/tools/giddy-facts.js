@@ -7,9 +7,10 @@
  * Delete this file, giddy-facts.json and that test and nothing else changes.
  *
  * Plain facts only: the characters you can play (and which start locked), the cards and how rare they are, the Originals, how a round and its
- * points work, the theme store, the Pulse box on the account screen, settings and the Help guide's text. No prices, no token names and no money
+ * points work, the full rules sheet (tools/blinko-rules.js: every rule, in sentences, with its numbers), the theme store, the Pulse box on
+ * the account screen, settings and the Help guide's text. No prices, no token names and no money
  * advice. The file's sections, in order: about, game, home, version, build, characters, round, points, cards, originals, looks, pulse, settings,
- * help. The chat server reads it (giddy-key-swaps blinkoFacts.js) and turns each section into a few plain lines for Ask Giddy.
+ * help, rules. The chat server reads it (giddy-key-swaps blinkoFacts.js) and turns each section into a few plain lines for Ask Giddy.
  *
  *   node tools/giddy-facts.js            write giddy-facts.json
  *   node tools/giddy-facts.js --check    exit 1 if giddy-facts.json is not what the game says now
@@ -17,6 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { rulesFrom } = require('./blinko-rules.js');   // the full rules sheet, from the same config (Dec 29)
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'giddy-facts.json');
@@ -81,7 +83,7 @@ function build() {
       unlock: 'Characters that start locked unlock with Giddy\'s points.',
     },
     round: {
-      win: `Catch ${rules.ballsToWin} to win.`, lose: `Lose ${rules.maxLost} and the round is over.`,
+      win: `Catch ${rules.ballsToWin} balls to win (catches, not points).`, lose: `Lose ${rules.maxLost} and the round is over.`,
       tap: 'Tap the sky at the top of the screen to drop one; the character slides along the ground to catch it.',
     },
     points: {
@@ -108,6 +110,8 @@ function build() {
     },
     settings: ['Appearance: Dark, Light or Auto', 'Lite mode: switches off heavier effects on phones that struggle', 'Motion effects can be turned off'],
     help,
+    // The rules sheet last, so the sections above keep their order for older readers. Ask Giddy answers rule questions from these lines.
+    rules: rulesFrom(GB).sections.map(({ title, lines }) => ({ title, lines })),
   };
 }
 
@@ -125,4 +129,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { build, text, OUT };
+module.exports = { build, text, OUT, loadGame };

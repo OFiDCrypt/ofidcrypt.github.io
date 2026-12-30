@@ -1,0 +1,60 @@
+// Pictures of card swaps, step 1 (src/cardSwaps.js) at 320 and 412 px: SWAP under a card in the viewer, the first question, the swap code
+// window, both cards before SWAP, and the result. CI only (needs playwright); the engine is not called: the windows are opened with the
+// words the game uses. usage: node tests/shots/card-swaps.js <game url> <out dir>
+const { chromium } = require('playwright');
+const [url, out] = process.argv.slice(2);
+(async () => {
+  const b = await chromium.launch(); let bad = 0;
+  for (const w of [320, 412]) {
+    const p = await b.newPage({ viewport: { width: w, height: 760 }, deviceScaleFactor: 2 });
+    await p.addInitScript(() => {
+      localStorage.setItem('gb_cards', JSON.stringify({ laine: 1, bahbreh: 2 }));
+      let P;
+      Object.defineProperty(window, 'Phaser', { configurable: true, get() { return P; }, set(v) {
+        if (v && v.Game && !v.Game.__wrapped) { const G = v.Game; const W = function (c) { const g = new G(c); window.__game = g; return g; }; W.prototype = G.prototype; W.__wrapped = true; v.Game = W; }
+        P = v; } });
+    });
+    await p.goto(url, { waitUntil: 'load' });
+    await p.waitForFunction(() => { const g = window.__game; const s = g && g.scene && g.scene.getScene && g.scene.getScene('Game'); return s && s.state === 'menu'; }, null, { timeout: 40000 });
+    await p.waitForTimeout(1200);
+    // 1. the card viewer with SWAP (the switch on for this pretend tester)
+    await p.evaluate(() => {
+      const GB = window.GBlinko, s = window.__game.scene.getScene('Game');
+      GB.GameFeatures._set({ on: ['card-swaps'], tester: true });
+      s.bridge.setProfile({ id: 'p1', name: 'Madden', level: 3, points: 4200, canLink: true, canDelete: true, cards: { laine: 1, bahbreh: 2 } });
+      s.openCards();
+      setTimeout(() => { const kind = GB.CONFIG.card.kinds.find(k => k.id === 'laine'); s.cardBook.openViewer(kind, 1, null); }, 1500);
+    });
+    await p.waitForTimeout(4500);
+    const btn = await p.evaluate(() => { const v = window.__game.scene.getScene('Game').cardBook.viewer; const t = v && (v.vaultParts || []).find(o => o.text); return t ? { text: t.text, x: Math.round(t.getBounds().centerX), y: Math.round(t.getBounds().centerY) } : null; });
+    const okBtn = !!(btn && btn.text === 'SWAP');
+    if (!okBtn) bad++;
+    console.log(`${okBtn ? 'ok  ' : 'FAIL'} ${w}px viewer: ${JSON.stringify(btn)}`);
+    await p.waitForTimeout(6000);   // the card has turned over by itself
+    await p.screenshot({ path: `${out}/1-viewer-swap-button-${w}.png` });
+    // 2-5. the windows, one at a time, as the game opens them
+    const steps = [
+      ['2-first-question', "ui.confirm(W.start('King Laine'))"],
+      ['3-swap-code', "ui.waiting(W.waitCode('K7PQ4M'))"],
+      ['4-both-cards', "ui.swap(Object.assign(W.review('Tiffany'), { give: card('laine', 'King Laine', 9), get: card('bahbreh', 'Bahbreh', 2) }))"],
+      ['5-waiting-for-yes', "ui.waiting(W.waitYes('Tiffany'))"],
+      ['6-swapped', "ui.show(W.done('Bahbreh', 'Tiffany'))"],
+    ];
+    for (const [name, code] of steps) {
+      await p.evaluate(code => {
+        document.querySelectorAll('[role=dialog]').forEach(d => d.remove());
+        const GB = window.GBlinko, ui = GB.EngineHost.domUi(() => null), W = GB.CardSwaps.WORDS;
+        const card = (id, n, copy) => ({ name: n, imageUrl: GB.CardGifts.pictureOf({ card: id }), copy: W.copyLine(copy) });
+        new Function('ui', 'W', 'card', code)(ui, W, card);
+      }, code);
+      await p.waitForTimeout(900);
+      const fit = await p.evaluate(() => { const d = document.querySelector('[role=dialog] > div'); const r = d && d.getBoundingClientRect(); return r ? { left: Math.round(r.left), right: Math.round(r.right), bottom: Math.round(r.bottom), vw: innerWidth, vh: innerHeight } : null; });
+      const ok = !!fit && fit.left >= 0 && fit.right <= fit.vw && fit.bottom <= fit.vh;
+      if (!ok) bad++;
+      console.log(`${ok ? 'ok  ' : 'FAIL'} ${w}px ${name}: ${JSON.stringify(fit)}`);
+      await p.screenshot({ path: `${out}/${name}-${w}.png` });
+    }
+    await p.close();
+  }
+  await b.close(); console.log('bad ' + bad); process.exit(bad ? 1 : 0);
+})();

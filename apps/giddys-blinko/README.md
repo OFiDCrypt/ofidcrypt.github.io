@@ -25,6 +25,9 @@ The rules live in a **simulation** (`src/sim/`) that has no Phaser and no browse
 | `src/host.js` | `GiddysBlinko.mount()`: the API other apps use |
 | `tests/` | Unit and scene tests (`node --test`) |
 | `docs/` | Design and handoff notes: `Rarities.md` (the rarity table), `Card-claims.md` (the server placeholder), `Points-and-plugin-handoff.md`, `Theme-unlocks-handoff.md`, and the user guides |
+| `tools/blinko-rules.js` | **The rules sheet**: every game rule in plain sentences with its numbers, built from `src/config.js`. Ask Giddy answers from it (through `giddy-facts.json`, `rules`) and the guides are filled from it, so the three never disagree |
+| `tools/giddy-facts.js` | Writes `giddy-facts.json` (Ask Giddy's game facts, served at blinko.giddys.ca/giddy-facts.json): run with each build |
+| `tools/guides.js`, `guides/` | The players' guides in Trip Sheet's format: `Blinko-One-Minute-Card.html` and `Blinko-Five-Minute-Quick-Start.html`, light and dark (`?mode=`), made from the rules sheet. `python3 tools/guides-pdf.py` prints the PDFs (needs WeasyPrint). Run `node tools/guides.js` with each build; `tests/guides.test.js` fails when a page is out of date |
 | `assets/` | `shared/items` (ball, chest), `shared/coins`, `shared/shadow.png`: used by every theme. `cards/` and `sheep/`: collectable cards and the sheep. `themes/<id>/`: one folder per character. `audio/music` and `audio/sfx`: reserved for later (each has a README). Art every theme shares is listed once in `GB.sharedImages` (`src/config.js`); a theme only names its own art |
 
 For developers connecting this to another app: see **INTEGRATION.md** (who owns what, messages, checklist).

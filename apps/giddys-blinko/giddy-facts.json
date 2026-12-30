@@ -3,7 +3,7 @@
   "game": "Giddy's Blinko",
   "home": "https://blinko.giddys.ca/",
   "version": "1.1.0",
-  "build": 135,
+  "build": 137,
   "characters": {
     "playable": [
       {
@@ -32,7 +32,7 @@
     "unlock": "Characters that start locked unlock with Giddy's points."
   },
   "round": {
-    "win": "Catch 30 to win.",
+    "win": "Catch 30 balls to win (catches, not points).",
     "lose": "Lose 15 and the round is over.",
     "tap": "Tap the sky at the top of the screen to drop one; the character slides along the ground to catch it."
   },
@@ -313,6 +313,88 @@
         }
       ],
       "foot": "Beat your best time and best score!"
+    }
+  ],
+  "rules": [
+    {
+      "title": "Winning and losing",
+      "lines": [
+        "To win a round you catch 30 balls. It is a number of catches, not points: points are your score and never decide a win.",
+        "You lose the round when 15 balls have been popped. A popped ball is a lost life, so you start with 15 lives.",
+        "The two numbers can move during a round. The top of the screen shows Balls (caught / needed to win) and Lost (popped / allowed); the number after the slash turns green when a change helps you and red when it hurts.",
+        "A crate that gives balls or a card lowers the catches you need by 1 and gives 1 extra life. A crate that gives coins lowers it by 2 and gives 2 extra lives. A crate with a sheep inside gives no help.",
+        "The first time any ball touches a Bahbreh, you need 1 more catch and lose 1 life. A Bahteh (the floating sheep) costs 2 more catches and 2 lives. Each sheep charges only once; later touches just bounce.",
+        "These changes never end a round by themselves: you always need at least 1 more catch, and you always keep at least one life.",
+        "The timer at the top counts up; there is no clock that ends a round. It ends only with a win or a loss."
+      ]
+    },
+    {
+      "title": "How a round plays",
+      "lines": [
+        "Tap the sky at the top of the screen to drop a ball where you tap. You can drop as many as you like.",
+        "The character at the bottom slides left and right on their own. You never move them: you choose where and when to drop.",
+        "Every character plays by the same rules. Giddy catches bouncy balls, Buster catches gloves and Rex catches bulbs, and each counts as a ball.",
+        "Spinning bars and shelves bounce balls around. The bars spin faster as you get closer to winning (up to 1.6x as fast).",
+        "A ball that reaches the ground is not lost. It rests there until the character slides past and picks it up, and it still counts as a catch.",
+        "Only two things pop a ball: the moving spikes, and the Armoured Bahbreh.",
+        "The Armoured Bahbreh pops a ball that touches it, except about 35% of the time, when it bounces the ball high instead.",
+        "A Bahbreh or a Bahteh never pops a ball. It bounces balls away and makes the round harder (see Winning and losing).",
+        "The spikes slide from side to side and start each round at a different spot. How tall the tap area is can be changed in Settings (Auto, Small, Med, Large)."
+      ]
+    },
+    {
+      "title": "Crates and sheep",
+      "lines": [
+        "A ball that hits a crate opens it. A crate gives one of four things: 10 balls, 5 coins, a card, or a sheep.",
+        "At the start of a round a crate gives balls about 35% of the time, coins 35%, a sheep 24% and a card 6%.",
+        "Sheep get more likely as you get closer to winning: one catch from the win, a crate gives a sheep about 43% of the time and a card about 4%.",
+        "Balls from a crate count toward the win like any other ball.",
+        "An opened crate comes back after 10 seconds.",
+        "At most 3 sheep are out at once, and each one leaves after 25 seconds.",
+        "Tap a sheep to hear it baa."
+      ]
+    },
+    {
+      "title": "Points",
+      "lines": [
+        "Each ball caught is worth 10 points.",
+        "Streaks: catch balls no more than 1 second apart. From the 8th catch in a row each ball pays more: 2x from the 8th, 3x from the 12th, 4x from the 16th, 5x from the 20th. Streaks multiply balls only, not coins or cards.",
+        "Coins: a silver coin is worth 50 points and a gold coin 500 points. Each coin from a crate is a gold coin about 15% of the time (between 5% and 25%: more often when the round is going badly, less when it is going well).",
+        "A card caught in a round is worth its Power plus its Defense, from 825 to 2,000 points.",
+        "Time bonus, on a win only: 10 points for every second under 60 seconds. A win in 45 seconds adds 150 points; a win after 60 seconds adds none.",
+        "Your score for a round is balls plus coins plus cards plus the time bonus.",
+        "A lost round keeps the points it earned. Only the time bonus needs a win."
+      ]
+    },
+    {
+      "title": "Cards",
+      "lines": [
+        "There are 8 cards that drop in rounds: Challengers (Bahbreh, Armoured Bahbreh, King Laine) and Heroes (Giddy, Buster, Rex, Grampa, Tokin Junior).",
+        "When a crate gives a card, which one is drawn by rarity: Common (Bahbreh, Grampa, Tokin Junior): about 22% each; Uncommon (Armoured Bahbreh, Buster, Rex): about 9% each; Rare (King Laine, Giddy): about 4% each.",
+        "Common cards flip over the moment they are caught. Uncommon and Rare cards stay face down until the reveal at the end of the round.",
+        "Your cards are in CARDS on the home screen. Tap a card to look closer: swipe to turn it over, spread two fingers for full screen.",
+        "Series 1 Bouncy emote cards: 100 different cards, numbered #0001 to #0100, First Edition. They are coming soon: they show in CARDS as a preview and do not drop in rounds yet.",
+        "An emote card shows its card number (which card in the set) on the front. When copies are given out, each copy also has its own copy number, under the peel strip, never on the face.",
+        "Boost cards (Hot Streak, Magnet Hands, Spike Shield, Slow Spin, Coin Rush) are coming soon. For now they are pictures only: they have no effect in a round and do not drop.",
+        "The Originals (like Golden Giddy) are the rarest cards, made in tiny numbers. They are never in the usual crate draws and cannot be unlocked with points."
+      ]
+    },
+    {
+      "title": "Plinko bonus",
+      "lines": [
+        "After a finished round there is a 1 in 39 chance of a Plinko bonus round. It plays in the browser and in the store apps.",
+        "In the bonus round you drop balls down a Plinko board and see what they land on. Those prizes are only shown: they do not count.",
+        "Testers (players the team switches on) get Plinko after every counted round instead, and their prizes do count."
+      ]
+    },
+    {
+      "title": "Saving your scores",
+      "lines": [
+        "Without an account, your scores and cards stay on that phone only (\"This device only\" under the scores).",
+        "With an account (tap your picture at the top left), points and cards follow you to any device. Only rounds the points server has checked count.",
+        "Rounds played offline are sent when you are back online, and their points show once the server checks them.",
+        "A round counts only if it ends within 10 minutes."
+      ]
     }
   ]
 }
