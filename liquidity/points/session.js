@@ -185,6 +185,11 @@
       setBoards: function (on, name) { var b = { onLeaderboards: !!on }; if (name) b.name = name; return request('PATCH', '/v1/me', b).then(took); },
       setName: function (name) { return request('PATCH', '/v1/me', { name: name }).then(took); },
       linkCode: function () { return request('POST', '/v1/link/code', {}); },
+      // Any other engine call a page feature needs, signed in as this account, answered as { status, body } and never thrown
+      // (the points history drawer reads GET /v1/me/history through it, liquidity/points/points-history.js; Dec 30)
+      call: function (method, path, body) {
+        return request(method, path, body).then(function (b) { return { status: 200, body: b }; }, function (e) { return { status: e.status || 0, body: e.body || null }; });
+      },
       linkToken: function (forApp) { return request('POST', '/v1/link/token', { for: forApp }); },
       unlinkWallet: function (address) { return request('DELETE', '/v1/me/wallets/' + encodeURIComponent(address)).then(took); },
       setAwardWallet: function (address) {

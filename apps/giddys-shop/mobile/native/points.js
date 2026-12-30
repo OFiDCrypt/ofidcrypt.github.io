@@ -6,7 +6,7 @@
  * Signing in lives in the side panel (Madden, Dec 27: "leaderboard is not the primary place to sign in, unless you are a new
  * player"). The line above the panel (drawWho) says where this phone stands:
  *   no account on this phone    Sign in with email, which opens the side panel's sign-in
- *   signed in with an email     "Signed in as <name>" and Account, which opens the side panel (Madden, Dec 29: "The sign in with
+ *   signed in with an email     "Signed in as <name>", the points history clock (Dec 30) and Account, which opens the side panel (Madden, Dec 29: "The sign in with
  *                               email button on leaderboard should instead show signed in as [account] if the user is already
  *                               signed in from the account slider")
  *   a player with no email yet  nothing: the panel's own account card and the side panel's Save your progress cover it
@@ -57,6 +57,24 @@
     });
   }
 
+  // ---- points history (Madden, Dec 30: "move the points history to leaderboard/account and keep wallet on chain records") ----
+  // A round clock button beside "Signed in as" opens liquidity/points/points-history.js (the shared history drawer), read through
+  // this app's one session (session.call). The same button and drawer as the website's Leaderboard. Loaded on the first tap.
+  let history = null;
+  function historyButton() {
+    const b = doc.createElement('button');
+    b.type = 'button';
+    b.className = 'hist-btn';
+    b.title = 'Points history';
+    b.setAttribute('aria-label', 'Points history');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+    b.addEventListener('click', () => {
+      (history ? Promise.resolve(history) : import('/liquidity/points/points-history.js').then((m) => (history = m.createPointsHistory({ call: session.call }))))
+        .then((h) => h.open());
+    });
+    return b;
+  }
+
   // ---- the line above the panel: the way in, or who is signed in (states in the header note) ----
   // The website's Leaderboard shows the same "Signed in as" row (liquidity/points/site-board.js), in the same panel classes.
   const panelApi = () => root.LiquiditySidePanel || {};
@@ -75,18 +93,20 @@
       line.className = 'points-who-name';
       line.append('Signed in', named ? ' as ' : '');
       if (named) { const b = doc.createElement('b'); b.textContent = p.name; line.append(b); }
-      const kids = [line];
+      const end = doc.createElement('span');
+      end.className = 'points-who-end';
+      end.append(historyButton());
       if (panelApi().openAccount) {   // the side panel (Android for now): Account opens it on the account part
         const open = doc.createElement('button');
         open.type = 'button';
         open.className = 'lq-link';
         open.textContent = 'Account';
         open.addEventListener('click', () => panelApi().openAccount());
-        kids.push(open);
+        end.append(open);
       }
       const row = doc.createElement('div');
-      row.className = 'lq-card lq-row lq-between';
-      row.append(...kids);
+      row.className = 'lq-card lq-row lq-between points-who-row';
+      row.append(line, end);
       whoLine.replaceChildren(row);
       whoLine.hidden = false;
     } else if (!session.hasAccount() && panelApi().signIn) {
@@ -106,6 +126,7 @@
   // The account changed outside the panel (the side panel signed in, renamed, signed out or deleted): another account is mounted
   // afresh, the same account is asked again
   session.subscribe(() => {
+    if (history && !(session.hasAccount() && hasEmail(session.me()))) history.reset();   // signed out: the drawer forgets its rows
     drawWho();
     if (echo) return;
     if (who() !== shown) { panel.destroy(); mount(); } else panel.refresh();

@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/liquidity/points/liquidity-panel.css">
   <link rel="stylesheet" href="/liquidity/loading.css">
   <link rel="stylesheet" href="/native/points.css">   <!-- the leaderboard in the shapes of the other apps' points sheets -->
+  <link rel="stylesheet" href="/liquidity/history/history.css">   <!-- the points history drawer and its clock button (native/points.js) -->
   <style>
     .points-page #points, .points-page .note { max-width: 640px; }
     /* The page's heading sits where the Blinko tab's first section heading does (native/blinko.html .blinko-scroll
@@ -27,6 +28,10 @@
     .points-who .lq-row { min-height: 52px; padding: 0 8px 0 16px; border: 2px solid var(--line); border-radius: 16px; }   /* the tab's outlined shapes (points.css) */
     .points-who .lq-link { margin: 0; }
     .points-who-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Signed in: the points history clock and Account together on the right, 36 px round in the 52 px row (Dec 30) */
+    .points-who-row { gap: 12px; }
+    .points-who-end { display: inline-flex; align-items: center; gap: 12px; flex: none; }
+    .points-who-end .hist-btn { width: 36px; height: 36px; }
     .points-sign-in { display: block; width: 100%; }
     /* How points work (Dec 29): a text line under the heading's sentence that opens a short list in the tab's outlined card shape
        (points.css). Text, not a button, so nothing small sits under the panel's big buttons. */
