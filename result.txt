@@ -1,0 +1,15 @@
+viewer opened: true
+ok   320px viewer: {"text":"SWAP","x":180,"y":487} 
+ok   320px 2-first-question: {"left":16,"right":304,"bottom":518,"vw":320,"vh":760}
+ok   320px 3-swap-code: {"left":16,"right":304,"bottom":504,"vw":320,"vh":760}
+ok   320px 4-both-cards: {"left":16,"right":304,"bottom":595,"vw":320,"vh":760}
+ok   320px 5-waiting-for-yes: {"left":16,"right":304,"bottom":459,"vw":320,"vh":760}
+ok   320px 6-swapped: {"left":16,"right":304,"bottom":459,"vw":320,"vh":760}
+viewer opened: true
+ok   412px viewer: {"text":"SWAP","x":180,"y":582} 
+ok   412px 2-first-question: {"left":52,"right":360,"bottom":512,"vw":412,"vh":760}
+ok   412px 3-swap-code: {"left":52,"right":360,"bottom":500,"vw":412,"vh":760}
+ok   412px 4-both-cards: {"left":52,"right":360,"bottom":595,"vw":412,"vh":760}
+ok   412px 5-waiting-for-yes: {"left":52,"right":360,"bottom":456,"vw":412,"vh":760}
+ok   412px 6-swapped: {"left":52,"right":360,"bottom":456,"vw":412,"vh":760}
+bad 0
