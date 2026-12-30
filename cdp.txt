@@ -1,0 +1,6 @@
+cdp before {"url":"/shop.html","script":true,"hook":true,"sheet":false,"open":false,"locked":false,"wedges":0,"button":null,"result":null,"account":false}
+ok android: no account, nothing opened on app open
+FAIL cdp error fetch failed
+FAIL cdp error fetch failed
+FAIL cdp error fetch failed
+FAIL cdp error fetch failed
