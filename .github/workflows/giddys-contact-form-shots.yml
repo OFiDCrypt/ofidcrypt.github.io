@@ -1,0 +1,40 @@
+# Pictures of the giddys.ca home's Say hello form and the Merchant Services form after the style move (Madden, Dec 30).
+# Branch giddys-contact-form-shots only, never merged. redesign (before) vs giddys-contact-form (after).
+# Pictures go to branch giddys-contact-form-shots-<commit>-pics. Nothing is published or mailed (/api/more-info is stubbed).
+name: Giddy's contact form pictures
+on:
+  push:
+    branches: [giddys-contact-form-shots]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Two copies
+        run: for b in redesign giddys-contact-form; do git worktree add -q /tmp/t/$b origin/$b; done
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures at 320 and 412 px
+        run: |
+          (cd /tmp/t/redesign && python3 -m http.server 8161 >/dev/null 2>&1 &)
+          (cd /tmp/t/giddys-contact-form && python3 -m http.server 8162 >/dev/null 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node tests/shots/giddys-contact-form.js /tmp/shots http://localhost:8161 http://localhost:8162 | tee /tmp/shots/result.txt
+          echo "::notice title=pictures::$(grep -c '^ok' /tmp/shots/result.txt) ok; $(grep -c '^FAIL' /tmp/shots/result.txt) failed"
+      - name: Push the pictures
+        if: always()
+        run: |
+          B="giddys-contact-form-shots-${GITHUB_SHA::7}-pics"
+          mkdir -p /tmp/shots && cd /tmp/shots
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
