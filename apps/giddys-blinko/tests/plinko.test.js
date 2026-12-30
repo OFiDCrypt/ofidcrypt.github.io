@@ -143,3 +143,21 @@ test('145: balls bounce off each other and never pass through, still land in the
   assert.match(app, /const winTest = !counting && WIN\[qs\.get\('win'\)\]/, 'no win test in a counted round');
   assert.match(bonus, /const win = test && !counted && /, 'the game passes ?win only to a round that does not count');
 });
+
+test('146: a ball drops from wherever it was tapped above the pegs, as in Blinko, and still lands in its cup, corners included', () => {
+  const L = P.layout(12); let miss = 0, n = 0;
+  assert.ok(L.dropTop < L.dropY && L.dropBottom > L.dropY && L.dropBottom < L.pegs[0].y - L.pegR - L.ballR, 'the drop space runs from the top of the board to just above the pegs');
+  for (let c = 0; c < 13; c++) for (let s = 1; s <= 20; s++) {
+    const x = L.dropMin + ((s * 0.618034) % 1) * (L.dropMax - L.dropMin), y = L.dropTop + ((s * 0.414213) % 1) * (L.dropBottom - L.dropTop);
+    const sim = P.create({ rows: 12, seed: s * 37 + c }), b = sim.drop(x, c, y);
+    assert.ok(Math.abs(b.y - y) < 1e-9, 'it starts where it was tapped');
+    while (!b.cup && sim.t < 30) sim.step(); n++; if (!b.cup || b.cup.index !== c) miss++;
+  }
+  for (const [x, c] of [[L.dropMin, 12], [L.dropMax, 0]]) for (const y of [L.dropTop, L.dropBottom]) for (let s = 1; s <= 10; s++) {
+    const sim = P.create({ rows: 12, seed: s * 11 }), b = sim.drop(x, c, y); while (!b.cup && sim.t < 30) sim.step(); n++; if (!b.cup || b.cup.index !== c) miss++;
+  }
+  assert.equal(miss, 0, `${n} drops, from all over the space above the pegs, each in its own cup`);
+  assert.equal(P.create({ rows: 12, seed: 1 }).drop(100, 3, 9999).y, L.dropBottom, 'a tap lower down starts just above the pegs');
+  const app = fs.readFileSync(path.join(__dirname, '../plinko/js/app.js'), 'utf8');
+  assert.match(app, /const b = sim\.drop\(x, cup, y\);/);
+});
