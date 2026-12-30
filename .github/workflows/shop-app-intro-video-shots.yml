@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        copy: [intro, before]
+        copy: [intro]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
