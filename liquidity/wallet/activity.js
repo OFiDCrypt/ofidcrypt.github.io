@@ -121,7 +121,7 @@ export function createActivityList({ root, apiUrl, tokenLabel = (s) => s }) {
   }
   function pointsRow(it) {
     const row = el('div', 'trow act-row');
-    row.append(icon(it.cards && it.cards.length && !it.points ? 'card' : 'points'));
+    row.append(icon(it.kind === 'swap' ? 'swap' : it.cards && it.cards.length && !it.points ? 'card' : 'points'));   // a card swap gets the swap arrows
     const mid = el('div', 'act-mid');
     mid.append(el('h4', null, it.title));
     const bits = [whenText(it.at)];
