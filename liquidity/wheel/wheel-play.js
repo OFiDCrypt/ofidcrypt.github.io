@@ -9,6 +9,7 @@
        practice: () => Promise<answer>,         // optional: POST /v1/wheel/practice (guests); left out: no practice spins
        guest:    () => boolean,                 // optional: this visitor has no account sign-in
        onNeedAccount: (lead, auto) => {},       // optional: the host shows its sign-in (after a practice spin, auto is true)
+       onSignIn: () => {},                      // optional: guests see "Already have an account? Sign in" under the button
        onChange: (wheel, mode) => {},           // optional: after every change (the host's own odds line, steps, etc.)
        onSpun:   (answer) => {},                // optional: a real spin finished showing (refresh the host's points)
        buttonClass: 'btn btn-primary btn-lg',   // the host's main button
@@ -35,9 +36,11 @@
     host.classList.add('lqw-play');
     host.innerHTML = '<div class="lqw-stage"><div class="lqw-wheelbox"></div><div class="lqw-reelbox"><div class="lqw-reel"></div><span>Multiplier</span></div></div>' +
       '<div class="lqw-result" aria-live="polite"></div>' +
-      '<div class="lqw-actions"><button type="button" disabled></button><p class="lqw-hint"></p></div>';
+      '<div class="lqw-actions"><button type="button" disabled></button><p class="lqw-hint"></p>' +
+      (opts.onSignIn ? '<p class="lqw-hint lqw-have" hidden>Already have an account? <button type="button" class="lqw-link">Sign in</button></p>' : '') + '</div>';
     var stage = host.querySelector('.lqw-stage'), result = host.querySelector('.lqw-result');
-    var go = host.querySelector('.lqw-actions button'), hint = host.querySelector('.lqw-hint');
+    var go = host.querySelector('.lqw-actions button'), hint = host.querySelector('.lqw-hint'), have = host.querySelector('.lqw-have');
+    if (have) have.querySelector('button').addEventListener('click', function () { opts.onSignIn(); });
     go.className = opts.buttonClass || 'btn btn-primary btn-lg';
 
     // ---- what it says (the site's info style: a short bold line, then plain text) ----
@@ -65,6 +68,7 @@
     function render() {
       var m = mode();
       go.disabled = busy || m === 'loading' || m === 'off' || m === 'spun';
+      if (have) have.hidden = m !== 'guest';   // the sign-in line: guests only
       if (wheel) wheel.enable(!go.disabled);
       if (m === 'loading') { go.textContent = 'Loading the wheel\u2026'; hint.textContent = ''; }
       else if (m === 'off') { go.textContent = 'The wheel is resting'; hint.textContent = 'Check back soon.'; }

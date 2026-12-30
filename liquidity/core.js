@@ -345,16 +345,8 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
   });
 }
 
-// Giddy's Daily Wheel offer on every giddys.ca page, for signed-in accounts only (liquidity/wheel/daily-site.js; Madden, Dec 29).
-// A guest's page loads nothing more. giddys.ca/wheel hosts the wheel itself, so it never offers. Signed in: section 6.
-window.LiquidityWhenSignedIn(() => {
-  if (!/^\/wheel(\.html)?\/?$/.test(location.pathname) && !document.querySelector('script[src*="liquidity/wheel/daily-site.js"]')) {
-    const s = document.createElement("script");
-    s.src = "/liquidity/wheel/daily-site.js?v=2026-12-29w";
-    s.defer = true;
-    document.head.appendChild(s);
-  }
-});
+// The Daily Wheel pop-up (liquidity/wheel/daily-site.js) is no longer loaded: the bell below replaces it on the website
+// (Madden, Dec 30: "Bell on the website", then "Do both"). To bring the pop-up back, restore its loader block from git history.
 
 // The bell (liquidity/notify/site-bell.js; Madden, Dec 30: "Bell on the website"): for a browser signed in with an email, on every
 // page. A guest's page loads nothing more. Signed in: section 6 (the one check, Dec 30).

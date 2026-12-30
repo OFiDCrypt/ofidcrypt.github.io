@@ -26,9 +26,15 @@
       --lq-accent: var(--brand); --lq-line: var(--line); --lq-font: var(--font); }
     .lb-signin { margin-bottom: 14px; --lq-bg: transparent; padding: 0; }   /* just its card, above the panel */
     .lb-signin:empty { display: none; }
-    /* Signed in: the name, then the points history clock and Sign out together on the right (site-board.js) */
-    .lb-signed { gap: 12px; }
-    .lb-signed-end { display: inline-flex; align-items: center; gap: 14px; flex: none; }
+    /* "Signed in as <name>" with Sign out (site-board.js): one line, the name cut short if it must be, Sign out at the right edge on
+       the same line (Madden, Dec 30: "Allign the sign out button properly horizontal and right aligned"). The panel's .lq-link is
+       centred with a top margin (margin: 8px auto 0, for links under buttons), which here put it lower and left of the edge, most
+       visibly in iPhone Safari. Its text ends at the card's padding, as the name starts at it; the tap area stays 44 px tall.
+       The points history clock (Dec 30) sits just before Sign out: both in one group on the right (.lb-signed-end). */
+    .lb-signin .lq-between { min-height: 56px; padding-block: 6px; gap: 12px; }
+    .lb-signin .lq-between > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-signin .lq-between .lq-link { flex: none; margin: 0; min-height: 44px; padding: 0 0 0 12px; line-height: 44px; }
+    .lb-signed-end { display: inline-flex; align-items: center; gap: 2px; flex: none; }
     .lb-signed .hist-btn { width: 36px; height: 36px; }
     .lb-signin form { display: grid; gap: 10px; }
     .lb-signin-art { margin: 2px 0 4px; border-radius: 14px; overflow: hidden; aspect-ratio: 3 / 2; background: var(--surface); }

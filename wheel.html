@@ -17,27 +17,31 @@
   <link rel="stylesheet" href="/liquidity/wheel/wheel.css">
   <style>
     /* Daily Wheel page only. Phones: one column, the reel beside the wheel. Desktop: wheel and reel on the left, how it works on the right. */
-    .wh { width: min(560px, 100% - 2 * var(--gutter)); margin-inline: auto; padding-block: 26px 34px; display: grid; gap: 26px; }
+    .wh { --wh-gap: 26px; width: min(560px, 100% - 2 * var(--gutter)); margin-inline: auto; padding-block: 26px 34px; display: grid; gap: var(--wh-gap); }
     .wh-hero { text-align: center; display: grid; gap: 8px; justify-items: center; }
     .wh-hero h1 { font-size: clamp(32px, 7vw, 50px); }
     .wh-hero p { color: var(--ink-soft); max-width: 440px; }
     .wh-signin, .wh-info { --lq-bg: transparent; --lq-card: var(--surface); --lq-fg: var(--ink); --lq-muted: var(--ink-muted); --lq-accent: var(--brand); --lq-line: var(--line); --lq-font: var(--font); }
-    .wh-signin { padding: 0; scroll-margin: 90px 0; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .32s ease, opacity .32s ease; }
+    /* Both cards in the same panel frame (no panel padding), so their edges line up; their headings share one look (Madden, Dec 30) */
+    .wh-signin, .wh-info { padding: 0; }
+    .wh .lq-card > h2, .wh .lq-card > h3 { margin: 0 0 12px; font-size: 17px; font-weight: 700; letter-spacing: 0; color: var(--ink); }
+    /* The sign-in card takes no room, and no gap, until it opens; open and close mirror each other */
+    .wh-signin { scroll-margin: 90px 0; display: grid; grid-template-rows: 0fr; opacity: 0; margin-bottom: calc(-1 * var(--wh-gap)); transition: grid-template-rows .32s ease, opacity .32s ease, margin-bottom .32s ease; }
     .wh-signin > * { overflow: hidden; }
-    .wh-signin.is-open { grid-template-rows: 1fr; opacity: 1; }
+    .wh-signin.is-open { grid-template-rows: 1fr; opacity: 1; margin-bottom: 0; }
     .wh-signin form, .wh-signin .lq-card { display: grid; gap: 10px; }
     .wh-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
     .wh-steps li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; color: var(--ink-soft); font-size: 15px; }
     .wh-steps b { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-strong); border: 1px solid var(--line); color: var(--ink); font-size: 14px; }
     .wh-steps li.is-on b { background: var(--brand); border-color: transparent; color: #fff; }
-    .wh-steps strong { display: block; color: var(--ink); }
+    .wh-steps strong { display: flex; align-items: center; min-height: 30px; color: var(--ink); }   /* the title centred on its number */
     .wh-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
     .wh-facts div { background: var(--surface-strong); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
     .wh-facts span { display: block; color: var(--ink-muted); font-size: 13px; }
     .wh-facts b { font: 900 22px/1.2 ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", var(--font); }
     .wh-odds { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 13px; line-height: 1.5; }
     @media (min-width: 900px) {
-      .wh { width: min(1080px, 100% - 48px); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px 48px; padding-block: 44px; align-items: start; }
+      .wh { --wh-gap: 24px; width: min(1080px, 100% - 48px); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--wh-gap) 48px; padding-block: 44px; align-items: start; }
       .wh-hero { text-align: left; justify-items: start; }
       .wh-game { max-width: 520px; }
       .wh-play { grid-row: 1 / span 3; }
