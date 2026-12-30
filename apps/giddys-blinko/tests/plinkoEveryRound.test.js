@@ -87,7 +87,7 @@ test('wiring: full screen board, the engine\'s cups and prizes, card reveals, th
 
 test('the world builder button: a fifth circle under the trophy, same size and step, lit by the builder switch, web only', () => {
   const bar = read('src/view/menuTopBar.js'), scene = read('src/scenes/gameScene.js'), ui = read('src/view/ui.js');
-  assert.match(bar, /this\.builder = onBuilder \? new GB\.IconButton\(scene, \{ x, y: y \+ step \* 4, icon: 'ui\/icon-crane', onClick: onBuilder \}\) : null;/);
+  assert.match(bar, /this\.builder = onBuilder \? new GB\.IconButton\(scene, \{ x, y: y \+ step \* 4, icon: 'ui\/icon-crane', onClick: onBuilder, onRelease: true \}\) : null;/, 'the crane opens on release (iPhone, Dec 30)');
   assert.match(bar, /o\.setAlpha\(on \? 1 : 0\.42\)/);
   assert.match(ui, /generateTexture\('ui\/icon-crane', 96, 96\)/);
   assert.match(scene, /onBuilder: this\.builderLink\(\) \? \(\) => this\.openBuilder\(\) : null/);
