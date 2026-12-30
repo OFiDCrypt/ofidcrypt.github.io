@@ -26,7 +26,7 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
   const $ = (id) => root.querySelector(`#${id}`);
   const el = {
     net: $('sendNet'), steps: { form: $('sendForm'), check: $('sendCheck'), done: $('sendDone') },
-    token: $('sendToken'), logo: $('sendLogo'), have: $('sendHave'), to: $('sendTo'), paste: $('sendPaste'),
+    token: $('sendToken'), logo: $('sendLogo'), have: $('sendHave'), haveLabel: $('sendHaveLabel'), to: $('sendTo'), paste: $('sendPaste'),
     amount: $('sendAmount'), max: $('sendMax'), worth: $('sendWorth'), msg: $('sendMsg'), review: $('sendReview'),
     cLogo: $('sendCheckLogo'), cAmount: $('sendCheckAmount'), cWorth: $('sendCheckWorth'), cTo: $('sendCheckTo'),
     cFee: $('sendCheckFee'), cAccountRow: $('sendCheckAccountRow'), cAccount: $('sendCheckAccount'),
@@ -72,8 +72,10 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     return frac ? `${m[1]}.${frac}` : m[1];
   };
 
-  /** The balance line above the token's name (wallet.html .send-top): a balance too long for it scrolls sideways (ticker.js) */
+  /** The balance at the right of the name's line, its You have label above it (wallet.html .send-have): a balance too long for
+      its room scrolls sideways (ticker.js) */
   function showHave(text) {
+    if (el.haveLabel) el.haveLabel.hidden = !text;
     el.have.replaceChildren(Object.assign(document.createElement('span'), { textContent: text }));
     tick(el.have);
   }
@@ -99,8 +101,8 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
       const bal = await readBalance({ web3, connection, owner, token: token() });
       if (sym !== state.sym) return;   // the token changed while this was read
       state.balance = bal;
-      // Up to 6 decimals, cut and never rounded up (Dec 30); on the line above the name, scrolling when too long; Max sends it all
-      showHave(`You have ${shortAmount(fromRaw(bal, token().decimals))}`);
+      // Up to 6 decimals, cut and never rounded up (Dec 30), under its You have label, scrolling when too long; Max sends it all
+      showHave(shortAmount(fromRaw(bal, token().decimals)));
     } catch {
       showHave('');
     }
