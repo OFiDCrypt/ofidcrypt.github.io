@@ -651,7 +651,8 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 /* The token tile: "TOKEN" over the name, the coin centred on the name's line (it reaches up beside TOKEN and down beside the
    balance without making that line taller), then the balance alone on the bottom line, right-aligned, with room to run left
    under the name, and its You have label just above it at the right of the name's line (Madden, Dec 30: "raise the ticker
-   only to be center with the icon so the number of tokens ... could grow all the way under it"). Label and balance take the
+   only to be center with the icon so the number of tokens ... could grow all the way under it"; then "the ticker sits on the
+   same line horizontally as 'you have'": the name and its label share a baseline). Label and balance take the
    Send sheet's Worth about style (13px, muted; "Use the same text style as worth about") and keep --lean-in clear of the
    leaning edge; the label sits higher, where the 8deg lean reaches about 2px further out, so it steps 2px right with the
    slant. A balance too long even for the whole bottom line scrolls sideways like the swap tiles' names (liquidity/ticker.js).
@@ -660,9 +661,9 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .send-token > img { grid-column: 1; grid-row: 2; align-self: center; margin-block: -9px; }   /* 44px coin on the 26px name line */
 .send-token > span { display: contents; }
 .send-token small { grid-column: 2; grid-row: 1; align-self: end; }
-.send-token select { grid-column: 2; grid-row: 2; padding-right: 0; }   /* no arrow here, so no room kept for one (the name shows whole at 320 px) */
+.send-token select { grid-column: 2; grid-row: 2; align-self: last baseline; padding-right: 0; }   /* no arrow here, so no room kept for one (the name shows whole at 320 px) */
 .send-token > span.send-have { font-size: 13px; line-height: 1.3; color: var(--ink-muted); }
-.send-have i { grid-column: 3; grid-row: 2; justify-self: end; align-self: end; margin-right: calc(var(--lean-in) - 2px); font-style: normal; }
+.send-have i { grid-column: 3; grid-row: 2; justify-self: end; align-self: last baseline; margin-right: calc(var(--lean-in) - 2px); font-style: normal; }
 .send-have em { grid-column: 2 / span 2; grid-row: 3; justify-self: end; min-width: 0; max-width: calc(100% - var(--lean-in)); margin-right: var(--lean-in); font-style: normal; font-variant-numeric: tabular-nums; }
 @media (max-width: 359px) { .send-token { column-gap: 6px; } .send-token > span.send-have { font-size: 12px; } }
 #sendTo { font-size: 14px; letter-spacing: 0; text-overflow: ellipsis; }
