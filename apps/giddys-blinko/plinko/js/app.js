@@ -3,6 +3,14 @@
  * Nothing is counted or sent anywhere. Tap anywhere across the top to drop (build 113). The cup is picked from the round's seed by the
  * table's odds and the ball is guided there with lively bounces. The odds and prize shares can be tuned on the page (saved on this device
  * only), and "Drop 1,000 test balls" shows where balls land against the table's odds.
+ *
+ * Bonus mode (?bonus=1, opened by the game, src/plinkoBonus.js), since Dec 29 (Madden: "make Plinko full screen"):
+ *  - full screen: the board is as big as the screen allows and the background fills the rest; no header, side panel or bar (the balls
+ *    left are drawn under the title instead)
+ *  - counted (?counted=1): the game hands over the points engine's three drops ({ plan }); each ball is guided to its drop's cup and pays
+ *    that drop's prize. A card won is sent up to the game ({ card }), which plays the gift reveal while the board holds still ({ pause }).
+ *    No plan (no connection, switched off): the round plays from its seed, as the uncounted bonus round.
+ *  - the end: a variation of the game's results panel (view/banner.js): COINS, POINTS, CARDS and the total, with Continue.
  */
 (function () {
   'use strict';
@@ -50,6 +58,17 @@
   if (bonus && /^\d+$/.test(qs.get('seed') || '')) seed = (+qs.get('seed') & 0x7fffffff) || 1;
   if (bonus && document.documentElement) document.documentElement.classList.add('pk-bonus');
   let told = false;
+  const counting = bonus && qs.get('counted') === '1';
+  let plan = null, waiting = counting, paused = false;   // plan: the engine's drops; waiting: a counted round before they arrive; paused: a card's reveal is up
+  const up = msg => { if (globalThis.parent && globalThis.parent !== globalThis) globalThis.parent.postMessage(Object.assign({ type: 'blinko-plinko' }, msg), '*'); };
+  if (bonus) {
+    addEventListener('message', e => {
+      if (e.source !== globalThis.parent || !e.data || e.data.type !== 'blinko-plinko') return;
+      if (e.data.final) { plan = e.data.plan && Array.isArray(e.data.plan.drops) && e.data.plan.drops.length ? e.data.plan : null; waiting = false; if (plan) { round.left = plan.drops.length; renderBalls(); } }
+      if (typeof e.data.pause === 'boolean') paused = e.data.pause;
+    });
+    up({ ready: true });
+  }
   function newRound() {
     oddsLines = null;
     sim = P.create({ rows: table.rows, seed: seed++ });
@@ -59,14 +78,29 @@
 
   // ---------- drawing ----------
   const canvas = $('board'), ctx = canvas.getContext('2d');
-  let scale = 1;
+  let scale = 1, offX = 0, offY = 0, dprNow = 1;   // the board's scale and where it sits on the canvas (full screen: centred, the background fills round it)
   function resize() {
-    const dpr = Math.min(globalThis.devicePixelRatio || 1, 3), cssW = canvas.clientWidth || 360;
-    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssW * H / W * dpr); scale = canvas.width / W;
+    const dpr = dprNow = Math.min(globalThis.devicePixelRatio || 1, 3), cssW = canvas.clientWidth || 360;
+    if (!bonus) { canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssW * H / W * dpr); scale = canvas.width / W; offX = offY = 0; return; }
+    const cssH = canvas.clientHeight || cssW * H / W;
+    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    scale = Math.min(canvas.width / W, canvas.height / H);          // the whole board always shows, as big as the screen allows
+    offX = (canvas.width - W * scale) / 2; offY = (canvas.height - H * scale) / 2;
+  }
+  /** The background picture over the whole canvas (full screen), cropped to fill like CSS cover. */
+  function paintBackdrop() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#12061f'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const a = alpha('bg');
+    if (a) {
+      const k = Math.max(canvas.width / W, canvas.height / H), w = W * k, h = H * k;
+      ctx.save(); ctx.globalAlpha = a; ctx.drawImage(pics.bg.el, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h); ctx.restore();
+    }
+    ctx.fillStyle = 'rgba(18, 6, 31, 0.45)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 
   function frame(now) {
-    for (let i = 0; i < 3; i++) sim.step();   // 3 physics steps a frame (118: slower, his ask), so a drop takes a little over 3 seconds
+    if (!paused) for (let i = 0; i < 3; i++) sim.step();   // 3 physics steps a frame (118: slower, his ask), so a drop takes a little over 3 seconds; held still under a card's reveal
     sim.balls.forEach(b => { if (b.cup && !b.paid) pay(b); });
     paint(now);
     canvas.classList.add('pk-ready');
@@ -75,14 +109,19 @@
 
   function paint(now) {
     const L = sim.L;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.fillStyle = '#12061f'; ctx.fillRect(0, 0, W, H);
-    draw('bg', W / 2, H / 2, W, H);
-    ctx.fillStyle = 'rgba(18, 6, 31, 0.45)'; ctx.fillRect(0, 0, W, H);
+    if (bonus) { paintBackdrop(); ctx.setTransform(scale, 0, 0, scale, offX, offY); }
+    else {
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.fillStyle = '#12061f'; ctx.fillRect(0, 0, W, H);
+      draw('bg', W / 2, H / 2, W, H);
+      ctx.fillStyle = 'rgba(18, 6, 31, 0.45)'; ctx.fillRect(0, 0, W, H);
+    }
     // title
     draw('logo', W / 2, 46, 150, 62);
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffe0f5'; ctx.font = '800 24px Inter, system-ui, sans-serif'; ctx.fillText('BONUS ROUND', W / 2, 104);
-    ctx.fillStyle = '#ffc2ec'; ctx.font = '500 12px Inter, system-ui, sans-serif'; ctx.fillText(round.left ? 'Tap to drop your ball' : 'Round over', W / 2, 122);
+    ctx.fillStyle = '#ffc2ec'; ctx.font = '500 12px Inter, system-ui, sans-serif';
+    ctx.fillText(waiting ? 'Getting your prizes ready\u2026' : round.left ? 'Tap to drop your ball' : 'Round over', W / 2, 122);
+    if (bonus) paintBallsLeft();
     // drop zone
     const g = ctx.createLinearGradient(0, 0, W, 0);
     g.addColorStop(0, `rgba(255,128,213,${round.left ? 0.3 : 0.08})`); g.addColorStop(0.5, `rgba(255,128,213,${round.left ? 0.75 : 0.2})`); g.addColorStop(1, `rgba(255,128,213,${round.left ? 0.3 : 0.08})`);
@@ -105,6 +144,9 @@
       ctx.strokeStyle = t.color; ctx.globalAlpha = empty ? 0.45 : 1; ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = 1;
       const cx = x0 + w / 2;
       if (tier === 'rare' || tier === 'good') draw('chest', cx, L.cupTop + 40, 20, 16);
+      // what the cup can pay, as coins (Madden, Dec 29: "the silver coins and the gold coins too"): gold in a rare cup, silver in good and 10 cups
+      const coin = tier === 'rare' ? 'gold' : tier === 'good' || tier === 'small' ? 'silver' : null;
+      if (coin) draw(coin, cx, L.cupTop + (tier === 'small' ? 66 : 88), 13, 13);
       ctx.fillStyle = empty ? '#968caa' : '#fff0fa'; ctx.font = `700 ${empty ? 13 : tier === 'small' ? 12 : 8.5}px Inter, system-ui, sans-serif`;
       ctx.fillText(t.label, cx, L.cupTop + (tier === 'small' ? 44 : 70));
     });
@@ -154,7 +196,7 @@
       ctx.fillText(text, W / 2, y);
     };
     oddsLines.forEach((t, i) => line(t, y0 + 13 * i));
-    line('Test round: nothing is counted', y0 + 26, 8);
+    line(plan ? 'Prizes count: points, coins and cards go to your account' : 'Test round: nothing is counted', y0 + 26, 8);
     ctx.restore();
   }
 
@@ -164,24 +206,94 @@
 
   // ---------- dropping and prizes ----------
   canvas.addEventListener('pointerdown', e => {
-    if (!round.left) return;
-    const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+    if (!round.left || waiting || paused || scoreShown) return;
+    const r = canvas.getBoundingClientRect(), k = canvas.width / r.width;   // screen px to canvas px, then to board units
+    const x = ((e.clientX - r.left) * k - offX) / scale, y = ((e.clientY - r.top) * k - offY) / scale;
     if (y > sim.L.pegs[0].y - 8) return;   // drops start above the pegs
-    round.left--; sim.drop(x, T.pickCup(table, round.cupRand())); renderBalls();
+    const n = (plan ? plan.drops.length : table.ballsPerRound) - round.left;   // which ball this is (0, 1, 2)
+    const cup = plan ? plan.drops[n].cup : T.pickCup(table, round.cupRand());   // counted: the engine's cup for this ball
+    round.left--; const b = sim.drop(x, cup); b.n = n; renderBalls();
   });
 
   function pay(b) {
     b.paid = true; b.paidAt = performance.now();
-    const tier = table.cups[b.cup.index], picked = T.pick(table, tier, round.prizeRand());
-    const prize = picked && picked.id === 'card' ? (cardPrize(round.prizeRand()) || picked) : picked;
+    const drop = plan && plan.drops[b.n];
+    let tier, prize;
+    if (drop) {   // counted: the engine's prize for this ball (the ball was guided to its cup)
+      tier = drop.tier; prize = enginePrize(drop);
+      if (drop.card) up({ card: { id: drop.card.id, copy: drop.card.copy }, ball: drop.ball });   // the game plays the gift reveal by rarity
+    } else {
+      tier = table.cups[b.cup.index];
+      const picked = T.pick(table, tier, round.prizeRand());
+      prize = picked && picked.id === 'card' ? (cardPrize(round.prizeRand()) || picked) : picked;
+    }
     const t = table.tiers[tier];
-    round.won.push({ cup: b.cup.index + 1, tier, prize });
+    round.won.push({ cup: b.cup.index + 1, tier, prize, drop: drop || null });
     toast = { t0: performance.now(), text: prize ? prize.name : 'So close!', icon: prize && prize.icon, color: t.color };
     renderWon();
     if (!round.left && sim.balls.every(x => x.paid)) {
       if (!bonus) $('again').hidden = false;
-      else if (!told && globalThis.parent && globalThis.parent !== globalThis) { told = true; globalThis.parent.postMessage({ type: 'blinko-plinko', done: true }, '*'); }
+      else if (!told) { told = true; up({ done: true }); setTimeout(showScore, 1900); }   // the last prize line shows first, then the results
     }
+  }
+
+  /** A counted drop's prize as the board shows it: the engine's card (its picture from the game's files), else the table's own icon. */
+  function enginePrize(d) {
+    if (d.card) {
+      const K = globalThis.GBlinko, kinds = K && K.CONFIG ? [].concat(K.CONFIG.card.kinds || [], K.CONFIG.card.walletKinds || []) : [];
+      const kind = kinds.find(k => k.id === d.card.id), full = kind && (K.sharedImages || {})[kind.slot], key = 'card:' + d.card.id;
+      if (full) loadPic(key, '../' + full.replace(/^assets\/cards\//, 'assets/cards/small/'));
+      const rar = d.card.rarity ? ` (${d.card.rarity[0].toUpperCase() + d.card.rarity.slice(1)})` : '';
+      return { id: 'card', name: `${d.card.name}${rar}`, icon: full ? key : 'card', card: d.card };
+    }
+    const own = [].concat(...Object.values(table.prizes)).find(p => p.id === d.prize.id);
+    return { id: d.prize.id, name: d.prize.id === 'powerup' ? 'Power-up card (not counted yet)' : d.prize.name, icon: own ? own.icon : null };
+  }
+
+  // The balls left, drawn under the title (full screen has no bar under the board)
+  function paintBallsLeft() {
+    const total = plan ? plan.drops.length : table.ballsPerRound, y = 142;
+    for (let i = 0; i < total; i++) {
+      const x = W / 2 + (i - (total - 1) / 2) * 22;
+      ctx.save(); ctx.globalAlpha *= i < round.left ? 1 : 0.22; draw('ball', x, y, 14, 14); ctx.restore();
+    }
+  }
+
+  // ---------- the end of a bonus round: a variation of the game's results panel (view/banner.js) ----------
+  // Same parts as the round's results: a dark rounded panel with a gold edge, one heading per kind (COINS, POINTS, CARDS), an icon in
+  // front of each row and the total underneath, then Continue. Values: the engine's for a counted round, else the coin values for show.
+  const SHOW_VALUE = { gold: 500, silver1: 50, silver2: 100, points10: 10 };
+  let scoreShown = false;
+  function showScore() {
+    if (scoreShown) return;
+    scoreShown = true;
+    const rows = { gold: 0, silver: 0, points: 0 }, value = { gold: 0, silver: 0, points: 0 }, cards = [];
+    let total = 0;
+    round.won.forEach(w => {
+      const id = w.prize && w.prize.id, pts = w.drop ? (w.drop.points || 0) : (SHOW_VALUE[id] || 0);
+      if (id === 'gold') { rows.gold += 1; value.gold += pts; }
+      else if (id === 'silver1' || id === 'silver2') { rows.silver += id === 'silver2' ? 2 : 1; value.silver += pts; }
+      else if (id === 'points10') { rows.points += 1; value.points += pts; }
+      else if (id === 'card') cards.push({ prize: w.prize, pts });
+      total += pts;
+    });
+    const row = (icon, label, v) => `<div class="pk-s-row">${icon ? `<img src="${ART[icon]}" alt="">` : '<span class="pk-s-dot"></span>'}<span>${esc(label)}</span><b>${v ? '+' + v.toLocaleString('en-US') : ''}</b></div>`;
+    const coinRows = [rows.gold && row('gold', `Gold coin${rows.gold > 1 ? 's' : ''} \u00d7 ${rows.gold}`, value.gold), rows.silver && row('silver', `Silver coin${rows.silver > 1 ? 's' : ''} \u00d7 ${rows.silver}`, value.silver)].filter(Boolean);
+    const cardThumbs = cards.map(c => { const k = c.prize.card || {}, pic = pics[c.prize.icon]; return `<figure class="pk-s-card"><img src="${pic ? pic.el.src : ART.card}" alt=""><figcaption>${esc(k.name || c.prize.name)}${k.copy ? `<small>No. ${k.copy}</small>` : ''}</figcaption></figure>`; }).join('');
+    const counted = !!plan, capped = counted && plan.points && plan.points.overDailyCap;
+    const note = !counted ? 'Test round: nothing is counted' : capped ? 'Today\u2019s points limit is reached: your cards still count' : 'Added to your points';
+    const box = document.createElement('div');
+    box.className = 'pk-score'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Bonus round results');
+    box.innerHTML = `<div class="pk-s-panel"><h2>Bonus round</h2>`
+      + (coinRows.length ? `<h3>COINS</h3>${coinRows.join('')}` : '')
+      + (rows.points ? `<h3>POINTS</h3>${row(null, `10 points \u00d7 ${rows.points}`, value.points)}` : '')
+      + (cards.length ? `<h3>CARDS<span>${cards.reduce((n, c) => n + c.pts, 0) ? '+' + cards.reduce((n, c) => n + c.pts, 0).toLocaleString('en-US') : ''}</span></h3><div class="pk-s-cards">${cardThumbs}</div>` : '')
+      + (!coinRows.length && !rows.points && !cards.length ? '<p class="pk-s-none">So close! No prizes this time.</p>' : '')
+      + `<div class="pk-s-total"><span>Total</span><b>${(counted ? (plan.points.paid != null ? plan.points.paid : total) : total).toLocaleString('en-US')} pts</b></div>`
+      + `<p class="pk-s-note">${esc(note)}</p></div><button class="pk-btn pk-primary pk-s-go" type="button">Continue</button>`;
+    document.body.appendChild(box);
+    requestAnimationFrame(() => box.classList.add('pk-in'));
+    box.querySelector('.pk-s-go').addEventListener('click', () => up({ close: true }));
   }
 
   function renderBalls() { $('balls').textContent = round.left ? `${round.left} ball${round.left === 1 ? '' : 's'} left` : 'No balls left'; }

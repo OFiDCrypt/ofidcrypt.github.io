@@ -10,13 +10,21 @@ A separate page for laying out levels: `apps/giddys-blinko/builder/index.html`. 
 - **Test play** runs the level in the real game as a practice round, with nothing counted. It works even when a rule fails, after a warning, to see how it plays.
 - **Save and open** on this device, **export and import** a file in the same shape as level 1 plus its theme, **undo**, **mirror** left to right, start from **level 1** or **empty**.
 
+## Submit for review (Dec 29)
+
+- A full-width **Submit for review** button under the tool row opens a small form in place (`js/submit.js`): which saved level is on the board, a short description, a difficulty from 1 to 10 and an optional email for a reply. The player's ID is sent for them.
+- It only sends a **saved** level: when the board has unsaved changes it asks to Save, or to Open the saved level they mean, and a confirm names the level ("Submit Sky ladder?") before anything goes.
+- The points engine keeps a frozen copy (`POST /v1/levels/submissions`, the engine's `src/levelSubmissions.js`). Who may send is the admin panel's World builder switch (testers today); 3 a day.
+- Signing in: the builder starts its own engine session with the game's saved player key on this browser (`POST /v1/auth/player-key`). It never writes the game's storage or uses its refresh token, so a game open in another tab stays signed in.
+- Reviewing: admin.giddys.ca/levels opens a level here as `builder/#review=<base64url JSON>` (`js/review.js`). The board shows it as sent, a line says it's a review, and the reviewer's own draft is left alone.
+
 ## Not in this build (each needs a game rules update in src/sim/ first, which changes replays)
 
 Spinner sizes (S, L, XL), alternating spinners, varying spikes, a fixed angle for a stationary spinner (today it is random each round), building blocks, ball looping and the Plinko bonus round.
 
 ## How it is put together
 
-- `js/loader.js` reads the script list from `../index.html` and loads the game's files in that order (so it never goes stale), then `js/kit.js`, `js/rules.js` and `js/app.js`.
+- `js/loader.js` reads the script list from `../index.html` and loads the game's files in that order (so it never goes stale), then `js/kit.js`, `js/rules.js`, `js/app.js`, `js/review.js` and `js/submit.js`.
 - `js/kit.js`: the looks on offer, and a helper that turns a theme choice into a theme object the game already understands.
 - `js/rules.js`: the placement rules; also used by `tests/builder.test.js`.
 - `assets/`: the kit's pictures (WebP). Bar and spike pictures are drawn at 4 art pixels per game pixel (`CONFIG.art.objectArtScale`).

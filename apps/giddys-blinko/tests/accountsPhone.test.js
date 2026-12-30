@@ -221,3 +221,46 @@ test('#signin=: a guest signs in to the code\'s account; a Blinko with its own p
   try { const offd = make(); assert.equal(await offd.api.signInFromAddress('AB12CD'), null); }
   finally { GB.CONFIG.links.signInHash = true; }
 });
+
+// Dec 29 (Madden: "Start on all four", a tester with both apps): Giddy's Shop's Play Blinko opens Blinko with
+// #signin=<code>&from=giddys-shop&acct=<the shop's player id>. The words name the shop; a Blinko already on that account stays quiet and
+// leaves the code unused; the "already has its own points" note shows once per account on this phone.
+test('#signin= from Giddy\'s Shop: its name in the words, quiet when already on that account, the kept note once', async () => {
+  const kept = fakeLocal(), was = globalThis.localStorage;
+  globalThis.localStorage = kept;
+  try {
+    const fresh = make();
+    let r = await fresh.api.signInFromAddress('ZZ99ZZ', { from: 'giddys-shop', acct: 'plX' }); await settle();
+    assert.equal(r.ok, false);
+    assert.equal(fresh.ui.shown.pop().body, 'That sign-in link has expired. Open Blinko from Giddy\u2019s Shop again.');
+
+    const E = fakeEngine(), own = make({ E });
+    own.host.options.onAction('sign-in', { provider: 'new' }); await settle();
+    const id = own.api.me().profile.id, shownBefore = own.ui.shown.length;
+    r = await own.api.signInFromAddress('AB12CD', { from: 'giddys-shop', acct: id }); await settle();
+    assert.equal(r.reason, 'already');
+    assert.equal(own.ui.shown.length, shownBefore, 'nothing said');
+    assert.ok(!E.calls.some(c => c.route === 'POST /v1/link/redeem'), 'the code is left unused');
+
+    Object.values(E.players)[0].points = 500; await own.api.refreshMe();
+    r = await own.api.signInFromAddress('AB12CD', { from: 'giddys-shop', acct: 'plOther' }); await settle();
+    assert.equal(r.reason, 'has_progress');
+    assert.equal(own.ui.shown.pop().body, 'This Blinko already has its own points, so it stays on its account. To use your Giddy\u2019s Shop account here, use Link apps.');
+    const n = own.ui.shown.length;
+    r = await own.api.signInFromAddress('AB12CD', { from: 'giddys-shop', acct: 'plOther' }); await settle();
+    assert.equal(r.reason, 'has_progress');
+    assert.equal(own.ui.shown.length, n, 'the note shows once per account on this phone');
+  } finally { if (was === undefined) delete globalThis.localStorage; else globalThis.localStorage = was; }
+});
+
+test('&from= and &acct= are taken out of the address with the code; broken ones are dropped', () => {
+  const u = new URL('https://blinko.giddys.ca/#signin=AB12CD&from=giddys-shop&acct=pl_9x&x=1');
+  const win = { location: { get hash() { return u.hash; }, get pathname() { return u.pathname; }, get search() { return u.search; } }, history: { state: null, replaceState: (s, t, url) => { u.hash = new URL(url, u.origin).hash; } } };
+  assert.deepEqual(GB.LinkHash.readFrom(win), { from: 'giddys-shop', acct: 'pl_9x' });
+  assert.equal(GB.LinkHash.readSignIn(win), 'AB12CD');
+  assert.equal(u.hash, '#x=1');
+  const b = new URL('https://blinko.giddys.ca/#from=Evil%20App&acct=%3Cx%3E');
+  const w2 = { location: { get hash() { return b.hash; }, pathname: '/', search: '' }, history: { replaceState: (s, t, url) => { b.hash = new URL(url, b.origin).hash; } } };
+  assert.deepEqual(GB.LinkHash.readFrom(w2), { from: null, acct: null });
+  assert.equal(b.hash, '');
+});

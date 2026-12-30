@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!-- Made by tools/guides.js from the game's own rules (tools/blinko-rules.js). Do not edit by hand: change the game or the script, then run
+     node tools/guides.js. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giddy's Blinko: Five-Minute Quick Start</title><style>
+:root { --bg: #fdfbff; --ink: #1d1530; --soft: #5a4f73; --rule: #7b5bd6; --tile: #f1ebff; --tile-edge: #7b5bd6; --accent: #ffd34d; }
+@media (prefers-color-scheme: dark) { :root:not(.light) { --bg: #160e28; --ink: #f4efff; --soft: #b9aed6; --rule: #9b7cf0; --tile: #241843; --tile-edge: #9b7cf0; } }
+:root.dark { --bg: #160e28; --ink: #f4efff; --soft: #b9aed6; --rule: #9b7cf0; --tile: #241843; --tile-edge: #9b7cf0; }
+@page { size: letter; margin: 0.55in 0.6in; }
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0 auto; max-width: 7.3in; padding: 0; color: var(--ink); background: var(--bg);
+  font: 10.5pt/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+h1 { font-size: 20pt; margin: 0; }
+.head { display: flex; align-items: center; gap: 10pt; padding-bottom: 6pt; margin-bottom: 6pt; border-bottom: 3pt solid var(--rule); }
+.head img { width: 0.62in; height: 0.62in; flex: none; }
+h2 { font-size: 13pt; margin: 16pt 0 6pt; padding-bottom: 4pt; border-bottom: 1.5pt solid var(--rule); }
+.sub { color: var(--soft); margin: 0 0 10pt; }
+ol { margin: 0; padding-left: 18pt; } li { margin: 0 0 5pt; }
+ul.habits { margin: 0; padding-left: 16pt; } ul.habits li { margin-bottom: 5pt; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 9pt; margin: 10pt 0; }
+.tile { background: var(--tile); border-top: 3pt solid var(--tile-edge); border-radius: 6pt; padding: 7pt 9pt 9pt; break-inside: avoid; }
+.tile h3 { margin: 0 0 3pt; font-size: 11pt; } .tile p { margin: 0; }
+.big { color: var(--rule); font-weight: 800; }
+.shots { display: flex; justify-content: center; gap: 14pt; margin: 10pt 0 4pt; break-inside: avoid; }
+.shots figure { margin: 0; text-align: center; color: var(--soft); font-size: 8.5pt; }
+.shots img { width: 1.55in; border-radius: 8pt; border: 1pt solid var(--tile-edge); display: block; margin-bottom: 3pt; }
+.foot { display: flex; align-items: center; gap: 6pt; margin-top: 10pt; padding-top: 6pt; border-top: 0.75pt solid var(--soft); color: var(--soft); font-size: 8.5pt; }
+.foot img { width: 0.24in; height: 0.24in; flex: none; }
+.keys { font-size: 9.5pt; margin-top: 6pt; }
+.page-break { break-before: page; }
+</style><script>(function(){var m=new URLSearchParams(location.search).get('mode');if(m==='dark'||m==='light')document.documentElement.classList.add(m);})();</script></head>
+<body>
+<div class="head"><img src="img/blinko-logo.webp" alt="Giddy's Blinko"><h1>Giddy's Blinko: Five-Minute Quick Start</h1></div>
+<p class="sub">Giddy's Blinko v1.1.0 · build 141 · read it once, then keep the one-minute card.</p>
+<h2>1. First time only (about 1 minute)</h2>
+<ol>
+  <li><b>Open the game.</b> Play in the browser at blinko.giddys.ca. On Android, the app is in early access testing on Google Play. On iPhone or iPad, open it in Safari, tap Share, then <b>Add to Home Screen</b> so it opens like an app.</li>
+  <li><b>Choose a character.</b> Swipe on the home screen (← → on a computer). Giddy is open to everyone. Buster and Rex start locked: what they cost in points shows under their name. Every character plays by the same rules.</li>
+  <li><b>Save your progress (optional).</b> Tap your picture at the top left and sign in with your email: the game sends a 6-digit code. Kids, ask a parent. Without an account, your scores and cards stay on this device only.</li>
+</ol>
+<h2>2. Every round (about 2 minutes)</h2>
+<ol>
+  <li><b>Tap START.</b> The top of the screen shows <b>Balls 0/30</b> (caught / needed to win), <b>Lost 0/15</b> (popped / allowed), the timer and your points.</li>
+  <li><b>Tap the sky to drop a ball.</b> Your character slides left and right on their own: you choose where and when to drop. Spinning bars and shelves bounce balls around.</li>
+  <li><b>Don't worry about the ground.</b> A ball that lands on the ground waits there until your character slides past and picks it up. It still counts as a catch.</li>
+  <li><b>Watch for poppers.</b> Only the moving spikes and the Armoured Bahbreh pop balls. Each popped ball is a life gone; at <b>15 popped</b> the round is over.</li>
+  <li><b>Hit the crates.</b> A crate gives 10 balls, 5 coins, a card or a sheep. Balls or a card: 1 fewer to win and 1 more life. Coins: 2 fewer and 2 more lives. The first touch on a Bahbreh: 1 more to win and 1 life fewer. Crates come back after 10 seconds.</li>
+  <li><b>Catch 30 to win.</b> The results show your balls, coins, streak, cards and total, then any face-down cards turn over. A finished round sometimes (1 in 39) ends with a Plinko bonus round in the browser, just for fun: its prizes don't count.</li>
+</ol>
+<div class="shots page-break">
+  <figure><img src="img/home.jpg" alt="The home screen with Giddy and the START button">The home screen</figure>
+  <figure><img src="img/round.jpg" alt="A round starting: Balls 0/30 and Lost 0/15 at the top">A round: Balls and Lost at the top</figure>
+</div>
+<h2>3. Points, streaks and cards (about 2 minutes)</h2>
+<ol>
+  <li><b>Points.</b> Each ball 10, silver coin 50, gold coin 500, a card up to 2,000. A win adds 10 points for every second under 60 seconds. A lost round keeps the points it earned.</li>
+  <li><b>Streaks.</b> Catch balls 1 second apart or less. Each ball pays 2x from the 8th in a row, 3x from the 12th, 4x from the 16th and 5x from the 20th. Streaks count balls only.</li>
+  <li><b>Cards.</b> 8 cards drop from crates in rounds. Common cards flip over when caught; Uncommon and Rare stay face down until the end. Find them all in <b>CARDS</b>. Series 1 Bouncy emote cards (100 of them) and boost cards are coming soon.</li>
+  <li><b>Points open things.</b> Unlock Buster and Rex, card backs and app looks in the theme store (the easel), and climb the leaderboard (the trophy). Your level grows with all the points you have ever earned.</li>
+</ol>
+<h2>Good habits</h2>
+<ul class="habits">
+  <li><b>It's 30 catches, not 30 points.</b> Points are your score; only catches win the round.</li>
+  <li><b>Go for crates early.</b> Each good crate lowers the target and adds a life.</li>
+  <li><b>Drop away from sheep.</b> A Bahbreh makes the round longer, and an Armoured Bahbreh pops balls.</li>
+  <li><b>Stuck?</b> Tap ? for Help, or tap CHAT there to Ask Giddy.</li>
+</ul>
+<p class="foot"><img src="img/giddys-logo.webp" alt="Giddy's">Giddy's Blinko v1.1.0 · build 141 · Every number here comes from the game itself.</p>
+</body></html>

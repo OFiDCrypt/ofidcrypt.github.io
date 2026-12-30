@@ -25,6 +25,9 @@ The rules live in a **simulation** (`src/sim/`) that has no Phaser and no browse
 | `src/host.js` | `GiddysBlinko.mount()`: the API other apps use |
 | `tests/` | Unit and scene tests (`node --test`) |
 | `docs/` | Design and handoff notes: `Rarities.md` (the rarity table), `Card-claims.md` (the server placeholder), `Points-and-plugin-handoff.md`, `Theme-unlocks-handoff.md`, and the user guides |
+| `tools/blinko-rules.js` | **The rules sheet**: every game rule in plain sentences with its numbers, built from `src/config.js`. Ask Giddy answers from it (through `giddy-facts.json`, `rules`) and the guides are filled from it, so the three never disagree |
+| `tools/giddy-facts.js` | Writes `giddy-facts.json` (Ask Giddy's game facts, served at blinko.giddys.ca/giddy-facts.json): run with each build |
+| `tools/guides.js`, `guides/` | The players' guides in Trip Sheet's format: `Blinko-One-Minute-Card.html` and `Blinko-Five-Minute-Quick-Start.html`, light and dark (`?mode=`), made from the rules sheet. `python3 tools/guides-pdf.py` prints the PDFs (needs WeasyPrint). Run `node tools/guides.js` with each build; `tests/guides.test.js` fails when a page is out of date |
 | `assets/` | `shared/items` (ball, chest), `shared/coins`, `shared/shadow.png`: used by every theme. `cards/` and `sheep/`: collectable cards and the sheep. `themes/<id>/`: one folder per character. `audio/music` and `audio/sfx`: reserved for later (each has a README). Art every theme shares is listed once in `GB.sharedImages` (`src/config.js`); a theme only names its own art |
 
 For developers connecting this to another app: see **INTEGRATION.md** (who owns what, messages, checklist).
@@ -568,6 +571,18 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The odds are drawn along the bottom of the board from the same table the drops use (`T.tierShares`) and, for the Rare cup, the card odds by rarity from the card distribution settings, so the print always matches what is used.
 - How a cup is chosen is unchanged: the table picks the cup first from the round's seed, then the ball is steered there. Where the player taps changes the path, never the odds.
 
+### Plinko after every round for testers, full screen, prizes that count (side branch plinko-every-round, not live)
+
+- Madden (Dec 29): "make Plinko full screen and apply it after every round for now for testing. Up to three cards could be collected if there's three drops ... use our gifting animation if somebody wins a card based on rarity"; "If we have the silver coins and the gold coins too, and doublecheck the algorithm, we can use a variation of the existing scoreboard as well for the points bonus"; "make sure the build preview button is there as well ... enable that for testers cause we have the switch already".
+- **Who gets what** (`src/gameFeatures.js` reads the admin panel's Testing > Game tests switches from the points engine): `plinko-every-round` (new, testers by default) = Plinko after every counted round, and its prizes count; everyone else keeps `plinko-bonus` (1 in 39, nothing counted), which the game now also obeys (off for a player = no bonus round). Practice rounds never count. In the store apps too since Dec 29 (Madden: "Being web only was a mistake"): mobile/build-www.js carries plinko/ and `CONFIG.plinkoBonus.app` is true.
+- **The engine decides and pays** (points-engine `src/plinko.js`, `POST /v1/rounds/<id>/plinko`, table in its `settings.plinko`): three drops, each tier by the table's odds with a fresh random number, the cup by a fair board's weights, the prize by its share. Points, silver coins (50 each) and gold coins (500) go to the ledger under Blinko's daily cap; a card is drawn by weight from the series the round's ticket may drop and added with its copy number, like a card caught in a round. Asked once, when Play is pressed (Not now leaves it unclaimed); asking again returns the same answer.
+- **Full screen** (`plinko/plinko.css` `.pk-bonus`, `js/app.js` `resize`): the board is as big as the screen allows, centred, with the background filling the rest; balls left are drawn under the title; Close is a small round button top right.
+- **A card won** plays the gift reveal by rarity (`src/giftReveal.js`, title YOU WON A CARD, one COLLECT button, its copy number in the message) while the board holds still underneath.
+- **The end**: a variation of the round's results panel (view/banner.js look): COINS, POINTS, CARDS (with copy numbers) and the total, then Continue.
+- **The cups show their coins**: gold under the rare chests, silver under the good chests and the 10s.
+- **World builder button**: a crane under the trophy (`view/menuTopBar.js`, `ui/icon-crane` in `view/ui.js`), same size and step as the others, lit when the `builder` switch is on for the player, grey when off (a tap then says it is for testers). Opens `builder/` in a new tab; in the store apps it opens the website's builder (`CONFIG.builder.appUrl`) in the phone's browser, since builder/ reads ../index.html, which the app changes.
+- Not counted yet: the power-up card prize (boost cards are not in the engine's catalog); it shows as "Power-up card (not counted yet)".
+
 ## Rarity words in the emote cards' colours, and Golden Giddy is Legendary (build 126)
 
 - Madden (Dec 29): the hero and challenger rarity words should match the new Common, Uncommon, Rare, Epic, Legendary colours; "Golden Giddy only" moves up; "Put live".
@@ -651,3 +666,12 @@ Phantom retired its signAndSendTransaction deeplink, so `src/walletDeeplink.js` 
 ## Golden Giddy's rounded corners (build 122)
 
 Every game card front is round-cornered through its picture's alpha (the shared outline of the hero Giddy master). Golden Giddy's pictures had lost it: the full front had solid gold corners and the half-size copy in `assets/cards/small/` had no alpha, so the card book (half-size) and the card viewer (full) drew it square. `tools/originals-outline.py` gives the Originals' fronts the shared outline and remakes their half-size copies with the same filter as `tools/card-fronts-small.py`; `tests/cardOutline.test.js` fails if any card front, either size, is saved without alpha. Add a new Original to `ORIGINALS` in the tool and run it once.
+
+## Sign-in fixes (side branch, build number set when it goes live)
+
+Tokin (Dec 28, main channel): "Pass on the app fixes". His wife's email sign-in showed that the points server did not answer: the engine had refused it because the family's phones on one home Wi-Fi had used up that address's sign-ins for the hour (the engine's own fix went live separately).
+
+- **One refresh at a time:** `refresh()` in `src/engineHost.js` lets every caller wait for the one on its way. When the engine refuses the refresh token, it first checks whether another tab of the game has just used it and saved the new one, and tries once with that, before falling back to the player key.
+- **Too many sign-ins:** a 429 from the engine or the account service now says "Too many sign-ins from this network. Try again in a few minutes." (`signInTrouble`), not "No connection" or "The points server did not answer". The automatic sign-in at the start of a visit and when the phone comes back online rests until the engine's wait is over (at least a minute, 5 minutes when it gives none).
+- **Signed in:** an account that already has its email (`/v1/me` apps with provider `account`) shows SIGNED IN, greyed out, where SAVE YOUR PROGRESS was (`profile.emailSignedIn`); a tap does nothing.
+- Tests: the four "sign-in fixes" tests in `tests/engineHost.test.js`.

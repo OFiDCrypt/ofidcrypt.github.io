@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 128;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 141;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -81,7 +81,12 @@
     },
 
     // The level builder page (builder/index.html, internal testing). It is a separate page outside src/: false shows its "turned off" note instead.
-    builder: { enabled: true },
+    // appUrl: in the store apps the crane button opens the website's builder in the phone's browser (the app doesn't carry builder/, which reads ../index.html).
+    builder: { enabled: true, appUrl: 'https://blinko.giddys.ca/builder/' },
+
+    // The two printable guides (guides/, written by tools/guides.js from these same rules), opened from the Quick guides row on Help's first page.
+    // Full addresses so the store apps open the website's copy in the phone's browser (the apps don't carry guides/). Empty or missing hides the row.
+    guides: { oneMinute: 'https://blinko.giddys.ca/guides/Blinko-One-Minute-Card.html', fiveMinute: 'https://blinko.giddys.ca/guides/Blinko-Five-Minute-Quick-Start.html' },
 
     // After the zoomed game-over screen, a tap can show the full results panel (true) or go straight to the menu (false).
     // Hands-off timing: the zoomed screen moves on to the results by itself, then the results return to the menu.
@@ -233,9 +238,13 @@
       // How each series would be shared out once cards can drop is set on the hidden control panel (cards-admin/), on that device only for now.
       emotes: {
         enabled: true,
-        // false: a preview, every card face up and "Coming soon". true: the series is live and its pages show like any collection, each card
-        // not found yet (view/emotePage.js seriesLive). Meant to be set from the admin panel's series switch (Madden, Dec 29: "start season 2").
+        // The series' state is the admin panel's switch (Testing > Cards and series), read from the points engine's GET /v1/series under these
+        // ids (team 2's series-merge renames bouncy-s1 to emotes-s1 and keeps the old name as an alias). `live` is only the fallback while the
+        // engine has not answered: false = preview (the first `previewPages` face up, "Coming soon"; the rest as placeholders), true = live
+        // (every card shown like one not found yet). view/emotePage.js seriesState.
+        engineSeries: ['emotes-s1', 'bouncy-s1'],
         live: false,
+        previewPages: 1,
         collection: { id: 'bouncy', name: 'Bouncy emotes' },
         series: 'S1', total: 100, perPage: 6,
         // tile label colours (silver, green, blue, purple, gold): filled in from the rarity table's word colour (card.rarities[r].pts) below
@@ -351,11 +360,12 @@
         collection: { id: 'boosts', name: 'Boost cards' },
         color: '#ff9a3c',
         kinds: [
-          { id: 'boost-hot-streak', name: 'Hot Streak', slot: 'cardBoostHotStreak', holoY: 888 },
-          { id: 'boost-magnet-hands', name: 'Magnet Hands', slot: 'cardBoostMagnetHands', holoY: 888 },
-          { id: 'boost-spike-shield', name: 'Spike Shield', slot: 'cardBoostSpikeShield', holoY: 888 },
-          { id: 'boost-slow-spin', name: 'Slow Spin', slot: 'cardBoostSlowSpin', holoY: 888 },
-          { id: 'boost-coin-rush', name: 'Coin Rush', slot: 'cardBoostCoinRush', holoY: 888 },
+          // rarity: as printed on each card's art ("POWER-UP · RARE"), for the label under its tile (Dec 29: "Rare  ·  Boost")
+          { id: 'boost-hot-streak', name: 'Hot Streak', slot: 'cardBoostHotStreak', rarity: 'rare', holoY: 888 },
+          { id: 'boost-magnet-hands', name: 'Magnet Hands', slot: 'cardBoostMagnetHands', rarity: 'uncommon', holoY: 888 },
+          { id: 'boost-spike-shield', name: 'Spike Shield', slot: 'cardBoostSpikeShield', rarity: 'common', holoY: 888 },
+          { id: 'boost-slow-spin', name: 'Slow Spin', slot: 'cardBoostSlowSpin', rarity: 'epic', holoY: 888 },
+          { id: 'boost-coin-rush', name: 'Coin Rush', slot: 'cardBoostCoinRush', rarity: 'legendary', holoY: 888 },
         ],
       },
     },
@@ -378,6 +388,14 @@
     // Card fronts in two sizes (GB.CardArt, slim-down step 3): the book, the round's reveal and the results use a half-size copy (375 x 525, made
     // from the same master); the full 750 x 1050 loads for the card viewer and the end-of-round showcase. full: 'start' loads every full one at start.
     cardArt: { smallDir: 'assets/cards/small/', full: 'demand' },
+    // The card collection's Giddy's Cards look (Madden, Dec 29): his space picture with the chest behind every page and the Giddy's Cards logo
+    // at the top (assets/cards/book/: the logo is redrawn from his art, "Cards" filled with the card back's hex holo). Both load only when the
+    // collection is about to open (from the CARDS tap; they fade in if the door opens first). `art` marks where the chest is on the picture, so
+    // view/cardBookLook.js keeps it just above BACK and the cards clear of it. enabled: false = the old dark screen with "Card collection".
+    cardBook: {
+      look: { enabled: true, background: 'assets/cards/book/space.webp', logo: 'assets/cards/book/giddys-cards-logo.webp', logoWidth: 236, logoAspect: 236 / 960,
+        art: { w: 1008, h: 1792,   /* chest marks on the 1008 x 1792 master; the file is 720 x 1280 (same shape, like the game backgrounds) */ chestTop: 1262, chestBase: 1568, chestLeft: 590, chestRight: 948 } },
+    },
     // On a computer (src/desktopPlay.js on the shared src/liquidity/desktop.js; Tokin, Dec 26: "Start the desktop pass"): the canvas is drawn at
     // the size it is shown (up to maxRes, Lite mode's Sharpness still caps it), the sides show the character's scene blurred, keys play, and
     // these touch words read as computer words. Phones never change. enabled: false puts computers back to the phone layout.
@@ -496,8 +514,9 @@
     gifts: { reveal: true, voice: 'assets/audio/voice/the-result-is-positive.m4a' },
     // Plinko bonus round after a game (src/plinkoBonus.js, build 119; Tokin Dec 28: "a chance 1 in 39 between every game played"). enabled false
     // keeps it off. On at launch (his "on at launch", Dec 28 06:13 UTC). oneIn: the chance after each finished game, from the round's seed. Prizes are shown, nothing is counted.
-    // app: false keeps it off inside the store apps (Capacitor), whose build (mobile/build-www.js, team 2's) doesn't carry plinko/ yet; true once it does.
-    plinkoBonus: { enabled: true, oneIn: 39, app: false },
+    // app: true since Dec 29 (Madden: "The builder and Plinko can also go in the app. Being web only was a mistake"): mobile/build-www.js now carries
+    // plinko/, so the store apps get the same Plinko rounds as the web (testers every round, everyone else 1 in 39). false would keep it web only.
+    plinkoBonus: { enabled: true, oneIn: 39, app: true },
     engine: { url: 'https://points.giddys.ca', ticketCount: 20, nudgePoints: 1000, accountsUrl: 'https://accounts.ofidcrypt.com', saveOffer: true },
     // Linking with Trip Sheet (src/engineHost.js, core/linkHash.js). tripSheet = where "Link Trip Sheet" opens Trip Sheet with #link=<token>:
     // its web copy (app.trip-sheet.com). A page can't tell whether an app is installed: a phone with a Trip Sheet store app opens the app instead only
@@ -591,7 +610,7 @@
       return { id: `emote-${n}`, num, name: `${colour} ${emotion}`, slot: `cardEmote${n}`, series: e.series, rarity, colour, material, emotion, finish, holoY: 888, holo };
     });
     ((e && e.kinds) || []).forEach(k => { k.points = 0; k.emote = true; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
-    ((b && b.kinds) || []).forEach(k => { k.points = 0; k.boost = true; k.rarity = 'common'; k.rarityLabel = 'Boost'; k.holo = holo; });
+    ((b && b.kinds) || []).forEach(k => { k.points = 0; k.boost = true; k.rarity = GB.CONFIG.card.rarities[k.rarity] ? k.rarity : 'common'; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; k.holo = holo; });
   })();
 
   // The theme store's ids. storeId: a tile's id (its own `theme`, else collection/item). The app looks by id and back: 'blinko/legacy' is

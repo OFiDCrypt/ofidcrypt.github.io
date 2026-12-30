@@ -38,6 +38,37 @@ html, body { -webkit-tap-highlight-color: transparent; margin: 0; background: va
 .pk-sum { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 12px; font-size: 13px; margin-top: 8px; }
 .pk-gap { margin-top: 12px; }
 
-/* Bonus mode (build 119): opened by the game over its home screen; just the board, the balls left and the prizes won */
-.pk-bonus .pk-side .pk-card:not(:first-child), .pk-bonus .pk-title small, .pk-bonus #again { display: none !important; }
-.pk-bonus body, html.pk-bonus { background: transparent; }
+/* Bonus mode (build 119): opened by the game over its home screen. Full screen since Dec 29 (Madden: "make Plinko full screen"): the canvas
+   covers the whole screen, the board sits in it as big as it fits and the background fills the rest (js/app.js resize); the header, the
+   side panel, the bar and the hint are left out (the balls left are drawn on the board). The game's own Close button sits top right. */
+html.pk-bonus, .pk-bonus body { height: 100%; overflow: hidden; background: #0b0616; overscroll-behavior: none; }
+.pk-bonus .pk-app { max-width: none; height: 100%; padding: 0; margin: 0; }
+.pk-bonus .pk-top, .pk-bonus .pk-side, .pk-bonus .pk-bar, .pk-bonus .pk-hint { display: none !important; }
+.pk-bonus .pk-main { display: block; height: 100%; }
+.pk-bonus .pk-stage { height: 100%; }
+.pk-bonus .pk-canvas-wrap { position: fixed; inset: 0; max-width: none; border: 0; border-radius: 0; }
+.pk-bonus .pk-board { width: 100%; height: 100%; aspect-ratio: auto; }
+
+/* The end of a bonus round: a variation of the game's results panel (view/banner.js: dark panel, gold edge, headings, icon rows, total) */
+.pk-score { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 56px) 16px calc(env(safe-area-inset-bottom, 0px) + 20px); background: rgba(0, 0, 0, 0.45); opacity: 0; transition: opacity .35s ease; }
+.pk-score.pk-in { opacity: 1; }
+.pk-s-panel { width: min(100%, 316px); max-height: calc(100% - 76px); overflow: auto; background: rgba(20, 10, 40, 0.94); border: 3px solid #f5c242; border-radius: 28px; padding: 16px 22px 14px; text-align: left; }
+.pk-s-panel h2 { margin: 0 0 6px; text-align: center; font-size: 26px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 #000; }
+.pk-s-panel h3 { display: flex; justify-content: space-between; margin: 10px 0 2px; font-size: 13px; letter-spacing: .12em; color: #b9add9; }
+.pk-s-panel h3 span { color: #ffe9a8; letter-spacing: 0; font-size: 15px; }
+.pk-s-row { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; min-height: 30px; font-size: 15px; }
+.pk-s-row img { width: 22px; height: 22px; object-fit: contain; }
+.pk-s-row b { color: #ffe9a8; }
+.pk-s-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff80d5; justify-self: center; }
+.pk-s-cards { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 6px 0 2px; }
+.pk-s-card { margin: 0; width: 72px; text-align: center; font-size: 11.5px; line-height: 1.25; }
+.pk-s-card img { display: block; width: 58px; height: 81px; margin: 0 auto 4px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+.pk-s-card small { display: block; color: #b9add9; }
+.pk-s-none { margin: 10px 0; text-align: center; color: #cfc3ee; }
+.pk-s-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(245, 194, 66, 0.35); }
+.pk-s-total span { font-weight: 700; color: #b9add9; letter-spacing: .08em; }
+.pk-s-total b { font-size: 26px; color: #ffe9a8; }
+.pk-s-note { margin: 4px 0 0; text-align: center; font-size: 12.5px; color: #b9add9; }
+/* Continue: the big button under the panel, its own clear gap above it and full width of the panel (Madden: careful with small buttons under large) */
+.pk-s-go { margin-top: 16px; width: min(100%, 316px); min-height: 50px; font-size: 17px; }
