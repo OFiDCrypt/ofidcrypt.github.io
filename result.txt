@@ -1,0 +1,24 @@
+info web-before-webkit-320-signed-in: Sign in with email buttons 0, line "Signed in as MaddenSign out", fits true
+info web-before-webkit-320-signed-in row: {"centreGap":4,"leftGap":13,"rightGap":29,"rowH":64}
+info web-before-webkit-412-signed-in: Sign in with email buttons 0, line "Signed in as MaddenSign out", fits true
+info web-before-webkit-412-signed-in row: {"centreGap":4,"leftGap":13,"rightGap":75,"rowH":64}
+info web-after-webkit-320-signed-in: Sign in with email buttons 0, line "Signed in as MaddenSign out", fits true
+info web-after-webkit-320-signed-in row: {"centreGap":0,"leftGap":13,"rightGap":13,"rowH":58}
+ok web-after-webkit-320-signed-in: Sign out on the name's line, right gap 13 vs left 13
+info web-after-webkit-412-signed-in: Sign in with email buttons 0, line "Signed in as MaddenSign out", fits true
+info web-after-webkit-412-signed-in row: {"centreGap":0,"leftGap":13,"rightGap":13,"rowH":58}
+ok web-after-webkit-412-signed-in: Sign out on the name's line, right gap 13 vs left 13
+info web-before-chromium-320-signed-in: Sign in with email buttons 0, line "Signed in as MaddenSign out", fits true
+info web-before-chromium-320-signed-in row: {"centreGap":3.4,"leftGap":13,"rightGap":29,"rowH":64}
+info web-before-chromium-412-signed-in: Sign in with email buttons 0, line "Signed in as MaddenSign out", fits true
+info web-before-chromium-412-signed-in row: {"centreGap":3.4,"leftGap":13,"rightGap":75,"rowH":64}
+info web-after-chromium-320-signed-in: Sign in with email buttons 0, line "Signed in as MaddenSign out", fits true
+info web-after-chromium-320-signed-in row: {"centreGap":0.5,"leftGap":13,"rightGap":13,"rowH":58}
+ok web-after-chromium-320-signed-in: Sign out on the name's line, right gap 13 vs left 13
+info web-after-chromium-412-signed-in: Sign in with email buttons 0, line "Signed in as MaddenSign out", fits true
+info web-after-chromium-412-signed-in row: {"centreGap":0.5,"leftGap":13,"rightGap":13,"rowH":58}
+ok web-after-chromium-412-signed-in: Sign out on the name's line, right gap 13 vs left 13
+info app-app-now-320-signed-out: Sign in with email buttons 1, line "Sign in with email", fits true
+info app-app-now-320-signed-in: Sign in with email buttons 0, line "Signed in as MaddenAccount", fits true
+info app-app-now-412-signed-out: Sign in with email buttons 1, line "Sign in with email", fits true
+info app-app-now-412-signed-in: Sign in with email buttons 0, line "Signed in as MaddenAccount", fits true
