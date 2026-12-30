@@ -82,7 +82,8 @@
   }
 
   // With sound first; if the web view refuses sound without a tap, the same video muted.
-  const play = () => video.play().catch(() => { note('muted'); video.muted = true; return video.play(); }).catch(() => finish('refused'));
+  // (Once it has ended, the play() still waiting is refused by the clean-up itself; that is not a refusal to note.)
+  const play = () => video.play().catch(() => { if (done) return; note('muted'); video.muted = true; return video.play(); }).catch(() => finish('refused'));
   // Once it plays, the limit becomes the video's own length plus SPARE, so a slow phone still sees the black ending.
   video.addEventListener('playing', () => {
     clearTimeout(startTimer);
