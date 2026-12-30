@@ -395,7 +395,7 @@ function introRun({ played = false, reduce = false, playFails = 0 } = {}) {
   vm.runInNewContext(fs.readFileSync(path.join(MOBILE, 'native', 'intro-video.js'), 'utf8'), ctx);
   const fire = (key) => (listeners[key] || []).forEach((f) => f());
   const runTimers = (max) => timers.filter((t) => t.ms <= max).forEach((t) => t.f());
-  return { calls, html, store, fire, runTimers, video: html.children[0] && html.children[0].children[0] };
+  return { calls, html, store, fire, runTimers, ctx, video: html.children[0] && html.children[0].children[0] };
 }
 
 test('intro video: once per launch, skipped with reduce-motion, holds the page lock, then lets the Daily Wheel check', async () => {
@@ -410,12 +410,14 @@ test('intro video: once per launch, skipped with reduce-motion, holds the page l
   assert.deepStrictEqual(r.calls.lock, [['intro', true], ['intro', false]]);
   assert.strictEqual(r.calls.wheel, 1);
   assert.ok(r.html.children[0].removed);
+  assert.strictEqual(r.ctx.GiddysShopIntro.ended, 'ended');
 });
 
 test('intro video: a tap skips it; with sound refused it plays muted; if it never starts the shop shows anyway', async () => {
   const tap = introRun();
   tap.fire('div:click'); tap.runTimers(400);
   assert.strictEqual(tap.calls.wheel, 1);
+  assert.strictEqual(tap.ctx.GiddysShopIntro.ended, 'tap');
   const muted = introRun({ playFails: 1 });
   await new Promise((ok) => setImmediate(ok));
   assert.strictEqual(muted.calls.play, 2); assert.strictEqual(muted.video.muted, true);
