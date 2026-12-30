@@ -37,3 +37,15 @@ Spinner sizes (S, L, XL), alternating spinners, varying spikes, a fixed angle fo
 ## Removing it
 
 Delete this `builder/` folder and `tests/builder.test.js`. The two hooks can stay; they do nothing without a theme that has bar or spike pictures.
+
+## Loading, asset previews and every look (147, Tokin Dec 30)
+
+- "It takes 8-18 seconds to load", "Black screen hang before activity" (Android, web and app): js/loader.js asked for the game's ~130 files one
+  after another, each only once the one before had run, so a phone waited for about 130 round trips. Now every file is asked for at once and
+  they run in order (async = false), and Phaser starts downloading with the page (a preload link). Estimated: from 9-20 s to under 2 s on a phone.
+- A loading screen shows from the first paint: the builder's own card shapes with the shared holo light pass (lq-loader--holo-pass,
+  docs/Liquidity-loading-states.md), fading out as the builder fades in (240 ms each way).
+- "Add asset preview", "don't collapse the theme styles hub": Swap looks is open by default. Each slot shows the look in use, larger, then every
+  look as a picture to tap (spikes in an 8 x 8 grid, spinners and shelves scrolling sideways). Pictures load when scrolled to and fade in.
+- "Include all proposed designs": all 16 spinners, 64 spikes (8 shapes x 8 colours) and 16 shelves from the asset sheets, and the Emerald and
+  Deep sea themes. The Ringed planet theme stays out (he left it out on Dec 27).
