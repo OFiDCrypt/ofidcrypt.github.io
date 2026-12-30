@@ -59,11 +59,18 @@
   doc.documentElement.appendChild(layer);
 
   // ---------- 2. Playing, and ending ----------
+  // What happened this launch, with ms since the page started, for a check from the web view's inspector (debug builds):
+  // GiddysShopIntro.events, e.g. ["play@180", "playing@420", "ended@6830"], and how it ended (ended, tap, error, slow, cap, refused).
+  const status = root.GiddysShopIntro = { events: [], ended: '' };
+  const note = (what) => status.events.push(what + '@' + Math.round(root.performance ? root.performance.now() : 0));
+  ['loadedmetadata', 'loadeddata', 'playing', 'waiting', 'stalled'].forEach((e) => video.addEventListener(e, () => note(e)));
   const lock = (on) => { if (root.LiquidityPageLock) root.LiquidityPageLock.set('intro', on); };
   let done = false, startTimer = 0, totalTimer = 0;
-  function finish() {
+  function finish(why) {
     if (done) return;
     done = true;
+    status.ended = typeof why === 'string' ? why : (why && why.type) || 'refused';
+    note('end:' + status.ended);
     clearTimeout(startTimer); clearTimeout(totalTimer);
     layer.classList.add('is-out');
     setTimeout(() => {
@@ -75,13 +82,14 @@
   }
 
   // With sound first; if the web view refuses sound without a tap, the same video muted.
-  const play = () => video.play().catch(() => { video.muted = true; return video.play(); }).catch(finish);
+  const play = () => video.play().catch(() => { note('muted'); video.muted = true; return video.play(); }).catch(() => finish('refused'));
   video.addEventListener('playing', () => clearTimeout(startTimer), { once: true });
-  video.addEventListener('ended', finish);
-  video.addEventListener('error', finish);
-  layer.addEventListener('click', finish);
-  startTimer = setTimeout(finish, START_LIMIT);
-  totalTimer = setTimeout(finish, TOTAL_LIMIT);
+  video.addEventListener('ended', () => finish('ended'));
+  video.addEventListener('error', () => finish('error'));
+  layer.addEventListener('click', () => finish('tap'));
+  startTimer = setTimeout(() => finish('slow'), START_LIMIT);
+  totalTimer = setTimeout(() => finish('cap'), TOTAL_LIMIT);
+  note('play');
   play();
 
   // The page lock lives in liquidity/core.js, which loads further down the page.
