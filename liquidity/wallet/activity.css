@@ -1,0 +1,31 @@
+/* Wallet plug-in: the Activity list's look (liquidity/wallet/activity.js). The rows are the wallet's own .list / .trow rows
+   (wallet.css); only what they don't have is here. No colours of its own: all from the brand pack. */
+
+/* The chips: the wallet's segmented control (.seg), the list's full width, with the same gap to the list as the group header */
+.act-seg { display: flex; justify-self: stretch; margin: 0 0 12px; }
+.act-seg button { flex: 1; }
+.act-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
+
+/* A row: icon, title and time, amounts. The amounts column may take two lines for a swap; the title column never squeezes to nothing */
+.act-row { grid-template-columns: 40px minmax(0, 1fr) auto; align-items: start; }
+.act-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-strong); border: 1px solid var(--line); }
+.act-ic svg { width: 18px; height: 18px; stroke: var(--ink); fill: none; stroke-width: 2.2; }
+.act-mid { min-width: 0; display: grid; gap: 3px; padding-top: 2px; }
+.act-mid h4 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.act-mid .sub { line-height: 1.4; }
+.act-link { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.act-val { padding-top: 2px; justify-items: end; }
+.act-val b { font-size: 15px; white-space: nowrap; }
+.act-in { color: var(--live); }
+.act-out { color: var(--ink); }
+
+/* Empty, loading and the folded spam line: as tall as a row, so the list never jumps */
+.act-empty { padding: 22px 14px; text-align: center; color: var(--ink-muted); font-size: 14px; }
+.act-fold { width: 100%; min-height: 48px; padding: 0 14px; background: none; border: 0; border-top: 1px solid var(--line); color: var(--ink-soft); font: 600 14px/1.2 var(--font); text-align: left; cursor: pointer; }
+
+/* Show more: the list's full width under it, with the list's own 12 px gap (Madden, Dec 29: a small button under a large one is
+   sized and spaced to what's above it) */
+.act-more { display: block; width: 100%; min-height: 44px; margin-top: 12px; }
+.act-more[hidden] { display: none; }
+.act-note { margin-top: 10px; font-size: 13px; color: var(--ink-muted); }
+.act-note[hidden] { display: none; }
