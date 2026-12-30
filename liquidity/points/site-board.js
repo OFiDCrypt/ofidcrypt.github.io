@@ -4,7 +4,10 @@
    Sign-in goes only through liquidity/account/sign-in.js (the account service, team 2's main sign-in): email code, then a
    60-second token that the panel hands the points engine (panel.withAccount), the same steps as Giddy's Blinko. The account
    session ends right after; this browser keeps only the points engine's own key, as the apps do.
-   The header and menu picture (liquidity/core.js, section 5) shows the signed-in name. Sign out forgets this browser's key. */
+   The header and menu picture (liquidity/core.js, section 5) shows the signed-in name. Sign out forgets this browser's key.
+   Signed in or not is the one website answer (liquidity/points/site-session.js, Dec 30), so the bell, the wheel offer and any
+   later page feature agree with this page; a sign-in or sign-out here is told to them (tell()). Signed in, a clock button
+   beside the name opens the points history (liquidity/points/points-history.js; Madden, Dec 30). */
 (function (root) {
   'use strict';
   var doc = root.document;
@@ -21,7 +24,24 @@
   var step = { name: 'email', email: '', busy: false, message: '' };
 
   var hasAccount = function (m) { return !!(m && Array.isArray(m.apps) && m.apps.some(function (a) { return a && a.provider === 'account'; })); };
-  var signedIn = function () { return store.get(FLAG) === '1' || hasAccount(me); };
+  // The one signed-in check (liquidity/points/site-session.js, Dec 30), plus the panel's own live answer, which can be newer
+  var S = function () { return root.LiquiditySiteSession; };
+  var signedIn = function () { return (S() ? S().signedIn() : store.get(FLAG) === '1') || hasAccount(me); };
+  var tell = function () { if (S()) S().notify(); };   // the rest of the page (bell, wheel offer, header picture) hears the change
+
+  // Points history (Madden, Dec 30: "move the points history to leaderboard/account"): the clock button beside "Signed in as"
+  // opens liquidity/points/points-history.js, read through the shared session's calls. Loaded on the first tap only.
+  var history = null;
+  function openHistory() {
+    if (!S()) return;
+    (history ? Promise.resolve(history) : import('/liquidity/points/points-history.js?v=2026-12-30c').then(function (m) { history = m.createPointsHistory({ call: S().call }); return history; }))
+      .then(function (h) { h.open(); });
+  }
+  function clock() {
+    var b = el('button', { class: 'hist-btn', type: 'button', title: 'Points history', 'aria-label': 'Points history', onclick: openHistory });
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+    return b;
+  }
   // The account picture (liquidity/core.js): the points engine sends the player's picture as profile.avatarUrl (GET /v1/me).
   // profile.picture was read here before, which the engine never sends (the same fix as the Giddy's Shop app's native/points.js).
   function showChip() {
@@ -41,8 +61,8 @@
       sections: ['account', 'boards', 'apps', 'share'],
       // short: once Blinko is on this account the panel greys this button out as "Blinko linked" (Madden, Dec 27)
       linkApps: [{ app: 'blinko', name: 'Giddy\u2019s Blinko', short: 'Blinko', open: function (token) { root.location.href = 'https://blinko.giddys.ca/#link=' + encodeURIComponent(token); } }],
-      onChange: function (m) { me = m; showChip(); draw(); },
-      onAccountDeleted: function () { store.remove(FLAG); me = null; showChip(); draw(); },
+      onChange: function (m) { me = m; showChip(); draw(); tell(); },
+      onAccountDeleted: function () { store.remove(FLAG); me = null; if (history) history.reset(); showChip(); draw(); tell(); },
     });
   }
 
@@ -68,9 +88,12 @@
     var kids;
     if (signedIn()) {
       var p = me && me.profile;
-      kids = [el('div', { class: 'lq-card lq-row lq-between' }, [
+      kids = [el('div', { class: 'lq-card lq-row lq-between lb-signed' }, [
         el('span', null, ['Signed in', p && !p.guest ? ' as ' : '', p && !p.guest ? el('b', { text: p.name }) : null]),
-        el('button', { class: 'lq-link', type: 'button', onclick: signOutHere, text: 'Sign out' }),
+        el('span', { class: 'lb-signed-end' }, [
+          S() ? clock() : null,
+          el('button', { class: 'lq-link', type: 'button', onclick: signOutHere, text: 'Sign out' }),
+        ]),
       ])];
     } else if (step.name === 'email') {
       var email = el('input', { class: 'lq-input', type: 'email', autocomplete: 'email', placeholder: 'you@example.com', 'aria-label': 'Email address', value: step.email });
@@ -120,7 +143,7 @@
         if (!r.ok) return busy(false, r.code === 'account_has_player'
           ? 'Your email account has its own points. Sign in on a new browser, or use Link another app to join the two.'
           : r.code === 'kept_apart' ? 'Not signed in. This browser kept its own points.' : 'The points server did not answer. Try again in a moment.');
-        store.set(FLAG, '1'); step = { name: 'email', email: '', busy: false, message: '' }; showChip(); draw();
+        store.set(FLAG, '1'); step = { name: 'email', email: '', busy: false, message: '' }; showChip(); draw(); tell();
       })
       .catch(function (e) {
         busy(false, e.code === 'wrong_code' || e.code === 'bad_code' ? (e.message || 'Code not accepted. Check the email and try again.') : (e.message || 'Not signed in. Try again in a moment.'));
@@ -130,6 +153,8 @@
 
   function signOutHere() {
     ['lq:' + APP + ':account', 'lq:' + APP + ':me', FLAG].forEach(store.remove);
+    if (S()) S().signOut();   // the shared session forgets its key too, and tells the rest of the page
+    if (history) history.reset();
     me = null; showChip();
     if (panel) panel.destroy();
     mount(); draw();

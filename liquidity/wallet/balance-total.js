@@ -105,7 +105,7 @@ export async function showTotal(kind, text = '') {
     switched = false;
     if (!slide && motion && kind === target.kind) {   // a new value in place: the code glides if the balance changed length
         target = { kind, text };
-        ++turn;
+        ++turn;   // a slide still under way gives up and clears its slide-out (below)
         glideApart([p.code], () => fill(p, kind, text));
         return;
     }
@@ -115,13 +115,18 @@ export async function showTotal(kind, text = '') {
     const mine = ++turn;
     if (!slide) { fill(p, kind, text); return; }
     const codeStays = was === 'value' && kind === 'value';   // a new currency's balance: the code stays, and glides
+    // A newer change can take over while this one slides out. It must not leave its slide-out behind: those slides hold the end
+    // frame (fill: forwards), so a left-over one kept the balance or the code see-through until a reload (Madden, Dec 30: "price
+    // can show blank ... usually fixes on refresh"). So each one is cancelled when its change gives up.
     if (was === 'value' && !codeStays) {   // the code first: back to the right, fading
-        await p.code.animate(CODE_OUT, { ...CODE, fill: 'forwards' }).finished.catch(() => {});
-        if (mine !== turn) return;
+        const out = p.code.animate(CODE_OUT, { ...CODE, fill: 'forwards' });
+        await out.finished.catch(() => {});
+        if (mine !== turn) { out.cancel(); return; }
     }
     if (had) {
-        await p.value.animate(OUT, { ...SLIDE, fill: 'forwards' }).finished.catch(() => {});
-        if (mine !== turn) return; // a newer change took over while this one slid out
+        const out = p.value.animate(OUT, { ...SLIDE, fill: 'forwards' });
+        await out.finished.catch(() => {});
+        if (mine !== turn) { out.cancel(); return; } // a newer change took over while this one slid out
     }
     p.code.getAnimations().forEach((a) => a.cancel());
     p.value.getAnimations().forEach((a) => a.cancel());
@@ -142,7 +147,9 @@ export async function setTotalCurrency(code) {
     const both = [p.flag, p.code];
     const outs = both.map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { ...FADE, fill: 'forwards' }));
     await Promise.all(outs.map((a) => a.finished.catch(() => {})));
-    if (mine !== fading) return;   // a newer switch took over
+    // A newer switch took over: clear this one's fade-out (it holds opacity 0), or the flag and the code stayed hidden until a
+    // reload (Madden, Dec 30: "Sometimes the flag doesn't load on web"). The newer switch's own fade covers them meanwhile.
+    if (mine !== fading) { outs.forEach((a) => a.cancel()); return; }
     glideApart([p.code], swap);
     outs.forEach((a) => a.cancel());
     both.forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out', delay: 60, fill: 'backwards' }));

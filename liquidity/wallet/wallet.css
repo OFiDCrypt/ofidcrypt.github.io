@@ -472,7 +472,9 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 }
 
 /* A coin tile (.lean): the coin, then a small caps From or To over the token's select. */
-.swap-token { display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 10px 12px 10px 14px; cursor: pointer; }
+/* Right padding clears the lean (Madden, Dec 30: "add margin for right side for slanting containers"): the outline leans 8deg,
+   so its right edge comes in about 5 px at the top and bottom of a 68 px tile, on top of the outline's own 4 px inset */
+.swap-token { display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 10px 20px 10px 14px; cursor: pointer; }
 .swap-token::before { inset: 0 4px; }
 .swap-token:hover::before { border-color: var(--line); }
 .swap-token:focus-within::before { border-color: var(--brand); }
@@ -494,13 +496,13 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 @media (max-width: 479px) {
   .swap-pair { gap: 4px; }
   .swap-flip { width: 36px; }
-  .swap-token { gap: 8px; padding: 10px 8px 10px 10px; }
+  .swap-token { gap: 8px; padding: 10px 14px 10px 10px; }   /* 14 px right: clear of the lean (Dec 30) */
   .swap-token img { width: 36px; height: 36px; margin-left: 4px; }
 }
 /* Narrow phones (under 360px): a smaller coin, tighter tile and a slightly smaller name, so short names show whole and only
    long ones need the ticker (at 320px the tile left about one letter of room) */
 @media (max-width: 359px) {
-  .swap-token { gap: 6px; padding: 8px 8px 8px 10px; }
+  .swap-token { gap: 6px; padding: 8px 12px 8px 10px; }   /* 12 px right: clear of the lean (Dec 30) */
   .swap-token img { width: 32px; height: 32px; }
   .swap-token select, .swap-name { font-size: 15px; }
   .swap-token select { padding-right: 14px; background-size: 10px; }
@@ -644,8 +646,16 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .send-net { margin-left: auto; padding: 4px 8px; border-radius: 999px; font: 800 11px/1 var(--font); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soon); border: 1px solid currentColor; }
 .send-step { display: grid; gap: 14px; }
 .send-step[hidden] { display: none; }
-.send-token { min-height: 68px; }
-.send-token em { font-style: normal; font-size: 13px; color: var(--ink-muted); white-space: nowrap; }
+/* The token tile: the coin over two lines, "TOKEN" over the name, and "You have ..." at the lower right on the name's line, clear
+   of the leaning right edge (Madden, Dec 30: "I recommend lower right on same line as price slots"). The inner span steps
+   aside (display: contents) so its two lines and the balance share one grid. */
+.send-token { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px; align-items: center; min-height: 68px; }
+.send-token > img { grid-row: 1 / span 2; }
+.send-token > span { display: contents; }
+.send-token small { grid-column: 2; grid-row: 1; align-self: end; }
+.send-token select { grid-column: 2; grid-row: 2; padding-right: 0; }   /* no arrow here, so no room kept for one (the name shows whole at 320 px) */
+.send-token em { grid-column: 3; grid-row: 2; justify-self: end; font-style: normal; font-size: 13px; color: var(--ink-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 359px) { .send-token { column-gap: 6px; } .send-token em { font-size: 12px; } }
 #sendTo { font-size: 14px; letter-spacing: 0; text-overflow: ellipsis; }
 #sendMsg:empty, #sendCheckMsg:empty { display: none; }
 #sendMsg[data-tone="bad"], #sendCheckMsg[data-tone="bad"] { color: #f87171; }

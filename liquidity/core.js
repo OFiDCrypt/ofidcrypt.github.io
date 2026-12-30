@@ -188,8 +188,8 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
   // ---------- 5. Account spot and Leaderboard link ----------
   // One place for every page, like the footer Docs link: no page carries this markup itself.
   //   Desktop: a picture (.account-chip) first in the header's .tools, beside the links.
-  //   Phones (the header is full there): a row first in the menu (picture and name, or "Sign in"), and a small copy of the
-  //   picture on the menu button's corner while signed in. Signed out, each opens sign-in on the Leaderboard page.
+  //   Phones (the header is full there): a row first in the menu (picture and name, or "Sign in"), and a green signed-in dot
+  //   on the menu button's corner while signed in (Dec 30). Signed out, each opens sign-in on the Leaderboard page.
   // It knows nothing about how sign-in works. Whatever sign-in the site uses (liquidity/account/sign-in.js on the Leaderboard
   // page today) calls LiquidityAccount.set({ name, picture }) on sign-in and LiquidityAccount.set(null) on sign-out; the state is
   // kept in this browser ("lq:account-chip"), so every page shows it at once. Styles: .account-chip etc. in core.css.
@@ -276,8 +276,9 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
       document.querySelectorAll(".menu-btn").forEach((btn) => {
         btn.querySelector(".account-badge")?.remove();
         if (!current) return;
-        const badge = circle("i");
-        badge.classList.add("account-badge");
+        // A green signed-in dot (core.css .account-badge; Madden, Dec 30), no longer the purple initial
+        const badge = document.createElement("i");
+        badge.className = "account-badge";
         badge.setAttribute("aria-hidden", "true");
         btn.appendChild(badge);
       });
@@ -311,18 +312,49 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
   }
 }
 
+// ---------- 6. Signed in? One answer for every page (Madden, Dec 30) ----------
+// "All app pages should detect signed in account regardless for station side menu and page operations if added later."
+// Every page loads the one website session (liquidity/points/site-session.js, after assets/js/site/servers.js), which answers
+// "signed in?" the same way everywhere and carries the sign-in across our sites on our own links (#signin=, see that file).
+// A page or feature that is only for signed-in accounts asks through LiquidityWhenSignedIn(fn): fn runs once, now if this
+// browser is signed in, or later when it signs in (a sign-in carried in from another of our sites lands a moment after load).
+// For anything else, listen for the window's "liquidity:account" event ({ detail: { signedIn } }).
+// Only on our page domains (and preview addresses): Blinko, docs, blog and admin keep their own sign-ins.
+{
+  const SESSION = "/liquidity/points/site-session.js?v=2026-12-30c";
+  const SERVERS = "/assets/js/site/servers.js";
+  const host = location.hostname;
+  const ours = /(^|\.)(giddys\.ca|ofidcrypt\.com|cadgold\.ca|expb\.ca|expb\.fun|giddydollar\.(com|ca)|pages\.dev)$|^localhost$/.test(host)
+    && !/^(blinko|docs|blog|admin)\./.test(host);
+  const load = (src) => new Promise((ok) => {
+    if (document.querySelector(`script[src^="${src.split("?")[0]}"]`)) return ok();
+    const s = document.createElement("script");
+    s.src = src; s.onload = s.onerror = () => ok();
+    document.head.appendChild(s);
+  });
+  // A page's own <script> tag for the session may still be loading: wait for it as well
+  const settle = () => new Promise((ok) => (window.LiquiditySiteSession || document.readyState === "complete" ? ok() : addEventListener("load", () => ok(), { once: true })));
+  const ready = ours ? load(SERVERS).then(() => load(SESSION)).then(settle) : Promise.resolve();
+  window.LiquidityWhenSignedIn = (fn) => ready.then(() => {
+    const S = window.LiquiditySiteSession;
+    if (!S) return;
+    let ran = false;
+    const go = () => { if (!ran && S.signedIn()) { ran = true; fn(); } };
+    go();
+    if (!ran) S.onChange(go);
+  });
+}
+
 // The Daily Wheel pop-up (liquidity/wheel/daily-site.js) is no longer loaded: the bell below replaces it on the website
 // (Madden, Dec 30: "Bell on the website", then "Do both"). To bring the pop-up back, restore its loader block from git history.
 
 // The bell (liquidity/notify/site-bell.js; Madden, Dec 30: "Bell on the website"): for a browser signed in with an email, on every
-// page. A guest's page loads nothing more.
-{
-  let signedIn = false;
-  try { signedIn = localStorage.getItem("lq:giddys-shop:signed-in") === "1"; } catch (e) { /* private mode: no bell */ }
-  if (signedIn && !document.querySelector('script[src*="liquidity/notify/site-bell.js"]')) {
+// page. A guest's page loads nothing more. Signed in: section 6 (the one check, Dec 30).
+window.LiquidityWhenSignedIn(() => {
+  if (!document.querySelector('script[src*="liquidity/notify/site-bell.js"]')) {
     const s = document.createElement("script");
     s.src = "/liquidity/notify/site-bell.js?v=2026-12-30b";
     s.defer = true;
     document.head.appendChild(s);
   }
-}
+});
