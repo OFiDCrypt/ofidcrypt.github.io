@@ -1,0 +1,21 @@
+12-30 00:59:37.292  3581  3749 D Capacitor: Handling local request: https://localhost/native/intro-video.js
+12-30 00:59:37.619  3581  3581 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 00:59:37.621  3581  3581 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 00:59:37.622  3581  3581 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 00:59:37.623  3581  3581 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 00:59:37.623  3581  3581 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 00:59:37.843  3581  3749 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro.mp4
+12-30 00:59:38.191  3581  3581 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+12-30 00:59:38.191  3581  3581 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-30 00:59:46.005  1049  1086 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.users.MultiUserTopIntroPreferenceController
+12-30 00:59:48.114  1049  1086 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsIntroPreferenceController
+12-30 00:59:48.496  1049  1086 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingTopIntroController
+12-30 01:00:10.626  5005  5144 D Capacitor: Handling local request: https://localhost/native/intro-video.js
+12-30 01:00:10.767  5005  5005 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:00:10.777  5005  5005 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:00:10.790  5005  5005 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:00:10.794  5005  5005 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:00:10.798  5005  5005 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:00:10.993  5005  5142 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro.mp4
+12-30 01:00:10.994  5005  5005 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+12-30 01:00:10.996  5005  5005 I Capacitor/Console: File:  - Line 323 - Msg: undefined

@@ -1,0 +1,153 @@
+2929:12-30 00:59:37.633  3581  3786 E Capacitor/Plugin: Item with given key does not exist
+2930:12-30 00:59:37.633  3581  3786 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+2931:12-30 00:59:37.633  3581  3786 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+2932:12-30 00:59:37.633  3581  3786 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+2933:12-30 00:59:37.633  3581  3786 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+2934:12-30 00:59:37.633  3581  3786 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+2935:12-30 00:59:37.633  3581  3786 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+2936:12-30 00:59:37.633  3581  3786 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+2937:12-30 00:59:37.633  3581  3786 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+2938:12-30 00:59:37.633  3581  3786 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+2939:12-30 00:59:37.633  3581  3786 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+2940:12-30 00:59:37.633  3581  3786 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+2941:12-30 00:59:37.633  3581  3786 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+2942:12-30 00:59:37.633  3581  3786 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+2943-12-30 00:59:37.634  3581  3786 D Capacitor: Sending plugin error: {"save":false,"callbackId":"99952272","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+2944-12-30 00:59:37.638  1449  1481 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+2945-12-30 00:59:37.638  1449  1481 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+2946-12-30 00:59:37.639  1449  1460 I gle.android.gms: Background young concurrent copying GC freed 89437(5262KB) AllocSpace objects, 45(2508KB) LOS objects, 44% free, 9011KB/15MB, paused 67.409ms,18us total 969.487ms
+2947-12-30 00:59:37.640   514   590 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+2948-12-30 00:59:37.640   514   590 D PackageManager: Clear ephemeral installer activity
+2949-12-30 00:59:37.895     0     0 I binder  : 514:570 ioctl 400c620e 720710103b30 returned -11
+2950-12-30 00:59:37.897     0     0 I binder  : 514:570 ioctl 400c620e 720710103b30 returned -11
+2951-12-30 00:59:37.643  2402  2914 D CompatibilityChangeReporter: Compat change id reported: 263076149; UID 10142; state: DISABLED
+2952-12-30 00:59:37.646  2402  2914 I org.webrtc.Logging: EffectsMiniBenchmarkWorkerFactory: Received worker class com.google.android.libraries.hub.workmanager.HubListenableWorker
+2953-12-30 00:59:37.656  1449  1481 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+2954-12-30 00:59:37.657   514  2879 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+2955-12-30 00:59:37.657   514  2879 D PackageManager: Clear ephemeral installer activity
+2956-12-30 00:59:37.657  1449  1481 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+2957-12-30 00:59:37.657  1449  1481 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+2958-12-30 00:59:37.658   514   570 E ActivityManager: Unable to freeze binder for 2402: -11
+2959-12-30 00:59:37.663   514  1847 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10145; state: DISABLED
+2960-12-30 00:59:37.671   514   538 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+2961-12-30 00:59:37.693  1402  1402 W ChimeraUtils: Module com.google.android.gms.nearby missing resource null(0)
+2962-12-30 00:59:37.757  1048  2001 D com.android.ons.ONSProfileActivator: ERR_AUTO_PROVISIONING_DISABLED
+2963-12-30 00:59:37.757  1024  1345 I HeadsetPhoneState: stopListenForPhoneState(), no listener indicates nothing is listening
+2964-12-30 00:59:37.757  1024  1345 W HeadsetPhoneState: startListenForPhoneState, no event to listen
+2965-12-30 00:59:37.762  1048  1048 D CompatibilityChangeReporter: Compat change id reported: 186082280; UID 1001; state: ENABLED
+2966-12-30 00:59:37.762  1402  3146 I Auth    : [WorkAccountServiceImpl] updating authenticator enabled state to: false
+2967-12-30 00:59:37.763   514  2860 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+2968-12-30 00:59:37.763   514  2860 D PackageManager: Clear ephemeral installer activity
+2969-12-30 00:59:37.768  1048  1048 D CarrierSvcBindHelper: onPackageModified: com.android.intentresolver
+2970-12-30 00:59:37.768  1048  1048 D CarrierSvcBindHelper: No carrier app for: 0
+2971-12-30 00:59:37.768  1048  1048 I Telephony: Carrier-config changed, checking for phone account updates.
+2972-12-30 00:59:37.768  1048  1048 D Telephony: TelecomAccountRegistry: handleCarrierConfigChange: subId=1, accountSubId=1
+--
+3127:12-30 00:59:38.191  3581  3581 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+3128-12-30 00:59:38.191  3581  3581 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+3129-12-30 00:59:38.193  3886  3886 E ConfigUpdater: ignoring update request
+3130-12-30 00:59:38.202   514  2173 W system_server: Long monitor contention with owner NetworkPolicy (751) at void com.android.server.net.NetworkPolicyManagerService$14.onReceive(android.content.Context, android.content.Intent)(NetworkPolicyManagerService.java:1958) waiters=0 in void com.android.server.net.NetworkPolicyManagerService.setAppIdleWhitelist(int, boolean) for 124ms
+3131-12-30 00:59:38.218   514   600 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10134; state: ENABLED
+3132-12-30 00:59:38.257   514   922 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 1000; state: DISABLED
+3133-12-30 00:59:38.258   334   334 I netd    : bandwidthRemoveInterfaceQuota(eth0) <0.65ms>
+3134-12-30 00:59:38.260   334   334 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.43ms>
+3135-12-30 00:59:38.265   833  1020 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+3136-12-30 00:59:38.266   833  1020 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+3137-12-30 00:59:38.266   833  1020 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+3138-12-30 00:59:38.267   833  1020 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+3139-12-30 00:59:38.275   514  2173 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10169; state: ENABLED
+3140-12-30 00:59:38.278   514   620 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+3141-12-30 00:59:38.278  1270  1270 D CellBroadcastReceiver: onReceive Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 cmp=com.google.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+3142-12-30 00:59:38.287  3886  3886 E ConfigUpdater: ignoring update request
+3143-12-30 00:59:38.289  1048  1048 D CarrierSvcBindHelper: onPackageModified: com.google.android.apps.wellbeing
+3144-12-30 00:59:38.294  1048  1048 D CarrierSvcBindHelper: No carrier app for: 0
+3145-12-30 00:59:38.299  1048  1332 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gm
+3146-12-30 00:59:38.304  1048  1048 D CarrierSvcBindHelper: onPackageModified: com.google.android.contacts
+3147-12-30 00:59:38.304  1048  1048 D CarrierSvcBindHelper: No carrier app for: 0
+3148-12-30 00:59:38.307  1048  1048 D CarrierSvcBindHelper: onPackageModified: com.google.android.gms
+3149-12-30 00:59:38.307  1048  1048 D CarrierSvcBindHelper: No carrier app for: 0
+3150-12-30 00:59:38.309  1048  1048 D CarrierSvcBindHelper: onPackageModified: com.google.android.apps.youtube.music
+3151-12-30 00:59:38.309  1048  1048 D CarrierSvcBindHelper: No carrier app for: 0
+3152-12-30 00:59:38.310  1048  1332 D ImsResolver: maybeAddedImsService, packageName: com.google.android.apps.wellbeing
+3153-12-30 00:59:38.310  1048  1332 D ImsResolver: maybeAddedImsService, packageName: com.google.android.contacts
+3154-12-30 00:59:38.310  1048  1332 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+3155-12-30 00:59:38.325  3944  3944 D nativeloader: Configuring clns-shared-6 for other apk /system_ext/priv-app/NexusLauncherRelease/NexusLauncherRelease.apk. target_sdk_version=33, uses_libraries=, library_path=/system_ext/priv-app/NexusLauncherRelease/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.apps.nexuslauncher:/system_ext/priv-app/NexusLauncherRelease:/system/lib64:/system_ext/lib64
+3156-12-30 00:59:38.336  2982  3022 W id.gms.unstable: Long monitor contention with owner binder:2982_4 (3638) at void afyd.b(afye, afya)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):19) waiters=0 in void afyd.b(afye, afya) for 211ms
+3157-12-30 00:59:38.338  1270  4031 D CellBroadcastContentProvider: database changed: notifying observers...
+--
+17639:12-30 01:00:10.773  5005  5170 E Capacitor/Plugin: Item with given key does not exist
+17640:12-30 01:00:10.773  5005  5170 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+17641:12-30 01:00:10.773  5005  5170 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+17642:12-30 01:00:10.773  5005  5170 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+17643:12-30 01:00:10.773  5005  5170 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+17644:12-30 01:00:10.773  5005  5170 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+17645:12-30 01:00:10.773  5005  5170 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+17646:12-30 01:00:10.773  5005  5170 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+17647:12-30 01:00:10.773  5005  5170 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+17648:12-30 01:00:10.773  5005  5170 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+17649:12-30 01:00:10.773  5005  5170 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+17650:12-30 01:00:10.773  5005  5170 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+17651:12-30 01:00:10.773  5005  5170 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+17652:12-30 01:00:10.773  5005  5170 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+17653-12-30 01:00:10.774   514   600 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10130; state: ENABLED
+17654-12-30 01:00:10.775  5005  5170 D Capacitor: Sending plugin error: {"save":false,"callbackId":"47315405","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+17655-12-30 01:00:10.777  5005  5005 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+17656-12-30 01:00:10.779  4542  4542 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_EXECUTE_QUEUED_FixupMessageStatusOnStartupAction elapsedRealTime: 85966 currentTimeMillis: 1798592410779
+17657-12-30 01:00:10.779  4542  4542 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_EXECUTE_QUEUED_ProcessPendingMessagesAction elapsedRealTime: 85966 currentTimeMillis: 1798592410779
+17658-12-30 01:00:10.782  4542  4666 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@1c70bdc
+17659-12-30 01:00:10.784  4542  5049 I BugleDataModel: FixupMessageStatusOnStartupAction: sendFailedCnt: 0, downloadFailedCnt: 0, partsProcessingFailedCnt: 0
+17660-12-30 01:00:10.788  5005  5005 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 47315406, pluginId: App, methodName: addListener
+17661-12-30 01:00:10.789  5005  5005 V Capacitor: callback: 47315406, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+17662-12-30 01:00:10.790  5005  5005 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+17663-12-30 01:00:10.790  5005  5005 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 47315407, pluginId: App, methodName: addListener
+17664-12-30 01:00:10.790  5005  5005 V Capacitor: callback: 47315407, pluginId: App, methodName: addListener, methodData: {"eventName":"appUrlOpen"}
+17665-12-30 01:00:10.794  4542  5049 I BugleDataModel: PendingMessagesProcessor: process from FixupMessageStatusOnStartupAction due to connectivity changed with delay 0 with queues:
+17666-12-30 01:00:10.794  4542  5049 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel sms_send 
+17667-12-30 01:00:10.794  4542  5049 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel mms_send 
+17668-12-30 01:00:10.794  4542  5049 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel mms_download 
+17669-12-30 01:00:10.794  4542  5049 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel rcs_send 
+17670-12-30 01:00:10.794  4542  5049 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel rcs_ft_upload 
+17671-12-30 01:00:10.794  4542  5049 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel rcs_ft_download 
+17672-12-30 01:00:10.794  4542  5049 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel cloud_sync_send 
+17673-12-30 01:00:10.794  4542  5049 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel cloud_sync_attachment_download 
+17674-12-30 01:00:10.794  5005  5005 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+17675-12-30 01:00:10.795  5005  5005 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 47315408, pluginId: App, methodName: getLaunchUrl
+17676-12-30 01:00:10.795  5005  5005 V Capacitor: callback: 47315408, pluginId: App, methodName: getLaunchUrl, methodData: {}
+17677-12-30 01:00:10.798  4542  5049 I BugleDataModel: PendingMessagesProcessor: process from ProcessPendingMessagesAction due to scheduled processing with delay 0 with queues:
+17678-12-30 01:00:10.798  5005  5005 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+17679-12-30 01:00:10.799  5005  5005 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 47315409, pluginId: App, methodName: addListener
+17680-12-30 01:00:10.799  5005  5005 V Capacitor: callback: 47315409, pluginId: App, methodName: addListener, methodData: {"eventName":"appUrlOpen"}
+17681-12-30 01:00:10.802  4542  4647 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+17682-12-30 01:00:10.812  5005  5142 D Capacitor: Handling local request: https://localhost/liquidity/header-tools.js
+--
+17788:12-30 01:00:10.994  5005  5005 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+17789-12-30 01:00:10.996  5005  5005 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+17790-12-30 01:00:10.998  5005  5157 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/side-panel.js
+17791-12-30 01:00:11.000  5005  5148 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/links.js
+17792-12-30 01:00:11.001  5005  5146 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/account-panel.js
+17793-12-30 01:00:11.009  5005  5145 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/pulse-box.js
+17794-12-30 01:00:11.064  5005  5148 D Capacitor: Handling local request: https://localhost/liquidity/store/format.js
+17795-12-30 01:00:11.069  5005  5145 D Capacitor: Handling local request: https://localhost/liquidity/store/cart.js
+17796-12-30 01:00:11.075  5005  5146 D Capacitor: Handling local request: https://localhost/liquidity/store/sheets.js
+17797-12-30 01:00:11.077  5005  5157 D Capacitor: Handling local request: https://localhost/liquidity/store/distributor.js
+17798-12-30 01:00:11.078  5005  5142 D Capacitor: Handling local request: https://localhost/liquidity/store/pay-card.js
+17799-12-30 01:00:11.080  5005  5144 D Capacitor: Handling local request: https://localhost/liquidity/store/checkout.js
+17800-12-30 01:00:11.081  5005  5144 D Capacitor: Handling local request: https://localhost/liquidity/nav-pop.js
+17801-12-30 01:00:11.104   833  4790 I PermissionControllerServiceImpl: Updating user sensitive for user 0
+17802-12-30 01:00:11.108  5005  5148 D Capacitor: Handling local request: https://localhost/liquidity/wheel/daily-offer.js
+17803-12-30 01:00:11.131  5005  5064 D EGL_emulation: app_time_stats: avg=97.33ms min=6.20ms max=836.41ms count=11
+17804-12-30 01:00:11.161  5005  5142 D Capacitor: Handling local request: https://localhost/stores/giddys/store.json
+17805-12-30 01:00:11.172   514   922 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+17806-12-30 01:00:11.172   514   922 D PackageManager: Clear ephemeral installer activity
+17807-12-30 01:00:11.179   514  2174 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+17808-12-30 01:00:11.179   514  2174 D PackageManager: Clear ephemeral installer activity
+17809-12-30 01:00:11.235  5005  5148 D Capacitor: Handling local request: https://localhost/stores/giddys/media/sol.webp
+17810-12-30 01:00:11.238  5005  5157 D Capacitor: Handling local request: https://localhost/stores/giddys/media/token-expb.webp
+17811-12-30 01:00:11.239  5005  5146 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/giddys-icon-192.png
+17812-12-30 01:00:11.240  5005  5145 D Capacitor: Handling local request: https://localhost/liquidity/store/checkout-test.js
+17813-12-30 01:00:11.242  5005  5144 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/giddys-favicon.png
+17814-12-30 01:00:11.265  5005  5142 D Capacitor: Handling local request: https://localhost/liquidity/store/checkout-live.js
+17815-12-30 01:00:11.267  5005  5144 D Capacitor: Handling local request: https://localhost/liquidity/wallet/network.js
+17816-12-30 01:00:11.293  5005  5142 D Capacitor: Handling local request: https://localhost/assets/js/wallet/ofid-wallet.js
+17817-12-30 01:00:11.299  5005  5144 D Capacitor: Handling local request: https://localhost/assets/js/wallet/config.js
+17818-12-30 01:00:11.300  5005  5144 D Capacitor: Handling local request: https://localhost/assets/js/wallet/shared.js
