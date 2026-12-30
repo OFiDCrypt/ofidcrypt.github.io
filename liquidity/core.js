@@ -4,7 +4,7 @@
      1. Page lock   window.LiquidityPageLock: one lock for every panel that covers the page (counted by owner)
      2. Menu sheet  open, close on any touch outside, swipe up to close
      3. Finger hold while the page is locked (iPhone)
-     4. Reveal motion, footer Docs link, footer year
+     4. Reveal motion, picture fade-in, footer Docs link, footer year
      5. Account spot and Leaderboard link: the signed-in picture (header on desktop, menu on phones) on every page;
         with the side panel on (liquidity/side-panel/), the picture opens the panel instead */
 
@@ -160,7 +160,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
     document.addEventListener("wheel", hold, { passive: false });
   }
 
-  // ---------- 4. Reveal motion, footer Docs link, footer year ----------
+  // ---------- 4. Reveal motion, picture fade-in, footer Docs link, footer year ----------
   const items = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((entries) => {
@@ -172,6 +172,13 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
   } else {
     items.forEach((el) => el.classList.add("is-in"));
   }
+
+  // Pictures marked .fade-in fade in once loaded (core.css), never pop in. One that has already loaded shows at once.
+  document.querySelectorAll("img.fade-in").forEach((img) => {
+    const show = () => img.classList.add("is-loaded");
+    if (img.complete && img.naturalWidth) show();
+    else { img.addEventListener("load", show, { once: true }); img.addEventListener("error", show, { once: true }); }
+  });
 
   // Every footer gets a small Docs link (one place for all pages), before Privacy, unless the page already has one.
   const fnav = document.querySelector(".footer nav");

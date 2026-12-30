@@ -347,6 +347,21 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .captcha-box:not([hidden]) { display: grid; place-items: center; width: 100%; min-height: 92px; padding: 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--captcha-bg, transparent); overflow: hidden; }
 .captcha-box iframe { display: block; clip-path: inset(1px 3px 3px 1px round 4px); }
 
+/* Wordmark: a brand's logo used as a page or section title (the Giddy's Cards logo). The words stay in the picture's alt.
+   --mark-plate / --mark-pad: a backing for logos with white lettering, set by the brand pack. Dark packs leave it off;
+   a light pack sets a dark plate, so white script never sits on a light ground. --mark-w: the widest it gets. */
+.wordmark { display: block; width: min(100%, var(--mark-w, 560px)); margin: 0 auto 10px; padding: var(--mark-pad, 0); border-radius: 22px; background: var(--mark-plate, transparent); }
+.wordmark img { display: block; width: 100%; height: auto; }
+.wordmark-sm { --mark-w: 300px; margin-inline: 0; }
+a.wordmark { transition: transform 200ms ease; }
+a.wordmark:hover { transform: translateY(-2px); }
+
+/* Pictures that fade in once loaded and never pop in: core.js adds .is-loaded. With scripts off they just show. */
+@media (scripting: enabled) {
+  img.fade-in { opacity: 0; transition: opacity 420ms ease; }
+  img.fade-in.is-loaded { opacity: 1; }
+}
+
 /* Motion: content rises in gently once, nothing loops but the hero art */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity 420ms ease, transform 420ms ease; }
 .reveal.is-in { opacity: 1; transform: none; }
