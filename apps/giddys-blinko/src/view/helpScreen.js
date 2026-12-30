@@ -169,12 +169,12 @@
       const scene = this.scene, cw = this.cw, u = px => this.u(px), pad = u(12), textX = pad + u(40), wrap = cw - textX - pad, g = GB.CONFIG.guides;
       const lead = this.say(textX, y + pad, 'Quick guides', { size: 16, bold: true, wrap });
       const lh = typeof lead.height === 'number' ? lead.height : u(20);
-      const body = this.say(textX, y + pad + lh + u(2), 'Every rule on one page, or five minutes for your first round.', { size: 13, color: 'mut', wrap });
+      const body = this.say(textX, y + pad + lh + u(2), 'The One-Minute Card has every rule on one page. The Five-Minute Quick Start walks you through your first round.', { size: 13, color: 'mut', wrap });
       const bh = typeof body.height === 'number' ? body.height : u(34);
       const textBottom = Math.max(y + pad + lh + u(2) + bh, y + pad + u(36));   // under the picture too, so the buttons never crowd it
       const gap = u(8), btnH = u(40), btnW = (cw - 2 * pad - gap) / 2, btnY = textBottom + u(10) + btnH / 2;
-      const one = this.chip(pad + btnW / 2, btnY, btnW, btnH, '1-MINUTE CARD', { size: 13, onClick: () => this.follow(g.oneMinute) });
-      const five = this.chip(cw - pad - btnW / 2, btnY, btnW, btnH, '5-MINUTE GUIDE', { size: 13, onClick: () => this.follow(g.fiveMinute) });
+      const one = this.chip(pad + btnW / 2, btnY, btnW, btnH, '1 MINUTE', { size: 13, onClick: () => this.follow(g.oneMinute) });
+      const five = this.chip(cw - pad - btnW / 2, btnY, btnW, btnH, '5 MINUTES', { size: 13, onClick: () => this.follow(g.fiveMinute) });
       const h = btnY + btnH / 2 + pad - y;
       const card = this.card(0, y, cw, h);
       const icon = scene.add.image(pad + u(16), y + pad + u(18), 'ui/icon-help').setDisplaySize(u(34), u(34));
