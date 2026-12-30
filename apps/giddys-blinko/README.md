@@ -675,3 +675,12 @@ Tokin (Dec 28, main channel): "Pass on the app fixes". His wife's email sign-in 
 - **Too many sign-ins:** a 429 from the engine or the account service now says "Too many sign-ins from this network. Try again in a few minutes." (`signInTrouble`), not "No connection" or "The points server did not answer". The automatic sign-in at the start of a visit and when the phone comes back online rests until the engine's wait is over (at least a minute, 5 minutes when it gives none).
 - **Signed in:** an account that already has its email (`/v1/me` apps with provider `account`) shows SIGNED IN, greyed out, where SAVE YOUR PROGRESS was (`profile.emailSignedIn`); a tap does nothing.
 - Tests: the four "sign-in fixes" tests in `tests/engineHost.test.js`.
+
+## Giddy's Cards logo on the card reveal and the Plinko results (side branch, build number set when it goes live)
+
+Tokin (Dec 30): "Both spots, would it look better centered on Plinko?"
+
+- **Card reveal** (`src/giftReveal.js`): the logo sits over "A GIFT FOR YOU", on the Tap to open screen and on the reveal itself. `o.logo` gives the picture; `CONFIG.gifts.logo` (the card collection's own `assets/cards/book/giddys-cards-logo.webp`) is passed by `src/cardGifts.js` and by the Plinko bonus reveal (`src/plinkoBonus.js`). null leaves it out.
+- **Plinko results** (`plinko/js/app.js`, `plinko/plinko.css`): the logo replaces the CARDS heading, centred over the centred row of cards, with their points at the right.
+- Both fade in once loaded, never pop in. Both screens are always dark, in the light theme too, so the white "Giddy's" needs no backing. The cards themselves are unchanged.
+- Tests: `tests/cardGifts.test.js` (the logo wiring), `tests/plinkoEveryRound.test.js` (the heading).

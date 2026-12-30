@@ -256,3 +256,16 @@ test('the reveal never asks an iPhone for its motion (Madden, Dec 29: no "motion
   const src = fs.readFileSync(path.join(root, 'src/giftReveal.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
   assert.doesNotMatch(src, /requestPermission\s*\(/);
 });
+
+test('the Giddy\u2019s Cards logo over the reveal (Tokin, Dec 30: "Both spots"): one config line, faded in, the same file as the card collection', () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+  const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const cfg = read('src/config.js'), rev = read('src/giftReveal.js');
+  assert.match(cfg, /gifts: \{[^}]*logo: 'assets\/cards\/book\/giddys-cards-logo\.webp' \}/);
+  assert.ok(fs.existsSync(path.join(root, 'assets/cards/book/giddys-cards-logo.webp')));
+  assert.match(read('src/cardGifts.js'), /logo: \(GB\.CONFIG\.gifts \|\| \{\}\)\.logo \|\| null/);
+  assert.match(read('src/plinkoBonus.js'), /logo: \(GB\.CONFIG\.gifts \|\| \{\}\)\.logo \|\| null/);
+  assert.match(rev, /\.gr-logo\{[^}]*opacity:0;transition:opacity \.5s ease\}/, 'starts hidden and fades in');
+  assert.match(rev, /img\.addEventListener\('load', show\)/, 'shown only once its picture has loaded');
+  assert.match(rev, /if \(!o\.logo\) return null;/, 'no logo given, none drawn');
+});

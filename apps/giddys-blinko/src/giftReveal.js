@@ -22,7 +22,8 @@
  * (view/newCardStrip.js, drawn here in the same navy foam) show only for a card not in the player's collection yet (isNew), and the holo
  * strip gets its light pass (view/holoStrip.js).
  *
- *   GB.GiftReveal.show({ face, back, name, message, from, isNew, holoY, rarity, peel, ok, later, reduced, voice, sound }) -> Promise<boolean>  true on COLLECT
+ *   GB.GiftReveal.show({ face, back, name, message, from, isNew, holoY, rarity, peel, ok, later, reduced, voice, sound, logo }) -> Promise<boolean>  true on COLLECT
+ *     logo: the Giddy's Cards logo's address, shown over the heading (CONFIG.gifts.logo); none leaves it out
  *     later: the second button's words; false shows only the ok button (title: the heading, default A GIFT FOR YOU)
  *     voice: a voice clip's address played over the reveal (CONFIG.gifts.voice); sound: a GB.Sound to use (else it makes its own)
  *     The sounds and their timing live in src/giftRevealSound.js.
@@ -82,6 +83,10 @@
 .gr-pool{position:absolute;left:50%;top:var(--gr-floor);width:min(90vw,560px);height:12vh;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,230,170,.35),rgba(255,230,170,0) 70%);opacity:0;pointer-events:none}
 .gr-col{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));box-sizing:border-box}
 .gr-head{text-align:center;opacity:0;margin-bottom:10px}
+/* The Giddy's Cards logo over the heading (o.logo): fades in once its picture has loaded, never pops in. The stage is always dark, so the
+   white "Giddy's" needs no backing, in the light theme too. */
+.gr-logo{display:block;width:min(46vw,170px);height:auto;margin:0 auto 6px;opacity:0;transition:opacity .5s ease}
+.gr-logo.gr-in{opacity:1}
 .gr-head b{display:block;color:${GOLD};font-size:21px;letter-spacing:.06em}
 .gr-head span{color:${MUTED};font-size:13px}
 .gr-card{position:relative;width:var(--gr-w);aspect-ratio:5/7;flex:none}
@@ -333,7 +338,18 @@
       return d;
     }));
     const col = el('div', 'gr-col', camera);
+    /** The Giddy's Cards logo (o.logo) at the top of `parent`: shown once loaded, with a fade. */
+    const logoIn = parent => {
+      if (!o.logo) return null;
+      const img = el('img', 'gr-logo', parent); img.alt = 'Giddy\u2019s Cards'; img.decoding = 'async';
+      const show = () => requestAnimationFrame(() => img.classList.add('gr-in'));
+      img.addEventListener('load', show); img.addEventListener('error', () => img.remove());
+      img.src = o.logo;
+      if (img.complete && img.naturalWidth) show();
+      return img;
+    };
     const head = el('div', 'gr-head', col);
+    logoIn(head);
     el('b', null, head, o.title || 'A GIFT FOR YOU'); el('span', null, head, o.from || 'From Giddy\u2019s');
     const card = el('div', 'gr-card', col);
     stage.style.setProperty('--gr-c', GLOW[o.rarity] || GLOW.rare);
@@ -598,6 +614,7 @@
     // ---- start: at once when the phone already lets sound play (or there is none), else after one tap on "Open" ----
     const gate = needsTap(sfx, o.settings) ? (() => {
       const g = el('div', 'gr-gate', stage);
+      logoIn(g);
       el('b', null, g, o.title || 'A GIFT FOR YOU'); el('span', null, g, o.from || 'From Giddy\u2019s');
       const b = el('button', null, g, o.open || 'TAP TO OPEN'); b.type = 'button';
       return { g, b };

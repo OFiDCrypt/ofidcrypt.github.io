@@ -78,7 +78,7 @@ test('wiring: full screen board, the engine\'s cups and prizes, card reveals, th
   assert.match(app, /const cup = plan \? plan\.drops\[n\]\.cup : T\.pickCup/, 'counted: each ball goes to the engine\'s cup');
   assert.match(app, /if \(drop\.card\) up\(\{ card: \{ id: drop\.card\.id, copy: drop\.card\.copy \}/, 'a card won goes up for its reveal');
   assert.match(app, /if \(!paused\) for \(let i = 0; i < 3; i\+\+\) sim\.step\(\)/, 'the board holds still under a reveal');
-  assert.match(app, /<h3>COINS<\/h3>/); assert.match(app, /<h3>POINTS<\/h3>/); assert.match(app, /<h3>CARDS/); assert.match(app, /pk-s-total/);
+  assert.match(app, /<h3>COINS<\/h3>/); assert.match(app, /<h3>POINTS<\/h3>/); assert.match(app, /<h3 class="pk-s-cardshead"><img class="pk-s-logo" src="\$\{ART\.cardsLogo\}" alt="CARDS: /, 'the cards won: the Giddy\u2019s Cards logo heading'); assert.match(app, /pk-s-total/);
   assert.match(css, /\.pk-bonus \.pk-canvas-wrap \{ position: fixed; inset: 0;/, 'the board fills the screen');
   assert.match(mod, /later: false/, 'the reveal has one button: the card is already in the collection');
   assert.match(mod, /root\.classList\.add\('gb-under'\)/, 'the reveal plays over the board');
