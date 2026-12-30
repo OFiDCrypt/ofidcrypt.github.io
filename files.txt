@@ -1,0 +1,3 @@
+files:
+profileInstalled
+package:/data/app/~~8FlJ763eQtiO0OMnjpFExg==/ca.giddys.shop-O09sBCAEU30a0kaw9XhoDg==/base.apk

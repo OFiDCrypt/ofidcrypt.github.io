@@ -1,0 +1,158 @@
+3623:12-30 01:11:49.903  3118  3399 E Capacitor/Plugin: Item with given key does not exist
+3624:12-30 01:11:49.903  3118  3399 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+3625:12-30 01:11:49.903  3118  3399 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+3626:12-30 01:11:49.903  3118  3399 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+3627:12-30 01:11:49.903  3118  3399 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+3628:12-30 01:11:49.903  3118  3399 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+3629:12-30 01:11:49.903  3118  3399 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+3630:12-30 01:11:49.903  3118  3399 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+3631:12-30 01:11:49.903  3118  3399 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+3632:12-30 01:11:49.903  3118  3399 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+3633:12-30 01:11:49.903  3118  3399 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+3634:12-30 01:11:49.903  3118  3399 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+3635:12-30 01:11:49.903  3118  3399 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+3636:12-30 01:11:49.903  3118  3399 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+3637-12-30 01:11:49.904  3118  3399 D Capacitor: Sending plugin error: {"save":false,"callbackId":"2456958","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+3638-12-30 01:11:49.905   519   591 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+3639-12-30 01:11:49.908   519   591 D PackageManager: Clear ephemeral installer activity
+3640-12-30 01:11:49.917   831   831 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+3641-12-30 01:11:49.970  1449  3648 I SnapshotHandler: Unable to retrieve flag snapshot for com.google.android.gms.phenotype, using defaults.
+3642-12-30 01:11:49.977   833   847 I ssioncontroller: Background young concurrent copying GC freed 89449(4671KB) AllocSpace objects, 0(0B) LOS objects, 42% free, 6129KB/10MB, paused 15us,8us total 316.918ms
+3643-12-30 01:11:50.008   519  2470 W system_server: Long monitor contention with owner android.display (541) at android.content.res.XmlBlock android.content.res.AssetManager.openXmlBlockAsset(int, java.lang.String)(AssetManager.java:1128) waiters=0 in java.lang.CharSequence android.content.res.AssetManager.getResourceText(int) for 434ms
+3644-12-30 01:11:50.008  1396  1396 I NearbyFastPair: NearbyAppHelper: Tethering package version code: 340818080 [CONTEXT service_id=265 ]
+3645-12-30 01:11:50.013  3029  3095 I DynamiteModule: Considering local module com.google.android.gms.cronet_dynamite:0 and remote module com.google.android.gms.cronet_dynamite:2411
+3646-12-30 01:11:50.013  3029  3095 I DynamiteModule: Selected remote version of com.google.android.gms.cronet_dynamite, version >= 2411
+3647-12-30 01:11:50.014  3029  3095 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.dm': No such file or directory
+3648-12-30 01:11:50.032   519   919 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10145; state: DISABLED
+3649-12-30 01:11:50.053   831   831 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+3650-12-30 01:11:50.088  1396  2078 E WakeLock: GCM_HB_ALARM release without a matched acquire!
+3651-12-30 01:11:50.088  1396  2078 W WakeLock: GCM_HB_ALARM counter does not exist
+3652-12-30 01:11:50.094  1396  1476 I FontLog : Using directory in FlatBuffer format [CONTEXT service_id=132 ]
+3653-12-30 01:11:50.097  1667  3003 I MicroDataManager: Created a new hotword model for:
+3654-12-30 01:11:50.097  1667  3003 I MicroDataManager:  LOC: en-US/hotword.data SR: 16000 CC: 1
+3655-12-30 01:11:50.100  1601  2165 W AiAiTextClassifier: Model sync failed.
+3656-12-30 01:11:50.100  1601  2165 W AiAiTextClassifier: kit: Request of 1 packs for webref-2-en-us-manifest failed
+3657-12-30 01:11:50.100  1601  2165 W AiAiTextClassifier: 	at cjq.call(PG:126)
+3658-12-30 01:11:50.100  1601  2165 W AiAiTextClassifier: 	at oeh.a(Unknown Source:2)
+3659-12-30 01:11:50.100  1601  2165 W AiAiTextClassifier: 	at ofj.run(PG:3)
+3660-12-30 01:11:50.100  1601  2165 W AiAiTextClassifier: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+3661-12-30 01:11:50.100  1601  2165 W AiAiTextClassifier: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+3662-12-30 01:11:50.100  1601  2165 W AiAiTextClassifier: 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:307)
+3663-12-30 01:11:50.100  1601  2165 W AiAiTextClassifier: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+3664-12-30 01:11:50.100  1601  2165 W AiAiTextClassifier: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+3665-12-30 01:11:50.100  1601  2165 W AiAiTextClassifier: 	at java.lang.Thread.run(Thread.java:1012)
+3666-12-30 01:11:50.100  1601  2165 W AiAiTextClassifier: Caused by: koy: HTTP_ERROR 404, url: https://gstatic.com/webref-ondevice/aiai/19071200_pir/2/en-us/superpacks_manifest.zip
+--
+3777:12-30 01:11:50.311  3118  3118 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+3778-12-30 01:11:50.313  3118  3118 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+3779-12-30 01:11:50.319  3118  3209 I OpenGLRenderer: Davey! duration=1048ms; Flags=0, FrameTimelineVsyncId=5164, IntendedVsync=50109770141, Vsync=50759770115, InputEventId=0, HandleInputStart=50768487261, AnimationStart=50768490936, PerformTraversalsStart=51019010332, DrawStart=51019117531, FrameDeadline=50126436807, FrameInterval=50762847885, FrameStartTime=16666666, SyncQueued=51019351929, SyncStart=51021090678, IssueDrawCommandsStart=51021110527, SwapBuffers=51060732535, FrameCompleted=51159931723, DequeueBufferDuration=4777, QueueBufferDuration=431040, GpuCompleted=51159931723, SwapBuffersCompleted=51158732064, DisplayPresentTime=0, CommandSubmissionCompleted=51060732535, 
+3780-12-30 01:11:50.331   831   831 I Choreographer: Skipped 109 frames!  The application may be doing too much work on its main thread.
+3781-12-30 01:11:50.348   335   375 I netd    : tetherGetStats() -> {[]} <1.32ms>
+3782-12-30 01:11:50.396  1396  1405 W .gms.persistent: Suspending all threads took: 184.553ms
+3783-12-30 01:11:50.408   519   760 D ConnectivityService: [101 CELLULAR] EVENT_NETWORK_INFO_CHANGED, going from CONNECTING to CONNECTED
+3784-12-30 01:11:50.409   335   375 I netd    : networkCreate(NativeNetworkConfig{netId: 101, networkType: PHYSICAL, permission: 0, secure: false, vpnType: -1, excludeLocalRoutes: false}) <0.04ms>
+3785-12-30 01:11:50.410   335   375 I netd    : createNetworkCache(101) <0.07ms>
+3786-12-30 01:11:50.410   519   760 D DnsManager: sendDnsConfigurationForNetwork(101, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, , [])
+3787-12-30 01:11:50.411   335   375 I resolv  : resolv_set_nameservers: netid = 101, addr = 10.0.2.3
+3788-12-30 01:11:50.411   335   375 I netd    : DnsResolverService::setResolverConfiguration(101, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, "", []) -> (0) (0.1ms)
+3789-12-30 01:11:50.411   335   375 I netd    : setResolverConfiguration(ResolverParamsParcel{netId: 101, sampleValiditySeconds: 1800, successThreshold: 25, minSamples: 8, maxSamples: 64, baseTimeoutMsec: 0, retryCount: 0, servers: [10.0.2.3], domains: [], tlsName: , tlsServers: [], tlsFingerprints: [], caCertificate: , tlsConnectTimeoutMs: 0, resolverOptions: (null), transportTypes: [0]}) <0.16ms>
+3790-12-30 01:11:50.411   335   375 I netd    : setNetworkAllowlist([NativeUidRangeConfig{netId: 101, uidRanges: [UidRangeParcel{start: 0, stop: 99999}], subPriority: 0}, NativeUidRangeConfig{netId: 100, uidRanges: [UidRangeParcel{start: 0, stop: 99999}], subPriority: 0}]) <0.00ms>
+3791-12-30 01:11:50.411   519   760 W DnsManager: updatePrivateDns(101, PrivateDnsConfig{true:/[]})
+3792-12-30 01:11:50.411   519   760 D ConnectivityService: Setting DNS servers for network 101 to [/10.0.2.3]
+3793-12-30 01:11:50.414   519   760 D DnsManager: sendDnsConfigurationForNetwork(101, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, , [10.0.2.3])
+3794-12-30 01:11:50.414   335   375 I resolv  : setDoh: No suitable DoH server found
+3795-12-30 01:11:50.414   335   375 I netd    : DnsResolverService::setResolverConfiguration(101, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, "", [10.0.2.3]) -> (0) (0.1ms)
+3796-12-30 01:11:50.414   335   375 I netd    : setResolverConfiguration(ResolverParamsParcel{netId: 101, sampleValiditySeconds: 1800, successThreshold: 25, minSamples: 8, maxSamples: 64, baseTimeoutMsec: 0, retryCount: 0, servers: [10.0.2.3], domains: [], tlsName: , tlsServers: [10.0.2.3], tlsFingerprints: [], caCertificate: , tlsConnectTimeoutMs: 0, resolverOptions: (null), transportTypes: [0]}) <0.17ms>
+3797-12-30 01:11:50.421  1396  2786 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+3798-12-30 01:11:50.430  1674  3613 W ProviderInstaller: Failed to load providerinstaller module: No acceptable module com.google.android.gms.providerinstaller.dynamite found. Local version is 0 and remote version is 0.
+3799-12-30 01:11:50.432  1449  2757 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+3800-12-30 01:11:50.435  1449  2757 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+3801-12-30 01:11:50.437  1449  2757 I NamespaceManager: Package com.android.media name not found! Using module version.
+3802-12-30 01:11:50.439   831   895 D EGL_emulation: app_time_stats: avg=2089.46ms min=1422.64ms max=2756.27ms count=2
+3803-12-30 01:11:50.441  1449  2757 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+3804-12-30 01:11:50.444  1449  2757 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+3805-12-30 01:11:50.444  1449  2757 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+3806-12-30 01:11:50.445  1449  2757 I NamespaceManager: Package com.android.media name not found! Using module version.
+3807-12-30 01:11:50.445  1449  2757 I NamespaceManager: Package 1 name not found! Using module version.
+--
+20059:12-30 01:12:28.040  3407  3407 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+20060-12-30 01:12:28.040   519  2127 I ActivityManager: Killing 3407:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+20061-12-30 01:12:28.042   519  2127 W ActivityTaskManager: Force removing ActivityRecord{118e1f9 u0 ca.giddys.shop/.MainActivity t8 f}}: app died, no saved state
+20062-12-30 01:12:28.050   831   861 V WindowManagerShell: Transition requested: android.os.BinderProxy@e72f1a5 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=ca.giddys.shop/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{ca.giddys.shop/ca.giddys.shop.MainActivity} numActivities=0 lastActiveTime=81372 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@72f597a} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+20063-12-30 01:12:28.050  1396  2930 W .gms.persistent: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.PersistentIntentOperationChimeraService-Executor] processing com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener for action com.google.android.gms.chimera.container.CONTAINER_UPDATED (2922) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void hjm.run() for 34.197s
+20064-12-30 01:12:28.053   519   550 I libprocessgroup: Successfully killed process cgroup uid 99000 pid 3407 in 13ms
+20065-12-30 01:12:28.242     0     0 I binder  : undelivered transaction 338485, process died.
+20066-12-30 01:12:28.060   985   985 I Zygote  : Process 3407 exited cleanly (0)
+20067-12-30 01:12:28.066  1396  2930 I NewModuleComplete: Received com.google.android.chimera.IntentOperation.NEW_MODULE(com.google.android.gms.chimera.PersistentIntentOperationService,2,true)
+20068-12-30 01:12:28.075  1396  1404 I .gms.persistent: Compiler allocated 4920KB to compile void bwhy.D(java.util.Set, java.util.List, dmtw, java.lang.String, boolean, dzew, bwhx, java.util.LinkedHashMap, dhlq, boolean, edam)
+20069-12-30 01:12:28.075  1667  1667 W A       : Failed RenderableStream callback; SubscriptionCallbacks#onError(Throwable) called.
+20070-12-30 01:12:28.075  1667  1667 W A       : com.google.android.apps.search.googleapp.discover.v.i: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@e3d9e30)
+20071-12-30 01:12:28.075  1667  1667 W A       : 	at com.google.android.apps.search.googleapp.discover.v.ak.a(PG:1)
+20072-12-30 01:12:28.075  1667  1667 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:17)
+20073-12-30 01:12:28.075  1667  1667 W A       : 	at i.c.b.a.a.resumeWith(PG:4)
+20074-12-30 01:12:28.075  1667  1667 W A       : 	at kotlinx.coroutines.bk.run(PG:14)
+20075-12-30 01:12:28.075  1667  1667 W A       : 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+20076-12-30 01:12:28.075  1667  1667 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+20077-12-30 01:12:28.075  1667  1667 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+20078-12-30 01:12:28.075  1667  1667 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+20079-12-30 01:12:28.075  1667  1667 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+20080-12-30 01:12:28.075  1667  1667 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+20081-12-30 01:12:28.075  1667  1667 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+20082-12-30 01:12:28.075  1667  1667 W A       : Caused by: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@e3d9e30)
+20083-12-30 01:12:28.075  1667  1667 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+20084-12-30 01:12:28.075  1667  1667 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invokeSuspend(PG:5)
+20085-12-30 01:12:28.075  1667  1667 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invoke(PG:1)
+20086-12-30 01:12:28.075  1667  1667 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+20087-12-30 01:12:28.075  1667  1667 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+20088-12-30 01:12:28.075  1667  1667 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.c(PG:2)
+20089-12-30 01:12:28.075  1667  1667 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:5)
+--
+21076:12-30 01:12:35.820  5122  5221 E Capacitor/Plugin: Item with given key does not exist
+21077:12-30 01:12:35.820  5122  5221 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+21078:12-30 01:12:35.820  5122  5221 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+21079:12-30 01:12:35.820  5122  5221 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+21080:12-30 01:12:35.820  5122  5221 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+21081:12-30 01:12:35.820  5122  5221 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+21082:12-30 01:12:35.820  5122  5221 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+21083:12-30 01:12:35.820  5122  5221 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+21084:12-30 01:12:35.820  5122  5221 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+21085:12-30 01:12:35.820  5122  5221 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+21086:12-30 01:12:35.820  5122  5221 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+21087:12-30 01:12:35.820  5122  5221 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+21088:12-30 01:12:35.820  5122  5221 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+21089:12-30 01:12:35.820  5122  5221 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+21090-12-30 01:12:35.821  5122  5221 D Capacitor: Sending plugin error: {"save":false,"callbackId":"41545840","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+21091-12-30 01:12:35.835  5122  5190 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/side-panel.js
+21092-12-30 01:12:35.840  5122  5193 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/account-panel.js
+21093-12-30 01:12:35.840  5122  5193 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/pulse-box.js
+21094:12-30 01:12:35.841  5122  5122 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+21095-12-30 01:12:35.844  5122  5192 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/links.js
+21096-12-30 01:12:35.925  5122  5190 D Capacitor: Handling local request: https://localhost/liquidity/store/format.js
+21097-12-30 01:12:35.930  5122  5193 D Capacitor: Handling local request: https://localhost/liquidity/store/cart.js
+21098-12-30 01:12:35.930  5122  5211 D Capacitor: Handling local request: https://localhost/liquidity/store/sheets.js
+21099-12-30 01:12:35.930  5122  5191 D Capacitor: Handling local request: https://localhost/liquidity/store/checkout.js
+21100-12-30 01:12:35.931  5122  5192 D Capacitor: Handling local request: https://localhost/liquidity/store/pay-card.js
+21101-12-30 01:12:35.931  5122  5192 D Capacitor: Handling local request: https://localhost/liquidity/store/distributor.js
+21102-12-30 01:12:35.937  5122  5211 D Capacitor: Handling local request: https://localhost/liquidity/nav-pop.js
+21103-12-30 01:12:35.937  5122  5193 D Capacitor: Handling local request: https://localhost/liquidity/wheel/daily-offer.js
+21104-12-30 01:12:36.106  1396  4864 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 96 [CONTEXT service_id=218 ]
+21105-12-30 01:12:36.107  1449  3242 I Pay     : Device does not support HCE. [CONTEXT service_id=198 ]
+21106-12-30 01:12:36.115  1396  4857 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:4 result: 2 elapsed_millis: 63 uptime_millis: 63 exec_start_elapsed_seconds: 96 [CONTEXT service_id=218 ]
+21107-12-30 01:12:36.616   335  5279 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10132 0}
+21108-12-30 01:12:36.621   335  5281 I resolv  : res_nmkquery: (QUERY, IN, A)
+21109-12-30 01:12:36.622   335  5280 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+21110-12-30 01:12:36.636   335  5281 I resolv  : res_nsend: used send_dg 79 terrno: 0
+21111-12-30 01:12:36.636   335  5281 I resolv  : doQuery: rcode=0, ancount=2, return value=79
+21112-12-30 01:12:36.642   335  5280 I resolv  : res_nsend: used send_dg 91 terrno: 0
+21113-12-30 01:12:36.642   335  5280 I resolv  : doQuery: rcode=0, ancount=2, return value=91
+21114-12-30 01:12:36.671  1396  4864 D TrafficStats: tagSocket(-1) with statsTag=0x30000407, statsUid=-1
+21115-12-30 01:12:36.671  1396  4864 I TrafficStats: tagSocketFd(-1, 805307399, -1) failed with errno-9
+21116-12-30 01:12:36.696  1396  4864 D TrafficStats: tagSocket(168) with statsTag=0x30000407, statsUid=-1
+21117-12-30 01:12:36.963  1396  4857 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_HB_ALARM type: 2 triggerAtMillis: 627826]
+21118-12-30 01:12:36.991  1396  4857 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_HB_ALARM type: 2 triggerAtMillis: 627853]
+21119-12-30 01:12:36.998  1396  4857 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_HB_ALARM type: 2 triggerAtMillis: 627861]
+21120-12-30 01:12:37.143  5122  5147 D EGL_emulation: app_time_stats: avg=232.39ms min=12.17ms max=1514.77ms count=8
+21121-12-30 01:12:37.144  5122  5122 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+21122-12-30 01:12:37.167  5122  5263 I OpenGLRenderer: Davey! duration=1316ms; Flags=0, FrameTimelineVsyncId=21119, IntendedVsync=96693101611, Vsync=96693101611, InputEventId=0, HandleInputStart=96697019041, AnimationStart=96697021715, PerformTraversalsStart=96698255456, DrawStart=96698363536, FrameDeadline=96709768277, FrameInterval=96696996438, FrameStartTime=16666666, SyncQueued=96702635523, SyncStart=96702652569, IssueDrawCommandsStart=96703484953, SwapBuffers=97905631411, FrameCompleted=98009961941, DequeueBufferDuration=3615, QueueBufferDuration=280366, GpuCompleted=98009961941, SwapBuffersCompleted=98006054645, DisplayPresentTime=0, CommandSubmissionCompleted=97905631411, 
+21123-12-30 01:12:37.184  5122  5122 I Choreographer: Skipped 79 frames!  The application may be doing too much work on its main thread.
+21124-12-30 01:12:37.276  5122  5190 D Capacitor: Handling local request: https://localhost/stores/giddys/media/sol.webp

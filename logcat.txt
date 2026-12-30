@@ -1,0 +1,27 @@
+12-30 01:11:48.212  3118  3349 D Capacitor: Handling local request: https://localhost/native/intro-video.js
+12-30 01:11:49.449  3118  3327 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro.mp4
+12-30 01:11:49.867  3118  3118 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:11:49.878  3118  3118 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:11:49.880  3118  3118 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:11:49.888  3118  3118 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:11:49.889  3118  3118 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:11:50.311  3118  3118 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+12-30 01:11:50.313  3118  3118 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-30 01:12:04.901  1055  1375 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingTopIntroController
+12-30 01:12:04.904  1055  1375 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsIntroPreferenceController
+12-30 01:12:05.363  1055  1375 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.users.MultiUserTopIntroPreferenceController
+12-30 01:12:35.610  5122  5211 D Capacitor: Handling local request: https://localhost/native/intro-video.js
+12-30 01:12:35.767  5122  5190 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro.mp4
+12-30 01:12:35.783  5122  5122 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:12:35.794  5122  5122 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:12:35.800  5122  5122 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:12:35.801  5122  5122 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:12:35.804  5122  5122 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:12:35.841  5122  5122 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+12-30 01:12:37.144  5122  5122 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-30 01:12:52.127  1055  1078 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingTopIntroController
+12-30 01:12:52.136  1055  1078 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsIntroPreferenceController
+12-30 01:12:52.508  1055  1078 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.users.MultiUserTopIntroPreferenceController
+12-30 01:12:53.166  1055  1073 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingTopIntroController
+12-30 01:12:53.177  1055  1073 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsIntroPreferenceController
+12-30 01:12:54.269  1055  1073 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.users.MultiUserTopIntroPreferenceController
