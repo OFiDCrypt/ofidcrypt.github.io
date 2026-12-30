@@ -21,6 +21,11 @@ PID="$(adb shell pidof ca.giddys.shop | tr -d '\r')"
 adb forward tcp:9333 "localabstract:webview_devtools_remote_$PID"
 C() { node "$HERE/wheel-cdp.js" 9333 "$1" | tee -a "$OUT/cdp.txt"; }
 C before
+C control
+adb exec-out screencap -p > "$OUT/a0b-control-cart.png"
+C parts
+adb exec-out screencap -p > "$OUT/a0c-parts.png"
+adb logcat -d -t 200 > "$OUT/logcat-before-wheel.txt" 2>/dev/null
 C flat
 adb exec-out screencap -p > "$OUT/a1-sheet-flat.png"
 adb shell screenrecord --time-limit 14 --bit-rate 8000000 /sdcard/rec.mp4 &
@@ -41,4 +46,5 @@ if [ -s "$OUT/rec.mp4" ]; then
   ffmpeg -loglevel error -i "$OUT/rec.mp4" -vf "fps=8,scale=360:-1" "$OUT/frames/f%03d.png"
   ffmpeg -loglevel error -i "$OUT/rec.mp4" -vf "fps=3,scale=240:-1,tile=7x6" -frames:v 1 "$OUT/a3-sheet.png"
 fi
+adb logcat -d -t 300 > "$OUT/logcat-end.txt" 2>/dev/null
 ls -la "$OUT" | head -20
