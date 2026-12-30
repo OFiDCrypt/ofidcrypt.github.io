@@ -383,7 +383,7 @@ function introRun({ played = false, reduce = false, playFails = 0 } = {}) {
   const store = played ? { 'giddys-shop:intro-played': '1' } : {};
   const timers = [];
   const ctx = {
-    window: null, setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout: () => {},
+    window: null, setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout: (i) => { if (timers[i - 1]) timers[i - 1].off = true; },
     GiddysShopApp: { features: { introVideo: true } },
     sessionStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } },
     matchMedia: () => ({ matches: reduce }),
@@ -394,7 +394,7 @@ function introRun({ played = false, reduce = false, playFails = 0 } = {}) {
   ctx.window = ctx;
   vm.runInNewContext(fs.readFileSync(path.join(MOBILE, 'native', 'intro-video.js'), 'utf8'), ctx);
   const fire = (key) => (listeners[key] || []).forEach((f) => f());
-  const runTimers = (max) => timers.filter((t) => t.ms <= max).forEach((t) => t.f());
+  const runTimers = (max) => timers.filter((t) => t.ms <= max && !t.off).forEach((t) => { t.off = true; t.f(); });   // each fires once, unless cleared
   return { calls, html, store, fire, runTimers, ctx, video: html.children[0] && html.children[0].children[0] };
 }
 
@@ -421,6 +421,15 @@ test('intro video: a tap skips it; with sound refused it plays muted; if it neve
   const muted = introRun({ playFails: 1 });
   await new Promise((ok) => setImmediate(ok));
   assert.strictEqual(muted.calls.play, 2); assert.strictEqual(muted.video.muted, true);
+  const slow = introRun();
+  slow.runTimers(5000);
+  assert.strictEqual(slow.ctx.GiddysShopIntro.ended, 'slow', 'never started: the shop shows after 5 s');
+  const playing = introRun();
+  playing.video.duration = 6.4; playing.video.currentTime = 0;
+  playing.fire('video:playing'); playing.runTimers(5000);
+  assert.strictEqual(playing.ctx.GiddysShopIntro.ended, '', 'playing: the start limit no longer applies');
+  playing.runTimers(9400);
+  assert.strictEqual(playing.ctx.GiddysShopIntro.ended, 'cap', 'the video\'s length plus 3 s at most');
   const stuck = introRun({ playFails: 2 });
   await new Promise((ok) => setImmediate(ok));
   stuck.runTimers(400);
