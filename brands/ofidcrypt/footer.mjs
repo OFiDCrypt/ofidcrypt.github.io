@@ -41,10 +41,16 @@ export const BRANDS = {
       facebook: { url: 'https://www.facebook.com/OFiDCrypt', label: 'Facebook OFiDCrypt' },
       linkedin: { url: 'https://www.linkedin.com/company/OFiDCrypt', label: 'LinkedIn OFiDCrypt' },
     },
+    // Same three-column shape as Giddy's (Madden, Dec 29: "see if wallet is available for OFiDCrypt as well as Giddy's"):
+    // the brand's own pages, then Help (Wallet and Privacy sit in Help on both footers), then the other brand.
+    // Commerce and Patrons stores: the Patrons Network (pages/commerce.html) and its store directory
+    // (promote/client-directory.html); store links go in the directory as Patrons join, not here.
+    // Wallet: the one wallet address on both brands (wallet.giddys.ca), because a wallet's sign-in and saved state belong
+    // to the address it is opened at.
     columns: [
-      ['OFiDCrypt', [['Home', 'https://www.ofidcrypt.com/'], ['About', 'https://www.ofidcrypt.com/pages/about'], ['ONE Kin & partners', 'https://www.ofidcrypt.com/kincommunity'], ['Kinnected', 'https://www.ofidcrypt.com/pages/kinnected']]],
-      ['Learn', [['Docs', 'https://docs.ofidcrypt.com/'], ['Blog', 'https://blog.ofidcrypt.com/'], ['White papers', 'https://docs.ofidcrypt.com/resources/white-papers'], ['Privacy', 'https://www.ofidcrypt.com/docs/privacy-policy']]],
-      ["Giddy's", [["Giddy's home", 'https://giddys.ca/'], ['Shop', 'https://shop.giddys.ca/'], ['Blinko', 'https://giddys.ca/blinko'], ['Tokens', 'https://giddys.ca/tokens']]],
+      ['OFiDCrypt', [['Home', 'https://www.ofidcrypt.com/'], ['About', 'https://www.ofidcrypt.com/pages/about'], ['Commerce', 'https://www.ofidcrypt.com/pages/commerce'], ['Patrons stores', 'https://www.ofidcrypt.com/promote/client-directory'], ['ONE Kin & partners', 'https://www.ofidcrypt.com/kincommunity'], ['Kinnected', 'https://www.ofidcrypt.com/pages/kinnected']]],
+      ['Help', [['Wallet', 'https://wallet.giddys.ca/'], ['Docs', 'https://docs.ofidcrypt.com/'], ['Blog', 'https://blog.ofidcrypt.com/'], ['White papers', 'https://docs.ofidcrypt.com/resources/white-papers'], ['Privacy', 'https://www.ofidcrypt.com/docs/privacy-policy']]],
+      ["Giddy's", [["Giddy's home", 'https://giddys.ca/'], ['Shop', 'https://shop.giddys.ca/'], ['Blinko', 'https://giddys.ca/blinko'], ['Cards', 'https://giddys.ca/collectibles'], ['Tokens', 'https://giddys.ca/tokens']]],
     ],
     owner: 'OFiDCrypt',
   },
