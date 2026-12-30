@@ -22,10 +22,10 @@
 
   const SRC = '/native/media/giddys-shop-intro.mp4';
   const KEY = 'giddys-shop:intro-played';   // sessionStorage: this launch only
-  // ms: a video that hasn't started by then is skipped, so the shop never waits long on it. A slow phone's first start can take
-  // 2.6 s to show the first frame (Android emulator, Dec 29); a recent phone takes well under one.
-  const START_LIMIT = 4500;
-  const TOTAL_LIMIT = 12000;                // ms: the longest the intro may stay up, whatever the video does
+  // ms: a video that hasn't started by then is skipped, so the shop never waits long on it. A slow phone's first start took
+  // 4.2 s to show the first frame (Android emulator, software video, Dec 30); a recent phone takes well under one.
+  const START_LIMIT = 5000;
+  const SPARE = 3000;                       // ms: once it plays, the most it may run past the video's own length (a stall or two)
   const FADE = 350;                         // ms: the fade from the video's black ending into the shop
 
   try {
@@ -83,12 +83,15 @@
 
   // With sound first; if the web view refuses sound without a tap, the same video muted.
   const play = () => video.play().catch(() => { note('muted'); video.muted = true; return video.play(); }).catch(() => finish('refused'));
-  video.addEventListener('playing', () => clearTimeout(startTimer), { once: true });
+  // Once it plays, the limit becomes the video's own length plus SPARE, so a slow phone still sees the black ending.
+  video.addEventListener('playing', () => {
+    clearTimeout(startTimer);
+    totalTimer = setTimeout(() => finish('cap'), ((video.duration || 7) - (video.currentTime || 0)) * 1000 + SPARE);
+  }, { once: true });
   video.addEventListener('ended', () => finish('ended'));
   video.addEventListener('error', () => finish('error'));
   layer.addEventListener('click', () => finish('tap'));
   startTimer = setTimeout(() => finish('slow'), START_LIMIT);
-  totalTimer = setTimeout(() => finish('cap'), TOTAL_LIMIT);
   note('play');
   play();
 
