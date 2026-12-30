@@ -348,10 +348,13 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .captcha-box iframe { display: block; clip-path: inset(1px 3px 3px 1px round 4px); }
 
 /* Wordmark: a brand's logo used as a page or section title (the Giddy's Cards logo). The words stay in the picture's alt.
-   --mark-plate / --mark-pad: a backing for logos with white lettering, set by the brand pack. Dark packs leave it off;
-   a light pack sets a dark plate, so white script never sits on a light ground. --mark-w: the widest it gets. */
-.wordmark { display: block; width: min(100%, var(--mark-w, 560px)); margin: 0 auto 10px; padding: var(--mark-pad, 0); border-radius: 22px; background: var(--mark-plate, transparent); }
+   A logo with white lettering carries a second picture for light grounds (.mark-light, the white drawn dark grey).
+   The brand pack picks which one shows: dark packs leave these unset; a light pack sets --mark-dark: none and
+   --mark-light: block. --mark-w: the widest it gets. */
+.wordmark { display: block; width: min(100%, var(--mark-w, 560px)); margin: 0 auto 10px; }
 .wordmark img { display: block; width: 100%; height: auto; }
+.wordmark .mark-dark { display: var(--mark-dark, block); }
+.wordmark .mark-light { display: var(--mark-light, none); }
 .wordmark-sm { --mark-w: 300px; margin-inline: 0; }
 a.wordmark { transition: transform 200ms ease; }
 a.wordmark:hover { transform: translateY(-2px); }
