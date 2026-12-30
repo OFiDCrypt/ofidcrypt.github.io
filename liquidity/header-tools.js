@@ -29,9 +29,10 @@
   const ICON = {
     wallet: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>',
     cart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8zm4 0a3 3 0 0 1 6 0"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
   };
   const OWN = { wallet: ".acct-wrap", cart: ".cartbtn" };   // a page's own button for that spot
-  const WORDS = { wallet: ["Wallet", "My wallet"], cart: ["Cart", "My cart"] };   // shown text, read-out name
+  const WORDS = { wallet: ["Wallet", "My wallet"], cart: ["Cart", "My cart"], bell: ["Alerts", "Notifications"] };   // shown text, read-out name
   const cartKey = "lq-cart-" + (meta.dataset.cartStore || "");
 
   const cartCount = () => {
@@ -40,6 +41,14 @@
 
   const make = (name) => {
     const href = meta.dataset[name];
+    // The bell (Dec 30): a button with a count, no page of its own; liquidity/notify/notices.js opens its list
+    if (name === "bell") {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tool-btn"; b.dataset.tool = "bell";
+      b.setAttribute("aria-label", WORDS.bell[1]);
+      b.innerHTML = ICON.bell + WORDS.bell[0] + '<span class="count"></span>';
+      return b;
+    }
     if (!href || !ICON[name]) return null;
     // The wallet's chip shows whether a wallet is connected, on every page (liquidity/wallet/wallet-status.js)
     if (name === "wallet" && globalThis.LiquidityWalletStatus) return globalThis.LiquidityWalletStatus.chip(href);
