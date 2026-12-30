@@ -567,6 +567,7 @@ async function updateWalletBalances(isSilent = false) {
         showTotal('value', money(totalValueUSD));
         drawSplit(usdBySymbol);
         state.swapSheet?.refresh();
+        state.sendSheet?.prices();   // an open Send sheet's "Worth about" counts again with the new prices
         state.activity?.show(state.connectedWallet);   // shows the history button (the drawer reads each time it opens)
         console.log("✅ [Balances] Update successful.");
     } catch (e) {

@@ -61,10 +61,21 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     for (const [name, node] of Object.entries(el.steps)) node.hidden = name !== step;
   }
 
+  // The round coin where the token has one (SOL, USDC: tokens[SYM].coin, as the swap sheet's tiles), else its logo; a square case
+  // picture only for a token with no coin (Madden, Dec 30: "fix the circle icon setting for send menu")
+  /** '27.178054876' -> '27.178054': at most 6 decimals for the "You have" line, cut (never rounded up), no trailing zeros */
+  const shortAmount = (text) => {
+    const m = /^(\d+)(?:\.(\d+))?$/.exec(String(text));
+    if (!m) return String(text);
+    const frac = (m[2] || '').slice(0, 6).replace(/0+$/, '');
+    return frac ? `${m[1]}.${frac}` : m[1];
+  };
+
   function setLogo(img, sym) {
     const t = tokens[sym];
-    img.hidden = !t?.logo;
-    if (t?.logo) { img.src = t.logo; img.dataset.shape = t.logoShape === 'case' ? 'case' : 'coin'; }
+    const src = t && (t.coin || t.logo);
+    img.hidden = !src;
+    if (src) { img.src = src; img.dataset.shape = t.coin || t.logoShape !== 'case' ? 'coin' : 'case'; }
   }
 
   // ---------- form ----------
@@ -80,7 +91,8 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
       const bal = await readBalance({ web3, connection, owner, token: token() });
       if (sym !== state.sym) return;   // the token changed while this was read
       state.balance = bal;
-      el.have.textContent = `You have ${fromRaw(bal, token().decimals)}`;
+      // Up to 6 decimals, cut and never rounded up, so it fits on the token's line beside the name (Dec 30); Max sends it all
+      el.have.textContent = `You have ${shortAmount(fromRaw(bal, token().decimals))}`;
     } catch {
       el.have.textContent = '';
     }
@@ -92,8 +104,10 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     const raw = toRaw(el.amount.value, t.decimals);
     state.raw = raw ?? 0n;
     // Demo mode: a test token counts at the real token's price, marked as a test value (Madden, Dec 28)
-    const usd = raw ? Number(fromRaw(raw, t.decimals)) * (priceUsd(state.sym) || 0) : 0;
-    el.worth.textContent = usd ? `${money(usd)}${netName === 'main' ? '' : ' test value'}` : '—';
+    const price = priceUsd(state.sym) || 0;
+    const usd = raw ? Number(fromRaw(raw, t.decimals)) * price : 0;
+    // An amount with no price yet says so, not a bare dash; prices() below fills it in when the price comes (Dec 30)
+    el.worth.textContent = usd ? `${money(usd)}${netName === 'main' ? '' : ' test value'}` : raw && !price ? 'Getting the price…' : '—';
     let problem = '';
     if (el.amount.value && raw === null) problem = `Use a plain number with up to ${t.decimals} decimals.`;
     else if (raw && state.balance !== null && raw > state.balance) problem = `That's more ${label(state.sym)} than you have.`;
@@ -246,5 +260,6 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     state.plan = null;
   }
 
-  return { open, close, refresh: loadBalance };
+  // prices(): the wallet read new prices (wallet.js, after each price refresh): the Worth line counts again with them
+  return { open, close, refresh: loadBalance, prices: () => { if (!root.classList.contains('hidden')) validate(); } };
 }
