@@ -18,6 +18,7 @@ const [port = '9333', step = 'before'] = process.argv.slice(2);
       sheet: !!s, open: !!(s && s.classList.contains('is-open')), locked: !!(window.LiquidityPageLock && LiquidityPageLock.isLocked()),
       wedges: s ? s.querySelectorAll('.lqw-wheelbox svg path, .lqw-wheelbox svg [data-seg]').length : 0, button: b ? b.textContent.trim() : null,
       result: s ? (s.querySelector('.lqw-result') || {}).textContent : null, account: !!(window.GiddysShopPoints && GiddysShopPoints.hasAccount()) }; })()`);
+  if (step === 'before') for (let i = 0; i < 60 && (await ev('!!(window.LiquidityPageLock && LiquidityPageLock.isLocked())')); i++) await new Promise((r) => setTimeout(r, 1000));   // the intro video holds the lock
   if (step === 'open') await ev('window.GiddysShopDailyWheel.preview()').then(() => new Promise((r) => setTimeout(r, 2500)));
   if (step === 'spin') await ev(`document.querySelector('#daily-wheel .lqw-actions button').click()`);
   const st = await state();
