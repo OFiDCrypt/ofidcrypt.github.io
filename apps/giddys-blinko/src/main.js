@@ -9,6 +9,9 @@
   const engine = GBlinko.EngineHost ? GBlinko.EngineHost.create({ client: options.client, onAction: options.onAction }) : null;
   const game = GiddysBlinko.mount(document.getElementById('game'), engine ? Object.assign({}, options, engine.options) : options);
   if (engine) engine.attach(game);
+  // The admin panel's game switches (src/gameFeatures.js) and the counted Plinko round (src/plinkoBonus.js) both ask the engine through its api.
+  if (engine && GBlinko.GameFeatures) GBlinko.GameFeatures.use(engine.api);
+  if (engine && GBlinko.PlinkoBonus) GBlinko.PlinkoBonus.useEngine(engine.api);
 
   // Offline play: keep the game on the phone (sw.js). Only on the standalone page over http(s); a host app that embeds the game does its own thing.
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

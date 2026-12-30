@@ -1,6 +1,7 @@
 /**
- * The top of the home screen: who is playing on the left (their picture, and their name beside it wherever it fits before the logo); down the right edge, top to bottom, help (?), settings (gear), the theme store (easel) and the
- * leaderboard (trophy). Kept small so the character stays the focus.
+ * The top of the home screen: who is playing on the left (their picture, and their name beside it wherever it fits before the logo); down the right edge, top to bottom, help (?), settings (gear), the theme store (easel), the
+ * leaderboard (trophy) and the world builder (crane, Dec 29: lit when the admin panel's builder switch is on for this player, grey when off; in the store apps it opens the website's builder).
+ * Kept small so the character stays the focus.
  */
 (function (GB) {
   'use strict';
@@ -9,7 +10,7 @@
 
   class MenuTopBar {
     /** profile = { id, name, avatarUrl } or null for a guest. avoid = the logo, which the name must not run into. */
-    constructor(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes, avoid }) {
+    constructor(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes, onBuilder, avoid }) {
       this.scene = scene; this.avoid = avoid || null;
       const { width } = GB.CONFIG, y = 26;
       const pic = GB.CONFIG.player.avatar;   // the OFiDCrypt picture (falls back to the plain guest figure if it did not load)
@@ -26,6 +27,9 @@
       this.settings = new GB.IconButton(scene, { x, y: y + step, icon: 'ui/icon-gear', onClick: onSettings });
       this.themes = new GB.IconButton(scene, { x, y: y + step * 2, icon: 'ui/icon-easel', onClick: onThemes });   // easel: the theme store
       this.leaderboard = new GB.IconButton(scene, { x, y: y + step * 3, icon: 'ui/icon-trophy', onClick: onLeaderboard });
+      // The world builder, the same size and step as the four above (gameScene.builderLink says where it opens); setBuilder() lights it.
+      this.builder = onBuilder ? new GB.IconButton(scene, { x, y: y + step * 4, icon: 'ui/icon-crane', onClick: onBuilder }) : null;
+      this.setBuilder(false);
       this.setProfile(profile);
     }
 
@@ -37,7 +41,7 @@
     pop(scene, into) {
       if (!GB.Motion.enabled(scene.settings)) return;
       const R = 18, REACH = 14, N = 10, ms = 460, colours = [0xffd34d, 0xffffff];
-      [this.help, this.settings, this.themes, this.leaderboard].forEach(btn => {
+      [this.help, this.settings, this.themes, this.leaderboard, this.builderOn ? this.builder : null].filter(Boolean).forEach(btn => {
         const x = btn.bg.x, y = btn.bg.y;
         const flash = scene.add.circle(x, y, R - 1, 0xffffff, 0.5);
         if (into) into.add(flash);
@@ -50,6 +54,13 @@
           scene.tweens.add({ targets: dot, alpha: 0, delay: ms * 0.45, duration: ms * 0.55 });
         }
       });
+    }
+
+    /** The world builder's switch for this player: on = lit like the others, off = greyed out (still tappable: it says who it is for). */
+    setBuilder(on) {
+      this.builderOn = !!on;
+      if (!this.builder) return;
+      this.builder.parts.forEach(o => { o.setAlpha(on ? 1 : 0.42); if (o.setTint) { if (on) o.clearTint(); else o.setTint(0x9a94ab); } });
     }
 
     /** Who is playing changed. */
@@ -77,7 +88,7 @@
     /** The top row only: the picture, ring and name, and the help button beside the first of the right-hand column (what the logo is centred under). */
     get rowParts() { return [this.portrait, this.ring, this.name, ...this.help.parts]; }
 
-    get parts() { return [this.portrait, this.ring, this.name, ...this.help.parts, ...this.settings.parts, ...this.themes.parts, ...this.leaderboard.parts]; }
+    get parts() { return [this.portrait, this.ring, this.name, ...this.help.parts, ...this.settings.parts, ...this.themes.parts, ...this.leaderboard.parts, ...(this.builder ? this.builder.parts : [])]; }
   }
 
   GB.MenuTopBar = MenuTopBar;

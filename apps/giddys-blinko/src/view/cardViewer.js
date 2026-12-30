@@ -120,6 +120,7 @@
       const prof = scene.bridge && scene.bridge.profile, copies = (prof && Array.isArray(prof.awardCards) ? prof.awardCards : []).filter(a => a.card === kind.id).sort((a, b) => a.edition - b.edition);
       this.peel = GB.CardPeel ? GB.CardPeel.attach(scene, this.card, kind, { depth: 16, faceKey: this.keyFor('face'), onPeeled: key => this.peeled(key), fullScreen: () => this.state.u > 0.5, edition: copies[0] || null }) : null;
       this.vaultButton(copies.find(a => a.canReturn) || null);
+      if (!this.vaultParts.length) this.swapButton();   // the two never show together: an award card returns to the vault, it is not swapped
       this.help = GB.originalHelp ? GB.originalHelp(scene, kind, 0, 0) : null;   // the ? that explains a test Original (originalsBack.js)
       if (this.help) { this.help.parts.forEach(o => { o.setDepth(15); o.gbShow = this.info.gbShow; }); this.objects.push(...this.help.parts); this.texts.push(...this.help.parts); this.placeHelp(); }
 
@@ -246,6 +247,28 @@
       } });
       b.parts.forEach(o => { o.setDepth(17); o.gbShow = true; });
       this.vaultParts = b.parts;
+      this.objects.push(...b.parts);
+      this.texts.push(...b.parts);
+    }
+
+    /**
+     * SWAP under an ordinary card (Dec 29 card swaps, src/cardSwaps.js): only while the card is small, only for a player with the card-swaps
+     * feature on, and never on a wallet card (Originals, NFT copies). Same place and size as RETURN TO VAULT. A tap closes the card and opens
+     * the swap windows on the home screen; whether this account holds a copy to give is asked there.
+     */
+    swapButton() {
+      const scene = this.scene, bridge = scene.bridge, kind = this.kind;
+      const wallet = ((GB.CONFIG.card || {}).walletKinds || []).some(k => k.id === kind.id);
+      const on = GB.GameFeatures && GB.GameFeatures.on('card-swaps') === true;
+      if (!on || wallet || !bridge || !bridge.profile || !GB.Button) return;
+      const y = GB.CONFIG.height - 46 + GB.View.shift();
+      const b = new GB.Button(scene, { x: GB.CONFIG.width / 2, y, label: 'SWAP', variant: 'secondary', onClick: () => {
+        if (this.busy || this.over || this.state.u > 0.05) return;
+        this.fly(-1);
+        bridge.action('card-swap', { card: kind.id, name: kind.name });
+      } });
+      b.parts.forEach(o => { o.setDepth(17); o.gbShow = true; });
+      this.vaultParts = b.parts;   // shown and hidden with the card's size exactly like RETURN TO VAULT (layout)
       this.objects.push(...b.parts);
       this.texts.push(...b.parts);
     }

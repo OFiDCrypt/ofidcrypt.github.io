@@ -58,16 +58,15 @@
         </div>
         <div class="admin-row">
           <button class="btn t-history" type="button">Devices and joins</button>
-          ${t.owner ? '' : '<button class="btn t-owner" type="button">Make owner</button>'}
-          ${t.panel && !t.owner ? '<button class="btn t-remove" type="button">Remove</button>' : ''}
+          ${t.owner || !t.known ? '' : '<button class="btn t-owner" type="button">Make owner</button>'}
+          ${!t.owner ? '<button class="btn t-remove" type="button">Remove</button>' : ''}
         </div>
         <div class="admin-history" hidden></div>
       </div>`).join('') : '<p class="admin-empty">No testers yet. Pick yourself below and choose Make owner.</p>';
     const r = view.railwayList;
     $('railwayCard').hidden = !r.entries.length;
-    $('railwayText').textContent = r.entries.length
-      ? `Railway still lists ${r.entries.length} (${r.entries.join(', ')}), matching ${r.resolved.length} player${r.resolved.length === 1 ? '' : 's'} today. Copy them here, then empty NFT_AWARD_ACCOUNTS in Railway so nobody is baked in.`
-      : '';
+    // Only shown until the engine has copied the old Railway list in (it does so the first time this page opens).
+    $('railwayText').textContent = r.entries.length ? `${r.entries.length} testers still come from a setting on the server. Copy them into this list so you can remove any of them here.` : '';
   }
   /** A player's ways in (device, app, last used) and the joins that moved their id, under their row. */
   async function drawHistory(box, t) {
@@ -125,7 +124,7 @@
   function drawCards() {
     $('series').innerHTML = view.series.map(s => `
       <div class="admin-series-row" data-series="${esc(s.id)}">
-        <div><strong>${esc(s.name)}</strong><span class="admin-from">${esc(s.app || '')}${s.cards ? `, ${s.cards} cards` : ''}</span></div>
+        <div><strong>${esc(s.name)}</strong><span class="admin-from">${s.cards ? `${s.cards} card${s.cards === 1 ? '' : 's'}` : 'Cards not added yet'}${s.found ? `, ${s.found} found` : ''}</span></div>
         <div class="admin-seg" role="radiogroup" aria-label="${esc(s.name)}">${STATES.map(([v, label]) => `<button type="button" role="radio" data-state="${v}" aria-checked="${s.state === v}" class="${s.state === v ? `on is-${v}` : ''}">${label}</button>`).join('')}</div>
       </div>`).join('') || '<p class="admin-empty">No card series.</p>';
     const kind = n => (n.real ? 'Real NFT' : 'Display only');
@@ -145,8 +144,10 @@
       if (a.action === 'testing-drops') return Object.entries(d).map(([k, v]) => k === 'on' ? (v ? 'test drops on' : 'test drops paused') : k === 'oneIn' ? `once in ${v} rounds` : `hold up to ${v}`).join('; ');
       if (a.action === 'testing-faucet') return `faucet ${Object.entries(d.drip || {}).map(([k, v]) => `${k} ${v}`).join(', ')}`;
       if (a.action === 'testing-series') return `${d.series} set to ${d.state}`;
+      if (a.action === 'card-series') return `${d.series} set to ${d.after}${d.after === 'live' ? ', drops on' : ', drops off'}`;
+      if (a.action === 'card-drops') return `drops ${Object.entries(d.after || {}).map(([k, v]) => `${k} ${v ? 'on' : 'off'}`).join(', ')}`;
       if (a.action === 'testing-feature') return `${d.feature} set to ${d.state}`;
-      if (a.action === 'testing-railway-import') return `copied ${(d.copied || []).length} from Railway`;
+      if (a.action === 'testing-railway-import') return `moved ${(d.copied || []).map(who).join(', ') || 'nobody'} into this list${(d.skipped || []).length ? `, left out ${(d.skipped || []).join(', ')} (no longer exists)` : ''}`;
       if (a.action === 'tester') return `${who(d.playerId)}: ${d.after && d.after.enabled !== undefined ? (d.after.enabled ? 'test drops on' : 'test drops off') : 'award wallet changed'}`;
       if (a.action === 'tester-removed') return `${who(d.playerId)} removed`;
       return a.action;
@@ -178,7 +179,7 @@
     change('Add this tester?', `${picked ? `${picked.name} (${id})` : id} can find test cards once they have an award wallet.`, 'PATCH', `/testers/${encodeURIComponent(id)}`, { enabled: true })
       .then(ok => { if (ok) { picker.clear(); picked = null; } });
   });
-  $('importRailway').addEventListener('click', () => change('Copy the Railway list here?', 'Each player it matches today becomes an ordinary tester in this list. Then you can empty NFT_AWARD_ACCOUNTS in Railway.', 'POST', '/railway-import', {}));
+  $('importRailway').addEventListener('click', () => change('Copy these testers into this list?', 'Each one that still has an account becomes an ordinary tester you can remove here. An id that no longer exists is left out.', 'POST', '/railway-import', {}));
   $('dropsOn').addEventListener('change', e => change(e.target.checked ? 'Switch test drops on?' : 'Pause test drops?', e.target.checked ? 'Testers can find test copies in play again.' : 'No tester finds a test copy in play until you switch this back on. Cards already found stay.', 'PATCH', '/drops', { on: e.target.checked }));
   $('saveDrops').addEventListener('click', () => {
     const oneIn = Number($('oneIn').value), holdMax = Number($('holdMax').value);
@@ -196,7 +197,8 @@
     const b = e.target.closest('[data-state]'); if (!b) return;
     const row = b.closest('[data-series]'), s = view.series.find(x => x.id === row.dataset.series);
     if (!s || s.state === b.dataset.state) return;
-    const what = { preview: 'Players see the cards face up, marked Coming soon.', live: 'Every player sees them as cards still to find. This reaches real players.', hidden: 'Players see nothing of this series.' }[b.dataset.state];
+    // One control with the card drops (Dec 29): Live switches the series' drops on in the game; Preview and Hidden switch them off.
+    const what = { preview: 'Drops stop. Players see the cards face up, marked Coming soon.', live: 'The cards start dropping in the game for every player. This reaches real players.', hidden: 'Drops stop and players see nothing of this series.' }[b.dataset.state];
     change(`Set ${s.name} to ${b.textContent}?`, what, 'PATCH', `/series/${encodeURIComponent(s.id)}`, { state: b.dataset.state });
   });
 

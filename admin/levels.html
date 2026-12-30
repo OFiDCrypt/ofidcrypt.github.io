@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Builder levels • Admin</title>
+  <!-- admin.giddys.ca/levels: the review list for levels players sent from Blinko's world builder (Madden, Dec 29: "The blinko builder
+       needs an option to submit level to admin for review"). Players send from blinko.giddys.ca/builder/ (js/submit.js) to the points engine
+       (src/levelSubmissions.js), which keeps each level exactly as sent; this page reads and decides them through functions/admin/api/levels.
+       Open in builder plays the level as it was sent (builder/js/review.js reads it from the link's #review= part). Approving changes
+       nothing in the game: putting a level into Blinko is a separate step. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <style>
+    /* This page only: one card per level, the player's words kept as they wrote them (white-space), the actions and the decide form under it. */
+    .lv-list { display: grid; gap: 14px; }
+    .lv-item { display: grid; gap: 10px; }
+    .lv-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; }
+    .lv-title { font-size: 18px; margin: 0; overflow-wrap: anywhere; }
+    .lv-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; color: var(--ink-soft); }
+    .lv-facts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; font-size: 14px; color: var(--ink-muted); }
+    .lv-facts strong { color: var(--ink); }
+    .lv-form { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    /* Two buttons side by side, the same size, on every screen (never a small one stacked under a big one). */
+    .lv-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 420px; }
+    .lv-btns .btn { width: 100%; padding-left: 8px; padding-right: 8px; font-size: 14px; line-height: 1.25; white-space: normal; }   /* a long label wraps inside its button on a small phone */
+    .lv-id { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="/testing">Testing</a>
+        <a href="https://blinko.giddys.ca/builder/">Builder</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Builder levels</p>
+      <h1>Builder levels</h1>
+      <p>Levels players sent from Blinko's world builder, each kept exactly as it was sent. <strong>Open in builder</strong> shows it on the builder's board, where Test play runs it. <strong>Approve</strong> or <strong>Say no</strong> lets the player see your note. Nothing here changes the game.</p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <section class="admin-card">
+      <div class="admin-chips" id="views" role="radiogroup" aria-label="Show">
+        <label class="admin-chip"><input type="radio" name="show" value="pending" checked><span>Waiting</span></label>
+        <label class="admin-chip"><input type="radio" name="show" value="approved"><span>Approved</span></label>
+        <label class="admin-chip"><input type="radio" name="show" value="rejected"><span>Said no</span></label>
+        <label class="admin-chip"><input type="radio" name="show" value="all"><span>All</span></label>
+      </div>
+      <div class="lv-list" id="list"></div>
+    </section>
+
+    <section class="admin-card admin-card-quiet">
+      <h2>Who can send</h2>
+      <p class="admin-sub">Whoever the <a href="/testing">World builder</a> switch is on for (Testing &gt; Game tests), which is testers today. A player can send 3 levels a day and have 10 waiting. The email is optional and only for a reply: nothing is sent to it from here.</p>
+    </section>
+  </main>
+
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/levels.js"></script>
+</body>
+</html>

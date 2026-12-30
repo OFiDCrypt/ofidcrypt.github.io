@@ -39,6 +39,10 @@
     .wheel-wrapper { position: relative; width: 100%; aspect-ratio: 1 / 1; }
     .wheel { position: relative; width: 100%; height: 100%; will-change: transform; }
     .wheel-image { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 25px var(--glow)); }
+    /* The wheel is two layers from the Cash Wheel art (Madden's layers, Dec 29): only the wedges and coins turn (wheel-face.webp);
+       the silver outer edge (wheel-rim.webp) stays still, because its shading isn't even all the way round and made a spin look
+       like a wobble. Both are cut from the same picture at the dark line inside the silver, so together they look exactly as before. */
+    .wheel-rim { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 5; pointer-events: none; }
     .spin-button { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 26%; cursor: pointer; z-index: 10; transition: transform 0.15s ease; }
     .spin-button:hover { transform: translate(-50%, -50%) scale(1.08); }
     .spin-button:active { transform: translate(-50%, -50%) scale(0.92); }
@@ -137,8 +141,9 @@
           <div class="wheel-wrapper">
             <img src="/assets/images/wheel/wheel-asset-3.webp" alt="Cash Wheel Needle" class="needle" id="needle">
             <div class="wheel" id="wheel">
-              <img src="/assets/images/wheel/wheel-asset-main-1.webp" alt="Cash Wheel" class="wheel-image" width="1024" height="1024">
+              <img src="/assets/images/wheel/wheel-face.webp" alt="Cash Wheel" class="wheel-image" width="1024" height="1024">
             </div>
+            <img src="/assets/images/wheel/wheel-rim.webp" alt="" class="wheel-rim" width="1024" height="1024" aria-hidden="true">
             <img src="/assets/images/wheel/wheel-asset-2.webp" alt="Spin Button" class="spin-button" id="spin-btn">
           </div>
         </div>

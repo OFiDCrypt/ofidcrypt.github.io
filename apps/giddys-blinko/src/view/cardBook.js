@@ -3,11 +3,23 @@
  * face and a count; the rest show a dark card back. Tap an owned card to see it large.
  * One page per collection (CONFIG.card.collections: Challengers, Heroes): a sideways swipe turns the page, the dots show where you are.
  * What a card is for is still to be decided; for now each one just scores its points.
+ *
+ * Giddy's Cards look (Madden, Dec 29): every page has the same header, modelled on the Bouncy emote page: the logo, one line naming the
+ * section ("Heroes  ·  2 / 5 collected", "Bouncy emotes  ·  Series 1"), the section dots, "Page 1 of 17" and one short hint. The space
+ * picture, the logo and where everything sits on this screen's shape come from view/cardBookLook.js (GB.CardBookLook); without that file
+ * (or with CONFIG.cardBook.look.enabled false) the book keeps its old fixed layout (OLD_LAYOUT below).
  */
 (function (GB) {
   'use strict';
 
-  const CARD_W = 103, CARD_H = 144, COLS = 3, TOP = 175, ROW_GAP = 215;
+  const COLS = 3;
+  // The old fixed layout (the 640-high frame), used when the Giddy's Cards look is off: same shape as GB.CardBookLook.layout().
+  const OLD_LAYOUT = { logo: { y: 44 }, series: 80, dots: 102, page: 125, hint: 148, back: 604, card: { w: 103, h: 144 }, rows: [175, 390], labels: { name: 16, tag: 34 } };
+  const HINTS = {   // one short line under the page number (Madden, Dec 29: keep the line about cards dropping, drop the longer explanations)
+    cards: 'Cards drop from chests. Tap one you own to look closer.',
+    originals: 'Originals are rare drops. Tap one you own to look closer.',
+    originalsHold: 'Originals are rare drops. Press and hold one to return it to the vault.',
+  };
   const TAP_PX = 10;
   const DOTS_MAX = 9;   // more pages than this (the looks-only cards add many) show a page number in place of dots
   const HOLD_MS = 650;   // press and hold a tile this long for Return to vault (testers' test copies only)   // a touch that moves less than this is a tap on a card; more is a swipe (it never opens a card)
@@ -124,40 +136,47 @@
       this.layer.removeAll(true);
 
       const have = kinds.filter(k => owned[k.id] > 0).length;
-      const looks = !!pg.looksOnly, head = looks ? GB.EmotePage.header(pg) : null;   // the emote page shows its cards face up, with nothing collected
-      const parts = [
-        GB.ui.coverRect(this.scene, theme.colors.menuDim, 0.97),
-        this.text(width / 2, 44, 'Card collection', { fontSize: '30px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 }),
-        this.text(width / 2, 80, looks ? head.count : many ? `${pg.name}  \u00b7  ${have} / ${kinds.length} collected` : `${have} / ${kinds.length} collected`, { fontSize: '16px' }),
-        this.text(width / 2, head && head.page ? 148 : many ? 126 : 108, looks ? head.hint : pg.wallet ? (kinds.some(k => this.returnable(k)) ? 'Originals are rare and drop now and then in rounds. Press and hold a card to return it to the vault.' : 'Originals are rare and drop now and then in rounds. Tap one you own to look closer.')
-          : many ? 'Cards drop from chests. Swipe for more. Tap one you own to look closer.' : 'Cards drop from chests. Tap one you own to look closer.', { fontSize: '12px', wordWrap: { width: 300 } }),
+      const looks = !!pg.looksOnly;   // a looks-only page shows its cards face up, with nothing collected (view/emotePage.js)
+      const look = GB.CardBookLook && GB.CardBookLook.on(), L = this.L = look ? GB.CardBookLook.layout() : OLD_LAYOUT;
+      const head = this.header(pg, have);
+      const backdrop = look ? GB.CardBookLook.backdrop(this.scene, L, theme) : [GB.ui.coverRect(this.scene, theme.colors.menuDim, 0.97)];
+      const title = look ? GB.CardBookLook.title(this.scene, L, (x, y, t, st) => this.text(x, y, t, st))
+        : this.text(width / 2, L.logo.y, 'Card collection', { fontSize: '30px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
+      const hint = this.text(width / 2, L.hint, head.hint, { fontSize: '12px' });
+      if (GB.ui.fit) GB.ui.fit(this.scene, hint, width - 24, { mode: 'scroll' });   // always one line, so every page's header has the same rows
+      const parts = [...backdrop, title,
+        this.text(width / 2, L.series, head.series, { fontSize: '16px' }),
+        this.text(width / 2, L.page, head.page, { fontSize: '15px', fontStyle: 'bold' }),
+        hint,
       ];
+      this.cover = backdrop[0];
+      this.title = title;
       // The dots count the book's sections (build 120, Tokin: "update the emote card page indicator to 1 - 6 instead of 1 - 27"): every
-      // collection is one dot, and all the emote pages share one, numbered on their own line below ("Page 3 of 17").
+      // collection is one dot, and the emote pages share one; the page line under them numbers the pages of the section ("Page 3 of 17").
       const sections = [...new Set(this.pages.map(p => p.id))], section = sections.indexOf(pg.id);
-      if (many && sections.length > DOTS_MAX) parts.push(this.text(width / 2, 102, `${section + 1} / ${sections.length}`, { fontSize: '11px', color: '#c8c0dc' }));   // too many sections for dots: a number
+      if (many && sections.length > DOTS_MAX) parts.push(this.text(width / 2, L.dots, `${section + 1} / ${sections.length}`, { fontSize: '11px', color: '#c8c0dc' }));   // too many sections for dots: a number
       else if (many) {   // the section dots, as in the Help guide
-        const dots = GB.ui.dots(this.scene, width / 2, 102, sections.length, { radius: 4, gap: 14 });
+        const dots = GB.ui.dots(this.scene, width / 2, L.dots, sections.length, { radius: 4, gap: 14 });
         dots.set(section);
         parts.push(...dots.parts);
       }
-      if (head && head.page) parts.push(this.text(width / 2, 125, head.page, { fontSize: '15px', fontStyle: 'bold' }));   // the emote pages' own number, clear under the dots
 
       const tiles = {};
       this.clearBadges();
-      // a looks-only page loads its cards' half-size pictures when it opens; until then each tile shows the card back, then the face fades in
+      // a looks-only page loads its cards' half-size pictures when it opens; until then each tile shows a blank face, then the face fades in
       const waiting = looks && GB.EmotePage.missingArt ? GB.EmotePage.missingArt(this.scene, pg) : [];
       const late = [];
+      const CW = L.card.w, CH = L.card.h, colW = width / COLS;
+      const at = i => ({ x: colW / 2 + (i % COLS) * colW, top: L.rows[Math.floor(i / COLS)] });   // a tile's middle x and its card's top edge
       if (GB.OriginalsBack && kinds.some(k => GB.OriginalsBack.wears(k)) && !GB.OriginalsBack.ready(this.scene)) GB.OriginalsBack.load(this.scene, () => { if (this.isOpen && !this.viewer && this.pages && this.pages[this.page] === pg) this.show(theme, this.owned, this.unseen); });   // the Originals back, for the locked tiles and before a card opens   // the Originals back is there before the card opens
       kinds.forEach((kind, i) => {
-        const col = i % COLS, row = Math.floor(i / COLS);
-        const x = width / (COLS * 2) + col * (width / COLS), y = TOP + row * ROW_GAP + CARD_H / 2;
+        const { x, top } = at(i), y = top + CH / 2;
         const count = looks ? 1 : (owned[kind.id] || 0);   // looks-only cards show their face, as if held once
         const ready = !waiting.length || this.scene.textures.exists(key(kind.slot));
         // A looks-only card still waiting for its picture shows a blank face, never the back (Madden, Dec 29: they "appear face down and
         // glitch face up"); lateFaces fades the picture in over it
-        const card = looks && !ready ? GB.EmotePage.blankFace(this.scene, x, y, CARD_W, CARD_H, kind)
-          : this.scene.add.image(x, y, count && ready ? key(kind.slot) : (GB.cardBackKey ? GB.cardBackKey(this.scene, kind) : key('cardBack'))).setDisplaySize(CARD_W, CARD_H);
+        const card = looks && !ready ? GB.EmotePage.blankFace(this.scene, x, y, CW, CH, kind)
+          : this.scene.add.image(x, y, count && ready ? key(kind.slot) : (GB.cardBackKey ? GB.cardBackKey(this.scene, kind) : key('cardBack'))).setDisplaySize(CW, CH);
         if (!ready) late.push({ card, kind });
         let nameText, foundText;
         card.setInteractive({ useHandCursor: true });
@@ -169,19 +188,19 @@
         }
         parts.push(card);
         if (count && ready) tiles[kind.id] = card;
-        nameText = this.text(x, y + CARD_H / 2 + 16, count ? kind.name : '???', { fontSize: '13px', fontStyle: 'bold' });
-        parts.push(nameText);
-        const tag = looks ? GB.EmotePage.tileLabel(kind) : null;
-        foundText = looks ? this.text(x, y + CARD_H / 2 + 34, tag.text, { fontSize: '12px', fontStyle: 'bold', color: tag.color }) : this.text(x, y + CARD_H / 2 + 34, count ? `${kind.rarityLabel}${count > 1 ? `  ·  x${count}` : ''}` : 'Not found yet', { fontSize: '12px', fontStyle: count ? 'bold' : 'normal', color: count ? GB.CONFIG.card.rarity[kind.rarity].pts : '#ffffff' });
-        parts.push(foundText);
+        nameText = this.text(x, top + CH + L.labels.name, count ? kind.name : '???', { fontSize: '13px', fontStyle: 'bold' });
+        const tag = this.tileTag(pg, kind, count);
+        foundText = this.text(x, top + CH + L.labels.tag, tag.text, { fontSize: '12px', fontStyle: tag.bold ? 'bold' : 'normal', color: tag.color });
+        [nameText, foundText].forEach(t => this.fitTo(t, colW - 6));   // never wider than its column, so neighbours' words never run together
+        parts.push(nameText, foundText);
       });
 
       kinds.forEach((kind, i) => {
         const n = Math.min(unseen[kind.id] || 0, owned[kind.id] || 0);
-        if (n > 0) parts.push(...this.badge(kind.id, width / (COLS * 2) + (i % COLS) * (width / COLS), TOP + Math.floor(i / COLS) * ROW_GAP - 6, n, n >= owned[kind.id]));
+        if (n > 0) { const { x, top } = at(i); parts.push(...this.badge(kind.id, x, top - 6, n, n >= owned[kind.id])); }
       });
 
-      const back = new GB.Button(this.scene, { x: width / 2, y: 604, label: 'BACK', variant: 'primary', tint: theme.colors.menuButton, onClick: () => this.hide() });
+      const back = new GB.Button(this.scene, { x: width / 2, y: L.back, label: 'BACK', variant: 'primary', tint: theme.colors.menuButton, onClick: () => this.hide() });
       this.back = back.label;
       parts.push(...back.parts);
 
@@ -192,7 +211,59 @@
       this.layer.setY(GB.View.shift()).setVisible(true);
       this.isOpen = true;
       if (late.length) this.lateFaces(pg, late);
-      if (GB.EmotePage && GB.EmotePage.warm) GB.EmotePage.warm(this.scene, [this.pages[this.page - 1], this.pages[this.page + 1]]);   // the next swipe's pictures are ready before it
+      if (look && !GB.CardBookLook.ready(this.scene)) this.lateLook(pg);
+      // the next swipe's pictures are ready before it, either way round (the boost page is one swipe back from the first page)
+      const np = this.pages.length, side = d => (np > 1 ? this.pages[(this.page + d + np) % np] : null);
+      if (GB.EmotePage && GB.EmotePage.warm) GB.EmotePage.warm(this.scene, [side(-1), side(1)]);
+    }
+
+    /** The page's header lines: { series, page, hint } (one shape for every page, Madden Dec 29). Emote and boost pages: GB.EmotePage.header. */
+    header(pg, have) {
+      if ((pg.emote || pg.boosts) && GB.EmotePage && GB.EmotePage.header) return GB.EmotePage.header(pg, { have, hint: HINTS.cards });
+      const n = pg.kinds.length, hold = pg.wallet && pg.kinds.some(k => this.returnable(k));
+      return { series: `${pg.name}  \u00b7  ${have} / ${n} collected`, page: `Page ${pg.part || 1} of ${pg.parts || 1}`,
+        hint: pg.wallet ? (hold ? HINTS.originalsHold : HINTS.originals) : HINTS.cards };
+    }
+
+    /** The line under a tile: { text, color, bold }. Looks-only and placeholder emote cards ask GB.EmotePage; the rest: rarity, or "Not found yet". */
+    tileTag(pg, kind, count) {
+      if ((pg.looksOnly || pg.comingSoon) && GB.EmotePage) return { ...GB.EmotePage.tileLabel(kind, { faceUp: !!pg.looksOnly }), bold: true };
+      if (count) return { text: `${kind.rarityLabel}${count > 1 ? `  \u00b7  x${count}` : ''}`, color: GB.CONFIG.card.rarity[kind.rarity].pts, bold: true };
+      return { text: 'Not found yet', color: '#ffffff', bold: false };
+    }
+
+    /** Shrink a one-line label to fit `maxW` (never below 0.8 of its size; past that it is cut with an ellipsis). */
+    fitTo(t, maxW) {
+      if (!t || !(t.width > maxW)) return t;
+      t.setScale(Math.max(0.8, maxW / t.width));
+      if (t.width * t.scaleX > maxW && GB.ui.fit) GB.ui.fit(this.scene, t.setScale(1), maxW);
+      return t;
+    }
+
+    /**
+     * The space picture and the logo were not here when the page opened (the first open, when the door swung open before they arrived): fetch them,
+     * then lay the picture over the dark cover and swap the words for the logo, both fading in. Skipped if the book has closed or moved on.
+     */
+    lateLook(pg) {
+      const Look = GB.CardBookLook, L = this.L;
+      Look.load(this.scene, ok => {
+        if (!ok || !this.isOpen || !this.pages || this.pages[this.page] !== pg || this.L !== L) return;
+        const art = Look.art(this.scene, L), logo = Look.logo(this.scene, L), old = this.title;
+        this.layer.addAt(art, this.layer.getIndex(this.cover) + 1);
+        this.layer.addAt(logo, this.layer.getIndex(old) + 1);
+        this.title = logo;
+        GB.ThemeAssets.fadeIn(this.scene, [art, logo]);
+        if (old && old.destroy) GB.ThemeAssets.fadeOut(this.scene, [old], undefined, () => old.destroy());
+      });
+    }
+
+    /** The screen changed shape (a phone turned, a window resized): lift the layer as before, and with the new look lay the page out again. */
+    fit() {
+      this.layer.setY(GB.View.shift());
+      if (!this.isOpen || this.viewer || !(GB.CardBookLook && GB.CardBookLook.on())) return;
+      const L = GB.CardBookLook.layout();
+      if (this.L && L.top === this.L.top && L.bottom === this.L.bottom) return;
+      this.show(this.theme, this.owned, this.unseen);
     }
 
     /** Fetch a looks-only page's pictures, then lay each face over its card back and fade it in (never a pop). Skipped if the page has changed. */
@@ -201,7 +272,7 @@
       GB.ThemeAssets.fetch(this.scene, GB.EmotePage.missingArt(this.scene, pg), () => {
         if (!this.isOpen || !this.pages || this.pages[this.page] !== pg || this.theme !== theme) return;
         const faces = late.filter(l => l.card.scene && this.scene.textures.exists(GB.texKey(theme, l.kind.slot))).map(({ card, kind }) => {
-          const face = this.scene.add.image(card.x, card.y, GB.texKey(theme, kind.slot)).setDisplaySize(CARD_W, CARD_H).setAlpha(0);
+          const face = this.scene.add.image(card.x, card.y, GB.texKey(theme, kind.slot)).setDisplaySize(card.displayWidth || this.L.card.w, card.displayHeight || this.L.card.h).setAlpha(0);
           face.setInteractive({ useHandCursor: true });
           this.onTap(face, () => this.pressCard(face, kind, 1));
           this.layer.add(face);

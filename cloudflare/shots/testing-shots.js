@@ -8,10 +8,11 @@ const VIEW = {
   mode: { awards: 'devnet', demo: true, live: false, nftCards: ['web'] },
   owner: 'p_VToHnPIFJVkyjvK6',
   testers: [
-    { playerId: 'p_VToHnPIFJVkyjvK6', owner: true, panel: true, railway: false, enabled: true, name: 'Tokin', known: true, awardWallet: 'H7Y27MGoWa3MBUyvgcv1KNVbLPv1b5NEpiHZdnhwAo6C', holding: 1 },
-    { playerId: 'p_a9y39leZilwdI300', owner: false, panel: true, railway: true, enabled: true, name: 'Tiffany', known: true, awardWallet: null, holding: 0 },
+    { playerId: 'p_VToHnPIFJVkyjvK6', owner: true, panel: true, railway: false, enabled: true, name: 'Tokin', known: true, awardWallet: 'H5BFAKgk8yd8UsoQkTVGs6QNcHKmL8wfqvnbXYaLFXqc', holding: 2 },
+    { playerId: 'p_rGNELskF9Q1gH5dO', owner: false, panel: true, railway: false, enabled: true, name: 'Discocar', known: true, awardWallet: null, holding: 3 },
+    { playerId: 'p_a9y39leZilwdI300', owner: false, panel: true, railway: false, enabled: true, name: 'Tiffany', known: true, awardWallet: null, holding: 0 },
   ],
-  railwayList: { entries: ['*2IAM', '*I300'], resolved: ['p_a9y39leZilwdI300'] },
+  railwayList: { entries: [], resolved: [] },
   drops: { on: true, oneIn: 3, holdMax: 3, network: 'devnet', live: true },
   faucet: { drip: [
     { id: 'giddy', symbol: 'tGIDDY', name: 'GIDDY Dollar (Test)', amount: 25, default: 25, max: 250 },
@@ -19,8 +20,12 @@ const VIEW = {
     { id: 'expb', symbol: 'tEXPB', name: 'eXPB (Test)', amount: 800000, default: 800000, max: 8000000 },
   ] },
   series: [
-    { id: 'bouncy-s1', name: 'Bouncy emotes, Season 1', app: 'blinko', cards: 100, state: 'preview' },
-    { id: 'bouncy-s2', name: 'Bouncy emotes, Season 2', app: 'blinko', cards: null, state: 'hidden' },
+    { id: 'heroes', name: 'Launch heroes', app: 'blinko', cards: 5, found: 212, state: 'live' },
+    { id: 'challengers', name: 'Challengers', app: 'blinko', cards: 3, found: 64, state: 'live' },
+    { id: 'emotes-s1', name: 'Series 1 emotes', app: 'blinko', cards: 100, found: 0, state: 'preview' },
+    { id: 'emotes-s2', name: 'Series 2 emotes', app: 'blinko', cards: null, found: 0, state: 'hidden' },
+    { id: 'bonus', name: 'Bonus cards', app: 'blinko', cards: null, found: 0, state: 'hidden' },
+    { id: 'nft-test', name: 'NFT test (Originals)', app: 'blinko', cards: 1, found: 4, state: 'live' },
   ],
   features: [
     { id: 'plinko-bonus', name: 'Plinko bonus round', app: 'blinko', state: 'everyone', links: [{ label: 'Test board', url: 'https://blinko.giddys.ca/plinko/' }, { label: 'Bonus after the next game', url: 'https://blinko.giddys.ca/?plinko=1' }] },
@@ -30,6 +35,7 @@ const VIEW = {
   audit: [
     { at: '2026-12-29T04:43:00Z', who: 'admin', action: 'tester', detail: { playerId: 'p_VToHnPIFJVkyjvK6', after: { enabled: true } } },
     { at: '2026-12-29T05:30:00Z', who: 'admin', action: 'testing-owner', detail: { after: 'p_VToHnPIFJVkyjvK6' } },
+    { at: '2026-12-29T21:00:00Z', who: 'engine', action: 'testing-railway-import', detail: { copied: ['p_a9y39leZilwdI300'], skipped: ['p_k3Y24BSlslyW2iaM'] } },
   ],
 };
 const HISTORY = {

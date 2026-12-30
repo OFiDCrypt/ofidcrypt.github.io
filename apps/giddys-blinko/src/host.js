@@ -180,6 +180,13 @@
       if (this.onSyncingChanged) this.onSyncingChanged(v);
     }
 
+    /** The card series' states from the host's server ({ 'emotes-s1': 'preview' | 'live' | 'hidden', ... }, the admin panel's switch): the
+     *  card book shows the Bouncy emote pages by them (view/emotePage.js), and an open book redraws. */
+    setSeries(states) {
+      if (GB.EmotePage && GB.EmotePage.setSeries) GB.EmotePage.setSeries(states);
+      if (this.onSeriesChanged) this.onSeriesChanged();
+    }
+
     /** Rankings for the leaderboard screen: resolves { rows, local, offline, syncedAt }. The host supplies the real ones; without them the
      *  screen shows this device's own best rounds (local: true). */
     fetchLeaderboard(query) {
@@ -556,6 +563,8 @@
       setProfile: profile => bridge.setProfile(profile),
       /** true while the host is fetching the account's numbers (cards included), false once they are in: the CARDS button spins instead of showing a count. */
       setSyncing: on => bridge.setSyncing(on),
+      /** The card series' states from the admin panel's switch (the points engine's GET /v1/series): { <series id>: 'preview' | 'live' | 'hidden' }. */
+      setSeries: states => bridge.setSeries(states),
       /** The characters that are open now: a list of ids ('buster', 'rex'; 'giddy' is always free) or 'all'. Call again any time (for example after the player's points unlock one). */
       setUnlocked: ids => bridge.setUnlocked(ids),
       /** What each locked character costs in points: { buster: 15000 }. Call again any time (the home screen prints it above LOCKED). */
