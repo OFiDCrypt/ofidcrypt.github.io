@@ -110,6 +110,23 @@
           [from, img, nameEl].reverse().forEach(el => card.insertBefore(el, card.children[1] || null));
           if (bodyEl && bodyEl.textContent) Object.assign(bodyEl.style, { textAlign: 'left', whiteSpace: 'pre-line', overflowWrap: 'anywhere', padding: '10px 12px', borderRadius: '12px', border: `1px solid ${P.accent}`, maxHeight: '30vh', overflowY: 'auto' });
         }
+        if (spec.pair) {   // Dec 29 card swaps (src/cardSwaps.js): what you give and what you get, side by side, each with its name and copy number
+          const grid = style(doc.createElement('div'), { display: 'flex', gap: '10px', margin: '0 0 12px' });
+          [['YOU GIVE', spec.pair.give], ['YOU GET', spec.pair.get]].forEach(([label, c]) => {
+            const col = grid.appendChild(style(doc.createElement('div'), { flex: '1 1 0', minWidth: '0', padding: '8px 6px', borderRadius: '12px', border: `1px solid ${P.accent}` }));
+            const lab = col.appendChild(style(doc.createElement('div'), { color: P.body, opacity: '0.8', font: 'bold 11px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.08em', marginBottom: '6px' }));
+            lab.textContent = label;
+            const img = col.appendChild(style(doc.createElement('img'), { display: 'block', width: '100%', maxWidth: '120px', height: 'auto', margin: '0 auto', borderRadius: '8px' }));
+            img.alt = `${c.name} card`;
+            if (c.imageUrl) img.src = c.imageUrl; else img.style.display = 'none';
+            img.addEventListener('error', () => { img.style.display = 'none'; });   // a missing picture never blocks the swap: the name still says it
+            const nm = col.appendChild(style(doc.createElement('div'), { color: P.ink, font: 'bold 13px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.04em', textTransform: 'uppercase', margin: '6px 0 2px', overflowWrap: 'anywhere' }));
+            nm.textContent = c.name;
+            const cp = col.appendChild(style(doc.createElement('div'), { color: P.body, font: '11px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }));
+            cp.textContent = c.copy || '';
+          });
+          card.insertBefore(grid, bodyEl || null);
+        }
         let bigEl = null;
         if (spec.big) {
           bigEl = card.appendChild(style(doc.createElement('div'), { color: P.ink, font: 'bold 34px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 14px',
@@ -141,6 +158,7 @@
           setTimeout(() => shade.remove(), FADE_MS + 40);
           resolve({ ok, alt: !!alt, value: input ? input.value : '' });
         };
+        if (spec.handle) spec.handle.close = () => done(false);   // a dialog the caller can take down (ui.waiting)
         const addButtons = list => list.forEach((b, i) => {   // the last OK button is the filled one
           const filled = b.ok && i === list.length - 1;
           const btn = style(doc.createElement('button'), { flex: '1', padding: '11px 8px', borderRadius: P.round ? '999px' : '10px', cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent',
@@ -215,6 +233,14 @@
       /** A card gift (src/cardGifts.js): the card's picture, its name and the message; true on COLLECT. `alt` is the picture's
        *  description here (it goes in as imageAlt, because open()'s own `alt` is the quieter third choice under the buttons). */
       gift: ({ title, lead, imageUrl, alt, name, body, ok, cancel }) => open({ title, lead, imageUrl, imageAlt: alt, name, body, gift: true, buttons: [{ label: cancel || 'LATER', ok: false }, { label: ok || 'COLLECT', ok: true }] }).then(r => r.ok),
+      /** Card swaps (src/cardSwaps.js): both cards side by side (give and get: { name, imageUrl, copy }); true on SWAP. */
+      swap: ({ title, body, give, get, ok, cancel }) => open({ title, body, pair: { give, get }, buttons: [{ label: cancel || 'NOT NOW', ok: false }, { label: ok || 'SWAP', ok: true }] }).then(r => r.ok),
+      /** A window that waits on someone else (a swap code, the other player's yes): -> { closed: Promise<true if the player pressed cancel>, close() }. */
+      waiting: ({ title, body, big, cancel }) => {
+        const handle = { close() {} }, byCaller = { v: false };
+        const closed = open({ title, body, big, handle, buttons: [{ label: cancel || 'CANCEL', ok: false }] }).then(() => !byCaller.v);
+        return { closed, close: () => { byCaller.v = true; handle.close(); } };
+      },
       show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
     };
   }
@@ -466,6 +492,8 @@
     // hold: the game sleeps while the full-screen reveal covers it, so the phone draws one thing at a time (Dec 29, Android breakup)
     const holdGame = { pause: () => { if (game && game.pause) game.pause(); }, resume: () => { if (game && game.resume) game.resume(); } };
     const gifts = GB.CardGifts ? GB.CardGifts.create({ request, ui, whenHome, apply: m => apply(m), hold: holdGame }) : null;
+    // Card swaps (src/cardSwaps.js, Dec 29): SWAP under a card in the viewer; only with the card-swaps feature on (GB.GameFeatures).
+    const swaps = GB.CardSwaps && ui.swap ? GB.CardSwaps.create({ request, ui, refreshMe: () => refreshMe(), features: GB.GameFeatures, altPicked: ALT_PICKED }) : null;
 
     // ---- save your progress (email sign-in, optional): offered once, when there is something to keep ----
 
@@ -966,6 +994,7 @@
       else if (name === 'unlink-wallet') { unlinkWallet(); return true; }
       else if (name === 'award-wallet') { setAwardWallet(); return true; }
       else if (name === 'award-return') { returnToVault(data || {}); return true; }
+      else if (name === 'card-swap') { if (swaps) whenHome(() => swaps.start(data || {})); return true; }
       else if (name === 'original-help') { originalHelp(data || {}); return true; }
       else if (name === 'player-id') { showPlayerId(); return true; }
       else if (name === 'none') return true;   // a line that only shows something (the player id on test pages)
