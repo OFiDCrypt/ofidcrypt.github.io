@@ -17,7 +17,8 @@
 //   - the Worker adds a per-visitor limit (its ratelimit binding: 3 a minute).
 //
 // Pages settings (project giddys-ofidcrypt), once Madden says yes:
-//   MORE_INFO_MAIL    service binding to the Worker "more-info-mail". Not set: every send answers 503 with
+//   MORE_INFO_MAIL    service binding to the Worker "more-info-mail" (added by Madden Dec 30 ~01:40 UTC; a binding only
+//                     reaches deployments made after it is saved). Not set: every send answers 503 with
 //                     fallback: true and the page shows the email address to write to instead (fails closed).
 //   MORE_INFO_ORIGINS optional, comma separated: extra sites the form may be sent from (a preview address).
 // GitHub Pages never runs this file.
