@@ -133,12 +133,17 @@
     draw('logo', W / 2, 46, 150, 62);
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffe0f5'; ctx.font = '800 24px Inter, system-ui, sans-serif'; ctx.fillText('BONUS ROUND', W / 2, 104);
     ctx.fillStyle = '#ffc2ec'; ctx.font = '500 12px Inter, system-ui, sans-serif';
-    ctx.fillText(waiting ? 'Getting your prizes ready\u2026' : round.left ? 'Tap to drop your ball' : 'Round over', W / 2, 122);
+    ctx.fillText(waiting ? 'Getting your prizes ready\u2026' : round.left ? 'Tap anywhere above the pegs to drop' : 'Round over', W / 2, 122);
     if (bonus) paintBallsLeft();
-    // drop zone
+    // drop zone: the whole space above the pegs (build 146), a faint glow that deepens toward the pegs, and the old line where it meets them
+    if (round.left && !waiting) {
+      const zg = ctx.createLinearGradient(0, L.dropTop, 0, L.dropBottom + L.ballR);
+      zg.addColorStop(0, 'rgba(255,128,213,0)'); zg.addColorStop(1, 'rgba(255,128,213,0.07)');
+      ctx.fillStyle = zg; ctx.fillRect(0, L.dropTop, W, L.dropBottom + L.ballR - L.dropTop);
+    }
     const g = ctx.createLinearGradient(0, 0, W, 0);
     g.addColorStop(0, `rgba(255,128,213,${round.left ? 0.3 : 0.08})`); g.addColorStop(0.5, `rgba(255,128,213,${round.left ? 0.75 : 0.2})`); g.addColorStop(1, `rgba(255,128,213,${round.left ? 0.3 : 0.08})`);
-    ctx.fillStyle = g; ctx.fillRect(0, L.dropY - 2, W, 4);
+    ctx.fillStyle = g; ctx.fillRect(0, L.dropBottom + L.ballR + 1, W, 3);
     // pegs
     L.pegs.forEach(p => {
       ctx.fillStyle = 'rgba(255,128,213,0.25)'; ctx.beginPath(); ctx.arc(p.x, p.y, L.pegR + 2.5, 0, Math.PI * 2); ctx.fill();
@@ -222,10 +227,10 @@
     if (!round.left || waiting || paused || scoreShown) return;
     const r = canvas.getBoundingClientRect(), k = canvas.width / r.width;   // screen px to canvas px, then to board units
     const x = ((e.clientX - r.left) * k - offX) / scale, y = ((e.clientY - r.top) * k - offY) / scale;
-    if (y > sim.L.pegs[0].y - 8) return;   // drops start above the pegs
+    if (y > sim.L.pegs[0].y - 8) return;   // drops start above the pegs, from wherever was tapped there (build 146, as in Blinko)
     const n = (plan ? plan.drops.length : table.ballsPerRound) - round.left;   // which ball this is (0, 1, 2)
     const cup = plan ? plan.drops[n].cup : winTest ? winCup(round.cupRand()) : T.pickCup(table, round.cupRand());   // counted: the engine's cup for this ball
-    round.left--; const b = sim.drop(x, cup); b.n = n; renderBalls();
+    round.left--; const b = sim.drop(x, cup, y); b.n = n; renderBalls();
   });
 
   function pay(b) {

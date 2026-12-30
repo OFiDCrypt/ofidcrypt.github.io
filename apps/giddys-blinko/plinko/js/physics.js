@@ -36,15 +36,19 @@
     }
     const edges = Array.from({ length: cups + 1 }, (_, k) => k * pitch);
     return { W, rows, cups, pitch, pegs, bumpers, bumperR: BUMPER_R, edges, ballR: BALL_R, pegR: PEG_R, cupTop: CUP_TOP, cupBottom: CUP_BOTTOM, dropY: TOP - 30,
-      lastPegY: TOP + (rows - 1) * DY, dropMin: BALL_R + 2, dropMax: W - BALL_R - 2 };   // the drop zone: anywhere across the top
+      lastPegY: TOP + (rows - 1) * DY, dropMin: BALL_R + 2, dropMax: W - BALL_R - 2,   // the drop zone: anywhere across the top
+      dropTop: BALL_R + 4, dropBottom: TOP - PEG_R - BALL_R - 3 };   // and anywhere down the space above the pegs (build 146)
   }
 
   function create({ rows = 12, seed = 1 } = {}) {
     const L = layout(rows), rand = rng(seed);
     const sim = { L, t: 0, balls: [],
-      drop(x, cup) {
+      // Build 146 (Tokin, Dec 30: "Can we have balls dropped from anywhere in the above space same as Blinko?"): y, when given, is where the
+      // ball starts, anywhere between the top of the board and just above the pegs, as Blinko drops its ball where the sky was tapped.
+      drop(x, cup, y) {
         const target = Number.isInteger(cup) && cup >= 0 && cup < L.cups ? cup : null;
-        const b = { x: Math.min(L.dropMax, Math.max(L.dropMin, +x || W / 2)), y: L.dropY, vx: (rand() - 0.5) * 20, vy: 0, cup: null, still: 0, hits: 0,
+        const y0 = Number.isFinite(+y) && y != null ? Math.min(L.dropBottom, Math.max(L.dropTop, +y)) : L.dropY;
+        const b = { x: Math.min(L.dropMax, Math.max(L.dropMin, +x || W / 2)), y: y0, vx: (rand() - 0.5) * 20, vy: 0, cup: null, still: 0, hits: 0,
           target, tx: target == null ? null : (target + 0.5) * L.pitch, spin: (rand() - 0.5) * 2 };
         sim.balls.push(b); return b;
       },

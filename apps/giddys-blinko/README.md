@@ -4,6 +4,13 @@ A 2D tap game in plain HTML, CSS and JavaScript on Phaser. No build step. Tap th
 
 Run the tests with `npm test` (Node 18 or newer, no packages to install).
 
+## Plinko: drop a ball from anywhere above the pegs (build 146)
+
+- Tokin (Dec 30): "Can we have balls dropped from anywhere in the above space same as Blinko?"
+- `plinko/js/physics.js` `drop(x, cup, y)`: the ball starts where the space above the pegs was tapped, anywhere from the top of the board (`dropTop`) to just above the pegs (`dropBottom`), as Blinko drops its ball where its sky was tapped. Without `y` it starts on the old line (`dropY`), so a single test drop and replays are as before.
+- No cup is out of reach: the guide steers a ball toward its cup on every peg (bigger steps when the cup is far), aims it straight at the cup after the last row, and hops it off a cup's rim toward its own. Checked over 1,160 drops from all over the space, the far corners to the far cups included: every ball in its own cup. Counted rounds still land in the engine's cups.
+- The board's drop line sits just above the pegs, with a faint glow over the whole space above them while there are balls to drop; the line under the title reads "Tap anywhere above the pegs to drop". (Blinko's own drop code lives in the game's Phaser scene, so the board, a page of its own, follows the same rule rather than sharing the code.)
+
 ## Plinko: balls bounce off each other, and a win test for rounds that don't count (build 145)
 
 - Tokin (Dec 28: "2 colliding balls in plinko needs to bounce off each other and recalculate the appropriate path", "If they touch each other it's impossible to cross", "I can't simulate end of round I haven't won yet"; Dec 30: "Rebuild").
