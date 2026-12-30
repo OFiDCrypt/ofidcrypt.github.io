@@ -629,7 +629,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .send-net { margin-left: auto; padding: 4px 8px; border-radius: 999px; font: 800 11px/1 var(--font); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soon); border: 1px solid currentColor; }
 .send-step { display: grid; gap: 14px; }
 .send-step[hidden] { display: none; }
-/* The token tile: the coin over two lines, "TOKEN" over the name, and "You have ..." at the lower right on the name's line, clear
+/* The token tile: the coin over two lines, "TOKEN" over the name, and the balance at the lower right on the name's line, clear
    of the leaning right edge (Madden, Dec 30: "I recommend lower right on same line as price slots"). The inner span steps
    aside (display: contents) so its two lines and the balance share one grid. */
 .send-token { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px; align-items: center; min-height: 68px; }
@@ -637,12 +637,15 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .send-token > span { display: contents; }
 .send-token small { grid-column: 2; grid-row: 1; align-self: end; }
 .send-token select { grid-column: 2; grid-row: 2; padding-right: 0; }   /* no arrow here, so no room kept for one (the name shows whole at 320 px) */
-/* The balance on the right of the name's line, its You have label right-aligned above it, so the name keeps its room
-   (Madden, Dec 30: "if the amount you have stays lower right, the you have text label could be right aligned above it");
-   a balance still too long for its room scrolls sideways like the swap tiles' names (liquidity/ticker.js) */
-.send-token .send-have { grid-column: 3; grid-row: 1; justify-self: end; margin-right: var(--lean-in); }
-.send-token em { grid-column: 3; grid-row: 2; justify-self: end; max-width: calc(100% - var(--lean-in)); margin-right: var(--lean-in); font-style: normal; font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-@media (max-width: 359px) { .send-token { column-gap: 6px; } .send-token em { font-size: 12px; } }
+/* The balance at the lower right, on the name's line, with its You have label just above it, both in the Send sheet's
+   Worth about style (13px, muted), so the name keeps its room (Madden, Dec 30: "if the amount you have stays lower right, the
+   you have text label could be right aligned above it", "Use the same text style as worth about"). Both keep --lean-in clear
+   of the leaning edge; the label sits about 16px higher, where the 8deg lean reaches about 2px further out, so it steps 2px
+   right with the slant. A balance still too long for its room scrolls sideways like the swap tiles' names (liquidity/ticker.js). */
+.send-token > span.send-have { grid-column: 3; grid-row: 1 / span 2; align-self: end; display: grid; justify-items: end; min-width: 0; max-width: calc(100% - var(--lean-in)); margin-right: var(--lean-in); justify-self: end; font-size: 13px; line-height: 1.3; color: var(--ink-muted); }
+.send-have i { font-style: normal; margin-right: -2px; }
+.send-have em { max-width: 100%; font-style: normal; font-variant-numeric: tabular-nums; }
+@media (max-width: 359px) { .send-token { column-gap: 6px; } .send-token > span.send-have { font-size: 12px; } }
 #sendTo { font-size: 14px; letter-spacing: 0; text-overflow: ellipsis; }
 #sendMsg:empty, #sendCheckMsg:empty { display: none; }
 #sendMsg[data-tone="bad"], #sendCheckMsg[data-tone="bad"] { color: #f87171; }
