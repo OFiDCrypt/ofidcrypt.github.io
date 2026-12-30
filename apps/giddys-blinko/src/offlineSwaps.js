@@ -39,7 +39,7 @@
     nearby: name => ({ title: `Swap ${name} nearby?`, body: 'You both open a card, tap SWAP, then FIND NEARBY. Your phones find each other by Bluetooth, with no signal needed.', ok: 'FIND NEARBY', cancel: 'NOT NOW', alt: { lead: 'NO BLUETOOTH?', link: 'USE QR CODES' } }),
     finding: { title: 'Phones nearby', body: 'Tap their name when it shows. They can tap yours instead.', empty: 'Looking for Blinko players. Ask them to tap SWAP, then FIND NEARBY.', cancel: 'CANCEL' },
     noBluetooth: { title: 'Bluetooth isn\u2019t ready', body: 'Turn Bluetooth on and allow Nearby devices for Blinko, then try again. Or tap NO BLUETOOTH? to use QR codes.' },
-    linked: (them, code) => ({ title: `Linked with ${them}`, body: `Check that both phones show ${code}. If they don\u2019t, cancel and try again.`, big: code, ok: 'IT MATCHES', cancel: 'CANCEL' }),
+    linked: (them, code) => ({ title: `Linked with ${them}`, body: 'Check that both phones show this code. If they don\u2019t, cancel and try again.', big: code, ok: 'IT MATCHES', cancel: 'CANCEL' }),
     linkLost: { title: 'The link dropped', body: 'The phones stopped talking before the swap finished, so nothing was saved. Try again.' },
     waitThem: them => ({ title: `Waiting for ${them}`, body: `${them} is looking at both cards. Nothing is saved until you both tap SWAP.`, cancel: 'CANCEL' }),
     notSetUp: { title: 'Offline swaps aren\u2019t set up yet', body: 'Open Blinko once with signal while signed in, and this phone is ready for swaps with no signal.' },
