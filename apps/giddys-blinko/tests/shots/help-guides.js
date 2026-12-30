@@ -23,9 +23,10 @@ const [url, out] = process.argv.slice(2);
       sc.openDrawerScreen('help');
       const h = sc.helpScreen, row = h.guidesRow;
       if (!row) return { row: false };
+      h.drawer.scrollTo(1e6);   // scrolled to the bottom, so the row shows in the picture
       const texts = []; const walk = o => { if (!o) return; if (typeof o.text === 'string' && o.text) texts.push(o); (o.list || []).forEach(walk); }; walk(row);
       const label = t => texts.find(x => x.text === t);
-      const one = label('1-MINUTE CARD'), five = label('5-MINUTE GUIDE');
+      const one = label('1 MINUTE'), five = label('5 MINUTES');
       const btnW = (h.cw - 2 * h.u(12) - h.u(8)) / 2, room = btnW - 2 * h.u(14);
       return { row: true, cw: h.cw, btnW, room, one: one && one.width, five: five && five.width, over: texts.filter(t => t.width > h.cw + 1).map(t => t.text) };
     }, look);
