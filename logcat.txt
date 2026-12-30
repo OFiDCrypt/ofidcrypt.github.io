@@ -1,0 +1,36 @@
+12-30 01:17:28.511  3528  3687 D Capacitor: Handling local request: https://localhost/native/intro-video.js
+12-30 01:17:28.984  3528  3679 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro.mp4
+12-30 01:17:29.108  3528  3528 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:17:29.111  3528  3528 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:17:29.114  3528  3528 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:17:29.115  3528  3528 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:17:29.115  3528  3528 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:17:29.460  3528  3528 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+12-30 01:17:29.468  3528  3528 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-30 01:17:43.830  1053  1090 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.users.MultiUserTopIntroPreferenceController
+12-30 01:17:43.864  1053  1090 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingTopIntroController
+12-30 01:17:45.031  1053  1090 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsIntroPreferenceController
+12-30 01:17:59.799  1053  1072 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.users.MultiUserTopIntroPreferenceController
+12-30 01:17:59.926  1053  1072 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingTopIntroController
+12-30 01:17:59.949  1053  1073 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.users.MultiUserTopIntroPreferenceController
+12-30 01:17:59.989  1053  1072 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsIntroPreferenceController
+12-30 01:18:00.596  1053  1073 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingTopIntroController
+12-30 01:18:00.864  1053  1073 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsIntroPreferenceController
+12-30 01:18:20.926  5810  5998 D Capacitor: Handling local request: https://localhost/native/intro-video.js
+12-30 01:18:21.021  5810  5810 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:18:21.035  5810  5810 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:18:21.037  5810  5810 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:18:21.037  5810  5810 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:18:21.040  5810  5810 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:18:21.089  5810  5998 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro.mp4
+12-30 01:18:21.567  5810  5810 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+12-30 01:18:21.568  5810  5810 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-30 01:18:28.734  6237  6288 D Capacitor: Handling local request: https://localhost/native/intro-video.js
+12-30 01:18:28.936  6237  6237 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:18:28.950  6237  6237 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:18:28.951  6237  6237 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:18:28.953  6237  6237 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:18:28.954  6237  6237 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:18:28.964  6237  6288 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro.mp4
+12-30 01:18:28.998  6237  6237 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+12-30 01:18:28.999  6237  6237 I Capacitor/Console: File:  - Line 323 - Msg: undefined

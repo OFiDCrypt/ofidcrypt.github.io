@@ -1,0 +1,230 @@
+3412:12-30 01:17:29.115  3528  3714 E Capacitor/Plugin: Item with given key does not exist
+3413:12-30 01:17:29.115  3528  3714 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+3414:12-30 01:17:29.115  3528  3714 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+3415:12-30 01:17:29.115  3528  3714 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+3416:12-30 01:17:29.115  3528  3714 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+3417:12-30 01:17:29.115  3528  3714 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+3418:12-30 01:17:29.115  3528  3714 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+3419:12-30 01:17:29.115  3528  3714 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+3420:12-30 01:17:29.115  3528  3714 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+3421:12-30 01:17:29.115  3528  3714 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+3422:12-30 01:17:29.115  3528  3714 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+3423:12-30 01:17:29.115  3528  3714 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+3424:12-30 01:17:29.115  3528  3714 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+3425:12-30 01:17:29.115  3528  3714 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+3426-12-30 01:17:29.115  3528  3528 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+3427-12-30 01:17:29.115  3528  3714 D Capacitor: Sending plugin error: {"save":false,"callbackId":"18615117","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+3428-12-30 01:17:29.115  3528  3528 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 18615121, pluginId: App, methodName: addListener
+3429-12-30 01:17:29.116  3528  3528 V Capacitor: callback: 18615121, pluginId: App, methodName: addListener, methodData: {"eventName":"appUrlOpen"}
+3430-12-30 01:17:29.118  1052  1052 I Telephony: isRttCurrentlySupported -- regular acct, hasVoiceAvailability: false
+3431-12-30 01:17:29.118  1052  1052 I Telephony:  isRttSupported: false
+3432-12-30 01:17:29.118  1052  1052 I Telephony:  alwaysAllowWhileRoaming: false
+3433-12-30 01:17:29.118  1052  1052 I Telephony:  isRoaming: false
+3434-12-30 01:17:29.118  1052  1052 I Telephony:  isOnWfc: false
+3435-12-30 01:17:29.127  1584  2169 I SP.AiAi : Requesting download of URL https://gstatic.com/matchmaker/tclib_models/actions/v104/en-us/superpacks_manifest.zip to text-classifier-actions-1140547708.zip.fetched (constraints: W:b:u:l)
+3436-12-30 01:17:29.128  1584  2169 I SP.AiAi : Requesting download of URL https://gstatic.com/matchmaker/tclib_models/langid/v1/superpacks_manifest.zip to text-classifier-langid-1941001461.zip.fetched (constraints: W:b:u:l)
+3437-12-30 01:17:29.128   523  2244 W AlarmManager: Window length 1383505805528182784ms too long; limiting to 1 day
+3438-12-30 01:17:29.144   523  2642 I RemoteProvisionSysSvc: getRegistration(android.hardware.security.keymint.IRemotelyProvisionedComponent/default)
+3439-12-30 01:17:29.161  1430  3180 W OptedInLoggerCreator: Could not retrieve Usage & Diagnostics setting. Giving up.
+3440-12-30 01:17:29.208  1511  1843 I SP      : GC for 'emoticon_content_description' (10) with ttl of 0 ms took 0 ms (0/0/0)
+3441-12-30 01:17:29.224  1584  2086 I SP.AiAi : Scheduling: download registered, 1 started, 0 paused, 1 scheduled, 6 pending: manifests:spelling_correction-22110320 * {W:b:I:l, bg}, actions-ranking-table:table_5f787033cc44fc7a8804e0030b2bf848 @ {W:b:u:l, bg}, kg_collections_table:collections_table_main_21980965fbd997111d89f86c16e9e090 @ {W:b:u:l, bg}, manifests:text-classifier-annotator-272525175 @ {W:b:u:l, bg}, manifests:text-classifier-actions-1140547708 @ {W:b:u:l, bg}, manifests:text-classifier-langid-1941001461 @ * {W:b:u:l, bg}
+3442-12-30 01:17:29.239  1584  2169 I SP.AiAi : Download stopped: actions-ranking-table:table_5f787033cc44fc7a8804e0030b2bf848, succeeded, size: 309
+3443-12-30 01:17:29.248  1027  1412 D BtGatt.GattService: registerScanner() - UUID=5bd2ec6f-0ad4-4fd6-93f3-91c66e986dad
+3444-12-30 01:17:29.256  1052  1052 I Telephony: AccountEntry: registerPstnPhoneAccount: Registering account=[[ ] PhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} Capabilities: CallProvider MultiUser PlaceEmerg SimSub  Audio Routes: BESW Schemes: tel voicemail  Extras: Bundle[{android.telecom.extra.SUPPORTS_VIDEO_CALLING_FALLBACK=true}] GroupId: ***] with Telecom. subId=1
+3445-12-30 01:17:29.258  1027  1412 I bt_stack: [INFO:le_scanning_manager.cc(155)] RegisterScanner in shim layer
+3446-12-30 01:17:29.263   523  2288 I Telecom : : registerPhoneAccount: account=[[ ] PhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} Capabilities: CallProvider MultiUser PlaceEmerg SimSub  Audio Routes: BESW Schemes: tel voicemail  Extras: Bundle[{android.telecom.extra.SUPPORTS_VIDEO_CALLING_FALLBACK=true}] GroupId: ***]: TSI.rPA(cap)@AK8🔒
+3447-12-30 01:17:29.264   523  2288 I Telecom : PhoneAccountRegistrar: Modify account: [ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}]: TSI.rPA(cap)@AK8🔒
+3448-12-30 01:17:29.269   523  2288 I Telecom : CallsManager: handlePhoneAccountChanged: phoneAccount=[[X] PhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} Capabilities: CallProvider MultiUser PlaceEmerg SimSub  Audio Routes: BESW Schemes: tel voicemail  Extras: Bundle[{android.telecom.extra.SUPPORTS_VIDEO_CALLING_FALLBACK=true}] GroupId: ***]: TSI.rPA(cap)@AK8🔒
+3449-12-30 01:17:29.271   523  2288 I Telecom : PhoneAccountRegistrar: getSimCallManager: SimCallManager for subId 1 queried, returning: null: TSI.rPA(cap)@AK8🔒
+3450-12-30 01:17:29.273   523  2288 I Telecom : PhoneAccountRegistrar: Notifying telephony of voice service override change for 1 SIMs, hasService = false: TSI.rPA(cap)@AK8🔒
+3451-12-30 01:17:29.278  1052  1052 I PhoneInterfaceManager: setVoiceServiceStateOverride: subId=1, phone=Handler (com.android.internal.telephony.GsmCdmaPhone) {e159094}, hasService=false, callingPackage=com.android.server.telecom
+3452-12-30 01:17:29.278  1027  1297 D BtGatt.GattService: onScannerRegistered() - UUID=5bd2ec6f-0ad4-4fd6-93f3-91c66e986dad, scannerId=1, status=0
+3453-12-30 01:17:29.282  1052  1052 I Telephony: AccountEntry: Registered phoneAccount: [[ ] PhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} Capabilities: CallProvider MultiUser PlaceEmerg SimSub  Audio Routes: BESW Schemes: tel voicemail  Extras: Bundle[{android.telecom.extra.SUPPORTS_VIDEO_CALLING_FALLBACK=true}] GroupId: ***] with handle: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}
+3454-12-30 01:17:29.282  1052  1052 I Telephony: PstnIncomingCallNotifier: Registering: [0]
+3455-12-30 01:17:29.282  1052  1052 D Telephony: Registering: Handler (com.android.internal.telephony.GsmCdmaPhone) {e159094}
+--
+3518:12-30 01:17:29.460  3528  3528 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+3519-12-30 01:17:29.465  1536  1608 W fyg     : <DWB> Unsupported: feature flag disabled.
+3520-12-30 01:17:29.468  1430  3292 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+3521-12-30 01:17:29.468  1430  3292 I FontLog : Fetch {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+3522-12-30 01:17:29.468  3528  3528 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+3523-12-30 01:17:29.473   339  3917 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+3524-12-30 01:17:29.473   339  3917 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7ce5f604c110
+3525-12-30 01:17:29.473   339  3917 I resolv  : doQuery: rcode=0, ancount=8, return value=260
+3526-12-30 01:17:29.474   339  3918 I resolv  : res_nmkquery: (QUERY, IN, A)
+3527-12-30 01:17:29.474   339  3918 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7ce636053190
+3528-12-30 01:17:29.474   339  3918 I resolv  : doQuery: rcode=0, ancount=8, return value=164
+3529-12-30 01:17:29.475  1430  3890 D TrafficStats: tagSocket(163) with statsTag=0x1203, statsUid=10131
+3530-12-30 01:17:29.494   523  2642 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10190; state: DISABLED
+3531-12-30 01:17:29.494  1430  3454 I NearbySharing: Started scanning for FastInitiation with mode: SCAN_MODE_OPPORTUNISTIC [CONTEXT service_id=194 ]
+3532-12-30 01:17:29.497  2207  2383 I HttpGrpcBindableService: Responding with header information for URL 'https://gstatic.com/matchmaker/kg_collections_table/21051103/collections_table_main_21980965fbd997111d89f86c16e9e090.zip'
+3533-12-30 01:17:29.498  2207  3316 I HttpGrpcBindableService: [pfd-write] DOWNLOAD COMPLETE: Downloaded 613 bytes from URL [https://gstatic.com/matchmaker/kg_collections_table/21051103/collections_table_main_21980965fbd997111d89f86c16e9e090.zip].
+3534-12-30 01:17:29.499  1430  3053 I FontLog : Pulling font file for id = 1, cache size = 1 [CONTEXT service_id=132 ]
+3535-12-30 01:17:29.501  1584  2380 I AstreaHttpConnection: Started download from url='https://gstatic.com/matchmaker/kg_collections_table/21051103/collections_table_main_21980965fbd997111d89f86c16e9e090.zip'
+3536-12-30 01:17:29.521   523  2643 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+3537-12-30 01:17:29.521   523  2643 D PackageManager: Clear ephemeral installer activity
+3538-12-30 01:17:29.523  1430  3053 I FontLog : Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+3539-12-30 01:17:29.523  1430  3053 I FontLog : Query [Google Sans:500] resolved to {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+3540-12-30 01:17:29.525   523  2642 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10190; state: DISABLED
+3541-12-30 01:17:29.526   523  2642 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10190; state: DISABLED
+3542-12-30 01:17:29.526   523  2642 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10190; state: ENABLED
+3543-12-30 01:17:29.526   523  2642 W ActivityManager: Slow operation: 57ms so far, now at startProcess: done starting proc!
+3544-12-30 01:17:29.526   523   552 W ActivityManager: Slow operation: 57ms so far, now at startProcess: asking zygote to start proc
+3545-12-30 01:17:29.526   523   552 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10190; state: ENABLED
+3546-12-30 01:17:29.526  1584  2380 I AstreaHttpConnection: Download completed for url [https://gstatic.com/matchmaker/kg_collections_table/21051103/collections_table_main_21980965fbd997111d89f86c16e9e090.zip].
+3547-12-30 01:17:29.526  1430  1445 I FontLog : Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+3548-12-30 01:17:29.527  1430  1445 I FontLog : Query [name=Google Sans&weight=700&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+--
+31650:12-30 01:18:21.042  5810  6029 E Capacitor/Plugin: Item with given key does not exist
+31651:12-30 01:18:21.042  5810  6029 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+31652:12-30 01:18:21.042  5810  6029 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+31653:12-30 01:18:21.042  5810  6029 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+31654:12-30 01:18:21.042  5810  6029 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+31655:12-30 01:18:21.042  5810  6029 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+31656:12-30 01:18:21.042  5810  6029 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+31657:12-30 01:18:21.042  5810  6029 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+31658:12-30 01:18:21.042  5810  6029 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+31659:12-30 01:18:21.042  5810  6029 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+31660:12-30 01:18:21.042  5810  6029 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+31661:12-30 01:18:21.042  5810  6029 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+31662:12-30 01:18:21.042  5810  6029 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+31663:12-30 01:18:21.042  5810  6029 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+31664-12-30 01:18:21.043  5810  6029 D Capacitor: Sending plugin error: {"save":false,"callbackId":"99797570","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+31665-12-30 01:18:21.044  5810  5810 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 99797574, pluginId: App, methodName: addListener
+31666-12-30 01:18:21.044  5810  5810 V Capacitor: callback: 99797574, pluginId: App, methodName: addListener, methodData: {"eventName":"appUrlOpen"}
+31667-12-30 01:18:21.044  5851  5920 I ChimeraConfigurator: Detected pending changes for urgent request: [tflite_dynamite]. Pending module sets: container:2318189190800,tflite_dynamite:2640104055100800+tflite_dynamite
+31668-12-30 01:18:21.048  5810  5979 D Capacitor: Handling local request: https://localhost/liquidity/demo-tab.js
+31669-12-30 01:18:21.048  5810  5979 D Capacitor: Handling local request: https://localhost/liquidity/core.js?v=2026-12-27c
+31670-12-30 01:18:21.048  5810  5979 D Capacitor: Handling local request: https://localhost/native/page-end.js
+31671-12-30 01:18:21.050  5810  6011 D Capacitor: Handling local request: https://localhost/native/daily-wheel.js
+31672-12-30 01:18:21.050  5810  6011 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/giddys-logo.webp
+31673-12-30 01:18:21.051  5810  6011 D Capacitor: Handling local request: https://localhost/stores/giddys/media/shop-poster.webp
+31674-12-30 01:18:21.051  5810  6051 D Capacitor: Handling local request: https://localhost/liquidity/ask-giddy.js
+31675-12-30 01:18:21.052  5851  5920 I GmsDebugLogger: [73] 1801
+31676-12-30 01:18:21.053  5851  5920 W ZappDownloader: No successful module downloads for requested features [tflite_dynamite].
+31677-12-30 01:18:21.053  5851  5920 I GmsDebugLogger: [30] [TfliteDynamiteDynamite.integ:264010405100800]
+31678-12-30 01:18:21.054  4767  4889 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482171
+31679-12-30 01:18:21.055  4767  5505 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/FindMovies_android.far_1565913559556
+31680-12-30 01:18:21.055  4767  5505 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/FindMovies_android.far_1565913559556)
+31681-12-30 01:18:21.057   523   610 D ActivityManager: freezing 5116 com.google.android.googlequicksearchbox
+31682-12-30 01:18:21.062  4767  5463 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482170
+31683-12-30 01:18:21.065  5810  5903 D EGL_emulation: app_time_stats: avg=420.21ms min=198.94ms max=783.99ms count=3
+31684-12-30 01:18:21.069  4767  4889 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/ScriptedReply_android.far_1565913559556
+31685-12-30 01:18:21.069  4767  4889 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/ScriptedReply_android.far_1565913559556)
+31686-12-30 01:18:21.071  4767  5505 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482172
+31687-12-30 01:18:21.256     0     0 I binder  : 5920:5851 cannot find target node
+31688-12-30 01:18:21.257     0     0 I binder  : 5851:5920 transaction async to 0:0 failed 503137/29189/-22, size 160-0 line 3210
+31689-12-30 01:18:21.074  4767  5463 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/assistant_templates.pb_1565913559556
+31690-12-30 01:18:21.074  4767  5463 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/assistant_templates.pb_1565913559556)
+31691-12-30 01:18:21.075  5851  5920 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+31692-12-30 01:18:21.075  5851  5920 I GmsDebugLogger: [83] 1 [tflite_dynamite]
+31693-12-30 01:18:21.089  5810  5998 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro.mp4
+--
+31786:12-30 01:18:21.567  5810  5810 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+31787-12-30 01:18:21.568  5810  5810 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+31788-12-30 01:18:21.570  1027  1027 D BluetoothPbapService:  onChange on contact uri 
+31789-12-30 01:18:21.584  5790  6111 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10131; state: ENABLED
+31790-12-30 01:18:21.590  4767  5135 E MDD     : FileGroupManager downloadFileGroup calendar_appointment_grammar com.google.android.apps.messaging can't finish!
+31791-12-30 01:18:21.590  4767  5135 E MDD     : FileGroupManager: An unknown error has occurred during download
+31792-12-30 01:18:21.602  5851  5995 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+31793-12-30 01:18:21.605  4767  5463 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/birthday_grammars/SaveBirthday_android.far_1651275803119
+31794-12-30 01:18:21.605  4767  5463 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/birthday_grammars/SaveBirthday_android.far_1651275803119)
+31795-12-30 01:18:21.615   523   610 D ActivityManager: freezing 4213 com.google.android.youtube
+31796-12-30 01:18:21.626  1027  6123 D BluetoothPbapUtils: primaryVersionCounter = 0, secondaryVersionCounter=0
+31797-12-30 01:18:21.628  4767  5463 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482633
+31798-12-30 01:18:21.633  4767  5505 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/birthday_grammars/save_birthday_template.pb_1651275803119
+31799-12-30 01:18:21.633  4767  5505 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/birthday_grammars/save_birthday_template.pb_1651275803119)
+31800-12-30 01:18:21.653  4767  5505 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482634
+31801-12-30 01:18:21.661  4767  5463 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/birthday_grammars/pumpkin_model_config_save_birthday.pb_1644528477274
+31802-12-30 01:18:21.661  4767  5463 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/birthday_grammars/pumpkin_model_config_save_birthday.pb_1644528477274)
+31803-12-30 01:18:21.669  5790  5790 W ctxmgr  : [ContextManagerPersistentService]Unable to start system_memory_cache. [CONTEXT service_id=47 ]
+31804-12-30 01:18:21.678  4767  5463 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482635
+31805-12-30 01:18:21.681  4767  5505 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/birthday_grammars/save_birthday_model_config.pb_1644528477274
+31806-12-30 01:18:21.681  4767  5505 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/birthday_grammars/save_birthday_model_config.pb_1644528477274)
+31807-12-30 01:18:21.686  5790  5790 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.clearcut.bootcount.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+31808-12-30 01:18:21.687  5790  5790 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.clearcut.bootcount.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+31809-12-30 01:18:21.703  5810  5971 D Capacitor: Handling local request: https://localhost/stores/giddys/store.json
+31810-12-30 01:18:21.709  4767  5505 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482636
+31811-12-30 01:18:21.717  5790  5790 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.auth.account.workaccount.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+31812-12-30 01:18:21.717  5790  5790 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.auth.account.workaccount.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+31813-12-30 01:18:21.724  4767  5463 D cevx    : Starting download: https://www.gstatic.com/messages/spam/spam_verdict_enforcement_policy_config/spam_verdict_enforcement_policy_config_2026100600.pb
+31814-12-30 01:18:21.724  4767  5463 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/spam/spam_verdict_enforcement_policy_config/spam_verdict_enforcement_policy_config_2026100600.pb)
+31815-12-30 01:18:21.738  5790  5790 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.nearby.sharing.START_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+31816-12-30 01:18:21.738  5790  5790 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.nearby.sharing.START_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+--
+33661:12-30 01:18:28.953  6237  6309 E Capacitor/Plugin: Item with given key does not exist
+33662:12-30 01:18:28.953  6237  6309 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+33663:12-30 01:18:28.953  6237  6309 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+33664:12-30 01:18:28.953  6237  6309 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+33665:12-30 01:18:28.953  6237  6309 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+33666:12-30 01:18:28.953  6237  6309 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+33667:12-30 01:18:28.953  6237  6309 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+33668:12-30 01:18:28.953  6237  6309 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+33669:12-30 01:18:28.953  6237  6309 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+33670:12-30 01:18:28.953  6237  6309 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+33671:12-30 01:18:28.953  6237  6309 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+33672:12-30 01:18:28.953  6237  6309 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+33673:12-30 01:18:28.953  6237  6309 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+33674:12-30 01:18:28.953  6237  6309 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+33675-12-30 01:18:28.953  6237  6237 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+33676-12-30 01:18:28.953  6237  6309 D Capacitor: Sending plugin error: {"save":false,"callbackId":"83677860","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+33677-12-30 01:18:28.954  6237  6237 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 83677863, pluginId: App, methodName: getLaunchUrl
+33678-12-30 01:18:28.954  6237  6237 V Capacitor: callback: 83677863, pluginId: App, methodName: getLaunchUrl, methodData: {}
+33679-12-30 01:18:28.954  6237  6237 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+33680-12-30 01:18:28.954  6237  6237 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 83677864, pluginId: App, methodName: addListener
+33681-12-30 01:18:28.954  6237  6237 V Capacitor: callback: 83677864, pluginId: App, methodName: addListener, methodData: {"eventName":"appUrlOpen"}
+33682-12-30 01:18:28.957  6237  6287 D Capacitor: Handling local request: https://localhost/liquidity/wallet/wallet-status.js
+33683-12-30 01:18:28.957  6237  6288 D Capacitor: Handling local request: https://localhost/liquidity/header-tools.js
+33684-12-30 01:18:28.959  4767  5135 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482712
+33685-12-30 01:18:28.962  4767  4889 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f627/lottie.json
+33686-12-30 01:18:28.962  4767  4889 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f627/lottie.json)
+33687-12-30 01:18:28.963  4767  5463 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f626/lottie.json
+33688-12-30 01:18:28.963  4767  5463 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f626/lottie.json)
+33689-12-30 01:18:28.964  6237  6288 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro.mp4
+33690-12-30 01:18:28.967  4767  5463 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482714
+33691-12-30 01:18:28.969  4767  5135 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62e/lottie.json
+33692-12-30 01:18:28.969  4767  5135 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62e/lottie.json)
+33693-12-30 01:18:28.969  4767  4889 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482713
+33694-12-30 01:18:28.970  4767  5463 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62f/lottie.json
+33695-12-30 01:18:28.970  4767  5463 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62f/lottie.json)
+33696-12-30 01:18:28.973  6237  6288 D Capacitor: Handling local request: https://localhost/liquidity/demo-tab.js
+33697-12-30 01:18:28.975  4767  5135 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482715
+33698-12-30 01:18:28.976  4767  4889 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f632/lottie.json
+33699-12-30 01:18:28.976  4767  4889 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f632/lottie.json)
+33700-12-30 01:18:28.979  4767  5463 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482716
+33701-12-30 01:18:28.980  6237  6288 D Capacitor: Handling local request: https://localhost/liquidity/core.js?v=2026-12-27c
+33702-12-30 01:18:28.980  4767  5135 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f633/lottie.json
+33703-12-30 01:18:28.980  4767  5135 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f633/lottie.json)
+33704-12-30 01:18:28.983  6237  6288 D Capacitor: Handling local request: https://localhost/native/page-end.js
+--
+33717:12-30 01:18:28.998  6237  6237 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+33718-12-30 01:18:28.999  6237  6237 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+33719-12-30 01:18:29.000  6237  6287 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/side-panel.js
+33720-12-30 01:18:29.003  6237  6287 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/links.js
+33721-12-30 01:18:29.005  4767  4889 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482720
+33722-12-30 01:18:29.006  4767  5135 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f623/lottie.json
+33723-12-30 01:18:29.006  4767  5135 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f623/lottie.json)
+33724-12-30 01:18:29.007  6237  6287 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/account-panel.js
+33725-12-30 01:18:29.008  6237  6287 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/pulse-box.js
+33726-12-30 01:18:29.014  6237  6287 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/space.webp
+33727-12-30 01:18:29.015  4767  5135 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482721
+33728-12-30 01:18:29.016  5790  6189 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService finished executing. cause:5 result: 1 elapsed_millis: 117 uptime_millis: 117 exec_start_elapsed_seconds: 103 [CONTEXT service_id=218 ]
+33729-12-30 01:18:29.034  4767  4889 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f629/lottie.json
+33730-12-30 01:18:29.034  4767  4889 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f629/lottie.json)
+33731-12-30 01:18:29.038  4767  5463 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62b/lottie.json
+33732-12-30 01:18:29.038  4767  5463 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62b/lottie.json)
+33733-12-30 01:18:29.042  4767  4889 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482722
+33734-12-30 01:18:29.047  4767  5135 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f635/lottie.json
+33735-12-30 01:18:29.047  4767  5135 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f635/lottie.json)
+33736-12-30 01:18:29.048  4767  5463 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482723
+33737-12-30 01:18:29.054  4767  4889 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f635_200d_1f4ab/lottie.json
+33738-12-30 01:18:29.054  4767  4889 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f635_200d_1f4ab/lottie.json)
+33739-12-30 01:18:29.055  4767  5135 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482724
+33740-12-30 01:18:29.058  4767  5463 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae8/lottie.json
+33741-12-30 01:18:29.058  4767  5463 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae8/lottie.json)
+33742-12-30 01:18:29.060  4767  4889 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482725
+33743-12-30 01:18:29.063  4767  5135 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f976/lottie.json
+33744-12-30 01:18:29.063  4767  5135 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f976/lottie.json)
+33745-12-30 01:18:29.067  4767  5463 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482726
+33746-12-30 01:18:29.070  4767  5135 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798593482727
+33747-12-30 01:18:29.074  4767  4889 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f975/lottie.json
