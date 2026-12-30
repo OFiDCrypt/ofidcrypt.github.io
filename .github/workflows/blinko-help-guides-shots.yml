@@ -1,0 +1,35 @@
+# Pictures of Blinko's Help page with the Quick guides row (Madden, Dec 30). Branch blinko-help-guides-shots only, never merged.
+# Pictures go to branch blinko-help-guides-shots-<commit>-pics. Nothing here publishes anything.
+name: Blinko help guides pictures
+on:
+  push:
+    branches: [blinko-help-guides-shots]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures at 320, 360 and 412 px
+        run: |
+          (cd apps/giddys-blinko && python3 -m http.server 8152 >/tmp/serve.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node apps/giddys-blinko/tests/shots/help-guides.js http://localhost:8152/index.html /tmp/shots | tee /tmp/shots/result.txt
+          echo "::notice title=pictures::$(grep -c '^ok' /tmp/shots/result.txt) ok; $(grep -c 'FAIL\|pageerror' /tmp/shots/result.txt) failed"
+      - name: Push the pictures
+        if: always()
+        run: |
+          B="blinko-help-guides-shots-${GITHUB_SHA::7}-pics"
+          mkdir -p /tmp/shots && cd /tmp/shots
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
