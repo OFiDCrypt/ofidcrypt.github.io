@@ -34,7 +34,7 @@ in `../docs/App-plan.md`. App ID `ca.giddys.shop`, name "Giddy's Shop". Nothing 
   (`liquidity/side-panel/account-panel.js`): Giddy's Blinko's account options, in the same places as in Blinko's Account drawer:
   the leaderboard switch, Change my name and Link another app at the top of the left panel; Unlink wallet, Change award wallet,
   Share my rank and Delete account in Settings, with the Pulse box (`liquidity/side-panel/pulse-box.js`, checks in
-  `liquidity/pulse.js`) at the bottom. Sign in with email (`liquidity/account/sign-in.js`), Play for points and a code from another app
+  `liquidity/pulse.js`) at the bottom. Sign in with email (`liquidity/account/sign-in.js`), Play for points and Link with a code from another app
   are in the left panel; the Points tab offers the email sign-in only to a phone with no account. Signed in, the header shows the
   account picture in the logo's place, and the page name and the account name take turns beside it (`liquidity/core.js`).
 - `native/secure-kv.js`: keeps the Points account (player key and refresh token) in the Keychain / Keystore. Android backups leave the
