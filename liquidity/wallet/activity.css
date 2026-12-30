@@ -3,7 +3,7 @@
 
 /* The chips: the wallet's segmented control (.seg), the list's full width, with the same gap to the list as the group header */
 .act-seg { display: flex; justify-self: stretch; margin: 0 0 12px; }
-.act-seg button { flex: 1; padding: 0 6px; white-space: nowrap; }
+.act-seg button { flex: 1 1 auto; padding: 0 8px; white-space: nowrap; }   /* sized to each label, so "Points & cards" never clips */
 @media (max-width: 380px) { .act-seg button { font-size: 13px; } }
 .act-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
 
@@ -17,13 +17,20 @@
 .act-row > .act-val { grid-area: val; }
 .act-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-strong); border: 1px solid var(--line); }
 .act-ic svg { width: 18px; height: 18px; stroke: var(--ink); fill: none; stroke-width: 2.2; }
-.act-mid h4 { min-width: 0; line-height: 1.25; padding-top: 2px; overflow-wrap: anywhere; }
+.act-mid h4 { min-width: 0; line-height: 1.25; padding-top: 2px; overflow-wrap: break-word; }
 .act-mid .sub { line-height: 1.4; }
 .act-link { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .act-val { padding-top: 2px; justify-items: end; }
 .act-val b { font-size: 15px; white-space: nowrap; }
 .act-in { color: var(--live); }
 .act-out { color: var(--ink); }
+
+/* Narrow phones (320 to 380 px): the amounts move to their own line under the title, so neither is squeezed */
+@media (max-width: 380px) {
+  .act-row { grid-template-columns: 36px minmax(0, 1fr); grid-template-areas: "ic title" "ic val" "ic sub"; column-gap: 10px; }
+  .act-ic { width: 36px; height: 36px; }
+  .act-val { padding-top: 0; justify-items: start; display: flex; flex-wrap: wrap; gap: 2px 10px; text-align: left; }
+}
 
 /* Empty, loading and the folded spam line: as tall as a row, so the list never jumps */
 .act-empty { padding: 22px 14px; text-align: center; color: var(--ink-muted); font-size: 14px; }
