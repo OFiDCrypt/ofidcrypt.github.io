@@ -9,7 +9,7 @@
 .ntc-words b { display: block; color: var(--ink); font-size: 15px; }
 .ntc-go { justify-self: stretch; }
 .ntc-empty { margin: 6px 0 10px; color: var(--ink-soft); text-align: center; font-size: 14px; }
-/* The website's bell (liquidity/notify/site-bell.js): the icon alone with its count, on every screen size, so the header keeps its room */
-.header .tool-btn.bell-icon { font-size: 0; gap: 0; padding: 0; min-width: 44px; }
-.header .tool-btn.bell-icon .count { font-size: 13px; margin: 0 10px 0 4px; }
-.header .tool-btn.bell-icon:has(.count:not(:empty)) { padding-left: 12px; }
+/* The bell button (liquidity/header-tools.js in the app, liquidity/notify/site-bell.js on the website): the icon alone, 44 px, with
+   its count on its corner, on every screen size, so adding it costs the header one button's room and the number never widens it */
+.header .tools .tool-btn[data-tool="bell"] { position: relative; font-size: 0; gap: 0; padding: 0; min-width: 44px; }
+.header .tools .tool-btn[data-tool="bell"] .count { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; margin: 0; padding: 0 5px; border-radius: 9px; font-size: 11px; font-weight: 700; line-height: 1; }
