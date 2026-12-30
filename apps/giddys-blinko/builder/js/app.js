@@ -12,6 +12,9 @@
   const GB = globalThis.GBlinko, KIT = globalThis.BlinkoBuilderKit, RULES = globalThis.BlinkoBuilderRules;
   const CFG = GB.CONFIG, W = CFG.width, H = CFG.height;
   const $ = id => document.getElementById(id);
+  // the loading screen (index.html) fades out as the builder fades in, the shared crossover time (LiquidityLoading.TIMING.swapMs)
+  const wait = $('loading');
+  if (wait) { wait.classList.add('bl-gone'); setTimeout(() => wait.remove(), 260); }
   if (CFG.builder && CFG.builder.enabled === false) { $('off').hidden = false; return; }
   $('app').hidden = false;
 
@@ -308,13 +311,45 @@
       const bg = p.background || `assets/themes/${p.base}/background.webp`;
       return `<button class="bl-pal" data-pal="${p.id}" aria-pressed="${p.id === state.pal}"><img alt="" src="../${bg}" onload="this.classList.add('bl-in')"><span>${esc(p.name)}</span></button>`;
     }).join('');
-    const opts = (table, key) => `<option value="">Theme default</option>` + Object.keys(table).map(id => `<option value="${id}" ${state.swap[key] === id ? 'selected' : ''}>${id} ${esc(table[id].name)}</option>`).join('');
-    $('swap-shelf').innerHTML = opts(KIT.shelves, 'shelf');
-    $('swap-spinner').innerHTML = opts(KIT.spinners, 'spinner');
-    $('swap-spike').innerHTML = opts(KIT.spikes, 'spike');
+    renderLooks();
   }
   $('palettes').addEventListener('click', e => { const b = e.target.closest('[data-pal]'); if (!b) return; state.pal = b.dataset.pal; renderPalettes(); changed(); });
-  [['swap-shelf', 'shelf'], ['swap-spinner', 'spinner'], ['swap-spike', 'spike']].forEach(([id, key]) => $(id).addEventListener('change', e => { if (e.target.value) state.swap[key] = e.target.value; else delete state.swap[key]; changed(); }));
+
+  // ---------- swap looks (147: a picture of every look, Tokin Dec 30: "add asset preview to the world builder") ----------
+  // Each slot: the look in use, larger, with its name and id; under it every look as a picture to tap, the theme's own first. Pictures load
+  // when scrolled to and fade in. Spikes sit in an 8 x 8 grid (shape by colour, as on the asset sheet); spinners and shelves scroll sideways.
+  const LOOKS = [{ key: 'shelf', label: 'Shelf', table: KIT.shelves, def: 'shelf' }, { key: 'spinner', label: 'Spinner', table: KIT.spinners, def: 'spinner' },
+    { key: 'spike', label: 'Spike', table: KIT.spikes, def: 'spike', grid: true }];
+  const img = (path, cls) => `<img class="${cls}" alt="" loading="lazy" decoding="async" src="../${path}" onload="this.classList.add('bl-in')">`;
+  /** The look in use for one slot: the swapped one, or the theme's own. */
+  function inUse(L) { const defId = KIT.byId(state.pal)[L.def], id = state.swap[L.key] && L.table[state.swap[L.key]] ? state.swap[L.key] : defId; return { id, it: L.table[id], own: id === defId && !state.swap[L.key] }; }
+  function renderLooks() {
+    const defOf = L => KIT.byId(state.pal)[L.def];
+    $('looks').innerHTML = LOOKS.map(L => {
+      const tile = (id, own) => `<button class="bl-thumb" data-look="${L.key}" data-id="${own ? '' : id}" title="${esc(own ? 'Theme default' : id + ' ' + L.table[id].name)}">${img(L.table[id].path, 'bl-thumb-img')}${own ? '<span>Theme</span>' : ''}</button>`;
+      return `<div class="bl-look" data-slot="${L.key}"><div class="bl-look-head"><strong>${L.label}</strong><span class="bl-muted bl-look-name"></span></div>` +
+        `<div class="bl-look-show bl-look-${L.key}"></div>` +
+        `<div class="${L.grid ? 'bl-look-grid' : 'bl-look-row'}" role="group" aria-label="${L.label} looks">${tile(defOf(L), true)}${Object.keys(L.table).map(id => tile(id)).join('')}</div></div>`;
+    }).join('');
+    LOOKS.forEach(showLook);
+  }
+  /** One slot after a pick: which tile is pressed, the name, and the larger picture (crossing over, the shared 240 ms). */
+  function showLook(L) {
+    const box = $('looks').querySelector(`[data-slot="${L.key}"]`); if (!box) return;
+    const u = inUse(L);
+    box.querySelectorAll('.bl-thumb').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id ? b.dataset.id === state.swap[L.key] : !state.swap[L.key])));
+    box.querySelector('.bl-look-name').textContent = `${u.id} ${u.it.name}${u.own ? ' (theme)' : ''}`;
+    const show = box.querySelector('.bl-look-show'), olds = [...show.querySelectorAll('img')];
+    if (olds.length && olds[olds.length - 1].getAttribute('src') === '../' + u.it.path) return;
+    show.insertAdjacentHTML('beforeend', img(u.it.path, 'bl-look-img'));
+    olds.forEach(o => { o.classList.remove('bl-in'); setTimeout(() => o.remove(), 260); });
+  }
+  $('looks').addEventListener('click', e => {
+    const b = e.target.closest('[data-look]'); if (!b) return;
+    const L = LOOKS.find(x => x.key === b.dataset.look);
+    if (b.dataset.id) state.swap[L.key] = b.dataset.id; else delete state.swap[L.key];
+    showLook(L); changed();
+  });
 
   // ---------- dialogs ----------
   // opts.ownButtons: the dialog's body has its own Cancel beside its main button (data-act="modal-close"), so the foot's lone Cancel is hidden
