@@ -22,8 +22,10 @@
 
   const SRC = '/native/media/giddys-shop-intro.mp4';
   const KEY = 'giddys-shop:intro-played';   // sessionStorage: this launch only
-  const START_LIMIT = 2500;                 // ms: a video that hasn't started by then is skipped, so the shop never waits on it
-  const TOTAL_LIMIT = 9000;                 // ms: the longest the intro may stay up, whatever the video does
+  // ms: a video that hasn't started by then is skipped, so the shop never waits long on it. A slow phone's first start can take
+  // 2.6 s to show the first frame (Android emulator, Dec 29); a recent phone takes well under one.
+  const START_LIMIT = 4500;
+  const TOTAL_LIMIT = 12000;                // ms: the longest the intro may stay up, whatever the video does
   const FADE = 350;                         // ms: the fade from the video's black ending into the shop
 
   try {
