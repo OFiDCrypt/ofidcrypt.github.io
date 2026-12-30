@@ -1,5 +1,4 @@
-/* Copied byte for byte from Trip Sheet's app-source/qr.js (OFiDCrypt/trip-sheet, branch source, Dec 30 2026) for Blinko's offline card swaps.
-   Step 3 of card swaps moves this into the shared cabin-link module, so both apps load one copy. Do not edit here: change Trip Sheet's, then copy. */
+/* cabin-link shared/qr.js · sha256:bb445a66069221a8eb0f120bf14f757cce6604f0cb146b629dfcdcd72159bf5f · copied by cabin-link tools/sync.js: edit the shared file, then copy again */
 /* ===== QR CODES (shared module, 650): text in, a QR code out as SVG markup. No library: byte mode, error correction L or M,
    versions 1 to 40, the mask with the lowest penalty, as the QR standard (ISO/IEC 18004) lays out. Used by Cabin Link for the hotspot
    join code and the link code; the rider page carries the same file.
