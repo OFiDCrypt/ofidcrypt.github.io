@@ -127,6 +127,32 @@
           });
           card.insertBefore(grid, bodyEl || null);
         }
+        if (spec.qrSvg) {   // Dec 30 offline card swaps (src/offlineSwaps.js): a QR code to scan, drawn by vendor/qr/qr.js (our own SVG markup, no outside text in it)
+          const box = style(doc.createElement('div'), { width: '100%', maxWidth: '240px', margin: '0 auto 12px', padding: '10px', boxSizing: 'border-box', background: '#ffffff', borderRadius: '12px' });
+          box.innerHTML = spec.qrSvg;
+          const svg = box.firstElementChild; if (svg) { svg.setAttribute('width', '100%'); svg.removeAttribute('height'); svg.style.display = 'block'; }
+          card.insertBefore(box, bodyEl || null);
+        }
+        let stopCamera = () => {};
+        if (spec.scanner) {   // offline card swaps: the camera reads a QR code where the browser can (BarcodeDetector), and a pasted code always works
+          const nav = globalThis.navigator, canScan = 'BarcodeDetector' in globalThis && !!(nav && nav.mediaDevices && nav.mediaDevices.getUserMedia);
+          if (canScan) {
+            const video = style(doc.createElement('video'), { display: 'block', width: '100%', maxHeight: '38vh', objectFit: 'cover', borderRadius: '12px', background: '#000', margin: '0 0 10px' });
+            video.setAttribute('playsinline', ''); video.muted = true;
+            card.insertBefore(video, bodyEl ? bodyEl.nextSibling : null);
+            let stream = null, live = true, det = null;
+            stopCamera = () => { live = false; if (stream) stream.getTracks().forEach(t => t.stop()); };
+            try { det = new globalThis.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; }
+            nav.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(st => { stream = st; if (!live) return stopCamera(); video.srcObject = st; return video.play(); }).then(() => {
+              (function look() {
+                if (!live || !det) return;
+                det.detect(video).then(r => { if (r && r[0] && r[0].rawValue) { input.value = r[0].rawValue; done(true); } else setTimeout(look, 250); }, () => setTimeout(look, 500));
+              })();
+            }, () => { video.style.display = 'none'; });   // no camera (or not allowed): the paste box still works
+          }
+          const note = card.appendChild(style(doc.createElement('div'), { color: P.body, opacity: '0.85', font: '12px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', margin: '0 0 6px' }));
+          note.textContent = canScan ? 'Or paste a code they sent you:' : 'This browser can\u2019t scan codes. Ask them to tap COPY CODE and send it to you (AirDrop or Nearby Share work with no signal), then paste it here:';
+        }
         let bigEl = null;
         if (spec.big) {
           bigEl = card.appendChild(style(doc.createElement('div'), { color: P.ink, font: 'bold 34px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 14px',
@@ -134,6 +160,11 @@
           bigEl.textContent = spec.big;
         }
         let input = null;
+        if (spec.scanner) {
+          input = card.appendChild(style(doc.createElement('textarea'), { width: '100%', boxSizing: 'border-box', padding: '8px', margin: '0 0 14px', background: P.field, color: P.ink,
+            border: `2px solid ${P.accent}`, borderRadius: '10px', font: '12px/1.3 ui-monospace, Menlo, Consolas, monospace', resize: 'none' }));
+          input.rows = 3; input.spellcheck = false; input.setAttribute('autocapitalize', 'off'); input.setAttribute('autocorrect', 'off'); input.setAttribute('aria-label', 'Swap code');
+        }
         if (spec.input) {
           const email = !!spec.email, digits = !!spec.digits;   // an email address (any case, full length) or a numeric code from an email
           const plain = !!spec.text || email;   // a name or an email, not a code: normal letters and a plainer face
@@ -156,6 +187,7 @@
           shade.style.pointerEvents = 'none';
           shade.style.opacity = '0'; card.style.transform = `scale(${CARD_FROM})`;
           setTimeout(() => shade.remove(), FADE_MS + 40);
+          stopCamera();
           resolve({ ok, alt: !!alt, value: input ? input.value : '' });
         };
         if (spec.handle) spec.handle.close = () => done(false);   // a dialog the caller can take down (ui.waiting)
@@ -194,6 +226,20 @@
           };
         } else addButtons(spec.buttons || [{ label: 'OK', ok: true }]);
         card.appendChild(row);
+        if (spec.copyText) {   // offline card swaps: COPY CODE under the buttons, smaller and quieter than them; copies and stays open
+          const box = style(doc.createElement('div'), { margin: '14px auto 0', textAlign: 'center' });
+          const link = style(doc.createElement('button'), { display: 'inline-block', padding: '4px 8px', border: '0', background: 'none', cursor: 'pointer', color: P.accent,
+            font: 'bold 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.04em', textDecoration: 'underline', textUnderlineOffset: '3px',
+            touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' });
+          link.type = 'button'; link.textContent = 'COPY CODE';
+          link.addEventListener('click', e => {
+            e.stopPropagation();
+            const nav = globalThis.navigator, said = t => { link.textContent = t; live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };
+            if (nav && nav.share) nav.share({ text: spec.copyText }).then(() => said('SENT'), () => {});   // phones: the share sheet (AirDrop, Nearby Share)
+            else if (nav && nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(spec.copyText).then(() => said('COPIED'), () => {});
+          });
+          box.appendChild(link); card.appendChild(box);
+        }
         if (spec.alt && !spec.busy) {   // Dec 24: a quieter third choice under the buttons: a plain line ("HAVE TRIP SHEET?") and the link under it
           const alt = typeof spec.alt === 'string' ? { lead: '', link: spec.alt } : spec.alt;
           const box = style(doc.createElement('div'), { margin: '14px auto 0', textAlign: 'center', maxWidth: '100%' });
@@ -235,6 +281,10 @@
       gift: ({ title, lead, imageUrl, alt, name, body, ok, cancel }) => open({ title, lead, imageUrl, imageAlt: alt, name, body, gift: true, buttons: [{ label: cancel || 'LATER', ok: false }, { label: ok || 'COLLECT', ok: true }] }).then(r => r.ok),
       /** Card swaps (src/cardSwaps.js): both cards side by side (give and get: { name, imageUrl, copy }); true on SWAP. */
       swap: ({ title, body, give, get, ok, cancel }) => open({ title, body, pair: { give, get }, buttons: [{ label: cancel || 'NOT NOW', ok: false }, { label: ok || 'SWAP', ok: true }] }).then(r => r.ok),
+      /** Offline card swaps: a QR code (svg markup from vendor/qr/qr.js) with OK and CANCEL, and COPY CODE under them; true on OK. */
+      qr: ({ title, body, svg, copyText, ok, cancel }) => open({ title, body, qrSvg: svg, copyText, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
+      /** Offline card swaps: the camera reads a QR code, or a code is pasted: -> the code's text, or null on CANCEL. */
+      scan: ({ title, body, ok, cancel }) => open({ title, body, scanner: true, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'USE CODE', ok: true }] }).then(r => (r.ok && r.value.trim() ? r.value.trim() : null)),
       /** A window that waits on someone else (a swap code, the other player's yes): -> { closed: Promise<true if the player pressed cancel>, close() }. */
       waiting: ({ title, body, big, cancel }) => {
         const handle = { close() {} }, byCaller = { v: false };
@@ -493,7 +543,20 @@
     const holdGame = { pause: () => { if (game && game.pause) game.pause(); }, resume: () => { if (game && game.resume) game.resume(); } };
     const gifts = GB.CardGifts ? GB.CardGifts.create({ request, ui, whenHome, apply: m => apply(m), hold: holdGame }) : null;
     // Card swaps (src/cardSwaps.js, Dec 29): SWAP under a card in the viewer; only with the card-swaps feature on (GB.GameFeatures).
-    const swaps = GB.CardSwaps && ui.swap ? GB.CardSwaps.create({ request, ui, refreshMe: () => refreshMe(), features: GB.GameFeatures, altPicked: ALT_PICKED }) : null;
+    // Step 2 (offline, src/offlineSwaps.js): this phone's key (src/swapKeys.js), registered while online; QR codes between the phones with no
+    // signal; the agreements wait on the phone and go to the engine when signal comes back (swapsWarm below runs on sign-in and on coming online).
+    const swapKeys = GB.SwapKeys && GB.OfflineSwaps && ui.qr ? GB.SwapKeys.create({ request }) : null;
+    const whoIsThis = () => { const p = (me && me.profile) || state.lastProfile; return p && p.id ? { id: p.id, name: p.name } : null; };
+    let swaps = null;
+    const offlineSwaps = swapKeys ? GB.OfflineSwaps.create({ request, ui, keys: swapKeys, me: whoIsThis, copies: () => (swaps ? swaps.cachedCopies() : []), refreshMe: () => refreshMe(), whenHome, altPicked: ALT_PICKED }) : null;
+    swaps = GB.CardSwaps && ui.swap ? GB.CardSwaps.create({ request, ui, refreshMe: () => refreshMe(), features: GB.GameFeatures, altPicked: ALT_PICKED, offline: offlineSwaps }) : null;
+    /** With card swaps on and signed in: register this phone's key, keep the copies for offline swaps, send saved offline swaps. Quiet on any failure. */
+    function swapsWarm() {
+      if (!swaps || !offlineSwaps || !signedIn() || !swaps.available()) return;
+      const who = whoIsThis();
+      Promise.resolve().then(() => swapKeys.ready(who && who.id)).then(() => swaps.readCopies()).then(() => offlineSwaps.sync()).catch(() => {});
+    }
+    if (GB.GameFeatures && GB.GameFeatures.onChange) GB.GameFeatures.onChange(swapsWarm);   // the switch can arrive after the sign-in
 
     // ---- save your progress (email sign-in, optional): offered once, when there is something to keep ----
 
@@ -549,7 +612,7 @@
       return true;
     }
 
-    function afterSignIn() { loadCatalog().then(() => { if (me) apply(me); askNameOnce(); }); fetchTickets(); flush(); }
+    function afterSignIn() { loadCatalog().then(() => { if (me) apply(me); askNameOnce(); swapsWarm(); }); fetchTickets(); flush(); }
 
     /** An engine profile nobody has named: a guest, or a signed-in or linked account still on its made-up name (engine nameChosen false). */
     function isUnnamed(p) { return !!p && (p.guest === true || p.nameChosen === false); }
@@ -1256,7 +1319,7 @@
       } catch (e) { /* no answer: the last one (or the game's own default) stays */ }
     }
 
-    const onOnline = () => { practiceTold = false; loadSeries(); if (!signedIn()) restore(); else { flush(); fetchTickets(); refreshMe().catch(() => {}); } };   // refreshMe takes off "Last synced"; new rounds come, so the practice note may be said again later
+    const onOnline = () => { practiceTold = false; loadSeries(); if (!signedIn()) restore(); else { flush(); fetchTickets(); refreshMe().catch(() => {}); swapsWarm(); } };   // refreshMe takes off "Last synced"; new rounds come, so the practice note may be said again later
     const onOffline = () => { if (shown) { offline = true; pushProfile(); tellIfPracticeOnly(); } };
     // BACK TO THE FRONT (Dec 24): coming back from another app or tab (Trip Sheet after a link, say) reads the account again, so points
     // and names changed elsewhere show at once. At most once every 10 seconds.
