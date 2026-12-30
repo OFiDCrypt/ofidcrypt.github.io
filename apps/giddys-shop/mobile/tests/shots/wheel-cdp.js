@@ -19,12 +19,18 @@ const [port = '9333', step = 'before'] = process.argv.slice(2);
       wedges: s ? s.querySelectorAll('.lqw-wheelbox svg path, .lqw-wheelbox svg [data-seg]').length : 0, button: b ? b.textContent.trim() : null,
       result: s ? (s.querySelector('.lqw-result') || {}).textContent : null, account: !!(window.GiddysShopPoints && GiddysShopPoints.hasAccount()) }; })()`);
   if (step === 'before') for (let i = 0; i < 60 && (await ev('!!(window.LiquidityPageLock && LiquidityPageLock.isLocked())')); i++) await new Promise((r) => setTimeout(r, 1000));   // the intro video holds the lock
+  // Test only: the same sheet with the 3D tilt, rim mask and will-change turned off, to see which part the emulator can't draw.
+  if (step === 'flat') await ev(`(() => { const st = document.createElement('style'); st.id = 'flat-test';
+    st.textContent = '.lqw-tilt,.lqr-drum{transform-style:flat!important}.lqw-tilt{transform:none!important}.lqw,.lqr{perspective:none!important}.lqw-face,.lqr-drum{will-change:auto!important}.lqw-rim{-webkit-mask:none!important;mask:none!important}';
+    document.head.appendChild(st); })()`);
+  if (step === 'flat') await ev('window.GiddysShopDailyWheel.preview()').then(() => new Promise((r) => setTimeout(r, 2500)));
+  if (step === 'unflat') await ev(`document.getElementById('flat-test').remove()`).then(() => new Promise((r) => setTimeout(r, 2500)));
   if (step === 'open') await ev('window.GiddysShopDailyWheel.preview()').then(() => new Promise((r) => setTimeout(r, 2500)));
   if (step === 'spin') await ev(`document.querySelector('#daily-wheel .lqw-actions button').click()`);
   const st = await state();
   console.log('cdp', step, JSON.stringify(st));
   if (step === 'before') console.log(!st.sheet && st.hook && !st.account ? 'ok android: no account, nothing opened on app open' : 'FAIL android: before');
-  if (step === 'open') console.log(st.open && st.locked && st.wedges > 0 ? 'ok android: the sheet opens with the wheel and locks the page' : 'FAIL android: sheet not open');
+  if (step === 'open' || step === 'flat' || step === 'unflat') console.log(st.open && st.locked && st.wedges > 0 ? 'ok android: the sheet opens with the wheel and locks the page' : 'FAIL android: sheet not open');
   if (step === 'after') console.log(st.result ? 'ok android: practice spin shows a result' : 'FAIL android: no result after the practice spin');
   ws.close();
 })().catch((e) => console.log('FAIL cdp error', e.message));

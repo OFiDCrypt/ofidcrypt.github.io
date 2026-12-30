@@ -21,14 +21,19 @@ PID="$(adb shell pidof ca.giddys.shop | tr -d '\r')"
 adb forward tcp:9333 "localabstract:webview_devtools_remote_$PID"
 C() { node "$HERE/wheel-cdp.js" 9333 "$1" | tee -a "$OUT/cdp.txt"; }
 C before
-C open
-adb exec-out screencap -p > "$OUT/a1-sheet.png"
+C flat
+adb exec-out screencap -p > "$OUT/a1-sheet-flat.png"
 adb shell screenrecord --time-limit 14 --bit-rate 8000000 /sdcard/rec.mp4 &
 REC=$!
 sleep 1
 C spin
 wait $REC
 adb exec-out screencap -p > "$OUT/a2-result.png"
+C after
+adb exec-out screencap -p > "$OUT/a2b-flat-done.png"
+C unflat
+sleep 3
+adb exec-out screencap -p > "$OUT/a4-full-look.png"
 C after
 adb pull /sdcard/rec.mp4 "$OUT/rec.mp4" >/dev/null 2>&1 || true
 if [ -s "$OUT/rec.mp4" ]; then
