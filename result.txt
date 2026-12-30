@@ -1,0 +1,37 @@
+viewer opened: true
+ok   320px viewer: {"text":"SWAP","x":180,"y":487} 
+ok   320px 2-first-question: {"left":16,"right":304,"bottom":518,"vw":320,"vh":760}
+ok   320px 3-swap-code: {"left":16,"right":304,"bottom":505,"vw":320,"vh":760}
+ok   320px 4-both-cards: {"left":16,"right":304,"bottom":595,"vw":320,"vh":760}
+ok   320px 5-waiting-for-yes: {"left":16,"right":304,"bottom":459,"vw":320,"vh":760}
+ok   320px 6-swapped: {"left":16,"right":304,"bottom":459,"vw":320,"vh":760}
+ok   320px 7-offline-first-question: {"left":16,"right":304,"bottom":545,"vw":320,"vh":760}
+ok   320px 8-offline-my-code: {"left":16,"right":304,"bottom":614,"vw":320,"vh":760}
+ok   320px 9-offline-scan: {"left":16,"right":304,"bottom":538,"vw":320,"vh":760}
+ok   320px 10-offline-saved: {"left":16,"right":304,"bottom":479,"vw":320,"vh":760}
+ok   320px 11-nearby-first-question: {"left":16,"right":304,"bottom":515,"vw":320,"vh":760}
+ok   320px 12-nearby-looking: {"left":16,"right":304,"bottom":494,"vw":320,"vh":760}
+ok   320px 13-nearby-found: {"left":16,"right":304,"bottom":516,"vw":320,"vh":760}
+ok   320px 14-nearby-match-code: {"left":16,"right":304,"bottom":502,"vw":320,"vh":760}
+ok   320px 15-review-with-match-code: {"left":16,"right":304,"bottom":605,"vw":320,"vh":760}
+ok   320px 16-nearby-waiting: {"left":16,"right":304,"bottom":469,"vw":320,"vh":760}
+ok   320px 17-card-book-pending: Swap waiting for signal: Bahbreh from Tiffany
+viewer opened: true
+ok   412px viewer: {"text":"SWAP","x":180,"y":582} 
+ok   412px 2-first-question: {"left":46,"right":366,"bottom":517,"vw":412,"vh":760}
+ok   412px 3-swap-code: {"left":46,"right":366,"bottom":505,"vw":412,"vh":760}
+ok   412px 4-both-cards: {"left":46,"right":366,"bottom":604,"vw":412,"vh":760}
+ok   412px 5-waiting-for-yes: {"left":46,"right":366,"bottom":459,"vw":412,"vh":760}
+ok   412px 6-swapped: {"left":46,"right":366,"bottom":459,"vw":412,"vh":760}
+ok   412px 7-offline-first-question: {"left":46,"right":366,"bottom":535,"vw":412,"vh":760}
+ok   412px 8-offline-my-code: {"left":46,"right":366,"bottom":614,"vw":412,"vh":760}
+ok   412px 9-offline-scan: {"left":46,"right":366,"bottom":538,"vw":412,"vh":760}
+ok   412px 10-offline-saved: {"left":46,"right":366,"bottom":469,"vw":412,"vh":760}
+ok   412px 11-nearby-first-question: {"left":46,"right":366,"bottom":508,"vw":412,"vh":760}
+ok   412px 12-nearby-looking: {"left":46,"right":366,"bottom":494,"vw":412,"vh":760}
+ok   412px 13-nearby-found: {"left":46,"right":366,"bottom":516,"vw":412,"vh":760}
+ok   412px 14-nearby-match-code: {"left":46,"right":366,"bottom":485,"vw":412,"vh":760}
+ok   412px 15-review-with-match-code: {"left":46,"right":366,"bottom":614,"vw":412,"vh":760}
+ok   412px 16-nearby-waiting: {"left":46,"right":366,"bottom":459,"vw":412,"vh":760}
+ok   412px 17-card-book-pending: Swap waiting for signal: Bahbreh from Tiffany
+bad 0
