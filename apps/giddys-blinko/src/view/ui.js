@@ -247,9 +247,10 @@
 
   /** A rounded pill button: background, optional icon, label. Tapping the pill or the label calls onClick. */
   class Button {
-    /** variant: 'primary' | 'secondary' (see GB.UI.buttons). tint: character colour for primary buttons. */
-    constructor(scene, { x, y, label, variant = 'primary', tint, icon, onClick, silent = false }) {
-      const s = GB.UI.buttons[variant];
+    /** variant: 'primary' | 'secondary' (see GB.UI.buttons). tint: character colour for primary buttons. size: { w, h } in place of the
+     *  variant's own (a button laid exactly over another of another variant, as SWAP over the collection's BACK). */
+    constructor(scene, { x, y, label, variant = 'primary', tint, icon, onClick, silent = false, size = null }) {
+      const s = size ? { ...GB.UI.buttons[variant], w: size.w, h: size.h } : GB.UI.buttons[variant];
       this.style = s;
       this.pill = scene.add.image(x, y, s.texture).setDisplaySize(s.w, s.h).setInteractive({ useHandCursor: true });
       if (s.tinted && tint !== undefined) this.pill.setTint(GB.ui.hex(tint));

@@ -52,3 +52,16 @@ test('wired in: the collection uses both, every finger move reaches it, off with
   assert.match(book, /LiquidityWave\.phaser\(this\.scene, this\.tiles, \{ dir: 'in'/);
   assert.match(scene, /if \(this\.cardBook && this\.cardBook\.isOpen\) this\.cardBook\.pointerMove\(pointer\);/);
 });
+
+test('SWAP and RETURN TO VAULT sit exactly over the collection\u2019s BACK: same middle, width and height, opaque, shown and hidden with the card', () => {
+  const book = read('src/view/cardBook.js'), viewer = read('src/view/cardViewer.js'), ui = read('src/view/ui.js');
+  assert.match(book, /cover = this\.L && Number\.isFinite\(this\.L\.back\) \? \{ y: this\.L\.back, w: P\.w, h: P\.h \} : null;/, 'BACK\u2019s middle and the primary pill\u2019s size');
+  assert.match(book, /const back = new GB\.Button\(this\.scene, \{ x: width \/ 2, y: L\.back, label: 'BACK', variant: 'primary'/, 'BACK is the primary pill at L.back');
+  assert.match(viewer, /return \{ y: c\.y \+ GB\.View\.shift\(\), size: c\.w && c\.h \? \{ w: c\.w, h: c\.h \} : null \};/, 'the same lift as the collection\u2019s layer');
+  assert.equal((viewer.match(/const \{ y, size \} = this\.coverAt\(\);|const kind = this\.kind, \{ y, size \} = this\.coverAt\(\);/g) || []).length, 2, 'both buttons');
+  assert.match(viewer, /o\.setDepth\(o\.gbBacking \? 16\.9 : 17\); o\.gbShow = true;/, 'the backing under the pill, shown and hidden with it');
+  assert.match(ui, /const s = size \? \{ \.\.\.GB\.UI\.buttons\[variant\], w: size\.w, h: size\.h \} : GB\.UI\.buttons\[variant\];/);
+  // both pills are drawn from the same 460 x 100 shape, so at the same size their corners match exactly
+  assert.match(ui, /fillRoundedRect\(4, 4, 452, 92, 46\);\n\s+g\.lineStyle\(5, 0xffffff, 0\.6\)\.strokeRoundedRect\(4, 4, 452, 92, 46\);\n\s+g\.generateTexture\('ui\/pill-solid', 460, 100\);/);
+  assert.match(ui, /g\.generateTexture\('ui\/pill-dark', 460, 100\);/);
+});

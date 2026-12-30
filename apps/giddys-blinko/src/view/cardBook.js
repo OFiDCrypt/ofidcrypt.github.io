@@ -372,7 +372,8 @@
 
     openViewer(kind, count, origin) {
       this.closeDetail();
-      this.viewer = new GB.CardViewer(this.scene, this.theme, kind, count, { origin, onClose: () => { this.detail = []; this.viewer = null; } });
+      const P = GB.UI.buttons.primary, cover = this.L && Number.isFinite(this.L.back) ? { y: this.L.back, w: P.w, h: P.h } : null;   // SWAP covers BACK exactly
+      this.viewer = new GB.CardViewer(this.scene, this.theme, kind, count, { origin, cover, onClose: () => { this.detail = []; this.viewer = null; } });
       this.detail = this.viewer.open();
     }
 
