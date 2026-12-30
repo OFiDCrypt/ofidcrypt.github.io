@@ -10,10 +10,10 @@ adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard 2>/dev/nu
 adb logcat -c
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 # 1. Cold start, filmed
-adb shell screenrecord --time-limit 16 --bit-rate 8000000 /sdcard/cold.mp4 &
+adb shell screenrecord --time-limit 26 --bit-rate 8000000 /sdcard/cold.mp4 &
 sleep 1
 adb shell am start -n ca.giddys.shop/.MainActivity
-for s in 2 4 6 8 10 13; do sleep $(( s == 2 ? 2 : (s == 13 ? 3 : 2) )); shot "a-cold-${s}s"; done
+for s in 3 6 8 10 12 14 17 20 24; do sleep $(( s == 3 ? 3 : (s >= 17 ? 3 : 2) )); shot "a-cold-${s}s"; done
 wait
 adb pull /sdcard/cold.mp4 "$OUT/cold.mp4" >/dev/null
 # 2. Home, then back: the intro must not play again
@@ -28,5 +28,5 @@ adb logcat -d > "$OUT/logcat-all.txt"
 grep -n -A30 -E "E Capacitor|AndroidRuntime" "$OUT/logcat-all.txt" | head -300 > "$OUT/logcat-capacitor.txt"
 grep -iE "Capacitor/Console|intro" "$OUT/logcat-all.txt" | tail -100 > "$OUT/logcat.txt"
 adb shell run-as ca.giddys.shop ls -R files 2>/dev/null | head -5 > "$OUT/files.txt"; adb shell pm path ca.giddys.shop >> "$OUT/files.txt"
-ffmpeg -loglevel error -i "$OUT/cold.mp4" -vf "fps=2,scale=180:-1,tile=8x4" -frames:v 1 "$OUT/cold-sheet.png"
+ffmpeg -loglevel error -i "$OUT/cold.mp4" -vf "fps=2,scale=150:-1,tile=13x4" -frames:v 1 "$OUT/cold-sheet.png"
 ls -la "$OUT"
