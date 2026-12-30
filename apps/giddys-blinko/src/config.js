@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 141;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 142;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -511,7 +511,8 @@
     // the Account drawer).
     // Card gifts (src/cardGifts.js): reveal true plays the full-screen gifted card reveal (src/giftReveal.js) before COLLECT; false keeps the plain gift window.
     // voice: a voice clip played over the reveal (src/giftRevealSound.js, Madden's clip Dec 26); null drops it and keeps the game sounds alone.
-    gifts: { reveal: true, voice: 'assets/audio/voice/the-result-is-positive.m4a' },
+    // logo: the Giddy's Cards logo over the reveal's heading (Tokin, Dec 30: "Both spots"); the card collection's own logo file. null drops it.
+    gifts: { reveal: true, voice: 'assets/audio/voice/the-result-is-positive.m4a', logo: 'assets/cards/book/giddys-cards-logo.webp' },
     // Plinko bonus round after a game (src/plinkoBonus.js, build 119; Tokin Dec 28: "a chance 1 in 39 between every game played"). enabled false
     // keeps it off. On at launch (his "on at launch", Dec 28 06:13 UTC). oneIn: the chance after each finished game, from the round's seed. Prizes are shown, nothing is counted.
     // app: true since Dec 29 (Madden: "The builder and Plinko can also go in the app. Being web only was a mistake"): mobile/build-www.js now carries
