@@ -1,0 +1,6 @@
+ok 1440x813 {"btnBottom":654,"haveBottom":720,"barTop":753,"wheel":382,"heroLeft":791,"playLeft":180,"scrollX":false}
+ok 1280x720 {"btnBottom":578,"haveBottom":644,"barTop":660,"wheel":312,"heroLeft":711,"playLeft":100,"scrollX":false}
+ok 1536x864 {"btnBottom":654,"haveBottom":720,"barTop":804,"wheel":382,"heroLeft":839,"playLeft":228,"scrollX":false}
+ok 1920x1080 {"btnBottom":654,"haveBottom":720,"barTop":1020,"wheel":382,"heroLeft":1031,"playLeft":420,"scrollX":false}
+ok 375x760 {"btnBottom":630,"haveBottom":697,"barTop":700,"wheel":249,"heroLeft":18,"playLeft":18,"scrollX":false}
+ok 320x640 {"btnBottom":599,"haveBottom":665,"barTop":580,"wheel":194,"heroLeft":18,"playLeft":18,"scrollX":false}
