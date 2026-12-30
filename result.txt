@@ -1,0 +1,57 @@
+320 giddys/index.html {"names":["bell","menu-btn"],"right":302,"width":320,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 320 giddys/index.html: header fits, bell shown
+ok 320 giddys/index.html: bell count 1
+ok 320 giddys/index.html: list opens, page locked, count cleared {"open":true,"locked":true,"rows":1,"count":"","badge":"Spin ready"}
+320 shop.html {"names":["cartbtn","bell","menu-btn"],"right":302,"width":320,"overlap":false,"oneRow":true,"brandOverlap":false,"small":["menu-btn"],"bell":"1","label":"Notifications, 1 new"}
+FAIL 320 shop.html: header fits, bell shown
+ok 320 shop.html: bell count 1
+320 blinko.html {"names":["bell","menu-btn"],"right":302,"width":320,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 320 blinko.html: header fits, bell shown
+ok 320 blinko.html: bell count 1
+320 leaderboard.html {"names":["bell","menu-btn"],"right":302,"width":320,"overlap":false,"oneRow":true,"brandOverlap":false,"small":["menu-btn"],"bell":"1","label":"Notifications, 1 new"}
+FAIL 320 leaderboard.html: header fits, bell shown
+ok 320 leaderboard.html: bell count 1
+360 giddys/index.html {"names":["bell","menu-btn"],"right":342,"width":360,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 360 giddys/index.html: header fits, bell shown
+ok 360 giddys/index.html: bell count 1
+ok 360 giddys/index.html: list opens, page locked, count cleared {"open":true,"locked":true,"rows":1,"count":"","badge":"Spin ready"}
+360 shop.html {"names":["cartbtn","bell","menu-btn"],"right":342,"width":360,"overlap":false,"oneRow":true,"brandOverlap":false,"small":["menu-btn"],"bell":"1","label":"Notifications, 1 new"}
+FAIL 360 shop.html: header fits, bell shown
+ok 360 shop.html: bell count 1
+ok 360 shop.html: list opens, page locked, count cleared {"open":true,"locked":true,"rows":1,"count":"","badge":"Spin ready"}
+360 blinko.html {"names":["bell","menu-btn"],"right":342,"width":360,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 360 blinko.html: header fits, bell shown
+ok 360 blinko.html: bell count 1
+ok 360 blinko.html: list opens, page locked, count cleared {"open":true,"locked":true,"rows":1,"count":"","badge":"Spin ready"}
+360 leaderboard.html {"names":["bell","menu-btn"],"right":342,"width":360,"overlap":false,"oneRow":true,"brandOverlap":false,"small":["menu-btn"],"bell":"1","label":"Notifications, 1 new"}
+FAIL 360 leaderboard.html: header fits, bell shown
+ok 360 leaderboard.html: bell count 1
+ok 360 leaderboard.html: list opens, page locked, count cleared {"open":true,"locked":true,"rows":1,"count":"","badge":"Spin ready"}
+412 giddys/index.html {"names":["bell","menu-btn"],"right":394,"width":412,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 412 giddys/index.html: header fits, bell shown
+ok 412 giddys/index.html: bell count 1
+ok 412 giddys/index.html: list opens, page locked, count cleared {"open":true,"locked":true,"rows":1,"count":"","badge":"Spin ready"}
+412 shop.html {"names":["cartbtn","bell","menu-btn"],"right":394,"width":412,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 412 shop.html: header fits, bell shown
+ok 412 shop.html: bell count 1
+412 blinko.html {"names":["bell","menu-btn"],"right":394,"width":412,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 412 blinko.html: header fits, bell shown
+ok 412 blinko.html: bell count 1
+412 leaderboard.html {"names":["bell","menu-btn"],"right":394,"width":412,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 412 leaderboard.html: header fits, bell shown
+ok 412 leaderboard.html: bell count 1
+1280 giddys/index.html {"names":["account-chip","bell"],"right":1230,"width":1280,"overlap":false,"oneRow":true,"brandOverlap":false,"small":["account-chip"],"bell":"1","label":"Notifications, 1 new"}
+FAIL 1280 giddys/index.html: header fits, bell shown
+ok 1280 giddys/index.html: bell count 1
+ok 1280 giddys/index.html: list opens, page locked, count cleared {"open":true,"locked":true,"rows":1,"count":"","badge":"Spin ready"}
+1280 shop.html {"names":["account-chip","cartbtn","bell"],"right":1230,"width":1280,"overlap":false,"oneRow":true,"brandOverlap":false,"small":["account-chip"],"bell":"1","label":"Notifications, 1 new"}
+FAIL 1280 shop.html: header fits, bell shown
+ok 1280 shop.html: bell count 1
+1280 blinko.html {"names":["account-chip","bell"],"right":1230,"width":1280,"overlap":false,"oneRow":true,"brandOverlap":false,"small":["account-chip"],"bell":"1","label":"Notifications, 1 new"}
+FAIL 1280 blinko.html: header fits, bell shown
+ok 1280 blinko.html: bell count 1
+1280 leaderboard.html {"names":["account-chip","bell"],"right":1230,"width":1280,"overlap":false,"oneRow":true,"brandOverlap":false,"small":["account-chip"],"bell":"1","label":"Notifications, 1 new"}
+FAIL 1280 leaderboard.html: header fits, bell shown
+ok 1280 leaderboard.html: bell count 1
+ok 360 done: nothing counted
+ok 360 done: countdown badge
