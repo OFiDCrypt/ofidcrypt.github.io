@@ -4,6 +4,11 @@ A 2D tap game in plain HTML, CSS and JavaScript on Phaser. No build step. Tap th
 
 Run the tests with `npm test` (Node 18 or newer, no packages to install).
 
+## World builder crane opens on release, for iPhone (build 148)
+
+- Tokin (Dec 30): "The button doesn't open the browser for testers on an iPhone currently"; "It's the crane button here".
+- `src/view/ui.js` `IconButton` takes `onRelease`: the button acts when the finger lifts over it after a press that began on it (a slide off cancels), with the click sound still on touch-down. Only the crane (`src/view/menuTopBar.js`) uses it. Phaser runs touch-down inside the browser's touchstart, and iPhone (Safari, its in-app views, the iOS web view) only lets a page open a new tab from a finished tap, so the builder's new tab was dropped. The other icon buttons still act on touch-down. Tests: `tests/iconButtonRelease.test.js`.
+
 ## Level builder: loads fast behind a loading screen, picture previews of every look (build 147)
 
 - Tokin (Dec 30): "add a loading screen as it takes 8-18 seconds to load", "add asset preview to the world builder and don't collapse the theme styles hub default", "include all proposed designs". Details in builder/README.md.
