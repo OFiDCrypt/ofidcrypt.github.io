@@ -1,13 +1,18 @@
-// Worker "more-info-mail" (see index.js). Deploy only after Madden's yes, once ofidcrypt.com is set up for Email Sending
-// and me@ofidcrypt.com is a verified destination address:  npx wrangler deploy -c cloudflare/workers/more-info-mail/wrangler.jsonc
-// Then add the Pages service binding MORE_INFO_MAIL -> more-info-mail on project giddys-ofidcrypt.
+// Worker "more-info-mail" (see index.js). Deployed from the Cloudflare dashboard (paste index.js, then Deploy), or:
+//   npx wrangler deploy -c cloudflare/workers/more-info-mail/wrangler.jsonc
+// Then set two Worker variables in the dashboard (Settings > Variables and Secrets), never in this public file:
+//   INBOX_OFIDCRYPT  the verified inbox for OFiDCrypt forms (behind me@ofidcrypt.com)
+//   INBOX_GIDDYS     the verified inbox for Giddy's forms (behind hello@giddys.ca)
+// MAIL has no allowed_destination_addresses list here because that list would put the inboxes in this public file;
+// it can still only reach verified destination addresses, and index.js only ever sends to the two variables.
+// The Pages project giddys-ofidcrypt calls this Worker through its service binding MORE_INFO_MAIL.
 {
   "name": "more-info-mail",
   "main": "index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "send_email": [
-    { "name": "MAIL", "allowed_destination_addresses": ["me@ofidcrypt.com", "hello@giddys.ca"] }
+    { "name": "MAIL" }
   ],
   "ratelimits": [
     { "name": "LIMIT", "namespace_id": "1029", "simple": { "limit": 3, "period": 60 } }

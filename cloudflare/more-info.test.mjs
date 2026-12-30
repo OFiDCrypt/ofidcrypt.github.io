@@ -80,14 +80,23 @@ test('a failed or slowed send is reported', async () => {
   assert.equal((await fn.onRequestPost({ request: post(good()), env: { MORE_INFO_MAIL: mailer(429) } })).status, 429);
 });
 
-test('the Worker sends only to Madden\'s two inboxes, and its binding is locked to them', async () => {
+// Stand-ins for the two dashboard variables (the real inboxes are never in this public repo).
+const INBOXES = { INBOX_OFIDCRYPT: 'ofid-inbox@example.com', INBOX_GIDDYS: 'giddys-inbox@example.com' };
+
+test('the Worker sends only to the two inbox variables, and keeps the inboxes out of the repo', async () => {
   const sent = [];
-  const env = { MAIL: { send: async (m) => { sent.push(m); } }, LIMIT: { limit: async () => ({ success: true }) } };
+  const env = { ...INBOXES, MAIL: { send: async (m) => { sent.push(m); } }, LIMIT: { limit: async () => ({ success: true }) } };
   const res = await worker.fetch(new Request('https://more-info-mail/send', { method: 'POST', body: JSON.stringify({ subject: 'S', text: 'T', replyTo: 'dana@example.com', to: 'other@example.com' }) }), env);
   assert.equal(res.status, 200);
-  assert.equal(sent[0].to, 'me@ofidcrypt.com');
-  const cfg = readFileSync(new URL('./workers/more-info-mail/wrangler.jsonc', import.meta.url), 'utf8');
-  assert.match(cfg, /"allowed_destination_addresses":\s*\["me@ofidcrypt\.com", "hello@giddys\.ca"\]/);
+  assert.equal(sent[0].to, 'ofid-inbox@example.com');
+  // No inbox set: refuse (503, the form shows its email fallback) rather than guess
+  const none = await worker.fetch(new Request('https://more-info-mail/send', { method: 'POST', body: JSON.stringify({ subject: 'S', text: 'T', brand: 'giddys' }) }), { MAIL: env.MAIL });
+  assert.equal(none.status, 503);
+  assert.equal(sent.length, 1);
+  // Public files never hold a personal inbox
+  for (const f of ['./workers/more-info-mail/wrangler.jsonc', './workers/more-info-mail/index.js']) {
+    assert.doesNotMatch(readFileSync(new URL(f, import.meta.url), 'utf8'), /@gmail\.com/i);
+  }
   const slow = await worker.fetch(new Request('https://more-info-mail/send', { method: 'POST', body: '{}' }), { ...env, LIMIT: { limit: async () => ({ success: false }) } });
   assert.equal(slow.status, 429);
 });
@@ -115,11 +124,11 @@ test('giddys.ca forms go to hello@giddys.ca, everything else to me@ofidcrypt.com
   await fn.onRequestPost({ request: post(good({ brand: 'giddys' })), env: { MORE_INFO_MAIL: m2 } });
   assert.equal(m2.calls[0].body.brand, 'ofidcrypt');
   const sent = [];
-  const env = { MAIL: { send: async (x) => { sent.push(x); } } };
+  const env = { ...INBOXES, MAIL: { send: async (x) => { sent.push(x); } } };
   for (const brand of ['giddys', 'ofidcrypt', 'evil@example.com']) {
     await worker.fetch(new Request('https://more-info-mail/send', { method: 'POST', body: JSON.stringify({ subject: 'S', text: 'T', brand }) }), env);
   }
-  assert.deepEqual(sent.map((x) => x.to), ['hello@giddys.ca', 'me@ofidcrypt.com', 'me@ofidcrypt.com']);
+  assert.deepEqual(sent.map((x) => x.to), ['giddys-inbox@example.com', 'ofid-inbox@example.com', 'ofid-inbox@example.com']);
   assert.equal(sent[0].from.name, "Giddy's website");
 });
 

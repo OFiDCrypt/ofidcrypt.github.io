@@ -2,12 +2,19 @@
 // through the Pages service binding MORE_INFO_MAIL). It has no public route: only the Pages project can call it.
 //
 // It mails only Madden's two form inboxes, picked by brand (the Pages function sets it from the site the form is on):
-// OFiDCrypt -> me@ofidcrypt.com (Dec 29), Giddy's -> hello@giddys.ca (Dec 30). Its send-email binding (MAIL, in
-// wrangler.jsonc) allows only these two, so even a bad call can't mail anyone else. LIMIT (optional) is a ratelimit
-// binding: 3 sends a minute per visitor. Deployed by Madden from the Cloudflare dashboard (paste this file), Dec 30.
+//   OFiDCrypt forms -> INBOX_OFIDCRYPT   (the inbox behind me@ofidcrypt.com)
+//   Giddy's forms   -> INBOX_GIDDYS      (the inbox behind hello@giddys.ca)
+// The two addresses are Worker variables set in the Cloudflare dashboard (Settings > Variables and Secrets), NOT in
+// this file: this repo is public, and Madden's personal inboxes stay off anything public (Madden, Dec 30). They must be
+// verified destination addresses in Email Routing, because the MAIL send-email binding can only send to verified
+// addresses (team 1 found this Dec 30: the forwarding addresses me@ofidcrypt.com and hello@giddys.ca can't be used).
+// If a variable is missing the Worker answers 503 and the form shows its email fallback; it never guesses an inbox.
+// LIMIT (optional) is a ratelimit binding: 3 sends a minute per visitor. Deployed by Madden or team 1 from the
+// Cloudflare dashboard (paste this file, then Deploy).
 
-export const TO_BY_BRAND = { ofidcrypt: 'me@ofidcrypt.com', giddys: 'hello@giddys.ca' };
-export const TO = TO_BY_BRAND.ofidcrypt;   // unknown brand: OFiDCrypt's inbox
+// brand -> the Worker variable holding that brand's inbox. Unknown brands go to OFiDCrypt's.
+export const INBOX_VAR = { ofidcrypt: 'INBOX_OFIDCRYPT', giddys: 'INBOX_GIDDYS' };
+export const inboxFor = (env, brand) => String((env && env[INBOX_VAR[brand]]) || '').trim();
 export const FROM = { email: 'forms@ofidcrypt.com', name: 'OFiDCrypt website' };   // the onboarded sending domain
 export const FROM_NAME = { ofidcrypt: 'OFiDCrypt website', giddys: "Giddy's website" };
 
@@ -25,9 +32,14 @@ export default {
     const text = String(mail.text || '').slice(0, 6000);
     const replyTo = String(mail.replyTo || '');
     if (!subject || !text) return new Response('bad request', { status: 400 });
+    const brand = Object.hasOwn(INBOX_VAR, mail.brand) ? mail.brand : 'ofidcrypt';
+    const to = inboxFor(env, brand);
+    if (!to) {
+      console.log('more-info inbox not set', INBOX_VAR[brand]);
+      return new Response('no inbox', { status: 503 });
+    }
     try {
-      const brand = Object.hasOwn(TO_BY_BRAND, mail.brand) ? mail.brand : 'ofidcrypt';
-      await env.MAIL.send({ from: { ...FROM, name: FROM_NAME[brand] }, to: TO_BY_BRAND[brand], subject, text, ...(replyTo ? { replyTo } : {}) });
+      await env.MAIL.send({ from: { ...FROM, name: FROM_NAME[brand] }, to, subject, text, ...(replyTo ? { replyTo } : {}) });
     } catch (e) {
       console.log('more-info send failed', e && e.code);
       return new Response('not sent', { status: 502 });
