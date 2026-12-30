@@ -1,0 +1,230 @@
+3930:12-30 01:06:03.637  3461  3678 E Capacitor/Plugin: Item with given key does not exist
+3931:12-30 01:06:03.637  3461  3678 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+3932:12-30 01:06:03.637  3461  3678 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+3933:12-30 01:06:03.637  3461  3678 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+3934:12-30 01:06:03.637  3461  3678 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+3935:12-30 01:06:03.637  3461  3678 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+3936:12-30 01:06:03.637  3461  3678 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+3937:12-30 01:06:03.637  3461  3678 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+3938:12-30 01:06:03.637  3461  3678 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+3939:12-30 01:06:03.637  3461  3678 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+3940:12-30 01:06:03.637  3461  3678 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+3941:12-30 01:06:03.637  3461  3678 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+3942:12-30 01:06:03.637  3461  3678 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+3943:12-30 01:06:03.637  3461  3678 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+3944-12-30 01:06:03.638  3461  3678 D Capacitor: Sending plugin error: {"save":false,"callbackId":"76532246","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+3945-12-30 01:06:03.640   519  2270 V ActivityManager: Got obituary of 3799:com.android.intentresolver
+3946-12-30 01:06:03.644   519  1707 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 1027; state: DISABLED
+3947-12-30 01:06:03.644   519  1707 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 1027; state: DISABLED
+3948-12-30 01:06:03.652  1658  2223 I SP.AiAi : Scheduling: download stopped, 0 started, 0 paused, 1 scheduled, 1 pending: manifests:spelling_correction-22110320 * {W:b:I:l, bg}
+3949-12-30 01:06:03.656  2741  2831 W DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.lambda$syncConstellation$2:110 Constellation api request failed, status code: 5005
+3950-12-30 01:06:03.662  2741  2832 I WM-WorkerWrapper: Worker result RETRY for Work [ id=54061c0b-ec66-4d63-8f11-be3393d1267d, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker, TikTokWorker#com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker } ]
+3951-12-30 01:06:03.664   519   602 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 1027; state: ENABLED
+3952-12-30 01:06:03.667   478   478 W libgoldfish-rild: Multi-element reporting criteria are not supported with HIDL HAL
+3953-12-30 01:06:03.667  1050  1373 D ImsResolver: maybeAddedImsService, packageName: com.google.android.apps.youtube.music
+3954-12-30 01:06:03.701   519   602 D CompatibilityChangeReporter: Compat change id reported: 218533173; UID 10092; state: ENABLED
+3955-12-30 01:06:03.701   519   602 D CompatibilityChangeReporter: Compat change id reported: 262645982; UID 10092; state: ENABLED
+3956-12-30 01:06:03.719  3836  3836 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 1027; state: ENABLED
+3957-12-30 01:06:03.719  3836  3836 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 1027; state: ENABLED
+3958-12-30 01:06:03.722   519   624 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+3959-12-30 01:06:03.731  3461  3613 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/space.webp
+3960-12-30 01:06:03.740   519   548 I ActivityManager: com.android.shell is exempt from freezer
+3961-12-30 01:06:03.741   519   548 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 2000; state: DISABLED
+3962-12-30 01:06:03.743   519   548 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 2000; state: DISABLED
+3963-12-30 01:06:03.745   519   548 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 2000; state: DISABLED
+3964-12-30 01:06:03.749   519   548 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 2000; state: ENABLED
+3965-12-30 01:06:03.760  1050  1050 D CarrierSvcBindHelper: onPackageModified: com.android.intentresolver
+3966-12-30 01:06:03.760  1050  1050 D CarrierSvcBindHelper: No carrier app for: 0
+3967-12-30 01:06:03.763   336   336 D Zygote  : Forked child process 3854
+3968-12-30 01:06:03.764  1026  1331 I HeadsetPhoneState: stopListenForPhoneState(), no listener indicates nothing is listening
+3969-12-30 01:06:03.764  1026  1331 W HeadsetPhoneState: startListenForPhoneState, no event to listen
+3970-12-30 01:06:03.764   519   549 I ActivityManager: Start proc 3854:com.android.shell/2000 for broadcast {com.android.shell/com.android.shell.HeapDumpReceiver}
+3971-12-30 01:06:03.764  1050  1373 D ImsResolver: maybeAddedImsService, packageName: com.android.intentresolver
+3972-12-30 01:06:03.768  1658  2799 I AiAiCaptions: maybeDownloadModelAndUpdateComponents(): model set [en_US] is available to download.
+3973-12-30 01:06:03.770  3854  3854 I m.android.shell: Using CollectorTypeCC GC.
+--
+4047:12-30 01:06:04.109  3461  3461 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+4048-12-30 01:06:04.109  3461  3461 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+4049-12-30 01:06:04.113   519  2270 V ActivityManager: Got obituary of 3836:com.android.nfc
+4050-12-30 01:06:04.116  1050  1050 D CarrierSvcBindHelper: onPackageModified: com.android.nfc
+4051-12-30 01:06:04.116  1050  1050 D CarrierSvcBindHelper: No carrier app for: 0
+4052-12-30 01:06:04.142  1050  1373 D ImsResolver: maybeAddedImsService, packageName: com.android.nfc
+4053-12-30 01:06:04.149  3461  3618 I AAudio  : AAudioStreamBuilder_openStream() called ----------------------------------------
+4054-12-30 01:06:04.149  3461  3618 I AudioStreamBuilder: rate   =  44100, channels  = 2, channelMask = 0x80000003, format   = 5, sharing = SH, dir = OUTPUT
+4055-12-30 01:06:04.149  3461  3618 I AudioStreamBuilder: device =      0, sessionId = -1, perfMode = 11, callback: ON with frames = 4360
+4056-12-30 01:06:04.149  3461  3618 I AudioStreamBuilder: usage  =      1, contentType = 0, inputPreset = 0, allowedCapturePolicy = 0
+4057-12-30 01:06:04.150  3461  3618 I AudioStreamBuilder: privacy sensitive = false, opPackageName = (null), attributionTag = (null)
+4058-12-30 01:06:04.157   519  2344 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 2000; state: DISABLED
+4059-12-30 01:06:04.157   519  2344 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 2000; state: DISABLED
+4060-12-30 01:06:04.160  3461  3618 D AudioStreamBuilder: build() MMAP not used because AAUDIO_PERFORMANCE_MODE_LOW_LATENCY not requested.
+4061-12-30 01:06:04.160  3461  3618 D ca.giddys.shop: PlayerBase::PlayerBase()
+4062-12-30 01:06:04.160  3461  3618 D AudioStreamTrack: open(), request notificationFrames = 0, frameCount = 0
+4063-12-30 01:06:04.164  1577  1706 W efg     : <DWB> Register all active fences - Successfully registered 4.
+4064-12-30 01:06:04.177   519   548 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10129; state: DISABLED
+4065-12-30 01:06:04.183   397   778 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+4066-12-30 01:06:04.183   519   548 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10129; state: DISABLED
+4067-12-30 01:06:04.187   397   778 D AudioFlinger: Client defaulted notificationFrames to 2006 for frameCount 4012
+4068-12-30 01:06:04.190   836   896 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+4069-12-30 01:06:04.190   836   836 D TileServices: Couldn't find tile for ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.screen.ui.GrayscaleTileService}(0)
+4070-12-30 01:06:04.193   836   896 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+4071-12-30 01:06:04.198   397   778 D AF::TrackHandle: OpPlayAudio: track:55 usage:1 not muted
+4072-12-30 01:06:04.209   519   548 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10129; state: DISABLED
+4073-12-30 01:06:04.214   519   548 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10129; state: ENABLED
+4074-12-30 01:06:04.215   519   549 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10129; state: ENABLED
+4075-12-30 01:06:04.215   519   548 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done starting proc!
+4076-12-30 01:06:04.224  1473  1757 W gle.android.gms: Long monitor contention with owner highpool[11] (3654) at boolean abnp.d(abno, android.content.ServiceConnection, java.lang.String, java.util.concurrent.Executor)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):15) waiters=0 in void abnp.e(abno, android.content.ServiceConnection) for 625ms
+4077-12-30 01:06:04.225   519   539 W Looper  : Slow dispatch took 166ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@c29cc30 m=0
+--
+14645:12-30 01:06:25.838  4762  4860 E Capacitor/Plugin: Item with given key does not exist
+14646:12-30 01:06:25.838  4762  4860 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+14647:12-30 01:06:25.838  4762  4860 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+14648:12-30 01:06:25.838  4762  4860 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+14649:12-30 01:06:25.838  4762  4860 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+14650:12-30 01:06:25.838  4762  4860 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+14651:12-30 01:06:25.838  4762  4860 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+14652:12-30 01:06:25.838  4762  4860 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+14653:12-30 01:06:25.838  4762  4860 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+14654:12-30 01:06:25.838  4762  4860 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+14655:12-30 01:06:25.838  4762  4860 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+14656:12-30 01:06:25.838  4762  4860 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+14657:12-30 01:06:25.838  4762  4860 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+14658:12-30 01:06:25.838  4762  4860 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+14659-12-30 01:06:25.839  4762  4860 D Capacitor: Sending plugin error: {"save":false,"callbackId":"99729524","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+14660-12-30 01:06:25.846  4762  4831 D Capacitor: Handling local request: https://localhost/liquidity/demo-tab.js
+14661-12-30 01:06:25.855  4762  4831 D Capacitor: Handling local request: https://localhost/liquidity/core.js?v=2026-12-27c
+14662-12-30 01:06:25.862  4762  4831 D Capacitor: Handling local request: https://localhost/native/page-end.js
+14663-12-30 01:06:25.870  4762  4831 D Capacitor: Handling local request: https://localhost/native/daily-wheel.js
+14664-12-30 01:06:25.876  4762  4831 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/giddys-logo.webp
+14665-12-30 01:06:25.889  4762  4831 D Capacitor: Handling local request: https://localhost/stores/giddys/media/shop-poster.webp
+14666-12-30 01:06:25.891  4762  4832 D Capacitor: Handling local request: https://localhost/liquidity/ask-giddy.js
+14667-12-30 01:06:25.896   519   547 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.widget.screentime.ScreenTimeWidgetProviderReceiver_Receiver} won't be persisted.
+14668-12-30 01:06:25.896   519   547 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.SearchWidgetProvider} won't be persisted.
+14669-12-30 01:06:25.896   519   547 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.smartspace.widget.SmartspaceWidgetProvider} won't be persisted.
+14670-12-30 01:06:25.897  1658  1658 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.googlequicksearchbox.
+14671-12-30 01:06:25.899  1658  3265 I AiAiEcho: AppIndexer Package:[com.google.android.googlequicksearchbox] UserProfile:[0] Enabled:[true].
+14672-12-30 01:06:25.899  1658  3265 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.googlequicksearchbox], userId:[0], reason:[package is updated.].
+14673-12-30 01:06:25.930  1473  4342 I CheckinUtil: Classify the device as Phone. [CONTEXT service_id=130 ]
+14674-12-30 01:06:25.946  3928  4135 W WearableService: onGetService: Wear is not available on this device.
+14675-12-30 01:06:26.160     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 4553) process group...
+14676-12-30 01:06:25.987   519   610 E RoleControllerManager: Error calling grantDefaultRoles()
+14677-12-30 01:06:25.987   519   610 E RoleControllerManager: java.util.concurrent.TimeoutException
+14678-12-30 01:06:25.987   519   610 E RoleControllerManager: 	at android.permission.jarjar.com.android.internal.infra.AndroidFuture.triggerTimeout(AndroidFuture.java:289)
+14679-12-30 01:06:25.987   519   610 E RoleControllerManager: 	at android.permission.jarjar.com.android.internal.infra.AndroidFuture$$ExternalSyntheticLambda1.run(Unknown Source:2)
+14680-12-30 01:06:25.987   519   610 E RoleControllerManager: 	at android.os.Handler.handleCallback(Handler.java:958)
+14681-12-30 01:06:25.987   519   610 E RoleControllerManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+14682-12-30 01:06:25.987   519   610 E RoleControllerManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+14683-12-30 01:06:25.987   519   610 E RoleControllerManager: 	at android.os.Looper.loop(Looper.java:294)
+14684-12-30 01:06:25.987   519   610 E RoleControllerManager: 	at com.android.server.SystemServer.run(SystemServer.java:970)
+14685-12-30 01:06:25.987   519   610 E RoleControllerManager: 	at com.android.server.SystemServer.main(SystemServer.java:664)
+14686-12-30 01:06:25.987   519   610 E RoleControllerManager: 	at java.lang.reflect.Method.invoke(Native Method)
+14687-12-30 01:06:25.987   519   610 E RoleControllerManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+14688-12-30 01:06:25.987   519   610 E RoleControllerManager: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:949)
+--
+14696:12-30 01:06:26.067  4762  4762 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+14697-12-30 01:06:26.074  4762  4762 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+14698-12-30 01:06:26.114  3928  4967 I Auth    : [Change, AccountsChange] First snapshot
+14699-12-30 01:06:26.114  3928  4869 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+14700-12-30 01:06:26.114  3928  4871 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+14701-12-30 01:06:26.123  3928  4869 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+14702-12-30 01:06:26.129  4762  4832 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/side-panel.js
+14703-12-30 01:06:26.138  3928  3969 W .gms.persistent: Long monitor contention with owner highpool[1] (4087) at awlp awqh.v()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0) waiters=0 in void avkb.t(dhau) for 112ms
+14704-12-30 01:06:26.155  4762  4832 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/links.js
+14705-12-30 01:06:26.156  3928  4573 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+14706-12-30 01:06:26.168  3928  4482 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
+14707-12-30 01:06:26.170  4762  4832 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/account-panel.js
+14708-12-30 01:06:26.187  3928  4573 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+14709-12-30 01:06:26.191  4762  4831 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/pulse-box.js
+14710-12-30 01:06:26.211  4929  4929 I A       : Initializing GMS Compliance Client Library...
+14711-12-30 01:06:26.211  4929  4929 I A       : Checking for device compliance...
+14712-12-30 01:06:26.211  4929  4929 I A       : Feature is disabled!
+14713-12-30 01:06:26.217  3928  4790 E WakeLock: GCM_HB_ALARM release without a matched acquire!
+14714-12-30 01:06:26.217  3928  4790 W WakeLock: GCM_HB_ALARM counter does not exist
+14715-12-30 01:06:26.218  4929  4929 I A       : Completed library init.
+14716-12-30 01:06:26.220   519   592 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10132. pid: 4929
+14717-12-30 01:06:26.251  4929  4929 I PhenotypeBackgroundRecv: Skipping assistant_auto_tng_libraries_user#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+14718-12-30 01:06:26.336   519   547 E system_server: No package ID 7f found for resource ID 0x7f08060c.
+14719-12-30 01:06:26.337  4970  4970 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+14720-12-30 01:06:26.342  4970  4970 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+14721-12-30 01:06:26.344  4929  4929 I PhenotypeBackgroundRecv: Skipping assistant_auto_tng_libraries_device#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+14722-12-30 01:06:26.353   519   547 E system_server: No package ID 7f found for resource ID 0x7f15043b.
+14723-12-30 01:06:26.373   136   136 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+14724-12-30 01:06:26.373  4970  4977 I Gralloc4: mapper 4.x is not supported
+14725-12-30 01:06:26.568     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+14726-12-30 01:06:26.434  3928  4869 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+--
+16926:12-30 01:06:35.816  5037  5136 E Capacitor/Plugin: Item with given key does not exist
+16927:12-30 01:06:35.816  5037  5136 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+16928:12-30 01:06:35.816  5037  5136 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+16929:12-30 01:06:35.816  5037  5136 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+16930:12-30 01:06:35.816  5037  5136 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+16931:12-30 01:06:35.816  5037  5136 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+16932:12-30 01:06:35.816  5037  5136 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+16933:12-30 01:06:35.816  5037  5136 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+16934:12-30 01:06:35.816  5037  5136 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+16935:12-30 01:06:35.816  5037  5136 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+16936:12-30 01:06:35.816  5037  5136 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+16937:12-30 01:06:35.816  5037  5136 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+16938:12-30 01:06:35.816  5037  5136 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+16939:12-30 01:06:35.816  5037  5136 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+16940-12-30 01:06:35.816  5037  5136 D Capacitor: Sending plugin error: {"save":false,"callbackId":"123540735","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+16941-12-30 01:06:35.830  1051  1085 D WifiCallingSliceHelper: Wifi calling is either not provisioned or not enabled by Platform
+16942-12-30 01:06:35.834  1665  1702 I A       : Initializing all components
+16943-12-30 01:06:35.836  1665  2074 I A       : onIsEnabledChanged, isEnabled: false
+16944-12-30 01:06:35.836  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16945-12-30 01:06:35.836  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16946-12-30 01:06:35.836  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16947-12-30 01:06:35.837  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16948-12-30 01:06:35.837  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16949-12-30 01:06:35.837  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16950-12-30 01:06:35.837  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16951-12-30 01:06:35.837  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16952-12-30 01:06:35.837  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16953-12-30 01:06:35.837  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16954-12-30 01:06:35.837  1665  2074 I A       : onOpaVisibilityChanged: false
+16955-12-30 01:06:35.837  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16956-12-30 01:06:35.837  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16957-12-30 01:06:35.837  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16958-12-30 01:06:35.837  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16959-12-30 01:06:35.837  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16960-12-30 01:06:35.837  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16961-12-30 01:06:35.838  1665  2074 I A       : Setting session to type: NO_SESSION
+16962-12-30 01:06:35.838  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16963-12-30 01:06:35.838  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16964-12-30 01:06:35.838  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16965-12-30 01:06:35.838  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16966-12-30 01:06:35.838  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16967-12-30 01:06:35.838  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16968-12-30 01:06:35.838  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+16969-12-30 01:06:35.838  1665  2074 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+--
+17141:12-30 01:06:36.167  5037  5037 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+17142-12-30 01:06:36.167  1753  2469 W SearchServiceCore: Abort, client detached.
+17143-12-30 01:06:36.167  1753  2469 W SearchServiceCore: Abort, client detached.
+17144-12-30 01:06:36.167  1753  2469 W SearchServiceCore: Abort, client detached.
+17145-12-30 01:06:36.167  1753  2469 W SearchServiceCore: Abort, client detached.
+17146-12-30 01:06:36.167  1753  2469 W SearchServiceCore: Abort, client detached.
+17147-12-30 01:06:36.168  1753  2469 W SearchServiceCore: Abort, client detached.
+17148-12-30 01:06:36.168  1753  2469 W SearchServiceCore: Abort, client detached.
+17149-12-30 01:06:36.168  1753  2469 W SearchServiceCore: Abort, client detached.
+17150-12-30 01:06:36.168  1753  2469 W SearchServiceCore: Abort, client detached.
+17151-12-30 01:06:36.169  1753  2469 I MicroDetectionWorker: Removing hotword detection due to no account being used.
+17152-12-30 01:06:36.169  1753  2469 I A       : isOpaHotwordEnabled: false
+17153-12-30 01:06:36.169  1753  2469 I A       : Disabling the hotword detector.
+17154-12-30 01:06:36.171  1753  2469 I MicroDetectionState: Should stop hotword detection immediately - true
+17155-12-30 01:06:36.171  1753  2469 I A       : Using proto config with mendel
+17156-12-30 01:06:36.171  1753  2469 I A       : Using proto config with mendel
+17157-12-30 01:06:36.171  1753  2469 I A       : Using proto config with mendel
+17158-12-30 01:06:36.177  5037  5081 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro.mp4
+17159-12-30 01:06:36.180  1753  2469 I MicroDetectionState: Should stop hotword detection immediately - true
+17160-12-30 01:06:36.181  1753  2469 I A       : Using proto config with mendel
+17161-12-30 01:06:36.181  1753  2469 I A       : Using proto config with mendel
+17162-12-30 01:06:36.182  5037  5098 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/side-panel.js
+17163-12-30 01:06:36.183  5037  5099 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/links.js
+17164-12-30 01:06:36.185  5037  5099 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/account-panel.js
+17165-12-30 01:06:36.187  1753  2284 W earchbox:search: Long monitor contention with owner Blocking Thread #31 (2762) at void com.google.android.apps.gsa.staticplugins.t.m.g()(PG:11) waiters=0 in void com.google.android.apps.gsa.staticplugins.t.m.j() for 1.635s
+17166-12-30 01:06:36.188  1753  2469 W SearchServiceCore: Abort, client detached.
+17167-12-30 01:06:36.190  5037  5085 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/pulse-box.js
+17168-12-30 01:06:36.190  1753  2469 W SearchServiceCore: Abort, client detached.
+17169-12-30 01:06:36.192  1753  2469 W SearchServiceCore: Abort, client detached.
+17170-12-30 01:06:36.206  1753  2284 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
+17171-12-30 01:06:36.208   837   850 I ssioncontroller: Background young concurrent copying GC freed 105070(5702KB) AllocSpace objects, 0(0B) LOS objects, 40% free, 7468KB/12MB, paused 26us,19us total 136.963ms

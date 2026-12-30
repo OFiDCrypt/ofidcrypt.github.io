@@ -1,0 +1,3 @@
+cdp page https://localhost/shop.html
+cdp intro {"muted":false,"canPlayMp4":"probably","readyState":4,"networkState":1,"error":null,"currentTime":4.577671,"size":"720x1560","log":["waiting@498","loadstart@533","loadedmetadata@616","loadeddata@2632","canplay@2632","playing@2632","play() ok@2632"]}
+cdp intro {"muted":true,"canPlayMp4":"probably","readyState":4,"networkState":1,"error":null,"currentTime":6.385488,"size":"720x1560","log":["waiting@78","loadstart@78","loadedmetadata@85","loadeddata@1273","canplay@1273","playing@1273","play() ok@1274","pause@7896","ended@7896"]}
