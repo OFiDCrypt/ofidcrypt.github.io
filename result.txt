@@ -1,0 +1,8 @@
+375 sign-in line before practice: true
+375 card title after Sign in: Sign in
+375 {"cardsLeft":[18,18],"cardsRight":[357,357],"gapCards":26,"headings":["17px 700 rgb(243, 238, 255)","17px 700 rgb(243, 238, 255)"],"stepCentres":[82,82],"headingGap":12}
+375 disclaimer under the app bar when scrolled to it: true
+320 sign-in line before practice: true
+320 card title after Sign in: Sign in
+320 {"cardsLeft":[18,18],"cardsRight":[302,302],"gapCards":26,"headings":["17px 700 rgb(243, 238, 255)","17px 700 rgb(243, 238, 255)"],"stepCentres":[158,158],"headingGap":12}
+320 disclaimer under the app bar when scrolled to it: true
