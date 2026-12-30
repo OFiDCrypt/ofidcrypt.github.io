@@ -67,6 +67,8 @@
       if (e.source !== globalThis.parent || !e.data || e.data.type !== 'blinko-plinko') return;
       if (e.data.final) { plan = e.data.plan && Array.isArray(e.data.plan.drops) && e.data.plan.drops.length ? e.data.plan : null; waiting = false; if (plan) { round.left = plan.drops.length; renderBalls(); } }
       if (typeof e.data.pause === 'boolean') paused = e.data.pause;
+      // the player's chosen card back (the game's theme store) for cards until their picture is there; only a picture in the game's own card folder
+      if (typeof e.data.back === 'string' && /^assets\/cards\/[\w\/.-]+\.webp$/.test(e.data.back) && !/\.\./.test(e.data.back)) { ART.card = '../' + e.data.back; delete pics.card; loadPic('card', ART.card); }
     });
     up({ ready: true });
   }
@@ -241,9 +243,8 @@
   /** A counted drop's prize as the board shows it: the engine's card (its picture from the game's files), else the table's own icon. */
   function enginePrize(d) {
     if (d.card) {
-      const K = globalThis.GBlinko, kinds = K && K.CONFIG ? [].concat(K.CONFIG.card.kinds || [], K.CONFIG.card.walletKinds || []) : [];
-      const kind = kinds.find(k => k.id === d.card.id), full = kind && (K.sharedImages || {})[kind.slot], key = 'card:' + d.card.id;
-      if (full) loadPic(key, '../' + full.replace(/^assets\/cards\//, 'assets/cards/small/'));
+      const F = globalThis.GBlinko && globalThis.GBlinko.CardFaces, full = F ? F.small(d.card.id) : null, key = 'card:' + d.card.id;   // any card type (core/cardFaces.js)
+      if (full) loadPic(key, '../' + full);
       const rar = d.card.rarity ? ` (${d.card.rarity[0].toUpperCase() + d.card.rarity.slice(1)})` : '';
       return { id: 'card', name: `${d.card.name}${rar}`, icon: full ? key : 'card', card: d.card };
     }
