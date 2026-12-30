@@ -1,0 +1,11 @@
+/* Giddy's Daily Wheel: the look only. liquidity/wheel/ reads these; swap this file (and needle.webp) to reskin the wheel.
+   Wedge colours follow the Cash Wheel art's wedges, in order round the wheel; the pointer is the Cash Wheel's own. */
+:root {
+  --wheel-colors: #e0353c, #f4b62c, #7c3aed, #2f8be8, #c026d3, #f07c1a, #22a35a, #5b21b6, #84cc16, #0ea5e9;
+  --wheel-gold: #d8a940;
+  --wheel-number: #f3c34a;
+  --wheel-badge: #140d2a;
+  --wheel-needle: "/brands/ofidcrypt/wheel/needle.webp";
+  --reel-card: linear-gradient(150deg, #3b3fd0, #1d1f8c 62%, #15166a);   /* the cash link cards' blue */
+  --reel-rims: #c7ccd6, #5eead4, #c084fc, #f3c34a, #f472b6;              /* card edge per multiplier, lowest first */
+}

@@ -10,7 +10,8 @@
  *                               email button on leaderboard should instead show signed in as [account] if the user is already
  *                               signed in from the account slider")
  *   a player with no email yet  nothing: the panel's own account card and the side panel's Save your progress cover it
- * "Link Giddy's Blinko" opens Blinko with a link token (the Blinko app takes https://blinko.giddys.ca/#link=TOKEN). Once Blinko is on
+ * "Link Giddy's Blinko" opens Blinko with a link token (the Blinko app takes https://blinko.giddys.ca/#link=TOKEN), in the Blinko app
+ * when it is on the phone (native/blinko-handoff.js, Dec 29). Once Blinko is on
  * this account, the panel greys it out as "Blinko linked" (Madden, Dec 27), from the player the session kept and checked at app start.
  */
 (async function (root) {
@@ -49,6 +50,7 @@
         short: 'Blinko',   // the greyed button reads "Blinko linked"
         open: (token) => {
           const url = 'https://blinko.giddys.ca/#link=' + encodeURIComponent(token);
+          if (root.GiddysBlinkoHandoff) { root.GiddysBlinkoHandoff.open(url); return; }   // the Blinko app when it's on the phone (Dec 29)
           if (browser) browser.open({ url }).catch(() => {}); else root.location.href = url;
         },
       }],

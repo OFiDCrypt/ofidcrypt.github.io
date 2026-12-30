@@ -23,12 +23,17 @@
  *     Its account parts (Madden, Dec 27: points "more similar to blinko than trip sheet"): Blinko's leaderboard switch, Change my name
  *     and Link another app at the top of the left panel (the Giddy's page links are gone from it), the wallet options, Share my rank
  *     and Delete account in Settings with the Pulse box under them, email sign-in, and the account picture and name in the header.
+ *   - Daily Wheel (Madden, Dec 28-29: once a day on app open for account holders, only at safe times): native/daily-wheel.js opens
+ *     the shared wheel (liquidity/wheel/) in a shop sheet. Points only and free, so both stores. Off here to drop it.
+ *   - Intro video (Madden, Dec 29: his splash video, "the long one in for now"): native/intro-video.js plays
+ *     native/media/giddys-shop-intro.mp4 once per app launch after the system's icon screen; a tap skips it. Android only for
+ *     now: it hasn't been tried in the Apple web view, which needs its own settings to play video with sound by itself.
  */
 'use strict';
 
 const FEATURES = Object.freeze({
-  android: Object.freeze({ wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true }),
-  ios: Object.freeze({ wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false }),
+  android: Object.freeze({ wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true, dailyWheel: true, introVideo: true }),
+  ios: Object.freeze({ wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false, dailyWheel: true, introVideo: false }),
 });
 
 module.exports = FEATURES;

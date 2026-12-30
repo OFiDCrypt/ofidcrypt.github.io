@@ -28,6 +28,8 @@
        points: session,         the points engine session (liquidity/points/session.js): turns the account parts on
        pulse: { site, points, solanaHealth },   what the Pulse box checks (liquidity/pulse.js): turns the Pulse box on
        open(url), share(text)   how a link to another app opens and how a rank is shared (default: this page, the share sheet)
+       settings() -> [{ label, node }]   the app's own lines in Settings, each under its label, above Help (the Giddy's Shop app:
+                                "Blinko app: Always / Ask first", native/blinko-handoff.js; Dec 29). Asked at each paint, so they show as they are now.
      }
    Other knobs: <meta name="liquidity-blog-feed" content="..."> for where latest.json is (default /blog/latest.json),
    and <meta name="liquidity-board"> (core.js) for the account page. Styles: side-panel.css, "the Giddy's panel's insides". */
@@ -196,10 +198,16 @@ function mount() {
     const acct = account ? h("div", "gp-account", account.right()) : links([{ text: a ? "Points, account and sign out" : "Sign in", href: "board" }]);
     // The help list's email deletion line is for people with no account here; signed in, Delete account does it in the app
     const help = [...HELP_LINKS, ...(host.help || []).filter((x) => !(signedIn && /delete/i.test(x.text)))];
-    right.body.replaceChildren(label("Account"), acct, label("Help"), links(help), ...(pulse ? [pulse.el] : []));
+    right.body.replaceChildren(label("Account"), acct, ...hostSettings(), label("Help"), links(help), ...(pulse ? [pulse.el] : []));
     stamp(right);
   }
   const h = (tag, cls, kids) => { const n = document.createElement(tag); n.className = cls; kids.forEach((k) => k && n.append(k)); return n; };
+  // The host's own Settings lines (host.settings), each under its label; a host without them, or one that fails, adds nothing
+  function hostSettings() {
+    let rows = [];
+    try { rows = host.settings?.() || []; } catch (e) { rows = []; }
+    return rows.filter((r) => r && r.node).flatMap((r) => [label(String(r.label || "")), r.node]);
+  }
 
   window.LiquiditySidePanel.signIn = () => { if (!account) return false; right.close(); left.open(); account.signInView(); return true; };
   // The left panel on its account part, as it is (the app's Points tab: "Signed in as ..." opens it, Madden Dec 29)
