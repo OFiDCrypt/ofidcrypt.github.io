@@ -267,5 +267,7 @@ test('the Giddy\u2019s Cards logo over the reveal (Tokin, Dec 30: "Both spots"):
   assert.match(read('src/plinkoBonus.js'), /logo: \(GB\.CONFIG\.gifts \|\| \{\}\)\.logo \|\| null/);
   assert.match(rev, /\.gr-logo\{[^}]*opacity:0;transition:opacity \.5s ease\}/, 'starts hidden and fades in');
   assert.match(rev, /img\.addEventListener\('load', show\)/, 'shown only once its picture has loaded');
-  assert.match(rev, /if \(!o\.logo\) return null;/, 'no logo given, none drawn');
+  assert.match(rev, /if \(!logoOn\) return null;/, 'no logo given, or a short screen: none drawn');
+  assert.match(rev, /const logoOn = !!o\.logo && vh >= LOGO_MIN_H/, 'left out on short screens');
+  assert.match(rev, /\(H - logoRoom\(W\)\) \* 0\.36/, 'the card gives up the logo\u2019s room so everything still fits');
 });

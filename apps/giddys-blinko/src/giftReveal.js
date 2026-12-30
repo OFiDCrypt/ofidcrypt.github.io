@@ -51,6 +51,7 @@
     zoomOut: { at: 7070, ms: 520 },     // a quick zoom out to the whole card, which pulls back into focus; tiles and holo light
     end: { at: 7700, ms: 650 },         // the card and the message, with the buttons
   });
+  const LOGO_MIN_H = 600;   // shorter screens (an iPhone SE turned upright is 568) leave the Giddy's Cards logo out of the reveal
   const BLOOM = 140;   // the soft light between close-ups: it rises over BLOOM ms before a cut and fades over 2.5 x BLOOM after it
   const CALM = Object.freeze({ lights: { at: 0, ms: 500 }, face: { at: 400, ms: 500 }, end: { at: 900, ms: 400 } });
   const NAVY = '#1b1437', GOLD = '#f5c242', PINK = '#d6249f', INK = '#fff', MUTED = '#b9add9';
@@ -324,7 +325,10 @@
     const stage = el('div', reduced ? 'gr-stage gr-calm' : 'gr-stage', null);
     stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-modal', 'true'); stage.setAttribute('aria-label', `${o.title || 'A gift for you'}: ${o.name || 'a card'}`);
     let vw = globalThis.innerWidth || 390, vh = globalThis.innerHeight || 844;
-    const widthFor = (W, H) => Math.round(Math.min(W * 0.62, H * 0.36, 300));
+    // The Giddy's Cards logo (o.logo) only where the screen has the height for it (LOGO_MIN_H), and the card gives up the logo's room so
+    // the heading, the card and the buttons all still fit (small phones, Dec 30 size check)
+    const logoOn = !!o.logo && vh >= LOGO_MIN_H, logoRoom = W => (logoOn ? Math.min(W * 0.46, 170) * (236 / 960) + 6 : 0);
+    const widthFor = (W, H) => Math.round(Math.min(W * 0.62, (H - logoRoom(W)) * 0.36, 300));
     let w = widthFor(vw, vh);
     stage.style.setProperty('--gr-w', `${w}px`);
     const camera = el('div', 'gr-camera', stage);
@@ -340,7 +344,7 @@
     const col = el('div', 'gr-col', camera);
     /** The Giddy's Cards logo (o.logo) at the top of `parent`: shown once loaded, with a fade. */
     const logoIn = parent => {
-      if (!o.logo) return null;
+      if (!logoOn) return null;
       const img = el('img', 'gr-logo', parent); img.alt = 'Giddy\u2019s Cards'; img.decoding = 'async';
       const show = () => requestAnimationFrame(() => img.classList.add('gr-in'));
       img.addEventListener('load', show); img.addEventListener('error', () => img.remove());
