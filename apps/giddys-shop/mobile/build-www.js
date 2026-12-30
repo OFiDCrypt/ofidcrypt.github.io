@@ -52,7 +52,8 @@ const FOLDERS = ['liquidity', 'brands/ofidcrypt', 'stores/giddys', 'assets/js', 
   .concat(features.testShop ? ['stores/giddys-test'] : []);
 const LEAVE_OUT = features.wallet ? [] : ['assets/js/wallet/sign-in'];   // the Privy sign-in bundle
 const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'blinko-handoff.js', 'blinko-handoff.css', 'sign-in-return.js', 'card-tab.js', 'points.js', 'points.css', 'page-end.js'].concat(features.sidePanel ? ['app-panel.js'] : []).concat(features.dailyWheel ? ['daily-wheel.js'] : [])
-  .concat(features.introVideo ? ['intro-video.js', 'media/giddys-shop-intro.mp4'] : []);   // the intro video when the app opens
+  .concat(features.introVideo ? ['intro-video.js', 'media/giddys-shop-intro.mp4'] : [])
+  .concat(features.bell ? ['notices-app.js'] : []);   // what the bell lists (liquidity/notify/)   // the intro video when the app opens
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -133,13 +134,18 @@ const APP_TAGS = [
   '<script src="/native/card-tab.js"></script>',         // Android: the card step pays in a browser tab (Google Pay won't run in the web view)
   // Wallet then Cart at the right of every tab's header (Madden, Dec 27); no wallet where this platform has none. The scripts are
   // at the page's end (END_TAGS below). liquidity/header-tools.js
-  `<meta name="liquidity-header-tools" content="${features.wallet ? 'wallet cart' : 'cart'}" data-wallet="https://wallet.giddys.ca/" data-cart="https://shop.giddys.ca/#cart" data-cart-store="giddys">`,
+  `<meta name="liquidity-header-tools" content="${(features.wallet ? 'wallet cart' : 'cart') + (features.bell ? ' bell' : '')}" data-wallet="https://wallet.giddys.ca/" data-cart="https://shop.giddys.ca/#cart" data-cart-store="giddys">`,
   // Smooth page turns (Madden, Dec 27): the browser's own page-to-page transition with the shared reveal (liquidity/page-turn.css,
   // liquidity/loading.css), and the first frame held until the page's end is read, so it shows the whole page at once.
   '<link rel="expect" href="#lq-page-end" blocking="render">',
   '<link rel="stylesheet" href="/liquidity/loading.css">',
   '<link rel="stylesheet" href="/liquidity/page-turn.css">',
-].concat(features.wallet ? [
+].concat(features.bell ? [
+  // The bell (liquidity/notify/): header-tools.js draws it, notices.js opens its list, notices-app.js says what's on it
+  '<link rel="stylesheet" href="/liquidity/notify/notices.css">',
+  '<script src="/native/notices-app.js"></script>',
+  '<script type="module" src="/liquidity/notify/notices.js"></script>',
+] : []).concat(features.wallet ? [
   '<link rel="stylesheet" href="/liquidity/demo-tab.css">',   // the Demo mode tab above the lower nav (liquidity/demo-tab.js)
 ] : []).concat(features.sidePanel ? [
   // Side panel: the account picture opens it (liquidity/core.js section 5). app-panel.js tells it about the app, then the panel loads.

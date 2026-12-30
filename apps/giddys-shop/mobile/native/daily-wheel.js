@@ -58,7 +58,7 @@
         spin: () => P().spinWheel(),
         buttonClass: 'btn btn-primary btn-lg',
         onChange: (w, mode) => { close.textContent = mode === 'spun' ? 'Close' : 'Not now'; },
-        onSpun: () => { P().refresh().catch(() => {}); },   // the header's points and the Points tab
+        onSpun: () => { P().refresh().catch(() => {}); if (root.LiquidityNotices) root.LiquidityNotices.refresh(); },   // the header's points, the Points tab, the bell
         ...extra,
       });
       sheets.openSheet('daily-wheel');
@@ -78,13 +78,18 @@
     }, SAFE_DELAY);
   }
 
+  // The bell's Spin now (native/notices-app.js): the sheet now, whatever the once-a-day memory says, when nothing else is open
+  const openNow = () => sheetsReady().then(() => P().ready).then(() => (P().hasAccount() ? P().wheel() : null)).then((w) => { if (w && w.enabled) open(w); }).catch(() => {});
+  const fromBell = () => { if (root.location.hash !== '#daily-wheel') return false; root.history.replaceState(null, '', root.location.pathname + root.location.search); setTimeout(openNow, SAFE_DELAY); return true; };
+
   load('script', 'src', '/liquidity/wheel/daily-offer.js').then(() => {
-    if (doc.readyState === 'complete') check(); else root.addEventListener('load', check, { once: true });
+    const start = () => { if (!fromBell()) check(); };
+    if (doc.readyState === 'complete') start(); else root.addEventListener('load', start, { once: true });
     doc.addEventListener('visibilitychange', () => { if (doc.visibilityState === 'visible') check(); });   // back to the app
   }).catch(() => {});
 
   // For the emulator check (tests/shots) only: the same sheet with a guest's practice wheel, nothing paid, no account used.
   const engine = (path, method) => fetch(root.GIDDYS_SERVERS.points + path, { method: method || 'GET', headers: { 'X-App': 'giddys-shop' } }).then((r) => r.json());
   const preview = () => sheetsReady().then(() => open(null, { load: () => engine('/v1/wheel'), practice: () => engine('/v1/wheel/practice', 'POST'), guest: () => true, practiceKey: 'lq:giddys-shop:wheel-preview' }));
-  root.GiddysShopDailyWheel = Object.freeze({ check, preview });
+  root.GiddysShopDailyWheel = Object.freeze({ check, preview, openNow });
 })(window);

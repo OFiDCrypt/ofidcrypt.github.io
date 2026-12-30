@@ -60,8 +60,8 @@ function build(platform) {
 const has = (dir, rel) => fs.existsSync(path.join(dir, rel));
 
 test('the feature table: Apple hides wallet, redeem, token checkout, swap and Banxa; Android has them all in the app', () => {
-  assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false, dailyWheel: true, introVideo: false });
-  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true, dailyWheel: true, introVideo: true });
+  assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false, dailyWheel: true, introVideo: false, bell: true });
+  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true, dailyWheel: true, introVideo: true, bell: true });
 });
 
 test('Android copy: every page, the Privy bundle and the Vite bundles', () => {
@@ -192,12 +192,12 @@ test('app pages have no menu: the header shows the account button (Sign in or th
   });
 });
 
-test('header tools: Wallet then Cart on every Android page, Cart alone on Apple (no wallet there), after core.js', () => {
+test('header tools: Wallet, Cart, then the bell on every Android page, Cart and the bell on Apple (no wallet there), after core.js', () => {
   const tag = (content) => new RegExp(`<meta name="liquidity-header-tools" content="${content}" data-wallet="https://wallet\\.giddys\\.ca/" data-cart="https://shop\\.giddys\\.ca/#cart" data-cart-store="giddys">`);
   const a = build('android');
   ['shop.html', 'points.html', 'blinko.html', 'wallet.html', 'redeem.html'].forEach((p) => {
     const html = fs.readFileSync(path.join(a, p), 'utf8');
-    assert.match(html, tag('wallet cart'), p);
+    assert.match(html, tag('wallet cart bell'), p);
     // Right after the header: the wallet chip, then the header tools; at the very end the page-end mark the first frame waits for
     const at = (needle) => html.lastIndexOf(needle);
     const header = html.indexOf('</header>');
@@ -208,7 +208,7 @@ test('header tools: Wallet then Cart on every Android page, Cart alone on Apple 
   });
   ['shop.html', 'points.html', 'blinko.html'].forEach((p) => { const h = fs.readFileSync(path.join(a, p), 'utf8'); assert.ok(h.indexOf('/liquidity/demo-tab.js') > h.indexOf('<nav class="tabs"'), p + ': Demo tab after the lower nav'); });
   const i = build('ios');
-  ['shop.html', 'points.html', 'blinko.html'].forEach((p) => assert.match(fs.readFileSync(path.join(i, p), 'utf8'), tag('cart'), p));
+  ['shop.html', 'points.html', 'blinko.html'].forEach((p) => assert.match(fs.readFileSync(path.join(i, p), 'utf8'), tag('cart bell'), p));
   // The shop finds its store file by the first [data-store] on the page: nothing the app adds may carry one
   assert.match(fs.readFileSync(path.join(a, 'shop.html'), 'utf8'), /^[^]*?\sdata-store="stores\/giddys\/store\.json"/);
   assert.doesNotMatch(fs.readFileSync(path.join(a, 'shop.html'), 'utf8').match(/<head[^]*?<\/head>/)[0], /\sdata-store=/);
@@ -1149,4 +1149,22 @@ test('points sign-in: the Points tab panel and the session refresh the saved acc
   const points = fs.readFileSync(path.join(MOBILE, 'native/points.js'), 'utf8');
   assert.match(points, /fetch: session\.authFetch/);
   assert.match(points, /'Signed in'/);   // drawWho's "Signed in as" line (team 2, 1.0.33)
+});
+
+test('the bell: its list module, its style and the app notices on every page; header-tools draws a bell button with a count', () => {
+  ['android', 'ios'].forEach((pl) => {
+    const w = build(pl);
+    assert.ok(has(w, 'native/notices-app.js'), pl);
+    ['shop.html', 'points.html'].forEach((p) => {
+      const h = fs.readFileSync(path.join(w, p), 'utf8');
+      ['/liquidity/notify/notices.css', '/native/notices-app.js', '<script type="module" src="/liquidity/notify/notices.js">'].forEach((t) => assert.ok(h.includes(t), pl + ' ' + p + ' ' + t));
+      assert.ok(h.indexOf('/native/points-session.js') < h.indexOf('/native/notices-app.js'), p + ': the points session first');
+    });
+  });
+  const tools = fs.readFileSync(path.join(REPO, 'liquidity', 'header-tools.js'), 'utf8');
+  assert.match(tools, /name === "bell"/);
+  assert.match(tools, /class="count"/);
+  const n = fs.readFileSync(path.join(REPO, 'liquidity', 'notify', 'notices.js'), 'utf8');
+  assert.match(n, /createDrawer/, 'the shared drawer, its page lock and swipe');
+  assert.ok(!/addEventListener\([^)]*\bopen\b/.test(n.replace('btn.addEventListener("click", open)', '')), 'the list opens only from the bell');
 });
