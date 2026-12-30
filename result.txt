@@ -1,0 +1,7 @@
+FAIL legacy 320px: {"row":true,"cw":287.55,"btnW":125.775,"room":94.275,"one":116,"five":120,"over":[]}
+FAIL legacy 360px: {"row":true,"cw":290.8,"btnW":129.4,"room":101.4,"one":103,"five":107,"over":[]}
+ok   legacy 412px: {"row":true,"cw":294.08155339805825,"btnW":133.06019417475727,"room":108.59417475728154,"one":90,"five":93,"over":[]}
+FAIL liquidity 320px: {"row":true,"cw":287.55,"btnW":125.775,"room":94.275,"one":116,"five":120,"over":[]}
+FAIL liquidity 360px: {"row":true,"cw":290.8,"btnW":129.4,"room":101.4,"one":103,"five":107,"over":[]}
+ok   liquidity 412px: {"row":true,"cw":294.08155339805825,"btnW":133.06019417475727,"room":108.59417475728154,"one":90,"five":93,"over":[]}
+bad 4
