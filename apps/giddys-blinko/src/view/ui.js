@@ -270,12 +270,23 @@
     setTint(color) { if (this.style.tinted) this.pill.setTint(GB.ui.hex(color)); return this; }
   }
 
-  /** A round button with a picture inside (settings gear, leaderboard trophy). */
+  /**
+   * A round button with a picture inside (settings gear, leaderboard trophy).
+   * onRelease: true acts when the finger lifts over the button (a press that began on it), not on touch-down. For a button that opens a new
+   * page (the world builder's crane): Phaser runs touch-down inside the browser's touchstart, and iPhone (Safari, its in-app views, the iOS
+   * web view) only lets a page open a new window from a finished tap, so it dropped the crane's new tab (Madden, Dec 30). The click sound
+   * still plays on touch-down.
+   */
   class IconButton {
-    constructor(scene, { x, y, icon, size = 36, onClick }) {
+    constructor(scene, { x, y, icon, size = 36, onClick, onRelease = false }) {
       this.bg = scene.add.image(x, y, 'ui/icon-bg').setDisplaySize(size, size).setInteractive({ useHandCursor: true });
       this.icon = scene.add.image(x, y, icon).setDisplaySize(size, size);
-      this.bg.on('pointerdown', () => { if (scene.sfx) scene.sfx.click(); if (onClick) onClick(); });
+      let pressed = false;
+      this.bg.on('pointerdown', () => { if (scene.sfx) scene.sfx.click(); if (!onRelease) { if (onClick) onClick(); return; } pressed = true; });
+      if (onRelease) {
+        this.bg.on('pointerup', () => { if (!pressed) return; pressed = false; if (onClick) onClick(); });
+        this.bg.on('pointerupoutside', () => { pressed = false; });   // slid off before lifting: nothing opens
+      }
     }
 
     get parts() { return [this.bg, this.icon]; }
