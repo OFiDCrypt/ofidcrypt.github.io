@@ -323,3 +323,16 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
     document.head.appendChild(s);
   }
 }
+
+// The bell (liquidity/notify/site-bell.js; Madden, Dec 30: "Bell on the website"): for a browser signed in with an email, on every
+// page. A guest's page loads nothing more.
+{
+  let signedIn = false;
+  try { signedIn = localStorage.getItem("lq:giddys-shop:signed-in") === "1"; } catch (e) { /* private mode: no bell */ }
+  if (signedIn && !document.querySelector('script[src*="liquidity/notify/site-bell.js"]')) {
+    const s = document.createElement("script");
+    s.src = "/liquidity/notify/site-bell.js?v=2026-12-30b";
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+}

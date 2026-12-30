@@ -1,0 +1,15 @@
+/* Liquidity notices list (liquidity/notify/notices.js), inside the shared drawer (liquidity/tabs.css .tabs-drawer). Site colours only;
+   the first line of each notice is bold, the words under it plain (the apps' info style). */
+.ntc-drawer { display: flex; flex-direction: column; max-height: min(70vh, 560px); }
+.ntc-drawer h2 { margin: 2px 0 8px; font-size: 16px; font-weight: 700; color: var(--ink); text-align: center; cursor: grab; user-select: none; -webkit-user-select: none; }
+.ntc-list { display: grid; gap: 10px; overflow-y: auto; overscroll-behavior: contain; }
+.ntc { display: flex; align-items: flex-start; gap: 10px; padding: 10px 2px; border-top: 1px solid var(--line); }
+.ntc:first-child { border-top: 0; }
+.ntc-words { flex: 1; color: var(--ink-soft); font-size: 14px; line-height: 1.4; }
+.ntc-words b { display: block; color: var(--ink); font-size: 15px; }
+.ntc-go { justify-self: stretch; }
+.ntc-empty { margin: 6px 0 10px; color: var(--ink-soft); text-align: center; font-size: 14px; }
+/* The website's bell (liquidity/notify/site-bell.js): the icon alone with its count, on every screen size, so the header keeps its room */
+.header .tool-btn.bell-icon { font-size: 0; gap: 0; padding: 0; min-width: 44px; }
+.header .tool-btn.bell-icon .count { font-size: 13px; margin: 0 10px 0 4px; }
+.header .tool-btn.bell-icon:has(.count:not(:empty)) { padding-left: 12px; }

@@ -1,0 +1,36 @@
+# Pictures of the website's bell (liquidity/notify/site-bell.js). Side branch site-bell only; this file and tests/shots/site-bell-web.js
+# are left out at merge. Pictures go to branch site-bell-shots-<commit>. Nothing here publishes anything.
+name: Website bell pictures
+on:
+  push:
+    branches: [site-bell]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Build the site
+        run: npm ci --no-audit --no-fund && npm run build
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures at 320, 360, 412 and 1280 px
+        run: |
+          (cd dist && python3 -m http.server 8139 >/tmp/serve.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node tests/shots/site-bell-web.js http://localhost:8139 /tmp/shots | tee /tmp/shots/result.txt
+      - name: Push the pictures
+        if: always()
+        run: |
+          B="site-bell-shots-${GITHUB_SHA::7}"
+          mkdir -p /tmp/shots && cd /tmp/shots
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Bell pictures for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
