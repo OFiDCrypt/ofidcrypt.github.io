@@ -70,7 +70,7 @@
 .gp-account { display: grid; gap: 10px; margin-top: 10px; }
 .gp-btn { width: 100%; min-height: 46px; border-radius: 999px; font-weight: 700; }
 /* A label that wraps (Link with a code from another app, 320 to 412 px) gets room; .btn.gp-btn so it outranks core.css's .btn */
-.btn.gp-btn { padding-block: 10px; line-height: 1.2; }
+.btn.gp-btn { padding-block: 10px; line-height: 1.2; text-wrap: balance; }
 .gp-btn:not(.btn-primary) { border: 2px solid var(--brand); background: transparent; color: var(--ink); }
 .gp-btn:disabled { opacity: .6; cursor: default; transform: none; }
 /* "Blinko linked" (Madden, Dec 27): the Link Giddy's Blinko button, greyed out once Blinko is on the account (account-panel.js) */
