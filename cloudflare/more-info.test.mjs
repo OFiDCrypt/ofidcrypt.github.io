@@ -80,14 +80,14 @@ test('a failed or slowed send is reported', async () => {
   assert.equal((await fn.onRequestPost({ request: post(good()), env: { MORE_INFO_MAIL: mailer(429) } })).status, 429);
 });
 
-test('the Worker sends only to me@ofidcrypt.com, and its binding is locked to that address', async () => {
+test('the Worker sends only to Madden\'s two inboxes, and its binding is locked to them', async () => {
   const sent = [];
   const env = { MAIL: { send: async (m) => { sent.push(m); } }, LIMIT: { limit: async () => ({ success: true }) } };
   const res = await worker.fetch(new Request('https://more-info-mail/send', { method: 'POST', body: JSON.stringify({ subject: 'S', text: 'T', replyTo: 'dana@example.com', to: 'other@example.com' }) }), env);
   assert.equal(res.status, 200);
   assert.equal(sent[0].to, 'me@ofidcrypt.com');
   const cfg = readFileSync(new URL('./workers/more-info-mail/wrangler.jsonc', import.meta.url), 'utf8');
-  assert.match(cfg, /"destination_address":\s*"me@ofidcrypt\.com"/);
+  assert.match(cfg, /"allowed_destination_addresses":\s*\["me@ofidcrypt\.com", "hello@giddys\.ca"\]/);
   const slow = await worker.fetch(new Request('https://more-info-mail/send', { method: 'POST', body: '{}' }), { ...env, LIMIT: { limit: async () => ({ success: false }) } });
   assert.equal(slow.status, 429);
 });
@@ -99,4 +99,40 @@ test('the Merchant Services page has the button, the form below its card, and th
   for (const name of ['name', 'email', 'business', 'message', 'website']) assert.match(html, new RegExp(`name="${name}"`));
   assert.match(html, /\/liquidity\/contact\/more-info\.js/);
   assert.ok(html.indexOf('data-more-info') < html.indexOf('id="more-info"'));
+});
+
+test('giddys.ca forms go to hello@giddys.ca, everything else to me@ofidcrypt.com', async () => {
+  assert.equal(fn.brandFor('https://giddys.ca'), 'giddys');
+  assert.equal(fn.brandFor('https://www.giddys.ca'), 'giddys');
+  assert.equal(fn.brandFor('https://www.ofidcrypt.com'), 'ofidcrypt');
+  assert.equal(fn.brandFor('nonsense'), 'ofidcrypt');
+  const m = mailer();
+  await fn.onRequestPost({ request: post(good({ business: '' }), { origin: 'https://giddys.ca' }), env: { MORE_INFO_MAIL: m } });
+  assert.equal(m.calls[0].body.brand, 'giddys');
+  assert.match(m.calls[0].body.subject, /^Giddy's message: Dana/);
+  // A visitor can't pick the inbox: a brand in the form is ignored
+  const m2 = mailer();
+  await fn.onRequestPost({ request: post(good({ brand: 'giddys' })), env: { MORE_INFO_MAIL: m2 } });
+  assert.equal(m2.calls[0].body.brand, 'ofidcrypt');
+  const sent = [];
+  const env = { MAIL: { send: async (x) => { sent.push(x); } } };
+  for (const brand of ['giddys', 'ofidcrypt', 'evil@example.com']) {
+    await worker.fetch(new Request('https://more-info-mail/send', { method: 'POST', body: JSON.stringify({ subject: 'S', text: 'T', brand }) }), env);
+  }
+  assert.deepEqual(sent.map((x) => x.to), ['hello@giddys.ca', 'me@ofidcrypt.com', 'me@ofidcrypt.com']);
+  assert.equal(sent[0].from.name, "Giddy's website");
+});
+
+test('the Giddy\'s home has its note form below the Say hello card, with the shared styles and script', () => {
+  const html = readFileSync(new URL('../giddys/index.html', import.meta.url), 'utf8');
+  assert.match(html, /data-more-info aria-controls="giddys-note"/);
+  assert.match(html, /<div class="card more-info" id="giddys-note" hidden>/);
+  for (const name of ['name', 'email', 'message', 'website']) assert.match(html, new RegExp(`id="gn-[a-z]+" name="${name}"`));
+  assert.match(html, /\/liquidity\/contact\/more-info\.css/);
+  assert.match(html, /\/liquidity\/contact\/more-info\.js/);
+  assert.ok(!/gmail\.com/i.test(html), 'no Gmail address on the page');
+  for (const f of ['../blinko.html', '../apps/giddys-blinko/delete-account.html']) {
+    const page = readFileSync(new URL(f, import.meta.url), 'utf8');
+    assert.ok(!/href="mailto:me@ofidcrypt\.com/.test(page), `${f}: Giddy's mail links use hello@giddys.ca`);
+  }
 });

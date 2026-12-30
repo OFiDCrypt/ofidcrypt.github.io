@@ -1,8 +1,11 @@
 // Cloudflare Pages: POST /api/more-info
 //
-// The "Tell us about your business" form on www.ofidcrypt.com/pages/merchant-services (liquidity/contact/more-info.js)
-// sends { name, email, business, message, website, startedAt } here, and this emails it to Madden (Madden, Dec 29:
-// "input their details that are sent to me@ofidcrypt.com by email"; the address confirmed by him at 17:14 UTC).
+// The site's contact forms (liquidity/contact/more-info.js) send { name, email, business, message, website, startedAt }
+// here, and this emails them to Madden. Which inbox goes by the site the form is on (its Origin), never by anything the
+// visitor sends (BRAND_FOR_HOST below):
+//   www.ofidcrypt.com  "Get more info" on Merchant Services  -> me@ofidcrypt.com  (Madden, Dec 29; confirmed 17:14 UTC)
+//   giddys.ca          "Say hello" on the Giddy's home page   -> hello@giddys.ca   (Madden, Dec 30: "add the Giddy's form")
+// The Worker holds the two addresses; this only says which brand.
 //
 // How the mail goes out: Pages Functions can't hold a send-email binding themselves, so this checks the form and hands
 // it to the small Worker in cloudflare/workers/more-info-mail/ through a service binding (MORE_INFO_MAIL). That Worker's
@@ -24,6 +27,9 @@
 // GitHub Pages never runs this file.
 
 export const DEFAULT_ORIGINS = ['https://www.ofidcrypt.com', 'https://ofidcrypt.com', 'https://giddys.ca', 'https://www.giddys.ca'];
+// The inbox each site's forms go to: a brand key the Worker turns into its own fixed address. Anything else is OFiDCrypt.
+export const BRAND_FOR_HOST = { 'giddys.ca': 'giddys', 'www.giddys.ca': 'giddys' };
+export const brandFor = (origin) => { try { return BRAND_FOR_HOST[new URL(origin).hostname] || 'ofidcrypt'; } catch { return 'ofidcrypt'; } };
 export const LIMITS = { name: 80, email: 120, business: 120, message: 2000 };
 export const MIN_SECONDS = 3;
 export const MAX_AGE_SECONDS = 24 * 60 * 60;
@@ -68,12 +74,14 @@ export function checkForm(body, now = Date.now()) {
 }
 
 /** The plain-text email Madden gets. Reply goes to the visitor (reply-to), never to anyone in the message itself. */
-export function mailFor(form, page = '') {
+export function mailFor(form, page = '', brand = 'ofidcrypt') {
+  const giddys = brand === 'giddys';
   return {
-    subject: `More info request: ${form.business || form.name}`.slice(0, 140),
+    brand,
+    subject: `${giddys ? "Giddy's message" : 'More info request'}: ${form.business || form.name}`.slice(0, 140),
     replyTo: form.email,
     text: [
-      'Someone asked for more information on the OFiDCrypt site.',
+      giddys ? "Someone wrote to Giddy's from giddys.ca." : 'Someone asked for more information on the OFiDCrypt site.',
       '',
       `Name: ${form.name}`,
       `Email: ${form.email}`,
@@ -106,7 +114,7 @@ export async function onRequestPost({ request, env }) {
     const res = await env.MORE_INFO_MAIL.fetch('https://more-info-mail/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Visitor': request.headers.get('CF-Connecting-IP') || '' },
-      body: JSON.stringify(mailFor(checked.form, page)),
+      body: JSON.stringify(mailFor(checked.form, page, brandFor(origin))),
     });
     if (res.status === 429) return json(429, { ok: false, error: 'Too many messages at once. Please wait a minute and try again.' });
     if (!res.ok) return json(502, { ok: false, fallback: true, error: 'The message didn’t send.' });

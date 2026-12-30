@@ -7,7 +7,7 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "send_email": [
-    { "name": "MAIL", "destination_address": "me@ofidcrypt.com" }
+    { "name": "MAIL", "allowed_destination_addresses": ["me@ofidcrypt.com", "hello@giddys.ca"] }
   ],
   "ratelimits": [
     { "name": "LIMIT", "namespace_id": "1029", "simple": { "limit": 3, "period": 60 } }

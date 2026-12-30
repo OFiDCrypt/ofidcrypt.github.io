@@ -29,6 +29,7 @@
   <link rel="manifest" href="/giddys/site.webmanifest">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/liquidity/contact/more-info.css">
   <style>
     /* Giddy's home only: character profiles and Giddy's TV. Colours come from the brand pack. */
     .kicker { color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
@@ -290,6 +291,39 @@
         </div>
       </div>
     </section>
+
+    <!-- Contact form (Madden, Dec 30: "add the Giddy's form"). The button opens the form below this card;
+         liquidity/contact/more-info.js runs it and functions/api/more-info.js emails it to hello@giddys.ca
+         (chosen by the site it's sent from, giddys.ca). Styles: liquidity/contact/more-info.css. -->
+    <section class="section" id="contact">
+      <div class="wrap about">
+        <div class="card reveal">
+          <h2>Say hello</h2>
+          <p>Questions about a toy, a book, a gift code or Blinko? Send us a note and we'll write back.</p>
+          <div class="actions"><button class="btn btn-primary" type="button" data-more-info aria-controls="giddys-note" aria-expanded="false">Send us a note</button></div>
+        </div>
+        <div class="card more-info" id="giddys-note" hidden>
+          <form class="form more-info-form" novalidate>
+            <label for="gn-name">Your name</label>
+            <input id="gn-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+            <label for="gn-email">Email</label>
+            <input id="gn-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required>
+            <label for="gn-message">Your message</label>
+            <textarea id="gn-message" name="message" maxlength="2000" required placeholder="A toy, a book, a gift code or Blinko: ask us anything"></textarea>
+            <!-- Spam check: people never see this field (more-info.css); a bot that fills it is answered as sent and nothing is mailed. -->
+            <div class="more-info-trap" aria-hidden="true"><label for="gn-website">Website</label><input id="gn-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+            <p class="more-info-error" role="alert" hidden></p>
+            <p class="more-info-fallback" data-fallback hidden>You can also write to <a href="mailto:hello@giddys.ca">hello@giddys.ca</a>.</p>
+            <button class="btn btn-primary" type="submit">Send</button>
+            <p class="more-info-privacy">Your details go by email to Giddy's (hello@giddys.ca) and are used only to answer you. See our <a href="https://www.ofidcrypt.com/docs/privacy-policy">privacy policy</a>.</p>
+          </form>
+          <div class="more-info-done" tabindex="-1" hidden>
+            <h3>Thanks, it's sent.</h3>
+            <p>We'll write back to the email you gave.</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer site-footer" data-brand="giddys">
@@ -333,6 +367,7 @@
   </footer>
 
   <script src="/liquidity/core.js"></script>
+  <script src="/liquidity/contact/more-info.js"></script>
   <script>
     // Giddy's home only: "Read more" on the character profiles, and the Giddy's TV video loads from YouTube only when played.
     for (const btn of document.querySelectorAll('.more-btn')) {
