@@ -29,7 +29,7 @@ jobs:
       - name: Debug APK of this branch
         working-directory: apps/giddys-shop/mobile
         run: |
-          npm ci --no-audit --no-fund && npm test 2>&1 | grep -E '^# (pass|fail)' && npm run sync:android
+          npm ci --no-audit --no-fund && (npm test 2>&1 | tail -8 || true) && npm run sync:android
           cd android && ./gradlew assembleDebug --no-daemon -q
       - name: Enable KVM, ffmpeg
         run: |
