@@ -25,7 +25,7 @@
 import { createDrawer } from "../drawer.js";
 import { el } from "./rows.js";
 
-const CSS = new URL("./history.css?v=2026-12-30h", import.meta.url).href;
+const CSS = new URL("./history.css", import.meta.url).href;   // the same pattern as token-drawer.js, so the Vite build (wallet.html) ships it
 
 export function createHistoryDrawer({ name, title, lead = "", note = "", read, rows, empty = "Nothing here yet.", failed = "History isn’t available right now. Try again in a moment." }) {
   if (![...document.querySelectorAll('link[rel="stylesheet"]')].some((l) => l.href === CSS)) {   // a page may link it already (wallet.html)

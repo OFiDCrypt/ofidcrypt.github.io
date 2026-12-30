@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-29a">
   <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
   <link rel="stylesheet" href="/liquidity/points/liquidity-panel.css?v=2026-12-27f">
+  <link rel="stylesheet" href="/liquidity/history/history.css?v=2026-12-30h">   <!-- the points history drawer and its clock button -->
   <link rel="stylesheet" href="/liquidity/loading.css?v=2026-12-27c">
   <style>
     /* Leaderboard page only. Phones: the app's Points page, one column (heading, account, leaderboards, linked apps, share).
@@ -25,6 +26,10 @@
       --lq-accent: var(--brand); --lq-line: var(--line); --lq-font: var(--font); }
     .lb-signin { margin-bottom: 14px; --lq-bg: transparent; padding: 0; }   /* just its card, above the panel */
     .lb-signin:empty { display: none; }
+    /* Signed in: the name, then the points history clock and Sign out together on the right (site-board.js) */
+    .lb-signed { gap: 12px; }
+    .lb-signed-end { display: inline-flex; align-items: center; gap: 14px; flex: none; }
+    .lb-signed .hist-btn { width: 36px; height: 36px; }
     .lb-signin form { display: grid; gap: 10px; }
     .lb-signin-art { margin: 2px 0 4px; border-radius: 14px; overflow: hidden; aspect-ratio: 3 / 2; background: var(--surface); }
     .lb-signin-art img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .32s ease; }
@@ -132,6 +137,7 @@
   <script src="/liquidity/account/sign-in.js"></script>
   <script src="/liquidity/points/liquidity-panel.js?v=2026-12-30s"></script>
   <script src="/liquidity/points/panel-wait.js?v=2026-12-29a"></script>
-  <script src="/liquidity/points/site-board.js?v=2026-12-27f"></script>
+  <script src="/liquidity/points/site-session.js?v=2026-12-30c"></script>   <!-- the one website session: the signed-in check, points history calls -->
+  <script src="/liquidity/points/site-board.js?v=2026-12-30c"></script>
 </body>
 </html>
