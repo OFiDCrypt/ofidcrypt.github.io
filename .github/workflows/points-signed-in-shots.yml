@@ -18,15 +18,15 @@ jobs:
         with: { node-version: 24 }
       - name: Three copies
         run: |
-          git fetch -q --depth=1 origin redesign giddys-shop-app points-signed-in-as
-          for b in redesign giddys-shop-app points-signed-in-as; do git worktree add -q /tmp/$b origin/$b; done
+          git fetch -q --depth=1 origin redesign leaderboard-signout-align giddys-shop-app
+          for b in redesign leaderboard-signout-align giddys-shop-app; do git worktree add -q /tmp/$b origin/$b; done
       - name: Website builds
         run: |
-          for b in redesign; do (cd /tmp/$b && npm ci --no-audit --no-fund >/dev/null && npm run build:cloudflare >/tmp/build-$b.log 2>&1 && echo "built $b"); done
+          for b in redesign leaderboard-signout-align; do (cd /tmp/$b && npm ci --no-audit --no-fund >/dev/null && npm run build:cloudflare >/tmp/build-$b.log 2>&1 && echo "built $b"); done
       - name: App page builds
         run: |
           set +e
-          for b in giddys-shop-app points-signed-in-as; do
+          for b in giddys-shop-app; do
             cd /tmp/$b
             npm ci --no-audit --no-fund > /tmp/ci-$b.log 2>&1 || { echo "npm ci failed $b"; tail -30 /tmp/ci-$b.log; }
             npm run build > /tmp/build-$b.log 2>&1 || { echo "build failed $b"; grep -v PURE /tmp/build-$b.log | tail -40; }
@@ -35,23 +35,25 @@ jobs:
             npm test 2>&1 | grep -E '^# (pass|fail)'
             SHOP_SITE_DIST=/tmp/$b/dist SHOP_WWW_OUT=/tmp/www-$b SHOP_NO_CAP_RUNTIME=1 node build-www.js --platform android 2>&1 | tail -3
           done
-          ls /tmp/www-giddys-shop-app/points.html /tmp/www-points-signed-in-as/points.html
+          ls /tmp/www-giddys-shop-app/points.html
       - name: Playwright and Chromium
         working-directory: /tmp
         run: |
           npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0 >/dev/null
-          npx playwright install --with-deps chromium >/dev/null
+          npx playwright install --with-deps chromium webkit >/dev/null
       - name: Pictures
         run: |
           mkdir -p /tmp/shots
           (cd /tmp/redesign/dist && python3 -m http.server 8141 >/dev/null 2>&1 &)
+          (cd /tmp/leaderboard-signout-align/dist && python3 -m http.server 8142 >/dev/null 2>&1 &)
           (cd /tmp/www-giddys-shop-app && python3 -m http.server 8143 >/dev/null 2>&1 &)
-          (cd /tmp/www-points-signed-in-as && python3 -m http.server 8144 >/dev/null 2>&1 &)
           sleep 3
           export NODE_PATH=/tmp/node_modules
-          node shots/points-signed-in.js now http://localhost:8141 web /tmp/shots || true
-          node shots/points-signed-in.js before http://localhost:8143 app /tmp/shots || true
-          node shots/points-signed-in.js after http://localhost:8144 app /tmp/shots || true
+          for b in webkit chromium; do
+            BROWSER=$b node shots/points-signed-in.js before-$b http://localhost:8141 web /tmp/shots || true
+            BROWSER=$b node shots/points-signed-in.js after-$b http://localhost:8142 web /tmp/shots || true
+          done
+          node shots/points-signed-in.js app-now http://localhost:8143 app /tmp/shots || true
           echo "::notice title=pictures::$(grep -c '^ok' /tmp/shots/result.txt) ok; $(grep -c '^FAIL' /tmp/shots/result.txt) failed"
       - name: Push the pictures
         if: always()

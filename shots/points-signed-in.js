@@ -3,7 +3,8 @@
 //   node points-signed-in.js <label> <base url> <app|web> <out folder>
 // The points engine is answered here (no real account): a player signed in with an email, named Madden.
 'use strict';
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+const engineName = process.env.BROWSER || 'chromium';   // webkit = the engine of iPhone Safari
 const fs = require('fs');
 const [LABEL, BASE, KIND, OUT] = process.argv.slice(2);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -27,10 +28,10 @@ async function engine(ctx) {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await playwright[engineName].launch();
   for (const [w, h] of [[320, 640], [412, 880]]) {
     for (const signedIn of [false, true]) {
-      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: engineName !== 'firefox', hasTouch: true, colorScheme: 'dark' });
       if (KIND === 'app') await ctx.addInitScript(`window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };`);
       await ctx.addInitScript((a) => {
         try {
@@ -48,6 +49,7 @@ async function engine(ctx) {
       const p = await ctx.newPage();
       p.on('pageerror', (e) => say(`pageerror ${LABEL} ${w} ${e.message}`));
       const tag = `${KIND}-${LABEL}-${w}-${signedIn ? 'signed-in' : 'signed-out'}`;
+      if (KIND === 'web' && !signedIn) { await ctx.close(); continue; }   // only the signed-in row changed
       await p.goto(BASE + (KIND === 'app' ? '/points.html' : '/leaderboard.html'), { waitUntil: 'load' }).catch(() => {});
       await wait(3500);
       const info = await p.evaluate(() => {
@@ -56,6 +58,17 @@ async function engine(ctx) {
           who: t('.points-who') || t('#signin'), fits: document.scrollingElement.scrollWidth <= innerWidth + 1 };
       });
       say(`info ${tag}: Sign in with email buttons ${info.button}, line "${info.who}", fits ${info.fits}`);
+      if (KIND === 'web' && signedIn) {   // Sign out on the same line as the name, at the right edge (centres within 2 px, right gap like the left)
+        const m = await p.evaluate(() => {
+          const row = document.querySelector('#signin .lq-between'); if (!row) return null;
+          const name = row.querySelector('span'), out = row.querySelector('.lq-link');
+          const R = row.getBoundingClientRect(), N = name.getBoundingClientRect(), O = out.getBoundingClientRect();
+          const range = document.createRange(); range.selectNodeContents(out); const T = range.getBoundingClientRect();
+          return { centreGap: Math.round(Math.abs((N.top + N.bottom) / 2 - (T.top + T.bottom) / 2) * 10) / 10, leftGap: Math.round(N.left - R.left), rightGap: Math.round(R.right - T.right), rowH: Math.round(R.height) };
+        });
+        say(`info ${tag} row: ${JSON.stringify(m)}`);
+        if (m && /^after/.test(LABEL)) say(`${m.centreGap <= 2 && Math.abs(m.rightGap - m.leftGap) <= 3 ? 'ok' : 'FAIL'} ${tag}: Sign out on the name's line, right gap ${m.rightGap} vs left ${m.leftGap}`);
+      }
       if (LABEL === 'after' && KIND === 'app') say(`${signedIn ? (info.button === 0 && /Signed in as Madden/.test(info.who || '') ? 'ok' : 'FAIL') : (info.button === 1 ? 'ok' : 'FAIL')} ${tag}`);
       const top = await p.evaluate(() => { const el = document.querySelector('#points'); const r = el ? el.getBoundingClientRect() : { top: 400 }; return Math.min(innerHeight, Math.ceil(r.top + window.scrollY + 300)); });
       await p.screenshot({ path: `${OUT}/${tag}.png`, clip: { x: 0, y: 0, width: w, height: top } });
