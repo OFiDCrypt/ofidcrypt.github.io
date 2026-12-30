@@ -1,0 +1,153 @@
+4290:12-30 01:23:07.679  2747  3208 E Capacitor/Plugin: Item with given key does not exist
+4291:12-30 01:23:07.679  2747  3208 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+4292:12-30 01:23:07.679  2747  3208 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+4293:12-30 01:23:07.679  2747  3208 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+4294:12-30 01:23:07.679  2747  3208 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+4295:12-30 01:23:07.679  2747  3208 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+4296:12-30 01:23:07.679  2747  3208 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+4297:12-30 01:23:07.679  2747  3208 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+4298:12-30 01:23:07.679  2747  3208 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+4299:12-30 01:23:07.679  2747  3208 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+4300:12-30 01:23:07.679  2747  3208 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+4301:12-30 01:23:07.679  2747  3208 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+4302:12-30 01:23:07.679  2747  3208 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+4303:12-30 01:23:07.679  2747  3208 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+4304-12-30 01:23:07.683  2747  3208 D Capacitor: Sending plugin error: {"save":false,"callbackId":"34740521","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+4305-12-30 01:23:07.687  2747  3111 D Capacitor: Handling local request: https://localhost/stores/giddys/media/shop-poster.webp
+4306-12-30 01:23:07.690  1437  3357 I PeopleGalProvider: Gal directories started.
+4307-12-30 01:23:07.690   835  2804 I PermissionControllerServiceImpl: Updating user sensitive for uid 10170
+4308-12-30 01:23:07.692   835  2804 I PermissionControllerServiceImpl: Updating user sensitive for uid 10128
+4309-12-30 01:23:07.692   833   899 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+4310-12-30 01:23:07.693  2747  3111 D Capacitor: Handling local request: https://localhost/liquidity/ask-giddy.js
+4311-12-30 01:23:07.695   833   899 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+4312-12-30 01:23:07.696  1437  3357 I PeopleGalProvider: Method 1 completed.
+4313-12-30 01:23:07.699  1437  3357 I PeopleGalProvider: Method 1 finished successfully.
+4314-12-30 01:23:07.701   524   524 W JobScheduler: Job didn't exist in JobStore: 4af4bd5 #u0a156/4 com.google.android.apps.youtube.music/androidx.work.impl.background.systemjob.SystemJobService
+4315-12-30 01:23:07.703   833   899 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+4316-12-30 01:23:07.703  2747  3111 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/space.webp
+4317-12-30 01:23:07.733   524   524 W Looper  : Drained
+4318-12-30 01:23:07.733   524   762 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 0]
+4319-12-30 01:23:07.733   833   899 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+4320-12-30 01:23:07.739   524   541 I ActivityTaskManager: Displayed ca.giddys.shop/.MainActivity for user 0: +7s607ms
+4321-12-30 01:23:07.739   524   541 W Looper  : Slow dispatch took 283ms android.fg h=android.os.Handler c=com.android.server.wm.ActivityMetricsLogger$$ExternalSyntheticLambda0@f41e797 m=0
+4322-12-30 01:23:07.742   524   606 D CompatibilityChangeReporter: Compat change id reported: 218533173; UID 10155; state: ENABLED
+4323-12-30 01:23:07.742   524   606 D CompatibilityChangeReporter: Compat change id reported: 262645982; UID 10155; state: ENABLED
+4324-12-30 01:23:07.748   524   614 I RoleService: Granting default roles...
+4325-12-30 01:23:07.748   524   606 D CompatibilityChangeReporter: Compat change id reported: 218533173; UID 10150; state: ENABLED
+4326-12-30 01:23:07.748   524   606 D CompatibilityChangeReporter: Compat change id reported: 262645982; UID 10150; state: DISABLED
+4327-12-30 01:23:07.753   524   606 D CompatibilityChangeReporter: Compat change id reported: 218533173; UID 10158; state: ENABLED
+4328-12-30 01:23:07.753   524   606 D CompatibilityChangeReporter: Compat change id reported: 262645982; UID 10158; state: ENABLED
+4329-12-30 01:23:07.754   524   625 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+4330-12-30 01:23:07.754  1042  1042 D CarrierSvcBindHelper: onPackageModified: com.google.android.providers.media.module
+4331-12-30 01:23:07.756  1042  1341 D ImsResolver: maybeAddedImsService, packageName: com.google.android.googlequicksearchbox
+4332-12-30 01:23:07.760  1042  1042 D CarrierSvcBindHelper: No carrier app for: 0
+4333-12-30 01:23:07.761   524   606 D CompatibilityChangeReporter: Compat change id reported: 218533173; UID 10124; state: ENABLED
+--
+4519:12-30 01:23:08.203  2747  2747 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+4520-12-30 01:23:08.206  2747  2747 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+4521-12-30 01:23:08.248   833   906 D EGL_emulation: app_time_stats: avg=183.03ms min=6.97ms max=697.61ms count=8
+4522-12-30 01:23:08.250  1394  1722 W .gms.persistent: Long monitor contention with owner binder:1394_A (3277) at void aabk.e(android.content.Context)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7) waiters=0 in void aabk.b(android.content.Context) for 824ms
+4523-12-30 01:23:08.259  1394  1394 I AlarmManager: set [name: SystemMemoryCache type: 2 triggerAtMillis: 315360042687 windowMillis: -1 intervalMillis: 0]
+4524-12-30 01:23:08.259  1394  1772 W .gms.persistent: Long monitor contention with owner binder:1394_A (3277) at void aabk.e(android.content.Context)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7) waiters=1 in void aabk.b(android.content.Context) for 813ms
+4525-12-30 01:23:08.259  1394  1670 W .gms.persistent: Long monitor contention with owner binder:1394_A (3277) at void aabk.e(android.content.Context)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7) waiters=2 in void aabk.b(android.content.Context) for 778ms
+4526-12-30 01:23:08.260  1394  1408 W .gms.persistent: Long monitor contention with owner binder:1394_A (3277) at void aabk.e(android.content.Context)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7) waiters=3 in void aabk.b(android.content.Context) for 660ms
+4527-12-30 01:23:08.260  1394  3412 W .gms.persistent: Long monitor contention with owner binder:1394_A (3277) at void aabk.e(android.content.Context)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7) waiters=4 in void aabk.b(android.content.Context) for 469ms
+4528-12-30 01:23:08.261  1394  1394 W SystemServiceRegistry: No service published for: contexthub
+4529-12-30 01:23:08.271  2019  2301 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setUseSessionTickets(Z)V (max-target-q,core-platform-api, reflection, denied)
+4530-12-30 01:23:08.272  2019  2301 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setUseSessionTickets(Z)V (max-target-q,core-platform-api, reflection, denied)
+4531-12-30 01:23:08.272  2019  2301 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setUseSessionTickets(Z)V (max-target-q, reflection, denied)
+4532-12-30 01:23:08.272  2019  2301 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setHostname(Ljava/lang/String;)V (max-target-q,core-platform-api, reflection, denied)
+4533-12-30 01:23:08.273  2019  2301 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setHostname(Ljava/lang/String;)V (max-target-q,core-platform-api, reflection, denied)
+4534-12-30 01:23:08.273  2019  2301 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setHostname(Ljava/lang/String;)V (max-target-q, reflection, denied)
+4535-12-30 01:23:08.273  2019  2301 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setAlpnProtocols([B)V (max-target-q,core-platform-api, reflection, denied)
+4536-12-30 01:23:08.273  2019  2301 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setAlpnProtocols([B)V (max-target-q, reflection, denied)
+4537-12-30 01:23:08.278  1394  1485 W bwft    : Succeeded but not registered: com.google.android.libraries.consentverifier#com.google.android.inputmethod.latin [CONTEXT service_id=51 ]
+4538-12-30 01:23:08.295  3084  3216 I cr_VariationsSeedFetch: Fetched first run seed in 782 ms
+4539-12-30 01:23:08.313  2019  2301 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->getAlpnSelectedProtocol()[B (max-target-q,core-platform-api, reflection, denied)
+4540-12-30 01:23:08.313   524  1992 D CompatibilityChangeReporter: Compat change id reported: 168936375; UID 10131; state: ENABLED
+4541-12-30 01:23:08.314   524  1992 D CompatibilityChangeReporter: Compat change id reported: 73144566; UID 10131; state: ENABLED
+4542-12-30 01:23:08.314  2019  2301 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->getAlpnSelectedProtocol()[B (max-target-q, reflection, denied)
+4543-12-30 01:23:08.328  1394  3240 W OptedInLoggerCreator: Could not retrieve Usage & Diagnostics setting. Giving up.
+4544-12-30 01:23:08.329  1042  1042 D CarrierSvcBindHelper: onPackageModified: com.google.android.apps.wellbeing
+4545-12-30 01:23:08.330  1042  1341 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gm
+4546-12-30 01:23:08.330  1042  1042 D CarrierSvcBindHelper: No carrier app for: 0
+4547-12-30 01:23:08.349  2747  2932 D EGL_emulation: app_time_stats: avg=513.90ms min=177.31ms max=850.49ms count=2
+4548-12-30 01:23:08.354  1042  1042 D CarrierSvcBindHelper: onPackageModified: com.google.android.devicelockcontroller
+4549-12-30 01:23:08.355  1042  1042 D CarrierSvcBindHelper: No carrier app for: 0
+--
+34405:12-30 01:24:04.942  5451  5522 E Capacitor/Plugin: Item with given key does not exist
+34406:12-30 01:24:04.942  5451  5522 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+34407:12-30 01:24:04.942  5451  5522 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+34408:12-30 01:24:04.942  5451  5522 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+34409:12-30 01:24:04.942  5451  5522 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+34410:12-30 01:24:04.942  5451  5522 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+34411:12-30 01:24:04.942  5451  5522 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+34412:12-30 01:24:04.942  5451  5522 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+34413:12-30 01:24:04.942  5451  5522 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+34414:12-30 01:24:04.942  5451  5522 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+34415:12-30 01:24:04.942  5451  5522 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+34416:12-30 01:24:04.942  5451  5522 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+34417:12-30 01:24:04.942  5451  5522 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+34418:12-30 01:24:04.942  5451  5522 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+34419-12-30 01:24:04.944  5451  5522 D Capacitor: Sending plugin error: {"save":false,"callbackId":"27001254","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+34420-12-30 01:24:04.947  1437  5302 I PhenotypeChangedIntOp: New flags committed. [CONTEXT service_id=247 ]
+34421-12-30 01:24:04.948  1394  5363 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+34422-12-30 01:24:04.948  1394  5363 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+34423-12-30 01:24:04.948  1394  5363 I NamespaceManager: Package com.android.media name not found! Using module version.
+34424-12-30 01:24:04.948  1394  5363 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+34425-12-30 01:24:04.948  1394  5363 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+34426-12-30 01:24:04.948  1394  5363 I NamespaceManager: Package com.android.media name not found! Using module version.
+34427-12-30 01:24:04.949  1394  5363 I NamespaceManager: Package 1 name not found! Using module version.
+34428-12-30 01:24:04.950  1394  5363 I NamespaceManager: Package rkpd name not found! Using module version.
+34429-12-30 01:24:04.950  1394  5363 I NamespaceManager: Package android.companion name not found! Using module version.
+34430-12-30 01:24:04.950  1394  5363 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+34431-12-30 01:24:04.952  1394  5363 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+34432-12-30 01:24:04.952  1394  5363 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+34433-12-30 01:24:04.952  1394  5363 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+34434-12-30 01:24:04.952  1394  5363 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+34435-12-30 01:24:04.952  1394  5363 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+34436-12-30 01:24:04.952  1394  5363 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+34437-12-30 01:24:04.952  1394  5363 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+34438-12-30 01:24:04.953  1394  5363 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+34439-12-30 01:24:04.953  1394  5363 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+34440-12-30 01:24:04.953  1394  5363 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+34441-12-30 01:24:04.953  1394  5363 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+34442-12-30 01:24:04.953  1394  5363 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+34443-12-30 01:24:04.954  1394  5363 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.security [CONTEXT service_id=204 ]
+34444-12-30 01:24:04.954  1394  5363 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.security
+34445-12-30 01:24:04.954  1394  5363 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+34446-12-30 01:24:04.954  1394  5363 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+34447-12-30 01:24:04.954  1394  5363 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):21)
+34448-12-30 01:24:04.954  1394  5363 W PhenotypeConfigurationU: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+--
+34458:12-30 01:24:04.975  5451  5451 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+34459-12-30 01:24:04.980  5451  5490 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/space.webp
+34460-12-30 01:24:04.994  1394  5473 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+34461-12-30 01:24:04.995  1394  5473 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+34462-12-30 01:24:05.008  5451  5486 D Capacitor: Handling local request: https://localhost/stores/giddys/media/sol.webp
+34463-12-30 01:24:05.009   524   533 I system_server: Background concurrent copying GC freed 702174(25MB) AllocSpace objects, 24(480KB) LOS objects, 47% free, 26MB/50MB, paused 27us,62us total 322.131ms
+34464-12-30 01:24:05.021  5451  5490 D Capacitor: Handling local request: https://localhost/stores/giddys/media/token-expb.webp
+34465-12-30 01:24:05.029  1437  5379 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+34466-12-30 01:24:05.030  1437  5379 V Backup  : [PhenotypeConfigIO] Phenotype broadcast received for different package
+34467-12-30 01:24:05.030  5451  5491 D Capacitor: Handling local request: https://localhost/liquidity/store/format.js
+34468-12-30 01:24:05.031  5451  5491 D Capacitor: Handling local request: https://localhost/liquidity/store/pay-card.js
+34469-12-30 01:24:05.031  1437  5379 I SyncIntentOperation: Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+34470-12-30 01:24:05.032  1437  5397 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+34471-12-30 01:24:05.032  1437  5564 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+34472-12-30 01:24:05.034  1437  5564 I MdiSyncModule: flag handling is skipping irrelevant intent.
+34473-12-30 01:24:05.035  1437  5397 I MlBenchmarkInstaller: Intent: com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=340 ]
+34474-12-30 01:24:05.035  1437  5397 I MlBenchmarkInstaller: COMMITTED Extra package name: com.google.android.gms.locationsharing [CONTEXT service_id=340 ]
+34475-12-30 01:24:05.035  1437  5397 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+34476-12-30 01:24:05.036  1437  5397 I LocationHistory: [IntentOperation] Handling action com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=314 ]
+34477-12-30 01:24:05.037  5451  5492 D Capacitor: Handling local request: https://localhost/liquidity/store/sheets.js
+34478-12-30 01:24:05.038  1437  5379 I GmsSyncPolicyEngine: Periodic sync 1 disabled by policy, cancelled.
+34479-12-30 01:24:05.039  1437  5379 I GmsSyncPolicyEngine: Periodic sync 2 disabled by policy, cancelled.
+34480-12-30 01:24:05.040  5451  5492 D Capacitor: Handling local request: https://localhost/liquidity/nav-pop.js
+34481-12-30 01:24:05.040  1437  5379 I GmsSyncPolicyEngine: Periodic sync 3 disabled by policy, cancelled.
+34482-12-30 01:24:05.042  5451  5492 D Capacitor: Handling local request: https://localhost/liquidity/wheel/daily-offer.js
+34483-12-30 01:24:05.042  1394  5363 I PTCommittedOperation: Receive new configuration for com.google.android.gms.locationsharing
+34484-12-30 01:24:05.043  5451  5504 D Capacitor: Handling local request: https://localhost/liquidity/store/cart.js
+34485-12-30 01:24:05.044  5451  5486 D Capacitor: Handling local request: https://localhost/liquidity/store/distributor.js
+34486-12-30 01:24:05.045  5451  5494 D Capacitor: Handling local request: https://localhost/liquidity/store/checkout.js
+34487-12-30 01:24:05.050  1394  5395 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+34488-12-30 01:24:05.050  1394  5395 I NamespaceManager: Package com.google.oslo name not found! Using module version.
