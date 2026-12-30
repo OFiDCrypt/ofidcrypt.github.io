@@ -1,0 +1,20 @@
+/* Liquidity notices list (liquidity/notify/notices.js), inside the shared drawer (liquidity/tabs.css .tabs-drawer). Site colours only;
+   the first line of each notice is bold, the words under it plain (the apps' info style). */
+.ntc-drawer { display: flex; flex-direction: column; max-height: min(70vh, 560px); }
+.ntc-drawer h2 { margin: 2px 0 8px; font-size: 16px; font-weight: 700; color: var(--ink); text-align: center; cursor: grab; user-select: none; -webkit-user-select: none; }
+.ntc-list { display: grid; gap: 10px; overflow-y: auto; overscroll-behavior: contain; }
+.ntc { display: flex; align-items: flex-start; gap: 10px; padding: 10px 2px; border-top: 1px solid var(--line); }
+.ntc:first-child { border-top: 0; }
+.ntc-words { flex: 1; color: var(--ink-soft); font-size: 14px; line-height: 1.4; }
+.ntc-words b { display: block; color: var(--ink); font-size: 15px; }
+.ntc-go { justify-self: stretch; }
+.ntc-empty { margin: 6px 0 10px; color: var(--ink-soft); text-align: center; font-size: 14px; }
+/* The bell button (liquidity/header-tools.js in the app, liquidity/notify/site-bell.js on the website): the icon alone, 44 px, with
+   its count on its corner, on every screen size, so adding it costs the header one button's room and the number never widens it */
+.header .tools .tool-btn[data-tool="bell"] { position: relative; font-size: 0; gap: 0; padding: 0; min-width: 44px; }
+.header .tools .tool-btn[data-tool="bell"] .count { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; margin: 0; padding: 0 5px; border-radius: 9px; font-size: 11px; font-weight: 700; line-height: 1; }
+/* The website's bell (site-bell.js, class bell-icon): the website has no .tool-btn look, so it takes the menu button's (core.css .menu-btn) */
+.header .tools .bell-icon { width: 44px; height: 44px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer; }
+.header .tools .bell-icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.header .tools .bell-icon .count { background: var(--brand); color: #fff; display: grid; place-items: center; }
+.header .tools .bell-icon .count:empty { display: none; }
