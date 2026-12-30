@@ -28,7 +28,23 @@
       </section>
     </div>
   </main>
+  <script>
+    // ?frames: the same page in phone-wide frames (320 and 412 px), side by side, for pictures at real phone widths
+    if (new URLSearchParams(location.search).has('frames')) {
+      document.body.innerHTML = '';
+      document.body.style.cssText = 'display:flex;gap:24px;padding:16px;align-items:flex-start;background:#111';
+      for (const w of [320, 412]) {
+        const f = document.createElement('iframe');
+        f.src = location.pathname;
+        f.style.cssText = `width:${w}px;height:960px;border:0;flex:none`;
+        f.title = `${w} px`;
+        document.body.append(f);
+      }
+      window.__framed = true;
+    }
+  </script>
   <script type="module">
+    if (window.__framed) throw new Error('framed');
     import { createActivityList } from '/liquidity/wallet/activity.js';
     const t = (min) => new Date(Date.now() - min * 60000).toISOString();
     const SIG = '5h7Kq3XpYw9TfVnB2cLrD8sMuZ4eGjH6aN1oQiRkWtE3vF7yU9pA2bC5dX8gJ0hL4mN6qS1tV3wZ5xY7zB9cD';
