@@ -9,3 +9,7 @@
 .ntc-words b { display: block; color: var(--ink); font-size: 15px; }
 .ntc-go { justify-self: stretch; }
 .ntc-empty { margin: 6px 0 10px; color: var(--ink-soft); text-align: center; font-size: 14px; }
+/* The website's bell (liquidity/notify/site-bell.js): the icon alone with its count, on every screen size, so the header keeps its room */
+.header .tool-btn.bell-icon { font-size: 0; gap: 0; padding: 0; min-width: 44px; }
+.header .tool-btn.bell-icon .count { font-size: 13px; margin: 0 10px 0 4px; }
+.header .tool-btn.bell-icon:has(.count:not(:empty)) { padding-left: 12px; }
