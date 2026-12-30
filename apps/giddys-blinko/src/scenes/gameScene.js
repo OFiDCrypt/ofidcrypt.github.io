@@ -663,6 +663,7 @@
 
     /** Dragging the handle moves the line (and so the tap area's height) as the finger moves. */
     onPointerMove(pointer) {
+      if (this.cardBook && this.cardBook.isOpen) this.cardBook.pointerMove(pointer);   // a card's tap knows how far the finger went (src/liquidity/gestures.js)
       if (this.drawers.pointerMove(pointer)) return;
       if (this.exit && this.exit.pointerMove(this.toGame(pointer.x))) return;
       if (!this.dragSky) return;
