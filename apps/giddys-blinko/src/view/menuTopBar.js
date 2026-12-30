@@ -28,7 +28,7 @@
       this.themes = new GB.IconButton(scene, { x, y: y + step * 2, icon: 'ui/icon-easel', onClick: onThemes });   // easel: the theme store
       this.leaderboard = new GB.IconButton(scene, { x, y: y + step * 3, icon: 'ui/icon-trophy', onClick: onLeaderboard });
       // The world builder, the same size and step as the four above (gameScene.builderLink says where it opens); setBuilder() lights it.
-      this.builder = onBuilder ? new GB.IconButton(scene, { x, y: y + step * 4, icon: 'ui/icon-crane', onClick: onBuilder }) : null;
+      this.builder = onBuilder ? new GB.IconButton(scene, { x, y: y + step * 4, icon: 'ui/icon-crane', onClick: onBuilder, onRelease: true }) : null;   // opens on release: iPhone allows a new tab only from a finished tap
       this.setBuilder(false);
       this.setProfile(profile);
     }
