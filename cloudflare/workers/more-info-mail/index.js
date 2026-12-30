@@ -10,12 +10,13 @@
 // addresses (team 1 found this Dec 30: the forwarding addresses me@ofidcrypt.com and hello@giddys.ca can't be used).
 // If a variable is missing the Worker answers 503 and the form shows its email fallback; it never guesses an inbox.
 // LIMIT (optional) is a ratelimit binding: 3 sends a minute per visitor. Deployed by Madden or team 1 from the
-// Cloudflare dashboard (paste this file, then Deploy).
+// Cloudflare dashboard (paste this file, then Deploy). Live since Dec 30 08:10 UTC is team 1's copy of this file with
+// the two inboxes typed into the code; before pasting this version, add the two variables or the forms answer 503.
 
 // brand -> the Worker variable holding that brand's inbox. Unknown brands go to OFiDCrypt's.
 export const INBOX_VAR = { ofidcrypt: 'INBOX_OFIDCRYPT', giddys: 'INBOX_GIDDYS' };
 export const inboxFor = (env, brand) => String((env && env[INBOX_VAR[brand]]) || '').trim();
-export const FROM = { email: 'forms@ofidcrypt.com', name: 'OFiDCrypt website' };   // the onboarded sending domain
+export const FROM = { email: 'me@ofidcrypt.com', name: 'OFiDCrypt website' };   // sender Madden picked Dec 30 (was forms@)
 export const FROM_NAME = { ofidcrypt: 'OFiDCrypt website', giddys: "Giddy's website" };
 
 export default {
