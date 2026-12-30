@@ -4,6 +4,11 @@ A 2D tap game in plain HTML, CSS and JavaScript on Phaser. No build step. Tap th
 
 Run the tests with `npm test` (Node 18 or newer, no packages to install).
 
+## Level builder: loads fast behind a loading screen, picture previews of every look (build 147)
+
+- Tokin (Dec 30): "add a loading screen as it takes 8-18 seconds to load", "add asset preview to the world builder and don't collapse the theme styles hub default", "include all proposed designs". Details in builder/README.md.
+- The builder asked for the game's 131 files one after another (8 to 20 s on a phone); now all at once, run in order, behind a holo-pass loading screen. Swap looks opens by default with a picture of every look: 16 spinners, 64 spikes, 16 shelves, plus the Emerald and Deep sea themes.
+
 ## Plinko: drop a ball from anywhere above the pegs (build 146)
 
 - Tokin (Dec 30): "Can we have balls dropped from anywhere in the above space same as Blinko?"
