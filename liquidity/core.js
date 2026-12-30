@@ -188,8 +188,8 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
   // ---------- 5. Account spot and Leaderboard link ----------
   // One place for every page, like the footer Docs link: no page carries this markup itself.
   //   Desktop: a picture (.account-chip) first in the header's .tools, beside the links.
-  //   Phones (the header is full there): a row first in the menu (picture and name, or "Sign in"), and a small copy of the
-  //   picture on the menu button's corner while signed in. Signed out, each opens sign-in on the Leaderboard page.
+  //   Phones (the header is full there): a row first in the menu (picture and name, or "Sign in"), and a green signed-in dot
+  //   on the menu button's corner while signed in (Dec 30). Signed out, each opens sign-in on the Leaderboard page.
   // It knows nothing about how sign-in works. Whatever sign-in the site uses (liquidity/account/sign-in.js on the Leaderboard
   // page today) calls LiquidityAccount.set({ name, picture }) on sign-in and LiquidityAccount.set(null) on sign-out; the state is
   // kept in this browser ("lq:account-chip"), so every page shows it at once. Styles: .account-chip etc. in core.css.
@@ -276,8 +276,9 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
       document.querySelectorAll(".menu-btn").forEach((btn) => {
         btn.querySelector(".account-badge")?.remove();
         if (!current) return;
-        const badge = circle("i");
-        badge.classList.add("account-badge");
+        // A green signed-in dot (core.css .account-badge; Madden, Dec 30), no longer the purple initial
+        const badge = document.createElement("i");
+        badge.className = "account-badge";
         badge.setAttribute("aria-hidden", "true");
         btn.appendChild(badge);
       });
