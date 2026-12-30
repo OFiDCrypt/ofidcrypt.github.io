@@ -78,8 +78,10 @@ const [url, out] = process.argv.slice(2);
     await p.goto(url, { waitUntil: 'load' });
     await p.waitForFunction(() => { const g = window.__game; const s = g && g.scene && g.scene.getScene && g.scene.getScene('Game'); return s && s.state === 'menu'; }, null, { timeout: 40000 });
     await p.waitForTimeout(1200);
+    await p.waitForTimeout(4000);   // the Liquidity splash has gone
     await p.evaluate(() => window.__game.scene.getScene('Game').openCards());
-    await p.waitForTimeout(2000);
+    await p.waitForFunction(() => { const b = window.__game.scene.getScene('Game').cardBook; return b && b.isOpen; }, null, { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(2500);
     const line = await p.evaluate(() => window.GBlinko.OfflineSwaps.pendingLine());
     const okLine = line === 'Swap waiting for signal: Bahbreh from Tiffany';
     if (!okLine) bad++;
