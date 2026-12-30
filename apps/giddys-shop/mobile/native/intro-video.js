@@ -47,6 +47,9 @@
   const video = doc.createElement('video');
   video.src = SRC;
   video.preload = 'auto';
+  // Android's web view draws a big grey play button over a video until its first frame decodes; an empty picture as the
+  // poster keeps that moment plain black instead.
+  video.poster = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   video.playsInline = true;
   video.setAttribute('playsinline', '');
   video.disablePictureInPicture = true;
