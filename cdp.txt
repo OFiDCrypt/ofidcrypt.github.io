@@ -1,0 +1,10 @@
+cdp before {"url":"/shop.html","script":true,"hook":true,"sheet":false,"open":false,"locked":false,"wedges":0,"button":null,"result":null,"account":false}
+ok android: no account, nothing opened on app open
+control cart open true
+cdp control {"url":"/shop.html","script":true,"hook":true,"sheet":false,"open":false,"locked":false,"wedges":0,"button":null,"result":null,"account":false}
+parts /liquidity/wheel/wheel.js ok, /liquidity/wheel/reel.js ok, /liquidity/wheel/wheel-play.js ok
+cdp parts {"url":"/shop.html","script":true,"hook":true,"sheet":false,"open":false,"locked":false,"wedges":0,"button":null,"result":null,"account":false}
+FAIL cdp error fetch failed
+FAIL cdp error fetch failed
+FAIL cdp error fetch failed
+FAIL cdp error fetch failed

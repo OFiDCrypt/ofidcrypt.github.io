@@ -1,0 +1,239 @@
+--------- beginning of main
+12-30 06:44:59.627  1380  5166 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-30 06:44:59.627  1380  5166 I NamespaceManager: Package 1 name not found! Using module version.
+12-30 06:44:59.635  1521  1741 I SP      : Successfully got manifest for content_cache-manifest: manifests:content_cache-2022112214
+12-30 06:44:59.657  1521  1741 I SP      : Successfully got manifest for gboard-small-speech-packs-manifest: manifests:gboard-small-speech-packs-1327534105
+--------- beginning of system
+12-30 06:44:59.662   518   610 I RescueParty: Starting to observe: [android], updated namespace: media
+12-30 06:44:59.665   518   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-30 06:44:59.665   518   545 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+12-30 06:44:59.665   518   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-30 06:44:59.665   518   545 I PackageWatchdog: Saving observer state to file
+12-30 06:44:59.666  1521  4250 I SpeechPackManager: SpeechPackManager$2.onSuccess():359 refreshManifest() : Refreshed URL = https://dl.google.com/android/voice/gboard/terse/superpacks-manifest-20210519.json
+12-30 06:44:59.675  1521  1741 I SP      : Syncing content_cache (2022112214) with slices: [e9a5a2de48a4f8b9a658b411bcfb375d, 8722425f4121ffdea802b1066df73991, fa1da98da1212aad6fb9a8efaff48148], metadata: true
+12-30 06:44:59.683  1521  1741 I SP      : Download stopped: emoji:60932fe37d5f6d7a3e60488d8a1755c4, succeeded, size: 89667
+12-30 06:44:59.695  1521  1521 I PhenotypeBackgroundRecv: Skipping com.google.android.inputmethod.latin#com.google.android.inputmethod.latin which doesn't use ProcessStable flags.
+12-30 06:44:59.708  1380  5166 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-30 06:44:59.713  1380  5166 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-30 06:44:59.713  1380  5166 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-30 06:44:59.713  1380  5166 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-30 06:44:59.713  1380  5166 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-30 06:44:59.715  1380  1380 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.proximity.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-30 06:44:59.720  1380  5166 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-30 06:44:59.725  1380  5166 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-30 06:44:59.728  1380  5166 I NamespaceManager: Package 1 name not found! Using module version.
+12-30 06:44:59.748   518  1082 D CompatibilityChangeReporter: Compat change id reported: 261072174; UID 10130; state: DISABLED
+12-30 06:44:59.759  3758  5153 I ConfigUpdater: Update started
+12-30 06:44:59.775  1380  4018 W BpBinder: Large outgoing transaction of 323684 bytes, interface descriptor , code 4
+12-30 06:44:59.794   824   906 D EGL_emulation: app_time_stats: avg=6313.65ms min=6313.65ms max=6313.65ms count=1
+12-30 06:44:59.844  1380  5166 I bwir    : updateFromConfigurations using legacy put method [CONTEXT service_id=204 ]
+12-30 06:44:59.859   518  1866 W JobScheduler: Job didn't exist in JobStore: f118974 #u0a131/-43 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_birthdaydoodle_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_call_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_canvas_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_chkpkg_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_dining_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_doodle_notifications_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_imageviewer_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_ipa_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_jslocation_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_localintent_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_messaging_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_activity_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_presenter_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_nowcontent_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_recents_activity_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_save_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_searchresults_activity_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_test_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag AndroidGsaVelourJars__velour_weather_jar__name to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag bindle_flags__bloblobber_blob to integer.
+12-30 06:44:59.866  1736  2379 W A       : Can't format flag bindle_flags__velour_jar to integer.
+12-30 06:44:59.898  1736  1736 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-30 06:44:59.904  1521  1741 I SP      : Scheduling: download stopped, 0 started, 0 paused, 0 scheduled, 3 pending: transformer_concept:2023011913_en @ {m:b:u:l, bg}, dynamic_art:b1f6f47a53f7820be91b9fe247728980 @ {m:b:u:l, bg}, dynamic_art:305f81355a729e382ea9f374dd286d9f @ {m:b:u:l, bg}
+12-30 06:44:59.917  1736  2378 I A       : Refusing EXCLUSIVE task 24, it is already pending. Try again in 333 seconds.
+12-30 06:44:59.923  1736  1736 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-30 06:44:59.924  1736  2341 I FedAssExpListener: Fed-ass not supported for signed out users.
+12-30 06:44:59.924  1736  2341 I FedAssExpListener: Successfully processed experiments changed.
+12-30 06:44:59.924  1736  2341 I A       : NGA enabled in interactor.
+12-30 06:44:59.925  1736  2378 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.j.a(Unknown Source:2)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.i.r.run(PG:5)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.h.run(PG:2)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-30 06:44:59.933  1736  2378 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-30 06:44:59.942   518   518 I PackageWatchdog: Syncing health check requests for packages: {}
+12-30 06:44:59.942   518   518 I ExplicitHealthCheckController: Service not ready to get health check supported packages. Binding...
+12-30 06:44:59.954   518   518 I ExplicitHealthCheckController: Explicit health check service is bound
+12-30 06:44:59.954   518   518 W Looper  : Slow dispatch took 256ms main h=android.os.Handler c=com.android.server.PackageWatchdog$$ExternalSyntheticLambda2@6b2656d m=0
+12-30 06:44:59.954   518   518 W Looper  : Slow delivery took 280ms main h=com.android.server.power.Notifier$NotifierHandler c=null m=7
+12-30 06:44:59.955   518   518 W Looper  : Drained
+12-30 06:44:59.960   518   535 I GnssBlocklistHelper: Update GNSS satellite blocklist: 
+12-30 06:44:59.968   518  1792 D ConnectivityService: requestNetwork for uid/pid:1000/518 asUid: 10130 activeRequest: null callbackRequest: 133 [NetworkRequest [ REQUEST id=134, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10130 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-30 06:44:59.969   518   754 D ConnectivityService: NetReassign [134 : null → 100] [c 0] [a 0] [i 1]
+12-30 06:44:59.980   518   747 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=134, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10130 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]
+12-30 06:44:59.980   518   747 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=134, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10130 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]
+12-30 06:44:59.980   518   747 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=134, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10130 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]
+12-30 06:44:59.980   518   747 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=134, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10130 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]
+12-30 06:44:59.983  1736  2788 W SearchServiceCore: Abort, client detached.
+12-30 06:44:59.985  1736  1736 I BgTaskExecutorImpl: Starting EXCLUSIVE background task FETCH_CONFIGS_FROM_PHENOTYPE.
+12-30 06:44:59.986  1521  1741 I SP      : Scheduling: download registered, 1 started, 0 paused, 0 scheduled, 4 pending: transformer_concept:2023011913_en @ {m:b:u:l, bg}, dynamic_art:b1f6f47a53f7820be91b9fe247728980 @ {m:b:u:l, bg}, dynamic_art:305f81355a729e382ea9f374dd286d9f @ {m:b:u:l, bg}, content_cache:e9a5a2de48a4f8b9a658b411bcfb375d @ * {m:b:u:l, bg}
+12-30 06:44:59.994  1521  1741 I SP      : Scheduling: download registered, 1 started, 0 paused, 0 scheduled, 5 pending: transformer_concept:2023011913_en @ {m:b:u:l, bg}, dynamic_art:b1f6f47a53f7820be91b9fe247728980 @ {m:b:u:l, bg}, dynamic_art:305f81355a729e382ea9f374dd286d9f @ {m:b:u:l, bg}, content_cache:e9a5a2de48a4f8b9a658b411bcfb375d @ {m:b:u:l, bg}, content_cache:8722425f4121ffdea802b1066df73991 @ * {m:b:u:l, bg}
+12-30 06:45:00.003  1521  1741 I SP      : Scheduling: download registered, 1 started, 0 paused, 0 scheduled, 6 pending: transformer_concept:2023011913_en @ {m:b:u:l, bg}, dynamic_art:b1f6f47a53f7820be91b9fe247728980 @ {m:b:u:l, bg}, dynamic_art:305f81355a729e382ea9f374dd286d9f @ {m:b:u:l, bg}, content_cache:e9a5a2de48a4f8b9a658b411bcfb375d @ {m:b:u:l, bg}, content_cache:8722425f4121ffdea802b1066df73991 @ {m:b:u:l, bg}, content_cache:fa1da98da1212aad6fb9a8efaff48148 @ * {m:b:u:l, bg}
+12-30 06:45:00.003  1521  1741 I SP      : Successfully got manifest for delight-manifest: manifests:delight-2023020919
+12-30 06:45:00.010  4561  4593 I BugleRcsEngine: [51] ProvisioningEventReceiver.d: Received Provisioning Event: [Bugle information (100)]
+12-30 06:45:00.010  4561  4593 I BugleRcsEngine: [51] ProvisioningEventReceiver.d: JibeService is running, passing event to provisioning engine.
+12-30 06:45:00.023  1415  2698 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33
+12-30 06:45:00.030  4561  4593 I BugleRcsEngine: [51] brga.s: ProvisioningEngineManager: onCsLibPhenotypeUpdated, provisioningTaskInBugleEnabled = true, currentProvisioningStrategy = brka
+12-30 06:45:00.030  4561  4593 I BugleRcsEngine: [51] brga.s: ProvisioningEngineManager: onCsLibPhenotypeUpdated, provisioningTaskInBugleEnabled = true, currentProvisioningStrategy = brka
+12-30 06:45:00.031  4561  4684 W BugleRcsEngine: [77] bpxc.w: Unable to send diagnostic log
+12-30 06:45:00.032  1415  4864 W Icing   : No valid account for uploading user actions
+12-30 06:45:00.037  1415  4864 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-30 06:45:00.046  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.050  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.051  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.051  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.052  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.052  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.052  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.052  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.052  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.053  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.053  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.053  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.053  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.053  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.053  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.053  1009  1009 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 06:45:00.054   518   518 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-30 06:45:00.054   518   518 I ExplicitHealthCheckController: Service initialized, syncing requests
+12-30 06:45:00.056  1521  1741 I SuperDelight: SuperDelightDownloadMetadataParser.parse():185 SuperDelightDownloadMetadataParser#parse(delight): Manifest parsed with 885 packs
+12-30 06:45:00.061   824   824 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-30 06:45:00.067  1521  1741 I SP      : Requesting download of URL https://www.gstatic.com/android/keyboard/modelpack/contentcache/202211221443/emoji2expr.pb to e9a5a2de48a4f8b9a658b411bcfb375d.fetched (constraints: m:b:u:l)
+12-30 06:45:00.067  1521  1741 I SP      : Requesting download of URL https://www.gstatic.com/android/keyboard/modelpack/contentcache/202211221443/text2expr.pb to 8722425f4121ffdea802b1066df73991.fetched (constraints: m:b:u:l)
+12-30 06:45:00.068  1521  1741 I SP      : Requesting download of URL https://www.gstatic.com/android/keyboard/modelpack/contentcache/202211221443/contextual_ek.pb to fa1da98da1212aad6fb9a8efaff48148.fetched (constraints: m:b:u:l)
+12-30 06:45:00.069  1521  1622 I SuperDelight: SuperDelightManager.lambda$syncDownloadableLanguageModels$8():568 SuperDelightManager#syncDownloadableLanguageModels(delight): [OnDevice] Syncing for version 2023020919
+12-30 06:45:00.069  1521  1741 I SP      : Download stopped: transformer_concept:2023011913_en, succeeded, size: 1493590
+12-30 06:45:00.074   824   824 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-30 06:45:00.074   824   824 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-30 06:45:00.074   824   824 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-30 06:45:00.075   824   824 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-30 06:45:00.091  1415  2698 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32
+12-30 06:45:00.093  1415  4864 W Icing   : No valid account for uploading user actions
+12-30 06:45:00.093  1521  1741 I SP      : Scheduling: download stopped, 0 started, 0 paused, 0 scheduled, 5 pending: dynamic_art:b1f6f47a53f7820be91b9fe247728980 @ {m:b:u:l, bg}, dynamic_art:305f81355a729e382ea9f374dd286d9f @ {m:b:u:l, bg}, content_cache:e9a5a2de48a4f8b9a658b411bcfb375d @ {m:b:u:l, bg}, content_cache:8722425f4121ffdea802b1066df73991 @ {m:b:u:l, bg}, content_cache:fa1da98da1212aad6fb9a8efaff48148 @ {m:b:u:l, bg}
+12-30 06:45:00.098  3758  5153 I ConfigUpdater: Update started
+12-30 06:45:00.100  1415  4864 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-30 06:45:00.102   518   518 I PackageWatchdog: Syncing health check requests for packages: {}
+12-30 06:45:00.102   518   518 D ExplicitHealthCheckController: Getting health check supported packages
+12-30 06:45:00.102   518  2106 I ExplicitHealthCheckController: Explicit health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-30 06:45:00.102   518  2106 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-30 06:45:00.102   518  2106 D ExplicitHealthCheckController: Getting health check requested packages
+12-30 06:45:00.102   518  2106 I ExplicitHealthCheckController: Explicit health check requested packages []
+12-30 06:45:00.102   518  2106 I ExplicitHealthCheckController: No more health check requests, unbinding...
+12-30 06:45:00.104  1521  1741 I SP      : Download stopped: dynamic_art:b1f6f47a53f7820be91b9fe247728980, succeeded, size: 557904
+12-30 06:45:00.109   518  2106 I ExplicitHealthCheckController: Explicit health check service is unbound
+12-30 06:45:00.117  1521  1741 I SP      : Scheduling: download stopped, 0 started, 0 paused, 0 scheduled, 4 pending: dynamic_art:305f81355a729e382ea9f374dd286d9f @ {m:b:u:l, bg}, content_cache:e9a5a2de48a4f8b9a658b411bcfb375d @ {m:b:u:l, bg}, content_cache:8722425f4121ffdea802b1066df73991 @ {m:b:u:l, bg}, content_cache:fa1da98da1212aad6fb9a8efaff48148 @ {m:b:u:l, bg}
+12-30 06:45:00.117  1521  1741 I SP      : Download stopped: dynamic_art:305f81355a729e382ea9f374dd286d9f, succeeded, size: 30514
+12-30 06:45:00.123  2253  5220 D DownloadManager: [3] Starting
+12-30 06:45:00.124  1587  1893 I AiAiEcho: Predicting[0]: 
+12-30 06:45:00.124  1587  1893 I AiAiEcho: EchoTargets: 
+12-30 06:45:00.124  1587  1893 I AiAiEcho: Filtered by AiAi flag check: 
+12-30 06:45:00.125  1587  1893 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-30 06:45:00.125  1587  1893 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-30 06:45:00.127   824   824 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-30 06:45:00.146   518   545 W BatteryStatsImpl: Unexpected per uid modem model name ()
+12-30 06:45:00.160   518   552 W system_server: Long monitor contention with owner android.bg (545) at void com.android.server.power.stats.BatteryStatsImpl$Constants.updateConstants()(BatteryStatsImpl.java:15461) waiters=0 in void com.android.server.am.BatteryStatsService.lambda$noteUidProcessState$13(int, int, long, long) for 173ms
+12-30 06:45:00.171   824   824 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-30 06:45:00.171   824   824 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-30 06:45:00.171   824   824 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-30 06:45:00.175  1521  1741 I SP      : Scheduling: download stopped, 0 started, 0 paused, 0 scheduled, 3 pending: content_cache:e9a5a2de48a4f8b9a658b411bcfb375d @ {m:b:u:l, bg}, content_cache:8722425f4121ffdea802b1066df73991 @ {m:b:u:l, bg}, content_cache:fa1da98da1212aad6fb9a8efaff48148 @ {m:b:u:l, bg}
+12-30 06:45:00.192  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_birthdaydoodle_jar__name to integer.
+12-30 06:45:00.192  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_call_jar__name to integer.
+12-30 06:45:00.192  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_canvas_jar__name to integer.
+12-30 06:45:00.192  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_chkpkg_jar__name to integer.
+12-30 06:45:00.192  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-30 06:45:00.192  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_dining_jar__name to integer.
+12-30 06:45:00.192  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_doodle_notifications_jar__name to integer.
+12-30 06:45:00.192  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_imageviewer_jar__name to integer.
+12-30 06:45:00.193  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_ipa_jar__name to integer.
+12-30 06:45:00.193  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_jslocation_jar__name to integer.
+12-30 06:45:00.193  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_localintent_jar__name to integer.
+12-30 06:45:00.193  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_messaging_jar__name to integer.
+12-30 06:45:00.193  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_activity_jar__name to integer.
+12-30 06:45:00.193  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_presenter_jar__name to integer.
+12-30 06:45:00.193  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_nowcontent_jar__name to integer.
+12-30 06:45:00.193  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_recents_activity_jar__name to integer.
+12-30 06:45:00.193  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_save_jar__name to integer.
+12-30 06:45:00.193  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_searchresults_activity_jar__name to integer.
+12-30 06:45:00.193  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_test_jar__name to integer.
+12-30 06:45:00.193  1736  2378 W A       : Can't format flag AndroidGsaVelourJars__velour_weather_jar__name to integer.
+12-30 06:45:00.193  1736  2378 W A       : Can't format flag bindle_flags__bloblobber_blob to integer.
+12-30 06:45:00.193  1736  2378 W A       : Can't format flag bindle_flags__velour_jar to integer.
+12-30 06:45:00.196  1380  4018 W BpBinder: Large outgoing transaction of 323684 bytes, interface descriptor , code 4
+12-30 06:45:00.212  1380  1387 I .gms.persistent: Background young concurrent copying GC freed 280231(11MB) AllocSpace objects, 2(104KB) LOS objects, 25% free, 33MB/44MB, paused 21us,17us total 123.845ms
+12-30 06:45:00.229  1521  1741 I SP      : Download stopped: content_cache:e9a5a2de48a4f8b9a658b411bcfb375d, succeeded, size: 11231
+12-30 06:45:00.239  1736  2341 I A       : Refusing EXCLUSIVE task 24, it is already pending. Try again in 333 seconds.
+12-30 06:45:00.242  1521  1741 I SP      : Scheduling: download stopped, 0 started, 0 paused, 0 scheduled, 2 pending: content_cache:8722425f4121ffdea802b1066df73991 @ {m:b:u:l, bg}, content_cache:fa1da98da1212aad6fb9a8efaff48148 @ {m:b:u:l, bg}
+12-30 06:45:00.242  1521  1741 I SP      : Download stopped: content_cache:8722425f4121ffdea802b1066df73991, succeeded, size: 5017
+12-30 06:45:00.250  1736  2341 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.j.a(Unknown Source:2)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.i.r.run(PG:5)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.h.run(PG:2)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-30 06:45:00.257  1736  2341 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-30 06:45:00.258  1521  1741 I SP      : Scheduling: download stopped, 0 started, 0 paused, 0 scheduled, 1 pending: content_cache:fa1da98da1212aad6fb9a8efaff48148 @ {m:b:u:l, bg}
+12-30 06:45:00.261  1736  2341 I FedAssExpListener: Fed-ass not supported for signed out users.
+12-30 06:45:00.265  1521  1741 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():68 DownloadSlicing#getSlices() : Locale = [en_US]
+12-30 06:45:00.267  1521  1741 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():125 DownloadSlicing#getSlices(): result {slices=[{delight:main_en_840_2022102600_1, m:*:*:*, fg}], last batch=true, sync metadata=false}
+12-30 06:45:00.267  1521  1741 I SP      : Syncing delight (2023020919) with slices: [{main_en_840_2022102600_1, m:*:*:*, fg}], metadata: false
+12-30 06:45:00.269  1736  2341 I FedAssExpListener: Successfully processed experiments changed.
+12-30 06:45:00.272  1521  1741 I SP      : <==== Finishing job {m:b:u:l, bg}, 1159 ms. elapsed since start
+12-30 06:45:00.272  1521  1741 I SP      : Download stopped: content_cache:fa1da98da1212aad6fb9a8efaff48148, succeeded, size: 1065
+12-30 06:45:00.275  4305  4352 I .apps.messaging: Background concurrent copying GC freed 10321(424KB) AllocSpace objects, 209(10MB) LOS objects, 49% free, 10MB/20MB, paused 15us,22us total 121.172ms
+12-30 06:45:00.276  1415  2698 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33
+12-30 06:45:00.277  1736  2341 I A       : NGA enabled in interactor.
+12-30 06:45:00.284  1380  4941 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-30 06:45:00.284   332  5222 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 10087 0}
+12-30 06:45:00.289   332  5224 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-30 06:45:00.290   332  5224 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7f8d76c5c530
+12-30 06:45:00.290   332  5224 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-30 06:45:00.303   332  5223 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-30 06:45:00.304   332  5223 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7f8c66c56f90
+12-30 06:45:00.304   332  5223 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-30 06:45:00.305  2253  5220 D TrafficStats: tagSocket(77) with statsTag=0xffffff01, statsUid=10130
+12-30 06:45:00.311  1736  3295 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-30 06:45:00.346   518   604 D ActivityManager: freezing 3678 com.android.dynsystem:dynsystem
+12-30 06:45:00.350  1415  4864 W Icing   : No valid account for uploading user actions
+12-30 06:45:00.351   518   604 D ActivityManager: freezing 3625 com.android.dynsystem
+12-30 06:45:00.357  1415  2698 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32
+12-30 06:45:00.358   518   604 D ActivityManager: freezing 2245 com.android.localtransport
+12-30 06:45:00.360   518   604 D ActivityManager: freezing 1876 com.android.keychain
