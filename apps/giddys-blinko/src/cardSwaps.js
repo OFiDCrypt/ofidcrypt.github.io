@@ -14,7 +14,8 @@
  * windows here stay the same. Copy numbers are shown in these windows as words, never on the card's face (they live under the peel strip:
  * "NFTs are always under sticker", Madden, Dec 29).
  *
- *   GB.CardSwaps.create({ request, ui, refreshMe, features, altPicked, wait }) -> { start({ card, name }), available() }
+ *   GB.CardSwaps.create({ request, ui, refreshMe, features, altPicked, wait, offline }) -> { start({ card, name }), available(), readCopies(), cachedCopies() }
+ *     offline: GB.OfflineSwaps instance (step 2): used when the phone has no signal
  *     request: engineHost's request(method, path, body); ui: engineHost's domUi (confirm, prompt, swap, waiting, show)
  *     refreshMe(): reloads the account after a swap, so the collection shows the new card; features: GB.GameFeatures
  *     altPicked: what ui.confirm answers for its quieter third choice (engineHost's ALT_PICKED); wait(ms): a pause between looks (tests pass a quick one)
@@ -25,6 +26,7 @@
   const FEATURE = 'card-swaps';
   const LOOK_MS = 2500;          // how often a waiting phone asks the engine how the swap stands
   const LOOK_FOR_MS = 11 * 60000; // longest wait (the engine ends a swap after 10 minutes anyway)
+  const COPIES = 'giddys-blinko-swap-copies';   // this account's copies as last read online, for offline swaps
 
   const WORDS = {
     start: name => ({ title: `Swap ${name}?`, body: 'Swap this card for one of another player\u2019s, face to face. One of you offers a card and shows a code, the other types the code and picks a card to give back.', ok: 'OFFER IT', cancel: 'NOT NOW', alt: { lead: 'HAVE A SWAP CODE?', link: 'ENTER CODE' } }),
@@ -54,7 +56,7 @@
   const pictureOf = side => (GB.CardGifts && GB.CardGifts.pictureOf ? GB.CardGifts.pictureOf({ card: side.card, image: side.image }) : side.image) || null;
   const cardFor = side => ({ name: String(side.name || side.card), imageUrl: pictureOf(side), copy: WORDS.copyLine(side.copy) });
 
-  function create({ request, ui, refreshMe, features, altPicked, wait }) {
+  function create({ request, ui, refreshMe, features, altPicked, wait, offline }) {
     const pause = wait || (ms => new Promise(r => setTimeout(r, ms)));
     const available = () => !!(features && features.on && features.on(FEATURE) === true);
     let busy = false;   // one swap window at a time on this phone
@@ -64,10 +66,17 @@
       return ui.show(w);
     };
 
+    /** This account's copies, read now and kept on the phone for offline swaps (step 2 gives from this list with no signal). */
+    async function readCopies() {
+      const r = await request('GET', '/v1/me/cards/copies?game=blinko');
+      const list = (r.copies || []).map(c => ({ card: c.card, copy: c.copy }));
+      try { globalThis.localStorage.setItem(COPIES, JSON.stringify({ at: Date.now(), copies: list })); } catch (e) { /* private mode */ }
+      return list;
+    }
+    const cachedCopies = () => { try { return (JSON.parse(globalThis.localStorage.getItem(COPIES) || 'null') || {}).copies || []; } catch (e) { return []; } };
     /** This account's copy of the card to give: the newest (highest number), so lower numbers stay with the player. */
     async function copyToGive(card) {
-      const r = await request('GET', '/v1/me/cards/copies?game=blinko');
-      const mine = (r.copies || []).filter(c => c.card === card).sort((a, b) => b.copy - a.copy);
+      const mine = (await readCopies()).filter(c => c.card === card).sort((a, b) => b.copy - a.copy);
       return mine[0] || null;
     }
 
@@ -121,7 +130,11 @@
       if (busy || !available()) return;
       busy = true;
       try {
-        const copy = await copyToGive(card);
+        // No signal: the offline way (src/offlineSwaps.js), with the copies as last read online
+        if (offline && globalThis.navigator && globalThis.navigator.onLine === false) return await offline.start({ card, name });
+        let copy;
+        try { copy = await copyToGive(card); }
+        catch (e) { if (offline && e && e.status === 0) return await offline.start({ card, name }); throw e; }
         if (!copy) return ui.show(WORDS.phoneOnly(name));
         const pick = await ui.confirm(WORDS.start(name));
         const give = { card, copy: copy.copy };
@@ -131,7 +144,7 @@
       finally { busy = false; }
     }
 
-    return { start, available };
+    return { start, available, readCopies, cachedCopies };
   }
 
   GB.CardSwaps = { create, WORDS, FEATURE };

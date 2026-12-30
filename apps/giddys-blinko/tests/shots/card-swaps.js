@@ -39,13 +39,18 @@ const [url, out] = process.argv.slice(2);
       ['4-both-cards', "ui.swap(Object.assign(W.review('Tiffany'), { give: card('laine', 'King Laine', 9), get: card('bahbreh', 'Bahbreh', 2) }))"],
       ['5-waiting-for-yes', "ui.waiting(W.waitYes('Tiffany'))"],
       ['6-swapped', "ui.show(W.done('Bahbreh', 'Tiffany'))"],
+      // step 2, offline: a code the size of a real offer (a public key in it), scanning, and the saved line
+      ['7-offline-first-question', "ui.confirm(O.start('King Laine'))"],
+      ['8-offline-my-code', "const code = GB.OfflineSwaps.pack({ t: 'o', id: 'swo_' + 'A'.repeat(16), until: Date.now() + 259200000, a: { player: 'p_' + 'x'.repeat(24), card: 'laine', copy: 9, name: 'Madden', key: 'M'.repeat(122) } }); ui.qr(Object.assign({}, O.offer, { svg: kcQR(code, { ecl: 'L' }).svg, copyText: code }))"],
+      ['9-offline-scan', "ui.scan(O.scanAnswer)"],
+      ['10-offline-saved', "ui.show(O.saved('Tiffany'))"],
     ];
     for (const [name, code] of steps) {
       await p.evaluate(code => {
         document.querySelectorAll('[role=dialog]').forEach(d => d.remove());
-        const GB = window.GBlinko, ui = GB.EngineHost.domUi(() => null), W = GB.CardSwaps.WORDS;
+        const GB = window.GBlinko, ui = GB.EngineHost.domUi(() => null), W = GB.CardSwaps.WORDS, O = GB.OfflineSwaps.WORDS;
         const card = (id, n, copy) => ({ name: n, imageUrl: GB.CardGifts.pictureOf({ card: id }), copy: W.copyLine(copy) });
-        new Function('ui', 'W', 'card', code)(ui, W, card);
+        new Function('ui', 'W', 'O', 'GB', 'card', code)(ui, W, O, GB, card);
       }, code);
       await p.waitForTimeout(900);
       const fit = await p.evaluate(() => { const d = document.querySelector('[role=dialog] > div'); const r = d && d.getBoundingClientRect(); return r ? { left: Math.round(r.left), right: Math.round(r.right), bottom: Math.round(r.bottom), vw: innerWidth, vh: innerHeight } : null; });
