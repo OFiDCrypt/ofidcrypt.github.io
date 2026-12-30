@@ -19,7 +19,7 @@
 
 - [Giddy's by OFiDCrypt](https://docs.ofidcrypt.com/giddys/overview.md): Giddy's is a toy shop where OFiDCrypt develops its own toys, books and games, each one with a digital gift inside.
 - [Giddy's Shop](https://docs.ofidcrypt.com/giddys/shop.md): Giddy's Magical Gifts and Toys. Kids' toys, books and collectibles, each with a digital gift inside, at shop.giddys.ca.
-- [Giddy's Blinko](https://docs.ofidcrypt.com/giddys/blinko.md): A free tap-and-drop game from Giddy's. Drop balls past spinning bars and spikes, catch 30 and collect the holo cards.
+- [Giddy's Blinko](https://docs.ofidcrypt.com/giddys/blinko.md): A free tap-and-drop game from Giddy's. Drop balls past spinning bars and spikes, catch 30 balls to win and collect the holo cards.
 - [Redeem a digital gift](https://docs.ofidcrypt.com/microeconomies/digital-gifts.md): Claim the digital gift that came with your Giddy's toy or book, or with a cash link someone sent you, and have it sent to your Solana wallet.
 
 ## Tokens

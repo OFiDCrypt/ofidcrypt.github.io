@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- Made by tools/guides.js from the game's own rules (tools/blinko-rules.js). Do not edit by hand: change the game or the script, then run
+     node tools/guides.js. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giddy's Blinko: One-Minute Card</title><style>
+:root { --bg: #fdfbff; --ink: #1d1530; --soft: #5a4f73; --rule: #7b5bd6; --tile: #f1ebff; --tile-edge: #7b5bd6; --accent: #ffd34d; }
+@media (prefers-color-scheme: dark) { :root:not(.light) { --bg: #160e28; --ink: #f4efff; --soft: #b9aed6; --rule: #9b7cf0; --tile: #241843; --tile-edge: #9b7cf0; } }
+:root.dark { --bg: #160e28; --ink: #f4efff; --soft: #b9aed6; --rule: #9b7cf0; --tile: #241843; --tile-edge: #9b7cf0; }
+@page { size: letter; margin: 0.55in 0.6in; }
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0 auto; max-width: 7.3in; padding: 0; color: var(--ink); background: var(--bg);
+  font: 10.5pt/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+h1 { font-size: 20pt; margin: 0; }
+.head { display: flex; align-items: center; gap: 10pt; padding-bottom: 6pt; margin-bottom: 6pt; border-bottom: 3pt solid var(--rule); }
+.head img { width: 0.62in; height: 0.62in; flex: none; }
+h2 { font-size: 13pt; margin: 16pt 0 6pt; padding-bottom: 4pt; border-bottom: 1.5pt solid var(--rule); }
+.sub { color: var(--soft); margin: 0 0 10pt; }
+ol { margin: 0; padding-left: 18pt; } li { margin: 0 0 5pt; }
+ul.habits { margin: 0; padding-left: 16pt; } ul.habits li { margin-bottom: 5pt; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 9pt; margin: 10pt 0; }
+.tile { background: var(--tile); border-top: 3pt solid var(--tile-edge); border-radius: 6pt; padding: 7pt 9pt 9pt; break-inside: avoid; }
+.tile h3 { margin: 0 0 3pt; font-size: 11pt; } .tile p { margin: 0; }
+.big { color: var(--rule); font-weight: 800; }
+.shots { display: flex; justify-content: center; gap: 14pt; margin: 10pt 0 4pt; break-inside: avoid; }
+.shots figure { margin: 0; text-align: center; color: var(--soft); font-size: 8.5pt; }
+.shots img { width: 1.55in; border-radius: 8pt; border: 1pt solid var(--tile-edge); display: block; margin-bottom: 3pt; }
+.foot { display: flex; align-items: center; gap: 6pt; margin-top: 10pt; padding-top: 6pt; border-top: 0.75pt solid var(--soft); color: var(--soft); font-size: 8.5pt; }
+.foot img { width: 0.24in; height: 0.24in; flex: none; }
+.keys { font-size: 9.5pt; margin-top: 6pt; }
+.page-break { break-before: page; }
+</style><script>(function(){var m=new URLSearchParams(location.search).get('mode');if(m==='dark'||m==='light')document.documentElement.classList.add(m);})();</script></head>
+<body>
+<div class="head"><img src="img/blinko-logo.webp" alt="Giddy's Blinko"><h1>Giddy's Blinko: One-Minute Card</h1></div>
+<p class="sub">Every round, in order.</p>
+<div class="tiles">
+  <div class="tile"><h3>1 Pick</h3><p>Swipe on the home screen (or press ← → on a computer) to choose a character, then tap START.</p></div>
+  <div class="tile"><h3>2 Drop</h3><p>Tap the sky at the top to drop a ball. Your character slides along the ground by themselves.</p></div>
+  <div class="tile"><h3>3 Catch 30</h3><p>Catch <b>30 balls</b> to win. It's catches, not points. Balls on the ground still count.</p></div>
+  <div class="tile"><h3>4 Watch out</h3><p>Spikes and the Armoured Bahbreh pop balls. <b>15 popped</b> and the round is over.</p></div>
+  <div class="tile"><h3>5 Crates</h3><p>Hit crates for balls, coins and cards. A good one means 1 fewer to win and 1 more life. A sheep makes it harder.</p></div>
+  <div class="tile"><h3>✓ Streaks</h3><p>Catch balls 1 second apart or less: 2x points from 8 in a row, up to 5x. Win under 60 seconds for a time bonus.</p></div>
+</div>
+<p class="keys"><b>Home screen:</b> your picture (Account) · ? Help · gear Settings · easel Theme store · trophy Leaderboard · CARDS. <b>Ask Giddy:</b> ? › CHAT. <b>Save your progress:</b> your picture › sign in with email › 6-digit code.</p>
+<p class="foot"><img src="img/giddys-logo.webp" alt="Giddy's">Giddy's Blinko v1.1.0 · build 136 · Keep it handy</p>
+</body></html>
