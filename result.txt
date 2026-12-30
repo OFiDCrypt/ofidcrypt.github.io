@@ -1,0 +1,32 @@
+ok before 320: Sign in with email is the first way in
+ok before 320: the code button reads "Use a code from another app"
+FAIL before 320: the code button's label has room inside it (2 line(s), 46 px tall, 5 px clear top and bottom)
+ok before 320: the step's title matches the button
+ok before 320: a refused code says so and stays on the step
+ok before 320: the engine got ["ABC123","GOOD12"]
+ok before 320: a good code goes back to the account, which shows the Linked: line
+ok before 320: no script errors
+ok before 412: Sign in with email is the first way in
+ok before 412: the code button reads "Use a code from another app"
+ok before 412: the code button's label has room inside it (1 line(s), 46 px tall, 13 px clear top and bottom)
+ok before 412: the step's title matches the button
+ok before 412: a refused code says so and stays on the step
+ok before 412: the engine got ["ABC123","GOOD12"]
+ok before 412: a good code goes back to the account, which shows the Linked: line
+ok before 412: no script errors
+ok after 320: Sign in with email is the first way in
+ok after 320: the code button reads "Link with a code from another app"
+ok after 320: the code button's label has room inside it (2 line(s), 62 px tall, 12 px clear top and bottom)
+ok after 320: the step's title matches the button
+ok after 320: a refused code says so and stays on the step
+ok after 320: the engine got ["ABC123","GOOD12"]
+ok after 320: a good code goes back to the account, which shows the Linked: line
+ok after 320: no script errors
+ok after 412: Sign in with email is the first way in
+ok after 412: the code button reads "Link with a code from another app"
+ok after 412: the code button's label has room inside it (2 line(s), 62 px tall, 12 px clear top and bottom)
+ok after 412: the step's title matches the button
+ok after 412: a refused code says so and stays on the step
+ok after 412: the engine got ["ABC123","GOOD12"]
+ok after 412: a good code goes back to the account, which shows the Linked: line
+ok after 412: no script errors
