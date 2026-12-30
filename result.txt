@@ -1,0 +1,7 @@
+ok   legacy 320px: {"row":true,"cw":287.55,"btnW":125.775,"room":94.275,"one":69,"five":78,"over":[]}
+ok   legacy 360px: {"row":true,"cw":290.8,"btnW":129.4,"room":101.4,"one":61,"five":70,"over":[]}
+ok   legacy 412px: {"row":true,"cw":294.08155339805825,"btnW":133.06019417475727,"room":108.59417475728154,"one":53,"five":61,"over":[]}
+ok   liquidity 320px: {"row":true,"cw":287.55,"btnW":125.775,"room":94.275,"one":69,"five":78,"over":[]}
+ok   liquidity 360px: {"row":true,"cw":290.8,"btnW":129.4,"room":101.4,"one":61,"five":70,"over":[]}
+ok   liquidity 412px: {"row":true,"cw":294.08155339805825,"btnW":133.06019417475727,"room":108.59417475728154,"one":53,"five":61,"over":[]}
+bad 0
