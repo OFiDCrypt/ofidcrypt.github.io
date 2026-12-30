@@ -675,3 +675,12 @@ Tokin (Dec 28, main channel): "Pass on the app fixes". His wife's email sign-in 
 - **Too many sign-ins:** a 429 from the engine or the account service now says "Too many sign-ins from this network. Try again in a few minutes." (`signInTrouble`), not "No connection" or "The points server did not answer". The automatic sign-in at the start of a visit and when the phone comes back online rests until the engine's wait is over (at least a minute, 5 minutes when it gives none).
 - **Signed in:** an account that already has its email (`/v1/me` apps with provider `account`) shows SIGNED IN, greyed out, where SAVE YOUR PROGRESS was (`profile.emailSignedIn`); a tap does nothing.
 - Tests: the four "sign-in fixes" tests in `tests/engineHost.test.js`.
+
+## Card collection: taps only on a real tap, cards wave in (side branch, build number set when it goes live)
+
+Tokin (Dec 30): a swipe must not fire a card's or a locked card's reaction first, and "animate the cards in quickly like a wave, left to right top row then bottom row like from elevated placed down".
+
+- **The cause:** a card counted a tap from where the finger lifted, and only if it had seen the touch start. A swipe that started on one card and lifted over another fired the second card's tap (a locked card shook) before the page turned.
+- **Tap guard** (`src/liquidity/gestures.js`, shared, app-agnostic `LiquidityGestures.tap`): a tap is the same finger, down and up on the same card, never further than 10 px on the way (every move counts, over the card or not; `gameScene.onPointerMove` passes them on). A page turn or a press-and-hold cancels it.
+- **Wave** (`src/liquidity/wave.js`, shared `LiquidityWave`): each page's cards, with their words and badges, come in top row left to right then the next row, each settling down from slightly raised and larger (40 ms apart, 220 ms each), and leave the same way, quicker, before the next page comes in. Off with Motion effects off, the phone's reduce motion, Lite mode, or `CONFIG.cardBook.wave = false`. The cards themselves are unchanged.
+- Tests: `tests/bookWave.test.js`.

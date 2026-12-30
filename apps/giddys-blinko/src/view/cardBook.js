@@ -58,7 +58,24 @@
       this.strips = [];   // the light passes on the small cards' holographic panels
       this.page = 0;
       this.swipe = new GB.Swipe();
+      // A card reacts only to a real tap (shared src/liquidity/gestures.js): the same finger, down and up on that card, never further than
+      // TAP_PX on the way. A swipe that lifts over another card, or slides out and back, turns the page and nothing else (Tokin, Dec 30).
+      this.tapGuard = globalThis.LiquidityGestures ? globalThis.LiquidityGestures.tap({ slop: TAP_PX * (GB.RES || 1) }) : null;
+      this.tiles = [];      // this page's cards, each with its words and badges, in reading order (the wave moves them together)
+      this.leaving = false; // the page's cards are waving out before the next page comes in
     }
+
+    /** The cards' pages come in and leave as a quick wave (shared src/liquidity/wave.js), except with motion effects off or in Lite mode. */
+    waveOn() {
+      const s = this.scene;
+      if (!globalThis.LiquidityWave || !s || !s.tweens) return false;
+      if (GB.Motion && !GB.Motion.on(s)) return false;
+      if (s.settings && s.settings.liteMode) return false;
+      return !(GB.CONFIG.cardBook && GB.CONFIG.cardBook.wave === false);
+    }
+
+    /** The scene forwards every finger move while the collection is open, so a card's tap knows how far the finger went, over it or not. */
+    pointerMove(pointer) { if (this.tapGuard && pointer) this.tapGuard.move(pointer.x, pointer.y, pointer.id); }
 
     /** The scene forwards touches while the collection is open: a sideways swipe anywhere turns the page (not while a card is open large). x in game units. */
     swipeStart(x) {
@@ -70,16 +87,20 @@
       if (!this.swipeOk) return;
       this.swipeOk = false;
       const dir = this.swipe.end(x);
+      if (dir && this.tapGuard) this.tapGuard.cancel();
       if (dir && this.isOpen && !this.viewer) this.turn(dir);
     }
 
     /** Next (dir 1) or previous (dir -1) collection, wrapping round. */
     turn(dir) {
       const n = this.pages.length;
-      if (n < 2) return;
+      if (n < 2 || this.leaving) return;
       if (this.scene.sfx && this.scene.sfx.swipe) this.scene.sfx.swipe();
       this.page = (this.page + dir + n) % n;
-      this.show(this.theme, this.owned, this.unseen);
+      const next = () => { this.leaving = false; if (this.isOpen) this.show(this.theme, this.owned, this.unseen); };
+      if (!this.waveOn() || !this.tiles.length) { next(); return; }
+      this.leaving = true;   // the cards wave out in the same order they came in, then the next page waves in
+      globalThis.LiquidityWave.phaser(this.scene, this.tiles, { dir: 'out', cols: COLS, done: next });
     }
 
     /**
@@ -89,12 +110,15 @@
     onTap(obj, fn, onHold = null) {
       const far = (p, s) => s && p && Math.hypot(p.x - s.x, p.y - s.y) > TAP_PX * (GB.RES || 1);
       const stopHold = () => { if (obj.holdClock) { obj.holdClock.remove(false); obj.holdClock = null; } };
+      const guard = this.tapGuard;
       obj.on('pointerdown', p => {
         obj.tapFrom = p ? { x: p.x, y: p.y } : null; obj.held = false; stopHold();
+        if (guard && p) guard.down(p.x, p.y, p.id, obj);
         if (onHold && this.scene.time) obj.holdClock = this.scene.time.delayedCall(HOLD_MS, () => {
           obj.holdClock = null;
           if (!obj.tapFrom) return;
           obj.held = true; obj.tapFrom = null;
+          if (guard) guard.cancel();
           if (this.scene.sfx && this.scene.sfx.tap) this.scene.sfx.tap();
           this.scene.tweens.add({ targets: obj, scaleX: obj.scaleX * 0.94, scaleY: obj.scaleY * 0.94, duration: 90, yoyo: true });
           onHold();
@@ -106,7 +130,9 @@
         stopHold();
         const s = obj.tapFrom; obj.tapFrom = null;
         if (obj.held) { obj.held = false; return; }
-        if (far(p, s)) return;
+        if (this.leaving) return;
+        if (guard) { if (!guard.up(p ? p.x : NaN, p ? p.y : NaN, p ? p.id : null, obj)) return; }   // only a real tap on this card
+        else if (!s || far(p, s)) return;
         fn();
       });
     }
@@ -136,6 +162,8 @@
       this.unseen = unseen;
       this.closeDetail();
       this.releaseStrips();
+      if (this.scene.tweens && this.tiles.length) this.tiles.forEach(g => g.forEach(o => this.scene.tweens.killTweensOf(o)));
+      this.tiles = [];
       this.layer.removeAll(true);
 
       const have = kinds.filter(k => owned[k.id] > 0).length;
@@ -196,11 +224,12 @@
         foundText = this.text(x, top + CH + L.labels.tag, tag.text, { fontSize: '12px', fontStyle: tag.bold ? 'bold' : 'normal', color: tag.color });
         [nameText, foundText].forEach(t => this.fitTo(t, colW - 6));   // never wider than its column, so neighbours' words never run together
         parts.push(nameText, foundText);
+        this.tiles[i] = [card, nameText, foundText];
       });
 
       kinds.forEach((kind, i) => {
         const n = Math.min(unseen[kind.id] || 0, owned[kind.id] || 0);
-        if (n > 0) { const { x, top } = at(i); parts.push(...this.badge(kind.id, x, top - 6, n, n >= owned[kind.id])); }
+        if (n > 0) { const { x, top } = at(i), b = this.badge(kind.id, x, top - 6, n, n >= owned[kind.id]); parts.push(...b); this.tiles[i].push(...b); }
       });
 
       const back = new GB.Button(this.scene, { x: width / 2, y: L.back, label: 'BACK', variant: 'primary', tint: theme.colors.menuButton, onClick: () => this.hide() });
@@ -213,6 +242,7 @@
       kinds.forEach((kind, i) => { const t = tiles[kind.id]; if (t) this.strips.push(GB.HoloStrip.attach(this.scene, t, this.layer, { phase: (n++ * 0.37) % 1, panel: GB.HoloStrip.panel(kind) })); });
       this.layer.setY(GB.View.shift()).setVisible(true);
       this.isOpen = true;
+      if (this.waveOn()) globalThis.LiquidityWave.phaser(this.scene, this.tiles, { dir: 'in', cols: COLS });   // top row left to right, then the next, each settling down into place
       if (late.length) this.lateFaces(pg, late);
       if (look && !GB.CardBookLook.ready(this.scene)) this.lateLook(pg);
       // the next swipe's pictures are ready before it, either way round (the boost page is one swipe back from the first page)
