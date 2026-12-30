@@ -1,0 +1,34 @@
+320 shop.html {"names":["wallet","cartbtn","bell"],"right":316,"width":320,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 320 shop.html: header fits, bell shown
+ok 320 shop.html: bell count 1
+ok 320 shop.html: list opens, page locked, count cleared {"open":true,"locked":true,"rows":1,"count":"","badge":"Spin ready"}
+320 points.html {"names":["wallet","cart","bell"],"right":316,"width":320,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 320 points.html: header fits, bell shown
+ok 320 points.html: bell count 1
+320 wallet.html {"names":["acct-wrap","cart","bell"],"right":316,"width":320,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 320 wallet.html: header fits, bell shown
+ok 320 wallet.html: bell count 1
+360 shop.html {"names":["wallet","cartbtn","bell"],"right":342,"width":360,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 360 shop.html: header fits, bell shown
+ok 360 shop.html: bell count 1
+ok 360 shop.html: list opens, page locked, count cleared {"open":true,"locked":true,"rows":1,"count":"","badge":"Spin ready"}
+360 points.html {"names":["wallet","cart","bell"],"right":342,"width":360,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 360 points.html: header fits, bell shown
+ok 360 points.html: bell count 1
+ok 360 points.html: list opens, page locked, count cleared {"open":true,"locked":true,"rows":1,"count":"","badge":"Spin ready"}
+360 wallet.html {"names":["acct-wrap","cart","bell"],"right":342,"width":360,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 360 wallet.html: header fits, bell shown
+ok 360 wallet.html: bell count 1
+ok 360 wallet.html: list opens, page locked, count cleared {"open":true,"locked":true,"rows":1,"count":"","badge":"Spin ready"}
+412 shop.html {"names":["wallet","cartbtn","bell"],"right":394,"width":412,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 412 shop.html: header fits, bell shown
+ok 412 shop.html: bell count 1
+ok 412 shop.html: list opens, page locked, count cleared {"open":true,"locked":true,"rows":1,"count":"","badge":"Spin ready"}
+412 points.html {"names":["wallet","cart","bell"],"right":394,"width":412,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 412 points.html: header fits, bell shown
+ok 412 points.html: bell count 1
+412 wallet.html {"names":["acct-wrap","cart","bell"],"right":394,"width":412,"overlap":false,"oneRow":true,"brandOverlap":false,"small":[],"bell":"1","label":"Notifications, 1 new"}
+ok 412 wallet.html: header fits, bell shown
+ok 412 wallet.html: bell count 1
+ok 360 done: nothing counted
+ok 360 done: countdown badge
