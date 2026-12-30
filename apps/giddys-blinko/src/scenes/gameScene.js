@@ -138,14 +138,18 @@
         onSettings: () => this.openHomeAction('settings'),
         onHelp: () => this.openHomeAction('help'),
         onThemes: () => this.openHomeAction('themes'),
+        onBuilder: this.builderLink() ? () => this.openBuilder() : null,   // the crane under the trophy (web only)
         onSyncInfo: note => this.openSyncInfo(note),
       });
+      this.watchBuilder();
       this.bridge.onProfileChanged = profile => {   // sign-in, link, payout, delete, a round sent or confirmed, offline
+        if (GB.GameFeatures) GB.GameFeatures.refresh();   // a sign-in can change which switches are on (testers)
         if (this.menu && this.menu.topBar && this.menu.topBar.setProfile) this.menu.topBar.setProfile(profile);
         if (this.account && this.account.isOpen) this.account.render();
         if (this.settingsScreen && this.settingsScreen.isOpen) this.settingsScreen.render();   // the account line
         if (this.state === STATE.MENU && this.menu) { const h = this.paintHomeStats(); this.menu.setBest(h.bestTime, h.bestScore); this.paintCardCount(); }   // the account's cards may have arrived
       };
+      this.bridge.onSeriesChanged = () => { const b = this.cardBook; if (b && b.isOpen && !b.viewer) b.show(this.theme, b.owned, b.unseen); };   // a card series went live (or back): an open collection redraws
       this.bridge.onSyncingChanged = () => this.paintCardCount();   // the account's numbers started or finished loading: spinner or count
       this.bridge.onCharactersChanged = () => { if (this.menu && this.menu.refreshText) this.menu.refreshText(); };   // the host unlocked (or locked) a character while the game is open
       // An unlock the player asked for has come through: it plays where they are looking (the theme store, the profile drawer or the home portrait), GB.UnlockFx.
@@ -189,7 +193,7 @@
       if (this.backdrop) this.backdrop.fitSky();   // a different screen shape means a different tap-area height
       const lift = GB.View.shift();   // screens built for the 640-high playfield sit in the middle of a taller picture
       if (this.menu && this.menu.fit) this.menu.fit();
-      if (this.cardBook && this.cardBook.layer && this.cardBook.layer.setY) this.cardBook.layer.setY(lift);
+      if (this.cardBook && this.cardBook.fit) this.cardBook.fit(); else if (this.cardBook && this.cardBook.layer && this.cardBook.layer.setY) this.cardBook.layer.setY(lift);   // the collection is laid out for the screen's shape (view/cardBookLook.js)
       if (this.drawers) this.drawers.relayout();   // the drawers cover the whole height of this screen
     }
 
@@ -270,6 +274,7 @@
      */
     openCards() {
       const show = () => this.cardBook.show(this.theme, this.bridge.getCards(), this.bridge.takeUnseenCards());
+      if (GB.CardBookLook) GB.CardBookLook.load(this);   // the Giddy's Cards space picture and logo, on their way while the door opens
       if (!GB.Motion.on(this) || !(this.renderer && this.renderer.snapshot)) { show(); this.menu.hide(); return; }
       this.cardsOpening = true;
       this.menu.cardsButtonUi.lock();   // the knob has clicked: it stays at the right end while the door opens, and is still there when it closes
@@ -295,6 +300,32 @@
       if (this.state !== STATE.MENU || this.overlayOpen) return;
       if (name !== 'settings' && name !== 'help' && name !== 'themes' && this.bridge.action(name)) return;
       this.openDrawerScreen(name);
+    }
+
+    // ---- the world builder button (Dec 29, Madden: "make sure the build preview button is there as well ... enable that for testers cause we
+    // have the switch already"). The admin panel's 'builder' switch (src/gameFeatures.js) lights it; it opens builder/ in a new tab. ----
+
+    /**
+     * Where the builder opens: builder/ beside the game on the web; in the store apps the website's builder (CONFIG.builder.appUrl) in the phone's
+     * browser, since the app doesn't carry builder/ (Madden, Dec 29: "The builder and Plinko can also go in the app"). Null: no button.
+     */
+    builderLink() {
+      const C = globalThis.Capacitor, app = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()), b = GB.CONFIG.builder || {};
+      if (!b.enabled || typeof globalThis.open !== 'function') return null;
+      return app ? (b.appUrl || null) : 'builder/';
+    }
+
+    /** Light the crane button when the switch is on for this player, grey when it is off (or not read yet), and again whenever it changes. */
+    watchBuilder() {
+      const paint = () => { if (this.menu && this.menu.topBar) this.menu.topBar.setBuilder(!!(GB.GameFeatures && GB.GameFeatures.on('builder'))); };
+      paint();
+      if (GB.GameFeatures) GB.GameFeatures.onChange(paint);
+    }
+
+    openBuilder() {
+      if (this.state !== STATE.MENU || this.overlayOpen) return;
+      if (GB.GameFeatures && GB.GameFeatures.on('builder')) { globalThis.open(this.builderLink(), '_blank', 'noopener'); return; }
+      this.notice.show(this.theme, { title: 'World builder', icon: 'ui/icon-crane', headline: 'Testers only', message: 'The world builder is switched on for testers for now.' });
     }
 
     /** Open one of the game's own screens in its drawer: settings on the right, everything else on the left. `slide` false = wait at the edge for a finger to pull it. */
@@ -344,8 +375,8 @@
       if (gain) this.menu.flashCards(gain);
       if (this.plinkoPending) {   // the Plinko bonus this game won (src/plinkoBonus.js): opens once the home screen is up
         this.plinkoPending = false;
-        const s = this.roundSeed;
-        if (this.time && this.time.delayedCall) this.time.delayedCall(600, () => GB.PlinkoBonus.show({ seed: s }));
+        const s = this.roundSeed, roundId = this.plinkoRoundId;
+        if (this.time && this.time.delayedCall) this.time.delayedCall(600, () => GB.PlinkoBonus.show({ seed: s, roundId }));
       }
       if (this.liteSuggestPending && this.time && this.time.delayedCall) this.time.delayedCall(700, () => this.showLiteSuggestion());
       this.runHomeQueue();
@@ -475,7 +506,8 @@
       const result = this.buildResult(won);
       this.bridge.addResult({ points: w.points(), elapsed: w.elapsed, won, bestStreak: w.bestStreak, themeId: this.theme.id, at: Date.now() });
       if (this.bridge.addRecord) this.bridge.addRecord({ won, bestStreak: w.bestStreak });
-      this.plinkoPending = !!(GB.PlinkoBonus && GB.PlinkoBonus.roll(this.roundSeed));   // build 119: a Plinko bonus round opens over the home screen
+      this.plinkoRoundId = this.bridge.practice ? null : this.bridge.roundId;   // the engine's round: its Plinko prizes can count (testers, plinko-every-round)
+      this.plinkoPending = !!(GB.PlinkoBonus && GB.PlinkoBonus.roll(this.roundSeed, { roundId: this.plinkoRoundId }));   // build 119: a Plinko bonus round opens over the home screen
       if (this.bridge.addLifetime) this.bridge.addLifetime({ balls: w.caught, coins: w.coinsByKind });
       const claim = GB.CardClaim.build(w.summary(), this.bridge.account || 'guest');   // placeholder for the server: handed to the host, nothing is sent
       if (claim) this.bridge.emit('card_claim', w.tick, claim);

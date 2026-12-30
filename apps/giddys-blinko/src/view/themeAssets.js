@@ -79,17 +79,26 @@
      * Load pictures on demand ([{ key, path, sheet? }]) and call done(ok) once all are here (right away when they already are). Shared by every
      * picture that loads after start: a character's heavy pictures, the full-size card fronts (GB.CardArt).
      */
-    fetch(scene, items, done) {
+    fetch(scene, items, done, tries = 0) {
       const missing = (items || []).filter(h => !(scene.textures && scene.textures.exists(h.key)));
       if (!missing.length) { if (done) done(true); return; }
       if (!scene.load || !scene.load.once) { if (done) done(false); return; }
+      // The loader is already busy (another fetch, e.g. the card book warming the next page): wait for it to finish, then ask again. Phaser
+      // takes files added while it is finishing a load but may never load them (it clears its list as it completes), which left the boost
+      // cards as blank boxes on an iPhone (Madden, Dec 29); asking again once it is idle always loads them.
+      if (typeof scene.load.isLoading === 'function' && scene.load.isLoading()) {
+        scene.load.once('complete', () => ThemeAssets.fetch(scene, items, done, tries));
+        return;
+      }
       let failed = false;
       const fail = () => { failed = true; };
       if (scene.load.on) scene.load.on('loaderror', fail);
       missing.forEach(h => { if (h.sheet) scene.load.spritesheet(h.key, h.path, h.sheet); else scene.load.image(h.key, h.path); });
       scene.load.once('complete', () => {
         if (scene.load.off) scene.load.off('loaderror', fail);
-        if (done) done(!failed && missing.every(h => scene.textures.exists(h.key)));
+        const left = missing.filter(h => !scene.textures.exists(h.key));
+        if (left.length && !failed && tries < 2) { ThemeAssets.fetch(scene, left, done, tries + 1); return; }   // still missing with no error: once more
+        if (done) done(!failed && !left.length);
       });
       scene.load.start();
     },
@@ -119,8 +128,10 @@
       const list = (objects || []).filter(o => o && o.setAlpha);
       const end = () => { if (done) done(); };
       if (!list.length) { end(); return; }
-      const to = list.map(o => (o.alpha === undefined ? 1 : o.alpha));
-      if (!GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { if (!inward) list.forEach(o => o.setAlpha(0)); end(); return; }
+      // Fading in, a picture made at alpha 0 (as the card book's late faces were) ends fully shown: its own alpha would be 0, so it stayed
+      // invisible and the cards read as blank boxes (the boost cards on an iPhone, Madden Dec 29).
+      const to = list.map(o => (o.alpha === undefined || (inward && !(o.alpha > 0)) ? 1 : o.alpha));
+      if (!GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { list.forEach((o, i) => o.setAlpha(inward ? to[i] : 0)); end(); return; }
       const ease = (GB.Drawer && GB.Drawer.ease) || (v => v), run = { t: 0 };
       const at = v => list.forEach((o, i) => { if (o.scene !== null) o.setAlpha(to[i] * (inward ? v : 1 - v)); });
       at(0);

@@ -60,9 +60,12 @@
        (liquidity/drag-scroll.js, the same row as the card backs and the Cards page Originals): about two cards at a time on phones, four on desktop. */
     .emotes { margin-top: 34px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); padding: 18px 14px 12px; display: grid; gap: 8px; }
     .emotes h3 { font-size: 20px; }
+    .emotes-intro { display: grid; gap: 8px; }   /* plate, title, first sentence: above the pack */
+    .emotes-intro .badge + h3 { margin-top: 4px; }   /* room for the plate's raised edge and shadow before the title */
     .emotes-copy { display: grid; gap: 8px; align-content: center; }
-    .emotes-copy p { color: var(--ink-soft); max-width: 620px; }
+    .emotes-intro p, .emotes-copy p { color: var(--ink-soft); max-width: 620px; }
     .emotes-head { display: grid; gap: 18px; }
+    .emotes-intro + .emotes-head { margin-top: 16px; }   /* the card peeks 8 px up out of the pack and glows: keep it clear of the first sentence */
     /* The Series 1 pack. --w sets its size; the card stands up out of the pack's open top. */
     .s1-pack { --w: 168px; --rx: 0deg; --ry: 0deg; justify-self: center; width: var(--w); padding-top: calc(var(--w) * 0.62); perspective: 700px; }
     .s1-tilt { position: relative; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); animation: s1-sway 7s ease-in-out infinite; }
@@ -285,6 +288,13 @@
         </div>
         <!-- Coming soon: Series 1 Bouncy emote cards, a first look at 8 of the 100. What they do in the game isn't shown yet. -->
         <div class="emotes reveal" id="emotes">
+          <!-- Top of the module: the Coming soon plate, the title and the first sentence, above the pack picture (Madden, Dec 29).
+               The rest of the words sit beside the pack on wider screens and under it on phones (.emotes-copy). -->
+          <div class="emotes-intro">
+            <span class="badge badge-soon">Coming soon</span>
+            <h3>Series 1 Bouncy emote cards</h3>
+            <p>A first look at 8 of the 100 cards in Series 1, all First Edition.</p>
+          </div>
           <div class="emotes-head">
             <!-- The Series 1 pack: a silver foil pack drawn in CSS with one card peeking out the top. It tilts with the mouse
                  (or sways by itself), and a light sweeps across the foil like the card reveal. Decoration only. -->
@@ -302,9 +312,7 @@
               </div>
             </div>
             <div class="emotes-copy">
-              <span class="badge badge-soon">Coming soon</span>
-              <h3>Series 1 Bouncy emote cards</h3>
-              <p>A first look at 8 of the 100 cards in Series 1, all First Edition. Boosts and gameplay modifiers are coming too, and we&rsquo;ll share what they do closer to launch.</p>
+              <p>Boosts and gameplay modifiers are coming too, and we&rsquo;ll share what they do closer to launch.</p>
             </div>
           </div>
           <div class="emote-row" data-drag-row data-dots data-edge-fade tabindex="0" aria-label="Series 1 Bouncy emote cards, 8 of 100">
@@ -496,9 +504,8 @@
     </div>
   </footer>
 
-  <div class="play-bar">
-    <a class="btn btn-primary btn-lg" href="https://blinko.giddys.ca/">Play Blinko</a>
-  </div>
+  <!-- No pinned Play Blinko bar on the website (Madden, Dec 29: the page already has Play Blinko buttons; the pinned bar is the
+       shop app's Blinko tab only, native/blinko.html) -->
 
   <script src="/liquidity/core.js?v=2026-12-27c"></script>
   <script src="/liquidity/drag-scroll.js?v=2026-12-29a"></script>

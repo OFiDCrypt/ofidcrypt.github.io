@@ -10,11 +10,13 @@
 // One list for every page. Mints and decimals as used on the site; check a new token's
 // decimals before adding it, because a wrong value swaps the wrong amount. logo is the coin picture the swap sheet shows;
 // logoShape 'case' marks a picture that isn't a round coin (the sheet fades it in place of a coin spin).
+// coin: a round coin for a token whose logo is a case, for the swap sheet's leaning From and To tiles, where no square fits
+// (Madden, Dec 29: "No square logo will look good in that meaning shape"); the case picture stays everywhere else.
 // The coins live together in brands/ofidcrypt/media/, which every build carries whole (the website and the Giddy's Shop app's
 // copy of it), so a token picked in a sheet always finds its picture (Dec 27, 2026: in the app only eXPB, GIDDY and CADG did).
 const OFID_TOKENS = {
-    SOL:   { mint: 'So11111111111111111111111111111111111111112', decimals: 9, logo: '/brands/ofidcrypt/media/sol-case.webp', logoShape: 'case' },
-    USDC:  { mint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', decimals: 6, logo: '/brands/ofidcrypt/media/usdc-case.webp', logoShape: 'case' },
+    SOL:   { mint: 'So11111111111111111111111111111111111111112', decimals: 9, logo: '/brands/ofidcrypt/media/sol-case.webp', logoShape: 'case', coin: '/brands/ofidcrypt/media/solana-rnd-300.webp' },
+    USDC:  { mint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', decimals: 6, logo: '/brands/ofidcrypt/media/usdc-case.webp', logoShape: 'case', coin: '/brands/ofidcrypt/media/usdc-rnd-300.webp' },
     EXPB:  { mint: 'GsKuLQsKCEnfQxuk4icTEQjc11Av8WiqW31CxZqZpump', decimals: 6, logo: '/brands/ofidcrypt/media/token-expb.webp' },
     GIDDY: { mint: '8kQzvMELBQGSiFmrXqLuDSpYVLKkNoXE4bUQCC14wj3Z', decimals: 6, logo: '/brands/ofidcrypt/media/token-giddy.webp' },
     CADG:  { mint: 'CADGKVBTfVqcTaTAFko4P6Vd5ZMMr7tXYs5Sn1GyLoyu', decimals: 6, logo: '/brands/ofidcrypt/media/token-cadg.webp' }, // decimals from cadg.json

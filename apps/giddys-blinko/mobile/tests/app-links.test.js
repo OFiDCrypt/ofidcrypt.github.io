@@ -27,7 +27,7 @@ function load(launchUrl) {
   const ctx = vm.createContext(Object.assign(win, { URL, Promise, Set, decodeURIComponent }));
   vm.runInContext(read(path.join(game, 'src', 'core', 'linkHash.js')), ctx);
   const LH = ctx.GBlinko.LinkHash;
-  LH.onSignIn(c => offered.push(['signin', c]));
+  LH.onSignIn((c, sent) => offered.push(sent && (sent.from || sent.acct) ? ['signin', c, sent.from, sent.acct] : ['signin', c]));
   LH.onToken(t => offered.push(['link', t]));
   vm.runInContext(read(path.join(mobile, 'native', 'app-links.js')), ctx);
   return { ctx, offered, open: url => listeners.appUrlOpen({ url }) };
@@ -38,6 +38,13 @@ test('the address that started the app hands its sign-in code to the game, once'
   const a = load('https://blinko.giddys.ca/#signin=' + CODE);
   await tick(); a.open('https://blinko.giddys.ca/#signin=' + CODE); await tick();
   assert.deepEqual(a.offered, [['signin', CODE]]);
+});
+
+test('Giddy\'s Shop\'s Play Blinko: the code comes with who sent it and its account; broken hints are dropped', async () => {
+  const a = load(null);
+  a.open('https://blinko.giddys.ca/#signin=' + CODE + '&from=giddys-shop&acct=pl_42'); await tick();
+  a.open('https://blinko.giddys.ca/#signin=ZZ99ZZ&from=Not%20An%20App&acct=%3Cx%3E'); await tick();
+  assert.deepEqual(a.offered, [['signin', CODE, 'giddys-shop', 'pl_42'], ['signin', 'ZZ99ZZ']]);
 });
 
 test('a link opened while the app runs hands over its link token', async () => {

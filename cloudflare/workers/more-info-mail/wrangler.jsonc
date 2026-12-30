@@ -1,0 +1,15 @@
+// Worker "more-info-mail" (see index.js). Deploy only after Madden's yes, once ofidcrypt.com is set up for Email Sending
+// and me@ofidcrypt.com is a verified destination address:  npx wrangler deploy -c cloudflare/workers/more-info-mail/wrangler.jsonc
+// Then add the Pages service binding MORE_INFO_MAIL -> more-info-mail on project giddys-ofidcrypt.
+{
+  "name": "more-info-mail",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "send_email": [
+    { "name": "MAIL", "destination_address": "me@ofidcrypt.com" }
+  ],
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "1029", "simple": { "limit": 3, "period": 60 } }
+  ]
+}

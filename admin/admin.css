@@ -279,3 +279,5 @@
    gets room above it, and a label row keeps its input on the same line where it fits. */
 .admin-tabpanel .admin-card > .btn { margin-top: 14px; }
 .admin-tabpanel .admin-card > .admin-row + .admin-row { margin-top: 8px; }
+/* Series and feature rows always stack the switch under the name, so every row lines up the same at any width (Dec 29). */
+#series .admin-series-row, #features .admin-series-row { flex-direction: column; align-items: flex-start; }

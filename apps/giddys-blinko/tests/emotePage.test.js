@@ -9,9 +9,11 @@ const { GB } = require('./helpers');
 const E = GB.CONFIG.card.emotes;
 
 test('all 100 Series 1 cards are in the book, six to a page in number order, then the boost page last', () => {
-  const pages = GB.cardPages({}), looks = pages.filter(p => p.looksOnly);
+  const pages = GB.cardPages({}), looks = pages.filter(p => p.looksOnly || p.comingSoon);
   assert.equal(looks.length, 18);
   const emotes = looks.filter(p => p.id === 'bouncy');
+  assert.deepEqual(emotes.map(p => !!p.looksOnly), [true, ...Array(16).fill(false)], 'before launch only the first page is face up (Madden, Dec 29)');
+  assert.ok(emotes.slice(1).every(p => p.comingSoon), 'the rest are placeholders, marked Coming soon');
   assert.equal(emotes.length, 17); assert.equal(emotes[16].kinds.length, 4);
   assert.deepEqual(emotes.flatMap(p => p.kinds.map(k => k.num)), Array.from({ length: 100 }, (_, i) => i + 1));
   assert.equal(pages[pages.length - 1].id, 'boosts');
@@ -85,7 +87,7 @@ test('preview cards start face up: a tile still loading shows a blank face edged
   assert.equal(face.stroke.color, parseInt(E.colors.legendary.slice(1), 16));
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'view', 'cardBook.js'), 'utf8');
   assert.match(src, /looks && !ready \? GB\.EmotePage\.blankFace/, 'the book uses the blank face while a looks-only picture loads');
-  assert.match(src, /GB\.EmotePage\.warm\(this\.scene, \[this\.pages\[this\.page - 1\], this\.pages\[this\.page \+ 1\]\]\)/, 'the pages either side are fetched ahead');
+  assert.match(src, /GB\.EmotePage\.warm\(this\.scene, \[side\(-1\), side\(1\)\]\)/, 'the pages either side (wrapping round) are fetched ahead');
 });
 
 test('warm fetches only the looks-only pictures that are missing, and nothing for other pages', () => {
@@ -107,8 +109,37 @@ test('live: the emote pages show like any collection, each card not found yet; p
   E.live = true;
   try {
     const em = GB.cardPages({}).filter(p => p.id === 'bouncy');
-    assert.equal(em.length, 17); assert.ok(em.every(p => !p.looksOnly), 'ordinary pages');
+    assert.equal(em.length, 17); assert.ok(em.every(p => !p.looksOnly && !p.comingSoon), 'ordinary pages');
     assert.ok(GB.cardPages({}).find(p => p.boosts).looksOnly, 'the boost page stays a preview');
   } finally { E.live = false; }
-  assert.ok(GB.cardPages({}).filter(p => p.id === 'bouncy').every(p => p.looksOnly));
+  const back = GB.cardPages({}).filter(p => p.id === 'bouncy');
+  assert.ok(back[0].looksOnly && back.slice(1).every(p => p.comingSoon));
+});
+
+test('the admin panel\'s one switch decides (points engine GET /v1/series), under the new id or the old one; the config only until it answers', () => {
+  const pages = () => GB.cardPages({}).filter(p => p.id === 'bouncy');
+  try {
+    GB.EmotePage.setSeries({ 'bouncy-s1': 'live' });
+    assert.equal(GB.EmotePage.seriesState(), 'live'); assert.ok(pages().every(p => !p.looksOnly && !p.comingSoon), 'live on the old id');
+    GB.EmotePage.setSeries({ 'emotes-s1': 'hidden', 'bouncy-s1': 'hidden' });
+    assert.equal(pages().length, 0, 'hidden: no emote pages'); assert.ok(GB.cardPages({}).some(p => p.boosts), 'the boost page stays');
+    GB.EmotePage.setSeries({ 'emotes-s1': 'preview', 'bouncy-s1': 'live' });
+    assert.equal(GB.EmotePage.seriesState(), 'preview', 'the new id wins (team 2\'s series-merge keeps bouncy-s1 as an alias of it)');
+    GB.EmotePage.setSeries({ 'emotes-s1': 'nonsense' });
+    assert.equal(GB.EmotePage.seriesState(), 'preview', 'an unknown answer falls back to the config');
+    GB.EmotePage.setSeries(null); E.live = true;
+    assert.equal(GB.EmotePage.seriesState(), 'live', 'no answer yet: CONFIG.card.emotes.live');
+  } finally { GB.EmotePage.setSeries(null); E.live = false; }
+});
+
+test('header and tile labels: one short line each, the same rows on every emote and boost page', () => {
+  const pages = GB.cardPages({}), p1 = pages.find(p => p.emote && p.part === 1), p2 = pages.find(p => p.emote && p.part === 2), boost = pages.find(p => p.boosts);
+  assert.deepEqual(GB.EmotePage.header(p1), { series: 'Bouncy emotes  \u00b7  Series 1', page: 'Page 1 of 17', hint: 'Coming soon. Tap a card to look closer.' });
+  assert.equal(GB.EmotePage.header(p2).page, 'Page 2 of 17');
+  assert.match(GB.EmotePage.header(p2).hint, /^Coming soon\./);
+  assert.deepEqual(GB.EmotePage.header(boost), { series: 'Boost cards  \u00b7  Coming soon', page: 'Page 1 of 1', hint: 'Coming soon. Tap a card to look closer.' });
+  const B = GB.CONFIG.card.boosts.kinds;
+  assert.deepEqual(B.map(k => GB.EmotePage.tileLabel(k).text), ['Rare  \u00b7  Boost', 'Uncommon  \u00b7  Boost', 'Common  \u00b7  Boost', 'Epic  \u00b7  Boost', 'Legendary  \u00b7  Boost'], 'the rarity printed on each card');
+  assert.deepEqual(GB.EmotePage.tileLabel(E.kinds[0], { faceUp: false }).text, 'Coming soon');
+  for (const k of B) assert.ok(GB.EmotePage.tileLabel(k).text.length <= 'Legendary  \u00b7  #0006'.length, k.id + ' no longer than the longest emote label, which fits');
 });

@@ -37,6 +37,7 @@ export const state = {
     netCadPrices: null,      // in Demo mode the prices the network sets itself, in CAD (test GIDDY: 1)
     swapSheet: null,         // the swap sheet, set up at the end of wallet.js
     sendSheet: null,         // the send sheet, set up at the end of wallet.js
+    activity: null,          // the Activity list (liquidity/wallet/activity.js), set up at the end of wallet.js
     lastFetchWallet: null,   // the address the last balance read was for
     isUpdating: false,       // a balance read is running
     balancesAgain: false,    // another read was asked for while it ran: one more follows it

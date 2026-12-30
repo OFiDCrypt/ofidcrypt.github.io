@@ -28,3 +28,10 @@ test('the Originals, locked characters and Pulse box names match the game', () =
   const screen = fs.readFileSync(require('path').join(__dirname, '../src/view/accountScreen.js'), 'utf8');
   for (const r of f.pulse.rows) assert.ok(screen.includes(`name: '${r.name}'`), `the account screen still has a Pulse row named ${r.name}`);
 });
+
+test('the rules sheet is in the facts (Ask Giddy answers rule questions from it), and the win reads as catches, not points', () => {
+  const f = facts.build();
+  assert.ok(f.rules.length >= 6 && f.rules.every(s => s.title && s.lines.length));
+  assert.match(f.round.win, /^Catch \d+ balls to win \(catches, not points\)\.$/);
+  assert.match(f.rules[0].lines[0], /not points/);
+});

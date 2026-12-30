@@ -57,24 +57,74 @@
     g.closePath();
   }
   /**
-   * Draw `src` onto `g` feathered by `blur` canvas pixels: with the canvas blur filter where the browser has one, else by shrinking the
-   * shape and stretching it back, which softens its edges about as much (Safari before 18 has no canvas filter; the pictures' WebKit drew
-   * hard-edged beams without this).
+   * Draw `src` onto `g` feathered by `blur` canvas pixels: with the canvas blur filter where the browser has one, else with a blur worked
+   * out here (Safari before 18 has no canvas filter; the pictures' WebKit drew hard-edged beams without this).
+   * Build 128 (Tokin, Dec 29, iPhone Safari: the beams showed stepped banding): the older fallback shrank the shape and stretched it back,
+   * which left a grid of flat steps the phone then stretched three times larger. It now blurs at full size (three box passes, as soft
+   * as the filter's blur), and on an iPhone or iPad the light gets a fine grain (dither) so its faint fade has no visible steps.
    */
   function feather(g, src, blur) {
+    let done = false;
     if ('filter' in g) {
       const want = `blur(${blur}px)`;
       g.filter = want;
       const works = g.filter === want;   // a browser that only pretends to have it keeps 'none'
-      if (works) { g.drawImage(src, 0, 0); g.filter = 'none'; return; }
+      if (works) { g.drawImage(src, 0, 0); done = true; }
       g.filter = 'none';
     }
-    const k = Math.max(2, Math.round(blur / 2)), sw = Math.max(1, Math.round(src.width / k)), sh = Math.max(1, Math.round(src.height / k));
-    const small = scratch(src, sw, sh), s = ctx2d(small);
-    if (!s) { g.drawImage(src, 0, 0); return; }
-    s.imageSmoothingEnabled = true; s.drawImage(src, 0, 0, sw, sh);
-    g.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
-    g.drawImage(small, 0, 0, src.width, src.height);
+    if (!done) done = softBlur(g, src, blur);
+    if (!done) g.drawImage(src, 0, 0);
+    if (appleTouch()) dither(g);
+  }
+
+  /** True on an iPhone or iPad (iPadOS reports itself as a Mac with touch). Only there does the light get its grain. */
+  function appleTouch() {
+    const n = globalThis.navigator || {}, ua = String(n.userAgent || '');
+    return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (n.maxTouchPoints || 0) > 1);
+  }
+
+  /** Blur `src` by about `sigma` canvas pixels into `g`, at full size: three box blurs across and down, on premultiplied colour. */
+  function softBlur(g, src, sigma) {
+    const s = ctx2d(src);
+    if (!s || !s.getImageData || !g.putImageData) return false;
+    const W = src.width, H = src.height, r = Math.max(1, Math.round((Math.sqrt(4 * sigma * sigma + 1) - 1) / 2));
+    let img;
+    try { img = s.getImageData(0, 0, W, H); } catch (e) { return false; }
+    const d = img.data, ch = [0, 1, 2, 3].map(() => new Float32Array(W * H));
+    for (let i = 0, p = 0; p < W * H; p++, i += 4) { const a = d[i + 3] / 255; ch[0][p] = d[i] * a; ch[1][p] = d[i + 1] * a; ch[2][p] = d[i + 2] * a; ch[3][p] = d[i + 3]; }
+    const tmp = new Float32Array(Math.max(W, H)), run = (a, start, step, n) => {   // one box pass along a row or a column
+      let sum = 0;
+      for (let k = -r; k <= r; k++) sum += a[start + Math.min(n - 1, Math.max(0, k)) * step];
+      for (let k = 0; k < n; k++) {
+        tmp[k] = sum / (2 * r + 1);
+        sum += a[start + Math.min(n - 1, k + r + 1) * step] - a[start + Math.max(0, k - r) * step];
+      }
+      for (let k = 0; k < n; k++) a[start + k * step] = tmp[k];
+    };
+    ch.forEach(a => { for (let pass = 0; pass < 3; pass++) { for (let y = 0; y < H; y++) run(a, y * W, 1, W); for (let x = 0; x < W; x++) run(a, x, W, H); } });
+    for (let i = 0, p = 0; p < W * H; p++, i += 4) {
+      const a = ch[3][p], k = a > 0.5 ? 255 / a : 0;
+      d[i] = ch[0][p] * k; d[i + 1] = ch[1][p] * k; d[i + 2] = ch[2][p] * k; d[i + 3] = a;
+    }
+    g.putImageData(img, 0, 0);
+    return true;
+  }
+
+  /** A fine grain over the light (about one step of 255 either way, the same every time), so a faint fade shows no steps when stretched. */
+  function dither(g) {
+    const c = g.canvas;
+    if (!c || !g.getImageData || !g.putImageData) return;
+    let img;
+    try { img = g.getImageData(0, 0, c.width, c.height); } catch (e) { return; }
+    const d = img.data;
+    let seed = 0x2f6b3a1d;
+    const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      const n = rnd() + rnd() - 1;   // -1..1, most often near 0
+      d[i + 3] = Math.max(0, Math.min(255, Math.round(d[i + 3] + n * 1.2)));
+    }
+    g.putImageData(img, 0, 0);
   }
 
   /** One spotlight into `canvas`, for a box w x h CSS pixels. side 'r' is the mirror image of 'l'. */
@@ -147,5 +197,5 @@
     return true;
   }
 
-  GB.GiftRevealLights = { spot, rays, lines, SPOT, DENSITY };
+  GB.GiftRevealLights = { spot, rays, lines, SPOT, DENSITY, appleTouch, softBlur };
 })(globalThis.GBlinko = globalThis.GBlinko || {});

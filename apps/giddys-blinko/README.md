@@ -25,6 +25,9 @@ The rules live in a **simulation** (`src/sim/`) that has no Phaser and no browse
 | `src/host.js` | `GiddysBlinko.mount()`: the API other apps use |
 | `tests/` | Unit and scene tests (`node --test`) |
 | `docs/` | Design and handoff notes: `Rarities.md` (the rarity table), `Card-claims.md` (the server placeholder), `Points-and-plugin-handoff.md`, `Theme-unlocks-handoff.md`, and the user guides |
+| `tools/blinko-rules.js` | **The rules sheet**: every game rule in plain sentences with its numbers, built from `src/config.js`. Ask Giddy answers from it (through `giddy-facts.json`, `rules`) and the guides are filled from it, so the three never disagree |
+| `tools/giddy-facts.js` | Writes `giddy-facts.json` (Ask Giddy's game facts, served at blinko.giddys.ca/giddy-facts.json): run with each build |
+| `tools/guides.js`, `guides/` | The players' guides in Trip Sheet's format: `Blinko-One-Minute-Card.html` and `Blinko-Five-Minute-Quick-Start.html`, light and dark (`?mode=`), made from the rules sheet. `python3 tools/guides-pdf.py` prints the PDFs (needs WeasyPrint). Run `node tools/guides.js` with each build; `tests/guides.test.js` fails when a page is out of date |
 | `assets/` | `shared/items` (ball, chest), `shared/coins`, `shared/shadow.png`: used by every theme. `cards/` and `sheep/`: collectable cards and the sheep. `themes/<id>/`: one folder per character. `audio/music` and `audio/sfx`: reserved for later (each has a README). Art every theme shares is listed once in `GB.sharedImages` (`src/config.js`); a theme only names its own art |
 
 For developers connecting this to another app: see **INTEGRATION.md** (who owns what, messages, checklist).
@@ -568,6 +571,18 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The odds are drawn along the bottom of the board from the same table the drops use (`T.tierShares`) and, for the Rare cup, the card odds by rarity from the card distribution settings, so the print always matches what is used.
 - How a cup is chosen is unchanged: the table picks the cup first from the round's seed, then the ball is steered there. Where the player taps changes the path, never the odds.
 
+### Plinko after every round for testers, full screen, prizes that count (side branch plinko-every-round, not live)
+
+- Madden (Dec 29): "make Plinko full screen and apply it after every round for now for testing. Up to three cards could be collected if there's three drops ... use our gifting animation if somebody wins a card based on rarity"; "If we have the silver coins and the gold coins too, and doublecheck the algorithm, we can use a variation of the existing scoreboard as well for the points bonus"; "make sure the build preview button is there as well ... enable that for testers cause we have the switch already".
+- **Who gets what** (`src/gameFeatures.js` reads the admin panel's Testing > Game tests switches from the points engine): `plinko-every-round` (new, testers by default) = Plinko after every counted round, and its prizes count; everyone else keeps `plinko-bonus` (1 in 39, nothing counted), which the game now also obeys (off for a player = no bonus round). Practice rounds never count. In the store apps too since Dec 29 (Madden: "Being web only was a mistake"): mobile/build-www.js carries plinko/ and `CONFIG.plinkoBonus.app` is true.
+- **The engine decides and pays** (points-engine `src/plinko.js`, `POST /v1/rounds/<id>/plinko`, table in its `settings.plinko`): three drops, each tier by the table's odds with a fresh random number, the cup by a fair board's weights, the prize by its share. Points, silver coins (50 each) and gold coins (500) go to the ledger under Blinko's daily cap; a card is drawn by weight from the series the round's ticket may drop and added with its copy number, like a card caught in a round. Asked once, when Play is pressed (Not now leaves it unclaimed); asking again returns the same answer.
+- **Full screen** (`plinko/plinko.css` `.pk-bonus`, `js/app.js` `resize`): the board is as big as the screen allows, centred, with the background filling the rest; balls left are drawn under the title; Close is a small round button top right.
+- **A card won** plays the gift reveal by rarity (`src/giftReveal.js`, title YOU WON A CARD, one COLLECT button, its copy number in the message) while the board holds still underneath.
+- **The end**: a variation of the round's results panel (view/banner.js look): COINS, POINTS, CARDS (with copy numbers) and the total, then Continue.
+- **The cups show their coins**: gold under the rare chests, silver under the good chests and the 10s.
+- **World builder button**: a crane under the trophy (`view/menuTopBar.js`, `ui/icon-crane` in `view/ui.js`), same size and step as the others, lit when the `builder` switch is on for the player, grey when off (a tap then says it is for testers). Opens `builder/` in a new tab; in the store apps it opens the website's builder (`CONFIG.builder.appUrl`) in the phone's browser, since builder/ reads ../index.html, which the app changes.
+- Not counted yet: the power-up card prize (boost cards are not in the engine's catalog); it shows as "Power-up card (not counted yet)".
+
 ## Rarity words in the emote cards' colours, and Golden Giddy is Legendary (build 126)
 
 - Madden (Dec 29): the hero and challenger rarity words should match the new Common, Uncommon, Rare, Epic, Legendary colours; "Golden Giddy only" moves up; "Put live".
@@ -599,6 +614,13 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 - The dots under the count line now count the book's sections (each collection one dot, all the emote pages one dot) instead of every page.
 - The emote pages show "Page N of 17" in bold under the dots, and the count line reads "Bouncy emotes · Series 1". The hint is one short line so it all fits above the cards.
 - **Plinko test switch** (Tokin: "Add the test switch"): add `?plinko=1` to the game's address and the bonus round opens after the next finished game, once per page load, even with the chance switched off. The window says "(test)". Web only, nothing counted; when prizes count later the engine works out the roll from the round's seed, so the switch can't earn anything.
+
+## Gift reveal light on iPhone and iPad (build 128)
+
+- Tokin (Dec 29): on iPhone Safari the gift reveal's spotlight beams showed stepped banding (Android and the apps were fine).
+- `src/giftRevealLights.js` `feather()`: where the browser has no canvas blur filter (older Safari), the light is now blurred at full size (three box passes on premultiplied colour, `softBlur`) instead of shrinking it and stretching it back, which left a grid of flat steps. On an iPhone or iPad only (`appleTouch`), the painted light gets a fine grain (about one step of 255, the same every time), so its faint fade shows no steps when the phone stretches it. Android and computers are unchanged.
+- **No pan on iPhone (fixed):** Tokin's iPhone had Reduce Motion off and Motion effects on, so the motion settings were not the cause. An iPhone sends the click of the tap that opened the gift a moment later, after the reveal is already on top (Android sends it at once), and that late click counted as "Tap to skip", so the reveal jumped straight to its end. A click now skips only after a press on the reveal itself, more than `SKIP_GUARD_MS` (250 ms) after it starts. Motion settings are unchanged: `GB.Motion` still turns the pans off only for Motion effects off or the phone's Reduce Motion.
+- **Tilt with the phone (iPhone and iPad only):** the card leans up to 6 degrees as the phone tilts, round its own middle so it stays centred. The iPhone's motion permission is asked inside the "Tap to open" tap; with no yes, or no tap to ask in, the card sways gently by itself. It eases back straight on at the end. Not with motion off.
 
 ## Plinko bonus round after a game (build 119, on at launch)
 

@@ -6,7 +6,9 @@
 (function () {
   'use strict';
 
-  const OWN = ['js/kit.js', 'js/rules.js', 'js/app.js'];
+  // The builder's own files, in order. review.js and submit.js only use what app.js puts on GBlinko.BuilderApp.
+  // The ?v= on the newer files makes a phone fetch them fresh after a change (the page itself has no build number).
+  const OWN = ['js/kit.js', 'js/rules.js', 'js/app.js', 'js/review.js?v=1', 'js/submit.js?v=1'];
 
   function load(src) {
     return new Promise((resolve, reject) => {
