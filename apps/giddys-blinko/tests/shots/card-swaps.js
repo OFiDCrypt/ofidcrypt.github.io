@@ -14,6 +14,7 @@ const [url, out] = process.argv.slice(2);
         if (v && v.Game && !v.Game.__wrapped) { const G = v.Game; const W = function (c) { const g = new G(c); window.__game = g; return g; }; W.prototype = G.prototype; W.__wrapped = true; v.Game = W; }
         P = v; } });
     });
+    const errors = []; p.on('pageerror', e => errors.push(String(e && e.message || e)));
     await p.goto(url, { waitUntil: 'load' });
     await p.waitForFunction(() => { const g = window.__game; const s = g && g.scene && g.scene.getScene && g.scene.getScene('Game'); return s && s.state === 'menu'; }, null, { timeout: 40000 });
     await p.waitForTimeout(1200);
@@ -23,14 +24,19 @@ const [url, out] = process.argv.slice(2);
       GB.GameFeatures._set({ on: ['card-swaps'], tester: true });
       s.bridge.setProfile({ id: 'p1', name: 'Madden', level: 3, points: 4200, canLink: true, canDelete: true, cards: { laine: 1, bahbreh: 2 } });
       s.openCards();
-      setTimeout(() => { const kind = GB.CONFIG.card.kinds.find(k => k.id === 'laine'); s.cardBook.openViewer(kind, 1, null); }, 1500);
     });
-    await p.waitForTimeout(4500);
+    await p.waitForFunction(() => { const b = window.__game.scene.getScene('Game').cardBook; return b && b.isOpen; }, null, { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(1500);
+    const opened = await p.evaluate(() => {
+      const GB = window.GBlinko, b = window.__game.scene.getScene('Game').cardBook, kind = GB.CONFIG.card.kinds.find(k => k.id === 'laine');
+      try { b.openViewer(kind, 1, null); return !!b.viewer; } catch (e) { return 'error: ' + e.message; }
+    });
+    console.log(`viewer opened: ${opened}`);
+    await p.waitForTimeout(2500);   // the back with its countdown: SWAP shows while the card is small
     const btn = await p.evaluate(() => { const v = window.__game.scene.getScene('Game').cardBook.viewer; const t = v && (v.vaultParts || []).find(o => o.text); return t ? { text: t.text, x: Math.round(t.getBounds().centerX), y: Math.round(t.getBounds().centerY) } : null; });
     const okBtn = !!(btn && btn.text === 'SWAP');
     if (!okBtn) bad++;
-    console.log(`${okBtn ? 'ok  ' : 'FAIL'} ${w}px viewer: ${JSON.stringify(btn)}`);
-    await p.waitForTimeout(6000);   // the card has turned over by itself
+    console.log(`${okBtn ? 'ok  ' : 'FAIL'} ${w}px viewer: ${JSON.stringify(btn)} ${errors.length ? 'page errors: ' + errors.slice(0, 3).join(' | ') : ''}`);
     await p.screenshot({ path: `${out}/1-viewer-swap-button-${w}.png` });
     // 2-5. the windows, one at a time, as the game opens them
     const steps = [
@@ -39,13 +45,18 @@ const [url, out] = process.argv.slice(2);
       ['4-both-cards', "ui.swap(Object.assign(W.review('Tiffany'), { give: card('laine', 'King Laine', 9), get: card('bahbreh', 'Bahbreh', 2) }))"],
       ['5-waiting-for-yes', "ui.waiting(W.waitYes('Tiffany'))"],
       ['6-swapped', "ui.show(W.done('Bahbreh', 'Tiffany'))"],
+      // step 2, offline: a code the size of a real offer (a public key in it), scanning, and the saved line
+      ['7-offline-first-question', "ui.confirm(O.start('King Laine'))"],
+      ['8-offline-my-code', "const code = GB.OfflineSwaps.pack({ t: 'o', id: 'swo_' + 'A'.repeat(16), until: Date.now() + 259200000, a: { player: 'p_' + 'x'.repeat(24), card: 'laine', copy: 9, name: 'Madden', key: 'M'.repeat(122) } }); ui.qr(Object.assign({}, O.offer, { svg: kcQR(code, { ecl: 'L' }).svg, copyText: code }))"],
+      ['9-offline-scan', "ui.scan(O.scanAnswer)"],
+      ['10-offline-saved', "ui.show(O.saved('Tiffany'))"],
     ];
     for (const [name, code] of steps) {
       await p.evaluate(code => {
         document.querySelectorAll('[role=dialog]').forEach(d => d.remove());
-        const GB = window.GBlinko, ui = GB.EngineHost.domUi(() => null), W = GB.CardSwaps.WORDS;
+        const GB = window.GBlinko, ui = GB.EngineHost.domUi(() => null), W = GB.CardSwaps.WORDS, O = GB.OfflineSwaps.WORDS;
         const card = (id, n, copy) => ({ name: n, imageUrl: GB.CardGifts.pictureOf({ card: id }), copy: W.copyLine(copy) });
-        new Function('ui', 'W', 'card', code)(ui, W, card);
+        new Function('ui', 'W', 'O', 'GB', 'card', code)(ui, W, O, GB, card);
       }, code);
       await p.waitForTimeout(900);
       const fit = await p.evaluate(() => { const d = document.querySelector('[role=dialog] > div'); const r = d && d.getBoundingClientRect(); return r ? { left: Math.round(r.left), right: Math.round(r.right), bottom: Math.round(r.bottom), vw: innerWidth, vh: innerHeight } : null; });
