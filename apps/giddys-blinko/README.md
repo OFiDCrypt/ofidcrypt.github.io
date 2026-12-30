@@ -4,6 +4,13 @@ A 2D tap game in plain HTML, CSS and JavaScript on Phaser. No build step. Tap th
 
 Run the tests with `npm test` (Node 18 or newer, no packages to install).
 
+## Plinko: balls bounce off each other, and a win test for rounds that don't count (build 145)
+
+- Tokin (Dec 28: "2 colliding balls in plinko needs to bounce off each other and recalculate the appropriate path", "If they touch each other it's impossible to cross", "I can't simulate end of round I haven't won yet"; Dec 30: "Rebuild").
+- `plinko/js/physics.js` `collideBalls()`: touching balls are pushed apart along the line between their centres (twice a step, so they never overlap or pass through) and bounce. A ball that already landed stays put and another can rest on it in the cup. Each ball then forgets its last peg so the next peg steers it to its own cup again; below the pegs it is re-aimed in the bounce. A single ball's path is unchanged, and the cup is still decided before the drop (by the engine in a counted round), so prizes and odds don't change.
+- Win test: `plinko/?win=card` (or gold, rare, good, powerup, 10) makes every ball of a round that doesn't count land in a cup that gives that prize; in the game `?plinko=1&win=card`. Never in a counted round; the board says so in its small print.
+- The 500 and 50 point cups wait for the points engine's Plinko table (settings.plinko), which decides counted rounds; the board's table is matched to it once that is in.
+
 ## Design in one paragraph
 
 The rules live in a **simulation** (`src/sim/`) that has no Phaser and no browser code. A **view** (`src/view/`) draws it. Because the simulation is deterministic (fixed time step, seeded random numbers, no device-dependent maths), a round is fully decided by `(level, seed, list of drops)`. A server can load the same simulation in Node, replay that, and check the result a phone claims before awarding points.

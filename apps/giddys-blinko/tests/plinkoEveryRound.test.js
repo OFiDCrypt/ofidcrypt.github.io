@@ -75,7 +75,7 @@ test('wiring: full screen board, the engine\'s cups and prizes, card reveals, th
   const app = read('plinko/js/app.js'), css = read('plinko/plinko.css'), mod = read('src/plinkoBonus.js'), html = read('index.html'), main = read('src/main.js');
   assert.ok(html.indexOf('src/gameFeatures.js') < html.indexOf('src/plinkoBonus.js') && html.indexOf('src/plinkoBonus.js') < html.indexOf('src/main.js'));
   assert.match(main, /GameFeatures\.use\(engine\.api\)/); assert.match(main, /PlinkoBonus\.useEngine\(engine\.api\)/);
-  assert.match(app, /const cup = plan \? plan\.drops\[n\]\.cup : T\.pickCup/, 'counted: each ball goes to the engine\'s cup');
+  assert.match(app, /const cup = plan \? plan\.drops\[n\]\.cup : (winTest \? winCup\(round\.cupRand\(\)\) : )?T\.pickCup/, 'counted: each ball goes to the engine\'s cup (the win test, 145, only when not counted)');
   assert.match(app, /if \(drop\.card\) up\(\{ card: \{ id: drop\.card\.id, copy: drop\.card\.copy \}/, 'a card won goes up for its reveal');
   assert.match(app, /if \(!paused\) for \(let i = 0; i < 3; i\+\+\) sim\.step\(\)/, 'the board holds still under a reveal');
   assert.match(app, /<h3>COINS<\/h3>/); assert.match(app, /<h3>POINTS<\/h3>/); assert.match(app, /<h3 class="pk-s-cardshead"><img class="pk-s-logo" src="\$\{ART\.cardsLogo\}" alt="Cards">/, 'the cards won: the holo Cards word heading'); assert.match(app, /pk-s-total/); assert.match(app, /cardsLogo: '\.\.\/assets\/cards\/book\/cards-word\.webp'/); assert.ok(require('fs').existsSync(require('path').join(__dirname, '..', 'assets/cards/book/cards-word.webp')));

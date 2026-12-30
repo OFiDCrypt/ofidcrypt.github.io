@@ -60,6 +60,16 @@
   if (bonus && document.documentElement) document.documentElement.classList.add('pk-bonus');
   let told = false;
   const counting = bonus && qs.get('counted') === '1';
+  // Win test (build 145; Tokin, Dec 28: "I can't simulate end of round I haven't won yet", Dec 30 "Rebuild"): ?win=card, gold, rare, good,
+  // powerup or 10 makes every ball of a round that doesn't count land in a cup that gives that prize, so the end of a winning round can be
+  // seen. Never in a counted round (the engine's drops decide those), shown on the board, nothing counted.
+  const WIN = { card: ['rare', 'card'], gold: ['rare', 'gold'], rare: ['rare'], good: ['good'], powerup: ['good', 'powerup'], 10: ['small', 'points10'] };
+  const WIN_SAY = { card: 'a card', gold: 'a gold coin', rare: 'a Rare prize', good: 'a Good prize', powerup: 'a power-up card', 10: '10 points' };
+  const winTest = !counting && WIN[qs.get('win')] && table.cups.includes(WIN[qs.get('win')][0]) ? qs.get('win') : null;
+  function winCup(r) {   // a cup of the asked tier, picked fairly among that tier's cups
+    const cups = table.cups.map((t, k) => (t === WIN[winTest][0] ? k : -1)).filter(k => k >= 0);
+    return cups[Math.min(cups.length - 1, Math.floor(r * cups.length))];
+  }
   let plan = null, waiting = counting, paused = false;   // plan: the engine's drops; waiting: a counted round before they arrive; paused: a card's reveal is up
   const up = msg => { if (globalThis.parent && globalThis.parent !== globalThis) globalThis.parent.postMessage(Object.assign({ type: 'blinko-plinko' }, msg), '*'); };
   if (bonus) {
@@ -199,7 +209,7 @@
       ctx.fillText(text, W / 2, y);
     };
     oddsLines.forEach((t, i) => line(t, y0 + 13 * i));
-    line(plan ? 'Prizes count: points, coins and cards go to your account' : 'Test round: nothing is counted', y0 + 26, 8);
+    line(plan ? 'Prizes count: points, coins and cards go to your account' : winTest ? `Test round: every ball wins ${WIN_SAY[winTest]}, nothing is counted` : 'Test round: nothing is counted', y0 + 26, 8);
     ctx.restore();
   }
 
@@ -214,7 +224,7 @@
     const x = ((e.clientX - r.left) * k - offX) / scale, y = ((e.clientY - r.top) * k - offY) / scale;
     if (y > sim.L.pegs[0].y - 8) return;   // drops start above the pegs
     const n = (plan ? plan.drops.length : table.ballsPerRound) - round.left;   // which ball this is (0, 1, 2)
-    const cup = plan ? plan.drops[n].cup : T.pickCup(table, round.cupRand());   // counted: the engine's cup for this ball
+    const cup = plan ? plan.drops[n].cup : winTest ? winCup(round.cupRand()) : T.pickCup(table, round.cupRand());   // counted: the engine's cup for this ball
     round.left--; const b = sim.drop(x, cup); b.n = n; renderBalls();
   });
 
@@ -227,7 +237,8 @@
       if (drop.card) up({ card: { id: drop.card.id, copy: drop.card.copy }, ball: drop.ball });   // the game plays the gift reveal by rarity
     } else {
       tier = table.cups[b.cup.index];
-      const picked = T.pick(table, tier, round.prizeRand());
+      const want = winTest && WIN[winTest][1], forced = want && (table.prizes[tier] || []).find(p => p.id === want);
+      const picked = forced || T.pick(table, tier, round.prizeRand());
       prize = picked && picked.id === 'card' ? (cardPrize(round.prizeRand()) || picked) : picked;
     }
     const t = table.tiers[tier];
