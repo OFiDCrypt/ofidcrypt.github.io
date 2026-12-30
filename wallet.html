@@ -38,9 +38,9 @@
   <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-27f">
   <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
   <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2026-12-27f">
-  <link rel="stylesheet" href="/liquidity/wallet/activity.css?v=2026-12-30a">
+  <link rel="stylesheet" href="/liquidity/history/history.css?v=2026-12-30h">   <!-- the wallet history drawer and its clock button (liquidity/wallet/activity.js) -->
   <link rel="stylesheet" href="/liquidity/demo-tab.css?v=2026-12-27f">
-  <link rel="stylesheet" href="/liquidity/wallet/address-pill.css">
+  <link rel="stylesheet" href="/liquidity/wallet/address-pill.css?v=2026-12-30h">
   <link rel="stylesheet" href="/liquidity/ticker.css">
   <script src="/assets/js/site/servers.js"></script>
   <script>
@@ -165,6 +165,9 @@
         <div class="addr-pill" id="getStartedContainer" data-state="start">
           <button class="btn btn-primary addr-pill-btn" type="button" id="getStartedBtn" aria-label="Get started"><span class="addr-pill-label">Get started</span><span class="addr-pill-address" id="connectedAddress"></span></button>
           <span class="addr-pill-dot" aria-hidden="true"></span>
+          <!-- The wallet's history (liquidity/wallet/activity.js, Madden Dec 30: "time icon button"): on the pill's left edge, the
+               twin of Share on its right; shown once a wallet is connected, it slides up the on-chain history drawer -->
+          <button type="button" class="hist-btn" id="historyBtn" title="Wallet history" aria-label="Wallet history" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
           <button type="button" id="shareWalletBtn" title="Share wallet address" aria-label="Share wallet address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
           <div id="status-actions" hidden></div>
         </div>
@@ -286,19 +289,6 @@
             </div>
           </article>
         </div>
-      </section>
-      <!-- Activity (liquidity/wallet/activity.js, Madden Dec 29): tokens in and out of the wallet, and points and cards when signed in.
-           Hidden until a wallet is connected. -->
-      <section class="group" id="activity" aria-labelledby="activityH" hidden>
-        <div class="ghead"><div><h2 id="activityH">Activity</h2><p>Your wallet, points and cards, newest first</p></div></div>
-        <div class="seg act-seg" role="group" aria-label="Show">
-          <button type="button" data-act-filter="all" aria-pressed="true">All</button>
-          <button type="button" data-act-filter="wallet" aria-pressed="false">Wallet</button>
-          <button type="button" data-act-filter="points" aria-pressed="false">Points &amp; cards</button>
-        </div>
-        <div class="list act-list" aria-live="polite"></div>
-        <button class="btn act-more" type="button" hidden>Show more</button>
-        <p class="act-note">Each wallet line opens on Solscan, Solana's public record.</p>
       </section>
     </div>
   </main>
@@ -553,7 +543,6 @@
   <script src="https://unpkg.com/@solana/web3.js@1.95.8/lib/index.iife.min.js"></script>
   <!-- ?v= changes whenever swap-engine.js changes, so phones that kept the old copy (browsers keep it for 4 hours) load the new one -->
   <script src="/assets/js/webapp/swap-engine.js?v=2026-12-29a"></script>
-  <script src="/liquidity/points/site-session.js" defer></script>   <!-- the points sign-in the Activity list reads (same as the Leaderboard) -->
   <script type="module" src="/assets/js/webapp/wallet.js"></script>
   <script type="module" src="/liquidity/wallet/wallet-page.js?v=2026-12-27c"></script>
   <script src="/liquidity/core.js?v=2026-12-27c"></script>
