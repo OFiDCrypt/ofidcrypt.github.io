@@ -1,0 +1,146 @@
+3543:12-30 00:59:35.852  2996  3232 E Capacitor/Plugin: Item with given key does not exist
+3544:12-30 00:59:35.852  2996  3232 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+3545:12-30 00:59:35.852  2996  3232 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+3546:12-30 00:59:35.852  2996  3232 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+3547:12-30 00:59:35.852  2996  3232 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+3548:12-30 00:59:35.852  2996  3232 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+3549:12-30 00:59:35.852  2996  3232 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+3550:12-30 00:59:35.852  2996  3232 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+3551:12-30 00:59:35.852  2996  3232 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+3552:12-30 00:59:35.852  2996  3232 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+3553:12-30 00:59:35.852  2996  3232 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+3554:12-30 00:59:35.852  2996  3232 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+3555:12-30 00:59:35.852  2996  3232 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+3556:12-30 00:59:35.852  2996  3232 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+3557-12-30 00:59:35.852  2996  3232 D Capacitor: Sending plugin error: {"save":false,"callbackId":"97537556","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+3558-12-30 00:59:35.855  3354  3354 E gle.android.tts: Not starting debugger since process cannot load the jdwp agent.
+3559-12-30 00:59:35.856  2996  3164 D Capacitor: Handling local request: https://localhost/native/daily-wheel.js
+3560-12-30 00:59:35.857   523   537 W JobScheduler: Job didn't exist in JobStore: e535ad9 #u0a132/-167 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+3561-12-30 00:59:35.858   523   596 W JobScheduler: Job didn't exist in JobStore: 315cb95 #u0a132/-163 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+3562-12-30 00:59:35.860   523   537 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10150; state: DISABLED
+3563-12-30 00:59:35.860   523   537 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10150; state: DISABLED
+3564-12-30 00:59:35.862   523   606 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10150; state: ENABLED
+3565-12-30 00:59:35.871  2996  3164 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/giddys-logo.webp
+3566-12-30 00:59:35.876   338  3382 I resolv  : res_nmkquery: (QUERY, IN, A)
+3567-12-30 00:59:35.876   338  3382 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7492789a7b10
+3568-12-30 00:59:35.876   338  3382 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+3569-12-30 00:59:35.880  2339  2942 D TrafficStats: tagSocket(73) with statsTag=0xffffffff, statsUid=-1
+3570-12-30 00:59:35.892  2339  2942 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setUseSessionTickets(Z)V (max-target-q,core-platform-api, reflection, denied)
+3571-12-30 00:59:35.892  2339  2942 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setUseSessionTickets(Z)V (max-target-q,core-platform-api, reflection, denied)
+3572-12-30 00:59:35.892  2339  2942 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setUseSessionTickets(Z)V (max-target-q, reflection, denied)
+3573-12-30 00:59:35.892  2339  2942 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setHostname(Ljava/lang/String;)V (max-target-q,core-platform-api, reflection, denied)
+3574-12-30 00:59:35.892  2339  2942 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setHostname(Ljava/lang/String;)V (max-target-q,core-platform-api, reflection, denied)
+3575-12-30 00:59:35.892  2339  2942 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setHostname(Ljava/lang/String;)V (max-target-q, reflection, denied)
+3576-12-30 00:59:35.892  2339  2942 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setAlpnProtocols([B)V (max-target-q,core-platform-api, reflection, denied)
+3577-12-30 00:59:35.892  2339  2942 W .android.as.oss: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setAlpnProtocols([B)V (max-target-q, reflection, denied)
+3578-12-30 00:59:35.898   523   552 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10116; state: DISABLED
+3579-12-30 00:59:35.898   523   552 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10116; state: DISABLED
+3580-12-30 00:59:35.898   523   552 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10116; state: DISABLED
+3581-12-30 00:59:35.898   523   552 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10116; state: ENABLED
+3582-12-30 00:59:35.899   523   553 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10116; state: ENABLED
+3583-12-30 00:59:35.901   523   596 D ConnectivityService: requestNetwork for uid/pid:10156/1719 activeRequest: null callbackRequest: 80 [NetworkRequest [ REQUEST id=81, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+3584-12-30 00:59:35.902   523   767 D ConnectivityService: NetReassign [81 : null → 100] [c 0] [a 1] [i 0]
+3585-12-30 00:59:35.902   523   760 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=81, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+3586-12-30 00:59:35.902   523   760 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=81, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+--
+3765:12-30 00:59:36.470  2996  2996 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+3766-12-30 00:59:36.471  2996  2996 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+3767-12-30 00:59:36.479   840   840 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+3768-12-30 00:59:36.479   840   840 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+3769-12-30 00:59:36.482  3367  3367 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10134; state: ENABLED
+3770-12-30 00:59:36.482  3367  3367 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10134; state: ENABLED
+3771-12-30 00:59:36.443  1058  1058 I Telephony: TelecomAccountRegistry: onSubscriptionsChanged - update accounts
+3772-12-30 00:59:36.484  1058  1058 I Telephony: PstnIncomingCallNotifier: Unregistering: [0]
+3773-12-30 00:59:36.487  1058  1058 D Telephony: Unregistering: Handler (com.android.internal.telephony.GsmCdmaPhone) {5337bf3}
+3774-12-30 00:59:36.488  1058  1058 I PhoneInterfaceManager: unregisterMmTelCapabilityCallback: 1 is inactive, ignoring unregister.
+3775-12-30 00:59:36.488  1058  1058 I PhoneInterfaceManager: unregisterImsRegistrationCallback: 1is inactive, ignoring unregister.
+3776-12-30 00:59:36.489  1058  1058 I Telephony: TelecomAccountRegistry: setupAccounts: Found 1 phones.  Attempting to register.
+3777-12-30 00:59:36.490   523  2015 W ActivityManager: Slow operation: 179ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+3778-12-30 00:59:36.495   840  2078 I OpenGLRenderer: Davey! duration=6580ms; Flags=0, FrameTimelineVsyncId=5321, IntendedVsync=47845821548, Vsync=54362487954, InputEventId=0, HandleInputStart=54367273784, AnimationStart=54367274385, PerformTraversalsStart=54368232461, DrawStart=54383871714, FrameDeadline=48512488188, FrameInterval=54367009311, FrameStartTime=16666666, SyncQueued=54384218150, SyncStart=54386515913, IssueDrawCommandsStart=54386617041, SwapBuffers=54421529782, FrameCompleted=54428196850, DequeueBufferDuration=827332, QueueBufferDuration=3489675, GpuCompleted=54427311199, SwapBuffersCompleted=54428196850, DisplayPresentTime=0, CommandSubmissionCompleted=54421529782, 
+3779-12-30 00:59:36.512  1811  2510 W SearchServiceCore: Abort, client detached.
+3780-12-30 00:59:36.512  1811  2632 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+3781-12-30 00:59:36.513  1811  2423 I PBSessionCacheImpl: Deleted sessionId[7966660823973805] from persistence.
+3782-12-30 00:59:36.513  1811  2640 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+3783-12-30 00:59:36.513  1811  2637 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+3784-12-30 00:59:36.514  1811  2629 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+3785-12-30 00:59:36.514  1811  2676 W earchbox:search: Long monitor contention with owner Blocking Thread #39 (2678) at void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c)(PG:16) waiters=0 in void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c) for 509ms
+3786-12-30 00:59:36.514  1811  2639 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+3787-12-30 00:59:36.515  1811  2647 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+3788-12-30 00:59:36.515  1811  2642 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+3789-12-30 00:59:36.515  1811  2662 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+3790-12-30 00:59:36.515  1811  2670 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+3791-12-30 00:59:36.516  1811  2641 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+3792-12-30 00:59:36.516  1811  2678 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+3793-12-30 00:59:36.541   523  3370 I system_server: libdebuggerd_client: started dumping process 1412
+3794-12-30 00:59:36.544   523   523 W Looper  : Slow dispatch took 117ms main h=android.app.ActivityThread$H c=android.app.role.RoleManager$OnRoleHoldersChangedListenerDelegate$$ExternalSyntheticLambda0@257d6f4 m=0
+3795-12-30 00:59:36.545   198   198 I tombstoned: registered intercept for pid 1412 and type kDebuggerdJavaBacktrace
+--
+20182:12-30 01:00:16.787  4952  5040 E Capacitor/Plugin: Item with given key does not exist
+20183:12-30 01:00:16.787  4952  5040 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+20184:12-30 01:00:16.787  4952  5040 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+20185:12-30 01:00:16.787  4952  5040 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+20186:12-30 01:00:16.787  4952  5040 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+20187:12-30 01:00:16.787  4952  5040 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+20188:12-30 01:00:16.787  4952  5040 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+20189:12-30 01:00:16.787  4952  5040 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+20190:12-30 01:00:16.787  4952  5040 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+20191:12-30 01:00:16.787  4952  5040 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+20192:12-30 01:00:16.787  4952  5040 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+20193:12-30 01:00:16.787  4952  5040 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+20194:12-30 01:00:16.787  4952  5040 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+20195:12-30 01:00:16.787  4952  5040 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+20196-12-30 01:00:16.790  4952  5040 D Capacitor: Sending plugin error: {"save":false,"callbackId":"95050313","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+20197-12-30 01:00:16.791  3530  4224 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+20198-12-30 01:00:16.792  3530  4224 W libc    : Access denied finding property "service.adb.tls.port"
+20199-12-30 01:00:16.817  4952  4952 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+20200-12-30 01:00:16.817  4952  4952 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 95050314, pluginId: App, methodName: addListener
+20201-12-30 01:00:16.791  3530  3530 W binder:3530_5: type=1400 audit(0.0:25): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+20202-12-30 01:00:16.828  4952  4952 V Capacitor: callback: 95050314, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+20203-12-30 01:00:16.829  1466  4889 I AlarmManager: set [name: ApiService type: 2 triggerAtMillis: 120000 windowMillis: -1 intervalMillis: 0]
+20204-12-30 01:00:16.831  4952  4952 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+20205-12-30 01:00:16.832  4952  4952 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 95050315, pluginId: App, methodName: addListener
+20206-12-30 01:00:16.832  4952  4952 V Capacitor: callback: 95050315, pluginId: App, methodName: addListener, methodData: {"eventName":"appUrlOpen"}
+20207-12-30 01:00:16.835  4952  4952 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+20208-12-30 01:00:16.835  4952  4952 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 95050316, pluginId: App, methodName: getLaunchUrl
+20209-12-30 01:00:16.835  4952  4952 V Capacitor: callback: 95050316, pluginId: App, methodName: getLaunchUrl, methodData: {}
+20210-12-30 01:00:16.836  4952  4952 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+20211-12-30 01:00:16.839  1466  3712 I GoogleSettingsUtils: Updating Android ID in Gservices [CONTEXT service_id=130 ]
+20212-12-30 01:00:16.791  3530  3530 W binder:3530_5: type=1400 audit(0.0:26): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+20213-12-30 01:00:16.842  4952  4952 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 95050317, pluginId: App, methodName: addListener
+20214-12-30 01:00:16.842  4952  4952 V Capacitor: callback: 95050317, pluginId: App, methodName: addListener, methodData: {"eventName":"appUrlOpen"}
+20215-12-30 01:00:16.856  4952  5005 D Capacitor: Handling local request: https://localhost/liquidity/wallet/wallet-status.js
+20216-12-30 01:00:16.860  4952  5006 D Capacitor: Handling local request: https://localhost/liquidity/header-tools.js
+20217-12-30 01:00:16.863  1059  1393 I ActiveUnlockStatusUtils: authority not set
+20218-12-30 01:00:16.863  1059  1393 I ActiveUnlockStatusUtils: authority not set
+20219-12-30 01:00:16.863  1059  1393 I ActiveUnlockStatusUtils: authority not set
+20220:12-30 01:00:16.869  4952  4952 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+20221-12-30 01:00:16.873  4952  4952 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+20222-12-30 01:00:16.882  4952  5005 D Capacitor: Handling local request: https://localhost/liquidity/demo-tab.js
+20223-12-30 01:00:16.885  1466  3037 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+20224-12-30 01:00:16.889  4952  5005 D Capacitor: Handling local request: https://localhost/liquidity/core.js?v=2026-12-27c
+20225-12-30 01:00:16.895  4952  5005 D Capacitor: Handling local request: https://localhost/native/page-end.js
+20226-12-30 01:00:16.899  4952  5005 D Capacitor: Handling local request: https://localhost/native/daily-wheel.js
+20227-12-30 01:00:16.902  4952  5005 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/giddys-logo.webp
+20228-12-30 01:00:16.915   523   614 E RoleControllerManager: Error calling grantDefaultRoles()
+20229-12-30 01:00:16.915   523   614 E RoleControllerManager: java.util.concurrent.TimeoutException
+20230-12-30 01:00:16.915   523   614 E RoleControllerManager: 	at android.permission.jarjar.com.android.internal.infra.AndroidFuture.triggerTimeout(AndroidFuture.java:289)
+20231-12-30 01:00:16.915   523   614 E RoleControllerManager: 	at android.permission.jarjar.com.android.internal.infra.AndroidFuture$$ExternalSyntheticLambda1.run(Unknown Source:2)
+20232-12-30 01:00:16.915   523   614 E RoleControllerManager: 	at android.os.Handler.handleCallback(Handler.java:958)
+20233-12-30 01:00:16.915   523   614 E RoleControllerManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+20234-12-30 01:00:16.915   523   614 E RoleControllerManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+20235-12-30 01:00:16.915   523   614 E RoleControllerManager: 	at android.os.Looper.loop(Looper.java:294)
+20236-12-30 01:00:16.915   523   614 E RoleControllerManager: 	at com.android.server.SystemServer.run(SystemServer.java:970)
+20237-12-30 01:00:16.915   523   614 E RoleControllerManager: 	at com.android.server.SystemServer.main(SystemServer.java:664)
+20238-12-30 01:00:16.915   523   614 E RoleControllerManager: 	at java.lang.reflect.Method.invoke(Native Method)
+20239-12-30 01:00:16.915   523   614 E RoleControllerManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+20240-12-30 01:00:16.915   523   614 E RoleControllerManager: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:949)
+20241-12-30 01:00:16.919  4952  5006 D Capacitor: Handling local request: https://localhost/stores/giddys/media/shop-poster.webp
+20242-12-30 01:00:16.922   338  5126 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10131 0}
+20243-12-30 01:00:16.923  3530  4224 D TrafficStats: tagSocket(114) with statsTag=0x1809, statsUid=-1
+20244-12-30 01:00:16.929  4952  5005 D Capacitor: Handling local request: https://localhost/liquidity/ask-giddy.js
+20245-12-30 01:00:16.931  3530  4224 D TrafficStats: tagSocket(114) with statsTag=0x1809, statsUid=-1
+20246-12-30 01:00:16.931  3633  4697 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+20247-12-30 01:00:16.933  4952  5006 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/space.webp
+20248-12-30 01:00:16.934  1466  4461 I CheckinResponseProcess: From server: 1494 gservices [full] [CONTEXT service_id=130 ]
+20249-12-30 01:00:16.935  3530  4224 D TrafficStats: tagSocket(114) with statsTag=0x1809, statsUid=-1
+20250-12-30 01:00:16.939  1466  3037 I Icing   : Indexing done com.google.android.gms-apps

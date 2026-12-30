@@ -1,0 +1,17 @@
+12-30 00:59:35.791  2996  2996 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 00:59:35.810  2996  2996 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 00:59:35.815  2996  2996 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 00:59:35.824  2996  2996 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 00:59:35.826  2996  2996 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 00:59:36.470  2996  2996 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+12-30 00:59:36.471  2996  2996 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-30 00:59:54.248  1059  1080 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingTopIntroController
+12-30 00:59:54.592  1059  1080 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.users.MultiUserTopIntroPreferenceController
+12-30 01:00:01.144  1059  1080 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsIntroPreferenceController
+12-30 01:00:16.773  4952  4952 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:00:16.817  4952  4952 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:00:16.831  4952  4952 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:00:16.835  4952  4952 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:00:16.836  4952  4952 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:00:16.869  4952  4952 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+12-30 01:00:16.873  4952  4952 I Capacitor/Console: File:  - Line 323 - Msg: undefined
