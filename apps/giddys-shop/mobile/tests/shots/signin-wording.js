@@ -1,12 +1,12 @@
 // Pictures and checks of the side panel's sign-in wording, before and after (side branch shop-app-signin-wording only;
 // .github/workflows/shop-signin-wording-shots.yml runs it; leave both out when merging).
-//   node signin-wording.js <web base url> <account-panel.js from before the change> <out folder>
+//   node signin-wording.js <web base url> <account-panel.js from before the change> <side-panel.css from before> <out folder>
 // The website's shop page with the app's side panel turned on (the same tags the app gets) and a stand-in points session,
-// so no engine is called. "before" serves the old account-panel.js in place of the branch's; "after" serves the branch's.
+// so no engine is called. "before" serves the old account-panel.js and side-panel.css in place of the branch's; "after" serves the branch's.
 'use strict';
 const { chromium } = require('playwright');
 const fs = require('fs');
-const [WEB, BEFORE_FILE, OUT] = process.argv.slice(2);
+const [WEB, BEFORE_FILE, BEFORE_CSS, OUT] = process.argv.slice(2);
 const results = [];
 const ok = (cond, what) => { results.push(`${cond ? 'ok' : 'FAIL'} ${what}`); console.log(`${cond ? 'ok' : 'FAIL'} ${what}`); };
 const PANEL_TAGS = `<meta name="liquidity-side-panel" content="on">
@@ -32,7 +32,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
   const browser = await chromium.launch();
-  const before = fs.readFileSync(BEFORE_FILE, 'utf8');
+  const before = fs.readFileSync(BEFORE_FILE, 'utf8'), beforeCss = fs.readFileSync(BEFORE_CSS, 'utf8');
   for (const which of ['before', 'after']) {
     for (const w of [320, 412]) {
       const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
@@ -42,6 +42,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         route.fulfill({ response: res, body: (await res.text()).replace(/<head>/i, '<head>\n  ' + PANEL_TAGS) });
       });
       if (which === 'before') await ctx.route(/\/liquidity\/side-panel\/account-panel\.js$/, (route) => route.fulfill({ contentType: 'text/javascript', body: before }));
+      if (which === 'before') await ctx.route(/\/liquidity\/side-panel\/side-panel\.css$/, (route) => route.fulfill({ contentType: 'text/css', body: beforeCss }));
       const p = await ctx.newPage();
       const errors = [];
       p.on('pageerror', (e) => errors.push(e.message));
@@ -53,8 +54,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const codeBtn = p.locator('#lq-side-left .gp-account button', { hasText: label });
       ok(await p.locator('#lq-side-left .gp-account button', { hasText: 'Sign in with email' }).count() === 1, `${which} ${w}: Sign in with email is the first way in`);
       ok(await codeBtn.count() === 1, `${which} ${w}: the code button reads "${label}"`);
-      const box = await codeBtn.boundingBox();
-      ok(box && box.height < 60, `${which} ${w}: the code button stays on one line (${box ? Math.round(box.height) : '?'} px tall)`);
+      const fit = await codeBtn.evaluate((b) => { const r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(), o = b.getBoundingClientRect();
+        return { h: Math.round(o.height), lines: Math.round(t.height / parseFloat(getComputedStyle(b).lineHeight || 16)), room: Math.round(Math.min(t.top - o.top, o.bottom - t.bottom)) }; });
+      ok(fit.room >= 6, `${which} ${w}: the code button's label has room inside it (${fit.lines} line(s), ${fit.h} px tall, ${fit.room} px clear top and bottom)`);
       await p.screenshot({ path: name('1-panel') });
       await codeBtn.click(); await wait(400);
       ok((await p.locator('#lq-side-left .gp-step-title').innerText()).trim() === label, `${which} ${w}: the step's title matches the button`);
