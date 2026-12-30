@@ -1022,3 +1022,67 @@ test('card series: the admin panel\'s switch is read without signing in, handed 
   const none = make({ E: fakeEngine() }); await settle();
   assert.deepEqual(none.game.series, [], 'an engine without the route changes nothing');
 });
+
+// ---- sign-in fixes (Dec 28): a family's phones on one home Wi-Fi ran out of the engine's sign-ins for that address ----
+
+test('sign-in fixes: three calls that find the session gone wait for one refresh, not three', async () => {
+  const first = make(); first.host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const { E, store } = first;
+  const second = make({ E, store }); await settle();
+  Object.keys(E.sessions).filter(k => /^acc/.test(k)).forEach(k => delete E.sessions[k]);   // the access token has run out
+  E.calls.length = 0;
+  await Promise.all([second.api.refreshMe(), second.api.refreshMe(), second.api.refreshMe(), second.api.restore()]);
+  assert.equal(E.calls.filter(c => c.route === 'POST /v1/auth/refresh').length, 1);
+  assert.equal(E.calls.filter(c => c.route === 'POST /v1/auth/player-key').length, 0, 'no player-key sign-ins on top');
+});
+
+test('sign-in fixes: a refresh token another tab has just used is followed, not given up on', async () => {
+  const first = make(); first.host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const { E, store } = first;
+  const K = 'giddys-blinko.engine.v1', saved = JSON.parse(store.raw[K]), kept = saved.refreshToken;
+  // tab B opens holding a token another tab has since used; that tab saves the new one while B's refresh is on its way
+  store.setItem(K, JSON.stringify(Object.assign({}, saved, { refreshToken: 'rotated-away' })));
+  E.calls.length = 0;
+  const tabB = make({ E, store });
+  store.setItem(K, JSON.stringify(Object.assign({}, saved, { refreshToken: kept })));
+  await settle();
+  const sent = E.calls.filter(c => c.route === 'POST /v1/auth/refresh').map(c => c.body.refreshToken);
+  assert.deepEqual(sent, ['rotated-away', kept]);
+  assert.equal(E.calls.filter(c => c.route === 'POST /v1/auth/player-key').length, 0, 'no player-key sign-in on top');
+  assert.equal(tabB.game.profile.id, first.game.profile.id);
+});
+
+test('sign-in fixes: too many sign-ins says so (not "no connection" or "server did not answer"), and saved sign-ins rest for a while', async () => {
+  const E = fakeEngine();
+  E.fail['POST /v1/players'] = async () => ({ ok: false, status: 429, json: async () => ({ error: { code: 'rate_limited', message: 'too many requests, try again shortly', retryAfter: 600 } }) });
+  const t = make({ E });
+  await t.api.startAccount();
+  assert.match(JSON.stringify(t.ui.shown.pop()), /Too many sign-ins from this network/);
+  // a phone with a saved sign-in that the engine refuses for now: no more automatic tries until the wait is over
+  const first = make(); first.host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  let clock = 1e12;
+  first.E.fail['POST /v1/auth/refresh'] = async () => ({ ok: false, status: 429, json: async () => ({ error: { code: 'rate_limited', retryAfter: 600 } }) });
+  const again = make({ E: first.E, store: first.store, opts: { now: () => clock } }); await settle();
+  const tries = () => first.E.calls.filter(c => c.route === 'POST /v1/auth/refresh').length;
+  const before = tries();
+  assert.equal(await again.api.restore(), false);
+  assert.equal(tries(), before, 'rests while the engine says wait');
+  clock += 601000;
+  await again.api.restore();
+  assert.equal(tries(), before + 1, 'tries again once the wait is over');
+});
+
+test('sign-in fixes: an account that already has its email shows SIGNED IN (greyed) in place of SAVE YOUR PROGRESS', async () => {
+  const E = fakeEngine();
+  const t = make({ E, opts: { accountsUrl: 'https://accounts.example' } });
+  t.host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  assert.equal(t.game.profile.canSave, true);
+  assert.equal(t.game.profile.emailSignedIn, false);
+  Object.values(E.players).forEach(p => p.apps.push({ app: 'blinko', provider: 'account' }));
+  await t.api.refreshMe();
+  assert.equal(t.game.profile.canSave, false);
+  assert.equal(t.game.profile.emailSignedIn, true);
+  const screen = fs.readFileSync(path.join(root, 'src/view/accountScreen.js'), 'utf8');
+  assert.match(screen, /profile\.emailSignedIn\) buttons\.push\(\{ name: 'signed-in', label: 'SIGNED IN', on: false, done: true/);
+  assert.match(screen, /if \(b\.done\) c\.parts\.forEach\(o => o\.setAlpha && o\.setAlpha\(DONE_ALPHA\)\)/);
+});

@@ -399,10 +399,27 @@
       return ans;
     }
 
+    /**
+     * One refresh at a time (sign-in fixes, Dec 28: a family's phones on one Wi-Fi ran out of the engine's sign-ins for that address). Every
+     * caller waits for the one on its way. The refresh token rotates with each use, so a 401 here first checks whether another tab of the game
+     * has just used it and saved the new one, and tries once more with that one before giving up.
+     */
     function refresh() {
       if (!state.refreshToken) return Promise.reject(new EngineError(401, 'bad_refresh_token', 'No refresh token'));
-      if (!refreshing) refreshing = request('POST', '/v1/auth/refresh', { refreshToken: state.refreshToken }, { auth: false }).then(takeSession).finally(() => { refreshing = null; });
+      if (!refreshing) {
+        const send = token => request('POST', '/v1/auth/refresh', { refreshToken: token }, { auth: false });
+        const sent = state.refreshToken;
+        refreshing = send(sent).catch(e => {
+          const kept = storedRefreshToken();
+          if (e.status === 401 && kept && kept !== sent) { state.refreshToken = kept; return send(kept); }
+          throw e;
+        }).then(takeSession).finally(() => { refreshing = null; });
+      }
       return refreshing;
+    }
+    /** The refresh token this phone's storage holds now (another tab of the game may have saved a newer one). */
+    function storedRefreshToken() {
+      try { const raw = backing && backing.getItem(KEY); const v = raw ? JSON.parse(raw) : null; return (v && v.refreshToken) || null; } catch (e) { return null; }
     }
 
     const keyLogin = () => request('POST', '/v1/auth/player-key', { playerKey: state.playerKey }, { auth: false }).then(takeSession);
@@ -494,6 +511,7 @@
       const unnamed = isUnnamed(p);
       const profile = { id: p.id, name: guest ? 'Guest' : unnamed ? 'No name yet' : p.name, guest, unnamed, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true, canShare: true, onLeaderboards: p.onLeaderboards === true };
       profile.canSave = !!accountsUrl && !hasAccountSignIn(m);   // SAVE YOUR PROGRESS in the Account drawer: no email on this account yet
+      profile.emailSignedIn = !!accountsUrl && hasAccountSignIn(m);   // the email is already on this account: the drawer shows SIGNED IN, greyed out
       if (capNote) profile.note = capNote;
       if (g) {
         profile.stats = { rounds: g.rounds, wins: g.wins, losses: g.losses, bestTime: g.bestTime, bestScore: g.bestScore };
@@ -587,8 +605,10 @@
     // ---- signing in ----
 
     /** Start of every visit (and when the phone is back online): sign in with what this phone kept. Never throws. */
+    let limitedUntil = 0;   // the engine said too many sign-ins from this address: the automatic tries rest until then
     async function restore() {
       if (signedIn() && access) return true;
+      if (now() < limitedUntil) return false;
       if (state.refreshToken || state.playerKey) setSyncing(true);   // an account to fetch: the CARDS button spins until its numbers arrive
       const ok = await restoreNow();
       if (!ok) setSyncing(false);
@@ -603,6 +623,7 @@
         } else if (state.playerKey) await keyLogin();
         else return false;
       } catch (e) {
+        if (e.status === 429) limitedUntil = now() + Math.max(60, e.retryAfter || 300) * 1000;   // too many sign-ins here: no more tries for a while
         if (e.code === 'bad_player_key') forget();   // the engine does not know this key any more: play as a guest
         // (a deleted account, 410 account_deleted, has already wiped this phone in request())
         return false;                                 // no connection or the engine is down: try again later; the saved key stays
@@ -635,7 +656,7 @@
 
     async function startAccount() {
       try { takeSession(await request('POST', '/v1/players', {}, { auth: false })); afterSignIn(); }
-      catch (e) { await ui.show({ title: 'Could not start', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'The points server did not answer. Try again in a moment.' }); }
+      catch (e) { await ui.show({ title: 'Could not start', body: signInTrouble(e, 'The points server did not answer. Try again in a moment.') }); }
     }
 
     async function enterCode() {
@@ -647,7 +668,7 @@
       catch (e) {
         await ui.show(e.code === 'code_signs_in_only'
           ? { title: 'Blinko has its own points', body: 'A sign-in code only works on a Blinko with no points yet. To join the two, tap LINK ANOTHER APP here, then SHOW A CODE FOR TRIP SHEET.' }
-          : { title: 'Code not accepted', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Codes last 10 minutes and work once. Make a new one in Trip Sheet.' });
+          : { title: 'Code not accepted', body: signInTrouble(e, 'Codes last 10 minutes and work once. Make a new one in Trip Sheet.') });
       }
     }
 
@@ -677,6 +698,9 @@
     }
 
     const NO_CONNECTION = 'No connection. Try again when you are online.';
+    // The engine refuses sign-ins after too many from one address (a home Wi-Fi shared by a family): that says so, not "no connection".
+    const TOO_MANY_SIGN_INS = 'Too many sign-ins from this network. Try again in a few minutes.';
+    const signInTrouble = (e, other) => (e.status === 0 ? NO_CONNECTION : e.status === 429 || e.code === 'rate_limited' ? TOO_MANY_SIGN_INS : other);
 
     async function emailSignIn() {
       const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true, alt: TRIP_SHEET_ALT });
@@ -685,7 +709,7 @@
       const email = String(typed).trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { await ui.show({ title: 'Check the email', body: 'That does not look like an email address.' }); return; }
       try { await accountCall('POST', '/v1/auth/email/start', { email }); }
-      catch (e) { await ui.show({ title: 'Could not send the code', body: e.status === 0 ? NO_CONNECTION : (e.message || 'Try again in a moment.') }); return; }
+      catch (e) { await ui.show({ title: 'Could not send the code', body: signInTrouble(e, e.message || 'Try again in a moment.') }); return; }
       let acct = null;
       for (let tries = 0; tries < 3 && !acct; tries++) {
         const c = await ui.prompt({ title: 'Check your email', body: `Type the 6-digit code we sent to ${email}.`, placeholder: '123456', ok: 'SIGN IN', digits: true });
@@ -693,7 +717,7 @@
         try { acct = await accountCall('POST', '/v1/auth/email/verify', { email, code: String(c).replace(/\D/g, '') }); }
         catch (e) {
           if (e.code === 'wrong_code' || e.code === 'bad_code') { await ui.show({ title: 'Code not accepted', body: e.message || 'Check the email and try again.' }); continue; }
-          await ui.show({ title: 'Not signed in', body: e.status === 0 ? NO_CONNECTION : (e.message || 'Try again in a moment.') }); return;
+          await ui.show({ title: 'Not signed in', body: signInTrouble(e, e.message || 'Try again in a moment.') }); return;
         }
       }
       if (!acct) return;
@@ -706,7 +730,7 @@
       } catch (e) {
         await ui.show(e.code === 'account_has_player'
           ? { title: 'This email already has points', body: 'Your email account has its own points. Sign in with it on a new phone, or use Link another app to join the two.' }
-          : { title: 'Not signed in', body: e.status === 0 ? NO_CONNECTION : 'The points server did not answer. Try again in a moment.' });
+          : { title: 'Not signed in', body: signInTrouble(e, 'The points server did not answer. Try again in a moment.') });
         return;
       } finally {
         accountCall('POST', '/v1/auth/signout', {}, acct.accessToken).catch(() => {});   // only the engine's session stays on this phone
