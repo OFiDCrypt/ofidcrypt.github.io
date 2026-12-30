@@ -1,6 +1,7 @@
 /**
  * The ? help guide: four short pages (How to play, Watch out, Streaks, Points), in the left drawer, opened from the question-mark button on the home screen.
  * Every number comes from CONFIG (balls to win, lives, streak steps, points), so the guide never drifts from the rules.
+ * The first page ends with Ask Giddy (when the chat is plugged in) and Quick guides: two buttons that open the One-Minute Card and the Five-Minute Quick Start (CONFIG.guides).
  * Tap the arrows to turn the page (sideways swipes turn pages too; only the header or the pull tab drags the drawer shut). BACK returns to the home screen. With Motion effects off the pages simply appear.
  */
 (function (GB) {
@@ -126,8 +127,9 @@
       if (page.foot) y += u(10);
       // Ask Giddy, when the chat is plugged in: its row on the first page, How to play, only (Tokin, Dec 23); the purple CHAT button is on every page
       const chat = index === 0 && this.scene.chatPanel ? this.scene.chatPanel() : null;
-      this.chatRow = null;
+      this.chatRow = null; this.guidesRow = null;   // set again below when this page has them
       if (chat) { const t = this.chatTile(y); pieces.push(t.group); y += t.height + u(10); }
+      if (index === 0 && this.hasGuides()) { const t = this.guidesTile(y); pieces.push(t.group); y += t.height + u(10); }
       this.contentH = u(70) + y - u(10);
       if (this.drawn && this.drawer.screen === this) this.drawer.contentChanged();
       if (anim && dir) pieces.forEach((p, i) => {   // glide in one after another, from the side the page is turning
@@ -154,6 +156,40 @@
       this.pageLayer.add(group);
       this.chatRow = group;
       return { group, height: h };
+    }
+
+    /** True when CONFIG.guides has both addresses (https only), so the Quick guides row has somewhere to go. */
+    hasGuides() { const g = GB.CONFIG.guides; return !!(g && /^https:\/\//i.test(g.oneMinute || '') && /^https:\/\//i.test(g.fiveMinute || '')); }
+
+    /**
+     * "Quick guides": a row like the others (card, picture, bold line, muted line) with two buttons under the text, side by side at the same size,
+     * inset by the card's padding (Madden, Dec 29: careful with small buttons and margins). Each opens a guide outside the game (`follow`).
+     */
+    guidesTile(y) {
+      const scene = this.scene, cw = this.cw, u = px => this.u(px), pad = u(12), textX = pad + u(40), wrap = cw - textX - pad, g = GB.CONFIG.guides;
+      const lead = this.say(textX, y + pad, 'Quick guides', { size: 16, bold: true, wrap });
+      const lh = typeof lead.height === 'number' ? lead.height : u(20);
+      const body = this.say(textX, y + pad + lh + u(2), 'Every rule on one page, or five minutes for your first round.', { size: 13, color: 'mut', wrap });
+      const bh = typeof body.height === 'number' ? body.height : u(34);
+      const textBottom = Math.max(y + pad + lh + u(2) + bh, y + pad + u(36));   // under the picture too, so the buttons never crowd it
+      const gap = u(8), btnH = u(40), btnW = (cw - 2 * pad - gap) / 2, btnY = textBottom + u(10) + btnH / 2;
+      const one = this.chip(pad + btnW / 2, btnY, btnW, btnH, '1-MINUTE CARD', { size: 13, onClick: () => this.follow(g.oneMinute) });
+      const five = this.chip(cw - pad - btnW / 2, btnY, btnW, btnH, '5-MINUTE GUIDE', { size: 13, onClick: () => this.follow(g.fiveMinute) });
+      const h = btnY + btnH / 2 + pad - y;
+      const card = this.card(0, y, cw, h);
+      const icon = scene.add.image(pad + u(16), y + pad + u(18), 'ui/icon-help').setDisplaySize(u(34), u(34));
+      const group = scene.add.container(0, 0);
+      group.add([card, icon, lead, body, ...one.parts, ...five.parts]);
+      this.pageLayer.add(group);
+      this.guidesRow = group;
+      return { group, height: h };
+    }
+
+    /** A guide opens outside the game: a new tab on the web (this one keeps playing), the phone's browser in the store apps. https only. */
+    follow(url) {
+      if (!/^https:\/\//i.test(url || '')) return;
+      if (this.opts && typeof this.opts.open === 'function') { this.opts.open(url); return; }
+      try { const w = globalThis.open(url, '_blank', 'noopener'); if (!w && globalThis.location) globalThis.location.assign(url); } catch (e) { /* no window: nothing to open */ }
     }
 
     /** Help's footer button: with the chat plugged in, the purple CHAT button opens Ask Giddy in this drawer (Help closes with a swipe or a tap outside). */

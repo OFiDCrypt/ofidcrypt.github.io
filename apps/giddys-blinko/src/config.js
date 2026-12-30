@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 137;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 138;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -83,6 +83,10 @@
     // The level builder page (builder/index.html, internal testing). It is a separate page outside src/: false shows its "turned off" note instead.
     // appUrl: in the store apps the crane button opens the website's builder in the phone's browser (the app doesn't carry builder/, which reads ../index.html).
     builder: { enabled: true, appUrl: 'https://blinko.giddys.ca/builder/' },
+
+    // The two printable guides (guides/, written by tools/guides.js from these same rules), opened from the Quick guides row on Help's first page.
+    // Full addresses so the store apps open the website's copy in the phone's browser (the apps don't carry guides/). Empty or missing hides the row.
+    guides: { oneMinute: 'https://blinko.giddys.ca/guides/Blinko-One-Minute-Card.html', fiveMinute: 'https://blinko.giddys.ca/guides/Blinko-Five-Minute-Quick-Start.html' },
 
     // After the zoomed game-over screen, a tap can show the full results panel (true) or go straight to the menu (false).
     // Hands-off timing: the zoomed screen moves on to the results by itself, then the results return to the menu.
