@@ -409,9 +409,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .drawer-mark svg[hidden] { display: none; }
 
 /* Leaning square: a 2px outline leaning 8deg behind a tile, field or button (the outline leans, the content stays upright) */
-/* --lean-in: how far the lean pulls the outline's lower right corner in, so text on a tile's lower row keeps the same room
-   from the edge as the upper row (Madden, Dec 30: "Because of the container shape extra breathing room is needed") */
-.lean { position: relative; isolation: isolate; --lean-in: 8px; }
+.lean { position: relative; isolation: isolate; }
 .lean::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border: 2px solid var(--line); border-radius: 14px;
   background: color-mix(in srgb, var(--ink) 4%, var(--surface-strong)); transform: skewX(-8deg); transition: border-color 200ms ease, transform 120ms ease;
@@ -632,12 +630,16 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 /* The token tile: the coin over two lines, "TOKEN" over the name, and "You have ..." at the lower right on the name's line, clear
    of the leaning right edge (Madden, Dec 30: "I recommend lower right on same line as price slots"). The inner span steps
    aside (display: contents) so its two lines and the balance share one grid. */
-.send-token { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px; align-items: center; min-height: 68px; }
+.send-token { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px; align-items: center; min-height: 68px; }
 .send-token > img { grid-row: 1 / span 2; }
 .send-token > span { display: contents; }
-.send-token small { grid-column: 2; grid-row: 1; align-self: end; }
+/* The top line: Token, then the balance on the right, so the token's name below keeps the whole width (Madden, Dec 30: "Put the
+   'you have' on the line above first. Otherwise we are using left and right scroll"): a balance too long for the line scrolls
+   sideways like the swap tiles' names (liquidity/ticker.js) */
+.send-top { grid-column: 2; grid-row: 1; align-self: end; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.send-top small { flex: none; }
 .send-token select { grid-column: 2; grid-row: 2; padding-right: 0; }   /* no arrow here, so no room kept for one (the name shows whole at 320 px) */
-.send-token em { grid-column: 3; grid-row: 2; justify-self: end; margin-right: var(--lean-in); font-style: normal; font-size: 13px; color: var(--ink-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.send-token em { flex: 0 1 auto; min-width: 0; margin-left: auto; font-style: normal; font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 359px) { .send-token { column-gap: 6px; } .send-token em { font-size: 12px; } }
 #sendTo { font-size: 14px; letter-spacing: 0; text-overflow: ellipsis; }
 #sendMsg:empty, #sendCheckMsg:empty { display: none; }

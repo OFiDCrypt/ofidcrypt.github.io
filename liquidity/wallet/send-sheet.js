@@ -9,6 +9,7 @@
    No libraries beyond the page's @solana/web3.js (passed in as web3). */
 
 import { NETWORKS } from './network.js';
+import { tick } from '../ticker.js';   // a balance too long for its line scrolls sideways
 import { toRaw, fromRaw, groupAddress, readBalance, checkRecipient, buildTransfer, maxSolRaw, simulate, waitForConfirm } from './send-transfer.js';
 
 const SOL_DECIMALS = 9;
@@ -71,6 +72,13 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     return frac ? `${m[1]}.${frac}` : m[1];
   };
 
+  /** The balance line above the token's name (wallet.html .send-top): a balance too long for it scrolls sideways (ticker.js) */
+  function showHave(text) {
+    el.have.replaceChildren(Object.assign(document.createElement('span'), { textContent: text }));
+    tick(el.have);
+  }
+  addEventListener('resize', () => { if (root.style.display === 'flex') tick(el.have); });
+
   function setLogo(img, sym) {
     const t = tokens[sym];
     const src = t && (t.coin || t.logo);
@@ -84,17 +92,17 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     const owner = address();
     if (!connection) useNetwork();
     state.balance = null;
-    el.have.textContent = owner ? '…' : '';
+    showHave(owner ? '…' : '');
     if (!owner) return;
     const sym = state.sym;
     try {
       const bal = await readBalance({ web3, connection, owner, token: token() });
       if (sym !== state.sym) return;   // the token changed while this was read
       state.balance = bal;
-      // Up to 6 decimals, cut and never rounded up, so it fits on the token's line beside the name (Dec 30); Max sends it all
-      el.have.textContent = `You have ${shortAmount(fromRaw(bal, token().decimals))}`;
+      // Up to 6 decimals, cut and never rounded up (Dec 30); on the line above the name, scrolling when too long; Max sends it all
+      showHave(`You have ${shortAmount(fromRaw(bal, token().decimals))}`);
     } catch {
-      el.have.textContent = '';
+      showHave('');
     }
     validate();
   }
