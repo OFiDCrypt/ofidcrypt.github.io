@@ -1,0 +1,24 @@
+ok giddys 320: form opens below the card
+ok giddys 320: 14.0 px between card and form
+ok giddys 320: Send as wide as the boxes (242)
+ok giddys 320: label styles load (shared CSS)
+ok giddys 320: nothing wider than the screen
+ok giddys 320: thanks shows after a send
+ok giddys 320: no Gmail address on the page
+ok merchant 320: form opens below the card
+ok merchant 320: 14.0 px between card and form
+ok merchant 320: Send as wide as the boxes (242)
+ok merchant 320: label styles load (shared CSS)
+ok merchant 320: nothing wider than the screen
+ok giddys 412: form opens below the card
+ok giddys 412: 14.0 px between card and form
+ok giddys 412: Send as wide as the boxes (334)
+ok giddys 412: label styles load (shared CSS)
+ok giddys 412: nothing wider than the screen
+ok giddys 412: thanks shows after a send
+ok giddys 412: no Gmail address on the page
+ok merchant 412: form opens below the card
+ok merchant 412: 14.0 px between card and form
+ok merchant 412: Send as wide as the boxes (334)
+ok merchant 412: label styles load (shared CSS)
+ok merchant 412: nothing wider than the screen
