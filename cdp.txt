@@ -1,0 +1,4 @@
+cdp add {"url":"/shop.html","bell":true,"count":"1","open":false,"locked":false}
+ok android: bell shows 1
+cdp open {"url":"/shop.html","bell":true,"count":"","open":true,"locked":true,"badge":"Spin ready"}
+ok android: list opens, page locked, count cleared
