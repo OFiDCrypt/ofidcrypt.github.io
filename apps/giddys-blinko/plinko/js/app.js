@@ -20,7 +20,7 @@
   const STORE = 'blinko-plinko-table', FADE_MS = 320, W = 360, H = 640;
   const ART = { bg: '../assets/themes/giddy/background.webp', ball: '../assets/shared/items/ball_main.webp', gold: '../assets/shared/coins/coin_cadg.webp',
     silver: '../assets/shared/coins/coin_giddy.webp', card: '../assets/cards/back.webp', powerup: 'assets/hot-streak.webp', chest: '../assets/shared/items/chest_closed.webp', logo: '../assets/shared/title_logo.webp',
-    cardsLogo: '../assets/cards/book/giddys-cards-logo.webp' };   // the Giddy's Cards logo over the cards won (Tokin, Dec 30: centred)
+    cardsLogo: '../assets/cards/book/cards-word.webp' };   // the holo "Cards" word from the Giddy's Cards logo over the cards won (Tokin, Dec 30: centred; "Just use Cards": the screen already says Giddy's)
   if (!T.TABLE.enabled) { document.querySelector('.pk-main').innerHTML = '<p class="pk-muted">The Plinko test is turned off.</p>'; return; }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -288,7 +288,7 @@
     box.innerHTML = `<div class="pk-s-panel"><h2>Bonus round</h2>`
       + (coinRows.length ? `<h3>COINS</h3>${coinRows.join('')}` : '')
       + (rows.points ? `<h3>POINTS</h3>${row(null, `10 points \u00d7 ${rows.points}`, value.points)}` : '')
-      + (cards.length ? `<h3 class="pk-s-cardshead"><img class="pk-s-logo" src="${ART.cardsLogo}" alt="CARDS: Giddy\u2019s Cards"><span>${cards.reduce((n, c) => n + c.pts, 0) ? '+' + cards.reduce((n, c) => n + c.pts, 0).toLocaleString('en-US') : ''}</span></h3><div class="pk-s-cards">${cardThumbs}</div>` : '')
+      + (cards.length ? `<h3 class="pk-s-cardshead"><img class="pk-s-logo" src="${ART.cardsLogo}" alt="Cards"><span>${cards.reduce((n, c) => n + c.pts, 0) ? '+' + cards.reduce((n, c) => n + c.pts, 0).toLocaleString('en-US') : ''}</span></h3><div class="pk-s-cards">${cardThumbs}</div>` : '')
       + (!coinRows.length && !rows.points && !cards.length ? '<p class="pk-s-none">So close! No prizes this time.</p>' : '')
       + `<div class="pk-s-total"><span>Total</span><b>${(counted ? (plan.points.paid != null ? plan.points.paid : total) : total).toLocaleString('en-US')} pts</b></div>`
       + `<p class="pk-s-note">${esc(note)}</p></div><button class="pk-btn pk-primary pk-s-go" type="button">Continue</button>`;

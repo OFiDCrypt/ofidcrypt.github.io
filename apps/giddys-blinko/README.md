@@ -681,6 +681,6 @@ Tokin (Dec 28, main channel): "Pass on the app fixes". His wife's email sign-in 
 Tokin (Dec 30): "Both spots, would it look better centered on Plinko?"
 
 - **Card reveal** (`src/giftReveal.js`): the logo sits over "A GIFT FOR YOU", on the Tap to open screen and on the reveal itself. `o.logo` gives the picture; `CONFIG.gifts.logo` (the card collection's own `assets/cards/book/giddys-cards-logo.webp`) is passed by `src/cardGifts.js` and by the Plinko bonus reveal (`src/plinkoBonus.js`). null leaves it out.
-- **Plinko results** (`plinko/js/app.js`, `plinko/plinko.css`): the logo replaces the CARDS heading, centred over the centred row of cards, with their points at the right.
+- **Plinko results** (`plinko/js/app.js`, `plinko/plinko.css`): the holo "Cards" word alone (`assets/cards/book/cards-word.webp`, cut from the same logo; Tokin: "Just use Cards", the screen already says Giddy's) replaces the CARDS heading, centred over the centred row of cards, with their points at the right.
 - Both fade in once loaded, never pop in. Both screens are always dark, in the light theme too, so the white "Giddy's" needs no backing. The cards themselves are unchanged.
 - Tests: `tests/cardGifts.test.js` (the logo wiring), `tests/plinkoEveryRound.test.js` (the heading).

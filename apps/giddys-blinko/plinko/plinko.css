@@ -60,7 +60,7 @@ html.pk-bonus, .pk-bonus body { height: 100%; overflow: hidden; background: #0b0
 /* The cards won: the Giddy's Cards logo centred over the centred row of cards (Tokin, Dec 30), their points at the right */
 .pk-s-panel h3.pk-s-cardshead { position: relative; justify-content: center; align-items: center; margin-top: 14px; min-height: 30px; }
 .pk-s-panel h3.pk-s-cardshead span { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
-.pk-s-logo { display: block; width: 132px; height: auto; opacity: 0; transition: opacity .5s ease; }
+.pk-s-logo { display: block; width: 96px; height: auto; opacity: 0; transition: opacity .5s ease; }
 .pk-s-logo.pk-in { opacity: 1; }
 .pk-s-row { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; min-height: 30px; font-size: 15px; }
 .pk-s-row img { width: 22px; height: 22px; object-fit: contain; }
