@@ -684,3 +684,12 @@ Tokin (Dec 30): "Both spots, would it look better centered on Plinko?"
 - **Plinko results** (`plinko/js/app.js`, `plinko/plinko.css`): the holo "Cards" word alone (`assets/cards/book/cards-word.webp`, cut from the same logo; Tokin: "Just use Cards", the screen already says Giddy's) replaces the CARDS heading, centred over the centred row of cards, with their points at the right.
 - Both fade in once loaded, never pop in. Both screens are always dark, in the light theme too, so the white "Giddy's" needs no backing. The cards themselves are unchanged.
 - Tests: `tests/cardGifts.test.js` (the logo wiring), `tests/plinkoEveryRound.test.js` (the heading).
+## Card collection: taps only on a real tap, cards wave in (side branch, build number set when it goes live)
+
+Tokin (Dec 30): a swipe must not fire a card's or a locked card's reaction first, and "animate the cards in quickly like a wave, left to right top row then bottom row like from elevated placed down".
+
+- **The cause:** a card counted a tap from where the finger lifted, and only if it had seen the touch start. A swipe that started on one card and lifted over another fired the second card's tap (a locked card shook) before the page turned.
+- **Tap guard** (`src/liquidity/gestures.js`, shared, app-agnostic `LiquidityGestures.tap`): a tap is the same finger, down and up on the same card, never further than 10 px on the way (every move counts, over the card or not; `gameScene.onPointerMove` passes them on). A page turn or a press-and-hold cancels it.
+- **Wave** (`src/liquidity/wave.js`, shared `LiquidityWave`): each page's cards, with their words and badges, come in top row left to right then the next row, each settling down from slightly raised and larger (40 ms apart, 220 ms each), and leave the same way, quicker, before the next page comes in. Off with Motion effects off, the phone's reduce motion, Lite mode, or `CONFIG.cardBook.wave = false`. The cards themselves are unchanged.
+- Tests: `tests/bookWave.test.js`.
+- **SWAP over BACK** (Tokin, Dec 30: "put the swap button to overlay size and shape over the back button behind"): a card opened from the collection puts SWAP (and a tester's RETURN TO VAULT) exactly over the collection's BACK: the same middle, width, height and corners (`cover` from `cardBook.showDetail`, `GB.Button`'s new `size`), with an opaque pill under it so BACK never shows through. It shows and hides with the card as before.

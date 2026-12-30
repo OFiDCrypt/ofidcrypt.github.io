@@ -18,8 +18,11 @@
 
   class CardViewer {
     /** `onClose` runs once the viewer has gone (the collection screen is underneath). */
-    constructor(scene, theme, kind, count, { onClose, origin } = {}) {
-      this.origin = origin || null;   // where the tapped tile sits ({ x, y, w, h } in world units): the card grows out of it
+    constructor(scene, theme, kind, count, { onClose, origin, cover = null } = {}) {
+      this.origin = origin || null;
+      // cover: { y, w, h } the button under the open card that SWAP and RETURN TO VAULT sit exactly over (the collection's BACK), in the
+      // collection's own units; without it they sit at the bottom as before (Tokin, Dec 30: SWAP the same size and shape as BACK behind it)
+      this.cover = cover;   // where the tapped tile sits ({ x, y, w, h } in world units): the card grows out of it
       this.scene = scene; this.theme = theme; this.kind = kind; this.count = count; this.onClose = onClose;
       this.objects = [];   // everything on screen, in the collection's `detail` list
       this.texts = [];     // text that belongs to the small card and fades away when it goes full screen
@@ -239,16 +242,30 @@
       this.vaultParts = [];
       const scene = this.scene, bridge = scene.bridge;
       if (!copy || !bridge || !GB.Button) return;
-      const kind = this.kind, y = GB.CONFIG.height - 46 + GB.View.shift();
-      const b = new GB.Button(scene, { x: GB.CONFIG.width / 2, y, label: 'RETURN TO VAULT', variant: 'secondary', onClick: () => {
+      const kind = this.kind, { y, size } = this.coverAt();
+      const b = new GB.Button(scene, { x: GB.CONFIG.width / 2, y, label: 'RETURN TO VAULT', variant: 'secondary', size, onClick: () => {
         if (this.busy || this.over || this.state.u > 0.05) return;
         this.fly(-1);
         bridge.action('award-return', { award: copy.id, card: kind.id, name: kind.name, edition: copy.edition, of: copy.of, status: copy.status });
       } });
-      b.parts.forEach(o => { o.setDepth(17); o.gbShow = true; });
-      this.vaultParts = b.parts;
-      this.objects.push(...b.parts);
-      this.texts.push(...b.parts);
+      const parts = this.coverBacking(b).concat(b.parts);   // over BACK: an opaque backing first, so BACK never shows through the see-through pill
+      parts.forEach(o => { o.setDepth(o.gbBacking ? 16.9 : 17); o.gbShow = true; });
+      this.vaultParts = parts;
+      this.objects.push(...parts);
+      this.texts.push(...parts);
+    }
+
+    /** Where SWAP and RETURN TO VAULT go: exactly over the collection's BACK (same middle, width and height), else the old bottom place. */
+    coverAt() {
+      const c = this.cover;
+      if (c && Number.isFinite(c.y)) return { y: c.y + GB.View.shift(), size: c.w && c.h ? { w: c.w, h: c.h } : null };
+      return { y: GB.CONFIG.height - 46 + GB.View.shift(), size: null };
+    }
+
+    /** Over the collection's BACK only: the same pill, filled with the dark pill's own colour at full strength, under the button. */
+    coverBacking(b) {
+      if (!this.cover || !b || !b.pill || !this.scene.textures.exists('ui/pill-solid')) return [];
+      return [this.scene.add.image(b.pill.x, b.pill.y, 'ui/pill-solid').setDisplaySize(b.pill.displayWidth, b.pill.displayHeight).setTint(0x1a0f33)].map(o => { o.gbBacking = true; return o; });
     }
 
     /**
@@ -261,16 +278,17 @@
       const wallet = ((GB.CONFIG.card || {}).walletKinds || []).some(k => k.id === kind.id);
       const on = GB.GameFeatures && GB.GameFeatures.on('card-swaps') === true;
       if (!on || wallet || !bridge || !bridge.profile || !GB.Button) return;
-      const y = GB.CONFIG.height - 46 + GB.View.shift();
-      const b = new GB.Button(scene, { x: GB.CONFIG.width / 2, y, label: 'SWAP', variant: 'secondary', onClick: () => {
+      const { y, size } = this.coverAt();
+      const b = new GB.Button(scene, { x: GB.CONFIG.width / 2, y, label: 'SWAP', variant: 'secondary', size, onClick: () => {
         if (this.busy || this.over || this.state.u > 0.05) return;
         this.fly(-1);
         bridge.action('card-swap', { card: kind.id, name: kind.name });
       } });
-      b.parts.forEach(o => { o.setDepth(17); o.gbShow = true; });
-      this.vaultParts = b.parts;   // shown and hidden with the card's size exactly like RETURN TO VAULT (layout)
-      this.objects.push(...b.parts);
-      this.texts.push(...b.parts);
+      const parts = this.coverBacking(b).concat(b.parts);   // over BACK: an opaque backing first, so BACK never shows through the see-through pill
+      parts.forEach(o => { o.setDepth(o.gbBacking ? 16.9 : 17); o.gbShow = true; });
+      this.vaultParts = parts;   // shown and hidden with the card's size exactly like RETURN TO VAULT (layout)
+      this.objects.push(...parts);
+      this.texts.push(...parts);
     }
 
     /** The ? sits just right of the widest line of the name and ticker text under the small card. */
