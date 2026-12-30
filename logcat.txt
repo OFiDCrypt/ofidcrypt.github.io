@@ -1,0 +1,26 @@
+12-30 01:29:17.446  3497  3739 D Capacitor: Handling local request: https://localhost/native/intro-video.js
+12-30 01:29:18.090  3497  3497 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:29:18.098  3497  3497 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:29:18.099  3497  3497 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:29:18.100  3497  3497 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:29:18.107  3497  3497 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:29:18.217  3497  3722 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro.mp4
+12-30 01:29:18.362  3497  3497 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+12-30 01:29:18.443  3497  3497 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-30 01:29:32.323  1062  1076 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsIntroPreferenceController
+12-30 01:29:32.403  1062  1076 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingTopIntroController
+12-30 01:29:34.259  1062  1076 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.users.MultiUserTopIntroPreferenceController
+12-30 01:30:16.607  5345  5400 D Capacitor: Handling local request: https://localhost/native/intro-video.js
+12-30 01:30:17.159  5345  5345 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:30:17.176  5345  5345 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:30:17.183  5345  5345 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:30:17.185  5345  5345 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:30:17.188  5345  5345 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-30 01:30:17.806  5345  5397 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro.mp4
+12-30 01:30:18.047  5345  5345 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+12-30 01:30:18.050  5345  5345 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-30 01:30:23.820  1062  4478 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsIntroPreferenceController
+12-30 01:30:23.834  1062  4478 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingTopIntroController
+12-30 01:30:23.943  1062  1076 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsIntroPreferenceController
+12-30 01:30:23.992  1062  1076 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingTopIntroController
+12-30 01:30:24.040  1062  4478 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.users.MultiUserTopIntroPreferenceController

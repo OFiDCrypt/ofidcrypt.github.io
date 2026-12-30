@@ -1,0 +1,152 @@
+5335:12-30 01:29:18.196  3497  3865 E Capacitor/Plugin: Item with given key does not exist
+5336:12-30 01:29:18.196  3497  3865 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+5337:12-30 01:29:18.196  3497  3865 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+5338:12-30 01:29:18.196  3497  3865 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+5339:12-30 01:29:18.196  3497  3865 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+5340:12-30 01:29:18.196  3497  3865 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+5341:12-30 01:29:18.196  3497  3865 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+5342:12-30 01:29:18.196  3497  3865 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+5343:12-30 01:29:18.196  3497  3865 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+5344:12-30 01:29:18.196  3497  3865 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+5345:12-30 01:29:18.196  3497  3865 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+5346:12-30 01:29:18.196  3497  3865 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+5347:12-30 01:29:18.196  3497  3865 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+5348:12-30 01:29:18.196  3497  3865 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+5349-12-30 01:29:18.197  3497  3865 D Capacitor: Sending plugin error: {"save":false,"callbackId":"113031497","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+5350-12-30 01:29:18.200   338   338 D Zygote  : Forked child process 3994
+5351-12-30 01:29:18.202   522   555 W ActivityManager: Slow operation: 363ms so far, now at startProcess: returned from zygote!
+5352-12-30 01:29:18.202  1501  2886 I NearbySharing: Granted slice and Uri permissions to android [CONTEXT service_id=194 ]
+5353-12-30 01:29:18.217  3497  3722 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro.mp4
+5354-12-30 01:29:18.220  3977  3977 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 1000; state: ENABLED
+5355-12-30 01:29:18.220  3977  3977 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 1000; state: ENABLED
+5356-12-30 01:29:18.224  3977  3977 D CompatibilityChangeReporter: Compat change id reported: 3400644; UID 1000; state: ENABLED
+5357-12-30 01:29:18.231  3977  3977 D nativeloader: Configuring clns-shared-6 for other apk /system/priv-app/DynamicSystemInstallationService/DynamicSystemInstallationService.apk. target_sdk_version=34, uses_libraries=, library_path=/system/priv-app/DynamicSystemInstallationService/lib/x86_64:/system/priv-app/DynamicSystemInstallationService/DynamicSystemInstallationService.apk!/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.dynsystem:/system/priv-app/DynamicSystemInstallationService:/system/lib64:/system_ext/lib64
+5358-12-30 01:29:18.239   522   522 W NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
+5359-12-30 01:29:18.242  1674  2012 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+5360-12-30 01:29:18.242  1674  2012 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+5361-12-30 01:29:18.250  3977  3977 V GraphicsEnvironment: Currently set values for:
+5362-12-30 01:29:18.250  3977  3977 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+5363-12-30 01:29:18.250  3977  3977 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+5364-12-30 01:29:18.250  3977  3977 V GraphicsEnvironment: ANGLE GameManagerService for com.android.dynsystem: false
+5365-12-30 01:29:18.250  3977  3977 V GraphicsEnvironment: com.android.dynsystem is not listed in per-application setting
+5366-12-30 01:29:18.250  3977  3977 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+5367-12-30 01:29:18.252  3497  3722 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/space.webp
+5368-12-30 01:29:18.254   522   600 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 1000. pid: 3977
+5369-12-30 01:29:18.265  3994  3994 I .intentresolver: Using CollectorTypeCC GC.
+5370-12-30 01:29:18.267  3994  3994 W .intentresolver: Unexpected CPU variant for x86: x86_64.
+5371-12-30 01:29:18.267  3994  3994 W .intentresolver: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+5372-12-30 01:29:18.275  3497  3722 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/side-panel.js
+5373-12-30 01:29:18.275  2900  3542 D CompatibilityChangeReporter: Compat change id reported: 263076149; UID 10131; state: DISABLED
+5374-12-30 01:29:18.281  3994  3994 E .intentresolver: Not starting debugger since process cannot load the jdwp agent.
+5375-12-30 01:29:18.303  3497  3722 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/links.js
+5376-12-30 01:29:18.312  3497  3722 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/account-panel.js
+5377-12-30 01:29:18.318  1501  3684 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (Google SwiftShader)' by 'Google (Google Inc.)' [CONTEXT service_id=301 ]
+5378-12-30 01:29:18.324  3497  3722 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/pulse-box.js
+5379:12-30 01:29:18.362  3497  3497 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+5380-12-30 01:29:18.364   479   479 W libgoldfish-rild: Multi-element reporting criteria are not supported with HIDL HAL
+5381-12-30 01:29:18.374  1037  1391 I HeadsetPhoneState: stopListenForPhoneState(), no listener indicates nothing is listening
+5382-12-30 01:29:18.374  1037  1391 W HeadsetPhoneState: startListenForPhoneState, no event to listen
+5383-12-30 01:29:18.378  1061  1086 W System  : A resource failed to call AbstractCursor.close. 
+5384-12-30 01:29:18.378  1061  1086 W System  : A resource failed to call AbstractCursor.close. 
+5385-12-30 01:29:18.378  1061  1086 W System  : A resource failed to call AbstractCursor.close. 
+5386-12-30 01:29:18.380   479   479 W libgoldfish-rild: Multi-element reporting criteria are not supported with HIDL HAL
+5387-12-30 01:29:18.380  1037  1391 I HeadsetPhoneState: stopListenForPhoneState(), no listener indicates nothing is listening
+5388-12-30 01:29:18.380  1037  1391 W HeadsetPhoneState: startListenForPhoneState, no event to listen
+5389-12-30 01:29:18.443  3497  3497 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+5390-12-30 01:29:18.491  1501  1508 I gle.android.gms: Background concurrent copying GC freed 70571(3825KB) AllocSpace objects, 22(1024KB) LOS objects, 49% free, 9608KB/18MB, paused 33us,23us total 3.181s
+5391-12-30 01:29:18.508   522   543 W system_server: Long monitor contention with owner android.bg (553) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in android.os.Message android.os.MessageQueue.next() for 333ms
+5392-12-30 01:29:18.509   522   543 W Looper  : Slow delivery took 334ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@c24fd2c m=0
+5393-12-30 01:29:18.514   522  2386 W system_server: Long monitor contention with owner android.bg (553) at void com.android.server.am.ContentProviderHelper.handleProviderRemoval(com.android.server.am.ContentProviderConnection, boolean, boolean)(ContentProviderHelper.java:1522) waiters=0 in void com.android.server.am.ActivityManagerService.serviceDoneExecuting(android.os.IBinder, int, int, int) for 322ms
+5394-12-30 01:29:18.514   522   555 W system_server: Long monitor contention with owner android.bg (553) at void com.android.server.am.ContentProviderHelper.handleProviderRemoval(com.android.server.am.ContentProviderConnection, boolean, boolean)(ContentProviderHelper.java:1522) waiters=2 in void com.android.server.am.ProcessList.lambda$handleProcessStart$1(com.android.server.am.ProcessRecord, java.lang.String, int[], int, int, int, java.lang.String, java.lang.String, java.lang.String, long) for 312ms
+5395-12-30 01:29:18.515   522   555 W ActivityManager: Slow operation: 676ms so far, now at startProcess: done updating battery stats
+5396-12-30 01:29:18.517   522   555 W ActivityManager: Slow operation: 678ms so far, now at startProcess: building log message
+5397-12-30 01:29:18.517   522   555 I ActivityManager: Start proc 3994:com.android.intentresolver/u0a92 for broadcast {com.android.intentresolver/com.android.intentresolver.ChooserActivityReEnabler}
+5398-12-30 01:29:18.518   522   555 W ActivityManager: Slow operation: 679ms so far, now at startProcess: starting to update pids map
+5399-12-30 01:29:18.518   522   555 W ActivityManager: Slow operation: 679ms so far, now at startProcess: done updating pids map
+5400-12-30 01:29:18.521  1501  1540 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.gms/shared_prefs/proxy-apps-corpus.xml: [<1: 0, <2: 0, <4: 0, <8: 0, <16: 1, <32: 0, <64: 0, <128: 0, <256: 0, <512: 1, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+5401-12-30 01:29:18.525  1674  1674 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.contacts.
+5402-12-30 01:29:18.527  1674  2687 I AiAiEcho: AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+5403-12-30 01:29:18.527  1674  2687 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+5404-12-30 01:29:18.534  1501  1501 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.mobstore.service.START pkg=com.google.android.gms }
+5405-12-30 01:29:18.536  1501  3634 W AppLinksIntentOperation: SC+ verification of app links not yet enabled [CONTEXT service_id=244 ]
+5406-12-30 01:29:18.549  1501  1501 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+5407-12-30 01:29:18.550  1501  1501 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+5408-12-30 01:29:18.550   522   522 W Looper  : Slow dispatch took 306ms main h=com.android.server.notification.NotificationManagerService$WorkerHandler c=com.android.server.notification.NotificationManagerService$$ExternalSyntheticLambda5@a47bf4 m=0
+5409-12-30 01:29:18.552   522   522 W Looper  : Slow delivery took 313ms main h=android.service.notification.NotificationListenerService$MyHandler c=null m=1
+--
+22226:12-30 01:30:17.166  5345  5420 E Capacitor/Plugin: Item with given key does not exist
+22227:12-30 01:30:17.166  5345  5420 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+22228:12-30 01:30:17.166  5345  5420 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+22229:12-30 01:30:17.166  5345  5420 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+22230:12-30 01:30:17.166  5345  5420 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+22231:12-30 01:30:17.166  5345  5420 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+22232:12-30 01:30:17.166  5345  5420 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+22233:12-30 01:30:17.166  5345  5420 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+22234:12-30 01:30:17.166  5345  5420 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+22235:12-30 01:30:17.166  5345  5420 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+22236:12-30 01:30:17.166  5345  5420 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+22237:12-30 01:30:17.166  5345  5420 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+22238:12-30 01:30:17.166  5345  5420 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+22239:12-30 01:30:17.166  5345  5420 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+22240-12-30 01:30:17.168  5345  5420 D Capacitor: Sending plugin error: {"save":false,"callbackId":"127342761","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+22241-12-30 01:30:17.176  5345  5345 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+22242-12-30 01:30:17.179  5345  5372 D EGL_emulation: app_time_stats: avg=448.65ms min=149.58ms max=983.38ms count=3
+22243-12-30 01:30:17.181  5345  5345 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 127342762, pluginId: App, methodName: addListener
+22244-12-30 01:30:17.181  5345  5345 V Capacitor: callback: 127342762, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+22245-12-30 01:30:17.183  5345  5345 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+22246-12-30 01:30:17.184  5345  5345 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 127342763, pluginId: App, methodName: addListener
+22247-12-30 01:30:17.184  5345  5345 V Capacitor: callback: 127342763, pluginId: App, methodName: addListener, methodData: {"eventName":"appUrlOpen"}
+22248-12-30 01:30:17.185  5345  5345 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+22249-12-30 01:30:17.186  5345  5345 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 127342764, pluginId: App, methodName: getLaunchUrl
+22250-12-30 01:30:17.186  5345  5345 V Capacitor: callback: 127342764, pluginId: App, methodName: getLaunchUrl, methodData: {}
+22251-12-30 01:30:17.188  5345  5345 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+22252-12-30 01:30:17.188  5345  5345 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 127342765, pluginId: App, methodName: addListener
+22253-12-30 01:30:17.188  5345  5345 V Capacitor: callback: 127342765, pluginId: App, methodName: addListener, methodData: {"eventName":"appUrlOpen"}
+22254-12-30 01:30:17.323  5345  5397 D Capacitor: Handling local request: https://localhost/liquidity/demo-tab.js
+22255-12-30 01:30:17.325  5345  5398 D Capacitor: Handling local request: https://localhost/liquidity/core.js?v=2026-12-27c
+22256-12-30 01:30:17.326  5345  5398 D Capacitor: Handling local request: https://localhost/liquidity/ask-giddy.js
+22257-12-30 01:30:17.338  5345  5400 D Capacitor: Handling local request: https://localhost/native/daily-wheel.js
+22258-12-30 01:30:17.342  5345  5403 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/giddys-logo.webp
+22259-12-30 01:30:17.343  5345  5404 D Capacitor: Handling local request: https://localhost/stores/giddys/media/shop-poster.webp
+22260-12-30 01:30:17.347  5345  5399 D Capacitor: Handling local request: https://localhost/native/page-end.js
+22261-12-30 01:30:17.504  5345  5397 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/space.webp
+22262-12-30 01:30:17.806  5345  5397 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro.mp4
+22263-12-30 01:30:17.822  5345  5399 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/side-panel.js
+22264-12-30 01:30:17.824  5345  5399 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/pulse-box.js
+22265-12-30 01:30:17.843  5345  5403 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/account-panel.js
+22266-12-30 01:30:17.844  5345  5400 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/links.js
+22267-12-30 01:30:18.016  5345  5397 D Capacitor: Handling local request: https://localhost/liquidity/wheel/daily-offer.js
+22268-12-30 01:30:18.039  5345  5398 D Capacitor: Handling local request: https://localhost/liquidity/store/cart.js
+22269-12-30 01:30:18.041  5345  5397 D Capacitor: Handling local request: https://localhost/liquidity/store/format.js
+--
+22271:12-30 01:30:18.047  5345  5345 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+22272-12-30 01:30:18.050  5345  5345 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+22273-12-30 01:30:18.060  5345  5403 D Capacitor: Handling local request: https://localhost/liquidity/store/pay-card.js
+22274-12-30 01:30:18.074  5345  5400 D Capacitor: Handling local request: https://localhost/liquidity/store/checkout.js
+22275-12-30 01:30:18.085  5345  5399 D Capacitor: Handling local request: https://localhost/liquidity/store/distributor.js
+22276-12-30 01:30:18.086  5345  5398 D Capacitor: Handling local request: https://localhost/liquidity/nav-pop.js
+22277-12-30 01:30:18.142  5345  5397 D Capacitor: Handling local request: https://localhost/stores/giddys/store.json
+22278-12-30 01:30:18.229  5345  5405 I AAudio  : AAudioStreamBuilder_openStream() called ----------------------------------------
+22279-12-30 01:30:18.229  5345  5405 I AudioStreamBuilder: rate   =  44100, channels  = 2, channelMask = 0x80000003, format   = 5, sharing = SH, dir = OUTPUT
+22280-12-30 01:30:18.229  5345  5405 I AudioStreamBuilder: device =      0, sessionId = -1, perfMode = 11, callback: ON with frames = 4360
+22281-12-30 01:30:18.229  5345  5405 I AudioStreamBuilder: usage  =      1, contentType = 0, inputPreset = 0, allowedCapturePolicy = 0
+22282-12-30 01:30:18.229  5345  5405 I AudioStreamBuilder: privacy sensitive = false, opPackageName = (null), attributionTag = (null)
+22283-12-30 01:30:18.233  5345  5372 D EGL_emulation: app_time_stats: avg=92.61ms min=13.45ms max=597.73ms count=11
+22284-12-30 01:30:18.235  5345  5405 D AudioStreamBuilder: build() MMAP not used because AAUDIO_PERFORMANCE_MODE_LOW_LATENCY not requested.
+22285-12-30 01:30:18.235  5345  5405 D ca.giddys.shop: PlayerBase::PlayerBase()
+22286-12-30 01:30:18.236  5345  5405 D AudioStreamTrack: open(), request notificationFrames = 0, frameCount = 0
+22287-12-30 01:30:18.237   399  3961 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+22288-12-30 01:30:18.237   399  3961 D AudioFlinger: Client defaulted notificationFrames to 2006 for frameCount 4012
+22289-12-30 01:30:18.237   399  3961 D AF::TrackHandle: OpPlayAudio: track:58 usage:1 not muted
+22290-12-30 01:30:18.240  5345  5405 D AudioStreamTrack: open() flags changed from 0x00000008 to 0x00000000
+22291-12-30 01:30:18.240  5345  5405 D AudioStreamTrack: open() perfMode changed from 11 to 10
+22292-12-30 01:30:18.240  5345  5405 D AAudioStream: setState(s#1) from 0 to 2
+22293-12-30 01:30:18.242  5345  5397 D Capacitor: Handling local request: https://localhost/stores/giddys/media/sol.webp
+22294-12-30 01:30:18.255  5345  5405 I AAudio  : AAudioStreamBuilder_openStream() returns 0 = AAUDIO_OK for s#1 ----------------
+22295-12-30 01:30:18.272  5345  5398 D Capacitor: Handling local request: https://localhost/stores/giddys/media/token-expb.webp
+22296-12-30 01:30:18.282  5345  5405 D AAudio  : AAudioStream_requestStart(s#1) called --------------
+22297-12-30 01:30:18.282  5345  5405 D AAudioStream: setState(s#1) from 2 to 3
+22298-12-30 01:30:18.283   399  3961 D audioserver: FGS Logger Transaction failed
+22299-12-30 01:30:18.283   399  3961 D audioserver: -129
+22300-12-30 01:30:18.286  5345  5362 D AudioStreamLegacy: onAudioDeviceUpdate(deviceId = 2)
+22301-12-30 01:30:18.287  5345  5405 D AAudio  : AAudioStream_requestStart(s#1) returned 0 ---------
