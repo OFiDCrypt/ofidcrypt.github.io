@@ -14,6 +14,7 @@ const port = process.argv[2] || '9222';
   ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && wait.has(d.id)) { wait.get(d.id)(d); wait.delete(d.id); } };
   const send = (method, params = {}) => new Promise((r) => { const i = ++id; wait.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
   const evalJs = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result?.result?.value;
+  console.log('cdp launch', JSON.stringify(await evalJs(`({ intro: window.GiddysShopIntro, nav: (() => { const n = performance.getEntriesByType('navigation')[0]; return n && { dcl: Math.round(n.domContentLoadedEventEnd), load: Math.round(n.loadEventEnd) }; })(), lock: !!(window.LiquidityPageLock && window.LiquidityPageLock.isLocked()) })`)));
   for (const muted of [false, true]) {
     const r = await evalJs(`new Promise((done) => {
       const log = [], t0 = performance.now(), v = document.createElement('video');
