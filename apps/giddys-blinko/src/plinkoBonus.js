@@ -125,6 +125,8 @@
     body.appendChild(root);
     requestAnimationFrame(() => root.classList.add('gb-in'));
     const finished = new Promise(r => { done = r; });
+    // the player's chosen card back (the theme store), shown on the board for a card until its picture is there (core/cardFaces.js)
+    const backNow = () => (GB.CardFaces && GB.CardBack ? GB.CardFaces.back(GB.CardBack.themeId) : null);
     const tell = msg => { try { if (frame && frame.contentWindow) frame.contentWindow.postMessage(Object.assign({ type: 'blinko-plinko' }, msg), '*'); } catch (e) { /* frame gone */ } };
     function close(played) {
       if (!open) return;
@@ -139,7 +141,7 @@
     function onMsg(e) {
       if (!frame || e.source !== frame.contentWindow || !e.data || e.data.type !== 'blinko-plinko') return;
       const d = e.data;
-      if (d.ready && planned) tell({ plan, final: true });   // the board loaded: hand it the engine's drops (null: the uncounted round)
+      if (d.ready && planned) tell({ plan, final: true, back: backNow() });   // the board loaded: hand it the engine's drops (null: the uncounted round)
       if (d.card && plan) {
         const card = (plan.drops || []).map(x => x.card).find(c => c && c.id === d.card.id && c.copy === d.card.copy);
         if (card) chain = chain.then(async () => {
@@ -161,7 +163,7 @@
       frame.src = `plinko/index.html?bonus=1&seed=${bonusSeed(seed)}${test && !counted ? '&test=1' : ''}${counted ? '&counted=1' : ''}`;
       root.insertBefore(frame, root.firstChild);
       // the engine's drops for a counted round: asked once Play is pressed, so "Not now" leaves the round's prizes unclaimed
-      if (counted) { plan = await prizesFor(roundId); paid = !!(plan && plan.counted); planned = true; tell({ plan, final: true }); }
+      if (counted) { plan = await prizesFor(roundId); paid = !!(plan && plan.counted); planned = true; tell({ plan, final: true, back: backNow() }); }
     });
     return finished;
   }
