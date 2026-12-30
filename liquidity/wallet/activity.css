@@ -3,15 +3,21 @@
 
 /* The chips: the wallet's segmented control (.seg), the list's full width, with the same gap to the list as the group header */
 .act-seg { display: flex; justify-self: stretch; margin: 0 0 12px; }
-.act-seg button { flex: 1; }
+.act-seg button { flex: 1; padding: 0 6px; white-space: nowrap; }
+@media (max-width: 380px) { .act-seg button { font-size: 13px; } }
 .act-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
 
-/* A row: icon, title and time, amounts. The amounts column may take two lines for a swap; the title column never squeezes to nothing */
-.act-row { grid-template-columns: 40px minmax(0, 1fr) auto; align-items: start; }
+/* A row: the icon, then the title with the amounts on its right, and the time and Solscan link under both, across the row's
+   full width, so a narrow phone (320 px) keeps the title readable. A swap's two amounts stack on the right. */
+.act-row { grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "ic title val" "ic sub sub"; align-items: start; row-gap: 4px; }
+.act-row > .act-ic { grid-area: ic; }
+.act-row > .act-mid { display: contents; }
+.act-row .act-mid > h4 { grid-area: title; }
+.act-row .act-mid > .sub { grid-area: sub; }
+.act-row > .act-val { grid-area: val; }
 .act-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-strong); border: 1px solid var(--line); }
 .act-ic svg { width: 18px; height: 18px; stroke: var(--ink); fill: none; stroke-width: 2.2; }
-.act-mid { min-width: 0; display: grid; gap: 3px; padding-top: 2px; }
-.act-mid h4 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.act-mid h4 { min-width: 0; line-height: 1.25; padding-top: 2px; overflow-wrap: anywhere; }
 .act-mid .sub { line-height: 1.4; }
 .act-link { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .act-val { padding-top: 2px; justify-items: end; }
