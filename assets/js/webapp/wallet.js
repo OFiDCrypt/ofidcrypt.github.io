@@ -18,7 +18,7 @@ import { SPLIT_TOKENS, setTotalCurrency, showSplit, showTotal, totalState } from
 import { closePartnerSheet, showCurrencyPartner } from '../../../liquidity/wallet/partners.js'; // partner offers (Get KOHO)
 import { showWalletAddress, showGetStarted } from '../../../liquidity/wallet/address-pill.js'; // Get started <-> the wallet address, in one spot
 import { state, LIST_TOKENS, TOKEN_GROUPS, WALLET_TOKENS, tokenLabel } from './wallet/state.js';
-import { createActivityList } from '../../../liquidity/wallet/activity.js'; // the Activity list: tokens in and out, points and cards
+import { createActivityList } from '../../../liquidity/wallet/activity.js'; // the wallet's history drawer: on-chain records only
 import { loadBalances } from '../../../liquidity/wallet/network.js'; // the wallet's network: the main network, or devnet in Demo mode
 import { currentCurrency, fetchExchangeRates, formatLargeNumber, getConversionRate, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
 import { buyFromExchange, buyToken, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
@@ -567,7 +567,7 @@ async function updateWalletBalances(isSilent = false) {
         showTotal('value', money(totalValueUSD));
         drawSplit(usdBySymbol);
         state.swapSheet?.refresh();
-        state.activity?.show(state.connectedWallet);   // reads once for each wallet
+        state.activity?.show(state.connectedWallet);   // shows the history button (the drawer reads each time it opens)
         console.log("✅ [Balances] Update successful.");
     } catch (e) {
         console.error("❌ [Balances] Failed:", e);
@@ -820,7 +820,7 @@ state.swapSheet = createSwapSheet({
     onSwapped: (result, receipt) => {
         showTxSuccess(result, receipt);
         setTimeout(() => { if (state.connectedWallet) updateWalletBalances(); }, 2500);
-        setTimeout(() => state.activity?.refresh(), 5000);   // the new row: Solana's history lists it a few seconds after the balance
+        state.activity?.expect(result?.txid);   // the wallet's history reads again until this swap's row is there (activity.js)
     },
 });
 
@@ -838,16 +838,16 @@ state.sendSheet = createSendSheet({
     network: () => ({ name: state.network, tokens: state.netTokens }),   // Demo mode: test tokens on devnet
     connect: () => connectWallet(),
     signAndSend: (tx, opts) => ofidWallet.signAndSendTransaction(tx, opts),
-    onSent: () => {
+    onSent: (signature) => {
         setTimeout(() => { if (state.connectedWallet) updateWalletBalances(); }, 2500);
-        setTimeout(() => state.activity?.refresh(), 5000);
+        state.activity?.expect(signature);   // the wallet's history reads again until this send's row is there (activity.js)
     },
 });
 
-// ====================== ACTIVITY LIST ======================
-// liquidity/wallet/activity.js: the wallet's tokens in and out (the swap server, Helius first) and, when signed in, points and
-// cards (the points engine). Shown once a wallet is connected; hidden again on disconnect.
-state.activity = createActivityList({ root: document.getElementById('activity'), apiUrl: getApiUrl, tokenLabel });
+// ====================== WALLET HISTORY ======================
+// liquidity/wallet/activity.js: the wallet's on-chain history (the swap server, Helius first) in a drawer, opened by the clock
+// button in the address pill. The button shows once a wallet is connected; disconnecting hides it and forgets the rows.
+state.activity = createActivityList({ button: document.getElementById('historyBtn'), apiUrl: getApiUrl, tokenLabel });
 
 // ====================== EXPOSE ALL FUNCTIONS TO WINDOW ======================
 window.connectWallet = connectWallet;

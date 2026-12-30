@@ -18,7 +18,7 @@ const sol = (lamports) => fromRaw(lamports, SOL_DECIMALS);
  * @param {{ root: HTMLElement, web3: object, tokens: Record<string, { mint: string, decimals: number, logo?: string, logoShape?: string }>,
  *           symbols: string[], label: (sym: string) => string, priceUsd: (sym: string) => number, money: (usd: number) => string,
  *           address: () => string|null, network: () => { name: 'main' | 'devnet', tokens: object | null }, connect: () => void,
- *           signAndSend: (tx, opts: { chain: string }) => Promise<string>, onSent?: () => void }} deps
+ *           signAndSend: (tx, opts: { chain: string }) => Promise<string>, onSent?: (signature: string) => void }} deps
  *   signAndSend: the visitor's wallet signs and sends (ofidWallet.signAndSendTransaction) and gives back the signature.
  */
 export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, money, address, network = () => ({ name: 'main', tokens: null }), connect, signAndSend, onSent }) {
@@ -217,7 +217,7 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
         : 'Your wallet sent it, but it isn\'t confirmed yet. Check it on Solscan in a minute.';
     el.doneText.dataset.tone = outcome === 'confirmed' ? 'good' : 'bad';
     show('done');
-    if (outcome === 'confirmed') onSent?.();
+    if (outcome === 'confirmed') onSent?.(signature);   // the signature lets the wallet's history wait for this row (activity.js expect)
   });
 
   el.doneClose.addEventListener('click', () => close());
