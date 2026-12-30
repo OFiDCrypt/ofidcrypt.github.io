@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Activity preview (sample rows)</title>
+  <!-- PREVIEW ONLY (branch wallet-activity-preview): the wallet's Activity list with sample rows, for pictures before it goes live.
+       Not merged; the real list is wallet.html's #activity. -->
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-29a">
+  <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2026-12-29a">
+  <link rel="stylesheet" href="/liquidity/wallet/activity.css?v=2026-12-30a">
+</head>
+<body data-page="wallet" class="has-wallpaper">
+  <main id="main" class="w">
+    <div class="right">
+      <section class="group" id="activity" aria-labelledby="activityH" hidden>
+        <div class="ghead"><div><h2 id="activityH">Activity</h2><p>Your wallet, points and cards, newest first</p></div></div>
+        <div class="seg act-seg" role="group" aria-label="Show">
+          <button type="button" data-act-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-act-filter="wallet" aria-pressed="false">Wallet</button>
+          <button type="button" data-act-filter="points" aria-pressed="false">Points &amp; cards</button>
+        </div>
+        <div class="list act-list" aria-live="polite"></div>
+        <button class="btn act-more" type="button" hidden>Show more</button>
+        <p class="act-note">Each wallet line opens on Solscan, Solana's public record.</p>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import { createActivityList } from '/liquidity/wallet/activity.js';
+    const t = (min) => new Date(Date.now() - min * 60000).toISOString();
+    const SIG = '5h7Kq3XpYw9TfVnB2cLrD8sMuZ4eGjH6aN1oQiRkWtE3vF7yU9pA2bC5dX8gJ0hL4mN6qS1tV3wZ5xY7zB9cD';
+    const chain = { success: true, network: 'main', source: 'helius', next: 'more', items: [
+      { signature: SIG, at: t(12), ok: true, kind: 'sent', changes: [{ symbol: 'GIDDY', mint: 'g', amount: '-25' }], fee: '0.000005', counterparty: { address: 'x', label: "Giddy's Shop" }, hidden: false, network: 'main' },
+      { signature: SIG, at: t(95), ok: true, kind: 'swap', changes: [{ symbol: 'USDC', mint: 'u', amount: '-10' }, { symbol: 'GIDDY', mint: 'g', amount: '+13.87' }], fee: '0.000005', counterparty: null, hidden: false, network: 'main' },
+      { signature: SIG, at: t(300), ok: true, kind: 'received', changes: [{ symbol: 'EXPB', mint: 'e', amount: '+500000' }], fee: null, counterparty: { address: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU', label: null }, hidden: false, network: 'main' },
+      { signature: SIG, at: t(1500), ok: true, kind: 'received', changes: [{ symbol: null, mint: 'SpamMint1111111111111111111111111111111111', amount: '+1000' }], fee: null, counterparty: { address: 'Spam', label: null }, hidden: true, network: 'main' },
+    ] };
+    const points = { items: [
+      { id: 'r1', at: t(40), kind: 'round', points: 340, title: "Giddy's Blinko round", cards: [{ card: 'laine', name: 'Laine', copy: 12 }] },
+      { id: 'l2', at: t(180), kind: 'wheel', points: 50, title: 'Daily wheel spin' },
+      { id: 'l3', at: t(720), kind: 'unlock', points: -5000, title: 'Unlocked Bronze' },
+      { id: 'c4', at: t(2000), kind: 'card', points: 0, title: 'Card gift', cards: [{ card: 'hero-giddy', name: 'Giddy', copy: 3 }] },
+    ], next: null };
+    window.fetch = async () => ({ ok: true, json: async () => chain });
+    window.LiquiditySiteSession = { signedIn: () => true, call: async () => ({ status: 200, body: points }) };
+    const a = createActivityList({ root: document.getElementById('activity'), apiUrl: (p) => p, tokenLabel: (s) => (s === 'EXPB' ? 'eXPB' : s) });
+    a.show('A2gwYhXhG4VvyiTZeWsawX3Q4XVzyKgSqNEJynZfA8Gv');
+  </script>
+</body>
+</html>
