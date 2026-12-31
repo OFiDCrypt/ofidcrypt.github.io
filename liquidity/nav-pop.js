@@ -24,16 +24,17 @@ const topOf = (el) => (parseFloat(getComputedStyle(el).bottom) || 0) + el.offset
 const settled = (el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => {})));
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Where the message goes now: { bottom, demo }. The spot is the same with or without Demo mode: on top of the cart bar, else on
+/** Where the message goes now: { bottom, demo, demoMode }. demoMode: the page is in Demo mode, so the tab is held down for the
+    whole message (makeRoom), even one that is away for a scroll right now and would otherwise come back up under the message. The spot is the same with or without Demo mode: on top of the cart bar, else on
     top of the lower nav, which is where demo-tab.js puts the Demo mode tab too. demo: the tab is up now, so it steps aside first.
     A tab that is away because the page is scrolling down stays away, and the message rises on its own. */
 async function spot() {
-    const demoTab = document.querySelector('.lq-demo-tab.on');
-    const demo = Boolean(demoTab && window.LiquidityDemoTab?.makeRoom);
+    const demoMode = Boolean(document.documentElement.hasAttribute('data-demo-tab') && window.LiquidityDemoTab?.makeRoom);
+    const demo = demoMode && Boolean(document.querySelector('.lq-demo-tab.on'));   // up now: it slides down before the message rises
     const bar = document.querySelector('[data-nav-stack].is-on');   // the shop's cart bar (shop.html)
-    if (shown(bar)) { await settled(bar); if (shown(bar) && bar.classList.contains('is-on')) return { bottom: topOf(bar), demo }; }
+    if (shown(bar)) { await settled(bar); if (shown(bar) && bar.classList.contains('is-on')) return { bottom: topOf(bar), demo, demoMode }; }
     const tabs = document.querySelector('body > .tabs');
-    return { bottom: shown(tabs) ? topOf(tabs) : 0, demo };
+    return { bottom: shown(tabs) ? topOf(tabs) : 0, demo, demoMode };
 }
 
 export function createNavPop(el) {
@@ -71,10 +72,10 @@ export function createNavPop(el) {
         if (mine !== turn) return;
         clearTimeout(giveBack); giveBack = 0;   // a new message before the Demo mode tab came back: it stays down for this one
         if (tabAway) inDemoSpot = true;
-        else if (where.demo) {   // the Demo mode tab steps down behind the cart bar first
+        else if (where.demoMode) {   // the Demo mode tab steps down behind the cart bar first (if it is up) and stays down
             inDemoSpot = tabAway = true;
             window.LiquidityDemoTab.makeRoom(true);
-            await pause(SLIDE);
+            if (where.demo) await pause(SLIDE);
             if (mine !== turn) return;
         }
         text.textContent = msg;
