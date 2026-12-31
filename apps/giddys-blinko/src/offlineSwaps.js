@@ -109,7 +109,7 @@
     /** Phone A: offers, checks B's yes, signs last. */
     async function runOffer(t, card, mine) {
       const id = newId(), until = clock() + WAIT_MS, who = me();
-      const a = { player: who.id, card, copy: mine.copy, name: nameToSend(who), key: await keys.publicKey() };
+      const a = { player: who.id, card, copy: mine.copy, name: nameToSend(who), key: await keys.publicKey(who.id) };
       if (!(await t.sendOffer({ t: 'o', id, until, a }))) return t.cancel();
       const ans = await t.getAnswer();
       if (!ans) return t.cancel();
@@ -118,7 +118,7 @@
       if (!(await GB.SwapKeys.verify(ans.b.key, text, ans.sigB))) { t.cancel(); return ui.show(WORDS.badYes); }
       const them = themOf(ans.b);
       if (!(await ui.swap(Object.assign(WORDS.review(them, t.match(id, a.player)), { give: cardView(a.card, a.copy), get: cardView(ans.b.card, ans.b.copy) })))) return t.cancel();
-      const sigA = await keys.sign(text);
+      const sigA = await keys.sign(text, who.id);
       outbox.add({ id, a: sideOf(a), b: sideOf(ans.b), until, sigA, sigB: ans.sigB, me: 'a', them, got: ans.b.card });
       await t.sendFinish({ t: 'f', id, sigA }, them);
       sync();
@@ -131,11 +131,11 @@
       if (!off) return t.cancel();
       const who = me();
       if (!off.a || off.a.player === who.id || !(off.until > clock())) { t.cancel(); return ui.show(WORDS.wrong); }
-      const b = { player: who.id, card, copy: mine.copy, name: nameToSend(who), key: await keys.publicKey() };
+      const b = { player: who.id, card, copy: mine.copy, name: nameToSend(who), key: await keys.publicKey(who.id) };
       const text = GB.SwapTerms.text({ id: off.id, a: sideOf(off.a), b: sideOf(b), until: off.until });
       const them = themOf(off.a);
       if (!(await ui.swap(Object.assign(WORDS.review(them, t.match(off.id, off.a.player)), { give: cardView(b.card, b.copy), get: cardView(off.a.card, off.a.copy) })))) return t.cancel();
-      const sigB = await keys.sign(text);
+      const sigB = await keys.sign(text, who.id);
       if (!(await t.sendAnswer({ t: 'a', id: off.id, b, sigB }, them))) return t.cancel();
       const fin = await t.getFinish(them);
       // Without A's last message this phone can't send the swap, but A's phone holds it and sends it: the swap still goes through.
