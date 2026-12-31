@@ -7,7 +7,8 @@
 //   - A post's front matter can carry  banner: cards  (one page id, or several: "cards, blinko"). The blog editor sets it
 //     with the "Page banner" boxes.
 //   - At every site build (blog/src/build.mjs), the NEWEST published post carrying a page's id becomes that page's banner:
-//     its cover picture (image, plus thumb for phones), linked to the post, with the blog bubble (title and date) under it.
+//     its cover picture (image, plus thumb for phones) with the blog bubble (title and date) under it. The bubble always opens
+//     the post; the picture opens the post too, unless the page names its own imageLink (the Cards page: the game).
 //     A new cover in the editor, or a newer post with the same banner tag, changes the page at the next build.
 //   - No post carries the id: the page shows its own fallback picture and link from BANNER_PAGES, with no bubble.
 //   - The page's HTML holds the spot between two marks, which the build fills:
@@ -24,6 +25,9 @@ export const BANNER_PAGES = Object.freeze([
     name: 'Cards page',
     url: 'https://giddys.ca/collectibles',
     file: 'collectibles.html',
+    // Optional: where a tap on the banner picture goes. Left out, the picture opens the post like the bubble.
+    // Madden, Dec 31: "the image to the game and bubble to the blog" (the Blinko covers say PLAY NOW).
+    imageLink: { href: 'https://blinko.giddys.ca/', label: "Play Giddy's Blinko" },
     // Shown when no post is tagged banner: cards (the page's banner before Dec 31).
     fallback: {
       href: 'https://blinko.giddys.ca/',
@@ -64,17 +68,19 @@ export function bannerInfo(post) {
   return { slug: post.slug, title: plain(m.title), date: m.date, url: `${BLOG}/${post.slug}`, image: abs(m.image), ...(m.thumb ? { thumb: abs(m.thumb) } : {}) };
 }
 
-/** The banner's HTML for a page: the post's cover linked to the post, then the blog bubble; or the page's fallback picture. */
+/** The banner's HTML for a page: the post's cover (linked to the page's imageLink, else the post), then the blog bubble to the
+ *  post; or the page's fallback picture. */
 export function bannerHtml(page, post) {
   if (!post) {
     const f = page.fallback;
     return `<a class="page-banner" href="${esc(f.href)}" aria-label="${esc(f.label)}"><img src="${esc(f.src)}" alt="${esc(f.alt)}" width="${f.width}" height="${f.height}"></a>`;
   }
   const b = bannerInfo(post);
+  const pic = page.imageLink || { href: b.url, label: `Read ${b.title} on our blog` };
   // Editor covers are 16:9 (1600 x 900, with a 640 x 360 card copy); page-banner.css holds every banner to 16:9.
   const srcset = b.thumb ? ` srcset="${esc(b.thumb)} 640w, ${esc(b.image)} 1600w" sizes="(min-width: 1012px) 980px, calc(100vw - 32px)"` : '';
   return [
-    `<a class="page-banner" href="${esc(b.url)}" aria-label="Read ${esc(b.title)} on our blog"><img src="${esc(b.image)}"${srcset} alt="${esc(b.title)}" width="1600" height="900"></a>`,
+    `<a class="page-banner" href="${esc(pic.href)}" aria-label="${esc(pic.label)}"><img src="${esc(b.image)}"${srcset} alt="${esc(b.title)}" width="1600" height="900"></a>`,
     `<a class="card blog-more" href="${esc(b.url)}"><span class="tagline">Read more on our blog: ${esc(b.title)}</span><time datetime="${b.date}">${day(b.date)}</time></a>`,
   ].join('\n          ');
 }
