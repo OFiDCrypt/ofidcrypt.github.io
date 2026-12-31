@@ -8,15 +8,32 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
-<link rel="stylesheet" href="builder.css">
+<link rel="stylesheet" href="builder.css?v=147">
+<!-- the biggest game file starts downloading with the page, before js/loader.js has read the game's file list (147) -->
+<link rel="preload" as="script" href="../vendor/phaser/phaser.min.js">
 </head>
 <body>
 <!--
   LEVEL BUILDER (internal testing). A plug-in page: it is not linked from the game, and removing this builder/ folder removes it.
   It loads the game's own files in the same order as ../index.html (js/loader.js reads that list, so it never goes stale),
-  then the kit (js/kit.js), the placement rules (js/rules.js) and the page itself (js/app.js).
+  then the kit (js/kit.js), the placement rules (js/rules.js), the page itself (js/app.js), opening a submitted level for review
+  (js/review.js, admin.giddys.ca/levels) and Submit for review (js/submit.js).
   CONFIG.builder.enabled = false switches it off.
 -->
+<!-- Loading screen (147, Tokin Dec 30: "add a loading screen as it takes 8-18 seconds to load"): shows from the first paint, in the
+     builder's own card shapes with the shared holo light pass (lq-loader--holo-pass, docs/Liquidity-loading-states.md), and fades out when
+     the builder is ready (js/app.js) or the game files could not load (js/loader.js). -->
+<div id="loading" class="bl-loading" role="status" aria-label="Loading the level builder">
+  <div class="bl-loading-in">
+    <div class="bl-title"><span class="bl-mark">LQ</span><div><strong>Blinko level builder</strong><small>Loading the game files&hellip;</small></div></div>
+    <div class="lq-loader lq-loader--holo-pass bl-ph-wrap" aria-hidden="true">
+      <span class="bl-ph bl-ph-tools"></span>
+      <span class="bl-ph bl-ph-board"></span>
+      <span class="bl-ph bl-ph-card"></span>
+    </div>
+  </div>
+</div>
+
 <div id="app" class="bl-app" hidden>
   <header class="bl-top">
     <div class="bl-title"><span class="bl-mark">LQ</span><div><strong>Blinko level builder</strong><small>Internal testing · nothing here is saved to the game</small></div></div>
@@ -41,6 +58,8 @@
         <button class="bl-tool" data-act="level1" title="Start from level 1">Level 1</button>
         <button class="bl-tool" data-act="clear" title="Start from an empty level">Empty</button>
       </div>
+      <!-- Submit for review (js/submit.js): a full-width button under the tool row that opens its small form in place. -->
+      <div id="submit" class="bl-submit" hidden></div>
       <div class="bl-canvas-wrap"><canvas id="board" class="bl-board" aria-label="Level layout"></canvas></div>
       <p class="bl-hint">Drag pieces to move them. Tap a piece to change it.</p>
     </section>
@@ -49,11 +68,11 @@
       <div class="bl-card">
         <h2>Theme</h2>
         <div class="bl-palettes" id="palettes"></div>
-        <details class="bl-adv">
+        <!-- open by default (147, Tokin Dec 30: "don't collapse the theme styles hub default"); each look is a picture to tap, with the
+             one in use shown larger above its row (js/app.js renderLooks) -->
+        <details class="bl-adv" open>
           <summary>Swap looks</summary>
-          <label>Shelf <select id="swap-shelf"></select></label>
-          <label>Spinner <select id="swap-spinner"></select></label>
-          <label>Spike <select id="swap-spike"></select></label>
+          <div id="looks"></div>
         </details>
       </div>
 
@@ -87,6 +106,6 @@
   <div id="play-slot" class="bl-play-slot"></div>
 </div>
 
-<script src="js/loader.js"></script>
+<script src="js/loader.js?v=147"></script>
 </body>
 </html>

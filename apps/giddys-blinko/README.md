@@ -4,6 +4,30 @@ A 2D tap game in plain HTML, CSS and JavaScript on Phaser. No build step. Tap th
 
 Run the tests with `npm test` (Node 18 or newer, no packages to install).
 
+## World builder crane opens on release, for iPhone (build 148)
+
+- Tokin (Dec 30): "The button doesn't open the browser for testers on an iPhone currently"; "It's the crane button here".
+- `src/view/ui.js` `IconButton` takes `onRelease`: the button acts when the finger lifts over it after a press that began on it (a slide off cancels), with the click sound still on touch-down. Only the crane (`src/view/menuTopBar.js`) uses it. Phaser runs touch-down inside the browser's touchstart, and iPhone (Safari, its in-app views, the iOS web view) only lets a page open a new tab from a finished tap, so the builder's new tab was dropped. The other icon buttons still act on touch-down. Tests: `tests/iconButtonRelease.test.js`.
+
+## Level builder: loads fast behind a loading screen, picture previews of every look (build 147)
+
+- Tokin (Dec 30): "add a loading screen as it takes 8-18 seconds to load", "add asset preview to the world builder and don't collapse the theme styles hub default", "include all proposed designs". Details in builder/README.md.
+- The builder asked for the game's 131 files one after another (8 to 20 s on a phone); now all at once, run in order, behind a holo-pass loading screen. Swap looks opens by default with a picture of every look: 16 spinners, 64 spikes, 16 shelves, plus the Emerald and Deep sea themes.
+
+## Plinko: drop a ball from anywhere above the pegs (build 146)
+
+- Tokin (Dec 30): "Can we have balls dropped from anywhere in the above space same as Blinko?"
+- `plinko/js/physics.js` `drop(x, cup, y)`: the ball starts where the space above the pegs was tapped, anywhere from the top of the board (`dropTop`) to just above the pegs (`dropBottom`), as Blinko drops its ball where its sky was tapped. Without `y` it starts on the old line (`dropY`), so a single test drop and replays are as before.
+- No cup is out of reach: the guide steers a ball toward its cup on every peg (bigger steps when the cup is far), aims it straight at the cup after the last row, and hops it off a cup's rim toward its own. Checked over 1,160 drops from all over the space, the far corners to the far cups included: every ball in its own cup. Counted rounds still land in the engine's cups.
+- The board's drop line sits just above the pegs, with a faint glow over the whole space above them while there are balls to drop; the line under the title reads "Tap anywhere above the pegs to drop". (Blinko's own drop code lives in the game's Phaser scene, so the board, a page of its own, follows the same rule rather than sharing the code.)
+
+## Plinko: balls bounce off each other, and a win test for rounds that don't count (build 145)
+
+- Tokin (Dec 28: "2 colliding balls in plinko needs to bounce off each other and recalculate the appropriate path", "If they touch each other it's impossible to cross", "I can't simulate end of round I haven't won yet"; Dec 30: "Rebuild").
+- `plinko/js/physics.js` `collideBalls()`: touching balls are pushed apart along the line between their centres (twice a step, so they never overlap or pass through) and bounce. A ball that already landed stays put and another can rest on it in the cup. Each ball then forgets its last peg so the next peg steers it to its own cup again; below the pegs it is re-aimed in the bounce. A single ball's path is unchanged, and the cup is still decided before the drop (by the engine in a counted round), so prizes and odds don't change.
+- Win test: `plinko/?win=card` (or gold, rare, good, powerup, 10) makes every ball of a round that doesn't count land in a cup that gives that prize; in the game `?plinko=1&win=card`. Never in a counted round; the board says so in its small print.
+- The 500 and 50 point cups wait for the points engine's Plinko table (settings.plinko), which decides counted rounds; the board's table is matched to it once that is in.
+
 ## Design in one paragraph
 
 The rules live in a **simulation** (`src/sim/`) that has no Phaser and no browser code. A **view** (`src/view/`) draws it. Because the simulation is deterministic (fixed time step, seeded random numbers, no device-dependent maths), a round is fully decided by `(level, seed, list of drops)`. A server can load the same simulation in Node, replay that, and check the result a phone claims before awarding points.
@@ -25,6 +49,9 @@ The rules live in a **simulation** (`src/sim/`) that has no Phaser and no browse
 | `src/host.js` | `GiddysBlinko.mount()`: the API other apps use |
 | `tests/` | Unit and scene tests (`node --test`) |
 | `docs/` | Design and handoff notes: `Rarities.md` (the rarity table), `Card-claims.md` (the server placeholder), `Points-and-plugin-handoff.md`, `Theme-unlocks-handoff.md`, and the user guides |
+| `tools/blinko-rules.js` | **The rules sheet**: every game rule in plain sentences with its numbers, built from `src/config.js`. Ask Giddy answers from it (through `giddy-facts.json`, `rules`) and the guides are filled from it, so the three never disagree |
+| `tools/giddy-facts.js` | Writes `giddy-facts.json` (Ask Giddy's game facts, served at blinko.giddys.ca/giddy-facts.json): run with each build |
+| `tools/guides.js`, `guides/` | The players' guides in Trip Sheet's format: `Blinko-One-Minute-Card.html` and `Blinko-Five-Minute-Quick-Start.html`, light and dark (`?mode=`), made from the rules sheet. `python3 tools/guides-pdf.py` prints the PDFs (needs WeasyPrint). Run `node tools/guides.js` with each build; `tests/guides.test.js` fails when a page is out of date |
 | `assets/` | `shared/items` (ball, chest), `shared/coins`, `shared/shadow.png`: used by every theme. `cards/` and `sheep/`: collectable cards and the sheep. `themes/<id>/`: one folder per character. `audio/music` and `audio/sfx`: reserved for later (each has a README). Art every theme shares is listed once in `GB.sharedImages` (`src/config.js`); a theme only names its own art |
 
 For developers connecting this to another app: see **INTEGRATION.md** (who owns what, messages, checklist).
@@ -571,13 +598,13 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 ### Plinko after every round for testers, full screen, prizes that count (side branch plinko-every-round, not live)
 
 - Madden (Dec 29): "make Plinko full screen and apply it after every round for now for testing. Up to three cards could be collected if there's three drops ... use our gifting animation if somebody wins a card based on rarity"; "If we have the silver coins and the gold coins too, and doublecheck the algorithm, we can use a variation of the existing scoreboard as well for the points bonus"; "make sure the build preview button is there as well ... enable that for testers cause we have the switch already".
-- **Who gets what** (`src/gameFeatures.js` reads the admin panel's Testing > Game tests switches from the points engine): `plinko-every-round` (new, testers by default) = Plinko after every counted round, and its prizes count; everyone else keeps `plinko-bonus` (1 in 39, nothing counted), which the game now also obeys (off for a player = no bonus round). Practice rounds never count. Web only, as before (`CONFIG.plinkoBonus.app`).
+- **Who gets what** (`src/gameFeatures.js` reads the admin panel's Testing > Game tests switches from the points engine): `plinko-every-round` (new, testers by default) = Plinko after every counted round, and its prizes count; everyone else keeps `plinko-bonus` (1 in 39, nothing counted), which the game now also obeys (off for a player = no bonus round). Practice rounds never count. In the store apps too since Dec 29 (Madden: "Being web only was a mistake"): mobile/build-www.js carries plinko/ and `CONFIG.plinkoBonus.app` is true.
 - **The engine decides and pays** (points-engine `src/plinko.js`, `POST /v1/rounds/<id>/plinko`, table in its `settings.plinko`): three drops, each tier by the table's odds with a fresh random number, the cup by a fair board's weights, the prize by its share. Points, silver coins (50 each) and gold coins (500) go to the ledger under Blinko's daily cap; a card is drawn by weight from the series the round's ticket may drop and added with its copy number, like a card caught in a round. Asked once, when Play is pressed (Not now leaves it unclaimed); asking again returns the same answer.
 - **Full screen** (`plinko/plinko.css` `.pk-bonus`, `js/app.js` `resize`): the board is as big as the screen allows, centred, with the background filling the rest; balls left are drawn under the title; Close is a small round button top right.
 - **A card won** plays the gift reveal by rarity (`src/giftReveal.js`, title YOU WON A CARD, one COLLECT button, its copy number in the message) while the board holds still underneath.
 - **The end**: a variation of the round's results panel (view/banner.js look): COINS, POINTS, CARDS (with copy numbers) and the total, then Continue.
 - **The cups show their coins**: gold under the rare chests, silver under the good chests and the 10s.
-- **World builder button**: a crane under the trophy (`view/menuTopBar.js`, `ui/icon-crane` in `view/ui.js`), same size and step as the others, lit when the `builder` switch is on for the player, grey when off (a tap then says it is for testers). Opens `builder/` in a new tab. Web only.
+- **World builder button**: a crane under the trophy (`view/menuTopBar.js`, `ui/icon-crane` in `view/ui.js`), same size and step as the others, lit when the `builder` switch is on for the player, grey when off (a tap then says it is for testers). Opens `builder/` in a new tab; in the store apps it opens the website's builder (`CONFIG.builder.appUrl`) in the phone's browser, since builder/ reads ../index.html, which the app changes.
 - Not counted yet: the power-up card prize (boost cards are not in the engine's catalog); it shows as "Power-up card (not counted yet)".
 
 ## Rarity words in the emote cards' colours, and Golden Giddy is Legendary (build 126)
@@ -663,3 +690,30 @@ Phantom retired its signAndSendTransaction deeplink, so `src/walletDeeplink.js` 
 ## Golden Giddy's rounded corners (build 122)
 
 Every game card front is round-cornered through its picture's alpha (the shared outline of the hero Giddy master). Golden Giddy's pictures had lost it: the full front had solid gold corners and the half-size copy in `assets/cards/small/` had no alpha, so the card book (half-size) and the card viewer (full) drew it square. `tools/originals-outline.py` gives the Originals' fronts the shared outline and remakes their half-size copies with the same filter as `tools/card-fronts-small.py`; `tests/cardOutline.test.js` fails if any card front, either size, is saved without alpha. Add a new Original to `ORIGINALS` in the tool and run it once.
+
+## Sign-in fixes (side branch, build number set when it goes live)
+
+Tokin (Dec 28, main channel): "Pass on the app fixes". His wife's email sign-in showed that the points server did not answer: the engine had refused it because the family's phones on one home Wi-Fi had used up that address's sign-ins for the hour (the engine's own fix went live separately).
+
+- **One refresh at a time:** `refresh()` in `src/engineHost.js` lets every caller wait for the one on its way. When the engine refuses the refresh token, it first checks whether another tab of the game has just used it and saved the new one, and tries once with that, before falling back to the player key.
+- **Too many sign-ins:** a 429 from the engine or the account service now says "Too many sign-ins from this network. Try again in a few minutes." (`signInTrouble`), not "No connection" or "The points server did not answer". The automatic sign-in at the start of a visit and when the phone comes back online rests until the engine's wait is over (at least a minute, 5 minutes when it gives none).
+- **Signed in:** an account that already has its email (`/v1/me` apps with provider `account`) shows SIGNED IN, greyed out, where SAVE YOUR PROGRESS was (`profile.emailSignedIn`); a tap does nothing.
+- Tests: the four "sign-in fixes" tests in `tests/engineHost.test.js`.
+
+## Giddy's Cards logo on the card reveal and the Plinko results (side branch, build number set when it goes live)
+
+Tokin (Dec 30): "Both spots, would it look better centered on Plinko?"
+
+- **Card reveal** (`src/giftReveal.js`): the logo sits over "A GIFT FOR YOU", on the Tap to open screen and on the reveal itself. `o.logo` gives the picture; `CONFIG.gifts.logo` (the card collection's own `assets/cards/book/giddys-cards-logo.webp`) is passed by `src/cardGifts.js` and by the Plinko bonus reveal (`src/plinkoBonus.js`). null leaves it out.
+- **Plinko results** (`plinko/js/app.js`, `plinko/plinko.css`): the holo "Cards" word alone (`assets/cards/book/cards-word.webp`, cut from the same logo; Tokin: "Just use Cards", the screen already says Giddy's) replaces the CARDS heading, centred over the centred row of cards, with their points at the right.
+- Both fade in once loaded, never pop in. Both screens are always dark, in the light theme too, so the white "Giddy's" needs no backing. The cards themselves are unchanged.
+- Tests: `tests/cardGifts.test.js` (the logo wiring), `tests/plinkoEveryRound.test.js` (the heading).
+## Card collection: taps only on a real tap, cards wave in (side branch, build number set when it goes live)
+
+Tokin (Dec 30): a swipe must not fire a card's or a locked card's reaction first, and "animate the cards in quickly like a wave, left to right top row then bottom row like from elevated placed down".
+
+- **The cause:** a card counted a tap from where the finger lifted, and only if it had seen the touch start. A swipe that started on one card and lifted over another fired the second card's tap (a locked card shook) before the page turned.
+- **Tap guard** (`src/liquidity/gestures.js`, shared, app-agnostic `LiquidityGestures.tap`): a tap is the same finger, down and up on the same card, never further than 10 px on the way (every move counts, over the card or not; `gameScene.onPointerMove` passes them on). A page turn or a press-and-hold cancels it.
+- **Wave** (`src/liquidity/wave.js`, shared `LiquidityWave`): each page's cards, with their words and badges, come in top row left to right then the next row, each settling down from slightly raised and larger (40 ms apart, 220 ms each), and leave the same way, quicker, before the next page comes in. Off with Motion effects off, the phone's reduce motion, Lite mode, or `CONFIG.cardBook.wave = false`. The cards themselves are unchanged.
+- Tests: `tests/bookWave.test.js`.
+- **SWAP over BACK** (Tokin, Dec 30: "put the swap button to overlay size and shape over the back button behind"): a card opened from the collection puts SWAP (and a tester's RETURN TO VAULT) exactly over the collection's BACK: the same middle, width, height and corners (`cover` from `cardBook.showDetail`, `GB.Button`'s new `size`), with an opaque pill under it so BACK never shows through. It shows and hides with the card as before.

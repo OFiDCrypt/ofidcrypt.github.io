@@ -432,7 +432,9 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .drawer-mark svg[hidden] { display: none; }
 
 /* Leaning square: a 2px outline leaning 8deg behind a tile, field or button (the outline leans, the content stays upright) */
-.lean { position: relative; isolation: isolate; }
+/* --lean-in: how far the lean pulls the outline's lower right corner in, so text on a tile's lower row keeps the same room
+   from the edge as the upper row (Madden, Dec 30: "Because of the container shape extra breathing room is needed") */
+.lean { position: relative; isolation: isolate; --lean-in: 8px; }
 .lean::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border: 2px solid var(--line); border-radius: 14px;
   background: color-mix(in srgb, var(--ink) 4%, var(--surface-strong)); transform: skewX(-8deg); transition: border-color 200ms ease, transform 120ms ease;
@@ -476,7 +478,9 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 }
 
 /* A coin tile (.lean): the coin, then a small caps From or To over the token's select. */
-.swap-token { display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 10px 12px 10px 14px; cursor: pointer; }
+/* Right padding clears the lean (Madden, Dec 30: "add margin for right side for slanting containers"): the outline leans 8deg,
+   so its right edge comes in about 5 px at the top and bottom of a 68 px tile, on top of the outline's own 4 px inset */
+.swap-token { display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 10px 20px 10px 14px; cursor: pointer; }
 .swap-token::before { inset: 0 4px; }
 .swap-token:hover::before { border-color: var(--line); }
 .swap-token:focus-within::before { border-color: var(--brand); }
@@ -498,13 +502,13 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 @media (max-width: 479px) {
   .swap-pair { gap: 4px; }
   .swap-flip { width: 36px; }
-  .swap-token { gap: 8px; padding: 10px 8px 10px 10px; }
+  .swap-token { gap: 8px; padding: 10px 14px 10px 10px; }   /* 14 px right: clear of the lean (Dec 30) */
   .swap-token img { width: 36px; height: 36px; margin-left: 4px; }
 }
 /* Narrow phones (under 360px): a smaller coin, tighter tile and a slightly smaller name, so short names show whole and only
    long ones need the ticker (at 320px the tile left about one letter of room) */
 @media (max-width: 359px) {
-  .swap-token { gap: 6px; padding: 8px 8px 8px 10px; }
+  .swap-token { gap: 6px; padding: 8px 12px 8px 10px; }   /* 12 px right: clear of the lean (Dec 30) */
   .swap-token img { width: 32px; height: 32px; }
   .swap-token select, .swap-name { font-size: 15px; }
   .swap-token select { padding-right: 14px; background-size: 10px; }
@@ -648,8 +652,25 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .send-net { margin-left: auto; padding: 4px 8px; border-radius: 999px; font: 800 11px/1 var(--font); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soon); border: 1px solid currentColor; }
 .send-step { display: grid; gap: 14px; }
 .send-step[hidden] { display: none; }
-.send-token { min-height: 68px; }
-.send-token em { font-style: normal; font-size: 13px; color: var(--ink-muted); white-space: nowrap; }
+/* The token tile: "TOKEN" over the name, the coin centred on the name's line (it reaches up beside TOKEN and down beside the
+   balance without making that line taller), then the balance alone on the bottom line, right-aligned, with room to run left
+   under the name, and its You have label just above it at the right of the name's line (Madden, Dec 30: "raise the ticker
+   only to be center with the icon so the number of tokens ... could grow all the way under it"; then "the ticker sits on the
+   same line horizontally as 'you have'", "Lower them down together": You have stays just above the balance and the name's
+   text comes down to its line). Label and balance take the
+   Send sheet's Worth about style (13px, muted; "Use the same text style as worth about") and keep --lean-in clear of the
+   leaning edge; the label sits higher, where the 8deg lean reaches about 2px further out, so it steps 2px right with the
+   slant. A balance too long even for the whole bottom line scrolls sideways like the swap tiles' names (liquidity/ticker.js).
+   The inner spans step aside (display: contents) so everything shares one grid. */
+.send-token { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 2px; align-items: center; min-height: 68px; }
+.send-token > img { grid-column: 1; grid-row: 2; align-self: center; margin-block: -9px; }   /* 44px coin on the 26px name line */
+.send-token > span { display: contents; }
+.send-token small { grid-column: 2; grid-row: 1; align-self: end; }
+.send-token select { grid-column: 2; grid-row: 2; align-self: end; padding: 6px 0 0; line-height: 20px; }   /* no arrow here, so no room kept for one (the name shows whole at 320 px); the top padding sets the name on You have's line */
+.send-token > span.send-have { font-size: 13px; line-height: 1.3; color: var(--ink-muted); }
+.send-have i { grid-column: 3; grid-row: 2; justify-self: end; align-self: end; margin-right: calc(var(--lean-in) - 2px); font-style: normal; }
+.send-have em { grid-column: 2 / span 2; grid-row: 3; justify-self: end; min-width: 0; max-width: calc(100% - var(--lean-in)); margin-right: var(--lean-in); font-style: normal; font-variant-numeric: tabular-nums; }
+@media (max-width: 359px) { .send-token { column-gap: 6px; } .send-token > span.send-have { font-size: 12px; } .send-token select { padding-top: 8px; line-height: 18px; } }
 #sendTo { font-size: 14px; letter-spacing: 0; text-overflow: ellipsis; }
 #sendMsg:empty, #sendCheckMsg:empty { display: none; }
 #sendMsg[data-tone="bad"], #sendCheckMsg[data-tone="bad"] { color: #f87171; }

@@ -1,0 +1,21 @@
+// Worker "more-info-mail" (see index.js). Deployed from the Cloudflare dashboard (paste index.js, then Deploy), or:
+//   npx wrangler deploy -c cloudflare/workers/more-info-mail/wrangler.jsonc
+// Then set two Worker variables in the dashboard (Settings > Variables and Secrets), never in this public file:
+//   INBOX_OFIDCRYPT  the verified inbox for OFiDCrypt forms (behind me@ofidcrypt.com)
+//   INBOX_GIDDYS     the verified inbox for Giddy's forms (behind hello@giddys.ca)
+// MAIL has no allowed_destination_addresses list here because that list would put the inboxes in this public file.
+// The live binding (set in the dashboard by team 1, Dec 30) allows only the two inboxes: keep it that way there. A
+// `wrangler deploy` from this file would drop that list, so deploy by pasting index.js in the dashboard instead.
+// The Pages project giddys-ofidcrypt calls this Worker through its service binding MORE_INFO_MAIL.
+{
+  "name": "more-info-mail",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "send_email": [
+    { "name": "MAIL" }
+  ],
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "1029", "simple": { "limit": 3, "period": 60 } }
+  ]
+}

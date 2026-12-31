@@ -27,10 +27,7 @@
 
   /** The card's picture in the game's own files (config.js sharedImages), else the engine's picture, else none. */
   function pictureOf(gift) {
-    const c = (GB.CONFIG && GB.CONFIG.card) || {};
-    const cards = [].concat(c.kinds || [], c.walletKinds || []);   // the Originals (Golden Giddy) are in walletKinds
-    const kind = cards.find(k => k.id === gift.card);
-    const local = kind && kind.slot && GB.sharedImages ? GB.sharedImages[kind.slot] : null;
+    const local = GB.CardFaces ? GB.CardFaces.face(gift.card) : null;   // any card type: heroes, Originals, emote and boost cards (core/cardFaces.js)
     return local || (typeof gift.image === 'string' && /^https:\/\//.test(gift.image) ? gift.image : null);
   }
 
@@ -58,7 +55,7 @@
       // The gift always shows (Madden, Dec 29: "always present"): if the reveal can't play here (no page, or it fails to start), the plain window asks instead.
       let yes = null;
       if (reveal) {
-        try { yes = await GB.GiftReveal.show(Object.assign({ face: spec.imageUrl, name, message: spec.body, from: WORDS.from, isNew: gift.isNew !== false, ok: spec.ok, later: spec.cancel, settings: settingsNow(), voice: (GB.CONFIG.gifts || {}).voice || null, hold }, revealLook(gift))); }
+        try { yes = await GB.GiftReveal.show(Object.assign({ face: spec.imageUrl, name, message: spec.body, from: WORDS.from, isNew: gift.isNew !== false, ok: spec.ok, later: spec.cancel, settings: settingsNow(), voice: (GB.CONFIG.gifts || {}).voice || null, logo: (GB.CONFIG.gifts || {}).logo || null, hold }, revealLook(gift))); }
         catch (e) { yes = null; }
       }
       if (yes === null) yes = await plain();

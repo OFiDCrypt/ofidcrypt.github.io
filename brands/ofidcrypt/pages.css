@@ -54,6 +54,8 @@
 .form input:focus, .form textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--glow); }
 .form .g-recaptcha { min-height: 78px; }
 
+/* More-info / contact form styles: liquidity/contact/more-info.css (shared with the Giddy's home page). */
+
 /* Read more: a long description shows its first lines until "Read more" is pressed (same as the giddys.ca profiles) */
 .more-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .more.is-open .more-text { display: block; -webkit-line-clamp: unset; line-clamp: unset; }

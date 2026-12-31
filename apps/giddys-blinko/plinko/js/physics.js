@@ -36,19 +36,23 @@
     }
     const edges = Array.from({ length: cups + 1 }, (_, k) => k * pitch);
     return { W, rows, cups, pitch, pegs, bumpers, bumperR: BUMPER_R, edges, ballR: BALL_R, pegR: PEG_R, cupTop: CUP_TOP, cupBottom: CUP_BOTTOM, dropY: TOP - 30,
-      lastPegY: TOP + (rows - 1) * DY, dropMin: BALL_R + 2, dropMax: W - BALL_R - 2 };   // the drop zone: anywhere across the top
+      lastPegY: TOP + (rows - 1) * DY, dropMin: BALL_R + 2, dropMax: W - BALL_R - 2,   // the drop zone: anywhere across the top
+      dropTop: BALL_R + 4, dropBottom: TOP - PEG_R - BALL_R - 3 };   // and anywhere down the space above the pegs (build 146)
   }
 
   function create({ rows = 12, seed = 1 } = {}) {
     const L = layout(rows), rand = rng(seed);
     const sim = { L, t: 0, balls: [],
-      drop(x, cup) {
+      // Build 146 (Tokin, Dec 30: "Can we have balls dropped from anywhere in the above space same as Blinko?"): y, when given, is where the
+      // ball starts, anywhere between the top of the board and just above the pegs, as Blinko drops its ball where the sky was tapped.
+      drop(x, cup, y) {
         const target = Number.isInteger(cup) && cup >= 0 && cup < L.cups ? cup : null;
-        const b = { x: Math.min(L.dropMax, Math.max(L.dropMin, +x || W / 2)), y: L.dropY, vx: (rand() - 0.5) * 20, vy: 0, cup: null, still: 0, hits: 0,
+        const y0 = Number.isFinite(+y) && y != null ? Math.min(L.dropBottom, Math.max(L.dropTop, +y)) : L.dropY;
+        const b = { x: Math.min(L.dropMax, Math.max(L.dropMin, +x || W / 2)), y: y0, vx: (rand() - 0.5) * 20, vy: 0, cup: null, still: 0, hits: 0,
           target, tx: target == null ? null : (target + 0.5) * L.pitch, spin: (rand() - 0.5) * 2 };
         sim.balls.push(b); return b;
       },
-      step() { sim.t += DT; sim.balls.forEach(b => { if (!b.cup) move(b); }); },
+      step() { sim.t += DT; sim.balls.forEach(b => { if (!b.cup) move(b); }); collideBalls(); },
     };
 
     function collideCircle(b, cx, cy, r, bounce, jitter, peg) {
@@ -94,7 +98,38 @@
       b.spin = Math.max(-1, Math.min(1, b.spin * 0.6 + dir * 0.5 * rand() - nx * 0.2));
     }
 
+    // Balls bounce off each other (build 122, Tokin Dec 28: "2 colliding balls in plinko needs to bounce off each other and recalculate the
+    // appropriate path", confirmed "Yes, that": a natural bounce, then each ball's way to its own cup is planned again, with no sudden turn).
+    // The bounce is a plain elastic push along the line between the two centres. Then each ball forgets its last peg, so the next peg it
+    // touches steers it toward its cup again, and a ball already below the pegs is re-aimed at its cup in that same moment, so the new line
+    // is part of the bounce. The cups were picked before the drop, so the odds never change; a single ball's path is exactly as before.
+    const BALL_BOUNCE = 0.55;
+    function collideBalls() {
+      for (let pass = 0; pass < 2; pass++) {                                                  // twice, so three balls in a heap all end up apart
+        for (let i = 0; i < sim.balls.length; i++) for (let j = i + 1; j < sim.balls.length; j++) {
+          const a = sim.balls[i], c = sim.balls[j];
+          if (a.cup && c.cup) continue;
+          const dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy), min = 2 * BALL_R;
+          if (d >= min) continue;
+          // a ball that has already landed stays put: only the moving one is pushed off it (and can rest on it in the cup)
+          const wa = a.cup ? 0 : c.cup ? 1 : 0.5, wc = 1 - wa;
+          const nx = d ? dx / d : 1, ny = d ? dy / d : 0, gap = min - d;
+          a.x -= nx * gap * wa; a.y -= ny * gap * wa; c.x += nx * gap * wc; c.y += ny * gap * wc;
+          const vn = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+          if (vn < 0) { const k = -(1 + BALL_BOUNCE) * vn; a.vx -= k * wa * nx; a.vy -= k * wa * ny; c.vx += k * wc * nx; c.vy += k * wc * ny; }
+          if (!a.cup) { a.onBall = true; if (pass === 0) replan(a); }
+          if (!c.cup) { c.onBall = true; if (pass === 0) replan(c); }
+        }
+      }
+    }
+    function replan(b) {
+      if (b.tx == null) return;
+      b.lastPeg = null;                                                                       // the next peg steers it toward its cup again
+      if (b.final && b.y < CUP_TOP) aim(b, b.tx, Math.max(BALL_R, CUP_TOP + BALL_R - b.y), 450);   // below the pegs: aimed at its cup in the bounce
+    }
+
     function move(b) {
+      b.lastOnBall = b.onBall; b.onBall = false;
       b.vy += G * DT; b.vx *= DRAG;
       const sp = Math.hypot(b.vx, b.vy);
       const cap = b.final ? 520 : MAX_SPEED;
@@ -117,6 +152,10 @@
         }
       }
       // cup floor
+      if (b.lastOnBall && b.y > CUP_TOP + BALL_R && Math.abs(b.vy) < 40 && Math.abs(b.vx) < 30) {   // resting on a ball that already landed in a cup
+        b.still += DT;
+        if (b.still > 0.35) b.cup = { index: Math.min(L.cups - 1, Math.max(0, Math.floor(b.x / L.pitch))), at: sim.t };
+      }
       if (b.y > CUP_BOTTOM - BALL_R) {
         b.y = CUP_BOTTOM - BALL_R;
         b.vy = -Math.abs(b.vy) * 0.25; b.vx *= 0.8;

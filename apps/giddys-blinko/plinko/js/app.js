@@ -19,7 +19,8 @@
   const $ = id => document.getElementById(id);
   const STORE = 'blinko-plinko-table', FADE_MS = 320, W = 360, H = 640;
   const ART = { bg: '../assets/themes/giddy/background.webp', ball: '../assets/shared/items/ball_main.webp', gold: '../assets/shared/coins/coin_cadg.webp',
-    silver: '../assets/shared/coins/coin_giddy.webp', card: '../assets/cards/back.webp', powerup: 'assets/hot-streak.webp', chest: '../assets/shared/items/chest_closed.webp', logo: '../assets/shared/title_logo.webp' };
+    silver: '../assets/shared/coins/coin_giddy.webp', card: '../assets/cards/back.webp', powerup: 'assets/hot-streak.webp', chest: '../assets/shared/items/chest_closed.webp', logo: '../assets/shared/title_logo.webp',
+    cardsLogo: '../assets/cards/book/cards-word.webp' };   // the holo "Cards" word from the Giddy's Cards logo over the cards won (Tokin, Dec 30: centred; "Just use Cards": the screen already says Giddy's)
   if (!T.TABLE.enabled) { document.querySelector('.pk-main').innerHTML = '<p class="pk-muted">The Plinko test is turned off.</p>'; return; }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -59,6 +60,16 @@
   if (bonus && document.documentElement) document.documentElement.classList.add('pk-bonus');
   let told = false;
   const counting = bonus && qs.get('counted') === '1';
+  // Win test (build 145; Tokin, Dec 28: "I can't simulate end of round I haven't won yet", Dec 30 "Rebuild"): ?win=card, gold, rare, good,
+  // powerup or 10 makes every ball of a round that doesn't count land in a cup that gives that prize, so the end of a winning round can be
+  // seen. Never in a counted round (the engine's drops decide those), shown on the board, nothing counted.
+  const WIN = { card: ['rare', 'card'], gold: ['rare', 'gold'], rare: ['rare'], good: ['good'], powerup: ['good', 'powerup'], 10: ['small', 'points10'] };
+  const WIN_SAY = { card: 'a card', gold: 'a gold coin', rare: 'a Rare prize', good: 'a Good prize', powerup: 'a power-up card', 10: '10 points' };
+  const winTest = !counting && WIN[qs.get('win')] && table.cups.includes(WIN[qs.get('win')][0]) ? qs.get('win') : null;
+  function winCup(r) {   // a cup of the asked tier, picked fairly among that tier's cups
+    const cups = table.cups.map((t, k) => (t === WIN[winTest][0] ? k : -1)).filter(k => k >= 0);
+    return cups[Math.min(cups.length - 1, Math.floor(r * cups.length))];
+  }
   let plan = null, waiting = counting, paused = false;   // plan: the engine's drops; waiting: a counted round before they arrive; paused: a card's reveal is up
   const up = msg => { if (globalThis.parent && globalThis.parent !== globalThis) globalThis.parent.postMessage(Object.assign({ type: 'blinko-plinko' }, msg), '*'); };
   if (bonus) {
@@ -66,6 +77,8 @@
       if (e.source !== globalThis.parent || !e.data || e.data.type !== 'blinko-plinko') return;
       if (e.data.final) { plan = e.data.plan && Array.isArray(e.data.plan.drops) && e.data.plan.drops.length ? e.data.plan : null; waiting = false; if (plan) { round.left = plan.drops.length; renderBalls(); } }
       if (typeof e.data.pause === 'boolean') paused = e.data.pause;
+      // the player's chosen card back (the game's theme store) for cards until their picture is there; only a picture in the game's own card folder
+      if (typeof e.data.back === 'string' && /^assets\/cards\/[\w\/.-]+\.webp$/.test(e.data.back) && !/\.\./.test(e.data.back)) { ART.card = '../' + e.data.back; delete pics.card; loadPic('card', ART.card); }
     });
     up({ ready: true });
   }
@@ -120,12 +133,17 @@
     draw('logo', W / 2, 46, 150, 62);
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffe0f5'; ctx.font = '800 24px Inter, system-ui, sans-serif'; ctx.fillText('BONUS ROUND', W / 2, 104);
     ctx.fillStyle = '#ffc2ec'; ctx.font = '500 12px Inter, system-ui, sans-serif';
-    ctx.fillText(waiting ? 'Getting your prizes ready\u2026' : round.left ? 'Tap to drop your ball' : 'Round over', W / 2, 122);
+    ctx.fillText(waiting ? 'Getting your prizes ready\u2026' : round.left ? 'Tap anywhere above the pegs to drop' : 'Round over', W / 2, 122);
     if (bonus) paintBallsLeft();
-    // drop zone
+    // drop zone: the whole space above the pegs (build 146), a faint glow that deepens toward the pegs, and the old line where it meets them
+    if (round.left && !waiting) {
+      const zg = ctx.createLinearGradient(0, L.dropTop, 0, L.dropBottom + L.ballR);
+      zg.addColorStop(0, 'rgba(255,128,213,0)'); zg.addColorStop(1, 'rgba(255,128,213,0.07)');
+      ctx.fillStyle = zg; ctx.fillRect(0, L.dropTop, W, L.dropBottom + L.ballR - L.dropTop);
+    }
     const g = ctx.createLinearGradient(0, 0, W, 0);
     g.addColorStop(0, `rgba(255,128,213,${round.left ? 0.3 : 0.08})`); g.addColorStop(0.5, `rgba(255,128,213,${round.left ? 0.75 : 0.2})`); g.addColorStop(1, `rgba(255,128,213,${round.left ? 0.3 : 0.08})`);
-    ctx.fillStyle = g; ctx.fillRect(0, L.dropY - 2, W, 4);
+    ctx.fillStyle = g; ctx.fillRect(0, L.dropBottom + L.ballR + 1, W, 3);
     // pegs
     L.pegs.forEach(p => {
       ctx.fillStyle = 'rgba(255,128,213,0.25)'; ctx.beginPath(); ctx.arc(p.x, p.y, L.pegR + 2.5, 0, Math.PI * 2); ctx.fill();
@@ -196,7 +214,7 @@
       ctx.fillText(text, W / 2, y);
     };
     oddsLines.forEach((t, i) => line(t, y0 + 13 * i));
-    line(plan ? 'Prizes count: points, coins and cards go to your account' : 'Test round: nothing is counted', y0 + 26, 8);
+    line(plan ? 'Prizes count: points, coins and cards go to your account' : winTest ? `Test round: every ball wins ${WIN_SAY[winTest]}, nothing is counted` : 'Test round: nothing is counted', y0 + 26, 8);
     ctx.restore();
   }
 
@@ -209,10 +227,10 @@
     if (!round.left || waiting || paused || scoreShown) return;
     const r = canvas.getBoundingClientRect(), k = canvas.width / r.width;   // screen px to canvas px, then to board units
     const x = ((e.clientX - r.left) * k - offX) / scale, y = ((e.clientY - r.top) * k - offY) / scale;
-    if (y > sim.L.pegs[0].y - 8) return;   // drops start above the pegs
+    if (y > sim.L.pegs[0].y - 8) return;   // drops start above the pegs, from wherever was tapped there (build 146, as in Blinko)
     const n = (plan ? plan.drops.length : table.ballsPerRound) - round.left;   // which ball this is (0, 1, 2)
-    const cup = plan ? plan.drops[n].cup : T.pickCup(table, round.cupRand());   // counted: the engine's cup for this ball
-    round.left--; const b = sim.drop(x, cup); b.n = n; renderBalls();
+    const cup = plan ? plan.drops[n].cup : winTest ? winCup(round.cupRand()) : T.pickCup(table, round.cupRand());   // counted: the engine's cup for this ball
+    round.left--; const b = sim.drop(x, cup, y); b.n = n; renderBalls();
   });
 
   function pay(b) {
@@ -224,7 +242,8 @@
       if (drop.card) up({ card: { id: drop.card.id, copy: drop.card.copy }, ball: drop.ball });   // the game plays the gift reveal by rarity
     } else {
       tier = table.cups[b.cup.index];
-      const picked = T.pick(table, tier, round.prizeRand());
+      const want = winTest && WIN[winTest][1], forced = want && (table.prizes[tier] || []).find(p => p.id === want);
+      const picked = forced || T.pick(table, tier, round.prizeRand());
       prize = picked && picked.id === 'card' ? (cardPrize(round.prizeRand()) || picked) : picked;
     }
     const t = table.tiers[tier];
@@ -240,9 +259,8 @@
   /** A counted drop's prize as the board shows it: the engine's card (its picture from the game's files), else the table's own icon. */
   function enginePrize(d) {
     if (d.card) {
-      const K = globalThis.GBlinko, kinds = K && K.CONFIG ? [].concat(K.CONFIG.card.kinds || [], K.CONFIG.card.walletKinds || []) : [];
-      const kind = kinds.find(k => k.id === d.card.id), full = kind && (K.sharedImages || {})[kind.slot], key = 'card:' + d.card.id;
-      if (full) loadPic(key, '../' + full.replace(/^assets\/cards\//, 'assets/cards/small/'));
+      const F = globalThis.GBlinko && globalThis.GBlinko.CardFaces, full = F ? F.small(d.card.id) : null, key = 'card:' + d.card.id;   // any card type (core/cardFaces.js)
+      if (full) loadPic(key, '../' + full);
       const rar = d.card.rarity ? ` (${d.card.rarity[0].toUpperCase() + d.card.rarity.slice(1)})` : '';
       return { id: 'card', name: `${d.card.name}${rar}`, icon: full ? key : 'card', card: d.card };
     }
@@ -287,11 +305,13 @@
     box.innerHTML = `<div class="pk-s-panel"><h2>Bonus round</h2>`
       + (coinRows.length ? `<h3>COINS</h3>${coinRows.join('')}` : '')
       + (rows.points ? `<h3>POINTS</h3>${row(null, `10 points \u00d7 ${rows.points}`, value.points)}` : '')
-      + (cards.length ? `<h3>CARDS<span>${cards.reduce((n, c) => n + c.pts, 0) ? '+' + cards.reduce((n, c) => n + c.pts, 0).toLocaleString('en-US') : ''}</span></h3><div class="pk-s-cards">${cardThumbs}</div>` : '')
+      + (cards.length ? `<h3 class="pk-s-cardshead"><img class="pk-s-logo" src="${ART.cardsLogo}" alt="Cards"><span>${cards.reduce((n, c) => n + c.pts, 0) ? '+' + cards.reduce((n, c) => n + c.pts, 0).toLocaleString('en-US') : ''}</span></h3><div class="pk-s-cards">${cardThumbs}</div>` : '')
       + (!coinRows.length && !rows.points && !cards.length ? '<p class="pk-s-none">So close! No prizes this time.</p>' : '')
       + `<div class="pk-s-total"><span>Total</span><b>${(counted ? (plan.points.paid != null ? plan.points.paid : total) : total).toLocaleString('en-US')} pts</b></div>`
       + `<p class="pk-s-note">${esc(note)}</p></div><button class="pk-btn pk-primary pk-s-go" type="button">Continue</button>`;
     document.body.appendChild(box);
+    const logo = box.querySelector('.pk-s-logo');   // fades in once loaded, never pops in
+    if (logo) { const on = () => logo.classList.add('pk-in'); if (logo.complete && logo.naturalWidth) requestAnimationFrame(on); else { logo.addEventListener('load', on); logo.addEventListener('error', () => logo.remove()); } }
     requestAnimationFrame(() => box.classList.add('pk-in'));
     box.querySelector('.pk-s-go').addEventListener('click', () => up({ close: true }));
   }

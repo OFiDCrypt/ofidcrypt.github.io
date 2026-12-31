@@ -5,9 +5,27 @@
    browser keeps only the engine's own key, as the apps do. Later, site-board.js can use this file too, so there is one copy.
 
      LiquiditySiteSession.call(method, path, body)   -> { status, body }  (signed in when this browser has a key)
-     LiquiditySiteSession.signedIn()                 true when this browser signed in with an email
+     LiquiditySiteSession.signedIn()                 true when this browser is signed in to an email account (see below)
+     LiquiditySiteSession.onChange(fn)               fn({ signedIn }) after every sign-in or sign-out, here or in another tab
+     LiquiditySiteSession.notify()                   for a page that signs in or out by itself (site-board.js): tells the rest
      LiquiditySiteSession.card(box, { lead, onDone })  the email-code sign-in card (the points panel's own classes, no new look)
-     LiquiditySiteSession.signOut() */
+     LiquiditySiteSession.signOut()
+
+   THE ONE SIGNED-IN CHECK (Madden, Dec 30: "All app pages should detect signed in account regardless for station side menu and
+   page operations if added later"). Every website page answers "is this browser signed in?" here and nowhere else: the
+   Leaderboard (site-board.js), the wallet, the wheel, the bell and the daily offer (core.js loaders), the blog suggestions.
+   Signed in = this browser keeps the engine's key AND either signed in with an email here (FLAG) or the account the key opens
+   has an email account on it (the panel's cached /v1/me, e.g. after a sign-in carried over from another of our sites).
+   The window also hears a "liquidity:account" event ({ detail: { signedIn } }) on every change, for pages that aren't scripts
+   of this file's world. liquidity/core.js loads this file on every page of our page domains.
+
+   ACROSS OUR SITES. A browser keeps a separate sign-in for each site address (giddys.ca, www.ofidcrypt.com, shop.giddys.ca,
+   wallet.giddys.ca ...), so signing in on one never reached the others (Madden, Dec 30: signed in on the Leaderboard, the
+   ofidcrypt.com wallet still said Sign in). Now a tap on a link to another of our sites, while signed in, asks the points
+   engine for a one-time sign-in code (POST /v1/link/code; it signs in, never merges, used once, expires in minutes) and opens
+   the link with #signin=CODE, the same address form Giddy's Blinko already takes. The page there takes the code out of the
+   address at once and signs in with it (POST /v1/link/redeem). A browser already signed in there ignores it. Typing the
+   address or opening a bookmark carries nothing: that site then needs its own sign-in once. */
 (function (root) {
   'use strict';
   if (root.LiquiditySiteSession) return;
@@ -39,9 +57,17 @@
       .then(function (res) { return res.text().then(function (x) { var j = null; try { j = x ? JSON.parse(x) : null; } catch (e) { j = null; } return { status: res.status, body: j }; }); })
       .catch(function () { return { status: 0, body: null }; });
   }
-  // Refresh token first, then the player key, exactly as the points panel does
+  // The engine's per-network sign-in limit (HTTP 429): said as that, not as a server that did not answer (Dec 28, a family on one Wi-Fi)
+  var TOO_MANY = 'Too many sign-ins from this network. Try again in a few minutes.';
+  // Refresh token first, then the player key, exactly as the points panel does. One sign-in at a time: calls made together wait
+  // for the same answer, since each refresh token works only once (as the panel, session.js and Blinko's engine host do)
+  var signing = null;
   function token() {
     if (access) return Promise.resolve(access);
+    if (!signing) signing = signInNow().then(function (t) { signing = null; return t; }, function (e) { signing = null; throw e; });
+    return signing;
+  }
+  function signInNow() {
     var acc = saved();
     if (!acc) return Promise.resolve(null);
     var p = acc.refreshToken ? raw('POST', '/v1/auth/refresh', { refreshToken: acc.refreshToken }) : Promise.resolve({ status: 401 });
@@ -59,9 +85,28 @@
       return r;
     });
   }
+  // ---- the one signed-in check, and its change event ----
+  var ME = 'lq:' + APP + ':me';            // the points panel's cached GET /v1/me (liquidity-panel.js CACHE), kept here too
+  var hasAccount = function (m) { return !!(m && Array.isArray(m.apps) && m.apps.some(function (a) { return a && a.provider === 'account'; })); };
+  var cachedMe = function () { try { return JSON.parse(store.get(ME) || 'null'); } catch (e) { return null; } };
+  function signedIn() { return !!saved() && (store.get(FLAG) === '1' || hasAccount(cachedMe())); }
+  var listeners = [];
+  var lastSent = null;
+  function notify() {
+    var now = signedIn();
+    if (now === lastSent) return;
+    lastSent = now;
+    listeners.slice().forEach(function (fn) { try { fn({ signedIn: now }); } catch (e) { /* one page's handler never stops the rest */ } });
+    try { root.dispatchEvent(new root.CustomEvent('liquidity:account', { detail: { signedIn: now } })); } catch (e) { /* old browser */ }
+  }
+  // Signed in or out in another tab of this site
+  if (root.addEventListener) root.addEventListener('storage', function (e) { if (e.key === KEY || e.key === FLAG || e.key === ME || e.key === null) { access = null; notify(); } });
+
   function showChip(me) {
     var p = me && me.profile;
-    if (root.LiquidityAccount) root.LiquidityAccount.set(p && store.get(FLAG) === '1' ? { name: p.guest ? 'Giddy\u2019s player' : p.name, picture: p.avatarUrl || '' } : null);
+    if (me) { try { store.set(ME, JSON.stringify(me)); } catch (e) { /* storage full: fine */ } }
+    if (root.LiquidityAccount) root.LiquidityAccount.set(p && signedIn() ? { name: p.guest ? 'Giddy\u2019s player' : p.name, picture: p.avatarUrl || '' } : null);
+    notify();
   }
   function refreshChip() { return call('GET', '/v1/me').then(function (r) { if (r.status === 200) showChip(r.body); return r.body; }); }
 
@@ -126,7 +171,7 @@
           if (r.status === 200) { keep(r.body); return done({ ok: true }); }
           var e = r.body && r.body.error;
           if (!confirm && e && e.preview) { step.name = 'bring'; return busy(false); }
-          done({ ok: false, code: e && e.code || 'http_' + r.status });
+          done({ ok: false, code: r.status === 429 ? 'rate_limited' : e && e.code || 'http_' + r.status });
         });
     }
     function verify(code) {
@@ -141,7 +186,8 @@
         step = { name: 'email', email: step.email, busy: false, message: '' };
         return busy(false, r.code === 'account_has_player'
           ? 'Your email account has its own points. Sign in on a new browser, or use Link another app on the Leaderboard to join the two.'
-          : r.code === 'kept_apart' ? 'Not signed in. This browser kept its own points.' : 'The points server did not answer. Try again in a moment.');
+          : r.code === 'kept_apart' ? 'Not signed in. This browser kept its own points.'
+          : r.code === 'rate_limited' ? TOO_MANY : 'The points server did not answer. Try again in a moment.');
       }
       store.set(FLAG, '1');
       refreshChip();
@@ -150,11 +196,64 @@
     draw();
   }
 
+  // ---- across our sites: carry the sign-in on our own links, take it on arrival ----
+  // Our page domains (functions/_middleware.js SITES with a page or the main site). Not Blinko (its own app and its own
+  // linking), docs, blog or admin.
+  var OURS = ['giddys.ca', 'shop.giddys.ca', 'wallet.giddys.ca', 'www.ofidcrypt.com', 'ofidcrypt.com', 'commerce.ofidcrypt.com',
+    'cadgold.ca', 'expb.ca', 'expb.fun', 'giddydollar.com', 'giddydollar.ca'];
+  var SIGNIN = /(^#|&)signin=([A-Za-z0-9]{6})(?=&|$)/;
+
+  /** A link's address with #signin=CODE added (keeping any #part it had, e.g. #points) */
+  function withCode(href, code) {
+    var u = new root.URL(href);
+    u.hash = (u.hash && u.hash.length > 1 ? u.hash.slice(1) + '&' : '') + 'signin=' + code;
+    return u.href;
+  }
+  /** A tap on a link to another of our sites, while signed in: a one-time code goes along (at most 2.5 s to get it, else none) */
+  function onLinkTap(e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    var u;
+    try { u = new root.URL(a.href, root.location.href); } catch (err) { return; }
+    if (u.protocol !== 'https:' || u.host === root.location.host || OURS.indexOf(u.hostname) < 0 || !signedIn()) return;
+    e.preventDefault();
+    var go = function (href) { root.location.href = href; };
+    var gone = false;
+    var timer = root.setTimeout(function () { gone = true; go(u.href); }, 2500);
+    call('POST', '/v1/link/code', {}).then(function (r) {
+      if (gone) return;
+      root.clearTimeout(timer);
+      var code = r.status === 201 && r.body && String(r.body.code || '').replace(/[^A-Za-z0-9]/g, '');
+      go(code && code.length === 6 ? withCode(u.href, code) : u.href);
+    });
+  }
+  if (doc && doc.addEventListener) doc.addEventListener('click', onLinkTap);
+
+  /** On arrival: take #signin=CODE out of the address at once, then sign in with it unless this browser already is */
+  function takeCode() {
+    var m = root.location && SIGNIN.exec(root.location.hash || '');
+    if (!m) return;
+    var rest = root.location.hash.replace(SIGNIN, function (all, lead) { return lead === '#' ? '#' : ''; }).replace(/^#&/, '#');
+    try { root.history.replaceState(root.history.state, '', root.location.pathname + root.location.search + (rest === '#' ? '' : rest)); } catch (e) { /* old browser */ }
+    if (signedIn()) return;   // already signed in here: the code expires unused
+    call('POST', '/v1/link/redeem', { code: m[2] }).then(function (r) {
+      if (r.status !== 200 || !r.body || !r.body.accessToken) return;   // used, expired, or this browser's own points kept it apart
+      keep({ accessToken: r.body.accessToken, refreshToken: r.body.refreshToken, playerKey: r.body.playerKey });
+      if (hasAccount(r.body.me)) store.set(FLAG, '1');
+      showChip(r.body.me || null);
+    });
+  }
+
   root.LiquiditySiteSession = {
     call: call,
-    signedIn: function () { return store.get(FLAG) === '1' && !!saved(); },
+    signedIn: signedIn,
+    onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
+    notify: notify,
     card: card,
     refreshChip: refreshChip,
-    signOut: function () { [KEY, FLAG, 'lq:' + APP + ':me'].forEach(store.remove); access = null; showChip(null); },
+    signOut: function () { [KEY, FLAG, ME].forEach(store.remove); access = null; showChip(null); },
   };
+  lastSent = signedIn();
+  takeCode();
 })(window);

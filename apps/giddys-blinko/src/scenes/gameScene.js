@@ -305,10 +305,14 @@
     // ---- the world builder button (Dec 29, Madden: "make sure the build preview button is there as well ... enable that for testers cause we
     // have the switch already"). The admin panel's 'builder' switch (src/gameFeatures.js) lights it; it opens builder/ in a new tab. ----
 
-    /** Where the builder opens: builder/ beside the game, on the web only (the store apps don't carry it). Null: no button. */
+    /**
+     * Where the builder opens: builder/ beside the game on the web; in the store apps the website's builder (CONFIG.builder.appUrl) in the phone's
+     * browser, since the app doesn't carry builder/ (Madden, Dec 29: "The builder and Plinko can also go in the app"). Null: no button.
+     */
     builderLink() {
-      const C = globalThis.Capacitor, app = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform());
-      return app || !(GB.CONFIG.builder && GB.CONFIG.builder.enabled) || typeof globalThis.open !== 'function' ? null : 'builder/';
+      const C = globalThis.Capacitor, app = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()), b = GB.CONFIG.builder || {};
+      if (!b.enabled || typeof globalThis.open !== 'function') return null;
+      return app ? (b.appUrl || null) : 'builder/';
     }
 
     /** Light the crane button when the switch is on for this player, grey when it is off (or not read yet), and again whenever it changes. */
@@ -659,6 +663,7 @@
 
     /** Dragging the handle moves the line (and so the tap area's height) as the finger moves. */
     onPointerMove(pointer) {
+      if (this.cardBook && this.cardBook.isOpen) this.cardBook.pointerMove(pointer);   // a card's tap knows how far the finger went (src/liquidity/gestures.js)
       if (this.drawers.pointerMove(pointer)) return;
       if (this.exit && this.exit.pointerMove(this.toGame(pointer.x))) return;
       if (!this.dragSky) return;

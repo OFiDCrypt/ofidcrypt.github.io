@@ -76,8 +76,12 @@ p { margin: 0; }
 .account-row > span:last-child { display: grid; line-height: 1.25; }
 .account-row small { color: var(--ink-muted); font-size: 13px; }
 .menu-btn { position: relative; }
-.account-badge { position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; font-size: 10px; border: 2px solid var(--bg); pointer-events: none; }
-@media (max-width: 899px) { .header .account-chip { display: none; } .header .account-badge { display: grid; } }
+/* Signed in: a small green dot on the menu button's corner, centred where the bell's count sits on the bell (notices.css: an
+   18 px count at -4 px, so its middle is 5 px in from the top and right corner), with the same 2 px ring of the page colour
+   (Madden, Dec 30: in place of the purple initial, "a green signed in status circle that matches the position of notification
+   bell indicator"). Phones only, as before: wider screens show the account picture in the header itself. */
+.account-badge { position: absolute; top: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--live); border: 2px solid var(--bg); box-shadow: 0 0 8px color-mix(in srgb, var(--live) 55%, transparent); pointer-events: none; display: none; }
+@media (max-width: 899px) { .header .account-chip { display: none; } .header .account-badge { display: block; } }
 /* A host with no menu (html[data-header="account"], the Giddy's Shop app): the account button takes the menu button's place at
    every width, a pill with the picture and "Sign in" or the name (liquidity/core.js). The site keeps its menu and round picture. */
 .account-label { display: none; }
@@ -342,6 +346,24 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
    trims 1px off the top and left and 3px off the right and bottom, and rounds it, leaving only the box's inside. */
 .captcha-box:not([hidden]) { display: grid; place-items: center; width: 100%; min-height: 92px; padding: 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--captcha-bg, transparent); overflow: hidden; }
 .captcha-box iframe { display: block; clip-path: inset(1px 3px 3px 1px round 4px); }
+
+/* Wordmark: a brand's logo used as a page or section title (the Giddy's Cards logo). The words stay in the picture's alt.
+   A logo with white lettering carries a second picture for light grounds (.mark-light, the white drawn dark grey).
+   The brand pack picks which one shows: dark packs leave these unset; a light pack sets --mark-dark: none and
+   --mark-light: block. --mark-w: the widest it gets. */
+.wordmark { display: block; width: min(100%, var(--mark-w, 560px)); margin: 0 auto 10px; }
+.wordmark img { display: block; width: 100%; height: auto; }
+.wordmark .mark-dark { display: var(--mark-dark, block); }
+.wordmark .mark-light { display: var(--mark-light, none); }
+.wordmark-sm { --mark-w: 300px; margin-inline: 0; }
+a.wordmark { transition: transform 200ms ease; }
+a.wordmark:hover { transform: translateY(-2px); }
+
+/* Pictures that fade in once loaded and never pop in: core.js adds .is-loaded. With scripts off they just show. */
+@media (scripting: enabled) {
+  img.fade-in { opacity: 0; transition: opacity 420ms ease; }
+  img.fade-in.is-loaded { opacity: 1; }
+}
 
 /* Motion: content rises in gently once, nothing loops but the hero art */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity 420ms ease, transform 420ms ease; }

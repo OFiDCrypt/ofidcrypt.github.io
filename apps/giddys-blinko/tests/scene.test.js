@@ -923,6 +923,33 @@ test('the ? help guide opens from the home screen with four pages that follow th
   assert.equal(scene.overlayOpen, false);
 });
 
+test('Help: How to play ends with Quick guides, two buttons side by side at the same size that open the two guides (CONFIG.guides)', () => {
+  const { scene } = setup();
+  const help = scene.helpScreen, chips = [], opened = [];
+  const orig = help.chip.bind(help);
+  help.chip = (...a) => { const c = orig(...a); c.args = a; chips.push(c); return c; };
+  help.opts = Object.assign({}, help.opts, { open: url => opened.push(url) });
+  scene.openHomeAction('help');
+  assert.ok(help.guidesRow, 'the row is on How to play');
+  const [one, five] = chips.filter(c => /MINUTE/.test(c.args[4]));
+  assert.ok(one && five, 'two guide buttons');
+  assert.equal(one.args[2], five.args[2], 'same width');
+  assert.equal(one.args[3], five.args[3], 'same height');
+  assert.equal(one.args[1], five.args[1], 'side by side');
+  const pad = help.u(12);
+  assert.ok(one.args[0] - one.args[2] / 2 >= pad - 0.5 && five.args[0] + five.args[2] / 2 <= help.cw - pad + 0.5, 'inside the card, a padding in from each edge');
+  assert.ok(one.args[0] + one.args[2] / 2 < five.args[0] - five.args[2] / 2, 'a gap between them');
+  press(one.hit); press(five.hit);
+  assert.deepEqual(opened, [GB.CONFIG.guides.oneMinute, GB.CONFIG.guides.fiveMinute]);
+  assert.ok(opened.every(u => /^https:\/\/blinko\.giddys\.ca\/guides\//.test(u)), 'the website copies, so the store apps open them in the browser');
+  help.show(1, 0);
+  assert.equal(help.guidesRow, null, 'only on How to play');
+  const was = GB.CONFIG.guides;
+  try { GB.CONFIG.guides = { oneMinute: '', fiveMinute: '' }; help.show(0, 0); assert.equal(help.guidesRow, null, 'no addresses, no row'); }
+  finally { GB.CONFIG.guides = was; }
+  help.close();
+});
+
 test('the profile picture opens the Account drawer, the trophy says leaderboards are coming soon, and the player is OFiDCrypt', () => {
   const { scene } = setup({});
   assert.equal(GB.CONFIG.player.name, 'OFiDCrypt');

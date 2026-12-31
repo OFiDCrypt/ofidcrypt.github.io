@@ -238,7 +238,7 @@ test('the app copy is the web source file for file, except the two lines build-w
     execFileSync(process.execPath, [path.join(mobile, 'build-www.js')], { stdio: 'pipe', env: { ...process.env, BLINKO_WWW_OUT: out, BLINKO_NO_CAP_RUNTIME: hasRuntime ? '' : '1' } });
     const walk = (root, d = '') => fs.readdirSync(path.join(root, d), { withFileTypes: true })
       .flatMap(e => (e.isDirectory() ? walk(root, path.join(d, e.name)) : [path.join(d, e.name)]));
-    const KEEP = ['index.html', 'manifest.webmanifest', 'src', 'assets', 'vendor'];
+    const KEEP = ['index.html', 'manifest.webmanifest', 'src', 'assets', 'vendor', 'plinko', 'cards-admin/js/distribution.js'];   // as mobile/build-www.js
     const source = KEEP.flatMap(n => (fs.statSync(path.join(game, n)).isDirectory() ? walk(game, n) : [n])).sort();
     const app = walk(out).sort();
     const appOnly = app.filter(f => !source.includes(f));

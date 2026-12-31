@@ -83,7 +83,7 @@
     const settings = (() => { try { return GB.Storage && GB.Storage.getSettings ? GB.Storage.getSettings() : {}; } catch (e) { return {}; } })();
     try {
       await R.show(Object.assign({ face: CG.pictureOf({ card: card.id }), name: card.name || 'A card', title: WORDS.title, from: WORDS.from, message: WORDS.message(card),
-        isNew: card.isNew !== false, ok: WORDS.ok, later: false, settings, voice: null }, look));
+        isNew: card.isNew !== false, ok: WORDS.ok, later: false, settings, voice: null, logo: (GB.CONFIG.gifts || {}).logo || null }, look));
     } catch (e) { /* the board's own prize line already said it */ }
   }
 
@@ -125,6 +125,8 @@
     body.appendChild(root);
     requestAnimationFrame(() => root.classList.add('gb-in'));
     const finished = new Promise(r => { done = r; });
+    // the player's chosen card back (the theme store), shown on the board for a card until its picture is there (core/cardFaces.js)
+    const backNow = () => (GB.CardFaces && GB.CardBack ? GB.CardFaces.back(GB.CardBack.themeId) : null);
     const tell = msg => { try { if (frame && frame.contentWindow) frame.contentWindow.postMessage(Object.assign({ type: 'blinko-plinko' }, msg), '*'); } catch (e) { /* frame gone */ } };
     function close(played) {
       if (!open) return;
@@ -139,7 +141,7 @@
     function onMsg(e) {
       if (!frame || e.source !== frame.contentWindow || !e.data || e.data.type !== 'blinko-plinko') return;
       const d = e.data;
-      if (d.ready && planned) tell({ plan, final: true });   // the board loaded: hand it the engine's drops (null: the uncounted round)
+      if (d.ready && planned) tell({ plan, final: true, back: backNow() });   // the board loaded: hand it the engine's drops (null: the uncounted round)
       if (d.card && plan) {
         const card = (plan.drops || []).map(x => x.card).find(c => c && c.id === d.card.id && c.copy === d.card.copy);
         if (card) chain = chain.then(async () => {
@@ -158,10 +160,11 @@
       frame = document.createElement('iframe');
       frame.className = 'gb-pkb-frame'; frame.title = 'Plinko bonus round';
       frame.addEventListener('load', () => frame.classList.add('gb-in'));   // fades in, never pops in
-      frame.src = `plinko/index.html?bonus=1&seed=${bonusSeed(seed)}${test && !counted ? '&test=1' : ''}${counted ? '&counted=1' : ''}`;
+      const win = test && !counted && new URLSearchParams((globalThis.location || {}).search || '').get('win');   // 145: ?plinko=1&win=card shows a winning round (never a counted one)
+      frame.src = `plinko/index.html?bonus=1&seed=${bonusSeed(seed)}${test && !counted ? '&test=1' : ''}${counted ? '&counted=1' : ''}${win && /^[a-z0-9]+$/.test(win) ? `&win=${win}` : ''}`;
       root.insertBefore(frame, root.firstChild);
       // the engine's drops for a counted round: asked once Play is pressed, so "Not now" leaves the round's prizes unclaimed
-      if (counted) { plan = await prizesFor(roundId); paid = !!(plan && plan.counted); planned = true; tell({ plan, final: true }); }
+      if (counted) { plan = await prizesFor(roundId); paid = !!(plan && plan.counted); planned = true; tell({ plan, final: true, back: backNow() }); }
     });
     return finished;
   }

@@ -133,9 +133,18 @@
     }
 
     // Own sign-in (only when the app doesn't pass auth): refresh token, then player key.
+    // One sign-in at a time (Dec 28 wiring check): refresh() asks for the token four times at once, and each refresh token works
+    // only once, so without this a cold start sent four refreshes, three failed and fell back to the player key (seven sign-in
+    // calls and four sessions per start, which also used up the address's hourly sign-in count). Calls made together now wait for
+    // the same answer, as liquidity/points/session.js and Blinko's engine host already do.
+    var signing = null;
     function token() {
       if (hostAuth) return Promise.resolve(hostAuth.getToken()).catch(function () { return null; });
       if (access) return Promise.resolve(access);
+      if (!signing) signing = signInNow().then(function (t) { signing = null; return t; }, function (e) { signing = null; throw e; });
+      return signing;
+    }
+    function signInNow() {
       var acc = saved();
       if (!acc) return Promise.resolve(null);
       var post = function (path, b) {
@@ -153,6 +162,8 @@
           return access;
         }
         var code = r.body && r.body.error && r.body.error.code;
+        // The engine's per-network sign-in limit (429): say so, with the engine's words, instead of looking signed out or offline
+        if (r.status === 429) state.message = errorText(r);
         if (code === 'account_deleted') accountGone();
         else if (code === 'bad_player_key') save(null);
         return null;
@@ -226,7 +237,10 @@
       if (sections.indexOf('boards') < 0) return null;
       return call('GET', '/v1/leaderboards/' + encodeURIComponent(state.board.id) + '?period=' + state.board.period + '&limit=10')
         .then(function (r) {
-          if (r.status === 200) { state.board.data = r.body; state.boardsKnown = true; }
+          // Only an answer for this app's own board says whether it has one (Dec 28 wiring check: an app with no board of its own,
+          // such as giddys-shop, fell back to the combined board, whose answer turned its own chip back on, so the chip came back
+          // after every refresh and each refresh asked for the missing board again)
+          if (r.status === 200) { state.board.data = r.body; if (state.board.id === app) state.boardsKnown = true; }
           else if (r.status === 404 && state.board.id !== 'giddys') { state.board.data = null; state.boardsKnown = false; }
           else state.board.data = null;
         });
@@ -673,7 +687,8 @@
       return el('div', { class: 'lq-card lq-linking', role: 'region', 'aria-label': 'Link accounts' }, [
         el('h3', { text: 'Link to this account?' }),
         el('div', { class: 'lq-pair' }, [accountBox('Joining', pv.account), accountBox('This app now', pv.you)]),
-        el('p', { text: pv.pointsMoving ? 'Your ' + fmt(pv.pointsMoving) + ' points here move into the account you join. Points from both apps then add up there.' : 'This app joins that account and uses its points.' }),
+        // keepsYours (engine, Dec 29): the link was made on an empty account, so that one joins this one and nothing here moves.
+        el('p', { text: pv.keepsYours ? 'That account is empty, so it joins this one. Your points stay here and ' + from + ' uses them too.' : pv.pointsMoving ? 'Your ' + fmt(pv.pointsMoving) + ' points here move into the account you join. Points from both apps then add up there.' : 'This app joins that account and uses its points.' }),
         el('p', { class: 'lq-warn', text: 'Only link if you made this link yourself in your own ' + from + '. Someone else\u2019s link would give them your points.' }),
         pv.otherDevicesSignInAgain && pv.you.hasProgress ? el('p', { class: 'lq-muted', text: 'Other phones signed in to this app\u2019s account will need to sign in again.' }) : null,
         el('button', { class: 'lq-btn lq-primary', disabled: state.busy, onclick: function () { confirmLink(false); }, text: 'Link accounts' }),

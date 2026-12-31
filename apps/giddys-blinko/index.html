@@ -52,6 +52,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 
 <!-- Load order matters: config, data, simulation (no Phaser), view, scene, host API, then main. -->
 <script src="src/config.js"></script>
+<script src="src/core/cardFaces.js"></script>
 <script src="src/levels/level1.js"></script>
 <script src="src/themes/default.js"></script>
 <script src="src/themes/buster.js"></script>
@@ -65,6 +66,8 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script src="src/core/liteMode.js"></script>
 <script src="src/liquidity/loading.js"></script>
 <script src="src/liquidity/desktop.js"></script>
+<script src="src/liquidity/gestures.js"></script>
+<script src="src/liquidity/wave.js"></script>
 <script src="src/core/viewport.js"></script>
 <script src="src/core/view.js"></script>
 <script src="src/core/math.js"></script>
@@ -162,6 +165,13 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
   <script src="src/giftRevealLights.js"></script>
   <script src="src/giftReveal.js"></script>
 <script src="src/cardGifts.js"></script>
+<script src="vendor/cabin-link/qr.js"></script>
+<script src="vendor/cabin-link/codes.js"></script>
+<script src="vendor/cabin-link/link.js"></script>
+<script src="src/swapTerms.js"></script>
+<script src="src/swapKeys.js"></script>
+<script src="src/offlineSwaps.js"></script>
+<script src="src/cardSwaps.js"></script>
 <script src="src/gameFeatures.js"></script>
 <script src="src/plinkoBonus.js"></script>
 <script src="src/engineHost.js"></script>

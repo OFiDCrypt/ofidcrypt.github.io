@@ -12,6 +12,9 @@
   const GB = globalThis.GBlinko, KIT = globalThis.BlinkoBuilderKit, RULES = globalThis.BlinkoBuilderRules;
   const CFG = GB.CONFIG, W = CFG.width, H = CFG.height;
   const $ = id => document.getElementById(id);
+  // the loading screen (index.html) fades out as the builder fades in, the shared crossover time (LiquidityLoading.TIMING.swapMs)
+  const wait = $('loading');
+  if (wait) { wait.classList.add('bl-gone'); setTimeout(() => wait.remove(), 260); }
   if (CFG.builder && CFG.builder.enabled === false) { $('off').hidden = false; return; }
   $('app').hidden = false;
 
@@ -29,7 +32,8 @@
     return { platforms: clone(lv.platforms || []), chests: clone(lv.chests || []), bars: clone(lv.bars || []), spikes: clone(lv.spikes || []) };
   }
 
-  const state = { level: fromLevel(GB.levels.level1), pal: 'PAL-01', swap: {}, sel: null, history: [], name: 'My level', problems: [] };
+  // review: set by js/review.js while a submitted level is open from the admin site (its board is then kept off this device's draft)
+  const state = { level: fromLevel(GB.levels.level1), pal: 'PAL-01', swap: {}, sel: null, history: [], name: 'My level', problems: [], review: null };
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
     if (d && d.level) Object.assign(state, { level: fromLevel(d.level), pal: d.pal || state.pal, swap: d.swap || {}, name: d.name || state.name });
@@ -145,10 +149,12 @@
 
   // ---------- changes, history, rules ----------
   function remember() { state.history.push(JSON.stringify(state.level)); if (state.history.length > 60) state.history.shift(); }
+  const listeners = [];   // other builder parts (js/submit.js) told after every change, to show whether the board is saved
   function changed() {
     state.problems = RULES.check(levelOut(), CFG);
-    try { localStorage.setItem(DRAFT, JSON.stringify({ level: state.level, pal: state.pal, swap: state.swap, name: state.name })); } catch (e) { /* storage full or private mode */ }
+    if (!state.review) { try { localStorage.setItem(DRAFT, JSON.stringify({ level: state.level, pal: state.pal, swap: state.swap, name: state.name })); } catch (e) { /* storage full or private mode */ } }
     renderRules(); renderProps();
+    listeners.forEach(fn => { try { fn(); } catch (e) { /* one part's fault */ } });
   }
   function levelOut() {
     const slug = (state.name || 'level').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'level';
@@ -305,16 +311,49 @@
       const bg = p.background || `assets/themes/${p.base}/background.webp`;
       return `<button class="bl-pal" data-pal="${p.id}" aria-pressed="${p.id === state.pal}"><img alt="" src="../${bg}" onload="this.classList.add('bl-in')"><span>${esc(p.name)}</span></button>`;
     }).join('');
-    const opts = (table, key) => `<option value="">Theme default</option>` + Object.keys(table).map(id => `<option value="${id}" ${state.swap[key] === id ? 'selected' : ''}>${id} ${esc(table[id].name)}</option>`).join('');
-    $('swap-shelf').innerHTML = opts(KIT.shelves, 'shelf');
-    $('swap-spinner').innerHTML = opts(KIT.spinners, 'spinner');
-    $('swap-spike').innerHTML = opts(KIT.spikes, 'spike');
+    renderLooks();
   }
   $('palettes').addEventListener('click', e => { const b = e.target.closest('[data-pal]'); if (!b) return; state.pal = b.dataset.pal; renderPalettes(); changed(); });
-  [['swap-shelf', 'shelf'], ['swap-spinner', 'spinner'], ['swap-spike', 'spike']].forEach(([id, key]) => $(id).addEventListener('change', e => { if (e.target.value) state.swap[key] = e.target.value; else delete state.swap[key]; changed(); }));
+
+  // ---------- swap looks (147: a picture of every look, Tokin Dec 30: "add asset preview to the world builder") ----------
+  // Each slot: the look in use, larger, with its name and id; under it every look as a picture to tap, the theme's own first. Pictures load
+  // when scrolled to and fade in. Spikes sit in an 8 x 8 grid (shape by colour, as on the asset sheet); spinners and shelves scroll sideways.
+  const LOOKS = [{ key: 'shelf', label: 'Shelf', table: KIT.shelves, def: 'shelf' }, { key: 'spinner', label: 'Spinner', table: KIT.spinners, def: 'spinner' },
+    { key: 'spike', label: 'Spike', table: KIT.spikes, def: 'spike', grid: true }];
+  const img = (path, cls) => `<img class="${cls}" alt="" loading="lazy" decoding="async" src="../${path}" onload="this.classList.add('bl-in')">`;
+  /** The look in use for one slot: the swapped one, or the theme's own. */
+  function inUse(L) { const defId = KIT.byId(state.pal)[L.def], id = state.swap[L.key] && L.table[state.swap[L.key]] ? state.swap[L.key] : defId; return { id, it: L.table[id], own: id === defId && !state.swap[L.key] }; }
+  function renderLooks() {
+    const defOf = L => KIT.byId(state.pal)[L.def];
+    $('looks').innerHTML = LOOKS.map(L => {
+      const tile = (id, own) => `<button class="bl-thumb" data-look="${L.key}" data-id="${own ? '' : id}" title="${esc(own ? 'Theme default' : id + ' ' + L.table[id].name)}">${img(L.table[id].path, 'bl-thumb-img')}${own ? '<span>Theme</span>' : ''}</button>`;
+      return `<div class="bl-look" data-slot="${L.key}"><div class="bl-look-head"><strong>${L.label}</strong><span class="bl-muted bl-look-name"></span></div>` +
+        `<div class="bl-look-show bl-look-${L.key}"></div>` +
+        `<div class="${L.grid ? 'bl-look-grid' : 'bl-look-row'}" role="group" aria-label="${L.label} looks">${tile(defOf(L), true)}${Object.keys(L.table).map(id => tile(id)).join('')}</div></div>`;
+    }).join('');
+    LOOKS.forEach(showLook);
+  }
+  /** One slot after a pick: which tile is pressed, the name, and the larger picture (crossing over, the shared 240 ms). */
+  function showLook(L) {
+    const box = $('looks').querySelector(`[data-slot="${L.key}"]`); if (!box) return;
+    const u = inUse(L);
+    box.querySelectorAll('.bl-thumb').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id ? b.dataset.id === state.swap[L.key] : !state.swap[L.key])));
+    box.querySelector('.bl-look-name').textContent = `${u.id} ${u.it.name}${u.own ? ' (theme)' : ''}`;
+    const show = box.querySelector('.bl-look-show'), olds = [...show.querySelectorAll('img')];
+    if (olds.length && olds[olds.length - 1].getAttribute('src') === '../' + u.it.path) return;
+    show.insertAdjacentHTML('beforeend', img(u.it.path, 'bl-look-img'));
+    olds.forEach(o => { o.classList.remove('bl-in'); setTimeout(() => o.remove(), 260); });
+  }
+  $('looks').addEventListener('click', e => {
+    const b = e.target.closest('[data-look]'); if (!b) return;
+    const L = LOOKS.find(x => x.key === b.dataset.look);
+    if (b.dataset.id) state.swap[L.key] = b.dataset.id; else delete state.swap[L.key];
+    showLook(L); changed();
+  });
 
   // ---------- dialogs ----------
-  function openModal(title, html) { $('modal-title').textContent = title; $('modal-body').innerHTML = html; $('modal').hidden = false; lock(true); }
+  // opts.ownButtons: the dialog's body has its own Cancel beside its main button (data-act="modal-close"), so the foot's lone Cancel is hidden
+  function openModal(title, html, opts) { $('modal-title').textContent = title; $('modal-body').innerHTML = html; $('modal').classList.toggle('bl-own-btns', !!(opts && opts.ownButtons)); $('modal').hidden = false; lock(true); }
   function closeModal() { $('modal').hidden = true; lock(false); }
   function lock(on) { document.documentElement.classList.toggle('bl-locked', on || !$('play').hidden || !$('modal').hidden); }
   function notice(title, text) { openModal(title, `<p>${esc(text)}</p>`); }
@@ -322,6 +361,12 @@
 
   function saved() { try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch (e) { return []; } }
   function keep(list) { localStorage.setItem(STORE, JSON.stringify(list)); }
+  /** The saved copy of the board as it is now (same name, same pieces and looks), or null when the board has changes that aren't saved. */
+  function savedCopy() {
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const s = saved().find(x => x.name === state.name);
+    return s && same(fromLevel(s.level), fromLevel(state.level)) && (s.pal || 'PAL-01') === state.pal && same(s.swap || {}, state.swap) ? s : null;
+  }
 
   function saveDialog() {
     openModal('Save this level', `<label class="bl-field">Name <input type="text" id="save-name" maxlength="40" value="${esc(state.name)}"></label>
@@ -417,5 +462,9 @@
 
   addEventListener('resize', resize);
   resize(); renderPalettes(); changed(); requestAnimationFrame(frame);
-  GB.BuilderApp = { state, levelOut, testPlay, closePlay };   // for tests and the console
+  // For the builder's other parts (js/submit.js, js/review.js), the tests and the console.
+  GB.BuilderApp = {
+    state, levelOut, testPlay, closePlay, fromLevel, savedCopy, saveDialog, openDialog, openModal, closeModal, notice, esc,
+    changed, renderPalettes, onChange: fn => { if (typeof fn === 'function') listeners.push(fn); },
+  };
 })();

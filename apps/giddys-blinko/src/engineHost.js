@@ -110,13 +110,82 @@
           [from, img, nameEl].reverse().forEach(el => card.insertBefore(el, card.children[1] || null));
           if (bodyEl && bodyEl.textContent) Object.assign(bodyEl.style, { textAlign: 'left', whiteSpace: 'pre-line', overflowWrap: 'anywhere', padding: '10px 12px', borderRadius: '12px', border: `1px solid ${P.accent}`, maxHeight: '30vh', overflowY: 'auto' });
         }
+        if (spec.pair) {   // Dec 29 card swaps (src/cardSwaps.js): what you give and what you get, side by side, each with its name and copy number
+          const grid = style(doc.createElement('div'), { display: 'flex', gap: '10px', margin: '0 0 12px' });
+          [['YOU GIVE', spec.pair.give], ['YOU GET', spec.pair.get]].forEach(([label, c]) => {
+            const col = grid.appendChild(style(doc.createElement('div'), { flex: '1 1 0', minWidth: '0', padding: '8px 6px', borderRadius: '12px', border: `1px solid ${P.accent}` }));
+            const lab = col.appendChild(style(doc.createElement('div'), { color: P.body, opacity: '0.8', font: 'bold 11px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.08em', marginBottom: '6px' }));
+            lab.textContent = label;
+            const img = col.appendChild(style(doc.createElement('img'), { display: 'block', width: '100%', maxWidth: '120px', height: 'auto', margin: '0 auto', borderRadius: '8px' }));
+            img.alt = `${c.name} card`;
+            if (c.imageUrl) img.src = c.imageUrl; else img.style.display = 'none';
+            img.addEventListener('error', () => { img.style.display = 'none'; });   // a missing picture never blocks the swap: the name still says it
+            const nm = col.appendChild(style(doc.createElement('div'), { color: P.ink, font: 'bold 13px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.04em', textTransform: 'uppercase', margin: '6px 0 2px', overflowWrap: 'anywhere' }));
+            nm.textContent = c.name;
+            const cp = col.appendChild(style(doc.createElement('div'), { color: P.body, font: '11px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }));
+            cp.textContent = c.copy || '';
+          });
+          card.insertBefore(grid, bodyEl || null);
+        }
+        if (spec.qrSvg) {   // Dec 30 offline card swaps (src/offlineSwaps.js): a QR code to scan, drawn by vendor/cabin-link/qr.js (our own SVG markup, no outside text in it)
+          const box = style(doc.createElement('div'), { width: '100%', maxWidth: '240px', margin: '0 auto 12px', padding: '10px', boxSizing: 'border-box', background: '#ffffff', borderRadius: '12px' });
+          box.innerHTML = spec.qrSvg;
+          const svg = box.firstElementChild; if (svg) { svg.setAttribute('width', '100%'); svg.removeAttribute('height'); svg.style.display = 'block'; }
+          card.insertBefore(box, bodyEl || null);
+        }
+        let stopCamera = () => {};
+        if (spec.scanner) {   // offline card swaps: the camera reads a QR code where the browser can (BarcodeDetector), and a pasted code always works
+          const nav = globalThis.navigator, canScan = 'BarcodeDetector' in globalThis && !!(nav && nav.mediaDevices && nav.mediaDevices.getUserMedia);
+          if (canScan) {
+            const video = style(doc.createElement('video'), { display: 'block', width: '100%', maxHeight: '38vh', objectFit: 'cover', borderRadius: '12px', background: '#000', margin: '0 0 10px' });
+            video.setAttribute('playsinline', ''); video.muted = true;
+            card.insertBefore(video, bodyEl ? bodyEl.nextSibling : null);
+            let stream = null, live = true, det = null;
+            stopCamera = () => { live = false; if (stream) stream.getTracks().forEach(t => t.stop()); };
+            try { det = new globalThis.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; }
+            nav.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(st => { stream = st; if (!live) return stopCamera(); video.srcObject = st; return video.play(); }).then(() => {
+              (function look() {
+                if (!live || !det) return;
+                det.detect(video).then(r => { if (r && r[0] && r[0].rawValue) { input.value = r[0].rawValue; done(true); } else setTimeout(look, 250); }, () => setTimeout(look, 500));
+              })();
+            }, () => { video.style.display = 'none'; });   // no camera (or not allowed): the paste box still works
+          }
+          const note = card.appendChild(style(doc.createElement('div'), { color: P.body, opacity: '0.85', font: '12px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', margin: '0 0 6px' }));
+          note.textContent = canScan ? 'Or paste a code they sent you:' : 'This browser can\u2019t scan codes. Ask them to tap COPY CODE and send it to you (AirDrop or Nearby Share work with no signal), then paste it here:';
+        }
         let bigEl = null;
         if (spec.big) {
           bigEl = card.appendChild(style(doc.createElement('div'), { color: P.ink, font: 'bold 34px/1.1 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 14px',
             userSelect: 'all', WebkitUserSelect: 'all', cursor: 'text' }));
           bigEl.textContent = spec.big;
         }
+        let picked = null;
+        if (spec.list) {   // Dec 30 nearby card swaps (src/offlineSwaps.js): the phones found nearby, one full-width row each; tapping one answers its id
+          const box = card.appendChild(style(doc.createElement('div'), { display: 'flex', flexDirection: 'column', gap: '8px', margin: '0 0 14px', maxHeight: '36vh', overflowY: 'auto' }));
+          const draw = items => {
+            box.textContent = '';
+            if (!items.length) {   // nobody yet: the waiting line
+              const empty = box.appendChild(style(doc.createElement('div'), { color: P.body, opacity: '0.85', font: '13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', padding: '10px 4px' }));
+              empty.textContent = spec.empty || '';
+              return;
+            }
+            items.forEach(it => {
+              const b = box.appendChild(style(doc.createElement('button'), { width: '100%', padding: '12px 10px', borderRadius: '10px', cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent',
+                border: `2px solid ${P.accent}`, background: 'transparent', color: P.ink, font: 'bold 15px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', overflowWrap: 'anywhere' }));
+              b.type = 'button'; b.textContent = it.label;
+              b.addEventListener('click', e => { e.stopPropagation(); picked = it.id; done(true); });
+            });
+            const n = items.length; setTimeout(() => { live.textContent = n === 1 ? '1 phone found' : `${n} phones found`; }, 0);   // screen readers hear it (live is made further down)
+          };
+          draw(spec.items || []);
+          if (spec.handle) spec.handle.update = draw;
+        }
         let input = null;
+        if (spec.scanner) {
+          input = card.appendChild(style(doc.createElement('textarea'), { width: '100%', boxSizing: 'border-box', padding: '8px', margin: '0 0 14px', background: P.field, color: P.ink,
+            border: `2px solid ${P.accent}`, borderRadius: '10px', font: '12px/1.3 ui-monospace, Menlo, Consolas, monospace', resize: 'none' }));
+          input.rows = 3; input.spellcheck = false; input.setAttribute('autocapitalize', 'off'); input.setAttribute('autocorrect', 'off'); input.setAttribute('aria-label', 'Swap code');
+        }
         if (spec.input) {
           const email = !!spec.email, digits = !!spec.digits;   // an email address (any case, full length) or a numeric code from an email
           const plain = !!spec.text || email;   // a name or an email, not a code: normal letters and a plainer face
@@ -139,8 +208,10 @@
           shade.style.pointerEvents = 'none';
           shade.style.opacity = '0'; card.style.transform = `scale(${CARD_FROM})`;
           setTimeout(() => shade.remove(), FADE_MS + 40);
-          resolve({ ok, alt: !!alt, value: input ? input.value : '' });
+          stopCamera();
+          resolve({ ok, alt: !!alt, value: picked != null ? picked : input ? input.value : '' });
         };
+        if (spec.handle) spec.handle.close = () => done(false);   // a dialog the caller can take down (ui.waiting)
         const addButtons = list => list.forEach((b, i) => {   // the last OK button is the filled one
           const filled = b.ok && i === list.length - 1;
           const btn = style(doc.createElement('button'), { flex: '1', padding: '11px 8px', borderRadius: P.round ? '999px' : '10px', cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent',
@@ -176,6 +247,20 @@
           };
         } else addButtons(spec.buttons || [{ label: 'OK', ok: true }]);
         card.appendChild(row);
+        if (spec.copyText) {   // offline card swaps: COPY CODE under the buttons, smaller and quieter than them; copies and stays open
+          const box = style(doc.createElement('div'), { margin: '14px auto 0', textAlign: 'center' });
+          const link = style(doc.createElement('button'), { display: 'inline-block', padding: '4px 8px', border: '0', background: 'none', cursor: 'pointer', color: P.accent,
+            font: 'bold 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.04em', textDecoration: 'underline', textUnderlineOffset: '3px',
+            touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' });
+          link.type = 'button'; link.textContent = 'COPY CODE';
+          link.addEventListener('click', e => {
+            e.stopPropagation();
+            const nav = globalThis.navigator, said = t => { link.textContent = t; live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };
+            if (nav && nav.share) nav.share({ text: spec.copyText }).then(() => said('SENT'), () => {});   // phones: the share sheet (AirDrop, Nearby Share)
+            else if (nav && nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(spec.copyText).then(() => said('COPIED'), () => {});
+          });
+          box.appendChild(link); card.appendChild(box);
+        }
         if (spec.alt && !spec.busy) {   // Dec 24: a quieter third choice under the buttons: a plain line ("HAVE TRIP SHEET?") and the link under it
           const alt = typeof spec.alt === 'string' ? { lead: '', link: spec.alt } : spec.alt;
           const box = style(doc.createElement('div'), { margin: '14px auto 0', textAlign: 'center', maxWidth: '100%' });
@@ -208,13 +293,33 @@
     return {
       /** A dialog that waits (a turning ring, no buttons): -> { finish({ title, body, ok }) } turns it into a plain result with an OK button. */
       progress: ({ title, body }) => { const handle = { finish() {} }; open({ title, body, busy: true, handle }); return handle; },
-      /** alt (optional): a third, quieter choice under the buttons; picking it answers ALT_PICKED. */
-      confirm: ({ title, body, ok, cancel, alt }) => open({ title, body, alt, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok)),
+      /** alt (optional): a third, quieter choice under the buttons; picking it answers ALT_PICKED. big (optional): a code in large letters (a match code). */
+      confirm: ({ title, body, ok, cancel, alt, big }) => open({ title, body, alt, big, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok)),
       prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits, alt }) => open({ title, body, alt, input: placeholder || 'CODE', text, value, max, email, digits, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok ? r.value : null)),
       share: ({ title, body, image, ok, cancel }) => open({ title, body, image, buttons: [{ label: cancel || 'CLOSE', ok: false }, { label: ok || 'SHARE', ok: true }] }).then(r => r.ok),
       /** A card gift (src/cardGifts.js): the card's picture, its name and the message; true on COLLECT. `alt` is the picture's
        *  description here (it goes in as imageAlt, because open()'s own `alt` is the quieter third choice under the buttons). */
       gift: ({ title, lead, imageUrl, alt, name, body, ok, cancel }) => open({ title, lead, imageUrl, imageAlt: alt, name, body, gift: true, buttons: [{ label: cancel || 'LATER', ok: false }, { label: ok || 'COLLECT', ok: true }] }).then(r => r.ok),
+      /** Card swaps (src/cardSwaps.js): both cards side by side (give and get: { name, imageUrl, copy }); true on SWAP. */
+      swap: ({ title, body, give, get, ok, cancel }) => open({ title, body, pair: { give, get }, buttons: [{ label: cancel || 'NOT NOW', ok: false }, { label: ok || 'SWAP', ok: true }] }).then(r => r.ok),
+      /** Offline card swaps: a QR code (svg markup from vendor/cabin-link/qr.js) with OK and CANCEL, and COPY CODE under them; true on OK.
+       *  handle (optional): { close() } is set so the caller can take it down (the Wi-Fi link brought the next step), answering false. */
+      qr: ({ title, body, svg, copyText, ok, cancel, handle }) => open({ title, body, qrSvg: svg, copyText, handle, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
+      /** Offline card swaps: the camera reads a QR code, or a code is pasted: -> the code's text, or null on CANCEL. */
+      scan: ({ title, body, ok, cancel }) => open({ title, body, scanner: true, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'USE CODE', ok: true }] }).then(r => (r.ok && r.value.trim() ? r.value.trim() : null)),
+      /** A window that waits on someone else (a swap code, the other player's yes): -> { closed: Promise<true if the player pressed cancel>, close() }. */
+      waiting: ({ title, body, big, cancel }) => {
+        const handle = { close() {} }, byCaller = { v: false };
+        const closed = open({ title, body, big, handle, buttons: [{ label: cancel || 'CANCEL', ok: false }] }).then(() => !byCaller.v);
+        return { closed, close: () => { byCaller.v = true; handle.close(); } };
+      },
+      /** Nearby card swaps: a list of phones found, kept up to date: -> { chosen: Promise<id | null on CANCEL>, update(items), close() }.
+       *  items: [{ id, label }]; `empty` is the line shown while the list is empty. */
+      pick: ({ title, body, empty, items, cancel }) => {
+        const handle = { close() {}, update() {} };
+        const chosen = open({ title, body, empty, items: items || [], list: true, handle, buttons: [{ label: cancel || 'CANCEL', ok: false }] }).then(r => (r.ok ? r.value : null));
+        return { chosen, update: list => handle.update(list), close: () => handle.close() };
+      },
       show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
     };
   }
@@ -323,10 +428,27 @@
       return ans;
     }
 
+    /**
+     * One refresh at a time (sign-in fixes, Dec 28: a family's phones on one Wi-Fi ran out of the engine's sign-ins for that address). Every
+     * caller waits for the one on its way. The refresh token rotates with each use, so a 401 here first checks whether another tab of the game
+     * has just used it and saved the new one, and tries once more with that one before giving up.
+     */
     function refresh() {
       if (!state.refreshToken) return Promise.reject(new EngineError(401, 'bad_refresh_token', 'No refresh token'));
-      if (!refreshing) refreshing = request('POST', '/v1/auth/refresh', { refreshToken: state.refreshToken }, { auth: false }).then(takeSession).finally(() => { refreshing = null; });
+      if (!refreshing) {
+        const send = token => request('POST', '/v1/auth/refresh', { refreshToken: token }, { auth: false });
+        const sent = state.refreshToken;
+        refreshing = send(sent).catch(e => {
+          const kept = storedRefreshToken();
+          if (e.status === 401 && kept && kept !== sent) { state.refreshToken = kept; return send(kept); }
+          throw e;
+        }).then(takeSession).finally(() => { refreshing = null; });
+      }
       return refreshing;
+    }
+    /** The refresh token this phone's storage holds now (another tab of the game may have saved a newer one). */
+    function storedRefreshToken() {
+      try { const raw = backing && backing.getItem(KEY); const v = raw ? JSON.parse(raw) : null; return (v && v.refreshToken) || null; } catch (e) { return null; }
     }
 
     const keyLogin = () => request('POST', '/v1/auth/player-key', { playerKey: state.playerKey }, { auth: false }).then(takeSession);
@@ -418,6 +540,7 @@
       const unnamed = isUnnamed(p);
       const profile = { id: p.id, name: guest ? 'Guest' : unnamed ? 'No name yet' : p.name, guest, unnamed, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true, canShare: true, onLeaderboards: p.onLeaderboards === true };
       profile.canSave = !!accountsUrl && !hasAccountSignIn(m);   // SAVE YOUR PROGRESS in the Account drawer: no email on this account yet
+      profile.emailSignedIn = !!accountsUrl && hasAccountSignIn(m);   // the email is already on this account: the drawer shows SIGNED IN, greyed out
       if (capNote) profile.note = capNote;
       if (g) {
         profile.stats = { rounds: g.rounds, wins: g.wins, losses: g.losses, bestTime: g.bestTime, bestScore: g.bestScore };
@@ -466,6 +589,21 @@
     // hold: the game sleeps while the full-screen reveal covers it, so the phone draws one thing at a time (Dec 29, Android breakup)
     const holdGame = { pause: () => { if (game && game.pause) game.pause(); }, resume: () => { if (game && game.resume) game.resume(); } };
     const gifts = GB.CardGifts ? GB.CardGifts.create({ request, ui, whenHome, apply: m => apply(m), hold: holdGame }) : null;
+    // Card swaps (src/cardSwaps.js, Dec 29): SWAP under a card in the viewer; only with the card-swaps feature on (GB.GameFeatures).
+    // Step 2 (offline, src/offlineSwaps.js): this phone's key (src/swapKeys.js), registered while online; QR codes between the phones with no
+    // signal; the agreements wait on the phone and go to the engine when signal comes back (swapsWarm below runs on sign-in and on coming online).
+    const swapKeys = GB.SwapKeys && GB.OfflineSwaps && ui.qr ? GB.SwapKeys.create({ request }) : null;
+    const whoIsThis = () => { const p = (me && me.profile) || state.lastProfile; return p && p.id ? { id: p.id, name: p.name } : null; };
+    let swaps = null;
+    const offlineSwaps = swapKeys ? GB.OfflineSwaps.create({ request, ui, keys: swapKeys, me: whoIsThis, copies: () => (swaps ? swaps.cachedCopies() : []), refreshMe: () => refreshMe(), whenHome, altPicked: ALT_PICKED }) : null;
+    swaps = GB.CardSwaps && ui.swap ? GB.CardSwaps.create({ request, ui, refreshMe: () => refreshMe(), features: GB.GameFeatures, altPicked: ALT_PICKED, offline: offlineSwaps }) : null;
+    /** With card swaps on and signed in: register this phone's key, keep the copies for offline swaps, send saved offline swaps. Quiet on any failure. */
+    function swapsWarm() {
+      if (!swaps || !offlineSwaps || !signedIn() || !swaps.available()) return;
+      const who = whoIsThis();
+      Promise.resolve().then(() => swapKeys.ready(who && who.id)).then(() => swaps.readCopies()).then(() => offlineSwaps.sync()).catch(() => {});
+    }
+    if (GB.GameFeatures && GB.GameFeatures.onChange) GB.GameFeatures.onChange(swapsWarm);   // the switch can arrive after the sign-in
 
     // ---- save your progress (email sign-in, optional): offered once, when there is something to keep ----
 
@@ -496,8 +634,10 @@
     // ---- signing in ----
 
     /** Start of every visit (and when the phone is back online): sign in with what this phone kept. Never throws. */
+    let limitedUntil = 0;   // the engine said too many sign-ins from this address: the automatic tries rest until then
     async function restore() {
       if (signedIn() && access) return true;
+      if (now() < limitedUntil) return false;
       if (state.refreshToken || state.playerKey) setSyncing(true);   // an account to fetch: the CARDS button spins until its numbers arrive
       const ok = await restoreNow();
       if (!ok) setSyncing(false);
@@ -512,6 +652,7 @@
         } else if (state.playerKey) await keyLogin();
         else return false;
       } catch (e) {
+        if (e.status === 429) limitedUntil = now() + Math.max(60, e.retryAfter || 300) * 1000;   // too many sign-ins here: no more tries for a while
         if (e.code === 'bad_player_key') forget();   // the engine does not know this key any more: play as a guest
         // (a deleted account, 410 account_deleted, has already wiped this phone in request())
         return false;                                 // no connection or the engine is down: try again later; the saved key stays
@@ -521,7 +662,7 @@
       return true;
     }
 
-    function afterSignIn() { loadCatalog().then(() => { if (me) apply(me); askNameOnce(); }); fetchTickets(); flush(); }
+    function afterSignIn() { loadCatalog().then(() => { if (me) apply(me); askNameOnce(); swapsWarm(); }); fetchTickets(); flush(); }
 
     /** An engine profile nobody has named: a guest, or a signed-in or linked account still on its made-up name (engine nameChosen false). */
     function isUnnamed(p) { return !!p && (p.guest === true || p.nameChosen === false); }
@@ -544,7 +685,7 @@
 
     async function startAccount() {
       try { takeSession(await request('POST', '/v1/players', {}, { auth: false })); afterSignIn(); }
-      catch (e) { await ui.show({ title: 'Could not start', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'The points server did not answer. Try again in a moment.' }); }
+      catch (e) { await ui.show({ title: 'Could not start', body: signInTrouble(e, 'The points server did not answer. Try again in a moment.') }); }
     }
 
     async function enterCode() {
@@ -556,7 +697,7 @@
       catch (e) {
         await ui.show(e.code === 'code_signs_in_only'
           ? { title: 'Blinko has its own points', body: 'A sign-in code only works on a Blinko with no points yet. To join the two, tap LINK ANOTHER APP here, then SHOW A CODE FOR TRIP SHEET.' }
-          : { title: 'Code not accepted', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Codes last 10 minutes and work once. Make a new one in Trip Sheet.' });
+          : { title: 'Code not accepted', body: signInTrouble(e, 'Codes last 10 minutes and work once. Make a new one in Trip Sheet.') });
       }
     }
 
@@ -586,6 +727,9 @@
     }
 
     const NO_CONNECTION = 'No connection. Try again when you are online.';
+    // The engine refuses sign-ins after too many from one address (a home Wi-Fi shared by a family): that says so, not "no connection".
+    const TOO_MANY_SIGN_INS = 'Too many sign-ins from this network. Try again in a few minutes.';
+    const signInTrouble = (e, other) => (e.status === 0 ? NO_CONNECTION : e.status === 429 || e.code === 'rate_limited' ? TOO_MANY_SIGN_INS : other);
 
     async function emailSignIn() {
       const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true, alt: TRIP_SHEET_ALT });
@@ -594,7 +738,7 @@
       const email = String(typed).trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { await ui.show({ title: 'Check the email', body: 'That does not look like an email address.' }); return; }
       try { await accountCall('POST', '/v1/auth/email/start', { email }); }
-      catch (e) { await ui.show({ title: 'Could not send the code', body: e.status === 0 ? NO_CONNECTION : (e.message || 'Try again in a moment.') }); return; }
+      catch (e) { await ui.show({ title: 'Could not send the code', body: signInTrouble(e, e.message || 'Try again in a moment.') }); return; }
       let acct = null;
       for (let tries = 0; tries < 3 && !acct; tries++) {
         const c = await ui.prompt({ title: 'Check your email', body: `Type the 6-digit code we sent to ${email}.`, placeholder: '123456', ok: 'SIGN IN', digits: true });
@@ -602,7 +746,7 @@
         try { acct = await accountCall('POST', '/v1/auth/email/verify', { email, code: String(c).replace(/\D/g, '') }); }
         catch (e) {
           if (e.code === 'wrong_code' || e.code === 'bad_code') { await ui.show({ title: 'Code not accepted', body: e.message || 'Check the email and try again.' }); continue; }
-          await ui.show({ title: 'Not signed in', body: e.status === 0 ? NO_CONNECTION : (e.message || 'Try again in a moment.') }); return;
+          await ui.show({ title: 'Not signed in', body: signInTrouble(e, e.message || 'Try again in a moment.') }); return;
         }
       }
       if (!acct) return;
@@ -615,7 +759,7 @@
       } catch (e) {
         await ui.show(e.code === 'account_has_player'
           ? { title: 'This email already has points', body: 'Your email account has its own points. Sign in with it on a new phone, or use Link another app to join the two.' }
-          : { title: 'Not signed in', body: e.status === 0 ? NO_CONNECTION : 'The points server did not answer. Try again in a moment.' });
+          : { title: 'Not signed in', body: signInTrouble(e, 'The points server did not answer. Try again in a moment.') });
         return;
       } finally {
         accountCall('POST', '/v1/auth/signout', {}, acct.accessToken).catch(() => {});   // only the engine's session stays on this phone
@@ -966,6 +1110,7 @@
       else if (name === 'unlink-wallet') { unlinkWallet(); return true; }
       else if (name === 'award-wallet') { setAwardWallet(); return true; }
       else if (name === 'award-return') { returnToVault(data || {}); return true; }
+      else if (name === 'card-swap') { if (swaps) whenHome(() => swaps.start(data || {})); return true; }
       else if (name === 'original-help') { originalHelp(data || {}); return true; }
       else if (name === 'player-id') { showPlayerId(); return true; }
       else if (name === 'none') return true;   // a line that only shows something (the player id on test pages)
@@ -1227,7 +1372,7 @@
       } catch (e) { /* no answer: the last one (or the game's own default) stays */ }
     }
 
-    const onOnline = () => { practiceTold = false; loadSeries(); if (!signedIn()) restore(); else { flush(); fetchTickets(); refreshMe().catch(() => {}); } };   // refreshMe takes off "Last synced"; new rounds come, so the practice note may be said again later
+    const onOnline = () => { practiceTold = false; loadSeries(); if (!signedIn()) restore(); else { flush(); fetchTickets(); refreshMe().catch(() => {}); swapsWarm(); } };   // refreshMe takes off "Last synced"; new rounds come, so the practice note may be said again later
     const onOffline = () => { if (shown) { offline = true; pushProfile(); tellIfPracticeOnly(); } };
     // BACK TO THE FRONT (Dec 24): coming back from another app or tab (Trip Sheet after a link, say) reads the account again, so points
     // and names changed elsewhere show at once. At most once every 10 seconds.
@@ -1256,23 +1401,39 @@
         }
       });   // no answer: the last synced numbers stay, marked "Last synced"
       if (links && GB.LinkHash) GB.LinkHash.onToken((t, done) => links.accept(t).then(ok => { if (done) done(ok); }));   // a link from Trip Sheet waiting since load (or one that arrives later)
-      if (links && GB.LinkHash && GB.LinkHash.onSignIn) GB.LinkHash.onSignIn(code => signInFromAddress(code));   // #signin= from Trip Sheet's "Open in browser"
+      if (links && GB.LinkHash && GB.LinkHash.onSignIn) GB.LinkHash.onSignIn((code, sent) => signInFromAddress(code, sent));   // #signin= from Trip Sheet's "Open in browser" or Giddy's Shop's Play Blinko
       return { stop };
     }
     /**
-     * #signin=<code> (core/linkHash.js, Trip Sheet's "Open in browser"): only a sign-in, through the frame bridge's path (links.signIn). A guest or
-     * an empty Blinko joins the code's account; one with its own points keeps it. CONFIG.links.signInHash false: ignored (already off the address).
+     * #signin=<code> (core/linkHash.js, Trip Sheet's "Open in browser", Giddy's Shop's Play Blinko): only a sign-in, through the frame bridge's
+     * path (links.signIn). A guest or an empty Blinko joins the code's account; one with its own points keeps it. CONFIG.links.signInHash
+     * false: ignored (already off the address).
+     * sent = { from, acct } (Dec 29, optional hints from the app that sent it): from picks the app's name for the words (Trip Sheet when
+     * missing, as before); acct is the code's account, so a Blinko already on it says nothing, and the "already has its own points" note
+     * shows once per account on this phone, not at every Play Blinko.
      */
-    const SIGN_IN_WORDS = {
+    const SENDER_NAMES = { 'trip-sheet': 'Trip Sheet', 'giddys-shop': 'Giddy\u2019s Shop' };
+    const signInWords = (name) => ({
       done: { title: 'Signed in', body: 'Signed in to your Giddy\u2019s points account.' },
-      kept: { title: 'Already has its own points', body: 'This Blinko already has its own points, so it stays on its account. To use your Trip Sheet account here, use Link apps.' },
-      expired: { title: 'Sign-in link expired', body: 'That sign-in link has expired. Open Blinko from Trip Sheet again.' },
-      offline: { title: 'Not signed in', body: 'No connection just now. Open Blinko from Trip Sheet again when you are online.' },
+      kept: { title: 'Already has its own points', body: `This Blinko already has its own points, so it stays on its account. To use your ${name} account here, use Link apps.` },
+      expired: { title: 'Sign-in link expired', body: `That sign-in link has expired. Open Blinko from ${name} again.` },
+      offline: { title: 'Not signed in', body: `No connection just now. Open Blinko from ${name} again when you are online.` },
+    });
+    const KEPT_SEEN = 'gb:signin-kept:';   // + the code's account: the note was shown once on this phone
+    const keptSeen = (acct, mark) => {
+      try { const s = globalThis.localStorage; if (!s || !acct) return false; if (mark) s.setItem(KEPT_SEEN + acct, '1'); return s.getItem(KEPT_SEEN + acct) === '1'; } catch (e) { return false; }
     };
-    async function signInFromAddress(code) {
+    async function signInFromAddress(code, sent) {
       if (linkCfg.signInHash === false || !links) return null;
+      const from = (sent && sent.from) || null, acct = (sent && sent.acct) || null;
+      if (acct && code !== 'bad') {   // already on the code's account: nothing to do or say (the code expires unused)
+        const here = await links.account().catch(() => null);
+        if (here && here.id && here.id === acct) return { ok: true, reason: 'already' };
+      }
       const r = code === 'bad' ? { ok: false, reason: 'bad_code' } : await links.signIn(code);
-      const words = r.ok ? SIGN_IN_WORDS.done : r.reason === 'has_progress' ? SIGN_IN_WORDS.kept : r.reason === 'offline' ? SIGN_IN_WORDS.offline : SIGN_IN_WORDS.expired;
+      const W = signInWords(SENDER_NAMES[from] || SENDER_NAMES['trip-sheet']);
+      if (!r.ok && r.reason === 'has_progress' && acct) { if (keptSeen(acct)) return r; keptSeen(acct, true); }
+      const words = r.ok ? W.done : r.reason === 'has_progress' ? W.kept : r.reason === 'offline' ? W.offline : W.expired;
       whenHome(() => ui.show(words));
       return r;
     }

@@ -2,7 +2,9 @@
    people with an account and it should come up daily if they're logged in on Web or on the app"; "use the existing app style
    modelling and modal ... Make sure it is theme enabled").
 
-   liquidity/core.js loads this file only when this browser is signed in with an email and the page is not giddys.ca/wheel itself.
+   NOT LOADED since Dec 30 2026: the website bell (liquidity/notify/site-bell.js) replaced this pop-up, and core.js no longer
+   loads it. Kept for now so a browser still holding the older core.js gets no missing file; delete it with daily-site.css later.
+   Before Dec 30, liquidity/core.js loaded this file only when this browser is signed in with an email and the page is not giddys.ca/wheel itself.
    It waits until the page is idle, asks the shared offer (liquidity/wheel/daily-offer.js: at most once per wheel day, only when the
    engine says today's spin is waiting) and opens the same bottom sheet the Giddy's Shop app uses (look: daily-site.css, which
    reads the page's own colour variables, so it follows the site's and each app's look). Never while a menu, panel or sheet holds

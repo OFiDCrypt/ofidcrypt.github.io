@@ -101,3 +101,27 @@ test('the builder page is a separate plug-in: not listed in index.html, and it c
   const page = fs.readFileSync(path.join(root, 'builder/index.html'), 'utf8');
   assert.ok(page.includes('noindex'), 'kept out of search results');
 });
+
+test('147: the builder offers every look drawn in the asset sheets, each with its picture, and two more themes', () => {
+  assert.equal(Object.keys(KIT.spinners).length, 16, 'SP-01 to SP-16');
+  assert.equal(Object.keys(KIT.spikes).length, 64, 'eight shapes in eight colours');
+  assert.equal(Object.keys(KIT.shelves).length, 16, 'PL-01 to PL-16');
+  assert.deepEqual(KIT.palettes.map(p => p.id), ['PAL-01', 'PAL-02', 'PAL-03', 'PAL-04', 'PAL-05', 'PAL-06', 'PAL-07', 'PAL-08']);
+  const root = path.join(__dirname, '..');
+  for (const p of KIT.palettes) for (const f of [p.background, p.ground]) if (f) assert.ok(fs.existsSync(path.join(root, f)), f);
+  for (const p of KIT.palettes) for (const [t, k] of [[KIT.shelves, 'shelf'], [KIT.spinners, 'spinner'], [KIT.spikes, 'spike']]) assert.ok(t[p[k]], `${p.id} ${k}`);
+  for (const id of Object.keys(KIT.spinners).concat(Object.keys(KIT.spikes), Object.keys(KIT.shelves))) assert.match(id, /^[A-Z0-9][A-Z0-9-]{0,23}$/, 'the points engine keeps the id of a submitted look');
+});
+
+test('147: the builder page shows a loading screen from the first paint, loads the game files all at once, and opens Swap looks', () => {
+  const root = path.join(__dirname, '..');
+  const page = fs.readFileSync(path.join(root, 'builder/index.html'), 'utf8');
+  assert.ok(page.indexOf('id="loading"') > 0 && page.indexOf('id="loading"') < page.indexOf('id="app"'), 'loading screen first in the page');
+  assert.match(page, /lq-loader lq-loader--holo-pass/, 'the shared holo pass look');
+  assert.match(page, /<details class="bl-adv" open>/, 'Swap looks open by default');
+  const loader = fs.readFileSync(path.join(root, 'builder/js/loader.js'), 'utf8');
+  assert.match(loader, /Promise\.all\(list\.map\(load\)\)/, 'every file asked for at once');
+  assert.doesNotMatch(loader, /reduce\(\(p, src\) => p\.then/, 'no more one file after another');
+  const app = fs.readFileSync(path.join(root, 'builder/js/app.js'), 'utf8');
+  assert.match(app, /wait\.classList\.add\('bl-gone'\)/, 'the loading screen fades out when the builder is ready');
+});

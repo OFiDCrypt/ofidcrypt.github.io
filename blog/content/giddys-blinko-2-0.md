@@ -2,12 +2,13 @@
 title: "Giddy’s Blinko 2.0"
 description: "Debut of our brand new look and advanced Giddy’s Blinko game, now with collectibles."
 date: 2026-12-19
-brands: giddys
 time: 14:44
 zone: -07:00
-zonename: MST
-image: https://media.giddys.ca/ofidcrypt/blog/2026/12/0b564913e0-banner-blinko-giddys-ca.jpg
-thumb: https://media.giddys.ca/ofidcrypt/blog/2026/12/0b564913e0-banner-blinko-giddys-ca-sm.jpg
+zonename: PDT
+brands: giddys
+image: https://media.giddys.ca/ofidcrypt/blog/2026/12/086d594673-img-3658.jpg
+thumb: https://media.giddys.ca/ofidcrypt/blog/2026/12/086d594673-img-3658-sm.jpg
+share: https://media.giddys.ca/ofidcrypt/blog/2026/12/d6a0b7f63a-img-3658-png-share.jpg
 link: https://giddys.ca/blinko
 ---
 
