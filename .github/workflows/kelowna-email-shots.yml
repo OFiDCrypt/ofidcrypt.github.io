@@ -1,0 +1,32 @@
+# Pictures of the sign-in code email's footer before and after (Madden, Dec 31). Branch kelowna-email-shots only,
+# never merged. Pictures go to branch kelowna-email-shots-<commit>-pics. Nothing is mailed.
+name: Sign-in email footer pictures
+on:
+  push:
+    branches: [kelowna-email-shots]
+permissions:
+  contents: write
+jobs:
+  pics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures
+        run: |
+          mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node tests/shots/kelowna-email.js /tmp/shots | tee /tmp/shots/result.txt
+      - name: Push the pictures
+        if: always()
+        run: |
+          B="kelowna-email-shots-${GITHUB_SHA::7}-pics"
+          mkdir -p /tmp/shots && cd /tmp/shots
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
