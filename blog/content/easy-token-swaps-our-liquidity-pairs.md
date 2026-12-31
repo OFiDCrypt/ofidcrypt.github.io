@@ -2,7 +2,6 @@
 title: "Easy Token Swaps! Our Liquidity Pairs"
 description: "For any cryptocurrency—ours included on the Solana blockchain—liquidity is a huge benefit! What is liquidity? It might sound like a fancy term, but it's…"
 date: 2026-08-01
-brands: "giddys, ofidcrypt"
 order: 1
 image: media/easy-token-swaps-our-liquidity-pairs-1.webp
 share: media/share/easy-token-swaps-our-liquidity-pairs.jpg
