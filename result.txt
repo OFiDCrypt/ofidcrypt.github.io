@@ -1,0 +1,19 @@
+ok   320px family version on
+ok   320px Ask Giddy family greeting and REPORT
+ok   320px 3-delete-some-data-list: {"left":16,"right":304,"bottom":606,"vw":320,"vh":760}
+ok   320px 4-delete-name-question: {"left":16,"right":304,"bottom":479,"vw":320,"vh":760}
+ok   320px 5-swap-first-question: {"left":16,"right":304,"bottom":537,"vw":320,"vh":760}
+ok   320px 6-swap-no-names: {"left":16,"right":304,"bottom":595,"vw":320,"vh":760}
+ok   320px Giddy Drop window
+page errors at 320px: console: Access to fetch at 'https://points.giddys.ca/v1/features' from origin 'http://localhost:8137' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource. | console: Failed to load resource: net::ERR_FAILED | console: Access to fetch at 'https://points.giddys.ca/v1/series' from origin 'http://localhost:8137' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+ok   320px Giddy Drop end panel: {"ball":3,"caught":1,"results":["caught","missed","missed"],"x":240.471,"dir":1,"drop":null,"result":null,"resultAt":0,"over":true} 
+ok   412px family version on
+ok   412px Ask Giddy family greeting and REPORT
+ok   412px 3-delete-some-data-list: {"left":46,"right":366,"bottom":596,"vw":412,"vh":760}
+ok   412px 4-delete-name-question: {"left":46,"right":366,"bottom":469,"vw":412,"vh":760}
+ok   412px 5-swap-first-question: {"left":46,"right":366,"bottom":527,"vw":412,"vh":760}
+ok   412px 6-swap-no-names: {"left":46,"right":366,"bottom":604,"vw":412,"vh":760}
+ok   412px Giddy Drop window
+page errors at 412px: console: Access to fetch at 'https://points.giddys.ca/v1/features' from origin 'http://localhost:8137' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource. | console: Failed to load resource: net::ERR_FAILED | console: Access to fetch at 'https://points.giddys.ca/v1/series' from origin 'http://localhost:8137' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+ok   412px Giddy Drop end panel: {"ball":3,"caught":1,"results":["caught","missed","missed"],"x":240.5050000000002,"dir":1,"drop":null,"result":null,"resultAt":0,"over":true} 
+all ok
