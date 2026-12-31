@@ -92,7 +92,7 @@ const measure = (p) => p.evaluate(() => {
         const tag = `${LABEL}-${w}${demo ? '-demo' : ''}${hiddenBar ? '-addressbar-hidden' : ''}`;
         await p.goto(BASE + '/shop.html', { waitUntil: 'load' });
         await p.waitForSelector('[data-add]', { timeout: 20000 }).catch(() => say(`FAIL ${tag}: no Add button`));
-        await wait(1500);
+        await wait(KIND === 'app' ? 6500 : 1500);   // the app's intro video plays first (up to about 5 s)
         // The long name: the Bouncy Balls card if there is one (Madden's picture), else the first card
         const idx = await p.evaluate(() => { const b = [...document.querySelectorAll('[data-add]')]; const i = b.findIndex((x) => /Bouncy/i.test(x.closest('article,li,.card,.ptile,.product,div')?.textContent || '')); return i < 0 ? 0 : i; });
         const add = p.locator('[data-add]').nth(idx);
