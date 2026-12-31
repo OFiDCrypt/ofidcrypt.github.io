@@ -25,12 +25,17 @@
  *     and Delete account in Settings with the Pulse box under them, email sign-in, and the account picture and name in the header.
  *   - Daily Wheel (Madden, Dec 28-29: once a day on app open for account holders, only at safe times): native/daily-wheel.js opens
  *     the shared wheel (liquidity/wheel/) in a shop sheet. Points only and free, so both stores. Off here to drop it.
+ *   - Intro video (Madden, Dec 29: his splash video, "the long one in for now"): native/intro-video.js plays
+ *     native/media/giddys-shop-intro.mp4 once per app launch after the system's icon screen; a tap skips it. Android only for
+ *     now: it hasn't been tried in the Apple web view, which needs its own settings to play video with sound by itself.
+ *   - Bell (Madden, Dec 30: "Start the bell build"): a bell in every tab's header with a count, and the list it opens
+ *     (liquidity/notify/, native/notices-app.js). First notice: the daily spin. It never opens by itself. Off here to drop it.
  */
 'use strict';
 
 const FEATURES = Object.freeze({
-  android: Object.freeze({ wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true, dailyWheel: true }),
-  ios: Object.freeze({ wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false, dailyWheel: true }),
+  android: Object.freeze({ wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true, dailyWheel: true, introVideo: true, bell: true }),
+  ios: Object.freeze({ wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false, dailyWheel: true, introVideo: false, bell: true }),
 });
 
 module.exports = FEATURES;

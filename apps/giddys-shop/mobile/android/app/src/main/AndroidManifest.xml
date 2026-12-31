@@ -60,6 +60,12 @@
         </provider>
     </application>
 
+    <!-- Android 11+ shows an app only the packages it names: the Blinko app, so Play Blinko can open it when it is installed
+         (BlinkoAppPlugin.java, native/blinko-handoff.js). Nothing else on the phone is visible to the shop. -->
+    <queries>
+        <package android:name="ca.giddys.blinko" />
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

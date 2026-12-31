@@ -12,6 +12,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SignInTabPlugin.class);
         // The wallet Send drawer's Paste button: the web view can't read the clipboard, the app can (AppClipboardPlugin.java)
         registerPlugin(AppClipboardPlugin.class);
+        // Play Blinko and Link Giddy's Blinko open the Blinko app when it is on the phone (BlinkoAppPlugin.java)
+        registerPlugin(BlinkoAppPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

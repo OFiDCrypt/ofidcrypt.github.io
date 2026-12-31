@@ -33,6 +33,9 @@
     return (sessions[app] = create(opts, app));
   }
 
+  // The engine refused because too many sign-ins came from this network (HTTP 429): said as that, not as a lost connection
+  var TOO_MANY = 'Too many sign-ins from this network. Try again in a few minutes.';
+
   function create(opts, app) {
     var base = String(opts.engine).replace(/\/+$/, '');
     var client = opts.client === 'ios' || opts.client === 'android' ? opts.client : 'web';
@@ -101,6 +104,7 @@
       return first.then(function (r) { return r.status === 200 || !acc.playerKey ? r : post('/v1/auth/player-key', { playerKey: acc.playerKey }); })
         .then(function (r) {
           if (r.status === 200) { access = r.body.accessToken; save({ playerKey: acc.playerKey, refreshToken: r.body.refreshToken || acc.refreshToken }); return access; }
+          if (r.status === 429) throw { status: 429, code: 'rate_limited', message: TOO_MANY };   // the engine's sign-in limit, not a lost connection
           var code = r.body && r.body.error && r.body.error.code;
           if (code === 'account_deleted' || code === 'bad_player_key') forget();
           return null;
@@ -124,6 +128,7 @@
         if (r.status >= 200 && r.status < 300) return r.body || {};
         if (r.status === 401 && !retried && e.code === 'not_signed_in') { access = null; return request(method, path, body, true); }
         if (r.status === 410 && e.code === 'account_deleted') forget();
+        if (r.status === 429) throw { status: 429, code: e.code || 'rate_limited', message: TOO_MANY, body: r.body };
         throw { status: r.status, code: e.code || 'http_' + r.status, message: e.message || 'Try again in a moment.', body: r.body };
       });
     }
@@ -138,6 +143,29 @@
       hasAccount: function () { return !!(store && saved()); },
       // Is <appId> on this account? me.apps lists every way in (a link from either side, a code, the same email there). Dec 27.
       isLinked: function (appId) { return !!(me && Array.isArray(me.apps) && me.apps.some(function (a) { return a && a.app === appId; })); },
+      // The engine panel's fetch on a page that has this session (its opts.fetch): the panel's own sign-in (POST /v1/auth/refresh
+      // or /v1/auth/player-key) waits for this session's one sign-in instead of sending its own, so an app open refreshes the
+      // saved account once, not two or three times at once (Dec 28: the extra refreshes spent the network's sign-in allowance).
+      // An answer of 401 to a call made with this session's token drops that token, so the panel's retry signs in afresh.
+      authFetch: function (url, init) {
+        var m = init && init.method, u = String(url);
+        if (m === 'POST' && /\/v1\/auth\/(refresh|player-key)$/.test(u)) {
+          return token().then(function (t) {
+            var acc = saved() || {};
+            var b = t ? { accessToken: t, refreshToken: acc.refreshToken } : { error: { code: 'not_signed_in' } };
+            return new root.Response(JSON.stringify(b), { status: t ? 200 : 401, headers: { 'Content-Type': 'application/json' } });
+          }, function (e) {
+            var b = { error: { code: e.code || 'network', message: e.message } };
+            if (e.status === 0) throw e;
+            return new root.Response(JSON.stringify(b), { status: e.status || 503, headers: { 'Content-Type': 'application/json' } });
+          });
+        }
+        var sent = init && init.headers && init.headers.Authorization;
+        return root.fetch(url, init).then(function (res) {
+          if (res.status === 401 && access && sent === 'Bearer ' + access) access = null;
+          return res;
+        });
+      },
       subscribe: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (x) { return x !== fn; }); }; },
       setMe: setMe,
       forget: forget,
@@ -149,7 +177,7 @@
       signInWithAccount: function (accountToken, confirm) {
         var body = { token: accountToken }; if (confirm) body.confirm = true;
         return request('POST', '/v1/auth/account', body).then(function (b) { keep(b); took(b); return { ok: true }; }, function (e) {
-          if (e.status === 0) throw e;
+          if (e.status === 0 || e.status === 429) throw e;
           return { ok: false, code: e.code, preview: e.body && e.body.error && e.body.error.preview || null };
         });
       },
@@ -157,6 +185,11 @@
       setBoards: function (on, name) { var b = { onLeaderboards: !!on }; if (name) b.name = name; return request('PATCH', '/v1/me', b).then(took); },
       setName: function (name) { return request('PATCH', '/v1/me', { name: name }).then(took); },
       linkCode: function () { return request('POST', '/v1/link/code', {}); },
+      // Any other engine call a page feature needs, signed in as this account, answered as { status, body } and never thrown
+      // (the points history drawer reads GET /v1/me/history through it, liquidity/points/points-history.js; Dec 30)
+      call: function (method, path, body) {
+        return request(method, path, body).then(function (b) { return { status: 200, body: b }; }, function (e) { return { status: e.status || 0, body: e.body || null }; });
+      },
       linkToken: function (forApp) { return request('POST', '/v1/link/token', { for: forApp }); },
       unlinkWallet: function (address) { return request('DELETE', '/v1/me/wallets/' + encodeURIComponent(address)).then(took); },
       setAwardWallet: function (address) {

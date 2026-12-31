@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/liquidity/points/liquidity-panel.css">
   <link rel="stylesheet" href="/liquidity/loading.css">
   <link rel="stylesheet" href="/native/points.css">   <!-- the leaderboard in the shapes of the other apps' points sheets -->
+  <link rel="stylesheet" href="/liquidity/history/history.css">   <!-- the points history drawer and its clock button (native/points.js) -->
   <style>
     .points-page #points, .points-page .note { max-width: 640px; }
     /* The page's heading sits where the Blinko tab's first section heading does (native/blinko.html .blinko-scroll
@@ -27,7 +28,23 @@
     .points-who .lq-row { min-height: 52px; padding: 0 8px 0 16px; border: 2px solid var(--line); border-radius: 16px; }   /* the tab's outlined shapes (points.css) */
     .points-who .lq-link { margin: 0; }
     .points-who-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Signed in: the points history clock and Account together on the right, 36 px round in the 52 px row (Dec 30) */
+    .points-who-row { gap: 12px; }
+    .points-who-end { display: inline-flex; align-items: center; gap: 12px; flex: none; }
+    .points-who-end .hist-btn { width: 36px; height: 36px; }
     .points-sign-in { display: block; width: 100%; }
+    /* How points work (Dec 29): a text line under the heading's sentence that opens a short list in the tab's outlined card shape
+       (points.css). Text, not a button, so nothing small sits under the panel's big buttons. */
+    .points-how { margin-top: -2px; }   /* the heading block's 8 px gap, less the summary's own tap room */
+    .points-how summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--brand-strong); font-weight: 600;
+      cursor: pointer; list-style: none; }
+    .points-how summary::-webkit-details-marker { display: none; }
+    .points-how summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+      transform: translateY(-2px) rotate(45deg); transition: transform 200ms ease; }
+    .points-how[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+    .points-how ul { display: grid; gap: 10px; margin: 6px 0 0; padding: 14px 16px; list-style: none; border: 2px solid var(--line); border-radius: 16px;
+      background: var(--surface); color: var(--ink-soft); font-size: .95rem; line-height: 1.45; }
+    .points-how b { color: var(--ink); }
     .points-who, #points { --lq-bg: var(--surface); --lq-card: var(--surface-strong); --lq-fg: var(--ink); --lq-muted: var(--ink-muted);
       --lq-accent: var(--brand); --lq-line: var(--line); --lq-font: var(--font); }
     .points-who { --lq-bg: transparent; }   /* after the shared colours above, so its own stays */
@@ -41,7 +58,21 @@
       <div class="wrap">
         <div class="section-head">
           <h1>Giddy's points</h1>
-          <p>Your Blinko points, level and leaderboards. Link Giddy's Blinko to bring your points here.</p>
+          <!-- What points are (a tester, Dec 29: "what is giddy points and how can I get them"; Madden: "Start on all four"). Only what
+               the points engine does today (points-engine settings.json): Blinko rounds and Trip Sheet shifts pay points, the Daily
+               Wheel gives a free spin a day, points raise the level and unlock catalog items in every app. The shop itself pays no
+               points, so it isn't named as a way to earn. -->
+          <p>Earn points by playing Giddy's Blinko, logging shifts in Trip Sheet and spinning the Daily Wheel. Use them to level up, climb the leaderboards and unlock new looks.</p>
+          <details class="points-how">
+            <summary>How points work</summary>
+            <ul>
+              <li><b>Earn:</b> Blinko pays points for each round you play with an account. Trip Sheet pays for logged shifts and streaks. The Daily Wheel gives one free spin a day.</li>
+              <li><b>Level:</b> your level rises as your points add up. Level 2 is at 1,000 points.</li>
+              <li><b>Leaderboards:</b> this week and all time, once you turn on Show me on leaderboards. Daily Wheel points count toward your level only.</li>
+              <li><b>Unlock:</b> card backs, app looks and Blinko friends. Something you unlock opens in every Giddy's app.</li>
+              <li><b>One account:</b> link your apps so your points follow you, and add your email to keep them if you change phones.</li>
+            </ul>
+          </details>
         </div>
         <div id="points"></div>
         <p class="note">Points are for fun and unlocks only. They have no cash value and can't be exchanged for money or tokens.</p>

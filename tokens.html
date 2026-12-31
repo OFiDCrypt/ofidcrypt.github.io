@@ -52,7 +52,7 @@
     }
     .panel-head { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; align-items: center; }
     .panel-head img { width: 84px; height: 84px; filter: drop-shadow(0 10px 24px var(--tint-a)); }
-    .panel-head .badge { color: var(--tone); }
+    .panel-head .badge { color: var(--tone); } /* a plain label outlined in each token's colour; status plates (core.css .badge-soon/-live) aren't used here */
     .panel-head h2 { font-size: clamp(30px, 8vw, 46px); margin-top: 8px; }
     .panel-head .sub { color: var(--tone); font-weight: 600; margin-top: 4px; }
     .lede-lg { font-size: 18px; color: var(--ink); max-width: 640px; }
@@ -210,7 +210,7 @@
           <header class="panel-head">
             <img src="/brands/ofidcrypt/media/token-expb-480.webp" alt="Bouncy Ball (EXPB) logo" width="150" height="150" loading="lazy">
             <div>
-              <span class="badge badge-live">Dynamic growth token</span>
+              <span class="badge">Dynamic growth token</span>
               <h2>Bouncy Ball</h2>
               <p class="sub">e𝕏PB</p>
             </div>
@@ -273,7 +273,7 @@
           <header class="panel-head">
             <img src="/brands/ofidcrypt/media/token-giddy-480.webp" alt="GIDDY Dollar coin" width="150" height="150" loading="lazy">
             <div>
-              <span class="badge badge-live">Our digital dollar</span>
+              <span class="badge">Our digital dollar</span>
               <h2>GIDDY</h2>
               <p class="sub">The GIDDY Dollar</p>
             </div>
@@ -335,7 +335,7 @@
           <header class="panel-head">
             <img src="/brands/ofidcrypt/media/token-cadg-480.webp" alt="GIDDY Gold coin" width="150" height="150" loading="lazy">
             <div>
-              <span class="badge badge-soon">Partner token</span>
+              <span class="badge">Partner token</span>
               <h2>CADG</h2>
               <p class="sub">GIDDY Gold</p>
             </div>

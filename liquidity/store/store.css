@@ -57,7 +57,7 @@
 .pcard .kind { font-size: 13px; color: var(--ink-muted); }
 .pcard .btn { width: 100%; min-height: 44px; font-size: 15px; line-height: 1.15; text-align: center; padding: 0 12px; }
 .btn img { width: 18px; height: 18px; object-fit: contain; margin-right: 8px; flex: none; }
-.sample .badge { font-size: 12px; padding: 1px 8px; margin-bottom: 6px; }
+.sample .badge { font-size: 10px; min-height: 20px; padding: 2px 8px; margin-bottom: 6px; } /* smaller metal plate (core.css) */
 .price { font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* How paying works (storefront) */
@@ -82,7 +82,7 @@
 .trow .val { text-align: right; display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
 .trow .val span { font-size: 13px; color: var(--ink-muted); }
 .trow .val .short { color: var(--soon); }
-.trow .badge { font-size: 12px; padding: 1px 8px; }
+.trow .badge { font-size: 10px; min-height: 20px; padding: 2px 8px; }
 button.trow { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
 button.trow:last-child { border-bottom: 0; }
 button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow: inset 3px 0 0 var(--brand); }
@@ -159,7 +159,7 @@ button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow
 .ptile[disabled] { opacity: 0.6; }
 .ptile b { font-size: 16px; }
 .ptile span { font-size: 13px; color: var(--ink-muted); }
-.ptile .badge { font-size: 12px; padding: 1px 8px; color: var(--soon); }
+.ptile .badge { font-size: 10px; min-height: 20px; padding: 2px 8px; color: var(--plate-ink, var(--soon)); } /* beats .ptile span's grey */
 .wallets { display: grid; gap: 8px; }
 .choice { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font: inherit; text-align: left; cursor: pointer; width: 100%; }
 .choice img, .choice .tile { width: 40px; height: 40px; border-radius: 12px; flex: none; }

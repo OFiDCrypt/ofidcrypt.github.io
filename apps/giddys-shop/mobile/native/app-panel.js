@@ -10,8 +10,10 @@
  *   - points: the app's one points session (native/points-session.js), which turns on the account options (Blinko's, Madden Dec 27)
  *   - pulse: what the Pulse box at the bottom of Settings checks (Signal, Giddy HQ = giddys.ca, Point Vault = the points engine,
  *     Solana Link = the shop server's Solana health, then Solana's public node)
- *   - open and share: a link to Giddy's Blinko opens in the phone's browser tab (@capacitor/browser), a rank goes to the phone's
- *     share sheet (@capacitor/share); the app's web view has neither by itself
+ *   - open and share: a link to Giddy's Blinko (Link Giddy's Blinko) opens the Blinko app when it is on the phone, otherwise the
+ *     phone's browser tab (native/blinko-handoff.js, Dec 29); a rank goes to the phone's share sheet (@capacitor/share); the app's
+ *     web view has neither by itself
+ *   - settings: the app's own lines in Settings, under "Giddy's Blinko": "Blinko app: Always" or "Ask first" (Dec 29)
  * The Android Back button closing an open panel first is in native/shop-native.js (its one Back handler).
  */
 (function (root) {
@@ -28,7 +30,11 @@
     blogBrand: 'giddys',
     points: root.GiddysShopPoints || null,
     pulse: servers ? { site: 'https://giddys.ca/', points: servers.points, solanaHealth: servers.swap + '/api/solana-health' } : null,
-    open(url) { if (plugins.Browser) plugins.Browser.open({ url }).catch(() => {}); else root.location.href = url; },
+    open(url) {
+      if (native.openGame && root.GiddysBlinkoHandoff && root.GiddysBlinkoHandoff.isGame(url)) { native.openGame(url); return; }
+      if (plugins.Browser) plugins.Browser.open({ url }).catch(() => {}); else root.location.href = url;
+    },
+    settings() { const h = root.GiddysBlinkoHandoff; const row = h && h.settingsRow(); return row ? [{ label: 'Giddy\u2019s Blinko', node: row }] : []; },
     share(text) { return plugins.Share ? plugins.Share.share({ title: 'Giddy\u2019s points', text }) : Promise.reject(new Error('no share sheet')); },
   });
 })(window);

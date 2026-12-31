@@ -17,7 +17,7 @@
  *     which the Ask Giddy panel imports).
  * Each copied page gets, at the top of its <head>: Capacitor's runtime, native/platform.js (this platform and its row, written here),
  * native/secure-kv.js, the app's one points session (servers.js, liquidity/points/session.js, native/points-session.js),
- * native/shop-native.js, native/sign-in-return.js and native/card-tab.js, the header tools' tag (Wallet, then Cart, at the right of every header; Cart alone
+ * native/shop-native.js, native/blinko-handoff.js (and its .css), native/sign-in-return.js and native/card-tab.js (shop.html also native/intro-video.js, right after platform.js, where the row has introVideo), the header tools' tag (Wallet, then Cart, at the right of every header; Cart alone
  * where the row has no wallet), the page turn (liquidity/page-turn.css, liquidity/loading.css, a first-frame hold until #lq-page-end),
  * the Demo mode tab's style sheet, and where the row turns the side panel on, its meta tags, style sheet,
  * email sign-in (liquidity/account/sign-in.js), the Pulse checks (liquidity/pulse.js), native/app-panel.js and
@@ -51,7 +51,9 @@ const PAGES = ['shop.html']
 const FOLDERS = ['liquidity', 'brands/ofidcrypt', 'stores/giddys', 'assets/js', 'assets/css', 'assets/webfonts', 'assets/icons']
   .concat(features.testShop ? ['stores/giddys-test'] : []);
 const LEAVE_OUT = features.wallet ? [] : ['assets/js/wallet/sign-in'];   // the Privy sign-in bundle
-const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'sign-in-return.js', 'card-tab.js', 'points.js', 'points.css', 'page-end.js'].concat(features.sidePanel ? ['app-panel.js'] : []).concat(features.dailyWheel ? ['daily-wheel.js'] : []);
+const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'blinko-handoff.js', 'blinko-handoff.css', 'sign-in-return.js', 'card-tab.js', 'points.js', 'points.css', 'page-end.js'].concat(features.sidePanel ? ['app-panel.js'] : []).concat(features.dailyWheel ? ['daily-wheel.js'] : [])
+  .concat(features.introVideo ? ['intro-video.js', 'media/giddys-shop-intro.mp4'] : [])
+  .concat(features.bell ? ['notices-app.js'] : []);   // what the bell lists (liquidity/notify/)   // the intro video when the app opens
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -125,17 +127,25 @@ const APP_TAGS = [
   '<script src="/liquidity/points/session.js"></script>',
   '<script src="/native/points-session.js"></script>',
   '<script src="/native/shop-native.js"></script>',
+  // How the app opens Giddy's Blinko: the Blinko app when it is on the phone (asked once), signed in to the shop's account (Dec 29)
+  '<link rel="stylesheet" href="/native/blinko-handoff.css">',
+  '<script src="/native/blinko-handoff.js"></script>',
   '<script src="/native/sign-in-return.js"></script>',   // Android: Google sign-in comes back to the app (before the Privy plug-in loads)
   '<script src="/native/card-tab.js"></script>',         // Android: the card step pays in a browser tab (Google Pay won't run in the web view)
   // Wallet then Cart at the right of every tab's header (Madden, Dec 27); no wallet where this platform has none. The scripts are
   // at the page's end (END_TAGS below). liquidity/header-tools.js
-  `<meta name="liquidity-header-tools" content="${features.wallet ? 'wallet cart' : 'cart'}" data-wallet="https://wallet.giddys.ca/" data-cart="https://shop.giddys.ca/#cart" data-cart-store="giddys">`,
+  `<meta name="liquidity-header-tools" content="${(features.wallet ? 'wallet cart' : 'cart') + (features.bell ? ' bell' : '')}" data-wallet="https://wallet.giddys.ca/" data-cart="https://shop.giddys.ca/#cart" data-cart-store="giddys">`,
   // Smooth page turns (Madden, Dec 27): the browser's own page-to-page transition with the shared reveal (liquidity/page-turn.css,
   // liquidity/loading.css), and the first frame held until the page's end is read, so it shows the whole page at once.
   '<link rel="expect" href="#lq-page-end" blocking="render">',
   '<link rel="stylesheet" href="/liquidity/loading.css">',
   '<link rel="stylesheet" href="/liquidity/page-turn.css">',
-].concat(features.wallet ? [
+].concat(features.bell ? [
+  // The bell (liquidity/notify/): header-tools.js draws it, notices.js opens its list, notices-app.js says what's on it
+  '<link rel="stylesheet" href="/liquidity/notify/notices.css">',
+  '<script src="/native/notices-app.js"></script>',
+  '<script type="module" src="/liquidity/notify/notices.js"></script>',
+] : []).concat(features.wallet ? [
   '<link rel="stylesheet" href="/liquidity/demo-tab.css">',   // the Demo mode tab above the lower nav (liquidity/demo-tab.js)
 ] : []).concat(features.sidePanel ? [
   // Side panel: the account picture opens it (liquidity/core.js section 5). app-panel.js tells it about the app, then the panel loads.
@@ -174,6 +184,9 @@ const addAppTags = (html, name) => {
   if (!head) throw new Error(`${name} has no <head>: update mobile/build-www.js`);
   // A style sheet the page already links (points.html: loading.css; wallet.html: demo-tab.css) isn't linked twice
   const tags = APP_TAGS.filter((t) => { const m = t.match(/^<link rel="stylesheet" href="([^"]+)">$/); return !m || !html.includes(m[1]); });
+  // The intro video (native/intro-video.js) on the shop page only, the app's first page: right after platform.js, which it reads,
+  // so its layer is up before the page's first frame.
+  if (name === 'shop.html' && features.introVideo) tags.splice(tags.indexOf('<script src="/native/platform.js"></script>') + 1, 0, '<script src="/native/intro-video.js"></script>');
   html = html.replace(head[0], `${head[0]}\n  ${tags.join('\n  ')}`);
   const late = [];
   html = after(html, /<header class="header"[\s\S]*?<\/header>/, AFTER_HEADER, late);

@@ -38,8 +38,9 @@
   <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-27f">
   <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
   <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2026-12-27f">
+  <link rel="stylesheet" href="/liquidity/history/history.css?v=2026-12-30h">   <!-- the wallet history drawer and its clock button (liquidity/wallet/activity.js) -->
   <link rel="stylesheet" href="/liquidity/demo-tab.css?v=2026-12-27f">
-  <link rel="stylesheet" href="/liquidity/wallet/address-pill.css">
+  <link rel="stylesheet" href="/liquidity/wallet/address-pill.css?v=2026-12-30h">
   <link rel="stylesheet" href="/liquidity/ticker.css">
   <script src="/assets/js/site/servers.js"></script>
   <script>
@@ -167,6 +168,9 @@
         <div class="addr-pill" id="getStartedContainer" data-state="start">
           <button class="btn btn-primary addr-pill-btn" type="button" id="getStartedBtn" aria-label="Get started"><span class="addr-pill-label">Get started</span><span class="addr-pill-address" id="connectedAddress"></span></button>
           <span class="addr-pill-dot" aria-hidden="true"></span>
+          <!-- The wallet's history (liquidity/wallet/activity.js, Madden Dec 30: "time icon button"): on the pill's left edge, the
+               twin of Share on its right; shown once a wallet is connected, it slides up the on-chain history drawer -->
+          <button type="button" class="hist-btn" id="historyBtn" title="Wallet history" aria-label="Wallet history" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
           <button type="button" id="shareWalletBtn" title="Share wallet address" aria-label="Share wallet address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
           <div id="status-actions" hidden></div>
         </div>
@@ -449,7 +453,7 @@
       <p class="lead">Send SOL or a token to another Solana wallet. Your own wallet signs it.</p>
 
       <div class="send-step" id="sendForm">
-        <label class="swap-token lean send-token"><img id="sendLogo" alt="" width="44" height="44" hidden><span><small>Token</small><select id="sendToken"></select></span><em id="sendHave"></em></label>
+        <label class="swap-token lean send-token"><img id="sendLogo" alt="" width="44" height="44" hidden><span><small>Token</small><select id="sendToken"></select></span><span class="send-have"><i id="sendHaveLabel" hidden>You have</i><em class="lq-tick" id="sendHave"></em></span></label>
         <div class="field"><label for="sendTo">To</label>
           <span class="hug-row"><span class="hug-box"><input type="text" id="sendTo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Their Solana wallet address"></span><button type="button" class="lean lean-btn" id="sendPaste">Paste</button></span>
         </div>

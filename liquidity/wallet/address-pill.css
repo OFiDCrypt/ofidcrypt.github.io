@@ -69,3 +69,14 @@
 @media (prefers-reduced-motion: reduce) {
   .addr-pill-btn, .addr-pill-dot, .addr-pill #shareWalletBtn { transition: none; }
 }
+
+/* ---------- the history button (liquidity/wallet/activity.js; Madden, Dec 30) ----------
+   On the pill's left edge, the twin of Share on its right: the same 36 px, the same 5 px in from the edge and the same glass,
+   so the address stays in the exact centre. Round (.hist-btn, liquidity/history/history.css). The live dot moves in beside it.
+   Shown only with a wallet connected (the hidden attribute, set by activity.js), and it fades in with Share. */
+.addr-pill #historyBtn { position: absolute; left: 5px; top: 50%; width: 36px; height: 36px; margin-top: -18px; opacity: 0; visibility: hidden;
+  background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.08); transition: opacity 220ms ease, visibility 0s linear 220ms; }
+.addr-pill #historyBtn[hidden] { display: none; }
+.addr-pill[data-state="address"] #historyBtn { opacity: 1; visibility: visible; transition: opacity 260ms ease 160ms, visibility 0s; }
+.addr-pill #historyBtn:hover { background: rgba(255, 255, 255, 0.1); }
+.addr-pill:has(#historyBtn:not([hidden])) .addr-pill-dot { left: 57px; }   /* 5 + 36 + 16: the dot keeps its 16 px, now from the button */
