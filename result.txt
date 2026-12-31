@@ -1,0 +1,12 @@
+ok giddys-blinko before light 412: footer text
+ok giddys-blinko after light 412: footer text
+ok ofidcrypt before light 412: footer text
+ok ofidcrypt after light 412: footer text
+ok giddys-blinko before dark 412: footer text
+ok giddys-blinko after dark 412: footer text
+ok ofidcrypt before dark 412: footer text
+ok ofidcrypt after dark 412: footer text
+ok giddys-blinko before dark 360: footer text
+ok giddys-blinko after dark 360: footer text
+ok ofidcrypt before dark 360: footer text
+ok ofidcrypt after dark 360: footer text
