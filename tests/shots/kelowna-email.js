@@ -6,16 +6,16 @@ const path = require('path');
 const out = process.argv[2];
 (async () => {
   const browser = await chromium.launch();
-  for (const scheme of ['light', 'dark']) {
-    const page = await browser.newPage({ viewport: { width: 412, height: 900 }, colorScheme: scheme, deviceScaleFactor: 2 });
+  for (const [scheme, width] of [['light', 412], ['dark', 412], ['dark', 360]]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: scheme, deviceScaleFactor: 2 });
     for (const mail of ['giddys-blinko', 'ofidcrypt']) {
       for (const when of ['before', 'after']) {
         await page.goto('file://' + path.resolve(__dirname, 'email', when, mail + '.html'));
         await page.waitForLoadState('networkidle');
-        await page.screenshot({ path: `${out}/${mail}-${when}-${scheme}.png`, fullPage: true });
+        await page.screenshot({ path: `${out}/${mail}-${when}-${scheme}-${width}.png`, fullPage: true });
         const text = await page.evaluate(() => document.body.innerText);
-        const want = when === 'before' ? /Kelowna, BC/ : /British Columbia, Canada/;
-        console.log(`${want.test(text) && !(when === 'after' && /Kelowna/i.test(text)) ? 'ok' : 'FAIL'} ${mail} ${when} ${scheme}: footer text`);
+        const want = when === 'before' ? /Kelowna, BC/ : /British\sColumbia,\sCanada/;
+        console.log(`${want.test(text) && !(when === 'after' && /Kelowna/i.test(text)) ? 'ok' : 'FAIL'} ${mail} ${when} ${scheme} ${width}: footer text`);
       }
     }
     await page.close();
