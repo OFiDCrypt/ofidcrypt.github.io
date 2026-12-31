@@ -273,7 +273,7 @@ export function start(api, root = document) {
   const ui = {
     listView: el('list-view'), editView: el('edit-view'), list: el('post-list'), listNote: el('list-note'),
     title: el('f-title'), slug: el('f-slug'), slugNote: el('slug-note'), date: el('f-date'), time: el('f-time'), zone: el('zone-note'),
-    desc: el('f-desc'), brands: el('f-brands'), body: el('f-body'), cover: el('cover'), coverImg: el('cover-img'), coverAdd: el('cover-add'), coverRemove: el('cover-remove'),
+    desc: el('f-desc'), brands: el('f-brands'), tags: el('f-tags'), bannerField: el('banner-field'), banners: el('f-banners'), body: el('f-body'), cover: el('cover'), coverImg: el('cover-img'), coverAdd: el('cover-add'), coverRemove: el('cover-remove'),
     publish: el('b-publish'), unpublish: el('b-unpublish'), draft: el('b-draft'), previewBtn: el('b-preview'), back: el('b-back'), status: el('status'), state: el('post-state'),
     progress: el('progress'), progressBar: el('progress-bar'), progressText: el('progress-text'),
     file: el('file-input'), sheet: el('preview'), frame: el('preview-frame'), closePreview: el('b-close-preview'),
@@ -281,6 +281,9 @@ export function start(api, root = document) {
   };
   const ask = makeAsk(root);
   let post = null; // { slug, sha, meta, published, slugTouched }
+  // Pages that can show a post as their top banner, and which post each shows now (from the server's list: blog/src/banners.mjs)
+  let bannerPages = [];
+  let bannerNow = {};
   let busy = false;
   let pollTimer = null;
 
@@ -300,7 +303,9 @@ export function start(api, root = document) {
     ui.list.innerHTML = '';
     ui.listNote.textContent = 'Loading posts…';
     try {
-      const { posts, branch } = await api.list();
+      const { posts, branch, bannerPages: pages, banners } = await api.list();
+      bannerPages = Array.isArray(pages) ? pages : [];
+      bannerNow = banners || {};
       ui.listNote.textContent = `${posts.length} posts (${posts.filter((p) => !p.published).length} drafts). Publishing saves to the ${branch} branch of the site; a draft stays off the blog.`;
       for (const p of posts) {
         const a = document.createElement('button');
@@ -328,6 +333,8 @@ export function start(api, root = document) {
     ui.time.value = p.meta.time || '';
     ui.desc.value = p.meta.description || '';
     if (ui.brands) ui.brands.value = brandChoice(p.meta);
+    if (ui.tags) ui.tags.value = p.meta.tags || '';
+    showBannerBoxes(p);
     ui.body.value = p.md || '';
     setCover(p.meta.image && /^https:/.test(p.meta.image) ? p.meta.image : '', p.meta.image && !/^https:/.test(p.meta.image) ? p.meta.image : '', p.meta.share || '');
     ui.unpublish.hidden = !(p.sha && p.published);
@@ -345,6 +352,27 @@ export function start(api, root = document) {
     grow();
     window.scrollTo(0, 0);
   }
+  // The Page banner boxes: one per page, ticked when the post's "banner" line names it, with which post that page shows now.
+  function showBannerBoxes(p) {
+    if (!ui.banners || !ui.bannerField) return;
+    ui.bannerField.hidden = !bannerPages.length;
+    ui.banners.innerHTML = '';
+    const mine = String(p.meta.banner || '').toLowerCase().split(',').map((s) => s.trim());
+    for (const page of bannerPages) {
+      const row = document.createElement('label');
+      row.className = 'check';
+      row.innerHTML = '<input type="checkbox"><span><b></b><small></small></span>';
+      const box = row.querySelector('input');
+      box.value = page.id;
+      box.checked = mine.includes(page.id);
+      row.querySelector('b').textContent = page.name;
+      const now = bannerNow[page.id];
+      const where = String(page.url || '').replace(/^https:\/\//, '');
+      row.querySelector('small').textContent = `${where} · ${now ? (now.slug === p.slug ? 'shows this post now' : `shows ${now.title} now`) : 'shows its own picture now'}`;
+      ui.banners.append(row);
+    }
+  }
+
   let oldCover = '';
   // share: the cover's share card (shown when the post's link is shared), kept with the cover it was made from.
   function setCover(url, keepOld = '', share = '') {
@@ -390,6 +418,17 @@ export function start(api, root = document) {
     meta.description = ui.desc.value.trim() || autoDescription(ui.body.value);
     // Brand: OFiDCrypt is the default, so it isn't written; Giddy's or both is (blog/src/render.mjs "brands")
     if (ui.brands && ui.brands.value !== 'ofidcrypt') meta.brands = ui.brands.value; else delete meta.brands;
+    // Tags: as typed, commas between, each once (blog/src/render.mjs tagsOf)
+    if (ui.tags) {
+      const seen = new Set();
+      const tags = ui.tags.value.split(',').map((t) => t.trim()).filter((t) => t && !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase()));
+      if (tags.length) meta.tags = tags.join(', '); else delete meta.tags;
+    }
+    // Page banner: only when the boxes are shown, so a post opened without the server's page list keeps its line as it was
+    if (ui.banners && bannerPages.length) {
+      const ids = [...ui.banners.querySelectorAll('input:checked')].map((b) => b.value);
+      if (ids.length) meta.banner = ids.join(', '); else delete meta.banner;
+    }
     const cover = ui.cover.dataset.url;
     if (cover) { meta.image = cover; meta.thumb = smOf(cover); } else if (oldCover) { meta.image = oldCover; delete meta.thumb; } else {
       delete meta.image;

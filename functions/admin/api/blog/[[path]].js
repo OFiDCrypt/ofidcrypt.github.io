@@ -16,7 +16,8 @@
 //   BLOG_BRANCH        optional, the branch to save posts to (default redesign, the production branch since Dec 22, 2026)
 //   BLOG_REPO          optional (default OFiDCrypt/ofidcrypt.github.io)
 //
-//   GET    posts               every post (published or draft): slug, title, date, time, published, suggestion (a draft made from one)
+//   GET    posts               every post (published or draft): slug, title, date, time, published, suggestion (a draft made from one);
+//                               bannerPages (the pages a post can be the top banner of) and banners (which post each shows now)
 //   GET    posts/<slug>        one post: meta, md, sha
 //   PUT    posts/<slug>        save (new post: sha null). Body { meta, md, sha }; meta.published 'false' saves a draft. Returns { sha, rev }
 //   POST   preview             the post's page as it will look. Body { slug, meta, md }. Returns HTML
@@ -25,6 +26,7 @@
 
 import { accessCheck, ADMIN_HOST } from '../../../_middleware.js';
 import { preview, rev } from '../../../../blog/src/render.mjs';
+import { BANNER_PAGES, pickBanners, bannerInfo } from '../../../../blog/src/banners.mjs';
 import { gh as siteRepo } from '../../../../cloudflare/functions-lib/github.js';
 // Reading, checking and saving post files is shared with the suggestions queue (functions/admin/api/suggestions).
 import { SLUG, listPosts, getPost, cleanPost, commitPost } from '../../../../cloudflare/functions-lib/blog-posts.js';
@@ -113,7 +115,13 @@ export async function onRequest({ request, env, params }) {
     if (!g.token) return fail(503, 'Publishing is not set up yet: the Pages project needs the BLOG_GITHUB_TOKEN secret.');
     if (what === 'posts' && !slug && method === 'GET') {
       const list = await listPosts(g);
-      return json({ branch: g.branch, posts: list.map((p) => ({ slug: p.slug, title: p.meta.title, date: p.meta.date, time: p.meta.time || '', published: String(p.meta.published ?? 'true') !== 'false', fromEditor: !!p.meta.time, suggestion: !!p.meta.suggestion })) });
+      const banners = pickBanners(list.filter((p) => String(p.meta.published ?? 'true') !== 'false'));
+      return json({
+        branch: g.branch,
+        posts: list.map((p) => ({ slug: p.slug, title: p.meta.title, date: p.meta.date, time: p.meta.time || '', published: String(p.meta.published ?? 'true') !== 'false', fromEditor: !!p.meta.time, suggestion: !!p.meta.suggestion })),
+        bannerPages: BANNER_PAGES.map(({ id, name, url }) => ({ id, name, url })),
+        banners: Object.fromEntries(Object.entries(banners).map(([id, p]) => [id, bannerInfo(p)])),
+      });
     }
     if (what === 'posts' && slug && SLUG.test(slug)) {
       if (method === 'GET') { const p = await getPost(g, slug); return p ? json(p) : fail(404, 'No post at this address.'); }

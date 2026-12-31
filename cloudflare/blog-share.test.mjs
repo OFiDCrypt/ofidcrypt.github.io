@@ -37,7 +37,8 @@ for (const f of readdirSync(join(BLOG, 'content'))) {
   assert.ok(meta(html, 'property', 'og:description') && meta(html, 'name', 'twitter:description'), `${slug}: descriptions`);
   assert.ok(meta(html, 'property', 'article:published_time'), `${slug}: published time`);
   if (p.meta.share) {
-    assert.equal(img, `https://blog.ofidcrypt.com/${p.meta.share}`);
+    // A share card from the blog editor is a full address on media.giddys.ca; an older post's is a path in blog/
+    assert.equal(img, /^https:\/\//.test(p.meta.share) ? p.meta.share : `https://blog.ofidcrypt.com/${p.meta.share}`);
     assert.equal(meta(html, 'property', 'og:image:width'), '1200');
     assert.equal(meta(html, 'property', 'og:image:height'), '630');
     if (!/^https:/.test(p.meta.share)) {

@@ -28,6 +28,7 @@
   <link rel="manifest" href="/giddys/site.webmanifest">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-30a">
+  <link rel="stylesheet" href="/liquidity/page-banner.css?v=2026-12-31a">
   <style>
     /* Collectibles page only. Colours come from the brand pack, plus one tint per set
        (silver-violet for the Heroes, gold for the Challengers) and one per rarity. */
@@ -40,15 +41,12 @@
     .jump a:hover { transform: translateY(-2px); border-color: var(--brand); }
     .jump img { width: 52px; height: 52px; object-fit: contain; }
     .jump small { color: var(--ink-muted); font-weight: 500; font-size: 13px; }
-    /* Header banner: tap it to play Blinko; the blog bubble sits under it */
+    /* Header: the Giddy's Cards logo, then the page banner (the newest blog post tagged "banner: cards", linked to the post) and
+       the blog bubble under it. The banner and bubble are filled in at build time (blog/src/banners.mjs) and styled by
+       /liquidity/page-banner.css; this page only sets the column they sit in. */
     .hero.has-banner { padding-block: 24px 40px; }
     .hero.has-banner .wrap { grid-template-columns: minmax(0, 1fr); width: min(980px, 100% - 32px); }
     .banner { display: grid; justify-items: center; gap: 14px; }
-    .banner > a:first-child { display: block; width: 100%; border-radius: 22px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); transition: transform 220ms ease; }
-    .banner > a:first-child:hover { transform: translateY(-3px); }
-    .banner img { width: 100%; }
-    .blog-more { justify-self: stretch; gap: 4px; padding: 14px 18px; } /* full-width bubble under the banner, to the post it links */
-    .blog-more time { color: var(--ink-muted); font-size: 14px; }
     @media (min-width: 900px) { .hero.has-banner { padding-block: 40px 64px; } }
 
 
@@ -212,11 +210,10 @@
       <div class="wrap">
         <div class="banner">
           <div class="wordmark"><img class="mark-dark fade-in" src="/brands/ofidcrypt/media/giddys-cards-logo-1200.webp" srcset="/brands/ofidcrypt/media/giddys-cards-logo-600.webp 600w, /brands/ofidcrypt/media/giddys-cards-logo-1200.webp 1200w" sizes="(min-width: 640px) 560px, 92vw" alt="Giddy's Cards" width="1200" height="273" fetchpriority="high"><img class="mark-light fade-in" src="/brands/ofidcrypt/media/giddys-cards-logo-light-1200.webp" srcset="/brands/ofidcrypt/media/giddys-cards-logo-light-600.webp 600w, /brands/ofidcrypt/media/giddys-cards-logo-light-1200.webp 1200w" sizes="(min-width: 640px) 560px, 92vw" alt="Giddy's Cards" width="1200" height="273" loading="lazy"></div>
-          <a href="https://blinko.giddys.ca/" aria-label="Play Giddy's Blinko"><img src="/media/giddys/collectibles/blinko-banner.webp" alt="Giddy's Blinko. Tap. Drop. Catch 30. Collect the holo cards. Play now." width="1200" height="630"></a>
-          <a class="card blog-more" href="https://blog.ofidcrypt.com/giddys-blinko-2-0">
-            <span class="tagline">Read more on our blog: Giddy’s Blinko 2.0</span>
-            <time datetime="2026-12-19">Dec 19, 2026</time>
-          </a>
+          <!-- page-banner:cards -->
+          <a class="page-banner" href="https://blog.ofidcrypt.com/giddys-blinko-2-0" aria-label="Read Giddy’s Blinko 2.0 on our blog"><img src="https://media.giddys.ca/ofidcrypt/blog/2026/12/086d594673-img-3658.jpg" srcset="https://media.giddys.ca/ofidcrypt/blog/2026/12/086d594673-img-3658-sm.jpg 640w, https://media.giddys.ca/ofidcrypt/blog/2026/12/086d594673-img-3658.jpg 1600w" sizes="(min-width: 1012px) 980px, calc(100vw - 32px)" alt="Giddy’s Blinko 2.0" width="1600" height="900"></a>
+          <a class="card blog-more" href="https://blog.ofidcrypt.com/giddys-blinko-2-0"><span class="tagline">Read more on our blog: Giddy’s Blinko 2.0</span><time datetime="2026-12-19">Dec 19, 2026</time></a>
+          <!-- /page-banner:cards -->
         </div>
         <div>
           <span class="badge badge-live">Holo cards</span>

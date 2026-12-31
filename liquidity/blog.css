@@ -8,6 +8,12 @@
 .post-head-row .byline { margin: 0; line-height: 1.4; }
 .byline-by, .byline-when { display: block; }
 .post-head-row .lq-share-jump { flex: none; }
+/* Product tags under the byline (blog/src/render.mjs tagChips, the post's "tags" line): quiet labels, not buttons */
+.post-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.post-tags li {
+  padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line);
+  color: var(--ink-muted); font-size: 13px; font-weight: 600; line-height: 1.5;
+}
 
 .post-hero { margin: 24px 0 0; }
 .post-hero img, .post-gallery img {

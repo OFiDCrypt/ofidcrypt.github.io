@@ -10,7 +10,9 @@
 //   blog editor makes one from each new cover, and media/share/<slug>.jpg for the older posts), gallery (more
 //   pictures, comma separated), source, video, published (false: a draft, kept off the live blog; see isDraft),
 //   brands (whose post it is, for the brand chips on the blog and in the side panel: giddys, ofidcrypt, or both as
-//   "giddys, ofidcrypt"; left out, a post is OFiDCrypt's. Madden, Dec 27: split the blog into OFiDCrypt and Giddy's with tags).
+//   "giddys, ofidcrypt"; left out, a post is OFiDCrypt's. Madden, Dec 27: split the blog into OFiDCrypt and Giddy's with tags),
+//   tags (product tags, comma separated, shown under the post's title: "Blinko 2.0, Blinko"; see tagsOf),
+//   banner (page ids this post is the top banner of, e.g. "cards" for giddys.ca/collectibles; see blog/src/banners.mjs).
 // Body: paragraphs (every new line is a line break, as on the old blog), "## " heading, "### " subheading,
 // "> " quote, "- " or "1. " list, and a line with only ![caption](address) for a picture, a video
 // (.mp4/.webm, with ![caption](video.mp4 "poster.webp")) or a YouTube or Vimeo link.
@@ -21,10 +23,11 @@ import { inline, slug as headingId } from '../../learn/src/markdown.mjs';
 import { appBar } from '../../learn/src/appbar.mjs';
 import { footerHtml } from '../../brands/ofidcrypt/footer.mjs';
 import { shareBar, shareJump } from '../../liquidity/share.mjs';
+import { pickBanners, bannerInfo } from './banners.mjs';
 
 export const SITE = 'https://blog.ofidcrypt.com';
 // Bump when liquidity/docs.css, blog.css, share.css or share.js change, so phones that kept an older copy fetch the new one.
-export const ASSETS_V = '20261228d';   // raised with blog.css's Draft note and Suggest a post form (Dec 28), so phones fetch the new styles
+export const ASSETS_V = '20261231a';   // raised with blog.css's tag chips under a post's title (Dec 31), so phones fetch the new styles
 const DOCS = 'https://docs.ofidcrypt.com';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -166,13 +169,29 @@ export function brandsOf(meta) {
   return ids.length ? [...new Set(ids)] : ['ofidcrypt'];
 }
 
+// ---------- Tags ----------
+// Product tags (Madden, Dec 31: "Add tags to the blog section and append blinko 2.0 to that post"): the "tags" line, comma
+// separated, as typed ("Blinko 2.0, Blinko"). Each tag keeps its words for showing and gets an id for matching (blinko-2-0).
+// Brands stay their own line (brandsOf); a page banner is the "banner" line (blog/src/banners.mjs).
+export const tagId = (name) => String(name).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export function tagsOf(meta) {
+  const seen = new Set();
+  return String(meta.tags || '').split(',').map((s) => s.trim().slice(0, 40)).filter(Boolean)
+    .map((name) => ({ id: tagId(name), name })).filter((t) => t.id && !seen.has(t.id) && seen.add(t.id));
+}
+// The tag chips under a post's title (liquidity/blog.css .post-tags). Plain labels for now, not links.
+const tagChips = (meta) => {
+  const tags = tagsOf(meta);
+  return tags.length ? `<ul class="post-tags" aria-label="Tags">${tags.map((t) => `<li>${esc(t.name)}</li>`).join('')}</ul>` : '';
+};
+
 // Newest first. Same day: the later time first, then the old blog's order.
 export function sortPosts(list) {
   return list.slice().sort((a, b) => b.meta.date.localeCompare(a.meta.date) || (b.meta.time || '').localeCompare(a.meta.time || '') || (+a.meta.order || 0) - (+b.meta.order || 0) || a.slug.localeCompare(b.slug));
 }
 
 // Writes a post back to Markdown (the editor saves through this). Values are quoted so any character is safe.
-const FIELDS = ['title', 'description', 'date', 'time', 'zone', 'zonename', 'order', 'brands', 'image', 'thumb', 'share', 'link', 'gallery', 'source', 'video', 'published'];
+const FIELDS = ['title', 'description', 'date', 'time', 'zone', 'zonename', 'order', 'brands', 'tags', 'banner', 'image', 'thumb', 'share', 'link', 'gallery', 'source', 'video', 'published'];
 export function toMarkdown(meta, md) {
   const keys = [...FIELDS.filter((k) => k in meta), ...Object.keys(meta).filter((k) => !FIELDS.includes(k))];
   const lines = keys.filter((k) => /^\w+$/.test(k) && meta[k] !== undefined && meta[k] !== null && meta[k] !== '').map((k) => {
@@ -332,6 +351,7 @@ export function postPage(p, n, list) {
   const main = `${draftNote}      <p class="crumb"><a href="./">Blog</a></p>
       <h1>${blogInline(p.meta.title)}</h1>
       <div class="post-head-row"><p class="byline"><span class="byline-by">By OFiDCrypt</span><span class="byline-when">${when}</span></p>${shareJump()}</div>
+      ${tagChips(p.meta)}
       ${hero}
       <div class="doc-body post-body">
 ${html}
@@ -397,7 +417,8 @@ export function site(list, exists = () => true, { drafts = [] } = {}) {
   list.forEach((p, n) => {
     const { html, toc } = postPage(p, n, list);
     files[p.slug + '.html'] = html;
-    index.push({ url: p.slug, title: p.meta.title, group: showDate(p.meta.date), description: p.meta.description, brands: brandsOf(p.meta), headings: toc, text: plainText(p.md) });
+    const tags = tagsOf(p.meta).map((t) => t.name);
+    index.push({ url: p.slug, title: p.meta.title, group: showDate(p.meta.date), description: p.meta.description, brands: brandsOf(p.meta), ...(tags.length ? { tags } : {}), headings: toc, text: plainText(p.md) });
   });
   for (const d of drafts) {
     const around = sortPosts([...list, d]);
@@ -410,8 +431,12 @@ export function site(list, exists = () => true, { drafts = [] } = {}) {
   // pictures as full addresses so the Giddy's Shop app can show them too.
   files['latest.json'] = JSON.stringify(list.map((p) => {
     const thumb = p.meta.thumb || (p.meta.image && exists(p.meta.image.replace(/\.webp$/, '-sm.webp')) ? p.meta.image.replace(/\.webp$/, '-sm.webp') : '');
-    return { slug: p.slug, title: plainTitle(p.meta.title), date: p.meta.date, description: p.meta.description, brands: brandsOf(p.meta), ...(p.meta.image ? { image: absUrl(p.meta.image) } : {}), ...(thumb ? { thumb: absUrl(thumb) } : {}) };
+    const tags = tagsOf(p.meta).map((t) => t.name);
+    return { slug: p.slug, title: plainTitle(p.meta.title), date: p.meta.date, description: p.meta.description, brands: brandsOf(p.meta), ...(tags.length ? { tags } : {}), ...(p.meta.image ? { image: absUrl(p.meta.image) } : {}), ...(thumb ? { thumb: absUrl(thumb) } : {}) };
   }));
+  // banners.json: which post is each page's top banner (blog/src/banners.mjs; null: the page shows its own picture). The build
+  // fills the pages themselves; this file is for apps and scripts that show the same pages.
+  files['banners.json'] = JSON.stringify(Object.fromEntries(Object.entries(pickBanners(list)).map(([id, p]) => [id, bannerInfo(p)])));
   files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE}/</loc></url>\n${list.map((p) => `  <url><loc>${SITE}/${p.slug}</loc><lastmod>${p.meta.date}</lastmod></url>`).join('\n')}\n</urlset>\n`;
   const rfc = (meta) => new Date(meta.time ? isoStamp(meta) : meta.date + 'T12:00:00Z').toUTCString();
   files['feed.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n  <title>OFiDCrypt Blog</title>\n  <link>${SITE}/</link>\n  <description>News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy's.</description>\n  <language>en-ca</language>\n${list.map((p) => `  <item>\n    <title>${esc(p.meta.title)}</title>\n    <link>${SITE}/${p.slug}</link>\n    <guid>${SITE}/${p.slug}</guid>\n    <pubDate>${rfc(p.meta)}</pubDate>\n    <description>${esc(p.meta.description)}</description>\n  </item>`).join('\n')}\n</channel>\n</rss>\n`;

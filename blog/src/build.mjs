@@ -6,7 +6,10 @@
 // Writes, inside blog/:
 //   <slug>.html         one page per post (same address as on the old HVR blog: blog.ofidcrypt.com/<slug>)
 //   index.html          every post, newest first
-//   sitemap.xml, feed.xml (RSS), search-index.json, latest.json (the side panel's Read list: titles, dates, pictures, brands)
+//   sitemap.xml, feed.xml (RSS), search-index.json, latest.json (the side panel's Read list: titles, dates, pictures, brands, tags),
+//   banners.json (which post is each page's top banner)
+// and fills the page banners on the website's own pages (blog/src/banners.mjs: e.g. collectibles.html's top banner is the newest
+// post tagged "banner: cards"), so a new cover or a newer tagged post changes those pages at the next build.
 //
 // The pages themselves are made in render.mjs (no Node there), which the blog editor on admin.giddys.ca also uses
 // for its previews. The front matter and the Markdown a post can use are described at the top of render.mjs.
@@ -17,11 +20,13 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parsePost, sortPosts, isPublished, isDraft, site } from './render.mjs';
+import { BANNER_PAGES, pickBanners, fillBanner } from './banners.mjs';
 
 export { SITE, showDate, showTime, stamp, isoStamp, blogInline, body, plainText, parsePost, toMarkdown, rev } from './render.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BLOG = join(HERE, '..');
+const ROOT = join(BLOG, '..');
 const CONTENT = join(BLOG, 'content');
 
 function readPost(file) {
@@ -61,7 +66,21 @@ export function build({ drafts: withDrafts = showDrafts() } = {}) {
   for (const p of every) if (isDraft(p) && !withDrafts && existsSync(join(BLOG, p.slug + '.html'))) rmSync(join(BLOG, p.slug + '.html'));
   const files = site(list, (path) => existsSync(join(BLOG, path)), { drafts });
   for (const [rel, text] of Object.entries(files)) write(rel, text);
+  fillPageBanners(list);
   return list.length;
+}
+
+// The website pages with a banner spot (BANNER_PAGES): writes each one's banner from the newest tagged published post (never a
+// draft, even on preview builds), or the page's own fallback. Writes a page only when its banner changed.
+export function fillPageBanners(list, root = ROOT) {
+  const picked = pickBanners(list);
+  for (const page of BANNER_PAGES) {
+    const file = join(root, page.file);
+    const html = readFileSync(file, 'utf8');
+    const next = fillBanner(html, page, picked[page.id]);
+    if (next !== html) writeFileSync(file, next);
+  }
+  return picked;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

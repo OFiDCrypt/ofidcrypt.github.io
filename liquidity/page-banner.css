@@ -1,0 +1,19 @@
+/* Page banner: a page's top picture taken from a blog post, with the blog bubble under it (blog/src/banners.mjs fills the
+   markup at build time between <!-- page-banner:<id> --> marks). Loads after brand.css and core.css; colours come from the brand pack.
+   The page keeps its own layout around it (on the Cards page: .banner, a centred column with a 14px gap). */
+
+/* The picture: rounded, framed, lifted on hover; held to 16:9 so a square old-blog cover still fits the spot */
+.page-banner {
+  display: block; width: 100%; border-radius: 22px; overflow: hidden;
+  border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  transition: transform 220ms ease;
+}
+.page-banner:hover { transform: translateY(-3px); }
+.page-banner img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+/* The page's own fallback picture keeps its shape (the Cards page's is 1200 x 630) */
+.page-banner img[src^="/"] { aspect-ratio: auto; }
+@media (prefers-reduced-motion: reduce) { .page-banner, .page-banner:hover { transition: none; transform: none; } }
+
+/* The blog bubble under the picture: as wide as the picture, title then date, to the same post */
+.blog-more { display: grid; justify-self: stretch; gap: 4px; padding: 14px 18px; text-decoration: none; }
+.blog-more time { color: var(--ink-muted); font-size: 14px; }

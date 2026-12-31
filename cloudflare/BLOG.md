@@ -61,10 +61,20 @@ Madden, Dec 27: "Users signed in can suggest content and it will be queued for r
 - Shared code: `cloudflare/functions-lib/blog-posts.js` (list, read, check and save post files) is used by both the editor and the queue. Tests: `cloudflare/blog-editor.test.mjs`, `cloudflare/blog-suggestions.test.mjs`, `blog/src/check.mjs`, and the engine's `test/blog-suggestions.test.js`.
 - Needs the engine's `blog-suggestions` change live before the Suggest page and the queue work.
 
+## Tags and page banners (Dec 31, 2026)
+
+Madden, Dec 31: "Add tags to the blog section and append blinko 2.0 to that post ... include a set as web page banner for (web page) to optionally feature it with a link to the blog and include the blog bubble on the page too".
+
+- **Tags:** the front matter line `tags: "Blinko 2.0, Blinko"` (products or topics, as typed, commas between). They show as quiet labels under the post's byline (`liquidity/blog.css .post-tags`) and go into `latest.json` and `search-index.json` as `tags`. Brands stay their own line (`brands`). The editor has a **Tags** box under Brand.
+- **Page banner:** the line `banner: cards` makes the post the top banner of a website page. At every build (`blog/src/build.mjs` > `fillPageBanners`), the **newest published post** with a page's id and a cover becomes that page's banner: its cover (with the 640 px copy for phones) linked to the post, and the blog bubble (title and date) under it. Change the cover in the editor, or tick the box on a newer post, and the page follows at the next build. With no tagged post, the page shows its own picture (`fallback` in `blog/src/banners.mjs`). The editor shows a **Page banner** box per page, with which post that page shows now.
+- **Pages that take a banner:** listed in `blog/src/banners.mjs` (`BANNER_PAGES`). Now only `cards` = giddys.ca/collectibles. To add one: add an entry there, put `<!-- page-banner:<id> -->` and `<!-- /page-banner:<id> -->` where the banner goes in the page, and link `/liquidity/page-banner.css`. Whatever sits between the marks is rewritten by the build, so don't edit it by hand.
+- **For apps:** `blog/banners.json` lists each page's banner post (`null`: the page's own picture).
+- Files: `blog/src/banners.mjs`, `blog/src/render.mjs` (tagsOf, tag chips, banners.json), `blog/src/build.mjs`, `liquidity/page-banner.css`, `admin/blog.html` + `admin/blog-editor.js` (Tags, Page banner), `functions/admin/api/blog` (the page list). Test: `cloudflare/page-banners.test.mjs`.
+
 ## Writing or editing a post by hand
 
 1. Add or change `blog/content/<slug>.md`. The file name is the address: `blog.ofidcrypt.com/<slug>`.
-2. Front matter: `title`, `description`, `date` (YYYY-MM-DD, the day it was first posted), and optional `order` (breaks ties on the same day), `image`, `gallery` (comma separated), `source`, `published: false` (a draft), `suggestion` (the reader's idea it came from).
+2. Front matter: `title`, `description`, `date` (YYYY-MM-DD, the day it was first posted), and optional `order` (breaks ties on the same day), `tags`, `banner` (see Tags and page banners), `image`, `gallery` (comma separated), `source`, `published: false` (a draft), `suggestion` (the reader's idea it came from).
    Posts from the editor also have `time` (HH:MM), `zone` (like `-07:00`) and `zonename` (like `MST`), shown as "Dec 19, 2026 at 2:05 PM MST", and `thumb` (the card picture) when pictures are full addresses on media.giddys.ca. `published: false` hides a post.
 3. In a paragraph every new line is a line break, as on the old blog. A blank line starts a new paragraph. `## ` starts a heading, `### ` a subheading, `> ` a quote, `- ` or `1. ` a list (every line of the block). A line with only `![caption](address)` is a picture, a video (`.mp4`/`.webm`, with `![caption](video.mp4 "cover.webp")`) or a YouTube/Vimeo video. Inline: `**bold**`, `*italic*`, `~~struck~~`, `[link](...)`; `[link](/other-post-slug)` links to another post. Put `\` before `*`, `` ` ``, `[` or `]` to keep it as typed.
 4. Run `node blog/src/check.mjs`, then commit the content and the built files together. `npm run build:cloudflare` also runs the blog build.

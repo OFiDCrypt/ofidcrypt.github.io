@@ -38,6 +38,15 @@
     }
     .field input:focus, .field textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
     .field small { color: var(--ink-muted); font-size: 13px; }
+    /* Page banner boxes: one row per page that can show a post as its top banner (blog/src/banners.mjs BANNER_PAGES) */
+    .checks { display: grid; gap: 8px; }
+    .check {
+      display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 14px;
+      border-radius: 14px; border: 1px solid var(--line); background: var(--surface); cursor: pointer;
+    }
+    .check input { width: 20px; height: 20px; margin: 0; padding: 0; accent-color: var(--brand); }
+    .check b { display: block; font-size: 15px; }
+    .check small { display: block; margin-top: 2px; }
     #f-title { font-size: 20px; font-weight: 600; }
     #f-slug[readonly] { opacity: .7; }
     .when { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
@@ -190,6 +199,18 @@
         </select>
         <small>Picks which chip the post shows under on the blog and in the app's Read list.</small>
       </label>
+
+      <!-- Product tags (blog/src/render.mjs "tags"): shown under the post's title, and in the side panel's list -->
+      <label class="field"><span>Tags</span>
+        <input id="f-tags" type="text" maxlength="200" autocomplete="off" placeholder="Blinko 2.0, Blinko">
+        <small>Products or topics, separated by commas. They show under the post's title.</small>
+      </label>
+
+      <!-- Page banner (blog/src/render.mjs "banner", blog/src/banners.mjs): the boxes come from the server's list of pages -->
+      <div class="field" id="banner-field" hidden><span>Page banner</span>
+        <div class="checks" id="f-banners"></div>
+        <small>Ticked, this post's cover becomes the top banner of that page, linked to the post, with a blog bubble under it. When several posts are ticked, the newest one shows. The page changes a few minutes after you save.</small>
+      </div>
 
       <div class="field"><span>Post</span>
         <div class="toolbar" role="toolbar" aria-label="Formatting">
