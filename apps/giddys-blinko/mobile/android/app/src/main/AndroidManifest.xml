@@ -53,14 +53,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Dec 30: card swaps nearby over Bluetooth (java/.../CabinBlePlugin.java, the shared cabin-link code's CabinBle plug-in). Asked for the
-         first time a player taps FIND NEARBY. Android 12+: scan (never used for location), advertise, connect. Android 8 to 11 need the
-         older Bluetooth permissions and location to scan. The app works without Bluetooth (QR codes instead). -->
-    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
-    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
-    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
-    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
-    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
-    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Dec 30, family version (Google Play's Families policy asks apps that use Bluetooth to pair through Companion Device Manager,
+         and apps for children not to ask for location): no Bluetooth or location permissions. Card swaps nearby go by QR codes and
+         the Wi-Fi link, which need none. The Bluetooth plug-in and its permissions are kept in ../../../../android-extras/ for later. -->
 </manifest>
