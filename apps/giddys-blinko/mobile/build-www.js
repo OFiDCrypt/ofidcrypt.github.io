@@ -11,6 +11,8 @@
  * The app's own extras (native/secure-store.js: Keychain / Keystore; native/blinko-native.js: haptics, share, Game Center, recovery code;
  * native/start-game.js) and Capacitor's runtime are copied into mobile/www/native/ and loaded in place of src/main.js's tag in
  * mobile/www/index.html only; start-game.js then starts src/main.js. The website never loads them.
+ * native/family-build.js (Dec 30) turns on the family version (src/familyMode.js: Google Play's Families policy) before the game starts.
+ * It is in every store build; BLINKO_FAMILY=0 leaves it out, for a version not meant for children.
  * Writes mobile/www/app-build.txt with the build number so you can tell which build an app contains.
  */
 const fs = require('fs');
@@ -55,7 +57,9 @@ const capRuntime = path.join(__dirname, 'node_modules', '@capacitor', 'core', 'd
 // BLINKO_NO_CAP_RUNTIME=1 is only for the game's tests on a machine without packages (tests/mobile.test.js); a real app build always needs it.
 if (fs.existsSync(capRuntime)) { fs.copyFileSync(capRuntime, path.join(nativeOut, 'capacitor.js')); files++; }
 else if (process.env.BLINKO_NO_CAP_RUNTIME !== '1') throw new Error('missing node_modules/@capacitor/core: run npm install (or npm ci) in mobile/ first');
-['secure-store.js', 'blinko-native.js', 'app-links.js', 'start-game.js'].forEach(n => { fs.copyFileSync(path.join(__dirname, 'native', n), path.join(nativeOut, n)); files++; });
+// the family version (src/familyMode.js) is in every store build unless BLINKO_FAMILY=0
+const family = process.env.BLINKO_FAMILY !== '0';
+['secure-store.js', 'blinko-native.js', 'app-links.js', ...(family ? ['family-build.js'] : []), 'start-game.js'].forEach(n => { fs.copyFileSync(path.join(__dirname, 'native', n), path.join(nativeOut, n)); files++; });
 const indexPath = path.join(out, 'index.html');
 const indexText = fs.readFileSync(indexPath, 'utf8');
 const mainTag = '<script src="src/main.js"></script>';
@@ -66,9 +70,10 @@ fs.writeFileSync(indexPath, indexText.replace(mainTag, [
   '<script src="native/secure-store.js"></script>',
   '<script src="native/blinko-native.js"></script>',
   '<script src="native/app-links.js"></script><!-- Dec 24: Android App Link hand-offs from Trip Sheet -->',
+  ...(family ? ['<script src="native/family-build.js"></script><!-- Dec 30: the family version (src/familyMode.js) -->'] : []),
   '<script src="native/start-game.js"></script><!-- starts src/main.js -->',
 ].join('\n')));
 
 const build = (fs.readFileSync(path.join(root, 'src', 'config.js'), 'utf8').match(/GB\.BUILD\s*=\s*(\d+)/) || [])[1];
-fs.writeFileSync(path.join(out, 'app-build.txt'), `Giddy's Blinko build ${build}\n`);
-console.log(`mobile/www ready: ${files} files, ${(bytes / 1048576).toFixed(1)} MB, build ${build}`);
+fs.writeFileSync(path.join(out, 'app-build.txt'), `Giddy's Blinko build ${build}${family ? ' (family version)' : ''}\n`);
+console.log(`mobile/www ready: ${files} files, ${(bytes / 1048576).toFixed(1)} MB, build ${build}${family ? ', family version' : ''}`);

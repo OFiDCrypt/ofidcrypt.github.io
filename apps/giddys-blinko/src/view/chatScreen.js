@@ -22,6 +22,9 @@
   // Giddy's answer (Tokin, Dec 23): the dots fade, the bubble grows to the answer, the words type themselves out, then any links fade in
   const REVEAL_DOTS_MS = 200, REVEAL_GROW_MS = 320, REVEAL_CHIPS_MS = 220, REVEAL_WITHIN_MS = 10000;
   const OFF_ALPHA = 0.45;   // the ask button greyed out with no signal
+  // REPORT under each of Giddy's answers (family version, Dec 30): small text under the bubble, sized to the answer's own text, with a
+  // tap area as tall as a finger. It sits REPORT_GAP below the bubble, and the next line keeps the usual GAP below it.
+  const REPORT_SIZE = 12, REPORT_GAP = 2, REPORT_TAP_H = 32;
   const ONLINE = '#34c759', OFF = '#8e8e93';   // the heading's dot: green while Giddy's chat service answers, grey when it is off or out of reach
 
   class ChatScreen extends GB.OverlayScreen {
@@ -30,10 +33,14 @@
       super(scene, { onClose: opts.onClose });
       this.opts = opts;
       const Core = globalThis.GiddyChatCore;
+      // The family version (src/familyMode.js): a greeting that asks players not to share personal details, no link chips, and REPORT.
+      this.family = !!(GB.Family && GB.Family.on());
       this.talk = new Core.Conversation({ url: opts.url, enabled: opts.enabled, place: opts.place, fetch: opts.fetch, storage: opts.storage, rand: opts.rand, minThinkMs: opts.minThinkMs,
+        words: this.family ? { hello: GB.Family.WORDS.chatHello } : undefined,
         onChange: () => { if (this.isOpen) { this.render(); this.pin(); } },
         onService: () => this.showService() });
       this.words = this.talk.words;
+      ChatScreen.all.push(this);   // DELETE SOME DATA > MY ASK GIDDY CHAT clears every open conversation (ChatScreen.clearAll)
       // back to the page (another app, another tab) with the chat open: ask the service again
       const doc = globalThis.document;
       if (doc && doc.addEventListener) doc.addEventListener('visibilitychange', () => { if (this.isOpen && doc.visibilityState !== 'hidden') this.talk.checkService(); });
@@ -112,7 +119,17 @@
         const b = { item, text: t, me, g, x, y, w, h, chips: [] };
         this.bubbles.push(b);
         y += h; above = y + u(2);   // a little past the edge, so no sliver of its line shows once it is scrolled up to the top
-        (item.links || []).forEach(l => {   // each link Giddy sends: an outlined chip under its line
+        // REPORT (family version): under each of Giddy's answers, never under the greeting or Giddy's own notes
+        if (this.family && !me && !item.note && key !== 'hello') {
+          const words = GB.Family.WORDS, label = item.reported ? 'REPORTED' : item.reportFailed ? 'TRY AGAIN' : words.report;
+          const r = this.say(x + u(PAD_X), y + u(REPORT_GAP) + u(REPORT_TAP_H) / 2, label, { size: REPORT_SIZE, bold: true, color: 'mut', oy: 0.5 });
+          const rw = (typeof r.width === 'number' && r.width > 0 ? r.width : u(60)) + 2 * u(PAD_X);
+          const hit = scene.add.rectangle(x + rw / 2, y + u(REPORT_GAP) + u(REPORT_TAP_H) / 2, rw, u(REPORT_TAP_H), 0xffffff, 0.001);
+          parts.push(r, hit);
+          if (!item.reported) { hit.setInteractive({ useHandCursor: true }); r.setInteractive({ useHandCursor: true }); this.onTap([hit, r], () => this.report(item)); }
+          y += u(REPORT_GAP) + u(REPORT_TAP_H) - u(GAP) / 2; above = y + u(2);   // the tap area already gives it room: half a GAP less below
+        }
+        (this.family ? [] : item.links || []).forEach(l => {   // each link Giddy sends: an outlined chip under its line (none in the family version)
           const chip = this.chip(maxW / 2, y + u(6) + u(LINK_H) / 2, maxW, u(LINK_H), l.label, { size: 13, onClick: () => this.follow(l.url) });
           parts.push(...chip.parts);
           this.linkChips.push(chip);
@@ -360,7 +377,7 @@
         let text = null;
         try { text = await this.opts.prompt(this.words); } finally { this.asking = false; }
         if (!text || !String(text).trim()) return null;
-        return this.talk.send(text);
+        return this.sendAndCount(text);
       }
       return this.type();
     }
@@ -374,7 +391,7 @@
       drawer.setHeading(l.text, true, { dot: l.dot });   // the old question box's heading, now a tab over the text box: Online or Offline (the drawer's own title still says Ask Giddy)
       this.box = GB.ChatInput.open({ scene: this.scene, rect: () => drawer.footRect(), placeholder: this.words.placeholder, max: globalThis.GiddyChatCore.MAX_CHARS, send: this.words.send, value: this.draft || '',
         colours: { ink: tk.ink, acc: f.fill, onAcc: f.ink },
-        onSend: text => { this.draft = ''; this.talk.send(text); },
+        onSend: text => { this.draft = ''; this.sendAndCount(text); },
         onFocus: on => this.setAsking(on),
         onLift: (px, view) => this.lifted(px, view),
         rest: () => drawer.cardTop(),   // the footer card's top border sits right on the keyboard (the card fades out), so the box keeps the card's gap under it
@@ -395,12 +412,32 @@
     close() { if (this.box) this.box.close(); super.close(); }
 
     /** A link from Giddy (always https; the core drops anything else) opens in a new tab. */
+    /**
+     * REPORT (family version): one tap sends that answer and its question (GiddyChatCore report); the label then reads REPORTED, or
+     * TRY AGAIN when it could not go. A host may pass opts.confirm(spec) -> Promise<boolean> to ask first (GB.Family.WORDS.reportAsk).
+     */
+    async report(item) {
+      const W = GB.Family && GB.Family.WORDS;
+      if (!W || item.reported || this.reporting) return;
+      if (this.opts.confirm && (await this.opts.confirm(W.reportAsk)) !== true) return;
+      this.reporting = true;
+      try { await this.talk.report(item); } finally { this.reporting = false; }
+    }
+
+    /** Sends a question; the store apps count that one was asked (src/appReports.js), never what it said. */
+    sendAndCount(text) { if (GB.AppReports && String(text || '').trim()) GB.AppReports.count('ask-giddy'); return this.talk.send(text); }
+
     follow(url) {
       if (!/^https:\/\//i.test(url)) return;
       if (typeof this.opts.open === 'function') { this.opts.open(url); return; }
       try { globalThis.open(url, '_blank', 'noopener'); } catch (e) { /* no window: nothing to open */ }
     }
   }
+
+  /** Every chat drawer made so far (one per game), so DELETE SOME DATA can clear them (src/dataChoices.js). */
+  ChatScreen.all = [];
+  /** Clears this phone's Ask Giddy conversations: what was asked and answered goes; the greeting stays. */
+  ChatScreen.clearAll = () => ChatScreen.all.forEach(c => { c.talk.said = []; c.revealed = new Set(); c.talk.changed(); });
 
   GB.ChatScreen = ChatScreen;
 })(globalThis.GBlinko = globalThis.GBlinko || {});

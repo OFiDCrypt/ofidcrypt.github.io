@@ -19,6 +19,12 @@ The store apps wrap the same game files as the website. Decisions are in `../doc
   plugin, registered by `BlinkoBridgeViewController.swift`; `App.entitlements` turns on Game Center. Portrait only.
 - `android/`: the Android Studio / Gradle project. Portrait only. Game Center is iOS only; Android has no leaderboard yet.
 
+## Family version (Dec 30)
+Google Play's Families policy applies because the Play app's target age includes children. `native/family-build.js` turns on the game's
+family version (`../src/familyMode.js`, which lists every change) in every store build; `BLINKO_FAMILY=0 npm run sync` leaves it out.
+The Android project has no Bluetooth plug-in or Bluetooth and location permissions (`android-extras/README.md`). Crash reports and
+usage counts go to our own points engine (`../src/appReports.js`), with no outside service.
+
 ## Commands (run in this folder)
 - `npm ci` once, then `npm run sync` after any change to the game: copies the game into both projects.
 - `npm run sync:android` / `npm run sync:ios` for one side; `npm run open:android` / `npm run open:ios` open the native IDE.
