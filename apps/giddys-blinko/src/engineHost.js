@@ -401,6 +401,9 @@
       o = o || {};
       if (!doFetch || !base) throw new EngineError(0, 'network', 'No connection');
       const headers = { 'Content-Type': 'application/json', 'X-App': 'blinko', 'X-Client': client };
+      // The family version (src/familyMode.js) says so, and the points engine then leaves wallets, NFT cards and crypto items out
+      // on its side too (points-engine src/editions.js); GB.Family.strip() in apply() stays as a second layer. Engine calls only.
+      if (familyOn()) headers['X-Edition'] = 'family';
       if (o.auth !== false && access) headers.Authorization = 'Bearer ' + access;
       let res;
       try { res = await doFetch(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); }

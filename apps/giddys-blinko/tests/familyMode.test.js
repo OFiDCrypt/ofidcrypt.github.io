@@ -18,13 +18,11 @@ load('src/config.js');
 const GB = globalThis.GBlinko;
 const Drop = require('../plinko/js/drop.js');
 
-// mobile/ changes go to play-testing only (redesign keeps an older copy of mobile/): those checks run where the family build is
-const familyBuildHere = fs.existsSync(path.join(root, 'mobile/native/family-build.js'));
+// mobile/ is the same on redesign and play-testing (Dec 31), so the family build's checks run on both branches.
 
 test('the website never turns the family version on; only the store apps\' build does, before the game starts', () => {
   assert.equal(GB.Family.on(), false);
   assert.doesNotMatch(read('index.html'), /<script src="[^"]*family-build\.js"/);
-  if (!familyBuildHere) return;
   assert.match(read('mobile/native/family-build.js'), /GB\.Family\.turnOn\(\)/);
   const b = read('mobile/build-www.js');
   assert.match(b, /family \? \['family-build\.js'\]/);
@@ -67,7 +65,7 @@ test('card swaps: no player names and a safety line in the family version', () =
   } finally { GB.Family._reset(); }
 });
 
-test('nearby swaps: the Android app has no Bluetooth plug-in or permissions, so the QR codes and Wi-Fi link are the way', { skip: !familyBuildHere && 'mobile/ is on play-testing' }, () => {
+test('nearby swaps: the Android app has no Bluetooth plug-in or permissions, so the QR codes and Wi-Fi link are the way', () => {
   const man = read('mobile/android/app/src/main/AndroidManifest.xml');
   assert.doesNotMatch(man, /BLUETOOTH|LOCATION/);
   assert.doesNotMatch(read('mobile/android/app/src/main/java/ca/giddys/blinko/MainActivity.java'), /registerPlugin\(CabinBle/);
