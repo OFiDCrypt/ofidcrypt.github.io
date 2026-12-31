@@ -69,7 +69,7 @@ test('the build writes the page from the posts it is given (a temp copy of the p
 
 test('the Blinko 2.0 post carries its tags and the Cards page banner', () => {
   const p = parsePost(readFileSync(join(ROOT, 'blog/content/giddys-blinko-2-0.md'), 'utf8'), 'giddys-blinko-2-0');
-  assert.deepEqual(tagsOf(p.meta).map((t) => t.name), ['Blinko 2.0', 'Blinko']);
+  assert.deepEqual(tagsOf(p.meta).map((t) => t.name), ['Blinko 2.0', 'Cards']);   // Madden, Dec 31: "it should say Blinko 2.0 and cards"
   assert.deepEqual(bannerIdsOf(p.meta), ['cards']);
 });
 

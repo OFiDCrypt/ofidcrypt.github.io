@@ -6,7 +6,7 @@ time: 14:44
 zone: -07:00
 zonename: PDT
 brands: giddys
-tags: "Blinko 2.0, Blinko"
+tags: "Blinko 2.0, Cards"
 banner: cards
 image: https://media.giddys.ca/ofidcrypt/blog/2026/12/086d594673-img-3658.jpg
 thumb: https://media.giddys.ca/ofidcrypt/blog/2026/12/086d594673-img-3658-sm.jpg
