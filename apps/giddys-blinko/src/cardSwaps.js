@@ -52,6 +52,11 @@
     },
   };
 
+  // The family version (src/familyMode.js, Dec 30): no player names in any swap window, and a safety line in the first one.
+  const family = () => !!(GB.Family && GB.Family.on());
+  const themOf = who => (!family() && who && who.name) || 'the other player';
+  const startWords = name => { const w = WORDS.start(name); return family() ? Object.assign({}, w, { body: `${w.body} ${GB.Family.WORDS.swapSafety}` }) : w; };
+
   /** The card's picture for the windows: the game's own file when it has one (cardGifts.js picks it the same way), else the engine's. */
   const pictureOf = side => (GB.CardGifts && GB.CardGifts.pictureOf ? GB.CardGifts.pictureOf({ card: side.card, image: side.image }) : side.image) || null;
   const cardFor = side => ({ name: String(side.name || side.card), imageUrl: pictureOf(side), copy: WORDS.copyLine(side.copy) });
@@ -99,7 +104,7 @@
 
     /** Both cards shown; SWAP sends this phone's yes. Then waits for the other yes. Ends with the result window. */
     async function review(s) {
-      const them = (s.them && s.them.name) || 'the other player';
+      const them = themOf(s.them);
       const yes = await ui.swap(Object.assign(WORDS.review(them), { give: cardFor(s.you.gives), get: cardFor(s.them.gives) }));
       if (!yes) { try { await request('POST', `/v1/swaps/${encodeURIComponent(s.id)}/cancel`); } catch (e) { /* ends by itself */ } return ui.show(WORDS.errors.swap_cancelled); }
       let now = (await request('POST', `/v1/swaps/${encodeURIComponent(s.id)}/confirm`, { terms: s.termsHash })).swap;
@@ -136,7 +141,7 @@
         try { copy = await copyToGive(card); }
         catch (e) { if (offline && e && e.status === 0) return await offline.start({ card, name }); throw e; }
         if (!copy) return ui.show(WORDS.phoneOnly(name));
-        const pick = await ui.confirm(WORDS.start(name));
+        const pick = await ui.confirm(startWords(name));
         const give = { card, copy: copy.copy };
         if (pick === altPicked) await answer(give);
         else if (pick) await offer(give);
@@ -147,5 +152,5 @@
     return { start, available, readCopies, cachedCopies };
   }
 
-  GB.CardSwaps = { create, WORDS, FEATURE };
+  GB.CardSwaps = { create, WORDS, FEATURE, themOf, startWords };
 })(globalThis.GBlinko = globalThis.GBlinko || {});

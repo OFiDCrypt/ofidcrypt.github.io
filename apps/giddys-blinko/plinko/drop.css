@@ -1,0 +1,21 @@
+/* GIDDY DROP (Dec 30, the family version's bonus round): full screen, the game's dark Liquidity look. */
+:root { --bg: #0b0616; --panel: #1a0f2e; --line: rgba(190, 160, 255, 0.25); --ink: #f4f0ff; --mut: #cfc3ee; --gold: #ffd34d; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* the end panel and Play again keep their own display otherwise */
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; -webkit-tap-highlight-color: transparent;
+  font: 15px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.dr-board { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; outline: none; opacity: 0; transition: opacity .35s ease; }
+.dr-board.dr-ready { opacity: 1; }
+/* the end panel, like the bonus round's own card (src/plinkoBonus.js .gb-pkb-card) */
+.dr-end { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 4, 18, 0.72);
+  opacity: 0; transition: opacity .3s ease; padding: 16px; }
+.dr-end.dr-in { opacity: 1; }
+.dr-card { width: min(88vw, 340px); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px 20px 14px; text-align: center; }
+.dr-card h2 { margin: 0 0 8px; font-size: 22px; color: var(--gold); letter-spacing: .5px; }
+.dr-card p { margin: 0 0 18px; font-size: 14px; line-height: 1.4; color: var(--mut); }
+.dr-primary { display: block; width: 100%; min-height: 48px; border: 0; border-radius: 12px; padding: 12px; font: 700 16px Inter, system-ui, sans-serif;
+  color: #1a0f2e; background: var(--gold); cursor: pointer; }
+/* the small link under the big Continue button: its own line, a finger's height, a clear gap above it (Madden: careful with small buttons under large) */
+.dr-link { display: block; margin: 10px auto 0; min-height: 40px; min-width: 120px; background: none; border: 0; color: var(--mut);
+  font: 13px Inter, system-ui, sans-serif; text-decoration: underline; cursor: pointer; padding: 8px 12px; }

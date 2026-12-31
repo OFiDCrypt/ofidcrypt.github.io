@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Giddy Drop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0616">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
+<link rel="stylesheet" href="drop.css">
+</head>
+<body>
+<!--
+  GIDDY DROP (Dec 30): the family version's bonus round in place of Plinko (Google Play's Families policy: no real or simulated gambling).
+  A timing game, not a chance game: a basket glides along the bottom, the player taps to drop the ball straight down, and a ball that
+  lands in the basket is a catch. Three balls. Nothing is won, lost or counted: no points, coins or cards, no odds, no prize cups.
+  Opened by the game (src/plinkoBonus.js) in a full-screen frame; js/drop.js draws it. Works on its own too (open this page).
+-->
+<canvas id="board" class="dr-board" aria-label="Giddy Drop: tap to drop the ball into the moving basket"></canvas>
+<div id="end" class="dr-end" hidden>
+  <div class="dr-card" role="dialog" aria-modal="true" aria-labelledby="end-title">
+    <h2 id="end-title"></h2>
+    <p id="end-body"></p>
+    <button type="button" class="dr-primary" id="continue">Continue</button>
+    <button type="button" class="dr-link" id="again">Play again</button>
+  </div>
+</div>
+<script src="js/drop.js"></script>
+</body>
+</html>

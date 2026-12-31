@@ -403,6 +403,8 @@
         const testPage = typeof location !== 'undefined' && /\.pages\.dev$/.test(location.hostname || '');
         if (testPage && profile.playerId && !profile.guest) buttons.push({ name: 'player-id', label: `PLAYER ID \u2026${String(profile.playerId).slice(-4)}  (TAP TO COPY)`, on: false });
         if (profile.canShareRank) buttons.push({ name: 'share-rank', label: 'SHARE MY RANK', on: false });   // the host draws the picture and opens the share sheet
+        // DELETE SOME DATA (src/dataChoices.js, Dec 30) sits just above DELETE ACCOUNT, with its line under it
+        if (profile.canDelete && profile.canDeleteSome) buttons.push({ name: 'data-choices', label: 'DELETE SOME DATA', on: false, under: 'Delete one thing, like your name or email sign-in, and keep your account.' });
         if (profile.canDelete) buttons.push({ name: 'delete-account', label: 'DELETE ACCOUNT', on: false });
         buttons.forEach((b, i) => {
           if (i) at += u(8);

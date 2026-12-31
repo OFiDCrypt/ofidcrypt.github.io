@@ -161,7 +161,7 @@
         }
         let picked = null;
         if (spec.list) {   // Dec 30 nearby card swaps (src/offlineSwaps.js): the phones found nearby, one full-width row each; tapping one answers its id
-          const box = card.appendChild(style(doc.createElement('div'), { display: 'flex', flexDirection: 'column', gap: '8px', margin: '0 0 14px', maxHeight: '36vh', overflowY: 'auto' }));
+          const box = card.appendChild(style(doc.createElement('div'), { display: 'flex', flexDirection: 'column', gap: '8px', margin: '0 0 14px', maxHeight: spec.maxHeight || '36vh', overflowY: 'auto' }));
           const draw = items => {
             box.textContent = '';
             if (!items.length) {   // nobody yet: the waiting line
@@ -175,7 +175,7 @@
               b.type = 'button'; b.textContent = it.label;
               b.addEventListener('click', e => { e.stopPropagation(); picked = it.id; done(true); });
             });
-            const n = items.length; setTimeout(() => { live.textContent = n === 1 ? '1 phone found' : `${n} phones found`; }, 0);   // screen readers hear it (live is made further down)
+            const n = items.length; setTimeout(() => { live.textContent = spec.liveText ? spec.liveText(n) : n === 1 ? '1 phone found' : `${n} phones found`; }, 0);   // screen readers hear it (live is made further down)
           };
           draw(spec.items || []);
           if (spec.handle) spec.handle.update = draw;
@@ -315,9 +315,9 @@
       },
       /** Nearby card swaps: a list of phones found, kept up to date: -> { chosen: Promise<id | null on CANCEL>, update(items), close() }.
        *  items: [{ id, label }]; `empty` is the line shown while the list is empty. */
-      pick: ({ title, body, empty, items, cancel }) => {
+      pick: ({ title, body, empty, items, cancel, maxHeight, liveText }) => {   // maxHeight, liveText: a list of choices (src/dataChoices.js) rather than phones
         const handle = { close() {}, update() {} };
-        const chosen = open({ title, body, empty, items: items || [], list: true, handle, buttons: [{ label: cancel || 'CANCEL', ok: false }] }).then(r => (r.ok ? r.value : null));
+        const chosen = open({ title, body, empty, items: items || [], list: true, handle, maxHeight, liveText, buttons: [{ label: cancel || 'CANCEL', ok: false }] }).then(r => (r.ok ? r.value : null));
         return { chosen, update: list => handle.update(list), close: () => handle.close() };
       },
       show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
@@ -528,8 +528,10 @@
       return out;
     }
 
+    const familyOn = () => !!(GB.Family && GB.Family.on());   // the family version (src/familyMode.js)
     function apply(m) {
       if (!m || !m.profile) return;
+      if (GB.Family) m = GB.Family.strip(m);   // the family version (src/familyMode.js): no wallet or NFT parts, ever
       if (state.choice) Object.assign(m, state.choice);   // a pick the engine has not saved yet still wins
       me = m;
       const p = m.profile, g = m.games && m.games.blinko;
@@ -539,6 +541,7 @@
       // "Player1234" is never shown, and the drawer offers PICK A PLAYER NAME
       const unnamed = isUnnamed(p);
       const profile = { id: p.id, name: guest ? 'Guest' : unnamed ? 'No name yet' : p.name, guest, unnamed, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true, canShare: true, onLeaderboards: p.onLeaderboards === true };
+      profile.canDeleteSome = !!GB.DataChoices;   // DELETE SOME DATA in the Account drawer (src/dataChoices.js)
       profile.canSave = !!accountsUrl && !hasAccountSignIn(m);   // SAVE YOUR PROGRESS in the Account drawer: no email on this account yet
       profile.emailSignedIn = !!accountsUrl && hasAccountSignIn(m);   // the email is already on this account: the drawer shows SIGNED IN, greyed out
       if (capNote) profile.note = capNote;
@@ -589,6 +592,8 @@
     // hold: the game sleeps while the full-screen reveal covers it, so the phone draws one thing at a time (Dec 29, Android breakup)
     const holdGame = { pause: () => { if (game && game.pause) game.pause(); }, resume: () => { if (game && game.resume) game.resume(); } };
     const gifts = GB.CardGifts ? GB.CardGifts.create({ request, ui, whenHome, apply: m => apply(m), hold: holdGame }) : null;
+    // DELETE SOME DATA in the Account drawer (src/dataChoices.js, Dec 30): one part at a time, the account stays
+    const dataChoices = GB.DataChoices ? GB.DataChoices.create({ request, ui, apply: m => apply(m), profile: () => shown, chatReset: () => { if (GB.ChatScreen && GB.ChatScreen.clearAll) GB.ChatScreen.clearAll(); } }) : null;
     // Card swaps (src/cardSwaps.js, Dec 29): SWAP under a card in the viewer; only with the card-swaps feature on (GB.GameFeatures).
     // Step 2 (offline, src/offlineSwaps.js): this phone's key (src/swapKeys.js), registered while online; QR codes between the phones with no
     // signal; the agreements wait on the phone and go to the engine when signal comes back (swapsWarm below runs on sign-in and on coming online).
@@ -1103,9 +1108,11 @@
         if (data.provider === 'email' && accountsUrl) { emailSignIn(); return true; }
       } else if (name === 'link-code') { if (links) links.sheet(); else showLinkCode(); return true; }
       else if (name === 'delete-account') { deleteAccount(); return true; }
+      else if (name === 'data-choices' && dataChoices) { if (signedIn()) dataChoices.open(); return true; }
       else if (name === 'clear-phone') { clearPhone(); return true; }
       else if (name === 'save-progress' && accountsUrl) { emailSignIn(); return true; }
       else if (name === 'pick-name') { pickName(); return true; }
+      else if (/^(link-wallet|unlink-wallet|award-wallet|award-return|original-help)$/.test(name) && familyOn()) return true;   // never in the family version
       else if (name === 'link-wallet') { linkWallet(); return true; }
       else if (name === 'unlink-wallet') { unlinkWallet(); return true; }
       else if (name === 'award-wallet') { setAwardWallet(); return true; }
@@ -1393,7 +1400,7 @@
         if (!ok && shown) { offline = true; pushProfile(); tellIfPracticeOnly(); }
         if (ok && client === 'web' && GB.WalletDeeplink && backing && globalThis.location && GB.WalletDeeplink.returning(backing, globalThis.location)) whenHome(() => resumeDeeplink());   // back from the wallet app
         else if (client === 'web' && GB.WalletDeeplink && backing && globalThis.location && GB.WalletDeeplink.stray(backing, globalThis.location)) whenHome(() => strayDeeplink());   // back, but in another browser
-        if (inApp() && GB.WalletDeeplink && backing) {   // the store apps: the wallet app came back through the game's app link (native/app-links.js)
+        if (inApp() && GB.WalletDeeplink && backing && !familyOn()) {   // the store apps (never the family version: it has no wallets): the wallet app came back through the game's app link (native/app-links.js)
           const take = url => { if (url && GB.WalletDeeplink.returning(backing, walletLoc(url))) whenHome(() => resumeDeeplink(url)); };
           const links = globalThis.BlinkoAppLinks;
           if (links && typeof links.takeWalletAnswer === 'function') take(links.takeWalletAnswer());

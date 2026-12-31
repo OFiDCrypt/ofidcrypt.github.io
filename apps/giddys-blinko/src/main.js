@@ -12,6 +12,8 @@
   // The admin panel's game switches (src/gameFeatures.js) and the counted Plinko round (src/plinkoBonus.js) both ask the engine through its api.
   if (engine && GBlinko.GameFeatures) GBlinko.GameFeatures.use(engine.api);
   if (engine && GBlinko.PlinkoBonus) GBlinko.PlinkoBonus.useEngine(engine.api);
+  // Crash reports and usage counts to our own points engine (src/appReports.js): the store apps only (options.client android or ios).
+  if (engine && GBlinko.AppReports) GBlinko.AppReports.use(engine.api, { client: options.client, element: document.getElementById('game') });
 
   // Offline play: keep the game on the phone (sw.js). Only on the standalone page over http(s); a host app that embeds the game does its own thing.
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
