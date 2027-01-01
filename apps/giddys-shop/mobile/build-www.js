@@ -51,9 +51,12 @@ const PAGES = ['shop.html']
 const FOLDERS = ['liquidity', 'brands/ofidcrypt', 'stores/giddys', 'assets/js', 'assets/css', 'assets/webfonts', 'assets/icons']
   .concat(features.testShop ? ['stores/giddys-test'] : []);
 const LEAVE_OUT = features.wallet ? [] : ['assets/js/wallet/sign-in'];   // the Privy sign-in bundle
+// The opening video's files (native/intro-video.js): a dark and a light version, each with its first frame as a still that shows
+// at once while the video loads. Both ship, so the light one is ready when the app gets a light look.
+const INTRO_MEDIA = ['dark', 'light'].flatMap((t) => [`media/giddys-shop-intro-${t}.mp4`, `media/giddys-shop-intro-${t}.webp`]);
 const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'blinko-handoff.js', 'blinko-handoff.css', 'sign-in-return.js', 'card-tab.js', 'points.js', 'points.css', 'page-end.js'].concat(features.sidePanel ? ['app-panel.js'] : []).concat(features.dailyWheel ? ['daily-wheel.js'] : [])
-  .concat(features.introVideo ? ['intro-video.js', 'media/giddys-shop-intro.mp4'] : [])
-  .concat(features.bell ? ['notices-app.js'] : []);   // what the bell lists (liquidity/notify/)   // the intro video when the app opens
+  .concat(features.introVideo ? ['intro-video.js'].concat(INTRO_MEDIA) : [])   // the opening video when the app opens
+  .concat(features.bell ? ['notices-app.js'] : []);   // what the bell lists (liquidity/notify/)
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
