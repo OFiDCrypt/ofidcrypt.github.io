@@ -1,0 +1,39 @@
+# Before and after pictures of three Blinko family fixes (Jan 1 2027) at 412 px: the crane on the home screen, MY EMAIL SIGN-IN's
+# windows and the delete page. Side branch family-fixes-2-shots only: "before" is redesign, "after" is this branch. Pushes the pictures
+# to family-fixes-2-pics. Nothing here builds or publishes the site or the app.
+name: Blinko family fixes pictures
+on:
+  push:
+    branches: [family-fixes-2-shots]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Before (redesign) and after (this branch)
+        run: |
+          git worktree add -q /tmp/before origin/redesign
+          (cd /tmp/before/apps/giddys-blinko && python3 -m http.server 8136 >/tmp/before.log 2>&1 &)
+          (cd apps/giddys-blinko && python3 -m http.server 8137 >/tmp/after.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node apps/giddys-blinko/tests/shots/family-fixes.js http://localhost:8136 http://localhost:8137 /tmp/shots | tee /tmp/r.txt
+      - name: Push the pictures to family-fixes-2-pics
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b family-fixes-2-pics && cp /tmp/r.txt result.txt
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" family-fixes-2-pics
