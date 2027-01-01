@@ -1,0 +1,4 @@
+real record {"events":["canplaythrough@771","play@771","playing@779","reveal:burst@1280","gone@2236"],"ended":"burst","tiles":{"cols":12,"rows":26}} shots 
+ok real: the squares started during the burst and revealed the shop
+pics record {"events":["canplaythrough@176","play@176","playing@180","reveal:burst@687","gone@1654"],"ended":"burst","tiles":{"cols":12,"rows":26}} shots 1-bag-still@612 2-squares-leaving@1524 8-shop@4336
+ok pics: the squares started during the burst and revealed the shop
