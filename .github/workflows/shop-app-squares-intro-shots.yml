@@ -1,0 +1,55 @@
+# The shop app's intro video on an Android emulator (Madden, Dec 29). Pictures-only branch shop-app-squares-intro-shots: never merge.
+# Frames go to branch shop-app-squares-intro-shots-<commit>-android. Nothing is built for a store or published.
+name: Shop app squares opening frames
+on:
+  push:
+    branches: [shop-app-squares-intro-shots]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  android:
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [intro]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: The app as it is now, for comparison
+        if: matrix.copy == 'before'
+        run: git fetch -q --depth=1 origin giddys-shop-app && git checkout -q FETCH_HEAD -- apps/giddys-shop/mobile/native apps/giddys-shop/mobile/build-www.js apps/giddys-shop/mobile/tests/app.test.js && rm -rf apps/giddys-shop/mobile/native/media apps/giddys-shop/mobile/native/intro-video.js && git status --short | head
+      - name: Build the website
+        run: npm ci --no-audit --no-fund && npm run build
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: gradle }
+      - name: Debug APK of this branch
+        working-directory: apps/giddys-shop/mobile
+        run: |
+          npm ci --no-audit --no-fund && (npm test 2>&1 | tail -8 || true) && npm run sync:android
+          cd android && ./gradlew assembleDebug --no-daemon -q
+      - name: Enable KVM, ffmpeg
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Film the intro on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash apps/giddys-shop/mobile/tests/shots/android-intro.sh apps/giddys-shop/mobile/android/app/build/outputs/apk/debug/app-debug.apk /tmp/android
+      - name: Push the frames
+        if: always()
+        run: |
+          B="shop-app-squares-intro-shots-${GITHUB_SHA::7}-${{ matrix.copy }}"
+          mkdir -p /tmp/android && cd /tmp/android
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Android frames for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
