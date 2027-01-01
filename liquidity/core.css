@@ -223,7 +223,6 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .band { background: var(--surface-strong); border-block: 1px solid var(--line); }
 .band .wrap { display: grid; gap: 24px; align-items: center; }
 .band-art { border-radius: 22px; overflow: hidden; border: 1px solid var(--line); }
-.band .logo { width: 120px; justify-self: start; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
 .chip {
   display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; min-height: 44px;
