@@ -296,7 +296,7 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 @media (min-width: 900px) { .play-bar { display: none; } }
 
 /* What people said (index.html #said): quote cards, then one dashed card of imagined lines.
-   The imagined card carries no names, faces or ratings and wears an "Imagined, for fun" badge, so it never reads as a review. */
+   The imagined card carries no names, faces or ratings, and its heading says "probably say", so it never reads as a review. */
 .said { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .said { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .quote { margin: 0; gap: 16px; }
@@ -307,12 +307,14 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .quote figcaption img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
 .quote .who { display: grid; line-height: 1.35; }
 .quote .who span { color: var(--ink-muted); font-size: 14px; }
-.imagined { grid-column: 1 / -1; border-style: dashed; background: transparent; }
-.imagined-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.imagined-head .badge { color: var(--ink-muted); }
-.imagined-lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.imagined { grid-column: 1 / -1; border-style: dashed; background: transparent; gap: 14px; }
+.imagined-lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
 @media (min-width: 640px) { .imagined-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.imagined-lines li { color: var(--ink-soft); font-style: italic; padding: 10px 14px; border-radius: 12px; background: var(--surface); }
+.imagined-lines li {
+  position: relative; padding: 30px 18px 16px; border-radius: 14px; background: var(--surface);
+  color: var(--ink); font-size: clamp(18px, 2.6vw, 21px); font-style: italic; line-height: 1.45;
+}
+.imagined-lines li::before { content: "\201C"; position: absolute; top: 2px; left: 14px; font-size: 44px; line-height: 1; font-style: normal; color: var(--accent); }
 
 /* About and footer */
 .about { display: grid; gap: 14px; }
