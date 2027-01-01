@@ -223,13 +223,8 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .band { background: var(--surface-strong); border-block: 1px solid var(--line); }
 .band .wrap { display: grid; gap: 24px; align-items: center; }
 .band-art { border-radius: 22px; overflow: hidden; border: 1px solid var(--line); }
-.chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.chip {
-  display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; min-height: 44px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-chip); color: var(--ink); text-decoration: none; font-weight: 600;
-}
-.chip img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
 @media (min-width: 900px) { .band .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.band .wrap > .grid { grid-column: 1 / -1; }   /* a row of cards under the band's two columns (OFiDCrypt home, Giddy's) */
 .band.single .wrap { display: block; }
 
 /* Tokens */
