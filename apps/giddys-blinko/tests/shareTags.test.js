@@ -1,6 +1,6 @@
 'use strict';
 // The game page's home address and share tags: every copy (www.ofidcrypt.com/apps/giddys-blinko/, the Claude copy) names blinko.giddys.ca, never
-// GiddysBlinko.com (it only redirects, and share previews don't follow redirects reliably).
+// the old GiddysBlinko.com address (cancelled Dec 31, 2026).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

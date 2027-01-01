@@ -93,8 +93,8 @@ Status on Dec 19, 2026:
 | www.giddys.ca | Same zone as giddys.ca | 301 to giddys.ca | Going live |
 | blinko.giddys.ca | Pages custom domain verified, certificate pending (reported) | `apps/giddys-blinko/`, the game | Going live |
 | shop.giddys.ca | Pages custom domain verified, certificate pending (reported) | `shop.html`, Giddy's Shop | Going live |
-| giddysblinko.com | Opens the new Blinko game (the game's `INTEGRATION.md` says so); how it is pointed is *unchecked*, likely GoDaddy | Not moved; replaced by blinko.giddys.ca | Ending Jan 5, 2027 (auto-renew off) |
-| giddysblinko.ca | Same as giddysblinko.com | Not moved; replaced by blinko.giddys.ca | Ending Jan 5, 2027 (auto-renew off) |
+| giddysblinko.com | Opens the new Blinko game (the game's `INTEGRATION.md` says so); how it is pointed is *unchecked*, likely GoDaddy | Not moved; replaced by blinko.giddys.ca | Cancelled by Madden Dec 31, 2026 (GoDaddy); no records left on our side |
+| giddysblinko.ca | Same as giddysblinko.com | Not moved; replaced by blinko.giddys.ca | Cancelled by Madden Dec 31, 2026 (GoDaddy); no records left on our side |
 | giddysblinko.app | The old Unity game (as stated by Madden) | No change planned | Renews Jan 5, 2027 |
 | expb.ca, expb.fun | *Unchecked* | A section of the combined tokens page on giddys.ca (`tokens-page` branch) | Waiting |
 | giddydollar.com, giddydollar.ca | *Unchecked* | A section of the tokens page on giddys.ca | Waiting |
@@ -140,8 +140,8 @@ From Madden's account on Dec 19, 2026, as relayed from the main chat.
 
 | Domain | Renewal | Use |
 | --- | --- | --- |
-| giddysblinko.com | Auto-renew off, ends Jan 5, 2027 | Old Blinko address |
-| giddysblinko.ca | Auto-renew off, ends Jan 5, 2027 | Old Blinko address |
+| giddysblinko.com | Cancelled Dec 31, 2026 | Old Blinko address |
+| giddysblinko.ca | Cancelled Dec 31, 2026 | Old Blinko address |
 | giddysblinko.app | Renews Jan 5, 2027 | Old Unity Blinko site |
 | expb.ca | Feb 8, 2027 | Tokens page (planned) |
 | expb.fun | May 9, 2027 | Tokens page (planned) |
