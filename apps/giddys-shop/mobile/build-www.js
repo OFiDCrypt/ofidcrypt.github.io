@@ -190,9 +190,13 @@ const addAppTags = (html, name) => {
   if (!head) throw new Error(`${name} has no <head>: update mobile/build-www.js`);
   // A style sheet the page already links (points.html: loading.css; wallet.html: demo-tab.css) isn't linked twice
   const tags = APP_TAGS.filter((t) => { const m = t.match(/^<link rel="stylesheet" href="([^"]+)">$/); return !m || !html.includes(m[1]); });
-  // The intro video (native/intro-video.js) on the shop page only, the app's first page: right after platform.js, which it reads,
-  // so its layer is up before the page's first frame.
-  if (name === 'shop.html' && features.introVideo) tags.splice(tags.indexOf('<script src="/native/platform.js"></script>') + 1, 0, '<script src="/native/intro-video.js"></script>');
+  // The opening (native/intro-video.js) on the shop page only, the app's first page. It goes right after the page's viewport tag,
+  // so its layer is sized to the phone from its first frame (before that tag the browser lays pages out 980 px wide), and after
+  // platform.js, which it reads. A page without a viewport tag gets it right after platform.js.
+  const INTRO_TAG = '<script src="/native/intro-video.js"></script>';
+  const viewport = html.match(/<meta name="viewport"[^>]*>/i);
+  if (name === 'shop.html' && features.introVideo && viewport) html = html.replace(viewport[0], `${viewport[0]}\n  ${INTRO_TAG}`);
+  else if (name === 'shop.html' && features.introVideo) tags.splice(tags.indexOf('<script src="/native/platform.js"></script>') + 1, 0, INTRO_TAG);
   html = html.replace(head[0], `${head[0]}\n  ${tags.join('\n  ')}`);
   const late = [];
   html = after(html, /<header class="header"[\s\S]*?<\/header>/, AFTER_HEADER, late);
