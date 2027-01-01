@@ -12,10 +12,11 @@
   const GB = globalThis.GBlinko, KIT = globalThis.BlinkoBuilderKit, RULES = globalThis.BlinkoBuilderRules;
   const CFG = GB.CONFIG, W = CFG.width, H = CFG.height;
   const $ = id => document.getElementById(id);
-  // the loading screen (index.html) fades out as the builder fades in, the shared crossover time (LiquidityLoading.TIMING.swapMs)
-  const wait = $('loading');
-  if (wait) { wait.classList.add('bl-gone'); setTimeout(() => wait.remove(), 260); }
-  if (CFG.builder && CFG.builder.enabled === false) { $('off').hidden = false; return; }
+  // The loading screen (index.html, js/loading.js) stays over the page until the board's first frame is drawn (frame() below), then fills its
+  // bar and fades out as the builder shows under it. Until Jan 1 it was lifted here, before anything was drawn.
+  const LOADING = globalThis.BlinkoBuilderLoading;
+  const lift = () => { if (LOADING) LOADING.done(); else { const w = $('loading'); if (w) w.remove(); } };
+  if (CFG.builder && CFG.builder.enabled === false) { lift(); $('off').hidden = false; return; }
   $('app').hidden = false;
 
   const STORE = 'blinko-builder-levels', DRAFT = 'blinko-builder-draft';
@@ -143,7 +144,7 @@
 
   function frame(now) {
     draw(now || 0);
-    if (!canvas.classList.contains('bl-ready')) canvas.classList.add('bl-ready');
+    if (!canvas.classList.contains('bl-ready')) { canvas.classList.add('bl-ready'); lift(); }   // first frame: the builder is ready
     requestAnimationFrame(frame);
   }
 

@@ -122,6 +122,29 @@ test('147: the builder page shows a loading screen from the first paint, loads t
   const loader = fs.readFileSync(path.join(root, 'builder/js/loader.js'), 'utf8');
   assert.match(loader, /Promise\.all\(list\.map\(load\)\)/, 'every file asked for at once');
   assert.doesNotMatch(loader, /reduce\(\(p, src\) => p\.then/, 'no more one file after another');
+  // Jan 1: the fade-out moved from js/app.js into js/loading.js, called once the board's first frame is drawn (test below)
+});
+
+test('Jan 1: the loading screen is a splash with the pink LQ mark, BLINKO BUILDER and a progress bar, lifted after the first frame', () => {
+  const root = path.join(__dirname, '..');
+  const page = fs.readFileSync(path.join(root, 'builder/index.html'), 'utf8');
+  const splash = page.slice(page.indexOf('id="loading"'), page.indexOf('id="app"'));
+  assert.match(splash, /BLINKO<\/div>\s*<div class="bl-splash-sub">BUILDER/, 'the words Blinko builder');
+  assert.match(splash, />LQ<\/text>/, 'the Liquidity LQ mark');
+  assert.match(splash, /role="progressbar"[^>]*aria-valuenow="0"/, 'a progress bar screen readers can follow');
+  assert.ok(page.indexOf('<script src="js/loading.js') > 0 && page.indexOf('<script src="js/loading.js') < page.indexOf('<script src="js/loader.js'), 'the bar API loads before the game files');
+  const loading = fs.readFileSync(path.join(root, 'builder/js/loading.js'), 'utf8');
+  assert.match(loading, /classList\.add\('bl-gone'\)/, 'it fades out');
+  const loader = fs.readFileSync(path.join(root, 'builder/js/loader.js'), 'utf8');
+  assert.match(loader, /LOADING\.progress\(ran, total\)/, 'each game file moves the bar');
   const app = fs.readFileSync(path.join(root, 'builder/js/app.js'), 'utf8');
-  assert.match(app, /wait\.classList\.add\('bl-gone'\)/, 'the loading screen fades out when the builder is ready');
+  assert.match(app, /canvas\.classList\.add\('bl-ready'\); lift\(\);/, 'lifted once the board is drawn, not before');
+});
+
+test('Jan 1: on phones the builder is one column that fits the screen (it opened about 1,470 px wide)', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'builder/builder.css'), 'utf8');
+  assert.match(css, /@media \(max-width:820px\)\{\.bl-main\{grid-template-columns:minmax\(0,1fr\)\}\}/, 'the phone column may shrink');
+  assert.match(css, /\.bl-main>\*\{min-width:0\}/, 'its cards never grow past it');
+  assert.match(page0(), /name="viewport" content="width=device-width/, 'the page asks for the phone width');
+  function page0() { return fs.readFileSync(path.join(__dirname, '..', 'builder/index.html'), 'utf8'); }
 });
