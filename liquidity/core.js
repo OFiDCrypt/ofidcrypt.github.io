@@ -352,8 +352,20 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
   });
 }
 
-// The Daily Wheel pop-up (liquidity/wheel/daily-site.js) is no longer loaded: the bell below replaces it on the website
-// (Madden, Dec 30: "Bell on the website", then "Do both"). To bring the pop-up back, restore its loader block from git history.
+// The Daily Wheel slide-out (liquidity/wheel/daily-site.js), back beside the bell (Madden, Dec 31: "The 24 hour notification for
+// daily wheel should slide out automatically with a checkbox for do not remind me"). Off Dec 30 to Dec 31 in favour of the bell alone.
+// For a browser signed in with an email, on every page but giddys.ca/wheel (the wheel is already on screen there). It opens at
+// most once per wheel day, only at a safe moment, and never when the account ticked "Don't remind me" (liquidity/wheel/daily-remind.js);
+// the bell keeps listing the spin either way. Remove: delete this block.
+window.LiquidityWhenSignedIn(() => {
+  if (/^\/wheel(\.html)?\/?$/.test(location.pathname)) return;
+  if (!document.querySelector('script[src*="liquidity/wheel/daily-site.js"]')) {
+    const s = document.createElement("script");
+    s.src = "/liquidity/wheel/daily-site.js?v=2026-12-31a";
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+});
 
 // The bell (liquidity/notify/site-bell.js; Madden, Dec 30: "Bell on the website"): for a browser signed in with an email, on every
 // page. A guest's page loads nothing more. Signed in: section 6 (the one check, Dec 30).

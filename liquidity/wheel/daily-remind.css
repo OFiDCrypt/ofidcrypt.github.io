@@ -1,0 +1,11 @@
+/* The daily spin sheet's "Don't remind me" box (liquidity/wheel/daily-remind.js), in the Giddy's Shop app's sheet and the website's.
+   Spacing (Madden, Dec 29: "be careful with small buttons under large and margins"): it sits under the sheet's quiet close
+   choice, centred, smaller than it, with its own 44 px tap height and 6 px of room above, so it never crowds the big Spin button.
+   Colours come from the page's own variables, so it follows each app look. */
+.lq-remind { justify-self: center; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px;
+  min-height: 44px; margin-top: 6px; padding: 0 8px; color: var(--ink-soft); font-size: 14px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+.lq-remind input { width: 20px; height: 20px; margin: 0; accent-color: var(--brand); cursor: pointer; }
+/* Shown once ticked: where to turn it back on, on its own line under the box */
+.lq-remind-hint { flex-basis: 100%; margin: 2px 0 6px; text-align: center; color: var(--ink-muted, var(--ink-soft)); font-size: 13px; }
+.lq-remind-hint[hidden] { display: none; }
