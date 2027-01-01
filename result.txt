@@ -1,0 +1,9 @@
+ok   320px before: {"left":16,"right":304,"bottom":538,"vw":320,"vh":760} | Scan their answer Point the camera at the code on the other player’s phone. This browser can’t scan codes. Ask them to tap COPY CODE and send it to you (AirDrop or Nearby Share work with no signal), then paste it here: C 
+ok   412px before: {"left":46,"right":366,"bottom":538,"vw":412,"vh":760} | Scan their answer Point the camera at the code on the other player’s phone. This browser can’t scan codes. Ask them to tap COPY CODE and send it to you (AirDrop or Nearby Share work with no signal), then paste it here: C 
+ok   320px after: {"left":16,"right":304,"bottom":632,"vw":320,"vh":760} | Scan their answer Point the camera at the code on the other player’s phone. Blinko uses the camera only to read this code. No picture is kept or sent. Or paste a code they sent you: CANCEL USE CODE 
+ok   412px after: {"left":46,"right":366,"bottom":644,"vw":412,"vh":760} | Scan their answer Point the camera at the code on the other player’s phone. Blinko uses the camera only to read this code. No picture is kept or sent. Or paste a code they sent you: CANCEL USE CODE 
+ok   320px after-reads: the camera read the code (GBSW1:eyJ0IjoiYSIsImlkIj...) 
+ok   412px after-reads: the camera read the code (GBSW1:eyJ0IjoiYSIsImlkIj...) 
+ok   320px after-camera-off: {"left":16,"right":304,"bottom":538,"vw":320,"vh":760} | Scan their answer Point the camera at the code on the other player’s phone. No camera was found. Ask them to tap COPY CODE and send it to you (AirDrop or Nearby Share work with no signal), then paste it here: CANCEL USE  
+ok   412px after-camera-off: {"left":46,"right":366,"bottom":530,"vw":412,"vh":760} | Scan their answer Point the camera at the code on the other player’s phone. No camera was found. Ask them to tap COPY CODE and send it to you (AirDrop or Nearby Share work with no signal), then paste it here: CANCEL USE  
+bad 0
