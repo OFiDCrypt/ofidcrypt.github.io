@@ -1,0 +1,27 @@
+01-01 06:36:14.913  3497  3850 D Capacitor: Handling local request: https://localhost/native/intro-video.js
+01-01 06:36:16.273  3497  3497 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:36:16.277  3497  3497 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:36:16.304  3497  3497 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:36:16.473  3497  3802 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro-dark.mp4
+01-01 06:36:16.501  3497  3497 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:36:16.506  3497  3497 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:36:16.515  3497  3497 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:36:16.536  3497  3497 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+01-01 06:36:16.727  3497  3805 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro-dark.webp
+01-01 06:36:16.749  3497  3497 I Capacitor/Console: File:  - Line 323 - Msg: {"installed":false}
+01-01 06:36:16.773  3497  3497 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+01-01 06:36:34.159  1061  1079 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsIntroPreferenceController
+01-01 06:36:35.882  1061  1079 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingTopIntroController
+01-01 06:36:36.296  1061  1079 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.users.MultiUserTopIntroPreferenceController
+01-01 06:36:46.601  5075  5144 D Capacitor: Handling local request: https://localhost/native/intro-video.js
+01-01 06:36:47.093  5075  5075 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:36:47.096  5075  5075 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:36:47.099  5075  5075 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:36:47.101  5075  5075 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:36:47.102  5075  5075 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:36:47.103  5075  5075 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:36:47.310  5075  5189 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro-dark.webp
+01-01 06:36:47.410  5075  5075 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+01-01 06:36:47.423  5075  5137 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro-dark.mp4
+01-01 06:36:47.588  5075  5075 I Capacitor/Console: File:  - Line 323 - Msg: {"installed":false}
+01-01 06:36:47.590  5075  5075 I Capacitor/Console: File:  - Line 323 - Msg: undefined

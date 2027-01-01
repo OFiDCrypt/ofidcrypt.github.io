@@ -1,0 +1,153 @@
+4203:01-01 06:36:16.403  3497  3887 E Capacitor/Plugin: Item with given key does not exist
+4204:01-01 06:36:16.403  3497  3887 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+4205:01-01 06:36:16.403  3497  3887 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+4206:01-01 06:36:16.403  3497  3887 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+4207:01-01 06:36:16.403  3497  3887 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+4208:01-01 06:36:16.403  3497  3887 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+4209:01-01 06:36:16.403  3497  3887 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+4210:01-01 06:36:16.403  3497  3887 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+4211:01-01 06:36:16.403  3497  3887 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+4212:01-01 06:36:16.403  3497  3887 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+4213:01-01 06:36:16.403  3497  3887 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+4214:01-01 06:36:16.403  3497  3887 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+4215:01-01 06:36:16.403  3497  3887 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+4216:01-01 06:36:16.403  3497  3887 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+4217-01-01 06:36:16.407  3497  3887 D Capacitor: Sending plugin error: {"save":false,"callbackId":"132734044","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+4218-01-01 06:36:16.416   338  4050 I resolv  : res_nmkquery: (QUERY, IN, A)
+4219-01-01 06:36:16.416   338  4050 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7f91e00eb250
+4220-01-01 06:36:16.416   338  4050 I resolv  : doQuery: rcode=0, ancount=8, return value=281
+4221-01-01 06:36:16.443  1429  3907 E IPCThreadState: binder thread pool (15 threads) starved for 592 ms
+4222-01-01 06:36:16.443  1476  3717 I SnapshotHandler: Unable to retrieve flag snapshot for com.google.android.gms.trustlet_onbody, using defaults.
+4223-01-01 06:36:16.443  1476  1476 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.people.contactssync.service.START pkg=com.google.android.gms }
+4224-01-01 06:36:16.444  1429  3029 W .gms.persistent: Long monitor contention with owner binder:1429_E (3907) at java.lang.Object cvep.g()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14) waiters=0 in java.lang.Object cvep.g() for 559ms
+4225-01-01 06:36:16.446  1429  3899 I WakefulBroadcastRcvr: Processing wakeful broadcast: BootOrGmsUpdated
+4226-01-01 06:36:16.454  1627  1627 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.devicelockcontroller.
+4227-01-01 06:36:16.455  1627  3318 I AiAiEcho: AppIndexer Package:[com.google.android.devicelockcontroller] UserProfile:[0] Enabled:[true].
+4228-01-01 06:36:16.455  1627  3318 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.devicelockcontroller], userId:[0], reason:[package is updated.].
+4229-01-01 06:36:16.456   524   553 E system_server: No package ID 7f found for resource ID 0x7f080107.
+4230-01-01 06:36:16.456   524   553 E system_server: No package ID 7f found for resource ID 0x7f150560.
+4231-01-01 06:36:16.461  1627  1627 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.contacts.
+4232-01-01 06:36:16.462  1476  1476 I NearbySharing: SharingTileService destroyed [CONTEXT service_id=194 ]
+4233-01-01 06:36:16.464   524   553 E AutofillManagerServiceImpl: Bad service name: com.google.android.gms/.autofill.service.AutofillService
+4234-01-01 06:36:16.464   524   553 D AutofillManagerServiceImpl: Reset component for user 0:com.google.android.gms/.autofill.service.AutofillService
+4235-01-01 06:36:16.464   524   553 D FieldClassificationStrategy: reset(): service is not bound. Do nothing.
+4236-01-01 06:36:16.465   524   553 I CredManSysServiceImpl: CredentialManagerServiceImpl constructed for: com.google.android.gms/.auth.api.credentials.credman.service.PasswordAndPasskeyService
+4237-01-01 06:36:16.465   524   553 I CredManSysServiceImpl: newServiceInfoLocked, mInfo null, com.google.android.gms/com.google.android.gms.auth.api.credentials.credman.service.PasswordAndPasskeyService
+4238-01-01 06:36:16.467  1429  1509 I NearbySharing: Broadcasting NearbySharing state change. [CONTEXT service_id=194 ]
+4239-01-01 06:36:16.468  1627  1627 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+4240-01-01 06:36:16.468   524   544 D AutofillUI: destroySaveUiUiThread(): already destroyed
+4241-01-01 06:36:16.469  1627  2628 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+4242-01-01 06:36:16.469  1627  2628 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+4243-01-01 06:36:16.470  1627  3398 I AiAiEcho: AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+4244-01-01 06:36:16.470  1627  3398 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+4245-01-01 06:36:16.473  3497  3802 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro-dark.mp4
+4246-01-01 06:36:16.475  1627  1627 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.googlesdksetup.
+--
+4289:01-01 06:36:16.536  3497  3497 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+4290-01-01 06:36:16.542  3497  3526 I ca.giddys.shop: Background concurrent copying GC freed 55255(3544KB) AllocSpace objects, 34(1412KB) LOS objects, 49% free, 3749KB/7499KB, paused 31us,10us total 225.090ms
+4291-01-01 06:36:16.544  1476  4064 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+4292-01-01 06:36:16.545  1476  4064 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+4293-01-01 06:36:16.545  1476  4064 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+4294-01-01 06:36:16.553  1060  1060 D MultiSimSettingController: onSubscriptionsChanged
+4295-01-01 06:36:16.554  1060  1060 D MultiSimSettingController: isReadyToReevaluate: subInfoInitialized=true, carrierConfigsLoaded=true
+4296-01-01 06:36:16.554  1060  1060 D MultiSimSettingController: updateDefaults
+4297-01-01 06:36:16.554  1060  1060 D MultiSimSettingController: isReadyToReevaluate: subInfoInitialized=true, carrierConfigsLoaded=true
+4298-01-01 06:36:16.561  1060  1060 D MultiSimSettingController: updateDefaultValues: change: 0
+4299-01-01 06:36:16.561  1060  1060 D MultiSimSettingController: isReadyToReevaluate: subInfoInitialized=true, carrierConfigsLoaded=true
+4300-01-01 06:36:16.563  1060  1060 I Telephony: TelecomAccountRegistry: onSubscriptionsChanged - update accounts
+4301-01-01 06:36:16.563  1060  1060 I Telephony: PstnIncomingCallNotifier: Unregistering: [0]
+4302-01-01 06:36:16.563  1060  1060 D Telephony: Unregistering: Handler (com.android.internal.telephony.GsmCdmaPhone) {9a83a2f}
+4303-01-01 06:36:16.564  1060  1060 I PhoneInterfaceManager: unregisterMmTelCapabilityCallback: 1 is inactive, ignoring unregister.
+4304-01-01 06:36:16.564  1060  1060 I PhoneInterfaceManager: unregisterImsRegistrationCallback: 1is inactive, ignoring unregister.
+4305-01-01 06:36:16.565  1060  1060 I Telephony: TelecomAccountRegistry: setupAccounts: Found 1 phones.  Attempting to register.
+4306-01-01 06:36:16.565  1060  1060 I Telephony: TelecomAccountRegistry: setupAccounts: Phone with subscription id 1
+4307-01-01 06:36:16.569  1429  1509 I NearbySharing: Screen is unlocked [CONTEXT service_id=194 ]
+4308-01-01 06:36:16.580  1060  1060 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+4309-01-01 06:36:16.580  1060  1060 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+4310-01-01 06:36:16.581  1060  1060 I Telephony: isRttCurrentlySupported -- regular acct, hasVoiceAvailability: false
+4311-01-01 06:36:16.581  1060  1060 I Telephony:  isRttSupported: false
+4312-01-01 06:36:16.581  1060  1060 I Telephony:  alwaysAllowWhileRoaming: false
+4313-01-01 06:36:16.581  1060  1060 I Telephony:  isRoaming: false
+4314-01-01 06:36:16.581  1060  1060 I Telephony:  isOnWfc: false
+4315-01-01 06:36:16.601  1429  1509 I NearbySharing: Stopping scanning because Bluetooth is disabled. [CONTEXT service_id=194 ]
+4316-01-01 06:36:16.604  1429  1509 I NearbySharing: Failed to stop scanning because we're not scanning. [CONTEXT service_id=194 ]
+4317-01-01 06:36:16.613  1429  1509 I NearbySharing: Can't stop advertising FastInitiation. Not advertising. [CONTEXT service_id=194 ]
+4318-01-01 06:36:16.616  1429  1509 I NearbySharing: Stopping Fast Init advertisement because Bluetooth is off. [CONTEXT service_id=194 ]
+4319-01-01 06:36:16.618  1429  1509 I NearbySharing: Stopping advertising because Bluetooth is disabled. [CONTEXT service_id=194 ]
+--
+16179:01-01 06:36:47.107  5075  5162 E Capacitor/Plugin: Item with given key does not exist
+16180:01-01 06:36:47.107  5075  5162 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+16181:01-01 06:36:47.107  5075  5162 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+16182:01-01 06:36:47.107  5075  5162 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+16183:01-01 06:36:47.107  5075  5162 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+16184:01-01 06:36:47.107  5075  5162 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+16185:01-01 06:36:47.107  5075  5162 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+16186:01-01 06:36:47.107  5075  5162 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+16187:01-01 06:36:47.107  5075  5162 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+16188:01-01 06:36:47.107  5075  5162 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+16189:01-01 06:36:47.107  5075  5162 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+16190:01-01 06:36:47.107  5075  5162 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+16191:01-01 06:36:47.107  5075  5162 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+16192:01-01 06:36:47.107  5075  5162 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+16193-01-01 06:36:47.108  5075  5162 D Capacitor: Sending plugin error: {"save":false,"callbackId":"64451139","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+16194-01-01 06:36:47.121  1429  3832 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+16195-01-01 06:36:47.121  1429  3832 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+16196-01-01 06:36:47.122  1429  3832 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+16197-01-01 06:36:47.122   840   915 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+16198-01-01 06:36:47.131   840   915 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+16199-01-01 06:36:47.140  1476  4314 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+16200-01-01 06:36:47.140  1476  4314 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+16201-01-01 06:36:47.140  1476  4314 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+16202-01-01 06:36:47.152   840   840 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+16203-01-01 06:36:47.153  1627  1627 I AiAiEcho: AppFetcherImpl onPackageChanged com.android.carrierdefaultapp.
+16204-01-01 06:36:47.158  1627  2628 I AiAiEcho: AppIndexer Package:[com.android.carrierdefaultapp] UserProfile:[0] Enabled:[true].
+16205-01-01 06:36:47.158  1627  2628 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.android.carrierdefaultapp], userId:[0], reason:[package is updated.].
+16206-01-01 06:36:47.168  1429  1429 I rcs     : [RcsBindingManager] Checking if we should rebind to previous service. Attempt 0
+16207-01-01 06:36:47.181  1429  1429 I rcs     : [RcsBindingManager] No valid settings for binding.
+16208-01-01 06:36:47.182  1476  4971 I AlarmManager: setExactAndAllowWhileIdle [name: RemindersNSREFRESH_TIME_REMINDERS_ALARM type: 0 triggerAtMillis: 1798848000000]
+16209-01-01 06:36:47.207  1476  2064 I PeopleGalProvider: Gal directories started.
+16210-01-01 06:36:47.207  1476  2064 I PeopleGalProvider: Method 1 completed.
+16211-01-01 06:36:47.208  1476  2064 I PeopleGalProvider: Method 1 finished successfully.
+16212-01-01 06:36:47.217  1429  5029 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+16213-01-01 06:36:47.234  1429  5029 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+16214-01-01 06:36:47.235  1476  5255 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.geller.GellerCleanupService.GellerCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+16215-01-01 06:36:47.259  1429  3899 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+16216-01-01 06:36:47.285   842  1029 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+16217-01-01 06:36:47.287  5075  5136 D Capacitor: Handling local request: https://localhost/liquidity/header-tools.js
+16218-01-01 06:36:47.291  5075  5138 D Capacitor: Handling local request: https://localhost/liquidity/core.js?v=2026-12-27c
+16219-01-01 06:36:47.300  5075  5143 D Capacitor: Handling local request: https://localhost/native/page-end.js
+16220-01-01 06:36:47.301  5075  5144 D Capacitor: Handling local request: https://localhost/native/daily-wheel.js
+16221-01-01 06:36:47.301  5075  5189 D Capacitor: Handling local request: https://localhost/brands/ofidcrypt/media/giddys-logo.webp
+16222-01-01 06:36:47.301  5075  5137 D Capacitor: Handling local request: https://localhost/liquidity/demo-tab.js
+--
+16263:01-01 06:36:47.410  5075  5075 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+16264-01-01 06:36:47.410  1036  1685 D BtGatt.GattService: unregisterScanner() - scannerId=2
+16265-01-01 06:36:47.410  1036  1685 I bt_stack: [INFO:le_scanning_manager.cc(162)] Unregister in shim layer, scanner_id:2
+16266-01-01 06:36:47.413  1429  4708 I Nearby  : [MBleClient] M hardware scan: 1 clients, scanMode= LOW_LATENCY, filters size = 5 [CONTEXT service_id=49 ]
+16267-01-01 06:36:47.413  1429  4708 D BluetoothAdapter: isLeEnabled(): ON
+16268-01-01 06:36:47.416  1429  3899 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+16269-01-01 06:36:47.417  1476  5255 I SmartDevice: [CleanBufferedLogsService] Periodic task upload_buffered_logs_periodic scheduled!
+16270-01-01 06:36:47.421  1036  1685 D BtGatt.GattService: registerScanner() - UUID=9e150ce3-763b-4904-8d7e-8f29276137a5
+16271-01-01 06:36:47.423  5075  5137 D Capacitor: Handling local request: https://localhost/native/media/giddys-shop-intro-dark.mp4
+16272-01-01 06:36:47.424  5075  5136 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/links.js
+16273-01-01 06:36:47.426  1036  1685 I bt_stack: [INFO:le_scanning_manager.cc(155)] RegisterScanner in shim layer
+16274-01-01 06:36:47.427  1036  1282 D BtGatt.GattService: onScannerRegistered() - UUID=9e150ce3-763b-4904-8d7e-8f29276137a5, scannerId=2, status=0
+16275-01-01 06:36:47.427  1429  4032 D BluetoothLeScanner: onScannerRegistered() - status=0 scannerId=2 mScannerId=0
+16276-01-01 06:36:47.427  1036  1685 D BtGatt.GattService: start scan with filters
+16277-01-01 06:36:47.428  1036  1685 D BtGatt.GattService: enforcePrivilegedPermissionIfNeeded([BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=224, mManufacturerData=[0, 0, 0], mManufacturerDataMask=[0, 0, -1], mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000fef3-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000feaa-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000fea0-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=76, mManufacturerData=[2, 21], mManufacturerDataMask=[-1, -1], mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null]])
+16278-01-01 06:36:47.428  5075  5143 D Capacitor: Handling local request: https://localhost/liquidity/drawer.js
+16279-01-01 06:36:47.431  5075  5144 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/side-panel.js
+16280-01-01 06:36:47.438  5075  5138 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/pulse-box.js
+16281-01-01 06:36:47.439  5075  5189 D Capacitor: Handling local request: https://localhost/liquidity/side-panel/account-panel.js
+16282-01-01 06:36:47.441  1036  1685 D BtGatt.ScanManager: startScan()  [ScanClient scanModeApp 2 scanModeUsed 2 [appScanStats com.google.uid.shared:10131]]
+16283-01-01 06:36:47.443  1036  1685 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+16284-01-01 06:36:47.445  1036  1685 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+16285-01-01 06:36:47.446  1036  1318 D BtGatt.ScanManager: handling starting scan
+16286-01-01 06:36:47.446  1036  1318 I bt_stack: [INFO:le_scanning_manager.cc(268)] ScanFilterEnable in shim layer
+16287-01-01 06:36:47.447  1036  1282 D BtGatt.GattService: onScanFilterEnableDisabled() - clientIf=2, status=0, action=1
+16288-01-01 06:36:47.447  1036  1282 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+16289-01-01 06:36:47.447  1036  1318 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+16290-01-01 06:36:47.447  1036  1282 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+16291-01-01 06:36:47.447  1036  1282 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+16292-01-01 06:36:47.447  1036  1318 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+16293-01-01 06:36:47.447  1036  1318 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
