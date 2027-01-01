@@ -354,87 +354,134 @@ test('side panel: every page loads its tags after the link rules, and the Read l
   }
 });
 
-test('intro video: Android plays it on the shop page only, right after platform.js; Apple carries neither the script nor the video', () => {
+test('opening video: Android plays it on the shop page only, right after platform.js; Apple carries neither the script nor the videos', () => {
   const w = build('android');
-  assert.ok(has(w, 'native/intro-video.js') && has(w, 'native/media/giddys-shop-intro.mp4'));
+  const media = ['dark', 'light'].flatMap((t) => [`native/media/giddys-shop-intro-${t}.mp4`, `native/media/giddys-shop-intro-${t}.webp`]);
+  assert.ok(has(w, 'native/intro-video.js'));
+  media.forEach((m) => assert.ok(has(w, m), m));
+  assert.ok(!has(w, 'native/media/giddys-shop-intro.mp4'), 'the Dec 29 video is gone');
   const shop = fs.readFileSync(path.join(w, 'shop.html'), 'utf8');
   const at = shop.indexOf('/native/intro-video.js');
   assert.ok(at > shop.indexOf('/native/platform.js') && at < shop.indexOf('/native/secure-kv.js'), 'right after platform.js, in the head');
   ['points.html', 'blinko.html', 'wallet.html', 'redeem.html'].forEach((p) => assert.doesNotMatch(fs.readFileSync(path.join(w, p), 'utf8'), /intro-video/, p));
   const i = build('ios');
-  assert.ok(!has(i, 'native/intro-video.js') && !has(i, 'native/media/giddys-shop-intro.mp4'));
+  assert.ok(!has(i, 'native/intro-video.js'));
+  media.forEach((m) => assert.ok(!has(i, m), m));
   assert.doesNotMatch(fs.readFileSync(path.join(i, 'shop.html'), 'utf8'), /intro-video/);
 });
 
-test('intro video: the file stays light and phone-shaped (under 1.5 MB, 720 x 1560 H.264)', () => {
-  const file = path.join(MOBILE, 'native', 'media', 'giddys-shop-intro.mp4');
-  const bytes = fs.readFileSync(file);
-  assert.ok(bytes.length < 1.5 * 1048576, `${(bytes.length / 1048576).toFixed(2)} MB`);
-  assert.ok(bytes.includes(Buffer.from('avc1')), 'H.264, which every Android web view plays');
+test('opening video: the files stay light (each video under 700 KB, each still under 40 KB, H.264)', () => {
+  for (const t of ['dark', 'light']) {
+    const v = fs.readFileSync(path.join(MOBILE, 'native', 'media', `giddys-shop-intro-${t}.mp4`));
+    assert.ok(v.length < 700 * 1024, `${t}: ${Math.round(v.length / 1024)} KB`);
+    assert.ok(v.includes(Buffer.from('avc1')), `${t}: H.264, which every Android web view plays`);
+    const p = fs.readFileSync(path.join(MOBILE, 'native', 'media', `giddys-shop-intro-${t}.webp`));
+    assert.ok(p.length < 40 * 1024 && p.slice(8, 12).toString() === 'WEBP', `${t} still`);
+  }
 });
 
-function introRun({ played = false, reduce = false, playFails = 0 } = {}) {
+// Runs native/intro-video.js against a small stand-in page and clock. light: the phone is in light mode.
+function introRun({ played = false, reduce = false, light = false, playFails = false, loading = true } = {}) {
   const calls = { lock: [], wheel: 0, play: 0 };
   const listeners = {};
-  const el = (tag) => ({ tag, style: {}, attrs: {}, children: [], classList: { set: new Set(), add(c) { this.set.add(c); } },
-    setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, appendChild(c) { this.children.push(c); },
-    addEventListener(t, f) { (listeners[tag + ':' + t] = listeners[tag + ':' + t] || []).push(f); }, remove() { this.removed = true; },
-    pause() {}, load() {}, play() { calls.play++; return calls.play <= playFails ? Promise.reject(new Error('no')) : Promise.resolve(); } });
+  const on = (key, f) => { (listeners[key] = listeners[key] || []).push(f); };
+  const el = (tag) => ({ tag, style: {}, attrs: {}, children: [], innerHTML: '',
+    classList: { set: new Set(), add(c) { this.set.add(c); }, contains(c) { return this.set.has(c); } },
+    setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; if (k === 'src') this.src = ''; }, appendChild(c) { this.children.push(c); },
+    addEventListener(t, f) { on(tag + ':' + t, f); }, remove() { this.removed = true; },
+    pause() { this.paused = true; }, load() {}, play() { calls.play++; return playFails ? Promise.reject(new Error('no')) : Promise.resolve(); } });
   const html = el('html');
   const store = played ? { 'giddys-shop:intro-played': '1' } : {};
   const timers = [];
+  const doc = { readyState: loading ? 'loading' : 'interactive', head: el('head'), documentElement: html, createElement: el,
+    addEventListener: (t, f) => on('doc:' + t, f) };
   const ctx = {
-    window: null, setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout: (i) => { if (timers[i - 1]) timers[i - 1].off = true; },
+    window: null, innerWidth: 384, innerHeight: 832, Math, performance: { now: () => 0 },
+    setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout: (i) => { if (timers[i - 1]) timers[i - 1].off = true; },
     GiddysShopApp: { features: { introVideo: true } },
     sessionStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } },
-    matchMedia: () => ({ matches: reduce }),
-    LiquidityPageLock: { set: (o, on) => calls.lock.push([o, on]) },
+    matchMedia: (q) => ({ matches: (q.includes('reduced-motion') && reduce) || (q.includes('light') && light) }),
+    LiquidityPageLock: { set: (o, v) => calls.lock.push([o, v]) },
     GiddysShopDailyWheel: { check: () => { calls.wheel++; } },
-    document: { readyState: 'interactive', head: el('head'), documentElement: html, createElement: el, addEventListener() {} },
+    document: doc,
   };
   ctx.window = ctx;
   vm.runInNewContext(fs.readFileSync(path.join(MOBILE, 'native', 'intro-video.js'), 'utf8'), ctx);
   const fire = (key) => (listeners[key] || []).forEach((f) => f());
   const runTimers = (max) => timers.filter((t) => t.ms <= max && !t.off).forEach((t) => { t.off = true; t.f(); });   // each fires once, unless cleared
-  return { calls, html, store, fire, runTimers, ctx, video: html.children[0] && html.children[0].children[0] };
+  const layer = html.children[0];
+  return { calls, html, layer, store, fire, runTimers, ctx, video: layer && layer.children[0], tiles: () => layer && layer.children[1] };
 }
+const settle = () => new Promise((ok) => setImmediate(ok));
 
-test('intro video: once per launch, skipped with reduce-motion, holds the page lock, then lets the Daily Wheel check', async () => {
+test('opening video: once per launch, skipped with reduce-motion; the dark one now, the light one only once the app has a light look', () => {
   assert.strictEqual(introRun({ played: true }).html.children.length, 0, 'already played this launch');
   assert.strictEqual(introRun({ reduce: true }).html.children.length, 0, 'reduce-motion');
-  const r = introRun();
+  const r = introRun({ light: true });
   assert.strictEqual(r.store['giddys-shop:intro-played'], '1');
-  assert.strictEqual(r.video.src, '/native/media/giddys-shop-intro.mp4');
-  assert.deepStrictEqual(r.calls.lock, [['intro', true]]);
-  r.fire('video:ended');
-  r.runTimers(400);   // the fade
-  assert.deepStrictEqual(r.calls.lock, [['intro', true], ['intro', false]]);
-  assert.strictEqual(r.calls.wheel, 1);
-  assert.ok(r.html.children[0].removed);
-  assert.strictEqual(r.ctx.GiddysShopIntro.ended, 'ended');
+  assert.strictEqual(r.video.src, '/native/media/giddys-shop-intro-dark.mp4', 'no light look yet: dark on a light phone too');
+  assert.strictEqual(r.video.poster, '/native/media/giddys-shop-intro-dark.webp', 'the bag shows at once as a still');
+  assert.strictEqual(r.video.muted, true);
+  const src = fs.readFileSync(path.join(MOBILE, 'native', 'intro-video.js'), 'utf8');
+  assert.match(src, /const APP_HAS_LIGHT_LOOK = false;/);
+  const lit = src.replace('const APP_HAS_LIGHT_LOOK = false;', 'const APP_HAS_LIGHT_LOOK = true;');
+  const ctx = { window: null, performance: { now: () => 0 }, setTimeout: () => 0, clearTimeout() {}, GiddysShopApp: { features: { introVideo: true } },
+    sessionStorage: { getItem: () => null, setItem() {} }, matchMedia: (q) => ({ matches: q.includes('light') }),
+    document: { readyState: 'loading', head: { appendChild() {} }, documentElement: { appendChild(l) { ctx.layer = l; } }, addEventListener() {},
+      createElement: () => ({ style: {}, classList: { add() {} }, setAttribute() {}, appendChild(c) { this.child = c; }, addEventListener() {} }) } };
+  ctx.window = ctx;
+  vm.runInNewContext(lit, ctx);
+  assert.strictEqual(ctx.GiddysShopIntro.theme, 'light', 'with a light look, a light phone gets the light opening');
 });
 
-test('intro video: a tap skips it; with sound refused it plays muted; if it never starts the shop shows anyway', async () => {
-  const tap = introRun();
-  tap.fire('div:click'); tap.runTimers(400);
-  assert.strictEqual(tap.calls.wheel, 1);
+test('opening video: the bag waits until the page is read and the video can play through, then plays; at the end the squares reveal the shop', async () => {
+  const r = introRun();
+  assert.deepStrictEqual(r.calls.lock, [], 'core.js not read yet');
+  r.fire('video:canplaythrough');
+  assert.strictEqual(r.calls.play, 0, 'page still loading: the bag waits');
+  r.fire('doc:DOMContentLoaded');
+  assert.strictEqual(r.calls.play, 1);
+  assert.deepStrictEqual(r.calls.lock, [['intro', true]]);
+  r.video.duration = 1.78; r.fire('video:playing');
+  r.runTimers(4000);   // under the video's length plus 3 s; the 6 s ready limit was cleared when it started playing
+  assert.strictEqual(r.ctx.GiddysShopIntro.ended, '', 'playing: the ready limit no longer applies');
+  r.fire('video:ended');
+  assert.strictEqual(r.ctx.GiddysShopIntro.ended, 'ended');
+  assert.ok(r.layer.classList.contains('is-revealing'));
+  const grid = r.tiles();
+  assert.strictEqual(grid.style.gridTemplateColumns, 'repeat(12, 1fr)', '32 px squares across a 384 px screen');
+  assert.strictEqual(grid.style.gridTemplateRows, 'repeat(26, 1fr)');
+  assert.strictEqual((grid.innerHTML.match(/<i /g) || []).length, 12 * 26);
+  const delays = [...grid.innerHTML.matchAll(/--d:(\d+)ms/g)].map((m) => +m[1]);
+  const middle = delays[13 * 12 + 6], corner = delays[0];
+  assert.ok(middle < corner, 'from the middle out');
+  assert.deepStrictEqual(r.calls.lock.slice(-1), [['intro', false]], 'the shop takes taps once the squares start to leave');
+  r.runTimers(1000);
+  assert.ok(r.layer.removed);
+  assert.strictEqual(r.calls.wheel, 1, 'then the Daily Wheel may check');
+});
+
+test('opening video: a tap skips to the squares; if it never gets ready or is refused, the squares reveal the shop from the still', async () => {
+  const tap = introRun({ loading: false });
+  tap.fire('video:canplaythrough'); tap.video.duration = 1.78; tap.fire('video:playing');
+  tap.fire('div:click');
   assert.strictEqual(tap.ctx.GiddysShopIntro.ended, 'tap');
-  const muted = introRun({ playFails: 1 });
-  await new Promise((ok) => setImmediate(ok));
-  assert.strictEqual(muted.calls.play, 2); assert.strictEqual(muted.video.muted, true);
+  assert.ok(tap.layer.classList.contains('is-black'), 'a quick fade to black first');
+  tap.runTimers(200);
+  assert.ok(tap.layer.classList.contains('is-revealing'));
   const slow = introRun();
-  slow.runTimers(5000);
-  assert.strictEqual(slow.ctx.GiddysShopIntro.ended, 'slow', 'never started: the shop shows after 5 s');
-  const playing = introRun();
-  playing.video.duration = 6.4; playing.video.currentTime = 0;
-  playing.fire('video:playing'); playing.runTimers(5000);
-  assert.strictEqual(playing.ctx.GiddysShopIntro.ended, '', 'playing: the start limit no longer applies');
-  playing.runTimers(9400);
-  assert.strictEqual(playing.ctx.GiddysShopIntro.ended, 'cap', 'the video\'s length plus 3 s at most');
-  const stuck = introRun({ playFails: 2 });
-  await new Promise((ok) => setImmediate(ok));
-  stuck.runTimers(400);
-  assert.deepStrictEqual(stuck.calls.lock.slice(-1), [['intro', false]], 'gave up and showed the shop');
+  slow.runTimers(6000);
+  assert.strictEqual(slow.ctx.GiddysShopIntro.ended, 'slow');
+  assert.ok(slow.layer.classList.contains('is-revealing'), 'straight from the still');
+  const refused = introRun({ playFails: true, loading: false });
+  refused.fire('video:canplaythrough');
+  await settle();
+  assert.strictEqual(refused.ctx.GiddysShopIntro.ended, 'refused');
+  assert.ok(refused.layer.classList.contains('is-revealing'));
+  const stuck = introRun({ loading: false });
+  stuck.fire('video:canplaythrough'); stuck.video.duration = 1.78; stuck.fire('video:playing');
+  stuck.runTimers(4780);
+  assert.strictEqual(stuck.ctx.GiddysShopIntro.ended, 'cap', 'the video\'s length plus 3 s at most');
 });
 
 test('build-www refuses a missing or unknown platform', () => {
