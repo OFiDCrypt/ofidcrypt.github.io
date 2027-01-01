@@ -33,6 +33,7 @@ const nav = JSON.parse(readFileSync(join(HERE, 'nav.json'), 'utf8'));
 // esc, slug, makeHref and inline live in markdown.mjs (no Node there, so the blog editor can use them too).
 import { SITE, esc, slug, makeHref, inline } from './markdown.mjs';
 import { appBar } from './appbar.mjs';
+import { sharedStyles } from './assets.mjs';
 import { footerHtml } from '../../brands/ofidcrypt/footer.mjs';
 export { slug, inline };
 
@@ -214,10 +215,7 @@ function template(page, html, toc, { prefix, url, prevNext }) {
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
-  <link rel="stylesheet" href="/liquidity/core.css">
-  <link rel="stylesheet" href="/liquidity/tabs.css">
-  <link rel="stylesheet" href="/liquidity/docs.css?v=20261223b"><!-- bump with blog/src/render.mjs ASSETS_V when docs.css changes -->
+${sharedStyles()}
 </head>
 <body class="docs">
   <a class="skip" href="#content">Skip to the page</a>

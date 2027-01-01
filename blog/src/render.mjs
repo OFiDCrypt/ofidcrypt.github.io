@@ -21,13 +21,14 @@
 
 import { inline, slug as headingId } from '../../learn/src/markdown.mjs';
 import { appBar } from '../../learn/src/appbar.mjs';
+import { ASSETS_V, sharedStyles } from '../../learn/src/assets.mjs';
 import { footerHtml } from '../../brands/ofidcrypt/footer.mjs';
 import { shareBar, shareJump } from '../../liquidity/share.mjs';
 import { pickBanners, bannerInfo } from './banners.mjs';
 
 export const SITE = 'https://blog.ofidcrypt.com';
 // Bump when liquidity/docs.css, blog.css, share.css or share.js change, so phones that kept an older copy fetch the new one.
-export const ASSETS_V = '20270101d';   // raised with blog-door.js (Jan 1, 2027), so phones fetch the new files
+export { ASSETS_V };   // the version mark shared with the docs (learn/src/assets.mjs)
 const DOCS = 'https://docs.ofidcrypt.com';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -272,10 +273,7 @@ function shell({ title, shareTitle = title, description, url, image, thumb, shar
   ${shareTags({ title: shareTitle, description, url, type, pic, published })}
   <link rel="icon" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
-  <link rel="stylesheet" href="/liquidity/core.css">
-  <link rel="stylesheet" href="/liquidity/tabs.css">
-  <link rel="stylesheet" href="/liquidity/docs.css?v=${ASSETS_V}">
+${sharedStyles()}
   <link rel="stylesheet" href="/liquidity/blog.css?v=${ASSETS_V}">
   <link rel="stylesheet" href="/liquidity/share.css?v=${ASSETS_V}">
   <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>${extraHead}

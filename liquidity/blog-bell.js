@@ -48,6 +48,8 @@
   (root.LiquidityNoticeSources = root.LiquidityNoticeSources || []).push(source);
   root.addEventListener("liquidity:blog-brand", () => { if (root.LiquidityNotices) root.LiquidityNotices.refresh(); });
 
-  const css = doc.createElement("link"); css.rel = "stylesheet"; css.href = "/liquidity/notify/notices.css"; doc.head.appendChild(css);
-  const s = doc.createElement("script"); s.type = "module"; s.src = "/liquidity/notify/notices.js"; doc.head.appendChild(s);
+  // The list's files carry this file's own version mark (learn/src/assets.mjs), so a phone that kept an older copy gets the new one
+  const v = (doc.currentScript && new URL(doc.currentScript.src).search) || "";
+  const css = doc.createElement("link"); css.rel = "stylesheet"; css.href = "/liquidity/notify/notices.css" + v; doc.head.appendChild(css);
+  const s = doc.createElement("script"); s.type = "module"; s.src = "/liquidity/notify/notices.js" + v; doc.head.appendChild(s);
 })(window);
