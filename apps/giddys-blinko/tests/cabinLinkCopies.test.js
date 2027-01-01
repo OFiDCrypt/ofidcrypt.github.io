@@ -14,7 +14,7 @@ const HEADER = /^\/\* cabin-link shared\/([a-z]+\.js) Â· sha256:([0-9a-f]{64}) Â
 
 test('every vendor/cabin-link copy is the shared file byte for byte (none edited here)', () => {
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort();
-  assert.deepEqual(files, ['codes.js', 'link.js', 'qr.js']);
+  assert.deepEqual(files, ['codes.js', 'jsqr.js', 'link.js', 'qr.js', 'scan.js']);
   for (const f of files) {
     const text = fs.readFileSync(path.join(dir, f), 'utf8'), m = HEADER.exec(text);
     assert.ok(m, `${f} starts with the cabin-link header`);
