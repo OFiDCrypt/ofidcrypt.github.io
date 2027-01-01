@@ -52,4 +52,4 @@ jobs:
           B="wheel-remind-shots-${GITHUB_SHA::7}"
           mkdir -p /tmp/shots && cd /tmp/shots
           git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q --allow-empty -m "Pictures for ${GITHUB_SHA::7}"
-          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
