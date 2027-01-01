@@ -113,8 +113,6 @@ for (const file of Object.keys(M.GIDDYS_FILES)) {
 }
 for (const giddys of Object.values(M.GIDDYS_FILES)) ok(existsSync(new URL(giddys.slice(1), root)), `Giddy's ${giddys} file exists`);
 for (const f of ['favicon.png', 'favicon.ico', M.GIDDYS_ICON.slice(1)]) ok(readFileSync(new URL(f, root)).length < 100_000, `${f} under 100 KB`);
-const png = readFileSync(new URL('brands/ofidcrypt/media/ofidcrypt-share.png', root));
-eq([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], 'OFiDCrypt share picture is 1200x630');
-for (const f of ['index.html', 'docs/privacy-policy.html', 'promote.html', 'learn/index.html', 'blog/index.html']) ok(read(f).includes('ofidcrypt-share.png'), `${f}: full-size share picture`);
+// Share pictures and their tags: cloudflare/share-cards.test.mjs
 
 console.log(`site grooming: ${n} checks passed`);
