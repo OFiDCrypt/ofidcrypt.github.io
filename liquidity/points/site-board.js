@@ -7,7 +7,9 @@
    The header and menu picture (liquidity/core.js, section 5) shows the signed-in name. Sign out forgets this browser's key.
    Signed in or not is the one website answer (liquidity/points/site-session.js, Dec 30), so the bell, the wheel offer and any
    later page feature agree with this page; a sign-in or sign-out here is told to them (tell()). Signed in, a clock button
-   beside the name opens the points history (liquidity/points/points-history.js; Madden, Dec 30). */
+   beside the name opens the points history (liquidity/points/points-history.js; Madden, Dec 30).
+   Signed in, a Notifications card under it holds the daily spin reminder switch (liquidity/wheel/daily-remind.js; Madden, Dec 31:
+   "a way to reset that in the shop account/leaderboards panel section"), the same switch as Settings in the Giddy's Shop app. */
 (function (root) {
   'use strict';
   var doc = root.document;
@@ -95,6 +97,8 @@
           el('button', { class: 'lq-link', type: 'button', onclick: signOutHere, text: 'Sign out' }),
         ]),
       ])];
+      var remind = reminderCard();
+      if (remind) kids.push(remind);
     } else if (step.name === 'email') {
       var email = el('input', { class: 'lq-input', type: 'email', autocomplete: 'email', placeholder: 'you@example.com', 'aria-label': 'Email address', value: step.email });
       kids = [el('form', { class: 'lq-card', onsubmit: function (e) { e.preventDefault(); sendCode(email.value.trim()); } }, [
@@ -116,6 +120,27 @@
     }
     if (step.message) kids.push(el('p', { class: 'lq-message', role: 'alert', text: step.message }));
     box.replaceChildren.apply(box, kids);
+  }
+  // The daily spin reminder (Dec 31): "Spin reminder: On/Off" for the account, kept on the points engine so the app agrees.
+  // Built once and kept, so the sign-in card's redraws (chip, name) don't rebuild it or ask the engine again.
+  var remindCard = null;
+  function reminderCard() {
+    var R = root.LiquidityWheelRemind;
+    if (!R || !S()) return null;
+    if (!remindCard) {
+      var engine = function (method, path, body) {
+        return S().call(method, path, body).then(function (r) { if (r.status >= 200 && r.status < 300) return r.body; throw { status: r.status }; });
+      };
+      remindCard = el('div', { class: 'lq-card lb-remind' }, [
+        el('h3', { text: 'Notifications' }),
+        R.settingsRow({
+          className: 'lb-remind-row', btn: 'lq-btn lb-remind-btn', on: 'lq-primary', noteClass: 'lq-muted',
+          load: function () { return engine('GET', '/v1/wheel'); },
+          post: function (on) { return engine('POST', '/v1/wheel/remind', { on: on }); },
+        }),
+      ]);
+    }
+    return remindCard;
   }
   function busy(on, message) { step.busy = on; step.message = message || ''; draw(); }
 
@@ -155,6 +180,7 @@
     ['lq:' + APP + ':account', 'lq:' + APP + ':me', FLAG].forEach(store.remove);
     if (S()) S().signOut();   // the shared session forgets its key too, and tells the rest of the page
     if (history) history.reset();
+    remindCard = null;   // the next account asks the engine for its own choice
     me = null; showChip();
     if (panel) panel.destroy();
     mount(); draw();
