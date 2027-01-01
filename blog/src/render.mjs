@@ -27,7 +27,7 @@ import { pickBanners, bannerInfo } from './banners.mjs';
 
 export const SITE = 'https://blog.ofidcrypt.com';
 // Bump when liquidity/docs.css, blog.css, share.css or share.js change, so phones that kept an older copy fetch the new one.
-export const ASSETS_V = '20270101a';   // raised with blog-door.js (Jan 1, 2027), so phones fetch the new files
+export const ASSETS_V = '20270101b';   // raised with blog-door.js (Jan 1, 2027), so phones fetch the new files
 const DOCS = 'https://docs.ofidcrypt.com';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

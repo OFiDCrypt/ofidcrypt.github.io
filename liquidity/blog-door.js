@@ -51,13 +51,16 @@
   function bell() {
     var tools = doc.querySelector(".header .header-tools");
     if (!tools || tools.querySelector('[data-tool="bell"]')) return;
-    tools.classList.add("tools");   // liquidity/notify/notices.js finds the bell in .header .tools
+    // liquidity/notify/notices.js finds the bell in .header .tools. liquidity/core.js (deferred, so it runs before this) may
+    // already have wrapped the menu button in its own .tools; the bell then goes in beside it there.
+    var menu = tools.querySelector(".menu-btn");
+    var holder = menu ? menu.parentNode : tools;
+    if (!holder.closest(".tools")) holder.classList.add("tools");
     var b = doc.createElement("button");
     b.type = "button"; b.className = "tool-btn bell-icon"; b.dataset.tool = "bell";
     b.setAttribute("aria-label", "Notifications");
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="count"></span>';
-    var menu = tools.querySelector(".menu-btn");
-    if (menu) tools.insertBefore(b, menu); else tools.appendChild(b);
+    holder.insertBefore(b, menu);   // before the menu button, or last when there is none
     var toList = function (v) { keep(v); root.location.href = blogHome; };
     var source = {
       load: function () {
