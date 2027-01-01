@@ -1,0 +1,4 @@
+real record {"theme":"dark","events":["canplaythrough@718","play@718","playing@732","end:ended@2473"],"ended":"ended"} shots 
+ok real: played to the end and revealed the shop
+slow record {"theme":"dark","events":["canplaythrough@159","play@159","playing@163","end:ended@1912"],"ended":"ended"} shots 1-bag-still@417 2-breaking@1210 3-dark@2087 4-squares@2475 5-squares@3367 6-squares@4467 7-squares@5569 8-shop@8270
+ok slow: played to the end and revealed the shop
