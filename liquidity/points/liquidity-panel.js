@@ -312,6 +312,11 @@
     // ---------- linking apps with link tokens ----------
     function nameOf(id) { return appName(id); }
     function deviceOf(row) { return row.client === 'ios' ? 'iPhone or iPad' : row.client === 'android' ? 'Android' : 'web'; }
+    /* Jan 1: a sign-in row (email account, Google, ...) is how the account signs in, not one app's key. It shows by its kind and has
+       no Unlink: the engine refuses it (409 sign_in_method) since unlinking it once moved Tokin's email to a new, empty account.
+       Rows from an older engine have no signIn field: the provider tells. Same rule as Blinko's src/linkFlow.js. */
+    function isSignIn(row) { return row.signIn === true || (!!row.provider && row.provider !== 'player-key'); }
+    function signInName(row) { return ({ account: 'Email sign-in', email: 'Email sign-in', google: 'Google sign-in', apple: 'Apple sign-in' })[row.provider] || 'Sign-in'; }
     /* Dec 23: where a link is used and when, on the line under its name: the device word, the site, "inside" another app, last use */
     var DAY = 86400000;
     function whenOf(row) {
@@ -464,6 +469,7 @@
     }
 
     function unlinkApp(row) {
+      if (isSignIn(row)) return;   /* never offered (see isSignIn) */
       var what = nameOf(row.app) + ' (' + deviceOf(row) + ')';
       confirmFn('Unlink ' + what + '? It starts again as a new, empty account. Your points and unlocks stay on this account.').then(function (yes) {
         if (!yes) return;
@@ -604,9 +610,12 @@
         rows = rows.slice().sort(function (x, y) { return (y.current ? 1 : 0) - (x.current ? 1 : 0) || String(nameOf(x.app)).localeCompare(String(nameOf(y.app))) || usedAt(y) - usedAt(x); });
         var unused = unusedRows().length;
         list = el('div', null, [el('ul', { class: 'lq-apps' }, rows.map(function (a) {
+          var signIn = isSignIn(a);
+          var where = signIn ? (a.app ? 'first used in ' + nameOf(a.app) : '') : whereOf(a);
           return el('li', { class: 'lq-app' }, [
-            el('span', { class: 'lq-app-name' }, [el('b', { text: nameOf(a.app) }), el('br'), el('span', { class: 'lq-muted', text: whereOf(a) + (whenOf(a) ? ', ' + whenOf(a) : '') })]),
+            el('span', { class: 'lq-app-name' }, [el('b', { text: signIn ? signInName(a) : nameOf(a.app) }), el('br'), el('span', { class: 'lq-muted', text: [where, whenOf(a)].filter(Boolean).join(', ') })]),
             a.current ? el('span', { class: 'lq-tag', text: 'This app' })
+              : signIn ? el('span', { class: 'lq-tag', text: 'Stays' })
               : el('button', { class: 'lq-btn lq-small', disabled: off, onclick: function () { unlinkApp(a); }, 'aria-label': 'Unlink ' + nameOf(a.app) + ' (' + deviceOf(a) + ')', text: 'Unlink' }),
           ]);
         })),
