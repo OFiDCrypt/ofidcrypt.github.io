@@ -307,11 +307,14 @@
 
     /**
      * Where the builder opens: builder/ beside the game on the web; in the store apps the website's builder (CONFIG.builder.appUrl) in the phone's
-     * browser, since the app doesn't carry builder/ (Madden, Dec 29: "The builder and Plinko can also go in the app"). Null: no button.
+     * browser, since the app doesn't carry builder/ (Madden, Dec 29: "The builder and Plinko can also go in the app"). Null: no button
+     * (also in the family version, which never leads to the full website).
      */
     builderLink() {
       const C = globalThis.Capacitor, app = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()), b = GB.CONFIG.builder || {};
       if (!b.enabled || typeof globalThis.open !== 'function') return null;
+      // The family version (src/familyMode.js, Jan 1 2027) has no crane: it would open the full website, wallets and all, in the browser.
+      if (GB.Family && GB.Family.on()) return null;
       return app ? (b.appUrl || null) : 'builder/';
     }
 
