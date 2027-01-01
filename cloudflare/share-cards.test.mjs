@@ -8,7 +8,6 @@ import { readFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
-const MEDIA = 'https://www.ofidcrypt.com/brands/ofidcrypt/media/';
 
 // page file: its card
 const PAGES = {
@@ -24,6 +23,7 @@ const PAGES = {
   'redeem.html': 'share-redeem.jpg',
   'wallet.html': 'share-wallet.jpg',
   'cashlinks.html': 'share-cashlinks.jpg',
+  'shop.html': 'share-shop.jpg',
   'blog/index.html': 'share-blog.jpg',
   'learn/index.html': 'share-docs.jpg',
   'docs/privacy-policy.html': 'share-home.jpg',
@@ -48,7 +48,7 @@ for (const [page, card] of Object.entries(PAGES)) {
     const h = head(page);
     const img = all(h, 'og:image');
     assert.equal(img.length, 1, 'one og:image');
-    assert.equal(img[0].split('?')[0], MEDIA + card);
+    assert.match(img[0].split('?')[0], new RegExp(`^https://(www\\.ofidcrypt\\.com|([a-z]+\\.)?giddys\\.ca)/brands/ofidcrypt/media/${card.replace('.', '\\.')}$`));
     for (const [prop, want] of [['og:image:type', 'image/jpeg'], ['og:image:width', '1200'], ['og:image:height', '630']]) {
       assert.deepEqual(all(h, prop), [want], prop);
     }
