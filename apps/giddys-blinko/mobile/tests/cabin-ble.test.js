@@ -33,9 +33,19 @@ test('the Bluetooth ids: the service is the shared one, and the two lanes sit ne
   assert.ok(max <= 182, 'one write fits the 185 bytes most phones agree to');
 });
 
-test('family version: the app has no Bluetooth plug-in and asks for no Bluetooth, location or camera permission', () => {
+test('family version: the app has no Bluetooth plug-in and asks for no Bluetooth or location permission', () => {
   assert.doesNotMatch(read('android/app/src/main/java/ca/giddys/blinko/MainActivity.java'), /registerPlugin\(CabinBlePlugin/);
   assert.ok(!fs.existsSync(path.join(mobile, 'android/app/src/main/java/ca/giddys/blinko/CabinBlePlugin.java')), 'not compiled into the app');
   const man = read('android/app/src/main/AndroidManifest.xml');
-  assert.doesNotMatch(man, /BLUETOOTH|LOCATION|CAMERA|bluetooth_le/);
+  assert.doesNotMatch(man, /BLUETOOTH|LOCATION|bluetooth_le/);
+});
+
+test('camera (Dec 31, card swap codes): one camera permission, not required to install, no other media permission; iPhone says why', () => {
+  const man = read('android/app/src/main/AndroidManifest.xml');
+  assert.equal((man.match(/android\.permission\.CAMERA"/g) || []).length, 1);
+  assert.match(man, /<uses-feature android:name="android\.hardware\.camera" android:required="false" \/>/);
+  assert.doesNotMatch(man, /RECORD_AUDIO|READ_MEDIA|READ_EXTERNAL_STORAGE|ACCESS_BACKGROUND/);
+  assert.match(read('ios/App/App/Info.plist'), /<key>NSCameraUsageDescription<\/key>\s*<string>Blinko uses the camera only to read another player's card swap code\. No picture is kept or sent\.<\/string>/);
+  const scan = fs.readFileSync(path.join(mobile, '..', 'vendor', 'cabin-link', 'scan.js'), 'utf8');
+  assert.match(scan, /audio: false/, 'the scanner never asks for the microphone');
 });

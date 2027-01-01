@@ -72,7 +72,9 @@
   // The dialogs' fade: the drawers' shade time (GB.Drawer.SPEC.SHADE_MS) and its curve (CSS ease), the card growing in from a touch smaller.
   const FADE_CURVE = 'ease', CARD_FROM = 0.96;
   const FADE_MS = (GB.Drawer && GB.Drawer.SPEC && GB.Drawer.SPEC.SHADE_MS) || 340;
-  const BUSY_MIN_MS = 900;   // a progress dialog shows at least this long before its result
+  const BUSY_MIN_MS = 900;
+  /** Under the camera picture in the swap code scanner: what the camera is for (Dec 31, the Play app's camera permission is for this alone). */
+  const CAMERA_WHY = 'Blinko uses the camera only to read this code. No picture is kept or sent.';   // a progress dialog shows at least this long before its result
 
   function domUi(getTokens) {
     const doc = globalThis.document;
@@ -134,24 +136,32 @@
           card.insertBefore(box, bodyEl || null);
         }
         let stopCamera = () => {};
-        if (spec.scanner) {   // offline card swaps: the camera reads a QR code where the browser can (BarcodeDetector), and a pasted code always works
-          const nav = globalThis.navigator, canScan = 'BarcodeDetector' in globalThis && !!(nav && nav.mediaDevices && nav.mediaDevices.getUserMedia);
+        if (spec.scanner) {
+          // Card swaps: the camera reads the other phone's QR code (vendor/cabin-link/scan.js, the shared cabin-link scanner: the browser's own
+          // reader, else jsQR), and a pasted code always works. Dec 31 (Madden: "Build the camera scan"): the Play app now has the camera
+          // permission for this alone, so the line under the picture says what the camera is for (Google Play's Families rules).
+          const Scan = globalThis.CabinScan, canScan = !!(Scan && Scan.hasCamera());
+          const pasteWords = 'Ask them to tap COPY CODE and send it to you (AirDrop or Nearby Share work with no signal), then paste it here:';
+          let note = null;
           if (canScan) {
-            const video = style(doc.createElement('video'), { display: 'block', width: '100%', maxHeight: '38vh', objectFit: 'cover', borderRadius: '12px', background: '#000', margin: '0 0 10px' });
-            video.setAttribute('playsinline', ''); video.muted = true;
+            const video = style(doc.createElement('video'), { display: 'block', width: '100%', maxHeight: '38vh', objectFit: 'cover', borderRadius: '12px', background: '#000', margin: '0 0 6px' });
+            video.setAttribute('playsinline', ''); video.muted = true; video.setAttribute('aria-label', 'Camera');
             card.insertBefore(video, bodyEl ? bodyEl.nextSibling : null);
-            let stream = null, live = true, det = null;
-            stopCamera = () => { live = false; if (stream) stream.getTracks().forEach(t => t.stop()); };
-            try { det = new globalThis.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; }
-            nav.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(st => { stream = st; if (!live) return stopCamera(); video.srcObject = st; return video.play(); }).then(() => {
-              (function look() {
-                if (!live || !det) return;
-                det.detect(video).then(r => { if (r && r[0] && r[0].rawValue) { input.value = r[0].rawValue; done(true); } else setTimeout(look, 250); }, () => setTimeout(look, 500));
-              })();
-            }, () => { video.style.display = 'none'; });   // no camera (or not allowed): the paste box still works
+            const why = style(doc.createElement('div'), { color: P.body, opacity: '0.75', font: '11px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', margin: '0 0 12px' });
+            why.textContent = CAMERA_WHY;
+            card.insertBefore(why, video.nextSibling);
+            const scan = Scan.start(video, {
+              jsqrUrl: 'vendor/cabin-link/jsqr.js',
+              onCode: text => { input.value = text; done(true); },
+              onDenied: reason => {   // turned down, or no camera: the paste box is the way, and the words say why
+                video.style.display = 'none'; why.style.display = 'none';
+                if (note) note.textContent = (reason === 'denied' ? 'The camera is off for Blinko. ' : 'No camera was found. ') + pasteWords;
+              },
+            });
+            stopCamera = () => scan.stop();
           }
-          const note = card.appendChild(style(doc.createElement('div'), { color: P.body, opacity: '0.85', font: '12px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', margin: '0 0 6px' }));
-          note.textContent = canScan ? 'Or paste a code they sent you:' : 'This browser can\u2019t scan codes. Ask them to tap COPY CODE and send it to you (AirDrop or Nearby Share work with no signal), then paste it here:';
+          note = card.appendChild(style(doc.createElement('div'), { color: P.body, opacity: '0.85', font: '12px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', margin: '0 0 6px' }));
+          note.textContent = canScan ? 'Or paste a code they sent you:' : 'This phone can\u2019t scan codes. ' + pasteWords;
         }
         let bigEl = null;
         if (spec.big) {
@@ -305,7 +315,7 @@
       /** Offline card swaps: a QR code (svg markup from vendor/cabin-link/qr.js) with OK and CANCEL, and COPY CODE under them; true on OK.
        *  handle (optional): { close() } is set so the caller can take it down (the Wi-Fi link brought the next step), answering false. */
       qr: ({ title, body, svg, copyText, ok, cancel, handle }) => open({ title, body, qrSvg: svg, copyText, handle, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
-      /** Offline card swaps: the camera reads a QR code, or a code is pasted: -> the code's text, or null on CANCEL. */
+      /** Card swaps: the camera reads a QR code (vendor/cabin-link/scan.js), or a code is pasted: -> the code's text, or null on CANCEL. */
       scan: ({ title, body, ok, cancel }) => open({ title, body, scanner: true, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'USE CODE', ok: true }] }).then(r => (r.ok && r.value.trim() ? r.value.trim() : null)),
       /** A window that waits on someone else (a swap code, the other player's yes): -> { closed: Promise<true if the player pressed cancel>, close() }. */
       waiting: ({ title, body, big, cancel }) => {

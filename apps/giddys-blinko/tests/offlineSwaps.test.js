@@ -197,7 +197,7 @@ test('not set up yet (never online with swaps on), or a wrong code: plain words,
 
 test('the scripts load in order, and the QR maker, codes and link are the shared cabin-link copies', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), at = f => html.indexOf(f);
-  ['vendor/cabin-link/qr.js', 'vendor/cabin-link/codes.js', 'vendor/cabin-link/link.js', 'src/swapTerms.js', 'src/swapKeys.js', 'src/offlineSwaps.js', 'src/cardSwaps.js'].forEach((f, i, all) => { assert.ok(at(f) > 0, f); if (i) assert.ok(at(all[i - 1]) < at(f), f); });
+  ['vendor/cabin-link/qr.js', 'vendor/cabin-link/codes.js', 'vendor/cabin-link/link.js', 'vendor/cabin-link/scan.js', 'src/swapTerms.js', 'src/swapKeys.js', 'src/offlineSwaps.js', 'src/cardSwaps.js'].forEach((f, i, all) => { assert.ok(at(f) > 0, f); if (i) assert.ok(at(all[i - 1]) < at(f), f); });
   assert.ok(at('src/cardSwaps.js') < at('src/engineHost.js'));
 });
 
