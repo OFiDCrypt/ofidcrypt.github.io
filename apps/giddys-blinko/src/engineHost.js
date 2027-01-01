@@ -882,7 +882,7 @@
 
     // ---- share my rank: a picture with the leaderboard name, rank (or level) and points only, sent to the phone's share sheet ----
 
-    const SHARE_SITE = 'GiddysBlinko.com';
+    const SHARE_SITE = 'blinko.giddys.ca';
     function shareText(it) {
       return (it.rank ? `${it.name} is #${it.rank} on the ${it.board} board ${it.period === 'week' ? 'this week' : 'of all time'} with ${num(it.points)} points.`
         : `${it.name} is level ${it.level} in Giddy\u2019s apps.`) + ` Giddy's Blinko: https://${SHARE_SITE}`;

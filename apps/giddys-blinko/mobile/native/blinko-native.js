@@ -18,7 +18,7 @@
 
   // The leaderboard id must match the one created in App Store Connect (Features > Game Center > Leaderboards).
   const LEADERBOARD_ID = 'ca.giddys.blinko.points';
-  const SHARE_URL = 'https://GiddysBlinko.com';
+  const SHARE_URL = 'https://blinko.giddys.ca';
 
   const cap = root.Capacitor;
   const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());

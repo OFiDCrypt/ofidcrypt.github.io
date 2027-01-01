@@ -796,7 +796,7 @@ test('test crate: each tap gives the next card (common, uncommon, rare), adds it
   assert.equal(scene.cardChips.items.length, 3);
   assert.equal(scene.testCrate.hit(200, 10), false);
   const loc = globalThis.location;
-  globalThis.location = { hostname: 'giddysblinko.com', search: '' };
+  globalThis.location = { hostname: 'blinko.giddys.ca', search: '' };
   try { assert.equal(GB.testCrateOn(), false); } finally { globalThis.location = loc; }
 });
 
@@ -826,7 +826,7 @@ test('pretend every card is new: only on test sites, by ?newcards=1 or the ALL N
     globalThis.location = { hostname: 'localhost', search: '?newcards=1' };
     assert.equal(GB.testNewOn(), true);
     assert.equal(GB.CardShowcase.entries(['bahbreh'], { bahbreh: 4 })[0].isNew, true, 'a card you own is shown as new');
-    globalThis.location = { hostname: 'giddysblinko.com', search: '?newcards=1' };
+    globalThis.location = { hostname: 'blinko.giddys.ca', search: '?newcards=1' };
     assert.equal(GB.testNewOn(), false);
     assert.equal(GB.CardShowcase.entries(['bahbreh'], { bahbreh: 4 })[0].isNew, false);
     globalThis.location = { hostname: 'localhost', search: '' };

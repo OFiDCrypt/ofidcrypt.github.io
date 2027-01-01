@@ -1,7 +1,7 @@
 # Giddy's Blinko: developer integration guide (1.0.0)
 
 For the Kinnected developer, Trip Sheet, and the OFiDCrypt website/app rebuild. The game is a static web app: no server of its own, no secrets in it.
-Live at https://GiddysBlinko.com (also GiddysBlinko.ca). Use `https://GiddysBlinko.com` as the origin when checking `postMessage` origins. Source: `apps/giddys-blinko/` in OFiDCrypt/ofidcrypt.github.io, branch `redesign` (`main` is the old Unity site: never overwrite it).
+Live at https://blinko.giddys.ca. Use `https://blinko.giddys.ca` as the origin when checking `postMessage` origins. Source: `apps/giddys-blinko/` in OFiDCrypt/ofidcrypt.github.io, branch `redesign` (`main` is the old Unity site: never overwrite it).
 
 ## 1. Pick how to plug it in
 
@@ -9,12 +9,12 @@ Live at https://GiddysBlinko.com (also GiddysBlinko.ca). Use `https://GiddysBlin
 | --- | --- | --- |
 | A page or app that can show a URL | **iframe** (section 2) | one line, plus optional listener |
 | A page of your own that loads our scripts | **`GiddysBlinko.mount`** (README "Embedding in another app") | a few lines |
-| Nothing yet | link to https://GiddysBlinko.com | none |
+| Nothing yet | link to https://blinko.giddys.ca | none |
 
 ## 2. iframe (the likely Kinnected case)
 
 ```html
-<iframe src="https://GiddysBlinko.com/?embed&id=USER_ID&name=USER_NAME" allow="autoplay" style="border:0;width:100%;height:100%"></iframe>
+<iframe src="https://blinko.giddys.ca/?embed&id=USER_ID&name=USER_NAME" allow="autoplay" style="border:0;width:100%;height:100%"></iframe>
 ```
 
 - `?embed` makes the page background transparent. `id` separates saves per player on a device; `name` is shown on the home screen and leaderboard.
@@ -30,7 +30,7 @@ All have `source: 'giddys-blinko'`.
 | `leaderboard_request` | `id`, `query {metric:'points'\|'time', period:'all'\|'week'}` | the player opened the trophy |
 | `action` | `name`, `data` | the player tapped a home-screen button (`profile`, `leaderboard`, `settings`), picked or tapped a locked card back (`theme-selected`, `unlock-theme`), or tapped a locked character (`unlock-character`, `data.id`) |
 
-### Messages your page sends to the game (`iframe.contentWindow.postMessage(msg, 'https://GiddysBlinko.com')`)
+### Messages your page sends to the game (`iframe.contentWindow.postMessage(msg, 'https://blinko.giddys.ca')`)
 All have `target: 'giddys-blinko'`.
 
 | `type` | fields | meaning |
@@ -46,7 +46,7 @@ The game believes only messages from its parent window. Check `e.origin` on your
 ### Minimal host listener
 ```js
 addEventListener('message', e => {
-  if (e.origin !== 'https://GiddysBlinko.com') return;
+  if (e.origin !== 'https://blinko.giddys.ca') return;
   const m = e.data;
   if (!m || m.source !== 'giddys-blinko') return;
   const reply = msg => e.source.postMessage({ target: 'giddys-blinko', ...msg }, e.origin);
@@ -88,7 +88,7 @@ See `docs/Theme-unlocks-handoff.md` for the proposal for the Trip Sheet / points
 - **Stable ids (will not be renamed in 1.x):** characters `giddy`, `buster`, `rex`; card backs `collection/name` such as `classic/royal-violet` and `trip-sheet/ocean` (the same ids Trip Sheet uses).
 - **Who is free:** Giddy always. `CONFIG.access.lockedCharacters` (in `src/config.js`) lists the characters that start locked; it is `['buster', 'rex']` for now (Buster and Rex start locked; set `[]` to open them). The host then opens them with the mount option `unlocked: ['buster']`, `game.setUnlocked([...])` at any time (`'all'` opens everyone, leaving one out locks it again), or the iframe `unlocked` message.
 - **A tap on a locked character** (or START on it) calls `onAction('unlock-character', { id })`. Return `true` to show your own screen (a store, a price); otherwise the portrait shakes and says "Coming soon".
-- **`?unlock=all` / `?unlock=rex` in the address** only works on localhost and test addresses (site-beta and so on). It is ignored on GiddysBlinko.com and .ca (`CONFIG.access.productionHosts`). The host's own `unlocked` list always counts.
+- **`?unlock=all` / `?unlock=rex` in the address** only works on localhost and test addresses (site-beta and so on). It is ignored on blinko.giddys.ca (`CONFIG.access.productionHosts`). The host's own `unlocked` list always counts.
 - **Counted rounds:** the server issues `{ roundId, seed }` and hands it over before the player presses START: `game.setNextRound({ roundId, seed })`, the iframe `round` message, or the mount option `nextRound: () => ({ roundId, seed })` (asked at START). It is used once and the game then plays that exact seed, so the server can replay it with `Replay.verify`. A round with no issued seed is a **practice round**: the phone picks its own seed and `round_started.data.practice` is `true`, so the server should not count it. `roundId` and `seed` ride on every event as before.
 
 ## 8. The points engine host (`src/engineHost.js`, build 45)

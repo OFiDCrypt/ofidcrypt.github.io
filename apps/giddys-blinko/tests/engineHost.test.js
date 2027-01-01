@@ -586,7 +586,7 @@ test('combined board, linked app names and share my rank, against the fake engin
   assert.equal(host.options.onAction('share-rank', {}), true); await settle();
   assert.match(E.calls.filter(c => c.route === 'GET /v1/me/share-card').pop().url, /board=blinko&period=week$/);
   assert.match(asked[0].body, /rank and points/);
-  assert.match(shared[0].text, /^Kit is #4 on the Giddy's Blinko board this week with 2,500 points\. Giddy's Blinko: https:\/\/GiddysBlinko\.com$/);
+  assert.match(shared[0].text, /^Kit is #4 on the Giddy's Blinko board this week with 2,500 points\. Giddy's Blinko: https:\/\/blinko\.giddys\.ca$/);
   shareCard.rank = null;
   host.options.onAction('share-rank', {}); await settle();
   assert.match(asked[1].body, /shows your level/);
