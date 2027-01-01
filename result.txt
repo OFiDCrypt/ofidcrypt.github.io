@@ -1,0 +1,4 @@
+ok 320 before button=https://blinko.giddys.ca/ | Play Blinko landed=https://blinko.giddys.ca/
+ok 320 after button=https://giddys.ca/blinko | Giddy's Blinko landed=https://giddys.ca/blinko
+ok 412 before button=https://blinko.giddys.ca/ | Play Blinko landed=https://blinko.giddys.ca/
+ok 412 after button=https://giddys.ca/blinko | Giddy's Blinko landed=https://giddys.ca/blinko
