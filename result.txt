@@ -1,0 +1,2 @@
+record {"theme":"dark","events":["canplaythrough@977","play@977","playing@987","end:ended@2732"],"ended":"ended"} shots 1-bag-still@1121 2-breaking@2058 3-dark@2617 4-squares-early@2954 5-squares-mid@3408 6-squares-late@3947 7-shop@5353
+ok: played to the end and revealed the shop
