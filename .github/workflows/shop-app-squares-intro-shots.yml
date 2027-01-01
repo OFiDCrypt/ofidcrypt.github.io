@@ -8,6 +8,39 @@ on:
 permissions:
   contents: write
 jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Build the site and the app's pages
+        run: |
+          npm ci --no-audit --no-fund && npm run build
+          cd apps/giddys-shop/mobile && SHOP_SITE_DIST="$GITHUB_WORKSPACE/dist" SHOP_WWW_OUT=/tmp/www SHOP_NO_CAP_RUNTIME=1 node build-www.js --platform android
+      - name: Playwright, Google Chrome and ffmpeg
+        working-directory: /tmp
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0 >/dev/null
+          npx playwright install --with-deps chrome >/dev/null
+      - name: Film the opening
+        run: |
+          (cd /tmp/www && python3 -m http.server 8147 >/tmp/serve.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node apps/giddys-shop/mobile/tests/shots/squares-intro.js http://localhost:8147 /tmp/shots | tee /tmp/shots/result.txt
+          v=$(ls /tmp/shots/video/*.webm | head -1); mkdir -p /tmp/shots/frames
+          ffmpeg -loglevel error -i "$v" -vf "fps=25" /tmp/shots/frames/f%03d.png
+          ffmpeg -loglevel error -i "$v" -vf "fps=10,scale=130:-1,tile=16x5" -frames:v 1 /tmp/shots/sheet.png
+          cp "$v" /tmp/shots/opening.webm
+      - name: Push the frames
+        if: always()
+        run: |
+          B="shop-app-squares-intro-shots-${GITHUB_SHA::7}-web"
+          mkdir -p /tmp/shots && cd /tmp/shots && rm -rf video
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Frames for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
   android:
     strategy:
       fail-fast: false
