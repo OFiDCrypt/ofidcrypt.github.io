@@ -120,6 +120,44 @@ test('DELETE SOME DATA: the choices, the email one only with an email sign-in, a
   for (const words of ['name and leaderboard place', 'email sign-in', 'ideas and levels', 'crash reports', 'ask giddy chat']) assert.ok(page.toLowerCase().includes(words), `the delete page lists ${words}`);
 });
 
+test('MY EMAIL SIGN-IN (Jan 1): a fresh code first, the engine checks it, then the sign-in service deletes the email unless Trip Sheet uses it', async () => {
+  const run = async ({ forget, engineError, proof = true }) => {
+    const calls = [], shown = [], steps = [];
+    const ui = { pick: () => ({ chosen: Promise.resolve('email') }), confirm: async () => true, show: async s => shown.push(s) };
+    const request = async (method, p, body) => { calls.push(body); if (engineError) throw engineError; return {}; };
+    const emailProof = async () => (proof ? { token: 'tok', forget: async () => { steps.push('forget'); if (forget instanceof Error) throw forget; return forget; }, done: () => steps.push('done') } : null);
+    await GB.DataChoices.create({ request, ui, profile: () => ({ emailSignedIn: true }), emailProof }).open();
+    return { calls, shown, steps };
+  };
+  let r = await run({ forget: { deleted: true } });
+  assert.deepEqual(r.calls, [{ part: 'email', token: 'tok' }]);
+  assert.deepEqual(r.steps, ['forget', 'done']);
+  assert.match(r.shown[0].body, /deleted from our sign-in service too/);
+  r = await run({ forget: { deleted: false, keptFor: ['trip-sheet'] } });
+  assert.match(r.shown[0].body, /stays in our sign-in service because you use it for Trip Sheet/);
+  r = await run({ forget: new Error('offline') });
+  assert.match(r.shown[0].body, /hello@giddys\.ca/);
+  r = await run({ engineError: Object.assign(new Error('x'), { status: 409, code: 'other_email' }) });
+  assert.deepEqual(r.steps, ['done'], 'the wrong email: the sign-in service is left alone');
+  assert.match(r.shown[0].body, /isn\u2019t the one on this account/);
+  r = await run({ proof: false });
+  assert.equal(r.calls.length, 0, 'no code, nothing removed');
+});
+
+test('the family version has no world builder crane (it would open the full website); the website keeps it', () => {
+  const src = read('src/scenes/gameScene.js');
+  const start = src.indexOf('builderLink() {'), body = src.slice(start, src.indexOf('\n    }\n', start) + 6);
+  assert.match(body, /if \(GB\.Family && GB\.Family\.on\(\)\) return null;/);
+  // the crane's button is made only when builderLink() answers (onBuilder: this.builderLink() ? ... : null)
+  assert.match(src, /onBuilder: this\.builderLink\(\) \? \(\) => this\.openBuilder\(\) : null/);
+  const link = new Function('GB', 'globalThis', `return (${body.replace('builderLink()', 'function ()')});`);
+  const fakeGlobal = { open() {}, Capacitor: { isNativePlatform: () => true } };
+  const G = { CONFIG: { builder: { enabled: true, appUrl: 'https://blinko.giddys.ca/builder/' } }, Family: { on: () => false } };
+  assert.equal(link(G, fakeGlobal).call({}), 'https://blinko.giddys.ca/builder/', 'full app: the crane opens the website builder');
+  G.Family.on = () => true;
+  assert.equal(link(G, fakeGlobal).call({}), null, 'family: no crane');
+});
+
 test('crash reports and usage counts: the store apps only, the phone read from the web view, counts kept until sent', async () => {
   const calls = [];
   const api = { request: async (m, p, b, o) => { calls.push([m, p, b, o]); return {}; } };
