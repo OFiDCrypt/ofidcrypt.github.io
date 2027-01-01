@@ -5,6 +5,7 @@ date: 2026-08-01
 order: 1
 image: media/easy-token-swaps-our-liquidity-pairs-1.webp
 share: media/share/easy-token-swaps-our-liquidity-pairs.jpg
+brands: "giddys, ofidcrypt"
 source: https://blog.ofidcrypt.com/easy-token-swaps-our-liquidity-pairs
 ---
 
