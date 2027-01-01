@@ -2,6 +2,10 @@
    the first line of each notice is bold, the words under it plain (the apps' info style). */
 .ntc-drawer { display: flex; flex-direction: column; max-height: min(70vh, 560px); }
 .ntc-drawer h2 { margin: 2px 0 8px; font-size: 16px; font-weight: 700; color: var(--ink); text-align: center; cursor: grab; user-select: none; -webkit-user-select: none; }
+/* The heading row: the title in the middle, Clear all on the right (liquidity/notify/notices.js clear) */
+.ntc-head { position: relative; }
+.ntc-clear { position: absolute; right: 0; top: -4px; min-height: 32px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ntc-clear[hidden] { display: none; }
 .ntc-list { display: grid; gap: 10px; overflow-y: auto; overscroll-behavior: contain; }
 .ntc { display: flex; align-items: flex-start; gap: 10px; padding: 10px 2px; border-top: 1px solid var(--line); }
 .ntc:first-child { border-top: 0; }

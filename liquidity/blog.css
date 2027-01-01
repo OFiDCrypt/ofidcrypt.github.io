@@ -11,7 +11,7 @@
 /* Product tags under the byline (blog/src/render.mjs tagChips, the post's "tags" line): quiet labels, not buttons */
 .post-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
 .post-tags li {
-  padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line);
+  padding: 3px 10px; border-radius: var(--radius-tag); border: 1px solid var(--line);
   color: var(--ink-muted); font-size: 13px; font-weight: 600; line-height: 1.5;
 }
 
@@ -35,9 +35,15 @@
 /* Brand chips above the post list (liquidity/blog-brands.js): All, Giddy's, OFiDCrypt. Same look as the side panel's chips. */
 .brand-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .brand-chips[hidden] { display: none; }
+/* The brand pick on the page (liquidity/blog-brands.js): in All, the heading over the list fades from OFiDCrypt purple into
+   Giddy's gold, and the header shows both logos, the second tucked under the first's edge */
+.brand-fade { background: linear-gradient(90deg, var(--brand) 0%, #d8a940 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand-fade { width: fit-content; }   /* the fade spans the words, not the column */
+.brand .brand-logos { display: flex; flex: none; }
+.brand-pair .brand-logos img + img { margin-left: -12px; box-shadow: 0 0 0 2px var(--bg); }
 /* The sidebar and phone menu follow the brand pick (liquidity/blog-brands.js): a hidden post line or year stays hidden */
 .side a[hidden], #menu a[hidden], .side-group[hidden] { display: none; }
-.brand-chips button { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.brand-chips button { min-height: 40px; padding: 7px 14px; border: 1px solid var(--line); border-radius: var(--radius-chip); background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .brand-chips button[aria-pressed="true"] { background: var(--brand); border-color: transparent; color: #fff; }
 .brand-chips:not([hidden]) + .post-grid { margin-top: 16px; }
 .post-card img, .post-card-blank { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--surface-strong); }
@@ -89,7 +95,7 @@
   background: var(--surface-strong); color: var(--ink); font: inherit; font-weight: 400;
 }
 .suggest-card textarea { resize: vertical; min-height: 140px; }
-.suggest-btn { justify-self: start; padding: 11px 20px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.suggest-btn { justify-self: start; padding: 11px 20px; border: 0; border-radius: var(--radius-chip); background: var(--accent); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
 .suggest-btn:disabled { opacity: .6; cursor: default; }
 .suggest-link { justify-self: start; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 .suggest-muted { color: var(--ink-muted); }

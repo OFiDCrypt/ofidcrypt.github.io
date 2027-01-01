@@ -34,7 +34,7 @@
 .admin-tester { display: grid; gap: 10px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
 .admin-tester-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .admin-tester-name { font-weight: 600; font-size: 16px; }
-.admin-tag { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-muted); }
+.admin-tag { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--ink-muted); }
 .admin-tester-top .admin-toggle { margin-left: auto; }
 .admin-empty { color: var(--ink-muted); font-size: 14px; }
 .admin-facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; font-size: 14px; }
@@ -60,7 +60,7 @@
 .admin-textarea { width: 100%; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; margin-bottom: 10px; }
 .admin-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .admin-chip input { position: absolute; opacity: 0; pointer-events: none; }
-.admin-chip span { display: inline-block; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; cursor: pointer; }
+.admin-chip span { display: inline-block; padding: 7px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 14px; cursor: pointer; }
 .admin-chip input:checked + span { background: color-mix(in srgb, var(--brand) 22%, transparent); border-color: var(--brand); }
 .admin-chip input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
 .admin-toggle-sm .admin-switch { width: 36px; height: 22px; }
@@ -265,7 +265,7 @@
 .admin-seg button.on { color: var(--ink); background: color-mix(in srgb, var(--brand) 22%, transparent); }
 .admin-seg button.on.is-live { background: color-mix(in srgb, var(--admin-live) 22%, transparent); }
 .admin-seg button.on.is-preview { background: color-mix(in srgb, var(--admin-demo) 22%, transparent); }
-.admin-modepill { margin-left: 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-muted); text-decoration: none; align-self: center; }
+.admin-modepill { margin-left: 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--ink-muted); text-decoration: none; align-self: center; }
 .admin-modepill.is-demo { color: var(--admin-demo); border-color: var(--admin-demo); }
 .admin-modepill.is-live { color: var(--admin-live); border-color: var(--admin-live); }
 /* Demo / Live bubbles in a card's heading row (Madden, Dec 29: "margin above ... properly aligned upper right"): the bubble stays in the

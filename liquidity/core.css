@@ -3,7 +3,7 @@
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 /* Page side margin. Matches the lower nav's 18px corner radius, so on a phone the edges of page content line up
    with panels that slide out of the nav (they start where its corners stop curving, as in the Trip Sheet). */
-:root { --gutter: 18px; }
+:root { --gutter: 18px; --radius-chip: 12px; --radius-tag: 6px; }   /* chips and small buttons, quiet labels (Madden, Jan 1, 2027: the builder's squarer shape everywhere) */
 /* No grey or blue box flashing over what a finger taps (phones); buttons show their own pressed look */
 html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body {
@@ -226,7 +226,7 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
 .chip {
   display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; min-height: 44px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 600;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-chip); color: var(--ink); text-decoration: none; font-weight: 600;
 }
 .chip img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
 @media (min-width: 900px) { .band .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }

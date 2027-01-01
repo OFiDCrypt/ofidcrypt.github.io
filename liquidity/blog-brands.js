@@ -1,59 +1,110 @@
-/* The blog's brand pick (blog.ofidcrypt.com): All, Giddy's or OFiDCrypt. Each post card and each post line in the sidebar and
-   the phone menu carries its brands in data-brands (blog/src/render.mjs, from the post's "brands" line), so a pick shows only that
-   brand's posts everywhere on the page, and a year in the sidebar with none left is hidden too (Madden, Jan 1, 2027: the left
-   list should "hide and show the relevant posts as per categorized instead of being hardcoded").
-   Where the pick comes from: ?brand=giddys in the address (the Giddy's Shop app's Read list uses it), or on blog.giddys.ca the
-   reader's pick there (liquidity/blog-door.js). With neither, every post shows and the chips stay hidden, as before (Madden,
-   Dec 27); set ALWAYS to true to show the chips always. The chips are on the post list only; a post page's sidebar follows the
-   same pick, and the page being read always stays in the list. Loaded on every blog page. No libraries. */
-(function () {
+/* The blog's brand pick (blog.ofidcrypt.com and blog.giddys.ca): All, Giddy's or OFiDCrypt, switched in place on the page that
+   loaded, with no reload (Madden, Jan 1, 2027: "keep the page on the originally loaded domain for a quick switch"). The pick shows
+   only that brand's posts in the post list, the sidebar and the phone menu (each carries data-brands, blog/src/render.mjs), and
+   the page follows it: the header's logo and title, the browser title, the heading over the list (in All, "OFiDCrypt + Giddy's"
+   with the heading fading purple into gold), and the lower bar's Home, Docs and brand switcher (learn/src/appbar.mjs).
+   Where the pick starts: ?brand= in the address, else on blog.giddys.ca the reader's last pick there (liquidity/blog-door.js,
+   Giddy's the first time), else everything as built. The address keeps ?brand= so a shared link opens on the same pick.
+   On blog.ofidcrypt.com with no pick the chips stay hidden, as before (Madden, Dec 27); any pick shows them.
+   window.LiquidityBlogBrand = { get(), set(brand), host, name(brand) }; a change fires "liquidity:blog-brand" on window
+   (the bell's notes follow it, liquidity/blog-bell.js). Loaded on every blog page. No libraries. */
+(function (root) {
   "use strict";
-  const ALWAYS = false;
-  const door = window.LiquidityBlogDoor;   // blog.giddys.ca opens on Giddy's posts, or on all if the reader picked that
-  const asked = new URLSearchParams(location.search).get("brand") || (door ? door.brand : null);
-  const chips = document.querySelector(".brand-chips");
-  const ids = ["all", ...new Set([...document.querySelectorAll("[data-brands]")].flatMap((el) => el.dataset.brands.split(" ")).filter(Boolean))];
-  const hasBrand = (el, brand) => brand === "all" || (el.dataset.brands || "ofidcrypt").split(" ").includes(brand);
+  const doc = root.document;
+  const door = root.LiquidityBlogDoor || null;   // set only on blog.giddys.ca (and a preview opened with ?door=giddys)
+  const HOST = door ? "giddys" : "ofidcrypt";    // whose blog this domain is
+  const START = door ? "giddys" : "all";         // what the page shows with no ?brand=
+  const BRANDS = {
+    ofidcrypt: { name: "OFiDCrypt", logo: "/brands/ofidcrypt/media/ofidcrypt-logo.webp", home: "https://www.ofidcrypt.com/", docs: "https://docs.ofidcrypt.com/" },
+    giddys: { name: "Giddy\u2019s", logo: "/brands/ofidcrypt/media/giddys-logo.webp", home: "https://giddys.ca/", docs: "https://docs.ofidcrypt.com/giddys/overview" },
+  };
+  const BOTH = "OFiDCrypt + Giddy\u2019s";
+  const name = (b) => (BRANDS[b] ? BRANDS[b].name : BOTH);
+  const valid = (b) => b === "all" || !!BRANDS[b];
 
-  // The sidebar and the phone menu: each post line, then each year's heading when none of its posts is left
-  function lists(brand) {
-    document.querySelectorAll(".side, #menu").forEach((nav) => {
-      nav.querySelectorAll("a[data-year]").forEach((a) => { a.hidden = !hasBrand(a, brand) && a.getAttribute("aria-current") !== "page"; });
-      nav.querySelectorAll(".side-group[data-year]").forEach((h) => {
-        h.hidden = !nav.querySelector(`a[data-year="${h.dataset.year}"]:not([hidden])`);
-      });
-      // Off blog.giddys.ca the pick lives in the address, so the list's links carry it to the next page
-      if (!door) nav.querySelectorAll("a[data-year], a[data-all]").forEach((a) => {
-        const url = new URL(a.getAttribute("href"), location.href);
-        brand === "all" ? url.searchParams.delete("brand") : url.searchParams.set("brand", brand);
-        a.setAttribute("href", (url.pathname.split("/").pop() || ".") + url.search);
-      });
+  const chips = doc.querySelector(".brand-chips");   // on the post list only
+  const asked = new URLSearchParams(root.location.search).get("brand");
+  let current = valid(asked) ? asked : door ? door.brand : null;   // null: nothing picked (blog.ofidcrypt.com as built)
+  const hasBrand = (el, b) => b === "all" || (el.dataset.brands || "ofidcrypt").split(" ").includes(b);
+
+  // A link to another blog page keeps the pick (the domain's own starting pick needs no ?brand=)
+  function carry(href, b) {
+    const url = new URL(href, root.location.href);
+    b === START ? url.searchParams.delete("brand") : url.searchParams.set("brand", b);
+    return (url.pathname.split("/").pop() || ".") + url.search;
+  }
+
+  // ---------- the posts: list cards, sidebar and phone menu ----------
+  function posts(b) {
+    doc.querySelectorAll(".post-grid .post-card").forEach((c) => { c.hidden = !hasBrand(c, b); });
+    doc.querySelectorAll(".side, #menu").forEach((nav) => {
+      nav.querySelectorAll("a[data-year]").forEach((a) => { a.hidden = !hasBrand(a, b) && a.getAttribute("aria-current") !== "page"; });
+      nav.querySelectorAll(".side-group[data-year]").forEach((h) => { h.hidden = !nav.querySelector(`a[data-year="${h.dataset.year}"]:not([hidden])`); });
+      nav.querySelectorAll("a[data-year], a[data-all]").forEach((a) => a.setAttribute("href", carry(a.getAttribute("href"), b)));
+    });
+    if (chips) chips.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.brand === b)));
+  }
+
+  // ---------- the page around them: header, titles, heading, lower bar ----------
+  function page(b) {
+    const brand = doc.querySelector(".header .brand");
+    if (brand) {
+      const logos = BRANDS[b] ? [b] : ["ofidcrypt", "giddys"];
+      brand.classList.toggle("brand-pair", logos.length > 1);
+      brand.setAttribute("aria-label", name(b) + " Blog home");
+      brand.setAttribute("href", carry("./", b));
+      brand.innerHTML = '<span class="brand-logos">' + logos.map((id) => `<img src="${BRANDS[id].logo}" alt="" width="36" height="36">`).join("") + "</span>"
+        + (BRANDS[b] ? name(b) + " " : "") + '<span class="brand-sub">Blog</span>';
+    }
+    doc.title = doc.title.replace(/\|\s*(OFiDCrypt \+ Giddy\u2019s|OFiDCrypt|Giddy\u2019s)(\s+Blog)?\s*$/, (m, who, blog) => "| " + name(b) + (blog ? " Blog" : ""));
+    // The post list's brand line and heading (a post page's crumb is a link back to the list, and stays)
+    const crumb = [...doc.querySelectorAll("main .crumb")].find((p) => !p.querySelector("a"));
+    const h1 = crumb && crumb.nextElementSibling && crumb.nextElementSibling.tagName === "H1" ? crumb.nextElementSibling : null;
+    if (crumb) { crumb.textContent = name(b); crumb.classList.toggle("brand-fade", b === "all"); }
+    if (h1) h1.classList.toggle("brand-fade", b === "all");
+    bar(b);
+  }
+  function bar(b) {
+    const tabs = doc.querySelector(".tabs-labelled");
+    if (!tabs) return;
+    const own = BRANDS[b] || BRANDS[HOST];   // All: the domain's own brand
+    const set = (sel, href, label) => { const a = tabs.querySelector(sel); if (!a) return; a.href = href; if (label) { a.setAttribute("aria-label", label); a.title = label; } };
+    set('[data-link="home"]', own.home, own.name + " home");
+    set('[data-link="blog"]', carry("./", b));
+    set('[data-link="docs"]', own.docs);
+    tabs.querySelectorAll(".tab-switch a[data-brand]").forEach((a) => {
+      a.setAttribute("aria-pressed", String(b === "all" || a.dataset.brand === b));
+      a.href = carry("./", a.dataset.brand);
     });
   }
 
-  function show(brand, push) {
-    if (!ids.includes(brand)) brand = "all";
-    lists(brand);
-    if (chips) {
-      chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.brand === brand)));
-      document.querySelectorAll(".post-grid .post-card").forEach((c) => { c.hidden = !hasBrand(c, brand); });
+  // ---------- changing it ----------
+  function set(b, fromUser) {
+    if (!valid(b)) b = "all";
+    if (!chips && fromUser) { root.location.href = carry("./", b); return; }   // a post page: open the list on that pick
+    current = b;
+    if (chips) chips.hidden = false;
+    posts(b);
+    page(b);
+    if (fromUser) {
+      const url = new URL(root.location.href);
+      b === START ? url.searchParams.delete("brand") : url.searchParams.set("brand", b);
+      root.history.replaceState(null, "", url);
+      if (door) door.pick(b);
     }
-    if (push) {
-      const url = new URL(location.href);
-      brand === "all" ? url.searchParams.delete("brand") : url.searchParams.set("brand", brand);
-      history.replaceState(null, "", url);
-    }
+    root.dispatchEvent(new CustomEvent("liquidity:blog-brand", { detail: { brand: b } }));
   }
 
-  if (!ALWAYS && !asked) return;   // every post shows and the chips stay hidden
-  if (chips) {
-    chips.hidden = false;
-    chips.addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-brand]");
-      if (!b) return;
-      show(b.dataset.brand, true);
-      if (door && (b.dataset.brand === "all" || b.dataset.brand === "giddys")) door.pick(b.dataset.brand);
-    });
-  }
-  show(asked || "all", false);
-})();
+  root.LiquidityBlogBrand = Object.freeze({ get: () => current || "all", set: (b) => set(b, true), host: HOST, name });
+
+  if (chips) chips.addEventListener("click", (e) => { const x = e.target.closest("button[data-brand]"); if (x) set(x.dataset.brand, true); });
+  // The lower bar's logos pick in place on the post list, and open the list on that pick from a post
+  const switcher = doc.querySelector(".tabs-labelled .tab-switch");
+  if (switcher) switcher.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-brand]");
+    if (!a) return;
+    e.preventDefault();
+    set(a.dataset.brand, true);
+  });
+  if (current) set(current, false);   // a pick from the address or the door; otherwise the page stays as built
+})(window);
