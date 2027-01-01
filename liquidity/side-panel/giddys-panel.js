@@ -131,8 +131,17 @@ function mount() {
       .then((list) => (Array.isArray(list) && list.length ? list : Promise.reject(new Error("empty"))))
       .finally(() => clearTimeout(timer));
   };
-  const loadPosts = () => posts || (posts = (LIVE ? getList(LIVE, 4000) : Promise.reject(new Error("no live list")))
-    .catch(() => getList(FEED)).catch(() => []));
+  // Read again each time the panel opens, so a post changed or added on the blog shows without closing the app (Madden, Jan 1,
+  // 2027: "Make it reload"). A paint within 15 seconds of the last read (the account's own repaint) uses that read.
+  let readAt = 0, lastList = null;
+  const FRESH_MS = 15000;
+  const loadPosts = (again) => {
+    if (posts && !(again && Date.now() - readAt > FRESH_MS)) return posts;
+    readAt = Date.now();
+    return (posts = (LIVE ? getList(LIVE, 4000) : Promise.reject(new Error("no live list")))
+      .catch(() => getList(FEED)).catch(() => lastList || [])
+      .then((list) => (lastList = list)));
+  };
   const dateText = (d) => { const t = new Date(d + "T12:00:00Z"); return isNaN(t) ? "" : t.toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); };
   const postUrl = (p) => `${BLOG}/${encodeURIComponent(p.slug)}`;
 
@@ -164,8 +173,8 @@ function mount() {
       chips.append(c);
     });
     box.append(chips, list, more);
-    list.innerHTML = '<p class="gp-empty">Loading posts\u2026</p>';
-    loadPosts().then(draw);
+    if (lastList) draw(lastList); else list.innerHTML = '<p class="gp-empty">Loading posts\u2026</p>';   // the last list while the new one comes
+    loadPosts(true).then(draw);
     return box;
   }
   function postButton(p) {
