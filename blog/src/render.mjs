@@ -224,12 +224,12 @@ function sidebar(list, current) {
 }
 
 // The picture a page shows when its link is shared: the post's share card (1200 x 630 JPEG), else its cover or
-// card picture, else the OFiDCrypt share picture. Size and type only where they are known.
-export const DEFAULT_SHARE = 'https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-share.png';
+// card picture, else the OFiDCrypt Blog share card. Size and type only where they are known.
+export const DEFAULT_SHARE = 'https://www.ofidcrypt.com/brands/ofidcrypt/media/share-blog.jpg';
 export function sharePicture({ share, image, thumb } = {}) {
   if (share) return { url: absUrl(share), width: 1200, height: 630, type: 'image/jpeg' };
   if (image || thumb) return { url: absUrl(image || thumb) };
-  return { url: DEFAULT_SHARE, width: 1200, height: 630, type: 'image/png' };
+  return { url: DEFAULT_SHARE, width: 1200, height: 630, type: 'image/jpeg' };
 }
 
 // Open Graph and X (Twitter) card tags, so a shared link shows the post's own picture, title and description.

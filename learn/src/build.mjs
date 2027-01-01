@@ -206,7 +206,11 @@ function template(page, html, toc, { prefix, url, prevNext }) {
   <meta property="og:title" content="${esc(t)}">
   <meta property="og:description" content="${esc(page.meta.description)}">
   <meta property="og:url" content="${esc(url)}">
-  <meta property="og:image" content="https://www.ofidcrypt.com/brands/ofidcrypt/media/ofidcrypt-share.png">
+  <meta property="og:image" content="https://www.ofidcrypt.com/brands/ofidcrypt/media/share-docs.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="OFiDCrypt Docs: how OFiDCrypt, Giddy's and the tokens work">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
