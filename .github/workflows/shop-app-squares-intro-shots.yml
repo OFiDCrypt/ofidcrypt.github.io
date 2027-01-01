@@ -30,18 +30,21 @@ jobs:
           (cd /tmp/www && python3 -m http.server 8147 >/tmp/serve.log 2>&1 &)
           sleep 2; mkdir -p /tmp/shots
           NODE_PATH=/tmp/node_modules node apps/giddys-shop/mobile/tests/shots/squares-intro.js http://localhost:8147 /tmp/shots | tee /tmp/shots/result.txt
-          v=$(ls /tmp/shots/video/*.webm | head -1); mkdir -p /tmp/shots/frames
-          ffmpeg -loglevel error -i "$v" -vf "fps=25" /tmp/shots/frames/f%03d.png
-          ffmpeg -loglevel error -i "$v" -vf "fps=10,scale=130:-1,tile=16x5" -frames:v 1 /tmp/shots/sheet.png
-          cp "$v" /tmp/shots/opening.webm
+          for n in real slow; do
+            v=$(ls /tmp/shots/video-$n/*.webm | head -1); mkdir -p /tmp/shots/frames-$n
+            ffmpeg -loglevel error -i "$v" -vf "fps=25" /tmp/shots/frames-$n/f%03d.png
+            ffmpeg -loglevel error -i "$v" -vf "fps=10,scale=130:-1,tile=16x5" -frames:v 1 /tmp/shots/$n-sheet.png
+            cp "$v" /tmp/shots/opening-$n.webm
+          done
       - name: Push the frames
         if: always()
         run: |
           B="shop-app-squares-intro-shots-${GITHUB_SHA::7}-web"
-          mkdir -p /tmp/shots && cd /tmp/shots && rm -rf video
+          mkdir -p /tmp/shots && cd /tmp/shots && rm -rf video-real video-slow
           git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Frames for ${GITHUB_SHA::7}" --allow-empty
           git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
   android:
+    if: false   # the emulator draws too few frames to show the squares; Chrome films them (web job)
     strategy:
       fail-fast: false
       matrix:
