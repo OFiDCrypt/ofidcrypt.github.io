@@ -36,7 +36,7 @@
   const SPARE = 3000;         // ms: once it plays, the most it may run past the video's own length (a stall or two)
   const TILE = 32;            // px: the reveal's squares, about the size of the video's cubes on a phone screen
   const SPREAD = 520;         // ms: from the first square leaving to the last one starting to leave
-  const TUMBLE = 380;         // ms: one square's own exit
+  const TUMBLE = 420;         // ms: one square's own exit
 
   try {
     if (root.sessionStorage.getItem(KEY)) return;
@@ -56,9 +56,12 @@
     '.shop-intro.is-revealing{background:transparent;pointer-events:none}' +
     '.shop-intro.is-revealing video{display:none}' +
     '.shop-intro-tiles{position:absolute;inset:0;display:grid}' +
-    '.shop-intro-tiles i{background:#000;will-change:transform,opacity;' +
-      'animation:shop-intro-tile ' + TUMBLE + 'ms cubic-bezier(.5,0,.75,0) var(--d) both}' +
-    '@keyframes shop-intro-tile{to{transform:translateY(18%) rotate(var(--r)) scale(.2);opacity:0}}';
+    // Each square: solid black (its 1 px edge covers the seams between squares), then it drops, turns and shrinks away like a
+    // falling cube, fading only at the very end.
+    '.shop-intro-tiles i{background:#000;box-shadow:0 0 0 1px #000;will-change:transform,opacity;' +
+      'animation:shop-intro-tile ' + TUMBLE + 'ms cubic-bezier(.55,0,.8,.4) var(--d) both}' +
+    '@keyframes shop-intro-tile{0%{transform:none;opacity:1}70%{opacity:1}' +
+      '100%{transform:translateY(60%) rotate(var(--r)) scale(0);opacity:0}}';
   doc.head.appendChild(style);
 
   const layer = doc.createElement('div');

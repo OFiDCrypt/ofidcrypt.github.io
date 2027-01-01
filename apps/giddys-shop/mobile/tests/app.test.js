@@ -354,7 +354,7 @@ test('side panel: every page loads its tags after the link rules, and the Read l
   }
 });
 
-test('opening video: Android plays it on the shop page only, right after platform.js; Apple carries neither the script nor the videos', () => {
+test('opening video: Android plays it on the shop page only, right after its viewport tag; Apple carries neither the script nor the videos', () => {
   const w = build('android');
   const media = ['dark', 'light'].flatMap((t) => [`native/media/giddys-shop-intro-${t}.mp4`, `native/media/giddys-shop-intro-${t}.webp`]);
   assert.ok(has(w, 'native/intro-video.js'));
@@ -362,7 +362,9 @@ test('opening video: Android plays it on the shop page only, right after platfor
   assert.ok(!has(w, 'native/media/giddys-shop-intro.mp4'), 'the Dec 29 video is gone');
   const shop = fs.readFileSync(path.join(w, 'shop.html'), 'utf8');
   const at = shop.indexOf('/native/intro-video.js');
-  assert.ok(at > shop.indexOf('/native/platform.js') && at < shop.indexOf('/native/secure-kv.js'), 'right after platform.js, in the head');
+  const vp = shop.search(/<meta name="viewport"/);
+  assert.ok(at > shop.indexOf('/native/platform.js') && at < shop.indexOf('</head>'), 'after platform.js, in the head');
+  if (vp > -1) assert.ok(at > vp && at - vp < 200, 'right after the viewport tag, so its first frame is phone-sized');
   ['points.html', 'blinko.html', 'wallet.html', 'redeem.html'].forEach((p) => assert.doesNotMatch(fs.readFileSync(path.join(w, p), 'utf8'), /intro-video/, p));
   const i = build('ios');
   assert.ok(!has(i, 'native/intro-video.js'));
