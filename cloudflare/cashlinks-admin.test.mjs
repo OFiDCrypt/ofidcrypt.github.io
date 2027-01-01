@@ -126,17 +126,27 @@ await ok('server: one branch refusing is reported, the other still saved; main i
   assert.ok(!calls.write.some(w => w.branch === 'main'));
 });
 
-// ---------- the admin page's script, with a stand-in for its server function ----------
+// ---------- the admin page (admin/cashlinks.html + admin/cashlinks.js), with a stand-in for its server function ----------
 const html = readFileSync(new URL('../admin/cashlinks.html', import.meta.url), 'utf8');
-const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
+const pageJs = readFileSync(new URL('../admin/cashlinks.js', import.meta.url), 'utf8');
+const commonJs = readFileSync(new URL('../admin/admin-common.js', import.meta.url), 'utf8');
 
-await ok('admin page: no token box and nothing sent to GitHub from the page', async () => {
-  assert.doesNotMatch(html, /id="pat"|Personal Access Token|api\.github\.com|raw\.githubusercontent/);
+await ok('admin page: no token box and nothing sent to GitHub from the page; values are written as text', async () => {
+  for (const src of [html, pageJs]) assert.doesNotMatch(src, /id="pat"|Personal Access Token|api\.github\.com|raw\.githubusercontent/);
+  assert.doesNotMatch(pageJs, /innerHTML/);
+  assert.doesNotMatch(html, /onclick=/);
 });
 
 function page({ answer = { cards: FILE, links: {}, claimsHere: true }, down = false, saveAnswer } = {}) {
   const els = {}, sent = [];
-  const el = id => (els[id] ||= { id, value: '', checked: false, innerHTML: '', textContent: '', className: '', style: {}, disabled: false, classList: { add() {}, remove() {} }, appendChild() {}, querySelector: () => null });
+  const node = (id = '') => ({
+    id, value: '', textContent: '', className: '', disabled: false, children: [], listeners: {},
+    addEventListener(type, fn) { this.listeners[type] = fn; },
+    append(...kids) { this.children.push(...kids); }, replaceChildren() { this.children = []; },
+    get lastElementChild() { return this.children[this.children.length - 1]; },
+    querySelector() { return node(); }, closest() { return node(); }, scrollIntoView() {}, focus() {},
+  });
+  const el = id => (id === 'confirm' ? null : (els[id] ||= node(id)));
   const store = new Map([['ofid_updater_config', '{"pat":"github_pat_old"}']]);
   const fetch = async (url, opts = {}) => {
     assert.equal(String(url), '/admin/api/cashlinks');
@@ -146,47 +156,50 @@ function page({ answer = { cards: FILE, links: {}, claimsHere: true }, down = fa
     return new Response(JSON.stringify(answer), { status: 200 });
   };
   const ctx = {
-    document: { getElementById: el, querySelectorAll: () => [], createElement: () => ({ style: {}, className: '', innerHTML: '' }) }, window: {}, fetch, console, setTimeout, Response, JSON,
+    document: { readyState: 'complete', getElementById: el, querySelector: () => null, createElement: () => node() }, fetch, console, setTimeout, Response, JSON,
     localStorage: { getItem: k => store.get(k) || null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) },
-    confirm: () => true, navigator: { clipboard: { writeText: async () => {} } },
+    navigator: { clipboard: { writeText: async () => {} } },
   };
+  ctx.window = ctx;
+  ctx.confirm = () => true;   // confirmChange falls back to confirm() without the dialog
   vm.createContext(ctx);
-  vm.runInContext(script, ctx);
-  ctx.window.onload();
-  return { ctx, sent, store, status: () => el('push-status').innerHTML, note: () => el('engine-note').textContent, tokens: () => vm.runInContext('tokensData', ctx) };
+  vm.runInContext(commonJs, ctx);
+  vm.runInContext(pageJs, ctx);
+  const A = ctx.CashLinksAdmin;
+  return { load: A.load, save: A.save, sent, store, status: () => el('status').textContent, note: () => el('engine-note').textContent, tokens: () => A.cards() };
 }
 
-await ok('admin page: an old saved token is cleared; Load Live shows the server\'s cards', async () => {
+await ok('admin page: an old saved token is cleared; Load live shows the server\'s cards', async () => {
   const p = page();
   assert.equal(p.store.has('ofid_updater_config'), false);
-  await p.ctx.loadLiveData();
+  await p.load();
   assert.deepEqual(p.tokens().map(t => t.id), ['giddy', 'expb']);
   assert.match(p.status(), /Latest cards and links loaded/);
   assert.match(p.note(), /answers claims/);
 });
 
-await ok('admin page: Submit sends the cards to its server function with the page header, and reports both branches', async () => {
+await ok('admin page: Save sends the cards to its server function with the page header, and reports both branches', async () => {
   const p = page();
-  await p.ctx.loadLiveData();
-  await p.ctx.submitCards();
+  await p.load();
+  await p.save();
   const post = p.sent.find(s => s.method === 'POST');
   assert.equal(post.headers['X-Cashlinks-Panel'], '1');
   assert.deepEqual(post.body.cards.map(c => c.id), ['giddy', 'expb']);
-  assert.match(p.status(), /SUCCESS.*points engine only.*redesign and cloudflare-domains/);
+  assert.match(p.status(), /Saved.*points engine only.*redesign and cloudflare-domains/);
 });
 
-await ok('admin page: Submit before Load Live, or with the server down, saves nothing and says why', async () => {
+await ok('admin page: Save before Load live, or with the server down, saves nothing and says why', async () => {
   const p = page();
-  await p.ctx.submitCards();
-  assert.equal(p.sent.length, 0); assert.match(p.status(), /Press Load Live first/);
+  await p.save();
+  assert.equal(p.sent.length, 0); assert.match(p.status(), /Press Load live first/);
   const d = page({ down: true });
-  await d.ctx.loadLiveData();
+  await d.load();
   assert.match(d.status(), /Could not load the cards: The points engine did not answer/);
-  await d.ctx.submitCards();
+  await d.save();
   assert.equal(d.sent.filter(s => s.method === 'POST').length, 0);
   const half = page({ saveAnswer: new Response('{"claimsHere":true,"saved":["redesign"],"failed":["cloudflare-domains"]}', { status: 200 }) });
-  await half.ctx.loadLiveData();
-  await half.ctx.submitCards();
+  await half.load();
+  await half.save();
   assert.match(half.status(), /not to cloudflare-domains/);
 });
 

@@ -22,7 +22,7 @@ Each answer works once, so the box resets after every claim.
 The links now live in the points engine (`src/cashLinks.js` in OFiDCrypt/points-engine), not in this public repository.
 
 - **Admin:** `admin.giddys.ca/cashlinks` loads each card from `cashlinks-data.json` and its link from the engine
-  (`functions/admin/api/cashlinks`, behind Cloudflare Access, checked again by the engine). Submit saves the links to the
+  (`functions/admin/api/cashlinks`, behind Cloudflare Access, checked again by the engine). Save cards saves the links to the
   engine first, then the cards to GitHub (`redesign` and `cloudflare-domains`, never `main`). Once the engine answers claims,
   the file it saves has no `cashLink` fields. The server function saves the file with the site's own GitHub token (Pages
   secret `BLOG_GITHUB_TOKEN`, shared with the blog editor through `cloudflare/functions-lib/github.js`), so the page has no
@@ -31,7 +31,7 @@ The links now live in the points engine (`src/cashLinks.js` in OFiDCrypt/points-
   If it does, the engine checks the reCAPTCHA answer with Google and sends the link (`POST /v1/cashlinks/claim`). If not,
   the claim works as before: checked here, link from the file. Each answer is checked once, by one of the two.
 - **Switching on:** add `RECAPTCHA_SECRET` (the same secret as on Pages) to the points-engine service on Railway, deploy
-  both, then press Load Live and Submit once on the admin page. That one Submit moves the links and empties them from the file.
+  both, then press Load live and Save cards once on the admin page. That one save moves the links and empties them from the file.
 - **The old links stay readable in this repository's history.** Replace them with new Kinnected links in the admin page so
   the old ones stop paying out.
 

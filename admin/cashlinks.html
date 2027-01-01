@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Cash Links Updater • OFiDCrypt</title>
-  <!-- Admin tool: kept out of search results and link previews -->
+  <title>Cash links • Admin</title>
+  <!-- admin.giddys.ca/cashlinks: the gift cards on giddys.ca/cashlinks. Load live and Save go through this site's own server function
+       (functions/admin/api/cashlinks), which keeps the links in the points engine and saves the cards file to GitHub with the site's
+       token, so this page holds no token. Behind Cloudflare Access like every admin page. Script: admin/cashlinks.js. -->
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0b0616">
@@ -12,287 +14,63 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/admin-apple-touch-icon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
-  <style>
-    /* Admin tool only. The script at the end is unchanged from the old page, so these rules style
-       the ids and classes it uses (.token-card, .delete-btn, .status, .success, .error ...). */
-    label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 13px; color: var(--ink-soft); }
-    input {
-      width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 12px; font: 500 16px/1.3 var(--font);
-      color: var(--ink); background: var(--glass); border: 1px solid var(--line);
-    }
-    input::placeholder { color: var(--ink-muted); }
-    input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--glow); }
-    input[type="checkbox"] { width: 18px !important; min-height: 0; height: 18px; accent-color: var(--brand); }
-    button {
-      min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent; cursor: pointer;
-      font: 600 15px/1 var(--font); color: #fff; background: var(--brand); transition: background 200ms ease, transform 200ms ease;
-    }
-    button:hover { background: var(--brand-strong); }
-    button:active { transform: scale(0.98); }
-    button:disabled, button.disabled { background: var(--surface) !important; color: var(--ink-muted) !important; border-color: var(--line) !important; cursor: not-allowed !important; }
-    .btn-secondary { background: var(--surface); border-color: var(--line); color: var(--ink); }
-    .btn-secondary:hover { background: var(--surface-strong); }
-
-    /* Tool layout */
-    .tool-head { padding-block: 28px 4px; }
-    .tool-head h1 { font-size: clamp(28px, 6vw, 40px); }
-    .tool-head p { color: var(--ink-muted); margin-top: 6px; }
-    .container { width: min(1180px, 100% - 32px); margin: 20px auto 48px; display: grid; gap: 18px; }
-    .container > .card { padding: 20px 16px; }
-    .section-header { font-size: 20px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-    .section-header > div { display: flex; flex-wrap: wrap; gap: 10px; }
-    .token-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; }
-    .token-card { position: relative; padding: 18px 16px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); }
-    .token-card strong { font-size: 18px; }
-    .delete-btn { position: absolute; top: 12px; right: 12px; width: 36px; min-height: 36px; padding: 0; font-size: 22px; background: rgba(190, 18, 60, 0.85); }
-    .delete-btn:hover { background: #e11d48; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .id-input-wrapper { position: relative; display: flex; align-items: center; }
-    .id-input-wrapper input { padding-right: 46px; }
-    .copy-link-btn { position: absolute; right: 4px; width: 40px; min-height: 36px; padding: 0; background: none; font-size: 16px; }
-    .copy-link-btn:hover { background: var(--surface); }
-    .push-actions { display: grid; gap: 10px; margin-top: 22px; }
-    .push-actions button { width: 100%; min-height: 52px; }
-    .status { display: none; margin-top: 14px; padding: 14px; border-radius: 12px; text-align: center; font-weight: 600; border: 1px solid var(--line); background: var(--glass); }
-    .status.success { color: var(--live); background: rgba(20, 83, 45, 0.45); border-color: rgba(94, 234, 212, 0.5); }
-    .status.error { color: #fecaca; background: rgba(127, 29, 29, 0.45); border-color: rgba(248, 113, 113, 0.6); }
-    @media (max-width: 680px) {
-      .form-row { grid-template-columns: 1fr; }
-      .section-header > div { width: 100%; }
-      .section-header > div button { flex: 1; }
-    }
-    @media (min-width: 900px) { .container > .card { padding: 28px; } }
-  </style>
+  <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
+  <!-- ===== Header ===== -->
   <header class="header">
     <div class="wrap">
       <a class="brand" href="/" aria-label="Admin home">
         <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
-        OFiDCrypt
+        Admin
       </a>
       <nav class="nav" aria-label="Main">
-        <a href="/">Admin home</a>
+        <a href="/">Tools</a>
         <a href="https://giddys.ca/cashlinks">Cash links page</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
       </nav>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
     </div>
   </header>
-  <nav class="sheet" id="menu" aria-label="Menu">
-    <a href="https://giddys.ca/cashlinks">Cash links page</a>
-    <a href="https://giddys.ca/redeem">Redeem page</a>
-  </nav>
 
-  <section class="tool-head">
-    <div class="wrap">
-      <h1>Cash Links Updater</h1>
-      <p>Secure Admin Portal</p>
-    </div>
-  </section>
+  <!-- ===== Page ===== -->
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Cash links</p>
+      <h1>Cash links</h1>
+      <p>The gift cards on giddys.ca/cashlinks. Load the live cards, change them here, then save. The links themselves stay private in the points engine.</p>
+      <p id="status" class="admin-status" role="status">Press Load live to start.</p>
+    </section>
 
-  <div class="container">
-    <div class="card">
-      <div class="section-header">
-        <span>📋</span> Manage Tokens
-        <div style="margin-left:auto;">
-          <button onclick="loadLiveData()" class="btn-secondary">🔄 Load Live</button>
-          <button id="add-token-btn" onclick="addNewToken()">+ Add Token</button>
+    <section class="admin-card">
+      <div class="admin-card-head">
+        <h2>Cards</h2>
+        <div class="admin-actions">
+          <button class="btn" type="button" id="load">Load live</button>
+          <button class="btn" type="button" id="add" disabled>Add a card</button>
         </div>
       </div>
-      <div id="tokens-container" class="token-grid"></div>
-    </div>
+      <div id="cards" class="admin-grid2"><p class="admin-empty">No cards loaded yet.</p></div>
+    </section>
 
-    <div class="card">
-      <div class="section-header"><span>🚀</span> Save</div>
-      <p class="note"><strong>Cash links are kept private.</strong> Submit saves each card's Cash Link to the points engine and the rest of the card (ticker, title, picture) to the public cashlinks-data.json, with no links in it. The site saves the file itself, behind this page's sign-in, so no GitHub token is needed here. The cash links page then gets a link only after a visitor's reCAPTCHA is checked.</p>
-      <p class="note" id="engine-note"></p>
-      <div class="push-actions">
-        <button onclick="submitCards()">SUBMIT</button>
-      </div>
-      <div id="push-status" class="status"></div>
-    </div>
-  </div>
+    <section class="admin-card">
+      <h2>Save</h2>
+      <p class="admin-sub" id="engine-note"></p>
+      <button class="btn btn-primary" type="button" id="save">Save cards</button>
+    </section>
+  </main>
 
-  <!-- Updater script: Load Live and Submit both go through this site's own server function (functions/admin/api/cashlinks), which keeps the links in the points engine and saves the cards file to GitHub with the site's token. -->
-  <script>
-        // Who can open this page: Cloudflare Access on admin.giddys.ca (your email only), checked again by functions/_middleware.js.
-        // The old in-page password and the old GitHub token box are gone; clear any copy a browser still keeps from them.
-        try { localStorage.removeItem('ofid_gate_pass'); localStorage.removeItem('ofid_updater_config'); } catch (e) {}
+  <!-- ===== Confirm dialog (admin-common.js confirmChange) ===== -->
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Save this change?</h3>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Save</button></div>
+    </form>
+  </dialog>
 
-        let tokensData = [];
-        let dataLoaded = false;
-        // The links themselves live in the points engine (security review, Dec 26): functions/admin/api/cashlinks passes these on.
-        let engineReady = false;   // true once the engine has answered this page
-        let claimsHere = false;    // true when the engine answers claims (RECAPTCHA_SECRET set on Railway)
-        async function engineCall(method, body) {
-            const res = await fetch('/admin/api/cashlinks', {
-                method, credentials: 'same-origin',
-                headers: method === 'GET' ? {} : { 'Content-Type': 'application/json', 'X-Cashlinks-Panel': '1' },
-                body: body ? JSON.stringify(body) : undefined
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error((data.error && data.error.message) || data.error || ('HTTP ' + res.status));
-            return data;
-        }
-        function showEngineNote() {
-            const el = document.getElementById('engine-note');
-            if (!el) return;
-            el.textContent = !engineReady ? 'The points engine has not answered yet: press Load Live.'
-                : claimsHere ? 'The points engine answers claims. Submit takes the links out of the public file.'
-                : 'The points engine keeps the links, but RECAPTCHA_SECRET is not set there yet, so the links also stay in the public file for now.';
-        }
-
-        // 3. RENDER LOGIC
-        function renderTokens() {
-            const container = document.getElementById('tokens-container');
-            container.innerHTML = tokensData.length === 0
-                ? '<p style="text-align:center; width:100%; opacity:0.5;">No data loaded. Click "Load Live" to start.</p>'
-                : '';
-
-            tokensData.forEach((token, index) => {
-                const div = document.createElement('div');
-                div.className = 'token-card';
-                div.innerHTML = `
-                <strong style="color:#a000ff;">${token.ticker || 'NEW'}</strong>
-                <button onclick="deleteToken(${index})" class="delete-btn">×</button>
-                <div class="form-row">
-                    <div>
-                        <label>ID</label>
-                        <div class="id-input-wrapper">
-                            <input value="${token.id || ''}" onchange="updateField(${index}, 'id', this.value)">
-                            <button class="copy-link-btn" title="Copy Jump Link" onclick="copyJumpLink('${token.id}', this)">📋</button>
-                        </div>
-                    </div>
-                    <div><label>Ticker</label><input value="${token.ticker || ''}" onchange="updateField(${index}, 'ticker', this.value)"></div>
-                </div>
-                <label>Title</label><input value="${token.title || ''}" onchange="updateField(${index}, 'title', this.value)">
-                <label>Image Path</label><input value="${token.imageSrc || ''}" onchange="updateField(${index}, 'imageSrc', this.value)">
-                <label>Link Href</label><input value="${token.imageHref || ''}" onchange="updateField(${index}, 'imageHref', this.value)">
-                <label>Cash Link</label><input value="${token.cashLink || ''}" onchange="updateField(${index}, 'cashLink', this.value)">`;
-                container.appendChild(div);
-            });
-        }
-
-        function updateField(i, f, v) {
-            tokensData[i][f] = v;
-        }
-
-        function deleteToken(i) {
-            if (confirm('Delete this token?')) {
-                tokensData.splice(i, 1);
-                renderTokens();
-            }
-        }
-
-        function addNewToken() {
-            if (!dataLoaded) return;
-
-            tokensData.push({
-                id: "new",
-                ticker: "NEW",
-                title: "",
-                imageSrc: "",
-                imageHref: "",
-                cashLink: ""
-            });
-
-            renderTokens();
-
-            setTimeout(() => {
-                const containers = document.querySelectorAll('.token-card');
-                const lastCard = containers[containers.length - 1];
-
-                if (lastCard) {
-                    lastCard.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'center'
-                    });
-
-                    lastCard.style.transition = "box-shadow 0.5s ease";
-                    lastCard.style.boxShadow = "0 0 20px rgba(160, 0, 255, 0.6)";
-
-                    setTimeout(() => {
-                        const firstInput = lastCard.querySelector('input');
-                        if (firstInput) firstInput.focus();
-                        lastCard.style.boxShadow = "none";
-                    }, 600);
-                }
-            }, 100);
-        }
-
-        function updateAddButtonState() {
-            const addBtn = document.getElementById('add-token-btn');
-            if (dataLoaded) {
-                addBtn.disabled = false;
-                addBtn.classList.remove('disabled');
-            } else {
-                addBtn.disabled = true;
-                addBtn.classList.add('disabled');
-            }
-        }
-
-        // 4. LOAD AND SAVE (through functions/admin/api/cashlinks)
-        async function loadLiveData() {
-            showStatus('⏳ Loading...', '');
-            try {
-                const kept = await engineCall('GET');
-                tokensData = Array.isArray(kept.cards) ? kept.cards : [];
-                engineReady = true;
-                claimsHere = !!kept.claimsHere;
-                dataLoaded = true;
-                updateAddButtonState();
-                renderTokens();
-                showEngineNote();
-                showStatus('✅ Latest cards and links loaded', 'success');
-            } catch (e) {
-                engineReady = false;
-                showEngineNote();
-                showStatus('❌ Could not load the cards: ' + e.message, 'error');
-            }
-        }
-
-        async function copyJumpLink(id, btn) {
-            const fullLink = window.location.origin + "/cashlinks.html#" + id;
-            try {
-                await navigator.clipboard.writeText(fullLink);
-                const originalIcon = btn.innerHTML;
-                btn.innerHTML = '✅';
-                setTimeout(() => { btn.innerHTML = originalIcon; }, 1500);
-            } catch (err) {
-                console.error('Failed to copy', err);
-            }
-        }
-
-        async function submitCards() {
-            if (!dataLoaded || !engineReady) return showStatus('❌ Press Load Live first, so the links in the points engine are loaded.', 'error');
-            showStatus('⏳ Saving the links to the points engine and the cards to the site...', '');
-            let r;
-            try {
-                r = await engineCall('POST', { cards: tokensData });
-            } catch (e) {
-                return showStatus('❌ ' + e.message, 'error');
-            }
-            claimsHere = !!r.claimsHere;
-            showEngineNote();
-            const where = claimsHere ? 'Links saved to the points engine only' : 'Links saved to the points engine, and kept in the file until RECAPTCHA_SECRET is set';
-            const saved = r.saved || [], failed = r.failed || [];
-            if (!failed.length) showStatus(`✅ SUCCESS! ${where}; cards saved (${saved.join(' and ')}).`, 'success');
-            else showStatus(`⚠️ Links saved. Cards saved to ${saved.join(' and ') || 'no branch'}, but not to ${failed.join(' and ')}. Press Submit again.`, 'error');
-        }
-
-        function showStatus(msg, type) {
-            const el = document.getElementById('push-status');
-            el.innerHTML = msg;
-            el.className = 'status ' + (type || '');
-            el.style.display = 'block';
-        }
-
-        window.onload = () => {
-            renderTokens();
-            updateAddButtonState();
-            showEngineNote();
-        };
-    </script>
+  <!-- ===== Scripts ===== -->
   <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/cashlinks.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 # OFiDCrypt docs
 Source: https://docs.ofidcrypt.com/introduction
 
-OFiDCrypt is a Canadian, family-first commerce platform with digital gifting built in. These docs explain its businesses, Giddy's, digital gifts, the tokens and the apps.
+OFiDCrypt is a Canadian, family-first commerce platform with digital gifting built in. These docs explain its businesses, Giddy's, gifts, tokens and apps.
 
 OFiDCrypt is a Canadian, family-first commerce platform with digital gifting built in, for families, small businesses and partner communities. The idea is simple: buying something for someone should be able to carry a little more joy, so a purchase can come with a digital gift inside.
 

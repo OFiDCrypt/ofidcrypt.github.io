@@ -187,7 +187,7 @@ a.card { color: var(--ink); text-decoration: none; transition: transform 200ms e
 a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .card-top { display: flex; align-items: center; gap: 14px; }
 .card-top img { width: 56px; height: 56px; border-radius: 50%; flex: none; object-fit: cover; }
-.card h3 { font-size: 20px; }
+.card h3, .card .card-title { font-size: 20px; }   /* .card-title: a card heading one level up, where the page has no h2 before it */
 .card p { color: var(--ink-soft); }
 .card .tagline { color: var(--ink); font-weight: 600; }
 /* Badges (Madden, Dec 29: the round pill's curve lined up with nothing; he picked the metal plate, like Trip Sheet's

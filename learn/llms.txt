@@ -4,7 +4,7 @@
 
 ## Start
 
-- [OFiDCrypt docs](https://docs.ofidcrypt.com/introduction.md): OFiDCrypt is a Canadian, family-first commerce platform with digital gifting built in. These docs explain its businesses, Giddy's, digital gifts, the tokens and the apps.
+- [OFiDCrypt docs](https://docs.ofidcrypt.com/introduction.md): OFiDCrypt is a Canadian, family-first commerce platform with digital gifting built in. These docs explain its businesses, Giddy's, gifts, tokens and apps.
 - [What is OFiDCrypt?](https://docs.ofidcrypt.com/what-is-ofidcrypt.md): A Canadian family business that builds simple storefronts and apps where every purchase can carry a digital gift, and the home of Giddy's.
 - [Get started](https://docs.ofidcrypt.com/getting-started.md): Set up a Solana wallet, find your digital gift code and redeem it, in three steps.
 
