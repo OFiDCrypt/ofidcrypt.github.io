@@ -8,12 +8,17 @@
    A source, from any host script, before or after this module loads:
      (window.LiquidityNoticeSources = window.LiquidityNoticeSources || []).push({ load: () => Promise<[notice]> })
      notice: { id, title, text, counts (true: adds to the bell's count until the list is opened), badge(el)?, action?: { label, run } }
-   window.LiquidityNotices: { add(source), refresh(), open(), close() }. No libraries. */
+   window.LiquidityNotices: { add(source), refresh(), open(), close(), clear() }.
+   Clear all (Madden, Jan 1, 2027: "Add a clear all read to notifications"): takes every note now listed off the list on this
+   device until it comes back as a new one (a note with a new id, such as the next day's spin). No libraries. */
 import { createDrawer } from "../drawer.js";
 
 const SEEN = "lq:notices:seen";
 const read = () => { try { return JSON.parse(localStorage.getItem(SEEN)) || []; } catch (e) { return []; } };
 const keep = (ids) => { try { localStorage.setItem(SEEN, JSON.stringify(ids.slice(-60))); } catch (e) { /* private mode */ } };
+const CLEARED = "lq:notices:cleared";
+const cleared = () => { try { return JSON.parse(localStorage.getItem(CLEARED)) || []; } catch (e) { return []; } };
+const keepCleared = (ids) => { try { localStorage.setItem(CLEARED, JSON.stringify(ids.slice(-60))); } catch (e) { /* private mode */ } };
 
 const btn = document.querySelector('.header .tools [data-tool="bell"]');
 const sources = [];
@@ -33,6 +38,7 @@ function render() {
   if (!drawer) return;
   const list = drawer.el.querySelector(".ntc-list");
   list.replaceChildren();
+  drawer.el.querySelector(".ntc-clear").hidden = !items.length;
   if (!items.length) {
     const p = document.createElement("p");
     p.className = "ntc-empty";
@@ -69,8 +75,10 @@ function make() {
     labelledBy: "ntcT",
     grips: ["h2"],
     lock: "notices",
-    html: '<button class="tabs-drawer-line" type="button" aria-label="Close"></button><h2 id="ntcT">Notifications</h2><div class="ntc-list"></div>',
+    html: '<button class="tabs-drawer-line" type="button" aria-label="Close"></button><div class="ntc-head"><h2 id="ntcT">Notifications</h2>'
+      + '<button class="ntc-clear" type="button">Clear all</button></div><div class="ntc-list"></div>',
   });
+  drawer.el.querySelector(".ntc-clear").addEventListener("click", clear);
 }
 
 function open() {
@@ -81,10 +89,18 @@ function open() {
   count();
 }
 function close() { if (drawer) drawer.close(); }
+function clear() {
+  const ids = items.map((i) => i.id);
+  keepCleared([...new Set(cleared().concat(ids))]);
+  keep([...new Set(read().concat(ids))]);
+  items = [];
+  render();
+  count();
+}
 
 function refresh() {
   return Promise.all(sources.map((s) => Promise.resolve().then(s.load).catch(() => [])))
-    .then((r) => { items = r.flat().filter(Boolean); count(); if (drawer && drawer.isOpen()) render(); });
+    .then((r) => { const gone = cleared(); items = r.flat().filter((i) => i && !gone.includes(i.id)); count(); if (drawer && drawer.isOpen()) render(); });
 }
 function add(source) { sources.push(source); return refresh(); }
 
@@ -93,7 +109,7 @@ if (btn) {
   const queued = window.LiquidityNoticeSources || [];
   queued.forEach((s) => sources.push(s));
   window.LiquidityNoticeSources = { push: (s) => add(s) };   // sources added later go straight in
-  window.LiquidityNotices = Object.freeze({ add, refresh, open, close });
+  window.LiquidityNotices = Object.freeze({ add, refresh, open, close, clear });
   refresh();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });   // back to the app
 }

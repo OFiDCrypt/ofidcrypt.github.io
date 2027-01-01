@@ -27,7 +27,7 @@ import { pickBanners, bannerInfo } from './banners.mjs';
 
 export const SITE = 'https://blog.ofidcrypt.com';
 // Bump when liquidity/docs.css, blog.css, share.css or share.js change, so phones that kept an older copy fetch the new one.
-export const ASSETS_V = '20270101c';   // raised with blog-door.js (Jan 1, 2027), so phones fetch the new files
+export const ASSETS_V = '20270101d';   // raised with blog-door.js (Jan 1, 2027), so phones fetch the new files
 const DOCS = 'https://docs.ofidcrypt.com';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -322,6 +322,7 @@ ${main}
   ${footerHtml('ofidcrypt', { note: 'Nothing on this blog is financial advice.' })}
   ${appBar('blog')}
   <script src="/liquidity/blog-brands.js?v=${ASSETS_V}" defer></script>
+  <script src="/liquidity/blog-bell.js?v=${ASSETS_V}" defer></script>
   <script src="/liquidity/core.js" defer></script>
   <script src="/liquidity/docs.js" defer></script>
   <script src="/liquidity/share.js?v=${ASSETS_V}" defer></script>

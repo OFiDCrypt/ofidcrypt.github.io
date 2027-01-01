@@ -24,7 +24,7 @@
 
 /* The small Share button at the top of a page */
 .lq-share-jump {
-  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: var(--radius-chip);
   border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); font: 600 14px/1 var(--font); text-decoration: none;
 }
 .lq-share-jump:hover, .lq-share-jump:focus-visible { color: var(--ink); border-color: var(--brand); }

@@ -39,7 +39,7 @@
 .gp-gear { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink-soft); cursor: pointer; }
 .gp-gear svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .gp-chips { display: flex; gap: 6px; margin-bottom: 10px; }
-.gp-chips button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.gp-chips button { padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--radius-chip, 12px); background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .gp-chips button[aria-pressed="true"] { background: var(--brand); border-color: transparent; color: #fff; }
 .gp-posts { display: grid; gap: 8px; }
 .gp-post { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; width: 100%; padding: 6px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
