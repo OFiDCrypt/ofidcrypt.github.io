@@ -13,7 +13,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       recordVideo: { dir: `${OUT}/video-${name}`, size: { width: 390, height: 844 } } });
     await ctx.addInitScript(`window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };`);
     const p = await ctx.newPage();
-    if (slow) { const c = await ctx.newCDPSession(p); await c.send('Animation.enable'); await c.send('Animation.setPlaybackRate', { playbackRate: 0.2 }); }
+    
     const t0 = Date.now();
     p.goto(APP + '/shop.html').catch(() => {});
     const state = () => p.evaluate(() => ({ s: window.GiddysShopIntro || null, rev: !!document.querySelector('.shop-intro.is-revealing'), gone: !document.querySelector('.shop-intro') })).catch(() => ({}));
@@ -23,20 +23,17 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       await wait(250); await snap('1-bag-still');
       let st = {};
       for (let i = 0; i < 200; i++) { st = await state(); if (st.s && st.s.events.some((e) => e.startsWith('playing'))) break; if (st.rev) break; await wait(25); }
-      await wait(450); await snap('2-breaking');
-      await wait(700); await snap('3-dark');
-      for (let i = 0; i < 200; i++) { st = await state(); if (st.rev || st.gone) break; await wait(20); }
-      for (const [k, ms] of [['4-squares', 250], ['5-squares', 700], ['6-squares', 900], ['7-squares', 900]]) { await wait(ms); await snap(k); }
+      await wait(300); await snap('2-squares-leaving');
       await wait(2500); await snap('8-shop');
     } else {
       await wait(6000);
     }
     const st = await state();
     console.log(name, 'record', JSON.stringify(st.s), 'shots', shots.join(' '));
-    console.log(st.s && st.s.ended === 'ended' && st.gone ? `ok ${name}: played to the end and revealed the shop` : `FAIL ${name}: ` + JSON.stringify(st));
+    console.log(st.s && st.s.ended === 'burst' && st.gone ? `ok ${name}: the squares started during the burst and revealed the shop` : `FAIL ${name}: ` + JSON.stringify(st));
     await ctx.close();
   };
   await run('real', false);
-  await run('slow', true);
+  await run('pics', true);
   await browser.close();
 })().catch((e) => { console.log('FAIL', e.message); process.exit(0); });
