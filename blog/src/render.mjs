@@ -27,7 +27,7 @@ import { pickBanners, bannerInfo } from './banners.mjs';
 
 export const SITE = 'https://blog.ofidcrypt.com';
 // Bump when liquidity/docs.css, blog.css, share.css or share.js change, so phones that kept an older copy fetch the new one.
-export const ASSETS_V = '20270101b';   // raised with blog-door.js (Jan 1, 2027), so phones fetch the new files
+export const ASSETS_V = '20270101c';   // raised with blog-door.js (Jan 1, 2027), so phones fetch the new files
 const DOCS = 'https://docs.ofidcrypt.com';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -204,7 +204,8 @@ export function toMarkdown(meta, md) {
 // Main sites: the same links top of the sidebar and the phone menu (one line each).
 const mainSites = () => ['<p class="side-group">Main sites</p>', '<a href="https://www.ofidcrypt.com/">OFiDCrypt home</a>', '<a href="https://giddys.ca/">Giddy\'s home</a>', `<a href="${DOCS}/">OFiDCrypt Docs</a>`];
 
-// The post list for the sidebar and the phone menu, grouped by year, one line each.
+// The post list for the sidebar and the phone menu, grouped by year, one line each. Each post line carries its brands and its
+// year, so liquidity/blog-brands.js can show only the picked brand's posts (and hide a year with none left).
 function sidebar(list, current) {
   const years = [];
   for (const p of list) {
@@ -213,11 +214,11 @@ function sidebar(list, current) {
     years[years.length - 1].items.push(p);
   }
   return [
-    `<a href="./"${current === '' ? ' aria-current="page"' : ''}>All posts</a>`,
+    `<a href="./" data-all${current === '' ? ' aria-current="page"' : ''}>All posts</a>`,
     `<a href="suggest"${current === 'suggest' ? ' aria-current="page"' : ''}>Suggest a post</a>`,
     ...years.flatMap(({ y, items }) => [
-      `<p class="side-group">${y}</p>`,
-      ...items.map((p) => `<a href="${esc(p.slug)}"${p.slug === current ? ' aria-current="page"' : ''}>${esc(p.meta.title)}</a>`),
+      `<p class="side-group" data-year="${y}">${y}</p>`,
+      ...items.map((p) => `<a href="${esc(p.slug)}" data-brands="${brandsOf(p.meta).join(' ')}" data-year="${y}"${p.slug === current ? ' aria-current="page"' : ''}>${esc(p.meta.title)}</a>`),
     ]),
   ];
 }
@@ -320,6 +321,7 @@ ${main}
   </div>
   ${footerHtml('ofidcrypt', { note: 'Nothing on this blog is financial advice.' })}
   ${appBar('blog')}
+  <script src="/liquidity/blog-brands.js?v=${ASSETS_V}" defer></script>
   <script src="/liquidity/core.js" defer></script>
   <script src="/liquidity/docs.js" defer></script>
   <script src="/liquidity/share.js?v=${ASSETS_V}" defer></script>
@@ -384,8 +386,7 @@ export function indexPage(list, exists = () => true, drafts = []) {
 ${drafts.length ? `      <section class="post-drafts" aria-label="Drafts"><p class="post-draft" role="note"><strong>Drafts</strong> Only previews list these. The live blog doesn't show them.</p>
         <ul>${drafts.map((d) => `<li><a href="${esc(d.slug)}">${blogInline(d.meta.title)}</a></li>`).join('')}</ul></section>\n` : ''}      <div class="post-grid">
 ${cards}
-      </div>
-      <script src="/liquidity/blog-brands.js" defer></script>`;
+      </div>`;
   const jsonld = { '@context': 'https://schema.org', '@type': 'Blog', name: 'OFiDCrypt Blog', url: `${SITE}/`, publisher: author, blogPost: list.map((p) => ({ '@type': 'BlogPosting', headline: p.meta.title, datePublished: isoStamp(p.meta), url: `${SITE}/${p.slug}` })) };
   return shell({ title: 'Blog | OFiDCrypt', description: 'News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy\'s.', url: `${SITE}/`, image: null, type: 'website', jsonld, current: '', list, main });
 }

@@ -35,6 +35,8 @@
 /* Brand chips above the post list (liquidity/blog-brands.js): All, Giddy's, OFiDCrypt. Same look as the side panel's chips. */
 .brand-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .brand-chips[hidden] { display: none; }
+/* The sidebar and phone menu follow the brand pick (liquidity/blog-brands.js): a hidden post line or year stays hidden */
+.side a[hidden], #menu a[hidden], .side-group[hidden] { display: none; }
 .brand-chips button { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .brand-chips button[aria-pressed="true"] { background: var(--brand); border-color: transparent; color: #fff; }
 .brand-chips:not([hidden]) + .post-grid { margin-top: 16px; }

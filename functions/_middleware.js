@@ -370,7 +370,17 @@ export function withSecurityHeaders(res, host, pathname) {
   if (!res || res.status === 101) return res;
   const out = new Response(res.body, res);
   for (const [k, v] of Object.entries(securityHeaders(host, pathname))) if (!out.headers.has(k)) out.headers.set(k, v);
+  if (isOpenFeed(host, pathname)) out.headers.set('Access-Control-Allow-Origin', '*');
   return out;
+}
+
+// ---------- open feeds ----------
+// The blog's latest.json (titles, dates, pictures, brands; public on the blog already) can be read from another address: the
+// Giddy's Shop app's side panel reads the live list from blog.ofidcrypt.com, so new posts show without a new app build
+// (Madden, Jan 1, 2027). Only this file; nothing else on the site is opened to other addresses.
+export function isOpenFeed(host, pathname) {
+  const blog = SITES[host]?.folder === '/blog/';
+  return pathname === '/blog/latest.json' || (blog && pathname === '/latest.json');
 }
 
 // ---------- search headers ----------

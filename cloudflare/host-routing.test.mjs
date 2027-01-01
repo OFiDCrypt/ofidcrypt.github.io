@@ -11,7 +11,7 @@ const { onRequest, plan, siteFor, tagsFor, robotsFor, sitemapFor, SITES, isAdmin
 // Pretend build: a few files, and Pages' habit of redirecting /x/index.html to /x/ and serving /shop for shop.html.
 const FILES = new Set(['/', '/shop', '/wallet', '/assets/js/webapp/wallet.js', '/tokens', '/brands/ofidcrypt/brand.css', '/apps/giddys-blinko/', '/apps/giddys-blinko/src/main.js', '/apps/giddys-blinko/sw.js', '/favicon.png', '/giddys/',
   '/admin/', '/admin/cashlinks', '/admin/test/swap', '/learn/', '/learn/tokens/overview', '/learn/tokens/overview.md', '/learn/llms.txt', '/learn/sitemap.xml', '/learn/search-index.json',
-  '/blog/', '/blog/readme-welcome', '/blog/sitemap.xml', '/blog/feed.xml', '/blog/media/readme-welcome-1.webp']);
+  '/blog/', '/blog/readme-welcome', '/blog/latest.json', '/blog/sitemap.xml', '/blog/feed.xml', '/blog/media/readme-welcome-1.webp']);
 const ASSETS = {
   async fetch(req) {
     const u = new URL(req.url);
@@ -78,6 +78,14 @@ const doorRobots = await run('https://blog.giddys.ca/robots.txt');
 assert.equal(doorRobots.status, 200);
 assert.doesNotMatch(doorRobots.body, /Sitemap:/);
 assert.equal((await run('https://blog.giddys.ca/sitemap.xml')).status, 404);
+
+// The blog's latest.json can be read from another address (the Giddy's Shop app's Read list); other files can't
+const openFeed = async (address) => (await onRequest({ request: new Request(address), env: { ASSETS }, next: async () => ASSETS.fetch(new Request(address)) })).headers.get('Access-Control-Allow-Origin');
+assert.equal(await openFeed('https://blog.ofidcrypt.com/latest.json'), '*');
+assert.equal(await openFeed('https://blog.giddys.ca/latest.json'), '*');
+assert.equal(await openFeed('https://blog-x.giddys-ofidcrypt.pages.dev/blog/latest.json'), '*');
+assert.equal(await openFeed('https://blog.ofidcrypt.com/readme-welcome'), null);
+assert.equal(await openFeed('https://giddys.ca/shop'), null);
 
 // A redirect inside the folder comes back without the folder in it
 const r = await run('https://blinko.giddys.ca/index.html');
@@ -203,4 +211,4 @@ assert.equal((await accessCheck(new Request('https://admin.giddys.ca/'), { ACCES
 resetAccessKeyCache();
 globalThis.fetch = realFetch;
 
-console.log(`host routing: ${checks.length + 52} checks passed`);
+console.log(`host routing: ${checks.length + 57} checks passed`);
