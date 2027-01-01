@@ -1,0 +1,48 @@
+ok after app 320: the daily spin sheet slid up by itself
+ok after app 320: ticking Don't remind me tells the account
+ok after app 320: Settings opened
+ok after app 320: Settings shows Spin reminder: On
+ok after app 320: the switch turns it off on the account
+ok after app 320: nothing wider than the screen
+ok after app 320: no script errors
+ok after app 320: with the reminder off, the sheet stays shut on the next open
+ok after web 320: the daily spin slides out by itself
+ok after web 320: ticking tells the account
+ok after web 320: Notifications card under Signed in as
+ok after web 320: the card shows the account's choice (Off after the tick)
+ok after web 320: nothing wider than the screen
+ok after web 320: no script errors
+ok after app 412: the daily spin sheet slid up by itself
+ok after app 412: ticking Don't remind me tells the account
+ok after app 412: Settings opened
+ok after app 412: Settings shows Spin reminder: On
+ok after app 412: the switch turns it off on the account
+ok after app 412: nothing wider than the screen
+ok after app 412: no script errors
+ok after app 412: with the reminder off, the sheet stays shut on the next open
+ok after web 412: the daily spin slides out by itself
+ok after web 412: ticking tells the account
+ok after web 412: Notifications card under Signed in as
+ok after web 412: the card shows the account's choice (Off after the tick)
+ok after web 412: nothing wider than the screen
+ok after web 412: no script errors
+ok before app 320: the daily spin sheet slid up by itself
+ok before app 320: no Don't remind me box (before)
+ok before app 320: Settings opened
+ok before app 320: no Spin reminder switch (before)
+ok before app 320: nothing wider than the screen
+ok before app 320: no script errors
+ok before web 320: the daily spin does not slide out (bell only)
+ok before web 320: Notifications card not there (before)
+ok before web 320: nothing wider than the screen
+ok before web 320: no script errors
+ok before app 412: the daily spin sheet slid up by itself
+ok before app 412: no Don't remind me box (before)
+ok before app 412: Settings opened
+ok before app 412: no Spin reminder switch (before)
+ok before app 412: nothing wider than the screen
+ok before app 412: no script errors
+ok before web 412: the daily spin does not slide out (bell only)
+ok before web 412: Notifications card not there (before)
+ok before web 412: nothing wider than the screen
+ok before web 412: no script errors
