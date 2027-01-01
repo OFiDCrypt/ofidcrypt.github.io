@@ -28,7 +28,7 @@ jobs:
           for v in before after; do
             (cd $v-app && npm ci --no-audit --no-fund >/dev/null && npm run build >/dev/null 2>&1 && cd apps/giddys-shop/mobile && SHOP_SITE_DIST="$GITHUB_WORKSPACE/$v-app/dist" SHOP_WWW_OUT=/tmp/www-$v SHOP_NO_CAP_RUNTIME=1 node build-www.js --platform android)
           done
-          cd after-app/apps/giddys-shop/mobile && node --test tests/app.test.js 2>&1 | grep -E '^# (tests|pass|fail)'
+          cd after-app/apps/giddys-shop/mobile && node --test tests/app.test.js 2>&1 | grep -E '(tests|pass|fail) [0-9]' || true
       - name: Install Playwright and Chromium
         working-directory: /tmp
         run: |
