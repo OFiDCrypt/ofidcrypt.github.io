@@ -1,0 +1,55 @@
+# Pictures of the daily spin reminder, before and after (pictures branch wheel-remind-pictures only; never merged).
+# before: app from giddys-shop-app, website from redesign. after: app from shop-wheel-remind (this branch), website from web-wheel-remind.
+# Every points engine call is answered by the picture script. Pictures go to the branch wheel-remind-shots-<commit>.
+name: Daily spin reminder pictures
+on:
+  push:
+    branches: [wheel-remind-pictures]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+        with: { path: after-app }
+      - uses: actions/checkout@v5
+        with: { path: before-app, ref: giddys-shop-app }
+      - uses: actions/checkout@v5
+        with: { path: after-web, ref: web-wheel-remind }
+      - uses: actions/checkout@v5
+        with: { path: before-web, ref: redesign }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Build both app copies
+        run: |
+          for v in before after; do
+            (cd $v-app && npm ci --no-audit --no-fund >/dev/null && npm run build >/dev/null 2>&1 && cd apps/giddys-shop/mobile && SHOP_SITE_DIST="$GITHUB_WORKSPACE/$v-app/dist" SHOP_WWW_OUT=/tmp/www-$v SHOP_NO_CAP_RUNTIME=1 node build-www.js --platform android)
+          done
+          cd after-app/apps/giddys-shop/mobile && node --test tests/app.test.js 2>&1 | grep -E '^# (tests|pass|fail)'
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures at 320 and 412 px
+        run: |
+          (cd /tmp/www-before && python3 -m http.server 8141 >/tmp/s1.log 2>&1 &)
+          (cd /tmp/www-after && python3 -m http.server 8142 >/tmp/s2.log 2>&1 &)
+          (cd before-web && python3 -m http.server 8143 >/tmp/s3.log 2>&1 &)
+          (cd after-web && python3 -m http.server 8144 >/tmp/s4.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          S=after-app/apps/giddys-shop/mobile/tests/shots/wheel-remind.js
+          NODE_PATH=/tmp/node_modules node $S http://localhost:8141 http://localhost:8143 /tmp/shots before || true
+          NODE_PATH=/tmp/node_modules node $S http://localhost:8142 http://localhost:8144 /tmp/shots after || true
+          cat /tmp/shots/*-result.txt > /tmp/shots/result.txt || true
+          echo "::notice title=pictures::$(grep -c '^ok' /tmp/shots/result.txt) ok; $(grep -c '^FAIL' /tmp/shots/result.txt) failed"
+      - name: Push the pictures
+        if: always()
+        run: |
+          B="wheel-remind-shots-${GITHUB_SHA::7}"
+          mkdir -p /tmp/shots && cd /tmp/shots
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q --allow-empty -m "Pictures for ${GITHUB_SHA::7}"
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
