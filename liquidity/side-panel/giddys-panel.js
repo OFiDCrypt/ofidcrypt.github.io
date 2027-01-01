@@ -31,7 +31,9 @@
        settings() -> [{ label, node }]   the app's own lines in Settings, each under its label, above Help (the Giddy's Shop app:
                                 "Blinko app: Always / Ask first", native/blinko-handoff.js; Dec 29). Asked at each paint, so they show as they are now.
      }
-   Other knobs: <meta name="liquidity-blog-feed" content="..."> for where latest.json is (default /blog/latest.json),
+   Other knobs: <meta name="liquidity-blog-feed" content="..."> for where latest.json is (default /blog/latest.json), and
+   <meta name="liquidity-blog-live" content="..."> for the live list to read first (the app: blog.ofidcrypt.com's own latest.json,
+   so new posts and their brands show without a new app build; Madden, Jan 1, 2027), with the feed above kept for when it can't load,
    and <meta name="liquidity-board"> (core.js) for the account page. Styles: side-panel.css, "the Giddy's panel's insides". */
 
 import { createSidePanel } from "./side-panel.js";
@@ -47,6 +49,7 @@ function mount() {
   const meta = (name) => document.querySelector(`meta[name="${name}"]`)?.content;
   const BOARD = meta("liquidity-board") || "https://giddys.ca/leaderboard.html";
   const FEED = meta("liquidity-blog-feed") || "/blog/latest.json";
+  const LIVE = meta("liquidity-blog-live") || "";
   const BLOG = "https://blog.ofidcrypt.com";
   const POSTS_SHOWN = 5;
   const leaves = (href) => { try { return !!host.leavesApp?.(href); } catch (e) { return false; } };
@@ -119,7 +122,17 @@ function mount() {
 
   // ---------- Read: the blog ----------
   let posts = null, brand = BLOG_BRANDS.some((b) => b.id === host.blogBrand) ? host.blogBrand : "all";
-  const loadPosts = () => posts || (posts = fetch(FEED, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []));
+  // The live list first (when the page names one), giving up after 4 seconds; then the copy this page carries
+  const getList = (src, ms) => {
+    const stop = ms && typeof AbortController === "function" ? new AbortController() : null;
+    const timer = stop ? setTimeout(() => stop.abort(), ms) : 0;
+    return fetch(src, { cache: "no-cache", signal: stop?.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((list) => (Array.isArray(list) && list.length ? list : Promise.reject(new Error("empty"))))
+      .finally(() => clearTimeout(timer));
+  };
+  const loadPosts = () => posts || (posts = (LIVE ? getList(LIVE, 4000) : Promise.reject(new Error("no live list")))
+    .catch(() => getList(FEED)).catch(() => []));
   const dateText = (d) => { const t = new Date(d + "T12:00:00Z"); return isNaN(t) ? "" : t.toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); };
   const postUrl = (p) => `${BLOG}/${encodeURIComponent(p.slug)}`;
 

@@ -153,7 +153,8 @@ const APP_TAGS = [
 ] : []).concat(features.sidePanel ? [
   // Side panel: the account picture opens it (liquidity/core.js section 5). app-panel.js tells it about the app, then the panel loads.
   '<meta name="liquidity-side-panel" content="on">',
-  '<meta name="liquidity-blog-feed" content="/blog/latest.json">',
+  '<meta name="liquidity-blog-feed" content="/blog/latest.json">',                    // the Read list as of this build, for when the live one can't load
+  '<meta name="liquidity-blog-live" content="https://blog.ofidcrypt.com/latest.json">',  // the live Read list (open to the app: functions/_middleware.js isOpenFeed)
   '<link rel="stylesheet" href="/liquidity/side-panel/side-panel.css">',
   '<script src="/liquidity/account/sign-in.js"></script>',   // email sign-in (the account service), as Giddy's Blinko and the Leaderboard page
   '<script src="/liquidity/pulse.js"></script>',             // the Pulse box's checks, at the bottom of Settings

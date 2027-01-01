@@ -28,7 +28,7 @@ in `../docs/App-plan.md`. App ID `ca.giddys.shop`, name "Giddy's Shop". Nothing 
   keeps its lower-right floating cart. No wallet button on Apple (no wallet there).
 - `native/app-panel.js` + `liquidity/side-panel/` (the website's shared files): the side panel. The header's logo (or the account picture in its place)
   opens it: you and the gear for Settings, the account options (below), and Read (blog posts with All, Giddy's and OFiDCrypt chips,
-  from `blog/latest.json`); links that open in the browser carry an arrow. No page links (Madden, Dec 27). Android Back closes it first. `sidePanel` in `native/features.js` (Android only for now).
+  live from blog.ofidcrypt.com's `latest.json`, or the copy in the app when that can't load); links that open in the browser carry an arrow. No page links (Madden, Dec 27). Android Back closes it first. `sidePanel` in `native/features.js` (Android only for now).
 - `native/points-session.js` + `liquidity/points/session.js` (the website's shared file): the app's one points engine session, opened on
   every page, so the Points tab and the side panel are one account (the same secure key as before). The side panel's account parts
   (`liquidity/side-panel/account-panel.js`): Giddy's Blinko's account options, in the same places as in Blinko's Account drawer:

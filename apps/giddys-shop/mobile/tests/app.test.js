@@ -346,6 +346,7 @@ test('side panel: every page loads its tags after the link rules, and the Read l
       const html = fs.readFileSync(path.join(w, p), 'utf8');
       assert.match(html, /<meta name="liquidity-side-panel" content="on">/, p);
       assert.match(html, /\/liquidity\/side-panel\/side-panel\.css/, p);
+      assert.match(html, /<meta name="liquidity-blog-live" content="https:\/\/blog\.ofidcrypt\.com\/latest\.json">/, p + ': live Read list');
       const at = (needle) => html.indexOf(needle);
       assert.ok(at('/native/shop-native.js') < at('/native/app-panel.js') && at('/native/app-panel.js') < at('/liquidity/side-panel/giddys-panel.js'), p + ': order');
     });
