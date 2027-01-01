@@ -4,6 +4,9 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<!-- Dec 31: the camera reads the other phone's card swap code (vendor/cabin-link/scan.js); without this line iPhone closes the app when asked. -->
+	<key>NSCameraUsageDescription</key>
+	<string>Blinko uses the camera only to read another player's card swap code. No picture is kept or sent.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Giddy's Blinko</string>
 	<key>CFBundleExecutable</key>

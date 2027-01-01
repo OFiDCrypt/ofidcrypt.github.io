@@ -49,3 +49,16 @@ Delete this `builder/` folder and `tests/builder.test.js`. The two hooks can sta
   look as a picture to tap (spikes in an 8 x 8 grid, spinners and shelves scrolling sideways). Pictures load when scrolled to and fade in.
 - "Include all proposed designs": all 16 spinners, 64 spikes (8 shapes x 8 colours) and 16 shelves from the asset sheets, and the Emerald and
   Deep sea themes. The Ringed planet theme stays out (he left it out on Dec 27).
+
+## Loading screen and phones (Jan 1, Tokin)
+
+- "The pink version of the liquidity UX logo ... as the splash ... with the word Blinko builder", and "not a natural indication that it's loading":
+  the loading screen is now a splash: the Liquidity LQ mark in the builder's pink, BLINKO over a spaced-out BUILDER, and a progress bar with its
+  percent and what is happening ("Loading the game files…", "Setting up the board…", "Ready"). The 147 holo light pass now runs over the mark;
+  147's card-shape placeholders are gone. The mark is the game's splash mark (src/view/splash.js, MARK) recoloured: there is no pink logo file.
+- `js/loading.js` (global `BlinkoBuilderLoading`) moves the bar: `js/loader.js` calls `progress(done, total)` after each game file has run (files
+  fill the bar to 90 %), and `js/app.js` calls `done()` after the board's first frame (it used to lift the screen before anything was drawn).
+  It stays up at least 700 ms so a fast load still shows the logo. Remove `js/loading.js` together with the `#loading` block in index.html.
+- "Opens wide in a desktop view" on phones: since 147 the Swap looks rows (16 pictures side by side) made the phone's single `1fr` column
+  about 1,470 px wide, so phones laid the page out that wide and zoomed out. The phone column is now `minmax(0,1fr)` with `min-width:0` on
+  its cards, so the page is the phone's width and the look rows scroll sideways inside their card. The viewport tag was already right.
