@@ -1,0 +1,153 @@
+4162:01-01 06:29:30.258  2784  3024 E Capacitor/Plugin: Item with given key does not exist
+4163:01-01 06:29:30.258  2784  3024 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+4164:01-01 06:29:30.258  2784  3024 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+4165:01-01 06:29:30.258  2784  3024 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+4166:01-01 06:29:30.258  2784  3024 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+4167:01-01 06:29:30.258  2784  3024 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+4168:01-01 06:29:30.258  2784  3024 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+4169:01-01 06:29:30.258  2784  3024 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+4170:01-01 06:29:30.258  2784  3024 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+4171:01-01 06:29:30.258  2784  3024 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+4172:01-01 06:29:30.258  2784  3024 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+4173:01-01 06:29:30.258  2784  3024 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+4174:01-01 06:29:30.258  2784  3024 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+4175:01-01 06:29:30.258  2784  3024 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+4176-01-01 06:29:30.258  2784  3024 D Capacitor: Sending plugin error: {"save":false,"callbackId":"119599966","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+4177-01-01 06:29:30.264   522  1678 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10127; state: DISABLED
+4178-01-01 06:29:30.264   522  1678 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10127; state: DISABLED
+4179-01-01 06:29:30.264  1467  3093 W gle.android.gms: Long monitor contention with owner binder:1467_4 (1487) at void com.google.android.gms.ads.identifier.settings.b.j()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0) waiters=0 in java.lang.String com.google.android.gms.ads.identifier.settings.b.e() for 185ms
+4180-01-01 06:29:30.278  3186  3440 I SP      : Successfully got manifest for ttsvoices-manifest: manifests:ttsvoices-1842
+4181-01-01 06:29:30.280   522   600 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10127; state: ENABLED
+4182-01-01 06:29:30.285  3186  3439 I VoiceDataDownloader: Superpacks created and default voices checked.
+4183-01-01 06:29:30.285  3186  3439 I VoiceDataManager: start to download voice en-us
+4184-01-01 06:29:30.285  3186  3439 I VoiceDataDownloader: Download of en-us started.
+4185-01-01 06:29:30.286  3186  3439 I VoiceDataDownloader: Registered slicing strategy for en-us
+4186-01-01 06:29:30.286  3186  3439 I VoiceDataDownloader: Getting pack name en-us-x-multi-r53
+4187-01-01 06:29:30.286  3186  3439 I VoiceDataDownloader: Adding pack en-us-x-multi-r53 to superpack.
+4188-01-01 06:29:30.286  3186  3439 I VoiceDataDownloader: Getting pack name en-us-x-multi-seanet-r53
+4189-01-01 06:29:30.286  3186  3439 I VoiceDataDownloader: Adding pack en-us-x-multi-seanet-r53 to superpack.
+4190-01-01 06:29:30.286  3186  3439 I VoiceDataDownloader: Getting pack name en-us-x-afh-r53
+4191-01-01 06:29:30.286  3186  3439 I VoiceDataDownloader: Adding pack en-us-x-afh-r53 to superpack.
+4192-01-01 06:29:30.286  3186  3439 I VoiceDataDownloader: Getting pack name en-us-x-fis-r53
+4193-01-01 06:29:30.286  3186  3439 I VoiceDataDownloader: Adding pack en-us-x-fis-r53 to superpack.
+4194-01-01 06:29:30.286  3186  3439 I VoiceDataDownloader: Getting pack name en-us-x-afh-seanet-r53
+4195-01-01 06:29:30.286  3186  3439 I VoiceDataDownloader: Adding pack en-us-x-afh-seanet-r53 to superpack.
+4196-01-01 06:29:30.286  3186  3439 I VoiceDataDownloader: Getting pack name en-us-x-fis-seanet-r53
+4197-01-01 06:29:30.286  3186  3439 I VoiceDataDownloader: Adding pack en-us-x-fis-seanet-r53 to superpack.
+4198-01-01 06:29:30.286  3186  3439 I VoiceDataDownloader: Syncing superpack en-us
+4199-01-01 06:29:30.286  3186  3440 I SP      : Registering en-us.53, url: null, constraints: *:*:*:*, flags: *, requested: 53, current: -1
+4200-01-01 06:29:30.292  2970  3204 I cr_VariationsSeedFetch: Fetched first run seed in 528 ms
+4201-01-01 06:29:30.295   826   826 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+4202-01-01 06:29:30.296   826   826 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+4203-01-01 06:29:30.297   826   826 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+4204-01-01 06:29:30.297   826   826 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+4205-01-01 06:29:30.303   826   826 W ActivityThread: getPackageInfo() called with an older ApplicationInfo than the cached version for package android
+--
+5019:01-01 06:29:31.089  2784  2784 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+5020-01-01 06:29:31.089  2784  2784 I Capacitor/Console: File:  - Line 323 - Msg: {"installed":false}
+5021-01-01 06:29:31.090  2784  2784 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+5022-01-01 06:29:31.158  1467  3436 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+5023-01-01 06:29:31.158  1467  3436 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+5024-01-01 06:29:31.158  1467  3436 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+5025-01-01 06:29:31.162  1697  2257 I SP.AiAi : Scheduling job with delay of 0s for {W:b:I:l, bg}, 1 candidates
+5026-01-01 06:29:31.165  2784  2983 D Capacitor: Handling local request: https://localhost/stores/giddys/media/sol.webp
+5027-01-01 06:29:31.166  2784  2983 D Capacitor: Handling local request: https://localhost/stores/giddys/media/token-expb.webp
+5028-01-01 06:29:31.174   522   539 W Looper  : Slow dispatch took 321ms android.fg h=android.os.Handler c=com.android.server.servicewatcher.ServiceWatcherImpl$$ExternalSyntheticLambda0@ea5a963 m=0
+5029-01-01 06:29:31.185   522   539 I ServiceWatcher: [network] chose new implementation 10131/com.google.android.gms/com.google.android.location.network.NetworkLocationService@2
+5030-01-01 06:29:31.185   522   539 I ServiceWatcher: [fused] chose new implementation 10131/com.google.android.gms/com.google.android.location.fused.FusedLocationService@1
+5031-01-01 06:29:31.185   522   539 I ServiceWatcher: [GeocoderProxy] chose new implementation 10131/com.google.android.gms/.location.geocode.GeocodeService@2
+5032-01-01 06:29:31.185   522   539 I ServiceWatcher: [HardwareActivityRecognitionProxy] chose new implementation 10131/com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService@1
+5033-01-01 06:29:31.185   522   539 I ServiceWatcher: [GeofenceProxy] chose new implementation 10131/com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService@1
+5034-01-01 06:29:31.185   522   539 I ServiceWatcher: [RealLocationTimeZoneProviderProxy] chose new implementation 10131/com.google.android.gms/.geotimezone.GeoTimeZoneService@1
+5035-01-01 06:29:31.186   522   539 I ServiceWatcher: [network] chose new implementation 10131/com.google.android.gms/com.google.android.location.network.NetworkLocationService@2
+5036-01-01 06:29:31.186   522   539 I ServiceWatcher: [fused] chose new implementation 10131/com.google.android.gms/com.google.android.location.fused.FusedLocationService@1
+5037-01-01 06:29:31.186   522   539 I ServiceWatcher: [GeocoderProxy] chose new implementation 10131/com.google.android.gms/.location.geocode.GeocodeService@2
+5038-01-01 06:29:31.190   522   539 I ServiceWatcher: [HardwareActivityRecognitionProxy] chose new implementation 10131/com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService@1
+5039-01-01 06:29:31.190   522   539 I ServiceWatcher: [GeofenceProxy] chose new implementation 10131/com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService@1
+5040-01-01 06:29:31.190   522   539 I ServiceWatcher: [RealLocationTimeZoneProviderProxy] chose new implementation 10131/com.google.android.gms/.geotimezone.GeoTimeZoneService@1
+5041-01-01 06:29:31.194   522   620 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+5042-01-01 06:29:31.196   841  3336 I PermissionControllerServiceImpl: Updating user sensitive for uid 1000
+5043-01-01 06:29:31.202  3186  3440 I SP      : Fetching en-us:en-us-x-multi-r53 from assets with params: {m:*:*:*, *, p {absolute:0}}
+5044-01-01 06:29:31.202   841  3336 I PermissionControllerServiceImpl: Updating user sensitive for uid 10156
+5045-01-01 06:29:31.203  3186  3440 I SP      : GC for 'en-us' (10) with ttl of 0 ms took 0 ms (0/0/0)
+5046-01-01 06:29:31.203  3186  3439 I VoiceDataManager: failed to download voice en-us
+5047-01-01 06:29:31.203  3186  3439 I VoiceDataManager: bxg: Failed to sync packs (Reason=SYNC_PACK_FAILED)
+5048-01-01 06:29:31.203  3186  3439 I VoiceDataManager: 	at bxn.a(PG:7)
+5049-01-01 06:29:31.203  3186  3439 I VoiceDataManager: 	at fwr.a(PG:3)
+--
+23552:01-01 06:30:04.295  4952  5026 E Capacitor/Plugin: Item with given key does not exist
+23553:01-01 06:30:04.295  4952  5026 E Capacitor/Plugin: java.lang.Exception: Item with given key does not exist
+23554:01-01 06:30:04.295  4952  5026 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin._get(SecureStoragePluginPlugin.java:111)
+23555:01-01 06:30:04.295  4952  5026 E Capacitor/Plugin: 	at com.whitestein.securestorage.SecureStoragePluginPlugin.get(SecureStoragePluginPlugin.java:47)
+23556:01-01 06:30:04.295  4952  5026 E Capacitor/Plugin: 	at java.lang.reflect.Method.invoke(Native Method)
+23557:01-01 06:30:04.295  4952  5026 E Capacitor/Plugin: 	at com.getcapacitor.PluginHandle.invoke(PluginHandle.java:118)
+23558:01-01 06:30:04.295  4952  5026 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.lambda$callPluginMethod$0(Bridge.java:822)
+23559:01-01 06:30:04.295  4952  5026 E Capacitor/Plugin: 	at com.getcapacitor.Bridge.$r8$lambda$FNYM7cvgeBk0k8YXQH7M96Mrf-c(Unknown Source:0)
+23560:01-01 06:30:04.295  4952  5026 E Capacitor/Plugin: 	at com.getcapacitor.Bridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+23561:01-01 06:30:04.295  4952  5026 E Capacitor/Plugin: 	at android.os.Handler.handleCallback(Handler.java:958)
+23562:01-01 06:30:04.295  4952  5026 E Capacitor/Plugin: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+23563:01-01 06:30:04.295  4952  5026 E Capacitor/Plugin: 	at android.os.Looper.loopOnce(Looper.java:205)
+23564:01-01 06:30:04.295  4952  5026 E Capacitor/Plugin: 	at android.os.Looper.loop(Looper.java:294)
+23565:01-01 06:30:04.295  4952  5026 E Capacitor/Plugin: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+23566-01-01 06:30:04.296  4952  5026 D Capacitor: Sending plugin error: {"save":false,"callbackId":"130680738","pluginId":"SecureStoragePlugin","methodName":"get","success":false,"error":{"message":"Item with given key does not exist"}}
+23567-01-01 06:30:04.299  2240  2739 I HttpGrpcBindableService: Responding with header information for URL 'https://gstatic.com/matchmaker/kg_actions_ranking_table/211005/table_5f787033cc44fc7a8804e0030b2bf848.zip'
+23568-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: Bugle: SubscriptionMetadataUtils get: unexpected subId = -2, replacing with -1
+23569-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: cpwb: FULL
+23570-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at bdsy.h(PG:6)
+23571-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at bdvp.a(PG:1)
+23572-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at bgit.<init>(PG:1)
+23573-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at bgiu.a(PG:1)
+23574-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at awsw.ai(PG:3)
+23575-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at awsw.aj(PG:25)
+23576-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at awsw.u(PG:1)
+23577-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at aule.g(PG:1)
+23578-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at aule.d(PG:1)
+23579-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at aops.e(PG:2)
+23580-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at aopo.run(PG:4)
+23581-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at cnpl.run(PG:1)
+23582-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+23583-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at ctfw.a(PG:1)
+23584-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at ctet.run(PG:4)
+23585-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at ctfx.run(PG:1)
+23586-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at bxfd.run(PG:1)
+23587-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+23588-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+23589-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at bxef.run(PG:2)
+23590-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+23591-01-01 06:30:04.300  4396  4542 W SubscriptionMetadataUti: 	at bxfj.run(PG:5)
+23592-01-01 06:30:04.301  4396  4542 I Bugle   : TelephonyManagerFactory: Returning per-subscription TelephonyManager (>= N) subscription{id:-1}
+23593-01-01 06:30:04.301  4396  4542 I BugleBackup: Registering preference change listener for "buglesub_-1".
+23594-01-01 06:30:04.301  4396  4542 W SubscriptionMetadataUti: Bugle: SubscriptionMetadataUtils get: unexpected subId = -2, replacing with -1
+23595-01-01 06:30:04.301  4396  4542 W SubscriptionMetadataUti: cpwb: FULL
+--
+23656:01-01 06:30:04.361  4952  4952 E Capacitor/Console: File:  - Line 320 - Msg: [object Object]
+23657-01-01 06:30:04.362  1697  2257 I SP.AiAi : Download stopped: actions-ranking-table:table_5f787033cc44fc7a8804e0030b2bf848, succeeded, size: 309
+23658-01-01 06:30:04.366  1697  2160 I SP.AiAi : GC for 'kg_collections_table' (10) with ttl of 0 ms took 0 ms (0/0/0)
+23659-01-01 06:30:04.366  1697  2160 I AiAiNowPlaying: Superpacks changed. Refreshing FA controller
+23660-01-01 06:30:04.367  1697  5034 I AiAiTextClassifier: [ResourceDownloaderImpl]: downloadResource(): Successfully downloaded superpack 'kg_collections_table', download version 21051103.
+23661-01-01 06:30:04.383   522   607 D ActivityManager: freezing 3688 com.android.dynsystem:dynsystem
+23662-01-01 06:30:04.384   522   607 D ActivityManager: freezing 3661 com.android.dynsystem
+23663-01-01 06:30:04.384   522   607 D ActivityManager: freezing 2449 com.android.localtransport
+23664-01-01 06:30:04.384   522   607 D ActivityManager: freezing 1902 com.android.keychain
+23665-01-01 06:30:04.392  2240  2739 I HttpGrpcBindableService: Downloading requested for URL 'https://gstatic.com/matchmaker/tclib_models/annotator/v803/en/tc_model_a3d2c1298643d7cc3b5703308fd5b2d0.zip'
+23666-01-01 06:30:04.412  1697  2259 I AiAiTextClassifier: [KnowledgeGraphCollectionsTableDownloaderImpl] reading KnowledgeGraphCollectionsTable from path /data/user/0/com.google.android.as/files/superpacks/kg_collections_table/collections_table_main_21980965fbd997111d89f86c16e9e090/collections_table.
+23667-01-01 06:30:04.413  4396  4542 I BugleNetwork: FirebaseRegistrationStartupTask: Enabling Firebase component
+23668-01-01 06:30:04.413   522  2388 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+23669-01-01 06:30:04.413   522  2388 D PackageManager: Clear ephemeral installer activity
+23670-01-01 06:30:04.445  4396  4569 I BugleWearable: Wear Companion app is not installed on phone. Skipping sync to wear devices. [CONTEXT class_name="SyncDataToWearableAppHandler" ]
+23671-01-01 06:30:04.448  4952  4995 D Capacitor: Handling local request: https://localhost/liquidity/wheel/daily-offer.js
+23672-01-01 06:30:04.449  2240  2739 I HttpGrpcBindableService: Responding with header information for URL 'https://gstatic.com/matchmaker/tclib_models/annotator/v803/en/tc_model_a3d2c1298643d7cc3b5703308fd5b2d0.zip'
+23673-01-01 06:30:04.451  1697  2729 I AstreaHttpConnection: Started download from url='https://gstatic.com/matchmaker/tclib_models/annotator/v803/en/tc_model_a3d2c1298643d7cc3b5703308fd5b2d0.zip'
+23674-01-01 06:30:04.467  4159  4159 I Wear_Controller: Wearable module requires a companion app to be installed.
+23675-01-01 06:30:04.467  4159  4159 I WearableService: onCreate: Wearable Services not starting. Wear is not available on this device.
+23676-01-01 06:30:04.472  4159  4179 W WearableService: onGetService: Wear is not available on this device.
+23677-01-01 06:30:04.496  1697  2257 I SP.AiAi : Scheduling job with delay of 0s for {W:b:I:l, bg}, 1 candidates
+23678-01-01 06:30:04.500  1697  2160 I SP.AiAi : Sync for text-classifier-actions succeeded in 1724 ms: {added: [tc_model_e202592534082c01f9642f709a627dd9], metadata: false
+23679-01-01 06:30:04.510  4952  4995 D Capacitor: Handling local request: https://localhost/stores/giddys/media/sol.webp
+23680-01-01 06:30:04.511  1697  2160 I SP.AiAi : GC for 'text-classifier-actions' (10) with ttl of 0 ms took 0 ms (0/0/0)
+23681-01-01 06:30:04.511  1697  2160 I AiAiNowPlaying: Superpacks changed. Refreshing FA controller
+23682-01-01 06:30:04.520  4952  4995 D Capacitor: Handling local request: https://localhost/stores/giddys/media/token-expb.webp
+23683-01-01 06:30:04.521  4952  4995 D Capacitor: Handling local request: https://localhost/liquidity/store/format.js
+23684-01-01 06:30:04.523  1697  5034 I AiAiTextClassifier: [ResourceDownloaderImpl]: downloadResource(): Successfully downloaded superpack 'text-classifier-actions', download version 1140547708.
+23685-01-01 06:30:04.523  1697  2259 I AiAiTextClassifier: [TcLibModelManagerImpl]: downloadNewModelRecursively: packSet downloaded successfully: https://gstatic.com/matchmaker/tclib_models/actions/v104/en-us/superpacks_manifest.zip
+23686-01-01 06:30:04.524  4952  4995 D Capacitor: Handling local request: https://localhost/liquidity/store/cart.js

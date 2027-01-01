@@ -1,0 +1,2 @@
+cdp page https://localhost/shop.html
+cdp launch {"intro":{"theme":"dark","events":["end:slow@7119"],"ended":"slow"},"nav":{"dcl":4743,"load":4753},"lock":false}
