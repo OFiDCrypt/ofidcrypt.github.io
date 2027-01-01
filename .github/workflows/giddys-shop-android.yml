@@ -1,5 +1,5 @@
 # Giddy's Shop app: Android debug build (signed only with Android's standard debug key) and the app's tests.
-# Runs on pull requests that touch the app or the pages it carries, on pushes to the giddys-shop-app branch, and by hand.
+# Runs on pull requests that touch the app or the pages it carries, on pushes to the giddys-shop-play-testing branch, and by hand.
 # The signed Play Store bundle comes from Codemagic (codemagic.yaml, giddys-shop-android). Nothing here uploads to a store.
 name: Giddy's Shop Android build
 
@@ -13,7 +13,7 @@ on:
       - 'liquidity/**'
       - '.github/workflows/giddys-shop-android.yml'
   push:
-    branches: [giddys-shop-app]
+    branches: [giddys-shop-play-testing]
   workflow_dispatch:
 
 permissions:

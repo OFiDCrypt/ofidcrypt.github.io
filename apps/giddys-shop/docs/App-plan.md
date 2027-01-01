@@ -1,6 +1,6 @@
 # Giddy's Shop app: plan
 
-Branch `giddys-shop-app`, made from `redesign` at 3a78ecc on 2026-12-26. Nothing here is live or sent to a store.
+Branch `giddys-shop-play-testing` (named `giddys-shop-app` until Jan 1, 2027), made from `redesign` at 3a78ecc on 2026-12-26. Nothing here is live or sent to a store.
 Rules: one app, one codebase, features switched per platform. Same Capacitor pattern as Giddy's Blinko
 (`apps/giddys-blinko/mobile/`) and Trip Sheet (`trip-sheet` repo, `mobile/`). Gold palette unchanged.
 Packages: Madden said "Install and build" (Dec 26, 05:12 UTC). Build details: `../mobile/README.md`.

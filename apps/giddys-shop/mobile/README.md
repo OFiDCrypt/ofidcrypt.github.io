@@ -70,7 +70,7 @@ or moved (PAGES), the token page's address or the `.tcard` cards change (DRAWERS
 
 ## Cloud builds
 - **Android test APK:** `.github/workflows/giddys-shop-android.yml` runs the tests and builds a debug APK on pushes to
-  `giddys-shop-app` and on pull requests. The APK is a download on the run for 14 days.
+  `giddys-shop-play-testing` and on pull requests. The APK is a download on the run for 14 days.
 - **Store builds:** `codemagic.yaml` workflows `giddys-shop-android` (signed .aab to Play internal testing, as a draft) and
   `giddys-shop-ios` (TestFlight). Both are started by hand in Codemagic.
 

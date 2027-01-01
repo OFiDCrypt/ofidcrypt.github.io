@@ -17,5 +17,5 @@ Android can't verify the link, the return page's `intent:` link still brings peo
 **Privy dashboard** (the OFiDCrypt app): Domains must list `https://localhost` (the Android app) and
 `https://shop.giddys.ca`; Advanced > Allowed OAuth redirect URLs must list `https://shop.giddys.ca/app-signin`.
 
-The app side lives on the `giddys-shop-app` branch: `mobile/native/sign-in-return.js`, the App Link in
+The app side lives on the `giddys-shop-play-testing` branch: `mobile/native/sign-in-return.js`, the App Link in
 `mobile/android/app/src/main/AndroidManifest.xml`, and the sign-in tab in `MainActivity.java`.
