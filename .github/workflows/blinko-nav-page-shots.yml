@@ -29,7 +29,7 @@ jobs:
         run: |
           (python3 -m http.server 8141 >/tmp/a.log 2>&1 &)
           (cd before-site && python3 -m http.server 8142 >/tmp/b.log 2>&1 &)
-          sleep 2; mkdir -p /tmp/shots
+          set -o pipefail; sleep 2; mkdir -p /tmp/shots
           NODE_PATH=/tmp/node_modules node tests/shots/blinko-nav.js http://localhost:8142 http://localhost:8141 /tmp/shots | tee /tmp/r.txt
       - name: Push the pictures
         if: always()

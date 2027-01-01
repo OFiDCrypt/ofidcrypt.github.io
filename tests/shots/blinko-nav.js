@@ -13,11 +13,12 @@ const MARK = '.tabs a[aria-label*="Blinko"]{outline:3px solid #ff3b30;outline-of
       const ctx = await browser.newContext({ viewport: { width: w, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
       const page = await ctx.newPage();
       // giddys.ca pages come from this branch's own files, so the "after" tap shows this Blinko page
-      await page.route(/^https:\/\/(www\.)?giddys\.ca\//, (r) => {
+      await page.route(/^https:\/\/(www\.)?giddys\.ca\//, async (r) => {
         const u = new URL(r.request().url());
         let p = u.pathname === '/' ? '/index.html' : u.pathname;
         if (!/\.[a-z0-9]+$/i.test(p)) p += '.html';
-        return r.continue({ url: base + p });
+        const res = await fetch(base + p + u.search);
+        return r.fulfill({ status: res.status, contentType: res.headers.get('content-type') || undefined, body: Buffer.from(await res.arrayBuffer()) });
       });
       await page.goto(base + '/shop.html', { waitUntil: 'load' });
       await page.waitForTimeout(2500);
