@@ -295,6 +295,25 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .play-bar .btn { width: min(100%, 420px); }
 @media (min-width: 900px) { .play-bar { display: none; } }
 
+/* What people said (index.html #said): quote cards, then one dashed card of imagined lines.
+   The imagined card carries no names, faces or ratings and wears an "Imagined, for fun" badge, so it never reads as a review. */
+.said { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .said { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.quote { margin: 0; gap: 16px; }
+.quote blockquote { margin: 0; position: relative; padding-top: 22px; }
+.quote blockquote::before { content: "\201C"; position: absolute; top: -14px; left: -2px; font-size: 64px; line-height: 1; color: var(--accent); }
+.quote blockquote p { color: var(--ink); font-size: clamp(17px, 2.4vw, 20px); line-height: 1.5; }
+.quote figcaption { display: flex; align-items: center; gap: 12px; }
+.quote figcaption img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
+.quote .who { display: grid; line-height: 1.35; }
+.quote .who span { color: var(--ink-muted); font-size: 14px; }
+.imagined { grid-column: 1 / -1; border-style: dashed; background: transparent; }
+.imagined-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.imagined-head .badge { color: var(--ink-muted); }
+.imagined-lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+@media (min-width: 640px) { .imagined-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.imagined-lines li { color: var(--ink-soft); font-style: italic; padding: 10px 14px; border-radius: 12px; background: var(--surface); }
+
 /* About and footer */
 .about { display: grid; gap: 14px; }
 .about .card { gap: 14px; }
