@@ -13,7 +13,10 @@
  *   - open and share: a link to Giddy's Blinko (Link Giddy's Blinko) opens the Blinko app when it is on the phone, otherwise the
  *     phone's browser tab (native/blinko-handoff.js, Dec 29); a rank goes to the phone's share sheet (@capacitor/share); the app's
  *     web view has neither by itself
- *   - settings: the app's own lines in Settings, under "Giddy's Blinko": "Blinko app: Always" or "Ask first" (Dec 29)
+ *   - settings: the app's own lines in Settings, above Help:
+ *       "Notifications": "Spin reminder: On" or "Off", for an account on this phone (liquidity/wheel/daily-remind.js; Madden, Dec 31:
+ *         "We may need a place to tick settings like that"). More switches like it go in this section.
+ *       "Giddy's Blinko": "Blinko app: Always" or "Ask first" (Dec 29)
  * The Android Back button closing an open panel first is in native/shop-native.js (its one Back handler).
  */
 (function (root) {
@@ -34,7 +37,16 @@
       if (native.openGame && root.GiddysBlinkoHandoff && root.GiddysBlinkoHandoff.isGame(url)) { native.openGame(url); return; }
       if (plugins.Browser) plugins.Browser.open({ url }).catch(() => {}); else root.location.href = url;
     },
-    settings() { const h = root.GiddysBlinkoHandoff; const row = h && h.settingsRow(); return row ? [{ label: 'Giddy\u2019s Blinko', node: row }] : []; },
+    settings() {
+      const out = [], P = root.GiddysShopPoints, R = root.LiquidityWheelRemind, h = root.GiddysBlinkoHandoff;
+      // Notifications: the daily spin reminder, only for an account (a guest has no daily spin to be reminded of)
+      if (R && P && P.hasAccount()) {
+        out.push({ label: 'Notifications', node: R.settingsRow({ load: () => P.wheel(), post: (on) => P.wheelRemind(on), btn: 'btn gp-btn', on: 'btn-primary' }) });
+      }
+      const row = h && h.settingsRow();
+      if (row) out.push({ label: 'Giddy\u2019s Blinko', node: row });
+      return out;
+    },
     share(text) { return plugins.Share ? plugins.Share.share({ title: 'Giddy\u2019s points', text }) : Promise.reject(new Error('no share sheet')); },
   });
 })(window);

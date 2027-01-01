@@ -8,6 +8,10 @@
  * sheet (liquidity/store/sheets.js, the shop's own modal style and page lock) with the shared wheel inside
  * (liquidity/wheel/wheel-play.js). "Not now" closes it; the spin waits on giddys.ca/wheel until the reset.
  * Guests and phones with no account see nothing. Its scripts load only when it opens. Turn it off in native/features.js (dailyWheel).
+ *
+ * "Don't remind me" (Madden, Dec 31): a box under "Not now" (liquidity/wheel/daily-remind.js, look daily-remind.css). Ticked, the
+ * account's reminder is off on the points engine, so this sheet no longer slides up by itself, here or on the website; the spin still
+ * waits under the bell, whose Spin now opens this sheet as before. Settings > Notifications > Spin reminder turns it back on.
  */
 (function (root) {
   'use strict';
@@ -24,7 +28,7 @@
     el.onload = ok; el.onerror = no; doc.head.appendChild(el);
   });
   const PARTS = () => Promise.all([
-    load('link', 'href', '/brands/ofidcrypt/wheel/look.css'), load('link', 'href', '/liquidity/wheel/wheel.css'),
+    load('link', 'href', '/brands/ofidcrypt/wheel/look.css'), load('link', 'href', '/liquidity/wheel/wheel.css'), load('link', 'href', '/liquidity/wheel/daily-remind.css'),
     load('script', 'src', '/liquidity/wheel/wheel.js'), load('script', 'src', '/liquidity/wheel/reel.js'),
   ]).then(() => load('script', 'src', '/liquidity/wheel/wheel-play.js'));
 
@@ -43,6 +47,8 @@
     s.innerHTML = '<span class="grab"></span><h2 id="dwH">Your daily spin</h2>' +
       '<p class="lead">One free spin a day for points. Points only, nothing to buy.</p>' +
       '<div class="daily-wheel-play"></div><button class="cancel" type="button" data-close>Not now</button>';
+    // "Don't remind me" under Not now (liquidity/wheel/daily-remind.js); it saves as soon as it changes
+    if (root.LiquidityWheelRemind) s.append(root.LiquidityWheelRemind.checkbox({ post: (on) => P().wheelRemind(on), hint: 'Turn it back on in Settings.' }));
     doc.getElementById('scrim').after(s);
     return s;
   }

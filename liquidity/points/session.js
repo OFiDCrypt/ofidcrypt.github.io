@@ -11,6 +11,7 @@
      s.startPlayer();  s.signInWithAccount(token, confirm);  s.redeemCode(code);  s.forget();
      s.setBoards(on, name);  s.setName(name);  s.linkCode();  s.linkToken(app);
      s.unlinkWallet(address);  s.setAwardWallet(address | '');  s.shareCard(board, period);  s.deleteAccount();
+     s.wheel();  s.spinWheel();  s.wheelRemind(on);
 
    checkAtStart: true asks the engine for the player once per app start even when one is kept (Madden, Dec 27), so what
    changed in another app (Blinko linked, a new name, points) is ready before the Points tab or side panel opens.
@@ -200,6 +201,8 @@
       // The Daily Wheel (liquidity/wheel/, Dec 29): today's wheel for this player, and today's one real spin (the engine picks it)
       wheel: function () { return request('GET', '/v1/wheel'); },
       spinWheel: function () { return request('POST', '/v1/wheel/spin', {}); },
+      // The daily spin reminder on or off for the account (liquidity/wheel/daily-remind.js, Dec 31: "Don't remind me")
+      wheelRemind: function (on) { return request('POST', '/v1/wheel/remind', { on: !!on }); },
       deleteAccount: function () { return request('DELETE', '/v1/me').then(function (b) { forget(); return b; }); },
     };
     return api;

@@ -140,7 +140,10 @@ const APP_TAGS = [
   '<link rel="expect" href="#lq-page-end" blocking="render">',
   '<link rel="stylesheet" href="/liquidity/loading.css">',
   '<link rel="stylesheet" href="/liquidity/page-turn.css">',
-].concat(features.bell ? [
+].concat(features.dailyWheel ? [
+  // The daily spin reminder (Dec 31): the sheet's "Don't remind me" box and the Spin reminder switch in Settings (native/app-panel.js)
+  '<script src="/liquidity/wheel/daily-remind.js"></script>',
+] : []).concat(features.bell ? [
   // The bell (liquidity/notify/): header-tools.js draws it, notices.js opens its list, notices-app.js says what's on it
   '<link rel="stylesheet" href="/liquidity/notify/notices.css">',
   '<script src="/native/notices-app.js"></script>',

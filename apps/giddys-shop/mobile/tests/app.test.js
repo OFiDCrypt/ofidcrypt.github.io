@@ -27,7 +27,7 @@ function fakeDist() {
   put('liquidity/core.css', 'body{background:url("/assets/images/bg.webp")}');
   put('liquidity/points/liquidity-panel.js', '');
   ['liquidity/page-turn.css', 'liquidity/loading.css', 'liquidity/demo-tab.css', 'liquidity/demo-tab.js', 'liquidity/header-tools.js', 'liquidity/wallet/wallet-status.js'].forEach((rel) => put(rel, real(rel, '')));   // the page turn, the chip and the Demo mode tab
-  ['liquidity/points/session.js', 'liquidity/pulse.js', 'liquidity/account/sign-in.js'].forEach((rel) => put(rel, real(rel, '')));   // the app's points session and the panel's parts
+  ['liquidity/points/session.js', 'liquidity/pulse.js', 'liquidity/account/sign-in.js', 'liquidity/wheel/daily-remind.js', 'liquidity/wheel/daily-remind.css'].forEach((rel) => put(rel, real(rel, '')));   // the app's points session and the panel's parts
   put('liquidity/ask-giddy.js', 'const m = "/liquidity/chat/site-panel.js";');
   put('liquidity/chat/site-panel.js', 'import { pin } from "./keyboard-pin.js";\nawait import(new URL("../../apps/giddys-blinko/src/chat/chatCore.js", import.meta.url).href);');
   put('liquidity/chat/keyboard-pin.js', '');
@@ -1005,6 +1005,45 @@ test('Daily Wheel: daily-wheel.js comes with both apps, last before the page end
   assert.match(src, /features\.dailyWheel/);
   assert.match(src, /hasAccount\(\)/, 'existing account holders only');
   assert.match(src, /LiquidityPageLock\.isLocked\(\)/, 'never over another panel or sheet');
+});
+
+// ---------- The daily spin reminder (liquidity/wheel/daily-remind.js; Madden, Dec 31: "a checkbox for do not remind me") ----------
+function loadRemind(saved) {
+  const mem = new Map(saved ? [['lq:wheel:remind', saved]] : []);
+  const win = { localStorage: { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)) }, document: {} };
+  win.window = win;
+  vm.createContext(win);
+  ['daily-remind.js', 'daily-offer.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(REPO, 'liquidity', 'wheel', f), 'utf8'), win));
+  return { win, mem };
+}
+test('Daily spin reminder: "Don\'t remind me" on the account keeps the once-a-day sheet shut; on, it opens as before', async () => {
+  const W = (remind) => ({ enabled: true, canSpin: true, resetsAt: '2027-01-02T08:00:00.000Z', remind });
+  const offer = async (env, w) => { let opened = 0; const r = await env.win.LiquidityDailyWheel.offer({ load: () => Promise.resolve(w), open: () => { opened++; }, key: 'k' }); return { r, opened }; };
+  assert.deepStrictEqual(await offer(loadRemind(), W(true)), { r: true, opened: 1 });
+  const off = loadRemind();
+  assert.deepStrictEqual(await offer(off, W(false)), { r: false, opened: 0 });
+  assert.strictEqual(off.mem.get('lq:wheel:remind'), '0', 'this device keeps a copy of the account\'s choice');
+  assert.deepStrictEqual(await offer(loadRemind('0'), W(undefined)), { r: false, opened: 0 }, 'an engine with no answer: go by the copy');
+  const posts = [];
+  const env = loadRemind();
+  await env.win.LiquidityWheelRemind.set(false, (on) => { posts.push(on); return Promise.resolve(); });
+  assert.deepStrictEqual(posts, [false]); assert.strictEqual(env.win.LiquidityWheelRemind.remembered(), false);
+  await assert.rejects(env.win.LiquidityWheelRemind.set(true, () => Promise.reject({ status: 0 })));
+  assert.strictEqual(env.win.LiquidityWheelRemind.remembered(), false, 'offline: the choice goes back');
+});
+test('Daily spin reminder: both apps load daily-remind.js in every page head, the sheet has the box, Settings has Notifications for an account', () => {
+  ['android', 'ios'].forEach((p) => {
+    const w = build(p);
+    const shop = fs.readFileSync(path.join(w, 'shop.html'), 'utf8');
+    assert.ok(shop.indexOf('/liquidity/wheel/daily-remind.js') > -1 && shop.indexOf('/liquidity/wheel/daily-remind.js') < shop.indexOf('</head>'), p);
+    assert.ok(has(w, 'liquidity/wheel/daily-remind.css'), p);
+  });
+  const wheel = fs.readFileSync(path.join(MOBILE, 'native', 'daily-wheel.js'), 'utf8');
+  assert.match(wheel, /LiquidityWheelRemind\.checkbox\(/);
+  assert.match(wheel, /daily-remind\.css/);
+  const panel = fs.readFileSync(path.join(MOBILE, 'native', 'app-panel.js'), 'utf8');
+  assert.match(panel, /label: 'Notifications'/);
+  assert.match(panel, /P\.hasAccount\(\)/, 'a guest gets no reminder switch');
 });
 
 // ---------- Play Blinko: the Blinko app when it is on the phone, signed in to the shop's account (native/blinko-handoff.js, Dec 29) ----------

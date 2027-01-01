@@ -11,7 +11,9 @@
 
    Call it only at safe points: app open on a home or menu screen, coming back to the app, and after a round ends. It opens at most
    once per wheel day (the engine's resetsAt names the day, so every app agrees), only when the engine says canSpin (an account
-   holder with today's spin waiting), and never when isSafe() says no. */
+   holder with today's spin waiting), and never when isSafe() says no.
+   It also stays shut when the account ticked "Don't remind me" (liquidity/wheel/daily-remind.js, Dec 31; the host loads that file
+   first, and without it nothing is held back). The spin itself still waits under the bell. */
 (function (root) {
   'use strict';
   if (root.LiquidityDailyWheel) return;
@@ -27,6 +29,7 @@
     return Promise.resolve().then(o.load).then(function (w) {
       busy = false;
       if (!w || !w.enabled || !w.canSpin || !w.resetsAt) return false;
+      if (root.LiquidityWheelRemind && !root.LiquidityWheelRemind.wanted(w)) return false;   // "Don't remind me"
       if (store.get(key) === w.resetsAt) return false;             // already offered for this wheel day
       if (o.isSafe && !o.isSafe()) return false;                    // a round started while the engine answered
       store.set(key, w.resetsAt);
