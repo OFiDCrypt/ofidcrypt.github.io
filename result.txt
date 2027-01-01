@@ -1,0 +1,5 @@
+ok   before: crane shown in the family version
+before: no page errors
+ok   after: crane gone in the family version
+after: no page errors
+all ok
