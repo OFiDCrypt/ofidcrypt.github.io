@@ -17,7 +17,7 @@ const PAGES = {
   'pages/concierge.html': 'share-concierge.jpg',
   'pages/merchant-services.html': 'share-merchant-services.jpg',
   'pages/kinnected.html': 'share-kinnected.jpg',
-  'giddys/index.html': 'share-meet-the-crew.jpg',
+  'giddys/index.html': 'share-giddys-home.jpg',
   'tokens.html': 'share-tokens.jpg',
   'collectibles.html': 'share-cards.jpg',
   'redeem.html': 'share-redeem.jpg',
