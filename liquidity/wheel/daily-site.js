@@ -67,7 +67,7 @@
       '<div class="lqd-play"></div><button class="lqd-cancel" type="button">Not now</button>';
     sheet.querySelector('.lqd-cancel').addEventListener('click', close);
     // "Don't remind me" under Not now; it saves on the account as soon as it changes
-    if (root.LiquidityWheelRemind) sheet.append(root.LiquidityWheelRemind.checkbox({ post: function (on) { return ask('POST', '/v1/wheel/remind', { on: on }); }, hint: 'Turn it back on from the Leaderboard page.' }));
+    if (root.LiquidityWheelRemind) sheet.append(root.LiquidityWheelRemind.checkbox({ post: function (on) { return ask('POST', '/v1/wheel/remind', { on: on }); }, hint: 'Turn it back on in Leaderboard.' }));
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     doc.body.append(scrim, sheet);
   }
