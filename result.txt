@@ -1,0 +1,8 @@
+ok   game before 320px: email row has UNLINK true, outside false
+ok   game after 320px: email row has UNLINK false, outside false
+ok   site before 320px: 4 rows, email row has Unlink true
+ok   site after 320px: 4 rows, email row has Unlink false
+ok   game before 412px: email row has UNLINK true, outside false
+ok   game after 412px: email row has UNLINK false, outside false
+ok   site before 412px: 4 rows, email row has Unlink true
+ok   site after 412px: 4 rows, email row has Unlink false
