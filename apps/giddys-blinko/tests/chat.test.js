@@ -18,7 +18,7 @@ function fakeServer(mode) {
     if (mode === 'down') throw new TypeError('Failed to fetch');
     if (mode === 'off') return { ok: false, status: 404, json: async () => ({ error: 'not found' }) };
     if (mode === 'broken') return { ok: false, status: 500, json: async () => ({ success: false }) };
-    return { ok: true, status: 200, json: async () => ({ success: true, reply: 'Tap the sky to drop a ball.', links: [{ label: 'Help', url: 'https://GiddysBlinko.com/' }, { label: 'bad', url: 'javascript:alert(1)' }] }) };
+    return { ok: true, status: 200, json: async () => ({ success: true, reply: 'Tap the sky to drop a ball.', links: [{ label: 'Help', url: 'https://blinko.giddys.ca/' }, { label: 'bad', url: 'javascript:alert(1)' }] }) };
   };
   return { calls, fetch };
 }
@@ -31,7 +31,7 @@ test('ask(): sends the message and this visit\'s id, keeps only https links, and
   assert.deepEqual(s.calls[0].body, { message: 'how do I win?', sessionId: 'abcDEF123' });
   assert.equal(s.calls[0].init.method, 'POST');
   assert.equal(r.reply, 'Tap the sky to drop a ball.');
-  assert.deepEqual(r.links, [{ label: 'Help', url: 'https://GiddysBlinko.com/' }], 'a javascript: link never shows');
+  assert.deepEqual(r.links, [{ label: 'Help', url: 'https://blinko.giddys.ca/' }], 'a javascript: link never shows');
   await assert.rejects(C.ask({ url: 'u', enabled: true, fetch: s.fetch, message: '   ' }), e => e.code === 'empty');
   await assert.rejects(C.ask({ url: 'u', enabled: true, fetch: s.fetch, message: 'x'.repeat(501) }), e => e.code === 'too_long');
   assert.equal(s.calls.length, 1, 'neither reached the server');
@@ -58,7 +58,7 @@ test('the conversation: greets first, shows the question and a thinking line whi
   const item = await going;
   assert.equal(item.text, 'Tap the sky to drop a ball.');
   assert.deepEqual(talk.items.map(i => i.text), [C.WORDS.hello, 'how do I win?', 'Tap the sky to drop a ball.'], 'the thinking line is gone');
-  assert.deepEqual(talk.items[2].links, [{ label: 'Help', url: 'https://GiddysBlinko.com/' }]);
+  assert.deepEqual(talk.items[2].links, [{ label: 'Help', url: 'https://blinko.giddys.ca/' }]);
   assert.equal(await talk.send('   '), null, 'nothing to send');
   assert.equal((await talk.send('x'.repeat(501))).text, C.WORDS.tooLong);
   assert.equal(s.calls.length, 1);

@@ -20,20 +20,20 @@ test('Buster and Rex start locked for now; the host opens them, or an empty conf
   assert.deepEqual(lockedIds(setup({ unlocked: ['rex'] }).themes), ['buster']);
 });
 
-test('?unlock= in the address is ignored on GiddysBlinko.com and .ca, for one character or all, and works on localhost and test addresses', t => {
+test('?unlock= in the address is ignored on blinko.giddys.ca, for one character or all, and works on localhost and test addresses', t => {
   reset(t);
   GB.CONFIG.access.lockedCharacters = ['buster', 'rex'];
-  ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'GiddysBlinko.CA', 'blinko.giddys.ca'].forEach(host => {
+  ['blinko.giddys.ca', 'Blinko.Giddys.CA'].forEach(host => {
     at(host, '?unlock=all'); assert.deepEqual(lockedIds(setup().themes), ['buster', 'rex'], host);
     at(host, '?unlock=rex'); assert.deepEqual(lockedIds(setup().themes), ['buster', 'rex'], host);
   });
   at('localhost', '?unlock=rex'); assert.deepEqual(lockedIds(setup().themes), ['buster']);
   at('ofidcrypt.github.io', '?unlock=all'); assert.deepEqual(lockedIds(setup().themes), [], 'a test address such as site-beta still works');
-  at('giddysblinko.com', ''); assert.deepEqual(lockedIds(setup({ unlocked: ['buster'] }).themes), ['rex'], "the host's own list always counts");
+  at('blinko.giddys.ca', ''); assert.deepEqual(lockedIds(setup({ unlocked: ['buster'] }).themes), ['rex'], "the host's own list always counts");
 });
 
 test('setUnlocked opens and locks characters while the game is open, and the menu is told', t => {
-  reset(t); at('giddysblinko.com');
+  reset(t); at('blinko.giddys.ca');
   GB.CONFIG.access.lockedCharacters = ['buster', 'rex'];
   const { themes, theme, level } = setup();
   const bridge = new GB.HostBridge({}, level, theme, null);

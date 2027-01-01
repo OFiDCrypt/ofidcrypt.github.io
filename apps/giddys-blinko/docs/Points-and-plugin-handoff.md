@@ -14,7 +14,7 @@ Read with: `INTEGRATION.md` (exact messages and options), `README.md` (events, s
 | Per-device saves (best time, cards, settings, records) | Optional: moving those saves to the account (see section 5) |
 
 ## 2. How to plug it in (pick one)
-1. **iframe** (the likely Kinnected case, nothing to install): `https://GiddysBlinko.com/?embed&id=USER_ID&name=USER_NAME`. The game talks to the parent page with `postMessage`. Always check `e.origin` on both sides.
+1. **iframe** (the likely Kinnected case, nothing to install): `https://blinko.giddys.ca/?embed&id=USER_ID&name=USER_NAME`. The game talks to the parent page with `postMessage`. Always check `e.origin` on both sides.
 2. **Direct mount** (a page of your own): load the scripts in the folder and call `GiddysBlinko.mount(element, options)`. Returns `{ game, on, pause, resume, setThemes, destroy }`.
 3. **Link only**: nothing to build.
 
@@ -70,7 +70,7 @@ Kinnected has its own user IDs that are not tied to Trip Sheet, so pass whicheve
 - **Stable ids:** `giddy`, `buster`, `rex`; card backs `collection/name` (`trip-sheet/ocean`). Not renamed in 1.x.
 - **Free:** only Giddy once the engine is live. Buster and Rex are locked for now (`CONFIG.access.lockedCharacters = ['buster', 'rex']` in `src/config.js`); the host opens them with `unlocked`.
 - **Unlocking while the game is open:** `game.setUnlocked(['buster'])` (or `'all'`; leaving an id out locks it again), the iframe `unlocked` message, or the mount option `unlocked`. A tap on a locked character calls `onAction('unlock-character', { id })`; return `true` to show your own screen.
-- **`?unlock=` in the address** works only on localhost and test addresses, never on GiddysBlinko.com / .ca.
+- **`?unlock=` in the address** works only on localhost and test addresses, never on blinko.giddys.ca.
 - **Seeds:** the server issues `{ roundId, seed }` ahead of START (`game.setNextRound`, iframe `round`, or the `nextRound` option). Used once; the game plays that seed so the round can be replayed. No issued seed means a practice round (`practice: true` in `round_started`), which the server should not count.
 - Details: `INTEGRATION.md` section 7.
 
@@ -90,7 +90,7 @@ Kinnected has its own user IDs that are not tied to Trip Sheet, so pass whicheve
 7. Is "Liquidity UI Partner Palette" the first of several partner collections (one tab and id prefix each)?
 
 ## 9. Where things live
-Source of truth: GitHub `OFiDCrypt/ofidcrypt.github.io`, folder `apps/giddys-blinko/`, branches `redesign` (work) and `site-beta` (staging). **`main` is the old Unity site and must never be overwritten.** Live at GiddysBlinko.com and GiddysBlinko.ca. Tests: `node --test` in the folder.
+Source of truth: GitHub `OFiDCrypt/ofidcrypt.github.io`, folder `apps/giddys-blinko/`, branches `redesign` (work) and `site-beta` (staging). **`main` is the old Unity site and must never be overwritten.** Live at blinko.giddys.ca. Tests: `node --test` in the folder.
 
 ## 10. Cards and the blockchain (not built yet)
 

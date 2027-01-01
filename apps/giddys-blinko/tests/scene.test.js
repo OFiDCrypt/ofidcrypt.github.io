@@ -1861,8 +1861,8 @@ test('Account drawer: "Linked:" under LINK ANOTHER APP names each linked app onc
 test('the share picture is drawn from the share card only: rank, board, period, name, points and the level ribbon; level in place of a missing rank', () => {
   const drawn = [];
   const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'fillText' ? (s) => drawn.push(String(s)) : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
-  GB.ShareArt.draw(ctx, { name: 'Kit', rank: 4, level: 7, points: 2500, board: "Giddy's Blinko", period: 'week', site: 'GiddysBlinko.com' }, null);
-  assert.deepEqual(drawn, ['LVL', '7', 'GIDDY\u2019S POINTS', '#4', "Giddy's Blinko board", 'This week', 'Kit', '2,500 points', 'GiddysBlinko.com']);
+  GB.ShareArt.draw(ctx, { name: 'Kit', rank: 4, level: 7, points: 2500, board: "Giddy's Blinko", period: 'week', site: 'blinko.giddys.ca' }, null);
+  assert.deepEqual(drawn, ['LVL', '7', 'GIDDY\u2019S POINTS', '#4', "Giddy's Blinko board", 'This week', 'Kit', '2,500 points', 'blinko.giddys.ca']);
   drawn.length = 0;
   GB.ShareArt.draw(ctx, { name: 'Kit', rank: null, level: 7, points: 0, board: "Giddy's Blinko", period: 'week' }, null);
   assert.deepEqual(drawn, ['LVL', '7', 'GIDDY\u2019S POINTS', 'Level 7', 'In Giddy\u2019s apps', 'Kit', '0 points']);
@@ -1897,7 +1897,7 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
   let refreshed = 0;
   GB.ChatInput.open = o => { box = Object.assign({ open: true, refresh() { refreshed++; }, close() { if (this.open) { this.open = false; o.onClose(this.typed || ''); } } }, { o }); return box; };
   chat.talk.opts.minThinkMs = 0;   // no wait for the dots in the test
-  chat.talk.fetch = async () => ({ ok: true, status: 200, json: async () => ({ success: true, reply: 'Tap the sky to drop a ball.', links: [{ label: 'Help', url: 'https://GiddysBlinko.com/' }] }) });
+  chat.talk.fetch = async () => ({ ok: true, status: 200, json: async () => ({ success: true, reply: 'Tap the sky to drop a ball.', links: [{ label: 'Help', url: 'https://blinko.giddys.ca/' }] }) });
   const opened = [];
   chat.opts.open = url => opened.push(url);
   try {
@@ -2005,7 +2005,7 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
     chat.render();
     assert.equal(chat.linkChips.length, 1);
     press(chat.linkChips[0].hit);
-    assert.deepEqual(opened, ['https://GiddysBlinko.com/']);
+    assert.deepEqual(opened, ['https://blinko.giddys.ca/']);
     press(L.backHit);
     assert.ok(box.open, 'the CHAT button starts a question too');
     chat.close();

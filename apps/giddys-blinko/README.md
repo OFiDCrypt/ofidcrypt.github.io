@@ -61,7 +61,7 @@ For developers connecting this to another app: see **INTEGRATION.md** (who owns 
 The easiest way: show the game's address in an iframe. No game code on the host's side.
 
 ```html
-<iframe id="game" src="https://GiddysBlinko.com/?embed&id=USER_ID&name=USER_NAME" allow="autoplay"></iframe>
+<iframe id="game" src="https://blinko.giddys.ca/?embed&id=USER_ID&name=USER_NAME" allow="autoplay"></iframe>
 ```
 
 - `id` keeps that player's saves apart; `name` is shown on the home screen and leaderboard. Anyone can edit an address, so a server must never trust it as proof: it checks scores from the replayable events (see "Checking a round on the server").
@@ -454,10 +454,10 @@ Rex's sheet is a WebP (quality 92, alpha kept lossless) so it is about 2.3 MB in
 
 ### Link preview covers
 
-`assets/share/giddys-blinko-share.png` (1200 x 630) is the link preview picture named in the `og:image` / `twitter:image` tags in `index.html` (address `https://GiddysBlinko.com/assets/share/...`); `giddys-blinko-share-story.png` (1080 x 1920) is the vertical version for stories. After changing the picture, social apps need their preview cache refreshed once.
+`assets/share/giddys-blinko-share.png` (1200 x 630) is the link preview picture named in the `og:image` / `twitter:image` tags in `index.html` (address `https://blinko.giddys.ca/assets/share/...`); `giddys-blinko-share-story.png` (1080 x 1920) is the vertical version for stories. After changing the picture, social apps need their preview cache refreshed once.
 
 ## Characters, practice rounds and stable ids (Dec 17, 2026)
-`CONFIG.access.lockedCharacters` (default `['buster', 'rex']`: Buster and Rex start locked for now; empty it to open them) starts those characters locked. The host opens them with the mount option `unlocked`, `game.setUnlocked([...])` or the iframe `unlocked` message, and a tap on a locked character calls `onAction('unlock-character', { id })`. `?unlock=` in the address is ignored on `CONFIG.access.productionHosts` (GiddysBlinko.com and .ca). A host-issued round (`game.setNextRound({ roundId, seed })`, the iframe `round` message or the `nextRound` option) plays that seed once; any other round is a practice round and `round_started` carries `practice: true`. Tests: `tests/access.test.js`. See `INTEGRATION.md` section 7.
+`CONFIG.access.lockedCharacters` (default `['buster', 'rex']`: Buster and Rex start locked for now; empty it to open them) starts those characters locked. The host opens them with the mount option `unlocked`, `game.setUnlocked([...])` or the iframe `unlocked` message, and a tap on a locked character calls `onAction('unlock-character', { id })`. `?unlock=` in the address is ignored on `CONFIG.access.productionHosts` (blinko.giddys.ca). A host-issued round (`game.setNextRound({ roundId, seed })`, the iframe `round` message or the `nextRound` option) plays that seed once; any other round is a practice round and `round_started` carries `practice: true`. Tests: `tests/access.test.js`. See `INTEGRATION.md` section 7.
 
 ## Drawers: one window for every menu (Dec 17, 2026)
 From the Liquidity UI core note (section 7). Every menu opens in a side drawer; Giddy's Blinko is the first app built to it. The code is `src/view/drawer.js` (`GB.Drawer`, one per side, and `GB.Drawers`, which holds both), `src/core/tokens.js` (the colours) and `src/view/overlayScreen.js` (the base every menu screen extends).

@@ -33,7 +33,7 @@ Store apps update through the store. The game's own "NEW VERSION" banner reads t
 3. **Builds:** Codemagic for iOS, GitHub Actions for Android. Keys and certificates live only in those services' private settings, never in this repo (a test in `tests/mobile.test.js` fails if a key file or key text appears in `mobile/`).
 4. **Native features (for guideline 4.2):** Game Center leaderboards, haptics on each ball drop, and a share button for scores. Not built yet: they need the Capacitor project first.
 5. **Version 1 on both stores is points only.** No wallet, no NFT claim, no EXPB, GIDDY or CADG links. Apple 3.1 bars unlocking content with crypto or NFTs; points earned by playing are fine. Done in build 42: the app copy hides the Solana row of the Account status box and makes no request to any Solana address (`hideSolana: true`, added by `mobile/build-www.js`; the website keeps the row). The coin names on screen are plain "Gold coin" / "Silver coin".
-6. **Privacy policy:** a page on giddysblinko.ca (the site pages channel hosts it). If the Railway points engine adds accounts, add in-app account deletion before submitting (Apple requires it when an app has account creation).
+6. **Privacy policy:** a page on blinko.giddys.ca or giddys.ca (giddysblinko.ca was cancelled Dec 31, 2026). If the Railway points engine adds accounts, add in-app account deletion before submitting (Apple requires it when an app has account creation).
 7. **Update banner:** off in the app build. `mobile/build-www.js` adds `updateCheck: false` to the copy in `mobile/www/` only; the website keeps its banner. Apple does not allow swapping in new game code after review, so every change ships as a new store version.
 
 ## Google Play: the closed test

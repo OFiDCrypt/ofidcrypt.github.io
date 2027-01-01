@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 153;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 154;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -502,7 +502,7 @@
     footer: { name: "Giddy's Blinko", updateReady: 'New version \u00b7 build {build}' },
     stamp: '\u00a9 2026 OFiDCrypt',   // the copyright line centred under the BACK button in every drawer, in every theme, in the style of Trip Sheet's menu footer ('' hides it); the core's official copyright text will replace it
     menuTheme: 'legacy',   // the app look when nothing else is chosen: 'legacy' (Blinko's own look: purple menus and pill buttons, the default) or 'liquidity' (Trip Sheet's look, for players who have it). Players switch in the theme store's App look section; a mount option menuTheme or a saved choice overrides it
-    access: { lockedCharacters: ['buster', 'rex'], productionHosts: ['giddysblinko.com', 'www.giddysblinko.com', 'giddysblinko.ca', 'www.giddysblinko.ca', 'blinko.giddys.ca'] },
+    access: { lockedCharacters: ['buster', 'rex'], productionHosts: ['blinko.giddys.ca'] },
 
     // The points engine (team 2's server). Only src/engineHost.js talks to it; the game itself never does. ticketCount = counted-round tickets kept on the phone (20: a long offline stretch still counts; the engine holds the same number).
     // nudgePoints = from this many points on, the Account drawer gently suggests linking Trip Sheet (a cleared phone would otherwise lose the account).
