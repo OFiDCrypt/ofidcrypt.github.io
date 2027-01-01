@@ -13,7 +13,7 @@
 //   BLOG_REVIEWERS     optional: the emails of the appointed reviewers, comma separated. Set, only they can open the queue (read or
 //                      decide); everyone else signed in to the admin site is refused. Not set: everyone the admin site lets in.
 //   ENGINE_URL, PANEL_KEY   as for the other admin pages (cloudflare/functions-lib/admin-api.js)
-//   BLOG_GITHUB_TOKEN, BLOG_BRANCH   as for the blog editor (the draft is saved where the editor saves posts)
+//   BLOG_GITHUB_TOKEN, BLOG_BRANCH   as for the blog editor (to check no post already has the draft's address)
 //
 //   GET    ''?status=pending|approved|rejected|withdrawn|all   the queue (from the engine)
 //   GET    <id>                                                one suggestion
@@ -22,7 +22,8 @@
 import { accessCheck } from '../../../_middleware.js';
 import { adminGate, engineCall, fail, json } from '../../../../cloudflare/functions-lib/admin-api.js';
 import { gh as siteRepo } from '../../../../cloudflare/functions-lib/github.js';
-import { SLUG, RESERVED, getPost, cleanPost, commitPost } from '../../../../cloudflare/functions-lib/blog-posts.js';
+import { SLUG, RESERVED, getPost, cleanPost } from '../../../../cloudflare/functions-lib/blog-posts.js';
+import { heldDraft, saveHeld } from '../../../../cloudflare/functions-lib/blog-drafts.js';
 
 const ID = /^s_[A-Za-z0-9_-]{6,40}$/;
 const STATUSES = ['pending', 'approved', 'rejected', 'withdrawn', 'all'];
@@ -90,14 +91,11 @@ export async function onRequest({ request, env, params }) {
     if (s.status !== 'pending') return fail(409, `This suggestion is already ${s.status}.`);
     const g = siteRepo(env, 'giddys-blog-suggestions');
     if (!g.token) return fail(503, 'Saving drafts is not set up yet: the Pages project needs the BLOG_GITHUB_TOKEN secret.');
-    const { slug, text, post } = draftFrom(s, { title: body.title, text: body.text, slug: body.slug, brand: body.brand });
-    const there = await getPost(g, slug);
-    if (there && there.meta.suggestion !== s.id) return fail(409, 'A post with this address already exists. Change the address.');
-    if (!there) {
-      const r = await commitPost(g, slug, text, `Blog: new draft "${post.meta.title}" (${slug})\n\nMade from a reader's suggestion (${s.id}) at admin.giddys.ca/suggestions. Not published.`);
-      if (r.status === 422 || r.status === 409) return fail(409, 'A post with this address already exists. Change the address.');
-      if (r.status !== 200 && r.status !== 201) return fail(502, `GitHub answered ${r.status}, so the draft was not saved.`);
-    }
+    const { slug, post } = draftFrom(s, { title: body.title, text: body.text, slug: body.slug, brand: body.brand });
+    if (await getPost(g, slug)) return fail(409, 'A post with this address already exists. Change the address.');
+    const there = await heldDraft(request, env, slug);
+    if (there && there.meta.suggestion !== s.id) return fail(409, 'A draft with this address is already waiting. Change the address.');
+    if (!there) await saveHeld(request, env, slug, post.meta, post.md, 'suggestion');
     // There already (a second press after the engine didn't answer): the draft is this suggestion's, so only the mark is left.
     const done = await engineCall(request, env, 'POST', `/v1/panel/suggestions/${id}/decide`, JSON.stringify({ decision: 'approved', draftSlug: slug }));
     if (done.status !== 200) return done;

@@ -20,6 +20,18 @@
 .tabs a.logo { flex: 0 0 58px; }
 .tabs a.logo img { position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%; }
 body:has(> .tabs) { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+/* The blog and docs bar (learn/src/appbar.mjs; Madden, Jan 1, 2027, team 2 on his "You can take it this time"): Home on the left,
+   Blog and Docs with a word under the icon, then a divider and the two brand logos as a switcher for which brand's blog or docs
+   you're in. Only pages whose bar has .tabs-labelled get this; the wallet, shop and wheel bars stay as they are. */
+.tabs-labelled a { flex-direction: column; gap: 2px; height: 52px; }
+.tabs-labelled a > span { position: relative; z-index: 1; font: 600 11px/1 var(--font); }
+.tabs-labelled .tab-home { flex: 0 0 64px; }
+.tabs-labelled .tab-switch { flex: none; display: flex; gap: 4px; padding: 3px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
+.tabs-labelled .tab-switch a { flex: none; width: 44px; height: 44px; border-radius: 11px; }
+.tabs-labelled .tab-switch img { position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%; }
+.tabs-labelled .tab-switch a[aria-pressed="true"] { background: color-mix(in srgb, var(--brand) 22%, transparent); box-shadow: inset 0 0 0 2px var(--brand); }
+.tabs-labelled .tab-switch a[data-brand="giddys"][aria-pressed="true"] { background: color-mix(in srgb, #d8a940 20%, transparent); box-shadow: inset 0 0 0 2px #d8a940; }
+body:has(> .tabs-labelled) { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 
 /* Drawer that slides up out of the lower nav at the nav's straight width (inset 18px, where its corners stop curving),
    with a shade behind. Copied from the Trip Sheet's add-trip drawer (#atDw, .attab, .kcshade). The page sets

@@ -128,6 +128,37 @@
     .crop-box input[type=range] { width: 100%; min-height: 44px; accent-color: var(--brand); }
     .cover img { aspect-ratio: 16 / 9; height: auto !important; }
     .ask .field input { font: inherit; font-size: 16px; width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+    /* The post list's tools (admin/blog-list.js): a search box in the docs and blog search style (liquidity/docs.css .search-box),
+       the brand filter and the views as chips with the buttons' squarer corners (Madden, Jan 1, 2027: "the corners match the larger
+       module frame corners"), and each row's brand on its left edge (Trip Sheet's cards, the docs callouts), left edge only. */
+    .ed { --edge-ofidcrypt: var(--brand); --edge-giddys: #d8a940; }
+    .list-tools { display: grid; gap: 12px; margin-top: 14px; }
+    .list-tools input[type=search] {
+      font: 17px/1.2 var(--font); width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 16px; border-radius: 14px;
+      border: 1px solid var(--line); background: var(--surface-strong); color: var(--ink);
+    }
+    .list-tools input[type=search]:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ed .chips button { min-height: 40px; padding: 7px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; color: var(--ink-soft); background: var(--surface); display: inline-flex; align-items: center; gap: 7px; }
+    .ed .chips button[aria-pressed="true"] { background: var(--brand); border-color: transparent; color: #fff; }
+    .chips .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--edge-ofidcrypt); }
+    .chips .dot.giddys { background: var(--edge-giddys); }
+    .post-row { position: relative; overflow: hidden; padding-left: 24px !important; }
+    .post-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--edge-ofidcrypt); }
+    .post-row.edge-giddys::before { background: var(--edge-giddys); }
+    .post-row.edge-both::before { background: linear-gradient(180deg, var(--edge-ofidcrypt) 0 50%, var(--edge-giddys) 50% 100%); }
+    .post-row .row-top { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
+    .post-row .row-note { color: var(--ink-soft); font-size: 14px; }
+    .tag { flex: none; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--ink-muted); font-weight: 400; }
+    .tag.waiting { color: var(--soon, #f5c66b); border-color: currentColor; }
+    /* A held draft's review box, at the top of the editor (like a level's decide box on admin.giddys.ca/levels) */
+    .review { position: relative; overflow: hidden; margin-top: 14px; padding: 16px 18px 16px 24px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface-strong); display: grid; gap: 6px; }
+    .review::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--edge-ofidcrypt); }
+    .review.edge-giddys::before { background: var(--edge-giddys); }
+    .review.edge-both::before { background: linear-gradient(180deg, var(--edge-ofidcrypt) 0 50%, var(--edge-giddys) 50% 100%); }
+    .review h2 { font-size: 18px; }
+    .review .field { margin-top: 8px; }
+    .review .btn-row button { border-radius: 12px; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -153,6 +184,15 @@
         <button type="button" class="primary" id="b-new">New post</button>
       </div>
       <p class="muted" id="list-note"></p>
+      <div class="list-tools">
+        <input id="list-search" type="search" placeholder="Search posts" aria-label="Search posts" autocomplete="off">
+        <div class="chips" id="brand-chips" role="group" aria-label="Show posts from">
+          <button type="button" data-brand="all" aria-pressed="true">All</button>
+          <button type="button" data-brand="ofidcrypt" aria-pressed="false"><i class="dot" aria-hidden="true"></i>OFiDCrypt</button>
+          <button type="button" data-brand="giddys" aria-pressed="false"><i class="dot giddys" aria-hidden="true"></i>Giddy's</button>
+        </div>
+        <div class="chips" id="view-chips" role="group" aria-label="Show"></div>
+      </div>
       <div class="post-list" id="post-list"></div>
     </section>
 
@@ -161,6 +201,15 @@
         <button type="button" id="b-back">← All posts</button>
         <span class="muted" id="post-state"></span>
       </div>
+      <!-- A held draft (waiting in the points engine, off the public repo): where it came from, the last note, and Send back.
+           Approve and publish is the bar's main button while a draft waits. -->
+      <section class="review" id="review" hidden>
+        <h2 id="review-title">Waiting for your approval</h2>
+        <p class="muted" id="review-from"></p>
+        <p class="muted" id="review-note" hidden></p>
+        <label class="field"><span>Note for the writer</span><input id="review-text" type="text" maxlength="500" autocomplete="off" placeholder="Optional: what to change before it goes live"></label>
+        <div class="btn-row"><button type="button" id="b-send-back">Send back</button></div>
+      </section>
 
       <label class="field"><span>Title</span><input id="f-title" type="text" maxlength="160" autocomplete="off" placeholder="Post title"></label>
 
@@ -272,6 +321,7 @@
     <a class="btnlike" id="b-view" href="https://blog.ofidcrypt.com/" target="_blank" rel="noopener" hidden>Open on the blog</a>
     <button type="button" id="b-draft">Save as draft</button>
     <button type="button" class="danger" id="b-unpublish" hidden>Unpublish</button>
+    <button type="button" class="danger" id="b-drop" hidden>Delete draft</button>
     <button type="button" id="b-back2">All posts</button>
     <button type="button" class="close-link" id="b-close-drawer">Close</button>
   </div>

@@ -23,6 +23,14 @@
 //   POST   preview             the post's page as it will look. Body { slug, meta, md }. Returns HTML
 //   POST   media               upload one file (raw body; X-File-Name, Content-Type). Returns { url }
 //   GET    live/<slug>         { status, rev } of the live page at blog.ofidcrypt.com/<slug>, to tell when a save is live
+//
+// Drafts waiting for approval (Madden, Jan 1, 2027: "Build it"): a new draft is kept in the points engine, not in this public repo,
+// until it is approved (cloudflare/functions-lib/blog-drafts.js; ENGINE_URL and PANEL_KEY as for the other admin pages). The list
+// shows them with held: true and their review status. Drafts saved in the repo before this keep working as they did.
+//   GET    posts/<slug>?held=1         one held draft: meta, md, sha null, held, review, note, source
+//   POST   drafts/<slug>/approve       Approve and publish: commits the held draft as a published post, then marks it approved
+//   POST   drafts/<slug>/send-back     { note }: keeps it held, with the note, out of the Waiting list until it is saved again
+//   DELETE drafts/<slug>               drops a held draft that was never approved
 
 import { accessCheck, ADMIN_HOST } from '../../../_middleware.js';
 import { preview, rev } from '../../../../blog/src/render.mjs';
@@ -30,6 +38,7 @@ import { BANNER_PAGES, pickBanners, bannerInfo } from '../../../../blog/src/bann
 import { gh as siteRepo } from '../../../../cloudflare/functions-lib/github.js';
 // Reading, checking and saving post files is shared with the suggestions queue (functions/admin/api/suggestions).
 import { SLUG, listPosts, getPost, cleanPost, commitPost } from '../../../../cloudflare/functions-lib/blog-posts.js';
+import { heldDrafts, heldDraft, saveHeld, decideHeld, dropHeld } from '../../../../cloudflare/functions-lib/blog-drafts.js';
 
 export { SLUG, cleanPost };
 
@@ -46,17 +55,40 @@ export const MEDIA_TYPES = {
   'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov',
 };
 
-async function savePost(g, slug, body) {
+async function savePost(g, slug, body, request, env) {
   const { text, post } = cleanPost(slug, body.meta, body.md);
   const exists = body.sha ? null : await getPost(g, slug);
   if (!body.sha && exists) return fail(409, 'A post with this address already exists. Change the address.');
   const off = String(post.meta.published).toLowerCase() === 'false';
+  // A draft not in the repo yet waits in the engine for approval; publishing it straight from the editor still works, and then
+  // the held copy is marked approved so it leaves the Waiting list.
+  if (!body.sha && off) {
+    const d = await saveHeld(request, env, slug, post.meta, post.md, 'editor');
+    return json({ sha: null, held: true, review: d.status, rev: rev(post), slug });
+  }
+  const held = !body.sha ? await heldDraft(request, env, slug).catch(() => null) : null;
   const verb = !body.sha ? (off ? 'Blog: new draft' : 'Blog: new post') : off ? 'Blog: draft saved' : 'Blog: update';
   const r = await commitPost(g, slug, text, `${verb} "${post.meta.title}" (${slug})\n\nSaved in the blog editor at admin.giddys.ca.`, body.sha || null);
   if (r.status === 409 || (r.status === 422 && body.sha)) return fail(409, 'This post was changed somewhere else since you opened it. Reload it, then make your change again.');
   if (r.status === 422) return fail(409, 'A post with this address already exists. Change the address.');
   if (r.status !== 200 && r.status !== 201) return fail(502, `GitHub answered ${r.status}, so the post was not saved.`);
+  if (held) await decideHeld(request, env, slug, 'approved').catch(() => null);   // published from the editor: off the Waiting list
   return json({ sha: r.data.content.sha, commit: r.data.commit?.sha, rev: rev(post), slug });
+}
+
+/** Approve and publish: the held draft, as last saved, becomes a published post in the repo; then the engine marks it approved. */
+async function approve(g, slug, request, env) {
+  const d = await heldDraft(request, env, slug);
+  if (!d) return fail(404, 'No draft waits at this address.');
+  if (await getPost(g, slug)) return fail(409, 'A post with this address already exists. Change the draft\'s address first.');
+  const meta = { ...d.meta }; delete meta.published;
+  const { text, post } = cleanPost(slug, meta, d.md);
+  const r = await commitPost(g, slug, text, `Blog: new post "${post.meta.title}" (${slug})\n\nApproved and published in the blog editor at admin.giddys.ca.`);
+  if (r.status === 422 || r.status === 409) return fail(409, 'A post with this address already exists. Change the draft\'s address first.');
+  if (r.status !== 200 && r.status !== 201) return fail(502, `GitHub answered ${r.status}, so the post was not published.`);
+  let marked = true;
+  try { await decideHeld(request, env, slug, 'approved'); } catch { marked = false; }
+  return json({ sha: r.data.content.sha, commit: r.data.commit?.sha, rev: rev(post), slug, marked });
 }
 
 async function upload(request, env) {
@@ -114,19 +146,38 @@ export async function onRequest({ request, env, params }) {
     const g = gh(env);
     if (!g.token) return fail(503, 'Publishing is not set up yet: the Pages project needs the BLOG_GITHUB_TOKEN secret.');
     if (what === 'posts' && !slug && method === 'GET') {
-      const list = await listPosts(g);
+      const [list, held] = await Promise.all([listPosts(g), heldDrafts(request, env).then((h) => ({ h }), (err) => ({ h: [], err: String(err?.message || err) }))]);
       const banners = pickBanners(list.filter((p) => String(p.meta.published ?? 'true') !== 'false'));
+      const inRepo = new Set(list.map((p) => p.slug));
+      const facts = (m) => ({ brands: m.brands || 'ofidcrypt', tags: m.tags || '', description: m.description || '' });
       return json({
         branch: g.branch,
-        posts: list.map((p) => ({ slug: p.slug, title: p.meta.title, date: p.meta.date, time: p.meta.time || '', published: String(p.meta.published ?? 'true') !== 'false', fromEditor: !!p.meta.time, suggestion: !!p.meta.suggestion })),
+        posts: [
+          ...held.h.filter((d) => !inRepo.has(d.slug)).map((d) => ({ slug: d.slug, title: d.title, date: d.meta.date || '', time: d.meta.time || '', published: false, held: true,
+            review: d.status, note: d.note || '', source: d.source, updatedAt: d.updatedAt, suggestion: !!d.meta.suggestion, ...facts(d.meta) })),
+          ...list.map((p) => ({ slug: p.slug, title: p.meta.title, date: p.meta.date, time: p.meta.time || '', published: String(p.meta.published ?? 'true') !== 'false', fromEditor: !!p.meta.time, suggestion: !!p.meta.suggestion, ...facts(p.meta) })),
+        ],
+        ...(held.err ? { heldError: held.err } : {}),
         bannerPages: BANNER_PAGES.map(({ id, name, url }) => ({ id, name, url })),
         banners: Object.fromEntries(Object.entries(banners).map(([id, p]) => [id, bannerInfo(p)])),
       });
     }
     if (what === 'posts' && slug && SLUG.test(slug)) {
+      if (method === 'GET' && new URL(request.url).searchParams.get('held') === '1') {
+        const d = await heldDraft(request, env, slug);
+        return d ? json({ slug, meta: { ...d.meta, published: 'false' }, md: d.md, sha: null, held: true, review: d.status, note: d.note || '', source: d.source }) : fail(404, 'No draft waits at this address.');
+      }
       if (method === 'GET') { const p = await getPost(g, slug); return p ? json(p) : fail(404, 'No post at this address.'); }
-      if (method === 'PUT') return await savePost(g, slug, await request.json());
+      if (method === 'PUT') return await savePost(g, slug, await request.json(), request, env);
     }
+    if (what === 'drafts' && slug && SLUG.test(slug) && parts.length === 3 && method === 'POST') {
+      if (parts[2] === 'approve') return await approve(g, slug, request, env);
+      if (parts[2] === 'send-back') {
+        const b = await request.json().catch(() => ({}));
+        return json({ draft: await decideHeld(request, env, slug, 'sent_back', String(b.note || '').slice(0, 500)) });
+      }
+    }
+    if (what === 'drafts' && slug && SLUG.test(slug) && parts.length === 2 && method === 'DELETE') { await dropHeld(request, env, slug); return json({ deleted: slug }); }
     if (what === 'preview' && method === 'POST') {
       const b = await request.json();
       const slugIn = SLUG.test(b.slug || '') ? b.slug : 'new-post';

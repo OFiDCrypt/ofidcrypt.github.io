@@ -1,18 +1,27 @@
-// Lower app bar for the blog and docs (Liquidity tabs.css, Trip Sheet's shape):
-// Blog, Home, Docs, a divider, then the OFiDCrypt and Giddy's logos.
-// section: 'blog' or 'docs'; home: that section's start page.
-const BLOG = 'https://blog.ofidcrypt.com/';
-const DOCS = 'https://docs.ofidcrypt.com/';
+// Lower app bar for the blog and docs (Liquidity tabs.css, Trip Sheet's shape). Madden, Jan 1, 2027: Home on the left, clearer
+// Blog and Docs buttons (icon and word), then a divider and a switcher: the OFiDCrypt and Giddy's logos pick which brand's blog or
+// docs you're in, instead of opening the main home pages. Home opens the picked brand's home.
+// section: 'blog' or 'docs'. brand: the brand this page is built for ('ofidcrypt' or 'giddys'); on the blog, blog.giddys.ca
+// switches the bar to Giddy's when the page opens (liquidity/blog-door.js).
+const BLOG = { ofidcrypt: 'https://blog.ofidcrypt.com/', giddys: 'https://blog.giddys.ca/' };
+const DOCS = { ofidcrypt: 'https://docs.ofidcrypt.com/', giddys: 'https://docs.ofidcrypt.com/giddys/overview' };
+const HOME = { ofidcrypt: 'https://www.ofidcrypt.com/', giddys: 'https://giddys.ca/' };
+const NAMES = { ofidcrypt: 'OFiDCrypt', giddys: "Giddy's" };
+const LOGOS = { ofidcrypt: '/brands/ofidcrypt/media/ofidcrypt-logo.webp', giddys: '/brands/ofidcrypt/media/giddys-logo.webp' };
+export const APPBAR_LINKS = { BLOG, DOCS, HOME };
 const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
-export function appBar(section, home) {
+export function appBar(section, brand = 'ofidcrypt') {
+  const b = NAMES[brand] ? brand : 'ofidcrypt';
   const here = (s) => (s === section ? ' aria-current="page"' : '');
-  return `<nav class="tabs" aria-label="Sites">
-    <a href="${BLOG}" aria-label="Blog" title="Blog"${here('blog')}>${icon('<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>')}</a>
-    <a href="${home}" aria-label="Home" title="Home">${icon('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>')}</a>
-    <a href="${DOCS}" aria-label="Docs" title="Docs"${here('docs')}>${icon('<path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7h8M8 11h6"/>')}</a>
+  const sites = section === 'docs' ? DOCS : BLOG;
+  const word = section === 'docs' ? 'docs' : 'blog';
+  const pick = (id) => `<a class="switch-logo" href="${sites[id]}" data-brand="${id}" aria-pressed="${id === b}" aria-label="${NAMES[id]} ${word}" title="${NAMES[id]} ${word}"><img src="${LOGOS[id]}" alt="" width="30" height="30"></a>`;
+  return `<nav class="tabs tabs-labelled" aria-label="Sites" data-section="${section}">
+    <a class="tab-home" href="${HOME[b]}" data-link="home" aria-label="${NAMES[b]} home" title="${NAMES[b]} home">${icon('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>')}<span>Home</span></a>
+    <a href="${BLOG[b]}" data-link="blog"${here('blog')}>${icon('<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>')}<span>Blog</span></a>
+    <a href="${DOCS[b]}" data-link="docs"${here('docs')}>${icon('<path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7h8M8 11h6"/>')}<span>Docs</span></a>
     <i class="sep" aria-hidden="true"></i>
-    <a class="logo" href="https://www.ofidcrypt.com/" aria-label="OFiDCrypt home" title="OFiDCrypt home"><img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="30" height="30"></a>
-    <a class="logo" href="https://giddys.ca/" aria-label="Giddy's home" title="Giddy's home"><img src="/brands/ofidcrypt/media/giddys-logo.webp" alt="" width="30" height="30"></a>
+    <span class="tab-switch" role="group" aria-label="Which ${word}">${pick('ofidcrypt')}${pick('giddys')}</span>
   </nav>`;
 }

@@ -11,7 +11,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Pages Functions are ES modules; the repo's package.json says CommonJS, so copy them into a folder that says ESM.
 const TMP = mkdtempSync(join(tmpdir(), 'blog-suggestions-'));
 writeFileSync(join(TMP, 'package.json'), '{"type":"module"}');
-for (const rel of ['functions/_middleware.js', 'cloudflare/page-homes.mjs', 'cloudflare/app-links.mjs', 'functions/admin/api/suggestions/[[path]].js', 'cloudflare/functions-lib/admin-api.js', 'cloudflare/functions-lib/github.js', 'cloudflare/functions-lib/blog-posts.js', 'blog/src/render.mjs', 'blog/src/banners.mjs', 'learn/src/markdown.mjs', 'learn/src/appbar.mjs', 'brands/ofidcrypt/footer.mjs', 'liquidity/share.mjs']) {
+for (const rel of ['functions/_middleware.js', 'cloudflare/page-homes.mjs', 'cloudflare/app-links.mjs', 'functions/admin/api/suggestions/[[path]].js', 'cloudflare/functions-lib/admin-api.js', 'cloudflare/functions-lib/github.js', 'cloudflare/functions-lib/blog-posts.js', 'cloudflare/functions-lib/blog-drafts.js', 'blog/src/render.mjs', 'blog/src/banners.mjs', 'learn/src/markdown.mjs', 'learn/src/appbar.mjs', 'brands/ofidcrypt/footer.mjs', 'liquidity/share.mjs']) {
   mkdirSync(dirname(join(TMP, rel)), { recursive: true });
   writeFileSync(join(TMP, rel), readFileSync(join(ROOT, rel)));
 }
@@ -42,6 +42,7 @@ const queue = new Map([['s_idea123', {
 const decided = [];
 const files = new Map();
 const commits = [];
+const held = new Map();   // the engine's drafts waiting for approval (src/blogDrafts.js there)
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init = {}) => {
   const url = new URL(typeof input === 'string' ? input : input.url);
@@ -49,6 +50,13 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.host === TEAM) return reply(200, { keys: [jwk] });
   if (url.origin === ENGINE) {
     assert.equal(init.headers['X-Panel-Key'], 'panel-test-key', 'the engine call carries the panel key');
+    const dm = url.pathname.match(/^\/v1\/panel\/blog-drafts\/([a-z0-9-]+)$/);
+    if (dm) {
+      if ((init.method || 'GET') === 'GET') return held.has(dm[1]) ? reply(200, { draft: held.get(dm[1]) }) : reply(404, { error: { message: 'no draft' } });
+      const b = JSON.parse(init.body);
+      held.set(dm[1], { slug: dm[1], title: b.title, meta: b.meta, md: b.md, source: b.source, status: 'waiting' });
+      return reply(200, { draft: held.get(dm[1]) });
+    }
     const m = url.pathname.match(/^\/v1\/panel\/suggestions(?:\/([^/]+))?(\/decide)?$/);
     if (!m) return reply(404, { error: { code: 'not_found' } });
     if (!m[1]) return reply(200, { suggestions: [...queue.values()].filter((s) => url.searchParams.get('status') === 'all' || s.status === url.searchParams.get('status')), counts: { pending: 1 } });
@@ -103,13 +111,17 @@ assert.deepEqual(q.data.suggestions.map((s) => s.id), ['s_idea123']);
 const ok = await call('s_idea123/approve', { method: 'POST', body: { title: 'Which emote card is the rarest?', slug: 'which-emote-card-is-the-rarest' } });
 assert.equal(ok.status, 200, JSON.stringify(ok.data));
 assert.equal(ok.data.draft.slug, 'which-emote-card-is-the-rarest');
-const text = files.get('blog/content/which-emote-card-is-the-rarest.md');
-const post = parsePost(text, 'which-emote-card-is-the-rarest');
+const d = held.get('which-emote-card-is-the-rarest');
+assert.ok(d, 'the draft waits in the engine');
+assert.ok(!files.has('blog/content/which-emote-card-is-the-rarest.md'), 'not in the public repo');
+assert.equal(commits.length, 0, 'no commit');
+assert.equal(d.source, 'suggestion');
+const post = { meta: d.meta, md: d.md };
+const text = JSON.stringify(d);
 assert.equal(post.meta.published, 'false', 'saved as a draft');
 assert.equal(post.meta.suggestion, 's_idea123');
 assert.equal(post.meta.brands, 'giddys');
-assert.doesNotMatch(text, /Reader Name/, "the reader's name stays out of the public repo");
-assert.match(commits[0], /^Blog: new draft "Which emote card is the rarest\?"/);
+assert.doesNotMatch(text, /Reader Name/, "the reader's name stays out of the draft");
 const html = render(post.md).html;
 assert.doesNotMatch(html, /<a |<script|<img|<strong>|href=|src=/, 'no link, picture, bold or script from what the reader typed');
 assert.match(html, /\*\*Cheeky\*\*/, 'their marks are shown as typed');
@@ -121,12 +133,14 @@ assert.equal((await call('s_idea123/approve', { method: 'POST', body: {} })).sta
 
 // a second press after the engine missed the first answer: the draft is found, not made twice
 queue.set('s_again99', { ...queue.get('s_idea123'), id: 's_again99', status: 'pending' });
-files.set('blog/content/again.md', '---\ntitle: Again\ndescription: d\ndate: 2026-12-28\npublished: false\nsuggestion: s_again99\n---\n\nHi');
+held.set('again', { slug: 'again', title: 'Again', meta: { title: 'Again', suggestion: 's_again99' }, md: 'Hi', source: 'suggestion', status: 'waiting' });
 const again = await call('s_again99/approve', { method: 'POST', body: { slug: 'again' } });
-assert.equal(again.status, 200); assert.equal(commits.length, 1, 'no second commit');
-// someone else's post at that address: refused
+assert.equal(again.status, 200); assert.equal(held.get('again').md, 'Hi', 'the draft is not made twice');
+// another suggestion's draft at that address, or a post in the repo: refused
 queue.set('s_clash999', { ...queue.get('s_idea123'), id: 's_clash999', status: 'pending' });
 assert.equal((await call('s_clash999/approve', { method: 'POST', body: { slug: 'again' } })).status, 409);
+files.set('blog/content/taken.md', '---\ntitle: Taken\ndescription: d\ndate: 2026-12-28\n---\n\nHi');
+assert.equal((await call('s_clash999/approve', { method: 'POST', body: { slug: 'taken' } })).status, 409);
 assert.match((await call('s_clash999/approve', { method: 'POST', body: { slug: 'suggest' } })).data.error, /address/, "the Suggest page's address is kept");
 
 // ---------- say no, with a note ----------
@@ -134,4 +148,4 @@ const no = await call('s_clash999/reject', { method: 'POST', body: { note: 'We w
 assert.equal(no.status, 200);
 assert.deepEqual(decided.at(-1), { decision: 'rejected', note: 'We wrote about this last week.' });
 
-console.log('blog suggestions: locks, reviewer list, queue, approve as a draft (plain text, no name), retry and say no pass');
+console.log('blog suggestions: locks, reviewer list, queue, approve as a waiting draft off the repo (plain text, no name), retry and say no pass');

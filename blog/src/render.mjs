@@ -27,7 +27,7 @@ import { pickBanners, bannerInfo } from './banners.mjs';
 
 export const SITE = 'https://blog.ofidcrypt.com';
 // Bump when liquidity/docs.css, blog.css, share.css or share.js change, so phones that kept an older copy fetch the new one.
-export const ASSETS_V = '20261231a';   // raised with blog.css's tag chips under a post's title (Dec 31), so phones fetch the new styles
+export const ASSETS_V = '20270101a';   // raised with blog-door.js (Jan 1, 2027), so phones fetch the new files
 const DOCS = 'https://docs.ofidcrypt.com';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -278,6 +278,7 @@ function shell({ title, shareTitle = title, description, url, image, thumb, shar
   <link rel="stylesheet" href="/liquidity/blog.css?v=${ASSETS_V}">
   <link rel="stylesheet" href="/liquidity/share.css?v=${ASSETS_V}">
   <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>${extraHead}
+  <script src="/liquidity/blog-door.js?v=${ASSETS_V}"></script>
 </head>
 <body class="docs blog">
   <a class="skip" href="#content">Skip to the page</a>
@@ -318,7 +319,7 @@ ${main}
     ${tocHtml}
   </div>
   ${footerHtml('ofidcrypt', { note: 'Nothing on this blog is financial advice.' })}
-  ${appBar('blog', './')}
+  ${appBar('blog')}
   <script src="/liquidity/core.js" defer></script>
   <script src="/liquidity/docs.js" defer></script>
   <script src="/liquidity/share.js?v=${ASSETS_V}" defer></script>

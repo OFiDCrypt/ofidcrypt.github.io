@@ -5,8 +5,13 @@
 // Pictures are shrunk in the browser to WebP (1600 px, plus a 640 px copy for post cards). Videos are re-encoded
 // in the browser to MP4 (H.264, at most 1280 px, about 2.5 Mbit/s) with Mediabunny when the phone can, and get a
 // cover picture, so the post loads only the cover until someone presses play.
+//
+// Drafts (Jan 1, 2027): a new draft waits in the points engine, off the public repo, until it is approved. The list opens on
+// Waiting when something waits; a held draft opens with a review box (where it came from, the last note, Send back), and the bar's
+// main button is Approve and publish. The list's views, search and brand filter are in admin/blog-list.js.
 
 import { shareCard } from './share-card.js';
+import { VIEWS, pick, counts, edgeOf, firstView, stateLine } from './blog-list.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const MAX_UPLOAD = 95 * 1024 * 1024;
@@ -27,7 +32,10 @@ export function serverApi(base = '/admin/api/blog') {
   };
   return {
     list: () => call('/posts'),
-    get: (slug) => call(`/posts/${slug}`),
+    get: (slug, held = false) => call(`/posts/${slug}${held ? '?held=1' : ''}`),
+    approve: (slug) => call(`/drafts/${slug}/approve`, { method: 'POST', body: '{}' }),
+    sendBack: (slug, note) => call(`/drafts/${slug}/send-back`, { method: 'POST', body: JSON.stringify({ note }) }),
+    drop: (slug) => call(`/drafts/${slug}`, { method: 'DELETE' }),
     save: (slug, meta, md, sha) => call(`/posts/${slug}`, { method: 'PUT', body: JSON.stringify({ meta, md, sha: sha || null }) }),
     preview: (slug, meta, md) => call('/preview', { method: 'POST', body: JSON.stringify({ slug, meta, md }) }),
     live: (slug) => call(`/live/${slug}`),
@@ -278,9 +286,13 @@ export function start(api, root = document) {
     progress: el('progress'), progressBar: el('progress-bar'), progressText: el('progress-text'),
     file: el('file-input'), sheet: el('preview'), frame: el('preview-frame'), closePreview: el('b-close-preview'),
     dock: el('dock'), drawer: el('drawer'), scrim: el('scrim'), drawerState: el('drawer-state'), view: el('b-view'),
+    search: el('list-search'), brandChips: el('brand-chips'), viewChips: el('view-chips'), drop: el('b-drop'),
+    review: el('review'), reviewTitle: el('review-title'), reviewFrom: el('review-from'), reviewNote: el('review-note'), reviewText: el('review-text'), sendBack: el('b-send-back'),
   };
   const ask = makeAsk(root);
-  let post = null; // { slug, sha, meta, published, slugTouched }
+  let post = null; // { slug, sha, meta, published, held, review, note, source, slugTouched }
+  let posts = [];   // the list from the server
+  const listState = { view: null, brand: 'all', q: '' };
   // Pages that can show a post as their top banner, and which post each shows now (from the server's list: blog/src/banners.mjs)
   let bannerPages = [];
   let bannerNow = {};
@@ -294,7 +306,7 @@ export function start(api, root = document) {
     ui.progressText.textContent = text;
     ui.progressBar.style.width = `${Math.round((frac || 0) * 100)}%`;
   };
-  const draftKey = () => `blog-editor-draft:${post?.sha ? post.slug : 'new'}`;
+  const draftKey = () => `blog-editor-draft:${post?.sha || post?.held ? post.slug : 'new'}`;
 
   // ----- list -----
   async function showList() {
@@ -303,32 +315,75 @@ export function start(api, root = document) {
     ui.list.innerHTML = '';
     ui.listNote.textContent = 'Loading posts…';
     try {
-      const { posts, branch, bannerPages: pages, banners } = await api.list();
+      const { posts: all, branch, bannerPages: pages, banners, heldError } = await api.list();
+      posts = all;
       bannerPages = Array.isArray(pages) ? pages : [];
       bannerNow = banners || {};
-      ui.listNote.textContent = `${posts.length} posts (${posts.filter((p) => !p.published).length} drafts). Publishing saves to the ${branch} branch of the site; a draft stays off the blog.`;
-      for (const p of posts) {
-        const a = document.createElement('button');
-        a.type = 'button'; a.className = 'post-row';
-        a.innerHTML = '<span class="row-title"></span><span class="row-meta"></span>';
-        a.querySelector('.row-title').textContent = p.title;
-        a.querySelector('.row-meta').textContent = `${showDay(p.date)}${p.time ? ' · ' + p.time : ''}${p.published ? '' : p.suggestion ? ' · Draft from a suggestion' : ' · Draft'}`;
-        if (!p.published) a.classList.add('is-hidden');
-        a.onclick = () => openPost(p.slug);
-        ui.list.append(a);
-      }
+      if (!listState.view) listState.view = firstView(posts);
+      const waiting = posts.filter(VIEWS[0].test).length;
+      ui.listNote.textContent = `${posts.length} posts: ${waiting} waiting for approval, ${posts.filter((p) => !p.published).length - waiting} other drafts. Drafts wait off the blog and off the public repo until you approve them; publishing saves to the ${branch} branch.`
+        + (heldError ? ` The waiting drafts couldn't be loaded just now (${heldError}).` : '');
+      drawList();
     } catch (err) { ui.listNote.textContent = err.message; }
   }
+  // Draws the view chips (with their numbers) and the rows the view, brand and search pick.
+  function drawList() {
+    if (ui.viewChips) {
+      const n = counts(posts, listState);
+      ui.viewChips.innerHTML = '';
+      for (const v of VIEWS) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.dataset.view = v.id;
+        b.textContent = v.id === 'all' ? v.label : `${v.label} ${n[v.id]}`;
+        b.setAttribute('aria-pressed', String(listState.view === v.id));
+        b.onclick = () => { listState.view = v.id; drawList(); };
+        ui.viewChips.append(b);
+      }
+    }
+    for (const b of ui.brandChips ? ui.brandChips.querySelectorAll('button') : []) b.setAttribute('aria-pressed', String(b.dataset.brand === listState.brand));
+    ui.list.innerHTML = '';
+    const shown = pick(posts, listState);
+    if (!shown.length) {
+      const none = document.createElement('p');
+      none.className = 'muted';
+      none.textContent = listState.q ? 'No posts match that search.' : listState.view === 'waiting' ? 'No drafts waiting for approval.' : 'Nothing here yet.';
+      ui.list.append(none);
+    }
+    for (const p of shown) {
+      const a = document.createElement('button');
+      a.type = 'button'; a.className = `post-row edge-${edgeOf(p)}`;
+      a.innerHTML = '<span class="row-top"><span class="row-title"></span></span><span class="row-meta"></span>';
+      a.querySelector('.row-title').textContent = p.title;
+      const line = stateLine(p);
+      a.querySelector('.row-meta').textContent = `${p.date ? showDay(p.date) : 'No date'}${p.time ? ' · ' + p.time : ''}${line ? ' · ' + line : ''}`;
+      if (p.held) {
+        const tag = document.createElement('span');
+        tag.className = `tag${p.review === 'waiting' ? ' waiting' : ''}`;
+        tag.textContent = p.review === 'waiting' ? 'Waiting' : 'Sent back';
+        a.querySelector('.row-top').append(tag);
+      }
+      if (p.held && p.note) {
+        const note = document.createElement('span');
+        note.className = 'row-note';
+        note.textContent = `Note: ${p.note}`;
+        a.append(note);
+      }
+      if (!p.published) a.classList.add('is-hidden');
+      if (p.held && p.review === 'waiting') a.classList.remove('is-hidden');
+      a.onclick = () => openPost(p.slug, !!p.held);
+      ui.list.append(a);
+    }
+  }
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const showDay = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${MONTHS[m - 1]} ${d}, ${y}`; };
+  const showDay = (iso) => { const [y, m, d] = String(iso).split('-').map(Number); return m ? `${MONTHS[m - 1]} ${d}, ${y}` : String(iso); };
 
   // ----- editing -----
   function fill(p) {
     post = p;
     ui.title.value = p.meta.title || '';
     ui.slug.value = p.slug || '';
-    ui.slug.readOnly = !!p.sha;
-    ui.slugNote.textContent = p.sha ? 'The address stays the same once a post is saved.' : 'Made from the title. You can change it until you publish.';
+    ui.slug.readOnly = !!(p.sha || p.held);
+    ui.slugNote.textContent = p.sha || p.held ? 'The address stays the same once a post is saved.' : 'Made from the title. You can change it until you publish.';
     ui.date.value = p.meta.date || '';
     ui.time.value = p.meta.time || '';
     ui.desc.value = p.meta.description || '';
@@ -339,10 +394,12 @@ export function start(api, root = document) {
     setCover(p.meta.image && /^https:/.test(p.meta.image) ? p.meta.image : '', p.meta.image && !/^https:/.test(p.meta.image) ? p.meta.image : '', p.meta.share || '');
     ui.unpublish.hidden = !(p.sha && p.published);
     // Save as draft: for a new post or a draft. A published post goes back to a draft with Unpublish.
-    if (ui.draft) { ui.draft.hidden = !!(p.sha && p.published); ui.draft.textContent = p.sha ? 'Save draft' : 'Save as draft'; }
-    ui.publish.textContent = !p.sha ? 'Publish' : p.published ? 'Save changes' : 'Publish';
-    ui.state.textContent = !p.sha ? 'New post' : p.published ? 'Published' : 'Draft';
-    if (ui.drawerState) ui.drawerState.textContent = !p.sha ? 'Not saved yet. Save as draft keeps it off the blog.' : p.published ? `Published at blog.ofidcrypt.com/${p.slug}` : 'A draft: saved, not on the blog. Preview shows how it will look.';
+    if (ui.draft) { ui.draft.hidden = !!(p.sha && p.published); ui.draft.textContent = p.sha || p.held ? 'Save draft' : 'Save as draft'; }
+    if (ui.drop) ui.drop.hidden = !p.held;
+    ui.publish.textContent = p.held ? 'Approve and publish' : !p.sha ? 'Publish' : p.published ? 'Save changes' : 'Publish';
+    ui.state.textContent = p.held ? (p.review === 'sent_back' ? 'Sent back' : 'Waiting for approval') : !p.sha ? 'New post' : p.published ? 'Published' : 'Draft';
+    if (ui.drawerState) ui.drawerState.textContent = p.held ? 'A draft waiting for approval: off the blog and off the public repo. Preview shows how it will look.' : !p.sha ? 'Not saved yet. Save as draft keeps it off the blog and waits for your approval.' : p.published ? `Published at blog.ofidcrypt.com/${p.slug}` : 'A draft: saved, not on the blog. Preview shows how it will look.';
+    showReview(p);
     if (ui.view) { ui.view.hidden = !(p.sha && p.published); ui.view.href = `https://blog.ofidcrypt.com/${p.slug}`; }
     const today = new Date();
     ui.date.max = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
@@ -351,6 +408,20 @@ export function start(api, root = document) {
     ui.listView.hidden = true; ui.editView.hidden = false;
     grow();
     window.scrollTo(0, 0);
+  }
+  // The review box of a held draft: where it came from, the last note, and Send back with a note.
+  function showReview(p) {
+    if (!ui.review) return;
+    ui.review.hidden = !p.held;
+    if (!p.held) return;
+    ui.review.className = `review edge-${edgeOf(p.meta)}`;
+    ui.reviewTitle.textContent = p.review === 'sent_back' ? 'Sent back' : 'Waiting for your approval';
+    const from = p.source === 'routine' ? 'A scheduled task wrote it.' : p.meta.suggestion ? "Made from a reader's suggestion." : 'Saved in this editor.';
+    ui.reviewFrom.textContent = `${from} It isn't on the blog. Preview shows it on the real blog page with a Draft note on top.`;
+    ui.reviewNote.hidden = !p.note;
+    ui.reviewNote.textContent = p.note ? `Last note: ${p.note}` : '';
+    ui.reviewText.value = '';
+    if (ui.sendBack) ui.sendBack.hidden = p.review !== 'waiting';
   }
   // The Page banner boxes: one per page, ticked when the post's "banner" line names it, with which post that page shows now.
   function showBannerBoxes(p) {
@@ -397,11 +468,11 @@ export function start(api, root = document) {
     offerDraft();
     ui.title.focus();
   }
-  async function openPost(slug) {
+  async function openPost(slug, held = false) {
     ui.listNote.textContent = 'Opening…';
     try {
-      const p = await api.get(slug);
-      fill({ ...p, published: String(p.meta.published ?? 'true') !== 'false' });
+      const p = await api.get(slug, held);
+      fill({ ...p, published: !p.held && String(p.meta.published ?? 'true') !== 'false' });
       offerDraft();
     } catch (err) { ui.listNote.textContent = err.message; }
   }
@@ -444,7 +515,7 @@ export function start(api, root = document) {
     if (meta.zonename === '') delete meta.zonename;
     return { meta, md: ui.body.value.replace(/\s+$/, '') };
   }
-  const currentSlug = () => post.sha ? post.slug : (slugify(ui.slug.value) || slugify(ui.title.value));
+  const currentSlug = () => post.sha || post.held ? post.slug : (slugify(ui.slug.value) || slugify(ui.title.value));
 
   function check() {
     if (!ui.title.value.trim()) return 'Give the post a title first.';
@@ -472,14 +543,55 @@ export function start(api, root = document) {
     try {
       const r = await api.save(slug, meta, md, post.sha);
       const wasLive = post.published;
-      post = { ...post, slug, sha: r.sha, meta, md, published: !off };
+      post = { ...post, slug, sha: r.sha, meta, md, published: !off, held: !!r.held, review: r.held ? r.review : undefined };
       localStorage.removeItem('blog-editor-draft:new');
       localStorage.removeItem(`blog-editor-draft:${slug}`);
       fill(post);
       // A draft that was never live has nothing to wait for on the blog.
-      if (mode === 'draft' && !wasLive) say('Draft saved. It is not on the blog. Press Preview to see how it will look, and Publish when it is ready.', 'ok');
+      if (mode === 'draft' && !wasLive) say(r.held ? 'Draft saved. It waits for approval, off the blog and off the public repo. Preview shows how it will look.' : 'Draft saved. It is not on the blog. Press Preview to see how it will look, and Publish when it is ready.', 'ok');
       else watchLive(slug, off ? null : r.rev);
     } catch (err) { say(err.message, 'bad'); } finally { busy = false; for (const b of buttons) b.disabled = false; }
+  }
+
+  // Approve and publish a held draft: saves what the form says first, asks, then the server commits it as a published post.
+  async function approveHeld() {
+    if (busy) return;
+    const problem = check();
+    if (problem) { say(problem, 'bad'); return; }
+    if (!(await ask({ heading: `Publish "${ui.title.value.trim()}" on the blog?`, body: `It goes live at blog.ofidcrypt.com/${post.slug} a few minutes after you approve it.`, yes: 'Approve and publish' }))) return;
+    const buttons = [ui.publish, ui.draft, ui.sendBack].filter(Boolean);
+    busy = true; for (const b of buttons) b.disabled = true;
+    const { meta, md } = collect();
+    meta.published = 'false';
+    say('Publishing…');
+    try {
+      await api.save(post.slug, meta, md, null);   // the held copy, as the form has it now
+      const r = await api.approve(post.slug);
+      delete meta.published;
+      localStorage.removeItem(`blog-editor-draft:${post.slug}`);
+      post = { ...post, sha: r.sha, meta, md, published: true, held: false, review: undefined, note: '' };
+      fill(post);
+      watchLive(post.slug, r.rev);
+    } catch (err) { say(err.message, 'bad'); } finally { busy = false; for (const b of buttons) b.disabled = false; }
+  }
+  async function sendBackHeld() {
+    if (busy) return;
+    const note = ui.reviewText.value.trim();
+    if (!(await ask({ heading: 'Send this draft back?', body: note ? `It stays off the blog with your note: "${note}"` : 'It stays off the blog, with no note.', yes: 'Send back' }))) return;
+    busy = true;
+    try {
+      await api.sendBack(post.slug, note);
+      post = { ...post, review: 'sent_back', note: note || post.note };
+      fill(post);
+      say('Sent back. It stays a draft until it is saved again, which puts it back in Waiting.', 'ok');
+    } catch (err) { say(err.message, 'bad'); } finally { busy = false; }
+  }
+  async function dropHeld() {
+    if (busy) return;
+    if (!(await ask({ heading: 'Delete this draft?', body: "It was never on the blog. Deleting it can't be undone.", yes: 'Delete draft' }))) return;
+    busy = true;
+    try { await api.drop(post.slug); localStorage.removeItem(`blog-editor-draft:${post.slug}`); post = null; showList(); }
+    catch (err) { say(err.message, 'bad'); } finally { busy = false; }
   }
 
   // Checks the live page every 15 seconds until the change shows (the site build takes a few minutes).
@@ -683,7 +795,12 @@ export function start(api, root = document) {
     document.addEventListener('focusin', check);
     document.addEventListener('focusout', () => setTimeout(check, 50));
   }
-  ui.publish.onclick = () => save('publish');
+  ui.publish.onclick = () => (post?.held ? approveHeld() : save('publish'));
+  if (ui.sendBack) ui.sendBack.onclick = sendBackHeld;
+  if (ui.drop) ui.drop.onclick = () => { drawer(false); dropHeld(); };
+  // The list's search and brand filter
+  if (ui.search) ui.search.addEventListener('input', () => { listState.q = ui.search.value; drawList(); });
+  for (const b of ui.brandChips ? ui.brandChips.querySelectorAll('button') : []) b.onclick = () => { listState.brand = b.dataset.brand; drawList(); };
   ui.unpublish.onclick = () => { drawer(false); save('unpublish'); };
   if (ui.draft) ui.draft.onclick = () => { drawer(false); save('draft'); };
   ui.previewBtn.onclick = showPreview;

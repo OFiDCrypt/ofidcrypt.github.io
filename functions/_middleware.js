@@ -32,6 +32,10 @@
 //                                     schema.org data) without changing the page's own files.
 //   verify:    'code'                 Google Search Console's HTML tag code for this domain, if you verify
 //                                     that way. Verifying with a DNS TXT record in Cloudflare needs nothing here.
+//   door:      true                   (folder lines) a second address for a folder that another domain is home to
+//                                     (cloudflare/page-homes.mjs): its pages are served here too, not sent home, and
+//                                     their canonical and og:url tags still name the home, so search engines count each
+//                                     page once. No robots Sitemap line and no sitemap.xml here (the home has them).
 //   sitemap:   'own'                  (folder lines) the folder has its own sitemap.xml listing every page; serve that
 //                                     instead of the one-line sitemap made here.
 //   pages:     ['/tokens', ...]       (page lines) more of the domain's own pages to list in its sitemap, after the front page.
@@ -53,7 +57,7 @@ const MAIN_HOST = new URL(MAIN).host;
 export const GIDDYS_ICON = '/brands/ofidcrypt/media/giddys-favicon.ico';
 export const GIDDYS_LLMS = '/giddys/llms.txt';
 export const GIDDYS_FILES = { '/favicon.ico': GIDDYS_ICON, '/llms.txt': GIDDYS_LLMS };
-export const GIDDYS_HOSTS = ['giddys.ca', 'shop.giddys.ca', 'cadgold.ca', 'expb.ca', 'expb.fun', 'giddydollar.com', 'giddydollar.ca'];
+export const GIDDYS_HOSTS = ['giddys.ca', 'shop.giddys.ca', 'blog.giddys.ca', 'cadgold.ca', 'expb.ca', 'expb.fun', 'giddydollar.com', 'giddydollar.ca'];
 
 export const SITES = {
   'ofidcrypt.com':           { redirect: 'www.ofidcrypt.com' },
@@ -72,6 +76,9 @@ export const SITES = {
   'docs.ofidcrypt.com':      { folder: '/learn/', sitemap: 'own', moved: { '/wallets/phantom': '/wallets/solflare' } },                           // OFiDCrypt docs (learn/, built by learn/src/build.mjs)
   'blog.ofidcrypt.com':      { folder: '/blog/', sitemap: 'own', moved: { '/test': '/giddys-blinko-2-0' } },                            // OFiDCrypt blog (blog/, built by blog/src/build.mjs); same post addresses as the old HVR blog
   'www.blog.ofidcrypt.com':  { redirect: 'blog.ofidcrypt.com' },
+  // Giddy's door to the same blog (Madden, Jan 1, 2027): it opens on Giddy's posts with the Giddy's title (liquidity/blog-brands.js);
+  // every post's search home stays blog.ofidcrypt.com for now, so Google counts each post once.
+  'blog.giddys.ca':          { folder: '/blog/', door: true, moved: { '/test': '/giddys-blinko-2-0' } },
   // Coin domains: each shows the Giddy's tokens page (tokens.html), which opens that coin's section by itself.
   'cadgold.ca':              { page: '/tokens', canonical: 'https://giddys.ca/tokens', // CADG section
     head: { title: "GIDDY Gold (CADG) | Giddy's tokens", description: "CADG, GIDDY Gold, is the partner token that works alongside GIDDY to power gifting, redemption, loyalty and community flows at Giddy's.", siteName: "Giddy's" } },
@@ -267,11 +274,11 @@ export function tagsFor(site, host, pathname, sitePath) {
 
 // robots.txt and sitemap.xml for a listed domain (the normal site keeps its own files).
 export function robotsFor(site, host) {
-  if (site.canonical) return 'User-agent: *\nAllow: /\n';
+  if (site.canonical || site.door) return 'User-agent: *\nAllow: /\n';
   return `User-agent: *\nAllow: /\nSitemap: https://${host}/sitemap.xml\n`;
 }
 export function sitemapFor(site, host) {
-  if (site.canonical || site.sitemap === 'own') return null;
+  if (site.canonical || site.door || site.sitemap === 'own') return null;
   const urls = ['/', ...(site.pages || [])].map((p) => `  <url><loc>https://${host}${p}</loc></url>\n`).join('');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}</urlset>\n`;
 }
@@ -465,6 +472,7 @@ async function serveSite(request, env, next, url, site, host) {
   if (url.pathname === '/sitemap.xml') {
     const xml = sitemapFor(site, host);
     if (xml) return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
+    if (site.door) return notFound(request, env, url);   // the home domain's sitemap lists these pages
   }
 
   // A phone app's App Link statement or sign-in return page on its own domain (cloudflare/app-links.mjs). Served as it is:
@@ -480,7 +488,7 @@ async function serveSite(request, env, next, url, site, host) {
   // A page domain's front page and the admin pages are always served here.
   const front = Boolean(site.page) && (url.pathname === '/' || url.pathname === '/index.html');
   const finish = (res, sitePath) => {
-    const to = front || site.admin ? null : homeFor(request, res, url, sitePath);
+    const to = front || site.admin || site.door ? null : homeFor(request, res, url, sitePath);
     return to ? Response.redirect(to, 301) : retag(res, site, host, url.pathname, sitePath);
   };
 

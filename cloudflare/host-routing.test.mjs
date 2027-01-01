@@ -62,6 +62,9 @@ const checks = [
   ['https://blog.ofidcrypt.com/readme-welcome', 200, 'file /blog/readme-welcome'],   // same address as on the old HVR blog
   ['https://blog.ofidcrypt.com/feed.xml', 200, 'file /blog/feed.xml'],
   ['https://blog.ofidcrypt.com/media/readme-welcome-1.webp', 200, 'file /blog/media/readme-welcome-1.webp'],
+  ['https://blog.giddys.ca/', 200, 'file /blog/'],                                   // Giddy's door to the same blog (Jan 1, 2027)
+  ['https://blog.giddys.ca/readme-welcome', 200, 'file /blog/readme-welcome'],        // served here, not sent to blog.ofidcrypt.com
+  ['https://blog.giddys.ca/test', 301, null],
   ['https://docs.ofidcrypt.com/brands/ofidcrypt/brand.css', 200, 'file /brands/ofidcrypt/brand.css'], // shared Liquidity files
 ];
 for (const [address, status, body] of checks) {
@@ -69,6 +72,12 @@ for (const [address, status, body] of checks) {
   assert.equal(r.status, status, address);
   if (body) assert.equal(r.body, body, address);
 }
+
+// blog.giddys.ca: no sitemap of its own and no Sitemap line (blog.ofidcrypt.com is every post's search home)
+const doorRobots = await run('https://blog.giddys.ca/robots.txt');
+assert.equal(doorRobots.status, 200);
+assert.doesNotMatch(doorRobots.body, /Sitemap:/);
+assert.equal((await run('https://blog.giddys.ca/sitemap.xml')).status, 404);
 
 // A redirect inside the folder comes back without the folder in it
 const r = await run('https://blinko.giddys.ca/index.html');

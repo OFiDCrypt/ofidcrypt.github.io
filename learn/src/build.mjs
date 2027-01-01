@@ -261,7 +261,7 @@ ${html}
     ${tocHtml}
   </div>
   ${footerHtml('ofidcrypt', { note: 'Nothing in these docs is financial advice.' })}
-  ${appBar('docs', prefix || './')}
+  ${appBar('docs', page.path.startsWith('giddys/') ? 'giddys' : 'ofidcrypt')}
   <script src="/liquidity/core.js" defer></script>
   <script src="/liquidity/docs.js" defer></script>
 </body>

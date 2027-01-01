@@ -47,11 +47,11 @@
     const reject = el('button', { class: 'btn', type: 'button', text: 'Say no' });
     const both = [approve, reject];
     approve.onclick = async () => {
-      if (!(await confirmChange('Make a draft from this idea?', `It is saved as a draft post at blog.ofidcrypt.com/${slug.value} that only previews show, and the reader sees that it was picked. You publish it later in the blog editor.`, 'Make a draft'))) return;
+      if (!(await confirmChange('Make a draft from this idea?', `It is saved as a draft for blog.ofidcrypt.com/${slug.value} that waits in the blog editor's Waiting list for your approval, and the reader sees that it was picked.`, 'Make a draft'))) return;
       both.forEach((b) => { b.disabled = true; });
       try {
         const r = await call('POST', `/${encodeURIComponent(s.id)}/approve`, { title: title.value, text: text.value, slug: slug.value, brand: brand.value });
-        status(`Draft saved: ${r.draft.slug}. Open it in the blog editor to finish it.`, 'good');
+        status(`Draft saved: ${r.draft.slug}. It waits in the blog editor for your approval.`, 'good');
         load();
       } catch (err) { status(err.message, 'bad'); both.forEach((b) => { b.disabled = false; }); }
     };
