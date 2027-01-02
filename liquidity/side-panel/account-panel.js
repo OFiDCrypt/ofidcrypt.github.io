@@ -5,7 +5,8 @@
    ----------------------------------------------------------------------------------------------------------------------------
    Left panel, at the top (Giddy's Blinko's Account drawer, first three options):
      Show me on leaderboards: On/Off, Change my name, Link another app (and the "Linked:" line under it).
-     No player on this phone yet: Sign in with email, Play for points, Use a code from another app.
+     No player on this phone yet: Sign in with email, Play for points, Link an app (the code from another app;
+       Madden, Jan 2: "Link an app" in every app, the longer wording wrapped).
      A guest player (nobody has signed in with email yet): Save your progress with email, after the three.
    Settings (right panel), Blinko's other four:
      Unlink wallet (a linked wallet only), Change award wallet (accounts on the engine's award list only), Share my rank,
@@ -68,7 +69,7 @@ export function accountParts(ctx) {
       return h("section", { class: "gp-account", "aria-label": "Account" }, [
         button("Sign in with email", () => emailStep(), true),
         button("Play for points", () => startPlayer()),
-        button("Use a code from another app", () => codeStep()),
+        button("Link an app", () => codeStep()),
         note("Your points, level and leaderboards in every Giddy\u2019s app."),
       ]);
     }
@@ -178,7 +179,7 @@ export function accountParts(ctx) {
   function codeStep() {
     const code = field({ maxlength: "7", autocapitalize: "characters", placeholder: "ABC-123", "aria-label": "Code from another app" });
     const v = step(ctx.left, [
-      title("Use a code from another app"),
+      title("Link an app"),
       note("In Giddy\u2019s Blinko or Trip Sheet, open Account and tap Link another app. Type the code it shows within 10 minutes."),
       h("form", { class: "gp-form", onsubmit: (e) => { e.preventDefault(); use(); } }, [code, button("Use code", use, true)]),
     ]);
@@ -238,7 +239,7 @@ export function accountParts(ctx) {
         codeBox.replaceChildren(h("b", { class: "gp-code-big", text: pretty(r.code) }), note("Type this code in the other app within 10 minutes. Only type it into your own app."));
       }))),
       codeBox,
-      button("Use a code from another app", () => codeStep()),
+      button("Link an app", () => codeStep()),
       appsBox,
     ]);
     showApps(appsBox);
