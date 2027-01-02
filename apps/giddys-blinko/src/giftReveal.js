@@ -22,8 +22,9 @@
  * (view/newCardStrip.js, drawn here in the same navy foam) show only for a card not in the player's collection yet (isNew), and the holo
  * strip gets its light pass (view/holoStrip.js).
  *
- *   GB.GiftReveal.show({ face, back, name, message, from, isNew, holoY, rarity, peel, ok, later, reduced, voice, sound, logo }) -> Promise<boolean>  true on COLLECT
+ *   GB.GiftReveal.show({ face, back, name, message, from, isNew, holoY, rarity, peel, ok, later, reduced, voice, sound, logo, stage }) -> Promise<boolean>  true on COLLECT
  *     logo: the Giddy's Cards logo's address, shown over the heading (CONFIG.gifts.logo); none leaves it out
+ *     stage: the stage picture's address (CONFIG.gifts.stage, src/giftRevealStage.js): drawn behind the card in place of the painted lights
  *     later: the second button's words; false shows only the ok button (title: the heading, default A GIFT FOR YOU)
  *     voice: a voice clip's address played over the reveal (CONFIG.gifts.voice); sound: a GB.Sound to use (else it makes its own)
  *     The sounds and their timing live in src/giftRevealSound.js.
@@ -343,11 +344,15 @@
     let w = widthFor(vw, vh);
     stage.style.setProperty('--gr-w', `${w}px`);
     const camera = el('div', 'gr-camera', stage);
-    const lampL = el('div', 'gr-lamp l', camera), lampR = el('div', 'gr-lamp r', camera);
-    const spotL = el('div', 'gr-spot l', camera), spotR = el('div', 'gr-spot r', camera);
-    const beamCanvases = [spotL, spotR].map(sp => el('canvas', null, sp));   // halo, cone and haze, painted once below
+    // The stage picture (o.stage, src/giftRevealStage.js), when there is one, takes the place of the painted lamps, beams, dust and floor light,
+    // so nothing lights over the card. The timeline below is the same either way: spotL and spotR are then the lamps' lens glows.
+    const Stage = o.stage && GB.GiftRevealStage ? GB.GiftRevealStage : null;
+    const bd = Stage ? Stage.build(el, camera, o.stage) : null;
+    const lampL = bd ? null : el('div', 'gr-lamp l', camera), lampR = bd ? null : el('div', 'gr-lamp r', camera);
+    const spotL = bd ? bd.lenses[0] : el('div', 'gr-spot l', camera), spotR = bd ? bd.lenses[1] : el('div', 'gr-spot r', camera);
+    const beamCanvases = bd ? [] : [spotL, spotR].map(sp => el('canvas', null, sp));   // halo, cone and haze, painted once below
     // slow dust in each beam: specks along the beam's middle
-    const dust = reduced ? [] : [spotL, spotR].flatMap((sp, side) => Array.from({ length: 7 }, (_, i) => {
+    const dust = reduced || bd ? [] : [spotL, spotR].flatMap((sp, side) => Array.from({ length: 7 }, (_, i) => {
       const d = el('div', 'gr-dust', sp), t = (i + 0.5) / 7;   // t: how far down the beam
       d.style.left = `${(side ? 90 - 26 * t : 10 + 26 * t) + ((i * 37) % 9) - 4}%`; d.style.top = `${70 * t + ((i * 53) % 7)}%`; d.style.opacity = String(0.35 + (i % 3) * 0.2);
       return d;
@@ -403,8 +408,8 @@
     const later = el('button', 'later', btns, o.later || 'LATER'); later.type = 'button';
     if (o.later === false) later.style.display = 'none';   // later: false, one button only (a card already won in Plinko, src/plinkoBonus.js)
     const collect = el('button', 'collect', btns, o.ok || 'COLLECT'); collect.type = 'button';
-    const pool = el('div', 'gr-pool', camera);
-    const spills = [el('div', 'gr-spill', camera), el('div', 'gr-spill', camera)];   // where each beam lands, beside the card
+    const pool = bd ? null : el('div', 'gr-pool', camera);
+    const spills = bd ? [] : [el('div', 'gr-spill', camera), el('div', 'gr-spill', camera)];   // where each beam lands, beside the card
     const lines = el('canvas', 'gr-lines', stage), flash = el('div', 'gr-flash', stage);   // speed lines and the soft light between close-ups (outside the camera)
     doc.body.appendChild(stage);
 
@@ -442,9 +447,10 @@
       const left = (r.left - sr.left - vw / 2) / s0 + vw / 2;   // the camera scales from the top middle
       box = { x: left, y: top, w: r.width / s0, h };
       stage.style.setProperty('--gr-floor', `${Math.round(top + h + 6)}px`);
-      spills[0].style.left = `${left + 4}px`; spills[1].style.left = `${left + box.w - 4}px`;
+      if (spills.length) { spills[0].style.left = `${left + 4}px`; spills[1].style.left = `${left + box.w - 4}px`; }
     } catch (e) { /* no layout: the defaults */ }
     const view = { w: vw, h: vh };
+    if (bd) Stage.place(bd, box, view);   // the card on the picture's floor, where the two beams meet
 
     // ---- the sound (src/giftRevealSound.js): its own GB.Sound, so the gate below can check whether the phone lets it play ----
     const sfx = o.sound || (typeof GB.Sound === 'function' ? new GB.Sound(() => o.settings || {}) : null);
@@ -478,6 +484,7 @@
       if (reduced) {
         anim(run, spotL, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
         anim(run, spotR, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
+        if (bd) anim(run, bd.veil, [{ opacity: 0.92 }, { opacity: 0 }], CALM.lights);
         flip.style.transformStyle = 'flat';   // no turn here: the face simply fades in over the back
         faceSide.style.transform = 'none'; faceSide.style.opacity = '0'; faceSide.style.visibility = 'visible';
         anim(run, faceSide, [{ opacity: 0 }, { opacity: 1 }], CALM.face);
@@ -491,6 +498,11 @@
         anim(run, lampL, [{ opacity: 0.15 }, { opacity: 1 }], { ...P.spotLeft, ease: 'steps(3)' });
         anim(run, spotR, on, { ...P.spotRight, ease: 'linear' });
         anim(run, lampR, [{ opacity: 0.15 }, { opacity: 1 }], { ...P.spotRight, ease: 'steps(3)' });
+        // the stage picture: each lamp coming on lifts the dark a little, then the flicker below lifts it all
+        if (bd) {
+          anim(run, bd.veil, [{ opacity: 0.92 }, { opacity: 0.84 }], { ...P.spotLeft, ease: 'steps(3)' });
+          anim(run, bd.veil, [{ opacity: 0.84 }, { opacity: 0.74 }], { ...P.spotRight, ease: 'steps(3)' });
+        }
         // the camera starts up in the lights, then zooms out and pans down to the card (face down, in the shade)
         // (the camera scales from the top of the screen: translateY(18%) scale(1.9) shows the lamps above the card)
         anim(run, camera, [{ transform: 'translateY(18%) scale(1.9)' }, { transform: camAt(CAM_REST) }], { ...P.panDown, ease: 'cubic-bezier(.45,0,.2,1)' });
@@ -498,6 +510,7 @@
         const flick = [{ opacity: 0.8 }, { opacity: 0.1, offset: 0.15 }, { opacity: 0.95, offset: 0.3 }, { opacity: 0.2, offset: 0.45 }, { opacity: 1, offset: 0.62 }, { opacity: 0.35, offset: 0.75 }, { opacity: 1 }];
         anim(run, spotL, flick, { ...P.flicker, ease: 'linear' });
         anim(run, spotR, flick, { ...P.flicker, ease: 'linear' });
+        if (bd) anim(run, bd.veil, [{ opacity: 0.74 }, { opacity: 0.6, offset: 0.15 }, { opacity: 0.1, offset: 0.3 }, { opacity: 0.5, offset: 0.45 }, { opacity: 0, offset: 0.62 }, { opacity: 0.3, offset: 0.75 }, { opacity: 0 }], { ...P.flicker, ease: 'linear' });
         // the shade is a dark layer on each side of the card that fades as the lights catch it (no filter in the 3D card: see the CSS)
         shades.forEach(sh => anim(run, sh, [{ opacity: 0.82 }, { opacity: 0.3, offset: 0.3 }, { opacity: 0.7, offset: 0.45 }, { opacity: 0 }], { ...P.flicker, ease: 'linear' }));
         anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], P.flicker);
@@ -628,7 +641,7 @@
 
     // ---- start: at once when the phone already lets sound play (or there is none), else after one tap on "Open"; either way only once the
     //      card pictures are ready, so the first play is as smooth as the next (the dark stage, or the Open gate, shows while they load) ----
-    const ready = picturesReady([back, face, peelSet && peelSet.under], 1500);
+    const ready = picturesReady([back, face, peelSet && peelSet.under, bd && bd.img], 1500);
     const beginWhenReady = () => ready.then(begin);
     const gate = needsTap(sfx, o.settings) ? (() => {
       const g = el('div', 'gr-gate', stage);

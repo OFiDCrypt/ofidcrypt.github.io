@@ -88,7 +88,7 @@
     const settings = (() => { try { return GB.Storage && GB.Storage.getSettings ? GB.Storage.getSettings() : {}; } catch (e) { return {}; } })();
     try {
       await R.show(Object.assign({ face: CG.pictureOf({ card: card.id }), name: card.name || 'A card', title: WORDS.title, from: WORDS.from, message: WORDS.message(card),
-        isNew: card.isNew !== false, ok: WORDS.ok, later: false, settings, voice: null, logo: (GB.CONFIG.gifts || {}).logo || null }, look));
+        isNew: card.isNew !== false, ok: WORDS.ok, later: false, settings, voice: null, stage: (GB.CONFIG.gifts || {}).stage || null, logo: (GB.CONFIG.gifts || {}).logo || null }, look));
     } catch (e) { /* the board's own prize line already said it */ }
   }
 
