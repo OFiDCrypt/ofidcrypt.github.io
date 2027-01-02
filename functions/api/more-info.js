@@ -5,9 +5,10 @@
 // visitor sends (BRAND_FOR_HOST below):
 //   www.ofidcrypt.com  "Get more info" on Merchant Services  -> me@ofidcrypt.com  (Madden, Dec 29; confirmed 17:14 UTC)
 //   giddys.ca          "Say hello" on the Giddy's home page   -> hello@giddys.ca   (Madden, Dec 30: "add the Giddy's form")
-// A form may also say what it's about with a topic from TOPICS (a field people never see), which only names the mail's
-// subject: "Want a store when it opens?" on the Commerce page sends topic commerce (Madden, Jan 2: "the commerce email
-// interest should be a web form").
+// A form may also say what it's about with a topic from TOPICS, which only names the mail's subject and first line,
+// never the inbox: "Want a store when it opens?" on the Commerce page sends topic commerce (Madden, Jan 2: "the commerce
+// email interest should be a web form"); the Contact page (pages/contact.html) lets the visitor pick one; Blinko's
+// "Ask to join the test" sends blinko-test (Madden, Jan 1: change the forms that open an email to web forms).
 // The Worker holds the two addresses; this only says which brand.
 //
 // How the mail goes out: Pages Functions can't hold a send-email binding themselves, so this checks the form and hands
@@ -36,6 +37,11 @@ export const brandFor = (origin) => { try { return BRAND_FOR_HOST[new URL(origin
 // The topics a form may name: the mail's subject and first line for each. Any other value is ignored.
 export const TOPICS = {
   commerce: { subject: 'Commerce interest', lead: 'Someone would like a store on OFiDCrypt Commerce when it opens.' },
+  build: { subject: 'Build request', lead: 'Someone asked about a site or app for their business.' },
+  partner: { subject: 'Partnership', lead: 'Someone asked about a partnership or collaboration.' },
+  listing: { subject: 'Patrons stores listing', lead: 'Someone would like their business listed in Patrons stores.' },
+  link: { subject: 'Broken link', lead: 'Someone reported a broken link or a page problem.' },
+  'blinko-test': { subject: 'Blinko Android test', lead: "Someone asked to join the Giddy's Blinko Android test. Add the Google account below as a tester in the Play Console." },
 };
 export const LIMITS = { name: 80, email: 120, business: 120, message: 2000 };
 export const MIN_SECONDS = 3;
@@ -87,10 +93,10 @@ export function mailFor(form, page = '', brand = 'ofidcrypt') {
   const topic = TOPICS[form.topic];
   return {
     brand,
-    subject: `${giddys ? "Giddy's message" : topic?.subject || 'More info request'}: ${form.business || form.name}`.slice(0, 140),
+    subject: `${topic?.subject || (giddys ? "Giddy's message" : 'More info request')}: ${form.business || form.name}`.slice(0, 140),
     replyTo: form.email,
     text: [
-      giddys ? "Someone wrote to Giddy's from giddys.ca." : topic?.lead || 'Someone asked for more information on the OFiDCrypt site.',
+      topic?.lead || (giddys ? "Someone wrote to Giddy's from giddys.ca." : 'Someone asked for more information on the OFiDCrypt site.'),
       '',
       `Name: ${form.name}`,
       `Email: ${form.email}`,

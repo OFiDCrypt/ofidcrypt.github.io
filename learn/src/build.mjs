@@ -175,6 +175,9 @@ function readPage(path) {
 // Contact address in each page's footer line: a page's own "contact:" front matter, else its nav group's
 // "contact" (Giddy's pages use hello@giddys.ca), else the OFiDCrypt address.
 const DEFAULT_CONTACT = 'me@ofidcrypt.com';
+// The page's contact form for its address (Madden, Jan 1: web forms instead of links that open the mail app): Giddy's
+// pages go to the Say hello form on the Giddy's home, the rest to the OFiDCrypt Contact page.
+const contactPage = (email) => (/@giddys\.ca$/i.test(email) ? 'https://giddys.ca/#contact' : 'https://www.ofidcrypt.com/pages/contact');
 const order = nav.groups.flatMap((g) => g.pages.map((p) => ({ ...p, group: g.title, contact: g.contact })));
 
 // Main sites: the same links top of the sidebar and the phone menu (one line each).
@@ -259,7 +262,7 @@ ${sharedStyles()}
 ${html}
       </div>
       <nav class="prev-next" aria-label="More pages">${pn}</nav>
-      <p class="doc-meta">Questions: <a href="mailto:${esc(page.contact)}">${esc(page.contact)}</a></p>
+      <p class="doc-meta">Questions? <a href="${esc(contactPage(page.contact))}">Contact us</a></p>
     </main>
     ${tocHtml}
   </div>

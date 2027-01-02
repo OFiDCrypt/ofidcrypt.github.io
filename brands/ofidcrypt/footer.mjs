@@ -8,8 +8,10 @@
 // Social accounts: Madden's list (Dec 23): X, Facebook and LinkedIn only, one account per brand
 // (LinkedIn company/OFiDCrypt confirmed by Madden, 09:42 UTC Dec 23; Giddy's is company/giddys, Madden's correction 22:22 UTC Dec 23).
 // An account left as null is not shown.
-// No email icon in the social row (Madden, 19:06 UTC Dec 23: it doesn't suit the social buttons, and the email is
-// already on the Questions line at the bottom).
+// No email icon in the social row (Madden, 19:06 UTC Dec 23: it doesn't suit the social buttons).
+// The Questions line at the bottom links to each brand's contact form (contact below), not to an email that opens the
+// mail app (Madden, Jan 1: "change that to a web form instead of just an email opening up"). The form's page still
+// shows the address if the form can't send.
 
 export const BRANDS = {
   giddys: {
@@ -18,6 +20,7 @@ export const BRANDS = {
     logo: '/brands/ofidcrypt/media/giddys-icon-192.png',
     tagline: 'Toys, books and games with a digital gift inside.',
     email: 'hello@giddys.ca',
+    contact: 'https://giddys.ca/#contact',                 // the Say hello form on the Giddy's home
     social: {
       x: { url: 'https://x.com/Giddys_CA', label: 'X @Giddys_CA' },
       facebook: null,   // no Giddy's Facebook page found yet
@@ -36,6 +39,7 @@ export const BRANDS = {
     logo: '/brands/ofidcrypt/media/ofidcrypt-logo.webp',
     tagline: 'Family-first commerce with digital gifting.',
     email: 'me@ofidcrypt.com',
+    contact: 'https://www.ofidcrypt.com/pages/contact',    // pages/contact.html
     social: {
       x: { url: 'https://x.com/OFiDCrypt', label: 'X @OFiDCrypt' },
       facebook: { url: 'https://www.facebook.com/OFiDCrypt', label: 'Facebook OFiDCrypt' },
@@ -81,6 +85,7 @@ export const PAGES = {
   'pages/concierge-request.html': 'ofidcrypt',
   'pages/signup.html': 'ofidcrypt',
   'pages/merchant-services.html': 'ofidcrypt',
+  'pages/contact.html': 'ofidcrypt',
   'kincommunity.html': 'ofidcrypt',
   'promote/client-directory.html': 'ofidcrypt',
   'docs/privacy-policy.html': 'ofidcrypt',
@@ -140,7 +145,7 @@ export function footerHtml(brandKey, { current = '', note = '', indent = '  ', h
     '    </div>',
     '    <div class="sf-bottom">',
     `      <p>© <span class="sf-year"${yearId ? ' id="year"' : ''}>2026</span> ${b.owner}. Made in Canada.</p>`,
-    `      <p>Questions: <a href="mailto:${esc(b.email)}">${esc(b.email)}</a></p>`,
+    `      <p>Questions? <a href="${esc(b.contact)}"${here(b.contact)}>Contact us</a></p>`,
     ...(note ? [`      <p class="sf-note">${esc(note)}</p>`] : []),
     '    </div>',
     '  </div>',
