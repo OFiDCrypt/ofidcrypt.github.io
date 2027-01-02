@@ -41,29 +41,29 @@ if (sequences.length && !matchMedia('(prefers-reduced-motion: reduce)').matches)
 }
 
 /* Posts from X (.twitter-tweet blockquotes) show as plain quotes until someone asks for them. X's script, which can set X's
-   own cookies, loads only after a tap on "Show the posts from X", the way the YouTube videos on giddys.ca wait for a tap. One
-   button sits under each group of posts (.posts); a tap on any of them loads the script once for the whole page. */
+   own cookies, loads only after a tap on "Show the post from X", the way the YouTube videos on giddys.ca wait for a tap. The
+   button sits in each post's card, under the quote; a tap on any of them loads the script once and draws every post. */
 const X_SCRIPT = 'https://platform.twitter.com/widgets.js';
-const xGroups = [...new Set([...document.querySelectorAll('.twitter-tweet')].map((q) => q.closest('.posts') || q.parentElement))];
-if (xGroups.length) {
-  const buttons = [];
+const xPosts = [...document.querySelectorAll('.twitter-tweet')];
+if (xPosts.length) {
+  const rows = [];
   const loadX = () => {
-    for (const b of buttons) b.closest('.tap-load').remove();
+    for (const row of rows) row.remove();
     const script = document.createElement('script');
     script.src = X_SCRIPT;
     script.async = true;
     document.body.appendChild(script);
   };
-  for (const group of xGroups) {
+  for (const quote of xPosts) {
     const row = document.createElement('p');
     row.className = 'tap-load note';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'tap-load-btn';
-    btn.textContent = 'Show the posts from X';
+    btn.textContent = 'Show the post from X';
     btn.addEventListener('click', loadX);
-    row.append(btn, ' This loads X, which may set its own cookies.');
-    group.after(row);
-    buttons.push(btn);
+    row.append(btn, document.createElement('br'), 'This loads X, which may set its own cookies.');
+    quote.after(row);
+    rows.push(row);
   }
 }
