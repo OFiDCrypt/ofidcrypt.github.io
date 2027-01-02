@@ -86,5 +86,5 @@ test('a sign-in code refused because this Blinko has points says how to join the
   host.options.onAction('sign-in', { provider: 'new' }); await settle();
   host.api.enterCode(); await settle();
   const said = ui.shown.find(s => s.title === 'Blinko has its own points');
-  assert.match(said.body, /LINK ANOTHER APP here, then SHOW A CODE FOR TRIP SHEET/);
+  assert.match(said.body, /LINK AN APP here, then SHOW A CODE FOR TRIP SHEET/);
 });

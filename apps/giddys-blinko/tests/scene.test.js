@@ -1215,7 +1215,7 @@ test('Account drawer: a guest sees sign-in buttons, the record, cards and charac
   assert.equal(trip.label.text, 'COMING SOON');
 });
 
-test('Account drawer: a signed-in player gets LINK ANOTHER APP and DELETE ACCOUNT only when the host allows them, the nudge line, and the account record and cards', () => {
+test('Account drawer: a signed-in player gets LINK AN APP and DELETE ACCOUNT only when the host allows them, the nudge line, and the account record and cards', () => {
   const asked = [];
   const profile = { id: 'p1', name: 'Pat', level: 3, points: 2500, canLink: true, canDelete: true, nudge: true,
     stats: { rounds: 10, wins: 6, losses: 4, bestTime: 41.5, bestScore: 12345 }, cards: { bahbreh: 2 } };
@@ -1225,7 +1225,7 @@ test('Account drawer: a signed-in player gets LINK ANOTHER APP and DELETE ACCOUN
   const orig = scene.account.chip.bind(scene.account);
   scene.account.chip = (...a) => { const c = orig(...a); c.firstLabel = a[4]; chips.push(c); return c; };
   scene.account.render();
-  assert.deepEqual(chips.slice(0, 3).map(c => c.firstLabel), ['ACCOUNT AND LINKS', 'LINK ANOTHER APP', 'DELETE ACCOUNT'], 'in the account card, behind ACCOUNT AND LINKS (Madden, Jan 2)');
+  assert.deepEqual(chips.slice(0, 3).map(c => c.firstLabel), ['ACCOUNT AND LINKS', 'LINK AN APP', 'DELETE ACCOUNT'], 'in the account card, behind ACCOUNT AND LINKS (Madden, Jan 2)');
   assert.equal(chips.length, 6, 'the opener, link, delete, then the leaderboard, collection and theme store buttons');
   scene.account.accountAction('link-code', chips[1]); scene.account.accountAction('delete-account', chips[2]);
   assert.deepEqual(asked, ['link-code', 'delete-account']);
@@ -1490,11 +1490,11 @@ test('Account drawer: the leaderboard switch comes first and shows ON or OFF; a 
   };
   const off = run(false);
   // CHANGE MY NAME is the pencil beside the name now (Madden, Jan 2); the switch leads the buttons inside ACCOUNT AND LINKS
-  assert.deepEqual(off.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'SHOW ME ON LEADERBOARDS: OFF', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
+  assert.deepEqual(off.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'SHOW ME ON LEADERBOARDS: OFF', 'LINK AN APP', 'DELETE ACCOUNT']);
   off.scene.account.accountAction('leaderboards-toggle', off.chips[1]);
   assert.deepEqual(off.asked, ['leaderboards-toggle']);
   const on = run(true);
-  assert.deepEqual(on.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'SHOW ME ON LEADERBOARDS: ON', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
+  assert.deepEqual(on.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'SHOW ME ON LEADERBOARDS: ON', 'LINK AN APP', 'DELETE ACCOUNT']);
 });
 
 test('Theme store: a locked tile shows the points it costs when the host passes prices, and an owned one shows nothing', () => {
@@ -1872,7 +1872,7 @@ test('leaderboard with the points engine: a Blinko / All Giddy\'s apps board cho
   assert.equal(plain.scene.bridge.hasBoards, false, 'without the points module there is one board, as before');
 });
 
-test('Account drawer: "Linked:" under LINK ANOTHER APP names each linked app once, and SHARE MY RANK is there when the host offers it', () => {
+test('Account drawer: "Linked:" under LINK AN APP names each linked app once, and SHARE MY RANK is there when the host offers it', () => {
   const run = profile => {
     const asked = [];
     const { scene } = setup({ profile, onAction: (name) => { asked.push(name); return true; } });
@@ -1886,12 +1886,12 @@ test('Account drawer: "Linked:" under LINK ANOTHER APP names each linked app onc
   };
   const on = run({ id: 'p1', name: 'Kit', level: 3, points: 50, canLink: true, canDelete: true, canShareRank: true, linkedApps: ["Giddy's Blinko", 'Trip Sheet'] });
   // SHARE in the card's upper right (Madden, Jan 2), then the opener and the buttons inside it
-  assert.deepEqual(on.labels.slice(0, 4), ['SHARE', 'ACCOUNT AND LINKS', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
+  assert.deepEqual(on.labels.slice(0, 4), ['SHARE', 'ACCOUNT AND LINKS', 'LINK AN APP', 'DELETE ACCOUNT']);
   assert.ok(on.said.includes("Linked: Giddy's Blinko \u00b7 Trip Sheet"));
   on.scene.account.accountAction('share-rank', on.chips[0]);
   assert.deepEqual(on.asked, ['share-rank']);
   const off = run({ id: 'p1', name: 'Kit', canLink: true, canDelete: true });
-  assert.deepEqual(off.labels.slice(0, 3), ['ACCOUNT AND LINKS', 'LINK ANOTHER APP', 'DELETE ACCOUNT'], 'nothing from a host that does not say');
+  assert.deepEqual(off.labels.slice(0, 3), ['ACCOUNT AND LINKS', 'LINK AN APP', 'DELETE ACCOUNT'], 'nothing from a host that does not say');
   assert.ok(!off.said.some(t => /^Linked:/.test(t)));
 });
 
@@ -2241,12 +2241,12 @@ test('Account drawer (build 89): a Guest player picks a name first, SAVE YOUR PR
   };
   const guestPlayer = draw({ profile: { id: 'p1', name: 'Guest', guest: true, level: 1, points: 0, canLink: true, canDelete: true, canShare: true, canSave: true } });
   // PICK A PLAYER NAME is the pencil beside the name (Madden, Jan 2); SAVE YOUR PROGRESS leads the buttons inside ACCOUNT AND LINKS
-  assert.deepEqual(guestPlayer.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'SAVE YOUR PROGRESS', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
+  assert.deepEqual(guestPlayer.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'SAVE YOUR PROGRESS', 'LINK AN APP', 'DELETE ACCOUNT']);
   guestPlayer.scene.account.accountAction('save-progress', guestPlayer.chips[1]);
   guestPlayer.scene.account.accountAction('pick-name', guestPlayer.chips[0]);
   assert.deepEqual(guestPlayer.asked, ['save-progress', 'pick-name']);
   const named = draw({ profile: { id: 'p1', name: 'Pat', level: 1, points: 0, canLink: true, canDelete: true, canShare: true, onLeaderboards: false } });
-  assert.deepEqual(named.labels.slice(0, 3), ['ACCOUNT AND LINKS', 'SHOW ME ON LEADERBOARDS: OFF', 'LINK ANOTHER APP'], 'named: the switch first inside; the name is the pencil');
+  assert.deepEqual(named.labels.slice(0, 3), ['ACCOUNT AND LINKS', 'SHOW ME ON LEADERBOARDS: OFF', 'LINK AN APP'], 'named: the switch first inside; the name is the pencil');
   const phone = draw({ clearPhone: true });
   assert.ok(phone.labels.includes('CLEAR THIS PHONE'));
   phone.scene.account.accountAction('clear-phone', phone.chips[phone.labels.indexOf('CLEAR THIS PHONE')]);

@@ -7,7 +7,7 @@
  *   beside the player's own and joins only on LINK ACCOUNTS (and MOVE N POINTS when both accounts have progress). CANCEL changes nothing.
  *   The account that made the link is kept; this phone's account joins it, and this phone gets a new key for it.
  *
- *   Outgoing (the Account drawer's LINK ANOTHER APP): the Link apps window lists every way into the account (GET /v1/me/apps) with UNLINK
+ *   Outgoing (the Account drawer's LINK AN APP): the Link apps window lists every way into the account (GET /v1/me/apps) with UNLINK
  *   (DELETE /v1/me/apps/:id; not this phone), LINK TRIP SHEET (makes a link token for Trip Sheet and opens it there with #link=, where the
  *   player confirms), and SHOW A SIGN-IN CODE (the 6-character code that only signs a new phone, or an app with no points, in).
  *

@@ -17,7 +17,7 @@
  *     splash: false,                    // optional: skip the Liquidity UX Games intro; sponsors: [{ name, image }] adds sponsor slides
  *     profile: { id, name, avatarUrl, level, points, stats, cards, canLink, canDelete, nudge, offline, syncedAt, pending, pendingPoints }, // optional: who is playing (shown on the home screen; omit for "Guest").
  *                                       // Later: game.setProfile(profile) (null = back to guest). stats { wins, losses, bestTime, bestScore } and cards { cardId: count } are the account's
- *                                       // figures (the Account drawer shows them in place of this device's); canLink / canDelete / canShare show the LINK ANOTHER APP, DELETE ACCOUNT and leaderboard-switch buttons (onLeaderboards says if it is on; note adds a plain line);
+ *                                       // figures (the Account drawer shows them in place of this device's); canLink / canDelete / canShare show the LINK AN APP, DELETE ACCOUNT and leaderboard-switch buttons (onLeaderboards says if it is on; note adds a plain line);
  *                                       // nudge: true adds the line asking the player to link Trip Sheet. offline: true + syncedAt (ms) = these are the last synced figures (no
  *                                       // connection now); pending = counted rounds not yet confirmed, pendingPoints = what they earned on the phone. The home screen's sync note (core/syncNote.js) shows them.
  *     accounts: true,                   // optional: the host offers accounts (a points module is plugged in); the "This phone only" note then offers to sign in
