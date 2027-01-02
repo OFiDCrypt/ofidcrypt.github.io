@@ -118,7 +118,8 @@
 .gr-tiles span{transform:rotateY(180deg);width:22px;height:30px;border-radius:4px;display:grid;place-items:center;font:800 17px system-ui,sans-serif;color:${NAVY};background:linear-gradient(#fff3c4,${GOLD});backface-visibility:hidden}
 .gr-tiles span.gap{background:transparent}
 .gr-calm .gr-tiles span{transform:none}
-.gr-msg{margin-top:12px;width:min(88vw,420px);box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#241a47;border:2px solid rgba(245,194,66,.45);white-space:pre-line;overflow-wrap:anywhere;max-height:24vh;overflow-y:auto;opacity:0}
+/* The message, centred across and down (Madden, Jan 2); the admin keeps gift messages to one short line (admin/gifts.js MAX) */
+.gr-msg{margin-top:12px;width:min(88vw,420px);min-height:48px;box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#241a47;border:2px solid rgba(245,194,66,.45);display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line;overflow-wrap:anywhere;max-height:24vh;overflow-y:auto;opacity:0}
 .gr-btns{display:flex;gap:10px;margin-top:14px;width:min(88vw,420px);opacity:0}
 .gr-btns button{flex:1;min-height:50px;border-radius:999px;border:3px solid ${GOLD};font:800 16px system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .gr-btns .later{background:transparent;color:${GOLD}}.gr-btns .collect{background:${PINK};color:#fff}
