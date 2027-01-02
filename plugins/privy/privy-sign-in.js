@@ -116,10 +116,11 @@ function mount({ appId, methods, rpcUrl, rpcSocketUrl, devnetRpcUrl, devnetSocke
     // top of each window (Madden, Dec 27: its sheets showed an empty circle)
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || undefined;
     const logo = new URL('/assets/images/webp/giddy-key-logo-2.webp', window.location.origin).href;
-    // Privy's "Transaction signed!" circle takes its success colour (Privy's CSS variable on body, docs.privy.io theming): the page's
-    // own brand purple in place of Privy's green (Madden, Jan 2: "Purple?"). The palette itself is never changed here.
-    const brand = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim();
-    if (brand) document.body.style.setProperty('--privy-color-success', brand);
+    // Privy's "Transaction signed!" circle: its fill is Privy's --privy-color-success-light and its tick --privy-color-success (both
+    // Privy's own CSS variables, set on body so they win over the ones Privy puts on :root). The fill takes the same accent as
+    // Privy's Close button, the tick black (Madden, Jan 2: "the same pink as button with black checkmark"). The palette is unchanged.
+    if (accent) document.body.style.setProperty('--privy-color-success-light', accent);
+    document.body.style.setProperty('--privy-color-success', '#000');
 
     createRoot(holder).render(
         createElement(PrivyProvider, {
