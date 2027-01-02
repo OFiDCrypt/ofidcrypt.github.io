@@ -46,6 +46,7 @@
       <dt>Awards</dt><dd>${r.awards === 'mainnet' ? 'Main network (real NFTs)' : r.awards === 'devnet' ? 'Test network' : 'Off'}</dd>
       ${r.vault ? `<dt>Vault</dt><dd class="admin-mono">${esc(r.vault)}</dd>` : ''}
       ${r.awards === 'devnet' ? `<dt>Test copies</dt><dd>${r.copies}</dd>` : ''}
+      ${(r.found || []).map(c => `<dt>${esc(c.name)}</dt><dd>${c.found} of ${c.of} found${c.made < c.of ? `, ${c.made} made` : ''}</dd>`).join('')}
       <dt>Keys</dt><dd>Kept in Railway, never shown here</dd>`;
     $('audit').innerHTML = view.audit.length ? view.audit.map(a => `<li><time>${esc(new Date(a.at).toLocaleString())}</time>${esc(a.who)}: ${esc(describe(a))}</li>`).join('') : '<li>No changes yet.</li>';
   }

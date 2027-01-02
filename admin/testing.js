@@ -128,10 +128,12 @@
         <div class="admin-seg" role="radiogroup" aria-label="${esc(s.name)}">${STATES.map(([v, label]) => `<button type="button" role="radio" data-state="${v}" aria-checked="${s.state === v}" class="${s.state === v ? `on is-${v}` : ''}">${label}</button>`).join('')}</div>
       </div>`).join('') || '<p class="admin-empty">No card series.</p>';
     const kind = n => (n.real ? 'Real NFT' : 'Display only');
+    // Numbered test copies out of the set (Jan 2: "out of 10, this many are out"), and how many are made while the vault is still minting
+    const found = n => `${n.testFound} of ${n.testOf} found${n.testCopies < n.testOf ? `, ${n.testCopies} made` : ''}`;
     $('nft').innerHTML = view.nft.map(n => `
       <div class="admin-series-row">
         <div><strong>${esc(n.name)}</strong><span class="admin-from">${esc(n.collection || '')}${n.mint ? `, mint ${esc(short(n.mint))}` : ''}</span></div>
-        <div class="admin-chips"><span class="admin-tag ${n.real ? 'admin-tag-live' : ''}">${kind(n)}</span>${n.testCopies ? `<span class="admin-tag admin-tag-demo">${n.testCopies} test copies</span>` : ''}${n.awardOneIn ? `<span class="admin-tag">Real find 1 in ${n.awardOneIn}</span>` : ''}</div>
+        <div class="admin-chips"><span class="admin-tag ${n.real ? 'admin-tag-live' : ''}">${kind(n)}</span>${n.testOf ? `<span class="admin-tag admin-tag-demo">${found(n)}</span>` : ''}${n.awardOneIn ? `<span class="admin-tag">Real find 1 in ${n.awardOneIn}</span>` : ''}</div>
       </div>`).join('') || '<p class="admin-empty">No NFT cards.</p>';
   }
 
