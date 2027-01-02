@@ -463,17 +463,19 @@ test('unlocking something already owned (200 alreadyOwned, or owned in the catal
   assert.equal(eng, E);
 });
 
-test('leaderboard switch: asks for a name, sends onLeaderboards with it, reads it back; switching off sends only false; a refused name says so', async () => {
+test('leaderboard switch: asks for a name, sends onLeaderboards with it, reads it back; switching off sends only false; CHANGE MY NAME points to the account page', async () => {
   const E = fakeEngine();
-  const ui = fakeUi(['Pat P', 'bad name', 'Pat P']);
+  const ui = fakeUi(['Pat P', false]);
   const { game, host } = make({ E, ui });
   host.options.onAction('sign-in', { provider: 'new' }); await settle();
   assert.equal(game.profile.onLeaderboards, false); assert.equal(game.profile.canShare, true);
   host.options.onAction('leaderboards-toggle', {}); await settle();
   assert.deepEqual(E.calls.filter(c => c.route === 'PATCH /v1/me').pop().body, { onLeaderboards: true, name: 'Pat P' });
   assert.equal(game.profile.onLeaderboards, true); assert.equal(game.profile.name, 'Pat P');
-  host.options.onAction('change-name', {}); await settle();
-  assert.equal(game.profile.name, 'Pat P'); assert.match(ui.shown.pop().body, /cannot be used/);
+  const renames = E.calls.filter(c => c.route === 'PATCH /v1/me').length;
+  host.options.onAction('change-name', {}); await settle();   // Madden, Jan 2: the name is changed on the OFiD account page, not typed in the game
+  assert.equal(ui.shown.pop().ok, 'OPEN MY ACCOUNT');
+  assert.equal(E.calls.filter(c => c.route === 'PATCH /v1/me').length, renames, 'nothing sent');
   host.options.onAction('leaderboards-toggle', {}); await settle();
   assert.deepEqual(E.calls.filter(c => c.route === 'PATCH /v1/me').pop().body, { onLeaderboards: false });
   assert.equal(game.profile.onLeaderboards, false);

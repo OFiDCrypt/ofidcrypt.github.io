@@ -528,7 +528,8 @@
     // that already has points gets the usual link confirm instead), so a player never links twice. false turns that off; links still work.
     // identityHosts: the only pages that may hand the game an account (link, account_query, sign_in): Trip Sheet's own web addresses.
     // signInHash: read #signin=<code> from Trip Sheet's "Open in browser" (core/linkHash.js): a guest or an empty Blinko signs in to that account
-    links: { tripSheet: 'https://app.trip-sheet.com/', followHost: true, signInHash: true,
+    // accountPage: where a named player changes their player name on the website (the OFiD account page's Player name; Madden, Jan 2)
+    links: { tripSheet: 'https://app.trip-sheet.com/', accountPage: 'https://www.ofidcrypt.com/pages/signup#player', followHost: true, signInHash: true,
       identityHosts: ['https://app.trip-sheet.com', 'https://trip-sheet-app.pages.dev', 'https://trip-sheet.com', 'https://www.trip-sheet.com'] },
     // The pages allowed to show the game in a frame and talk to it (core/frameBridge.js): exact origins, or https://*.domain for its
     // subdomains. The game posts only to the page that holds it, never to '*', and ignores every other page. Trip Sheet's web copy and site,
