@@ -14,6 +14,9 @@ import { toRaw, fromRaw, groupAddress, readBalance, checkRecipient, buildTransfe
 
 const SOL_DECIMALS = 9;
 const sol = (lamports) => fromRaw(lamports, SOL_DECIMALS);
+const CALL_MS = 15000;   // the longest one call to Solana may take before the sheet says so (Madden, Jan 2: Review stayed on Checking)
+/** Every call the sheet's connection makes stops after CALL_MS, so a node that never answers ends in words, not a button that waits */
+const fetchInTime = (url, opts = {}) => fetch(url, { ...opts, signal: AbortSignal.timeout(CALL_MS) });
 
 /**
  * @param {{ root: HTMLElement, web3: object, tokens: Record<string, { mint: string, decimals: number, logo?: string, logoShape?: string }>,
@@ -41,7 +44,7 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     const n = network();
     netName = n && n.name === 'devnet' ? 'devnet' : 'main';
     net = NETWORKS[netName];
-    connection = connections[netName] || (connections[netName] = new web3.Connection(net.rpc(), { commitment: 'confirmed', disableRetryOnRateLimit: true }));
+    connection = connections[netName] || (connections[netName] = new web3.Connection(net.rpc(), { commitment: 'confirmed', disableRetryOnRateLimit: true, fetch: fetchInTime }));
     testTokens = netName === 'devnet' ? n.tokens || { SOL: { mint: null, decimals: SOL_DECIMALS } } : null;
     list = testTokens ? symbols.filter((s) => testTokens[s]) : symbols;   // Demo mode: the test tokens only
     el.net.hidden = netName !== 'devnet';
@@ -76,7 +79,12 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
       its room scrolls sideways (ticker.js) */
   function showHave(text) {
     if (el.haveLabel) el.haveLabel.hidden = !text;
-    el.have.replaceChildren(Object.assign(document.createElement('span'), { textContent: text }));
+    const span = document.createElement('span');
+    const [whole, frac] = String(text).split('.');
+    // The part before the decimal point in bold (Madden, Jan 2), the decimals as they were
+    if (/^\d+$/.test(whole || '')) span.append(Object.assign(document.createElement('b'), { textContent: whole }), frac ? `.${frac}` : '');
+    else span.textContent = text;
+    el.have.replaceChildren(span);
     tick(el.have);
   }
   addEventListener('resize', () => { if (root.style.display === 'flex') tick(el.have); });
@@ -117,7 +125,9 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     const price = priceUsd(state.sym) || 0;
     const usd = raw ? Number(fromRaw(raw, t.decimals)) * price : 0;
     // An amount with no price yet says so, not a bare dash; prices() below fills it in when the price comes (Dec 30)
-    el.worth.textContent = usd ? `${money(usd)}${netName === 'main' ? '' : ' test value'}` : raw && !price ? 'Getting the price…' : '—';
+    // Demo mode: the small TEST tag before "Worth about", as on the swap sheet (wallet.css .swap-sum.is-test; Madden, Jan 2)
+    el.worth.textContent = usd ? money(usd) : raw && !price ? 'Getting the price…' : '—';
+    el.worth.closest('.swap-sum')?.classList.toggle('is-test', Boolean(usd && netName !== 'main'));
     let problem = '';
     if (el.amount.value && raw === null) problem = `Use a plain number with up to ${t.decimals} decimals.`;
     else if (raw && state.balance !== null && raw > state.balance) problem = `That's more ${label(state.sym)} than you have.`;
@@ -159,22 +169,35 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     el.review.disabled = true;
     el.review.textContent = 'Checking…';
     say(el.msg, '');
+    let step = 'checking the address', failed = '';
     try {
       const from = address();
       const t = token();
       const check = await checkRecipient({ web3, connection, from, to: el.to.value, token: t });
-      if (!check.ok) { say(el.msg, check.error, 'bad'); return; }
+      if (!check.ok) { failed = check.error; return; }
+      step = 'getting the network fee';
       const built = await buildTransfer({ web3, connection, from, to: check.address, raw: state.raw, token: t, check });
+      step = 'trying the transfer';
       const refused = await simulate(connection, built.tx);
-      if (refused) { say(el.msg, refused, 'bad'); return; }
+      if (refused) { failed = refused; return; }
       state.plan = { ...built, check, to: check.address, raw: state.raw, sym: state.sym, decimals: t.decimals, token: t };
       fillCheck();
       show('check');
     } catch (e) {
-      say(el.msg, e?.message?.endsWith('.') ? e.message : 'Solana could not be reached. Please try again.', 'bad');
+      // Our own plain sentences show as they are; anything else names the step it stopped at, so a retry or a report says where
+      const where = netName === 'main' ? 'Solana' : 'Solana\'s test network';
+      const msg = String(e?.message || '');
+      const silent = e?.name === 'TimeoutError' || e?.name === 'AbortError' || /abort|timeout|failed to fetch|network/i.test(msg);
+      if (!silent) console.error('[send] review stopped while', step, e);   // for a remote look at the phone's console
+      failed = /^[A-Z][^{}]*\.$/.test(msg) && !silent ? msg
+        : silent ? `${where} didn't answer while ${step}. Nothing was sent. Please try again.`
+          : `Something went wrong while ${step}. Nothing was sent.`;
     } finally {
       state.busy = false;
       validate();
+      // validate() clears the line for a form with no problem, which wiped Review's own answer as soon as it was shown (Jan 2):
+      // what Review found stays on the line until the visitor changes something
+      if (failed && !el.msg.textContent) say(el.msg, failed, 'bad');
     }
   });
 
@@ -182,7 +205,8 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     const p = state.plan;
     setLogo(el.cLogo, p.sym);
     el.cAmount.textContent = `${fromRaw(p.raw, p.decimals)} ${label(p.sym)}`;
-    el.cWorth.textContent = el.worth.textContent === '—' ? '' : `about ${el.worth.textContent}`;
+    const worth = /^[—G]/.test(el.worth.textContent) ? '' : el.worth.textContent;   // no price yet: no Worth line
+    el.cWorth.textContent = worth ? `about ${worth}${netName === 'main' ? '' : ' test value'}` : '';
     // The full address in groups of four; the first and last groups stand out, as people check those
     const groups = groupAddress(p.to);
     el.cTo.replaceChildren(...groups.map((g, i) => {

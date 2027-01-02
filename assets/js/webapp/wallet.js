@@ -18,9 +18,10 @@ import { SPLIT_TOKENS, setTotalCurrency, showSplit, showTotal, totalState } from
 import { closePartnerSheet, showCurrencyPartner } from '../../../liquidity/wallet/partners.js'; // partner offers (Get KOHO)
 import { showWalletAddress, showGetStarted } from '../../../liquidity/wallet/address-pill.js'; // Get started <-> the wallet address, in one spot
 import { state, LIST_TOKENS, TOKEN_GROUPS, WALLET_TOKENS, tokenLabel } from './wallet/state.js';
+import { tick } from '../../../liquidity/ticker.js'; // a token card's I hold scrolls sideways when too long for its column
 import { createActivityList } from '../../../liquidity/wallet/activity.js'; // the wallet's history drawer: on-chain records only
 import { loadBalances } from '../../../liquidity/wallet/network.js'; // the wallet's network: the main network, or devnet in Demo mode
-import { currentCurrency, fetchExchangeRates, formatLargeNumber, getConversionRate, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
+import { currentCurrency, fetchExchangeRates, formatLargeNumber, getConversionRate, holdAmount, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
 import { buyFromExchange, buyToken, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
 window.connectedWallet = null;   // read by other page scripts
 
@@ -553,7 +554,9 @@ async function updateWalletBalances(isSilent = false) {
             state.latestBalances[sym] = exact;
 
             if (qtyEl) {
-                qtyEl.textContent = (LIST_TOKENS.includes(sym) && rawQty >= 1000) ? formatLargeNumber(rawQty) : (rawQty > 0 ? rawQty.toLocaleString() : "0");
+                const shown = (LIST_TOKENS.includes(sym) && rawQty >= 1000) ? formatLargeNumber(rawQty) : (rawQty > 0 ? holdAmount(exact) : "0");
+                if (qtyEl.closest('.stats')) { qtyEl.replaceChildren(Object.assign(document.createElement('span'), { textContent: shown })); tick(qtyEl); }   // a token card: scrolls if still too long
+                else qtyEl.textContent = shown;
             }
             if (valueEl) valueEl.innerHTML = `${money(usdValue)}`;
             usdBySymbol[sym] = usdValue;
