@@ -5,8 +5,8 @@
 // role itself (plans.view: owner and admins; plans.edit: owner only) and logs every save in the shared activity log.
 //
 // Pages settings: COMMERCE_URL (the commerce service), as for Concierge.
-//   GET  plans   the three plans with prices, fees, what's included, Coming soon, and whether prices are public
-//   PUT  plans   { plans: [...], pricesPublic } saves them all
+//   GET  plans   the three plans with prices, fees, what's included and Coming soon
+//   PUT  plans   { plans: [...] } saves all three
 import { adminGate, serverCall, readBody, fail } from '../../../../cloudflare/functions-lib/admin-api.js';
 
 const PATH = '/v1/commerce/staff/plans';
