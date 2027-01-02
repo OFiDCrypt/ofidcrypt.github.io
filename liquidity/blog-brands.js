@@ -38,7 +38,7 @@
   // The sidebar and phone menu show the picked brand's newest posts (and the one being read) and hold the rest behind
   // Show more, which adds more each tap, like the Read list in the Shop app's panel (Madden, Jan 1, 2027: "rather than list
   // them all"), so the phone menu fits without scrolling.
-  const SHOWN = 6, STEP = 10;
+  const SHOWN = 5, STEP = 10;   // five, as in the Shop app panel (POSTS_SHOWN, liquidity/side-panel/giddys-panel.js)
   let limit = SHOWN;
   function posts(b) {
     doc.querySelectorAll(".post-grid .post-card").forEach((c) => { c.hidden = !hasBrand(c, b); });
