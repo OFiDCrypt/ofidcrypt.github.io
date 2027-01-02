@@ -191,7 +191,7 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
       if (!silent) console.error('[send] review stopped while', step, e);   // for a remote look at the phone's console
       failed = /^[A-Z][^{}]*\.$/.test(msg) && !silent ? msg
         : silent ? `${where} didn't answer while ${step}. Nothing was sent. Please try again.`
-          : `Something went wrong while ${step}. Nothing was sent.`;
+          : `Something went wrong while ${step}. Nothing was sent.${netName === 'main' ? '' : ` (${msg.slice(0, 80) || 'no reason given'})`}`;   // Demo mode names the page's own reason, for testing
     } finally {
       state.busy = false;
       validate();
