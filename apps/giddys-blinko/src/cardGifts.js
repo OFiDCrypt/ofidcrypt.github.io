@@ -43,9 +43,27 @@
       rarity: original ? 'original' : (kind.rarity || gift.rarity || 'rare'), holoY: kind.holoY, peel: !!kind.underImage, under: kind.underImage || null };   // underImage: a peelable sticker (view/cardPeel.js) and what is printed under it
   }
 
-  function create({ request, ui, whenHome, apply, hold }) {   // hold: { pause(), resume() } for the game under the full-screen reveal
+  // A collected award card goes out from the engine's award wallet on its next round (every 30 s), then the test network confirms it.
+  const ARRIVAL_WAITS = [10000, 30000, 60000, 120000];
+
+  function create({ request, ui, whenHome, apply, hold, arrivalWaits = ARRIVAL_WAITS }) {   // hold: { pause(), resume() } for the game under the full-screen reveal
     const asked = new Set();   // gifts already opened since Blinko started: LATER means next start, not the next account refresh
     let chain = Promise.resolve();   // one gift window at a time
+
+    /** Reads the account again until the collected copy shows, then applies it, so the collection (and an open one) counts it without a restart. */
+    function awaitArrival(awardId, waits = arrivalWaits) {
+      if (!awardId || !waits.length) return;
+      const t = setTimeout(async () => {
+        let here = false;
+        try {
+          const r = await request('GET', '/v1/me'), m = (r && r.me) || r;
+          here = !!(m && Array.isArray(m.awardCards) && m.awardCards.some(a => a && a.id === awardId));
+          if (here) apply(m);
+        } catch (e) { /* asked again below */ }
+        if (!here) awaitArrival(awardId, waits.slice(1));
+      }, waits[0]);
+      if (t && typeof t.unref === 'function') t.unref();   // never keeps a test run open
+    }
 
     async function open(gift) {
       const name = String(gift.name || 'A card');
@@ -69,6 +87,7 @@
       }
       if (r && r.me) apply(r.me);
       const got = (r && r.collected) || { name };
+      if (got.award) awaitArrival(got.award);
       await ui.show(got.award ? WORDS.award(Object.assign({ name }, got)) : WORDS.added(got.name || name));
       return 'collected';
     }
