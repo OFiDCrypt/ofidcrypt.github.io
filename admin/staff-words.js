@@ -17,6 +17,7 @@
     'giddy.view': ['Shop', 'See the GIDDY guards'], 'giddy.edit': ['Shop', 'Change the GIDDY pause point or cap'],
     'tax.view': ['Shop', 'See tax settings'], 'tax.edit': ['Shop', 'Change tax numbers and switches'],
     'cashlinks.view': ['Shop', 'See the cash links'], 'cashlinks.edit': ['Shop', 'Edit and save cash links'],
+    'plans.view': ['Shop', 'See the store plans'], 'plans.edit': ['Shop', 'Change store plan prices'],
     'players.view': ['Players', 'See players'], 'players.notes': ['Players', 'Add notes and flags'], 'players.export': ['Players', 'Export the player list'], 'players.remove': ['Players', 'Handle a removal request'],
     'gifts.view': ['Players', 'See card gifts'], 'gifts.send': ['Players', 'Send a card gift'], 'gifts.cancel': ['Players', 'Cancel a waiting gift'],
     'control.view': ['Games', 'See card and award settings'], 'control.edit': ['Games', 'Change cards and award wallets'],
