@@ -32,6 +32,9 @@
  *   - Names: nobody types a name (Madden, Jan 2 2027, "Yes do it that way": typed names from kids on leaderboards are a Families policy
  *     risk). Giddy picks one from two kid-safe word lists (NAME_WORDS below, giddyName()), with ANOTHER NAME to pick again and no way to
  *     change it once kept. src/engineHost.js asks GB.Family.on() wherever it would ask for a name.
+ *   - Parent check and PARENT SETTINGS (Jan 2 2027, Google Play's Families policy; src/parentControls.js): a birth-year step and a
+ *     parent PIN before email sign-in and before PARENT SETTINGS (Settings drawer), where an adult turns leaderboards, card swaps and
+ *     Ask Giddy on or off. Ask Giddy starts off; leaderboards and card swaps start on.
  *
  *   GB.Family.on()          true in the family version
  *   GB.Family.turnOn()      the store apps' build calls this once, before src/main.js runs (mobile/native/family-build.js)

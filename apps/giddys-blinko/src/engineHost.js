@@ -294,7 +294,7 @@
             letterSpacing: plain ? '0' : '0.12em',
             textTransform: plain ? 'none' : 'uppercase',
           });
-          input.type = email ? 'email' : 'text';
+          input.type = email ? 'email' : spec.secret ? 'password' : 'text';   // secret: a parent PIN (src/parentControls.js), shown as dots
           input.maxLength = spec.max || (email ? 254 : digits ? 6 : plain ? 20 : 12);
           input.placeholder = spec.input;
           input.autocomplete = email ? 'email' : digits ? 'one-time-code' : 'off';
@@ -447,7 +447,7 @@
             { label: ok || 'OK', ok: true },
           ],
         }).then(r => (r.alt ? ALT_PICKED : r.ok)),
-      prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits, alt }) =>
+      prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits, secret, alt }) =>
         open({
           title,
           body,
@@ -458,6 +458,7 @@
           max,
           email,
           digits,
+          secret,
           buttons: [
             { label: cancel || 'CANCEL', ok: false },
             { label: ok || 'OK', ok: true },
@@ -801,6 +802,20 @@
     }
 
     const familyOn = () => !!(GB.Family && GB.Family.on());   // the family version (src/familyMode.js)
+    // A parent's switches in the family version (src/parentControls.js): true everywhere else, and when the file isn't loaded
+    const parentAllows = feature => !GB.Parent || GB.Parent.allows(feature);
+    if (GB.Parent && familyOn()) {
+      GB.Parent.use({
+        storage: backing,
+        ui,
+        alt: ALT_PICKED,
+        // a parent turned a switch: leaderboards off also takes this player off them on the engine; then every screen draws again
+        onChange: (feature, on) => {
+          if (feature === 'leaderboards' && !on && me && me.profile && me.profile.onLeaderboards === true) saveBoardChoice({ onLeaderboards: false }, 'Not changed');
+          else if (me) apply(me);
+        },
+      });
+    }
     function apply(m) {
       if (!m || !m.profile) return;
       if (GB.Family) m = GB.Family.strip(m);   // the family version (src/familyMode.js): no wallet or NFT parts, ever
@@ -858,7 +873,8 @@
       profile.playerId = p.id;
       profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToAnotherApp(m);
       profile.linkedApps = linkedNames(m);   // "Linked: Giddy's Blinko · Trip Sheet" under LINK AN APP
-      profile.canShareRank = true;           // SHARE MY RANK (shareRank below)
+      profile.canShareRank = parentAllows('leaderboards');   // SHARE MY RANK (shareRank below); a parent may turn leaderboards off
+      profile.parentOff = GB.Parent && familyOn() ? GB.Parent.FEATURES.filter(f => !parentAllows(f.id)).map(f => f.id) : [];   // what a parent turned off
       profile.canSignOut = true;             // Sign out on this phone (signOut below; Madden, Jan 2)
       profile.syncedAt = now();
       shown = profile; offline = false;
@@ -1105,6 +1121,8 @@
     }
 
     async function emailSignIn() {
+      // the family version: an adult step first, and the parent signs in with their own email (Google Play Families; src/parentControls.js)
+      if (GB.Parent && GB.Parent.on() && !(await GB.Parent.check(GB.Parent.WORDS.emailLine))) return;
       const typed = await ui.prompt({
         title: 'Sign in with email',
         body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.',
@@ -1615,13 +1633,14 @@
       else if (name === 'unlink-wallet') { unlinkWallet(); return true; }
       else if (name === 'award-wallet') { setAwardWallet(); return true; }
       else if (name === 'award-return') { returnToVault(data || {}); return true; }
-      else if (name === 'card-swap') { if (swaps) whenHome(() => swaps.start(data || {})); return true; }
+      else if (name === 'card-swap') { if (swaps && parentAllows('card-swaps')) whenHome(() => swaps.start(data || {})); return true; }
+      else if (name === 'parent-settings') { if (GB.Parent) GB.Parent.settings(); return true; }
       else if (name === 'original-help') { originalHelp(data || {}); return true; }
       else if (name === 'player-id') { showPlayerId(); return true; }
       else if (name === 'none') return true;   // a line that only shows something (the player id on test pages)
-      else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
+      else if (name === 'leaderboards-toggle') { if (parentAllows('leaderboards')) toggleBoards(); return true; }
       else if (name === 'change-name') { changeName(); return true; }
-      else if (name === 'share-rank') { shareRank(data); return true; }
+      else if (name === 'share-rank') { if (parentAllows('leaderboards')) shareRank(data); return true; }
       else if (name === 'unlock-theme' || name === 'unlock-character') { unlock(data); return true; }
       else if (name === 'theme-selected') chosen(data);
       return chained ? chained(name, data) === true : false;

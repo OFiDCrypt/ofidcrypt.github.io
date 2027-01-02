@@ -40,8 +40,12 @@
     },
   ];
 
-  /** The rows to show: the game's own, then Lite mode's switch and (while it is on) its advanced rows, when that plug-in is loaded. */
-  const rowsFor = settings => ROWS.concat(GB.LiteMode ? GB.LiteMode.rows(settings) : []);
+  /**
+   * The rows to show: the game's own, then Lite mode's switch and (while it is on) its advanced rows, when that plug-in is loaded, then in
+   * the family version PARENT SETTINGS (src/parentControls.js). A row with `action` has a button (its `button` word) that hands the action
+   * to the host, in place of a switch.
+   */
+  const rowsFor = settings => ROWS.concat(GB.LiteMode ? GB.LiteMode.rows(settings) : [], GB.Parent ? GB.Parent.rows() : []);
 
   class SettingsScreen extends GB.OverlayScreen {
     /** settings = the live settings object; save(settings) stores it. This is the right-hand drawer. */
@@ -66,7 +70,8 @@
         const noteY = y + pad + (typeof name.height === 'number' ? name.height : this.u(20)) + this.u(4);
         const note = this.say(pad, noteY, row.note, { size: 13, color: 'mut', wrap: cw - 2 * pad - chipW - gap });
         const h = Math.max(noteY + (typeof note.height === 'number' ? note.height : this.u(34)) + pad - y, chipH + 2 * pad);
-        const sw = this.chip(cw - pad - chipW / 2, y + pad + chipH / 2, chipW, chipH, '', { silent: !!row.also, size: 14, onClick: () => (row.choices ? this.cycle(row) : this.toggle(row.key)) });
+        const tap = () => (row.action ? this.act(row) : row.choices ? this.cycle(row) : this.toggle(row.key));
+        const sw = this.chip(cw - pad - chipW / 2, y + pad + chipH / 2, chipW, chipH, '', { silent: !!row.also, size: 14, onClick: tap });
         this.switches[row.key] = sw;
         parts.push(this.card(0, y, cw, h), name, note, ...sw.parts);
         this.paint(row.key);
@@ -109,6 +114,10 @@
 
     paint(key) {
       const row = (this.rows || rowsFor(this.settings)).find(r => r.key === key);
+      if (row.action) {
+        this.switches[key].setLabel(row.button).setOn(true);
+        return;
+      }
       if (row.choices) {
         const [label] = this.choiceOf(row);
         this.switches[key].setLabel(label).setOn(true);
@@ -123,6 +132,12 @@
       const fallback = row.fallback ? row.fallback(this.scene) : row.advanced && GB.LiteMode ? GB.LiteMode.PRESET[row.key] : row.choices[1][1];
       const v = typeof this.settings[row.key] === 'number' ? this.settings[row.key] : fallback;
       return row.choices.reduce((best, c) => (Math.abs(c[1] - v) < Math.abs(best[1] - v) ? c : best));
+    }
+
+    /** A row that opens something (PARENT SETTINGS): the host does it, through the game's action hook. */
+    act(row) {
+      const b = this.scene.bridge;
+      if (b && b.action) b.action(row.action);
     }
 
     /** Each tap moves to the next choice (LOW, MED, HIGH, then round again). */

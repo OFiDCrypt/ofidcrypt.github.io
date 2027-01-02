@@ -515,7 +515,9 @@
       const family = !!(GB.Family && GB.Family.on());
       if (profile.canShare && (profile.guest || profile.unnamed)) list.push({ name: 'pick-name', label: family ? GB.Family.WORDS.pickName : 'PICK A PLAYER NAME', on: true });
       else if (profile.canShare && !family) list.push({ name: 'change-name', label: 'CHANGE MY NAME', on: false });
-      if (profile.canShare && !(profile.guest || profile.unnamed))
+      const boardsOff = (profile.parentOff || []).includes('leaderboards');   // family version: a parent turned leaderboards off (src/parentControls.js)
+      if (profile.canShare && !(profile.guest || profile.unnamed) && boardsOff) list.push({ note: true, label: `Leaderboards: ${GB.Parent.WORDS.off}` });
+      else if (profile.canShare && !(profile.guest || profile.unnamed))
         list.push({
           name: 'leaderboards-toggle',
           label: profile.onLeaderboards ? 'SHOW ME ON LEADERBOARDS: ON' : 'SHOW ME ON LEADERBOARDS: OFF',
