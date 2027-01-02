@@ -1,7 +1,7 @@
 /**
  * LEVEL BUILDER RULES: the placement maths from the asset sheets (pages 16 to 18), with Tokin's Dec 27 answers:
  * spikes may pass spinners; a moving spinner's sweep may come closer than a ball to another spinner or a shelf (never touching);
- * shelves can float anywhere. Pure functions, no browser, so the tests run them in Node.
+ * shelves can float anywhere; a shelf under 60 long (a nub) touches a side wall (Jan 2 2027). Pure functions, no browser, so the tests run them in Node.
  *
  *   BlinkoBuilderRules.check(level, cfg)   -> [{ rule, text, items: [{ kind: 'platforms'|'bars'|'spikes'|'chests', index }] }]  (empty = all pass)
  *   BlinkoBuilderRules.numbers(cfg)        -> the distances in use (shown on the builder's rules panel)
@@ -13,7 +13,10 @@
 
   const MARGIN = 6;            // safety margin m
   const LIMITS = { bars: 5, spikes: 3, platformsMin: 1, platforms: 5, chestsMin: 1, chests: 3, moving: 7 };
-  const CHARACTER_GAP = 52;    // nothing comes lower than this above the character line, so the character can always reach the bottom
+  const CHARACTER_GAP = 52;
+  // Nubs (Tokin, Jan 2 2027: "we should be able to make little nubs attached to the side"): shelves from NUB.min long, but one shorter than
+  // NUB.shelf has to touch a side wall. A crate still needs a shelf at least 80 long.
+  const NUB = { min: 40, shelf: 60 };    // nothing comes lower than this above the character line, so the character can always reach the bottom
 
   function numbers(cfg) {
     const r = cfg.ball.radius, d = r * 2;
@@ -90,6 +93,7 @@
     P.forEach((p, i) => {
       const left = p.x - p.w / 2, right = p.x + p.w / 2, gap = n.d + n.m;
       if (left > 0.5 && left < gap) add('wall', `${label('platforms', i)} leaves a gap at the left edge a ball could wedge in: touch the edge or leave ${gap}.`, [{ kind: 'platforms', index: i }]);
+      if (p.w < NUB.shelf && left > 0.5 && right < n.width - 0.5) add('nub', `${label('platforms', i)} is shorter than ${NUB.shelf}: a short shelf (a nub) has to touch a side wall.`, [{ kind: 'platforms', index: i }]);
       if (right < n.width - 0.5 && right > n.width - gap) add('wall', `${label('platforms', i)} leaves a gap at the right edge a ball could wedge in: touch the edge or leave ${gap}.`, [{ kind: 'platforms', index: i }]);
       if (p.y + p.h / 2 > n.lowest) add('bottom', `${label('platforms', i)} sits too close to the character: move it up to y ${n.lowest - p.h / 2} or higher.`, [{ kind: 'platforms', index: i }]);
       if (p.y - p.h / 2 < n.sky + n.d) add('top', `${label('platforms', i)} sits in or just under the sky zone: move it down to y ${n.sky + n.d + p.h / 2} or lower.`, [{ kind: 'platforms', index: i }]);
@@ -148,7 +152,7 @@
     return null;
   }
 
-  const rules = { check, numbers, LIMITS, MARGIN };
+  const rules = { check, numbers, LIMITS, MARGIN, NUB };
   root.BlinkoBuilderRules = rules;
   if (typeof module === 'object' && module.exports) module.exports = rules;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

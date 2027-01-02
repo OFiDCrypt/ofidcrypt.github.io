@@ -82,6 +82,35 @@ test('a fetch that finds the loader busy waits for it, then loads its own pictur
   assert.equal(result, true);
 });
 
+// Jan 2 2027 (Tokin: new cards stayed empty frames until he reloaded): a failed download is asked for again after a pause, twice, before done(false)
+test('a picture that fails to download is asked for again after a pause, and the page gets it', () => {
+  const have = new Set(), handlers = {}, added = [], waits = [];
+  let onError = null;
+  const load = {
+    isLoading: () => false,
+    once(ev, fn) { (handlers[ev] = handlers[ev] || []).push(fn); },
+    on(ev, fn) { if (ev === 'loaderror') onError = fn; }, off() { onError = null; },
+    image(key) { added.push(key); },
+    start() {},
+  };
+  const complete = () => { const list = handlers.complete || []; handlers.complete = []; list.forEach(fn => fn()); };
+  const scene = { load, textures: { exists: k => have.has(k) }, time: { delayedCall: (ms, fn) => waits.push({ ms, fn }) } };
+  let result = null;
+  GB.ThemeAssets.fetch(scene, [{ key: 'c', path: 'c' }], ok => { result = ok; });
+  onError(); complete();                             // the first download fails
+  assert.equal(result, null, 'not given up yet');
+  assert.equal(waits.length, 1, 'a pause before asking again');
+  waits.shift().fn();
+  assert.deepEqual(added, ['c', 'c'], 'asked again');
+  have.add('c'); complete();
+  assert.equal(result, true, 'done once it arrives');
+  // three failures in a row: done(false), so the blank face stays rather than waiting for ever
+  result = null;
+  GB.ThemeAssets.fetch(scene, [{ key: 'd', path: 'd' }], ok => { result = ok; });
+  for (let i = 0; i < 3; i++) { onError(); complete(); if (waits.length) waits.shift().fn(); }
+  assert.equal(result, false);
+});
+
 test('the Account drawer counts cards as the CARDS button and the collection do: holding an Original never reads 9 of 8 (Madden, Dec 29)', () => {
   require(path.join('..', 'src', 'view', 'cardBook.js'));
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'view', 'accountScreen.js'), 'utf8');
