@@ -219,6 +219,7 @@ body:has(> .cart-bar.is-on) > footer { margin-bottom: 78px; }   /* the page's en
    never marks it (an error, or no script), the middle shows anyway after 1.5 s. */
 main.store[data-store]:not([data-ready]) { opacity: 0; animation: lq-shop-late 1ms 1.5s forwards; }
 main.store[data-store][data-ready] { animation: lq-shop-in 260ms cubic-bezier(.2, .8, .2, 1) both; }
+main.store[data-store][data-ready="late"] { animation: none; }   /* the fallback already showed it: no second fade (Madden, Jan 2) */
 @keyframes lq-shop-late { to { opacity: 1; } }
 @keyframes lq-shop-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { main.store[data-store][data-ready] { animation: none; } }

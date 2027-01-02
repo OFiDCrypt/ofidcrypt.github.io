@@ -24,18 +24,23 @@ const fmt = (v) => money(v, store.currency, store.locale);
 // Owner test mode: ?testcode=CODE from the shop bot's /testcode opens checkout in this tab for the hidden test item
 const testCode = new URLSearchParams(location.search).get('testcode');
 const demo = store.checkout.mode === 'demo';
-// The Demo checkout: on only while live checkout is off and the server says the test shop is on
-const demoShop = await demoCheckout(store.checkout);
+// The store file's own checkout. The Demo checkout (on only while live checkout is off and the server says the test shop is on)
+// is asked for below without holding up the page: the page waits for it at most DEMO_WAIT, then draws as it is and switches the
+// checkout over when the answer comes (Madden, Jan 2: the shop was blank for 1 to 2 s on the website, and in the app the
+// middle showed its 1.5 s fallback under the opening's squares, then hid and faded in again).
+const DEMO_WAIT = 350;   // ms
+const demoAnswer = demoCheckout(store.checkout);
+const demoShop = await Promise.race([demoAnswer, new Promise((r) => setTimeout(() => r(undefined), DEMO_WAIT))]);
 if (demoShop) store.checkout = demoShop;
 // The Demo checkout is on for this wallet, so the Demo mode tab rises here too (liquidity/demo-tab.js). Its saved answer is kept
 // per site address, and the wallet page that sets it lives at wallet.giddys.ca, so shop.giddys.ca never saw it (Madden, Jan 2:
 // "The demo tab is lost from the shop on web"). In the app both pages share one address, which is why the app showed it.
 if (demoShop) window.LiquidityDemoTab?.set(true);
-const co = store.checkout;
+let co = store.checkout;
 const testShop = co.mode === 'test';
 // The test shop's switch and products come from the server (the owner edits them at admin.giddys.ca/test-shop)
 const shop = testShop && !demoShop ? await import('./checkout-test.js?v=2026-12-27d').then((m) => m.loadShop(co.api)).catch(() => ({ on: false, products: [] })) : null;
-const open = Boolean(co.enabled || demo || testCode || shop?.on || demoShop);
+let open = Boolean(co.enabled || demo || testCode || shop?.on || demoShop);
 
 /** The Demo checkout's settings: the named store file's payment settings with the demo's words, or null while it is off */
 async function demoCheckout(live) {
@@ -192,14 +197,23 @@ initSheets($('scrim'));
 renderBuy();
 // The store's own words and products are in: the page may show its middle now. main.store stays hidden until this mark
 // (store.css, website and app), so the page never flashes its placeholder ("Giddy's Shop", no products) first.
-root.dataset.ready = '';
+// After the 1.5 s fallback has already shown the middle, it doesn't fade in again (store.css data-ready="late").
+root.dataset.ready = performance.now() > 1400 ? 'late' : '';
 
 // ---------- checkout (loaded only when it can open) ----------
+// A Demo checkout answer that came after DEMO_WAIT switches the checkout over now (the notice for a closed shop goes with it).
+const lateDemo = demoShop === undefined ? await demoAnswer : null;
+if (lateDemo) {
+    store.checkout = co = lateDemo;
+    open = true;
+    if (!store.notice?.always) $('notice').hidden = true;
+    window.LiquidityDemoTab?.set(true);
+}
 if (open) {
-    const conn = demo ? await import('./checkout-demo.js') : testShop ? await import('./checkout-test.js?v=2026-12-27d') : await import('./checkout-live.js');
-    const api = conn.createApi(co.api, store, demoShop ? { catalog: 'shop' } : {});
+    const conn = demo ? await import('./checkout-demo.js') : co.mode === 'test' ? await import('./checkout-test.js?v=2026-12-27d') : await import('./checkout-live.js');
+    const api = conn.createApi(co.api, store, (demoShop || lateDemo) ? { catalog: 'shop' } : {});
     checkout = createCheckout({
-        store, cart, say, testCode, demo, testShop, api,
+        store, cart, say, testCode, demo, testShop: co.mode === 'test', api,
         wallet: conn.createWallet(),
         // Card payments: on only when the order server has a card provider switched on (pay-card.js)
         card: createCardPay({ api, app: co.app || 'shop', adapters: conn.cardAdapters }),
