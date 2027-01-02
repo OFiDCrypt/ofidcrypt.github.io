@@ -1,0 +1,71 @@
+api test-shop 0.161005s 200
+api test-shop 0.098758s 200
+api test-shop 0.076468s 200
+app1 opening ["canplaythrough@164","shop-ready@302","play@327","playing@328","reveal:burst@844","gone@1794"]
+app1 requests (start, end ms): [["/stores/giddys/store.json",156,161],["/stores/giddys-test/store.json",190,192],["/api/test-shop",190,292]]
+app1 bag waiting W: 217 ms, 13 screen frames (longest 33 ms), video pictures in the squares' source: 1 (4.6/s, longest held 167 ms), frames Chrome presented: 1
+app1 playing P: 517 ms, 32 screen frames (longest 17 ms), video pictures in the squares' source: 14 (27.1/s, longest held 50 ms), frames Chrome presented: 13
+app1 squares R: 916 ms, 56 screen frames (longest 17 ms), video pictures in the squares' source: 23 (25.1/s, longest held 66 ms), frames Chrome presented: 22
+app1 shop middle: first shown 360 ms ; ready mark 293 ms ; shown then hidden again: 0 time(s)
+app1 long tasks during the squares: []
+app1 long tasks while the bag plays: []
+app2 opening ["canplaythrough@125","shop-ready@252","play@285","playing@285","reveal:burst@787","gone@1735"]
+app2 requests (start, end ms): [["/stores/giddys/store.json",124,127],["/api/test-shop",151,237],["/stores/giddys-test/store.json",151,155]]
+app2 bag waiting W: 200 ms, 11 screen frames (longest 50 ms), video pictures in the squares' source: 1 (5.0/s, longest held 133 ms), frames Chrome presented: 1
+app2 playing P: 500 ms, 31 screen frames (longest 17 ms), video pictures in the squares' source: 13 (26.0/s, longest held 67 ms), frames Chrome presented: 12
+app2 squares R: 917 ms, 56 screen frames (longest 17 ms), video pictures in the squares' source: 22 (24.0/s, longest held 67 ms), frames Chrome presented: 22
+app2 shop middle: first shown 301 ms ; ready mark 251 ms ; shown then hidden again: 0 time(s)
+app2 long tasks during the squares: []
+app2 long tasks while the bag plays: []
+app3 opening ["canplaythrough@136","shop-ready@294","play@326","playing@327","reveal:burst@843","gone@1793"]
+app3 requests (start, end ms): [["/stores/giddys/store.json",138,142],["/api/test-shop",170,276],["/stores/giddys-test/store.json",170,174]]
+app3 bag waiting W: 234 ms, 13 screen frames (longest 50 ms), video pictures in the squares' source: 1 (4.3/s, longest held 167 ms), frames Chrome presented: 1
+app3 playing P: 517 ms, 32 screen frames (longest 17 ms), video pictures in the squares' source: 14 (27.1/s, longest held 50 ms), frames Chrome presented: 13
+app3 squares R: 916 ms, 56 screen frames (longest 17 ms), video pictures in the squares' source: 23 (25.1/s, longest held 66 ms), frames Chrome presented: 22
+app3 shop middle: first shown 342 ms ; ready mark 292 ms ; shown then hidden again: 0 time(s)
+app3 long tasks during the squares: []
+app3 long tasks while the bag plays: []
+app-kept1 opening ["canplaythrough@143","shop-ready@310","play@343","playing@343","reveal:burst@860","gone@1829"]
+app-kept1 requests (start, end ms): [["/stores/giddys/store.json",142,146],["/api/test-shop",167,298],["/stores/giddys-test/store.json",167,169]]
+app-kept1 bag waiting W: 250 ms, 14 screen frames (longest 50 ms), video pictures in the squares' source: 1 (4.0/s, longest held 183 ms), frames Chrome presented: 1
+app-kept1 playing P: 517 ms, 32 screen frames (longest 17 ms), video pictures in the squares' source: 14 (27.1/s, longest held 50 ms), frames Chrome presented: 12
+app-kept1 squares R: 934 ms, 57 screen frames (longest 17 ms), video pictures in the squares' source: 24 (25.7/s, longest held 66 ms), frames Chrome presented: 23
+app-kept1 shop middle: first shown 359 ms ; ready mark 309 ms ; shown then hidden again: 0 time(s)
+app-kept1 long tasks during the squares: []
+app-kept1 long tasks while the bag plays: []
+app-kept2 opening ["canplaythrough@157","shop-ready@300","play@327","playing@328","reveal:burst@844","gone@1795"]
+app-kept2 requests (start, end ms): [["/stores/giddys/store.json",152,155],["/api/test-shop",188,290],["/stores/giddys-test/store.json",188,189]]
+app-kept2 bag waiting W: 217 ms, 12 screen frames (longest 34 ms), video pictures in the squares' source: 1 (4.6/s, longest held 167 ms), frames Chrome presented: 1
+app-kept2 playing P: 516 ms, 32 screen frames (longest 17 ms), video pictures in the squares' source: 14 (27.1/s, longest held 50 ms), frames Chrome presented: 13
+app-kept2 squares R: 917 ms, 56 screen frames (longest 17 ms), video pictures in the squares' source: 23 (25.1/s, longest held 50 ms), frames Chrome presented: 22
+app-kept2 shop middle: first shown 360 ms ; ready mark 294 ms ; shown then hidden again: 0 time(s)
+app-kept2 long tasks during the squares: []
+app-kept2 long tasks while the bag plays: []
+live-web1 requests (start, end ms): [["/stores/giddys/store.json",678,705],["/api/test-shop",938,1145],["/stores/giddys-test/store.json",938,984]]
+live-web1 bag waiting W: 0 frames
+live-web1 playing P: 0 frames
+live-web1 squares R: 0 frames
+live-web1 shop middle: first shown 1205 ms ; ready mark 1155 ms ; shown then hidden again: 0 time(s)
+live-web1 long tasks during the squares: []
+live-web1 long tasks while the bag plays: []
+live-web2 requests (start, end ms): [["/stores/giddys/store.json",429,469],["/api/test-shop",634,826],["/stores/giddys-test/store.json",634,660]]
+live-web2 bag waiting W: 0 frames
+live-web2 playing P: 0 frames
+live-web2 squares R: 0 frames
+live-web2 shop middle: first shown 885 ms ; ready mark 835 ms ; shown then hidden again: 0 time(s)
+live-web2 long tasks during the squares: []
+live-web2 long tasks while the bag plays: []
+branch-web1 requests (start, end ms): [["/stores/giddys/store.json",81,83],["/api/test-shop",105,214],["/stores/giddys-test/store.json",105,107]]
+branch-web1 bag waiting W: 0 frames
+branch-web1 playing P: 0 frames
+branch-web1 squares R: 0 frames
+branch-web1 shop middle: first shown 287 ms ; ready mark 220 ms ; shown then hidden again: 0 time(s)
+branch-web1 long tasks during the squares: []
+branch-web1 long tasks while the bag plays: []
+branch-web2 requests (start, end ms): [["/stores/giddys/store.json",73,75],["/api/test-shop",96,221],["/stores/giddys-test/store.json",96,97]]
+branch-web2 bag waiting W: 0 frames
+branch-web2 playing P: 0 frames
+branch-web2 squares R: 0 frames
+branch-web2 shop middle: first shown 292 ms ; ready mark 225 ms ; shown then hidden again: 0 time(s)
+branch-web2 long tasks during the squares: []
+branch-web2 long tasks while the bag plays: []
