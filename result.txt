@@ -1,0 +1,3 @@
+wallet: tab at rest ends -44 px above the nav's top edge; while sinking, drawn 0 px below its line (ok, hidden)
+wallet to shop: 153 frames read, 134 while the cart bar was above the nav; tab to bar gap at most 3 px (FAIL)
+blinko: tab bottom 705, Play Blinko bar top 705: ok, the tab stands on the bar
