@@ -50,7 +50,13 @@
     return (list || []).some(o => {
       if (o === origin) return true;
       const m = /^(\w+:\/\/)\*\.(.+)$/.exec(o);
-      return !!m && origin.indexOf(m[1]) === 0 && origin.length > m[1].length + m[2].length + 1 && origin.slice(-(m[2].length + 1)) === '.' + m[2] && !/[/:@]/.test(origin.slice(m[1].length, -(m[2].length + 1)));
+      return (
+        !!m &&
+        origin.indexOf(m[1]) === 0 &&
+        origin.length > m[1].length + m[2].length + 1 &&
+        origin.slice(-(m[2].length + 1)) === '.' + m[2] &&
+        !/[/:@]/.test(origin.slice(m[1].length, -(m[2].length + 1)))
+      );
     });
   }
 
@@ -98,7 +104,11 @@
         const H = more.host || (GB.LinkHash && GB.LinkHash.host);
         if (m.type === 'link') { const take = more.link || (GB.LinkHash && GB.LinkHash.offer); if (take) take(typeof m.token === 'string' ? m.token : '', ok => send('link_result', { ok: !!ok })); }   // to the link screens (src/linkFlow.js)
         if (m.type === 'account_query' && H && H.account) Promise.resolve(H.account()).then(a => { if (a && !a.unknown) send('account', { id: a.id || null, progress: !!a.progress }); }, () => {});   // unknown: this game keeps a key the engine couldn't check just now; stay quiet rather than look like a guest
-        if (m.type === 'sign_in' && H && H.signIn) Promise.resolve(H.signIn(typeof m.code === 'string' ? m.code : '')).then(r => send('sign_in_result', { ok: !!(r && r.ok), reason: (r && r.reason) || null }), () => send('sign_in_result', { ok: false, reason: null }));
+        if (m.type === 'sign_in' && H && H.signIn)
+          Promise.resolve(H.signIn(typeof m.code === 'string' ? m.code : '')).then(
+            r => send('sign_in_result', { ok: !!(r && r.ok), reason: (r && r.reason) || null }),
+            () => send('sign_in_result', { ok: false, reason: null })
+          );
         return;
       }
       if (m.type === 'capabilities') onCapabilities(m);

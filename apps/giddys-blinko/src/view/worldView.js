@@ -284,11 +284,25 @@
         if (GB.cardHeld(kind)) {   // uncommon and rare (suspense): no reveal now, a sparkle, then it flies to its chip face down
           fx.sparkle(scene, at.x, at.y - 10, { count: 10, radius: 28, duration: 500, color: 0xf5c542, depth: 19 });
           const r = GB.CONFIG.card.reveal;
-          fx.heldPreview(scene, { backKey: GB.cardBackKey ? GB.cardBackKey(scene, kind) : this.key('cardBack'), x: r.x, top: GB.View.top() + r.top + (suspense ? r.drop : 0), w: r.w, h: r.h, dock: chips ? this.dockFor(kind, true) : null });
+          fx.heldPreview(scene, {
+            backKey: GB.cardBackKey ? GB.cardBackKey(scene, kind) : this.key('cardBack'),
+            x: r.x,
+            top: GB.View.top() + r.top + (suspense ? r.drop : 0),
+            w: r.w,
+            h: r.h,
+            dock: chips ? this.dockFor(kind, true) : null,
+          });
           return;
         }
-        fx.cardReveal(scene, { backKey: this.key('cardBack'), faceKey: this.key(kind.slot), kind, isNew: !!evt.isNew, ...GB.CONFIG.card.reveal, top: GB.View.top() + GB.CONFIG.card.reveal.top + (suspense ? GB.CONFIG.card.reveal.drop : 0),
-          dock: suspense && chips ? this.dockFor(kind, false) : null });   // the card hangs below the timer: its top edge 56 below the top of the score bar, wherever that is on this screen
+        fx.cardReveal(scene, {
+          backKey: this.key('cardBack'),
+          faceKey: this.key(kind.slot),
+          kind,
+          isNew: !!evt.isNew,
+          ...GB.CONFIG.card.reveal,
+          top: GB.View.top() + GB.CONFIG.card.reveal.top + (suspense ? GB.CONFIG.card.reveal.drop : 0),
+          dock: suspense && chips ? this.dockFor(kind, false) : null,
+        });   // the card hangs below the timer: its top edge 56 below the top of the score bar, wherever that is on this screen
       }
     }
 

@@ -129,7 +129,15 @@
     constructor(scene, o = {}) {
       super(scene, o);
       const key = HoloPass.texture(scene), bw = Math.max(1, o.w * 0.45);
-      this.image = scene.textures && scene.textures.exists && scene.textures.exists(key) ? scene.add.image(o.x, o.y + o.h / 2, key).setOrigin(0.5).setDisplaySize(bw, o.h).setBlendMode('ADD').setAlpha(0) : null;
+      this.image =
+        scene.textures && scene.textures.exists && scene.textures.exists(key)
+          ? scene.add
+              .image(o.x, o.y + o.h / 2, key)
+              .setOrigin(0.5)
+              .setDisplaySize(bw, o.h)
+              .setBlendMode('ADD')
+              .setAlpha(0)
+          : null;
       if (this.image && o.parent && o.parent.add) o.parent.add(this.image);
       this.band = bw;
       this.start();

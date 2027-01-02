@@ -22,7 +22,11 @@
 (function (GB) {
   'use strict';
 
-  const SIGN_IN = [{ id: 'new', label: 'PLAY FOR POINTS', on: true }, { id: 'trip-sheet', label: 'SIGN IN WITH TRIP SHEET', on: true }, { id: 'kinnected', label: 'SIGN IN WITH KINNECTED', on: false }];
+  const SIGN_IN = [
+    { id: 'new', label: 'PLAY FOR POINTS', on: true },
+    { id: 'trip-sheet', label: 'SIGN IN WITH TRIP SHEET', on: true },
+    { id: 'kinnected', label: 'SIGN IN WITH KINNECTED', on: false },
+  ];
   const EMAIL = { id: 'email', label: 'SIGN IN WITH EMAIL', on: true };   // only when the host lists it (mount option signInWith)
   /** The buttons to show: the host's list in its order (unknown ids left out), or the usual three. */
   const signInList = offered => (offered ? offered.map(id => SIGN_IN.concat([EMAIL]).find(p => p.id === id)).filter(Boolean) : SIGN_IN);
@@ -138,7 +142,12 @@
         const nameText = this.say(x, top + u(8), name, { size: 18, bold: true, wrap: this.cw - x - u(24) });
         out.push(nameText);
         const nameH = this.textH(nameText, u(22));   // a long name wraps to a second line: the line under it moves down with it
-        const sub = this.say(x, top + u(10) + nameH, signed ? (profile.guest ? 'Playing for points' : 'Signed in') : 'Playing on this device only', { size: 12, color: 'mut', wrap: this.cw - x - u(24) });
+        const sub = this.say(
+          x,
+          top + u(10) + nameH,
+          signed ? (profile.guest ? 'Playing for points' : 'Signed in') : 'Playing on this device only',
+          { size: 12, color: 'mut', wrap: this.cw - x - u(24) }
+        );
         out.push(sub);
         const head = Math.max(S, u(10) + nameH + this.textH(sub, u(16)) + u(4));   // the card grows to hold both lines
         let h = head;
@@ -152,7 +161,16 @@
 
     /** The Pulse box's rows: Signal (the phone's connection), Giddy HQ (GitHub, where the game is served from), Point Vault (the points engine; pinged, a host can overrule it) and Solana Link. tone: ok | warn | idle. */
     pulseRows() {
-      const b = this.scene.bridge, p = b.pulse, word = (v, good, bad) => v === 'ok' ? { text: good, tone: 'ok' } : v === 'down' ? { text: bad, tone: 'warn' } : v === 'checking' ? { text: 'Checking...', tone: 'idle' } : { text: b.online ? 'Not checked yet' : 'Waiting for a connection', tone: 'idle' };
+      const b = this.scene.bridge,
+        p = b.pulse,
+        word = (v, good, bad) =>
+          v === 'ok'
+            ? { text: good, tone: 'ok' }
+            : v === 'down'
+              ? { text: bad, tone: 'warn' }
+              : v === 'checking'
+                ? { text: 'Checking...', tone: 'idle' }
+                : { text: b.online ? 'Not checked yet' : 'Waiting for a connection', tone: 'idle' };
       return [   // Madden, Dec 25: the fun names, each with a short state beside it
         b.online ? { name: 'Signal', text: 'Online', tone: 'ok' } : { name: 'Signal', text: 'Offline', tone: 'warn' },
         Object.assign({ name: 'Giddy HQ' }, word(p.get('github'), 'Ready', 'Can\u2019t reach')),
@@ -330,7 +348,11 @@
       const len = [0];
       for (let i = 1; i < box.length; i++) len.push(len[i - 1] + Math.hypot(box[i][0] - box[i - 1][0], box[i][1] - box[i - 1][1]));
       const along = d => {   // the point d along the line (in the box's units)
-        for (let i = 1; i < box.length; i++) if (d <= len[i]) { const f = (d - len[i - 1]) / (len[i] - len[i - 1] || 1); return [box[i - 1][0] + (box[i][0] - box[i - 1][0]) * f, box[i - 1][1] + (box[i][1] - box[i - 1][1]) * f]; }
+        for (let i = 1; i < box.length; i++)
+          if (d <= len[i]) {
+            const f = (d - len[i - 1]) / (len[i] - len[i - 1] || 1);
+            return [box[i - 1][0] + (box[i][0] - box[i - 1][0]) * f, box[i - 1][1] + (box[i][1] - box[i - 1][1]) * f];
+          }
         return box[box.length - 1];
       };
       let from = 0, to = len[len.length - 1];
@@ -391,7 +413,13 @@
       if (typeof profile.level === 'number') out.push(...this.ribbon(u(12), top, S, profile.level));
       else {
         const pic = GB.CONFIG.player.avatar, key = scene.textures && scene.textures.exists(pic) ? pic : 'ui/avatar-guest';
-        out.push(scene.add.image(u(12) + S / 2, top + S / 2, key).setDisplaySize(S, S), scene.add.image(u(12) + S / 2, top + S / 2, 'ui/ring').setDisplaySize(S, S).setTint(GB.Tokens.num(this.gold())));
+        out.push(
+          scene.add.image(u(12) + S / 2, top + S / 2, key).setDisplaySize(S, S),
+          scene.add
+            .image(u(12) + S / 2, top + S / 2, 'ui/ring')
+            .setDisplaySize(S, S)
+            .setTint(GB.Tokens.num(this.gold()))
+        );
       }
       // SHARE in the upper right: the website's Share button (liquidity/share.css .lq-share-native), compact, filled, its icon before the word
       const sw = u(86), sh = u(30), share = profile.canShareRank;
@@ -485,7 +513,12 @@
       if (profile.note) list.push({ note: true, label: String(profile.note) });   // the host's plain message (no counted rounds left today)
       if (profile.canSave) list.push({ name: 'save-progress', label: 'SAVE YOUR PROGRESS', on: true, under: 'Kids: use a parent\u2019s email.' });
       else if (profile.emailSignedIn) list.push({ name: 'signed-in', label: 'SIGNED IN', on: false, done: true });   // greyed out, nothing to tap
-      if (profile.canShare && !(profile.guest || profile.unnamed)) list.push({ name: 'leaderboards-toggle', label: profile.onLeaderboards ? 'SHOW ME ON LEADERBOARDS: ON' : 'SHOW ME ON LEADERBOARDS: OFF', on: profile.onLeaderboards === true });
+      if (profile.canShare && !(profile.guest || profile.unnamed))
+        list.push({
+          name: 'leaderboards-toggle',
+          label: profile.onLeaderboards ? 'SHOW ME ON LEADERBOARDS: ON' : 'SHOW ME ON LEADERBOARDS: OFF',
+          on: profile.onLeaderboards === true,
+        });
       if (profile.canLink) list.push({ name: 'link-code', label: 'LINK ANOTHER APP', on: true, under: this.linkedLine(profile) });
       if (profile.canWallet) {   // web only: cards held in the player's own wallet show in the collection
         const wlt = (profile.wallets || [])[0];
@@ -663,13 +696,25 @@
       const u = n => this.u(n), c = this.cardsFound(), w = this.cw - u(24), bh = u(40);
       return this.block(parts, y, (top, out) => {
         out.push(this.label(u(12), top, 'Cards'));
-        out.push(this.say(this.cw - u(12), top - u(1), `${c.found} of ${c.total} found${signed && this.scene.bridge.profile.cards ? '' : ' (this device)'}`, { size: 12, bold: true, ox: 1, align: 'right' }));
+        out.push(
+          this.say(
+            this.cw - u(12),
+            top - u(1),
+            `${c.found} of ${c.total} found${signed && this.scene.bridge.profile.cards ? '' : ' (this device)'}`,
+            { size: 12, bold: true, ox: 1, align: 'right' }
+          )
+        );
         const line = this.say(u(12), top + u(22), c.found >= c.total ? 'Every card found!' : 'Cards you have not found yet are waiting in the crates.', { size: 12, color: 'mut', wrap: w });
         out.push(line);
         let at = u(22) + this.textH(line, u(16)) + u(10);   // under the line, however many lines it wrapped to
         const only = signed ? this.phoneOnlyNames() : [];   // cards this phone has that the account doesn't: marked, so they never look saved
         if (only.length) {
-          const warn = this.say(u(12), top + at - u(4), `Only on this phone: ${only.join(', ')}. ${only.length === 1 ? 'It joins' : 'They join'} your account when you catch ${only.length === 1 ? 'it' : 'them'} again in a round that counts.`, { size: 12, bold: true, color: this.gold(), wrap: w });
+          const warn = this.say(
+            u(12),
+            top + at - u(4),
+            `Only on this phone: ${only.join(', ')}. ${only.length === 1 ? 'It joins' : 'They join'} your account when you catch ${only.length === 1 ? 'it' : 'them'} again in a round that counts.`,
+            { size: 12, bold: true, color: this.gold(), wrap: w }
+          );
           out.push(warn);
           at += this.textH(warn, u(16)) + u(6);
         }
@@ -716,7 +761,18 @@
           }
           const nm = this.say(cx, cy + R + u(10), name, { size: 13, bold: true, ox: 0.5, align: 'center' });
           const price = locked && scene.bridge.characterPrice ? scene.bridge.characterPrice(t.id) : null;   // on its own line, so three columns fit a small screen
-          const st = this.say(cx, cy + R + u(28), locked ? (price ? 'Locked\n' + price.toLocaleString('en-US') + ' pts' : 'Locked') : t.id === scene.theme.id ? 'Playing' : 'Open', { size: 11, color: t.id === scene.theme.id ? this.gold() : 'mut', ox: 0.5, align: 'center', spacing: 1 });
+          const st = this.say(
+            cx,
+            cy + R + u(28),
+            locked
+              ? price
+                ? 'Locked\n' + price.toLocaleString('en-US') + ' pts'
+                : 'Locked'
+              : t.id === scene.theme.id
+                ? 'Playing'
+                : 'Open',
+            { size: 11, color: t.id === scene.theme.id ? this.gold() : 'mut', ox: 0.5, align: 'center', spacing: 1 }
+          );
           GB.ui.fit(scene, st, colW - u(6));
           const hit = scene.add.rectangle(cx, cy + u(14), colW - u(6), 2 * R + u(64), 0xffffff, 0.001).setInteractive({ useHandCursor: true });
           this.onTap([hit], () => this.pickCharacter(t, parts2, st));

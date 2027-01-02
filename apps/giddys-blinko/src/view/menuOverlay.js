@@ -40,7 +40,30 @@
       this.buildGain();
       this.topBar = new GB.MenuTopBar(scene, { profile, onProfile, onLeaderboard, onSettings, onHelp, onThemes, onBuilder, avoid: this.title });
 
-      const parts = [this.dim, this.title, this.avatar, this.ring, this.lockBadge, this.lockIcon, this.name, this.blurb, this.price, ...this.startButton.parts, ...this.cardsButtonUi.parts, ...this.gain.parts, this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.noteText, ...this.noteInfo.parts, this.hintText, ...this.topBar.parts];
+      const parts = [
+        this.dim,
+        this.title,
+        this.avatar,
+        this.ring,
+        this.lockBadge,
+        this.lockIcon,
+        this.name,
+        this.blurb,
+        this.price,
+        ...this.startButton.parts,
+        ...this.cardsButtonUi.parts,
+        ...this.gain.parts,
+        this.bestTimeLabel,
+        this.bestTime,
+        this.recordLabel,
+        this.recordValue,
+        this.bestScoreLabel,
+        this.bestScore,
+        this.noteText,
+        ...this.noteInfo.parts,
+        this.hintText,
+        ...this.topBar.parts,
+      ];
       if (themes.length > 1) parts.push(...this.dots.parts);
       this.container = scene.add.container(0, 0, parts).setDepth(10);
       this.refreshText();
@@ -79,7 +102,14 @@
     /** START (shakes instead of starting on a locked character) and CARDS. Equal 17-unit gaps from the blurb down: START (52 high), CARDS (50), the best block (38) and the hint. */
     buildButtons(theme, onStart, onCards) {
       const scene = this.scene, { width } = GB.CONFIG;
-      this.startButton = new GB.Button(scene, { x: width / 2, y: 455, label: 'START', variant: 'primary', tint: theme.colors.menuButton, onClick: () => (this.theme.locked ? this.rejectLocked(true) : onStart()) });
+      this.startButton = new GB.Button(scene, {
+        x: width / 2,
+        y: 455,
+        label: 'START',
+        variant: 'primary',
+        tint: theme.colors.menuButton,
+        onClick: () => (this.theme.locked ? this.rejectLocked(true) : onStart()),
+      });
       this.cardsButtonUi = new GB.SlideButton(scene, { x: width / 2, y: 523, label: 'CARDS', icon: 'ui/cardicon', onClick: () => onCards && onCards() });
       this.button = this.startButton.label;
       this.cardsButton = this.cardsButtonUi.label;
@@ -164,8 +194,26 @@
         g.newText.setVisible(showNew);
         if (scene.sfx) { if (scene.sfx.card) scene.sfx.card(); if (scene.sfx.affirm) scene.sfx.affirm(); }
         if (!scene.tweens || !GB.Motion.on(scene)) return;
-        btn.parts.forEach(o => { const sx = o.scaleX, sy = o.scaleY; scene.tweens.add({ targets: o, scaleX: sx * 1.12, scaleY: sy * 1.12, duration: 150, yoyo: true, repeat: 1, ease: 'Sine.easeInOut', onComplete: () => o.setScale(sx, sy) }); });
-        [g.bg, g.newText, g.numText].forEach(o => { const sx = o.scaleX, sy = o.scaleY; o.setScale(0); scene.tweens.add({ targets: o, scaleX: sx, scaleY: sy, duration: 320, ease: 'Back.easeOut' }); });
+        btn.parts.forEach(o => {
+          const sx = o.scaleX,
+            sy = o.scaleY;
+          scene.tweens.add({
+            targets: o,
+            scaleX: sx * 1.12,
+            scaleY: sy * 1.12,
+            duration: 150,
+            yoyo: true,
+            repeat: 1,
+            ease: 'Sine.easeInOut',
+            onComplete: () => o.setScale(sx, sy),
+          });
+        });
+        [g.bg, g.newText, g.numText].forEach(o => {
+          const sx = o.scaleX,
+            sy = o.scaleY;
+          o.setScale(0);
+          scene.tweens.add({ targets: o, scaleX: sx, scaleY: sy, duration: 320, ease: 'Back.easeOut' });
+        });
       };
       if (scene.time && scene.time.delayedCall && GB.Motion.on(scene)) this.gainTimer = scene.time.delayedCall(450, go); else go();
     }
@@ -319,8 +367,19 @@
       this.avatar.setAlpha(1).clearTint();
       this.lockBadge.setVisible(true); this.lockIcon.setVisible(true);   // the padlock is still on for the pop; it ends hidden, as an open character has none
       const r = this.ring.displayWidth || 184;
-      GB.UnlockFx.play(this.scene, { items: [this.avatar, this.ring], lock: [this.lockBadge, this.lockIcon], spark: { parent: this.avatar.parentContainer || null, x: this.avatar.x, y: this.avatar.y, w: r, h: r, depth: (this.avatar.depth || 0) + 1 },
-        onDone: () => this.paintPortrait(this.theme) });
+      GB.UnlockFx.play(this.scene, {
+        items: [this.avatar, this.ring],
+        lock: [this.lockBadge, this.lockIcon],
+        spark: {
+          parent: this.avatar.parentContainer || null,
+          x: this.avatar.x,
+          y: this.avatar.y,
+          w: r,
+          h: r,
+          depth: (this.avatar.depth || 0) + 1,
+        },
+        onDone: () => this.paintPortrait(this.theme),
+      });
       return true;
     }
 
@@ -538,7 +597,12 @@
       if (!Number.isFinite(this.title.baseY)) this.title.baseY = this.title.y;
       this.title.setY(this.title.baseY + (this.title.noLift ? 0 : GB.View.titleLift()));
       this.topBar.parts.forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + top); });
-      [this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.noteText].forEach(o => { if (!Number.isFinite(o.baseY)) o.baseY = o.y; o.setY(o.baseY + bottom); });
+      [this.bestTimeLabel, this.bestTime, this.recordLabel, this.recordValue, this.bestScoreLabel, this.bestScore, this.noteText].forEach(
+        o => {
+          if (!Number.isFinite(o.baseY)) o.baseY = o.y;
+          o.setY(o.baseY + bottom);
+        }
+      );
       if (!Number.isFinite(this.hintText.baseY)) this.hintText.baseY = this.hintText.y;
       this.hintText.setY(this.hintText.baseY + bottom + GB.View.hintLift());   // under the ground line, above the home indicator
       this.centre();

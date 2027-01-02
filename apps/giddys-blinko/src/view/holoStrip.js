@@ -96,7 +96,12 @@
       const sweep = c => c.createLinearGradient(cx + dx * lo, cy + dy * lo, cx + dx * hi, cy + dy * hi);   // 0 at the top left corner, 1 at the bottom right
       // The panel is blue, green and pink, so the pass is too: a very faint prism band, a few tiny stars riding its front.
       const TRI = ['255,130,205', '120,200,255', '140,255,195'];
-      const stars = Array.from({ length: 7 }, (_, i) => ({ at: 0.14 + (i / 6) * 0.72 + (Math.random() - 0.5) * 0.05, y: (0.16 + Math.random() * 0.68) * H, size: 1.6 + Math.random() * 1.6, col: TRI[i % 3] }));
+      const stars = Array.from({ length: 7 }, (_, i) => ({
+        at: 0.14 + (i / 6) * 0.72 + (Math.random() - 0.5) * 0.05,
+        y: (0.16 + Math.random() * 0.68) * H,
+        size: 1.6 + Math.random() * 1.6,
+        col: TRI[i % 3],
+      }));
       const star = (x, y, r, col, a) => {
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${col},${a})`; ctx.lineWidth = 0.9; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r * 0.9); ctx.lineTo(x, y + r * 0.9); ctx.stroke();
@@ -112,7 +117,11 @@
           t2.drawImage(src, P.x * k, P.y * k, P.w * k, P.h * k, 0, 0, W, H);
           t2.globalCompositeOperation = 'destination-in';
           const gh = sweep(t2);
-          gh.addColorStop(0, 'rgba(0,0,0,0)'); gh.addColorStop(a(-0.12), 'rgba(0,0,0,0)'); gh.addColorStop(a(0), 'rgba(0,0,0,0.22)'); gh.addColorStop(a(0.12), 'rgba(0,0,0,0)'); gh.addColorStop(1, 'rgba(0,0,0,0)');
+          gh.addColorStop(0, 'rgba(0,0,0,0)');
+          gh.addColorStop(a(-0.12), 'rgba(0,0,0,0)');
+          gh.addColorStop(a(0), 'rgba(0,0,0,0.22)');
+          gh.addColorStop(a(0.12), 'rgba(0,0,0,0)');
+          gh.addColorStop(1, 'rgba(0,0,0,0)');
           t2.fillStyle = gh; t2.fillRect(0, 0, W, H);
           ctx.drawImage(tmp, 0, 0);
           // A very faint prism band: pink, then blue, then green as it passes.

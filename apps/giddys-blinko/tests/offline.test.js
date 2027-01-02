@@ -107,3 +107,20 @@ test('worker: a page that opened from the saved copy keeps getting its files fro
   const script = await w.ask(file, { ids: { clientId: 'tab2' } });
   assert.equal(script.body, 'OLD host.js');
 });
+
+// Jan 2 2027 (Tokin, "Do all four" privacy changes): the splash font comes from the game's own files, never from Google, and every file is
+// on the offline keep list
+test('the Jost font is served from the game itself, with its licence, and kept for offline', () => {
+  const root = path.join(__dirname, '..');
+  const code = ['src/view/splash.js', 'src/view/loadError.js', 'src/main.js', 'index.html'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+  assert.doesNotMatch(code, /fonts\.(googleapis|gstatic)\.com/, 'no Google Fonts request');
+  require('../src/view/splash.js');
+  const files = GB.Splash.fontFiles;
+  assert.deepEqual(files, ['assets/fonts/jost.css', 'assets/fonts/jost-latin-400-normal.woff2', 'assets/fonts/jost-latin-500-normal.woff2', 'assets/fonts/jost-latin-700-normal.woff2']);
+  files.forEach(f => assert.ok(fs.existsSync(path.join(root, f)), f));
+  const css = fs.readFileSync(path.join(root, 'assets/fonts/jost.css'), 'utf8');
+  [400, 500, 700].forEach(w => assert.match(css, new RegExp(`font-weight: ${w};[\\s\\S]*?jost-latin-${w}-normal\\.woff2`)));
+  assert.match(css, /font-display: swap/);
+  assert.match(fs.readFileSync(path.join(root, 'assets/fonts/OFL.txt'), 'utf8'), /SIL Open Font License/);
+  assert.match(fs.readFileSync(path.join(root, 'src/main.js'), 'utf8'), /Splash\.fontFiles/);
+});

@@ -119,7 +119,13 @@
         const img = stickerImage(), home = { x: img.x, y: img.y }, away = { x: home.x + (scene.scale ? scene.scale.width : 800) * 0.9, y: home.y - card.displayHeight * 0.18 };
         api.objects.push(img);
         const o = { t: dir > 0 ? 0 : 1 };
-        const place = t => { const e = t * t; img.setPosition(home.x + (away.x - home.x) * e, home.y + (away.y - home.y) * e + Math.sin(t * Math.PI * 2.2) * 10 * t).setAngle(14 * e + 5 * Math.sin(t * 7)).setAlpha(1 - 0.85 * t); };
+        const place = t => {
+          const e = t * t;
+          img
+            .setPosition(home.x + (away.x - home.x) * e, home.y + (away.y - home.y) * e + Math.sin(t * Math.PI * 2.2) * 10 * t)
+            .setAngle(14 * e + 5 * Math.sin(t * 7))
+            .setAlpha(1 - 0.85 * t);
+        };
         place(o.t);
         scene.tweens.add({ targets: o, t: dir > 0 ? 1 : 0, duration: dir > 0 ? 720 : 560, ease: dir > 0 ? 'Sine.easeIn' : 'Cubic.easeOut', onUpdate: () => place(o.t),
           onComplete: () => { if (img.scene) img.destroy(); if (done) done(); } });
@@ -152,9 +158,22 @@
           if (glow && glow.scene) glow.destroy();
           if (!card.scene) { done(); return; }
           const from = { x: card.x, y: card.y, w: card.displayWidth, h: card.displayHeight }, o = { t: 0 };
-          scene.tweens.add({ targets: o, t: 1, duration: BACK_MS, ease: 'Cubic.easeInOut',
-            onUpdate: () => { if (card.scene) card.setDisplaySize(from.w + (base.w - from.w) * o.t, from.h + (base.h - from.h) * o.t).setPosition(from.x + (base.x - from.x) * o.t, from.y + (base.y - from.y) * o.t); },
-            onComplete: () => { if (card.scene) card.setDisplaySize(base.w, base.h).setPosition(base.x, base.y); done(); } });
+          scene.tweens.add({
+            targets: o,
+            t: 1,
+            duration: BACK_MS,
+            ease: 'Cubic.easeInOut',
+            onUpdate: () => {
+              if (card.scene)
+                card
+                  .setDisplaySize(from.w + (base.w - from.w) * o.t, from.h + (base.h - from.h) * o.t)
+                  .setPosition(from.x + (base.x - from.x) * o.t, from.y + (base.y - from.y) * o.t);
+            },
+            onComplete: () => {
+              if (card.scene) card.setDisplaySize(base.w, base.h).setPosition(base.x, base.y);
+              done();
+            },
+          });
         };
         const shot = n => {
           if (n >= shots.length || !card.scene) { finish(); return; }
@@ -196,7 +215,18 @@
           if (!held) return;
           held = null;
           const to = reveal >= DONE_AT ? 1 : 0, o = { r: reveal };
-          if (scene.tweens) scene.tweens.add({ targets: o, r: to, duration: to ? GB.CardPeel.RELEASE.off : GB.CardPeel.RELEASE.back, ease: to ? 'Quad.easeOut' : 'Back.easeOut', onUpdate: () => { reveal = o.r; paint(); }, onComplete: () => finish(to) });
+          if (scene.tweens)
+            scene.tweens.add({
+              targets: o,
+              r: to,
+              duration: to ? GB.CardPeel.RELEASE.off : GB.CardPeel.RELEASE.back,
+              ease: to ? 'Quad.easeOut' : 'Back.easeOut',
+              onUpdate: () => {
+                reveal = o.r;
+                paint();
+              },
+              onComplete: () => finish(to),
+            });
           else finish(to);
         },
         /** The card goes back to the collection: the strip blows back in from the right and presses down, then done(). */

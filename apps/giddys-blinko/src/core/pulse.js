@@ -62,7 +62,13 @@
           if (res && res.ok) { const body = await res.json(); if (body && (body.status === 'ok' || body.status === 'down')) return body.status; }
         } catch (e) { /* the server or its permission list is not ready: fall back to the public RPC below */ }
       }
-      const res = await this.withTimeout(this.fetch(this.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getHealth' }) }));
+      const res = await this.withTimeout(
+        this.fetch(this.rpc, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getHealth' }),
+        })
+      );
       if (!res || !res.ok) return 'down';
       const body = await res.json();
       return body && body.result === 'ok' ? 'ok' : 'down';

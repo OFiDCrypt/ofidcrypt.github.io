@@ -148,7 +148,16 @@
       for (let i = 0; i < count; i++) {
         const x = t.x + (Math.random() - 0.5) * w * 0.95, y = t.y + h * 0.15, rise = (burst ? 60 : 36) + Math.random() * (burst ? 70 : 44) + 30 * heat;
         const puff = scene.add.image(x, y, 'fx/glow').setDepth(6.7).setBlendMode('ADD').setTint(colors[i % 3]).setAlpha(0.9).setScale((burst ? 0.22 : 0.15) + Math.random() * 0.1);
-        scene.tweens.add({ targets: puff, x: x + (Math.random() - 0.5) * 26, y: y - rise, alpha: 0, scale: 0.03, duration: 420 + Math.random() * 380, ease: 'Quad.easeOut', onComplete: () => puff.destroy() });
+        scene.tweens.add({
+          targets: puff,
+          x: x + (Math.random() - 0.5) * 26,
+          y: y - rise,
+          alpha: 0,
+          scale: 0.03,
+          duration: 420 + Math.random() * 380,
+          ease: 'Quad.easeOut',
+          onComplete: () => puff.destroy(),
+        });
       }
       return [halo, core];
     }

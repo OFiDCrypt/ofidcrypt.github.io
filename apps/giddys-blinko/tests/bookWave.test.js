@@ -56,7 +56,7 @@ test('wired in: the collection uses both, every finger move reaches it, off with
 test('SWAP and RETURN TO VAULT sit exactly over the collection\u2019s BACK: same middle, width and height, opaque, shown and hidden with the card', () => {
   const book = read('src/view/cardBook.js'), viewer = read('src/view/cardViewer.js'), ui = read('src/view/ui.js');
   assert.match(book, /cover = this\.L && Number\.isFinite\(this\.L\.back\) \? \{ y: this\.L\.back, w: P\.w, h: P\.h \} : null;/, 'BACK\u2019s middle and the primary pill\u2019s size');
-  assert.match(book, /const back = new GB\.Button\(this\.scene, \{ x: width \/ 2, y: L\.back, label: 'BACK', variant: 'primary'/, 'BACK is the primary pill at L.back');
+  assert.match(book, /const back = new GB\.Button\(this\.scene, \{\s*x: width \/ 2,\s*y: L\.back,\s*label: 'BACK',\s*variant: 'primary'/, 'BACK is the primary pill at L.back');
   assert.match(viewer, /return \{ y: c\.y \+ GB\.View\.shift\(\), size: c\.w && c\.h \? \{ w: c\.w, h: c\.h \} : null \};/, 'the same lift as the collection\u2019s layer');
   assert.equal((viewer.match(/const \{ y, size \} = this\.coverAt\(\);|const kind = this\.kind, \{ y, size \} = this\.coverAt\(\);/g) || []).length, 2, 'both buttons');
   assert.match(viewer, /o\.setDepth\(o\.gbBacking \? 16\.9 : 17\); o\.gbShow = true;/, 'the backing under the pill, shown and hidden with it');

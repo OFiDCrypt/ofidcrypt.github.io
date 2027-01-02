@@ -64,58 +64,121 @@
 
   class Drawer {
     constructor(scene, side, manager) {
-      this.scene = scene; this.side = side; this.manager = manager;
-      this.isOpen = false;     // true from the moment it starts to open until it starts to close
-      this.p = 0; this.sp = 0; // how far the panel / the shade have come (0 = away, 1 = open)
-      this.screen = null; this.scroll = 0; this.scrolls = new Map(); this.contentH = 0; this.touch = null; this.dragging = false;
+      this.scene = scene;
+      this.side = side;
+      this.manager = manager;
+      this.isOpen = false; // true from the moment it starts to open until it starts to close
+      this.p = 0;
+      this.sp = 0; // how far the panel / the shade have come (0 = away, 1 = open)
+      this.screen = null;
+      this.scroll = 0;
+      this.scrolls = new Map();
+      this.contentH = 0;
+      this.touch = null;
+      this.dragging = false;
       this.g = { W: 0, H: 0 };
-      const add = scene.add, left = side === 'left';
+      const add = scene.add,
+        left = side === 'left';
 
       this.root = add.container(0, 0).setDepth(DEPTH).setVisible(false);
-      this.shade = add.rectangle(GB.CONFIG.width / 2, GB.CONFIG.height / 2, GB.CONFIG.width * 4, GB.CONFIG.height + 2 * GB.CONFIG.view.maxExtra, 0x000000, 0).setInteractive();
-      this.shade.isDrawerSurface = true;
-      this.shade.on('pointerdown', () => { if (this.isOpen && !this.dragging) this.close(); });
+      this.shade = add
+        .rectangle(
+          GB.CONFIG.width / 2,
+          GB.CONFIG.height / 2,
+          GB.CONFIG.width * 4,
+          GB.CONFIG.height + 2 * GB.CONFIG.view.maxExtra,
+          0x000000,
+          0
+        )
+        .setInteractive();
+      this.shade.on('pointerdown', () => {
+        if (this.isOpen && !this.dragging) this.close();
+      });
       this.panel = add.container(0, 0);
       this.root.add([this.shade, this.panel]);
 
-      this.bg = add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setInteractive();   // swallows taps meant for the screen behind
+      this.bg = add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setInteractive(); // swallows taps meant for the screen behind
       this.body = add.container(0, 0);
       this.headBg = add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setInteractive();
       this.headLine = add.rectangle(0, 0, 10, 2, 0xffffff).setOrigin(0, 0);
       this.title = GB.ui.text(scene, 0, 0, '', { fontFamily: FONT, fontStyle: 'bold', color: '#ffffff' }).setOrigin(0, 0.5);
-      this.returnTo = null;   // the screen (by name) this one was opened from inside this drawer, or a step back inside the screen (a function): while set, a left arrow in the header goes back
+      this.returnTo = null; // the screen (by name) this one was opened from inside this drawer, or a step back inside the screen (a function): while set, a left arrow in the header goes back
       this.upShape = add.graphics().setVisible(false);
       this.upHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true }).setVisible(false);
-      this.upHit.isDrawerSurface = true;
       this.iconImg = add.image(0, 0, 'ui/icon-gear').setDisplaySize(ICON_U, ICON_U).setVisible(false);
-      this.heading = add.container(0, 0).setVisible(false);   // behind the footer, so it slides up from behind its line
+      this.heading = add.container(0, 0).setVisible(false); // behind the footer, so it slides up from behind its line
       this.headingShape = add.graphics();
       this.headingText = GB.ui.text(scene, 0, 0, '', { fontFamily: FONT, fontStyle: HEADING_WEIGHT, color: '#ffffff' }).setOrigin(0.5, 0);
       this.headingDot = add.graphics();
       this.heading.add([this.headingShape, this.headingDot, this.headingText]);
-      this.headingT = 0; this.headingSpec = ''; this.headingDotColor = null;
-      this.shift = 0;   // extra distance the body is moved down (shiftBody)
+      this.headingT = 0;
+      this.headingSpec = '';
+      this.headingDotColor = null;
+      this.shift = 0; // extra distance the body is moved down (shiftBody)
       this.footBg = add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setInteractive();
       this.footLine = add.rectangle(0, 0, 10, 2, 0xffffff).setOrigin(0, 0);
       this.backShape = add.graphics();
-      this.fieldShape = add.graphics().setAlpha(0);   // the text box look the button turns into while the player types (morph)
-      this.footIcon = add.graphics();   // the icon on the left of a screen's own footer label (the chat icon)
-      this.foot = null; this.morphT = 0;
+      this.fieldShape = add.graphics().setAlpha(0); // the text box look the button turns into while the player types (morph)
+      this.footIcon = add.graphics(); // the icon on the left of a screen's own footer label (the chat icon)
+      this.foot = null;
+      this.morphT = 0;
       this.backHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-      this.stamp = GB.ui.text(scene, 0, 0, GB.CONFIG.stamp || '', { fontFamily: FONT, color: '#d8d0ee' }).setOrigin(0.5);   // the copyright line, regular weight and muted like Trip Sheet's, in every theme
-      this.backLabel = GB.ui.text(scene, 0, 0, 'CLOSE', { fontFamily: FONT, fontStyle: 'bold', color: '#000000' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      this.stamp = GB.ui.text(scene, 0, 0, GB.CONFIG.stamp || '', { fontFamily: FONT, color: '#d8d0ee' }).setOrigin(0.5); // the copyright line, regular weight and muted like Trip Sheet's, in every theme
+      this.backLabel = GB.ui
+        .text(scene, 0, 0, 'CLOSE', { fontFamily: FONT, fontStyle: 'bold', color: '#000000' })
+        .setOrigin(0.5)
+        .setInteractive({ useHandCursor: true });
       // The footer card under CLOSE (Trip Sheet's): the LQ badge, the game's name over its version and build, and the arrows that load the newest
       // build. When the update check finds a newer one, the card says so (this replaced the floating NEW VERSION pill). The same in every drawer.
-      const b = scene.bridge, F = GB.CONFIG.footer || {};
-      this.card = new GB.FooterCard(scene, { name: F.name, version: `v${GB.VERSION} \u00b7 build ${GB.BUILD}`, updateText: n => String(F.updateReady || '').replace('{build}', n),
-        arrows: !(b && b.updatesOn === false), onRefresh: () => { if (b && b.reloadGame) b.reloadGame(); } });
+      const b = scene.bridge,
+        F = GB.CONFIG.footer || {};
+      this.card = new GB.FooterCard(scene, {
+        name: F.name,
+        version: `v${GB.VERSION} \u00b7 build ${GB.BUILD}`,
+        updateText: n => String(F.updateReady || '').replace('{build}', n),
+        arrows: !(b && b.updatesOn === false),
+        onRefresh: () => {
+          if (b && b.reloadGame) b.reloadGame();
+        },
+      });
       if (b && b.updateReady) this.card.setUpdate(b.updateReady);
-      this.edge = add.rectangle(0, 0, 2, 10, 0xffffff).setOrigin(0, 0);   // the 2 px line on the inner edge only
-      [this.bg, this.headBg, this.footBg, this.backHit, this.backLabel].forEach(o => { o.isDrawerSurface = true; });
-      this.panel.add([this.bg, this.body, this.headBg, this.headLine, this.iconImg, this.title, this.upShape, this.upHit, this.heading, this.footBg, this.footLine, this.backShape, this.fieldShape, this.footIcon, this.backHit, this.backLabel, ...this.card.parts, this.stamp, this.edge]);
+      this.edge = add.rectangle(0, 0, 2, 10, 0xffffff).setOrigin(0, 0); // the 2 px line on the inner edge only
+      this.panel.add([
+        this.bg,
+        this.body,
+        this.headBg,
+        this.headLine,
+        this.iconImg,
+        this.title,
+        this.upShape,
+        this.upHit,
+        this.heading,
+        this.footBg,
+        this.footLine,
+        this.backShape,
+        this.fieldShape,
+        this.footIcon,
+        this.backHit,
+        this.backLabel,
+        ...this.card.parts,
+        this.stamp,
+        this.edge,
+      ]);
 
-      const tap = () => { if (scene.sfx) scene.sfx.click(); const f = this.foot; if (f && f.onTap) f.onTap(); else this.close(); };   // CLOSE, or the screen's own button
-      this.upHit.on('pointerdown', () => { const to = this.returnTo; if (to && this.isOpen) { if (scene.sfx) scene.sfx.click(); if (typeof to === 'function') to(); else scene.openDrawerScreen(to); } });   // a screen name, or a step back inside the same screen (the theme store's sections)
+      const tap = () => {
+        if (scene.sfx) scene.sfx.click();
+        const f = this.foot;
+        if (f && f.onTap) f.onTap();
+        else this.close();
+      }; // CLOSE, or the screen's own button
+      this.upHit.on('pointerdown', () => {
+        const to = this.returnTo;
+        if (to && this.isOpen) {
+          if (scene.sfx) scene.sfx.click();
+          if (typeof to === 'function') to();
+          else scene.openDrawerScreen(to);
+        }
+      }); // a screen name, or a step back inside the same screen (the theme store's sections)
       this.backHit.on('pointerdown', tap);
       this.backLabel.on('pointerdown', tap);
 
@@ -127,10 +190,12 @@
       }
 
       // The pull tab: a 7 x 150 px strip in --gz on the inner edge, with a wider invisible touch area on the screen side of it.
-      this.tab = add.graphics().setDepth(TAB_DEPTH).setVisible(false);   // drawn by drawTab(): rounded on the two corners away from the screen edge, with a thin ring
-      this.tabHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0).setDepth(TAB_DEPTH)   // fill alpha exactly 0: it takes touches but draws nothing, so there is only ever the one visible strip
-        .setInteractive({ useHandCursor: true }).setVisible(false);
-      this.tabHit.isDrawerSurface = true;
+      this.tab = add.graphics().setDepth(TAB_DEPTH).setVisible(false); // drawn by drawTab(): rounded on the two corners away from the screen edge, with a thin ring
+      this.tabHit = add
+        .rectangle(0, 0, 10, 10, 0xffffff, 0)
+        .setDepth(TAB_DEPTH) // fill alpha exactly 0: it takes touches but draws nothing, so there is only ever the one visible strip
+        .setInteractive({ useHandCursor: true })
+        .setVisible(false);
       this.tabHit.on('pointerdown', p => manager.tabDown(this, p));
       this.layout();
     }
@@ -215,7 +280,13 @@
         this.backShape.clear().fillStyle(n(fill), 1).fillRoundedRect(b.x, b.y, b.w, b.h, r);
         if (tk.legacy && !(f && f.fill)) this.backShape.lineStyle(this.u(3), n(tk.line), 1).strokeRoundedRect(b.x, b.y, b.w, b.h, b.h / 2);
         // the text box it turns into: the page colour inside, a 2 px border in the button's colour, the same corners
-        if (this.fieldShape.clear) this.fieldShape.clear().fillStyle(n(tk.bg), 1).fillRoundedRect(b.x, b.y, b.w, b.h, r).lineStyle(this.u(2), n(fill), 1).strokeRoundedRect(b.x + this.u(1), b.y + this.u(1), b.w - this.u(2), b.h - this.u(2), r);
+        if (this.fieldShape.clear)
+          this.fieldShape
+            .clear()
+            .fillStyle(n(tk.bg), 1)
+            .fillRoundedRect(b.x, b.y, b.w, b.h, r)
+            .lineStyle(this.u(2), n(fill), 1)
+            .strokeRoundedRect(b.x + this.u(1), b.y + this.u(1), b.w - this.u(2), b.h - this.u(2), r);
       }
       this.placeFoot();
       this.drawHeading();
@@ -257,7 +328,17 @@
       const from = this.morphT;
       if (!animate || from === target || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(target); return; }
       const run = this.morphRun = { t: 0 };
-      scene.tweens.add({ targets: run, t: 1, duration: MORPH_MS, ease: 'Linear', onUpdate: () => pose(from + (target - from) * PANEL_EASE(run.t)), onComplete: () => { if (this.morphRun === run) this.morphRun = null; pose(target); } });
+      scene.tweens.add({
+        targets: run,
+        t: 1,
+        duration: MORPH_MS,
+        ease: 'Linear',
+        onUpdate: () => pose(from + (target - from) * PANEL_EASE(run.t)),
+        onComplete: () => {
+          if (this.morphRun === run) this.morphRun = null;
+          pose(target);
+        },
+      });
     }
 
     /** Where the footer button is, in the scene's world (for a page element laid over it): { x, y, w, h, r } (r: its corner radius). */
@@ -281,15 +362,35 @@
      * core curve. The body's window grows with it. footWatch, if set, hears every step.
      */
     setCompact(on, animate = true) {
-      const scene = this.scene, to = on ? 1 : 0, from = this.compactT || 0;
+      const scene = this.scene,
+        to = on ? 1 : 0,
+        from = this.compactT || 0;
       this.setCardShown(!on, animate);
       if (this.compactRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.compactRun);
       this.compactRun = null;
-      const pose = v => { this.compactT = v; this.layout(); this.contentChanged(); if (this.footWatch) this.footWatch(); };
+      const pose = v => {
+        this.compactT = v;
+        this.layout();
+        this.contentChanged();
+        if (this.footWatch) this.footWatch();
+      };
       if (from === to) return;
-      if (!animate || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(to); return; }
-      const run = this.compactRun = { t: 0 };
-      scene.tweens.add({ targets: run, t: 1, duration: SHIFT_MS, ease: 'Linear', onUpdate: () => pose(from + (to - from) * run.t), onComplete: () => { if (this.compactRun === run) this.compactRun = null; pose(to); } });   // SHIFT_MS, the same as the lift and the slide, so a keyboard moves everything as one
+      if (!animate || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) {
+        pose(to);
+        return;
+      }
+      const run = (this.compactRun = { t: 0 });
+      scene.tweens.add({
+        targets: run,
+        t: 1,
+        duration: SHIFT_MS,
+        ease: 'Linear',
+        onUpdate: () => pose(from + (to - from) * run.t),
+        onComplete: () => {
+          if (this.compactRun === run) this.compactRun = null;
+          pose(to);
+        },
+      }); // SHIFT_MS, the same as the lift and the slide, so a keyboard moves everything as one
     }
 
     /**
@@ -303,7 +404,17 @@
       const pose = v => { this.cardAlpha = v; parts.forEach(o => { o.setAlpha(v); if (o.setVisible) o.setVisible(v > 0); }); };
       if (!animate || from === to || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(to); return; }
       const run = this.cardRun = { t: 0 };
-      scene.tweens.add({ targets: run, t: 1, duration: MORPH_MS, ease: 'Linear', onUpdate: () => pose(from + (to - from) * PANEL_EASE(run.t)), onComplete: () => { if (this.cardRun === run) this.cardRun = null; pose(to); } });
+      scene.tweens.add({
+        targets: run,
+        t: 1,
+        duration: MORPH_MS,
+        ease: 'Linear',
+        onUpdate: () => pose(from + (to - from) * PANEL_EASE(run.t)),
+        onComplete: () => {
+          if (this.cardRun === run) this.cardRun = null;
+          pose(to);
+        },
+      });
     }
 
     /** The heading tab over the footer button: `text` slides it up from behind the footer line ('' slides it back down). o.dot: a colour for the dot on its left. */
@@ -317,7 +428,17 @@
       const pose = t => { this.headingT = t; this.heading.setVisible(t > 0); this.placeHeading(); };
       if (!animate || from === target || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(target); return; }
       const run = this.headingRun = { t: 0 };
-      scene.tweens.add({ targets: run, t: 1, duration: HEADING_MS, ease: 'Linear', onUpdate: () => pose(from + (target - from) * PANEL_EASE(run.t)), onComplete: () => { if (this.headingRun === run) this.headingRun = null; pose(target); } });
+      scene.tweens.add({
+        targets: run,
+        t: 1,
+        duration: HEADING_MS,
+        ease: 'Linear',
+        onUpdate: () => pose(from + (target - from) * PANEL_EASE(run.t)),
+        onComplete: () => {
+          if (this.headingRun === run) this.headingRun = null;
+          pose(target);
+        },
+      });
     }
 
     /**
@@ -431,7 +552,17 @@
       const pose = v => { this.shift = v; this.scrollTo(this.scroll); };
       if (!animate || from === dy || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(dy); return; }
       const run = this.shiftRun = { t: 0 };
-      scene.tweens.add({ targets: run, t: 1, duration: SHIFT_MS, ease: 'Linear', onUpdate: () => pose(from + (dy - from) * PANEL_EASE(run.t)), onComplete: () => { if (this.shiftRun === run) this.shiftRun = null; pose(dy); } });
+      scene.tweens.add({
+        targets: run,
+        t: 1,
+        duration: SHIFT_MS,
+        ease: 'Linear',
+        onUpdate: () => pose(from + (dy - from) * PANEL_EASE(run.t)),
+        onComplete: () => {
+          if (this.shiftRun === run) this.shiftRun = null;
+          pose(dy);
+        },
+      });
     }
 
     wheel(dy) { if (this.isOpen && this.maxScroll > 0) this.scrollTo(this.scroll + dy); }
@@ -522,12 +653,6 @@
     get engaged() { return this.isOpen || this.p > 0 || this.sp > 0; }
 
     // ---- fingers ------------------------------------------------------------------------------------------------------------------------------------
-
-    /** Is the pointer on a control of the screen (a button, a switch, a tile)? Those keep their touches. */
-    onControl(p) {
-      const input = this.scene.input, list = input && input.hitTestPointer ? input.hitTestPointer(p) : null;
-      return Array.isArray(list) && list.some(o => o && o.input && !o.isDrawerSurface);
-    }
 
     down(p) {
       this.touch = null; this.pageTouch = false;
@@ -653,14 +778,31 @@
     update(ms) {
       const sc = this.scene;
       this.list.forEach(d => d.stepFling(ms));
-      if (sc.pendingIconPop && sc.state === 'menu' && !this.list.some(d => d.engaged) && !sc.doorMoving && !sc.introActive && sc.menu && sc.menu.popIcons) { sc.pendingIconPop = false; sc.menu.popIcons(); }
+      if (
+        sc.pendingIconPop &&
+        sc.state === 'menu' &&
+        !this.list.some(d => d.engaged) &&
+        !sc.doorMoving &&
+        !sc.introActive &&
+        sc.menu &&
+        sc.menu.popIcons
+      ) {
+        sc.pendingIconPop = false;
+        sc.menu.popIcons();
+      }
       const allowed = this.tabsAllowed(), live = this.tabsLive(), drag = this.tabDrag && this.tabDrag.drawer;
       this.list.forEach(d => {
         const open = d.isOpen || d.p > 0, show = open ? true : allowed && !this.tabHidden(d);   // the other side's drawer being open does not hide this tab
         const target = open || drag === d ? 1 : TAB_REST_ALPHA;   // solid only while its own drawer is open or being dragged
         d.tab.setVisible(show);
         d.tabHit.setVisible(show && (open || live));
-        if (show) d.fadeTab(target); else { d.tabTarget = target; if (d.tabRun && d.scene.tweens && d.scene.tweens.killTweensOf) d.scene.tweens.killTweensOf(d.tabRun); d.tabRun = null; d.tab.setAlpha(target); }
+        if (show) d.fadeTab(target);
+        else {
+          d.tabTarget = target;
+          if (d.tabRun && d.scene.tweens && d.scene.tweens.killTweensOf) d.scene.tweens.killTweensOf(d.tabRun);
+          d.tabRun = null;
+          d.tab.setAlpha(target);
+        }
       });
     }
 

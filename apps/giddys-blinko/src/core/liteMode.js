@@ -29,12 +29,62 @@
     rows(settings) {
       const main = { key: 'liteMode', label: 'Lite mode', note: 'A lighter game for phones that struggle: steadier frame rate, fewer effects, less memory.' };
       if (!(settings && settings.liteMode)) return [main];
-      return [main,
-        { key: 'liteFps', label: 'Frame rate', choices: [['AUTO', 0], ['30', 30], ['60', 60]], note: 'AUTO drops to 30 only while the phone is missing frames.', advanced: true },
-        { key: 'liteSharp', label: 'Sharpness', choices: [['MAX', 0], ['2X', 2], ['1X', 1]], note: 'Fewer pixels to draw. Applies the next time the game opens.', advanced: true },
-        { key: 'liteShimmer', label: 'Card shimmer', choices: [['FULL', 2], ['CALM', 1], ['OFF', 0]], note: 'The light that sweeps across the cards.', advanced: true },
-        { key: 'liteSparkles', label: 'Sparkles', choices: [['FULL', 1], ['HALF', 0.5]], note: 'Sparkles and confetti.', advanced: true },
-        { key: 'litePreload', label: 'Characters', choices: [['ALL', 2], ['LATER', 1], ['ONE', 0]], note: 'ALL loads every character at start, LATER the others once the home screen is still, ONE only the one you play. Applies the next time the game opens.', advanced: true },
+      return [
+        main,
+        {
+          key: 'liteFps',
+          label: 'Frame rate',
+          choices: [
+            ['AUTO', 0],
+            ['30', 30],
+            ['60', 60],
+          ],
+          note: 'AUTO drops to 30 only while the phone is missing frames.',
+          advanced: true,
+        },
+        {
+          key: 'liteSharp',
+          label: 'Sharpness',
+          choices: [
+            ['MAX', 0],
+            ['2X', 2],
+            ['1X', 1],
+          ],
+          note: 'Fewer pixels to draw. Applies the next time the game opens.',
+          advanced: true,
+        },
+        {
+          key: 'liteShimmer',
+          label: 'Card shimmer',
+          choices: [
+            ['FULL', 2],
+            ['CALM', 1],
+            ['OFF', 0],
+          ],
+          note: 'The light that sweeps across the cards.',
+          advanced: true,
+        },
+        {
+          key: 'liteSparkles',
+          label: 'Sparkles',
+          choices: [
+            ['FULL', 1],
+            ['HALF', 0.5],
+          ],
+          note: 'Sparkles and confetti.',
+          advanced: true,
+        },
+        {
+          key: 'litePreload',
+          label: 'Characters',
+          choices: [
+            ['ALL', 2],
+            ['LATER', 1],
+            ['ONE', 0],
+          ],
+          note: 'ALL loads every character at start, LATER the others once the home screen is still, ONE only the one you play. Applies the next time the game opens.',
+          advanced: true,
+        },
       ];
     },
 

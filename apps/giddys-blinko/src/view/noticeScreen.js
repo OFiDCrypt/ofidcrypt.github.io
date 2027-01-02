@@ -23,7 +23,14 @@
     /** Heading above (like the Help pages), then one card: the level ribbon on the left, the text on the right (same sizes and colours as a Help row). */
     buildLevel() {
       const c = this.content, tk = this.tk, u = n => this.u(n), pad = u(12), S = u(58);
-      const head = this.say(this.cw / 2, u(18), String(c.headline || '').toUpperCase(), { size: 16, bold: true, ox: 0.5, oy: 0.5, align: 'center', color: tk.legacy ? (tk.light ? tk.line : '#ffe36a') : 'ink' });
+      const head = this.say(this.cw / 2, u(18), String(c.headline || '').toUpperCase(), {
+        size: 16,
+        bold: true,
+        ox: 0.5,
+        oy: 0.5,
+        align: 'center',
+        color: tk.legacy ? (tk.light ? tk.line : '#ffe36a') : 'ink',
+      });
       const top = u(40), textX = pad + S + u(12), wrap = this.cw - textX - pad;
       const lead = this.say(textX, top + pad, c.lead || '', { size: 16, bold: true, wrap });
       const lh = typeof lead.height === 'number' ? lead.height : u(20);
@@ -133,7 +140,10 @@
       this.contentH = h;
       const parts = [this.card(0, 0, this.cw, h), ...msg.parts];
       // buttons under the card, the drawers' own chips: the main one filled (action), any others outlined (actions)
-      const list = [c.action && c.action.label ? Object.assign({ on: true }, c.action) : null, ...(Array.isArray(c.actions) ? c.actions : []).map(a => Object.assign({ on: false }, a))].filter(a => a && a.label);
+      const list = [
+        c.action && c.action.label ? Object.assign({ on: true }, c.action) : null,
+        ...(Array.isArray(c.actions) ? c.actions : []).map(a => Object.assign({ on: false }, a)),
+      ].filter(a => a && a.label);
       const bh = this.u(44);
       this.actionChips = list.map((a, i) => {
         const chip = this.chip(this.cw / 2, h + this.u(12) + bh / 2 + i * (bh + this.u(8)), this.cw, bh, a.label, { on: a.on, size: 13, onClick: a.onClick });
