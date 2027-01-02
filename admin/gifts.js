@@ -8,6 +8,9 @@
   const { $, esc, status, api, confirmChange, ago } = Admin;
   const call = api('/admin/api/gifts', 'X-Gifts-Panel');
   const STATUS = { waiting: 'Waiting', collected: 'Collected', cancelled: 'Cancelled' };
+  // Gift messages are one short line on the player's gift screen (Madden, Jan 2); a blank one sends THANKS, the words the game shows for
+  // a gift with no message (apps/giddys-blinko/src/cardGifts.js WORDS.thanks). MAX matches the field's maxlength in gifts.html.
+  const MAX = 40, THANKS = 'Thanks for playing at Giddy\u2019s!';
   const state = { view: null, player: null, card: null };
 
   const cardOf = id => (state.view ? state.view.cards.find(c => c.id === id) : null);
@@ -41,9 +44,9 @@
     $('pvCard').hidden = !(c && c.image);
     $('pvCard').alt = c ? `${c.name} card` : '';
     $('pvName').textContent = c ? c.name : 'Pick a card';
-    $('pvMsg').textContent = msg;
-    $('count').textContent = `${$('message').value.length} of 300`;
-    $('send').disabled = !(state.player && c && msg);
+    $('pvMsg').textContent = msg || THANKS;
+    $('count').textContent = `${$('message').value.length} of ${MAX}`;
+    $('send').disabled = !(state.player && c);
   }
 
   function drawGifts() {
@@ -77,8 +80,10 @@
 
   $('giftForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const c = cardOf(state.card), p = state.player, message = $('message').value.trim();
-    if (!(c && p && message)) return;
+    const c = cardOf(state.card), p = state.player, typed = $('message').value.trim();
+    if (!(c && p)) return;
+    if (!typed && !(await confirmChange('No message set, use default?', `The player sees "${THANKS}" under the card.`, 'Use default'))) return;
+    const message = typed || THANKS;
     const ok = await confirmChange(`Give ${c.name} to ${p.name}?`, `Account ending ${p.ending}. They see it with your message the next time they open the game, and it goes into their collection when they press COLLECT.${c.award ? ' This is an NFT test copy on the test network, and it waits until the award rules allow it.' : ''}`, 'Set gift');
     if (!ok) return;
     try {

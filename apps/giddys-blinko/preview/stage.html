@@ -10,6 +10,7 @@ label{color:#b9add9}</style></head><body>
 <button id="gg" type="button">Play with Golden Giddy</button>
 <button id="tj" type="button">Play with Tokin Junior</button>
 <label><input type="checkbox" id="old"> Old look (no text shadows)</label>
+<label><input type="checkbox" id="blank"> No message (shows the default)</label>
 <label><input type="checkbox" id="calm"> Motion effects off</label>
 <style id="off" media="not all">.gr-head b,.gr-name{text-shadow:none!important}</style>
 <script src="src/config.js"></script><script src="src/core/cardFaces.js"></script><script src="src/core/math.js"></script>
@@ -20,7 +21,7 @@ label{color:#b9add9}</style></head><body>
 const GB = globalThis.GBlinko, G = GB.CONFIG.gifts || {};
 function play(card, name, face) {
   const gift = { card, name };
-  GB.GiftReveal.show(Object.assign({ face: face || GB.CardGifts.pictureOf(gift), name, message: 'Merry Christmas! Thanks for playing.', from: 'From Giddy\u2019s', isNew: true,
+  GB.GiftReveal.show(Object.assign({ face: face || GB.CardGifts.pictureOf(gift), name, message: document.getElementById('blank').checked ? 'Thanks for playing at Giddy\u2019s!' : (card === 'hero-tokin-junior' ? 'Test.' : 'Merry Christmas! Thanks for playing.'), from: 'From Giddy\u2019s', isNew: true,
     ok: 'COLLECT', later: 'LATER', voice: null, logo: G.logo || null, stage: G.stage || null, reduced: document.getElementById('calm').checked }, GB.CardGifts.revealLook(gift)));
 }
 document.getElementById('go').onclick = () => play('hero-giddy', 'Giddy', 'assets/cards/heroes/giddy.webp');

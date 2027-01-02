@@ -26,6 +26,14 @@ function setup({ answers = [], reply } = {}) {
   return { gifts, calls, shown, applied };
 }
 
+test('a gift with no message shows the general thanks under the card (Madden, Jan 2: optional, with a default)', async () => {
+  const t = setup();
+  t.gifts.take({ gifts: [Object.assign({}, GIFT, { id: 'g0', message: '  ' })] });
+  await settle();
+  assert.equal(t.shown[0].body, 'Thanks for playing at Giddy\u2019s!');
+  const admin = fs.readFileSync(path.join(root, '../../admin/gifts.js'), 'utf8');
+  assert.match(admin, /THANKS = 'Thanks for playing at Giddy\\u2019s!'/, 'the admin sends the same words when asked');
+});
 test('a waiting gift opens with the card from the game\'s own files and the message; COLLECT adds it and shows the account again', async () => {
   const t = setup();
   assert.equal(t.gifts.take({ gifts: [GIFT] }), 1);
