@@ -1,0 +1,56 @@
+/* ================================================================
+   liquidity/seller/products.css
+   The seller product editor (pages/products.html). It is built on the Concierge request page's pieces (liquidity/concierge/
+   request.css: .cq, .card, .cq-field, .cq-photos, .cq-status, .cq-say), so both follow each brand's theme the same way.
+   Only what the editor adds is here: the store head, the product list with its move buttons, the show-in-store switch and the
+   quiet underlined links (Cancel, Remove). Every colour comes from the theme.
+   ================================================================ */
+
+.sp-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: end; }
+.sp-head .cq-field { min-width: 200px; }
+
+/* ---------- the product list ---------- */
+.sp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sp-item { display: flex; gap: 8px; align-items: stretch; }
+.sp-open { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: var(--radius-chip); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.sp-open:focus-visible, .sp-move button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sp-thumb { flex: none; width: 56px; height: 56px; border-radius: var(--radius-tag); object-fit: cover; background: var(--surface-strong); }
+.sp-nopic { display: grid; place-items: center; font-size: 11px; color: var(--ink-muted); text-align: center; }
+.sp-words { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.sp-words strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-words .muted { font-size: 14px; }
+.sp-move { display: grid; gap: 6px; }
+.sp-move button { width: 44px; min-height: 0; flex: 1; border: 1px solid var(--line); border-radius: var(--radius-tag);
+  background: var(--surface); color: var(--ink); font: 700 18px/1 var(--font); cursor: pointer; }
+.sp-move button:disabled { opacity: .35; cursor: default; }
+.sp-removed summary { cursor: pointer; color: var(--ink-soft); font-weight: 600; padding: 6px 0; }
+.sp-removed .sp-list { margin-top: 8px; opacity: .8; }
+
+/* ---------- editing ---------- */
+.sp-cover { position: absolute; left: 6px; bottom: 6px; padding: 3px 8px; border-radius: var(--radius-tag); background: rgba(0, 0, 0, .62);
+  color: #fff; font: 600 12px/1.2 var(--font); }
+.cq-photo .sp-first { top: auto; bottom: 6px; }
+.sp-switch { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-chip);
+  background: var(--surface); cursor: pointer; }
+.sp-switch input { appearance: none; flex: none; width: 46px; height: 28px; margin: 0; border-radius: 14px; background: var(--line);
+  position: relative; cursor: pointer; transition: background 200ms ease; }
+.sp-switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; transition: transform 200ms ease; }
+.sp-switch input:checked { background: var(--brand); }
+.sp-switch input:checked::after { transform: translateX(18px); }
+.sp-switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sp-switch span { display: grid; gap: 2px; }
+.sp-switch small { color: var(--ink-muted); font-size: 13px; }
+.sp-link { border: 0; background: none; padding: 8px 4px; color: var(--ink-soft); font: 600 15px/1.2 var(--font); text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer; }
+.sp-link.sp-danger { color: #e06666; margin-left: auto; }
+.sp-link:disabled { opacity: .5; cursor: default; }
+
+/* ---------- on the page ---------- */
+.section-head + #products { margin-top: 20px; }
+#products + .note { margin-top: 18px; text-align: center; }
+
+/* ================================================================
+   End of liquidity/seller/products.css
+   ================================================================ */

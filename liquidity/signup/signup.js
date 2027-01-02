@@ -142,7 +142,7 @@
             throw { message: e.message + (e.field === 'address' || e.field === 'displayName' || e.field === 'contactEmail' ? ' (Business step)' : e.field === 'registration' || e.field === 'tax' ? ' (Numbers step)' : '') };
           });
         } },
-      { name: 'Done', done: true, ey: 'All set', h: demo ? 'Your test store is set up' : 'Your store is set up', p: 'Adding products and selling are coming soon. We\u2019ll email you when your store can open.', last: 'Finish',
+      { name: 'Done', done: true, ey: 'All set', h: demo ? 'Your test store is set up' : 'Your store is set up', p: 'You can add your products now. Selling opens soon, and we\u2019ll email you when your store can take orders.', last: 'Finish',
         body: function () {
           var m = merchant || {}, s = (m.stores || [])[0] || {};
           return ui.sum([['Store', m.displayName], ['Address', 'commerce.ofidcrypt.com/' + (s.address || '')], ['Store email', m.contactEmail || v('semail')], ['Type', (options.businessTypes.filter(function (t) { return t.id === m.businessType; })[0] || {}).name], ['Business number', m.numbers && m.numbers.registration], ['Plan', planText(m)]]);
@@ -198,10 +198,11 @@
     concierge: { title: 'Sell with Concierge', steps: conciergeSteps, done: function () { root.location.assign('/pages/concierge-request'); } },
     remove: { title: 'Delete account', steps: deleteSteps, done: function () { S.toast('Account deleted'); } },
   };
+  var PRODUCTS = '/pages/products';   // the seller product editor (liquidity/seller/products.js, selling step 2)
   function open(id) {
     if (!options) { S.toast('One moment…'); load().then(function () { if (options) open(id); else S.toast('Setup isn’t reachable right now. Try again in a moment.'); }); return; }
     var f = FLOWS[id];
-    if (id === 'business' && merchant) { S.toast('Your store is set up. The store builder is coming soon.'); return; }
+    if (id === 'business' && merchant) { root.location.assign(PRODUCTS); return; }   // set up already: on to its products
     var steps = f.steps();
     if (!A.signedIn()) { if (id === 'remove') return; steps.unshift(SIGN_IN); }
     S.open({ title: f.title, steps: steps, values: V, demo: demo, onDone: f.done });
@@ -261,6 +262,7 @@
       ['Player name', wait || player.name || (player.read || !engine() ? 'Not set' : 'Not reachable')],
       ['Store', wait || (merchant ? merchant.displayName + (merchant.isTest ? ' (test)' : ' (opens soon)') : 'None yet')],
       ['Concierge', wait || (seller ? 'Ready to send items' : 'Not set up')]]) +
+      (merchant ? '<div class="btn-row"><a class="btn btn-primary" href="' + PRODUCTS + '">Your products</a></div>' : '') +
       '<div class="btn-row"><button class="btn" type="button" data-go="profile">Change player name</button></div>' +
       '<div class="btn-row"><button class="btn" type="button" id="signupOut">Sign out</button><button class="btn" type="button" id="signupOutAll">Sign out everywhere</button></div>' +
       '<div class="btn-row"><button class="btn" type="button" id="signupDelete" data-go="remove">Delete account</button></div>';

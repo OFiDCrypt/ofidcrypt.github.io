@@ -25,6 +25,8 @@ test('only the list, a grant and its end pass', () => {
   assert.equal(fn.routeFor('GET', [], '?show=closed'), '/v1/commerce/staff/stores?show=closed');
   assert.equal(fn.routeFor('POST', [ID, 'grant']), `/v1/commerce/staff/stores/${ID}/grant`);
   assert.equal(fn.routeFor('POST', [ID, 'grant', 'end']), `/v1/commerce/staff/stores/${ID}/grant/end`);
+  assert.equal(fn.routeFor('GET', ['st-0a1b2c3d4e5f', 'products']), '/v1/commerce/staff/stores/st-0a1b2c3d4e5f/products');
+  assert.equal(fn.routeFor('GET', ['giddys', 'products']), '/v1/commerce/staff/stores/giddys/products');
   const refused = [
     ['GET', [], '?show=everything'],
     ['GET', [ID]],
@@ -35,6 +37,10 @@ test('only the list, a grant and its end pass', () => {
     ['POST', [ID, 'grant', 'end', 'x']],
     ['DELETE', [ID, 'grant']],
     ['PUT', [ID, 'grant']],
+    ['POST', ['giddys', 'products']],
+    ['GET', ['Giddys', 'products']],
+    ['GET', ['giddys', 'products', 'x']],
+    ['GET', ['../x', 'products']],
   ];
   for (const [m, p, q] of refused) assert.equal(fn.routeFor(m, p, q), null, `${m} ${p.join('/')}${q || ''}`);
 });
