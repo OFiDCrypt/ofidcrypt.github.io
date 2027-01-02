@@ -252,7 +252,7 @@
 
     /** The page's header lines: { series, page, hint } (one shape for every page, Madden Dec 29). Emote and boost pages: GB.EmotePage.header. */
     header(pg, have) {
-      if ((pg.emote || pg.boosts) && GB.EmotePage && GB.EmotePage.header) return GB.EmotePage.header(pg, { have, hint: cardsHint() });
+      if ((pg.emote || pg.boosts || pg.looksSeries) && GB.EmotePage && GB.EmotePage.header) return GB.EmotePage.header(pg, { have, hint: cardsHint() });
       const n = pg.kinds.length, hold = pg.wallet && pg.kinds.some(k => this.returnable(k));
       return { series: `${pg.name}  \u00b7  ${have} / ${n} collected`, page: `Page ${pg.part || 1} of ${pg.parts || 1}`,
         hint: pg.wallet ? (hold ? HINTS.originalsHold : HINTS.originals) : cardsHint() };
