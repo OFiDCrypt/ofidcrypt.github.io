@@ -35,10 +35,22 @@
   }
 
   // ---------- the posts: list cards, sidebar and phone menu ----------
+  // The sidebar and phone menu show the picked brand's newest posts (and the one being read) and hold the rest behind
+  // Show more, which adds more each tap, like the Read list in the Shop app's panel (Madden, Jan 1, 2027: "rather than list
+  // them all"), so the phone menu fits without scrolling.
+  const SHOWN = 6, STEP = 10;
+  let limit = SHOWN;
   function posts(b) {
     doc.querySelectorAll(".post-grid .post-card").forEach((c) => { c.hidden = !hasBrand(c, b); });
     doc.querySelectorAll(".side, #menu").forEach((nav) => {
-      nav.querySelectorAll("a[data-year]").forEach((a) => { a.hidden = !hasBrand(a, b) && a.getAttribute("aria-current") !== "page"; });
+      let n = 0;
+      nav.querySelectorAll("a[data-year]").forEach((a) => {
+        const here = a.getAttribute("aria-current") === "page";
+        if (hasBrand(a, b) && !here) n++;
+        a.hidden = !here && (!hasBrand(a, b) || n > limit);
+      });
+      const more = nav.querySelector("[data-more]");
+      if (more) more.hidden = n <= limit;
       nav.querySelectorAll(".side-group[data-year]").forEach((h) => { h.hidden = !nav.querySelector(`a[data-year="${h.dataset.year}"]:not([hidden])`); });
       nav.querySelectorAll("a[data-year], a[data-all]").forEach((a) => a.setAttribute("href", carry(a.getAttribute("href"), b)));
     });
@@ -82,6 +94,7 @@
   function set(b, fromUser) {
     if (!valid(b)) b = "all";
     if (!chips && fromUser) { root.location.href = carry("./", b); return; }   // a post page: open the list on that pick
+    if (b !== current) limit = SHOWN;   // a new pick starts short again
     current = b;
     if (chips) chips.hidden = false;
     posts(b);
@@ -106,5 +119,6 @@
     e.preventDefault();
     set(a.dataset.brand, true);
   });
-  if (current) set(current, false);   // a pick from the address or the door; otherwise the page stays as built
+  doc.addEventListener("click", (e) => { if (e.target.closest("[data-more]")) { limit += STEP; posts(current || "all"); } });
+  if (current) set(current, false); else posts("all");   // a pick from the address or the door; otherwise every brand, newest first
 })(window);

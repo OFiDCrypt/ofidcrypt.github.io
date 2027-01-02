@@ -59,9 +59,15 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
 
     // Swipe the menu up to close it. It follows the finger and fades as it goes; let go past a quarter of its height, or with a
     // quick flick, and it carries on up behind the header and closes; otherwise it settles back down.
+    // A menu taller than the screen scrolls instead (a long docs or blog list): the swipe is off there, and the finger scrolls
+    // it, because a scroll read as a swipe faded the menu until the page showed through it (Madden, Jan 1, 2027, iPhone).
+    const scrolls = () => sheet.scrollHeight > sheet.clientHeight + 1;
+    const fit = () => sheet.classList.toggle("can-scroll", scrolls());
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(sheet);
+    sheet.addEventListener("toggle", fit, true);   // a docs group folding open or shut
     let drag = null;
     sheet.addEventListener("pointerdown", (e) => {
-      if (!isOpen() || (e.pointerType === "mouse" && e.button !== 0)) return;
+      if (!isOpen() || scrolls() || (e.pointerType === "mouse" && e.button !== 0)) return;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dy: 0, on: false, t: e.timeStamp, last: e.clientY, lastT: e.timeStamp, v: 0 };
     });
     sheet.addEventListener("pointermove", (e) => {

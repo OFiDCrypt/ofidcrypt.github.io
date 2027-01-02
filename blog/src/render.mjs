@@ -221,6 +221,7 @@ function sidebar(list, current) {
       `<p class="side-group" data-year="${y}">${y}</p>`,
       ...items.map((p) => `<a href="${esc(p.slug)}" data-brands="${brandsOf(p.meta).join(' ')}" data-year="${y}"${p.slug === current ? ' aria-current="page"' : ''}>${esc(p.meta.title)}</a>`),
     ]),
+    '<button type="button" class="side-more" data-more hidden>Show more</button>',   // liquidity/blog-brands.js shows it when posts are held back
   ];
 }
 
@@ -321,8 +322,8 @@ ${main}
   ${appBar('blog')}
   <script src="/liquidity/blog-brands.js?v=${ASSETS_V}" defer></script>
   <script src="/liquidity/blog-bell.js?v=${ASSETS_V}" defer></script>
-  <script src="/liquidity/core.js" defer></script>
-  <script src="/liquidity/docs.js" defer></script>
+  <script src="/liquidity/core.js?v=${ASSETS_V}" defer></script>
+  <script src="/liquidity/docs.js?v=${ASSETS_V}" defer></script>
   <script src="/liquidity/share.js?v=${ASSETS_V}" defer></script>
 </body>
 </html>

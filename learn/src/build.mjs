@@ -33,7 +33,7 @@ const nav = JSON.parse(readFileSync(join(HERE, 'nav.json'), 'utf8'));
 // esc, slug, makeHref and inline live in markdown.mjs (no Node there, so the blog editor can use them too).
 import { SITE, esc, slug, makeHref, inline } from './markdown.mjs';
 import { appBar } from './appbar.mjs';
-import { sharedStyles } from './assets.mjs';
+import { ASSETS_V, sharedStyles } from './assets.mjs';
 import { footerHtml } from '../../brands/ofidcrypt/footer.mjs';
 export { slug, inline };
 
@@ -181,11 +181,12 @@ const order = nav.groups.flatMap((g) => g.pages.map((p) => ({ ...p, group: g.tit
 const mainSites = () => ['<p class="side-group">Main sites</p>', '<a href="https://www.ofidcrypt.com/">OFiDCrypt home</a>', '<a href="https://giddys.ca/">Giddy\'s home</a>', '<a href="https://blog.ofidcrypt.com/">OFiDCrypt Blog</a>'];
 
 // The docs pages for the sidebar and the phone menu, grouped as in nav.json, one line each.
+// Each group folds under its title, so the phone menu and the left bar fit without scrolling (Madden, Jan 1, 2027). The group
+// holding the page being read is open; on the docs home, the first group is.
 function sidebar(current, prefix) {
-  return nav.groups.flatMap((g) => [
-    `<p class="side-group">${esc(g.title)}</p>`,
-    ...g.pages.map((p) => `<a href="${esc(prefix + p.path)}"${p.path === current ? ' aria-current="page"' : ''}>${esc(p.label)}</a>`),
-  ]);
+  const mine = nav.groups.findIndex((g) => g.pages.some((p) => p.path === current));
+  return nav.groups.map((g, i) => `<details class="side-fold"${i === (mine < 0 ? 0 : mine) ? ' open' : ''}><summary class="side-group">${esc(g.title)}</summary>${
+    g.pages.map((p) => `<a href="${esc(prefix + p.path)}"${p.path === current ? ' aria-current="page"' : ''}>${esc(p.label)}</a>`).join('')}</details>`);
 }
 
 function template(page, html, toc, { prefix, url, prevNext }) {
@@ -264,8 +265,8 @@ ${html}
   </div>
   ${footerHtml('ofidcrypt', { note: 'Nothing in these docs is financial advice.' })}
   ${appBar('docs', page.path.startsWith('giddys/') ? 'giddys' : 'ofidcrypt')}
-  <script src="/liquidity/core.js" defer></script>
-  <script src="/liquidity/docs.js" defer></script>
+  <script src="/liquidity/core.js?v=${ASSETS_V}" defer></script>
+  <script src="/liquidity/docs.js?v=${ASSETS_V}" defer></script>
 </body>
 </html>
 `;
