@@ -29,11 +29,15 @@
  *   - The points engine is told too: engine calls carry X-Edition: family (src/engineHost.js), so it leaves wallets, NFT cards and
  *     crypto items out on its side (points-engine src/editions.js).
  *   - MY EMAIL SIGN-IN in DELETE SOME DATA (every version) asks for a fresh code, then deletes the email from the sign-in service too.
+ *   - Names: nobody types a name (Madden, Jan 2 2027, "Yes do it that way": typed names from kids on leaderboards are a Families policy
+ *     risk). Giddy picks one from two kid-safe word lists (NAME_WORDS below, giddyName()), with ANOTHER NAME to pick again and no way to
+ *     change it once kept. src/engineHost.js asks GB.Family.on() wherever it would ask for a name.
  *
  *   GB.Family.on()          true in the family version
  *   GB.Family.turnOn()      the store apps' build calls this once, before src/main.js runs (mobile/native/family-build.js)
  *   GB.Family.strip(me)     the engine's /v1/me answer with the wallet and NFT parts taken out (a copy; the original is not changed)
- *   GB.Family.WORDS         the family version's own words (safety lines)
+ *   GB.Family.WORDS         the family version's own words (safety lines, the name Giddy picks)
+ *   GB.Family.giddyName(r)  a name from NAME_WORDS ("Bouncy Otter"); r: a random number from 0 to 1 (Math.random when left out)
  *   GB.Family.CHAT_PLACE    'blinko-family'
  */
 (function (GB) {
@@ -50,7 +54,25 @@
     reportAsk: { title: 'Report this answer?', body: 'If Giddy said something wrong or not nice, tell us. We read every report to make Giddy better.', ok: 'REPORT', cancel: 'NOT NOW' },   // only when a host passes ChatScreen a confirm
     // under the first card swap window
     swapSafety: 'Only swap with people you know in real life, like friends or family.',
+    // the name Giddy picks (src/engineHost.js giddyPicks())
+    giddyPicked: name => ({ title: 'Giddy picked your name', body: `Other players see you as ${name}. Keep it, or ask Giddy for another one.`, ok: 'KEEP IT', cancel: 'LATER', alt: { lead: 'NOT QUITE RIGHT?', link: 'ANOTHER NAME' } }),
+    pickName: 'LET GIDDY PICK MY NAME',
   });
+
+  // Two short lists of friendly words, so every name is kind, reads well and fits the engine's 20 letters ("Sparkly Hedgehog" is the longest).
+  const NAME_WORDS = Object.freeze({
+    first: ['Bouncy', 'Sunny', 'Zippy', 'Jolly', 'Lucky', 'Brave', 'Happy', 'Speedy', 'Cosmic', 'Sparkly', 'Dizzy', 'Snappy',
+      'Rocket', 'Fuzzy', 'Giggly', 'Mighty', 'Breezy', 'Chirpy', 'Bubbly', 'Starry', 'Nifty', 'Peppy', 'Swift', 'Comet'],
+    second: ['Otter', 'Panda', 'Koala', 'Puffin', 'Tiger', 'Bunny', 'Fox', 'Owl', 'Penguin', 'Turtle', 'Hedgehog', 'Dolphin',
+      'Llama', 'Beaver', 'Moose', 'Raccoon', 'Kitten', 'Puppy', 'Gecko', 'Seal', 'Sheep', 'Walrus', 'Lemur', 'Badger'],
+  });
+
+  /** A name Giddy picks: one word from each list. r (0 to 1) picks both, so a test can ask for a known name. */
+  function giddyName(r) {
+    const x = typeof r === 'number' ? r : Math.random(), a = NAME_WORDS.first, b = NAME_WORDS.second;
+    const i = Math.floor(x * a.length * b.length) % (a.length * b.length);
+    return `${a[Math.floor(i / b.length)]} ${b[i % b.length]}`;
+  }
 
   let on = false;
 
@@ -74,5 +96,5 @@
     if (GB.sharedImages) GB.sharedImages = Object.freeze(Object.assign({}, GB.sharedImages, COINS));
   }
 
-  GB.Family = { on: () => on, turnOn, strip, WORDS, CHAT_PLACE, _reset: () => { on = false; } };
+  GB.Family = { on: () => on, turnOn, strip, giddyName, WORDS, NAME_WORDS, CHAT_PLACE, _reset: () => { on = false; } };
 })(globalThis.GBlinko = globalThis.GBlinko || {});

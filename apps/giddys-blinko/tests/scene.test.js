@@ -1489,12 +1489,12 @@ test('Account drawer: the leaderboard switch comes first and shows ON or OFF; a 
     return { labels: chips.map(c => c.firstLabel), chips, scene, asked };
   };
   const off = run(false);
-  // CHANGE MY NAME is the pencil beside the name now (Madden, Jan 2); the switch leads the buttons inside ACCOUNT AND LINKS
-  assert.deepEqual(off.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'SHOW ME ON LEADERBOARDS: OFF', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
-  off.scene.account.accountAction('leaderboards-toggle', off.chips[1]);
+  // no pencil (Madden, Jan 2): CHANGE MY NAME (it opens the OFiD account page), then the switch, inside ACCOUNT AND LINKS
+  assert.deepEqual(off.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'CHANGE MY NAME', 'SHOW ME ON LEADERBOARDS: OFF', 'LINK ANOTHER APP']);
+  off.scene.account.accountAction('leaderboards-toggle', off.chips[2]);
   assert.deepEqual(off.asked, ['leaderboards-toggle']);
   const on = run(true);
-  assert.deepEqual(on.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'SHOW ME ON LEADERBOARDS: ON', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
+  assert.deepEqual(on.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'CHANGE MY NAME', 'SHOW ME ON LEADERBOARDS: ON', 'LINK ANOTHER APP']);
 });
 
 test('Theme store: a locked tile shows the points it costs when the host passes prices, and an owned one shows nothing', () => {
@@ -2233,13 +2233,13 @@ test('Account drawer (build 89): a Guest player picks a name first, SAVE YOUR PR
     return { labels: chips.map(c => c.firstLabel), chips, scene, asked };
   };
   const guestPlayer = draw({ profile: { id: 'p1', name: 'Guest', guest: true, level: 1, points: 0, canLink: true, canDelete: true, canShare: true, canSave: true } });
-  // PICK A PLAYER NAME is the pencil beside the name (Madden, Jan 2); SAVE YOUR PROGRESS leads the buttons inside ACCOUNT AND LINKS
-  assert.deepEqual(guestPlayer.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'SAVE YOUR PROGRESS', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
+  // no pencil on the card (Madden, Jan 2): SAVE YOUR PROGRESS, then PICK A PLAYER NAME, lead the buttons inside ACCOUNT AND LINKS
+  assert.deepEqual(guestPlayer.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'SAVE YOUR PROGRESS', 'PICK A PLAYER NAME', 'LINK ANOTHER APP']);
   guestPlayer.scene.account.accountAction('save-progress', guestPlayer.chips[1]);
   guestPlayer.scene.account.accountAction('pick-name', guestPlayer.chips[0]);
   assert.deepEqual(guestPlayer.asked, ['save-progress', 'pick-name']);
   const named = draw({ profile: { id: 'p1', name: 'Pat', level: 1, points: 0, canLink: true, canDelete: true, canShare: true, onLeaderboards: false } });
-  assert.deepEqual(named.labels.slice(0, 3), ['ACCOUNT AND LINKS', 'SHOW ME ON LEADERBOARDS: OFF', 'LINK ANOTHER APP'], 'named: the switch first inside; the name is the pencil');
+  assert.deepEqual(named.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'CHANGE MY NAME', 'SHOW ME ON LEADERBOARDS: OFF', 'LINK ANOTHER APP'], 'named: CHANGE MY NAME opens the account page');
   const phone = draw({ clearPhone: true });
   assert.ok(phone.labels.includes('CLEAR THIS PHONE'));
   phone.scene.account.accountAction('clear-phone', phone.chips[phone.labels.indexOf('CLEAR THIS PHONE')]);
