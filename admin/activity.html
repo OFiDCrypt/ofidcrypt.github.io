@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Activity log • Admin</title>
+  <!-- admin.giddys.ca/activity (staff roles step 3, Madden Jan 2, 2027: "Build step 3"): every change made on the admin pages and
+       every refused attempt, newest first. Kept in the account service (Railway Postgres); nothing in it can be changed or deleted. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/admin-icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/admin-apple-touch-icon.png">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
+  <link rel="stylesheet" href="/admin/admin-nav.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/assets/icons/admin-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main"></nav>   <!-- filled by admin/admin-nav.js: areas, menu and lower nav -->
+    </div>
+  </header>
+  <script src="/admin/admin-nav.js"></script>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Activity log</p>
+      <h1>Activity log</h1>
+      <p>Every change made on these pages, and every attempt a role didn't allow, newest first. Nothing here can be changed or deleted. Each page keeps its own detail too, such as the order a refund was for.</p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <section class="admin-card">
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>When</th><th>Who</th><th>What</th><th>Where</th><th>Result</th></tr></thead>
+          <tbody id="rows"><tr><td class="admin-empty" colspan="5">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <p><button class="btn" type="button" id="more" hidden>Show older</button> <button class="btn" type="button" id="export" hidden>Download what's shown</button></p>
+    </section>
+  </main>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/staff-words.js"></script>
+  <script src="/admin/activity.js"></script>
+</body>
+</html>

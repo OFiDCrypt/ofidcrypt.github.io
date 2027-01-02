@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Team and roles • Admin</title>
+  <!-- admin.giddys.ca/team (staff roles step 3, Madden Jan 2, 2027: "Build step 3"): who besides the owner can use the admin pages,
+       their role and which admin it covers. Kept in the account service (Railway Postgres); every change is in the activity log. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/admin-icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/admin-apple-touch-icon.png">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
+  <link rel="stylesheet" href="/admin/admin-nav.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/assets/icons/admin-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main"></nav>   <!-- filled by admin/admin-nav.js: areas, menu and lower nav -->
+    </div>
+  </header>
+  <script src="/admin/admin-nav.js"></script>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Team and roles</p>
+      <h1>Team and roles</h1>
+      <p>Who can use these pages besides you, the role each one has and which admin it covers. Every server checks the role before it does anything, and every change shows in the <a href="/activity">activity log</a>.</p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <section class="admin-card" id="ownersCard" hidden>
+      <h2>Before you add anyone</h2>
+      <p class="admin-sub" id="ownersNote"></p>
+    </section>
+
+    <section class="admin-card">
+      <h2>Staff</h2>
+      <p class="admin-sub">Staff sign in with their own email. Adding someone here gives them a role; they can only sign in once their email is also allowed in Cloudflare Access.</p>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Admin</th><th>Last signed in</th><th></th></tr></thead>
+          <tbody id="rows"><tr><td class="admin-empty" colspan="6">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="admin-card" id="addCard">
+      <h2>Add someone</h2>
+      <form id="add" class="admin-grid2">
+        <label class="admin-field"><span class="admin-label">Name</span><input id="addName" class="admin-input" maxlength="60" required autocomplete="off"></label>
+        <label class="admin-field"><span class="admin-label">Email they sign in with</span><input id="addEmail" class="admin-input" type="email" maxlength="200" required autocomplete="off" spellcheck="false"></label>
+        <label class="admin-field"><span class="admin-label">Role</span><select id="addRole" class="admin-input"></select></label>
+        <label class="admin-field"><span class="admin-label">Admin</span><select id="addScope" class="admin-input"></select></label>
+        <div><button class="btn btn-primary" type="submit" id="addBtn">Add to the team</button></div>
+      </form>
+    </section>
+
+    <section class="admin-card">
+      <h2>What each role can do</h2>
+      <div id="roleList"></div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead id="permHead"></thead>
+          <tbody id="permRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Save this change?</h3>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/staff-words.js"></script>
+  <script src="/admin/team.js"></script>
+</body>
+</html>

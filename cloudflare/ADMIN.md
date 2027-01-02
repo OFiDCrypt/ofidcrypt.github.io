@@ -25,14 +25,17 @@ To add a new admin or config page, put it in `admin/`, add it to the copy list i
 
 Every admin page, the two test pages too, has the same three icon lines: `assets/icons/admin-favicon.ico`, `admin-icon-192.png` and `admin-apple-touch-icon.png`, made from Madden's admin panel logo (project files `brand-logos/admin-panel-logo-*`). The header logo is `assets/icons/admin-logo.webp`. Tests: `node --test cloudflare/admin-nav.test.mjs` (icons, load order, every page listed once).
 
-## Staff roles (Jan 2, 2027; built on side branches, not live)
+## Staff roles (Jan 2, 2027; step 2 live, Team and Activity pages on a side branch)
 
 Roles, staff and one activity log live in the account service (points-engine repo, `account-service/src/staff`, Railway Postgres).
 Owners come from `PANEL_OWNER_EMAILS`; while it is empty every sign-in Access lets through is the owner, which is how the site works
 today. Each server checks the role itself: the points engine (`src/panelPerms.js`), the swap server (`adminPerms.js`) and, for what
 this site does itself, `withRole()` in `cloudflare/functions-lib/admin-api.js` (blog publishing, cash links, status).
-`/admin/api/me` says who is signed in and what their role covers. The second lock below (`ADMIN_EMAILS`) still lets only the owner
-in: letting staff through it is a later step. Tests: `node --test cloudflare/admin-roles.test.mjs`.
+`/admin/api/me` says who is signed in and what their role covers. The Team and roles page (`admin/team.html`, function
+`functions/admin/api/team`) lists, adds, changes and removes staff; the Activity log page (`admin/activity.html`, function
+`functions/admin/api/activity`) reads the log. Both pass the sign-in on to the account service, which checks the role itself; plain
+words for roles and permissions are in `admin/staff-words.js`. The second lock below (`ADMIN_EMAILS`) still lets only the owner
+in: letting staff through it is a later step. Tests: `node --test cloudflare/admin-roles.test.mjs cloudflare/admin-team.test.mjs`.
 
 | Pages setting | What |
 | --- | --- |
