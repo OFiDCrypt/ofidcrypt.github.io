@@ -95,17 +95,19 @@ button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow
 .sum span { color: var(--ink-soft); }
 .sum b { font-variant-numeric: tabular-nums; text-align: right; }
 
-/* Bottom sheets: open and close mirror each other; page scroll locks while one is open */
-.scrim { position: fixed; inset: 0; z-index: 30; background: rgba(5, 2, 12, 0.6); opacity: 0; visibility: hidden; transition: opacity 280ms ease, visibility 0s linear 280ms; }
-.scrim.is-open { opacity: 1; visibility: visible; transition: opacity 280ms ease, visibility 0s; }
+/* Bottom sheets: open and close mirror each other; page scroll locks while one is open. The sheets, the shade and the cart bar
+   take the one shared slide (liquidity/tabs.css --drawer-ms, --drawer-in, --drawer-out), as the wallet's sheets do, so the shop
+   moves at the wallet's pace (Madden, Jan 2: the shop's slid "slightly faster than the wallet"). */
+.scrim { position: fixed; inset: 0; z-index: 30; background: rgba(5, 2, 12, 0.6); opacity: 0; visibility: hidden; transition: opacity var(--drawer-ms) ease, visibility 0s linear var(--drawer-ms); }
+.scrim.is-open { opacity: 1; visibility: visible; transition: opacity var(--drawer-ms) ease, visibility 0s; }
 .bsheet {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain;
   width: min(560px, 100%); margin-inline: auto; padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
   background: var(--surface-strong); border: 1px solid var(--line); border-bottom: 0; border-radius: 24px 24px 0 0;
   transform: translateY(104%); visibility: hidden;
-  transition: transform 300ms cubic-bezier(.2,.8,.2,1), visibility 0s linear 300ms;
+  transition: transform var(--drawer-ms) var(--drawer-out), visibility 0s linear var(--drawer-ms);
 }
-.bsheet.is-open { transform: none; visibility: visible; transition: transform 300ms cubic-bezier(.2,.8,.2,1), visibility 0s; }
+.bsheet.is-open { transform: none; visibility: visible; transition: transform var(--drawer-ms) var(--drawer-in), visibility 0s; }
 .bsheet, .bsheet > .in { display: grid; gap: 14px; align-content: start; }
 .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); justify-self: center; }
 .bsheet h2 { font-size: 22px; }
@@ -198,9 +200,9 @@ button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow
    into the button (Madden, Dec 28: "Change the checkout floating bubble to a fixed button same style as play button on
    blinko, keeping the cart quantity indicator"; Dec 29: the same on the website and the app). It slides up from behind the
    lower nav and back down the same way. Phones only, like the Play bar: wider screens keep the header's Cart button. */
-.cart-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 16; transform: translateY(calc(100% + 58px + env(safe-area-inset-bottom))); visibility: hidden; transition: transform 260ms ease, visibility 0s linear 260ms; }
+.cart-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 16; transform: translateY(calc(100% + 58px + env(safe-area-inset-bottom))); visibility: hidden; transition: transform var(--drawer-ms) var(--drawer-out), visibility 0s linear var(--drawer-ms); }
 body:has(> .tabs) .cart-bar { bottom: calc(58px + env(safe-area-inset-bottom)); padding-bottom: 14px; }   /* 2 px under the nav's top edge (the nav is 60 px), so no line of the page shows between; the Demo mode tab sits on top of the bar (demo-tab.js, Madden, Dec 29), not under it */
-.cart-bar.is-on { transform: none; visibility: visible; transition: transform 260ms ease, visibility 0s; }
+.cart-bar.is-on { transform: none; visibility: visible; transition: transform var(--drawer-ms) var(--drawer-in), visibility 0s; }
 .cart-bar .btn { gap: 10px; }
 .cart-bar .count { background: #fff; color: var(--bg); }
 body:has(> .cart-bar.is-on) > footer { margin-bottom: 78px; }   /* the page's end stays clear of the bar */
