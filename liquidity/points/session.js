@@ -34,8 +34,15 @@
     return (sessions[app] = create(opts, app));
   }
 
-  // The engine refused because too many sign-ins came from this network (HTTP 429): said as that, not as a lost connection
+  // The engine's limits (HTTP 429), each said as what it is, not as a lost connection: the network's sign-in limit on a sign-in,
+  // the player's per-minute limit on anything else (Jan 2: Share my rank said "sign-ins" when only taps had come too fast)
   var TOO_MANY = 'Too many sign-ins from this network. Try again in a few minutes.';
+  var BUSY = 'Lots of taps just now. Try again in a few seconds.';
+  var SIGN_IN_PATH = /^\/v1\/(auth\/|players$|link\/redeem$)/;
+  // One answer for the same read asked again within this long (in flight or just answered): the side panel, Settings and the
+  // Points tab each ask for the player, the wheel and the lists as they open, so a few taps no longer add up to the engine's
+  // per-player limit (Jan 2: nine reads per open, twice over for /v1/me and /v1/wheel). Any change clears it.
+  var SHARE_MS = 4000;
 
   function create(opts, app) {
     var base = String(opts.engine).replace(/\/+$/, '');
@@ -43,6 +50,7 @@
     var device = /^[A-Za-z0-9 .()'-]{1,32}$/.test(String(opts.device || '')) ? String(opts.device) : '';
     var KEY = 'lq:' + app + ':account', CACHE = 'lq:' + app + ':me';
     var store = null, access = null, me = null, listeners = [];
+    var reads = {};   // method + path (+ token for the panel's reads) -> { at, answer: Promise }, see SHARE_MS
 
     var ready = Promise.resolve(opts.storage || webStore()).then(function (s) {
       store = s;
@@ -83,7 +91,7 @@
       if (root.LiquidityAccount) root.LiquidityAccount.set(p && !p.guest && p.name ? { name: p.name, picture: p.avatarUrl || p.picture || '' } : null);
     }
     function forget() {
-      access = null; save(null);
+      access = null; save(null); changed();
       return setMe(null);
     }
 
@@ -122,14 +130,31 @@
           return res.text().then(function (t) { var b = null; try { b = t ? JSON.parse(t) : null; } catch (e) { b = null; } return { status: res.status, body: b }; });
         });
     }
+    // ---------- shared reads ----------
+    // A GET asked again within SHARE_MS gets the same answer; a failed one is not kept. Any change (POST, PATCH, DELETE) clears all.
+    function shared(key, ask) {
+      var now = Date.now(), hit = reads[key];
+      if (hit && now - hit.at < SHARE_MS) return hit.answer;
+      var answer = ask();
+      reads[key] = { at: now, answer: answer };
+      answer.then(null, function () { if (reads[key] && reads[key].answer === answer) delete reads[key]; });
+      return answer;
+    }
+    function changed() { reads = {}; }
+
     // An engine call as this player. Rejects with the engine's error; a 401 once gets a fresh token; 410 forgets the account here.
     function request(method, path, body, retried) {
+      if (method === 'GET' && !retried) return shared('GET ' + path, function () { return ask(method, path, body, false); });
+      changed();
+      return ask(method, path, body, retried);
+    }
+    function ask(method, path, body, retried) {
       return ready.then(token).then(function (t) { return send(method, path, body, t); }).then(function (r) {
         var e = (r.body && r.body.error) || {};
         if (r.status >= 200 && r.status < 300) return r.body || {};
-        if (r.status === 401 && !retried && e.code === 'not_signed_in') { access = null; return request(method, path, body, true); }
+        if (r.status === 401 && !retried && e.code === 'not_signed_in') { access = null; return ask(method, path, body, true); }
         if (r.status === 410 && e.code === 'account_deleted') forget();
-        if (r.status === 429) throw { status: 429, code: e.code || 'rate_limited', message: TOO_MANY, body: r.body };
+        if (r.status === 429) throw { status: 429, code: e.code || 'rate_limited', message: SIGN_IN_PATH.test(path) ? TOO_MANY : BUSY, body: r.body };
         throw { status: r.status, code: e.code || 'http_' + r.status, message: e.message || 'Try again in a moment.', body: r.body };
       });
     }
@@ -162,9 +187,23 @@
           });
         }
         var sent = init && init.headers && init.headers.Authorization;
-        return root.fetch(url, init).then(function (res) {
-          if (res.status === 401 && access && sent === 'Bearer ' + access) access = null;
-          return res;
+        var go = function () {
+          return root.fetch(url, init).then(function (res) {
+            if (res.status === 401 && access && sent === 'Bearer ' + access) access = null;
+            return res;
+          });
+        };
+        if (m && m !== 'GET') { changed(); return go(); }
+        // The panel's reads share with this session's for SHARE_MS too: the kept answer is read once, and each caller gets its own copy
+        var key = 'PANEL ' + u + ' ' + (sent || '');
+        var kept = shared(key, function () {
+          return go().then(function (res) {
+            return res.text().then(function (t) { return { ok: res.ok, status: res.status, text: t, type: res.headers.get('Content-Type') || 'application/json' }; });
+          });
+        });
+        return kept.then(function (c) {
+          if (!c.ok && reads[key] && reads[key].answer === kept) delete reads[key];   // an error answers the callers already waiting, never a later one
+          return new root.Response(c.text, { status: c.status, headers: { 'Content-Type': c.type } });
         });
       },
       subscribe: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (x) { return x !== fn; }); }; },
