@@ -97,6 +97,7 @@ async function toPayment(p) {
   await p.click('#shipForm button[type="submit"]');
   await p.waitForSelector('[data-co="toReview"]');
   await p.waitForTimeout(700);
+  await p.locator('[data-co="toReview"]').scrollIntoViewIfNeeded();   // the buttons at the foot of the payment step
 }
 
 async function shoot(browser, width, height, name, address, act, { full = true } = {}) {
