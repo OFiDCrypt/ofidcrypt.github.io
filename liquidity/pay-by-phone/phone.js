@@ -53,7 +53,7 @@ function drawOrder(order) {
 function offerWallets() {
     const box = $('connect');
     box.replaceChildren(el('p', 'pbp-muted', 'Sign in to Giddy Key, or connect a wallet on this phone, to pay.'));
-    const add = (label, fn) => { const b = el('button', 'pbp-btn', label); b.type = 'button'; b.addEventListener('click', fn); box.append(b); };
+    const add = (label, fn) => { const b = el('button', 'btn btn-primary pbp-btn', label); b.type = 'button'; b.addEventListener('click', fn); box.append(b); };
     (ofidWallet.signInMethods || []).forEach((m) => add(m.label, () => ofidWallet.signIn(m.id).then(ready).catch((e) => say('Not signed in', e.message, true))));
     ofidWallet.listWallets().forEach((w) => add(`Connect ${w.name}`, () => ofidWallet.connect(w.name).then(ready).catch((e) => say('Not connected', e.message, true))));
     box.hidden = false;

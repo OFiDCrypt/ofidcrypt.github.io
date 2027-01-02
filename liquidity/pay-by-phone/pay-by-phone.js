@@ -98,7 +98,7 @@ export function openPayByPhone({ server, mode = 'live', methods = ['tokens'], ca
     const clock = el('p', 'pbp-clock');
     const other = el('button', 'pbp-other', 'Using another Solana wallet? Show a Solana Pay code');
     other.type = 'button';
-    const again = el('button', 'pbp-again', 'Make a new code');
+    const again = el('button', 'btn btn-primary pbp-again', 'Make a new code');
     again.type = 'button';
     const demo = el('p', 'pbp-demo', 'Demo checkout: testers\u2019 wallets only, with test tokens and test cards. No real money moves.');
     const privacy = el('p', 'pbp-note', 'The code holds a one-time payment link for this order only, and it runs out in 10 minutes.');
