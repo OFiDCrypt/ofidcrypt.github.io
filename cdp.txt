@@ -1,0 +1,13 @@
+page https://localhost/shop.html
+cdp settings {"button":"Fingerprint or face: Off","disabled":false,"note":"On: your phone asks for your fingerprint, face or PIN before you send, swap or pay, and when you open the wallet after 5 minutes away. Nothing leaves your phone.","label":"Security"}
+cdp state {"url":"/shop.html","on":false,"locked":false,"button":"Fingerprint or face: Off"}
+cdp tap "Fingerprint or face: Off"
+cdp state {"url":"/shop.html","on":true,"locked":false,"button":"Fingerprint or face: On"}
+cdp close true
+cdp send asked
+cdp state {"url":"/shop.html","on":true,"locked":false,"button":"Fingerprint or face: On"}
+cdp away "to wallet"
+cdp state {"url":"/wallet.html","on":true,"locked":true}
+cdp state {"url":"/shop.html","on":true,"locked":false}
+cdp away "to wallet"
+cdp state {"url":"/wallet.html","on":true,"locked":false}
