@@ -40,7 +40,7 @@
  *     copied, and the countdown updates without redrawing it.
  *   - Linked apps lists every way into the account, this app first, then by app, newest use first, each with where it is used
  *     (device word, site, inside another app) and when; Unlink (not for the app you are using); Remove unused links (POST /v1/me/apps/tidy).
- *   - "Enter a code from <app>" (under each Link <app>; linkApps[].joinCode: false hides it) takes the 8-character join code that
+ *   - "Link with a code from another app" (under each Link <app>; linkApps[].codeText sets other words; linkApps[].joinCode: false hides it) takes the 8-character join code that
  *     the other app shows (POST /v1/link/join). The engine shows whose account it is; on Add, that account and its points join this
  *     one, and the app that showed the code uses this account from then on. For an app on another phone or computer.
  */
@@ -652,7 +652,7 @@
               kids.push(el('div', { class: 'lq-row' }, [jin, el('button', { class: 'lq-btn', disabled: off, onclick: function () { joinWithCode(jin.value, t.app); }, text: 'Use code' })]));
               kids.push(el('p', { class: 'lq-muted', text: 'In ' + nm + ', open Link apps and tap Show a code for ' + appName(app) + '. That ' + nm + ' and its points join this account.' }));
               setTimeout(function () { try { jin.focus(); } catch (e) { /* not focusable */ } }, 0);
-            } else kids.push(el('button', { class: 'lq-link', disabled: off, onclick: function () { state.joinOpen = t.app; state.message = ''; render(); }, text: 'Enter a code from ' + nm }));
+            } else kids.push(el('button', { class: 'lq-link', disabled: off, onclick: function () { state.joinOpen = t.app; state.message = ''; render(); }, text: t.codeText || 'Link with a code from another app' }));   // Dec 29 (Madden, "Go with that"): the same words in every app
           }
           return el('div', { class: 'lq-link-app' }, kids);
         })) : null,
