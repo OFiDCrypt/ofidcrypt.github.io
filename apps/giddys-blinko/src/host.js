@@ -201,7 +201,7 @@
     /** Rounds played on this device, from the host's storage if it keeps them. */
     getResults() { return typeof this.storage.getResults === 'function' ? this.storage.getResults() : this.local.getResults(); }
 
-    /** False when the host updates the game itself (mount option updateCheck: false, the store apps): the footer card then has no update arrows. */
+    /** False when the host updates the game itself (mount option updateCheck: false, the store apps): the footer card's arrows then open the store page (updateAction). */
     get updatesOn() { return this.options.updateCheck !== false; }
 
     /** The update check found a newer build: the footer card in every drawer says so (onUpdateChanged repaints it). */
@@ -212,6 +212,19 @@
 
     /** The footer card's arrows: load the newest build (the page reloads; the offline worker asks the network first). */
     reloadGame() { if (typeof location !== 'undefined' && location.reload) location.reload(); }
+
+    /** In a store app (updatesOn false), the game's store page for this phone (CONFIG.footer.storePages by BlinkoNative.platform), else null. */
+    get storePage() {
+      if (this.updatesOn) return null;
+      const native = globalThis.BlinkoNative, pages = (GB.CONFIG.footer && GB.CONFIG.footer.storePages) || {};
+      return (native && pages[native.platform]) || null;
+    }
+
+    /** What the footer card's arrows do: 'reload' on the web, 'store' in a store app that has a store page, null (no arrows) otherwise. */
+    get updateAction() { return this.updatesOn ? 'reload' : this.storePage ? 'store' : null; }
+
+    /** The arrows in a store app: open the store page. The app's web view hands a page off its own site to the phone, so the store app opens. */
+    openStorePage() { const url = this.storePage; if (url && typeof location !== 'undefined') location.href = url; }
 
     /** True when the host offers accounts (the points module is plugged in: mount option `accounts: true`). Without it there is nothing to sign in to. */
     get hasAccounts() { return this.options.accounts === true; }
