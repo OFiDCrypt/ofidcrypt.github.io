@@ -17,6 +17,7 @@
    ============================================================================================================================ */
 
 import { ribbon, PEN, ARROW } from "./account-icons.js";
+import { shareIcon } from "../share.mjs";   // the blog's Share button icon (liquidity/share.mjs)
 
 const APP_NAMES = { blinko: "Giddy\u2019s Blinko", "trip-sheet": "Trip Sheet", "giddys-shop": "Giddy\u2019s Shop", kinnected: "Kinnected" };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -83,7 +84,7 @@ export function accountParts(ctx) {
   }
 
   // ---------- Settings: the account card (Madden, Jan 2) ----------
-  // The level ribbon (number only), the name with its pencil, the points; Share in the upper right; Account options opens the
+  // The level ribbon (number only), the name with its pencil, the points; the blog's Share button, compact, in the upper right; Account options opens the
   // wallet, delete and sign-out choices under it and closes them again. Stays open or closed across repaints.
   let cardOpen = false;
   function right() {
@@ -92,6 +93,8 @@ export function accountParts(ctx) {
     const p = profile() || {}, wallet = Array.isArray(m.wallets) && m.wallets[0] ? m.wallets[0].address : null;
     const pen = h("button", { type: "button", class: "gp-pen", "aria-label": p.guest ? "Pick a player name" : "Change my name", title: p.guest ? "Pick a player name" : "Change my name",
       onclick: () => nameStep(p.guest ? "new" : "change", ctx.right) }); pen.innerHTML = PEN;
+    // Share: the blog's Share button (liquidity/share.css .lq-share-btn.lq-share-native), made compact for the card's upper right
+    const shareButton = () => { const b = h("button", { type: "button", class: "lq-share-btn lq-share-native gp-card-share", onclick: () => shareRank() }, [h("span", { text: "Share" })]); b.insertAdjacentHTML("afterbegin", shareIcon("share")); return b; };
     const level = h("span", { class: "gp-card-rib", title: `Level ${p.level || 1}` }); level.innerHTML = ribbon(p.level || 1);
     const rows = h("div", { class: "gp-card-rows" }, [h("div", { class: "gp-card-inner" }, [
       wallet ? button("Unlink wallet", () => unlinkWallet(wallet)) : null,
@@ -106,7 +109,7 @@ export function accountParts(ctx) {
     } }, ["Account options"]);
     opener.insertAdjacentHTML("beforeend", ARROW);
     const card = h("section", { class: "gp-card" + (cardOpen ? " is-open" : ""), "aria-label": "Your account" }, [
-      h("button", { type: "button", class: "gp-share", onclick: () => shareRank(), text: "Share" }),
+      shareButton(),
       h("div", { class: "gp-card-who" }, [
         level,
         h("div", { class: "gp-card-name" }, [h("div", { class: "gp-card-line" }, [h("b", { text: p.name || "Guest" }), pen]),
