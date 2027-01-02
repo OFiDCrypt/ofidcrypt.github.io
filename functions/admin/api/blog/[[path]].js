@@ -24,7 +24,7 @@
 //   POST   media               upload one file (raw body; X-File-Name, Content-Type). Returns { url }
 //   GET    live/<slug>         { status, rev } of the live page at blog.ofidcrypt.com/<slug>, to tell when a save is live
 //
-// Drafts waiting for approval (Madden, Jan 1, 2027: "Build it"): a new draft is kept in the points engine, not in this public repo,
+// Drafts waiting for approval (Tokin, Jan 1, 2027: "Build it"): a new draft is kept in the points engine, not in this public repo,
 // until it is approved (cloudflare/functions-lib/blog-drafts.js; ENGINE_URL and PANEL_KEY as for the other admin pages). The list
 // shows them with held: true and their review status. Drafts saved in the repo before this keep working as they did.
 //   GET    posts/<slug>?held=1         one held draft: meta, md, sha null, held, review, note, source

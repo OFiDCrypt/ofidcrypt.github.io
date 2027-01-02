@@ -1,5 +1,5 @@
 /* Liquidity daily wheel offer: decides WHEN a host app shows its once-a-day wheel; the host decides HOW (its own modal, in its own
-   theme). Shared by the Giddy's Shop app and Giddy's Blinko (Madden, Dec 28-29: once a day on app open for account holders, never
+   theme). Shared by the Giddy's Shop app and Giddy's Blinko (Tokin, Dec 28-29: once a day on app open for account holders, never
    during a game, only at safe times). No libraries.
 
      LiquidityDailyWheel.offer({

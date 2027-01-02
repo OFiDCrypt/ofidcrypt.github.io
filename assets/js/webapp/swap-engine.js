@@ -11,7 +11,7 @@
 // decimals before adding it, because a wrong value swaps the wrong amount. logo is the coin picture the swap sheet shows;
 // logoShape 'case' marks a picture that isn't a round coin (the sheet fades it in place of a coin spin).
 // coin: a round coin for a token whose logo is a case, for the swap sheet's leaning From and To tiles, where no square fits
-// (Madden, Dec 29: "No square logo will look good in that meaning shape"); the case picture stays everywhere else.
+// (Tokin, Dec 29: "No square logo will look good in that meaning shape"); the case picture stays everywhere else.
 // The coins live together in brands/ofidcrypt/media/, which every build carries whole (the website and the Giddy's Shop app's
 // copy of it), so a token picked in a sheet always finds its picture (Dec 27, 2026: in the app only eXPB, GIDDY and CADG did).
 const OFID_TOKENS = {
@@ -27,7 +27,7 @@ const OFID_TOKENS = {
     DUNO:  { mint: '7F8oGQ565GYgV4XtaMVG5NP9vevcKQhsRCaHHPNpvg4e', decimals: 5, logo: '/brands/ofidcrypt/media/coin-duno.webp' },
     CPT:   { mint: '2umQqRyexgfHcndkULDKStmJJ8xgDz7oBL3EfDJNmoon', decimals: 6, logo: '/brands/ofidcrypt/media/coin-cpt.webp' },
     SINU:  { mint: 'DXi3Uu7TC2tzJYmnFAgDKnU3p8t6qSafPcLgGaQipump', decimals: 6, logo: '/brands/ofidcrypt/media/coin-sinu.webp' },
-    // Kinnected token library (Madden's list, Dec 27, 2026). Mints, decimals and programs checked on Solscan the same day,
+    // Kinnected token library (Tokin's list, Dec 27, 2026). Mints, decimals and programs checked on Solscan the same day,
     // except ME's decimals, which Solscan didn't show (6 as listed). CASH is a Token-2022 mint: the send sheet reads each
     // mint's program on-chain (send-transfer.js), and swaps go by mint through the server, so it needs nothing extra.
     // The coins are the pictures from the list, loaded from their own hosts and faded in where they show.

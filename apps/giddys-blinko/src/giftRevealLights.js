@@ -1,7 +1,7 @@
 /**
  * The gifted card reveal's light, painted once into small canvases (src/giftReveal.js uses them).
  *
- * Why canvases (Madden, Dec 29: the reveal broke up into black blocks and smeared frames on his Samsung S25, though the sound played on):
+ * Why canvases (Tokin, Dec 29: the reveal broke up into black blocks and smeared frames on his Samsung S25, though the sound played on):
  * the first version drew the spotlights, the gold rays and the speed lines as page elements with CSS blur filters, blend modes and masks,
  * inside a full-screen "camera" that zoomed in up to almost 4 times. A phone browser paints such layers again at the zoom they are shown
  * at, and each filter, blend or mask needs its own full-size picture in the phone's graphics memory, many screens' worth at the close-ups.
@@ -18,7 +18,7 @@
 (function (GB) {
   'use strict';
 
-  // The spotlights, as the first version drew them in CSS (Madden, Dec 26: soft edges, a halo, haze and dust, light spill, breathing).
+  // The spotlights, as the first version drew them in CSS (Tokin, Dec 26: soft edges, a halo, haze and dust, light spill, breathing).
   // Points are fractions of the spotlight's box (120% of the screen wide, 110% high); the left one is drawn and the right one mirrored.
   const SPOT = Object.freeze({
     cone: [[0.05, 0], [0.15, 0], [0.64, 0.74], [0.36, 0.78]],

@@ -6,8 +6,8 @@
    cadg.html, which now forward to giddys.ca/tokens). Those three pages each kept their own copy; this is the one copy now.
    The Devnet test mints were added Dec 28, 2026 from the tokens page's "For developers" panel, so a test mint is named as a
    test token and not called a stranger's address. The Devnet test swap wallet and our tUSDC mint were added Dec 29, 2026 on
-   Madden's ask ("Add the devnet wallet address and token address to the checker"). The offline sends fee wallet was added
-   Jan 2, 2027 (Madden, Jan 1: "Yes to all"): giddy-key-swaps offlineSends/ pays the network fee and new token accounts for
+   Tokin's ask ("Add the devnet wallet address and token address to the checker"). The offline sends fee wallet was added
+   Jan 2, 2027 (Tokin, Jan 1: "Yes to all"): giddy-key-swaps offlineSends/ pays the network fee and new token accounts for
    offline in-person test sends from it (GET api.giddys.ca/api/offline-sends/info shows the same address).
 
    To add or change an address: edit this list only, and keep the tokens page's own addresses (tokens.html) the same.

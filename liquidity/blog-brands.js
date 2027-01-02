@@ -1,11 +1,11 @@
 /* The blog's brand pick (blog.ofidcrypt.com and blog.giddys.ca): All, Giddy's or OFiDCrypt, switched in place on the page that
-   loaded, with no reload (Madden, Jan 1, 2027: "keep the page on the originally loaded domain for a quick switch"). The pick shows
+   loaded, with no reload (Tokin, Jan 1, 2027: "keep the page on the originally loaded domain for a quick switch"). The pick shows
    only that brand's posts in the post list, the sidebar and the phone menu (each carries data-brands, blog/src/render.mjs), and
    the page follows it: the header's logo and title, the browser title, the heading over the list (in All, "OFiDCrypt + Giddy's"
    with the heading fading purple into gold), and the lower bar's Home, Docs and brand switcher (learn/src/appbar.mjs).
    Where the pick starts: ?brand= in the address, else on blog.giddys.ca the reader's last pick there (liquidity/blog-door.js,
    Giddy's the first time), else on blog.ofidcrypt.com its own posts: each domain opens on its own brand, so Giddy's posts
-   don't show on the OFiDCrypt blog until All or Giddy's is picked (Madden, Jan 2, 2027: posts "set to giddy but are still
+   don't show on the OFiDCrypt blog until All or Giddy's is picked (Tokin, Jan 2, 2027: posts "set to giddy but are still
    showing in OFiDCrypt ... on entry"). The address keeps ?brand= so a shared link opens on the same pick.
    window.LiquidityBlogBrand = { get(), set(brand), host, name(brand) }; a change fires "liquidity:blog-brand" on window
    (the bell's notes follow it, liquidity/blog-bell.js). Loaded on every blog page. No libraries. */
@@ -37,7 +37,7 @@
 
   // ---------- the posts: list cards, sidebar and phone menu ----------
   // The sidebar and phone menu show the picked brand's newest posts (and the one being read) and hold the rest behind
-  // Show more, which adds more each tap, like the Read list in the Shop app's panel (Madden, Jan 1, 2027: "rather than list
+  // Show more, which adds more each tap, like the Read list in the Shop app's panel (Tokin, Jan 1, 2027: "rather than list
   // them all"), so the phone menu fits without scrolling.
   const SHOWN = 5, STEP = 10;   // five, as in the Shop app panel (POSTS_SHOWN, liquidity/side-panel/giddys-panel.js)
   let limit = SHOWN;

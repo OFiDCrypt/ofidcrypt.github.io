@@ -1,5 +1,5 @@
 /**
- * The card collection's look (Madden, Dec 29: "change the background of the collectable card screen ... with the logo, but I want the top
+ * The card collection's look (Tokin, Dec 29: "change the background of the collectable card screen ... with the logo, but I want the top
  * header to be consistent as well"): the Giddy's Cards space picture behind every page, the Giddy's Cards logo at the top, and where the
  * header, the two rows of cards and the BACK button sit on this screen.
  *
@@ -21,7 +21,7 @@
   const cfg = () => (GB.CONFIG && GB.CONFIG.cardBook && GB.CONFIG.cardBook.look) || null;
   const W = () => GB.CONFIG.width, H = () => GB.CONFIG.height;
 
-  // Header rows, from the top of the usable screen (below a notch), in game units. The rows are the Bouncy emote page's (Madden: "that page
+  // Header rows, from the top of the usable screen (below a notch), in game units. The rows are the Bouncy emote page's (Tokin: "that page
   // has the proper spacing"): logo, the series line, the dots, "Page 1 of 17", one short hint line.
   const HEAD = { logoTop: 10, series: 18, dots: 18, page: 20, hint: 18, below: 12 };
   const LABELS = { name: 15, tag: 31, room: 40 };   // under each card: its name, then its label; `room` is what the two lines take

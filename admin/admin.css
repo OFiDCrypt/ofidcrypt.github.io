@@ -1,4 +1,4 @@
-/* Shared look for the admin pages (admin.giddys.ca): the admin home's cards and list, a little polished (Madden, Dec 25). */
+/* Shared look for the admin pages (admin.giddys.ca): the admin home's cards and list, a little polished (Tokin, Dec 25). */
 .admin-head { padding-block: 32px 8px; }
 .admin-head h1 { margin-bottom: 6px; }
 .admin-crumb { font-size: 13px; color: var(--ink-muted); margin: 0 0 6px; }
@@ -280,19 +280,19 @@
 .admin-seg button.on.is-live { background: color-mix(in srgb, var(--admin-live) 22%, transparent); }
 .admin-seg button.on.is-preview { background: color-mix(in srgb, var(--admin-demo) 22%, transparent); }
 /* The Demo / Live mark beside a page's title (admin-common.js modeMark): the title becomes a row, so the mark sits centred on the
-   title's line instead of on its baseline (Madden, Jan 2, 2027: "isn't centered next to its heading title it sits too low") */
+   title's line instead of on its baseline (Tokin, Jan 2, 2027: "isn't centered next to its heading title it sits too low") */
 .admin-head h1:has(> .admin-modepill) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .admin-modepill { flex: none; font-size: 11px; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--ink-muted); text-decoration: none; }
 .admin-modepill.is-demo { color: var(--admin-demo); border-color: var(--admin-demo); }
 .admin-modepill.is-live { color: var(--admin-live); border-color: var(--admin-live); }
-/* Demo / Live bubbles in a card's heading row (Madden, Dec 29: "margin above ... properly aligned upper right"): the bubble stays in the
+/* Demo / Live bubbles in a card's heading row (Tokin, Dec 29: "margin above ... properly aligned upper right"): the bubble stays in the
    top right corner beside the title, never wrapping under it, with a little space above so it lines up with the title's first line. */
 .admin-card-head:has(.admin-tag-demo, .admin-tag-live) { flex-wrap: nowrap; align-items: flex-start; }
 .admin-card-head:has(.admin-tag-demo, .admin-tag-live) h2 { flex: 1 1 auto; min-width: 0; }
 .admin-card-head > .admin-tag-demo, .admin-card-head > .admin-tag-live { flex: none; margin-top: 6px; }
 .admin-chips { margin-top: 6px; }
 .admin-tester-top .admin-tag { margin-top: 4px; }
-/* Testing page spacing (Madden, Dec 29: "be careful with small buttons under large and margins"): a Save button under a card's fields
+/* Testing page spacing (Tokin, Dec 29: "be careful with small buttons under large and margins"): a Save button under a card's fields
    gets room above it, and a label row keeps its input on the same line where it fits. */
 .admin-tabpanel .admin-card > .btn { margin-top: 14px; }
 .admin-tabpanel .admin-card > .admin-row + .admin-row { margin-top: 8px; }

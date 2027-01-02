@@ -597,8 +597,8 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 
 ### Plinko after every round for testers, full screen, prizes that count (side branch plinko-every-round, not live)
 
-- Madden (Dec 29): "make Plinko full screen and apply it after every round for now for testing. Up to three cards could be collected if there's three drops ... use our gifting animation if somebody wins a card based on rarity"; "If we have the silver coins and the gold coins too, and doublecheck the algorithm, we can use a variation of the existing scoreboard as well for the points bonus"; "make sure the build preview button is there as well ... enable that for testers cause we have the switch already".
-- **Who gets what** (`src/gameFeatures.js` reads the admin panel's Testing > Game tests switches from the points engine): `plinko-every-round` (new, testers by default) = Plinko after every counted round, and its prizes count; everyone else keeps `plinko-bonus` (1 in 39, nothing counted), which the game now also obeys (off for a player = no bonus round). Practice rounds never count. In the store apps too since Dec 29 (Madden: "Being web only was a mistake"): mobile/build-www.js carries plinko/ and `CONFIG.plinkoBonus.app` is true.
+- Tokin (Dec 29): "make Plinko full screen and apply it after every round for now for testing. Up to three cards could be collected if there's three drops ... use our gifting animation if somebody wins a card based on rarity"; "If we have the silver coins and the gold coins too, and doublecheck the algorithm, we can use a variation of the existing scoreboard as well for the points bonus"; "make sure the build preview button is there as well ... enable that for testers cause we have the switch already".
+- **Who gets what** (`src/gameFeatures.js` reads the admin panel's Testing > Game tests switches from the points engine): `plinko-every-round` (new, testers by default) = Plinko after every counted round, and its prizes count; everyone else keeps `plinko-bonus` (1 in 39, nothing counted), which the game now also obeys (off for a player = no bonus round). Practice rounds never count. In the store apps too since Dec 29 (Tokin: "Being web only was a mistake"): mobile/build-www.js carries plinko/ and `CONFIG.plinkoBonus.app` is true.
 - **The engine decides and pays** (points-engine `src/plinko.js`, `POST /v1/rounds/<id>/plinko`, table in its `settings.plinko`): three drops, each tier by the table's odds with a fresh random number, the cup by a fair board's weights, the prize by its share. Points, silver coins (50 each) and gold coins (500) go to the ledger under Blinko's daily cap; a card is drawn by weight from the series the round's ticket may drop and added with its copy number, like a card caught in a round. Asked once, when Play is pressed (Not now leaves it unclaimed); asking again returns the same answer.
 - **Full screen** (`plinko/plinko.css` `.pk-bonus`, `js/app.js` `resize`): the board is as big as the screen allows, centred, with the background filling the rest; balls left are drawn under the title; Close is a small round button top right.
 - **A card won** plays the gift reveal by rarity (`src/giftReveal.js`, title YOU WON A CARD, one COLLECT button, its copy number in the message) while the board holds still underneath.
@@ -609,25 +609,25 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 
 ## Rarity words in the emote cards' colours, and Golden Giddy is Legendary (build 126)
 
-- Madden (Dec 29): the hero and challenger rarity words should match the new Common, Uncommon, Rare, Epic, Legendary colours; "Golden Giddy only" moves up; "Put live".
+- Tokin (Dec 29): the hero and challenger rarity words should match the new Common, Uncommon, Rare, Epic, Legendary colours; "Golden Giddy only" moves up; "Put live".
 - `card.rarities` color / pts (card book word, card viewer tag, drop tag, points number) and the tag stroke: Common silver #d9dce6, Uncommon green #82de96, Rare blue #78beff, Epic purple #c08cff, Legendary gold #ffcd5a. `emotes.colors` is filled in from the table, so there is one word colour per rarity. Frames, auras and sparkles unchanged.
 - Golden Giddy (`walletKinds`) is Legendary; its in-game drop gets the Legendary reveal. Every other card keeps its tier.
 
 ## Big card view: the emote and boost cards' shine leaves the Material / Emotion box alone (build 125)
 
-- Madden (Dec 29), on build 123: the shine ran into the box's left edge ("Should the left edge of blue be affected and should the holo really carry the thin edge all the way around?"). It ran 8 px into the box.
+- Tokin (Dec 29), on build 123: the shine ran into the box's left edge ("Should the left edge of blue be affected and should the holo really carry the thin edge all the way around?"). It ran 8 px into the box.
 - The emote and boost cards' panel is now the whole holo strip (x 152 to 680, right end rounded `r` 12) with the box cut out (`cut`: x 442 to 677, y 890 to 951, corners r 10, its thin edge included). In the art the holo shows as a thin line round the box (above, below and past its right end), so the light follows it there too and stops on the box's edge.
 - view/holoStrip.js: `inCut`, `lit` and `pieces` (the panel round the box in pieces, the curves in cells of about 1 px). The light pass cuts the box's rounded shape out of its canvas; the tilt shine (cardTilt.js) draws the pieces.
 
 ## Card book: the Series 1 emote preview cards open face up, and a switch for going live (build 124)
 
-- Madden (Dec 29): the emote cards "appear face down and glitch face up before the initial tap on flip ... They are supposed to be face up for the preview. When live, they would be placeholders like uncollected cards." Go-ahead: "Put all completed live".
+- Tokin (Dec 29): the emote cards "appear face down and glitch face up before the initial tap on flip ... They are supposed to be face up for the preview. When live, they would be placeholders like uncollected cards." Go-ahead: "Put all completed live".
 - Cause: a looks-only tile drew the card back until its half-size picture loaded, then faded the face in. Now a tile still loading is a blank face edged in its rarity colour (`GB.EmotePage.blankFace`), never the back, and the pages either side are fetched ahead (`GB.EmotePage.warm`).
 - `CONFIG.card.emotes.live` (false): when true the emote pages show like any collection, each card not found yet; the boost page stays a preview. `GB.EmotePage.seriesState()` reads it, after the points engine's series switch (GET /v1/series), which wins when it answers.
 
 ## Big card view: the emote and boost cards' shine reaches the Material / Emotion box (build 123)
 
-- Madden (Dec 29): in the big view, tilted, a hard rectangle stopped short of the box; only the box's border should be the hard colour. "Put the shine fix in."
+- Tokin (Dec 29): in the big view, tilted, a hard rectangle stopped short of the box; only the box's border should be the hard colour. "Put the shine fix in."
 - The card art was right. The tilt shine (`cardTilt.shine`) and the strip's light pass (`HoloStrip`) used the hero cards' panel (x 152 to 428), which on the emote and boost cards ends 16 px before the box.
 - `GB.HoloStrip.panel(kind)` is now the one place for a card's panel, and a kind's own `holo` overrides it. The emote and boost cards get `{ x 152, y 889, w 300, h 65, square }`: into the box's rounded left corners, inside the strip's hard edge lines. Hero, challenger and Originals cards are unchanged.
 - `giftReveal.js` still has its own copy of the hero panel (emote cards can't be gifted yet); point it at `GB.HoloStrip.panel` when they can.

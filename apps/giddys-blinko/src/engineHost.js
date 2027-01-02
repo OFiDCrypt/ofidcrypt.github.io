@@ -23,9 +23,9 @@
   const KEY = 'giddys-blinko.engine.v1';
   const UI_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';   // the phone's own font, for the sign-in and message boxes
   const LINK_CODE_LEN = 6;
-  // Dec 24 (Madden: "Can you implement the Have Trip Sheet? idea"): the email dialogs offer Trip Sheet as a third, quieter choice, so a
+  // Dec 24 (Tokin: "Can you implement the Have Trip Sheet? idea"): the email dialogs offer Trip Sheet as a third, quieter choice, so a
   // home-screen or store copy of Blinko, which Trip Sheet's "Open in browser" can't reach, signs in to Trip Sheet's account with a code.
-  const TRIP_SHEET_ALT = { lead: 'HAVE TRIP SHEET?', link: 'USE IT INSTEAD' };   // plain line, then the link under it (Madden, Dec 24)
+  const TRIP_SHEET_ALT = { lead: 'HAVE TRIP SHEET?', link: 'USE IT INSTEAD' };   // plain line, then the link under it (Tokin, Dec 24)
   const ALT_PICKED = '\u0000alt';   // what confirm / prompt answer when that choice is picked (never typed)
 
   class EngineError extends Error {
@@ -187,7 +187,7 @@
         let stopCamera = () => {};
         if (spec.scanner) {
           // Card swaps: the camera reads the other phone's QR code (vendor/cabin-link/scan.js, the shared cabin-link scanner: the browser's own
-          // reader, else jsQR), and a pasted code always works. Dec 31 (Madden: "Build the camera scan"): the Play app now has the camera
+          // reader, else jsQR), and a pasted code always works. Dec 31 (Tokin: "Build the camera scan"): the Play app now has the camera
           // permission for this alone, so the line under the picture says what the camera is for (Google Play's Families rules).
           const Scan = globalThis.CabinScan, canScan = !!(Scan && Scan.hasCamera());
           const pasteWords = 'Ask them to tap COPY CODE and send it to you (AirDrop or Nearby Share work with no signal), then paste it here:';
@@ -855,10 +855,10 @@
       }
       profile.canWallet = Array.isArray(m.wallets) && !!GB.WalletLink;   // LINK A WALLET in the Account drawer: shown where the engine's NFT card switch is on for this platform (it sends wallets only there)
       profile.wallets = Array.isArray(m.wallets) ? m.wallets.map(w => w.address) : [];
-      profile.canAwardWallet = 'awardWallet' in m;   // only accounts on the engine's award list get this (Madden and Tiffany for now)
+      profile.canAwardWallet = 'awardWallet' in m;   // only accounts on the engine's award list get this (Tokin and Tiffany for now)
       profile.awardWallet = m.awardWallet || null;
       profile.awardCards = Array.isArray(m.awardCards) ? m.awardCards : [];   // test copies a tester holds: their number shows on the peel panel; hold the tile to send one back
-      // A wallet card's count is what is held now, in two kinds (Madden, Dec 25: "categorize them now as 1.0 and Testnet ... So if I have 2,
+      // A wallet card's count is what is held now, in two kinds (Tokin, Dec 25: "categorize them now as 1.0 and Testnet ... So if I have 2,
       // 2 show"): 1.0 is the real one a linked wallet holds on the main network (the engine's realCards), Testnet the test copies it lists.
       // A copy sent back drops out at once, whatever the engine's catch record or this phone remembers. An engine without realCards: the
       // card counts as the real one only when no test copy explains it.
@@ -875,7 +875,7 @@
       profile.linkedApps = linkedNames(m);   // "Linked: Giddy's Blinko · Trip Sheet" under LINK AN APP
       profile.canShareRank = parentAllows('leaderboards');   // SHARE MY RANK (shareRank below); a parent may turn leaderboards off
       profile.parentOff = GB.Parent && familyOn() ? GB.Parent.FEATURES.filter(f => !parentAllows(f.id)).map(f => f.id) : [];   // what a parent turned off
-      profile.canSignOut = true;             // Sign out on this phone (signOut below; Madden, Jan 2)
+      profile.canSignOut = true;             // Sign out on this phone (signOut below; Tokin, Jan 2)
       profile.syncedAt = now();
       shown = profile; offline = false;
       setSyncing(false);   // the account's numbers are here
@@ -995,7 +995,7 @@
     /** An engine profile nobody has named: a guest, or a signed-in or linked account still on its made-up name (engine nameChosen false). */
     function isUnnamed(p) { return !!p && (p.guest === true || p.nameChosen === false); }
 
-    /** NICKNAME FIRST (Madden, Dec 24): the first time this phone has an account with no picked name, it asks for a nickname once
+    /** NICKNAME FIRST (Tokin, Dec 24): the first time this phone has an account with no picked name, it asks for a nickname once
      *  (PICK A PLAYER NAME in the drawer stays for later). The leaderboards are a separate question after it, off until the player says yes. */
     function askNameOnce() {
       if (opts.nicknameFirst === false || !me || !isUnnamed(me.profile) || state.nameAsked) return;   // nicknameFirst false: tests of other flows
@@ -1085,7 +1085,7 @@
     }
 
     /**
-     * Proves the email on this account before its sign-in is removed (Jan 1 2027, Madden: "Sure apply the 3 fixes"). Asks for the
+     * Proves the email on this account before its sign-in is removed (Jan 1 2027, Tokin: "Sure apply the 3 fixes"). Asks for the
      * address and a fresh code, then answers { token, forget, done } or null:
      *   token     a 60-second token for the points engine, which checks it is this player's own email (src/dataChoices.js sends it)
      *   forget()  the account service removes this app's email sign-in: the whole account there unless another app, such as Trip
@@ -1189,7 +1189,7 @@
     }
 
     /**
-     * Sign out on this phone (Madden, Jan 2: so another account can be used here): the engine ends this phone's session, this phone's copy of the
+     * Sign out on this phone (Tokin, Jan 2: so another account can be used here): the engine ends this phone's session, this phone's copy of the
      * account goes (as a delete does, the account itself stays), and the game starts again as a guest. The question says plainly when the points
      * have no way back (no email and no other app on the account). Then a #signin= from another app, or SIGN IN WITH EMAIL, brings any account in.
      */
@@ -1446,7 +1446,7 @@
       await saveBoardChoice({ onLeaderboards: true, name }, 'Not changed');
     }
 
-    /** A named player's name is changed in one place, the OFiD account page's Player name (Madden, Jan 2); the family version keeps Giddy's pick. */
+    /** A named player's name is changed in one place, the OFiD account page's Player name (Tokin, Jan 2); the family version keeps Giddy's pick. */
     async function changeName() {
       if (familyOn()) return;
       const page = (GB.CONFIG.links || {}).accountPage;
@@ -1649,7 +1649,7 @@
     // ---- link a wallet (src/walletLink.js): the player's own wallet app signs a one-time message; no key ever leaves it ----
 
     /**
-     * Where a wallet app sends the player back (walletDeeplink.js). On the web, this page. In the store apps (Madden, Dec 25: "Yes build into play
+     * Where a wallet app sends the player back (walletDeeplink.js). On the web, this page. In the store apps (Tokin, Dec 25: "Yes build into play
      * version"), the game's own app link, https://blinko.giddys.ca/, which Android opens in this app (AndroidManifest.xml); native/app-links.js
      * hands the wallet's answer over. Leaving for the wallet app is the same in both: the page goes to Phantom's or Solflare's own link, and the
      * app's web view gives any address that isn't its own to the phone, which opens the wallet app.
@@ -1789,7 +1789,7 @@
     }
 
     /**
-     * Return to vault (testers, test network only; Madden Dec 25): the engine builds the transfer of a test copy back to the award wallet and
+     * Return to vault (testers, test network only; Tokin Dec 25): the engine builds the transfer of a test copy back to the award wallet and
      * the player's own wallet app approves it. Nothing is signed here. A wallet in the browser signs and sends it in place (Wallet Standard);
      * a phone's browser opens Phantom or Solflare by deeplink (connect, then sign), and the engine sends what the wallet signed.
      */
@@ -1846,8 +1846,8 @@
     }
     /** After the wallet sent it: the engine checks the vault holds it again (a few tries, the test network can take a moment). */
     /**
-     * The ? on a test Original (Madden, Dec 25): what it is and how to see it in a wallet; LEARN MORE opens the Golden Giddy test pilot panel on
-     * giddys.ca/collectibles (Madden: "To the card page where golden giddy section already is? As test pilot"), which shows where this copy is now. Only the copy's public address and number go in the link.
+     * The ? on a test Original (Tokin, Dec 25): what it is and how to see it in a wallet; LEARN MORE opens the Golden Giddy test pilot panel on
+     * giddys.ca/collectibles (Tokin: "To the card page where golden giddy section already is? As test pilot"), which shows where this copy is now. Only the copy's public address and number go in the link.
      */
     const HELP_PAGE = 'https://giddys.ca/collectibles';   // the Originals section's Golden Giddy test pilot panel (#test-pilot)
     async function originalHelp(card) {
@@ -1985,7 +1985,7 @@
     // ---- wiring ----
 
     /**
-     * CARD SERIES (Madden, Dec 29): the admin panel's one switch per card series (Testing > Cards and series: preview, live or hidden) is read
+     * CARD SERIES (Tokin, Dec 29): the admin panel's one switch per card series (Testing > Cards and series: preview, live or hidden) is read
      * here from the engine's public GET /v1/series and handed to the game (game.setSeries), which shows the Bouncy emote pages by it
      * (view/emotePage.js). Kept with the account state, so the last answer holds offline. Read at the start of a visit and when the phone
      * is back online or the game comes back to the front. A failed read changes nothing.

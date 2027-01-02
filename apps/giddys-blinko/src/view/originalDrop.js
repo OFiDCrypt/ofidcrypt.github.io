@@ -1,5 +1,5 @@
 /**
- * An Original dropped in play (Madden, Dec 25: "the golden giddy should be ... dropped and collected in game as if it's a rare card, not just a
+ * An Original dropped in play (Tokin, Dec 25: "the golden giddy should be ... dropped and collected in game as if it's a rare card, not just a
  * dialogue"). The points engine decides when a round's ticket is given whether that round drops an Original (testers on its list only, with its
  * own odds and limits); the ticket then carries `original: { card }`. This drops that card once in the round, out of a chest that opens (or from
  * above, if no chest opens in time), falling and bouncing like any card, wearing the Originals back. She catches it like any card of its rarity (Golden Giddy is Legendary since Dec 29; it was Rare): the same

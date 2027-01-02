@@ -20,7 +20,7 @@
     const all = r.groups.flatMap(g => g.items), n = s => all.filter(x => x.state === s).length;
     $('summary').innerHTML = [['up', `${n('up')} up`], ['slow', n('slow') ? `${n('slow')} to check` : ''], ['down', n('down') ? `${n('down')} down` : ''], ['key', n('key') ? `${n('key')} need a key` : '']]
       .filter(([, t]) => t).map(([s, t]) => `<span class="admin-pill ${s}">${t}</span>`).join('');
-    // Each group folds (Madden, Dec 25: Websites "collapsible with a right expand arrow"): the header keeps the group's own count, so a
+    // Each group folds (Tokin, Dec 25: Websites "collapsible with a right expand arrow"): the header keeps the group's own count, so a
     // folded group still says whether all is well. Websites starts folded; a group with something down always opens. The choice is
     // remembered on this computer (localStorage), per group.
     $('groups').innerHTML = r.groups.map(g => {

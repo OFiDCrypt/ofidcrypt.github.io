@@ -95,7 +95,7 @@
       if (!scene.load || !scene.load.once) { if (done) done(false); return; }
       // The loader is already busy (another fetch, e.g. the card book warming the next page): wait for it to finish, then ask again. Phaser
       // takes files added while it is finishing a load but may never load them (it clears its list as it completes), which left the boost
-      // cards as blank boxes on an iPhone (Madden, Dec 29); asking again once it is idle always loads them.
+      // cards as blank boxes on an iPhone (Tokin, Dec 29); asking again once it is idle always loads them.
       if (typeof scene.load.isLoading === 'function' && scene.load.isLoading()) {
         scene.load.once('complete', () => ThemeAssets.fetch(scene, items, done, tries));
         return;
@@ -143,7 +143,7 @@
       const end = () => { if (done) done(); };
       if (!list.length) { end(); return; }
       // Fading in, a picture made at alpha 0 (as the card book's late faces were) ends fully shown: its own alpha would be 0, so it stayed
-      // invisible and the cards read as blank boxes (the boost cards on an iPhone, Madden Dec 29).
+      // invisible and the cards read as blank boxes (the boost cards on an iPhone, Tokin Dec 29).
       const to = list.map(o => (o.alpha === undefined || (inward && !(o.alpha > 0)) ? 1 : o.alpha));
       if (!GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { list.forEach((o, i) => o.setAlpha(inward ? to[i] : 0)); end(); return; }
       const ease = (GB.Drawer && GB.Drawer.ease) || (v => v), run = { t: 0 };

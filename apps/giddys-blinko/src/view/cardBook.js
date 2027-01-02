@@ -4,7 +4,7 @@
  * One page per collection (CONFIG.card.collections: Challengers, Heroes): a sideways swipe turns the page, the dots show where you are.
  * What a card is for is still to be decided; for now each one just scores its points.
  *
- * Giddy's Cards look (Madden, Dec 29): every page has the same header, modelled on the Bouncy emote page: the logo, one line naming the
+ * Giddy's Cards look (Tokin, Dec 29): every page has the same header, modelled on the Bouncy emote page: the logo, one line naming the
  * section ("Heroes  ·  2 / 5 collected", "Bouncy emotes  ·  Series 1"), the section dots, "Page 1 of 17" and one short hint. The space
  * picture, the logo and where everything sits on this screen's shape come from view/cardBookLook.js (GB.CardBookLook); without that file
  * (or with CONFIG.cardBook.look.enabled false) the book keeps its old fixed layout (OLD_LAYOUT below).
@@ -15,7 +15,7 @@
   const COLS = 3;
   // The old fixed layout (the 640-high frame), used when the Giddy's Cards look is off: same shape as GB.CardBookLook.layout().
   const OLD_LAYOUT = { logo: { y: 44 }, series: 80, dots: 102, page: 125, hint: 148, back: 604, card: { w: 103, h: 144 }, rows: [175, 390], labels: { name: 16, tag: 34 } };
-  const HINTS = {   // one short line under the page number (Madden, Dec 29: keep the line about cards dropping, drop the longer explanations)
+  const HINTS = {   // one short line under the page number (Tokin, Dec 29: keep the line about cards dropping, drop the longer explanations)
     cards: 'Cards drop from chests. Tap one you own to look closer.',
     originals: 'Originals are rare drops. Tap one you own to look closer.',
     originalsHold: 'Originals are rare drops. Press and hold one to return it to the vault.',
@@ -32,7 +32,7 @@
     const c = GB.CONFIG.card, list = (c.collections && c.collections.length ? c.collections : [{ id: '', name: '' }]).map(col => ({ ...col, kinds: [] }));
     c.kinds.forEach(k => (list.find(p => p.id === k.collection) || list[0]).kinds.push(k));
     // Originals: a player who can find them in rounds (testers on the engine's list, `originals`) sees the whole page, with the ones not
-    // found yet locked like any card (Madden, Dec 25: Golden Giddy is in the card library). Anyone else sees the page only for a card they hold.
+    // found yet locked like any card (Tokin, Dec 25: Golden Giddy is in the card library). Anyone else sees the page only for a card they hold.
     const held = (c.walletKinds || []).filter(k => originals || (owned && owned[k.id] > 0));
     if (held.length) list.push({ ...(c.walletCollection || { id: 'originals', name: 'Originals' }), kinds: held, wallet: true });
     if (GB.EmotePage) list.push(...GB.EmotePage.pages());   // looks-only pages: the Bouncy emote cards and the boost cards (view/emotePage.js), never counted
@@ -40,7 +40,7 @@
   };
 
   /** The CARDS button's numbers: { have, total }. Every game card counts; a wallet card counts only for a player whose wallet holds it
-   *  (Madden, Dec 25: holding Golden Giddy reads 1/9, not 1/8), the same cards the book shows, so the count and the pages agree. */
+   *  (Tokin, Dec 25: holding Golden Giddy reads 1/9, not 1/8), the same cards the book shows, so the count and the pages agree. */
   GB.cardCount = owned => {
     const c = GB.CONFIG.card, o = owned || {};
     const held = (c.walletKinds || []).filter(k => o[k.id] > 0).length;
@@ -105,7 +105,7 @@
 
     /**
      * A card reacts to a TAP only (down and up in the same place): a touch that slides is a page turn. With `onHold`, pressing and holding
-     * still for HOLD_MS does that instead of the tap (Return to vault for testers, Madden Dec 25); the tile sinks a little to show it.
+     * still for HOLD_MS does that instead of the tap (Return to vault for testers, Tokin Dec 25); the tile sinks a little to show it.
      */
     onTap(obj, fn, onHold = null) {
       const far = (p, s) => s && p && Math.hypot(p.x - s.x, p.y - s.y) > TAP_PX * (GB.RES || 1);
@@ -219,7 +219,7 @@
           y = top + CH / 2;
         const count = looks ? 1 : owned[kind.id] || 0; // looks-only cards show their face, as if held once
         const ready = !waiting.length || this.scene.textures.exists(key(kind.slot));
-        // A looks-only card still waiting for its picture shows a blank face, never the back (Madden, Dec 29: they "appear face down and
+        // A looks-only card still waiting for its picture shows a blank face, never the back (Tokin, Dec 29: they "appear face down and
         // glitch face up"); lateFaces fades the picture in over it
         const card =
           looks && !ready
@@ -308,7 +308,7 @@
       if (GB.EmotePage && GB.EmotePage.warm) GB.EmotePage.warm(this.scene, [side(-1), side(1)]);
     }
 
-    /** The page's header lines: { series, page, hint } (one shape for every page, Madden Dec 29). Emote and boost pages: GB.EmotePage.header. */
+    /** The page's header lines: { series, page, hint } (one shape for every page, Tokin Dec 29). Emote and boost pages: GB.EmotePage.header. */
     header(pg, have) {
       if ((pg.emote || pg.boosts || pg.looksSeries) && GB.EmotePage && GB.EmotePage.header) return GB.EmotePage.header(pg, { have, hint: cardsHint() });
       const n = pg.kinds.length, hold = pg.wallet && pg.kinds.some(k => this.returnable(k));

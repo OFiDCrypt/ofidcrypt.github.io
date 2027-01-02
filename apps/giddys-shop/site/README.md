@@ -10,7 +10,7 @@ They are part of the website build, unlike `../mobile/`, which stays out of it.
 | `assetlinks.json` | `https://shop.giddys.ca/.well-known/assetlinks.json` | Tells Android that the app `ca.giddys.shop` may open its links here (`/app-signin` and `/app-paid`). |
 
 **App signing key:** `assetlinks.json` holds both of Play's app signing keys' SHA-256 (the Classical key and the
-Post-quantum cryptography key, Play Console > Giddy's Shop > Test and release > App integrity > App signing; Madden sent
+Post-quantum cryptography key, Play Console > Giddy's Shop > Test and release > App integrity > App signing; Tokin sent
 them Dec 27, 2026). Android accepts the link when either matches the installed app. If Play's key ever changes, replace it there. If
 Android can't verify the link, the return page's `intent:` link still brings people back to the app.
 

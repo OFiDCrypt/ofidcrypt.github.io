@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ================================================================
 // style-check.mjs
-// The repository's own style checks (Madden, Jan 2, 2027: "Add style checks"). Plain Node, no packages, so it runs
+// The repository's own style checks (Tokin, Jan 2, 2027: "Add style checks"). Plain Node, no packages, so it runs
 // anywhere the tests run, and on every push (.github/workflows/style.yml). The points engine's checker, plus one step:
 // a .js file that is an ES module is parsed as one (parsesAsModule below).
 //   node style-check.mjs [--config style-check.json]          checks every file the config names

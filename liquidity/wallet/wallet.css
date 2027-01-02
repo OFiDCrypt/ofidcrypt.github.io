@@ -24,7 +24,7 @@
 .wdrop button:hover { background: var(--surface); }
 @keyframes drop-in { from { opacity: 0; transform: translateY(-6px); } }
 
-/* The page's introduction above the balance card (wallet.html .wallet-intro, Madden, Dec 29): two short muted lines */
+/* The page's introduction above the balance card (wallet.html .wallet-intro, Tokin, Dec 29): two short muted lines */
 .wallet-intro { margin: 18px 4px 0; color: var(--ink-soft); font-size: 15px; line-height: 1.45; max-width: 560px; }
 .wallet-intro + .total { margin-top: 12px; }
 
@@ -40,7 +40,7 @@
 .total .ring { position: absolute; right: 18px; top: 18px; width: 64px; height: 64px; border-radius: 50%; animation: float 7s ease-in-out infinite; }
 .total-head { font-size: 22px; font-weight: 800; color: var(--ink); line-height: 1.2; padding-right: 76px; }
 /* Phones: the logo smaller and tucked into the card's top right corner, with the same gap above it as to its right, so its middle
-   sits under the header's Cart button (with its count) and the total has the card's width to grow into (Madden, Dec 27). The Cart
+   sits under the header's Cart button (with its count) and the total has the card's width to grow into (Tokin, Dec 27). The Cart
    button's middle is about 41 px in from the card's right edge on phones (both line up with the page's gutter): 21 px gap +
    half of 40 px. */
 @media (max-width: 899px) {
@@ -58,14 +58,14 @@
 .amount-in { display: inline-flex; flex: none; align-items: flex-end; align-items: last baseline; white-space: nowrap; margin-top: 0.05em; }   /* the flag's pole stands on the balance's baseline */
 /* The inner row hangs from the top of the total's row (0.05em down, where centring put it), not centred in it: centred, the
    baseline moved by half of any change in the row's depth below the baseline (a shrunk balance's line, rounded), and the flag
-   with it (Madden, Dec 27). From the top, the baseline sits at the hidden full-size 0's height, the same in every state. */
+   with it (Tokin, Dec 27). From the top, the baseline sits at the hidden full-size 0's height, the same in every state. */
 /* Flag, balance and code keep their full width on one line, never squeezed: a long balance then shows as too wide, and
    balance-total.js fit() makes it smaller (squeezed, the balance ran under CAD and fit() saw nothing to do) */
 .amount-in > * { flex: none; }
 /* The currency's flag hangs from a thin pole on the LEFT of the total, the pole as tall as the balance's digits and standing on
    their baseline. It is there from the start, with no price (no wallet, or while the balance loads), and never moves: the
    balance comes in to its right, then the code (CAD) fades in and slides left into place after the balance; on disconnect
-   that plays backwards (balance-total.js). Madden, Dec 27, 2026: "The flag should start in position on the left with no
+   that plays backwards (balance-total.js). Tokin, Dec 27, 2026: "The flag should start in position on the left with no
    price, and the country currency code should add on fade in after the price is populated and slide left". */
 /* The flag is laid on the pole (absolute), so the pole box holds no line of text and its bottom edge is what sits on the
    balance's baseline (a line inside would put the flag's own baseline there instead, and the pole would hang below) */
@@ -73,12 +73,12 @@
 .amount-pole::before { content: ""; position: absolute; left: 0; top: 1px; bottom: 0; width: 2px; border-radius: 2px; background: linear-gradient(var(--ink-soft), var(--ink-muted)); }
 .amount-pole::after { content: ""; position: absolute; left: -2px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-soft); }
 .amount-flag { position: absolute; left: 6px; top: 2px; font-size: 0.5em; line-height: 1; transform-origin: 0 50%; animation: flag-wave 2.8s ease-in-out infinite; }
-/* The code after the balance, on the same baseline; only with a balance (with no price it stays out, as Madden asked) */
+/* The code after the balance, on the same baseline; only with a balance (with no price it stays out, as Tokin asked) */
 .amount small { font-size: 15px; font-weight: 600; color: var(--ink-soft); margin-left: 8px; letter-spacing: 0; }
 .amount:not([data-state="value"]) small { display: none; }
 /* The row's own baseline: a hidden 0 of no width at the card's full size, there in every state. The flag's pole stands on it and
    the balance sits on it, whatever the balance shows and however small balance-total.js fit() makes a long one, so the flag never
-   moves when the price comes in (Madden, Dec 27: it rose a fraction after the price loaded) */
+   moves when the price comes in (Tokin, Dec 27: it rose a fraction after the price loaded) */
 .amount-in::before { content: "0"; width: 0; visibility: hidden; }
 @keyframes flag-wave { 0%, 100% { transform: rotate(-4deg) skewY(2deg); } 50% { transform: rotate(3deg) skewY(-3deg); } }
 /* Loading: a small spinner where the balance will be */
@@ -113,7 +113,7 @@
 .split-coins { display: inline-flex; flex: none; }
 .split-coins .split-coin + .split-coin { margin-left: -7px; box-shadow: 0 0 0 1.5px var(--surface-strong); }
 /* Phones: the split as a swipe row, one full-width box at a time (Giddy money first, then other money), so names and amounts
-   sit on one line, with dots under it (liquidity/drag-scroll.js data-dots, .row-dots in core.css; Madden, Dec 27). The dots'
+   sit on one line, with dots under it (liquidity/drag-scroll.js data-dots, .row-dots in core.css; Tokin, Dec 27). The dots'
    own space is 22 px with the dot in the middle: from the dot to the currency row matches the currency row to the address bar
    (18 px). Wider screens keep the two boxes side by side, and the dots hide (nothing to scroll). */
 @media (max-width: 899px) {
@@ -207,7 +207,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .ttop h3 { font-size: 20px; }
 .ttop p { font-size: 13px; color: var(--ink-muted); font-weight: 600; }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-/* I hold (Madden, Jan 2: long amounts crowded Value): cut to fewer decimals as the amount grows (wallet.js holdAmount), and
+/* I hold (Tokin, Jan 2: long amounts crowded Value): cut to fewer decimals as the amount grows (wallet.js holdAmount), and
    one still too long for its column scrolls sideways (liquidity/ticker.js) rather than run into Value */
 .stats b.lq-tick { min-width: 0; }
 .stats b.lq-tick > span { font-size: inherit; color: inherit; }   /* the amount inside keeps the figure's own look */
@@ -260,7 +260,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .trow .go .row-actions { gap: 6px; }
 
 /* Sheets: wallet.js and the sheet modules set display:flex to show one and display:none to hide it.
-   wallet-page.js turns that into .is-open. A sheet is the Ask Giddy drawer's twin (liquidity/tabs.css .tabs-drawer, Madden,
+   wallet-page.js turns that into .is-open. A sheet is the Ask Giddy drawer's twin (liquidity/tabs.css .tabs-drawer, Tokin,
    Dec 27): the same width, corners and pull tab, and the same slide, up out from behind the lower nav and down out through the
    bottom of the screen, with the nav staying on top; only its background is its own, solid. The shade darkens the page behind
    it. While a sheet closes, .closing keeps it on screen until its panel is down. A transition can turn round part way, so a
@@ -452,7 +452,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
 /* Desktop: balance, quick actions, ONE KIN community and Worldwide currencies on the left; shops and Local currencies on the right
-   (Madden, Dec 26). The left column no longer sticks, as ONE KIN and Worldwide open long. Phones keep one column in the old order:
+   (Tokin, Dec 26). The left column no longer sticks, as ONE KIN and Worldwide open long. Phones keep one column in the old order:
    balance, quick actions, Local currencies, shops, ONE KIN, Worldwide, then any devnet test tokens. */
 @media (min-width: 900px) {
   .w { width: min(1000px, 100% - 48px); display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 0 28px; align-items: start; }
@@ -562,7 +562,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 }
 
 /* A coin tile (.lean): the coin, then a small caps From or To over the token's select. */
-/* Right padding clears the lean (Madden, Dec 30: "add margin for right side for slanting containers"): the outline leans 8deg,
+/* Right padding clears the lean (Tokin, Dec 30: "add margin for right side for slanting containers"): the outline leans 8deg,
    so its right edge comes in about 5 px at the top and bottom of a 68 px tile, on top of the outline's own 4 px inset */
 .swap-token { display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 10px 20px 10px 14px; cursor: pointer; }
 .swap-token::before { inset: 0 4px; }
@@ -579,12 +579,12 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 35%, transparent), 0 6px 18px color-mix(in srgb, var(--brand) 45%, transparent);
 }
 .swap-token > span { display: grid; gap: 0; flex: 1; min-width: 0; }
-/* The tile's label (Send's SENDING, Swap's FROM and TO), one style for all three (Madden, Jan 2): the same small caps, set close
+/* The tile's label (Send's SENDING, Swap's FROM and TO), one style for all three (Tokin, Jan 2): the same small caps, set close
    over the token's name and stepped 2px right with the lean, as You have sits over the balance on the right */
 .swap-token small { display: block; line-height: 1; margin: 0 0 -2px 2px; }
 .swap-token select {
   width: 100%; min-height: 24px; padding: 0; border: 0; color: var(--ink); font: 800 17px/1.2 var(--font); cursor: pointer; appearance: none; -webkit-appearance: none;
-  background: transparent;   /* no drop-down arrow: the whole tile opens the list (Madden, Dec 29) */
+  background: transparent;   /* no drop-down arrow: the whole tile opens the list (Tokin, Dec 29) */
 }
 .swap-token select:focus { outline: 0; }
 /* The token name over the select (swap-sheet.js showNames): the select keeps the taps and its list, its own text is hidden,
@@ -593,7 +593,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .swap-pick select { color: transparent; }
 .swap-name { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--ink); font: 800 17px/1.2 var(--font); }
 /* Phones (under 480px): a smaller coin, tighter tiles and a narrower flip between them, so the names have room: eXPB, GIDDY,
-   USDC and the other short names show whole, and a long one has room to scroll its whole length (Madden, Dec 27) */
+   USDC and the other short names show whole, and a long one has room to scroll its whole length (Tokin, Dec 27) */
 @media (max-width: 479px) {
   .swap-pair { gap: 4px; }
   .swap-flip { width: 36px; }
@@ -662,7 +662,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 
 /* Slider that snaps to 0/25/50/75/100%: the filled part is a liquid gradient */
 .swap-slider { display: grid; gap: 6px; }
-/* touch-action: none: every move that starts on the slider is the slider's, so the thumb grabs and follows the finger at once (Madden, Dec 29) */
+/* touch-action: none: every move that starts on the slider is the slider's, so the thumb grabs and follows the finger at once (Tokin, Dec 29) */
 .swap-slider input[type="range"] { --fill: 0%; width: 100%; height: 28px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; touch-action: none; }
 .swap-slider input[type="range"]:disabled { opacity: 0.45; cursor: default; }
 .swap-slider input[type="range"]::-webkit-slider-runnable-track {
@@ -686,7 +686,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 
 /* Summary: a dashed card like Trip Sheet's, with the To coin beside what you get */
 .swap-sum { border: 2px dashed var(--line); background: transparent; }
-.swap-sum b { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; font-size: 18px; }   /* one line each (Madden, Dec 29) */
+.swap-sum b { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; font-size: 18px; }   /* one line each (Tokin, Dec 29) */
 .swap-sum b i { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .swap-sum img { width: 1em; height: 1em; }   /* the coin at the text's size, so it never pushes the amount onto a second line */
 /* Demo mode: a small TEST tag on the left of "Worth about" (swap-sheet.js .is-test), in place of the words "test value" after the amount */
@@ -819,7 +819,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .send-step[hidden] { display: none; }
 /* The token tile: "TOKEN" over the name, the coin centred on the name's line (it reaches up beside TOKEN and down beside the
    balance without making that line taller), then the balance alone on the bottom line, right-aligned, with room to run left
-   under the name, and its You have label just above it at the right of the name's line (Madden, Dec 30: "raise the ticker
+   under the name, and its You have label just above it at the right of the name's line (Tokin, Dec 30: "raise the ticker
    only to be center with the icon so the number of tokens ... could grow all the way under it"; then "the ticker sits on the
    same line horizontally as 'you have'", "Lower them down together": You have stays just above the balance and the name's
    text comes down to its line). Label and balance take the
@@ -830,7 +830,7 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .send-token { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 2px; align-items: center; min-height: 68px; }
 .send-token > img { grid-column: 1; grid-row: 2; align-self: center; margin-block: -9px; }   /* 44px coin on the 26px name line */
 .send-token > span { display: contents; }
-/* lowered onto the name as on Swap's tiles; its line keeps its old height, so the coin, the name and You have stay where they were (Madden, Jan 2) */
+/* lowered onto the name as on Swap's tiles; its line keeps its old height, so the coin, the name and You have stay where they were (Tokin, Jan 2) */
 .send-token small {
   grid-column: 2;
   grid-row: 1;

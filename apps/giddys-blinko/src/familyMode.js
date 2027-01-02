@@ -1,5 +1,5 @@
 /**
- * FAMILY MODE: the version of Giddy's Blinko that fits Google Play's Families policy (Madden, Dec 30 2026: the Blinko Play app's target
+ * FAMILY MODE: the version of Giddy's Blinko that fits Google Play's Families policy (Tokin, Dec 30 2026: the Blinko Play app's target
  * age includes children; "I'd rather see if we can alter what's there first than hide it", then "Build the preview").
  *
  * The website never turns this on. The store apps' build (mobile/build-www.js) loads mobile/native/family-build.js, which calls
@@ -29,7 +29,7 @@
  *   - The points engine is told too: engine calls carry X-Edition: family (src/engineHost.js), so it leaves wallets, NFT cards and
  *     crypto items out on its side (points-engine src/editions.js).
  *   - MY EMAIL SIGN-IN in DELETE SOME DATA (every version) asks for a fresh code, then deletes the email from the sign-in service too.
- *   - Names: nobody types a name (Madden, Jan 2 2027, "Yes do it that way": typed names from kids on leaderboards are a Families policy
+ *   - Names: nobody types a name (Tokin, Jan 2 2027, "Yes do it that way": typed names from kids on leaderboards are a Families policy
  *     risk). Giddy picks one from two kid-safe word lists (NAME_WORDS below, giddyName()), with ANOTHER NAME to pick again and no way to
  *     change it once kept. src/engineHost.js asks GB.Family.on() wherever it would ask for a name.
  *   - Parent check and PARENT SETTINGS (Jan 2 2027, Google Play's Families policy; src/parentControls.js): a birth-year step and a

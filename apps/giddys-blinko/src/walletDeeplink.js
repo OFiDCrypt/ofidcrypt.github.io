@@ -1,5 +1,5 @@
 /**
- * Link a wallet from a phone's own browser (Dec 25, Madden: the collection stays in the normal browser window and the wallet only signs).
+ * Link a wallet from a phone's own browser (Dec 25, Tokin: the collection stays in the normal browser window and the wallet only signs).
  * Where no wallet lives in the browser itself, Phantom or Solflare opens through its deeplink, connects, comes back here, opens again to sign
  * the engine's one-time message, and comes back once more; then the engine checks the signature, as for any wallet. Works the same on
  * iPhone and Android. Signing proves the wallet is the player's: it costs nothing and moves nothing, and no key leaves the wallet app.

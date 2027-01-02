@@ -47,7 +47,7 @@ test('a late click from the tap that opened the gift no longer skips the reveal;
   assert.match(src, /const SKIP_GUARD_MS = 250;/);
 });
 
-test('tilt: iPhone and iPad only, a gentle sway with no motion pop-up (Madden, Dec 29), straight on at the end', () => {
+test('tilt: iPhone and iPad only, a gentle sway with no motion pop-up (Tokin, Dec 29), straight on at the end', () => {
   const src = fs.readFileSync(path.join(root, 'src/giftReveal.js'), 'utf8');
   assert.match(src, /const tilt = Tilt\(card, !reduced && !!\(Lights && Lights\.appleTouch && Lights\.appleTouch\(\)\)\);/);
   assert.match(src, /tilt\.ask\(\);   \/\/ inside the same tap/);

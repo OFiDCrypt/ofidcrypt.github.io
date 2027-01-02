@@ -1,11 +1,11 @@
-/* Wallet plug-in: the wallet's history, on-chain records only, in a drawer that a clock button opens (Madden, Dec 30: "The
+/* Wallet plug-in: the wallet's history, on-chain records only, in a drawer that a clock button opens (Tokin, Dec 30: "The
    transactions shouldn't lead, they should be in an expandable drawer or time icon button"; "keep wallet on chain records").
    The points and card history moved to the Leaderboard and the app's Points tab (liquidity/points/points-history.js).
 
    Rows: the swap server's GET /api/history/:wallet (Helius first; giddy-key-swaps solana/history.js), each with a "View on Solscan"
    link. Tokens we don't list arriving alone (most likely spam) fold into one line that opens them. Nothing is kept in the browser.
 
-   Staying up to date (Madden, Dec 30: "I don't think web wallet is up to date with new transactions"). The list used to be read
+   Staying up to date (Tokin, Dec 30: "I don't think web wallet is up to date with new transactions"). The list used to be read
    once per visit, and once more 5 seconds after a swap, which is often before Solana's history lists it. Now it reads:
      - each time the drawer opens, and when the page comes back into view while it is open (a phone keeps the tab alive);
      - after a swap or send, again and again until that transaction's own row is there (expect(signature)), asking the server

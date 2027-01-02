@@ -1,4 +1,4 @@
-/* The blog's Suggest a post page (blog/suggest.html, built by blog/src/render.mjs suggestPage). Madden, Dec 27: "Users signed in
+/* The blog's Suggest a post page (blog/suggest.html, built by blog/src/render.mjs suggestPage). Tokin, Dec 27: "Users signed in
    can suggest content and it will be queued for review by appointed admins".
 
    1. Who is this? A browser that signed in on the Leaderboard page on this same site keeps the points engine's key

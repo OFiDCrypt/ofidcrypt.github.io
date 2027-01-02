@@ -1,7 +1,7 @@
-/* cabin-link shared/link.js · sha256:6cde70536603d743e499a17a497d15c5585726b70b1a63a1e042f644f32a8e2f · copied by cabin-link tools/sync.js: edit the shared file, then copy again */
+/* cabin-link shared/link.js · sha256:17a0ebbfbc76b27b84d99c054b4a198bca53ccdb00d0db8d9822ebc2aa62b530 · copied by cabin-link tools/sync.js: edit the shared file, then copy again */
 /* ===== CABIN LINK SHARED: link (cabin-link shared/link.js; team 2 owns it from Dec 30 2026). =====
    A small two-phone message link that any app can use, with one message type per feature, so Trip Sheet's Cabin Link and Blinko's card
-   swaps share one piece of code (Madden, Dec 29: keep the cabin-link code "aligned/shared"; Dec 30: "You can take charge of the shared
+   swaps share one piece of code (Tokin, Dec 29: keep the cabin-link code "aligned/shared"; Dec 30: "You can take charge of the shared
    cabin link code", Bluetooth in the Play app "with wifi fall back", and "consider the iPhone build as that will come next").
 
    Layers (each swappable on its own):

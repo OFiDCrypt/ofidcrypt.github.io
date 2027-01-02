@@ -1,7 +1,7 @@
 // liquidity/wallet/address-pill.js
 // ======================================================================================
 // The balance card's Get started button, which turns into the wallet address once a wallet is
-// connected, and back into Get started when it disconnects (Madden, Dec 27, 2026).
+// connected, and back into Get started when it disconnects (Tokin, Dec 27, 2026).
 //
 // One place on the card, two faces (wallet.html, #getStartedContainer):
 //   start    Get started: the brand button. A tap opens the Connect sheet (assets/js/webapp/wallet.js).

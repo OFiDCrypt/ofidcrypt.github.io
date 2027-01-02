@@ -1,5 +1,5 @@
 // Checks the Devnet test token faucet box (liquidity/faucet/faucet.js, giddys.ca/tokens): the faucet's own wallet is caught on the page
-// with its own message (Madden, Jan 2: he put that address in and got a wrong message), and Google's box is the compact one where the
+// with its own message (Tokin, Jan 2: he put that address in and got a wrong message), and Google's box is the compact one where the
 // normal one would be cut off. Run: node cloudflare/faucet.test.mjs   (no network: the engine and Google are stand-ins)
 import assert from 'node:assert/strict';
 import { join } from 'node:path';

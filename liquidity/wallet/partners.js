@@ -5,7 +5,7 @@
        partner sheet (wallet.html #partner-sheet), laid out like the Get Solana sheet: the partner's mark, title and line
      - the Get Solana sheet (wallet/modals.js openOnOffRampModal): Wealthsimple under the buy buttons, with its name;
        and on Sell USDC, Sell for cash opens the same partner sheet as Withdraw for the chosen currency
-   Words, codes and links are Madden's own (Dec 26), and so are the logos (brands/ofidcrypt/media/partners, which the Giddy's Shop app copies: resized, and cut
+   Words, codes and links are Tokin's own (Dec 26), and so are the logos (brands/ofidcrypt/media/partners, which the Giddy's Shop app copies: resized, and cut
    free of their backgrounds). mark 'giddy' sets a logo on the purple-pink Giddy's circle; others sit on white.
    A partner with no logo yet shows its name on a round tile. site is the partner's main site, for Learn more.
    wallet.css (Partner offers) draws them.
@@ -21,7 +21,7 @@ export const PARTNERS = {
         logo: '/brands/ofidcrypt/media/partners/koho.webp', // KOHO's lime wordmark, its white made see-through
         mark: 'giddy', // on the purple-pink Giddy's circle
         line: 'KOHO gives you Cash Back + e-Transfers + Top-Up all in one. Perfect for casual spenders.',
-        // KOHO's crypto page (Dec 26) lists Solana, deposits from outside wallets and sells straight to CAD; Madden sends USDC too
+        // KOHO's crypto page (Dec 26) lists Solana, deposits from outside wallets and sells straight to CAD; Tokin sends USDC too
         points: ['Send your Solana or USDC to KOHO, sell it for Canadian dollars and spend it with your KOHO card.'],
         offer: 'Use code I51IWVKDSN to get a bonus!',
         code: 'I51IWVKDSN',
@@ -32,7 +32,7 @@ export const PARTNERS = {
         name: 'Flipeet',
         title: 'Flipeet',
         withdraw: 'NGN',
-        logo: '/brands/ofidcrypt/media/partners/flipeet-badge.webp', // Madden's Digitized Retail badge, cut round
+        logo: '/brands/ofidcrypt/media/partners/flipeet-badge.webp', // Tokin's Digitized Retail badge, cut round
         mark: 'giddy',
         line: 'USDC to Naira.',
         soon: true, // a placeholder until the Flipeet partnership (and its API) is in place

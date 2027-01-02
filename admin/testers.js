@@ -1,4 +1,4 @@
-// admin.giddys.ca/testers (Madden, Dec 27): the tester list, saved on the swap server (giddy-key-swaps testers/). It is the one list
+// admin.giddys.ca/testers (Tokin, Dec 27): the tester list, saved on the swap server (giddy-key-swaps testers/). It is the one list
 // Demo mode reads, so saving it changes who sees the Demo checkout and devnet tokens. Nothing here moves money.
 (function () {
   'use strict';

@@ -3,7 +3,7 @@
    The leaning shapes, in one file that the wallet and the sign-up both load (it was the "Leaning square" block of
    liquidity/wallet/wallet.css). Every slanted box, field, button and step takes its lean and corner from here.
    ================================================================ */
-/* The one lean and corner for every slanted shape, defined once (Madden, Jan 2, 2027: "All of these styles should have same lean
+/* The one lean and corner for every slanted shape, defined once (Tokin, Jan 2, 2027: "All of these styles should have same lean
    and corner radius throughout"). They are the wallet's own values, which the live app already uses (wallet.css .lean: 8deg, 14px). */
 :root { --lean-angle: -8deg; --lean-unangle: 8deg; --lean-radius: 14px;
   /* the quiet line and fill of a box at rest (solid, so two pieces of one shape never show where they overlap) */
@@ -11,7 +11,7 @@
 
 /* Leaning square: a 2px outline leaning 8deg behind a tile, field or button (the outline leans, the content stays upright) */
 /* --lean-in: how far the lean pulls the outline's lower right corner in, so text on a tile's lower row keeps the same room
-   from the edge as the upper row (Madden, Dec 30: "Because of the container shape extra breathing room is needed") */
+   from the edge as the upper row (Tokin, Dec 30: "Because of the container shape extra breathing room is needed") */
 .lean { position: relative; isolation: isolate; --lean-in: 8px; }
 .lean::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border: 2px solid var(--line); border-radius: var(--lean-radius);
@@ -28,7 +28,7 @@
 .lean-btn::before { background: color-mix(in srgb, var(--brand) 14%, var(--surface-strong)); }
 .lean-btn:active::before { transform: skewX(var(--lean-angle)) scale(0.97); }
 
-/* ---- Added for the sign-up (Madden, Jan 2, 2027: "Keep the right side upright", "Make sure the highlight shape matches"):
+/* ---- Added for the sign-up (Tokin, Jan 2, 2027: "Keep the right side upright", "Make sure the highlight shape matches"):
    .lean-left leans only the left edge. Two pieces make one shape: ::before is the wallet's leaning square, leaning 8deg from its
    bottom corner and ending part way across; ::after is an upright box from there to the right edge, with the right corners rounded
    and no left border, drawn over ::before's leaning right end. Nothing upright reaches left of the lean, so no corner shows, and
@@ -43,7 +43,7 @@
 .lean-left:active::before { transform: skewX(var(--lean-angle)); }
 .lean-btn.lean-left { --lean-fill: color-mix(in srgb, var(--brand) 14%, var(--surface-strong)); }
 
-/* ---- Content that follows the lean (liquidity/lean-step.js sets each row's margin from the slanted edge at its height; Madden,
+/* ---- Content that follows the lean (liquidity/lean-step.js sets each row's margin from the slanted edge at its height; Tokin,
    Jan 2: "Left alignment needs to be stepped with normal margin to follow line of lean"). The box keeps only the normal margin. ---- */
 :root { --lean-step-pad: 16px; }
 html .lean.lean-left.is-stepped { padding-left: var(--lean-step-pad); }   /* over a page's own wider fixed padding */

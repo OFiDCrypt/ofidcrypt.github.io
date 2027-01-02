@@ -1,4 +1,4 @@
-/* Liquidity side panel: the signature side window, for web pages and the Giddy's Shop app (Madden, Dec 27, 2026).
+/* Liquidity side panel: the signature side window, for web pages and the Giddy's Shop app (Tokin, Dec 27, 2026).
    The page version of the side drawer Giddy's Blinko draws in its game (apps/giddys-blinko/src/view/drawer.js, the Liquidity UI
    core note, section 7). The game draws in game units, so the two can't share code; they share the numbers in SPEC below.
    If you change one, change the other.

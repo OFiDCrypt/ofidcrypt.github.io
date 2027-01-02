@@ -1,4 +1,4 @@
-/* Liquidity notices: the bell in a host's header and the list it opens (Madden, Dec 29: "We probably need to add a notifications
+/* Liquidity notices: the bell in a host's header and the list it opens (Tokin, Dec 29: "We probably need to add a notifications
    icon through apps too"; Dec 30: "Start the bell build"). One module for every host; each host adds its own sources.
 
    The bell never pops anything up on its own: it only changes its count, so it can't interrupt a game or a checkout. The list
@@ -9,7 +9,7 @@
      (window.LiquidityNoticeSources = window.LiquidityNoticeSources || []).push({ load: () => Promise<[notice]> })
      notice: { id, title, text, counts (true: adds to the bell's count until the list is opened), badge(el)?, action?: { label, run } }
    window.LiquidityNotices: { add(source), refresh(), open(), close(), clear() }.
-   Clear all (Madden, Jan 1, 2027: "Add a clear all read to notifications"): takes every note now listed off the list on this
+   Clear all (Tokin, Jan 1, 2027: "Add a clear all read to notifications"): takes every note now listed off the list on this
    device until it comes back as a new one (a note with a new id, such as the next day's spin). No libraries. */
 import { createDrawer } from "../drawer.js";
 

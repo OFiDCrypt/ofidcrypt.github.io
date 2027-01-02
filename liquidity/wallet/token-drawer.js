@@ -1,6 +1,6 @@
 /* Token drawer: a token's card, drawn as a drawer that slides up out of the lower nav (the shared drawer, liquidity/drawer.js,
    the same glass and slide as Ask Giddy). The Giddy's Shop app opens it in place of the website's token page, so the app
-   never shows a wrapped website page (Madden, Dec 27, 2026). The website itself keeps its Details links to the token page;
+   never shows a wrapped website page (Tokin, Dec 27, 2026). The website itself keeps its Details links to the token page;
    it loads this module (wallet-page.js) but only the app calls it, from one place: native/shop-native.js in the app.
 
    Everything it shows comes from the token's own card on the wallet page (.tcard): the picture, name and line under it,

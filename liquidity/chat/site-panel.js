@@ -10,7 +10,7 @@
    and turns the check's own answers into lines the core already shows. Turnstile loads only when required
    (liquidity/chat/turnstile.js, removable). What should move into the core one day is marked "core:" below.
 
-   Kept chats (Madden, Jan 2, 2027): a signed-in account's chat carries across pages, with History, a restore prompt in a new visit and
+   Kept chats (Tokin, Jan 2, 2027): a signed-in account's chat carries across pages, with History, a restore prompt in a new visit and
    an email transcript (chat-history.js keeps them on the points engine, chat-history-view.js shows History and Email inside this
    drawer). A guest's chat is never kept, as before. The header: Online on the left, the title in the middle, Email and History on the
    right (History is the round clock button of the wallet and Leaderboard, liquidity/history/history.css .hist-btn).
@@ -287,7 +287,7 @@ export function mount({ anchor, fetch } = {}) {
 
   // ---------- opening and closing ----------
   // Opening never puts the cursor in the text box, so no keyboard pops up: the drawer slides up out of the lower nav and stays
-  // docked on it (Madden, Dec 25). Only while the text box has the cursor does the keyboard pin (./keyboard-pin.js) run: with a
+  // docked on it (Tokin, Dec 25). Only while the text box has the cursor does the keyboard pin (./keyboard-pin.js) run: with a
   // keyboard up it keeps the drawer sitting right on top of the keyboard, frame by frame, and shrinks it to fit the space that
   // is left above; with no keyboard the drawer sits on the nav. The page behind is held still the whole time the drawer is
   // open (the shared drawer's page lock), so the view can't slide under the keyboard.

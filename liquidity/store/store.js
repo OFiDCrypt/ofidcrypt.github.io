@@ -5,7 +5,7 @@
 // Layout lives in store.css, colours in the brand pack, checkout in checkout.js.
 // checkout.mode "live" uses checkout-live.js (server + wallet module); "demo" uses checkout-demo.js; "test" uses
 // checkout-test.js (the app's test shop: no real money, products from the server, see stores/giddys-test/store.json).
-// checkout.demo (Madden, Dec 27): while live checkout is off and the owner has the test shop on (admin.giddys.ca/test-shop),
+// checkout.demo (Tokin, Dec 27): while live checkout is off and the owner has the test shop on (admin.giddys.ca/test-shop),
 // the store's own Checkout runs the test checkout on the store's own products, marked Demo: Square sandbox cards and
 // Solana devnet tokens, with the payment settings of the store file that demo.store names and the words in demo.note.
 // Card payments go through pay-card.js and the provider adapter the server names (card-square.js).
@@ -42,14 +42,14 @@ const testCode = new URLSearchParams(location.search).get('testcode');
 const demo = store.checkout.mode === 'demo';
 // The store file's own checkout. The Demo checkout (on only while live checkout is off and the server says the test shop is on)
 // is asked for below without holding up the page: the page waits for it at most DEMO_WAIT, then draws as it is and switches the
-// checkout over when the answer comes (Madden, Jan 2: the shop was blank for 1 to 2 s on the website, and in the app the
+// checkout over when the answer comes (Tokin, Jan 2: the shop was blank for 1 to 2 s on the website, and in the app the
 // middle showed its 1.5 s fallback under the opening's squares, then hid and faded in again).
 const DEMO_WAIT = 350;   // ms
 const demoAnswer = demoCheckout(store.checkout);
 const demoShop = await Promise.race([demoAnswer, new Promise((r) => setTimeout(() => r(undefined), DEMO_WAIT))]);
 if (demoShop) store.checkout = demoShop;
 // The Demo checkout is on for this wallet, so the Demo mode tab rises here too (liquidity/demo-tab.js). Its saved answer is kept
-// per site address, and the wallet page that sets it lives at wallet.giddys.ca, so shop.giddys.ca never saw it (Madden, Jan 2:
+// per site address, and the wallet page that sets it lives at wallet.giddys.ca, so shop.giddys.ca never saw it (Tokin, Jan 2:
 // "The demo tab is lost from the shop on web"). In the app both pages share one address, which is why the app showed it.
 if (demoShop) window.LiquidityDemoTab?.set(true);
 let co = store.checkout;
@@ -152,7 +152,7 @@ function showBuy(p) {
 }
 
 // ---------- the little message ("... added", "Cart cleared") ----------
-// A tab that rises from behind the lower nav, or from behind the cart bar while that shows (liquidity/nav-pop.js; Madden, Dec 29:
+// A tab that rises from behind the lower nav, or from behind the cart bar while that shows (liquidity/nav-pop.js; Tokin, Dec 29:
 // in the style of the Demo mode tab, which is Trip Sheet's cabin calculator tab). say() is also handed to checkout.js.
 const pop = createNavPop($('toast'));
 function say(msg) { pop(msg); }

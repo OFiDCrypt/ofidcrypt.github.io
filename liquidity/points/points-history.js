@@ -1,5 +1,5 @@
 /* Points history: the account's points, rounds, cards, card swaps, unlocks and wheel spins, newest first, in the history drawer
-   (liquidity/history/history-drawer.js). Moved here from the wallet (Madden, Dec 30: "move the points history to
+   (liquidity/history/history-drawer.js). Moved here from the wallet (Tokin, Dec 30: "move the points history to
    leaderboard/account and keep wallet on chain records"). Opened from the clock button beside "Signed in as" on the website's
    Leaderboard (liquidity/points/site-board.js) and on the Giddy's Shop app's Points tab (apps/giddys-shop/mobile/native/points.js).
 

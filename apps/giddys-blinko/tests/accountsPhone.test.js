@@ -151,9 +151,9 @@ test('A signed-in or linked account still on its made-up name shows "No name yet
   await host.api.refreshMe(); await settle();
   assert.equal(game.profile.name, 'No name yet');
   assert.equal(game.profile.unnamed, true);
-  p.nameChosen = true; p.name = 'Madden';
+  p.nameChosen = true; p.name = 'Tokin';
   await host.api.refreshMe(); await settle();
-  assert.equal(game.profile.name, 'Madden');
+  assert.equal(game.profile.name, 'Tokin');
   assert.equal(game.profile.unnamed, false);
 });
 
@@ -222,7 +222,7 @@ test('#signin=: a guest signs in to the code\'s account; a Blinko with its own p
   finally { GB.CONFIG.links.signInHash = true; }
 });
 
-// Dec 29 (Madden: "Start on all four", a tester with both apps): Giddy's Shop's Play Blinko opens Blinko with
+// Dec 29 (Tokin: "Start on all four", a tester with both apps): Giddy's Shop's Play Blinko opens Blinko with
 // #signin=<code>&from=giddys-shop&acct=<the shop's player id>. The words name the shop; a Blinko already on that account stays quiet and
 // leaves the code unused; the "already has its own points" note shows once per account on this phone.
 test('#signin= from Giddy\'s Shop: its name in the words, quiet when already on that account, the kept note once', async () => {
@@ -265,7 +265,7 @@ test('&from= and &acct= are taken out of the address with the code; broken ones 
   assert.equal(b.hash, '');
 });
 
-test('Family version (Madden, Jan 2): nobody types a name; Giddy picks one, ANOTHER NAME picks again, KEEP IT saves it, and it is not changed after', async () => {
+test('Family version (Tokin, Jan 2): nobody types a name; Giddy picks one, ANOTHER NAME picks again, KEEP IT saves it, and it is not changed after', async () => {
   GB.Family._reset(); GB.Family.turnOn();
   try {
     assert.equal(GB.Family.giddyName(0), 'Bouncy Otter');

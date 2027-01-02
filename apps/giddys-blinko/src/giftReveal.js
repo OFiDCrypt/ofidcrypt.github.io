@@ -1,5 +1,5 @@
 /**
- * The gifted card reveal (Madden, Dec 25: "dramatic spotlight zoom top left spotlight switch on, right spotlight zoom switch on pan down card
+ * The gifted card reveal (Tokin, Dec 25: "dramatic spotlight zoom top left spotlight switch on, right spotlight zoom switch on pan down card
  * shaded behind light flicker and turn reveal with prowess for gifted cards ... picture close up, quick zoom out reveal"; "Full screen and end
  * by zooming in to your card message"). Full screen, plain DOM and the Web Animations API (no Phaser, so it plays over the home screen in the
  * web game and in the store apps alike):
@@ -7,13 +7,13 @@
  *   1. dark stage                     5. the lights flicker, the card comes out of the shade
  *   2. top left spotlight switches on 6. the card turns over with a lift, a burst of sparks and gold rays
  *   3. top right spotlight on          7. three slow close-ups, each gliding left to right, joined by a soft bloom of light
- *   4. the camera zooms out and pans      (Madden, Dec 26): the Giddy's logo at the top, the bottom of the card, then the picture;
+ *   4. the camera zooms out and pans      (Tokin, Dec 26): the Giddy's logo at the top, the bottom of the card, then the picture;
  *                                         ("half speed and more elegant": long ease in and out, faint speed lines, no hard cuts)
  *                                         a fast zoom out, the card pulls back into focus, with the NEW CARD! tiles and the holo light
  *      down to the card, face down     8. the end: a push in on the card and the gift message, with COLLECT and LATER
  *      and shaded behind the lights
  *
- * The build-up follows the feel of a sports-card pack opening (Madden: "think like fifa football card reveals"), drawn all in Blinko's own look:
+ * The build-up follows the feel of a sports-card pack opening (Tokin: "think like fifa football card reveals"), drawn all in Blinko's own look:
  * before the turn a glow in the card's rarity colour swells behind it and beams of that colour shoot up, so the player can guess how good
  * it is a moment before they see it (gold for an Original, purple for rare, teal for uncommon, silver-blue for common).
  *
@@ -44,7 +44,7 @@
     panDown: { at: 1250, ms: 1050 },    // from up in the lights, down to the card
     flicker: { at: 2350, ms: 650 },     // the lights flicker and the card comes out of the shade
     turn: { at: 3000, ms: 800 },        // the card turns over; sparks at the halfway point
-    // The three close-ups run at half the speed of the first version (Madden, Dec 26: "half speed and more elegant"). Each is joined to
+    // The three close-ups run at half the speed of the first version (Tokin, Dec 26: "half speed and more elegant"). Each is joined to
     // the next by BLOOM ms of soft light that starts just before the cut, so the jump never shows.
     panLogo: { at: 3850, ms: 840 },     // close up, gliding left to right across the Giddy's logo at the top of the card
     panBottom: { at: 4830, ms: 1120 },  // the strip panel's two sticker pads, as the large card's peel showcase does it, gliding from one to the other
@@ -65,11 +65,11 @@
   const CSS = `
 .gr-stage{position:fixed;inset:0;z-index:45;background:#05030c;overflow:hidden;color:${INK};font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 /* The camera moves over the whole stage, but only between 1.9 times (up in the lamps) and 1. The close-ups zoom the card alone (.gr-lens):
-   a phone paints a zoomed layer again at its zoom, and a full-screen layer at nearly 4 times broke up on Android (Madden, Dec 29). No will-change
+   a phone paints a zoomed layer again at its zoom, and a full-screen layer at nearly 4 times broke up on Android (Tokin, Dec 29). No will-change
    either: it made the browser keep the first zoom's picture for the whole reveal. */
 .gr-camera{position:absolute;inset:0;transform-origin:50% 0;transform:translateY(18%) scale(1.9)}
 .gr-calm .gr-camera{transform:none}
-/* The spotlights, made to look like light (Madden, Dec 26: soft edges, haze and dust, light spill, breathing). Each is a canvas painted once
+/* The spotlights, made to look like light (Tokin, Dec 26: soft edges, haze and dust, light spill, breathing). Each is a canvas painted once
    (src/giftRevealLights.js): no CSS filter or blend mode, which cost a full-size picture each in the phone's graphics memory at every zoom. */
 .gr-spot{position:absolute;top:-4%;width:120%;height:110%;pointer-events:none;opacity:0}
 .gr-spot.l{left:-10%}.gr-spot.r{right:-10%}
@@ -91,7 +91,7 @@
    white "Giddy's" needs no backing, in the light theme too. logoIn() keeps its room from the start. */
 .gr-logo{display:block;width:min(46vw,170px);height:auto;margin:0 auto 6px;opacity:0;transition:opacity .5s ease}
 .gr-logo.gr-in{opacity:1}
-/* Soft shadows so the heading and the card's name read over the stage picture's lamps and floor at any screen shape (Madden, Jan 2): em
+/* Soft shadows so the heading and the card's name read over the stage picture's lamps and floor at any screen shape (Tokin, Jan 2): em
    units, so they grow and shrink with the text */
 .gr-head b{display:block;color:${GOLD};font-size:21px;letter-spacing:.06em;text-shadow:-.18em 0 .4em rgba(0,0,0,.7),.18em 0 .4em rgba(0,0,0,.7),0 .05em .12em rgba(0,0,0,.55)}
 .gr-head span{color:${MUTED};font-size:13px}
@@ -118,7 +118,7 @@
 .gr-tiles span{transform:rotateY(180deg);width:22px;height:30px;border-radius:4px;display:grid;place-items:center;font:800 17px system-ui,sans-serif;color:${NAVY};background:linear-gradient(#fff3c4,${GOLD});backface-visibility:hidden}
 .gr-tiles span.gap{background:transparent}
 .gr-calm .gr-tiles span{transform:none}
-/* The message, centred across and down (Madden, Jan 2); the admin keeps gift messages to one short line (admin/gifts.js MAX) */
+/* The message, centred across and down (Tokin, Jan 2); the admin keeps gift messages to one short line (admin/gifts.js MAX) */
 .gr-msg{margin-top:12px;width:min(88vw,420px);min-height:48px;box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#241a47;border:2px solid rgba(245,194,66,.45);display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line;overflow-wrap:anywhere;max-height:24vh;overflow-y:auto;opacity:0}
 .gr-btns{display:flex;gap:10px;margin-top:14px;width:min(88vw,420px);opacity:0}
 .gr-btns button{flex:1;min-height:50px;border-radius:999px;border:3px solid ${GOLD};font:800 16px system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -129,7 +129,7 @@
 .gr-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .gr-lines{position:absolute;left:-20%;top:-20%;width:140%;height:140%;opacity:0;pointer-events:none;display:block}
 /* Before the show, when the phone's sound is still locked (an iPhone until the first tap): the player taps once to open the gift, and that
-   tap lets the sound play (Madden, Dec 29: on his iPhone it played without sound) */
+   tap lets the sound play (Tokin, Dec 29: on his iPhone it played without sound) */
 .gr-gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;box-sizing:border-box}
 .gr-gate b{color:${GOLD};font-size:21px;letter-spacing:.06em}
 .gr-gate span{color:${MUTED};font-size:13px}
@@ -153,7 +153,7 @@
 
   // ---- tilt with the phone (build 128; Tokin, Dec 29, iPhone Safari: "no pan/tilt"; asked for motion that follows the phone) ----
   // iPhone and iPad only. The card sways gently by itself (up to TILT.sway degrees), round its own middle, so it stays centred.
-  // It no longer asks for the phone's motion (Madden, Dec 29: the "motion and orientation" pop-up "was a misunderstanding of
+  // It no longer asks for the phone's motion (Tokin, Dec 29: the "motion and orientation" pop-up "was a misunderstanding of
   // what we wanted"; the close-ups glide without it). ask() is kept so a later build can turn motion back on in one place, but does nothing.
   const TILT = Object.freeze({ max: 6, sway: 2.2, swayMs: 5200, ease: 0.12 });
   function Tilt(el, on) {
@@ -200,7 +200,7 @@
     };
   }
 
-  // ---- the peel hint, copied from the live sticker peel (view/cardPeel.js; Madden, Dec 26: "copy the peel loft from the actual live peel") ----
+  // ---- the peel hint, copied from the live sticker peel (view/cardPeel.js; Tokin, Dec 26: "copy the peel loft from the actual live peel") ----
   // The strip lifts from the round badge a short way, as a finger drags it, folding back on itself and showing a sliver of what is printed
   // underneath, then sticks back with the release's spring; twice. Same shape, fold and colours as the live peel, as CSS clip paths.
   const PEEL_HINT = Object.freeze({ lift: 0.16, liftMs: 420, holdMs: 260, gapMs: 520, times: 2, points: 24 });
@@ -282,7 +282,7 @@
   }
 
   /**
-   * The close-ups' lens, worked out frame by frame (iPhone and iPad; build 129). On Madden's iPhone the lens's Web Animations did not move it
+   * The close-ups' lens, worked out frame by frame (iPhone and iPad; build 129). On Tokin's iPhone the lens's Web Animations did not move it
    * (Dec 29, build 128: "the card still doesn't pan like it does on android"), as the full-screen camera's seemed not to before build 127
    * (it stayed zoomed in at the top). Likely Safari's own animator dropping several delayed transform animations on one element, or the
    * card's tilt (set every frame) restarting them. Here the same moves are set on the lens each frame, which Safari can't drop.
@@ -309,7 +309,7 @@
 
   /**
    * The card's width: as big as it looks good, then smaller until the whole end screen (title, card, name, NEW CARD!, message, buttons) fits
-   * the screen that is really there (Madden, Dec 29: the buttons didn't always show, and on his iPhone it didn't fit). `used` and `avail`
+   * the screen that is really there (Tokin, Dec 29: the buttons didn't always show, and on his iPhone it didn't fit). `used` and `avail`
    * are px from a first layout; the card's height is 7/5 of its width.
    */
   function fitWidth(w, used, avail, least = 120) {
@@ -326,7 +326,7 @@
 
   /**
    * Resolves once the card pictures are decoded (at most `ms`), then one frame. On a first play they are not in the phone's cache yet, and a
-   * timeline that starts at once draws them half loaded: choppy, in squares (Madden, Dec 26; "You can apply the two other reveal fixes", Jan 2).
+   * timeline that starts at once draws them half loaded: choppy, in squares (Tokin, Dec 26; "You can apply the two other reveal fixes", Jan 2).
    */
   function picturesReady(imgs, ms) {
     const one = i => (typeof i.decode === 'function' ? i.decode() : new Promise(r => { if (i.complete) r(); else { i.addEventListener('load', r); i.addEventListener('error', r); } })).catch(() => {});
@@ -372,7 +372,7 @@
     const logoIn = parent => {
       if (!logoOn) return null;
       const img = el('img', 'gr-logo', parent); img.alt = 'Giddy\u2019s Cards'; img.decoding = 'async';
-      // its room is kept before the picture arrives, so nothing under it moves down when it does (Madden, Jan 2: "a downwards small jolt"
+      // its room is kept before the picture arrives, so nothing under it moves down when it does (Tokin, Jan 2: "a downwards small jolt"
       // of the gift screen before the tap) and the fit below counts it
       img.style.aspectRatio = String(1 / LOGO_ASPECT);
       const show = () => requestAnimationFrame(() => img.classList.add('gr-in'));
@@ -558,7 +558,7 @@
         shades.forEach(sh => anim(run, sh, [{ opacity: 0.82 }, { opacity: 0.3, offset: 0.3 }, { opacity: 0.7, offset: 0.45 }, { opacity: 0 }], { ...P.flicker, ease: 'linear' }));
         anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], P.flicker);
         spills.forEach(sp => anim(run, sp, [{ opacity: 0 }, { opacity: 1 }], P.flicker));
-        // the warm edges come once the card has turned: they sit outside the 3D turn, so during it they would outline an empty card (Madden, Dec 26)
+        // the warm edges come once the card has turned: they sit outside the 3D turn, so during it they would outline an empty card (Tokin, Dec 26)
         anim(run, warm, [{ opacity: 0 }, { opacity: 1 }], { at: P.turn.at + P.turn.ms, ms: 600 });
         // once the lights have settled they breathe a very little, out of step with each other, and the dust drifts
         const settled = P.flicker.at + P.flicker.ms;
@@ -664,7 +664,7 @@
         // On an iPhone or iPad the lens is moved frame by frame (LensGlide), the same moves; elsewhere by Web Animations, as in build 127.
         const byFrames = !!(Lights && Lights.appleTouch && Lights.appleTouch()) || o.lensByFrames === true;
         const glideSteps = [], SOFT_FN = bezier(0.42, 0, 0.28, 1);
-        // The bottom one is the strip panel's sticker pads, the way the large card's peel showcase shows them (Madden, Dec 26: "mimic the
+        // The bottom one is the strip panel's sticker pads, the way the large card's peel showcase shows them (Tokin, Dec 26: "mimic the
         // bottom ... we already use on large preview sticker peel", view/cardPeel.js SHOTS): in on the left pad with a slow push and drift,
         // then a smooth glide across to the right pad, each with a soft light running across the printed panel, kept inside it.
         // GLIDE: the share of panBottom spent moving from the left pad to the right one (the middle of the step).
@@ -775,7 +775,7 @@
       if (peelSet && !reduced) peelHint(peelSet, endRun, E.ms + 300);
       if (hint) hint.remove();
       // Once the end has played, its words and buttons are set for good in the page itself, whatever the phone did with the animations
-      // (Madden, Dec 29: "The final button selection doesn't always show"). Without the animations at all they show at once.
+      // (Tokin, Dec 29: "The final button selection doesn't always show"). Without the animations at all they show at once.
       const settle = () => {
         [head, nameEl, msg, btns].concat(tiles ? [tiles] : []).forEach(x => { x.style.opacity = '1'; x.style.transform = 'none'; });
         if (tiles) [...tiles.children].forEach(t => { t.style.transform = 'none'; });

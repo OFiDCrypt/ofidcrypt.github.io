@@ -1,6 +1,6 @@
 /* ================================================================
    liquidity/signup/plans.js
-   The testers' plans page (pages/plans.html, Madden, Jan 2, 2027: "The pricing plans will be available only to testers that are
+   The testers' plans page (pages/plans.html, Tokin, Jan 2, 2027: "The pricing plans will be available only to testers that are
    set in the admin panel for now", then "Hide them on the server"). The Commerce service decides: GET /v1/commerce/setup/options,
    sent signed in, carries Plus and Pro prices only for an account on the admin panel's tester list (account-service
    src/commerce/testers.js asks the points engine). So this page shows the plans when the prices came with them, and a short note

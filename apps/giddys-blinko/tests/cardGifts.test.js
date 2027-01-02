@@ -26,7 +26,7 @@ function setup({ answers = [], reply } = {}) {
   return { gifts, calls, shown, applied };
 }
 
-test('a gift with no message shows the general thanks under the card (Madden, Jan 2: optional, with a default)', async () => {
+test('a gift with no message shows the general thanks under the card (Tokin, Jan 2: optional, with a default)', async () => {
   const t = setup();
   t.gifts.take({ gifts: [Object.assign({}, GIFT, { id: 'g0', message: '  ' })] });
   await settle();
@@ -181,7 +181,7 @@ test('reveal peel hint: the live peel\'s own shape (view/cardPeel.js), the same 
   assert.equal(look.peel, true); assert.ok(/golden-giddy-under/.test(look.under));
 });
 
-// ---- Dec 29 (Madden: breakup on Android, buttons not always showing, iPhone silent and not fitting, gift must always show) ----
+// ---- Dec 29 (Tokin: breakup on Android, buttons not always showing, iPhone silent and not fitting, gift must always show) ----
 
 test('close-ups zoom the card in its lens with the camera resting, landing the aimed point in the middle of the screen', () => {
   const R = GB.GiftReveal, view = { w: 412, h: 891 }, box = { x: 78, y: 210, w: 256, h: 358 };
@@ -261,7 +261,7 @@ test('iPhone lens glide (build 129): frame by frame it lands where the Web Anima
   assert.ok(Math.abs(css[0] - a.tx) < 0.1 && Math.abs(css[1] - a.ty) < 0.1 && Math.abs(css[2] - a.L) < 0.001);
 });
 
-test('the reveal never asks an iPhone for its motion (Madden, Dec 29: no "motion and orientation" pop-up); the card only sways', () => {
+test('the reveal never asks an iPhone for its motion (Tokin, Dec 29: no "motion and orientation" pop-up); the card only sways', () => {
   const src = fs.readFileSync(path.join(root, 'src/giftReveal.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
   assert.doesNotMatch(src, /requestPermission\s*\(/);
 });
@@ -299,7 +299,7 @@ test('a collected award copy: the collection is refreshed once the award wallet 
   assert.equal(applied.at(-1).awardCards[0].id, 'a7', 'the landed copy is applied to the collection');
 });
 
-test('the stage picture (Madden, Jan 2): the card stands on its floor where the two beams meet, and the reveal paints no light of its own over the card', () => {
+test('the stage picture (Tokin, Jan 2): the card stands on its floor where the two beams meet, and the reveal paints no light of its own over the card', () => {
   const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
   const S = GB.GiftRevealStage, P = S.PICTURE;
   assert.ok(fs.existsSync(path.join(root, 'assets/gifts/stage-lamps.webp')));

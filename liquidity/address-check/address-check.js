@@ -2,7 +2,7 @@
    Liquidity plug-in: the address checker ("Check an address" on giddys.ca/tokens). Someone pastes a Solana address and
    learns whether it really belongs to Giddy's or OFiDCrypt before they send anything to it.
    Brought back from the original site's "Validate Address" box (onegiddy.html, bouncyball.html, cadg.html), Dec 28, 2026,
-   on Madden's ask: "Did the address checker ever get added to the new site?" / "It was on the original site tokens page".
+   on Tokin's ask: "Did the address checker ever get added to the new site?" / "It was on the original site tokens page".
 
    It holds no layout and no brand: the page gives it the form, and the looks are in address-check.css. Nothing goes to a
    server: the check runs in the browser against TRUSTED (trusted-addresses.js).

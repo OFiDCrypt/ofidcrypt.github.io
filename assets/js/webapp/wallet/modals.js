@@ -218,7 +218,7 @@ export function showExchangeInfo() {
 }
 
 // ====================== TX SUCCESS MODAL ======================
-// Giddy's own done sheet, shown once the server has confirmed the swap (Madden, Dec 27: in place of a wallet's "Transaction
+// Giddy's own done sheet, shown once the server has confirmed the swap (Tokin, Dec 27: in place of a wallet's "Transaction
 // signed"). result: swap-engine.js performSwap's answer. receipt: swap-sheet.js's facts, as text; a test swap's values read
 // No money value.
 export function showTxSuccess(result, receipt = {}) {

@@ -1,4 +1,4 @@
-/* The bell on every blog page, blog.ofidcrypt.com and blog.giddys.ca alike (Madden, Jan 1, 2027: the bell "needs to be
+/* The bell on every blog page, blog.ofidcrypt.com and blog.giddys.ca alike (Tokin, Jan 1, 2027: the bell "needs to be
    consistent"). The same bell and list as the website and the Giddy's Shop app (liquidity/notify/notices.js), in the header's
    own button look, before the menu button. Its notes are about the blog you're reading and follow the brand pick in place
    (liquidity/blog-brands.js, window.LiquidityBlogBrand): a welcome that says whose posts you're viewing, with Show all or back to
@@ -17,7 +17,7 @@
   const menu = tools.querySelector(".menu-btn");
   const holder = menu ? menu.parentNode : tools;
   if (!holder.closest(".tools")) holder.classList.add("tools");
-  // It goes in once notices.css has loaded (below), so a refresh never shows an unstyled button first (Madden, Jan 2, 2027).
+  // It goes in once notices.css has loaded (below), so a refresh never shows an unstyled button first (Tokin, Jan 2, 2027).
   const addButton = () => {
     if (holder.querySelector('[data-tool="bell"]')) return;
     const b = doc.createElement("button");

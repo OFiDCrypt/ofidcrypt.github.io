@@ -1,6 +1,6 @@
 # Gives the Originals' card fronts (Golden Giddy, and any Original added later) the same rounded outline as every other Blinko card.
 #
-# Why (Madden, Dec 29: "Golden giddy ... is the only one that doesn't have rounded corners"): every game card front is a 750 x 1050 picture whose
+# Why (Tokin, Dec 29: "Golden giddy ... is the only one that doesn't have rounded corners"): every game card front is a 750 x 1050 picture whose
 # four corners are see-through, so the card itself is round-cornered wherever the game draws it. Golden Giddy's picture was made on Dec 25 by
 # recolouring the hero frame, and that step lost the see-through corners (its corners are solid gold), and its half-size copy in assets/cards/small/
 # had no see-through part at all. The card book draws the half-size copy, so that is where the square corners showed most; the card viewer and the

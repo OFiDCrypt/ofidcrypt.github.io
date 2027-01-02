@@ -15,6 +15,6 @@
 .lqd-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); justify-self: center; }
 .lqd-sheet h2 { font-size: 22px; margin: 0; }
 .lqd-lead { color: var(--ink-soft); font-size: 15px; margin: 0; }
-/* "Not now" sits under the big Spin button: full width like it, quieter, with room above (Madden: small buttons under large ones) */
+/* "Not now" sits under the big Spin button: full width like it, quieter, with room above (Tokin: small buttons under large ones) */
 .lqd-cancel { justify-self: stretch; margin-top: 4px; min-height: 44px; border-radius: 14px; border: 1px solid var(--line); background: transparent; color: var(--ink-soft); font: inherit; font-weight: 600; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .lqd-scrim, .lqd-sheet { transition: none; } }

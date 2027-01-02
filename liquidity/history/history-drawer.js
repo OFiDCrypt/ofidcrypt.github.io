@@ -1,6 +1,6 @@
 /* History drawer: one list of past events in the shared drawer (liquidity/drawer.js), opened from a clock button. Used by
    the wallet's on-chain history (liquidity/wallet/activity.js) and the account's points history on the Leaderboard and the
-   Giddy's Shop app's Points tab (liquidity/points/points-history.js). Madden, Dec 30: "The transactions shouldn't lead, they
+   Giddy's Shop app's Points tab (liquidity/points/points-history.js). Tokin, Dec 30: "The transactions shouldn't lead, they
    should be in an expandable drawer or time icon button"; "keep wallet on chain records" and points history on the Leaderboard.
 
    This file only knows how to show a list: the drawer, its head, loading, empty and failed lines, Show more, and reading again

@@ -197,7 +197,7 @@
       document.title = 'Page not found | ' + site.name;
       document.getElementById('path').textContent = location.host + location.pathname;
       var report = document.getElementById('report');
-      /* The report goes to the brand's contact form, not an email that opens the mail app (Madden, Jan 1). The form
+      /* The report goes to the brand's contact form, not an email that opens the mail app (Tokin, Jan 1). The form
          mail carries the page the visitor came from. */
       report.href = site.brand === 'giddys' ? 'https://giddys.ca/#contact' : 'https://www.ofidcrypt.com/pages/contact?topic=link';
 

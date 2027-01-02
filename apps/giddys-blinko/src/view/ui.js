@@ -208,7 +208,7 @@
       g.fillStyle(0xf5c542, 1).fillRoundedRect(30, 66, 36, 6, 3);
       g.generateTexture('ui/icon-easel', 96, 96);
       g.clear();
-      // Crane for the world builder button (Dec 29, the mock-up Madden approved): a lattice mast, the jib across the top with its peak, a hook on its cable
+      // Crane for the world builder button (Dec 29, the mock-up Tokin approved): a lattice mast, the jib across the top with its peak, a hook on its cable
       g.lineStyle(5, 0xf5c542, 1);
       g.beginPath(); g.moveTo(32, 28); g.lineTo(32, 80); g.moveTo(44, 28); g.lineTo(44, 80); g.strokePath();                         // the mast's two legs
       g.lineStyle(3, 0xf5c542, 1);
@@ -274,7 +274,7 @@
    * A round button with a picture inside (settings gear, leaderboard trophy).
    * onRelease: true acts when the finger lifts over the button (a press that began on it), not on touch-down. For a button that opens a new
    * page (the world builder's crane): Phaser runs touch-down inside the browser's touchstart, and iPhone (Safari, its in-app views, the iOS
-   * web view) only lets a page open a new window from a finished tap, so it dropped the crane's new tab (Madden, Dec 30). The click sound
+   * web view) only lets a page open a new window from a finished tap, so it dropped the crane's new tab (Tokin, Dec 30). The click sound
    * still plays on touch-down.
    */
   class IconButton {

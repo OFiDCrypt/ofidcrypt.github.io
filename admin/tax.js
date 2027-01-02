@@ -1,4 +1,4 @@
-// admin.giddys.ca/tax (Madden, Dec 27): the shop's sales tax settings, saved on the swap server (giddy-key-swaps tax/).
+// admin.giddys.ca/tax (Tokin, Dec 27): the shop's sales tax settings, saved on the swap server (giddy-key-swaps tax/).
 // Off until switched on. A change applies to the next order; orders already made keep the tax they were charged.
 (function () {
   'use strict';

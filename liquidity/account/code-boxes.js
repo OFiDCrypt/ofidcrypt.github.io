@@ -1,6 +1,6 @@
 /* ================================================================
    liquidity/account/code-boxes.js
-   The six boxes for an emailed sign-in code, one shared piece for every place our sites ask for one (Madden, Jan 2, 2027:
+   The six boxes for an emailed sign-in code, one shared piece for every place our sites ask for one (Tokin, Jan 2, 2027:
    "make the individual auth code input move to next field automatically after input and allow paste to all fields";
    "checking all other 6 digit verification [boxes] are upright"). Each box is the shared lean (liquidity/lean.css): the left edge
    slanted 8 degrees, the right edge upright, the wallet's 14px corner.

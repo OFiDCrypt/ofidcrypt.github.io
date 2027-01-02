@@ -1,14 +1,14 @@
 /**
  * Liquidity Demo mode tab: a small tab that rises from behind the lower nav and stays there while this wallet is in Demo mode
- * (devnet test tokens, no real money), with a red recording dot to its left. Madden, Dec 27: in place of the Demo line at the top
+ * (devnet test tokens, no real money), with a red recording dot to its left. Tokin, Dec 27: in place of the Demo line at the top
  * of the wallet page, "a pop-up notification from behind the lower navigation bar that says demo mode with a recording symbol red
  * to the left of it the same as we have in the cabin calculator on trip sheet page 1" (Trip Sheet's .kcc-toast.tabm with .kcc-rec,
  * trip-sheet app-source/keypad.css; the same shape, sizes and timing here).
  *
  *   LiquidityDemoTab.set(on)   the wallet page says so once it knows the wallet's network (liquidity/wallet/network.js)
- *   LiquidityDemoTab.makeRoom(away)   another message takes this spot for a moment (liquidity/nav-pop.js, Madden, Dec 29): true
+ *   LiquidityDemoTab.makeRoom(away)   another message takes this spot for a moment (liquidity/nav-pop.js, Tokin, Dec 29): true
  *                              slides the tab down behind the lower nav, false brings it back; Demo mode itself doesn't change
- * Where it sits (Madden, Dec 29): on top of whatever is pinned above the lower nav and showing ([data-nav-stack].is-on, the shop's
+ * Where it sits (Tokin, Dec 29): on top of whatever is pinned above the lower nav and showing ([data-nav-stack].is-on, the shop's
  * cart bar), else on the lower nav. It follows that bar up and down. While the page scrolls down (the thumb moving up) it slides
  * away, also at the page's end, so the buttons it covered can be reached; scrolling back up brings it back.
  * The answer is kept in this browser with the wallet's address (localStorage), so every other page (shop, Points, Blinko) shows the

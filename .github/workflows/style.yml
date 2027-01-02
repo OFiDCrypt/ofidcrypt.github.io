@@ -1,4 +1,4 @@
-# Style checks on every push and pull request (Madden, Jan 2, 2027: "Add style checks"): tools/style-check.mjs, plain Node,
+# Style checks on every push and pull request (Tokin, Jan 2, 2027: "Add style checks"): tools/style-check.mjs, plain Node,
 # no packages. style-check.json lists team 2's folders (admin, cloudflare, functions, learn, giddys, the blog and docs
 # builders) and, for now, the files another branch is changing. Each problem prints as file:line and what to fix.
 name: Style checks

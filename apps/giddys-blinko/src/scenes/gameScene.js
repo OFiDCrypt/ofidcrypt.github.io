@@ -310,7 +310,7 @@
 
     /** True while any screen opened from the home screen is covering it. */
     /**
-     * An open collection redraws when the account's card counts changed (Madden, Jan 2: after a card swap the collection must show the
+     * An open collection redraws when the account's card counts changed (Tokin, Jan 2: after a card swap the collection must show the
      * new card sooner). Cards that went up get the NEW mark, as on opening. Left alone while one card is open large (the viewer), and when
      * nothing changed, so a page never jumps for nothing.
      */
@@ -341,12 +341,12 @@
       this.openDrawerScreen(name);
     }
 
-    // ---- the world builder button (Dec 29, Madden: "make sure the build preview button is there as well ... enable that for testers cause we
+    // ---- the world builder button (Dec 29, Tokin: "make sure the build preview button is there as well ... enable that for testers cause we
     // have the switch already"). The admin panel's 'builder' switch (src/gameFeatures.js) lights it; it opens builder/ in a new tab. ----
 
     /**
      * Where the builder opens: builder/ beside the game on the web; in the store apps the website's builder (CONFIG.builder.appUrl) in the phone's
-     * browser, since the app doesn't carry builder/ (Madden, Dec 29: "The builder and Plinko can also go in the app"). Null: no button
+     * browser, since the app doesn't carry builder/ (Tokin, Dec 29: "The builder and Plinko can also go in the app"). Null: no button
      * (also in the family version, which never leads to the full website).
      */
     builderLink() {

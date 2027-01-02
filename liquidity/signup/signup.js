@@ -1,7 +1,7 @@
 /* ================================================================
    liquidity/signup/signup.js
    The sign-up page (pages/signup.html): one account, a checkout profile, opening a store and selling with Concierge.
-   Plan: "Sign-up build: one account, profile and store setup" in the Commerce plan Doc (Madden, Jan 2, 2027).
+   Plan: "Sign-up build: one account, profile and store setup" in the Commerce plan Doc (Tokin, Jan 2, 2027).
    It only arranges the steps: the setup card is liquidity/setup/setup.js, the account is liquidity/account/session.js, and
    the servers check everything again (the account service: /v1/me/profile; Commerce: /v1/commerce/..., /v1/concierge/me/seller).
    1. State and helpers   2. Sign in   3. The three setups and Delete account   4. The account panel   5. Demo mode   6. Start
@@ -49,7 +49,7 @@
   // ====================== 3. THE THREE SETUPS AND DELETE ACCOUNT ======================
   function profileSteps() {
     return [
-      // Two names (Madden, Jan 2, 2027): Full name stays private for checkout and delivery; Player name is the public one on
+      // Two names (Tokin, Jan 2, 2027): Full name stays private for checkout and delivery; Player name is the public one on
       // leaderboards and in Giddy's games, kept by the points engine (GET/PATCH /v1/me through liquidity/points/site-session.js).
       { name: 'You', ey: 'Your profile', h: 'Who\u2019s shopping?', p: 'Checkout fills these in, so you type them once.',
         body: function () { return ui.field('name', 'Full name', { ph: 'First and last name', ac: 'name', small: 'Private. Only used for checkout and delivery.' }) +
@@ -112,10 +112,10 @@
       { name: 'Plan', ey: 'Your plan', h: 'Start free, grow when you\u2019re ready', p: 'Every store starts on Starter, free. Plus and Pro are coming soon. No fee on token sales, on any plan.',
         body: function () {
           return '<div class="setup-plans">' + plans.map(function (x) {
-            // Commerce sends a coming-soon plan's price only to an account on the admin panel's tester list (Madden, Jan 2: "Hide
+            // Commerce sends a coming-soon plan's price only to an account on the admin panel's tester list (Tokin, Jan 2: "Hide
             // them on the server"); everyone else gets its name, what it adds and Coming soon, with no price to show
             var price = x.monthlyCad != null ? '$' + x.monthlyCad + '<span style="display:block">a month</span>' : '';
-            // A plan that isn't open yet shows as Coming soon and can't be picked (Madden, Jan 2: "clarity on coming soon")
+            // A plan that isn't open yet shows as Coming soon and can't be picked (Tokin, Jan 2: "clarity on coming soon")
             return '<label class="setup-plan lean lean-left' + (x.soon ? ' is-soon' : '') + '"><input type="radio" name="plan" value="' + x.id + '" data-k="plan"' + (x.soon ? ' disabled' : (v('plan', 'starter') === x.id ? ' checked' : '')) + '><div><b>' + esc(x.name) + (x.soon ? '<span class="setup-soon">Coming soon</span>' : '') + '</b><span>' + esc(x.note) + '</span></div><div class="price">' + price + '</div></label>';
           }).join('') + '</div>' +
             '<fieldset class="cq-choice" data-f="adult"><legend>Age</legend><label class="lean lean-left"><input type="checkbox" name="adult" value="yes" data-k="adult"' + (v('adult', []).length ? ' checked' : '') + '>I\u2019m 18 or older</label></fieldset>' +
@@ -169,7 +169,7 @@
   }
 
   // Deleting the account (the privacy policy's "Deleting your account"): one step in the same setup card, with what goes, and a
-  // tick before the button works. The account service does the rest (DELETE /v1/me, its src/deleteAccount.js; Madden, Jan 2:
+  // tick before the button works. The account service does the rest (DELETE /v1/me, its src/deleteAccount.js; Tokin, Jan 2:
   // "fix both risks"): it keeps the account while a Concierge request is under way and says so, deletes the Giddy's points
   // player itself, and deletes nothing if the points can't be reached; its database closes a store at once and Commerce removes
   // it 30 days later (migrations/005_signup.sql). Its message is shown as it comes.
@@ -295,7 +295,7 @@
     A.ready.then(function () { open(arriving); });
   }
   // The panel is drawn at once, signed in or out as this browser already knows, so the page has its final layout from the start
-  // and the cards below never move under a finger (Madden, Jan 2: the sign-in card opened from a tap that the page's shift moved)
+  // and the cards below never move under a finger (Tokin, Jan 2: the sign-in card opened from a tap that the page's shift moved)
   paint();
   root.requestAnimationFrame(function () {
     var html = root.document.documentElement;

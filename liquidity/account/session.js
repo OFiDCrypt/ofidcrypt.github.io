@@ -1,6 +1,6 @@
 /* ================================================================
    liquidity/account/session.js
-   The one account on our sites (Madden, Jan 2, 2027: "one account", "minimum sign in requirements"). It keeps the account
+   The one account on our sites (Tokin, Jan 2, 2027: "one account", "minimum sign in requirements"). It keeps the account
    service's session between visits, so a person signs in once with an emailed code and stays signed in on Giddy's Shop,
    Concierge and Commerce, and carries it to our other sites without a second code. The points engine isn't needed: a page
    that wants points asks the engine separately (liquidity/points/site-session.js), and everything here works without it.

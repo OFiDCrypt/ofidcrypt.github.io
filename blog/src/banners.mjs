@@ -1,4 +1,4 @@
-// Page banners: a blog post can be picked as the top banner of a page on the website (Madden, Dec 31: "a set as web page
+// Page banners: a blog post can be picked as the top banner of a page on the website (Tokin, Dec 31: "a set as web page
 // banner for (web page) to optionally feature it with a link to the blog and include the blog bubble on the page too").
 // No Node here: blog/src/render.mjs (the build and the blog editor's preview) and the editor's server (functions/admin/api/blog,
 // for its list of pages) both use this file.
@@ -26,7 +26,7 @@ export const BANNER_PAGES = Object.freeze([
     url: 'https://giddys.ca/collectibles',
     file: 'collectibles.html',
     // Optional: where a tap on the banner picture goes. Left out, the picture opens the post like the bubble.
-    // Madden, Dec 31: "the image to the game and bubble to the blog" (the Blinko covers say PLAY NOW).
+    // Tokin, Dec 31: "the image to the game and bubble to the blog" (the Blinko covers say PLAY NOW).
     imageLink: { href: 'https://blinko.giddys.ca/', label: "Play Giddy's Blinko" },
     // Shown when no post is tagged banner: cards (the page's banner before Dec 31).
     fallback: {

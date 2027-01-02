@@ -1,4 +1,4 @@
-/* Wallet plug-in: the one place the website and the app ask which Solana network a wallet's token features use (Madden, Dec 27:
+/* Wallet plug-in: the one place the website and the app ask which Solana network a wallet's token features use (Tokin, Dec 27:
    "seamlessly switch between devnet and main net without affecting customer flow"; "Anything associated to tokens should be
    considered part of the devnet testing"). The shop server decides (giddy-key-swaps network/, GET /api/network/:wallet):
      devnet  while the owner has the test shop on (admin.giddys.ca/test-shop) and this wallet is on its test list: Demo mode
@@ -12,7 +12,7 @@
                                   swap result talk to Solana. Both nodes are the shop server's (/api/rpc, /api/rpc/devnet: Helius),
                                   so no key reaches a browser and the free public devnet node, which turns busy apps away, is never used.
                                   serverSends: the wallet only signs and the page sends through that node (sendSigned), as swaps do,
-                                  so a wallet's own sending can't stop a payment (Madden, Dec 27: Privy's own devnet send failed
+                                  so a wallet's own sending can't stop a payment (Tokin, Dec 27: Privy's own devnet send failed
                                   out of sight). On for both: a live SOL send (Dec 29, 02:19 UTC) stopped inside Privy before any send
                                   reached /api/rpc, the same failure Demo mode had on Dec 27.
      sendSigned(net, bytes)       sends a signed transaction through that network's node -> its signature

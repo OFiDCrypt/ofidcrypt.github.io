@@ -1,7 +1,7 @@
 // ================================================================
 // apps/giddys-shop/site/app-pay/app-pay.js
 // Giddy's Shop Android app: the card step, in a browser tab (shop.giddys.ca/app-pay?h=<key>, apps/giddys-shop/site/README.md).
-// Google Pay on the web refuses to run inside an app's own web view (Google's OR_BIBED_21, Madden Dec 27), so the app's
+// Google Pay on the web refuses to run inside an app's own web view (Google's OR_BIBED_21, Tokin Dec 27), so the app's
 // checkout hands its cart to the server (POST /api/payments/card/handoff) and opens this page in a browser tab.
 //
 //   1. GET /api/payments/card/handoff/<key>: the cart, the delivery details and the server's total.

@@ -1,5 +1,5 @@
 'use strict';
-// Every game card front has see-through corners (Madden, Dec 29: "Golden giddy ... is the only one that doesn't have rounded corners").
+// Every game card front has see-through corners (Tokin, Dec 29: "Golden giddy ... is the only one that doesn't have rounded corners").
 // The rounded corners live in each picture's alpha, so a front saved without alpha draws square. This reads only the WebP header, so it
 // catches a picture with no alpha at all (Golden Giddy's old half-size copy). tools/originals-outline.py checks the corners pixel by pixel.
 const { test } = require('node:test');

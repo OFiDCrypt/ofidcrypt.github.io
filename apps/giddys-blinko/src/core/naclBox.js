@@ -1,7 +1,7 @@
 /**
  * The small piece of NaCl that Phantom's and Solflare's deeplinks use (Dec 25): an X25519 key pair (WebCrypto), the shared key
  * (crypto_box_beforenm: HSalsa20 over the X25519 secret), and XSalsa20-Poly1305 to seal and open the JSON the wallet app sends back.
- * Plain JavaScript, no library (Madden's rule). Also base58, the way Solana writes keys and signatures.
+ * Plain JavaScript, no library (Tokin's rule). Also base58, the way Solana writes keys and signatures.
  * Only ever used to prove a wallet is the player's: nothing here can move money.
  */
 (function (GB) {

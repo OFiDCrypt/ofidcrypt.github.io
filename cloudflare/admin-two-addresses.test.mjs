@@ -1,4 +1,4 @@
-// The admin at two addresses (Madden, Jan 2, 2027: "Build step 1"): admin.giddys.ca is the Giddy's admin and admin.ofidcrypt.com
+// The admin at two addresses (Tokin, Jan 2, 2027: "Build step 1"): admin.giddys.ca is the Giddy's admin and admin.ofidcrypt.com
 // the OFiDCrypt admin. Both serve the same admin/ folder behind the same Access check; the admin functions ask the account service
 // for the role on the address's own site, and keep the two roles apart. Stand-ins for Access and the account service.
 // Run: node --test cloudflare/admin-two-addresses.test.mjs

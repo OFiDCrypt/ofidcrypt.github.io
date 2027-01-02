@@ -12,7 +12,7 @@ test('all 100 Series 1 cards are in the book, six to a page in number order, the
   const pages = GB.cardPages({}), looks = pages.filter(p => p.looksOnly || p.comingSoon);
   assert.equal(looks.length, 22);   // 17 emote pages, Pixel Giddy and Giddy Geezers two each (Jan 2 2027), boosts
   const emotes = looks.filter(p => p.id === 'bouncy');
-  assert.deepEqual(emotes.map(p => !!p.looksOnly), [true, ...Array(16).fill(false)], 'before launch only the first page is face up (Madden, Dec 29)');
+  assert.deepEqual(emotes.map(p => !!p.looksOnly), [true, ...Array(16).fill(false)], 'before launch only the first page is face up (Tokin, Dec 29)');
   assert.ok(emotes.slice(1).every(p => p.comingSoon), 'the rest are placeholders, marked Coming soon');
   assert.equal(emotes.length, 17); assert.equal(emotes[16].kinds.length, 4);
   assert.deepEqual(emotes.flatMap(p => p.kinds.map(k => k.num)), Array.from({ length: 100 }, (_, i) => i + 1));
@@ -51,7 +51,7 @@ test('every emote and boost card has its full and half-size art, a rarity row an
   }
 });
 
-test('the emote and boost cards\' light covers the whole holo strip round the Material / Emotion box and never the box itself (Madden, Dec 29)', () => {
+test('the emote and boost cards\' light covers the whole holo strip round the Material / Emotion box and never the box itself (Tokin, Dec 29)', () => {
   require(path.join('..', 'src', 'view', 'holoStrip.js'));
   const HS = GB.HoloStrip;
   for (const k of E.kinds.concat(GB.CONFIG.card.boosts.kinds)) {
@@ -79,7 +79,7 @@ test('the emote and boost cards\' light covers the whole holo strip round the Ma
   assert.match(tilt, /HS\.pieces\(P\)/, 'the tilt shine draws the pieces, not one rectangle');
 });
 
-test('preview cards start face up: a tile still loading shows a blank face edged in its rarity colour, never the card back (Madden, Dec 29)', () => {
+test('preview cards start face up: a tile still loading shows a blank face edged in its rarity colour, never the card back (Tokin, Dec 29)', () => {
   const made = [];
   const scene = { add: { rectangle: (x, y, w, h, fill, alpha) => { const r = { x, y, w, h, fill, alpha, setStrokeStyle(width, color) { r.stroke = { width, color }; return r; } }; made.push(r); return r; } } };
   const kind = E.kinds.find(k => k.rarity === 'legendary');

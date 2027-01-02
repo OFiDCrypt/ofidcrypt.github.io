@@ -2,7 +2,7 @@ package ca.giddys.blinko;
 
 /*
  * CabinBle: Bluetooth Low Energy for the shared cabin-link code (cabin-link shared/link.js, window.CabinLink.ble), so two phones running
- * Blinko find each other and pass card swap codes with no signal, no hotspot and no Wi-Fi (Madden, Dec 30: "1 with wifi fall back and
+ * Blinko find each other and pass card swap codes with no signal, no hotspot and no Wi-Fi (Tokin, Dec 30: "1 with wifi fall back and
  * consider the iPhone build as that will come next"). The iPhone app gets a plug-in with the same name, calls and events.
  *
  * Every phone is both:

@@ -1,4 +1,4 @@
-// admin.ofidcrypt.com/stores (Madden, Jan 2, 2027, "Selling first"): every business that opened a store on OFiDCrypt Commerce, and
+// admin.ofidcrypt.com/stores (Tokin, Jan 2, 2027, "Selling first"): every business that opened a store on OFiDCrypt Commerce, and
 // the owner's free Plus or Pro grant for a friend's store. Data from Commerce through functions/admin/api/stores (staffStores.js
 // and grants.js in the points-engine repo). Commerce checks the role again (stores.view: owner and admins; stores.grant: owner)
 // and logs every give, change and end. The page shows the grant buttons only when Commerce says this sign-in may use them.

@@ -418,7 +418,7 @@ export function createCheckout({ store, cart, api, wallet, card, phone = null, p
         }, 1000);
     }
 
-    // The test shop pays from the tester's devnet test tokens, which are few (Madden's wallet: 0.05 test SOL, no test USDC,
+    // The test shop pays from the tester's devnet test tokens, which are few (Tokin's wallet: 0.05 test SOL, no test USDC,
     // 1,000 test GIDDY). A payment the wallet can't cover fails in the wallet's own confirm sheet with only "There was an
     // error preparing your transaction" (Dec 27), so the test shop picks a token the wallet can cover, and stops here with
     // plain words before asking the wallet to sign one it can't.
@@ -433,7 +433,7 @@ export function createCheckout({ store, cart, api, wallet, card, phone = null, p
     function stopIfShort() {
         const short = testShop && !isCard() ? shortOf(s.token) : null;
         if (!short) return false;
-        s.msg = { title: `Not enough t${s.token}`,   // Demo mode names the test token tSOL, tUSDC (Madden, Dec 28)
+        s.msg = { title: `Not enough t${s.token}`,   // Demo mode names the test token tSOL, tUSDC (Tokin, Dec 28)
                    text: `Your wallet has ${amount(short.bal)} and this order needs ${amount(short.need)}. Pick another test token, or add more on Solana's devnet.`, tone: 'bad' };
         render();
         return true;

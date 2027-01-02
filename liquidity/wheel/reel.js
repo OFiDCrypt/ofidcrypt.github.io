@@ -4,7 +4,7 @@
      const reel = LiquidityReel.mount(element, { values: [1, 2, 3, 5], label: 'MULTIPLIER', format: v => '\u00d7' + v });
      reel.rollTo(value, { reduced })  -> Promise   reel.show(value)   reel.destroy()
 
-   It spins like a real drum (Madden, Dec 28): it speeds up, runs at a steady pace slow enough to see each card pass, friction
+   It spins like a real drum (Tokin, Dec 28): it speeds up, runs at a steady pace slow enough to see each card pass, friction
    slows it evenly, and it rolls a few degrees past the card before settling back onto it. */
 (function (root) {
   'use strict';

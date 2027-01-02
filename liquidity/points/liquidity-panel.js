@@ -49,7 +49,7 @@
 
   var VERSION = '0.1.0';
   var SECTIONS = ['account', 'apps', 'unlocks', 'boards', 'share'];
-  var ACCOUNT_PAGE = 'https://www.ofidcrypt.com/pages/signup#player'; // where a named player changes their player name (Madden, Jan 2, 2027)
+  var ACCOUNT_PAGE = 'https://www.ofidcrypt.com/pages/signup#player'; // where a named player changes their player name (Tokin, Jan 2, 2027)
 
   // A guest (profile.guest, or guest on an account card): nobody has named it or signed in yet, so it shows as "Guest"
   // and never by the engine's made-up name.
@@ -587,7 +587,7 @@
     }
 
     /**
-     * Dec 27 (Madden): is <appId> already on this account? Every way into the account is an identity with its app's name: a link
+     * Dec 27 (Tokin): is <appId> already on this account? Every way into the account is an identity with its app's name: a link
      * from either side, a sign-in code, or the same email account signed in there. The fresh Linked apps list (GET /v1/me/apps)
      * answers once it has loaded; until then me.apps (GET /v1/me, kept in storage as lq:<app>:me) answers on the very first draw,
      * so a returning player never sees "Link <app>" flash before it turns into "<app> linked".
@@ -1232,7 +1232,7 @@
                         },
                         text: t.codeText || 'Link with a code from another app',
                       }),
-                    ); // Dec 29 (Madden, "Go with that"): the same words in every app
+                    ); // Dec 29 (Tokin, "Go with that"): the same words in every app
                 }
                 return el('div', { class: 'lq-link-app' }, kids);
               }),
@@ -1491,7 +1491,7 @@
         maxlength: '20',
         'aria-label': 'Name on leaderboards',
       });
-      // Once named, the player name is changed in one place, the OFiD account page (Madden, Jan 2, 2027); a guest still picks one here
+      // Once named, the player name is changed in one place, the OFiD account page (Tokin, Jan 2, 2027); a guest still picks one here
       var named = me && me.profile && !me.profile.guest && me.profile.nameChosen !== false;
       return el('div', { class: 'lq-card' }, [
         el('h3', { text: 'Leaderboards' }),

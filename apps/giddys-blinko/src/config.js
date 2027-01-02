@@ -197,7 +197,7 @@
       //   suspenseMs   how long a held card hangs face down, glowing and trembling, before it turns over
       //   (the chance a card drops is `weight` on each card in `kinds`, 5 : 2 : 1)
       // Word colours (color, pts) follow the Bouncy emote cards' rarity borders on every card: Common silver, Uncommon green, Rare blue,
-      // Epic purple, Legendary gold (Madden, Dec 29). Frames, auras and sparkles are the reveal's look and stay as they were.
+      // Epic purple, Legendary gold (Tokin, Dec 29). Frames, auras and sparkles are the reveal's look and stay as they were.
       rarities: {
         common:   { order: 0, label: 'Common',   held: false, frame: { color: 0xffffff, lw: 1.5 }, tag: 'COMMON',     color: '#d9dce6', stroke: '#2a3140', pts: '#d9dce6', slam: { size: 22, from: 70,  shake: 0,     dropMs: 170 }, tagSize: 13, scale: 1,    hold: 1100, aura: null,      auraAlpha: 0,    sparkles: 0,  sparkleColor: null,     confetti: 0,  suspenseMs: 0 },
         uncommon: { order: 1, label: 'Uncommon', held: true,  frame: { color: 0xc4dcf5, lw: 2.5 }, tag: 'UNCOMMON',   color: '#82de96', stroke: '#1c4a2a', pts: '#82de96', slam: { size: 32, from: 120, shake: 0.004, dropMs: 150 }, tagSize: 16, scale: 1.2,  hold: 1500, aura: 0xa9cdf2,  auraAlpha: 0.55, sparkles: 10, sparkleColor: 0xdcecff, confetti: 0,  suspenseMs: 650 },
@@ -422,7 +422,7 @@
     // Card fronts in two sizes (GB.CardArt, slim-down step 3): the book, the round's reveal and the results use a half-size copy (375 x 525, made
     // from the same master); the full 750 x 1050 loads for the card viewer and the end-of-round showcase. full: 'start' loads every full one at start.
     cardArt: { smallDir: 'assets/cards/small/', full: 'demand' },
-    // The card collection's Giddy's Cards look (Madden, Dec 29): his space picture with the chest behind every page and the Giddy's Cards logo
+    // The card collection's Giddy's Cards look (Tokin, Dec 29): his space picture with the chest behind every page and the Giddy's Cards logo
     // at the top (assets/cards/book/: the logo is redrawn from his art, "Cards" filled with the card back's hex holo). Both load only when the
     // collection is about to open (from the CARDS tap; they fade in if the door opens first). `art` marks where the chest is on the picture, so
     // view/cardBookLook.js keeps it just above BACK and the cards clear of it. enabled: false = the old dark screen with "Card collection".
@@ -546,12 +546,12 @@
     // ready", Dec 24). Leave it out and neither shows. saveOffer: the one-time offer, once a player has points or a card ("Not now" leaves it in
     // the Account drawer).
     // Card gifts (src/cardGifts.js): reveal true plays the full-screen gifted card reveal (src/giftReveal.js) before COLLECT; false keeps the plain gift window.
-    // voice: a voice clip played over the reveal (src/giftRevealSound.js, Madden's clip Dec 26); null drops it and keeps the game sounds alone.
+    // voice: a voice clip played over the reveal (src/giftRevealSound.js, Tokin's clip Dec 26); null drops it and keeps the game sounds alone.
     // logo: the Giddy's Cards logo over the reveal's heading (Tokin, Dec 30: "Both spots"); the card collection's own logo file. null drops it.
     gifts: { reveal: true, voice: 'assets/audio/voice/the-result-is-positive.m4a', stage: 'assets/gifts/stage-lamps.webp', logo: 'assets/cards/book/giddys-cards-logo.webp' },
     // Plinko bonus round after a game (src/plinkoBonus.js, build 119; Tokin Dec 28: "a chance 1 in 39 between every game played"). enabled false
     // keeps it off. On at launch (his "on at launch", Dec 28 06:13 UTC). oneIn: the chance after each finished game, from the round's seed. Prizes are shown, nothing is counted.
-    // app: true since Dec 29 (Madden: "The builder and Plinko can also go in the app. Being web only was a mistake"): mobile/build-www.js now carries
+    // app: true since Dec 29 (Tokin: "The builder and Plinko can also go in the app. Being web only was a mistake"): mobile/build-www.js now carries
     // plinko/, so the store apps get the same Plinko rounds as the web (testers every round, everyone else 1 in 39). false would keep it web only.
     plinkoBonus: { enabled: true, oneIn: 39, app: true },
     engine: { url: 'https://points.giddys.ca', ticketCount: 20, nudgePoints: 1000, accountsUrl: 'https://accounts.ofidcrypt.com', saveOffer: true },
@@ -566,7 +566,7 @@
     // Only an app on the phone has these addresses, and each app keeps its own web storage, so such a page can only sign in the Blinko
     // inside that same app.
     // signInHash: read #signin=<code> from Trip Sheet's "Open in browser" (core/linkHash.js): a guest or an empty Blinko signs in to that account
-    // accountPage: where a named player changes their player name on the website (the OFiD account page's Player name; Madden, Jan 2)
+    // accountPage: where a named player changes their player name on the website (the OFiD account page's Player name; Tokin, Jan 2)
     links: { tripSheet: 'https://app.trip-sheet.com/', accountPage: 'https://www.ofidcrypt.com/pages/signup#player', followHost: true, signInHash: true,
       identityHosts: ['https://app.trip-sheet.com', 'https://trip-sheet-app.pages.dev', 'https://trip-sheet.com', 'https://www.trip-sheet.com', 'https://localhost', 'capacitor://localhost'] },
     // The pages allowed to show the game in a frame and talk to it (core/frameBridge.js): exact origins, or https://*.domain for its
@@ -660,7 +660,7 @@
     // Their holo strip on the 750 x 1050 art (view/holoStrip.js panel): the whole strip from the badge to its rounded right end (x 152 to
     // 680, `r` 12: that end's corners, round the box's), and `cut` is the Material / Emotion box with its thin edge (x 442 to 677, y 890 to 951, corners r 10), which the light leaves
     // alone. In the art the holo shows round the box as a thin line (above, below and past its right end), so the light follows it there
-    // too (Madden, Dec 29: the box's left edge must not be lit; the holo carries the thin edge all the way round).
+    // too (Tokin, Dec 29: the box's left edge must not be lit; the holo carries the thin edge all the way round).
     const holo = { x: 152, y: 889, w: 528, h: 65, r: 12, cut: { x: 442, y: 890, w: 236, h: 62, r: 10 } };
     if (e && e.s1) e.kinds = e.s1.map(([num, rarity, colour, material, emotion, finish]) => {
       const n = String(num).padStart(4, '0');

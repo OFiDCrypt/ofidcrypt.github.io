@@ -22,7 +22,7 @@
     .wh-hero h1 { font-size: clamp(32px, 7vw, 50px); }
     .wh-hero p { color: var(--ink-soft); max-width: 440px; }
     .wh-signin, .wh-info { --lq-bg: transparent; --lq-card: var(--surface); --lq-fg: var(--ink); --lq-muted: var(--ink-muted); --lq-accent: var(--brand); --lq-line: var(--line); --lq-font: var(--font); }
-    /* Both cards in the same panel frame (no panel padding), so their edges line up; their headings share one look (Madden, Dec 30) */
+    /* Both cards in the same panel frame (no panel padding), so their edges line up; their headings share one look (Tokin, Dec 30) */
     .wh-signin, .wh-info { padding: 0; }
     .wh .lq-card > h2, .wh .lq-card > h3 { margin: 0 0 12px; font-size: 17px; font-weight: 700; letter-spacing: 0; color: var(--ink); }
     /* The sign-in card takes no room, and no gap, until it opens; open and close mirror each other */
@@ -43,7 +43,7 @@
     .wh-odds { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 13px; line-height: 1.5; }
     @media (min-width: 900px) {
       .wh { --wh-gap: 24px; width: min(1080px, 100% - 48px); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--wh-gap) 48px; padding-block: 44px; align-items: start; }
-      /* Laptops (Madden, Dec 30: "Fix the laptop view"): the title moves to the right column, so the wheel starts at the top on the
+      /* Laptops (Tokin, Dec 30: "Fix the laptop view"): the title moves to the right column, so the wheel starts at the top on the
          left, and the wheel is sized to the screen's height, so its button shows above the bottom bar on the first view. 383px is what
          sits above and below the wheel (header 61, page top 44, result 78, buttons 114, bottom bar and room 86); 1.08 its height for
          its width, 138px the reel beside it. */

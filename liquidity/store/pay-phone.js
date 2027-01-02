@@ -1,4 +1,4 @@
-// Liquidity store: "Pay with phone" on a computer's checkout (Madden, Jan 2 2027: beside the usual Pay button, desktop only,
+// Liquidity store: "Pay with phone" on a computer's checkout (Tokin, Jan 2 2027: beside the usual Pay button, desktop only,
 // every store shares it). It opens team 2's pay-by-phone sheet (liquidity/pay-by-phone/pay-by-phone.js): a QR code that a
 // phone scans to pay this cart with Giddy Key, Kinnected, the phone's camera or a card. The order server makes and checks the
 // payment; this file only says which cart, which store and which checkout (live or the Demo checkout) it is.

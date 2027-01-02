@@ -4,15 +4,15 @@
 // eXPB to GIDDY or CADG is "Lock value" (dynamic eXPB into a stable token); GIDDY or CADG to eXPB is "Unlock value".
 // Amounts are kept in the token's smallest unit as BigInt, so big balances and every decimal are exact.
 // Each token shows its coin on its tile (tokens[SYM].coin if it has one, else .logo, from swap-engine.js: the leaning tiles take
-// round coins only, Madden, Dec 29) and its logo beside "You get about" (SOL's and USDC's case pictures stay there).
+// round coins only, Tokin, Dec 29) and its logo beside "You get about" (SOL's and USDC's case pictures stay there).
 // When the pair changes the title, note and token names fade out and back in, and each coin that changes
 // spins half a turn to the new one (round coin to round coin) or fades (when either picture isn't a round coin).
 // Lock value shows a closed padlock beside the title and Unlock value opens it; every other pair shows swap arrows
 // and its own note, so the title row and the note keep their size for every pair.
-// Show all (Madden, Dec 27, 2026): a switch at the top right, in Trip Sheet's Auto save style. Off, the lists hold only the
+// Show all (Tokin, Dec 27, 2026): a switch at the top right, in Trip Sheet's Auto save style. Off, the lists hold only the
 // pair's own groups (Lock and Unlock value: Giddy Money only, so eXPB and GIDDY swap with each other). On, every token, in
 // headed lists: Giddy Money, Worldwide, ONE KIN, Kinnected. Opened from the main Swap button, it is on and greyed out.
-// Which tokens each list offers (Madden, Dec 27, 2026, "the perfect loop"; pairLists below):
+// Which tokens each list offers (Tokin, Dec 27, 2026, "the perfect loop"; pairLists below):
 //   - a token picked on one side is never in the other side's list, Show all or not
 //   - Show all off: Lock and Unlock value never pair GIDDY with CADG (one picked on a side hides the other from the other list),
 //     and a sheet opened from a Sell button (SOL's Sell, USDC's Sell for Solana) offers only that token on the left
@@ -191,7 +191,7 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
 
     function render() {
         const demo = Boolean(only());
-        // Demo mode: every token is a test one, shown tSOL, tUSDC (Madden, Dec 28: "put a t in front of the ticker on the labels";
+        // Demo mode: every token is a test one, shown tSOL, tUSDC (Tokin, Dec 28: "put a t in front of the ticker on the labels";
         // the drop-downs keep the plain tickers)
         const name = (sym) => (demo ? `t${label(sym)}` : label(sym));
         const words = demo
@@ -218,8 +218,8 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         const ui = Number(rawToDecimal(state.raw, decimals()));
         const usd = ui * (priceUsd(state.from) || 0);
         const toPrice = priceUsd(state.to);
-        // Demo mode prices test tokens at the real tokens' prices, marked as a test value (Madden, Dec 28: "assign the real values to the test tokens")
-        // One line each (Madden, Dec 29: "test value" wrapped under the amount and the coin pushed the amount onto two lines):
+        // Demo mode prices test tokens at the real tokens' prices, marked as a test value (Tokin, Dec 28: "assign the real values to the test tokens")
+        // One line each (Tokin, Dec 29: "test value" wrapped under the amount and the coin pushed the amount onto two lines):
         // Demo mode puts a small TEST tag before "Worth about" (wallet.css .swap-sum.is-test), and what you get is a short number
         // (18.2M) beside a text-size coin
         const worth = state.raw > 0n && priceUsd(state.from) ? money(usd) : '';
@@ -268,7 +268,7 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
     }
 
     // Every coin picture is fetched and decoded once the page is idle, so a sheet that slides up shows its coins whole from the
-    // first frame (Madden's video, Dec 27: the coins faded in, half see-through, while the sheet slid up). A coin that still isn't
+    // first frame (Tokin's video, Dec 27: the coins faded in, half see-through, while the sheet slid up). A coin that still isn't
     // ready when the sheet opens fades in as below.
     const warm = () => symbols.forEach((sym) => {
         for (const src of new Set([tokens[sym] && tokens[sym].logo, tileSrc(sym)])) {   // both pictures where they differ
@@ -435,7 +435,7 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         choose(from, to);
         setMessage('');
         // The sheet slides up only once its coins are decoded (at most a short wait), so they are whole on every frame of the
-        // slide, never fading in while it moves (Madden's video, Dec 27); the warm-up above makes the wait nothing in practice
+        // slide, never fading in while it moves (Tokin's video, Dec 27); the warm-up above makes the wait nothing in practice
         const coins = [el.fromLogo, el.toLogo].filter((img) => img && !img.hidden && img.getAttribute('src'));
         const ready = Promise.all(coins.map((img) => img.decode().catch(() => {})));
         const token = (state.openToken = (state.openToken || 0) + 1);
