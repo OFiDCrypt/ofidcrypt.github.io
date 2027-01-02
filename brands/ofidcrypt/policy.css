@@ -28,9 +28,6 @@
   .policy-card { padding: 40px 48px; }
 }
 
-/* A note box under the title, such as the seller terms' draft note */
-.policy-hero .dev { margin-top: 18px; }
-
 /* The testers' plans page (pages/plans.html) shows store setup's plan rows (liquidity/setup/setup.css .setup-plan) with nothing to
    pick, so the row has two columns instead of three */
 .plans-list { margin-bottom: 22px; }
