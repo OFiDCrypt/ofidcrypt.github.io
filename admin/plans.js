@@ -23,7 +23,7 @@
       </div>
       <label class="admin-field"><span class="admin-label">What it gives, as the sign-up shows it (up to ${limits.note} characters)</span><input class="admin-input" data-k="note" maxlength="${limits.note}" value="${esc(p.note)}"></label>
       ${p.id === 'starter'
-        ? '<p class="admin-sub">Starter stays open, so a new store always has a plan to pick.</p>'
+        ? '<p class="admin-mode is-demo is-note">Starter stays open, so a new store always has a plan to pick.</p>'
         : `<label class="admin-toggle"><input type="checkbox" data-k="soon"${p.soon ? ' checked' : ''}><span class="admin-switch"></span><span data-soon-label>${p.soon ? 'Coming soon: can\u2019t be picked, price for testers only' : 'Open: anyone can pick it and see its price'}</span></label>`}
     </section>`).join('');
   }

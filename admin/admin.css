@@ -239,6 +239,9 @@
 .admin-mode span { color: var(--ink-muted); }
 .admin-mode.is-demo { border-color: var(--admin-demo); background: color-mix(in srgb, var(--admin-demo) 10%, transparent); }
 .admin-mode.is-live { border-color: var(--admin-live); background: color-mix(in srgb, var(--admin-live) 10%, transparent); }
+/* The same amber box as a page's notice (admin.ofidcrypt.com/plans): even space above and below, and its own links kept readable */
+.admin-mode.is-note { display: block; margin: 16px 0; line-height: 1.5; }
+.admin-mode.is-note a { color: var(--ink); text-decoration: underline; }
 .admin-tag-demo { color: var(--admin-demo); border-color: var(--admin-demo); }
 .admin-tag-live { color: var(--admin-live); border-color: var(--admin-live); }
 .admin-tag-owner { color: var(--ink); border-color: var(--brand); background: color-mix(in srgb, var(--brand) 20%, transparent); }
