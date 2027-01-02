@@ -1,0 +1,40 @@
+# The Demo mode tab in the shop app's pages (Madden, Jan 2). Pictures-only branch shop-demo-tab-shots: never merge.
+# Pictures go to branch shop-demo-tab-shots-<commit>. Nothing is built for a store or published.
+name: Shop app Demo tab pictures
+on:
+  push:
+    branches: [shop-demo-tab-shots]
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Build the site and the app's pages
+        run: |
+          npm ci --no-audit --no-fund && npm run build
+          cd apps/giddys-shop/mobile && SHOP_SITE_DIST="$GITHUB_WORKSPACE/dist" SHOP_WWW_OUT=/tmp/www SHOP_NO_CAP_RUNTIME=1 node build-www.js --platform android
+      - name: Playwright, Google Chrome and ffmpeg
+        working-directory: /tmp
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0 >/dev/null
+          npx playwright install --with-deps chrome >/dev/null
+      - name: Pictures and checks
+        run: |
+          (cd /tmp/www && python3 -m http.server 8147 >/tmp/serve.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node apps/giddys-shop/mobile/tests/shots/demo-tab-ride.js http://localhost:8147 /tmp/shots | tee /tmp/shots/result.txt
+          v=$(ls /tmp/shots/video/*.webm | head -1); cp "$v" /tmp/shots/film.webm; rm -rf /tmp/shots/video
+          ffmpeg -loglevel error -i /tmp/shots/film.webm -vf "fps=25" -frames:v 400 /tmp/shots/f%03d.png
+      - name: Push the pictures
+        if: always()
+        run: |
+          B="shop-demo-tab-shots-${GITHUB_SHA::7}"
+          mkdir -p /tmp/shots && cd /tmp/shots
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
