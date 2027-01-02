@@ -8,7 +8,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.join(__dirname, '..');
-['src/config.js', 'src/core/cardFaces.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/view/sound.js', 'src/view/cardPeel.js', 'src/giftRevealSound.js', 'src/giftRevealLights.js', 'src/giftReveal.js', 'src/cardGifts.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+['src/config.js', 'src/core/cardFaces.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/view/sound.js', 'src/view/cardPeel.js', 'src/giftRevealSound.js', 'src/giftRevealLights.js', 'src/giftRevealStage.js', 'src/giftReveal.js', 'src/cardGifts.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 const GB = globalThis.GBlinko;
 GB.CONFIG.gifts = { reveal: false };   // the plain window here; the reveal's own tests switch it on
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
@@ -287,4 +287,23 @@ test('a collected award copy: the collection is refreshed once the award wallet 
   await new Promise(r => setTimeout(r, 60));
   assert.deepEqual(calls, ['POST /v1/me/gifts/g7/collect', 'GET /v1/me', 'GET /v1/me'], 'asked again until it landed, then stopped');
   assert.equal(applied.at(-1).awardCards[0].id, 'a7', 'the landed copy is applied to the collection');
+});
+
+test('the stage picture (Madden, Jan 2): the card stands on its floor where the two beams meet, and the reveal paints no light of its own over the card', () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+  const S = GB.GiftRevealStage, P = S.PICTURE;
+  assert.ok(fs.existsSync(path.join(root, 'assets/gifts/stage-lamps.webp')));
+  assert.match(fs.readFileSync(path.join(root, 'src/config.js'), 'utf8'), /stage: 'assets\/gifts\/stage-lamps\.webp'/);
+  const box = { x: 74, y: 200, w: 242, h: 339 }, f = S.frame(box, { w: 390, h: 844 });
+  assert.ok(Math.abs(f.left + P.x * f.w - (box.x + box.w / 2)) <= 1, 'the card is centred on the picture');
+  assert.ok(Math.abs(f.top + P.floor * f.h - (box.y + box.h)) <= 1, 'the card stands on the floor');
+  assert.ok(Math.abs(box.h / f.h - P.cardH) < 0.01, 'at the height that fits between the beams');
+  assert.ok(P.lenses.every(([, y]) => f.top + y * f.h < box.y), 'both lamps sit above the card');
+  const rev = fs.readFileSync(path.join(root, 'src/giftReveal.js'), 'utf8');
+  assert.match(rev, /const pool = bd \? null :/, 'no floor light drawn over the card with the picture');
+  assert.match(rev, /const spills = bd \? \[\] :/);
+  assert.match(rev, /picturesReady\(\[back, face, peelSet && peelSet\.under, bd && bd\.img\]/, 'the picture is ready before the reveal starts');
+  assert.match(fs.readFileSync(path.join(root, 'src/plinkoBonus.js'), 'utf8'), /stage: \(GB\.CONFIG\.gifts \|\| \{\}\)\.stage \|\| null/);
+  const css = fs.readFileSync(path.join(root, 'src/giftRevealStage.js'), 'utf8');
+  assert.doesNotMatch(css, /mix-blend-mode|filter:|mask:|will-change/, 'no heavy CSS effects');
 });
