@@ -43,6 +43,11 @@
 .lean-left:active::before { transform: skewX(var(--lean-angle)); }
 .lean-btn.lean-left { --lean-fill: color-mix(in srgb, var(--brand) 14%, var(--surface-strong)); }
 
+/* ---- Content that follows the lean (liquidity/lean-step.js sets each row's margin from the slanted edge at its height; Madden,
+   Jan 2: "Left alignment needs to be stepped with normal margin to follow line of lean"). The box keeps only the normal margin. ---- */
+:root { --lean-step-pad: 16px; }
+html .lean.lean-left.is-stepped { padding-left: var(--lean-step-pad); }   /* over a page's own wider fixed padding */
+
 /* ================================================================
    End of liquidity/lean.css
    ================================================================ */
