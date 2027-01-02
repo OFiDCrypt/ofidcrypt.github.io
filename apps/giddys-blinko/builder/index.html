@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
-<link rel="stylesheet" href="builder.css?v=lq1">
+<link rel="stylesheet" href="builder.css?v=lq2">
 <!-- the biggest game file starts downloading with the page, before js/loader.js has read the game's file list (147) -->
 <link rel="preload" as="script" href="../vendor/phaser/phaser.min.js">
 </head>
@@ -82,10 +82,11 @@
 
     <aside class="bl-side">
       <div class="bl-card">
-        <h2>Theme</h2>
-        <div class="bl-palettes" id="palettes"></div>
+        <h2>Theme <span class="bl-h2-name" id="pal-name"></span></h2>
+        <!-- themes and each look sit in drop-downs (Jan 2): one row shows closed (three for spikes), Show all opens the rest (js/app.js dropdown) -->
+        <div class="bl-fold-box" id="palettes"></div>
         <!-- open by default (147, Tokin Dec 30: "don't collapse the theme styles hub default"); each look is a picture to tap, with the
-             one in use shown larger above its row (js/app.js renderLooks) -->
+             one in use shown larger above its tiles (js/app.js renderLooks) -->
         <details class="bl-adv" open>
           <summary>Swap looks</summary>
           <div id="looks"></div>
