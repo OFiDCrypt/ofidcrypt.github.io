@@ -238,7 +238,7 @@ function productRow(p, i, list) {
       h('div', { class: 'row' }, [statusTag(p.status),
         h('button', { class: 'linkbtn', type: 'button', 'aria-label': `Edit ${p.title}`, text: 'Edit', on: { click: () => editProduct(p) } })]),
     ]),
-    list ? h('div', { class: 'qty' }, [
+    list ? h('div', { class: 'qty qty-plate' }, [
       h('button', { type: 'button', 'data-move': `${p.id}:-1`, 'aria-label': `Move ${p.title} up`, disabled: i === 0 || state.busy,
         text: '\u2191', on: { click: () => move(p.id, -1) } }),
       h('b', { text: String(i + 1) }),

@@ -141,6 +141,18 @@ button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow
 .qty { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .qty button { width: 40px; height: 40px; background: var(--surface); border: 0; color: var(--ink); font: 600 18px/1 var(--font); cursor: pointer; }
 .qty b { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
+/* The same box in an embossed gold frame, like the thin gold pill frames on the share images: a dark face inside a bright
+   gold rim that shades light to dark (the raised metal look of the badges' gold plate), with bright gold arrows */
+.qty-plate {
+  border: 2px solid transparent;
+  background: linear-gradient(var(--surface-strong), var(--surface-strong)) padding-box,
+    linear-gradient(180deg, var(--gold-shine), var(--gold-bright) 45%, #b47a15) border-box;
+  box-shadow: 0 2px 0 var(--gold-edge), 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.qty-plate button { background: none; color: var(--gold-bright); }
+.qty-plate button:hover:not(:disabled) { color: var(--gold-shine); }
+.qty-plate button:disabled { opacity: 0.3; cursor: default; }
+.qty-plate b { color: var(--gold-bright); }
 .empty { text-align: center; color: var(--ink-muted); padding: 18px 0; }
 .btn-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
 
