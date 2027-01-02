@@ -1,0 +1,2 @@
+before {"demoTab":false,"game":"https://blinko.giddys.ca/","cartBar":"0.26s, 0s ease, linear","sheet":"0.3s, 0s cubic-bezier(0.2, 0.8, 0.2, 1), linear"}
+after {"demoTab":true,"game":"https://giddys.ca/blinko","cartBar":"0.36s, 0s cubic-bezier(0.8, 0, 0.8, 0.2), linear","sheet":"0.36s, 0s cubic-bezier(0.8, 0, 0.8, 0.2), linear"}
