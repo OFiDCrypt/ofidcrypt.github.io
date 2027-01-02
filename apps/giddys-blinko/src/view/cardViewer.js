@@ -310,7 +310,7 @@
     swapButton() {
       const scene = this.scene, bridge = scene.bridge, kind = this.kind;
       const wallet = ((GB.CONFIG.card || {}).walletKinds || []).some(k => k.id === kind.id);
-      const on = GB.GameFeatures && GB.GameFeatures.on('card-swaps') === true;
+      const on = GB.GameFeatures && GB.GameFeatures.on('card-swaps') === true && (!GB.Parent || GB.Parent.allows('card-swaps'));   // family version: a parent may turn swaps off
       if (!on || wallet || !bridge || !bridge.profile || !GB.Button) return;
       const { y, size } = this.coverAt();
       const b = new GB.Button(scene, { x: GB.CONFIG.width / 2, y, label: 'SWAP', variant: 'secondary', size, onClick: () => {
