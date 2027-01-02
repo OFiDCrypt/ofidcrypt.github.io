@@ -41,11 +41,13 @@ function web3With({ hang }) {
     async getBalance() { return 26876131000; }
     async getAccountInfo() { return null; }
     async getLatestBlockhash() { if (hang) { const err = new DOMException('The operation was aborted due to timeout', 'TimeoutError'); throw err; } return { blockhash: 'x', lastValidBlockHeight: 1 }; } }
-  return { PublicKey, Connection, SystemProgram: { transfer: () => ({}) } };
+  class TransactionInstruction { constructor(o) { Object.assign(this, o); } }
+  return { PublicKey, Connection, TransactionInstruction };
 }
 
 const S = await import(join(root, 'liquidity/wallet/send-sheet.js'));
 const C = await import(join(root, 'assets/js/webapp/wallet/currency.js'));
+const T = await import(join(root, 'liquidity/wallet/send-transfer.js'));
 const FROM = 'H7Y27MGoWa3MBUyvgcv1KNVbLPv1b5NEpiHZdnhwAo6C', TO = '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM';
 function sheet(opts = {}) {
   const p = page();
@@ -98,6 +100,11 @@ await ok('Demo mode: Worth about has the TEST tag and no "test value" words', as
   for (const fn of els.sendAmount.listeners.input) fn();
   assert.equal(els.sendWorth.textContent, '$60.00 CAD');
   assert.ok(sum.classList.contains('is-test'));
+});
+
+await ok('a SOL send is the System program transfer written out here: 2, then the lamports, little-endian', async () => {
+  assert.equal(Buffer.from(T.solTransferData(1000000000n)).toString('hex'), '0200000000ca9a3b00000000');
+  assert.equal(Buffer.from(T.solTransferData(1n)).toString('hex'), '020000000100000000000000');
 });
 
 await ok('I hold cuts decimals as the amount grows, never rounding up', async () => {

@@ -9,7 +9,7 @@
    Where it talks to Solana (each network's node and explorer) is network.js's NETWORKS.
 
    Exports: TOKEN_PROGRAM, TOKEN_2022_PROGRAM, ATA_PROGRAM, toRaw, fromRaw, groupAddress, readBalance,
-            checkRecipient, buildTransfer, transferCheckedData, maxSolRaw, simulate, waitForConfirm, explain */
+            checkRecipient, buildTransfer, solTransferData, transferCheckedData, maxSolRaw, simulate, waitForConfirm, explain */
 
 // ---------- settings ----------
 
@@ -125,6 +125,25 @@ function createAccountIx(web3, payer, ata, owner, mint, program) {
   });
 }
 
+/** SOL transfer (the System program's instruction 2): u32 little-endian 2, then the lamports as u64 little-endian.
+    Written here like the token instructions, so a SOL send no longer goes through web3's own encoder (Madden, Jan 2: Review stopped
+    there, in the page, before it asked the network for a blockhash). */
+export function solTransferData(lamports) {
+  const data = new Uint8Array(12);
+  const view = new DataView(data.buffer);
+  view.setUint32(0, 2, true);
+  view.setBigUint64(4, BigInt(lamports), true);
+  return data;
+}
+
+function solTransferIx(web3, from, to, lamports) {
+  return new web3.TransactionInstruction({
+    programId: new web3.PublicKey(SYSTEM_PROGRAM),
+    keys: [{ pubkey: from, isSigner: true, isWritable: true }, { pubkey: to, isSigner: false, isWritable: true }],
+    data: solTransferData(lamports),
+  });
+}
+
 /** Token "transfer checked" (instruction 12): amount as u64 little-endian, then the mint's decimals. */
 export function transferCheckedData(raw, decimals) {
   const data = new Uint8Array(10);
@@ -154,7 +173,7 @@ export async function buildTransfer({ web3, connection, from, to, raw, token, ch
   const dest = new web3.PublicKey(to);
   const ixs = [];
   if (!token.mint) {
-    ixs.push(web3.SystemProgram.transfer({ fromPubkey: payer, toPubkey: dest, lamports: BigInt(raw) }));
+    ixs.push(solTransferIx(web3, payer, dest, raw));
   } else {
     const mint = new web3.PublicKey(token.mint);
     const theirs = ataOf(web3, dest, mint, check.program);
