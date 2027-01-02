@@ -5,8 +5,7 @@
    link carries the code, so no code line); one without (NDAX, until Madden sends it) gets Sign up to its own site.
    data-bonus on the box: a gold Sign-up bonus plate (core .badge-soon) and its one line, only where the partner's own
    page confirms a bonus for new users (Wealthsimple, KOHO on Jan 2 2027). Buttons just say Sign up: the card names the
-   service. The cards carry .project, so the button row sits 6 px under the text (pages.css), like the partner cards.
-   data-primary makes the button the card's main one. */
+   service, and every one is the purple button (Tokin, Jan 2). The cards carry .project, so the button row sits 6 px under the text (pages.css), like the partner cards. */
 import { PARTNERS, markClass, markHtml } from './partners.js';
 import { fadeIn, h } from '../dom.js';
 
@@ -23,7 +22,6 @@ for (const mark of document.querySelectorAll('[data-mark]')) {
 for (const box of document.querySelectorAll('[data-partner]')) {
     const p = PARTNERS[box.dataset.partner];
     if (!p) continue;
-    const cls = 'primary' in box.dataset ? 'btn btn-primary' : 'btn';
     const out = { target: '_blank', rel: 'noopener' };
     const bonus = p.url && box.dataset.bonus;   // only with our referral link: the words are checked on the card's own page
     box.className = 'actions';
@@ -31,6 +29,6 @@ for (const box of document.querySelectorAll('[data-partner]')) {
         p.url ? h('span', { class: 'badge' }, 'Referral link') : null,
         bonus ? h('span', { class: 'badge badge-soon' }, 'Sign-up bonus') : null,
         bonus ? h('p', { class: 'note' }, bonus) : null,
-        h('a', { class: cls, href: p.url || p.site, ...out }, 'Sign up'),   // the referral link carries the code itself
+        h('a', { class: 'btn btn-primary', href: p.url || p.site, ...out }, 'Sign up'),   // the referral link carries the code itself
     ].filter(Boolean));
 }
