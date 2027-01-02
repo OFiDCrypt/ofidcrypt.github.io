@@ -20,8 +20,9 @@ The store apps wrap the same game files as the website. Decisions are in `../doc
 - `android/`: the Android Studio / Gradle project. Portrait only. Game Center is iOS only; Android has no leaderboard yet.
 
 ## Family version (Dec 30)
-This mobile/ folder is the same on the website branch (redesign) and the Play branch (play-testing) since Dec 31, so a Play build is
-a plain copy of the whole `apps/giddys-blinko/` folder from redesign: nothing in it is kept or edited by hand on play-testing. The
+This mobile/ folder is the same on the website branch (redesign) and the Play branch (blinko-play-testing) since Dec 31, so a Play
+build is a plain copy of the whole `apps/giddys-blinko/` folder from redesign: nothing in it is kept or edited by hand on
+blinko-play-testing (named play-testing until Jan 1, 2027). The
 website never uses mobile/. The family build also sends `X-Edition: family` to the points engine (`../src/engineHost.js`), and the
 engine leaves wallets, NFT cards and crypto items out on its side too (points-engine `src/editions.js`). Card copies stay on the account.
 Google Play's Families policy applies because the Play app's target age includes children. `native/family-build.js` turns on the game's

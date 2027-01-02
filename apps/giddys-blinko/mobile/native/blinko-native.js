@@ -149,7 +149,10 @@
         field = document.createElement('div');
         field.textContent = code;
         field.setAttribute('aria-label', 'Your recovery code');
-        Object.assign(field.style, { userSelect: 'all', WebkitUserSelect: 'all', wordBreak: 'break-all', font: '15px/1.4 ui-monospace, Menlo, Consolas, monospace', background: 'rgba(255, 233, 168, 0.1)', border: '1px solid rgba(255, 233, 168, 0.5)', borderRadius: '10px', padding: '10px 12px', margin: '4px 0 12px' });
+        Object.assign(
+          field.style,
+          { userSelect: 'all', WebkitUserSelect: 'all', wordBreak: 'break-all', font: '15px/1.4 ui-monospace, Menlo, Consolas, monospace', background: 'rgba(255, 233, 168, 0.1)', border: '1px solid rgba(255, 233, 168, 0.5)', borderRadius: '10px', padding: '10px 12px', margin: '4px 0 12px' },
+        );
         box.appendChild(field);
       } else if (input) {
         field = document.createElement('input');
@@ -167,7 +170,10 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = b.label;
-        Object.assign(btn.style, { padding: '9px 18px', borderRadius: '999px', border: '2px solid #ffe9a8', background: b.main ? '#ffe9a8' : 'transparent', color: b.main ? '#0b0616' : '#ffe9a8', font: 'bold 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.05em', touchAction: 'manipulation' });
+        Object.assign(
+          btn.style,
+          { padding: '9px 18px', borderRadius: '999px', border: '2px solid #ffe9a8', background: b.main ? '#ffe9a8' : 'transparent', color: b.main ? '#0b0616' : '#ffe9a8', font: 'bold 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.05em', touchAction: 'manipulation' },
+        );
         btn.addEventListener('click', e => {
           e.stopPropagation();
           if (b.onTap) { b.onTap(btn, field); return; }

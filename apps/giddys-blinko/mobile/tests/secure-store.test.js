@@ -26,8 +26,14 @@ function fakePlugin(init, opts) {
   return {
     _m: m, calls,
     get: ({ key }) => (opts.hang ? new Promise(() => {}) : m.has(key) ? Promise.resolve({ value: m.get(key) }) : Promise.reject(new Error('Item with given key does not exist'))),
-    set: ({ key, value }) => { calls.push(['set', key]); if (opts.fail) return Promise.reject(new Error('keystore broken')); m.set(key, value); return Promise.resolve({ value: true }); },
-    remove: ({ key }) => { calls.push(['remove', key]); if (!m.has(key)) return Promise.reject(new Error('Item with given key does not exist')); m.delete(key); return Promise.resolve({ value: true }); },
+    set: ({
+      key,
+      value,
+    }) => { calls.push(['set', key]); if (opts.fail) return Promise.reject(new Error('keystore broken')); m.set(key, value); return Promise.resolve({ value: true }); },
+    remove: ({ key }) => { calls.push([
+      'remove',
+      key,
+    ]); if (!m.has(key)) return Promise.reject(new Error('Item with given key does not exist')); m.delete(key); return Promise.resolve({ value: true }); },
   };
 }
 
@@ -124,12 +130,21 @@ test('the real engine host reads the account from the secure store and writes a 
   const asked = [];
   const fetch = async (url, init) => {
     asked.push([url, init.headers['X-Client'], init.body]);
-    if (url.endsWith('/v1/auth/refresh')) return { ok: true, status: 200, json: async () => ({ accessToken: 'at', refreshToken: 'rt_new', expiresIn: 900, me: { profile: { id: 'pl_1' } } }) };
+    if (url.endsWith('/v1/auth/refresh')) return {
+      ok: true,
+      status: 200,
+      json: async () => ({ accessToken: 'at', refreshToken: 'rt_new', expiresIn: 900, me: { profile: { id: 'pl_1' } } }),
+    };
     return { ok: true, status: 200, json: async () => ({}) };
   };
   const w = load({ plugin, fetch, withEngine: true });
   await w.BlinkoSecure.ready;
-  const engine = w.GBlinko.EngineHost.create({ client: w.BlinkoNative.platform, storage: w.BlinkoSecure.engineStorage, fetch, ui: { confirm: async () => true, prompt: async () => null, show: async () => true } });
+  const engine = w.GBlinko.EngineHost.create({
+    client: w.BlinkoNative.platform,
+    storage: w.BlinkoSecure.engineStorage,
+    fetch,
+    ui: { confirm: async () => true, prompt: async () => null, show: async () => true },
+  });
   assert.equal(engine.api.state().playerKey, 'pk_engine_test_000001');
   await engine.api.restore();
   await w.BlinkoSecure.whenWritten();
@@ -235,7 +250,11 @@ test('the app copy is the web source file for file, except the two lines build-w
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'blinko-www-'));
   try {
     const hasRuntime = fs.existsSync(path.join(mobile, 'node_modules', '@capacitor', 'core', 'dist', 'capacitor.js'));
-    execFileSync(process.execPath, [path.join(mobile, 'build-www.js')], { stdio: 'pipe', env: { ...process.env, BLINKO_WWW_OUT: out, BLINKO_NO_CAP_RUNTIME: hasRuntime ? '' : '1' } });
+    execFileSync(
+      process.execPath,
+      [path.join(mobile, 'build-www.js')],
+      { stdio: 'pipe', env: { ...process.env, BLINKO_WWW_OUT: out, BLINKO_NO_CAP_RUNTIME: hasRuntime ? '' : '1' } },
+    );
     const walk = (root, d = '') => fs.readdirSync(path.join(root, d), { withFileTypes: true })
       .flatMap(e => (e.isDirectory() ? walk(root, path.join(d, e.name)) : [path.join(d, e.name)]));
     const KEEP = ['index.html', 'manifest.webmanifest', 'src', 'assets', 'vendor', 'plinko', 'cards-admin/js/distribution.js'];   // as mobile/build-www.js

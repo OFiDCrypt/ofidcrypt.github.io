@@ -43,11 +43,24 @@
   const Secure = root.__blinkoSecurePlugin /* mobile/tests only */ || (isNative && typeof register === 'function' ? register('SecureStoragePlugin') : null);
 
   const web = () => { try { return root.localStorage || null; } catch (e) { return null; } };
-  const parse = raw => { try { const v = raw ? JSON.parse(raw) : null; return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch (e) { return null; } };
+  const parse = raw => {
+    try {
+      const v = raw ? JSON.parse(raw) : null;
+      return v && typeof v === 'object' && !Array.isArray(v) ? v : null;
+    } catch (e) { return null; }
+  };
   const clean = v => (typeof v === 'string' && v.length > 0 ? v : null);
 
   if (!Secure) {
-    root.BlinkoSecure = { isNative: false, available: false, ready: Promise.resolve(false), engineStorage: null, secrets: () => ({ playerKey: null, refreshToken: null }), saveSecrets: () => Promise.resolve(false), whenWritten: () => Promise.resolve() };
+    root.BlinkoSecure = {
+      isNative: false,
+      available: false,
+      ready: Promise.resolve(false),
+      engineStorage: null,
+      secrets: () => ({ playerKey: null, refreshToken: null }),
+      saveSecrets: () => Promise.resolve(false),
+      whenWritten: () => Promise.resolve(),
+    };
     return;
   }
 
