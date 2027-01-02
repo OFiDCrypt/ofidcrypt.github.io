@@ -50,6 +50,7 @@ export const PARTNERS = {
     // until then the page opens NDAX's own site with no Referral link label.
     ndax: {
         name: 'NDAX',
+        logo: '/brands/ofidcrypt/media/partners/ndax.webp', // Madden's NDAX logo (Jan 2): its stacked-square mark, cut free of its background
         line: 'A Canadian crypto exchange.',
         site: 'https://ndax.io',
     },
