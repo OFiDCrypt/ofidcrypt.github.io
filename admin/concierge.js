@@ -1,4 +1,4 @@
-// admin.giddys.ca/concierge: reads and decides Concierge requests (admin/concierge.html says what the page is for).
+// admin.ofidcrypt.com/concierge: reads and decides Concierge requests (admin/concierge.html says what the page is for).
 // Server side: functions/admin/api/concierge, then OFiDCrypt Commerce's /v1/concierge/staff routes, which check the role.
 // A customer's words are always written as text (textContent), never as HTML. Photos come as pictures and are shown from
 // blob: addresses, so nothing of the customer's is put into the page as markup.

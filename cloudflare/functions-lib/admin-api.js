@@ -55,12 +55,20 @@ export async function adminGate(request, env, pageHeader) {
 
 /**
  * Passes one request on to a Railway server that checks the Access sign-in again (X-Panel-Access), and returns its answer as it came.
+ * X-Panel-Site says which admin asked (giddys or ofidcrypt). The servers use it only for the pages both admins show (Sales tax, the
+ * blog, reader ideas, System status); every other route keeps the server's own admin, so the header can't open anything else.
  * name: how the server is called in an error ("The points engine did not answer.").
  */
 export async function serverCall(request, base, name, method, path, body, { timeoutMs = 15000, key = '' } = {}) {
   const res = await fetch(String(base).replace(/\/+$/, '') + path, {
     method,
-    headers: { 'Content-Type': 'application/json', 'X-Panel-Access': accessToken(request), ...(key ? { 'X-Panel-Key': key } : {}), 'X-Panel-User': signedInEmail(request) || 'admin' },
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Panel-Access': accessToken(request),
+      ...(key ? { 'X-Panel-Key': key } : {}),
+      'X-Panel-User': signedInEmail(request) || 'admin',
+      'X-Panel-Site': panelSite(request) || 'giddys',   // which admin asked: pages on both admins check the role on that one
+    },
     body,
     signal: AbortSignal.timeout(timeoutMs),
   }).catch(() => null);

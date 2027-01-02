@@ -22,23 +22,24 @@
   // ---- 1. The areas and their pages ----
   // edge: the brand strip on the page's card. giddys = gold, ofid = purple, both = half each. real: uses real transactions.
   // admin: which admin shows the page ('giddys' or 'ofidcrypt'); left out, both do. An area's desc can differ per admin.
-  // Concierge stays on both until admin.ofidcrypt.com is live; then it moves there (the plan's step 2).
+  // An area's name and desc can differ per admin (Shop on the Giddy's admin is Commerce on the OFiDCrypt admin). Sales tax is the one
+  // page on both: the same tax numbers cover Giddy's shop and the Commerce stores.
   const AREAS = [
-    { id: 'shop', name: 'Shop', desc: { giddys: 'Orders, refunds, GIDDY at checkout, sales tax, cash links and Concierge requests.', ofidcrypt: 'Stores, Concierge requests, store plans and sales tax.' }, pages: [
+    { id: 'shop', name: { giddys: 'Shop', ofidcrypt: 'Commerce' }, desc: { giddys: 'Orders, refunds, GIDDY at checkout, cash links and sales tax.', ofidcrypt: 'Stores, store plans, Concierge requests and sales tax.' }, pages: [
       { path: '/orders', name: 'Orders and refunds', edge: 'giddys', admin: 'giddys', desc: 'The shop\u2019s orders by token or card, where each ships, card receipts and refunds.', related: [['/giddy', 'GIDDY at checkout'], ['/tax', 'Sales tax']] },
       { path: '/giddy', name: 'GIDDY at checkout', edge: 'giddys', admin: 'giddys', desc: 'GIDDY stays 1 CAD: its market price, the gap, the pause point and the order cap.', related: [['/orders', 'Orders']] },
-      { path: '/tax', name: 'Sales tax', edge: 'ofid', desc: 'GST or HST by province, BC PST and your tax numbers. Off until you switch it on.', related: [['/orders', 'Orders']] },
-      { path: '/stores', name: 'Stores', edge: 'ofid', admin: 'ofidcrypt', desc: 'Every business that opened a store: its stores, plan, seller terms and store email. Give a friend\u2019s store Plus or Pro free for a while.', related: [['/plans', 'Store plans']] },
-      { path: '/plans', name: 'Store plans', edge: 'ofid', admin: 'ofidcrypt', desc: 'Commerce plans: each one\u2019s price, card fee, what it gives and Coming soon. Testers see Coming soon prices.', related: [['https://www.ofidcrypt.com/pages/plans', 'Testers\u2019 plans page'], ['https://admin.giddys.ca/testers', 'Tester list']] },
       { path: '/cashlinks', name: 'Cash links', edge: 'giddys', admin: 'giddys', desc: 'Edit the gift cards on the cash links page.', related: [['https://giddys.ca/cashlinks', 'Cash links page']] },
-      { path: '/concierge', name: 'Concierge requests', edge: 'ofid', desc: 'Items customers asked Concierge to sell: ask a question, send the offer or decline.', related: [['https://www.ofidcrypt.com/pages/concierge', 'Concierge page']] }
+      { path: '/stores', name: 'Stores', edge: 'ofid', admin: 'ofidcrypt', desc: 'Every business that opened a store: its stores, plan, seller terms and store email. Give a friend\u2019s store Plus or Pro free for a while.', related: [['/plans', 'Store plans']] },
+      { path: '/plans', name: 'Store plans', edge: 'ofid', admin: 'ofidcrypt', desc: 'Commerce plans: each one\u2019s price, card fee, what it gives and Coming soon. Testers see Coming soon prices.', related: [['/stores', 'Stores'], ['https://www.ofidcrypt.com/pages/plans', 'Testers\u2019 plans page'], ['/testers', 'Tester list']] },
+      { path: '/concierge', name: 'Concierge requests', edge: 'ofid', admin: 'ofidcrypt', desc: 'Items customers asked Concierge to sell: ask a question, send the offer or decline.', related: [['https://www.ofidcrypt.com/pages/concierge', 'Concierge page']] },
+      { path: '/tax', name: 'Sales tax', edge: 'ofid', desc: 'GST or HST by province, BC PST and your tax numbers. Off until you switch it on. One page for both admins.', related: [['/orders', 'Orders']] }
     ] },
     { id: 'players', name: 'Players', desc: 'Every player across the apps, and the card gifts you send them.', pages: [
-      { path: '/players', name: 'Players', edge: 'both', admin: 'giddys', desc: 'Every player: apps and sign-ins, last active, points, testers and flagged, with full IDs to copy and an export.', related: [['/testers', 'Demo mode wallets']] },
+      { path: '/players', name: 'Players', edge: 'both', admin: 'giddys', desc: 'Every player: apps and sign-ins, last active, points, testers and flagged, with full IDs to copy and an export.', related: [['/testers', 'Testers']] },
       { path: '/gifts', name: 'Card gifts', edge: 'giddys', admin: 'giddys', desc: 'Give a player a card with a message. They collect it the next time they open the game.' }
     ] },
     { id: 'games', name: 'Games', desc: 'Cards and award wallets, Blinko\u2019s builder levels and Giddy\u2019s trivia.', pages: [
-      { path: '/control', name: 'Control panel', edge: 'both', admin: 'giddys', desc: 'NFT cards per platform and award wallets, with a change log.' },
+      { path: '/control', name: 'Cards and award wallets', edge: 'both', admin: 'giddys', desc: 'NFT cards per platform and award wallets, with a change log.' },
       { path: '/levels', name: 'Builder levels', edge: 'giddys', admin: 'giddys', desc: 'Levels testers sent from Blinko\u2019s world builder. Play one, then approve it or decline with a note.', related: [['https://blinko.giddys.ca/builder/', 'Builder'], ['/testing', 'Testing']] },
       { path: '/trivia', name: 'Trivia setup', edge: 'giddys', admin: 'giddys', desc: 'Quizzes, questions, points and Telegram sign-up for Giddy\u2019s trivia. Grok can draft a quiz.' }
     ] },
@@ -48,7 +49,7 @@
     ] },
     { id: 'testing', name: 'Testing', desc: 'Demo mode: testers, test wallets, the test shop and the test pages.', pages: [
       { path: '/testing', name: 'Testing', edge: 'both', admin: 'giddys', desc: 'Testers, test card drops, test token amounts, card series and NFT classes, with what\u2019s Demo and what\u2019s Live.' },
-      { path: '/testers', name: 'Demo mode wallets', edge: 'both', admin: 'giddys', desc: 'Who tests which app and Play track, their test wallet and dates. Demo mode reads this list.', related: [['/players', 'Players'], ['/test-shop', 'Test shop']] },
+      { path: '/testers', name: 'Testers', edge: 'both', admin: 'giddys', desc: 'Who tests which app and Play track, their demo mode wallet and dates. Demo mode reads this list.', related: [['/players', 'Players'], ['/test-shop', 'Test shop']] },
       { path: '/test-shop', name: 'Test shop', edge: 'giddys', admin: 'giddys', desc: 'Switch the app\u2019s test shop on or off and edit its test products. Sandbox cards and devnet tokens only.', related: [['/orders', 'Orders']] },
       { path: '/test/swap', name: 'Swap testbed', edge: 'both', admin: 'giddys', real: true, desc: 'Prices, balances, swaps and redemptions against the live swap server.' },
       { path: '/test/redeem', name: 'Redeem test', edge: 'both', admin: 'giddys', real: true, desc: 'The old redeem page. It sends real redemptions.' }
@@ -71,7 +72,9 @@
   const OTHER = ADMIN === 'giddys' ? 'ofidcrypt' : 'giddys';
   document.documentElement.dataset.admin = ADMIN;
   const onThisAdmin = p => !p.admin || p.admin === ADMIN;
-  const SHOWN = AREAS.map(a => ({ ...a, desc: typeof a.desc === 'string' ? a.desc : a.desc[ADMIN], pages: a.pages.filter(onThisAdmin) })).filter(a => a.pages.length);
+  const forAdmin = v => (typeof v === 'string' ? v : v[ADMIN]);   // an area's name or desc on this admin
+  const SHOWN = AREAS.map(a => ({ ...a, name: forAdmin(a.name), desc: forAdmin(a.desc), pages: a.pages.filter(onThisAdmin) }))
+    .filter(a => a.pages.length);
 
   // ---- 2. Helpers ----
   const ICONS = {
@@ -158,7 +161,7 @@
     crumb.replaceChildren(
       link('/', 'Admin'),
       document.createTextNode(' / '),
-      link(areaHref(here.area.id), here.area.name),
+      link(areaHref(here.area.id), forAdmin(here.area.name)),
       document.createTextNode(' / ' + (document.querySelector('.admin-head h1')?.textContent || here.page.name)),
     );
     const related = [...(here.page.related || [])];
