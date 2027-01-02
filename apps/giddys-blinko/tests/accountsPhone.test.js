@@ -245,7 +245,7 @@ test('#signin= from Giddy\'s Shop: its name in the words, quiet when already on 
     Object.values(E.players)[0].points = 500; await own.api.refreshMe();
     r = await own.api.signInFromAddress('AB12CD', { from: 'giddys-shop', acct: 'plOther' }); await settle();
     assert.equal(r.reason, 'has_progress');
-    assert.equal(own.ui.shown.pop().body, 'This Blinko already has its own points, so it stays on its account. To use your Giddy\u2019s Shop account here, use Link apps.');
+    assert.equal(own.ui.shown.pop().body, 'This Blinko already has its own points, so it stays on its account. To use your Giddy\u2019s Shop account here, sign out under ACCOUNT AND LINKS first.');
     const n = own.ui.shown.length;
     r = await own.api.signInFromAddress('AB12CD', { from: 'giddys-shop', acct: 'plOther' }); await settle();
     assert.equal(r.reason, 'has_progress');

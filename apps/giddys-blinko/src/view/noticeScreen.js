@@ -108,16 +108,20 @@
       return out;
     }
 
-    /** The level ribbon of Trip Sheet's profile: a gold rosette with LVL and the number, and two ribbon tails. Drawn as shapes so it stays sharp. (x, y) is its top left corner, size its width and height. */
+    /**
+     * The level ribbon, Trip Sheet's own drawing (app-source/points.js RIB: a ring with two ribbon tails, in outline) with only the number in it
+     * (Madden, Jan 2: no "LVL"). Drawn as shapes so it stays sharp. (x, y) is its top left corner, size its width and height.
+     */
     ribbon(x, y, size, level) {
-      const tk = this.tk, S = size, n = GB.Tokens.num, gold = n(tk.legacy ? tk.line : tk.acc), g = this.scene.add.graphics();
-      const cx = x + S / 2, cy = y + S * 0.4, R = S * 0.4;
-      g.fillStyle(gold, 1).fillPoints([{ x: x + S * 0.3, y: y + S * 0.6 }, { x: x + S * 0.7, y: y + S * 0.6 }, { x: x + S * 0.86, y: y + S }, { x: x + S * 0.5, y: y + S * 0.8 }, { x: x + S * 0.14, y: y + S }], true);   // the tails, notched in the middle
-      g.fillCircle(cx, cy, R);
-      g.fillStyle(n(tk.card), 1).fillCircle(cx, cy, R - S * 0.1);   // the ring
-      const lvl = this.say(cx, cy - S * 0.14, 'LVL', { size: S * 0.19 / this.u(1), bold: true, color: tk.legacy ? tk.line : tk.acc, ox: 0.5, oy: 0.5, align: 'center' });
-      const num = this.say(cx, cy + S * 0.09, String(level), { size: S * 0.34 / this.u(1), bold: true, color: tk.legacy ? tk.line : tk.acc, ox: 0.5, oy: 0.5, align: 'center' });
-      return [g, lvl, num];
+      const tk = this.tk, S = size, k = S / 24, n = GB.Tokens.num, color = tk.legacy ? tk.line : tk.acc, g = this.scene.add.graphics();
+      const P = (px, py) => ({ x: x + px * k, y: y + py * k });
+      g.lineStyle(1.7 * k, n(color), 1);
+      g.strokeCircle(x + 12 * k, y + 9 * k, 7.6 * k);
+      const tail = [P(15.6, 15.6), P(17, 22.6), P(12, 19.8), P(7, 22.6), P(8.4, 15.6)];
+      g.beginPath(); g.moveTo(tail[0].x, tail[0].y); tail.slice(1).forEach(q => g.lineTo(q.x, q.y)); g.strokePath();
+      const txt = String(level), big = txt.length > 2 ? 6.6 : 8.6;
+      const num = this.say(x + 12 * k, y + 9 * k, txt, { size: big * k / this.u(1), bold: true, color, ox: 0.5, oy: 0.5, align: 'center' });
+      return [g, num];
     }
 
     buildPlain() {

@@ -33,7 +33,7 @@ test('the deletion page: in-app steps, the 30-day email promise (Tokin), and its
 test('DELETE ACCOUNT stays in the game and in the store build (Google Play wants deletion startable inside the app)', () => {
   assert.match(read('src/engineHost.js'), /canDelete: true/);
   assert.match(read('src/engineHost.js'), /name === 'delete-account'\) \{ deleteAccount\(\); return true; \}/);
-  assert.match(read('src/view/accountScreen.js'), /if \(profile\.canDelete\) buttons\.push\(\{ name: 'delete-account', label: 'DELETE ACCOUNT'/);
+  assert.match(read('src/view/accountScreen.js'), /if \(profile\.canDelete\) list\.push\(\{ name: 'delete-account', label: 'DELETE ACCOUNT'/);
   const build = path.join(root, 'mobile', 'build-www.js'), native = path.join(root, 'mobile', 'native', 'blinko-native.js');
   if (fs.existsSync(build)) {   // site-beta has no mobile/
     assert.match(fs.readFileSync(build, 'utf8'), /const KEEP = \[[^\]]*'src'/, 'the store build carries src/ (engineHost and the Account drawer)');

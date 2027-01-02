@@ -1083,6 +1083,24 @@ test('sign-in fixes: an account that already has its email shows SIGNED IN (grey
   assert.equal(t.game.profile.canSave, false);
   assert.equal(t.game.profile.emailSignedIn, true);
   const screen = fs.readFileSync(path.join(root, 'src/view/accountScreen.js'), 'utf8');
-  assert.match(screen, /profile\.emailSignedIn\) buttons\.push\(\{ name: 'signed-in', label: 'SIGNED IN', on: false, done: true/);
-  assert.match(screen, /if \(b\.done\) c\.parts\.forEach\(o => o\.setAlpha && o\.setAlpha\(DONE_ALPHA\)\)/);
+  assert.match(screen, /profile\.emailSignedIn\) list\.push\(\{ name: 'signed-in', label: 'SIGNED IN', on: false, done: true/);
+  assert.match(screen, /if \(bt\.done\) c\.parts\.forEach\(o => o\.setAlpha && o\.setAlpha\(DONE_ALPHA\)\)/);
+});
+
+test('signing out on this phone (Jan 2) asks first, tells the engine, forgets this phone\'s copy and goes back to a guest; the account stays', async () => {
+  const ui = fakeUi([false, true]);
+  const { E, game, host, store } = make({ ui });
+  host.options.onAction('sign-in', { provider: 'new' }); await settle();
+  const id = game.profile.id;
+  assert.equal(game.profile.canSignOut, true);
+  host.options.onAction('sign-out', {}); await settle();
+  assert.ok(!E.calls.some(c => c.route === 'POST /v1/auth/sign-out'), '"stay" signs nothing out');
+  const ask = ui.shown.find(s => s && s.title === 'Sign out on this phone?');
+  assert.match(ask.body, /loses its points/, 'no email and no other app on it: said plainly');
+  host.options.onAction('sign-out', {}); await settle();
+  assert.ok(E.calls.some(c => c.route === 'POST /v1/auth/sign-out'));
+  assert.equal(game.profile, null, 'a guest again');
+  assert.ok(E.players[id], 'the account itself stays on the server');
+  const st = JSON.parse(store.raw['giddys-blinko.engine.v1']);
+  assert.deepEqual([st.playerKey, st.refreshToken], [null, null]);
 });

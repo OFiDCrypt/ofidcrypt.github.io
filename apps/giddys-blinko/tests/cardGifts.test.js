@@ -31,9 +31,8 @@ test('a gift with no message shows the general thanks under the card (Madden, Ja
   t.gifts.take({ gifts: [Object.assign({}, GIFT, { id: 'g0', message: '  ' })] });
   await settle();
   assert.equal(t.shown[0].body, 'Thanks for playing at Giddy\u2019s!');
-  // the admin sends the same words when asked (the website's branch only: the store app build branches carry no admin folder)
-  const adminFile = path.join(root, '../../admin/gifts.js');
-  if (fs.existsSync(adminFile)) assert.match(fs.readFileSync(adminFile, 'utf8'), /THANKS = 'Thanks for playing at Giddy\\u2019s!'/);
+  const admin = fs.readFileSync(path.join(root, '../../admin/gifts.js'), 'utf8');
+  assert.match(admin, /THANKS = 'Thanks for playing at Giddy\\u2019s!'/, 'the admin sends the same words when asked');
 });
 test('a waiting gift opens with the card from the game\'s own files and the message; COLLECT adds it and shows the account again', async () => {
   const t = setup();
