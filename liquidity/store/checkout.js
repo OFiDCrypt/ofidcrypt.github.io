@@ -11,6 +11,7 @@
 
 import { esc, money, amount, round2, fromRaw, shortId, keep } from './format.js';
 import { openSheet, onSheetChange } from './sheets.js';
+import { appLockOk } from '../app-lock/gate.js';   // the app's fingerprint or face confirm, when it's on; passes at once elsewhere
 
 export function createCheckout({ store, cart, api, wallet, card, priceOf, titleOf, imgOf, say, testCode, demo, testShop }) {
     const co = store.checkout;
@@ -294,6 +295,9 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
 
     async function payByCard(wallet) {
         cardState(true, null);
+        if (!(await appLockOk(`Pay ${fmt(quote().total)}`))) {
+            return cardState(false, { title: 'Payment not taken', text: 'Not confirmed on your phone. Nothing was paid.', tone: 'bad' });
+        }
         try {
             const r = await card.pay({ items: cart.items(), testCode, shipping: s.shipping, total: quote().total, currency: cur, wallet });
             if (r.status === 'paid') { s.order = r; return finish(); }
@@ -449,7 +453,13 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
     }
 
     async function signAndPay() {
-        s.busy = true; s.step = 'paying'; s.msg = null; render();
+        s.busy = true; render();
+        if (!(await appLockOk(`Pay ${fmt(quote().total)}`))) {
+            s.busy = false;
+            s.msg = { title: 'Payment not sent', text: 'Not confirmed on your phone. Nothing was paid.', tone: 'bad' };
+            return render();
+        }
+        s.step = 'paying'; s.msg = null; render();
         try {
             s.signature = await wallet.signAndSend(s.order.transaction);
         } catch (err) {

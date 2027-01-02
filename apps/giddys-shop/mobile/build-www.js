@@ -55,7 +55,8 @@ const LEAVE_OUT = features.wallet ? [] : ['assets/js/wallet/sign-in'];   // the 
 const INTRO_MEDIA = ['media/giddys-shop-intro.mp4', 'media/giddys-shop-intro.webp'];
 const NATIVE = ['secure-kv.js', 'points-session.js', 'shop-native.js', 'blinko-handoff.js', 'blinko-handoff.css', 'sign-in-return.js', 'card-tab.js', 'points.js', 'points.css', 'page-end.js'].concat(features.sidePanel ? ['app-panel.js'] : []).concat(features.dailyWheel ? ['daily-wheel.js'] : [])
   .concat(features.introVideo ? ['intro-video.js'].concat(INTRO_MEDIA) : [])   // the opening video when the app opens
-  .concat(features.bell ? ['notices-app.js'] : []);   // what the bell lists (liquidity/notify/)
+  .concat(features.bell ? ['notices-app.js'] : [])   // what the bell lists (liquidity/notify/)
+  .concat(features.appLock ? ['app-lock.js'] : []);   // fingerprint or face confirm (Settings switch)
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -124,6 +125,10 @@ const APP_TAGS = [
   '<script src="/native/capacitor.js"></script>',
   '<script src="/native/platform.js"></script>',
   '<script src="/native/secure-kv.js"></script>',
+].concat(features.appLock ? [
+  // Fingerprint or face confirm: early in the head, so the wallet stays hidden until it passes (liquidity/app-lock/gate.js asks it)
+  '<script src="/native/app-lock.js"></script>',
+] : []).concat([
   // The app's one points session, shared by the Points tab and the side panel (liquidity/points/session.js, native/points-session.js)
   '<script src="/assets/js/site/servers.js"></script>',
   '<script src="/liquidity/points/session.js"></script>',
@@ -142,7 +147,7 @@ const APP_TAGS = [
   '<link rel="expect" href="#lq-page-end" blocking="render">',
   '<link rel="stylesheet" href="/liquidity/loading.css">',
   '<link rel="stylesheet" href="/liquidity/page-turn.css">',
-].concat(features.dailyWheel ? [
+]).concat(features.dailyWheel ? [
   // The daily spin reminder (Dec 31): the sheet's "Don't remind me" box and the Spin reminder switch in Settings (native/app-panel.js)
   '<script src="/liquidity/wheel/daily-remind.js"></script>',
 ] : []).concat(features.bell ? [

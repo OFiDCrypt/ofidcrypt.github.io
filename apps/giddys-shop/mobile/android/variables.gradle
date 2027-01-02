@@ -10,6 +10,7 @@ ext {
     coreSplashScreenVersion = '1.2.0'
     androidxWebkitVersion = '1.17.1'
     androidxBrowserVersion = '1.10.0'   // Custom Tabs: SignInTabPlugin.java and @capacitor/browser
+    androidxBiometricVersion = '1.4.0'   // AppLockPlugin.java: fingerprint and face confirm
     androidxWindowVersion = '1.5.1'
     junitVersion = '4.13.2'
     androidxJunitVersion = '1.3.0'

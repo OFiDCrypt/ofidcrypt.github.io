@@ -20,6 +20,7 @@
 // A token name the tile cuts off scrolls like a ticker (liquidity/ticker.js).
 // No libraries. wallet.js wires it to the page (createSwapSheet) and swap-engine.js does the swap.
 import { tick } from '../ticker.js';
+import { appLockOk } from '../app-lock/gate.js';   // the app's fingerprint or face confirm, when it's on; passes at once elsewhere
 
 export const SNAPS = [0, 25, 50, 75, 100];
 const SNAP_RANGE = 3;                  // within 3 points of a snap, the slider lands on it
@@ -400,6 +401,13 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
         if (!connected()) { close(); connect(); return; }
         if (state.busy || state.raw === 0n) return;
         state.busy = true;
+        render();
+        if (!(await appLockOk(`Swap ${receiptFor(null).sent}`))) {
+            state.busy = false;
+            render();
+            setMessage('Not confirmed on your phone. Nothing was sent.', 'bad');
+            return;
+        }
         setMessage('Your wallet will ask you to approve this swap.');
         render();
         try {

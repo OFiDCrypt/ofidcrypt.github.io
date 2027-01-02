@@ -69,6 +69,8 @@ dependencies {
     implementation project(':capacitor-android')
     // Custom Tabs for Google sign-in (SignInTabPlugin.java); the same library and version @capacitor/browser uses
     implementation "androidx.browser:browser:$androidxBrowserVersion"
+    // Fingerprint and face confirm (AppLockPlugin.java): Google's own prompt; the one library Madden allowed for it (Jan 2, 2027)
+    implementation "androidx.biometric:biometric:$androidxBiometricVersion"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
