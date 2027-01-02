@@ -60,8 +60,8 @@ function build(platform) {
 const has = (dir, rel) => fs.existsSync(path.join(dir, rel));
 
 test('the feature table: Apple hides wallet, redeem, token checkout, swap and Banxa; Android has them all in the app', () => {
-  assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false, dailyWheel: true, introVideo: false, bell: true });
-  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true, dailyWheel: true, introVideo: true, bell: true });
+  assert.deepStrictEqual(FEATURES.ios, { wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false, dailyWheel: true, introVideo: false, bell: true, appLock: false });
+  assert.deepStrictEqual(FEATURES.android, { wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true, dailyWheel: true, introVideo: true, bell: true, appLock: true });
 });
 
 test('Android copy: every page, the Privy bundle and the Vite bundles', () => {
@@ -1300,4 +1300,142 @@ test('linked apps: on the side panel\'s Link another app, not the Points tab; a 
   const panel = fs.readFileSync(path.join(REPO, 'liquidity/points/liquidity-panel.js'), 'utf8');
   assert.match(panel, /if \(isSignIn\(row\)\) return;/);
   assert.doesNotMatch(fs.readFileSync(path.join(MOBILE, 'native/points.css'), 'utf8'), /#points \.lq-tab \{/);
+});
+
+
+// ---------- Fingerprint or face confirm (native/app-lock.js, liquidity/app-lock/gate.js; Madden, Jan 2, 2027: "Go with option 1") ----------
+test('app lock: Android loads it early in every page\'s head and carries the file; Apple carries neither', () => {
+  const w = build('android');
+  ['shop.html', 'wallet.html', 'redeem.html', 'points.html'].forEach((p) => {
+    const html = fs.readFileSync(path.join(w, p), 'utf8');
+    const tag = html.indexOf('/native/app-lock.js');
+    assert.ok(tag > html.indexOf('/native/secure-kv.js') && tag < html.indexOf('/native/shop-native.js'), `${p}: after secure-kv, before shop-native`);
+  });
+  assert.ok(has(w, 'native/app-lock.js'));
+  const i = build('ios');
+  assert.ok(!has(i, 'native/app-lock.js'));
+  assert.doesNotMatch(fs.readFileSync(path.join(i, 'shop.html'), 'utf8'), /app-lock\.js/);
+});
+
+function loadLock({ on = false, path: at = '/shop.html', away = null, stale = null, answers = [], available = true, plugin = true, awayMs = 1000 } = {}) {
+  const mem = new Map();
+  if (on) mem.set('giddys-shop:app-lock', '1');
+  if (away !== null) mem.set('giddys-shop:app-lock:away', String(away));
+  if (stale !== null) mem.set('giddys-shop:app-lock:stale', stale);
+  const asked = [], classes = new Set(), moves = [], docL = {}, appL = {};
+  const win = {
+    __shopLockAwayMs: awayMs,
+    location: { pathname: at, replace: (u) => moves.push('replace:' + u) },
+    history: { length: 2, back: () => moves.push('back') },
+    localStorage: { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) },
+    document: {
+      visibilityState: 'visible',
+      documentElement: { classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) } },
+      head: { appendChild() {} },
+      createElement: () => ({ setAttribute() {}, append() {}, addEventListener() {}, isConnected: true }),
+      addEventListener: (t, f) => { docL[t] = f; },
+    },
+    addEventListener() {},
+    Capacitor: {
+      isNativePlatform: () => true,
+      Plugins: {
+        App: { addListener: (t, f) => { appL[t] = f; } },
+        ...(plugin ? { AppLock: {
+          status: () => Promise.resolve({ available, biometric: available }),
+          verify: (o) => { asked.push(o.subtitle); const ok = answers.length ? answers.shift() : true; return Promise.resolve({ ok }); },
+        } } : {}),
+      },
+    },
+  };
+  win.window = win;
+  vm.runInNewContext(fs.readFileSync(path.join(MOBILE, 'native/app-lock.js'), 'utf8'), { window: win, Promise, Date, Number, String, setTimeout });
+  return { win, mem, asked, classes, moves, docL, appL, L: win.LiquidityAppLock };
+}
+function loadGate(lock) {
+  const src = fs.readFileSync(path.join(REPO, 'liquidity/app-lock/gate.js'), 'utf8').replace('export function', 'function') + '\nout.appLockOk = appLockOk;';
+  const ctx = { globalThis: {}, Promise, out: {} };
+  if (lock) ctx.globalThis.LiquidityAppLock = lock;
+  vm.runInNewContext(src, ctx);
+  return ctx.out.appLockOk;
+}
+
+test('app lock: off, a send passes with no prompt; on, the phone asks, and Cancel stops it', async () => {
+  const off = loadLock();
+  assert.strictEqual(await off.L.confirm('Send 5 GIDDY'), true);
+  assert.deepStrictEqual(off.asked, []);
+  const on = loadLock({ on: true, answers: [true, false] });
+  assert.strictEqual(await on.L.confirm('Send 5 GIDDY'), true);
+  assert.strictEqual(await on.L.confirm('Pay $12.00'), false);
+  assert.deepStrictEqual(on.asked, ['Send 5 GIDDY', 'Pay $12.00']);
+});
+
+test('app lock: two asks at once share one prompt', async () => {
+  const { L, asked } = loadLock({ on: true });
+  const [a, b] = await Promise.all([L.confirm('Send'), L.confirm('Send')]);
+  assert.ok(a && b);
+  assert.strictEqual(asked.length, 1);
+});
+
+test('app lock: the switch asks before it turns on or off, and stays put when cancelled', async () => {
+  const { L, mem, asked } = loadLock({ answers: [false, true, true] });
+  assert.strictEqual(await L.setOn(true), false);
+  assert.strictEqual(mem.get('giddys-shop:app-lock'), undefined);
+  assert.strictEqual(await L.setOn(true), true);
+  assert.strictEqual(await L.setOn(false), false);
+  assert.deepStrictEqual(asked, ['Turn on fingerprint or face confirm', 'Turn on fingerprint or face confirm', 'Turn off fingerprint or face confirm']);
+});
+
+test('app lock: the wallet after 5 minutes away stays hidden until it passes; Cancel goes back', async () => {
+  const long = loadLock({ on: true, path: '/wallet.html', away: Date.now() - 5000, answers: [false] });
+  assert.ok(long.classes.has('lq-app-locked'), 'hidden before the page draws');
+  await flush();
+  assert.deepStrictEqual(long.asked, ['Open your wallet']);
+  assert.deepStrictEqual(long.moves, ['back']);
+  const pass = loadLock({ on: true, path: '/wallet.html', away: Date.now() - 5000 });
+  await flush();
+  assert.ok(!pass.classes.has('lq-app-locked'));
+  assert.strictEqual(pass.mem.get('giddys-shop:app-lock:stale'), '0');
+});
+
+test('app lock: moving between pages or a short trip away doesn\'t ask; coming back after 5 minutes does', async () => {
+  const near = loadLock({ on: true, path: '/wallet.html', away: Date.now(), stale: '0' });
+  await flush();
+  assert.deepStrictEqual(near.asked, []);
+  assert.ok(!near.classes.has('lq-app-locked'));
+  near.appL.appStateChange({ isActive: false });
+  near.mem.set('giddys-shop:app-lock:away', String(Date.now() - 5000));   // away longer than the test's 1 second
+  near.appL.appStateChange({ isActive: true });
+  await flush();
+  assert.deepStrictEqual(near.asked, ['Open your wallet']);
+  const shop = loadLock({ on: true, away: Date.now() - 5000 });
+  await flush();
+  assert.deepStrictEqual(shop.asked, [], 'only the wallet asks on its own; the shop asks at Pay');
+  const off = loadLock({ path: '/wallet.html', away: Date.now() - 5000 });
+  await flush();
+  assert.deepStrictEqual(off.asked, [], 'switch off: the wallet opens as before');
+});
+
+test('app lock: no native plugin or a plain browser leaves no lock, and the pages go on as before', async () => {
+  const { L } = loadLock({ plugin: false });
+  assert.strictEqual(L, undefined);
+  assert.strictEqual(await loadGate(null)('Send'), true);
+  assert.strictEqual(await loadGate({ confirm: () => Promise.resolve(false) })('Send'), false);
+  assert.strictEqual(await loadGate({ confirm: () => Promise.reject(new Error('x')) })('Send'), false, 'an error never pays');
+  assert.strictEqual(await loadGate({ confirm: () => Promise.resolve(true) })('Send'), true);
+});
+
+test('app lock: Send, Swap and both Pay buttons ask before the wallet or the card step; Settings has the switch', () => {
+  const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
+  const send = read('liquidity/wallet/send-sheet.js');
+  assert.ok(send.indexOf('await appLockOk(') < send.indexOf('await signAndSend('));
+  const swap = read('liquidity/wallet/swap-sheet.js');
+  assert.ok(swap.indexOf('await appLockOk(') < swap.indexOf('await swap('));
+  const co = read('liquidity/store/checkout.js');
+  const card = co.indexOf('async function payByCard'), sign = co.indexOf('async function signAndPay');
+  assert.ok(co.indexOf('await appLockOk(', card) < co.indexOf('await card.pay(', card));
+  assert.ok(co.indexOf('await appLockOk(', sign) < co.indexOf('await wallet.signAndSend(', sign));
+  assert.match(read('apps/giddys-shop/mobile/native/app-panel.js'), /label: 'Security', node: root\.LiquidityAppLock\.settingsRow\(\)/);
+  const java = read('apps/giddys-shop/mobile/android/app/src/main/java/ca/giddys/shop/MainActivity.java');
+  assert.match(java, /registerPlugin\(AppLockPlugin\.class\)/);
+  assert.match(read('apps/giddys-shop/mobile/android/app/build.gradle'), /androidx\.biometric:biometric:\$androidxBiometricVersion/);
 });

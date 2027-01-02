@@ -11,6 +11,7 @@
 import { NETWORKS } from './network.js';
 import { tick } from '../ticker.js';   // a balance too long for its line scrolls sideways
 import { toRaw, fromRaw, groupAddress, readBalance, checkRecipient, buildTransfer, maxSolRaw, simulate, waitForConfirm } from './send-transfer.js';
+import { appLockOk } from '../app-lock/gate.js';   // the app's fingerprint or face confirm, when it's on; passes at once elsewhere
 
 const SOL_DECIMALS = 9;
 const sol = (lamports) => fromRaw(lamports, SOL_DECIMALS);
@@ -235,6 +236,11 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     state.busy = true;
     el.go.disabled = true;
     el.back.disabled = true;
+    if (!(await appLockOk(`Send ${fromRaw(p.raw, p.decimals)} ${label(p.sym)}`))) {
+      say(el.cMsg, 'Not confirmed on your phone. Nothing was sent.', 'bad');
+      state.busy = false; el.back.disabled = false; el.go.disabled = !el.ok.checked;
+      return;
+    }
     el.go.textContent = 'Waiting for your wallet…';
     let signature;
     try {

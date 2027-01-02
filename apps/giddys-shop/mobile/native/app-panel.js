@@ -17,6 +17,7 @@
  *       "Notifications": "Spin reminder: On" or "Off", for an account on this phone (liquidity/wheel/daily-remind.js; Madden, Dec 31:
  *         "We may need a place to tick settings like that"). More switches like it go in this section.
  *       "Giddy's Blinko": "Blinko app: Always" or "Ask first" (Dec 29)
+ *       "Security": "Fingerprint or face: On" or "Off" (native/app-lock.js, where native/features.js has appLock; Jan 2, 2027)
  * The Android Back button closing an open panel first is in native/shop-native.js (its one Back handler).
  */
 (function (root) {
@@ -45,6 +46,8 @@
       }
       const row = h && h.settingsRow();
       if (row) out.push({ label: 'Giddy\u2019s Blinko', node: row });
+      // Security: fingerprint or face confirm before a send, a swap, a payment and the wallet (for everyone, account or not)
+      if (root.LiquidityAppLock) out.push({ label: 'Security', node: root.LiquidityAppLock.settingsRow() });
       return out;
     },
     share(text) { return plugins.Share ? plugins.Share.share({ title: 'Giddy\u2019s points', text }) : Promise.reject(new Error('no share sheet')); },

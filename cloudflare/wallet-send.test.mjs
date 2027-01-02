@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { copyEsm } from './load-middleware.mjs';
 
-const root = copyEsm(['liquidity/wallet/send-sheet.js', 'liquidity/wallet/send-transfer.js', 'liquidity/wallet/network.js', 'liquidity/ticker.js', 'assets/js/webapp/wallet/currency.js', 'assets/js/webapp/wallet/state.js'], 'wallet-send-');
+const root = copyEsm(['liquidity/wallet/send-sheet.js', 'liquidity/wallet/send-transfer.js', 'liquidity/wallet/network.js', 'liquidity/ticker.js', 'liquidity/app-lock/gate.js', 'assets/js/webapp/wallet/currency.js', 'assets/js/webapp/wallet/state.js'], 'wallet-send-');
 let passed = 0;
 const ok = async (name, fn) => { await fn(); passed++; console.log('ok -', name); };
 

@@ -14,6 +14,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppClipboardPlugin.class);
         // Play Blinko and Link Giddy's Blinko open the Blinko app when it is on the phone (BlinkoAppPlugin.java)
         registerPlugin(BlinkoAppPlugin.class);
+        // Fingerprint and face confirm before a send, a swap, a payment or the wallet, when Settings turns it on (AppLockPlugin.java)
+        registerPlugin(AppLockPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }
