@@ -3,7 +3,7 @@
  * Data only, plus one helper that turns a palette into a theme object the game already understands. The game draws these pictures through
  * the slots every theme has (background, ground, platform, bar, spike), so a palette changes the look and never how a round plays.
  *
- *   BlinkoBuilderKit.palettes            the themes (three of today's worlds, five new), each with its default shelf, spinner and spike
+ *   BlinkoBuilderKit.palettes            the themes (three of today's worlds, six new), each with its default shelf, spinner and spike
  *   BlinkoBuilderKit.spinners/spikes/shelves   the looks a player may swap in: every one in the asset sheets (ids match the sheets)
  *   BlinkoBuilderKit.theme(GB, palId, swap)    a theme object for GiddysBlinko.mount(); swap = { shelf, spinner, spike } ids to override
  *
@@ -62,6 +62,10 @@
     { id: 'PAL-08', name: 'Candy night', base: 'giddy', shelf: 'PL-06', spinner: 'SP-06', spike: 'SK-B-IC',
       background: ART + 'wp-05-candy-night.webp', ground: ART + 'gr-08.webp',
       colors: { background: '#3b1a63', skyZone: 0xff8fcf, skyZoneLine: 0xffd0ea, ground: 0x2a1450, solid: 0x2a1450, menuDim: 0x221040, menuButton: '#d81b9a', hintText: '#ffe0f5' } },
+    // the asset sheets' ninth palette (page 12, Tokin Jan 2 2027: "just put them all in there")
+    { id: 'PAL-09', name: 'Ringed planet', base: 'giddy', shelf: 'PL-12', spinner: 'SP-15', spike: 'SK-G-GD',
+      background: ART + 'wp-06-ringed-planet.webp', ground: ART + 'gr-09.webp',
+      colors: { background: '#0a0f2e', skyZone: 0x5f8cff, skyZoneLine: 0xc3d4ff, ground: 0x0a0f2e, solid: 0x0a0f2e, menuDim: 0x060920, menuButton: '#3f6fe0', hintText: '#e3ebff' } },
   ];
 
   const clone = o => JSON.parse(JSON.stringify(o));

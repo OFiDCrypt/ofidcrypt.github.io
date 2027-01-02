@@ -10,6 +10,7 @@ const { GB } = require('./helpers');
 const root = path.join(__dirname, '..');
 const RULES = require('../builder/js/rules.js');
 const KIT = require('../builder/js/kit.js');
+const RANDOM = require('../builder/js/random.js');
 const CFG = GB.CONFIG;
 const level1 = () => JSON.parse(JSON.stringify(GB.levels.level1));
 const rulesOf = lv => RULES.check(lv, CFG).map(p => p.rule);
@@ -106,7 +107,7 @@ test('147: the builder offers every look drawn in the asset sheets, each with it
   assert.equal(Object.keys(KIT.spinners).length, 16, 'SP-01 to SP-16');
   assert.equal(Object.keys(KIT.spikes).length, 56, 'seven shapes in eight colours (shape E left the kit on Jan 2)');
   assert.equal(Object.keys(KIT.shelves).length, 16, 'PL-01 to PL-16');
-  assert.deepEqual(KIT.palettes.map(p => p.id), ['PAL-01', 'PAL-02', 'PAL-03', 'PAL-04', 'PAL-05', 'PAL-06', 'PAL-07', 'PAL-08']);
+  assert.deepEqual(KIT.palettes.map(p => p.id), ['PAL-01', 'PAL-02', 'PAL-03', 'PAL-04', 'PAL-05', 'PAL-06', 'PAL-07', 'PAL-08', 'PAL-09']);
   const root = path.join(__dirname, '..');
   for (const p of KIT.palettes) for (const f of [p.background, p.ground]) if (f) assert.ok(fs.existsSync(path.join(root, f)), f);
   for (const p of KIT.palettes) for (const [t, k] of [[KIT.shelves, 'shelf'], [KIT.spinners, 'spinner'], [KIT.spikes, 'spike']]) assert.ok(t[p[k]], `${p.id} ${k}`);
@@ -161,4 +162,29 @@ test("Jan 2: the lopsided crystal spikes are gone, and the looks and themes sit 
   const css = fs.readFileSync(path.join(root, 'builder/builder.css'), 'utf8');
   assert.match(css, /\.bl-fold\{[^}]*repeat\(var\(--cols,4\),minmax\(0,1fr\)\)/, 'columns may shrink below a picture\'s own width');
   assert.doesNotMatch(css, /border-radius:999px;padding:8px 16px/, 'no pill buttons');
+});
+
+// Nubs (Jan 2 2027): a shelf from 40 long may sit on a side wall; one shorter than 60 floating in the middle is flagged.
+test('builder: a nub on a side wall passes, a floating one is flagged', () => {
+  const lv = level1();
+  lv.platforms.push({ x: 20, y: 240, w: 40, h: 14 });
+  assert.ok(!rulesOf(lv).includes('nub'), 'a 40 nub touching the left wall is fine');
+  lv.platforms[lv.platforms.length - 1] = { x: CFG.width - 25, y: 240, w: 50, h: 14 };
+  assert.ok(!rulesOf(lv).includes('nub'), 'a 50 nub touching the right wall is fine');
+  lv.platforms[lv.platforms.length - 1] = { x: 180, y: 240, w: 40, h: 14 };
+  assert.ok(rulesOf(lv).includes('nub'), 'a short shelf in the middle is flagged');
+});
+
+// Random level (Jan 2 2027): every level it returns passes every rule; the same seed gives the same level.
+test('builder: Random makes levels that pass every rule', () => {
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 40; i++) {
+    const lv = RANDOM.make(CFG, RULES, { random: rnd });
+    assert.ok(lv, 'a passing level within the tries');
+    assert.deepEqual(RULES.check(lv, CFG), []);
+  }
+  const a = (() => { let s = 3; return RANDOM.make(CFG, RULES, { random: () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; } }); })();
+  const b = (() => { let s = 3; return RANDOM.make(CFG, RULES, { random: () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; } }); })();
+  assert.deepEqual(a, b);
 });
