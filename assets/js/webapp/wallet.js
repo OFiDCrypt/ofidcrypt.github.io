@@ -3,9 +3,9 @@
 // Wallet page and shop wallet UI. All wallet work goes through the wallet module
 // (assets/js/wallet/ofid-wallet.js); this file never talks to a wallet app directly.
 //
-// The page's parts: wallet/state.js (the tokens and the shared state), wallet/currency.js (rates, the chosen
-// currency, the price rows), wallet/modals.js (pop-ups and the redeem form). This file joins them: the
-// connect button and chooser, balances, prices, start-up and the swap sheet.
+// The page's parts: wallet/state.js (the tokens and the shared state), wallet/token-rows.js (the list rows),
+// wallet/currency.js (rates, the chosen currency, the price rows), wallet/modals.js (pop-ups and the redeem form).
+// This file joins them: the connect button and chooser, balances, prices, start-up and the swap sheet.
 // ================================================
 
 import { ofidWallet } from '../wallet/ofid-wallet.js';
@@ -21,97 +21,50 @@ import { state, LIST_TOKENS, TOKEN_GROUPS, WALLET_TOKENS, tokenLabel } from './w
 import { tick } from '../../../liquidity/ticker.js'; // a token card's I hold scrolls sideways when too long for its column
 import { createActivityList } from '../../../liquidity/wallet/activity.js'; // the wallet's history drawer: on-chain records only
 import { loadBalances } from '../../../liquidity/wallet/network.js'; // the wallet's network: the main network, or devnet in Demo mode
-import { currentCurrency, fetchExchangeRates, formatLargeNumber, getConversionRate, holdAmount, money, setCurrency, updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels } from './wallet/currency.js';
-import { buyFromExchange, buyToken, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken, openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess } from './wallet/modals.js';
+import {
+    currentCurrency, fetchExchangeRates, formatLargeNumber, getConversionRate, holdAmount, money, setCurrency,
+    updateAllPriceDisplays, updateCardValuePlaceholders, updateCommunityCurrencyLabels,
+} from './wallet/currency.js';
+import {
+    buyFromExchange, buyToken, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken,
+    openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess,
+} from './wallet/modals.js';
+import { drawTokenRows } from './wallet/token-rows.js'; // the ONE KIN and Kinnected list rows, from the one token list
 window.connectedWallet = null;   // read by other page scripts
+drawTokenRows();   // first, so the rows are there for everything below that fills or opens them
 
 // ====================== UI HELPERS ======================
+// One place that switches the page between connected and not: the shared state, the saved address (read by
+// other pages), the header's account button (its dot goes live, wallet.css .acct.is-live) and the address pill.
 function setWalletState(isConnected, publicKey = null, method = null) {
-    // 1. Update Global State
-    state.connectedWallet = isConnected && publicKey ? publicKey : null;
+    const connected = Boolean(isConnected && publicKey);
+    state.connectedWallet = connected ? publicKey : null;
+    state.connectionMethod = connected ? (method || state.connectionMethod || 'injected') : null;
     window.connectedWallet = state.connectedWallet;
-    state.connectionMethod = isConnected ? (method || state.connectionMethod || 'injected') : null;
     window.connectionMethod = state.connectionMethod;
 
-    // 2. Persist to LocalStorage (single source of truth for cross-page state)
-    if (isConnected && state.connectedWallet) {
+    if (connected) {
         localStorage.setItem('wallet_address', state.connectedWallet);
         localStorage.setItem('connection_method', state.connectionMethod);
-        window.connectionMethod = state.connectionMethod;
     } else {
         localStorage.removeItem('wallet_address');
         localStorage.removeItem('connection_method');
-        window.connectionMethod = null;
     }
 
-    // 3. UI Elements
     const navText = document.getElementById('walletBtnText');
-    const navBtn = document.getElementById('addWalletBtn');
+    if (navText) navText.innerText = connected ? 'CONNECTED' : 'ADD WALLET';
+    document.getElementById('addWalletBtn')?.classList.toggle('is-live', connected);
     const chevron = document.getElementById('chevron');
-    const disconnectOpt = document.getElementById('disconnectOption');
+    if (chevron) chevron.style.display = connected ? 'none' : 'inline-block';
+    document.getElementById('disconnectOption')?.classList.toggle('hidden', !connected);
 
-    // Shop UI elements
-    const shopDot = document.getElementById('status-dot');
-    const shopText = document.getElementById('status-text');
-    const actionsContainer = document.getElementById('status-actions');
-    const connectBtn = document.getElementById('connect-btn');
-
-    if (isConnected && state.connectedWallet) {
-        // Connected UI
-        const short = `${state.connectedWallet.slice(0, 6)}...${state.connectedWallet.slice(-4)}`;
-
-        if (navText) navText.innerText = "CONNECTED";
-        if (navBtn) navBtn.classList.add('!bg-emerald-600', '!hover:bg-emerald-700');
-        if (chevron) chevron.style.display = 'none';
-        showWalletAddress(short);   // Get started turns into the address (address-pill.js)
-
-        if (disconnectOpt) disconnectOpt.classList.remove('hidden');
-
-        // Shop Status
-        if (shopDot) shopDot.style.backgroundColor = "#10b981";
-        if (shopText) shopText.innerText = "Connected";
-
-        // Shop Button Toggle to Disconnect
-        if (connectBtn) {
-            connectBtn.innerText = "Disconnect";
-            connectBtn.onclick = disconnectWallet;
-            connectBtn.style.borderColor = "#ef4444";
-            connectBtn.style.color = "#ef4444";
-        }
-
-        if (actionsContainer) actionsContainer.innerHTML = '';
-        if (typeof updateWalletBalances === 'function') updateWalletBalances();
-
+    if (connected) {
+        showWalletAddress(`${state.connectedWallet.slice(0, 6)}...${state.connectedWallet.slice(-4)}`);   // Get started turns into the address (address-pill.js)
+        updateWalletBalances();
     } else {
-        // Disconnected UI
-        if (navText) navText.innerText = "ADD WALLET";
-        if (navBtn) navBtn.classList.remove('!bg-emerald-600', '!hover:bg-emerald-700');
-        if (chevron) chevron.style.display = 'inline-block';
         showGetStarted();   // the address switches off and Get started comes back (address-pill.js)
-
-        if (disconnectOpt) disconnectOpt.classList.add('hidden');
-
-        // Shop Status
-        if (shopDot) shopDot.style.backgroundColor = "#71717a";
-        if (shopText) shopText.innerText = "Wallet Disconnected";
-
-        // Shop Button Toggle to Connect
-        if (connectBtn) {
-            connectBtn.innerText = "Connect";
-            connectBtn.onclick = connectWallet;
-            connectBtn.style.borderColor = "#8b5cf6";
-            connectBtn.style.color = "#8b5cf6";
-        }
-
-        if (actionsContainer) actionsContainer.innerHTML = '';
-        if (typeof clearBalancesOnDisconnect === 'function') clearBalancesOnDisconnect();
+        clearBalancesOnDisconnect();
     }
-}
-
-function dismissClaimBubble() {
-    const bubble = document.getElementById('mobileClaimBubble');
-    if (bubble) bubble.style.setProperty('display', 'none', 'important');
-    localStorage.setItem('claimBubbleDismissed', 'true');
 }
 
 // One fold for every token list (ONE KIN, Kinnected, Worldwide): opens to its content's height, the chevron turns.
@@ -233,8 +186,6 @@ function escapeHtml(text) {
     return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const choiceBtnClass = 'w-full flex items-center justify-center gap-3 px-6 py-4 mb-3 text-white font-semibold rounded-2xl transition-all text-lg';
-
 // Sign-in button marks: Google's own "G" (Google's sign-in branding) and a plain envelope for email
 const SIGN_IN_ICONS = {
     google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
@@ -301,8 +252,7 @@ function renderWalletChoices() {
             link.href = w.url;
             link.target = '_blank';
             link.rel = 'noopener';
-            link.className = `${choiceBtnClass} bg-gradient-to-r from-zinc-700 to-zinc-800 hover:from-zinc-800 hover:to-zinc-900`;
-            link.innerHTML = `<span>${escapeHtml(w.name)}</span><span class="text-xs text-zinc-300">${escapeHtml(w.note)}</span>`;
+            link.innerHTML = `<span>${escapeHtml(w.name)}</span><span>${escapeHtml(w.note)}</span>`;   // styled by wallet.css .choices
             getList.appendChild(link);
         });
     }
@@ -346,6 +296,7 @@ document.addEventListener('click', (e) => {
 });
 
 // ====================== SHARE WALLET ADDRESS ======================
+const COPIED_TICK = '<svg class="is-copied" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';   // the copy icon's size, in the live colour (wallet.css)
 function initShareWalletButton() {
     const shareBtn = document.getElementById('shareWalletBtn');
     if (!shareBtn) return;
@@ -372,21 +323,14 @@ function initShareWalletButton() {
             }
         }
 
-        // Silent clipboard fallback (checkmark only)
+        // No share sheet: copy the address, and the button shows a tick for a moment
         try {
             await navigator.clipboard.writeText(address);
-
             const originalHTML = shareBtn.innerHTML;
-            shareBtn.innerHTML = `<i class="fas fa-check text-sm text-emerald-400"></i>`;
-
-            setTimeout(() => {
-                shareBtn.innerHTML = originalHTML;
-            }, 1600);
-
-            console.log("✅ Address copied to clipboard");
+            shareBtn.innerHTML = COPIED_TICK;
+            setTimeout(() => { shareBtn.innerHTML = originalHTML; }, 1600);
         } catch (err) {
-            console.error("Clipboard failed:", err);
-            // No alert, completely silent
+            console.error('Clipboard failed:', err);   // nothing to show: the address stays on screen to copy by hand
         }
     });
 }
@@ -748,14 +692,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 900);
     }
 
-    const fallbackObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) entry.target.classList.add('visible');
-        });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll('.fade-in').forEach(el => fallbackObserver.observe(el));
-
     if (isWalletPage) {
         const currentHash = window.location.hash;
         if (currentHash && currentHash.startsWith('#card-')) {
@@ -864,12 +800,10 @@ window.goToToken = goToToken;
 window.goToShop = goToShop;
 window.buyToken = buyToken;
 window.sellToken = sellToken;
-window.dismissClaimBubble = dismissClaimBubble;
 window.toggleCommunityTokens = toggleCommunityTokens;
 window.toggleKinnectedTokens = toggleKinnectedTokens;
 window.toggleWorldwideCurrencies = toggleWorldwideCurrencies;
 
-window.openCreateSignInModal = openCreateSignInModal;
 window.closeCreateSignInModal = closeCreateSignInModal;
 
 window.openSwap = (from, to, opts) => state.swapSheet.open(from, to, opts);   // opts.all: the main Swap button (Show all on); opts.sell: a Sell button
@@ -885,7 +819,6 @@ window.closeTxSuccessModal = closeTxSuccessModal;
 window.closeRedeemSuccessModal = closeRedeemSuccessModal;
 window.scanQRCode = scanQRCode;
 
-window.isMobileDevice = isMobileDevice;
 
 // On-Off Ramp
 window.buyFromExchange = buyFromExchange;

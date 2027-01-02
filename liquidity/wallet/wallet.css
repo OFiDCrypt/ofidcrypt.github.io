@@ -10,7 +10,7 @@
   background: var(--surface); border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font: 600 14px/1 var(--font);
 }
 .acct i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-muted); }
-.acct[class*="emerald"] i { background: var(--live); }
+.acct.is-live i { background: var(--live); }   /* connected: the account button's dot goes live (wallet.js setWalletState) */
 #walletBtnText { text-transform: lowercase; }
 #walletBtnText::first-letter { text-transform: uppercase; }
 .acct svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; transition: transform 240ms ease; }
@@ -82,7 +82,17 @@
 .amount-in::before { content: "0"; width: 0; visibility: hidden; }
 @keyframes flag-wave { 0%, 100% { transform: rotate(-4deg) skewY(2deg); } 50% { transform: rotate(3deg) skewY(-3deg); } }
 /* Loading: a small spinner where the balance will be */
-.amount[data-state="loading"] #totalValue::before { content: ""; display: inline-block; vertical-align: baseline; width: 0.62em; height: 0.62em; border: 4px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: total-spin 0.8s linear infinite; }
+.amount[data-state="loading"] #totalValue::before {
+  content: "";
+  display: inline-block;
+  vertical-align: baseline;
+  width: 0.62em;
+  height: 0.62em;
+  border: 4px solid var(--line);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: total-spin 0.8s linear infinite;
+}
 @keyframes total-spin { to { transform: rotate(360deg); } }
 /* A line in place of the total (a balance that failed to load) */
 .amount[data-state="note"] #totalValue { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--soon); }
@@ -122,7 +132,17 @@
 .cur-row .seg button { min-height: 0; }
 .cur-side { display: grid; height: var(--tile); border-radius: 16px; overflow: hidden; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--line); }
 .cur-side > * { grid-area: 1 / 1; }
-.cur-withdraw { display: grid; place-content: center; justify-items: center; gap: 6px; border: 0; background: color-mix(in srgb, var(--brand) 18%, transparent); color: var(--ink); font: 700 14px/1 var(--font); cursor: pointer; }
+.cur-withdraw {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  border: 0;
+  background: color-mix(in srgb, var(--brand) 18%, transparent);
+  color: var(--ink);
+  font: 700 14px/1 var(--font);
+  cursor: pointer;
+}
 .cur-withdraw svg { width: 26px; height: 26px; fill: none; stroke: var(--brand-strong); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .cur-withdraw:active { background: color-mix(in srgb, var(--brand) 30%, transparent); }
 .cur-ball { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; pointer-events: none; }
@@ -132,14 +152,35 @@
 .seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
 #shareWalletBtn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); cursor: pointer; }
 #shareWalletBtn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
-#shareWalletBtn i::before { content: "✓"; font-style: normal; color: var(--live); }
+#shareWalletBtn svg.is-copied { stroke: var(--live); stroke-width: 2.6; }   /* the tick after a copy (wallet.js initShareWalletButton) */
 #getStartedContainer { margin-top: 12px; }
 #getStartedContainer .btn { width: 100%; }
 
 /* Quick actions */
 .quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 16px; }
-.quick button { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 10px 4px; background: none; border: 0; color: var(--ink); font: 600 13px/1.2 var(--font); cursor: pointer; }
-.quick span { width: min(52px, 100%); aspect-ratio: 1; height: auto; border-radius: 16px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); transition: transform 200ms ease, border-color 200ms ease; }
+.quick button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  padding: 10px 4px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font: 600 13px/1.2 var(--font);
+  cursor: pointer;
+}
+.quick span {
+  width: min(52px, 100%);
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: transform 200ms ease, border-color 200ms ease;
+}
 .quick button:hover span { transform: translateY(-2px); border-color: var(--brand); }
 .quick svg { width: 22px; height: 22px; stroke: var(--brand-strong); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -197,7 +238,17 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 /* Promo scroller */
 .promos { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; scrollbar-width: none; }
 .promos::-webkit-scrollbar { display: none; }
-.promo { flex: 0 0 86%; scroll-snap-align: start; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-strong); color: var(--ink); text-decoration: none; display: grid; }
+.promo {
+  flex: 0 0 86%;
+  scroll-snap-align: start;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface-strong);
+  color: var(--ink);
+  text-decoration: none;
+  display: grid;
+}
 .promo img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; }
 .promo div { padding: 12px 16px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .promo p { font-size: 13px; color: var(--ink-muted); }
@@ -259,7 +310,16 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .sum b { font-size: 20px; font-variant-numeric: tabular-nums; }
 
 .field { display: grid; gap: 6px; font-size: 14px; color: var(--ink-soft); font-weight: 600; }
-.field input { min-height: 50px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 17px/1 var(--font); padding: 0 14px; letter-spacing: 0.04em; }
+.field input {
+  min-height: 50px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 17px/1 var(--font);
+  padding: 0 14px;
+  letter-spacing: 0.04em;
+}
 .field input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
 .field input[readonly] { color: var(--ink-soft); }
 
@@ -374,7 +434,21 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .details span:first-child { color: var(--ink-muted); }
 .details a { color: var(--brand-strong); }
 
-.toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 40; transform: translate(-50%, 12px); opacity: 0; transition: opacity 220ms ease, transform 220ms ease; background: var(--surface-strong); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; font-size: 14px; pointer-events: none; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 40;
+  transform: translate(-50%, 12px);
+  opacity: 0;
+  transition: opacity 220ms ease, transform 220ms ease;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  pointer-events: none;
+}
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
 /* Desktop: balance, quick actions, ONE KIN community and Worldwide currencies on the left; shops and Local currencies on the right
@@ -401,7 +475,11 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .chg.down { color: #f87171; }
 
 /* ===== Drawer look (after Trip Sheet's drawers): solid panel, 2px edge, small caps labels, leaning outlines ===== */
-.panel.drawer { border-width: 2px; background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 10%, var(--surface-strong)), var(--surface-strong) 42%); box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.5); }
+.panel.drawer {
+  border-width: 2px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 10%, var(--surface-strong)), var(--surface-strong) 42%);
+  box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.5);
+}
 .panel.drawer .field > span, .panel.drawer .field > label, .swap-token small { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
 .panel.drawer .field em { text-transform: none; letter-spacing: 0; }
 
@@ -422,8 +500,27 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
    locked switches. */
 .show-all { flex: none; display: flex; align-items: center; gap: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .show-all-label { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); white-space: nowrap; position: relative; top: 1px; }
-.show-all .swt { flex: none; position: relative; width: 46px; height: 26px; box-sizing: border-box; border-radius: 13px; background: var(--surface); border: 2px solid var(--line); transition: background .22s, border-color .22s; }
-.show-all .swt b { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink-muted); transition: transform .22s cubic-bezier(.3, .8, .3, 1), background .22s; }
+.show-all .swt {
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 26px;
+  box-sizing: border-box;
+  border-radius: 13px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  transition: background .22s, border-color .22s;
+}
+.show-all .swt b {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  transition: transform .22s cubic-bezier(.3, .8, .3, 1), background .22s;
+}
 .show-all[aria-checked="true"] .swt { background: var(--brand); border-color: var(--brand); }
 .show-all[aria-checked="true"] .swt b { transform: translateX(20px); background: #fff; }
 .show-all[aria-disabled="true"] { cursor: default; }
@@ -472,7 +569,15 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .swap-token:hover::before { border-color: var(--line); }
 .swap-token:focus-within::before { border-color: var(--brand); }
 .panel.drawer img[data-shape="case"] { border-radius: 16%; } /* square case pictures (SOL, USDC) keep their corners */
-.swap-token img { flex: none; margin-left: 6px; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 35%, transparent), 0 6px 18px color-mix(in srgb, var(--brand) 45%, transparent); }
+.swap-token img {
+  flex: none;
+  margin-left: 6px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 35%, transparent), 0 6px 18px color-mix(in srgb, var(--brand) 45%, transparent);
+}
 .swap-token > span { display: grid; gap: 0; flex: 1; min-width: 0; }
 /* The tile's label (Send's SENDING, Swap's FROM and TO), one style for all three (Madden, Jan 2): the same small caps, set close
    over the token's name and stepped 2px right with the lean, as You have sits over the balance on the right */
@@ -560,9 +665,22 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 /* touch-action: none: every move that starts on the slider is the slider's, so the thumb grabs and follows the finger at once (Madden, Dec 29) */
 .swap-slider input[type="range"] { --fill: 0%; width: 100%; height: 28px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; touch-action: none; }
 .swap-slider input[type="range"]:disabled { opacity: 0.45; cursor: default; }
-.swap-slider input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--brand), var(--accent) var(--fill), var(--line) var(--fill)); }
+.swap-slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--brand), var(--accent) var(--fill), var(--line) var(--fill));
+}
 .swap-slider input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--brand), var(--accent) var(--fill), var(--line) var(--fill)); }
-.swap-slider input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; background: #fff; border: 3px solid var(--brand); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent); }
+.swap-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--brand);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
+}
 .swap-slider input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--brand); }
 .swap-slider .ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 
@@ -577,8 +695,29 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 @media (max-width: 479px) {
   .swap-sum.sum { flex-direction: column; align-items: stretch; gap: 10px; }
 }
-.swap-sum.is-test > div:first-child > span::before { content: "TEST"; display: inline-block; vertical-align: 1px; margin-right: 6px; padding: 3px 6px 2px; border-radius: 6px; border: 1px solid var(--line); background: color-mix(in srgb, var(--soon) 18%, transparent); color: var(--soon); font: 800 10px/1 var(--font); letter-spacing: 0.08em; }
-.test-tag { flex: none; padding: 3px 6px 2px; border-radius: 6px; border: 1px solid var(--line); background: color-mix(in srgb, var(--soon) 18%, transparent); color: var(--soon); font: 800 10px/1 var(--font); letter-spacing: 0.08em; }
+.swap-sum.is-test > div:first-child > span::before {
+  content: "TEST";
+  display: inline-block;
+  vertical-align: 1px;
+  margin-right: 6px;
+  padding: 3px 6px 2px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--soon) 18%, transparent);
+  color: var(--soon);
+  font: 800 10px/1 var(--font);
+  letter-spacing: 0.08em;
+}
+.test-tag {
+  flex: none;
+  padding: 3px 6px 2px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--soon) 18%, transparent);
+  color: var(--soon);
+  font: 800 10px/1 var(--font);
+  letter-spacing: 0.08em;
+}
 #swapMsg:empty { display: none; }
 #swapMsg[data-tone="bad"] { color: #f87171; }
 
@@ -609,12 +748,38 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
   display: grid; place-items: center; border-radius: 8px; border: 1px dashed var(--line); overflow: hidden;
   background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 70%);
 }
-.rc-art img { width: 86%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; clip-path: circle(48.6%); opacity: 0.6; filter: saturate(0.7); transition: opacity 300ms ease, transform 420ms cubic-bezier(.3, 1.6, .5, 1), filter 300ms ease; }
+.rc-art img {
+  width: 86%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  clip-path: circle(48.6%);
+  opacity: 0.6;
+  filter: saturate(0.7);
+  transition: opacity 300ms ease, transform 420ms cubic-bezier(.3, 1.6, .5, 1), filter 300ms ease;
+}
 /* A sheen that sweeps the art window once when the card fills */
-.rc-art::after { content: ""; position: absolute; inset: -20% auto -20% -60%; width: 45%; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, color-mix(in srgb, #fff 35%, transparent), transparent); opacity: 0; }
+.rc-art::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 45%;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, #fff 35%, transparent), transparent);
+  opacity: 0;
+}
 .rc-name { font-size: 17px; line-height: 1; justify-self: center; }
 /* The plate: 13 slots in groups of 4, 4 and 5; a typed digit rises in, an empty slot is a dot */
-.rc-code { display: flex; justify-content: center; gap: 6px; padding: 6px 4px; border-radius: 6px; background: rgba(0, 0, 0, 0.28); font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-muted); }
+.rc-code {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 4px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.28);
+  font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink-muted);
+}
 .rc-code span { display: flex; gap: 1px; }
 .rc-code i { font-style: normal; width: 0.6em; text-align: center; }
 .rc-code i.on { color: var(--ink); animation: rc-digit 180ms ease-out; }
@@ -639,7 +804,17 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 #redeem-modal .note.small { margin-top: -6px; }
 
 /* ===== Send sheet (liquidity/wallet/send-sheet.js) ===== */
-.send-net { margin-left: auto; padding: 4px 8px; border-radius: 999px; font: 800 11px/1 var(--font); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soon); border: 1px solid currentColor; }
+.send-net {
+  margin-left: auto;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font: 800 11px/1 var(--font);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--soon);
+  border: 1px solid currentColor;
+}
 .send-step { display: grid; gap: 14px; }
 .send-step[hidden] { display: none; }
 /* The token tile: "TOKEN" over the name, the coin centred on the name's line (it reaches up beside TOKEN and down beside the
@@ -655,11 +830,35 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .send-token { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 2px; align-items: center; min-height: 68px; }
 .send-token > img { grid-column: 1; grid-row: 2; align-self: center; margin-block: -9px; }   /* 44px coin on the 26px name line */
 .send-token > span { display: contents; }
-.send-token small { grid-column: 2; grid-row: 1; align-self: end; margin-bottom: 0; line-height: inherit; transform: translateY(5px); }   /* lowered onto the name as on Swap's tiles; its line keeps its old height, so the coin, the name and You have stay where they were (Madden, Jan 2) */
-.send-token select { grid-column: 2; grid-row: 2; align-self: end; padding: 6px 0 0; line-height: 20px; }   /* no arrow here, so no room kept for one (the name shows whole at 320 px); the top padding sets the name on You have's line */
+/* lowered onto the name as on Swap's tiles; its line keeps its old height, so the coin, the name and You have stay where they were (Madden, Jan 2) */
+.send-token small {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  margin-bottom: 0;
+  line-height: inherit;
+  transform: translateY(5px);
+}
+/* no arrow here, so no room kept for one (the name shows whole at 320 px); the top padding sets the name on You have's line */
+.send-token select {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  padding: 6px 0 0;
+  line-height: 20px;
+}
 .send-token > span.send-have { font-size: 13px; line-height: 1.3; color: var(--ink-muted); }
 .send-have i { grid-column: 3; grid-row: 2; justify-self: end; align-self: end; margin-right: calc(var(--lean-in) - 2px); font-style: normal; }
-.send-have em { grid-column: 2 / span 2; grid-row: 3; justify-self: end; min-width: 0; max-width: calc(100% - var(--lean-in)); margin-right: var(--lean-in); font-style: normal; font-variant-numeric: tabular-nums; }
+.send-have em {
+  grid-column: 2 / span 2;
+  grid-row: 3;
+  justify-self: end;
+  min-width: 0;
+  max-width: calc(100% - var(--lean-in));
+  margin-right: var(--lean-in);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
 .send-have em b { font-weight: 800; color: var(--ink); }   /* the whole units of the balance in bold (send-sheet.js showHave) */
 @media (max-width: 359px) { .send-token { column-gap: 6px; } .send-token > span.send-have { font-size: 12px; } .send-token select { padding-top: 8px; line-height: 18px; } }
 #sendTo { font-size: 14px; letter-spacing: 0; text-overflow: ellipsis; }
