@@ -35,8 +35,8 @@
   // ---------- 0. Settings ----------
   const VIDEO = '/native/media/giddys-shop-intro.mp4', STILL = '/native/media/giddys-shop-intro.webp';
   const KEY = 'giddys-shop:intro-played';   // sessionStorage: this launch only
-  const FADE_AT = 1.3;        // s of video: the cubes are settling and the room is going dark (the video is 1.75 s)
-  const FADE_MS = 450;        // ms: the cross-fade into the shop, ending about as the video does
+  const FADE_AT = 1.25;       // s of video: the cubes are settling and the room starts going dark (the video is 1.75 s)
+  const FADE_MS = 550;        // ms: the cross-fade into the shop, even all the way (linear), ending as the video does
   const TAP_FADE_MS = 250;    // ms: after a tap
   const READY_LIMIT = 6000;   // ms from the start: if the page and video aren't both ready by then, the still bag fades out
   const SPARE = 3000;         // ms: once it plays, the most it may run past FADE_AT before the fade starts anyway
@@ -92,7 +92,7 @@
     const ms = why === 'tap' ? TAP_FADE_MS : FADE_MS;
     // The video keeps playing under the fade; ending (and holding its last frame) during it is fine
     if (layer.animate) {
-      const fade = layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
+      const fade = layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'linear', fill: 'forwards' });
       fade.finished.then(cleanUp, cleanUp);
     } else {
       layer.style.transition = 'opacity ' + ms + 'ms ease';

@@ -50,6 +50,8 @@ jobs:
           git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Web results for ${GITHUB_SHA::7}" --allow-empty
           git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
   android:
+    # Off after the first run (c986d479): the emulator's software video can't play the opening, so it only ever showed the still bag
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
