@@ -183,7 +183,11 @@ document.addEventListener('click', (e) => {
     let el;
     if ((el = t.closest('[data-add]'))) { cart.add(+el.dataset.add); return say(`${byId.get(+el.dataset.add).title} added`); }
     if ((el = t.closest('[data-product]'))) return showProduct(+el.dataset.product);
-    if (t.closest('#buySwitch')) { dist.set(!dist.away()); return say(!dist.away() ? 'Back to buying here' : dist.storeUrl ? `Buy buttons now open ${dist.name}` : `${dist.name} links are coming soon`); }
+    if (t.closest('#buySwitch')) {
+        dist.set(!dist.away());
+        if (!dist.away()) return say('Back to buying here');
+        return say(dist.storeUrl ? `Buy buttons now open ${dist.name}` : `${dist.name} links are coming soon`);
+    }
     if (t.closest('#pAdd')) { cart.add(shownId); say(`${byId.get(shownId).title} added`); return closeSheet(); }
     if ((el = t.closest('[data-q]'))) return cart.change(+el.dataset.q, +el.dataset.d);
     if (t.closest('#clear')) { cart.clear(); return say('Cart cleared'); }

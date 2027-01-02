@@ -191,7 +191,9 @@ export function createSwapSheet({ root, tokens, symbols, groups, label, balanceT
 
     function render() {
         const demo = Boolean(only());
-        const name = (sym) => (demo ? `t${label(sym)}` : label(sym));   // Demo mode: every token is a test one, shown tSOL, tUSDC (Madden, Dec 28: "put a t in front of the ticker on the labels"; the drop-downs keep the plain tickers)
+        // Demo mode: every token is a test one, shown tSOL, tUSDC (Madden, Dec 28: "put a t in front of the ticker on the labels";
+        // the drop-downs keep the plain tickers)
+        const name = (sym) => (demo ? `t${label(sym)}` : label(sym));
         const words = demo
             ? { title: `Swap ${name(state.from)} for ${name(state.to)}`, verb: 'Swap', note: 'A practice swap on Solana\'s test network. Values show what the real tokens trade at; test tokens have no money value.', lock: null }
             : describePair(state.from, state.to, label);
