@@ -98,10 +98,10 @@ export const SITES = {
     head: { title: "Bouncy Ball (EXPB) | Giddy's tokens", description: "Grow value as we grow. Giddy's Bouncy Ball (EXPB) is a fun, secure and rewarding token with real-world value.", siteName: "Giddy's" } },
   'www.expb.fun':            { redirect: 'expb.fun' },
   'giddydollar.com':         { page: '/tokens', canonical: 'https://giddys.ca/tokens', // GIDDY section
-    head: { title: "GIDDY, the GIDDY Dollar | Giddy's tokens", description: 'GIDDY is designed to reflect the value of one Canadian dollar through real-time commerce. Explore new ways to shop and gift with GIDDY.', siteName: "Giddy's" } },
+    head: { title: "GIDDY, the GIDDY Dollar | Giddy's tokens", description: 'GIDDY is a gifting stabletoken priced to track the Canadian dollar. Explore new ways to shop and gift with GIDDY.', siteName: "Giddy's" } },
   'www.giddydollar.com':     { redirect: 'giddydollar.com' },
   'giddydollar.ca':          { page: '/tokens', canonical: 'https://giddys.ca/tokens', // GIDDY section
-    head: { title: "GIDDY, the GIDDY Dollar | Giddy's tokens", description: 'GIDDY is designed to reflect the value of one Canadian dollar through real-time commerce. Explore new ways to shop and gift with GIDDY.', siteName: "Giddy's" } },
+    head: { title: "GIDDY, the GIDDY Dollar | Giddy's tokens", description: 'GIDDY is a gifting stabletoken priced to track the Canadian dollar. Explore new ways to shop and gift with GIDDY.', siteName: "Giddy's" } },
   'www.giddydollar.ca':      { redirect: 'giddydollar.ca' },
   // Admin and test pages (admin/ folder), only on these two, only after a Cloudflare Access sign-in. admin.ofidcrypt.com
   // (Madden, Jan 2, 2027: "Plan it", "Build step 1") opens only once it is a Pages custom domain inside the Access lock.
