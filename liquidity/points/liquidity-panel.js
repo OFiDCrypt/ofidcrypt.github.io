@@ -49,6 +49,7 @@
 
   var VERSION = '0.1.0';
   var SECTIONS = ['account', 'apps', 'unlocks', 'boards', 'share'];
+  var ACCOUNT_PAGE = 'https://www.ofidcrypt.com/pages/signup#player';   // where a named player changes their player name (Madden, Jan 2, 2027)
 
   // A guest (profile.guest, or guest on an account card): nobody has named it or signed in yet, so it shows as "Guest"
   // and never by the engine's made-up name.
@@ -761,6 +762,8 @@
       if (!state.boardsKnown && b.id === app) { b.id = 'giddys'; loadBoard().then(render); }
       var on = me && me.profile && me.profile.onLeaderboards;
       var nameInput = el('input', { class: 'lq-input', value: me && !me.profile.guest ? me.profile.name : '', placeholder: 'Pick a name', maxlength: '20', 'aria-label': 'Name on leaderboards' });
+      // Once named, the player name is changed in one place, the OFiD account page (Madden, Jan 2, 2027); a guest still picks one here
+      var named = me && me.profile && !me.profile.guest && me.profile.nameChosen !== false;
       return el('div', { class: 'lq-card' }, [
         el('h3', { text: 'Leaderboards' }),
         el('div', { class: 'lq-tabs', role: 'tablist' }, tabs.map(function (t) {
@@ -778,9 +781,17 @@
             el('input', { type: 'checkbox', checked: !!on, disabled: state.status !== 'online' || state.busy, onchange: function (e) { setBoards(e.target.checked, nameInput.value.trim()); } }),
             ' Show me on leaderboards',
           ]),
-          el('div', { class: 'lq-row' }, [nameInput, el('button', { class: 'lq-btn lq-small', disabled: state.status !== 'online' || state.busy, onclick: function () { setBoards(!!on, nameInput.value.trim()); }, text: 'Save name' })]),
+          named ? playerLine(me.profile.name)
+            : el('div', { class: 'lq-row' }, [nameInput, el('button', { class: 'lq-btn lq-small', disabled: state.status !== 'online' || state.busy, onclick: function () { setBoards(!!on, nameInput.value.trim()); }, text: 'Save name' })]),
         ]) : null,
       ]);
+    }
+
+    /** The named player's line under the switch: the name, and a link to change it on the OFiD account page (signed in across with goTo). */
+    function playerLine(name) {
+      var A = root.LiquidityAccountSession;
+      var link = el('a', { href: ACCOUNT_PAGE, text: 'Change it on your OFiD account', onclick: function (e) { if (A && A.signedIn && A.signedIn()) { e.preventDefault(); A.goTo(ACCOUNT_PAGE); } } });
+      return el('p', { class: 'lq-muted' }, ['Player name: ', el('strong', { text: name }), ' \u00b7 ', link]);
     }
 
     function shareCard() {
