@@ -24,10 +24,11 @@
   // admin: which admin shows the page ('giddys' or 'ofidcrypt'); left out, both do. An area's desc can differ per admin.
   // Concierge stays on both until admin.ofidcrypt.com is live; then it moves there (the plan's step 2).
   const AREAS = [
-    { id: 'shop', name: 'Shop', desc: { giddys: 'Orders, refunds, GIDDY at checkout, sales tax, cash links and Concierge requests.', ofidcrypt: 'Concierge requests, store plans and sales tax.' }, pages: [
+    { id: 'shop', name: 'Shop', desc: { giddys: 'Orders, refunds, GIDDY at checkout, sales tax, cash links and Concierge requests.', ofidcrypt: 'Stores, Concierge requests, store plans and sales tax.' }, pages: [
       { path: '/orders', name: 'Orders and refunds', edge: 'giddys', admin: 'giddys', desc: 'The shop\u2019s orders by token or card, where each ships, card receipts and refunds.', related: [['/giddy', 'GIDDY at checkout'], ['/tax', 'Sales tax']] },
       { path: '/giddy', name: 'GIDDY at checkout', edge: 'giddys', admin: 'giddys', desc: 'GIDDY stays 1 CAD: its market price, the gap, the pause point and the order cap.', related: [['/orders', 'Orders']] },
       { path: '/tax', name: 'Sales tax', edge: 'ofid', desc: 'GST or HST by province, BC PST and your tax numbers. Off until you switch it on.', related: [['/orders', 'Orders']] },
+      { path: '/stores', name: 'Stores', edge: 'ofid', admin: 'ofidcrypt', desc: 'Every business that opened a store: its stores, plan, seller terms and store email. Give a friend\u2019s store Plus or Pro free for a while.', related: [['/plans', 'Store plans']] },
       { path: '/plans', name: 'Store plans', edge: 'ofid', admin: 'ofidcrypt', desc: 'Commerce plans: each one\u2019s price, card fee, what it gives and Coming soon. Testers see Coming soon prices.', related: [['https://www.ofidcrypt.com/pages/plans', 'Testers\u2019 plans page'], ['https://admin.giddys.ca/testers', 'Tester list']] },
       { path: '/cashlinks', name: 'Cash links', edge: 'giddys', admin: 'giddys', desc: 'Edit the gift cards on the cash links page.', related: [['https://giddys.ca/cashlinks', 'Cash links page']] },
       { path: '/concierge', name: 'Concierge requests', edge: 'ofid', desc: 'Items customers asked Concierge to sell: ask a question, send the offer or decline.', related: [['https://www.ofidcrypt.com/pages/concierge', 'Concierge page']] }

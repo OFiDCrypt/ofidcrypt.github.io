@@ -1,0 +1,33 @@
+# Pictures of the admin Stores page (admin.ofidcrypt.com/stores) in dark mode, side branch admin-stores only. Sample data, no
+# servers. The pictures are kept as this run's artifact; nothing is pushed, built or published.
+name: Admin Stores pictures
+on:
+  push:
+    branches: [admin-stores]
+    paths: ['admin/stores.*', 'admin/admin.css', 'admin/admin-nav.js', 'cloudflare/shots/stores-shots.js', '.github/workflows/admin-stores-shots.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Tests
+        run: node --test cloudflare/admin-stores.test.mjs cloudflare/admin-nav.test.mjs 2>&1 | tail -8
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures
+        run: NODE_PATH=/tmp/node_modules node cloudflare/shots/stores-shots.js "$PWD" /tmp/shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: admin-stores-shots
+          path: /tmp/shots

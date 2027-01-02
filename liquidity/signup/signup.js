@@ -80,6 +80,15 @@
 
   function businessSteps() {
     var plans = options ? options.plans : [];
+    var planName = function (id) { return (plans.filter(function (x) { return x.id === id; })[0] || {}).name; };
+    // The Plan row: the store's own plan, or, while the owner has given it one (Commerce grants.js, Jan 2, 2027), the free
+    // plan with its last free day and the plan it goes back to. Nothing is charged at the end.
+    var planText = function (m) {
+      if (!m.grant) return planName(m.plan);
+      var when = { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' };
+      var last = new Date(m.grant.endsOn + 'T12:00:00Z').toLocaleDateString('en-US', when);
+      return planName(m.grant.plan) + ', free through ' + last + ', then ' + planName(m.plan);
+    };
     if (!V.semail && V.email) V.semail = V.email;   // the store email starts as the sign-in email typed on this visit
     return [
       { name: 'Business', ey: 'Step by step', h: 'Tell us about your business', p: 'This goes on receipts and your store.',
@@ -136,7 +145,7 @@
       { name: 'Done', done: true, ey: 'All set', h: demo ? 'Your test store is set up' : 'Your store is set up', p: 'Adding products and selling are coming soon. We\u2019ll email you when your store can open.', last: 'Finish',
         body: function () {
           var m = merchant || {}, s = (m.stores || [])[0] || {};
-          return ui.sum([['Store', m.displayName], ['Address', 'commerce.ofidcrypt.com/' + (s.address || '')], ['Store email', m.contactEmail || v('semail')], ['Type', (options.businessTypes.filter(function (t) { return t.id === m.businessType; })[0] || {}).name], ['Business number', m.numbers && m.numbers.registration], ['Plan', (plans.filter(function (x) { return x.id === m.plan; })[0] || {}).name]]);
+          return ui.sum([['Store', m.displayName], ['Address', 'commerce.ofidcrypt.com/' + (s.address || '')], ['Store email', m.contactEmail || v('semail')], ['Type', (options.businessTypes.filter(function (t) { return t.id === m.businessType; })[0] || {}).name], ['Business number', m.numbers && m.numbers.registration], ['Plan', planText(m)]]);
         } },
     ];
   }

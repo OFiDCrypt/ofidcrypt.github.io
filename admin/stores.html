@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stores • Admin</title>
+  <!-- admin.ofidcrypt.com/stores (Madden, Jan 2, 2027, "Selling first"): every business that opened a store on OFiDCrypt Commerce,
+       with its stores, plan, seller terms and store email, and the owner's free Plus or Pro grant for a friend's store. The data
+       lives in Commerce (account-service/src/commerce/staffStores.js and grants.js); plans come from admin.ofidcrypt.com/plans.
+       Nothing here charges anyone. Shared admin classes only, no page styles of its own. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/admin-icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/admin-apple-touch-icon.png">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
+  <link rel="stylesheet" href="/admin/admin-nav.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/assets/icons/admin-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main"></nav>   <!-- filled by admin/admin-nav.js: areas, menu and lower nav -->
+    </div>
+  </header>
+  <script src="/admin/admin-nav.js"></script>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Stores</p>
+      <h1>Stores</h1>
+      <p>Every business that opened a store on OFiDCrypt Commerce: its stores, plan, seller terms and store email. The owner can give a
+        friend's store Plus or Pro free for a while.</p>
+      <!-- The page's notices use the admin's amber notice (admin.css .admin-mode.is-demo), with even spacing (.is-note) -->
+      <p class="admin-mode is-demo is-note">Nothing charges anyone. A free plan ends by itself on its last day, and the store goes
+        back to its own plan (Starter). The store email gets a reminder a week before.</p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+      <div class="admin-summary" id="summary"></div>
+    </section>
+
+    <section class="admin-card">
+      <div class="admin-chips" id="views" role="radiogroup" aria-label="Show">
+        <label class="admin-chip"><input type="radio" name="show" value="open" checked><span>Open</span></label>
+        <label class="admin-chip"><input type="radio" name="show" value="closed"><span>Closed</span></label>
+        <label class="admin-chip"><input type="radio" name="show" value="all"><span>All</span></label>
+      </div>
+    </section>
+
+    <div id="list"></div>
+
+    <section class="admin-card admin-card-quiet">
+      <h2>Who can do what</h2>
+      <p class="admin-sub">The owner and admins see this page (<a href="/team">Team and roles</a>). Only the owner gives, changes or
+        ends a free plan, and each one is in the <a href="/activity">activity log</a>. A free plan can be Pro while Pro is Coming
+        soon on the <a href="/plans">Store plans</a> page; the store still can't pick Pro itself.</p>
+    </section>
+  </main>
+
+  <dialog id="grant" class="admin-dialog">
+    <form method="dialog">
+      <h3 id="grantTitle">Give a free plan</h3>
+      <div class="admin-chips" role="radiogroup" aria-label="Plan" id="grantPlans"></div>
+      <div class="admin-grid2">
+        <label class="admin-field"><span class="admin-label">Length</span>
+          <select class="admin-input" id="grantLength">
+            <option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option>
+            <option value="6">6 months</option><option value="12">12 months</option><option value="">Pick a day</option>
+          </select>
+        </label>
+        <label class="admin-field"><span class="admin-label">Last free day</span>
+          <input class="admin-input" type="date" id="grantEnds" required></label>
+      </div>
+      <label class="admin-field"><span class="admin-label">Note for the team (the store never sees it)</span>
+        <input class="admin-input" id="grantNote" maxlength="160" placeholder="Who it's for and why"></label>
+      <p id="grantLine"></p>
+      <div class="admin-dialog-actions">
+        <button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary" id="grantOk">Give</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Save this change?</h3>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/stores.js"></script>
+</body>
+</html>
