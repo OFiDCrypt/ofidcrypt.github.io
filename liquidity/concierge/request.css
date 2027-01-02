@@ -1,0 +1,74 @@
+/* ================================================================
+   liquidity/concierge/request.css
+   The Concierge request page: sign in, write a request, add photos, follow it. Built from the site's own pieces
+   (.btn, .card, the theme's colours), so it follows each brand's theme. Buttons and chips use the squarer corner
+   (--radius-chip, Madden Jan 1, 2027), fields the same.
+   ================================================================ */
+
+.cq { display: grid; gap: 16px; max-width: 720px; margin-inline: auto; }
+.cq .card { display: grid; gap: 14px; }
+.cq h2 { margin: 0; }
+.cq p { margin: 0; }
+.cq .muted { color: var(--ink-soft); font-size: 15px; }
+.cq .btn { border-radius: var(--radius-chip); }
+.cq .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* ---------- fields ---------- */
+.cq-field { display: grid; gap: 6px; }
+.cq-field > span { font-weight: 600; font-size: 15px; }
+.cq-field small { color: var(--ink-muted); font-size: 13px; }
+.cq input[type="text"], .cq input[type="email"], .cq input[type="number"], .cq select, .cq textarea {
+  width: 100%; box-sizing: border-box; min-height: 48px; padding: 11px 13px; border-radius: var(--radius-chip);
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 16px/1.4 var(--font);
+}
+.cq textarea { min-height: 110px; resize: vertical; }
+.cq input:focus-visible, .cq select:focus-visible, .cq textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cq-two { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 560px) { .cq-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- choices (one item or a set, pick-up or drop-off) ---------- */
+.cq-choice { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin: 0; padding: 0; }
+.cq-choice legend { font-weight: 600; font-size: 15px; margin-bottom: 6px; padding: 0; }
+.cq-choice label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line);
+  border-radius: var(--radius-chip); background: var(--surface); cursor: pointer; font-weight: 600; }
+.cq-choice input { accent-color: var(--brand); }
+.cq-choice label:has(input:checked) { border-color: var(--brand); background: var(--surface-strong); }
+
+/* ---------- photos ---------- */
+.cq-photos { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.cq-photo { position: relative; aspect-ratio: 1; border-radius: var(--radius-chip); overflow: hidden; border: 1px solid var(--line); background: var(--surface-strong); }
+.cq-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cq-photo button { position: absolute; top: 6px; right: 6px; min-height: 30px; padding: 0 10px; border: 0; border-radius: var(--radius-tag);
+  background: rgba(0, 0, 0, .62); color: #fff; font: 600 13px/1 var(--font); cursor: pointer; }
+.cq-add { display: grid; place-items: center; aspect-ratio: 1; border: 1px dashed var(--line); border-radius: var(--radius-chip);
+  color: var(--ink-soft); cursor: pointer; font-weight: 600; text-align: center; padding: 8px; }
+.cq-add input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+/* ---------- my requests and one request ---------- */
+.cq-list { display: grid; gap: 10px; }
+.cq-item { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line);
+  border-radius: var(--radius-chip); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; width: 100%; }
+.cq-item strong { display: block; }
+.cq-status { flex: none; padding: 4px 10px; border-radius: var(--radius-tag); border: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.cq-status[data-tone="wait"] { border-color: var(--accent); color: var(--ink); }
+.cq-status[data-tone="you"] { background: var(--brand); border-color: transparent; color: #fff; }
+.cq-status[data-tone="done"] { opacity: .7; }
+.cq-facts { display: grid; gap: 4px; margin: 0; font-size: 15px; }
+.cq-facts div { display: flex; gap: 8px; }
+.cq-facts dt { color: var(--ink-muted); min-width: 120px; }
+.cq-facts dd { margin: 0; }
+.cq-msgs { display: grid; gap: 8px; }
+.cq-msg { padding: 10px 12px; border-radius: var(--radius-chip); background: var(--surface); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cq-msg[data-from="staff"] { background: var(--surface-strong); }
+.cq-msg small { display: block; color: var(--ink-muted); font-size: 12px; margin-bottom: 4px; }
+.cq-say { padding: 12px 14px; border-radius: var(--radius-chip); border: 1px solid var(--line); background: var(--surface-strong); font-size: 15px; }
+.cq-say[data-tone="bad"] { border-color: #e06666; }
+.cq-wont { margin: 0; padding-left: 20px; color: var(--ink-soft); font-size: 14px; }
+
+/* ---------- on the page ---------- */
+.section-head + #concierge-request { margin-top: 20px; }
+#concierge-request + .note { margin-top: 18px; text-align: center; }
+
+/* ================================================================
+   End of liquidity/concierge/request.css
+   ================================================================ */

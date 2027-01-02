@@ -3,7 +3,8 @@
    address in assets/js/site/servers.js; pages only call these:
 
      LiquiditySignIn.emailStart(email)                 emails a 6-digit code
-     LiquiditySignIn.emailVerify(email, code)          -> { accessToken, ... } (an account session, kept only in memory)
+     LiquiditySignIn.emailVerify(email, code)          -> { accessToken, refreshToken, ... } (an account session, kept only in memory)
+     LiquiditySignIn.refresh(refreshToken)             -> a new { accessToken, refreshToken } (the old refresh token stops working)
      LiquiditySignIn.engineToken(accessToken)          -> the 60-second token the points engine takes (POST /v1/auth/account)
      LiquiditySignIn.signOut(accessToken)              ends the account session (the points engine keeps its own)
 
@@ -32,6 +33,7 @@
   root.LiquiditySignIn = {
     emailStart: function (email) { return call('POST', '/v1/auth/email/start', { email: email }); },
     emailVerify: function (email, code) { return call('POST', '/v1/auth/email/verify', { email: email, code: String(code).replace(/\D/g, '') }); },
+    refresh: function (refreshToken) { return call('POST', '/v1/auth/refresh', { refreshToken: refreshToken }); },
     engineToken: function (accessToken) { return call('POST', '/v1/engine/token', {}, accessToken).then(function (r) { return r.token; }); },
     signOut: function (accessToken) { return call('POST', '/v1/auth/signout', {}, accessToken); },
   };
