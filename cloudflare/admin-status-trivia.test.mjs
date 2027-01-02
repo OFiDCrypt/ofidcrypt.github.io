@@ -2,13 +2,14 @@
 // Cloudflare Access and every outside service (nothing is fetched for real).
 // Run: node cloudflare/admin-status-trivia.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { readFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { join } from 'node:path';
+import { copier } from './test-copy.mjs';
 
 // The repo's package.json says CommonJS, but Pages Functions are ES modules: copy them as .mjs, with Access stood in.
 const root = mkdtempSync(join(tmpdir(), 'admin-'));
-const copy = (from, to, edit = s => s) => { const p = join(root, to); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, edit(readFileSync(new URL(`../${from}`, import.meta.url), 'utf8'))); };
+const copy = copier(root);
 copy('cloudflare/functions-lib/admin-api.js', 'lib/admin-api.mjs', s => s.replace(/import \{ accessCheck, adminSiteOf \} from .*;/, "const adminSiteOf = (h) => ({ 'admin.giddys.ca': 'giddys', 'admin.ofidcrypt.com': 'ofidcrypt' })[h] || null; const accessCheck = async (req) => (req.headers.get('x-test-signed-in') ? { ok: true } : { ok: false, status: 401 });"));
 copy('assets/js/site/servers.js', 'assets/js/site/servers.mjs');   // the server addresses status-checks.js reads
 copy('cloudflare/functions-lib/status-checks.js', 'lib/status-checks.mjs', s => s.replace("'../../assets/js/site/servers.js'", "'../assets/js/site/servers.mjs'"));
@@ -25,12 +26,18 @@ const players = await import(join(root, 'fn/players/players.mjs'));
 const { GROUPS } = await import(join(root, 'lib/status-checks.mjs'));
 
 const ADMIN = 'https://admin.giddys.ca';
-const req = (path, { method = 'GET', body, signedIn = true, page } = {}) => new Request(ADMIN + path, { method, body, headers: { ...(signedIn ? { 'x-test-signed-in': '1' } : {}), ...(page ? { [page]: '1', Origin: ADMIN } : {}), 'Content-Type': 'application/json' } });
+const req = (path, { method = 'GET', body, signedIn = true, page } = {}) => new Request(
+  ADMIN + path,
+  { method, body, headers: { ...(signedIn ? { 'x-test-signed-in': '1' } : {}), ...(page ? { [page]: '1', Origin: ADMIN } : {}), 'Content-Type': 'application/json' } },
+);
 
 // ---- trivia: only signed in, only the four routes, changes only from the page, the sign-in passed on to the engine ----
 {
   const seen = [];
-  globalThis.fetch = async (url, opts) => { seen.push({ url: String(url), method: opts.method, access: opts.headers['X-Panel-Access'], body: opts.body }); return new Response(JSON.stringify({ ok: true }), { status: 200 }); };
+  globalThis.fetch = async (url, opts) => {
+    seen.push({ url: String(url), method: opts.method, access: opts.headers['X-Panel-Access'], body: opts.body });
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  };
   const env = { ENGINE_URL: 'https://engine.example/' };
   assert.equal((await trivia.onRequest({ request: req('/admin/api/trivia', { signedIn: false }), env, params: {} })).status, 401);
   assert.equal((await trivia.onRequest({ request: req('/admin/api/trivia'), env, params: {} })).status, 200);
@@ -46,7 +53,10 @@ const req = (path, { method = 'GET', body, signedIn = true, page } = {}) => new 
 // ---- control panel (moved onto the shared helpers): same four routes, same checks ----
 {
   const seen = [];
-  globalThis.fetch = async (url, opts) => { seen.push({ url: String(url), method: opts.method, body: opts.body }); return new Response('{"ok":true}', { status: 200 }); };
+  globalThis.fetch = async (url, opts) => {
+    seen.push({ url: String(url), method: opts.method, body: opts.body });
+    return new Response('{"ok":true}', { status: 200 });
+  };
   const env = { ENGINE_URL: 'https://engine.example' };
   assert.equal((await control.onRequest({ request: req('/admin/api/control', { signedIn: false }), env, params: {} })).status, 401);
   assert.equal((await control.onRequest({ request: req('/admin/api/control'), env, params: {} })).status, 200);
@@ -62,7 +72,10 @@ const req = (path, { method = 'GET', body, signedIn = true, page } = {}) => new 
 // ---- card gifts: only signed in, only the four routes, changes only from the page, the search passed on safely ----
 {
   const seen = [];
-  globalThis.fetch = async (url, opts) => { seen.push({ url: String(url), method: opts.method, body: opts.body }); return new Response('{"ok":true}', { status: 200 }); };
+  globalThis.fetch = async (url, opts) => {
+    seen.push({ url: String(url), method: opts.method, body: opts.body });
+    return new Response('{"ok":true}', { status: 200 });
+  };
   const env = { ENGINE_URL: 'https://engine.example' };
   const GIFT = '1b4e28ba-2fa1-4d3b-a3f5-ef19b5a7633b';
   assert.equal((await gifts.onRequest({ request: req('/admin/api/gifts', { signedIn: false }), env, params: {} })).status, 401);
@@ -103,7 +116,12 @@ const req = (path, { method = 'GET', body, signedIn = true, page } = {}) => new 
 {
   globalThis.fetch = async (url) => {
     const u = String(url);
-    if (u.endsWith('/api/health')) return new Response(JSON.stringify({ status: 'ok', commit: 'abc1234def', uptimeSec: 7200, parts: { telegram: { polling: true }, trivia: { source: 'panel', questions: 52, points: true } } }));
+    if (u.endsWith('/api/health')) return new Response(JSON.stringify({
+      status: 'ok',
+      commit: 'abc1234def',
+      uptimeSec: 7200,
+      parts: { telegram: { polling: true }, trivia: { source: 'panel', questions: 52, points: true } },
+    }));
     if (u.endsWith('/health')) return new Response(JSON.stringify({ ok: true, db: 'ok', version: '0.1.0' }));
     if (u.endsWith('/api/solana-health')) return new Response(JSON.stringify({ status: 'ok' }));
     if (u.includes('expb.fun')) return new Response('down', { status: 522 });

@@ -26,7 +26,11 @@
     let u; try { u = new URL(String(url || '')); } catch (e) { return null; }
     if (u.protocol !== 'https:' || u.hostname !== HOST) return null;
     const parts = u.hash.replace(/^#/, '').split('&');
-    const get = k => { const p = parts.find(x => x.indexOf(k + '=') === 0); if (p === undefined) return null; try { return decodeURIComponent(p.slice(k.length + 1)); } catch (e) { return null; } };
+    const get = k => {
+      const p = parts.find(x => x.indexOf(k + '=') === 0);
+      if (p === undefined) return null;
+      try { return decodeURIComponent(p.slice(k.length + 1)); } catch (e) { return null; }
+    };
     const LH = root.GBlinko && root.GBlinko.LinkHash;
     const code = get('signin'), token = get('link');
     if (code && LH && LH.SIGN_IN.test(code)) {

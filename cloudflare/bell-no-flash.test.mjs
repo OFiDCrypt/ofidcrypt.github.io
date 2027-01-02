@@ -7,7 +7,15 @@ import vm from 'node:vm';
 
 function page() {
   const added = [];
-  const mk = (tag) => ({ tag, dataset: {}, classList: { add() {} }, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, closest: () => true, parentNode: null });
+  const mk = (tag) => ({
+    tag,
+    dataset: {},
+    classList: { add() {} },
+    attrs: {},
+    setAttribute(k, v) { this.attrs[k] = v; },
+    closest: () => true,
+    parentNode: null,
+  });
   const kids = [];
   const menu = mk('button'); menu.cls = 'menu-btn';
   const holder = {

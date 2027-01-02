@@ -17,10 +17,16 @@ const MINE = '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM';
 
 /** A pretend form: the input, the check box, the button and the message line the page gives. */
 function fakeForm() {
-  const el = (extra = {}) => ({ textContent: '', children: [], hidden: false, disabled: false, focus() {}, replaceChildren() { this.children = []; }, append(...c) { this.children.push(...c); }, ...extra });
+  const el = (extra = {}) => ({ textContent: '', children: [], hidden: false, disabled: false, focus() {}, replaceChildren() {
+    this.children = [];
+  }, append(...c) {
+    this.children.push(...c);
+  }, ...extra });
   const parts = { '[data-faucet-address]': el({ value: '' }), '[data-faucet-check]': el({ hidden: true, clientWidth: 270 }), '[data-faucet-send]': el(), '[data-faucet-msg]': el() };
   let onSubmit = null;
-  return { parts, form: { querySelector: (q) => parts[q] || null, addEventListener: (t, fn) => { if (t === 'submit') onSubmit = fn; } }, submit: () => onSubmit({ preventDefault() {} }) };
+  return { parts, form: { querySelector: (q) => parts[q] || null, addEventListener: (t, fn) => {
+    if (t === 'submit') onSubmit = fn;
+  } }, submit: () => onSubmit({ preventDefault() {} }) };
 }
 const text = (m) => m.children.map((c) => c.textContent ?? c.data ?? '').join('');
 globalThis.document ||= { createElement: () => ({ textContent: '' }), createTextNode: (data) => ({ data }) };
@@ -36,7 +42,10 @@ await ok('Google\'s box is compact where the normal one would be cut off, normal
 await ok('the faucet\'s own address gets its own plain message and never reaches the engine', async () => {
   const { parts, form, submit } = fakeForm();
   const posts = [];
-  const fetch = async (url, opts) => { if (opts?.method === 'POST') posts.push(opts.body); return { ok: true, json: async () => ({ on: true, faucetAddress: FAUCET, drip: [] }) }; };
+  const fetch = async (url, opts) => {
+    if (opts?.method === 'POST') posts.push(opts.body);
+    return { ok: true, json: async () => ({ on: true, faucetAddress: FAUCET, drip: [] }) };
+  };
   const g = { render: (_el, o) => { g.size = o.size; return 1; }, getResponse: () => 'answer', reset() {} };
   const f = mountFaucet(form, { siteKey: 'k', api: 'https://engine.test', fetch, load: async () => g });
   await f.mountCheck();

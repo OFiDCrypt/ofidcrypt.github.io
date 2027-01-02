@@ -22,7 +22,7 @@ const APP_RETURN = (orderId) => `intent://shop.giddys.ca/app-paid?order=${encode
 
 const $ = (id) => document.getElementById(id);
 const key = new URLSearchParams(location.search).get('h') || '';
-let order = null;     // the hand-off: { app, items, testCode, shipping, catalog, lines, totalCad, currency }
+let order = null;     // the hand-off: { app, items, testCode, shipping, catalog, store, lines, totalCad, currency }
 let busy = false;
 
 // ====================== HELPERS ======================
@@ -63,6 +63,7 @@ async function pay(wallet) {
         const r = await call('/api/payments/card/pay', { method: 'POST', body: JSON.stringify({
             app: order.app, sourceId: token, verificationToken, idempotencyKey: key,
             items: order.items, testCode: order.testCode, shipping: order.shipping, catalog: order.catalog,
+            store: order.store,   // the store the cart is from (checkout for every store); none means Giddy's Shop
         }) });
         done(r.orderId, r.pending);
     } catch (err) {

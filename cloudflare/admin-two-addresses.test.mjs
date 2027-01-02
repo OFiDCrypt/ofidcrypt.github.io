@@ -4,9 +4,10 @@
 // Run: node --test cloudflare/admin-two-addresses.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { readFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { join } from 'node:path';
+import { copier } from './test-copy.mjs';
 import { loadMiddleware } from './load-middleware.mjs';
 
 const M = await loadMiddleware();
@@ -33,7 +34,7 @@ test('admin.ofidcrypt.com stays shut without the Access sign-in, as admin.giddys
 
 // ---- the admin functions: which site's role, kept apart ----
 const root = mkdtempSync(join(tmpdir(), 'admin-two-'));
-const copy = (from, to, edit = (s) => s) => { const p = join(root, to); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, edit(readFileSync(new URL(`../${from}`, import.meta.url), 'utf8'))); };
+const copy = copier(root);
 copy('cloudflare/functions-lib/admin-api.js', 'lib/admin-api.mjs', (s) => s.replace(/import \{ accessCheck, adminSiteOf \} from .*;/, "const adminSiteOf = (h) => ({ 'admin.giddys.ca': 'giddys', 'admin.ofidcrypt.com': 'ofidcrypt' })[h] || null; const accessCheck = async (req) => (req.headers.get('Cf-Access-Jwt-Assertion') ? { ok: true } : { ok: false, status: 401 });"));
 const fnEdit = (s) => s.replace(/'(?:\.\.\/)+cloudflare\/functions-lib\/(.+?)\.js'/g, "'../lib/$1.mjs'");
 copy('functions/admin/api/me.js', 'fn/me.mjs', fnEdit);

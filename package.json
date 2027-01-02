@@ -7,7 +7,8 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "node --test cloudflare/*.test.mjs",
+    "test": "node tools/style-check.mjs && node --test cloudflare/*.test.mjs",
+    "style": "node tools/style-check.mjs",
     "dev": "vite",
     "build": "vite build",
     "build:cloudflare": "node learn/src/build.mjs && node blog/src/build.mjs && vite build && node cloudflare/trim-large-files.mjs && node cloudflare/leave-out.mjs",

@@ -63,9 +63,9 @@ test('activity: read only, newest first from the account service; before and lim
 test('the pages escape what they show and draw from the shared words', () => {
   for (const f of ['admin/team.js', 'admin/activity.js']) {
     const js = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-    // In every line that builds HTML, each value is escaped or is HTML the page made itself (options(), result(), a nested map)
+    // In every line that builds HTML, each value is escaped or is HTML the page made itself (options(), result(), changes(), a nested map)
     for (const line of js.split('\n').filter((l) => /<(td|th|tr|option|p|span)\b/.test(l))) {
-      for (const m of line.matchAll(/\$\{([^}]*)/g)) assert.match(m[1], /^\s*(esc\(|options\(|result\(|roles\.roles\.map|live\.map|gone\.map|order\.map|entries\.map)|\? '[^']*' : ''\s*$/, `${f}: unescaped \${${m[1]}}`);
+      for (const m of line.matchAll(/\$\{([^}]*)/g)) assert.match(m[1], /^\s*(esc\(|options\(|result\(|changes\(|roles\.roles\.map|live\.map|gone\.map|order\.map|entries\.map)|\? '[^']*' : ''\s*$/, `${f}: unescaped \${${m[1]}}`);
     }
     assert.match(js, /window\.AdminStaff/);
   }

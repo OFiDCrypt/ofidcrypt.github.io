@@ -188,7 +188,11 @@ const tagChips = (meta) => {
 
 // Newest first. Same day: the later time first, then the old blog's order.
 export function sortPosts(list) {
-  return list.slice().sort((a, b) => b.meta.date.localeCompare(a.meta.date) || (b.meta.time || '').localeCompare(a.meta.time || '') || (+a.meta.order || 0) - (+b.meta.order || 0) || a.slug.localeCompare(b.slug));
+  // newest first: date, then time, then the post's own order number, then its name
+  return list.slice().sort((a, b) => b.meta.date.localeCompare(a.meta.date)
+    || (b.meta.time || '').localeCompare(a.meta.time || '')
+    || (+a.meta.order || 0) - (+b.meta.order || 0)
+    || a.slug.localeCompare(b.slug));
 }
 
 // Writes a post back to Markdown (the editor saves through this). Values are quoted so any character is safe.
@@ -364,8 +368,37 @@ ${html}
       <nav class="prev-next" aria-label="More posts">${pn}</nav>
       <p class="doc-meta">First posted ${when} on the OFiDCrypt blog · Questions? <a href="https://www.ofidcrypt.com/pages/contact">Contact us</a></p>`;
   const pics = [p.meta.image, p.meta.share].filter(Boolean).map(absUrl);
-  const jsonld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.meta.title, description: p.meta.description, datePublished: isoStamp(p.meta), author, publisher: author, mainEntityOfPage: url, url, ...(pics.length ? { image: pics.length > 1 ? pics : pics[0] } : {}) };
-  return { html: shell({ title: `${p.meta.title} | OFiDCrypt Blog`, shareTitle: plainTitle(p.meta.title), description: p.meta.description, url, image: p.meta.image, thumb: p.meta.thumb, share: p.meta.share, published: isoStamp(p.meta), type: 'article', jsonld, current: p.slug, list, main, toc, extraHead: `\n  <meta name="post-rev" content="${rev(p)}">${isDraft(p) ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}` }), toc };
+  const jsonld = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: p.meta.title,
+    description: p.meta.description,
+    datePublished: isoStamp(p.meta),
+    author,
+    publisher: author,
+    mainEntityOfPage: url,
+    url,
+    ...(pics.length ? { image: pics.length > 1 ? pics : pics[0] } : {}),
+  };
+  const noIndex = isDraft(p) ? '\n  <meta name="robots" content="noindex, nofollow">' : '';
+  const page = shell({
+    title: `${p.meta.title} | OFiDCrypt Blog`,
+    shareTitle: plainTitle(p.meta.title),
+    description: p.meta.description,
+    url,
+    image: p.meta.image,
+    thumb: p.meta.thumb,
+    share: p.meta.share,
+    published: isoStamp(p.meta),
+    type: 'article',
+    jsonld,
+    current: p.slug,
+    list,
+    main,
+    toc,
+    extraHead: `\n  <meta name="post-rev" content="${rev(p)}">${noIndex}`,
+  });
+  return { html: page, toc };
 }
 
 // drafts: the drafts a preview build shows (never on the live blog), listed above the posts with the Draft note.
@@ -387,7 +420,15 @@ ${drafts.length ? `      <section class="post-drafts" aria-label="Drafts"><p cla
         <ul>${drafts.map((d) => `<li><a href="${esc(d.slug)}">${blogInline(d.meta.title)}</a></li>`).join('')}</ul></section>\n` : ''}      <div class="post-grid">
 ${cards}
       </div>`;
-  const jsonld = { '@context': 'https://schema.org', '@type': 'Blog', name: 'OFiDCrypt Blog', url: `${SITE}/`, publisher: author, blogPost: list.map((p) => ({ '@type': 'BlogPosting', headline: p.meta.title, datePublished: isoStamp(p.meta), url: `${SITE}/${p.slug}` })) };
+  const posting = (p) => ({ '@type': 'BlogPosting', headline: p.meta.title, datePublished: isoStamp(p.meta), url: `${SITE}/${p.slug}` });
+  const jsonld = {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: 'OFiDCrypt Blog',
+    url: `${SITE}/`,
+    publisher: author,
+    blogPost: list.map(posting),
+  };
   return shell({ title: 'Blog | OFiDCrypt', description: 'News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy\'s.', url: `${SITE}/`, image: null, type: 'website', jsonld, current: '', list, main });
 }
 
@@ -421,7 +462,16 @@ export function site(list, exists = () => true, { drafts = [] } = {}) {
     const { html, toc } = postPage(p, n, list);
     files[p.slug + '.html'] = html;
     const tags = tagsOf(p.meta).map((t) => t.name);
-    index.push({ url: p.slug, title: p.meta.title, group: showDate(p.meta.date), description: p.meta.description, brands: brandsOf(p.meta), ...(tags.length ? { tags } : {}), headings: toc, text: plainText(p.md) });
+    index.push({
+      url: p.slug,
+      title: p.meta.title,
+      group: showDate(p.meta.date),
+      description: p.meta.description,
+      brands: brandsOf(p.meta),
+      ...(tags.length ? { tags } : {}),
+      headings: toc,
+      text: plainText(p.md),
+    });
   });
   for (const d of drafts) {
     const around = sortPosts([...list, d]);
@@ -435,14 +485,44 @@ export function site(list, exists = () => true, { drafts = [] } = {}) {
   files['latest.json'] = JSON.stringify(list.map((p) => {
     const thumb = p.meta.thumb || (p.meta.image && exists(p.meta.image.replace(/\.webp$/, '-sm.webp')) ? p.meta.image.replace(/\.webp$/, '-sm.webp') : '');
     const tags = tagsOf(p.meta).map((t) => t.name);
-    return { slug: p.slug, title: plainTitle(p.meta.title), date: p.meta.date, description: p.meta.description, brands: brandsOf(p.meta), ...(tags.length ? { tags } : {}), ...(p.meta.image ? { image: absUrl(p.meta.image) } : {}), ...(thumb ? { thumb: absUrl(thumb) } : {}) };
+    return {
+      slug: p.slug,
+      title: plainTitle(p.meta.title),
+      date: p.meta.date,
+      description: p.meta.description,
+      brands: brandsOf(p.meta),
+      ...(tags.length ? { tags } : {}),
+      ...(p.meta.image ? { image: absUrl(p.meta.image) } : {}),
+      ...(thumb ? { thumb: absUrl(thumb) } : {}),
+    };
   }));
   // banners.json: which post is each page's top banner (blog/src/banners.mjs; null: the page shows its own picture). The build
   // fills the pages themselves; this file is for apps and scripts that show the same pages.
   files['banners.json'] = JSON.stringify(Object.fromEntries(Object.entries(pickBanners(list)).map(([id, p]) => [id, bannerInfo(p)])));
   files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE}/</loc></url>\n  <url><loc>${SITE}/suggest</loc></url>\n${list.map((p) => `  <url><loc>${SITE}/${p.slug}</loc><lastmod>${p.meta.date}</lastmod></url>`).join('\n')}\n</urlset>\n`;
   const rfc = (meta) => new Date(meta.time ? isoStamp(meta) : meta.date + 'T12:00:00Z').toUTCString();
-  files['feed.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n  <title>OFiDCrypt Blog</title>\n  <link>${SITE}/</link>\n  <description>News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy's.</description>\n  <language>en-ca</language>\n${list.map((p) => `  <item>\n    <title>${esc(p.meta.title)}</title>\n    <link>${SITE}/${p.slug}</link>\n    <guid>${SITE}/${p.slug}</guid>\n    <pubDate>${rfc(p.meta)}</pubDate>\n    <description>${esc(p.meta.description)}</description>\n  </item>`).join('\n')}\n</channel>\n</rss>\n`;
+  const item = (p) => [
+    '  <item>',
+    `    <title>${esc(p.meta.title)}</title>`,
+    `    <link>${SITE}/${p.slug}</link>`,
+    `    <guid>${SITE}/${p.slug}</guid>`,
+    `    <pubDate>${rfc(p.meta)}</pubDate>`,
+    `    <description>${esc(p.meta.description)}</description>`,
+    '  </item>',
+  ].join('\n');
+  files['feed.xml'] = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0">',
+    '<channel>',
+    '  <title>OFiDCrypt Blog</title>',
+    `  <link>${SITE}/</link>`,
+    "  <description>News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy's.</description>",
+    '  <language>en-ca</language>',
+    list.map(item).join('\n'),
+    '</channel>',
+    '</rss>',
+    '',
+  ].join('\n');
   return files;
 }
 

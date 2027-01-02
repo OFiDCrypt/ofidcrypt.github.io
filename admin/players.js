@@ -53,7 +53,12 @@
   }
   const query = (page = state.page) => {
     const ids = state.show === 'testers' ? [...testers.keys()].join(',') : '';
-    const qs = new URLSearchParams({ ...(state.find ? { find: state.find } : {}), ...(state.show ? { show: state.show } : {}), ...(ids ? { ids } : {}), ...(page > 1 ? { page: String(page) } : {}) }).toString();
+    const qs = new URLSearchParams({
+      ...(state.find ? { find: state.find } : {}),
+      ...(state.show ? { show: state.show } : {}),
+      ...(ids ? { ids } : {}),
+      ...(page > 1 ? { page: String(page) } : {}),
+    }).toString();
     return qs ? `?${qs}` : '';
   };
   async function load() {
@@ -84,7 +89,18 @@
       const all = [];
       for (let page = 1; page <= Math.max(1, Math.ceil(state.total / state.pageSize)); page++) all.push(...(await call('GET', query(page))).players);
       const head = ['Name', 'Player ID', 'Last active', 'Apps and devices', 'Signs in with', 'Wallet', 'Joined', 'Points', 'Lifetime points', 'Notes'];
-      const lines = all.map(p => [p.name, p.id, p.lastSeen || '', (p.apps || []).join('; '), (p.signIns || []).join('; '), wallet(p), p.joined || '', p.points || 0, p.lifetimePoints || 0, notes(p)].map(cell).join(','));
+      const lines = all.map(p => [
+        p.name,
+        p.id,
+        p.lastSeen || '',
+        (p.apps || []).join('; '),
+        (p.signIns || []).join('; '),
+        wallet(p),
+        p.joined || '',
+        p.points || 0,
+        p.lifetimePoints || 0,
+        notes(p),
+      ].map(cell).join(','));
       download(`players-${state.show || 'everyone'}-${new Date().toISOString().slice(0, 10)}.csv`, [head.map(cell).join(','), ...lines].join('\n'), 'text/csv');
       status(`Exported ${all.length} player${all.length === 1 ? '' : 's'}.`, 'good');
     } catch (e) { status(`Could not export: ${e.message}`, 'bad'); }
@@ -95,7 +111,12 @@
     clearTimeout(timer);
     timer = setTimeout(() => { const t = $('find').value.trim(); state.find = t.length >= 2 ? t : ''; state.page = 1; load(); }, 200);
   });
-  $('views').addEventListener('change', e => { state.show = e.target.value; state.page = 1; history.replaceState(null, '', state.show ? `#show=${state.show}` : location.pathname); load(); });
+  $('views').addEventListener('change', e => {
+    state.show = e.target.value;
+    state.page = 1;
+    history.replaceState(null, '', state.show ? `#show=${state.show}` : location.pathname);
+    load();
+  });
   $('prev').addEventListener('click', () => { state.page--; load(); });
   $('next').addEventListener('click', () => { state.page++; load(); });
   $('export').addEventListener('click', exportView);
@@ -114,5 +135,12 @@
   const fromHash = (location.hash.match(/show=([a-z]*)/) || [])[1] || '';
   if (VIEWS.includes(fromHash)) { state.show = fromHash; const r = document.querySelector(`#views input[value="${fromHash}"]`); if (r) r.checked = true; }
   loadTesters().then(load);
-  window.__playersPage = { show(v, list = []) { testers = new Map(list.map(t => [t.playerId, t])); onList = list.length; Object.assign(state, { total: v.total, pageSize: v.pageSize, players: v.players, counts: v.counts || null }); draw(); status(''); } };   // used only to draw the page with sample data in a screenshot
+  // used only to draw the page with sample data in a screenshot
+  window.__playersPage = { show(v, list = []) {
+    testers = new Map(list.map(t => [t.playerId, t]));
+    onList = list.length;
+    Object.assign(state, { total: v.total, pageSize: v.pageSize, players: v.players, counts: v.counts || null });
+    draw();
+    status('');
+  } };
 })();

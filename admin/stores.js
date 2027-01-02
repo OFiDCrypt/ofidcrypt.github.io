@@ -122,10 +122,13 @@
   };
   function productRow(p) {
     const src = firstPic(p);
-    const img = /^https:\/\//.test(src) ? `<img class="fade-in" src="${esc(src)}" alt="" width="48" height="48" loading="lazy">` : '<i></i>';
+    const img = /^https:\/\//.test(src)
+      ? `<img class="admin-thumb fade-in" src="${esc(src)}" alt="" width="48" height="48" loading="lazy">` : '';
     const stock = p.stock == null ? '' : ` · ${p.stock} in stock`;
-    return `<li class="admin-product">${img}<span><b>${esc(p.title)}</b><small>${esc(cad(p.price))}${stock}</small></span>` +
-      `<span class="admin-tag">${esc(STATUS[p.status] || p.status)}</span></li>`;
+    // The admin's own row (the tester list's .admin-tester), with the product's first photo
+    const top = `${img}<span class="admin-tester-name">${esc(p.title)}</span><span class="admin-tag">${esc(STATUS[p.status] || p.status)}</span>`;
+    return `<div class="admin-tester"><div class="admin-tester-top">${top}</div>` +
+      `<div class="admin-row"><span class="admin-from">${esc(cad(p.price))}${stock}</span></div></div>`;
   }
   /** Pictures fade in once loaded, never pop in (core.css img.fade-in) */
   function fadeIn(box) {
@@ -149,7 +152,7 @@
       const live = r.liveVersion ? `published version ${esc(String(r.liveVersion))}` : 'not published yet';
       const count = `${list.length} product${list.length === 1 ? '' : 's'}, ${live}. Only the seller changes them.`;
       box.innerHTML = list.length
-        ? `<p class="admin-empty">${count}</p><ul class="admin-product-list">${list.map(productRow).join('')}</ul>`
+        ? `<p class="admin-empty">${count}</p><div class="admin-testers">${list.map(productRow).join('')}</div>`
         : `<p class="admin-empty">No products yet (${live}).</p>`;
       fadeIn(box);
     } catch (e) {

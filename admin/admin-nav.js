@@ -155,7 +155,12 @@
     if (!here) return;
     const crumb = document.querySelector('.admin-crumb');
     if (!crumb) return;
-    crumb.replaceChildren(link('/', 'Admin'), document.createTextNode(' / '), link(areaHref(here.area.id), here.area.name), document.createTextNode(' / ' + (document.querySelector('.admin-head h1')?.textContent || here.page.name)));
+    crumb.replaceChildren(
+      link('/', 'Admin'),
+      document.createTextNode(' / '),
+      link(areaHref(here.area.id), here.area.name),
+      document.createTextNode(' / ' + (document.querySelector('.admin-head h1')?.textContent || here.page.name)),
+    );
     const related = [...(here.page.related || [])];
     if (!onThisAdmin(here.page)) related.unshift([here.page.path, 'Open in the ' + ADMINS[OTHER].name]);
     if (!related.length) return;

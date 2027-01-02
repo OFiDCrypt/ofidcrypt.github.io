@@ -136,9 +136,10 @@
         name: F.name,
         version: `v${GB.VERSION} \u00b7 build ${GB.BUILD}`,
         updateText: n => String(F.updateReady || '').replace('{build}', n),
-        arrows: !(b && b.updatesOn === false),
+        arrows: !b || !!b.updateAction,
         onRefresh: () => {
-          if (b && b.reloadGame) b.reloadGame();
+          if (b && b.updateAction === 'store') b.openStorePage();
+          else if (b && b.reloadGame) b.reloadGame();
         },
       });
       if (b && b.updateReady) this.card.setUpdate(b.updateReady);
@@ -398,10 +399,15 @@
      * same both ways (Ask Giddy, Tokin Dec 23: the text box then sits at the bottom of what can be seen, with the card's gap under it).
      */
     setCardShown(on, animate = true) {
-      const scene = this.scene, parts = [...this.card.parts, this.stamp], to = on ? 1 : 0, from = this.cardAlpha === undefined ? 1 : this.cardAlpha;
+      const scene = this.scene, to = on ? 1 : 0, from = this.cardAlpha === undefined ? 1 : this.cardAlpha;
       if (this.cardRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.cardRun);
       this.cardRun = null;
-      const pose = v => { this.cardAlpha = v; parts.forEach(o => { o.setAlpha(v); if (o.setVisible) o.setVisible(v > 0); }); };
+      const pose = v => {
+        this.cardAlpha = v;
+        this.card.setShown(v);
+        this.stamp.setAlpha(v);
+        if (this.stamp.setVisible) this.stamp.setVisible(v > 0);
+      };
       if (!animate || from === to || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(to); return; }
       const run = this.cardRun = { t: 0 };
       scene.tweens.add({

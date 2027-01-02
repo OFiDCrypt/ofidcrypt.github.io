@@ -12,7 +12,13 @@ const ok = async (name, fn) => { await fn(); passed++; console.log('ok -', name)
 // ---------- a small stand-in page ----------
 function node(tag = 'div') {
   const n = { tag, textContent: '', value: '', hidden: false, disabled: false, checked: false, dataset: {}, style: {}, children: [], listeners: {},
-    classList: { set: new Set(), add(c) { this.set.add(c); }, remove(c) { this.set.delete(c); }, toggle(c, on) { on ? this.set.add(c) : this.set.delete(c); }, contains(c) { return this.set.has(c); } },
+    classList: {
+      set: new Set(),
+      add(c) { this.set.add(c); },
+      remove(c) { this.set.delete(c); },
+      toggle(c, on) { on ? this.set.add(c) : this.set.delete(c); },
+      contains(c) { return this.set.has(c); },
+    },
     addEventListener(t, fn) { (this.listeners[t] ||= []).push(fn); }, replaceChildren(...c) { this.children = c; }, append(...c) { this.children.push(...c); },
     get firstElementChild() { return this.children.find((c) => typeof c === 'object') || null; }, closest: () => null, focus() {} };
   Object.defineProperty(n, 'innerHTML', { set(v) { this.html = v; }, get() { return this.html || ''; } });
@@ -61,7 +67,19 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 await ok('every call the sheet makes to Solana has a time limit', async () => {
   let cfg; const w = web3With({}); const Orig = w.Connection; w.Connection = class extends Orig { constructor(u, c) { super(u, c); cfg = c; } };
   const p = page();
-  S.createSendSheet({ root: p.root, web3: w, tokens: {}, symbols: ['SOL'], label: (x) => x, priceUsd: () => 0, money: String, address: () => FROM, network: () => ({ name: 'devnet', tokens: null }), connect() {}, signAndSend: async () => '' }).open('SOL');
+  S.createSendSheet({
+    root: p.root,
+    web3: w,
+    tokens: {},
+    symbols: ['SOL'],
+    label: (x) => x,
+    priceUsd: () => 0,
+    money: String,
+    address: () => FROM,
+    network: () => ({ name: 'devnet', tokens: null }),
+    connect() {},
+    signAndSend: async () => '',
+  }).open('SOL');
   assert.equal(typeof cfg.fetch, 'function');
 });
 

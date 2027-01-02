@@ -4,10 +4,10 @@
 //   api     the test shop's routes on the order server, plus the shared order status and card routes
 //   wallet  the site's wallet module, sending on devnet
 //   loadShop(base)  the test shop's switch and its products, which the owner edits at admin.giddys.ca/test-shop
-// createApi(base, store, { catalog }): catalog 'shop' has the server price the shop's own products (the shop's Demo checkout);
-// without it, the test shop's own test products.
+// createApi(base, store, { catalog }): catalog 'shop' has the server price the store's own products (the store's Demo checkout,
+// any Commerce store: the store file's id names it); without it, the test shop's own test products.
 
-import { createCaller, createWallet as createLiveWallet, cardAdapters } from './checkout-live.js';
+import { createCaller, createWallet as createLiveWallet, cardAdapters } from './checkout-live.js?v=2027-01-02s3';
 import { NETWORKS } from '../wallet/network.js';   // devnet's chain name
 
 export { cardAdapters };
@@ -21,9 +21,11 @@ export function savedWallet() {
  *  (Madden, Dec 27): on is true only for a wallet on the owner's test list, so the saved wallet goes with the ask. */
 export const loadShop = (base, wallet = savedWallet()) => createCaller(base)(`/api/test-shop${wallet ? `?wallet=${encodeURIComponent(wallet)}` : ''}`);
 
-export function createApi(base, _store, { catalog } = {}) {
+export function createApi(base, store, { catalog } = {}) {
     const call = createCaller(base);
-    const post = (path, body) => call(path, { method: 'POST', body: JSON.stringify(catalog ? { ...body, catalog } : body) });
+    // The store goes with the test shop's own products too, where the server leaves it out
+    const shop = catalog ? { catalog, store: store?.id || undefined } : {};
+    const post = (path, body) => call(path, { method: 'POST', body: JSON.stringify({ ...body, ...shop }) });
     return {
         // The test shop takes devnet SOL and USDC, in one group
         async tokens() {

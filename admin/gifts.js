@@ -60,7 +60,10 @@
         + `<small>${esc(g.message)}</small>${wait}</span><span class="admin-tag">${esc(STATUS[g.status] || g.status)}, ${esc(when)}${award}</span>`
         + `${g.status === 'waiting' ? `<button class="btn" type="button" data-cancel="${esc(g.id)}">Cancel</button>` : ''}</li>`;
     }).join('') : '<li class="admin-empty">No gifts yet.</li>';
-    $('audit').innerHTML = v.audit.length ? v.audit.map(a => `<li><time>${esc(ago(a.at))}</time> ${esc(a.who)}: ${esc(a.action === 'gift-set' ? `set ${a.detail.card} for ${a.detail.playerId}` : `cancelled ${a.detail.card} for ${a.detail.playerId}`)}</li>`).join('') : '<li class="admin-empty">No changes yet.</li>';
+    const change = a => `${a.action === 'gift-set' ? 'set' : 'cancelled'} ${a.detail.card} for ${a.detail.playerId}`;
+    $('audit').innerHTML = v.audit.length
+      ? v.audit.map(a => `<li><time>${esc(ago(a.at))}</time> ${esc(a.who)}: ${esc(change(a))}</li>`).join('')
+      : '<li class="admin-empty">No changes yet.</li>';
   }
 
   function show(view) { state.view = view; drawCards(); drawGifts(); drawPreview(); }
@@ -71,10 +74,21 @@
   }
 
   // The player box is the shared picker (admin/player-picker.js): typing "disc" lists discocar from the live player table.
-  Admin.playerPicker($('find'), { onPick: p => { state.player = p; drawPlayer(); drawPreview(); }, onClear: () => { state.player = null; drawPlayer(); drawPreview(); } });
+  Admin.playerPicker(
+    $('find'),
+    { onPick: p => { state.player = p; drawPlayer(); drawPreview(); }, onClear: () => { state.player = null; drawPlayer(); drawPreview(); } },
+  );
   // From the Players page's Gift link (#player=<id>): that player, picked.
   const fromHash = /^#player=(p_[A-Za-z0-9]{8,32})$/.exec(location.hash);
-  if (fromHash) Admin.searchPlayers(fromHash[1]).then(list => { const p = list.find(x => x.id === fromHash[1]); if (p) { state.player = p; $('find').value = p.name || p.id; $('find').dataset.playerId = p.id; drawPlayer(); drawPreview(); } }).catch(() => {});
+  if (fromHash) Admin.searchPlayers(fromHash[1]).then(list => {
+    const p = list.find(x => x.id === fromHash[1]);
+    if (!p) return;
+    state.player = p;
+    $('find').value = p.name || p.id;
+    $('find').dataset.playerId = p.id;
+    drawPlayer();
+    drawPreview();
+  }).catch(() => {});
   $('cards').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b || b.disabled) return; state.card = b.dataset.id; drawCards(); drawPreview(); });
   $('message').addEventListener('input', drawPreview);
 

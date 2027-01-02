@@ -18,6 +18,9 @@
 .admin-card h2 { font-size: 20px; margin: 0 0 4px; }
 .admin-sub { color: var(--ink-muted); font-size: 14px; margin: 0 0 14px; }
 .admin-from { color: var(--ink-muted); font-size: 12px; margin: 10px 0 0; }
+/* What a change changed, from and to (Activity log, Jan 2, 2027) */
+.admin-changes { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; font-size: 14px; }
+.admin-changes s { color: var(--ink-muted); }
 .admin-toggles { display: flex; flex-wrap: wrap; gap: 10px 22px; }
 .admin-toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 15px; }
 .admin-toggle input { position: absolute; opacity: 0; pointer-events: none; }
@@ -295,12 +298,6 @@
 .admin-tabpanel .admin-card > .admin-row + .admin-row { margin-top: 8px; }
 /* Series and feature rows always stack the switch under the name, so every row lines up the same at any width (Dec 29). */
 #series .admin-series-row, #features .admin-series-row { flex-direction: column; align-items: flex-start; }
-/* A store's products, read only (admin.ofidcrypt.com/stores, See products; selling step 2) */
+/* A store's products, read only (admin.ofidcrypt.com/stores, See products): the tester list's rows, plus the first photo */
 .admin-products { margin-top: 12px; }
-.admin-product-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
-.admin-product { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line);
-  background: var(--surface); }
-.admin-product img, .admin-product > i { flex: none; width: 48px; height: 48px; border-radius: 8px; object-fit: cover;
-  background: var(--surface-strong); }
-.admin-product > span:first-of-type { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 14px; }
-.admin-product small { color: var(--ink-muted); }
+.admin-thumb { flex: none; width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }

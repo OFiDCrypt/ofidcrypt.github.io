@@ -1,0 +1,9 @@
+{
+  "include": ["admin", "cloudflare", "functions", "learn", "giddys", "blog/src", "docs/src"],
+  "exclude": [
+    "node_modules", "admin/vendor", "cloudflare/shots",
+    "admin/admin.css", "admin/stores.js", "admin/activity.js", "admin/staff-words.js", "functions/admin/api/stores",
+    "cloudflare/admin-stores.test.mjs", "cloudflare/admin-team.test.mjs", "cloudflare/product-editor.test.mjs"
+  ],
+  "maxCode": 160
+}

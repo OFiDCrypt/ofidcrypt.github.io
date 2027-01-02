@@ -55,7 +55,13 @@ test('other sites, other content types and big bodies are refused', async () => 
 });
 
 test('missing or bad fields get a sentence the page can show', async () => {
-  for (const [body, re] of [[good({ name: ' ' }), /name/], [good({ email: 'nope' }), /email/], [good({ message: 'hi' }), /little/], [good({ message: 'see https://a https://b https://c https://d' }), /links/]]) {
+  const refused = [
+    [good({ name: ' ' }), /name/],
+    [good({ email: 'nope' }), /email/],
+    [good({ message: 'hi' }), /little/],
+    [good({ message: 'see https://a https://b https://c https://d' }), /links/],
+  ];
+  for (const [body, re] of refused) {
     const res = await fn.onRequestPost({ request: post(body), env: { MORE_INFO_MAIL: mailer() } });
     assert.equal(res.status, 400);
     assert.match((await res.json()).error, re);

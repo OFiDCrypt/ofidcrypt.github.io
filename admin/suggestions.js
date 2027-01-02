@@ -11,12 +11,17 @@
   const el = (tag, attrs = {}, kids = []) => {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
-      if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v);
+      if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(
+        k,
+        v === true ? '' : v,
+      );
     }
     for (const c of kids) if (c) n.append(c);
     return n;
   };
-  const slugOf = (t) => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '');
+  const slugOf = (t) => String(t || '').toLowerCase().normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+    .slice(0, 80).replace(/-+$/, '');
 
   function card(s) {
     const top = el('div', { class: 'sg-top' }, [
@@ -58,7 +63,14 @@
     reject.onclick = async () => {
       if (!(await confirmChange('Say no to this idea?', note.value.trim() ? `The reader sees your note: "${note.value.trim()}"` : 'The reader sees "Not this time", with no note.', 'Say no'))) return;
       both.forEach((b) => { b.disabled = true; });
-      try { await call('POST', `/${encodeURIComponent(s.id)}/reject`, { note: note.value }); status('Marked as no.', 'good'); load(); } catch (err) { status(err.message, 'bad'); both.forEach((b) => { b.disabled = false; }); }
+      try {
+        await call('POST', `/${encodeURIComponent(s.id)}/reject`, { note: note.value });
+        status('Marked as no.', 'good');
+        load();
+      } catch (err) {
+        status(err.message, 'bad');
+        both.forEach((b) => { b.disabled = false; });
+      }
     };
     return el('div', { class: 'sg-form' }, [
       el('label', { class: 'admin-field' }, ['Draft title', title]),

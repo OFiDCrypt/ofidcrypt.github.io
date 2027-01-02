@@ -928,9 +928,35 @@ test('the update check shows on every footer card (no floating banner), and the 
   assert.equal(typeof GB.UpdateCheck.show, 'undefined', 'the NEW VERSION pill is gone');
 });
 
-test('a host that updates the game itself (updateCheck: false) gets a footer card with no update arrows', () => {
+test('a host that updates the game itself (updateCheck: false) and has no store page gets a footer card with no update arrows', () => {
   const b = new GB.HostBridge({ updateCheck: false }, GB.levels.level1, GB.themes.default, null);
   assert.equal(b.updatesOn, false);
+  assert.equal(b.updateAction, null, 'a plain browser host: no store page, no arrows');
+  assert.equal(new GB.HostBridge({}, GB.levels.level1, GB.themes.default, null).updateAction, 'reload', 'the website reloads');
+});
+
+test('in the Android store app the arrows open the Google Play page (Madden, Jan 2: the version arrows never checked for updates in the app)', () => {
+  const before = globalThis.BlinkoNative;
+  globalThis.BlinkoNative = { platform: 'android' };
+  try {
+    const b = new GB.HostBridge({ updateCheck: false }, GB.levels.level1, GB.themes.default, null);
+    assert.equal(b.updateAction, 'store');
+    assert.equal(b.storePage, 'https://play.google.com/store/apps/details?id=ca.giddys.blinko');
+    globalThis.BlinkoNative = { platform: 'ios' };
+    assert.equal(b.updateAction, null, 'no App Store page yet: no arrows on iPhone');
+  } finally { globalThis.BlinkoNative = before; }
+});
+
+test('the footer card keeps arrows it was made without hidden when the drawer fades it back in (they showed with nothing to tap)', () => {
+  const { scene, L } = setup();
+  const card = new GB.FooterCard(scene, { name: 'x', version: 'v1', arrows: false });
+  card.setShown(1);
+  assert.equal(card.arrows.visible, false); assert.equal(card.hit.visible, false);
+  assert.equal(card.name.visible, true);
+  card.setShown(0);
+  assert.equal(card.name.visible, false);
+  L.setCardShown(false, false); L.setCardShown(true, false);
+  assert.equal(L.card.arrows.visible, true, 'a card with arrows still shows them');
 });
 
 test('a list keeps scrolling after the finger lifts, slows down like a phone\'s, stops at the end, and a touch stops it', (t) => {

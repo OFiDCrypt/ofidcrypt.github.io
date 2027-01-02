@@ -33,14 +33,25 @@ function engine({ signedIn = true } = {}) {
       if (method === 'GET' && path === '/v1/me/chats') return { status: 200, body: { chats: [...chats.values()].reverse().map(({ said, ...c }) => c) } };
       if (method === 'GET' && id) return chats.has(id) ? { status: 200, body: { chat: chats.get(id) } } : { status: 404, body: { error: { code: 'unknown_chat' } } };
       if (method === 'POST' && path === '/v1/me/chats') {
-        const c = { id: `c_${++n}`, place: body.place, session: body.session || null, title: body.lines[0].text, said: body.lines.slice(), lines: body.lines.length, updatedAt: new Date().toISOString() };
+        const c = {
+          id: `c_${++n}`,
+          place: body.place,
+          session: body.session || null,
+          title: body.lines[0].text,
+          said: body.lines.slice(),
+          lines: body.lines.length,
+          updatedAt: new Date().toISOString(),
+        };
         chats.set(c.id, c); return { status: 201, body: { chat: c } };
       }
       if (method === 'POST' && id && path.endsWith('/lines')) {
         if (full.has(id)) return { status: 409, body: { error: { code: 'chat_full' } } };
         chats.get(id).said.push(...body.lines); return { status: 200, body: { chat: chats.get(id) } };
       }
-      if (method === 'POST' && id && path.endsWith('/email')) return body.email === 'me@example.com' ? { status: 200, body: { sent: true } } : { status: 400, body: { error: { code: 'wrong_email' } } };
+      if (method === 'POST' && id && path.endsWith('/email')) return body.email === 'me@example.com' ? { status: 200, body: { sent: true } } : {
+        status: 400,
+        body: { error: { code: 'wrong_email' } },
+      };
       if (method === 'DELETE') { if (id) chats.delete(id); else chats.clear(); return { status: 200, body: { removed: 1 } }; }
       return { status: 404, body: { error: { code: 'not_found' } } };
     },

@@ -51,7 +51,10 @@ for (const [folder, host] of [['learn/', 'docs.ofidcrypt.com'], ['blog/', 'blog.
     const listed = locs(readFileSync(join(root, folder, 'sitemap.xml'), 'utf8'));
     listed.forEach((url) => { assert.equal(url.host, host); indexable(folder, url); });
     const paths = new Set(listed.map((u) => u.pathname.replace(/\/$/, '') || '/'));
-    const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'src' || e.name === 'media' ? [] : walk(`${dir}${e.name}/`)) : e.name.endsWith('.html') ? [`${dir}${e.name}`] : []));
+    const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
+      if (e.isDirectory()) return e.name === 'src' || e.name === 'media' ? [] : walk(`${dir}${e.name}/`);
+      return e.name.endsWith('.html') ? [`${dir}${e.name}`] : [];
+    });
     const pages = walk(folder).filter((f) => !/<meta name="robots" content="[^"]*noindex/.test(readFileSync(join(root, f), 'utf8')));
     for (const f of pages) {
       const path = '/' + f.slice(folder.length).replace(/\.html$/, '').replace(/(^|\/)index$/, '');
