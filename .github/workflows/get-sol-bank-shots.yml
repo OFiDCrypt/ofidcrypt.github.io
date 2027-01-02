@@ -1,0 +1,61 @@
+# Dark pictures of the Get Solana sheet with By bank shut and open, at 360 and 412 px (side branch get-sol-bank only).
+# Pushes the pictures to the branch get-sol-bank-shots (never merge). Nothing here builds or publishes the site.
+# Leave this file out when get-sol-bank goes onto redesign.
+name: By bank pictures
+on:
+  push:
+    branches: [get-sol-bank]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures at 360 and 412 px
+        run: |
+          (python3 -m http.server 8139 >/tmp/serve.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          cat > /tmp/shots.js <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch();
+            for (const w of [360, 412]) {
+              const ctx = await browser.newContext({ viewport: { width: w, height: 860 }, deviceScaleFactor: 2, colorScheme: 'dark', isMobile: true, hasTouch: true });
+              const page = await ctx.newPage();
+              page.on('pageerror', (e) => console.log(`FAIL ${w} page error`, e.message));
+              await page.goto('http://localhost:8139/wallet.html', { waitUntil: 'domcontentloaded' });
+              await page.waitForTimeout(2500);
+              await page.click('#card-SOL .row-actions .btn');
+              await page.waitForTimeout(900);
+              await page.screenshot({ path: `/tmp/shots/by-bank-shut-${w}.png` });
+              await page.click('#rampBankBtn');
+              await page.waitForTimeout(900);
+              await page.screenshot({ path: `/tmp/shots/by-bank-open-${w}.png` });
+              const open = await page.$eval('#rampBank', (f) => f.style.maxHeight);
+              await page.click('#rampBankBtn');
+              await page.waitForTimeout(900);
+              const shut = await page.$eval('#rampBank', (f) => f.style.maxHeight);
+              console.log(`ok ${w} open ${open} shut ${shut}`);
+              await ctx.close();
+            }
+            await browser.close();
+          })().catch((e) => { console.log('FAIL', e.message); process.exit(1); });
+          JS
+          NODE_PATH=/tmp/node_modules node /tmp/shots.js | tee /tmp/r.txt
+      - name: Push the pictures to get-sol-bank-shots
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b get-sol-bank-shots && cp /tmp/r.txt result.txt || true
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" get-sol-bank-shots
