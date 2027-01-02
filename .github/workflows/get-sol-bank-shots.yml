@@ -51,6 +51,9 @@ jobs:
               console.log(`ok ${w} open ${open} shut ${shut}`);
               await page.goto('http://localhost:8139/pages/get-sol.html', { waitUntil: 'networkidle' });
               await page.waitForTimeout(900);
+              await page.$eval('#wealthsimple', (el) => window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 120));
+              await page.waitForTimeout(600);
+              await page.screenshot({ path: `/tmp/shots/pick-badge-${w}.png` });
               await page.$eval('#koho', (el) => window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 120));
               await page.waitForTimeout(600);
               await page.screenshot({ path: `/tmp/shots/logo-koho-${w}.png` });
