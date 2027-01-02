@@ -8,9 +8,11 @@
 //   GET  stores?show=open|closed|all   businesses with their stores, plan, free grant, seller terms and store email status
 //   POST stores/<business id>/grant    { plan, endsOn, note } gives a free Plus or Pro grant, or changes the open one
 //   POST stores/<business id>/grant/end   ends the open grant now
+//   GET  stores/<store id>/products    one store's products as its seller saved them, read only (product editor, selling step 2)
 import { adminGate, serverCall, readBody, fail } from '../../../../cloudflare/functions-lib/admin-api.js';
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const STORE_ID = /^[a-z0-9][a-z0-9-]{0,62}$/; // a store: "st-" and 12 letters and digits, or "giddys"
 const SHOWS = ['open', 'closed', 'all'];
 const BASE = '/v1/commerce/staff/stores';
 
@@ -22,6 +24,7 @@ export function routeFor(method, parts, search = '') {
     const show = new URLSearchParams(search).get('show') || 'open';
     return SHOWS.includes(show) ? `${BASE}?show=${show}` : null;
   }
+  if (method === 'GET' && STORE_ID.test(id || '') && what === 'products' && !end) return `${BASE}/${id}/products`;
   if (method !== 'POST' || !ID.test(id || '') || what !== 'grant') return null;
   if (!end) return `${BASE}/${id}/grant`;
   return end === 'end' ? `${BASE}/${id}/grant/end` : null;

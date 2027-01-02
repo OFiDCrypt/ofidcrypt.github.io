@@ -3,6 +3,7 @@
 // and grants.js in the points-engine repo). Commerce checks the role again (stores.view: owner and admins; stores.grant: owner)
 // and logs every give, change and end. The page shows the grant buttons only when Commerce says this sign-in may use them.
 // Nothing here charges anyone: a free plan ends by itself and the store is on its own plan again.
+// See products (selling step 2): a store's products as its seller saved them in the product editor, read only.
 (function () {
   'use strict';
   const { $, esc, status, api, confirmChange } = window.Admin;
@@ -68,15 +69,21 @@
     return out.join(' ');
   }
   function buttons(b) {
-    if (!data.mayGrant || b.closedAt) return '';
+    const see = b.stores.map((st) => {
+      const words = b.stores.length > 1 ? `See ${esc(st.name)} products` : 'See products';
+      return `<button class="btn btn-ghost" type="button" data-act="products" data-store="${esc(st.id)}">${words}</button>`;
+    });
+    if (!data.mayGrant || b.closedAt) return see.length ? `<div class="admin-row">${see.join('')}</div>` : '';
     const give = `<button class="btn" type="button" data-act="grant" data-id="${esc(b.id)}">${b.grant ? 'Change free plan' : 'Give a free plan'}</button>`;
     const end = b.grant ? `<button class="btn btn-ghost" type="button" data-act="end" data-id="${esc(b.id)}">End free plan</button>` : '';
-    return `<div class="admin-row">${give}${end}</div>`;
+    return `<div class="admin-row">${give}${end}${see.join('')}</div>`;
   }
+  const productsBoxes = (b) => b.stores.map((st) => `<div class="admin-products" data-products="${esc(st.id)}" hidden></div>`).join('');
   const card = (b) => `<section class="admin-card">
       <div class="admin-card-head"><h2>${esc(b.name)}</h2><span>${tags(b)}</span></div>
       ${facts(b)}
       ${buttons(b)}
+      ${productsBoxes(b)}
     </section>`;
 
   // ---- 3. The list ----
@@ -106,7 +113,51 @@
     }
   }
 
-  // ---- 4. Giving, changing and ending a free plan ----
+  // ---- 4. A store's products, read only ----
+  const STATUS = { active: 'In store', draft: 'Hidden', sold_pending: 'Being bought', sold: 'Sold', archived: 'Removed' };
+  const cad = (n) => `$${Number(n || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} CAD`;
+  const firstPic = (p) => {
+    const pic = (p.pics || [])[0];
+    return pic ? pic.thumb || pic.src : '';
+  };
+  function productRow(p) {
+    const src = firstPic(p);
+    const img = /^https:\/\//.test(src) ? `<img class="fade-in" src="${esc(src)}" alt="" width="48" height="48" loading="lazy">` : '<i></i>';
+    const stock = p.stock == null ? '' : ` · ${p.stock} in stock`;
+    return `<li class="admin-product">${img}<span><b>${esc(p.title)}</b><small>${esc(cad(p.price))}${stock}</small></span>` +
+      `<span class="admin-tag">${esc(STATUS[p.status] || p.status)}</span></li>`;
+  }
+  /** Pictures fade in once loaded, never pop in (core.css img.fade-in) */
+  function fadeIn(box) {
+    box.querySelectorAll('img.fade-in').forEach((img) => {
+      const show = () => img.classList.add('is-loaded');
+      if (img.complete && img.naturalWidth) show();
+      else img.addEventListener('load', show, { once: true });
+    });
+  }
+  async function products(storeId, btn) {
+    const box = document.querySelector(`[data-products="${CSS.escape(storeId)}"]`);
+    if (!box) return;
+    const open = box.hidden;
+    box.hidden = !open;
+    btn.textContent = open ? btn.textContent.replace(/^See/, 'Hide') : btn.textContent.replace(/^Hide/, 'See');
+    if (!open) return;
+    box.innerHTML = '<p class="admin-empty">Loading products…</p>';
+    try {
+      const r = await call('GET', `/${encodeURIComponent(storeId)}/products`);
+      const list = r.products.filter((p) => !p.testOnly);
+      const live = r.liveVersion ? `published version ${esc(String(r.liveVersion))}` : 'not published yet';
+      const count = `${list.length} product${list.length === 1 ? '' : 's'}, ${live}. Only the seller changes them.`;
+      box.innerHTML = list.length
+        ? `<p class="admin-empty">${count}</p><ul class="admin-product-list">${list.map(productRow).join('')}</ul>`
+        : `<p class="admin-empty">No products yet (${live}).</p>`;
+      fadeIn(box);
+    } catch (e) {
+      box.innerHTML = `<p class="admin-empty">Could not load products: ${esc(e.message)}</p>`;
+    }
+  }
+
+  // ---- 5. Giving, changing and ending a free plan ----
   const grantPlans = () => data.plans.filter((p) => p.id !== 'starter');
   function checkedPlan() {
     const el = document.querySelector('#grantPlans input:checked');
@@ -184,6 +235,7 @@
   $('list').addEventListener('click', (ev) => {
     const btn = ev.target.closest('button[data-act]');
     if (!btn) return;
+    if (btn.dataset.act === 'products') return products(btn.dataset.store, btn);
     const b = data.businesses.find((x) => x.id === btn.dataset.id);
     if (b && btn.dataset.act === 'grant') give(b);
     if (b && btn.dataset.act === 'end') end(b);

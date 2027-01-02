@@ -83,6 +83,7 @@ export const PAGES = {
   'pages/commerce.html': 'ofidcrypt',
   'pages/concierge.html': 'ofidcrypt',
   'pages/concierge-request.html': 'ofidcrypt',
+  'pages/products.html': 'ofidcrypt',
   'pages/signup.html': 'ofidcrypt',
   'pages/seller-terms.html': 'ofidcrypt',
   'pages/plans.html': 'ofidcrypt',
