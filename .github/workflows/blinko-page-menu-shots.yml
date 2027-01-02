@@ -1,0 +1,39 @@
+# Pictures of the Blinko page before (redesign) and after (this branch), at 320 and 412 px.
+# Pictures-only branch blinko-page-menu-shots: never merge. Pushes the pictures to blinko-page-menu-shots-pics.
+name: Blinko page menu pictures
+on:
+  push:
+    branches: [blinko-page-menu-shots]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: redesign
+          path: before-site
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures
+        run: |
+          (python3 -m http.server 8141 >/tmp/a.log 2>&1 &)
+          (cd before-site && python3 -m http.server 8142 >/tmp/b.log 2>&1 &)
+          set -o pipefail; sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node tests/shots/blinko-page-menu.js http://localhost:8142 http://localhost:8141 /tmp/shots | tee /tmp/r.txt
+      - name: Push the pictures
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b blinko-page-menu-shots-pics && cp /tmp/r.txt result.txt || true
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" blinko-page-menu-shots-pics
