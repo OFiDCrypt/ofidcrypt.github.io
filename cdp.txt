@@ -1,0 +1,21 @@
+cdp page https://localhost/shop.html
+replay run1
+intro status {"events":["canplaythrough@2739","play@2739","playing@2741","reveal:burst@4060","gone@6519"],"ended":"burst","tiles":{"cols":13,"rows":26}}
+run1 playing   P: 3216 ms, 2 screen frames (longest gap 3216 ms, 1 over 34 ms), 2 different video pictures (0.6/s; longest one picture held 3216 ms), video 1.319-1.75 s
+run1 squares   R: 0 frames
+run1 video frames presented during the squares: 0 ; long tasks during the squares: [[-522,522]]
+run1 raw []
+cdp page https://localhost/shop.html
+replay run2
+intro status {"events":["canplaythrough@1337","play@1337","playing@1341","reveal:burst@2177","gone@5011"],"ended":"burst","tiles":{"cols":13,"rows":26}}
+run2 playing   P: 3484 ms, 2 screen frames (longest gap 3484 ms, 1 over 34 ms), 2 different video pictures (0.6/s; longest one picture held 3484 ms), video 0.837-1.75 s
+run2 squares   R: 0 frames
+run2 video frames presented during the squares: 0 ; long tasks during the squares: [[-157,157]]
+run2 raw []
+cdp page https://localhost/shop.html
+replay run3
+intro status {"events":["canplaythrough@1886","play@1886","playing@1886","waiting@2533","playing@3308","canplaythrough@3308","reveal:burst@3717","waiting@4955","playing@4955","canplaythrough@4955","gone@5380"],"ended":"burst","tiles":{"cols":13,"rows":26}}
+run3 playing   P: 3017 ms, 5 screen frames (longest gap 1850 ms, 4 over 34 ms), 5 different video pictures (1.7/s; longest one picture held 1850 ms), video 0.291-1.75 s
+run3 squares   R: 0 frames
+run3 video frames presented during the squares: 0 ; long tasks during the squares: [[-333,333]]
+run3 raw []
