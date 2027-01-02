@@ -4,7 +4,7 @@
    Plan: "Sign-up build: one account, profile and store setup" in the Commerce plan Doc (Madden, Jan 2, 2027).
    It only arranges the steps: the setup card is liquidity/setup/setup.js, the account is liquidity/account/session.js, and
    the servers check everything again (the account service: /v1/me/profile; Commerce: /v1/commerce/..., /v1/concierge/me/seller).
-   1. State and helpers   2. Sign in   3. The three setups   4. The account panel   5. Demo mode   6. Start
+   1. State and helpers   2. Sign in   3. The three setups and Delete account   4. The account panel   5. Demo mode   6. Start
    Nothing here needs the points engine. Demo mode (?demo=1) fills test values and opens a test business that never goes live.
    ================================================================ */
 (function (root) {
@@ -46,7 +46,7 @@
     } };
   page.ownerDocument.addEventListener('click', function (e) { if (e.target.matches('[data-again]')) { sent = false; S.redraw(); } });
 
-  // ====================== 3. THE THREE SETUPS ======================
+  // ====================== 3. THE THREE SETUPS AND DELETE ACCOUNT ======================
   function profileSteps() {
     return [
       // Two names (Madden, Jan 2, 2027): Full name stays private for checkout and delivery; Player name is the public one on
@@ -65,6 +65,16 @@
       { name: 'Ready', ey: 'All set', h: 'Checkout is ready for you', p: 'Your details fill in on Giddy\u2019s Shop, Concierge and every store.', last: 'Finish',
         body: function () { return ui.sum([['Name', v('name')], ['Player name', v('player')], ['Email', me && me.emailHint], ['Phone', v('phone')], ['Deliver to', [v('street'), v('city'), v('region'), v('postal')].filter(Boolean).join(', ')]]); } },
     ];
+  }
+
+  // The seller terms (pages/seller-terms.html): the Commerce service names the version a new store agrees to in its setup
+  // options (sellerTerms). Until it does, the Plan step shows no tick and sends no version, as before.
+  function terms() { return options && options.sellerTerms && options.sellerTerms.version ? options.sellerTerms : null; }
+  function termsTick() {
+    var t = terms();
+    if (!t) return '';
+    return '<fieldset class="cq-choice" data-f="terms"><legend>Seller terms</legend><label class="lean lean-left"><input type="checkbox" name="terms" value="yes" data-k="terms"' + (v('terms', []).length ? ' checked' : '') + '>I agree to the seller terms</label></fieldset>' +
+      '<p class="note"><a href="' + esc(t.url || '/pages/seller-terms') + '" target="_blank" rel="noopener">Read the seller terms</a>, version ' + esc(t.version) + '</p>';
   }
 
   function businessSteps() {
@@ -95,9 +105,11 @@
             // A plan that isn't open yet shows as Coming soon and can't be picked (Madden, Jan 2: "clarity on coming soon")
             return '<label class="setup-plan lean lean-left' + (x.soon ? ' is-soon' : '') + '"><input type="radio" name="plan" value="' + x.id + '" data-k="plan"' + (x.soon ? ' disabled' : (v('plan', 'starter') === x.id ? ' checked' : '')) + '><div><b>' + esc(x.name) + (x.soon ? '<span class="setup-soon">Coming soon</span>' : '') + '</b><span>' + esc(x.note) + '</span></div><div class="price">$' + x.monthlyCad + '<span style="display:block">a month</span></div></label>';
           }).join('') + '</div>' +
-            '<fieldset class="cq-choice" data-f="adult"><legend>Age</legend><label class="lean lean-left"><input type="checkbox" name="adult" value="yes" data-k="adult"' + (v('adult', []).length ? ' checked' : '') + '>I\u2019m 18 or older</label></fieldset>';
+            '<fieldset class="cq-choice" data-f="adult"><legend>Age</legend><label class="lean lean-left"><input type="checkbox" name="adult" value="yes" data-k="adult"' + (v('adult', []).length ? ' checked' : '') + '>I\u2019m 18 or older</label></fieldset>' +
+            termsTick();
         },
-        next: function () { if (!v('adult', []).length) throw { field: 'adult', message: 'Tick the box to confirm you\u2019re 18 or older.' }; return true; } },
+        next: function () { if (!v('adult', []).length) throw { field: 'adult', message: 'Tick the box to confirm you\u2019re 18 or older.' };
+          if (terms() && !v('terms', []).length) throw { field: 'terms', message: 'Tick the box to agree to the seller terms.' }; return true; } },
       { name: 'Paid', ey: 'Getting paid', h: 'Money goes straight to you', p: 'OFiDCrypt never holds it. Payments switch on when selling opens.', last: 'Set up my store',
         body: function () {
           var sq = payouts && payouts.square && payouts.square.offered;
@@ -110,8 +122,9 @@
           return A.commerce('POST', '/v1/commerce/merchants', {
             displayName: v('store'), legalName: v('legal'), businessType: v('type'), sells: v('sells', []), country: c.code, region: v('bregion', 'BC'),
             numbers: { registration: v('registration'), tax: v('tax') }, plan: v('plan', 'starter'), adult: true, address: v('slug'), isTest: demo, contactEmail: v('semail').trim(),
+            termsVersion: terms() ? terms().version : undefined,
           }).then(function (r) { merchant = r.merchant; paint(); return true; }, function (e) {
-            if (e.field && !FIELD[e.field] && ['adult', 'plan', 'sells', 'country', 'region'].indexOf(e.field) < 0) throw e;
+            if (e.field && !FIELD[e.field] && ['adult', 'terms', 'plan', 'sells', 'country', 'region'].indexOf(e.field) < 0) throw e;
             // A field from an earlier step: go back to it isn't possible from here, so say which one
             throw { message: e.message + (e.field === 'address' || e.field === 'displayName' || e.field === 'contactEmail' ? ' (Business step)' : e.field === 'registration' || e.field === 'tax' ? ' (Numbers step)' : '') };
           });
@@ -142,17 +155,40 @@
     ];
   }
 
+  // Deleting the account (the privacy policy's "Deleting your account"): one step in the same setup card, with what goes and
+  // what stays, and a tick before the button works. The account service deletes it (DELETE /v1/me); its database closes a store
+  // at once and Commerce removes it 30 days later (migrations/005_signup.sql). Giddy's points live on the points engine and
+  // stay: Blinko's own DELETE ACCOUNT removes those.
+  function deleteSteps() {
+    return [
+      { name: 'Delete', ey: 'Delete account', h: 'Delete your OFiD account?', p: 'This can\u2019t be undone.', last: 'Delete my account',
+        body: function () {
+          return ui.sum([['Sign-ins', 'Ended on every device'], ['Profile', v('name') ? 'Deleted now' : 'None saved'], ['Concierge', seller ? 'Deleted now' : 'Not set up'],
+            ['Store', merchant ? merchant.displayName + ': closes now, removed in 30 days' : 'None'],
+            ['Trip Sheet', 'Days saved to this account are deleted'], ['Giddy\u2019s points', 'Stay on your player. To remove them, delete in Blinko first']]) +
+            '<p class="note">Signing in again with this email starts a new, empty account. We keep only what the law asks, such as tax records of store sales.</p>' +
+            '<fieldset class="cq-choice" data-f="sure"><legend>Confirm</legend><label class="lean lean-left"><input type="checkbox" name="sure" value="yes" data-k="sure">I understand this deletes my account</label></fieldset>';
+        },
+        next: function () {
+          if (!v('sure', []).length) throw { field: 'sure', message: 'Tick the box to delete your account.' };
+          return A.accounts('DELETE', '/v1/me').then(function () { delete V.sure; return A.signOut(); }).then(function () { return true; },
+            function (e) { throw { message: (e && e.message) || 'Your account wasn\u2019t deleted. Try again in a moment.' }; });
+        } },
+    ];
+  }
+
   var FLOWS = {
     profile: { title: 'Your account', steps: profileSteps, done: function () { S.toast('Profile saved'); } },
     business: { title: 'Set up a store', steps: businessSteps, done: function () { S.toast(demo ? 'Test store set up' : 'Store set up'); } },
     concierge: { title: 'Sell with Concierge', steps: conciergeSteps, done: function () { root.location.assign('/pages/concierge-request'); } },
+    remove: { title: 'Delete account', steps: deleteSteps, done: function () { S.toast('Account deleted'); } },
   };
   function open(id) {
     if (!options) { S.toast('One moment…'); load().then(function () { if (options) open(id); else S.toast('Setup isn’t reachable right now. Try again in a moment.'); }); return; }
     var f = FLOWS[id];
     if (id === 'business' && merchant) { S.toast('Your store is set up. The store builder is coming soon.'); return; }
     var steps = f.steps();
-    if (!A.signedIn()) steps.unshift(SIGN_IN);
+    if (!A.signedIn()) { if (id === 'remove') return; steps.unshift(SIGN_IN); }
     S.open({ title: f.title, steps: steps, values: V, demo: demo, onDone: f.done });
   }
   page.ownerDocument.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('[data-go]'); if (g) { S.close(); root.setTimeout(function () { open(g.dataset.go); }, 320); } });
@@ -211,7 +247,8 @@
       ['Store', wait || (merchant ? merchant.displayName + (merchant.isTest ? ' (test)' : ' (opens soon)') : 'None yet')],
       ['Concierge', wait || (seller ? 'Ready to send items' : 'Not set up')]]) +
       '<div class="btn-row"><button class="btn" type="button" data-go="profile">Change player name</button></div>' +
-      '<div class="btn-row"><button class="btn" type="button" id="signupOut">Sign out</button><button class="btn" type="button" id="signupOutAll">Sign out everywhere</button></div>';
+      '<div class="btn-row"><button class="btn" type="button" id="signupOut">Sign out</button><button class="btn" type="button" id="signupOutAll">Sign out everywhere</button></div>' +
+      '<div class="btn-row"><button class="btn" type="button" id="signupDelete" data-go="remove">Delete account</button></div>';
     root.document.getElementById('signupOut').onclick = function () { A.signOut(); };   // onChange below clears the page
     root.document.getElementById('signupOutAll').onclick = function () {
       A.signOutAll().then(function (r) { S.toast('Signed out on ' + (r.sessions || 1) + (r.sessions === 1 ? ' device' : ' devices')); }, function () { S.toast('Signed out here. Try Sign out everywhere again when you\u2019re online.'); });
