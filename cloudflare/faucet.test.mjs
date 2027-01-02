@@ -27,7 +27,8 @@ globalThis.document ||= { createElement: () => ({ textContent: '' }), createText
 
 await ok('Google\'s box is compact where the normal one would be cut off, normal where it fits', async () => {
   assert.equal(R.captchaSize({ clientWidth: 270 }), 'compact');
-  assert.equal(R.captchaSize({ clientWidth: 319 }), 'compact');
+  assert.equal(R.captchaSize({ clientWidth: 303 }), 'compact');
+  assert.equal(R.captchaSize({ clientWidth: 304 }), 'normal', 'exactly room for it');
   assert.equal(R.captchaSize({ clientWidth: 360 }), 'normal');
   assert.equal(R.captchaSize(null), 'normal', 'no box measured: the normal size');
 });

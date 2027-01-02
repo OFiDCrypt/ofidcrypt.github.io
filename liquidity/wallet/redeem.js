@@ -137,7 +137,10 @@ export function loadRecaptcha() {
  *  as on a phone inside a card inside a panel; 'normal' otherwise. */
 export function captchaSize(box) {
   const w = box && typeof box.clientWidth === 'number' ? box.clientWidth : 0;
-  return w && w < 320 ? 'compact' : 'normal';   // 304 px plus the box's padding and border
+  if (!w) return 'normal';
+  const cs = typeof getComputedStyle === 'function' ? getComputedStyle(box) : null;
+  const pad = cs ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 0;
+  return w - pad < 304 ? 'compact' : 'normal';   // the room inside the box's padding
 }
 
 export function captchaTheme() {
