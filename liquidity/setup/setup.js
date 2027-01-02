@@ -70,12 +70,12 @@
     $('setupClose').addEventListener('click', function () { keep(); close(); });
     el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { keep(); close(); } });
     wireCode($('setupBody'));
-    if (coarse) { $('setupCardBody').addEventListener('focusin', keepInSight); $('setupCardBody').addEventListener('focusout', typed); }
+    if (coarse) { $('setupCardBody').addEventListener('focusin', keepInSight); $('setupCardBody').addEventListener('focusout', typed); holdFoot(); }
   }
   // While open on a phone, the card follows what's visible (the keyboard shrinks it), so nothing scrolls out at the top
   var vv = root.visualViewport;
   function fit() {
-    if (!el || el.hidden || !vv) return;
+    if (!el || el.hidden || !vv || el.classList.contains('is-typing')) return;
     el.style.setProperty('--setup-top', vv.offsetTop + 'px');
     el.style.setProperty('--setup-h', vv.height + 'px');
   }
@@ -84,26 +84,46 @@
   // wallet's sheets hold it, so a finger only scrolls the card's own content (core.js keeps iPhone's page from moving too)
   function lock(on) { if (root.LiquidityPageLock) root.LiquidityPageLock.set('setup-card', on); else doc.body.classList.toggle('is-locked', on); }
 
-  // A tapped field stays in sight just above the keyboard. Where the browser shrinks the visible area for the keyboard (fit()
-  // above), the card shrinks with it; where it doesn't say (inside some app frames), the usual keyboard height stands in.
-  var KEYBOARD_LINE = 0.58, GAP = 14;   // a phone keyboard with its suggestion bar covers about the lower 42% of the screen (iPhone, Jan 2); the gap left above it, px
-  function keepInSight(e) {
-    var f = e.target.closest && e.target.closest('.cq-field, .cq-choice'); if (!f) return;
-    var card = $('setupCardBody');
-    root.setTimeout(function () {
-      if (!el || el.hidden || !card.contains(doc.activeElement)) return;
-      // The line the keyboard starts at: the visible area's end where the browser reports it, otherwise the usual phone keyboard
-      // height from the screen's bottom. The field moves up only by what it takes to clear that line with a small gap, so what's
-      // above it stays in sight; a field already clear doesn't move at all (Madden, Jan 2: "The keyboard just shouldn't cover the field").
-      var toldUs = vv && vv.height < root.innerHeight - 120;
-      var line = Math.min(card.getBoundingClientRect().bottom, toldUs ? vv.offsetTop + vv.height : root.innerHeight * KEYBOARD_LINE);
-      var by = f.getBoundingClientRect().bottom + GAP - line;
-      if (by <= 0) return;
-      if (card.scrollHeight - card.clientHeight - card.scrollTop < by) card.classList.add('is-typing');   // room to move it, if the step is short
-      card.scrollTo({ top: card.scrollTop + by, behavior: still() ? 'auto' : 'smooth' });
-    }, 320);   // after the keyboard has come up
+  // While the keyboard is up, the card ends where the keyboard starts: its Back and Next row rides up and sits just above the
+  // keyboard, and drops back smoothly when it closes (Madden, Jan 2: "Do both"). Where the browser reports the keyboard, fit()
+  // above already does this from the visible area; where it doesn't say (inside some app frames), the usual keyboard height
+  // stands in (is-typing). Then a tapped field moves up only by what it takes to clear the card's end, with a small gap, and a
+  // field already clear doesn't move (Madden, Jan 2: "The keyboard just shouldn't cover the field").
+  var KEYBOARD_LINE = 0.58, GAP = 14;   // a phone keyboard with its suggestion bar covers about the lower 42% of the screen (iPhone, Jan 2); the gap above it, px
+  var told = function () { return vv && vv.height < root.innerHeight - 120; };
+  function typing(on) {
+    if (!el) return;
+    if (on && !told()) { el.classList.add('is-typing'); el.style.setProperty('--setup-top', '0px'); el.style.setProperty('--setup-h', Math.round(root.innerHeight * KEYBOARD_LINE) + 'px'); }
+    if (!on && el.classList.contains('is-typing')) { el.classList.remove('is-typing'); el.style.removeProperty('--setup-h'); fit(); }
   }
-  function typed(e) { if (!e.relatedTarget || !$('setupCardBody').contains(e.relatedTarget)) $('setupCardBody').classList.remove('is-typing'); }
+  function keepInSight(e) {
+    var f = e.target.closest && e.target.closest('.cq-field, .cq-choice'); if (!f || !e.target.matches('input, select, textarea')) return;
+    var card = $('setupCardBody');
+    root.setTimeout(function () {   // after the keyboard has come up
+      if (!el || el.hidden || !card.contains(doc.activeElement)) return;
+      typing(true);
+      root.setTimeout(function () {   // after the card has settled at its new height
+        var by = f.getBoundingClientRect().bottom + GAP - card.getBoundingClientRect().bottom;
+        if (by > 0) card.scrollTo({ top: card.scrollTop + by, behavior: still() ? 'auto' : 'smooth' });
+      }, still() ? 0 : 260);
+    }, 320);
+  }
+  // The keyboard goes: the card grows back, except while a finger is on Back or Next, so the button doesn't move under the tap
+  var pressing = false;
+  var typingEnds = function () { if (!pressing && !(el.contains(doc.activeElement) && doc.activeElement.matches('input, select, textarea'))) typing(false); };
+  function typed() { root.setTimeout(typingEnds, 60); }
+  function holdFoot() {
+    el.querySelector('.wbot').addEventListener('pointerdown', function () { pressing = true; });
+    doc.addEventListener('pointerup', function () { if (pressing) root.setTimeout(function () { pressing = false; typingEnds(); }, 80); });
+  }
+
+  // The keyboard's return key: Next while there's another field on the step, Go on the step's last field; pressing it does that
+  var typedIn = function () { return [].slice.call($('setupBody').querySelectorAll('input:not([type=radio]):not([type=checkbox]):not([data-code]), select')); };
+  function returnKeys() {
+    var fields = typedIn();
+    fields.forEach(function (f, i) { f.setAttribute('enterkeyhint', i < fields.length - 1 ? 'next' : 'go'); });
+    [].forEach.call($('setupBody').querySelectorAll('[data-code]'), function (b) { b.setAttribute('enterkeyhint', 'go'); });
+  }
   var coarse = root.matchMedia && root.matchMedia('(pointer: coarse)').matches;
 
   function open(f) {
@@ -117,7 +137,7 @@
   function close() {
     if (!el || el.hidden) return;
     el.classList.remove('on');
-    lock(false);
+    lock(false); typing(false);
     var f = flow;
     root.setTimeout(function () { el.hidden = true; unpeel(); if (f && f.onClose) f.onClose(); }, 300);
   }
@@ -136,7 +156,8 @@
     $('setupBody').innerHTML = (flow.demo ? '<div class="dev lean lean-left"><b>Test sign-up</b>Square sandbox and devnet only. Nothing goes live.</div>' : '') +
       (say ? '<p class="setup-say" role="alert">' + esc(say) + '</p>' : '') + st.body(V);
     var card = $('setupCardBody'); card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
-    card.classList.remove('is-typing'); card.scrollTop = 0;   // each step starts at its top, right under the step bar
+    card.scrollTop = 0;   // each step starts at its top, right under the step bar
+    returnKeys();
     $('setupBack').hidden = at === 0 || !!st.done || !!steps[at - 1].once;   // a step marked once (signing in) isn't gone back to
     $('setupNext').textContent = st.last || 'Next';
     var first = $('setupBody').querySelector('[data-code]') || $('setupBody').querySelector('input:not([type=radio]):not([type=checkbox]), select');
@@ -183,7 +204,12 @@
   // All six in carries on, as a phone's autofill expects; Enter in any other field does too
   function wireCode(body) {
     root.LiquidityCodeBoxes.wire(body, function () { next(); });
-    body.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('input') && !e.target.dataset.code) { e.preventDefault(); next(); } });
+    body.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || !e.target.matches('input, select') || e.target.dataset.code != null || e.target.type === 'radio' || e.target.type === 'checkbox') return;
+      e.preventDefault();
+      var fields = typedIn(), i = fields.indexOf(e.target);
+      if (i >= 0 && i < fields.length - 1) fields[i + 1].focus(); else next();
+    });
   }
 
   // ====================== THE PEEL ======================

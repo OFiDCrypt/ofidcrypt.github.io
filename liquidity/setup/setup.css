@@ -31,7 +31,8 @@
 /* On a phone the card fills the screen below the notch (safe area), and setup.js keeps it the size of what's visible while
    the keyboard is up (--setup-top, --setup-h from visualViewport), so the step bar never slides under the top of the screen */
 @media (max-width: 560px) {
-  .wel { padding: env(safe-area-inset-top) 0 0; align-items: stretch; top: var(--setup-top, 0); bottom: auto; height: var(--setup-h, 100%); }
+  .wel { padding: env(safe-area-inset-top) 0 0; align-items: stretch; top: var(--setup-top, 0); bottom: auto; height: var(--setup-h, 100%);
+    transition: opacity .3s ease, height .25s cubic-bezier(.2, .8, .2, 1); }   /* Back and Next ride up over the keyboard and drop back smoothly */
   .wel .wi { max-width: none; border-radius: 0; border: 0; }
 }
 .wtop { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 0; min-height: 58px; }
@@ -55,7 +56,6 @@
 
 .wcard { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 22px 8px; display: grid; gap: 14px; align-content: start; animation: setup-in .3s ease both; }
 .wcopy { padding: 6px 2px 0; }
-.wcard.is-typing { padding-bottom: 55vh; }   /* room to lift a tapped field above a keyboard the browser didn't report (setup.js keepInSight) */
 .we { margin: 0 0 8px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--mut); font-weight: 700; }
 .wcard h2 { margin: 0 0 8px; font-size: 31px; line-height: 1.08; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
 .wp { margin: 0; color: var(--mut); font-size: 16px; line-height: 1.45; max-width: 36ch; }
