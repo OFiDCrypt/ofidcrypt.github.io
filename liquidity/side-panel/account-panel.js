@@ -110,7 +110,8 @@ export function accountParts(ctx) {
       h("div", { class: "gp-card-who" }, [
         level,
         h("div", { class: "gp-card-name" }, [h("div", { class: "gp-card-line" }, [h("b", { text: p.name || "Guest" }), pen]),
-          h("span", { text: `${Number(p.points || 0).toLocaleString("en-US")} points${hasEmail() ? " \u00b7 Signed in with email" : ""}` })]),
+          h("span", { class: "gp-card-pts", text: `${Number(p.points || 0).toLocaleString("en-US")} points` }),
+          hasEmail() ? h("span", { text: "Signed in with email" }) : null]),
       ]),
       opener,
       rows,

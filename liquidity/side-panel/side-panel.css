@@ -105,7 +105,8 @@
 .gp-card-name { flex: 1; min-width: 0; display: grid; }
 .gp-card-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .gp-card-line b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gp-card-name span { color: var(--ink-soft); font-size: 13px; }
+.gp-card-name span { color: var(--ink-soft); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gp-card-name .gp-card-pts { color: var(--ink); font-size: 15px; font-weight: 700; }
 .gp-pen { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 2px solid var(--brand); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
 .gp-pen svg { width: 13px; height: 13px; }
 .gp-card-open { gap: 8px; margin-top: 12px; }
