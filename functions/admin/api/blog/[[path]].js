@@ -39,6 +39,7 @@ import { gh as siteRepo } from '../../../../cloudflare/functions-lib/github.js';
 // Reading, checking and saving post files is shared with the suggestions queue (functions/admin/api/suggestions).
 import { SLUG, listPosts, getPost, cleanPost, commitPost } from '../../../../cloudflare/functions-lib/blog-posts.js';
 import { heldDrafts, heldDraft, saveHeld, decideHeld, dropHeld } from '../../../../cloudflare/functions-lib/blog-drafts.js';
+import { withRole, needRole } from '../../../../cloudflare/functions-lib/admin-api.js';
 
 export { SLUG, cleanPost };
 
@@ -66,6 +67,8 @@ async function savePost(g, slug, body, request, env) {
     const d = await saveHeld(request, env, slug, post.meta, post.md, 'editor');
     return json({ sha: null, held: true, review: d.status, rev: rev(post), slug });
   }
+  const publishing = await needRole(request, env, 'blog.publish');   // everything below commits to the branch the site builds from
+  if (publishing) return publishing;
   const held = !body.sha ? await heldDraft(request, env, slug).catch(() => null) : null;
   const verb = !body.sha ? (off ? 'Blog: new draft' : 'Blog: new post') : off ? 'Blog: draft saved' : 'Blog: update';
   const r = await commitPost(g, slug, text, `${verb} "${post.meta.title}" (${slug})\n\nSaved in the blog editor at admin.giddys.ca.`, body.sha || null);
@@ -134,10 +137,25 @@ export async function guard(request, env) {
   return null;
 }
 
+/**
+ * What each editor request needs (roles: cloudflare/functions-lib/admin-api.js withRole). Saving a post needs blog.write here and
+ * blog.publish as well once it would commit to the repo (savePost); approving or sending back a held draft is a reviewer's call.
+ */
+export function permFor(method, parts) {
+  const [what] = parts;
+  if (method === 'GET' || method === 'HEAD') return 'blog.view';
+  if (what === 'drafts' && method === 'POST') return 'blog.publish';
+  return 'blog.write';
+}
+
 export async function onRequest({ request, env, params }) {
   const stop = await guard(request, env);
   if (stop) return stop;
   const parts = [].concat(params?.path || []).map(String);
+  return withRole(request, env, permFor(request.method, parts), () => route(request, env, parts));
+}
+
+async function route(request, env, parts) {
   const [what, slug] = parts;
   const method = request.method;
   try {

@@ -9,7 +9,7 @@
 //                          2. the cards go to cashlinks-data.json on the build branch and on cloudflare-domains, with no
 //                             links in them once the engine answers claims (RECAPTCHA_SECRET set on Railway).
 //                          Answers { claimsHere, saved: [branches], failed: [branches] }
-import { adminGate, engineCall, fail, json } from '../../../../cloudflare/functions-lib/admin-api.js';
+import { adminGate, engineCall, withRole, fail, json } from '../../../../cloudflare/functions-lib/admin-api.js';
 import { gh, readFile, writeFile } from '../../../../cloudflare/functions-lib/github.js';
 
 const FILE = 'cashlinks-data.json';
@@ -104,9 +104,11 @@ export async function onRequest({ request, env, params }) {
   if (request.method !== 'GET' && request.method !== 'POST') return fail(405, 'Use GET or POST.');
   const g = gh(env, 'giddys-cashlinks-admin');
   if (!g.token) return fail(503, 'Saving is not set up yet: the Pages project needs the BLOG_GITHUB_TOKEN secret.');
-  try {
-    return request.method === 'GET' ? await load(request, env, g) : await save(request, env, g);
-  } catch (e) {
-    return fail(502, String(e?.message || e));
-  }
+  return withRole(request, env, request.method === 'GET' ? 'cashlinks.view' : 'cashlinks.edit', async () => {
+    try {
+      return request.method === 'GET' ? await load(request, env, g) : await save(request, env, g);
+    } catch (e) {
+      return fail(502, String(e?.message || e));
+    }
+  });
 }

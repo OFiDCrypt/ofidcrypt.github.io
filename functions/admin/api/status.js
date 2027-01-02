@@ -5,7 +5,7 @@
 // { checkedAt, groups: [{ id, name, about, items: [{ name, state, detail, ms, link }] }], keys: [{ env, name, allows, how, set }] }.
 // state: up, slow, down, key (needs a key that isn't set yet) or info. Keys come from the Pages settings and never leave here.
 // About 30 outside requests a check, under the 50 a Pages function may make.
-import { adminGate, json, fail } from '../../../cloudflare/functions-lib/admin-api.js';
+import { adminGate, withRole, json, fail } from '../../../cloudflare/functions-lib/admin-api.js';
 import { GROUPS, KEYS, SLOW_MS, TIMEOUT_MS, RAILWAY_PROJECTS } from '../../../cloudflare/functions-lib/status-checks.js';
 
 const timed = async (fn) => { const t = Date.now(); try { return { ...(await fn()), ms: Date.now() - t }; } catch (e) { return { state: 'down', detail: e.name === 'TimeoutError' ? `no answer in ${TIMEOUT_MS / 1000} s` : 'could not be reached', ms: Date.now() - t }; } };
@@ -128,6 +128,10 @@ export async function onRequest({ request, env }) {
   const stop = await adminGate(request, env, 'X-Status-Page');
   if (stop) return stop;
   if (request.method !== 'GET') return fail(405, 'GET only');
+  return withRole(request, env, 'status.view', () => checkAll(env));
+}
+
+async function checkAll(env) {
   const groups = await Promise.all(GROUPS.map(async g => ({
     id: g.id, name: g.name, about: g.about,
     items: (await Promise.all(g.checks.map(async c => {

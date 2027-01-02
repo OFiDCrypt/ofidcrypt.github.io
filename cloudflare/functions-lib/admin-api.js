@@ -7,7 +7,13 @@
 // sign-in itself, which the engine checks again (PANEL_ACCESS_TEAM / PANEL_ACCESS_AUD on Railway), so no secret is shared.
 // serverCall() does the same for any such Railway server (the swap server's orders page uses it).
 //
-// Used by functions/admin/api/control, trivia, status and orders.
+// Staff roles (Jan 2, 2027): withRole() checks that the signed-in person's role covers an action this site does itself (blog
+// publishing, cash links, status) and adds the change, or the refusal, to the shared activity log in the account service. The
+// engine and the swap server check roles again for everything passed on to them. Pages settings (none secret):
+//   PANEL_OWNER_EMAILS  the owners (default ADMIN_EMAILS). Empty: every sign-in Access lets through is the owner, as before.
+//   ACCOUNTS_URL        the account service (https://accounts.ofidcrypt.com). Needed for staff and the activity log.
+//
+// Used by every functions/admin/api/ function.
 import { accessCheck, ADMIN_HOST } from '../../functions/_middleware.js';
 
 export const NO_STORE = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' };
@@ -20,6 +26,11 @@ export function accessToken(request) {
   if (h) return h.trim();
   const m = /(?:^|;\s*)CF_Authorization=([^;]+)/.exec(request.headers.get('Cookie') || '');
   return m ? m[1] : '';
+}
+
+/** The email inside this request's Access sign-in (adminGate has checked the sign-in itself), or ''. */
+export function signedInEmail(request) {
+  try { return String(JSON.parse(atob(accessToken(request).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || '').toLowerCase(); } catch { return ''; }
 }
 
 /**
@@ -42,7 +53,7 @@ export async function adminGate(request, env, pageHeader) {
 export async function serverCall(request, base, name, method, path, body, { timeoutMs = 15000, key = '' } = {}) {
   const res = await fetch(String(base).replace(/\/+$/, '') + path, {
     method,
-    headers: { 'Content-Type': 'application/json', 'X-Panel-Access': accessToken(request), ...(key ? { 'X-Panel-Key': key } : {}), 'X-Panel-User': 'admin' },
+    headers: { 'Content-Type': 'application/json', 'X-Panel-Access': accessToken(request), ...(key ? { 'X-Panel-Key': key } : {}), 'X-Panel-User': signedInEmail(request) || 'admin' },
     body,
     signal: AbortSignal.timeout(timeoutMs),
   }).catch(() => null);
@@ -62,4 +73,61 @@ export async function readBody(request, maxBytes) {
   const text = await request.text();
   if (text.length > maxBytes) return fail(413, 'Too large');
   try { return JSON.stringify(JSON.parse(text || '{}')); } catch { return fail(400, 'Not JSON'); }
+}
+
+// ====================== STAFF ROLES ======================
+// The same small client as the points engine's src/staffCheck.js and giddy-key-swaps' staffCheck.js: owners from the settings,
+// anyone else's role from the account service (kept a minute), and one line per change or refusal in its activity log.
+const STAFF_CACHE_MS = 60 * 1000, STAFF_CACHE_MAX = 200, STAFF_TIMEOUT_MS = 5000;
+const staffCache = new Map();
+
+/** { email, role, owner, can } for this request's sign-in, or { error: { status, message } }. */
+export async function whoIs(request, env) {
+  const owners = String(env.PANEL_OWNER_EMAILS || env.ADMIN_EMAILS || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+  const accounts = String(env.ACCOUNTS_URL || '').replace(/\/+$/, '');
+  const token = accessToken(request), email = signedInEmail(request);
+  if (!owners.length || (email && owners.includes(email))) return { email, role: 'owner', owner: true, can: [] };
+  if (!accounts) return { error: { status: 403, message: 'Only the owner can sign in here until staff roles are set up.' } };
+  const hit = staffCache.get(token);
+  if (hit && Date.now() - hit.at < STAFF_CACHE_MS) return hit.who;
+  const unavailable = { error: { status: 503, message: 'Roles could not be checked just now. Try again in a minute.' } };
+  const res = await fetch(`${accounts}/v1/staff/me?site=${encodeURIComponent(env.PANEL_SITE || 'giddys')}`, { headers: { 'X-Panel-Access': token }, signal: AbortSignal.timeout(STAFF_TIMEOUT_MS) }).catch(() => null);
+  if (!res) return unavailable;
+  if (res.status === 401 || res.status === 403) return { error: { status: 403, message: 'This sign-in is not on the team.' } };
+  const me = res.ok ? await res.json().catch(() => null) : null;
+  if (!me || typeof me.role !== 'string' || !Array.isArray(me.can)) return unavailable;
+  const who = { email: String(me.email || email), role: me.role, owner: me.owner === true, can: me.can };
+  if (staffCache.size >= STAFF_CACHE_MAX) staffCache.delete(staffCache.keys().next().value);
+  staffCache.set(token, { at: Date.now(), who });
+  return who;
+}
+
+/** Adds one line to the shared activity log; never throws. */
+async function recordActivity(request, env, perm, status, allowed) {
+  const accounts = String(env.ACCOUNTS_URL || '').replace(/\/+$/, '');
+  if (!accounts) return;
+  await fetch(`${accounts}/v1/staff/activity`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Panel-Access': accessToken(request) },
+    body: JSON.stringify({ site: env.PANEL_SITE || 'giddys', service: 'pages', perm, method: request.method, path: new URL(request.url).pathname.slice(0, 200), status, allowed }),
+    signal: AbortSignal.timeout(STAFF_TIMEOUT_MS),
+  }).catch(() => null);
+}
+
+/** null when the signed-in person's role covers perm, else the Response to send back (a refusal also goes to the activity log). */
+export async function needRole(request, env, perm) {
+  const who = await whoIs(request, env);
+  if (who.error) return fail(who.error.status, who.error.message);
+  if (who.owner || who.can.includes(perm)) return null;
+  await recordActivity(request, env, perm, 403, false);
+  return fail(403, 'Your role can\u2019t do that.');
+}
+
+/** Runs run() (which returns the Response) when the role covers perm, after adminGate; a change goes to the activity log. */
+export async function withRole(request, env, perm, run) {
+  const stop = await needRole(request, env, perm);
+  if (stop) return stop;
+  const res = await run();
+  if (request.method !== 'GET' && request.method !== 'HEAD') await recordActivity(request, env, perm, res.status, true);
+  return res;
 }
