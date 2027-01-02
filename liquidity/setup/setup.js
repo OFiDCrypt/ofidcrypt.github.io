@@ -7,7 +7,8 @@
      LiquiditySetup.close()
      LiquiditySetup.redraw()                               draws the open step again (a value changed from outside)
      LiquiditySetup.peel(wrap, onOpen)                     the Get started card's peel, then onOpen()
-     LiquiditySetup.toast(text)
+     LiquiditySetup.toast(text)                            a short message that rises from behind the card's Back and Next row, the
+                                                           shared nav pop (liquidity/nav-pop.js), as it rises from the lower nav elsewhere
      LiquiditySetup.ui                                     field(), choice(), select(), sum(), code(), esc(): the parts a step's body uses
 
    A step: { name, ey, h, p, body(values) -> html, next(values) -> true | false | a promise of either, last, done }.
@@ -19,6 +20,7 @@
   'use strict';
   if (root.LiquiditySetup) return;
   var doc = root.document;
+  var here = doc.currentScript && doc.currentScript.src;   // this file's address: the shared nav pop sits beside it (../nav-pop.js)
 
   // ====================== THE PARTS A STEP USES ======================
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -217,11 +219,20 @@
   }
 
   // ====================== THE LITTLE MESSAGE ======================
-  var toastEl = null, toastT = 0;
+  // The shared nav pop (liquidity/nav-pop.js), rising from behind the card's Back and Next row (Madden, Jan 2: "slide up from the
+  // intro screen line same style as if from lower nav"), so it never covers the fields or Next. Loaded the first time it's needed.
+  // With the card closed (a setup just finished, or a page message), it rises from the page's lower nav as everywhere else.
+  var pops = {};
+  function pop(where, box, from) {
+    if (!pops[where]) pops[where] = import(new root.URL('../nav-pop.js', here).href).then(function (m) { return m.createNavPop(box, { from: from }); }, function () { return null; });
+    return pops[where];
+  }
   function toast(text) {
-    if (!toastEl) { toastEl = doc.createElement('div'); toastEl.className = 'setup-toast'; toastEl.setAttribute('role', 'status'); doc.body.appendChild(toastEl); }
-    toastEl.textContent = text; toastEl.classList.add('on');
-    root.clearTimeout(toastT); toastT = root.setTimeout(function () { toastEl.classList.remove('on'); }, 2400);
+    if (!here) return;
+    var inCard = el && el.classList.contains('on'), box;
+    if (inCard && !pops.card) { box = doc.createElement('div'); box.setAttribute('role', 'status'); el.querySelector('.wi').insertBefore(box, el.querySelector('.wbot')); }
+    if (!inCard && !pops.page) { box = doc.createElement('div'); box.setAttribute('role', 'status'); doc.body.appendChild(box); }
+    pop(inCard ? 'card' : 'page', box, inCard ? el.querySelector('.wbot') : null).then(function (say) { if (say) say(text); });
   }
 
   root.LiquiditySetup = { open: open, close: close, redraw: function () { if (el && !el.hidden) { keep(); draw(); } }, skip: skip, peel: peel, toast: toast, ui: ui };

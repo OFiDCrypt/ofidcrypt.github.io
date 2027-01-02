@@ -5,6 +5,7 @@
    calculator's step bar (app-source/keypad.css .kcc-steps), in the OFiDCrypt brand pack's colours. Every slanted shape
    takes the one lean and corner from liquidity/lean.css; fields are the Concierge request page's (.cq-field).
    1. The card and its step bar   2. Plans and getting paid   3. Leaning containers   4. The peel tab   5. Messages
+   Needs liquidity/nav-pop.css too (the messages).
    Trip Sheet's names map to the brand pack: --acc = --brand, --accInk = #fff, --mut = --ink-muted.
    ================================================================ */
 :root { --acc: var(--brand); --accInk: #fff; --mut: var(--ink-muted); }
@@ -147,10 +148,11 @@
 @keyframes peel-back { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .peel:not(.is-peeling), .peel.is-back { transition: none; animation: none; } }
 
-/* ---- 5. The little message, and a field's own error ---- */
-.setup-toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 60; transform: translate(-50%, 20px); opacity: 0;
-  padding: 12px 18px; border-radius: 14px; background: var(--bar); border: 2px solid var(--line); font-weight: 700; transition: opacity .25s, transform .3s; pointer-events: none; }
-.setup-toast.on { opacity: 1; transform: translate(-50%, 0); }
+/* ---- 5. The little message: the shared nav pop (liquidity/nav-pop.css), rising from behind the card's Back and Next row
+   (setup.js toast) the way it rises from the lower nav elsewhere. The row sits over it, so it comes out from under the line. ---- */
+.wel .wi { position: relative; }
+.wel .wbot { position: relative; z-index: 1; background: var(--surface-strong); }
+.wel .wi > .nav-pop { position: absolute; z-index: 0; }
 
 /* ================================================================
    End of liquidity/setup/setup.css

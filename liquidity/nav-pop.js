@@ -4,6 +4,9 @@
 
      const say = createNavPop(el);   el: the page's message box (shop.html #toast, class "nav-pop", role="status")
      say('Golden Giddy added');      shows it; a new message while one shows takes its place and starts the wait again
+     createNavPop(el, { from: footEl })  rises from behind footEl instead (the setup card's Back and Next row, liquidity/setup/setup.js,
+                                     Madden Jan 2: "slide up ... same style as if from lower nav"). el then sits inside footEl's
+                                     positioned card, under footEl (setup.css), and --nav-pop-bottom is footEl's height.
 
    Where it rises (Madden, Dec 29):
      - From behind whatever sits on top of the lower nav: the shop's cart bar while it is up ([data-nav-stack].is-on), else the
@@ -28,7 +31,8 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms));
     whole message (makeRoom), even one that is away for a scroll right now and would otherwise come back up under the message. The spot is the same with or without Demo mode: on top of the cart bar, else on
     top of the lower nav, which is where demo-tab.js puts the Demo mode tab too. demo: the tab is up now, so it steps aside first.
     A tab that is away because the page is scrolling down stays away, and the message rises on its own. */
-async function spot() {
+async function spot(from) {
+    if (from) return { bottom: shown(from) ? from.offsetHeight : 0, demo: false, demoMode: false };   // a card's own footer: no Demo tab or cart bar there
     const demoMode = Boolean(document.documentElement.hasAttribute('data-demo-tab') && window.LiquidityDemoTab?.makeRoom);
     const demo = demoMode && Boolean(document.querySelector('.lq-demo-tab.on'));   // up now: it slides down before the message rises
     const bar = document.querySelector('[data-nav-stack].is-on');   // the shop's cart bar (shop.html)
@@ -37,7 +41,7 @@ async function spot() {
     return { bottom: shown(tabs) ? topOf(tabs) : 0, demo, demoMode };
 }
 
-export function createNavPop(el) {
+export function createNavPop(el, { from = null } = {}) {
     el.classList.add('nav-pop');
     el.innerHTML = '<i class="nav-pop-tick" aria-hidden="true"></i><span class="nav-pop-text"></span>';
     const text = el.querySelector('.nav-pop-text');
@@ -57,7 +61,7 @@ export function createNavPop(el) {
         await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
         if (mine !== turn) return;
         if (el.classList.contains('on')) {   // already up: same spot, new words; a different spot, sink first and rise there
-            const next = inDemoSpot ? null : await spot();
+            const next = inDemoSpot ? null : await spot(from);
             if (mine !== turn) return;
             if (inDemoSpot || el.style.getPropertyValue('--nav-pop-bottom') === `${next.bottom}px`) {
                 text.textContent = msg;
@@ -68,7 +72,7 @@ export function createNavPop(el) {
             await pause(SLIDE);
             if (mine !== turn) return;
         }
-        const where = await spot();
+        const where = await spot(from);
         if (mine !== turn) return;
         clearTimeout(giveBack); giveBack = 0;   // a new message before the Demo mode tab came back: it stays down for this one
         if (tabAway) inDemoSpot = true;
