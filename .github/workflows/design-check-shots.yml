@@ -4,7 +4,7 @@
 name: Design check pictures
 on:
   push:
-    branches: [design-check]
+    branches: [design-check-live]
   workflow_dispatch:
 permissions:
   contents: write
