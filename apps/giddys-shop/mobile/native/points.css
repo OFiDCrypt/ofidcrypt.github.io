@@ -3,7 +3,7 @@
    we maintaining a style across the sheets"). Shapes only: the colours stay the shop's own (brand pack, through the panel's
    --lq-* settings in points.html). The panel itself (liquidity/points/liquidity-panel.js and .css) is the engine's copy, unchanged;
    these rules sit on top of it, as Trip Sheet's points.css does. No section is added; the share card gets the heading it lacked.
-     Board buttons   two columns: this app | Giddy's, then All time | Week; rounded rectangles, 2 px outline, the picked one filled
+     Board buttons   the website Leaderboard's pills (Jan 2), unchanged here
      Rows            rounded rows; your own row outlined in the brand colour
      Show me         its own outlined card, the switch at the right
      Share my rank   heading and line, then a full-width outlined button */
@@ -17,15 +17,9 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4h8v5a4 4 0 0 1-8 0z'/%3E%3Cpath d='M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* Board and period buttons: a two-column grid. The panel lists them as this app, Giddy's, Week, All time; All time goes first. */
-#points .lq-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
-#points .lq-tab {
-  min-height: 46px; margin: 0; padding: 0 10px; border: 2px solid var(--line); border-radius: 14px; background: transparent;
-  color: var(--ink); font: 700 15px/1.1 var(--font); text-align: center;
-}
-#points .lq-tab.lq-right { order: 4; min-height: 40px; font-size: 14px; }   /* Week */
-#points .lq-tab:last-child { order: 3; min-height: 40px; font-size: 14px; }  /* All time */
-#points .lq-tab.lq-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+/* Board and period buttons: the website Leaderboard's own (liquidity-panel.css .lq-tabs/.lq-tab: small pills, the board on the
+   left, Week and All time on the right), not the app's earlier two-column blocks (Madden, Jan 2: "borrow the leaderboard style ...
+   closer to the web in filter and button style"). Nothing here changes them. */
 
 /* Rows: rounded, your own outlined */
 #points .lq-rows { display: grid; gap: 6px; }
@@ -54,7 +48,6 @@
 #points .lq-optin .lq-switch input:checked::after { transform: translateX(24px); background: #fff; }
 #points .lq-optin .lq-switch input:disabled { opacity: .5; cursor: default; }
 #points .lq-optin .lq-row { margin: 0; }
-#points .lq-optin .lq-input, #points .lq-optin .lq-btn { min-height: 46px; border: 2px solid var(--line); border-radius: 14px; }
 
 /* Share my rank: heading, line, then the button full width */
 #points .lq-share { display: grid; gap: 10px; padding: 16px; border: 2px solid var(--line); border-radius: 16px; }
@@ -63,3 +56,7 @@
 #points .lq-share > .lq-btn { order: 3; width: 100%; min-height: 52px; border: 2px solid var(--line); border-radius: 14px; font-size: 16px; }
 
 @media (prefers-reduced-motion: reduce) { #points .lq-optin .lq-switch input, #points .lq-optin .lq-switch input::after { transition: none; } }
+
+/* No Online/Offline chip by "Giddy's points", as on the website Leaderboard (Madden, Jan 2: "it's too many dots"; points status
+   shows in the health bar) */
+#points .lq-status { display: none; }

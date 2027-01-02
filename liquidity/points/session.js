@@ -7,7 +7,7 @@
    untouched; a page that has both passes the panel this session's store (session.storage) and its onChange (session.setMe).
 
      const s = LiquidityPointsSession.open({ engine, app, client, device, storage, checkAtStart });   // one per app on a page; storage may be a Promise
-     await s.ready;  s.me();  s.subscribe(fn);  s.refresh();  s.isLinked('blinko');
+     await s.ready;  s.me();  s.subscribe(fn);  s.refresh();  s.isLinked('blinko');  s.myApps();  s.unlinkApp(id);
      s.startPlayer();  s.signInWithAccount(token, confirm);  s.redeemCode(code);  s.forget();
      s.setBoards(on, name);  s.setName(name);  s.linkCode();  s.linkToken(app);
      s.unlinkWallet(address);  s.setAwardWallet(address | '');  s.shareCard(board, period);  s.deleteAccount();
@@ -231,6 +231,10 @@
         return request(method, path, body).then(function (b) { return { status: 200, body: b }; }, function (e) { return { status: e.status || 0, body: e.body || null }; });
       },
       linkToken: function (forApp) { return request('POST', '/v1/link/token', { for: forApp }); },
+      // Every way into this account, for the side panel's Link another app list (engine GET /v1/me/apps): { id, app, provider,
+      // signIn, canUnlink, current, device, place, lastUsedAt, linkedAt }. Unlinking one ends that app's key on this account.
+      myApps: function () { return request('GET', '/v1/me/apps').then(function (b) { return (b && b.apps) || []; }); },
+      unlinkApp: function (id) { return request('DELETE', '/v1/me/apps/' + encodeURIComponent(id)).then(function (b) { if (b && b.me) setMe(b.me); else api.refresh().catch(function () {}); return (b && b.apps) || null; }); },
       unlinkWallet: function (address) { return request('DELETE', '/v1/me/wallets/' + encodeURIComponent(address)).then(took); },
       setAwardWallet: function (address) {
         return (address ? request('PATCH', '/v1/me/award-wallet', { address: address }) : request('DELETE', '/v1/me/award-wallet'))

@@ -41,7 +41,7 @@
       device: platform === 'ios' ? 'iPhone app' : platform === 'android' ? 'Android app' : undefined,
       storage: session.storage,
       fetch: session.authFetch,   // the panel's sign-in waits for the session's, so an app open refreshes the saved account once (team 2's 6233b19)
-      sections: ['account', 'apps', 'boards', 'share'],
+      sections: ['account', 'boards', 'share'],   // Linked apps live at the bottom of the side panel's Link another app (Madden, Jan 2), as in Blinko
       onChange: (me) => { echo = true; session.setMe(me); echo = false; shown = who(); },
       onAccountDeleted: () => session.forget(),
       linkApps: [{

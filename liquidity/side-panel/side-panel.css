@@ -73,6 +73,12 @@
 .gp-links { display: grid; }
 .gp-links a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 2px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 16px; }
 .gp-links a:last-child { border-bottom: 0; }
+/* Link another app's list of linked apps: the same rows as the menu links above, the name over a small muted line */
+.gp-links .gp-app { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 2px; border-bottom: 1px solid var(--line); }
+.gp-links .gp-app:last-child { border-bottom: 0; }
+.gp-app > span:first-child { display: grid; min-width: 0; line-height: 1.3; }
+.gp-app small { color: var(--ink-muted); font-size: 12px; }
+.gp-app .gp-quiet { margin: 0; flex: none; }
 .gp-links a[aria-current="page"] { color: var(--brand-strong); font-weight: 700; }
 .gp-out { color: var(--ink-muted); font-size: 14px; }   /* the arrow on a link that leaves the app for the browser */
 /* Reading view: one post inside the panel, with a way back to the list */

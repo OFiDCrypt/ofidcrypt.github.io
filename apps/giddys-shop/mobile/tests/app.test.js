@@ -1290,3 +1290,12 @@ test('points session: the engine panel\'s reads through authFetch share too, eac
   await s.authFetch('https://points.test/v1/catalog', init);
   assert.strictEqual(n, 3, 'a change, then the read asks afresh');
 });
+
+test('linked apps: on the side panel\'s Link another app, not the Points tab; a sign-in row stays, as in Blinko (Jan 2)', () => {
+  const points = fs.readFileSync(path.join(MOBILE, 'native/points.js'), 'utf8');
+  assert.match(points, /sections: \['account', 'boards', 'share'\]/);
+  const side = fs.readFileSync(path.join(REPO, 'liquidity/side-panel/account-panel.js'), 'utf8');
+  assert.match(side, /session\.myApps\(\)/);
+  assert.match(side, /sign \|\| r\.canUnlink === false \? h\("span", \{ class: "gp-out", text: "Stays" \}\)/);
+  assert.doesNotMatch(fs.readFileSync(path.join(MOBILE, 'native/points.css'), 'utf8'), /#points \.lq-tab \{/);
+});
