@@ -879,7 +879,7 @@ test('the rarity table is the one source: every card has a row, the old names ar
   assert.deepEqual(c.rarityOrder, ['common', 'uncommon', 'rare', 'epic', 'legendary']);   // epic and legendary (build 111) are used only by the emote cards' looks-only page
   GB.CONFIG.card.kinds.forEach(k => assert.ok(c.rarities[k.rarity], `${k.id} has a rarity row`));
   assert.ok(GB.CONFIG.card.kinds.every(k => ['common', 'uncommon', 'rare'].includes(k.rarity)), 'chests still drop only the three original rarities');
-  assert.deepEqual(c.rarityOrder.map(r => c.rarity[r].pts), ['#d9dce6', '#82de96', '#78beff', '#c08cff', '#ffcd5a'], 'word colours (Madden, Dec 29)');
+  assert.deepEqual(c.rarityOrder.map(r => c.rarity[r].pts), ['#d9dce6', '#82de96', '#78beff', '#c08cff', '#ffcd5a'], 'word colours (Tokin, Dec 29)');
   assert.deepEqual(c.emotes.colors, Object.fromEntries(c.rarityOrder.map(r => [r, c.rarity[r].pts])), 'the emote tiles read the same colours');
   assert.equal(c.frame.uncommon.color, 0xc4dcf5);
   assert.equal(c.frame.rare.color, 0xf5c542);
@@ -935,7 +935,7 @@ test('a host that updates the game itself (updateCheck: false) and has no store 
   assert.equal(new GB.HostBridge({}, GB.levels.level1, GB.themes.default, null).updateAction, 'reload', 'the website reloads');
 });
 
-test('in the Android store app the arrows open the Google Play page (Madden, Jan 2: the version arrows never checked for updates in the app)', () => {
+test('in the Android store app the arrows open the Google Play page (Tokin, Jan 2: the version arrows never checked for updates in the app)', () => {
   const before = globalThis.BlinkoNative;
   globalThis.BlinkoNative = { platform: 'android' };
   try {

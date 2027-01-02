@@ -12,14 +12,14 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 
-ok(BRANDS.giddys.email === 'hello@giddys.ca' && BRANDS.ofidcrypt.email === 'me@ofidcrypt.com', 'emails per brand (Madden, Dec 23)');
+ok(BRANDS.giddys.email === 'hello@giddys.ca' && BRANDS.ofidcrypt.email === 'me@ofidcrypt.com', 'emails per brand (Tokin, Dec 23)');
 for (const [key, b] of Object.entries(BRANDS)) {
   ok(Object.keys(b.social).every((k) => ['x', 'facebook', 'linkedin'].includes(k)), `${key}: only X, Facebook and LinkedIn`);
   for (const v of Object.values(b.social)) if (v) ok(/^https:\/\/(www\.)?(x\.com|facebook\.com|linkedin\.com)\//.test(v.url), `${key}: ${v.url}`);
   const html = footerHtml(key);
   for (const [, href] of html.matchAll(/href="([^"]+)"/g)) ok(/^(https:\/\/|mailto:)/.test(href), `${key}: absolute link ${href}`);
-  // The Questions line opens the brand's contact form, not the mail app (Madden, Jan 1); no email link anywhere in the
-  // footer, the social row included (Madden, Dec 23: no email icon there).
+  // The Questions line opens the brand's contact form, not the mail app (Tokin, Jan 1); no email link anywhere in the
+  // footer, the social row included (Tokin, Dec 23: no email icon there).
   ok(html.includes(`Questions? <a href="${b.contact}"`), `${key}: contact form on the Questions line`);
   ok(!/mailto:/.test(html), `${key}: no email link in the footer`);
   ok(!/<h[1-6]\b/.test(html), `${key}: no headings in the footer (keeps the page's own headings first)`);
@@ -58,7 +58,7 @@ ok(read('pages/kinnected.html').includes('owned and operated by GFDevSoft'), 'Ki
 // Docs and blog builds use it.
 for (const f of ['learn/index.html', 'learn/tokens/bouncy-ball.html', 'blog/index.html', 'blog/readme-welcome.html']) ok(read(f).includes('data-brand="ofidcrypt"'), `${f}: shared footer`);
 // Every page with a site footer gets the shared one, so no page keeps an old hand-written footer
-// (Madden, Dec 24: "Some pages still have old footer"). Covered: PAGES above, the document viewers, the docs and
+// (Tokin, Dec 24: "Some pages still have old footer"). Covered: PAGES above, the document viewers, the docs and
 // blog builds (learn/, blog/), and retired pages that functions/_middleware.js only ever redirects (OLD_PAGES).
 // The Blinko user guides (apps/giddys-blinko/docs/) are printable documents with a one-line credit, not site pages.
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'admin', 'mobile']);

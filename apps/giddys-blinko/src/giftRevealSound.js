@@ -1,5 +1,5 @@
 /**
- * Sound for the gifted card reveal (src/giftReveal.js). Madden, Dec 26: "Add the sounds", then a voice clip "over top".
+ * Sound for the gifted card reveal (src/giftReveal.js). Tokin, Dec 26: "Add the sounds", then a voice clip "over top".
  *
  * Every effect is one Blinko already makes in code (src/view/sound.js), timed to the reveal's PLAN:
  *   spotlights switching on   latch           the glow and beams    streakStart (the streak whoosh)
@@ -11,7 +11,7 @@
  *
  * Everything follows the game's Sound effects switch and volume (GB.Sound). Phones keep sound locked until the player has tapped once (an
  * iPhone always does), so when the sound is still locked the reveal waits behind a "Tap to open" button, and that tap unlocks it
- * (src/giftReveal.js needsTap; Madden, Dec 29: on his iPhone the reveal played without sound). An iPhone's silent switch still mutes it.
+ * (src/giftReveal.js needsTap; Tokin, Dec 29: on his iPhone the reveal played without sound). An iPhone's silent switch still mutes it.
  *
  *   GB.GiftRevealSound.cues(plan, { rarity, isNew, reduced }) -> [{ at, name, play(sound) }]   the timed effects (the recording uses these too)
  *   GB.GiftRevealSound.voiceAt(plan)                           -> ms after the start that the voice clip begins
@@ -22,7 +22,7 @@
   'use strict';
 
   // Where "positive!" starts in the clip, in ms (found from the clip's loudness: it is the burst after the pause that follows "the result is").
-  const VOICE = Object.freeze({ word: 6350, duck: 0.3 });   // duck: the effects at 30% while he speaks (a deep trailer-style announcer, Madden Dec 26)
+  const VOICE = Object.freeze({ word: 6350, duck: 0.3 });   // duck: the effects at 30% while he speaks (a deep trailer-style announcer, Tokin Dec 26)
 
   // The fanfare is Blinko's card fanfare; it knows common, uncommon and rare, so the higher rarities use the rare one.
   const flareRarity = r => (r === 'common' || r === 'uncommon' ? r : 'rare');

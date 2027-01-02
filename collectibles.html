@@ -81,7 +81,7 @@
     .pd div { flex: 1; padding: 6px 10px; border-radius: 10px; background: var(--glass); border: 1px solid var(--line); }
     .pd dt { font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
     .pd dd { margin: 0; font-weight: 700; color: var(--tone); }
-    /* Originals (Madden, Dec 25): the rarest cards, made one at a time or in tiny numbered runs, with their own gold back. */
+    /* Originals (Tokin, Dec 25): the rarest cards, made one at a time or in tiny numbered runs, with their own gold back. */
     .originals { border-radius: 26px; border: 1px solid rgba(245, 197, 66, 0.45); padding: 26px 18px; overflow: hidden; position: relative;
       background: radial-gradient(120% 90% at 0% 0%, rgba(245, 197, 66, 0.28), transparent 60%), radial-gradient(90% 80% at 100% 100%, rgba(255, 226, 140, 0.16), transparent 60%), var(--surface); }
     .originals-grid { display: grid; gap: 24px; align-items: center; grid-template-columns: minmax(0, 1fr); }
@@ -115,7 +115,7 @@
     @keyframes og-sheen { 0%, 35% { transform: translateX(-120%); } 75%, 100% { transform: translateX(120%); } }
     @media (prefers-reduced-motion: reduce) { .og-sheen::after { animation: none; display: none; } }
 
-    /* Golden Giddy test copies (Madden, Dec 25): help for the numbered test copies, opened from the ? on Golden Giddy in Blinko
+    /* Golden Giddy test copies (Tokin, Dec 25): help for the numbered test copies, opened from the ? on Golden Giddy in Blinko
        (collectibles?copy=<mint>&n=<copy number>&of=<copies>#test-pilot). The status box reads that copy from Solana's test network. */
     .pilot { margin-top: 30px; border-radius: 20px; border: 1px solid rgba(245, 197, 66, 0.35); background: rgba(10, 6, 20, 0.4); }
     .pilot > summary { cursor: pointer; list-style: none; padding: 18px 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; }
@@ -139,7 +139,7 @@
     .pilot ul { list-style: disc; }
     .pilot .note { margin-top: 10px; font-size: 14px; }
     .pilot a { color: #ffd23a; }
-    /* Which network a copy is on (Madden, Dec 25: "categorize them now as 1.0 and Testnet"): solid gold 1.0 for the real one, an outlined Testnet for a test copy. */
+    /* Which network a copy is on (Tokin, Dec 25: "categorize them now as 1.0 and Testnet"): solid gold 1.0 for the real one, an outlined Testnet for a test copy. */
     .net { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
     .net-real { background: #ffd23a; color: #1a1206; }
     .net-test { border: 1px solid rgba(207, 196, 240, 0.6); color: var(--ink-soft); }

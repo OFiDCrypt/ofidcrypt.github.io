@@ -1,6 +1,6 @@
 /* Giddy's Daily Wheel page (wheel.html): the website's host for the shared wheel (liquidity/wheel/wheel-play.js). This file only
    wires the page: the points engine calls through liquidity/points/site-session.js, the sign-in card, the "How it works" steps,
-   the reset time and the odds in small print (Madden, Dec 28), which print from what the engine sends so they always match.
+   the reset time and the odds in small print (Tokin, Dec 28), which print from what the engine sends so they always match.
    Guests get one practice spin, then the sign-in card. Remove the wheel by taking out wheel.html and liquidity/wheel/. */
 (function (root) {
   'use strict';

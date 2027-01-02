@@ -1,6 +1,6 @@
-/* cabin-link shared/scan.js · sha256:da5e78c32b96baf8962392fa2cb2f25b4cc378fd3dfdabc2133a00613ab7269c · copied by cabin-link tools/sync.js: edit the shared file, then copy again */
+/* cabin-link shared/scan.js · sha256:e92019bd697c16d2b3b58a6183c2f9504051a535911359d23c1d4ec3cb26416e · copied by cabin-link tools/sync.js: edit the shared file, then copy again */
 /* ===== CABIN LINK SHARED: scan (cabin-link shared/scan.js; team 2 owns it from Dec 30 2026). =====
-   Reads a QR code with the phone's camera, for codes made by qr.js (Blinko card swaps, Cabin Link pairing). Madden, Dec 31: "Build the
+   Reads a QR code with the phone's camera, for codes made by qr.js (Blinko card swaps, Cabin Link pairing). Tokin, Dec 31: "Build the
    camera scan", so one phone scans the other's swap code instead of copying and pasting it (the Play app had no camera permission).
 
    Two readers, picked once per phone:

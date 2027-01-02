@@ -179,7 +179,7 @@ function readPage(path) {
 // Contact address in each page's footer line: a page's own "contact:" front matter, else its nav group's
 // "contact" (Giddy's pages use hello@giddys.ca), else the OFiDCrypt address.
 const DEFAULT_CONTACT = 'me@ofidcrypt.com';
-// The page's contact form for its address (Madden, Jan 1: web forms instead of links that open the mail app): Giddy's
+// The page's contact form for its address (Tokin, Jan 1: web forms instead of links that open the mail app): Giddy's
 // pages go to the Say hello form on the Giddy's home, the rest to the OFiDCrypt Contact page.
 const contactPage = (email) => (/@giddys\.ca$/i.test(email) ? 'https://giddys.ca/#contact' : 'https://www.ofidcrypt.com/pages/contact');
 const order = nav.groups.flatMap((g) => g.pages.map((p) => ({ ...p, group: g.title, contact: g.contact })));
@@ -188,7 +188,7 @@ const order = nav.groups.flatMap((g) => g.pages.map((p) => ({ ...p, group: g.tit
 const mainSites = () => ['<p class="side-group">Main sites</p>', '<a href="https://www.ofidcrypt.com/">OFiDCrypt home</a>', '<a href="https://giddys.ca/">Giddy\'s home</a>', '<a href="https://blog.ofidcrypt.com/">OFiDCrypt Blog</a>'];
 
 // The docs pages for the sidebar and the phone menu, grouped as in nav.json, one line each.
-// Each group folds under its title, so the phone menu and the left bar fit without scrolling (Madden, Jan 1, 2027). The group
+// Each group folds under its title, so the phone menu and the left bar fit without scrolling (Tokin, Jan 1, 2027). The group
 // holding the page being read is open; on the docs home, the first group is.
 function sidebar(current, prefix) {
   const mine = nav.groups.findIndex((g) => g.pages.some((p) => p.path === current));

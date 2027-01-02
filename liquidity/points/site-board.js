@@ -7,8 +7,8 @@
    The header and menu picture (liquidity/core.js, section 5) shows the signed-in name. Sign out forgets this browser's key.
    Signed in or not is the one website answer (liquidity/points/site-session.js, Dec 30), so the bell, the wheel offer and any
    later page feature agree with this page; a sign-in or sign-out here is told to them (tell()). Signed in, a clock button
-   beside the name opens the points history (liquidity/points/points-history.js; Madden, Dec 30).
-   Signed in, a Notifications card under it holds the daily spin reminder switch (liquidity/wheel/daily-remind.js; Madden, Dec 31:
+   beside the name opens the points history (liquidity/points/points-history.js; Tokin, Dec 30).
+   Signed in, a Notifications card under it holds the daily spin reminder switch (liquidity/wheel/daily-remind.js; Tokin, Dec 31:
    "a way to reset that in the shop account/leaderboards panel section"), the same switch as Settings in the Giddy's Shop app. */
 (function (root) {
   'use strict';
@@ -31,7 +31,7 @@
   var signedIn = function () { return (S() ? S().signedIn() : store.get(FLAG) === '1') || hasAccount(me); };
   var tell = function () { if (S()) S().notify(); };   // the rest of the page (bell, wheel offer, header picture) hears the change
 
-  // Points history (Madden, Dec 30: "move the points history to leaderboard/account"): the clock button beside "Signed in as"
+  // Points history (Tokin, Dec 30: "move the points history to leaderboard/account"): the clock button beside "Signed in as"
   // opens liquidity/points/points-history.js, read through the shared session's calls. Loaded on the first tap only.
   var history = null;
   function openHistory() {
@@ -61,8 +61,8 @@
       device: 'Website',
       title: 'Your points',
       sections: ['account', 'boards', 'apps', 'share'],
-      // short: once Blinko is on this account the panel greys this button out as "Blinko linked" (Madden, Dec 27)
-      // codeText: the code from another app reads "Link an app" (Madden, Jan 2: the longer default wrapped), as in the Giddy's Shop app
+      // short: once Blinko is on this account the panel greys this button out as "Blinko linked" (Tokin, Dec 27)
+      // codeText: the code from another app reads "Link an app" (Tokin, Jan 2: the longer default wrapped), as in the Giddy's Shop app
       linkApps: [{ app: 'blinko', name: 'Giddy\u2019s Blinko', short: 'Blinko', codeText: 'Link an app', open: function (token) { root.location.href = 'https://blinko.giddys.ca/#link=' + encodeURIComponent(token); } }],
       onChange: function (m) { me = m; showChip(); draw(); tell(); },
       onAccountDeleted: function () { store.remove(FLAG); me = null; if (history) history.reset(); showChip(); draw(); tell(); },
@@ -80,7 +80,7 @@
     (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? doc.createTextNode(c) : c); });
     return n;
   }
-  // The picture under the sign-in message (Madden, Dec 27: his own art of Giddy on the moon). It fades in once loaded, never pops in.
+  // The picture under the sign-in message (Tokin, Dec 27: his own art of Giddy on the moon). It fades in once loaded, never pops in.
   function signInArt() {
     return el('figure', { class: 'lb-signin-art' }, [
       el('img', { src: '/brands/ofidcrypt/media/giddy-on-the-moon.webp', alt: 'Giddy on the moon', width: '1080', height: '720', decoding: 'async', onload: function (e) { e.target.classList.add('is-in'); } }),
@@ -91,7 +91,7 @@
     var kids;
     if (signedIn()) {
       var p = me && me.profile;
-      // Green dot, then "Signed in as <name>"; Sign out, then the points history clock at the right (Madden, Dec 30)
+      // Green dot, then "Signed in as <name>"; Sign out, then the points history clock at the right (Tokin, Dec 30)
       kids = [el('div', { class: 'lq-card lq-row lq-between lb-signed' }, [
         el('span', null, [el('span', { class: 'lq-status lq-online lb-signed-dot', 'aria-hidden': 'true' }, [el('span', { class: 'lq-dot' })]),
           'Signed in', p && !p.guest ? ' as ' : '', p && !p.guest ? el('b', { text: p.name }) : null]),

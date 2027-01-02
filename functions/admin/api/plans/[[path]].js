@@ -1,4 +1,4 @@
-// The store plans page's server side: admin.ofidcrypt.com/admin/api/plans for admin.ofidcrypt.com/plans (Madden, Jan 2, 2027: "lay
+// The store plans page's server side: admin.ofidcrypt.com/admin/api/plans for admin.ofidcrypt.com/plans (Tokin, Jan 2, 2027: "lay
 // that out and keep it for testers only for now so I can see and amend as needed"). The plans live in OFiDCrypt Commerce
 // (points-engine repo, account-service/src/commerce/plans.js); this function only lets these two requests through, after the shared
 // sign-in, host and change checks (cloudflare/functions-lib/admin-api.js), with the Access sign-in passed on. Commerce checks the

@@ -9,7 +9,7 @@
 // Only pages move. Pictures, styles, scripts and data files (anything with a file extension other than .html)
 // stay shared, so brands/, liquidity/, assets/ and the rest work on every domain.
 //
-// Madden, 25 Dec 2026: Giddy's pages should only be found under Giddy's domains and OFiDCrypt pages only under
+// Tokin, 25 Dec 2026: Giddy's pages should only be found under Giddy's domains and OFiDCrypt pages only under
 // OFiDCrypt's, so each brand has clean records in Google.
 //
 // Paths here are the site's own file paths, written without .html or a closing slash, in lower case
@@ -31,7 +31,7 @@ export const HOMES = [
   { path: '/redeem', home: 'https://giddys.ca/redeem' },
   { path: '/cashlinks', home: 'https://giddys.ca/cashlinks' },
   { path: '/blinko', home: 'https://giddys.ca/blinko' },                 // Blinko landing page (blinko.html, team 1)
-  { path: '/wheel', home: 'https://giddys.ca/wheel' },                   // Daily Wheel (wheel.html, team 1; added by team 1 on Madden's "Add the line", Dec 28)
+  { path: '/wheel', home: 'https://giddys.ca/wheel' },                   // Daily Wheel (wheel.html, team 1; added by team 1 on Tokin's "Add the line", Dec 28)
   { path: '/shop', home: 'https://shop.giddys.ca/' },                    // Giddy's Shop (shop.html, team 1)
   // The game itself. It stays playable where it is: Trip Sheet frames www.ofidcrypt.com/apps/giddys-blinko/,
   // and a game's saves belong to the address it was played on, so moving players would lose them.
@@ -46,7 +46,7 @@ export const HOMES = [
 // Pages left exactly as they are on every domain: no move, and their tags stay as they were before this table.
 export const KEEP = [
   '/callback',       // sign-in return page: a sign-in comes back to the domain it started on
-  '/wallet',         // waits on Madden to pick the wallet's home (wallet.giddys.ca or www.ofidcrypt.com)
+  '/wallet',         // waits on Tokin to pick the wallet's home (wallet.giddys.ca or www.ofidcrypt.com)
   '/pay',            // pay by phone's phone page: opened at wallet.giddys.ca/pay from a checkout's QR code, where the sign-in wallet works
   '/game/original',  // hidden page, noindex in its own file (left as it is, 25 Dec)
   '/404',            // the not-found page, noindex in its own file

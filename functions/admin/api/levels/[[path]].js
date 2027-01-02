@@ -1,4 +1,4 @@
-// The Builder levels page's server side: admin.giddys.ca/admin/api/levels/... (Madden, Dec 29: "The blinko builder needs an option to
+// The Builder levels page's server side: admin.giddys.ca/admin/api/levels/... (Tokin, Dec 29: "The blinko builder needs an option to
 // submit level to admin for review"). The page is admin/levels.html.
 //
 // Players send levels from Blinko's world builder (blinko.giddys.ca/builder/, js/submit.js) to the points engine (POST /v1/levels/submissions,

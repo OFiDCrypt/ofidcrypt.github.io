@@ -5,7 +5,7 @@
 
    1. Chrome on Android (and other browsers with the VirtualKeyboard API): left alone, Chrome shrinks the part of the page
       that can be seen and then scrolls it to bring the text box into view, so the panel was chasing two moves at once and
-      ended up behind the keyboard or floating above it (Madden, Dec 25). While the pin runs it asks the browser to lay the
+      ended up behind the keyboard or floating above it (Tokin, Dec 25). While the pin runs it asks the browser to lay the
       keyboard over the page without moving anything (navigator.virtualKeyboard.overlaysContent) and reads the keyboard's
       own size from the browser (boundingRect, the geometrychange event). One number, nothing scrolls. Set back on stop().
    2. Everything else, the iPhone included: window.visualViewport, the part of the page that can still be seen. It ends

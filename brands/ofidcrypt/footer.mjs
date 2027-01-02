@@ -5,12 +5,12 @@
 // if a page is out of date). The docs (learn/src/build.mjs) and the blog (blog/src/render.mjs) call footerHtml()
 // when they build. Styles: .site-footer in liquidity/core.css.
 //
-// Social accounts: Madden's list (Dec 23): X, Facebook and LinkedIn only, one account per brand
-// (LinkedIn company/OFiDCrypt confirmed by Madden, 09:42 UTC Dec 23; Giddy's is company/giddys, Madden's correction 22:22 UTC Dec 23).
+// Social accounts: Tokin's list (Dec 23): X, Facebook and LinkedIn only, one account per brand
+// (LinkedIn company/OFiDCrypt confirmed by Tokin, 09:42 UTC Dec 23; Giddy's is company/giddys, Tokin's correction 22:22 UTC Dec 23).
 // An account left as null is not shown.
-// No email icon in the social row (Madden, 19:06 UTC Dec 23: it doesn't suit the social buttons).
+// No email icon in the social row (Tokin, 19:06 UTC Dec 23: it doesn't suit the social buttons).
 // The Questions line at the bottom links to each brand's contact form (contact below), not to an email that opens the
-// mail app (Madden, Jan 1: "change that to a web form instead of just an email opening up"). The form's page still
+// mail app (Tokin, Jan 1: "change that to a web form instead of just an email opening up"). The form's page still
 // shows the address if the form can't send.
 
 export const BRANDS = {
@@ -45,7 +45,7 @@ export const BRANDS = {
       facebook: { url: 'https://www.facebook.com/OFiDCrypt', label: 'Facebook OFiDCrypt' },
       linkedin: { url: 'https://www.linkedin.com/company/OFiDCrypt', label: 'LinkedIn OFiDCrypt' },
     },
-    // Same three-column shape as Giddy's (Madden, Dec 29: "see if wallet is available for OFiDCrypt as well as Giddy's"):
+    // Same three-column shape as Giddy's (Tokin, Dec 29: "see if wallet is available for OFiDCrypt as well as Giddy's"):
     // the brand's own pages, then Help (Wallet and Privacy sit in Help on both footers), then the other brand.
     // Commerce and Patrons stores: the Patrons Network (pages/commerce.html) and its store directory
     // (promote/client-directory.html); store links go in the directory as Patrons join, not here.
@@ -90,13 +90,14 @@ export const PAGES = {
   'pages/plans.html': 'ofidcrypt',
   'pages/merchant-services.html': 'ofidcrypt',
   'pages/contact.html': 'ofidcrypt',
+  'pages/get-sol.html': 'ofidcrypt',   // Getting SOL and USDC in Canada (wallet help, the ? beside SOL and USDC)
   'kincommunity.html': 'ofidcrypt',
   'promote/client-directory.html': 'ofidcrypt',
   'docs/privacy-policy.html': 'ofidcrypt',
   '404.html': ['ofidcrypt', 'giddys'],
-  // Team 1's page: footer only, on Madden's word (Dec 23, 19:10 UTC); its wallet code untouched.
+  // Team 1's page: footer only, on Tokin's word (Dec 23, 19:10 UTC); its wallet code untouched.
   'wallet.html': 'giddys',
-  // Team 1's page: footer only, on Madden's word (Dec 24, 20:32 UTC: "Some pages still have old footer"); the shop
+  // Team 1's page: footer only, on Tokin's word (Dec 24, 20:32 UTC: "Some pages still have old footer"); the shop
   // body, cart, tab bar and scripts untouched.
   'shop.html': 'giddys',
   // blinko.giddys.ca/delete-account (Google Play's deletion link).

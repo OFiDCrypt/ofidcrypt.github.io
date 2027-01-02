@@ -1,6 +1,6 @@
 // ================================================================
 // cloudflare/store-seo.mjs
-// Search data for a store's page, from OFiDCrypt Commerce (Madden, Jan 2, 2027: "handle SEO and thumbnails and stuff for
+// Search data for a store's page, from OFiDCrypt Commerce (Tokin, Jan 2, 2027: "handle SEO and thumbnails and stuff for
 // people stores"). A domain line in functions/_middleware.js with `store: '<store id>'` gets, on its front page:
 //   - the store's own title, description, site name and share picture, only where the store set them in Commerce
 //     (otherwise the page keeps the words written in its file),

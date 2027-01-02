@@ -1,6 +1,6 @@
 'use strict';
 /**
- * An Original dropped in play (Madden, Dec 25): the engine's ticket says a round drops Golden Giddy; it falls out of a chest like a card,
+ * An Original dropped in play (Tokin, Dec 25): the engine's ticket says a round drops Golden Giddy; it falls out of a chest like a card,
  * she catches it like a rare card, and the engine hears whether it was caught. The simulation itself never changes.
  */
 const test = require('node:test');
@@ -47,7 +47,7 @@ test('the ticket\'s Original drops out of a chest that opens, she catches it lik
   assert.equal(d.caught, true);
   const caught = seen.find(e => e.type === 'card_collected');
   assert.equal(caught.data.card, 'golden-giddy');
-  assert.equal(caught.entity.kind.rarity, 'legendary', 'caught the way a card of its rarity is (Golden Giddy is Legendary, Madden Dec 29)');
+  assert.equal(caught.entity.kind.rarity, 'legendary', 'caught the way a card of its rarity is (Golden Giddy is Legendary, Tokin Dec 29)');
   assert.deepEqual(d.caughtIds(), ['golden-giddy'], 'on the end screens with the round\'s cards');
   assert.deepEqual(d.report(), { card: 'golden-giddy', caught: true });
   Math.random = rnd;

@@ -1,5 +1,5 @@
 /**
- * CARD SWAPS, step 1 of 3: online (Madden, Dec 29: "I want to do all 3 for optimal offline experience"). Two players swap one card copy for
+ * CARD SWAPS, step 1 of 3: online (Tokin, Dec 29: "I want to do all 3 for optimal offline experience"). Two players swap one card copy for
  * one card copy, in person, through the points engine (its src/cardSwaps.js). Only for players with the game feature `card-swaps` on
  * (admin.giddys.ca, Testing > Game tests; testers by default), and only for cards the account holds (not cards kept on this phone alone).
  *
@@ -12,7 +12,7 @@
  *
  * Steps 2 (offline agreements signed on each phone) and 3 (the shared cabin-link relay) add new ways to carry the same terms and yeses; the
  * windows here stay the same. Copy numbers are shown in these windows as words, never on the card's face (they live under the peel strip:
- * "NFTs are always under sticker", Madden, Dec 29).
+ * "NFTs are always under sticker", Tokin, Dec 29).
  *
  *   GB.CardSwaps.create({ request, ui, refreshMe, features, altPicked, wait, offline }) -> { start({ card, name }), available(), readCopies(), cachedCopies() }
  *     offline: GB.OfflineSwaps instance (step 2): used when the phone has no signal

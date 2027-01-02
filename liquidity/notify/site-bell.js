@@ -1,4 +1,4 @@
-/* The bell on the website (Madden, Dec 30: "Bell on the website"), for visitors signed in with an email; the same bell and list
+/* The bell on the website (Tokin, Dec 30: "Bell on the website"), for visitors signed in with an email; the same bell and list
    as the Giddy's Shop app (liquidity/notify/notices.js). First notice: the Daily Wheel. Ready: counted on the bell, with Spin now
    (giddys.ca/wheel). Done: the time to the next spin (the shared countdown badge, liquidity/wheel/wheel-badge.js; the engine's
    midnight Pacific reset). It never opens anything by itself. liquidity/core.js loads this file only for a signed-in browser.
@@ -17,7 +17,7 @@
     });
   };
   // The button, before the menu button, in the menu button's look (notices.css .bell-icon). It goes in only once notices.css has
-  // loaded, so a refresh never shows a bare grey button with the word "Alerts" first (Madden, Jan 2, 2027: the bell flashed).
+  // loaded, so a refresh never shows a bare grey button with the word "Alerts" first (Tokin, Jan 2, 2027: the bell flashed).
   var addButton = function () {
     if (tools.querySelector('[data-tool="bell"]')) return;
     var b = doc.createElement('button');

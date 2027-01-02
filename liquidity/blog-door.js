@@ -1,4 +1,4 @@
-/* Giddy's door to the blog (Madden, Jan 1, 2027): blog.giddys.ca serves the same blog as blog.ofidcrypt.com
+/* Giddy's door to the blog (Tokin, Jan 1, 2027): blog.giddys.ca serves the same blog as blog.ofidcrypt.com
    (functions/_middleware.js SITES, door: true). This file only says that the page opened there, and keeps the reader's pick
    there (Giddy's the first time, then All, Giddy's or OFiDCrypt as they last chose, on this device). liquidity/blog-brands.js does
    the rest from window.LiquidityBlogDoor: the Giddy's header and title, the list on Giddy's posts, the lower bar on Giddy's;

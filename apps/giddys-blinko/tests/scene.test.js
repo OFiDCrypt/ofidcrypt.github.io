@@ -306,19 +306,19 @@ test('HUD: the target numbers are green when the round moved in the player\'s fa
   assert.ok(h.timer.x > GB.CONFIG.width / 2, 'timer is on the right');
 });
 
-test('card swaps: an open collection shows the swapped card as soon as the account refresh comes in (Madden, Jan 2)', () => {
+test('card swaps: an open collection shows the swapped card as soon as the account refresh comes in (Tokin, Jan 2)', () => {
   const { scene, bridge } = setup({ storage: { best: 0, getBestTime() { return this.best; }, setBestTime(v) { this.best = v; }, getCards: () => ({}) } });
-  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 2 } });
+  bridge.setProfile({ id: 'p_1', name: 'Tokin', cards: { laine: 2 } });
   scene.cardBook.show(scene.theme, bridge.getCards(), {});
   assert.deepEqual(scene.cardBook.owned, { laine: 2 });
   const page = scene.cardBook.page;
   let draws = 0; const show = scene.cardBook.show.bind(scene.cardBook);
   scene.cardBook.show = (...a) => { draws++; return show(...a); };
 
-  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 2 } });   // the same counts: nothing redraws, no page jumps
+  bridge.setProfile({ id: 'p_1', name: 'Tokin', cards: { laine: 2 } });   // the same counts: nothing redraws, no page jumps
   assert.equal(draws, 0);
 
-  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 1, bahbreh: 1 } });   // the swap went through: one King Laine out, one Bahbreh in
+  bridge.setProfile({ id: 'p_1', name: 'Tokin', cards: { laine: 1, bahbreh: 1 } });   // the swap went through: one King Laine out, one Bahbreh in
   assert.equal(draws, 1, 'the open collection redraws once');
   assert.deepEqual(scene.cardBook.owned, { laine: 1, bahbreh: 1 });
   assert.equal(scene.cardBook.unseen.bahbreh, 1, 'the card that came in is marked NEW');
@@ -326,11 +326,11 @@ test('card swaps: an open collection shows the swapped card as soon as the accou
   assert.equal(scene.cardBook.page, page, 'the page the player is on stays');
 
   scene.cardBook.viewer = { close() {} };   // one card open large (view/cardViewer.js)
-  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 1, bahbreh: 2 } });
+  bridge.setProfile({ id: 'p_1', name: 'Tokin', cards: { laine: 1, bahbreh: 2 } });
   assert.equal(draws, 1, 'a card open large is never pulled away');
   scene.cardBook.viewer = null;
   scene.cardBook.hide();
-  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 3 } });
+  bridge.setProfile({ id: 'p_1', name: 'Tokin', cards: { laine: 3 } });
   assert.equal(draws, 1, 'a closed collection waits for its next opening');
 });
 
@@ -1225,7 +1225,7 @@ test('Account drawer: a signed-in player gets LINK AN APP and DELETE ACCOUNT onl
   const orig = scene.account.chip.bind(scene.account);
   scene.account.chip = (...a) => { const c = orig(...a); c.firstLabel = a[4]; chips.push(c); return c; };
   scene.account.render();
-  assert.deepEqual(chips.slice(0, 3).map(c => c.firstLabel), ['ACCOUNT AND LINKS', 'LINK AN APP', 'DELETE ACCOUNT'], 'in the account card, behind ACCOUNT AND LINKS (Madden, Jan 2)');
+  assert.deepEqual(chips.slice(0, 3).map(c => c.firstLabel), ['ACCOUNT AND LINKS', 'LINK AN APP', 'DELETE ACCOUNT'], 'in the account card, behind ACCOUNT AND LINKS (Tokin, Jan 2)');
   assert.equal(chips.length, 6, 'the opener, link, delete, then the leaderboard, collection and theme store buttons');
   scene.account.accountAction('link-code', chips[1]); scene.account.accountAction('delete-account', chips[2]);
   assert.deepEqual(asked, ['link-code', 'delete-account']);
@@ -1233,7 +1233,7 @@ test('Account drawer: a signed-in player gets LINK AN APP and DELETE ACCOUNT onl
   assert.deepEqual([f.time, f.record, f.score], ['41.50s', '6\u20134', '12,345'], 'the account figures, not this device');
   assert.equal(scene.account.cardsFound().found, 1);
   assert.equal(scene.bridge.getCards().bahbreh, 2);
-  const real = scene.bridge.getCards;   // holding an Original (Golden Giddy) counts in both numbers: never "9 of 8" (Madden, Dec 29)
+  const real = scene.bridge.getCards;   // holding an Original (Golden Giddy) counts in both numbers: never "9 of 8" (Tokin, Dec 29)
   const every = Object.fromEntries(GB.CONFIG.card.kinds.map(k => [k.id, 1]).concat([[GB.CONFIG.card.walletKinds[0].id, 1]]));
   scene.bridge.getCards = () => every;
   assert.deepEqual(scene.account.cardsFound(), { found: GB.CONFIG.card.kinds.length + 1, total: GB.CONFIG.card.kinds.length + 1 });
@@ -1489,7 +1489,7 @@ test('Account drawer: the leaderboard switch comes first and shows ON or OFF; a 
     return { labels: chips.map(c => c.firstLabel), chips, scene, asked };
   };
   const off = run(false);
-  // no pencil (Madden, Jan 2): CHANGE MY NAME (it opens the OFiD account page), then the switch, inside ACCOUNT AND LINKS
+  // no pencil (Tokin, Jan 2): CHANGE MY NAME (it opens the OFiD account page), then the switch, inside ACCOUNT AND LINKS
   assert.deepEqual(off.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'CHANGE MY NAME', 'SHOW ME ON LEADERBOARDS: OFF', 'LINK AN APP']);
   off.scene.account.accountAction('leaderboards-toggle', off.chips[2]);
   assert.deepEqual(off.asked, ['leaderboards-toggle']);
@@ -1539,7 +1539,7 @@ test('a looks-only page loads its pictures when it or a page beside it opens, sh
   book.show(scene.theme, {}, {});
   const loaded = (scene.loadedPaths || []).filter(p => /cards\/small\/emotes\//.test(p));
   const want = n => `assets/cards/small/emotes/em-${String(n).padStart(4, '0')}.webp`;
-  // only the first page is face up before launch (Madden, Dec 29: "only have the first page preview"): its six, and no placeholder page's
+  // only the first page is face up before launch (Tokin, Dec 29: "only have the first page preview"): its six, and no placeholder page's
   assert.deepEqual([...new Set(loaded)].sort(), Array.from({ length: 6 }, (_, i) => want(1 + i)), 'page 1 only');
   const backs = mock.created.slice(before).filter(o => typeof o.key === 'string' && /cardback|originals-back/i.test(o.key));
   assert.equal(backs.length, 0, 'no card back on a looks-only page');
@@ -1885,7 +1885,7 @@ test('Account drawer: "Linked:" under LINK AN APP names each linked app once, an
     return { labels: chips.map(c => c.firstLabel), chips, said, scene, asked };
   };
   const on = run({ id: 'p1', name: 'Kit', level: 3, points: 50, canLink: true, canDelete: true, canShareRank: true, linkedApps: ["Giddy's Blinko", 'Trip Sheet'] });
-  // SHARE in the card's upper right (Madden, Jan 2), then the opener and the buttons inside it
+  // SHARE in the card's upper right (Tokin, Jan 2), then the opener and the buttons inside it
   assert.deepEqual(on.labels.slice(0, 4), ['SHARE', 'ACCOUNT AND LINKS', 'LINK AN APP', 'DELETE ACCOUNT']);
   assert.ok(on.said.includes("Linked: Giddy's Blinko \u00b7 Trip Sheet"));
   on.scene.account.accountAction('share-rank', on.chips[0]);
@@ -2240,7 +2240,7 @@ test('Account drawer (build 89): a Guest player picks a name first, SAVE YOUR PR
     return { labels: chips.map(c => c.firstLabel), chips, scene, asked };
   };
   const guestPlayer = draw({ profile: { id: 'p1', name: 'Guest', guest: true, level: 1, points: 0, canLink: true, canDelete: true, canShare: true, canSave: true } });
-  // no pencil on the card (Madden, Jan 2): SAVE YOUR PROGRESS, then PICK A PLAYER NAME, lead the buttons inside ACCOUNT AND LINKS
+  // no pencil on the card (Tokin, Jan 2): SAVE YOUR PROGRESS, then PICK A PLAYER NAME, lead the buttons inside ACCOUNT AND LINKS
   assert.deepEqual(guestPlayer.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'SAVE YOUR PROGRESS', 'PICK A PLAYER NAME', 'LINK AN APP']);
   guestPlayer.scene.account.accountAction('save-progress', guestPlayer.chips[1]);
   guestPlayer.scene.account.accountAction('pick-name', guestPlayer.chips[0]);

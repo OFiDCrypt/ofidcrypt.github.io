@@ -1,5 +1,5 @@
 /**
- * GIDDY DROP (Dec 30, Madden: "Build the preview"): the family version's bonus round, in place of Plinko. Google Play's Families policy
+ * GIDDY DROP (Dec 30, Tokin: "Build the preview"): the family version's bonus round, in place of Plinko. Google Play's Families policy
  * doesn't allow real or simulated gambling, so this is a timing game with no chance in it: a basket glides along the bottom, the ball
  * waits at the top, and a tap drops it straight down. A ball that lands in the basket is a catch. Three balls, each basket a little
  * faster and narrower. Nothing is won, lost or counted: no points, coins or cards, no odds, no prize cups.

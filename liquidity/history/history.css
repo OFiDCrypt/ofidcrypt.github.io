@@ -41,7 +41,7 @@
 .hist-empty { padding: 22px 14px; text-align: center; color: var(--ink-muted); font-size: 14px; }
 .hist-fold { width: 100%; min-height: 48px; padding: 0 14px; background: none; border: 0; border-top: 1px solid var(--line); color: var(--ink-soft); font: 600 14px/1.2 var(--font); text-align: left; cursor: pointer; }
 
-/* Show more: the list's full width under it, with a 12 px gap, the same height as the page's other buttons (Madden, Dec 29: a
+/* Show more: the list's full width under it, with a 12 px gap, the same height as the page's other buttons (Tokin, Dec 29: a
    small button under a large one is sized and spaced to what's above it) */
 .hist-more { display: block; width: 100%; min-height: 44px; margin-top: 12px; }
 .hist-more[hidden], .hist-note[hidden] { display: none; }

@@ -1,4 +1,4 @@
-// admin.giddys.ca/gifts: card gifts (Madden, Dec 25). Find a player, pick a card, write a message, check the preview, Set gift.
+// admin.giddys.ca/gifts: card gifts (Tokin, Dec 25). Find a player, pick a card, write a message, check the preview, Set gift.
 // Talks only to /admin/api/gifts (functions/admin/api/gifts), which passes four requests to the points engine (src/cardGifts.js).
 // Award cards (Golden Giddy) follow the engine's award rules: test network only, testers with an award wallet, a free numbered
 // copy, at most 3 held. A gift that one of those rules holds up is still set, waits, and the list says why.
@@ -8,7 +8,7 @@
   const { $, esc, status, api, confirmChange, ago } = Admin;
   const call = api('/admin/api/gifts', 'X-Gifts-Panel');
   const STATUS = { waiting: 'Waiting', collected: 'Collected', cancelled: 'Cancelled' };
-  // Gift messages are one short line on the player's gift screen (Madden, Jan 2); a blank one sends THANKS, the words the game shows for
+  // Gift messages are one short line on the player's gift screen (Tokin, Jan 2); a blank one sends THANKS, the words the game shows for
   // a gift with no message (apps/giddys-blinko/src/cardGifts.js WORDS.thanks). MAX matches the field's maxlength in gifts.html.
   const MAX = 40, THANKS = 'Thanks for playing at Giddy\u2019s!';
   const state = { view: null, player: null, card: null };

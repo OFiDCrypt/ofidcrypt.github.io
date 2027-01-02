@@ -1,4 +1,4 @@
-// admin.giddys.ca/players: the master player list (Madden, Dec 25 and Dec 27), read only. Counts, views (everyone, active in 30
+// admin.giddys.ca/players: the master player list (Tokin, Dec 25 and Dec 27), read only. Counts, views (everyone, active in 30
 // days, testers, email saved, flagged), search as you type (part of a name, an account ending or a whole ID), 50 a page, newest
 // first. Testers are the points engine's award testers plus the tester list (admin.giddys.ca/testers), matched by player ID.
 // Each full player ID has a Copy button; Gift opens the Gifts page with that player picked; Export saves the view as a CSV file.

@@ -10,7 +10,7 @@
 //   blog editor makes one from each new cover, and media/share/<slug>.jpg for the older posts), gallery (more
 //   pictures, comma separated), source, video, published (false: a draft, kept off the live blog; see isDraft),
 //   brands (whose post it is, for the brand chips on the blog and in the side panel: giddys, ofidcrypt, or both as
-//   "giddys, ofidcrypt"; left out, a post is OFiDCrypt's. Madden, Dec 27: split the blog into OFiDCrypt and Giddy's with tags),
+//   "giddys, ofidcrypt"; left out, a post is OFiDCrypt's. Tokin, Dec 27: split the blog into OFiDCrypt and Giddy's with tags),
 //   tags (product tags, comma separated, shown under the post's title: "Blinko 2.0, Blinko"; see tagsOf),
 //   banner (page ids this post is the top banner of, e.g. "cards" for giddys.ca/collectibles; see blog/src/banners.mjs).
 // Body: paragraphs (every new line is a line break, as on the old blog), "## " heading, "### " subheading,
@@ -171,7 +171,7 @@ export function brandsOf(meta) {
 }
 
 // ---------- Tags ----------
-// Product tags (Madden, Dec 31: "Add tags to the blog section and append blinko 2.0 to that post"): the "tags" line, comma
+// Product tags (Tokin, Dec 31: "Add tags to the blog section and append blinko 2.0 to that post"): the "tags" line, comma
 // separated, as typed ("Blinko 2.0, Blinko"). Each tag keeps its words for showing and gets an id for matching (blinko-2-0).
 // Brands stay their own line (brandsOf); a page banner is the "banner" line (blog/src/banners.mjs).
 export const tagId = (name) => String(name).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -433,7 +433,7 @@ ${cards}
 }
 
 
-// The Suggest a post page (blog.ofidcrypt.com/suggest; Madden, Dec 27: "Users signed in can suggest content and it will be
+// The Suggest a post page (blog.ofidcrypt.com/suggest; Tokin, Dec 27: "Users signed in can suggest content and it will be
 // queued for review by appointed admins"). The page itself is a frame: liquidity/blog-suggest.js signs the visitor in with an
 // email code (the account service, as on the Leaderboard page), sends the idea to the points engine (POST /v1/suggestions), and
 // lists their own ideas. Reviewers see them at admin.giddys.ca/suggestions, where an approved one becomes a draft post.

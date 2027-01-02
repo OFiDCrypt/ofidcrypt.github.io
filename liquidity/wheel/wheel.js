@@ -8,7 +8,7 @@
      wheel.enable(on)                  the SPIN button in the middle
      wheel.destroy()
 
-   The silver rim, its gold line and the light on it stay still; only the wedges turn (Madden, Dec 28: smooth rims). */
+   The silver rim, its gold line and the light on it stay still; only the wedges turn (Tokin, Dec 28: smooth rims). */
 (function (root) {
   'use strict';
   if (root.LiquidityWheel) return;
@@ -70,7 +70,7 @@
       var u = node('text', { y: 8.6, 'text-anchor': 'middle', fill: ink, 'font-size': 4.1, 'font-weight': 800, 'letter-spacing': '0.3' }, b);
       u.textContent = star ? 'TOP' : (opts.unit || 'PTS');
     });
-    // A plain dark plate round the SPIN button: breathing room between it and the wedges (Madden, Dec 28). It has no
+    // A plain dark plate round the SPIN button: breathing room between it and the wedges (Tokin, Dec 28). It has no
     // shading of its own, so nothing on it shows the turn; the metal ring is the button's own and stays still.
     node('circle', { r: PLATE, fill: badge }, svg);
 

@@ -60,7 +60,7 @@ function loadPage({ mem = {}, hash = '', answer = () => ({ status: 404, body: {}
   return { s: win.LiquiditySiteSession, win, calls, heard, clicks, mem, replaced: () => replaced };
 }
 const KEY = 'lq:giddys-shop:account', FLAG = 'lq:giddys-shop:signed-in', ME = 'lq:giddys-shop:me';
-const emailMe = { profile: { name: 'Madden' }, apps: [{ app: 'giddys-shop', provider: 'account' }] };
+const emailMe = { profile: { name: 'Tokin' }, apps: [{ app: 'giddys-shop', provider: 'account' }] };
 
 test('signed in = a key here and an email account (the flag, or the cached account shows one); a key alone is a guest', () => {
   assert.equal(loadPage().s.signedIn(), false);

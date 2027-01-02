@@ -127,7 +127,7 @@ export function renderChange(symbol) {
 
 // ====================== NUMBER FORMAT ======================
 /** A held amount for a token card's I hold: grouped, and cut (never rounded up) to fewer decimals as it grows, so a long one
-    fits beside Value (Madden, Jan 2): 3 decimals under 1,000, 2 under 1,000,000, none from there. exact: the balance as text. */
+    fits beside Value (Tokin, Jan 2): 3 decimals under 1,000, 2 under 1,000,000, none from there. exact: the balance as text. */
 export function holdAmount(exact) {
     const m = /^(\d+)(?:\.(\d+))?$/.exec(String(exact ?? '').replace(/,/g, '').trim());
     if (!m) return '0';

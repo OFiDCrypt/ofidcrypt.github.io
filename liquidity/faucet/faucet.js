@@ -1,7 +1,7 @@
 /* Liquidity plug-in: the Devnet test token faucet box (giddys.ca/tokens, "For developers"). It holds no layout and no brand: the page
    gives it its form and the reCAPTCHA site key. The server is the points engine (src/faucet.js there), which checks the bot answer,
    the limits and the network, and sends from the faucet's own wallet on Solana's test network (Devnet) only.
-   Madden, Dec 28: "a public Devnet testnet faucet on our token page", "Go with your picks", "Use recaptcha now".
+   Tokin, Dec 28: "a public Devnet testnet faucet on our token page", "Go with your picks", "Use recaptcha now".
 
      mountFaucet(form, { siteKey, api? })   wires the form; asks GET /v1/faucet once, loads Google's box only when mountCheck() runs
        form holds: [data-faucet-address] input, [data-faucet-check] box (core.css .captcha-box), [data-faucet-send] button,

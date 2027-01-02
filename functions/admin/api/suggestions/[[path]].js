@@ -1,4 +1,4 @@
-// The blog suggestions queue's server side: admin.giddys.ca/admin/api/suggestions/... (Madden, Dec 27: "Users signed in can suggest
+// The blog suggestions queue's server side: admin.giddys.ca/admin/api/suggestions/... (Tokin, Dec 27: "Users signed in can suggest
 // content and it will be queued for review by appointed admins"). The page is admin/suggestions.html.
 //
 // Players send ideas from the blog's Suggest a post page to the points engine (POST /v1/suggestions, src/blogSuggestions.js there);

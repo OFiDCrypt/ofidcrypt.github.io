@@ -1,4 +1,4 @@
-// admin.giddys.ca/giddy (Madden, Dec 27): the GIDDY guards at checkout, saved on the swap server (giddy-key-swaps giddyGuard/).
+// admin.giddys.ca/giddy (Tokin, Dec 27): the GIDDY guards at checkout, saved on the swap server (giddy-key-swaps giddyGuard/).
 // GIDDY stays 1 CAD; this page shows its market price and the gap now, and sets the pause point, the order cap and the test shop's
 // test price.
 (function () {

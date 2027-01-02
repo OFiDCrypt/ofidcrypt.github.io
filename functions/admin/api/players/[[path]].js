@@ -1,4 +1,4 @@
-// The player table's server side: admin.giddys.ca/admin/api/players (Madden, Dec 25: "I need access to player table and full IDs too
+// The player table's server side: admin.giddys.ca/admin/api/players (Tokin, Dec 25: "I need access to player table and full IDs too
 // with a copy button for ID"; and a predictive player field everywhere a player is chosen). Read only: one GET, passed to the points
 // engine's /v1/panel/players (src/playersPanel.js there) after the shared sign-in and host checks in cloudflare/functions-lib/admin-api.js.
 // The Players page and the shared player picker (admin/player-picker.js) on the Gifts and Control pages use it.

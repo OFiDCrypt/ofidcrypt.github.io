@@ -1,4 +1,4 @@
-// The control panel's server side: admin.giddys.ca/admin/api/control/... (Madden, Dec 25: display switches and testers in the panel;
+// The control panel's server side: admin.giddys.ca/admin/api/control/... (Tokin, Dec 25: display switches and testers in the panel;
 // anything that moves real value or holds a secret stays in Railway).
 //
 // The sign-in, host and change checks and the call to the points engine are the shared ones in cloudflare/functions-lib/admin-api.js

@@ -1,4 +1,4 @@
-// Ask Giddy's kept chats (liquidity/chat/chat-history.js, Madden Jan 2, 2027): only a signed-in account keeps chats; a tab carries its
+// Ask Giddy's kept chats (liquidity/chat/chat-history.js, Tokin Jan 2, 2027): only a signed-in account keeps chats; a tab carries its
 // chat to the next page; a new visit offers the newest kept chat once; notes are never kept; a full chat starts a new one.
 // The file is a browser module in a CommonJS package, so the test loads a copy of it as .mjs. No DOM is needed: it only talks to the
 // page's points session (a stand-in here) and sessionStorage.

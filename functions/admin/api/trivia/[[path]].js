@@ -1,4 +1,4 @@
-// The trivia setup page's server side: admin.giddys.ca/admin/api/trivia/... (Madden, Dec 25: load quizzes and questions, set points,
+// The trivia setup page's server side: admin.giddys.ca/admin/api/trivia/... (Tokin, Dec 25: load quizzes and questions, set points,
 // nothing in Telegram; Telegram sign-up switch, off; Grok drafts). The quizzes, game settings, points and the sign-up switch live in
 // the points engine (src/triviaSetup.js there), and Giddy's bot reads them from it. This function only passes four requests on,
 // after the checks in cloudflare/functions-lib/admin-api.js.

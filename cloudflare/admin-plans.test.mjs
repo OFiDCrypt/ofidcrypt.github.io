@@ -22,7 +22,7 @@ test('only reading and saving the plans pass', () => {
 
 test('calls go on to Commerce with the sign-in; a save only from the page', async () => {
   const ADMIN = 'https://admin.ofidcrypt.com', env = { COMMERCE_URL: 'https://commerce.test' };
-  const token = `h.${Buffer.from(JSON.stringify({ email: 'madden@example.com' })).toString('base64url')}.s`;
+  const token = `h.${Buffer.from(JSON.stringify({ email: 'tokin@example.com' })).toString('base64url')}.s`;
   const seen = [];
   globalThis.fetch = async (url, opts = {}) => {
     seen.push({ url: String(url), method: opts.method || 'GET', access: (opts.headers || {})['X-Panel-Access'] });

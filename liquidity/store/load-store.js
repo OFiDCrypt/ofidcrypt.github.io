@@ -1,4 +1,4 @@
-// Liquidity store: where a store page gets its store file (selling step 3, every store on one checkout, Madden Jan 2 2027).
+// Liquidity store: where a store page gets its store file (selling step 3, every store on one checkout, Tokin Jan 2 2027).
 // Every store's own words and products come from OFiDCrypt Commerce, the ones its owner edits in the product editor.
 // How it pays (the order server, tokens, cards, the Demo checkout) and where it ships always come from OFiDCrypt's own
 // settings, Giddy's Shop's store file in git, so a seller can never point a checkout at another server.

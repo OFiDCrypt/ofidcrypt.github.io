@@ -2,7 +2,7 @@
    liquidity/concierge/request.css
    The Concierge request page: sign in, write a request, add photos, follow it. Built from the site's own pieces
    (.btn, .card, the theme's colours), so it follows each brand's theme. Buttons and chips use the squarer corner
-   (--radius-chip, Madden Jan 1, 2027), fields the same.
+   (--radius-chip, Tokin Jan 1, 2027), fields the same.
    ================================================================ */
 
 .cq { display: grid; gap: 16px; max-width: 720px; margin-inline: auto; }

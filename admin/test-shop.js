@@ -1,4 +1,4 @@
-// admin.giddys.ca/test-shop (Madden, Dec 27): the app's test shop switch and its test products, saved on the swap server
+// admin.giddys.ca/test-shop (Tokin, Dec 27): the app's test shop switch and its test products, saved on the swap server
 // (giddy-key-swaps testShop/). Nothing here moves money: the test shop takes Square sandbox cards and Solana devnet tokens only.
 // Who sees it is the tester list (admin.giddys.ca/testers, giddy-key-swaps testers/): this page only shows how many are on it.
 (function () {

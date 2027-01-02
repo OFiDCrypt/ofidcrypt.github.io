@@ -117,7 +117,7 @@
 
     /**
      * The level ribbon, Trip Sheet's own drawing (app-source/points.js RIB: a ring with two ribbon tails, in outline) with only the number in it
-     * (Madden, Jan 2: no "LVL"). Drawn as shapes so it stays sharp. (x, y) is its top left corner, size its width and height.
+     * (Tokin, Jan 2: no "LVL"). Drawn as shapes so it stays sharp. (x, y) is its top left corner, size its width and height.
      */
     ribbon(x, y, size, level) {
       const tk = this.tk, S = size, k = S / 24, n = GB.Tokens.num, color = tk.legacy ? tk.line : tk.acc, g = this.scene.add.graphics();

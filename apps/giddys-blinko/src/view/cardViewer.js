@@ -85,7 +85,7 @@
     keyFor(side) {
       const scene = this.scene;
       if (side === 'face') return this.peeledKey || GB.texKey(this.theme, this.kind.slot);   // a peeled wallet card's face is its printed picture
-      if (this.originals && GB.OriginalsBack.ready(scene)) return GB.OriginalsBack.KEY;   // NFT cards wear the Originals back (Madden, Dec 25)
+      if (this.originals && GB.OriginalsBack.ready(scene)) return GB.OriginalsBack.KEY;   // NFT cards wear the Originals back (Tokin, Dec 25)
       return scene.textures.exists(GB.CardBack.fullKey) ? GB.CardBack.fullKey : GB.texKey(this.theme, 'cardBack');
     }
 
@@ -269,7 +269,7 @@
     }
 
     /**
-     * RETURN TO VAULT under a tester's test copy (Madden, Dec 25: he couldn't work out how to return it; press and hold on the tile still works).
+     * RETURN TO VAULT under a tester's test copy (Tokin, Dec 25: he couldn't work out how to return it; press and hold on the tile still works).
      * Shown only while the card is small; a tap closes the card and starts the return, which asks first.
      */
     vaultButton(copy) {
@@ -615,7 +615,7 @@
     putBack() {
       const o = this.origin, scene = this.scene;
       if (this.busy || this.over) return;
-      if (this.peeledKey && this.side === 'face') { this.unpeel(() => this.putBack()); return; }   // the strip goes back on first (Madden)
+      if (this.peeledKey && this.side === 'face') { this.unpeel(() => this.putBack()); return; }   // the strip goes back on first (Tokin)
       if (this.tilt) this.tilt.rest(true);
       this.clearGhost();
       if (!o || !GB.Motion.on(scene) || !this.card.scene) { this.fly(-1); return; }
@@ -693,7 +693,7 @@
     down(p) {
       if (this.over) return;
       this.armIdle();
-      if ((this.pinchObjects && this.pinchObjects.length) || (this.hintObjects && this.hintObjects.length)) this.dropHints();   // a touch ends the hints at once, so their fade can never catch a turn (Madden's test, Dec 25)
+      if ((this.pinchObjects && this.pinchObjects.length) || (this.hintObjects && this.hintObjects.length)) this.dropHints();   // a touch ends the hints at once, so their fade can never catch a turn (Tokin's test, Dec 25)
       this.pts[p.id] = { sx: p.x, sy: p.y, x: p.x, y: p.y, wx: p.worldX, wy: p.worldY, t: Date.now(), noSwipe: false };
       if (this.peel && this.side === 'face' && !this.busy && !this.pinch && this.fingers().length === 1 && this.peel.grab(p.worldX, p.worldY)) {
         this.pts[p.id].noSwipe = true; this.pts[p.id].peel = true; if (this.tilt) this.tilt.rest(true); return;   // this finger peels the strip

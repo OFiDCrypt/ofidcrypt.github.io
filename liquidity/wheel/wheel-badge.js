@@ -1,4 +1,4 @@
-/* Liquidity daily wheel badge: one small pill any app can put on its own button or header (Madden, Dec 28: "a unified countdown
+/* Liquidity daily wheel badge: one small pill any app can put on its own button or header (Tokin, Dec 28: "a unified countdown
    badge"). It says "Spin ready" while today's spin waits, or the time to the next one ("4h 12m"). Hidden for guests and when the
    wheel is off. Colours come from the host's theme (--wheel-gold, --wheel-badge, --wheel-number). No libraries.
 

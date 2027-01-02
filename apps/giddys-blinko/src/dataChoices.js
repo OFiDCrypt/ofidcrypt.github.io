@@ -1,5 +1,5 @@
 /**
- * DELETE SOME DATA (Madden, Dec 30: Google Play's Data safety form asks whether players can delete some of their data without deleting
+ * DELETE SOME DATA (Tokin, Dec 30: Google Play's Data safety form asks whether players can delete some of their data without deleting
  * the account; "Should we build the feature in the play preview?"). DELETE SOME DATA in the Account drawer, just above DELETE ACCOUNT,
  * lists what can go on its own. Each choice says what it removes and what stays, then asks once. blinko.giddys.ca/delete-account
  * (delete-account.html) lists the same choices for anyone without the app.

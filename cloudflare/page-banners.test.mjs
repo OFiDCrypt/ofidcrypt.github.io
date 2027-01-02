@@ -1,4 +1,4 @@
-// Blog tags and page banners (Madden, Dec 31): a post tagged "banner: cards" becomes the Cards page's top banner, linked to the
+// Blog tags and page banners (Tokin, Dec 31): a post tagged "banner: cards" becomes the Cards page's top banner, linked to the
 // post with the blog bubble; product tags show under a post's title and in latest.json. Run: node --test cloudflare/page-banners.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,7 +32,7 @@ test('the newest tagged post with a cover is the banner; drafts and posts withou
 
 test('banner HTML: the cover linked to the post, the phone copy in srcset, then the blog bubble; fallback has no bubble', () => {
   const html = bannerHtml(cards, post('giddys-blinko-2-0', { title: 'Giddy’s **Blinko** 2.0', date: '2026-12-19', image: 'https://media.giddys.ca/x.jpg', thumb: 'https://media.giddys.ca/x-sm.jpg' }));
-  // Cards page: the picture opens the game (Madden, Dec 31: "the image to the game and bubble to the blog")
+  // Cards page: the picture opens the game (Tokin, Dec 31: "the image to the game and bubble to the blog")
   assert.match(html, /<a class="page-banner" href="https:\/\/blinko\.giddys\.ca\/" aria-label="Play Giddy's Blinko">/);
   // A page with no imageLink: the picture opens the post
   assert.match(bannerHtml({ ...cards, imageLink: undefined }, post('p', { image: 'https://media.giddys.ca/p.jpg' })), /<a class="page-banner" href="https:\/\/blog\.ofidcrypt\.com\/p"/);
@@ -72,7 +72,7 @@ test('the build writes the page from the posts it is given (a temp copy of the p
 
 test('the Blinko 2.0 post carries its tags and the Cards page banner', () => {
   const p = parsePost(readFileSync(join(ROOT, 'blog/content/giddys-blinko-2-0.md'), 'utf8'), 'giddys-blinko-2-0');
-  assert.deepEqual(tagsOf(p.meta).map((t) => t.name), ['Blinko 2.0', 'Cards']);   // Madden, Dec 31: "it should say Blinko 2.0 and cards"
+  assert.deepEqual(tagsOf(p.meta).map((t) => t.name), ['Blinko 2.0', 'Cards']);   // Tokin, Dec 31: "it should say Blinko 2.0 and cards"
   assert.deepEqual(bannerIdsOf(p.meta), ['cards']);
 });
 

@@ -140,7 +140,7 @@
       if (!account || typeof account !== 'object') return own;
       const out = Object.assign({}, own);
       Object.keys(account).forEach(id => { out[id] = Math.max(+out[id] || 0, +account[id] || 0); });
-      // A wallet card (an Original) is owned only while the account holds it (Madden, Dec 25: the count drops as soon as a copy goes back
+      // A wallet card (an Original) is owned only while the account holds it (Tokin, Dec 25: the count drops as soon as a copy goes back
       // to the vault), so its count is the account's alone; a copy this device caught earlier doesn't keep it on show.
       walletIds().forEach(id => { if (+account[id] > 0) out[id] = +account[id]; else delete out[id]; });
       return out;
@@ -170,7 +170,7 @@
     /** The host says who is playing now (after a sign-in, a link, a round that paid, a delete). null = guest again. The home screen name and an open Account drawer redraw. */
     setProfile(profile) {
       this.options.profile = profile && typeof profile === 'object' ? profile : null;
-      // The store apps leave the Solana row out (hideSolana), except for a tester whose wallet features are on (Madden, Dec 25: the Play app links wallets now).
+      // The store apps leave the Solana row out (hideSolana), except for a tester whose wallet features are on (Tokin, Dec 25: the Play app links wallets now).
       if (this.options.hideSolana === true && this.pulse) this.pulse.skipSolana = !(this.options.profile && this.options.profile.canWallet);
       if (this.onProfileChanged) this.onProfileChanged(this.options.profile);
     }

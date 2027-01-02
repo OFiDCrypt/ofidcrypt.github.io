@@ -1,7 +1,7 @@
 /* Ask Giddy, the website's panel (liquidity/chat/site-panel.js). The drawer itself is .tabs-drawer in liquidity/tabs.css.
    --lift and --room are set by the keyboard pin (liquidity/chat/keyboard-pin.js) while a keyboard is up. */
 .askg { display: flex; flex-direction: column; height: min(62vh, 520px, var(--room, 100vh)); padding-bottom: 12px; bottom: calc(var(--tabs-h, 0px) + var(--lift, 0px)); }
-/* Header: the Online dot on the left, "💬 Ask Giddy" in the middle, Email and History on the right (Madden, Jan 2, 2027), no close
+/* Header: the Online dot on the left, "💬 Ask Giddy" in the middle, Email and History on the right (Tokin, Jan 2, 2027), no close
    button (the line, the shade, a swipe down or the chat button close it). Equal side columns keep the title centred. */
 .askg header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 0 0 10px; cursor: grab; user-select: none; -webkit-user-select: none; }
 .askg-tools { justify-self: end; display: inline-flex; gap: 6px; }
@@ -13,7 +13,7 @@
 .askg-dot i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-muted); opacity: .6; transition: background .3s ease, opacity .3s ease; }
 .askg-dot.on i { background: #3ddc84; opacity: 1; }
 .askg-dot b { font-weight: 400; }
-/* The message list: a 12px lane on the right keeps your own bubbles clear of the phone's scroll bar (Madden, Dec 25), and
+/* The message list: a 12px lane on the right keeps your own bubbles clear of the phone's scroll bar (Tokin, Dec 25), and
    scrollbar-gutter keeps a desktop scroll bar from covering them too. Giddy's bubbles keep the left edge, in line with the text box. */
 .askg-log { flex: 1; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 12px 0; scrollbar-gutter: stable; }
 .askg-b { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; color: var(--ink); background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -39,7 +39,7 @@
 .askg-check { display: flex; justify-content: center; padding: 6px 0; }
 /* The lower nav's chat button shows as on while the chat is open, beside the page's own highlighted button. Its purple fades in
    as the drawer starts to open and fades out as the drawer finishes closing, so it never cuts into the drawer's slide
-   (the two fades mirror each other; the drawer slides for .36s, liquidity/tabs.css). Madden, Dec 27, 2026. */
+   (the two fades mirror each other; the drawer slides for .36s, liquidity/tabs.css). Tokin, Dec 27, 2026. */
 .tabs a[data-ask-giddy] { transition: color .2s ease .16s; }
 .tabs a[data-ask-giddy]::before { content: ""; position: absolute; inset: 3px 5px; border-radius: 11px; background: var(--brand); opacity: 0; transition: opacity .2s ease .16s; }
 .tabs a[data-ask-giddy][aria-expanded="true"] { color: #fff; transition-delay: 0s; }

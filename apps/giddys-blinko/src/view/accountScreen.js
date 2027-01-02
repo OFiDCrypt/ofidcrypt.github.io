@@ -75,7 +75,7 @@
     }
 
     /** { found, total } as the CARDS button and the collection count them (GB.cardCount, view/cardBook.js): an Original such as Golden Giddy
-     *  counts in both numbers only while the player holds it, so the drawer never reads "9 of 8" (Madden, Dec 29). */
+     *  counts in both numbers only while the player holds it, so the drawer never reads "9 of 8" (Tokin, Dec 29). */
     cardsFound() {
       const have = this.scene.bridge.getCards ? this.scene.bridge.getCards() || {} : {};
       if (GB.cardCount) { const n = GB.cardCount(have); return { found: n.have, total: n.total }; }
@@ -171,7 +171,7 @@
               : v === 'checking'
                 ? { text: 'Checking...', tone: 'idle' }
                 : { text: b.online ? 'Not checked yet' : 'Waiting for a connection', tone: 'idle' };
-      return [   // Madden, Dec 25: the fun names, each with a short state beside it
+      return [   // Tokin, Dec 25: the fun names, each with a short state beside it
         b.online ? { name: 'Signal', text: 'Online', tone: 'ok' } : { name: 'Signal', text: 'Offline', tone: 'warn' },
         Object.assign({ name: 'Giddy HQ' }, word(p.get('github'), 'Ready', 'Can\u2019t reach')),
         p.get('server') === 'unknown' ? { name: 'Point Vault', text: 'Not connected yet', tone: 'idle' } : Object.assign({ name: 'Point Vault' }, word(p.get('server'), 'Ready', 'Can\u2019t reach')),
@@ -318,7 +318,7 @@
 
     /**
      * The heartbeat's corners, [where across (0 to 1), height (-1 to 1, up is positive)]: the Shop's Pulse line (liquidity/side-panel/
-     * pulse-box.js BEAT, "M0 12 H34 L39 4 L45 20 L51 7 L55 12 H100"), so both apps draw the same beat (Madden, Jan 2).
+     * pulse-box.js BEAT, "M0 12 H34 L39 4 L45 20 L51 7 L55 12 H100"), so both apps draw the same beat (Tokin, Jan 2).
      */
     static beatPoints() { return [[0, 0], [0.34, 0], [0.39, 1], [0.45, -1], [0.51, 0.625], [0.55, 0], [1, 0]]; }
 
@@ -399,8 +399,8 @@
     }
 
     /**
-     * Signed in, the account card (Madden, Jan 2, mockup https://claude.ai/artifact/25tgjtmWF1tfq2oBmVevoN): the level ribbon (number only),
-     * the name (no pencil; Madden, Jan 2: a name isn't edited on the card), how this phone plays, the points, SHARE in the upper right
+     * Signed in, the account card (Tokin, Jan 2, mockup https://claude.ai/artifact/25tgjtmWF1tfq2oBmVevoN): the level ribbon (number only),
+     * the name (no pencil; Tokin, Jan 2: a name isn't edited on the card), how this phone plays, the points, SHARE in the upper right
      * (SHARE MY RANK), then ACCOUNT AND LINKS, which opens the account and linking buttons inside the card and closes them again (the Pulse
      * box's slide; the cards under it move with it). Open or closed carries over to the next drawing.
      */
@@ -433,7 +433,7 @@
       // the name
       const x = u(12) + S + u(12);
       const room = this.cw - x - (share ? sw + u(12) : pad);
-      const nameY = top + sh / 2 - u(11);   // the first line's middle level with SHARE's, as in the Shop (Madden, Jan 2)
+      const nameY = top + sh / 2 - u(11);   // the first line's middle level with SHARE's, as in the Shop (Tokin, Jan 2)
       const nameText = this.say(x, nameY, profile.name || GB.CONFIG.player.name, { size: 18, bold: true, wrap: room });
       out.push(nameText);
       const nameH = this.textH(nameText, u(22));

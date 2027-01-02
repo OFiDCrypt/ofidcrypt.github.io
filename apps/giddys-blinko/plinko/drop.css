@@ -16,6 +16,6 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
 .dr-card p { margin: 0 0 18px; font-size: 14px; line-height: 1.4; color: var(--mut); }
 .dr-primary { display: block; width: 100%; min-height: 48px; border: 0; border-radius: 12px; padding: 12px; font: 700 16px Inter, system-ui, sans-serif;
   color: #1a0f2e; background: var(--gold); cursor: pointer; }
-/* the small link under the big Continue button: its own line, a finger's height, a clear gap above it (Madden: careful with small buttons under large) */
+/* the small link under the big Continue button: its own line, a finger's height, a clear gap above it (Tokin: careful with small buttons under large) */
 .dr-link { display: block; margin: 10px auto 0; min-height: 40px; min-width: 120px; background: none; border: 0; color: var(--mut);
   font: 13px Inter, system-ui, sans-serif; text-decoration: underline; cursor: pointer; padding: 8px 12px; }

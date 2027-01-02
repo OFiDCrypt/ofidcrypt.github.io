@@ -3,7 +3,7 @@
  * Copies the game's own files into mobile/www, which Capacitor puts inside the iOS and Android apps.
  * Run from this folder: node build-www.js   (npm run build:www)
  * Only what the game needs is copied: index.html, the manifest, src/, assets/, vendor/, and the Plinko round's board (plinko/, with the one
- * file of cards-admin/ it reads for the rare cup's card odds; Madden, Dec 29: "The builder and Plinko can also go in the app"). Not copied: docs, tests, mobile itself,
+ * file of cards-admin/ it reads for the rare cup's card odds; Tokin, Dec 29: "The builder and Plinko can also go in the app"). Not copied: docs, tests, mobile itself,
  * the level builder (builder/ reads ../index.html, which the app changes, so the app's crane button opens the website's builder in the phone's browser),
  * node_modules, and sw.js (the offline helper is for the website; inside an app every file is already on the phone).
  * In mobile/www/src/main.js the mount options updateCheck: false, hideSolana: true, client and the app's onAction hook are added, and the engine host

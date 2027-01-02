@@ -126,7 +126,7 @@ function createAccountIx(web3, payer, ata, owner, mint, program) {
 }
 
 /** SOL transfer (the System program's instruction 2): u32 little-endian 2, then the lamports as u64 little-endian.
-    Written here like the token instructions, so a SOL send no longer goes through web3's own encoder (Madden, Jan 2: Review stopped
+    Written here like the token instructions, so a SOL send no longer goes through web3's own encoder (Tokin, Jan 2: Review stopped
     there, in the page, before it asked the network for a blockhash). */
 export function solTransferData(lamports) {
   const data = new Uint8Array(12);

@@ -1,4 +1,4 @@
-// The Testing page (admin.giddys.ca/testing, Madden Dec 29). Reads and changes only what the points engine's Testing routes allow,
+// The Testing page (admin.giddys.ca/testing, Tokin Dec 29). Reads and changes only what the points engine's Testing routes allow,
 // through functions/admin/api/testing (testers, test drops, faucet amounts, card series), and reads the shop's Demo mode wallets
 // through functions/admin/api/shop-settings. Every change is confirmed first and logged by the engine.
 //

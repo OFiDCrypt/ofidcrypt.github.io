@@ -2,7 +2,7 @@
  * PLINKO BONUS ROUND IN THE GAME (build 119; Tokin, Dec 28: "I think we should add it and have it come up initially as a chance 1 in 39
  * between every game played"). A plug-in: delete this file, its <script> line and CONFIG.plinkoBonus, and the game is as before.
  *
- * Two ways a round opens (Madden, Dec 29: "make Plinko full screen and apply it after every round for now for testing"):
+ * Two ways a round opens (Tokin, Dec 29: "make Plinko full screen and apply it after every round for now for testing"):
  *   - every counted round, prizes count: for players the admin panel's 'plinko-every-round' switch is on for (testers by default; read by
  *     src/gameFeatures.js). The points engine decides the three drops (POST /v1/rounds/<id>/plinko, its src/plinko.js) and pays them:
  *     points, silver and gold coins, and up to three cards with their copy numbers. Each card won plays the gift reveal by rarity.
@@ -101,7 +101,7 @@
 .gb-pkb-card h2 { margin: 0 0 8px; font-size: 22px; color: #ffd34d; letter-spacing: .5px; }
 .gb-pkb-card p { margin: 0 0 18px; font-size: 14px; line-height: 1.4; color: #cfc3ee; }
 .gb-pkb-play { display: block; width: 100%; min-height: 48px; border: 0; border-radius: 12px; padding: 12px; font: 700 16px Inter, system-ui, sans-serif; color: #1a0f2e; background: #ffd34d; cursor: pointer; }
-/* the small link under the big Play button: its own line, a finger's height, a clear gap above it (Madden: careful with small buttons under large) */
+/* the small link under the big Play button: its own line, a finger's height, a clear gap above it (Tokin: careful with small buttons under large) */
 .gb-pkb-link { display: block; margin: 10px auto 0; min-height: 40px; min-width: 120px; background: none; border: 0; color: #cfc3ee; font: 13px Inter, system-ui, sans-serif; text-decoration: underline; cursor: pointer; padding: 8px 14px; }
 .gb-pkb-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .35s ease; background: #0b0616; }
 .gb-pkb-frame.gb-in { opacity: 1; }

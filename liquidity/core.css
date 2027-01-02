@@ -3,7 +3,7 @@
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 /* Page side margin. Matches the lower nav's 18px corner radius, so on a phone the edges of page content line up
    with panels that slide out of the nav (they start where its corners stop curving, as in the Trip Sheet). */
-:root { --gutter: 18px; --radius-chip: 12px; --radius-tag: 6px; }   /* chips and small buttons, quiet labels (Madden, Jan 1, 2027: the builder's squarer shape everywhere) */
+:root { --gutter: 18px; --radius-chip: 12px; --radius-tag: 6px; }   /* chips and small buttons, quiet labels (Tokin, Jan 1, 2027: the builder's squarer shape everywhere) */
 /* No grey or blue box flashing over what a finger taps (phones); buttons show their own pressed look */
 html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body {
@@ -12,7 +12,7 @@ body {
 }
 /* The background layer is as tall as the largest view (100lvh), not the screen as it is now: on a phone the address bar hides
    on the first scroll and the view grows, and a layer that grew with it re-sized its cover picture, so the background
-   jumped. Sized to the largest view from the start, it never moves (Madden, Dec 27, 2026). */
+   jumped. Sized to the largest view from the start, it never moves (Tokin, Dec 27, 2026). */
 body::before {
   content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1;
   background: radial-gradient(ellipse at 20% 0%, var(--glow), transparent 55%),
@@ -26,11 +26,11 @@ body:not(.has-wallpaper)::before { --bg-image: none; }
    and the header is solid so page content never shows through it. */
 @media (min-width: 900px) {
   body::before { --bg-image: none; }
-  html .header { background: var(--bg); }   /* solid (Madden: "Make it solid"); html: wins over the .header rule further down */
+  html .header { background: var(--bg); }   /* solid (Tokin: "Make it solid"); html: wins over the .header rule further down */
 }
 /* While a panel is open the page itself can't scroll or bounce either (an iPhone scrolls <html>, not <body>); core.js holds the finger.
    The lock goes on <html> only: hidden on <body> as well turned <body> into a scroll box of its own, still at its top, so the
-   sticky header jumped back to the top of the page and slid out of view whenever a panel opened lower down (Madden, Dec 27).
+   sticky header jumped back to the top of the page and slid out of view whenever a panel opened lower down (Tokin, Dec 27).
    A browser without :has() gets it on <body>, which it passes up to the page. */
 html:has(> body.is-locked) { overflow: hidden; overscroll-behavior: none; }
 @supports not selector(:has(*)) { body.is-locked { overflow: hidden; } }
@@ -78,7 +78,7 @@ p { margin: 0; }
 .menu-btn { position: relative; }
 /* Signed in: a small green dot on the menu button's corner, centred where the bell's count sits on the bell (notices.css: an
    18 px count at -4 px, so its middle is 5 px in from the top and right corner), with the same 2 px ring of the page colour
-   (Madden, Dec 30: in place of the purple initial, "a green signed in status circle that matches the position of notification
+   (Tokin, Dec 30: in place of the purple initial, "a green signed in status circle that matches the position of notification
    bell indicator"). Phones only, as before: wider screens show the account picture in the header itself. */
 .account-badge { position: absolute; top: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--live); border: 2px solid var(--bg); box-shadow: 0 0 8px color-mix(in srgb, var(--live) 55%, transparent); pointer-events: none; display: none; }
 @media (max-width: 899px) { .header .account-chip { display: none; } .header .account-badge { display: block; } }
@@ -110,7 +110,7 @@ html[data-side-panel] .header .wrap > .tools { margin-left: auto; }
 }
 /* The three lines are the button's own span only (> span): the signed-in badge on the button (.account-badge, liquidity/core.js)
    holds a span with the account's initial, and "span" alone drew a second, smaller set of lines in that purple circle, and a
-   second X with the menu open (Madden, Dec 29: "Weird graphical glitch on Giddy's.ca web hamburger menu upper right"). */
+   second X with the menu open (Tokin, Dec 29: "Weird graphical glitch on Giddy's.ca web hamburger menu upper right"). */
 .menu-btn > span, .menu-btn > span::before, .menu-btn > span::after {
   display: block; width: 18px; height: 2px; background: currentColor; border-radius: 2px; position: relative;
   transition: transform 240ms ease, opacity 240ms ease;
@@ -191,7 +191,7 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .card h3, .card .card-title { font-size: 20px; }   /* .card-title: a card heading one level up, where the page has no h2 before it */
 .card p { color: var(--ink-soft); }
 .card .tagline { color: var(--ink); font-weight: 600; }
-/* Badges (Madden, Dec 29: the round pill's curve lined up with nothing; he picked the metal plate, like Trip Sheet's
+/* Badges (Tokin, Dec 29: the round pill's curve lined up with nothing; he picked the metal plate, like Trip Sheet's
    SIMPLE / ADV badges). Shape: 6 px corners, which nest inside the card's 18 px and the buttons' 12 px, small caps
    letters, at least 24 px tall (it grows if a long label wraps on a narrow phone).
    - .badge alone: a plain label (a hero eyebrow like "For developers"), outline in the text colour.
@@ -251,7 +251,7 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); }
 .media video, .media img { display: block; width: 100%; height: auto; }
 .media-portrait { width: min(100%, 360px); margin-inline: auto; }
 /* Art that brings its own rounded corners (the tokens page's 2:1 address banners, corners 4.0 to 4.4% of the width): the frame
-   takes the smallest of those curves, so no corner is ever cut off at any width (Madden, Dec 27). */
+   takes the smallest of those curves, so no corner is ever cut off at any width (Tokin, Dec 27). */
 .media-own-corners { border-radius: 4% / 7.9%; background: none; }
 .media-wide { max-width: 900px; }
 .media + .grid { margin-top: 18px; }

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Trivia setup • Admin</title>
-  <!-- admin.giddys.ca/trivia (Madden, Dec 25): quizzes and questions, game settings, points and the Telegram sign-up switch for
+  <!-- admin.giddys.ca/trivia (Tokin, Dec 25): quizzes and questions, game settings, points and the Telegram sign-up switch for
        Giddy's Telegram trivia, so nothing has to be done in Telegram. Saved in the points engine (src/triviaSetup.js there);
        Giddy's bot reads it within a minute. Grok can draft a quiz; nothing is used until it is saved here. Behind Cloudflare Access;
        functions/admin/api/trivia checks the sign-in again. Code: admin/trivia.js. -->
@@ -54,7 +54,7 @@
       <div id="quizzes" class="admin-quizzes"></div>
     </section>
 
-    <!-- Grok: Madden picks the settings, Grok drafts, Madden checks and edits, then adds it as a quiz (still unsaved until he saves). -->
+    <!-- Grok: Tokin picks the settings, Grok drafts, Tokin checks and edits, then adds it as a quiz (still unsaved until he saves). -->
     <section class="admin-card" id="grokCard" hidden>
       <div class="admin-card-head"><h2>✨ Make a quiz with Grok</h2><button class="btn btn-ghost" id="grokClose" type="button">Close</button></div>
       <p class="admin-sub">Grok writes a draft from your choices. Giddy's categories use only the facts the bot already knows. Nothing is used until you check it and save.</p>

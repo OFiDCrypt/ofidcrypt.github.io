@@ -1,10 +1,10 @@
 /**
- * This phone's swap keys (card swaps step 2, offline; Madden, Dec 30: "Build offline swaps"). ECDSA P-256 key pairs made here with the
+ * This phone's swap keys (card swaps step 2, offline; Tokin, Dec 30: "Build offline swaps"). ECDSA P-256 key pairs made here with the
  * browser's own crypto (WebCrypto). The private half can't be read back out (made non-extractable) and stays in this browser's IndexedDB;
  * the public half is registered with the points engine while online (POST /v1/me/swap-keys). With no signal, the phone signs a swap's terms
  * (src/swapTerms.js) with it, and checks the other phone's signature with the public key in that phone's QR code.
  *
- * ONE KEY PER ACCOUNT ON THIS PHONE (fix Dec 31, Madden: a second account on the same phone, BkinoKing, kept being told to play online
+ * ONE KEY PER ACCOUNT ON THIS PHONE (fix Dec 31, Tokin: a second account on the same phone, BkinoKing, kept being told to play online
  * first). The engine lets a key sign for one account only (409 key_taken), which is right: a phone key must never sign for two people.
  * Builds 139 to 149 kept one key per phone, so the second account's registration was refused and it never got set up. Now each account
  * signed in here gets its own pair (IndexedDB 'pair:<player>'), and the registrations are kept per account ('giddys-blinko-swap-keys').

@@ -80,6 +80,7 @@ export const PAGES = {
   'pages/concierge-request.html':  { brand: 'ofidcrypt' },
   'pages/merchant-services.html':  { brand: 'ofidcrypt' },
   'pages/contact.html':            { brand: 'ofidcrypt' },
+  'pages/get-sol.html':            { brand: 'ofidcrypt' },   // wallet help: Getting SOL and USDC in Canada
   'pages/signup.html':             { brand: 'ofidcrypt' },
   'pages/plans.html':              { brand: 'ofidcrypt' },
   'pages/seller-terms.html':       { brand: 'ofidcrypt' },

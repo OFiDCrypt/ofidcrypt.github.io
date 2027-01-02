@@ -17,7 +17,7 @@ const sideOf = (name, card, copy) => ({ name, gives: { card, copy, name: card ==
 /** A pretend engine for one swap: the other phone joins after `joinAfter` looks, and says yes after `yesAfter` more. */
 function fakeEngine({ joinAfter = 1, yesAfter = 1, copies = [{ card: 'laine', copy: 4 }, { card: 'laine', copy: 9 }] } = {}) {
   const calls = []; let looks = 0, status = 'open', mine = false, theirs = false;
-  const swap = () => ({ id: 'sw_1', status, code: status === 'open' ? 'ABC234' : undefined, you: Object.assign(sideOf('Madden', 'laine', 9), { confirmed: mine }),
+  const swap = () => ({ id: 'sw_1', status, code: status === 'open' ? 'ABC234' : undefined, you: Object.assign(sideOf('Tokin', 'laine', 9), { confirmed: mine }),
     them: status === 'open' ? null : Object.assign(sideOf('Tiffany', 'bahbreh', 2), { confirmed: theirs }), termsHash: status === 'open' ? undefined : 'f'.repeat(64) });
   const request = async (method, p, body) => {
     calls.push([method, p, body]);

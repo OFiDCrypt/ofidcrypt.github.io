@@ -1,5 +1,5 @@
 'use strict';
-// "Have Trip Sheet? Use it instead" (Madden, Dec 24): the email dialogs offer Trip Sheet, so a home-screen or store copy of Blinko, which
+// "Have Trip Sheet? Use it instead" (Tokin, Dec 24): the email dialogs offer Trip Sheet, so a home-screen or store copy of Blinko, which
 // Trip Sheet's "Open in browser" can't reach, signs in with Trip Sheet's code. A small fake engine; no network, no Phaser.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');

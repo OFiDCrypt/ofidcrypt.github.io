@@ -4,7 +4,7 @@
 .ntc-drawer h2 { margin: 2px 0 8px; font-size: 16px; font-weight: 700; color: var(--ink); text-align: center; cursor: grab; user-select: none; -webkit-user-select: none; }
 /* The heading row: the title in the middle, Clear all on the right (liquidity/notify/notices.js clear) */
 .ntc-head { position: relative; }
-/* A small underlined text link, not a button, so it never reads as one of the notices' timer bubbles (Madden, Jan 2, 2027) */
+/* A small underlined text link, not a button, so it never reads as one of the notices' timer bubbles (Tokin, Jan 2, 2027) */
 .ntc-clear { position: absolute; right: 0; top: 0; padding: 2px 0; border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: 12px; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .ntc-clear:hover, .ntc-clear:focus-visible { color: var(--ink); }
 .ntc-clear[hidden] { display: none; }
@@ -21,7 +21,7 @@
 .header .tools .tool-btn[data-tool="bell"] .count { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; margin: 0; padding: 0 5px; border-radius: 9px; font-size: 11px; font-weight: 700; line-height: 1; }
 /* The website's bell (site-bell.js, class bell-icon): the website has no .tool-btn look, so it takes the menu button's (core.css .menu-btn) */
 /* Flex, not grid: the button's hidden word ("Alerts", font-size 0) made a second grid row that pushed the bell 5 px above the
-   middle (Madden, Dec 30: "Make sure those icons are centered in their buttons"). In a flex row it takes no room. */
+   middle (Tokin, Dec 30: "Make sure those icons are centered in their buttons"). In a flex row it takes no room. */
 .header .tools .bell-icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer; }
 .header .tools .bell-icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .header .tools .bell-icon .count { background: var(--brand); color: #fff; display: grid; place-items: center; }

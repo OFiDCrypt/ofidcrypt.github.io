@@ -1,4 +1,4 @@
-// Checkout for every store (selling step 3, Madden Jan 2 2027: "Checkout first"). A store page's file: the store's own words and
+// Checkout for every store (selling step 3, Tokin Jan 2 2027: "Checkout first"). A store page's file: the store's own words and
 // products from Commerce, OFiDCrypt's own checkout and shipping (a seller can't point checkout at another server), Giddy's Shop
 // keeping its switches; every call that prices a cart names its store; and the shared sheets are drawn once.
 import { test } from 'node:test';

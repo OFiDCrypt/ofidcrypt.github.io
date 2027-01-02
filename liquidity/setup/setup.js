@@ -85,10 +85,10 @@
   function lock(on) { if (root.LiquidityPageLock) root.LiquidityPageLock.set('setup-card', on); else doc.body.classList.toggle('is-locked', on); }
 
   // While the keyboard is up, the card ends where the keyboard starts: its Back and Next row rides up and sits just above the
-  // keyboard, and drops back smoothly when it closes (Madden, Jan 2: "Do both"). Where the browser reports the keyboard, fit()
+  // keyboard, and drops back smoothly when it closes (Tokin, Jan 2: "Do both"). Where the browser reports the keyboard, fit()
   // above already does this from the visible area; where it doesn't say (inside some app frames), the usual keyboard height
   // stands in (is-typing). Then a tapped field moves up only by what it takes to clear the card's end, with a small gap, and a
-  // field already clear doesn't move (Madden, Jan 2: "The keyboard just shouldn't cover the field").
+  // field already clear doesn't move (Tokin, Jan 2: "The keyboard just shouldn't cover the field").
   var KEYBOARD_LINE = 0.58, GAP = 14;   // a phone keyboard with its suggestion bar covers about the lower 42% of the screen (iPhone, Jan 2); the gap above it, px
   var told = function () { return vv && vv.height < root.innerHeight - 120; };
   function typing(on) {
@@ -190,7 +190,7 @@
   }
   // iPhone opens a keyboard only inside a tap, and the code boxes appear after the code is emailed, well after the tap. So a step
   // whose Next brings up the code boxes (keepKeyboard) puts the cursor in a hidden number field during the tap, and draw()
-  // moves it on to the first box: the number pad stays up and can offer the code from Mail (Madden, Jan 2).
+  // moves it on to the first box: the number pad stays up and can offer the code from Mail (Tokin, Jan 2).
   var carry = null;
   function carryKeyboard() {
     if (!carry) { carry = doc.createElement('input'); carry.type = 'text'; carry.setAttribute('inputmode', 'numeric'); carry.setAttribute('aria-hidden', 'true'); carry.tabIndex = -1; carry.className = 'setup-carry'; el.appendChild(carry); }
@@ -227,7 +227,7 @@
   }
 
   // ====================== THE PEEL ======================
-  // The fold lifts from the lower right, then the card leaves to the left, the way it was pulled (Madden, Jan 2: "leave left not
+  // The fold lifts from the lower right, then the card leaves to the left, the way it was pulled (Tokin, Jan 2: "leave left not
   // right since it's peeled from the right towards left"). Timing from Blinko's card peel (apps/giddys-blinko/src/view/cardPeel.js,
   // GB.CardPeel.RELEASE: off 220 ms, Quad.easeOut). Reduced motion skips it.
   var PEEL = { liftMs: 360, liftTo: 0.9, offMs: 220 };
@@ -262,7 +262,7 @@
   }
 
   // ====================== THE LITTLE MESSAGE ======================
-  // The shared nav pop (liquidity/nav-pop.js), rising from behind the card's Back and Next row (Madden, Jan 2: "slide up from the
+  // The shared nav pop (liquidity/nav-pop.js), rising from behind the card's Back and Next row (Tokin, Jan 2: "slide up from the
   // intro screen line same style as if from lower nav"), so it never covers the fields or Next. Loaded the first time it's needed.
   // With the card closed (a setup just finished, or a page message), it rises from the page's lower nav as everywhere else.
   var pops = {};
@@ -271,7 +271,7 @@
     return pops[where];
   }
   // In the card it rises from behind Back and Next only where that leaves every field clear; otherwise the words show in the
-  // step itself, under its fields, and fade after a moment (Madden, Jan 2: the message covered the code boxes)
+  // step itself, under its fields, and fade after a moment (Tokin, Jan 2: the message covered the code boxes)
   var POP_ROOM = 64;   // px the risen message takes above the Back and Next row
   function covers() {
     var line = el.querySelector('.wbot').getBoundingClientRect().top - POP_ROOM;

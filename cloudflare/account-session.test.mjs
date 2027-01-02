@@ -1,4 +1,4 @@
-// The shared account (liquidity/account/session.js, Madden Jan 2, 2027: "one account", "minimum sign in requirements"):
+// The shared account (liquidity/account/session.js, Tokin Jan 2, 2027: "one account", "minimum sign in requirements"):
 // a sign-in is kept between visits, calls made together share one refresh, #acct=CODE from another of our sites signs in
 // and leaves the address at once, goTo() carries the sign-in only to our own sites, and the website's points session
 // (liquidity/points/site-session.js) counts the shared account as signed in with the points engine switched off.

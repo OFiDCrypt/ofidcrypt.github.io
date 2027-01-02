@@ -6,7 +6,7 @@
    The server is OFiDCrypt Commerce (GIDDYS_SERVERS.commerce, routes /v1/concierge/...). It checks everything again;
    this page only makes the steps easy.
    Sign-in: the shared account (liquidity/account/session.js), the same one the sign-up, the Shop and Commerce keep, so a
-   person signed in anywhere on our sites is signed in here (Madden, Jan 2, 2027: "one account").
+   person signed in anywhere on our sites is signed in here (Tokin, Jan 2, 2027: "one account").
    ================================================================ */
 (function (root) {
   'use strict';

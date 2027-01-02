@@ -54,14 +54,14 @@ globalThis.fetch = async (url, opts = {}) => {
 test('no owners set, or the owner: everything, and nothing is asked of the account service', async () => {
   const open = await (await me.onRequest({ request: req('/admin/api/me', 'anyone@example.com'), env: {} })).json();
   assert.deepEqual(open, { email: 'anyone@example.com', role: 'owner', scope: 'all', owner: true, can: [] });
-  const env = { ADMIN_EMAILS: 'madden@example.com', ACCOUNTS_URL: ACCOUNTS };
-  assert.equal((await (await me.onRequest({ request: req('/admin/api/me', 'Madden@Example.com'), env })).json()).owner, true, 'ADMIN_EMAILS counts as the owner list');
+  const env = { ADMIN_EMAILS: 'tokin@example.com', ACCOUNTS_URL: ACCOUNTS };
+  assert.equal((await (await me.onRequest({ request: req('/admin/api/me', 'Tokin@Example.com'), env })).json()).owner, true, 'ADMIN_EMAILS counts as the owner list');
   assert.equal((await me.onRequest({ request: req('/admin/api/me'), env })).status, 401);
   assert.deepEqual(asked, []);
 });
 
 test('staff: /admin/api/me gives the role; withRole lets through what the role covers and logs changes and refusals', async () => {
-  const env = { PANEL_OWNER_EMAILS: 'madden@example.com', ACCOUNTS_URL: ACCOUNTS, ENGINE_URL: 'https://engine.example', BLOG_GITHUB_TOKEN: 't' };
+  const env = { PANEL_OWNER_EMAILS: 'tokin@example.com', ACCOUNTS_URL: ACCOUNTS, ENGINE_URL: 'https://engine.example', BLOG_GITHUB_TOKEN: 't' };
   const sam = await (await me.onRequest({ request: req('/admin/api/me', 'sam@example.com'), env })).json();
   assert.deepEqual([sam.role, sam.owner, sam.can], ['support', false, ['orders.view', 'status.view']]);
   assert.equal((await me.onRequest({ request: req('/admin/api/me', 'stranger@example.com'), env })).status, 403);
@@ -88,10 +88,10 @@ test('staff: /admin/api/me gives the role; withRole lets through what the role c
   // The account service can't be reached: a new sign-in waits; the owner still gets in
   down = true;
   assert.equal((await me.onRequest({ request: req('/admin/api/me', 'new@example.com'), env })).status, 503);
-  assert.equal((await me.onRequest({ request: req('/admin/api/me', 'madden@example.com'), env })).status, 200);
+  assert.equal((await me.onRequest({ request: req('/admin/api/me', 'tokin@example.com'), env })).status, 200);
   down = false;
   // Owners set but no account service: only the owner
-  assert.equal((await me.onRequest({ request: req('/admin/api/me', 'sam@example.com'), env: { PANEL_OWNER_EMAILS: 'madden@example.com' } })).status, 403);
+  assert.equal((await me.onRequest({ request: req('/admin/api/me', 'sam@example.com'), env: { PANEL_OWNER_EMAILS: 'tokin@example.com' } })).status, 403);
 });
 
 test('blog: reading, writing and publishing need their own permissions', () => {
@@ -110,4 +110,7 @@ test('the engine and the swap server are told who is signed in, not a fixed "adm
   await api.serverCall(req('/admin/api/x', 'ada@example.com'), 'https://engine.example', 'The engine', 'GET', '/v1/panel');
   assert.equal(sent['X-Panel-User'], 'ada@example.com');
   assert.equal(sent['X-Panel-Access'], token('ada@example.com'));
+  assert.equal(sent['X-Panel-Site'], 'giddys', 'which admin asked');
+  await api.serverCall(new Request('https://admin.ofidcrypt.com/admin/api/x'), 'https://engine.example', 'The engine', 'GET', '/v1/panel');
+  assert.equal(sent['X-Panel-Site'], 'ofidcrypt');
 });

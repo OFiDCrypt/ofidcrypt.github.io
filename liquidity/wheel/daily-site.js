@@ -1,8 +1,8 @@
-/* Giddy's Daily Wheel on the website: the once-a-day offer for signed-in accounts on any giddys.ca page (Madden, Dec 29: "It's for
+/* Giddy's Daily Wheel on the website: the once-a-day offer for signed-in accounts on any giddys.ca page (Tokin, Dec 29: "It's for
    people with an account and it should come up daily if they're logged in on Web or on the app"; "use the existing app style
    modelling and modal ... Make sure it is theme enabled").
 
-   Loaded again since Dec 31 (Madden: "should slide out automatically with a checkbox for do not remind me"), beside the bell
+   Loaded again since Dec 31 (Tokin: "should slide out automatically with a checkbox for do not remind me"), beside the bell
    (liquidity/notify/site-bell.js), which keeps listing the spin. liquidity/core.js loads this file only when this browser is
    signed in with an email and the page is not giddys.ca/wheel itself. (It was off Dec 30 to Dec 31, the bell alone.)
    "Don't remind me" (liquidity/wheel/daily-remind.js, look daily-remind.css) sits under "Not now"; ticked, the account's reminder is

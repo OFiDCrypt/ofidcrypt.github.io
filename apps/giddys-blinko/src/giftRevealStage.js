@@ -1,5 +1,5 @@
 /**
- * The gift reveal's stage picture (Madden, Jan 2: the stage with two lamps he made for the card reveal; "The lamps may need lining up";
+ * The gift reveal's stage picture (Tokin, Jan 2: the stage with two lamps he made for the card reveal; "The lamps may need lining up";
  * "The aspect can change or be adjusted or zoomed as needed"). When CONFIG.gifts.stage names the picture, src/giftReveal.js draws it behind
  * everything in place of its own painted lamps, beams and floor light, so nothing lights over the card:
  *

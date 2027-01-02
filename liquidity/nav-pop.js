@@ -1,21 +1,21 @@
 /* Liquidity nav pop: a short message on a tab that rises from behind the lower nav, stays a moment, then sinks back the same way
-   (Madden, Dec 29: the shop's "added" pop-up in the Demo mode tab's style, which is Trip Sheet's cabin calculator tab). Looks:
+   (Tokin, Dec 29: the shop's "added" pop-up in the Demo mode tab's style, which is Trip Sheet's cabin calculator tab). Looks:
    liquidity/nav-pop.css. Used by the shop (liquidity/store/store.js say()); any page with a lower nav can use it.
 
      const say = createNavPop(el);   el: the page's message box (shop.html #toast, class "nav-pop", role="status")
      say('Golden Giddy added');      shows it; a new message while one shows takes its place and starts the wait again
      createNavPop(el, { from: footEl })  rises from behind footEl instead (the setup card's Back and Next row, liquidity/setup/setup.js,
-                                     Madden Jan 2: "slide up ... same style as if from lower nav"). el then sits inside footEl's
+                                     Tokin Jan 2: "slide up ... same style as if from lower nav"). el then sits inside footEl's
                                      positioned card, under footEl (setup.css), and --nav-pop-bottom is footEl's height.
 
-   Where it rises (Madden, Dec 29):
+   Where it rises (Tokin, Dec 29):
      - From behind whatever sits on top of the lower nav: the shop's cart bar while it is up ([data-nav-stack].is-on), else the
        lower nav itself; with neither, from the screen's bottom.
      - Demo mode (the Demo mode tab is up, liquidity/demo-tab.js): the tab sits in that same spot, so the two share it. The tab
        slides down, the message slides up in its place, and once the message has gone the tab comes back.
    The spot is worked out from each part's own CSS (its bottom plus its height), not from where the screen says it is: on a phone
    the browser's address bar hides as the page scrolls and the screen grows, and a spot measured against the screen's height then
-   put the message behind the lower nav instead of on top of the cart bar (Madden, Dec 29). It still waits for the cart bar to
+   put the message behind the lower nav instead of on top of the cart bar (Tokin, Dec 29). It still waits for the cart bar to
    finish rising (the first item brings it up), so the message never comes out behind something that is still moving. */
 
 const HOLD = 2200;     // ms the message stays up, as the old toast did

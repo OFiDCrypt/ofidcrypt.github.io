@@ -1,5 +1,5 @@
 /**
- * CRASH REPORTS AND USAGE COUNTS (Madden, Dec 30: "Add both"): the store apps tell our own points engine when something breaks, and how
+ * CRASH REPORTS AND USAGE COUNTS (Tokin, Dec 30: "Add both"): the store apps tell our own points engine when something breaks, and how
  * often a few things happen, with no outside service, no ad id and no tracking across apps. The website sends nothing.
  *
  *   Crash reports  an error the game didn't catch (window error, an unhandled promise) goes to POST /v1/app/crash with what broke

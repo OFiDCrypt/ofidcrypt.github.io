@@ -10,7 +10,7 @@
 // Card numbers stay inside the provider's form: this file only ever sees the one-time token.
 //
 // In the Android app (window.GIDDYS_APP_CARD_TAB, set by the app's native/card-tab.js) the card step runs in a browser tab:
-// Google Pay on the web refuses an app's own web view (Google's OR_BIBED_21, Madden Dec 27). Then mount() draws a short note,
+// Google Pay on the web refuses an app's own web view (Google's OR_BIBED_21, Tokin Dec 27). Then mount() draws a short note,
 // and pay() hands the cart to the server (api.cardHandoff), opens the tab's page (shop.giddys.ca/app-pay) and answers
 // { pending, inTab, orderId }: the checkout asks the server for that order's status, never the tab.
 

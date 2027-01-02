@@ -1,5 +1,5 @@
 'use strict';
-// Plinko after every round for testers, prizes that count, and the world builder button (Madden, Dec 29: "make Plinko full screen and apply
+// Plinko after every round for testers, prizes that count, and the world builder button (Tokin, Dec 29: "make Plinko full screen and apply
 // it after every round for now for testing"; "Up to three cards could be collected if there's three drops"; "make sure the build preview
 // button is there as well ... enable that for testers"). The engine decides and pays (points-engine src/plinko.js); the game asks and shows.
 const { test } = require('node:test');

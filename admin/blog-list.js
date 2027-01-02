@@ -1,5 +1,5 @@
 // The blog editor's post list (admin.giddys.ca/blog): which posts a view shows, the search, the brand filter, and each row's brand
-// edge (Madden, Jan 1, 2027: the drafts section with approvals, like the world builder approvals on admin.giddys.ca/levels, an
+// edge (Tokin, Jan 1, 2027: the drafts section with approvals, like the world builder approvals on admin.giddys.ca/levels, an
 // OFiDCrypt / Giddy's filter, a search like the live site's, and a brand colour on each card's left edge). Plain functions only, so
 // admin/blog-editor.js draws the list and the tests check the rules (cloudflare/blog-editor.test.mjs).
 

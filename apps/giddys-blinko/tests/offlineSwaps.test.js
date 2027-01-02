@@ -57,12 +57,12 @@ function wireOf() { const q = []; return { push: c => q.push(c), take: async () 
 test('two phones, no signal: offer, answer, finish; both hold the same agreement and either can send it', async () => {
   store.clear();
   const aToB = wireOf(), bToA = wireOf();
-  const A = phone('Madden', 'p_madden00001', [{ card: 'laine', copy: 3 }, { card: 'laine', copy: 7 }], { out: aToB, inp: bToA }, { confirm: true });
+  const A = phone('Tokin', 'p_tokin00001', [{ card: 'laine', copy: 3 }, { card: 'laine', copy: 7 }], { out: aToB, inp: bToA }, { confirm: true });
   const B = phone('Tiffany', 'p_tiffany0001', [{ card: 'bahbreh', copy: 2 }], { out: bToA, inp: aToB }, { confirm: ALT });
   // both phones registered their keys earlier, online
-  await A.keys.ready('p_madden00001'); const regA = store.get('giddys-blinko-swap-keys');
+  await A.keys.ready('p_tokin00001'); const regA = store.get('giddys-blinko-swap-keys');
   // (one localStorage stands for two phones here: mark both as registered for their own account)
-  A.keys.registeredFor = id => id === 'p_madden00001'; B.keys.registeredFor = id => id === 'p_tiffany0001';
+  A.keys.registeredFor = id => id === 'p_tokin00001'; B.keys.registeredFor = id => id === 'p_tiffany0001';
   assert.ok(regA);
 
   // A shows the offer; B scans it, signs and shows the answer; A scans the answer, checks it, signs and shows the finish; B scans it.
@@ -74,7 +74,7 @@ test('two phones, no signal: offer, answer, finish; both hold the same agreement
 
   const offerOnA = A.seen.find(x => x[0] === 'qr')[1].copyText;
   const offer = GB.OfflineSwaps.unpack(offerOnA, 'o');
-  assert.equal(offer.a.copy, 7, 'the newest copy is offered'); assert.equal(offer.a.name, 'Madden');
+  assert.equal(offer.a.copy, 7, 'the newest copy is offered'); assert.equal(offer.a.name, 'Tokin');
   const revA = A.seen.find(x => x[0] === 'swap')[1], revB = B.seen.find(x => x[0] === 'swap')[1];
   assert.equal(revA.give.name, 'King Laine'); assert.equal(revA.get.name, 'Bahbreh');
   assert.equal(revB.give.name, 'Bahbreh'); assert.equal(revB.get.name, 'King Laine');
@@ -83,7 +83,7 @@ test('two phones, no signal: offer, answer, finish; both hold the same agreement
   const box = JSON.parse(store.get('giddys-blinko-swap-outbox'));
   assert.equal(box.length, 1);
   const ag = box[0];
-  assert.equal(ag.a.player, 'p_madden00001'); assert.equal(ag.b.player, 'p_tiffany0001'); assert.ok(ag.until > Date.now());
+  assert.equal(ag.a.player, 'p_tokin00001'); assert.equal(ag.b.player, 'p_tiffany0001'); assert.ok(ag.until > Date.now());
   const text = GB.SwapTerms.text(ag);
   assert.equal(await GB.SwapKeys.verify(offer.a.key, text, ag.sigA), true, 'A\u2019s yes is on these exact terms');
   const answer = GB.OfflineSwaps.unpack(B.seen.find(x => x[0] === 'qr')[1].copyText, 'a');
@@ -105,7 +105,7 @@ function keyServer() {
   return { as, owner };
 }
 
-test('two accounts on one phone each get a key of their own, so the second one is set up too (Madden, Dec 31: BkinoKing)', async () => {
+test('two accounts on one phone each get a key of their own, so the second one is set up too (Tokin, Dec 31: BkinoKing)', async () => {
   store.clear();
   const server = keyServer(), phoneStore = (() => { const v = new Map(); return { get: async k => v.get(k) || null, set: async (k, x) => { v.set(k, x); } }; })();
   let who = 'p_tiffany0001';
@@ -127,22 +127,22 @@ test('two accounts on one phone each get a key of their own, so the second one i
 test('a phone set up by builds 139-149 keeps its first account\u2019s key, and a second account that was refused now gets its own', async () => {
   store.clear();
   const server = keyServer(), v = new Map(), phoneStore = { get: async k => v.get(k) || null, set: async (k, x) => { v.set(k, x); } };
-  // the old build: one pair ('pair') registered for Madden's main account, recorded in the old one-key record
-  const old = GB.SwapKeys.create({ request: server.as('p_madden00001'), store: phoneStore });
+  // the old build: one pair ('pair') registered for Tokin's main account, recorded in the old one-key record
+  const old = GB.SwapKeys.create({ request: server.as('p_tokin00001'), store: phoneStore });
   const firstKey = await old.publicKey();
-  await server.as('p_madden00001')('POST', '/v1/me/swap-keys', { publicKey: firstKey });
-  store.set('giddys-blinko-swap-key', JSON.stringify({ player: 'p_madden00001', keyId: 'sk_old', spki: firstKey }));
+  await server.as('p_tokin00001')('POST', '/v1/me/swap-keys', { publicKey: firstKey });
+  store.set('giddys-blinko-swap-key', JSON.stringify({ player: 'p_tokin00001', keyId: 'sk_old', spki: firstKey }));
   // the new build on the same phone
-  let who = 'p_madden00001';
+  let who = 'p_tokin00001';
   const keys = GB.SwapKeys.create({ request: (m, p, b) => server.as(who)(m, p, b), store: phoneStore });
-  assert.equal(keys.registeredFor('p_madden00001'), true, 'still set up with no signal');
-  assert.equal(await keys.publicKey('p_madden00001'), firstKey, 'the same key as before');
+  assert.equal(keys.registeredFor('p_tokin00001'), true, 'still set up with no signal');
+  assert.equal(await keys.publicKey('p_tokin00001'), firstKey, 'the same key as before');
   assert.equal(keys.registeredFor('p_bkinoking01'), false);
   who = 'p_bkinoking01';
   assert.equal(await keys.ready('p_bkinoking01'), true);
   assert.notEqual(await keys.publicKey('p_bkinoking01'), firstKey);
   assert.equal(keys.registeredFor('p_bkinoking01'), true);
-  assert.equal(await keys.publicKey('p_madden00001'), firstKey, 'the first account is untouched');
+  assert.equal(await keys.publicKey('p_tokin00001'), firstKey, 'the first account is untouched');
 });
 
 test('a first key that the server says belongs to another account: this account makes a fresh key instead of staying not set up', async () => {
@@ -184,7 +184,7 @@ test('back online: the outbox sends, the result is said once, and a card that ch
 test('not set up yet (never online with swaps on), or a wrong code: plain words, nothing saved', async () => {
   store.clear();
   const wire = wireOf(), none = wireOf();
-  const A = phone('Madden', 'p_madden00001', [{ card: 'laine', copy: 3 }], { out: none, inp: none }, { confirm: true });
+  const A = phone('Tokin', 'p_tokin00001', [{ card: 'laine', copy: 3 }], { out: none, inp: none }, { confirm: true });
   await A.offline.start({ card: 'laine', name: 'King Laine' });
   assert.equal(A.seen[0][1].title, 'Offline swaps aren\u2019t set up yet');
   const B = phone('Tiffany', 'p_tiffany0001', [{ card: 'bahbreh', copy: 2 }], { out: none, inp: wire }, { confirm: ALT });
@@ -204,9 +204,9 @@ test('the scripts load in order, and the QR maker, codes and link are the shared
 test('both review screens show the same match code, and the card book line waits for signal', async () => {
   store.clear();
   const aToB = wireOf(), bToA = wireOf();
-  const A = phone('Madden', 'p_madden00001', [{ card: 'laine', copy: 3 }], { out: aToB, inp: bToA }, { confirm: true });
+  const A = phone('Tokin', 'p_tokin00001', [{ card: 'laine', copy: 3 }], { out: aToB, inp: bToA }, { confirm: true });
   const B = phone('Tiffany', 'p_tiffany0001', [{ card: 'bahbreh', copy: 2 }], { out: bToA, inp: aToB }, { confirm: ALT });
-  A.keys.registeredFor = id => id === 'p_madden00001'; B.keys.registeredFor = id => id === 'p_tiffany0001';
+  A.keys.registeredFor = id => id === 'p_tokin00001'; B.keys.registeredFor = id => id === 'p_tiffany0001';
   assert.equal(GB.OfflineSwaps.pendingLine(), null, 'nothing waits yet');
   const aDone = A.offline.start({ card: 'laine', name: 'King Laine' });
   await new Promise(r => setTimeout(r, 20));
@@ -214,9 +214,9 @@ test('both review screens show the same match code, and the card book line waits
   const code = s => /Match code ([A-Z2-9]{4})\./.exec(s.body)[1];
   const revA = A.seen.find(x => x[0] === 'swap')[1], revB = B.seen.find(x => x[0] === 'swap')[1];
   assert.equal(code(revA), code(revB));
-  assert.match(revA.body, /Tiffany/); assert.match(revB.body, /Madden/);
+  assert.match(revA.body, /Tiffany/); assert.match(revB.body, /Tokin/);
   // (one localStorage stands for both phones here, so the line is Tiffany's phone's, which saved last)
-  assert.equal(GB.OfflineSwaps.pendingLine(), 'Swap waiting for signal: King Laine from Madden', 'never shown as yours before the server says so');
+  assert.equal(GB.OfflineSwaps.pendingLine(), 'Swap waiting for signal: King Laine from Tokin', 'never shown as yours before the server says so');
 });
 
 /** Two phones in one room: a stand-in for the CabinBle plug-in (found, connect, incoming), carrying text between in-memory pipes. */
@@ -266,21 +266,21 @@ function nearbyPhone(name, id, copies, ble, tapper) {
 test('nearby by Bluetooth: no scanning, the same match code on both phones, and the same agreement as with codes', async () => {
   store.clear();
   const room = roomOf();
-  const A = nearbyPhone('Madden', 'p_madden00001', [{ card: 'laine', copy: 3 }], room('A'), true);   // Madden taps Tiffany's name: Madden's phone offers
+  const A = nearbyPhone('Tokin', 'p_tokin00001', [{ card: 'laine', copy: 3 }], room('A'), true);   // Tokin taps Tiffany's name: Tokin's phone offers
   const B = nearbyPhone('Tiffany', 'p_tiffany0001', [{ card: 'bahbreh', copy: 2 }], room('B'), false);
   const bDone = B.offline.start({ card: 'bahbreh', name: 'Bahbreh' });
   await new Promise(r => setTimeout(r, 10));
   await Promise.all([A.offline.start({ card: 'laine', name: 'King Laine' }), bDone]);
   [A, B].forEach(P => { assert.equal(P.seen.filter(x => x[0] === 'qr' || x[0] === 'scan').length, 0, 'no codes shown or scanned'); });
   const linkedA = A.seen.find(x => x[0] === 'confirm' && /^Linked with/.test(x[1].title))[1], linkedB = B.seen.find(x => x[0] === 'confirm' && /^Linked with/.test(x[1].title))[1];
-  assert.equal(linkedA.title, 'Linked with Tiffany'); assert.equal(linkedB.title, 'Linked with Madden');
+  assert.equal(linkedA.title, 'Linked with Tiffany'); assert.equal(linkedB.title, 'Linked with Tokin');
   assert.equal(linkedA.big, linkedB.big, 'the same match code on both screens');
   assert.match(A.seen.find(x => x[0] === 'swap')[1].body, new RegExp('Match code ' + linkedA.big));
   assert.equal(A.seen[A.seen.length - 1][1].title, 'Swap saved'); assert.equal(B.seen[B.seen.length - 1][1].title, 'Swap saved');
   const box = JSON.parse(store.get('giddys-blinko-swap-outbox'));
   assert.equal(box.length, 1);
   const ag = box[0], text = GB.SwapTerms.text(ag);
-  assert.equal(ag.a.player, 'p_madden00001'); assert.equal(ag.b.player, 'p_tiffany0001');
+  assert.equal(ag.a.player, 'p_tokin00001'); assert.equal(ag.b.player, 'p_tiffany0001');
   assert.ok(ag.sigA && ag.sigB && text, 'both yeses saved on one agreement (the signatures are checked in the codes test above)');
 });
 
@@ -311,7 +311,7 @@ test('Wi-Fi riding along with the codes: the finish comes over the link, so it t
     return { seen, offline: GB.OfflineSwaps.create({ request: async () => { throw Object.assign(new Error('x'), { status: 0 }); }, ui, keys, me: () => ({ id, name }), copies: () => copies, refreshMe: async () => {}, whenHome: fn => fn(), altPicked: ALT, link }) };
   };
   const aToB = wireOf(), bToA = wireOf();
-  const A = mkPhone('Madden', 'p_madden00001', [{ card: 'laine', copy: 3 }], aToB, bToA, true);
+  const A = mkPhone('Tokin', 'p_tokin00001', [{ card: 'laine', copy: 3 }], aToB, bToA, true);
   const B = mkPhone('Tiffany', 'p_tiffany0001', [{ card: 'bahbreh', copy: 2 }], bToA, aToB, ALT);
   const aDone = A.offline.start({ card: 'laine', name: 'King Laine' });
   await new Promise(r => setTimeout(r, 20));
