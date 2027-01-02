@@ -61,11 +61,44 @@ test('the page, its scripts and the way in from the account page', () => {
   assert.doesNotMatch(editor, /innerHTML/, 'seller text is never read as HTML');
   // Jan 2 design check: the editor is made of the store's shared pieces, with no look of its own for them
   assert.match(page, /href="\/liquidity\/store\/store\.css/, 'the store\u2019s rows, heads, badges and quiet buttons');
-  for (const shared of ["'ghead'", "'lines'", "'line'", "'qty'", "'linkbtn'", "'cq-choice'"]) assert.ok(editor.includes(shared), shared);
+  for (const shared of ["'ghead'", "'lines tickets'", "'line ticket ticket-in'", "'qty qty-plate'", "'linkbtn'", "'cq-choice'"]) {
+    assert.ok(editor.includes(shared), shared);
+  }
   const sheet = read('liquidity/seller/products.css');
   for (const gone of ['.sp-switch', '.sp-link', '.sp-move', '.sp-list', '.sp-head', '#e06666']) assert.ok(!sheet.includes(gone), gone);
   assert.equal(STATUS.active.badge, 'badge badge-live', 'the site\u2019s own status badge');
   const signup = read('liquidity/signup/signup.js');
   assert.match(signup, /var PRODUCTS = '\/pages\/products'/);
   assert.match(signup, /merchant \? '<div class="btn-row"><a class="btn btn-primary" href="' \+ PRODUCTS \+ '">Your products<\/a>/);
+});
+
+test('the editor on the Liquidity template: tickets, gold order box, grip, Publish on the right', () => {
+  const page = read('pages/products.html');
+  const editor = read('liquidity/seller/products.js');
+  const frame = read('liquidity/seller/seller-nav.js');
+  const store = read('liquidity/store/store.css');
+  const core = read('liquidity/core.css');
+  // the lower nav and the two side panels, from the shared pieces
+  assert.match(page, /href="\/liquidity\/tabs\.css/);
+  assert.match(page, /href="\/liquidity\/side-panel\/side-panel\.css/);
+  assert.match(editor, /mountSellerNav\(/);
+  assert.match(frame, /import \{ createSidePanel \} from '\.\.\/side-panel\/side-panel\.js'/);
+  assert.match(frame, /class: 'tabs tabs-labelled'/);
+  for (const side of ["side: 'left'", "side: 'right'"]) assert.ok(frame.includes(side), side);
+  assert.match(read('liquidity/tabs.css'), /\.tabs a, \.tabs button \{/, 'a tab can be a button that opens a panel');
+  // the perforation is one shared piece (core.css), not a copy of Trip Sheet's
+  assert.match(core, /^\.perf \{/m);
+  assert.match(core, /^\.perf-left \{/m);
+  assert.match(editor, /'ticket-stub perf-left'/);
+  // the gold: one set of values in core.css, worn by the Coming soon badge and the order box
+  assert.match(core, /\.badge-soon \{ --plate-ink: var\(--gold-ink\); --plate-edge: var\(--gold-edge\); --plate: var\(--gold\); \}/);
+  assert.match(store, /\.qty-plate \{/);
+  // phones drag by the grip; the arrows stay for keyboards and screen readers, hidden from sight only
+  assert.match(editor, /class: 'qty-grip'[^\n]*'aria-hidden': 'true'/);
+  assert.match(editor, /pointerdown: \(e\) => startDrag\(e, p\.id\)/);
+  assert.match(store, /\.qty-plate \.qty-arrow \{ position: absolute; width: 1px;/);
+  assert.match(store, /prefers-reduced-motion: reduce\) \{ \.tickets\.is-sorting/);
+  // Publish is the filled button on the right of Add; Save is on the right of Cancel and Remove
+  assert.match(editor, /h\('div', \{ class: 'btn-row' \}, \[add, h\('button', \{ class: 'btn btn-primary'[^\n]*text: 'Publish changes'/);
+  assert.match(editor, /class: canPublish \? 'btn' : 'btn btn-primary'/);
 });

@@ -1,0 +1,15 @@
+/* Liquidity wallet: a partner's mark, the round tile for a partner's logo (liquidity/wallet/partners.js markHtml and
+   markClass). Shared by the wallet's sheets (wallet.html) and the Getting SOL and USDC help page (pages/get-sol.html), so
+   every partner logo sits the same way everywhere (Tokin, Jan 2 2027: KOHO's logo wasn't scaling in its circle).
+   The whole logo always shows (contain, never cropped), centred with the same inner room on every side. */
+/* Its logo whole on a white round tile, or its name on a brand tile until there is a logo */
+.partner-mark { display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--brand); color: #fff; font: 900 15px/1 var(--font); letter-spacing: 0.02em; }
+.partner-mark:has(img) { background: #fff; }
+.partner-mark img { width: 100%; height: 100%; object-fit: contain; padding: 10%; }
+.partner-mark.small { width: 40px; height: 40px; font-size: 10px; }
+/* The Giddy's circle: purple into pink, behind KOHO's wordmark and the Flipeet badge (the brand pack's colours) */
+.partner-mark.is-giddy { background: linear-gradient(135deg, var(--brand), var(--accent)); }
+.partner-mark.is-giddy img { padding: 8%; }
+/* In a page card's top row (pages/get-sol.html): the same 56 px as the card's other round pictures (core.css .card-top img) */
+.card-top .partner-mark { width: 56px; height: 56px; flex: none; }
+.card-top .partner-mark img { border-radius: 0; }

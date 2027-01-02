@@ -5,8 +5,18 @@
    Madden sends it) gets a Sign up button to its own site. Buttons just say Sign up (Madden, Jan 2): the card names the
    service. The cards carry .project, so the button row sits 6 px under the text (pages.css), like the partner cards.
    data-primary makes the button the card's main one. */
-import { PARTNERS } from './partners.js';
-import { h } from '../dom.js';
+import { PARTNERS, markClass, markHtml } from './partners.js';
+import { fadeIn, h } from '../dom.js';
+
+// Each card's round logo: the same mark the wallet's sheets draw (partner-mark.css), so KOHO sits on the Giddy's circle
+for (const mark of document.querySelectorAll('[data-mark]')) {
+    const p = PARTNERS[mark.dataset.mark];
+    if (!p) continue;
+    mark.className = `partner-mark ${markClass(p)}`;
+    mark.innerHTML = markHtml(p);
+    const img = mark.querySelector('img');
+    if (img) fadeIn(img);   // fades in once loaded, never pops in (core.css img.fade-in)
+}
 
 for (const box of document.querySelectorAll('[data-partner]')) {
     const p = PARTNERS[box.dataset.partner];
