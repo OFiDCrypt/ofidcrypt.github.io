@@ -4,6 +4,9 @@
    card, step bar, fields and peel are liquidity/setup/setup.css; the lean and corner are liquidity/lean.css.
    ================================================================ */
 .signup .section-head { margin-bottom: 18px; }
+/* The page waits hidden until signup.js has drawn the account panel at its final size, then fades up (loading.css .lq-reveal),
+   so nothing shows half-drawn or shifts on load (Madden, Jan 2: "fractional content that's seen visible first") */
+html.signup-wait main, html.signup-wait .footer { visibility: hidden; }
 .signup-account { display: grid; gap: 12px; margin: 0 0 28px; }
 .signup-account .sum b { animation: setup-fade .3s ease both; }   /* values fade in as they load, never pop */
 .signup-account .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }

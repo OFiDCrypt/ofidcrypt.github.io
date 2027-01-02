@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-CA">
+<html lang="en-CA" class="signup-wait">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -29,11 +29,14 @@
   <link rel="stylesheet" href="/brands/ofidcrypt/pages.css">
   <link rel="stylesheet" href="/liquidity/store/store.css">          <!-- the shop's cards, lists and buttons (team 1's, loaded as is) -->
   <link rel="stylesheet" href="/liquidity/concierge/request.css">    <!-- the fields (.cq-field) -->
+  <link rel="stylesheet" href="/liquidity/loading.css">            <!-- .lq-reveal: the page fades up once drawn -->
   <link rel="stylesheet" href="/liquidity/demo-tab.css">
   <link rel="stylesheet" href="/liquidity/nav-pop.css">
   <link rel="stylesheet" href="/liquidity/lean.css?v=2027-01-02a">
   <link rel="stylesheet" href="/liquidity/setup/setup.css?v=2027-01-02a">
   <link rel="stylesheet" href="/liquidity/signup/signup.css?v=2027-01-02a">
+  <!-- Until the account panel is drawn the page stays hidden, then fades up (signup.js); never longer than 1.5 s -->
+  <script>setTimeout(function () { document.documentElement.classList.remove("signup-wait"); }, 1500);</script>
 </head>
 <body>
   <header class="header">

@@ -194,6 +194,12 @@
   // The panel is drawn at once, signed in or out as this browser already knows, so the page has its final layout from the start
   // and the cards below never move under a finger (Madden, Jan 2: the sign-in card opened from a tap that the page's shift moved)
   paint();
+  root.requestAnimationFrame(function () {
+    var html = root.document.documentElement;
+    if (!html.classList.contains('signup-wait')) return;
+    html.classList.remove('signup-wait');
+    var main = root.document.querySelector('main'); if (main) main.classList.add('lq-reveal');
+  });
   A.ready.then(load);
 })(window);
 
