@@ -691,7 +691,7 @@
     function askNameOnce() {
       if (opts.nicknameFirst === false || !me || !isUnnamed(me.profile) || state.nameAsked) return;   // nicknameFirst false: tests of other flows
       state.nameAsked = true; save();
-      whenHome(() => pickName());
+      whenHome(() => pickName());   // the family version: Giddy picks it (pickName)
     }
 
     /** The catalog (prices and what is owned), read at most once a minute; a failed read keeps the last good one. */
@@ -986,6 +986,7 @@
     /** A guest picks a player name first (the engine's Guest change): saved with the leaderboards on, which they can turn off any time. */
     async function pickName() {
       if (!(await readyForAccount('Picking a nickname'))) return;
+      if (familyOn()) { await giddyPicks(); return; }
       const typed = await ui.prompt({ title: 'Pick a nickname', body: 'The name Giddy\u2019s Blinko and your other Giddy\u2019s apps show for you. Do not use your real name or contact details.', placeholder: 'Nickname', text: true, value: '', ok: 'SAVE NAME', cancel: 'LATER' });
       if (typed === null) return;
       const name = String(typed).trim().replace(/\s+/g, ' ');
@@ -996,16 +997,29 @@
       if (boards) await saveBoardChoice({ onLeaderboards: true }, 'Not changed');
     }
 
+    /** The family version (src/familyMode.js): nobody types a name. Giddy picks one, ANOTHER NAME picks again, KEEP IT saves it. */
+    async function giddyPicks() {
+      const F = GB.Family;
+      for (let tries = 0; tries < 50; tries++) {
+        const name = F.giddyName(), r = await ui.confirm(F.WORDS.giddyPicked(name));
+        if (r === ALT_PICKED) continue;
+        if (r) await saveBoardChoice({ name }, 'Name not saved');
+        return;
+      }
+    }
+
     async function toggleBoards() {
       if (!(await readyForAccount('The leaderboard switch'))) return;
       const on = me.profile.onLeaderboards === true;
       if (on) { await saveBoardChoice({ onLeaderboards: false }, 'Not changed'); return; }
+      if (familyOn()) { await saveBoardChoice({ onLeaderboards: true }, 'Not changed'); return; }   // the name Giddy picked, never typed
       const name = await askName(ownName());
       if (name === null) return;
       await saveBoardChoice({ onLeaderboards: true, name }, 'Not changed');
     }
 
     async function changeName() {
+      if (familyOn()) return;   // the family version: a name Giddy picked is kept (src/familyMode.js)
       if (!(await readyForAccount('Changing your name'))) return;
       const name = await askName(ownName());
       if (name === null || name === me.profile.name) return;

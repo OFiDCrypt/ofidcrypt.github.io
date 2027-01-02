@@ -1,10 +1,10 @@
 # Pictures of the way in to the sign-up page (headers, phone menus, store setup's Store email) at 320 and 412 px, before
 # (redesign) and after (signup-way-in), plus the "Your store is set up" email sample. Side branch signup-way-in-shots only
-# (never merged). Pushes the pictures to signup-way-in-shots-t1-pics. Builds and publishes nothing.
-name: Sign-up way in pictures
+# (never merged). Pushes the pictures to player-name-mock-shots-pics. Builds and publishes nothing.
+name: Player name mock pictures
 on:
   push:
-    branches: [signup-way-in-shots-t1]
+    branches: [player-name-mock-shots]
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,18 +24,15 @@ jobs:
         run: |
           npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
-      - name: Pictures before and after
+      - name: Mock pictures
         run: |
-          mkdir -p /tmp/shots /tmp/before
-          git worktree add /tmp/before origin/redesign
+          mkdir -p /tmp/shots
           (python3 -m http.server 8150 >/tmp/a.log 2>&1 &)
-          (cd /tmp/before && python3 -m http.server 8151 >/tmp/b.log 2>&1 &)
           sleep 2
-          NODE_PATH=/tmp/node_modules node cloudflare/shots/signup-way-in-shots.js http://localhost:8151 /tmp/shots before | tee /tmp/r.txt
-          NODE_PATH=/tmp/node_modules node cloudflare/shots/signup-way-in-shots.js http://localhost:8150 /tmp/shots after | tee -a /tmp/r.txt
+          NODE_PATH=/tmp/node_modules node cloudflare/shots/player-name-mock.js http://localhost:8150 /tmp/shots | tee /tmp/r.txt
       - name: Push the pictures
         if: always()
         run: |
-          cd /tmp/shots && git init -q && git checkout -q -b signup-way-in-shots-t1-pics && cp /tmp/r.txt result.txt
+          cd /tmp/shots && git init -q && git checkout -q -b player-name-mock-shots-pics && cp /tmp/r.txt result.txt
           git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" signup-way-in-shots-t1-pics
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" player-name-mock-shots-pics
