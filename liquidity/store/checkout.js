@@ -6,13 +6,14 @@
 //                card: the provider's own card form gives a one-time token; the server prices the cart and charges it
 //                (pay-card.js; card numbers never touch this page's code or the server)
 // Store data, the server and the wallet are passed in, so any Liquidity store can reuse this.
+// phone (optional, pay-phone.js): "Pay with phone" beside the usual button on a computer; a phone pays the same cart.
 // Which tokens it offers, and under which group headings, comes from the order server (api.tokens());
 // the store data only says how each token looks (label, picture, decimals).
 
 import { esc, money, amount, round2, fromRaw, shortId, keep } from './format.js';
 import { openSheet, onSheetChange } from './sheets.js';
 
-export function createCheckout({ store, cart, api, wallet, card, priceOf, titleOf, imgOf, say, testCode, demo, testShop }) {
+export function createCheckout({ store, cart, api, wallet, card, phone = null, priceOf, titleOf, imgOf, say, testCode, demo, testShop }) {
     const co = store.checkout;
     const cur = store.currency;
     const fmt = (v) => money(v, cur, store.locale);
@@ -80,6 +81,9 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         return `<ol class="costeps" aria-label="Checkout steps">${STEPS.map(([, label], i) =>
             `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"${i === at ? ' aria-current="step"' : ''}>${label}</li>`).join('')}</ol>`;
     }
+    // The store's contact line; a Commerce store that hasn't set its contact email yet shows none
+    const askLine = (lead) => (store.contact
+        ? `<p class="note">${esc(lead)} <a href="mailto:${esc(store.contact)}">${esc(store.contact)}</a></p>` : '');
     const info = (title, text, tone = '') => `<div class="dev ${tone}"><b>${esc(title)}</b>${text ? esc(text) : ''}</div>`;
     const msgBox = () => (s.msg ? info(s.msg.title, s.msg.text, s.msg.tone) : '');
     const demoBox = () => (demo ? info('Demo checkout', 'Nothing is charged and no wallet is used. The real shop uses the same steps.') : '');
@@ -188,6 +192,11 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         return `<div class="list sum">${rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
     }
 
+    // "Pay with phone" beside the usual button, on a computer only (pay-phone.js); the usual button stays as it was
+    const withPhone = (primary) => (phone?.shown()
+        ? `<div class="btn-row"><button class="btn" type="button" data-co="phone">Pay with phone</button>${primary}</div>`
+        : primary);
+
     function viewPay() {
         const c = co.card || {};
         const cardOn = Boolean(card?.ready);
@@ -200,7 +209,7 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
             ${totals()}
             <p class="note">Card payments are in ${esc(cur)}. You enter your card on the next step, in the card processor's secure form.</p>
             ${msgBox()}
-            <button class="btn btn-primary" type="button" data-co="toReview">Review order</button>
+            ${withPhone('<button class="btn btn-primary" type="button" data-co="toReview">Review order</button>')}
             <button class="cancel" type="button" data-co="ship">Back to delivery</button>`;
         }
         return `${tiles}
@@ -210,7 +219,7 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
             ${totals()}
             <p class="note">${esc(store.priceNote || '')} Estimates use live prices; you see the exact amount before you pay.</p>
             ${msgBox()}
-            <button class="btn btn-primary" type="button" data-co="toReview"${wallet.address ? '' : ' disabled'}>${wallet.address ? 'Review order' : 'Connect a wallet to continue'}</button>
+            ${withPhone(`<button class="btn btn-primary" type="button" data-co="toReview"${wallet.address ? '' : ' disabled'}>${wallet.address ? 'Review order' : 'Connect a wallet to continue'}</button>`)}
             <button class="cancel" type="button" data-co="ship">Back to delivery</button>`;
     }
 
@@ -252,7 +261,7 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
             ${msgBox()}
             ${o ? `<button class="btn btn-primary" type="button" data-co="sign"${s.busy ? ' disabled' : ''}>Pay in ${esc(wallet.name || 'wallet')}</button>`
                 : `<button class="btn btn-primary" type="button" data-co="order"${s.busy ? ' disabled' : ''}>${s.busy ? 'Getting the exact amount…' : 'Get exact amount'}</button>`}
-            <p class="note">Questions about an order: <a href="mailto:${esc(store.contact)}">${esc(store.contact)}</a></p>
+            ${askLine('Questions about an order:')}
             <button class="cancel" type="button" data-co="pay">Back to payment</button>`;
     }
 
@@ -269,7 +278,7 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
             <div id="coCardMsg">${msgBox()}</div>
             <button class="btn btn-primary" type="button" data-co="cardpay" id="coCardPay">Pay ${fmt(total)}</button>
             <p class="note">Your card details go straight to the card processor. ${esc(store.name)} never sees them.</p>
-            <p class="note">Questions about an order: <a href="mailto:${esc(store.contact)}">${esc(store.contact)}</a></p>
+            ${askLine('Questions about an order:')}
             <button class="cancel" type="button" data-co="pay">Back to payment</button>`;
     }
 
@@ -347,7 +356,7 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         return `<div class="paybox center ok"><div class="big">${esc(big)}</div><span class="note">Order ${esc(shortId(o.orderId))}</span>${paidCard}${practice}</div>
             ${o.lines ? linesList(o.lines) : ''}
             ${o.totalCad != null ? totals(o) : ''}
-            <p class="note">Keep your order number. Questions: <a href="mailto:${esc(store.contact)}">${esc(store.contact)}</a></p>
+            ${askLine('Keep your order number. Questions:')}
             ${s.signature && !demo && !o.card ? `<a class="btn" href="${esc(explorerUrl(s.signature))}" target="_blank" rel="noopener">View the payment on ${esc(explorerName)}</a>` : ''}
             ${o.receiptUrl && /^https:\/\//.test(o.receiptUrl) ? `<a class="btn" href="${esc(o.receiptUrl)}" target="_blank" rel="noopener">View your card receipt</a>` : ''}
             <button class="btn btn-primary" type="button" data-close>Back to the shop</button>`;
@@ -467,7 +476,7 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
                 s.busy = false;
                 s.msg = err.status === 0
                     ? { title: 'Still checking', text: 'We lost the connection. Your payment is safe on Solana; tap Check again.' }
-                    : { title: 'We couldn\'t confirm this payment', text: `${err.message} Please email ${store.contact} with order ${shortId(s.order.orderId)}.`, tone: 'bad' };
+                    : { title: 'We couldn\'t confirm this payment', text: `${err.message} Please ${store.contact ? `email ${store.contact}` : 'contact the store'} with order ${shortId(s.order.orderId)}.`, tone: 'bad' };
                 return render();
             }
             await new Promise((r) => setTimeout(r, 3000));
@@ -475,6 +484,28 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         s.busy = false;
         s.msg = { title: 'Still waiting for Solana', text: 'The payment was sent but isn\'t confirmed yet. Tap Check again in a moment.' };
         render();
+    }
+
+    // A phone pays this cart (pay-phone.js); once the server says it's paid, the thank-you shows the order as usual
+    async function payByPhone() {
+        s.msg = null;
+        try {
+            await phone.open({
+                cart: { items: cart.items(), shipping: s.shipping, testCode: testCode || undefined },
+                payToken: isCard() ? null : s.token,
+                card: Boolean(card?.ready),
+                onPaid: async ({ orderId, method }) => {
+                    let o = null;
+                    try { o = await api.order(orderId); } catch { /* the thank-you then shows the order number alone */ }
+                    s.method = method === 'card' ? 'card' : 'token';
+                    s.order = { ...(o || {}), orderId };
+                    finish();
+                },
+            });
+        } catch (err) {
+            s.msg = { title: 'Pay with phone didn\'t open', text: err?.message || 'Please try again in a moment.', tone: 'bad' };
+            render();
+        }
     }
 
     function finish() {
@@ -515,6 +546,7 @@ export function createCheckout({ store, cart, api, wallet, card, priceOf, titleO
         // A card's Pay button shows the exact total, so the server's quote is in before the card step opens
         if (act === 'toReview') { if (stopIfShort()) return; if (isCard() || wallet.address) { if (isCard()) await refreshQuote(); go('review'); } return; }
         if (act === 'cardpay') return payByCard();
+        if (act === 'phone') return payByPhone();
         if (act === 'order') return placeOrder();
         if (act === 'sign') return signAndPay();
         if (act === 'recheck') return confirmLoop(5);
