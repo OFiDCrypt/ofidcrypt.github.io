@@ -170,9 +170,9 @@ test('Pixel Giddy and Giddy Geezers (Tokin, Jan 2 2027: "the same status as the 
   const all = {}; S.forEach(sr => sr.kinds.forEach(k => { all[k.id] = 2; }));
   assert.deepEqual(GB.cardCount(all), GB.cardCount({}), 'holding them changes nothing in CARDS');
   const cap = S[0].kinds.find(k => k.edition);
-  assert.deepEqual(GB.EmotePage.tileLabel(cap), { text: 'Holo  \u00b7  #0007', color: '#5fd068' }, 'Captain Trench shows his edition in green');
+  assert.deepEqual(GB.EmotePage.tileLabel(cap), { text: 'Holo  \u00b7  #0002', color: '#5fd068' }, 'Captain Trench shows his edition in green');
   // the admin panel's switch, per series
-  GB.EmotePage.setSeries({ 'pixel-giddy-s1': 'hidden', 'giddy-geezers-s1': 'live' });
+  GB.EmotePage.setSeries({ 'pixel-s1': 'hidden', 'geezers-s1': 'live' });
   try {
     const p2 = GB.cardPages({});
     assert.ok(!p2.some(p => p.looksSeries === 'pixel-giddy'), 'hidden: no page');

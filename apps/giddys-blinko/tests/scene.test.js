@@ -1512,8 +1512,8 @@ test('card collection pages: one per collection, in order, every card on exactly
     ['challengers', ['bahbreh', 'armoured', 'laine']],
     ['heroes', ['hero-giddy', 'hero-buster', 'hero-rex', 'hero-grampa', 'hero-tokin-junior']],
     ...Array.from({ length: 17 }, (_, i) => ['bouncy', Array.from({ length: Math.min(6, 100 - i * 6) }, (_, j) => `emote-${String(i * 6 + j + 1).padStart(4, '0')}`)]),   // looks only (view/emotePage.js)
-    ['pixel-giddy', ['pixel-giddy-0005', 'pixel-giddy-0004', 'pixel-giddy-0007']],   // looks only (Jan 2 2027)
-    ['giddy-geezers', ['giddy-geezer-0003', 'giddy-geezer-0002', 'giddy-geezer-0004']],
+    ['pixel-giddy', ['pixel-0001', 'pixel-0002', 'pixel-0003']],   // looks only (Jan 2 2027)
+    ['giddy-geezers', ['geezer-0001', 'geezer-0002', 'geezer-0003']],
     ['boosts', ['boost-hot-streak', 'boost-magnet-hands', 'boost-spike-shield', 'boost-slow-spin', 'boost-coin-rush']],
   ]);
   assert.equal(pages.filter(p => !p.looksOnly && !p.comingSoon).reduce((n, p) => n + p.kinds.length, 0), GB.CONFIG.card.kinds.length);
