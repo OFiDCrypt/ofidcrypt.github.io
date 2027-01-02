@@ -42,6 +42,7 @@
     show(element, info, onRetry) {
       if (typeof document === 'undefined' || !element) return { remove() {} };
       if (!document.getElementById('gble-style')) { const st = document.createElement('style'); st.id = 'gble-style'; st.textContent = CSS; document.head.appendChild(st); }
+      if (GB.Splash && GB.Splash.fonts) GB.Splash.fonts();   // Jost from the game's own files (it may show before the splash has played)
       if (getComputedStyle(element).position === 'static') element.style.position = 'relative';
       const text = LoadError.describe(info, typeof navigator !== 'undefined' ? navigator.onLine : true);
       const root = document.createElement('div');
