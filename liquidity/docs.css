@@ -30,12 +30,13 @@
 .docs-sheet a[aria-current="page"] { color: var(--brand-strong); font-weight: 600; }
 .docs-sheet .side-group { margin-top: 14px; }
 /* Folding groups in the docs menu and left bar (learn/src/build.mjs) and the blog's Show more (liquidity/blog-brands.js) */
-.side-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 6px 0; }
+.side-fold > summary.side-group { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 12px 8px 12px 0; border-bottom: 1px solid var(--line); }
+.side-fold > a { display: block; }
+.side-fold[open] { padding-bottom: 6px; }
 .side-fold > summary::-webkit-details-marker { display: none; }
 .side-fold > summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 200ms ease; margin-right: 4px; }
 .side-fold[open] > summary::after { transform: rotate(-135deg); }
-.side-fold:first-of-type > summary { margin-top: 0; }
-.side-more { display: inline-block; margin: 8px 0 0; padding: 6px 8px; background: none; border: 0; color: var(--brand-strong); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.side-more { display: inline-block; justify-self: start; margin: 8px 0 0; padding: 6px 8px; background: none; border: 0; color: var(--brand-strong); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
 .side-more[hidden] { display: none; }
 
 /* Layout: menu, page, and on wide screens the page's own contents */
