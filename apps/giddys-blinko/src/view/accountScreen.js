@@ -378,7 +378,7 @@
 
     /**
      * Signed in, the account card (Madden, Jan 2, mockup https://claude.ai/artifact/25tgjtmWF1tfq2oBmVevoN): the level ribbon (number only),
-     * the name (no pencil; Madden, Jan 2: a name isn't edited on the card), how this phone plays, the points, SHARE in the upper right
+     * the name with a pencil beside it (PICK A PLAYER NAME or CHANGE MY NAME), how this phone plays, the points, SHARE in the upper right
      * (SHARE MY RANK), then ACCOUNT AND LINKS, which opens the account and linking buttons inside the card and closes them again (the Pulse
      * box's slide; the cards under it move with it). Open or closed carries over to the next drawing.
      */
@@ -402,13 +402,17 @@
         c.label.setX(x0 + iw + gapI + lw / 2);
         out.push(...c.parts, this.shareIcon(x0 + iw / 2, sy, iw, this.tk.accInk));
       }
-      // the name
-      const x = u(12) + S + u(12);
-      const room = this.cw - x - (share ? sw + u(12) : pad);
+      // the name, with its pencil (only where the player may name themselves)
+      const x = u(12) + S + u(12), pen = profile.canShare, penR = u(13);
+      const room = this.cw - x - (share ? sw + u(12) : pad) - (pen ? 2 * penR + u(8) : 0);
       const nameY = top + sh / 2 - u(11);   // the first line's middle level with SHARE's, as in the Shop (Madden, Jan 2)
       const nameText = this.say(x, nameY, profile.name || GB.CONFIG.player.name, { size: 18, bold: true, wrap: room });
       out.push(nameText);
       const nameH = this.textH(nameText, u(22));
+      if (pen) {
+        const nw = Math.min(room, typeof nameText.width === 'number' && nameText.width > 0 ? nameText.width : room);
+        out.push(...this.penButton(x + nw + u(8) + penR, nameY + Math.min(nameH, u(22)) / 2, penR, (profile.guest || profile.unnamed) ? 'pick-name' : 'change-name'));
+      }
       const subWords = profile.guest ? 'Playing for points' : profile.emailSignedIn ? 'Signed in with email' : 'Signed in';
       const sub = this.say(x, nameY + u(2) + nameH, subWords, { size: 12, color: 'mut', wrap: this.cw - x - pad });
       out.push(sub);
@@ -472,7 +476,7 @@
     }
 
     /**
-     * The buttons inside the account card, in order: SAVE YOUR PROGRESS (or SIGNED IN), PICK A PLAYER NAME while nobody has, the leaderboard switch, LINK ANOTHER APP with the apps
+     * The buttons inside the account card, in order: SAVE YOUR PROGRESS (or SIGNED IN), the leaderboard switch, LINK ANOTHER APP with the apps
      * already linked under it, the wallet buttons, the player id on test pages, DELETE SOME DATA, DELETE ACCOUNT, then Sign out on this phone.
      * The name and SHARE MY RANK live on the card itself now. Each shows only when the host says it can.
      */
@@ -481,8 +485,6 @@
       if (profile.note) list.push({ note: true, label: String(profile.note) });   // the host's plain message (no counted rounds left today)
       if (profile.canSave) list.push({ name: 'save-progress', label: 'SAVE YOUR PROGRESS', on: true, under: 'Kids: use a parent\u2019s email.' });
       else if (profile.emailSignedIn) list.push({ name: 'signed-in', label: 'SIGNED IN', on: false, done: true });   // greyed out, nothing to tap
-      // a player nobody has named yet: typed on the website, Giddy picks in the family version (src/familyMode.js)
-      if (profile.canShare && (profile.guest || profile.unnamed)) list.push({ name: 'pick-name', label: GB.Family && GB.Family.on() ? GB.Family.WORDS.pickName : 'PICK A PLAYER NAME', on: true });
       if (profile.canShare && !(profile.guest || profile.unnamed)) list.push({ name: 'leaderboards-toggle', label: profile.onLeaderboards ? 'SHOW ME ON LEADERBOARDS: ON' : 'SHOW ME ON LEADERBOARDS: OFF', on: profile.onLeaderboards === true });
       if (profile.canLink) list.push({ name: 'link-code', label: 'LINK ANOTHER APP', on: true, under: this.linkedLine(profile) });
       if (profile.canWallet) {   // web only: cards held in the player's own wallet show in the collection
@@ -500,6 +502,21 @@
       if (profile.canDelete) list.push({ name: 'delete-account', label: 'DELETE ACCOUNT', on: false, apart: true });
       if (profile.canSignOut) list.push({ name: 'sign-out', label: 'Sign out on this phone', quiet: true });
       return list;
+    }
+
+    /** The pencil beside the name: a small gold ring with Trip Sheet's pencil (app-source/cards.js PEN) drawn in it; a tap is the name action. */
+    penButton(cx, cy, r, action) {
+      const u = n => this.u(n), scene = this.scene, gold = GB.Tokens.num(this.gold()), g = scene.add.graphics(), k = r / 12;
+      g.lineStyle(u(1.7), gold, 1).strokeCircle(cx, cy, r - u(1));
+      // the pencil (24 x 24 drawing, centred): its body, and the line under it
+      const P = (x, y2) => ({ x: cx + (x - 12) * k * 0.62, y: cy + (y2 - 12) * k * 0.62 });
+      g.lineStyle(u(1.8), gold, 1);
+      const pts = [P(16.5, 3.5), P(19.5, 6.5), P(7, 19), P(3, 20), P(4, 16)];
+      g.beginPath(); g.moveTo(pts[0].x, pts[0].y); pts.slice(1).forEach(p => g.lineTo(p.x, p.y)); g.closePath(); g.strokePath();
+      const a = P(12, 20), b = P(21, 20); g.lineBetween(a.x, a.y, b.x, b.y);
+      const hit = scene.add.rectangle(cx, cy, 2 * r + u(12), 2 * r + u(12), 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+      this.onTap([hit], () => { if (scene.sfx) scene.sfx.click(); this.accountAction(action, { label: { text: '' }, setLabel: () => {} }); });
+      return [g, hit];
     }
 
     /** The share icon of the website's Share button (liquidity/share.mjs SHARE_ICONS.share: an arrow up out of a tray), size wide, centred. */
