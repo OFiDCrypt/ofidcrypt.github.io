@@ -16,5 +16,5 @@ jobs:
           echo "::notice title=store.js demo::$(curl -s https://shop.giddys.ca/liquidity/store/store.js?v=2027-01-02a | grep -c 'LiquidityDemoTab?.set(true)')"
           echo "::notice title=store.css slide::$(curl -s https://shop.giddys.ca/liquidity/store/store.css?v=2027-01-02a | grep -c 'var(--drawer-ms) var(--drawer-in)')"
           w=$(curl -s https://wallet.giddys.ca/); echo "::notice title=wallet game button::$(echo "$w" | grep -c 'href="https://giddys.ca/blinko" aria-label="Blinko"')"
-          js=$(echo "$w" | grep -o '/assets/[^"]*privy-sign-in[^"]*\.js' | head -1); [ -z "$js" ] && js=$(echo "$w" | grep -o '[^"]*privy[^"]*\.js' | head -1); echo "::notice title=privy bundle::$js"
+          js=/assets/js/wallet/sign-in/privy.js
           echo "::notice title=privy pink::$(curl -s "https://wallet.giddys.ca$js" | grep -c 'privy-color-success-light')"
