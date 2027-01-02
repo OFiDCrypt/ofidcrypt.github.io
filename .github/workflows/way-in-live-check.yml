@@ -1,0 +1,25 @@
+# Live check only (never merge): pictures of the live sites after "Publish way in and name". Pushes to way-in-live-check-pics.
+name: Way in live check
+on:
+  push:
+    branches: [way-in-live-check]
+permissions:
+  contents: write
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Playwright
+        working-directory: /tmp
+        run: npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Live pictures
+        run: mkdir -p /tmp/shots && NODE_PATH=/tmp/node_modules node .github/shots/live/check.js /tmp/shots | tee /tmp/shots/result.txt
+      - name: Push
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b way-in-live-check-pics && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Live ${GITHUB_SHA::7}" --allow-empty
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" way-in-live-check-pics
