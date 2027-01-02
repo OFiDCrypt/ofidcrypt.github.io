@@ -138,7 +138,9 @@
       // Ask Giddy, when the chat is plugged in: its row on the first page, How to play, only (Tokin, Dec 23); the purple CHAT button is on every page
       const chat = index === 0 && this.scene.chatPanel ? this.scene.chatPanel() : null;
       this.chatRow = null; this.guidesRow = null;   // set again below when this page has them
-      if (chat) { const t = this.chatTile(y); pieces.push(t.group); y += t.height + u(10); }
+      // the family version with Ask Giddy switched off by a parent (src/parentControls.js): the row stays and says so, with no CHAT button
+      const chatOff = index === 0 && !chat && !!(GB.Parent && GB.Parent.on() && !GB.Parent.allows('ask-giddy') && GB.CONFIG.chat && GB.CONFIG.chat.enabled);
+      if (chat || chatOff) { const t = this.chatTile(y, chatOff); pieces.push(t.group); y += t.height + u(10); }
       if (index === 0 && this.hasGuides()) { const t = this.guidesTile(y); pieces.push(t.group); y += t.height + u(10); }
       this.contentH = u(70) + y - u(10);
       if (this.drawn && this.drawer.screen === this) this.drawer.contentChanged();
@@ -152,11 +154,12 @@
      * "Chat with Giddy": a row like the others (card, picture, bold line, muted line), not a button, like every Help row (Tokin, Dec 22): the chat
      * opens from the purple CHAT button that takes CLOSE's place in Help's footer (`footer`, drawn by the drawer). The picture is the chat icon.
      */
-    chatTile(y) {
+    chatTile(y, off = false) {
       const scene = this.scene, cw = this.cw, u = px => this.u(px), pad = u(12), tk = this.tk, textX = pad + u(40), wrap = cw - textX - pad;
       const lead = this.say(textX, y + pad, 'Chat with Giddy', { size: 16, bold: true, wrap });
       const lh = typeof lead.height === 'number' ? lead.height : u(20);
-      const body = this.say(textX, y + pad + lh + u(2), 'Stuck? Tap CHAT below to ask about the game, points or your account.', { size: 13, color: 'mut', wrap });
+      const words = off ? `Ask Giddy: ${GB.Parent.WORDS.off}` : 'Stuck? Tap CHAT below to ask about the game, points or your account.';
+      const body = this.say(textX, y + pad + lh + u(2), words, { size: 13, color: 'mut', wrap });
       const bh = typeof body.height === 'number' ? body.height : u(34);
       const h = Math.max(pad * 2 + lh + u(2) + bh, pad * 2 + u(36));
       const card = this.card(0, y, cw, h);

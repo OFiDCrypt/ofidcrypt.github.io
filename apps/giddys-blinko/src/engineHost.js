@@ -294,7 +294,7 @@
             letterSpacing: plain ? '0' : '0.12em',
             textTransform: plain ? 'none' : 'uppercase',
           });
-          input.type = email ? 'email' : 'text';
+          input.type = email ? 'email' : spec.secret ? 'password' : 'text';   // secret: a parent PIN (src/parentControls.js), shown as dots
           input.maxLength = spec.max || (email ? 254 : digits ? 6 : plain ? 20 : 12);
           input.placeholder = spec.input;
           input.autocomplete = email ? 'email' : digits ? 'one-time-code' : 'off';
@@ -447,7 +447,7 @@
             { label: ok || 'OK', ok: true },
           ],
         }).then(r => (r.alt ? ALT_PICKED : r.ok)),
-      prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits, alt }) =>
+      prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits, secret, alt }) =>
         open({
           title,
           body,
@@ -458,6 +458,7 @@
           max,
           email,
           digits,
+          secret,
           buttons: [
             { label: cancel || 'CANCEL', ok: false },
             { label: ok || 'OK', ok: true },
@@ -801,6 +802,20 @@
     }
 
     const familyOn = () => !!(GB.Family && GB.Family.on());   // the family version (src/familyMode.js)
+    // A parent's switches in the family version (src/parentControls.js): true everywhere else, and when the file isn't loaded
+    const parentAllows = feature => !GB.Parent || GB.Parent.allows(feature);
+    if (GB.Parent && familyOn()) {
+      GB.Parent.use({
+        storage: backing,
+        ui,
+        alt: ALT_PICKED,
+        // a parent turned a switch: leaderboards off also takes this player off them on the engine; then every screen draws again
+        onChange: (feature, on) => {
+          if (feature === 'leaderboards' && !on && me && me.profile && me.profile.onLeaderboards === true) saveBoardChoice({ onLeaderboards: false }, 'Not changed');
+          else if (me) apply(me);
+        },
+      });
+    }
     function apply(m) {
       if (!m || !m.profile) return;
       if (GB.Family) m = GB.Family.strip(m);   // the family version (src/familyMode.js): no wallet or NFT parts, ever
@@ -858,7 +873,8 @@
       profile.playerId = p.id;
       profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToAnotherApp(m);
       profile.linkedApps = linkedNames(m);   // "Linked: Giddy's Blinko · Trip Sheet" under LINK AN APP
-      profile.canShareRank = true;           // SHARE MY RANK (shareRank below)
+      profile.canShareRank = parentAllows('leaderboards');   // SHARE MY RANK (shareRank below); a parent may turn leaderboards off
+      profile.parentOff = GB.Parent && familyOn() ? GB.Parent.FEATURES.filter(f => !parentAllows(f.id)).map(f => f.id) : [];   // what a parent turned off
       profile.canSignOut = true;             // Sign out on this phone (signOut below; Madden, Jan 2)
       profile.syncedAt = now();
       shown = profile; offline = false;
@@ -984,7 +1000,7 @@
     function askNameOnce() {
       if (opts.nicknameFirst === false || !me || !isUnnamed(me.profile) || state.nameAsked) return;   // nicknameFirst false: tests of other flows
       state.nameAsked = true; save();
-      whenHome(() => pickName());
+      whenHome(() => pickName());   // the family version: Giddy picks it (pickName)
     }
 
     /** The catalog (prices and what is owned), read at most once a minute; a failed read keeps the last good one. */
@@ -1105,6 +1121,8 @@
     }
 
     async function emailSignIn() {
+      // the family version: an adult step first, and the parent signs in with their own email (Google Play Families; src/parentControls.js)
+      if (GB.Parent && GB.Parent.on() && !(await GB.Parent.check(GB.Parent.WORDS.emailLine))) return;
       const typed = await ui.prompt({
         title: 'Sign in with email',
         body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.',
@@ -1383,6 +1401,7 @@
     /** A guest picks a player name first (the engine's Guest change): saved with the leaderboards on, which they can turn off any time. */
     async function pickName() {
       if (!(await readyForAccount('Picking a nickname'))) return;
+      if (familyOn()) { await giddyPicks(); return; }
       const typed = await ui.prompt({
         title: 'Pick a nickname',
         body: 'The name Giddy\u2019s Blinko and your other Giddy\u2019s apps show for you. Do not use your real name or contact details.',
@@ -1406,20 +1425,39 @@
       if (boards) await saveBoardChoice({ onLeaderboards: true }, 'Not changed');
     }
 
+    /** The family version (src/familyMode.js): nobody types a name. Giddy picks one, ANOTHER NAME picks again, KEEP IT saves it. */
+    async function giddyPicks() {
+      const F = GB.Family;
+      for (let tries = 0; tries < 50; tries++) {
+        const name = F.giddyName(), r = await ui.confirm(F.WORDS.giddyPicked(name));
+        if (r === ALT_PICKED) continue;
+        if (r) await saveBoardChoice({ name }, 'Name not saved');
+        return;
+      }
+    }
+
     async function toggleBoards() {
       if (!(await readyForAccount('The leaderboard switch'))) return;
       const on = me.profile.onLeaderboards === true;
       if (on) { await saveBoardChoice({ onLeaderboards: false }, 'Not changed'); return; }
+      if (familyOn()) { await saveBoardChoice({ onLeaderboards: true }, 'Not changed'); return; }   // the name Giddy picked, never typed
       const name = await askName(ownName());
       if (name === null) return;
       await saveBoardChoice({ onLeaderboards: true, name }, 'Not changed');
     }
 
+    /** A named player's name is changed in one place, the OFiD account page's Player name (Madden, Jan 2); the family version keeps Giddy's pick. */
     async function changeName() {
-      if (!(await readyForAccount('Changing your name'))) return;
-      const name = await askName(ownName());
-      if (name === null || name === me.profile.name) return;
-      await saveBoardChoice({ name }, 'Name not changed');
+      if (familyOn()) return;
+      const page = (GB.CONFIG.links || {}).accountPage;
+      if (!page || !(await readyForAccount('Changing your name'))) return;
+      const go = await ui.confirm({
+        title: 'Change your player name',
+        body: 'Your player name lives on your OFiD account, so every Giddy’s game and leaderboard shows the same one.',
+        ok: 'OPEN MY ACCOUNT',
+        cancel: 'CLOSE',
+      });
+      if (go === true) openOut(page);
     }
 
     function chosen(data) {
@@ -1595,13 +1633,14 @@
       else if (name === 'unlink-wallet') { unlinkWallet(); return true; }
       else if (name === 'award-wallet') { setAwardWallet(); return true; }
       else if (name === 'award-return') { returnToVault(data || {}); return true; }
-      else if (name === 'card-swap') { if (swaps) whenHome(() => swaps.start(data || {})); return true; }
+      else if (name === 'card-swap') { if (swaps && parentAllows('card-swaps')) whenHome(() => swaps.start(data || {})); return true; }
+      else if (name === 'parent-settings') { if (GB.Parent) GB.Parent.settings(); return true; }
       else if (name === 'original-help') { originalHelp(data || {}); return true; }
       else if (name === 'player-id') { showPlayerId(); return true; }
       else if (name === 'none') return true;   // a line that only shows something (the player id on test pages)
-      else if (name === 'leaderboards-toggle') { toggleBoards(); return true; }
+      else if (name === 'leaderboards-toggle') { if (parentAllows('leaderboards')) toggleBoards(); return true; }
       else if (name === 'change-name') { changeName(); return true; }
-      else if (name === 'share-rank') { shareRank(data); return true; }
+      else if (name === 'share-rank') { if (parentAllows('leaderboards')) shareRank(data); return true; }
       else if (name === 'unlock-theme' || name === 'unlock-character') { unlock(data); return true; }
       else if (name === 'theme-selected') chosen(data);
       return chained ? chained(name, data) === true : false;

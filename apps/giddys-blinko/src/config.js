@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 166;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 167;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -533,7 +533,9 @@
     //  productionHosts: on these sites the address trick ?unlock=all / ?unlock=rex is ignored (it only works on localhost and test addresses, such as site-beta).
     // The card at the foot of every drawer (view/footerCard.js, Trip Sheet's footer card): the app's name over "v1.1.0 · build 49", and the line it
     // shows instead when the update check finds a newer build ({build} = its number); the arrows beside it load the newest build.
-    footer: { name: "Giddy's Blinko", updateReady: 'New version \u00b7 build {build}' },
+    // storePages: the store apps get new game files only from a store update, so there the arrows open the game's own store page (the store
+    // shows Update when a newer version is out) instead of reloading the copy inside the app. A platform with no page gets no arrows.
+    footer: { name: "Giddy's Blinko", updateReady: 'New version \u00b7 build {build}', storePages: { android: 'https://play.google.com/store/apps/details?id=ca.giddys.blinko' } },
     stamp: '\u00a9 2026 OFiDCrypt',   // the copyright line centred under the BACK button in every drawer, in every theme, in the style of Trip Sheet's menu footer ('' hides it); the core's official copyright text will replace it
     menuTheme: 'legacy',   // the app look when nothing else is chosen: 'legacy' (Blinko's own look: purple menus and pill buttons, the default) or 'liquidity' (Trip Sheet's look, for players who have it). Players switch in the theme store's App look section; a mount option menuTheme or a saved choice overrides it
     access: { lockedCharacters: ['buster', 'rex'], productionHosts: ['blinko.giddys.ca'] },
@@ -564,7 +566,8 @@
     // Only an app on the phone has these addresses, and each app keeps its own web storage, so such a page can only sign in the Blinko
     // inside that same app.
     // signInHash: read #signin=<code> from Trip Sheet's "Open in browser" (core/linkHash.js): a guest or an empty Blinko signs in to that account
-    links: { tripSheet: 'https://app.trip-sheet.com/', followHost: true, signInHash: true,
+    // accountPage: where a named player changes their player name on the website (the OFiD account page's Player name; Madden, Jan 2)
+    links: { tripSheet: 'https://app.trip-sheet.com/', accountPage: 'https://www.ofidcrypt.com/pages/signup#player', followHost: true, signInHash: true,
       identityHosts: ['https://app.trip-sheet.com', 'https://trip-sheet-app.pages.dev', 'https://trip-sheet.com', 'https://www.trip-sheet.com', 'https://localhost', 'capacitor://localhost'] },
     // The pages allowed to show the game in a frame and talk to it (core/frameBridge.js): exact origins, or https://*.domain for its
     // subdomains. The game posts only to the page that holds it, never to '*', and ignores every other page. Trip Sheet's web copy and site,

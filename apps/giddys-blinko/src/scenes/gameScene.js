@@ -522,6 +522,7 @@
     chatPanel() {
       const cfg = GB.CONFIG.chat;
       if (!cfg || !cfg.enabled || !GB.ChatScreen || !globalThis.GiddyChatCore) return null;
+      if (GB.Parent && !GB.Parent.allows('ask-giddy')) return null;   // family version: off until a parent turns it on (src/parentControls.js)
       if (!this.chat) this.chat = new GB.ChatScreen(this, { url: cfg.url, place: cfg.place, enabled: true, onClose: () => {} });
       return this.chat;
     }
