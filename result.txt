@@ -1,0 +1,6 @@
+after open {"build":161,"platform":"android","updatesOn":false,"updateAction":"store","storePage":"https://play.google.com/store/apps/details?id=ca.giddys.blinko","arrowsVisible":true,"hitVisible":true,"hitInteractive":true,"version":"v1.1.0 · build 161"}
+tap {"tapped":true,"action":"store"}
+after top activity:     topResumedActivity=ActivityRecord{f00c97c u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t9}
+before open {"build":161,"platform":"android","updatesOn":false,"arrowsVisible":true,"hitVisible":true,"hitInteractive":false,"version":"v1.1.0 · build 161"}
+tap {"tapped":true}
+before top activity:     topResumedActivity=ActivityRecord{928eed2 u0 ca.giddys.blinko/.MainActivity t10}

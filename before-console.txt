@@ -1,0 +1,45 @@
+01-02 07:26:40.507   520   548 I ActivityManager: Start proc 5470:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {ca.giddys.blinko/org.chromium.content.app.SandboxedProcessService0:0}
+01-02 07:26:40.518  5428  5464 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+01-02 07:26:40.539  5470  5470 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+01-02 07:26:40.542  5428  5465 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+01-02 07:26:40.544  5428  5473 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+01-02 07:26:41.385   520  2294 D CoreBackPreview: Window{a6e3a0e u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@76aabf7, mPriority=-1, mIsAnimationCallback=false}
+01-02 07:26:42.396  5428  5428 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+01-02 07:26:42.400  5428  5428 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+01-02 07:26:42.406  5428  5428 E Capacitor/Console: File:  - Line 331 - Msg: [object Object]
+01-02 07:26:42.407  5428  5428 E Capacitor/Console: File:  - Line 331 - Msg: [object Object]
+01-02 07:26:42.408  5428  5428 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+01-02 07:26:42.410  5428  5428 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+01-02 07:26:42.412  5428  5428 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+01-02 07:26:42.433  5470  5493 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+01-02 07:26:42.653  5428  5428 I Capacitor/Console: File: https://localhost/vendor/phaser/phaser.min.js - Line 1 - Msg: %c %c %c %c %c Phaser v3.80.1 (WebGL | Web Audio) %c https://phaser.io background: #ff0000 background: #ffff00 background: #00ff00 background: #00ffff color: #ffffff; background: #000000 background: transparent
+01-02 07:26:43.378  2848  2848 W chromium: [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5398
+01-02 07:26:43.383  2848  2848 W chromium: [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5225
+01-02 07:26:43.435  2848  2848 W chromium: [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5112
+01-02 07:26:43.463   520   548 I ActivityManager: Start proc 5591:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0ai1 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1}
+01-02 07:26:43.508  5591  5591 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 isIsolated=true
+01-02 07:26:43.532   520   548 I ActivityManager: Start proc 5603:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai2 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
+01-02 07:26:43.545   520   548 I ActivityManager: Start proc 5606:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai3 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}
+01-02 07:26:43.600  5606  5606 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 isIsolated=true
+01-02 07:26:43.604  5591  5604 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+01-02 07:26:43.624   520   885 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1
+01-02 07:26:43.624   520   885 I ActivityManager: Killing 5591:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a149i-8999 (adj 905): isolated not needed
+01-02 07:26:43.635  5603  5603 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 isIsolated=true
+01-02 07:26:43.690  5606  5635 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+01-02 07:26:43.691  5603  5634 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+01-02 07:26:43.723   520  2294 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3
+01-02 07:26:43.723   520  2294 I ActivityManager: Killing 5606:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0a149i-8997 (adj 905): isolated not needed
+01-02 07:26:43.723   520   885 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 (pid 5603) has died: prev LAST
+01-02 07:26:43.724   520   885 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2 in 1000ms for connection
+01-02 07:27:07.570  1043  1069 E JavaBinder: *** Uncaught remote exception! Exceptions are not yet supported across processes. Client PID 4486 UID 10118.
+01-02 07:27:08.418  1043  1070 E JavaBinder: *** Uncaught remote exception! Exceptions are not yet supported across processes. Client PID 4486 UID 10118.
+01-02 07:27:11.845  5470  5493 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+01-02 07:27:13.478  5428  5428 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+01-02 07:27:13.480  5428  5428 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+01-02 07:27:13.491  5428  5428 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+01-02 07:27:13.491  5428  5428 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+01-02 07:27:13.514  5428  5428 E Capacitor/Console: File:  - Line 331 - Msg: [object Object]
+01-02 07:27:13.524  5428  5428 E Capacitor/Console: File:  - Line 331 - Msg: [object Object]
+01-02 07:27:13.527  5428  5428 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+01-02 07:27:13.541  5470  5493 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+01-02 07:27:13.615  5428  5428 I Capacitor/Console: File: https://localhost/vendor/phaser/phaser.min.js - Line 1 - Msg: %c %c %c %c %c Phaser v3.80.1 (WebGL | Web Audio) %c https://phaser.io background: #ff0000 background: #ffff00 background: #00ff00 background: #00ffff color: #ffffff; background: #000000 background: transparent
