@@ -149,7 +149,7 @@
 
   // ====================== 4. THE ACCOUNT PANEL ======================
   function fromProfile(p) { if (!p) return; ['name', 'phone', 'street', 'unit', 'city', 'region', 'postal'].forEach(function (k) { if (p[k] != null) V[k] = p[k]; }); }
-  var loading = null;
+  var loading = null, loaded = false;
   function load() {
     if (loading) return loading;
     var calls = [A.commercePublic('GET', '/v1/commerce/setup/options').then(function (o) { options = o; }, function () { options = null; })];
@@ -159,24 +159,25 @@
       A.commerce('GET', '/v1/commerce/me/merchant').then(function (r) { merchant = r.merchant; }, function () {}),
       A.commerce('GET', '/v1/concierge/me/seller').then(function (r) { seller = r.seller; if (seller) { V.hand = seller.handover; V.town = seller.town; V.interac = seller.payoutEmail; } }, function () {}),
       A.commerce('GET', '/v1/commerce/me/payouts').then(function (r) { payouts = r; }, function () {}));
-    loading = Promise.all(calls).then(paint).then(function () { loading = null; }, function () { loading = null; });
+    loading = Promise.all(calls).then(function () { loaded = true; paint(); }).then(function () { loading = null; }, function () { loading = null; });
     return loading;
   }
   function paint() {
     var box = root.document.getElementById('signupAccount');
     var on = A.signedIn();
     if (!on) { box.innerHTML = '<p class="signup-lead">Sign in with your email. We send a 6-digit code, no password.</p><button class="btn btn-primary" type="button" data-go="profile">Sign in</button>'; return; }
-    var s = merchant && (merchant.stores || [])[0];
-    box.innerHTML = ui.sum([['Signed in as', me && me.emailHint], ['Profile', v('name') ? 'Saved' : 'Not set'],
-      ['Store', merchant ? merchant.displayName + (merchant.isTest ? ' (test)' : '') + (s ? ' \u00b7 commerce.ofidcrypt.com/' + s.address : '') : 'None yet'],
-      ['Concierge', seller ? 'Ready to send items' : 'Not set up']]) +
+    // Before the account has loaded, the same four rows hold their place with a quiet dash, so nothing below moves when it arrives
+    var s = merchant && (merchant.stores || [])[0], wait = !loaded ? '\u2013' : null;
+    box.innerHTML = ui.sum([['Signed in as', wait || (me && me.emailHint)], ['Profile', wait || (v('name') ? 'Saved' : 'Not set')],
+      ['Store', wait || (merchant ? merchant.displayName + (merchant.isTest ? ' (test)' : '') + (s ? ' \u00b7 commerce.ofidcrypt.com/' + s.address : '') : 'None yet')],
+      ['Concierge', wait || (seller ? 'Ready to send items' : 'Not set up')]]) +
       '<div class="btn-row"><button class="btn" type="button" id="signupOut">Sign out</button><button class="btn" type="button" id="signupOutAll">Sign out everywhere</button></div>';
     root.document.getElementById('signupOut').onclick = function () { A.signOut(); };   // onChange below clears the page
     root.document.getElementById('signupOutAll').onclick = function () {
       A.signOutAll().then(function (r) { S.toast('Signed out on ' + (r.sessions || 1) + (r.sessions === 1 ? ' device' : ' devices')); }, function () { S.toast('Signed out here. Try Sign out everywhere again when you\u2019re online.'); });
     };
   }
-  function reset() { me = merchant = seller = payouts = null; Object.keys(V).forEach(function (k) { delete V[k]; }); if (demo) fillTest(); paint(); }
+  function reset() { loaded = false; me = merchant = seller = payouts = null; Object.keys(V).forEach(function (k) { delete V[k]; }); if (demo) fillTest(); paint(); }
   A.onChange(function (on) { if (on) load(); else reset(); });   // here, or another tab
 
   // ====================== 5. DEMO MODE ======================
@@ -190,6 +191,9 @@
   }
 
   // ====================== 6. START ======================
+  // The panel is drawn at once, signed in or out as this browser already knows, so the page has its final layout from the start
+  // and the cards below never move under a finger (Madden, Jan 2: the sign-in card opened from a tap that the page's shift moved)
+  paint();
   A.ready.then(load);
 })(window);
 

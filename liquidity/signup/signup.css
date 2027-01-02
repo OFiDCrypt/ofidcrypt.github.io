@@ -5,6 +5,7 @@
    ================================================================ */
 .signup .section-head { margin-bottom: 18px; }
 .signup-account { display: grid; gap: 12px; margin: 0 0 28px; }
+.signup-account .sum b { animation: setup-fade .3s ease both; }   /* values fade in as they load, never pop */
 .signup-account .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .signup-lead { margin: 0; color: var(--ink-soft); }
 .signup-start { margin-bottom: 18px; }
