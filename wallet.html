@@ -39,7 +39,8 @@
   <link rel="stylesheet" href="/liquidity/core.css?v=20270102t1">
   <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
   <link rel="stylesheet" href="/liquidity/lean.css?v=2027-01-02a">   <!-- the leaning shapes, shared with the sign-up -->
-  <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2027-01-02u">
+  <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2027-01-02v">
+  <link rel="stylesheet" href="/liquidity/wallet/partner-mark.css?v=2027-01-02a">   <!-- partner logo tiles, shared with pages/get-sol.html -->
   <link rel="stylesheet" href="/liquidity/history/history.css?v=2026-12-30h">   <!-- the wallet history drawer and its clock button (liquidity/wallet/activity.js) -->
   <link rel="stylesheet" href="/liquidity/demo-tab.css?v=2027-01-02a">
   <link rel="stylesheet" href="/liquidity/wallet/address-pill.css?v=2026-12-30h">
@@ -479,10 +480,17 @@
       <!-- Buy from exchange, or Sell for cash to the currency's withdraw partner (wallet/modals.js setRampMain) -->
       <button class="btn btn-primary" type="button" id="rampMain">Buy from exchange</button>
       <!-- Swaps USDC into SOL on the wallet's own swap sheet (wallet.js rampSwap), for Get Solana and Sell USDC alike -->
+      <!-- By bank (Tokin, Jan 2 2027: "Preview By bank"): Get Solana only. Wealthsimple's offer slides down under the button
+           with the wallet's own fold (wallet.js toggleFold, the token lists' 300 ms slide, the same both ways); the arrow turns
+           like a group's. wallet/modals.js fills the offer and shuts the fold each time the sheet opens. -->
+      <div class="ramp-bank" id="rampBankRow">
+        <button class="btn" type="button" id="rampBankBtn" aria-controls="rampBank" aria-expanded="false" onclick="toggleRampBank()">BY BANK<svg id="rampBankIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="fold" id="rampBank" style="max-height: 0px;">
+          <div id="rampPartners"></div>
+        </div>
+      </div>
       <button class="btn" type="button" id="rampSwap" onclick="rampSwap()">Buy with USDC</button>
-      <!-- Partner offers for this sheet's mode (Wealthsimple for Get Solana; wallet/modals.js fills it) -->
-      <div id="rampPartners"></div>
-      <a href="#" class="textlink" onclick="showExchangeInfo(); return false;">What is an exchange?</a>
+      <a href="/pages/get-sol.html" class="textlink">Exchange or bank: which to use?</a>
       <button class="cancel" type="button" onclick="closeOnOffRampModal()">Close</button>
     </div>
   </div>

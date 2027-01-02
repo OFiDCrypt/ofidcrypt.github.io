@@ -27,6 +27,7 @@
     'levels.view': ['Games', 'See builder levels'], 'levels.decide': ['Games', 'Approve or decline a level'],
     'trivia.view': ['Games', 'See trivia'], 'trivia.write': ['Games', 'Write and edit quizzes'], 'trivia.settings': ['Games', 'Change trivia points and sign-up'],
     'blog.view': ['Content', 'See blog posts'], 'blog.write': ['Content', 'Write and save drafts'], 'blog.publish': ['Content', 'Approve and publish posts'],
+    'newsletter.test': ['Content', 'Send a test newsletter'],
     'suggestions.view': ['Content', 'See reader ideas'], 'suggestions.decide': ['Content', 'Turn an idea into a draft or decline it'],
     'testing.view': ['Testing', 'See test settings'], 'testing.edit': ['Testing', 'Change test settings'],
     'testers.view': ['Testing', 'See testers'], 'testers.edit': ['Testing', 'Add or remove testers'],

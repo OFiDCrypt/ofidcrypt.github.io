@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Newsletter • Admin</title>
+  <!-- admin.ofidcrypt.com/newsletter (Tokin, Jan 2 2027: "Add a place holder for now we need to test it", "Build the admin button"):
+       the owner sends the test copy of newsletter issue 1 to one address. The account service does the sending and every guard
+       (src/newsletter in the points-engine repo): owner only, one address, a few an hour. No list send exists yet. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/admin-icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/admin-apple-touch-icon.png">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
+  <link rel="stylesheet" href="/admin/admin-nav.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/assets/icons/admin-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main"></nav>   <!-- filled by admin/admin-nav.js: areas, menu and lower nav -->
+    </div>
+  </header>
+  <script src="/admin/admin-nav.js"></script>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Newsletter</p>
+      <h1>Newsletter</h1>
+      <p>Send yourself the test copy of issue 1, &ldquo;Welcome to the OFiDCrypt newsletter&rdquo;, to see how it looks in a real inbox.
+        It goes to the one address you type, from OFiDCrypt &lt;news@mail.ofidcrypt.com&gt;. Nothing goes to subscribers.</p>
+      <p id="status" class="admin-status" role="status"></p>
+    </section>
+
+    <section class="admin-card">
+      <h2>Send a test copy</h2>
+      <p class="admin-sub">Only the owner can send. Up to 5 test copies an hour. The activity log notes each send without the address.</p>
+      <form id="testForm" novalidate>
+        <label class="admin-field"><span class="admin-label">Send to</span>
+          <input id="to" class="admin-input" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></label>
+        <div class="admin-actions"><button class="btn btn-primary" type="submit" id="send">Send test newsletter</button></div>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Send the test copy?</h3>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Send</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/newsletter.js"></script>
+</body>
+</html>

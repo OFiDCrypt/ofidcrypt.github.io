@@ -15,6 +15,11 @@
 .section-head + #products { margin-top: 20px; }
 #products + .note { margin-top: 18px; text-align: center; }
 
+/* The editor's button rows (Add | Publish, Cancel Remove | Save): the smaller step on the left takes only its own width and
+   the main step fills the rest on the right, each on one line (Jan 2: Publish on the right, the filled one) */
+.sp .btn-row { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.sp .btn-row .btn { padding-inline: 14px; white-space: nowrap; }
+
 /* ================================================================
    End of liquidity/seller/products.css
    ================================================================ */
