@@ -34,7 +34,7 @@
   'use strict';
 
   const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-  const NAMES = { blinko: 'Giddy\u2019s Blinko', 'trip-sheet': 'Trip Sheet' };
+  const NAMES = { blinko: 'Giddy\u2019s Blinko', 'trip-sheet': 'Trip Sheet', 'giddys-shop': 'Giddy\u2019s Shop' };   // the website and Shop app sign in as giddys-shop
   const num = n => Number(n || 0).toLocaleString('en-US');
   const device = row => (row.client === 'ios' ? 'iPhone or iPad' : row.client === 'android' ? 'Android' : 'web');
   /** When a linked app was last used, in plain words: "used today", "used Dec 21", or "added Dec 21, not used since" (the engine's lastUsedAt / linkedAt). */
@@ -239,9 +239,9 @@
           rows.slice().sort(byUse).forEach(a => {
             const li = ui.make('li', { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '6px 8px', margin: '0 0 6px', borderRadius: '10px', background: 'rgba(255,255,255,0.06)' });
             const label = ui.make('span', { minWidth: '0', overflowWrap: 'anywhere' });
-            if (isSignIn(a)) {
+            if (isSignIn(a)) {   // also when it is this game's row (a session from before Jan 2 stood on the email row): still named by its kind
               label.appendChild(ui.make('b', { color: ui.P.ink }, signInName(a)));
-              if (a.app) label.appendChild(ui.make('span', { fontSize: '12px' }, ` first used in ${nameOf(a.app)}`));
+              if (a.app) label.appendChild(ui.make('span', { fontSize: '12px' }, ` first used in ${a.appName || nameOf(a.app)}`));
             } else { label.appendChild(ui.make('b', { color: ui.P.ink }, nameOf(a.app))); label.appendChild(ui.make('span', { fontSize: '12px' }, ` ${device(a)}`)); }
             const seen = usedWhen(a, now);
             if (seen) label.appendChild(ui.make('span', { display: 'block', fontSize: '11px', opacity: '0.75' }, seen));

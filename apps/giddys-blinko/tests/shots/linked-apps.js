@@ -5,21 +5,28 @@
 const { chromium } = require('playwright');
 const [beforeGame, afterGame, beforeSite, afterSite, out] = process.argv.slice(2);
 const at = h => new Date(Date.now() - h * 3600000).toISOString();
-const ROWS = [
-  { id: 'id_this', provider: 'player-key', app: 'blinko', client: 'web', linkedAt: at(50), lastUsedAt: at(0), current: true, place: 'blinko.giddys.ca' },
-  { id: 'id_mail', provider: 'account', app: 'trip-sheet', client: 'web', linkedAt: at(400), lastUsedAt: at(2), current: false, place: 'app.trip-sheet.com' },
-  { id: 'id_s25', provider: 'player-key', app: 'blinko', client: 'android', linkedAt: at(90), lastUsedAt: at(5), current: false, device: 'Android app' },
-  { id: 'id_ip', provider: 'player-key', app: 'trip-sheet', client: 'ios', linkedAt: at(200), lastUsedAt: at(30), current: false },
+// Jan 2 case: before = today's live answer (the session stands on the email row, first used on the website as giddys-shop, no appName);
+// after = the engine fix (this app's own key row is current, rows carry appName) drawn by the new lists.
+const ROWS_BEFORE = [
+  { id: 'id_mail', provider: 'account', app: 'giddys-shop', client: 'web', linkedAt: at(30), lastUsedAt: at(0), current: true, device: 'Website', place: 'www.ofidcrypt.com' },
+  { id: 'id_ts', provider: 'player-key', app: 'trip-sheet', client: 'android', linkedAt: at(1), lastUsedAt: null, current: false, device: 'Android browser' },
 ];
+const ROWS_AFTER = [
+  { id: 'id_this', provider: 'player-key', app: 'blinko', appName: 'Giddy\u2019s Blinko', client: 'web', linkedAt: at(1), lastUsedAt: at(0), current: true, place: 'blinko.giddys.ca' },
+  { id: 'id_mail', provider: 'account', app: 'giddys-shop', appName: 'Giddy\u2019s Shop', client: 'web', linkedAt: at(30), lastUsedAt: at(0), current: false, device: 'Website', place: 'www.ofidcrypt.com' },
+  { id: 'id_ts', provider: 'player-key', app: 'trip-sheet', appName: 'Trip Sheet', client: 'android', linkedAt: at(1), lastUsedAt: at(0), current: false, device: 'Android browser' },
+];
+const ROWS = ROWS_AFTER;
 const withFlags = rows => rows.map(r => Object.assign({}, r, { signIn: r.provider !== 'player-key', canUnlink: !r.current && r.provider === 'player-key' }));
+const rowsFor = tag => (tag === 'after' ? withFlags(ROWS_AFTER) : withFlags(ROWS_BEFORE));
 const ME = { profile: { id: 'p_VToHnPIFJVkyjvK6', name: 'Tokin', points: 83749, lifetimePoints: 90210, onLeaderboards: true }, apps: ROWS.map(r => ({ app: r.app, client: r.client })), unlocks: [], owned: {}, choices: {} };
 
-async function fakeServer(page) {
+async function fakeServer(page, tag = 'after') {
   await page.route(/points\.giddys\.ca|points-engine-production/, route => {
     const u = new URL(route.request().url()), m = route.request().method();
     const json = (b, s = 200) => route.fulfill({ status: s, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: JSON.stringify(b) });
     if (m === 'OPTIONS') return json({}, 204);
-    if (u.pathname === '/v1/me/apps') return json({ apps: withFlags(ROWS) });
+    if (u.pathname === '/v1/me/apps') return json({ apps: rowsFor(tag) });
     if (u.pathname === '/v1/me') return json(ME);
     if (/^\/v1\/auth\//.test(u.pathname)) return json({ playerId: ME.profile.id, accessToken: 'acc', refreshToken: 'ref', expiresIn: 3600 });
     if (u.pathname === '/v1/apps') return json({ apps: [{ id: 'blinko', name: 'Giddy\u2019s Blinko' }, { id: 'trip-sheet', name: 'Trip Sheet' }, { id: 'giddys-shop', name: 'Giddy\u2019s Shop' }] });
@@ -30,13 +37,13 @@ async function fakeServer(page) {
 
 async function gameShot(b, url, tag, w) {
   const p = await b.newPage({ viewport: { width: w, height: 760 }, deviceScaleFactor: 2 });
-  await fakeServer(p);
+  await fakeServer(p, tag);
   await p.goto(url, { waitUntil: 'load' });
   await p.waitForFunction(() => window.GBlinko && GBlinko.LinkFlow, null, { timeout: 20000 });
   await p.evaluate(rows => {
     const request = async (method, path) => (path === '/v1/me/apps' ? { apps: rows } : path === '/v1/apps' ? { apps: [] } : {});
     GBlinko.LinkFlow.create({ request, signedIn: () => true, restore: async () => {}, refreshMe: async () => {}, me: () => null, show: async () => {}, confirm: async () => false, showCode: () => {} }).sheet();
-  }, tag === 'after' ? withFlags(ROWS) : ROWS);
+  }, rowsFor(tag));
   await p.waitForTimeout(900);
   const m = await p.evaluate(() => {
     const d = document.querySelector('[role=dialog]'); if (!d) return { found: false };
@@ -52,7 +59,7 @@ async function gameShot(b, url, tag, w) {
 
 async function siteShot(b, url, tag, w) {
   const p = await b.newPage({ viewport: { width: w, height: 900 }, deviceScaleFactor: 2 });
-  await fakeServer(p);
+  await fakeServer(p, tag);
   await p.addInitScript(() => {
     localStorage.setItem('lq:giddys-shop:account', JSON.stringify({ playerKey: 'pk_fake', refreshToken: 'ref' }));
     localStorage.setItem('lq:giddys-shop:signed-in', '1');

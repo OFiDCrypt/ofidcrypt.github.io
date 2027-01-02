@@ -430,3 +430,16 @@ test('Link apps: the email sign-in shows as "Email sign-in" with no UNLINK, and 
   await f.links.unlink({ id: phone, provider: 'player-key', app: 'blinko', client: 'android' });
   assert.notEqual(E.ids[phone].pid, me, 'an app key still unlinks');
 });
+
+test('the installed Trip Sheet app (https://localhost, capacitor://localhost) may hand the drawer\u2019s Blinko its account (Jan 2)', async () => {
+  const ids = GB.CONFIG.links.identityHosts;
+  assert.ok(ids.includes('https://localhost') && ids.includes('capacitor://localhost'));
+  assert.ok(!ids.some(h => /giddys|ofidcrypt|\*/.test(h)), 'still no website or wildcard may hand over an account');
+  for (const origin of ['https://localhost', 'capacitor://localhost']) {
+    const f = frame(origin), links = [];
+    GB.FrameBridge.connect(f.win, () => {}, () => {}, { hosts: GB.CONFIG.links.frameHosts || GB.CONFIG.frameHosts, link: t => links.push(t) });
+    f.deliver({ target: 'giddys-blinko', type: 'link', token: TOKEN }, origin);
+    await new Promise(r => setTimeout(r, 5));
+    assert.deepEqual(links, [TOKEN], origin);
+  }
+});
