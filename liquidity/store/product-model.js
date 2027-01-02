@@ -16,7 +16,7 @@
 import { money } from './format.js';
 
 export const STATUS = Object.freeze({
-  active: { label: 'In your store', badge: 'badge badge-live', shown: true, buyable: true },
+  active: { label: 'In store', badge: 'badge badge-live', shown: true, buyable: true },
   draft: { label: 'Hidden', badge: 'badge', shown: false, buyable: false },
   sold_pending: { label: 'Being bought', badge: 'badge badge-soon', shown: true, buyable: true },
   sold: { label: 'Sold', badge: 'badge', shown: true, buyable: false },
