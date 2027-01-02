@@ -32,9 +32,19 @@ function site(route) {
   if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: '' });
   return route.fulfill({ body: fs.readFileSync(file), contentType: TYPES[path.extname(file)] || 'application/octet-stream' });
 }
+/** PUT .../roles: the roles named move to that wallet, as the account service does */
+function setRoles(address, roles) {
+  const now = { ...wallets.roles };
+  for (const role of Object.keys(now)) if (now[role] === address && !roles.includes(role)) now[role] = null;
+  for (const role of roles) now[role] = address;
+  const rolesOf = (a) => Object.keys(now).filter((role) => now[role] === a);
+  wallets = { wallets: wallets.wallets.map((w) => ({ ...w, roles: rolesOf(w.address) })), roles: now };
+}
 function accounts(route) {
   const url = new URL(route.request().url());
   if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+  const moving = url.pathname.match(/^\/v1\/me\/wallets\/([^/]+)\/roles$/);
+  if (moving) setRoles(decodeURIComponent(moving[1]), JSON.parse(route.request().postData()).roles);
   const answers = {
     '/v1/auth/refresh': { accessToken: 'a', refreshToken: 'sample' },
     '/v1/me': { id: 'acct-1', emailHint: 'm\u2022\u2022\u2022@maple.example' },
@@ -94,15 +104,23 @@ async function shoot(p, name) {
   console.log('ok', name);
 }
 
+const SAMPLE = JSON.stringify(wallets);
 async function set(browser, width, height) {
+  wallets = JSON.parse(SAMPLE);
   const { ctx, p } = await open(browser, width, height);
   await p.screenshot({ path: `${out}/${width}-1-account.png`, fullPage: true });
   console.log('ok', `${width}-1-account`);
   await p.click('button[data-go="wallets"]');
   await p.waitForSelector('#setupCard:not([hidden]) [data-link-wallet]');
   await shoot(p, `${width}-2-wallets`);
-  await p.evaluate(() => document.getElementById('setupBody').scrollIntoView({ block: 'end' }));
-  await p.locator('#setupBody fieldset').last().scrollIntoViewIfNeeded();
+  // Drag the Payment badge from the first wallet onto the second wallet's Payment +
+  const from = await p.locator('.wslot[data-role="payment"][data-from]').boundingBox();
+  const to = await p.locator('.wslot-empty[data-role="payment"]').boundingBox();
+  await p.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+  await p.mouse.up();
+  await p.waitForSelector('.wslot[data-role="payment"][data-from="DjEw4Rk2Vf8mXq9TbN3pL7sYc6ZaH5uG1eJrW2oQk9Ty"]');
   await shoot(p, `${width}-3-roles`);
   await p.click('#setupNext');
   await p.waitForSelector('#setupBody a[href*="koho"]');
