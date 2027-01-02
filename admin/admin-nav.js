@@ -7,43 +7,49 @@
 //   2. the lower nav (liquidity/tabs.css .tabs-labelled): Home, Shop, Players, Games, Content
 //   3. the area in each page's crumb line ("Admin / Shop / Orders") and the page's related links under it
 //   4. the admin home's areas and page cards (admin/index.html, #adminAreas), with the brand strips
+//   5. the switch between the Giddy's admin (admin.giddys.ca) and the OFiDCrypt admin (admin.ofidcrypt.com)
+// One admin/ folder serves both addresses (Madden, Jan 2, 2027: "Build step 1"). A page tagged admin: 'giddys' or 'ofidcrypt'
+// shows only on that admin; an untagged page shows on both. Each address draws only the areas that have its pages.
 // Each page loads it right after its <header>, before liquidity/core.js, so the nav is there at first paint and core.js finds
 // the menu. A page whose own bottom bar fills the lower nav's place (the blog editor's dock) sets data-admin-tabs="off" on <body>.
 // Plain browser JS, no build step, no libraries. Sign-in and permissions are not touched here: every page stays behind
-// Cloudflare Access and the server checks, as before.
+// Cloudflare Access and the server checks, as before. The one read is /admin/api/me, to show the switch only to someone whose
+// role covers both admins.
 // ================================================================
 (function () {
   'use strict';
 
   // ---- 1. The areas and their pages ----
   // edge: the brand strip on the page's card. giddys = gold, ofid = purple, both = half each. real: uses real transactions.
+  // admin: which admin shows the page ('giddys' or 'ofidcrypt'); left out, both do. An area's desc can differ per admin.
+  // Concierge stays on both until admin.ofidcrypt.com is live; then it moves there (the plan's step 2).
   const AREAS = [
-    { id: 'shop', name: 'Shop', desc: 'Orders, refunds, GIDDY at checkout, sales tax, cash links and Concierge requests.', pages: [
-      { path: '/orders', name: 'Orders and refunds', edge: 'giddys', desc: 'The shop\u2019s orders by token or card, where each ships, card receipts and refunds.', related: [['/giddy', 'GIDDY at checkout'], ['/tax', 'Sales tax']] },
-      { path: '/giddy', name: 'GIDDY at checkout', edge: 'giddys', desc: 'GIDDY stays 1 CAD: its market price, the gap, the pause point and the order cap.', related: [['/orders', 'Orders']] },
+    { id: 'shop', name: 'Shop', desc: { giddys: 'Orders, refunds, GIDDY at checkout, sales tax, cash links and Concierge requests.', ofidcrypt: 'Concierge requests and sales tax.' }, pages: [
+      { path: '/orders', name: 'Orders and refunds', edge: 'giddys', admin: 'giddys', desc: 'The shop\u2019s orders by token or card, where each ships, card receipts and refunds.', related: [['/giddy', 'GIDDY at checkout'], ['/tax', 'Sales tax']] },
+      { path: '/giddy', name: 'GIDDY at checkout', edge: 'giddys', admin: 'giddys', desc: 'GIDDY stays 1 CAD: its market price, the gap, the pause point and the order cap.', related: [['/orders', 'Orders']] },
       { path: '/tax', name: 'Sales tax', edge: 'ofid', desc: 'GST or HST by province, BC PST and your tax numbers. Off until you switch it on.', related: [['/orders', 'Orders']] },
-      { path: '/cashlinks', name: 'Cash links', edge: 'giddys', desc: 'Edit the gift cards on the cash links page.', related: [['https://giddys.ca/cashlinks', 'Cash links page']] },
+      { path: '/cashlinks', name: 'Cash links', edge: 'giddys', admin: 'giddys', desc: 'Edit the gift cards on the cash links page.', related: [['https://giddys.ca/cashlinks', 'Cash links page']] },
       { path: '/concierge', name: 'Concierge requests', edge: 'ofid', desc: 'Items customers asked Concierge to sell: ask a question, send the offer or decline.', related: [['https://www.ofidcrypt.com/pages/concierge', 'Concierge page']] }
     ] },
     { id: 'players', name: 'Players', desc: 'Every player across the apps, and the card gifts you send them.', pages: [
-      { path: '/players', name: 'Players', edge: 'both', desc: 'Every player: apps and sign-ins, last active, points, testers and flagged, with full IDs to copy and an export.', related: [['/testers', 'Demo mode wallets']] },
-      { path: '/gifts', name: 'Card gifts', edge: 'giddys', desc: 'Give a player a card with a message. They collect it the next time they open the game.' }
+      { path: '/players', name: 'Players', edge: 'both', admin: 'giddys', desc: 'Every player: apps and sign-ins, last active, points, testers and flagged, with full IDs to copy and an export.', related: [['/testers', 'Demo mode wallets']] },
+      { path: '/gifts', name: 'Card gifts', edge: 'giddys', admin: 'giddys', desc: 'Give a player a card with a message. They collect it the next time they open the game.' }
     ] },
     { id: 'games', name: 'Games', desc: 'Cards and award wallets, Blinko\u2019s builder levels and Giddy\u2019s trivia.', pages: [
-      { path: '/control', name: 'Control panel', edge: 'both', desc: 'NFT cards per platform and award wallets, with a change log.' },
-      { path: '/levels', name: 'Builder levels', edge: 'giddys', desc: 'Levels testers sent from Blinko\u2019s world builder. Play one, then approve it or decline with a note.', related: [['https://blinko.giddys.ca/builder/', 'Builder'], ['/testing', 'Testing']] },
-      { path: '/trivia', name: 'Trivia setup', edge: 'giddys', desc: 'Quizzes, questions, points and Telegram sign-up for Giddy\u2019s trivia. Grok can draft a quiz.' }
+      { path: '/control', name: 'Control panel', edge: 'both', admin: 'giddys', desc: 'NFT cards per platform and award wallets, with a change log.' },
+      { path: '/levels', name: 'Builder levels', edge: 'giddys', admin: 'giddys', desc: 'Levels testers sent from Blinko\u2019s world builder. Play one, then approve it or decline with a note.', related: [['https://blinko.giddys.ca/builder/', 'Builder'], ['/testing', 'Testing']] },
+      { path: '/trivia', name: 'Trivia setup', edge: 'giddys', admin: 'giddys', desc: 'Quizzes, questions, points and Telegram sign-up for Giddy\u2019s trivia. Grok can draft a quiz.' }
     ] },
     { id: 'content', name: 'Content', desc: 'The blog editor and the post ideas readers send.', pages: [
       { path: '/blog', name: 'Blog editor', edge: 'both', desc: 'Write, publish and edit OFiDCrypt and Giddy\u2019s posts, with pictures and videos. Drafts stay off the blog.', related: [['https://blog.ofidcrypt.com/', 'Blog']] },
       { path: '/suggestions', name: 'Blog suggestions', edge: 'ofid', desc: 'Post ideas from signed-in readers. Turn one into a draft, or decline with a note they see.', related: [['/blog', 'Blog editor'], ['https://blog.ofidcrypt.com/suggest', 'Suggest page']] }
     ] },
     { id: 'testing', name: 'Testing', desc: 'Demo mode: testers, test wallets, the test shop and the test pages.', pages: [
-      { path: '/testing', name: 'Testing', edge: 'both', desc: 'Testers, test card drops, test token amounts, card series and NFT classes, with what\u2019s Demo and what\u2019s Live.' },
-      { path: '/testers', name: 'Demo mode wallets', edge: 'both', desc: 'Who tests which app and Play track, their test wallet and dates. Demo mode reads this list.', related: [['/players', 'Players'], ['/test-shop', 'Test shop']] },
-      { path: '/test-shop', name: 'Test shop', edge: 'giddys', desc: 'Switch the app\u2019s test shop on or off and edit its test products. Sandbox cards and devnet tokens only.', related: [['/orders', 'Orders']] },
-      { path: '/test/swap', name: 'Swap testbed', edge: 'both', real: true, desc: 'Prices, balances, swaps and redemptions against the live swap server.' },
-      { path: '/test/redeem', name: 'Redeem test', edge: 'both', real: true, desc: 'The old redeem page. It sends real redemptions.' }
+      { path: '/testing', name: 'Testing', edge: 'both', admin: 'giddys', desc: 'Testers, test card drops, test token amounts, card series and NFT classes, with what\u2019s Demo and what\u2019s Live.' },
+      { path: '/testers', name: 'Demo mode wallets', edge: 'both', admin: 'giddys', desc: 'Who tests which app and Play track, their test wallet and dates. Demo mode reads this list.', related: [['/players', 'Players'], ['/test-shop', 'Test shop']] },
+      { path: '/test-shop', name: 'Test shop', edge: 'giddys', admin: 'giddys', desc: 'Switch the app\u2019s test shop on or off and edit its test products. Sandbox cards and devnet tokens only.', related: [['/orders', 'Orders']] },
+      { path: '/test/swap', name: 'Swap testbed', edge: 'both', admin: 'giddys', real: true, desc: 'Prices, balances, swaps and redemptions against the live swap server.' },
+      { path: '/test/redeem', name: 'Redeem test', edge: 'both', admin: 'giddys', real: true, desc: 'The old redeem page. It sends real redemptions.' }
     ] },
     { id: 'system', name: 'System', desc: 'Live status, the team and their roles, and the activity log.', pages: [
       { path: '/status', name: 'System status', edge: 'both', desc: 'A live check of every site, Cloudflare, Railway, Codemagic builds and the outside services.' },
@@ -51,8 +57,19 @@
       { path: '/activity', name: 'Activity log', edge: 'both', desc: 'Every change made here and every refused attempt: who, when and what. Nothing in it can be changed.', related: [['/team', 'Team and roles']] }
     ] }
   ];
-  const TABS = ['shop', 'players', 'games', 'content'];   // the lower nav after Home; Testing and System are in the menu
+  const TABS = ['shop', 'players', 'games', 'content'];   // the lower nav after Home (those this admin has); the rest are in the menu
   const SIGN_OUT = '/cdn-cgi/access/logout';
+
+  // ---- The two admins: which one this address is, and its own areas ----
+  const ADMINS = {
+    giddys: { host: 'admin.giddys.ca', name: 'Giddy\u2019s admin', site: ['https://giddys.ca/', 'Giddy\u2019s site'] },
+    ofidcrypt: { host: 'admin.ofidcrypt.com', name: 'OFiDCrypt admin', site: ['https://www.ofidcrypt.com/', 'OFiDCrypt site'] }
+  };
+  const ADMIN = location.hostname === ADMINS.ofidcrypt.host ? 'ofidcrypt' : 'giddys';
+  const OTHER = ADMIN === 'giddys' ? 'ofidcrypt' : 'giddys';
+  document.documentElement.dataset.admin = ADMIN;
+  const onThisAdmin = p => !p.admin || p.admin === ADMIN;
+  const SHOWN = AREAS.map(a => ({ ...a, desc: typeof a.desc === 'string' ? a.desc : a.desc[ADMIN], pages: a.pages.filter(onThisAdmin) })).filter(a => a.pages.length);
 
   // ---- 2. Helpers ----
   const ICONS = {
@@ -70,6 +87,12 @@
   };
   const link = (href, text, attrs) => el('a', { href, ...(/^https?:/.test(href) ? { rel: 'noopener' } : {}), ...attrs }, text);
   const areaHref = id => '/#' + id;
+  // A link to an admin page that lives on the other admin goes to that address; every other link stays as written.
+  const PAGES = AREAS.flatMap(a => a.pages);
+  const hrefFor = href => {
+    const p = PAGES.find(x => x.path === href);
+    return p && !onThisAdmin(p) ? 'https://' + ADMINS[OTHER].host + href : href;
+  };
   const path = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
   const isHome = path === '/' || path === '/index';
   const here = (() => {
@@ -87,7 +110,7 @@
     if (!wrap) return;
     let nav = wrap.querySelector('.nav');
     if (!nav) { nav = el('nav', { class: 'nav', 'aria-label': 'Main' }); wrap.appendChild(nav); }
-    nav.replaceChildren(link('/', 'Home', { 'data-area': '' }), ...AREAS.map(a => link(areaHref(a.id), a.name, { 'data-area': a.id })), link(SIGN_OUT, 'Sign out'));
+    nav.replaceChildren(link('/', 'Home', { 'data-area': '' }), ...SHOWN.map(a => link(areaHref(a.id), a.name, { 'data-area': a.id })), link(SIGN_OUT, 'Sign out'));
 
     const tools = el('div', { class: 'tools' });
     const btn = el('button', { class: 'menu-btn', type: 'button', 'aria-label': 'Menu', 'aria-expanded': 'false', 'aria-controls': 'menu' });
@@ -96,8 +119,8 @@
     wrap.appendChild(tools);
 
     const sheet = el('nav', { class: 'sheet', id: 'menu', 'aria-label': 'Menu' });
-    sheet.append(link('/', 'Home', { 'data-area': '' }), ...AREAS.map(a => link(areaHref(a.id), a.name, { 'data-area': a.id })),
-      link('https://giddys.ca/', 'Giddy\u2019s site'), link(SIGN_OUT, 'Sign out'));
+    sheet.append(link('/', 'Home', { 'data-area': '' }), ...SHOWN.map(a => link(areaHref(a.id), a.name, { 'data-area': a.id })),
+      link(...ADMINS[ADMIN].site), link(SIGN_OUT, 'Sign out'));
     header.after(sheet);
   }
 
@@ -112,7 +135,7 @@
       return a;
     };
     tabs.appendChild(tab('/', '', 'Home'));
-    for (const id of TABS) { const a = AREAS.find(x => x.id === id); tabs.appendChild(tab(areaHref(id), id, a.name)); }
+    for (const a of SHOWN.filter(x => TABS.includes(x.id))) tabs.appendChild(tab(areaHref(a.id), a.id, a.name));
     document.body.appendChild(tabs);
   }
 
@@ -131,9 +154,11 @@
     const crumb = document.querySelector('.admin-crumb');
     if (!crumb) return;
     crumb.replaceChildren(link('/', 'Admin'), document.createTextNode(' / '), link(areaHref(here.area.id), here.area.name), document.createTextNode(' / ' + (document.querySelector('.admin-head h1')?.textContent || here.page.name)));
-    if (!here.page.related) return;
+    const related = [...(here.page.related || [])];
+    if (!onThisAdmin(here.page)) related.unshift([here.page.path, 'Open in the ' + ADMINS[OTHER].name]);
+    if (!related.length) return;
     const row = el('div', { class: 'admin-related', 'aria-label': 'Related' });
-    for (const [href, text] of here.page.related) row.appendChild(link(href, text, { class: 'admin-navchip' }));
+    for (const [href, text] of related) row.appendChild(link(hrefFor(href), text, { class: 'admin-navchip' }));
     crumb.after(row);
   }
 
@@ -142,9 +167,9 @@
     const box = document.getElementById('adminAreas');
     if (!box) return;
     const jump = el('div', { class: 'admin-jump', 'aria-label': 'Areas' });
-    for (const a of AREAS) jump.appendChild(link(areaHref(a.id), a.name, { class: 'admin-navchip', 'data-area': a.id }));
+    for (const a of SHOWN) jump.appendChild(link(areaHref(a.id), a.name, { class: 'admin-navchip', 'data-area': a.id }));
     box.appendChild(jump);
-    for (const a of AREAS) {
+    for (const a of SHOWN) {
       const sec = el('section', { class: 'admin-area', id: a.id, 'aria-labelledby': 'area-' + a.id });
       sec.append(el('h2', { id: 'area-' + a.id }, a.name), el('p', { class: 'admin-sub' }, a.desc));
       const list = el('div', { class: 'admin-list' });
@@ -161,10 +186,26 @@
     }
   }
 
+  // ---- 8. The switch to the other admin, for someone whose role covers both (owners, and staff with scope all) ----
+  // It fades in at the end of the top nav and the menu once /admin/api/me answers, so nothing jumps.
+  function drawSwitch() {
+    fetch('/admin/api/me', { headers: { 'X-Admin-Me': '1' }, credentials: 'same-origin' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(me => {
+        if (!me || !(me.owner || me.scope === 'all')) return;
+        const to = 'https://' + ADMINS[OTHER].host + '/';
+        const nav = document.querySelector('.header .nav'), sheet = document.getElementById('menu');
+        if (nav) nav.appendChild(link(to, ADMINS[OTHER].name, { class: 'admin-switch-link' }));
+        if (sheet) sheet.insertBefore(link(to, ADMINS[OTHER].name, { class: 'admin-switch-link' }), sheet.lastElementChild);
+      })
+      .catch(() => {});
+  }
+
   // The header and lower nav now (this file runs right after <header>); the crumb and the home's cards once the page is read.
   drawHeader();
   drawTabs();
   markCurrent();
+  drawSwitch();
   document.addEventListener('DOMContentLoaded', () => {
     drawCrumb();
     if (isHome) {
@@ -175,6 +216,6 @@
     }
     markCurrent();
   });
-  window.AdminNav = { AREAS };   // for tests and later pages (the Team and roles plan reads the same table)
+  window.AdminNav = { AREAS, ADMIN, SHOWN };   // for tests and later pages (the Team and roles plan reads the same table)
 })();
 // End of admin/admin-nav.js

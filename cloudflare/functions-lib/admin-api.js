@@ -1,8 +1,9 @@
 // Shared pieces for the admin site's server functions (functions/admin/api/...). Lives outside functions/ so it is never a route
 // and never copied into the site (vite.config.js copies nothing from cloudflare/).
 //
-// Every admin API function does the same four things first: only on admin.giddys.ca, only after the Cloudflare Access sign-in
-// (checked again here), changes only from the admin pages themselves (their own header and an admin.giddys.ca Origin), and answers
+// Every admin API function does the same four things first: only on an admin address (admin.giddys.ca or admin.ofidcrypt.com),
+// only after the Cloudflare Access sign-in (checked again here), changes only from the admin pages themselves (their own header
+// and the same address as Origin), and answers
 // with no-store, noindex headers. adminGate() does those; engineCall() passes a request on to the points engine with the Access
 // sign-in itself, which the engine checks again (PANEL_ACCESS_TEAM / PANEL_ACCESS_AUD on Railway), so no secret is shared.
 // serverCall() does the same for any such Railway server (the swap server's orders page uses it).
@@ -12,9 +13,10 @@
 // engine and the swap server check roles again for everything passed on to them. Pages settings (none secret):
 //   PANEL_OWNER_EMAILS  the owners (default ADMIN_EMAILS). Empty: every sign-in Access lets through is the owner, as before.
 //   ACCOUNTS_URL        the account service (https://accounts.ofidcrypt.com). Needed for staff and the activity log.
+// Which admin's roles apply (giddys or ofidcrypt) comes from the address the request came to: panelSite().
 //
 // Used by every functions/admin/api/ function.
-import { accessCheck, ADMIN_HOST } from '../../functions/_middleware.js';
+import { accessCheck, adminSiteOf } from '../../functions/_middleware.js';
 
 export const NO_STORE = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' };
 export const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...NO_STORE } });
@@ -33,13 +35,18 @@ export function signedInEmail(request) {
   try { return String(JSON.parse(atob(accessToken(request).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || '').toLowerCase(); } catch { return ''; }
 }
 
+/** Which admin this request came to ('giddys' or 'ofidcrypt'), from its address; null on any other address. */
+export function panelSite(request) {
+  return adminSiteOf(new URL(request.url).hostname);
+}
+
 /**
  * The checks every admin API runs first. Returns a Response to send back when the request may not go on, else null.
  * pageHeader: the header the admin page sends on changes (e.g. X-Trivia-Panel), so a change can only come from that page.
  */
 export async function adminGate(request, env, pageHeader) {
   const url = new URL(request.url);
-  if (url.hostname !== (env.ADMIN_HOST_OVERRIDE || ADMIN_HOST)) return fail(404, 'Not found');
+  if (!panelSite(request)) return fail(404, 'Not found');
   const check = await accessCheck(request, env);
   if (!check.ok) return fail(check.status, 'Sign in through Cloudflare Access first.');
   if (request.method !== 'GET' && (request.headers.get(pageHeader) !== '1' || request.headers.get('Origin') !== url.origin)) return fail(403, 'Changes are only accepted from the admin page.');
@@ -81,24 +88,25 @@ export async function readBody(request, maxBytes) {
 const STAFF_CACHE_MS = 60 * 1000, STAFF_CACHE_MAX = 200, STAFF_TIMEOUT_MS = 5000;
 const staffCache = new Map();
 
-/** { email, role, owner, can } for this request's sign-in, or { error: { status, message } }. */
+/** { email, role, scope, owner, can } for this request's sign-in on this admin, or { error: { status, message } }. */
 export async function whoIs(request, env) {
   const owners = String(env.PANEL_OWNER_EMAILS || env.ADMIN_EMAILS || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
   const accounts = String(env.ACCOUNTS_URL || '').replace(/\/+$/, '');
-  const token = accessToken(request), email = signedInEmail(request);
-  if (!owners.length || (email && owners.includes(email))) return { email, role: 'owner', owner: true, can: [] };
+  const token = accessToken(request), email = signedInEmail(request), site = panelSite(request) || 'giddys';
+  if (!owners.length || (email && owners.includes(email))) return { email, role: 'owner', scope: 'all', owner: true, can: [] };
   if (!accounts) return { error: { status: 403, message: 'Only the owner can sign in here until staff roles are set up.' } };
-  const hit = staffCache.get(token);
+  const key = site + ' ' + token;   // one role per admin: the same sign-in can have Giddy's and not OFiDCrypt
+  const hit = staffCache.get(key);
   if (hit && Date.now() - hit.at < STAFF_CACHE_MS) return hit.who;
   const unavailable = { error: { status: 503, message: 'Roles could not be checked just now. Try again in a minute.' } };
-  const res = await fetch(`${accounts}/v1/staff/me?site=${encodeURIComponent(env.PANEL_SITE || 'giddys')}`, { headers: { 'X-Panel-Access': token }, signal: AbortSignal.timeout(STAFF_TIMEOUT_MS) }).catch(() => null);
+  const res = await fetch(`${accounts}/v1/staff/me?site=${site}`, { headers: { 'X-Panel-Access': token }, signal: AbortSignal.timeout(STAFF_TIMEOUT_MS) }).catch(() => null);
   if (!res) return unavailable;
   if (res.status === 401 || res.status === 403) return { error: { status: 403, message: 'This sign-in is not on the team.' } };
   const me = res.ok ? await res.json().catch(() => null) : null;
   if (!me || typeof me.role !== 'string' || !Array.isArray(me.can)) return unavailable;
-  const who = { email: String(me.email || email), role: me.role, owner: me.owner === true, can: me.can };
+  const who = { email: String(me.email || email), role: me.role, scope: String(me.scope || site), owner: me.owner === true, can: me.can };
   if (staffCache.size >= STAFF_CACHE_MAX) staffCache.delete(staffCache.keys().next().value);
-  staffCache.set(token, { at: Date.now(), who });
+  staffCache.set(key, { at: Date.now(), who });
   return who;
 }
 
@@ -109,7 +117,7 @@ async function recordActivity(request, env, perm, status, allowed) {
   await fetch(`${accounts}/v1/staff/activity`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Panel-Access': accessToken(request) },
-    body: JSON.stringify({ site: env.PANEL_SITE || 'giddys', service: 'pages', perm, method: request.method, path: new URL(request.url).pathname.slice(0, 200), status, allowed }),
+    body: JSON.stringify({ site: panelSite(request) || 'giddys', service: 'pages', perm, method: request.method, path: new URL(request.url).pathname.slice(0, 200), status, allowed }),
     signal: AbortSignal.timeout(STAFF_TIMEOUT_MS),
   }).catch(() => null);
 }

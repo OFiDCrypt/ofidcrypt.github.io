@@ -32,7 +32,7 @@
 //   POST   drafts/<slug>/send-back     { note }: keeps it held, with the note, out of the Waiting list until it is saved again
 //   DELETE drafts/<slug>               drops a held draft that was never approved
 
-import { accessCheck, ADMIN_HOST } from '../../../_middleware.js';
+import { accessCheck, adminSiteOf } from '../../../_middleware.js';
 import { preview, rev } from '../../../../blog/src/render.mjs';
 import { BANNER_PAGES, pickBanners, bannerInfo } from '../../../../blog/src/banners.mjs';
 import { gh as siteRepo } from '../../../../cloudflare/functions-lib/github.js';
@@ -128,7 +128,7 @@ async function live(env, slug) {
 
 export async function guard(request, env) {
   const url = new URL(request.url);
-  if (url.hostname !== (env.ADMIN_HOST_OVERRIDE || ADMIN_HOST)) return fail(404, 'Not found');
+  if (!adminSiteOf(url.hostname)) return fail(404, 'Not found');
   const check = await accessCheck(request, env);
   if (!check.ok) return fail(check.status, 'Sign in through Cloudflare Access first.');
   if (request.method !== 'GET' && request.method !== 'HEAD') {

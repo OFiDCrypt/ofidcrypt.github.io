@@ -14,7 +14,7 @@ const ok = async (name, fn) => { await fn(); passed++; console.log('ok -', name)
 // ---------- the server function ----------
 const root = mkdtempSync(join(tmpdir(), 'cashadmin-'));
 const copy = (from, to, edit = s => s) => { const p = join(root, to); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, edit(readFileSync(new URL(`../${from}`, import.meta.url), 'utf8'))); };
-copy('cloudflare/functions-lib/admin-api.js', 'lib/admin-api.mjs', s => s.replace(/import \{ accessCheck, ADMIN_HOST \} from .*;/, "const ADMIN_HOST = 'admin.giddys.ca'; const accessCheck = async (req) => (req.headers.get('x-test-signed-in') ? { ok: true } : { ok: false, status: 401 });"));
+copy('cloudflare/functions-lib/admin-api.js', 'lib/admin-api.mjs', s => s.replace(/import \{ accessCheck, adminSiteOf \} from .*;/, "const adminSiteOf = (h) => ({ 'admin.giddys.ca': 'giddys', 'admin.ofidcrypt.com': 'ofidcrypt' })[h] || null; const accessCheck = async (req) => (req.headers.get('x-test-signed-in') ? { ok: true } : { ok: false, status: 401 });"));
 copy('cloudflare/functions-lib/github.js', 'lib/github.mjs');
 copy('functions/admin/api/cashlinks/[[path]].js', 'fn/cashlinks.mjs', s => s.replace(/'\.\.\/\.\.\/\.\.\/\.\.\/cloudflare\/functions-lib\/(.+?)\.js'/g, "'../lib/$1.mjs'"));
 const fn = await import(join(root, 'fn/cashlinks.mjs'));

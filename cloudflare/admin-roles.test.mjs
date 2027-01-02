@@ -9,7 +9,7 @@ import { join, dirname } from 'node:path';
 
 const root = mkdtempSync(join(tmpdir(), 'admin-roles-'));
 const copy = (from, to, edit = (s) => s) => { const p = join(root, to); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, edit(readFileSync(new URL(`../${from}`, import.meta.url), 'utf8'))); };
-copy('cloudflare/functions-lib/admin-api.js', 'lib/admin-api.mjs', (s) => s.replace(/import \{ accessCheck, ADMIN_HOST \} from .*;/, "const ADMIN_HOST = 'admin.giddys.ca'; const accessCheck = async (req) => (req.headers.get('Cf-Access-Jwt-Assertion') ? { ok: true } : { ok: false, status: 401 });"));
+copy('cloudflare/functions-lib/admin-api.js', 'lib/admin-api.mjs', (s) => s.replace(/import \{ accessCheck, adminSiteOf \} from .*;/, "const adminSiteOf = (h) => ({ 'admin.giddys.ca': 'giddys', 'admin.ofidcrypt.com': 'ofidcrypt' })[h] || null; const accessCheck = async (req) => (req.headers.get('Cf-Access-Jwt-Assertion') ? { ok: true } : { ok: false, status: 401 });"));
 copy('cloudflare/functions-lib/github.js', 'lib/github.mjs');
 const fnEdit = (s) => s.replace(/'(?:\.\.\/)+cloudflare\/functions-lib\/(.+?)\.js'/g, "'../lib/$1.mjs'");
 copy('functions/admin/api/me.js', 'fn/me.mjs', fnEdit);
@@ -47,7 +47,7 @@ globalThis.fetch = async (url, opts = {}) => {
 
 test('no owners set, or the owner: everything, and nothing is asked of the account service', async () => {
   const open = await (await me.onRequest({ request: req('/admin/api/me', 'anyone@example.com'), env: {} })).json();
-  assert.deepEqual(open, { email: 'anyone@example.com', role: 'owner', owner: true, can: [] });
+  assert.deepEqual(open, { email: 'anyone@example.com', role: 'owner', scope: 'all', owner: true, can: [] });
   const env = { ADMIN_EMAILS: 'madden@example.com', ACCOUNTS_URL: ACCOUNTS };
   assert.equal((await (await me.onRequest({ request: req('/admin/api/me', 'Madden@Example.com'), env })).json()).owner, true, 'ADMIN_EMAILS counts as the owner list');
   assert.equal((await me.onRequest({ request: req('/admin/api/me'), env })).status, 401);

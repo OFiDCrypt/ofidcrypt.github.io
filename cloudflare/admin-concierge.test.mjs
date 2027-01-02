@@ -9,7 +9,7 @@ import { join, dirname } from 'node:path';
 // The function and its shared library as modules, with a stand-in for Cloudflare Access (as cloudflare/admin-team.test.mjs does)
 const root = mkdtempSync(join(tmpdir(), 'admin-concierge-'));
 const copy = (from, to, edit = (s) => s) => { const p = join(root, to); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, edit(readFileSync(new URL(`../${from}`, import.meta.url), 'utf8'))); };
-copy('cloudflare/functions-lib/admin-api.js', 'lib/admin-api.mjs', (s) => s.replace(/import \{ accessCheck, ADMIN_HOST \} from .*;/, "const ADMIN_HOST = 'admin.giddys.ca'; const accessCheck = async (req) => (req.headers.get('Cf-Access-Jwt-Assertion') ? { ok: true } : { ok: false, status: 401 });"));
+copy('cloudflare/functions-lib/admin-api.js', 'lib/admin-api.mjs', (s) => s.replace(/import \{ accessCheck, adminSiteOf \} from .*;/, "const adminSiteOf = (h) => ({ 'admin.giddys.ca': 'giddys', 'admin.ofidcrypt.com': 'ofidcrypt' })[h] || null; const accessCheck = async (req) => (req.headers.get('Cf-Access-Jwt-Assertion') ? { ok: true } : { ok: false, status: 401 });"));
 copy('functions/admin/api/concierge/[[path]].js', 'fn/concierge.mjs', (s) => s.replace(/'(?:\.\.\/)+cloudflare\/functions-lib\/(.+?)\.js'/g, "'../lib/$1.mjs'"));
 const fn = await import(join(root, 'fn/concierge.mjs'));
 const { routeFor } = fn;

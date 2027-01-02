@@ -16,10 +16,13 @@
 //                                     /apps/giddys-blinko/src/main.js. Anything the folder doesn't have
 //                                     falls back to the normal site.
 //   redirect: 'www.ofidcrypt.com'     send visitors to that domain, same path (301).
-//   admin:    true                    (with folder: '/admin/') the admin address. Every request needs a valid Cloudflare Access
+//   admin:    'giddys' | 'ofidcrypt'  (with folder: '/admin/') an admin address, and which admin it is. Both addresses serve the
+//                                     same admin/ folder; admin/admin-nav.js shows each one its own areas, and the admin server
+//                                     functions check roles for that admin's site. Every request needs a valid Cloudflare Access
 //                                     sign-in (checked below with ACCESS_TEAM_DOMAIN and ACCESS_AUD, Pages environment
-//                                     variables), and /admin/ is hidden (404) on every other domain, pages.dev included.
-//                                     To add an admin or config page, put it in admin/ and it opens at admin.giddys.ca/<name>.
+//                                     variables; ACCESS_AUD takes a comma list), and /admin/ is hidden (404) on every other
+//                                     domain, pages.dev included. To add an admin or config page, put it in admin/ and it opens
+//                                     at <admin address>/<name>.
 // Optional on page and folder lines:
 //   canonical: 'https://...'          the address search engines should treat as the real one. Leave it out
 //                                     and the domain's own address is used. Use it for a domain that only
@@ -100,8 +103,10 @@ export const SITES = {
   'giddydollar.ca':          { page: '/tokens', canonical: 'https://giddys.ca/tokens', // GIDDY section
     head: { title: "GIDDY, the GIDDY Dollar | Giddy's tokens", description: 'GIDDY is designed to reflect the value of one Canadian dollar through real-time commerce. Explore new ways to shop and gift with GIDDY.', siteName: "Giddy's" } },
   'www.giddydollar.ca':      { redirect: 'giddydollar.ca' },
-  // Admin and test pages (admin/ folder), only here, only after a Cloudflare Access sign-in.
-  'admin.giddys.ca':         { folder: '/admin/', admin: true },
+  // Admin and test pages (admin/ folder), only on these two, only after a Cloudflare Access sign-in. admin.ofidcrypt.com
+  // (Madden, Jan 2, 2027: "Plan it", "Build step 1") opens only once it is a Pages custom domain inside the Access lock.
+  'admin.giddys.ca':         { folder: '/admin/', admin: 'giddys' },
+  'admin.ofidcrypt.com':     { folder: '/admin/', admin: 'ofidcrypt' },
 };
 
 // ---------- old ofidcrypt.com pages ----------
@@ -154,8 +159,12 @@ export function oldPageRedirect(url, site) {
   return to.toString();
 }
 
-// ---------- admin address ----------
-export const ADMIN_HOST = 'admin.giddys.ca';
+// ---------- admin addresses ----------
+export const ADMIN_HOST = 'admin.giddys.ca';   // the Giddy's admin, where old admin addresses are sent
+/** Which admin an address is ('giddys' or 'ofidcrypt'), or null when it isn't an admin address. */
+export function adminSiteOf(hostname) {
+  return siteFor(hostname)?.admin || null;
+}
 // /admin/... on any address that isn't the admin one. Decoded and with doubled slashes folded, so /%61dmin/ or //admin/ can't slip past.
 export function isAdminPath(pathname) {
   let p = String(pathname || '');
@@ -417,11 +426,11 @@ export function homeFor(request, res, url, sitePath) {
 // A pages.dev preview can't be opened as giddys.ca or www.ofidcrypt.com, so the per-domain rules (page homes, tags,
 // sitemaps) can't be seen there. On a pages.dev address only, ?_as=<domain> serves the request as that domain would:
 //   https://seo-page-homes.giddys-ofidcrypt.pages.dev/tokens?_as=www.ofidcrypt.com  ->  301 to https://giddys.ca/tokens
-// A redirect then lands on the real (live) domain. Never for the admin address. Real domains ignore _as.
+// A redirect then lands on the real (live) domain. Never for an admin address. Real domains ignore _as.
 export function previewAs(url) {
   if (!url.hostname.toLowerCase().endsWith('.pages.dev')) return null;
   const as = String(url.searchParams.get('_as') || '').toLowerCase();
-  if (!as || as === ADMIN_HOST || !(Object.hasOwn(SITES, as) || as === MAIN_HOST)) return null;
+  if (!as || adminSiteOf(as) || !(Object.hasOwn(SITES, as) || as === MAIN_HOST)) return null;
   const to = new URL(url);
   to.hostname = as;
   to.searchParams.delete('_as');
@@ -444,7 +453,7 @@ async function route({ request, env, next }) {
   if (isCashLinksData(url.pathname) && (request.method === 'GET' || request.method === 'HEAD')) return publicCashLinksData(request, next);
   // The old address of the cash links admin tool now lives on the admin address.
   if (/^\/cashlinks-updater(\.html)?\/?$/i.test(url.pathname)) return Response.redirect(`https://${ADMIN_HOST}/cashlinks`, 301);
-  // Admin pages exist only on the admin address. Everywhere else (other domains, pages.dev, www) they don't.
+  // Admin pages exist only on the admin addresses. Everywhere else (other domains, pages.dev, www) they don't.
   if (!site?.admin && isAdminPath(url.pathname)) return notFound(request, env, url);
   // Old ofidcrypt.com pages that now live elsewhere (OLD_PAGES above).
   const oldTo = oldPageRedirect(url, site);
