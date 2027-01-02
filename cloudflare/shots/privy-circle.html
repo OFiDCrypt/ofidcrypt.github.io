@@ -1,0 +1,23 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- A stand-in for Privy's "Transaction signed!" screen (its own sizes and variables from @privy-io/react-auth 3.54,
+     StandardSignAndSendTransactionScreen): an 82 px circle filled with --privy-color-success-light and the 38 px circle-check
+     icon stroked with --privy-color-success. ?after uses our new values; the default is what Madden saw. Never merged. -->
+<style>
+  body { margin: 0; background: #05060f; font: 16px system-ui, sans-serif; color: #fff; display: grid; place-items: center; height: 100vh; }
+  .sheet { width: 360px; padding: 32px 20px 24px; text-align: center; }
+  .ring { position: relative; width: 82px; height: 82px; margin: 0 auto 16px; }
+  .ring span { box-sizing: border-box; width: 82px; height: 82px; border: 4px solid var(--privy-color-success-light); background: var(--privy-color-success-light); border-radius: 50%; display: inline-block; }
+  .ring svg { position: absolute; left: 22px; top: 22px; }
+  h3 { margin: 0 0 24px; font-size: 18px; } p { color: #9ca3af; margin: 0 0 24px; }
+  button { width: 100%; height: 48px; border: 0; border-radius: 12px; background: var(--privy-color-accent); color: #000; font-size: 16px; }
+</style>
+<body><div class="sheet">
+  <div class="ring"><span></span><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="var(--privy-color-success)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></div>
+  <h3>Transaction signed!</h3><p>You're all set.</p><button>Close</button>
+</div>
+<script>
+  const r = document.body.style, after = location.search.includes('after');
+  r.setProperty('--privy-color-accent', '#e879f9');
+  r.setProperty('--privy-color-success-light', after ? '#e879f9' : '#0f3d2e');
+  r.setProperty('--privy-color-success', after ? '#000' : '#8b5cf6');
+</script>

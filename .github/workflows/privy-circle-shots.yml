@@ -1,0 +1,25 @@
+# Picture of the Privy signed circle stand-in, before and after (branch privy-pink-success-shots only, never merged)
+name: Privy circle picture
+on:
+  push:
+    branches: [privy-pink-success-shots]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Picture
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+          mkdir -p /tmp/shots
+          node -e "const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:400,height:520},deviceScaleFactor:2});for(const t of ['before','after']){await p.goto('file://$GITHUB_WORKSPACE/cloudflare/shots/privy-circle.html'+(t==='after'?'?after':''));await p.screenshot({path:'/tmp/shots/privy-'+t+'.png'});}await b.close();})()"
+      - name: Push
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b privy-pink-success-shots-pics && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m pics
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" privy-pink-success-shots-pics
