@@ -100,16 +100,12 @@ export default defineConfig(({ command }) => {
                         src: [
                             'index.html',
                             '404.html',
-                            'bouncyball.html',
-                            'cadg.html',
                             'cashlinks.html',
                             'discover.html',
                             'explore.html',
                             'kincommunity.html',
                             'leaderboard.html',
                             'ofidkid.html',
-                            'ofidtales.html',
-                            'onegiddy.html',
                             'posts-page2.html',
                             'pay.html',      // pay by phone's phone page (wallet.giddys.ca/pay, liquidity/pay-by-phone/phone.js)
                             'promote.html',

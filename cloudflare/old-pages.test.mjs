@@ -124,7 +124,7 @@ for (const already of ['https://giddys.ca/cashlinks', 'https://giddys.ca/cashlin
   n++;
 }
 // Folder domains don't use OLD_PAGES; a page they don't have goes to its own home first (cloudflare/page-homes.mjs).
-for (const [folder, home] of [['https://blinko.giddys.ca/cashlinks', 'https://giddys.ca/cashlinks'], ['https://docs.ofidcrypt.com/docs/main', 'https://www.ofidcrypt.com/docs/main']]) {
+for (const [folder, home] of [['https://blinko.giddys.ca/cashlinks', 'https://giddys.ca/cashlinks'], ['https://docs.ofidcrypt.com/docs/whitepaper', 'https://www.ofidcrypt.com/docs/whitepaper']]) {
   const r = await hop1(folder);
   assert.equal(r.location, home, `${folder}: sent to its home, not straight to the old page's new address`);
   n++;

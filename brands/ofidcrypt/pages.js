@@ -39,3 +39,31 @@ if (sequences.length && !matchMedia('(prefers-reduced-motion: reduce)').matches)
   addEventListener('resize', queue);
   update();
 }
+
+/* Posts from X (.twitter-tweet blockquotes) show as plain quotes until someone asks for them. X's script, which can set X's
+   own cookies, loads only after a tap on "Show the posts from X", the way the YouTube videos on giddys.ca wait for a tap. One
+   button sits under each group of posts (.posts); a tap on any of them loads the script once for the whole page. */
+const X_SCRIPT = 'https://platform.twitter.com/widgets.js';
+const xGroups = [...new Set([...document.querySelectorAll('.twitter-tweet')].map((q) => q.closest('.posts') || q.parentElement))];
+if (xGroups.length) {
+  const buttons = [];
+  const loadX = () => {
+    for (const b of buttons) b.closest('.tap-load').remove();
+    const script = document.createElement('script');
+    script.src = X_SCRIPT;
+    script.async = true;
+    document.body.appendChild(script);
+  };
+  for (const group of xGroups) {
+    const row = document.createElement('p');
+    row.className = 'tap-load note';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tap-load-btn';
+    btn.textContent = 'Show the posts from X';
+    btn.addEventListener('click', loadX);
+    row.append(btn, ' This loads X, which may set its own cookies.');
+    group.after(row);
+    buttons.push(btn);
+  }
+}
