@@ -380,7 +380,7 @@ test('opening video: the files stay light (the video under 1.2 MB at full sharpn
 });
 
 // Runs native/intro-video.js against a small stand-in page, clock and canvas. step(ms) moves the clock and draws the frames.
-function introRun({ played = false, reduce = false, playFails = false, loading = true } = {}) {
+function introRun({ played = false, reduce = false, playFails = false, loading = true, shop = true, shopReady = false } = {}) {
   const calls = { lock: [], wheel: 0, play: 0, draws: 0 };
   const listeners = {};
   const on = (key, f) => { (listeners[key] = listeners[key] || []).push(f); };
@@ -396,8 +396,9 @@ function introRun({ played = false, reduce = false, playFails = false, loading =
   const html = el('html');
   const store = played ? { 'giddys-shop:intro-played': '1' } : {};
   const timers = [];
+  const main = { ready: shopReady, hasAttribute: (k) => k === 'data-ready' && main.ready };   // main.store[data-store]; store.js marks it ready
   const doc = { readyState: loading ? 'loading' : 'interactive', head: el('head'), documentElement: html, createElement: el,
-    addEventListener: (t, f) => on('doc:' + t, f) };
+    addEventListener: (t, f) => on('doc:' + t, f), querySelector: (q) => (shop && q === 'main.store[data-store]' ? main : null) };
   const ctx = {
     window: null, innerWidth: 384, innerHeight: 832, devicePixelRatio: 2, Math, Date, Image: function () { this.naturalWidth = 640; this.naturalHeight = 1408; },
     performance: { now: () => clock }, requestAnimationFrame: (f) => { frames.push(f); return frames.length; },
@@ -415,7 +416,7 @@ function introRun({ played = false, reduce = false, playFails = false, loading =
   const runTimers = (max) => timers.filter((t) => t.ms <= max && !t.off).forEach((t) => { t.off = true; t.f(); });   // each fires once, unless cleared
   const step = (ms) => { for (let t = 0; t < ms; t += 16) { clock += 16; frames.splice(0).forEach((f) => f(clock)); } };
   const layer = html.children[0];
-  return { calls, html, layer, store, fire, runTimers, step, ctx, video: layer && layer.children[0] };
+  return { calls, html, layer, store, fire, runTimers, step, ctx, main, doc, video: layer && layer.children[0] };
 }
 const settle = () => new Promise((ok) => setImmediate(ok));
 
@@ -429,12 +430,18 @@ test('opening video: once per launch, skipped with reduce-motion; Madden\'s orig
   assert.strictEqual(r.video.muted, true);
 });
 
-test('opening video: the bag waits for the page and video; the squares start during the burst (0.5 s in), with the video still playing in them', async () => {
+test('opening video: the bag waits for the shop\'s first drawing and the video; the squares start during the burst (0.5 s in), with the video still playing in them', async () => {
   const r = introRun();
   r.fire('video:canplaythrough');
-  assert.strictEqual(r.calls.play, 0, 'page still loading: the bag waits');
-  r.fire('doc:DOMContentLoaded');
+  r.fire('doc:DOMContentLoaded'); r.doc.readyState = 'interactive';
+  r.step(200);
+  assert.strictEqual(r.calls.play, 0, 'page read but the shop has not drawn its middle: the bag waits, so the shop never draws under the playing video (Madden, Jan 2)');
+  r.main.ready = true;
+  r.step(16);
+  assert.strictEqual(r.calls.play, 0, 'two more frames for the shop\'s first drawing');
+  r.step(32);
   assert.strictEqual(r.calls.play, 1);
+  assert.ok(r.ctx.GiddysShopIntro.events.some((e) => /^shop-ready@/.test(e)));
   assert.deepStrictEqual(r.calls.lock, [['intro', true]]);
   r.video.duration = 1.78; r.video.readyState = 4; r.video.videoWidth = 640; r.video.videoHeight = 1408;
   r.fire('video:playing');
@@ -466,14 +473,18 @@ test('opening video: a tap starts the squares at once; never ready, refused or s
   slow.runTimers(6000);
   assert.strictEqual(slow.ctx.GiddysShopIntro.ended, 'slow');
   assert.strictEqual(slow.calls.draws, 12 * 26, 'drawn from the still');
-  const refused = introRun({ playFails: true, loading: false });
+  const refused = introRun({ playFails: true, loading: false, shopReady: true });
   refused.fire('video:canplaythrough');
+  refused.step(48);
   await settle();
   assert.strictEqual(refused.ctx.GiddysShopIntro.ended, 'refused');
   const stuck = introRun({ loading: false });
   stuck.fire('video:canplaythrough'); stuck.fire('video:playing');
   stuck.runTimers(3500);
   assert.strictEqual(stuck.ctx.GiddysShopIntro.ended, 'cap', 'stuck before the burst: 3 s past it at most');
+  const other = introRun({ loading: false, shop: false });
+  other.fire('video:canplaythrough'); other.step(48);
+  assert.strictEqual(other.calls.play, 1, 'a page without the store plays once it is read, as before');
 });
 
 test('build-www refuses a missing or unknown platform', () => {
@@ -1436,4 +1447,14 @@ test('app lock: Send, Swap and both Pay buttons ask before the wallet or the car
   const java = read('apps/giddys-shop/mobile/android/app/src/main/java/ca/giddys/shop/MainActivity.java');
   assert.match(java, /registerPlugin\(AppLockPlugin\.class\)/);
   assert.match(read('apps/giddys-shop/mobile/android/app/build.gradle'), /androidx\.biometric:biometric:\$androidxBiometricVersion/);
+});
+
+test('shop start (Madden, Jan 2): the page draws without waiting on the Demo checkout server, and never fades in twice', () => {
+  const js = fs.readFileSync(path.join(REPO, 'liquidity/store/store.js'), 'utf8');
+  const css = fs.readFileSync(path.join(REPO, 'liquidity/store/store.css'), 'utf8');
+  assert.match(js, /const DEMO_WAIT = 350;/);
+  assert.match(js, /Promise\.race\(\[demoAnswer, /, 'the server answer is waited for at most DEMO_WAIT');
+  assert.ok(js.indexOf('root.dataset.ready') < js.indexOf('await demoAnswer'), 'the ready mark comes before a late demo answer is awaited');
+  assert.match(js, /root\.dataset\.ready = performance\.now\(\) > 1400 \? 'late' : ''/);
+  assert.match(css, /main\.store\[data-store\]\[data-ready="late"\] \{ animation: none; \}/);
 });

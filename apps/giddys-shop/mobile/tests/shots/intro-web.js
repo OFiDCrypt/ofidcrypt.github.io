@@ -18,7 +18,7 @@ const sampler = `(() => {
     let h = '';
     if (v && v.readyState >= 2) { try { g.drawImage(v, 0, 0, 8, 8); const d = g.getImageData(0, 0, 8, 8).data; let x = 0; for (let i = 0; i < d.length; i += 4) x = (x * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) >>> 0; h = x.toString(36); } catch (e) { h = 'err'; } }
     const op = m ? +getComputedStyle(m).opacity : -1;
-    S.f.push([Math.round(t), L ? (L.classList.contains('is-revealing') ? 'R' : 'P') : '-', h, v ? +v.currentTime.toFixed(3) : -1, +op.toFixed(2), m && m.hasAttribute('data-ready') ? 1 : 0]);
+    S.f.push([Math.round(t), L ? (L.classList.contains('is-revealing') ? 'R' : v && v.currentTime > 0 ? 'P' : 'W') : '-', h, v ? +v.currentTime.toFixed(3) : -1, +op.toFixed(2), m && m.hasAttribute('data-ready') ? 1 : 0]);
     if (t < 9000) requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
@@ -51,6 +51,7 @@ const sampler = `(() => {
     const vfs = s.vf.filter((x) => x[0] >= f[0][0] && x[0] <= f[f.length - 1][0]).length;
     return `${ph}: ${span} ms, ${f.length} screen frames (longest ${Math.max(...dts)} ms), video pictures in the squares' source: ${pics} (${(pics / (span / 1000 || 1)).toFixed(1)}/s, longest held ${runs.length ? Math.max(...runs) : 0} ms), frames Chrome presented: ${vfs}`;
   };
+  line('bag waiting', sum('W'));
   line('playing', sum('P'));
   line('squares', sum('R'));
   // The shop middle: when it first shows, whether it goes back to hidden, and when the ready mark comes
@@ -60,6 +61,8 @@ const sampler = `(() => {
   line('shop middle: first shown', firstShown ? firstShown[0] + ' ms' : 'never', '; ready mark', ready ? ready[0] + ' ms' : 'never', '; shown then hidden again:', dips, 'time(s)');
   const r0 = (s.f.find((x) => x[1] === 'R') || [0])[0], r1 = (s.f.filter((x) => x[1] === 'R').pop() || [0])[0];
   line('long tasks during the squares:', JSON.stringify(s.long.filter((x) => x[0] + x[1] >= r0 && x[0] <= r1)));
+  const p0 = (s.f.find((x) => x[1] === 'P') || [0])[0];
+  line('long tasks while the bag plays:', JSON.stringify(s.long.filter((x) => x[0] + x[1] >= p0 && x[0] <= r0)));
   if (errs.length) line('page errors:', JSON.stringify(errs.slice(0, 3)));
   console.log(out.join('\n'));
   await browser.close();
