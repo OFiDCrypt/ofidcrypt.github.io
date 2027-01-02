@@ -8,7 +8,10 @@ label{color:#b9add9}</style></head><body>
 <p>Gift reveal with the stage picture</p>
 <button id="go" type="button">Play the reveal</button>
 <button id="gg" type="button">Play with Golden Giddy</button>
+<button id="tj" type="button">Play with Tokin Junior</button>
+<label><input type="checkbox" id="old"> Old look (no text shadows)</label>
 <label><input type="checkbox" id="calm"> Motion effects off</label>
+<style id="off" media="not all">.gr-head b,.gr-name{text-shadow:none!important}</style>
 <script src="src/config.js"></script><script src="src/core/cardFaces.js"></script><script src="src/core/math.js"></script>
 <script src="src/core/color.js"></script><script src="src/core/tokens.js"></script><script src="src/view/sound.js"></script>
 <script src="src/view/cardPeel.js"></script><script src="src/giftRevealSound.js"></script><script src="src/giftRevealLights.js"></script>
@@ -21,5 +24,7 @@ function play(card, name, face) {
     ok: 'COLLECT', later: 'LATER', voice: null, logo: G.logo || null, stage: G.stage || null, reduced: document.getElementById('calm').checked }, GB.CardGifts.revealLook(gift)));
 }
 document.getElementById('go').onclick = () => play('hero-giddy', 'Giddy', 'assets/cards/heroes/giddy.webp');
+document.getElementById('old').onchange = e => { document.getElementById('off').media = e.target.checked ? 'all' : 'not all'; };
+document.getElementById('tj').onclick = () => play('hero-tokin-junior', 'Tokin Junior', 'assets/cards/heroes/tokin.webp');
 document.getElementById('gg').onclick = () => play('golden-giddy', 'Golden Giddy', 'assets/cards/originals/golden-giddy.webp');
 </script></body></html>
