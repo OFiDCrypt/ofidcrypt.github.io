@@ -6,7 +6,9 @@
    cadg.html, which now forward to giddys.ca/tokens). Those three pages each kept their own copy; this is the one copy now.
    The Devnet test mints were added Dec 28, 2026 from the tokens page's "For developers" panel, so a test mint is named as a
    test token and not called a stranger's address. The Devnet test swap wallet and our tUSDC mint were added Dec 29, 2026 on
-   Madden's ask ("Add the devnet wallet address and token address to the checker").
+   Madden's ask ("Add the devnet wallet address and token address to the checker"). The offline sends fee wallet was added
+   Jan 2, 2027 (Madden, Jan 1: "Yes to all"): giddy-key-swaps offlineSends/ pays the network fee and new token accounts for
+   offline in-person test sends from it (GET api.giddys.ca/api/offline-sends/info shows the same address).
 
    To add or change an address: edit this list only, and keep the tokens page's own addresses (tokens.html) the same.
    cloudflare/address-check.test.mjs checks that every contract and test mint on the tokens page is in this list.
@@ -36,4 +38,6 @@ export const TRUSTED = Object.freeze([
 
   // ---------- Devnet test wallet (giddy-key-swaps testSwap: pays out Demo mode test swaps) ----------
   { address: '8rpGe7n2ua9jBRKMnrYWwkUGXedazosH1HXZ2JXmeTLx', kind: 'test-wallet', name: 'Devnet test swap wallet' },
+  // ---------- Devnet offline sends fee wallet (giddy-key-swaps offlineSends: pays fees on offline in-person test sends) ----------
+  { address: 'DKVM1dGZiVPW1sy9d3VzReHyKQaA27sDjiDrNUb4dP7f', kind: 'test-wallet', name: 'Offline sends fee wallet (test network)' },
 ].map(Object.freeze));
