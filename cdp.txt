@@ -1,0 +1,11 @@
+page https://localhost/shop.html
+cdp settings {"error":"no gear"}
+cdp tap undefined
+cdp state {"url":"/shop.html","on":false,"locked":false}
+cdp: no page
+cdp: no page
+cdp: no page
+cdp error fetch failed
+cdp error fetch failed
+cdp error fetch failed
+cdp error fetch failed
