@@ -41,8 +41,7 @@
     ctx.strokeStyle = C.acc; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     if (typeof Path2D === 'function') ctx.stroke(new Path2D(RIBBON_TAILS));
     ctx.beginPath(); ctx.arc(12, 9, 7.6, 0, Math.PI * 2); ctx.stroke();
-    text('LVL', 12, 8.1, 3.6, 800, C.acc, 'center');
-    text(it.level, 12, 13.7, String(it.level).length > 2 ? 5 : 6.4, 800, C.acc, 'center');
+    text(it.level, 12, String(it.level).length > 2 ? 11.3 : 11.9, String(it.level).length > 2 ? 6.6 : 8.6, 800, C.acc, 'center');   // the number only (Madden, Jan 2)
     ctx.restore();
 
     text('GIDDY\u2019S POINTS', X, 130, 28, 800, C.mut);

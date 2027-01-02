@@ -588,6 +588,7 @@
       profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToAnotherApp(m);
       profile.linkedApps = linkedNames(m);   // "Linked: Giddy's Blinko · Trip Sheet" under LINK ANOTHER APP
       profile.canShareRank = true;           // SHARE MY RANK (shareRank below)
+      profile.canSignOut = true;             // Sign out on this phone (signOut below; Madden, Jan 2)
       profile.syncedAt = now();
       shown = profile; offline = false;
       setSyncing(false);   // the account's numbers are here
@@ -800,6 +801,21 @@
       catch (e) { await ui.show({ title: 'Not deleted', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' }); return; }
       wipePhone(); gone = true;
       await ui.show({ title: 'Account deleted', body: 'This phone is cleared and you are playing as a guest again.' });
+      reload();
+    }
+
+    /**
+     * Sign out on this phone (Madden, Jan 2: so another account can be used here): the engine ends this phone's session, this phone's copy of the
+     * account goes (as a delete does, the account itself stays), and the game starts again as a guest. The question says plainly when the points
+     * have no way back (no email and no other app on the account). Then a #signin= from another app, or SIGN IN WITH EMAIL, brings any account in.
+     */
+    async function signOut() {
+      const kept = !!(me && (hasAccountSignIn(me) || linkedToAnotherApp(me)));
+      const yes = await ui.confirm({ title: 'Sign out on this phone?', body: kept ? 'Your points stay on your account. Sign in again with your email or another app.' : 'This account has no email or other app yet, so signing out loses its points. Save your progress first.', ok: 'SIGN OUT', cancel: 'STAY' });
+      if (!yes) return;
+      if (access) { try { await request('POST', '/v1/auth/sign-out'); } catch (e) { /* the session runs out by itself */ } }
+      wipePhone(); gone = true;
+      await ui.show({ title: 'Signed out', body: 'You are playing as a guest on this phone.' });
       reload();
     }
 
@@ -1121,6 +1137,7 @@
         if (data.provider === 'email' && accountsUrl) { emailSignIn(); return true; }
       } else if (name === 'link-code') { if (links) links.sheet(); else showLinkCode(); return true; }
       else if (name === 'delete-account') { deleteAccount(); return true; }
+      else if (name === 'sign-out') { signOut(); return true; }
       else if (name === 'data-choices' && dataChoices) { if (signedIn()) dataChoices.open(); return true; }
       else if (name === 'clear-phone') { clearPhone(); return true; }
       else if (name === 'save-progress' && accountsUrl) { emailSignIn(); return true; }
@@ -1435,7 +1452,7 @@
     const SENDER_NAMES = { 'trip-sheet': 'Trip Sheet', 'giddys-shop': 'Giddy\u2019s Shop' };
     const signInWords = (name) => ({
       done: { title: 'Signed in', body: 'Signed in to your Giddy\u2019s points account.' },
-      kept: { title: 'Already has its own points', body: `This Blinko already has its own points, so it stays on its account. To use your ${name} account here, use Link apps.` },
+      kept: { title: 'Already has its own points', body: `This Blinko already has its own points, so it stays on its account. To use your ${name} account here, sign out under ACCOUNT AND LINKS first.` },
       expired: { title: 'Sign-in link expired', body: `That sign-in link has expired. Open Blinko from ${name} again.` },
       offline: { title: 'Not signed in', body: `No connection just now. Open Blinko from ${name} again when you are online.` },
     });
