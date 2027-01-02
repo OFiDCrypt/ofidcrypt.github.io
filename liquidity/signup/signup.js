@@ -189,8 +189,12 @@
     var W = root.LiquidityWalletLink;
     if (!W) return '<p class="note">Wallets are loading\u2026</p>';
     var found = W.found();
-    if (found.length) return '<div class="btn-row">' + found.map(function (w) {
-      return '<button class="lean lean-left lean-btn" type="button" data-link-wallet="' + esc(w.name) + '"' + (linking ? ' disabled' : '') + '>Link ' + esc(w.name) + '</button>';
+    // One full-width row per wallet app, its own logo with its name beside it (Tokin, Jan 2), the same rows as the wallet list
+    // above (store.css button.trow). The logo is the one the wallet app gives (a data: picture); otherwise Solana's.
+    if (found.length) return '<div class="list setup-pay lean lean-left">' + found.map(function (w) {
+      var logo = /^data:image\//.test(w.icon || '') ? w.icon : '/stores/giddys/media/sol.webp';
+      return '<button class="trow" type="button" data-link-wallet="' + esc(w.name) + '"' + (linking ? ' disabled' : '') + '><img src="' + esc(logo) + '" alt="">' +
+        '<div><h4>' + esc(w.name) + '</h4><div class="sub">Link this wallet</div></div></button>';
     }).join('') + '</div>';
     return '<p class="note">No wallet app found in this browser. Open this page in your wallet app to link it.</p><div class="btn-row">' +
       W.openInApp().map(function (w) { return '<a class="btn" href="' + esc(w.url) + '">Open in ' + esc(w.name) + '</a>'; }).join('') + '</div>';
