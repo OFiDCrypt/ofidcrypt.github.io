@@ -37,6 +37,9 @@ const WORDS = {
   send: "Send",
   off: "Chat isn't switched on yet. Check back soon. The docs have the basics in the meantime.",
   resting: "Giddy is resting for today. Check back tomorrow. The docs have the basics in the meantime.",
+  report: "Report",
+  reported: "Reported. Thanks for telling us.",
+  reportAgain: "Couldn't send. Tap to try again.",
   restore: "Pick up your last chat from",
   restoreYes: "Restore",
   restoreNo: "Start fresh",
@@ -183,15 +186,16 @@ export function mount({ anchor, fetch } = {}) {
     else div.textContent = item.text; // plain text only, never HTML
     return div;
   }
-  // The buttons under one of Giddy's answers: the site links the server named (https only, checked by the core), then a
-  // mail button for each known address the answer mentions. Only addresses in EMAILS become buttons, so a made-up
+  // The row under one of Giddy's answers: the site links the server named (https only, checked by the core), then a
+  // mail button for each known address the answer mentions, then Report. Only addresses in EMAILS become buttons, so a made-up
   // address in an answer stays plain text, the same rule the server keeps for links (giddy-key-swaps links.js).
+  // Report (Google Play's AI-Generated Content policy asks for in-app reporting, Jan 2, 2027): the core's report(item) sends only
+  // that answer and the question before it (giddy-key-swaps chatReports.js, kept with no account or address), as Blinko's does.
   function links(item) {
+    const answer = item.who === "giddy" && !item.thinking && !item.note;
     const list = [...(item.links || [])];
-    if (item.who === "giddy" && !item.thinking) {
-      for (const addr of emailsIn(item.text)) list.push({ label: addr, url: "mailto:" + addr });
-    }
-    if (!list.length) return null;
+    if (answer) for (const addr of emailsIn(item.text)) list.push({ label: addr, url: "mailto:" + addr });
+    if (!list.length && !answer) return null;
     const row = document.createElement("div");
     row.className = "askg-links";
     for (const l of list) {
@@ -199,6 +203,14 @@ export function mount({ anchor, fetch } = {}) {
       a.href = l.url; a.textContent = l.label;
       if (!l.url.startsWith("mailto:")) { a.target = "_blank"; a.rel = "noopener"; } // mail opens the mail app in place
       row.append(a);
+    }
+    if (answer) {
+      const r = document.createElement("button");
+      r.type = "button"; r.className = "askg-link askg-report";
+      r.textContent = item.reported ? WORDS.reported : item.reportFailed ? WORDS.reportAgain : WORDS.report;
+      r.disabled = !!item.reported;
+      r.addEventListener("click", () => { r.disabled = true; talk.report(item); }); // the core redraws through onChange
+      row.append(r);
     }
     return row;
   }
