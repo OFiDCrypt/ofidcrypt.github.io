@@ -1,0 +1,7 @@
+cdp page https://localhost/shop.html
+cdp board {"tabs":[],"cards":[]}
+FAIL board: filters are not pills
+ok board: no Linked apps card on the Points tab
+cdp page https://localhost/shop.html
+cdp links {"label":"Linked to this account","rows":["Giddy’s ShopAndroid app · used todayThis app","Email sign-infirst used in Trip Sheet · used Jan 1Stays","Giddy’s BlinkoiPhone app · used Dec 30Unlink"]}
+ok links: three rows at the bottom of Link another app (This app, Stays, Unlink)
