@@ -1,0 +1,54 @@
+# Pictures of the Giddy's Shop app before (giddys-shop-play-testing 7330a14a, 1.0.55) and after the Jan 2 tidy (shop-app-tidy),
+# each the branch's own debug APK on an Android emulator, dark mode. Pictures-only branch shop-app-tidy-shots: never merged.
+# Pictures go to branch shop-app-tidy-shots-<commit>-android. Nothing here builds the store app or publishes anything.
+name: Shop app tidy pictures
+on:
+  push:
+    branches: [shop-app-tidy-shots]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: gradle }
+      - name: Debug APKs, before and after
+        run: |
+          cp -r apps/giddys-shop/mobile/tests/shots /tmp/shots-scripts
+          build() {
+            (npm ci --no-audit --no-fund && npm run build) >/dev/null
+            (cd apps/giddys-shop/mobile && npm ci --no-audit --no-fund >/dev/null && npm test 2>&1 | tail -4 && npm run sync:android >/dev/null \
+              && cd android && ./gradlew assembleDebug --no-daemon -q && cp app/build/outputs/apk/debug/app-debug.apk "/tmp/$1.apk")
+          }
+          git worktree add /tmp/before 7330a14a
+          (cd /tmp/before && build before)
+          build after
+          ls -la /tmp/*.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Pictures on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash /tmp/shots-scripts/android-tidy.sh /tmp/before.apk /tmp/android before; bash /tmp/shots-scripts/android-tidy.sh /tmp/after.apk /tmp/android after
+      - name: Push the pictures
+        if: always()
+        run: |
+          B="shop-app-tidy-shots-${GITHUB_SHA::7}-android"
+          mkdir -p /tmp/android && cd /tmp/android && rm -f ui.xml
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Android pictures for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
