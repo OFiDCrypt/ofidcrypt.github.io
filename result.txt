@@ -1,0 +1,6 @@
+FAIL before 320 closed: page 0px wider than screen, 56 past their card bl-thumb 53px, bl-thumb-img bl-in 48px, bl-thumb 137px, bl-thumb-img bl-in 132px, bl-thumb 221px, bl-thumb-img bl-in 216px
+FAIL before 393 closed: page 0px wider than screen, 52 past their card bl-thumb 64px, bl-thumb-img bl-in 59px, bl-thumb 148px, bl-thumb-img bl-in 143px, bl-thumb 232px, bl-thumb-img bl-in 227px
+ok after 320 closed: page 0px wider than screen, 0 past their card 
+ok after 320 open: page 0px wider than screen, 0 past their card 
+ok after 393 closed: page 0px wider than screen, 0 past their card 
+ok after 393 open: page 0px wider than screen, 0 past their card 
