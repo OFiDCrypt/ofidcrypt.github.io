@@ -43,7 +43,7 @@
       body: `Email ${CONTACT} from the address on your account, or with your account\u2019s name, and say what you\u2019d like deleted. Points, unlocks and cards go with the whole account (DELETE ACCOUNT).` },
   ];
 
-  const APP_NAMES = { 'trip-sheet': 'Trip Sheet', blinko: 'Giddy\u2019s Blinko' };
+  const APP_NAMES = { 'trip-sheet': 'Trip Sheet', blinko: 'Giddy\u2019s Blinko', ofidcrypt: 'your OFiDCrypt account' };   // keptFor names from the sign-in service (account-service src/leaveApp.js)
   const namesOf = list => list.map(a => APP_NAMES[a] || a).join(' and ');
 
   function create({ request, ui, apply, profile, chatReset, emailProof }) {
