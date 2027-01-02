@@ -126,6 +126,18 @@ export function renderChange(symbol) {
 }
 
 // ====================== NUMBER FORMAT ======================
+/** A held amount for a token card's I hold: grouped, and cut (never rounded up) to fewer decimals as it grows, so a long one
+    fits beside Value (Madden, Jan 2): 3 decimals under 1,000, 2 under 1,000,000, none from there. exact: the balance as text. */
+export function holdAmount(exact) {
+    const m = /^(\d+)(?:\.(\d+))?$/.exec(String(exact ?? '').replace(/,/g, '').trim());
+    if (!m) return '0';
+    const whole = m[1].replace(/^0+(?=\d)/, '');
+    const keep = whole.length > 6 ? 0 : whole.length > 3 ? 2 : 3;
+    const frac = (m[2] || '').slice(0, keep).replace(/0+$/, '');
+    const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return frac ? `${grouped}.${frac}` : grouped;
+}
+
 export function formatLargeNumber(num) {
     if (num >= 1_000_000) {
         return (num / 1_000_000).toFixed(2) + "M";

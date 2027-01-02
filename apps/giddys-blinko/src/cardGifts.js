@@ -17,6 +17,7 @@
   const WORDS = {
     title: 'A GIFT FOR YOU',
     from: 'From Giddy\u2019s',
+    thanks: 'Thanks for playing at Giddy\u2019s!',   // a gift set with no message (admin/gifts.js sends the same words when asked)
     ok: 'COLLECT', later: 'LATER',
     added: name => ({ title: 'In your collection', body: `${name} is in your Collection now.` }),
     award: a => ({ title: 'On its way', body: `${a.name}${a.edition ? ` No. ${a.edition} of ${a.of}` : ''} is on its way to your award wallet. It shows in your Collection once it arrives.` }),
@@ -67,7 +68,7 @@
 
     async function open(gift) {
       const name = String(gift.name || 'A card');
-      const spec = { title: WORDS.title, lead: WORDS.from, imageUrl: pictureOf(gift), alt: `${name} card`, name, body: String(gift.message || ''), ok: WORDS.ok, cancel: WORDS.later };
+      const spec = { title: WORDS.title, lead: WORDS.from, imageUrl: pictureOf(gift), alt: `${name} card`, name, body: String(gift.message || '').trim() || WORDS.thanks, ok: WORDS.ok, cancel: WORDS.later };
       const reveal = GB.GiftReveal && (GB.CONFIG.gifts || {}).reveal === true && typeof document !== 'undefined';
       const plain = () => (typeof ui.gift === 'function' ? ui.gift(spec) : ui.confirm({ title: `${WORDS.title}: ${name.toUpperCase()}`, body: spec.body, ok: spec.ok, cancel: spec.cancel }));
       // The gift always shows (Madden, Dec 29: "always present"): if the reveal can't play here (no page, or it fails to start), the plain window asks instead.

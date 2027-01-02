@@ -165,7 +165,11 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .ttop div { flex: 1; }
 .ttop h3 { font-size: 20px; }
 .ttop p { font-size: 13px; color: var(--ink-muted); font-weight: 600; }
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+/* I hold (Madden, Jan 2: long amounts crowded Value): cut to fewer decimals as the amount grows (wallet.js holdAmount), and
+   one still too long for its column scrolls sideways (liquidity/ticker.js) rather than run into Value */
+.stats b.lq-tick { min-width: 0; }
+.stats b.lq-tick > span { font-size: inherit; color: inherit; }   /* the amount inside keeps the figure's own look */
 .stats div { display: grid; gap: 2px; }
 .stats span { font-size: 13px; color: var(--ink-muted); }
 .stats b { font-size: 16px; font-variant-numeric: tabular-nums; }
@@ -486,9 +490,12 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .swap-token:focus-within::before { border-color: var(--brand); }
 .panel.drawer img[data-shape="case"] { border-radius: 16%; } /* square case pictures (SOL, USDC) keep their corners */
 .swap-token img { flex: none; margin-left: 6px; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 35%, transparent), 0 6px 18px color-mix(in srgb, var(--brand) 45%, transparent); }
-.swap-token > span { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.swap-token > span { display: grid; gap: 0; flex: 1; min-width: 0; }
+/* The tile's label (Send's SENDING, Swap's FROM and TO), one style for all three (Madden, Jan 2): the same small caps, set close
+   over the token's name and stepped 2px right with the lean, as You have sits over the balance on the right */
+.swap-token small { display: block; line-height: 1; margin: 0 0 -2px 2px; }
 .swap-token select {
-  width: 100%; min-height: 26px; padding: 0; border: 0; color: var(--ink); font: 800 17px/1.2 var(--font); cursor: pointer; appearance: none; -webkit-appearance: none;
+  width: 100%; min-height: 24px; padding: 0; border: 0; color: var(--ink); font: 800 17px/1.2 var(--font); cursor: pointer; appearance: none; -webkit-appearance: none;
   background: transparent;   /* no drop-down arrow: the whole tile opens the list (Madden, Dec 29) */
 }
 .swap-token select:focus { outline: 0; }
@@ -665,11 +672,12 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .send-token { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 2px; align-items: center; min-height: 68px; }
 .send-token > img { grid-column: 1; grid-row: 2; align-self: center; margin-block: -9px; }   /* 44px coin on the 26px name line */
 .send-token > span { display: contents; }
-.send-token small { grid-column: 2; grid-row: 1; align-self: end; }
+.send-token small { grid-column: 2; grid-row: 1; align-self: end; margin-bottom: 0; line-height: inherit; transform: translateY(5px); }   /* lowered onto the name as on Swap's tiles; its line keeps its old height, so the coin, the name and You have stay where they were (Madden, Jan 2) */
 .send-token select { grid-column: 2; grid-row: 2; align-self: end; padding: 6px 0 0; line-height: 20px; }   /* no arrow here, so no room kept for one (the name shows whole at 320 px); the top padding sets the name on You have's line */
 .send-token > span.send-have { font-size: 13px; line-height: 1.3; color: var(--ink-muted); }
 .send-have i { grid-column: 3; grid-row: 2; justify-self: end; align-self: end; margin-right: calc(var(--lean-in) - 2px); font-style: normal; }
 .send-have em { grid-column: 2 / span 2; grid-row: 3; justify-self: end; min-width: 0; max-width: calc(100% - var(--lean-in)); margin-right: var(--lean-in); font-style: normal; font-variant-numeric: tabular-nums; }
+.send-have em b { font-weight: 800; color: var(--ink); }   /* the whole units of the balance in bold (send-sheet.js showHave) */
 @media (max-width: 359px) { .send-token { column-gap: 6px; } .send-token > span.send-have { font-size: 12px; } .send-token select { padding-top: 8px; line-height: 18px; } }
 #sendTo { font-size: 14px; letter-spacing: 0; text-overflow: ellipsis; }
 #sendMsg:empty, #sendCheckMsg:empty { display: none; }
