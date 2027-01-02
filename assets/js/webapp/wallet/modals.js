@@ -5,7 +5,7 @@
 // ================================================
 import { renderReceipt } from '../../../../liquidity/wallet/redeem.js';
 import { fillReceipt } from '../../../../liquidity/wallet/receipt.js';   // the done sheet's rows, as text
-import { createPartnerOffer, openPartnerSheet, withdrawFor } from '../../../../liquidity/wallet/partners.js'; // Wealthsimple, and Sell for cash
+import { PARTNERS, createPartnerOffer, openPartnerSheet, withdrawFor } from '../../../../liquidity/wallet/partners.js'; // Wealthsimple, and Sell for cash
 import { currentCurrency } from './currency.js';
 import { NETWORKS } from '../../../../liquidity/wallet/network.js';   // each network's explorer
 
@@ -172,9 +172,16 @@ export function openOnOffRampModal(mode = 'default') {
     if (mainBtn) setRampMain(mainBtn, mainBtnText, mode !== 'default');
     if (secondaryBtn) secondaryBtn.textContent = secondaryBtnText;
     if (logoEl) logoEl.src = logoSrc;
-    // Get Solana offers Wealthsimple; Sell USDC has no partner yet
+    // Get Solana: By bank holds Wealthsimple's offer in a fold that starts shut; Sell USDC has no By bank
     const partners = document.getElementById('rampPartners');
     if (partners) partners.replaceChildren(...(mode === 'default' ? [createPartnerOffer('wealthsimple')] : []));
+    const bankRow = document.getElementById('rampBankRow');
+    if (bankRow) {
+        bankRow.hidden = mode !== 'default';
+        document.getElementById('rampBank').style.maxHeight = '0px';
+        document.getElementById('rampBankIcon').style.transform = 'rotate(0deg)';
+        document.getElementById('rampBankBtn').setAttribute('aria-expanded', 'false');
+    }
 
     modal.style.display = 'flex';
     modal.classList.remove('hidden');
@@ -208,13 +215,11 @@ export function closeOnOffRampModal() {
     }
 }
 
+// Buy from exchange: NDAX (partners.js), its referral link once Madden sends it, its own site until then
 export function buyFromExchange() {
-    alert("Redirecting to exchange partner...");
+    const ndax = PARTNERS.ndax;
+    window.open(ndax.url || ndax.site, '_blank', 'noopener');
     closeOnOffRampModal();
-}
-
-export function showExchangeInfo() {
-    alert("An exchange is a platform where you can buy Solana with fiat or other tokens.");
 }
 
 // ====================== TX SUCCESS MODAL ======================

@@ -27,7 +27,7 @@ import {
 } from './wallet/currency.js';
 import {
     buyFromExchange, buyToken, closeModal, closeOnOffRampModal, closeRedeemSuccessModal, closeTxSuccessModal, goToShop, goToToken,
-    openModal, openOnOffRampModal, scanQRCode, sellToken, showExchangeInfo, showRedeemSuccessModal, showTxSuccess,
+    openModal, openOnOffRampModal, scanQRCode, sellToken, showRedeemSuccessModal, showTxSuccess,
 } from './wallet/modals.js';
 import { drawTokenRows } from './wallet/token-rows.js'; // the ONE KIN and Kinnected list rows, from the one token list
 window.connectedWallet = null;   // read by other page scripts
@@ -803,6 +803,7 @@ window.sellToken = sellToken;
 window.toggleCommunityTokens = toggleCommunityTokens;
 window.toggleKinnectedTokens = toggleKinnectedTokens;
 window.toggleWorldwideCurrencies = toggleWorldwideCurrencies;
+window.toggleRampBank = () => { toggleFold('rampBank', 'rampBankIcon'); const b = document.getElementById('rampBankBtn'); b?.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')); };   // By bank on the Get Solana sheet
 
 window.closeCreateSignInModal = closeCreateSignInModal;
 
@@ -825,4 +826,3 @@ window.buyFromExchange = buyFromExchange;
 // The ramp sheet's second button (Buy with USDC on Get Solana, Sell for Solana on Sell USDC): USDC into SOL on the swap sheet,
 // with only USDC on the left while Show all is off
 window.rampSwap = () => { closeOnOffRampModal(); state.swapSheet.open('USDC', 'SOL', { sell: true }); };
-window.showExchangeInfo = showExchangeInfo;
