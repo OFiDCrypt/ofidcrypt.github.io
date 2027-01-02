@@ -24,6 +24,7 @@
     returned: ['Returned to you', 'done'], withdrawn: ['Withdrawn', 'done'],
   };
   var state = { view: 'loading', email: '', access: null, options: null, list: [], current: null, say: null, busy: false };
+  var thumbs = {};   // photo id -> a blob: address of the picture already fetched, so redrawing the page doesn't fetch it again
 
   // ====================== SMALL HELPERS ======================
   function h(tag, attrs, kids) {
@@ -109,6 +110,7 @@
   }
   function signOut() {
     var token = state.access; state.access = null; tab.set(null); state.list = []; state.current = null; state.view = 'email';
+    Object.keys(thumbs).forEach(function (k) { URL.revokeObjectURL(thumbs[k]); delete thumbs[k]; });
     if (token) signIn.signOut(token).catch(function () {});
     say('Signed out.'); draw();
   }
@@ -158,10 +160,12 @@
     call('DELETE', '/v1/concierge/requests/' + state.current.id + '/photos/' + pid).then(function () { say('Photo removed.'); return open(state.current.id); }).catch(fail);
   }
   function loadPhotos(r) {
-    (r.photos || []).forEach(function (p) {
+    (r.photos || []).filter(function (p) { return !thumbs[p.id]; }).forEach(function (p) {
       call('GET', '/v1/concierge/requests/' + r.id + '/photos/' + p.id).then(function (blob) {
+        if (!(blob instanceof Blob)) return;
+        thumbs[p.id] = URL.createObjectURL(blob);
         var img = mount.querySelector('[data-photo="' + p.id + '"]');
-        if (img && blob instanceof Blob) img.src = URL.createObjectURL(blob);
+        if (img) img.src = thumbs[p.id];
       }).catch(function () {});
     });
   }
@@ -245,7 +249,7 @@
   }
   function photoGrid(r, editable) {
     return h('div', { class: 'cq-photos' }, r.photos.map(function (p) {
-      return h('div', { class: 'cq-photo' }, [h('img', { 'data-photo': p.id, alt: 'Photo ' + p.position }),
+      return h('div', { class: 'cq-photo' }, [h('img', { 'data-photo': p.id, src: thumbs[p.id], alt: 'Photo ' + p.position }),
         editable ? h('button', { type: 'button', text: 'Remove', 'aria-label': 'Remove photo ' + p.position, on: { click: function () { removePhoto(p.id); } } }) : null]);
     }).concat(editable && r.photos.length < state.options.limits.photos ? [
       h('label', { class: 'cq-add' }, ['Add photos', h('input', { type: 'file', accept: 'image/*', multiple: true, on: { change: function (e) { addPhotos(e.target.files); } } })]),

@@ -40,7 +40,7 @@
 .cq-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cq-photo button { position: absolute; top: 6px; right: 6px; min-height: 30px; padding: 0 10px; border: 0; border-radius: var(--radius-tag);
   background: rgba(0, 0, 0, .62); color: #fff; font: 600 13px/1 var(--font); cursor: pointer; }
-.cq-add { display: grid; place-items: center; aspect-ratio: 1; border: 1px dashed var(--line); border-radius: var(--radius-chip);
+.cq-add { position: relative; display: grid; place-items: center; aspect-ratio: 1; border: 1px dashed var(--line); border-radius: var(--radius-chip);
   color: var(--ink-soft); cursor: pointer; font-weight: 600; text-align: center; padding: 8px; }
 .cq-add input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 
