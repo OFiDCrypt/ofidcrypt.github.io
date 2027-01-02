@@ -99,7 +99,8 @@
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     const g = canvas.getContext('2d');
     layer.appendChild(canvas);
-    layer.classList.add('is-revealing');
+    // The layer only turns see-through (and the video hides) once the canvas has shown a full frame of squares: done in the
+    // same step, the phone could show one frame with neither the video nor the squares, and the shop flashed through (Madden, Jan 2).
 
     // The squares: a grid over the screen, each with its own start (middle out, plus a little chance) and turn.
     const cols = Math.max(6, Math.round(w / TILE)), rows = Math.max(10, Math.round(h / TILE));
@@ -140,7 +141,8 @@
       }
       if (left) raf(frame); else cleanUp();
     }
-    raf(frame);
+    frame();                                                                  // the first frame now, over the video still showing
+    raf(() => layer.classList.add('is-revealing'));                          // then see-through, from the next frame on
   }
   function cleanUp() {
     video.pause(); video.removeAttribute('src'); video.load();   // let go of the decoder
