@@ -1,0 +1,42 @@
+/* ================================================================
+   admin/admin-nav.css
+   The look of what admin/admin-nav.js draws: the header's current area, the menu sheet, the lower nav on phones, the crumb's
+   related links, and the admin home's areas with their brand strips. Chips use the sites' squarer shape (--radius-chip, 12px,
+   liquidity/core.css). Load it after liquidity/tabs.css. No colours here but the brand pack's and the Giddy's gold.
+   ================================================================ */
+:root { --edge-ofidcrypt: var(--brand); --edge-giddys: #d8a940; }
+
+/* ---- Header and menu: the open area ---- */
+.header .nav a[aria-current="page"] { color: #fff; background: var(--brand); }
+.sheet a[aria-current="page"] { color: var(--brand-strong); font-weight: 700; }
+
+/* ---- Lower nav: phones only; computers have the top nav ---- */
+@media (min-width: 900px) {
+  .admin-lowernav { display: none; }
+  body:has(> .admin-lowernav) { padding-bottom: 0; }
+}
+/* A page's save bar sits above the lower nav */
+@media (max-width: 899px) {
+  body:has(> .admin-lowernav) .admin-savebar { bottom: calc(74px + env(safe-area-inset-bottom)); }
+}
+
+/* ---- Chips: related links under a page's crumb, and the home's area jump row ---- */
+.admin-related, .admin-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 14px; }
+.admin-navchip {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: var(--radius-chip, 12px);
+  border: 1px solid var(--line); background: var(--surface-strong); color: var(--ink-soft); font-size: 14px; text-decoration: none;
+}
+.admin-navchip:hover { border-color: var(--brand); color: var(--ink); }
+.admin-navchip[aria-current="page"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+/* ---- Admin home: one section per area, each page a card with its brand strip ---- */
+.admin-area { scroll-margin-top: calc(76px + env(safe-area-inset-top)); padding-top: 18px; }
+.admin-area h2 { font-size: 22px; margin: 0 0 4px; }
+.admin-area .admin-list { padding-block: 6px 8px; }
+.admin-area .admin-list a { position: relative; overflow: hidden; padding-left: 26px; border-radius: 16px; }
+.admin-area .admin-list a::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--edge-ofidcrypt); }
+.admin-area .admin-list a.edge-giddys::before { background: var(--edge-giddys); }
+.admin-area .admin-list a.edge-both::before { background: linear-gradient(180deg, var(--edge-ofidcrypt) 0 50%, var(--edge-giddys) 50% 100%); }
+.admin-real { display: block; margin-top: 6px; font-style: normal; font-size: 12px; font-weight: 700; color: var(--soon); }
+@media (min-width: 760px) { .admin-area .admin-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* End of admin/admin-nav.css */

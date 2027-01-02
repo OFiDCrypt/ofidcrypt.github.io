@@ -10,8 +10,12 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0b0616">
   <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/admin-icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/admin-apple-touch-icon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
+  <link rel="stylesheet" href="/admin/admin-nav.css">
   <style>
     .ed { max-width: 760px; padding-block: 20px 120px; }
     .ed h1 { font-size: clamp(26px, 6vw, 36px); }
@@ -162,20 +166,17 @@
     [hidden] { display: none !important; }
   </style>
 </head>
-<body>
+<body data-admin-tabs="off">   <!-- the editor's own dock holds the bottom of the screen -->
   <header class="header">
     <div class="wrap">
       <a class="brand" href="/" aria-label="Admin home">
-        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        <img src="/assets/icons/admin-logo.webp" alt="" width="36" height="36">
         Admin
       </a>
-      <nav class="nav" aria-label="Main">
-        <a href="/">Tools</a>
-        <a href="https://blog.ofidcrypt.com/" target="_blank" rel="noopener">Blog</a>
-        <a href="/cdn-cgi/access/logout">Sign out</a>
-      </nav>
+      <nav class="nav" aria-label="Main"></nav>   <!-- filled by admin/admin-nav.js: areas, menu and lower nav -->
     </div>
   </header>
+  <script src="/admin/admin-nav.js"></script>
 
   <main class="wrap ed">
     <section id="list-view">

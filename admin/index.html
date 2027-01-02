@@ -10,57 +10,35 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0b0616">
   <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/admin-icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/admin-apple-touch-icon.png">
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
   <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
+  <link rel="stylesheet" href="/admin/admin-nav.css">
 </head>
 <body>
   <header class="header">
     <div class="wrap">
       <a class="brand" href="/" aria-label="Admin home">
-        <img src="/brands/ofidcrypt/media/ofidcrypt-logo.webp" alt="" width="36" height="36">
+        <img src="/assets/icons/admin-logo.webp" alt="" width="36" height="36">
         Admin
       </a>
-      <nav class="nav" aria-label="Main">
-        <a href="/control">Control panel</a>
-        <a href="/status">Status</a>
-        <a href="https://giddys.ca/">Giddy's</a>
-        <a href="/cdn-cgi/access/logout">Sign out</a>
-      </nav>
+      <nav class="nav" aria-label="Main"></nav>   <!-- filled by admin/admin-nav.js: areas, menu and lower nav -->
     </div>
   </header>
+  <script src="/admin/admin-nav.js"></script>
 
   <main class="wrap">
     <section class="admin-head">
       <h1>Admin</h1>
-      <p>Tools for the Giddy's and OFiDCrypt sites. Add a new admin or config page as a file in the repo's <code>admin/</code> folder and it opens here, behind the same sign-in.</p>
+      <p>Tools for the Giddy's and OFiDCrypt sites, grouped into areas like the sites. To add a page, put its file in the repo's <code>admin/</code> folder and add it to its area in <code>admin/admin-nav.js</code>. It opens behind the same sign-in.</p>
     </section>
 
-    <div class="admin-list">
-      <a href="/control"><span class="admin-icon" aria-hidden="true">&#9881;</span><div><strong>Control panel</strong><span>NFT cards per platform and award wallets, with a change log. Testers now live in Testing.</span></div></a>
-      <a href="/status"><span class="admin-icon" aria-hidden="true">&#128994;</span><div><strong>System status</strong><span>A live check of every site, Cloudflare, Railway, Codemagic builds and the outside services.</span></div></a>
-      <a href="/trivia"><span class="admin-icon" aria-hidden="true">&#127919;</span><div><strong>Trivia setup</strong><span>Quizzes, questions, points and Telegram sign-up for Giddy's trivia. Grok can draft a quiz.</span></div></a>
-      <a href="/players"><span class="admin-icon" aria-hidden="true">&#128101;</span><div><strong>Players</strong><span>Every player: apps and sign-ins, last active, points, testers and flagged, with full IDs to copy and an export.</span></div></a>
-      <a href="/orders"><span class="admin-icon" aria-hidden="true">&#128722;</span><div><strong>Orders</strong><span>The shop's orders, paid by token or card, with where each ships, card receipts and refunds.</span></div></a>
-      <a href="/giddy"><span class="admin-icon" aria-hidden="true">&#128737;</span><div><strong>GIDDY at checkout</strong><span>GIDDY stays 1 CAD. Its market price, the gap, the pause point and the order cap.</span></div></a>
-      <a href="/tax"><span class="admin-icon" aria-hidden="true">&#129534;</span><div><strong>Sales tax</strong><span>GST or HST by province, BC PST and your tax numbers. Off until you switch it on.</span></div></a>
-      <a href="/gifts"><span class="admin-icon" aria-hidden="true">&#127183;</span><div><strong>Card gifts</strong><span>Give a player a card with a message. They collect it the next time they open the game.</span></div></a>
-      <a href="/blog"><span class="admin-icon" aria-hidden="true">&#9998;</span><div><strong>Blog editor</strong><span>Write, publish and edit OFiDCrypt blog posts, with pictures and videos. Save a post as a draft to keep it off the blog.</span></div></a>
-      <a href="/suggestions"><span class="admin-icon" aria-hidden="true">&#128161;</span><div><strong>Blog suggestions</strong><span>Post ideas from signed-in readers. Turn one into a draft, or say no with a note they see.</span></div></a>
-      <a href="/cashlinks"><span class="admin-icon" aria-hidden="true">&#127873;</span><div><strong>Cash links</strong><span>Edit the gift cards on the cash links page.</span></div></a>
-
-      <!-- Testing (Dec 29): everything only testers see, grouped. Demo = test network and test tokens. -->
-      <p class="admin-group">Testing (Demo)</p>
-      <a href="/testing"><span class="admin-icon" aria-hidden="true">&#129514;</span><div><strong>Testing</strong><span>Testers, test card drops, test token amounts, card series and NFT classes, with what's Demo and what's Live.</span></div></a>
-      <a href="/levels"><span class="admin-icon" aria-hidden="true">&#127959;</span><div><strong>Builder levels</strong><span>Levels testers sent from Blinko's world builder. Play one in the builder, then approve it or say no with a note they see.</span></div></a>
-      <a href="/testers"><span class="admin-icon" aria-hidden="true">&#128203;</span><div><strong>Demo mode wallets</strong><span>Who tests which app and Play track, their test wallet and dates. Demo mode reads this list.</span></div></a>
-      <a href="/test-shop"><span class="admin-icon" aria-hidden="true">&#128722;</span><div><strong>Test shop</strong><span>Switch the app's test shop on or off and edit its test products. Sandbox cards and devnet tokens only.</span></div></a>
-
-      <p class="admin-group">Test pages (they use the live server)</p>
-      <a href="/test/swap"><span class="admin-icon" aria-hidden="true">&#8644;</span><div><strong>Swap testbed</strong><span>Prices, balances, swaps and redemptions against giddy-key-swaps. Real transactions.</span></div></a>
-      <a href="/test/redeem"><span class="admin-icon" aria-hidden="true">&#8634;</span><div><strong>Redeem test</strong><span>The old redeem page. Sends real redemptions.</span></div></a>
-    </div>
+    <!-- The areas and their pages, drawn by admin/admin-nav.js from its one table (AREAS). The purple and gold strips say whose
+         page it is: OFiDCrypt, Giddy's or both. -->
+    <div id="adminAreas"></div>
   </main>
   <script src="/liquidity/core.js"></script>
   <script src="/admin/admin-common.js"></script>   <!-- the Demo / Live mark beside the title -->

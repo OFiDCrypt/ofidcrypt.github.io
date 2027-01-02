@@ -17,7 +17,13 @@ Every admin, config and test page lives in the `admin/` folder and opens only at
 
 Shared code for the admin pages: `admin/admin-common.js` (page side) and `cloudflare/functions-lib/admin-api.js` (server side: sign-in check, the engine call). Tests: `node cloudflare/admin-status-trivia.test.mjs`.
 
-To add a new admin or config page, put it in `admin/`, add it to the copy list in `vite.config.js`, and link it from `admin/index.html`.
+To add a new admin or config page, put it in `admin/`, add it to the copy list in `vite.config.js` if its name doesn't match the copy patterns, and add it to its area in `admin/admin-nav.js`.
+
+## Navigation and icons (Jan 2, 2027)
+
+`admin/admin-nav.js` (with `admin/admin-nav.css`) holds one table, `AREAS`, of every admin page in six areas: Shop, Players, Games, Content, Testing, System. It draws the header's top nav (computers), the menu button and sheet (phones), the lower nav (Home, Shop, Players, Games, Content; `liquidity/tabs.css` `.tabs-labelled`), the area and related links in each page's crumb line, and the admin home's area sections with the purple and gold brand strips. Each page has an empty `<nav class="nav">` and loads the script right after `</header>`, before `liquidity/core.js`. The blog editor sets `data-admin-tabs="off"` on `<body>` because its dock holds the bottom of the screen. The script sets `data-account="off"` on `<html>`, so core.js draws no site account picture or Sign in row here. It doesn't change sign-in or permissions.
+
+Every admin page, the two test pages too, has the same three icon lines: `assets/icons/admin-favicon.ico`, `admin-icon-192.png` and `admin-apple-touch-icon.png`, made from Madden's admin panel logo (project files `brand-logos/admin-panel-logo-*`). The header logo is `assets/icons/admin-logo.webp`. Tests: `node --test cloudflare/admin-nav.test.mjs` (icons, load order, every page listed once).
 
 ## Two locks
 

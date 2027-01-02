@@ -216,6 +216,9 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
     // A host with no menu (<meta name="liquidity-header" content="account">, the Giddy's Shop app, Madden Dec 27): the header's
     // account button takes the menu button's place at every width, with "Sign in" or the name beside the picture (core.css)
     if (document.querySelector('meta[name="liquidity-header"][content="account"]')) document.documentElement.dataset.header = "account";
+    // A site with its own sign-in and no account spot opts out with data-account="off" on <html> (the admin site: admin/admin-nav.js
+    // sets it, Jan 2, 2027). Nothing is drawn then, in the header, the menu or the Leaderboard links; LiquidityAccount still answers.
+    const off = document.documentElement.dataset.account === "off";
     // A page with the side panel (<meta name="liquidity-side-panel" content="on">, the Giddy's Shop app first, Madden Dec 27): the
     // picture is the panel's opener. It sits first in the header, before the brand, at every width, and a tap opens the panel
     // (liquidity/side-panel/giddys-panel.js catches the tap; its link still points at the Leaderboard if that file doesn't load).
@@ -247,6 +250,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
       return c;
     };
     const paint = () => {
+      if (off) return;
       const name = current ? String(current.name || "").trim() || "My account" : "";
       const tools = document.querySelector(".header .tools") || (() => {
         const btn = document.querySelector(".header .menu-btn");
@@ -311,7 +315,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
     paint();
 
     // Leaderboard link after Blinko, in the menu and the footer's Giddy's list
-    ["#menu", ".footer nav"].forEach((sel) => {
+    if (!off) ["#menu", ".footer nav"].forEach((sel) => {
       document.querySelectorAll(sel).forEach((list) => {
         const blinko = list.querySelector(':scope > a[href="https://giddys.ca/blinko"]');
         if (!blinko || list.querySelector(':scope > a:not(.account-row)[href^="' + BOARD + '"], :scope > a[href="https://giddys.ca/leaderboard"]')) return;
