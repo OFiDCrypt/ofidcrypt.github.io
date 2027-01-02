@@ -1,0 +1,6 @@
+phone buttons: 3 | X asked for before the tap: 0
+phone buttons left: 0 | X asked for after the tap: true | posts drawn by X: 3
+phone page errors: none
+computer buttons: 3 | X asked for before the tap: 0
+computer buttons left: 0 | X asked for after the tap: true | posts drawn by X: 3
+computer page errors: none
