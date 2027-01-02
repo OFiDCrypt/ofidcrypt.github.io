@@ -1,0 +1,22 @@
+before ofidcrypt-menu 320 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Points and leaderboards","store":[],"storeEmail":false}
+before ofidcrypt-menu-signed-in 320 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Your points and account","store":[],"storeEmail":false}
+before giddys-menu 320 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Points and leaderboards","store":[],"storeEmail":false}
+before signup-store-email 320 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Your points and account","store":[],"storeEmail":false}
+before ofidcrypt-menu 412 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Points and leaderboards","store":[],"storeEmail":false}
+before ofidcrypt-menu-signed-in 412 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Your points and account","store":[],"storeEmail":false}
+before giddys-menu 412 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Points and leaderboards","store":[],"storeEmail":false}
+before signup-store-email 412 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Your points and account","store":[],"storeEmail":false}
+before ofidcrypt-header 1280 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Points and leaderboards","store":[],"storeEmail":false}
+before ofidcrypt-header-signed-in 1280 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Your points and account","store":[],"storeEmail":false}
+before ofidcrypt-header-narrow 960 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Points and leaderboards","store":[],"storeEmail":false}
+after ofidcrypt-menu 320 {"chip":"/pages/signup","row":"One account to shop and sell","store":["/pages/signup#store","/pages/signup#store"],"storeEmail":false}
+after ofidcrypt-menu-signed-in 320 {"chip":"/pages/signup","row":"Your account and store","store":["/pages/signup#store","/pages/signup#store"],"storeEmail":false}
+after giddys-menu 320 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Points and leaderboards","store":["/pages/signup#store"],"storeEmail":false}
+after signup-store-email 320 {"chip":"#signup","row":"Your account and store","store":["#store","#store"],"storeEmail":true}
+after ofidcrypt-menu 412 {"chip":"/pages/signup","row":"One account to shop and sell","store":["/pages/signup#store","/pages/signup#store"],"storeEmail":false}
+after ofidcrypt-menu-signed-in 412 {"chip":"/pages/signup","row":"Your account and store","store":["/pages/signup#store","/pages/signup#store"],"storeEmail":false}
+after giddys-menu 412 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Points and leaderboards","store":["/pages/signup#store"],"storeEmail":false}
+after signup-store-email 412 {"chip":"#signup","row":"Your account and store","store":["#store","#store"],"storeEmail":true}
+after ofidcrypt-header 1280 {"chip":"/pages/signup","row":"One account to shop and sell","store":["/pages/signup#store","/pages/signup#store"],"storeEmail":false}
+after ofidcrypt-header-signed-in 1280 {"chip":"/pages/signup","row":"Your account and store","store":["/pages/signup#store","/pages/signup#store"],"storeEmail":false}
+after ofidcrypt-header-narrow 960 {"chip":"/pages/signup","row":"One account to shop and sell","store":["/pages/signup#store","/pages/signup#store"],"storeEmail":false}
