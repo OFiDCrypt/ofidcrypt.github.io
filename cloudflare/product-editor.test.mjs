@@ -90,7 +90,7 @@ test('the editor on the Liquidity template: tickets, gold order box, grip, Publi
   assert.match(editor, /h\('div', \{ class: 'ticket-stub' \}/);
   assert.doesNotMatch(core + store + editor, /perf-left/);
   // the live badge is a thin gold frame everywhere on the website (Jan 2), no teal plate left
-  assert.match(core, /^\.badge-live \{ --plate-ink: var\(--gold-bright\); border: 1\.5px solid var\(--gold-bright\);/m);
+  assert.match(core, /^\.badge-live \{ --plate-ink: var\(--gold-soft\); border: 1px solid var\(--gold-soft\);/m);
   assert.doesNotMatch(core, /#7ee6d6|badge-ring/);
   // the gold: one set of values in core.css, worn by the Coming soon badge and the order box
   assert.match(core, /\.badge-soon \{ --plate-ink: var\(--gold-ink\); --plate-edge: var\(--gold-edge\); --plate: var\(--gold\); \}/);
