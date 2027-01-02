@@ -144,45 +144,50 @@ button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow
 /* The same box in a thin gold frame, like the gold pill frames on the share images: a dark face inside a fine rim that
    shades from pale gold to the share images' bright gold, with bright gold arrows (Jan 2: lighter, "more subtle and elegant") */
 .qty-plate {
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   background: linear-gradient(var(--surface-strong), var(--surface-strong)) padding-box,
-    linear-gradient(180deg, var(--gold-shine), var(--gold-bright)) border-box;
+    linear-gradient(180deg, var(--gold-shine), var(--gold-soft)) border-box;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
 }
-.qty-plate button { background: none; color: var(--gold-bright); }
+.qty-plate button { background: none; color: var(--gold-soft); }
 .qty-plate button:hover:not(:disabled) { color: var(--gold-shine); }
 .qty-plate button:disabled { opacity: 0.3; cursor: default; }
-.qty-plate b { color: var(--gold-bright); }
+.qty-plate b { color: var(--gold-soft); }
 /* The grip that drags a product to a new place (Trip Sheet's 3 x 3 dots). Phones show it in place of the arrows; the arrows
    stay for keyboards and screen readers (.qty-arrow, hidden from sight only). Computers show the arrows and no grip. */
 .qty-grip { display: none; touch-action: none; -webkit-touch-callout: none; user-select: none; cursor: grab; }
 .qty-grip svg { display: block; margin: auto; pointer-events: none; }
 
-/* Product tickets (the seller editor's list; Jan 2, 2027: each product on a card of its own, big pictures and bold words):
-   the cart's .line on its own solid card with a large photo. The order box sits in the lower right corner, level with the
-   status line, the same 12 px from the right and the bottom (.ticket-stub). .ticket-in and .is-dragging are hooks for
-   animations added later; only the drag's own movement moves today. A held ticket lifts as Trip Sheet's modules do
-   (its .kcdrag): a deep shadow and a faint gold edge. */
+/* Product tickets (the seller editor's list; Jan 2, 2027: each product on a card of its own, big pictures and bold words).
+   Two columns on one grid, so every piece lines up with another across or down (his "each item follows along from an
+   object on the horizontal or vertical axis"):
+     left:  the title (its top level with the photo's), the price, and at the bottom the status line (badge and Edit)
+     right: the photo on top; under it the order box, as wide as the photo, its bottom level with the status line
+   The card keeps the same 12 px inside on every side. .ticket-in and .is-dragging are hooks for animations added later;
+   only the drag's own movement moves today. A held ticket lifts as Trip Sheet's modules do (its .kcdrag): a deep shadow
+   and a faint gold edge. */
 .tickets { gap: 12px; }
 .ticket {
-  grid-template-columns: 88px minmax(0, 1fr) auto; gap: 14px; padding: 12px; position: relative;
+  --ticket-side: 104px;   /* the right column: photo and order box */
+  grid-template-columns: minmax(0, 1fr) var(--ticket-side); grid-template-rows: auto auto; gap: 10px 14px; align-items: start;
+  padding: 12px; position: relative;
   background: var(--surface-strong); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
 }
-.ticket img { width: 88px; height: 88px; border-radius: 12px; }
-.ticket > div:nth-child(2) { align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
-.ticket > div:nth-child(2) > .row { margin-top: auto; }   /* the status line sits on the bottom, level with the order box */
+.ticket > img { grid-column: 2; grid-row: 1; width: var(--ticket-side); height: var(--ticket-side); border-radius: 12px; }
+.ticket > div:nth-child(2) { grid-column: 1; grid-row: 1 / span 2; align-self: stretch; display: flex; flex-direction: column; }
+.ticket > div:nth-child(2) > .row { margin-top: auto; min-height: 42px; }   /* the status line: as tall as the order box, on the bottom */
 .ticket h4 { font-size: 17px; font-weight: 800; }
 .ticket .sub { margin: 2px 0 8px; font-size: 14px; }
-.ticket-stub { align-self: end; }
-/* Preview only (side branch, for his pick): the order box under the words, lined up with the title's left edge */
-.tickets.order-left .ticket-stub { grid-column: 2 / -1; justify-self: start; }
-.ticket.is-dragging { z-index: 2; border-color: color-mix(in srgb, var(--gold-bright) 45%, var(--line)); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5); }
+.ticket-stub { grid-column: 2; grid-row: 2; align-self: end; }
+.ticket-stub .qty-plate { justify-content: center; }
+.ticket-stub .qty-plate button { flex: 1; width: auto; min-width: 0; }
+.ticket.is-dragging { z-index: 2; border-color: color-mix(in srgb, var(--gold-soft) 45%, var(--line)); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5); }
 .tickets.is-sorting .ticket:not(.is-dragging) { transition: transform 0.2s ease; }
 @media (max-width: 640px) {
-  .ticket { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 12px; }
-  .ticket img { width: 72px; height: 72px; }
+  .ticket { --ticket-side: 88px; gap: 10px 12px; }
   .qty-plate .qty-arrow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .qty-plate .qty-grip { display: block; width: 40px; height: 40px; }
+  .ticket-stub .qty-plate .qty-grip { flex: none; }
   .qty-plate:has(.qty-grip) b { padding-left: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .tickets.is-sorting .ticket:not(.is-dragging) { transition: none; } }
