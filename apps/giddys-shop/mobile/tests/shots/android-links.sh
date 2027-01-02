@@ -23,11 +23,13 @@ adb exec-out screencap -p > "$OUT/a0-start.png"
 adb shell screenrecord --time-limit 60 --bit-rate 8000000 /sdcard/rec.mp4 &
 REC=$!
 sleep 1
+read -r W H < <(adb shell wm size | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p' | tail -1)
 P="$(find_xy "Points")"; [ -z "$P" ] && P="$(find_xy "Leaderboard")"
+[ -z "$P" ] && P="$(( W * 88 / 100 )) $(( H * 943 / 1000 ))"   # the lower nav's last button (the trophy): icons only, no words
 echo "points tab: ${P:-none}"; [ -n "$P" ] && adb shell input tap $P
 sleep 14
 adb exec-out screencap -p > "$OUT/a1-leaderboard.png"
-adb shell input touchscreen swipe 540 1700 540 700 600; sleep 2
+adb shell input touchscreen swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*3/10)) 600; sleep 2
 adb exec-out screencap -p > "$OUT/a2-leaderboard-lower.png"
 PID="$(adb shell pidof ca.giddys.shop | tr -d '\r')"
 if [ -n "$PID" ]; then
