@@ -148,6 +148,7 @@
         if (this.account && this.account.isOpen) this.account.render();
         if (this.settingsScreen && this.settingsScreen.isOpen) this.settingsScreen.render();   // the account line
         if (this.state === STATE.MENU && this.menu) { const h = this.paintHomeStats(); this.menu.setBest(h.bestTime, h.bestScore); this.paintCardCount(); }   // the account's cards may have arrived
+        this.refreshOpenCards();   // a finished card swap, a gift or a paid round: an open collection shows the new counts at once
       };
       this.bridge.onSeriesChanged = () => { const b = this.cardBook; if (b && b.isOpen && !b.viewer) b.show(this.theme, b.owned, b.unseen); };   // a card series went live (or back): an open collection redraws
       this.bridge.onSyncingChanged = () => this.paintCardCount();   // the account's numbers started or finished loading: spinner or count
@@ -290,6 +291,26 @@
     }
 
     /** True while any screen opened from the home screen is covering it. */
+    /**
+     * An open collection redraws when the account's card counts changed (Madden, Jan 2: after a card swap the collection must show the
+     * new card sooner). Cards that went up get the NEW mark, as on opening. Left alone while one card is open large (the viewer), and when
+     * nothing changed, so a page never jumps for nothing.
+     */
+    refreshOpenCards() {
+      const b = this.cardBook;
+      if (!b || !b.isOpen || b.viewer || !this.bridge || typeof this.bridge.getCards !== 'function') return;
+      const now = this.bridge.getCards() || {}, was = b.owned || {};
+      const ids = new Set(Object.keys(now).concat(Object.keys(was)));
+      let changed = false;
+      const unseen = Object.assign({}, b.unseen || {});
+      ids.forEach(id => {
+        const a = +now[id] || 0, w = +was[id] || 0;
+        if (a !== w) changed = true;
+        if (a > w) unseen[id] = (+unseen[id] || 0) + (a - w);
+      });
+      if (changed) b.show(this.theme, now, unseen);
+    }
+
     get overlayOpen() { return this.cardsOpening || this.cardBook.isOpen || this.drawers.engaged; }
 
     /**
