@@ -27,6 +27,10 @@ const demo = store.checkout.mode === 'demo';
 // The Demo checkout: on only while live checkout is off and the server says the test shop is on
 const demoShop = await demoCheckout(store.checkout);
 if (demoShop) store.checkout = demoShop;
+// The Demo checkout is on for this wallet, so the Demo mode tab rises here too (liquidity/demo-tab.js). Its saved answer is kept
+// per site address, and the wallet page that sets it lives at wallet.giddys.ca, so shop.giddys.ca never saw it (Madden, Jan 2:
+// "The demo tab is lost from the shop on web"). In the app both pages share one address, which is why the app showed it.
+if (demoShop) window.LiquidityDemoTab?.set(true);
 const co = store.checkout;
 const testShop = co.mode === 'test';
 // The test shop's switch and products come from the server (the owner edits them at admin.giddys.ca/test-shop)

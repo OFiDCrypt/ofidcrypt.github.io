@@ -9,9 +9,9 @@
   border: 2px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0;
   color: var(--ink); font: 800 15px/1 var(--font);
   visibility: hidden; transform: translate(-50%, calc(100% + 4px));
-  transition: transform .38s cubic-bezier(.2, .8, .2, 1), bottom .26s ease, visibility 0s linear .38s;
+  transition: transform .38s cubic-bezier(.2, .8, .2, 1), bottom var(--drawer-ms) var(--drawer-in), visibility 0s linear .38s;
 }
-.lq-demo-tab.on { visibility: visible; transform: translate(-50%, 0); transition: transform .38s cubic-bezier(.2, .8, .2, 1), bottom .26s ease, visibility 0s; }
+.lq-demo-tab.on { visibility: visible; transform: translate(-50%, 0); transition: transform .38s cubic-bezier(.2, .8, .2, 1), bottom var(--drawer-ms) var(--drawer-in), visibility 0s; }
 .lq-demo-tab.is-still { transition: none; }
 .lq-demo-tab b { font-weight: 800; }
 .lq-rec { flex: none; position: relative; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #e5484d; box-sizing: border-box; }
