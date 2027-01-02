@@ -47,13 +47,14 @@ export const HOMES = [
 export const KEEP = [
   '/callback',       // sign-in return page: a sign-in comes back to the domain it started on
   '/wallet',         // waits on Madden to pick the wallet's home (wallet.giddys.ca or www.ofidcrypt.com)
+  '/pay',            // pay by phone's phone page: opened at wallet.giddys.ca/pay from a checkout's QR code, where the sign-in wallet works
   '/game/original',  // hidden page, noindex in its own file (left as it is, 25 Dec)
   '/404',            // the not-found page, noindex in its own file
 ];
 
 // Pages kept out of search with an X-Robots-Tag: noindex header, on every domain. These used to be blocked in
 // www's robots.txt, but Google can't read a page that robots.txt blocks, so it never saw their tags or redirects.
-export const HIDDEN_PAGES = ['/callback', '/promote', '/promote/client-directory'];
+export const HIDDEN_PAGES = ['/callback', '/pay', '/promote', '/promote/client-directory'];
 
 // Addresses that are never pages, even without a file extension: Pages Functions and Cloudflare's own paths.
 const NOT_PAGES = /^\/(api|cdn-cgi|\.well-known)(\/|$)/i;
