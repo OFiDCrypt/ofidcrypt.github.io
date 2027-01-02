@@ -172,15 +172,22 @@
     .faucet input { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 16px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .faucet input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
     .drip { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-    .drip li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--glass); font-size: 15px; }
-    .drip b { color: var(--ink); }
+    .drip li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 14px; border-radius: 10px; background: var(--glass); font-size: 15px; line-height: 1.35; }
+    .drip b { color: var(--ink); white-space: nowrap; text-align: right; }   /* an amount never breaks over two lines */
     .faucet .btn { width: 100%; }
-    .f-msg { min-height: 22px; font-size: 15px; color: var(--ink-soft); }
+    .f-msg { font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
+    .f-msg:empty { margin-top: -14px; }   /* no message yet: no empty gap under the button (the line stays for screen readers) */
+    .faucet .captcha-box { min-height: 0; padding: 0; border: 0; background: transparent; justify-items: start; }   /* Google's box sits on the card, not in a second frame */
     .f-msg strong { display: block; color: var(--ink); }
     .f-msg a { color: var(--brand-strong); font-weight: 600; }
     .dev-api, .dev-more-faucets { display: grid; gap: 8px; }
     .dev-more-faucets h3, .dev-api h3 { font-size: 17px; color: var(--ink); }
     .dev-api code { display: block; padding: 10px 12px; border-radius: 10px; background: var(--surface-strong); border: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
+    /* Phones: the faucet card loses its own frame inside the developer panel, so the address, the bot check and the button get the full width */
+    @media (max-width: 560px) {
+      .faucet { padding: 4px 0 0; border: 0; background: transparent; gap: 16px; }
+      .drip li { font-size: 14px; padding: 10px 12px; }
+    }
     @media (min-width: 900px) {
       .t-dev .panel-head { grid-template-columns: 56px minmax(0, 1fr); }
       .dev-body { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
@@ -715,7 +722,7 @@
   <script type="module">
     /* Tokens page only: the Devnet test token faucet (liquidity/faucet/faucet.js, the points engine's /v1/faucet). Google's box
        loads only when the developer panel opens; a link to #developers opens it. The site key is the site's one public reCAPTCHA key. */
-    import { mountFaucet } from "/liquidity/faucet/faucet.js?v=2026-12-28a";
+    import { mountFaucet } from "/liquidity/faucet/faucet.js?v=2027-01-02a";
     const dev = document.querySelector("details.dev");
     const faucet = mountFaucet(document.getElementById("faucet"), { siteKey: "6LeHSWsqAAAAABWNk60dgafwA26pWZiQoNi8ZUTa" });
     dev.addEventListener("toggle", () => { if (dev.open) faucet.mountCheck(); });

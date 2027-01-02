@@ -133,6 +133,16 @@ export function loadRecaptcha() {
 }
 
 /** The reCAPTCHA theme the site's brand pack asks for (brand.css --captcha-theme): 'dark' or 'light'. */
+/** Google's box size for `box` (core.css .captcha-box): 'compact' (164 px wide) where the normal one (304 px) would be cut off,
+ *  as on a phone inside a card inside a panel; 'normal' otherwise. */
+export function captchaSize(box) {
+  const w = box && typeof box.clientWidth === 'number' ? box.clientWidth : 0;
+  if (!w) return 'normal';
+  const cs = typeof getComputedStyle === 'function' ? getComputedStyle(box) : null;
+  const pad = cs ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 0;
+  return w - pad < 304 ? 'compact' : 'normal';   // the room inside the box's padding
+}
+
 export function captchaTheme() {
   if (typeof getComputedStyle !== 'function' || !globalThis.document) return 'dark';   // no page (tests)
   const t = getComputedStyle(document.documentElement).getPropertyValue('--captcha-theme').trim();
@@ -155,7 +165,7 @@ export async function mountRedeemCheck(container, { fetch: doFetch = globalThis.
   try {
     const g = await load();
     container.hidden = false;
-    const id = g.render(container, { sitekey: cfg.siteKey, theme: captchaTheme() });
+    const id = g.render(container, { sitekey: cfg.siteKey, theme: captchaTheme(), size: captchaSize(container) });
     return { required: true, token: () => g.getResponse(id) || '', reset: () => { try { g.reset(id); } catch { /* gone */ } } };
   } catch {
     return { required: true, token: () => '', reset() {} };
