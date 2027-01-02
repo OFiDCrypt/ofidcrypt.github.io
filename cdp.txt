@@ -1,0 +1,14 @@
+before cdp wallet "to wallet"
+before cdp onekin 7
+before cdp kinnected "111111101111111"
+before cdp rows {"url":"/wallet.html","rows":"card-ONE,card-KIN,card-DOBBY,card-MYLO,card-DUNO,card-CPT,card-SINU,card-RENDER,card-W,card-GRASS,card-JITOSOL,card-SANC,card-2Z,card-BP,card-ME,card-IO,card-ZEC,card-WETH,card-WBTC,card-CBLTC,card-TIP,card-CASH","head":"Add wallet","live":false,"dot":"rgb(154, 140, 189)","pill":"start"}
+before cdp saved "saved"
+before cdp rows {"url":"/wallet.html","rows":"card-ONE,card-KIN,card-DOBBY,card-MYLO,card-DUNO,card-CPT,card-SINU,card-RENDER,card-W,card-GRASS,card-JITOSOL,card-SANC,card-2Z,card-BP,card-ME,card-IO,card-ZEC,card-WETH,card-WBTC,card-CBLTC,card-TIP,card-CASH","head":"Connected","live":true,"dot":"rgb(94, 234, 212)","pill":"address"}
+before cdp shop "to shop"
+after cdp wallet "to wallet"
+after cdp onekin 7
+after cdp kinnected "111111111111111"
+after cdp rows {"url":"/wallet.html","rows":"card-ONE,card-KIN,card-DOBBY,card-MYLO,card-DUNO,card-CPT,card-SINU,card-RENDER,card-W,card-GRASS,card-JITOSOL,card-SANC,card-2Z,card-BP,card-ME,card-IO,card-ZEC,card-WETH,card-WBTC,card-CBLTC,card-TIP,card-CASH","head":"Add wallet","live":false,"dot":"rgb(154, 140, 189)","pill":"start"}
+after cdp saved "saved"
+after cdp rows {"url":"/wallet.html","rows":"card-ONE,card-KIN,card-DOBBY,card-MYLO,card-DUNO,card-CPT,card-SINU,card-RENDER,card-W,card-GRASS,card-JITOSOL,card-SANC,card-2Z,card-BP,card-ME,card-IO,card-ZEC,card-WETH,card-WBTC,card-CBLTC,card-TIP,card-CASH","head":"Connected","live":true,"dot":"rgb(94, 234, 212)","pill":"address"}
+after cdp shop "to shop"
