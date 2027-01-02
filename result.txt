@@ -1,0 +1,7 @@
+ofidcrypt-menu 320 {"chip":"/pages/signup","row":"One account to shop and sell","store":["https://www.ofidcrypt.com/pages/signup#store","https://www.ofidcrypt.com/pages/signup#store"],"player":false}
+giddys-menu 320 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Points and leaderboards","store":["https://www.ofidcrypt.com/pages/signup#store"],"player":false}
+ofidcrypt-menu 412 {"chip":"/pages/signup","row":"One account to shop and sell","store":["https://www.ofidcrypt.com/pages/signup#store","https://www.ofidcrypt.com/pages/signup#store"],"player":false}
+giddys-menu 412 {"chip":"https://giddys.ca/leaderboard.html#points","row":"Points and leaderboards","store":["https://www.ofidcrypt.com/pages/signup#store"],"player":false}
+ofidcrypt-header 1280 {"chip":"/pages/signup","row":"One account to shop and sell","store":["https://www.ofidcrypt.com/pages/signup#store","https://www.ofidcrypt.com/pages/signup#store"],"player":false}
+signup-player 412 {"chip":"#signup","row":"One account to shop and sell","store":["https://www.ofidcrypt.com/pages/signup#store","https://www.ofidcrypt.com/pages/signup#store"],"player":false}
+signup.js has Player name: true | panel has account link: true
