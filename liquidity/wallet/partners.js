@@ -10,7 +10,7 @@
    A partner with no logo yet shows its name on a round tile. site is the partner's main site, for Learn more.
    wallet.css (Partner offers) draws them.
 
-   Exports: createPartnerOffer(key) · withdrawFor(code) · showCurrencyPartner(code) · openPartnerSheet(key) · closePartnerSheet() */
+   Exports: PARTNERS · markHtml(p) · markClass(p) · createPartnerOffer(key) · withdrawFor(code) · showCurrencyPartner(code) · openPartnerSheet(key) · closePartnerSheet() */
 
 // ---------- the partners ----------
 export const PARTNERS = {
@@ -60,8 +60,10 @@ function esc(text) {
     return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// The partner's mark: its logo file, or its name on a round tile until there is one
-function markHtml(p) {
+// The partner's mark: its logo file, or its name on a round tile until there is one (partner-mark.css draws the tile).
+// markClass gives the tile's extra class: is-giddy puts the logo on the purple-pink Giddy's circle (mark 'giddy').
+export const markClass = (p) => (p.mark === 'giddy' ? 'is-giddy' : '');
+export function markHtml(p) {
     return p.logo ? `<img src="${esc(p.logo)}" alt="" width="72" height="72">` : `<span>${esc(p.name)}</span>`;
 }
 
@@ -75,7 +77,7 @@ export function createPartnerOffer(key, { withName = true } = {}) {
     const el = document.createElement('div');
     el.className = 'partner';
     el.innerHTML = [
-        withName ? `<div class="partner-top"><span class="partner-mark small">${markHtml(p)}</span><b>${esc(p.name)}</b><span>${esc(p.line)}</span></div>` : '',
+        withName ? `<div class="partner-top"><span class="partner-mark small ${markClass(p)}">${markHtml(p)}</span><b>${esc(p.name)}</b><span>${esc(p.line)}</span></div>` : '',
         ...(p.points || []).map((line) => `<p class="partner-point">${esc(line)}</p>`),
         p.offer ? `<p class="partner-offer">${esc(p.offer)}</p>` : '',
         p.code ? `<div class="partner-code"><code>${esc(p.code)}</code><button type="button" class="btn btn-sm">Copy code</button></div>` : '',
@@ -128,7 +130,7 @@ export function openPartnerSheet(key) {
     const p = PARTNERS[key];
     const mark = document.getElementById('partnerMark');
     mark.innerHTML = markHtml(p);
-    mark.classList.toggle('is-giddy', p.mark === 'giddy');
+    mark.className = `coin partner-mark ${markClass(p)}`;
     document.getElementById('partnerH').textContent = p.title || p.name;
     document.getElementById('partnerLine').textContent = p.line;
     box.replaceChildren(offer);

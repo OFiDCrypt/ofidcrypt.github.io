@@ -1,4 +1,5 @@
-# Dark pictures of the Get Solana sheet with By bank shut and open, at 360 and 412 px (side branch get-sol-bank only).
+# Dark phone-screen pictures (360x780, 412x915) of the Get Solana sheet with By bank shut and open, and of the
+# help page's partner logos (plus one 1280 px screen with the three side by side). Side branch get-sol-bank only.
 # Pushes the pictures to the branch get-sol-bank-shots (never merge). Nothing here builds or publishes the site.
 # Leave this file out when get-sol-bank goes onto redesign.
 name: By bank pictures
@@ -30,8 +31,9 @@ jobs:
           const { chromium } = require('playwright');
           (async () => {
             const browser = await chromium.launch();
-            for (const w of [360, 412]) {
-              const ctx = await browser.newContext({ viewport: { width: w, height: 860 }, deviceScaleFactor: 2, colorScheme: 'dark', isMobile: true, hasTouch: true });
+            // Phone screens, one screen each (Tokin: no long strips)
+            for (const [w, hgt] of [[360, 780], [412, 915]]) {
+              const ctx = await browser.newContext({ viewport: { width: w, height: hgt }, deviceScaleFactor: 2, colorScheme: 'dark', isMobile: true, hasTouch: true });
               const page = await ctx.newPage();
               page.on('pageerror', (e) => console.log(`FAIL ${w} page error`, e.message));
               await page.goto('http://localhost:8139/wallet.html', { waitUntil: 'domcontentloaded' });
@@ -47,8 +49,24 @@ jobs:
               await page.waitForTimeout(900);
               const shut = await page.$eval('#rampBank', (f) => f.style.maxHeight);
               console.log(`ok ${w} open ${open} shut ${shut}`);
+              await page.goto('http://localhost:8139/pages/get-sol.html', { waitUntil: 'networkidle' });
+              await page.waitForTimeout(900);
+              await page.$eval('#koho', (el) => window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 120));
+              await page.waitForTimeout(600);
+              await page.screenshot({ path: `/tmp/shots/logo-koho-${w}.png` });
+              const marks = await page.$$eval('[data-mark]', (m) => m.map((x) => `${x.dataset.mark}:${x.className}:${Math.round(x.getBoundingClientRect().width)}`));
+              console.log(`ok ${w} marks`, JSON.stringify(marks));
               await ctx.close();
             }
+            // A computer screen: the three cards side by side, so the three logo circles show together
+            const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' });
+            const page = await ctx.newPage();
+            await page.goto('http://localhost:8139/pages/get-sol.html', { waitUntil: 'networkidle' });
+            await page.waitForTimeout(900);
+            await page.$eval('.grid-3', (el) => window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 40));
+            await page.waitForTimeout(600);
+            await page.screenshot({ path: '/tmp/shots/logos-side-by-side-1280.png' });
+            console.log('ok 1280 logos');
             await browser.close();
           })().catch((e) => { console.log('FAIL', e.message); process.exit(1); });
           JS
