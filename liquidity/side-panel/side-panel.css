@@ -95,6 +95,31 @@
 .gp-btn.gp-linked, .gp-btn.gp-linked:disabled { background: rgba(128, 128, 128, .18); color: var(--ink-muted, var(--ink)); border-color: transparent; opacity: 1; }
 .gp-note { margin: -2px 4px 2px; color: var(--ink-soft); font-size: 14px; line-height: 1.45; }
 .gp-quiet { justify-self: center; margin-top: 2px; padding: 8px; border: 0; background: none; color: var(--ink-muted); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+/* Settings' account card (Madden, Jan 2): the level ribbon (number only), the name with a pencil beside it, the points; the blog's
+   Share button, compact, in the upper right; Account options opens the rest under it with the Pulse box's slide */
+.gp-card { position: relative; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.gp-card-share { position: absolute; top: 10px; right: 10px; height: 32px; gap: 6px; padding: 0 12px; border-radius: 10px; font-size: 14px; }   /* the blog's Share button (share.css), compact */
+.gp-card-share svg { width: 16px; height: 16px; }
+.gp-card-who { display: flex; align-items: center; gap: 12px; padding-right: 96px; }
+.gp-card-rib { flex: none; width: 46px; height: 46px; color: var(--brand-strong, var(--brand)); }
+.gp-card-rib svg { display: block; width: 100%; height: 100%; }
+.gp-card-name { flex: 1; min-width: 0; display: grid; }
+.gp-card-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gp-card-line b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gp-card-name span { color: var(--ink-soft); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gp-card-name .gp-card-pts { color: var(--ink); font-size: 15px; font-weight: 700; }
+.gp-pen { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 2px solid var(--brand); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+.gp-pen svg { width: 13px; height: 13px; }
+.gp-card-open { gap: 8px; margin-top: 12px; }
+.gp-card-open svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; transform: rotate(180deg); transition: transform .25s ease; }
+.gp-card.is-open .gp-card-open svg { transform: none; }
+.gp-card-rows { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s cubic-bezier(.2, .8, .2, 1); }
+.gp-card.is-open .gp-card-rows { grid-template-rows: 1fr; }
+.gp-card-rows > div { min-height: 0; overflow: hidden; }
+.gp-card-inner { display: grid; gap: 10px; padding-top: 10px; }
+.gp-card-inner > .gp-btn:last-of-type { margin-top: 8px; }   /* Delete account sits a little apart */
+@media (prefers-reduced-motion: reduce) { .gp-card-rows, .gp-card-open svg { transition: none; } }
+
 /* A step (a name, a code, a yes) in its own view, with Back */
 .gp-step { display: grid; gap: 10px; }
 .gp-step .gp-back { justify-self: start; margin-bottom: 0; }
