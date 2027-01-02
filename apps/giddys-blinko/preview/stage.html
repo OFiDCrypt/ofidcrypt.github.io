@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Preview only (branch gift-stage-backdrop-shots, never merged): plays the gift reveal with the stage picture for Madden's look. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gift reveal stage preview</title>
+<style>body{margin:0;min-height:100vh;background:#05030c;color:#fff;font:16px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+button{min-height:48px;padding:0 22px;border:2px solid #f5c242;border-radius:6px;background:#1b1437;color:#ffe9a8;font:600 16px system-ui}
+label{color:#b9add9}</style></head><body>
+<p>Gift reveal with the stage picture</p>
+<button id="go" type="button">Play the reveal</button>
+<button id="gg" type="button">Play with Golden Giddy</button>
+<label><input type="checkbox" id="calm"> Motion effects off</label>
+<script src="../src/config.js"></script><script src="../src/core/cardFaces.js"></script><script src="../src/core/math.js"></script>
+<script src="../src/core/color.js"></script><script src="../src/core/tokens.js"></script><script src="../src/view/sound.js"></script>
+<script src="../src/view/cardPeel.js"></script><script src="../src/giftRevealSound.js"></script><script src="../src/giftRevealLights.js"></script>
+<script src="../src/giftRevealStage.js"></script><script src="../src/giftReveal.js"></script><script src="../src/cardGifts.js"></script>
+<script>
+const GB = globalThis.GBlinko, G = GB.CONFIG.gifts || {};
+function play(card, name) {
+  const gift = { card, name };
+  GB.GiftReveal.show(Object.assign({ face: GB.CardGifts.pictureOf(gift), name, message: 'Merry Christmas! Thanks for playing.', from: 'From Giddy\u2019s', isNew: true,
+    ok: 'COLLECT', later: 'LATER', voice: null, logo: G.logo || null, stage: G.stage || null, reduced: document.getElementById('calm').checked }, GB.CardGifts.revealLook(gift)));
+}
+document.getElementById('go').onclick = () => play('hero-giddy', 'Giddy');
+document.getElementById('gg').onclick = () => play('golden-giddy', 'Golden Giddy');
+</script></body></html>
