@@ -1,0 +1,32 @@
+ok left tab rests muted on the screen edge (x 0, opacity 0.45)
+ok right tab is not shown while Settings is closed (opacity 0)
+ok the menu follows the finger (its edge at 156 px)
+ok the tab stays on the menu's edge under the finger (156 px)
+ok letting go past a quarter opens the menu
+ok open, the tab rides on the menu's edge at full colour (363 px, opacity 1)
+ok the tab now says it closes the menu
+ok a tap on the tab closes the menu, and the tab slides back with it (40 px mid-way, then 0 px)
+ok a drag on the tab toward the edge pushes the menu out
+ok a short, slow pull springs back, the tab muted on the edge again
+ok open, Settings shows its tab on its left edge (49 px, panel at 49 px)
+ok the menu closed as Settings opened, and its tab went back to the edge
+ok dragging the Settings tab toward its edge slides Settings closed, and its tab goes with it
+ok no page errors
+ok motion: five placeholder rows while the list is on its way
+ok motion: the holo pass runs over them
+ok motion: the posts replaced the placeholders
+  list height: placeholders 347 px, posts 348 px
+ok motion: changing tab slides, fades or brings in rows (0 sliding, 2 arriving, 2 leaving)
+ok motion: All shows 5 posts (3 kept from Giddy's)
+ok motion: opening the panel again keeps the rows and their pictures
+ok motion: Back from a post keeps the rows
+ok motion: no page errors
+ok calm: five placeholder rows while the list is on its way
+ok calm: the holo pass runs only with motion on
+ok calm: the posts replaced the placeholders
+  list height: placeholders 347 px, posts 348 px
+ok calm: changing tab swaps the rows with no motion
+ok calm: All shows 5 posts (3 kept from Giddy's)
+ok calm: opening the panel again keeps the rows and their pictures
+ok calm: Back from a post keeps the rows
+ok calm: no page errors
