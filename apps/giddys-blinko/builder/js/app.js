@@ -3,7 +3,7 @@
  * check the placement rules as you go, then test play the level in the real game (a practice round: nothing is counted).
  *
  * What it can place today is what the game's rules already know: shelves of any length, spinners that spin either way at three speeds or stand
- * still, spikes that start left or right, and crate spots. Spinner sizes, the alternating and varying modes, building blocks and ball looping need
+ * still, spikes that start left or right, crate spots, nubs (short shelves on a side wall) and a Random level (js/random.js). Spinner sizes, the alternating and varying modes, building blocks and ball looping need
  * a game rules update first (asset sheets pages 17 to 19), so they are not offered yet.
  */
 (function () {
@@ -187,7 +187,7 @@
     let html = '';
     if (sel.kind === 'platforms') {
       html = `<p><strong>Shelf ${sel.index + 1}</strong> <span class="bl-muted">x ${item.x}, y ${item.y}</span></p>
-        <label class="bl-field">Length <input type="range" min="60" max="180" step="10" value="${item.w}" data-prop="w"><span>${item.w}</span></label>
+        <label class="bl-field">Length <input type="range" min="${RULES.NUB.min}" max="180" step="10" value="${item.w}" data-prop="w"><span>${item.w}</span></label>
         <div class="bl-row"><button class="bl-btn" data-act="crate-here">Add a crate here</button><button class="bl-btn bl-danger" data-act="delete">Delete</button></div>`;
     } else if (sel.kind === 'bars') {
       const moving = item.spin !== 0, dir = item.spin < 0 ? -1 : 1, speed = Math.abs(item.spin) || 1.5;
@@ -491,6 +491,10 @@
     }
     if (act === 'level1') { remember(); state.level = fromLevel(GB.levels.level1); state.sel = null; changed(); }
     if (act === 'clear') { remember(); state.level = { platforms: [], chests: [], bars: [], spikes: [] }; state.sel = null; changed(); }
+    if (act === 'random') {   // js/random.js: a level that passes every rule, made here (no server)
+      const lv = globalThis.BlinkoBuilderRandom && globalThis.BlinkoBuilderRandom.make(CFG, RULES);
+      if (lv) { remember(); state.level = lv; state.sel = null; changed(); }
+    }
     if (act === 'test') testPlay(false);
     if (act === 'save') saveDialog();
     if (act === 'load') openDialog();
