@@ -16,6 +16,7 @@ const ME = { profile: { name: 'Tokin', points: 83599, lifetime: 83599, level: 17
       localStorage.setItem('lq:giddys-shop:signed-in', '1');
       localStorage.setItem('lq:account-chip', JSON.stringify({ name: 'Tokin', picture: '' }));
     } catch (e) {} });
+    await ctx.addInitScript((me) => { try { localStorage.setItem('lq:giddys-shop:me', JSON.stringify(me)); } catch (e) {} }, ME);
     const p = await ctx.newPage();
     p.on('pageerror', (e) => log.push(page + ' pageerror ' + e.message));
     await p.route(/\/v1\//, (r) => {
@@ -23,7 +24,7 @@ const ME = { profile: { name: 'Tokin', points: 83599, lifetime: 83599, level: 17
       if (/\/v1\/auth\//.test(u)) return r.fulfill({ json: { accessToken: 'test-access', refreshToken: 'test-refresh', playerKey: 'test-key' } });
       if (u === '/v1/me' || u === '/v1/me/profile') return r.fulfill({ json: ME });
       if (u.startsWith('/v1/leaderboards')) return r.fulfill({ json: { rows: [{ rank: 1, name: 'Tokin', value: 26690, you: true }, { rank: 2, name: 'Tiffany', value: 7717 }] } });
-      if (u === '/v1/wheel') return r.fulfill({ json: { enabled: true, segments: [50, 75, 100, 150, 200, 300, 500], multipliers: [1, 2, 3, 5], spinsPerDay: 1, resetsAt: new Date(Date.now() + 5 * 36e5).toISOString(), needsAccount: true, signedIn: true, canSpin: true, today: [] } });
+      if (u === '/v1/wheel') return r.fulfill({ json: { enabled: true, segments: [50, 75, 100, 150, 200, 300, 500], multipliers: [1, 2, 3, 5], spinsPerDay: 1, resetsAt: new Date(Date.now() + 5 * 36e5).toISOString(), needsAccount: true, signedIn: true, canSpin: false, today: [{ day: 'x', segment: 1, base: 75, multiplier: 1, points: 75 }] } });
       return r.fulfill({ json: {} });
     });
     await p.goto(`${SITE}/${page}`, { waitUntil: 'load' }); await wait(3500);
@@ -39,6 +40,7 @@ const ME = { profile: { name: 'Tokin', points: 83599, lifetime: 83599, level: 17
     });
     log.push(`${page} ${JSON.stringify(m)}`);
     await p.screenshot({ path: `${OUT}/375-${page.replace('.html', '')}.png` });
+    if (page === 'leaderboard.html') await p.screenshot({ path: `${OUT}/375-leaderboard-full.png`, fullPage: true });
     await ctx.close();
   }
   await browser.close();
