@@ -4,7 +4,7 @@
    per-store checkout (selling step 3, Giddy's Shop as an ordinary store) and the storefront can use it next, so a product means
    the same thing on every page. The server (Commerce, commerce/catalog.js) checks everything again.
 
-     STATUS                 what each product status means to a seller and whether a shopper can see or buy it
+     STATUS                 what each product status means to a seller, its badge (core.css), whether a shopper sees or buys it
      parsePrice(text)       "12.50", "$12.50", "1,200" -> 12.5, 12.5, 1200; anything else -> null ("12,50" is refused)
      priceText(n)           12.5 -> "$12.50 CAD"
      picsOf(product)        a product's photos as [{ src, alt, thumb }], whether they came as rows or store-file tuples
@@ -16,11 +16,11 @@
 import { money } from './format.js';
 
 export const STATUS = Object.freeze({
-  active: { label: 'In your store', tone: 'wait', shown: true, buyable: true },
-  draft: { label: 'Hidden', tone: 'done', shown: false, buyable: false },
-  sold_pending: { label: 'Being bought', tone: 'you', shown: true, buyable: true },
-  sold: { label: 'Sold', tone: 'done', shown: true, buyable: false },
-  archived: { label: 'Removed', tone: 'done', shown: false, buyable: false },
+  active: { label: 'In your store', badge: 'badge badge-live', shown: true, buyable: true },
+  draft: { label: 'Hidden', badge: 'badge', shown: false, buyable: false },
+  sold_pending: { label: 'Being bought', badge: 'badge badge-soon', shown: true, buyable: true },
+  sold: { label: 'Sold', badge: 'badge', shown: true, buyable: false },
+  archived: { label: 'Removed', badge: 'badge', shown: false, buyable: false },
 });
 
 export const MAX_PRICE = 100000;   // the server's own limit (catalog.js cleanProduct)
