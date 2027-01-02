@@ -1160,6 +1160,29 @@ Kinnected: Chat & Wallet is messaging and a wallet in one app, for sending digit
 Blinko is built to run inside partner apps, starting with Trip Sheet and Kinnected. See [Partner apps](/partner-apps/overview).
 :::
 
+## Your OFiD account
+
+::: faq
+### How do I sign in to my OFiD account?
+Go to [Your OFiD account](https://www.ofidcrypt.com/pages/signup), type your email and press Next. We email you a 6-digit code. Type it in the six boxes, or let your phone fill it in from the email. There's no password. The same account works on Giddy's Shop, Concierge and Commerce.
+
+### My sign-in code didn't arrive. What do I do?
+The code comes from **Sign-in** at signin@mail.ofidcrypt.com and usually arrives within a minute.
+- Check your spam or junk folder, and the Promotions tab in Gmail.
+- Check the email address you typed for a typo.
+- Press **Send a new code** to get another. Only the newest code works.
+- If you ask for several codes in a short time, we pause new ones for a while. Wait up to an hour, then try again.
+
+### My code says it didn't work.
+A code works for 10 minutes. After 5 wrong tries it stops working. In both cases, press **Send a new code** and use the newest email.
+
+### What does Coming soon mean?
+It marks a part that isn't open yet. Today you can set up your business and your store's address. Adding products, taking orders, payments and the Plus and Pro plans open later. Nothing is charged while they're marked Coming soon, and we'll email your store email when your store can open.
+
+### How do I delete my OFiD account?
+Sign in at [Your OFiD account](https://www.ofidcrypt.com/pages/signup) and press **Delete account**. It lists what goes before you confirm. See the [Privacy Policy](https://www.ofidcrypt.com/docs/privacy-policy#ofid-account) for what we keep and for how long.
+:::
+
 ## Contact
 
 ::: faq
