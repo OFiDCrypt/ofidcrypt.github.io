@@ -12,7 +12,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const FILES = ['functions/_middleware.js', 'cloudflare/page-homes.mjs', 'cloudflare/app-links.mjs'];
+export const FILES = ['functions/_middleware.js', 'cloudflare/page-homes.mjs', 'cloudflare/app-links.mjs', 'cloudflare/store-seo.mjs'];
 
 // Copies `files` (repo paths) into a new temporary folder that says ESM, same layout; returns the folder. Any test that
 // loads a browser module uses this (redeem.test.mjs, redeem-check.test.mjs).

@@ -38,6 +38,10 @@
 //                                     page once. No robots Sitemap line and no sitemap.xml here (the home has them).
 //   sitemap:   'own'                  (folder lines) the folder has its own sitemap.xml listing every page; serve that
 //                                     instead of the one-line sitemap made here.
+//   store:     'giddys'               (page lines) the front page is this OFiDCrypt Commerce store: its search words, share
+//                                     picture and product data (with prices) come from Commerce on top of `head`, and
+//                                     sitemap.xml is the store's own, with its product photos (cloudflare/store-seo.mjs).
+//                                     Needs the COMMERCE_URL Pages setting; without it the page goes out as its file has it.
 //   pages:     ['/tokens', ...]       (page lines) more of the domain's own pages to list in its sitemap, after the front page.
 //   moved:     { '/old': '/new' }     old addresses on this domain that now live somewhere else: a 301 to the new
 //                                     address. Write the old address without .html or a closing slash; /old,
@@ -48,6 +52,7 @@
 // is not decided here: it is one table in cloudflare/page-homes.mjs, used by serveSite, tagsFor and onRequest below.
 import { WWW, homeOf, homeRedirect, isPageAddress, robotsHeader } from '../cloudflare/page-homes.mjs';
 import { appLinkFile } from '../cloudflare/app-links.mjs';   // phone apps' App Link files and sign-in return pages
+import { storeHead, storeSitemap, mergeHead } from '../cloudflare/store-seo.mjs';   // a store's search data from OFiDCrypt Commerce
 
 // The main site's own address (www.ofidcrypt.com): the home of every page that page-homes.mjs doesn't give to Giddy's.
 export const MAIN = WWW;
@@ -68,7 +73,7 @@ export const SITES = {
       siteName: "Giddy's",
       jsonld: {"@context": "https://schema.org", "@type": "VideoGame", "name": "Giddy's Blinko", "url": "https://blinko.giddys.ca/", "description": "A free tap-and-drop game from Giddy's. Drop balls past spinning bars and spikes, catch 30 and collect the holo cards.", "image": "https://blinko.giddys.ca/assets/share/giddys-blinko-share.png", "genre": "Casual", "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "playMode": "SinglePlayer", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}, "publisher": {"@type": "Organization", "name": "Giddy's", "url": "https://giddys.ca/"}, "sameAs": ["https://x.com/giddysblinko"]},
     } },
-  'shop.giddys.ca':          { page: '/shop', from: ['https://www.ofidcrypt.com'] },          // Giddy's Shop
+  'shop.giddys.ca':          { page: '/shop', from: ['https://www.ofidcrypt.com'], store: 'giddys' },   // Giddy's Shop (Commerce store one)
   'wallet.giddys.ca':        { page: '/wallet', canonical: 'https://www.ofidcrypt.com/wallet.html' }, // Wallet; search credit stays with www.ofidcrypt.com
   'giddys.ca':               { page: '/giddys/', moved: { '/ofidtales': '/' }, pages: ['/tokens', '/collectibles', '/redeem', '/blinko'] }, // Giddy's home (giddys/index.html); Giddy's Universe (ofidtales) now lives on it
   'www.giddys.ca':           { redirect: 'giddys.ca' },
@@ -283,17 +288,19 @@ export function sitemapFor(site, host) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}</urlset>\n`;
 }
 
-function retag(res, site, host, pathname, sitePath) {
+// head: the front page's head when it isn't the line's own (a store's, merged in cloudflare/store-seo.mjs).
+function retag(res, site, host, pathname, sitePath, head) {
   const type = res.headers.get('Content-Type') || '';
   if (!type.includes('text/html') || typeof HTMLRewriter === 'undefined') return res;
   const t = tagsFor(site, host, pathname, sitePath);
   let hasCanonical = false;
   const front = pathname === '/' || pathname === '/index.html';
-  const h = front ? site.head : null;
+  const h = front ? (head || site.head) : null;
   const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const set = (value) => ({ element(el) { if (value) el.setAttribute('content', value); } });
   const extra = [];
-  if (h?.jsonld) extra.push(`<script type="application/ld+json">${JSON.stringify(h.jsonld).replace(/</g, '\\u003c')}</script>`);
+  for (const ld of h?.jsonlds || (h?.jsonld ? [h.jsonld] : [])) extra.push(`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`);
+  if (h?.noindex) extra.push('<meta name="robots" content="noindex">');
   if (site.verify && front) extra.push(`<meta name="google-site-verification" content="${esc(site.verify)}">`);
   return new HTMLRewriter()
     .on('title', { element(el) { if (h?.title) el.setInnerContent(h.title); } })
@@ -302,7 +309,8 @@ function retag(res, site, host, pathname, sitePath) {
     .on('meta[property="og:site_name"]', set(h?.siteName))
     .on('link[rel="canonical"]', { element(el) { hasCanonical = true; el.setAttribute('href', t.canonical); } })
     .on('meta[property="og:url"]', { element(el) { el.setAttribute('content', t.canonical); } })
-    .on('meta[property="og:image"], meta[name="twitter:image"]', { element(el) { el.setAttribute('content', t.swap(el.getAttribute('content'))); } })
+    .on('meta[property="og:image"], meta[name="twitter:image"]', { element(el) { el.setAttribute('content', h?.image || t.swap(el.getAttribute('content'))); } })
+    .on('meta[property="og:image:alt"], meta[name="twitter:image:alt"]', set(h?.imageAlt))
     .on('head', { element(el) { el.onEndTag((end) => {
       if (!hasCanonical) end.before(`<link rel="canonical" href="${esc(t.canonical)}">`, { html: true });
       for (const x of extra) end.before(x, { html: true });
@@ -480,6 +488,8 @@ async function serveSite(request, env, next, url, site, host) {
     return new Response(robotsFor(site, host), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   }
   if (url.pathname === '/sitemap.xml') {
+    const own = site.store ? await storeSitemap(env, site.store, host) : null;   // a store's own, with its product photos
+    if (own) return new Response(own, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
     const xml = sitemapFor(site, host);
     if (xml) return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
     if (site.door) return notFound(request, env, url);   // the home domain's sitemap lists these pages
@@ -497,9 +507,11 @@ async function serveSite(request, env, next, url, site, host) {
   // Serve the page, or send it to its home domain if this domain isn't it (cloudflare/page-homes.mjs).
   // A page domain's front page and the admin pages are always served here.
   const front = Boolean(site.page) && (url.pathname === '/' || url.pathname === '/index.html');
-  const finish = (res, sitePath) => {
+  const finish = async (res, sitePath) => {
     const to = front || site.admin || site.door ? null : homeFor(request, res, url, sitePath);
-    return to ? Response.redirect(to, 301) : retag(res, site, host, url.pathname, sitePath);
+    if (to) return Response.redirect(to, 301);
+    const head = front && site.store && res.ok ? mergeHead(site.head, await storeHead(env, site.store, host)) : null;
+    return retag(res, site, host, url.pathname, sitePath, head);
   };
 
   const tries = plan(site, url.pathname);

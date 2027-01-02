@@ -11,7 +11,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Pages Functions are ES modules; the repo's package.json says CommonJS, so copy them into a folder that says ESM.
 const TMP = mkdtempSync(join(tmpdir(), 'blog-suggestions-'));
 writeFileSync(join(TMP, 'package.json'), '{"type":"module"}');
-for (const rel of ['functions/_middleware.js', 'cloudflare/page-homes.mjs', 'cloudflare/app-links.mjs', 'functions/admin/api/suggestions/[[path]].js', 'cloudflare/functions-lib/admin-api.js', 'cloudflare/functions-lib/github.js', 'cloudflare/functions-lib/blog-posts.js', 'cloudflare/functions-lib/blog-drafts.js', 'blog/src/render.mjs', 'blog/src/banners.mjs', 'learn/src/markdown.mjs', 'learn/src/appbar.mjs', 'learn/src/assets.mjs', 'brands/ofidcrypt/footer.mjs', 'liquidity/share.mjs']) {
+for (const rel of ['functions/_middleware.js', 'cloudflare/page-homes.mjs', 'cloudflare/app-links.mjs', 'cloudflare/store-seo.mjs', 'functions/admin/api/suggestions/[[path]].js', 'cloudflare/functions-lib/admin-api.js', 'cloudflare/functions-lib/github.js', 'cloudflare/functions-lib/blog-posts.js', 'cloudflare/functions-lib/blog-drafts.js', 'blog/src/render.mjs', 'blog/src/banners.mjs', 'learn/src/markdown.mjs', 'learn/src/appbar.mjs', 'learn/src/assets.mjs', 'brands/ofidcrypt/footer.mjs', 'liquidity/share.mjs']) {
   mkdirSync(dirname(join(TMP, rel)), { recursive: true });
   writeFileSync(join(TMP, rel), readFileSync(join(ROOT, rel)));
 }
