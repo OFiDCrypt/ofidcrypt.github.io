@@ -236,7 +236,7 @@ Results screen (0.7.0): `Banner.show()` takes a results object (`title`, `subtit
 | Accounts on one device (`kcAcct`) | `src/core/storage.js`, `GB.Storage.create({ account })` | Each signed-in player's cards, best time and settings are kept apart. A guest uses the original keys. |
 | Phone copy (local first, then sync) | same file: `push`, `flush`, `pending` | Saves land on the device first, then go to the host database; failures wait in an outbox. A view-only refusal is not retried. |
 | Motion switch | `src/core/motion.js` | One switch ("Motion effects" in Settings, or the phone's reduce-motion) makes every tween finish at once and skips zoom, confetti and splash animation. |
-| Splash, then start screen | `src/view/splash.js`, `CONFIG.splash` | LIQUIDITY / UX GAMES intro (LQ tile), then sponsor slides, over the game while it loads. Tap skips. `mount(el, { splash: false })` turns it off; `sponsors: [{ name, image }]` adds sponsors. |
+| Splash, then start screen | `src/view/splash.js`, `CONFIG.splash` | LIQUIDITY / UX GAMES intro (LQ tile), then sponsor slides, over the game while it loads. Tap skips. `mount(el, { splash: false })` turns it off; `sponsors: [{ name, image }]` adds sponsors. Its Jost font comes from the game's own files (`assets/fonts/jost.css`, OFL licence in `assets/fonts/OFL.txt`), never Google Fonts (Jan 2 2027). |
 | Shared helpers, numbered sections, plug-in modules | existing folders (`core`, `sim`, `view`) | Same rule: a helper lives in `core` only if two or more parts need it. |
 
 Not borrowed yet (nothing to borrow until the Trip Sheet side exists): reading progress back from the host database on a new device, and the earned colour themes.
