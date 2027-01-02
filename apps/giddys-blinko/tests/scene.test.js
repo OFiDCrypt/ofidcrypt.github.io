@@ -306,6 +306,34 @@ test('HUD: the target numbers are green when the round moved in the player\'s fa
   assert.ok(h.timer.x > GB.CONFIG.width / 2, 'timer is on the right');
 });
 
+test('card swaps: an open collection shows the swapped card as soon as the account refresh comes in (Madden, Jan 2)', () => {
+  const { scene, bridge } = setup({ storage: { best: 0, getBestTime() { return this.best; }, setBestTime(v) { this.best = v; }, getCards: () => ({}) } });
+  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 2 } });
+  scene.cardBook.show(scene.theme, bridge.getCards(), {});
+  assert.deepEqual(scene.cardBook.owned, { laine: 2 });
+  const page = scene.cardBook.page;
+  let draws = 0; const show = scene.cardBook.show.bind(scene.cardBook);
+  scene.cardBook.show = (...a) => { draws++; return show(...a); };
+
+  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 2 } });   // the same counts: nothing redraws, no page jumps
+  assert.equal(draws, 0);
+
+  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 1, bahbreh: 1 } });   // the swap went through: one King Laine out, one Bahbreh in
+  assert.equal(draws, 1, 'the open collection redraws once');
+  assert.deepEqual(scene.cardBook.owned, { laine: 1, bahbreh: 1 });
+  assert.equal(scene.cardBook.unseen.bahbreh, 1, 'the card that came in is marked NEW');
+  assert.ok(!scene.cardBook.unseen.laine, 'the card that went out is not');
+  assert.equal(scene.cardBook.page, page, 'the page the player is on stays');
+
+  scene.cardBook.viewer = { close() {} };   // one card open large (view/cardViewer.js)
+  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 1, bahbreh: 2 } });
+  assert.equal(draws, 1, 'a card open large is never pulled away');
+  scene.cardBook.viewer = null;
+  scene.cardBook.hide();
+  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 3 } });
+  assert.equal(draws, 1, 'a closed collection waits for its next opening');
+});
+
 test('card collection: collected cards are kept, counted on the menu, and the book opens and closes', () => {
   const kept = {};
   const storage = {
