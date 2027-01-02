@@ -607,7 +607,7 @@
     const holdGame = { pause: () => { if (game && game.pause) game.pause(); }, resume: () => { if (game && game.resume) game.resume(); } };
     const gifts = GB.CardGifts ? GB.CardGifts.create({ request, ui, whenHome, apply: m => apply(m), hold: holdGame }) : null;
     // DELETE SOME DATA in the Account drawer (src/dataChoices.js, Dec 30): one part at a time, the account stays
-    const dataChoices = GB.DataChoices ? GB.DataChoices.create({ request, ui, apply: m => apply(m), profile: () => shown, chatReset: () => { if (GB.ChatScreen && GB.ChatScreen.clearAll) GB.ChatScreen.clearAll(); } }) : null;
+    const dataChoices = GB.DataChoices ? GB.DataChoices.create({ request, ui, apply: m => apply(m), profile: () => shown, emailProof, chatReset: () => { if (GB.ChatScreen && GB.ChatScreen.clearAll) GB.ChatScreen.clearAll(); } }) : null;
     // Card swaps (src/cardSwaps.js, Dec 29): SWAP under a card in the viewer; only with the card-swaps feature on (GB.GameFeatures).
     // Step 2 (offline, src/offlineSwaps.js): this phone's key (src/swapKeys.js), registered while online; QR codes between the phones with no
     // signal; the agreements wait on the phone and go to the engine when signal comes back (swapsWarm below runs on sign-in and on coming online).
@@ -750,24 +750,57 @@
     const TOO_MANY_SIGN_INS = 'Too many sign-ins from this network. Try again in a few minutes.';
     const signInTrouble = (e, other) => (e.status === 0 ? NO_CONNECTION : e.status === 429 || e.code === 'rate_limited' ? TOO_MANY_SIGN_INS : other);
 
+    /**
+     * Sends a 6-digit code to email and reads it back (three tries): the account service's session for that email, or null after
+     * saying why. Used by emailSignIn() and by emailProof() (DELETE SOME DATA > MY EMAIL SIGN-IN). The caller signs it out.
+     */
+    async function emailCode(email, ok, failTitle) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { await ui.show({ title: 'Check the email', body: 'That does not look like an email address.' }); return null; }
+      try { await accountCall('POST', '/v1/auth/email/start', { email }); }
+      catch (e) { await ui.show({ title: 'Could not send the code', body: signInTrouble(e, e.message || 'Try again in a moment.') }); return null; }
+      for (let tries = 0; tries < 3; tries++) {
+        const c = await ui.prompt({ title: 'Check your email', body: `Type the 6-digit code we sent to ${email}.`, placeholder: '123456', ok, digits: true });
+        if (c === null) return null;
+        try { return await accountCall('POST', '/v1/auth/email/verify', { email, code: String(c).replace(/\D/g, '') }); }
+        catch (e) {
+          if (e.code === 'wrong_code' || e.code === 'bad_code') { await ui.show({ title: 'Code not accepted', body: e.message || 'Check the email and try again.' }); continue; }
+          await ui.show({ title: failTitle, body: signInTrouble(e, e.message || 'Try again in a moment.') }); return null;
+        }
+      }
+      return null;
+    }
+
+    /**
+     * Proves the email on this account before its sign-in is removed (Jan 1 2027, Madden: "Sure apply the 3 fixes"). Asks for the
+     * address and a fresh code, then answers { token, forget, done } or null:
+     *   token     a 60-second token for the points engine, which checks it is this player's own email (src/dataChoices.js sends it)
+     *   forget()  the account service removes this app's email sign-in: the whole account there unless another app, such as Trip
+     *             Sheet, keeps data for it -> { deleted } or { deleted: false, keptFor: ['trip-sheet'] }
+     *   done()    signs the account service's session out when it is still there
+     */
+    async function emailProof() {
+      if (!accountsUrl) return null;
+      const typed = await ui.prompt({ title: 'Confirm your email', body: 'Type the email on this account. We send you a code to make sure it\u2019s yours.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true });
+      if (typed === null || typed === undefined) return null;
+      const acct = await emailCode(String(typed).trim(), 'CONFIRM', 'Not confirmed');
+      if (!acct) return null;
+      let token;
+      try { token = (await accountCall('POST', '/v1/engine/token', {}, acct.accessToken)).token; }
+      catch (e) { accountCall('POST', '/v1/auth/signout', {}, acct.accessToken).catch(() => {}); await ui.show({ title: 'Not confirmed', body: signInTrouble(e, 'Try again in a moment.') }); return null; }
+      let left = false;
+      return {
+        token,
+        forget: async () => { const r = await accountCall('DELETE', '/v1/me/app', undefined, acct.accessToken); left = true; return r || {}; },
+        done: () => { if (!left) accountCall('POST', '/v1/auth/signout', {}, acct.accessToken).catch(() => {}); },
+      };
+    }
+
     async function emailSignIn() {
       const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true, alt: TRIP_SHEET_ALT });
       if (typed === ALT_PICKED) { await useTripSheet(); return; }
       if (typed === null) return;
       const email = String(typed).trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { await ui.show({ title: 'Check the email', body: 'That does not look like an email address.' }); return; }
-      try { await accountCall('POST', '/v1/auth/email/start', { email }); }
-      catch (e) { await ui.show({ title: 'Could not send the code', body: signInTrouble(e, e.message || 'Try again in a moment.') }); return; }
-      let acct = null;
-      for (let tries = 0; tries < 3 && !acct; tries++) {
-        const c = await ui.prompt({ title: 'Check your email', body: `Type the 6-digit code we sent to ${email}.`, placeholder: '123456', ok: 'SIGN IN', digits: true });
-        if (c === null) return;
-        try { acct = await accountCall('POST', '/v1/auth/email/verify', { email, code: String(c).replace(/\D/g, '') }); }
-        catch (e) {
-          if (e.code === 'wrong_code' || e.code === 'bad_code') { await ui.show({ title: 'Code not accepted', body: e.message || 'Check the email and try again.' }); continue; }
-          await ui.show({ title: 'Not signed in', body: signInTrouble(e, e.message || 'Try again in a moment.') }); return;
-        }
-      }
+      const acct = await emailCode(email, 'SIGN IN', 'Not signed in');
       if (!acct) return;
       try {
         if (!access && (state.refreshToken || state.playerKey)) await restore();   // a guest with points on this phone: they join the account

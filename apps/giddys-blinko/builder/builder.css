@@ -1,5 +1,7 @@
 /* Level builder page. Dark, in the Liquidity look the game's drawers use. */
-:root{--bg:#0b0616;--card:#1a1330;--card2:#231a3d;--ink:#f2eefa;--mut:#a89ec0;--line:#3a3052;--acc:#ff80d5;--accInk:#2a0a24;--ok:#5ff0a0;--bad:#ff6b6b;color-scheme:dark}
+:root{--bg:#0b0616;--card:#1a1330;--card2:#231a3d;--ink:#f2eefa;--mut:#a89ec0;--line:#3a3052;--acc:#ff80d5;--accInk:#2a0a24;--ok:#5ff0a0;--bad:#ff6b6b;--r-btn:12px;--r-tile:8px;color-scheme:dark}
+/* Button shapes (Jan 2, Tokin: "make sure the button shapes are good"): the sites' squarer px corners in place of pills, 12 px like
+   liquidity/core.css --radius-chip on buttons, chips and the segment switch, 8 px on the small picture tiles. */
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 html.bl-locked,html.bl-locked body{overflow:hidden;overscroll-behavior:none}
@@ -11,7 +13,7 @@ button{font:inherit;color:inherit}
 .bl-title small{display:block;color:var(--mut);font-size:12px}
 .bl-mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--acc);color:var(--accInk);font-weight:800;font-size:13px}
 .bl-actions{display:flex;gap:8px;flex-wrap:wrap}
-.bl-btn{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.bl-btn{background:var(--card2);border:1px solid var(--line);border-radius:var(--r-btn);padding:8px 16px;cursor:pointer}
 .bl-btn:hover{border-color:var(--acc)}
 .bl-primary{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:700}
 .bl-link{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px;cursor:pointer;padding:6px}
@@ -23,7 +25,7 @@ button{font:inherit;color:inherit}
 .bl-main>*{min-width:0}
 .bl-stage{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px}
 .bl-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.bl-tool{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer}
+.bl-tool{background:var(--card2);border:1px solid var(--line);border-radius:var(--r-btn);padding:6px 10px;font-size:13px;cursor:pointer}
 .bl-tool:hover{border-color:var(--acc)}
 .bl-sep{flex:0 0 1px;background:var(--line);margin:2px 4px}
 .bl-canvas-wrap{display:flex;justify-content:center}
@@ -33,10 +35,11 @@ button{font:inherit;color:inherit}
 .bl-side{display:flex;flex-direction:column;gap:12px}
 .bl-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
 .bl-card h2{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.bl-h2-name{float:right;font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--ink)}
 .bl-muted{color:var(--mut)}
 .bl-small{font-size:12px;margin:10px 0 0}
-.bl-palettes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.bl-pal{position:relative;border:2px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--card2);padding:0;aspect-ratio:3/4}
+
+.bl-pal{position:relative;border:2px solid var(--line);border-radius:var(--r-btn);overflow:hidden;cursor:pointer;background:var(--card2);padding:0;aspect-ratio:3/4}
 .bl-pal img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .32s ease}
 .bl-pal img.bl-in{opacity:1}
 .bl-pal span{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font-size:11px;background:linear-gradient(transparent,rgba(0,0,0,.75));text-align:left}
@@ -46,7 +49,7 @@ button{font:inherit;color:inherit}
 .bl-adv label,.bl-field{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px}
 select,input[type=range],input[type=text]{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 6px;font:inherit;font-size:13px}
 input[type=range]{padding:0;accent-color:var(--acc);flex:1}
-.bl-seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bl-seg{display:flex;border:1px solid var(--line);border-radius:var(--r-btn);overflow:hidden}
 .bl-seg button{background:none;border:0;padding:5px 10px;font-size:12px;cursor:pointer}
 .bl-seg button[aria-pressed="true"]{background:var(--acc);color:var(--accInk);font-weight:700}
 .bl-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -60,7 +63,7 @@ input[type=range]{padding:0;accent-color:var(--acc);flex:1}
 .bl-sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;width:min(100%,420px);max-height:86vh;overflow:auto}
 .bl-sheet h2{margin:0 0 10px;font-size:17px}
 .bl-modal-foot{display:flex;justify-content:flex-end;margin-top:12px}
-.bl-list button{display:flex;justify-content:space-between;width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;cursor:pointer;text-align:left}
+.bl-list button{display:flex;justify-content:space-between;width:100%;background:var(--card2);border:1px solid var(--line);border-radius:var(--r-btn);padding:8px 10px;margin-top:6px;cursor:pointer;text-align:left}
 .bl-play{flex-direction:column;justify-content:flex-start;background:rgba(5,3,10,.92)}
 .bl-play-top{display:flex;gap:10px;align-items:center;width:min(100%,460px);justify-content:space-between;margin-bottom:8px}
 .bl-play-slot{position:relative;width:min(100%,calc((100vh - 90px) * 360 / 640),460px);aspect-ratio:360/640;border-radius:14px;overflow:hidden;background:#000}
@@ -70,7 +73,7 @@ input[type=range]{padding:0;accent-color:var(--acc);flex:1}
 /* ---- Submit for review (js/submit.js). The closed button spans the tool row's width with the tool buttons' corners and a touch more
    height, so it reads as the row's own full-width step, not a second header button. Open, it becomes a card with the same 8 px rhythm. ---- */
 .bl-submit{margin:0 0 8px}
-.bl-submit-open{display:block;width:100%;background:var(--card2);border:1px solid var(--acc);border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700;color:var(--acc);cursor:pointer;letter-spacing:.02em}
+.bl-submit-open{display:block;width:100%;background:var(--card2);border:1px solid var(--acc);border-radius:var(--r-btn);padding:9px 12px;font-size:14px;font-weight:700;color:var(--acc);cursor:pointer;letter-spacing:.02em}
 .bl-submit-open:hover{background:#2c2050}
 .bl-sub-card{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}
 .bl-sub-head h2{margin:0;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
@@ -129,23 +132,34 @@ input[type=range]{padding:0;accent-color:var(--acc);flex:1}
 .bl-app{animation:bl-in .24s ease-in-out both}
 @media (prefers-reduced-motion:reduce){.lq-loader--holo-pass::after{animation:none;opacity:0}.bl-loading,.bl-app{animation:none}.bl-loading{transition:none}.bl-splash-bar span{transition:none}}
 
-/* Swap looks (147): the look in use shown larger, then every look as a picture to tap; pictures fade in */
+/* Swap looks (147; drop-downs Jan 2): the look in use shown larger, then every look as a picture to tap, in a grid that shows its first
+   rows closed (js/app.js dropdown/fit). minmax(0,1fr) columns and max-width on the pictures keep every tile inside the panel at 320 px;
+   a plain 1fr column grew to the picture's own width, which is what pushed the spikes past the screen on iPhone. */
 .bl-look{margin-top:12px}
 .bl-look-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}
-.bl-look-head .bl-muted{font-size:12px;text-align:right}
-.bl-look-show{position:relative;height:64px;margin:6px 0;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.bl-look-head .bl-muted{font-size:12px;text-align:right;min-width:0}
+.bl-look-show{position:relative;height:64px;margin:6px 0;border-radius:var(--r-btn);background:var(--card2);border:1px solid var(--line)}
 .bl-look-img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain;opacity:0;transition:opacity .24s ease-in-out}
 .bl-look-img.bl-in{opacity:1}
-.bl-look-row{display:flex;gap:6px;overflow-x:auto;max-width:100%;min-width:0;padding:2px 2px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.bl-look-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:2px}
-.bl-thumb{position:relative;flex:0 0 auto;width:78px;height:34px;padding:3px;border:2px solid var(--line);border-radius:9px;background:var(--card2);cursor:pointer;scroll-snap-align:start}
-.bl-look-grid .bl-thumb{width:auto;height:auto;aspect-ratio:1}
+.bl-fold{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:6px;padding:2px;overflow:hidden;transition:max-height .24s ease-in-out}
+.bl-fold.bl-still{transition:none}
+.bl-palettes{gap:8px}
+.bl-look-grid{gap:4px}
+.bl-thumb{position:relative;min-width:0;padding:3px;border:2px solid var(--line);border-radius:var(--r-tile);background:var(--card2);cursor:pointer}
+.bl-look-wide .bl-thumb{aspect-ratio:78/34}
+.bl-look-grid .bl-thumb{aspect-ratio:1}
 .bl-thumb[aria-pressed="true"]{border-color:var(--acc)}
 .bl-thumb:hover{border-color:var(--acc)}
-.bl-thumb-img{width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .24s ease-in-out}
+.bl-thumb-img{width:100%;height:100%;max-width:100%;object-fit:contain;display:block;opacity:0;transition:opacity .24s ease-in-out}
 .bl-thumb-img.bl-in{opacity:1}
-.bl-thumb span{position:absolute;left:2px;right:2px;bottom:1px;font-size:9px;line-height:1.1;text-align:center;color:var(--ink);background:rgba(11,6,22,.7);border-radius:4px}
+/* The foot under each drop-down: the slot's Theme look on the left, Show all / Show fewer on the right, both the shared chip shape */
+.bl-fold-foot{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:6px}
+.bl-fold-foot .bl-chip:first-child:not(.bl-more){margin-right:auto}
+.bl-chip{min-height:30px;padding:4px 12px;border:1px solid var(--line);border-radius:var(--r-btn);background:var(--card2);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.bl-chip:hover{border-color:var(--acc)}
+.bl-chip[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.bl-more{color:var(--mut);font-weight:500}
+.bl-more::after{content:"";display:inline-block;width:6px;height:6px;margin-left:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .24s ease-in-out}
+.bl-more[aria-expanded="true"]::after{transform:translateY(1px) rotate(225deg)}
 .bl-adv[open] summary{margin-bottom:2px}
-@media (prefers-reduced-motion:reduce){.bl-look-img,.bl-thumb-img{transition:none}}
-.bl-look-grid .bl-thumb:first-child{grid-column:1/-1;aspect-ratio:auto;height:34px}
-.bl-look-grid .bl-thumb:first-child .bl-thumb-img{width:auto;margin:0 auto}
+@media (prefers-reduced-motion:reduce){.bl-look-img,.bl-thumb-img,.bl-fold,.bl-more::after{transition:none}}

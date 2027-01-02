@@ -21,7 +21,9 @@
     ['05', 'wood', 'Turned wood'], ['06', 'candy', 'Candy stripe'], ['07', 'neon', 'Neon tube'], ['08', 'glass', 'Lilac glass'],
     ['09', 'galaxy', 'Galaxy fill'], ['10', 'pink', 'Pink glow (Giddy)'], ['11', 'lilac', 'Lilac glow (Buster)'], ['12', 'bronze', 'Riveted bronze (Rex)'],
     ['13', 'carbon', 'Carbon weave'], ['14', 'marble', 'Marble'], ['15', 'holo', 'Holo foil'], ['16', 'ice', 'Ice']];
-  const SHAPES = [['A', 'Four-point star'], ['B', 'Six-point star'], ['C', 'Saw blade'], ['D', 'Mace'], ['E', 'Crystal cluster'], ['F', 'Urchin'],
+  // Shape E (Crystal cluster) left the kit on Jan 2 (Tokin: "Remove the unsymmetrical spikes from the library (one row)"): its points were
+  // lopsided, the one shape that wasn't even all round. The letters stay as on the asset sheet, so E is simply missing.
+  const SHAPES = [['A', 'Four-point star'], ['B', 'Six-point star'], ['C', 'Saw blade'], ['D', 'Mace'], ['F', 'Urchin'],
     ['G', 'Spiky cog'], ['H', 'Shuriken']];
   const COLOURS = [['ST', 'steel'], ['GD', 'gold'], ['RD', 'crimson'], ['GR', 'green'], ['IC', 'ice'], ['VI', 'violet'], ['MG', 'magma'], ['OB', 'obsidian']];
   const SHELF = [['04', 'glass', 'Lilac glass'], ['05', 'wood', 'Wood plank'], ['06', 'candy', 'Candy stripe'], ['07', 'neon', 'Neon outline'],
@@ -31,7 +33,7 @@
   const spinners = {};
   SPIN.forEach(([n, file, name]) => { spinners['SP-' + n] = { name, path: ART + `sp-${n}-${file}.webp` }; });
   spinners['SP-01'].today = null;
-  const spikes = {};   // shape by shape, each in the eight colours (8 x 8, as on the asset sheet)
+  const spikes = {};   // shape by shape, each in the eight colours (7 x 8: the asset sheet's grid without shape E)
   SHAPES.forEach(([k, shape]) => COLOURS.forEach(([c, colour]) => { spikes[`SK-${k}-${c}`] = { name: `${shape}, ${colour}`, path: ART + `sk-${k}-${c}.webp`.toLowerCase() }; }));
   spikes['SK-A-ST'].today = null;
   const shelves = {
@@ -51,13 +53,13 @@
     { id: 'PAL-05', name: 'Sunset', base: 'giddy', shelf: 'PL-16', spinner: 'SP-04', spike: 'SK-D-GD',
       background: ART + 'wp-02-sunset-nebula.webp', ground: ART + 'gr-05.webp',
       colors: { background: '#2a0a3a', skyZone: 0xff8a5c, skyZoneLine: 0xffc7a8, ground: 0x2a0a2a, solid: 0x2a0a2a, menuDim: 0x1a0624, menuButton: '#e2486e', hintText: '#ffe3c7' } },
-    { id: 'PAL-06', name: 'Emerald', base: 'giddy', shelf: 'PL-15', spinner: 'SP-02', spike: 'SK-E-GD',
+    { id: 'PAL-06', name: 'Emerald', base: 'giddy', shelf: 'PL-15', spinner: 'SP-02', spike: 'SK-G-GD',
       background: ART + 'wp-03-emerald-spiral.webp', ground: ART + 'gr-06.webp',
       colors: { background: '#04200f', skyZone: 0x5fe08f, skyZoneLine: 0xb9f5cf, ground: 0x06240f, solid: 0x06240f, menuDim: 0x02140a, menuButton: '#1f9e5a', hintText: '#d8fbe6' } },
     { id: 'PAL-07', name: 'Deep sea', base: 'giddy', shelf: 'PL-04', spinner: 'SP-03', spike: 'SK-F-VI',
       background: ART + 'wp-04-deep-sea.webp', ground: ART + 'gr-07.webp',
       colors: { background: '#0f4c7d', skyZone: 0x8fdcff, skyZoneLine: 0xd2f1ff, ground: 0x061a3a, solid: 0x061a3a, menuDim: 0x04122a, menuButton: '#2f86c9', hintText: '#dff4ff' } },
-    { id: 'PAL-08', name: 'Candy night', base: 'giddy', shelf: 'PL-06', spinner: 'SP-06', spike: 'SK-E-IC',
+    { id: 'PAL-08', name: 'Candy night', base: 'giddy', shelf: 'PL-06', spinner: 'SP-06', spike: 'SK-B-IC',
       background: ART + 'wp-05-candy-night.webp', ground: ART + 'gr-08.webp',
       colors: { background: '#3b1a63', skyZone: 0xff8fcf, skyZoneLine: 0xffd0ea, ground: 0x2a1450, solid: 0x2a1450, menuDim: 0x221040, menuButton: '#d81b9a', hintText: '#ffe0f5' } },
   ];

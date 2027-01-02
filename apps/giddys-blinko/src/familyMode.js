@@ -25,6 +25,10 @@
  *   - Wallets and NFT cards: no LINK A WALLET, award wallet, Originals page, Golden Giddy or Solana row, and no wallet card from a gift
  *     (strip() below, used by src/engineHost.js on every account it reads: with no wallets, walletCards or award list the account holds
  *     no Original and can't find one; src/host.js hides the Solana row when the account can't link a wallet).
+ *   - World builder: no crane button (src/scenes/gameScene.js builderLink()): in the store apps it opened the full website's builder.
+ *   - The points engine is told too: engine calls carry X-Edition: family (src/engineHost.js), so it leaves wallets, NFT cards and
+ *     crypto items out on its side (points-engine src/editions.js).
+ *   - MY EMAIL SIGN-IN in DELETE SOME DATA (every version) asks for a fresh code, then deletes the email from the sign-in service too.
  *
  *   GB.Family.on()          true in the family version
  *   GB.Family.turnOn()      the store apps' build calls this once, before src/main.js runs (mobile/native/family-build.js)
