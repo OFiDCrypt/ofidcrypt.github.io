@@ -69,7 +69,7 @@ async function page(browser, width, height) {
 async function shoot(browser, width, height, name, act) {
   const { ctx, p } = await page(browser, width, height);
   await p.goto(`${SITE}/pages/products`);
-  await p.waitForSelector('.sp-list');
+  await p.waitForSelector('.lines');
   if (act) await act(p);
   await p.waitForTimeout(700);
   await p.screenshot({ path: `${out}/${name}.png`, fullPage: true });
@@ -89,7 +89,7 @@ async function admin(browser, width, height, name) {
   await p.route(`${ADMIN}/admin/api/stores/${STORE}/products`, (r) => r.fulfill({ json: { ...DRAFT, name: 'Maple & Co' } }));
   await p.goto(`${ADMIN}/stores`);
   await p.click('button[data-act="products"]');
-  await p.waitForSelector('.admin-product-list');
+  await p.waitForSelector('.admin-products .admin-testers');
   await p.waitForTimeout(700);
   await p.screenshot({ path: `${out}/${name}.png`, fullPage: true });
   console.log('ok', name);
@@ -99,7 +99,7 @@ async function admin(browser, width, height, name) {
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();
-  const edit = async (p) => { await p.click('.sp-open'); await p.waitForSelector('.sp-switch'); };
+  const edit = async (p) => { await p.click('.line .linkbtn'); await p.waitForSelector('.cq-choice'); };
   await shoot(browser, 390, 860, '390-1-list');
   await shoot(browser, 390, 860, '390-2-edit', edit);
   await shoot(browser, 1280, 900, '1280-1-list');

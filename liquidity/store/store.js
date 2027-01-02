@@ -20,6 +20,9 @@ import { loadStore } from './load-store.js?v=2027-01-02s3';
 import { mountFrame } from './frame.js?v=2027-01-02s3';
 import { createDistributor } from './distributor.js';
 import { createNavPop } from '../nav-pop.js?v=2026-12-31a';
+import { fadeIn } from '../dom.js';   // pictures fade in once loaded, never pop in
+/** Every picture just drawn into el fades in (product cards, the gallery, the cart, promos) */
+const fadeAll = (el) => el.querySelectorAll('img.fade-in').forEach(fadeIn);
 
 const $ = (id) => document.getElementById(id);
 mountFrame();   // the cart bar and the sheets, the same on every store page
@@ -83,6 +86,7 @@ const cart = createCart(store.id, priceOf);
 
 // ---------- static parts from the store file ----------
 $('heroImg').src = store.hero.image;
+fadeIn($('heroImg'));   // a store's own picture fades in over the page's first one, never pops in
 $('heroImg').alt = store.hero.alt;
 $('heroTitle').textContent = store.hero.title;
 $('heroText').textContent = store.hero.text;
@@ -97,7 +101,9 @@ if (store.notice && (!open || store.notice.always) && keep('local', NOTICE_KEY) 
 
 // Optional promo strip: a store without promos shows none
 if ($('promos')) $('promos').innerHTML = (store.promos || []).map((p) =>
-    `<a class="promo" href="${esc(p.href)}"${/^https?:/.test(p.href) ? ' target="_blank" rel="noopener sponsored"' : ''}><img src="${esc(p.img)}" alt="${esc(p.alt)}" width="800" height="99" loading="lazy"></a>`).join('');
+    `<a class="promo" href="${esc(p.href)}"${/^https?:/.test(p.href) ? ' target="_blank" rel="noopener sponsored"' : ''}>` +
+    `<img class="fade-in" src="${esc(p.img)}" alt="${esc(p.alt)}" width="800" height="99" loading="lazy"></a>`).join('');
+if ($('promos')) fadeAll($('promos'));
 if ($('promoGroup')) $('promoGroup').hidden = !(store.promos || []).length;
 
 // ---------- products, and where they are bought (here, or the optional distributor) ----------
@@ -121,11 +127,13 @@ function renderBuy() {
     if (!shown.length) { $('products').innerHTML = `<p class="empty">${shop ? 'The test shop is switched off right now.' : 'No products yet.'}</p>`; return; }
     $('products').innerHTML = shown.map((p) => `
     <article class="card pcard">
-      <button class="pic" type="button" data-product="${p.id}" aria-label="See ${esc(p.title)}"><img src="${esc(p.pics[0][0])}" alt="" width="640" height="640" loading="lazy"></button>
+      <button class="pic" type="button" data-product="${p.id}" aria-label="See ${esc(p.title)}">
+        <img class="fade-in" src="${esc(p.pics[0][0])}" alt="" width="640" height="640" loading="lazy"></button>
       <div class="ptxt"><span class="kind">${esc(p.kind)}</span><h3>${esc(p.title)}</h3></div>
       <div class="price">${fmt(p.price)}</div>
       ${away ? awayLink(p, 'btn') : `<button class="btn btn-primary" type="button" data-add="${p.id}">Add to cart</button>`}
     </article>`).join('');
+    fadeAll($('products'));
     $('buySwitch').hidden = !dist.on;
     $('buySwitch').textContent = away ? 'Buy here instead' : `Also on ${dist.name}`;
     $('buySwitch').setAttribute('aria-pressed', String(away));
@@ -154,7 +162,9 @@ let shownId = null;
 function showProduct(id) {
     const p = byId.get(id);
     shownId = id;
-    $('gallery').innerHTML = p.pics.map(([src, cap]) => `<figure><img src="${esc(src)}" alt="" width="640" height="640"><figcaption>${esc(cap)}</figcaption></figure>`).join('');
+    $('gallery').innerHTML = p.pics.map(([src, cap]) =>
+        `<figure><img class="fade-in" src="${esc(src)}" alt="" width="640" height="640"><figcaption>${esc(cap)}</figcaption></figure>`).join('');
+    fadeAll($('gallery'));
     $('gallery').scrollLeft = 0;
     $('dots').innerHTML = p.pics.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('');
     $('pH').textContent = p.title;
@@ -179,10 +189,11 @@ function renderCart() {
     const lines = cart.lines;
     $('lines').innerHTML = n ? lines.map((l) => { const p = byId.get(l.id); return `
         <div class="line">
-          <img src="${esc(p.pics[0][0])}" alt="">
+          <img class="fade-in" src="${esc(p.pics[0][2] || p.pics[0][0])}" alt="">
           <div><h4>${esc(p.title)}</h4><div class="sub">${fmt(p.price * l.q)}</div></div>
           <div class="qty"><button type="button" data-q="${p.id}" data-d="-1" aria-label="One less ${esc(p.title)}">−</button><b>${l.q}</b><button type="button" data-q="${p.id}" data-d="1" aria-label="One more ${esc(p.title)}">+</button></div>
         </div>`; }).join('') : '<p class="empty">Your cart is empty.</p>';
+    fadeAll($('lines'));
     $('cartMore').hidden = !n;
     const disc = co.tokens.find((t) => t.discountPct);
     $('cartSum').innerHTML = `<div><span>Subtotal</span><b>${fmt(cart.subtotal())}</b></div>`
