@@ -86,7 +86,7 @@
 
   // A tapped field stays in sight just above the keyboard. Where the browser shrinks the visible area for the keyboard (fit()
   // above), the card shrinks with it; where it doesn't say (inside some app frames), the usual keyboard height stands in.
-  var KEYBOARD_LINE = 0.55, GAP = 14;   // a phone keyboard covers about the lower 45% of the screen; the gap left above it, px
+  var KEYBOARD_LINE = 0.58, GAP = 14;   // a phone keyboard with its suggestion bar covers about the lower 42% of the screen (iPhone, Jan 2); the gap left above it, px
   function keepInSight(e) {
     var f = e.target.closest && e.target.closest('.cq-field, .cq-choice'); if (!f) return;
     var card = $('setupCardBody');
