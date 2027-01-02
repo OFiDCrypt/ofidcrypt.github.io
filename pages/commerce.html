@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css">
   <link rel="stylesheet" href="/brands/ofidcrypt/pages.css">
+  <link rel="stylesheet" href="/liquidity/contact/more-info.css">
 </head>
 <body>
   <header class="header">
@@ -166,8 +167,35 @@
       <div class="wrap about">
         <div class="card reveal">
           <h2><span class="ico ico-mail" aria-hidden="true"></span>Want a store when it opens?</h2>
-          <p>Commerce is in design, and we're talking with small businesses about what they need. Write to Tokin, founder of OFiDCrypt, at <a href="mailto:me@ofidcrypt.com?subject=OFiDCrypt%20Commerce">me@ofidcrypt.com</a>.</p>
+          <p>Commerce is in design, and we're talking with small businesses about what they need. Tell Tokin, founder of OFiDCrypt, about yours and we'll let you know when stores open.</p>
           <p class="note">Screens on this page are concepts and may change before launch.</p>
+          <!-- Interest form (Madden, Jan 2: "the commerce email interest should be a web form"): the same contact form as
+               Merchant Services, run by liquidity/contact/more-info.js and emailed to me@ofidcrypt.com by
+               functions/api/more-info.js. topic=commerce only names the mail "Commerce interest". -->
+          <div class="actions"><button class="btn btn-primary" type="button" data-more-info aria-controls="commerce-interest" aria-expanded="false">I'd like a store</button></div>
+        </div>
+        <div class="card more-info" id="commerce-interest" hidden>
+          <form class="form more-info-form" novalidate>
+            <input type="hidden" name="topic" value="commerce">
+            <label for="ci-name">Your name</label>
+            <input id="ci-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+            <label for="ci-email">Email</label>
+            <input id="ci-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required>
+            <label for="ci-business">Business <span class="optional">(optional)</span></label>
+            <input id="ci-business" name="business" type="text" autocomplete="organization" maxlength="120">
+            <label for="ci-message">What would you sell?</label>
+            <textarea id="ci-message" name="message" maxlength="2000" required placeholder="What you sell, where you sell it today, and what you'd want from your store"></textarea>
+            <!-- Spam check: people never see this field (more-info.css); a bot that fills it is answered as sent and nothing is mailed. -->
+            <div class="more-info-trap" aria-hidden="true"><label for="ci-website">Website</label><input id="ci-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+            <p class="more-info-error" role="alert" hidden></p>
+            <p class="more-info-fallback" data-fallback hidden>You can also write to <a href="mailto:me@ofidcrypt.com?subject=OFiDCrypt%20Commerce">me@ofidcrypt.com</a>.</p>
+            <button class="btn btn-primary" type="submit">Send</button>
+            <p class="more-info-privacy">Your details go by email to OFiDCrypt (me@ofidcrypt.com) and are used only to answer you. See our <a href="/docs/privacy-policy">privacy policy</a>.</p>
+          </form>
+          <div class="more-info-done" tabindex="-1" hidden>
+            <h3>Thanks, it's sent.</h3>
+            <p>We'll email you when stores open, and Tokin may write back with a question or two.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -219,5 +247,6 @@
 
   <script src="/liquidity/core.js"></script>
   <script src="/brands/ofidcrypt/pages.js"></script>
+  <script src="/liquidity/contact/more-info.js"></script>
 </body>
 </html>

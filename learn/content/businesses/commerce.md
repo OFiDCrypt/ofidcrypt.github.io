@@ -21,4 +21,4 @@ OFiDCrypt Commerce will have its own address at commerce.ofidcrypt.com. Until it
 
 ## Get notified
 
-To hear when Commerce opens, or to ask whether it suits your business, email [me@ofidcrypt.com](mailto:me@ofidcrypt.com). If you need something more custom, such as your own app, see [Digitized Merchant Services](/businesses/digitized-merchant-services).
+To hear when Commerce opens, or to ask whether it suits your business, send the short form on the [Commerce page](https://www.ofidcrypt.com/pages/commerce#contact). If you need something more custom, such as your own app, see [Digitized Merchant Services](/businesses/digitized-merchant-services).

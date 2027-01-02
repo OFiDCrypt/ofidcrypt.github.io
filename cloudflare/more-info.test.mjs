@@ -69,6 +69,17 @@ test('line breaks in one-line fields cannot add mail headers', () => {
   assert.ok(!/\n/.test(fn.mailFor(out.form).subject));
 });
 
+test('a known topic names the mail; any other value is ignored', () => {
+  const commerce = fn.checkForm(good({ topic: 'commerce' })).form;
+  assert.match(fn.mailFor(commerce).subject, /^Commerce interest: /);
+  assert.match(fn.mailFor(commerce).text, /store on OFiDCrypt Commerce/);
+  for (const topic of ['toString', '__proto__', 'nope', 7]) {
+    const form = fn.checkForm(good({ topic })).form;
+    assert.equal(form.topic, '');
+    assert.match(fn.mailFor(form).subject, /^More info request: /);
+  }
+});
+
 test('with no mail binding the page is told to show the email address (fails closed)', async () => {
   const res = await fn.onRequestPost({ request: post(good()), env: {} });
   assert.equal(res.status, 503);

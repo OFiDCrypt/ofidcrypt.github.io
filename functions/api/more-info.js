@@ -5,6 +5,9 @@
 // visitor sends (BRAND_FOR_HOST below):
 //   www.ofidcrypt.com  "Get more info" on Merchant Services  -> me@ofidcrypt.com  (Madden, Dec 29; confirmed 17:14 UTC)
 //   giddys.ca          "Say hello" on the Giddy's home page   -> hello@giddys.ca   (Madden, Dec 30: "add the Giddy's form")
+// A form may also say what it's about with a topic from TOPICS (a field people never see), which only names the mail's
+// subject: "Want a store when it opens?" on the Commerce page sends topic commerce (Madden, Jan 2: "the commerce email
+// interest should be a web form").
 // The Worker holds the two addresses; this only says which brand.
 //
 // How the mail goes out: Pages Functions can't hold a send-email binding themselves, so this checks the form and hands
@@ -30,6 +33,10 @@ export const DEFAULT_ORIGINS = ['https://www.ofidcrypt.com', 'https://ofidcrypt.
 // The inbox each site's forms go to: a brand key the Worker turns into its own fixed address. Anything else is OFiDCrypt.
 export const BRAND_FOR_HOST = { 'giddys.ca': 'giddys', 'www.giddys.ca': 'giddys' };
 export const brandFor = (origin) => { try { return BRAND_FOR_HOST[new URL(origin).hostname] || 'ofidcrypt'; } catch { return 'ofidcrypt'; } };
+// The topics a form may name: the mail's subject and first line for each. Any other value is ignored.
+export const TOPICS = {
+  commerce: { subject: 'Commerce interest', lead: 'Someone would like a store on OFiDCrypt Commerce when it opens.' },
+};
 export const LIMITS = { name: 80, email: 120, business: 120, message: 2000 };
 export const MIN_SECONDS = 3;
 export const MAX_AGE_SECONDS = 24 * 60 * 60;
@@ -65,6 +72,7 @@ export function checkForm(body, now = Date.now()) {
     email: line(body.email, LIMITS.email),
     business: line(body.business, LIMITS.business),
     message: block(body.message, LIMITS.message),
+    topic: Object.hasOwn(TOPICS, body.topic) ? body.topic : '',
   };
   if (!form.name) return { ok: false, status: 400, error: 'Please add your name.' };
   if (!EMAIL.test(form.email)) return { ok: false, status: 400, error: 'Please check your email address.' };
@@ -76,12 +84,13 @@ export function checkForm(body, now = Date.now()) {
 /** The plain-text email Madden gets. Reply goes to the visitor (reply-to), never to anyone in the message itself. */
 export function mailFor(form, page = '', brand = 'ofidcrypt') {
   const giddys = brand === 'giddys';
+  const topic = TOPICS[form.topic];
   return {
     brand,
-    subject: `${giddys ? "Giddy's message" : 'More info request'}: ${form.business || form.name}`.slice(0, 140),
+    subject: `${giddys ? "Giddy's message" : topic?.subject || 'More info request'}: ${form.business || form.name}`.slice(0, 140),
     replyTo: form.email,
     text: [
-      giddys ? "Someone wrote to Giddy's from giddys.ca." : 'Someone asked for more information on the OFiDCrypt site.',
+      giddys ? "Someone wrote to Giddy's from giddys.ca." : topic?.lead || 'Someone asked for more information on the OFiDCrypt site.',
       '',
       `Name: ${form.name}`,
       `Email: ${form.email}`,
