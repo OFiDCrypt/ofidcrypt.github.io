@@ -89,7 +89,9 @@
    white "Giddy's" needs no backing, in the light theme too. */
 .gr-logo{display:block;width:min(46vw,170px);height:auto;margin:0 auto 6px;opacity:0;transition:opacity .5s ease}
 .gr-logo.gr-in{opacity:1}
-.gr-head b{display:block;color:${GOLD};font-size:21px;letter-spacing:.06em}
+/* Soft shadows so the heading and the card's name read over the stage picture's lamps and floor at any screen shape (Madden, Jan 2): em
+   units, so they grow and shrink with the text */
+.gr-head b{display:block;color:${GOLD};font-size:21px;letter-spacing:.06em;text-shadow:-.18em 0 .4em rgba(0,0,0,.7),.18em 0 .4em rgba(0,0,0,.7),0 .05em .12em rgba(0,0,0,.55)}
 .gr-head span{color:${MUTED};font-size:13px}
 .gr-card{position:relative;width:var(--gr-w);aspect-ratio:5/7;flex:none}
 /* The turning card: nothing in this 3D tree may have a filter, blend mode or opacity, which would flatten it and show the back through */
@@ -109,7 +111,7 @@
 .gr-beam{position:absolute;bottom:40%;width:9%;height:140vh;transform-origin:50% 100%;background:radial-gradient(ellipse 50% 100% at 50% 100%,var(--gr-c),color-mix(in srgb,var(--gr-c) 30%,transparent) 50%,transparent);opacity:0;pointer-events:none}
 .gr-rays{position:absolute;left:50%;top:50%;width:260%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);opacity:0;pointer-events:none;display:block}
 .gr-spark{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff6cf;box-shadow:0 0 8px 2px ${GOLD};opacity:0;pointer-events:none}
-.gr-name{margin-top:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:0}
+.gr-name{margin-top:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:0;text-shadow:0 .07em .14em rgba(0,0,0,.9),0 0 .55em rgba(0,0,0,.65),0 0 1.1em rgba(0,0,0,.4)}
 .gr-tiles{display:flex;gap:3px;margin-top:8px;padding:5px;border-radius:8px;background:#141033;box-shadow:inset 0 2px 5px rgba(0,0,0,.6);opacity:0}
 .gr-tiles span{transform:rotateY(180deg);width:22px;height:30px;border-radius:4px;display:grid;place-items:center;font:800 17px system-ui,sans-serif;color:${NAVY};background:linear-gradient(#fff3c4,${GOLD});backface-visibility:hidden}
 .gr-tiles span.gap{background:transparent}
