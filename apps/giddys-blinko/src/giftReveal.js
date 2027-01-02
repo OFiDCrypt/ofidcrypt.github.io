@@ -313,6 +313,17 @@
     return !!(ctx && ctx.state !== 'running' && ctx.state !== 'closed');
   }
 
+  /**
+   * Resolves once the card pictures are decoded (at most `ms`), then one frame. On a first play they are not in the phone's cache yet, and a
+   * timeline that starts at once draws them half loaded: choppy, in squares (Madden, Dec 26; "You can apply the two other reveal fixes", Jan 2).
+   */
+  function picturesReady(imgs, ms) {
+    const one = i => (typeof i.decode === 'function' ? i.decode() : new Promise(r => { if (i.complete) r(); else { i.addEventListener('load', r); i.addEventListener('error', r); } })).catch(() => {});
+    const all = Promise.all(imgs.filter(i => i && i.src).map(one));
+    const frame = () => new Promise(r => (globalThis.requestAnimationFrame || (f => setTimeout(f, 16)))(() => r()));
+    return Promise.race([all, new Promise(r => setTimeout(r, ms))]).then(frame);
+  }
+
   function show(o = {}) {
     const doc = globalThis.document;
     if (!doc || !doc.body) return Promise.resolve(null);   // no page: the caller falls back to the plain window
@@ -615,7 +626,10 @@
       if (typeof camera.animate !== 'function') settle(); else setTimeout(settle, E.ms + 360);
     }
 
-    // ---- start: at once when the phone already lets sound play (or there is none), else after one tap on "Open" ----
+    // ---- start: at once when the phone already lets sound play (or there is none), else after one tap on "Open"; either way only once the
+    //      card pictures are ready, so the first play is as smooth as the next (the dark stage, or the Open gate, shows while they load) ----
+    const ready = picturesReady([back, face, peelSet && peelSet.under], 1500);
+    const beginWhenReady = () => ready.then(begin);
     const gate = needsTap(sfx, o.settings) ? (() => {
       const g = el('div', 'gr-gate', stage);
       logoIn(g);
@@ -628,11 +642,11 @@
         if (e) { e.stopPropagation(); if (e.preventDefault) e.preventDefault(); }
         try { if (sfx) sfx.unlock(); } catch (err) { /* no sound */ }   // inside the tap: the phone lets the sound start now
         tilt.ask();   // inside the same tap: an iPhone only lets a page read its motion after the player taps
-        gate.g.remove(); begin();
+        gate.g.remove(); beginWhenReady();
       };
       gate.g.addEventListener('click', go, { once: true });
       setTimeout(() => { try { gate.b.focus({ preventScroll: true }); } catch (e) { /* no focus */ } }, 0);
-    } else begin();
+    } else beginWhenReady();
 
     // the game underneath is hidden by the stage: hold it while the reveal shows, so the phone draws one thing at a time
     try { if (o.hold && o.hold.pause) o.hold.pause(); } catch (e) { /* the game carries on */ }
