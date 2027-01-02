@@ -160,20 +160,10 @@
   }
 
   // Deleting the account (the privacy policy's "Deleting your account"): one step in the same setup card, with what goes, and a
-  // tick before the button works. First the points engine deletes the Giddy's points player tied to this account (a fresh account
-  // token proves it: POST /v1/auth/account/delete, Madden, Jan 2: "plug whatever hole you need to with the engine"); then the
-  // account service deletes the account (DELETE /v1/me), and its database closes a store at once and Commerce removes it 30 days
-  // later (migrations/005_signup.sql). If the engine can't be reached nothing is deleted, so no points are left without an owner.
-  function deletePoints() {
-    var base = String((root.GIDDYS_SERVERS && root.GIDDYS_SERVERS.points) || '').replace(/\/+$/, '');
-    if (!base) return Promise.resolve();
-    return A.engineToken().then(function (token) {
-      return root.fetch(base + '/v1/auth/account/delete', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-App': 'giddys-shop', 'X-Client': 'web' }, body: JSON.stringify({ token: token }) });
-    }).then(function (r) {
-      if (r.ok || r.status === 404) return;   // deleted, no player, or the engine has no account sign-in: nothing left behind
-      throw {};
-    }).catch(function () { throw { message: 'Your Giddy\u2019s points couldn\u2019t be reached, so nothing was deleted. Try again in a moment.' }; });
-  }
+  // tick before the button works. The account service does the rest (DELETE /v1/me, its src/deleteAccount.js; Madden, Jan 2:
+  // "fix both risks"): it keeps the account while a Concierge request is under way and says so, deletes the Giddy's points
+  // player itself, and deletes nothing if the points can't be reached; its database closes a store at once and Commerce removes
+  // it 30 days later (migrations/005_signup.sql). Its message is shown as it comes.
   function deleteSteps() {
     return [
       { name: 'Delete', ey: 'Delete account', h: 'Delete your OFiD account?', p: 'This can\u2019t be undone.', last: 'Delete my account',
@@ -186,10 +176,8 @@
         },
         next: function () {
           if (!v('sure', []).length) throw { field: 'sure', message: 'Tick the box to delete your account.' };
-          return deletePoints().then(function () {
-            return A.accounts('DELETE', '/v1/me').then(function () { delete V.sure; if (engine() && engine().signOut) engine().signOut(); return A.signOut(); }, function (e) {
-              throw { message: (e && e.message) || 'Your account wasn\u2019t deleted. Try again in a moment.' };
-            });
+          return A.accounts('DELETE', '/v1/me').then(function () { delete V.sure; if (engine() && engine().signOut) engine().signOut(); return A.signOut(); }, function (e) {
+            throw { message: (e && e.message) || 'Your account wasn\u2019t deleted. Try again in a moment.' };
           }).then(function () { return true; });
         } },
     ];
