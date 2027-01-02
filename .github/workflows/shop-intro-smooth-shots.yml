@@ -9,7 +9,41 @@ on:
 permissions:
   contents: write
 jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Build the site and the app's pages
+        run: |
+          npm ci --no-audit --no-fund && npm run build
+          SHOP_SITE_DIST="$GITHUB_WORKSPACE/dist" SHOP_WWW_OUT=/tmp/www SHOP_NO_CAP_RUNTIME=1 node apps/giddys-shop/mobile/build-www.js --platform android
+      - name: Install Playwright and Google Chrome
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chrome
+      - name: Measure the opening and the shop's start
+        run: |
+          (cd /tmp/www && python3 -m http.server 8138 >/tmp/serve-app.log 2>&1 &)
+          (cd dist && python3 -m http.server 8139 >/tmp/serve-site.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/m; H=apps/giddys-shop/mobile/tests/shots/intro-web.js
+          for i in 1 2 3; do curl -s -o /dev/null -w "api test-shop %{time_total}s %{http_code}\n" https://api.giddys.ca/api/test-shop; done | tee -a /tmp/m/result.txt
+          for n in 1 2 3; do NODE_PATH=/tmp/node_modules node $H app$n http://localhost:8138/shop.html; done | tee -a /tmp/m/result.txt
+          for n in 1 2; do NODE_PATH=/tmp/node_modules node $H app-kept$n http://localhost:8138/shop.html hidden-video-kept; done | tee -a /tmp/m/result.txt
+          for n in 1 2; do NODE_PATH=/tmp/node_modules node $H live-web$n https://shop.giddys.ca/; done | tee -a /tmp/m/result.txt
+          for n in 1 2; do NODE_PATH=/tmp/node_modules node $H branch-web$n http://localhost:8139/shop.html; done | tee -a /tmp/m/result.txt
+      - name: Push the results
+        if: always()
+        run: |
+          B="shop-intro-smooth-shots-${GITHUB_SHA::7}-web"
+          mkdir -p /tmp/m && cd /tmp/m
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Web results for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
   android:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
