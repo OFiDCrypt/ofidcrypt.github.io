@@ -68,8 +68,8 @@
 }
 .more-btn:hover,
 .tap-load-btn:hover { text-decoration: underline; }
-/* "Show the posts from X" (pages.js): the button and its one line about X's cookies, under a group of posts */
-.tap-load { margin-top: 10px; }
+/* "Show the post from X" (pages.js): the button and its one line about X's cookies, under the quote in a post's card */
+.tap-load { justify-self: start; margin: 4px 0 0; }
 
 /* Small outline icons beside headings: <span class="ico ico-NAME" aria-hidden="true"></span>. Drawn as masks, so they take the text colour. */
 .ico { display: inline-block; width: 1em; height: 1em; flex: none; margin-right: 0.4em; vertical-align: -0.12em; background: currentColor; color: var(--brand-strong); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
