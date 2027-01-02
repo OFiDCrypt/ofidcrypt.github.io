@@ -40,7 +40,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash .github/shots/blinko-arrows/run.sh /tmp/before.apk /tmp/shots before && bash .github/shots/blinko-arrows/run.sh /tmp/after.apk /tmp/shots after
+          script: bash .github/shots/blinko-arrows/run.sh /tmp/after.apk /tmp/shots after && bash .github/shots/blinko-arrows/run.sh /tmp/before.apk /tmp/shots before
       - name: Push the pictures
         if: always()
         run: |

@@ -18,6 +18,6 @@ const [port, what] = process.argv.slice(2);
         return JSON.stringify({ build: globalThis.GBlinko.BUILD, platform: (globalThis.BlinkoNative || {}).platform, updatesOn: b.updatesOn, updateAction: b.updateAction,
           storePage: b.storePage, arrowsVisible: c.arrows.visible, hitVisible: c.hit.visible, hitInteractive: !!(c.hit.input && c.hit.input.enabled), version: c.ver.text }); }`;
   const r = await send('Runtime.callFunctionOn', { objectId: games.result.objects.objectId, functionDeclaration: fn, returnByValue: true });
-  console.log(what, r.result && r.result.result ? r.result.result.value : JSON.stringify(r));
+  console.log(what, r.result && r.result.result && r.result.result.value !== undefined ? r.result.result.value : JSON.stringify(r.result || r).slice(0, 400));
   ws.close(); process.exit(0);
 })().catch(e => { console.log('cdp error', e.message); process.exit(0); });
