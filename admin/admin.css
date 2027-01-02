@@ -242,6 +242,8 @@
 /* The same amber box as a page's notice (admin.ofidcrypt.com/plans): even space above and below, and its own links kept readable */
 .admin-mode.is-note { display: block; margin: 16px 0; line-height: 1.5; }
 .admin-mode.is-note a { color: var(--ink); text-decoration: underline; }
+/* A text box of a few lines that the corner handle makes taller (the plans' What it gives) */
+.admin-input.admin-input-grow { min-height: 64px; resize: vertical; font: inherit; line-height: 1.45; }
 /* A switch under a field keeps a gap from it (the Plus and Pro Coming soon switch under "What it gives") */
 .admin-field + .admin-toggle { margin-top: 16px; }
 .admin-tag-demo { color: var(--admin-demo); border-color: var(--admin-demo); }

@@ -21,7 +21,7 @@
         <label class="admin-field"><span class="admin-label">Price a month (CAD)</span><input class="admin-input" data-k="monthlyCad" inputmode="decimal" value="${esc(String(p.monthlyCad))}"></label>
         <label class="admin-field"><span class="admin-label">Card fee on sales (%)</span><input class="admin-input" data-k="cardFeePercent" inputmode="decimal" value="${esc(String(p.cardFeePercent))}"></label>
       </div>
-      <label class="admin-field"><span class="admin-label">What it gives, as the sign-up shows it (up to ${limits.note} characters)</span><input class="admin-input" data-k="note" maxlength="${limits.note}" value="${esc(p.note)}"></label>
+      <label class="admin-field"><span class="admin-label">What it gives, as the sign-up shows it (up to ${limits.note} characters)</span><textarea class="admin-input admin-input-grow" data-k="note" rows="2" maxlength="${limits.note}">${esc(p.note)}</textarea></label>
       ${p.id === 'starter'
         ? '<p class="admin-mode is-demo is-note">Starter stays open, so a new store always has a plan to pick.</p>'
         : `<label class="admin-toggle"><input type="checkbox" data-k="soon"${p.soon ? ' checked' : ''}><span class="admin-switch"></span><span data-soon-label>${p.soon ? 'Coming soon: can\u2019t be picked, price for testers only' : 'Open: anyone can pick it and see its price'}</span></label>`}
