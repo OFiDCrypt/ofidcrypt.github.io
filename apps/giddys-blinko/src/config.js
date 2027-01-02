@@ -358,21 +358,20 @@
       // book page of its own, face up and "Coming soon" while the admin panel's switch for the series (GET /v1/series, engineSeries) says
       // preview, like any card not found yet once live, gone when hidden. `live` is only the fallback before the engine answers; `enabled: false`
       // hides the series. view/emotePage.js draws them. Art: assets/cards/<folder>/ and assets/cards/small/<folder>/ (from the approved HD cards,
-      // /mnt/project-files/pixel-giddy-preview; engine ids as the points engine's pixel-s1 / geezers-s1 cards, Jan 2 2027). edition: a card's printed edition, shown in place of its rarity (Captain Trench's green foil).
+      // /mnt/project-files/pixel-giddy-preview; ids and numbers as the card spec and the points engine's pixel-s1 / geezers-s1 cards, Jan 2 2027). edition: a card's printed edition, shown in place of its rarity (Captain Trench's green foil).
       series: [
         { id: 'pixel-giddy', enabled: true, engineSeries: ['pixel-s1'], live: false, previewPages: 1, perPage: 6,
           collection: { id: 'pixel-giddy', name: 'Pixel Giddy' }, series: 'S1',
           kinds: [
-            { id: 'pixel-0001', num: 1, name: 'Trooper Giddy', slot: 'cardPixel0001', rarity: 'uncommon' },
-            { id: 'pixel-0002', num: 2, name: 'Captain Trench Giddy', slot: 'cardPixel0002', rarity: 'epic', edition: 'Limited Edition Holo', editionColor: '#5fd068' },
-            { id: 'pixel-0003', num: 3, name: 'Cozy Giddy', slot: 'cardPixel0003', rarity: 'common' },
+            { id: 'pixel-0005', num: 5, name: 'Trooper Giddy', slot: 'cardPixel0005', rarity: 'uncommon' },
+            { id: 'pixel-0007', num: 7, name: 'Captain Trench Giddy', slot: 'cardPixel0007', rarity: 'epic', edition: 'Limited Edition Holo', editionColor: '#5fd068' },
           ] },
         { id: 'giddy-geezers', enabled: true, engineSeries: ['geezers-s1'], live: false, previewPages: 1, perPage: 6,
           collection: { id: 'giddy-geezers', name: 'Giddy Geezers' }, series: 'S1',
           kinds: [
-            { id: 'geezer-0001', num: 1, name: 'Groovy Geezer', slot: 'cardGeezer0001', rarity: 'uncommon' },
+            { id: 'geezer-0003', num: 3, name: 'Groovy Geezer', slot: 'cardGeezer0003', rarity: 'uncommon' },
             { id: 'geezer-0002', num: 2, name: 'Grand Geezer', slot: 'cardGeezer0002', rarity: 'epic' },
-            { id: 'geezer-0003', num: 3, name: 'Rockstar Geezer', slot: 'cardGeezer0003', rarity: 'legendary' },
+            { id: 'geezer-0004', num: 4, name: 'Rockstar Geezer', slot: 'cardGeezer0004', rarity: 'legendary' },
           ] },
       ],
       // Boost cards (Tokin, Dec 27: "And the boost cards"): the five final power-up cards on a looks-only page of their own, "Coming soon".
@@ -600,12 +599,11 @@
     // the hundred Bouncy emote cards (cardEmote0001 ... cardEmote0100) and the five boost cards
     ...Object.fromEntries(Array.from({ length: 100 }, (_, i) => { const n = String(i + 1).padStart(4, '0'); return [`cardEmote${n}`, `assets/cards/emotes/em-${n}.webp`]; })),
     // the Pixel Giddy and Giddy Geezers cards (CONFIG.card.series)
-    cardPixel0001: 'assets/cards/pixel-giddy/pixel-0001.webp',
-    cardPixel0002: 'assets/cards/pixel-giddy/pixel-0002.webp',
-    cardPixel0003: 'assets/cards/pixel-giddy/pixel-0003.webp',
-    cardGeezer0001: 'assets/cards/geezers/geezer-0001.webp',
+    cardPixel0005: 'assets/cards/pixel-giddy/pixel-0005.webp',
+    cardPixel0007: 'assets/cards/pixel-giddy/pixel-0007.webp',
     cardGeezer0002: 'assets/cards/geezers/geezer-0002.webp',
     cardGeezer0003: 'assets/cards/geezers/geezer-0003.webp',
+    cardGeezer0004: 'assets/cards/geezers/geezer-0004.webp',
     cardBoostHotStreak: 'assets/cards/boosts/hot-streak.webp',
     cardBoostMagnetHands: 'assets/cards/boosts/magnet-hands.webp',
     cardBoostSpikeShield: 'assets/cards/boosts/spike-shield.webp',
