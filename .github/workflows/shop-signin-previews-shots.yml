@@ -1,0 +1,40 @@
+# Pictures only (branch shop-signin-previews-shots, never merge): Shop app 1.0.57's side panel sign-in, as it is and with
+# shop-app-signin-wording's change applied (all three "Use a code from another app" labels read "Link with a code from another
+# app", plus the branch's button wrap rule). Dark, 360 and 412 px. Pushes to shop-signin-previews-shots-pics; publishes nothing.
+name: Shop sign-in previews
+on:
+  push:
+    branches: [shop-signin-previews-shots]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Before (1.0.57 as it is) and after (the wording change applied to it)
+        run: |
+          cp liquidity/side-panel/account-panel.js /tmp/account-panel-1057.js
+          cp liquidity/side-panel/side-panel.css /tmp/side-panel-1057.css
+          sed -i 's/Use a code from another app/Link with a code from another app/g' liquidity/side-panel/account-panel.js
+          sed -i '/^\.gp-btn { width: 100%/a .btn.gp-btn { padding-block: 10px; line-height: 1.2; text-wrap: balance; }' liquidity/side-panel/side-panel.css
+          grep -c 'Link with a code from another app' liquidity/side-panel/account-panel.js
+          (python3 -m http.server 8139 >/tmp/serve.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node apps/giddys-shop/mobile/tests/shots/signin-previews.js http://localhost:8139 /tmp/account-panel-1057.js /tmp/side-panel-1057.css /tmp/shots | tee /tmp/r.txt
+      - name: Push the pictures
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b shop-signin-previews-shots-pics && cp /tmp/r.txt result.txt
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shop-signin-previews-shots-pics
