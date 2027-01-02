@@ -306,4 +306,7 @@ test('the stage picture (Madden, Jan 2): the card stands on its floor where the 
   assert.match(fs.readFileSync(path.join(root, 'src/plinkoBonus.js'), 'utf8'), /stage: \(GB\.CONFIG\.gifts \|\| \{\}\)\.stage \|\| null/);
   const css = fs.readFileSync(path.join(root, 'src/giftRevealStage.js'), 'utf8');
   assert.doesNotMatch(css, /mix-blend-mode|filter:|mask:|will-change/, 'no heavy CSS effects');
+  // its own class names only: a shared one (the lamp glow once was .gr-lens, the card's zoom layer) restyles the card and hides it
+  const own = new Set([...rev.matchAll(/\.(gr-[a-z-]+)\{/g)].map(m => m[1]));
+  [...css.matchAll(/\.(gr-[a-z-]+)\{/g)].forEach(m => assert.ok(!own.has(m[1]), `.${m[1]} is the reveal's own class`));
 });

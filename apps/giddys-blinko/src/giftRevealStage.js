@@ -5,7 +5,7 @@
  *
  *   the picture, scaled and placed so the card stands on its floor where the two beams meet (PICTURE below);
  *   a dark veil over it, which lifts as the lights come on and flicker;
- *   a small glow on each lamp's lens, which the reveal's timeline switches on with its stutter (left, then right).
+ *   a small glow (.gr-glint) on each lamp's lens, which the reveal's timeline switches on with its stutter (left, then right).
  *
  * Plain page elements, no filters, blends or masks (the Dec 29 rule in giftRevealLights.js): the picture is one decoded image that the phone
  * only moves and stretches with the camera.
@@ -27,7 +27,7 @@
 .gr-bd img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gr-bd .veil{position:absolute;inset:0;background:#05030c;opacity:.92}
 .gr-bd .fade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(5,3,12,0) 86%,#05030c 100%),linear-gradient(to right,#05030c 0,rgba(5,3,12,0) 8%,rgba(5,3,12,0) 92%,#05030c 100%)}
-.gr-lens{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,252,236,.95) 0,rgba(255,236,190,.55) 30%,rgba(255,226,160,0) 70%);opacity:0}
+.gr-glint{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,252,236,.95) 0,rgba(255,236,190,.55) 30%,rgba(255,226,160,0) 70%);opacity:0}
 `;
 
   /** The picture's place on the unscaled screen (px), from the card's place: the card on the floor between the beams. */
@@ -45,7 +45,7 @@
     const img = el('img', null, root); img.alt = ''; img.decoding = 'async'; img.src = src;
     el('div', 'fade', root);
     const veil = el('div', 'veil', root);
-    const lenses = PICTURE.lenses.map(() => el('div', 'gr-lens', root));
+    const lenses = PICTURE.lenses.map(() => el('div', 'gr-glint', root));
     return { root, img, veil, lenses };
   }
 
