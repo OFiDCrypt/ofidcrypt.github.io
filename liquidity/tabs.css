@@ -20,7 +20,7 @@
 .tabs a.logo { flex: 0 0 58px; }
 .tabs a.logo img { position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%; }
 body:has(> .tabs) { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
-/* The blog and docs bar (learn/src/appbar.mjs; Madden, Jan 1, 2027, team 2 on his "You can take it this time"): Home on the left,
+/* The blog and docs bar (learn/src/appbar.mjs; Tokin, Jan 1, 2027, team 2 on his "You can take it this time"): Home on the left,
    Blog and Docs with a word under the icon, then a divider and the two brand logos as a switcher for which brand's blog or docs
    you're in. Only pages whose bar has .tabs-labelled get this; the wallet, shop and wheel bars stay as they are. */
 .tabs-labelled a { flex-direction: column; gap: 2px; height: 52px; }
@@ -38,7 +38,7 @@ body:has(> .tabs-labelled) { padding-bottom: calc(68px + env(safe-area-inset-bot
    --tabs-h to the nav's height. Open and close use the same timing and distance. */
 .tabs-shade { position: fixed; inset: 0; z-index: 16; background: rgba(0, 0, 0, 0.45); opacity: 0; visibility: hidden; transition: opacity .34s ease, visibility 0s linear .34s; }
 .tabs-shade.open { opacity: 1; visibility: visible; transition: opacity .34s ease, visibility 0s; }
-/* The one drawer shape every slide-up drawer shares, Ask Giddy's and the wallet's sheets (Madden, Dec 27: "the same style as
+/* The one drawer shape every slide-up drawer shares, Ask Giddy's and the wallet's sheets (Tokin, Dec 27: "the same style as
    the kitty chat one in terms of its width and its top radius corners and its pull tab"). Each drawer keeps its own background. */
 :root {
   --drawer-w: calc(min(100%, 560px) - 36px); --drawer-radius: 18px 18px 0 0; --drawer-edge: 2px solid var(--line);
@@ -49,7 +49,7 @@ body:has(> .tabs-labelled) { padding-bottom: calc(68px + env(safe-area-inset-bot
 .tabs-drawer { position: fixed; left: 50%; bottom: var(--tabs-h, 0px); z-index: 17; width: var(--drawer-w); padding: 22px 18px 14px; background: var(--bar); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: var(--drawer-edge); border-bottom: 0; border-radius: var(--drawer-radius); transform: translate(-50%, calc(100% + var(--tabs-h, 0px) + var(--lift, 0px) + 4px)); visibility: hidden; outline: 0; transition: transform var(--drawer-ms) var(--drawer-out), visibility 0s linear var(--drawer-ms); }
 .tabs-drawer.open { transform: translate(-50%, 0); visibility: visible; transition: transform var(--drawer-ms) var(--drawer-in), visibility 0s; }
 /* Closed, a drawer rests below the bottom of the screen, not just behind the lower nav: the drawers are see-through, so
-   one that stopped behind the nav and then vanished made the page behind it pop into view (Madden, Dec 27, 2026). It goes
+   one that stopped behind the nav and then vanished made the page behind it pop into view (Tokin, Dec 27, 2026). It goes
    out the way it came in, gathering speed as it leaves: the close is the open's curve run backwards, with the same timing,
    so the two mirror each other. --lift is the keyboard's
    lift on Ask Giddy (site-panel.css). */

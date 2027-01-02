@@ -2,7 +2,7 @@
    leaderboard.html (site-board.js and the points panel keep them under lq:giddys-shop:account), so signing in on one page
    signs in on the other. Sign-in goes only through liquidity/account/sign-in.js (the account service, team 2's main sign-in):
    email code, then the 60-second token for the engine's POST /v1/auth/account.
-   THE ONE ACCOUNT (Madden, Jan 2, 2027: the Shop's sign-in moves onto the shared account; the points engine stays a plug-in).
+   THE ONE ACCOUNT (Tokin, Jan 2, 2027: the Shop's sign-in moves onto the shared account; the points engine stays a plug-in).
    Where the page has the shared account session (liquidity/account/session.js, loaded by liquidity/core.js), the sign-in is
    kept there, so the Shop, Concierge and Commerce share it, and the engine's key is got from it when the engine answers.
    With the engine off or unreachable, the person is still signed in; points join the next time the engine answers. Without
@@ -16,7 +16,7 @@
      LiquiditySiteSession.card(box, { lead, onDone })  the email-code sign-in card (the points panel's own classes, no new look)
      LiquiditySiteSession.signOut()
 
-   THE ONE SIGNED-IN CHECK (Madden, Dec 30: "All app pages should detect signed in account regardless for station side menu and
+   THE ONE SIGNED-IN CHECK (Tokin, Dec 30: "All app pages should detect signed in account regardless for station side menu and
    page operations if added later"). Every website page answers "is this browser signed in?" here and nowhere else: the
    Leaderboard (site-board.js), the wallet, the wheel, the bell and the daily offer (core.js loaders), the blog suggestions.
    Signed in = this browser keeps the engine's key AND either signed in with an email here (FLAG) or the account the key opens
@@ -25,7 +25,7 @@
    of this file's world. liquidity/core.js loads this file on every page of our page domains.
 
    ACROSS OUR SITES. A browser keeps a separate sign-in for each site address (giddys.ca, www.ofidcrypt.com, shop.giddys.ca,
-   wallet.giddys.ca ...), so signing in on one never reached the others (Madden, Dec 30: signed in on the Leaderboard, the
+   wallet.giddys.ca ...), so signing in on one never reached the others (Tokin, Dec 30: signed in on the Leaderboard, the
    ofidcrypt.com wallet still said Sign in). Now a tap on a link to another of our sites, while signed in, asks the points
    engine for a one-time sign-in code (POST /v1/link/code; it signs in, never merges, used once, expires in minutes) and opens
    the link with #signin=CODE, the same address form Giddy's Blinko already takes. The page there takes the code out of the

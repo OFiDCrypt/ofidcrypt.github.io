@@ -42,7 +42,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
     matchMedia("(min-width: 900px)").addEventListener("change", (m) => { if (m.matches) setMenu(false); });
 
-    // Any touch, click or scroll outside the open menu closes it, empty space included (Madden, Dec 25). That first tap only
+    // Any touch, click or scroll outside the open menu closes it, empty space included (Tokin, Dec 25). That first tap only
     // closes the menu: it doesn't also follow a link or press a button under the finger. The menu button keeps its own toggle.
     let eat = 0;
     const outside = (t) => !sheet.contains(t) && !btn.contains(t);
@@ -60,7 +60,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
     // Swipe the menu up to close it. It follows the finger and fades as it goes; let go past a quarter of its height, or with a
     // quick flick, and it carries on up behind the header and closes; otherwise it settles back down.
     // A menu taller than the screen scrolls instead (a long docs or blog list): the swipe is off there, and the finger scrolls
-    // it, because a scroll read as a swipe faded the menu until the page showed through it (Madden, Jan 1, 2027, iPhone).
+    // it, because a scroll read as a swipe faded the menu until the page showed through it (Tokin, Jan 1, 2027, iPhone).
     const scrolls = () => sheet.scrollHeight > sheet.clientHeight + 1;
     const fit = () => sheet.classList.toggle("can-scroll", scrolls());
     if (window.ResizeObserver) new ResizeObserver(fit).observe(sheet);
@@ -123,7 +123,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
 
   // ---------- 3. Finger hold while the page is locked ----------
   // While the page lock is on (section 1), overflow: hidden alone doesn't stop an iPhone: Safari still scrolls the page
-  // under a finger, its bars grow and shrink, and fixed panels such as the chat drawer jump and flicker (Madden, Dec 25).
+  // under a finger, its bars grow and shrink, and fixed panels such as the chat drawer jump and flicker (Tokin, Dec 25).
   // So while the class is on, a finger or wheel only scrolls something inside the page that can itself scroll (the chat's
   // messages, a sheet's body, a photo strip); everything else is held still. The page keeps its place, nothing is moved
   // or re-laid out. core.css adds the html side (overflow, overscroll).
@@ -145,7 +145,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
     const hold = (e) => {
       if (!locked() || !e.cancelable) return;
       // A slider (the swap sheet's amount slider) drags with its own sideways moves: holding them stopped the drag, so the thumb
-      // only jumped to a tap (Madden, Dec 29: "doesn't grab and slide smoothly"). It moves no page, so it is left alone.
+      // only jumped to a tap (Tokin, Dec 29: "doesn't grab and slide smoothly"). It moves no page, so it is left alone.
       if (e.target instanceof Element && e.target.closest('input[type="range"], [data-own-drag]')) return;
       let dx, dy;
       if (e.type === "wheel") { dx = -e.deltaX; dy = -e.deltaY; } // same sign as a finger: positive = content moves down
@@ -213,20 +213,20 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
     // A host can point it at its own board page with <meta name="liquidity-board" content="..."> (the Giddy's Shop app: its Points tab)
     const BOARD = document.querySelector('meta[name="liquidity-board"]')?.content || "https://giddys.ca/leaderboard.html";
     const onBoard = /\/leaderboard(\.html)?$/.test(location.pathname) || new URL(BOARD, location.href).pathname === location.pathname;
-    // A host with no menu (<meta name="liquidity-header" content="account">, the Giddy's Shop app, Madden Dec 27): the header's
+    // A host with no menu (<meta name="liquidity-header" content="account">, the Giddy's Shop app, Tokin Dec 27): the header's
     // account button takes the menu button's place at every width, with "Sign in" or the name beside the picture (core.css)
     if (document.querySelector('meta[name="liquidity-header"][content="account"]')) document.documentElement.dataset.header = "account";
     // A site with its own sign-in and no account spot opts out with data-account="off" on <html> (the admin site: admin/admin-nav.js
     // sets it, Jan 2, 2027). Nothing is drawn then, in the header, the menu or the Leaderboard links; LiquidityAccount still answers.
     const off = document.documentElement.dataset.account === "off";
-    // A page with the side panel (<meta name="liquidity-side-panel" content="on">, the Giddy's Shop app first, Madden Dec 27): the
+    // A page with the side panel (<meta name="liquidity-side-panel" content="on">, the Giddy's Shop app first, Tokin Dec 27): the
     // picture is the panel's opener. It sits first in the header, before the brand, at every width, and a tap opens the panel
     // (liquidity/side-panel/giddys-panel.js catches the tap; its link still points at the Leaderboard if that file doesn't load).
     // The menu button and its sheet aren't shown there (core.css).
     const sidePanel = !!document.querySelector('meta[name="liquidity-side-panel"][content="on"]');
     if (sidePanel) document.documentElement.dataset.sidePanel = "on";
     const signInHref = onBoard ? "#points" : BOARD + "#points";   // signed in or out, the picture opens the Leaderboard
-    // The way in to the one account (Madden, Jan 2, 2027: "a Sign in or Open a store link in the OFiDCrypt and Giddy's
+    // The way in to the one account (Tokin, Jan 2, 2027: "a Sign in or Open a store link in the OFiDCrypt and Giddy's
     // headers, so people can find the sign-up"). The sign-up page (pages/signup.html on www.ofidcrypt.com) is the account
     // page: sign in with an emailed code, the checkout profile, a store and Concierge, all on the one account.
     //   OFiDCrypt pages: the picture / "Sign in" opens the sign-up page (signed in: "Your account"), and "Open a store" is
@@ -312,7 +312,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
       document.querySelectorAll(".menu-btn").forEach((btn) => {
         btn.querySelector(".account-badge")?.remove();
         if (!current) return;
-        // A green signed-in dot (core.css .account-badge; Madden, Dec 30), no longer the purple initial
+        // A green signed-in dot (core.css .account-badge; Tokin, Dec 30), no longer the purple initial
         const badge = document.createElement("i");
         badge.className = "account-badge";
         badge.setAttribute("aria-hidden", "true");
@@ -375,7 +375,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
   }
 }
 
-// ---------- 6. Signed in? One answer for every page (Madden, Dec 30) ----------
+// ---------- 6. Signed in? One answer for every page (Tokin, Dec 30) ----------
 // "All app pages should detect signed in account regardless for station side menu and page operations if added later."
 // Every page loads the one website session (liquidity/points/site-session.js, after assets/js/site/servers.js), which answers
 // "signed in?" the same way everywhere and carries the sign-in across our sites on our own links (#signin=, see that file).
@@ -386,7 +386,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
 {
   const SESSION = "/liquidity/points/site-session.js?v=2027-01-02a";
   const SERVERS = "/assets/js/site/servers.js";
-  // The shared account (Madden, Jan 2, 2027): the account service's sign-in, then its kept session, before the points session
+  // The shared account (Tokin, Jan 2, 2027): the account service's sign-in, then its kept session, before the points session
   const SIGN_IN = "/liquidity/account/sign-in.js?v=2027-01-02a";
   const ACCOUNT = "/liquidity/account/session.js?v=2027-01-02a";
   const CODE = "/liquidity/account/code-boxes.js?v=2027-01-02a";   // the six code boxes the sign-in cards use
@@ -412,7 +412,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
   });
 }
 
-// The Daily Wheel slide-out (liquidity/wheel/daily-site.js), back beside the bell (Madden, Dec 31: "The 24 hour notification for
+// The Daily Wheel slide-out (liquidity/wheel/daily-site.js), back beside the bell (Tokin, Dec 31: "The 24 hour notification for
 // daily wheel should slide out automatically with a checkbox for do not remind me"). Off Dec 30 to Dec 31 in favour of the bell alone.
 // For a browser signed in with an email, on every page but giddys.ca/wheel (the wheel is already on screen there). It opens at
 // most once per wheel day, only at a safe moment, and never when the account ticked "Don't remind me" (liquidity/wheel/daily-remind.js);
@@ -427,7 +427,7 @@ window.LiquidityWhenSignedIn(() => {
   }
 });
 
-// The bell (liquidity/notify/site-bell.js; Madden, Dec 30: "Bell on the website"): for a browser signed in with an email, on every
+// The bell (liquidity/notify/site-bell.js; Tokin, Dec 30: "Bell on the website"): for a browser signed in with an email, on every
 // page. A guest's page loads nothing more. Signed in: section 6 (the one check, Dec 30).
 window.LiquidityWhenSignedIn(() => {
   if (!document.querySelector('script[src*="liquidity/notify/site-bell.js"]')) {

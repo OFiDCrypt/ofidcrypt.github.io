@@ -42,12 +42,12 @@
   background: none; color: var(--ink); cursor: pointer; }
 
 /* The cabin calculator's step bar (Trip Sheet .kcc-steps): the open step is a wide slanted plate with its number and name; the
-   others are slanted plates of the same height with just the number (Madden, Jan 2: every step the same slanted shape), all with
+   others are slanted plates of the same height with just the number (Tokin, Jan 2: every step the same slanted shape), all with
    the shared lean and corner (lean.css), done ones
    in the brand colour with a tick; a drawn chevron sits between each pair with room on both sides */
 .steps { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 14px 14px 4px; }
 .st { flex: none; height: 40px; min-width: 40px; display: flex; align-items: center; justify-content: center; padding: 0 8px;
-  font-weight: 800; font-size: 15px; white-space: nowrap; border: 2px solid var(--lean-line); color: var(--mut); border-radius: var(--lean-radius);   /* the fields' and buttons' quiet line (Madden, Jan 2) */
+  font-weight: 800; font-size: 15px; white-space: nowrap; border: 2px solid var(--lean-line); color: var(--mut); border-radius: var(--lean-radius);   /* the fields' and buttons' quiet line (Tokin, Jan 2) */
   transform: skewX(var(--lean-angle)); transition: min-width .38s cubic-bezier(.32, .72, 0, 1), background .3s, color .2s, border-color .2s; }
 .st span { display: inline-block; transform: skewX(var(--lean-unangle)); }
 .st.on { min-width: 112px; padding: 0 14px; background: var(--acc); border-color: var(--acc); color: var(--accInk); }
@@ -104,12 +104,12 @@
 .setup-tag { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 2px 7px; border-radius: var(--radius-tag);
   border: 1px solid var(--accent); color: var(--ink); margin-left: 6px; vertical-align: 2px; }
 
-/* Coming soon: a part that isn't open yet says so, and can't be picked (Madden, Jan 2: "clarity on coming soon") */
+/* Coming soon: a part that isn't open yet says so, and can't be picked (Tokin, Jan 2: "clarity on coming soon") */
 .setup-soon { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: var(--radius-tag, 6px); border: 1px solid var(--soon); color: var(--soon);
   font: 800 10px/1.4 var(--font); letter-spacing: .1em; text-transform: uppercase; vertical-align: 2px; white-space: nowrap; }
 .setup-plan.is-soon { cursor: default; opacity: .7; }
 
-/* ---- 3. Leaning containers (Madden, Jan 2: "make the containers slanted too using that step style", "Keep the right side
+/* ---- 3. Leaning containers (Tokin, Jan 2: "make the containers slanted too using that step style", "Keep the right side
    upright"): .lean with .lean-left (liquidity/lean.css) leans the left edge only; the wallet's .lean
    (liquidity/lean.css) draws the leaning outline, so a box that leans drops its own border and fill, and its insides step in
    to clear the lean, as the wallet's tiles do ---- */
@@ -133,7 +133,7 @@
 .setup-pay .lean-btn { height: 40px; padding: 0 16px; }
 .setup-sign .lean-btn { width: 100%; }
 
-/* ---- 4. Peel tab on the Get started cards (Madden, Jan 2: "a purple pull tab lower right corner and add a peel animation if
+/* ---- 4. Peel tab on the Get started cards (Tokin, Jan 2: "a purple pull tab lower right corner and add a peel animation if
    selected like the card peel animation, pull peel leave right and transition next screen"). The card's lower right corner is
    folded back: --s is the fold's size. The card loses that corner (clip), and the tab shows the card's back, folded over along
    the same line, so the corner reads as lifted. Tapping a card pulls the fold up, then the card leaves to the left

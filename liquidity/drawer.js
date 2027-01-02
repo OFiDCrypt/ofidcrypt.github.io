@@ -1,7 +1,7 @@
 /* Liquidity drawer: the one see-through drawer that slides up out of the lower nav, used by every panel that needs one
    (Ask Giddy, liquidity/chat/site-panel.js; the app's token drawer, liquidity/wallet/token-drawer.js). Its look and its
    slide are .tabs-drawer and .tabs-shade in liquidity/tabs.css: it opens up out of the nav and closes out through the
-   bottom of the screen (Madden, Dec 27, 2026).
+   bottom of the screen (Tokin, Dec 27, 2026).
 
    What every drawer gets from here, so each panel only draws its own inside:
      - the shade behind it, and the page held still while it is open (the site's one page lock, liquidity/core.js)

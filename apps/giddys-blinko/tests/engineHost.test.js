@@ -473,7 +473,7 @@ test('leaderboard switch: asks for a name, sends onLeaderboards with it, reads i
   assert.deepEqual(E.calls.filter(c => c.route === 'PATCH /v1/me').pop().body, { onLeaderboards: true, name: 'Pat P' });
   assert.equal(game.profile.onLeaderboards, true); assert.equal(game.profile.name, 'Pat P');
   const renames = E.calls.filter(c => c.route === 'PATCH /v1/me').length;
-  host.options.onAction('change-name', {}); await settle();   // Madden, Jan 2: the name is changed on the OFiD account page, not typed in the game
+  host.options.onAction('change-name', {}); await settle();   // Tokin, Jan 2: the name is changed on the OFiD account page, not typed in the game
   assert.equal(ui.shown.pop().ok, 'OPEN MY ACCOUNT');
   assert.equal(E.calls.filter(c => c.route === 'PATCH /v1/me').length, renames, 'nothing sent');
   host.options.onAction('leaderboards-toggle', {}); await settle();
@@ -884,7 +884,7 @@ test('LINK A WALLET follows the engine\'s NFT card switch: shown where /v1/me ca
   assert.equal(game.profile.cards['golden-giddy'], undefined, 'and no wallet card in the count');
 });
 
-test('a wallet card counts the real one (1.0) and test copies (Testnet) apart, and both show: one of each is 2 (Madden, Dec 25)', async () => {
+test('a wallet card counts the real one (1.0) and test copies (Testnet) apart, and both show: one of each is 2 (Tokin, Dec 25)', async () => {
   const E = fakeEngine(); let held = { real: ['golden-giddy'], test: 1 };
   const base = E.fetch;
   E.fetch = async (url, init) => {
@@ -911,7 +911,7 @@ test('a wallet card counts the real one (1.0) and test copies (Testnet) apart, a
   assert.equal(game.profile.cards['golden-giddy'], undefined, 'neither held: gone from the count');
 });
 
-test('an Original on the engine\u2019s ticket goes to the round; the catch goes back with round_ended, and no message pops up after it (Madden, Dec 25)', async () => {
+test('an Original on the engine\u2019s ticket goes to the round; the catch goes back with round_ended, and no message pops up after it (Tokin, Dec 25)', async () => {
   const E = fakeEngine();
   const { game, host, ui } = make({ E });
   host.options.onAction('sign-in', { provider: 'new' }); await settle();
@@ -931,7 +931,7 @@ test('an Original on the engine\u2019s ticket goes to the round; the catch goes 
   assert.ok(game.profile);
 });
 
-test('the ? on a test Original explains it, and LEARN MORE opens the Golden Giddy page with this copy (Madden, Dec 25)', async () => {
+test('the ? on a test Original explains it, and LEARN MORE opens the Golden Giddy page with this copy (Tokin, Dec 25)', async () => {
   const opened = [];
   const { host, ui } = make({ answers: [true], opts: { openUrl: u => opened.push(u) } });
   host.options.onAction('original-help', { card: 'golden-giddy', name: 'Golden Giddy', mint: 'J63XH7TR1s5dyrFDXVqCETMR6xoNMsTwvFsZck1Lam7k', edition: 3, of: 10 });

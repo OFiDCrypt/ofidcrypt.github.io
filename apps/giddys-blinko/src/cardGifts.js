@@ -1,5 +1,5 @@
 /**
- * Card gifts (Dec 25, Madden: a card and a message set in the admin panel, "have user collect on next log in"). The points engine puts
+ * Card gifts (Dec 25, Tokin: a card and a message set in the admin panel, "have user collect on next log in"). The points engine puts
  * the gifts waiting for this player in /v1/me as `gifts` (only Blinko's cards, and an NFT card only once the award rules allow it).
  * Each one opens a gift window over the home screen: the card, the message, COLLECT or LATER. COLLECT asks the engine to add it
  * (POST /v1/me/gifts/<id>/collect), which answers with the account as it is now. LATER leaves it waiting: it opens again the next
@@ -80,7 +80,7 @@
       };
       const reveal = GB.GiftReveal && (GB.CONFIG.gifts || {}).reveal === true && typeof document !== 'undefined';
       const plain = () => (typeof ui.gift === 'function' ? ui.gift(spec) : ui.confirm({ title: `${WORDS.title}: ${name.toUpperCase()}`, body: spec.body, ok: spec.ok, cancel: spec.cancel }));
-      // The gift always shows (Madden, Dec 29: "always present"): if the reveal can't play here (no page, or it fails to start), the plain window asks instead.
+      // The gift always shows (Tokin, Dec 29: "always present"): if the reveal can't play here (no page, or it fails to start), the plain window asks instead.
       let yes = null;
       if (reveal) {
         try {

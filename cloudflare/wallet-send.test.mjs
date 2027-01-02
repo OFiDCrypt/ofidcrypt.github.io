@@ -1,4 +1,4 @@
-// Checks the wallet's Send sheet and token cards after Madden's Jan 2 notes (liquidity/wallet/send-sheet.js, wallet/currency.js):
+// Checks the wallet's Send sheet and token cards after Tokin's Jan 2 notes (liquidity/wallet/send-sheet.js, wallet/currency.js):
 // a Review that Solana never answers ends in words that name the step; the balance's whole units are bold; Demo mode's Worth
 // about carries the TEST tag (no "test value" words); I hold cuts decimals as amounts grow. Run: node cloudflare/wallet-send.test.mjs
 import assert from 'node:assert/strict';

@@ -176,7 +176,7 @@
 
     /**
      * "Quick guides": a row like the others (card, picture, bold line, muted line) with two buttons under the text, side by side at the same size,
-     * inset by the card's padding (Madden, Dec 29: careful with small buttons and margins). Each opens a guide outside the game (`follow`).
+     * inset by the card's padding (Tokin, Dec 29: careful with small buttons and margins). Each opens a guide outside the game (`follow`).
      */
     guidesTile(y) {
       const scene = this.scene, cw = this.cw, u = px => this.u(px), pad = u(12), textX = pad + u(40), wrap = cw - textX - pad, g = GB.CONFIG.guides;

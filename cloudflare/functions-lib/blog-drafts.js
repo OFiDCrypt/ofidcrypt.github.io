@@ -1,5 +1,5 @@
 // Blog drafts waiting for approval, kept in the points engine (src/blogDrafts.js there), not in the public site repo, until a
-// reviewer approves them (Madden, Jan 1, 2027: "Build it", the drafts section of admin.giddys.ca/blog). Lives outside functions/
+// reviewer approves them (Tokin, Jan 1, 2027: "Build it", the drafts section of admin.giddys.ca/blog). Lives outside functions/
 // so it is never a route and never copied into the site.
 //
 // Used by functions/admin/api/blog (the editor's Waiting list, Save as draft, Approve and publish, Send back) and

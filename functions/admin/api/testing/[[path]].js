@@ -1,4 +1,4 @@
-// The Testing pages' server side: admin.giddys.ca/admin/api/testing/... (Madden, Dec 29: tester setup in sub-menus, NFT classes,
+// The Testing pages' server side: admin.giddys.ca/admin/api/testing/... (Tokin, Dec 29: tester setup in sub-menus, NFT classes,
 // demo versus live, the test switches in one place). The sign-in, host and change checks and the call to the points engine are the
 // shared ones in cloudflare/functions-lib/admin-api.js. This file only says which requests may pass to the engine's Testing routes
 // (src/testingPanel.js there): testers, test drops, faucet amounts and card series. No keys, no main-network awards, no points.

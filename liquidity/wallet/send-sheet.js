@@ -14,7 +14,7 @@ import { toRaw, fromRaw, groupAddress, readBalance, checkRecipient, buildTransfe
 
 const SOL_DECIMALS = 9;
 const sol = (lamports) => fromRaw(lamports, SOL_DECIMALS);
-const CALL_MS = 15000;   // the longest one call to Solana may take before the sheet says so (Madden, Jan 2: Review stayed on Checking)
+const CALL_MS = 15000;   // the longest one call to Solana may take before the sheet says so (Tokin, Jan 2: Review stayed on Checking)
 /** Every call the sheet's connection makes stops after CALL_MS, so a node that never answers ends in words, not a button that waits */
 const fetchInTime = (url, opts = {}) => fetch(url, { ...opts, signal: AbortSignal.timeout(CALL_MS) });
 
@@ -66,7 +66,7 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
   }
 
   // The round coin where the token has one (SOL, USDC: tokens[SYM].coin, as the swap sheet's tiles), else its logo; a square case
-  // picture only for a token with no coin (Madden, Dec 30: "fix the circle icon setting for send menu")
+  // picture only for a token with no coin (Tokin, Dec 30: "fix the circle icon setting for send menu")
   /** '27.178054876' -> '27.178054': at most 6 decimals for the "You have" line, cut (never rounded up), no trailing zeros */
   const shortAmount = (text) => {
     const m = /^(\d+)(?:\.(\d+))?$/.exec(String(text));
@@ -81,7 +81,7 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     if (el.haveLabel) el.haveLabel.hidden = !text;
     const span = document.createElement('span');
     const [whole, frac] = String(text).split('.');
-    // The part before the decimal point in bold (Madden, Jan 2), the decimals as they were
+    // The part before the decimal point in bold (Tokin, Jan 2), the decimals as they were
     if (/^\d+$/.test(whole || '')) span.append(Object.assign(document.createElement('b'), { textContent: whole }), frac ? `.${frac}` : '');
     else span.textContent = text;
     el.have.replaceChildren(span);
@@ -121,11 +121,11 @@ export function createSendSheet({ root, web3, tokens, symbols, label, priceUsd, 
     const t = token();
     const raw = toRaw(el.amount.value, t.decimals);
     state.raw = raw ?? 0n;
-    // Demo mode: a test token counts at the real token's price, marked as a test value (Madden, Dec 28)
+    // Demo mode: a test token counts at the real token's price, marked as a test value (Tokin, Dec 28)
     const price = priceUsd(state.sym) || 0;
     const usd = raw ? Number(fromRaw(raw, t.decimals)) * price : 0;
     // An amount with no price yet says so, not a bare dash; prices() below fills it in when the price comes (Dec 30)
-    // Demo mode: the small TEST tag before "Worth about", as on the swap sheet (wallet.css .swap-sum.is-test; Madden, Jan 2)
+    // Demo mode: the small TEST tag before "Worth about", as on the swap sheet (wallet.css .swap-sum.is-test; Tokin, Jan 2)
     el.worth.textContent = usd ? money(usd) : raw && !price ? 'Getting the price…' : '—';
     el.worth.closest('.swap-sum')?.classList.toggle('is-test', Boolean(usd && netName !== 'main'));
     let problem = '';

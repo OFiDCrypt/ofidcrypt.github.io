@@ -49,7 +49,7 @@
     ctx.strokeStyle = C.acc; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     if (typeof Path2D === 'function') ctx.stroke(new Path2D(RIBBON_TAILS));
     ctx.beginPath(); ctx.arc(12, 9, 7.6, 0, Math.PI * 2); ctx.stroke();
-    text(it.level, 12, String(it.level).length > 2 ? 11.3 : 11.9, String(it.level).length > 2 ? 6.6 : 8.6, 800, C.acc, 'center');   // the number only (Madden, Jan 2)
+    text(it.level, 12, String(it.level).length > 2 ? 11.3 : 11.9, String(it.level).length > 2 ? 6.6 : 8.6, 800, C.acc, 'center');   // the number only (Tokin, Jan 2)
     ctx.restore();
 
     text('GIDDY\u2019S POINTS', X, 130, 28, 800, C.mut);

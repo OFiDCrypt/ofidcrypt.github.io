@@ -20,7 +20,7 @@
      * RECT at their holoY. A kind with its own `holo` (the Series 1 emote and boost cards, config.js) gives its panel instead: the whole
      * strip, and `cut`, the Material / Emotion box (a rounded rectangle, with its thin edge) that sits inside it. The light never touches
      * the cut, so it reaches the box's edge and follows its rounded corners and the thin holo line round it, and the box stays as drawn
-     * (Madden, Dec 29: the shine ran into the box's left edge).
+     * (Tokin, Dec 29: the shine ran into the box's left edge).
      */
     panel(kind) {
       const y = (kind && Number(kind.holoY)) || RECT.y;

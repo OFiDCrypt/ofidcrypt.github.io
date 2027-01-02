@@ -4,7 +4,7 @@
  * table's odds and the ball is guided there with lively bounces. The odds and prize shares can be tuned on the page (saved on this device
  * only), and "Drop 1,000 test balls" shows where balls land against the table's odds.
  *
- * Bonus mode (?bonus=1, opened by the game, src/plinkoBonus.js), since Dec 29 (Madden: "make Plinko full screen"):
+ * Bonus mode (?bonus=1, opened by the game, src/plinkoBonus.js), since Dec 29 (Tokin: "make Plinko full screen"):
  *  - full screen: the board is as big as the screen allows and the background fills the rest; no header, side panel or bar (the balls
  *    left are drawn under the title instead)
  *  - counted (?counted=1): the game hands over the points engine's three drops ({ plan }); each ball is guided to its drop's cup and pays
@@ -189,7 +189,7 @@
       ctx.strokeStyle = t.color; ctx.globalAlpha = empty ? 0.45 : 1; ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = 1;
       const cx = x0 + w / 2;
       if (tier === 'rare' || tier === 'good') draw('chest', cx, L.cupTop + 40, 20, 16);
-      // what the cup can pay, as coins (Madden, Dec 29: "the silver coins and the gold coins too"): gold in a rare cup, silver in good and 10 cups
+      // what the cup can pay, as coins (Tokin, Dec 29: "the silver coins and the gold coins too"): gold in a rare cup, silver in good and 10 cups
       const coin = tier === 'rare' ? 'gold' : tier === 'good' || tier === 'small' ? 'silver' : null;
       if (coin) draw(coin, cx, L.cupTop + (tier === 'small' ? 66 : 88), 13, 13);
       ctx.fillStyle = empty ? '#968caa' : '#fff0fa'; ctx.font = `700 ${empty ? 13 : tier === 'small' ? 12 : 8.5}px Inter, system-ui, sans-serif`;

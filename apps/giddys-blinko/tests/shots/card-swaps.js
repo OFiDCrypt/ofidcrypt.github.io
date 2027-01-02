@@ -23,7 +23,7 @@ const [url, out] = process.argv.slice(2);
     await p.evaluate(() => {
       const GB = window.GBlinko, s = window.__game.scene.getScene('Game');
       GB.GameFeatures._set({ on: ['card-swaps'], tester: true });
-      s.bridge.setProfile({ id: 'p1', name: 'Madden', level: 3, points: 4200, canLink: true, canDelete: true, cards: { laine: 1, bahbreh: 2 } });
+      s.bridge.setProfile({ id: 'p1', name: 'Tokin', level: 3, points: 4200, canLink: true, canDelete: true, cards: { laine: 1, bahbreh: 2 } });
       s.openCards();
     });
     await p.waitForFunction(() => { const b = window.__game.scene.getScene('Game').cardBook; return b && b.isOpen; }, null, { timeout: 15000 }).catch(() => {});
@@ -48,7 +48,7 @@ const [url, out] = process.argv.slice(2);
       ['6-swapped', "ui.show(W.done('Bahbreh', 'Tiffany'))"],
       // step 2, offline: a code the size of a real offer (a public key in it), scanning, and the saved line
       ['7-offline-first-question', "ui.confirm(O.start('King Laine'))"],
-      ['8-offline-my-code', "const code = GB.OfflineSwaps.pack({ t: 'o', id: 'swo_' + 'A'.repeat(16), until: Date.now() + 259200000, a: { player: 'p_' + 'x'.repeat(24), card: 'laine', copy: 9, name: 'Madden', key: 'M'.repeat(122) } }); ui.qr(Object.assign({}, O.offer, { svg: kcQR(code, { ecl: 'L' }).svg, copyText: code }))"],
+      ['8-offline-my-code', "const code = GB.OfflineSwaps.pack({ t: 'o', id: 'swo_' + 'A'.repeat(16), until: Date.now() + 259200000, a: { player: 'p_' + 'x'.repeat(24), card: 'laine', copy: 9, name: 'Tokin', key: 'M'.repeat(122) } }); ui.qr(Object.assign({}, O.offer, { svg: kcQR(code, { ecl: 'L' }).svg, copyText: code }))"],
       ['9-offline-scan', "ui.scan(O.scanAnswer)"],
       ['10-offline-saved', "ui.show(O.saved('Tiffany'))"],
       // step 3, nearby: the first question in the Play app, the list of phones (empty, then two found), the match code, the review with it

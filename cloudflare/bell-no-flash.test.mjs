@@ -1,5 +1,5 @@
 // The bell goes into the header only once notices.css has loaded, so a refresh never shows an unstyled grey button
-// (Madden, Jan 2, 2027). Runs site-bell.js and blog-bell.js against a tiny stand-in page.
+// (Tokin, Jan 2, 2027). Runs site-bell.js and blog-bell.js against a tiny stand-in page.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

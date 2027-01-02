@@ -2,7 +2,7 @@
    liquidity/pay-by-phone/pay-by-phone.css
    The computer's Pay with your phone sheet (pay-by-phone.js) and the phone's pay page (pay.html). Colours come from the brand
    pack's variables (brands/NAME/brand.css), so each store keeps its own look. Buttons are core.css's .btn / .btn-primary (the
-   squarer 12px shape, Madden Jan 1-2, 2027: the same theme on every site); this file only sizes them. The QR code itself is
+   squarer 12px shape, Tokin Jan 1-2, 2027: the same theme on every site); this file only sizes them. The QR code itself is
    always black on white, so every phone camera reads it.
    ================================================================ */
 

@@ -90,8 +90,8 @@ for (const [old, line] of Object.entries(OLD_PAGES)) {
   assert.ok(!Object.hasOwn(OLD_PAGES, oldPagePath(to.pathname)) || to.hostname !== 'www.ofidcrypt.com', `${old}: points at another old address`);
   n++;
 }
-assert.equal(OLD_PAGES['/pages/livestream'].status, 'decided', 'livestream is retired (Madden, 21 Dec)');
-assert.equal(OLD_PAGES['/cashlinks'].status, 'decided', 'cash links forward (Madden, 21 Dec)');
+assert.equal(OLD_PAGES['/pages/livestream'].status, 'decided', 'livestream is retired (Tokin, 21 Dec)');
+assert.equal(OLD_PAGES['/cashlinks'].status, 'decided', 'cash links forward (Tokin, 21 Dec)');
 assert.ok(!Object.hasOwn(OLD_PAGES, '/shop') && !Object.hasOwn(OLD_PAGES, '/wallet'), "team 1's pages are not redirected here");
 
 // Particular cases.

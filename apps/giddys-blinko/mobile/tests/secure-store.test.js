@@ -243,7 +243,7 @@ test('the account\'s secrets never reach a log line', () => {
 // Keep node from waiting on the fakes' timers.
 test.after(() => tick());
 
-// The phone apps against the web source, file by file: run before every store build (Madden, 21 Dec 2026).
+// The phone apps against the web source, file by file: run before every store build (Tokin, 21 Dec 2026).
 test('the app copy is the web source file for file, except the two lines build-www.js changes and the app-only native/ files', () => {
   const { execFileSync } = require('child_process');
   const os = require('os');
@@ -282,7 +282,7 @@ test('the app copy is the web source file for file, except the two lines build-w
   }
 });
 
-// The app ID set in Google Play Console (Madden, 22 Dec 2026). Every place that names it must agree, or the store refuses the upload.
+// The app ID set in Google Play Console (Tokin, 22 Dec 2026). Every place that names it must agree, or the store refuses the upload.
 test('the app ID is ca.giddys.blinko everywhere: Capacitor, Android, iOS and Codemagic', () => {
   const ID = 'ca.giddys.blinko';
   assert.equal(JSON.parse(read(path.join(mobile, 'capacitor.config.json'))).appId, ID);
@@ -311,5 +311,5 @@ test('the release build targets the current Android version, numbers itself from
   ['keystore.properties', '*.jks', '*.keystore'].forEach(n => assert.ok(ignore.split('\n').includes(n), n));
   const cm = read(path.join(mobile, '..', '..', '..', 'codemagic.yaml'));
   assert.match(cm, /giddys-blinko-android:[\s\S]*android_signing:[\s\S]*bundleRelease/);
-  assert.match(cm, /google_play:\s*\n\s*credentials: \$GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS\s*\n\s*track: internal\s*\n\s*submit_as_draft: true/);   // drafts only: nothing reaches testers without Madden's rollout
+  assert.match(cm, /google_play:\s*\n\s*credentials: \$GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS\s*\n\s*track: internal\s*\n\s*submit_as_draft: true/);   // drafts only: nothing reaches testers without Tokin's rollout
 });

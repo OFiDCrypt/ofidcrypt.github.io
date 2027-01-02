@@ -1,5 +1,5 @@
 /**
- * The theme store, opened from the easel button on the home screen (Madden, Dec 24 2026: app looks and card backs apart, with a first screen).
+ * The theme store, opened from the easel button on the home screen (Tokin, Dec 24 2026: app looks and card backs apart, with a first screen).
  *
  *   First screen  two big cards: APP LOOK (how the menus, buttons and drawers look) and CARD BACKS (the back of every card in the game). Each shows
  *                 the one in use; a tap opens its section, and the arrow in the header comes back here.

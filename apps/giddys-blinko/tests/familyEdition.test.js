@@ -1,5 +1,5 @@
 'use strict';
-// Dec 31 (Madden: "Apply the suggested fixes between the versions"): the family version tells the points engine so (X-Edition: family),
+// Dec 31 (Tokin: "Apply the suggested fixes between the versions"): the family version tells the points engine so (X-Edition: family),
 // and the engine leaves wallets, NFT cards and crypto items out on its side too (points-engine src/editions.js). The website never sends it,
 // and the account service (accountsUrl) never gets it. A small fake engine that only records headers; no network, no Phaser.
 const { test } = require('node:test');

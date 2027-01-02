@@ -1,5 +1,5 @@
 'use strict';
-// The peelable strip on Golden Giddy (Madden, Dec 25: press and hold the round badge, drag left to right).
+// The peelable strip on Golden Giddy (Tokin, Dec 25: press and hold the round badge, drag left to right).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');

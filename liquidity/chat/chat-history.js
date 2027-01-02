@@ -1,5 +1,5 @@
 /* Ask Giddy chats kept for an account: carried across pages, History, the restore prompt and the email transcript.
-   Madden, Jan 2, 2027: "Giddys chats should carry over accross pages for each account. It can be cleared on a new session but with a
+   Tokin, Jan 2, 2027: "Giddys chats should carry over accross pages for each account. It can be cleared on a new session but with a
    restore prompt", a History button "same as transaction history button" and "an email transcript button"; "An account is required
    for these features. It's not required to play blinko or shop".
 

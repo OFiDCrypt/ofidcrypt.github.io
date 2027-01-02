@@ -115,7 +115,7 @@ import "./token-drawer.js";
       el.style.transition = ""; el.style.removeProperty("--shade");
       if (closing) closeSheet(el);
     };
-    // A touch that starts on a slider is the slider's (the swap sheet's amount), never a swipe to close (Madden, Dec 29)
+    // A touch that starts on a slider is the slider's (the swap sheet's amount), never a swipe to close (Tokin, Dec 29)
     panel.addEventListener("touchstart", (e) => {
       if (e.touches.length !== 1 || e.target.closest?.('input[type="range"]')) return;   // one finger, and not on the slider
       const touch = e.touches[0];

@@ -1,4 +1,4 @@
-// Lower app bar for the blog and docs (Liquidity tabs.css, Trip Sheet's shape). Madden, Jan 1, 2027: Home on the left, clearer
+// Lower app bar for the blog and docs (Liquidity tabs.css, Trip Sheet's shape). Tokin, Jan 1, 2027: Home on the left, clearer
 // Blog and Docs buttons (icon and word), then a divider and a switcher: the OFiDCrypt and Giddy's logos pick which brand's blog or
 // docs you're in, instead of opening the main home pages. Home opens the picked brand's home.
 // section: 'blog' or 'docs'. brand: the brand this page is built for ('ofidcrypt' or 'giddys'); on the blog, blog.giddys.ca

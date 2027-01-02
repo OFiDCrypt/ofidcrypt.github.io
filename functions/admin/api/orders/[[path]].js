@@ -1,4 +1,4 @@
-// The orders page's server side: admin.giddys.ca/admin/api/orders/... (Madden, Dec 26: "Refunds and receipts"). The orders live on the
+// The orders page's server side: admin.giddys.ca/admin/api/orders/... (Tokin, Dec 26: "Refunds and receipts"). The orders live on the
 // swap server (giddy-key-swaps orders.js); this function only lets two requests through, after the shared sign-in, host and change
 // checks in cloudflare/functions-lib/admin-api.js. The swap server checks the Access sign-in again (accessGate.js), so no secret is
 // shared between Cloudflare and Railway.

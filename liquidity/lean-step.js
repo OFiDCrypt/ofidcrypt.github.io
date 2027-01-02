@@ -1,6 +1,6 @@
 /* ================================================================
    liquidity/lean-step.js
-   Content that follows the lean (Madden, Jan 2, 2027: "Left alignment needs to be stepped with normal margin to follow line of
+   Content that follows the lean (Tokin, Jan 2, 2027: "Left alignment needs to be stepped with normal margin to follow line of
    lean and the lines also extend"). In a box whose left edge leans (liquidity/lean.css .lean-left), each row starts the normal
    margin in from the slanted edge at its own height, so lower rows start further left, and the lines between rows reach into
    the same space. It works on every leaning card, list and note on the page, now and when more are drawn later:

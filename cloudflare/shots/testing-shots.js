@@ -55,7 +55,7 @@ const HISTORY = {
     const page = await ctx.newPage();
     await page.route('**/admin/api/testing/history/**', r => r.fulfill({ json: HISTORY }));
     await page.route('**/admin/api/testing', r => r.fulfill({ json: VIEW }));
-    await page.route('**/admin/api/shop-settings/testers', r => r.fulfill({ json: { testers: [{ name: 'Madden', wallet: 'H7Y27MGoWa3MBUyvgcv1KNVbLPv1b5NEpiHZdnhwAo6C', active: true }] } }));
+    await page.route('**/admin/api/shop-settings/testers', r => r.fulfill({ json: { testers: [{ name: 'Tokin', wallet: 'H7Y27MGoWa3MBUyvgcv1KNVbLPv1b5NEpiHZdnhwAo6C', active: true }] } }));
     await page.goto(`${base}/admin/testing.html#testers`); await page.waitForSelector('.admin-tester'); await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: `${out}/${width}-1-testers.png`, fullPage: true }); console.log('ok testers', width);
     await page.click('.admin-tester .t-history'); await page.waitForSelector('.admin-ways li');

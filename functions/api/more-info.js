@@ -1,14 +1,14 @@
 // Cloudflare Pages: POST /api/more-info
 //
 // The site's contact forms (liquidity/contact/more-info.js) send { name, email, business, message, website, startedAt }
-// here, and this emails them to Madden. Which inbox goes by the site the form is on (its Origin), never by anything the
+// here, and this emails them to Tokin. Which inbox goes by the site the form is on (its Origin), never by anything the
 // visitor sends (BRAND_FOR_HOST below):
-//   www.ofidcrypt.com  "Get more info" on Merchant Services  -> me@ofidcrypt.com  (Madden, Dec 29; confirmed 17:14 UTC)
-//   giddys.ca          "Say hello" on the Giddy's home page   -> hello@giddys.ca   (Madden, Dec 30: "add the Giddy's form")
+//   www.ofidcrypt.com  "Get more info" on Merchant Services  -> me@ofidcrypt.com  (Tokin, Dec 29; confirmed 17:14 UTC)
+//   giddys.ca          "Say hello" on the Giddy's home page   -> hello@giddys.ca   (Tokin, Dec 30: "add the Giddy's form")
 // A form may also say what it's about with a topic from TOPICS, which only names the mail's subject and first line,
-// never the inbox: "Want a store when it opens?" on the Commerce page sends topic commerce (Madden, Jan 2: "the commerce
+// never the inbox: "Want a store when it opens?" on the Commerce page sends topic commerce (Tokin, Jan 2: "the commerce
 // email interest should be a web form"); the Contact page (pages/contact.html) lets the visitor pick one; Blinko's
-// "Ask to join the test" sends blinko-test (Madden, Jan 1: change the forms that open an email to web forms).
+// "Ask to join the test" sends blinko-test (Tokin, Jan 1: change the forms that open an email to web forms).
 // The Worker holds the two addresses; this only says which brand.
 //
 // How the mail goes out: Pages Functions can't hold a send-email binding themselves, so this checks the form and hands
@@ -23,8 +23,8 @@
 //   - only from our own sites (Origin), only JSON, short fields, one address, no links counted beyond 3.
 //   - the Worker adds a per-visitor limit (its ratelimit binding: 3 a minute).
 //
-// Pages settings (project giddys-ofidcrypt), once Madden says yes:
-//   MORE_INFO_MAIL    service binding to the Worker "more-info-mail" (added by Madden Dec 30 ~01:40 UTC; a binding only
+// Pages settings (project giddys-ofidcrypt), once Tokin says yes:
+//   MORE_INFO_MAIL    service binding to the Worker "more-info-mail" (added by Tokin Dec 30 ~01:40 UTC; a binding only
 //                     reaches deployments made after it is saved). Not set: every send answers 503 with
 //                     fallback: true and the page shows the email address to write to instead (fails closed).
 //   MORE_INFO_ORIGINS optional, comma separated: extra sites the form may be sent from (a preview address).
@@ -87,7 +87,7 @@ export function checkForm(body, now = Date.now()) {
   return { ok: true, form };
 }
 
-/** The plain-text email Madden gets. Reply goes to the visitor (reply-to), never to anyone in the message itself. */
+/** The plain-text email Tokin gets. Reply goes to the visitor (reply-to), never to anyone in the message itself. */
 export function mailFor(form, page = '', brand = 'ofidcrypt') {
   const giddys = brand === 'giddys';
   const topic = TOPICS[form.topic];

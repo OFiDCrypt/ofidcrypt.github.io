@@ -6,7 +6,7 @@
  *   3. The card flips over to show its face and its rarity label.
  *   4. Every different card in turn zooms in toward the camera and slams down onto the pile (a shake, a ring, its own rarity label).
  *      They keep the card list's order (on purpose), and each stays the star for its rarity's hold (CONFIG.card.rarities) before the next
- *      rises (Madden, Dec 29: a combo cut a rare card's moment short, with 0.9 s for every card; "extend the times instead in place").
+ *      rises (Tokin, Dec 29: a combo cut a rare card's moment short, with 0.9 s for every card; "extend the times instead in place").
  *   5. Swipe left or right to browse the cards; tap to go back to the results (balls and coins, with the small cards underneath).
  * The scene starts it from showResult() and passes what to do when it is done. Sizes and timing: CONFIG.showcase.
  */

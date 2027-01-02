@@ -73,7 +73,7 @@ Status on Dec 19, 2026:
 
 - **giddys.ca:** active on Cloudflare (nameservers switched at GoDaddy). Custom domains on the Pages project are verified; certificates were still pending. DNS records were copied in, including the Forward Email MX records.
 - **ofidcrypt.com:** stays on GitHub Pages for now. The move waits until after the merge and testing.
-- **docs.ofidcrypt.com:** being rebuilt on `cloudflare-domains`; stays on Mintlify until Madden says to switch.
+- **docs.ofidcrypt.com:** being rebuilt on `cloudflare-domains`; stays on Mintlify until Tokin says to switch.
 - **Token domains** (cadgold.ca, expb.ca, expb.fun, giddydollar.com, giddydollar.ca): planned to point to sections of a combined tokens page on giddys.ca, being built on a `tokens-page` branch. Not switched yet.
 - **trip-sheet.com and trip-sheet.ca:** belong to the Trip Sheet project (OFiDCrypt/trip-sheet), not this repo.
 - **Search Console:** verify each domain with a DNS TXT record in Cloudflare and submit its sitemap.
@@ -87,15 +87,15 @@ Status on Dec 19, 2026:
 | www.ofidcrypt.com | GitHub Pages from `main` (`CNAME` file in the repo); DNS at GoDaddy *unchecked* | Cloudflare Pages, the normal site | Waiting until after the merge |
 | ofidcrypt.com | Points to the GitHub Pages site *unchecked* | 301 to www.ofidcrypt.com | Waiting |
 | ofidcrypt.ca | *Unchecked* | Not in the host map yet; one `SITES` line can send it to www.ofidcrypt.com | No plan yet |
-| docs.ofidcrypt.com | Mintlify (as stated by Madden) | Rebuilt docs on `cloudflare-domains` | Waiting until Madden says switch |
+| docs.ofidcrypt.com | Mintlify (as stated by Tokin) | Rebuilt docs on `cloudflare-domains` | Waiting until Tokin says switch |
 | commerce.ofidcrypt.com | Nothing set up *unchecked* | OFiDCrypt home as a placeholder | Waiting for a Commerce page |
 | giddys.ca | Cloudflare nameservers, Pages custom domain verified, certificate pending (reported by the main chat); email through Forward Email (MX records copied) | `giddys/index.html`, Giddy's home | Going live |
 | www.giddys.ca | Same zone as giddys.ca | 301 to giddys.ca | Going live |
 | blinko.giddys.ca | Pages custom domain verified, certificate pending (reported) | `apps/giddys-blinko/`, the game | Going live |
 | shop.giddys.ca | Pages custom domain verified, certificate pending (reported) | `shop.html`, Giddy's Shop | Going live |
-| giddysblinko.com | Opens the new Blinko game (the game's `INTEGRATION.md` says so); how it is pointed is *unchecked*, likely GoDaddy | Not moved; replaced by blinko.giddys.ca | Cancelled by Madden Dec 31, 2026 (GoDaddy); no records left on our side |
-| giddysblinko.ca | Same as giddysblinko.com | Not moved; replaced by blinko.giddys.ca | Cancelled by Madden Dec 31, 2026 (GoDaddy); no records left on our side |
-| giddysblinko.app | The old Unity game (as stated by Madden) | No change planned | Renews Jan 5, 2027 |
+| giddysblinko.com | Opens the new Blinko game (the game's `INTEGRATION.md` says so); how it is pointed is *unchecked*, likely GoDaddy | Not moved; replaced by blinko.giddys.ca | Cancelled by Tokin Dec 31, 2026 (GoDaddy); no records left on our side |
+| giddysblinko.ca | Same as giddysblinko.com | Not moved; replaced by blinko.giddys.ca | Cancelled by Tokin Dec 31, 2026 (GoDaddy); no records left on our side |
+| giddysblinko.app | The old Unity game (as stated by Tokin) | No change planned | Renews Jan 5, 2027 |
 | expb.ca, expb.fun | *Unchecked* | A section of the combined tokens page on giddys.ca (`tokens-page` branch) | Waiting |
 | giddydollar.com, giddydollar.ca | *Unchecked* | A section of the tokens page on giddys.ca | Waiting |
 | cadgold.ca | *Unchecked* | A section of the tokens page on giddys.ca | Waiting |
@@ -112,7 +112,7 @@ What was checked from this branch: the `CNAME` file in the repo (every branch sa
 | www.ofidcrypt.com | Repo `ofidcrypt.github.io`, built from `main` by `static.yml`, custom domain from the `CNAME` file; DNS at GoDaddy pointing to GitHub *unchecked* | Pages project `giddys-ofidcrypt`, custom domain www.ofidcrypt.com, proxied CNAME to the project in the ofidcrypt.com zone; no host route (normal site) |
 | ofidcrypt.com | Apex records to GitHub Pages or a GoDaddy forward *unchecked* | Custom domain on the same project; host route `redirect` to www.ofidcrypt.com |
 | ofidcrypt.ca | *Unchecked* | Needs an ofidcrypt.ca zone, a custom domain and one `SITES` line (redirect) |
-| docs.ofidcrypt.com | Mintlify; CNAME at GoDaddy to Mintlify *unchecked* | Custom domain on the project and a `SITES` line for the rebuilt docs, once Madden says switch |
+| docs.ofidcrypt.com | Mintlify; CNAME at GoDaddy to Mintlify *unchecked* | Custom domain on the project and a `SITES` line for the rebuilt docs, once Tokin says switch |
 | commerce.ofidcrypt.com | No hosting | Custom domain on the project; host route `page: '/'` with canonical www.ofidcrypt.com |
 | giddys.ca | No site; zone now on Cloudflare (reported) | Custom domain (verified, certificate pending, reported); host route `page: '/giddys/'`; Forward Email MX and TXT records kept in the zone |
 | www.giddys.ca | No site | Custom domain; host route `redirect` to giddys.ca |
@@ -125,7 +125,7 @@ What was checked from this branch: the `CNAME` file in the repo (every branch sa
 
 ### Commerce: customer storefronts on the same setup
 
-Madden's plan: Liquidity UI across all the apps and websites, so customers can build their own storefront on Commerce (commerce.ofidcrypt.com), like a new-generation Shopify. Giddy's Shop is already a Liquidity store: a page, a `stores/NAME/store.json` data file and a media folder (`liquidity/store/README.md`). The host routing here can grow into that. These are open questions for Madden, not decisions:
+Tokin's plan: Liquidity UI across all the apps and websites, so customers can build their own storefront on Commerce (commerce.ofidcrypt.com), like a new-generation Shopify. Giddy's Shop is already a Liquidity store: a page, a `stores/NAME/store.json` data file and a media folder (`liquidity/store/README.md`). The host routing here can grow into that. These are open questions for Tokin, not decisions:
 
 1. **Store addresses:** a subdomain per store (`NAME.commerce.ofidcrypt.com` or `NAME.ofidcrypt.com`), a path (`commerce.ofidcrypt.com/NAME`), or both?
 2. **Customers' own domains:** should a store owner be able to bring their own domain? On Cloudflare that is "Custom Hostnames" (Cloudflare for SaaS) on a zone, which issues certificates for customer domains automatically and has its own limits and pricing.
@@ -136,7 +136,7 @@ Madden's plan: Liquidity UI across all the apps and websites, so customers can b
 
 ### Domain list (registered at GoDaddy)
 
-From Madden's account on Dec 19, 2026, as relayed from the main chat.
+From Tokin's account on Dec 19, 2026, as relayed from the main chat.
 
 | Domain | Renewal | Use |
 | --- | --- | --- |

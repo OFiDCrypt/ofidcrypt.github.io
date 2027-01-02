@@ -1,5 +1,5 @@
 /**
- * The Originals card back (Madden, Dec 25): NFT cards (the Originals collection) have their own back, a deeper metallic gold with a small
+ * The Originals card back (Tokin, Dec 25): NFT cards (the Originals collection) have their own back, a deeper metallic gold with a small
  * ORIGINALS mark, never offered as an unlockable back. While it shows, a hard bright sheen sweeps across it again and again (sharper and
  * faster than the normal back's glisten), and a finger on the card pulls the sheen towards it. The picture loads the first time an
  * Originals card opens, so players without one never fetch it. Same shape as GB.CardBack's show and glisten, so the viewer swaps them in.
@@ -9,7 +9,7 @@
 
   const KEY = 'originals-back', PATH = 'assets/cards/originals/originals-back.webp';
   const CYCLE_MS = 2300, SWEEP = 0.62;   // a sweep takes 62% of each 2.3 s cycle, then a short rest
-  const INNER = { inset: 29 / 750, r: 30 / 750 };   // the back's thin inner border line on the 750 x 1050 art: the sheen stays inside it, like the other backs (Madden, Dec 25)
+  const INNER = { inset: 29 / 750, r: 30 / 750 };   // the back's thin inner border line on the 750 x 1050 art: the sheen stays inside it, like the other backs (Tokin, Dec 25)
   let serial = 0;
   const none = { active: false, play(o) { if (o && o.onDone) o.onDone(); }, turn() {}, release() {}, follow() {} };
 
@@ -29,7 +29,7 @@
   };
 
   /**
-   * The small ? beside an Original (Madden, Dec 25: "a help button small question mark ... test NFT, Enable testnet in your wallet to view.
+   * The small ? beside an Original (Tokin, Dec 25: "a help button small question mark ... test NFT, Enable testnet in your wallet to view.
    * Learn more"). A tap asks the host to explain it (engineHost.js 'original-help': a short note and LEARN MORE, which opens the Golden Giddy
    * page with this copy's status). Uses the shared GB.ui.infoButton. Returns that button, or null for a card that isn't an Original or with no host.
    */

@@ -38,7 +38,7 @@ html, body { -webkit-tap-highlight-color: transparent; margin: 0; background: va
 .pk-sum { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 12px; font-size: 13px; margin-top: 8px; }
 .pk-gap { margin-top: 12px; }
 
-/* Bonus mode (build 119): opened by the game over its home screen. Full screen since Dec 29 (Madden: "make Plinko full screen"): the canvas
+/* Bonus mode (build 119): opened by the game over its home screen. Full screen since Dec 29 (Tokin: "make Plinko full screen"): the canvas
    covers the whole screen, the board sits in it as big as it fits and the background fills the rest (js/app.js resize); the header, the
    side panel, the bar and the hint are left out (the balls left are drawn on the board). The game's own Close button sits top right. */
 html.pk-bonus, .pk-bonus body { height: 100%; overflow: hidden; background: #0b0616; overscroll-behavior: none; }
@@ -75,5 +75,5 @@ html.pk-bonus, .pk-bonus body { height: 100%; overflow: hidden; background: #0b0
 .pk-s-total span { font-weight: 700; color: #b9add9; letter-spacing: .08em; }
 .pk-s-total b { font-size: 26px; color: #ffe9a8; }
 .pk-s-note { margin: 4px 0 0; text-align: center; font-size: 12.5px; color: #b9add9; }
-/* Continue: the big button under the panel, its own clear gap above it and full width of the panel (Madden: careful with small buttons under large) */
+/* Continue: the big button under the panel, its own clear gap above it and full width of the panel (Tokin: careful with small buttons under large) */
 .pk-s-go { margin-top: 16px; width: min(100%, 316px); min-height: 50px; font-size: 17px; }

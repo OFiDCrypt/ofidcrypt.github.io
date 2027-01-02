@@ -17,7 +17,7 @@ const team = await import(join(root, 'fn/team.mjs'));
 const activity = await import(join(root, 'fn/activity.mjs'));
 
 const ADMIN = 'https://admin.giddys.ca', ACCOUNTS = 'https://accounts.test', ID = '0b6f1a2c-3d4e-4f50-8a6b-7c8d9e0f1a2b';
-const token = `h.${Buffer.from(JSON.stringify({ email: 'madden@example.com' })).toString('base64url')}.s`;
+const token = `h.${Buffer.from(JSON.stringify({ email: 'tokin@example.com' })).toString('base64url')}.s`;
 const req = (path, { method = 'GET', page, body, signedIn = true } = {}) => new Request(ADMIN + path, {
   method, body, headers: { ...(signedIn ? { 'Cf-Access-Jwt-Assertion': token } : {}), ...(page ? { [page]: '1', Origin: ADMIN } : {}), 'Content-Type': 'application/json' },
 });

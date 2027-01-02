@@ -1,5 +1,5 @@
 // The shop settings pages' server side: admin.giddys.ca/admin/api/shop-settings/... for admin.giddys.ca/tax, /test-shop, /testers and /giddy
-// (Madden, Dec 27: "Don't forget to add admin control panel items if they are low risk"). The settings live on the swap server
+// (Tokin, Dec 27: "Don't forget to add admin control panel items if they are low risk"). The settings live on the swap server
 // (giddy-key-swaps tax/ and testShop/); this function only lets these reads and saves through, after the shared sign-in, host and
 // change checks in cloudflare/functions-lib/admin-api.js. The swap server checks the Access sign-in again (accessGate.js).
 // Neither page moves money or touches card keys: tax is a setting the totals read, and the test shop only takes Square sandbox

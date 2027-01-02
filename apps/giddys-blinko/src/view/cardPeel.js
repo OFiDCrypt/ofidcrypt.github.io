@@ -1,5 +1,5 @@
 /**
- * The peelable strip on a wallet card's face (Golden Giddy first, Dec 25; Madden: "Swipe to remove from left to right from the round bit, press hold drag").
+ * The peelable strip on a wallet card's face (Golden Giddy first, Dec 25; Tokin: "Swipe to remove from left to right from the round bit, press hold drag").
  * In the full card viewer, press and hold the round badge, then drag to the right: the strip (badge, holo panel and ticker box) peels off and shows what is
  * printed under it (the owner's wallet, the mint transaction, the ticker and "#1 of 1"). Let go past most of the way and it comes off; before that it
  * sticks back. The printed panel is a second picture of the whole card (kind.underImage), shown over the card only as far as the strip has come off.
@@ -28,7 +28,7 @@
     /** Starts the peel for `card` (the viewer's face image) if `kind` has an under picture. Returns null otherwise, or { grab, drag, release, objects, destroy }. */
     attach(scene, card, kind, { depth = 16, onLoaded, faceKey = null, onPeeled = null, fullScreen = () => false, edition = null } = {}) {
       if (!kind || !kind.underImage || !scene || !scene.add) return null;
-      // a numbered test copy prints its own number in the right box in place of "#1 of 1" (Madden, Dec 25: "1 of 10 etc")
+      // a numbered test copy prints its own number in the right box in place of "#1 of 1" (Tokin, Dec 25: "1 of 10 etc")
       const ed = edition && edition.of > 1 && edition.edition > 0 ? { n: edition.edition | 0, of: edition.of | 0 } : null;
       const baseKey = `peel-under/${kind.id}`, key = ed ? `${baseKey}/${ed.n}-of-${ed.of}` : baseKey;
       function stamp() {
@@ -69,7 +69,7 @@
         under.setPosition(card.x, card.y).setDisplaySize(card.displayWidth, card.displayHeight);
         const xr = STRIP.x0 + (STRIP.x1 - STRIP.x0) * reveal;
         under.setCrop(0, STRIP.y0 * k, Math.max(0, xr) * k, (STRIP.y1 - STRIP.y0) * k).setVisible(reveal > 0);
-        // the strip folded back on itself: the part that came off, its round end included, mirrored past the fold (Madden: the real curve)
+        // the strip folded back on itself: the part that came off, its round end included, mirrored past the fold (Tokin: the real curve)
         const show = reveal > 0 && !done, top = [], bottom = [];
         for (let x = xr; x >= STRIP.x0 - 1; x -= 2) {
           const e = edge(x); if (!e) continue;
@@ -83,12 +83,12 @@
         });
       }
 
-      /** The drag has settled: stuck back, or off. Once off, the card itself becomes the printed picture (Madden: "silently replace with the still"), so its own
+      /** The drag has settled: stuck back, or off. Once off, the card itself becomes the printed picture (Tokin: "silently replace with the still"), so its own
        *  shine and tilt run on it, and the peel's layers go away. */
       function finish(to) {
         reveal = to; done = to === 1;
         if (done) {
-          // the strip lets go and drifts off to the right, as if the wind took it (Madden); the card is already the printed picture underneath
+          // the strip lets go and drifts off to the right, as if the wind took it (Tokin); the card is already the printed picture underneath
           [under, flap, shadow].forEach(o => o && o.setVisible(false)); reveal = 0;
           if (onPeeled) onPeeled(key);
           if (motion()) blow(1);
@@ -132,13 +132,13 @@
       }
 
       /**
-       * Full screen only, after the peel (Madden's "zoom light show"): two quick cut-aways, each a slow push in with a soft light running across:
+       * Full screen only, after the peel (Tokin's "zoom light show"): two quick cut-aways, each a slow push in with a soft light running across:
        * the start of the owner's wallet, then "#1 of 1", the card number, held a little longer as the finale; then the card settles back.
        * Off when the phone asks for less motion.
        */
-      // each shot: where to look, and the part of the printed panel its light runs across (kept inside the panel: Madden)
+      // each shot: where to look, and the part of the printed panel its light runs across (kept inside the panel: Tokin)
       const SHOTS = [{ x: 235, y: 905, z: 3.1, sweep: [164, 492] }, { x: 596, y: 934, z: 3.6, sweep: [510, 668] }];
-      const PANEL_Y = 921.5, PANEL_H = 59;   // the printed panel's middle and inside height (892 to 950), the light reaching both edges (Madden)
+      const PANEL_Y = 921.5, PANEL_H = 59;   // the printed panel's middle and inside height (892 to 950), the light reaching both edges (Tokin)
       const SHOT_MS = 650, LAST_MS = 1000, BACK_MS = 450;
       function showcase(done) {
         done = done || (() => {});

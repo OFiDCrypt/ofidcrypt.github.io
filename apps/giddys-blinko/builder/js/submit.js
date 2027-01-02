@@ -1,5 +1,5 @@
 /**
- * SUBMIT FOR REVIEW (Madden, Dec 29: "The blinko builder needs an option to submit level to admin for review. A small form asks for a short
+ * SUBMIT FOR REVIEW (Tokin, Dec 29: "The blinko builder needs an option to submit level to admin for review. A small form asks for a short
  * description about the level, it's difficulty out of 10 etc. the button could expand full width below the world edit buttons ... Prompt to
  * make sure it's saved and the one they want to submit is loaded. Collect ID, optional email if they want a response").
  *
@@ -130,7 +130,7 @@
         : 'Play Blinko once in this browser so it has your account, then come back here.';
       render(); return;
     }
-    // The prompt Madden asked for: name the level that will go, as saved, before anything is sent.
+    // The prompt Tokin asked for: name the level that will go, as saved, before anything is sent.
     const n = s.level, many = (k, one, more) => `${k} ${k === 1 ? one : more}`;
     const counts = [
       many(n.platforms.length, 'shelf', 'shelves'),

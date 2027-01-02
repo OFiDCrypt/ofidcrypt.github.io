@@ -7,14 +7,14 @@
  * order; the boost cards have a page of their own. Their pictures load only when their page is opened, and fade in (the book does that).
  * Data and art paths live in CONFIG.card.emotes and CONFIG.card.boosts; the card book, the card viewer and the card art loader call the
  * helpers here when this file is loaded.
- * Face up from the first frame (Madden, Dec 29: they "appear face down and glitch face up"): the book fetches a page's pictures before the
+ * Face up from the first frame (Tokin, Dec 29: they "appear face down and glitch face up"): the book fetches a page's pictures before the
  * player reaches it (warm, for the pages either side of the one showing), and a tile whose picture is still on its way shows a blank card
  * face in its rarity colour, never the card back, so nothing reads as a card turning over.
  * The series' state comes from the admin panel's one switch per series (admin.giddys.ca, Testing > Cards and series; the points engine's
  * GET /v1/series, fetched by src/engineHost.js and handed in with setSeries). Until it answers (offline, or no engine) CONFIG.card.emotes.live
  * decides: false = preview, true = live.
  *   preview: only the first page (CONFIG.card.emotes.previewPages) shows face up, a first look; the rest show like cards not found yet, marked
- *            "Coming soon" (Madden, Dec 29: "only have the first page preview").
+ *            "Coming soon" (Tokin, Dec 29: "only have the first page preview").
  *   live:    every emote page is an ordinary page, each card shown like any card not found yet (dark back, "???") until it is found.
  *   hidden:  no emote pages at all.
  * The other looks-only series (CONFIG.card.series: Pixel Giddy and Giddy Geezers, Tokin Jan 2 2027: "the same status as the emotes") work the

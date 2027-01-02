@@ -1,5 +1,5 @@
 'use strict';
-// The family version (Dec 30, Google Play's Families policy; Madden: "Build the preview", "Add both"): src/familyMode.js and what it
+// The family version (Dec 30, Google Play's Families policy; Tokin: "Build the preview", "Add both"): src/familyMode.js and what it
 // changes, Giddy Drop (plinko/js/drop.js), Ask Giddy's REPORT (src/chat/chatCore.js), DELETE SOME DATA (src/dataChoices.js), and crash
 // reports and usage counts (src/appReports.js). The website never turns the family version on.
 const test = require('node:test');

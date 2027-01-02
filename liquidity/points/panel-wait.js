@@ -1,7 +1,7 @@
 /**
  * LIQUIDITY PANEL WAIT: mounts the points engine's panel (liquidity/points/liquidity-panel.js, the engine's copy, untouched) behind a
  * loading frame, for every page that shows it: the website's Leaderboard (site-board.js) and the Giddy's Shop app's Points tab
- * (apps/giddys-shop/mobile/native/points.js). Madden, Dec 27: the page must not pop in, and must not jump when it lands.
+ * (apps/giddys-shop/mobile/native/points.js). Tokin, Dec 27: the page must not pop in, and must not jump when it lands.
  *
  *   LiquidityPanelWait.mount(target, opts)   the same as LiquidityPanel.mount(target, opts), returns the panel
  *
@@ -60,7 +60,7 @@
       if (done) return; done = true; obs.disconnect(); clearTimeout(giveUp); clearTimeout(settle);
       if (calm) { wait.remove(); holder.hidden = false; return; }
       // The frame's height first, then the swap class: .lq-swap lays both children over each other (position: absolute), so
-      // measured after it the box was 0 px tall and the panel vanished, then grew back (Madden, Dec 27: "it reloads")
+      // measured after it the box was 0 px tall and the panel vanished, then grew back (Tokin, Dec 27: "it reloads")
       target.style.height = target.offsetHeight + 'px';
       target.classList.add('lq-swap');
       holder.hidden = false;                               // laid over the frame, see-through to start

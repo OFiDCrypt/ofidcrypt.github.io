@@ -1,6 +1,6 @@
 'use strict';
 // The round icon buttons (src/view/ui.js IconButton). The world builder's crane opens a new tab, which iPhone allows only from a finished
-// tap, so it acts on release (onRelease); the other buttons keep acting on touch-down (Madden, Dec 30: the crane did nothing on iPhone).
+// tap, so it acts on release (onRelease); the other buttons keep acting on touch-down (Tokin, Dec 30: the crane did nothing on iPhone).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

@@ -1,7 +1,7 @@
 'use strict';
 /**
  * THE BLINKO RULES SHEET: every game rule a player can ask about, written out in plain sentences from the game's own config (src/config.js)
- * One place for the rules (Madden, Dec 29: Ask Giddy got "30 to win" wrong and held to it; "more
+ * One place for the rules (Tokin, Dec 29: Ask Giddy got "30 to win" wrong and held to it; "more
  * extensive knowledge based on games mechanics needs to be available to her for absolute precise correct answers").
  *
  * Who reads it:

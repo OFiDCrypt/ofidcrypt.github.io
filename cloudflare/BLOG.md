@@ -1,6 +1,6 @@
 # OFiDCrypt blog (blog.ofidcrypt.com) on the rebuild
 
-The 32 posts on the old blog at blog.ofidcrypt.com (an HVR site) are rebuilt here in `blog/`, in the same Liquidity look as the docs. Madden said yes to moving blog.ofidcrypt.com on Dec 19, 2026: blog.ofidcrypt.com and www.blog.ofidcrypt.com are custom domains on the giddys-ofidcrypt Pages project, and switch over once their GoDaddy CNAME records point to `giddys-ofidcrypt.pages.dev`. The posts are also at giddys.ca/blog. Last updated Dec 19, 2026.
+The 32 posts on the old blog at blog.ofidcrypt.com (an HVR site) are rebuilt here in `blog/`, in the same Liquidity look as the docs. Tokin said yes to moving blog.ofidcrypt.com on Dec 19, 2026: blog.ofidcrypt.com and www.blog.ofidcrypt.com are custom domains on the giddys-ofidcrypt Pages project, and switch over once their GoDaddy CNAME records point to `giddys-ofidcrypt.pages.dev`. The posts are also at giddys.ca/blog. Last updated Dec 19, 2026.
 
 ## Where things are
 
@@ -16,7 +16,7 @@ The 32 posts on the old blog at blog.ofidcrypt.com (an HVR site) are rebuilt her
 
 ## The blog editor (admin.giddys.ca/blog)
 
-Madden writes, edits and unpublishes posts at **admin.giddys.ca/blog**, behind the same Cloudflare Access sign-in as the other admin pages. It works on a phone.
+Tokin writes, edits and unpublishes posts at **admin.giddys.ca/blog**, behind the same Cloudflare Access sign-in as the other admin pages. It works on a phone.
 
 - **Writing:** title, address (made from the title, fixed once published), date and time (default now, can be set back, not ahead), cover picture, short description (made from the first lines if left empty), and the post with buttons for heading, subheading, bold, italic, link, quote, lists, picture, video and video link (YouTube or Vimeo).
 - **Pictures** are shrunk in the browser to WebP at 1600 px, plus a 640 px `-sm` copy for cards. **Videos** are re-encoded in the browser to MP4 (H.264, at most 1280 px, about 2.5 Mbit/s) with Mediabunny (`admin/vendor/`, MPL-2.0), and get a cover picture from an early frame. On the post they load only the cover until someone presses play (`preload="none"`). A browser that can't re-encode uploads the original if it is under 95 MB. Everything goes to R2 `giddys-media` under `ofidcrypt/blog/YYYY/MM/`.
@@ -33,13 +33,13 @@ Pages settings it needs (project `giddys-ofidcrypt`, Production):
 
 | Name | Kind | Value |
 | --- | --- | --- |
-| `BLOG_GITHUB_TOKEN` | Secret (Encrypt) | A fine-grained GitHub token, repository OFiDCrypt/ofidcrypt.github.io only, permission Contents: Read and write. Added by Madden. Without it the editor says publishing isn't set up. |
+| `BLOG_GITHUB_TOKEN` | Secret (Encrypt) | A fine-grained GitHub token, repository OFiDCrypt/ofidcrypt.github.io only, permission Contents: Read and write. Added by Tokin. Without it the editor says publishing isn't set up. |
 | `MEDIA` | R2 bucket binding | `giddys-media`. Added Dec 19, 2026 (Production and Preview). |
 | `BLOG_BRANCH` | Variable, optional | The branch posts are saved to. Default `cloudflare-domains`. Set it to `redesign` when the production branch switches (HANDOFF.md step 3). |
 
 ## Drafts (Dec 28, 2026)
 
-Madden, Dec 27: drafts he approves before they go live. A draft is a post saved with `published: false`.
+Tokin, Dec 27: drafts he approves before they go live. A draft is a post saved with `published: false`.
 
 - **Editor:** More > **Save as draft** (a new post or a draft) saves without publishing; the list marks it "Draft" ("Draft from a suggestion" when a reviewer made it). **Publish** puts it on the blog; **Unpublish** turns a published post back into a draft. **Preview** shows a draft in the real blog page with a Draft note on top.
 - **Live blog:** never shows a draft (`blog/src/build.mjs` leaves it out of every page, list, search, sitemap, feed and `latest.json`).
@@ -48,7 +48,7 @@ Madden, Dec 27: drafts he approves before they go live. A draft is a post saved 
 
 ## Suggestions from readers (Dec 28, 2026)
 
-Madden, Dec 27: "Users signed in can suggest content and it will be queued for review by appointed admins".
+Tokin, Dec 27: "Users signed in can suggest content and it will be queued for review by appointed admins".
 
 | Where | What |
 | --- | --- |
@@ -63,10 +63,10 @@ Madden, Dec 27: "Users signed in can suggest content and it will be queued for r
 
 ## Tags and page banners (Dec 31, 2026)
 
-Madden, Dec 31: "Add tags to the blog section and append blinko 2.0 to that post ... include a set as web page banner for (web page) to optionally feature it with a link to the blog and include the blog bubble on the page too".
+Tokin, Dec 31: "Add tags to the blog section and append blinko 2.0 to that post ... include a set as web page banner for (web page) to optionally feature it with a link to the blog and include the blog bubble on the page too".
 
 - **Tags:** the front matter line `tags: "Blinko 2.0, Cards"` (products or topics, as typed, commas between). They show as quiet labels under the post's byline (`liquidity/blog.css .post-tags`) and go into `latest.json` and `search-index.json` as `tags`. Brands stay their own line (`brands`). The editor has a **Tags** box under Brand.
-- **Page banner:** the line `banner: cards` makes the post the top banner of a website page. At every build (`blog/src/build.mjs` > `fillPageBanners`), the **newest published post** with a page's id and a cover becomes that page's banner: its cover (with the 640 px copy for phones) and the blog bubble (title and date) under it. The bubble opens the post; the picture opens the post too, unless the page names an `imageLink` (the Cards page's picture opens the game, blinko.giddys.ca: Madden, Dec 31). Change the cover in the editor, or tick the box on a newer post, and the page follows at the next build. With no tagged post, the page shows its own picture (`fallback` in `blog/src/banners.mjs`). The editor shows a **Page banner** box per page, with which post that page shows now.
+- **Page banner:** the line `banner: cards` makes the post the top banner of a website page. At every build (`blog/src/build.mjs` > `fillPageBanners`), the **newest published post** with a page's id and a cover becomes that page's banner: its cover (with the 640 px copy for phones) and the blog bubble (title and date) under it. The bubble opens the post; the picture opens the post too, unless the page names an `imageLink` (the Cards page's picture opens the game, blinko.giddys.ca: Tokin, Dec 31). Change the cover in the editor, or tick the box on a newer post, and the page follows at the next build. With no tagged post, the page shows its own picture (`fallback` in `blog/src/banners.mjs`). The editor shows a **Page banner** box per page, with which post that page shows now.
 - **Pages that take a banner:** listed in `blog/src/banners.mjs` (`BANNER_PAGES`). Now only `cards` = giddys.ca/collectibles. To add one: add an entry there, put `<!-- page-banner:<id> -->` and `<!-- /page-banner:<id> -->` where the banner goes in the page, and link `/liquidity/page-banner.css`. Whatever sits between the marks is rewritten by the build, so don't edit it by hand.
 - **For apps:** `blog/banners.json` lists each page's banner post (`null`: the page's own picture).
 - Files: `blog/src/banners.mjs`, `blog/src/render.mjs` (tagsOf, tag chips, banners.json), `blog/src/build.mjs`, `liquidity/page-banner.css`, `admin/blog.html` + `admin/blog-editor.js` (Tags, Page banner), `functions/admin/api/blog` (the page list). Test: `cloudflare/page-banners.test.mjs`.
@@ -81,7 +81,7 @@ Madden, Dec 31: "Add tags to the blog section and append blinko 2.0 to that post
 
 ## Dates
 
-Each post keeps the date the old blog showed for it (Madden, Dec 19: keep the original dates). It shows on the post, on its card, in the sitemap, the RSS feed and the page's `datePublished`. One exception, on Madden's word: the KIN announcement is dated Mar 29, 2025, the date its own text gives as first published (the old blog showed Jul 8, 2025). The list is newest first; posts from the same day keep the old blog's order.
+Each post keeps the date the old blog showed for it (Tokin, Dec 19: keep the original dates). It shows on the post, on its card, in the sitemap, the RSS feed and the page's `datePublished`. One exception, on Tokin's word: the KIN announcement is dated Mar 29, 2025, the date its own text gives as first published (the old blog showed Jul 8, 2025). The list is newest first; posts from the same day keep the old blog's order.
 
 ## Addresses
 
@@ -89,7 +89,7 @@ The host map has `'blog.ofidcrypt.com': { folder: '/blog/', sitemap: 'own' }`, s
 
 Links in the posts that pointed to other posts on blog.ofidcrypt.com, ofidcrypt.ca or www.ofidcrypt.ca now point to the post here. All other links are as the old posts had them, including links to old www.ofidcrypt.com pages.
 
-## Moving blog.ofidcrypt.com (only when Madden says)
+## Moving blog.ofidcrypt.com (only when Tokin says)
 
 1. blog.ofidcrypt.com is a record in the ofidcrypt.com DNS, which isn't on Cloudflare yet. Either move ofidcrypt.com to Cloudflare first (as planned for the docs), or point just that record to the Pages project.
 2. Add blog.ofidcrypt.com as a custom domain on the giddys-ofidcrypt Pages project. The `SITES` line is already there.

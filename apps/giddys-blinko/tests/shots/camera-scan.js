@@ -1,4 +1,4 @@
-// Pictures and a real read of the card swap scanner (Dec 31, Madden: "Build the camera scan"), at 320 and 412 px. CI only (needs playwright).
+// Pictures and a real read of the card swap scanner (Dec 31, Tokin: "Build the camera scan"), at 320 and 412 px. CI only (needs playwright).
 //   before   the scan window as it was (a browser with no built-in QR reader, like the Play app: paste only)
 //   after    the camera picture with the line on what it is for; a fake camera showing a swap code, read end to end (jsQR in headless Chrome);
 //            and the camera turned down (the paste box and words say why)

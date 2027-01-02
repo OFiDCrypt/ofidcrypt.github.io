@@ -1,5 +1,5 @@
 /**
- * REVIEWING A SUBMITTED LEVEL (Dec 29, Madden: players submit builder levels "to admin for review"). The admin site's Builder levels page
+ * REVIEWING A SUBMITTED LEVEL (Dec 29, Tokin: players submit builder levels "to admin for review"). The admin site's Builder levels page
  * (admin.giddys.ca/levels) opens a submitted level here with its frozen copy in the address's #review= part:
  *
  *   builder/#review=<base64url of { name, difficulty, palette, swap, level }>

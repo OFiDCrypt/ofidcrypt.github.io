@@ -1,4 +1,4 @@
-// The System status page's server side: admin.giddys.ca/admin/api/status (Madden, Dec 25: "a system status area ... where all
+// The System status page's server side: admin.giddys.ca/admin/api/status (Tokin, Dec 25: "a system status area ... where all
 // Cloudflare services are listed and Codemagic etc."). GET only: it changes nothing anywhere.
 //
 // Runs every check in cloudflare/functions-lib/status-checks.js at once, each with its own time limit, and answers

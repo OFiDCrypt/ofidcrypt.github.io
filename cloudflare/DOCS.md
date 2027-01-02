@@ -1,6 +1,6 @@
 # OFiDCrypt docs (docs.ofidcrypt.com) on the rebuild
 
-The docs that Mintlify serves at docs.ofidcrypt.com are rebuilt here in `learn/`, in the Liquidity look. **docs.ofidcrypt.com still points at Mintlify.** Nothing changes for visitors until Madden says to switch. Last updated Dec 19, 2026.
+The docs that Mintlify serves at docs.ofidcrypt.com are rebuilt here in `learn/`, in the Liquidity look. **docs.ofidcrypt.com still points at Mintlify.** Nothing changes for visitors until Tokin says to switch. Last updated Dec 19, 2026.
 
 ## Where things are
 
@@ -38,13 +38,13 @@ Test copy before the switch: `https://<deploy>.giddys-ofidcrypt.pages.dev/learn/
 
 ## Search
 
-Search is built in: `search-index.json` is written with the pages and `liquidity/docs.js` searches it in the browser, with no service. Open it with the Search button, `/`, or Ctrl or Cmd + K. `?q=words` on any page opens it with those words. Pagefind or Cloudflare AI Search could replace it later; both would add a package or a service, so ask Madden first.
+Search is built in: `search-index.json` is written with the pages and `liquidity/docs.js` searches it in the browser, with no service. Open it with the Search button, `/`, or Ctrl or Cmd + K. `?q=words` on any page opens it with those words. Pagefind or Cloudflare AI Search could replace it later; both would add a package or a service, so ask Tokin first.
 
-## Switching docs.ofidcrypt.com (only when Madden says)
+## Switching docs.ofidcrypt.com (only when Tokin says)
 
 1. ofidcrypt.com moves to Cloudflare (after giddys.ca is live), with its DNS records copied across, including the current docs record that points to Mintlify.
 2. Add docs.ofidcrypt.com as a custom domain on the giddys-ofidcrypt Pages project. The `SITES` line is already there.
-3. Check every old path and a few `.md` links, then Madden can close Mintlify after a week with no broken links.
+3. Check every old path and a few `.md` links, then Tokin can close Mintlify after a week with no broken links.
 
 ## Pages
 
@@ -57,7 +57,7 @@ Search is built in: `search-index.json` is written with the pages and `liquidity
 
 `wallets/kinnected` keeps its address but is listed under Partner apps in the menu. `tokens/giddy-dollar` keeps its address but is titled GIDDY, as the site now names it.
 
-## Gaps for Madden
+## Gaps for Tokin
 
 The site doesn't say these, so the docs leave them out or keep them general:
 

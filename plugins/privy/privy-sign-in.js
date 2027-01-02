@@ -113,12 +113,12 @@ function mount({ appId, methods, rpcUrl, rpcSocketUrl, devnetRpcUrl, devnetSocke
     document.body.appendChild(holder);
 
     // Privy's windows take the page's own accent colour (the palette is never changed here) and show the Giddy Key logo at the
-    // top of each window (Madden, Dec 27: its sheets showed an empty circle)
+    // top of each window (Tokin, Dec 27: its sheets showed an empty circle)
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || undefined;
     const logo = new URL('/assets/images/webp/giddy-key-logo-2.webp', window.location.origin).href;
     // Privy's "Transaction signed!" circle: its fill is Privy's --privy-color-success-light and its tick --privy-color-success (both
     // Privy's own CSS variables, set on body so they win over the ones Privy puts on :root). The fill takes the same accent as
-    // Privy's Close button, the tick black (Madden, Jan 2: "the same pink as button with black checkmark"). The palette is unchanged.
+    // Privy's Close button, the tick black (Tokin, Jan 2: "the same pink as button with black checkmark"). The palette is unchanged.
     if (accent) document.body.style.setProperty('--privy-color-success-light', accent);
     document.body.style.setProperty('--privy-color-success', '#000');
 

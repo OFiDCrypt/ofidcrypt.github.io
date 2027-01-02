@@ -163,7 +163,7 @@ test('the Giddy\'s home has its note form below the Say hello card, with the sha
   }
 });
 
-// Web forms in place of links that open the mail app (Madden, Jan 1).
+// Web forms in place of links that open the mail app (Tokin, Jan 1).
 test('topics name the mail, on either site, and never pick the inbox', () => {
   assert.match(fn.mailFor({ name: 'Dana', email: 'd@example.com', message: 'Please add me to the test', topic: 'blinko-test' }, '', 'giddys').subject, /^Blinko Android test: Dana/);
   assert.match(fn.mailFor({ name: 'Dana', email: 'd@example.com', message: 'List my shop please', topic: 'listing' }).subject, /^Patrons stores listing: Dana/);

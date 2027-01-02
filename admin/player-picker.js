@@ -1,4 +1,4 @@
-// The shared player picker (Madden, Dec 25: "where a user can be defined, add predictive field selection based on a live user table,
+// The shared player picker (Tokin, Dec 25: "where a user can be defined, add predictive field selection based on a live user table,
 // example disc returns discocar"). Turns a text box into a search of the live player table: from 2 letters it lists matching players
 // under the box (name, account ending, apps), picked with a tap or the arrow keys and Enter. Used by the Gifts, Control and Players
 // pages. Reads only, through /admin/api/players (functions/admin/api/players). Load after admin-common.js.

@@ -1,4 +1,4 @@
-// admin.ofidcrypt.com/plans (Madden, Jan 2, 2027: "lay that out and keep it for testers only for now so I can see and amend as
+// admin.ofidcrypt.com/plans (Tokin, Jan 2, 2027: "lay that out and keep it for testers only for now so I can see and amend as
 // needed"): the three Commerce store plans, kept in OFiDCrypt Commerce (account-service/src/commerce/plans.js) and read by the
 // sign-up and the testers' plans page. Commerce checks the role (plans.view to see, plans.edit to save: owner only) and logs each
 // save. Nothing here charges anyone.

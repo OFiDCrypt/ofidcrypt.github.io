@@ -51,7 +51,7 @@
   }
 
   /**
-   * The Demo / Live mark beside the page title on every admin page (Madden, Dec 29: "better differentiation between demo and live"):
+   * The Demo / Live mark beside the page title on every admin page (Tokin, Dec 29: "better differentiation between demo and live"):
    * Demo while NFT awards run on the test network, Live once they run on the main network, Off otherwise. Tapping it opens Testing.
    * The Testing page draws its own fuller line, so it skips this one.
    */

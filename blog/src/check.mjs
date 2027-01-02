@@ -12,7 +12,7 @@ const BLOG = join(dirname(fileURLToPath(import.meta.url)), '..');
 const n = build();
 
 // Every post on the old HVR blog (Dec 19, 2026), with the date it shows there. Same addresses here.
-// One exception, on Madden's word (Dec 19): the KIN announcement uses the date its text gives, Mar 29, 2025 (the blog showed Jul 8, 2025).
+// One exception, on Tokin's word (Dec 19): the KIN announcement uses the date its text gives, Mar 29, 2025 (the blog showed Jul 8, 2025).
 const OLD = {
   'easy-token-swaps-our-liquidity-pairs': '2026-08-01', 'the-ofidcrypt-mission': '2026-07-19', 'ofidcrypt-articles': '2026-06-18',
   'readme-welcome': '2026-06-11', 'why-crypto-prices-go-up-and-why-its-not-magic': '2026-03-30', 'article-a-beginners-intro-to-cryptocurrency': '2026-03-30',

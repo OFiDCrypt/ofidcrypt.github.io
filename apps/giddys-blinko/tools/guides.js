@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * BLINKO'S PLAYER GUIDES, in Trip Sheet's format (Madden, Dec 29: "a user guide ... 1 page quick start and 5 minute guide same as trip sheet"):
+ * BLINKO'S PLAYER GUIDES, in Trip Sheet's format (Tokin, Dec 29: "a user guide ... 1 page quick start and 5 minute guide same as trip sheet"):
  *   guides/Blinko-One-Minute-Card.html        one page, six tiles: every round, in order (Trip Sheet's "One-Minute Card")
  *   guides/Blinko-Five-Minute-Quick-Start.html two pages: first time, every round, points and cards, good habits (Trip Sheet's "Five-Minute Quick Start")
  * Each page has a light and a dark look (?mode=dark, or the phone's own setting); tools/guides-pdf.py prints both looks to PDF, like Trip Sheet's.
@@ -118,7 +118,7 @@ function content(GB) {
   };
 }
 
-/** The page header: the Blinko emblem (Madden's latest logo, Dec 29) beside the title, over the purple rule, like Trip Sheet's title rule. */
+/** The page header: the Blinko emblem (Tokin's latest logo, Dec 29) beside the title, over the purple rule, like Trip Sheet's title rule. */
 const head = title => `<div class="head"><img src="img/blinko-logo.webp" alt="Giddy's Blinko"><h1>${esc(title)}</h1></div>`;
 /** The footer line: the Giddy's shop mark, then the version stamp and a note. */
 const foot = (stamp, note) => `<p class="foot"><img src="img/giddys-logo.webp" alt="Giddy's">${esc(stamp)} \u00b7 ${esc(note)}</p>`;

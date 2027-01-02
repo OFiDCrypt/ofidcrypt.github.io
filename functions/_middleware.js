@@ -84,7 +84,7 @@ export const SITES = {
   'docs.ofidcrypt.com':      { folder: '/learn/', sitemap: 'own', moved: { '/wallets/phantom': '/wallets/solflare' } },                           // OFiDCrypt docs (learn/, built by learn/src/build.mjs)
   'blog.ofidcrypt.com':      { folder: '/blog/', sitemap: 'own', moved: { '/test': '/giddys-blinko-2-0' } },                            // OFiDCrypt blog (blog/, built by blog/src/build.mjs); same post addresses as the old HVR blog
   'www.blog.ofidcrypt.com':  { redirect: 'blog.ofidcrypt.com' },
-  // Giddy's door to the same blog (Madden, Jan 1, 2027): it opens on Giddy's posts with the Giddy's title (liquidity/blog-brands.js);
+  // Giddy's door to the same blog (Tokin, Jan 1, 2027): it opens on Giddy's posts with the Giddy's title (liquidity/blog-brands.js);
   // every post's search home stays blog.ofidcrypt.com for now, so Google counts each post once.
   'blog.giddys.ca':          { folder: '/blog/', door: true, moved: { '/test': '/giddys-blinko-2-0' } },
   // Coin domains: each shows the Giddy's tokens page (tokens.html), which opens that coin's section by itself.
@@ -104,7 +104,7 @@ export const SITES = {
     head: { title: "GIDDY, the GIDDY Dollar | Giddy's tokens", description: 'GIDDY is a gifting stabletoken priced to track the Canadian dollar. Explore new ways to shop and gift with GIDDY.', siteName: "Giddy's" } },
   'www.giddydollar.ca':      { redirect: 'giddydollar.ca' },
   // Admin and test pages (admin/ folder), only on these two, only after a Cloudflare Access sign-in. admin.ofidcrypt.com
-  // (Madden, Jan 2, 2027: "Plan it", "Build step 1") opens only once it is a Pages custom domain inside the Access lock.
+  // (Tokin, Jan 2, 2027: "Plan it", "Build step 1") opens only once it is a Pages custom domain inside the Access lock.
   'admin.giddys.ca':         { folder: '/admin/', admin: 'giddys' },
   'admin.ofidcrypt.com':     { folder: '/admin/', admin: 'ofidcrypt' },
 };
@@ -115,15 +115,15 @@ export const SITES = {
 // redirected, never deleted: their files stay in the repository. Each line is a 301; the address's query is
 // kept (gift and cash links carry theirs) unless the new address has its own. Old address: lower case,
 // without .html or a closing slash.
-//   decided:   Madden decided it.  suggested: from the plan's table, waiting on his word.
+//   decided:   Tokin decided it.  suggested: from the plan's table, waiting on his word.
 // They apply on www.ofidcrypt.com (once it is on this Pages project), on page domains (giddys.ca, shop.,
 // wallet., commerce., the coin domains) and on pages.dev; not on folder domains (blinko., docs, blog, admin).
 // A line whose new address is the very address asked for is skipped, so nothing loops.
 // Not here: team 1's pages (/shop, /wallet) and pages that stay where they are (the rebuilt OFiDCrypt pages,
 // the white paper viewers, /callback, and the pages that already forward with their own refresh).
 export const OLD_PAGES = {
-  '/pages/livestream':             { to: 'https://www.ofidcrypt.com/', status: 'decided' },           // retired (Madden, 21 Dec); all 19 approved: "Approve all 19", 21 Dec 23:24 UTC
-  '/cashlinks':                    { to: 'https://giddys.ca/cashlinks', status: 'decided' },          // Madden, 21 Dec 23:24 UTC (team 1 left it to him)
+  '/pages/livestream':             { to: 'https://www.ofidcrypt.com/', status: 'decided' },           // retired (Tokin, 21 Dec); all 19 approved: "Approve all 19", 21 Dec 23:24 UTC
+  '/cashlinks':                    { to: 'https://giddys.ca/cashlinks', status: 'decided' },          // Tokin, 21 Dec 23:24 UTC (team 1 left it to him)
   '/redeem':                       { to: 'https://giddys.ca/redeem', status: 'decided' },
   '/ofidtales':                    { to: 'https://giddys.ca/', status: 'decided' },
   '/bouncyball':                   { to: 'https://giddys.ca/tokens#expb', status: 'decided' },
@@ -134,7 +134,7 @@ export const OLD_PAGES = {
   '/game/app-play':                { to: 'https://blinko.giddys.ca/', status: 'decided' },
   '/game/app-play-backup':         { to: 'https://blinko.giddys.ca/', status: 'decided' },          // retired
   '/explore/app-featured-phantom': { to: 'https://docs.ofidcrypt.com/wallets/overview', status: 'decided' },
-  '/docs':                         { to: 'https://docs.ofidcrypt.com/resources/white-papers', status: 'decided' }, // the folder of document viewers; it had no page (404). Madden, 23 Dec 19:10 UTC: "www.ofidcrypt.com/docs/ returns 404"
+  '/docs':                         { to: 'https://docs.ofidcrypt.com/resources/white-papers', status: 'decided' }, // the folder of document viewers; it had no page (404). Tokin, 23 Dec 19:10 UTC: "www.ofidcrypt.com/docs/ returns 404"
   '/docs/main':                    { to: 'https://docs.ofidcrypt.com/introduction', status: 'decided' },
   '/docs/ga1':                     { to: 'https://docs.ofidcrypt.com/introduction', status: 'decided' }, // retired
   '/docs/la1':                     { to: 'https://docs.ofidcrypt.com/introduction', status: 'decided' }, // retired
@@ -394,7 +394,7 @@ export function withSecurityHeaders(res, host, pathname) {
 // ---------- open feeds ----------
 // The blog's latest.json (titles, dates, pictures, brands; public on the blog already) can be read from another address: the
 // Giddy's Shop app's side panel reads the live list from blog.ofidcrypt.com, so new posts show without a new app build
-// (Madden, Jan 1, 2027). Only this file; nothing else on the site is opened to other addresses.
+// (Tokin, Jan 1, 2027). Only this file; nothing else on the site is opened to other addresses.
 export function isOpenFeed(host, pathname) {
   const blog = SITES[host]?.folder === '/blog/';
   return pathname === '/blog/latest.json' || (blog && pathname === '/latest.json');

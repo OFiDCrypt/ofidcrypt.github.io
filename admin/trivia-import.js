@@ -1,4 +1,4 @@
-// Reading questions that Madden pastes or picks as a file, for the trivia setup page. No page code here, so it can be tested alone
+// Reading questions that Tokin pastes or picks as a file, for the trivia setup page. No page code here, so it can be tested alone
 // (cloudflare/trivia-import.test.mjs). Window.TriviaImport.parse(text) returns { questions, skipped, error }.
 //
 // Accepted:

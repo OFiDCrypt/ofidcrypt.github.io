@@ -39,7 +39,7 @@
   <link rel="stylesheet" href="/liquidity/core.css?v=20270102t1">
   <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
   <link rel="stylesheet" href="/liquidity/lean.css?v=2027-01-02a">   <!-- the leaning shapes, shared with the sign-up -->
-  <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2027-01-02t">
+  <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2027-01-02u">
   <link rel="stylesheet" href="/liquidity/history/history.css?v=2026-12-30h">   <!-- the wallet history drawer and its clock button (liquidity/wallet/activity.js) -->
   <link rel="stylesheet" href="/liquidity/demo-tab.css?v=2027-01-02a">
   <link rel="stylesheet" href="/liquidity/wallet/address-pill.css?v=2026-12-30h">
@@ -123,36 +123,36 @@
 
   <main id="main" class="w">
     <div class="left">
-      <!-- What the wallet is for, in two short lines (Madden, Dec 29). Keep it true to what works today: store checkout is a demo
+      <!-- What the wallet is for, in two short lines (Tokin, Dec 29). Keep it true to what works today: store checkout is a demo
            until live checkout opens (stores/giddys/store.json), and cashing out is through a partner (liquidity/wallet/partners.js). -->
       <p class="wallet-intro">Your wallet for Giddy's and OFiDCrypt. Collect money across the apps, spend it in our stores (coming soon) and cash out to dollars.</p>
       <section class="total" id="walletTotalCard" aria-label="Total in my wallet">
         <img class="ring" src="/brands/ofidcrypt/media/giddy-key.webp" alt="" width="64" height="64">
         <h2 class="total-head">Here are your balances.</h2>
-        <!-- Demo mode (devnet test tokens) shows as a tab above the lower nav, on every page (liquidity/demo-tab.js; Madden, Dec 27) -->
+        <!-- Demo mode (devnet test tokens) shows as a tab above the lower nav, on every page (liquidity/demo-tab.js; Tokin, Dec 27) -->
         <!-- The total: the currency's flag on its pole stands on the left from the start, with no price; a spinner while the
              balance loads, then the balance to the flag's right, and once it shows, the code (CAD) fades in and slides left
-             into place after it (liquidity/wallet/balance-total.js; Madden, Dec 27) -->
+             into place after it (liquidity/wallet/balance-total.js; Tokin, Dec 27) -->
         <div class="amount" id="totalAmount" data-state="empty"><span class="amount-in"><span class="amount-pole"><span class="amount-flag" id="totalFlag" aria-hidden="true">🇨🇦</span></span><span id="totalValue"></span><small id="totalCurrency">CAD</small></span></div>
         <!-- The total split in two (liquidity/wallet/balance-total.js showSplit): Giddy money, and other money. On phones a
-             swipe row, one full-width box at a time, with dots under it (liquidity/drag-scroll.js; Madden, Dec 27) -->
+             swipe row, one full-width box at a time, with dots under it (liquidity/drag-scroll.js; Tokin, Dec 27) -->
         <div class="split" data-drag-row data-dots="items" aria-label="Giddy money and other money, swipe for more">
           <div class="split-col" aria-label="Giddy money">
             <h3>Giddy money</h3>
             <!-- Each line's coin beside its name: the Bouncy Ball (eXPB) for Bouncy; for Cash, the CADG coin with the GIDDY coin
-                 on top of it as the main one (Madden, Dec 27). Same pictures as the token rows below, so they're already loaded. -->
+                 on top of it as the main one (Tokin, Dec 27). Same pictures as the token rows below, so they're already loaded. -->
             <p><span class="split-name"><img class="split-coin" src="/brands/ofidcrypt/media/token-expb.webp" alt="" width="18" height="18">Bouncy</span><b id="split-EXPB"></b></p>
             <p><span class="split-name"><span class="split-coins"><img class="split-coin" src="/brands/ofidcrypt/media/token-cadg.webp" alt="" width="18" height="18"><img class="split-coin" src="/brands/ofidcrypt/media/token-giddy.webp" alt="" width="18" height="18"></span>Cash</span><b id="split-GIDDY"></b></p>
           </div>
           <div class="split-col" aria-label="Other money">
             <h3>Other money</h3>
-            <!-- SOL and USDC with their round coins beside the names, like Bouncy and Cash (Madden, Dec 27) -->
+            <!-- SOL and USDC with their round coins beside the names, like Bouncy and Cash (Tokin, Dec 27) -->
             <p><span class="split-name"><img class="split-coin" src="/brands/ofidcrypt/media/solana-rnd-300.webp" alt="" width="18" height="18">SOL</span><b id="split-SOL"></b></p>
             <p><span class="split-name"><img class="split-coin" src="/brands/ofidcrypt/media/usdc-rnd-300.webp" alt="" width="18" height="18">USDC</span><b id="split-USDC"></b></p>
           </div>
         </div>
         <!-- Two tiles: the currency switch on the left; on the right, Withdraw for a currency with a withdraw partner
-             (CAD, NGN; liquidity/wallet/partners.js), or Madden's bouncing ball where there is none (USD, MXN) -->
+             (CAD, NGN; liquidity/wallet/partners.js), or Tokin's bouncing ball where there is none (USD, MXN) -->
         <div class="cur-row">
           <div class="seg" role="group" aria-label="Show in">
             <button type="button" data-cur="CAD" aria-pressed="true">CAD</button>
@@ -170,7 +170,7 @@
         <div class="addr-pill" id="getStartedContainer" data-state="start">
           <button class="btn btn-primary addr-pill-btn" type="button" id="getStartedBtn" aria-label="Get started"><span class="addr-pill-label">Get started</span><span class="addr-pill-address" id="connectedAddress"></span></button>
           <span class="addr-pill-dot" aria-hidden="true"></span>
-          <!-- The wallet's history (liquidity/wallet/activity.js, Madden Dec 30: "time icon button"): on the pill's left edge, the
+          <!-- The wallet's history (liquidity/wallet/activity.js, Tokin Dec 30: "time icon button"): on the pill's left edge, the
                twin of Share on its right; shown once a wallet is connected, it slides up the on-chain history drawer -->
           <button type="button" class="hist-btn" id="historyBtn" title="Wallet history" aria-label="Wallet history" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
           <button type="button" id="shareWalletBtn" title="Share wallet address" aria-label="Share wallet address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
@@ -192,7 +192,7 @@
         </button>
         <div class="fold" id="community-content" style="max-height: 0px;">
           <div class="list" id="community-rows"></div>   <!-- the ONE KIN community rows, written by assets/js/webapp/wallet/token-rows.js -->
-          <!-- Kinnected token library (Madden, Dec 27, 2026): inside ONE KIN community, closed until its header is tapped, with the
+          <!-- Kinnected token library (Tokin, Dec 27, 2026): inside ONE KIN community, closed until its header is tapped, with the
                same header, rows and fold as the groups. Its coins come from the token list's own hosts, so each fades in once
                loaded (wallet.css .trow img[data-fade]). -->
           <div class="subgroup">
@@ -214,8 +214,8 @@
         </button>
         <div class="fold" id="worldwide-content" data-start-open style="max-height: 0px;">
           <div class="list">
-            <div class="trow" id="card-SOL"><img class="case" src="/brands/ofidcrypt/media/sol-case.webp" alt=""><div><h4>SOL</h4><div class="sub">Solana · pays network fees</div></div><div class="val"><b id="value-SOL">$0.00</b><span id="qty-SOL">—</span></div><div class="go"><span><span id="price-SOL">…</span> <em class="chg" id="change-SOL"></em></span><span class="row-actions"><button class="btn" type="button" onclick="openOnOffRampModal('default')">Buy</button><button class="btn" type="button" onclick="openSwap('SOL', 'EXPB', { sell: true })">Sell</button></span></div></div>
-            <div class="trow" id="card-USDC"><img class="case" src="/brands/ofidcrypt/media/usdc-case.webp" alt=""><div><h4>USDC</h4><div class="sub">US dollar coin · cash out</div></div><div class="val"><b id="value-USDC">$0.00</b><span id="qty-USDC">—</span></div><div class="go"><span><span id="price-USDC">…</span> <em class="chg" id="change-USDC"></em></span><span class="row-actions"><button class="btn" type="button" onclick="openSwap('GIDDY', 'USDC')">Buy</button><button class="btn" type="button" onclick="openOnOffRampModal('usdc-sell')">Sell</button></span></div></div>
+            <div class="trow" id="card-SOL"><img class="case" src="/brands/ofidcrypt/media/sol-case.webp" alt=""><div><h4>SOL<a class="help-q" href="/pages/get-sol.html" aria-label="Ways to get SOL in Canada">?</a></h4><div class="sub">Solana · pays network fees</div></div><div class="val"><b id="value-SOL">$0.00</b><span id="qty-SOL">—</span></div><div class="go"><span><span id="price-SOL">…</span> <em class="chg" id="change-SOL"></em></span><span class="row-actions"><button class="btn" type="button" onclick="openOnOffRampModal('default')">Buy</button><button class="btn" type="button" onclick="openSwap('SOL', 'EXPB', { sell: true })">Sell</button></span></div></div>
+            <div class="trow" id="card-USDC"><img class="case" src="/brands/ofidcrypt/media/usdc-case.webp" alt=""><div><h4>USDC<a class="help-q" href="/pages/get-sol.html" aria-label="Ways to get USDC in Canada">?</a></h4><div class="sub">US dollar coin · cash out</div></div><div class="val"><b id="value-USDC">$0.00</b><span id="qty-USDC">—</span></div><div class="go"><span><span id="price-USDC">…</span> <em class="chg" id="change-USDC"></em></span><span class="row-actions"><button class="btn" type="button" onclick="openSwap('GIDDY', 'USDC')">Buy</button><button class="btn" type="button" onclick="openOnOffRampModal('usdc-sell')">Sell</button></span></div></div>
           </div>
         </div>
       </section>

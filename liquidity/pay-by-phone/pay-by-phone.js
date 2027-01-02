@@ -1,7 +1,7 @@
 // ================================================================
 // liquidity/pay-by-phone/pay-by-phone.js
 // Pay by phone, the computer's side: a sheet with a QR code that a phone scans to pay this cart, for Giddy's Shop and
-// Commerce stores alike (Madden, Jan 2 2027: the Commerce page's Kinnected checkout video, a desktop Pay button with "a QR that
+// Commerce stores alike (Tokin, Jan 2 2027: the Commerce page's Kinnected checkout video, a desktop Pay button with "a QR that
 // pops up for GIDDY KEY or KINNECTED to scan to checkout from mobile").
 //
 //   import { openPayByPhone } from '/liquidity/pay-by-phone/pay-by-phone.js';

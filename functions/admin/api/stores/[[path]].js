@@ -1,4 +1,4 @@
-// The Stores page's server side: admin.ofidcrypt.com/admin/api/stores/... for admin.ofidcrypt.com/stores (Madden, Jan 2, 2027,
+// The Stores page's server side: admin.ofidcrypt.com/admin/api/stores/... for admin.ofidcrypt.com/stores (Tokin, Jan 2, 2027,
 // "Selling first"). Businesses, their stores and free plan grants live in OFiDCrypt Commerce (points-engine repo,
 // account-service/src/commerce/staffStores.js and grants.js); this function only lets these requests through, after the shared
 // sign-in, host and change checks (cloudflare/functions-lib/admin-api.js), with the Access sign-in passed on. Commerce checks

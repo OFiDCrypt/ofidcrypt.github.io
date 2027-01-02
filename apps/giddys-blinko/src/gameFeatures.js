@@ -1,5 +1,5 @@
 /**
- * GAME FEATURES from the admin panel (Madden, Dec 29: "Add the plinko game and world builder to a feature toggle for testing"; "We can enable
+ * GAME FEATURES from the admin panel (Tokin, Dec 29: "Add the plinko game and world builder to a feature toggle for testing"; "We can enable
  * that for testers cause we have the switch already"). The points engine keeps one switch per feature, off, testers or everyone, set on
  * admin.giddys.ca (Testing > Game tests). This file only reads them, for the parts of the game that follow a switch:
  *

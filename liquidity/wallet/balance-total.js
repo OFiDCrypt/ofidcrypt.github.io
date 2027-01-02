@@ -5,7 +5,7 @@
      value    the flag, the balance, then the code (CAD)
      note     the flag, then a short line in place of the total (a balance that failed to load)
    The currency's flag hangs from a thin pole on the LEFT and is there from the start, in every state; it never moves
-   (Madden, Dec 27: "The flag should start in position on the left with no price, and the country currency code should add on
+   (Tokin, Dec 27: "The flag should start in position on the left with no price, and the country currency code should add on
    fade in after the price is populated and slide left"). The balance comes in to the flag's right; once it is in, the code
    fades in and slides left into place after it. On the way out it is the exact reverse: the code slides back right and fades,
    then the balance goes. All inside a row whose height never changes, so the card never jumps. A new value in the same state
@@ -64,10 +64,10 @@ function fill({ row, inner, value }, kind, text) {
 }
 
 // The total follows its own length: a balance with more digits gets just small enough to keep the flag, the balance and the
-// code on one line inside the card, on any phone (Madden, Dec 27: "as long as the total amount adapts to character length so
+// code on one line inside the card, on any phone (Tokin, Dec 27: "as long as the total amount adapts to character length so
 // large numbers still fit"). A balance that already fits keeps the card's own size (wallet.css .amount).
 // Only the balance shrinks: the flag on its pole and the code keep their size and place, and the row keeps its baseline (a
-// hidden full-size 0, wallet.css .amount-in::before), so the flag never moves when the price comes in (Madden, Dec 27: the flag
+// hidden full-size 0, wallet.css .amount-in::before), so the flag never moves when the price comes in (Tokin, Dec 27: the flag
 // rose a fraction after the price loaded, because the whole row, pole included, had been made a little smaller).
 const MIN_PX = 16;
 function fit(row, inner) {
@@ -116,7 +116,7 @@ export async function showTotal(kind, text = '') {
     if (!slide) { fill(p, kind, text); return; }
     const codeStays = was === 'value' && kind === 'value';   // a new currency's balance: the code stays, and glides
     // A newer change can take over while this one slides out. It must not leave its slide-out behind: those slides hold the end
-    // frame (fill: forwards), so a left-over one kept the balance or the code see-through until a reload (Madden, Dec 30: "price
+    // frame (fill: forwards), so a left-over one kept the balance or the code see-through until a reload (Tokin, Dec 30: "price
     // can show blank ... usually fixes on refresh"). So each one is cancelled when its change gives up.
     if (was === 'value' && !codeStays) {   // the code first: back to the right, fading
         const out = p.code.animate(CODE_OUT, { ...CODE, fill: 'forwards' });
@@ -148,7 +148,7 @@ export async function setTotalCurrency(code) {
     const outs = both.map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { ...FADE, fill: 'forwards' }));
     await Promise.all(outs.map((a) => a.finished.catch(() => {})));
     // A newer switch took over: clear this one's fade-out (it holds opacity 0), or the flag and the code stayed hidden until a
-    // reload (Madden, Dec 30: "Sometimes the flag doesn't load on web"). The newer switch's own fade covers them meanwhile.
+    // reload (Tokin, Dec 30: "Sometimes the flag doesn't load on web"). The newer switch's own fade covers them meanwhile.
     if (mine !== fading) { outs.forEach((a) => a.cancel()); return; }
     glideApart([p.code], swap);
     outs.forEach((a) => a.cancel());

@@ -1,5 +1,5 @@
 /*
- * Contact forms that open below a module (liquidity/contact/more-info.js; Madden, Dec 29-30).
+ * Contact forms that open below a module (liquidity/contact/more-info.js; Tokin, Dec 29-30).
  * Used on www.ofidcrypt.com/pages/merchant-services ("Get more info") and the giddys.ca home ("Send us a note").
  * Moved out of brands/ofidcrypt/pages.css on Dec 30 so both brands share one copy; colours come from each brand's
  * variables. The base .form rules below repeat pages.css's, scoped under .more-info, because the Giddy's home

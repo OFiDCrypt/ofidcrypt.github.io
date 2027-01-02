@@ -1,5 +1,5 @@
 /* Liquidity daily spin reminder: whether the Daily Wheel slides out on its own once a day, and the two controls that change it
-   (Madden, Dec 31: "The 24 hour notification for daily wheel should slide out automatically with a checkbox for do not remind me
+   (Tokin, Dec 31: "The 24 hour notification for daily wheel should slide out automatically with a checkbox for do not remind me
    and a way to reset that in the shop account/leaderboards panel section").
 
    One choice per account, kept on the points engine (POST /v1/wheel/remind { on }; GET /v1/wheel answers remind), so a tick in

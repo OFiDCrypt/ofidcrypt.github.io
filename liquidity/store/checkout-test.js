@@ -18,7 +18,7 @@ export function savedWallet() {
 }
 
 /** { on, products: [{ id, title, kind, price, desc, image }], tokens: [{ sym, label, mint }] } from the server. Test list only
- *  (Madden, Dec 27): on is true only for a wallet on the owner's test list, so the saved wallet goes with the ask. */
+ *  (Tokin, Dec 27): on is true only for a wallet on the owner's test list, so the saved wallet goes with the ask. */
 export const loadShop = (base, wallet = savedWallet()) => createCaller(base)(`/api/test-shop${wallet ? `?wallet=${encodeURIComponent(wallet)}` : ''}`);
 
 export function createApi(base, store, { catalog } = {}) {

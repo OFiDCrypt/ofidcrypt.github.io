@@ -1,13 +1,13 @@
 /*
- * Contact forms (Madden, Dec 29-30): a button in a page module opens a short form right below that module, and what the
- * visitor writes is emailed to Madden (functions/api/more-info.js). The inbox goes by the site: www.ofidcrypt.com forms
+ * Contact forms (Tokin, Dec 29-30): a button in a page module opens a short form right below that module, and what the
+ * visitor writes is emailed to Tokin (functions/api/more-info.js). The inbox goes by the site: www.ofidcrypt.com forms
  * mail me@ofidcrypt.com ("Get more info" on Merchant Services), giddys.ca forms mail hello@giddys.ca ("Send us a note"
  * on the Giddy's home).
  *
  * Markup (any page, any module; styles: liquidity/contact/more-info.css, linked by the page):
  *   <button class="btn btn-primary" type="button" data-more-info aria-controls="ID" aria-expanded="false">…</button>
  *   <div class="more-info" id="ID" hidden> <form class="form more-info-form" novalidate> … </form> … </div>
- * The button's words are the page's (merchant-services: "Get more info", Madden's words for it). The form's fields: name, email, business (optional), message, and website, a field people never see (spam check).
+ * The button's words are the page's (merchant-services: "Get more info", Tokin's words for it). The form's fields: name, email, business (optional), message, and website, a field people never see (spam check).
  * The panel's .more-info-done shows after a send; .more-info-error shows a problem; [data-fallback] (the email address
  * to write to) shows when the form can't send, so the visitor always has a way to reach us.
  *

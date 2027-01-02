@@ -1,4 +1,4 @@
-// The card gifts page's server side: admin.giddys.ca/admin/api/gifts/... (Madden, Dec 25: "add a collectible card gift ... to admin
+// The card gifts page's server side: admin.giddys.ca/admin/api/gifts/... (Tokin, Dec 25: "add a collectible card gift ... to admin
 // panel where we can set a message and set a card and have user collect on next log in"). The gifts live in the points engine
 // (src/cardGifts.js there): this function only lets three requests through, after the shared sign-in, host and change checks in
 // cloudflare/functions-lib/admin-api.js. The engine checks the Access sign-in again and logs every change. The page finds players

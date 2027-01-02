@@ -4,7 +4,7 @@
 // Styles: store.css, core.css (.play-bar, .btn-lg) and nav-pop.css. A page that already has the sheets keeps its own.
 
 const FRAME = `
-<!-- Cart bar: the Blinko tab's Play bar (core.css .play-bar, .btn-lg), pinned above the lower nav while the cart has something in it (Madden, Dec 28) -->
+<!-- Cart bar: the Blinko tab's Play bar (core.css .play-bar, .btn-lg), pinned above the lower nav while the cart has something in it (Tokin, Dec 28) -->
 <div class="play-bar cart-bar" id="cartBar" data-nav-stack>
   <button class="btn btn-primary btn-lg" type="button" data-open="cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8zm4 0a3 3 0 0 1 6 0"/></svg>My cart <span class="count" id="cartBarCount"></span></button>
 </div>

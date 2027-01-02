@@ -1,5 +1,5 @@
 /**
- * CARD SWAPS, steps 2 and 3: offline and nearby (Madden, Dec 30: "Build offline swaps"; then "Also swap over a link": Bluetooth in the Play
+ * CARD SWAPS, steps 2 and 3: offline and nearby (Tokin, Dec 30: "Build offline swaps"; then "Also swap over a link": Bluetooth in the Play
  * app with Wi-Fi as the fallback, built so the iPhone app can follow). Two players with no signal agree a swap face to face. Each phone signs
  * the same terms text (src/swapTerms.js) with its own key (src/swapKeys.js). Nothing moves on the phones: whichever phone gets signal first
  * sends the agreement, and the points engine checks both signatures and moves both cards at once (POST /v1/swaps/offline, the engine's

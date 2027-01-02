@@ -1,6 +1,6 @@
 // ================================================================
 // admin/admin-nav.js
-// The admin site's navigation, in the sites' Liquidity style (Madden, Jan 2, 2027: "structure the admin panel more like a
+// The admin site's navigation, in the sites' Liquidity style (Tokin, Jan 2, 2027: "structure the admin panel more like a
 // style website with similar style navigation"). One table, AREAS, lists every admin page once, grouped into six areas; this
 // file draws from it:
 //   1. the header's top nav (computers) and the menu button and menu sheet (phones), which liquidity/core.js then opens and closes
@@ -8,7 +8,7 @@
 //   3. the area in each page's crumb line ("Admin / Shop / Orders") and the page's related links under it
 //   4. the admin home's areas and page cards (admin/index.html, #adminAreas), with the brand strips
 //   5. the switch between the Giddy's admin (admin.giddys.ca) and the OFiDCrypt admin (admin.ofidcrypt.com)
-// One admin/ folder serves both addresses (Madden, Jan 2, 2027: "Build step 1"). A page tagged admin: 'giddys' or 'ofidcrypt'
+// One admin/ folder serves both addresses (Tokin, Jan 2, 2027: "Build step 1"). A page tagged admin: 'giddys' or 'ofidcrypt'
 // shows only on that admin; an untagged page shows on both. Each address draws only the areas that have its pages.
 // Each page loads it right after its <header>, before liquidity/core.js, so the nav is there at first paint and core.js finds
 // the menu. A page whose own bottom bar fills the lower nav's place (the blog editor's dock) sets data-admin-tabs="off" on <body>.

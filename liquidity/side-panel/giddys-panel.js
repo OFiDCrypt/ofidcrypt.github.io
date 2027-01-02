@@ -1,4 +1,4 @@
-/* The Giddy's side panel: what the left and right panels hold on a Giddy's page (Madden, Dec 27, 2026; Side panel plan).
+/* The Giddy's side panel: what the left and right panels hold on a Giddy's page (Tokin, Dec 27, 2026; Side panel plan).
    Loaded as a module on pages that turn the panel on with <meta name="liquidity-side-panel" content="on"> (the Giddy's Shop app
    adds both, apps/giddys-shop/mobile/build-www.js). Without that meta this file does nothing, so a page can carry it safely.
 

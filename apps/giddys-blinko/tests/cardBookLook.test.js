@@ -1,5 +1,5 @@
 'use strict';
-// The card collection's Giddy's Cards look (Madden, Dec 29): space picture, logo, one header on every page, cards clear of the chest.
+// The card collection's Giddy's Cards look (Tokin, Dec 29): space picture, logo, one header on every page, cards clear of the chest.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -39,7 +39,7 @@ test('on every screen shape: the header rows in order, two rows of cards below i
   }
   const phone = shape(139), plain = shape(0);
   assert.equal(phone.card.h, 144, 'an iPhone in Safari keeps the full-size cards');
-  assert.ok(phone.rows[0] - phone.headBottom >= 10, 'and gets room under the header (Madden: the mockup\'s cards sat too high)');
+  assert.ok(phone.rows[0] - phone.headBottom >= 10, 'and gets room under the header (Tokin: the mockup\'s cards sat too high)');
   assert.equal(plain.back, 600, 'the plain 640 frame keeps BACK where it was (within 4)');
 });
 
@@ -111,7 +111,7 @@ test('a picture that fails to download is asked for again after a pause, and the
   assert.equal(result, false);
 });
 
-test('the Account drawer counts cards as the CARDS button and the collection do: holding an Original never reads 9 of 8 (Madden, Dec 29)', () => {
+test('the Account drawer counts cards as the CARDS button and the collection do: holding an Original never reads 9 of 8 (Tokin, Dec 29)', () => {
   require(path.join('..', 'src', 'view', 'cardBook.js'));
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'view', 'accountScreen.js'), 'utf8');
   assert.match(src, /GB\.cardCount\(have\)/, 'the drawer uses the shared count');

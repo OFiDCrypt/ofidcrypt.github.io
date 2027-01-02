@@ -1,4 +1,4 @@
-// admin.giddys.ca/orders (Madden, Dec 26: "Refunds and receipts"): the shop's orders from the swap server, newest first, with where each
+// admin.giddys.ca/orders (Tokin, Dec 26: "Refunds and receipts"): the shop's orders from the swap server, newest first, with where each
 // ships, how it was paid, its card receipt and its refunds. Refund opens a box for the amount (all that's left by default) and a reason;
 // one request key per press, so a double press refunds once. A refund shows as pending until the card processor confirms it.
 (function () {
