@@ -93,11 +93,12 @@
     root.setTimeout(function () {
       if (!el || el.hidden || !card.contains(doc.activeElement)) return;
       var toldUs = vv && vv.height < root.innerHeight - 120;
-      card.classList.toggle('is-typing', !toldUs);
-      var top = f.offsetTop - card.offsetTop, room = card.clientHeight;
-      var want = toldUs ? Math.max(0, top + f.offsetHeight - room + 16) : Math.max(0, top - 12);
-      if (toldUs && top >= card.scrollTop && top + f.offsetHeight <= card.scrollTop + room) return;   // already in sight
-      card.scrollTo({ top: want, behavior: still() ? 'auto' : 'smooth' });
+      var at = f.getBoundingClientRect().top - card.getBoundingClientRect().top, room = card.clientHeight, tall = f.offsetHeight;
+      // Told: the card already ends at the keyboard, so only a field below its end moves up. Not told: only a field in the lower
+      // part of the card, where a keyboard would be, moves up to just under the step bar. A field already in sight stays put.
+      if (toldUs ? at + tall <= room - 8 : at + tall <= room * 0.45) return;
+      if (!toldUs) card.classList.add('is-typing');
+      card.scrollTo({ top: card.scrollTop + (toldUs ? at + tall - room + 16 : at - 12), behavior: still() ? 'auto' : 'smooth' });
     }, 320);   // after the keyboard has come up
   }
   function typed(e) { if (!e.relatedTarget || !$('setupCardBody').contains(e.relatedTarget)) $('setupCardBody').classList.remove('is-typing'); }
@@ -133,10 +134,13 @@
     $('setupBody').innerHTML = (flow.demo ? '<div class="dev lean lean-left"><b>Test sign-up</b>Square sandbox and devnet only. Nothing goes live.</div>' : '') +
       (say ? '<p class="setup-say" role="alert">' + esc(say) + '</p>' : '') + st.body(V);
     var card = $('setupCardBody'); card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+    card.classList.remove('is-typing'); card.scrollTop = 0;   // each step starts at its top, right under the step bar
     $('setupBack').hidden = at === 0 || !!st.done || !!steps[at - 1].once;   // a step marked once (signing in) isn't gone back to
     $('setupNext').textContent = st.last || 'Next';
     var first = $('setupBody').querySelector('[data-code]') || $('setupBody').querySelector('input:not([type=radio]):not([type=checkbox]), select');
-    if (first && !say) first.focus({ preventScroll: true });
+    // On a computer the first field takes the cursor. On a phone only the code boxes do (the keyboard would otherwise jump up on
+    // every step and push the step's words out of sight)
+    if (first && !say && (!coarse || first.dataset.code != null)) first.focus({ preventScroll: true });
   }
   function keep() {
     if (!el) return;
