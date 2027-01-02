@@ -62,7 +62,8 @@
       title: 'Your points',
       sections: ['account', 'boards', 'apps', 'share'],
       // short: once Blinko is on this account the panel greys this button out as "Blinko linked" (Madden, Dec 27)
-      linkApps: [{ app: 'blinko', name: 'Giddy\u2019s Blinko', short: 'Blinko', open: function (token) { root.location.href = 'https://blinko.giddys.ca/#link=' + encodeURIComponent(token); } }],
+      // codeText: the code from another app reads "Link an app" (Madden, Jan 2: the longer default wrapped), as in the Giddy's Shop app
+      linkApps: [{ app: 'blinko', name: 'Giddy\u2019s Blinko', short: 'Blinko', codeText: 'Link an app', open: function (token) { root.location.href = 'https://blinko.giddys.ca/#link=' + encodeURIComponent(token); } }],
       onChange: function (m) { me = m; showChip(); draw(); tell(); },
       onAccountDeleted: function () { store.remove(FLAG); me = null; if (history) history.reset(); showChip(); draw(); tell(); },
     });
