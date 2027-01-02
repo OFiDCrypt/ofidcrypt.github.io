@@ -104,6 +104,15 @@ async function shoot(p, name) {
   console.log('ok', name);
 }
 
+/** A close-up of one element: its bottom edge ('bottom', for the list's line) or all of it, with a little room around */
+async function closeUp(p, selector, part, name) {
+  const box = await p.locator(selector).first().boundingBox();
+  const top = part === 'bottom' ? box.y + box.height - 36 : box.y - 10;
+  const height = part === 'bottom' ? 52 : box.height + 20;
+  await p.screenshot({ path: `${out}/${name}.png`, clip: { x: Math.max(0, box.x - 12), y: top, width: box.width + 24, height } });
+  console.log('ok', name);
+}
+
 const SAMPLE = JSON.stringify(wallets);
 async function set(browser, width, height) {
   wallets = JSON.parse(SAMPLE);
@@ -122,6 +131,8 @@ async function set(browser, width, height) {
   await p.mouse.up();
   await p.waitForSelector('.wslot[data-role="payment"][data-from="DjEw4Rk2Vf8mXq9TbN3pL7sYc6ZaH5uG1eJrW2oQk9Ty"]');
   await shoot(p, `${width}-3-roles`);
+  await closeUp(p, '#setupBody .setup-pay', 'bottom', `${width}-5-list-bottom`);
+  await closeUp(p, '#setupBody .wslots', 'all', `${width}-6-slots`);
   await p.click('#setupNext');
   await p.waitForSelector('#setupBody a[href*="koho"]');
   await shoot(p, `${width}-4-cash-out`);

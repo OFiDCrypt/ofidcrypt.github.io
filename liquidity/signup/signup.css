@@ -13,20 +13,19 @@ html.signup-wait main, html.signup-wait .footer { visibility: hidden; }
 .signup-lead { margin: 0; color: var(--ink-soft); }
 .signup-start { margin-bottom: 18px; }
 
-/* Your wallets (signup.js): three fixed role slots under each linked wallet (Tokin, Jan 2). A role's badge (core.css .badge)
-   sits in its slot; the same slot on another wallet is the plain outline badge, dashed, with a + that moves the role there.
-   A badge can be dragged onto a +: .wslot-drag is the copy that follows the pointer, .wslot-over the + it would land on. */
-.setup-pay .trow img.fit { object-fit: contain; border-radius: 9px; }   /* wallet and partner logos whole, not cut round */
-.trow .wslots { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.trow .wslot { justify-self: stretch; justify-content: center; min-height: 28px; }
-/* The slots lean like the list around them (Tokin, Jan 2: "it all has to be slanted except for the very last right edge"): both
-   sides lean at lean.css's 8deg, 4 px over a 28 px slot, and the row's last slot (.wslot-end) keeps its right edge upright, as the
-   list's right side is. A badge's plate is cut to that shape; a + is lean.css's .lean (.lean-left on the last) with dashed lines. */
-.wslot[data-from] { cursor: grab; touch-action: none; user-select: none; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
-.wslot-end[data-from] { clip-path: polygon(4px 0, 100% 0, 100% 100%, 0 100%); }
-.wslot-empty { --lean-radius: 6px; border: 0; background: none; color: var(--ink-muted); font: 700 16px/1 var(--font); cursor: pointer; }
-.wslot-empty::before, .wslot-empty::after { border-style: dashed; border-width: 1px; }
-.wslot-empty::after { border-left: 0; }   /* the two pieces join with no line between them */
+/* Your wallets (signup.js): three fixed role slots under each linked wallet (Tokin, Jan 2). Each slot is lean.css's leaning shape,
+   so both sides lean like the list's left edge, and the row's last slot is .lean-left, keeping its right edge upright as the list
+   does ("it all has to be slanted except for the very last right edge"). A held role is the gold frame of core.css .badge-live
+   drawn on that shape; a free slot is the same shape in dashed lines with a + that moves the role there. A badge can be dragged
+   onto a +: .wslot-drag is the copy that follows the pointer, .wslot-over the + it would land on. */
+.setup-pay .trow img.fit { object-fit: contain; border-radius: 9px; animation: setup-fade .3s ease both; }   /* logos whole, faded in */
+.trow .wslots { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.trow .wslot { justify-self: stretch; justify-content: center; min-height: 28px; border: 0; background: none; --lean-radius: 6px; }
+.wslot::before, .wslot::after { border-width: 1px; border-color: var(--lean-line); }
+.wslot[data-from] { --lean-line: var(--gold-soft); cursor: grab; touch-action: none; user-select: none; }
+.wslot-empty { color: var(--ink-muted); font: 700 16px/1 var(--font); cursor: pointer; }
+.wslot-empty::before, .wslot-empty::after { border-style: dashed; }
+.wslot-empty::after { border-left: 0; }   /* the last slot's two pieces join with no line between them */
 .wslot-over { --lean-line: var(--brand); color: var(--brand-strong); }
 .wslot-drag { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; font-size: 10px; min-height: 28px; justify-content: center; }
 

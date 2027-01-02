@@ -33,7 +33,10 @@
    bottom corner and ending part way across; ::after is an upright box from there to the right edge, with the right corners rounded
    and no left border, drawn over ::before's leaning right end. Nothing upright reaches left of the lean, so no corner shows, and
    both take solid colours, so the shared top and bottom lines read as one. Hover, focus and a picked box colour both pieces. ---- */
-.lean-left::before { right: 45%; border-color: var(--lean-line); border-radius: var(--lean-radius) 0 0 var(--lean-radius); background: var(--lean-fill); transform: skewX(var(--lean-angle)); transform-origin: bottom left; }
+/* Where the two pieces overlap, only ::after draws the top and bottom lines (Tokin, Jan 2: "the bottom edge of the container itself
+   is pretty messed up"): ::before is cut off a little past ::after's start, so its slanted copy of the lines never doubles them. */
+.lean-left::before { right: 45%; border-color: var(--lean-line); border-radius: var(--lean-radius) 0 0 var(--lean-radius); background: var(--lean-fill); transform: skewX(var(--lean-angle)); transform-origin: bottom left;
+  clip-path: inset(0 34% 0 0); }
 .lean-left::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: 35%; right: 0; z-index: -1; border: 2px solid var(--lean-line); border-left: 0;
   border-radius: 0 var(--lean-radius) var(--lean-radius) 0; background: var(--lean-fill); transition: border-color 200ms ease;
