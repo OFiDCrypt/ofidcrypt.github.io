@@ -37,7 +37,7 @@
       '<article class="card policy-card"><p><strong>Every plan has</strong></p><ul>' +
       EVERY.map(function (r) { return '<li><strong>' + esc(r[0]) + '.</strong> ' + esc(r[1]) + '.</li>'; }).join('') + '</ul>' +
       '<h2>Concierge</h2><p>Concierge isn\u2019t a plan. We take a commission on each item we sell for you, shown in the offer before you accept. The rate isn\u2019t set yet.</p></article>' +
-      '<p class="note">Prices in Canadian dollars, for testing only. Read the <a href="/pages/seller-terms">seller terms</a>.</p>';
+      '<div class="policy-end"><p class="note">Prices in Canadian dollars, for testing only. Read the <a href="/pages/seller-terms">seller terms</a>.</p></div>';
   }
 
   A.ready.then(function (on) {
