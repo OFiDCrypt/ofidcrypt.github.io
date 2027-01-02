@@ -148,25 +148,69 @@ button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow
 .coform .wide-field { grid-column: 1 / -1; }
 .field { display: grid; gap: 6px; font-size: 14px; color: var(--ink-soft); font-weight: 600; align-content: start; }
 .field .opt { font-weight: 400; color: var(--ink-muted); }
-.field input, .field select { min-height: 50px; width: 100%; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 16px/1.2 var(--font); padding: 0 14px; }
+.field input, .field select {
+  min-height: 50px;
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 16px/1.2 var(--font);
+  padding: 0 14px;
+}
 .field input:disabled { opacity: 0.6; }
 .field input:focus, .field select:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
 .field input[aria-invalid="true"] { border-color: var(--soon); }
 .ferr { font-weight: 500; font-size: 13px; color: var(--soon); }
 .pay { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.ptile { display: grid; gap: 6px; align-content: start; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-align: left; font: inherit; }
+.ptile {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+}
 .ptile[aria-pressed="true"] { border-color: var(--brand); background: var(--surface-strong); box-shadow: inset 0 0 0 1px var(--brand); }
 .ptile[disabled] { opacity: 0.6; }
 .ptile b { font-size: 16px; }
 .ptile span { font-size: 13px; color: var(--ink-muted); }
 .ptile .badge { font-size: 10px; min-height: 20px; padding: 2px 8px; color: var(--plate-ink, var(--soon)); } /* beats .ptile span's grey */
 .wallets { display: grid; gap: 8px; }
-.choice { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font: inherit; text-align: left; cursor: pointer; width: 100%; }
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
 .choice img, .choice .tile { width: 40px; height: 40px; border-radius: 12px; flex: none; }
 .choice .tile { background: var(--support); display: grid; place-items: center; font-weight: 700; color: #fff; }
 .choice div { flex: 1; display: grid; }
 .choice span { font-size: 13px; color: var(--ink-muted); }
-.wstate { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; color: var(--ink-soft); }
+.wstate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-soft);
+}
 .wstate i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-muted); flex: none; }
 .wstate.on i { background: var(--live); }
 .wstate span { flex: 1; }
@@ -196,8 +240,21 @@ button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow
    Dec 29: the same on the website and the app).
    It slides up from behind the lower nav and back down the same way. Phones only, like the Play bar: wider screens keep the
    header's Cart button. */
-.cart-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 16; transform: translateY(calc(100% + 58px + env(safe-area-inset-bottom))); visibility: hidden; transition: transform 260ms ease, visibility 0s linear 260ms; }
-body:has(> .tabs) .cart-bar { bottom: calc(58px + env(safe-area-inset-bottom)); padding-bottom: 14px; }   /* 2 px under the nav's top edge (the nav is 60 px), so no line of the page shows between; the Demo mode tab sits on top of the bar (demo-tab.js, Madden, Dec 29), not under it */
+.cart-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 16;
+  transform: translateY(calc(100% + 58px + env(safe-area-inset-bottom)));
+  visibility: hidden;
+  transition: transform 260ms ease, visibility 0s linear 260ms;
+}
+/* 2 px under the nav's top edge (the nav is 60 px), so no line of the page shows between; the Demo mode tab sits on top of the bar (demo-tab.js, Madden, Dec 29), not under it */
+body:has(> .tabs) .cart-bar {
+  bottom: calc(58px + env(safe-area-inset-bottom));
+  padding-bottom: 14px;
+}
 .cart-bar.is-on { transform: none; visibility: visible; transition: transform 260ms ease, visibility 0s; }
 .cart-bar .btn { gap: 10px; }
 .cart-bar .count { background: #fff; color: var(--bg); }

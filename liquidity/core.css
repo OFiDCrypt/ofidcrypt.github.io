@@ -69,7 +69,7 @@ p { margin: 0; }
 .count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--brand); color: #fff; font-size: 13px; display: grid; place-items: center; }
 .count:empty { display: none; }
 /* Header wallet chip and its menu: the wallet page's own (wallet.html, assets/js/webapp/wallet.js) and, on every other page of a
-   host with header tools, the same chip from liquidity/wallet/wallet-status.js. Live dot: wallet.js's "emerald" class or .is-live.
+   host with header tools, the same chip from liquidity/wallet/wallet-status.js. Live dot: .is-live (wallet.js setWalletState).
    As on the wallet page, the chevron shows only with no wallet; connected, a tap opens the menu. */
 .acct-wrap { position: relative; }
 .acct {
@@ -79,7 +79,7 @@ p { margin: 0; }
 html[data-header="account"] .acct-wrap { flex: none; display: flex; align-items: center; }
 html[data-header="account"] .acct { white-space: nowrap; }   /* the app's header: one line; the brand's name gives way instead */
 .acct i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-muted); }
-.acct[class*="emerald"] i, .acct.is-live i { background: var(--live); }
+.acct.is-live i { background: var(--live); }
 #walletBtnText { text-transform: lowercase; }
 #walletBtnText::first-letter { text-transform: uppercase; }
 .acct svg { flex: none; width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; transition: transform 240ms ease; }
