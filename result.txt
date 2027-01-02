@@ -1,0 +1,3 @@
+board {"tabs":["giddys-shop","Giddy’s","Week","All time"],"radius":"999px","font":"13px","heads":["Leaderboards"]}
+ok board buttons are pills (radius 999px, 13px)
+ok no Linked apps card on the Points tab
