@@ -10,7 +10,7 @@ const E = GB.CONFIG.card.emotes;
 
 test('all 100 Series 1 cards are in the book, six to a page in number order, then the boost page last', () => {
   const pages = GB.cardPages({}), looks = pages.filter(p => p.looksOnly || p.comingSoon);
-  assert.equal(looks.length, 20);   // 17 emote pages, Pixel Giddy, Giddy Geezers (Jan 2 2027), boosts
+  assert.equal(looks.length, 22);   // 17 emote pages, Pixel Giddy and Giddy Geezers two each (Jan 2 2027), boosts
   const emotes = looks.filter(p => p.id === 'bouncy');
   assert.deepEqual(emotes.map(p => !!p.looksOnly), [true, ...Array(16).fill(false)], 'before launch only the first page is face up (Madden, Dec 29)');
   assert.ok(emotes.slice(1).every(p => p.comingSoon), 'the rest are placeholders, marked Coming soon');
@@ -151,9 +151,10 @@ test('Pixel Giddy and Giddy Geezers (Tokin, Jan 2 2027: "the same status as the 
   const pages = GB.cardPages({});
   S.forEach(sr => {
     const pg = pages.filter(p => p.looksSeries === sr.id);
-    assert.equal(pg.length, 1, sr.id + ': one page');
+    assert.deepEqual(pg[0].kinds.map(k => k.id), sr.preview, sr.id + ': the three previews on the first page');
     assert.ok(pg[0].looksOnly && !pg[0].comingSoon, sr.id + ': face up before launch');
-    assert.ok(pg[0].kinds.length >= 2 && pg[0].kinds.length <= 6, sr.id + ': its cards on one page');
+    assert.ok(pg.slice(1).every(p => p.comingSoon && !p.looksOnly), sr.id + ': the rest Coming soon');
+    assert.deepEqual(pg.flatMap(p => p.kinds).map(k => k.id).sort(), sr.kinds.map(k => k.id).sort(), sr.id + ': every card of the spec, once');
     const head = GB.EmotePage.header(pg[0]);
     assert.equal(head.series, `${sr.collection.name}  \u00b7  Series 1`);
     assert.match(head.hint, /^Coming soon/);
@@ -176,7 +177,8 @@ test('Pixel Giddy and Giddy Geezers (Tokin, Jan 2 2027: "the same status as the 
   try {
     const p2 = GB.cardPages({});
     assert.ok(!p2.some(p => p.looksSeries === 'pixel-giddy'), 'hidden: no page');
-    const gz = p2.find(p => p.looksSeries === 'giddy-geezers');
-    assert.ok(gz && !gz.looksOnly && !gz.comingSoon, 'live: an ordinary page, every card not found yet');
+    const gz = p2.filter(p => p.looksSeries === 'giddy-geezers');
+    assert.ok(gz.length && gz.every(p => !p.looksOnly && !p.comingSoon), 'live: ordinary pages, every card not found yet');
+    assert.deepEqual(gz.flatMap(p => p.kinds).map(k => k.num), [1, 2, 3, 4, 5, 6], 'live: in number order');
   } finally { GB.EmotePage.setSeries(null); }
 });

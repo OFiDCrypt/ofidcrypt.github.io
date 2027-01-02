@@ -73,9 +73,14 @@
       seriesCfg().forEach(sr => {   // Pixel Giddy, Giddy Geezers: the same as the emote pages, one series each
         const state = stateOf(sr);
         if (state === 'hidden') return;
-        const per = sr.perPage || 6, parts = Math.ceil(sr.kinds.length / per), preview = state === 'preview', faceUp = sr.previewPages === undefined ? 1 : sr.previewPages;
-        for (let i = 0; i < parts; i++) out.push({ ...(sr.collection || { id: sr.id, name: sr.id }), kinds: sr.kinds.slice(i * per, (i + 1) * per), looksSeries: sr.id,
-          looksOnly: preview && i < faceUp, comingSoon: preview && i >= faceUp, part: i + 1, parts });
+        const per = sr.perPage || 6, preview = state === 'preview', chunk = list => Array.from({ length: Math.ceil(list.length / per) }, (_, i) => list.slice(i * per, (i + 1) * per));
+        // preview: the series' `preview` cards face up on a page of their own, every other card after them as "Coming soon" (as the emote
+        // pages); live: every card in number order, each shown like any card not found yet
+        const first = preview && Array.isArray(sr.preview) ? sr.preview.map(id => sr.kinds.find(k => k.id === id)).filter(Boolean) : [];
+        const groups = first.length ? [first, ...chunk(sr.kinds.filter(k => !first.includes(k)))] : chunk(sr.kinds);
+        const faceUp = first.length ? 1 : (sr.previewPages === undefined ? 1 : sr.previewPages);
+        groups.forEach((kinds, i) => out.push({ ...(sr.collection || { id: sr.id, name: sr.id }), kinds, looksSeries: sr.id,
+          looksOnly: preview && i < faceUp, comingSoon: preview && i >= faceUp, part: i + 1, parts: groups.length }));
       });
       if (GB.EmotePage.boostsOn()) { const b = boostCfg(); out.push({ ...(b.collection || { id: 'boosts', name: 'Boost cards' }), kinds: b.kinds, looksOnly: true, boosts: true, part: 1, parts: 1 }); }
       return out;
