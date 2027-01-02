@@ -136,6 +136,7 @@
     concierge: { title: 'Sell with Concierge', steps: conciergeSteps, done: function () { root.location.assign('/pages/concierge-request'); } },
   };
   function open(id) {
+    if (!options) { S.toast('One moment…'); load().then(function () { if (options) open(id); else S.toast('Setup isn’t reachable right now. Try again in a moment.'); }); return; }
     var f = FLOWS[id];
     if (id === 'business' && merchant) { S.toast('Your store is open. Changes come with the store builder.'); return; }
     var steps = f.steps();
@@ -147,7 +148,9 @@
 
   // ====================== 4. THE ACCOUNT PANEL ======================
   function fromProfile(p) { if (!p) return; ['name', 'phone', 'street', 'unit', 'city', 'region', 'postal'].forEach(function (k) { if (p[k] != null) V[k] = p[k]; }); }
+  var loading = null;
   function load() {
+    if (loading) return loading;
     var calls = [A.commercePublic('GET', '/v1/commerce/setup/options').then(function (o) { options = o; }, function () { options = null; })];
     if (A.signedIn()) calls.push(
       A.me().then(function (m) { me = m; }, function () { me = null; }),
@@ -155,7 +158,8 @@
       A.commerce('GET', '/v1/commerce/me/merchant').then(function (r) { merchant = r.merchant; }, function () {}),
       A.commerce('GET', '/v1/concierge/me/seller').then(function (r) { seller = r.seller; if (seller) { V.hand = seller.handover; V.town = seller.town; V.interac = seller.payoutEmail; } }, function () {}),
       A.commerce('GET', '/v1/commerce/me/payouts').then(function (r) { payouts = r; }, function () {}));
-    return Promise.all(calls).then(paint);
+    loading = Promise.all(calls).then(paint).then(function () { loading = null; }, function () { loading = null; });
+    return loading;
   }
   function paint() {
     var box = root.document.getElementById('signupAccount');
@@ -166,13 +170,13 @@
       ['Store', merchant ? merchant.displayName + (merchant.isTest ? ' (test)' : '') + (s ? ' \u00b7 commerce.ofidcrypt.com/' + s.address : '') : 'None yet'],
       ['Concierge', seller ? 'Ready to send items' : 'Not set up']]) +
       '<div class="btn-row"><button class="btn" type="button" id="signupOut">Sign out</button><button class="btn" type="button" id="signupOutAll">Sign out everywhere</button></div>';
-    root.document.getElementById('signupOut').onclick = function () { A.signOut().then(reset); };
+    root.document.getElementById('signupOut').onclick = function () { A.signOut(); };   // onChange below clears the page
     root.document.getElementById('signupOutAll').onclick = function () {
-      A.signOutAll().then(function (r) { S.toast('Signed out on ' + (r.sessions || 1) + (r.sessions === 1 ? ' device' : ' devices')); }, function () { S.toast('Signed out here. Try Sign out everywhere again when you\u2019re online.'); }).then(reset);
+      A.signOutAll().then(function (r) { S.toast('Signed out on ' + (r.sessions || 1) + (r.sessions === 1 ? ' device' : ' devices')); }, function () { S.toast('Signed out here. Try Sign out everywhere again when you\u2019re online.'); });
     };
   }
   function reset() { me = merchant = seller = payouts = null; Object.keys(V).forEach(function (k) { delete V[k]; }); if (demo) fillTest(); paint(); }
-  A.onChange(function () { load(); });
+  A.onChange(function (on) { if (on) load(); else reset(); });   // here, or another tab
 
   // ====================== 5. DEMO MODE ======================
   var TEST = { name: 'Demo Tester', phone: '250 555 0100', street: '100 Test Street', city: 'Kelowna', region: 'BC', postal: 'V1Y 0A1',

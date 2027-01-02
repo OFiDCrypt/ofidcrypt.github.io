@@ -99,7 +99,7 @@
     var card = $('setupCardBody'); card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
     $('setupBack').hidden = at === 0 || !!st.done;
     $('setupNext').textContent = st.last || 'Next';
-    var first = $('setupBody').querySelector('input:not([type=radio]):not([type=checkbox]), select');
+    var first = $('setupBody').querySelector('[data-code]') || $('setupBody').querySelector('input:not([type=radio]):not([type=checkbox]), select');
     if (first && !say) first.focus({ preventScroll: true });
   }
   function keep() {
