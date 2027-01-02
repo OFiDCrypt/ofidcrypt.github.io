@@ -7,7 +7,7 @@
  *              A tap goes to the host as onAction('sign-in', { provider }); without a host it says COMING SOON.
  *   This phone guests only, when the host offers it (bridge.canClearPhone): CLEAR THIS PHONE (onAction('clear-phone'); the host confirms first).
  *   Account    a guest player (profile.guest: nobody has named it yet) gets PICK A PLAYER NAME first (onAction('pick-name')); SAVE YOUR PROGRESS
- *              (onAction('save-progress'), optional email sign-in) while profile.canSave. Then, signed in, when the host allows it: the leaderboard switch and CHANGE MY NAME (profile.canShare, profile.onLeaderboards), LINK ANOTHER APP (onAction('link-code')) and DELETE ACCOUNT (onAction('delete-account')), and a gentle line asking to link when profile.nudge is set.
+ *              (onAction('save-progress'), optional email sign-in) while profile.canSave. Then, signed in, when the host allows it: the leaderboard switch and CHANGE MY NAME (profile.canShare, profile.onLeaderboards), LINK AN APP (onAction('link-code')) and DELETE ACCOUNT (onAction('delete-account')), and a gentle line asking to link when profile.nudge is set.
  *   Record     best time, wins-losses and best score (this device, or the account's when the host passes profile.stats).
  *   Rank       a shortcut to the leaderboard, with "You are #n" when the host's rankings include the player.
  *   Cards      how many are found, and a button for the collection.
@@ -504,7 +504,7 @@
     }
 
     /**
-     * The buttons inside the account card, in order: SAVE YOUR PROGRESS (or SIGNED IN), the leaderboard switch, LINK ANOTHER APP with the apps
+     * The buttons inside the account card, in order: SAVE YOUR PROGRESS (or SIGNED IN), the leaderboard switch, LINK AN APP with the apps
      * already linked under it, the wallet buttons, the player id on test pages, DELETE SOME DATA, DELETE ACCOUNT, then Sign out on this phone.
      * The name and SHARE MY RANK live on the card itself now. Each shows only when the host says it can.
      */
@@ -519,7 +519,7 @@
           label: profile.onLeaderboards ? 'SHOW ME ON LEADERBOARDS: ON' : 'SHOW ME ON LEADERBOARDS: OFF',
           on: profile.onLeaderboards === true,
         });
-      if (profile.canLink) list.push({ name: 'link-code', label: 'LINK ANOTHER APP', on: true, under: this.linkedLine(profile) });
+      if (profile.canLink) list.push({ name: 'link-code', label: 'LINK AN APP', on: true, under: this.linkedLine(profile) });
       if (profile.canWallet) {   // web only: cards held in the player's own wallet show in the collection
         const wlt = (profile.wallets || [])[0];
         list.push(wlt ? { name: 'unlink-wallet', label: 'UNLINK WALLET', on: false, under: short(wlt) } : { name: 'link-wallet', label: 'LINK A WALLET', on: false });

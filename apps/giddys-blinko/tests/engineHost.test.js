@@ -492,7 +492,7 @@ test('a held round (202) leaves the outbox, pays nothing, and tells the player o
   assert.ok(store.raw);
 });
 
-test('link wording and nudge: LINK ANOTHER APP, and any other app stops the nudge', async () => {
+test('link wording and nudge: LINK AN APP, and any other app stops the nudge', async () => {
   const { E, game, host, api } = make();
   host.options.onAction('sign-in', { provider: 'new' }); await settle();
   Object.values(E.players)[0].points = 1500; await api.refreshMe();
