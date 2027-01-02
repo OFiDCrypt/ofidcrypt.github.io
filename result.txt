@@ -1,0 +1,2 @@
+shop ["has-wallpaper","radial-gradient(at 20% 0%, rgba(167, 139, 250, 0.35), rgba(0, 0, 0, 0) 55%), radial-gradient(at 90% 40%, rgba(232, 121, 249, 0.14), rgba(0, 0, 0, 0) 50%), url(\""]
+points ["has-wallpaper","radial-gradient(at 20% 0%, rgba(167, 139, 250, 0.35), rgba(0, 0, 0, 0) 55%), radial-gradient(at 90% 40%, rgba(232, 121, 249, 0.14), rgba(0, 0, 0, 0) 50%), url(\""]
