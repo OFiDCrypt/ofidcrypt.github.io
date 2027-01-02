@@ -26,18 +26,21 @@ const log = [];
     const bar = [...document.querySelectorAll('[data-nav-stack]')].find((b) => b.getClientRects().length);
     const nav = document.querySelector('body > .tabs').getBoundingClientRect();
     // the lowest point of the tab that is actually drawn: its box bottom minus the clip's bottom inset
-    const m = /inset\(\S+ \S+ ([\d.]+)px/.exec(clip); const cut = m ? parseFloat(m[1]) : 0;
+    const last = clip.replace(/^inset\(\S+ \S+ /, '').replace(/\)$/, '');   // the bottom inset: "0px", "12px" or "calc(80% + 3px)"
+    const pc = /([\d.]+)%/.exec(last), px = /([\d.]+)px/.exec(last);
+    const cut = (pc ? parseFloat(pc[1]) / 100 * r.height : 0) + (px ? parseFloat(px[1]) : 0);
     return { on: t.classList.contains('on'), drawnBottom: Math.round(r.bottom - cut), boxBottom: Math.round(r.bottom), top: Math.round(r.top),
       barTop: bar ? Math.round(bar.getBoundingClientRect().top) : null, navTop: Math.round(nav.top), clip };
   });
 
   // 1. wallet: sink while scrolling down
   await p.goto(APP + '/wallet.html', { waitUntil: 'load' }); await wait(1500);
+  await p.evaluate(() => window.LiquidityDemoTab.set(true)); await wait(800);   // no wallet server here to say Demo mode: say it
   await p.screenshot({ path: `${OUT}/1-wallet-up.png` });
   const rest = await geo();
   await p.mouse.wheel(0, 300);
   let worst = 0;
-  for (let i = 0; i < 20; i++) { const g = await geo(); if (g) worst = Math.max(worst, g.drawnBottom - rest.boxBottom); if (i === 4) await p.screenshot({ path: `${OUT}/2-wallet-sinking.png` }); await wait(20); }
+  for (let i = 0; i < 20; i++) { const g = await geo(); if (g) worst = Math.max(worst, g.drawnBottom - rest.boxBottom); if (i === 3) await p.screenshot({ path: `${OUT}/2-wallet-sinking.png` }); await wait(20); }
   log.push(`wallet: tab at rest ends ${rest.navTop - rest.boxBottom} px above the nav's top edge; while sinking, drawn ${worst} px below its line ${worst <= 1 ? '(ok, hidden)' : '(FAIL, seen)'}`);
   await p.screenshot({ path: `${OUT}/3-wallet-sunk.png` });
 
