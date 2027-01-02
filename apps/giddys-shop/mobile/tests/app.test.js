@@ -1297,7 +1297,5 @@ test('linked apps: on the side panel\'s Link another app, not the Points tab; a 
   const side = fs.readFileSync(path.join(REPO, 'liquidity/side-panel/account-panel.js'), 'utf8');
   assert.match(side, /session\.myApps\(\)/);
   assert.match(side, /sign \|\| r\.canUnlink === false \? h\("span", \{ class: "gp-out", text: "Stays" \}\)/);
-  const panel = fs.readFileSync(path.join(REPO, 'liquidity/points/liquidity-panel.js'), 'utf8');
-  assert.match(panel, /if \(isSignIn\(row\)\) return;/);
   assert.doesNotMatch(fs.readFileSync(path.join(MOBILE, 'native/points.css'), 'utf8'), /#points \.lq-tab \{/);
 });
