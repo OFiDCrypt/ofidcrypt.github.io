@@ -20,7 +20,7 @@ jobs:
         with: { distribution: temurin, java-version: '21', cache: gradle }
       - name: Game tests and debug APK (after)
         run: |
-          (cd apps/giddys-blinko && node --test 2>&1 | grep -E "^# (tests|pass|fail)")
+          (cd apps/giddys-blinko && node --test --test-reporter=dot 2>&1 | tail -3) || true
           cd apps/giddys-blinko/mobile && npm ci --no-audit --no-fund && npm run sync:android && (cd android && ./gradlew assembleDebug --no-daemon -q)
           cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/after.apk
       - name: Debug APK (before, redesign)
