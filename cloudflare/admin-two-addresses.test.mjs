@@ -71,13 +71,18 @@ test('the activity log reads the address\u2019s own site, and other addresses ge
   assert.equal((await me.onRequest({ request: req('www.ofidcrypt.com', '/admin/api/me', 'owner@example.com'), env })).status, 404);
 });
 
-test('the nav: each admin shows only its own areas, and Concierge stays on both until step 2', () => {
+test('the nav: each admin shows only its own areas; Concierge is on the OFiDCrypt admin and Sales tax on both', () => {
   const nav = readFileSync(new URL('../admin/admin-nav.js', import.meta.url), 'utf8');
   const areas = new Function(`${/const AREAS = \[[\s\S]*?\n  \];/.exec(nav)[0]}; return AREAS;`)();
   const shown = (admin) => areas.filter((a) => a.pages.some((p) => !p.admin || p.admin === admin)).map((a) => a.id);
   assert.deepEqual(shown('giddys'), ['shop', 'players', 'games', 'content', 'testing', 'system']);
   assert.deepEqual(shown('ofidcrypt'), ['shop', 'content', 'system']);
   const concierge = areas.flatMap((a) => a.pages).find((p) => p.path === '/concierge');
-  assert.equal(concierge.admin, undefined);
-  for (const a of areas) if (typeof a.desc !== 'string') assert.ok(a.desc.giddys && a.desc.ofidcrypt, `${a.id}: a desc for each admin`);
+  assert.equal(concierge.admin, 'ofidcrypt');
+  assert.equal(areas.flatMap((a) => a.pages).find((p) => p.path === '/tax').admin, undefined);
+  for (const a of areas) {
+    for (const key of ['name', 'desc']) {
+      if (typeof a[key] !== 'string') assert.ok(a[key].giddys && a[key].ofidcrypt, `${a.id}: a ${key} for each admin`);
+    }
+  }
 });
