@@ -22,8 +22,9 @@ html.signup-wait main, html.signup-wait .footer { visibility: hidden; }
 /* Only the left side leans, as the list around them does (Tokin, Jan 2: "matches the lines of the container"): a badge's plate is
    cut 4 px in at the top left (28 px tall at lean.css's 8deg); a + is lean.css's .lean-left shape with dashed lines */
 .wslot[data-from] { cursor: grab; touch-action: none; user-select: none; clip-path: polygon(4px 0, 100% 0, 100% 100%, 0 100%); }
-.wslot-empty { border: 0; background: none; color: var(--ink-muted); font: 700 16px/1 var(--font); cursor: pointer; }
+.wslot-empty { --lean-radius: 6px; border: 0; background: none; color: var(--ink-muted); font: 700 16px/1 var(--font); cursor: pointer; }
 .wslot-empty::before, .wslot-empty::after { border-style: dashed; border-width: 1px; }
+.wslot-empty::after { border-left: 0; }   /* the two pieces join with no line between them */
 .wslot-over { --lean-line: var(--brand); color: var(--brand-strong); }
 .wslot-drag { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; font-size: 10px; min-height: 28px; justify-content: center; }
 
