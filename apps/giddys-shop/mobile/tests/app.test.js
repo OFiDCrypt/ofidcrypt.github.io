@@ -381,7 +381,7 @@ test('opening video: the files stay light (the video under 1.2 MB at full sharpn
 
 // Runs native/intro-video.js against a small stand-in page, clock and canvas. step(ms) moves the clock and draws the frames.
 function introRun({ played = false, reduce = false, playFails = false, loading = true, shop = true, shopReady = false } = {}) {
-  const calls = { lock: [], wheel: 0, play: 0, draws: 0 };
+  const calls = { lock: [], wheel: 0, play: 0, draws: 0, fades: [] };
   const listeners = {};
   const on = (key, f) => { (listeners[key] = listeners[key] || []).push(f); };
   let clock = 0;
@@ -391,6 +391,7 @@ function introRun({ played = false, reduce = false, playFails = false, loading =
     setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; if (k === 'src') this.src = ''; }, appendChild(c) { this.children.push(c); },
     addEventListener(t, f) { on(tag + ':' + t, f); }, remove() { this.removed = true; },
     pause() { this.paused = true; }, load() {}, play() { calls.play++; return playFails ? Promise.reject(new Error('no')) : Promise.resolve(); },
+    animate(keys, opt) { let done; const finished = new Promise((ok) => { done = ok; }); calls.fades.push({ tag, keys, opt, done }); return { finished }; },
     getContext: () => ({ setTransform() {}, clearRect() {}, save() {}, restore() {}, translate() {}, rotate() {}, scale() {}, fillRect() {},
       drawImage: () => { calls.draws++; } }) });
   const html = el('html');
@@ -430,7 +431,7 @@ test('opening video: once per launch, skipped with reduce-motion; Madden\'s orig
   assert.strictEqual(r.video.muted, true);
 });
 
-test('opening video: the bag waits for the shop\'s first drawing and the video; the squares start during the burst (0.5 s in), with the video still playing in them', async () => {
+test('opening video: the bag waits for the shop\'s first drawing and the video; then one cross-fade into the shop as the room goes dark', async () => {
   const r = introRun();
   r.fire('video:canplaythrough');
   r.fire('doc:DOMContentLoaded'); r.doc.readyState = 'interactive';
@@ -443,36 +444,39 @@ test('opening video: the bag waits for the shop\'s first drawing and the video; 
   assert.strictEqual(r.calls.play, 1);
   assert.ok(r.ctx.GiddysShopIntro.events.some((e) => /^shop-ready@/.test(e)));
   assert.deepStrictEqual(r.calls.lock, [['intro', true]]);
-  r.video.duration = 1.78; r.video.readyState = 4; r.video.videoWidth = 640; r.video.videoHeight = 1408;
+  r.video.duration = 1.75; r.video.readyState = 4; r.video.videoWidth = 640; r.video.videoHeight = 1408;
   r.fire('video:playing');
-  r.video.currentTime = 0.3; r.step(32);
-  assert.strictEqual(r.ctx.GiddysShopIntro.ended, '', 'before the burst: still just the video');
-  r.video.currentTime = 0.52; r.step(16);
-  assert.strictEqual(r.ctx.GiddysShopIntro.ended, 'burst', 'the squares start while the bag bursts, not after the video ends');
-  assert.strictEqual(r.calls.draws, 12 * 26, 'the first frame of squares is drawn at once, while the video still shows under it');
-  assert.ok(!r.layer.classList.contains('is-revealing'), 'no frame with neither the video nor the squares: no shop flash');
-  r.step(16);
-  assert.ok(r.layer.classList.contains('is-revealing'), 'see-through once the squares are on screen');
-  assert.strictEqual(r.video.paused, undefined, 'the video keeps playing inside the squares');
-  assert.strictEqual(`${r.ctx.GiddysShopIntro.tiles.cols}x${r.ctx.GiddysShopIntro.tiles.rows}`, '12x26', '32 px squares on a 384 px screen');
-  assert.deepStrictEqual(r.calls.lock.slice(-1), [['intro', false]], 'the shop takes taps once the squares start to leave');
-  assert.ok(r.calls.draws >= 2 * 12 * 26, 'every square drawn from the video, frame after frame');
-  r.step(1100);
-  assert.ok(r.layer.removed, 'all squares gone within about a second');
+  r.video.currentTime = 0.6; r.step(32);
+  assert.strictEqual(r.ctx.GiddysShopIntro.ended, '', 'while the bag bursts: just the video, nothing over it or cut into it');
+  assert.strictEqual(r.calls.fades.length, 0);
+  r.video.currentTime = 1.31; r.step(16);
+  assert.strictEqual(r.ctx.GiddysShopIntro.ended, 'dark', 'the hand-over starts as the room goes dark (1.3 s of 1.75 s)');
+  assert.strictEqual(r.calls.fades.length, 1, 'one cross-fade (Madden, Jan 2: no stitched squares, "it should seemless")');
+  const f = r.calls.fades[0];
+  assert.strictEqual(f.tag, 'div', 'the whole layer fades, the video playing inside it: nothing is swapped, so no gap and no flash');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(f.keys)), [{ opacity: 1 }, { opacity: 0 }]);
+  assert.strictEqual(f.opt.duration, 450);
+  assert.strictEqual(r.calls.draws, 0, 'no canvas, no squares');
+  assert.ok(r.layer.classList.contains('is-fading'), 'taps go through to the shop during the fade');
+  assert.strictEqual(r.video.paused, undefined, 'the video keeps playing under the fade');
+  assert.deepStrictEqual(r.calls.lock.slice(-1), [['intro', false]], 'the shop takes taps once the fade starts');
+  assert.ok(!r.layer.removed, 'the layer stays until the fade has finished');
+  f.done(); await settle();
+  assert.ok(r.layer.removed, 'then it goes');
+  assert.strictEqual(r.video.paused, true, 'and lets go of the video');
   assert.strictEqual(r.calls.wheel, 1, 'then the Daily Wheel may check');
 });
 
-test('opening video: a tap starts the squares at once; never ready, refused or stuck, the squares carry the still away', async () => {
+test('opening video: a tap starts a quicker fade at once; never ready, refused or stuck, the still bag fades out', async () => {
   const tap = introRun({ loading: false });
   tap.fire('video:canplaythrough'); tap.fire('video:playing');
   tap.fire('div:click');
   assert.strictEqual(tap.ctx.GiddysShopIntro.ended, 'tap');
-  tap.step(16);
-  assert.ok(tap.layer.classList.contains('is-revealing'));
+  assert.strictEqual(tap.calls.fades[0].opt.duration, 250);
   const slow = introRun();
   slow.runTimers(6000);
   assert.strictEqual(slow.ctx.GiddysShopIntro.ended, 'slow');
-  assert.strictEqual(slow.calls.draws, 12 * 26, 'drawn from the still');
+  assert.strictEqual(slow.calls.fades.length, 1, 'the still bag fades out');
   const refused = introRun({ playFails: true, loading: false, shopReady: true });
   refused.fire('video:canplaythrough');
   refused.step(48);
@@ -480,8 +484,8 @@ test('opening video: a tap starts the squares at once; never ready, refused or s
   assert.strictEqual(refused.ctx.GiddysShopIntro.ended, 'refused');
   const stuck = introRun({ loading: false });
   stuck.fire('video:canplaythrough'); stuck.fire('video:playing');
-  stuck.runTimers(3500);
-  assert.strictEqual(stuck.ctx.GiddysShopIntro.ended, 'cap', 'stuck before the burst: 3 s past it at most');
+  stuck.runTimers(4300);
+  assert.strictEqual(stuck.ctx.GiddysShopIntro.ended, 'cap', 'stuck before the dark: 3 s past it at most');
   const other = introRun({ loading: false, shop: false });
   other.fire('video:canplaythrough'); other.step(48);
   assert.strictEqual(other.calls.play, 1, 'a page without the store plays once it is read, as before');

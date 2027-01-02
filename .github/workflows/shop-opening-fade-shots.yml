@@ -1,0 +1,113 @@
+# The Shop app's opening, before (giddys-shop-play-testing) and after (this branch): filmed in Chrome at phone size and on an
+# Android emulator, then looked at frame by frame. Side branch shop-opening-fade only; left out at merge.
+name: Shop opening fade frames
+on:
+  push:
+    branches: [shop-opening-fade]
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Build the app's pages, after (this branch) and before (the build branch)
+        run: |
+          npm ci --no-audit --no-fund && npm run build
+          SHOP_SITE_DIST="$GITHUB_WORKSPACE/dist" SHOP_WWW_OUT=/tmp/www-after SHOP_NO_CAP_RUNTIME=1 node apps/giddys-shop/mobile/build-www.js --platform android
+          git worktree add /tmp/before origin/giddys-shop-play-testing
+          cd /tmp/before && npm ci --no-audit --no-fund && npm run build
+          SHOP_SITE_DIST=/tmp/before/dist SHOP_WWW_OUT=/tmp/www-before SHOP_NO_CAP_RUNTIME=1 node apps/giddys-shop/mobile/build-www.js --platform android
+      - name: Install Playwright, Google Chrome, ffmpeg
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chrome
+          sudo apt-get install -y -qq ffmpeg python3-pil >/dev/null
+      - name: Film the opening in Chrome
+        run: |
+          (cd /tmp/www-before && python3 -m http.server 8140 >/dev/null 2>&1 &)
+          (cd /tmp/www-after && python3 -m http.server 8141 >/dev/null 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots; S=apps/giddys-shop/mobile/tests/shots
+          for n in 1 2; do
+            NODE_PATH=/tmp/node_modules node $S/opening-film.js before$n http://localhost:8140 /tmp/shots | tee -a /tmp/shots/result.txt
+            NODE_PATH=/tmp/node_modules node $S/opening-film.js after$n http://localhost:8141 /tmp/shots | tee -a /tmp/shots/result.txt
+          done
+          for v in before1 after1 before2 after2; do
+            mkdir -p /tmp/f/$v && ffmpeg -loglevel error -i /tmp/shots/$v.webm -vf fps=25 /tmp/f/$v/f%03d.png
+            python3 -I $S/frames-report.py /tmp/f/$v chrome-$v /tmp/shots/chrome-$v-handover.png | tee -a /tmp/shots/result.txt
+          done
+          find /tmp/shots -maxdepth 1 -name '*.webm' -delete
+      - name: Push the results
+        if: always()
+        run: |
+          B="shop-opening-fade-shots-${GITHUB_SHA::7}-web"
+          mkdir -p /tmp/shots && cd /tmp/shots
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Web results for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [before, after]
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - name: The build branch's files, for before
+        if: matrix.side == 'before'
+        run: |
+          mkdir -p /tmp/keep && cp apps/giddys-shop/mobile/tests/shots/android-opening.sh apps/giddys-shop/mobile/tests/shots/frames-report.py /tmp/keep/
+          git checkout -q origin/giddys-shop-play-testing -- apps liquidity brands stores shop.html
+          mkdir -p apps/giddys-shop/mobile/tests/shots && cp /tmp/keep/android-opening.sh /tmp/keep/frames-report.py apps/giddys-shop/mobile/tests/shots/
+          grep -c "REVEAL_AT" apps/giddys-shop/mobile/native/intro-video.js
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Build the website
+        run: npm ci --no-audit --no-fund && npm run build
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: gradle }
+      - name: Debug APK
+        working-directory: apps/giddys-shop/mobile
+        run: |
+          npm ci --no-audit --no-fund && npm run sync:android
+          cd android && ./gradlew assembleDebug --no-daemon -q
+      - name: Enable KVM, ffmpeg
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-pil >/dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Film two cold starts on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          heap-size: 512M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash apps/giddys-shop/mobile/tests/shots/android-opening.sh apps/giddys-shop/mobile/android/app/build/outputs/apk/debug/app-debug.apk /tmp/android
+      - name: Frame by frame
+        if: always()
+        run: |
+          S=apps/giddys-shop/mobile/tests/shots
+          for n in 1 2; do
+            [ -s /tmp/android/open$n.mp4 ] || continue
+            mkdir -p /tmp/f/$n && ffmpeg -loglevel error -i /tmp/android/open$n.mp4 -vf "fps=30,scale=412:-1" /tmp/f/$n/f%03d.png
+            python3 -I $S/frames-report.py /tmp/f/$n android-${{ matrix.side }}$n /tmp/android/android-${{ matrix.side }}$n-handover.png | tee -a /tmp/android/result.txt
+          done
+          find /tmp/android -maxdepth 1 -name '*.mp4' -delete
+      - name: Push the results
+        if: always()
+        run: |
+          B="shop-opening-fade-shots-${GITHUB_SHA::7}-android-${{ matrix.side }}"
+          mkdir -p /tmp/android && cd /tmp/android
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Android frames for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
