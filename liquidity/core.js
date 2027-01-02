@@ -226,6 +226,22 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
     const sidePanel = !!document.querySelector('meta[name="liquidity-side-panel"][content="on"]');
     if (sidePanel) document.documentElement.dataset.sidePanel = "on";
     const signInHref = onBoard ? "#points" : BOARD + "#points";   // signed in or out, the picture opens the Leaderboard
+    // The way in to the one account (Madden, Jan 2, 2027: "a Sign in or Open a store link in the OFiDCrypt and Giddy's
+    // headers, so people can find the sign-up"). The sign-up page (pages/signup.html on www.ofidcrypt.com) is the account
+    // page: sign in with an emailed code, the checkout profile, a store and Concierge, all on the one account.
+    //   OFiDCrypt pages: the picture / "Sign in" opens the sign-up page (signed in: "Your account"), and "Open a store" is
+    //   the last of the header's links on computers and the last row of the phone menu.
+    //   Giddy's pages: the picture still opens the Leaderboard (the same account, with the points Giddy's pages are about),
+    //   and "Open a store" is the last row of the phone menu. The computer header is already full of links there.
+    //   The Giddy's Shop app (side panel or its own board page) is left as it was.
+    // A link to another of our sites carries the sign-in across (LiquidityAccountSession.goTo, the #acct= hand-off).
+    const ofid = !sidePanel && !document.querySelector('meta[name="liquidity-board"]') &&
+      (/(^|\.)ofidcrypt\.com$/.test(location.hostname) ||
+        (!/(^|\.)giddys\.ca$/.test(location.hostname) && document.querySelector(".site-footer[data-brand]")?.dataset.brand === "ofidcrypt"));
+    const onSignup = /\/pages\/signup(\.html)?$/.test(location.pathname);
+    const SIGNUP = /(^|\.)ofidcrypt\.com$|pages\.dev$|^localhost$/.test(location.hostname) ? "/pages/signup" : "https://www.ofidcrypt.com/pages/signup";
+    const signupHref = (hash) => (onSignup ? "" : SIGNUP) + (hash || (onSignup ? "#signup" : ""));
+    const accountHref = ofid ? signupHref("") : signInHref;
     const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
     let current = read();
     const PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>';
@@ -265,8 +281,9 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
       if (holder) {
         const old = holder.querySelector(":scope > .account-chip");
         const chip = circle("a");
-        chip.href = signInHref;
-        chip.setAttribute("aria-label", sidePanel ? (current ? name + ": open the menu" : "Open the menu and sign in") : current ? name + ": points and account" : "Sign in");
+        chip.href = accountHref;
+        if (ofid) chip.dataset.ofidAccount = "";
+        chip.setAttribute("aria-label", sidePanel ? (current ? name + ": open the menu" : "Open the menu and sign in") : current ? name + (ofid ? ": your account" : ": points and account") : "Sign in");
         chip.title = current ? name : "Sign in";
         if (sidePanel) { chip.classList.add("is-panel-opener"); chip.setAttribute("aria-haspopup", "dialog"); chip.setAttribute("aria-controls", "lq-side-left"); }
         const label = document.createElement("b");   // shown only where the header has no menu (core.css)
@@ -279,12 +296,14 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
       if (sheet) {
         const row = document.createElement("a");
         row.className = "account-row";
-        row.href = signInHref;
+        row.href = accountHref;
+        if (ofid) row.dataset.ofidAccount = "";
         const c = circle("span");
         c.setAttribute("aria-hidden", "true");
         const words = document.createElement("span"), b = document.createElement("b"), small = document.createElement("small");
         b.textContent = current ? name : "Sign in";
-        small.textContent = current ? "Your points and account" : "Points and leaderboards";
+        small.textContent = ofid ? (current ? "Your account and store" : "One account to shop and sell")
+          : current ? "Your points and account" : "Points and leaderboards";
         words.append(b, small);
         row.append(c, words);
         const old = sheet.querySelector(":scope > .account-row");
@@ -325,6 +344,33 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
         if (onBoard) a.setAttribute("aria-current", "page");
         blinko.after(a);
       });
+    });
+
+    // "Open a store": the last row of the phone menu on every page, and the last header link on OFiDCrypt computers (see
+    // the way-in note above). The sign-up page opens its store setup from #store (liquidity/signup/signup.js).
+    if (!off && !sidePanel) {
+      const store = (cls) => {
+        const a = document.createElement("a");
+        a.className = cls;
+        a.href = signupHref("#store");
+        a.dataset.ofidAccount = "";
+        a.textContent = "Open a store";
+        return a;
+      };
+      const sheet = document.getElementById("menu");
+      if (sheet && !sheet.querySelector(":scope > .open-store")) sheet.appendChild(store("open-store"));
+      const nav = ofid && document.querySelector(".header .nav");
+      if (nav && !nav.querySelector(":scope > .open-store")) nav.appendChild(store("open-store"));
+    }
+    // Our account links to another of our sites go signed in: goTo() adds a one-time #acct= code when this browser is signed
+    // in (liquidity/account/session.js); signed out, or on the same site, it's a plain link.
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest && e.target.closest("a[data-ofid-account]");
+      const S = window.LiquidityAccountSession;
+      if (!a || !S || !S.signedIn() || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (new URL(a.href, location.href).host === location.host) return;
+      e.preventDefault();
+      S.goTo(a.href);
     });
   }
 }

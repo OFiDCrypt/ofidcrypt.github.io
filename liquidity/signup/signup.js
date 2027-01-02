@@ -23,7 +23,7 @@
   var PROVINCES = ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT'];
   var country = function () { return (options && options.countries || []).filter(function (c) { return c.code === v('country', 'CA'); })[0]; };
   /** A server's answer to a field ({ field }) shown on the field of this step that holds it */
-  var FIELD = { displayName: 'store', legalName: 'legal', businessType: 'type', address: 'slug', registration: 'registration', tax: 'tax', payoutEmail: 'interac' };
+  var FIELD = { displayName: 'store', legalName: 'legal', businessType: 'type', address: 'slug', contactEmail: 'semail', registration: 'registration', tax: 'tax', payoutEmail: 'interac' };
   var onField = function (e) { throw { field: FIELD[e.field] || e.field, message: e.message }; };
 
   // ====================== 2. SIGN IN ======================
@@ -64,10 +64,15 @@
 
   function businessSteps() {
     var plans = options ? options.plans : [];
+    if (!V.semail && V.email) V.semail = V.email;   // the store email starts as the sign-in email typed on this visit
     return [
       { name: 'Business', ey: 'Step by step', h: 'Tell us about your business', p: 'This goes on receipts and your store.',
-        body: function () { return ui.field('legal', 'Business name', { ph: 'As registered' }) + ui.field('store', 'Store name', { ph: 'What shoppers see' }) + ui.field('slug', 'Store address', { prefix: 'commerce.ofidcrypt.com/', ph: 'yourstore', small: 'Your own domain comes with Plus.' }); },
-        next: function () { need('store', 'store', 'Add your store\u2019s name.'); if (!v('slug')) V.slug = v('store').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return true; } },
+        body: function () { return ui.field('legal', 'Business name', { ph: 'As registered' }) + ui.field('store', 'Store name', { ph: 'What shoppers see' }) + ui.field('slug', 'Store address', { prefix: 'commerce.ofidcrypt.com/', ph: 'yourstore', small: 'Your own domain comes with Plus.' }) +
+            // The store email (Jan 2, 2027): "Your store is set up" and later store news go here. Filled with the email just
+            // used to sign in, when this visit signed in; the account service keeps only a hash of that, so it can't fill it later.
+            ui.field('semail', 'Store email', { type: 'email', ph: 'you@example.com', ac: 'email', small: 'We send store news here, starting with a note that it\u2019s set up.' }); },
+        next: function () { need('store', 'store', 'Add your store\u2019s name.');
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('semail').trim())) throw { field: 'semail', message: 'Add an email address for your store.' }; if (!v('slug')) V.slug = v('store').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return true; } },
       { name: 'Type', ey: 'Business type', h: 'What kind of business?', p: 'Pick what fits today. You can change it later.',
         body: function () { return ui.choice('type', 'Business type', options.businessTypes) + ui.choice('sells', 'What you sell', options.sells, true); },
         next: function () { need('type', 'type', 'Pick what kind of business it is.'); if (!v('sells', []).length) throw { field: 'sells', message: 'Pick at least one thing you sell.' }; return true; } },
@@ -99,17 +104,17 @@
           var c = country() || { code: 'CA' };
           return A.commerce('POST', '/v1/commerce/merchants', {
             displayName: v('store'), legalName: v('legal'), businessType: v('type'), sells: v('sells', []), country: c.code, region: v('bregion', 'BC'),
-            numbers: { registration: v('registration'), tax: v('tax') }, plan: v('plan', 'starter'), adult: true, address: v('slug'), isTest: demo,
+            numbers: { registration: v('registration'), tax: v('tax') }, plan: v('plan', 'starter'), adult: true, address: v('slug'), isTest: demo, contactEmail: v('semail').trim(),
           }).then(function (r) { merchant = r.merchant; paint(); return true; }, function (e) {
             if (e.field && !FIELD[e.field] && ['adult', 'plan', 'sells', 'country', 'region'].indexOf(e.field) < 0) throw e;
             // A field from an earlier step: go back to it isn't possible from here, so say which one
-            throw { message: e.message + (e.field === 'address' || e.field === 'displayName' ? ' (Business step)' : e.field === 'registration' || e.field === 'tax' ? ' (Numbers step)' : '') };
+            throw { message: e.message + (e.field === 'address' || e.field === 'displayName' || e.field === 'contactEmail' ? ' (Business step)' : e.field === 'registration' || e.field === 'tax' ? ' (Numbers step)' : '') };
           });
         } },
       { name: 'Done', done: true, ey: 'All set', h: demo ? 'Your test store is set up' : 'Your store is set up', p: 'Adding products and selling are coming soon. We\u2019ll email you when your store can open.', last: 'Finish',
         body: function () {
           var m = merchant || {}, s = (m.stores || [])[0] || {};
-          return ui.sum([['Store', m.displayName], ['Address', 'commerce.ofidcrypt.com/' + (s.address || '')], ['Type', (options.businessTypes.filter(function (t) { return t.id === m.businessType; })[0] || {}).name], ['Business number', m.numbers && m.numbers.registration], ['Plan', (plans.filter(function (x) { return x.id === m.plan; })[0] || {}).name]]);
+          return ui.sum([['Store', m.displayName], ['Address', 'commerce.ofidcrypt.com/' + (s.address || '')], ['Store email', m.contactEmail || v('semail')], ['Type', (options.businessTypes.filter(function (t) { return t.id === m.businessType; })[0] || {}).name], ['Business number', m.numbers && m.numbers.registration], ['Plan', (plans.filter(function (x) { return x.id === m.plan; })[0] || {}).name]]);
         } },
     ];
   }
@@ -183,7 +188,7 @@
 
   // ====================== 5. DEMO MODE ======================
   var TEST = { name: 'Demo Tester', phone: '250 555 0100', street: '100 Test Street', city: 'Kelowna', region: 'BC', postal: 'V1Y 0A1',
-    legal: 'Demo Toys', store: 'Demo Toy Shop', type: 'sole_proprietor', sells: ['physical'], bregion: 'BC', hand: 'dropoff', town: 'Kelowna' };
+    legal: 'Demo Toys', store: 'Demo Toy Shop', semail: 'demo@example.com', type: 'sole_proprietor', sells: ['physical'], bregion: 'BC', hand: 'dropoff', town: 'Kelowna' };
   function fillTest() { Object.keys(TEST).forEach(function (k) { if (!V[k] || !V[k].length) V[k] = TEST[k]; }); V.slug = V.slug || 'demo-' + Math.random().toString(36).slice(2, 7); }
   if (demo) {
     fillTest();
@@ -192,6 +197,15 @@
   }
 
   // ====================== 6. START ======================
+  // Arriving from a header's "Open a store" (liquidity/core.js): #store opens the store setup, as #concierge and #profile
+  // open theirs. The hash is taken off first, so a reload doesn't open it again. session.js has already taken any #acct=
+  // hand-off code out of the address by now, so "#store&acct=..." reads as #store.
+  var ARRIVE = { store: 'business', concierge: 'concierge', profile: 'profile' };
+  var arriving = ARRIVE[(root.location.hash || '').replace(/^#/, '').split('&')[0]];
+  if (arriving) {
+    try { root.history.replaceState(null, '', root.location.pathname + root.location.search); } catch (e) { /* old browser */ }
+    A.ready.then(function () { open(arriving); });
+  }
   // The panel is drawn at once, signed in or out as this browser already knows, so the page has its final layout from the start
   // and the cards below never move under a finger (Madden, Jan 2: the sign-in card opened from a tap that the page's shift moved)
   paint();
