@@ -857,7 +857,7 @@
       });
       profile.playerId = p.id;
       profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToAnotherApp(m);
-      profile.linkedApps = linkedNames(m);   // "Linked: Giddy's Blinko · Trip Sheet" under LINK ANOTHER APP
+      profile.linkedApps = linkedNames(m);   // "Linked: Giddy's Blinko · Trip Sheet" under LINK AN APP
       profile.canShareRank = true;           // SHARE MY RANK (shareRank below)
       profile.canSignOut = true;             // Sign out on this phone (signOut below; Madden, Jan 2)
       profile.syncedAt = now();
@@ -1013,7 +1013,7 @@
       try { takeSession(await request('POST', '/v1/link/redeem', { code })); afterSignIn(); await ui.show({ title: 'Signed in', body: 'Your Trip Sheet points are here now.' }); }
       catch (e) {
         await ui.show(e.code === 'code_signs_in_only'
-          ? { title: 'Blinko has its own points', body: 'A sign-in code only works on a Blinko with no points yet. To join the two, tap LINK ANOTHER APP here, then SHOW A CODE FOR TRIP SHEET.' }
+          ? { title: 'Blinko has its own points', body: 'A sign-in code only works on a Blinko with no points yet. To join the two, tap LINK AN APP here, then SHOW A CODE FOR TRIP SHEET.' }
           : { title: 'Code not accepted', body: signInTrouble(e, 'Codes last 10 minutes and work once. Make a new one in Trip Sheet.') });
       }
     }
@@ -1126,7 +1126,7 @@
         takeSession(ans);
       } catch (e) {
         await ui.show(e.code === 'account_has_player'
-          ? { title: 'This email already has points', body: 'Your email account has its own points. Sign in with it on a new phone, or use Link another app to join the two.' }
+          ? { title: 'This email already has points', body: 'Your email account has its own points. Sign in with it on a new phone, or use Link an app to join the two.' }
           : { title: 'Not signed in', body: signInTrouble(e, 'The points server did not answer. Try again in a moment.') });
         return;
       } finally {
@@ -1141,7 +1141,7 @@
       try {
         const r = await request('POST', '/v1/link/code', {});
         await ui.show({
-          title: 'Link another app',
+          title: 'Link an app',
           body: 'Type this code in the other app within 10 minutes.',
           big: prettyCode(r.code),
           copy: r.code,
