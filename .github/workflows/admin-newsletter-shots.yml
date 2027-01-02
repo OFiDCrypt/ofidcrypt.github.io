@@ -1,0 +1,34 @@
+# Pictures only (branch admin-newsletter-shots, never merge): admin.ofidcrypt.com/newsletter with its Send test newsletter button,
+# dark, phone and desktop. Pushes to admin-newsletter-shots-pics; publishes nothing and sends no mail.
+name: Admin newsletter pictures
+on:
+  push:
+    branches: [admin-newsletter-shots]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures
+        run: |
+          (python3 -m http.server 8140 >/tmp/serve.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node tools/shots/admin-newsletter.js http://localhost:8140 /tmp/shots | tee /tmp/r.txt
+      - name: Push the pictures
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b admin-newsletter-shots-pics && cp /tmp/r.txt result.txt
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" admin-newsletter-shots-pics
