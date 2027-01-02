@@ -136,8 +136,11 @@
   if (VIEWS.includes(fromHash)) { state.show = fromHash; const r = document.querySelector(`#views input[value="${fromHash}"]`); if (r) r.checked = true; }
   loadTesters().then(load);
   // used only to draw the page with sample data in a screenshot
-  window.__playersPage = { show(v, list = []) { testers = new Map(list.map(t => [t.playerId, t])); onList = list.length; Object.assign(
-    state,
-    { total: v.total, pageSize: v.pageSize, players: v.players, counts: v.counts || null },
-  ); draw(); status(''); } };
+  window.__playersPage = { show(v, list = []) {
+    testers = new Map(list.map(t => [t.playerId, t]));
+    onList = list.length;
+    Object.assign(state, { total: v.total, pageSize: v.pageSize, players: v.players, counts: v.counts || null });
+    draw();
+    status('');
+  } };
 })();

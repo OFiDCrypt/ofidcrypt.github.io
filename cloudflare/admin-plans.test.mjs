@@ -24,11 +24,10 @@ test('calls go on to Commerce with the sign-in; a save only from the page', asyn
   const ADMIN = 'https://admin.ofidcrypt.com', env = { COMMERCE_URL: 'https://commerce.test' };
   const token = `h.${Buffer.from(JSON.stringify({ email: 'madden@example.com' })).toString('base64url')}.s`;
   const seen = [];
-  globalThis.fetch = async (url, opts = {}) => { seen.push({
-    url: String(url),
-    method: opts.method || 'GET',
-    access: (opts.headers || {})['X-Panel-Access'],
-  }); return Response.json({ plans: [] }); };
+  globalThis.fetch = async (url, opts = {}) => {
+    seen.push({ url: String(url), method: opts.method || 'GET', access: (opts.headers || {})['X-Panel-Access'] });
+    return Response.json({ plans: [] });
+  };
   const go = ({ method = 'GET', page = true, body } = {}) => fn.onRequest({ env, params: { path: [] },
     request: new Request(ADMIN + '/admin/api/plans', { method, body, headers: { 'Cf-Access-Jwt-Assertion': token, 'Content-Type': 'application/json', ...(page && method !== 'GET' ? { 'X-Plans-Panel': '1', Origin: ADMIN } : {}) } }) });
   assert.equal((await go()).status, 200);

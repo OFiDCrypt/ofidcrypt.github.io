@@ -34,12 +34,10 @@ const req = (path, { method = 'GET', body, signedIn = true, page } = {}) => new 
 // ---- trivia: only signed in, only the four routes, changes only from the page, the sign-in passed on to the engine ----
 {
   const seen = [];
-  globalThis.fetch = async (url, opts) => { seen.push({
-    url: String(url),
-    method: opts.method,
-    access: opts.headers['X-Panel-Access'],
-    body: opts.body,
-  }); return new Response(JSON.stringify({ ok: true }), { status: 200 }); };
+  globalThis.fetch = async (url, opts) => {
+    seen.push({ url: String(url), method: opts.method, access: opts.headers['X-Panel-Access'], body: opts.body });
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  };
   const env = { ENGINE_URL: 'https://engine.example/' };
   assert.equal((await trivia.onRequest({ request: req('/admin/api/trivia', { signedIn: false }), env, params: {} })).status, 401);
   assert.equal((await trivia.onRequest({ request: req('/admin/api/trivia'), env, params: {} })).status, 200);
@@ -55,11 +53,10 @@ const req = (path, { method = 'GET', body, signedIn = true, page } = {}) => new 
 // ---- control panel (moved onto the shared helpers): same four routes, same checks ----
 {
   const seen = [];
-  globalThis.fetch = async (url, opts) => { seen.push({
-    url: String(url),
-    method: opts.method,
-    body: opts.body,
-  }); return new Response('{"ok":true}', { status: 200 }); };
+  globalThis.fetch = async (url, opts) => {
+    seen.push({ url: String(url), method: opts.method, body: opts.body });
+    return new Response('{"ok":true}', { status: 200 });
+  };
   const env = { ENGINE_URL: 'https://engine.example' };
   assert.equal((await control.onRequest({ request: req('/admin/api/control', { signedIn: false }), env, params: {} })).status, 401);
   assert.equal((await control.onRequest({ request: req('/admin/api/control'), env, params: {} })).status, 200);
@@ -75,11 +72,10 @@ const req = (path, { method = 'GET', body, signedIn = true, page } = {}) => new 
 // ---- card gifts: only signed in, only the four routes, changes only from the page, the search passed on safely ----
 {
   const seen = [];
-  globalThis.fetch = async (url, opts) => { seen.push({
-    url: String(url),
-    method: opts.method,
-    body: opts.body,
-  }); return new Response('{"ok":true}', { status: 200 }); };
+  globalThis.fetch = async (url, opts) => {
+    seen.push({ url: String(url), method: opts.method, body: opts.body });
+    return new Response('{"ok":true}', { status: 200 });
+  };
   const env = { ENGINE_URL: 'https://engine.example' };
   const GIFT = '1b4e28ba-2fa1-4d3b-a3f5-ef19b5a7633b';
   assert.equal((await gifts.onRequest({ request: req('/admin/api/gifts', { signedIn: false }), env, params: {} })).status, 401);
