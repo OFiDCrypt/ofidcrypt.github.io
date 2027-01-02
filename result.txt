@@ -1,0 +1,12 @@
+ok 390-1-account
+ok 390-2-wallets
+ok 390-3-roles
+ok 390-5-list-bottom
+ok 390-6-slots
+ok 390-4-cash-out
+ok 1280-1-account
+ok 1280-2-wallets
+ok 1280-3-roles
+ok 1280-5-list-bottom
+ok 1280-6-slots
+ok 1280-4-cash-out
