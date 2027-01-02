@@ -109,11 +109,11 @@
         el('button', { class: 'lq-btn lq-primary', type: 'submit', disabled: step.busy, text: 'Send code' }),
       ])];
     } else {
-      var code = el('input', { class: 'lq-input', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', placeholder: '123456', 'aria-label': 'Code from the email' });
-      kids = [el('form', { class: 'lq-card', onsubmit: function (e) { e.preventDefault(); verify(code.value); } }, [
+      var code = root.LiquidityCodeBoxes.field(function (c) { verify(c); });   // the shared six boxes (liquidity/account/code-boxes.js)
+      kids = [el('form', { class: 'lq-card', onsubmit: function (e) { e.preventDefault(); verify(code.value()); } }, [
         el('h3', { text: 'Check your email' }),
         el('p', { class: 'lq-muted', text: 'Type the 6-digit code we sent to ' + step.email + '.' }),
-        code,
+        code.el,
         el('button', { class: 'lq-btn lq-primary', type: 'submit', disabled: step.busy, text: 'Sign in' }),
         el('button', { class: 'lq-link', type: 'button', onclick: function () { step = { name: 'email', email: step.email, busy: false, message: '' }; draw(); }, text: 'Use another email' }),
       ])];

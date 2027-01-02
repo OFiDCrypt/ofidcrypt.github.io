@@ -27,9 +27,10 @@
   var onField = function (e) { throw { field: FIELD[e.field] || e.field, message: e.message }; };
 
   // ====================== 2. SIGN IN ======================
-  // One step at the start of every setup while signed out: the email, then the six code boxes. Signed in, it's left out.
+  // One step at the start of every setup while signed out: the email, then the six code boxes. Once signed in it stays in the
+  // bar as done (Back doesn't return to it), so the step bar and the dots keep counting on. Signed in already, it's left out.
   var sent = false;
-  var SIGN_IN = { name: 'Sign in', ey: 'One account', h: 'Sign in once, use it everywhere', p: 'Giddy\u2019s, Concierge and your store all use it.',
+  var SIGN_IN = { name: 'Sign in', once: true, ey: 'One account', h: 'Sign in once, use it everywhere', p: 'Giddy\u2019s, Concierge and your store all use it.',
     body: function () {
       return '<div class="setup-sign">' + ui.field('email', 'Email', { type: 'email', ph: 'you@example.com', ac: 'email' }) +
         (sent ? ui.code() + '<button class="setup-again" type="button" data-again>Send a new code</button>' : '') + '</div>';
@@ -40,7 +41,7 @@
       if (!sent) return A.start(email).then(function () { sent = true; S.toast('Code sent to ' + email); return 'redraw'; });
       var code = ui.codeValue();
       if (code.length !== 6) throw { field: 'code', message: 'Type the 6 digits from the email.' };
-      return A.verify(email, code).then(function () { sent = false; return load(); }).then(function () { S.skip(function (x) { return x === SIGN_IN; }); S.toast('Signed in'); return 'redraw'; },
+      return A.verify(email, code).then(function () { sent = false; return load(); }).then(function () { S.toast('Signed in'); return true; },
         function (e) { throw { field: 'code', message: e.message || 'That code didn\u2019t work. Try again.' }; });
     } };
   page.ownerDocument.addEventListener('click', function (e) { if (e.target.matches('[data-again]')) { sent = false; S.redraw(); } });

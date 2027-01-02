@@ -1,0 +1,16 @@
+/* ================================================================
+   liquidity/account/code-boxes.css
+   The six code boxes (liquidity/account/code-boxes.js): each the shared lean (liquidity/lean.css .lean-left), the digit upright in
+   the middle. The browser's own field look is off, so the lean is the only box (iOS draws its own otherwise).
+   ================================================================ */
+.lq-code { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.lq-code .lean-field { height: var(--ctl, 52px); }
+.lq-code .lean-field input[data-code] {
+  position: absolute; inset: 2px 2px 2px 8px; width: auto; height: auto; min-height: 0; margin: 0; padding: 0;
+  -webkit-appearance: none; appearance: none; border: 0; border-radius: 0; background: transparent; outline: 0; box-shadow: none;
+  color: var(--ink); font: 800 22px/1 var(--font); text-align: center; font-variant-numeric: tabular-nums;
+}
+
+/* ================================================================
+   End of liquidity/account/code-boxes.css
+   ================================================================ */

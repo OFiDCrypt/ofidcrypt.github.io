@@ -169,9 +169,10 @@
     ]);
   }
   function viewCode() {
-    return h('form', { class: 'card', on: { submit: function (e) { e.preventDefault(); verify(e.target.code.value); } } }, [
+    var code = root.LiquidityCodeBoxes.field(function (c) { verify(c); });   // the shared six boxes (liquidity/account/code-boxes.js)
+    return h('form', { class: 'card', on: { submit: function (e) { e.preventDefault(); verify(code.value()); } } }, [
       h('h2', { text: 'Enter your code' }),
-      field('6-digit code', h('input', { type: 'text', name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', required: true })),
+      field('6-digit code', code.el),
       h('div', { class: 'row' }, [
         h('button', { class: 'btn btn-primary', type: 'submit', disabled: state.busy, text: 'Sign in' }),
         h('button', { class: 'btn', type: 'button', text: 'Use another email', on: { click: function () { state.view = 'email'; say(null); draw(); } } }),

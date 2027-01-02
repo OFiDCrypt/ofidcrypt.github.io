@@ -11,10 +11,10 @@
                                                            shared nav pop (liquidity/nav-pop.js), as it rises from the lower nav elsewhere
      LiquiditySetup.ui                                     field(), choice(), select(), sum(), code(), esc(): the parts a step's body uses
 
-   A step: { name, ey, h, p, body(values) -> html, next(values) -> true | false | a promise of either, last, done }.
+   A step: { name, ey, h, p, body(values) -> html, next(values) -> true | false | 'redraw' | a promise of one, last, done, once }.
+   once: a step that Back doesn't return to once it's passed (signing in); it stays in the bar as done, so the bar and dots keep counting.
    next() may throw or reject with { field, message }: the message shows under that field, or above the fields.
-   The code boxes (ui.code): a digit moves on to the next box, Backspace on an empty box goes back, and a pasted or autofilled
-   code (the phone's one-time-code offer lands in the first box) fills every box from the one it lands in.
+   The code boxes (ui.code) are the shared ones, liquidity/account/code-boxes.js, which the page loads before this file.
    ================================================================ */
 (function (root) {
   'use strict';
@@ -47,12 +47,8 @@
       }).join('') + '</fieldset>';
     },
     sum: function (rows) { return '<div class="list sum lean lean-left">' + rows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1] || 'Not set') + '</b></div>'; }).join('') + '</div>'; },
-    code: function (label) {
-      var boxes = '';
-      for (var i = 0; i < 6; i++) boxes += '<span class="lean lean-left lean-field"><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="' + (i ? 'off' : 'one-time-code') + '" aria-label="Digit ' + (i + 1) + ' of 6" data-code="' + i + '"></span>';
-      return '<label class="cq-field" data-f="code"><span>' + (label || 'Code from your email') + '</span><div class="setup-code">' + boxes + '</div></label>';
-    },
-    codeValue: function () { return codeBoxes().map(function (b) { return b.value; }).join(''); },
+    code: function (label) { return '<label class="cq-field" data-f="code"><span>' + (label || 'Code from your email') + '</span>' + root.LiquidityCodeBoxes.html() + '</label>'; },
+    codeValue: function () { return el ? root.LiquidityCodeBoxes.value($('setupBody')) : ''; },
   };
 
   // ====================== THE CARD ======================
@@ -70,10 +66,11 @@
       '<div class="wbot"><div class="wdots" id="setupDots" aria-hidden="true"></div><div class="wbtns"><button type="button" class="wb g" id="setupBack">Back</button><button type="button" class="wb" id="setupNext">Next</button></div></div></div>';
     doc.body.appendChild(el);
     $('setupNext').addEventListener('click', next);
-    $('setupBack').addEventListener('click', function () { keep(); if (at > 0 && !busy) { at -= 1; draw(); } });
+    $('setupBack').addEventListener('click', function () { keep(); if (at > 0 && !busy && !flow.steps[at - 1].once) { at -= 1; draw(); } });
     $('setupClose').addEventListener('click', function () { keep(); close(); });
     el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { keep(); close(); } });
     wireCode($('setupBody'));
+    if (coarse) { $('setupCardBody').addEventListener('focusin', keepInSight); $('setupCardBody').addEventListener('focusout', typed); }
   }
   // While open on a phone, the card follows what's visible (the keyboard shrinks it), so nothing scrolls out at the top
   var vv = root.visualViewport;
@@ -83,16 +80,41 @@
     el.style.setProperty('--setup-h', vv.height + 'px');
   }
   if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+  // The page behind stays still while the card is open: the shared page lock (liquidity/core.js section 1), as the Shop's and the
+  // wallet's sheets hold it, so a finger only scrolls the card's own content (core.js keeps iPhone's page from moving too)
+  function lock(on) { if (root.LiquidityPageLock) root.LiquidityPageLock.set('setup-card', on); else doc.body.classList.toggle('is-locked', on); }
+
+  // A tapped field stays in sight above the keyboard. Where the browser shrinks the visible area for the keyboard (fit() above),
+  // the card shrinks with it and the field is scrolled into what's left. Where it doesn't say (inside some app frames), the card
+  // makes room below and scrolls the field to just under the step bar, so the keyboard can't cover it either way.
+  function keepInSight(e) {
+    var f = e.target.closest && e.target.closest('.cq-field, .cq-choice'); if (!f) return;
+    var card = $('setupCardBody');
+    root.setTimeout(function () {
+      if (!el || el.hidden || !card.contains(doc.activeElement)) return;
+      var toldUs = vv && vv.height < root.innerHeight - 120;
+      card.classList.toggle('is-typing', !toldUs);
+      var top = f.offsetTop - card.offsetTop, room = card.clientHeight;
+      var want = toldUs ? Math.max(0, top + f.offsetHeight - room + 16) : Math.max(0, top - 12);
+      if (toldUs && top >= card.scrollTop && top + f.offsetHeight <= card.scrollTop + room) return;   // already in sight
+      card.scrollTo({ top: want, behavior: still() ? 'auto' : 'smooth' });
+    }, 320);   // after the keyboard has come up
+  }
+  function typed(e) { if (!e.relatedTarget || !$('setupCardBody').contains(e.relatedTarget)) $('setupCardBody').classList.remove('is-typing'); }
+  var coarse = root.matchMedia && root.matchMedia('(pointer: coarse)').matches;
+
   function open(f) {
     build();
     flow = f; V = f.values || {}; at = 0;
     $('setupFlow').textContent = f.title;
+    lock(true);
     el.hidden = false; fit(); root.requestAnimationFrame(function () { el.classList.add('on'); });
     draw();
   }
   function close() {
     if (!el || el.hidden) return;
     el.classList.remove('on');
+    lock(false);
     var f = flow;
     root.setTimeout(function () { el.hidden = true; unpeel(); if (f && f.onClose) f.onClose(); }, 300);
   }
@@ -102,12 +124,16 @@
       var cls = st.done || i < at ? 'done' : (i === at ? 'on' : '');
       return (i ? CH : '') + '<span class="st ' + cls + '"' + (i === at ? ' aria-current="step"' : '') + '><span>' + (i === at ? (i + 1) + ' ' + esc(x.name) : (cls === 'done' ? '\u2713' : i + 1)) + '</span></span>';
     }).join('');
-    $('setupDots').innerHTML = steps.map(function (_, i) { return '<i class="wdot' + (i === at ? ' on' : '') + '"></i>'; }).join('');
+    // The dots beside Back and Next, as Trip Sheet's welcome cards (app-source/src/app/welcome-tour.js dotsPaint): made once, then
+    // the open one is moved, so its long dash slides along with the steps (the width transition in setup.css)
+    var dots = $('setupDots');
+    if (dots.children.length !== steps.length) dots.innerHTML = steps.map(function () { return '<i class="wdot"></i>'; }).join('');
+    [].forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === at); });
     $('setupEy').textContent = st.ey || ''; $('setupH').textContent = st.h || ''; $('setupP').textContent = st.p || '';
     $('setupBody').innerHTML = (flow.demo ? '<div class="dev lean lean-left"><b>Test sign-up</b>Square sandbox and devnet only. Nothing goes live.</div>' : '') +
       (say ? '<p class="setup-say" role="alert">' + esc(say) + '</p>' : '') + st.body(V);
     var card = $('setupCardBody'); card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
-    $('setupBack').hidden = at === 0 || !!st.done;
+    $('setupBack').hidden = at === 0 || !!st.done || !!steps[at - 1].once;   // a step marked once (signing in) isn't gone back to
     $('setupNext').textContent = st.last || 'Next';
     var first = $('setupBody').querySelector('[data-code]') || $('setupBody').querySelector('input:not([type=radio]):not([type=checkbox]), select');
     if (first && !say) first.focus({ preventScroll: true });
@@ -146,41 +172,12 @@
       if (flow.onDone) flow.onDone(V);
     }, function (e) { busy = false; $('setupNext').removeAttribute('aria-busy'); showError(e); });
   }
-  /** Drops the steps a setup no longer needs (the sign-in step once signed in) and stays on the step that was next. */
-  function skip(test) { var st = flow.steps[at]; flow.steps = flow.steps.filter(function (x) { return !test(x); }); at = Math.max(0, flow.steps.indexOf(st)); }
 
-  // ====================== THE CODE BOXES ======================
-  function codeBoxes() { return el ? [].slice.call($('setupBody').querySelectorAll('[data-code]')) : []; }
-  function fillFrom(i, text) {
-    var boxes = codeBoxes(), digits = String(text).replace(/\D/g, '').slice(0, boxes.length - i).split('');
-    digits.forEach(function (d, n) { boxes[i + n].value = d; });
-    var go = boxes[Math.min(i + digits.length, boxes.length - 1)];
-    if (go) go.focus();
-    if (boxes.length && boxes.every(function (b) { return b.value; })) next();   // all six in: carry on, as a phone's autofill expects
-  }
+  // ====================== THE CODE BOXES (liquidity/account/code-boxes.js) ======================
+  // All six in carries on, as a phone's autofill expects; Enter in any other field does too
   function wireCode(body) {
-    body.addEventListener('input', function (e) {
-      var i = e.target.dataset.code; if (i == null) return;
-      // One key typed over a filled box replaces it; anything longer (autofill, a paste the browser let through) spreads
-      var v = (e.inputType === 'insertText' && e.data ? e.data : e.target.value).replace(/\D/g, '');
-      if (v.length > 1) { fillFrom(+i, v); return; }
-      e.target.value = v;
-      if (v) fillFrom(+i, v);
-    });
-    body.addEventListener('keydown', function (e) {
-      var i = e.target.dataset.code;
-      if (i == null) { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); next(); } return; }
-      var boxes = codeBoxes(), n = +i;
-      if (e.key === 'Backspace' && !e.target.value && n > 0) { e.preventDefault(); boxes[n - 1].value = ''; boxes[n - 1].focus(); }
-      if (e.key === 'ArrowLeft' && n > 0) boxes[n - 1].focus();
-      if (e.key === 'ArrowRight' && n < boxes.length - 1) boxes[n + 1].focus();
-    });
-    body.addEventListener('paste', function (e) {
-      var i = e.target.dataset.code; if (i == null) return;
-      e.preventDefault();
-      fillFrom(+i, (e.clipboardData || root.clipboardData).getData('text'));
-    });
-    body.addEventListener('focusin', function (e) { if (e.target.dataset.code != null) e.target.select(); });
+    root.LiquidityCodeBoxes.wire(body, function () { next(); });
+    body.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('input') && !e.target.dataset.code) { e.preventDefault(); next(); } });
   }
 
   // ====================== THE PEEL ======================
@@ -235,7 +232,7 @@
     pop(inCard ? 'card' : 'page', box, inCard ? el.querySelector('.wbot') : null).then(function (say) { if (say) say(text); });
   }
 
-  root.LiquiditySetup = { open: open, close: close, redraw: function () { if (el && !el.hidden) { keep(); draw(); } }, skip: skip, peel: peel, toast: toast, ui: ui };
+  root.LiquiditySetup = { open: open, close: close, redraw: function () { if (el && !el.hidden) { keep(); draw(); } }, peel: peel, toast: toast, ui: ui };
 })(window);
 
 /* ================================================================

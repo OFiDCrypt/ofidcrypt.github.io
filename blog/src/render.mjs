@@ -405,6 +405,7 @@ export function suggestPage(list) {
       <p class="doc-meta">You need to sign in with your email to send an idea, so we can tell you what happened to it. We keep your idea, your player name and where it stands. Nothing you send is posted as it is: a reviewer writes the post. Questions: <a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>
       <script src="/assets/js/site/servers.js"></script>
       <script src="/liquidity/account/sign-in.js"></script>
+      <script src="/liquidity/account/code-boxes.js?v=2027-01-02a"></script>
       <script src="/liquidity/blog-suggest.js?v=${ASSETS_V}" defer></script>`;
   const jsonld = { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Suggest a post', url: `${SITE}/suggest`, publisher: author };
   return shell({ title: 'Suggest a post | OFiDCrypt Blog', description: 'Send an idea for a post on the OFiDCrypt and Giddy\'s blog.', url: `${SITE}/suggest`, image: null, type: 'website', jsonld, current: 'suggest', list, main });
