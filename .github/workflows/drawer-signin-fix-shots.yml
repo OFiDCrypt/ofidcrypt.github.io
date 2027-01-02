@@ -1,0 +1,39 @@
+# Pictures of the Linked apps lists (email sign-in row) before and after, at 320 and 412 px (pictures branch drawer-signin-fix-pics only).
+# Pushes the pictures to the branch drawer-signin-fix-shots. Nothing here builds or publishes the site. Never merge this branch.
+name: Sign-in row pictures
+on:
+  push:
+    branches: [drawer-signin-fix-pics]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Before = redesign
+        run: git fetch -q --depth 1 origin redesign && git worktree add -q /tmp/before FETCH_HEAD
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures
+        run: |
+          (cd apps/giddys-blinko && python3 -m http.server 8137 >/tmp/s1.log 2>&1 &)
+          (cd /tmp/before/apps/giddys-blinko && python3 -m http.server 8138 >/tmp/s2.log 2>&1 &)
+          (python3 -m http.server 8139 >/tmp/s3.log 2>&1 &)
+          (cd /tmp/before && python3 -m http.server 8140 >/tmp/s4.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node apps/giddys-blinko/tests/shots/linked-apps.js http://localhost:8138/index.html http://localhost:8137/index.html http://localhost:8140/leaderboard.html http://localhost:8139/leaderboard.html /tmp/shots | tee /tmp/r.txt
+      - name: Push the pictures to drawer-signin-fix-shots
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b drawer-signin-fix-shots && cp /tmp/r.txt result.txt || true
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" drawer-signin-fix-shots
