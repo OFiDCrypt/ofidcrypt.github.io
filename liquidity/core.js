@@ -382,7 +382,7 @@ window.LiquidityWhenSignedIn(() => {
 window.LiquidityWhenSignedIn(() => {
   if (!document.querySelector('script[src*="liquidity/notify/site-bell.js"]')) {
     const s = document.createElement("script");
-    s.src = "/liquidity/notify/site-bell.js?v=2026-12-30b";
+    s.src = "/liquidity/notify/site-bell.js?v=2027-01-02a";
     s.defer = true;
     document.head.appendChild(s);
   }
