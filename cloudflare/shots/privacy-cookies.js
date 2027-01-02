@@ -13,7 +13,7 @@ const SIZES = [['phone', { width: 412, height: 900 }, true], ['computer', { widt
     const page = await ctx.newPage();
     const errors = [];
     const xAsks = [];
-    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('pageerror', (e) => errors.push(`${page.url().split('/').pop()}: ${e.message} @ ${(e.stack || '').split('\n')[1] || ''}`));
     page.on('request', (r) => { if (r.url().includes('twitter.com') || r.url().includes('x.com')) xAsks.push(r.url()); });
 
     await page.goto(`${base}/kincommunity.html`, { waitUntil: 'load' });
@@ -21,6 +21,7 @@ const SIZES = [['phone', { width: 412, height: 900 }, true], ['computer', { widt
     await page.evaluate(() => document.getElementById('vision').scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(800);
     await page.screenshot({ path: path.join(out, `${name}-onekin-before-tap.png`) });
+    await page.locator('.tap-load-btn').first().screenshot({ path: path.join(out, `${name}-button-close.png`) }).catch(() => {});
     console.log(name, 'buttons:', await page.locator('.tap-load-btn').count(), '| X asked for before the tap:', xAsks.length);
     await page.locator('.tap-load-btn').first().click();
     await page.waitForTimeout(6000);
@@ -33,7 +34,7 @@ const SIZES = [['phone', { width: 412, height: 900 }, true], ['computer', { widt
     await page.goto(`${base}/docs/privacy-policy.html`, { waitUntil: 'load' });
     await page.waitForTimeout(1500);
     await page.screenshot({ path: path.join(out, `${name}-privacy-top.png`) });
-    await page.evaluate(() => document.getElementById('cookies').scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => scrollTo(0, document.getElementById('cookies').getBoundingClientRect().top + scrollY - 110));
     await page.waitForTimeout(800);
     await page.screenshot({ path: path.join(out, `${name}-privacy-cookies.png`) });
     console.log(name, 'page errors:', errors.length ? errors.join(' | ') : 'none');
