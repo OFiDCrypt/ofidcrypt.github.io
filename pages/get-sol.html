@@ -33,6 +33,12 @@
     [data-partner] .btn { flex: 1 1 100%; margin-top: 10px; }   /* 10 px flex gap + 10 */
     [data-partner] .btn:first-child { margin-top: 4px; }   /* no label above (NDAX): 10 px card gap + 6 px .project .actions + 4 */
     .project > .fees { margin-top: 10px; justify-self: start; }   /* 10 px card gap + 10 */
+    /* The two tags on one row: Referral link on the left, the gold Sign-up bonus on the right, a + between them (Tokin, Jan 2) */
+    .tag-row { flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .tag-row .plus { color: var(--ink-muted); font-weight: 700; }
+    /* The ! beside each fees line: one more icon in pages.css's .ico set, kept here while shared styles are on hold
+       for the checkout merge (Jan 2); move it into brands/ofidcrypt/pages.css with the others after that. */
+    .ico-info { --i: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M12 7.5v5.5M12 16.5h.01%22/%3E%3C/svg%3E"); }
   </style>
 </head>
 <body>
@@ -156,6 +162,6 @@
 
   <script src="/liquidity/core.js"></script>
   <script src="/brands/ofidcrypt/pages.js"></script>
-  <script type="module" src="/liquidity/wallet/get-sol.js?v=2027-01-02d"></script>
+  <script type="module" src="/liquidity/wallet/get-sol.js?v=2027-01-02e"></script>
 </body>
 </html>

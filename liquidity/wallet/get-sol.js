@@ -26,8 +26,9 @@ for (const box of document.querySelectorAll('[data-partner]')) {
     const bonus = p.url && box.dataset.bonus;   // only with our referral link: the words are checked on the card's own page
     box.className = 'actions';
     box.replaceChildren(...[
-        p.url ? h('span', { class: 'badge' }, 'Referral link') : null,
-        bonus ? h('span', { class: 'badge badge-soon' }, 'Sign-up bonus') : null,
+        bonus
+            ? h('div', { class: 'tag-row' }, [h('span', { class: 'badge' }, 'Referral link'), h('span', { class: 'plus', 'aria-hidden': 'true' }, '+'), h('span', { class: 'badge badge-soon' }, 'Sign-up bonus')])
+            : p.url ? h('span', { class: 'badge' }, 'Referral link') : null,
         bonus ? h('p', { class: 'note' }, bonus) : null,
         h('a', { class: 'btn btn-primary', href: p.url || p.site, ...out }, 'Sign up'),   // the referral link carries the code itself
     ].filter(Boolean));
