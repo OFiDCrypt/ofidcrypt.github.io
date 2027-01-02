@@ -296,10 +296,18 @@
       if (root.confirm('Withdraw "' + r.title + '"? We won\'t review or sell it.')) act('/withdraw', undefined, 'Withdrawn.');
     } } });
   }
+  function decision(r) {   // what the reviewer decided, in plain words
+    if (r.status === 'offered') return h('div', { class: 'cq-say' }, [h('strong', { text: 'Our offer: we\'d list it at ' + money(r.offerCad) + '.' }),
+      r.offerNote ? h('p', { text: r.offerNote }) : null,
+      h('p', { class: 'muted', text: 'Accepting the offer and booking a hand-over time open here soon. Message us below with any questions.' })]);
+    if (r.status === 'declined') return h('div', { class: 'cq-say' }, [h('strong', { text: 'We can\'t take this one.' }), h('p', { text: r.declineReason || '' })]);
+    return null;
+  }
   function viewDetail() {
     var r = state.current, open_ = ['declined', 'paid_out', 'returned', 'withdrawn'].indexOf(r.status) < 0;
     return h('div', { class: 'card' }, [
       h('div', { class: 'row', style: 'justify-content: space-between' }, [h('h2', { text: r.title }), statusTag(r.status)]),
+      decision(r),
       photoGrid(r, false),
       facts(r),
       messages(r),

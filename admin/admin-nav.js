@@ -18,11 +18,12 @@
   // ---- 1. The areas and their pages ----
   // edge: the brand strip on the page's card. giddys = gold, ofid = purple, both = half each. real: uses real transactions.
   const AREAS = [
-    { id: 'shop', name: 'Shop', desc: 'Orders, refunds, GIDDY at checkout, sales tax and cash links.', pages: [
+    { id: 'shop', name: 'Shop', desc: 'Orders, refunds, GIDDY at checkout, sales tax, cash links and Concierge requests.', pages: [
       { path: '/orders', name: 'Orders and refunds', edge: 'giddys', desc: 'The shop\u2019s orders by token or card, where each ships, card receipts and refunds.', related: [['/giddy', 'GIDDY at checkout'], ['/tax', 'Sales tax']] },
       { path: '/giddy', name: 'GIDDY at checkout', edge: 'giddys', desc: 'GIDDY stays 1 CAD: its market price, the gap, the pause point and the order cap.', related: [['/orders', 'Orders']] },
       { path: '/tax', name: 'Sales tax', edge: 'ofid', desc: 'GST or HST by province, BC PST and your tax numbers. Off until you switch it on.', related: [['/orders', 'Orders']] },
-      { path: '/cashlinks', name: 'Cash links', edge: 'giddys', desc: 'Edit the gift cards on the cash links page.', related: [['https://giddys.ca/cashlinks', 'Cash links page']] }
+      { path: '/cashlinks', name: 'Cash links', edge: 'giddys', desc: 'Edit the gift cards on the cash links page.', related: [['https://giddys.ca/cashlinks', 'Cash links page']] },
+      { path: '/concierge', name: 'Concierge requests', edge: 'ofid', desc: 'Items customers asked Concierge to sell: ask a question, send the offer or decline.', related: [['https://www.ofidcrypt.com/pages/concierge', 'Concierge page']] }
     ] },
     { id: 'players', name: 'Players', desc: 'Every player across the apps, and the card gifts you send them.', pages: [
       { path: '/players', name: 'Players', edge: 'both', desc: 'Every player: apps and sign-ins, last active, points, testers and flagged, with full IDs to copy and an export.', related: [['/testers', 'Demo mode wallets']] },
