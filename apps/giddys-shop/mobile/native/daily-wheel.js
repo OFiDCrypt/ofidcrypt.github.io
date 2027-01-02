@@ -85,8 +85,18 @@
   }
 
   // The bell's Spin now (native/notices-app.js): the sheet now, whatever the once-a-day memory says, when nothing else is open
-  const openNow = () => sheetsReady().then(() => P().ready).then(() => (P().hasAccount() ? P().wheel() : null)).then((w) => { if (w && w.enabled) open(w); }).catch(() => {});
-  const fromBell = () => { if (root.location.hash !== '#daily-wheel') return false; root.history.replaceState(null, '', root.location.pathname + root.location.search); setTimeout(openNow, SAFE_DELAY); return true; };
+  const openNow = () => sheetsReady()
+    .then(() => P().ready)
+    .then(() => (P().hasAccount() ? P().wheel() : null))
+    .then((w) => { if (w && w.enabled) open(w); })
+    .catch(() => {});
+  // A tap on the bell's Spin now lands here with #daily-wheel: take it off the address, then open the sheet
+  const fromBell = () => {
+    if (root.location.hash !== '#daily-wheel') return false;
+    root.history.replaceState(null, '', root.location.pathname + root.location.search);
+    setTimeout(openNow, SAFE_DELAY);
+    return true;
+  };
 
   load('script', 'src', '/liquidity/wheel/daily-offer.js').then(() => {
     const start = () => { if (!fromBell()) check(); };
@@ -96,6 +106,11 @@
 
   // For the emulator check (tests/shots) only: the same sheet with a guest's practice wheel, nothing paid, no account used.
   const engine = (path, method) => fetch(root.GIDDYS_SERVERS.points + path, { method: method || 'GET', headers: { 'X-App': 'giddys-shop' } }).then((r) => r.json());
-  const preview = () => sheetsReady().then(() => open(null, { load: () => engine('/v1/wheel'), practice: () => engine('/v1/wheel/practice', 'POST'), guest: () => true, practiceKey: 'lq:giddys-shop:wheel-preview' }));
+  const preview = () => sheetsReady().then(() => open(null, {
+    load: () => engine('/v1/wheel'),
+    practice: () => engine('/v1/wheel/practice', 'POST'),
+    guest: () => true,
+    practiceKey: 'lq:giddys-shop:wheel-preview',
+  }));
   root.GiddysShopDailyWheel = Object.freeze({ check, preview, openNow });
 })(window);

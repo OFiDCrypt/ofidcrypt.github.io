@@ -226,5 +226,6 @@
     });
   }
 
-  root.GiddysShopNative = Object.freeze({ route, openGame, features, appLinks: APP_LINKS, ready: onReady });   // appLinks: also under Help in the side panel (native/app-panel.js); ready: native/page-end.js
+  // appLinks: also under Help in the side panel (native/app-panel.js); ready: native/page-end.js
+  root.GiddysShopNative = Object.freeze({ route, openGame, features, appLinks: APP_LINKS, ready: onReady });
 })(window);

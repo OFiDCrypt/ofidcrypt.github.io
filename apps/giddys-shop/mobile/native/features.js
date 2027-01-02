@@ -34,8 +34,14 @@
 'use strict';
 
 const FEATURES = Object.freeze({
-  android: Object.freeze({ wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true, sidePanel: true, dailyWheel: true, introVideo: true, bell: true, appLock: true }),
-  ios: Object.freeze({ wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false, sidePanel: false, dailyWheel: true, introVideo: false, bell: true, appLock: false }),
+  android: Object.freeze({
+    wallet: true, redeem: true, tokenCheckout: true, swapInApp: true, banxaInApp: true, testShop: true,
+    sidePanel: true, dailyWheel: true, introVideo: true, bell: true, appLock: true,
+  }),
+  ios: Object.freeze({
+    wallet: false, redeem: false, tokenCheckout: false, swapInApp: false, banxaInApp: false, testShop: false,
+    sidePanel: false, dailyWheel: true, introVideo: false, bell: true, appLock: false,
+  }),
 });
 
 module.exports = FEATURES;
