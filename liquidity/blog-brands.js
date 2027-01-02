@@ -4,8 +4,9 @@
    the page follows it: the header's logo and title, the browser title, the heading over the list (in All, "OFiDCrypt + Giddy's"
    with the heading fading purple into gold), and the lower bar's Home, Docs and brand switcher (learn/src/appbar.mjs).
    Where the pick starts: ?brand= in the address, else on blog.giddys.ca the reader's last pick there (liquidity/blog-door.js,
-   Giddy's the first time), else everything as built. The address keeps ?brand= so a shared link opens on the same pick.
-   On blog.ofidcrypt.com with no pick the chips stay hidden, as before (Madden, Dec 27); any pick shows them.
+   Giddy's the first time), else on blog.ofidcrypt.com its own posts: each domain opens on its own brand, so Giddy's posts
+   don't show on the OFiDCrypt blog until All or Giddy's is picked (Madden, Jan 2, 2027: posts "set to giddy but are still
+   showing in OFiDCrypt ... on entry"). The address keeps ?brand= so a shared link opens on the same pick.
    window.LiquidityBlogBrand = { get(), set(brand), host, name(brand) }; a change fires "liquidity:blog-brand" on window
    (the bell's notes follow it, liquidity/blog-bell.js). Loaded on every blog page. No libraries. */
 (function (root) {
@@ -13,7 +14,7 @@
   const doc = root.document;
   const door = root.LiquidityBlogDoor || null;   // set only on blog.giddys.ca (and a preview opened with ?door=giddys)
   const HOST = door ? "giddys" : "ofidcrypt";    // whose blog this domain is
-  const START = door ? "giddys" : "all";         // what the page shows with no ?brand=
+  const START = HOST;                            // what the page shows with no ?brand=: the domain's own posts
   const BRANDS = {
     ofidcrypt: { name: "OFiDCrypt", logo: "/brands/ofidcrypt/media/ofidcrypt-logo.webp", home: "https://www.ofidcrypt.com/", docs: "https://docs.ofidcrypt.com/" },
     giddys: { name: "Giddy\u2019s", logo: "/brands/ofidcrypt/media/giddys-logo.webp", home: "https://giddys.ca/", docs: "https://docs.ofidcrypt.com/giddys/overview" },
@@ -24,7 +25,7 @@
 
   const chips = doc.querySelector(".brand-chips");   // on the post list only
   const asked = new URLSearchParams(root.location.search).get("brand");
-  let current = valid(asked) ? asked : door ? door.brand : null;   // null: nothing picked (blog.ofidcrypt.com as built)
+  let current = valid(asked) ? asked : door ? door.brand : START;
   const hasBrand = (el, b) => b === "all" || (el.dataset.brands || "ofidcrypt").split(" ").includes(b);
 
   // A link to another blog page keeps the pick (the domain's own starting pick needs no ?brand=)
@@ -41,7 +42,10 @@
   const SHOWN = 5, STEP = 10;   // five, as in the Shop app panel (POSTS_SHOWN, liquidity/side-panel/giddys-panel.js)
   let limit = SHOWN;
   function posts(b) {
-    doc.querySelectorAll(".post-grid .post-card").forEach((c) => { c.hidden = !hasBrand(c, b); });
+    const cards = [...doc.querySelectorAll(".post-grid .post-card")];
+    cards.forEach((c) => { c.hidden = !hasBrand(c, b); });
+    const count = doc.querySelector("[data-post-count]");   // the list's "35 posts" counts what the pick shows
+    if (count) { const n = cards.filter((c) => !c.hidden).length; count.textContent = n + (n === 1 ? " post" : " posts"); }
     doc.querySelectorAll(".side, #menu").forEach((nav) => {
       let n = 0;
       nav.querySelectorAll("a[data-year]").forEach((a) => {
@@ -108,7 +112,7 @@
     root.dispatchEvent(new CustomEvent("liquidity:blog-brand", { detail: { brand: b } }));
   }
 
-  root.LiquidityBlogBrand = Object.freeze({ get: () => current || "all", set: (b) => set(b, true), host: HOST, name });
+  root.LiquidityBlogBrand = Object.freeze({ get: () => current, set: (b) => set(b, true), host: HOST, name });
 
   if (chips) chips.addEventListener("click", (e) => { const x = e.target.closest("button[data-brand]"); if (x) set(x.dataset.brand, true); });
   // The lower bar's logos pick in place on the post list, and open the list on that pick from a post
@@ -119,6 +123,6 @@
     e.preventDefault();
     set(a.dataset.brand, true);
   });
-  doc.addEventListener("click", (e) => { if (e.target.closest("[data-more]")) { limit += STEP; posts(current || "all"); } });
-  if (current) set(current, false); else posts("all");   // a pick from the address or the door; otherwise every brand, newest first
+  doc.addEventListener("click", (e) => { if (e.target.closest("[data-more]")) { limit += STEP; posts(current); } });
+  set(current, false);
 })(window);

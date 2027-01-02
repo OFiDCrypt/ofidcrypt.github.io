@@ -379,7 +379,7 @@ export function indexPage(list, exists = () => true, drafts = []) {
   }).join('\n');
   const main = `      <p class="crumb">OFiDCrypt</p>
       <h1>Blog</h1>
-      <p class="lede">News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy's. ${list.length} posts, newest first. Got an idea for one? <a href="suggest">Suggest a post</a>.</p>
+      <p class="lede">News, e𝕏P Learn articles and updates from OFiDCrypt and Giddy's. <span data-post-count>${list.length} posts</span>, newest first. Got an idea for one? <a href="suggest">Suggest a post</a>.</p>
       <div class="brand-chips" role="group" aria-label="Show posts from" hidden>
         <button type="button" data-brand="all" aria-pressed="true">All</button>${BRANDS.map((b) => `<button type="button" data-brand="${b.id}" aria-pressed="false">${esc(b.name)}</button>`).join('')}
       </div>
