@@ -110,14 +110,18 @@ async function admin(browser, width, height, name) {
     const b = await grip.boundingBox();
     await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await p.mouse.down();
-    for (let i = 1; i <= 8; i++) await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + i * 22);
+    for (let i = 1; i <= 10; i++) await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + i * 24);
   };
+  // Preview for his pick: the order box in the lower left, under the words (store.css .order-left, side branch only)
+  const left = async (p) => { await p.evaluate(() => document.querySelectorAll('.tickets').forEach((t) => t.classList.add('order-left'))); };
   await shoot(browser, 390, 860, '390-1-list');
+  await shoot(browser, 390, 860, '390-1b-list-left', left);
   await shoot(browser, 390, 860, '390-2-edit', edit);
   await shoot(browser, 390, 860, '390-4-menu', menu, true);
   await shoot(browser, 390, 860, '390-5-settings', settings, true);
   await shoot(browser, 390, 860, '390-6-drag', drag, true);
   await shoot(browser, 1280, 900, '1280-1-list');
+  await shoot(browser, 1280, 900, '1280-1b-list-left', left);
   await shoot(browser, 1280, 900, '1280-2-edit', edit);
   await browser.close();
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });
