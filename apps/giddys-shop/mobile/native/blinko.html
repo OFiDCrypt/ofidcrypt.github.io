@@ -16,11 +16,14 @@
   <!-- blinko:styles -->
   <style>
     /* One screen: the header on top, the sections scroll in their own box, Play Blinko stays pinned above the lower nav.
-       The page itself never scrolls (core.css .app-screen), so the header and the button never move. */
+       The page itself never scrolls (core.css .app-screen), so the header and the button never move.
+       The Play Blinko bar sits where the shop's cart bar sits (liquidity/store/store.css .cart-bar: 2 px under the nav's top edge,
+       14 px under the button), and in Demo mode the Demo mode tab stands on top of it, as it does on the cart bar (data-nav-stack,
+       liquidity/demo-tab.js; Madden, Jan 2: "Demo as tab above and not under"). The sections end clear of the bar and the tab. */
     .blinko-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .blinko-scroll .section:first-child { padding-top: 32px; }
-    body.app-screen:has(> .tabs) { padding-bottom: 0; }
-    .blinko-play { display: flex; position: static; margin-bottom: calc(62px + env(safe-area-inset-bottom)); padding-bottom: calc(12px + var(--lq-demo-room, 0px)); }   /* Demo mode: clear of its tab (liquidity/demo-tab.css) */
+    body.app-screen:has(> .tabs) { padding-bottom: calc(62px + 80px + var(--lq-demo-room, 0px) + env(safe-area-inset-bottom)); }   /* the nav, the bar (12 + 54 + 14 px) and the tab */
+    .blinko-play { display: flex; position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 16; padding-bottom: 14px; }
   </style>
 </head>
 <body class="app-screen">
@@ -29,7 +32,7 @@
   <main id="top" class="blinko-scroll">
     <!-- blinko:sections -->
     </main>
-  <div class="play-bar blinko-play">
+  <div class="play-bar blinko-play" data-nav-stack>
     <!-- The game: opened the way the lower nav used to open it (native/shop-native.js sends it to the phone's browser) -->
     <a class="btn btn-primary btn-lg" href="https://blinko.giddys.ca/">Play Blinko</a>
   </div>

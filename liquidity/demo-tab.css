@@ -8,19 +8,21 @@
   background: var(--bar); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border: 2px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0;
   color: var(--ink); font: 800 15px/1 var(--font);
-  visibility: hidden; transform: translate(-50%, calc(100% + 4px));
-  transition: transform .38s cubic-bezier(.2, .8, .2, 1), bottom .26s ease, visibility 0s linear .38s;
+  /* Down: slid its own height under the line it stands on, and cut off at that line (clip-path moves with it), so it is never seen
+     through the glass of the lower nav or a bar (Madden, Jan 2: on the wallet tab it showed sinking behind the nav). Its bottom
+     edge is set by demo-tab.js, which moves it with a rising or sinking bar frame by frame, so bottom has no transition here. */
+  visibility: hidden; transform: translate(-50%, calc(100% + 4px)); clip-path: inset(-4px -4px calc(100% + 4px) -4px);
+  transition: transform .38s cubic-bezier(.2, .8, .2, 1), clip-path .38s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .38s;
 }
-.lq-demo-tab.on { visibility: visible; transform: translate(-50%, 0); transition: transform .38s cubic-bezier(.2, .8, .2, 1), bottom .26s ease, visibility 0s; }
+.lq-demo-tab.on { visibility: visible; transform: translate(-50%, 0); clip-path: inset(-4px -4px 0 -4px); transition: transform .38s cubic-bezier(.2, .8, .2, 1), clip-path .38s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
 .lq-demo-tab.is-still { transition: none; }
 .lq-demo-tab b { font-weight: 800; }
 .lq-rec { flex: none; position: relative; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #e5484d; box-sizing: border-box; }
 .lq-rec::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: #e5484d; animation: lq-rec 1.4s ease-in-out infinite; }
 @keyframes lq-rec { 50% { opacity: .35; } }
 /* Room for it: --lq-demo-room is the tab's height while it shows. A scrolling page's end isn't hidden behind it (the lower nav's own
-   62 px, liquidity/tabs.css, plus the tab). A one-screen page (body.app-screen, which keeps no bottom padding) adds the room to
-   whatever it pins above the lower nav instead: the app's Blinko tab adds it under Play Blinko (native/blinko.html). Before this,
-   the scrolling pages' rule also gave the one-screen Blinko tab 100 px under its page, so Play Blinko sat that much higher. */
+   62 px, liquidity/tabs.css, plus the tab). A one-screen page (body.app-screen, which keeps no bottom padding) makes its own room:
+   the app's Blinko tab keeps its sections clear of the Play Blinko bar and the tab on top of it (native/blinko.html). */
 html[data-demo-tab] { --lq-demo-room: 40px; }
 html[data-demo-tab] body:not(.app-screen):has(> .tabs) { padding-bottom: calc(62px + var(--lq-demo-room) + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) { .lq-demo-tab, .lq-demo-tab.on { transition: none; } .lq-rec::after { animation: none; } }

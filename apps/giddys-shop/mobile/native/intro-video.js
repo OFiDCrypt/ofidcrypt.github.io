@@ -18,7 +18,7 @@
  * background never replay it; closing the app and opening it again does). A tap starts the reveal at once. The phone's
  * reduce-motion setting skips it all. If the video can't start in time, the squares carry the still away instead.
  *
- * One video for now: native/media/giddys-shop-intro.mp4 (Madden's original, 540 x 1188, H.264, no sound, 352 KB) and .webp (its
+ * One video for now: native/media/giddys-shop-intro.mp4 (Madden's original, Jan 2, at its full 640 x 1408, H.264 High, 24 fps, no sound, 1.1 MB) and .webp (its
  * first frame). Replace them by putting new files at the same paths; move REVEAL_AT to where the new video's burst is.
  *
  * While it is up it holds the page lock (liquidity/core.js, LiquidityPageLock, owner "intro"), so the Daily Wheel
@@ -119,7 +119,7 @@
     const t0 = now();
     function frame() {
       const t = now() - t0, pic = src();
-      const pw = pic.videoWidth || pic.naturalWidth || 540, ph = pic.videoHeight || pic.naturalHeight || 1188;
+      const pw = pic.videoWidth || pic.naturalWidth || 640, ph = pic.videoHeight || pic.naturalHeight || 1408;
       const k = Math.max(w / pw, h / ph), ox = (w - pw * k) / 2, oy = (h - ph * k) / 2;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, w, h);
