@@ -96,6 +96,20 @@ async function admin(browser, width, height, name) {
   await ctx.close();
 }
 
+/** Another website page, scrolled to its first Live badge (Jan 2: the Live badge became a thin gold frame site-wide) */
+async function badge(browser, width, height, name, pagePath, file) {
+  const { ctx, p } = await page(browser, width, height);
+  await p.route(`${SITE}/**`, server({ [pagePath]: file }));
+  await p.goto(`${SITE}${pagePath}`);
+  const live = p.locator('.badge-live').first();
+  await live.scrollIntoViewIfNeeded();
+  await p.evaluate(() => scrollBy(0, -200));
+  await p.waitForTimeout(900);
+  await p.screenshot({ path: `${out}/${name}.png` });
+  console.log('ok', name);
+  await ctx.close();
+}
+
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();
@@ -123,5 +137,7 @@ async function admin(browser, width, height, name) {
   await shoot(browser, 1280, 900, '1280-1-list');
   await shoot(browser, 1280, 900, '1280-1b-list-left', left);
   await shoot(browser, 1280, 900, '1280-2-edit', edit);
+  await badge(browser, 390, 860, '390-7-home-badge', '/', '/index.html').catch((e) => console.log('skip home', e.message));
+  await badge(browser, 390, 860, '390-8-blinko-badge', '/blinko.html', '/blinko.html').catch((e) => console.log('skip blinko', e.message));
   await browser.close();
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

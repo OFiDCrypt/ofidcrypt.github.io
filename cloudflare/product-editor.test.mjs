@@ -66,7 +66,7 @@ test('the page, its scripts and the way in from the account page', () => {
   }
   const sheet = read('liquidity/seller/products.css');
   for (const gone of ['.sp-switch', '.sp-link', '.sp-move', '.sp-list', '.sp-head', '#e06666']) assert.ok(!sheet.includes(gone), gone);
-  assert.equal(STATUS.active.badge, 'badge badge-live badge-ring', 'the site\u2019s own status badge, as a thin outline');
+  assert.equal(STATUS.active.badge, 'badge badge-live', 'the site\u2019s own status badge');
   const signup = read('liquidity/signup/signup.js');
   assert.match(signup, /var PRODUCTS = '\/pages\/products'/);
   assert.match(signup, /merchant \? '<div class="btn-row"><a class="btn btn-primary" href="' \+ PRODUCTS \+ '">Your products<\/a>/);
@@ -89,7 +89,9 @@ test('the editor on the Liquidity template: tickets, gold order box, grip, Publi
   // the order box sits in the ticket's corner; the dotted line is gone (Jan 2)
   assert.match(editor, /h\('div', \{ class: 'ticket-stub' \}/);
   assert.doesNotMatch(core + store + editor, /perf-left/);
-  assert.match(core, /^\.badge-ring \{/m, 'the outline status badge is one shared piece');
+  // the live badge is a thin gold frame everywhere on the website (Jan 2), no teal plate left
+  assert.match(core, /^\.badge-live \{ --plate-ink: var\(--gold-bright\); border: 1\.5px solid var\(--gold-bright\);/m);
+  assert.doesNotMatch(core, /#7ee6d6|badge-ring/);
   // the gold: one set of values in core.css, worn by the Coming soon badge and the order box
   assert.match(core, /\.badge-soon \{ --plate-ink: var\(--gold-ink\); --plate-edge: var\(--gold-edge\); --plate: var\(--gold\); \}/);
   assert.match(store, /\.qty-plate \{/);
