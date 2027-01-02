@@ -108,8 +108,8 @@
     build() {
       this.characterParts = {};
       const u = n => this.u(n), parts = [], bridge = this.scene.bridge, profile = bridge.profile, signed = !!(profile && profile.id), gap = u(10);
-      let y = this.profileCard(parts, 0, profile, signed);
-      if (signed && profile && (profile.canLink || profile.canDelete || profile.canShare)) y = this.accountCard(parts, y + gap, profile);
+      this.acct = null;
+      let y = signed ? this.accountTop(parts, 0, profile) : this.profileCard(parts, 0, profile, signed);
       if (!signed) { y = this.signInCard(parts, y + gap); y = this.benefitsCard(parts, y + gap); }
       y = this.recordCard(parts, y + gap);
       y = this.rankCard(parts, y + gap);
@@ -119,6 +119,7 @@
       if (!signed && bridge.canClearPhone) y = this.phoneCard(parts, y + gap);   // near the end, away from the everyday buttons (the Pulse box stays last: it grows)
       y = this.pulseCard(parts, y + gap);
       this.contentH = y;
+      if (this.acct) this.acct.after = parts.slice(this.acct.end).map(o => ({ o, y: o.y }));   // what slides down as the account card opens
       return parts;
     }
 
@@ -298,13 +299,10 @@
     }
 
     /**
-     * The heartbeat's corners, [where across (0 to 1), height (-1 to 1, up is positive)]: a flat line with two beats in it (30 % and 75 % of the way),
-     * each a small bump, a dip, a spike up, a dip below, then a wider bump. The line is drawn through every corner, so the spike is never cut short.
+     * The heartbeat's corners, [where across (0 to 1), height (-1 to 1, up is positive)]: the Shop's Pulse line (liquidity/side-panel/
+     * pulse-box.js BEAT, "M0 12 H34 L39 4 L45 20 L51 7 L55 12 H100"), so both apps draw the same beat (Madden, Jan 2).
      */
-    static beatPoints() {
-      const one = c => [[-0.13, 0], [-0.1, 0.15], [-0.07, 0], [-0.03, 0], [-0.015, -0.2], [0, 1], [0.02, -0.55], [0.04, 0], [0.08, 0], [0.12, 0.22], [0.16, 0]].map(([x, y]) => [c + x, y]);
-      return [[0, 0], ...one(0.3), ...one(0.75), [1, 0]];
-    }
+    static beatPoints() { return [[0, 0], [0.34, 0], [0.39, 1], [0.45, -1], [0.51, 0.625], [0.55, 0], [1, 0]]; }
 
     /** The line's height at s (0 to 1 across it), between the corners. */
     static beatShape(s) {
@@ -316,22 +314,35 @@
       return 0;
     }
 
+    /**
+     * The heartbeat line, as the Shop draws it (side-panel.css .gp-beat: a dash of 60 in every 260 along the line, moving the whole way across
+     * every PULSE_BEAT_MS): a short bright stretch of the line runs in from the left, over the beat and out at the right. Still, the whole line.
+     */
     drawBeat() {
       const p = this.pulse;
       if (!p || !p.wave.g.clear) return;
       const w = p.wave, g = w.g, col = GB.Tokens.num(this.pulseTint || PULSE_COLORS[0]), head = this.beatAt, lw = this.u(2);
       g.clear();
       if (w.x1 <= w.x0) return;
-      // the corners plus even steps between them, so the fading trail is smooth along the flat parts too
-      const ss = [...new Set([...AccountScreen.beatPoints().map(q => q[0]), ...Array.from({ length: 49 }, (_, i) => i / 48)])].sort((a, b) => a - b);
-      const pt = v => ({ x: w.x0 + (w.x1 - w.x0) * v, y: w.cy - w.amp * AccountScreen.beatShape(v) });
-      for (let i = 1; i < ss.length; i++) {
-        let a = 1;
-        if (head !== null && head !== undefined) a = Math.max(0.15, 1 - ((((head - ss[i]) % 1) + 1) % 1) / 0.85);   // brightest at the head, fading behind it (the last sweep's trace)
-        const a0 = pt(ss[i - 1]), a1 = pt(ss[i]);
-        g.lineStyle(lw, col, a).beginPath(); g.moveTo(a0.x, a0.y); g.lineTo(a1.x, a1.y); g.strokePath();
+      // the corners in the Shop's 100 x 24 box (so lengths match its dash), and the same corners on this screen
+      const pts = AccountScreen.beatPoints(), box = pts.map(([x, y]) => [x * 100, 12 - y * 8]);
+      const at = ([x, y]) => [w.x0 + (w.x1 - w.x0) * x / 100, w.cy + (y - 12) * w.amp / 8];
+      const len = [0];
+      for (let i = 1; i < box.length; i++) len.push(len[i - 1] + Math.hypot(box[i][0] - box[i - 1][0], box[i][1] - box[i - 1][1]));
+      const along = d => {   // the point d along the line (in the box's units)
+        for (let i = 1; i < box.length; i++) if (d <= len[i]) { const f = (d - len[i - 1]) / (len[i] - len[i - 1] || 1); return [box[i - 1][0] + (box[i][0] - box[i - 1][0]) * f, box[i - 1][1] + (box[i][1] - box[i - 1][1]) * f]; }
+        return box[box.length - 1];
+      };
+      let from = 0, to = len[len.length - 1];
+      if (head !== null && head !== undefined) {   // the dash: 60 long, its start moving from -60 to 200 over one beat
+        const start = head * 260 - 60;
+        from = Math.max(0, start); to = Math.min(to, start + 60);
+        if (to <= from) return;
       }
-      if (head !== null && head !== undefined) { const h = pt(head); g.fillStyle(col, 1).fillCircle(h.x, h.y, this.u(2.5)); }
+      const line = [along(from), ...box.filter((q, i) => len[i] > from && len[i] < to), along(to)].map(at);
+      g.lineStyle(lw, col, 1).beginPath(); g.moveTo(line[0][0], line[0][1]);
+      line.slice(1).forEach(q => g.lineTo(q[0], q[1]));
+      g.strokePath();
     }
 
     stopPulseRuns() {
@@ -365,59 +376,204 @@
       });
     }
 
-    /** Signed in: the leaderboard switch and name, LINK ANOTHER APP with the apps already linked under it, SHARE MY RANK and DELETE ACCOUNT (each only when the host says it can), and the gentle nudge to link before a cleared phone loses the account. */
-    accountCard(parts, y, profile) {
-      const u = n => this.u(n), pad = u(12), w = this.cw - 2 * pad, bh = u(40);
-      return this.block(parts, y, (top, out) => {
-        let at = top;
-        if (profile.note) {   // a plain message from the host (for example: no counted rounds left today)
-          const msg = this.say(pad, at, String(profile.note), { size: 12, color: 'mut', wrap: w });
-          out.push(msg);
-          at += this.textH(msg, u(32)) + u(10);
+    /**
+     * Signed in, the account card (Madden, Jan 2, mockup https://claude.ai/artifact/25tgjtmWF1tfq2oBmVevoN): the level ribbon (number only),
+     * the name with a pencil beside it (PICK A PLAYER NAME or CHANGE MY NAME), how this phone plays, the points, SHARE in the upper right
+     * (SHARE MY RANK), then ACCOUNT AND LINKS, which opens the account and linking buttons inside the card and closes them again (the Pulse
+     * box's slide; the cards under it move with it). Open or closed carries over to the next drawing.
+     */
+    accountTop(parts, y, profile) {
+      const u = n => this.u(n), pad = u(12), w = this.cw - 2 * pad, bh = u(40), S = u(56), scene = this.scene, tk = this.tk;
+      if (this.acctOpen === undefined) this.acctOpen = false;
+      const card = scene.add.graphics(), out = [], top = y + pad;
+      parts.push(card);
+      // the ribbon, or the player's picture before the engine has sent a level
+      if (typeof profile.level === 'number') out.push(...this.ribbon(u(12), top, S, profile.level));
+      else {
+        const pic = GB.CONFIG.player.avatar, key = scene.textures && scene.textures.exists(pic) ? pic : 'ui/avatar-guest';
+        out.push(scene.add.image(u(12) + S / 2, top + S / 2, key).setDisplaySize(S, S), scene.add.image(u(12) + S / 2, top + S / 2, 'ui/ring').setDisplaySize(S, S).setTint(GB.Tokens.num(this.gold())));
+      }
+      // SHARE in the upper right: the website's Share button (liquidity/share.css .lq-share-native), compact, filled, its icon before the word
+      const sw = u(86), sh = u(30), share = profile.canShareRank;
+      if (share) {
+        const sx = this.cw - pad - sw / 2, sy = top + sh / 2;
+        const c = this.chip(sx, sy, sw, sh, 'SHARE', { on: true, size: 12, onClick: () => this.accountAction('share-rank', c) });
+        const lw = typeof c.label.width === 'number' ? c.label.width : u(40), iw = u(13), gapI = u(6), x0 = sx - (iw + gapI + lw) / 2;
+        c.label.setX(x0 + iw + gapI + lw / 2);
+        out.push(...c.parts, this.shareIcon(x0 + iw / 2, sy, iw, this.tk.accInk));
+      }
+      // the name, with its pencil (only where the player may name themselves)
+      const x = u(12) + S + u(12), pen = profile.canShare, penR = u(13);
+      const room = this.cw - x - (share ? sw + u(12) : pad) - (pen ? 2 * penR + u(8) : 0);
+      const nameY = top + sh / 2 - u(11);   // the first line's middle level with SHARE's, as in the Shop (Madden, Jan 2)
+      const nameText = this.say(x, nameY, profile.name || GB.CONFIG.player.name, { size: 18, bold: true, wrap: room });
+      out.push(nameText);
+      const nameH = this.textH(nameText, u(22));
+      if (pen) {
+        const nw = Math.min(room, typeof nameText.width === 'number' && nameText.width > 0 ? nameText.width : room);
+        out.push(...this.penButton(x + nw + u(8) + penR, nameY + Math.min(nameH, u(22)) / 2, penR, (profile.guest || profile.unnamed) ? 'pick-name' : 'change-name'));
+      }
+      const subWords = profile.guest ? 'Playing for points' : profile.emailSignedIn ? 'Signed in with email' : 'Signed in';
+      const sub = this.say(x, nameY + u(2) + nameH, subWords, { size: 12, color: 'mut', wrap: this.cw - x - pad });
+      out.push(sub);
+      let at = Math.max(top + S, nameY + u(2) + nameH + this.textH(sub, u(16)) + u(4));
+      if (typeof profile.points === 'number') {
+        out.push(this.say(u(12), at + u(10), `${Number(profile.points).toLocaleString('en-US')} points`, { size: 22, bold: true, color: this.gold() }));
+        at += u(40);
+      }
+      // ACCOUNT AND LINKS, the same size and shape as the buttons under it, with the Pulse box's arrow (only when there is something inside)
+      const list = this.accountButtons(profile);
+      let arrow = null;
+      if (list.length) {
+        at += u(2);
+        const opener = this.chip(this.cw / 2, at + bh / 2, w, bh, 'ACCOUNT AND LINKS', { on: false, size: 13, onClick: () => this.toggleAccount() });
+        arrow = this.arrow(this.cw - pad - u(22), at + bh / 2, this.acctOpen);
+        out.push(...opener.parts, arrow);
+        at += bh;
+      }
+      const shut = at - top;
+      // the buttons inside, drawn open or closed (hidden, and out of reach of taps, while closed)
+      const inside = [];
+      if (list.length) at += u(12);
+      list.forEach((bt, i) => {
+        if (i) at += u(8);
+        if (bt.note) {   // a muted line, no button
+          const t = this.say(pad, at, bt.label, { size: 12, color: 'mut', wrap: w });
+          const th = this.textH(t, u(16));
+          inside.push({ parts: [t], top: at - top, h: th });
+          at += th;
+          return;
         }
-        if (profile.nudge && profile.canLink) {
-          const note = this.say(pad, at, 'Link another app to keep your points safe: if this phone is ever cleared, the link brings them back.', { size: 12, color: 'mut', wrap: w });
-          out.push(note);
-          at += this.textH(note, u(32)) + u(10);
+        if (bt.quiet) {   // Sign out on this phone: a plain underlined line, a little apart
+          at += u(6);
+          const t = this.say(this.cw / 2, at + u(10), bt.label, { size: 14, color: 'mut', ox: 0.5, oy: 0.5, align: 'center' });
+          const line = scene.add.graphics();
+          const tw = typeof t.width === 'number' ? t.width : u(150);
+          line.lineStyle(u(1), GB.Tokens.num(tk.mut), 1).lineBetween(this.cw / 2 - tw / 2, at + u(19), this.cw / 2 + tw / 2, at + u(19));
+          const hit = scene.add.rectangle(this.cw / 2, at + u(10), Math.max(tw + u(24), u(120)), u(36), 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+          this.onTap([hit], () => { if (scene.sfx) scene.sfx.click(); this.accountAction(bt.name, { label: t, setLabel: v => t.setText(v) }); });
+          inside.push({ parts: [t, line, hit], top: at - top, h: u(24) });
+          at += u(24);
+          return;
         }
-        const buttons = [];
-        if (profile.canSave) buttons.push({ name: 'save-progress', label: 'SAVE YOUR PROGRESS', on: true, under: 'Optional: add your email so your points and cards stay safe. Kids: ask a parent to use their email.' });
-        else if (profile.emailSignedIn) buttons.push({ name: 'signed-in', label: 'SIGNED IN', on: false, done: true, under: 'Your points follow your email. Sign in with it in any of our apps.' });   // Tokin, Dec 28: greyed out, nothing to tap
-        if ((profile.guest || profile.unnamed) && profile.canShare) buttons.push({ name: 'pick-name', label: 'PICK A PLAYER NAME', on: true, under: 'A nickname for you in Giddy\u2019s apps. The leaderboards are your choice after.' });
-        else if (profile.canShare) {   // the leaderboard switch (off until the player turns it on), then the player's name
-          buttons.push({ name: 'leaderboards-toggle', label: profile.onLeaderboards ? 'SHOW ME ON LEADERBOARDS: ON' : 'SHOW ME ON LEADERBOARDS: OFF', on: profile.onLeaderboards === true });
-          buttons.push({ name: 'change-name', label: 'CHANGE MY NAME', on: false });
+        const from = at;
+        const c = this.chip(this.cw / 2, at + bh / 2, w, bh, bt.label, { on: bt.on, size: 13, silent: !!bt.done, onClick: () => { if (!bt.done) this.accountAction(bt.name, c); } });
+        if (bt.done) c.parts.forEach(o => o.setAlpha && o.setAlpha(DONE_ALPHA));
+        const one = c.parts.slice();
+        at += bh;
+        if (bt.under) {   // one short muted line that belongs to the button above it
+          const line = this.say(pad, at + u(6), bt.under, { size: 12, color: 'mut', wrap: w });
+          one.push(line);
+          at += u(6) + this.textH(line, u(16)) + u(2);
         }
-        if (profile.canLink) buttons.push({ name: 'link-code', label: 'LINK ANOTHER APP', on: true, under: this.linkedLine(profile) });
-        if (profile.canWallet) {   // web only: cards held in the player's own wallet show in the collection (the host sends canWallet)
-          const w = (profile.wallets || [])[0];
-          buttons.push(w
-            ? { name: 'unlink-wallet', label: 'UNLINK WALLET', on: false, under: `Wallet ${GB.WalletLink ? GB.WalletLink.short(w) : w} is linked. Cards it holds show in your collection.` }
-            : { name: 'link-wallet', label: 'LINK A WALLET', on: false, under: 'Cards in your own wallet show in your collection. Signing costs nothing and moves nothing.' });
-        }
-        if (profile.canAwardWallet) {   // listed accounts only (the engine's award list): where Originals found in a round are sent
-          const a = profile.awardWallet;
-          buttons.push({ name: 'award-wallet', label: a ? 'CHANGE AWARD WALLET' : 'ADD AWARD WALLET', on: false, under: a ? `Originals you find go to ${GB.WalletLink ? GB.WalletLink.short(a) : a}.` : 'Originals you find in a round are sent to this wallet.' });
-        }
-        // test pages only (*.pages.dev): the player id, so it can go on the engine's award list
-        const testPage = typeof location !== 'undefined' && /\.pages\.dev$/.test(location.hostname || '');
-        if (testPage && profile.playerId && !profile.guest) buttons.push({ name: 'player-id', label: `PLAYER ID \u2026${String(profile.playerId).slice(-4)}  (TAP TO COPY)`, on: false });
-        if (profile.canShareRank) buttons.push({ name: 'share-rank', label: 'SHARE MY RANK', on: false });   // the host draws the picture and opens the share sheet
-        if (profile.canDelete) buttons.push({ name: 'delete-account', label: 'DELETE ACCOUNT', on: false });
-        buttons.forEach((b, i) => {
-          if (i) at += u(8);
-          const c = this.chip(this.cw / 2, at + bh / 2, w, bh, b.label, { on: b.on, size: 13, silent: !!b.done, onClick: () => { if (!b.done) this.accountAction(b.name, c); } });
-          if (b.done) c.parts.forEach(o => o.setAlpha && o.setAlpha(DONE_ALPHA));   // done already (SIGNED IN): greyed out, a tap does nothing
-          out.push(...c.parts);
-          at += bh;
-          if (b.under) {   // a small muted line that belongs to the button above it
-            const line = this.say(pad, at + u(6), b.under, { size: 12, color: 'mut', wrap: w });
-            out.push(line);
-            at += u(6) + this.textH(line, u(16)) + u(2);
-          }
-        });
-        return at - top;
+        inside.push({ parts: one, top: from - top, h: at - from, done: !!bt.done });
       });
+      const open = list.length ? at - top : shut;
+      parts.push(...out, ...inside.flatMap(r => r.parts));
+      this.acct = { card, y, pad, shut, open, inside, arrow, end: parts.length, t: this.acctOpen ? 1 : 0, built: this.acctOpen ? 1 : 0 };
+      this.poseAccount(this.acct.t);
+      return y + 2 * pad + (this.acctOpen ? open : shut);
+    }
+
+    /**
+     * The buttons inside the account card, in order: SAVE YOUR PROGRESS (or SIGNED IN), the leaderboard switch, LINK ANOTHER APP with the apps
+     * already linked under it, the wallet buttons, the player id on test pages, DELETE SOME DATA, DELETE ACCOUNT, then Sign out on this phone.
+     * The name and SHARE MY RANK live on the card itself now. Each shows only when the host says it can.
+     */
+    accountButtons(profile) {
+      const short = a => (GB.WalletLink ? GB.WalletLink.short(a) : a), list = [];
+      if (profile.note) list.push({ note: true, label: String(profile.note) });   // the host's plain message (no counted rounds left today)
+      if (profile.canSave) list.push({ name: 'save-progress', label: 'SAVE YOUR PROGRESS', on: true, under: 'Kids: use a parent\u2019s email.' });
+      else if (profile.emailSignedIn) list.push({ name: 'signed-in', label: 'SIGNED IN', on: false, done: true });   // greyed out, nothing to tap
+      if (profile.canShare && !(profile.guest || profile.unnamed)) list.push({ name: 'leaderboards-toggle', label: profile.onLeaderboards ? 'SHOW ME ON LEADERBOARDS: ON' : 'SHOW ME ON LEADERBOARDS: OFF', on: profile.onLeaderboards === true });
+      if (profile.canLink) list.push({ name: 'link-code', label: 'LINK ANOTHER APP', on: true, under: this.linkedLine(profile) });
+      if (profile.canWallet) {   // web only: cards held in the player's own wallet show in the collection
+        const wlt = (profile.wallets || [])[0];
+        list.push(wlt ? { name: 'unlink-wallet', label: 'UNLINK WALLET', on: false, under: short(wlt) } : { name: 'link-wallet', label: 'LINK A WALLET', on: false });
+      }
+      if (profile.canAwardWallet) {   // listed accounts only (the engine's award list): where Originals found in a round are sent
+        const a = profile.awardWallet;
+        list.push({ name: 'award-wallet', label: a ? 'CHANGE AWARD WALLET' : 'ADD AWARD WALLET', on: false, under: a ? `Originals go to ${short(a)}` : null });
+      }
+      // test pages only (*.pages.dev): the player id, so it can go on the engine's award list
+      const testPage = typeof location !== 'undefined' && /\.pages\.dev$/.test(location.hostname || '');
+      if (testPage && profile.playerId && !profile.guest) list.push({ name: 'player-id', label: `PLAYER ID \u2026${String(profile.playerId).slice(-4)}  (TAP TO COPY)`, on: false });
+      if (profile.canDelete && profile.canDeleteSome) list.push({ name: 'data-choices', label: 'DELETE SOME DATA', on: false });
+      if (profile.canDelete) list.push({ name: 'delete-account', label: 'DELETE ACCOUNT', on: false, apart: true });
+      if (profile.canSignOut) list.push({ name: 'sign-out', label: 'Sign out on this phone', quiet: true });
+      return list;
+    }
+
+    /** The pencil beside the name: a small gold ring with Trip Sheet's pencil (app-source/cards.js PEN) drawn in it; a tap is the name action. */
+    penButton(cx, cy, r, action) {
+      const u = n => this.u(n), scene = this.scene, gold = GB.Tokens.num(this.gold()), g = scene.add.graphics(), k = r / 12;
+      g.lineStyle(u(1.7), gold, 1).strokeCircle(cx, cy, r - u(1));
+      // the pencil (24 x 24 drawing, centred): its body, and the line under it
+      const P = (x, y2) => ({ x: cx + (x - 12) * k * 0.62, y: cy + (y2 - 12) * k * 0.62 });
+      g.lineStyle(u(1.8), gold, 1);
+      const pts = [P(16.5, 3.5), P(19.5, 6.5), P(7, 19), P(3, 20), P(4, 16)];
+      g.beginPath(); g.moveTo(pts[0].x, pts[0].y); pts.slice(1).forEach(p => g.lineTo(p.x, p.y)); g.closePath(); g.strokePath();
+      const a = P(12, 20), b = P(21, 20); g.lineBetween(a.x, a.y, b.x, b.y);
+      const hit = scene.add.rectangle(cx, cy, 2 * r + u(12), 2 * r + u(12), 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+      this.onTap([hit], () => { if (scene.sfx) scene.sfx.click(); this.accountAction(action, { label: { text: '' }, setLabel: () => {} }); });
+      return [g, hit];
+    }
+
+    /** The share icon of the website's Share button (liquidity/share.mjs SHARE_ICONS.share: an arrow up out of a tray), size wide, centred. */
+    shareIcon(cx, cy, size, color) {
+      const u = n => this.u(n), g = this.scene.add.graphics(), k = size / 24, P = (x, y) => [cx + (x - 12) * k, cy + (y - 12) * k];
+      g.lineStyle(u(1.8), GB.Tokens.num(color), 1);
+      g.lineBetween(...P(12, 3), ...P(12, 15));
+      g.beginPath(); g.moveTo(...P(7.5, 7.5)); g.lineTo(...P(12, 3)); g.lineTo(...P(16.5, 7.5)); g.strokePath();
+      g.beginPath(); g.moveTo(...P(5, 11)); g.lineTo(...P(5, 21)); g.lineTo(...P(19, 21)); g.lineTo(...P(19, 11)); g.strokePath();
+      return g;
+    }
+
+    /** The Pulse box's arrow (Trip Sheet's up chevron), pointing down while closed. */
+    arrow(x, y, up) {
+      const u = n => this.u(n), aw = u(PULSE_ARROW_PX) / 2 + u(1), g = this.scene.add.graphics().setPosition(x, y);
+      g.lineStyle(u(2.2), GB.Tokens.num(this.gold()), 1).beginPath();
+      g.moveTo(-aw, aw / 2); g.lineTo(0, -aw / 2); g.lineTo(aw, aw / 2); g.strokePath();
+      return g.setAngle(up ? 0 : 180);
+    }
+
+    /** Lay the account card out at t (0 closed, 1 open): its height, each button showing as the card reaches it, and the cards under it following. */
+    poseAccount(t) {
+      const a = this.acct;
+      if (!a) return;
+      a.t = t;
+      const e = GB.Drawer.ease(Math.min(1, Math.max(0, t))), inner = a.shut + (a.open - a.shut) * e, h = inner + 2 * a.pad;
+      if (a.card.clear) a.card.clear();
+      GB.Drawer.drawCard(this.scene, a.card, this.tk, n => this.u(n), 0, a.y, this.cw, h);
+      a.inside.forEach(r => {
+        const seen = Math.min(1, Math.max(0, (inner - r.top) / r.h)) * e;
+        r.parts.forEach(o => { if (o.setVisible) o.setVisible(seen > 0.01); if (o.setAlpha) o.setAlpha(seen * (r.done ? DONE_ALPHA : 1)); });
+      });
+      const builtInner = a.built ? a.open : a.shut, dy = inner - builtInner;
+      (a.after || []).forEach(s => { s.o.y = s.y + dy; });
+      a.h = h;
+    }
+
+    /** ACCOUNT AND LINKS: the card slides open or shut (0.32 s, the core curve) with the arrow turning (0.25 s); drawn afresh once it settles. Instant with Motion effects off. */
+    toggleAccount() {
+      const a = this.acct, scene = this.scene;
+      if (!a || !a.arrow) return;
+      this.acctOpen = !this.acctOpen;
+      const to = this.acctOpen ? 1 : 0, from = a.t, from0 = a.arrow.angle || (to ? 180 : 0);
+      if (this.acctRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.acctRun);
+      const base = this.contentH - (a.built ? a.open : a.shut);   // the page's height without the card's inside
+      const settle = () => { this.acctRun = null; this.render(); };   // the same layout, drawn afresh in its new state
+      if (!GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { settle(); return; }
+      this.contentH = base + Math.max(a.open, a.built ? a.open : a.shut);
+      if (this.drawer && this.drawer.contentChanged) this.drawer.contentChanged();
+      const ease = GB.Drawer.bezier ? GB.Drawer.bezier(0.25, 0.1, 0.25, 1) : (v => v);
+      const run = this.acctRun = { ms: 0 }, total = Math.max(PULSE_SLIDE_MS, PULSE_ARROW_MS);
+      scene.tweens.add({ targets: run, ms: total, duration: total, ease: 'Linear',
+        onUpdate: () => {
+          this.poseAccount(from + (to - from) * Math.min(1, run.ms / PULSE_SLIDE_MS));
+          a.arrow.setAngle(from0 + ((to ? 0 : 180) - from0) * ease(Math.min(1, run.ms / PULSE_ARROW_MS)));
+        },
+        onComplete: () => { if (this.acctRun === run) settle(); } });
     }
 
     /** A guest's own phone: CLEAR THIS PHONE, as Trip Sheet's "Clear this device" (the host confirms, wipes this phone's game data and starts again). */

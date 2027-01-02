@@ -22,8 +22,9 @@
  * (view/newCardStrip.js, drawn here in the same navy foam) show only for a card not in the player's collection yet (isNew), and the holo
  * strip gets its light pass (view/holoStrip.js).
  *
- *   GB.GiftReveal.show({ face, back, name, message, from, isNew, holoY, rarity, peel, ok, later, reduced, voice, sound, logo }) -> Promise<boolean>  true on COLLECT
+ *   GB.GiftReveal.show({ face, back, name, message, from, isNew, holoY, rarity, peel, ok, later, reduced, voice, sound, logo, stage }) -> Promise<boolean>  true on COLLECT
  *     logo: the Giddy's Cards logo's address, shown over the heading (CONFIG.gifts.logo); none leaves it out
+ *     stage: the stage picture's address (CONFIG.gifts.stage, src/giftRevealStage.js): drawn behind the card in place of the painted lights
  *     later: the second button's words; false shows only the ok button (title: the heading, default A GIFT FOR YOU)
  *     voice: a voice clip's address played over the reveal (CONFIG.gifts.voice); sound: a GB.Sound to use (else it makes its own)
  *     The sounds and their timing live in src/giftRevealSound.js.
@@ -52,6 +53,8 @@
     end: { at: 7700, ms: 650 },         // the card and the message, with the buttons
   });
   const LOGO_MIN_H = 600;   // shorter screens (an iPhone SE turned upright is 568) leave the Giddy's Cards logo out of the reveal
+  // the logo picture's height over its width, the same one the card book uses (CONFIG.cardBook.look.logoAspect)
+  const LOGO_ASPECT = (GB.CONFIG && GB.CONFIG.cardBook && GB.CONFIG.cardBook.look && GB.CONFIG.cardBook.look.logoAspect) || 236 / 960;
   const BLOOM = 140;   // the soft light between close-ups: it rises over BLOOM ms before a cut and fades over 2.5 x BLOOM after it
   const CALM = Object.freeze({ lights: { at: 0, ms: 500 }, face: { at: 400, ms: 500 }, end: { at: 900, ms: 400 } });
   const NAVY = '#1b1437', GOLD = '#f5c242', PINK = '#d6249f', INK = '#fff', MUTED = '#b9add9';
@@ -85,10 +88,12 @@
 .gr-col{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));box-sizing:border-box}
 .gr-head{text-align:center;opacity:0;margin-bottom:10px}
 /* The Giddy's Cards logo over the heading (o.logo): fades in once its picture has loaded, never pops in. The stage is always dark, so the
-   white "Giddy's" needs no backing, in the light theme too. */
+   white "Giddy's" needs no backing, in the light theme too. logoIn() keeps its room from the start. */
 .gr-logo{display:block;width:min(46vw,170px);height:auto;margin:0 auto 6px;opacity:0;transition:opacity .5s ease}
 .gr-logo.gr-in{opacity:1}
-.gr-head b{display:block;color:${GOLD};font-size:21px;letter-spacing:.06em}
+/* Soft shadows so the heading and the card's name read over the stage picture's lamps and floor at any screen shape (Madden, Jan 2): em
+   units, so they grow and shrink with the text */
+.gr-head b{display:block;color:${GOLD};font-size:21px;letter-spacing:.06em;text-shadow:-.18em 0 .4em rgba(0,0,0,.7),.18em 0 .4em rgba(0,0,0,.7),0 .05em .12em rgba(0,0,0,.55)}
 .gr-head span{color:${MUTED};font-size:13px}
 .gr-card{position:relative;width:var(--gr-w);aspect-ratio:5/7;flex:none}
 /* The turning card: nothing in this 3D tree may have a filter, blend mode or opacity, which would flatten it and show the back through */
@@ -108,12 +113,13 @@
 .gr-beam{position:absolute;bottom:40%;width:9%;height:140vh;transform-origin:50% 100%;background:radial-gradient(ellipse 50% 100% at 50% 100%,var(--gr-c),color-mix(in srgb,var(--gr-c) 30%,transparent) 50%,transparent);opacity:0;pointer-events:none}
 .gr-rays{position:absolute;left:50%;top:50%;width:260%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);opacity:0;pointer-events:none;display:block}
 .gr-spark{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff6cf;box-shadow:0 0 8px 2px ${GOLD};opacity:0;pointer-events:none}
-.gr-name{margin-top:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:0}
+.gr-name{margin-top:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:0;text-shadow:0 .07em .14em rgba(0,0,0,.9),0 0 .55em rgba(0,0,0,.65),0 0 1.1em rgba(0,0,0,.4)}
 .gr-tiles{display:flex;gap:3px;margin-top:8px;padding:5px;border-radius:8px;background:#141033;box-shadow:inset 0 2px 5px rgba(0,0,0,.6);opacity:0}
 .gr-tiles span{transform:rotateY(180deg);width:22px;height:30px;border-radius:4px;display:grid;place-items:center;font:800 17px system-ui,sans-serif;color:${NAVY};background:linear-gradient(#fff3c4,${GOLD});backface-visibility:hidden}
 .gr-tiles span.gap{background:transparent}
 .gr-calm .gr-tiles span{transform:none}
-.gr-msg{margin-top:12px;width:min(88vw,420px);box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#241a47;border:2px solid rgba(245,194,66,.45);white-space:pre-line;overflow-wrap:anywhere;max-height:24vh;overflow-y:auto;opacity:0}
+/* The message, centred across and down (Madden, Jan 2); the admin keeps gift messages to one short line (admin/gifts.js MAX) */
+.gr-msg{margin-top:12px;width:min(88vw,420px);min-height:48px;box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#241a47;border:2px solid rgba(245,194,66,.45);display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line;overflow-wrap:anywhere;max-height:24vh;overflow-y:auto;opacity:0}
 .gr-btns{display:flex;gap:10px;margin-top:14px;width:min(88vw,420px);opacity:0}
 .gr-btns button{flex:1;min-height:50px;border-radius:999px;border:3px solid ${GOLD};font:800 16px system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .gr-btns .later{background:transparent;color:${GOLD}}.gr-btns .collect{background:${PINK};color:#fff}
@@ -313,6 +319,17 @@
     return !!(ctx && ctx.state !== 'running' && ctx.state !== 'closed');
   }
 
+  /**
+   * Resolves once the card pictures are decoded (at most `ms`), then one frame. On a first play they are not in the phone's cache yet, and a
+   * timeline that starts at once draws them half loaded: choppy, in squares (Madden, Dec 26; "You can apply the two other reveal fixes", Jan 2).
+   */
+  function picturesReady(imgs, ms) {
+    const one = i => (typeof i.decode === 'function' ? i.decode() : new Promise(r => { if (i.complete) r(); else { i.addEventListener('load', r); i.addEventListener('error', r); } })).catch(() => {});
+    const all = Promise.all(imgs.filter(i => i && i.src).map(one));
+    const frame = () => new Promise(r => (globalThis.requestAnimationFrame || (f => setTimeout(f, 16)))(() => r()));
+    return Promise.race([all, new Promise(r => setTimeout(r, ms))]).then(frame);
+  }
+
   function show(o = {}) {
     const doc = globalThis.document;
     if (!doc || !doc.body) return Promise.resolve(null);   // no page: the caller falls back to the plain window
@@ -327,16 +344,20 @@
     let vw = globalThis.innerWidth || 390, vh = globalThis.innerHeight || 844;
     // The Giddy's Cards logo (o.logo) only where the screen has the height for it (LOGO_MIN_H), and the card gives up the logo's room so
     // the heading, the card and the buttons all still fit (small phones, Dec 30 size check)
-    const logoOn = !!o.logo && vh >= LOGO_MIN_H, logoRoom = W => (logoOn ? Math.min(W * 0.46, 170) * (236 / 960) + 6 : 0);
+    const logoOn = !!o.logo && vh >= LOGO_MIN_H, logoRoom = W => (logoOn ? Math.min(W * 0.46, 170) * LOGO_ASPECT + 6 : 0);
     const widthFor = (W, H) => Math.round(Math.min(W * 0.62, (H - logoRoom(W)) * 0.36, 300));
     let w = widthFor(vw, vh);
     stage.style.setProperty('--gr-w', `${w}px`);
     const camera = el('div', 'gr-camera', stage);
-    const lampL = el('div', 'gr-lamp l', camera), lampR = el('div', 'gr-lamp r', camera);
-    const spotL = el('div', 'gr-spot l', camera), spotR = el('div', 'gr-spot r', camera);
-    const beamCanvases = [spotL, spotR].map(sp => el('canvas', null, sp));   // halo, cone and haze, painted once below
+    // The stage picture (o.stage, src/giftRevealStage.js), when there is one, takes the place of the painted lamps, beams, dust and floor light,
+    // so nothing lights over the card. The timeline below is the same either way: spotL and spotR are then the lamps' lens glows.
+    const Stage = o.stage && GB.GiftRevealStage ? GB.GiftRevealStage : null;
+    const bd = Stage ? Stage.build(el, camera, o.stage) : null;
+    const lampL = bd ? null : el('div', 'gr-lamp l', camera), lampR = bd ? null : el('div', 'gr-lamp r', camera);
+    const spotL = bd ? bd.lenses[0] : el('div', 'gr-spot l', camera), spotR = bd ? bd.lenses[1] : el('div', 'gr-spot r', camera);
+    const beamCanvases = bd ? [] : [spotL, spotR].map(sp => el('canvas', null, sp));   // halo, cone and haze, painted once below
     // slow dust in each beam: specks along the beam's middle
-    const dust = reduced ? [] : [spotL, spotR].flatMap((sp, side) => Array.from({ length: 7 }, (_, i) => {
+    const dust = reduced || bd ? [] : [spotL, spotR].flatMap((sp, side) => Array.from({ length: 7 }, (_, i) => {
       const d = el('div', 'gr-dust', sp), t = (i + 0.5) / 7;   // t: how far down the beam
       d.style.left = `${(side ? 90 - 26 * t : 10 + 26 * t) + ((i * 37) % 9) - 4}%`; d.style.top = `${70 * t + ((i * 53) % 7)}%`; d.style.opacity = String(0.35 + (i % 3) * 0.2);
       return d;
@@ -346,6 +367,9 @@
     const logoIn = parent => {
       if (!logoOn) return null;
       const img = el('img', 'gr-logo', parent); img.alt = 'Giddy\u2019s Cards'; img.decoding = 'async';
+      // its room is kept before the picture arrives, so nothing under it moves down when it does (Madden, Jan 2: "a downwards small jolt"
+      // of the gift screen before the tap) and the fit below counts it
+      img.style.aspectRatio = String(1 / LOGO_ASPECT);
       const show = () => requestAnimationFrame(() => img.classList.add('gr-in'));
       img.addEventListener('load', show); img.addEventListener('error', () => img.remove());
       img.src = o.logo;
@@ -392,8 +416,8 @@
     const later = el('button', 'later', btns, o.later || 'LATER'); later.type = 'button';
     if (o.later === false) later.style.display = 'none';   // later: false, one button only (a card already won in Plinko, src/plinkoBonus.js)
     const collect = el('button', 'collect', btns, o.ok || 'COLLECT'); collect.type = 'button';
-    const pool = el('div', 'gr-pool', camera);
-    const spills = [el('div', 'gr-spill', camera), el('div', 'gr-spill', camera)];   // where each beam lands, beside the card
+    const pool = bd ? null : el('div', 'gr-pool', camera);
+    const spills = bd ? [] : [el('div', 'gr-spill', camera), el('div', 'gr-spill', camera)];   // where each beam lands, beside the card
     const lines = el('canvas', 'gr-lines', stage), flash = el('div', 'gr-flash', stage);   // speed lines and the soft light between close-ups (outside the camera)
     doc.body.appendChild(stage);
 
@@ -431,9 +455,10 @@
       const left = (r.left - sr.left - vw / 2) / s0 + vw / 2;   // the camera scales from the top middle
       box = { x: left, y: top, w: r.width / s0, h };
       stage.style.setProperty('--gr-floor', `${Math.round(top + h + 6)}px`);
-      spills[0].style.left = `${left + 4}px`; spills[1].style.left = `${left + box.w - 4}px`;
+      if (spills.length) { spills[0].style.left = `${left + 4}px`; spills[1].style.left = `${left + box.w - 4}px`; }
     } catch (e) { /* no layout: the defaults */ }
     const view = { w: vw, h: vh };
+    if (bd) Stage.place(bd, box, view);   // the card on the picture's floor, where the two beams meet
 
     // ---- the sound (src/giftRevealSound.js): its own GB.Sound, so the gate below can check whether the phone lets it play ----
     const sfx = o.sound || (typeof GB.Sound === 'function' ? new GB.Sound(() => o.settings || {}) : null);
@@ -467,6 +492,7 @@
       if (reduced) {
         anim(run, spotL, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
         anim(run, spotR, [{ opacity: 0 }, { opacity: 0.75 }], CALM.lights);
+        if (bd) anim(run, bd.veil, [{ opacity: 0.92 }, { opacity: 0 }], CALM.lights);
         flip.style.transformStyle = 'flat';   // no turn here: the face simply fades in over the back
         faceSide.style.transform = 'none'; faceSide.style.opacity = '0'; faceSide.style.visibility = 'visible';
         anim(run, faceSide, [{ opacity: 0 }, { opacity: 1 }], CALM.face);
@@ -480,6 +506,11 @@
         anim(run, lampL, [{ opacity: 0.15 }, { opacity: 1 }], { ...P.spotLeft, ease: 'steps(3)' });
         anim(run, spotR, on, { ...P.spotRight, ease: 'linear' });
         anim(run, lampR, [{ opacity: 0.15 }, { opacity: 1 }], { ...P.spotRight, ease: 'steps(3)' });
+        // the stage picture: each lamp coming on lifts the dark a little, then the flicker below lifts it all
+        if (bd) {
+          anim(run, bd.veil, [{ opacity: 0.92 }, { opacity: 0.84 }], { ...P.spotLeft, ease: 'steps(3)' });
+          anim(run, bd.veil, [{ opacity: 0.84 }, { opacity: 0.74 }], { ...P.spotRight, ease: 'steps(3)' });
+        }
         // the camera starts up in the lights, then zooms out and pans down to the card (face down, in the shade)
         // (the camera scales from the top of the screen: translateY(18%) scale(1.9) shows the lamps above the card)
         anim(run, camera, [{ transform: 'translateY(18%) scale(1.9)' }, { transform: camAt(CAM_REST) }], { ...P.panDown, ease: 'cubic-bezier(.45,0,.2,1)' });
@@ -487,6 +518,7 @@
         const flick = [{ opacity: 0.8 }, { opacity: 0.1, offset: 0.15 }, { opacity: 0.95, offset: 0.3 }, { opacity: 0.2, offset: 0.45 }, { opacity: 1, offset: 0.62 }, { opacity: 0.35, offset: 0.75 }, { opacity: 1 }];
         anim(run, spotL, flick, { ...P.flicker, ease: 'linear' });
         anim(run, spotR, flick, { ...P.flicker, ease: 'linear' });
+        if (bd) anim(run, bd.veil, [{ opacity: 0.74 }, { opacity: 0.6, offset: 0.15 }, { opacity: 0.1, offset: 0.3 }, { opacity: 0.5, offset: 0.45 }, { opacity: 0, offset: 0.62 }, { opacity: 0.3, offset: 0.75 }, { opacity: 0 }], { ...P.flicker, ease: 'linear' });
         // the shade is a dark layer on each side of the card that fades as the lights catch it (no filter in the 3D card: see the CSS)
         shades.forEach(sh => anim(run, sh, [{ opacity: 0.82 }, { opacity: 0.3, offset: 0.3 }, { opacity: 0.7, offset: 0.45 }, { opacity: 0 }], { ...P.flicker, ease: 'linear' }));
         anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], P.flicker);
@@ -615,7 +647,10 @@
       if (typeof camera.animate !== 'function') settle(); else setTimeout(settle, E.ms + 360);
     }
 
-    // ---- start: at once when the phone already lets sound play (or there is none), else after one tap on "Open" ----
+    // ---- start: at once when the phone already lets sound play (or there is none), else after one tap on "Open"; either way only once the
+    //      card pictures are ready, so the first play is as smooth as the next (the dark stage, or the Open gate, shows while they load) ----
+    const ready = picturesReady([back, face, peelSet && peelSet.under, bd && bd.img], 1500);
+    const beginWhenReady = () => ready.then(begin);
     const gate = needsTap(sfx, o.settings) ? (() => {
       const g = el('div', 'gr-gate', stage);
       logoIn(g);
@@ -628,11 +663,11 @@
         if (e) { e.stopPropagation(); if (e.preventDefault) e.preventDefault(); }
         try { if (sfx) sfx.unlock(); } catch (err) { /* no sound */ }   // inside the tap: the phone lets the sound start now
         tilt.ask();   // inside the same tap: an iPhone only lets a page read its motion after the player taps
-        gate.g.remove(); begin();
+        gate.g.remove(); beginWhenReady();
       };
       gate.g.addEventListener('click', go, { once: true });
       setTimeout(() => { try { gate.b.focus({ preventScroll: true }); } catch (e) { /* no focus */ } }, 0);
-    } else begin();
+    } else beginWhenReady();
 
     // the game underneath is hidden by the stage: hold it while the reveal shows, so the phone draws one thing at a time
     try { if (o.hold && o.hold.pause) o.hold.pause(); } catch (e) { /* the game carries on */ }

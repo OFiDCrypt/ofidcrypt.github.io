@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
-<link rel="stylesheet" href="builder.css?v=147">
+<link rel="stylesheet" href="builder.css?v=lq2">
 <!-- the biggest game file starts downloading with the page, before js/loader.js has read the game's file list (147) -->
 <link rel="preload" as="script" href="../vendor/phaser/phaser.min.js">
 </head>
@@ -20,16 +20,32 @@
   (js/review.js, admin.giddys.ca/levels) and Submit for review (js/submit.js).
   CONFIG.builder.enabled = false switches it off.
 -->
-<!-- Loading screen (147, Tokin Dec 30: "add a loading screen as it takes 8-18 seconds to load"): shows from the first paint, in the
-     builder's own card shapes with the shared holo light pass (lq-loader--holo-pass, docs/Liquidity-loading-states.md), and fades out when
-     the builder is ready (js/app.js) or the game files could not load (js/loader.js). -->
-<div id="loading" class="bl-loading" role="status" aria-label="Loading the level builder">
-  <div class="bl-loading-in">
-    <div class="bl-title"><span class="bl-mark">LQ</span><div><strong>Blinko level builder</strong><small>Loading the game files&hellip;</small></div></div>
-    <div class="lq-loader lq-loader--holo-pass bl-ph-wrap" aria-hidden="true">
-      <span class="bl-ph bl-ph-tools"></span>
-      <span class="bl-ph bl-ph-board"></span>
-      <span class="bl-ph bl-ph-card"></span>
+<!-- Loading screen. 147 (Tokin Dec 30: "add a loading screen as it takes 8-18 seconds to load") gave it the builder's card shapes under the
+     shared holo light pass; Jan 1 (Tokin: "the pink version of the liquidity UX logo ... as the splash ... with the word Blinko builder", and
+     "not a natural indication that it's loading") makes it a splash: the Liquidity LQ mark in the builder's pink, BLINKO BUILDER, and a progress
+     bar with its percent and what is happening. The holo light pass (lq-loader--holo-pass, docs/Liquidity-loading-states.md) now runs over the
+     mark. It shows from the first paint; js/loading.js fills the bar as js/loader.js runs each game file and lifts it once js/app.js has drawn
+     the board. The mark is the game's splash mark (src/view/splash.js, MARK) recoloured pink: there is no pink Liquidity logo file. -->
+<div id="loading" class="bl-loading">
+  <div class="bl-splash">
+    <div class="bl-splash-mark" aria-hidden="true">
+      <svg viewBox="0 0 200 200"><defs>
+        <linearGradient id="bls-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0f3"/><stop offset=".5" stop-color="#e0559f"/><stop offset="1" stop-color="#ff9edb"/></linearGradient>
+        <linearGradient id="bls-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e3a58"/><stop offset=".48" stop-color="#2a1628"/><stop offset=".52" stop-color="#1f101d"/><stop offset="1" stop-color="#3b2238"/></linearGradient>
+        <linearGradient id="bls-ltr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6f5"/><stop offset=".6" stop-color="#ff8fd6"/><stop offset="1" stop-color="#c24a92"/></linearGradient></defs>
+        <rect x="12" y="12" width="176" height="176" rx="50" fill="url(#bls-face)" stroke="url(#bls-rim)" stroke-width="5"/>
+        <path d="M40 40 Q100 22 160 40 Q100 74 40 40Z" fill="#fff" opacity=".1"/>
+        <text x="100" y="128" text-anchor="middle" font-family="Jost,Inter,Arial,sans-serif" font-weight="700" font-size="92" fill="#000" opacity=".5" transform="translate(3 4)">LQ</text>
+        <text x="100" y="128" text-anchor="middle" font-family="Jost,Inter,Arial,sans-serif" font-weight="700" font-size="92" fill="url(#bls-ltr)">LQ</text>
+      </svg>
+      <!-- the holo light pass, on its own layer the size of the mark's rounded square, so it never shows past the corners -->
+      <span class="bl-splash-shine lq-loader lq-loader--holo-pass"></span>
+    </div>
+    <div class="bl-splash-word">BLINKO</div>
+    <div class="bl-splash-sub">BUILDER</div>
+    <div class="bl-splash-load">
+      <div id="loading-bar" class="bl-splash-bar" role="progressbar" aria-label="Loading the level builder" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="loading-fill"></span></div>
+      <div class="bl-splash-line"><span id="loading-text" aria-live="polite">Loading the game files&hellip;</span><span id="loading-pct">0%</span></div>
     </div>
   </div>
 </div>
@@ -66,10 +82,11 @@
 
     <aside class="bl-side">
       <div class="bl-card">
-        <h2>Theme</h2>
-        <div class="bl-palettes" id="palettes"></div>
+        <h2>Theme <span class="bl-h2-name" id="pal-name"></span></h2>
+        <!-- themes and each look sit in drop-downs (Jan 2): one row shows closed (three for spikes), Show all opens the rest (js/app.js dropdown) -->
+        <div class="bl-fold-box" id="palettes"></div>
         <!-- open by default (147, Tokin Dec 30: "don't collapse the theme styles hub default"); each look is a picture to tap, with the
-             one in use shown larger above its row (js/app.js renderLooks) -->
+             one in use shown larger above its tiles (js/app.js renderLooks) -->
         <details class="bl-adv" open>
           <summary>Swap looks</summary>
           <div id="looks"></div>
@@ -106,6 +123,8 @@
   <div id="play-slot" class="bl-play-slot"></div>
 </div>
 
-<script src="js/loader.js?v=147"></script>
+<!-- js/loading.js first: it gives js/loader.js and js/app.js the loading screen's bar (BlinkoBuilderLoading) -->
+<script src="js/loading.js?v=lq1"></script>
+<script src="js/loader.js?v=lq1"></script>
 </body>
 </html>

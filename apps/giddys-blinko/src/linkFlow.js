@@ -34,7 +34,7 @@
   'use strict';
 
   const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-  const NAMES = { blinko: 'Giddy\u2019s Blinko', 'trip-sheet': 'Trip Sheet' };
+  const NAMES = { blinko: 'Giddy\u2019s Blinko', 'trip-sheet': 'Trip Sheet', 'giddys-shop': 'Giddy\u2019s Shop' };   // the website and Shop app sign in as giddys-shop
   const num = n => Number(n || 0).toLocaleString('en-US');
   const device = row => (row.client === 'ios' ? 'iPhone or iPad' : row.client === 'android' ? 'Android' : 'web');
   /** When a linked app was last used, in plain words: "used today", "used Dec 21", or "added Dec 21, not used since" (the engine's lastUsedAt / linkedAt). */
@@ -47,6 +47,14 @@
     if (!isNaN(added)) return `added ${shortDate(added)}, not used since`;
     return '';
   }
+  /**
+   * A sign-in row (the email account, Google, ...) is how the account signs in, not one app's key. It is shown by its kind, with
+   * the app it was first used in, and has no UNLINK: the engine refuses to unlink it (409 sign_in_method, Jan 1), because unlinking
+   * it once moved Tokin's email to a new, empty account. Rows from an older engine have no signIn field: the provider tells.
+   */
+  const isSignIn = row => row.signIn === true || (!!row.provider && row.provider !== 'player-key');
+  const SIGN_IN_NAMES = { account: 'Email sign-in', email: 'Email sign-in', google: 'Google sign-in', apple: 'Apple sign-in' };
+  const signInName = row => SIGN_IN_NAMES[row.provider] || 'Sign-in';
   /** This game first, then the most recently used: an old browser's link sinks to the bottom, where it is easy to spot and unlink. */
   const lastSeen = row => { const t = Date.parse(row.lastUsedAt || row.linkedAt || ''); return isNaN(t) ? 0 : t; };
   const byUse = (a, b) => (b.current ? 1 : 0) - (a.current ? 1 : 0) || lastSeen(b) - lastSeen(a);
@@ -231,11 +239,15 @@
           rows.slice().sort(byUse).forEach(a => {
             const li = ui.make('li', { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '6px 8px', margin: '0 0 6px', borderRadius: '10px', background: 'rgba(255,255,255,0.06)' });
             const label = ui.make('span', { minWidth: '0', overflowWrap: 'anywhere' });
-            label.appendChild(ui.make('b', { color: ui.P.ink }, nameOf(a.app))); label.appendChild(ui.make('span', { fontSize: '12px' }, ` ${device(a)}`));
+            if (isSignIn(a)) {   // also when it is this game's row (a session from before Jan 2 stood on the email row): still named by its kind
+              label.appendChild(ui.make('b', { color: ui.P.ink }, signInName(a)));
+              if (a.app) label.appendChild(ui.make('span', { fontSize: '12px' }, ` first used in ${a.appName || nameOf(a.app)}`));
+            } else { label.appendChild(ui.make('b', { color: ui.P.ink }, nameOf(a.app))); label.appendChild(ui.make('span', { fontSize: '12px' }, ` ${device(a)}`)); }
             const seen = usedWhen(a, now);
             if (seen) label.appendChild(ui.make('span', { display: 'block', fontSize: '11px', opacity: '0.75' }, seen));
             li.appendChild(label);
             if (a.current) li.appendChild(ui.make('span', { fontSize: '12px', whiteSpace: 'nowrap' }, 'This game'));
+            else if (isSignIn(a)) li.appendChild(ui.make('span', { fontSize: '12px', whiteSpace: 'nowrap' }, 'Stays'));   // same plain tag as "This game": no button
             else {
               const b = ui.make('button', { flex: 'none', padding: '6px 10px', borderRadius: ui.P.round ? '999px' : '8px', border: `2px solid ${ui.P.accent}`, background: 'transparent', color: ui.P.accent, font: `bold 12px/1 ${FONT}`, letterSpacing: '0.06em', cursor: 'pointer' }, 'UNLINK');
               b.type = 'button'; b.setAttribute('aria-label', `Unlink ${nameOf(a.app)} (${device(a)})`);
@@ -245,6 +257,7 @@
             list.appendChild(li);
           });
           card.appendChild(list);
+          if (rows.some(isSignIn)) ui.p('Your email sign-in stays on this account, so it always opens these points.', { fontSize: '12px' });
         } else if (rows === null) ui.p('Couldn\u2019t load the linked apps. Check your connection.', { fontSize: '13px' });
         if (rows && rows.some(a => a.app === 'trip-sheet')) ui.p('Trip Sheet is linked: its points and this game\u2019s add up in one account.', { fontSize: '12px' });   // linked already: no second LINK TRIP SHEET
         else {
@@ -308,10 +321,11 @@
     }
 
     async function unlink(row) {
+      if (isSignIn(row)) return sheetNow();   // never offered; an old list's tap changes nothing
       const what = `${nameOf(row.app)} (${device(row)})`;
       if (!(await o.confirm({ title: `Unlink ${what}?`, body: 'It starts again as a new, empty account. Your points, unlocks and cards stay on this account.', ok: 'UNLINK', cancel: 'KEEP IT' }))) return sheetNow();
       try { await o.request('DELETE', `/v1/me/apps/${encodeURIComponent(row.id)}`); await o.refreshMe().catch(() => {}); await o.show({ title: 'Unlinked', body: `${what} is no longer on this account.` }); }
-      catch (e) { await o.show({ title: 'Not unlinked', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' }); }
+      catch (e) { await o.show({ title: 'Not unlinked', body: e.status === 0 ? 'No connection. Try again when you are online.' : e.code === 'sign_in_method' ? 'That is how this account signs in, so it stays on the account.' : 'Try again in a moment.' }); }
       return sheetNow();
     }
 

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b0616">
 <meta name="description" content="Giddy's Blinko: tap to drop balls, catch 30 and collect holo cards. A Liquidity UX game by OFiDCrypt.">
 <!-- The game's one home address: every copy (www.ofidcrypt.com/apps/giddys-blinko/, the Claude copy) points search and share previews here.
-     GiddysBlinko.com and .ca only redirect, so share tags name blinko.giddys.ca directly. -->
+     Share tags name blinko.giddys.ca directly, the game's only web address. -->
 <link rel="canonical" href="https://blinko.giddys.ca/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Giddy's Blinko">
@@ -53,6 +53,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <!-- Load order matters: config, data, simulation (no Phaser), view, scene, host API, then main. -->
 <script src="src/config.js"></script>
 <script src="src/core/cardFaces.js"></script>
+<script src="src/familyMode.js"></script><!-- Dec 30: the family version (store apps only; turned on by mobile/native/family-build.js) -->
 <script src="src/levels/level1.js"></script>
 <script src="src/themes/default.js"></script>
 <script src="src/themes/buster.js"></script>
@@ -163,17 +164,21 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script src="src/walletDeeplink.js"></script>
 <script src="src/giftRevealSound.js"></script>
   <script src="src/giftRevealLights.js"></script>
+  <script src="src/giftRevealStage.js"></script>
   <script src="src/giftReveal.js"></script>
 <script src="src/cardGifts.js"></script>
 <script src="vendor/cabin-link/qr.js"></script>
 <script src="vendor/cabin-link/codes.js"></script>
 <script src="vendor/cabin-link/link.js"></script>
+<script src="vendor/cabin-link/scan.js"></script>
 <script src="src/swapTerms.js"></script>
 <script src="src/swapKeys.js"></script>
 <script src="src/offlineSwaps.js"></script>
 <script src="src/cardSwaps.js"></script>
 <script src="src/gameFeatures.js"></script>
 <script src="src/plinkoBonus.js"></script>
+<script src="src/appReports.js"></script><!-- Dec 30: crash reports and usage counts, store apps only -->
+<script src="src/dataChoices.js"></script><!-- Dec 30: delete some data without deleting the account -->
 <script src="src/engineHost.js"></script>
 <script src="src/main.js"></script>
 </body>

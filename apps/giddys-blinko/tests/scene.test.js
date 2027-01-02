@@ -306,6 +306,34 @@ test('HUD: the target numbers are green when the round moved in the player\'s fa
   assert.ok(h.timer.x > GB.CONFIG.width / 2, 'timer is on the right');
 });
 
+test('card swaps: an open collection shows the swapped card as soon as the account refresh comes in (Madden, Jan 2)', () => {
+  const { scene, bridge } = setup({ storage: { best: 0, getBestTime() { return this.best; }, setBestTime(v) { this.best = v; }, getCards: () => ({}) } });
+  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 2 } });
+  scene.cardBook.show(scene.theme, bridge.getCards(), {});
+  assert.deepEqual(scene.cardBook.owned, { laine: 2 });
+  const page = scene.cardBook.page;
+  let draws = 0; const show = scene.cardBook.show.bind(scene.cardBook);
+  scene.cardBook.show = (...a) => { draws++; return show(...a); };
+
+  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 2 } });   // the same counts: nothing redraws, no page jumps
+  assert.equal(draws, 0);
+
+  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 1, bahbreh: 1 } });   // the swap went through: one King Laine out, one Bahbreh in
+  assert.equal(draws, 1, 'the open collection redraws once');
+  assert.deepEqual(scene.cardBook.owned, { laine: 1, bahbreh: 1 });
+  assert.equal(scene.cardBook.unseen.bahbreh, 1, 'the card that came in is marked NEW');
+  assert.ok(!scene.cardBook.unseen.laine, 'the card that went out is not');
+  assert.equal(scene.cardBook.page, page, 'the page the player is on stays');
+
+  scene.cardBook.viewer = { close() {} };   // one card open large (view/cardViewer.js)
+  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 1, bahbreh: 2 } });
+  assert.equal(draws, 1, 'a card open large is never pulled away');
+  scene.cardBook.viewer = null;
+  scene.cardBook.hide();
+  bridge.setProfile({ id: 'p_1', name: 'Madden', cards: { laine: 3 } });
+  assert.equal(draws, 1, 'a closed collection waits for its next opening');
+});
+
 test('card collection: collected cards are kept, counted on the menu, and the book opens and closes', () => {
   const kept = {};
   const storage = {
@@ -1197,9 +1225,9 @@ test('Account drawer: a signed-in player gets LINK ANOTHER APP and DELETE ACCOUN
   const orig = scene.account.chip.bind(scene.account);
   scene.account.chip = (...a) => { const c = orig(...a); c.firstLabel = a[4]; chips.push(c); return c; };
   scene.account.render();
-  assert.deepEqual(chips.slice(0, 2).map(c => c.firstLabel), ['LINK ANOTHER APP', 'DELETE ACCOUNT']);
-  assert.equal(chips.length, 5, 'link, delete, then the leaderboard, collection and theme store buttons');
-  scene.account.accountAction('link-code', chips[0]); scene.account.accountAction('delete-account', chips[1]);
+  assert.deepEqual(chips.slice(0, 3).map(c => c.firstLabel), ['ACCOUNT AND LINKS', 'LINK ANOTHER APP', 'DELETE ACCOUNT'], 'in the account card, behind ACCOUNT AND LINKS (Madden, Jan 2)');
+  assert.equal(chips.length, 6, 'the opener, link, delete, then the leaderboard, collection and theme store buttons');
+  scene.account.accountAction('link-code', chips[1]); scene.account.accountAction('delete-account', chips[2]);
   assert.deepEqual(asked, ['link-code', 'delete-account']);
   const f = scene.account.figures();
   assert.deepEqual([f.time, f.record, f.score], ['41.50s', '6\u20134', '12,345'], 'the account figures, not this device');
@@ -1422,7 +1450,7 @@ test('Account Pulse box (Tokin, Dec 23): closed at first with the heartbeat line
   assert.equal(A.pulseColor(9), GB.CONFIG.pulse.colors[3]);
   // the beat: flat at the ends, a spike up in it
   assert.equal(GB.AccountScreen.beatShape(0), 0);
-  assert.equal(GB.AccountScreen.beatShape(0.3), 1, 'the spike reaches the top');
+  assert.equal(GB.AccountScreen.beatShape(0.39), 1, 'the spike reaches the top (the Shop\'s beat)');
   scene.account.close();
 });
 
@@ -1461,11 +1489,12 @@ test('Account drawer: the leaderboard switch comes first and shows ON or OFF; a 
     return { labels: chips.map(c => c.firstLabel), chips, scene, asked };
   };
   const off = run(false);
-  assert.deepEqual(off.labels.slice(0, 4), ['SHOW ME ON LEADERBOARDS: OFF', 'CHANGE MY NAME', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
-  off.scene.account.accountAction('leaderboards-toggle', off.chips[0]);
+  // CHANGE MY NAME is the pencil beside the name now (Madden, Jan 2); the switch leads the buttons inside ACCOUNT AND LINKS
+  assert.deepEqual(off.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'SHOW ME ON LEADERBOARDS: OFF', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
+  off.scene.account.accountAction('leaderboards-toggle', off.chips[1]);
   assert.deepEqual(off.asked, ['leaderboards-toggle']);
   const on = run(true);
-  assert.deepEqual(on.labels.slice(0, 4), ['SHOW ME ON LEADERBOARDS: ON', 'CHANGE MY NAME', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
+  assert.deepEqual(on.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'SHOW ME ON LEADERBOARDS: ON', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
 });
 
 test('Theme store: a locked tile shows the points it costs when the host passes prices, and an owned one shows nothing', () => {
@@ -1849,23 +1878,24 @@ test('Account drawer: "Linked:" under LINK ANOTHER APP names each linked app onc
     return { labels: chips.map(c => c.firstLabel), chips, said, scene, asked };
   };
   const on = run({ id: 'p1', name: 'Kit', level: 3, points: 50, canLink: true, canDelete: true, canShareRank: true, linkedApps: ["Giddy's Blinko", 'Trip Sheet'] });
-  assert.deepEqual(on.labels.slice(0, 3), ['LINK ANOTHER APP', 'SHARE MY RANK', 'DELETE ACCOUNT']);
+  // SHARE in the card's upper right (Madden, Jan 2), then the opener and the buttons inside it
+  assert.deepEqual(on.labels.slice(0, 4), ['SHARE', 'ACCOUNT AND LINKS', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
   assert.ok(on.said.includes("Linked: Giddy's Blinko \u00b7 Trip Sheet"));
-  on.scene.account.accountAction('share-rank', on.chips[1]);
+  on.scene.account.accountAction('share-rank', on.chips[0]);
   assert.deepEqual(on.asked, ['share-rank']);
   const off = run({ id: 'p1', name: 'Kit', canLink: true, canDelete: true });
-  assert.deepEqual(off.labels.slice(0, 2), ['LINK ANOTHER APP', 'DELETE ACCOUNT'], 'nothing from a host that does not say');
+  assert.deepEqual(off.labels.slice(0, 3), ['ACCOUNT AND LINKS', 'LINK ANOTHER APP', 'DELETE ACCOUNT'], 'nothing from a host that does not say');
   assert.ok(!off.said.some(t => /^Linked:/.test(t)));
 });
 
 test('the share picture is drawn from the share card only: rank, board, period, name, points and the level ribbon; level in place of a missing rank', () => {
   const drawn = [];
   const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'fillText' ? (s) => drawn.push(String(s)) : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
-  GB.ShareArt.draw(ctx, { name: 'Kit', rank: 4, level: 7, points: 2500, board: "Giddy's Blinko", period: 'week', site: 'GiddysBlinko.com' }, null);
-  assert.deepEqual(drawn, ['LVL', '7', 'GIDDY\u2019S POINTS', '#4', "Giddy's Blinko board", 'This week', 'Kit', '2,500 points', 'GiddysBlinko.com']);
+  GB.ShareArt.draw(ctx, { name: 'Kit', rank: 4, level: 7, points: 2500, board: "Giddy's Blinko", period: 'week', site: 'blinko.giddys.ca' }, null);
+  assert.deepEqual(drawn, ['7', 'GIDDY\u2019S POINTS', '#4', "Giddy's Blinko board", 'This week', 'Kit', '2,500 points', 'blinko.giddys.ca']);
   drawn.length = 0;
   GB.ShareArt.draw(ctx, { name: 'Kit', rank: null, level: 7, points: 0, board: "Giddy's Blinko", period: 'week' }, null);
-  assert.deepEqual(drawn, ['LVL', '7', 'GIDDY\u2019S POINTS', 'Level 7', 'In Giddy\u2019s apps', 'Kit', '0 points']);
+  assert.deepEqual(drawn, ['7', 'GIDDY\u2019S POINTS', 'Level 7', 'In Giddy\u2019s apps', 'Kit', '0 points']);
   const ocean = GB.ShareArt.colours(Object.assign(GB.Tokens.resolve({ dark: true, themeId: 'trip-sheet/ocean' }), { look: 'liquidity' }));
   assert.equal(ocean.acc, '#5ab4f2', 'in the theme in use');
   assert.equal(GB.ShareArt.colours(null).acc, '#f5c542', "Blinko's own gold without tokens");
@@ -1897,7 +1927,7 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
   let refreshed = 0;
   GB.ChatInput.open = o => { box = Object.assign({ open: true, refresh() { refreshed++; }, close() { if (this.open) { this.open = false; o.onClose(this.typed || ''); } } }, { o }); return box; };
   chat.talk.opts.minThinkMs = 0;   // no wait for the dots in the test
-  chat.talk.fetch = async () => ({ ok: true, status: 200, json: async () => ({ success: true, reply: 'Tap the sky to drop a ball.', links: [{ label: 'Help', url: 'https://GiddysBlinko.com/' }] }) });
+  chat.talk.fetch = async () => ({ ok: true, status: 200, json: async () => ({ success: true, reply: 'Tap the sky to drop a ball.', links: [{ label: 'Help', url: 'https://blinko.giddys.ca/' }] }) });
   const opened = [];
   chat.opts.open = url => opened.push(url);
   try {
@@ -2005,7 +2035,7 @@ test('Ask Giddy: ASK GIDDY under the sync note\'s "?" opens the chat in the left
     chat.render();
     assert.equal(chat.linkChips.length, 1);
     press(chat.linkChips[0].hit);
-    assert.deepEqual(opened, ['https://GiddysBlinko.com/']);
+    assert.deepEqual(opened, ['https://blinko.giddys.ca/']);
     press(L.backHit);
     assert.ok(box.open, 'the CHAT button starts a question too');
     chat.close();
@@ -2203,12 +2233,13 @@ test('Account drawer (build 89): a Guest player picks a name first, SAVE YOUR PR
     return { labels: chips.map(c => c.firstLabel), chips, scene, asked };
   };
   const guestPlayer = draw({ profile: { id: 'p1', name: 'Guest', guest: true, level: 1, points: 0, canLink: true, canDelete: true, canShare: true, canSave: true } });
-  assert.deepEqual(guestPlayer.labels.slice(0, 4), ['SAVE YOUR PROGRESS', 'PICK A PLAYER NAME', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
-  guestPlayer.scene.account.accountAction('save-progress', guestPlayer.chips[0]);
-  guestPlayer.scene.account.accountAction('pick-name', guestPlayer.chips[1]);
+  // PICK A PLAYER NAME is the pencil beside the name (Madden, Jan 2); SAVE YOUR PROGRESS leads the buttons inside ACCOUNT AND LINKS
+  assert.deepEqual(guestPlayer.labels.slice(0, 4), ['ACCOUNT AND LINKS', 'SAVE YOUR PROGRESS', 'LINK ANOTHER APP', 'DELETE ACCOUNT']);
+  guestPlayer.scene.account.accountAction('save-progress', guestPlayer.chips[1]);
+  guestPlayer.scene.account.accountAction('pick-name', guestPlayer.chips[0]);
   assert.deepEqual(guestPlayer.asked, ['save-progress', 'pick-name']);
   const named = draw({ profile: { id: 'p1', name: 'Pat', level: 1, points: 0, canLink: true, canDelete: true, canShare: true, onLeaderboards: false } });
-  assert.deepEqual(named.labels.slice(0, 3), ['SHOW ME ON LEADERBOARDS: OFF', 'CHANGE MY NAME', 'LINK ANOTHER APP'], 'named, with an email: the switch, then CHANGE MY NAME (always, Dec 24)');
+  assert.deepEqual(named.labels.slice(0, 3), ['ACCOUNT AND LINKS', 'SHOW ME ON LEADERBOARDS: OFF', 'LINK ANOTHER APP'], 'named: the switch first inside; the name is the pencil');
   const phone = draw({ clearPhone: true });
   assert.ok(phone.labels.includes('CLEAR THIS PHONE'));
   phone.scene.account.accountAction('clear-phone', phone.chips[phone.labels.indexOf('CLEAR THIS PHONE')]);
@@ -2259,4 +2290,25 @@ test('Ask Giddy offline: the ask button greys out and says it needs a connection
     GB.ChatInput.open = realOpen;
     if (had) Object.defineProperty(globalThis, 'navigator', had); else delete globalThis.navigator;
   }
+});
+
+test('Account drawer (Jan 2): the account buttons sit inside ACCOUNT AND LINKS, hidden and out of reach until it opens; Sign out is the last line', () => {
+  const asked = [];
+  const profile = { id: 'p1', name: 'Pat', level: 4, points: 10, canLink: true, canDelete: true, canShare: true, canShareRank: true, canSignOut: true };
+  const { scene } = setup({ profile, onAction: (name) => { asked.push(name); return true; } });
+  scene.settings.motionEffects = false;   // the slide is instant, then drawn afresh
+  scene.account.show(scene.theme);
+  const A = scene.account;
+  assert.equal(A.acctOpen, false);
+  const hidden = A.acct.inside.flatMap(r => r.parts);
+  assert.ok(hidden.length && hidden.every(o => o.visible === false), 'closed: nothing inside shows or takes a tap');
+  A.toggleAccount();
+  assert.equal(A.acctOpen, true);
+  assert.ok(A.acct.inside.flatMap(r => r.parts).every(o => o.visible !== false), 'open: all of it shows');
+  const out = A.acct.inside[A.acct.inside.length - 1];
+  assert.equal(out.parts[0].text, 'Sign out on this phone');
+  press(out.parts[2]);
+  assert.deepEqual(asked, ['sign-out']);
+  A.toggleAccount();
+  assert.equal(A.acctOpen, false, 'and closes again');
 });

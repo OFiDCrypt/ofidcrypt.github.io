@@ -12,10 +12,11 @@
   const GB = globalThis.GBlinko, KIT = globalThis.BlinkoBuilderKit, RULES = globalThis.BlinkoBuilderRules;
   const CFG = GB.CONFIG, W = CFG.width, H = CFG.height;
   const $ = id => document.getElementById(id);
-  // the loading screen (index.html) fades out as the builder fades in, the shared crossover time (LiquidityLoading.TIMING.swapMs)
-  const wait = $('loading');
-  if (wait) { wait.classList.add('bl-gone'); setTimeout(() => wait.remove(), 260); }
-  if (CFG.builder && CFG.builder.enabled === false) { $('off').hidden = false; return; }
+  // The loading screen (index.html, js/loading.js) stays over the page until the board's first frame is drawn (frame() below), then fills its
+  // bar and fades out as the builder shows under it. Until Jan 1 it was lifted here, before anything was drawn.
+  const LOADING = globalThis.BlinkoBuilderLoading;
+  const lift = () => { if (LOADING) LOADING.done(); else { const w = $('loading'); if (w) w.remove(); } };
+  if (CFG.builder && CFG.builder.enabled === false) { lift(); $('off').hidden = false; return; }
   $('app').hidden = false;
 
   const STORE = 'blinko-builder-levels', DRAFT = 'blinko-builder-draft';
@@ -64,6 +65,7 @@
     const cssW = canvas.clientWidth || 360;
     canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssW * H / W * dpr);
     scale = canvas.width / W;
+    refold();   // the drop-downs' closed height follows the tile size, which follows the page width
   }
 
   function drawPic(path, x, y, w, h, rot) {
@@ -143,7 +145,7 @@
 
   function frame(now) {
     draw(now || 0);
-    if (!canvas.classList.contains('bl-ready')) canvas.classList.add('bl-ready');
+    if (!canvas.classList.contains('bl-ready')) { canvas.classList.add('bl-ready'); lift(); }   // first frame: the builder is ready
     requestAnimationFrame(frame);
   }
 
@@ -306,38 +308,77 @@
   canvas.addEventListener('pointercancel', endDrag);
 
   // ---------- themes ----------
+  // The themes sit in a drop-down (Jan 2): one row shows closed, and the theme in use is named beside the heading, so it is clear even when
+  // its tile is in a closed row.
   function renderPalettes() {
-    $('palettes').innerHTML = KIT.palettes.map(p => {
+    const tiles = KIT.palettes.map(p => {
       const bg = p.background || `assets/themes/${p.base}/background.webp`;
       return `<button class="bl-pal" data-pal="${p.id}" aria-pressed="${p.id === state.pal}"><img alt="" src="../${bg}" onload="this.classList.add('bl-in')"><span>${esc(p.name)}</span></button>`;
     }).join('');
+    $('palettes').innerHTML = dropdown('themes', 'bl-palettes', 1, 3, tiles, '', KIT.palettes.length);
+    $('pal-name').textContent = KIT.byId(state.pal).name;
+    fit($('palettes'));
     renderLooks();
   }
   $('palettes').addEventListener('click', e => { const b = e.target.closest('[data-pal]'); if (!b) return; state.pal = b.dataset.pal; renderPalettes(); changed(); });
 
+  // ---------- drop-downs (Jan 2, Tokin: "themes and icons have a drop down with 1 preview row for themes closed and 3 for spikes") ----------
+  // A list of tiles in a grid of `cols` columns that shows `rows` rows when closed; its Show all button opens it to every row. The height moves
+  // (the shared 240 ms), so rows slide in rather than pop. Which lists are open is kept while the page is open, so a theme pick keeps them.
+  const opened = new Set();
+  /** The markup: the grid, then a foot row with `lead` on the left (a slot's Theme look button) and Show all on the right. */
+  function dropdown(key, cls, rows, cols, tiles, lead, count) {
+    return `<div class="bl-fold ${cls}" data-fold="${key}" data-rows="${rows}" style="--cols:${cols}">${tiles}</div>` +
+      `<div class="bl-fold-foot">${lead}<button class="bl-chip bl-more" data-more="${key}" aria-expanded="false">Show all ${count}</button></div>`;
+  }
+  /** Set one drop-down's height to its closed rows or all of them; `box` holds the list and its foot. A list that fits closed has no button. */
+  function fit(box, animate) {
+    const list = box.querySelector('[data-fold]'), more = box.querySelector('[data-more]'); if (!list || !list.firstElementChild) return;
+    const open = opened.has(list.dataset.fold), cs = getComputedStyle(list), gap = parseFloat(cs.rowGap) || 0;
+    const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0), rows = +list.dataset.rows;
+    const shut = Math.ceil(list.firstElementChild.getBoundingClientRect().height * rows + gap * (rows - 1) + pad);
+    const all = list.scrollHeight, needed = all > shut + 1;
+    if (!animate) list.classList.add('bl-still');
+    list.style.maxHeight = (open && needed ? all : Math.min(shut, all)) + 'px';
+    list.classList.toggle('bl-open', open && needed);
+    if (!animate) requestAnimationFrame(() => list.classList.remove('bl-still'));
+    more.hidden = !needed;
+    more.setAttribute('aria-expanded', String(open && needed));
+    more.textContent = open ? 'Show fewer' : `Show all ${list.children.length}`;
+  }
+  /** Refit every drop-down (after a resize, when the tiles change size). */
+  function refold() { document.querySelectorAll('.bl-fold').forEach(l => fit(l.parentElement)); }
+  $('app').addEventListener('click', e => {
+    const b = e.target.closest('[data-more]'); if (!b) return;
+    const k = b.dataset.more; if (opened.has(k)) opened.delete(k); else opened.add(k);
+    fit(b.closest('.bl-fold-box'), true);
+  });
+
   // ---------- swap looks (147: a picture of every look, Tokin Dec 30: "add asset preview to the world builder") ----------
-  // Each slot: the look in use, larger, with its name and id; under it every look as a picture to tap, the theme's own first. Pictures load
-  // when scrolled to and fade in. Spikes sit in an 8 x 8 grid (shape by colour, as on the asset sheet); spinners and shelves scroll sideways.
-  const LOOKS = [{ key: 'shelf', label: 'Shelf', table: KIT.shelves, def: 'shelf' }, { key: 'spinner', label: 'Spinner', table: KIT.spinners, def: 'spinner' },
-    { key: 'spike', label: 'Spike', table: KIT.spikes, def: 'spike', grid: true }];
+  // Each slot: the look in use, larger, with its name and id; under it every look as a picture to tap, in a drop-down (Jan 2): shelves and
+  // spinners show one row of four closed, spikes three rows of eight (shape by colour, as on the asset sheet). The theme's own look is the
+  // Theme look button under the grid (it was a full-width tile, which ran past the panel on iPhone). Pictures load when shown and fade in.
+  const LOOKS = [{ key: 'shelf', label: 'Shelf', table: KIT.shelves, def: 'shelf', cols: 4, rows: 1 },
+    { key: 'spinner', label: 'Spinner', table: KIT.spinners, def: 'spinner', cols: 4, rows: 1 },
+    { key: 'spike', label: 'Spike', table: KIT.spikes, def: 'spike', cols: 8, rows: 3, grid: true }];
   const img = (path, cls) => `<img class="${cls}" alt="" loading="lazy" decoding="async" src="../${path}" onload="this.classList.add('bl-in')">`;
   /** The look in use for one slot: the swapped one, or the theme's own. */
   function inUse(L) { const defId = KIT.byId(state.pal)[L.def], id = state.swap[L.key] && L.table[state.swap[L.key]] ? state.swap[L.key] : defId; return { id, it: L.table[id], own: id === defId && !state.swap[L.key] }; }
   function renderLooks() {
-    const defOf = L => KIT.byId(state.pal)[L.def];
     $('looks').innerHTML = LOOKS.map(L => {
-      const tile = (id, own) => `<button class="bl-thumb" data-look="${L.key}" data-id="${own ? '' : id}" title="${esc(own ? 'Theme default' : id + ' ' + L.table[id].name)}">${img(L.table[id].path, 'bl-thumb-img')}${own ? '<span>Theme</span>' : ''}</button>`;
-      return `<div class="bl-look" data-slot="${L.key}"><div class="bl-look-head"><strong>${L.label}</strong><span class="bl-muted bl-look-name"></span></div>` +
+      const tile = id => `<button class="bl-thumb" data-look="${L.key}" data-id="${id}" title="${esc(id + ' ' + L.table[id].name)}">${img(L.table[id].path, 'bl-thumb-img')}</button>`;
+      const own = `<button class="bl-chip" data-look="${L.key}" data-id="" title="Use the theme's own ${L.label.toLowerCase()}">Theme look</button>`;
+      return `<div class="bl-look bl-fold-box" data-slot="${L.key}"><div class="bl-look-head"><strong>${L.label}</strong><span class="bl-muted bl-look-name"></span></div>` +
         `<div class="bl-look-show bl-look-${L.key}"></div>` +
-        `<div class="${L.grid ? 'bl-look-grid' : 'bl-look-row'}" role="group" aria-label="${L.label} looks">${tile(defOf(L), true)}${Object.keys(L.table).map(id => tile(id)).join('')}</div></div>`;
+        dropdown(L.key, L.grid ? 'bl-look-grid' : 'bl-look-wide', L.rows, L.cols, Object.keys(L.table).map(tile).join(''), own, Object.keys(L.table).length);
     }).join('');
-    LOOKS.forEach(showLook);
+    LOOKS.forEach(L => { showLook(L); fit($('looks').querySelector(`[data-slot="${L.key}"]`)); });
   }
   /** One slot after a pick: which tile is pressed, the name, and the larger picture (crossing over, the shared 240 ms). */
   function showLook(L) {
     const box = $('looks').querySelector(`[data-slot="${L.key}"]`); if (!box) return;
     const u = inUse(L);
-    box.querySelectorAll('.bl-thumb').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id ? b.dataset.id === state.swap[L.key] : !state.swap[L.key])));
+    box.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id ? b.dataset.id === state.swap[L.key] : !state.swap[L.key])));
     box.querySelector('.bl-look-name').textContent = `${u.id} ${u.it.name}${u.own ? ' (theme)' : ''}`;
     const show = box.querySelector('.bl-look-show'), olds = [...show.querySelectorAll('img')];
     if (olds.length && olds[olds.length - 1].getAttribute('src') === '../' + u.it.path) return;

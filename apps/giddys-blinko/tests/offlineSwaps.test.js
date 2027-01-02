@@ -60,7 +60,7 @@ test('two phones, no signal: offer, answer, finish; both hold the same agreement
   const A = phone('Madden', 'p_madden00001', [{ card: 'laine', copy: 3 }, { card: 'laine', copy: 7 }], { out: aToB, inp: bToA }, { confirm: true });
   const B = phone('Tiffany', 'p_tiffany0001', [{ card: 'bahbreh', copy: 2 }], { out: bToA, inp: aToB }, { confirm: ALT });
   // both phones registered their keys earlier, online
-  await A.keys.ready('p_madden00001'); const regA = store.get('giddys-blinko-swap-key');
+  await A.keys.ready('p_madden00001'); const regA = store.get('giddys-blinko-swap-keys');
   // (one localStorage stands for two phones here: mark both as registered for their own account)
   A.keys.registeredFor = id => id === 'p_madden00001'; B.keys.registeredFor = id => id === 'p_tiffany0001';
   assert.ok(regA);
@@ -91,6 +91,73 @@ test('two phones, no signal: offer, answer, finish; both hold the same agreement
   assert.equal(A.seen[A.seen.length - 1][1].title, 'Swap saved');
   assert.equal(B.seen[B.seen.length - 1][1].title, 'Swap saved');
   assert.ok(A.sent.length >= 1, 'it tried to send at once (no signal, so it waits)');
+});
+
+/** The engine's rule for swap keys (its src/cardSwaps.js POST /v1/me/swap-keys): a key signs for one account; another account gets 409. */
+function keyServer() {
+  const owner = new Map(); let n = 0;
+  const as = player => async (m, p, body) => {
+    const o = owner.get(body.publicKey);
+    if (o && o !== player) throw Object.assign(new Error('key_taken'), { status: 409, code: 'key_taken' });
+    if (!o) owner.set(body.publicKey, player);
+    return { key: { id: 'sk_' + (++n) } };
+  };
+  return { as, owner };
+}
+
+test('two accounts on one phone each get a key of their own, so the second one is set up too (Madden, Dec 31: BkinoKing)', async () => {
+  store.clear();
+  const server = keyServer(), phoneStore = (() => { const v = new Map(); return { get: async k => v.get(k) || null, set: async (k, x) => { v.set(k, x); } }; })();
+  let who = 'p_tiffany0001';
+  const keys = GB.SwapKeys.create({ request: (m, p, b) => server.as(who)(m, p, b), store: phoneStore });
+  assert.equal(await keys.ready('p_tiffany0001'), true);
+  who = 'p_bkinoking01';
+  assert.equal(await keys.ready('p_bkinoking01'), true, 'the second account is set up (before the fix the engine refused it: key_taken)');
+  assert.equal(keys.registeredFor('p_tiffany0001'), true); assert.equal(keys.registeredFor('p_bkinoking01'), true);
+  const kT = await keys.publicKey('p_tiffany0001'), kB = await keys.publicKey('p_bkinoking01');
+  assert.notEqual(kT, kB, 'never one key for two accounts');
+  assert.equal(server.owner.get(kT), 'p_tiffany0001'); assert.equal(server.owner.get(kB), 'p_bkinoking01');
+  assert.equal(await GB.SwapKeys.verify(kB, 'swap terms', await keys.sign('swap terms', 'p_bkinoking01')), true);
+  assert.equal(await GB.SwapKeys.verify(kT, 'swap terms', await keys.sign('swap terms', 'p_bkinoking01')), false, 'each account signs with its own key');
+  // switching back to the first account: already set up, nothing sent
+  who = 'p_tiffany0001'; const before = server.owner.size;
+  assert.equal(await keys.ready('p_tiffany0001'), true); assert.equal(server.owner.size, before);
+});
+
+test('a phone set up by builds 139-149 keeps its first account\u2019s key, and a second account that was refused now gets its own', async () => {
+  store.clear();
+  const server = keyServer(), v = new Map(), phoneStore = { get: async k => v.get(k) || null, set: async (k, x) => { v.set(k, x); } };
+  // the old build: one pair ('pair') registered for Madden's main account, recorded in the old one-key record
+  const old = GB.SwapKeys.create({ request: server.as('p_madden00001'), store: phoneStore });
+  const firstKey = await old.publicKey();
+  await server.as('p_madden00001')('POST', '/v1/me/swap-keys', { publicKey: firstKey });
+  store.set('giddys-blinko-swap-key', JSON.stringify({ player: 'p_madden00001', keyId: 'sk_old', spki: firstKey }));
+  // the new build on the same phone
+  let who = 'p_madden00001';
+  const keys = GB.SwapKeys.create({ request: (m, p, b) => server.as(who)(m, p, b), store: phoneStore });
+  assert.equal(keys.registeredFor('p_madden00001'), true, 'still set up with no signal');
+  assert.equal(await keys.publicKey('p_madden00001'), firstKey, 'the same key as before');
+  assert.equal(keys.registeredFor('p_bkinoking01'), false);
+  who = 'p_bkinoking01';
+  assert.equal(await keys.ready('p_bkinoking01'), true);
+  assert.notEqual(await keys.publicKey('p_bkinoking01'), firstKey);
+  assert.equal(keys.registeredFor('p_bkinoking01'), true);
+  assert.equal(await keys.publicKey('p_madden00001'), firstKey, 'the first account is untouched');
+});
+
+test('a first key that the server says belongs to another account: this account makes a fresh key instead of staying not set up', async () => {
+  store.clear();
+  const server = keyServer(), v = new Map(), phoneStore = { get: async k => v.get(k) || null, set: async (k, x) => { v.set(k, x); } };
+  const keys = GB.SwapKeys.create({ request: (m, p, b) => server.as('p_bkinoking01')(m, p, b), store: phoneStore });
+  const firstKey = await keys.publicKey();   // made on this phone, registered for someone else, record lost (cleared site data, say)
+  server.owner.set(firstKey, 'p_someoneelse');
+  assert.equal(await keys.ready('p_bkinoking01'), true);
+  assert.notEqual(await keys.publicKey('p_bkinoking01'), firstKey);
+  assert.equal(keys.registeredFor('p_bkinoking01'), true);
+  // with no signal, nothing is recorded, and it tries again next time
+  const off = GB.SwapKeys.create({ request: async () => { throw Object.assign(new Error('offline'), { status: 0, code: 'network' }); }, store: phoneStore });
+  await assert.rejects(off.ready('p_new0000001'));
+  assert.equal(off.registeredFor('p_new0000001'), false);
 });
 
 test('back online: the outbox sends, the result is said once, and a card that changed hands moves nothing', async () => {
@@ -130,7 +197,7 @@ test('not set up yet (never online with swaps on), or a wrong code: plain words,
 
 test('the scripts load in order, and the QR maker, codes and link are the shared cabin-link copies', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), at = f => html.indexOf(f);
-  ['vendor/cabin-link/qr.js', 'vendor/cabin-link/codes.js', 'vendor/cabin-link/link.js', 'src/swapTerms.js', 'src/swapKeys.js', 'src/offlineSwaps.js', 'src/cardSwaps.js'].forEach((f, i, all) => { assert.ok(at(f) > 0, f); if (i) assert.ok(at(all[i - 1]) < at(f), f); });
+  ['vendor/cabin-link/qr.js', 'vendor/cabin-link/codes.js', 'vendor/cabin-link/link.js', 'vendor/cabin-link/scan.js', 'src/swapTerms.js', 'src/swapKeys.js', 'src/offlineSwaps.js', 'src/cardSwaps.js'].forEach((f, i, all) => { assert.ok(at(f) > 0, f); if (i) assert.ok(at(all[i - 1]) < at(f), f); });
   assert.ok(at('src/cardSwaps.js') < at('src/engineHost.js'));
 });
 

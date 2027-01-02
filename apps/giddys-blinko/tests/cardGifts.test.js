@@ -8,7 +8,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.join(__dirname, '..');
-['src/config.js', 'src/core/cardFaces.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/view/sound.js', 'src/view/cardPeel.js', 'src/giftRevealSound.js', 'src/giftRevealLights.js', 'src/giftReveal.js', 'src/cardGifts.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+['src/config.js', 'src/core/cardFaces.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/view/sound.js', 'src/view/cardPeel.js', 'src/giftRevealSound.js', 'src/giftRevealLights.js', 'src/giftRevealStage.js', 'src/giftReveal.js', 'src/cardGifts.js', 'src/engineHost.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 const GB = globalThis.GBlinko;
 GB.CONFIG.gifts = { reveal: false };   // the plain window here; the reveal's own tests switch it on
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
@@ -26,6 +26,15 @@ function setup({ answers = [], reply } = {}) {
   return { gifts, calls, shown, applied };
 }
 
+test('a gift with no message shows the general thanks under the card (Madden, Jan 2: optional, with a default)', async () => {
+  const t = setup();
+  t.gifts.take({ gifts: [Object.assign({}, GIFT, { id: 'g0', message: '  ' })] });
+  await settle();
+  assert.equal(t.shown[0].body, 'Thanks for playing at Giddy\u2019s!');
+  // the admin sends the same words when asked (the website's branch only: the store app build branches carry no admin folder)
+  const adminFile = path.join(root, '../../admin/gifts.js');
+  if (fs.existsSync(adminFile)) assert.match(fs.readFileSync(adminFile, 'utf8'), /THANKS = 'Thanks for playing at Giddy\\u2019s!'/);
+});
 test('a waiting gift opens with the card from the game\'s own files and the message; COLLECT adds it and shows the account again', async () => {
   const t = setup();
   assert.equal(t.gifts.take({ gifts: [GIFT] }), 1);
@@ -267,7 +276,47 @@ test('the Giddy\u2019s Cards logo over the reveal (Tokin, Dec 30: "Both spots"):
   assert.match(read('src/plinkoBonus.js'), /logo: \(GB\.CONFIG\.gifts \|\| \{\}\)\.logo \|\| null/);
   assert.match(rev, /\.gr-logo\{[^}]*opacity:0;transition:opacity \.5s ease\}/, 'starts hidden and fades in');
   assert.match(rev, /img\.addEventListener\('load', show\)/, 'shown only once its picture has loaded');
+  assert.match(rev, /img\.style\.aspectRatio = String\(1 \/ LOGO_ASPECT\)/, 'its room kept before it loads, so nothing under it jolts down');
   assert.match(rev, /if \(!logoOn\) return null;/, 'no logo given, or a short screen: none drawn');
   assert.match(rev, /const logoOn = !!o\.logo && vh >= LOGO_MIN_H/, 'left out on short screens');
   assert.match(rev, /\(H - logoRoom\(W\)\) \* 0\.36/, 'the card gives up the logo\u2019s room so everything still fits');
+});
+test('a collected award copy: the collection is refreshed once the award wallet has sent it, so the count shows it without a restart', async () => {
+  const calls = [], applied = [];
+  let landed = false;
+  const request = async (method, p) => {
+    calls.push(`${method} ${p}`);
+    if (p.endsWith('/collect')) return { collected: { card: 'golden-giddy', name: 'Golden Giddy', award: 'a7', edition: 4, of: 10 }, me: { awardCards: [] } };
+    const m = { awardCards: landed ? [{ id: 'a7', card: 'golden-giddy', edition: 4, of: 10 }] : [] };
+    landed = true;   // not there at the first look, there at the second
+    return { me: m };
+  };
+  const ui = { gift: async () => true, show: async () => true, confirm: async () => true };
+  const gifts = GB.CardGifts.create({ request, ui, whenHome: fn => fn(), apply: m => applied.push(m), arrivalWaits: [5, 5, 5] });
+  gifts.take({ gifts: [{ id: 'g7', card: 'golden-giddy', name: 'Golden Giddy', award: true }] });
+  await new Promise(r => setTimeout(r, 60));
+  assert.deepEqual(calls, ['POST /v1/me/gifts/g7/collect', 'GET /v1/me', 'GET /v1/me'], 'asked again until it landed, then stopped');
+  assert.equal(applied.at(-1).awardCards[0].id, 'a7', 'the landed copy is applied to the collection');
+});
+
+test('the stage picture (Madden, Jan 2): the card stands on its floor where the two beams meet, and the reveal paints no light of its own over the card', () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+  const S = GB.GiftRevealStage, P = S.PICTURE;
+  assert.ok(fs.existsSync(path.join(root, 'assets/gifts/stage-lamps.webp')));
+  assert.match(fs.readFileSync(path.join(root, 'src/config.js'), 'utf8'), /stage: 'assets\/gifts\/stage-lamps\.webp'/);
+  const box = { x: 74, y: 200, w: 242, h: 339 }, f = S.frame(box, { w: 390, h: 844 });
+  assert.ok(Math.abs(f.left + P.x * f.w - (box.x + box.w / 2)) <= 1, 'the card is centred on the picture');
+  assert.ok(Math.abs(f.top + P.floor * f.h - (box.y + box.h)) <= 1, 'the card stands on the floor');
+  assert.ok(Math.abs(box.h / f.h - P.cardH) < 0.01, 'at the height that fits between the beams');
+  assert.ok(P.lenses.every(([, y]) => f.top + y * f.h < box.y), 'both lamps sit above the card');
+  const rev = fs.readFileSync(path.join(root, 'src/giftReveal.js'), 'utf8');
+  assert.match(rev, /const pool = bd \? null :/, 'no floor light drawn over the card with the picture');
+  assert.match(rev, /const spills = bd \? \[\] :/);
+  assert.match(rev, /picturesReady\(\[back, face, peelSet && peelSet\.under, bd && bd\.img\]/, 'the picture is ready before the reveal starts');
+  assert.match(fs.readFileSync(path.join(root, 'src/plinkoBonus.js'), 'utf8'), /stage: \(GB\.CONFIG\.gifts \|\| \{\}\)\.stage \|\| null/);
+  const css = fs.readFileSync(path.join(root, 'src/giftRevealStage.js'), 'utf8');
+  assert.doesNotMatch(css, /mix-blend-mode|filter:|mask:|will-change/, 'no heavy CSS effects');
+  // its own class names only: a shared one (the lamp glow once was .gr-lens, the card's zoom layer) restyles the card and hides it
+  const own = new Set([...rev.matchAll(/\.(gr-[a-z-]+)\{/g)].map(m => m[1]));
+  [...css.matchAll(/\.(gr-[a-z-]+)\{/g)].forEach(m => assert.ok(!own.has(m[1]), `.${m[1]} is the reveal's own class`));
 });

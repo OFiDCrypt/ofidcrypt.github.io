@@ -109,12 +109,27 @@
           <h2 id="by-email">Without the app or a code: email us</h2>
           <p>Email <a href="mailto:hello@giddys.ca?subject=Delete%20my%20Giddy%27s%20Blinko%20account">hello@giddys.ca</a> with the subject "Delete my Giddy's Blinko account". Include the name on your account and, if you can see it, the last four characters of your account (shown as "Account ending 7F3A" in the game's settings). Never send your recovery code by email. We may ask a question to make sure the account is yours. We delete the account within 30 days of your request and reply to tell you it's done. Email is the slower way: if you still have the app, deleting there is immediate.</p>
 
-          <h2 id="what-is-deleted">What is deleted</h2>
+          <!-- Dec 30: deleting some data and keeping the account (Google Play's Data safety form). The app's choices: src/dataChoices.js;
+               the points server's side: points-engine src/dataRemoval.js. Keep the two lists the same. -->
+          <h2 id="some-data">Delete some of your data and keep your account</h2>
+          <p>In the app, open the Account drawer and tap <strong>DELETE SOME DATA</strong>. Pick one thing at a time:</p>
+          <ul>
+            <li><strong>Your name and leaderboard place:</strong> your name goes back to a made-up one and you leave the leaderboards.</li>
+            <li><strong>Your email sign-in:</strong> we send a code to your email first, to make sure it's yours. You keep playing on your phone, but you can't sign in with your email on another phone. Your email is also deleted from our sign-in service, unless you also use it for Trip Sheet (which keeps your trips there) or for an OFiDCrypt account (a store, checkout details or Concierge). You can add an email again later.</li>
+            <li><strong>Ideas and levels you sent:</strong> blog post ideas and world builder levels, including ones still waiting for review.</li>
+            <li><strong>Crash reports from your phone:</strong> reports the Android or iPhone app sent when the game hit a problem while you were signed in.</li>
+            <li><strong>Your Ask Giddy chat:</strong> clears the chat on your phone. Our chat server doesn't keep chats: it forgets them after 2 hours.</li>
+          </ul>
+          <p>Your points, unlocks and cards stay. They can only be deleted with the whole account, because they're shared with any app you linked, like Trip Sheet, and with card swaps.</p>
+          <p>Without the app, email <a href="mailto:hello@giddys.ca?subject=Delete%20some%20of%20my%20Giddy%27s%20Blinko%20data">hello@giddys.ca</a> with the subject "Delete some of my Giddy's Blinko data", the name on your account, and what you'd like deleted. We delete it within 30 days of your request and reply to tell you it's done.</p>
+
+          <h2 id="what-is-deleted">What is deleted with the whole account</h2>
           <ul>
             <li>Your player account and the name you chose.</li>
             <li>Your points, unlocked characters and card backs, cards found and rounds played.</li>
             <li>Your place on the leaderboard.</li>
             <li>Your sign-in sessions and recovery code, so no phone can sign in to the account again.</li>
+            <li>Crash reports your phone sent while you were signed in.</li>
             <li>If your account is linked to Trip Sheet, the shared points account is deleted for both apps.</li>
           </ul>
 
@@ -122,6 +137,8 @@
           <ul>
             <li><strong>Backups:</strong> the points server is copied to encrypted backups every night. Deleted data can remain in those backups for up to 12 months, until they expire.</li>
             <li><strong>Your phone:</strong> game settings and progress saved on your own phone stay there until you delete the app or its data.</li>
+            <li><strong>Usage counts:</strong> the Android and iPhone apps count things like rounds played each day. Only each day's totals are kept, with no account, phone or address, so nothing in them is yours to delete.</li>
+            <li><strong>Reported Ask Giddy answers:</strong> if you tapped REPORT under one of Giddy's answers, that question and answer are kept, with no account or address, so we can make Giddy better. We keep only the newest 500 reports, so each one is deleted once 500 newer reports come in.</li>
           </ul>
 
           <h2 id="privacy">More about your data</h2>
@@ -166,7 +183,7 @@
       </div>
       <div class="sf-bottom">
         <p>© <span class="sf-year" id="year">2026</span> Giddy's by <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>. Made in Canada.</p>
-        <p>Questions: <a href="mailto:hello@giddys.ca">hello@giddys.ca</a></p>
+        <p>Questions? <a href="https://giddys.ca/#contact">Contact us</a></p>
       </div>
     </div>
   </footer>

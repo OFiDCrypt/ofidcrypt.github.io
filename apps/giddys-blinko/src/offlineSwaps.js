@@ -67,6 +67,10 @@
   function unpack(code, type) { const o = codes().unpackJSON(PREFIX, code); return o && o.t === type ? o : null; }
   const newId = () => { const b = new Uint8Array(12); globalThis.crypto.getRandomValues(b); return 'swo_' + codes().b64u(b); };
   const sideOf = x => ({ player: x.player, card: x.card, copy: x.copy });
+  // The family version (src/familyMode.js, Dec 30): the swap's messages carry no player name, and the windows show none.
+  const familyOn = () => !!(GB.Family && GB.Family.on());
+  const nameToSend = who => (familyOn() ? undefined : who && who.name);
+  const themOf = side => (!familyOn() && side && side.name) || 'the other player';
   const nameOfCard = id => { const k = (((GB.CONFIG || {}).card || {}).kinds || []).find(c => c.id === id); return k ? k.name : id; };
   const cardView = (id, copy) => ({ name: nameOfCard(id), imageUrl: GB.CardGifts && GB.CardGifts.pictureOf ? GB.CardGifts.pictureOf({ card: id }) : null, copy: GB.CardSwaps ? GB.CardSwaps.WORDS.copyLine(copy) : `Copy No. ${copy}` });
   /** A QR code's SVG, or null when there is no QR maker or the text is too long for one. */
@@ -105,16 +109,16 @@
     /** Phone A: offers, checks B's yes, signs last. */
     async function runOffer(t, card, mine) {
       const id = newId(), until = clock() + WAIT_MS, who = me();
-      const a = { player: who.id, card, copy: mine.copy, name: who.name, key: await keys.publicKey() };
+      const a = { player: who.id, card, copy: mine.copy, name: nameToSend(who), key: await keys.publicKey(who.id) };
       if (!(await t.sendOffer({ t: 'o', id, until, a }))) return t.cancel();
       const ans = await t.getAnswer();
       if (!ans) return t.cancel();
       if (ans.id !== id || !ans.b || ans.b.player === a.player) { t.cancel(); return ui.show(WORDS.wrong); }
       const text = GB.SwapTerms.text({ id, a: sideOf(a), b: sideOf(ans.b), until });
       if (!(await GB.SwapKeys.verify(ans.b.key, text, ans.sigB))) { t.cancel(); return ui.show(WORDS.badYes); }
-      const them = ans.b.name || 'the other player';
+      const them = themOf(ans.b);
       if (!(await ui.swap(Object.assign(WORDS.review(them, t.match(id, a.player)), { give: cardView(a.card, a.copy), get: cardView(ans.b.card, ans.b.copy) })))) return t.cancel();
-      const sigA = await keys.sign(text);
+      const sigA = await keys.sign(text, who.id);
       outbox.add({ id, a: sideOf(a), b: sideOf(ans.b), until, sigA, sigB: ans.sigB, me: 'a', them, got: ans.b.card });
       await t.sendFinish({ t: 'f', id, sigA }, them);
       sync();
@@ -127,11 +131,11 @@
       if (!off) return t.cancel();
       const who = me();
       if (!off.a || off.a.player === who.id || !(off.until > clock())) { t.cancel(); return ui.show(WORDS.wrong); }
-      const b = { player: who.id, card, copy: mine.copy, name: who.name, key: await keys.publicKey() };
+      const b = { player: who.id, card, copy: mine.copy, name: nameToSend(who), key: await keys.publicKey(who.id) };
       const text = GB.SwapTerms.text({ id: off.id, a: sideOf(off.a), b: sideOf(b), until: off.until });
-      const them = off.a.name || 'the other player';
+      const them = themOf(off.a);
       if (!(await ui.swap(Object.assign(WORDS.review(them, t.match(off.id, off.a.player)), { give: cardView(b.card, b.copy), get: cardView(off.a.card, off.a.copy) })))) return t.cancel();
-      const sigB = await keys.sign(text);
+      const sigB = await keys.sign(text, who.id);
       if (!(await t.sendAnswer({ t: 'a', id: off.id, b, sigB }, them))) return t.cancel();
       const fin = await t.getFinish(them);
       // Without A's last message this phone can't send the swap, but A's phone holds it and sends it: the swap still goes through.
@@ -165,7 +169,7 @@
       let host = null, joined = null, wifiLink = null, inbox = null, wAnswer = null, finByWifi = null;
       /** The code with the Wi-Fi description inside, when a QR code can still hold it (or there is no QR maker, as in tests); else without. */
       const withWifi = (msg, w) => { if (w) { const c = pack(Object.assign({}, msg, { w })); if (qrOf(c) || !globalThis.kcQR) return c; } return pack(msg); };
-      const opened = pipeP => pipeP.then(p => CL.linkOver(p, { app: APP, name: (me() || {}).name })).then(lk => { inbox = inboxOf(lk); wifiLink = lk; return lk; });
+      const opened = pipeP => pipeP.then(p => CL.linkOver(p, { app: APP, name: nameToSend(me()) })).then(lk => { inbox = inboxOf(lk); wifiLink = lk; return lk; });
       return {
         match: (id, player) => (CL ? CL.matchCode(id, player) : String(id).slice(-4).toUpperCase()),
         cancel() { try { if (wifiLink) wifiLink.close(); if (host) host.close(); if (joined) joined.close(); } catch (e) { /* already gone */ } },
@@ -230,7 +234,7 @@
         catch (e) { w.close(); if (!cancelled) await ui.show(WORDS.linkLost); return null; }
       }
       const send = msg => { try { lk.send('swap', { code: pack(msg) }); return true; } catch (e) { return false; } };
-      const themName = () => (lk.them && lk.them.name) || 'the other player';
+      const themName = () => themOf(lk.them);
       return {
         match: () => lk.match,
         cancel: () => lk.close(),
@@ -252,7 +256,7 @@
       const refresh = () => list.update(Object.values(found).sort((x, y) => (y.rssi || -999) - (x.rssi || -999)).map(f => ({ id: f.id, label: f.name || 'Blinko player' })));
       let incoming = null;
       const incomingP = new Promise(resolve => { incoming = resolve; });
-      const nearP = CL.ble.nearby({ token, name: who.name }, f => { found[f.id] = f; refresh(); }, pipe => incoming(pipe));
+      const nearP = CL.ble.nearby({ token, name: nameToSend(who) }, f => { found[f.id] = f; refresh(); }, pipe => incoming(pipe));
       nearP.catch(() => list.close());
       const stop = () => nearP.then(n => n.stop(), () => {});
       const picked = await Promise.race([
@@ -262,11 +266,11 @@
       list.close();
       if (!picked) { stop(); await (nearP.then(() => null, () => ui.show(WORDS.noBluetooth))); return null; }
       let lk;
-      try { lk = await CL.linkOver(picked.pipe, { app: APP, name: who.name, token }); }
+      try { lk = await CL.linkOver(picked.pipe, { app: APP, name: nameToSend(who), token }); }
       catch (e) { stop(); await ui.show(WORDS.linkLost); return null; }
       const inbox = inboxOf(lk);   // before IT MATCHES, so an offer sent while this phone is still on that screen waits here
       lk.onClose(stop);            // stopping Bluetooth also ends the link, so only once the swap is over
-      if ((await ui.confirm(WORDS.linked(lk.them.name || 'the other player', lk.match))) !== true) { lk.close(); return null; }
+      if ((await ui.confirm(WORDS.linked(themOf(lk.them), lk.match))) !== true) { lk.close(); return null; }
       return { lk, inbox, role: picked.role };
     }
 
@@ -289,7 +293,7 @@
         }
         if (pick !== altPicked) return;   // NOT NOW; NO BLUETOOTH? goes on to the QR codes
       }
-      const pick = await ui.confirm(WORDS.start(name));
+      const pick = await ui.confirm(familyOn() ? Object.assign({}, WORDS.start(name), { body: `${WORDS.start(name).body} ${GB.Family.WORDS.swapSafety}` }) : WORDS.start(name));
       if (pick === altPicked) return runAnswer(codesTransport(), card, mine);
       if (pick) return runOffer(codesTransport(), card, mine);
     }

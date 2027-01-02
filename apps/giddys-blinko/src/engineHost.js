@@ -72,7 +72,9 @@
   // The dialogs' fade: the drawers' shade time (GB.Drawer.SPEC.SHADE_MS) and its curve (CSS ease), the card growing in from a touch smaller.
   const FADE_CURVE = 'ease', CARD_FROM = 0.96;
   const FADE_MS = (GB.Drawer && GB.Drawer.SPEC && GB.Drawer.SPEC.SHADE_MS) || 340;
-  const BUSY_MIN_MS = 900;   // a progress dialog shows at least this long before its result
+  const BUSY_MIN_MS = 900;
+  /** Under the camera picture in the swap code scanner: what the camera is for (Dec 31, the Play app's camera permission is for this alone). */
+  const CAMERA_WHY = 'Blinko uses the camera only to read this code. No picture is kept or sent.';   // a progress dialog shows at least this long before its result
 
   function domUi(getTokens) {
     const doc = globalThis.document;
@@ -134,24 +136,32 @@
           card.insertBefore(box, bodyEl || null);
         }
         let stopCamera = () => {};
-        if (spec.scanner) {   // offline card swaps: the camera reads a QR code where the browser can (BarcodeDetector), and a pasted code always works
-          const nav = globalThis.navigator, canScan = 'BarcodeDetector' in globalThis && !!(nav && nav.mediaDevices && nav.mediaDevices.getUserMedia);
+        if (spec.scanner) {
+          // Card swaps: the camera reads the other phone's QR code (vendor/cabin-link/scan.js, the shared cabin-link scanner: the browser's own
+          // reader, else jsQR), and a pasted code always works. Dec 31 (Madden: "Build the camera scan"): the Play app now has the camera
+          // permission for this alone, so the line under the picture says what the camera is for (Google Play's Families rules).
+          const Scan = globalThis.CabinScan, canScan = !!(Scan && Scan.hasCamera());
+          const pasteWords = 'Ask them to tap COPY CODE and send it to you (AirDrop or Nearby Share work with no signal), then paste it here:';
+          let note = null;
           if (canScan) {
-            const video = style(doc.createElement('video'), { display: 'block', width: '100%', maxHeight: '38vh', objectFit: 'cover', borderRadius: '12px', background: '#000', margin: '0 0 10px' });
-            video.setAttribute('playsinline', ''); video.muted = true;
+            const video = style(doc.createElement('video'), { display: 'block', width: '100%', maxHeight: '38vh', objectFit: 'cover', borderRadius: '12px', background: '#000', margin: '0 0 6px' });
+            video.setAttribute('playsinline', ''); video.muted = true; video.setAttribute('aria-label', 'Camera');
             card.insertBefore(video, bodyEl ? bodyEl.nextSibling : null);
-            let stream = null, live = true, det = null;
-            stopCamera = () => { live = false; if (stream) stream.getTracks().forEach(t => t.stop()); };
-            try { det = new globalThis.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; }
-            nav.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(st => { stream = st; if (!live) return stopCamera(); video.srcObject = st; return video.play(); }).then(() => {
-              (function look() {
-                if (!live || !det) return;
-                det.detect(video).then(r => { if (r && r[0] && r[0].rawValue) { input.value = r[0].rawValue; done(true); } else setTimeout(look, 250); }, () => setTimeout(look, 500));
-              })();
-            }, () => { video.style.display = 'none'; });   // no camera (or not allowed): the paste box still works
+            const why = style(doc.createElement('div'), { color: P.body, opacity: '0.75', font: '11px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', margin: '0 0 12px' });
+            why.textContent = CAMERA_WHY;
+            card.insertBefore(why, video.nextSibling);
+            const scan = Scan.start(video, {
+              jsqrUrl: 'vendor/cabin-link/jsqr.js',
+              onCode: text => { input.value = text; done(true); },
+              onDenied: reason => {   // turned down, or no camera: the paste box is the way, and the words say why
+                video.style.display = 'none'; why.style.display = 'none';
+                if (note) note.textContent = (reason === 'denied' ? 'The camera is off for Blinko. ' : 'No camera was found. ') + pasteWords;
+              },
+            });
+            stopCamera = () => scan.stop();
           }
-          const note = card.appendChild(style(doc.createElement('div'), { color: P.body, opacity: '0.85', font: '12px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', margin: '0 0 6px' }));
-          note.textContent = canScan ? 'Or paste a code they sent you:' : 'This browser can\u2019t scan codes. Ask them to tap COPY CODE and send it to you (AirDrop or Nearby Share work with no signal), then paste it here:';
+          note = card.appendChild(style(doc.createElement('div'), { color: P.body, opacity: '0.85', font: '12px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', margin: '0 0 6px' }));
+          note.textContent = canScan ? 'Or paste a code they sent you:' : 'This phone can\u2019t scan codes. ' + pasteWords;
         }
         let bigEl = null;
         if (spec.big) {
@@ -161,7 +171,7 @@
         }
         let picked = null;
         if (spec.list) {   // Dec 30 nearby card swaps (src/offlineSwaps.js): the phones found nearby, one full-width row each; tapping one answers its id
-          const box = card.appendChild(style(doc.createElement('div'), { display: 'flex', flexDirection: 'column', gap: '8px', margin: '0 0 14px', maxHeight: '36vh', overflowY: 'auto' }));
+          const box = card.appendChild(style(doc.createElement('div'), { display: 'flex', flexDirection: 'column', gap: '8px', margin: '0 0 14px', maxHeight: spec.maxHeight || '36vh', overflowY: 'auto' }));
           const draw = items => {
             box.textContent = '';
             if (!items.length) {   // nobody yet: the waiting line
@@ -175,7 +185,7 @@
               b.type = 'button'; b.textContent = it.label;
               b.addEventListener('click', e => { e.stopPropagation(); picked = it.id; done(true); });
             });
-            const n = items.length; setTimeout(() => { live.textContent = n === 1 ? '1 phone found' : `${n} phones found`; }, 0);   // screen readers hear it (live is made further down)
+            const n = items.length; setTimeout(() => { live.textContent = spec.liveText ? spec.liveText(n) : n === 1 ? '1 phone found' : `${n} phones found`; }, 0);   // screen readers hear it (live is made further down)
           };
           draw(spec.items || []);
           if (spec.handle) spec.handle.update = draw;
@@ -305,7 +315,7 @@
       /** Offline card swaps: a QR code (svg markup from vendor/cabin-link/qr.js) with OK and CANCEL, and COPY CODE under them; true on OK.
        *  handle (optional): { close() } is set so the caller can take it down (the Wi-Fi link brought the next step), answering false. */
       qr: ({ title, body, svg, copyText, ok, cancel, handle }) => open({ title, body, qrSvg: svg, copyText, handle, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
-      /** Offline card swaps: the camera reads a QR code, or a code is pasted: -> the code's text, or null on CANCEL. */
+      /** Card swaps: the camera reads a QR code (vendor/cabin-link/scan.js), or a code is pasted: -> the code's text, or null on CANCEL. */
       scan: ({ title, body, ok, cancel }) => open({ title, body, scanner: true, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'USE CODE', ok: true }] }).then(r => (r.ok && r.value.trim() ? r.value.trim() : null)),
       /** A window that waits on someone else (a swap code, the other player's yes): -> { closed: Promise<true if the player pressed cancel>, close() }. */
       waiting: ({ title, body, big, cancel }) => {
@@ -315,9 +325,9 @@
       },
       /** Nearby card swaps: a list of phones found, kept up to date: -> { chosen: Promise<id | null on CANCEL>, update(items), close() }.
        *  items: [{ id, label }]; `empty` is the line shown while the list is empty. */
-      pick: ({ title, body, empty, items, cancel }) => {
+      pick: ({ title, body, empty, items, cancel, maxHeight, liveText }) => {   // maxHeight, liveText: a list of choices (src/dataChoices.js) rather than phones
         const handle = { close() {}, update() {} };
-        const chosen = open({ title, body, empty, items: items || [], list: true, handle, buttons: [{ label: cancel || 'CANCEL', ok: false }] }).then(r => (r.ok ? r.value : null));
+        const chosen = open({ title, body, empty, items: items || [], list: true, handle, maxHeight, liveText, buttons: [{ label: cancel || 'CANCEL', ok: false }] }).then(r => (r.ok ? r.value : null));
         return { chosen, update: list => handle.update(list), close: () => handle.close() };
       },
       show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
@@ -401,6 +411,9 @@
       o = o || {};
       if (!doFetch || !base) throw new EngineError(0, 'network', 'No connection');
       const headers = { 'Content-Type': 'application/json', 'X-App': 'blinko', 'X-Client': client };
+      // The family version (src/familyMode.js) says so, and the points engine then leaves wallets, NFT cards and crypto items out
+      // on its side too (points-engine src/editions.js); GB.Family.strip() in apply() stays as a second layer. Engine calls only.
+      if (familyOn()) headers['X-Edition'] = 'family';
       if (o.auth !== false && access) headers.Authorization = 'Bearer ' + access;
       let res;
       try { res = await doFetch(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); }
@@ -528,8 +541,10 @@
       return out;
     }
 
+    const familyOn = () => !!(GB.Family && GB.Family.on());   // the family version (src/familyMode.js)
     function apply(m) {
       if (!m || !m.profile) return;
+      if (GB.Family) m = GB.Family.strip(m);   // the family version (src/familyMode.js): no wallet or NFT parts, ever
       if (state.choice) Object.assign(m, state.choice);   // a pick the engine has not saved yet still wins
       me = m;
       const p = m.profile, g = m.games && m.games.blinko;
@@ -539,6 +554,7 @@
       // "Player1234" is never shown, and the drawer offers PICK A PLAYER NAME
       const unnamed = isUnnamed(p);
       const profile = { id: p.id, name: guest ? 'Guest' : unnamed ? 'No name yet' : p.name, guest, unnamed, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true, canShare: true, onLeaderboards: p.onLeaderboards === true };
+      profile.canDeleteSome = !!GB.DataChoices;   // DELETE SOME DATA in the Account drawer (src/dataChoices.js)
       profile.canSave = !!accountsUrl && !hasAccountSignIn(m);   // SAVE YOUR PROGRESS in the Account drawer: no email on this account yet
       profile.emailSignedIn = !!accountsUrl && hasAccountSignIn(m);   // the email is already on this account: the drawer shows SIGNED IN, greyed out
       if (capNote) profile.note = capNote;
@@ -572,6 +588,7 @@
       profile.nudge = typeof p.points === 'number' && p.points >= (cfg.nudgePoints || 1000) && !linkedToAnotherApp(m);
       profile.linkedApps = linkedNames(m);   // "Linked: Giddy's Blinko · Trip Sheet" under LINK ANOTHER APP
       profile.canShareRank = true;           // SHARE MY RANK (shareRank below)
+      profile.canSignOut = true;             // Sign out on this phone (signOut below; Madden, Jan 2)
       profile.syncedAt = now();
       shown = profile; offline = false;
       setSyncing(false);   // the account's numbers are here
@@ -589,6 +606,8 @@
     // hold: the game sleeps while the full-screen reveal covers it, so the phone draws one thing at a time (Dec 29, Android breakup)
     const holdGame = { pause: () => { if (game && game.pause) game.pause(); }, resume: () => { if (game && game.resume) game.resume(); } };
     const gifts = GB.CardGifts ? GB.CardGifts.create({ request, ui, whenHome, apply: m => apply(m), hold: holdGame }) : null;
+    // DELETE SOME DATA in the Account drawer (src/dataChoices.js, Dec 30): one part at a time, the account stays
+    const dataChoices = GB.DataChoices ? GB.DataChoices.create({ request, ui, apply: m => apply(m), profile: () => shown, emailProof, chatReset: () => { if (GB.ChatScreen && GB.ChatScreen.clearAll) GB.ChatScreen.clearAll(); } }) : null;
     // Card swaps (src/cardSwaps.js, Dec 29): SWAP under a card in the viewer; only with the card-swaps feature on (GB.GameFeatures).
     // Step 2 (offline, src/offlineSwaps.js): this phone's key (src/swapKeys.js), registered while online; QR codes between the phones with no
     // signal; the agreements wait on the phone and go to the engine when signal comes back (swapsWarm below runs on sign-in and on coming online).
@@ -731,24 +750,57 @@
     const TOO_MANY_SIGN_INS = 'Too many sign-ins from this network. Try again in a few minutes.';
     const signInTrouble = (e, other) => (e.status === 0 ? NO_CONNECTION : e.status === 429 || e.code === 'rate_limited' ? TOO_MANY_SIGN_INS : other);
 
+    /**
+     * Sends a 6-digit code to email and reads it back (three tries): the account service's session for that email, or null after
+     * saying why. Used by emailSignIn() and by emailProof() (DELETE SOME DATA > MY EMAIL SIGN-IN). The caller signs it out.
+     */
+    async function emailCode(email, ok, failTitle) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { await ui.show({ title: 'Check the email', body: 'That does not look like an email address.' }); return null; }
+      try { await accountCall('POST', '/v1/auth/email/start', { email }); }
+      catch (e) { await ui.show({ title: 'Could not send the code', body: signInTrouble(e, e.message || 'Try again in a moment.') }); return null; }
+      for (let tries = 0; tries < 3; tries++) {
+        const c = await ui.prompt({ title: 'Check your email', body: `Type the 6-digit code we sent to ${email}.`, placeholder: '123456', ok, digits: true });
+        if (c === null) return null;
+        try { return await accountCall('POST', '/v1/auth/email/verify', { email, code: String(c).replace(/\D/g, '') }); }
+        catch (e) {
+          if (e.code === 'wrong_code' || e.code === 'bad_code') { await ui.show({ title: 'Code not accepted', body: e.message || 'Check the email and try again.' }); continue; }
+          await ui.show({ title: failTitle, body: signInTrouble(e, e.message || 'Try again in a moment.') }); return null;
+        }
+      }
+      return null;
+    }
+
+    /**
+     * Proves the email on this account before its sign-in is removed (Jan 1 2027, Madden: "Sure apply the 3 fixes"). Asks for the
+     * address and a fresh code, then answers { token, forget, done } or null:
+     *   token     a 60-second token for the points engine, which checks it is this player's own email (src/dataChoices.js sends it)
+     *   forget()  the account service removes this app's email sign-in: the whole account there unless another app, such as Trip
+     *             Sheet, keeps data for it -> { deleted } or { deleted: false, keptFor: ['trip-sheet'] }
+     *   done()    signs the account service's session out when it is still there
+     */
+    async function emailProof() {
+      if (!accountsUrl) return null;
+      const typed = await ui.prompt({ title: 'Confirm your email', body: 'Type the email on this account. We send you a code to make sure it\u2019s yours.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true });
+      if (typed === null || typed === undefined) return null;
+      const acct = await emailCode(String(typed).trim(), 'CONFIRM', 'Not confirmed');
+      if (!acct) return null;
+      let token;
+      try { token = (await accountCall('POST', '/v1/engine/token', {}, acct.accessToken)).token; }
+      catch (e) { accountCall('POST', '/v1/auth/signout', {}, acct.accessToken).catch(() => {}); await ui.show({ title: 'Not confirmed', body: signInTrouble(e, 'Try again in a moment.') }); return null; }
+      let left = false;
+      return {
+        token,
+        forget: async () => { const r = await accountCall('DELETE', '/v1/me/app', undefined, acct.accessToken); left = true; return r || {}; },
+        done: () => { if (!left) accountCall('POST', '/v1/auth/signout', {}, acct.accessToken).catch(() => {}); },
+      };
+    }
+
     async function emailSignIn() {
       const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true, alt: TRIP_SHEET_ALT });
       if (typed === ALT_PICKED) { await useTripSheet(); return; }
       if (typed === null) return;
       const email = String(typed).trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { await ui.show({ title: 'Check the email', body: 'That does not look like an email address.' }); return; }
-      try { await accountCall('POST', '/v1/auth/email/start', { email }); }
-      catch (e) { await ui.show({ title: 'Could not send the code', body: signInTrouble(e, e.message || 'Try again in a moment.') }); return; }
-      let acct = null;
-      for (let tries = 0; tries < 3 && !acct; tries++) {
-        const c = await ui.prompt({ title: 'Check your email', body: `Type the 6-digit code we sent to ${email}.`, placeholder: '123456', ok: 'SIGN IN', digits: true });
-        if (c === null) return;
-        try { acct = await accountCall('POST', '/v1/auth/email/verify', { email, code: String(c).replace(/\D/g, '') }); }
-        catch (e) {
-          if (e.code === 'wrong_code' || e.code === 'bad_code') { await ui.show({ title: 'Code not accepted', body: e.message || 'Check the email and try again.' }); continue; }
-          await ui.show({ title: 'Not signed in', body: signInTrouble(e, e.message || 'Try again in a moment.') }); return;
-        }
-      }
+      const acct = await emailCode(email, 'SIGN IN', 'Not signed in');
       if (!acct) return;
       try {
         if (!access && (state.refreshToken || state.playerKey)) await restore();   // a guest with points on this phone: they join the account
@@ -782,6 +834,21 @@
       catch (e) { await ui.show({ title: 'Not deleted', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' }); return; }
       wipePhone(); gone = true;
       await ui.show({ title: 'Account deleted', body: 'This phone is cleared and you are playing as a guest again.' });
+      reload();
+    }
+
+    /**
+     * Sign out on this phone (Madden, Jan 2: so another account can be used here): the engine ends this phone's session, this phone's copy of the
+     * account goes (as a delete does, the account itself stays), and the game starts again as a guest. The question says plainly when the points
+     * have no way back (no email and no other app on the account). Then a #signin= from another app, or SIGN IN WITH EMAIL, brings any account in.
+     */
+    async function signOut() {
+      const kept = !!(me && (hasAccountSignIn(me) || linkedToAnotherApp(me)));
+      const yes = await ui.confirm({ title: 'Sign out on this phone?', body: kept ? 'Your points stay on your account. Sign in again with your email or another app.' : 'This account has no email or other app yet, so signing out loses its points. Save your progress first.', ok: 'SIGN OUT', cancel: 'STAY' });
+      if (!yes) return;
+      if (access) { try { await request('POST', '/v1/auth/sign-out'); } catch (e) { /* the session runs out by itself */ } }
+      wipePhone(); gone = true;
+      await ui.show({ title: 'Signed out', body: 'You are playing as a guest on this phone.' });
       reload();
     }
 
@@ -864,7 +931,7 @@
 
     // ---- share my rank: a picture with the leaderboard name, rank (or level) and points only, sent to the phone's share sheet ----
 
-    const SHARE_SITE = 'GiddysBlinko.com';
+    const SHARE_SITE = 'blinko.giddys.ca';
     function shareText(it) {
       return (it.rank ? `${it.name} is #${it.rank} on the ${it.board} board ${it.period === 'week' ? 'this week' : 'of all time'} with ${num(it.points)} points.`
         : `${it.name} is level ${it.level} in Giddy\u2019s apps.`) + ` Giddy's Blinko: https://${SHARE_SITE}`;
@@ -1103,9 +1170,12 @@
         if (data.provider === 'email' && accountsUrl) { emailSignIn(); return true; }
       } else if (name === 'link-code') { if (links) links.sheet(); else showLinkCode(); return true; }
       else if (name === 'delete-account') { deleteAccount(); return true; }
+      else if (name === 'sign-out') { signOut(); return true; }
+      else if (name === 'data-choices' && dataChoices) { if (signedIn()) dataChoices.open(); return true; }
       else if (name === 'clear-phone') { clearPhone(); return true; }
       else if (name === 'save-progress' && accountsUrl) { emailSignIn(); return true; }
       else if (name === 'pick-name') { pickName(); return true; }
+      else if (/^(link-wallet|unlink-wallet|award-wallet|award-return|original-help)$/.test(name) && familyOn()) return true;   // never in the family version
       else if (name === 'link-wallet') { linkWallet(); return true; }
       else if (name === 'unlink-wallet') { unlinkWallet(); return true; }
       else if (name === 'award-wallet') { setAwardWallet(); return true; }
@@ -1393,7 +1463,7 @@
         if (!ok && shown) { offline = true; pushProfile(); tellIfPracticeOnly(); }
         if (ok && client === 'web' && GB.WalletDeeplink && backing && globalThis.location && GB.WalletDeeplink.returning(backing, globalThis.location)) whenHome(() => resumeDeeplink());   // back from the wallet app
         else if (client === 'web' && GB.WalletDeeplink && backing && globalThis.location && GB.WalletDeeplink.stray(backing, globalThis.location)) whenHome(() => strayDeeplink());   // back, but in another browser
-        if (inApp() && GB.WalletDeeplink && backing) {   // the store apps: the wallet app came back through the game's app link (native/app-links.js)
+        if (inApp() && GB.WalletDeeplink && backing && !familyOn()) {   // the store apps (never the family version: it has no wallets): the wallet app came back through the game's app link (native/app-links.js)
           const take = url => { if (url && GB.WalletDeeplink.returning(backing, walletLoc(url))) whenHome(() => resumeDeeplink(url)); };
           const links = globalThis.BlinkoAppLinks;
           if (links && typeof links.takeWalletAnswer === 'function') take(links.takeWalletAnswer());
@@ -1415,7 +1485,7 @@
     const SENDER_NAMES = { 'trip-sheet': 'Trip Sheet', 'giddys-shop': 'Giddy\u2019s Shop' };
     const signInWords = (name) => ({
       done: { title: 'Signed in', body: 'Signed in to your Giddy\u2019s points account.' },
-      kept: { title: 'Already has its own points', body: `This Blinko already has its own points, so it stays on its account. To use your ${name} account here, use Link apps.` },
+      kept: { title: 'Already has its own points', body: `This Blinko already has its own points, so it stays on its account. To use your ${name} account here, sign out under ACCOUNT AND LINKS first.` },
       expired: { title: 'Sign-in link expired', body: `That sign-in link has expired. Open Blinko from ${name} again.` },
       offline: { title: 'Not signed in', body: `No connection just now. Open Blinko from ${name} again when you are online.` },
     });

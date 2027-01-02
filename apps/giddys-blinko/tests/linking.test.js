@@ -149,11 +149,12 @@ function fakeEngine() {
     }
     if (p === '/v1/link/token') return { token: E.mint(s.pid, body.for, s.app), for: body.for };
     if (p === '/v1/link/join-code') { E.joinCodes = (E.joinCodes || 0) + 1; return { code: 'ABCD-EF23', for: body.for, expiresAt: new Date(Date.now() + 300000).toISOString() }; }
-    if (p === '/v1/me/apps') return { apps: Object.values(E.ids).filter(i => i.pid === s.pid).map(i => ({ id: i.id, app: i.app, client: i.client, linkedAt: i.linkedAt || null, lastUsedAt: i.lastUsedAt || null, current: i.id === s.identity })) };
+    if (p === '/v1/me/apps') return { apps: Object.values(E.ids).filter(i => i.pid === s.pid).map(i => ({ id: i.id, provider: i.provider || 'player-key', app: i.app, client: i.client, linkedAt: i.linkedAt || null, lastUsedAt: i.lastUsedAt || null, current: i.id === s.identity, ...(i.provider && i.provider !== 'player-key' ? { signIn: true, canUnlink: false } : {}) })) };
     if (method === 'DELETE' && p.startsWith('/v1/me/apps/')) {
       const i = E.ids[decodeURIComponent(p.split('/').pop())];
       if (!i || i.pid !== s.pid) throw err(404, 'unknown_app_link');
       if (i.id === s.identity) throw err(409, 'cannot_unlink_this_device');
+      if (i.provider && i.provider !== 'player-key') throw err(409, 'sign_in_method');
       i.pid = E.player('Fresh', 0); return { unlinked: i.id };
     }
     throw err(404, 'no_route');
@@ -409,4 +410,36 @@ test('the engine host wires the link screens: LINK TRIP SHEET opens Trip Sheet\u
   assert.deepEqual(opened, ['https://app.trip-sheet.com/#link=' + TOKEN]);
   assert.deepEqual(await GB.LinkHash.host.account(), { id: 'p1', progress: false });
   host.stop(); GB.LinkHash.host = null;
+});
+
+test('Link apps: the email sign-in shows as "Email sign-in" with no UNLINK, and an old list\u2019s tap on it changes nothing (Jan 1)', async () => {
+  const { E, me } = twoAccounts(0, 500);
+  const mail = E.identity(me, 'trip-sheet', 'web'); E.ids[mail].provider = 'account';   // the email sign-in, first used in Trip Sheet
+  const phone = E.identity(me, 'blinko', 'android');
+  const f = flow(E, ['Close']);
+  await f.links.sheet(); await new Promise(r => setTimeout(r, 10));
+  const s = f.sheet.screens[0];
+  const list = s.text.join(' ');
+  assert.match(list, /Email sign-in\s+first used in Trip Sheet/);
+  const mailRow = list.slice(list.indexOf('Email sign-in'));
+  assert.match(mailRow, /^Email sign-in\s+first used in Trip Sheet(\s+used [^U]*)?\s*Stays/, 'a plain tag, no UNLINK button, on the email row');
+  assert.ok(s.text.some(t => /Your email sign-in stays on this account/.test(t)));
+  await f.links.unlink({ id: mail, provider: 'account', app: 'trip-sheet', client: 'web' });
+  assert.equal(E.ids[mail].pid, me, 'the email stays on the account');
+  assert.ok(!f.shown.some(x => x.title === 'Unlinked'));
+  await f.links.unlink({ id: phone, provider: 'player-key', app: 'blinko', client: 'android' });
+  assert.notEqual(E.ids[phone].pid, me, 'an app key still unlinks');
+});
+
+test('the installed Trip Sheet app (https://localhost, capacitor://localhost) may hand the drawer\u2019s Blinko its account (Jan 2)', async () => {
+  const ids = GB.CONFIG.links.identityHosts;
+  assert.ok(ids.includes('https://localhost') && ids.includes('capacitor://localhost'));
+  assert.ok(!ids.some(h => /giddys|ofidcrypt|\*/.test(h)), 'still no website or wildcard may hand over an account');
+  for (const origin of ['https://localhost', 'capacitor://localhost']) {
+    const f = frame(origin), links = [];
+    GB.FrameBridge.connect(f.win, () => {}, () => {}, { hosts: GB.CONFIG.links.frameHosts || GB.CONFIG.frameHosts, link: t => links.push(t) });
+    f.deliver({ target: 'giddys-blinko', type: 'link', token: TOKEN }, origin);
+    await new Promise(r => setTimeout(r, 5));
+    assert.deepEqual(links, [TOKEN], origin);
+  }
 });

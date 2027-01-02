@@ -177,6 +177,26 @@
 
     changed() { if (this.onChange) this.onChange(this.items); }
 
+    /**
+     * REPORT under one of Giddy's answers (Dec 30, the game's family version: Google Play's AI-Generated Content policy asks for in-app
+     * reporting). Sends that answer and the question just before it to the server (POST <url>/report, giddy-key-swaps chatReports.js),
+     * nothing else. Marks the item reported: true, or reportFailed: true to show TRY AGAIN. Resolves true once the server kept it.
+     */
+    async report(item) {
+      if (!item || item.who !== 'giddy' || item.note || item.reported || !this.fetch || !this.opts.url) return false;
+      const i = this.said.indexOf(item);
+      const asked = this.said.slice(0, Math.max(0, i)).reverse().find(x => x.who === 'me');
+      const body = { sessionId: sessionId(this.store, this.opts.rand), place: this.opts.place || 'site', question: asked ? asked.text : '', answer: String(item.text || '') };
+      let ok = false;
+      try {
+        const res = await this.fetch(`${String(this.opts.url).replace(/\/+$/, '')}/report`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        ok = !!(res && res.ok);
+      } catch (e) { ok = false; }
+      item.reported = ok; item.reportFailed = !ok;
+      this.changed();
+      return ok;
+    }
+
     /** The human check the server asks for (its config's turnstile, required true), or null: then no token is sent and the plug-in never loads. */
     async humanCheck() {
       // a panel checks the service when it opens; if no answer came yet, read the config once more, quietly (the dot is left as it is)

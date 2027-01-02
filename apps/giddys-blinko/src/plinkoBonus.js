@@ -20,6 +20,10 @@
  *   board -> game  { ready: true }        loaded       { card, ball }   a ball landed on a card: play its reveal, then { pause: false }
  *                  { done: true }         the last ball landed            { close: true }  Continue on the board's scoreboard
  * Nothing here touches src/sim/ or sends anything itself but the one engine request for a counted round.
+ *
+ * The family version (src/familyMode.js, Dec 30): the bonus round is GIDDY DROP (plinko/drop.html, js/drop.js), a timing game with no
+ * prizes, odds or chance (Google Play's Families policy: no real or simulated gambling). Nothing is counted, so the engine's counted
+ * round never runs there; the 1 in 39 and the plinko-bonus switch still decide when it comes up.
  */
 (function (GB) {
   'use strict';
@@ -41,8 +45,9 @@
 
   let engine = null;
   const useEngine = api => { engine = api || null; };
-  /** Prizes count for this round: a round the engine issued, the every-round switch on for this player, and an engine to ask. */
-  const counts = roundId => !!(roundId && engine && feat('plinko-every-round') === true);
+  const family = () => !!(GB.Family && GB.Family.on());
+  /** Prizes count for this round: a round the engine issued, the every-round switch on for this player, and an engine to ask. Never in the family version. */
+  const counts = roundId => !family() && !!(roundId && engine && feat('plinko-every-round') === true);
 
   function roll(seed, { roundId = null } = {}) {
     if (GB.GameFeatures) GB.GameFeatures.refresh();   // read the switches again for the next game (they may have changed in the panel)
@@ -83,7 +88,7 @@
     const settings = (() => { try { return GB.Storage && GB.Storage.getSettings ? GB.Storage.getSettings() : {}; } catch (e) { return {}; } })();
     try {
       await R.show(Object.assign({ face: CG.pictureOf({ card: card.id }), name: card.name || 'A card', title: WORDS.title, from: WORDS.from, message: WORDS.message(card),
-        isNew: card.isNew !== false, ok: WORDS.ok, later: false, settings, voice: null, logo: (GB.CONFIG.gifts || {}).logo || null }, look));
+        isNew: card.isNew !== false, ok: WORDS.ok, later: false, settings, voice: null, stage: (GB.CONFIG.gifts || {}).stage || null, logo: (GB.CONFIG.gifts || {}).logo || null }, look));
     } catch (e) { /* the board's own prize line already said it */ }
   }
 
@@ -113,10 +118,14 @@
     const counted = counts(roundId);
     if (!styled) { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); styled = true; }
     const root = document.createElement('div'), body = document.body, keep = body.style.overflow;
-    root.className = 'gb-pkb'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Plinko bonus round');
-    const lead = counted ? 'Your round unlocked a Plinko bonus round. Three balls, and the points, coins and cards you win count.'
+    const drop = family();   // the family version: GIDDY DROP, a timing game with no prizes (plinko/drop.html)
+    if (drop && GB.AppReports) GB.AppReports.count('giddy-drop');
+    const name = drop ? 'Giddy Drop' : 'Plinko bonus round';
+    root.className = 'gb-pkb'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', name);
+    const lead = drop ? 'Your game unlocked Giddy Drop. Tap to drop three balls into the moving basket. It\u2019s just for fun: nothing is won or lost.'
+      : counted ? 'Your round unlocked a Plinko bonus round. Three balls, and the points, coins and cards you win count.'
       : 'Your game unlocked a Plinko bonus round. Prizes are shown for now, nothing is counted yet.';
-    root.innerHTML = '<div class="gb-pkb-card"><h2>Bonus round!' + (test && !counted ? ' (test)' : '') + '</h2><p>' + lead + '</p>' +
+    root.innerHTML = '<div class="gb-pkb-card"><h2>' + (drop ? 'Giddy Drop!' : 'Bonus round!') + (test && !counted ? ' (test)' : '') + '</h2><p>' + lead + '</p>' +
       '<button class="gb-pkb-play" type="button">Play</button><button class="gb-pkb-link" type="button" data-close>Not now</button></div>';
     body.style.overflow = 'hidden';   // modals lock the page's scrolling
     let done, frame = null, plan = null, planned = !counted, paid = false, revealing = false;
@@ -154,14 +163,14 @@
     }
     root.querySelector('[data-close]').addEventListener('click', () => close(false));
     root.querySelector('.gb-pkb-play').addEventListener('click', async () => {
-      root.innerHTML = '<button class="gb-pkb-close" type="button" aria-label="Close the bonus round">\u00d7</button>';
+      root.innerHTML = `<button class="gb-pkb-close" type="button" aria-label="Close ${drop ? 'Giddy Drop' : 'the bonus round'}">\u00d7</button>`;
       root.querySelector('.gb-pkb-close').addEventListener('click', () => { if (!revealing) close(true); });
       addEventListener('message', onMsg);
       frame = document.createElement('iframe');
-      frame.className = 'gb-pkb-frame'; frame.title = 'Plinko bonus round';
+      frame.className = 'gb-pkb-frame'; frame.title = name;
       frame.addEventListener('load', () => frame.classList.add('gb-in'));   // fades in, never pops in
       const win = test && !counted && new URLSearchParams((globalThis.location || {}).search || '').get('win');   // 145: ?plinko=1&win=card shows a winning round (never a counted one)
-      frame.src = `plinko/index.html?bonus=1&seed=${bonusSeed(seed)}${test && !counted ? '&test=1' : ''}${counted ? '&counted=1' : ''}${win && /^[a-z0-9]+$/.test(win) ? `&win=${win}` : ''}`;
+      frame.src = drop ? 'plinko/drop.html' : `plinko/index.html?bonus=1&seed=${bonusSeed(seed)}${test && !counted ? '&test=1' : ''}${counted ? '&counted=1' : ''}${win && /^[a-z0-9]+$/.test(win) ? `&win=${win}` : ''}`;
       root.insertBefore(frame, root.firstChild);
       // the engine's drops for a counted round: asked once Play is pressed, so "Not now" leaves the round's prizes unclaimed
       if (counted) { plan = await prizesFor(roundId); paid = !!(plan && plan.counted); planned = true; tell({ plan, final: true, back: backNow() }); }

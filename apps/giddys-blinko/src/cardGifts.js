@@ -17,6 +17,7 @@
   const WORDS = {
     title: 'A GIFT FOR YOU',
     from: 'From Giddy\u2019s',
+    thanks: 'Thanks for playing at Giddy\u2019s!',   // a gift set with no message (admin/gifts.js sends the same words when asked)
     ok: 'COLLECT', later: 'LATER',
     added: name => ({ title: 'In your collection', body: `${name} is in your Collection now.` }),
     award: a => ({ title: 'On its way', body: `${a.name}${a.edition ? ` No. ${a.edition} of ${a.of}` : ''} is on its way to your award wallet. It shows in your Collection once it arrives.` }),
@@ -43,19 +44,37 @@
       rarity: original ? 'original' : (kind.rarity || gift.rarity || 'rare'), holoY: kind.holoY, peel: !!kind.underImage, under: kind.underImage || null };   // underImage: a peelable sticker (view/cardPeel.js) and what is printed under it
   }
 
-  function create({ request, ui, whenHome, apply, hold }) {   // hold: { pause(), resume() } for the game under the full-screen reveal
+  // A collected award card goes out from the engine's award wallet on its next round (every 30 s), then the test network confirms it.
+  const ARRIVAL_WAITS = [10000, 30000, 60000, 120000];
+
+  function create({ request, ui, whenHome, apply, hold, arrivalWaits = ARRIVAL_WAITS }) {   // hold: { pause(), resume() } for the game under the full-screen reveal
     const asked = new Set();   // gifts already opened since Blinko started: LATER means next start, not the next account refresh
     let chain = Promise.resolve();   // one gift window at a time
 
+    /** Reads the account again until the collected copy shows, then applies it, so the collection (and an open one) counts it without a restart. */
+    function awaitArrival(awardId, waits = arrivalWaits) {
+      if (!awardId || !waits.length) return;
+      const t = setTimeout(async () => {
+        let here = false;
+        try {
+          const r = await request('GET', '/v1/me'), m = (r && r.me) || r;
+          here = !!(m && Array.isArray(m.awardCards) && m.awardCards.some(a => a && a.id === awardId));
+          if (here) apply(m);
+        } catch (e) { /* asked again below */ }
+        if (!here) awaitArrival(awardId, waits.slice(1));
+      }, waits[0]);
+      if (t && typeof t.unref === 'function') t.unref();   // never keeps a test run open
+    }
+
     async function open(gift) {
       const name = String(gift.name || 'A card');
-      const spec = { title: WORDS.title, lead: WORDS.from, imageUrl: pictureOf(gift), alt: `${name} card`, name, body: String(gift.message || ''), ok: WORDS.ok, cancel: WORDS.later };
+      const spec = { title: WORDS.title, lead: WORDS.from, imageUrl: pictureOf(gift), alt: `${name} card`, name, body: String(gift.message || '').trim() || WORDS.thanks, ok: WORDS.ok, cancel: WORDS.later };
       const reveal = GB.GiftReveal && (GB.CONFIG.gifts || {}).reveal === true && typeof document !== 'undefined';
       const plain = () => (typeof ui.gift === 'function' ? ui.gift(spec) : ui.confirm({ title: `${WORDS.title}: ${name.toUpperCase()}`, body: spec.body, ok: spec.ok, cancel: spec.cancel }));
       // The gift always shows (Madden, Dec 29: "always present"): if the reveal can't play here (no page, or it fails to start), the plain window asks instead.
       let yes = null;
       if (reveal) {
-        try { yes = await GB.GiftReveal.show(Object.assign({ face: spec.imageUrl, name, message: spec.body, from: WORDS.from, isNew: gift.isNew !== false, ok: spec.ok, later: spec.cancel, settings: settingsNow(), voice: (GB.CONFIG.gifts || {}).voice || null, logo: (GB.CONFIG.gifts || {}).logo || null, hold }, revealLook(gift))); }
+        try { yes = await GB.GiftReveal.show(Object.assign({ face: spec.imageUrl, name, message: spec.body, from: WORDS.from, isNew: gift.isNew !== false, ok: spec.ok, later: spec.cancel, settings: settingsNow(), voice: (GB.CONFIG.gifts || {}).voice || null, stage: (GB.CONFIG.gifts || {}).stage || null, logo: (GB.CONFIG.gifts || {}).logo || null, hold }, revealLook(gift))); }
         catch (e) { yes = null; }
       }
       if (yes === null) yes = await plain();
@@ -69,6 +88,7 @@
       }
       if (r && r.me) apply(r.me);
       const got = (r && r.collected) || { name };
+      if (got.award) awaitArrival(got.award);
       await ui.show(got.award ? WORDS.award(Object.assign({ name }, got)) : WORDS.added(got.name || name));
       return 'collected';
     }

@@ -5,27 +5,33 @@
  *
  * Every file is asked for at once and run in order (async = false), as the game page's own script tags do. Until 147 each file was asked for
  * only after the one before had run: about 130 round trips one after another, the 8 to 18 seconds of black screen on Android (Tokin, Dec 30).
- * The loading screen in index.html shows from the first paint and fades out when the builder is ready (js/app.js) or a file fails (below).
+ * The loading screen in index.html shows from the first paint; js/loading.js fills its bar as each file here runs (Jan 1) and lifts it when
+ * the builder has drawn its board (js/app.js) or a file fails (below).
  */
 (function () {
   'use strict';
 
   // The builder's own files, in order. review.js and submit.js only use what app.js puts on GBlinko.BuilderApp.
   // The ?v= on the newer files makes a phone fetch them fresh after a change (the page itself has no build number).
-  const OWN = ['js/kit.js?v=147', 'js/rules.js', 'js/app.js?v=147', 'js/review.js?v=1', 'js/submit.js?v=1'];
+  const OWN = ['js/kit.js?v=lq2', 'js/rules.js', 'js/app.js?v=lq2', 'js/review.js?v=1', 'js/submit.js?v=1'];
+
+  const LOADING = globalThis.BlinkoBuilderLoading;   // js/loading.js: the loading screen's bar (absent: the bar just stays still)
+  let ran = 0, total = 0;
 
   function load(src) {
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
       s.src = src; s.async = false;   // downloads alongside the others, runs in the order added
-      s.onload = resolve; s.onerror = () => reject(new Error('could not load ' + src));
+      s.onload = () => { ran++; if (LOADING) LOADING.progress(ran, total); resolve(); };   // onload comes after the file has run
+      s.onerror = () => reject(new Error('could not load ' + src));
       document.body.appendChild(s);
     });
   }
   /** All of them at once, run in list order; settles when the last has run, or on the first that fails. */
-  const loadAll = list => Promise.all(list.map(load));
+  const loadAll = list => { total = list.length; return Promise.all(list.map(load)); };
 
   function fail(err) {
+    if (LOADING) LOADING.fail();
     const wait = document.getElementById('loading');
     if (wait) wait.remove();
     const off = document.getElementById('off');
