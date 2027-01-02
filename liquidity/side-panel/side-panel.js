@@ -9,7 +9,9 @@
    What every panel gets from here:
      - sliding in from its own edge, the shade behind, and the page held still (the site's one page lock, liquidity/core.js)
      - closing by the shade, Escape, a swipe toward its own edge, or LiquiditySidePanel.closeAny() (the app's Back button)
-     - an optional pull tab on the screen edge while closed (tap it, or swipe it toward the middle, to open)
+     - an optional pull tab, the one tab the panel owns, as in Trip Sheet's left drawer (its 638/639): closed, it rests muted on the
+       screen edge; open, it rides on the panel's outer edge at full colour, sliding with it, and while a finger drags the panel it
+       stays on the edge under the finger. A tap opens or closes; a drag on it pulls the panel in or pushes it out, following the finger
      - focus moving into the panel on open and back to what opened it on close
 
    createSidePanel({ side, id, title, icon, lock, pullTab, onToggle }) -> { el, head, body, foot, open(from), close(), isOpen() }
@@ -17,7 +19,8 @@
      id       the panel's id (its title gets id + "-title" for screen readers)
      title    the header's words; icon: an <svg> string shown before them, or ""
      lock     the name it holds the page lock under
-     pullTab  true: the 7 x 150 px tab on the screen edge while closed
+     pullTab  true: the 7 x 150 px tab (on the screen edge while closed, on the panel's edge while open); "open": the tab only
+              shows while the panel is open, so it says the panel can be slid closed (Madden, Jan 2, 2027, for Settings)
      onToggle called with true after it opens and false after it closes */
 
 // ---------- the numbers (same as the game's drawer) ----------
@@ -49,26 +52,21 @@ export function createSidePanel({ side = "left", id = "lq-side-" + side, title =
   const head = el.querySelector(".lq-side-head"), body = el.querySelector(".lq-side-body"), foot = el.querySelector(".lq-side-foot");
 
   let tab = null;
+  const name = (title || "menu").toLowerCase();   // the tab's words: "Open menu", "Close settings"
   if (pullTab) {
     tab = document.createElement("button");
     tab.type = "button";
-    tab.className = `lq-side-tab lq-side-tab--${side}`;
-    tab.setAttribute("aria-label", "Open " + (title || "menu"));
+    tab.className = `lq-side-tab lq-side-tab--${side}` + (pullTab === "open" ? " is-open-only" : "");
     tab.setAttribute("aria-controls", id);
+    tab.setAttribute("aria-expanded", "false");
+    tab.setAttribute("aria-label", "Open " + name);
     document.body.append(tab);
-    tab.addEventListener("click", () => api.open(tab));
-    // A swipe from the edge: a drag on the tab toward the middle of the screen opens the panel too. (On Android, a swipe from the
-    // very edge of the screen can be the phone's own Back gesture, so the tab is the dependable place to start one.)
-    let pull = null;
-    tab.addEventListener("pointerdown", (e) => { pull = { id: e.pointerId, x: e.clientX }; try { tab.setPointerCapture(e.pointerId); } catch {} });
-    tab.addEventListener("pointermove", (e) => {
-      if (!pull || e.pointerId !== pull.id) return;
-      if ((e.clientX - pull.x) * (side === "left" ? 1 : -1) > SPEC.FLICK_PX) { pull = null; api.open(tab); }
-    });
-    const endPull = () => { pull = null; };
-    tab.addEventListener("pointerup", endPull);
-    tab.addEventListener("pointercancel", endPull);
+    tab.addEventListener("click", () => (isOpen ? set(false) : set(true, tab)));
   }
+  // Where the tab rides while the panel is open: the panel's width, toward the middle (side-panel.css, --lq-tab-open)
+  const placeTab = () => tab?.style.setProperty("--lq-tab-open", `${(side === "left" ? 1 : -1) * el.offsetWidth}px`);
+  placeTab();
+  addEventListener("resize", placeTab);
 
   // ---------- opening and closing ----------
   const pageLock = (on) => (window.LiquidityPageLock ? LiquidityPageLock.set(lock, on) : document.body.classList.toggle("is-locked", on));
@@ -80,7 +78,13 @@ export function createSidePanel({ side = "left", id = "lq-side-" + side, title =
     el.style.transform = ""; shade.style.opacity = "";
     el.classList.toggle("open", on);
     shade.classList.toggle("open", on);
-    tab?.classList.toggle("is-hidden", on);
+    if (tab) {
+      placeTab();
+      tab.style.transform = tab.style.transition = "";
+      tab.classList.toggle("is-on", on);
+      tab.setAttribute("aria-expanded", String(on));
+      tab.setAttribute("aria-label", (on ? "Close " : "Open ") + name);
+    }
     pageLock(on);
     if (on) { opener = from || document.activeElement; el.focus({ preventScroll: true }); }
     else if (opener && document.contains(opener)) { opener.focus({ preventScroll: true }); opener = null; }
@@ -97,47 +101,65 @@ export function createSidePanel({ side = "left", id = "lq-side-" + side, title =
   shade.addEventListener("click", () => set(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen) set(false); });
 
-  // ---------- swipe toward its own edge to close ----------
-  // The panel follows the finger; up-and-down moves are left to the body's own scrolling.
+  // ---------- following a finger ----------
+  // One drag for the panel and its tab. Open: a swipe on the panel, or a drag on its tab, toward the panel's own edge pushes it out.
+  // Closed: a drag on the tab toward the middle pulls it in. The panel, the shade and the tab follow the finger (up-and-down moves
+  // on the panel are left to the body's own scrolling). On letting go it finishes the way it was going, past
+  // min(CLOSE_PX, CLOSE_FRACTION of the width) or on a flick, and springs back otherwise.
   const toEdge = side === "left" ? -1 : 1;
-  let drag = null;
-  el.addEventListener("pointerdown", (e) => {
-    if (!isOpen || (e.pointerType === "mouse" && e.button !== 0)) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false, t: e.timeStamp, last: e.clientX, lastT: e.timeStamp, v: 0 };
-  });
-  el.addEventListener("pointermove", (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.on) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < SPEC.START_PX) return;
-      if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }   // a scroll, not a swipe
-      drag.on = true;
-      try { el.setPointerCapture(e.pointerId); } catch {}
-      el.style.transition = "none"; shade.style.transition = "none";
-    }
-    const dt = e.timeStamp - drag.lastT;
-    if (dt > 0) drag.v = (e.clientX - drag.last) / dt;
-    drag.last = e.clientX; drag.lastT = e.timeStamp;
-    drag.dx = toEdge * Math.max(0, dx * toEdge);   // only toward its own edge
-    const w = el.offsetWidth || 1;
-    el.style.transform = `translateX(${drag.dx}px)`;
-    shade.style.opacity = String(1 - Math.abs(drag.dx) / w);
-  });
-  let eatClick = 0;
-  const letGo = (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const d = drag; drag = null;
-    if (!d.on) return;
-    eatClick = Date.now();   // a swipe is never a tap on a link
-    el.style.transition = ""; shade.style.transition = "";
-    const w = el.offsetWidth || 1, far = Math.abs(d.dx);
-    const flick = far > SPEC.FLICK_PX && d.v * toEdge > SPEC.FLICK_PX_PER_MS && e.timeStamp - d.lastT < 120;
-    if (far > Math.min(SPEC.CLOSE_PX, w * SPEC.CLOSE_FRACTION) || flick) set(false);
-    else { el.style.transform = ""; shade.style.opacity = ""; }   // springs back
+  const parts = () => [el, shade, tab].filter(Boolean);
+  let drag = null, eatClick = 0;
+  // d: how far the panel is from open, toward its edge, in px (0: open, its width: closed)
+  const paint = (d, w) => {
+    el.style.transform = `translateX(${toEdge * d}px)`;
+    shade.style.opacity = String(1 - d / w);
+    if (tab) tab.style.transform = `translateX(${-toEdge * (w - d)}px)`;
   };
-  el.addEventListener("pointerup", letGo);
-  el.addEventListener("pointercancel", letGo);
-  el.addEventListener("click", (e) => { if (eatClick && Date.now() - eatClick < 600) { e.preventDefault(); e.stopPropagation(); } eatClick = 0; }, true);
+  function follow(handle) {
+    handle.addEventListener("pointerdown", (e) => {
+      if ((e.pointerType === "mouse" && e.button !== 0) || (handle === el && !isOpen)) return;
+      drag = { handle, id: e.pointerId, x: e.clientX, y: e.clientY, from: 0, d: 0, w: 1, on: false, last: e.clientX, lastT: e.timeStamp, v: 0 };
+    });
+    handle.addEventListener("pointermove", (e) => {
+      if (!drag || drag.handle !== handle || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.on) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < SPEC.START_PX) return;
+        if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }   // a scroll, not a swipe
+        drag.on = true;
+        drag.w = el.offsetWidth || 1;
+        drag.from = isOpen ? 0 : drag.w;
+        try { handle.setPointerCapture(e.pointerId); } catch {}
+        parts().forEach((n) => (n.style.transition = "none"));
+        if (!isOpen) { el.style.visibility = shade.style.visibility = "visible"; tab?.classList.add("is-on"); }
+      }
+      const dt = e.timeStamp - drag.lastT;
+      if (dt > 0) drag.v = (e.clientX - drag.last) / dt;
+      drag.last = e.clientX; drag.lastT = e.timeStamp;
+      drag.d = Math.min(drag.w, Math.max(0, drag.from + dx * toEdge));
+      paint(drag.d, drag.w);
+    });
+    const letGo = (e) => {
+      if (!drag || drag.handle !== handle || e.pointerId !== drag.id) return;
+      const g = drag; drag = null;
+      if (!g.on) return;
+      eatClick = Date.now();   // a drag is never a tap
+      const far = Math.min(SPEC.CLOSE_PX, g.w * SPEC.CLOSE_FRACTION), moved = Math.abs(g.d - g.from);
+      const flick = moved > SPEC.FLICK_PX && e.timeStamp - g.lastT < 120 && Math.abs(g.v) > SPEC.FLICK_PX_PER_MS;
+      const toward = g.v * toEdge > 0;   // the flick's way: toward the panel's edge (closing) or the middle (opening)
+      const open = g.from === 0 ? !(moved > far || (flick && toward)) : moved > far || (flick && !toward);
+      // Back to the styles' own slide from where the finger left it; set() does nothing when it stays as it was, so spring back here
+      parts().forEach((n) => { n.style.transition = ""; n.style.transform = ""; n.style.visibility = ""; });
+      shade.style.opacity = "";
+      if (open !== isOpen) set(open, open ? tab : undefined);
+      else tab?.classList.toggle("is-on", isOpen);
+    };
+    handle.addEventListener("pointerup", letGo);
+    handle.addEventListener("pointercancel", letGo);
+    handle.addEventListener("click", (e) => { if (eatClick && Date.now() - eatClick < 600) { e.preventDefault(); e.stopImmediatePropagation(); } eatClick = 0; }, true);
+  }
+  follow(el);
+  if (tab) follow(tab);
 
   return api;
 }

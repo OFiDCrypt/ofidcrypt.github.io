@@ -20,14 +20,22 @@
 .lq-side-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 6px 16px 16px; }
 .lq-side-foot { flex: none; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 12px; }
 .lq-side-foot:empty { display: none; }
-/* Pull tab on the screen edge while the panel is closed (7 x 150 px, 45 % until touched) */
-.lq-side-tab { position: fixed; top: 50%; z-index: 19; width: 7px; height: 150px; margin-top: -75px; padding: 0; border: 0; background: var(--brand); opacity: .45; cursor: pointer; transition: opacity .3s ease; }
+/* The panel's one tab (7 x 150 px), as in Trip Sheet's left drawer: closed, it rests on the screen edge at 45 %; open (.is-on), it rides
+   on the panel's outer edge at full colour, sliding by the same class change as the panel with the panel's own timing (--lq-tab-open is
+   the panel's width, set by side-panel.js). A finger drag sets an inline transform that keeps it on the panel's edge. .is-open-only:
+   no tab while closed, one that slides out with the panel (the Settings panel). */
+.lq-side-tab {
+  position: fixed; top: 50%; z-index: 19; width: 7px; height: 150px; margin-top: -75px; padding: 0; border: 0; background: var(--brand); opacity: .45; cursor: pointer;
+  touch-action: none; -webkit-tap-highlight-color: transparent;
+  transition: transform .4s cubic-bezier(.2, .8, .2, 1), opacity .3s ease, z-index 0s linear .4s;
+}
 .lq-side-tab::after { content: ""; position: absolute; inset: -20px -23px; }   /* a finger-sized place to tap */
 .lq-side-tab--left { left: 0; border-radius: 0 6px 6px 0; }
 .lq-side-tab--right { right: 0; border-radius: 6px 0 0 6px; }
 .lq-side-tab:hover, .lq-side-tab:focus-visible { opacity: 1; }
-.lq-side-tab.is-hidden { opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .lq-side, .lq-side.open, .lq-side-shade, .lq-side-shade.open { transition: none; } }
+.lq-side-tab.is-on { z-index: 42; opacity: 1; transform: translateX(var(--lq-tab-open, 0px)); transition: transform .4s cubic-bezier(.2, .8, .2, 1), opacity .3s ease, z-index 0s; }
+.lq-side-tab.is-open-only:not(.is-on) { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .lq-side, .lq-side.open, .lq-side-shade, .lq-side-shade.open, .lq-side-tab, .lq-side-tab.is-on { transition: none; } }
 
 /* ---------- the Giddy's panel's insides (giddys-panel.js) ---------- */
 .gp-label { margin: 18px 0 8px; color: var(--ink-muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
