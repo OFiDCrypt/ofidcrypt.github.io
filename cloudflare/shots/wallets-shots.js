@@ -66,6 +66,7 @@ function pretendWallet() {
       'standard:connect': { version: '1.0.0', connect: async () => ({ accounts: [{ address: 'DjEw4Rk2Vf8mXq9TbN3pL7sYc6ZaH5uG1eJrW2oQk9Ty' }] }) },
       'standard:events': { version: '1.0.0', on: () => () => {} },
       'solana:signMessage': { version: '1.0.0', signMessage: async () => [{ signature: new Uint8Array(64) }] },
+      'solana:signAndSendTransaction': { version: '1.0.0', supportedTransactionVersions: ['legacy', 0], signAndSendTransaction: async () => [] },
     },
   };
   const register = ({ register: r }) => r(wallet);
