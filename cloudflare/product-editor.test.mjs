@@ -86,10 +86,12 @@ test('the editor on the Liquidity template: tickets, gold order box, grip, Publi
   assert.match(frame, /class: 'tabs tabs-labelled'/);
   for (const side of ["side: 'left'", "side: 'right'"]) assert.ok(frame.includes(side), side);
   assert.match(read('liquidity/tabs.css'), /\.tabs a, \.tabs button \{/, 'a tab can be a button that opens a panel');
-  // the perforation is one shared piece (core.css), not a copy of Trip Sheet's
-  assert.match(core, /^\.perf \{/m);
-  assert.match(core, /^\.perf-left \{/m);
-  assert.match(editor, /'ticket-stub perf-left'/);
+  // the order box sits in the ticket's corner; the dotted line is gone (Jan 2)
+  assert.match(editor, /h\('div', \{ class: 'ticket-stub' \}/);
+  assert.doesNotMatch(core + store + editor, /perf-left/);
+  // the live badge is a thin gold frame everywhere on the website (Jan 2), no teal plate left
+  assert.match(core, /^\.badge-live \{ --plate-ink: var\(--gold-soft\); border: 1px solid var\(--gold-soft\);/m);
+  assert.doesNotMatch(core, /#7ee6d6|badge-ring/);
   // the gold: one set of values in core.css, worn by the Coming soon badge and the order box
   assert.match(core, /\.badge-soon \{ --plate-ink: var\(--gold-ink\); --plate-edge: var\(--gold-edge\); --plate: var\(--gold\); \}/);
   assert.match(store, /\.qty-plate \{/);

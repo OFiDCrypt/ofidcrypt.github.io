@@ -19,9 +19,11 @@ html.signup-wait main, html.signup-wait .footer { visibility: hidden; }
 .setup-pay .trow img.fit { object-fit: contain; border-radius: 9px; }   /* wallet and partner logos whole, not cut round */
 .trow .wslots { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .trow .wslot { justify-self: stretch; justify-content: center; min-height: 28px; }
-/* Only the left side leans, as the list around them does (Tokin, Jan 2: "matches the lines of the container"): a badge's plate is
-   cut 4 px in at the top left (28 px tall at lean.css's 8deg); a + is lean.css's .lean-left shape with dashed lines */
-.wslot[data-from] { cursor: grab; touch-action: none; user-select: none; clip-path: polygon(4px 0, 100% 0, 100% 100%, 0 100%); }
+/* The slots lean like the list around them (Tokin, Jan 2: "it all has to be slanted except for the very last right edge"): both
+   sides lean at lean.css's 8deg, 4 px over a 28 px slot, and the row's last slot (.wslot-end) keeps its right edge upright, as the
+   list's right side is. A badge's plate is cut to that shape; a + is lean.css's .lean (.lean-left on the last) with dashed lines. */
+.wslot[data-from] { cursor: grab; touch-action: none; user-select: none; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+.wslot-end[data-from] { clip-path: polygon(4px 0, 100% 0, 100% 100%, 0 100%); }
 .wslot-empty { --lean-radius: 6px; border: 0; background: none; color: var(--ink-muted); font: 700 16px/1 var(--font); cursor: pointer; }
 .wslot-empty::before, .wslot-empty::after { border-style: dashed; border-width: 1px; }
 .wslot-empty::after { border-left: 0; }   /* the two pieces join with no line between them */

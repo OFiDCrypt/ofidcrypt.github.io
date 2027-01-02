@@ -176,11 +176,15 @@
   ];
   var linking = false;
   function fromWallets(r) { wallets = r; }
-  /** A role's slot on one wallet: its badge when this wallet holds it, else a dotted + that moves it here */
-  function slot(w, role) {
+  /**
+   * A role's slot on one wallet: its badge when this wallet holds it, else a dotted + that moves it here. Every slot leans on
+   * both sides like the list's left edge; the row's last slot keeps its right edge upright, as the list does (Tokin, Jan 2).
+   */
+  function slot(w, role, last) {
+    var end = last ? ' wslot-end' : '';
     if (w.roles.indexOf(role.id) >= 0)
-      return '<span class="badge badge-live wslot" data-role="' + role.id + '" data-from="' + esc(w.address) + '">' + role.name + '</span>';
-    return '<button class="badge wslot wslot-empty lean lean-left" type="button" data-role="' + role.id + '" data-to="' + esc(w.address) + '"' +
+      return '<span class="badge badge-live wslot' + end + '" data-role="' + role.id + '" data-from="' + esc(w.address) + '">' + role.name + '</span>';
+    return '<button class="badge wslot wslot-empty lean' + (last ? ' lean-left' : '') + end + '" type="button" data-role="' + role.id + '" data-to="' + esc(w.address) + '"' +
       ' aria-label="Make this the ' + role.name + ' wallet">+</button>';
   }
   /** The wallet app's own logo (a data: picture, as Wallet Standard gives it), or Solana's for one that gives none */
@@ -193,7 +197,7 @@
       return '<div class="trow"><img class="fit" src="/stores/giddys/media/sol.webp" alt=""><div><h4>' + esc(W ? W.short(w.address) : w.address) + '</h4>' +
         '<div class="sub">Linked ' + esc(new Date(w.linkedAt).toLocaleDateString('en-CA', when)) + '</div></div>' +
         '<button class="linkbtn" type="button" data-unlink="' + esc(w.address) + '">Remove</button>' +
-        '<div class="wslots">' + ROLES.map(function (role) { return slot(w, role); }).join('') + '</div></div>';
+        '<div class="wslots">' + ROLES.map(function (role, i) { return slot(w, role, i === ROLES.length - 1); }).join('') + '</div></div>';
     }).join('') + '</div>' +
       (list.length > 1 ? '<p class="note">Tap + or drag a badge to move it.</p>' : '') +
       '<p class="note">' + ROLES.map(function (x) { return '<b>' + x.name + ':</b> ' + x.small + '.'; }).join(' ') + '</p>';
