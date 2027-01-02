@@ -52,7 +52,8 @@ test('the blog editor keeps its own dock, so it has no lower nav', () => {
   assert.match(nav, /dataset\.adminTabs === 'off'/);
 });
 
-test('the nav changes nothing about sign-in: it only links to the Access sign-out', () => {
-  assert.doesNotMatch(nav, /fetch\(|XMLHttpRequest|localStorage|innerHTML\s*=/);
+test('the nav changes nothing about sign-in: it only links to the Access sign-out, and only reads /admin/api/me', () => {
+  assert.deepEqual([...nav.matchAll(/fetch\(([^,]+),/g)].map((m) => m[1]), ["'/admin/api/me'"]);
+  assert.doesNotMatch(nav, /method:|XMLHttpRequest|localStorage|innerHTML\s*=/);
   assert.match(nav, /const SIGN_OUT = '\/cdn-cgi\/access\/logout'/);
 });
