@@ -46,7 +46,16 @@
         tips.forEach(t => g.fillTriangle(...t));
         g.fillRoundedRect(5, 5, 22, 22, 5);
         g.fillStyle(m.body);
-        tips.forEach(t => g.fillTriangle(t[0] + (16 - t[0]) * 0.12, t[1] + (16 - t[1]) * 0.12, t[2] + (16 - t[2]) * 0.05, t[3] + (16 - t[3]) * 0.05, t[4] + (16 - t[4]) * 0.05, t[5] + (16 - t[5]) * 0.05));
+        tips.forEach(t =>
+          g.fillTriangle(
+            t[0] + (16 - t[0]) * 0.12,
+            t[1] + (16 - t[1]) * 0.12,
+            t[2] + (16 - t[2]) * 0.05,
+            t[3] + (16 - t[3]) * 0.05,
+            t[4] + (16 - t[4]) * 0.05,
+            t[5] + (16 - t[5]) * 0.05
+          )
+        );
         g.fillStyle(m.shade).fillRoundedRect(7, 7, 18, 18, 4);
         g.fillStyle(m.light).fillRoundedRect(8, 8, 16, 7, 3);
         g.fillStyle(m.danger).fillCircle(16, 17, 4.5);

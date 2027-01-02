@@ -95,7 +95,7 @@ test('Giddy Drop: a timing game, the same tap at the same moment always gives th
   const js = read('plinko/js/drop.js'), shown = [...js.matchAll(/(?:fillText\(|textContent = )([^;]+)/g)].map(m => m[1]).join(' ');
   assert.doesNotMatch(html + shown, /\b(prize|odds|win a|coins?|points|cards?)\b/i, 'no prizes, odds, coins, points or cards on the page');
   assert.match(shown, /nothing is won or lost/);
-  assert.match(read('src/plinkoBonus.js'), /frame\.src = drop \? 'plinko\/drop\.html'/);
+  assert.match(read('src/plinkoBonus.js'), /frame\.src = drop\s*\?\s*'plinko\/drop\.html'/);
 });
 
 test('DELETE SOME DATA: the choices, the email one only with an email sign-in, and one part sent at a time', async () => {

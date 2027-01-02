@@ -120,10 +120,17 @@
         this.tray = tray;
       }
       thumbs.forEach((t, i) => {
-        const x = ts ? left + G.pad + G.slotW / 2 + i * (G.slotW + G.gap) : left + THUMB_W / 2 + i * (THUMB_W + 12), cy = ts ? y + 2 + G.pad + G.slotH / 2 : y + THUMB_H / 2 + 2;
-        const held = !!t.held && !!t.backKey;   // a card kept face down until the reveal (suspense mode): its back and a gold-and-pearl edge, like its chip by the timer
-        const image = this.add(scene.add.image(x, cy, held ? t.backKey : t.key).setDisplaySize(THUMB_W, THUMB_H).setDepth(5));
-        this.cardParts.push(image); this.thumbParts.push(image);
+        const x = ts ? left + G.pad + G.slotW / 2 + i * (G.slotW + G.gap) : left + THUMB_W / 2 + i * (THUMB_W + 12),
+          cy = ts ? y + 2 + G.pad + G.slotH / 2 : y + THUMB_H / 2 + 2;
+        const held = !!t.held && !!t.backKey; // a card kept face down until the reveal (suspense mode): its back and a gold-and-pearl edge, like its chip by the timer
+        const image = this.add(
+          scene.add
+            .image(x, cy, held ? t.backKey : t.key)
+            .setDisplaySize(THUMB_W, THUMB_H)
+            .setDepth(5)
+        );
+        this.cardParts.push(image);
+        this.thumbParts.push(image);
         // Suspense: a face-down card has no frame. Once the cards have been revealed they are slammed back into their cut-outs, one after another, and each
         // gets the frame of its rarity (CONFIG.card.frame) as it lands.
         let edge = null;
@@ -131,11 +138,23 @@
         if (fr) {
           edge = this.add(scene.add.graphics().setDepth(5.1));
           edge.lineStyle(fr.lw, fr.color, 1).strokeRoundedRect(x - THUMB_W / 2 - 1, cy - THUMB_H / 2 - 1, THUMB_W + 2, THUMB_H + 2, 4);
-          this.cardParts.push(edge); this.thumbParts.push(edge);
+          this.cardParts.push(edge);
+          this.thumbParts.push(edge);
         }
         const rec = { image, edge, held, kind: t.kind, x, y: cy, w: THUMB_W, h: THUMB_H, key: t.key, backKey: t.backKey, count: null };
         this.thumbs.push(rec);
-        if (t.count > 1) { const n = this.label(x + THUMB_W / 2, cy + THUMB_H / 2, `x${t.count}`, { fontSize: '12px', fontStyle: 'bold', color: '#ffe9a8' }, 0.5); this.cardParts.push(n); this.thumbParts.push(n); rec.count = n; }   // the x2 count sits on the card's bottom-right corner
+        if (t.count > 1) {
+          const n = this.label(
+            x + THUMB_W / 2,
+            cy + THUMB_H / 2,
+            `x${t.count}`,
+            { fontSize: '12px', fontStyle: 'bold', color: '#ffe9a8' },
+            0.5
+          );
+          this.cardParts.push(n);
+          this.thumbParts.push(n);
+          rec.count = n;
+        } // the x2 count sits on the card's bottom-right corner
       });
       return y;
     }

@@ -12,7 +12,8 @@
   let settings = D.load(list);
 
   function renderSwitches() {
-    const sw = (on, label, where) => `<div class="ca-row"><span>${label}</span><span class="${on ? 'ca-on' : 'ca-off'}">${on ? 'On' : 'Off'}</span><span class="ca-muted ca-small" style="margin:0">${where}</span></div>`;
+    const sw = (on, label, where) =>
+      `<div class="ca-row"><span>${label}</span><span class="${on ? 'ca-on' : 'ca-off'}">${on ? 'On' : 'Off'}</span><span class="ca-muted ca-small" style="margin:0">${where}</span></div>`;
     $('switches').innerHTML = '<h2>In the game\u2019s card book</h2>'
       + sw(!!(c.emotes && c.emotes.enabled), `Bouncy emote cards (${list.emotes.length})`, 'CONFIG.card.emotes.enabled')
       + sw(!!(c.boosts && c.boosts.enabled), `Boost cards (${list.boosts.length})`, 'CONFIG.card.boosts.enabled')
@@ -27,7 +28,7 @@
         <div class="ca-row">${D.SOURCES.map(x => `<label class="ca-check"><input type="checkbox" data-s="${s}" data-src="${x.id}" ${st.sources[x.id] ? 'checked' : ''}> ${esc(x.label)}</label>`).join('')}</div>
         <div class="ca-grid">${D.RARITIES.map(r => {
           const n = list.emotes.filter(k => k.series === s && k.rarity === r).length;
-          return `<span style="color:${colors[r] || '#fff'}">${cap(r)} <span class="ca-muted">(${n} cards)</span></span><input type="number" min="0" max="1000" step="0.1" value="${+st.shares[r]}" data-s="${s}" data-r="${r}" aria-label="Share for ${r}"><span class="ca-pct">${(Math.max(0, +st.shares[r] || 0) / sum * 100).toFixed(1)}%</span>`;
+          return `<span style="color:${colors[r] || '#fff'}">${cap(r)} <span class="ca-muted">(${n} cards)</span></span><input type="number" min="0" max="1000" step="0.1" value="${+st.shares[r]}" data-s="${s}" data-r="${r}" aria-label="Share for ${r}"><span class="ca-pct">${((Math.max(0, +st.shares[r] || 0) / sum) * 100).toFixed(1)}%</span>`;
         }).join('')}</div>`;
     }).join('');
   }
@@ -68,11 +69,24 @@
     for (let i = 0; i < n; i++) { const k = D.pick(settings, list, src, r()); if (!k) break; got[k.id] = (got[k.id] || 0) + 1; byR[k.rarity] = (byR[k.rarity] || 0) + 1; }
     if (!Object.keys(got).length) { $('out').innerHTML = '<p class="ca-muted">Nothing can come from this source with these settings.</p>'; return; }
     const max = Math.max(...Object.values(byR));
-    const rows = D.RARITIES.concat('boost').filter(x => byR[x]).map(x => `<div class="ca-bar"><span>${cap(x)}</span><span class="ca-fill" style="width:${byR[x] / max * 100}%;background:${colors[x] || '#ff9a3c'}"></span><span>${(byR[x] / n * 100).toFixed(1)}%</span></div>`).join('');
+    const rows = D.RARITIES.concat('boost')
+      .filter(x => byR[x])
+      .map(
+        x =>
+          `<div class="ca-bar"><span>${cap(x)}</span><span class="ca-fill" style="width:${(byR[x] / max) * 100}%;background:${colors[x] || '#ff9a3c'}"></span><span>${((byR[x] / n) * 100).toFixed(1)}%</span></div>`
+      )
+      .join('');
     const all_ = list.emotes.concat(list.boosts), top = Object.entries(got).sort((a, b) => b[1] - a[1]).slice(0, 12);
     const distinct = Object.keys(got).filter(id => id.startsWith('emote-')).length;
-    $('out').innerHTML = `<div class="ca-bars">${rows}</div><p class="ca-muted ca-small">${distinct} of ${list.emotes.length} emote cards came up at least once. Most pulled:</p>`
-      + `<div class="ca-cards">${top.map(([id, k]) => { const card = all_.find(x => x.id === id); const src_ = (GB.sharedImages || {})[card.slot]; return `<figure><img alt="${esc(card.name)}" data-src="${esc(src_ ? '../' + src_.replace(/^assets\/cards\//, 'assets/cards/small/') : '')}"><figcaption>${esc(card.num ? '#' + String(card.num).padStart(4, '0') : card.name)} \u00b7 ${k}</figcaption></figure>`; }).join('')}</div>`;
+    $('out').innerHTML =
+      `<div class="ca-bars">${rows}</div><p class="ca-muted ca-small">${distinct} of ${list.emotes.length} emote cards came up at least once. Most pulled:</p>` +
+      `<div class="ca-cards">${top
+        .map(([id, k]) => {
+          const card = all_.find(x => x.id === id);
+          const src_ = (GB.sharedImages || {})[card.slot];
+          return `<figure><img alt="${esc(card.name)}" data-src="${esc(src_ ? '../' + src_.replace(/^assets\/cards\//, 'assets/cards/small/') : '')}"><figcaption>${esc(card.num ? '#' + String(card.num).padStart(4, '0') : card.name)} \u00b7 ${k}</figcaption></figure>`;
+        })
+        .join('')}</div>`;
     $('out').querySelectorAll('img[data-src]').forEach(img => { img.onload = () => img.classList.add('ca-in'); img.src = img.dataset.src; });   // fade in, never pop in
   });
 

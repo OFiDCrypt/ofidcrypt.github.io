@@ -170,7 +170,9 @@
       frame.className = 'gb-pkb-frame'; frame.title = name;
       frame.addEventListener('load', () => frame.classList.add('gb-in'));   // fades in, never pops in
       const win = test && !counted && new URLSearchParams((globalThis.location || {}).search || '').get('win');   // 145: ?plinko=1&win=card shows a winning round (never a counted one)
-      frame.src = drop ? 'plinko/drop.html' : `plinko/index.html?bonus=1&seed=${bonusSeed(seed)}${test && !counted ? '&test=1' : ''}${counted ? '&counted=1' : ''}${win && /^[a-z0-9]+$/.test(win) ? `&win=${win}` : ''}`;
+      frame.src = drop
+        ? 'plinko/drop.html'
+        : `plinko/index.html?bonus=1&seed=${bonusSeed(seed)}${test && !counted ? '&test=1' : ''}${counted ? '&counted=1' : ''}${win && /^[a-z0-9]+$/.test(win) ? `&win=${win}` : ''}`;
       root.insertBefore(frame, root.firstChild);
       // the engine's drops for a counted round: asked once Play is pressed, so "Not now" leaves the round's prizes unclaimed
       if (counted) { plan = await prizesFor(roundId); paid = !!(plan && plan.counted); planned = true; tell({ plan, final: true, back: backNow() }); }

@@ -42,7 +42,11 @@
       const top = this.dy = GB.View.top();
       const label = this.label();
       const measure = (t, s) => { t.setText(s); return t.width; };
-      const widest = { balls: measure(this.text, `${label} 88/`) + measure(this.ballsTarget, '88'), lost: measure(this.lostText, 'Lost 88/') + measure(this.lostTarget, '88'), timer: measure(this.timer, '88.8s') };
+      const widest = {
+        balls: measure(this.text, `${label} 88/`) + measure(this.ballsTarget, '88'),
+        lost: measure(this.lostText, 'Lost 88/') + measure(this.lostTarget, '88'),
+        timer: measure(this.timer, '88.8s'),
+      };
       this.last = null;   // the next update() draws the real text again
       const gap = Math.max(6, (width - margin * 2 - widest.balls - widest.lost - widest.timer) / 2);
       const ballsX = margin, lostX = ballsX + widest.balls + gap;

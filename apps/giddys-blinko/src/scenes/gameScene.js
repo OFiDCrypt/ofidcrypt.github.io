@@ -60,7 +60,15 @@
       this.bridge.onThemeApplied = id => GB.CardBack.change(this, id);
       this.bridge.onMenuLookChanged = () => { if (this.drawers) this.drawers.recolour(); };   // Blinko Legacy on or off: the drawers repaint
       // Appearance AUTO: the phone switching between light and dark repaints the drawers too
-      try { const mq = globalThis.matchMedia && globalThis.matchMedia('(prefers-color-scheme: dark)'); if (mq) (mq.addEventListener ? mq.addEventListener('change', () => this.followAppearance(true)) : mq.addListener(() => this.followAppearance(true))); } catch (e) { /* no media queries: the choice still applies */ }
+      try {
+        const mq = globalThis.matchMedia && globalThis.matchMedia('(prefers-color-scheme: dark)');
+        if (mq)
+          mq.addEventListener
+            ? mq.addEventListener('change', () => this.followAppearance(true))
+            : mq.addListener(() => this.followAppearance(true));
+      } catch (e) {
+        /* no media queries: the choice still applies */
+      }
       this.followScreenShape();
       this.buildArt();
       this.buildSound();
@@ -172,7 +180,17 @@
       this.settings = this.bridge.getSettings();
       GB.Motion.apply(this, this.settings);
       if (GB.LiteMode) { GB.LiteMode.apply(this); this.onLiteSuggest = () => this.suggestLite(); }   // Lite mode (a plug-in): frame rate now, one suggestion if the phone struggles
-      this.settingsScreen = new GB.SettingsScreen(this, { settings: this.settings, save: s => { this.bridge.setSettings(s); GB.Motion.apply(this, s); if (GB.LiteMode) GB.LiteMode.apply(this); this.applySky(s.skyZone); this.followAppearance(); }, ...back });
+      this.settingsScreen = new GB.SettingsScreen(this, {
+        settings: this.settings,
+        save: s => {
+          this.bridge.setSettings(s);
+          GB.Motion.apply(this, s);
+          if (GB.LiteMode) GB.LiteMode.apply(this);
+          this.applySky(s.skyZone);
+          this.followAppearance();
+        },
+        ...back,
+      });
       GB.View.sky = this.settings.skyZone > 0 ? this.settings.skyZone : 0;
       this.notice = new GB.NoticeScreen(this, back);
       this.account = new GB.AccountScreen(this, back);   // the profile button: who is playing, their record, cards and characters
@@ -360,9 +378,29 @@
       if (name === 'help') this.helpScreen.open(this.theme, opts);
       else if (name === 'themes') this.themeStore.open(this.theme, opts);
       else if (name === 'profile') this.account.show(this.theme, opts);
-      else if (name === 'chat' && this.chatPanel()) this.chat.open(this.theme, opts);   // Ask Giddy, in this same drawer
-      else if (name === 'leaderboard' && (!GB.CONFIG.player.comingSoon || this.bridge.hasLeaderboard)) this.leaderboard.show(this.theme, opts);
-      else this.notice.show(this.theme, { title: name === 'leaderboard' ? 'Leaderboards' : 'Accounts', icon: name === 'leaderboard' ? 'ui/icon-trophy' : '', message: GB.CONFIG.player.message, headline: 'Coming soon', ...(name === 'leaderboard' ? { level: 1, lead: 'Points that carry over', entries: [{ icon: 'friends', lead: 'Challenge friends', body: 'Send a friend your best round and see who beats it.' }], stats: this.lifetimeStats() } : {}) }, opts);
+      else if (name === 'chat' && this.chatPanel())
+        this.chat.open(this.theme, opts); // Ask Giddy, in this same drawer
+      else if (name === 'leaderboard' && (!GB.CONFIG.player.comingSoon || this.bridge.hasLeaderboard))
+        this.leaderboard.show(this.theme, opts);
+      else
+        this.notice.show(
+          this.theme,
+          {
+            title: name === 'leaderboard' ? 'Leaderboards' : 'Accounts',
+            icon: name === 'leaderboard' ? 'ui/icon-trophy' : '',
+            message: GB.CONFIG.player.message,
+            headline: 'Coming soon',
+            ...(name === 'leaderboard'
+              ? {
+                  level: 1,
+                  lead: 'Points that carry over',
+                  entries: [{ icon: 'friends', lead: 'Challenge friends', body: 'Send a friend your best round and see who beats it.' }],
+                  stats: this.lifetimeStats(),
+                }
+              : {}),
+          },
+          opts
+        );
     }
 
     /** The lifetime record for the Leaderboards notice: balls caught, coins collected (every kind) and cards collected, as ready-to-show numbers. */
@@ -513,7 +551,14 @@
       this.cardChips.setVisible(true);   // the foam tray the caught cards drop into
       this.startedAt = this.time.now;
       this.state = STATE.PLAY;
-      this.bridge.emit('round_started', 0, { seed, levelId: this.level.id, levelVersion: this.level.version, themeId: this.theme.id, ballName: this.theme.ballName || 'ball', practice: !!this.bridge.practice });
+      this.bridge.emit('round_started', 0, {
+        seed,
+        levelId: this.level.id,
+        levelVersion: this.level.version,
+        themeId: this.theme.id,
+        ballName: this.theme.ballName || 'ball',
+        practice: !!this.bridge.practice,
+      });
     }
 
     finishRound() {
@@ -590,7 +635,17 @@
         Object.keys(w.ballsByMultiplier).map(Number).filter(m => m > 1).sort((a, b) => a - b).forEach(m => {
           const n = w.ballsByMultiplier[m];
           // Colours mirror the game: the multiple in cyan like "2x POINTS" and a little bigger with each step (2x 17, 3x 19, 4x 21, 5x 23), the words and points in the streak's yellow, the quantity plain white, straight after the words with a normal space like the rows above.
-          rows.push({ parts: [{ text: `${m}x`, color: cfg.hud.streakBonus.color, bold: true, size: 17 + 2 * (m - 2) }, { text: 'streak balls', color: '#ffe36a' }, { text: `× ${n}`, color: '#ffffff' }], label: `${m}x streak balls × ${n}`, value: n * bp * m, color: '#ffe36a', icon: GB.texKey(this.theme, 'ball') });
+          rows.push({
+            parts: [
+              { text: `${m}x`, color: cfg.hud.streakBonus.color, bold: true, size: 17 + 2 * (m - 2) },
+              { text: 'streak balls', color: '#ffe36a' },
+              { text: `× ${n}`, color: '#ffffff' },
+            ],
+            label: `${m}x streak balls × ${n}`,
+            value: n * bp * m,
+            color: '#ffe36a',
+            icon: GB.texKey(this.theme, 'ball'),
+          });
         });
         sections.push({ heading: 'STREAK', headingValue: `Best: ${w.bestStreak} in a row`, rows });
       }
@@ -598,7 +653,18 @@
       this.cardGain = got.length ? { count: got.length, isNew: GB.CardShowcase.entries(got, this.ownedAtStart || {}).some(e => e.isNew) } : null;   // the badge the home screen shows on CARDS
       if (got.length) {   // shown as small cards; the showcase grows them (see view/cardShowcase.js)
         const entries = GB.CardShowcase.entries(got);
-        sections.push({ heading: 'CARDS', headingValue: `+${w.cardPoints()}`, thumbs: entries.map(e => ({ key: GB.texKey(this.theme, e.kind.slot), backKey: GB.cardBackKey(this, e.kind), held: GB.cardHeld(e.kind), rarity: e.kind.rarity, kind: e.kind.id, count: e.count })) });
+        sections.push({
+          heading: 'CARDS',
+          headingValue: `+${w.cardPoints()}`,
+          thumbs: entries.map(e => ({
+            key: GB.texKey(this.theme, e.kind.slot),
+            backKey: GB.cardBackKey(this, e.kind),
+            held: GB.cardHeld(e.kind),
+            rarity: e.kind.rarity,
+            kind: e.kind.id,
+            count: e.count,
+          })),
+        });
       }
       if (w.timeBonus() > 0) sections.push({ heading: 'BONUS', rows: [{ label: 'Time bonus', value: w.timeBonus() }] });
       return { title: won ? 'You win!' : 'Game over', subtitle, records, sections, total: w.points(), prompt: 'Tap to continue' };
@@ -651,7 +717,18 @@
       const slamIn = !showcase && GB.cardSuspense() && GB.Motion.on(this) && text.sections.some(s => s.thumbs);   // the second results: the empty tray slams down from the top, then the cards turn over in it
       this.banner.show(text, { dim: fancy, fade: fancy, holdCards: dock || slamIn });
       if (slamIn) this.banner.slamCardsIn();
-      if (dock) this.cardChips.dockInto(this.banner.tray ? { x: this.banner.tray.x, y: this.banner.tray.y, s: GB.Banner.BOARD_SCALE, slotOf: id => this.banner.thumbs.findIndex(t => t.kind === id) } : null, () => this.banner.revealCards(200));
+      if (dock)
+        this.cardChips.dockInto(
+          this.banner.tray
+            ? {
+                x: this.banner.tray.x,
+                y: this.banner.tray.y,
+                s: GB.Banner.BOARD_SCALE,
+                slotOf: id => this.banner.thumbs.findIndex(t => t.kind === id),
+              }
+            : null,
+          () => this.banner.revealCards(200)
+        );
       else if (showcase) this.cardChips.dockInto(null);
       this.autoMenuAt = this.time.now + GB.CONFIG.gameOver.autoMenuSeconds * 1000;
       this.banner.setCountdown(GB.CONFIG.gameOver.autoMenuSeconds);

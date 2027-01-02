@@ -51,12 +51,22 @@
     }
 
     build(theme) {
-      const cw = this.cw, u = px => this.u(px), tk = this.tk;
+      const cw = this.cw,
+        u = px => this.u(px),
+        tk = this.tk;
       this.data = this.pages(theme);
       this.drawn = false;
       // No arrow buttons: pages turn with a sideways swipe in the body (the dots show where you are).
-      this.titleText = this.say(cw / 2, u(18), '', { size: 16, bold: true, upper: false, ox: 0.5, oy: 0.5, align: 'center', color: this.tk && this.tk.legacy ? (this.tk.light ? this.tk.line : GOLD) : 'ink' });   // the game's gold on the dark Legacy look; the theme's own ink on light ones, where gold would not read);
-      this.dots = GB.ui.dots(this.scene, cw / 2, u(50), this.data.length, { radius: u(5), gap: u(16), color: GB.Tokens.num(tk.ink) });   // drawn shapes, so they look the same on iPhone and Android
+      this.titleText = this.say(cw / 2, u(18), '', {
+        size: 16,
+        bold: true,
+        upper: false,
+        ox: 0.5,
+        oy: 0.5,
+        align: 'center',
+        color: this.tk && this.tk.legacy ? (this.tk.light ? this.tk.line : GOLD) : 'ink',
+      }); // the game's gold on the dark Legacy look; the theme's own ink on light ones, where gold would not read);
+      this.dots = GB.ui.dots(this.scene, cw / 2, u(50), this.data.length, { radius: u(5), gap: u(16), color: GB.Tokens.num(tk.ink) }); // drawn shapes, so they look the same on iPhone and Android
       this.pageLayer = this.scene.add.container(0, u(70));
       const parts = [this.titleText, ...this.dots.parts, this.pageLayer];
       this.show(this.page, 0);
@@ -169,7 +179,12 @@
       const scene = this.scene, cw = this.cw, u = px => this.u(px), pad = u(12), textX = pad + u(40), wrap = cw - textX - pad, g = GB.CONFIG.guides;
       const lead = this.say(textX, y + pad, 'Quick guides', { size: 16, bold: true, wrap });
       const lh = typeof lead.height === 'number' ? lead.height : u(20);
-      const body = this.say(textX, y + pad + lh + u(2), 'The One-Minute Card has every rule on one page. The Five-Minute Quick Start walks you through your first round.', { size: 13, color: 'mut', wrap });
+      const body = this.say(
+        textX,
+        y + pad + lh + u(2),
+        'The One-Minute Card has every rule on one page. The Five-Minute Quick Start walks you through your first round.',
+        { size: 13, color: 'mut', wrap }
+      );
       const bh = typeof body.height === 'number' ? body.height : u(34);
       const textBottom = Math.max(y + pad + lh + u(2) + bh, y + pad + u(36));   // under the picture too, so the buttons never crowd it
       const gap = u(8), btnH = u(40), btnW = (cw - 2 * pad - gap) / 2, btnY = textBottom + u(10) + btnH / 2;

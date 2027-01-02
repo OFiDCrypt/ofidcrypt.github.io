@@ -35,30 +35,98 @@
   const MSG_MS = 120000;                 // how long a linked phone waits for the other player's next step
 
   const WORDS = {
-    start: name => ({ title: `Swap ${name} with no signal?`, body: 'You can still swap face to face. One of you shows a code, the other scans it, then you scan each other\u2019s codes. The swap goes through once either phone has signal.', ok: 'SHOW MY CODE', cancel: 'NOT NOW', alt: { lead: 'THEY SHOWED A CODE?', link: 'SCAN IT' } }),
-    nearby: name => ({ title: `Swap ${name} nearby?`, body: 'You both open a card, tap SWAP, then FIND NEARBY. Your phones find each other by Bluetooth, with no signal needed.', ok: 'FIND NEARBY', cancel: 'NOT NOW', alt: { lead: 'NO BLUETOOTH?', link: 'USE QR CODES' } }),
-    finding: { title: 'Phones nearby', body: 'Tap their name when it shows. They can tap yours instead.', empty: 'Looking for Blinko players. Ask them to tap SWAP, then FIND NEARBY.', cancel: 'CANCEL' },
-    noBluetooth: { title: 'Bluetooth isn\u2019t ready', body: 'Turn Bluetooth on and allow Nearby devices for Blinko, then try again. Or tap NO BLUETOOTH? to use QR codes.' },
-    linked: (them, code) => ({ title: `Linked with ${them}`, body: 'Check that both phones show this code. If they don\u2019t, cancel and try again.', big: code, ok: 'IT MATCHES', cancel: 'CANCEL' }),
+    start: name => ({
+      title: `Swap ${name} with no signal?`,
+      body: 'You can still swap face to face. One of you shows a code, the other scans it, then you scan each other\u2019s codes. The swap goes through once either phone has signal.',
+      ok: 'SHOW MY CODE',
+      cancel: 'NOT NOW',
+      alt: { lead: 'THEY SHOWED A CODE?', link: 'SCAN IT' },
+    }),
+    nearby: name => ({
+      title: `Swap ${name} nearby?`,
+      body: 'You both open a card, tap SWAP, then FIND NEARBY. Your phones find each other by Bluetooth, with no signal needed.',
+      ok: 'FIND NEARBY',
+      cancel: 'NOT NOW',
+      alt: { lead: 'NO BLUETOOTH?', link: 'USE QR CODES' },
+    }),
+    finding: {
+      title: 'Phones nearby',
+      body: 'Tap their name when it shows. They can tap yours instead.',
+      empty: 'Looking for Blinko players. Ask them to tap SWAP, then FIND NEARBY.',
+      cancel: 'CANCEL',
+    },
+    noBluetooth: {
+      title: 'Bluetooth isn\u2019t ready',
+      body: 'Turn Bluetooth on and allow Nearby devices for Blinko, then try again. Or tap NO BLUETOOTH? to use QR codes.',
+    },
+    linked: (them, code) => ({
+      title: `Linked with ${them}`,
+      body: 'Check that both phones show this code. If they don\u2019t, cancel and try again.',
+      big: code,
+      ok: 'IT MATCHES',
+      cancel: 'CANCEL',
+    }),
     linkLost: { title: 'The link dropped', body: 'The phones stopped talking before the swap finished, so nothing was saved. Try again.' },
-    waitThem: them => ({ title: `Waiting for ${them}`, body: `${them} is looking at both cards. Nothing is saved until you both tap SWAP.`, cancel: 'CANCEL' }),
-    notSetUp: { title: 'Offline swaps aren\u2019t set up yet', body: 'Open Blinko once with signal while signed in, and this phone is ready for swaps with no signal.' },
-    offer: { title: 'Let them scan this', body: 'On their phone: open a card, tap SWAP, then SCAN IT. Then tap NEXT to scan their answer.', ok: 'NEXT', cancel: 'CANCEL' },
+    waitThem: them => ({
+      title: `Waiting for ${them}`,
+      body: `${them} is looking at both cards. Nothing is saved until you both tap SWAP.`,
+      cancel: 'CANCEL',
+    }),
+    notSetUp: {
+      title: 'Offline swaps aren\u2019t set up yet',
+      body: 'Open Blinko once with signal while signed in, and this phone is ready for swaps with no signal.',
+    },
+    offer: {
+      title: 'Let them scan this',
+      body: 'On their phone: open a card, tap SWAP, then SCAN IT. Then tap NEXT to scan their answer.',
+      ok: 'NEXT',
+      cancel: 'CANCEL',
+    },
     scanOffer: { title: 'Scan their code', body: 'Point the camera at the code on the other player\u2019s phone.' },
     scanAnswer: { title: 'Scan their answer', body: 'Point the camera at the code on the other player\u2019s phone.' },
     scanFinish: { title: 'Scan their last code', body: 'Their phone now shows its yes. Scan it so this phone can send the swap too.' },
-    review: (them, code) => ({ title: 'Swap these cards?', body: `Match code ${code}. Check that ${them}\u2019s phone shows it too, then tap SWAP. The cards change hands once either phone has signal.`, ok: 'SWAP', cancel: 'NOT NOW' }),
-    answer: them => ({ title: `Let ${them} scan this`, body: 'This is your yes. Then tap NEXT to scan their last code.', ok: 'NEXT', cancel: 'CANCEL' }),
-    finish: them => ({ title: `Let ${them} scan this`, body: 'This is your yes. The swap goes through once either phone has signal.', ok: 'DONE', cancel: 'CANCEL' }),
-    saved: them => ({ title: 'Swap saved', body: `Your swap with ${them} goes through when this phone or theirs has signal. You\u2019ll see it in your collection then.` }),
+    review: (them, code) => ({
+      title: 'Swap these cards?',
+      body: `Match code ${code}. Check that ${them}\u2019s phone shows it too, then tap SWAP. The cards change hands once either phone has signal.`,
+      ok: 'SWAP',
+      cancel: 'NOT NOW',
+    }),
+    answer: them => ({
+      title: `Let ${them} scan this`,
+      body: 'This is your yes. Then tap NEXT to scan their last code.',
+      ok: 'NEXT',
+      cancel: 'CANCEL',
+    }),
+    finish: them => ({
+      title: `Let ${them} scan this`,
+      body: 'This is your yes. The swap goes through once either phone has signal.',
+      ok: 'DONE',
+      cancel: 'CANCEL',
+    }),
+    saved: them => ({
+      title: 'Swap saved',
+      body: `Your swap with ${them} goes through when this phone or theirs has signal. You\u2019ll see it in your collection then.`,
+    }),
     wrong: { title: 'That isn\u2019t the right code', body: 'Scan the code from the other player\u2019s Blinko swap screen.' },
-    badYes: { title: 'Their yes doesn\u2019t match', body: 'The code didn\u2019t match these two cards. Nothing was saved. Start the swap again.' },
+    badYes: {
+      title: 'Their yes doesn\u2019t match',
+      body: 'The code didn\u2019t match these two cards. Nothing was saved. Start the swap again.',
+    },
     went: (got, them) => ({ title: 'Swap went through', body: `${got} from ${them} is in your collection now.` }),
-    gone: them => ({ title: 'Swap didn\u2019t go through', body: `One of the cards in your swap with ${them} had changed hands before the swap reached the server. Nothing moved.` }),
-    refused: them => ({ title: 'Swap didn\u2019t go through', body: `The server couldn\u2019t accept your swap with ${them}. Nothing moved.` }),
+    gone: them => ({
+      title: 'Swap didn\u2019t go through',
+      body: `One of the cards in your swap with ${them} had changed hands before the swap reached the server. Nothing moved.`,
+    }),
+    refused: them => ({
+      title: 'Swap didn\u2019t go through',
+      body: `The server couldn\u2019t accept your swap with ${them}. Nothing moved.`,
+    }),
     expired: them => ({ title: 'Swap ran out of time', body: `Your swap with ${them} waited more than 3 days for signal. Nothing moved.` }),
     /** The card book's line while swaps wait (Grok's "pending swap" idea): never a card shown as yours before the server confirms it. */
-    pending: list => (list.length === 1 ? `Swap waiting for signal: ${nameOfCard(list[0].got)} from ${list[0].them}` : `${list.length} swaps waiting for signal`),
+    pending: list =>
+      list.length === 1
+        ? `Swap waiting for signal: ${nameOfCard(list[0].got)} from ${list[0].them}`
+        : `${list.length} swaps waiting for signal`,
   };
 
   // ---- small helpers ----
@@ -72,7 +140,11 @@
   const nameToSend = who => (familyOn() ? undefined : who && who.name);
   const themOf = side => (!familyOn() && side && side.name) || 'the other player';
   const nameOfCard = id => { const k = (((GB.CONFIG || {}).card || {}).kinds || []).find(c => c.id === id); return k ? k.name : id; };
-  const cardView = (id, copy) => ({ name: nameOfCard(id), imageUrl: GB.CardGifts && GB.CardGifts.pictureOf ? GB.CardGifts.pictureOf({ card: id }) : null, copy: GB.CardSwaps ? GB.CardSwaps.WORDS.copyLine(copy) : `Copy No. ${copy}` });
+  const cardView = (id, copy) => ({
+    name: nameOfCard(id),
+    imageUrl: GB.CardGifts && GB.CardGifts.pictureOf ? GB.CardGifts.pictureOf({ card: id }) : null,
+    copy: GB.CardSwaps ? GB.CardSwaps.WORDS.copyLine(copy) : `Copy No. ${copy}`,
+  });
   /** A QR code's SVG, or null when there is no QR maker or the text is too long for one. */
   const qrOf = code => { try { return globalThis.kcQR ? globalThis.kcQR(code, { ecl: 'L' }).svg : null; } catch (e) { return null; } };
   const outboxAll = () => { try { return JSON.parse(globalThis.localStorage.getItem(OUTBOX) || '[]'); } catch (e) { return []; } };

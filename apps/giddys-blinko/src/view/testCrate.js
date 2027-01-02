@@ -110,16 +110,46 @@
       return;
     }
     const held = q.get('held') !== '0';
-    scene.bridge.setProfile({ id: 'test-shot', name: 'Tester', canAwardWallet: true, canWallet: true,
-      awardCards: held ? [{ id: 'test-award', card: 'golden-giddy', network: 'devnet', status: 'sent', edition: 1, of: 10, canReturn: true, mint: 'J63XH7TR1s5dyrFDXVqCETMR6xoNMsTwvFsZck1Lam7k' }] : [],
-      cards: Object.assign({ 'hero-giddy': 1, bahbreh: 2 }, held ? { 'golden-giddy': 1 } : {}) });
+    scene.bridge.setProfile({
+      id: 'test-shot',
+      name: 'Tester',
+      canAwardWallet: true,
+      canWallet: true,
+      awardCards: held
+        ? [
+            {
+              id: 'test-award',
+              card: 'golden-giddy',
+              network: 'devnet',
+              status: 'sent',
+              edition: 1,
+              of: 10,
+              canReturn: true,
+              mint: 'J63XH7TR1s5dyrFDXVqCETMR6xoNMsTwvFsZck1Lam7k',
+            },
+          ]
+        : [],
+      cards: Object.assign({ 'hero-giddy': 1, bahbreh: 2 }, held ? { 'golden-giddy': 1 } : {}),
+    });
     later(1200, () => {
       scene.openCards();
       later(1400, () => {
         const book = scene.cardBook;
-        if (book.pages && book.pages.length > 1) { book.page = book.pages.length - 1; book.show(scene.theme, scene.bridge.getCards(), {}); }
+        if (book.pages && book.pages.length > 1) {
+          book.page = book.pages.length - 1;
+          book.show(scene.theme, scene.bridge.getCards(), {});
+        }
         if (shot === 'viewer' && held) later(900, () => book.showDetail(GB.CONFIG.card.walletKinds[0], 1));
-        if (shot === 'viewer' && q.get('help') === '1') later(6500, () => scene.bridge.action('original-help', { card: 'golden-giddy', name: 'Golden Giddy', mint: 'J63XH7TR1s5dyrFDXVqCETMR6xoNMsTwvFsZck1Lam7k', edition: 1, of: 10 }));   // &help=1: as if the ? were tapped
+        if (shot === 'viewer' && q.get('help') === '1')
+          later(6500, () =>
+            scene.bridge.action('original-help', {
+              card: 'golden-giddy',
+              name: 'Golden Giddy',
+              mint: 'J63XH7TR1s5dyrFDXVqCETMR6xoNMsTwvFsZck1Lam7k',
+              edition: 1,
+              of: 10,
+            })
+          ); // &help=1: as if the ? were tapped
       });
     });
   };

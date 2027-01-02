@@ -29,7 +29,15 @@
   function draw(ctx, it, tokens) {
     const C = colours(tokens), rank = typeof it.rank === 'number' && it.rank > 0 ? it.rank : null;
     const big = rank ? '#' + rank : 'Level ' + it.level;
-    const round = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+    const round = (x, y, w, h, r) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    };
     const text = (s, x, y, size, weight, colour, align) => { ctx.font = `${weight} ${size}px ${FONT}`; ctx.fillStyle = colour; ctx.textAlign = align || 'left'; ctx.fillText(String(s), x, y); };
 
     ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);

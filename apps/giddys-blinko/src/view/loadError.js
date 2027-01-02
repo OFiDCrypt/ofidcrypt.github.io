@@ -62,7 +62,14 @@
       env = env || {};
       const setT = env.setTimer || setTimeout, clearT = env.clearTimer || clearTimeout;
       const isOnline = env.isOnline || (() => typeof navigator === 'undefined' || navigator.onLine !== false);
-      const listen = env.listen || ((name, fn) => { if (typeof addEventListener === 'function') addEventListener(name, fn); return () => { if (typeof removeEventListener === 'function') removeEventListener(name, fn); }; });
+      const listen =
+        env.listen ||
+        ((name, fn) => {
+          if (typeof addEventListener === 'function') addEventListener(name, fn);
+          return () => {
+            if (typeof removeEventListener === 'function') removeEventListener(name, fn);
+          };
+        });
       let done = false, shown = false;
       const unlisten = [];
       const stop = () => { done = true; clearT(timer); unlisten.forEach(fn => fn && fn()); };

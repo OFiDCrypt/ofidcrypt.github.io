@@ -33,7 +33,16 @@
       this.panel = scene.add.graphics().setDepth(BOX_DEPTH + 1).setVisible(false);
       // In the colours of the menus and the card back theme in use (GB.Tokens.dialog, as the account's own dialogs): painted each time it opens.
       this.title = GB.ui.text(scene, cx, 0, 'Leave this round?', { fontSize: '22px', fontStyle: 'bold', color: '#ffd34d' }).setOrigin(0.5).setDepth(BOX_DEPTH + 2).setVisible(false);
-      this.body = GB.ui.text(scene, cx, 0, 'Your score for this round will not be kept.', { fontSize: '15px', color: '#ffffff', align: 'center', wordWrap: { width: 250 } }).setOrigin(0.5).setDepth(BOX_DEPTH + 2).setVisible(false);
+      this.body = GB.ui
+        .text(scene, cx, 0, 'Your score for this round will not be kept.', {
+          fontSize: '15px',
+          color: '#ffffff',
+          align: 'center',
+          wordWrap: { width: 250 },
+        })
+        .setOrigin(0.5)
+        .setDepth(BOX_DEPTH + 2)
+        .setVisible(false);
       this.keep = this.pill('KEEP PLAYING', false, () => this.close());
       this.leave = this.pill('LEAVE ROUND', true, () => this.confirm());
       this.buttons = [this.keep, this.leave];
@@ -155,7 +164,11 @@
       const n = this.note;
       n.setVisible(true);
       if (scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(n);
-      if (!scene.tweens || !scene.tweens.add || !GB.Motion.on(scene)) { n.setAlpha(1); if (scene.time && scene.time.delayedCall) scene.time.delayedCall(HINT_HOLD_MS, () => n.setAlpha(0)); return true; }
+      if (!scene.tweens || !scene.tweens.add || !GB.Motion.on(scene)) {
+        n.setAlpha(1);
+        if (scene.time && scene.time.delayedCall) scene.time.delayedCall(HINT_HOLD_MS, () => n.setAlpha(0));
+        return true;
+      }
       n.setAlpha(0);
       scene.tweens.add({ targets: n, alpha: 1, duration: HINT_IN_MS, onComplete: () => scene.tweens.add({ targets: n, alpha: 0, delay: HINT_HOLD_MS, duration: HINT_OUT_MS }) });
       return true;

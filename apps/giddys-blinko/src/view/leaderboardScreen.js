@@ -112,7 +112,14 @@
         const gap = u(8), w = (cw - gap * (items.length - 1)) / items.length;
         items.forEach((it, i) => {
           const dim = off(it.id);
-          const c = this.chip(w / 2 + i * (w + gap), y + h / 2, w, h, it.label, { on: this[kind === 'metric' ? 'shownMetric' : kind] === it.id, size, silent: dim, onClick: () => { if (!dim) this.choose(kind, it.id); } });
+          const c = this.chip(w / 2 + i * (w + gap), y + h / 2, w, h, it.label, {
+            on: this[kind === 'metric' ? 'shownMetric' : kind] === it.id,
+            size,
+            silent: dim,
+            onClick: () => {
+              if (!dim) this.choose(kind, it.id);
+            },
+          });
           if (dim) c.parts.forEach(o => o.setAlpha && o.setAlpha(OFF_ALPHA));   // greyed out: this board has no such list
           parts.push(...c.parts);
         });
@@ -124,9 +131,16 @@
 
       if (this.status === 'loading' && globalThis.LiquidityLoading) { this.contentH = this.loadingRows(parts, y); return parts; }
       if (this.status !== 'ready' || !this.rows.length) {
-        const msg = this.status === 'loading' ? ['Loading\u2026', '']
-          : this.status === 'error' ? (noSignal() ? ['You\u2019re offline.', 'This board has not been loaded here yet. It shows once you\u2019re back online.'] : ["Couldn't load the rankings.", 'Try again in a moment.'])
-          : this.local ? ['No rounds yet.', 'Play one and it shows up here!'] : ['No scores yet.', 'Be the first on the board!'];
+        const msg =
+          this.status === 'loading'
+            ? ['Loading\u2026', '']
+            : this.status === 'error'
+              ? noSignal()
+                ? ['You\u2019re offline.', 'This board has not been loaded here yet. It shows once you\u2019re back online.']
+                : ["Couldn't load the rankings.", 'Try again in a moment.']
+              : this.local
+                ? ['No rounds yet.', 'Play one and it shows up here!']
+                : ['No scores yet.', 'Be the first on the board!'];
         const m = this.message(u(12), y + u(12), msg[0], msg[1], cw - u(24));
         parts.push(this.card(0, y, cw, m.height + u(24)), ...m.parts);
         this.contentH = y + m.height + u(24);

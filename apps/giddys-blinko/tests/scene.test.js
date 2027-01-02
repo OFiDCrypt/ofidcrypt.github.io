@@ -1305,7 +1305,7 @@ test('Drawer: the header arrow shows only for a screen opened from the Account d
   assert.ok(scene.account.isOpen, 'the arrow goes back to Account, in the same drawer');
   assert.equal(L.returnTo, null);
   assert.equal(L.upHit.visible, false);
-  assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'view', 'drawer.js'), 'utf8'), /GB\.ui\.text\(scene, 0, 0, 'CLOSE'/, 'the footer button closes the drawer, so it says CLOSE');
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'view', 'drawer.js'), 'utf8'), /GB\.ui\s*\.text\(scene, 0, 0, 'CLOSE'/, 'the footer button closes the drawer, so it says CLOSE');
 });
 
 test('Account drawer: tapping an open character switches the home screen to them and closes; a locked one shakes with its sound, then the host is told', () => {

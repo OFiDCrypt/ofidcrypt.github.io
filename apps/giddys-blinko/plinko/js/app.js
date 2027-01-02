@@ -18,14 +18,28 @@
   const P = globalThis.PlinkoPhysics, T = globalThis.PlinkoTable;
   const $ = id => document.getElementById(id);
   const STORE = 'blinko-plinko-table', FADE_MS = 320, W = 360, H = 640;
-  const ART = { bg: '../assets/themes/giddy/background.webp', ball: '../assets/shared/items/ball_main.webp', gold: '../assets/shared/coins/coin_cadg.webp',
-    silver: '../assets/shared/coins/coin_giddy.webp', card: '../assets/cards/back.webp', powerup: 'assets/hot-streak.webp', chest: '../assets/shared/items/chest_closed.webp', logo: '../assets/shared/title_logo.webp',
-    cardsLogo: '../assets/cards/book/cards-word.webp' };   // the holo "Cards" word from the Giddy's Cards logo over the cards won (Tokin, Dec 30: centred; "Just use Cards": the screen already says Giddy's)
+  const ART = {
+    bg: '../assets/themes/giddy/background.webp',
+    ball: '../assets/shared/items/ball_main.webp',
+    gold: '../assets/shared/coins/coin_cadg.webp',
+    silver: '../assets/shared/coins/coin_giddy.webp',
+    card: '../assets/cards/back.webp',
+    powerup: 'assets/hot-streak.webp',
+    chest: '../assets/shared/items/chest_closed.webp',
+    logo: '../assets/shared/title_logo.webp',
+    cardsLogo: '../assets/cards/book/cards-word.webp',
+  };   // the holo "Cards" word from the Giddy's Cards logo over the cards won (Tokin, Dec 30: centred; "Just use Cards": the screen already says Giddy's)
   if (!T.TABLE.enabled) { document.querySelector('.pk-main').innerHTML = '<p class="pk-muted">The Plinko test is turned off.</p>'; return; }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const table = JSON.parse(JSON.stringify(T.TABLE));
-  try { const saved = JSON.parse(localStorage.getItem(STORE) || 'null'); if (saved && saved.prizes) table.prizes = saved.prizes; if (saved && saved.odds) Object.assign(table.odds, saved.odds); } catch (e) { /* nothing saved */ }
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (saved && saved.prizes) table.prizes = saved.prizes;
+    if (saved && saved.odds) Object.assign(table.odds, saved.odds);
+  } catch (e) {
+    /* nothing saved */
+  }
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ prizes: table.prizes, odds: table.odds })); } catch (err) { /* private mode */ } };
 
   // ---------- pictures: each fades in once it has loaded, never pops in ----------
@@ -75,10 +89,21 @@
   if (bonus) {
     addEventListener('message', e => {
       if (e.source !== globalThis.parent || !e.data || e.data.type !== 'blinko-plinko') return;
-      if (e.data.final) { plan = e.data.plan && Array.isArray(e.data.plan.drops) && e.data.plan.drops.length ? e.data.plan : null; waiting = false; if (plan) { round.left = plan.drops.length; renderBalls(); } }
+      if (e.data.final) {
+        plan = e.data.plan && Array.isArray(e.data.plan.drops) && e.data.plan.drops.length ? e.data.plan : null;
+        waiting = false;
+        if (plan) {
+          round.left = plan.drops.length;
+          renderBalls();
+        }
+      }
       if (typeof e.data.pause === 'boolean') paused = e.data.pause;
       // the player's chosen card back (the game's theme store) for cards until their picture is there; only a picture in the game's own card folder
-      if (typeof e.data.back === 'string' && /^assets\/cards\/[\w\/.-]+\.webp$/.test(e.data.back) && !/\.\./.test(e.data.back)) { ART.card = '../' + e.data.back; delete pics.card; loadPic('card', ART.card); }
+      if (typeof e.data.back === 'string' && /^assets\/cards\/[\w\/.-]+\.webp$/.test(e.data.back) && !/\.\./.test(e.data.back)) {
+        ART.card = '../' + e.data.back;
+        delete pics.card;
+        loadPic('card', ART.card);
+      }
     });
     up({ ready: true });
   }
@@ -142,7 +167,9 @@
       ctx.fillStyle = zg; ctx.fillRect(0, L.dropTop, W, L.dropBottom + L.ballR - L.dropTop);
     }
     const g = ctx.createLinearGradient(0, 0, W, 0);
-    g.addColorStop(0, `rgba(255,128,213,${round.left ? 0.3 : 0.08})`); g.addColorStop(0.5, `rgba(255,128,213,${round.left ? 0.75 : 0.2})`); g.addColorStop(1, `rgba(255,128,213,${round.left ? 0.3 : 0.08})`);
+    g.addColorStop(0, `rgba(255,128,213,${round.left ? 0.3 : 0.08})`);
+    g.addColorStop(0.5, `rgba(255,128,213,${round.left ? 0.75 : 0.2})`);
+    g.addColorStop(1, `rgba(255,128,213,${round.left ? 0.3 : 0.08})`);
     ctx.fillStyle = g; ctx.fillRect(0, L.dropBottom + L.ballR + 1, W, 3);
     // pegs
     L.pegs.forEach(p => {
@@ -214,7 +241,15 @@
       ctx.fillText(text, W / 2, y);
     };
     oddsLines.forEach((t, i) => line(t, y0 + 13 * i));
-    line(plan ? 'Prizes count: points, coins and cards go to your account' : winTest ? `Test round: every ball wins ${WIN_SAY[winTest]}, nothing is counted` : 'Test round: nothing is counted', y0 + 26, 8);
+    line(
+      plan
+        ? 'Prizes count: points, coins and cards go to your account'
+        : winTest
+          ? `Test round: every ball wins ${WIN_SAY[winTest]}, nothing is counted`
+          : 'Test round: nothing is counted',
+      y0 + 26,
+      8
+    );
     ctx.restore();
   }
 
@@ -295,30 +330,56 @@
       else if (id === 'card') cards.push({ prize: w.prize, pts });
       total += pts;
     });
-    const row = (icon, label, v) => `<div class="pk-s-row">${icon ? `<img src="${ART[icon]}" alt="">` : '<span class="pk-s-dot"></span>'}<span>${esc(label)}</span><b>${v ? '+' + v.toLocaleString('en-US') : ''}</b></div>`;
-    const coinRows = [rows.gold && row('gold', `Gold coin${rows.gold > 1 ? 's' : ''} \u00d7 ${rows.gold}`, value.gold), rows.silver && row('silver', `Silver coin${rows.silver > 1 ? 's' : ''} \u00d7 ${rows.silver}`, value.silver)].filter(Boolean);
-    const cardThumbs = cards.map(c => { const k = c.prize.card || {}, pic = pics[c.prize.icon]; return `<figure class="pk-s-card"><img src="${pic ? pic.el.src : ART.card}" alt=""><figcaption>${esc(k.name || c.prize.name)}${k.copy ? `<small>No. ${k.copy}</small>` : ''}</figcaption></figure>`; }).join('');
+    const row = (icon, label, v) =>
+      `<div class="pk-s-row">${icon ? `<img src="${ART[icon]}" alt="">` : '<span class="pk-s-dot"></span>'}<span>${esc(label)}</span><b>${v ? '+' + v.toLocaleString('en-US') : ''}</b></div>`;
+    const coinRows = [
+      rows.gold && row('gold', `Gold coin${rows.gold > 1 ? 's' : ''} \u00d7 ${rows.gold}`, value.gold),
+      rows.silver && row('silver', `Silver coin${rows.silver > 1 ? 's' : ''} \u00d7 ${rows.silver}`, value.silver),
+    ].filter(Boolean);
+    const cardThumbs = cards
+      .map(c => {
+        const k = c.prize.card || {},
+          pic = pics[c.prize.icon];
+        return `<figure class="pk-s-card"><img src="${pic ? pic.el.src : ART.card}" alt=""><figcaption>${esc(k.name || c.prize.name)}${k.copy ? `<small>No. ${k.copy}</small>` : ''}</figcaption></figure>`;
+      })
+      .join('');
     const counted = !!plan, capped = counted && plan.points && plan.points.overDailyCap;
     const note = !counted ? 'Test round: nothing is counted' : capped ? 'Today\u2019s points limit is reached: your cards still count' : 'Added to your points';
     const box = document.createElement('div');
     box.className = 'pk-score'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Bonus round results');
-    box.innerHTML = `<div class="pk-s-panel"><h2>Bonus round</h2>`
-      + (coinRows.length ? `<h3>COINS</h3>${coinRows.join('')}` : '')
-      + (rows.points ? `<h3>POINTS</h3>${row(null, `10 points \u00d7 ${rows.points}`, value.points)}` : '')
-      + (cards.length ? `<h3 class="pk-s-cardshead"><img class="pk-s-logo" src="${ART.cardsLogo}" alt="Cards"><span>${cards.reduce((n, c) => n + c.pts, 0) ? '+' + cards.reduce((n, c) => n + c.pts, 0).toLocaleString('en-US') : ''}</span></h3><div class="pk-s-cards">${cardThumbs}</div>` : '')
-      + (!coinRows.length && !rows.points && !cards.length ? '<p class="pk-s-none">So close! No prizes this time.</p>' : '')
-      + `<div class="pk-s-total"><span>Total</span><b>${(counted ? (plan.points.paid != null ? plan.points.paid : total) : total).toLocaleString('en-US')} pts</b></div>`
-      + `<p class="pk-s-note">${esc(note)}</p></div><button class="pk-btn pk-primary pk-s-go" type="button">Continue</button>`;
+    box.innerHTML =
+      `<div class="pk-s-panel"><h2>Bonus round</h2>` +
+      (coinRows.length ? `<h3>COINS</h3>${coinRows.join('')}` : '') +
+      (rows.points ? `<h3>POINTS</h3>${row(null, `10 points \u00d7 ${rows.points}`, value.points)}` : '') +
+      (cards.length
+        ? `<h3 class="pk-s-cardshead"><img class="pk-s-logo" src="${ART.cardsLogo}" alt="Cards"><span>${cards.reduce((n, c) => n + c.pts, 0) ? '+' + cards.reduce((n, c) => n + c.pts, 0).toLocaleString('en-US') : ''}</span></h3><div class="pk-s-cards">${cardThumbs}</div>`
+        : '') +
+      (!coinRows.length && !rows.points && !cards.length ? '<p class="pk-s-none">So close! No prizes this time.</p>' : '') +
+      `<div class="pk-s-total"><span>Total</span><b>${(counted ? (plan.points.paid != null ? plan.points.paid : total) : total).toLocaleString('en-US')} pts</b></div>` +
+      `<p class="pk-s-note">${esc(note)}</p></div><button class="pk-btn pk-primary pk-s-go" type="button">Continue</button>`;
     document.body.appendChild(box);
     const logo = box.querySelector('.pk-s-logo');   // fades in once loaded, never pops in
-    if (logo) { const on = () => logo.classList.add('pk-in'); if (logo.complete && logo.naturalWidth) requestAnimationFrame(on); else { logo.addEventListener('load', on); logo.addEventListener('error', () => logo.remove()); } }
+    if (logo) {
+      const on = () => logo.classList.add('pk-in');
+      if (logo.complete && logo.naturalWidth) requestAnimationFrame(on);
+      else {
+        logo.addEventListener('load', on);
+        logo.addEventListener('error', () => logo.remove());
+      }
+    }
     requestAnimationFrame(() => box.classList.add('pk-in'));
     box.querySelector('.pk-s-go').addEventListener('click', () => up({ close: true }));
   }
 
   function renderBalls() { $('balls').textContent = round.left ? `${round.left} ball${round.left === 1 ? '' : 's'} left` : 'No balls left'; }
   function renderWon() {
-    $('won').innerHTML = round.won.length ? round.won.map(w => `<li>Cup ${w.cup} (${esc(table.tiers[w.tier].label === '\u2013' ? 'empty' : table.tiers[w.tier].label)}): ${esc(w.prize ? w.prize.name : 'So close!')}</li>`).join('')
+    $('won').innerHTML = round.won.length
+      ? round.won
+          .map(
+            w =>
+              `<li>Cup ${w.cup} (${esc(table.tiers[w.tier].label === '\u2013' ? 'empty' : table.tiers[w.tier].label)}): ${esc(w.prize ? w.prize.name : 'So close!')}</li>`
+          )
+          .join('')
       : '<li class="pk-muted">No drops yet.</li>';
   }
   $('again').addEventListener('click', newRound);
@@ -327,12 +388,23 @@
   function renderTable() {
     oddsLines = null;
     const shares = T.tierShares(table);
-    $('odds').innerHTML = Object.keys(table.odds).map(tier =>
-      `<div class="pk-row"><span style="color:${table.tiers[tier].color}">${esc(tier[0].toUpperCase() + tier.slice(1))}</span><input type="number" min="0" max="100" step="0.1" value="${+table.odds[tier]}" data-odds="${tier}" aria-label="Chance of ${esc(tier)}"><span class="pk-pct">${(shares[tier] * 100).toFixed(1)}%</span></div>`).join('');
+    $('odds').innerHTML = Object.keys(table.odds)
+      .map(
+        tier =>
+          `<div class="pk-row"><span style="color:${table.tiers[tier].color}">${esc(tier[0].toUpperCase() + tier.slice(1))}</span><input type="number" min="0" max="100" step="0.1" value="${+table.odds[tier]}" data-odds="${tier}" aria-label="Chance of ${esc(tier)}"><span class="pk-pct">${(shares[tier] * 100).toFixed(1)}%</span></div>`
+      )
+      .join('');
     $('table').innerHTML = Object.keys(table.prizes).map(tier => {
       const list = table.prizes[tier], sum = list.reduce((n, p) => n + Math.max(0, +p.weight || 0), 0) || 1, t = table.tiers[tier];
-      return `<div class="pk-tier" style="color:${t.color}">${esc(tier[0].toUpperCase() + tier.slice(1))} cups</div>` + list.map((p, i) =>
-        `<div class="pk-row"><span>${esc(p.name)}</span><input type="number" min="0" max="1000" step="1" value="${+p.weight}" data-tier="${tier}" data-i="${i}" aria-label="Share for ${esc(p.name)}"><span class="pk-pct">${Math.round(Math.max(0, +p.weight || 0) / sum * 100)}%</span></div>`).join('');
+      return (
+        `<div class="pk-tier" style="color:${t.color}">${esc(tier[0].toUpperCase() + tier.slice(1))} cups</div>` +
+        list
+          .map(
+            (p, i) =>
+              `<div class="pk-row"><span>${esc(p.name)}</span><input type="number" min="0" max="1000" step="1" value="${+p.weight}" data-tier="${tier}" data-i="${i}" aria-label="Share for ${esc(p.name)}"><span class="pk-pct">${Math.round((Math.max(0, +p.weight || 0) / sum) * 100)}%</span></div>`
+          )
+          .join('')
+      );
     }).join('');
   }
   $('table').addEventListener('change', e => {
@@ -364,9 +436,15 @@
       }
       const shares = T.tierShares(table), max = Math.max(...counts, 1), tiers = {};
       counts.forEach((c, k) => { const t = table.cups[k]; tiers[t] = (tiers[t] || 0) + c; });
-      $('simout').innerHTML = `<div class="pk-bars">${counts.map((c, k) => `<span title="Cup ${k + 1}: ${c}" style="height:${Math.max(2, c / max * 100)}%;background:${table.tiers[table.cups[k]].color}"></span>`).join('')}</div>`
-        + `<div class="pk-sum">${Object.entries(tiers).map(([t, v]) => `<span><b style="color:${table.tiers[t].color}">${esc(t[0].toUpperCase() + t.slice(1))}</b> ${(v / n * 100).toFixed(1)}%</span><span class="pk-muted">table ${(shares[t] * 100).toFixed(1)}%</span>`).join('')}</div>`
-        + `<p class="pk-muted pk-small">${same} of ${n} balls landed in the cup the table picked.</p>`;
+      $('simout').innerHTML =
+        `<div class="pk-bars">${counts.map((c, k) => `<span title="Cup ${k + 1}: ${c}" style="height:${Math.max(2, (c / max) * 100)}%;background:${table.tiers[table.cups[k]].color}"></span>`).join('')}</div>` +
+        `<div class="pk-sum">${Object.entries(tiers)
+          .map(
+            ([t, v]) =>
+              `<span><b style="color:${table.tiers[t].color}">${esc(t[0].toUpperCase() + t.slice(1))}</b> ${((v / n) * 100).toFixed(1)}%</span><span class="pk-muted">table ${(shares[t] * 100).toFixed(1)}%</span>`
+          )
+          .join('')}</div>` +
+        `<p class="pk-muted pk-small">${same} of ${n} balls landed in the cup the table picked.</p>`;
       requestAnimationFrame(() => { const b = $('simout').querySelector('.pk-bars'); if (b) b.classList.add('pk-in'); });
       btn.disabled = false; btn.textContent = 'Drop 1,000 test balls';
     }, 30);

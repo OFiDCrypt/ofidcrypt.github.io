@@ -36,7 +36,14 @@
     /** What was collected, as [{ kind, count, isNew }] in the order of CONFIG.card.kinds (one entry per different card). `owned` is the collection
      *  { cardId: count } from before the round: a card not in it is new. */
     static entries(ids, owned = {}) {
-      return GB.CONFIG.card.kinds.concat(GB.CONFIG.card.walletKinds || []).map(kind => ({ kind, count: ids.filter(id => id === kind.id).length, isNew: !!(GB.testNewOn && GB.testNewOn()) || !(owned[kind.id] > 0) })).filter(e => e.count > 0);
+      return GB.CONFIG.card.kinds
+        .concat(GB.CONFIG.card.walletKinds || [])
+        .map(kind => ({
+          kind,
+          count: ids.filter(id => id === kind.id).length,
+          isNew: !!(GB.testNewOn && GB.testNewOn()) || !(owned[kind.id] > 0),
+        }))
+        .filter(e => e.count > 0);
     }
 
     /** How long a card's moment lasts (its label, glow, sparkles and fanfare) before the next card rises: its rarity's hold, never under 0.9 s. */
@@ -154,7 +161,13 @@
           scene.tweens.killTweensOf(border);
           const stay = GB.cardSuspense() ? [thumb.image, banner.tray, ...banner.thumbs.reduce((l, t) => l.concat(t.image, t.edge || []), [])] : [thumb.image];   // suspense: the foam tray and the cards still in it stay, each is drawn up in its turn
           this.tween({ targets: [banner.panel, border, ...banner.cardParts.filter(o => !stay.includes(o))], alpha: 0, duration: 400 });
-          this.later(250, () => this.slamNew(first, () => this.later(first.isNew ? (this.useStrip() ? 120 : 350) : 0, () => (faceUp ? this.begin(card, first) : this.flip(card, first, () => this.begin(card, first))))));
+          this.later(250, () =>
+            this.slamNew(first, () =>
+              this.later(first.isNew ? (this.useStrip() ? 120 : 350) : 0, () =>
+                faceUp ? this.begin(card, first) : this.flip(card, first, () => this.begin(card, first))
+              )
+            )
+          );
         } });
     }
 
@@ -211,7 +224,18 @@
     slamNewText(entry, done) {
       if (this.useStrip()) { this.playStrip(done); return; }
       const scene = this.scene, y = this.cy - GB.CONFIG.showcase.cardH / 2 - 44;
-      const t = this.newText = this.add(GB.ui.text(scene, this.cx, y, 'NEW CARD!', { fontSize: '34px', fontStyle: 'bold', color: '#ffe36a', stroke: '#7a1d00', strokeThickness: 6 }).setOrigin(0.5).setDepth(31));
+      const t = (this.newText = this.add(
+        GB.ui
+          .text(scene, this.cx, y, 'NEW CARD!', {
+            fontSize: '34px',
+            fontStyle: 'bold',
+            color: '#ffe36a',
+            stroke: '#7a1d00',
+            strokeThickness: 6,
+          })
+          .setOrigin(0.5)
+          .setDepth(31)
+      ));
       if (t.setShadow) t.setShadow(0, 0, '#ff9a1f', 12, false, true);
       t.setScale(4).setAlpha(0);
       this.tween({ targets: t, alpha: 1, scale: 1.15, duration: 300, ease: 'Quad.easeIn', onComplete: () => {   // rush in from the camera, then slam down
@@ -274,39 +298,93 @@
     }
 
     nextCard(i) {
-      const scene = this.scene, cfg = GB.CONFIG.showcase, entry = this.entries[i], suspense = GB.cardSuspense();
+      const scene = this.scene,
+        cfg = GB.CONFIG.showcase,
+        entry = this.entries[i],
+        suspense = GB.cardSuspense();
       const tilt = suspense && i === 0 ? 0 : (i % 2 ? 1 : -1) * (cfg.tilt - 1 + i);
       const held = suspense && GB.cardHeld(entry.kind);
       if (this.tag) this.tween({ targets: [this.tag, this.info, this.aura, this.newText].filter(Boolean), alpha: 0, duration: 160 });
       // Suspense: the card is drawn up out of its cut-out in the tray (face down if it was held, face up if it was a common); otherwise it rushes in from the camera.
       const thumb = suspense && scene.banner ? scene.banner.thumbs.find(t => t.kind === entry.kind.id) : null;
-      const img = this.add(scene.add.image(thumb ? thumb.x : this.cx, thumb ? thumb.y : this.cy - 70, (suspense && held ? GB.cardBackKey(scene, entry.kind) : this.key(entry.kind.slot))).setDepth(14 + i).setAlpha(thumb ? 1 : 0));   // suspense: an uncommon or rare card is turned over before it lands
+      const img = this.add(
+        scene.add
+          .image(
+            thumb ? thumb.x : this.cx,
+            thumb ? thumb.y : this.cy - 70,
+            suspense && held ? GB.cardBackKey(scene, entry.kind) : this.key(entry.kind.slot)
+          )
+          .setDepth(14 + i)
+          .setAlpha(thumb ? 1 : 0)
+      ); // suspense: an uncommon or rare card is turned over before it lands
       img.setDisplaySize(cfg.cardW, cfg.cardH);
-      let base = img.scaleX, baseY = img.scaleY;
-      if (thumb) { img.setScale(thumb.w / img.width, thumb.h / img.height).setAngle(0); thumb.image.setVisible(false); if (thumb.edge) thumb.edge.setVisible(false); }
-      else img.setScale(base * 2.5, baseY * 2.5).setAngle(-tilt * 3);
-      const slam = () => {   // the card drops onto the pile, the ring, the label
-        this.tween({ targets: img, scaleX: base * 0.94, scaleY: baseY * 0.94, y: this.cy, angle: tilt, duration: 260, ease: 'Quad.easeIn', onComplete: () => {
-          this.cards.push({ image: img, entry, tilt });
-          this.index = this.cards.length - 1;
-          if (this.motion()) scene.cameras.main.shake(170, 0.006);
-          this.ring(entry.kind);
-          this.tween({ targets: img, scaleX: base * 1.03, scaleY: baseY * 1.03, duration: 70, yoyo: true, onComplete: () => img.setScale(base, baseY) });
-          this.later(260, () => this.slamNew(entry, () => {
-            this.reveal(entry, { keepNew: true });
-            this.later(CardShowcase.holdFor(entry), () => this.next(i + 1));
-          }));
-        } });
+      let base = img.scaleX,
+        baseY = img.scaleY;
+      if (thumb) {
+        img.setScale(thumb.w / img.width, thumb.h / img.height).setAngle(0);
+        thumb.image.setVisible(false);
+        if (thumb.edge) thumb.edge.setVisible(false);
+      } else img.setScale(base * 2.5, baseY * 2.5).setAngle(-tilt * 3);
+      const slam = () => {
+        // the card drops onto the pile, the ring, the label
+        this.tween({
+          targets: img,
+          scaleX: base * 0.94,
+          scaleY: baseY * 0.94,
+          y: this.cy,
+          angle: tilt,
+          duration: 260,
+          ease: 'Quad.easeIn',
+          onComplete: () => {
+            this.cards.push({ image: img, entry, tilt });
+            this.index = this.cards.length - 1;
+            if (this.motion()) scene.cameras.main.shake(170, 0.006);
+            this.ring(entry.kind);
+            this.tween({
+              targets: img,
+              scaleX: base * 1.03,
+              scaleY: baseY * 1.03,
+              duration: 70,
+              yoyo: true,
+              onComplete: () => img.setScale(base, baseY),
+            });
+            this.later(260, () =>
+              this.slamNew(entry, () => {
+                this.reveal(entry, { keepNew: true });
+                this.later(CardShowcase.holdFor(entry), () => this.next(i + 1));
+              })
+            );
+          },
+        });
       };
       // Rise toward the camera and hover for a beat (a common is already face up; an uncommon or rare hangs there in its gold-and-pearl edge, glowing, trembling, before it turns), then slam down.
       const rise = thumb ? { duration: held ? 760 : 560, ease: 'Cubic.easeOut' } : { duration: 420, ease: 'Quad.easeOut' };
       // Out of the tray at the top: the card hangs a little smaller and lower than a card rushing in from the camera, so the tray above it stays in view.
-      const hs = thumb ? 1.5 : 1.7, hy = thumb ? this.cy + 34 : this.cy - 20;
+      const hs = thumb ? 1.5 : 1.7,
+        hy = thumb ? this.cy + 34 : this.cy - 20;
       this.hover = { s: hs, y: hy };
-      this.tween({ targets: img, alpha: 1, x: this.cx, scaleX: base * hs, scaleY: baseY * hs, y: hy, angle: -tilt * 1.5, ...rise, onComplete: () => {
-        if (!suspense || !held) { slam(); return; }
-        this.turnOnPile(img, entry, () => { base = cfg.cardW / img.width; baseY = cfg.cardH / img.height; img.setScale(base * hs, baseY * hs); slam(); });
-      } });
+      this.tween({
+        targets: img,
+        alpha: 1,
+        x: this.cx,
+        scaleX: base * hs,
+        scaleY: baseY * hs,
+        y: hy,
+        angle: -tilt * 1.5,
+        ...rise,
+        onComplete: () => {
+          if (!suspense || !held) {
+            slam();
+            return;
+          }
+          this.turnOnPile(img, entry, () => {
+            base = cfg.cardW / img.width;
+            baseY = cfg.cardH / img.height;
+            img.setScale(base * hs, baseY * hs);
+            slam();
+          });
+        },
+      });
     }
 
     /**
@@ -350,14 +428,47 @@
       if (!keepNew) {   // browsing to a card: its NEW CARD! label is shown without the slam (or removed for a card the player already had)
         if (this.newText) { scene.tweens.killTweensOf(this.newText); this.newText.destroy(); this.newText = null; }
         if (entry.isNew) {
-          this.newText = this.add(GB.ui.text(scene, this.cx, this.cy - cfg.cardH / 2 - 44, 'NEW CARD!', { fontSize: '34px', fontStyle: 'bold', color: '#ffe36a', stroke: '#7a1d00', strokeThickness: 6 }).setOrigin(0.5).setDepth(31));
+          this.newText = this.add(
+            GB.ui
+              .text(scene, this.cx, this.cy - cfg.cardH / 2 - 44, 'NEW CARD!', {
+                fontSize: '34px',
+                fontStyle: 'bold',
+                color: '#ffe36a',
+                stroke: '#7a1d00',
+                strokeThickness: 6,
+              })
+              .setOrigin(0.5)
+              .setDepth(31)
+          );
           if (this.newText.setShadow) this.newText.setShadow(0, 0, '#ff9a1f', 12, false, true);
           this.newText.setScale(0.6); this.tween({ targets: this.newText, scale: 1, duration: 240, ease: 'Back.easeOut' });
         }
       }
       const top = this.cy + cfg.cardH / 2 + gap;
-      this.tag = this.add(GB.ui.text(scene, this.cx, top, kind.wallet ? '\u2605 ORIGINAL! \u2605' : st.tag, { fontSize: Math.round(st.tagSize * 1.3) + 'px', fontStyle: 'bold', color: st.color, stroke: st.stroke, strokeThickness: 4 }).setOrigin(0.5, 0).setDepth(30));
-      this.info = this.add(GB.ui.text(scene, this.cx, top + this.tag.height + gap, `${kind.name}${entry.count > 1 ? `  x${entry.count}` : ''}\n${kind.wallet ? 'An Original' : `+${kind.points}`}`, { fontSize: '15px', fontStyle: 'bold', color: '#ffe9a8', align: 'center', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(30));
+      this.tag = this.add(
+        GB.ui
+          .text(scene, this.cx, top, kind.wallet ? '\u2605 ORIGINAL! \u2605' : st.tag, {
+            fontSize: Math.round(st.tagSize * 1.3) + 'px',
+            fontStyle: 'bold',
+            color: st.color,
+            stroke: st.stroke,
+            strokeThickness: 4,
+          })
+          .setOrigin(0.5, 0)
+          .setDepth(30)
+      );
+      this.info = this.add(
+        GB.ui
+          .text(
+            scene,
+            this.cx,
+            top + this.tag.height + gap,
+            `${kind.name}${entry.count > 1 ? `  x${entry.count}` : ''}\n${kind.wallet ? 'An Original' : `+${kind.points}`}`,
+            { fontSize: '15px', fontStyle: 'bold', color: '#ffe9a8', align: 'center', stroke: '#000000', strokeThickness: 3 }
+          )
+          .setOrigin(0.5, 0)
+          .setDepth(30)
+      );
       this.tag.setScale(0.4); this.tween({ targets: this.tag, scale: 1, duration: 280, ease: 'Back.easeOut' });
       if (this.help) { this.help.parts.forEach(o => o.destroy()); this.help = null; }
       if (kind.wallet && GB.originalHelp) {   // the ? that explains a test Original; its tap isn't also taken as "back to the results"
@@ -368,7 +479,15 @@
         this.aura = this.add(scene.add.image(this.cx, this.cy, 'fx/glow').setDepth(10.5).setBlendMode('ADD').setScale(cfg.cardW * 2.6 / 128).setAlpha(st.auraAlpha));
         this.aura.setTint(st.aura === 'rainbow' ? GB.Effects.hue(0) : st.aura);
         this.tween({ targets: this.aura, alpha: st.auraAlpha * 0.55, scale: this.aura.scale * 1.15, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        if (st.aura === 'rainbow') { const h = { t: 0 }; this.tween({ targets: h, t: 40, duration: 12000, onUpdate: () => this.aura && this.aura.scene && this.aura.setTint(GB.Effects.hue(h.t * 0.15)) }); }
+        if (st.aura === 'rainbow') {
+          const h = { t: 0 };
+          this.tween({
+            targets: h,
+            t: 40,
+            duration: 12000,
+            onUpdate: () => this.aura && this.aura.scene && this.aura.setTint(GB.Effects.hue(h.t * 0.15)),
+          });
+        }
       }
       if (this.motion()) {
         if (st.sparkles) GB.Effects.sparkle(scene, this.cx, this.cy, { count: st.sparkles, radius: 190, duration: 700, color: st.sparkleColor });
@@ -384,7 +503,18 @@
       this.leaveStrip(() => { if (this.trayOut) this.flipTray(false); });   // the strip turns out, then the (empty) tray turns back in
       this.busy = false;
       const h = GB.View.top() + 0;
-      this.hint = this.add(GB.ui.text(scene, this.cx, GB.CONFIG.height - 26, n > 1 ? 'Swipe to browse  \u00b7  Tap to continue' : 'Tap to continue', { fontSize: '14px', color: '#e9e2ff', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5).setDepth(30).setAlpha(0));
+      this.hint = this.add(
+        GB.ui
+          .text(scene, this.cx, GB.CONFIG.height - 26, n > 1 ? 'Swipe to browse  \u00b7  Tap to continue' : 'Tap to continue', {
+            fontSize: '14px',
+            color: '#e9e2ff',
+            stroke: '#000000',
+            strokeThickness: 3,
+          })
+          .setOrigin(0.5)
+          .setDepth(30)
+          .setAlpha(0)
+      );
       this.tween({ targets: this.hint, alpha: 1, duration: 400 });
       // Its own countdown: with no tap the cards move on to the results by themselves.
       const secs = GB.CONFIG.showcase.autoContinueSeconds;
@@ -511,7 +641,16 @@
           img.setAngle(8 * Math.sin(acc * Math.PI) - 6 * acc);
           img.setAlpha(1 - Math.max(0, (t.v - 0.86) / 0.14));
           const now = scene.time.now;
-          if (now - last > 40 && t.v < 0.95) { last = now; GB.Effects.sparkle(scene, img.x + (Math.random() - 0.5) * img.displayWidth, img.y + (Math.random() - 0.5) * img.displayHeight, { count: 2, radius: 14, duration: 420, color: Math.random() < 0.5 ? 0xffe08a : null, depth: 21 }); }
+          if (now - last > 40 && t.v < 0.95) {
+            last = now;
+            GB.Effects.sparkle(scene, img.x + (Math.random() - 0.5) * img.displayWidth, img.y + (Math.random() - 0.5) * img.displayHeight, {
+              count: 2,
+              radius: 14,
+              duration: 420,
+              color: Math.random() < 0.5 ? 0xffe08a : null,
+              depth: 21,
+            });
+          }
         }, onComplete: land });
       } });
     }

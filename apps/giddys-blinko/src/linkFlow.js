@@ -88,8 +88,24 @@
         padding: 'max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))',
         opacity: '0', transition: `opacity ${FADE_MS}ms ease` });
       shade.setAttribute('role', 'dialog'); shade.setAttribute('aria-modal', 'true'); shade.setAttribute('aria-label', title);
-      const card = make('div', { width: '100%', maxWidth: '340px', maxHeight: '100%', overflowY: 'auto', boxSizing: 'border-box', background: P.card, border: `2px solid ${P.accent}`, borderRadius: '14px',
-        padding: '18px 16px 14px', color: P.body, font: `14px/1.4 ${FONT}`, textAlign: 'center', transform: 'scale(0.96)', transition: `transform ${FADE_MS}ms ease`, userSelect: 'text', WebkitUserSelect: 'text' });
+      const card = make('div', {
+        width: '100%',
+        maxWidth: '340px',
+        maxHeight: '100%',
+        overflowY: 'auto',
+        boxSizing: 'border-box',
+        background: P.card,
+        border: `2px solid ${P.accent}`,
+        borderRadius: '14px',
+        padding: '18px 16px 14px',
+        color: P.body,
+        font: `14px/1.4 ${FONT}`,
+        textAlign: 'center',
+        transform: 'scale(0.96)',
+        transition: `transform ${FADE_MS}ms ease`,
+        userSelect: 'text',
+        WebkitUserSelect: 'text',
+      });
       card.appendChild(make('div', { color: P.head, font: `bold 17px/1.25 ${FONT}`, marginBottom: '10px' }, title));
       const live = make('div', { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' });
       live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite');
@@ -106,7 +122,22 @@
         },
         /** The small underlined link (Cancel, Close). */
         link: (label, onClick) => {
-          const b = make('button', { display: 'block', margin: '4px auto 0', padding: '6px 10px', border: '0', background: 'none', color: P.body, font: `13px/1.2 ${FONT}`, textDecoration: 'underline', textUnderlineOffset: '3px', cursor: 'pointer' }, label);
+          const b = make(
+            'button',
+            {
+              display: 'block',
+              margin: '4px auto 0',
+              padding: '6px 10px',
+              border: '0',
+              background: 'none',
+              color: P.body,
+              font: `13px/1.2 ${FONT}`,
+              textDecoration: 'underline',
+              textUnderlineOffset: '3px',
+              cursor: 'pointer',
+            },
+            label
+          );
           b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); onClick(); });
           return card.appendChild(b);
         },
@@ -139,7 +170,16 @@
     const nameOf = id => names[id] || id;
     function loadNames() {
       if (namesAsked) return Promise.resolve(); namesAsked = true;
-      return o.request('GET', '/v1/apps', undefined, { auth: false }).then(r => { (r && r.apps || []).forEach(a => { if (a && typeof a.id === 'string' && typeof a.name === 'string') names[a.id] = a.name; }); }).catch(() => { namesAsked = false; });
+      return o
+        .request('GET', '/v1/apps', undefined, { auth: false })
+        .then(r => {
+          ((r && r.apps) || []).forEach(a => {
+            if (a && typeof a.id === 'string' && typeof a.name === 'string') names[a.id] = a.name;
+          });
+        })
+        .catch(() => {
+          namesAsked = false;
+        });
     }
 
     /** One account on the confirm: name, "Account ending XXXX", apps and points. */
@@ -172,7 +212,13 @@
         try { preview = (await o.request('POST', '/v1/link/preview', { token })).preview; }
         catch (e) { await o.show({ title: 'Not linked', body: linkError(e) }); return false; }
         if (!preview) return false;
-        if (preview.alreadyLinked) { await o.show({ title: 'Already linked', body: `This game is already on ${preview.account.name}\u2019s account (ending ${preview.account.ending}).` }); return true; }
+        if (preview.alreadyLinked) {
+          await o.show({
+            title: 'Already linked',
+            body: `This game is already on ${preview.account.name}\u2019s account (ending ${preview.account.ending}).`,
+          });
+          return true;
+        }
         const yes = await confirmScreen(preview);
         if (!yes) { await o.show({ title: 'Not linked', body: 'Nothing changed.' }); return false; }
         if (preview.needsMergeConfirm && !(await moveScreen(preview))) { await o.show({ title: 'Not linked', body: 'Nothing changed.' }); return false; }
@@ -201,7 +247,11 @@
           const pair = ui.make('div', { display: 'flex', gap: '8px', margin: '0 0 10px' });
           pair.appendChild(accountBox(ui, 'Joining', pv.account)); pair.appendChild(accountBox(ui, 'This game now', pv.you));
           card.appendChild(pair);
-          ui.p(pv.pointsMoving ? `Your ${num(pv.pointsMoving)} points here move into the account you join. Points from both apps then add up there.` : 'This game joins that account and uses its points.');
+          ui.p(
+            pv.pointsMoving
+              ? `Your ${num(pv.pointsMoving)} points here move into the account you join. Points from both apps then add up there.`
+              : 'This game joins that account and uses its points.'
+          );
           ui.p(`Only link if you made this link yourself in your own ${nameOf(pv.fromApp)}. Someone else\u2019s link would give them your points.`,
             { color: ui.P.ink, fontSize: '13px', textAlign: 'left', borderLeft: `3px solid ${ui.P.accent}`, paddingLeft: '8px' });
           if (pv.otherDevicesSignInAgain && pv.you && pv.you.hasProgress) ui.p('Other phones signed in to this game\u2019s account will need to sign in again.', { fontSize: '12px' });
@@ -237,7 +287,16 @@
           const list = ui.make('ul', { listStyle: 'none', margin: '0 0 12px', padding: '0', textAlign: 'left' });
           const now = o.now ? o.now() : Date.now();
           rows.slice().sort(byUse).forEach(a => {
-            const li = ui.make('li', { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '6px 8px', margin: '0 0 6px', borderRadius: '10px', background: 'rgba(255,255,255,0.06)' });
+            const li = ui.make('li', {
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px',
+              padding: '6px 8px',
+              margin: '0 0 6px',
+              borderRadius: '10px',
+              background: 'rgba(255,255,255,0.06)',
+            });
             const label = ui.make('span', { minWidth: '0', overflowWrap: 'anywhere' });
             if (isSignIn(a)) {   // also when it is this game's row (a session from before Jan 2 stood on the email row): still named by its kind
               label.appendChild(ui.make('b', { color: ui.P.ink }, signInName(a)));
@@ -249,7 +308,21 @@
             if (a.current) li.appendChild(ui.make('span', { fontSize: '12px', whiteSpace: 'nowrap' }, 'This game'));
             else if (isSignIn(a)) li.appendChild(ui.make('span', { fontSize: '12px', whiteSpace: 'nowrap' }, 'Stays'));   // same plain tag as "This game": no button
             else {
-              const b = ui.make('button', { flex: 'none', padding: '6px 10px', borderRadius: ui.P.round ? '999px' : '8px', border: `2px solid ${ui.P.accent}`, background: 'transparent', color: ui.P.accent, font: `bold 12px/1 ${FONT}`, letterSpacing: '0.06em', cursor: 'pointer' }, 'UNLINK');
+              const b = ui.make(
+                'button',
+                {
+                  flex: 'none',
+                  padding: '6px 10px',
+                  borderRadius: ui.P.round ? '999px' : '8px',
+                  border: `2px solid ${ui.P.accent}`,
+                  background: 'transparent',
+                  color: ui.P.accent,
+                  font: `bold 12px/1 ${FONT}`,
+                  letterSpacing: '0.06em',
+                  cursor: 'pointer',
+                },
+                'UNLINK'
+              );
               b.type = 'button'; b.setAttribute('aria-label', `Unlink ${nameOf(a.app)} (${device(a)})`);
               b.addEventListener('click', e => { e.stopPropagation(); close(true); unlink(a); });
               li.appendChild(b);
@@ -282,23 +355,60 @@
       if (!sheet) return;
       if (!o.signedIn()) { await o.restore(); if (!o.signedIn() && o.startAccount) await o.startAccount(); }
       let r = null;
-      try { r = await o.request('POST', '/v1/link/join-code', { for: app }); }
-      catch (e) { await o.show({ title: 'Could not make a code', body: e.status === 0 ? 'No connection. Try again when you are online.' : e.code === 'rate_limited' ? 'Too many codes in the last hour. Try again later.' : 'Try again in a moment.' }); return; }
+      try {
+        r = await o.request('POST', '/v1/link/join-code', { for: app });
+      } catch (e) {
+        await o.show({
+          title: 'Could not make a code',
+          body:
+            e.status === 0
+              ? 'No connection. Try again when you are online.'
+              : e.code === 'rate_limited'
+                ? 'Too many codes in the last hour. Try again later.'
+                : 'Try again in a moment.',
+        });
+        return;
+      }
       const before = ((o.me && o.me()) || {}).profile || {};
       const until = Date.parse(r.expiresAt) || (Date.now() + 5 * 60000);
       const stop = () => { if (joinWatch) { clearInterval(joinWatch); joinWatch = null; } };
       stop();
       sheet.open(`Code for ${nameOf(app)}`, (card, ui, close) => {
         ui.p(`In ${nameOf(app)}, open Giddy\u2019s points and tap Enter a code from Giddy\u2019s Blinko, then type:`);
-        const big = ui.make('div', { color: ui.P.ink, font: 'bold 30px/1.2 ui-monospace, Menlo, Consolas, monospace', letterSpacing: '0.12em', margin: '4px 0 6px', userSelect: 'all', WebkitUserSelect: 'all' }, r.code);
+        const big = ui.make(
+          'div',
+          {
+            color: ui.P.ink,
+            font: 'bold 30px/1.2 ui-monospace, Menlo, Consolas, monospace',
+            letterSpacing: '0.12em',
+            margin: '4px 0 6px',
+            userSelect: 'all',
+            WebkitUserSelect: 'all',
+          },
+          r.code
+        );
         big.setAttribute('aria-label', `Code ${r.code.split('').join(' ')}`);
         card.appendChild(big);
         const left = ui.p('', { fontSize: '12px' });
-        const tick = () => { const s2 = Math.max(0, Math.round((until - Date.now()) / 1000)); if (left) left.textContent = s2 ? `Works once, for ${Math.floor(s2 / 60)}:${String(s2 % 60).padStart(2, '0')} more.` : 'This code has run out. Close and make a new one.'; return s2; };
+        const tick = () => {
+          const s2 = Math.max(0, Math.round((until - Date.now()) / 1000));
+          if (left)
+            left.textContent = s2
+              ? `Works once, for ${Math.floor(s2 / 60)}:${String(s2 % 60).padStart(2, '0')} more.`
+              : 'This code has run out. Close and make a new one.';
+          return s2;
+        };
         tick();
         ui.button('COPY', b => {
           const nav = globalThis.navigator;
-          if (nav && nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(r.code).then(() => { b.textContent = 'COPIED'; ui.say('Code copied'); }, () => ui.say('Copy it from the menu: the code is selectable.'));
+          if (nav && nav.clipboard && nav.clipboard.writeText)
+            nav.clipboard.writeText(r.code).then(
+              () => {
+                b.textContent = 'COPIED';
+                ui.say('Code copied');
+              },
+              () => ui.say('Copy it from the menu: the code is selectable.')
+            );
         });
         ui.p(`Only type it in your own ${nameOf(app)}. This game and its points then join that account.`, { fontSize: '12px' });
         ui.link('Close', () => close());
@@ -312,7 +422,10 @@
             if (now.id && before.id && now.id !== before.id) {
               stop(); close(true);
               if (o.afterSignIn) o.afterSignIn();
-              await o.show({ title: `Linked to ${nameOf(app)}`, body: `This game is on ${now.name ? `${now.name}\u2019s` : 'that'} account now (ending ${String(now.id).slice(-4).toUpperCase()}). Points from both add up there.` });
+              await o.show({
+                title: `Linked to ${nameOf(app)}`,
+                body: `This game is on ${now.name ? `${now.name}\u2019s` : 'that'} account now (ending ${String(now.id).slice(-4).toUpperCase()}). Points from both add up there.`,
+              });
             }
           } catch (e) { /* offline for a moment: try again on the next tick */ }
           busy = false;
@@ -323,9 +436,30 @@
     async function unlink(row) {
       if (isSignIn(row)) return sheetNow();   // never offered; an old list's tap changes nothing
       const what = `${nameOf(row.app)} (${device(row)})`;
-      if (!(await o.confirm({ title: `Unlink ${what}?`, body: 'It starts again as a new, empty account. Your points, unlocks and cards stay on this account.', ok: 'UNLINK', cancel: 'KEEP IT' }))) return sheetNow();
-      try { await o.request('DELETE', `/v1/me/apps/${encodeURIComponent(row.id)}`); await o.refreshMe().catch(() => {}); await o.show({ title: 'Unlinked', body: `${what} is no longer on this account.` }); }
-      catch (e) { await o.show({ title: 'Not unlinked', body: e.status === 0 ? 'No connection. Try again when you are online.' : e.code === 'sign_in_method' ? 'That is how this account signs in, so it stays on the account.' : 'Try again in a moment.' }); }
+      if (
+        !(await o.confirm({
+          title: `Unlink ${what}?`,
+          body: 'It starts again as a new, empty account. Your points, unlocks and cards stay on this account.',
+          ok: 'UNLINK',
+          cancel: 'KEEP IT',
+        }))
+      )
+        return sheetNow();
+      try {
+        await o.request('DELETE', `/v1/me/apps/${encodeURIComponent(row.id)}`);
+        await o.refreshMe().catch(() => {});
+        await o.show({ title: 'Unlinked', body: `${what} is no longer on this account.` });
+      } catch (e) {
+        await o.show({
+          title: 'Not unlinked',
+          body:
+            e.status === 0
+              ? 'No connection. Try again when you are online.'
+              : e.code === 'sign_in_method'
+                ? 'That is how this account signs in, so it stays on the account.'
+                : 'Try again in a moment.',
+        });
+      }
       return sheetNow();
     }
 
@@ -337,7 +471,17 @@
         const r = await o.request('POST', '/v1/link/token', { for: app });
         if (!GB.LinkHash.isToken(r && r.token)) throw new Error('bad token');
         openUrl(base.split('#')[0] + '#link=' + encodeURIComponent(r.token));
-      } catch (e) { await o.show({ title: 'Could not link', body: e.status === 0 ? 'No connection. Try again when you are online.' : e.code === 'rate_limited' ? 'Too many links in the last hour. Try again later.' : 'Try again in a moment.' }); }
+      } catch (e) {
+        await o.show({
+          title: 'Could not link',
+          body:
+            e.status === 0
+              ? 'No connection. Try again when you are online.'
+              : e.code === 'rate_limited'
+                ? 'Too many links in the last hour. Try again later.'
+                : 'Try again in a moment.',
+        });
+      }
     }
 
     // ---- follow the host: Blinko inside Trip Sheet uses Trip Sheet's account ----

@@ -29,13 +29,33 @@
   const FIRST = 'pair';                     // IndexedDB name of the phone's first pair (builds 139-149); later accounts: 'pair:<player>'
 
   const b64u = buf => { let s = ''; new Uint8Array(buf).forEach(x => { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-  const unb64u = str => { const s = atob(String(str).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(str).length + 3) % 4)); const out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; };
+  const unb64u = str => {
+    const s = atob(String(str).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(str).length + 3) % 4));
+    const out = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  };
   const bytes = t => new TextEncoder().encode(t);
 
   /** IndexedDB holding key pairs by name (CryptoKey objects can be kept there without ever leaving the browser). */
   function idbStore() {
-    const open = () => new Promise((res, rej) => { const r = indexedDB.open('giddys-blinko-swaps', 1); r.onupgradeneeded = () => r.result.createObjectStore('keys'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-    const run = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction('keys', mode); const q = fn(t.objectStore('keys')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
+    const open = () =>
+      new Promise((res, rej) => {
+        const r = indexedDB.open('giddys-blinko-swaps', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('keys');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    const run = (mode, fn) =>
+      open().then(
+        db =>
+          new Promise((res, rej) => {
+            const t = db.transaction('keys', mode);
+            const q = fn(t.objectStore('keys'));
+            t.oncomplete = () => res(q && q.result);
+            t.onerror = () => rej(t.error);
+          })
+      );
     return { get: name => run('readonly', s => s.get(name)), set: (name, pair) => run('readwrite', s => s.put(pair, name)) };
   }
   const mem = () => { const v = new Map(); return { get: async name => v.get(name) || null, set: async (name, x) => { v.set(name, x); } }; };
@@ -44,7 +64,12 @@
   function regsRead() {
     let regs = {};
     try { regs = JSON.parse(globalThis.localStorage.getItem(REGS) || '{}') || {}; } catch (e) { regs = {}; }
-    try { const old = JSON.parse(globalThis.localStorage.getItem(OLD_REG) || 'null'); if (old && old.player && !regs[old.player]) regs[old.player] = { keyId: old.keyId, spki: old.spki, first: true }; } catch (e) { /* none */ }
+    try {
+      const old = JSON.parse(globalThis.localStorage.getItem(OLD_REG) || 'null');
+      if (old && old.player && !regs[old.player]) regs[old.player] = { keyId: old.keyId, spki: old.spki, first: true };
+    } catch (e) {
+      /* none */
+    }
     return regs;
   }
   function regsWrite(regs) { try { globalThis.localStorage.setItem(REGS, JSON.stringify(regs)); } catch (e) { /* private mode: asked again next time */ } }
