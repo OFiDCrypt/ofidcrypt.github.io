@@ -90,11 +90,13 @@
     var kids;
     if (signedIn()) {
       var p = me && me.profile;
+      // Green dot, then "Signed in as <name>"; Sign out, then the points history clock at the right (Madden, Dec 30)
       kids = [el('div', { class: 'lq-card lq-row lq-between lb-signed' }, [
-        el('span', null, ['Signed in', p && !p.guest ? ' as ' : '', p && !p.guest ? el('b', { text: p.name }) : null]),
+        el('span', null, [el('span', { class: 'lq-status lq-online lb-signed-dot', 'aria-hidden': 'true' }, [el('span', { class: 'lq-dot' })]),
+          'Signed in', p && !p.guest ? ' as ' : '', p && !p.guest ? el('b', { text: p.name }) : null]),
         el('span', { class: 'lb-signed-end' }, [
-          S() ? clock() : null,
           el('button', { class: 'lq-link', type: 'button', onclick: signOutHere, text: 'Sign out' }),
+          S() ? clock() : null,
         ]),
       ])];
       var remind = reminderCard();
