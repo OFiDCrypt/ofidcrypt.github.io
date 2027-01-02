@@ -1,0 +1,3 @@
+leaderboard.html {"bellOffset":0,"badge":{"text":"","w":14,"bg":"rgb(94, 234, 212)"},"order":"lq-status lq-online lb-signed-dot > lq-link > hist-btn","onlineShown":null}
+wallet.html {"bellOffset":0,"badge":{"text":"","w":14,"bg":"rgb(94, 234, 212)"},"order":null,"onlineShown":null}
+wheel.html {"bellOffset":0,"badge":{"text":"","w":14,"bg":"rgb(94, 234, 212)"},"order":null,"onlineShown":null}
