@@ -1,0 +1,5 @@
+ok 360 open 379px shut 0px
+ok 360 marks ["wealthsimple:partner-mark :56","ndax:partner-mark :56","koho:partner-mark is-giddy:56"]
+ok 412 open 379px shut 0px
+ok 412 marks ["wealthsimple:partner-mark :56","ndax:partner-mark :56","koho:partner-mark is-giddy:56"]
+ok 1280 logos
