@@ -53,6 +53,8 @@
     end: { at: 7700, ms: 650 },         // the card and the message, with the buttons
   });
   const LOGO_MIN_H = 600;   // shorter screens (an iPhone SE turned upright is 568) leave the Giddy's Cards logo out of the reveal
+  // the logo picture's height over its width, the same one the card book uses (CONFIG.cardBook.look.logoAspect)
+  const LOGO_ASPECT = (GB.CONFIG && GB.CONFIG.cardBook && GB.CONFIG.cardBook.look && GB.CONFIG.cardBook.look.logoAspect) || 236 / 960;
   const BLOOM = 140;   // the soft light between close-ups: it rises over BLOOM ms before a cut and fades over 2.5 x BLOOM after it
   const CALM = Object.freeze({ lights: { at: 0, ms: 500 }, face: { at: 400, ms: 500 }, end: { at: 900, ms: 400 } });
   const NAVY = '#1b1437', GOLD = '#f5c242', PINK = '#d6249f', INK = '#fff', MUTED = '#b9add9';
@@ -86,7 +88,7 @@
 .gr-col{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));box-sizing:border-box}
 .gr-head{text-align:center;opacity:0;margin-bottom:10px}
 /* The Giddy's Cards logo over the heading (o.logo): fades in once its picture has loaded, never pops in. The stage is always dark, so the
-   white "Giddy's" needs no backing, in the light theme too. */
+   white "Giddy's" needs no backing, in the light theme too. logoIn() keeps its room from the start. */
 .gr-logo{display:block;width:min(46vw,170px);height:auto;margin:0 auto 6px;opacity:0;transition:opacity .5s ease}
 .gr-logo.gr-in{opacity:1}
 /* Soft shadows so the heading and the card's name read over the stage picture's lamps and floor at any screen shape (Madden, Jan 2): em
@@ -341,7 +343,7 @@
     let vw = globalThis.innerWidth || 390, vh = globalThis.innerHeight || 844;
     // The Giddy's Cards logo (o.logo) only where the screen has the height for it (LOGO_MIN_H), and the card gives up the logo's room so
     // the heading, the card and the buttons all still fit (small phones, Dec 30 size check)
-    const logoOn = !!o.logo && vh >= LOGO_MIN_H, logoRoom = W => (logoOn ? Math.min(W * 0.46, 170) * (236 / 960) + 6 : 0);
+    const logoOn = !!o.logo && vh >= LOGO_MIN_H, logoRoom = W => (logoOn ? Math.min(W * 0.46, 170) * LOGO_ASPECT + 6 : 0);
     const widthFor = (W, H) => Math.round(Math.min(W * 0.62, (H - logoRoom(W)) * 0.36, 300));
     let w = widthFor(vw, vh);
     stage.style.setProperty('--gr-w', `${w}px`);
@@ -364,6 +366,9 @@
     const logoIn = parent => {
       if (!logoOn) return null;
       const img = el('img', 'gr-logo', parent); img.alt = 'Giddy\u2019s Cards'; img.decoding = 'async';
+      // its room is kept before the picture arrives, so nothing under it moves down when it does (Madden, Jan 2: "a downwards small jolt"
+      // of the gift screen before the tap) and the fit below counts it
+      img.style.aspectRatio = String(1 / LOGO_ASPECT);
       const show = () => requestAnimationFrame(() => img.classList.add('gr-in'));
       img.addEventListener('load', show); img.addEventListener('error', () => img.remove());
       img.src = o.logo;
