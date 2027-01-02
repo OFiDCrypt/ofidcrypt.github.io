@@ -73,7 +73,6 @@
 
       this.root = add.container(0, 0).setDepth(DEPTH).setVisible(false);
       this.shade = add.rectangle(GB.CONFIG.width / 2, GB.CONFIG.height / 2, GB.CONFIG.width * 4, GB.CONFIG.height + 2 * GB.CONFIG.view.maxExtra, 0x000000, 0).setInteractive();
-      this.shade.isDrawerSurface = true;
       this.shade.on('pointerdown', () => { if (this.isOpen && !this.dragging) this.close(); });
       this.panel = add.container(0, 0);
       this.root.add([this.shade, this.panel]);
@@ -86,7 +85,6 @@
       this.returnTo = null;   // the screen (by name) this one was opened from inside this drawer, or a step back inside the screen (a function): while set, a left arrow in the header goes back
       this.upShape = add.graphics().setVisible(false);
       this.upHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true }).setVisible(false);
-      this.upHit.isDrawerSurface = true;
       this.iconImg = add.image(0, 0, 'ui/icon-gear').setDisplaySize(ICON_U, ICON_U).setVisible(false);
       this.heading = add.container(0, 0).setVisible(false);   // behind the footer, so it slides up from behind its line
       this.headingShape = add.graphics();
@@ -111,7 +109,6 @@
         arrows: !(b && b.updatesOn === false), onRefresh: () => { if (b && b.reloadGame) b.reloadGame(); } });
       if (b && b.updateReady) this.card.setUpdate(b.updateReady);
       this.edge = add.rectangle(0, 0, 2, 10, 0xffffff).setOrigin(0, 0);   // the 2 px line on the inner edge only
-      [this.bg, this.headBg, this.footBg, this.backHit, this.backLabel].forEach(o => { o.isDrawerSurface = true; });
       this.panel.add([this.bg, this.body, this.headBg, this.headLine, this.iconImg, this.title, this.upShape, this.upHit, this.heading, this.footBg, this.footLine, this.backShape, this.fieldShape, this.footIcon, this.backHit, this.backLabel, ...this.card.parts, this.stamp, this.edge]);
 
       const tap = () => { if (scene.sfx) scene.sfx.click(); const f = this.foot; if (f && f.onTap) f.onTap(); else this.close(); };   // CLOSE, or the screen's own button
@@ -130,7 +127,6 @@
       this.tab = add.graphics().setDepth(TAB_DEPTH).setVisible(false);   // drawn by drawTab(): rounded on the two corners away from the screen edge, with a thin ring
       this.tabHit = add.rectangle(0, 0, 10, 10, 0xffffff, 0).setDepth(TAB_DEPTH)   // fill alpha exactly 0: it takes touches but draws nothing, so there is only ever the one visible strip
         .setInteractive({ useHandCursor: true }).setVisible(false);
-      this.tabHit.isDrawerSurface = true;
       this.tabHit.on('pointerdown', p => manager.tabDown(this, p));
       this.layout();
     }
@@ -522,12 +518,6 @@
     get engaged() { return this.isOpen || this.p > 0 || this.sp > 0; }
 
     // ---- fingers ------------------------------------------------------------------------------------------------------------------------------------
-
-    /** Is the pointer on a control of the screen (a button, a switch, a tile)? Those keep their touches. */
-    onControl(p) {
-      const input = this.scene.input, list = input && input.hitTestPointer ? input.hitTestPointer(p) : null;
-      return Array.isArray(list) && list.some(o => o && o.input && !o.isDrawerSurface);
-    }
 
     down(p) {
       this.touch = null; this.pageTouch = false;

@@ -623,7 +623,7 @@ A hidden test page at `plinko/` (blinko.giddys.ca/plinko/), like the level build
 
 - Madden (Dec 29): the emote cards "appear face down and glitch face up before the initial tap on flip ... They are supposed to be face up for the preview. When live, they would be placeholders like uncollected cards." Go-ahead: "Put all completed live".
 - Cause: a looks-only tile drew the card back until its half-size picture loaded, then faded the face in. Now a tile still loading is a blank face edged in its rarity colour (`GB.EmotePage.blankFace`), never the back, and the pages either side are fetched ahead (`GB.EmotePage.warm`).
-- `CONFIG.card.emotes.live` (false): when true the emote pages show like any collection, each card not found yet; the boost page stays a preview. `GB.EmotePage.seriesLive()` is the one place that reads it, so the admin panel's series switch (engine GET /v1/series, not live yet) can feed it later, falling back to this flag.
+- `CONFIG.card.emotes.live` (false): when true the emote pages show like any collection, each card not found yet; the boost page stays a preview. `GB.EmotePage.seriesState()` reads it, after the points engine's series switch (GET /v1/series), which wins when it answers.
 
 ## Big card view: the emote and boost cards' shine reaches the Material / Emotion box (build 123)
 

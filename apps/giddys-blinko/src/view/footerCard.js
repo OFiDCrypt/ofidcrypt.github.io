@@ -31,7 +31,6 @@
       this.arrows = add.graphics().setVisible(arrows);   // drawn round its own centre, so it can turn on the spot
       this.hit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setVisible(arrows);
       if (arrows) this.hit.setInteractive({ useHandCursor: true });
-      this.hit.isDrawerSurface = true;
       this.hit.on('pointerdown', () => this.refresh());
       this.parts = [this.frame, this.badge, this.badgeText, this.name, this.ver, this.arrows, this.hit];
       this.latest = null;
