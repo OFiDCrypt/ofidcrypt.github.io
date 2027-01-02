@@ -61,7 +61,7 @@ test('the page, its scripts and the way in from the account page', () => {
   assert.doesNotMatch(editor, /innerHTML/, 'seller text is never read as HTML');
   // Jan 2 design check: the editor is made of the store's shared pieces, with no look of its own for them
   assert.match(page, /href="\/liquidity\/store\/store\.css/, 'the store\u2019s rows, heads, badges and quiet buttons');
-  for (const shared of ["'ghead'", "'lines'", "'line'", "'qty'", "'linkbtn'", "'cq-choice'"]) assert.ok(editor.includes(shared), shared);
+  for (const shared of ["'ghead'", "'lines'", "'line'", "'qty qty-plate'", "'linkbtn'", "'cq-choice'"]) assert.ok(editor.includes(shared), shared);
   const sheet = read('liquidity/seller/products.css');
   for (const gone of ['.sp-switch', '.sp-link', '.sp-move', '.sp-list', '.sp-head', '#e06666']) assert.ok(!sheet.includes(gone), gone);
   assert.equal(STATUS.active.badge, 'badge badge-live', 'the site\u2019s own status badge');
