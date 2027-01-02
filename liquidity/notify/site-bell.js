@@ -50,6 +50,6 @@
   };
   (root.LiquidityNoticeSources = root.LiquidityNoticeSources || []).push(source);
   // The look first, then the button, then the list (notices.js finds the button when it runs). With no look there is no bell.
-  Promise.all([load('link', '/liquidity/tabs.css'), load('link', '/liquidity/notify/notices.css'), load('script', '/liquidity/points/site-session.js')])
+  Promise.all([load('link', '/liquidity/tabs.css'), load('link', '/liquidity/notify/notices.css?v=20270102t1'), load('script', '/liquidity/points/site-session.js')])
     .then(function () { addButton(); return load('module', '/liquidity/notify/notices.js'); }).catch(function () {});
 })(window);
