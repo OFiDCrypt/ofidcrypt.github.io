@@ -119,7 +119,9 @@
     lv.bars.forEach((b, i) => {
       ctx.setLineDash([4, 4]); ctx.strokeStyle = bad('bars', i) ? '#ff6b6b' : 'rgba(255,255,255,.3)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(b.x, b.y, N.R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-      const rec = pic(barPath), w = rec && rec.el.naturalWidth ? rec.el.naturalWidth / ART_SCALE : CFG.bar.length, h = rec && rec.el.naturalHeight ? rec.el.naturalHeight / ART_SCALE : CFG.bar.thickness;
+      const rec = pic(barPath),
+        w = rec && rec.el.naturalWidth ? rec.el.naturalWidth / ART_SCALE : CFG.bar.length,
+        h = rec && rec.el.naturalHeight ? rec.el.naturalHeight / ART_SCALE : CFG.bar.thickness;
       drawPic(barPath, b.x, b.y, w, h, b.spin ? time * b.spin : 0);
       ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(b.x, b.y, 2.2, 0, Math.PI * 2); ctx.fill();
       outline('bars', i, () => { ctx.beginPath(); ctx.arc(b.x, b.y, 24, 0, Math.PI * 2); ctx.stroke(); });
@@ -154,7 +156,13 @@
   const listeners = [];   // other builder parts (js/submit.js) told after every change, to show whether the board is saved
   function changed() {
     state.problems = RULES.check(levelOut(), CFG);
-    if (!state.review) { try { localStorage.setItem(DRAFT, JSON.stringify({ level: state.level, pal: state.pal, swap: state.swap, name: state.name })); } catch (e) { /* storage full or private mode */ } }
+    if (!state.review) {
+      try {
+        localStorage.setItem(DRAFT, JSON.stringify({ level: state.level, pal: state.pal, swap: state.swap, name: state.name }));
+      } catch (e) {
+        /* storage full or private mode */
+      }
+    }
     renderRules(); renderProps();
     listeners.forEach(fn => { try { fn(); } catch (e) { /* one part's fault */ } });
   }
@@ -217,7 +225,13 @@
     const el = e.target, sel = state.sel; if (!sel || !el.dataset.prop) return;
     const item = state.level[sel.kind][sel.index];
     if (el.type === 'range') { if (!el.dataset.live) { remember(); el.dataset.live = '1'; } el.nextElementSibling.textContent = el.value; }
-    if (el.dataset.prop === 'w') { item.w = +el.value; item.x = clamp(item.x, item.w / 2, W - item.w / 2); state.level.chests.forEach(c => { if (c.platform === sel.index) c.offsetX = clamp(c.offsetX, -(item.w / 2 - 18), item.w / 2 - 18); }); }
+    if (el.dataset.prop === 'w') {
+      item.w = +el.value;
+      item.x = clamp(item.x, item.w / 2, W - item.w / 2);
+      state.level.chests.forEach(c => {
+        if (c.platform === sel.index) c.offsetX = clamp(c.offsetX, -(item.w / 2 - 18), item.w / 2 - 18);
+      });
+    }
     if (el.dataset.prop === 'speed') item.speed = (item.speed < 0 ? -1 : 1) * +el.value;
     if (el.dataset.prop === 'randomStart') { remember(); item.randomStart = el.checked; }
     state.problems = RULES.check(levelOut(), CFG); renderRules();
@@ -278,7 +292,10 @@
     }
     for (let i = lv.spikes.length - 1; i >= 0; i--) if (Math.hypot(pt.x - lv.spikes[i].x, pt.y - lv.spikes[i].y) < 22) return { kind: 'spikes', index: i };
     for (let i = lv.bars.length - 1; i >= 0; i--) if (Math.hypot(pt.x - lv.bars[i].x, pt.y - lv.bars[i].y) < 26) return { kind: 'bars', index: i };
-    for (let i = lv.platforms.length - 1; i >= 0; i--) { const p = lv.platforms[i]; if (Math.abs(pt.x - p.x) < p.w / 2 + 6 && Math.abs(pt.y - p.y) < p.h / 2 + 8) return { kind: 'platforms', index: i }; }
+    for (let i = lv.platforms.length - 1; i >= 0; i--) {
+      const p = lv.platforms[i];
+      if (Math.abs(pt.x - p.x) < p.w / 2 + 6 && Math.abs(pt.y - p.y) < p.h / 2 + 8) return { kind: 'platforms', index: i };
+    }
     return null;
   }
 
@@ -363,7 +380,11 @@
     { key: 'spike', label: 'Spike', table: KIT.spikes, def: 'spike', cols: 8, rows: 3, grid: true }];
   const img = (path, cls) => `<img class="${cls}" alt="" loading="lazy" decoding="async" src="../${path}" onload="this.classList.add('bl-in')">`;
   /** The look in use for one slot: the swapped one, or the theme's own. */
-  function inUse(L) { const defId = KIT.byId(state.pal)[L.def], id = state.swap[L.key] && L.table[state.swap[L.key]] ? state.swap[L.key] : defId; return { id, it: L.table[id], own: id === defId && !state.swap[L.key] }; }
+  function inUse(L) {
+    const defId = KIT.byId(state.pal)[L.def],
+      id = state.swap[L.key] && L.table[state.swap[L.key]] ? state.swap[L.key] : defId;
+    return { id, it: L.table[id], own: id === defId && !state.swap[L.key] };
+  }
   function renderLooks() {
     $('looks').innerHTML = LOOKS.map(L => {
       const tile = id => `<button class="bl-thumb" data-look="${L.key}" data-id="${id}" title="${esc(id + ' ' + L.table[id].name)}">${img(L.table[id].path, 'bl-thumb-img')}</button>`;
@@ -394,7 +415,13 @@
 
   // ---------- dialogs ----------
   // opts.ownButtons: the dialog's body has its own Cancel beside its main button (data-act="modal-close"), so the foot's lone Cancel is hidden
-  function openModal(title, html, opts) { $('modal-title').textContent = title; $('modal-body').innerHTML = html; $('modal').classList.toggle('bl-own-btns', !!(opts && opts.ownButtons)); $('modal').hidden = false; lock(true); }
+  function openModal(title, html, opts) {
+    $('modal-title').textContent = title;
+    $('modal-body').innerHTML = html;
+    $('modal').classList.toggle('bl-own-btns', !!(opts && opts.ownButtons));
+    $('modal').hidden = false;
+    lock(true);
+  }
   function closeModal() { $('modal').hidden = true; lock(false); }
   function lock(on) { document.documentElement.classList.toggle('bl-locked', on || !$('play').hidden || !$('modal').hidden); }
   function notice(title, text) { openModal(title, `<p>${esc(text)}</p>`); }
@@ -421,8 +448,13 @@
   }
   function openDialog() {
     const list = saved();
-    openModal('Open a level', list.length ? `<div class="bl-list">${list.map((s, i) => `<button data-open="${i}"><span>${esc(s.name)}</span><span class="bl-muted">${new Date(s.savedAt).toLocaleDateString()}</span></button>`).join('')}</div>
-      <p class="bl-muted bl-small">Opening one replaces the board. Undo brings the board back.</p>` : '<p class="bl-muted">No saved levels on this device yet.</p>');
+    openModal(
+      'Open a level',
+      list.length
+        ? `<div class="bl-list">${list.map((s, i) => `<button data-open="${i}"><span>${esc(s.name)}</span><span class="bl-muted">${new Date(s.savedAt).toLocaleDateString()}</span></button>`).join('')}</div>
+      <p class="bl-muted bl-small">Opening one replaces the board. Undo brings the board back.</p>`
+        : '<p class="bl-muted">No saved levels on this device yet.</p>'
+    );
     $('modal-body').onclick = e => {
       const b = e.target.closest('[data-open]'); if (!b) return;
       const s = saved()[+b.dataset.open]; if (!s) return;
@@ -432,14 +464,26 @@
   }
   function exportDialog() {
     const data = JSON.stringify({ format: 'blinko-level/1', name: state.name, palette: state.pal, swap: state.swap, level: levelOut() }, null, 2);
-    openModal('Export or import', `<p class="bl-muted bl-small">The level as a file, in the same shape as level 1, plus its theme.</p>
+    openModal(
+      'Export or import',
+      `<p class="bl-muted bl-small">The level as a file, in the same shape as level 1, plus its theme.</p>
       <div class="bl-row"><button class="bl-btn bl-primary" id="ex-dl">Download file</button><button class="bl-btn" id="ex-copy">Copy</button><label class="bl-btn">Import a file<input type="file" id="ex-file" accept="application/json,.json" hidden></label></div>
-      <p class="bl-muted bl-small" id="ex-msg"></p>`);
+      <p class="bl-muted bl-small" id="ex-msg"></p>`
+    );
     $('ex-dl').onclick = () => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
       a.download = (levelOut().id || 'level') + '.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     };
-    $('ex-copy').onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(data) : Promise.reject()).then(() => { $('ex-msg').textContent = 'Copied.'; }, () => { $('ex-msg').textContent = 'Could not copy on this browser; use Download file.'; }); };
+    $('ex-copy').onclick = () => {
+      (navigator.clipboard ? navigator.clipboard.writeText(data) : Promise.reject()).then(
+        () => {
+          $('ex-msg').textContent = 'Copied.';
+        },
+        () => {
+          $('ex-msg').textContent = 'Could not copy on this browser; use Download file.';
+        }
+      );
+    };
     $('ex-file').onchange = e => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
       f.text().then(txt => {
@@ -459,7 +503,10 @@
     const problems = GB.validate.level(level);
     if (problems.length) { notice('This level cannot run yet', problems[0]); return; }
     if (state.problems.length && !force) {
-      openModal('Some rules are not met', `<p>${state.problems.length} rule${state.problems.length === 1 ? '' : 's'} not met. You can still try it, to see how it plays.</p><div class="bl-row"><button class="bl-btn bl-primary" id="play-anyway">Test it anyway</button></div>`);
+      openModal(
+        'Some rules are not met',
+        `<p>${state.problems.length} rule${state.problems.length === 1 ? '' : 's'} not met. You can still try it, to see how it plays.</p><div class="bl-row"><button class="bl-btn bl-primary" id="play-anyway">Test it anyway</button></div>`
+      );
       $('play-anyway').onclick = () => { closeModal(); testPlay(true); };
       return;
     }

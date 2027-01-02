@@ -33,7 +33,24 @@
   const SIGMA = [0x61707865, 0x3320646e, 0x79622d32, 0x6b206574];   // "expand 32-byte k"
   /** 20 rounds over the 16-word state; `hsalsa` returns words 0,5,10,15,6,7,8,9 without the feed-forward. */
   function core(k, n16, hsalsa) {
-    const x = [SIGMA[0], u32(k, 0), u32(k, 4), u32(k, 8), u32(k, 12), SIGMA[1], u32(n16, 0), u32(n16, 4), u32(n16, 8), u32(n16, 12), SIGMA[2], u32(k, 16), u32(k, 20), u32(k, 24), u32(k, 28), SIGMA[3]];
+    const x = [
+      SIGMA[0],
+      u32(k, 0),
+      u32(k, 4),
+      u32(k, 8),
+      u32(k, 12),
+      SIGMA[1],
+      u32(n16, 0),
+      u32(n16, 4),
+      u32(n16, 8),
+      u32(n16, 12),
+      SIGMA[2],
+      u32(k, 16),
+      u32(k, 20),
+      u32(k, 24),
+      u32(k, 28),
+      SIGMA[3],
+    ];
     const s = x.slice();
     const qr = (a, b, c, d) => { s[b] ^= rotl((s[a] + s[d]) | 0, 7); s[c] ^= rotl((s[b] + s[a]) | 0, 9); s[d] ^= rotl((s[c] + s[b]) | 0, 13); s[a] ^= rotl((s[d] + s[c]) | 0, 18); };
     for (let i = 0; i < 10; i++) {

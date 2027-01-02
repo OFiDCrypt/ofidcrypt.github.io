@@ -36,7 +36,15 @@
     try {
       const s = JSON.parse((store && store.getItem(KEY)) || 'null');
       if (s && s.version === 1) {
-        Object.keys(base.series).forEach(id => { if (s.series && s.series[id]) base.series[id] = { ...base.series[id], ...s.series[id], shares: { ...base.series[id].shares, ...s.series[id].shares }, sources: { ...base.series[id].sources, ...s.series[id].sources } }; });
+        Object.keys(base.series).forEach(id => {
+          if (s.series && s.series[id])
+            base.series[id] = {
+              ...base.series[id],
+              ...s.series[id],
+              shares: { ...base.series[id].shares, ...s.series[id].shares },
+              sources: { ...base.series[id].sources, ...s.series[id].sources },
+            };
+        });
         if (s.boosts) base.boosts = { ...base.boosts, ...s.boosts, sources: { ...base.boosts.sources, ...s.boosts.sources } };
       }
     } catch (e) { /* nothing saved, or unreadable: defaults */ }

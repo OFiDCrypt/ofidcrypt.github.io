@@ -190,7 +190,12 @@
         try { globalThis.removeEventListener('deviceorientation', onTurn); } catch (e) { /* gone */ }
         const from = el.style.transform;
         el.style.transform = 'none';   // the end shows the card straight on, easing back there
-        try { if (from && from !== 'none' && el.animate) el.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); } catch (e) { /* straight on at once */ }
+        try {
+          if (from && from !== 'none' && el.animate)
+            el.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        } catch (e) {
+          /* straight on at once */
+        }
       },
     };
   }
@@ -382,7 +387,15 @@
     const card = el('div', 'gr-card', col);
     stage.style.setProperty('--gr-c', GLOW[o.rarity] || GLOW.rare);
     const glow = el('div', 'gr-glow', card);
-    const beams = reduced ? [] : [-34, -16, 0, 16, 34].map((deg, i) => { const b = el('div', 'gr-beam', card); b.style.left = `${45.5 + (i - 2) * 9}%`; b.style.transform = `rotate(${deg}deg) scaleY(0)`; b.dataset.deg = deg; return b; });
+    const beams = reduced
+      ? []
+      : [-34, -16, 0, 16, 34].map((deg, i) => {
+          const b = el('div', 'gr-beam', card);
+          b.style.left = `${45.5 + (i - 2) * 9}%`;
+          b.style.transform = `rotate(${deg}deg) scaleY(0)`;
+          b.dataset.deg = deg;
+          return b;
+        });
     const rays = el('canvas', 'gr-rays', card);
     const warm = el('div', 'gr-warm', card);   // the beams warming the card's edges (behind the card, outside its 3D turn)
     const lens = el('div', 'gr-lens', card);   // the close-ups zoom this, not the stage
@@ -515,10 +528,32 @@
         // (the camera scales from the top of the screen: translateY(18%) scale(1.9) shows the lamps above the card)
         anim(run, camera, [{ transform: 'translateY(18%) scale(1.9)' }, { transform: camAt(CAM_REST) }], { ...P.panDown, ease: 'cubic-bezier(.45,0,.2,1)' });
         // flicker: the lights stutter, and each flash catches the card a little more
-        const flick = [{ opacity: 0.8 }, { opacity: 0.1, offset: 0.15 }, { opacity: 0.95, offset: 0.3 }, { opacity: 0.2, offset: 0.45 }, { opacity: 1, offset: 0.62 }, { opacity: 0.35, offset: 0.75 }, { opacity: 1 }];
+        const flick = [
+          { opacity: 0.8 },
+          { opacity: 0.1, offset: 0.15 },
+          { opacity: 0.95, offset: 0.3 },
+          { opacity: 0.2, offset: 0.45 },
+          { opacity: 1, offset: 0.62 },
+          { opacity: 0.35, offset: 0.75 },
+          { opacity: 1 },
+        ];
         anim(run, spotL, flick, { ...P.flicker, ease: 'linear' });
         anim(run, spotR, flick, { ...P.flicker, ease: 'linear' });
-        if (bd) anim(run, bd.veil, [{ opacity: 0.74 }, { opacity: 0.6, offset: 0.15 }, { opacity: 0.1, offset: 0.3 }, { opacity: 0.5, offset: 0.45 }, { opacity: 0, offset: 0.62 }, { opacity: 0.3, offset: 0.75 }, { opacity: 0 }], { ...P.flicker, ease: 'linear' });
+        if (bd)
+          anim(
+            run,
+            bd.veil,
+            [
+              { opacity: 0.74 },
+              { opacity: 0.6, offset: 0.15 },
+              { opacity: 0.1, offset: 0.3 },
+              { opacity: 0.5, offset: 0.45 },
+              { opacity: 0, offset: 0.62 },
+              { opacity: 0.3, offset: 0.75 },
+              { opacity: 0 },
+            ],
+            { ...P.flicker, ease: 'linear' }
+          );
         // the shade is a dark layer on each side of the card that fades as the lights catch it (no filter in the 3D card: see the CSS)
         shades.forEach(sh => anim(run, sh, [{ opacity: 0.82 }, { opacity: 0.3, offset: 0.3 }, { opacity: 0.7, offset: 0.45 }, { opacity: 0 }], { ...P.flicker, ease: 'linear' }));
         anim(run, pool, [{ opacity: 0 }, { opacity: 1 }], P.flicker);
@@ -527,25 +562,101 @@
         anim(run, warm, [{ opacity: 0 }, { opacity: 1 }], { at: P.turn.at + P.turn.ms, ms: 600 });
         // once the lights have settled they breathe a very little, out of step with each other, and the dust drifts
         const settled = P.flicker.at + P.flicker.ms;
-        beamCanvases.forEach((c, i) => { const a = c.animate ? c.animate([{ opacity: 1 }, { opacity: 0.84 }, { opacity: 1 }], { duration: 3400 + i * 700, delay: settled + i * 500, iterations: Infinity, easing: 'ease-in-out' }) : null; if (a) ambient.push(a); });
-        dust.forEach((d, i) => { const a = d.animate ? d.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${(i % 2 ? 1 : -1) * (6 + (i % 4) * 3)}px, ${-10 - (i % 5) * 4}px)` }, { transform: 'translate(0,0)' }], { duration: 5200 + (i % 4) * 900, delay: -(i * 610), iterations: Infinity, easing: 'ease-in-out' }) : null; if (a) ambient.push(a); });
+        beamCanvases.forEach((c, i) => {
+          const a = c.animate
+            ? c.animate([{ opacity: 1 }, { opacity: 0.84 }, { opacity: 1 }], {
+                duration: 3400 + i * 700,
+                delay: settled + i * 500,
+                iterations: Infinity,
+                easing: 'ease-in-out',
+              })
+            : null;
+          if (a) ambient.push(a);
+        });
+        dust.forEach((d, i) => {
+          const a = d.animate
+            ? d.animate(
+                [
+                  { transform: 'translate(0,0)' },
+                  { transform: `translate(${(i % 2 ? 1 : -1) * (6 + (i % 4) * 3)}px, ${-10 - (i % 5) * 4}px)` },
+                  { transform: 'translate(0,0)' },
+                ],
+                { duration: 5200 + (i % 4) * 900, delay: -(i * 610), iterations: Infinity, easing: 'ease-in-out' }
+              )
+            : null;
+          if (a) ambient.push(a);
+        });
         // the build-up: the rarity glow swells behind the card, then the beams shoot up just before the turn
-        anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' }, { opacity: 0.55, transform: 'translate(-50%,-50%) scale(.8)', offset: 0.6 }, { opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' }], { at: P.flicker.at + 150, ms: P.turn.at - P.flicker.at, ease: 'ease-in' });
-        beams.forEach((b, i) => anim(run, b, [{ opacity: 0, transform: `rotate(${b.dataset.deg}deg) scaleY(0)` }, { opacity: 0.85, transform: `rotate(${b.dataset.deg}deg) scaleY(1)`, offset: 0.35 }, { opacity: 0, transform: `rotate(${b.dataset.deg}deg) scaleY(1)` }], { at: P.turn.at - 260 + Math.abs(i - 2) * 45, ms: 1100, ease: 'cubic-bezier(.2,.9,.3,1)' }));
-        anim(run, glow, [{ opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1.15)' }], { at: P.turn.at + P.turn.ms, ms: 900, ease: 'ease-out' });
+        anim(
+          run,
+          glow,
+          [
+            { opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' },
+            { opacity: 0.55, transform: 'translate(-50%,-50%) scale(.8)', offset: 0.6 },
+            { opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' },
+          ],
+          { at: P.flicker.at + 150, ms: P.turn.at - P.flicker.at, ease: 'ease-in' }
+        );
+        beams.forEach((b, i) =>
+          anim(
+            run,
+            b,
+            [
+              { opacity: 0, transform: `rotate(${b.dataset.deg}deg) scaleY(0)` },
+              { opacity: 0.85, transform: `rotate(${b.dataset.deg}deg) scaleY(1)`, offset: 0.35 },
+              { opacity: 0, transform: `rotate(${b.dataset.deg}deg) scaleY(1)` },
+            ],
+            { at: P.turn.at - 260 + Math.abs(i - 2) * 45, ms: 1100, ease: 'cubic-bezier(.2,.9,.3,1)' }
+          )
+        );
+        anim(
+          run,
+          glow,
+          [
+            { opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' },
+            { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1.15)' },
+          ],
+          { at: P.turn.at + P.turn.ms, ms: 900, ease: 'ease-out' }
+        );
         // the turn, with a lift; the face shows at the halfway point, where the sparks and the rays go off. Once it has turned the card goes
         // flat (flatten), so the close-ups zoom a plain picture and not a 3D one.
-        const turn = anim(run, flip, [{ transform: 'rotateY(0) translateZ(0) scale(1)' }, { transform: 'rotateY(100deg) translateZ(60px) scale(1.12)', offset: 0.55 }, { transform: 'rotateY(180deg) translateZ(0) scale(1)' }], { ...P.turn, ease: 'cubic-bezier(.5,0,.25,1.25)' });
+        const turn = anim(
+          run,
+          flip,
+          [
+            { transform: 'rotateY(0) translateZ(0) scale(1)' },
+            { transform: 'rotateY(100deg) translateZ(60px) scale(1.12)', offset: 0.55 },
+            { transform: 'rotateY(180deg) translateZ(0) scale(1)' },
+          ],
+          { ...P.turn, ease: 'cubic-bezier(.5,0,.25,1.25)' }
+        );
         // which side shows: the back until the card is edge on, then the face (the same easing as the turn, and edge on at 49.5% of it)
         const edge = 0.495, side = show => [{ visibility: show[0] }, { visibility: show[0], offset: edge }, { visibility: show[1], offset: Math.min(1, edge + 0.0005) }, { visibility: show[1] }];
         anim(run, backSide, side(['visible', 'hidden']), { ...P.turn, ease: 'cubic-bezier(.5,0,.25,1.25)' });
         anim(run, faceSide, side(['hidden', 'visible']), { ...P.turn, ease: 'cubic-bezier(.5,0,.25,1.25)' });
         if (turn && turn.finished) turn.finished.then(flatten, () => {});
         const half = P.turn.at + P.turn.ms * 0.5;
-        anim(run, rays, [{ opacity: 0, transform: 'translate(-50%,-50%) rotate(0deg)' }, { opacity: 1, offset: 0.2 }, { opacity: 0, transform: 'translate(-50%,-50%) rotate(40deg)' }], { at: half, ms: 1500, ease: 'ease-out' });
+        anim(
+          run,
+          rays,
+          [
+            { opacity: 0, transform: 'translate(-50%,-50%) rotate(0deg)' },
+            { opacity: 1, offset: 0.2 },
+            { opacity: 0, transform: 'translate(-50%,-50%) rotate(40deg)' },
+          ],
+          { at: half, ms: 1500, ease: 'ease-out' }
+        );
         sparks.forEach((s, i) => {
           const a = (i / sparks.length) * Math.PI * 2, d = w * (0.75 + (i % 3) * 0.22);
-          anim(run, s, [{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.3)` }], { at: half + (i % 4) * 25, ms: 700, ease: 'cubic-bezier(.1,.7,.3,1)' });
+          anim(
+            run,
+            s,
+            [
+              { opacity: 1, transform: 'translate(0,0) scale(1)' },
+              { opacity: 0, transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.3)` },
+            ],
+            { at: half + (i % 4) * 25, ms: 700, ease: 'cubic-bezier(.1,.7,.3,1)' }
+          );
         });
         // Three close-ups, each a pan from left to right across one part of the card, then a fast zoom out. The lens zooms the card while the
         // camera rests (aim below); zooms are the same as the first version's camera ones, measured against the unscaled screen.
@@ -576,16 +687,38 @@
         // the warm edges and the glow stay at the card's resting size, so they step out of sight while the card is zoomed, and come back with the zoom out
         anim(run, warm, [{ opacity: 1 }, { opacity: 0 }], { at: P.panLogo.at - BLOOM, ms: BLOOM, ease: 'linear' });
         anim(run, warm, [{ opacity: 0 }, { opacity: 1 }], { at: P.zoomOut.at + 200, ms: 400 });
-        anim(run, glow, [{ opacity: 0.35, transform: 'translate(-50%,-50%) scale(1.15)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.15)' }], { at: P.panLogo.at - BLOOM, ms: BLOOM, ease: 'linear' });
+        anim(
+          run,
+          glow,
+          [
+            { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1.15)' },
+            { opacity: 0, transform: 'translate(-50%,-50%) scale(1.15)' },
+          ],
+          { at: P.panLogo.at - BLOOM, ms: BLOOM, ease: 'linear' }
+        );
         anim(run, glow, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(1.15)' }, { opacity: 0.35, transform: 'translate(-50%,-50%) scale(1.15)' }], { at: P.zoomOut.at + 200, ms: 400 });
         const glideAt = P.panBottom.ms * (0.5 - GLIDE / 2), padMs = P.panBottom.ms * (0.5 - GLIDE / 2);
         PEEL.forEach((sh, k) => {   // each pad's light: across its part of the panel while the camera rests on that pad, brighter on the second
           const [x0, x1] = sh.sweep, peak = k ? 0.7 : 0.5;
-          anim(run, scan.firstChild, [{ left: `${(x0 / 750) * 100}%`, opacity: 0 }, { opacity: peak, offset: 0.5 }, { left: `${((x1 - 44) / 750) * 100}%`, opacity: 0 }], { at: P.panBottom.at + k * (P.panBottom.ms - padMs), ms: k ? padMs : glideAt, ease: 'ease-in-out' });
+          anim(
+            run,
+            scan.firstChild,
+            [
+              { left: `${(x0 / 750) * 100}%`, opacity: 0 },
+              { opacity: peak, offset: 0.5 },
+              { left: `${((x1 - 44) / 750) * 100}%`, opacity: 0 },
+            ],
+            { at: P.panBottom.at + k * (P.panBottom.ms - padMs), ms: k ? padMs : glideAt, ease: 'ease-in-out' }
+          );
         });
         anim(run, lines, [{ opacity: 0.25 }, { opacity: 0 }], { at: P.zoomOut.at, ms: 360, ease: 'ease-out' });
         if (byFrames) {
-          glideSteps.push({ at: P.zoomOut.at, ms: P.zoomOut.ms, keys: [Object.assign({ offset: 0 }, lensAimParts(box, view, 0.78, 0.42, 2.9)), { offset: 1, tx: 0, ty: 0, L: 1 }], ease: bezier(0.3, 0.7, 0.2, 1.06) });
+          glideSteps.push({
+            at: P.zoomOut.at,
+            ms: P.zoomOut.ms,
+            keys: [Object.assign({ offset: 0 }, lensAimParts(box, view, 0.78, 0.42, 2.9)), { offset: 1, tx: 0, ty: 0, L: 1 }],
+            ease: bezier(0.3, 0.7, 0.2, 1.06),
+          });
           lensGlide = LensGlide(glideSteps);
           const t0 = (globalThis.performance && performance.now) ? performance.now() : Date.now();
           const frame = () => {
@@ -597,7 +730,12 @@
           if (typeof globalThis.requestAnimationFrame === 'function') lensRaf = globalThis.requestAnimationFrame(frame);
         } else anim(run, lens, [{ transform: aim(0.78, 0.42, 2.9) }, { transform: 'translate(0px, 0px) scale(1)' }], { ...P.zoomOut, ease: 'cubic-bezier(.3,.7,.2,1.06)' });
         // refocus: the face comes back from a blur, like a lens pulling sharp (the blur is on the picture, never on the turning card)
-        anim(run, face, [{ filter: 'blur(7px)' }, { filter: 'blur(7px)', offset: 0.3 }, { filter: 'blur(1.5px)', offset: 0.7 }, { filter: 'blur(0)' }], { at: P.zoomOut.at, ms: 620, ease: 'ease-out' });
+        anim(
+          run,
+          face,
+          [{ filter: 'blur(7px)' }, { filter: 'blur(7px)', offset: 0.3 }, { filter: 'blur(1.5px)', offset: 0.7 }, { filter: 'blur(0)' }],
+          { at: P.zoomOut.at, ms: 620, ease: 'ease-out' }
+        );
         anim(run, holo.firstChild, [{ left: '-60%' }, { left: '130%' }], { at: P.zoomOut.at + 150, ms: 900, ease: 'ease-in-out' });
         anim(run, nameEl, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { at: P.zoomOut.at + 150, ms: 300 });
         if (tiles) {

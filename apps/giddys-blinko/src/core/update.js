@@ -26,7 +26,22 @@
       const running = env.running || GB.BUILD;
       const every = env.everyMs || cfg.everyMs || 300000;
       const setT = env.setTimer || setTimeout, clearT = env.clearTimer || clearTimeout;
-      const listen = env.listen || ((name, fn, target) => { const t = target === 'document' ? (typeof document !== 'undefined' ? document : null) : (typeof addEventListener === 'function' ? globalThis : null); if (t) t.addEventListener(name, fn); return () => { if (t) t.removeEventListener(name, fn); }; });
+      const listen =
+        env.listen ||
+        ((name, fn, target) => {
+          const t =
+            target === 'document'
+              ? typeof document !== 'undefined'
+                ? document
+                : null
+              : typeof addEventListener === 'function'
+                ? globalThis
+                : null;
+          if (t) t.addEventListener(name, fn);
+          return () => {
+            if (t) t.removeEventListener(name, fn);
+          };
+        });
       let timer = null, stopped = false, shown = null, latest = null;
 
       const check = async () => {

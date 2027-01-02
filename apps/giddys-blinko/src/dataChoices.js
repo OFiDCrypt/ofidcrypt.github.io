@@ -26,21 +26,60 @@
   const CONTACT = 'hello@giddys.ca';   // Giddy's own inbox (the delete-account page and the Play Console use the same one)
 
   const CHOICES = [
-    { id: 'name', label: 'MY NAME AND LEADERBOARD PLACE', title: 'Remove your name?',
-      body: 'Your name goes back to a made-up one and you leave the leaderboards. Your points, cards and unlocks stay.', ok: 'REMOVE', done: 'Your name is removed and you are off the leaderboards.' },
-    { id: 'email', label: 'MY EMAIL SIGN-IN', when: p => !!(p && p.emailSignedIn), title: 'Remove your email sign-in?', prove: true,
-      body: 'You keep playing on this phone with your points and cards, but you can\u2019t sign in with your email on another phone. We send a code to your email first to make sure it\u2019s yours. You can add an email again later.', ok: 'REMOVE',
+    {
+      id: 'name',
+      label: 'MY NAME AND LEADERBOARD PLACE',
+      title: 'Remove your name?',
+      body: 'Your name goes back to a made-up one and you leave the leaderboards. Your points, cards and unlocks stay.',
+      ok: 'REMOVE',
+      done: 'Your name is removed and you are off the leaderboards.',
+    },
+    {
+      id: 'email',
+      label: 'MY EMAIL SIGN-IN',
+      when: p => !!(p && p.emailSignedIn),
+      title: 'Remove your email sign-in?',
+      prove: true,
+      body: 'You keep playing on this phone with your points and cards, but you can\u2019t sign in with your email on another phone. We send a code to your email first to make sure it\u2019s yours. You can add an email again later.',
+      ok: 'REMOVE',
       done: 'Your email sign-in is removed, and your email is deleted from our sign-in service too.',
-      kept: apps => `Your email sign-in is removed from your points. Your email stays in our sign-in service because you use it for ${apps}.`,
-      half: `Your email sign-in is removed from your points. Our sign-in service didn\u2019t answer, so email ${CONTACT} and we\u2019ll delete your email there too.` },
-    { id: 'submissions', label: 'IDEAS AND LEVELS I SENT', title: 'Delete your ideas and levels?',
-      body: 'Blog post ideas and world builder levels you sent are deleted, including ones still waiting for review. Your points and cards stay.', ok: 'DELETE', done: 'Your ideas and levels are deleted.' },
-    { id: 'crashes', label: 'CRASH REPORTS FROM THIS PHONE', when: () => !!(GB.AppReports && GB.AppReports.on()), title: 'Delete your crash reports?',
-      body: 'Reports this phone sent when the game hit a problem while you were signed in are deleted. Your points and cards stay.', ok: 'DELETE', done: 'Your crash reports are deleted.' },
-    { id: 'chat', label: 'MY ASK GIDDY CHAT', title: 'Clear your Ask Giddy chat?', local: true,
-      body: 'The chat on this phone is cleared. Giddy\u2019s server doesn\u2019t keep chats: it forgets them after 2 hours.', ok: 'CLEAR', done: 'Your Ask Giddy chat is cleared.' },
-    { id: 'other', label: 'SOMETHING ELSE', title: 'Delete something else', info: true,
-      body: `Email ${CONTACT} from the address on your account, or with your account\u2019s name, and say what you\u2019d like deleted. Points, unlocks and cards go with the whole account (DELETE ACCOUNT).` },
+      kept: apps =>
+        `Your email sign-in is removed from your points. Your email stays in our sign-in service because you use it for ${apps}.`,
+      half: `Your email sign-in is removed from your points. Our sign-in service didn\u2019t answer, so email ${CONTACT} and we\u2019ll delete your email there too.`,
+    },
+    {
+      id: 'submissions',
+      label: 'IDEAS AND LEVELS I SENT',
+      title: 'Delete your ideas and levels?',
+      body: 'Blog post ideas and world builder levels you sent are deleted, including ones still waiting for review. Your points and cards stay.',
+      ok: 'DELETE',
+      done: 'Your ideas and levels are deleted.',
+    },
+    {
+      id: 'crashes',
+      label: 'CRASH REPORTS FROM THIS PHONE',
+      when: () => !!(GB.AppReports && GB.AppReports.on()),
+      title: 'Delete your crash reports?',
+      body: 'Reports this phone sent when the game hit a problem while you were signed in are deleted. Your points and cards stay.',
+      ok: 'DELETE',
+      done: 'Your crash reports are deleted.',
+    },
+    {
+      id: 'chat',
+      label: 'MY ASK GIDDY CHAT',
+      title: 'Clear your Ask Giddy chat?',
+      local: true,
+      body: 'The chat on this phone is cleared. Giddy\u2019s server doesn\u2019t keep chats: it forgets them after 2 hours.',
+      ok: 'CLEAR',
+      done: 'Your Ask Giddy chat is cleared.',
+    },
+    {
+      id: 'other',
+      label: 'SOMETHING ELSE',
+      title: 'Delete something else',
+      info: true,
+      body: `Email ${CONTACT} from the address on your account, or with your account\u2019s name, and say what you\u2019d like deleted. Points, unlocks and cards go with the whole account (DELETE ACCOUNT).`,
+    },
   ];
 
   const APP_NAMES = { 'trip-sheet': 'Trip Sheet', blinko: 'Giddy\u2019s Blinko', ofidcrypt: 'your OFiDCrypt account' };   // keptFor names from the sign-in service (account-service src/leaveApp.js)
@@ -79,7 +118,19 @@
       if (c.info) return ui.show({ title: c.title, body: c.body });
       if (!(await ui.confirm({ title: c.title, body: c.body, ok: c.ok, cancel: 'KEEP IT' }))) return;
       if (c.prove && emailProof) return removeEmail(c);
-      if (c.local) { try { if (chatReset) chatReset(); try { globalThis.sessionStorage.removeItem('giddy-chat.session'); } catch (e) { /* private mode */ } } catch (e) { /* nothing open */ } return ui.show({ title: 'Done', body: c.done }); }
+      if (c.local) {
+        try {
+          if (chatReset) chatReset();
+          try {
+            globalThis.sessionStorage.removeItem('giddy-chat.session');
+          } catch (e) {
+            /* private mode */
+          }
+        } catch (e) {
+          /* nothing open */
+        }
+        return ui.show({ title: 'Done', body: c.done });
+      }
       try {
         const r = await request('POST', '/v1/me/data/remove', { part: c.id });
         if (r && r.me && apply) apply(r.me);

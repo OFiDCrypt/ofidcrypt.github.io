@@ -44,7 +44,16 @@
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2 + Math.random() * 0.6, r = radius * (0.5 + Math.random() * 0.5);
         const dot = scene.add.image(x, y, 'fx/glow').setDepth(depth).setBlendMode('ADD').setScale(0.07 + Math.random() * 0.05).setTint(color === null ? GB.Effects.hue(i / count) : color);
-        scene.tweens.add({ targets: dot, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, alpha: 0, scale: 0.02, duration: duration * (0.7 + Math.random() * 0.5), ease: 'Quad.easeOut', onComplete: () => dot.destroy() });
+        scene.tweens.add({
+          targets: dot,
+          x: x + Math.cos(a) * r,
+          y: y + Math.sin(a) * r,
+          alpha: 0,
+          scale: 0.02,
+          duration: duration * (0.7 + Math.random() * 0.5),
+          ease: 'Quad.easeOut',
+          onComplete: () => dot.destroy(),
+        });
       }
     },
 
@@ -126,7 +135,16 @@
       for (let i = 0; i < 7; i++) {
         const a = (i / 7) * 6.283 + Math.random() * 0.5, d = 6 + Math.random() * 10;
         const puff = scene.add.image(x, y, 'fx/puff').setDepth(9).setScale(0.25).setAlpha(0.9).setTint(tints[i % 3]);
-        scene.tweens.add({ targets: puff, x: x + Math.cos(a) * (d + 14), y: y + Math.sin(a) * (d + 8) - 10, scale: 0.7 + Math.random() * 0.4, alpha: 0, duration: 520 + Math.random() * 200, ease: 'Quad.easeOut', onComplete: () => puff.destroy() });
+        scene.tweens.add({
+          targets: puff,
+          x: x + Math.cos(a) * (d + 14),
+          y: y + Math.sin(a) * (d + 8) - 10,
+          scale: 0.7 + Math.random() * 0.4,
+          alpha: 0,
+          duration: 520 + Math.random() * 200,
+          ease: 'Quad.easeOut',
+          onComplete: () => puff.destroy(),
+        });
       }
     },
 
@@ -163,7 +181,17 @@
       // A card the player did not have before wears a gold NEW! badge on its top corner.
       let badge = null;
       if (isNew) {
-        badge = GB.ui.text(scene, x - w / 2 + 6, y - h / 2 + 8, 'NEW!', { fontSize: '13px', color: '#ffe36a', fontStyle: 'bold', stroke: '#7a1d00', strokeThickness: 4 }).setOrigin(0, 0.5).setDepth(22).setAlpha(0);
+        badge = GB.ui
+          .text(scene, x - w / 2 + 6, y - h / 2 + 8, 'NEW!', {
+            fontSize: '13px',
+            color: '#ffe36a',
+            fontStyle: 'bold',
+            stroke: '#7a1d00',
+            strokeThickness: 4,
+          })
+          .setOrigin(0, 0.5)
+          .setDepth(22)
+          .setAlpha(0);
         badge.angle = -12;   // a little tilt
         dec.push(badge);
       }
@@ -224,7 +252,18 @@
       const edge = scene.add.graphics().setDepth(20.5).setAlpha(0);
       const keep = GB.heldEdge.attach(scene, edge, () => ({ x: card.x, y: card.y, w: card.displayWidth, h: card.displayHeight }), { lw: 3, r: 6, pad: 1.5 });
       const show = GB.backShow ? GB.backShow(scene, card) : GB.CardBack.attach(scene, card);
-      const end = () => { keep.stop(); show.release(); [card, edge].forEach(o => { scene.tweens.killTweensOf(o); o.destroy(); }); if (dock) { if (dock.prepare) dock.prepare(); if (dock.done) dock.done(); } };
+      const end = () => {
+        keep.stop();
+        show.release();
+        [card, edge].forEach(o => {
+          scene.tweens.killTweensOf(o);
+          o.destroy();
+        });
+        if (dock) {
+          if (dock.prepare) dock.prepare();
+          if (dock.done) dock.done();
+        }
+      };
       if (!motion) { end(); return; }
       scene.tweens.add({ targets: [card, edge], alpha: 1, duration: 140, onComplete: () => show.play({ mode: 'glint', ms: GB.CONFIG.card.backShowMs * 0.5, onDone: () => {
         if (!dock || !dock.to) { scene.tweens.add({ targets: [card, edge], alpha: 0, duration: 260, onComplete: end }); return; }
@@ -299,9 +338,24 @@
       if (!sprite.gbRest) sprite.gbRest = { x: sprite.scaleX, y: sprite.scaleY };
       const rest = sprite.gbRest;
       sprite.setScale(rest.x, rest.y);
-      scene.tweens.add({ targets: sprite, scaleX: rest.x * scale, scaleY: rest.y * scale, duration: up, ease: 'Quad.easeOut',
-        onComplete: () => scene.tweens.add({ targets: sprite, scaleX: rest.x, scaleY: rest.y, duration: down, ease: 'Back.easeOut', onStop: () => sprite.setScale(rest.x, rest.y), onComplete: () => sprite.setScale(rest.x, rest.y) }),
-        onStop: () => sprite.setScale(rest.x, rest.y) });
+      scene.tweens.add({
+        targets: sprite,
+        scaleX: rest.x * scale,
+        scaleY: rest.y * scale,
+        duration: up,
+        ease: 'Quad.easeOut',
+        onComplete: () =>
+          scene.tweens.add({
+            targets: sprite,
+            scaleX: rest.x,
+            scaleY: rest.y,
+            duration: down,
+            ease: 'Back.easeOut',
+            onStop: () => sprite.setScale(rest.x, rest.y),
+            onComplete: () => sprite.setScale(rest.x, rest.y),
+          }),
+        onStop: () => sprite.setScale(rest.x, rest.y),
+      });
     },
 
     /** Lift, grow and fade a sprite, then remove it. */

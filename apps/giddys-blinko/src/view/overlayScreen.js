@@ -186,7 +186,17 @@
       const now = Date.now(), end = Math.max(...run.items.map(i => i.at + GLIDE_MS), now);
       if (end <= now) { this.stopSweep(); return; }
       run.pose(now);
-      scene.tweens.add({ targets: run, t: 1, duration: end - now + 20, onUpdate: () => { if (this.sweeping === run) run.pose(Date.now()); }, onComplete: () => { if (this.sweeping === run) this.stopSweep(); } });
+      scene.tweens.add({
+        targets: run,
+        t: 1,
+        duration: end - now + 20,
+        onUpdate: () => {
+          if (this.sweeping === run) run.pose(Date.now());
+        },
+        onComplete: () => {
+          if (this.sweeping === run) this.stopSweep();
+        },
+      });
     }
 
     /** Put everything in its place at once (the glide has ended, or something is about to happen to the pieces). */

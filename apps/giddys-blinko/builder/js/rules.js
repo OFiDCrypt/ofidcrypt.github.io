@@ -55,12 +55,25 @@
     B.forEach((b, i) => {
       const moving = b.spin !== 0;
       const wallGap = n.R + n.d + n.m;
-      if (b.x < wallGap || b.x > n.width - wallGap) add('B', `${label('bars', i)} is too close to the side: keep its centre between ${round1(wallGap)} and ${round1(n.width - wallGap)}.`, [{ kind: 'bars', index: i }]);
+      if (b.x < wallGap || b.x > n.width - wallGap)
+        add(
+          'B',
+          `${label('bars', i)} is too close to the side: keep its centre between ${round1(wallGap)} and ${round1(n.width - wallGap)}.`,
+          [{ kind: 'bars', index: i }]
+        );
       if (b.y < n.sky + n.d + n.R) add('top', `${label('bars', i)} reaches into the sky zone: move it down to y ${round1(n.sky + n.d + n.R)} or lower.`, [{ kind: 'bars', index: i }]);
       if (b.y + n.R > n.lowest) add('bottom', `${label('bars', i)} comes too close to the character: move it up to y ${round1(n.lowest - n.R)} or higher.`, [{ kind: 'bars', index: i }]);
       for (let j = i + 1; j < B.length; j++) {
         const dist = Math.hypot(b.x - B[j].x, b.y - B[j].y), need = n.R * 2 + 2;
-        if (dist <= need) add('A', `${label('bars', i)} and ${label('bars', j)} overlap when they turn (${round1(dist)} apart, more than ${round1(need)} needed).`, [{ kind: 'bars', index: i }, { kind: 'bars', index: j }]);
+        if (dist <= need)
+          add(
+            'A',
+            `${label('bars', i)} and ${label('bars', j)} overlap when they turn (${round1(dist)} apart, more than ${round1(need)} needed).`,
+            [
+              { kind: 'bars', index: i },
+              { kind: 'bars', index: j },
+            ]
+          );
       }
       P.forEach((p, k) => {
         const dist = boxDist(b.x, b.y, p), need = moving ? n.R + 2 : n.R + n.d + n.m;
@@ -80,12 +93,28 @@
         if (!overlapsX) return;
         const gap = Math.abs(s.y - p.y);
         const touch = p.h / 2 + n.spikeHalf + 2, above = p.h / 2 + n.d + n.spikeHalf;
-        if (gap < touch) add('D', `${label('spikes', i)} runs through ${label('platforms', k).toLowerCase()} (${gap} apart, at least ${touch} needed).`, [{ kind: 'spikes', index: i }, { kind: 'platforms', index: k }]);
-        else if (s.y < p.y && gap < above) add('D', `${label('spikes', i)} runs just above ${label('platforms', k).toLowerCase()} and would pop a resting ball (${gap} apart, at least ${above} needed).`, [{ kind: 'spikes', index: i }, { kind: 'platforms', index: k }]);
+        if (gap < touch)
+          add('D', `${label('spikes', i)} runs through ${label('platforms', k).toLowerCase()} (${gap} apart, at least ${touch} needed).`, [
+            { kind: 'spikes', index: i },
+            { kind: 'platforms', index: k },
+          ]);
+        else if (s.y < p.y && gap < above)
+          add(
+            'D',
+            `${label('spikes', i)} runs just above ${label('platforms', k).toLowerCase()} and would pop a resting ball (${gap} apart, at least ${above} needed).`,
+            [
+              { kind: 'spikes', index: i },
+              { kind: 'platforms', index: k },
+            ]
+          );
       });
       for (let j = i + 1; j < S.length; j++) {
         const gap = Math.abs(s.y - S[j].y), need = n.spikeHalf * 2 + n.d + n.m;
-        if (gap < need) add('D', `${label('spikes', i)} and ${label('spikes', j)} run too close together (${gap} apart, at least ${need} needed).`, [{ kind: 'spikes', index: i }, { kind: 'spikes', index: j }]);
+        if (gap < need)
+          add('D', `${label('spikes', i)} and ${label('spikes', j)} run too close together (${gap} apart, at least ${need} needed).`, [
+            { kind: 'spikes', index: i },
+            { kind: 'spikes', index: j },
+          ]);
       }
     });
 
@@ -93,17 +122,42 @@
     P.forEach((p, i) => {
       const left = p.x - p.w / 2, right = p.x + p.w / 2, gap = n.d + n.m;
       if (left > 0.5 && left < gap) add('wall', `${label('platforms', i)} leaves a gap at the left edge a ball could wedge in: touch the edge or leave ${gap}.`, [{ kind: 'platforms', index: i }]);
-      if (p.w < NUB.shelf && left > 0.5 && right < n.width - 0.5) add('nub', `${label('platforms', i)} is shorter than ${NUB.shelf}: a short shelf (a nub) has to touch a side wall.`, [{ kind: 'platforms', index: i }]);
-      if (right < n.width - 0.5 && right > n.width - gap) add('wall', `${label('platforms', i)} leaves a gap at the right edge a ball could wedge in: touch the edge or leave ${gap}.`, [{ kind: 'platforms', index: i }]);
+      if (p.w < NUB.shelf && left > 0.5 && right < n.width - 0.5)
+        add('nub', `${label('platforms', i)} is shorter than ${NUB.shelf}: a short shelf (a nub) has to touch a side wall.`, [
+          { kind: 'platforms', index: i },
+        ]);
+      if (right < n.width - 0.5 && right > n.width - gap)
+        add('wall', `${label('platforms', i)} leaves a gap at the right edge a ball could wedge in: touch the edge or leave ${gap}.`, [
+          { kind: 'platforms', index: i },
+        ]);
       if (p.y + p.h / 2 > n.lowest) add('bottom', `${label('platforms', i)} sits too close to the character: move it up to y ${n.lowest - p.h / 2} or higher.`, [{ kind: 'platforms', index: i }]);
-      if (p.y - p.h / 2 < n.sky + n.d) add('top', `${label('platforms', i)} sits in or just under the sky zone: move it down to y ${n.sky + n.d + p.h / 2} or lower.`, [{ kind: 'platforms', index: i }]);
+      if (p.y - p.h / 2 < n.sky + n.d)
+        add('top', `${label('platforms', i)} sits in or just under the sky zone: move it down to y ${n.sky + n.d + p.h / 2} or lower.`, [
+          { kind: 'platforms', index: i },
+        ]);
       for (let j = i + 1; j < P.length; j++) {
         const q = P[j];
         const xOverlap = Math.min(right, q.x + q.w / 2) - Math.max(left, q.x - q.w / 2);
         const yGap = Math.abs(p.y - q.y) - (p.h + q.h) / 2;
         const xGap = -xOverlap;
-        if (xOverlap > 0 && yGap < 76) add('E', `${label('platforms', i)} and ${label('platforms', j)} are stacked too close (${round1(Math.max(yGap, 0))} between them, at least 76 for a crate and two balls).`, [{ kind: 'platforms', index: i }, { kind: 'platforms', index: j }]);
-        else if (xOverlap <= 0 && yGap < 0 && xGap < gap) add('E', `${label('platforms', i)} and ${label('platforms', j)} sit side by side with too small a gap (${round1(xGap)}, at least ${gap}).`, [{ kind: 'platforms', index: i }, { kind: 'platforms', index: j }]);
+        if (xOverlap > 0 && yGap < 76)
+          add(
+            'E',
+            `${label('platforms', i)} and ${label('platforms', j)} are stacked too close (${round1(Math.max(yGap, 0))} between them, at least 76 for a crate and two balls).`,
+            [
+              { kind: 'platforms', index: i },
+              { kind: 'platforms', index: j },
+            ]
+          );
+        else if (xOverlap <= 0 && yGap < 0 && xGap < gap)
+          add(
+            'E',
+            `${label('platforms', i)} and ${label('platforms', j)} sit side by side with too small a gap (${round1(xGap)}, at least ${gap}).`,
+            [
+              { kind: 'platforms', index: i },
+              { kind: 'platforms', index: j },
+            ]
+          );
       }
     });
 
@@ -111,7 +165,11 @@
     C.forEach((c, i) => {
       const p = P[c.platform];
       if (!p) { add('crate', `${label('chests', i)} has no shelf.`, [{ kind: 'chests', index: i }]); return; }
-      if (p.w < 80) add('crate', `${label('chests', i)} needs a shelf at least 80 long (${label('platforms', c.platform).toLowerCase()} is ${p.w}).`, [{ kind: 'chests', index: i }, { kind: 'platforms', index: c.platform }]);
+      if (p.w < 80)
+        add('crate', `${label('chests', i)} needs a shelf at least 80 long (${label('platforms', c.platform).toLowerCase()} is ${p.w}).`, [
+          { kind: 'chests', index: i },
+          { kind: 'platforms', index: c.platform },
+        ]);
       if (Math.abs(c.offsetX) > p.w / 2 - cfg.chest.width / 2) add('crate', `${label('chests', i)} hangs off the end of its shelf.`, [{ kind: 'chests', index: i }]);
     });
 

@@ -117,8 +117,22 @@
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), WAIT_MS) : null;
     let res;
-    try { res = await doFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ message: text, sessionId: sid }, place ? { place: String(place) } : {}, turnstileToken ? { turnstileToken: String(turnstileToken) } : {})), signal: ctrl ? ctrl.signal : undefined }); }
-    finally { if (timer) clearTimeout(timer); }
+    try {
+      res = await doFetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(
+          Object.assign(
+            { message: text, sessionId: sid },
+            place ? { place: String(place) } : {},
+            turnstileToken ? { turnstileToken: String(turnstileToken) } : {}
+          )
+        ),
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
     let body = null;
     try { body = await res.json(); } catch (e) { body = null; }
     const code = String((body && (body.code || (body.error && typeof body.error === 'object' ? body.error.code : ''))) || '');
@@ -327,7 +341,24 @@
     return all <= 0 || ms >= all ? n : Math.max(0, Math.min(n, Math.floor(n * ms / all)));
   }
 
-  const GiddyChatCore = { Conversation, ask, serviceStatus, serverWords, cleanLinks, sessionId, newSessionId, watchKeyboard, typed, typingMs, TYPE_CPS, TYPE_MAX_MS, MOTION, WORDS, MAX_CHARS, DEFAULT_URL };
+  const GiddyChatCore = {
+    Conversation,
+    ask,
+    serviceStatus,
+    serverWords,
+    cleanLinks,
+    sessionId,
+    newSessionId,
+    watchKeyboard,
+    typed,
+    typingMs,
+    TYPE_CPS,
+    TYPE_MAX_MS,
+    MOTION,
+    WORDS,
+    MAX_CHARS,
+    DEFAULT_URL,
+  };
   root.GiddyChatCore = GiddyChatCore;
   if (root.GBlinko) root.GBlinko.ChatCore = GiddyChatCore;
 })(globalThis);
